@@ -1,5 +1,5 @@
 import {expect,test} from '@playwright/test';
-import {newWorld,serialize} from '../src/world.ts';
+import {act,atSea,newWorld,serialize,step} from '../src/world.ts';
 const key='duskvarn-v1-1';
 
 test('le héros Blender apparaît en jeu et le vrai manche conserve une marche fluide',async({browser},info)=>{
@@ -76,6 +76,26 @@ test('le héros Blender embarque et reste visible pendant une vraie traversée t
     const after=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)!).player,key);
     expect(Math.hypot(after.x-before.x,after.z-before.z)).toBeGreaterThan(.4);
     await expect(canvas).toBeVisible();
+    expect(error).toEqual([]);
+  }finally{await c.close();}
+});
+
+test('une partie reprise au large charge directement le héros Blender sans attendre le quai',async({browser},info)=>{
+  const c=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
+  try{
+    const p=await c.newPage(),error:string[]=[];
+    p.on('pageerror',e=>error.push(e.message));
+    const s=newWorld(42);s.t=1480;s.dawn=true;s.axe=true;s.visits.ruins=true;
+    Object.assign(s.player,s.chart.docks.home.land);
+    act(s);
+    for(let i=0;i<150;i++)step(s,1/60,{x:0,z:0},false,{steer:0,throttle:1});
+    expect(atSea(s)).toBe(true);
+    await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+    await p.goto('/');await p.locator('#continue').tap();
+    await expect(p.locator('#objective')).toContainText('En mer');
+    await expect(p.locator('canvas[data-hero="blender"]')).toBeVisible({timeout:8000});
+    await expect(p.locator('#objective')).toContainText('En mer');
+    await p.screenshot({path:info.outputPath('naufrage-reprise-au-large.png')});
     expect(error).toEqual([]);
   }finally{await c.close();}
 });

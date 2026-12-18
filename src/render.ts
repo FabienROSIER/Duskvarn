@@ -1116,7 +1116,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const impulse=hit>0?Math.sin(sat((.25-hit)/.25)*PI)*1.6:0;
     entity.model.position.set(player.x,y+.032+pelvisRise,player.z);
     entity.model.rotation.y=heading;
-    const modern=heroDisplay.tick(!sailing&&speed<.25&&hit<=0);
+    // The seat stays on the same boat transform even when the hull is moving.
+    const modern=heroDisplay.tick(hit<=0&&(sailing||speed<.25));
     if(modern&&canvas.dataset.hero!=='blender')canvas.dataset.hero='blender';
     if(!modern){
       entity.upper.rotation.z=beat*.021*motion;
