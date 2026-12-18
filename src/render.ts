@@ -1,3 +1,4 @@
+import {sampleFendSelPose,fendVisualMaySwap,makeFendStride} from './fend-sel-pose.ts';
 import * as T from 'three';
 import type {MotionPose} from './presentation.ts';
 import { worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,worldHeight,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
@@ -928,6 +929,23 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=1, zoomTarget=1, viewWidth=-1,viewHeight=-1,pixel=-1;
   let elapsed=0,heading=0,init=false,hasFrame=false,dead=false,anchorWasBuild=false, pitchNow=.76;
+  const fendStride=makeFendStride();
+  const fendDisplay=createHeroDisplay(beast.group,[beast.body,...beast.ankles]);
+  let fend:Awaited<ReturnType<typeof import('./fend-sel-blender.ts')['makeBlenderFend']>>|undefined;
+  let fendRequested=false;
+  canvas.dataset.fendSel='secours';
+  function preloadFend(){
+    if(fendRequested)return;
+    fendRequested=true;
+    void fendDisplay.load(async()=>{
+      const {makeBlenderFend}=await import('./fend-sel-blender.ts');
+      const asset=new URL('./assets/fend-sel.glb',import.meta.url).href;
+      const decoded=await makeBlenderFend(asset);
+      if(dead){decoded.dispose();throw Error('Rendu fermé');}
+      fend=decoded;
+      return decoded.scene;
+    });
+  }
   const heroDisplay=createHeroDisplay(entity.model,[entity.limbs,entity.upper]);
   let hero:Awaited<ReturnType<typeof makeBlenderHero>>|undefined;
   canvas.dataset.hero='secours';
@@ -1151,20 +1169,25 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:heading,zone:s.seed+'/'+s.region,
       dt,phase,speed,reduced,impact:impulse,armed:!!s.axe,elapsed,seat:sailing?skiff.group:undefined});
     const e=s.enemy;beast.group.visible=enemyShadow.visible=!!e&&e.hp>0;
-    if(!e||e.hp<=0)return;
-    const warning=e.phase==='alerte',charge=e.phase==='charge',withdraw=e.phase==='fuite', bob=warning||reduced?0:Math.sin(elapsed*(charge?17:8));
+    const modernFend=fendDisplay.tick(fendVisualMaySwap(e?.phase));
+    if(modernFend&&canvas.dataset.fendSel!=='blender')canvas.dataset.fendSel='blender';
+    if(!e||e.hp<=0){fendStride(NaN,NaN,'alerte',reduced);beast.warning.visible=false;return;}
+    const pose=sampleFendSelPose(e.phase,elapsed,reduced);
     const hy=heightAt(s.seed,e.x,e.z);
     beast.group.position.set(e.x,hy+.026,e.z);beast.group.rotation.y=e.a;
-    beast.body.position.y=(warning?.095:charge?-.15:.025)+bob*.047;
-    beast.body.rotation.x=charge?-.23:warning?.106:.02;
-    beast.split.visible=warning||charge;beast.split.scale.z=warning?1.18:1.03;
-    beast.warning.visible=warning;
+    if(modernFend&&fend)fend.update(e.phase,1.05-e.timer,reduced,fendStride(e.x,e.z,e.phase,reduced,dt));
+    else{
+      beast.body.position.y=pose.height;
+      beast.body.rotation.x=pose.pitch;
+      beast.split.visible=pose.seam;beast.split.scale.z=pose.seamScale;
+    }
+    beast.warning.visible=pose.cue;
     beast.warning.position.y=(heightAt(s.seed,e.x+Math.sin(e.a)*2.12,e.z+Math.cos(e.a)*2.12)-hy)*.80;
-    for(let i=0;i<2;i++){
+    if(!modernFend)for(let i=0;i<2;i++){
       const k=i?1:-1;
-      beast.halves[i].rotation.z=k*(warning?-.43:charge?-.205:.046);
-      beast.ankles[i].rotation.z=k*(warning?.26:charge?.033:withdraw?.17:.096);
-      beast.ankles[i].rotation.x=bob*(charge?.30:.131)*k;
+      beast.halves[i].rotation.z=-k*pose.shellSpread;
+      beast.ankles[i].rotation.z=k*pose.claws;
+      beast.ankles[i].rotation.x=pose.steps*k;
     }
     alignToGround(s,e.x,e.z,enemyShadow);
   }
@@ -1235,6 +1258,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     lens.position.set(focus.x+Math.sin(azimuth)*horizontal,focus.y+Math.sin(pitchNow)*62,focus.z+Math.cos(azimuth)*horizontal);
     lens.lookAt(focus);lens.updateMatrixWorld(true);
     const cycle=((s.t%900)+900)%900, wetNow=cycle>=610&&cycle<873;
+    if(s.enemy||(s.region==='home'&&!s.dawn&&cycle>=600))preloadFend();
     const twilight=fade(507,598,cycle)*(1-fade(613,722,cycle));
     const dark=Math.max(fade(638,748,cycle)*(1-.58*fade(870,900,cycle)),1-fade(0,39,cycle))*(cycle<39?.47:1);
     const storm=wetNow ? .52+.44*fade(610,663,cycle) : .11*(1-fade(873,897,cycle))*Number(cycle>=873);
@@ -1281,6 +1305,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
       if(dead)return;dead=true;
+      fend?.dispose();
       cleanShoal();cleanSeaScenery();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
       disposeTree(stage);for(const g of shared)g.dispose();

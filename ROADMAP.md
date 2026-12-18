@@ -19,6 +19,8 @@
 
 - Le Naufragé : planche interne issue de captures du jeu, modèle et atlas Blender, export web léger. Postures à pied et en canot, secours au chargement ; tests Chromium de nuit et en simulation tactile.
 
+- Le Fend-Sel : planche interne et source Blender ; alerte par la silhouette, chevron et texte indépendants, pose fixe en mouvement réduit. Vérification du combat et du secours sans le modèle.
+
 ## À améliorer
 
 Priorités de revue, à confirmer en jouant :

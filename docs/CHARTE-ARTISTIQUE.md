@@ -7,7 +7,7 @@ Une gravure côtière en volume. Au crépuscule, les rochers pâlissent et les p
 | Terrain | Calcaire miel, forêt vert pin, schiste des crêtes, ligne de sel claire qui sépare l’eau de la grève. |
 | Personnage | Cape safran asymétrique et sacoche, silhouette lisible avant les détails du visage. |
 | Ressources | Troncs et bois coupé, pierre froide, panicules claires pour distinguer les fibres de l’herbe décorative. |
-| Fend-Sel | Dos en arche, pattes coudées, carapace fendue. Sa posture annonce la charge même sans le son. |
+| Fend-Sel | Dalle d’ardoise et quatre pattes coudées, deux valves et une pince plus large à droite. Sel peint mat ; un changement de silhouette, le chevron et le texte se complètent pour annoncer la charge. |
 | Temps | Teinte nocturne indigo, pluie et étincelles sobres. La réduction des animations suit le réglage de l’appareil. |
 
 L’eau reste opaque et évite les réflexions en temps réel ; l’écume et le relief matérialisent la côte. Les décors répétitifs sont instanciés, le relief divisé par zones. Les ombres de contact privilégient la lecture. Le décor initial et les sons sont générés localement. Le Naufragé est un modèle Blender texturé ; la génération des îles reste procédurale. Aucun modèle ou enregistrement extérieur n’est requis.
