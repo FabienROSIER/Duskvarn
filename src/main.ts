@@ -1,4 +1,5 @@
 import './style.css';
+import {bearing,screenOctant} from './hud-directions.ts';
 import {mapSheet} from './carnet.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape} from './audio.ts';
@@ -8,14 +9,30 @@ const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s
 const canvas=$<HTMLCanvasElement>('scene');
 const seedBox=$<HTMLInputElement>('seed');
 const slots=$<HTMLSelectElement>('slots');
-const intro=$('intro'),menu=$('pause-panel'),choices=$('choice-panel'),construction=$('build-panel');
+const intro=$('intro'), openingView=$('opening-view'), menu=$('pause-panel'),choices=$('choice-panel'),construction=$('build-panel');
 const map=$('map-panel'), mapButton=$('map-open'), mapClose=$('map-close');
 const note=$('notice'), hint=$('hint'), introNote=$('intro-feedback'),pauseNote=$('pause-feedback');
 const marker=document.createElement('span');
 marker.className='world-marker';marker.textContent='◆';marker.setAttribute('aria-hidden','true');marker.hidden=true;document.body.append(marker);
 let objectivePoint:P|null=null;
 const seedDefault=29039;
-let s=newWorld(seedDefault), started=false, mode:Build|null=null, placement:P|null=null, angle=0, azimuth=0;
+function chosenSeed():number|null{
+  const seed=seedBox.value.trim()===''?seedDefault:Number(seedBox.value);
+  return Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff?seed:null;
+}
+let postcard=newWorld(chosenSeed()??seedDefault), previewTimer=0;
+let s=postcard, started=false, mode:Build|null=null, placement:P|null=null, angle=0, azimuth=0;
+function setOutline(){
+  const sheet=mapSheet(postcard,new Set());
+  document.getElementById('opening-coast')?.setAttribute('d',sheet.coast);
+  document.getElementById('opening-relief')?.setAttribute('d',sheet.contours.join(''));
+  delete openingView.dataset.presented;
+}
+function redrawSeed(){
+  window.clearTimeout(previewTimer);
+  const seed=chosenSeed();
+  if(!intro.hidden&&seed!==null&&seed!==postcard.seed){postcard=newWorld(seed);setOutline();}
+}
 const sounds=createSoundscape();
 let slot='1',hintStamp=0, tick=0, hudTime=0, saveTime=0, noteTime=0, soundMuted=false;
 let scene:ReturnType<typeof makeRenderer>;
@@ -137,36 +154,38 @@ function applyBuild(){
   if(r.ok){placement=null;cancelBuild();}
   renderGhost();hud();
 }
-function screenArrow(dx:number,dz:number){
-  const c=Math.cos(azimuth),q=Math.sin(azimuth);
-  const x=dx*c-dz*q,z=dx*q+dz*c;
-  return ['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(Math.atan2(x,-z)/(Math.PI/4))+8)%8];
-}
 function labelPoint(p:P,reach=2.65){
   const n=dist(p,s.player);
-  if(n<=reach)return 'à portée';
+  if(n<=reach)return {text:'à portée',octant:null};
   const meters=n<reach+2?Math.max(1,Math.ceil(n-reach)):Math.round(n);
-  return (n<reach+2?'encore ':'')+meters+' m '+screenArrow(p.x-s.player.x,p.z-s.player.z);
+  return {text:(n<reach+2?'encore ':'')+meters+' m',octant:screenOctant(p.x-s.player.x,p.z-s.player.z,azimuth)};
 }
 function hud(){
   const local=(6*60+Math.floor((s.t%900)*1.6))%1440;
   const hour=String(Math.floor(local/60)).padStart(2,'0'),min=String(local%60).padStart(2,'0');
   $('objective').textContent=objective(s);
-  $('time').textContent=hour+':'+min+' · '+(isWet(s.t)?'Pluie':isNight(s.t)?'Nuit':isDarkening(s.t)?'Crépuscule':'Jour')+' · N '+screenArrow(0,-1);
+  bearing($('time'),hour+':'+min+' · '+(isWet(s.t)?'Pluie':isNight(s.t)?'Nuit':isDarkening(s.t)?'Crépuscule':'Jour')+' · N',screenOctant(0,-1,azimuth));
   const cover=warmth(s);
   $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered?' · À couvert':'');
   $('inventory').textContent=(s.axe?'Hache · ':'')+'Bois '+s.bag.bois+' · Pierre '+s.bag.pierre+' · Fibre '+s.bag.fibre+' · Baies '+s.bag.baies;
   objectivePoint=null;
   let description=mode?canPlace(s,mode,getPlace()).why:context(s);
+  let direction:number|null=null;
+  function direct(p:P,label:string,reach?:number){
+    objectivePoint=p;
+    const d=labelPoint(p,reach);
+    description=label+d.text;
+    direction=d.octant;
+  }
   if(!s.axe&&!mode&&description.startsWith('Explore')){
     const needed=({bois:2,pierre:2,fibre:1} as const);
     const nearest=s.nodes.filter(n=>n.left>0&&n.kind!=='baies'&&s.bag[n.kind]<needed[n.kind])
       .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
-    if(nearest){objectivePoint=nearest;description='Cherche : '+({bois:'bois',pierre:'pierre',fibre:'fibres',baies:'baies'})[nearest.kind]+' · '+labelPoint(nearest);}
+    if(nearest)direct(nearest,'Cherche : '+({bois:'bois',pierre:'pierre',fibre:'fibres',baies:'baies'})[nearest.kind]+' · ');
   }
-  if(s.axe&&!s.choice&&!mode&&dist(s.rack,s.player)>4.4){objectivePoint=s.rack;description+=' · Treuil : '+labelPoint(s.rack,4.4);}
-  if(s.dawn&&!s.visits.ruins&&!mode){objectivePoint=s.ruins;description+=' · Stèle : '+labelPoint(s.ruins,3.3);}
-  if(tick!==hintStamp&&description!==hint.textContent){hint.textContent=description;hintStamp=tick;}
+  if(s.dawn&&!s.visits.ruins&&!mode&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
+  else if(s.axe&&!s.choice&&!mode&&dist(s.rack,s.player)>4.4)direct(s.rack,description+' · Treuil : ',4.4);
+  if(tick!==hintStamp){bearing(hint,description,direction);hintStamp=tick;}
   $('gather').setAttribute('aria-label',mode?'Action : placer la pièce':'Agir');
   const craftLabel=$('craft').querySelector('span');
   if(craftLabel)craftLabel.textContent=s.axe&&s.bag.baies?'Manger':'Fabriquer';
@@ -202,16 +221,18 @@ canvas.addEventListener('pointerup',e=>{
 });
 canvas.addEventListener('wheel',e=>{if(started){scene.zoom(e.deltaY>0?1:-1);e.preventDefault();}},{passive:false});
 
+seedBox.addEventListener('input',()=>{window.clearTimeout(previewTimer);previewTimer=window.setTimeout(redrawSeed,180);});
+seedBox.addEventListener('change',redrawSeed);
 $('start').addEventListener('click',()=>{
   sounds.unlock();
-  const seed=seedBox.value.trim()===''?seedDefault:Number(seedBox.value);
-  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff){feedback('Choisis un nombre entier de 0 à 4 294 967 295.',false);return;}
+  const seed=chosenSeed();
+  if(seed===null){feedback('Choisis un nombre entier de 0 à 4 294 967 295.',false);return;}
   if(getSave()){
     const free=['1','2','3'].find(i=>!getSave(i));
     if(!free){feedback('Les trois emplacements sont occupés. Reprends une partie ou exporte-la avant de la remplacer.',false);return;}
     slot=free;slots.value=free;
   }
-  begin(newWorld(seed));feedback('La mer t’a rendu au rivage. Trouve de quoi fabriquer une hache.');
+  begin(seed===postcard.seed?postcard:newWorld(seed));feedback('Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.');
 });
 $('continue').addEventListener('click',()=>{sounds.unlock();const old=getSave();if(old){begin(old);feedback('Partie reprise, au moment exact de la sauvegarde.');}});
 $('pause').addEventListener('click',pause);
@@ -294,6 +315,7 @@ window.addEventListener('blur',stopMovement);
 window.addEventListener('pagehide',()=>save());
 document.addEventListener('visibilitychange',()=>{lockControls();if(document.hidden)save();});
 
+setOutline();
 try{scene=makeRenderer(canvas);}catch{
   $('start').setAttribute('disabled','');feedback('Ce navigateur n’arrive pas à ouvrir le rendu 3D WebGL. Essaie un navigateur récent.',false);
   throw new Error('Duskvarn ne dispose pas de WebGL.');
@@ -304,6 +326,13 @@ hud();
 let last=0;
 function frame(now:number){
   const dt=last?Math.min(.075,(now-last)/1000):0;last=now;
+  if(!intro.hidden){
+    if(!document.hidden&&scene.drawTitle(postcard,openingView.getBoundingClientRect())&&openingView.dataset.presented!==String(postcard.seed)){
+      openingView.dataset.presented=String(postcard.seed);
+    }
+    requestAnimationFrame(frame);
+    return;
+  }
   const active=!blocked()&&!document.hidden;
   if(active){
     const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('q')||keys.has('arrowleft')?1:0)+joy.x;

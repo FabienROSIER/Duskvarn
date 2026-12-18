@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.2 · Le large
+- Écran titre : vue 3D de la vraie île générée, mise à jour par la graine, sans ralentir la prise en main. Si WebGL ne dessine pas cet aperçu, le contour réel du littoral reste visible.
+- Caps du HUD indépendants des polices de l’appareil : flèches vectorielles pour les huit directions et texte accessible.
+- Point de départ, cycle et sauvegardes inchangés.
+
 ## 0.1.1 · Carte du rivage
 - Carte de l’île avec contours, position et légende. Les lieux ne sont notés qu’en les approchant.
 - Bascule par le bouton boussole ou M, pause pendant la consultation et reprise des repères dans les anciennes sauvegardes.
