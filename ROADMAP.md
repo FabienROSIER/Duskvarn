@@ -1,12 +1,12 @@
 # Duskvarn | Feuille de route
 
-**Priorité : terminer une première vraie nuit jouable.** On explore une île en 3D isométrique, on prépare un abri, on prend une décision qui change la nuit et on retrouve exactement sa partie le lendemain, même après avoir fermé l’onglet. La suite doit enrichir cette boucle, pas retarder sa livraison. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
+**Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites. La prochaine cible est une vraie traversée, avec une raison de partir et un moyen de revenir. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
 ## Fait et vérifié
 
 - Documentation : cadrage existant conservé ; protocole de validation et recherche sourcée ajoutés.
-- Premier lot : 15 tests de simulation réussis, dont 32 graines, boucle récolte–hache–abri à pied, obstacle de face et à 45°, protection de la paroi contre la charge, sauvegarde et première aube. La CI navigateur de la version candidate reste à confirmer.
-- Livraison : TypeScript et build Vite sont passés dans le cloud. La version n’a pas encore été publiée sur Pages.
+- Premier lot : 15 tests de simulation réussis, dont 32 graines, boucle récolte–hache–abri à pied, obstacle de face et à 45°, protection de la paroi contre la charge, sauvegarde et première aube. Les cinq parcours Chromium du premier lot sont passés localement et dans la CI de la PR #1.
+- Carte du rivage : position, profil réel de l’île et notes sur les lieux repérés. Les repères connus survivent à la reprise des sauvegardes. Essais de simulation et parcours Chromium documentés dans le prochain lot.
 
 ## À améliorer
 
@@ -27,7 +27,7 @@ Priorités de revue, à confirmer en jouant :
 | **4 · Un archipel qui répond** | Combiner terrain, climat et ressources pour varier les expéditions ; élargir le combat et l’artisanat seulement s’ils changent un choix. | Sur plusieurs graines, au moins deux préparations défendables, une destination motivée par une découverte et aucune graine bloquée. |
 | **5 · Version présentable** | Réglages, performance et contraste nocturne, accessibilité, vérification appareil réel, CI et publication autorisée. | Rapport lié à un SHA, aucune régression bloquante connue, reprise contrôlée et URL vérifiée sur l’artefact effectivement publié. Ce palier ne conditionne pas une préversion plus tôt, elle-même soumise à sa validation et à son autorisation. |
 
-**Prochain sous-lot :** fermer le palier 1. Tester d’abord la reprise après fermeture sur le build de production, puis jouer les deux branches de la toile jusqu’à l’aube, avec clavier et tactile. Corriger les échecs avant d’ouvrir le chantier de la deuxième île.
+**Prochain sous-lot :** vérifier qu’un joueur voit le littoral avant de construire et se repère sans la carte automatique. Ensuite, prototyper une traversée aller-retour vers un deuxième rivage qui change la préparation ; la valider au clavier et au tactile.
 
 ### Checklist du premier lot
 
