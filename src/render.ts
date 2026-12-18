@@ -3,9 +3,9 @@ import * as T from 'three';
 import type {MotionPose} from './presentation.ts';
 import { worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,worldHeight,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
-import {makeShoalVisual} from './shoal-visual.ts';
+import {makeShoalVisual,basaltSliver,bentTuft} from './shoal-visual.ts';
 import {tileShoreDebris} from './shore-debris.ts';
-import {makeCableRig} from './cable-visual.ts';
+import {makeCableRig,basketGeometry} from './cable-visual.ts';
 import {createHeroDisplay} from './heros-display.ts';
 import type {makeBlenderHero} from './heros-blender.ts';
 import type { State } from './world';
@@ -96,7 +96,7 @@ class Clay {
   }
   posed(g: T.BufferGeometry, tint: RGB, pos: T.Vector3, q: T.Quaternion, sc: T.Vector3, fleck = .09) {
     const p = g.attributes.position, n = g.attributes.normal, idx = g.index;
-    const inked = ink(tint);
+    const inked = ink(tint), pigment = g.getAttribute("color");
     this.m.compose(pos, q, sc); this.normal.getNormalMatrix(this.m);
     for (let i = 0; i !== (idx ? idx.count : p.count); ++i) {
       const j = idx ? idx.getX(i) : i;
@@ -105,7 +105,8 @@ class Clay {
       const m = 1 + fleck * (.44 * this.face.y * 2 + hash(Math.floor(i / 3), Math.round(pos.z * 7), tint) - .56);
       this.p.push(this.pt.x, this.pt.y, this.pt.z);
       this.n.push(this.face.x, this.face.y, this.face.z);
-      this.c.push(inked.r * m, inked.g * m, inked.b * m);
+      if(pigment)this.c.push(inked.r*m*pigment.getX(j),inked.g*m*pigment.getY(j),inked.b*m*pigment.getZ(j));
+      else this.c.push(inked.r * m, inked.g * m, inked.b * m);
     }
     return this;
   }
@@ -528,21 +529,60 @@ function flameMesh() {
     .shape(sharp,0xffe6a3,-.091,.34,.144,.146,.271,.171,.16,.12,.26).geometry();
 }
 
-function sites(s: State) {
+function landmarkModels(){
+  const ledge=new Clay(),stele=new Clay();
+  ledge.shape(peb,0x737d76,-.49,2.36,-.66,2.38,.565,1.72,-.09,.21,.03,.17)
+       .shape(sharp,0xb7b095,-.81,2.65,-.65,2.12,.36,1.37,.13,.3,-.06,.15);
+  stele.shape(peb,0x898c7e,0,.24,0,.74,.32,.78,.26,.42,.18)
+       .shape(cube,0xbfb799,-.03,.89,-.17,.95,1.41,.28,.18,.17,-.125)
+       .shape(sharp,0xcac2a3,.21,1.50,-.17,.43,.29,.21,.2,-.26,-.59);
+  for(let i=0;i<4;i++)stele.shape(cube,0x767566,-.11+.025*i,1.15-i*.14,.065-(1.15-i*.14)*.168,.39-(i%3)*.066,.034,.027,.19,.15,-.15);
+
+  const timber=new Clay();
+  for(const x of [-1.18,1.18]) {
+    timber.beam(v3(x,-.25,.48),v3(x,2.89,.48),.17,0x79543d,cube);
+    timber.beam(v3(x,-.12,-.71),v3(x,2.84,.48),.12,0xa27855,cube);
+    timber.beam(v3(x,-.18,1.55),v3(x,2.80,.48),.12,0x935e42,cube);
+    timber.shape(sharp,0xb19a71,x,2.86,.48,.293,.156,.23,.27,.12,-.12);
+  }
+  timber.beam(v3(-1.26,2.79,.48),v3(1.26,2.79,.48),.14,0x9f7756);
+  timber.beam(v3(0,2.68,.54),v3(0,1.64,.64),.034,0xc8aa72,cube);
+  timber.shape(post,0xbc9b68,0,1.63,.65,.38,.35,.37,0,.1,PI/2);
+  timber.shape(post,0x876349,0,1.64,.65,.49,.115,.49,0,.1,PI/2);
+  timber.beam(v3(.65,1.60,.65),v3(.65,1.26,.41),.047,0xad8a65,cube);
+  const sail=new Clay();
+  sail.beam(v3(-1.16,0,0),v3(1.17,0,0),.044,0x6f5845);
+  const a=v3(-1.1,-.04,.04),b=v3(1.1,-.04,.04),c=v3(-.75,-1.30,.25),d=v3(.81,-1.43,.22),mid=v3(.09,-.62,.45);
+  sail.tri(a,c,mid,0xd7b978).tri(a,mid,b,0xe7d2a4).tri(b,mid,d,0xcb9e66).tri(c,d,mid,0xc58859)
+      .tri(a,mid,c,0xc2a376).tri(a,b,mid,0xcdb484).tri(b,d,mid,0xbb9664).tri(c,mid,d,0xa66c4e);
+  const cargo=new Clay().shape(cube,0xae804e,0,.26,0,.76,.53,.78,.024,.10,.01)
+    .shape(cube,0xcdab70,0,.57,0,.81,.12,.82,.08,.10,.027)
+    .shape(cube,0xe2c585,-.24,.343,.005,.105,.65,.84,.04,.10,.022)
+    .shape(cube,0xe2c585,.24,.338,.005,.105,.65,.84,.04,.10,.022);
+  return {ledge:ledge.geometry(),stele:stele.geometry(),winch:timber.geometry(),sail:sail.geometry(),cargo:cargo.geometry()};
+}
+
+function sceneryParts(){
+  return {
+    cliff:new T.BufferGeometry(),ashlar:new T.BufferGeometry(),plank:new T.BufferGeometry(),
+    reef:new T.BufferGeometry(),wreck:new T.BufferGeometry(),lantern:new T.BufferGeometry(),
+    fork:new T.BufferGeometry(),diamond:new T.BufferGeometry()
+  };
+}
+
+function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType<typeof sceneryParts>) {
   const seed=s.seed, home=s.shelter, ruin=s.ruins, rack=s.rack;
   const out=new T.Group(), stone=new Clay();
   const at=(p:Point, x=0, z=0) => heightAt(seed,p.x+x,p.z+z);
-  const ledge=new Clay();
   // The shallow apron can be stood on; tall faces are behind the actual sheltered spot.
   for(const [x,z,r,h,angle] of [[-2.25,-1.7,1.48,1.52,.62],[.47,-2.36,1.72,1.75,-.16],[2.28,-2.13,1.03,1.34,.34],[-2.9,-1.48,1.13,.77,-.44]]){
     const [X,Z]=[home.x+x,home.z+z],Y=at(home,x,z);
-    stone.shape(peb,0x697778,X,Y+h*.39-.12,Z,r,h,r*.91,-.24,angle,.24,.20)
+    stone.shape(parts?.cliff??peb,0x697778,X,Y+h*.39-.12,Z,r,h,r*.91,-.24,angle,.24,.20)
       .shape(peb,0x909a8c,X-.11,Y+h-.13,Z-.13,r*.83,h*.45,r*.69,.28,angle+.14,.12,.17)
       .shape(sharp,0xa5ad87,X-.16,Y+h*1.22-.08,Z-.12,r*.68,.21,r*.56,.35,angle,-.22,.19);
   }
-  ledge.shape(peb,0x737d76,home.x-.49,at(home)+2.36,home.z-.66,2.38,.565,1.72,-.09,.21,.03,.17)
-       .shape(sharp,0xb7b095,home.x-.81,at(home)+2.65,home.z-.65,2.12,.36,1.37,.13,.3,-.06,.15);
-  const homeRoof=sculpt(ledge);
+  const homeRoof=mesh(dock.ledge);
+  homeRoof.position.set(home.x,at(home),home.z);
   out.add(homeRoof);
   for(let i=0;i<8;i++){
     const a=PI*.02+i*.37,x=Math.cos(a)*2.34,z=Math.sin(a)*1.80;
@@ -556,19 +596,17 @@ function sites(s: State) {
     const x=sign*1.46, z=-1.65+(sign>0 ? .43: 0), h=at(ruin,x,z);
     for(let i=0;i<(sign===-1?6:4);i++){
       const shift=(i%2===0 ? -.07 : .06)*sign;
-      stone.shape(cube,[0x777e70,0xa9a48d,0x8c9383][i%3],ruin.x+x+shift+i*.027,h+.28+i*.485,ruin.z+z+shift,.84-i*.043,.50,.71-i*.047,i*.014,sign*(i%3)*.10,sign*.028,.23);
+      stone.shape(parts?.ashlar??cube,[0x777e70,0xa9a48d,0x8c9383][i%3],ruin.x+x+shift+i*.027,h+.28+i*.485,ruin.z+z+shift,.84-i*.043,.50,.71-i*.047,i*.014,sign*(i%3)*.10,sign*.028,.23);
     }
   }
-  stone.shape(cube,0x939789,ruin.x-.67,at(ruin,-.61,-1.71)+3.18,ruin.z-1.77,1.44,.37,.75,.084,.026,-.14)
+  stone.shape(parts?.ashlar??cube,0x939789,ruin.x-.67,at(ruin,-.61,-1.71)+3.18,ruin.z-1.77,1.44,.37,.75,.084,.026,-.14)
        .shape(sharp,0xb1ac95,ruin.x-.57,at(ruin,-.61,-1.71)+3.31,ruin.z-1.80,.81,.21,.39,-.25,.25,-.11,.16);
-  const slab=at(ruin);
-  stone.shape(peb,0x898c7e,ruin.x,slab+.24,ruin.z,.74,.32,.78,.26,.42,.18)
-       .shape(cube,0xbfb799,ruin.x-.03,slab+.89,ruin.z-.17,.95,1.41,.28,.18,.17,-.125)
-       .shape(sharp,0xcac2a3,ruin.x+.21,slab+1.50,ruin.z-.17,.43,.29,.21,.2,-.26,-.59);
-  for(let i=0;i<4;i++)stone.shape(cube,0x767566,ruin.x-.11+.025*i,slab+1.15-i*.14,ruin.z+.065-(1.15-i*.14)*.168,.39-(i%3)*.066,.034,.027,.19,.15,-.15);
+  const stele=mesh(dock.stele);
+  stele.position.set(ruin.x,at(ruin),ruin.z);
+  out.add(stele);
   for(let i=0;i<7;i++) {
     const x=hash(i,8,seed)*6-3,z=1+hash(i,98,seed)*1.2;
-    stone.shape(cube,0x9ca08d,ruin.x+x,at(ruin,x,z)+.02,ruin.z+z,.78,.12,.47,.03,hash(i,86,seed)-.5,.015);
+    stone.shape(parts?.ashlar??cube,0x9ca08d,ruin.x+x,at(ruin,x,z)+.02,ruin.z+z,.78,.12,.47,.03,hash(i,86,seed)-.5,.015);
   }
   for(let i=0;i<17;i++) {
     const a=hash(i+3,99,seed)*TAU, r=2.8+hash(i,622,seed)*2.1;
@@ -581,7 +619,7 @@ function sites(s: State) {
     const d=coast+9.4+i*.48, h=1.18+Math.sin(PI*i/6)*1.25;
     const x=Math.cos(sway+i*.021)*d,z=Math.sin(sway+i*.021)*d;
     const aspect=.85+hash(i,43,seed)*.35;
-    skerry.shape(peb,0x596a76,x,.14,z,aspect,h,aspect*.87,.43,-.50+i*.13,-.31,.27);
+    skerry.shape(parts?.reef??peb,0x596a76,x,.14,z,aspect,h,aspect*.87,.43,-.50+i*.13,-.31,.27);
     skerry.shape(sharp,0xa3a694,x-.12,h*.68+.21,z-.14,aspect*.64,.21,aspect*.67,.15,.4,-.23,.16);
     skerry.shape(peb,0xcfcebb,x-.44,.035,z+.21,aspect*.84,.074,aspect*.62,0,sway,.01,.16);
   }
@@ -593,43 +631,24 @@ function sites(s: State) {
   const toY=(x:number,z:number) => {const p=toWorld(x,z); return heightAt(seed,p.x,p.z)-y; };
   for(let h=0;h<23;h++){
     const z=-1.9+h*.43, yy=mix(Math.max(toY(0,z),-y),0,.68)+.17;
-    timber.shape(cube,[0x875e45,0xa27855,0xb68b60,0x936b52][h%4],(h%3-1)*.067,yy,z,2.89+(h%4)*.06,.17,.415,.013,(h%3-1)*.012,0);
+    timber.shape(parts?.plank??cube,[0x875e45,0xa27855,0xb68b60,0x936b52][h%4],(h%3-1)*.067,yy,z,2.89+(h%4)*.06,.17,.415,.013,(h%3-1)*.012,0);
     if(h%3===0)for(const x of [-1.23,1.23]){
       timber.beam(v3(x,Math.min(toY(x,z)-.23,-y-.18),z),v3(x,yy+.40,z),.128,0x68513e);
       timber.shape(post,0xb59669,x,yy+.35,z,.25,.083,.253);
     }
   }
-  for(const x of [-1.18,1.18]) {
-    timber.beam(v3(x,-.25,.48),v3(x,2.89,.48),.17,0x79543d,cube);
-    timber.beam(v3(x,-.12,-.71),v3(x,2.84,.48),.12,0xa27855,cube);
-    timber.beam(v3(x,-.18,1.55),v3(x,2.80,.48),.12,0x935e42,cube);
-    timber.shape(sharp,0xb19a71,x,2.86,.48,.293,.156,.23,.27,.12,-.12);
-  }
-  timber.beam(v3(-1.26,2.79,.48),v3(1.26,2.79,.48),.14,0x9f7756);
-  timber.beam(v3(0,2.68,.54),v3(0,1.64,.64),.034,0xc8aa72,cube);
-  timber.shape(post,0xbc9b68,0,1.63,.65,.38,.35,.37,0,.1,PI/2);
-  timber.shape(post,0x876349,0,1.64,.65,.49,.115,.49,0,.1,PI/2);
-  timber.beam(v3(.65,1.60,.65),v3(.65,1.26,.41),.047,0xad8a65,cube);
   for(const sign of [-1,1]){
     for(let i=1;i<=8;i++){
       const z=4+i*.40, x=3.0+sign*(.43+.64*Math.sin(i/9*PI)), h=Math.min(-y+.42,toY(x,z)+.27);
-      hull.shape(cube,i%2?0x655b46:0x887252,x,h,z,.198,.26,.50,sign*.32,.47*Math.cos(i/9*PI)*sign,-.22*sign);
+      hull.shape(parts?.wreck??cube,i%2?0x655b46:0x887252,x,h,z,.198,.26,.50,sign*.32,.47*Math.cos(i/9*PI)*sign,-.22*sign);
       if(i%3===0) hull.beam(v3(x,h,z),v3(3.0,h-.19,z-.36),.065,0x806950,cube);
     }
   }
   quay.add(sculpt(timber),sculpt(hull)); out.add(quay);
   const cloth=new T.Group(); cloth.position.set(-.03,2.66,1.37);quay.add(cloth);
-  const sail=new Clay();
-  sail.beam(v3(-1.16,0,0),v3(1.17,0,0),.044,0x6f5845);
-  const a=v3(-1.1,-.04,.04),b=v3(1.1,-.04,.04),c=v3(-.75,-1.30,.25),d=v3(.81,-1.43,.22),mid=v3(.09,-.62,.45);
-  sail.tri(a,c,mid,0xd7b978).tri(a,mid,b,0xe7d2a4).tri(b,mid,d,0xcb9e66).tri(c,d,mid,0xc58859)
-      .tri(a,mid,c,0xc2a376).tri(a,b,mid,0xcdb484).tri(b,d,mid,0xbb9664).tri(c,mid,d,0xa66c4e);
-  cloth.add(sculpt(sail));
-  const cargo=sculpt(new Clay().shape(cube,0xae804e,0,.26,0,.76,.53,.78,.024,.10,.01)
-    .shape(cube,0xcdab70,0,.57,0,.81,.12,.82,.08,.10,.027)
-    .shape(cube,0xe2c585,-.24,.343,.005,.105,.65,.84,.04,.10,.022)
-    .shape(cube,0xe2c585,.24,.338,.005,.105,.65,.84,.04,.10,.022));
-  quay.add(cargo);
+  cloth.add(mesh(dock.sail));
+  const cargo=mesh(dock.cargo);
+  quay.add(mesh(dock.winch),cargo);
   const rope=new T.Mesh(new T.BoxGeometry(.035,.035,1),new T.MeshStandardMaterial({color:0xbba17d,roughness:1}));quay.add(rope);
   return {out,homeRoof,cloth,cargo,rope,quay};
 }
@@ -638,10 +657,10 @@ const tmpMat = new T.Matrix4(), tmpQuat = new T.Quaternion(), tmpPos = new T.Vec
 function placeMatrix(x:number,y:number,z:number,angle:number,scale:number,hide=false){
   tmpMat.compose(tmpPos.set(x,y,z),tmpQuat.setFromAxisAngle(pivotY,angle),tmpScale.setScalar(hide ? .0001 : scale)); return tmpMat;
 }
-function decorate(s: State,paths:[Point,Point][], turf:T.Material) {
+function decorate(s: State,paths:[Point,Point][], turf:T.Material, ground:{grass:T.BufferGeometry,shingle:T.BufferGeometry}) {
   const out=new T.Group(), seed=s.seed;
   const spawn=s.spawn??s.player;
-  const grasses=new T.InstancedMesh(bladeTuft(),turf,1350), shell=new T.InstancedMesh(beachShard(),masonry,210);
+  const grasses=new T.InstancedMesh(ground.grass,turf,1350), shell=new T.InstancedMesh(ground.shingle,masonry,210);
   let countGrass=0,countShell=0;
   const accents=[0xc4bd84,0xa9b182,0xe2df9e,0x909c6e,0x9fba8b,0xc5c591,0xc8c8a9,0xacbc81];
   for(let i=0;i<3800;i++){
@@ -820,12 +839,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;}}
   function seaMarks(s:State){
-    const c=new Clay(), glints=new Clay();
+    const c=new Clay(), glints=new Clay(), parts=loadedParts;
     const stone=s.chart.reef;
     for(let i=0;i<8;i++){
       const angle=i*TAU/8, dx=s.chart.forward.x*Math.cos(angle)*stone.alongRadius*.70+s.chart.side.x*Math.sin(angle)*stone.acrossRadius*.58;
       const dz=s.chart.forward.z*Math.cos(angle)*stone.alongRadius*.70+s.chart.side.z*Math.sin(angle)*stone.acrossRadius*.58;
-      c.shape(peb,i%3?0x515e69:0x626e76,stone.center.x+dx,.23+hash(i,8,s.seed)*.45,stone.center.z+dz,
+      c.shape(parts?.reef??peb,i%3?0x515e69:0x626e76,stone.center.x+dx,.23+hash(i,8,s.seed)*.45,stone.center.z+dz,
         1.1+hash(i,15,s.seed)*1.3,1.05+hash(i,11,s.seed)*.55,1.43,.2,angle,.17,.26);
     }
     const surf=(a:number,r:number)=>v3(stone.center.x+r*(s.chart.forward.x*Math.cos(a)*stone.alongRadius+s.chart.side.x*Math.sin(a)*stone.acrossRadius),.034,
@@ -857,30 +876,36 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       // Stagger the pair slightly so it still reads as two posts from the default, nearly side-on camera.
       const seaward=1.53+sign*.56;
       const x=tow.x+sn*seaward+cs*1.29*sign,z=tow.z+cs*seaward-sn*1.29*sign;
-      c.shape(post,0x524a43,x,.08,z,.64,.50,.64,0,bearing,0);
-      c.beam(v3(x,-.22,z),v3(x,2.01,z),.15,0x745744,cube);
-      c.shape(cube,0x866447,x,1.73,z,.62,.54,.35,0,bearing,.13*sign);
-      c.shape(peb,0x927c62,x,2.54,z,.40,.12,.34,.12,bearing,.13*sign);
+      if(parts)c.shape(parts.lantern,0xffffff,x,0,z,1,1,1,0,bearing,0,0);
+      else {
+        c.shape(post,0x524a43,x,.08,z,.64,.50,.64,0,bearing,0);
+        c.beam(v3(x,-.22,z),v3(x,2.01,z),.15,0x745744,cube);
+        c.shape(cube,0x866447,x,1.73,z,.62,.54,.35,0,bearing,.13*sign);
+        c.shape(peb,0x927c62,x,2.54,z,.40,.12,.34,.12,bearing,.13*sign);
+      }
       glints.shape(cube,0xe4b972,x,2.23,z,.60,.52,.49,0,bearing,.13*sign,0)
         .shape(cube,0xc58b53,x,1.69,z,.66,.14,.40,0,bearing,.13*sign,0);
     }
     for(const [name,route] of Object.entries(s.chart.routes))for(const b of route){
-      c.shape(post,0x3e555a,b.x,.23,b.z,.79,.51,.79,.08,0,.07);
-      c.beam(v3(b.x,.26,b.z),v3(b.x,1.7,b.z),.105,name==='chenal'?0x567c80:0x957052);
+      if(parts)c.shape(name==='chenal'?parts.fork:parts.diamond,0xffffff,b.x,0,b.z,1,1,1,0,0,0,0);
+      else {
+        c.shape(post,0x3e555a,b.x,.23,b.z,.79,.51,.79,.08,0,.07);
+        c.beam(v3(b.x,.26,b.z),v3(b.x,1.7,b.z),.105,name==='chenal'?0x567c80:0x957052);
+      }
       if(name==='chenal'){
         // Splayed crown readable as a fork from either direction. The large route keeps a single diamond.
         for(let i=0;i<3;i++){
           const a=.27+i*TAU/3,dx=Math.cos(a),dz=Math.sin(a);
-          c.beam(v3(b.x+dx*.13,1.36,b.z+dz*.13),v3(b.x+dx*.77,2.53,b.z+dz*.77),.116,0x5c878a,cube);
+          if(!parts)c.beam(v3(b.x+dx*.13,1.36,b.z+dz*.13),v3(b.x+dx*.77,2.53,b.z+dz*.77),.116,0x5c878a,cube);
           glints.beam(v3(b.x+dx*.44,1.92,b.z+dz*.44),v3(b.x+dx*.80,2.58,b.z+dz*.80),.135,0xa0d4c9,cube);
         }
       }else{
-        c.shape(acorn,0xa48460,b.x,1.8,b.z,.48,.63,.48,0,.785,.02);
+        if(!parts)c.shape(acorn,0xa48460,b.x,1.8,b.z,.48,.63,.48,0,.785,.02);
         glints.shape(acorn,0xd4ae7b,b.x,2.07,b.z,.30,.335,.30,0,.785,.02,0);
       }
     }
     seaScenery=new T.Group();seaScenery.add(mesh(c.geometry()),mesh(glints.geometry(),lampMat));
-    shoreFox=mesh(shalePile());seaScenery.add(shoreFox);
+    shoreFox=mesh(foliage.rocks);seaScenery.add(shoreFox);
     shoreFox.position.set(s.shoal.reserve.x,worldHeight(s.seed,s.shoal.reserve.x,s.shoal.reserve.z),s.shoal.reserve.z);
     stage.add(seaScenery);
   }
@@ -889,13 +914,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const d=Math.hypot(s.player.x-x,s.player.z-z);
     const detail=s.region==='shoal'||d<61||(shoalDetail==='visite'&&d<68)?'visite':'silhouette';
     if(detail!==shoalDetail){
-      cleanShoal();shoalScene=makeShoalVisual(s.seed,detail);
+      cleanShoal();shoalScene=makeShoalVisual(s.seed,detail,shoalModels);
       shoalScene.position.set(x,0,z);stage.add(shoalScene);shoalDetail=detail;
     }
     if(!seaScenery)seaMarks(s);
     if(shoreFox)shoreFox.visible=s.shoal.reserve.left>0&&detail==='visite';
     if(detail==='visite'){
-      if(!cableRig){cableRig=makeCableRig(worldCableRoute(s));stage.add(cableRig.root);}
+      if(!cableRig){cableRig=makeCableRig(worldCableRoute(s),shoalModels.basket);stage.add(cableRig.root);}
       cableRig.root.visible=true;
       const pose=worldCablePose(s);
       if(pose)cableRig.update(pose);
@@ -911,7 +936,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const foliage={trunk:knot(),crown:leaf(),stump:stump(),logs:dryWood(),rocks:shalePile(),reeds:fibre(),berry:berry()};
   const covers=roof(), fencing=wall(), base=hearth(), flame=flameMesh();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
-  const shared=new Set([disk,...Object.values(foliage),...covers,fencing,base,flame]);
+  const dock=landmarkModels();
+  const shoalModels={basalt:basaltSliver(),bent:bentTuft(),basket:basketGeometry()};
+  const ground={grass:bladeTuft(),shingle:beachShard()};
+  const shared=new Set([disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
   const previewMat=ghostMat.clone(), signalMat=glintMat.clone();
   const preview=new T.Group();stage.add(preview);preview.visible=false;
   const ringGeo=new T.RingGeometry(.96,1.018,24,1);ringGeo.rotateX(-PI/2);
@@ -946,6 +974,28 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       return decoded.scene;
     });
   }
+  canvas.dataset.rivage='secours';
+  const parts=sceneryParts();
+  let loadedParts:typeof parts|undefined,refreshSites=false;
+  const models={...parts,...foliage,...ground,...dock,...shoalModels,
+    frame:covers[0],canvas:covers[1],wall:fencing,hearth:base,flame,
+    hull:skiff.rooflessHull.geometry,port:skiff.oars[0].geometry,starboard:skiff.oars[1].geometry};
+  void import('./rivage-blender.ts').then(async({loadRivage})=>{
+    if(dead)return;
+    await loadRivage(models,()=>dead);
+    if(dead)return;
+    // Les cimes ont une copie locale pour l'effacement propre à chaque arbre.
+    for(const {crown,coverage} of slots){
+      if(!crown||!coverage)continue;
+      crown.geometry.dispose();
+      crown.geometry.copy(foliage.crown).setAttribute('crownCoverage',coverage);
+    }
+    stage.traverse(o=>{if(o instanceof T.InstancedMesh)o.computeBoundingSphere();});
+    loadedParts=parts;
+    refreshSites=!!land;
+    titleFrame='';
+    canvas.dataset.rivage='blender';
+  }).catch(error=>console.warn('Décor procédural conservé',error));
   const heroDisplay=createHeroDisplay(entity.model,[entity.limbs,entity.upper]);
   let hero:Awaited<ReturnType<typeof makeBlenderHero>>|undefined;
   canvas.dataset.hero='secours';
@@ -979,7 +1029,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     land=new T.Group();
     const terrain=coastline(s,paths);
     terrain.traverse(o=>o.layers.enable(titleLayer));
-    land.add(terrain,decorate(s,paths,windGrass.material));
+    land.add(terrain,decorate(s,paths,windGrass.material,ground));
     slots=makeSlots(s,paths,windCrown.material,foliage);
     const shadowSlots=slots.find(n=>n.crown)?.shapes;
     if(shadowSlots){
@@ -996,7 +1046,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(n.spent)land.add(n.spent);
       if(n.crown){n.alive.layers.enable(titleLayer);n.crown.layers.enable(titleLayer);land.add(n.crown);}
     }
-    landmarks=sites(s);land.add(landmarks.out);
+    landmarks=sites(s,dock,loadedParts);land.add(landmarks.out);refreshSites=false;
     stage.add(land);
     seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uTide.value=shoreTexture(s.seed);
     seaMat.uniforms.uShoalTide.value?.dispose();seaMat.uniforms.uShoalTide.value=shoreTexture(s.seed,'shoal');
@@ -1136,6 +1186,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     entity.model.rotation.y=heading;
     // The seat stays on the same boat transform even when the hull is moving.
     const modern=heroDisplay.tick(hit<=0&&(sailing||speed<.25));
+    const axeMode=modern&&hero?hero.axeMode:s.axe?'secours':'none';
+    if(canvas.dataset.axe!==axeMode)canvas.dataset.axe=axeMode;
     if(modern&&canvas.dataset.hero!=='blender')canvas.dataset.hero='blender';
     if(!modern){
       entity.upper.rotation.z=beat*.021*motion;
@@ -1229,6 +1281,16 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(dead)return;
     if(titleFrame)titleFrame='';
     if(stateSeed!==s.seed)loadLand(s);
+    // Les pièces fusionnées dépendent du relief. Ne reconstruire que ces lots.
+    if(refreshSites&&land&&landmarks){
+      land.remove(landmarks.out);
+      disposeTree(landmarks.out);
+      landmarks.rope.material.dispose();
+      landmarks=sites(s,dock,loadedParts);
+      land.add(landmarks.out);
+      cleanSeaScenery();
+      refreshSites=false;
+    }
     dt=Number.isFinite(dt)?clamp(dt,0,.08):0;elapsed+=dt;
     const p=presentation??s.player,h=worldHeight(s.seed,p.x,p.z),sailing=atSea(s);
     const unlocked=navigationUnlocked(s);
@@ -1305,6 +1367,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
       if(dead)return;dead=true;
+      hero?.disposeAxe();
       fend?.dispose();
       cleanShoal();cleanSeaScenery();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}

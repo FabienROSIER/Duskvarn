@@ -134,7 +134,7 @@ function relief(seed: number, l: ShoalLandmarks, detail: Detail) {
   return mesh;
 }
 
-function basaltSliver() {
+export function basaltSliver() {
   const geo = new T.CylinderGeometry(0.60, 0.83, 1, 7, 2);
   const pos = geo.attributes.position, ink = new T.Color(), colors: number[] = [];
   for (let i = 0; i < pos.count; i++) {
@@ -152,7 +152,7 @@ function basaltSliver() {
   return geo;
 }
 
-function bentTuft() {
+export function bentTuft() {
   const points: number[] = [], colors: number[] = [], index: number[] = [];
   const tint = new T.Color();
   for (let blade = 0; blade < 7; blade++) {
@@ -238,14 +238,14 @@ function batch(name: string, geo: T.BufferGeometry, stamps: Stamp[], leaves = fa
 }
 
 /** Builds scenery at the local origin. Caller supplies sea and lights and owns GPU resource disposal. */
-export function makeShoalVisual(seed: number, detail: Detail): T.Group {
+export function makeShoalVisual(seed: number, detail: Detail, models?:{basalt:T.BufferGeometry,bent:T.BufferGeometry}): T.Group {
   seed >>>= 0;
   const group = new T.Group(), l = shoalLandmarks(seed);
   group.name = `${l.name} / ${detail}`;
   group.add(relief(seed, l, detail));
   if (detail === 'visite') {
-    group.add(batch('Basalte ébréché', basaltSliver(), stoneStamps(seed, l)),
-      batch('Herbes couchées vers le sud', bentTuft(), tuftStamps(seed, l), true));
+    group.add(batch('Basalte ébréché', models?.basalt??basaltSliver(), stoneStamps(seed, l)),
+      batch('Herbes couchées vers le sud', models?.bent??bentTuft(), tuftStamps(seed, l), true));
   }
   return group;
 }

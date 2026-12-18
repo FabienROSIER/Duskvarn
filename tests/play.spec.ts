@@ -18,6 +18,7 @@ test('vrai départ PC, déplacement au clavier, sauvegarde puis réouverture',as
   await save(page);const w=await read(page);
   expect(Math.hypot(w.player.x-first.x,w.player.z-first.z)).toBeGreaterThan(0.7);
   await page.locator('#resume').click();
+  await expect(page.locator('canvas[data-rivage="blender"]')).toBeVisible();
   await page.screenshot({path:info.outputPath('bureau-jour.png')});
   await save(page);
   const closed=(await read(page)).t;

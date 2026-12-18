@@ -1,5 +1,12 @@
 # Historique
 
+## 0.1.10 · Les bois et les grèves
+- Modèles Blender pour les pins, les ressources, le refuge, la stèle et la végétation du Goulet.
+- Le campement, le treuil, la caisse, le bac et le canot reprennent les points de fixation du jeu. Les formes procédurales restent disponibles pendant le chargement ou en cas d’échec.
+
+## 0.1.9 · La hache de silex
+- Le Naufragé tient une hache en bois veiné, silex et fibres. Le modèle se charge au premier équipement. En cas d’échec, la hache procédurale reste en main.
+
 ## 0.1.8 · Le Fend-Sel
 - Variante Blender du Fend-Sel : dalles de basalte, fissures de sel et quatre pattes en diagonale. À l’alerte, la carapace s’ouvre et les pinces s’écartent ; pendant la charge, le corps plonge vers l’avant. Le chevron reste visible indépendamment de la créature.
 - En mouvement réduit, l’alerte prend directement une pose fixe. Les distances, les délais et les dégâts sont inchangés. Si le nouveau modèle ne se charge pas, l’ancien garde tous ses repères.

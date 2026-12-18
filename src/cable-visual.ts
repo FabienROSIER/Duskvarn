@@ -34,8 +34,28 @@ function lineMesh(bits:T.BufferGeometry[],mat:T.Material){
  return new T.Mesh(g,mat);
 }
 
+export function basketGeometry(){
+ const shell:T.BufferGeometry[]=[];
+ shell.push(block(1.05,.14,.67,[0,-.20,0],timber));
+ for(let i=0;i<3;i++){
+   const h=-.13+i*.145;
+   for(const side of [-1,1]){
+     shell.push(block(1.04,.105,.065,[0,h,side*.33],i===1?brace:timber,side*.015));
+     shell.push(block(.064,.102,.63,[side*.50,h,0],i===2?brace:timber));
+   }
+ }
+ for(const i of [-1,1]){
+   shell.push(beam([i*.40,.02,0],[i*.075,.53,0],.035,.035,brass));
+   shell.push(beam([i*.46,-.20,-.35],[i*.46,.26,-.35],.045,.055,sail));
+ }
+ shell.push(beam([-.12,.57,0],[.12,.57,0],.105,.105,brass,8));
+ const geo=mergeGeometries(shell)!;
+ for(const part of shell)part.dispose();
+ return geo;
+}
+
 /** Supports et ligne en un seul premier plan ; bac chargé et pierres restent des états distincts. */
-export function makeCableRig(route:CableProfile){
+export function makeCableRig(route:CableProfile,sharedBasket?:T.BufferGeometry){
  const root=new T.Group();
  const mat=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.92});
  const {upper:u,lower:l}=route,parts:T.BufferGeometry[]=[];
@@ -66,21 +86,7 @@ export function makeCableRig(route:CableProfile){
  root.add(lineMesh(parts,mat));
  const tether=lineMesh([palette(new T.TubeGeometry(new Sag(),18,.023,4,false),rope)],mat);root.add(tether);
  const basket=new T.Group();
- const shell:T.BufferGeometry[]=[];
- shell.push(block(1.05,.14,.67,[0,-.20,0],timber));
- for(let i=0;i<3;i++){
-   const h=-.13+i*.145;
-   for(const side of [-1,1]){
-     shell.push(block(1.04,.105,.065,[0,h,side*.33],i===1?brace:timber,side*.015));
-     shell.push(block(.064,.102,.63,[side*.50,h,0],i===2?brace:timber));
-   }
- }
- for(const i of [-1,1]){
-   shell.push(beam([i*.40,.02,0],[i*.075,.53,0],.035,.035,brass));
-   shell.push(beam([i*.46,-.20,-.35],[i*.46,.26,-.35],.045,.055,sail));
- }
- shell.push(beam([-.12,.57,0],[.12,.57,0],.105,.105,brass,8));
- basket.add(lineMesh(shell,mat));root.add(basket);
+ basket.add(new T.Mesh(sharedBasket??basketGeometry(),mat));root.add(basket);
  const freight:T.Mesh[]=[];
  for(let i=0;i<4;i++){
    const stone=new T.IcosahedronGeometry(.15+i*.009,0);
@@ -93,5 +99,5 @@ export function makeCableRig(route:CableProfile){
    tether.visible=p.visible;basket.visible=p.visible;basket.position.set(p.x,p.y,p.z);
    for(let i=0;i<freight.length;i++)freight[i].visible=i<p.load;
  }
- return {root,update,dispose:()=>{root.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose();});mat.dispose();}};
+ return {root,update,dispose:()=>{root.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==sharedBasket)o.geometry.dispose();});mat.dispose();}};
 }

@@ -11,6 +11,7 @@ test('le héros Blender apparaît en jeu et le vrai manche conserve une marche f
     await p.goto('/');await p.locator('#seed').fill('42');await p.locator('#start').tap();
     const canvas=p.locator('canvas[data-hero="blender"]');
     await expect(canvas).toBeVisible({timeout:18000});
+    await expect(canvas).toHaveAttribute("data-rivage","blender");
     const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
     const src=await read();
     const j=(await p.locator('#joystick').boundingBox())!;
@@ -48,6 +49,7 @@ test('de nuit en mouvement réduit, le héros reste visible et peut reprendre av
     await p.goto('/');await p.locator('#continue').tap();
     await expect(p.locator('canvas[data-hero="blender"]')).toBeVisible({timeout:18000});
     await expect(p.locator('#inventory')).toContainText('Hache');
+    await expect(p.locator('canvas')).toHaveAttribute('data-axe','blender');
     await p.screenshot({path:info.outputPath('naufrage-nuit-paysage.png')});
   }finally{await c.close();}
 });
@@ -63,6 +65,7 @@ test('le héros Blender embarque et reste visible pendant une vraie traversée t
     await p.goto('/');await p.locator('#continue').tap();
     const canvas=p.locator('canvas[data-hero="blender"]');
     await expect(canvas).toBeVisible({timeout:18000});
+    await expect(canvas).toHaveAttribute("data-rivage","blender");
     await p.locator('#gather').tap();
     await expect(p.locator('#objective')).toContainText('En mer');
     const before=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)!).player,key);
@@ -98,4 +101,15 @@ test('une partie reprise au large charge directement le héros Blender sans atte
     await p.screenshot({path:info.outputPath('naufrage-reprise-au-large.png')});
     expect(error).toEqual([]);
   }finally{await c.close();}
+});
+
+test('le Naufragé conserve sa hache si le GLB manque',async({page})=>{
+  const s=newWorld(42);s.axe=true;
+  await page.addInitScript(({key,raw})=>localStorage.setItem(key,raw),{key,raw:serialize(s)});
+  await page.route('**/hache*.glb',route=>route.abort());
+  const failed=page.waitForEvent('requestfailed',r=>r.url().includes('/hache'));
+  await page.goto('/');
+  await page.locator('#continue').click();
+  await failed;
+  await expect(page.locator('canvas[data-hero="blender"]')).toHaveAttribute('data-axe','secours');
 });

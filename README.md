@@ -15,3 +15,7 @@ Récolte du bois, de la pierre et des fibres, fabrique une hache puis prépare l
 Node.js 24 et npm. `npm ci`, puis `npm run dev`. `npm test` valide la simulation ; `npm run build` construit le site. Pour le parcours Chromium, installe d’abord le navigateur avec `npx playwright install chromium`, puis lance `npm run e2e`.
 
 [Feuille de route](ROADMAP.md) · [Conception](docs/GDD.md) · [Recherche](docs/RECHERCHE.md) · [Charte visuelle](docs/CHARTE-ARTISTIQUE.md) · [Technique et sauvegardes](docs/TECHNIQUE.md)
+
+## Modèles Blender
+
+Les sources éditables, générateurs et instructions sont dans [Le Naufragé](art/naufrage/README.md), [Le Fend-Sel](art/fend-sel/README.md), [La hache](art/hache/README.md) et [Les bois et les grèves](art/rivage/README.md). Les exports du jeu sont dans `src/assets`.

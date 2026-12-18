@@ -1,5 +1,5 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {Bone, Object3D, Quaternion, Vector3} from 'three';
+import {Bone, Mesh, MeshStandardMaterial, Object3D, Quaternion, Vector3} from 'three';
 import {createHeroGait, type GaitRoot, type LegRig} from './hero-gait.ts';
 import {inspectHeroRig} from './heros-rig.ts';
 import {aimLimb} from './heros-pose.ts';
@@ -51,7 +51,35 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
   const drop=Math.min(.14,Math.max(0,(initial.calibration.hipDrop??0)+.039));
   const adjusted=legs.map(r=>({...r,restHip:{...r.restHip,y:r.restHip.y-drop+.032}})) as [LegRig,LegRig];
   const gait=createHeroGait(adjusted,ground);
-  const axe=axeTemplate.clone();axe.position.set(0,0,0);axe.rotation.set(0,0,0);axe.visible=false;
+  const axe=new Object3D();
+  const fallback=axeTemplate.clone();
+  fallback.position.set(0,0,0);
+  fallback.rotation.set(0,0,0);
+  axe.add(fallback);
+  axe.visible=false;
+  let requested=false,disposed=false;
+  let blade:Mesh|undefined;
+  function release(mesh:Mesh){
+    mesh.geometry.dispose();
+    if(mesh.material instanceof MeshStandardMaterial){
+      mesh.material.map?.dispose();
+      mesh.material.dispose();
+    }
+  }
+  async function loadAxe(){
+    const url=new URL('./assets/hache.glb',import.meta.url);
+    const model=(await new GLTFLoader().loadAsync(url.href)).scene;
+    const mesh=model.getObjectByProperty('isMesh',true);
+    if(!(mesh instanceof Mesh))return;
+    if(disposed){release(mesh);return;}
+    blade=mesh;
+    axe.remove(fallback);
+    axe.add(model);
+  }
+  function disposeAxe(){
+    disposed=true;
+    if(blade){axe.clear();release(blade);}
+  }
   markers.Grip_R.add(axe);
   const target=new Vector3(),seatFoot=new Vector3(),seatKnee=new Vector3();
   const feet=[bones.Foot_L,bones.Foot_R] as const;
@@ -62,6 +90,10 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
   function update(f:HeroFrame){
     const blend=f.reduced?0:Math.min(1,f.speed*.24),swing=Math.sin(f.phase*Math.PI*2);
     axe.visible=f.armed;
+    if(f.armed&&!requested){
+      requested=true;
+      void loadAxe().catch(()=>{/* La hache procédurale reste en main. */});
+    }
     turn(bones.Spine,f.seat ? .18 : blend*.07-f.impact*.07,blend*swing*.017);
     turn(bones.Cape,blend*.15+(f.reduced?0:Math.sin(f.elapsed*2.35)*.045),blend*swing*.05);
     turn(bones.UpperArm_L,f.seat?-.68:swing*-.26*blend,.12);
@@ -94,5 +126,7 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
       footWorld(i,goalQ.copy(sceneQ).multiply(footPose[i]));
     }
   }
-  return {scene,update,triangles:rig.triangles};
+  return {scene,update,disposeAxe,get axeMode(){
+    return !axe.visible?'none':blade?'blender':'secours';
+  },triangles:rig.triangles};
 }
