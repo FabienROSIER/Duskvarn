@@ -349,6 +349,34 @@ function beachShard() {
     .shape(sharp,0x72787a,.37,.045,-.13,.14,.08,.105,.2,.77,.13).geometry();
 }
 
+const hipHeight=.88, legSwing=.43;
+function makeSoleCompensation(geometry:T.BufferGeometry){
+  // Bake the lowest point of this exact shoe at a few angles; no allocations or skinning per frame.
+  const pos=geometry.getAttribute('position'), half=12;
+  const floors=Array.from({length:half*2+1},(_,i)=>{
+    const angle=(i-half)/half*legSwing, cos=Math.cos(angle), sin=Math.sin(angle);
+    let level=Infinity;
+    for(let j=0;j<pos.count;j++)level=Math.min(level,pos.getY(j)*cos-pos.getZ(j)*sin);
+    return level;
+  });
+  return (angle:number)=>{
+    const index=clamp(angle/legSwing,-1,1)*half+half,i=Math.floor(index);
+    return floors[half]-mix(floors[i],floors[Math.min(2*half,i+1)],index-i);
+  };
+}
+function makeWalkingPose(){
+  let x=0,z=0,previous=-1,speed=0,phase=0;
+  return (p:Point,elapsed:number,aboard:boolean)=>{
+    const dt=previous<0?0:elapsed-previous, metres=previous<0?0:Math.hypot(p.x-x,p.z-z);
+    x=p.x;z=p.z;previous=elapsed;
+    if(aboard||metres>1.3){speed=0;phase=0;}
+    else if(dt>0){
+      speed=mix(speed,Math.min(15,metres/dt),1-Math.exp(-dt*12));
+      phase=(phase+metres/(2.48+.65*fade(4.7,7.3,speed)))%1;
+    }
+    return {phase,speed};
+  };
+}
 function makePlayer() {
   const model=new T.Group(), limbs=new T.Group(), upper=new T.Group(), mantle=new T.Group();
   model.add(limbs,upper);upper.add(mantle); mantle.position.set(0,1.77,-.21);
@@ -374,13 +402,14 @@ function makePlayer() {
     .tri(top,c,b,0xf1ba60).tri(fold,d,c,0xc58237).tri(a,top,fold,0xd69a53).tri(b,c,top,0xe4a64a)
     .tri(fold,d,a,0xae6b36).tri(d,fold,c,0xac6c37)
     .tri(d,v3(-.696,-.92,-.55),c,0xfbe0a4)));
-  const boots:T.Group[] = []; const arms:T.Group[]=[];
+  const boots:T.Group[] = [], arms:T.Group[]=[], soles:Array<(angle:number)=>number>=[];
   for(const sign of [-1,1]){
-    const leg=new T.Group();leg.position.set(.235*sign,.88,0); limbs.add(leg);boots.push(leg);
-    leg.add(sculpt(new Clay().beam(v3(0, .04, 0),v3(.01*sign,-.56,.014),.139,0x4d5650)
+    const leg=new T.Group();leg.position.set(.235*sign,hipHeight,0); limbs.add(leg);boots.push(leg);
+    const shoe=sculpt(new Clay().beam(v3(0, .04, 0),v3(.01*sign,-.56,.014),.139,0x4d5650)
       .shape(peb,0x47473a,0,-.71,.075,.195,.194,.277,0,sign*.08,0)
       .shape(peb,0x6e5e45,0,-.78,.11,.192,.093,.24,0,sign*.08,0)
-      .shape(cube,0xcaa16b,0,-.622,.19,.195,.069,.086,.16,sign*.08,0)));
+      .shape(cube,0xcaa16b,0,-.622,.19,.195,.069,.086,.16,sign*.08,0));
+    soles.push(makeSoleCompensation(shoe.geometry));leg.add(shoe);
     const arm=new T.Group();arm.position.set(.45*sign,1.68,0);upper.add(arm);arms.push(arm);
     arm.rotation.z=sign*.14;
     arm.add(sculpt(new Clay().beam(v3(0,.01,0),v3(sign*.10,-.43,.017),.16,0xba8d54)
@@ -391,7 +420,7 @@ function makePlayer() {
     .shape(peb,0xb0bec0,.060,.265,.143,.205,.135,.087,.15,0,-.3)
     .shape(post,0xc1ac8d,0,.17,.109,.126,.062,.133,.05,.1,0);
   const axe=sculpt(tool);axe.position.set(.08,-.676,.073);axe.rotation.z=-.66; arms[1].add(axe);
-  return {model,limbs,upper,mantle,boots,arms,axe};
+  return {model,limbs,upper,mantle,boots,arms,soles,axe};
 }
 function makeIntruder() {
   const group=new T.Group(), body=new T.Group(), halves:T.Group[]=[], ankles:T.Group[]=[];
@@ -849,8 +878,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=1, zoomTarget=1, viewWidth=-1,viewHeight=-1,pixel=-1;
-  let elapsed=0,pace=0,walk=0,heading=0,init=false,hasFrame=false,dead=false,anchorWasBuild=false, pitchNow=.76;
-  const focus=v3(0,0,0), last=v3(0,0,0), face=v3(0,0,0), cast=new T.Raycaster(), cursor=new T.Vector2();
+  let elapsed=0,heading=0,init=false,hasFrame=false,dead=false,anchorWasBuild=false, pitchNow=.76;
+  const focus=v3(0,0,0), face=v3(0,0,0), cast=new T.Raycaster(), cursor=new T.Vector2();
   let ghost:{kind:Kind,p:Point,a:number,valid:boolean}|null=null;
   const day=ink(0xa8bbaf), evening=ink(0xb7a7a5), blue=ink(0x384766), wet=ink(0x71899a);
   const lightDay=ink(0xffe9c6), lightEvening=ink(0xffb477), lightRain=ink(0xbdcddd), lightNight=ink(0xa6bce5);
@@ -1019,22 +1048,31 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     ghostMark.scale.set(g.kind==='mur'?1.48:g.kind==='toit'?1.81:.86,1,g.kind==='mur'?.53:g.kind==='toit'?1.34:.86);
     for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind;
   }
-  function animateActors(s:State, player:Point&{a:number}, speed:number, y:number){
-    const hit=s.hit??0, beat=reduced?.0:Math.sin(walk), motion=reduced?0:pace;
+  const walking=makeWalkingPose();
+  function animateActors(s:State, player:Point&{a:number}, y:number){
+    const hit=s.hit??0, sailing=atSea(s);
+    const {phase,speed}=walking(player,elapsed,sailing);
+    const motion=reduced?0:sat(speed*.22), beat=Math.sin(TAU*phase);
+    const pelvisRise=beat*beat*motion*.024;
     const impulse=hit>0?Math.sin(sat((.25-hit)/.25)*PI)*1.6:0;
-    entity.model.position.set(player.x,y+.032+Math.abs(beat)*motion*.09,player.z);
-    entity.model.rotation.y=heading;entity.upper.rotation.z=beat*.035*motion;
-    entity.upper.rotation.x=clamp(speed*.015,0,.145)-impulse*.10;
-    entity.mantle.rotation.x=.066+(reduced?0:Math.sin(elapsed*2.75)*.074)+motion*.37;
-    entity.mantle.rotation.z=reduced?0:Math.cos(elapsed*1.66)*.074+beat*.074*motion;
+    entity.model.position.set(player.x,y+.032+pelvisRise,player.z);
+    entity.model.rotation.y=heading;entity.upper.rotation.z=beat*.021*motion;
+    entity.upper.rotation.x=clamp(speed*.011,0,.108)*Number(!reduced)-impulse*.10;
+    entity.mantle.rotation.x=.066+(reduced?0:Math.sin(elapsed*2.35)*.045)+motion*.18;
+    entity.mantle.rotation.z=reduced?0:Math.cos(elapsed*1.66)*.044+beat*.035*motion;
     entity.axe.visible=!!s.axe;
+    const gx=Math.cos(heading),gz=Math.sin(heading);
     for(let i=0;i<2;i++){
-      const k=i?1:-1;
-      entity.boots[i].rotation.x=beat*k*motion*.57;
-      entity.arms[i].rotation.x=-beat*k*motion*.41+(i===1?-impulse:impulse*.16);
-      entity.arms[i].rotation.z=k*(.19+motion*.073)+(i===1?-impulse*.52:0);
+      const k=i?1:-1, t=(phase+i*.5)%1, swing=t>.58, edge=swing?(t-.58)/.42:t/.58;
+      const turn=mix(swing?legSwing:-legSwing,swing?-legSwing:legSwing,fade(0,1,edge))*motion;
+      const lift=swing?Math.sin(edge*PI)**2*.14*motion:0;
+      const toeZ=-.78*Math.sin(turn)+.11*Math.cos(turn), toeX=.235*k;
+      const surface=motion>0?clamp(worldHeight(s.seed,player.x+toeX*gx+toeZ*gz,player.z-toeX*gz+toeZ*gx)-y,-.11,.11):0;
+      entity.boots[i].position.y=hipHeight+entity.soles[i](turn)+lift-pelvisRise+surface;
+      entity.boots[i].rotation.x=turn;
+      entity.arms[i].rotation.x=-turn*(i===1&&s.axe?.36:.64)+(i===1?-impulse:impulse*.16);
+      entity.arms[i].rotation.z=k*(.19+motion*.025)+(i===1?-impulse*.52:0);
     }
-    const sailing=atSea(s);
     playerShadow.visible=!sailing;
     if(sailing){
       entity.model.position.y=skiff.group.position.y+.10;
@@ -1114,15 +1152,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     const build=s.cameraMode==='construction';
     const snap=!init||Math.hypot(focus.x-p.x,focus.z-p.z)>11;
-    const speed=snap?0:Math.hypot(last.x-p.x,last.z-p.z)/Math.max(dt,.008);
-    pace=mix(pace,sat(speed*.19),dt>0?1-Math.exp(-dt*12):0);
-    walk+=pace*dt*(8+sat(speed*.18)*5.5);
     if(snap){focus.set(p.x,h+.39,p.z);heading=p.a;}
     const alpha=dt>0?1-Math.exp(-dt*(build?15:8.5)):1;
     focus.lerp(face.set(p.x,h+.39,p.z),alpha);
     const deltaA=Math.atan2(Math.sin(p.a-heading),Math.cos(p.a-heading));
     heading+=deltaA*(dt>0?1-Math.exp(-dt*20):1);
-    last.set(p.x,h,p.z);
     const damp=reduced||snap||dt<=0?1:1-Math.exp(-dt*17);
     azimuth=mix(azimuth,angleTarget,damp); zoomFactor=mix(zoomFactor,zoomTarget,damp);
     if(Math.abs(angleTarget)>TAU*3){azimuth-=Math.round(angleTarget/TAU)*TAU;angleTarget-=Math.round(angleTarget/TAU)*TAU;}
@@ -1136,7 +1170,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const dark=Math.max(fade(638,748,cycle)*(1-.58*fade(870,900,cycle)),1-fade(0,39,cycle))*(cycle<39?.47:1);
     const storm=wetNow ? .52+.44*fade(610,663,cycle) : .11*(1-fade(873,897,cycle))*Number(cycle>=873);
     syncSky(elapsed,dark,storm,twilight);syncSlots(slots,s,azimuth,pitchNow);syncSites(s);syncBuildings(s,wetNow,storm);
-    animateActors(s,p,speed,h);syncRain(s,wetNow?storm:0,h);syncGhost(s);
+    animateActors(s,p,h);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     renderer.render(stage,lens);
   }
