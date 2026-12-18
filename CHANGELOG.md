@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.8 · Le Fend-Sel
+- Variante Blender du Fend-Sel : dalles de basalte, fissures de sel et quatre pattes en diagonale. À l’alerte, la carapace s’ouvre et les pinces s’écartent ; pendant la charge, le corps plonge vers l’avant. Le chevron reste visible indépendamment de la créature.
+- En mouvement réduit, l’alerte prend directement une pose fixe. Les distances, les délais et les dégâts sont inchangés. Si le nouveau modèle ne se charge pas, l’ancien garde tous ses repères.
+
 ## 0.1.7 · Le Naufragé
 - Nouveau personnage réalisé et texturé dans Blender : capuche safran, ciré pétrole et sac de toile. Le modèle est adapté à la taille du personnage à l’écran sur mobile.
 - Les bottes suivent le relief pendant la marche ; la pose change réellement à bord du canot. Les collisions, la sauvegarde et les commandes ne changent pas. Si le nouveau modèle ne peut pas se charger, le personnage d’origine prend le relais.
