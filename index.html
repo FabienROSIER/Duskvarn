@@ -45,6 +45,13 @@
     <button id="map-open" class="icon-button" aria-label="Ouvrir la carte du rivage" title="Carte du rivage (M)"><svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg></button>
   </nav>
 
+  <div class="voyage-bar glass" id="voyage-bar" hidden>
+    <p id="voyage-info"></p>
+    <div role="group" aria-label="Passage maritime">
+      <button id="sail-wide" type="button" aria-pressed="true" title="Plus court, exposé aux embruns">Large</button>
+      <button id="sail-lee" type="button" aria-pressed="false" title="Détour protégé derrière le récif">Chenal</button>
+    </div>
+  </div>
   <div class="messages">
     <p id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="hint"></p>
@@ -78,7 +85,7 @@
         <figcaption class="overline">Vue du large</figcaption>
       </figure>
       <div class="paper title-sheet">
-        <div class="intro-ident"><p class="overline">Les îles de la ligne de sel</p><h1>Duskvarn</h1></div>
+        <div class="intro-ident"><p class="overline">Les îles de la ligne de sel <span id="release-version" class="release-version">· <!-- DUSKVARN_VERSION --></span></p><h1>Duskvarn</h1></div>
         <div class="intro-entry">
           <p class="intro-copy">La tempête a emporté ton bateau. Avant la nuit, trouve de quoi te réchauffer.</p>
           <label class="seed-row" for="seed"><span>Graine du monde</span><input id="seed" type="number" inputmode="numeric" min="0" max="4294967295" step="1" value="42"></label>

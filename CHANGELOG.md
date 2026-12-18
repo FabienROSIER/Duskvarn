@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.4 · Les deux rives
+- Les déplacements à pied et en canot s’affichent entre les pas de simulation : fini l’alternance entre images immobiles et bonds du personnage sur un écran à fréquence élevée. Les pieds alternent leurs appuis et le manteau ne rebondit plus à chaque pas.
+- Une fois la hache fabriquée, l’aube atteinte et la stèle lue, un canot permet de rejoindre un nouveau rivage. La passe du large est plus courte mais exposée ; le chenal abrite des embruns au prix d’un détour.
+- Carte de l’archipel avec les côtes réelles, les récifs, la passe tracée et la position du canot. Le Goulet noir ne prend son nom sur la carte qu’après y avoir accosté.
+- Le Goulet apporte une vraie crête de basalte, un plateau abrité et une petite réserve à récolter. Repartir, accoster ou enregistrer en pleine mer ne remet pas la traversée à zéro.
+
 ## 0.1.3 · La veille
 - Au crépuscule ou de nuit, veille sous un vrai abri près d’un feu : le temps passe quatre fois plus vite, sans sauter les événements. La veille rend la main au moindre danger ou à l’aube.
 - Le treuil indique l’heure d’arrivée de sa caisse et ne crédite les ressources qu’à l’ouverture. Le toit reste perceptible sous l’abri ; pluie, froid et aube sont plus faciles à suivre.

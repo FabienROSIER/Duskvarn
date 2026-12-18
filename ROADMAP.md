@@ -12,6 +12,8 @@
 
 - La veille : arrêt sur le premier tick du Fend-Sel, sur l’aube, la caisse et toute perte de feu ou de couverture (simulation à pas fixe). Les trois volumes sont stockés indépendamment.
 
+- Carte d’archipel : côtes et récif procéduraux, tracé de la passe réellement choisie, marqueur en mer et nom du Goulet après accostage, avec bascule vers la carte détaillée du Rivage.
+
 ## À améliorer
 
 Priorités de revue, à confirmer en jouant :
@@ -31,7 +33,9 @@ Priorités de revue, à confirmer en jouant :
 | **4 · Un archipel qui répond** | Combiner terrain, climat et ressources pour varier les expéditions ; élargir le combat et l’artisanat seulement s’ils changent un choix. | Sur plusieurs graines, au moins deux préparations défendables, une destination motivée par une découverte et aucune graine bloquée. |
 | **5 · Version présentable** | Réglages, performance et contraste nocturne, accessibilité, vérification appareil réel, CI et publication autorisée. | Rapport lié à un SHA, aucune régression bloquante connue, reprise contrôlée et URL vérifiée sur l’artefact effectivement publié. Ce palier ne conditionne pas une préversion plus tôt, elle-même soumise à sa validation et à son autorisation. |
 
-**Prochain sous-lot :** vérifier qu’un joueur voit le littoral avant de construire et se repère sans la carte automatique. Ensuite, prototyper une traversée aller-retour vers un deuxième rivage qui change la préparation ; la valider au clavier et au tactile.
+**Prochain sous-lot :** préparer une première transmission locale : démontrer une économie d’un trajet à pied sans créditer de ressources tant que le bac n’est pas récupéré.
+
+**Résultat de navigation en développement :** 32 graines d’aller-retour instrumenté ; un aller par le chenal et un retour au large joués via de vrais gestes tactiles dans Chromium depuis un quai déjà débloqué, sans réécriture après le départ. Ce parcours comparait des conditions météo différentes ; ses durées ne constituent pas une mesure d’équilibrage. Tests distincts au clavier : cap, inertie, sauvegarde et reprise en mer. Aucun appareil physique testé.
 
 ### Checklist du premier lot
 

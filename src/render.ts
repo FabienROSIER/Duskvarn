@@ -1,5 +1,8 @@
 import * as T from 'three';
-import { WINCH_SECONDS, heightAt, radiusAt } from './world';
+import type {MotionPose} from './presentation.ts';
+import { WINCH_SECONDS,atSea,boatPose,navigationUnlocked,worldHeight,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
+import {makeSkiff,animateSkiff} from './skiff-visual.ts';
+import {makeShoalVisual} from './shoal-visual.ts';
 import type { State } from './world';
 
 type Kind = State['buildings'][number]['kind'];
@@ -128,17 +131,17 @@ function pathways(s: State): [Point, Point][] {
   const saddle = { x: mix(p.x, s.ruins.x, .56) - 2.5, z: mix(p.z, s.ruins.z, .56) };
   return [[p, s.shelter], [p, spur], [spur, s.rack], [p, saddle], [saddle, s.ruins]];
 }
-function shoreTexture(seed: number) {
+function shoreTexture(seed: number,id:IslandId='home') {
   const size = 512;
   const buf = new Uint8Array(size * 4);
   for (let i = 0; i < size; i++) {
     const a = i / size * TAU - PI;
-    const r = radiusAt(seed, a);
+    const r = islandRadius(seed,id,a);
     let near = Math.max(0, r - 9), far = r + 10;
     const c = Math.cos(a), s = Math.sin(a);
     for (let j = 0; j < 11; j++) {
       const m = (near + far) * .5;
-      if (heightAt(seed, c * m, s * m) > .027) near = m; else far = m;
+      if (islandHeight(seed,id,c*m,s*m)>.027) near = m; else far = m;
     }
     buf[i*4] = Math.round(sat((near + far) / 220) * 255);
     buf[i*4+3] = 255;
@@ -211,7 +214,7 @@ function coastline(s: State, paths: [Point, Point][]) {
 function makeSea() {
   const mat = new T.ShaderMaterial({
     uniforms: {
-      uTime:{value:0}, uTide:{value:null as T.DataTexture|null}, uNight:{value:0}, uStorm:{value:0},
+      uTime:{value:0}, uTide:{value:null as T.DataTexture|null}, uShoalTide:{value:null as T.DataTexture|null}, uShoalCenter:{value:new T.Vector2()}, uShoalEnabled:{value:0}, uNight:{value:0}, uStorm:{value:0},
       uDeep:{value:color(swatch.deep)}, uShallow:{value:color(swatch.shallows)},
       uBrine:{value:color(0x376f72)}, uFoam:{value:color(swatch.salt)}, uFog:{value:color(0xabb7b5)},
     },
@@ -219,11 +222,19 @@ function makeSea() {
       void main(){ vec4 w=modelMatrix*vec4(position,1.); vec4 p=viewMatrix*w;
       vWorld=w.xyz; vDepth=-p.z; gl_Position=projectionMatrix*p; }`,
     fragmentShader: `varying vec3 vWorld; varying float vDepth;
-      uniform float uTime,uNight,uStorm; uniform vec3 uDeep,uShallow,uBrine,uFoam,uFog; uniform sampler2D uTide;
+      uniform float uTime,uNight,uStorm; uniform vec3 uDeep,uShallow,uBrine,uFoam,uFog; uniform sampler2D uTide,uShoalTide; uniform vec2 uShoalCenter; uniform float uShoalEnabled;
       void main() {
         vec2 p = vWorld.xz; float a = atan(p.y,p.x); float rad=length(p);
         float shore=texture2D(uTide,vec2(a*.15915494+.5+.0009765625,.5)).r*110.;
-        float ed=rad-shore; float d=max(0.,ed);
+        float ed=rad-shore;
+        if(uShoalEnabled>.5){
+          vec2 small=p-uShoalCenter;
+          float b=atan(small.y,small.x);
+          float sh=texture2D(uShoalTide,vec2(b*.15915494+.5+.0009765625,.5)).r*110.;
+          float v=length(small)-sh;
+          if(v<ed){ed=v;a=b;}
+        }
+        float d=max(0.,ed);
         float sweeps=sin(dot(p,vec2(.55,.22))-uTime*.68+1.6*sin(dot(p,vec2(.071,-.125))));
         float crossWave=sin(dot(p,vec2(-.37,.54))-uTime*.83);
         float shallow=1.-smoothstep(.85,17.9,d);
@@ -243,7 +254,7 @@ function makeSea() {
         #include <colorspace_fragment>
       }`,
   });
-  const sea = mesh(new T.PlaneGeometry(390,390), mat);
+  const sea = mesh(new T.PlaneGeometry(680,460), mat);
   sea.rotation.x = -PI / 2; sea.position.y = .024; return { sea, mat };
 }
 function knot(n = 0) {
@@ -338,6 +349,34 @@ function beachShard() {
     .shape(sharp,0x72787a,.37,.045,-.13,.14,.08,.105,.2,.77,.13).geometry();
 }
 
+const hipHeight=.88, legSwing=.43;
+function makeSoleCompensation(geometry:T.BufferGeometry){
+  // Bake the lowest point of this exact shoe at a few angles; no allocations or skinning per frame.
+  const pos=geometry.getAttribute('position'), half=12;
+  const floors=Array.from({length:half*2+1},(_,i)=>{
+    const angle=(i-half)/half*legSwing, cos=Math.cos(angle), sin=Math.sin(angle);
+    let level=Infinity;
+    for(let j=0;j<pos.count;j++)level=Math.min(level,pos.getY(j)*cos-pos.getZ(j)*sin);
+    return level;
+  });
+  return (angle:number)=>{
+    const index=clamp(angle/legSwing,-1,1)*half+half,i=Math.floor(index);
+    return floors[half]-mix(floors[i],floors[Math.min(2*half,i+1)],index-i);
+  };
+}
+function makeWalkingPose(){
+  let x=0,z=0,previous=-1,speed=0,phase=0;
+  return (p:Point,elapsed:number,aboard:boolean)=>{
+    const dt=previous<0?0:elapsed-previous, metres=previous<0?0:Math.hypot(p.x-x,p.z-z);
+    x=p.x;z=p.z;previous=elapsed;
+    if(aboard||metres>1.3){speed=0;phase=0;}
+    else if(dt>0){
+      speed=mix(speed,Math.min(15,metres/dt),1-Math.exp(-dt*12));
+      phase=(phase+metres/(2.48+.65*fade(4.7,7.3,speed)))%1;
+    }
+    return {phase,speed};
+  };
+}
 function makePlayer() {
   const model=new T.Group(), limbs=new T.Group(), upper=new T.Group(), mantle=new T.Group();
   model.add(limbs,upper);upper.add(mantle); mantle.position.set(0,1.77,-.21);
@@ -363,13 +402,14 @@ function makePlayer() {
     .tri(top,c,b,0xf1ba60).tri(fold,d,c,0xc58237).tri(a,top,fold,0xd69a53).tri(b,c,top,0xe4a64a)
     .tri(fold,d,a,0xae6b36).tri(d,fold,c,0xac6c37)
     .tri(d,v3(-.696,-.92,-.55),c,0xfbe0a4)));
-  const boots:T.Group[] = []; const arms:T.Group[]=[];
+  const boots:T.Group[] = [], arms:T.Group[]=[], soles:Array<(angle:number)=>number>=[];
   for(const sign of [-1,1]){
-    const leg=new T.Group();leg.position.set(.235*sign,.88,0); limbs.add(leg);boots.push(leg);
-    leg.add(sculpt(new Clay().beam(v3(0, .04, 0),v3(.01*sign,-.56,.014),.139,0x4d5650)
+    const leg=new T.Group();leg.position.set(.235*sign,hipHeight,0); limbs.add(leg);boots.push(leg);
+    const shoe=sculpt(new Clay().beam(v3(0, .04, 0),v3(.01*sign,-.56,.014),.139,0x4d5650)
       .shape(peb,0x47473a,0,-.71,.075,.195,.194,.277,0,sign*.08,0)
       .shape(peb,0x6e5e45,0,-.78,.11,.192,.093,.24,0,sign*.08,0)
-      .shape(cube,0xcaa16b,0,-.622,.19,.195,.069,.086,.16,sign*.08,0)));
+      .shape(cube,0xcaa16b,0,-.622,.19,.195,.069,.086,.16,sign*.08,0));
+    soles.push(makeSoleCompensation(shoe.geometry));leg.add(shoe);
     const arm=new T.Group();arm.position.set(.45*sign,1.68,0);upper.add(arm);arms.push(arm);
     arm.rotation.z=sign*.14;
     arm.add(sculpt(new Clay().beam(v3(0,.01,0),v3(sign*.10,-.43,.017),.16,0xba8d54)
@@ -380,7 +420,7 @@ function makePlayer() {
     .shape(peb,0xb0bec0,.060,.265,.143,.205,.135,.087,.15,0,-.3)
     .shape(post,0xc1ac8d,0,.17,.109,.126,.062,.133,.05,.1,0);
   const axe=sculpt(tool);axe.position.set(.08,-.676,.073);axe.rotation.z=-.66; arms[1].add(axe);
-  return {model,limbs,upper,mantle,boots,arms,axe};
+  return {model,limbs,upper,mantle,boots,arms,soles,axe};
 }
 function makeIntruder() {
   const group=new T.Group(), body=new T.Group(), halves:T.Group[]=[], ankles:T.Group[]=[];
@@ -684,9 +724,9 @@ function contactTexture(){
 }
 function contactPlane() { const g=new T.PlaneGeometry(1,1);g.rotateX(-PI/2);return g; }
 function alignToGround(s:State,x:number,z:number,ob:T.Object3D){
-  const seed=s.seed,h=heightAt(seed,x,z);
+  const seed=s.seed,h=worldHeight(seed,x,z);
   ob.position.set(x,h+.033,z);
-  const n=v3(heightAt(seed,x-.44,z)-heightAt(seed,x+.44,z),.88,heightAt(seed,x,z-.44)-heightAt(seed,x,z+.44)).normalize();
+  const n=v3(worldHeight(seed,x-.44,z)-worldHeight(seed,x+.44,z),.88,worldHeight(seed,x,z-.44)-worldHeight(seed,x,z+.44)).normalize();
   ob.quaternion.setFromUnitVectors(pivotY,n);
 }
 function rainMesh(){
@@ -722,6 +762,97 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const windGrass=brushWind(grassMat,.50,.16), windCrown=brushWind(masonry,4.90,.27);
   const groundShadows=contactTexture(), disk=contactPlane();
   const shadowMat=new T.MeshBasicMaterial({map:groundShadows,color:0x18272b,transparent:true,opacity:.66,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+  const skiff=makeSkiff();stage.add(skiff.group);
+  let shoalScene:T.Group|undefined,seaScenery:T.Group|undefined,shoreFox:T.Mesh|undefined;
+  let shoalDetail:'silhouette'|'visite'|null=null;
+  function cleanShoal(){
+    if(shoalScene){
+      stage.remove(shoalScene);disposeTree(shoalScene);
+      const mats=new Set<T.Material>();
+      shoalScene.traverse(o=>{if(o instanceof T.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m);});
+      for(const m of mats)m.dispose();
+      shoalScene=undefined;
+    }
+    shoalDetail=null;
+  }
+  function cleanSeaScenery(){if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;}}
+  function seaMarks(s:State){
+    const c=new Clay(), glints=new Clay();
+    const stone=s.chart.reef;
+    for(let i=0;i<8;i++){
+      const angle=i*TAU/8, dx=s.chart.forward.x*Math.cos(angle)*stone.alongRadius*.70+s.chart.side.x*Math.sin(angle)*stone.acrossRadius*.58;
+      const dz=s.chart.forward.z*Math.cos(angle)*stone.alongRadius*.70+s.chart.side.z*Math.sin(angle)*stone.acrossRadius*.58;
+      c.shape(peb,i%3?0x515e69:0x626e76,stone.center.x+dx,.23+hash(i,8,s.seed)*.45,stone.center.z+dz,
+        1.1+hash(i,15,s.seed)*1.3,1.05+hash(i,11,s.seed)*.55,1.43,.2,angle,.17,.26);
+    }
+    const surf=(a:number,r:number)=>v3(stone.center.x+r*(s.chart.forward.x*Math.cos(a)*stone.alongRadius+s.chart.side.x*Math.sin(a)*stone.acrossRadius),.034,
+      stone.center.z+r*(s.chart.forward.z*Math.cos(a)*stone.alongRadius+s.chart.side.z*Math.sin(a)*stone.acrossRadius));
+    // Broken pale crests trace the actual reef envelope. Windings face above the water; no glowing ring or safe route is implied.
+    for(let i=0;i<32;i++){
+      if(i%7===2||i%7===3)continue;
+      const a=i/32*TAU,b=(i+.95)/32*TAU, center=(a+b)*.5;
+      const out=.989+.016*Math.sin(i*1.73), near=.906+.026*Math.sin(i*.89);
+      const left=surf(a,.965),right=surf(b,.965),ridge=surf(center,out),curl=surf(center,near);
+      glints.tri(left,curl,ridge,i%4===0?0x9ebfb9:0x6da09c)
+        .tri(ridge,curl,right,i%4===0?0x81b0a7:0x487d85);
+      if(i%4===0)glints.tri(surf(center+.015,1.01),surf(center+.091,1.014),surf(center+.022,1.035),0x6b9898);
+    }
+    const dock=s.chart.docks.shoal,tow=v3(dock.berth.x,.18,dock.berth.z),landing=dock.land;
+    for(const side of [-.65,.65]){
+      c.beam(v3(landing.x,.42,landing.z+side),v3(tow.x,.32,tow.z+side),.08,0x7d694b,cube);
+      for(let i=0;i<3;i++){
+        const d=(i+1)/4,x=mix(landing.x,tow.x,d),z=mix(landing.z,tow.z,d)+side;
+        c.beam(v3(x,-.18,z),v3(x,.47,z),.12,0x735640,cube);
+      }
+    }
+    for(let i=0;i<11;i++){
+      const d=(i+.5)/11; c.shape(cube, i%3?0x9e7954:0xb69267,mix(landing.x,tow.x,d),.42,mix(landing.z,tow.z,d),.57,.087,1.64,.015,0,.013);
+    }
+    const bearing=dock.departHeading,sn=Math.sin(bearing),cs=Math.cos(bearing);
+    // The amber pair sits to seaward, within the real berth envelope. Leave a visible opening for the skiff.
+    for(const sign of [-1,1]){
+      // Stagger the pair slightly so it still reads as two posts from the default, nearly side-on camera.
+      const seaward=1.53+sign*.56;
+      const x=tow.x+sn*seaward+cs*1.29*sign,z=tow.z+cs*seaward-sn*1.29*sign;
+      c.shape(post,0x524a43,x,.08,z,.64,.50,.64,0,bearing,0);
+      c.beam(v3(x,-.22,z),v3(x,2.01,z),.15,0x745744,cube);
+      c.shape(cube,0x866447,x,1.73,z,.62,.54,.35,0,bearing,.13*sign);
+      c.shape(peb,0x927c62,x,2.54,z,.40,.12,.34,.12,bearing,.13*sign);
+      glints.shape(cube,0xe4b972,x,2.23,z,.60,.52,.49,0,bearing,.13*sign,0)
+        .shape(cube,0xc58b53,x,1.69,z,.66,.14,.40,0,bearing,.13*sign,0);
+    }
+    for(const [name,route] of Object.entries(s.chart.routes))for(const b of route){
+      c.shape(post,0x3e555a,b.x,.23,b.z,.79,.51,.79,.08,0,.07);
+      c.beam(v3(b.x,.26,b.z),v3(b.x,1.7,b.z),.105,name==='chenal'?0x567c80:0x957052);
+      if(name==='chenal'){
+        // Splayed crown readable as a fork from either direction. The large route keeps a single diamond.
+        for(let i=0;i<3;i++){
+          const a=.27+i*TAU/3,dx=Math.cos(a),dz=Math.sin(a);
+          c.beam(v3(b.x+dx*.13,1.36,b.z+dz*.13),v3(b.x+dx*.77,2.53,b.z+dz*.77),.116,0x5c878a,cube);
+          glints.beam(v3(b.x+dx*.44,1.92,b.z+dz*.44),v3(b.x+dx*.80,2.58,b.z+dz*.80),.135,0xa0d4c9,cube);
+        }
+      }else{
+        c.shape(acorn,0xa48460,b.x,1.8,b.z,.48,.63,.48,0,.785,.02);
+        glints.shape(acorn,0xd4ae7b,b.x,2.07,b.z,.30,.335,.30,0,.785,.02,0);
+      }
+    }
+    seaScenery=new T.Group();seaScenery.add(mesh(c.geometry()),mesh(glints.geometry(),lampMat));
+    shoreFox=mesh(shalePile());seaScenery.add(shoreFox);
+    shoreFox.position.set(s.shoal.reserve.x,worldHeight(s.seed,s.shoal.reserve.x,s.shoal.reserve.z),s.shoal.reserve.z);
+    stage.add(seaScenery);
+  }
+  function showShoal(s:State){
+    const x=s.chart.centers.shoal.x,z=s.chart.centers.shoal.z;
+    const d=Math.hypot(s.player.x-x,s.player.z-z);
+    const detail=s.region==='shoal'||d<61||(shoalDetail==='visite'&&d<68)?'visite':'silhouette';
+    if(detail!==shoalDetail){
+      cleanShoal();shoalScene=makeShoalVisual(s.seed,detail);
+      shoalScene.position.set(x,0,z);stage.add(shoalScene);shoalDetail=detail;
+    }
+    if(!seaScenery)seaMarks(s);
+    if(shoreFox)shoreFox.visible=s.shoal.reserve.left>0&&detail==='visite';
+    seaMat.uniforms.uShoalEnabled.value=1;
+  }
   const entity=makePlayer(), beast=makeIntruder();stage.add(entity.model,beast.group);
   const playerShadow=mesh(disk,shadowMat), enemyShadow=mesh(disk,shadowMat), fireShadow=mesh(disk,shadowMat);
   playerShadow.scale.set(2.07,1,1.45);enemyShadow.scale.set(3.43,1,2.18);fireShadow.scale.set(2.82,1,2.52);
@@ -747,8 +878,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=1, zoomTarget=1, viewWidth=-1,viewHeight=-1,pixel=-1;
-  let elapsed=0,pace=0,walk=0,heading=0,init=false,hasFrame=false,dead=false,anchorWasBuild=false, pitchNow=.76;
-  const focus=v3(0,0,0), last=v3(0,0,0), face=v3(0,0,0), cast=new T.Raycaster(), cursor=new T.Vector2();
+  let elapsed=0,heading=0,init=false,hasFrame=false,dead=false,anchorWasBuild=false, pitchNow=.76;
+  const focus=v3(0,0,0), face=v3(0,0,0), cast=new T.Raycaster(), cursor=new T.Vector2();
   let ghost:{kind:Kind,p:Point,a:number,valid:boolean}|null=null;
   const day=ink(0xa8bbaf), evening=ink(0xb7a7a5), blue=ink(0x384766), wet=ink(0x71899a);
   const lightDay=ink(0xffe9c6), lightEvening=ink(0xffb477), lightRain=ink(0xbdcddd), lightNight=ink(0xa6bce5);
@@ -764,6 +895,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function loadLand(s:State){
     if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
+    cleanShoal();cleanSeaScenery();
     for(const b of structures.values())stage.remove(b.root);
     structures.clear();
     const paths=pathways(s);
@@ -790,6 +922,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     landmarks=sites(s);land.add(landmarks.out);
     stage.add(land);
     seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uTide.value=shoreTexture(s.seed);
+    seaMat.uniforms.uShoalTide.value?.dispose();seaMat.uniforms.uShoalTide.value=shoreTexture(s.seed,'shoal');
+    seaMat.uniforms.uShoalCenter.value.set(s.chart.centers.shoal.x,s.chart.centers.shoal.z);
+    seaMat.uniforms.uShoalEnabled.value=0;
     stateSeed=s.seed; liveSeed=s.seed;init=false;
   }
   function sizeCanvas(){
@@ -855,7 +990,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         if(b.kind==='feu'){o.fire=mesh(flame,lampMat);root.add(mesh(base),o.fire);}
       }
       o.b=b;
-      const y=heightAt(s.seed,b.x,b.z);
+      const y=worldHeight(s.seed,b.x,b.z);
       o.root.position.set(b.x,y,b.z);o.root.rotation.y=b.a;
       if(o.roof)o.roof.material=dist(s.player,b)<1.70&&s.cameraMode!=='construction'?roofVeil:masonry;
       if(o.fire){
@@ -872,7 +1007,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     for(const [id,b] of structures)if(!active.has(id)){stage.remove(b.root);structures.delete(id);}
     if(hot&&best<18){
-      const h=heightAt(s.seed,hot.x,hot.z);
+      const h=worldHeight(s.seed,hot.x,hot.z);
       lantern.position.set(hot.x,h+.79,hot.z);lantern.intensity=15.0+(reduced?0:2.6*Math.sin(elapsed*5.7)+.62*Math.sin(elapsed*11.3));
       alignToGround(s,hot.x,hot.z,fireShadow);fireShadow.visible=true;
       sparks.obj.visible=!reduced;
@@ -907,28 +1042,45 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const g=ghost;preview.visible=!!g;
     if(!g)return;
     const {x,z}=g.p;
-    preview.position.set(x,Math.max(.06,heightAt(s.seed,x,z))+.028,z);preview.rotation.y=g.a;
+    preview.position.set(x,Math.max(.06,worldHeight(s.seed,x,z))+.028,z);preview.rotation.y=g.a;
     previewMat.color.setHex(g.valid?0x58d9a8:0xe37c6c);signalMat.color.setHex(g.valid?0xa2f9cf:0xffa08b);
     goodLine.visible=g.valid;badLine.visible=!g.valid;
     ghostMark.scale.set(g.kind==='mur'?1.48:g.kind==='toit'?1.81:.86,1,g.kind==='mur'?.53:g.kind==='toit'?1.34:.86);
     for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind;
   }
-  function animateActors(s:State, speed:number, y:number){
-    const player=s.player, hit=s.hit??0, beat=reduced?.0:Math.sin(walk), motion=reduced?0:pace;
+  const walking=makeWalkingPose();
+  function animateActors(s:State, player:Point&{a:number}, y:number){
+    const hit=s.hit??0, sailing=atSea(s);
+    const {phase,speed}=walking(player,elapsed,sailing);
+    const motion=reduced?0:sat(speed*.22), beat=Math.sin(TAU*phase);
+    const pelvisRise=beat*beat*motion*.024;
     const impulse=hit>0?Math.sin(sat((.25-hit)/.25)*PI)*1.6:0;
-    entity.model.position.set(player.x,y+.032+Math.abs(beat)*motion*.09,player.z);
-    entity.model.rotation.y=heading;entity.upper.rotation.z=beat*.035*motion;
-    entity.upper.rotation.x=clamp(speed*.015,0,.145)-impulse*.10;
-    entity.mantle.rotation.x=.066+(reduced?0:Math.sin(elapsed*2.75)*.074)+motion*.37;
-    entity.mantle.rotation.z=reduced?0:Math.cos(elapsed*1.66)*.074+beat*.074*motion;
+    entity.model.position.set(player.x,y+.032+pelvisRise,player.z);
+    entity.model.rotation.y=heading;entity.upper.rotation.z=beat*.021*motion;
+    entity.upper.rotation.x=clamp(speed*.011,0,.108)*Number(!reduced)-impulse*.10;
+    entity.mantle.rotation.x=.066+(reduced?0:Math.sin(elapsed*2.35)*.045)+motion*.18;
+    entity.mantle.rotation.z=reduced?0:Math.cos(elapsed*1.66)*.044+beat*.035*motion;
     entity.axe.visible=!!s.axe;
+    const gx=Math.cos(heading),gz=Math.sin(heading);
     for(let i=0;i<2;i++){
-      const k=i?1:-1;
-      entity.boots[i].rotation.x=beat*k*motion*.57;
-      entity.arms[i].rotation.x=-beat*k*motion*.41+(i===1?-impulse:impulse*.16);
-      entity.arms[i].rotation.z=k*(.19+motion*.073)+(i===1?-impulse*.52:0);
+      const k=i?1:-1, t=(phase+i*.5)%1, swing=t>.58, edge=swing?(t-.58)/.42:t/.58;
+      const turn=mix(swing?legSwing:-legSwing,swing?-legSwing:legSwing,fade(0,1,edge))*motion;
+      const lift=swing?Math.sin(edge*PI)**2*.14*motion:0;
+      const toeZ=-.78*Math.sin(turn)+.11*Math.cos(turn), toeX=.235*k;
+      const surface=motion>0?clamp(worldHeight(s.seed,player.x+toeX*gx+toeZ*gz,player.z-toeX*gz+toeZ*gx)-y,-.11,.11):0;
+      entity.boots[i].position.y=hipHeight+entity.soles[i](turn)+lift-pelvisRise+surface;
+      entity.boots[i].rotation.x=turn;
+      entity.arms[i].rotation.x=-turn*(i===1&&s.axe?.36:.64)+(i===1?-impulse:impulse*.16);
+      entity.arms[i].rotation.z=k*(.19+motion*.025)+(i===1?-impulse*.52:0);
     }
-    alignToGround(s,player.x,player.z,playerShadow);
+    playerShadow.visible=!sailing;
+    if(sailing){
+      entity.model.position.y=skiff.group.position.y+.10;
+      entity.model.rotation.y=player.a;
+      entity.upper.rotation.x=.24;
+      entity.boots.forEach(b=>b.rotation.x=-.58);
+      entity.arms.forEach((a,i)=>{a.rotation.x=-.42;a.rotation.z=(i===0?-1:1)*.52;});
+    }else alignToGround(s,player.x,player.z,playerShadow);
     const e=s.enemy;beast.group.visible=enemyShadow.visible=!!e&&e.hp>0;
     if(!e||e.hp<=0)return;
     const warning=e.phase==='alerte',charge=e.phase==='charge',withdraw=e.phase==='fuite', bob=warning||reduced?0:Math.sin(elapsed*(charge?17:8));
@@ -981,28 +1133,35 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     titleFrame=next;
     return true;
   }
-  function draw(s:State,dt:number){
+  function draw(s:State,dt:number,presentation?:MotionPose){
     if(dead)return;
     if(titleFrame)titleFrame='';
     if(stateSeed!==s.seed)loadLand(s);
     dt=Number.isFinite(dt)?clamp(dt,0,.08):0;elapsed+=dt;
-    const p=s.player,h=heightAt(s.seed,p.x,p.z);
+    const p=presentation??s.player,h=worldHeight(s.seed,p.x,p.z),sailing=atSea(s);
+    const unlocked=navigationUnlocked(s);
+    skiff.group.visible=unlocked;
+    if(unlocked){
+      showShoal(s);const v=boatPose(s);
+      skiff.group.position.x=sailing?p.x:v.x;skiff.group.position.z=sailing?p.z:v.z;skiff.group.rotation.y=sailing?p.a:v.heading;
+      animateSkiff(skiff,elapsed,v.speed,0,reduced);
+    }else{
+      if(shoalScene)cleanShoal();
+      if(seaScenery)cleanSeaScenery();
+      seaMat.uniforms.uShoalEnabled.value=0;
+    }
     const build=s.cameraMode==='construction';
     const snap=!init||Math.hypot(focus.x-p.x,focus.z-p.z)>11;
-    const speed=snap?0:Math.hypot(last.x-p.x,last.z-p.z)/Math.max(dt,.008);
-    pace=mix(pace,sat(speed*.19),dt>0?1-Math.exp(-dt*12):0);
-    walk+=pace*dt*(8+sat(speed*.18)*5.5);
     if(snap){focus.set(p.x,h+.39,p.z);heading=p.a;}
     const alpha=dt>0?1-Math.exp(-dt*(build?15:8.5)):1;
     focus.lerp(face.set(p.x,h+.39,p.z),alpha);
     const deltaA=Math.atan2(Math.sin(p.a-heading),Math.cos(p.a-heading));
     heading+=deltaA*(dt>0?1-Math.exp(-dt*20):1);
-    last.set(p.x,h,p.z);
     const damp=reduced||snap||dt<=0?1:1-Math.exp(-dt*17);
     azimuth=mix(azimuth,angleTarget,damp); zoomFactor=mix(zoomFactor,zoomTarget,damp);
     if(Math.abs(angleTarget)>TAU*3){azimuth-=Math.round(angleTarget/TAU)*TAU;angleTarget-=Math.round(angleTarget/TAU)*TAU;}
     pitchNow=mix(pitchNow,build?.96:.785,anchorWasBuild!==build&&reduced?1:damp);anchorWasBuild=build;
-    if(!fit(zoomFactor*(build?.93:1)))return;
+    if(!fit(zoomFactor*(build?.93:sailing?1.39:1)))return;
     const horizontal=Math.cos(pitchNow)*62;
     lens.position.set(focus.x+Math.sin(azimuth)*horizontal,focus.y+Math.sin(pitchNow)*62,focus.z+Math.cos(azimuth)*horizontal);
     lens.lookAt(focus);lens.updateMatrixWorld(true);
@@ -1011,7 +1170,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const dark=Math.max(fade(638,748,cycle)*(1-.58*fade(870,900,cycle)),1-fade(0,39,cycle))*(cycle<39?.47:1);
     const storm=wetNow ? .52+.44*fade(610,663,cycle) : .11*(1-fade(873,897,cycle))*Number(cycle>=873);
     syncSky(elapsed,dark,storm,twilight);syncSlots(slots,s,azimuth,pitchNow);syncSites(s);syncBuildings(s,wetNow,storm);
-    animateActors(s,speed,h);syncRain(s,wetNow?storm:0,h);syncGhost(s);
+    animateActors(s,p,h);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     renderer.render(stage,lens);
   }
@@ -1024,14 +1183,14 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const {origin:o,direction:d}=cast.ray;
     if(d.y>=-.01)return null;
     const start=Math.max(0,(22-o.y)/d.y), end=(.024-o.y)/d.y+.04;
-    const alt=(r:number)=>o.y+d.y*r - Math.max(.024,heightAt(liveSeed,o.x+d.x*r,o.z+d.z*r));
+    const alt=(r:number)=>o.y+d.y*r - Math.max(.024,worldHeight(liveSeed,o.x+d.x*r,o.z+d.z*r));
     for(let f=start;f<=end+1.24;f+=1.24){
       const p=Math.min(f,end);
       if(alt(p)>.003)continue;
       let lo=Math.max(0,p-1.24),hi=p;
       for(let i=0;i<11;i++){const m=(lo+hi)*.5;if(alt(m)>0)lo=m;else hi=m;}
       const x=o.x+d.x*hi,z=o.z+d.z*hi;
-      if(heightAt(liveSeed,x,z)<.30)return null;
+      if(worldHeight(liveSeed,x,z)<.30)return null;
       return {x,z};
     }
     return null;
@@ -1040,7 +1199,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(!hasFrame||dead||!Number.isFinite(p.x+p.z))return null;
     const bounds=canvas.getBoundingClientRect();
     if(bounds.width<1||bounds.height<1)return null;
-    const y=heightAt(liveSeed,p.x,p.z)+1.62;
+    const y=worldHeight(liveSeed,p.x,p.z)+1.62;
     face.set(p.x,y,p.z).project(lens);
     if(Math.abs(face.x)>1||Math.abs(face.y)>1||Math.abs(face.z)>1)return null;
     return {x:bounds.left+(1+face.x)*bounds.width*.5,y:bounds.top+(1-face.y)*bounds.height*.5};
@@ -1053,10 +1212,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
       if(dead)return;dead=true;
+      cleanShoal();cleanSeaScenery();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
       disposeTree(stage);for(const g of shared)g.dispose();
       groundShadows.dispose();shadowMat.dispose();roofVeil.dispose();previewMat.dispose();signalMat.dispose();windGrass.material.dispose();windCrown.material.dispose();
-      seaMat.uniforms.uTide.value?.dispose();seaMat.dispose();
+      seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uShoalTide.value?.dispose();seaMat.dispose();
       rain.obj.geometry.dispose();rain.obj.material.dispose();sparks.obj.geometry.dispose();sparks.obj.material.dispose();
       renderer.dispose();stage.clear();structures.clear();
     },
