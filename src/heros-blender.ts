@@ -1,0 +1,98 @@
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {Bone, Object3D, Quaternion, Vector3} from 'three';
+import {createHeroGait, type GaitRoot, type LegRig} from './hero-gait.ts';
+import {inspectHeroRig} from './heros-rig.ts';
+import {aimLimb} from './heros-pose.ts';
+
+export type HeroFrame=GaitRoot&{
+  dt:number;phase:number;speed:number;reduced:boolean;impact:number;armed:boolean;elapsed:number;
+  seat?:Object3D;
+};
+const w=(ob:Object3D)=>ob.getWorldPosition(new Vector3());
+const spinX=new Vector3(1,0,0),spinZ=new Vector3(0,0,1);
+type Height=(x:number,z:number)=>number;
+
+export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Object3D){
+  const scene=(await new GLTFLoader().loadAsync(url)).scene;
+  const rig=inspectHeroRig(scene);
+  if(!rig.ok)throw Error(rig.reason);
+  const {bones,markers}=rig;
+  const axis=(bone:Bone,v:Vector3)=>v.clone().applyQuaternion(bone.getWorldQuaternion(new Quaternion()).invert());
+  const driven=[bones.Cape,bones.Spine,bones.UpperArm_L,bones.UpperArm_R,bones.ForeArm_L,bones.ForeArm_R,
+    bones.Thigh_L,bones.Thigh_R,bones.Shin_L,bones.Shin_R,bones.Foot_L,bones.Foot_R];
+  const poses=new Map(driven.map(b=>[b,{bind:b.quaternion.clone(),x:axis(b,spinX),z:axis(b,spinZ)}]));
+  const q=new Quaternion(),goalQ=new Quaternion(),sceneQ=new Quaternion(),invQ=new Quaternion();
+  const hipBase=bones.Hips.position.clone();
+  const actorUp=new Vector3(0,1,0).applyQuaternion(bones.Hips.parent!.getWorldQuaternion(new Quaternion()).invert());
+  function turn(b:Bone,pitch=0,roll=0){
+    const p=poses.get(b)!;
+    b.quaternion.copy(p.bind);
+    if(pitch!==0)b.quaternion.multiply(q.setFromAxisAngle(p.x,pitch));
+    if(roll!==0)b.quaternion.multiply(q.setFromAxisAngle(p.z,roll));
+  }
+  const specs=[] as LegRig[], knees=[] as ReturnType<typeof aimLimb>[], ankles=[] as ReturnType<typeof aimLimb>[];
+  const hips=[new Vector3(),new Vector3()] as const;
+  const footPose:Quaternion[]=[];
+  for(const [thigh,shin,foot,sole] of [
+    [bones.Thigh_L,bones.Shin_L,bones.Foot_L,markers.Sole_L],
+    [bones.Thigh_R,bones.Shin_R,bones.Foot_R,markers.Sole_R],
+  ] as const){
+    const h=w(thigh),k=w(shin),a=w(foot),s=w(sole);
+    const along=new Vector3().subVectors(a,h).normalize();
+    const pole=new Vector3().subVectors(k,h);
+    pole.addScaledVector(along,-pole.dot(along));
+    specs.push({restHip:h,restSole:s,ankleFromSole:a.clone().sub(s),thigh:h.distanceTo(k),shin:k.distanceTo(a),
+      kneePole:pole.lengthSq()>1e-8?pole.normalize():new Vector3(0,0,1)});
+    knees.push(aimLimb(thigh,shin));ankles.push(aimLimb(shin,foot));
+    footPose.push(foot.getWorldQuaternion(new Quaternion()));
+  }
+  const legs=specs as [LegRig,LegRig],initial=createHeroGait(legs,ground);
+  // Only the visible hips are lowered; collision, boat positions and camera stay unchanged.
+  const drop=Math.min(.14,Math.max(0,(initial.calibration.hipDrop??0)+.039));
+  const adjusted=legs.map(r=>({...r,restHip:{...r.restHip,y:r.restHip.y-drop+.032}})) as [LegRig,LegRig];
+  const gait=createHeroGait(adjusted,ground);
+  const axe=axeTemplate.clone();axe.position.set(0,0,0);axe.rotation.set(0,0,0);axe.visible=false;
+  markers.Grip_R.add(axe);
+  const target=new Vector3(),seatFoot=new Vector3(),seatKnee=new Vector3();
+  const feet=[bones.Foot_L,bones.Foot_R] as const;
+  function footWorld(i:number,qWorld:Quaternion){
+    const f=feet[i];
+    f.parent!.getWorldQuaternion(invQ).invert();f.quaternion.copy(invQ.multiply(qWorld));
+  }
+  function update(f:HeroFrame){
+    const blend=f.reduced?0:Math.min(1,f.speed*.24),swing=Math.sin(f.phase*Math.PI*2);
+    axe.visible=f.armed;
+    turn(bones.Spine,f.seat ? .18 : blend*.07-f.impact*.07,blend*swing*.017);
+    turn(bones.Cape,blend*.15+(f.reduced?0:Math.sin(f.elapsed*2.35)*.045),blend*swing*.05);
+    turn(bones.UpperArm_L,f.seat?-.68:swing*-.26*blend,.12);
+    turn(bones.UpperArm_R,f.seat?-.68:swing*(f.armed ? .15 : .26)*blend-f.impact,-.12-f.impact*.22);
+    turn(bones.ForeArm_L,f.seat?-.32:-.12);
+    turn(bones.ForeArm_R,f.seat?-.32:-.12-f.impact*.24);
+    scene.getWorldQuaternion(sceneQ);
+    if(f.seat){
+      gait.sample(f,hips,f.dt,'seated');
+      target.set(0,.30,-.43);
+      f.seat.localToWorld(target);
+      bones.Hips.position.copy(bones.Hips.parent!.worldToLocal(target));
+      for(let i=0;i<2;i++){
+        const side=i?-1:1;
+        seatFoot.set(.21*side,.23,.26);f.seat.localToWorld(seatFoot);
+        seatKnee.set(.21*side,.53,.01);f.seat.localToWorld(seatKnee);
+        knees[i](seatKnee);ankles[i](seatFoot);
+        footWorld(i,goalQ.copy(sceneQ).multiply(footPose[i]));
+      }
+      return;
+    }
+    bones.Hips.position.copy(hipBase).addScaledVector(actorUp,-drop);
+    bones.Thigh_L.getWorldPosition(hips[0]);bones.Thigh_R.getWorldPosition(hips[1]);
+    const g=gait.sample(f,hips,f.dt,f.reduced?'reduced':'walk');
+    if(!g.hasPose)return;
+    for(let i=0;i<2;i++){
+      const leg=g.legs[i];
+      target.set(leg.knee.x,leg.knee.y,leg.knee.z);knees[i](target);
+      target.set(leg.ankle.x,leg.ankle.y,leg.ankle.z);ankles[i](target);
+      footWorld(i,goalQ.copy(sceneQ).multiply(footPose[i]));
+    }
+  }
+  return {scene,update,triangles:rig.triangles};
+}

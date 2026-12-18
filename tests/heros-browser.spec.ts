@@ -1,0 +1,101 @@
+import {expect,test} from '@playwright/test';
+import {act,atSea,newWorld,serialize,step} from '../src/world.ts';
+const key='duskvarn-v1-1';
+
+test('le héros Blender apparaît en jeu et le vrai manche conserve une marche fluide',async({browser},info)=>{
+  test.setTimeout(75_000);
+  const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true,deviceScaleFactor:2.5});
+  try{
+    const p=await c.newPage(),error:string[]=[];
+    p.on('pageerror',e=>error.push(e.message));
+    await p.goto('/');await p.locator('#seed').fill('42');await p.locator('#start').tap();
+    const canvas=p.locator('canvas[data-hero="blender"]');
+    await expect(canvas).toBeVisible({timeout:18000});
+    const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
+    const src=await read();
+    const j=(await p.locator('#joystick').boundingBox())!;
+    const touch=await c.newCDPSession(p);
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:j.x+j.width/2-22,y:j.y+j.height/2-22,id:1}]});
+    await p.waitForTimeout(1100);
+    await p.screenshot({path:info.outputPath('naufrage-marche-portrait.png')});
+    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await p.locator('#pause').tap();
+    const next=await read();
+    expect(Math.hypot(next.player.x-src.player.x,next.player.z-src.player.z)).toBeGreaterThan(1);
+    expect(error).toEqual([]);
+  }finally{await c.close();}
+});
+
+test('la partie démarre même si la ressource Blender est indisponible',async({browser})=>{
+  const c=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
+  try{
+    const p=await c.newPage(),error:string[]=[];p.on('pageerror',e=>error.push(e.message));
+    let refused=false;
+    await p.route('**/*.glb',route=>{refused=true;return route.abort();});
+    await p.goto('/');await p.locator('#start').tap();
+    await expect.poll(()=>refused,{timeout:10000}).toBe(true);
+    await expect(p.locator('canvas[data-hero="secours"]')).toBeVisible();
+    await expect(p.locator('#objective')).toContainText('hache');
+    expect(error).toEqual([]);
+  }finally{await c.close();}
+});
+
+test('de nuit en mouvement réduit, le héros reste visible et peut reprendre avec sa hache',async({browser},info)=>{
+  const c=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  try{
+    const p=await c.newPage(),s=newWorld(42);s.t=708;s.axe=true;
+    await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+    await p.goto('/');await p.locator('#continue').tap();
+    await expect(p.locator('canvas[data-hero="blender"]')).toBeVisible({timeout:18000});
+    await expect(p.locator('#inventory')).toContainText('Hache');
+    await p.screenshot({path:info.outputPath('naufrage-nuit-paysage.png')});
+  }finally{await c.close();}
+});
+
+test('le héros Blender embarque et reste visible pendant une vraie traversée tactile',async({browser},info)=>{
+  test.setTimeout(75_000);
+  const c=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
+  try{
+    const p=await c.newPage(),error:string[]=[];p.on('pageerror',e=>error.push(e.message));
+    const s=newWorld(42);s.t=1480;s.dawn=true;s.axe=true;s.visits.ruins=true;
+    Object.assign(s.player,s.chart.docks.home.land);
+    await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+    await p.goto('/');await p.locator('#continue').tap();
+    const canvas=p.locator('canvas[data-hero="blender"]');
+    await expect(canvas).toBeVisible({timeout:18000});
+    await p.locator('#gather').tap();
+    await expect(p.locator('#objective')).toContainText('En mer');
+    const before=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)!).player,key);
+    const j=(await p.locator('#joystick').boundingBox())!;
+    const touch=await c.newCDPSession(p);
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:j.x+j.width/2,y:j.y+j.height/2-27,id:1}]});
+    await p.waitForTimeout(1230);
+    await p.screenshot({path:info.outputPath('naufrage-canot-paysage.png')});
+    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await p.locator('#pause').tap();
+    const after=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)!).player,key);
+    expect(Math.hypot(after.x-before.x,after.z-before.z)).toBeGreaterThan(.4);
+    await expect(canvas).toBeVisible();
+    expect(error).toEqual([]);
+  }finally{await c.close();}
+});
+
+test('une partie reprise au large charge directement le héros Blender sans attendre le quai',async({browser},info)=>{
+  const c=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
+  try{
+    const p=await c.newPage(),error:string[]=[];
+    p.on('pageerror',e=>error.push(e.message));
+    const s=newWorld(42);s.t=1480;s.dawn=true;s.axe=true;s.visits.ruins=true;
+    Object.assign(s.player,s.chart.docks.home.land);
+    act(s);
+    for(let i=0;i<150;i++)step(s,1/60,{x:0,z:0},false,{steer:0,throttle:1});
+    expect(atSea(s)).toBe(true);
+    await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+    await p.goto('/');await p.locator('#continue').tap();
+    await expect(p.locator('#objective')).toContainText('En mer');
+    await expect(p.locator('canvas[data-hero="blender"]')).toBeVisible({timeout:8000});
+    await expect(p.locator('#objective')).toContainText('En mer');
+    await p.screenshot({path:info.outputPath('naufrage-reprise-au-large.png')});
+    expect(error).toEqual([]);
+  }finally{await c.close();}
+});

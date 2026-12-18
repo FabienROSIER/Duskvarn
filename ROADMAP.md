@@ -17,6 +17,8 @@
 - Marche à haute fréquence : positions visuelles continues et vrais appuis alternés ; contrôles clavier et tactile Chromium. La netteté et les performances d’un appareil physique restent à mesurer.
 - Confort en forêt : filtrage des petits écarts du pouce et effacement progressif des seules cimes qui masquent le personnage ; la géométrie des pins et la résolution du jeu ne changent pas.
 
+- Le Naufragé : planche interne issue de captures du jeu, modèle et atlas Blender, export web léger. Postures à pied et en canot, secours au chargement ; tests Chromium de nuit et en simulation tactile.
+
 ## À améliorer
 
 Priorités de revue, à confirmer en jouant :
