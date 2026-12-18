@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.12 · Les pins et la rose des vents
+- Pins à branches étagées, fruits en grappes, champignons et strates de schiste. Le camp et le treuil portent la rose des vents. Le canot arbore un fanion et une proue sculptée.
+- Hache avec manche tressé et dragonne. Le Naufragé et le Fend-Sel utilisent les maillages complets de leurs fichiers Blender.
+- Vue rapprochée et zoom étendu. Le jeu écarte les ressources hors champ avant de dessiner la scène.
+
 ## 0.1.11 · Mes sauvegardes
 - Depuis le titre, reprendre, exporter ou supprimer un carnet après confirmation. Si les trois emplacements sont occupés, Nouvelle partie ouvre la liste.
 - La pause indique les modèles 3D utilisés et permet de réessayer après un échec de chargement.

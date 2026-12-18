@@ -83,12 +83,13 @@ def main():
     raw=OUT/'build-cache'/'Fend-Sel-brut.glb'
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'Fend-Sel.blend'),compress=True)
-    web=low_for_web(mesh,rig)
+    full='--full' in sys.argv
+    web=tris if full else low_for_web(mesh,rig)
     bpy.ops.export_scene.gltf(filepath=str(raw),export_format='GLB',use_selection=True,
       export_yup=True,export_skins=True,export_animations=False,export_all_influences=False,export_def_bones=False,
       export_texcoords=True,export_normals=True,export_materials='EXPORT',export_image_format='AUTO')
     rewrite(raw,OUT/'Fend-Sel.glb')
     n=(OUT/'Fend-Sel.glb').stat().st_size
-    assert n<=240000,n
+    assert n<=(300000 if full else 240000),n
     print('FEND-SEL source tris:',tris,'web tris:',web,'verts:',len(d.verts),'bones:',len(rig.data.bones),'GLB octets:',n)
 if __name__=='__main__':main()

@@ -1,4 +1,5 @@
 """Static validation of the delivered Blender export; see frames for pose/screen tests."""
+import sys
 import json,struct,hashlib
 from io import BytesIO
 from pathlib import Path
@@ -6,14 +7,16 @@ from PIL import Image
 from optimiser_gltf import read
 p=Path(__file__).resolve().parent
 f=p/'Fend-Sel.glb';g,b=read(f)
-assert f.stat().st_size<=240000
+full='--full' in sys.argv
+assert f.stat().st_size<=(300000 if full else 240000)
 assert len(g['meshes'])==len(g['skins'])==len(g['materials'])==1
 assert not g.get('animations') and not g.get('extensionsRequired')
 assert not g['materials'][0].get('emissiveTexture') and not any(g['materials'][0].get('emissiveFactor',[0,0,0]))
 assert all(min(n.get('scale',[1]))>0 for n in g['nodes'])
 assert len(g['meshes'][0]['primitives'])==1
 m=g['meshes'][0]['primitives'][0];assert m.get('mode',4)==4
-tri=g['accessors'][m['indices']]['count']//3;assert 1700<=tri<=2200
+tri=g['accessors'][m['indices']]['count']//3
+assert (3200<=tri<=3600) if full else (1700<=tri<=2200)
 pa=g['accessors'][m['attributes']['POSITION']]
 assert abs(pa['min'][1])<1e-6 and 1.68<pa['max'][1]<1.76
 assert 2.92<pa['max'][0]-pa['min'][0]<3.10

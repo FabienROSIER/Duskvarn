@@ -21,7 +21,7 @@ export function inspectFendSelRig(root:Object3D):Measured{
   const m=mesh.material;
   if(!(m instanceof MeshStandardMaterial)||!m.map)return bad('Albédo texturé absent ou plusieurs matériaux.');
   const tris=(mesh.geometry.index?.count??mesh.geometry.attributes.position?.count??0)/3;
-  if(!Number.isInteger(tris)||tris<=0||tris>2700)return bad('Budget du Fend-Sel dépassé.');
+  if(!Number.isInteger(tris)||tris<=0||tris>3600)return bad('Budget du Fend-Sel dépassé.');
   const bones={} as Bones;
   for(const name of bonesToFind){
     const hits=mesh.skeleton.bones.filter(b=>b.name===name);

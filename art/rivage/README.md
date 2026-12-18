@@ -34,7 +34,7 @@ montage pin.png camp.png treuil.png canot.png -tile 2x2 -background '#f2e7ca' -g
 
 ## Intégration et vérification
 
-Le lot `src/assets/rivage.glb` contient 4 956 triangles avant répétition des pièces. Les positions d’atelier sont retirées à l’export. Le moteur applique les transformations de la partie et conserve les matériaux du jeu, notamment le vent et les signaux lumineux. Le relief des îles, le tracé des routes et du câble, les effets de météo et les repères lumineux restent calculés par le jeu.
+Le lot `src/assets/rivage.glb` contient 20 540 triangles avant répétition des pièces. Les positions d’atelier sont retirées à l’export. Le moteur applique les transformations de la partie et conserve les matériaux du jeu, notamment le vent et les signaux lumineux. Le relief des îles, le tracé des routes et du câble, les effets de météo et les repères lumineux restent calculés par le jeu.
 
 `src/rivage-blender.ts` valide les pièces avant de remplacer les géométries partagées. En cas d’indisponibilité du fichier, les modèles procéduraux restent utilisables. Aucune migration de sauvegarde n’est nécessaire.
 
@@ -50,12 +50,14 @@ Les tests de `tests/rivage-blender.test.ts` lisent le GLB livré, contrôlent le
 
 ## Captures en jeu
 
+Les [vues rapprochées](zoom.jpg) montrent le camp, le pin et le treuil en jeu.
+
 La même partie, graine 42, au départ avec la hache équipée. Les captures [en portrait](portrait.jpg) et [en paysage](paysage.jpg) montrent successivement le matin, le soleil bas et la pluie au crépuscule. La partie a été rechargée à 100, 590 et 671 secondes du cycle.
 
 | Chromium en émulation tactile | Appels de rendu observés | Triangles dessinés |
 |---|---:|---:|
-| 320 × 568 | 26 à 27 | 39 584 |
-| 844 × 390 | 29 à 30 | 39 704 |
+| 320 × 568 | 22 à 23 | 40 407 |
+| 844 × 390 | 26 à 27 | 49 872 |
 
 Ces compteurs WebGL portent sur une image par cadrage et par ambiance. Ils ne mesurent ni la fréquence d’affichage sur téléphone ni les scènes les plus chargées.
 

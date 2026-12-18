@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parent
 bpy.ops.wm.read_factory_settings(use_empty=True)
 rng = Random(42)
 # Bandes de l'atlas : bois, corde, cortex, silex, éclat, fil, résine.
-palette = ['995730','e9b86a','394452','60798b','93aeba','d8eeea','492921','c87739']
+palette = ['a6572b','ffc26c','182541','2c5069','518a9a','c8f6ea','4b211c','20877e']
 atlas = bpy.data.images.new('Bois et silex', width=256, height=128)
 pixels = []
 for y in range(128):
@@ -74,6 +74,26 @@ for y,c,r,slope,band in [(-.263,.017,.036,0,6),(-.24,.015,.035,.005,7),
                          (.32,0,.08,-.071,1),(.387,-.006,.048,0,7)]:
     shaft([(y+d,c,r+dr,slope) for d,dr in [(-.013,-.004),(0,0),(.013,-.004)]],band)
 
+# Poignée en cuir tressé, fil de cuivre et dragonne en corde.
+for i in range(10):
+    y=-.208+.026*i
+    c=.011*max(0,-y-.09)/.118
+    shaft([(y+d,c,r,.01) for d,r in [(-.015,.034),(0,.039),(.015,.034)]],7 if i%3==0 else 6)
+for i in range(5):
+    y=.203+i*.01
+    shaft([(y-.004,.01,.048,.006),(y,.01,.05,.006),(y+.004,.01,.048,.006)],1)
+for sign in [-1,1]:
+    for j in range(3):
+        shaft([(.316+d,0,.079+j*.002,sign*(.056+.014*j)) for d in (-.004,.004)],1)
+loop=[]
+for i in range(32):
+    a=tau*i/32
+    loop.append([vertex(.023+.056*cos(a)+.008*cos(b)*cos(a),
+                        -.352+.079*sin(a)+.008*cos(b)*sin(a),.008*sin(b))
+                 for b in (j*tau/6 for j in range(6))])
+for i,row in enumerate(loop):
+    for j in range(6):
+        face([loop[i-1][j-1],row[j-1],row[j],loop[i-1][j]],1 if i%4==0 else 6)
 mesh = bpy.data.meshes.new('Hache')
 mesh.from_pydata(verts,[],faces)
 mesh.update()

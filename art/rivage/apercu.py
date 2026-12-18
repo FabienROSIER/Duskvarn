@@ -64,7 +64,7 @@ def photo(name,items,target,delta,scale,color,level=0):
 origin = (0,0,0)
 photo('pin',dict(trunk=origin,crown=origin,stump=(2.3,0,.8),berry=(-1,0,1.1),
                  rocks=(-2,0,-.8),logs=(.9,0,1.4),reeds=(1.74,0,-1.05),grass=(1.9,0,.94)),
-      (.16,0,2.14),(4,-10,5),7.8,(.26,.305,.18))
+      (.16,0,2.81),(4,-10,5),9.2,(.26,.305,.18))
 photo('camp',dict(frame=origin,canvas=origin,wall=(0,0,-1.34),hearth=(.33,0,2.02),
                   flame=(.33,0,2.02),logs=(-1.1,0,2.05),cargo=(1.04,0,.68)),
       (0,-.42,1.16),(5,-9,5),6.36,(.39,.32,.217))

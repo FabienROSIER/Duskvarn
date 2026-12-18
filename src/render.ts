@@ -38,7 +38,7 @@ function ink(n: RGB) {
   let c = hex.get(n); if (!c) { c = color(n); hex.set(n, c); } return c;
 }
 const ground = new T.MeshStandardMaterial({ vertexColors: true, roughness: .97 });
-const masonry = new T.MeshStandardMaterial({ vertexColors: true, roughness: .93, flatShading: true });
+const masonry = new T.MeshStandardMaterial({ vertexColors: true, roughness: .93 });
 const grassMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, side: T.DoubleSide });
 function brushWind(base: T.MeshStandardMaterial, height: number, swing: number, canopy?: 'samples'|'hash') {
   const material=base.clone(), clock={ value:0 }, breeze={ value:0 };
@@ -687,7 +687,7 @@ function decorate(s: State,paths:[Point,Point][], turf:T.Material, ground:{grass
   return out;
 }
 type NodeShape={ x:number; z:number; y:number; scale:number; angle:number; id:string; decor:boolean };
-type Slot={ shapes:NodeShape[]; alive:T.InstancedMesh; spent?:T.InstancedMesh; crown?:T.InstancedMesh; coverage?:T.InstancedBufferAttribute; flags:Uint8Array };
+type Slot={ shapes:NodeShape[]; alive:T.InstancedMesh; spent?:T.InstancedMesh; crown?:T.InstancedMesh; coverage?:T.InstancedBufferAttribute; opacity:Float32Array; tints:T.Color[] };
 function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{trunk:T.BufferGeometry,crown:T.BufferGeometry,stump:T.BufferGeometry,logs:T.BufferGeometry,rocks:T.BufferGeometry,reeds:T.BufferGeometry,berry:T.BufferGeometry}) {
   const slots:Slot[]=[];
   const specs=[
@@ -720,57 +720,71 @@ function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{t
     const coverage=crownGeometry?new T.InstancedBufferAttribute(new Float32Array(shapes.length).fill(1),1).setUsage(T.DynamicDrawUsage):undefined;
     if(crownGeometry&&coverage)crownGeometry.setAttribute('crownCoverage',coverage);
     const crown=crownGeometry?new T.InstancedMesh(crownGeometry,leafMaterial,shapes.length):undefined;
+    const tints:T.Color[]=[];
     for(let i=0;i<shapes.length;i++){
       const n=shapes[i],m=placeMatrix(n.x,n.y,n.z,n.angle,n.scale);
       const tint=new T.Color().setRGB(.83+hash(i,56,seed)*.17,.85+hash(i,14,seed)*.15,.84+hash(i,81,seed)*.15);
+      tints.push(tint);
       alive.setMatrixAt(i,m);alive.setColorAt(i,tint);
       spent?.setMatrixAt(i,m);crown?.setMatrixAt(i,m);crown?.setColorAt(i,tint);
     }
     for(const inst of [alive,spent,crown])if(inst){
-      inst.instanceMatrix.setUsage(T.DynamicDrawUsage);inst.computeBoundingSphere();
+      inst.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      inst.frustumCulled=false; // syncSlots filtre chaque instance selon le cadrage.
     }
-    slots.push({shapes,alive,spent,crown,coverage,flags:new Uint8Array(shapes.length)});
+    slots.push({shapes,alive,spent,crown,coverage,tints,opacity:new Float32Array(shapes.length).fill(1)});
   }
   return slots;
 }
-function syncSlots(slots:Slot[], s:State, p:Point, a:number, pitch:number, dt:number, spatialOnly:boolean){
+function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a:number, pitch:number, dt:number, spatialOnly:boolean){
   const nodes=new Map(s.nodes.map(n=>[n.id,n.left]));
   const sn=Math.sin(a), cs=Math.cos(a), slope=Math.sin(pitch), up=Math.cos(pitch);
   const h=worldHeight(s.seed,p.x,p.z);
   const reveal=1-Math.exp(-dt*10), conceal=1-Math.exp(-dt*18);
-  for(const {shapes,alive,spent,crown,coverage,flags} of slots){
-    let changed=false, recoloured=false;
+  // Les indices GPU changent avec le cadrage. La transparence reste liée au pin.
+  const projected=new T.Vector3();
+  for(const {shapes,alive,spent,crown,coverage,opacity,tints} of slots){
+    let live=0,stumps=0;
     for(let i=0;i<shapes.length;i++){
-      const n=shapes[i],taken=!n.decor&&!(nodes.get(n.id)!>0), flag=taken?2:1;
-      if(flags[i]!==flag){
-        flags[i]=flag;changed=true;
-        alive.setMatrixAt(i,placeMatrix(n.x,n.y,n.z,n.angle,n.scale,taken));
-        spent?.setMatrixAt(i,placeMatrix(n.x,n.y,n.z,n.angle,n.scale,!taken));
-        crown?.setMatrixAt(i,placeMatrix(n.x,n.y,n.z,n.angle,n.scale,taken));
+      const n=shapes[i], taken=!n.decor&&!(nodes.get(n.id)!>0);
+      if(taken&&!spent)continue;
+      const tree=crown&&!taken;
+      projected.set(n.x,n.y+(tree?3:.45)*n.scale,n.z).applyMatrix4(camera.matrixWorldInverse);
+      const margin=(tree?4.3:1.8)*n.scale;
+      if(Math.abs(projected.x)>camera.right+margin||Math.abs(projected.y)>camera.top+margin)continue;
+      const matrix=placeMatrix(n.x,n.y,n.z,n.angle,n.scale);
+      if(taken){
+        spent!.setMatrixAt(stumps++,matrix);
+        continue;
       }
-      if(!coverage)continue;
+      const index=live++;
+      alive.setMatrixAt(index,matrix);
+      alive.setColorAt(index,tints[i]);
+      if(!coverage||!crown)continue;
+      crown.setMatrixAt(index,matrix);
+      crown.setColorAt(index,tints[i]);
       let target=1;
-      if(!taken){
-        const dx=n.x-p.x,dz=n.z-p.z,depth=dx*sn+dz*cs;
-        if(depth>.22&&depth<10.25){
-          const lateral=Math.abs(dx*cs-dz*sn), edge=2*n.scale+.98;
-          const vertical=Math.abs((n.y+3.9*n.scale-h-1.12)*up-depth*slope);
-          const amount=fade(.22,1.43,depth)*(1-fade(7.5,10.25,depth))
-            *(1-fade(.88*n.scale+.62,edge,lateral))*(1-fade(.84,2.24,vertical));
-          target=1-.92*amount;
-        }
+      const dx=n.x-p.x,dz=n.z-p.z,depth=dx*sn+dz*cs;
+      if(depth>.22&&depth<10.25){
+        const lateral=Math.abs(dx*cs-dz*sn), edge=2*n.scale+.98;
+        const vertical=Math.abs((n.y+4.37*n.scale-h-1.12)*up-depth*slope);
+        const amount=fade(.22,1.43,depth)*(1-fade(7.5,10.25,depth))
+          *(1-fade(.88*n.scale+.62,edge,lateral))*(1-fade(1.38,2.75,vertical));
+        target=1-.92*amount;
       }
       // A low frame rate must not restore a solid crown in one tick. Reduced motion uses only spatial falloff.
-      const previous=coverage.getX(i), delta=target-previous;
-      if(Math.abs(delta)<1/510)continue;
+      const previous=opacity[i],delta=target-previous;
       const f=delta<0?conceal:reveal;
       const step=Math.sign(delta)*Math.min(Math.abs(delta),.225,Math.max(1/255,Math.abs(delta)*f));
-      const next=Math.round((spatialOnly||taken?target:previous+step)*255)/255;
-      if(Math.abs(next-previous)<1/510)continue;
-      coverage.setX(i,next);recoloured=true;
+      opacity[i]=spatialOnly?target:previous+step;
+      coverage.setX(index,opacity[i]);
     }
-    if(changed)for(const inst of [alive,spent,crown])if(inst)inst.instanceMatrix.needsUpdate=true;
-    if(recoloured&&coverage)coverage.needsUpdate=true;
+    for(const inst of [alive,spent,crown])if(inst){
+      inst.count=inst===spent?stumps:live;
+      inst.instanceMatrix.needsUpdate=true;
+      if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
+    }
+    if(coverage)coverage.needsUpdate=true;
   }
 }
 function contactTexture(){
@@ -819,7 +833,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const {sea,mat:seaMat}=makeSea();stage.add(sea);
   for(const ob of [sea,sun,fill])ob.layers.enable(titleLayer);
   const gl=renderer.getContext();
-  const windGrass=brushWind(grassMat,.50,.16), windCrown=brushWind(masonry,4.90,.27,gl.getParameter(gl.SAMPLES)>1?'samples':'hash');
+  const windGrass=brushWind(grassMat,.50,.16), windCrown=brushWind(masonry,6.35,.27,gl.getParameter(gl.SAMPLES)>1?'samples':'hash');
   const groundShadows=contactTexture(), disk=contactPlane();
   const shadowMat=new T.MeshBasicMaterial({map:groundShadows,color:0x18272b,transparent:true,opacity:.66,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
   const skiff=makeSkiff();stage.add(skiff.group);
@@ -955,7 +969,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const structures=new Map<string,{b:State['buildings'][number],root:T.Group,roof?:T.Mesh,fire?:T.Mesh}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
-  let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=1, zoomTarget=1, viewWidth=-1,viewHeight=-1,pixel=-1;
+  let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
   let elapsed=0,heading=0,init=false,hasFrame=false,dead=false,anchorWasBuild=false, pitchNow=.76;
   const fendStride=makeFendStride();
   const fendDisplay=createHeroDisplay(beast.group,[beast.body,...beast.ankles]);
@@ -1336,7 +1350,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const twilight=fade(507,598,cycle)*(1-fade(613,722,cycle));
     const dark=Math.max(fade(638,748,cycle)*(1-.58*fade(870,900,cycle)),1-fade(0,39,cycle))*(cycle<39?.47:1);
     const storm=wetNow ? .52+.44*fade(610,663,cycle) : .11*(1-fade(873,897,cycle))*Number(cycle>=873);
-    syncSky(elapsed,dark,storm,twilight);syncSlots(slots,s,p,azimuth,pitchNow,dt,reduced||snap);syncSites(s);syncBuildings(s,wetNow,storm);
+    syncSky(elapsed,dark,storm,twilight);syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap);syncSites(s);syncBuildings(s,wetNow,storm);
     animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     renderer.render(stage,lens);
@@ -1374,7 +1388,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   return {
     draw,drawTitle,aim,screenOf,retryModels,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
-    zoom(delta:number){if(Number.isFinite(delta))zoomTarget=clamp(zoomTarget*Math.exp(clamp(delta,-2,2)*.116),.74,1.29);},
+    zoom(delta:number){if(Number.isFinite(delta))zoomTarget=clamp(zoomTarget*Math.exp(clamp(delta,-2,2)*.145),.42,1.29);},
     setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean){ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid}:null;},
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
