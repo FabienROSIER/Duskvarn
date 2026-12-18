@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.5 · Le bac du Goulet
+- Au Goulet noir, remets en service un bac à câble pour descendre la pierre jusqu’à la cale. Envoie toute la réserve ou garde trois pierres au plateau pour bâtir un foyer.
+- Le frein arrête le bac où il est. La charge suit son trajet dans le décor et n’est ajoutée au sac qu’en la récupérant au quai. La progression du bac est sauvegardée.
+- Le rendu ignore les groupes de galets côtiers hors écran, sans retirer le décor visible ni modifier la résolution.
+
 ## 0.1.4 · Les deux rives
 - Les déplacements à pied et en canot s’affichent entre les pas de simulation : fini l’alternance entre images immobiles et bonds du personnage sur un écran à fréquence élevée. Les pieds alternent leurs appuis et le manteau ne rebondit plus à chaque pas.
 - Une fois la hache fabriquée, l’aube atteinte et la stèle lue, un canot permet de rejoindre un nouveau rivage. La passe du large est plus courte mais exposée ; le chenal abrite des embruns au prix d’un détour.

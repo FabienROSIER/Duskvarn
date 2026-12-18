@@ -1,6 +1,6 @@
 # Duskvarn | Feuille de route
 
-**Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. La prochaine cible est une vraie traversée, avec une raison de partir et un moyen de revenir. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
+**Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
 ## Fait et vérifié
 
@@ -13,6 +13,8 @@
 - La veille : arrêt sur le premier tick du Fend-Sel, sur l’aube, la caisse et toute perte de feu ou de couverture (simulation à pas fixe). Les trois volumes sont stockés indépendamment.
 
 - Carte d’archipel : côtes et récif procéduraux, tracé de la passe réellement choisie, marqueur en mer et nom du Goulet après accostage, avec bascule vers la carte détaillée du Rivage.
+
+- Marche à haute fréquence : positions visuelles continues et vrais appuis alternés ; contrôles clavier et tactile Chromium. La netteté et les performances d’un appareil physique restent à mesurer.
 
 ## À améliorer
 
@@ -33,7 +35,9 @@ Priorités de revue, à confirmer en jouant :
 | **4 · Un archipel qui répond** | Combiner terrain, climat et ressources pour varier les expéditions ; élargir le combat et l’artisanat seulement s’ils changent un choix. | Sur plusieurs graines, au moins deux préparations défendables, une destination motivée par une découverte et aucune graine bloquée. |
 | **5 · Version présentable** | Réglages, performance et contraste nocturne, accessibilité, vérification appareil réel, CI et publication autorisée. | Rapport lié à un SHA, aucune régression bloquante connue, reprise contrôlée et URL vérifiée sur l’artefact effectivement publié. Ce palier ne conditionne pas une préversion plus tôt, elle-même soumise à sa validation et à son autorisation. |
 
-**Prochain sous-lot :** préparer une première transmission locale : démontrer une économie d’un trajet à pied sans créditer de ressources tant que le bac n’est pas récupéré.
+**Prochain sous-lot :** donner une raison de relier durablement les deux rives, sans transformer la traversée en aller-retour obligatoire.
+
+**Transmission locale en test :** trajet séparé de l’inventaire, frein, fermeture/reprise et récupération unique en Chromium tactile à 320×568. Mesure instrumentée de la graine 42 : 13,92 s d’aller-retour à pied à vitesse constante contre 7,63 s de descente sans arrêt, installation exclue. Ce sont deux mesures de simulation, pas une durée de jeu ni un gain pour tout usage.
 
 **Résultat de navigation en développement :** 32 graines d’aller-retour instrumenté ; un aller par le chenal et un retour au large joués via de vrais gestes tactiles dans Chromium depuis un quai déjà débloqué, sans réécriture après le départ. Ce parcours comparait des conditions météo différentes ; ses durées ne constituent pas une mesure d’équilibrage. Tests distincts au clavier : cap, inertie, sauvegarde et reprise en mer. Aucun appareil physique testé.
 

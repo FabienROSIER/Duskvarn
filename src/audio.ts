@@ -1,6 +1,7 @@
 import {DEFAULT_MIX,type Mix} from './settings.ts';
 /** Synthèse originale du jeu : aucun thème, enregistrement ou échantillon tiers. */
-export type SoundId = 'outil'|'silex'|'bois'|'poser'|'caisse'|'signal'|'frappe'|'erreur'|'aube';
+export type CableSoundId='cable-depart'|'cable-arrivee'|'cable-frein';
+export type SoundId = 'outil'|'silex'|'bois'|'poser'|'caisse'|'signal'|'frappe'|'erreur'|'aube'|CableSoundId;
 export type AcousticFrame = {wet:boolean;night:boolean;paused:boolean;shore:number;warmShelter?:boolean;danger?:boolean};
 export type ScoreMood='exploration'|'refuge'|'tension';
 type Note={at:number;pitch:number;duration:number;strength:number};
@@ -224,7 +225,7 @@ export function createSoundscape(){
   function play(id:SoundId){
     if(!ctx||!grain||levels.effects===0||!audible()||ctx.state!=='running')return;
     const now=ctx.currentTime;
-    const gap=id==='signal'?.8:id==='aube'?2:id==='erreur'?.30:.085;
+    const gap=id==='signal'?.8:id==='aube'?2:id==='erreur'?.30:id.startsWith('cable-')?.28:.085;
     if(now-(cooldown.get(id)??-10)<gap||voices.size>16)return;
     cooldown.set(id,now);
     switch(id){
@@ -239,6 +240,14 @@ export function createSoundscape(){
       case 'caisse':
         strike('triangle',153,96,0,.15,.095);strike('sine',292,215,.12,.19,.071);
         rustle(1250,.55,.09,.16,.069);break;
+      case 'cable-depart':
+        strike('sine',676,478,0,.068,.041);strike('triangle',167,228,.074,.153,.045);
+        rustle(1240,.95,.09,.159,.044);break;
+      case 'cable-arrivee':
+        strike('triangle',158,81,0,.17,.066);strike('sine',310,219,.094,.108,.043);
+        rustle(716,.58,.022,.19,.050);break;
+      case 'cable-frein':
+        rustle(1490,1.12,0,.162,.059);strike('triangle',176,97,.065,.113,.046);break;
       case 'signal': // Le Fend-Sel soulève sa carapace : deux claquements secs, puis une réponse creuse.
         strike('triangle',345,174,0,.114,.133);strike('triangle',295,142,.15,.13,.122);
         strike('sine',202,86,.34,.235,.105);rustle(1230,1.1,.143,.09,.084);break;

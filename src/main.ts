@@ -6,7 +6,7 @@ import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
 import {archipelagoSheet,mapSheet} from './carnet.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape} from './audio.ts';
-import {act,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
+import {act,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const canvas=$<HTMLCanvasElement>('scene');
@@ -20,7 +20,40 @@ const mapSvg=document.querySelector<SVGElement>('#map-svg')!,mapPaper=map.queryS
 const mapView=document.createElement('button');
 mapView.id='map-view';mapView.type='button';mapView.className='quiet chart-switch';mapView.hidden=true;
 mapView.setAttribute('aria-controls','map-svg');mapSvg.before(mapView);
-const voyageBar=$('voyage-bar'), voyageInfo=$('voyage-info');
+const voyageBar=$('voyage-bar'), voyageInfo=$('voyage-info'), voyageExpand=$('voyage-expand');
+let routeExpanded=false;
+voyageExpand.addEventListener('click',()=>{if(!blocked()&&!voyageExpand.hidden){routeExpanded=true;hud();$('sail-wide').focus({preventScroll:true});}});
+const cablePanel=$('cable-panel'),cableStatusLabel=$('cable-status');
+const cableButtons=[...cablePanel.querySelectorAll<HTMLButtonElement>('[data-cable]')];
+const cableAll=$<HTMLButtonElement>('cable-all');
+type CableControl=Parameters<typeof useCable>[1]['kind'];
+function drawCablePanel(){
+  const controls=!blocked()&&!mode?worldCableStatus(s):null;
+  cablePanel.hidden=!controls?.station;
+  if(!controls?.station)return;
+  const message=controls.message;
+  if(cableStatusLabel.textContent!==message)cableStatusLabel.textContent=message;
+  const allText='Envoyer tout ('+controls.maxDispatch+')';
+  if(cableAll.textContent!==allText)cableAll.textContent=allText;
+  const oneText=controls.maxDispatch>1?'Envoyer 1 · laisser '+(controls.maxDispatch-1)+' en haut':'Envoyer 1 pierre';
+  const one=$('cable-one');
+  if(one.textContent!==oneText)one.textContent=oneText;
+  for(const button of cableButtons){
+    const kind=button.dataset.cable as CableControl;
+    button.hidden=!controls.actions.includes(kind)||(button===cableAll&&controls.maxDispatch<2);
+  }
+  if(document.activeElement instanceof HTMLButtonElement&&cableButtons.includes(document.activeElement)&&document.activeElement.hidden){
+    const replacement=cableButtons.find(b=>!b.hidden);
+    if(replacement)replacement.focus({preventScroll:true});
+  }
+}
+cablePanel.addEventListener('click',event=>{
+  const button=(event.target as HTMLElement|null)?.closest<HTMLButtonElement>('[data-cable]');
+  if(!button||button.hidden||blocked()||mode)return;
+  const kind=button.dataset.cable as CableControl;
+  const r=useCable(s,kind==='dispatch'?{kind,amount:button===cableAll?worldCableStatus(s).maxDispatch:1}:{kind});
+  outcome(r,kind==='collect'?'caisse':kind==='brake'?'cable-frein':kind==='dispatch'||kind==='resume'?'cable-depart':'outil');
+});
 const note=$('notice'), hint=$('hint'), introNote=$('intro-feedback'),pauseNote=$('pause-feedback');
 const marker=document.createElement('span');
 marker.className='world-marker';marker.textContent='◆';marker.setAttribute('aria-hidden','true');marker.hidden=true;document.body.append(marker);
@@ -234,7 +267,13 @@ function hud(){
   $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered?' · À couvert':'');
   $('inventory').textContent=(s.axe?'Hache · ':'')+'Bois '+s.bag.bois+' · Pierre '+s.bag.pierre+' · Fibre '+s.bag.fibre+' · Baies '+s.bag.baies;
   const voyage=voyageStatus(s);
-  voyageBar.hidden=!started||!voyage.unlocked||(voyage.action==='none'&&!voyage.atSea);
+  drawCablePanel();
+  const canChooseRoute=started&&!blocked()&&voyage.unlocked&&(voyage.action!=='none'||voyage.atSea);
+  const compactRoute=canChooseRoute&&!cablePanel.hidden;
+  if(!compactRoute)routeExpanded=false;
+  voyageExpand.hidden=!compactRoute||routeExpanded;
+  voyageExpand.setAttribute('aria-expanded',String(routeExpanded));
+  voyageBar.hidden=!canChooseRoute||(compactRoute&&!routeExpanded);
   $('sail-wide').setAttribute('aria-pressed',String(voyage.passage==='large'));
   $('sail-lee').setAttribute('aria-pressed',String(voyage.passage==='chenal'));
   if(!voyageBar.hidden)voyageInfo.textContent=voyage.atSea?
@@ -258,7 +297,9 @@ function hud(){
     if(nearest)direct(nearest,'Cherche : '+({bois:'bois',pierre:'pierre',fibre:'fibres',baies:'baies'})[nearest.kind]+' · ');
   }
   if(!mode&&s.enemy?.phase==='traque'&&dist(s.enemy,s.player)<7&&cover.fire&&isNight(s.t))description='Le feu tient le Fend-Sel à distance.';
-  if(voyage.unlocked&&!mode){
+  const cableGuide=mode?null:worldCableGuidance(s);
+  if(cableGuide)direct(cableGuide.target,cableGuide.label+' · ',cableGuide.reach);
+  else if(voyage.unlocked&&!mode){
     if(voyage.atSea){
       if(voyage.action==='return'||voyage.action==='none'){
         const touch=matchMedia('(pointer:coarse)').matches;
@@ -346,8 +387,15 @@ function toggleWatch(){
   stopMovement();lag=0;watching=true;feedback('Tu veilles près du feu. La veille s’arrête si quelque chose change.');hud();
 }
 watchButton.addEventListener('click',toggleWatch);
-$('sail-wide').addEventListener('click',()=>{if(!blocked())outcome(choosePassage(s,'large'));});
-$('sail-lee').addEventListener('click',()=>{if(!blocked())outcome(choosePassage(s,'chenal'));});
+function setPassage(course:'large'|'chenal'){
+  if(blocked())return;
+  const compact=routeExpanded;
+  routeExpanded=false;
+  outcome(choosePassage(s,course));
+  if(compact&&!voyageExpand.hidden)voyageExpand.focus({preventScroll:true});
+}
+$('sail-wide').addEventListener('click',()=>setPassage('large'));
+$('sail-lee').addEventListener('click',()=>setPassage('chenal'));
 $('build').addEventListener('click',prepareBuild);
 $('rotate').addEventListener('click',()=>{angle=(angle+Math.PI/4)%(2*Math.PI);renderGhost();hud();});
 $('place').addEventListener('click',applyBuild);
@@ -469,10 +517,13 @@ function frame(now:number){
     }
     lag+=dt*(watching?WATCH_MULTIPLIER:1);
     while(lag>=SIM_DT){
-      const pre=watching?watchSnapshot(s):undefined;
+      const pre=watching?watchSnapshot(s):undefined, cableBefore=s.cable?.phase;
       previousMotion=motionPose();
       step(s,SIM_DT,{x:x*cos+z*sin,z:z*cos-x*sin},keys.has('shift'),{steer:-x,throttle:-z});
       lag-=SIM_DT;
+      if(cableBefore==='descente'&&String(s.cable?.phase)==='reception'&&worldCableStatus(s).station==='receiver'){
+        sounds.play('cable-arrivee');save();
+      }
       if(watching){
         const halt=watchStop(s,pre);
         if(halt){watching=false;lag=0;feedback(halt.why);save();hud();break;}
