@@ -1,0 +1,58 @@
+name: Vérifier et publier Duskvarn
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: duskvarn-preuves
+          path: test-results/
+          if-no-files-found: warn
+      - name: Identifier les octets à publier
+        env:
+          BUILD_SHA: ${{ github.sha }}
+        run: |
+          printf '%s\n' "$BUILD_SHA" > dist/build.txt
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) | tee /tmp/duskvarn-SHA256SUMS
+          cp /tmp/duskvarn-SHA256SUMS dist/SHA256SUMS
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    concurrency:
+      group: duskvarn-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Configurer le site Pages
+        uses: actions/configure-pages@v5
+      - name: Publier les fichiers vérifiés
+        id: deploy
+        uses: actions/deploy-pages@v4

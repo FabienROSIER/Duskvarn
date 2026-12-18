@@ -1,2 +1,17 @@
 # Duskvarn
-Je de survie et d'exploration 
+
+Les îles de la ligne de sel. Une aventure solo de survie et d’exploration en 3D isométrique, jouable à terme directement dans le navigateur.
+
+## Première nuit
+
+Récolte du bois, de la pierre et des fibres, fabrique une hache puis prépare le feu et l’abri avant la pluie. Sur la côte est, une seule toile peut couvrir le refuge ou actionner le treuil qui remonte une caisse. Écoute les grincements à la tombée de la nuit : le Fend-Sel annonce sa charge en ouvrant sa carapace.
+
+- **Clavier :** ZQSD/WASD ou flèches pour marcher, Maj pour courir, E pour agir, F pour fabriquer la hache, B pour bâtir, R pour pivoter une pièce, espace pour frapper, G pour manger une baie, Échap pour mettre en pause. Tourne ou rapproche la caméra avec les boutons en bord d’écran.
+- **Tactile :** manche à gauche, actions à droite. En construction, touche une case sur l’île puis confirme avec « Poser ici ».
+- **Sauvegarde :** locale à ce navigateur. La pause permet de choisir un emplacement, d’enregistrer, d’exporter ou d’importer. Pars d’un fichier exporté pour changer d’appareil.
+
+## Développement
+
+Node.js 24 et npm. `npm ci`, puis `npm run dev`. `npm test` valide la simulation ; `npm run build` construit le site. Pour le parcours Chromium, installe d’abord le navigateur avec `npx playwright install chromium`, puis lance `npm run e2e`.
+
+[Feuille de route](ROADMAP.md) · [Conception](docs/GDD.md) · [Recherche](docs/RECHERCHE.md) · [Charte visuelle](docs/CHARTE-ARTISTIQUE.md) · [Technique et sauvegardes](docs/TECHNIQUE.md)

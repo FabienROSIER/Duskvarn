@@ -1,0 +1,7 @@
+# Technique et sauvegardes
+
+- `terrain.ts` détermine les hauteurs, le littoral et les ressources depuis une graine versionnée. La logique de jeu s’exécute à pas fixe, en coordonnées du monde, sans calculer d’avance de temps quand la page est cachée. Le moteur de rendu visualise l’état via Three.js et ne le modifie pas.
+- Les données d'un emplacement enregistrent la graine et sa version, l'état du joueur et du combat, les matériaux, les constructions, le choix de la voile, la cargaison et les ressources prélevées. Le relief et les décors peuvent être régénérés. Le JSON est contrôlé à l'import et à la reprise ; l'export n'est pas un format garanti entre différentes versions du générateur.
+- Trois emplacements, avec une sauvegarde précédente si l'enregistrement principal est abîmé. Aucun temps ne s'écoule entre deux sessions. L'effacement des données navigateur efface ces emplacements : exporter avant de changer de navigateur ou d'origine. Copier vers un emplacement libre ne supprime pas l'original.
+- Déploiement envisagé via GitHub Pages et chemins relatifs Vite. Exécuter installation, tests et compilation avant de publier, puis jouer sur l'URL effectivement servie. Aucun droit sur un autre dépôt n'est nécessaire.
+- La première version n'est ni un archipel navigable ni un jeu physique complet. Les budgets visuels documentés sont des cibles ; l'émulation Chromium ne mesure pas un vrai smartphone.

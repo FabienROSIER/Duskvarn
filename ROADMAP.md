@@ -1,0 +1,70 @@
+# Duskvarn | Feuille de route
+
+**Priorité : terminer une première vraie nuit jouable.** On explore une île en 3D isométrique, on prépare un abri, on prend une décision qui change la nuit et on retrouve exactement sa partie le lendemain, même après avoir fermé l’onglet. La suite doit enrichir cette boucle, pas retarder sa livraison. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
+
+## Fait et vérifié
+
+- Documentation : cadrage existant conservé ; protocole de validation et recherche sourcée ajoutés.
+- Premier lot : 15 tests de simulation réussis, dont 32 graines, boucle récolte–hache–abri à pied, obstacle de face et à 45°, protection de la paroi contre la charge, sauvegarde et première aube. La CI navigateur de la version candidate reste à confirmer.
+- Livraison : TypeScript et build Vite sont passés dans le cloud. La version n’a pas encore été publiée sur Pages.
+
+## À améliorer
+
+Priorités de revue, à confirmer en jouant :
+
+1. **Rendre le choix évident sans le résoudre à la place du joueur.** Voir le toit, le treuil et l’abri sous roche depuis des points lisibles ; comprendre ce que la toile change avant de la poser. Écarter une branche si elle n’apporte qu’un bonus chiffré ou si l’autre domine sur toutes les graines.
+2. **Faire comprendre le danger par la scène.** Pluie et protection doivent modifier la température de façon observable. Le Fend-Sel annonce sa charge et laisse choisir entre éviter, défendre ou se replier ; ne pas dépendre de la couleur ou du son seuls.
+3. **Réduire les gestes pauvres.** Préférer une récolte qui enseigne, puis un casier qui voyage réellement, aux chaînes d’outils, à la manutention répétée et à l’inventaire envahissant. Sur téléphone, réserver l’espace central à l’action.
+
+## Reste à faire
+
+| Palier | Livrable | Condition de sortie |
+|---|---|---|
+| **0 · Socle cloud** | Vite + TypeScript strict + Three.js ; île et caméra iso ; commande de build reproductible. | Installation depuis le lockfile ; types, tests disponibles et build de production réussis ; `dist` démarre depuis un serveur statique, sans dépendre de Vite en dev. |
+| **1 · La première nuit** | Île forestière-littorale, récolte bois/pierre/fibres, hache de silex, inventaire, feu et pose sol/mur/toit ; pluie, froid, choix toit/treuil, Fend-Sel, aube et reprise. | Contrôles fonctionnels **J1–J7** ci-dessous documentés, dont une partie clavier et deux parcours tactiles. Pas de second biome tant que la boucle n’est pas validée. |
+| **2 · Un autre rivage** | Deuxième île et nouvelle façon de lire le relief ; premier avant-poste, navigation compacte, acclimatation liée à la préparation et aux abris. | Une traversée aller-retour et deux itinéraires utiles réellement joués ; 32 graines contrôlées ; trois emplacements et export/import testés sans perte. |
+| **3 · Le vent travaille** | Premier poste extensible (treuil puis ligne de transport mécanique) : source, trajet et dépôt effectifs, sans PNJ et sans ressources créées de nulle part. | Une chaîne de bout en bout fonctionne, explique ses arrêts et garde son état à la reprise ; temps actif et allers-retours comparés au portage manuel. |
+| **4 · Un archipel qui répond** | Combiner terrain, climat et ressources pour varier les expéditions ; élargir le combat et l’artisanat seulement s’ils changent un choix. | Sur plusieurs graines, au moins deux préparations défendables, une destination motivée par une découverte et aucune graine bloquée. |
+| **5 · Version présentable** | Réglages, performance et contraste nocturne, accessibilité, vérification appareil réel, CI et publication autorisée. | Rapport lié à un SHA, aucune régression bloquante connue, reprise contrôlée et URL vérifiée sur l’artefact effectivement publié. Ce palier ne conditionne pas une préversion plus tôt, elle-même soumise à sa validation et à son autorisation. |
+
+**Prochain sous-lot :** fermer le palier 1. Tester d’abord la reprise après fermeture sur le build de production, puis jouer les deux branches de la toile jusqu’à l’aube, avec clavier et tactile. Corriger les échecs avant d’ouvrir le chantier de la deuxième île.
+
+### Checklist du premier lot
+
+Les dimensions sont en pixels CSS. Un résultat n’est inscrit qu’avec le scénario, la graine, le navigateur, le support, le SHA testé et une trace reproductible. Un test accéléré n’est pas un temps joueur. Une simulation tactile n’est pas un essai sur téléphone physique.
+
+| Test | Critère d’acceptation | Résultat consigné |
+|---|---|---|
+| **J1 · Démarrage et commandes** | Build servi à froid ; 1366 × 768 clavier/souris, 320 × 568 portrait tactile, 844 × 390 paysage tactile. Dans chaque cas, on peut se déplacer, interagir, poser puis annuler ; pas de défilement parasite, commande coincée ou HUD qui se chevauche. Cibles tactiles ≥ 48 px ; joueur ≥ 26 px. | Clavier et manche tactile déclenchés dans Chromium; shell mesuré aux trois formats. Téléphone physique non testé. |
+| **J2 · Récolte et construction** | Sur chacun des 3 formats : bois/pierre/fibres obtenus, une hache fabricable, un feu allumé, un mur et un toit posés. Les coûts sont exacts ; deux placements invalides (terrain impraticable, collision) et une annulation n’enlèvent aucun matériau. Un rocher bloque de face et en diagonale. | Parcours récolte–hache–trois ouvrages en simulation marchée ; feu posé en portrait tactile et coût vérifié. Tous les placements ne sont pas rejoués dans chaque format. |
+| **J3 · Temps et température** | Cycle cible ≈ 15 min à vitesse normale ; départ en fin d’après-midi. À météo et durée égales, la pluie refroidit à découvert ; protection et feu changent la courbe. L’aube est atteinte en jeu ; 30 s hors onglet ne font pas avancer la simulation. | Pluie/couverture/foyer vérifiés dans la simulation ; aube en Chromium depuis une reprise en fin de nuit. Pas encore deux nuits complètes au chronomètre. |
+| **J4 · Toit ou treuil** | Deux parcours complets sur une même graine et une même météo initiale. La même toile ne sert qu’à une branche à la fois ; protection effective côté toit, vrai casier livré et comptabilisé une fois côté treuil. Les deux branches atteignent l’aube ; le repli sous roche est viable. La conséquence est perceptible dans les 20 s suivant l’installation. | Toit et arrivée réelle du casier à 12 s en navigateur ; crédit unique et exclusivité vérifiés. Équilibrage prolongé par graine à faire. |
+| **J5 · Fend-Sel** | Sur les 3 formats en situation de nuit ou de crépuscule : le joueur voit l’annonce avant la charge ; au moins une esquive et une défense ou un repli démontrés. Vérifier un toucher à portée et un raté hors portée. Jouable sans audio. | Charge annoncée et mur bloquant en simulation ; revue navigateur de la silhouette/télégraphie. Validation sur appareil physique à faire. |
+| **J6 · Sauvegarde et reprise** | Fermer réellement l’onglet et rouvrir dans le même profil et à la même origine, une fois pour chaque branche. Comparer position, graine, phase/météo, température, inventaire, constructions, feu et état du treuil à la dernière sauvegarde confirmée. Un fichier ou emplacement corrompu n’est pas écrasé par une nouvelle partie automatique. Pas de double crédit du casier. | Fermeture d’onglet et reprise exacte en Chromium ; toit relu, sauvegarde import invalide refusée. Test inter-appareil à faire. |
+| **J7 · Génération et preuve visuelle** | 32/32 graines fixes et rejouables : ressources et terrain constructible atteignables avec le rayon réel du joueur ; secours déterministe si nécessaire. Même graine + version ⇒ mêmes positions et identifiants. Captures midi/crépuscule/nuit sur les deux formats tactiles ; aucune interaction bloquée par un décor masquant. | 32 graines vérifiées, gabarit et obstacles ; captures Chromium des deux formats. 26–45 appels, 65 734–68 419 triangles sur les scènes mesurées, sans mesure de FPS sur téléphone. |
+
+**Test joueur proposé :** 5 novices clavier et 5 tactiles, si un essai est disponible. Cibles : premier choix en moins de 3 min en médiane ; au moins 8/10 savent dire ce qu’ils gagnent et ce qu’ils laissent ; au moins 4/5 par groupe atteignent le matin sans aide. Noter la deuxième sortie entreprise spontanément ; ces seuils ne sont ni des résultats ni une mesure de rétention.
+
+### Bloc Vite / TypeScript / Three.js
+
+- Simulation à pas fixe, indépendante du rendu et du temps réel ; même monde sur les profils de qualité. Séparer génération, simulation, rendu, commandes, contenus et sauvegarde. Tester la géométrie des collisions ; n’ajouter Rapier que si un besoin est démontré.
+- Sauvegarde versionnée : `graine + version de génération + état du joueur + modifications du monde`. Publier un seul instantané cohérent par emplacement ; conserver la dernière sauvegarde valide si une écriture ou une migration échoue. Nommer les limites du stockage navigateur ; export/import avant une diffusion qui promet de conserver les parties.
+- Performance : relevé par scène, navigateur et matériel. Cibles, pas mesures : mobile ≤ 70 appels de rendu, ≤ 90 000 triangles, DPR ≤ 1,25, sans ombres dynamiques, p95 ≤ 33,3 ms ; bureau ≤ 120 appels, ≤ 200 000 triangles, p95 ≤ 16,7 ms. Mesurer trois séquences actives de 60 s après chauffe, dont nuit et combat. Reporter les budgets graphiques émulateur et le temps/image sur matériel réel séparément. Voir [Three.js : compteurs de rendu](https://threejs.org/docs/pages/WebGLRenderer.html) et [Page Visibility](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API).
+
+### Bloc GitHub Pages · après validation et autorisation
+
+1. **Branche de travail** : faire tourner les vérifications, la revue et les tests sur `dist` servi sous le préfixe du dépôt. Configurer `base: '/Duskvarn/'` si l’URL d’un site de projet est retenue et si le chemin publié correspond ; contrôler JS, CSS et ressources sous ce préfixe. [Guide Vite](https://vite.dev/guide/static-deploy.html#github-pages).
+2. **Intégration** : lier le SHA testé, le rapport et la CI à la PR. Ne pas fusionner dans la branche de production sans autorisation explicite. Aucun déclencheur de déploiement ne doit contourner cette autorisation.
+3. **Publication** : quand un déploiement est autorisé, vérifier que la source Pages est GitHub Actions et que le workflow téléverse puis déploie le bon artefact avec les seules permissions requises. Confirmer l’URL issue du job et le SHA servi ; ouvrir en profil vierge, jouer une interaction et vérifier qu’aucun asset ne renvoie 404. [GitHub Docs](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+### Risques à suivre
+
+| Risque | Contrôle |
+|---|---|
+| Tactile illisible ou commandes bloquées après rotation/arrière-plan | Tests portrait/paysage, multitouch et reprise ; relâcher les entrées à l’annulation du pointeur et au changement de visibilité. Tester sur téléphone réel avant de déclarer la compatibilité. |
+| Terrain procédural qui empêche la première nuit | Vérifier les chemins avec la taille du joueur et la hauteur utile, pas seulement la présence des ressources. Conserver graines de régression et correction déterministe. |
+| Sauvegarde incohérente, quota refusé ou nouvelle version | Écriture cohérente, validation au chargement, cas de détérioration et d’écriture refusée ; ne pas promettre de reprise entre origines ni après effacement du navigateur. |
+| Nuit spectaculaire mais illisible, scène mobile trop lourde | Garder les silhouettes et les annonces lisibles sans couleur seule ; réduire les ombres, décor et effets, pas les signes utiles au joueur. |
+| Jeu gonflé artificiellement, ou mise en ligne prise pour test réussi | Prioriser le choix avant la nuit, éviter les trajets identiques imposés, distinguer artefact construit, artefact testé et URL vérifiée. |
+
+**Trace à conserver par palier :** date et heure, SHA, navigateur/support, graine, commande ou scénario, résultat (`réussi`, `échec`, `non exécuté`), capture ou lien de CI, limites restantes. N’inscrire un SHA public et une URL qu’une fois identifiés et vérifiés.
