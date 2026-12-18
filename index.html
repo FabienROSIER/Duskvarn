@@ -104,6 +104,7 @@
           <p class="intro-copy">La tempête a emporté ton bateau. Avant la nuit, trouve de quoi te réchauffer.</p>
           <label class="seed-row" for="seed"><span>Graine du monde</span><input id="seed" type="number" inputmode="numeric" min="0" max="4294967295" step="1" value="42"></label>
           <div class="entry-actions"><button id="continue" type="button" class="primary" hidden>Reprendre ma partie</button><button id="start" type="button" class="primary">Nouvelle partie</button></div>
+          <button type="button" id="manage-saves" aria-haspopup="dialog" hidden>Gérer mes sauvegardes</button>
           <p id="intro-feedback" class="modal-feedback" role="status" hidden></p>
           <p class="input-guide"><span class="keyboard-guide">ZQSD / WASD : marcher · E : agir</span><span class="touch-guide">Marcher avec le manche · Agir à portée</span></p>
         </div>
@@ -111,6 +112,12 @@
     </div>
   </section>
 
+  <dialog id="carnets" class="paper" aria-labelledby="carnet-title">
+    <h2 id="carnet-title">Mes sauvegardes</h2>
+    <p id="carnet-message" role="status"></p>
+    <div id="carnet-list"></div>
+    <button id="close-carnets" type="button">Fermer</button>
+  </dialog>
   <section id="choice-panel" class="veil" role="dialog" aria-modal="true" aria-labelledby="choice-title" hidden>
     <div class="paper choice-sheet"><p class="overline">Une voile · Deux usages</p><h2 id="choice-title">Le toit ou le treuil</h2>
       <p>La toile de l’épave est encore solide. Où l’attacher&nbsp;?</p>
@@ -139,6 +146,8 @@
         <label class="file-button" for="import">Importer un carnet<input id="import" type="file" accept=".json,application/json"></label>
         <button id="mute" class="mute" type="button">Son activé</button>
       </div>
+      <p id="models-status" role="status"></p>
+      <button id="retry-models" type="button" hidden>Recharger les modèles 3D</button>
       <p id="pause-feedback" class="modal-feedback" role="status" hidden></p>
       <details class="keys mix-panel" id="sound-settings">
         <summary>Volumes</summary>

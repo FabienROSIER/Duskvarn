@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.11 · Mes sauvegardes
+- Depuis le titre, reprendre, exporter ou supprimer un carnet après confirmation. Si les trois emplacements sont occupés, Nouvelle partie ouvre la liste.
+- La pause indique les modèles 3D utilisés et permet de réessayer après un échec de chargement.
+
 ## 0.1.10 · Les bois et les grèves
 - Modèles Blender pour les pins, les ressources, le refuge, la stèle et la végétation du Goulet.
 - Le campement, le treuil, la caisse, le bac et le canot reprennent les points de fixation du jeu. Les formes procédurales restent disponibles pendant le chargement ou en cas d’échec.

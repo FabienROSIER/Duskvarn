@@ -57,7 +57,7 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
   fallback.rotation.set(0,0,0);
   axe.add(fallback);
   axe.visible=false;
-  let requested=false,disposed=false;
+  let requested=false,disposed=false,loading=false;
   let blade:Mesh|undefined;
   function release(mesh:Mesh){
     mesh.geometry.dispose();
@@ -92,7 +92,8 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
     axe.visible=f.armed;
     if(f.armed&&!requested){
       requested=true;
-      void loadAxe().catch(()=>{/* La hache procédurale reste en main. */});
+      loading=true;
+      void loadAxe().catch(()=>{/* La hache procédurale reste en main. */}).finally(()=>{loading=false;});
     }
     turn(bones.Spine,f.seat ? .18 : blend*.07-f.impact*.07,blend*swing*.017);
     turn(bones.Cape,blend*.15+(f.reduced?0:Math.sin(f.elapsed*2.35)*.045),blend*swing*.05);
@@ -126,7 +127,7 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
       footWorld(i,goalQ.copy(sceneQ).multiply(footPose[i]));
     }
   }
-  return {scene,update,disposeAxe,get axeMode(){
+  return {scene,update,disposeAxe,retryAxe(){if(!blade&&!loading)requested=false;},get axeMode(){
     return !axe.visible?'none':blade?'blender':'secours';
   },triangles:rig.triangles};
 }

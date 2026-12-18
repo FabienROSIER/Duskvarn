@@ -1,3 +1,4 @@
+import {download,gameTime,ids,saveKey,setupCarnets} from './carnets-accueil.ts';
 import './style.css';
 import {sampleMotion,type MotionPose} from './presentation.ts';
 import {shapeTouchStick} from './touch-stick.ts';
@@ -85,7 +86,7 @@ let joy={x:0,z:0},joystickID=-1,lag=0;
 const SIM_DT=1/60;
 let previousMotion:MotionPose|undefined;
 const motionPose=():MotionPose=>({x:s.player.x,z:s.player.z,a:s.player.a,zone:atSea(s)?'sea':s.region});
-const storageKey=(n=slot)=>'duskvarn-v1-'+n;
+const storageKey=(n=slot)=>saveKey(n);
 
 function getSave(id=slot):State|null{
   try {
@@ -137,10 +138,33 @@ trapDialog(menu);trapDialog(choices);trapDialog(map);
 function cancelBuild(){
   mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
 }
+function occupied(id:string){
+  try{return localStorage.getItem(saveKey(id))!==null||localStorage.getItem(saveKey(id)+'-backup')!==null;}
+  catch{return false;}
+}
 function showSave(){
-  let best=slot;
-  if(!getSave(best))for(const id of ['1','2','3'])if(getSave(id)){best=id;break;}
-  if(getSave(best)){slot=best;slots.value=best;$('continue').hidden=false;}
+  const best=getSave()?slot:ids.find(id=>getSave(id));
+  $('continue').hidden=!best;
+  $('manage-saves').hidden=!ids.some(occupied);
+  if(best){slot=best;slots.value=best;}
+}
+const openCarnets=setupCarnets((id,state)=>{
+  sounds.unlock();
+  slot=slots.value=id;
+  begin(state);
+},id=>{
+  showSave();
+  feedback('Carnet '+id+' supprimé. Tu peux lancer une nouvelle partie.');
+  $('start').focus();
+});
+window.addEventListener('storage',()=>{if(!intro.hidden)showSave();});
+$('retry-models').onclick=()=>scene.retryModels();
+function modelStatus(){
+  const {rivage,hero,axe}=canvas.dataset;
+  const label=(v?:string)=>v==='blender'?'Blender':'secours';
+  const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe?' — Hache · '+label(axe):'');
+  if($('models-status').textContent!==text)$('models-status').textContent=text;
+  $('retry-models').hidden=rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender');
 }
 function outcome(r:{ok:boolean,why:string},tone:Parameters<typeof sounds.play>[0]='outil'){
   watching=false;
@@ -257,13 +281,11 @@ function labelPoint(p:P,reach=2.65){
   return {text:(n<reach+2?'encore ':'')+meters+' m',octant:screenOctant(p.x-s.player.x,p.z-s.player.z,azimuth)};
 }
 function hud(){
-  const local=(6*60+Math.floor((s.t%900)*1.6))%1440;
-  const hour=String(Math.floor(local/60)).padStart(2,'0'),min=String(local%60).padStart(2,'0');
   $('objective').textContent=objective(s);
   watchButton.hidden=blocked()||!!mode||(!watching&&!watchAvailability(s).ok);
   const watchText=watching?'Interrompre la veille (×'+WATCH_MULTIPLIER+')':'Veiller près du feu';
   if(watchButton.textContent!==watchText){watchButton.setAttribute('aria-pressed',String(watching));watchButton.textContent=watchText;}
-  bearing($('time'),hour+':'+min+' · '+(isNight(s.t)?'Nuit':isDarkening(s.t)?'Crépuscule':'Jour')+(isWet(s.t)?' · Pluie':'')+' · N',screenOctant(0,-1,azimuth));
+  bearing($('time'),gameTime(s.t)+' · '+(isNight(s.t)?'Nuit':isDarkening(s.t)?'Crépuscule':'Jour')+(isWet(s.t)?' · Pluie':'')+' · N',screenOctant(0,-1,azimuth));
   const cover=warmth(s);
   $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered?' · À couvert':'');
   $('inventory').textContent=(s.axe?'Hache · ':'')+'Bois '+s.bag.bois+' · Pierre '+s.bag.pierre+' · Fibre '+s.bag.fibre+' · Baies '+s.bag.baies;
@@ -363,11 +385,9 @@ $('start').addEventListener('click',()=>{
   sounds.unlock();
   const seed=chosenSeed();
   if(seed===null){feedback('Choisis un nombre entier de 0 à 4 294 967 295.',false);return;}
-  if(getSave()){
-    const free=['1','2','3'].find(i=>!getSave(i));
-    if(!free){feedback('Les trois emplacements sont occupés. Reprends une partie ou exporte-la avant de la remplacer.',false);return;}
-    slot=free;slots.value=free;
-  }
+  const free=ids.find(id=>!occupied(id));
+  if(!free){openCarnets(true);return;}
+  slot=slots.value=free;
   begin(seed===postcard.seed?postcard:newWorld(seed));feedback('Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.');
 });
 $('continue').addEventListener('click',()=>{sounds.unlock();const old=getSave();if(old){begin(old);feedback('Partie reprise, au moment exact de la sauvegarde.');}});
@@ -445,15 +465,14 @@ slots.addEventListener('change',()=>{
   else {save();slot=selected;save();feedback('Copie enregistrée dans l’emplacement '+slot+'.');}
 });
 $('export').addEventListener('click',()=>{
-  if(!started)return;const url=URL.createObjectURL(new Blob([serialize(s)],{type:'application/json'}));
-  const link=document.createElement('a');link.href=url;link.download='duskvarn-graine-'+s.seed+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  if(started)download(serialize(s),'duskvarn-graine-'+s.seed);
 });
 $<HTMLInputElement>('import').addEventListener('change',async e=>{
   const input=e.currentTarget as HTMLInputElement,f=input.files?.[0];input.value='';
   if(!f||f.size>170_000){feedback('Sauvegarde absente ou trop volumineuse.',false);return;}
   const next=restore(await f.text().catch(()=>''));
   if(!next){feedback('Sauvegarde invalide ou incompatible.',false);return;}
-  const free=['1','2','3'].find(i=>!getSave(i));
+  const free=ids.find(id=>!occupied(id));
   if(!free){feedback('Aucun emplacement libre ; ta partie actuelle n’a pas été écrasée.',false);return;}
   save();slot=free;slots.value=slot;begin(next);feedback('Partie importée dans l’emplacement '+slot+'.');
 });
@@ -540,6 +559,7 @@ function frame(now:number){
   if(!document.hidden){tick++;hudTime+=dt;if(hudTime>.13){hudTime=0;hud();}renderGhost();
     const pose=motionPose();
     scene.draw(s,dt,active&&!watching?sampleMotion(previousMotion,pose,lag/SIM_DT):pose);
+    if(!menu.hidden)modelStatus();
     const p=!blocked()&&!mode&&objectivePoint?scene.screenOf?.(objectivePoint):null;
     marker.hidden=!p||p.y<innerHeight*.19||p.y>innerHeight*.72;
     if(p&&!marker.hidden)marker.style.transform='translate3d('+Math.round(p.x-8)+'px,'+Math.round(p.y-9)+'px,0)';

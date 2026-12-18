@@ -248,3 +248,16 @@ body.aboard .field-tools{display:flex;width:auto}body.aboard .field-tools :is(#a
 }
 
 .voyage-bar.voyage-compact{width:auto;padding:5px 9px;min-height:44px;font-size:.76rem}
+
+#manage-saves, #close-carnets { width:100%; margin-top:7px; color:var(--light) }
+#carnets { width:min(430px,94vw); max-height:92dvh; padding:16px; }
+#carnets::backdrop { background:#091a20d9 }
+#carnet-list section { margin-top:10px; padding-top:10px; border-top:1px solid var(--line) }
+#carnet-list strong { color:var(--light) }
+#carnet-list section div, #carnet-list:has(>button) { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px }
+#carnet-list button { flex:1; padding:6px; font-size:.9rem }
+#carnet-list .delete-save { background:#57312e; color:#ffe1cf; border-color:#cd8268 }
+#models-status { margin-top:9px; font-size:.87rem }
+@media (max-height:650px) {
+  .title-sheet:has(#manage-saves:not([hidden])) .intro-copy { display:none }
+}

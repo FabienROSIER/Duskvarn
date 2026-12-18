@@ -980,32 +980,44 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const models={...parts,...foliage,...ground,...dock,...shoalModels,
     frame:covers[0],canvas:covers[1],wall:fencing,hearth:base,flame,
     hull:skiff.rooflessHull.geometry,port:skiff.oars[0].geometry,starboard:skiff.oars[1].geometry};
-  void import('./rivage-blender.ts').then(async({loadRivage})=>{
-    if(dead)return;
-    await loadRivage(models,()=>dead);
-    if(dead)return;
-    // Les cimes ont une copie locale pour l'effacement propre à chaque arbre.
-    for(const {crown,coverage} of slots){
-      if(!crown||!coverage)continue;
-      crown.geometry.dispose();
-      crown.geometry.copy(foliage.crown).setAttribute('crownCoverage',coverage);
-    }
-    stage.traverse(o=>{if(o instanceof T.InstancedMesh)o.computeBoundingSphere();});
-    loadedParts=parts;
-    refreshSites=!!land;
-    titleFrame='';
-    canvas.dataset.rivage='blender';
-  }).catch(error=>console.warn('Décor procédural conservé',error));
+  let loadingRivage=false;
+  async function loadDecor(){
+    if(loadingRivage||loadedParts||dead)return;
+    loadingRivage=true;
+    try{
+      const {loadRivage}=await import('./rivage-blender.ts');
+      if(dead)return;
+      await loadRivage(models,()=>dead);
+      if(dead)return;
+      // Les cimes ont une copie locale pour l'effacement propre à chaque arbre.
+      for(const {crown,coverage} of slots){
+        if(!crown||!coverage)continue;
+        crown.geometry.dispose();
+        crown.geometry.copy(foliage.crown).setAttribute('crownCoverage',coverage);
+      }
+      stage.traverse(o=>{if(o instanceof T.InstancedMesh)o.computeBoundingSphere();});
+      loadedParts=parts;
+      refreshSites=!!land;
+      titleFrame='';
+      canvas.dataset.rivage='blender';
+    }catch(error){console.warn('Décor procédural conservé',error);}
+    finally{loadingRivage=false;}
+  }
   const heroDisplay=createHeroDisplay(entity.model,[entity.limbs,entity.upper]);
   let hero:Awaited<ReturnType<typeof makeBlenderHero>>|undefined;
   canvas.dataset.hero='secours';
-  void heroDisplay.load(async()=>{
-    const {makeBlenderHero}=await import('./heros-blender.ts');
-    const asset=new URL('./assets/naufrage.glb',import.meta.url).href;
-    hero=await makeBlenderHero(asset,(x,z)=>worldHeight(liveSeed,x,z),entity.axe);
-    if(dead){disposeTree(hero.scene);throw new Error('Rendu fermé');}
-    return hero.scene;
-  });
+  function retryModels(){
+    void loadDecor();
+    hero?.retryAxe();
+    void heroDisplay.load(async()=>{
+      const {makeBlenderHero}=await import('./heros-blender.ts');
+      const asset=new URL('./assets/naufrage.glb',import.meta.url).href;
+      hero=await makeBlenderHero(asset,(x,z)=>worldHeight(liveSeed,x,z),entity.axe);
+      if(dead){disposeTree(hero.scene);throw new Error('Rendu fermé');}
+      return hero.scene;
+    });
+  }
+  retryModels();
   const focus=v3(0,0,0), face=v3(0,0,0), cast=new T.Raycaster(), cursor=new T.Vector2();
   let ghost:{kind:Kind,p:Point,a:number,valid:boolean}|null=null;
   const day=ink(0xa8bbaf), evening=ink(0xb7a7a5), blue=ink(0x384766), wet=ink(0x71899a);
@@ -1360,7 +1372,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return {x:bounds.left+(1+face.x)*bounds.width*.5,y:bounds.top+(1-face.y)*bounds.height*.5};
   }
   return {
-    draw,drawTitle,aim,screenOf,
+    draw,drawTitle,aim,screenOf,retryModels,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     zoom(delta:number){if(Number.isFinite(delta))zoomTarget=clamp(zoomTarget*Math.exp(clamp(delta,-2,2)*.116),.74,1.29);},
     setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean){ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid}:null;},
