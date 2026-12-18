@@ -8,6 +8,8 @@
 - Premier lot : 15 tests de simulation réussis, dont 32 graines, boucle récolte–hache–abri à pied, obstacle de face et à 45°, protection de la paroi contre la charge, sauvegarde et première aube. Les cinq parcours Chromium du premier lot sont passés localement et dans la CI de la PR #1.
 - Carte du rivage : position, profil réel de l’île et notes sur les lieux repérés. Les repères connus survivent à la reprise des sauvegardes. Essais de simulation et parcours Chromium documentés dans le prochain lot.
 
+- Ouverture : vue fixe du vrai littoral et caps vectoriels. Validés sur Chromium dans les deux orientations tactiles ; le jeu démarre au même endroit et au même temps.
+
 ## À améliorer
 
 Priorités de revue, à confirmer en jouant :

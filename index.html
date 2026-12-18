@@ -21,12 +21,6 @@
     <symbol id="i-right" viewBox="0 0 24 24"><path d="m16 4 5 5-5 5m5-5H11c-4.8 0-7 3.7-7 8v2"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
-    <symbol id="i-crest" viewBox="0 0 100 76">
-      <path d="M3 65q12-8 23-5 16 6 29-3 15-9 42-4M7 72q13-7 25-4 14 2 26-4 18-7 35-5" fill="none" stroke="currentColor" stroke-width="1.8"/>
-      <path d="m6 57 16-6 12 2 18-12 9 2 12-10 18 14-17-7-12 7-10-2-18 12-12-2z" fill="currentColor"/>
-      <path d="m27 48 2-17-8 7 6-14-6 5 8-16 5 13-4-2 5 11-5-3 2 14zm13-1 6-27-7 4 9-13-3 1 9-12-2 17-2-4-5 31z" fill="currentColor"/>
-      <circle cx="72" cy="19" r="7" fill="#e4a64a"/>
-    </symbol>
   </svg>
 
   <canvas id="scene" aria-label="Île de Duskvarn : terrain de jeu en trois dimensions" tabindex="0"></canvas>
@@ -74,15 +68,23 @@
   </section>
 
   <section id="intro" class="veil intro-veil" aria-label="Écran titre">
-    <div class="paper title-sheet">
-      <div class="intro-ident"><svg class="crest" viewBox="0 0 100 76" aria-hidden="true"><use href="#i-crest"/></svg>
-        <p class="overline">Les îles de la ligne de sel</p><h1>Duskvarn</h1></div>
-      <div class="intro-entry">
-        <p class="intro-copy">La tempête a emporté ton bateau. Avant la nuit, trouve de quoi te réchauffer.</p>
-        <label class="seed-row" for="seed"><span>Graine du monde</span><input id="seed" type="number" inputmode="numeric" min="0" max="4294967295" step="1" value="42"></label>
-        <div class="entry-actions"><button id="continue" type="button" class="primary" hidden>Reprendre ma partie</button><button id="start" type="button" class="primary">Nouvelle partie</button></div>
-        <p id="intro-feedback" class="modal-feedback" role="status" hidden></p>
-        <p class="input-guide"><span class="keyboard-guide">ZQSD / WASD : marcher · E : agir</span><span class="touch-guide">Marcher avec le manche · Agir à portée</span></p>
+    <div class="opening-layout">
+      <figure id="opening-view" class="opening-view" aria-label="L’île de Duskvarn vue du large">
+        <svg id="opening-outline" class="opening-outline" viewBox="0 0 200 180" aria-hidden="true">
+          <path id="opening-coast" class="opening-coast"/>
+          <path id="opening-relief" class="opening-relief"/>
+        </svg>
+        <figcaption class="overline">Vue du large</figcaption>
+      </figure>
+      <div class="paper title-sheet">
+        <div class="intro-ident"><p class="overline">Les îles de la ligne de sel</p><h1>Duskvarn</h1></div>
+        <div class="intro-entry">
+          <p class="intro-copy">La tempête a emporté ton bateau. Avant la nuit, trouve de quoi te réchauffer.</p>
+          <label class="seed-row" for="seed"><span>Graine du monde</span><input id="seed" type="number" inputmode="numeric" min="0" max="4294967295" step="1" value="42"></label>
+          <div class="entry-actions"><button id="continue" type="button" class="primary" hidden>Reprendre ma partie</button><button id="start" type="button" class="primary">Nouvelle partie</button></div>
+          <p id="intro-feedback" class="modal-feedback" role="status" hidden></p>
+          <p class="input-guide"><span class="keyboard-guide">ZQSD / WASD : marcher · E : agir</span><span class="touch-guide">Marcher avec le manche · Agir à portée</span></p>
+        </div>
       </div>
     </div>
   </section>

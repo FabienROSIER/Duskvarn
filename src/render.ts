@@ -709,11 +709,16 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const stage=new T.Scene(), sky=color(0xa6b8ad), fog=new T.Fog(0x9caea6,65,136);
   stage.background=sky;stage.fog=fog;
   const lens=new T.OrthographicCamera(-12,12,12,-12,.18,176);
+  const postcardLens=new T.OrthographicCamera(-78,78,66,-66,.18,260);
+  const titleLayer=1;
+  postcardLens.layers.set(titleLayer);
+  let titleFrame='';
   const sun=new T.DirectionalLight(0xffdb9c,2.1);
   const fill=new T.HemisphereLight(0xe4d9b8,0x69787b,1.66);
   const lantern=new T.PointLight(0xffa455,0,9.0,1.52);
   stage.add(sun,fill,lantern);
   const {sea,mat:seaMat}=makeSea();stage.add(sea);
+  for(const ob of [sea,sun,fill])ob.layers.enable(titleLayer);
   const windGrass=brushWind(grassMat,.50,.16), windCrown=brushWind(masonry,4.90,.27);
   const groundShadows=contactTexture(), disk=contactPlane();
   const shadowMat=new T.MeshBasicMaterial({map:groundShadows,color:0x18272b,transparent:true,opacity:.66,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
@@ -761,7 +766,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     for(const b of structures.values())stage.remove(b.root);
     structures.clear();
     const paths=pathways(s);
-    land=new T.Group();land.add(coastline(s,paths),decorate(s,paths,windGrass.material));
+    land=new T.Group();
+    const terrain=coastline(s,paths);
+    terrain.traverse(o=>o.layers.enable(titleLayer));
+    land.add(terrain,decorate(s,paths,windGrass.material));
     slots=makeSlots(s,paths,windCrown.material,foliage);
     const shadowSlots=slots.find(n=>n.crown)?.shapes;
     if(shadowSlots){
@@ -773,20 +781,28 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
       contact.instanceMatrix.needsUpdate=true;contact.computeBoundingSphere();land.add(contact);
     }
-    for(const n of slots){land.add(n.alive);if(n.spent)land.add(n.spent);if(n.crown)land.add(n.crown);}
+    for(const n of slots){
+      land.add(n.alive);
+      if(n.spent)land.add(n.spent);
+      if(n.crown){n.alive.layers.enable(titleLayer);n.crown.layers.enable(titleLayer);land.add(n.crown);}
+    }
     landmarks=sites(s);land.add(landmarks.out);
     stage.add(land);
     seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uTide.value=shoreTexture(s.seed);
     stateSeed=s.seed; liveSeed=s.seed;init=false;
   }
-  function fit(spread:number){
+  function sizeCanvas(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(w<1||h<1)return false;
     const ratio=Math.min(1.25,window.devicePixelRatio||1);
     if(w!==viewWidth||h!==viewHeight||ratio!==pixel){
       viewWidth=w;viewHeight=h;pixel=ratio;renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);
     }
-    const a=w/h;
+    return true;
+  }
+  function fit(spread:number){
+    if(!sizeCanvas())return false;
+    const a=viewWidth/viewHeight;
     const y=clamp(23.9+(1-a)*7.4,20.7,28.7)*spread*.5;
     lens.left=-y*a;lens.right=y*a;lens.top=y;lens.bottom=-y;lens.updateProjectionMatrix();
     return true;
@@ -930,8 +946,43 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     alignToGround(s,e.x,e.z,enemyShadow);
   }
+  function drawTitle(s:State,box:DOMRectReadOnly){
+    if(dead||!sizeCanvas())return false;
+    const canvasBox=canvas.getBoundingClientRect();
+    const x=clamp(Math.round(box.left-canvasBox.left),0,viewWidth),y=clamp(Math.round(canvasBox.bottom-box.bottom),0,viewHeight);
+    const w=Math.min(Math.round(box.width),viewWidth-x),h=Math.min(Math.round(box.height),viewHeight-y);
+    if(w<2||h<2)return false;
+    const next=[s.seed,x,y,w,h,viewWidth,viewHeight,pixel].join(':');
+    if(next===titleFrame)return true;
+    if(s.seed!==stateSeed)loadLand(s);
+    const yaw=.49,pitch=1.09,cos=Math.cos(yaw),sin=Math.sin(yaw),rise=Math.sin(pitch),run=Math.cos(pitch);
+    const right=v3(cos,0,-sin), up=v3(-sin*rise,run,-cos*rise);
+    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+    for(let i=0;i<96;i++){
+      const a=i/96*TAU,r=radiusAt(s.seed,a),px=Math.cos(a)*r,pz=Math.sin(a)*r;
+      const rx=px*cos-pz*sin,ry=-(px*sin+pz*cos)*rise;
+      minX=Math.min(minX,rx);maxX=Math.max(maxX,rx);minY=Math.min(minY,ry);maxY=Math.max(maxY,ry);
+    }
+    const units=Math.max((maxX-minX)/(w*.82),(maxY-minY+3)/(h*.74));
+    const center=right.multiplyScalar((minX+maxX)*.5).addScaledVector(up,(minY+maxY+3)*.5);
+    postcardLens.position.copy(center).addScaledVector(v3(sin*run,rise,cos*run),83);
+    postcardLens.lookAt(center);postcardLens.updateMatrixWorld(true);
+    postcardLens.left=-units*w*.5;postcardLens.right=units*w*.5;postcardLens.top=units*h*.5;postcardLens.bottom=-units*h*.5;
+    postcardLens.updateProjectionMatrix();
+    // Same island, freed of small details unreadable at this scale. Neither the game's camera nor its clock is advanced here.
+    syncSky(0,0,0,.24);
+    renderer.setScissorTest(false);
+    renderer.setViewport(0,0,viewWidth,viewHeight);
+    renderer.setClearColor(0x243b40,1);renderer.clear();
+    renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);renderer.setScissorTest(true);
+    try{renderer.render(stage,postcardLens);}
+    finally{renderer.setScissorTest(false);renderer.setViewport(0,0,viewWidth,viewHeight);}
+    titleFrame=next;
+    return true;
+  }
   function draw(s:State,dt:number){
     if(dead)return;
+    if(titleFrame)titleFrame='';
     if(stateSeed!==s.seed)loadLand(s);
     dt=Number.isFinite(dt)?clamp(dt,0,.08):0;elapsed+=dt;
     const p=s.player,h=heightAt(s.seed,p.x,p.z);
@@ -994,7 +1045,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return {x:bounds.left+(1+face.x)*bounds.width*.5,y:bounds.top+(1-face.y)*bounds.height*.5};
   }
   return {
-    draw,aim,screenOf,
+    draw,drawTitle,aim,screenOf,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     zoom(delta:number){if(Number.isFinite(delta))zoomTarget=clamp(zoomTarget*Math.exp(clamp(delta,-2,2)*.116),.74,1.29);},
     setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean){ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid}:null;},
