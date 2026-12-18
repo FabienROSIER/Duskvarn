@@ -1,4 +1,5 @@
 import './style.css';
+import {sampleMotion,type MotionPose} from './presentation.ts';
 import {WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop} from './veille.ts';
 import {bearing,screenOctant} from './hud-directions.ts';
 import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
@@ -48,6 +49,8 @@ let scene:ReturnType<typeof makeRenderer>;
 const keys=new Set<string>();
 let joy={x:0,z:0},joystickID=-1,lag=0;
 const SIM_DT=1/60;
+let previousMotion:MotionPose|undefined;
+const motionPose=():MotionPose=>({x:s.player.x,z:s.player.z,a:s.player.a,zone:atSea(s)?'sea':s.region});
 const storageKey=(n=slot)=>'duskvarn-v1-'+n;
 
 function getSave(id=slot):State|null{
@@ -71,7 +74,7 @@ function save(visible=false){
   }catch{if(visible)feedback('Sauvegarde locale impossible. Exporte la partie pour la conserver.',false);}
 }
 function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
-function lockControls(){stopMovement();tick=0;lag=0;}
+function lockControls(){stopMovement();tick=0;lag=0;previousMotion=undefined;}
 function begin(w:State){
   watching=false;
   s=w;started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;cancelBuild();
@@ -467,6 +470,7 @@ function frame(now:number){
     lag+=dt*(watching?WATCH_MULTIPLIER:1);
     while(lag>=SIM_DT){
       const pre=watching?watchSnapshot(s):undefined;
+      previousMotion=motionPose();
       step(s,SIM_DT,{x:x*cos+z*sin,z:z*cos-x*sin},keys.has('shift'),{steer:-x,throttle:-z});
       lag-=SIM_DT;
       if(watching){
@@ -483,7 +487,9 @@ function frame(now:number){
     shore:Math.max(0,1-Math.max(0,worldHeight(s.seed,s.player.x,s.player.z))/5),
     warmShelter:shelterAudio.covered&&shelterAudio.fire,danger:hostile||undefined},dt);
 
-  if(!document.hidden){tick++;hudTime+=dt;if(hudTime>.13){hudTime=0;hud();}renderGhost();scene.draw(s,dt);
+  if(!document.hidden){tick++;hudTime+=dt;if(hudTime>.13){hudTime=0;hud();}renderGhost();
+    const pose=motionPose();
+    scene.draw(s,dt,active&&!watching?sampleMotion(previousMotion,pose,lag/SIM_DT):pose);
     const p=!blocked()&&!mode&&objectivePoint?scene.screenOf?.(objectivePoint):null;
     marker.hidden=!p||p.y<innerHeight*.19||p.y>innerHeight*.72;
     if(p&&!marker.hidden)marker.style.transform='translate3d('+Math.round(p.x-8)+'px,'+Math.round(p.y-9)+'px,0)';

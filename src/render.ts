@@ -1,4 +1,5 @@
 import * as T from 'three';
+import type {MotionPose} from './presentation.ts';
 import { WINCH_SECONDS,atSea,boatPose,navigationUnlocked,worldHeight,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
 import {makeShoalVisual} from './shoal-visual.ts';
@@ -1018,8 +1019,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     ghostMark.scale.set(g.kind==='mur'?1.48:g.kind==='toit'?1.81:.86,1,g.kind==='mur'?.53:g.kind==='toit'?1.34:.86);
     for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind;
   }
-  function animateActors(s:State, speed:number, y:number){
-    const player=s.player, hit=s.hit??0, beat=reduced?.0:Math.sin(walk), motion=reduced?0:pace;
+  function animateActors(s:State, player:Point&{a:number}, speed:number, y:number){
+    const hit=s.hit??0, beat=reduced?.0:Math.sin(walk), motion=reduced?0:pace;
     const impulse=hit>0?Math.sin(sat((.25-hit)/.25)*PI)*1.6:0;
     entity.model.position.set(player.x,y+.032+Math.abs(beat)*motion*.09,player.z);
     entity.model.rotation.y=heading;entity.upper.rotation.z=beat*.035*motion;
@@ -1037,7 +1038,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     playerShadow.visible=!sailing;
     if(sailing){
       entity.model.position.y=skiff.group.position.y+.10;
-      entity.model.rotation.y=boatPose(s).heading;
+      entity.model.rotation.y=player.a;
       entity.upper.rotation.x=.24;
       entity.boots.forEach(b=>b.rotation.x=-.58);
       entity.arms.forEach((a,i)=>{a.rotation.x=-.42;a.rotation.z=(i===0?-1:1)*.52;});
@@ -1094,17 +1095,17 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     titleFrame=next;
     return true;
   }
-  function draw(s:State,dt:number){
+  function draw(s:State,dt:number,presentation?:MotionPose){
     if(dead)return;
     if(titleFrame)titleFrame='';
     if(stateSeed!==s.seed)loadLand(s);
     dt=Number.isFinite(dt)?clamp(dt,0,.08):0;elapsed+=dt;
-    const p=s.player,h=worldHeight(s.seed,p.x,p.z),sailing=atSea(s);
+    const p=presentation??s.player,h=worldHeight(s.seed,p.x,p.z),sailing=atSea(s);
     const unlocked=navigationUnlocked(s);
     skiff.group.visible=unlocked;
     if(unlocked){
       showShoal(s);const v=boatPose(s);
-      skiff.group.position.x=v.x;skiff.group.position.z=v.z;skiff.group.rotation.y=v.heading;
+      skiff.group.position.x=sailing?p.x:v.x;skiff.group.position.z=sailing?p.z:v.z;skiff.group.rotation.y=sailing?p.a:v.heading;
       animateSkiff(skiff,elapsed,v.speed,0,reduced);
     }else{
       if(shoalScene)cleanShoal();
@@ -1135,7 +1136,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const dark=Math.max(fade(638,748,cycle)*(1-.58*fade(870,900,cycle)),1-fade(0,39,cycle))*(cycle<39?.47:1);
     const storm=wetNow ? .52+.44*fade(610,663,cycle) : .11*(1-fade(873,897,cycle))*Number(cycle>=873);
     syncSky(elapsed,dark,storm,twilight);syncSlots(slots,s,azimuth,pitchNow);syncSites(s);syncBuildings(s,wetNow,storm);
-    animateActors(s,speed,h);syncRain(s,wetNow?storm:0,h);syncGhost(s);
+    animateActors(s,p,speed,h);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     renderer.render(stage,lens);
   }
