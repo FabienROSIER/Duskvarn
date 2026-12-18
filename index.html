@@ -48,6 +48,7 @@
     <button id="camera-right" class="icon-button" aria-label="Tourner la caméra à droite" title="Tourner la caméra à droite"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
     <button id="camera-in" class="icon-button" aria-label="Rapprocher la caméra" title="Rapprocher la caméra"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
     <button id="camera-out" class="icon-button" aria-label="Éloigner la caméra" title="Éloigner la caméra"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+    <button id="map-open" class="icon-button" aria-label="Ouvrir la carte du rivage" title="Carte du rivage (M)"><svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg></button>
   </nav>
 
   <div class="messages">
@@ -97,6 +98,14 @@
     </div>
   </section>
 
+  <section id="map-panel" class="veil" role="dialog" aria-modal="true" aria-labelledby="map-title" hidden>
+    <div class="paper chart-sheet">
+      <div class="builder-title"><h2 id="map-title">Carte du rivage</h2><button id="map-close" type="button" class="quiet">Fermer</button></div>
+      <svg id="map-svg" viewBox="0 0 200 180" role="img" aria-label="Île, relief, position et lieux repérés"></svg>
+      <p class="chart-note">Le nord est en haut. Seuls les lieux que tu as repérés sont indiqués.</p>
+      <p id="map-legend"></p>
+    </div>
+  </section>
   <section id="pause-panel" class="veil" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
     <div class="paper pause-sheet"><div class="pause-heading"><div><p class="overline">Carnet du rivage</p><h2 id="pause-title">En pause</h2></div><button id="resume" class="primary" type="button">Reprendre</button></div>
       <div class="pause-grid">

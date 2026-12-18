@@ -1,4 +1,5 @@
 import './style.css';
+import {mapSheet} from './carnet.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape} from './audio.ts';
 import {act,attack,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
@@ -8,6 +9,7 @@ const canvas=$<HTMLCanvasElement>('scene');
 const seedBox=$<HTMLInputElement>('seed');
 const slots=$<HTMLSelectElement>('slots');
 const intro=$('intro'),menu=$('pause-panel'),choices=$('choice-panel'),construction=$('build-panel');
+const map=$('map-panel'), mapButton=$('map-open'), mapClose=$('map-close');
 const note=$('notice'), hint=$('hint'), introNote=$('intro-feedback'),pauseNote=$('pause-feedback');
 const marker=document.createElement('span');
 marker.className='world-marker';marker.textContent='◆';marker.setAttribute('aria-hidden','true');marker.hidden=true;document.body.append(marker);
@@ -45,11 +47,11 @@ function save(visible=false){
 function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
 function lockControls(){stopMovement();tick=0;lag=0;}
 function begin(w:State){
-  s=w;started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;cancelBuild();
+  s=w;started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;cancelBuild();
   document.body.classList.add('in-game');lockControls();hud();save();
 }
 function pause(){
-  if(!started||!choices.hidden)return;
+  if(!started||!choices.hidden||!map.hidden)return;
   menu.hidden=!menu.hidden;lockControls();
   if(!menu.hidden){save();$('resume').focus();}
 }
@@ -71,7 +73,45 @@ function action(){
   if(r==='voile'){choices.hidden=false;lockControls();choices.querySelector('button')?.focus();return;}
   outcome(r,r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
-function blocked(){return !started||!menu.hidden||!choices.hidden;}
+function blocked(){return !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function openMap(){
+  if(blocked())return;
+  if(mode)cancelBuild();
+  const sheet=mapSheet(s,new Set(s.seen));
+  const svg=document.querySelector<SVGElement>('#map-svg')!;
+  svg.replaceChildren();
+  function draw<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string>,value?:string){
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [name,val] of Object.entries(attrs))node.setAttribute(name,val);
+    if(value)node.textContent=value;
+    svg.append(node);
+  }
+  draw('path',{d:sheet.coast,class:'coast'});
+  for(const d of sheet.contours)draw('path',{d,class:'contour'});
+  draw('text',{x:'184',y:'17',fill:'#ffe0a2','text-anchor':'middle','font-size':'10'},'N');
+  draw('path',{d:'M184 21 L188 29 L184 27 L180 29 Z',fill:'#ffe0a2'});
+  const me=sheet.marks.find(m=>m.id==='joueur');
+  for(const m of sheet.marks.filter(m=>m.id!=='joueur')){
+    const flip=m.x>144;
+    draw('circle',{cx:String(m.x),cy:String(m.y),r:'2.5',class:'pin','data-repere':m.id});
+    draw('text',{x:String(m.x+(flip?-5:5)),y:String(m.y-5),'text-anchor':flip?'end':'start',fill:'#fff3da','font-size':'8'},m.label);
+  }
+  if(me){
+    const towardLeft=me.x>141;
+    draw('circle',{cx:String(me.x),cy:String(me.y),r:'5',class:'me','data-repere':'joueur'});
+    draw('text',{x:String(me.x+(towardLeft?-8:8)),y:String(me.y+11),'text-anchor':towardLeft?'end':'start',fill:'#ffde9a','font-size':'8'},'Toi');
+  }
+  const sites=sheet.marks.filter(m=>m.id!=='joueur').map(m=>m.label);
+  $('map-legend').textContent=sites.length?'Repères : '+sites.join(' · '):'Aucun lieu repéré. Approche-toi d’un lieu remarquable pour le noter ici.';
+  map.hidden=false;lockControls();save();mapClose.focus();hud();
+}
+function closeMap(){
+  if(map.hidden)return;
+  map.hidden=true;lockControls();mapButton.focus();hud();
+}
+mapButton.addEventListener('click',openMap);
+mapClose.addEventListener('click',closeMap);
+map.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();mapClose.focus();}});
 function rotateCamera(delta:number){azimuth=(azimuth+delta)%(Math.PI*2);scene.turn(delta);}
 function getFront():P{
   return{x:Math.round(s.player.x+Math.sin(s.player.a)*2.8),z:Math.round(s.player.z+Math.cos(s.player.a)*2.8)};
@@ -232,11 +272,13 @@ window.addEventListener('keydown',e=>{
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&started)e.preventDefault();
   if(e.repeat)return;
   if(k==='escape'&&started){
-    if(!choices.hidden){choices.hidden=true;lockControls();}
+    if(!map.hidden)closeMap();
+    else if(!choices.hidden){choices.hidden=true;lockControls();}
     else if(mode){cancelBuild();hud();}
     else pause();
     return;
   }
+  if(k==='m'&&!map.hidden){closeMap();return;}
   if(blocked())return;
   keys.add(k);
   if(k==='e')action();
@@ -244,6 +286,7 @@ window.addEventListener('keydown',e=>{
   else if(k==='f')craftOrEat();
   else if(k==='g')outcome(eat(s));
   else if(k==='b')prepareBuild();
+  else if(k==='m')openMap();
   else if(k==='r'&&mode){angle=(angle+Math.PI/4)%(2*Math.PI);renderGhost();hud();}
 });
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));

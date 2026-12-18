@@ -96,3 +96,38 @@ test('le Fend-Sel est combattable, les erreurs de l’écran titre sont visibles
   expect((await read(page)).enemy.hp).toBe(19);
   await page.screenshot({path:info.outputPath('Fend-Sel.png')});expect(error).toEqual([]);await ctx.close();
 });
+test('carte tactile : repères découverts seulement, pause et reprise conservées',async({browser},info)=>{
+  const ctx=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+  let page=await ctx.newPage(),w=newWorld(42);
+  w.player={...w.player,...w.rack};
+  await fixture(page,w);await resume(page);
+  await page.locator('#map-open').tap();
+  const map=page.getByRole('dialog',{name:'Carte du rivage'});
+  await expect(map).toBeVisible();
+  await expect(map.locator('[data-repere="joueur"]')).toHaveCount(1);
+  await expect(map.getByText('Toi',{exact:true})).toBeVisible();
+  await expect(map.getByText('N',{exact:true})).toBeVisible();
+  await expect(map.locator('[data-repere="treuil"]')).toHaveCount(1);
+  await expect(map.locator('[data-repere="stèle"]')).toHaveCount(0);
+  const close=map.getByRole('button',{name:'Fermer'});
+  await expect(close).toBeFocused();
+  const before=(await read(page)).t;
+  await page.waitForTimeout(1000);
+  await page.screenshot({path:info.outputPath('carte-portrait.png')});
+  // Les deux clics sont dans la même tâche DOM : aucun pas du jeu ne peut
+  // s'intercaler quand la carte est fermée, même sur un runner chargé.
+  await page.evaluate(()=>{
+    document.getElementById('map-close')!.click();
+    document.getElementById('map-open')!.click();
+  });
+  expect((await read(page)).t).toBe(before);
+  await close.tap();
+  await expect(map).toBeHidden();
+  await page.locator('#map-open').tap();
+  await expect(map).toBeVisible();
+  await page.close();
+  page=await ctx.newPage();
+  await resume(page);await page.locator('#map-open').tap();
+  await expect(page.locator('#map-svg [data-repere="treuil"]')).toHaveCount(1);
+  await ctx.close();
+});

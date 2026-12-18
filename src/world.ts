@@ -4,6 +4,8 @@ export type P={x:number,z:number};
 export type Resource='bois'|'pierre'|'fibre'|'baies';
 export type Node=P&{id:string,kind:Resource,left:number,max:number};
 export type Build='feu'|'mur'|'toit';
+export type Repere='refuge'|'treuil'|'stèle'|'camp';
+const reperes:Repere[]=['refuge','treuil','stèle','camp'];
 type Building=P&{id:string,kind:Build,a:number};
 type Enemy=P&{a:number,phase:'traque'|'alerte'|'charge'|'fuite',hp:number,timer:number,spent:boolean};
 type Result={ok:boolean,why:string};
@@ -13,7 +15,7 @@ export type State={
   buildings:Building[],enemy:Enemy|null,shelter:P,ruins:P,rack:P,spawn:P,
   choice:null|'toit'|'treuil',cargo:'absent'|'enRoute'|'livre'|'pris', cameraMode?:'joueur'|'construction', hit?:number,
   bag:Bag,axe:boolean,visits:{ruins:boolean},dawn:boolean,died:number,meal:number,fight:number,
-  launchAt:number,enemySeen:boolean,serial:number,condition:string
+  launchAt:number,enemySeen:boolean,serial:number,condition:string, seen:Repere[]
 };
 const VERSION=1, GENERATOR=WORLD_GENERATOR_VERSION;
 export const INITIAL_TIME=498;
@@ -35,10 +37,15 @@ export function newWorld(seed:number):State{
   const g=generate(seed);
   return {...g,seed,t:INITIAL_TIME,player:{...g.spawn,a:Math.PI,hp:100,stamina:100,temp:75},
     buildings:[],enemy:null,choice:null,cargo:'absent',bag:empty(),axe:false,visits:{ruins:false},
-    dawn:false,died:0,meal:0,fight:0,launchAt:0,enemySeen:false,serial:0,condition:''};
+    dawn:false,died:0,meal:0,fight:0,launchAt:0,enemySeen:false,serial:0,condition:'',seen:[]};
 }
 export function reach(s:State):Node|undefined{
   return s.nodes.filter(n=>n.left>0&&dist(n,s.player)<=2.65).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
+}
+export function discover(s:State){
+  const firstFire=s.buildings.find(b=>b.kind==='feu');
+  const sites:[Repere,P|undefined][]=[['refuge',s.shelter],['treuil',s.rack],['stèle',s.ruins],['camp',firstFire]];
+  for(const [id,p] of sites)if(p&&!s.seen.includes(id)&&dist(s.player,p)<(id==='camp'?25:11))s.seen.push(id);
 }
 function costText(cost:Bag):string{return resources.filter(k=>cost[k]).map(k=>cost[k]+' '+names[k]).join(' · ');}
 function pay(s:State,c:Bag):boolean{
@@ -83,13 +90,13 @@ export function canPlace(s:State,kind:Build,p:P):Result{
 }
 export function place(s:State,kind:Build,p:P,a:number):Result{
   const ret=canPlace(s,kind,p);if(!ret.ok)return ret;
-  pay(s,costs[kind]);s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100)});
+  pay(s,costs[kind]);s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100)});discover(s);
   return accepted(({feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]);
 }
 export function choose(s:State,c:'toit'|'treuil'):Result{
   if(dist(s.player,s.rack)>4.4)return refused('Approche le vieux treuil sur la grève.');
   if(s.choice)return refused('La voile est déjà en service.');
-  s.choice=c;
+  s.choice=c;discover(s);
   if(c==='treuil'){s.cargo='enRoute';s.launchAt=s.t;return accepted('Le vent tire sur la voile. La caisse sera là dans douze secondes.');}
   const p={x:s.shelter.x,z:s.shelter.z};
   s.buildings.push({id:'pose-'+ ++s.serial,kind:'toit',...p,a:0});
@@ -217,6 +224,7 @@ export function step(s:State,dt:number,dir:P,sprint=false){
   s.player.hp=range(s.player.hp+dt*(s.player.temp<=14?-2.8:w.fire?.6:0),0,100);
   if(isNight(s.t)&&!s.enemySeen&&s.t%900>=707&&!s.dawn)initEnemy(s);
   enemyStep(s,dt);
+  discover(s);
   if(s.player.hp<=0){
     // Seule une fraction du stock de matériaux est perdue ; les ouvrages et choix persistent.
     const last=s.buildings.find(b=>b.kind==='toit')??s.spawn;
@@ -255,7 +263,7 @@ export function objective(s:State){
 export function serialize(s:State):string{
   const delta=Object.fromEntries(s.nodes.filter(n=>n.left!==n.max).map(n=>[n.id,n.left]));
   return JSON.stringify({version:VERSION,generator:GENERATOR,seed:s.seed,t:s.t,player:s.player,bag:s.bag,buildings:s.buildings,enemy:s.enemy,
-    choice:s.choice,cargo:s.cargo,launchAt:s.launchAt,axe:s.axe,visits:s.visits,dawn:s.dawn,died:s.died,meal:s.meal,enemySeen:s.enemySeen,serial:s.serial,delta});
+    choice:s.choice,cargo:s.cargo,launchAt:s.launchAt,axe:s.axe,visits:s.visits,dawn:s.dawn,died:s.died,meal:s.meal,enemySeen:s.enemySeen,serial:s.serial,seen:s.seen,delta});
 }
 const finite=(n:unknown,min:number,max:number):n is number=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
 const point=(p:unknown):p is P=>!!p&&typeof p==='object'&&'x'in p&&'z'in p&&finite(p.x,-150,150)&&finite(p.z,-150,150);
@@ -283,7 +291,10 @@ export function restore(raw:string):State|null{
     const s=newWorld(j.seed), byID=new Map(s.nodes.map(n=>[n.id,n]));
     if(Object.keys(j.delta).length>s.nodes.length)return null;
     for(const [id,left] of Object.entries(j.delta)){const n=byID.get(id);if(!n||!finite(left,0,n.max)||!Number.isInteger(left))return null;n.left=left;}
-    return {...s,t:j.t,player:pl,bag:j.bag,buildings:j.buildings,enemy:e,choice:j.choice,cargo:j.cargo,launchAt:j.launchAt,
+    const known=j.seen===undefined?[]:j.seen;
+    if(!Array.isArray(known)||known.length>4||known.some(id=>!reperes.includes(id))||new Set(known).size!==known.length)return null;
+    const next:State={...s,seen:known,t:j.t,player:pl,bag:j.bag,buildings:j.buildings,enemy:e,choice:j.choice,cargo:j.cargo,launchAt:j.launchAt,
       axe:j.axe,visits:j.visits,dawn:j.dawn,died:j.died,meal:j.meal,enemySeen:j.enemySeen,serial:j.serial};
+    discover(next);return next;
   }catch{return null;}
 }
