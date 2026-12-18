@@ -10,6 +10,8 @@ Une gravure côtière en volume. Au crépuscule, les rochers pâlissent et les p
 | Fend-Sel | Dos en arche, pattes coudées, carapace fendue. Sa posture annonce la charge même sans le son. |
 | Temps | Teinte nocturne indigo, pluie et étincelles sobres. La réduction des animations suit le réglage de l’appareil. |
 
-L’eau reste opaque et évite les réflexions en temps réel ; l’écume et le relief matérialisent la côte. Les décors répétitifs sont instanciés, le relief divisé par zones. Les ombres de contact privilégient la lecture. Tous les modèles et sons du premier lot sont générés par le code ; aucun modèle ou enregistrement extérieur n’est requis.
+L’eau reste opaque et évite les réflexions en temps réel ; l’écume et le relief matérialisent la côte. Les décors répétitifs sont instanciés, le relief divisé par zones. Les ombres de contact privilégient la lecture. Le décor initial et les sons sont générés localement. Le Naufragé est un modèle Blender texturé ; la génération des îles reste procédurale. Aucun modèle ou enregistrement extérieur n’est requis.
 
 La revue doit comparer de vraies captures du même monde de jour, au crépuscule et sous la pluie, en 320 × 568 et 844 × 390. L’émulation indique le cadrage et les appels de rendu, pas la fluidité d’un téléphone physique.
+
+Avant de créer un modèle dans Blender, produire une planche de référence interne à partir de captures du jeu : silhouette, matériaux et variantes, vues cohérentes selon les besoins (face, profil, dos). Valider la forme au cadrage réel avant de détailler les textures. Vérifier ensuite le modèle dans le jeu, à l’échelle réelle, en mouvement et sous les lumières utiles.

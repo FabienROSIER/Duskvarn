@@ -5,6 +5,8 @@ import {makeSkiff,animateSkiff} from './skiff-visual.ts';
 import {makeShoalVisual} from './shoal-visual.ts';
 import {tileShoreDebris} from './shore-debris.ts';
 import {makeCableRig} from './cable-visual.ts';
+import {createHeroDisplay} from './heros-display.ts';
+import type {makeBlenderHero} from './heros-blender.ts';
 import type { State } from './world';
 
 type Kind = State['buildings'][number]['kind'];
@@ -926,6 +928,16 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=1, zoomTarget=1, viewWidth=-1,viewHeight=-1,pixel=-1;
   let elapsed=0,heading=0,init=false,hasFrame=false,dead=false,anchorWasBuild=false, pitchNow=.76;
+  const heroDisplay=createHeroDisplay(entity.model,[entity.limbs,entity.upper]);
+  let hero:Awaited<ReturnType<typeof makeBlenderHero>>|undefined;
+  canvas.dataset.hero='secours';
+  void heroDisplay.load(async()=>{
+    const {makeBlenderHero}=await import('./heros-blender.ts');
+    const asset=new URL('./assets/naufrage.glb',import.meta.url).href;
+    hero=await makeBlenderHero(asset,(x,z)=>worldHeight(liveSeed,x,z),entity.axe);
+    if(dead){disposeTree(hero.scene);throw new Error('Rendu fermé');}
+    return hero.scene;
+  });
   const focus=v3(0,0,0), face=v3(0,0,0), cast=new T.Raycaster(), cursor=new T.Vector2();
   let ghost:{kind:Kind,p:Point,a:number,valid:boolean}|null=null;
   const day=ink(0xa8bbaf), evening=ink(0xb7a7a5), blue=ink(0x384766), wet=ink(0x71899a);
@@ -1096,38 +1108,47 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind;
   }
   const walking=makeWalkingPose();
-  function animateActors(s:State, player:Point&{a:number}, y:number){
+  function animateActors(s:State, player:Point&{a:number}, y:number, dt:number){
     const hit=s.hit??0, sailing=atSea(s);
     const {phase,speed}=walking(player,elapsed,sailing);
     const motion=reduced?0:sat(speed*.22), beat=Math.sin(TAU*phase);
     const pelvisRise=beat*beat*motion*.024;
     const impulse=hit>0?Math.sin(sat((.25-hit)/.25)*PI)*1.6:0;
     entity.model.position.set(player.x,y+.032+pelvisRise,player.z);
-    entity.model.rotation.y=heading;entity.upper.rotation.z=beat*.021*motion;
-    entity.upper.rotation.x=clamp(speed*.011,0,.108)*Number(!reduced)-impulse*.10;
-    entity.mantle.rotation.x=.066+(reduced?0:Math.sin(elapsed*2.35)*.045)+motion*.18;
-    entity.mantle.rotation.z=reduced?0:Math.cos(elapsed*1.66)*.044+beat*.035*motion;
-    entity.axe.visible=!!s.axe;
-    const gx=Math.cos(heading),gz=Math.sin(heading);
-    for(let i=0;i<2;i++){
-      const k=i?1:-1, t=(phase+i*.5)%1, swing=t>.58, edge=swing?(t-.58)/.42:t/.58;
-      const turn=mix(swing?legSwing:-legSwing,swing?-legSwing:legSwing,fade(0,1,edge))*motion;
-      const lift=swing?Math.sin(edge*PI)**2*.14*motion:0;
-      const toeZ=-.78*Math.sin(turn)+.11*Math.cos(turn), toeX=.235*k;
-      const surface=motion>0?clamp(worldHeight(s.seed,player.x+toeX*gx+toeZ*gz,player.z-toeX*gz+toeZ*gx)-y,-.11,.11):0;
-      entity.boots[i].position.y=hipHeight+entity.soles[i](turn)+lift-pelvisRise+surface;
-      entity.boots[i].rotation.x=turn;
-      entity.arms[i].rotation.x=-turn*(i===1&&s.axe?.36:.64)+(i===1?-impulse:impulse*.16);
-      entity.arms[i].rotation.z=k*(.19+motion*.025)+(i===1?-impulse*.52:0);
+    entity.model.rotation.y=heading;
+    const modern=heroDisplay.tick(!sailing&&speed<.25&&hit<=0);
+    if(modern&&canvas.dataset.hero!=='blender')canvas.dataset.hero='blender';
+    if(!modern){
+      entity.upper.rotation.z=beat*.021*motion;
+      entity.upper.rotation.x=clamp(speed*.011,0,.108)*Number(!reduced)-impulse*.10;
+      entity.mantle.rotation.x=.066+(reduced?0:Math.sin(elapsed*2.35)*.045)+motion*.18;
+      entity.mantle.rotation.z=reduced?0:Math.cos(elapsed*1.66)*.044+beat*.035*motion;
+      entity.axe.visible=!!s.axe;
+      const gx=Math.cos(heading),gz=Math.sin(heading);
+      for(let i=0;i<2;i++){
+        const k=i?1:-1, t=(phase+i*.5)%1, swing=t>.58, edge=swing?(t-.58)/.42:t/.58;
+        const turn=mix(swing?legSwing:-legSwing,swing?-legSwing:legSwing,fade(0,1,edge))*motion;
+        const lift=swing?Math.sin(edge*PI)**2*.14*motion:0;
+        const toeZ=-.78*Math.sin(turn)+.11*Math.cos(turn), toeX=.235*k;
+        const surface=motion>0?clamp(worldHeight(s.seed,player.x+toeX*gx+toeZ*gz,player.z-toeX*gz+toeZ*gx)-y,-.11,.11):0;
+        entity.boots[i].position.y=hipHeight+entity.soles[i](turn)+lift-pelvisRise+surface;
+        entity.boots[i].rotation.x=turn;
+        entity.arms[i].rotation.x=-turn*(i===1&&s.axe?.36:.64)+(i===1?-impulse:impulse*.16);
+        entity.arms[i].rotation.z=k*(.19+motion*.025)+(i===1?-impulse*.52:0);
+      }
     }
     playerShadow.visible=!sailing;
     if(sailing){
       entity.model.position.y=skiff.group.position.y+.10;
       entity.model.rotation.y=player.a;
-      entity.upper.rotation.x=.24;
-      entity.boots.forEach(b=>b.rotation.x=-.58);
-      entity.arms.forEach((a,i)=>{a.rotation.x=-.42;a.rotation.z=(i===0?-1:1)*.52;});
+      if(!modern){
+        entity.upper.rotation.x=.24;
+        entity.boots.forEach(b=>b.rotation.x=-.58);
+        entity.arms.forEach((a,i)=>{a.rotation.x=-.42;a.rotation.z=(i===0?-1:1)*.52;});
+      }
     }else alignToGround(s,player.x,player.z,playerShadow);
+    if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:heading,zone:s.seed+'/'+s.region,
+      dt,phase,speed,reduced,impact:impulse,armed:!!s.axe,elapsed,seat:sailing?skiff.group:undefined});
     const e=s.enemy;beast.group.visible=enemyShadow.visible=!!e&&e.hp>0;
     if(!e||e.hp<=0)return;
     const warning=e.phase==='alerte',charge=e.phase==='charge',withdraw=e.phase==='fuite', bob=warning||reduced?0:Math.sin(elapsed*(charge?17:8));
@@ -1217,7 +1238,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const dark=Math.max(fade(638,748,cycle)*(1-.58*fade(870,900,cycle)),1-fade(0,39,cycle))*(cycle<39?.47:1);
     const storm=wetNow ? .52+.44*fade(610,663,cycle) : .11*(1-fade(873,897,cycle))*Number(cycle>=873);
     syncSky(elapsed,dark,storm,twilight);syncSlots(slots,s,p,azimuth,pitchNow,dt,reduced||snap);syncSites(s);syncBuildings(s,wetNow,storm);
-    animateActors(s,p,h);syncRain(s,wetNow?storm:0,h);syncGhost(s);
+    animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     renderer.render(stage,lens);
   }

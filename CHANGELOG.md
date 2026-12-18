@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.7 · Le Naufragé
+- Nouveau personnage réalisé et texturé dans Blender : capuche safran, ciré pétrole et sac de toile. Le modèle est adapté à la taille du personnage à l’écran sur mobile.
+- Les bottes suivent le relief pendant la marche ; la pose change réellement à bord du canot. Les collisions, la sauvegarde et les commandes ne changent pas. Si le nouveau modèle ne peut pas se charger, le personnage d’origine prend le relais.
+
 ## 0.1.6 · Le pouce au repos
 - Le centre du manche tactile tolère les petits décalages du pouce : plus de marche ni de virage parasite. Passé cette zone, le mouvement revient progressivement, avec la même amplitude maximale. Le clavier ne change pas.
 
