@@ -114,9 +114,17 @@ test('carte tactile : repères découverts seulement, pause et reprise conservé
   const before=(await read(page)).t;
   await page.waitForTimeout(1000);
   await page.screenshot({path:info.outputPath('carte-portrait.png')});
+  // Les deux clics sont dans la même tâche DOM : aucun pas du jeu ne peut
+  // s'intercaler quand la carte est fermée, même sur un runner chargé.
+  await page.evaluate(()=>{
+    document.getElementById('map-close')!.click();
+    document.getElementById('map-open')!.click();
+  });
+  expect((await read(page)).t).toBe(before);
   await close.tap();
+  await expect(map).toBeHidden();
   await page.locator('#map-open').tap();
-  expect((await read(page)).t-before).toBeLessThan(0.65);
+  await expect(map).toBeVisible();
   await page.close();
   page=await ctx.newPage();
   await resume(page);await page.locator('#map-open').tap();
