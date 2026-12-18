@@ -1,3 +1,4 @@
+import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action.ts';
 import {sampleFendSelPose,fendVisualMaySwap,makeFendStride} from './fend-sel-pose.ts';
 import * as T from 'three';
 import type {MotionPose} from './presentation.ts';
@@ -653,6 +654,7 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType
   return {out,homeRoof,cloth,cargo,rope,quay};
 }
 
+const tmpTilt=new T.Matrix4();
 const tmpMat = new T.Matrix4(), tmpQuat = new T.Quaternion(), tmpPos = new T.Vector3(), tmpScale = new T.Vector3();
 function placeMatrix(x:number,y:number,z:number,angle:number,scale:number,hide=false){
   tmpMat.compose(tmpPos.set(x,y,z),tmpQuat.setFromAxisAngle(pivotY,angle),tmpScale.setScalar(hide ? .0001 : scale)); return tmpMat;
@@ -736,7 +738,7 @@ function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{t
   }
   return slots;
 }
-function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a:number, pitch:number, dt:number, spatialOnly:boolean){
+function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a:number, pitch:number, dt:number, spatialOnly:boolean, action:ActionPose){
   const nodes=new Map(s.nodes.map(n=>[n.id,n.left]));
   const sn=Math.sin(a), cs=Math.cos(a), slope=Math.sin(pitch), up=Math.cos(pitch);
   const h=worldHeight(s.seed,p.x,p.z);
@@ -746,13 +748,19 @@ function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a
   for(const {shapes,alive,spent,crown,coverage,opacity,tints} of slots){
     let live=0,stumps=0;
     for(let i=0;i<shapes.length;i++){
-      const n=shapes[i], taken=!n.decor&&!(nodes.get(n.id)!>0);
+      const n=shapes[i], active=action?.node===n.id;
+      // Preserve the last resource until the hand or blade makes contact.
+      const taken=!n.decor&&!(nodes.get(n.id)!>0)&&!(active&&action.t<.51);
       if(taken&&!spent)continue;
       const tree=crown&&!taken;
       projected.set(n.x,n.y+(tree?3:.45)*n.scale,n.z).applyMatrix4(camera.matrixWorldInverse);
       const margin=(tree?4.3:1.8)*n.scale;
       if(Math.abs(projected.x)>camera.right+margin||Math.abs(projected.y)>camera.top+margin)continue;
       const matrix=placeMatrix(n.x,n.y,n.z,n.angle,n.scale);
+      if(active&&!spatialOnly&&tree&&action.kind==='chop'&&action.t>.51){
+        const recoil=(action.t-.51)/.49;
+        matrix.multiply(tmpTilt.makeRotationX(.075*Math.sin(recoil*PI*3)*(1-recoil)));
+      }
       if(taken){
         spent!.setMatrixAt(stumps++,matrix);
         continue;
@@ -1201,6 +1209,29 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     ghostMark.scale.set(g.kind==='mur'?1.48:g.kind==='toit'?1.81:.86,1,g.kind==='mur'?.53:g.kind==='toit'?1.34:.86);
     for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind;
   }
+  let pending:Action|undefined,owner:State|undefined,action:ActionPose;
+  function gesture(s:State,kind:Gesture,target?:Point,node?:string){
+    owner=s;
+    pending={kind,node,target:target&&{x:target.x,z:target.z},start:s.t};
+  }
+  const chips=new T.InstancedMesh(new T.BoxGeometry(.115,.046,.066),masonry,8);
+  chips.frustumCulled=false;
+  stage.add(chips);
+  for(let i=0;i<chips.count;i++)chips.setColorAt(i,ink(i%2?0xffd791:0xcb8246));
+  function woodChips(s:State){
+    const pin=action?.target;
+    chips.visible=false;
+    if(reduced||!pin||action?.kind!=='chop'||action.t<.51)return;
+    const h=worldHeight(s.seed,pin.x,pin.z)+1.08,t=(action.t-.51)/.49;
+    chips.visible=true;
+    for(let i=0;i<chips.count;i++){
+      const a=i*2.4,r=.19+t*(.62+.19*(i%4));
+      const y=h+t*(.52+i*.14)-2.65*t*t;
+      chips.setMatrixAt(i,placeMatrix(pin.x+r*Math.sin(a),y,pin.z+r*Math.cos(a),a+t*7,1-t*t)
+        .multiply(tmpTilt.makeRotationX(a+t*9)));
+    }
+    chips.instanceMatrix.needsUpdate=true;
+  }
   const walking=makeWalkingPose();
   function animateActors(s:State, player:Point&{a:number}, y:number, dt:number){
     const hit=s.hit??0, sailing=atSea(s);
@@ -1208,20 +1239,22 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const motion=reduced?0:sat(speed*.22), beat=Math.sin(TAU*phase);
     const modern=heroDisplay.tick(hit<=0&&(sailing||speed<.25));
     const pelvisRise=modern?0:beat*beat*motion*.024;
-    const impulse=hit>0?Math.sin(sat((.25-hit)/.25)*PI)*1.6:0;
     entity.model.position.set(player.x,y+.032+pelvisRise,player.z);
-    entity.model.rotation.y=heading;
+    const goal=action?.target;
+    const turnTo=goal?Math.atan2(goal.x-player.x,goal.z-player.z)-heading:0;
+    const facing=heading+Math.atan2(Math.sin(turnTo),Math.cos(turnTo))*(action?.face??0);
+    entity.model.rotation.y=facing;
     // The seat stays on the same boat transform even when the hull is moving.
     const axeMode=modern&&hero?hero.axeMode:s.axe?'secours':'none';
     if(canvas.dataset.axe!==axeMode)canvas.dataset.axe=axeMode;
     if(modern&&canvas.dataset.hero!=='blender')canvas.dataset.hero='blender';
     if(!modern){
-      entity.upper.rotation.z=beat*.065*motion;
-      entity.upper.rotation.y=-Math.sin(TAU*(phase-.29))*.17*motion;
-      entity.upper.rotation.x=clamp(speed*.033,0,.23)*Number(!reduced)-impulse*.10;
+      entity.upper.rotation.z=beat*.065*motion+(action?.roll??0);
+      entity.upper.rotation.y=-Math.sin(TAU*(phase-.29))*.17*motion+(action?.twist??0);
+      entity.upper.rotation.x=clamp(speed*.033,0,.23)*Number(!reduced)+(action?.lean??0);
       entity.mantle.rotation.x=.066+(reduced?0:Math.sin(elapsed*2.35)*.045)+motion*.18;
       entity.mantle.rotation.z=reduced?0:Math.cos(elapsed*1.66)*.044+beat*.035*motion;
-      entity.axe.visible=!!s.axe;
+      entity.axe.visible=!!s.axe&&!sailing&&(!action||action.showAxe);
       const gx=Math.cos(heading),gz=Math.sin(heading);
       for(let i=0;i<2;i++){
         const k=i?1:-1, t=(phase+i*.5)%1, swing=t>.58, edge=swing?(t-.58)/.42:t/.58;
@@ -1231,8 +1264,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         const surface=motion>0?clamp(worldHeight(s.seed,player.x+toeX*gx+toeZ*gz,player.z-toeX*gz+toeZ*gx)-y,-.11,.11):0;
         entity.boots[i].position.y=hipHeight+entity.soles[i](turn)+lift-pelvisRise+surface;
         entity.boots[i].rotation.x=turn;
-        entity.arms[i].rotation.x=-turn*(i===1&&s.axe ? .52 : .90)+(i===1?-impulse:impulse*.16);
-        entity.arms[i].rotation.z=k*(.015+motion*.025)+(i===1?-impulse*.52:0);
+        entity.arms[i].rotation.x=-turn*(i===1&&s.axe ? .52 : .90)+((i===1?action?.right:action?.left)??0);
+        entity.arms[i].rotation.z=k*(.015+motion*.025)+(i===1?action?.spread??0:0);
       }
     }
     playerShadow.visible=!sailing;
@@ -1240,13 +1273,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       entity.model.position.y=skiff.group.position.y+.10;
       entity.model.rotation.y=player.a;
       if(!modern){
-        entity.upper.rotation.x=.24;
+        entity.upper.rotation.x=.24+skiff.stroke*.32;
         entity.boots.forEach(b=>b.rotation.x=-.58);
-        entity.arms.forEach((a,i)=>{a.rotation.x=-.42;a.rotation.z=(i===0?-1:1)*.52;});
+        entity.arms.forEach((a,i)=>{a.rotation.x=-.42-skiff.stroke*.31;a.rotation.z=(i===0?-1:1)*.52;});
       }
     }else alignToGround(s,player.x,player.z,playerShadow);
-    if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:heading,zone:s.seed+'/'+s.region,
-      dt,speed,reduced,impact:impulse,armed:!!s.axe,elapsed,seat:sailing?skiff.group:undefined});
+    if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+s.region,
+      dt,speed,reduced,action,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,elapsed,seat:sailing?skiff.group:undefined});
     const e=s.enemy;beast.group.visible=enemyShadow.visible=!!e&&e.hp>0;
     const modernFend=fendDisplay.tick(fendVisualMaySwap(e?.phase));
     if(modernFend&&canvas.dataset.fendSel!=='blender')canvas.dataset.fendSel='blender';
@@ -1320,6 +1353,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     dt=Number.isFinite(dt)?clamp(dt,0,.08):0;elapsed+=dt;
     const p=presentation??s.player,h=worldHeight(s.seed,p.x,p.z),sailing=atSea(s);
+    if(s!==owner||sailing)pending=undefined;
+    action=pending&&actionPose(pending,s.t,reduced);
+    if(!action){pending=undefined;owner=undefined;}
+    woodChips(s);
+    const gestureName=sailing&&boatPose(s).speed!==0?'row':action?.kind??'none';
+    if(canvas.dataset.gesture!==gestureName)canvas.dataset.gesture=gestureName;
     const unlocked=navigationUnlocked(s);
     skiff.group.visible=unlocked;
     if(unlocked){
@@ -1351,7 +1390,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const twilight=fade(507,598,cycle)*(1-fade(613,722,cycle));
     const dark=Math.max(fade(638,748,cycle)*(1-.58*fade(870,900,cycle)),1-fade(0,39,cycle))*(cycle<39?.47:1);
     const storm=wetNow ? .52+.44*fade(610,663,cycle) : .11*(1-fade(873,897,cycle))*Number(cycle>=873);
-    syncSky(elapsed,dark,storm,twilight);syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap);syncSites(s);syncBuildings(s,wetNow,storm);
+    syncSky(elapsed,dark,storm,twilight);syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action);syncSites(s);syncBuildings(s,wetNow,storm);
     animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     renderer.render(stage,lens);
@@ -1387,7 +1426,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return {x:bounds.left+(1+face.x)*bounds.width*.5,y:bounds.top+(1-face.y)*bounds.height*.5};
   }
   return {
-    draw,drawTitle,aim,screenOf,retryModels,
+    draw,drawTitle,gesture,aim,screenOf,retryModels,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     zoom(delta:number){if(Number.isFinite(delta))zoomTarget=clamp(zoomTarget*Math.exp(clamp(delta,-2,2)*.145),.42,1.29);},
     setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean){ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid}:null;},

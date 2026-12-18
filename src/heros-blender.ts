@@ -1,12 +1,13 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Bone, Mesh, MeshStandardMaterial, Object3D, Quaternion, Vector3} from 'three';
-import {createHeroGait, type GaitRoot, type LegRig} from './hero-gait.ts';
+import type {ActionPose} from "./hero-action.ts";
+import {createHeroGait,solveTwoSegments, type GaitRoot, type LegRig} from './hero-gait.ts';
 import {inspectHeroRig} from './heros-rig.ts';
 import {aimLimb} from './heros-pose.ts';
 
 export type HeroFrame=GaitRoot&{
-  dt:number;speed:number;reduced:boolean;impact:number;armed:boolean;elapsed:number;
-  seat?:Object3D;
+  dt:number;speed:number;reduced:boolean;armed:boolean;elapsed:number;
+  seat?:Object3D; oars?:readonly Object3D[]; stroke?:number; action?:ActionPose;
 };
 const w=(ob:Object3D)=>ob.getWorldPosition(new Vector3());
 const spinX=new Vector3(1,0,0),spinY=new Vector3(0,1,0),spinZ=new Vector3(0,0,1);
@@ -19,7 +20,7 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
   const {bones,markers}=rig;
   const axis=(bone:Bone,v:Vector3)=>v.clone().applyQuaternion(bone.getWorldQuaternion(new Quaternion()).invert());
   const head=scene.getObjectByName('Head');
-  const driven=[bones.Hips,...(head instanceof Bone?[head]:[]),bones.Cape,bones.Spine,bones.UpperArm_L,bones.UpperArm_R,bones.ForeArm_L,bones.ForeArm_R,
+  const driven=[bones.Hips,...(head instanceof Bone?[head]:[]),bones.Cape,bones.Spine,bones.Hand_R,bones.UpperArm_L,bones.UpperArm_R,bones.ForeArm_L,bones.ForeArm_R,
     bones.Thigh_L,bones.Thigh_R,bones.Shin_L,bones.Shin_R,bones.Foot_L,bones.Foot_R];
   const poses=new Map(driven.map(b=>[b,{bind:b.quaternion.clone(),x:axis(b,spinX),y:axis(b,spinY),z:axis(b,spinZ)}]));
   const q=new Quaternion(),goalQ=new Quaternion(),sceneQ=new Quaternion(),invQ=new Quaternion();
@@ -60,6 +61,7 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
   fallback.rotation.set(0,0,0);
   axe.add(fallback);
   axe.visible=false;
+  let equipped=false;
   let requested=false,disposed=false,loading=false;
   let blade:Mesh|undefined;
   function release(mesh:Mesh){
@@ -90,10 +92,36 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
     const f=feet[i];
     f.parent!.getWorldQuaternion(invQ).invert();f.quaternion.copy(invQ.multiply(qWorld));
   }
+  // The grip lies beyond the wrist. Solve shoulder–elbow–palm against
+  // the actual oar, mirroring Blender's right-hand marker for the left.
+  const palm=w(markers.Grip_R);
+  const gripAxis=spinX.clone().applyQuaternion(markers.Grip_R.getWorldQuaternion(new Quaternion()).invert());
+  const mouth=new Vector3();
+  const arms=([1,-1] as const).map(side=>{
+    const upper=side===1?bones.UpperArm_L:bones.UpperArm_R;
+    const fore=side===1?bones.ForeArm_L:bones.ForeArm_R;
+    const tip=new Bone();
+    tip.position.copy(fore.worldToLocal(palm.clone().setX(-side*palm.x)));
+    return {upper,side,a:fore.position.length(),b:tip.position.length(),
+      shoulder:aimLimb(upper,fore),elbow:aimLimb(fore,tip)};
+  });
+  const shoulder=new Vector3(),pole=new Vector3();
+  const armSolution={knee:new Vector3(),ankle:new Vector3(),limited:false};
+  function aimPalm(arm:typeof arms[number],eating=false){
+      arm.upper.getWorldPosition(shoulder);
+      pole.set(.65*arm.side,eating?-1:-.24,eating?.13:-1).applyQuaternion(sceneQ);
+      solveTwoSegments(shoulder,target,pole,arm.a,arm.b,armSolution);
+      arm.shoulder(armSolution.knee);
+      arm.elbow(armSolution.ankle);
+  }
   function update(f:HeroFrame){
     const blend=f.reduced||f.seat?0:Math.min(1,f.speed/4.2);
     const run=Math.min(1,Math.max(0,(f.speed-4.7)/2.6))*blend;
-    axe.visible=f.armed;
+    const act=f.action;
+    turn(bones.Hand_R,act?.wrist);
+    axe.quaternion.setFromAxisAngle(gripAxis,act?.grip??0);
+    equipped=f.armed;
+    axe.visible=f.armed&&!f.seat&&(!act||act.showAxe);
     if(f.armed&&!requested){
       requested=true;
       loading=true;
@@ -103,8 +131,9 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
     if(f.seat){
       gait.sample(f,hips,f.dt,'seated');
       turn(bones.Hips);
-      if(head instanceof Bone)turn(head);
-      turn(bones.Spine,.18);
+      const stroke=f.stroke??0;
+      if(head instanceof Bone)turn(head,-.18*stroke);
+      turn(bones.Spine,.29+.39*stroke);
       turn(bones.Cape,f.reduced?0:Math.sin(f.elapsed*2.35)*.045);
       turn(bones.UpperArm_L,-.68,.12);
       turn(bones.UpperArm_R,-.68,-.12);
@@ -113,6 +142,10 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
       target.set(0,.30,-.43);
       f.seat.localToWorld(target);
       bones.Hips.position.copy(bones.Hips.parent!.worldToLocal(target));
+      if(f.oars)for(const arm of arms){
+        f.oars[arm.side===1?1:0].localToWorld(target.set(-arm.side*.27,0,0));
+        aimPalm(arm);
+      }
       for(let i=0;i<2;i++){
         const side=i?-1:1;
         seatFoot.set(.21*side,.23,.26);f.seat.localToWorld(seatFoot);
@@ -129,27 +162,32 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
       const swing=Math.sin(angle-.18)*blend, bounce=Math.cos(2*angle)*blend;
       toePitch=.47*twist;
       const lean=.145*blend+.11*run;
-      bones.Hips.position.copy(hipBase).addScaledVector(actorUp,-drop+.029*bounce+.04*(1-blend))
+      bones.Hips.position.copy(hipBase).addScaledVector(actorUp,-drop+.029*bounce+.04*(1-blend)-(act?.drop??0))
         .addScaledVector(actorRight,.048*support);
-      turn(bones.Hips,0,.048*support,.155*twist);
+      turn(bones.Hips,(act?.lean??0)*.32,.048*support,.155*twist+(act?.twist??0)*.30);
       bones.Thigh_L.getWorldPosition(hips[0]);bones.Thigh_R.getWorldPosition(hips[1]);
-      turn(bones.Spine,lean-.026*bounce-f.impact*.07,-.117*support,-.34*twist);
-      if(head instanceof Bone)turn(head,-.66*lean,.055*support,.15*twist);
+      turn(bones.Spine,lean-.026*bounce+(act?.lean??0)*.68,-.117*support+(act?.roll??0),-.34*twist+(act?.twist??0)*.70);
+      if(head instanceof Bone)turn(head,-.66*lean-.28*(act?.lean??0),.055*support,.15*twist-.56*(act?.twist??0));
       turn(bones.Cape,.21*blend+(f.reduced?0:Math.sin(f.elapsed*2.35)*.045),.065*swing,.10*twist);
 
       // Fold the wide bind pose inward, then swing from the shoulder.
       // Keep the tool clear of the hip and let its weight shorten the arc.
       for(const side of [1,-1]){
-        const left=side===1, tool=!left&&f.armed;
-        const drive=side*swing, strike=left?0:f.impact;
+        const left=side===1, tool=!left&&axe.visible;
+        const drive=side*swing;
         const reach=tool ? .34 : .53+.12*run;
         const bend=.18+.24*blend+.37*run+.24*drive+(tool ? .17 : 0);
         turn(left?bones.UpperArm_L:bones.UpperArm_R,
-          .16+.12*blend-reach*drive-strike,-side*(tool ? .12 : .235)-strike*.22);
-        turn(left?bones.ForeArm_L:bones.ForeArm_R,-bend-strike*.24,side*.075);
+          .16+.12*blend-reach*drive+((left?act?.left:act?.right)??0),-side*(tool ? .12 : .235)+(left?0:act?.spread??0));
+        turn(left?bones.ForeArm_L:bones.ForeArm_R,-bend+((left?act?.other:act?.elbow)??0),side*.075);
       }
     });
     if(!g.hasPose)return;
+    if(act?.kind==='eat'&&act.weight>0&&head){
+      mouth.set(-.05,.10,.29).applyQuaternion(sceneQ).add(head.getWorldPosition(target));
+      markers.Grip_R.getWorldPosition(target).lerp(mouth,act.weight);
+      aimPalm(arms[1],true);
+    }
     for(let i=0;i<2;i++){
       const leg=g.legs[i];
       target.set(leg.knee.x,leg.knee.y,leg.knee.z);knees[i](target);
@@ -160,6 +198,6 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
     }
   }
   return {scene,update,disposeAxe,retryAxe(){if(!blade&&!loading)requested=false;},get axeMode(){
-    return !axe.visible?'none':blade?'blender':'secours';
+    return !equipped?'none':blade?'blender':'secours';
   },triangles:rig.triangles};
 }

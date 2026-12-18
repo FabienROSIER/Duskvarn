@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.14 · À la hache et aux avirons
+- Le Naufragé se tourne vers sa cible, se baisse pour ramasser, cueille, frappe à mains nues ou à la hache et fait voler des copeaux en coupant les pins.
+- Nouveaux gestes pour les interactions, la construction, la fabrication et les repas. En canot, les mains suivent les poignées des deux avirons.
+
 ## 0.1.13 · La démarche du Naufragé
 - Le bassin et les épaules accompagnent les appuis. Les bras se balancent à contre-pied et les coudes se plient, avec un geste plus court pour porter la hache.
 - Les bottes se déroulent pendant le pas et les bras retombent au repos.

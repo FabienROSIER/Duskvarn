@@ -61,7 +61,7 @@ function oar(sign:number){
  b.computeVertexNormals();
  const parts=[tinted(baton,timber),tinted(b,0xa68764),block(.13,.072,.076,.88*sign,0,0,bronze)];
  const g=mergeGeometries(parts)!;for(const part of parts)part.dispose();
- const res=new T.Mesh(g,clay);res.position.set(.66*sign,.28,-.22);return res;
+ const res=new T.Mesh(g,clay);res.position.set(.66*sign,.396,-.22);return res;
 }
 export function makeSkiff(){
  const parts=[surface()];
@@ -74,16 +74,22 @@ export function makeSkiff(){
  const rooflessHull=new T.Mesh(hull,clay);
  const oars=[oar(-1),oar(1)];
  const group=new T.Group();group.name='Canot des grèves';group.add(rooflessHull,...oars);
- return {group,rooflessHull,oars};
+ return {group,rooflessHull,oars,phase:0,lastTime:0,stroke:0};
 }
 export function animateSkiff(s:ReturnType<typeof makeSkiff>,t:number,speed:number,turn:number,reduced=false){
- const drive=Math.min(1,Math.abs(speed)/4),phase=t*(2.5+drive*1.1), sway=reduced?0:1;
+ const drive=Math.min(1,Math.abs(speed)/4),sway=reduced?0:1;
+ // Integrate cadence. Multiplying absolute time by speed jumps on acceleration.
+ const dt=Math.max(0,Math.min(.1,t-s.lastTime));
+ s.lastTime=t;
+ s.phase=(s.phase+dt*(2.65+drive*1.55)*Math.sign(speed)*sway)%(2*Math.PI);
+ s.stroke=Math.sin(s.phase)*drive*sway;
  s.group.position.y=.12+sway*(Math.sin(t*1.13)*.045+Math.sin(t*1.8)*.026);
  s.group.rotation.x=reduced?0:Math.cos(t*1.35)*(.017+drive*.025);
  s.group.rotation.z=reduced?0:(Math.sin(t*1.25)*.038+Math.max(-1,Math.min(1,turn))*.07);
  s.oars.forEach((o,i)=>{
-   const side=i*2-1,wave=(phase+i*.29)*Math.sign(speed||1);
-   o.rotation.y=side*(.35+sway*Math.sin(wave)*.62*drive);
-   o.rotation.z=side*(.14+sway*Math.cos(wave)*.19*drive);
+   const side=i*2-1;
+   // The blade travels aft while submerged, then clears the water on return.
+   o.rotation.y=side*(.14+.76*s.stroke);
+   o.rotation.z=side*(.04-drive*sway*(.20+.28*Math.cos(s.phase)));
  });
 }

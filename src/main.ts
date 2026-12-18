@@ -8,7 +8,8 @@ import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
 import {archipelagoSheet,mapSheet} from './carnet.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape} from './audio.ts';
-import {act,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
+import {harvestGesture} from "./hero-action.ts";
+import {act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const canvas=$<HTMLCanvasElement>('scene');
@@ -54,6 +55,7 @@ cablePanel.addEventListener('click',event=>{
   if(!button||button.hidden||blocked()||mode)return;
   const kind=button.dataset.cable as CableControl;
   const r=useCable(s,kind==='dispatch'?{kind,amount:button===cableAll?worldCableStatus(s).maxDispatch:1}:{kind});
+  if(r.ok)scene.gesture(s,kind==='collect'?'pickup':'use');
   outcome(r,kind==='collect'?'caisse':kind==='brake'?'cable-frein':kind==='dispatch'||kind==='resume'?'cable-depart':'outil');
 });
 const note=$('notice'), hint=$('hint'), introNote=$('intro-feedback'),pauseNote=$('pause-feedback');
@@ -173,9 +175,14 @@ function outcome(r:{ok:boolean,why:string},tone:Parameters<typeof sounds.play>[0
 function action(){
   if(blocked())return;
   if(mode){applyBuild();return;}
-  const sailed=atSea(s),r=act(s);
+  const sailed=atSea(s),node=reach(s),stock=node?.left,cargo=s.cargo,r=act(s);
   if(sailed!==atSea(s))lockControls();
   if(r==='voile'){choices.hidden=false;lockControls();choices.querySelector('button')?.focus();return;}
+  if(r.ok&&!sailed&&!atSea(s)){
+    if(node&&node.left!==stock)scene.gesture(s,harvestGesture(node,s.axe),node,node.id);
+    else if(cargo!==s.cargo)scene.gesture(s,'pickup',s.rack);
+    else scene.gesture(s,'use',s.ruins);
+  }
   outcome(r,r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
 function blocked(){return !started||!menu.hidden||!choices.hidden||!map.hidden;}
@@ -270,6 +277,7 @@ function highlightBuild(){
 function applyBuild(){
   if(!mode||blocked())return;
   const r=place(s,mode,getPlace(),angle);
+  if(r.ok)scene.gesture(s,'build',getPlace());
   outcome(r,'poser');
   if(r.ok){placement=null;cancelBuild();}
   renderGhost();hud();
@@ -395,9 +403,22 @@ $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
 $('save').addEventListener('click',()=>save(true));
 $('gather').addEventListener('click',action);
-$('attack').addEventListener('click',()=>{if(!blocked())outcome(attack(s),'frappe');});
-function craftOrEat(){if(!blocked())outcome(s.axe&&s.bag.baies?eat(s):craft(s),'silex');}
-$('craft').addEventListener('click',craftOrEat);
+function strike(){
+  if(blocked())return;
+  const enemy=s.enemy,before=s.fight,r=attack(s);
+  // A swing that misses still costs stamina. A rejected input does not.
+  if(s.fight>before)scene.gesture(s,s.axe?'slash':'punch',r.ok?enemy??undefined:undefined);
+  outcome(r,'frappe');
+}
+$('attack').addEventListener('click',strike);
+function craftOrEat(meal=false){
+  if(blocked())return;
+  const eating=meal||!!(s.axe&&s.bag.baies);
+  const r=eating?eat(s):craft(s);
+  if(r.ok)scene.gesture(s,eating?'eat':'craft');
+  outcome(r,'silex');
+}
+$('craft').addEventListener('click',()=>craftOrEat());
 function toggleWatch(){
   if(blocked()||mode||atSea(s))return;
   if(watching){watching=false;lag=0;feedback('Veille interrompue.');hud();return;}
@@ -424,7 +445,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>b.addEv
   if(choices.hidden)return;
   const kind=b.dataset.choice;
   if(kind!=='toit'&&kind!=='treuil')return;
-  const r=choose(s,kind);choices.hidden=true;lockControls();outcome(r);
+  const r=choose(s,kind);if(r.ok)scene.gesture(s,'use',s.rack);choices.hidden=true;lockControls();outcome(r);
 }));
 document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.addEventListener('click',()=>{
   if(construction.hidden)return;
@@ -494,9 +515,9 @@ window.addEventListener('keydown',e=>{
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   keys.add(k);
   if(k==='e')action();
-  else if(k===' ')outcome(attack(s),'frappe');
+  else if(k===' ')strike();
   else if(k==='f')craftOrEat();
-  else if(k==='g')outcome(eat(s));
+  else if(k==='g')craftOrEat(true);
   else if(k==='b')prepareBuild();
   else if(k==='m')openMap();
   else if(k==='t')toggleWatch();

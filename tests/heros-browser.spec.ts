@@ -113,3 +113,27 @@ test('le Naufragé conserve sa hache si le GLB manque',async({page})=>{
   await failed;
   await expect(page.locator('canvas[data-hero="blender"]')).toHaveAttribute('data-axe','secours');
 });
+
+test('le dernier coup de hache anime le pin et la frappe suivante reste disponible',async({page})=>{
+  const s=newWorld(42);
+  s.axe=true;
+  const pin=s.nodes.find(n=>n.id==='wild-10')!;
+  pin.left=1;
+  Object.assign(s.player,{x:pin.x,z:pin.z-1.36,a:0});
+  await page.addInitScript(({key,raw})=>localStorage.setItem(key,raw),{key,raw:serialize(s)});
+  await page.goto('/');
+  await page.locator('#continue').click();
+  const canvas=page.locator('#scene');
+  await expect(canvas).toHaveAttribute('data-hero','blender',{timeout:18000});
+  await page.evaluate(()=>{
+    const scene=document.querySelector('canvas#scene')!;
+    new MutationObserver(()=>scene.setAttribute('data-seen-'+scene.getAttribute('data-gesture'),'yes'))
+      .observe(scene,{attributes:true,attributeFilter:['data-gesture']});
+  });
+  await page.locator('#gather').click();
+  await expect(canvas).toHaveAttribute('data-seen-chop','yes');
+  await expect(canvas).toHaveAttribute('data-gesture','none');
+  expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).delta['wild-10'],key)).toBe(0);
+  await page.keyboard.press('Space');
+  await expect(canvas).toHaveAttribute('data-seen-slash','yes');
+});
