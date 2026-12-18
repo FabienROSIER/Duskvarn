@@ -236,3 +236,15 @@ input[type=number], select { min-height: 44px; border: 1px solid var(--line); bo
 body.aboard .field-tools{display:flex;width:auto}body.aboard .field-tools :is(#attack,#craft,#build){display:none}body.aboard #gather{min-width:76px}
 
 .release-version{font-variant-numeric:tabular-nums;letter-spacing:.04em;white-space:nowrap}
+
+.cable-panel{pointer-events:auto;color:#f6e5bb;width:min(290px,100%);box-sizing:border-box;text-align:left;border-left:3px solid #b98f54;border-radius:4px;padding:5px 7px}
+.messages .cable-panel p:not(:empty){margin:0;padding:0;max-width:none}
+.messages .cable-panel .overline{font-size:.64rem;letter-spacing:.11em}
+#cable-status{font-size:.78rem}
+.cable-actions{display:flex;flex-flow:row wrap;gap:4px;margin-top:4px}
+.cable-actions button{flex:1 1 auto;padding:5px 7px;min-height:44px;font-size:.79rem}
+@media (max-width:589px) and (min-height:451px){
+  .messages .cable-panel:focus-within{outline:2px solid #dcb175}
+}
+
+.voyage-bar.voyage-compact{width:auto;padding:5px 9px;min-height:44px;font-size:.76rem}

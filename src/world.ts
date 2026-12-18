@@ -3,8 +3,10 @@ import { shoalHeight,shoalLandmarks,shoalRadius,SHOAL_GENERATOR_VERSION,type Sho
 import { decodeNavigation,initialNavigation,islandCenters,launch,makeNavigationMap,navigationPose,
   stepNavigation,tryDock,waterExposure,type Dock,type Helm,type IslandId,type NavigationMap,
   type NavigationPorts,type NavigationState,type Weather } from './navigation.ts';
+import { cablePose,cableStatus,cableStock,createCableRoute,initialCableState,operateCable,restoreCableLedger,stepCable,
+  type CableAction,type CableLedger,type CableRoute,type CableState } from './cable.ts';
 export { heightAt,radiusAt };
-export type { Helm,IslandId };
+export type { CableAction,Helm,IslandId };
 export type P={x:number,z:number};
 export type Resource='bois'|'pierre'|'fibre'|'baies';
 export type Node=P&{id:string,kind:Resource,left:number,max:number};
@@ -20,6 +22,10 @@ export type VoyageStatus={
   unlocked:boolean;atSea:boolean;passage:Passage;target:P;destination:IslandId;
   action:'embark'|'dock'|'return'|'slow'|'none';exposure:number;speed:number;
 };
+export type WorldCableStatus=ReturnType<typeof cableStock>&{
+  phase:CableState['phase'];installed:boolean;station:'source'|'receiver'|null;actions:CableAction['kind'][];
+  message:string;braked:boolean;maxDispatch:number;
+};
 type WorldShoal=ShoalLandmarks&{nodes:Node[]};
 export type State={
   seed:number,t:number,player:P&{a:number,hp:number,stamina:number,temp:number},nodes:Node[],
@@ -27,9 +33,11 @@ export type State={
   choice:null|'toit'|'treuil',cargo:'absent'|'enRoute'|'livre'|'pris', cameraMode?:'joueur'|'construction', hit?:number,
   bag:Bag,axe:boolean,visits:{ruins:boolean},dawn:boolean,died:number,meal:number,fight:number,
   launchAt:number,enemySeen:boolean,serial:number,condition:string, seen:Repere[],
-  chart:NavigationMap,nav:NavigationState,region:IslandId,shoal:WorldShoal,passage:Passage,shoalVisited:boolean
+  chart:NavigationMap,nav:NavigationState,region:IslandId,shoal:WorldShoal,passage:Passage,shoalVisited:boolean,
+  cable?:CableState
 };
-const VERSION=1, VOYAGE_VERSION=2, GENERATOR=WORLD_GENERATOR_VERSION;
+const VERSION=1, VOYAGE_VERSION=2, CABLE_VERSION=3, GENERATOR=WORLD_GENERATOR_VERSION;
+const MATERIAL_LIMIT=1_000_000;
 export const INITIAL_TIME=498;
 export const WINCH_SECONDS=12;
 export const costs:Record<Build,Bag>={feu:{bois:3,pierre:3,fibre:0,baies:0},mur:{bois:3,pierre:0,fibre:1,baies:0},toit:{bois:4,pierre:0,fibre:3,baies:0}};
@@ -78,6 +86,89 @@ export const boatPose=(s:State)=>navigationPose(s.chart,s.nav);
 export const nodesOn=(s:State,id:IslandId):Node[]=>id==='home'?s.nodes:s.shoal.nodes;
 export const seaWeather=(t:number):Weather=>isWet(t)?{storm:.92,wind:.78}:isNight(t)?{storm:.33,wind:.6}:{storm:.16,wind:.41};
 
+const cableGeometry=new WeakMap<NavigationMap,CableRoute>();
+// Convenience for controls only. operateCable() independently enforces the station radius.
+const CABLE_STATION_RANGE=2.45;
+const canHandleCable=(s:State)=>s.region==='shoal'&&s.shoalVisited&&navigationUnlocked(s)&&!atSea(s);
+const activeCable=(s:State)=>s.cable&&s.cable.phase!=='aReparer'?s.cable:undefined;
+
+/** Global anchors and physical basket endpoints, cached with the immutable island chart. */
+export function worldCableRoute(s:State):CableRoute{
+  const cached=cableGeometry.get(s.chart);
+  if(cached)return cached;
+  const raw=createCableRoute(s.seed),center=s.chart.centers.shoal;
+  const translate=<T extends P>(p:T):T=>({...p,x:p.x+center.x,z:p.z+center.z});
+  const route={...raw,source:translate(raw.source),receiver:translate(raw.receiver),upper:translate(raw.upper),lower:translate(raw.lower)};
+  cableGeometry.set(s.chart,route);
+  return route;
+}
+export function worldCablePose(s:State){
+  return cablePose(worldCableRoute(s),activeCable(s)??initialCableState());
+}
+function cableReserve(s:State,route:CableRoute):Node|undefined{
+  return s.shoal.nodes.find(n=>n.id===route.reserveId&&n.kind==='pierre'&&n.max===route.reserveMax);
+}
+function readCableLedger(s:State,route:CableRoute,reserve:Node):CableLedger{
+  return {cable:activeCable(s)??initialCableState(),reserveId:route.reserveId,reserveLeft:reserve.left,stone:s.bag.pierre};
+}
+
+export function worldCableStatus(s:State):WorldCableStatus{
+  const route=worldCableRoute(s),node=cableReserve(s,route),cable=activeCable(s)??initialCableState();
+  const ledger=node?restoreCableLedger(route,readCableLedger(s,route,node)):null;
+  const station=canHandleCable(s)?
+    dist(s.player,route.source)<=CABLE_STATION_RANGE?'source':dist(s.player,route.receiver)<=CABLE_STATION_RANGE?'receiver':null:null;
+  const actions:CableAction['kind'][]=[];
+  let message=ledger?cableStatus(route,ledger):'La réserve n’est pas raccordée à ce câble.';
+  let maxDispatch=0;
+  const braked=(cable.phase==='descente'||cable.phase==='retour')&&cable.braked;
+  if(ledger&&station==='source'&&cable.phase==='aReparer')actions.push('rig');
+  if(ledger&&station==='receiver'){
+    if(cable.phase==='pret'&&ledger.reserveLeft>0){actions.push('dispatch');maxDispatch=ledger.reserveLeft;}
+    else if(cable.phase==='descente'||cable.phase==='retour')actions.push(braked?'resume':'brake');
+    else if(cable.phase==='reception'){
+      if(ledger.stone+cable.load<=MATERIAL_LIMIT)actions.push('collect');
+      else message='Sac plein. La charge reste au quai.';
+    }
+  }
+  const stock=ledger?cableStock(ledger):{reserve:0,enTrajet:0,auQuai:0,dansSac:s.bag.pierre};
+  return {...stock,phase:cable.phase,installed:cable.phase!=='aReparer',station,actions,message,braked,maxDispatch};
+}
+
+/** Follow the unfinished cable task, without replacing the available quay actions. */
+export function worldCableGuidance(s:State):{target:P;reach:number;label:string;objective:string}|null{
+  if(!canHandleCable(s))return null;
+  const route=worldCableRoute(s),reserve=cableReserve(s,route),cable=activeCable(s);
+  if(!reserve)return null;
+  const receiver={target:route.receiver,reach:CABLE_STATION_RANGE};
+  if(!cable){
+    // Leave the return objective intact if the player already harvested by hand.
+    return reserve.left===reserve.max?
+      {target:route.source,reach:CABLE_STATION_RANGE,label:'Réserve haute',objective:'Goulet noir · explore le plateau et la réserve'}:null;
+  }
+  if(cable.phase==='pret'&&reserve.left===reserve.max)
+    return {...receiver,label:'Manivelle',objective:'Goulet noir · rejoins la manivelle à la cale'};
+  if(cable.phase==='descente')
+    return {...receiver,label:cable.braked?'Manivelle':'Réception du bac',
+      objective:cable.braked?'Goulet noir · desserre le frein':'Goulet noir · le bac descend'};
+  if(cable.phase==='reception')
+    return {...receiver,label:'Bac chargé',objective:'Goulet noir · récupère la charge'};
+  return null;
+}
+
+/** An explicit station action; never replaces ordinary harvest, boarding or landing. */
+export function useCable(s:State,action:CableAction):Result{
+  if(!action||!['rig','dispatch','collect','brake','resume'].includes(action.kind))return refused('Manœuvre inconnue.');
+  const route=worldCableRoute(s),reserve=cableReserve(s,route);
+  if(!reserve)return refused('La réserve n’est pas raccordée à ce câble.');
+  const result=operateCable(route,readCableLedger(s,route,reserve),{onShoal:canHandleCable(s),at:s.player},action);
+  if(!result.ok)return refused(result.why);
+  // The validated transition commits synchronously as one state change.
+  reserve.left=result.next.reserveLeft;
+  s.bag.pierre=result.next.stone;
+  s.cable=result.next.cable;
+  return accepted(result.why);
+}
+
 export function newWorld(seed:number):State{
   seed=seed>>>0;
   const g=generate(seed);
@@ -110,8 +201,9 @@ export function gather(s:State):Result{
   const n=reach(s);
   if(!n)return refused('Approche une branche, un amas de pierre ou une touffe de fibres.');
   if(s.player.stamina<4)return refused('Reprends ton souffle.');
-  s.player.stamina-=n.kind==='bois'&&s.axe?7:4;
   const amount=Math.min(n.left,n.kind==='bois'&&s.axe?3:1);
+  if(s.bag[n.kind]+amount>MATERIAL_LIMIT)return refused('Le sac ne peut pas prendre cette récolte.');
+  s.player.stamina-=n.kind==='bois'&&s.axe?7:4;
   n.left-=amount;s.bag[n.kind]+=amount;
   return accepted('+'+amount+' '+names[n.kind]);
 }
@@ -343,6 +435,9 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   dt=Math.min(.25,dt);
   const wasDay=Math.floor(s.t/900);
   s.t+=dt;
+  const cable=activeCable(s);
+  if(cable&&(cable.phase==='descente'||cable.phase==='retour'))
+    s.cable=stepCable(worldCableRoute(s),cable,dt,true);
   if(Math.floor(s.t/900)>wasDay){s.dawn=true;s.condition='Tu as tenu jusqu’à l’aube. La grève te rend le jour.';}
   if(s.cargo==='enRoute'&&s.t-s.launchAt>=WINCH_SECONDS){s.cargo='livre';s.condition='La caisse du treuil a touché le quai.';}
   s.hit=Math.max(0,(s.hit??0)-dt);s.fight=Math.max(0,s.fight-dt);s.meal=Math.max(0,s.meal-dt);
@@ -416,8 +511,8 @@ export function act(s:State):Result|'voile'{
 }
 export function objective(s:State){
   if(atSea(s))return 'En mer · '+(s.passage==='large'?'passe du large':'chenal sous le vent');
-  if(s.region==='shoal')return s.shoal.reserve.left===s.shoal.reserve.max?
-    'Goulet noir · explore le plateau et la réserve':'Goulet noir · la cale ouest permet de rentrer';
+  if(s.region==='shoal')return worldCableGuidance(s)?.objective??(s.shoal.reserve.left===s.shoal.reserve.max?
+    'Goulet noir · explore le plateau et la réserve':'Goulet noir · la cale ouest permet de rentrer');
   if(navigationUnlocked(s)&&s.cargo!=='livre')return s.shoalVisited?
     'De retour · le Goulet noir reste accessible':'Première aube · un canot t’attend au quai';
   if(s.dawn)return !s.visits.ruins?'Première aube · explore les ruines au nord':s.cargo==='livre'?'Première aube · récupère la caisse au quai':'Première aube · tu as survécu';
@@ -437,12 +532,18 @@ export function objective(s:State){
 }
 export function serialize(s:State):string{
   const delta=Object.fromEntries(s.nodes.filter(n=>n.left!==n.max).map(n=>[n.id,n.left]));
-  const voyage=atSea(s)||s.region==='shoal'||s.shoalVisited||s.passage!=='large';
-  const core={version:voyage?VOYAGE_VERSION:VERSION,generator:GENERATOR,seed:s.seed,t:s.t,player:s.player,bag:s.bag,buildings:s.buildings,enemy:s.enemy,
+  const active=activeCable(s);
+  const voyage=!!active||atSea(s)||s.region==='shoal'||s.shoalVisited||s.passage!=='large';
+  const core={version:active?CABLE_VERSION:voyage?VOYAGE_VERSION:VERSION,generator:GENERATOR,seed:s.seed,t:s.t,player:s.player,bag:s.bag,buildings:s.buildings,enemy:s.enemy,
     choice:s.choice,cargo:s.cargo,launchAt:s.launchAt,axe:s.axe,visits:s.visits,dawn:s.dawn,died:s.died,meal:s.meal,enemySeen:s.enemySeen,serial:s.serial,seen:s.seen,delta};
   if(!voyage)return JSON.stringify(core);
-  return JSON.stringify({...core,voyage:{shoalGenerator:SHOAL_GENERATOR_VERSION,region:s.region,passage:s.passage,
-    shoalVisited:s.shoalVisited,nav:s.nav,delta:Object.fromEntries(s.shoal.nodes.filter(n=>n.left!==n.max).map(n=>[n.id,n.left]))}});
+  const traveled={...core,voyage:{shoalGenerator:SHOAL_GENERATOR_VERSION,region:s.region,passage:s.passage,
+    shoalVisited:s.shoalVisited,nav:s.nav,delta:Object.fromEntries(s.shoal.nodes.filter(n=>n.left!==n.max).map(n=>[n.id,n.left]))}};
+  if(!active)return JSON.stringify(traveled);
+  const route=worldCableRoute(s),reserve=cableReserve(s,route);
+  const cable=reserve?restoreCableLedger(route,readCableLedger(s,route,reserve)):null;
+  if(!cable||!s.shoalVisited||!navigationUnlocked(s))throw new Error('Sauvegarde du câble incohérente.');
+  return JSON.stringify({...traveled,cable});
 }
 const finite=(n:unknown,min:number,max:number):n is number=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
 const point=(p:unknown,extended=false):p is P=>!!p&&typeof p==='object'&&'x'in p&&'z'in p&&finite(p.x,-150,extended?200:150)&&finite(p.z,-150,150);
@@ -463,8 +564,9 @@ export function restore(raw:string):State|null{
   if(typeof raw!=='string'||raw.length>170_000)return null;
   try{
     const j=JSON.parse(raw);
-    const extended=j?.version===VOYAGE_VERSION;
-    if(!j||(!extended&&j.version!==VERSION)||(!extended&&j.voyage!==undefined)||j.generator!==GENERATOR||
+    const withCable=j?.version===CABLE_VERSION;
+    const extended=withCable||j?.version===VOYAGE_VERSION;
+    if(!j||(!extended&&j.version!==VERSION)||(!extended&&j.voyage!==undefined)||(!withCable&&j.cable!==undefined)||j.generator!==GENERATOR||
       !Number.isInteger(j.seed)||!finite(j.seed,0,0xffffffff)||!finite(j.t,0,1e9)||
       !point(j.player,extended)||!j.bag||!Array.isArray(j.buildings)||j.buildings.length>101||!j.delta||
       !finite(j.serial,0,1e6)||!finite(j.died,0,1e6)||!finite(j.meal,0,55)||!finite(j.launchAt,0,j.t)||
@@ -472,7 +574,7 @@ export function restore(raw:string):State|null{
       typeof j.axe!=='boolean'||typeof j.dawn!=='boolean'||typeof j.visits?.ruins!=='boolean'||typeof j.enemySeen!=='boolean')return null;
     const pl=j.player as State['player'];
     if(!finite(pl.a,-10,10)||!finite(pl.hp,0,100)||!finite(pl.temp,0,100)||!finite(pl.stamina,0,100))return null;
-    if(!resources.every(k=>Number.isInteger(j.bag[k])&&finite(j.bag[k],0,1e6)))return null;
+    if(!resources.every(k=>Number.isInteger(j.bag[k])&&finite(j.bag[k],0,MATERIAL_LIMIT)))return null;
     const ids=new Set<string>();
     for(const b of j.buildings){
       const id=b?.id;
@@ -500,6 +602,13 @@ export function restore(raw:string):State|null{
         if(nav.lastDock!==v.region||dist(nav,pl)>1e-8||Math.abs(pl.a-nav.heading)>1e-8)return null;
       }else if(nav.dock!==v.region||worldHeight(j.seed,pl.x,pl.z)<.30||(pl.x>110)!==(v.region==='shoal'))return null;
       next.region=v.region;next.passage=v.passage;next.shoalVisited=v.shoalVisited;next.nav=nav;
+    }
+    if(withCable){
+      const route=worldCableRoute(next),reserve=cableReserve(next,route);
+      const cable=restoreCableLedger(route,j.cable);
+      if(!next.shoalVisited||!reserve||!cable||cable.cable.phase==='aReparer'||
+        cable.reserveLeft!==reserve.left||cable.stone!==next.bag.pierre)return null;
+      next.cable=cable.cable;
     }
     discover(next);return next;
   }catch{return null;}

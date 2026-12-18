@@ -45,6 +45,7 @@
     <button id="map-open" class="icon-button" aria-label="Ouvrir la carte du rivage" title="Carte du rivage (M)"><svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg></button>
   </nav>
 
+  <button class="voyage-bar voyage-compact glass" id="voyage-expand" type="button" aria-controls="voyage-bar" aria-expanded="false" hidden>Passe de retour</button>
   <div class="voyage-bar glass" id="voyage-bar" hidden>
     <p id="voyage-info"></p>
     <div role="group" aria-label="Passage maritime">
@@ -56,6 +57,19 @@
     <p id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="hint"></p>
     <button id="watch" type="button" aria-keyshortcuts="T" aria-pressed="false" hidden>Veiller près du feu</button>
+    <section id="cable-panel" class="cable-panel glass" aria-label="Bac à câble" hidden>
+      <p class="overline">Bac à câble</p>
+      <p id="cable-status"></p>
+      <div class="cable-actions" aria-label="Manœuvrer le câble" role="group">
+        <button id="cable-rig" type="button" data-cable="rig" hidden>Remettre le câble en service</button>
+        <button id="cable-one" type="button" data-cable="dispatch" hidden>Envoyer 1 pierre</button>
+        <button id="cable-all" type="button" data-cable="dispatch" hidden>Vider la réserve</button>
+        <button id="cable-collect" type="button" data-cable="collect" hidden>Récupérer la charge</button>
+        <button id="cable-brake" type="button" data-cable="brake" hidden>Serrer le frein</button>
+        <button id="cable-resume" type="button" data-cable="resume" hidden>Desserrer le frein</button>
+      </div>
+    </section>
+
   </div>
 
   <div id="joystick" role="group" aria-label="Manche de déplacement tactile"><i id="knob"></i></div>

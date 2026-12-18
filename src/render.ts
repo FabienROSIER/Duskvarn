@@ -1,8 +1,10 @@
 import * as T from 'three';
 import type {MotionPose} from './presentation.ts';
-import { WINCH_SECONDS,atSea,boatPose,navigationUnlocked,worldHeight,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
+import { worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,worldHeight,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
 import {makeShoalVisual} from './shoal-visual.ts';
+import {tileShoreDebris} from './shore-debris.ts';
+import {makeCableRig} from './cable-visual.ts';
 import type { State } from './world';
 
 type Kind = State['buildings'][number]['kind'];
@@ -647,7 +649,8 @@ function decorate(s: State,paths:[Point,Point][], turf:T.Material) {
     }
   }
   grasses.count=countGrass;shell.count=countShell;
-  for(const b of [grasses,shell]){b.instanceMatrix.needsUpdate=true;b.computeBoundingSphere();out.add(b);}
+  grasses.instanceMatrix.needsUpdate=true;grasses.computeBoundingSphere();
+  out.add(grasses,...tileShoreDebris(shell));
   return out;
 }
 type NodeShape={ x:number; z:number; y:number; scale:number; angle:number; id:string; decor:boolean };
@@ -765,6 +768,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const skiff=makeSkiff();stage.add(skiff.group);
   let shoalScene:T.Group|undefined,seaScenery:T.Group|undefined,shoreFox:T.Mesh|undefined;
   let shoalDetail:'silhouette'|'visite'|null=null;
+  let cableRig:ReturnType<typeof makeCableRig>|undefined;
+  function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;}}
   function cleanShoal(){
     if(shoalScene){
       stage.remove(shoalScene);disposeTree(shoalScene);
@@ -775,7 +780,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     shoalDetail=null;
   }
-  function cleanSeaScenery(){if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;}}
+  function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;}}
   function seaMarks(s:State){
     const c=new Clay(), glints=new Clay();
     const stone=s.chart.reef;
@@ -851,6 +856,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     if(!seaScenery)seaMarks(s);
     if(shoreFox)shoreFox.visible=s.shoal.reserve.left>0&&detail==='visite';
+    if(detail==='visite'){
+      if(!cableRig){cableRig=makeCableRig(worldCableRoute(s));stage.add(cableRig.root);}
+      cableRig.root.visible=true;
+      const pose=worldCablePose(s);
+      if(pose)cableRig.update(pose);
+      else cableRig.update({...worldCableRoute(s).upper,load:0,visible:false});
+    }else if(cableRig)cableRig.root.visible=false;
     seaMat.uniforms.uShoalEnabled.value=1;
   }
   const entity=makePlayer(), beast=makeIntruder();stage.add(entity.model,beast.group);
