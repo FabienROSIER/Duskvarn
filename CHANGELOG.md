@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.16 · Du lin et des planches
+- Construis un potager ou une scierie. Dans Fabriquer → Camp, lance un lot, vérifie son avancement et récupère la production à proximité.
+- Deux planches et une corde doublent la cadence. Démonter un ouvrage libre restitue une partie des matériaux après confirmation.
+
 ## 0.1.15 · Le camp des artisans
 - Neuf recettes dans Fabriquer. Tailler les planches à la hache et tresser des cordes, puis bâtir un établi pour assembler un pic, une cape ou un tranchant renforcé.
 - Pansements, infusions au feu et repas. Les équipements passifs et les composants restent dans le carnet.

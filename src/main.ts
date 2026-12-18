@@ -9,7 +9,7 @@ import {archipelagoSheet,mapSheet} from './carnet.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
+import {manage,jobs,production,salvage,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const canvas=$<HTMLCanvasElement>('scene');
@@ -327,6 +327,8 @@ function hud(){
   objectivePoint=null;
   const check=mode&&canPlace(s,mode,getPlace());
   let description=mode&&check?(check.ok?costText(costs[mode])+' · '+(mode==='mur'&&snapWalls?'Jonction auto':'Pose possible'):check.why):context(s);
+  if(!mode&&!voyage.atSea&&s.buildings.some(b=>dist(b,s.player)<=3.5&&production(b,s.t)?.remaining===0))
+    description='Production prête · Fabriquer → Camp';
   let direction:number|null=null;
   function direct(p:P,label:string,reach?:number){
     objectivePoint=p;
@@ -425,6 +427,50 @@ function strike(){
 $('attack').addEventListener('click',strike);
 const tabs=[...book.querySelectorAll<HTMLButtonElement>('nav button')];
 let category=0;
+function drawCamp(list:HTMLElement){
+  const nearby=[...s.buildings].sort((a,b)=>dist(a,s.player)-dist(b,s.player));
+  if(!nearby.length)list.textContent='Construis un potager pour cultiver des baies ou du lin, ou une scierie pour débiter du bois.';
+  for(const b of nearby){
+    const card=document.createElement('article'),title=document.createElement('strong');
+    card.className='camp-card';
+    const distance=dist(b,s.player),close=distance<=3.5;
+    title.textContent=buildingNames[b.kind]+(b.improved?' II':'')+' · '+b.id.slice(5)+' · '+distance.toFixed(1)+' m';
+    card.append(title);list.append(card);
+    function button(label:string,action:Parameters<typeof manage>[2],disabled=false){
+      const btn=document.createElement('button');
+      btn.textContent=label;btn.disabled=disabled;
+      btn.onclick=()=>{
+        if(action==='remove'&&!btn.dataset.confirm){
+          btn.dataset.confirm='yes';
+          btn.textContent='Confirmer · +'+costText(salvage(b));
+          return;
+        }
+        const result=manage(s,b.id,action);
+        if(result.ok)scene.gesture(s,action==='collect'?'pickup':'build',b);
+        outcome(result,'outil');
+        drawBook();$('book-note').textContent=result.why;
+      };
+      card.append(btn);
+    }
+    const current=production(b,s.t);
+    if(current){
+      const {remaining,progress,recipe}=current;
+      const meter=document.createElement('progress');
+      meter.value=progress;meter.max=1;card.append(meter);
+      button(recipe.name+' · '+(remaining?Math.ceil(remaining)+' s':close?'Récupérer ×'+recipe.amount:'Prêt à récupérer'), 'collect',!close||remaining>0);
+    }else if(close){
+      const options=jobs.filter(j=>j.kind===b.kind);
+      for(const j of options){
+        button(j.cost+' '+(j.input==='baies'?'baie':j.input)+' → '+j.amount+' '+(j.output==='planche'?'planches':j.output)+' · '+Math.ceil(j.seconds/(b.improved?2:1))+' s',j.job,s.bag[j.input]<j.cost);
+      }
+      if(options.length&&!b.improved)button('Vitesse ×2 · 2 planches + 1 corde','improve',stock(s).planche<2||stock(s).corde<1);
+      const recycle=document.createElement('details'),label=document.createElement('summary');
+      label.textContent='Démontage';recycle.append(label);card.append(recycle);
+      button('Démonter · '+costText(salvage(b)),'remove');
+      recycle.append(card.lastElementChild!);
+    }
+  }
+}
 function drawBook(){
   const a=stock(s);
   $('station').textContent=workshopNear(s)?'Établi accessible':'Travail à la main';
@@ -432,6 +478,7 @@ function drawBook(){
   tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===category)));
   const list=$('recipes');
   list.replaceChildren();
+  if(category===3)return drawCamp(list);
   for(const r of recipes.slice(category*3,category*3+3)){
     const {why,parts}=recipeState(s,r);
     const card=document.createElement('article');
@@ -462,7 +509,7 @@ function drawBook(){
 }
 function selectTab(i:number){
   category=i;
-  $('book-note').textContent=['Sac / coût · Les composants servent à l’établi.','Construire → Établi · Reste à moins de 3,5 m.','Les soins et repas sont consommés aussitôt.'][i];
+  $('book-note').textContent=['Sac / coût · Les composants servent à l’établi.','Construire → Établi · Reste à moins de 3,5 m.','Les soins et repas sont consommés aussitôt.','Le temps est suspendu dans ce menu. Portée de gestion · 3,5 m.'][i];
   drawBook();
 }
 tabs.forEach((tab,i)=>tab.onclick=()=>selectTab(i));
@@ -503,7 +550,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>b.addEv
 document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.addEventListener('click',()=>{
   if(construction.hidden)return;
   const item=b.dataset.build;
-  if(item==='feu'||item==='mur'||item==='toit'||item==='etabli'){mode=item;highlightBuild();renderGhost();hud();}
+  if(item==='feu'||item==='mur'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'){mode=item;highlightBuild();renderGhost();hud();}
 }));
 $('camera-left').addEventListener('click',()=>rotateCamera(-Math.PI/4));
 $('camera-right').addEventListener('click',()=>rotateCamera(Math.PI/4));

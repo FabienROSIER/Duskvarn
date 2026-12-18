@@ -2,7 +2,7 @@ import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action
 import {sampleFendSelPose,fendVisualMaySwap,makeFendStride} from './fend-sel-pose.ts';
 import * as T from 'three';
 import type {MotionPose} from './presentation.ts';
-import { worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,worldHeight,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
+import { production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,worldHeight,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
 import {makeShoalVisual,basaltSliver,bentTuft} from './shoal-visual.ts';
 import {tileShoreDebris} from './shore-debris.ts';
@@ -498,6 +498,36 @@ function roof() {
   }
   return [c.geometry(),skin.geometry()] as const;
 }
+function farmParts(){
+  const bed=new Clay(),mill=new Clay(),crops=new Clay(),berries=new Clay(),stack=new Clay();
+  bed.shape(cube,0x56392a,0,.13,0,1.9,.34,1.32);
+  for(const side of [-1,1]){
+    bed.shape(cube,0xa46b42,0,.21,.69*side,2.1,.42,.12);
+    bed.shape(cube,0xb47c48,side,.21,0,.12,.42,1.38);
+    for(const z of [-.68,.68]){
+      bed.shape(cube,0x694533,side,.26,z,.18,.6,.18);
+      bed.shape(cube,0x328c84,side,.46,z,.19,.09,.19);
+    }
+    for(const x of [-.65,0,.65]){
+      crops.shape(post,0x63833c,x,.32,.32*side,.045,.66,.045);
+      for(const d of [-1,1])crops.shape(peb,d===1?0x9aba47:0x528845,x+d*.13,.47,.32*side,.4,.14,.23,0,0,d*.68);
+      berries.shape(peb,0xde4843,x,.7,.32*side,.18,.21,.18);
+    }
+    for(const z of [-.39,.39])mill.shape(cube,0x775134,.85*side,.5,z,.19,1.2,.19);
+    mill.shape(cube,0xbd844c,0,.95,.37*side,2.26,.19,.3);
+    mill.shape(cube,0x276d72,.85*side,1.53,0,.17,1.18,.18);
+    for(let i=0;i<3;i++)stack.shape(cube,0xd4a15f,0,.24+i*.14,.16*side,1.92,.124,.28);
+  }
+  mill.shape(cube,0xe3aa56,0,2.07,0,2.1,.17,.24);
+  mill.beam(v3(-1.13,1.18,.17),v3(1.13,1.18,.17),.16,0x956039);
+  mill.shape(post,0x98afb2,0,1.55,0,.86,.09,.86,Math.PI/2);
+  for(let i=0;i<14;i++){
+    const a=i*Math.PI/7;
+    mill.shape(cube,0xbad1d2,.43*Math.cos(a),1.55+.43*Math.sin(a),0,.14,.12,.08,0,0,a+.55);
+  }
+  mill.shape(post,0xc17b35,0,1.55,0,.24,.25,.24,Math.PI/2);
+  return [bed,mill,crops,berries,stack].map(c=>c.geometry());
+}
 function bench(){
   const c=new Clay();
   for(const x of [-.78,.78])for(const z of [-.33,.33]){
@@ -970,12 +1000,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   stage.add(playerShadow,enemyShadow,fireShadow);
   const rain=rainMesh(), sparks=sparkMesh();stage.add(rain.obj,sparks.obj);
   const foliage={trunk:knot(),crown:leaf(),stump:stump(),logs:dryWood(),rocks:shalePile(),reeds:fibre(),berry:berry()};
+  const [bed,mill,crops,berries,stack]=farmParts();
   const table=bench(),covers=roof(), fencing=wall(), base=hearth(), flame=flameMesh();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
   const shoalModels={basalt:basaltSliver(),bent:bentTuft(),basket:basketGeometry()};
   const ground={grass:bladeTuft(),shingle:beachShard()};
-  const shared=new Set([table,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
+  const shared=new Set([bed,mill,crops,berries,stack,table,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
   const previewMat=ghostMat.clone(), signalMat=glintMat.clone();
   const preview=new T.Group();stage.add(preview);preview.visible=false;
   const ringGeo=new T.RingGeometry(.96,1.018,24,1);ringGeo.rotateX(-PI/2);
@@ -983,13 +1014,14 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const goodLine=mesh(ringGeo,signalMat),badLine=mesh(crossGeo,signalMat);
   goodLine.position.y=.075;badLine.position.y=.076;badLine.rotation.y=PI/4;
   const ghostMark=new T.Group();ghostMark.add(goodLine,badLine);preview.add(ghostMark);
-  const ghosts:Record<Kind,T.Group>={etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),toit:new T.Group()};
+  const ghosts:Record<Kind,T.Group>={jardin:new T.Group(),scierie:new T.Group(),etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),toit:new T.Group()};
   ghosts.feu.add(mesh(base,previewMat),mesh(flame,previewMat));
+  ghosts.jardin.add(mesh(bed,previewMat));ghosts.scierie.add(mesh(mill,previewMat));
   ghosts.etabli.add(mesh(table,previewMat));
   ghosts.mur.add(mesh(fencing,previewMat));
   for(const p of covers)ghosts.toit.add(mesh(p,previewMat));
   for(const g of Object.values(ghosts)) {g.visible=false;g.renderOrder=5;preview.add(g);}
-  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,roof?:T.Mesh,fire?:T.Mesh}>();
+  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,fire?:T.Mesh}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
@@ -1161,10 +1193,23 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(!o||o.b.kind!==b.kind){
         if(o)stage.remove(o.root);
         const root=new T.Group();stage.add(root);o={b,root};structures.set(b.id,o);
+        if(b.kind==='jardin'||b.kind==='scierie'){
+          const garden=b.kind==='jardin';
+          o.produce=mesh(garden?crops:stack);
+          o.produce.position.y=garden?.31:0;
+          root.add(mesh(garden?bed:mill),o.produce);
+          if(garden){o.fruit=mesh(berries);o.fruit.position.y=.31;root.add(o.fruit);}
+        }
         if(b.kind==='etabli')root.add(mesh(table));
         if(b.kind==='mur')root.add(mesh(fencing));
         if(b.kind==='toit'){o.roof=mesh(covers[1]);root.add(mesh(covers[0]),o.roof);}
         if(b.kind==='feu'){o.fire=mesh(flame,lampMat);root.add(mesh(base),o.fire);}
+      }
+      if(o.produce){
+        const batch=production(b,s.t);
+        o.produce.visible=!!batch;
+        o.produce.scale.y=.12+.88*(batch?.progress??0);
+        if(o.fruit)o.fruit.visible=batch?.recipe.job==='fruit'&&batch.remaining===0;
       }
       o.b=b;
       const y=worldHeight(s.seed,b.x,b.z);

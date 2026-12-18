@@ -10,10 +10,10 @@ export type { CableAction,Helm,IslandId };
 export type P={x:number,z:number};
 export type Resource='bois'|'pierre'|'fibre'|'baies';
 export type Node=P&{id:string,kind:Resource,left:number,max:number};
-export type Build='etabli'|'feu'|'mur'|'toit';
+export type Build='jardin'|'scierie'|'etabli'|'feu'|'mur'|'toit';
 export type Repere='refuge'|'treuil'|'stèle'|'camp';
 const reperes:Repere[]=['refuge','treuil','stèle','camp'];
-type Building=P&{id:string,kind:Build,a:number};
+type Building=P&{id:string,kind:Build,a:number;improved?:true;batch?:{job:Job;start:number}};
 type Enemy=P&{a:number,phase:'traque'|'alerte'|'charge'|'fuite',hp:number,timer:number,spent:boolean};
 type Result={ok:boolean,why:string};
 type Bag=Record<Resource,number>;
@@ -40,7 +40,7 @@ const VERSION=1, VOYAGE_VERSION=2, CABLE_VERSION=3, GENERATOR=WORLD_GENERATOR_VE
 const MATERIAL_LIMIT=1_000_000;
 export const INITIAL_TIME=498;
 export const WINCH_SECONDS=12;
-export const costs:Record<Build,Bag>={etabli:{bois:5,pierre:2,fibre:2,baies:0},feu:{bois:3,pierre:3,fibre:0,baies:0},mur:{bois:3,pierre:0,fibre:1,baies:0},toit:{bois:4,pierre:0,fibre:3,baies:0}};
+export const costs:Record<Build,Bag>={jardin:{bois:3,pierre:1,fibre:2,baies:0},scierie:{bois:6,pierre:4,fibre:2,baies:0},etabli:{bois:5,pierre:2,fibre:2,baies:0},feu:{bois:3,pierre:3,fibre:0,baies:0},mur:{bois:3,pierre:0,fibre:1,baies:0},toit:{bois:4,pierre:0,fibre:3,baies:0}};
 export const toolsCost:Bag={bois:2,pierre:2,fibre:1,baies:0};
 const resources=['bois','pierre','fibre','baies'] as const;
 const names:Record<Resource,string>={bois:'bois',pierre:'pierre',fibre:'fibre',baies:'baie'};
@@ -222,7 +222,7 @@ export function eat(s:State):Result{
 
 export function canPlace(s:State,kind:Build,p:P):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
-  if(kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='toit')return refused('Ouvrage inconnu.');
+  if(kind!=='jardin'&&kind!=='scierie'&&kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='toit')return refused('Ouvrage inconnu.');
   if(!Number.isFinite(p.x+p.z)||dist(s.player,p)>9)return refused('Terrain hors de portée');
   const h=worldHeight(s.seed,p.x,p.z);
   const corners=[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>worldHeight(s.seed,p.x+x,p.z+z));
@@ -242,7 +242,7 @@ export function place(s:State,kind:Build,p:P,a:number):Result{
   if(!Number.isFinite(a))return refused('Orientation invalide.');
   const ret=canPlace(s,kind,p);if(!ret.ok)return ret;
   pay(s,costs[kind]);s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100)});discover(s);
-  return accepted(({etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]);
+  return accepted(({jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]);
 }
 export function choose(s:State,c:'toit'|'treuil'):Result{
   if(atSea(s)||s.region!=='home'||(c!=='toit'&&c!=='treuil'))return refused('La voile reste au treuil du premier rivage.');
@@ -578,8 +578,15 @@ export function restore(raw:string):State|null{
     const ids=new Set<string>();
     for(const b of j.buildings){
       const id=b?.id;
-      if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!['mur','feu','toit','etabli'].includes(b.kind)||!finite(b.a,-100,100)||!point(b,extended))return null;
+      if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!['mur','feu','toit','etabli','scierie','jardin'].includes(b.kind)||!finite(b.a,-100,100)||!point(b,extended))return null;
       if(extended&&worldHeight(j.seed,b.x,b.z)<.36)return null;
+      const site=b as Building;
+      if(site.batch!==undefined||site.improved!==undefined){
+        if(site.kind!=='scierie'&&site.kind!=='jardin')return null;
+        if(site.improved!==undefined&&site.improved!==true)return null;
+        if(site.batch!==undefined&&(!site.batch||!finite(site.batch.start,0,j.t)||
+          !jobs.some(r=>r.job===site.batch?.job&&r.kind===site.kind)))return null;
+      }
       ids.add(id);
     }
     const e=j.enemy as Enemy|null;
@@ -693,4 +700,64 @@ export function joinWall(s:State,p:P,a:number):P{
     }
   }
   return nearest;
+}
+
+
+export const jobs=[
+  {kind:'jardin',job:'fruit',name:'Baies',input:'baies',cost:1,output:'baies',amount:4,seconds:90},
+  {kind:'jardin',job:'lin',name:'Lin',input:'fibre',cost:1,output:'fibre',amount:5,seconds:75},
+  {kind:'scierie',job:'sciage',name:'Débit',input:'bois',cost:3,output:'planche',amount:3,seconds:45}
+] as const;
+type Job=typeof jobs[number]['job'];
+export const buildingNames:Record<Build,string>={jardin:'Potager',scierie:'Scierie',feu:'Foyer',toit:'Abri',mur:'Mur',etabli:'Établi'};
+export function production(b:Building,time:number){
+  const batch=b.batch;
+  if(!batch)return;
+  const recipe=jobs.find(j=>j.job===batch.job&&j.kind===b.kind)!;
+  const duration=recipe.seconds/(b.improved?2:1);
+  const remaining=Math.max(0,duration-(time-batch.start));
+  return {recipe,remaining,progress:1-remaining/duration};
+}
+export function salvage(b:Building):Bag{
+  const refund=empty();
+  for(const k of resources)refund[k]=Math.floor(costs[b.kind][k]*.6);
+  return refund;
+}
+export function manage(s:State,id:string,action:Job|'collect'|'improve'|'remove'):Result{
+  const b=s.buildings.find(o=>o.id===id);
+  if(!b||atSea(s)||dist(s.player,b)>3.5)return refused('Approche-toi à moins de 3,5 m.');
+  const current=production(b,s.t);
+  if(current){
+    if(action!=='collect'||current.remaining>0)return refused('Termine et récupère la production.');
+    const {amount,output}=current.recipe;
+    if(output==='planche'){
+      const a=stock(s);
+      if(a.planche+amount>99)return refused('Utilise des planches pour libérer de la place.');
+      a.planche+=amount;s.atelier=a;
+    }else{
+      if(s.bag[output]+amount>MATERIAL_LIMIT)return refused('Sac plein.');
+      s.bag[output]+=amount;
+    }
+    delete b.batch;
+    return accepted('Récolte · +'+amount+' '+(output==='planche'?'planches':output));
+  }
+  if(action==='remove'){
+    const refund=salvage(b);
+    if(resources.some(k=>s.bag[k]+refund[k]>MATERIAL_LIMIT))return refused('Sac plein.');
+    for(const k of resources)s.bag[k]+=refund[k];
+    s.buildings.splice(s.buildings.indexOf(b),1);
+    return accepted('Démontage · '+costText(refund)+' récupérés.');
+  }
+  if(action==='improve'&&!b.improved&&(b.kind==='jardin'||b.kind==='scierie')){
+    const a=stock(s);
+    if(a.planche<2||a.corde<1)return refused('Il faut 2 planches et 1 corde.');
+    a.planche-=2;a.corde--;b.improved=true;
+    return accepted('Amélioration terminée · Temps de production divisé par deux.');
+  }
+  const job=jobs.find(j=>j.kind===b.kind&&j.job===action);
+  if(!job)return refused('Opération indisponible.');
+  if(s.bag[job.input]<job.cost)return refused('Pas assez de matériaux.');
+  s.bag[job.input]-=job.cost;
+  b.batch={job:job.job,start:s.t};
+  return accepted(job.name+' en cours · Ferme le carnet pour laisser passer le temps.');
 }
