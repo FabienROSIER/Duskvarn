@@ -81,12 +81,19 @@
     <button id="pause" class="icon-button glass" aria-label="Pause" title="Pause (Échap)"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
   </nav>
 
-  <section id="build-panel" class="builder glass" aria-labelledby="build-title" hidden>
+  <dialog id="workshop" aria-labelledby="book-title">
+    <header><div><h2 id="book-title">Fabrication</h2><small id="station"></small></div><button id="close-book">Fermer</button></header>
+    <p id="supplies"></p>
+    <nav aria-label="Familles de recettes"><button>Outils</button><button>Établi</button><button>Survie</button></nav>
+    <div id="recipes"></div>
+    <p id="book-note" role="status"></p>
+  </dialog>
+  <section id="build-panel"  class="builder glass" aria-labelledby="build-title" hidden>
     <div class="builder-title"><h2 id="build-title">Bâtir au sol</h2><button id="cancel-build" class="quiet" type="button">Fermer</button></div>
     <div class="blueprints" role="group" aria-label="Élément à construire">
-      <button data-build="feu" type="button">Feu</button><button data-build="mur" type="button">Mur</button><button data-build="toit" type="button">Toit</button>
+      <button data-build="feu" type="button">Feu</button><button data-build="mur" type="button">Mur</button><button data-build="toit" type="button">Toit</button><button data-build="etabli">Établi</button>
     </div>
-    <div class="placement"><button id="rotate" type="button">Pivoter <kbd aria-hidden="true">R</kbd></button><button id="place" class="primary" type="button">Poser ici</button></div>
+    <div class="placement"><button id="snap" hidden>Joindre</button><button id="rotate" type="button">Pivoter <kbd aria-hidden="true">R</kbd></button><button id="place" class="primary" type="button">Poser ici</button></div>
   </section>
 
   <section id="intro" class="veil intro-veil" aria-label="Écran titre">

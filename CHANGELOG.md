@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.15 · Le camp des artisans
+- Neuf recettes dans Fabriquer. Tailler les planches à la hache et tresser des cordes, puis bâtir un établi pour assembler un pic, une cape ou un tranchant renforcé.
+- Pansements, infusions au feu et repas. Les équipements passifs et les composants restent dans le carnet.
+- Jonction automatique des murs et pose en série, avec option de pose libre.
+
 ## 0.1.14 · À la hache et aux avirons
 - Le Naufragé se tourne vers sa cible, se baisse pour ramasser, cueille, frappe à mains nues ou à la hache et fait voler des copeaux en coupant les pins.
 - Nouveaux gestes pour les interactions, la construction, la fabrication et les repas. En canot, les mains suivent les poignées des deux avirons.

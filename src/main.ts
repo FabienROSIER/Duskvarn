@@ -9,12 +9,13 @@ import {archipelagoSheet,mapSheet} from './carnet.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
+import {stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const canvas=$<HTMLCanvasElement>('scene');
 const seedBox=$<HTMLInputElement>('seed');
 const slots=$<HTMLSelectElement>('slots');
+const book=$<HTMLDialogElement>('workshop');
 const intro=$('intro'), openingView=$('opening-view'), menu=$('pause-panel'),choices=$('choice-panel'),construction=$('build-panel');
 const map=$('map-panel'), mapButton=$('map-open'), mapClose=$('map-close');
 const watchButton=$<HTMLButtonElement>('watch');
@@ -185,7 +186,7 @@ function action(){
   }
   outcome(r,r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
-function blocked(){return !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function blocked(){return book.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function drawMap(atlasWanted:boolean){
   const atlas=atlasWanted?archipelagoSheet(s):null;
   const detail=atlas?null:mapSheet(s,new Set(s.seen));
@@ -259,7 +260,12 @@ function rotateCamera(delta:number){azimuth=(azimuth+delta)%(Math.PI*2);scene.tu
 function getFront():P{
   return{x:Math.round(s.player.x+Math.sin(s.player.a)*2.8),z:Math.round(s.player.z+Math.cos(s.player.a)*2.8)};
 }
-function getPlace():P{ return placement??getFront(); }
+let snapWalls=true;
+function getPlace():P{
+  const p=placement??getFront();
+  return mode==='mur'&&snapWalls?joinWall(s,p,angle):p;
+}
+$('snap').onclick=()=>{snapWalls=!snapWalls;highlightBuild();renderGhost();hud();};
 function renderGhost(){
   if(!scene)return;
   const p=mode?getPlace():null;
@@ -272,14 +278,20 @@ function prepareBuild(){
   mode='feu';placement=null;angle=0;construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
 }
 function highlightBuild(){
+  $('snap').hidden=mode!=='mur';
+  $('snap').textContent=snapWalls?'Lié':'Libre';
+  $('snap').setAttribute('aria-pressed',String(snapWalls));
   document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.build===mode)));
 }
 function applyBuild(){
   if(!mode||blocked())return;
-  const r=place(s,mode,getPlace(),angle);
-  if(r.ok)scene.gesture(s,'build',getPlace());
+  const point=getPlace(),r=place(s,mode,point,angle);
+  if(r.ok)scene.gesture(s,'build',point);
   outcome(r,'poser');
-  if(r.ok){placement=null;cancelBuild();}
+  if(r.ok&&mode==='mur'&&snapWalls){
+    const extension=(i:number)=>({x:point.x+i*2.6*Math.cos(angle),z:point.z+i*2.6*Math.sin(angle)});
+    placement=canPlace(s,'mur',extension(1)).ok?extension(1):extension(-1);
+  }else if(r.ok)cancelBuild();
   renderGhost();hud();
 }
 function labelPoint(p:P,reach=2.65){
@@ -313,7 +325,8 @@ function hud(){
   document.body.classList.toggle('aboard',voyage.atSea);
   for(const id of ['craft','build','attack'])($<HTMLButtonElement>(id)).disabled=voyage.atSea;
   objectivePoint=null;
-  let description=mode?canPlace(s,mode,getPlace()).why:context(s);
+  const check=mode&&canPlace(s,mode,getPlace());
+  let description=mode&&check?(check.ok?costText(costs[mode])+' · '+(mode==='mur'&&snapWalls?'Jonction auto':'Pose possible'):check.why):context(s);
   let direction:number|null=null;
   function direct(p:P,label:string,reach?:number){
     objectivePoint=p;
@@ -355,8 +368,7 @@ function hud(){
   if(gatherLabel.textContent!==actionLabel)gatherLabel.textContent=actionLabel;
   gatherButton.disabled=voyage.atSea&&!['return','dock'].includes(voyage.action);
   gatherButton.setAttribute('aria-label',mode?'Action : placer la pièce':actionLabel);
-  const craftLabel=$('craft').querySelector('span');
-  if(craftLabel)craftLabel.textContent=s.axe&&s.bag.baies?'Manger':'Fabriquer';
+
 }
 
 const joystick=$('joystick'),knob=$('knob');
@@ -411,14 +423,55 @@ function strike(){
   outcome(r,'frappe');
 }
 $('attack').addEventListener('click',strike);
-function craftOrEat(meal=false){
-  if(blocked())return;
-  const eating=meal||!!(s.axe&&s.bag.baies);
-  const r=eating?eat(s):craft(s);
-  if(r.ok)scene.gesture(s,eating?'eat':'craft');
-  outcome(r,'silex');
+const tabs=[...book.querySelectorAll<HTMLButtonElement>('nav button')];
+let category=0;
+function drawBook(){
+  const a=stock(s);
+  $('station').textContent=workshopNear(s)?'Établi accessible':'Travail à la main';
+  $('supplies').textContent=$('inventory').textContent+' · Cordes '+a.corde+' · Planches '+a.planche;
+  tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===category)));
+  const list=$('recipes');
+  list.replaceChildren();
+  for(const r of recipes.slice(category*3,category*3+3)){
+    const {why,parts}=recipeState(s,r);
+    const card=document.createElement('article');
+    const title=document.createElement('strong'),effect=document.createElement('p'),price=document.createElement('div');
+    title.textContent=r.name;
+    effect.textContent=r.effect;
+    for(const part of parts){
+      const label=document.createElement('span');
+      label.textContent=part.key+' '+part.have+'/'+part.need;
+      if(part.have<part.need)label.className='short';
+      price.append(label);
+    }
+    const button=document.createElement('button');
+    button.dataset.recipe=r.id;
+    button.disabled=!!why;
+    button.textContent=why||(category===2?'Utiliser':'Fabriquer');
+    button.onclick=()=>{
+      const result=assemble(s,r.id);
+      if(result.ok)scene.gesture(s,r.id==='meal'||r.id==='soup'?'eat':'craft');
+      outcome(result,'silex');
+      $('book-note').textContent=result.why;
+      drawBook();
+      const next=list.querySelector<HTMLButtonElement>('[data-recipe="'+r.id+'"]')!;
+      (next.disabled?tabs[category]:next).focus({preventScroll:true});
+    };
+    card.append(title,effect,price,button);list.append(card);
+  }
 }
-$('craft').addEventListener('click',()=>craftOrEat());
+function selectTab(i:number){
+  category=i;
+  $('book-note').textContent=['Sac / coût · Les composants servent à l’établi.','Construire → Établi · Reste à moins de 3,5 m.','Les soins et repas sont consommés aussitôt.'][i];
+  drawBook();
+}
+tabs.forEach((tab,i)=>tab.onclick=()=>selectTab(i));
+function openBook(){
+  if(blocked()||atSea(s))return;
+  watching=false;lockControls();cancelBuild();hud();selectTab(category);book.showModal();
+}
+$('close-book').onclick=()=>book.close();
+$('craft').onclick=openBook;
 function toggleWatch(){
   if(blocked()||mode||atSea(s))return;
   if(watching){watching=false;lag=0;feedback('Veille interrompue.');hud();return;}
@@ -450,7 +503,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>b.addEv
 document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.addEventListener('click',()=>{
   if(construction.hidden)return;
   const item=b.dataset.build;
-  if(item==='feu'||item==='mur'||item==='toit'){mode=item;highlightBuild();renderGhost();hud();}
+  if(item==='feu'||item==='mur'||item==='toit'||item==='etabli'){mode=item;highlightBuild();renderGhost();hud();}
 }));
 $('camera-left').addEventListener('click',()=>rotateCamera(-Math.PI/4));
 $('camera-right').addEventListener('click',()=>rotateCamera(Math.PI/4));
@@ -502,6 +555,7 @@ window.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k!=='escape'&&(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement))return;
   if(e.repeat)return;
+  if(book.open){if(k==='f')book.close();return;}
   if(k==='escape'&&started){
     if(watching){toggleWatch();return;}
     if(!map.hidden)closeMap();
@@ -516,8 +570,8 @@ window.addEventListener('keydown',e=>{
   keys.add(k);
   if(k==='e')action();
   else if(k===' ')strike();
-  else if(k==='f')craftOrEat();
-  else if(k==='g')craftOrEat(true);
+  else if(k==='f')openBook();
+  else if(k==='g'){const r=eat(s);if(r.ok)scene.gesture(s,'eat');outcome(r);}
   else if(k==='b')prepareBuild();
   else if(k==='m')openMap();
   else if(k==='t')toggleWatch();

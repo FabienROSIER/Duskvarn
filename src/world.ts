@@ -10,7 +10,7 @@ export type { CableAction,Helm,IslandId };
 export type P={x:number,z:number};
 export type Resource='bois'|'pierre'|'fibre'|'baies';
 export type Node=P&{id:string,kind:Resource,left:number,max:number};
-export type Build='feu'|'mur'|'toit';
+export type Build='etabli'|'feu'|'mur'|'toit';
 export type Repere='refuge'|'treuil'|'stèle'|'camp';
 const reperes:Repere[]=['refuge','treuil','stèle','camp'];
 type Building=P&{id:string,kind:Build,a:number};
@@ -31,7 +31,7 @@ export type State={
   seed:number,t:number,player:P&{a:number,hp:number,stamina:number,temp:number},nodes:Node[],
   buildings:Building[],enemy:Enemy|null,shelter:P,ruins:P,rack:P,spawn:P,
   choice:null|'toit'|'treuil',cargo:'absent'|'enRoute'|'livre'|'pris', cameraMode?:'joueur'|'construction', hit?:number,
-  bag:Bag,axe:boolean,visits:{ruins:boolean},dawn:boolean,died:number,meal:number,fight:number,
+  atelier?:Workshop,bag:Bag,axe:boolean,visits:{ruins:boolean},dawn:boolean,died:number,meal:number,fight:number,
   launchAt:number,enemySeen:boolean,serial:number,condition:string, seen:Repere[],
   chart:NavigationMap,nav:NavigationState,region:IslandId,shoal:WorldShoal,passage:Passage,shoalVisited:boolean,
   cable?:CableState
@@ -40,7 +40,7 @@ const VERSION=1, VOYAGE_VERSION=2, CABLE_VERSION=3, GENERATOR=WORLD_GENERATOR_VE
 const MATERIAL_LIMIT=1_000_000;
 export const INITIAL_TIME=498;
 export const WINCH_SECONDS=12;
-export const costs:Record<Build,Bag>={feu:{bois:3,pierre:3,fibre:0,baies:0},mur:{bois:3,pierre:0,fibre:1,baies:0},toit:{bois:4,pierre:0,fibre:3,baies:0}};
+export const costs:Record<Build,Bag>={etabli:{bois:5,pierre:2,fibre:2,baies:0},feu:{bois:3,pierre:3,fibre:0,baies:0},mur:{bois:3,pierre:0,fibre:1,baies:0},toit:{bois:4,pierre:0,fibre:3,baies:0}};
 export const toolsCost:Bag={bois:2,pierre:2,fibre:1,baies:0};
 const resources=['bois','pierre','fibre','baies'] as const;
 const names:Record<Resource,string>={bois:'bois',pierre:'pierre',fibre:'fibre',baies:'baie'};
@@ -201,7 +201,7 @@ export function gather(s:State):Result{
   const n=reach(s);
   if(!n)return refused('Approche une branche, un amas de pierre ou une touffe de fibres.');
   if(s.player.stamina<4)return refused('Reprends ton souffle.');
-  const amount=Math.min(n.left,n.kind==='bois'&&s.axe?3:1);
+  const amount=Math.min(n.left,n.kind==='bois'&&s.axe?3:n.kind==='pierre'&&s.atelier?.pic?3:1);
   if(s.bag[n.kind]+amount>MATERIAL_LIMIT)return refused('Le sac ne peut pas prendre cette récolte.');
   s.player.stamina-=n.kind==='bois'&&s.axe?7:4;
   n.left-=amount;s.bag[n.kind]+=amount;
@@ -222,7 +222,7 @@ export function eat(s:State):Result{
 
 export function canPlace(s:State,kind:Build,p:P):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
-  if(kind!=='feu'&&kind!=='mur'&&kind!=='toit')return refused('Ouvrage inconnu.');
+  if(kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='toit')return refused('Ouvrage inconnu.');
   if(!Number.isFinite(p.x+p.z)||dist(s.player,p)>9)return refused('Terrain hors de portée');
   const h=worldHeight(s.seed,p.x,p.z);
   const corners=[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>worldHeight(s.seed,p.x+x,p.z+z));
@@ -242,7 +242,7 @@ export function place(s:State,kind:Build,p:P,a:number):Result{
   if(!Number.isFinite(a))return refused('Orientation invalide.');
   const ret=canPlace(s,kind,p);if(!ret.ok)return ret;
   pay(s,costs[kind]);s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100)});discover(s);
-  return accepted(({feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]);
+  return accepted(({etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]);
 }
 export function choose(s:State,c:'toit'|'treuil'):Result{
   if(atSea(s)||s.region!=='home'||(c!=='toit'&&c!=='treuil'))return refused('La voile reste au treuil du premier rivage.');
@@ -385,7 +385,7 @@ export function attack(s:State):Result{
   if(!e||dist(e,s.player)>2.7)return refused('Coup dans le vide.');
   if(wallBetween(s,s.player,e))return refused('Le mur intercepte le coup.');
   if(dist(e,s.player)>.7){const a=Math.atan2(e.x-s.player.x,e.z-s.player.z); if(Math.cos(a-s.player.a)<.12)return refused('Oriente-toi vers le Fend-Sel.');}
-  e.hp-=s.axe?23:9;
+  e.hp-=s.atelier?.lame?34:s.axe?23:9;
   if(e.hp<=0){s.enemy=null;s.bag.fibre+=2;return accepted('Le Fend-Sel se brise : +2 fibres.');}
   e.phase='fuite';e.timer=.65;e.spent=true;
   return accepted('Fend-Sel repoussé.');
@@ -464,7 +464,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   const leeward=away&&dist(s.shoal.lee,s.player)<s.shoal.lee.radius;
   const thermal=w.fire?14:(isWet(s.t)&&outside?(away?(leeward?-.68:-3.6):-3.1):
     isNight(s.t)&&outside?(away?(leeward?-.22:-1.6):-1.35):w.covered?2.8:.95);
-  s.player.temp=range(s.player.temp+dt*thermal,0,100);
+  s.player.temp=range(s.player.temp+dt*thermal*(thermal<0&&s.atelier?.cape ? .5 : 1),0,100);
   s.player.hp=range(s.player.hp+dt*(s.player.temp<=14?-2.8:w.fire?.6:0),0,100);
   if(!away){
     if(isNight(s.t)&&!s.enemySeen&&s.t%900>=707&&!s.dawn)initEnemy(s);
@@ -534,7 +534,7 @@ export function serialize(s:State):string{
   const delta=Object.fromEntries(s.nodes.filter(n=>n.left!==n.max).map(n=>[n.id,n.left]));
   const active=activeCable(s);
   const voyage=!!active||atSea(s)||s.region==='shoal'||s.shoalVisited||s.passage!=='large';
-  const core={version:active?CABLE_VERSION:voyage?VOYAGE_VERSION:VERSION,generator:GENERATOR,seed:s.seed,t:s.t,player:s.player,bag:s.bag,buildings:s.buildings,enemy:s.enemy,
+  const core={...(s.atelier?{atelier:s.atelier}:{}),version:active?CABLE_VERSION:voyage?VOYAGE_VERSION:VERSION,generator:GENERATOR,seed:s.seed,t:s.t,player:s.player,bag:s.bag,buildings:s.buildings,enemy:s.enemy,
     choice:s.choice,cargo:s.cargo,launchAt:s.launchAt,axe:s.axe,visits:s.visits,dawn:s.dawn,died:s.died,meal:s.meal,enemySeen:s.enemySeen,serial:s.serial,seen:s.seen,delta};
   if(!voyage)return JSON.stringify(core);
   const traveled={...core,voyage:{shoalGenerator:SHOAL_GENERATOR_VERSION,region:s.region,passage:s.passage,
@@ -578,7 +578,7 @@ export function restore(raw:string):State|null{
     const ids=new Set<string>();
     for(const b of j.buildings){
       const id=b?.id;
-      if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!['mur','feu','toit'].includes(b.kind)||!finite(b.a,-100,100)||!point(b,extended))return null;
+      if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!['mur','feu','toit','etabli'].includes(b.kind)||!finite(b.a,-100,100)||!point(b,extended))return null;
       if(extended&&worldHeight(j.seed,b.x,b.z)<.36)return null;
       ids.add(id);
     }
@@ -590,6 +590,13 @@ export function restore(raw:string):State|null{
     if(!Array.isArray(known)||known.length>4||known.some(id=>!reperes.includes(id))||new Set(known).size!==known.length)return null;
     const next:State={...s,seen:known,t:j.t,player:pl,bag:j.bag,buildings:j.buildings,enemy:e,choice:j.choice,cargo:j.cargo,launchAt:j.launchAt,
       axe:j.axe,visits:j.visits,dawn:j.dawn,died:j.died,meal:j.meal,enemySeen:j.enemySeen,serial:j.serial};
+    if(j.atelier!==undefined){
+      const a=j.atelier;
+      if(!record(a)||Object.keys(a).length!==5||
+        !['corde','planche'].every(k=>Number.isInteger(a[k])&&finite(a[k],0,99))||
+        !['pic','cape','lame'].every(k=>typeof a[k]==='boolean'))return null;
+      next.atelier=a as Workshop;
+    }
     if(extended){
       const v:unknown=j.voyage;
       if(!record(v)||v.shoalGenerator!==SHOAL_GENERATOR_VERSION||!navigationUnlocked(next)||pl.hp<=0||
@@ -612,4 +619,78 @@ export function restore(raw:string):State|null{
     }
     discover(next);return next;
   }catch{return null;}
+}
+
+
+type Workshop={corde:number;planche:number;pic:boolean;cape:boolean;lame:boolean};
+export function stock(s:State):Workshop{
+  return s.atelier??{corde:0,planche:0,pic:false,cape:false,lame:false};
+}
+type Material=Resource|'corde'|'planche';
+type Recipe={id:'axe'|'meal'|'soup'|'bandage'|keyof Workshop;name:string;effect:string;cost:Partial<Record<Material,number>>;bench?:boolean};
+export const recipes:Recipe[]=[
+  {id:'axe',name:'Hache de silex',cost:toolsCost,effect:'Coupe jusqu’à 3 bois par geste.'},
+  {id:'corde',name:'Corde tressée',cost:{fibre:2},effect:'Lie les outils et les vêtements.'},
+  {id:'planche',name:'Planche taillée',cost:{bois:2},effect:'Débite du bois avec la hache.'},
+  {id:'pic',name:'Pic de carrier',bench:true,cost:{planche:1,corde:1,pierre:3},effect:'Récolte jusqu’à 3 pierres par geste.'},
+  {id:'cape',name:'Cape doublée',bench:true,cost:{corde:2,fibre:2},effect:'Réduit de moitié le froid à terre.'},
+  {id:'lame',name:'Tranchant renforcé',bench:true,cost:{planche:1,corde:1,pierre:4},effect:'La hache inflige 34 dégâts au lieu de 23.'},
+  {id:'bandage',name:'Pansement',cost:{fibre:2,baies:1},effect:'Soigne immédiatement 25 points de vie.'},
+  {id:'soup',name:'Infusion chaude',cost:{baies:2,bois:1},effect:'Rend 40 de chaleur et 35 de souffle au feu.'},
+  {id:'meal',name:'Manger une baie',cost:{baies:1},effect:'Rend 22 de souffle et accélère sa récupération.'}
+];
+export function workshopNear(s:State){
+  return s.buildings.some(b=>b.kind==='etabli'&&dist(b,s.player)<=3.5);
+}
+export function recipeState(s:State,r:Recipe){
+  const a=stock(s),items={...s.bag,corde:a.corde,planche:a.planche};
+  const parts=(Object.keys(r.cost) as Material[]).filter(k=>r.cost[k]).map(k=>({key:k,have:items[k],need:r.cost[k]!}));
+  const id=r.id;
+  const why=atSea(s)?'Accoste d’abord':
+    (id==='axe'?s.axe:id==='pic'||id==='cape'||id==='lame'?a[id]:false)?'Équipé':
+    (id==='corde'||id==='planche')&&a[id]>=99?'Stock plein':
+    (id==='planche'||id==='lame')&&!s.axe?'Hache requise':
+    r.bench&&!workshopNear(s)?'Établi à proximité requis':
+    id==='bandage'&&s.player.hp>=100?'Vie pleine':
+    id==='soup'&&!warmth(s).fire?'Feu allumé requis':
+    id==='soup'&&s.player.temp>=100&&s.player.stamina>=100?'Déjà en forme':
+    parts.some(p=>p.have<p.need)?'Matériaux manquants':'';
+  return {why,parts};
+}
+export function assemble(s:State,id:string):Result{
+  const r=recipes.find(item=>item.id===id);
+  if(!r)return refused('Recette inconnue');
+  const {why,parts}=recipeState(s,r);
+  if(why)return refused(why);
+  if(id==='axe')return craft(s);
+  if(id==='meal')return eat(s);
+  const a=stock(s);
+  for(const {key,need} of parts){
+    if(key==='planche'||key==='corde')a[key]-=need;
+    else s.bag[key]-=need;
+  }
+  if(id==='bandage')s.player.hp=Math.min(100,s.player.hp+25);
+  else if(id==='soup'){
+    s.player.temp=Math.min(100,s.player.temp+40);
+    s.player.stamina=Math.min(100,s.player.stamina+35);
+  }else{
+    if(id==='corde'||id==='planche')a[id]++;
+    if(id==='lame'||id==='cape'||id==='pic')a[id]=true;
+    s.atelier=a;
+  }
+  return accepted(r.name+' · '+r.effect);
+}
+
+// Endpoints follow the local X axis of the rendered wall.
+export function joinWall(s:State,p:P,a:number):P{
+  let nearest=p,limit=.94;
+  for(const b of s.buildings)if(b.kind==='mur'){
+    for(const i of [-1,1])for(const j of [-1,1]){
+      const x=b.x+1.3*(i*Math.cos(b.a)+j*Math.cos(a));
+      const z=b.z+1.3*(i*Math.sin(b.a)+j*Math.sin(a));
+      const gap=dist(p,{x,z});
+      if(gap<limit&&dist(b,{x,z})>=1.7){nearest={x,z};limit=gap;}
+    }
+  }
+  return nearest;
 }

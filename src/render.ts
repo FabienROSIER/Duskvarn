@@ -498,6 +498,20 @@ function roof() {
   }
   return [c.geometry(),skin.geometry()] as const;
 }
+function bench(){
+  const c=new Clay();
+  for(const x of [-.78,.78])for(const z of [-.33,.33]){
+    c.shape(cube,0x714939,x,.44,z,.17,1.08,.17);
+    c.shape(cube,0x306767,x,.78,z,.19,.15,.19);
+  }
+  for(const z of [-.36,0,.36])c.shape(cube,0xb67a48,0,1,z,2.1,.14,.34);
+  c.shape(cube,0x78492d,0,.29,0,1.75,.12,.65);
+  for(let i=0;i<4;i++)c.shape(cube,0xd49961,.41,1.13+i*.08,.04,.89,.075,.29,0,i*.09);
+  for(const y of [1.12,1.21,1.3])c.shape(post,0xe6b660,-.65,y,.15,.42,.09,.42);
+  c.beam(v3(-.26,1.13,.37),v3(.04,1.13,-.25),.055,0x684431);
+  c.shape(cube,0x516575,.04,1.17,-.25,.38,.18,.16,0,-.43);
+  return c.geometry();
+}
 function wall() {
   const c=new Clay();
   for(let i=0;i<8;i++){
@@ -956,12 +970,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   stage.add(playerShadow,enemyShadow,fireShadow);
   const rain=rainMesh(), sparks=sparkMesh();stage.add(rain.obj,sparks.obj);
   const foliage={trunk:knot(),crown:leaf(),stump:stump(),logs:dryWood(),rocks:shalePile(),reeds:fibre(),berry:berry()};
-  const covers=roof(), fencing=wall(), base=hearth(), flame=flameMesh();
+  const table=bench(),covers=roof(), fencing=wall(), base=hearth(), flame=flameMesh();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
   const shoalModels={basalt:basaltSliver(),bent:bentTuft(),basket:basketGeometry()};
   const ground={grass:bladeTuft(),shingle:beachShard()};
-  const shared=new Set([disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
+  const shared=new Set([table,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
   const previewMat=ghostMat.clone(), signalMat=glintMat.clone();
   const preview=new T.Group();stage.add(preview);preview.visible=false;
   const ringGeo=new T.RingGeometry(.96,1.018,24,1);ringGeo.rotateX(-PI/2);
@@ -969,8 +983,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const goodLine=mesh(ringGeo,signalMat),badLine=mesh(crossGeo,signalMat);
   goodLine.position.y=.075;badLine.position.y=.076;badLine.rotation.y=PI/4;
   const ghostMark=new T.Group();ghostMark.add(goodLine,badLine);preview.add(ghostMark);
-  const ghosts:Record<Kind,T.Group>={feu:new T.Group(),mur:new T.Group(),toit:new T.Group()};
+  const ghosts:Record<Kind,T.Group>={etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),toit:new T.Group()};
   ghosts.feu.add(mesh(base,previewMat),mesh(flame,previewMat));
+  ghosts.etabli.add(mesh(table,previewMat));
   ghosts.mur.add(mesh(fencing,previewMat));
   for(const p of covers)ghosts.toit.add(mesh(p,previewMat));
   for(const g of Object.values(ghosts)) {g.visible=false;g.renderOrder=5;preview.add(g);}
@@ -1146,13 +1161,14 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(!o||o.b.kind!==b.kind){
         if(o)stage.remove(o.root);
         const root=new T.Group();stage.add(root);o={b,root};structures.set(b.id,o);
+        if(b.kind==='etabli')root.add(mesh(table));
         if(b.kind==='mur')root.add(mesh(fencing));
         if(b.kind==='toit'){o.roof=mesh(covers[1]);root.add(mesh(covers[0]),o.roof);}
         if(b.kind==='feu'){o.fire=mesh(flame,lampMat);root.add(mesh(base),o.fire);}
       }
       o.b=b;
       const y=worldHeight(s.seed,b.x,b.z);
-      o.root.position.set(b.x,y,b.z);o.root.rotation.y=b.a;
+      o.root.position.set(b.x,y,b.z);o.root.rotation.y=b.kind==='mur'?-b.a:b.a;
       if(o.roof)o.roof.material=dist(s.player,b)<1.70&&s.cameraMode!=='construction'?roofVeil:masonry;
       if(o.fire){
         const burns=!wetNow||dist(s.shelter,b)<1.85||s.buildings.some(c=>c.kind==='toit'&&dist(c,b)<2.65);
@@ -1203,7 +1219,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const g=ghost;preview.visible=!!g;
     if(!g)return;
     const {x,z}=g.p;
-    preview.position.set(x,Math.max(.06,worldHeight(s.seed,x,z))+.028,z);preview.rotation.y=g.a;
+    preview.position.set(x,Math.max(.06,worldHeight(s.seed,x,z))+.028,z);preview.rotation.y=g.kind==='mur'?-g.a:g.a;
     previewMat.color.setHex(g.valid?0x58d9a8:0xe37c6c);signalMat.color.setHex(g.valid?0xa2f9cf:0xffa08b);
     goodLine.visible=g.valid;badLine.visible=!g.valid;
     ghostMark.scale.set(g.kind==='mur'?1.48:g.kind==='toit'?1.81:.86,1,g.kind==='mur'?.53:g.kind==='toit'?1.34:.86);

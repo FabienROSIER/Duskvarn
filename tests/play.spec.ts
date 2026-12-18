@@ -37,7 +37,10 @@ test('tactile portrait : récolte, fabrication et vraie pose sauvegardée',async
   for(let i=0;i<8;i++){const a=i*Math.PI/4,p={x:Math.round(s.player.x+Math.sin(a)*2.8),z:Math.round(s.player.z+Math.cos(a)*2.8)};if(canPlace(s,'feu',p).ok){s.player.a=a;break;}}
   await fixture(page,s);await resume(page);
   await page.locator('#gather').tap();await expect(page.locator('#inventory')).toContainText('Bois 9');
-  await page.locator('#craft').tap();await expect(page.locator('#inventory')).toContainText('Hache');
+  await page.locator('#craft').tap();
+  await page.locator('[data-recipe="axe"]').tap();
+  await page.locator('#close-book').tap();
+  await expect(page.locator('#inventory')).toContainText('Hache');
   await page.locator('#build').tap();await expect(page.locator('#build-panel')).toBeVisible();
   await page.locator('#rotate').tap();await page.locator('#place').tap();
   await expect(page.locator('#build-panel')).toBeHidden();
