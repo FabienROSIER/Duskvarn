@@ -19,6 +19,7 @@ export type State={
 };
 const VERSION=1, GENERATOR=WORLD_GENERATOR_VERSION;
 export const INITIAL_TIME=498;
+export const WINCH_SECONDS=12;
 export const costs:Record<Build,Bag>={feu:{bois:3,pierre:3,fibre:0,baies:0},mur:{bois:3,pierre:0,fibre:1,baies:0},toit:{bois:4,pierre:0,fibre:3,baies:0}};
 export const toolsCost:Bag={bois:2,pierre:2,fibre:1,baies:0};
 const resources=['bois','pierre','fibre','baies'] as const;
@@ -206,7 +207,7 @@ export function step(s:State,dt:number,dir:P,sprint=false){
   const wasDay=Math.floor(s.t/900);
   s.t+=dt;
   if(Math.floor(s.t/900)>wasDay){s.dawn=true;s.condition='Tu as tenu jusqu’à l’aube. La grève te rend le jour.';}
-  if(s.cargo==='enRoute'&&s.t-s.launchAt>=12){s.cargo='livre';s.condition='La caisse du treuil a touché le quai.';}
+  if(s.cargo==='enRoute'&&s.t-s.launchAt>=WINCH_SECONDS){s.cargo='livre';s.condition='La caisse du treuil a touché le quai.';}
   s.hit=Math.max(0,(s.hit??0)-dt);s.fight=Math.max(0,s.fight-dt);s.meal=Math.max(0,s.meal-dt);
   const length=Math.hypot(dir.x,dir.z);
   const running=length>.1&&sprint&&s.player.stamina>10;
@@ -233,8 +234,13 @@ export function step(s:State,dt:number,dir:P,sprint=false){
     s.died++;s.enemy=null;s.condition='Tu reprends connaissance. Ton abri et tes découvertes sont intacts.';
   }
 }
+function winchETA(s:State){return Math.max(1,Math.ceil(WINCH_SECONDS-(s.t-s.launchAt)));}
 export function context(s:State):string{
-  if(dist(s.player,s.rack)<4.4){if(s.cargo==='livre')return 'Ouvrir la caisse du quai';if(!s.choice)return 'Choisir quoi faire de la voile';}
+  if(dist(s.player,s.rack)<4.4){
+    if(s.cargo==='livre')return 'Ouvrir la caisse du quai';
+    if(s.cargo==='enRoute')return 'Treuil · arrivée dans '+winchETA(s)+' s';
+    if(!s.choice)return 'Choisir quoi faire de la voile';
+  }
   if(dist(s.player,s.ruins)<3.3&&!s.visits.ruins)return 'Lire la stèle brisée';
   const n=reach(s);
   return n?({bois:s.axe?'Couper le bois':'Ramasser du bois',pierre:'Ramasser des pierres',fibre:'Cueillir des fibres',baies:'Cueillir des baies'})[n.kind]:'Explore le littoral et les sous-bois.';
@@ -242,6 +248,7 @@ export function context(s:State):string{
 export function act(s:State):Result|'voile'{
   if(dist(s.player,s.rack)<4.4){
     if(s.cargo==='livre')return useCargo(s);
+    if(s.cargo==='enRoute')return refused('Caisse en route · encore '+winchETA(s)+' s.');
     if(!s.choice)return 'voile';
   }
   if(dist(s.player,s.ruins)<3.3&&!s.visits.ruins){
@@ -252,10 +259,16 @@ export function act(s:State):Result|'voile'{
 }
 export function objective(s:State){
   if(s.dawn)return !s.visits.ruins?'Première aube · explore les ruines au nord':s.cargo==='livre'?'Première aube · récupère la caisse au quai':'Première aube · tu as survécu';
-  if(isNight(s.t))return 'Tiens jusqu’à l’aube';
+  if(isNight(s.t)){
+    const seconds=Math.max(1,Math.ceil(900-(s.t%900)));
+    const duration=seconds>=60?Math.floor(seconds/60)+' min '+String(seconds%60).padStart(2,'0')+' s':seconds+' s';
+    return 'Tiens jusqu’à l’aube · '+duration;
+  }
   if(!s.axe){const missing=resources.filter(k=>s.bag[k]<toolsCost[k]);
     return 'Fabrique une hache · '+(missing.length?'manque '+missing.map(k=>(toolsCost[k]-s.bag[k])+' '+names[k]).join(', '):'les matériaux sont prêts');}
   if(!s.choice)return 'Suis la côte à l’est · la voile de l’épave';
+  if(s.cargo==='enRoute'&&dist(s.player,s.rack)<11)return 'Caisse en route · '+winchETA(s)+' s';
+  if(s.cargo==='livre')return 'Récupère la caisse au quai';
   if(!s.buildings.some(b=>b.kind==='feu'))return 'Bâtis un foyer · 3 bois, 3 pierre';
   if(!s.buildings.some(b=>b.kind==='toit'))return 'Prépare un toit ou gagne le refuge sous roche';
   return 'L’abri est prêt · explore ou prends des réserves';

@@ -48,6 +48,7 @@
   <div class="messages">
     <p id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="hint"></p>
+    <button id="watch" type="button" aria-keyshortcuts="T" aria-pressed="false" hidden>Veiller près du feu</button>
   </div>
 
   <div id="joystick" role="group" aria-label="Manche de déplacement tactile"><i id="knob"></i></div>
@@ -118,6 +119,13 @@
         <button id="mute" class="mute" type="button">Son activé</button>
       </div>
       <p id="pause-feedback" class="modal-feedback" role="status" hidden></p>
+      <details class="keys mix-panel" id="sound-settings">
+        <summary>Volumes</summary>
+        <label for="mix-ambience"><span>Ambiance</span><input id="mix-ambience" type="range" min="0" max="100" step="1" value="70"><output id="mix-ambience-value" for="mix-ambience"></output></label>
+        <label for="mix-effects"><span>Effets</span><input id="mix-effects" type="range" min="0" max="100" step="1" value="80"><output id="mix-effects-value" for="mix-effects"></output></label>
+        <label for="mix-music"><span>Musique</span><input id="mix-music" type="range" min="0" max="100" step="1" value="32"><output id="mix-music-value" for="mix-music"></output></label>
+        <p>Les réglages s’appliquent quand tu reprends la partie.</p>
+      </details>
       <details class="keys"><summary>Commandes de jeu</summary>
         <p><b>Clavier :</b> ZQSD / WASD pour marcher ; E pour agir ; Espace pour frapper ; F pour fabriquer ; B pour bâtir ; R pour pivoter ; Échap pour fermer ou mettre en pause.</p>
         <p><b>Tactile :</b> le manche dirige le personnage. Les boutons d’action et de caméra restent à portée de pouce.</p>

@@ -1,26 +1,89 @@
-/** Les sons sont synthétisés : aucune piste téléchargée, aucun média en lecture automatique. */
+import {DEFAULT_MIX,type Mix} from './settings.ts';
+/** Synthèse originale du jeu : aucun thème, enregistrement ou échantillon tiers. */
 export type SoundId = 'outil'|'silex'|'bois'|'poser'|'caisse'|'signal'|'frappe'|'erreur'|'aube';
-export type AcousticFrame = {wet:boolean;night:boolean;paused:boolean;shore:number};
+export type AcousticFrame = {wet:boolean;night:boolean;paused:boolean;shore:number;warmShelter?:boolean;danger?:boolean};
+export type ScoreMood='exploration'|'refuge'|'tension';
+type Note={at:number;pitch:number;duration:number;strength:number};
+const scoreRoots:Record<ScoreMood,readonly number[]>={
+  exploration:[50,48,45,43,50,53,48,52],refuge:[55,57,53,55,60,57,53,55],tension:[38,45,36,39,41,38,44,40],
+};
+/** Quintes ouvertes et espacées. Au danger, des demi-tons sans cadence martiale. */
+export function scorePhrase(mood:ScoreMood,number:number){
+  const i=number>>>0;
+  let noise=Math.imul(i+19,0x45d9f3b)>>>0;
+  const rand=()=>{noise^=noise<<13;noise^=noise>>>17;noise^=noise<<5;return (noise>>>0)/4294967296;};
+  const root=scoreRoots[mood][i%scoreRoots[mood].length],notes:Note[]=[];
+  const note=(at:number,pitch:number,duration:number,strength:number)=>notes.push({at,pitch,duration,strength});
+  if(mood==='refuge'){
+    note(0,root,3.8,.027);note(.7+rand()*.45,root+7,2.4,.026);
+    note(2.4+rand()*.55,root+[14,12,16,19][i%4],1.85,.017);
+    if(rand()>.26)note(5.3+rand()*1.7,root+[7,9,12][i%3],2.65,.018);
+    return {notes,length:11.4+rand()*3.8};
+  }
+  if(mood==='tension'){
+    note(0,root,4.35,.034);note(1.6+rand()*.45,root+[6,1,7,13][i%4],3.55,.023);
+    if(rand()>.14)note(6.1+rand()*1.2,root+(i%2===0?13:1),2.6,.019);
+    return {notes,length:10.4+rand()*3.75};
+  }
+  note(0,root,4.8,.023);note(2+rand()*.65,root+(i%3===0?19:12),2.15,.016);
+  if(rand()>.38)note(6.2+rand()*2.2,root+(i%2===0?7:14),3,.014);
+  return {notes,length:14+rand()*4.6};
+}
 type Voice={source:AudioScheduledSourceNode;nodes:AudioNode[]};
+type ScoreVoice=Voice&{envelope:AudioParam;starts:number};
 const SILENCE=.00001;
 const unit=(x:number)=>Number.isFinite(x)?Math.max(0,Math.min(1,x)):0;
 
 export function createSoundscape(){
   let ctx:AudioContext|undefined,bus:GainNode|undefined;
+  const levels:Mix={...DEFAULT_MIX};
+  const channels:Partial<Record<keyof Mix,GainNode>>={};
   let wind:GainNode|undefined,breakers:GainNode|undefined,rain:GainNode|undefined;
   let swell:BiquadFilterNode|undefined;
   let grain:AudioBuffer|undefined,air:AudioBufferSourceNode|undefined;
   let lastFrame:AcousticFrame={paused:true,wet:false,night:false,shore:0};
   let muted=false,disposed=false,open=false,age=0,modAt=-10;
   let cleanup:AudioNode[]=[];
-  const voices=new Set<Voice>(), cooldown=new Map<SoundId,number>();
+  const voices=new Set<Voice>(), cooldown=new Map<SoundId,number>(),scoreVoices=new Set<ScoreVoice>();
+  let mood:ScoreMood|null=null, waitingMood:ScoreMood|null=null, waitingSince=0;
+  let phrase=0, events:Note[]=[], eventIndex=0, phraseStart=0, nextPhrase=0, checkedMusic=-1;
   const hidden=()=>typeof document!=='undefined'&&document.hidden;
 
   function stopVoices(){
     for(const v of voices){try{v.source.stop();}catch{}}
     voices.clear();cooldown.clear();
   }
-  function audible(){return !!ctx&&!disposed&&!muted&&!lastFrame.paused&&!hidden();}
+  function clearScore(fade=false){
+    const t=ctx?.currentTime??0;
+    for(const v of scoreVoices){
+      try{
+        if(fade&&v.starts<=t){
+          const p=v.envelope;
+          if(typeof p.cancelAndHoldAtTime==='function')p.cancelAndHoldAtTime(t);
+          else {const current=p.value;p.cancelScheduledValues(t);p.setValueAtTime(current,t);}
+          p.setTargetAtTime(SILENCE,t,.065);v.source.stop(t+.29);
+        }else v.source.stop();
+      }catch{}
+    }
+    if(!fade)scoreVoices.clear();
+    events=[];eventIndex=0;mood=null;waitingMood=null;checkedMusic=-1;
+  }
+  function audible(){
+    return !!ctx&&!disposed&&!muted&&!lastFrame.paused&&!hidden()&&(levels.ambience>0||levels.effects>0||levels.music>0);
+  }
+  function setLevels(values:Partial<Mix>){
+    if(disposed)return;
+    for(const key of ['ambience','effects','music'] as const){
+      const v=values[key];if(typeof v!=='number'||!Number.isFinite(v))continue;
+      const next=unit(v);if(next===levels[key])continue;
+      levels[key]=next;
+      const p=channels[key]?.gain;
+      if(p&&ctx){const t=ctx.currentTime;p.cancelScheduledValues(t);p.setTargetAtTime(next,t,.033);}
+      if(next===0&&key==='music')clearScore(true);
+      if(next===0&&key==='effects')stopVoices();
+    }
+    sync();
+  }
   function sync(force=false){
     if(!ctx||!bus||disposed)return;
     const okay=audible();
@@ -30,7 +93,7 @@ export function createSoundscape(){
     bus.gain.cancelScheduledValues(now);
     if(!okay){
       bus.gain.setValueAtTime(0,now);
-      stopVoices();
+      stopVoices();clearScore();
       if(c.state!=='closed')void c.suspend().catch(()=>{});
       return;
     }
@@ -49,6 +112,10 @@ export function createSoundscape(){
     try{
       const c=new AC({latencyHint:'interactive'});ctx=c;
       bus=c.createGain();bus.gain.value=0;bus.connect(c.destination);
+      for(const key of ['ambience','effects','music'] as const){
+        const lane=c.createGain();lane.gain.value=levels[key];lane.connect(bus);channels[key]=lane;
+        cleanup.push(lane);
+      }
       // Quatre secondes de bruit à faible fréquence d'échantillonnage, partagé par toute la scène.
       const rate=16000;
       grain=c.createBuffer(1,rate*4,rate);
@@ -64,23 +131,61 @@ export function createSoundscape(){
       const branch=(type:BiquadFilterType,f:number,Q:number)=>{
         const filter=c.createBiquadFilter();filter.type=type;filter.frequency.value=f;filter.Q.value=Q;
         const g=c.createGain();g.gain.value=0;
-        air!.connect(filter);filter.connect(g);g.connect(bus!);
+        air!.connect(filter);filter.connect(g);g.connect(channels.ambience!);
         cleanup.push(filter,g);return {g,filter};
       };
       wind=branch('lowpass',320,.52).g;
       const coast=branch('bandpass',820,.73);breakers=coast.g;swell=coast.filter;
       rain=branch('highpass',2100,.56).g;
-      air.start();sync(true);
+      air.start();void c.resume().catch(()=>{});sync(true);
     }catch{if(ctx){void ctx.close().catch(()=>{});ctx=undefined;}open=false;}
   }
+  function musicVoice(note:Note,starts:number,style:ScoreMood){
+    const c=ctx!,o=c.createOscillator(),v=c.createGain(),p=v.gain;
+    const end=starts+note.duration,hz=440*Math.pow(2,(note.pitch-69)/12);
+    o.type=style==='tension'?'triangle':'sine';
+    o.frequency.setValueAtTime(hz,starts);
+    if(style==='tension')o.frequency.linearRampToValueAtTime(hz*.985,end);
+    p.value=0;p.setValueAtTime(SILENCE,starts);
+    p.linearRampToValueAtTime(note.strength,starts+(style==='refuge'?.39:.87));
+    p.exponentialRampToValueAtTime(SILENCE,end);
+    const voice:ScoreVoice={source:o,nodes:[v],envelope:p,starts};
+    o.connect(v);v.connect(channels.music!);scoreVoices.add(voice);
+    o.onended=()=>{scoreVoices.delete(voice);o.disconnect();v.disconnect();};
+    o.start(starts);o.stop(end+.012);
+  }
+  function cueScore(t:number,frame:AcousticFrame){
+    if(levels.music===0||!channels.music)return;
+    const desired:ScoreMood=(frame.danger??(frame.night&&!frame.warmShelter))?'tension':frame.warmShelter?'refuge':'exploration';
+    if(waitingMood!==desired){waitingMood=desired;waitingSince=t;}
+    if(mood!==desired&&(mood===null||desired==='tension'||t-waitingSince>(mood==='tension'?2.4:1.15))){
+      clearScore(true);mood=waitingMood=desired;waitingSince=t;
+      nextPhrase=t+(desired==='tension'?.18:.55);
+    }
+    if(!mood||t-checkedMusic<.125)return;
+    checkedMusic=t;
+    const lookahead=t+.28;
+    if(nextPhrase<=lookahead){
+      const result=scorePhrase(mood,phrase++);
+      events=result.notes;eventIndex=0;phraseStart=Math.max(nextPhrase,t+.02);nextPhrase=phraseStart+result.length;
+    }
+    while(eventIndex<events.length&&phraseStart+events[eventIndex].at<=lookahead){
+      const event=events[eventIndex++], starts=phraseStart+event.at;
+      if(scoreVoices.size<6&&starts>=t-.28)musicVoice(event,Math.max(t+.012,starts),mood);
+    }
+  }
   function update(frame:AcousticFrame,dt:number){
-    const was=lastFrame;
-    lastFrame={...frame,shore:unit(frame.shore)};sync();
-    if(!ctx||!audible()||!wind||!breakers||!rain||!swell)return;
+    const shore=unit(frame.shore);
+    const weatherChange=lastFrame.night!==frame.night||lastFrame.wet!==frame.wet||Math.abs(lastFrame.shore-shore)>=.10;
+    lastFrame.wet=frame.wet;lastFrame.night=frame.night;lastFrame.paused=frame.paused;lastFrame.shore=shore;
+    sync();
+    if(!ctx||ctx.state!=='running'||!audible()||!wind||!breakers||!rain||!swell)return;
+    const t=ctx.currentTime;
+    cueScore(t,frame);
+    if(levels.ambience===0)return;
     age+=Math.max(0,Math.min(.25,Number.isFinite(dt)?dt:0));
-    if(age-modAt<.15&&frame.night===was.night&&frame.wet===was.wet&&Math.abs(lastFrame.shore-was.shore)<.10)return;
+    if(age-modAt<.15&&!weatherChange)return;
     modAt=age;
-    const t=ctx.currentTime,shore=lastFrame.shore;
     // Deux houles aux périodes inégales, pour que la côte ne respire pas comme un métronome.
     const tide=.50+.32*Math.sin(age*.78)+.18*Math.sin(age*1.11+.9);
     const gust=.61+.23*Math.sin(age*.29+.4)+.16*Math.sin(age*.48);
@@ -107,17 +212,17 @@ export function createSoundscape(){
     v.gain.setValueAtTime(SILENCE,start);
     v.gain.linearRampToValueAtTime(level,start+Math.min(.013,duration*.15));
     v.gain.exponentialRampToValueAtTime(SILENCE,stop);
-    o.connect(v);v.connect(bus!);track(o,[v],start,stop);
+    o.connect(v);v.connect(channels.effects!);track(o,[v],start,stop);
   }
   function rustle(center:number,Q:number,when:number,duration:number,level:number){
     const c=ctx!,o=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain(),start=c.currentTime+when,stop=start+duration;
     o.buffer=grain!;f.type='bandpass';f.frequency.value=center;f.Q.value=Q;
     v.gain.setValueAtTime(SILENCE,start);v.gain.linearRampToValueAtTime(level,start+.009);
     v.gain.exponentialRampToValueAtTime(SILENCE,stop);
-    o.connect(f);f.connect(v);v.connect(bus!);track(o,[f,v],start,stop,(age*.31)%3.5);
+    o.connect(f);f.connect(v);v.connect(channels.effects!);track(o,[f,v],start,stop,(age*.31)%3.5);
   }
   function play(id:SoundId){
-    if(!ctx||!grain||!audible()||ctx.state!=='running')return;
+    if(!ctx||!grain||levels.effects===0||!audible()||ctx.state!=='running')return;
     const now=ctx.currentTime;
     const gap=id==='signal'?.8:id==='aube'?2:id==='erreur'?.30:.085;
     if(now-(cooldown.get(id)??-10)<gap||voices.size>16)return;
@@ -148,12 +253,12 @@ export function createSoundscape(){
   const visibility=()=>sync();
   if(typeof document!=='undefined')document.addEventListener('visibilitychange',visibility);
   return {
-    unlock,update,play,
+    unlock,update,play,setLevels,getLevels:()=>({...levels}),
     setMuted(m:boolean){muted=m;sync();},
     dispose(){
       if(disposed)return;disposed=true;
       if(typeof document!=='undefined')document.removeEventListener('visibilitychange',visibility);
-      stopVoices();try{air?.stop();}catch{}
+      stopVoices();clearScore();try{air?.stop();}catch{}
       air?.disconnect();for(const n of cleanup)n.disconnect();cleanup=[];
       bus?.disconnect();if(ctx&&ctx.state!=='closed')void ctx.close().catch(()=>{});
       ctx=undefined;grain=undefined;

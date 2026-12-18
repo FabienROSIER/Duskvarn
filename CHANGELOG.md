@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.3 · La veille
+- Au crépuscule ou de nuit, veille sous un vrai abri près d’un feu : le temps passe quatre fois plus vite, sans sauter les événements. La veille rend la main au moindre danger ou à l’aube.
+- Le treuil indique l’heure d’arrivée de sa caisse et ne crédite les ressources qu’à l’ouverture. Le toit reste perceptible sous l’abri ; pluie, froid et aube sont plus faciles à suivre.
+- Mélodies originales selon le lieu et la tension, avec réglages indépendants pour musique, bruitages et ambiance. La pause garde le focus sur ses propres commandes.
+
 ## 0.1.2 · Le large
 - Écran titre : vue 3D de la vraie île générée, mise à jour par la graine, sans ralentir la prise en main. Si WebGL ne dessine pas cet aperçu, le contour réel du littoral reste visible.
 - Caps du HUD indépendants des polices de l’appareil : flèches vectorielles pour les huit directions et texte accessible.
