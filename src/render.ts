@@ -37,8 +37,10 @@ function ink(n: RGB) {
 const ground = new T.MeshStandardMaterial({ vertexColors: true, roughness: .97 });
 const masonry = new T.MeshStandardMaterial({ vertexColors: true, roughness: .93, flatShading: true });
 const grassMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, side: T.DoubleSide });
-function brushWind(base: T.MeshStandardMaterial, height: number, swing: number) {
+function brushWind(base: T.MeshStandardMaterial, height: number, swing: number, canopy?: 'samples'|'hash') {
   const material=base.clone(), clock={ value:0 }, breeze={ value:0 };
+  material.alphaToCoverage=canopy==='samples';
+  material.alphaHash=canopy==='hash';
   material.onBeforeCompile=shader=>{
     shader.uniforms.brushClock=clock;shader.uniforms.brushBreeze=breeze;
     shader.vertexShader=`uniform float brushClock; uniform float brushBreeze;\n${shader.vertexShader}`;
@@ -51,8 +53,17 @@ function brushWind(base: T.MeshStandardMaterial, height: number, swing: number) 
         transformed.x += sway * bend * bend * brushBreeze * ${swing.toFixed(3)};
         transformed.z -= sway * bend * bend * brushBreeze * ${(.37*swing).toFixed(3)};
       #endif`);
+    if(canopy){
+      shader.vertexShader=`attribute float crownCoverage; varying float vCrownCoverage;\n${shader.vertexShader}`
+        .replace('#include <project_vertex>', 'vCrownCoverage = crownCoverage;\n#include <project_vertex>');
+      shader.fragmentShader=`varying float vCrownCoverage;\n${shader.fragmentShader}`
+        .replace('#include <alphahash_fragment>', `diffuseColor.a *= vCrownCoverage;
+          #ifdef USE_ALPHAHASH
+            if (vCrownCoverage < .999 && diffuseColor.a < getAlphaHashThreshold(vPosition)) discard;
+          #endif`);
+    }
   };
-  material.customProgramCacheKey=()=>`brush:${height}:${swing}`;
+  material.customProgramCacheKey=()=>`brush:${height}:${swing}:${canopy??'none'}`;
   return { material,clock,breeze };
 }
 const lampMat = new T.MeshBasicMaterial({ vertexColors: true });
@@ -654,7 +665,7 @@ function decorate(s: State,paths:[Point,Point][], turf:T.Material) {
   return out;
 }
 type NodeShape={ x:number; z:number; y:number; scale:number; angle:number; id:string; decor:boolean };
-type Slot={ shapes:NodeShape[]; alive:T.InstancedMesh; spent?:T.InstancedMesh; crown?:T.InstancedMesh; flags:Uint8Array };
+type Slot={ shapes:NodeShape[]; alive:T.InstancedMesh; spent?:T.InstancedMesh; crown?:T.InstancedMesh; coverage?:T.InstancedBufferAttribute; flags:Uint8Array };
 function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{trunk:T.BufferGeometry,crown:T.BufferGeometry,stump:T.BufferGeometry,logs:T.BufferGeometry,rocks:T.BufferGeometry,reeds:T.BufferGeometry,berry:T.BufferGeometry}) {
   const slots:Slot[]=[];
   const specs=[
@@ -682,7 +693,11 @@ function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{t
     if(!shapes.length)continue;
     const alive=new T.InstancedMesh(def.alive,masonry,shapes.length);
     const spent=def.spent ?new T.InstancedMesh(def.spent,masonry,shapes.length):undefined;
-    const crown=def.crown?new T.InstancedMesh(def.crown,leafMaterial,shapes.length):undefined;
+    // The instance attribute belongs to this seed's mesh, rather than the reusable crown template.
+    const crownGeometry=def.crown?.clone();
+    const coverage=crownGeometry?new T.InstancedBufferAttribute(new Float32Array(shapes.length).fill(1),1).setUsage(T.DynamicDrawUsage):undefined;
+    if(crownGeometry&&coverage)crownGeometry.setAttribute('crownCoverage',coverage);
+    const crown=crownGeometry?new T.InstancedMesh(crownGeometry,leafMaterial,shapes.length):undefined;
     for(let i=0;i<shapes.length;i++){
       const n=shapes[i],m=placeMatrix(n.x,n.y,n.z,n.angle,n.scale);
       const tint=new T.Color().setRGB(.83+hash(i,56,seed)*.17,.85+hash(i,14,seed)*.15,.84+hash(i,81,seed)*.15);
@@ -692,29 +707,48 @@ function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{t
     for(const inst of [alive,spent,crown])if(inst){
       inst.instanceMatrix.setUsage(T.DynamicDrawUsage);inst.computeBoundingSphere();
     }
-    slots.push({shapes,alive,spent,crown,flags:new Uint8Array(shapes.length)});
+    slots.push({shapes,alive,spent,crown,coverage,flags:new Uint8Array(shapes.length)});
   }
   return slots;
 }
-function syncSlots(slots:Slot[], s:State, a:number, pitch:number){
+function syncSlots(slots:Slot[], s:State, p:Point, a:number, pitch:number, dt:number, spatialOnly:boolean){
   const nodes=new Map(s.nodes.map(n=>[n.id,n.left]));
   const sn=Math.sin(a), cs=Math.cos(a), slope=Math.sin(pitch), up=Math.cos(pitch);
-  const p=s.player,h=heightAt(s.seed,p.x,p.z);
-  for(const {shapes,alive,spent,crown,flags} of slots){
-    let changed=false;
+  const h=worldHeight(s.seed,p.x,p.z);
+  const reveal=1-Math.exp(-dt*10), conceal=1-Math.exp(-dt*18);
+  for(const {shapes,alive,spent,crown,coverage,flags} of slots){
+    let changed=false, recoloured=false;
     for(let i=0;i<shapes.length;i++){
-      const n=shapes[i],taken=!n.decor&&!(nodes.get(n.id)!>0), dx=n.x-p.x,dz=n.z-p.z;
-      const depth=dx*sn+dz*cs, lateral=dx*cs-dz*sn;
-      const project=(n.y+3.9*n.scale-h-1.12)*up - depth*slope;
-      const clear=!!crown&&depth>.85&&depth<9.5&&Math.abs(lateral)<1.9*n.scale+.72&&Math.abs(project)<1.62;
-      const flag=1+Number(taken)+2*Number(clear);
-      if(flags[i]===flag) continue;
-      flags[i]=flag; changed=true;
-      alive.setMatrixAt(i,placeMatrix(n.x,n.y,n.z,n.angle,n.scale,taken));
-      spent?.setMatrixAt(i,placeMatrix(n.x,n.y,n.z,n.angle,n.scale,!taken));
-      crown?.setMatrixAt(i,placeMatrix(n.x,n.y,n.z,n.angle,n.scale,clear||taken));
+      const n=shapes[i],taken=!n.decor&&!(nodes.get(n.id)!>0), flag=taken?2:1;
+      if(flags[i]!==flag){
+        flags[i]=flag;changed=true;
+        alive.setMatrixAt(i,placeMatrix(n.x,n.y,n.z,n.angle,n.scale,taken));
+        spent?.setMatrixAt(i,placeMatrix(n.x,n.y,n.z,n.angle,n.scale,!taken));
+        crown?.setMatrixAt(i,placeMatrix(n.x,n.y,n.z,n.angle,n.scale,taken));
+      }
+      if(!coverage)continue;
+      let target=1;
+      if(!taken){
+        const dx=n.x-p.x,dz=n.z-p.z,depth=dx*sn+dz*cs;
+        if(depth>.22&&depth<10.25){
+          const lateral=Math.abs(dx*cs-dz*sn), edge=2*n.scale+.98;
+          const vertical=Math.abs((n.y+3.9*n.scale-h-1.12)*up-depth*slope);
+          const amount=fade(.22,1.43,depth)*(1-fade(7.5,10.25,depth))
+            *(1-fade(.88*n.scale+.62,edge,lateral))*(1-fade(.84,2.24,vertical));
+          target=1-.92*amount;
+        }
+      }
+      // A low frame rate must not restore a solid crown in one tick. Reduced motion uses only spatial falloff.
+      const previous=coverage.getX(i), delta=target-previous;
+      if(Math.abs(delta)<1/510)continue;
+      const f=delta<0?conceal:reveal;
+      const step=Math.sign(delta)*Math.min(Math.abs(delta),.225,Math.max(1/255,Math.abs(delta)*f));
+      const next=Math.round((spatialOnly||taken?target:previous+step)*255)/255;
+      if(Math.abs(next-previous)<1/510)continue;
+      coverage.setX(i,next);recoloured=true;
     }
     if(changed)for(const inst of [alive,spent,crown])if(inst)inst.instanceMatrix.needsUpdate=true;
+    if(recoloured&&coverage)coverage.needsUpdate=true;
   }
 }
 function contactTexture(){
@@ -762,7 +796,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   stage.add(sun,fill,lantern);
   const {sea,mat:seaMat}=makeSea();stage.add(sea);
   for(const ob of [sea,sun,fill])ob.layers.enable(titleLayer);
-  const windGrass=brushWind(grassMat,.50,.16), windCrown=brushWind(masonry,4.90,.27);
+  const gl=renderer.getContext();
+  const windGrass=brushWind(grassMat,.50,.16), windCrown=brushWind(masonry,4.90,.27,gl.getParameter(gl.SAMPLES)>1?'samples':'hash');
   const groundShadows=contactTexture(), disk=contactPlane();
   const shadowMat=new T.MeshBasicMaterial({map:groundShadows,color:0x18272b,transparent:true,opacity:.66,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
   const skiff=makeSkiff();stage.add(skiff.group);
@@ -1181,7 +1216,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const twilight=fade(507,598,cycle)*(1-fade(613,722,cycle));
     const dark=Math.max(fade(638,748,cycle)*(1-.58*fade(870,900,cycle)),1-fade(0,39,cycle))*(cycle<39?.47:1);
     const storm=wetNow ? .52+.44*fade(610,663,cycle) : .11*(1-fade(873,897,cycle))*Number(cycle>=873);
-    syncSky(elapsed,dark,storm,twilight);syncSlots(slots,s,azimuth,pitchNow);syncSites(s);syncBuildings(s,wetNow,storm);
+    syncSky(elapsed,dark,storm,twilight);syncSlots(slots,s,p,azimuth,pitchNow,dt,reduced||snap);syncSites(s);syncBuildings(s,wetNow,storm);
     animateActors(s,p,h);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     renderer.render(stage,lens);

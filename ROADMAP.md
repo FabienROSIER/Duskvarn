@@ -15,6 +15,7 @@
 - Carte d’archipel : côtes et récif procéduraux, tracé de la passe réellement choisie, marqueur en mer et nom du Goulet après accostage, avec bascule vers la carte détaillée du Rivage.
 
 - Marche à haute fréquence : positions visuelles continues et vrais appuis alternés ; contrôles clavier et tactile Chromium. La netteté et les performances d’un appareil physique restent à mesurer.
+- Confort en forêt : filtrage des petits écarts du pouce et effacement progressif des seules cimes qui masquent le personnage ; la géométrie des pins et la résolution du jeu ne changent pas.
 
 ## À améliorer
 
