@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.6 · Le pouce au repos
+- Le centre du manche tactile tolère les petits décalages du pouce : plus de marche ni de virage parasite. Passé cette zone, le mouvement revient progressivement, avec la même amplitude maximale. Le clavier ne change pas.
+
+- Les houppiers qui masquent le personnage s’effacent progressivement sans changer de taille, y compris sans anticrénelage matériel.
+
 ## 0.1.5 · Le bac du Goulet
 - Au Goulet noir, remets en service un bac à câble pour descendre la pierre jusqu’à la cale. Envoie toute la réserve ou garde trois pierres au plateau pour bâtir un foyer.
 - Le frein arrête le bac où il est. La charge suit son trajet dans le décor et n’est ajoutée au sac qu’en la récupérant au quai. La progression du bac est sauvegardée.

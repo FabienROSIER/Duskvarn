@@ -1,5 +1,6 @@
 import './style.css';
 import {sampleMotion,type MotionPose} from './presentation.ts';
+import {shapeTouchStick} from './touch-stick.ts';
 import {WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop} from './veille.ts';
 import {bearing,screenOctant} from './hud-directions.ts';
 import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
@@ -331,10 +332,8 @@ function hud(){
 const joystick=$('joystick'),knob=$('knob');
 function joymove(e:PointerEvent){
   const b=joystick.getBoundingClientRect(),r=Math.max(22,Math.min(b.width,b.height)*.34);
-  let x=(e.clientX-b.left-b.width/2)/r,z=(e.clientY-b.top-b.height/2)/r;
-  const d=Math.hypot(x,z);
-  if(d>1){x/=d;z/=d;}
-  joy={x,z};knob.style.transform='translate('+x*r+'px,'+z*r+'px)';
+  joy=shapeTouchStick((e.clientX-b.left-b.width/2)/r,(e.clientY-b.top-b.height/2)/r);
+  knob.style.transform='translate('+joy.x*r+'px,'+joy.z*r+'px)';
 }
 joystick.addEventListener('pointerdown',e=>{
   if(blocked()||joystickID>=0)return;
