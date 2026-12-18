@@ -1,5 +1,10 @@
 import { generate,heightAt,radiusAt,WORLD_GENERATOR_VERSION } from './terrain.ts';
+import { shoalHeight,shoalLandmarks,shoalRadius,SHOAL_GENERATOR_VERSION,type ShoalLandmarks } from './shoal.ts';
+import { decodeNavigation,initialNavigation,islandCenters,launch,makeNavigationMap,navigationPose,
+  stepNavigation,tryDock,waterExposure,type Dock,type Helm,type IslandId,type NavigationMap,
+  type NavigationPorts,type NavigationState,type Weather } from './navigation.ts';
 export { heightAt,radiusAt };
+export type { Helm,IslandId };
 export type P={x:number,z:number};
 export type Resource='bois'|'pierre'|'fibre'|'baies';
 export type Node=P&{id:string,kind:Resource,left:number,max:number};
@@ -10,14 +15,21 @@ type Building=P&{id:string,kind:Build,a:number};
 type Enemy=P&{a:number,phase:'traque'|'alerte'|'charge'|'fuite',hp:number,timer:number,spent:boolean};
 type Result={ok:boolean,why:string};
 type Bag=Record<Resource,number>;
+export type Passage='large'|'chenal';
+export type VoyageStatus={
+  unlocked:boolean;atSea:boolean;passage:Passage;target:P;destination:IslandId;
+  action:'embark'|'dock'|'return'|'slow'|'none';exposure:number;speed:number;
+};
+type WorldShoal=ShoalLandmarks&{nodes:Node[]};
 export type State={
   seed:number,t:number,player:P&{a:number,hp:number,stamina:number,temp:number},nodes:Node[],
   buildings:Building[],enemy:Enemy|null,shelter:P,ruins:P,rack:P,spawn:P,
   choice:null|'toit'|'treuil',cargo:'absent'|'enRoute'|'livre'|'pris', cameraMode?:'joueur'|'construction', hit?:number,
   bag:Bag,axe:boolean,visits:{ruins:boolean},dawn:boolean,died:number,meal:number,fight:number,
-  launchAt:number,enemySeen:boolean,serial:number,condition:string, seen:Repere[]
+  launchAt:number,enemySeen:boolean,serial:number,condition:string, seen:Repere[],
+  chart:NavigationMap,nav:NavigationState,region:IslandId,shoal:WorldShoal,passage:Passage,shoalVisited:boolean
 };
-const VERSION=1, GENERATOR=WORLD_GENERATOR_VERSION;
+const VERSION=1, VOYAGE_VERSION=2, GENERATOR=WORLD_GENERATOR_VERSION;
 export const INITIAL_TIME=498;
 export const WINCH_SECONDS=12;
 export const costs:Record<Build,Bag>={feu:{bois:3,pierre:3,fibre:0,baies:0},mur:{bois:3,pierre:0,fibre:1,baies:0},toit:{bois:4,pierre:0,fibre:3,baies:0}};
@@ -33,18 +45,56 @@ export const isWet=(t:number)=>t%900>=610&&t%900<873;
 export const isNight=(t:number)=>t%900>=694;
 export const isDarkening=(t:number)=>t%900>=595&&t%900<694;
 
+export const islandHeight=(seed:number,id:IslandId,x:number,z:number)=>id==='home'?heightAt(seed,x,z):shoalHeight(seed,x,z);
+export const islandRadius=(seed:number,id:IslandId,angle:number)=>id==='home'?radiusAt(seed,angle):shoalRadius(seed,angle);
+export function islandToWorld(seed:number,id:IslandId,p:P):P{
+  const c=islandCenters(seed)[id];
+  return {x:p.x+c.x,z:p.z+c.z};
+}
+export function islandToLocal(seed:number,id:IslandId,p:P):P{
+  const c=islandCenters(seed)[id];
+  return {x:p.x-c.x,z:p.z-c.z};
+}
+/** The original island is unchanged. The two bounding boxes do not overlap. */
+export function worldHeight(seed:number,x:number,z:number):number{
+  if(x>=-74&&x<=74&&z>=-74&&z<=74)return heightAt(seed,x,z);
+  if(x<118||x>192||Math.abs(z)>48)return 0;
+  const p=islandToLocal(seed,'shoal',{x,z});
+  return shoalHeight(seed,p.x,p.z);
+}
+function terrainPorts(seed:number,canDock:NavigationPorts['canDock']=()=>true):NavigationPorts{
+  return {radiusAt:(id,a)=>islandRadius(seed,id,a),heightAt:(id,p)=>islandHeight(seed,id,p.x,p.z),
+    isLand:p=>worldHeight(seed,p.x,p.z)>0,canDock};
+}
+function shoalInWorld(seed:number):WorldShoal{
+  const g=shoalLandmarks(seed), at=<T extends P>(p:T):T=>({...p,...islandToWorld(seed,'shoal',p)});
+  const reserve=at(g.reserve);
+  return {...g,dock:at(g.dock),landing:at(g.landing),plateau:at(g.plateau),
+    ridge:at(g.ridge),lee:at(g.lee),reserve,nodes:[reserve]};
+}
+export const atSea=(s:State)=>s.nav.mode==='sailing';
+export const navigationUnlocked=(s:State)=>s.axe&&s.dawn&&s.visits.ruins;
+export const boatPose=(s:State)=>navigationPose(s.chart,s.nav);
+export const nodesOn=(s:State,id:IslandId):Node[]=>id==='home'?s.nodes:s.shoal.nodes;
+export const seaWeather=(t:number):Weather=>isWet(t)?{storm:.92,wind:.78}:isNight(t)?{storm:.33,wind:.6}:{storm:.16,wind:.41};
+
 export function newWorld(seed:number):State{
   seed=seed>>>0;
   const g=generate(seed);
+  const shoal=shoalInWorld(seed),chart=makeNavigationMap(seed,terrainPorts(seed),
+    {homeLand:g.rack,shoalLand:shoal.landing,shoalBerth:shoal.dock});
   return {...g,seed,t:INITIAL_TIME,player:{...g.spawn,a:Math.PI,hp:100,stamina:100,temp:75},
     buildings:[],enemy:null,choice:null,cargo:'absent',bag:empty(),axe:false,visits:{ruins:false},
-    dawn:false,died:0,meal:0,fight:0,launchAt:0,enemySeen:false,serial:0,condition:'',seen:[]};
+    dawn:false,died:0,meal:0,fight:0,launchAt:0,enemySeen:false,serial:0,condition:'',seen:[],
+    chart,nav:initialNavigation(),region:'home',shoal,passage:'large',shoalVisited:false};
 }
 export function reach(s:State):Node|undefined{
-  return s.nodes.filter(n=>n.left>0&&dist(n,s.player)<=2.65).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
+  if(atSea(s))return undefined;
+  return nodesOn(s,s.region).filter(n=>n.left>0&&dist(n,s.player)<=2.65).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
 }
 export function discover(s:State){
-  const firstFire=s.buildings.find(b=>b.kind==='feu');
+  if(atSea(s)||s.region!=='home')return;
+  const firstFire=s.buildings.find(b=>b.kind==='feu'&&heightAt(s.seed,b.x,b.z)>=.36);
   const sites:[Repere,P|undefined][]=[['refuge',s.shelter],['treuil',s.rack],['stèle',s.ruins],['camp',firstFire]];
   for(const [id,p] of sites)if(p&&!s.seen.includes(id)&&dist(s.player,p)<(id==='camp'?25:11))s.seen.push(id);
 }
@@ -56,6 +106,7 @@ function pay(s:State,c:Bag):boolean{
 }
 export {costText};
 export function gather(s:State):Result{
+  if(atSea(s))return refused('Il faut être à terre pour récolter.');
   const n=reach(s);
   if(!n)return refused('Approche une branche, un amas de pierre ou une touffe de fibres.');
   if(s.player.stamina<4)return refused('Reprends ton souffle.');
@@ -65,36 +116,44 @@ export function gather(s:State):Result{
   return accepted('+'+amount+' '+names[n.kind]);
 }
 export function craft(s:State):Result{
+  if(atSea(s))return refused('Il faut être à terre pour fabriquer.');
   if(s.axe)return refused('Tu possèdes déjà une hache de silex.');
   if(!pay(s,toolsCost))return refused('Hache : '+costText(toolsCost));
   s.axe=true;return accepted('Hache de silex fabriquée. Les branches cèdent plus vite.');
 }
 export function eat(s:State):Result{
+  if(atSea(s))return refused('Rejoins une grève pour te restaurer.');
   if(!s.bag.baies)return refused('Aucune baie dans le sac.');
   s.bag.baies--;s.meal=55;s.player.stamina=Math.min(100,s.player.stamina+22);
   return accepted('Baie mangée. Ton endurance revient plus vite pendant un moment.');
 }
 
 export function canPlace(s:State,kind:Build,p:P):Result{
+  if(atSea(s))return refused('Accoste avant de construire.');
+  if(kind!=='feu'&&kind!=='mur'&&kind!=='toit')return refused('Ouvrage inconnu.');
   if(!Number.isFinite(p.x+p.z)||dist(s.player,p)>9)return refused('Terrain hors de portée');
-  const h=heightAt(s.seed,p.x,p.z);
-  const corners=[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>heightAt(s.seed,p.x+x,p.z+z));
+  const h=worldHeight(s.seed,p.x,p.z);
+  const corners=[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>worldHeight(s.seed,p.x+x,p.z+z));
   if(Math.min(h,...corners)<.36)return refused('Sol trop près de l’eau');
   if(Math.max(h,...corners)-Math.min(h,...corners)>.67)return refused('Terrain trop incliné');
   if(s.buildings.length>=100)return refused('Limite de construction atteinte');
   if(s.buildings.some(b=>dist(p,b)<(b.kind===kind?1.7:1.04)&&
     !((b.kind==='feu'&&kind==='toit')||(b.kind==='toit'&&kind==='feu'))))return refused('Emplacement occupé');
   if(kind==='mur'&&dist(p,s.player)<.9)return refused('Tu te tiens sur l’emplacement');
-  if(s.nodes.some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&dist(n,p)<1.17))return refused('Tronc sur l’emplacement');
+  if(kind==='mur'&&(s.region==='shoal'||navigationUnlocked(s))&&dist(p,s.chart.docks[s.region].land)<3.35)
+    return refused('Garde la cale dégagée.');
+  if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&dist(n,p)<1.17))return refused('Tronc sur l’emplacement');
   if(resources.some(k=>s.bag[k]<costs[kind][k]))return refused('Il faut '+costText(costs[kind]));
   return accepted('Emplacement valide');
 }
 export function place(s:State,kind:Build,p:P,a:number):Result{
+  if(!Number.isFinite(a))return refused('Orientation invalide.');
   const ret=canPlace(s,kind,p);if(!ret.ok)return ret;
   pay(s,costs[kind]);s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100)});discover(s);
   return accepted(({feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]);
 }
 export function choose(s:State,c:'toit'|'treuil'):Result{
+  if(atSea(s)||s.region!=='home'||(c!=='toit'&&c!=='treuil'))return refused('La voile reste au treuil du premier rivage.');
   if(dist(s.player,s.rack)>4.4)return refused('Approche le vieux treuil sur la grève.');
   if(s.choice)return refused('La voile est déjà en service.');
   s.choice=c;discover(s);
@@ -104,28 +163,105 @@ export function choose(s:State,c:'toit'|'treuil'):Result{
   return accepted('La toile est tendue au refuge : abri garanti, pas de cargaison.');
 }
 export function useCargo(s:State):Result{
+  if(atSea(s)||s.region!=='home')return refused('La caisse est au quai du premier rivage.');
   if(s.cargo!=='livre'||dist(s.player,s.rack)>4.4)return refused('Aucune caisse à ouvrir ici.');
   s.cargo='pris';s.bag.bois+=5;s.bag.pierre+=3;s.bag.fibre+=2;
   return accepted('Caisse ouverte : +5 bois, +3 pierre, +2 fibres.');
 }
 export function warmth(s:State){
-  const covered=s.buildings.some(b=>b.kind==='toit'&&dist(b,s.player)<2.45)||dist(s.shelter,s.player)<1.58;
+  if(atSea(s))return {covered:false,fire:false};
+  const natural=s.region==='home';
+  const covered=s.buildings.some(b=>b.kind==='toit'&&dist(b,s.player)<2.45)||(natural&&dist(s.shelter,s.player)<1.58);
   const fire=s.buildings.some(b=>b.kind==='feu'&&dist(b,s.player)<5.4&&
-    (!isWet(s.t)||s.buildings.some(r=>r.kind==='toit'&&dist(b,r)<2.65)||dist(s.shelter,b)<1.85));
+    (!isWet(s.t)||s.buildings.some(r=>r.kind==='toit'&&dist(b,r)<2.65)||(natural&&dist(s.shelter,b)<1.85)));
   return {covered,fire};
 }
+function insideWall(s:State,p:P):boolean{
+  return s.buildings.some(b=>{
+    if(b.kind!=='mur')return false;
+    const dx=p.x-b.x,dz=p.z-b.z,c=Math.cos(b.a),q=Math.sin(b.a);
+    return Math.abs(dx*c+dz*q)<1.31&&Math.abs(dz*c-dx*q)<.44;
+  });
+}
+function solidRadius(n:Node):number{
+  return n.left>0&&n.max>=5?(n.kind==='pierre'?1.15:n.kind==='bois'?.64:0):0;
+}
 function walkable(s:State,from:P,p:P){
-  const h=heightAt(s.seed,p.x,p.z);
-  if(h<.30||Math.abs(h-heightAt(s.seed,from.x,from.z))>.13+dist(from,p)*.60)return false;
-  for(const b of s.buildings){
-    if(b.kind!=='mur')continue;
-    const dx=p.x-b.x,dz=p.z-b.z, c=Math.cos(b.a),sin=Math.sin(b.a);
-    if(Math.abs(dx*c+dz*sin)<1.31&&Math.abs(dz*c-dx*sin)<.44)return false;
-  }
-  for(const n of s.nodes){
-    if(n.left>0&&(n.kind==='bois'||n.kind==='pierre')&&n.max>=5&&dist(n,p)<(n.kind==='pierre'?1.15:.64)&&dist(n,p)<=dist(n,from))return false;
+  const h=worldHeight(s.seed,p.x,p.z);
+  if(h<.30||Math.abs(h-worldHeight(s.seed,from.x,from.z))>.13+dist(from,p)*.60||insideWall(s,p))return false;
+  for(const n of nodesOn(s,s.region)){
+    const r=solidRadius(n);
+    if(r>0&&dist(n,p)<r&&dist(n,p)<=dist(n,from))return false;
   }
   return true;
+}
+function landingFoot(s:State,dock:Dock):P|null{
+  // A v1 wall on the old quay does not need to be removed or ignored.
+  const dx=Math.sin(dock.departHeading),dz=Math.cos(dock.departHeading);
+  for(const [across,inland] of [[0,0],[1.25,0],[-1.25,0],[0,1.3],[2.25,.25],[-2.25,.25],[0,2.4]]){
+    const p={x:dock.land.x+dz*across-dx*inland,z:dock.land.z-dx*across-dz*inland};
+    const h=worldHeight(s.seed,p.x,p.z);
+    if(h<.36||insideWall(s,p))continue;
+    if(nodesOn(s,dock.island).some(n=>dist(n,p)<solidRadius(n)))continue;
+    if([[-.4,0],[.4,0],[0,-.4],[0,.4]].every(([x,z])=>worldHeight(s.seed,p.x+x,p.z+z)>=.30))return p;
+  }
+  return null;
+}
+const sailingPorts=(s:State)=>terrainPorts(s.seed,dock=>!!landingFoot(s,dock));
+const nearCale=(s:State)=>dist(s.player,s.chart.docks[s.region].land)<=2.8;
+
+export function choosePassage(s:State,passage:Passage):Result{
+  if(passage!=='large'&&passage!=='chenal')return refused('Passe inconnue.');
+  if(!navigationUnlocked(s))return refused('Il faut une hache, avoir tenu jusqu’à l’aube et lu la stèle.');
+  if(!atSea(s)&&(!nearCale(s)||s.nav.mode!=='moored'||s.nav.dock!==s.region))return refused('Approche le canot à la cale.');
+  s.passage=passage;
+  return accepted(passage==='large'?'Passe du large : plus courte, aux embruns.':'Chenal sous le vent : un détour à l’abri du récif.');
+}
+
+/** Guidance only. The order of route marks reverses from the second island. */
+export function voyageStatus(s:State):VoyageStatus{
+  const sea=atSea(s), from=s.nav.mode==='sailing'?s.nav.lastDock:s.region;
+  const destination:IslandId=from==='home'?'shoal':'home';
+  const marks=s.chart.routes[s.passage];
+  const buoys=from==='home'?[...marks]:[...marks].reverse();
+  const forward=(p:P)=>p.x*s.chart.forward.x+p.z*s.chart.forward.z;
+  const target=sea
+    ? buoys.find(p=>(forward(p)-forward(s.player))*(from==='home'?1:-1)>1.5)??s.chart.docks[destination].berth
+    : s.chart.docks[s.region].land;
+  const docking=sea?tryDock(s.chart,sailingPorts(s),s.nav):null;
+  const action=!sea?(nearCale(s)&&navigationUnlocked(s)?'embark':'none')
+    : docking?.ok?(docking.dock.island===from?'return':'dock')
+    : docking?.reason==='too-fast'&&dist(s.player,s.chart.docks[destination].berth)<3?'slow':'none';
+  return {unlocked:navigationUnlocked(s),atSea:sea,passage:s.passage,target,destination,action,
+    exposure:sea?waterExposure(s.chart,s.player,seaWeather(s.t)):0,speed:boatPose(s).speed};
+}
+
+function sailAction(s:State):Result{
+  if(!navigationUnlocked(s))return refused('Il faut une hache, avoir tenu jusqu’à l’aube et lu la stèle.');
+  if(s.nav.mode==='sailing'){
+    const trip=tryDock(s.chart,sailingPorts(s),s.nav);
+    if(!trip.ok)return refused(trip.reason==='too-fast'?'Ralentis pour accoster.':
+      trip.reason==='berth-closed'?'La cale est obstruée.':'Approche le mouillage avant d’accoster.');
+    const land=landingFoot(s,trip.dock);
+    if(!land)return refused('La cale est obstruée.');
+    s.nav=trip.state;
+    s.region=trip.dock.island;
+    Object.assign(s.player,land,{a:Math.atan2(-Math.sin(trip.dock.departHeading),-Math.cos(trip.dock.departHeading))});
+    if(s.region==='shoal')s.shoalVisited=true;
+    discover(s);
+    return accepted(s.region==='shoal'?'Tu accostes au Goulet noir.':'Tu accostes au premier rivage.');
+  }
+  if(s.nav.dock!==s.region)return refused('Le canot n’est pas à cette cale.');
+  const trip=launch(s.chart,sailingPorts(s),s.nav,s.player);
+  if(!trip.ok)return refused(trip.reason==='too-far'?'Approche la cale du canot.':'La cale est obstruée.');
+  s.nav=trip.state;
+  syncBoatPlayer(s);
+  return accepted(s.passage==='large'?'En mer · passe du large.':'En mer · chenal sous le vent.');
+}
+
+function syncBoatPlayer(s:State){
+  const b=boatPose(s);
+  Object.assign(s.player,{x:b.x,z:b.z,a:b.heading});
 }
 function move(s:State,entity:P,x:number,z:number){
   const next={x:entity.x+x,z:entity.z+z};
@@ -150,6 +286,7 @@ function wallBetween(s:State,from:P,to:P):Building|undefined{
   }
 }
 export function attack(s:State):Result{
+  if(atSea(s)||s.region!=='home')return refused('Il n’y a pas de combat ici.');
   if(s.fight>0||s.player.stamina<12)return refused('Reprends ton souffle avant de frapper.');
   s.fight=.60;s.player.stamina-=12;s.hit=.25;
   const e=s.enemy;
@@ -201,7 +338,7 @@ function enemyStep(s:State,dt:number){
     if(e.timer<=0)e.phase='traque';
   }
 }
-export function step(s:State,dt:number,dir:P,sprint=false){
+export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   if(!Number.isFinite(dt)||dt<=0)return;
   dt=Math.min(.25,dt);
   const wasDay=Math.floor(s.t/900);
@@ -209,6 +346,15 @@ export function step(s:State,dt:number,dir:P,sprint=false){
   if(Math.floor(s.t/900)>wasDay){s.dawn=true;s.condition='Tu as tenu jusqu’à l’aube. La grève te rend le jour.';}
   if(s.cargo==='enRoute'&&s.t-s.launchAt>=WINCH_SECONDS){s.cargo='livre';s.condition='La caisse du treuil a touché le quai.';}
   s.hit=Math.max(0,(s.hit??0)-dt);s.fight=Math.max(0,s.fight-dt);s.meal=Math.max(0,s.meal-dt);
+  if(atSea(s)){
+    const weather=seaWeather(s.t);
+    s.nav=stepNavigation(s.chart,sailingPorts(s),s.nav,dt,helm??{steer:0,throttle:0},weather);
+    syncBoatPlayer(s);
+    const cold=.2+waterExposure(s.chart,s.player,weather)*3.9;
+    // Sea chill matters on landing; it never sinks the only way back or heals a cold player.
+    s.player.temp=Math.max(Math.min(s.player.temp,18),s.player.temp-dt*cold);
+    return;
+  }
   const length=Math.hypot(dir.x,dir.z);
   const running=length>.1&&sprint&&s.player.stamina>10;
   if(length>.025){
@@ -219,16 +365,21 @@ export function step(s:State,dt:number,dir:P,sprint=false){
     for(let i=0;i<n;i++)move(s,s.player,unit.x*speed*dt/n,unit.z*speed*dt/n);
   }
   s.player.stamina=range(s.player.stamina+dt*(running?-14:s.meal>0?16:9),0,100);
-  const w=warmth(s),outside=!w.covered;
-  const thermal=w.fire?14:(isWet(s.t)&&outside?-3.1:isNight(s.t)&&outside?-1.35:w.covered?2.8:.95);
+  const w=warmth(s),outside=!w.covered,away=s.region==='shoal';
+  const leeward=away&&dist(s.shoal.lee,s.player)<s.shoal.lee.radius;
+  const thermal=w.fire?14:(isWet(s.t)&&outside?(away?(leeward?-.68:-3.6):-3.1):
+    isNight(s.t)&&outside?(away?(leeward?-.22:-1.6):-1.35):w.covered?2.8:.95);
   s.player.temp=range(s.player.temp+dt*thermal,0,100);
   s.player.hp=range(s.player.hp+dt*(s.player.temp<=14?-2.8:w.fire?.6:0),0,100);
-  if(isNight(s.t)&&!s.enemySeen&&s.t%900>=707&&!s.dawn)initEnemy(s);
-  enemyStep(s,dt);
+  if(!away){
+    if(isNight(s.t)&&!s.enemySeen&&s.t%900>=707&&!s.dawn)initEnemy(s);
+    enemyStep(s,dt);
+  }
   discover(s);
   if(s.player.hp<=0){
     // Seule une fraction du stock de matériaux est perdue ; les ouvrages et choix persistent.
-    const last=s.buildings.find(b=>b.kind==='toit')??s.spawn;
+    const last=s.buildings.find(b=>b.kind==='toit'&&(b.x>110)===away)??
+      (away?(landingFoot(s,s.chart.docks.shoal)??s.shoal.landing):s.spawn);
     s.player.x=last.x;s.player.z=last.z;s.player.hp=85;s.player.temp=62;s.player.stamina=90;
     for(const k of resources)s.bag[k]-=Math.floor(s.bag[k]*.33);
     s.died++;s.enemy=null;s.condition='Tu reprends connaissance. Ton abri et tes découvertes sont intacts.';
@@ -236,28 +387,39 @@ export function step(s:State,dt:number,dir:P,sprint=false){
 }
 function winchETA(s:State){return Math.max(1,Math.ceil(WINCH_SECONDS-(s.t-s.launchAt)));}
 export function context(s:State):string{
-  if(dist(s.player,s.rack)<4.4){
-    if(s.cargo==='livre')return 'Ouvrir la caisse du quai';
-    if(s.cargo==='enRoute')return 'Treuil · arrivée dans '+winchETA(s)+' s';
-    if(!s.choice)return 'Choisir quoi faire de la voile';
+  if(atSea(s)){
+    const v=voyageStatus(s);
+    if(v.action==='dock')return 'Accoster';
+    if(v.action==='return')return 'Écarte-toi de la cale';
+    if(v.action==='slow')return 'Ralentis pour accoster';
+    return v.passage==='large'?'Suis les bouées du large':'Longe le récif côté abrité';
   }
-  if(dist(s.player,s.ruins)<3.3&&!s.visits.ruins)return 'Lire la stèle brisée';
+  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='livre')return 'Ouvrir la caisse du quai';
+  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='enRoute')return 'Treuil · arrivée dans '+winchETA(s)+' s';
+  if(nearCale(s)&&navigationUnlocked(s))return s.region==='home'?(s.shoalVisited?'Embarquer vers le Goulet noir':'Embarquer vers l’autre rive'):'Rembarquer vers le premier rivage';
+  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&!s.choice)return 'Choisir quoi faire de la voile';
+  if(s.region==='home'&&dist(s.player,s.ruins)<3.3&&!s.visits.ruins)return 'Lire la stèle brisée';
   const n=reach(s);
   return n?({bois:s.axe?'Couper le bois':'Ramasser du bois',pierre:'Ramasser des pierres',fibre:'Cueillir des fibres',baies:'Cueillir des baies'})[n.kind]:'Explore le littoral et les sous-bois.';
 }
 export function act(s:State):Result|'voile'{
-  if(dist(s.player,s.rack)<4.4){
-    if(s.cargo==='livre')return useCargo(s);
-    if(s.cargo==='enRoute')return refused('Caisse en route · encore '+winchETA(s)+' s.');
-    if(!s.choice)return 'voile';
-  }
-  if(dist(s.player,s.ruins)<3.3&&!s.visits.ruins){
+  if(atSea(s))return sailAction(s);
+  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='livre')return useCargo(s);
+  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='enRoute')return refused('Caisse en route · encore '+winchETA(s)+' s.');
+  if(nearCale(s)&&navigationUnlocked(s))return sailAction(s);
+  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&!s.choice)return 'voile';
+  if(s.region==='home'&&dist(s.player,s.ruins)<3.3&&!s.visits.ruins){
     s.visits.ruins=true;
     return accepted('Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »');
   }
   return gather(s);
 }
 export function objective(s:State){
+  if(atSea(s))return 'En mer · '+(s.passage==='large'?'passe du large':'chenal sous le vent');
+  if(s.region==='shoal')return s.shoal.reserve.left===s.shoal.reserve.max?
+    'Goulet noir · explore le plateau et la réserve':'Goulet noir · la cale ouest permet de rentrer';
+  if(navigationUnlocked(s)&&s.cargo!=='livre')return s.shoalVisited?
+    'De retour · le Goulet noir reste accessible':'Première aube · un canot t’attend au quai';
   if(s.dawn)return !s.visits.ruins?'Première aube · explore les ruines au nord':s.cargo==='livre'?'Première aube · récupère la caisse au quai':'Première aube · tu as survécu';
   if(isNight(s.t)){
     const seconds=Math.max(1,Math.ceil(900-(s.t%900)));
@@ -275,18 +437,36 @@ export function objective(s:State){
 }
 export function serialize(s:State):string{
   const delta=Object.fromEntries(s.nodes.filter(n=>n.left!==n.max).map(n=>[n.id,n.left]));
-  return JSON.stringify({version:VERSION,generator:GENERATOR,seed:s.seed,t:s.t,player:s.player,bag:s.bag,buildings:s.buildings,enemy:s.enemy,
-    choice:s.choice,cargo:s.cargo,launchAt:s.launchAt,axe:s.axe,visits:s.visits,dawn:s.dawn,died:s.died,meal:s.meal,enemySeen:s.enemySeen,serial:s.serial,seen:s.seen,delta});
+  const voyage=atSea(s)||s.region==='shoal'||s.shoalVisited||s.passage!=='large';
+  const core={version:voyage?VOYAGE_VERSION:VERSION,generator:GENERATOR,seed:s.seed,t:s.t,player:s.player,bag:s.bag,buildings:s.buildings,enemy:s.enemy,
+    choice:s.choice,cargo:s.cargo,launchAt:s.launchAt,axe:s.axe,visits:s.visits,dawn:s.dawn,died:s.died,meal:s.meal,enemySeen:s.enemySeen,serial:s.serial,seen:s.seen,delta};
+  if(!voyage)return JSON.stringify(core);
+  return JSON.stringify({...core,voyage:{shoalGenerator:SHOAL_GENERATOR_VERSION,region:s.region,passage:s.passage,
+    shoalVisited:s.shoalVisited,nav:s.nav,delta:Object.fromEntries(s.shoal.nodes.filter(n=>n.left!==n.max).map(n=>[n.id,n.left]))}});
 }
 const finite=(n:unknown,min:number,max:number):n is number=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
-const point=(p:unknown):p is P=>!!p&&typeof p==='object'&&'x'in p&&'z'in p&&finite(p.x,-150,150)&&finite(p.z,-150,150);
+const point=(p:unknown,extended=false):p is P=>!!p&&typeof p==='object'&&'x'in p&&'z'in p&&finite(p.x,-150,extended?200:150)&&finite(p.z,-150,150);
+const record=(o:unknown):o is Record<string,unknown>=>!!o&&typeof o==='object'&&!Array.isArray(o);
+function applyDelta(nodes:Node[],delta:unknown):boolean{
+  if(!record(delta))return false;
+  const entries=Object.entries(delta);
+  if(entries.length>nodes.length)return false;
+  const byID=new Map(nodes.map(n=>[n.id,n]));
+  for(const [id,left] of entries){
+    const n=byID.get(id);
+    if(!n||!finite(left,0,n.max)||!Number.isInteger(left))return false;
+    n.left=left;
+  }
+  return true;
+}
 export function restore(raw:string):State|null{
-  if(raw.length>170_000)return null;
+  if(typeof raw!=='string'||raw.length>170_000)return null;
   try{
     const j=JSON.parse(raw);
-    if(!j||j.version!==VERSION||j.generator!==GENERATOR||
+    const extended=j?.version===VOYAGE_VERSION;
+    if(!j||(!extended&&j.version!==VERSION)||(!extended&&j.voyage!==undefined)||j.generator!==GENERATOR||
       !Number.isInteger(j.seed)||!finite(j.seed,0,0xffffffff)||!finite(j.t,0,1e9)||
-      !point(j.player)||!j.bag||!Array.isArray(j.buildings)||j.buildings.length>101||!j.delta||
+      !point(j.player,extended)||!j.bag||!Array.isArray(j.buildings)||j.buildings.length>101||!j.delta||
       !finite(j.serial,0,1e6)||!finite(j.died,0,1e6)||!finite(j.meal,0,55)||!finite(j.launchAt,0,j.t)||
       ![null,'toit','treuil'].includes(j.choice)||!['absent','enRoute','livre','pris'].includes(j.cargo)||
       typeof j.axe!=='boolean'||typeof j.dawn!=='boolean'||typeof j.visits?.ruins!=='boolean'||typeof j.enemySeen!=='boolean')return null;
@@ -296,18 +476,31 @@ export function restore(raw:string):State|null{
     const ids=new Set<string>();
     for(const b of j.buildings){
       const id=b?.id;
-      if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!['mur','feu','toit'].includes(b.kind)||!finite(b.a,-100,100)||!point(b))return null;
+      if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!['mur','feu','toit'].includes(b.kind)||!finite(b.a,-100,100)||!point(b,extended))return null;
+      if(extended&&worldHeight(j.seed,b.x,b.z)<.36)return null;
       ids.add(id);
     }
     const e=j.enemy as Enemy|null;
     if(e&&(!point(e)||!finite(e.hp,1,42)||!finite(e.a,-10,10)||!finite(e.timer,-1e9,5)||!['traque','alerte','charge','fuite'].includes(e.phase)||typeof e.spent!=='boolean'))return null;
-    const s=newWorld(j.seed), byID=new Map(s.nodes.map(n=>[n.id,n]));
-    if(Object.keys(j.delta).length>s.nodes.length)return null;
-    for(const [id,left] of Object.entries(j.delta)){const n=byID.get(id);if(!n||!finite(left,0,n.max)||!Number.isInteger(left))return null;n.left=left;}
+    const s=newWorld(j.seed);
+    if(!applyDelta(s.nodes,j.delta))return null;
     const known=j.seen===undefined?[]:j.seen;
     if(!Array.isArray(known)||known.length>4||known.some(id=>!reperes.includes(id))||new Set(known).size!==known.length)return null;
     const next:State={...s,seen:known,t:j.t,player:pl,bag:j.bag,buildings:j.buildings,enemy:e,choice:j.choice,cargo:j.cargo,launchAt:j.launchAt,
       axe:j.axe,visits:j.visits,dawn:j.dawn,died:j.died,meal:j.meal,enemySeen:j.enemySeen,serial:j.serial};
+    if(extended){
+      const v:unknown=j.voyage;
+      if(!record(v)||v.shoalGenerator!==SHOAL_GENERATOR_VERSION||!navigationUnlocked(next)||pl.hp<=0||
+        (v.region!=='home'&&v.region!=='shoal')||(v.passage!=='large'&&v.passage!=='chenal')||
+        typeof v.shoalVisited!=='boolean'||(v.region==='shoal'&&!v.shoalVisited)||!applyDelta(next.shoal.nodes,v.delta))return null;
+      if(!v.shoalVisited&&(next.shoal.nodes.some(n=>n.left!==n.max)||next.buildings.some(b=>b.x>110)))return null;
+      const nav=decodeNavigation(next.chart,terrainPorts(j.seed),v.nav);
+      if(!nav)return null;
+      if(nav.mode==='sailing'){
+        if(nav.lastDock!==v.region||dist(nav,pl)>1e-8||Math.abs(pl.a-nav.heading)>1e-8)return null;
+      }else if(nav.dock!==v.region||worldHeight(j.seed,pl.x,pl.z)<.30||(pl.x>110)!==(v.region==='shoal'))return null;
+      next.region=v.region;next.passage=v.passage;next.shoalVisited=v.shoalVisited;next.nav=nav;
+    }
     discover(next);return next;
   }catch{return null;}
 }

@@ -2,10 +2,10 @@ import './style.css';
 import {WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop} from './veille.ts';
 import {bearing,screenOctant} from './hud-directions.ts';
 import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
-import {mapSheet} from './carnet.ts';
+import {archipelagoSheet,mapSheet} from './carnet.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape} from './audio.ts';
-import {act,attack,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
+import {act,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const canvas=$<HTMLCanvasElement>('scene');
@@ -15,6 +15,11 @@ const intro=$('intro'), openingView=$('opening-view'), menu=$('pause-panel'),cho
 const map=$('map-panel'), mapButton=$('map-open'), mapClose=$('map-close');
 const watchButton=$<HTMLButtonElement>('watch');
 let watching=false;
+const mapSvg=document.querySelector<SVGElement>('#map-svg')!,mapPaper=map.querySelector('.chart-sheet')!;
+const mapView=document.createElement('button');
+mapView.id='map-view';mapView.type='button';mapView.className='quiet chart-switch';mapView.hidden=true;
+mapView.setAttribute('aria-controls','map-svg');mapSvg.before(mapView);
+const voyageBar=$('voyage-bar'), voyageInfo=$('voyage-info');
 const note=$('notice'), hint=$('hint'), introNote=$('intro-feedback'),pauseNote=$('pause-feedback');
 const marker=document.createElement('span');
 marker.className='world-marker';marker.textContent='◆';marker.setAttribute('aria-hidden','true');marker.hidden=true;document.body.append(marker);
@@ -91,7 +96,7 @@ function trapDialog(el:HTMLElement){
     }
   });
 }
-trapDialog(menu);trapDialog(choices);
+trapDialog(menu);trapDialog(choices);trapDialog(map);
 function cancelBuild(){
   mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
 }
@@ -107,41 +112,72 @@ function outcome(r:{ok:boolean,why:string},tone:Parameters<typeof sounds.play>[0
 function action(){
   if(blocked())return;
   if(mode){applyBuild();return;}
-  const r=act(s);
+  const sailed=atSea(s),r=act(s);
+  if(sailed!==atSea(s))lockControls();
   if(r==='voile'){choices.hidden=false;lockControls();choices.querySelector('button')?.focus();return;}
   outcome(r,r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
 function blocked(){return !started||!menu.hidden||!choices.hidden||!map.hidden;}
-function openMap(){
-  if(blocked())return;
-  watching=false;
-  if(mode)cancelBuild();
-  const sheet=mapSheet(s,new Set(s.seen));
-  const svg=document.querySelector<SVGElement>('#map-svg')!;
-  svg.replaceChildren();
+function drawMap(atlasWanted:boolean){
+  const atlas=atlasWanted?archipelagoSheet(s):null;
+  const detail=atlas?null:mapSheet(s,new Set(s.seen));
+  const width=atlas?.width??200,height=atlas?.height??180, view=atlas?'archipelago':'rivage';
+  mapView.hidden=!navigationUnlocked(s);
+  mapView.textContent=atlas?'Revoir le détail du Rivage':'Voir la carte de l’archipel';
+  mapPaper.classList.toggle('chart-archipelago',!!atlas);
+  $('map-title').textContent=atlas?'Carte de l’archipel':'Carte du rivage';
+  mapSvg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+  mapSvg.setAttribute('aria-label',atlas?'Côtes, récif, passe choisie et position':'Île, relief, position et lieux repérés');
+  mapSvg.dataset.view=view;
+  mapSvg.replaceChildren();
   function draw<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string>,value?:string){
     const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
     for(const [name,val] of Object.entries(attrs))node.setAttribute(name,val);
     if(value)node.textContent=value;
-    svg.append(node);
+    mapSvg.append(node);
   }
-  draw('path',{d:sheet.coast,class:'coast'});
-  for(const d of sheet.contours)draw('path',{d,class:'contour'});
-  draw('text',{x:'184',y:'17',fill:'#ffe0a2','text-anchor':'middle','font-size':'10'},'N');
-  draw('path',{d:'M184 21 L188 29 L184 27 L180 29 Z',fill:'#ffe0a2'});
-  const me=sheet.marks.find(m=>m.id==='joueur');
-  for(const m of sheet.marks.filter(m=>m.id!=='joueur')){
-    const flip=m.x>144;
-    draw('circle',{cx:String(m.x),cy:String(m.y),r:'2.5',class:'pin','data-repere':m.id});
-    draw('text',{x:String(m.x+(flip?-5:5)),y:String(m.y-5),'text-anchor':flip?'end':'start',fill:'#fff3da','font-size':'8'},m.label);
+  if(atlas){
+    for(const c of atlas.coasts)draw('path',{d:c.path,class:'coast','data-island':c.id});
+    draw('path',{d:atlas.reef,class:'chart-reef'});
+    draw('path',{d:atlas.route.path,class:'chart-route','data-passage':atlas.route.passage});
+  }else if(detail){
+    draw('path',{d:detail.coast,class:'coast'});
+    for(const d of detail.contours)draw('path',{d,class:'contour'});
+  }
+  const north=width-16;
+  draw('text',{x:String(north),y:'17',fill:'#ffe0a2','text-anchor':'middle','font-size':'10'},'N');
+  draw('path',{d:`M${north} 21 L${north+4} 29 L${north} 27 L${north-4} 29 Z`,fill:'#ffe0a2'});
+  const marks=atlas?.marks??detail?.marks??[];
+  const detailAway=!atlas&&(atSea(s)||s.region==='shoal');
+  const me=detailAway?undefined:marks.find(m=>m.id==='joueur');
+  for(const m of marks.filter(m=>m.id!=='joueur')){
+    if(atlas)draw('text',{x:String(m.x),y:String(m.y-6),'text-anchor':'middle',class:'chart-shore-label',
+      'data-repere':m.id},m.label);
+    else{
+      const flip=m.x>144;
+      draw('circle',{cx:String(m.x),cy:String(m.y),r:'2.5',class:'pin','data-repere':m.id});
+      draw('text',{x:String(m.x+(flip?-5:5)),y:String(m.y-5),'text-anchor':flip?'end':'start',fill:'#fff3da','font-size':'8'},m.label);
+    }
   }
   if(me){
-    const towardLeft=me.x>141;
+    const towardLeft=me.x>width-59;
     draw('circle',{cx:String(me.x),cy:String(me.y),r:'5',class:'me','data-repere':'joueur'});
     draw('text',{x:String(me.x+(towardLeft?-8:8)),y:String(me.y+11),'text-anchor':towardLeft?'end':'start',fill:'#ffde9a','font-size':'8'},'Toi');
   }
-  const sites=sheet.marks.filter(m=>m.id!=='joueur').map(m=>m.label);
-  $('map-legend').textContent=sites.length?'Repères : '+sites.join(' · '):'Aucun lieu repéré. Approche-toi d’un lieu remarquable pour le noter ici.';
+  map.querySelector('.chart-note')!.textContent=atlas
+    ? 'Nord en haut. Le trait pointillé indique la passe choisie, pas un trajet automatique.'
+    : detailAway?'Ton emplacement actuel est indiqué sur la carte de l’archipel.'
+    :'Le nord est en haut. Seuls les lieux que tu as repérés sont indiqués.';
+  const sites=marks.filter(m=>m.id!=='joueur').map(m=>m.label);
+  $('map-legend').textContent=atlas
+    ? `${atlas.route.label} · ${atlas.route.passage==='large'?'plus courte, aux embruns':'plus longue, à l’abri du récif'}.`
+    : sites.length?'Repères : '+sites.join(' · '):'Aucun lieu repéré. Approche-toi d’un lieu remarquable pour le noter ici.';
+}
+function openMap(){
+  if(blocked())return;
+  watching=false;
+  if(mode)cancelBuild();
+  drawMap(atSea(s)||s.region==='shoal');
   map.hidden=false;lockControls();save();mapClose.focus();hud();
 }
 function closeMap(){
@@ -150,7 +186,7 @@ function closeMap(){
 }
 mapButton.addEventListener('click',openMap);
 mapClose.addEventListener('click',closeMap);
-map.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();mapClose.focus();}});
+mapView.addEventListener('click',()=>{if(!map.hidden)drawMap(mapSvg.dataset.view!=='archipelago');});
 function rotateCamera(delta:number){azimuth=(azimuth+delta)%(Math.PI*2);scene.turn(delta);}
 function getFront():P{
   return{x:Math.round(s.player.x+Math.sin(s.player.a)*2.8),z:Math.round(s.player.z+Math.cos(s.player.a)*2.8)};
@@ -162,7 +198,7 @@ function renderGhost(){
   scene.setGhost?.(mode,p,angle,!!mode&&!!p&&canPlace(s,mode,p).ok);
 }
 function prepareBuild(){
-  if(blocked())return;
+  if(blocked()||atSea(s))return;
   watching=false;
   if(mode){cancelBuild();hud();return;}
   mode='feu';placement=null;angle=0;construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
@@ -194,6 +230,15 @@ function hud(){
   const cover=warmth(s);
   $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered?' · À couvert':'');
   $('inventory').textContent=(s.axe?'Hache · ':'')+'Bois '+s.bag.bois+' · Pierre '+s.bag.pierre+' · Fibre '+s.bag.fibre+' · Baies '+s.bag.baies;
+  const voyage=voyageStatus(s);
+  voyageBar.hidden=!started||!voyage.unlocked||(voyage.action==='none'&&!voyage.atSea);
+  $('sail-wide').setAttribute('aria-pressed',String(voyage.passage==='large'));
+  $('sail-lee').setAttribute('aria-pressed',String(voyage.passage==='chenal'));
+  if(!voyageBar.hidden)voyageInfo.textContent=voyage.atSea?
+    (voyage.exposure>.54?'Embruns forts':'Eaux abritées')+' · '+Math.abs(voyage.speed).toFixed(1)+' m/s':
+    'Large : court, plus froid par mauvais temps. Chenal : le récif coupe les embruns.';
+  document.body.classList.toggle('aboard',voyage.atSea);
+  for(const id of ['craft','build','attack'])($<HTMLButtonElement>(id)).disabled=voyage.atSea;
   objectivePoint=null;
   let description=mode?canPlace(s,mode,getPlace()).why:context(s);
   let direction:number|null=null;
@@ -210,10 +255,31 @@ function hud(){
     if(nearest)direct(nearest,'Cherche : '+({bois:'bois',pierre:'pierre',fibre:'fibres',baies:'baies'})[nearest.kind]+' · ');
   }
   if(!mode&&s.enemy?.phase==='traque'&&dist(s.enemy,s.player)<7&&cover.fire&&isNight(s.t))description='Le feu tient le Fend-Sel à distance.';
-  if(s.dawn&&!s.visits.ruins&&!mode&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
+  if(voyage.unlocked&&!mode){
+    if(voyage.atSea){
+      if(voyage.action==='return'||voyage.action==='none'){
+        const touch=matchMedia('(pointer:coarse)').matches;
+        const course=voyage.passage==='large'?'Bouées claires':'Bouées bleues';
+        const tip=voyage.action==='return'?(touch?'Manche vers le haut : ramer · ':'Z ou ↑ : ramer · '):'';
+        direct(voyage.target,tip+course+' · ',2);
+      }
+      else objectivePoint=voyage.target;
+    }else if(voyage.action==='none'){
+      const waiting=s.region==='home'&&(s.cargo==='livre'||s.cargo==='enRoute');
+      direct(waiting?s.rack:voyage.target,description+(waiting?' · Treuil : ':' · Canot : '),waiting?4.4:2.8);
+    }
+  }else if(s.dawn&&!s.visits.ruins&&!mode&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
   else if(s.axe&&!s.choice&&!mode&&dist(s.rack,s.player)>4.4)direct(s.rack,description+' · Treuil : ',4.4);
+  if(!mode&&s.player.temp<=35&&!(cover.covered&&cover.fire)){
+    const cold=voyage.atSea?'Froid : vise le mouillage':'Froid : cherche un abri et un feu';
+    description=cold+' · '+description;
+  }
   if(tick!==hintStamp){bearing(hint,description,direction);hintStamp=tick;}
-  $('gather').setAttribute('aria-label',mode?'Action : placer la pièce':'Agir');
+  const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
+  const actionLabel=voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?'Accoster':'À la barre'):'Agir';
+  if(gatherLabel.textContent!==actionLabel)gatherLabel.textContent=actionLabel;
+  gatherButton.disabled=voyage.atSea&&!['return','dock'].includes(voyage.action);
+  gatherButton.setAttribute('aria-label',mode?'Action : placer la pièce':actionLabel);
   const craftLabel=$('craft').querySelector('span');
   if(craftLabel)craftLabel.textContent=s.axe&&s.bag.baies?'Manger':'Fabriquer';
 }
@@ -270,13 +336,15 @@ $('attack').addEventListener('click',()=>{if(!blocked())outcome(attack(s),'frapp
 function craftOrEat(){if(!blocked())outcome(s.axe&&s.bag.baies?eat(s):craft(s),'silex');}
 $('craft').addEventListener('click',craftOrEat);
 function toggleWatch(){
-  if(blocked()||mode)return;
+  if(blocked()||mode||atSea(s))return;
   if(watching){watching=false;lag=0;feedback('Veille interrompue.');hud();return;}
   const can=watchAvailability(s);
   if(!can.ok){feedback(can.why,false);return;}
   stopMovement();lag=0;watching=true;feedback('Tu veilles près du feu. La veille s’arrête si quelque chose change.');hud();
 }
 watchButton.addEventListener('click',toggleWatch);
+$('sail-wide').addEventListener('click',()=>{if(!blocked())outcome(choosePassage(s,'large'));});
+$('sail-lee').addEventListener('click',()=>{if(!blocked())outcome(choosePassage(s,'chenal'));});
 $('build').addEventListener('click',prepareBuild);
 $('rotate').addEventListener('click',()=>{angle=(angle+Math.PI/4)%(2*Math.PI);renderGhost();hud();});
 $('place').addEventListener('click',applyBuild);
@@ -399,7 +467,7 @@ function frame(now:number){
     lag+=dt*(watching?WATCH_MULTIPLIER:1);
     while(lag>=SIM_DT){
       const pre=watching?watchSnapshot(s):undefined;
-      step(s,SIM_DT,{x:x*cos+z*sin,z:z*cos-x*sin},keys.has('shift'));
+      step(s,SIM_DT,{x:x*cos+z*sin,z:z*cos-x*sin},keys.has('shift'),{steer:-x,throttle:-z});
       lag-=SIM_DT;
       if(watching){
         const halt=watchStop(s,pre);
@@ -412,7 +480,7 @@ function frame(now:number){
   const shelterAudio=warmth(s);
   const hostile=s.enemy&&s.enemy.hp>0&&s.enemy.phase!=='fuite'&&dist(s.enemy,s.player)<15;
   sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:!active,
-    shore:Math.max(0,1-Math.max(0,heightAt(s.seed,s.player.x,s.player.z))/5),
+    shore:Math.max(0,1-Math.max(0,worldHeight(s.seed,s.player.x,s.player.z))/5),
     warmShelter:shelterAudio.covered&&shelterAudio.fire,danger:hostile||undefined},dt);
 
   if(!document.hidden){tick++;hudTime+=dt;if(hudTime>.13){hudTime=0;hud();}renderGhost();scene.draw(s,dt);

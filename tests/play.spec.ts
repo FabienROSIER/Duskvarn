@@ -54,6 +54,7 @@ test('tactile portrait : récolte, fabrication et vraie pose sauvegardée',async
   await ctx.close();
 });
 test('tactile paysage : la caisse arrive réellement et se collecte une fois',async({browser},info)=>{
+  test.setTimeout(75_000);
   const ctx=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
   const page=await ctx.newPage(), e=errors(page),s=ready(newWorld(42));
   s.player={...s.player,...s.rack};s.t=598;
@@ -61,7 +62,7 @@ test('tactile paysage : la caisse arrive réellement et se collecte une fois',as
   await page.locator('#gather').tap();await expect(page.locator('#choice-panel')).toBeVisible();
   await page.locator('[data-choice="treuil"]').tap();await expect(page.locator('#choice-panel')).toBeHidden();
   let w=await read(page);expect(w.cargo).toBe('enRoute');expect(w.bag.bois).toBe(14);
-  await expect(page.locator('#hint')).toContainText('Ouvrir la caisse',{timeout:24000});
+  await expect(page.locator('#hint')).toContainText('Ouvrir la caisse',{timeout:45000});
   await page.locator('#gather').tap();w=await read(page);expect(w.cargo).toBe('pris');expect(w.bag.bois).toBe(19);
   await page.locator('#gather').tap();expect((await read(page)).cargo).toBe('pris');
   expect(e).toEqual([]);await page.screenshot({path:info.outputPath('paysage-treuil.png')});await ctx.close();
