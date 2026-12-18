@@ -1206,18 +1206,19 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const hit=s.hit??0, sailing=atSea(s);
     const {phase,speed}=walking(player,elapsed,sailing);
     const motion=reduced?0:sat(speed*.22), beat=Math.sin(TAU*phase);
-    const pelvisRise=beat*beat*motion*.024;
+    const modern=heroDisplay.tick(hit<=0&&(sailing||speed<.25));
+    const pelvisRise=modern?0:beat*beat*motion*.024;
     const impulse=hit>0?Math.sin(sat((.25-hit)/.25)*PI)*1.6:0;
     entity.model.position.set(player.x,y+.032+pelvisRise,player.z);
     entity.model.rotation.y=heading;
     // The seat stays on the same boat transform even when the hull is moving.
-    const modern=heroDisplay.tick(hit<=0&&(sailing||speed<.25));
     const axeMode=modern&&hero?hero.axeMode:s.axe?'secours':'none';
     if(canvas.dataset.axe!==axeMode)canvas.dataset.axe=axeMode;
     if(modern&&canvas.dataset.hero!=='blender')canvas.dataset.hero='blender';
     if(!modern){
-      entity.upper.rotation.z=beat*.021*motion;
-      entity.upper.rotation.x=clamp(speed*.011,0,.108)*Number(!reduced)-impulse*.10;
+      entity.upper.rotation.z=beat*.065*motion;
+      entity.upper.rotation.y=-Math.sin(TAU*(phase-.29))*.17*motion;
+      entity.upper.rotation.x=clamp(speed*.033,0,.23)*Number(!reduced)-impulse*.10;
       entity.mantle.rotation.x=.066+(reduced?0:Math.sin(elapsed*2.35)*.045)+motion*.18;
       entity.mantle.rotation.z=reduced?0:Math.cos(elapsed*1.66)*.044+beat*.035*motion;
       entity.axe.visible=!!s.axe;
@@ -1230,8 +1231,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         const surface=motion>0?clamp(worldHeight(s.seed,player.x+toeX*gx+toeZ*gz,player.z-toeX*gz+toeZ*gx)-y,-.11,.11):0;
         entity.boots[i].position.y=hipHeight+entity.soles[i](turn)+lift-pelvisRise+surface;
         entity.boots[i].rotation.x=turn;
-        entity.arms[i].rotation.x=-turn*(i===1&&s.axe?.36:.64)+(i===1?-impulse:impulse*.16);
-        entity.arms[i].rotation.z=k*(.19+motion*.025)+(i===1?-impulse*.52:0);
+        entity.arms[i].rotation.x=-turn*(i===1&&s.axe ? .52 : .90)+(i===1?-impulse:impulse*.16);
+        entity.arms[i].rotation.z=k*(.015+motion*.025)+(i===1?-impulse*.52:0);
       }
     }
     playerShadow.visible=!sailing;
@@ -1245,7 +1246,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
     }else alignToGround(s,player.x,player.z,playerShadow);
     if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:heading,zone:s.seed+'/'+s.region,
-      dt,phase,speed,reduced,impact:impulse,armed:!!s.axe,elapsed,seat:sailing?skiff.group:undefined});
+      dt,speed,reduced,impact:impulse,armed:!!s.axe,elapsed,seat:sailing?skiff.group:undefined});
     const e=s.enemy;beast.group.visible=enemyShadow.visible=!!e&&e.hp>0;
     const modernFend=fendDisplay.tick(fendVisualMaySwap(e?.phase));
     if(modernFend&&canvas.dataset.fendSel!=='blender')canvas.dataset.fendSel='blender';

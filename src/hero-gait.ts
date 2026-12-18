@@ -9,15 +9,15 @@ export type LegRig=Readonly<{
   kneePole:Readonly<V3>;
 }>;
 export type LegSolution={knee:V3;ankle:V3;limited:boolean};
-type GaitLeg=LegSolution&{sole:V3;target:V3;planted:boolean};
+type GaitLeg=LegSolution&{sole:V3;target:V3;planted:boolean;lift:number};
 type GaitFrame={phase:number;stride:number;hasPose:boolean;legs:[GaitLeg,GaitLeg]};
 type GaitMode='walk'|'reduced'|'seated';
 type Terrain=(x:number,z:number)=>number;
 
-const STANCE=.58, REST=STANCE*.5, SETTLE=.14, RESUME=.40;
+const SETTLE=.14, RESUME=.40;
 const TAU=Math.PI*2;
 const point=():V3=>({x:0,y:0,z:0});
-const result=():GaitLeg=>({knee:point(),ankle:point(),sole:point(),target:point(),limited:false,planted:false});
+const result=():GaitLeg=>({knee:point(),ankle:point(),sole:point(),target:point(),limited:false,planted:false,lift:0});
 const clamp=(t:number,a:number,b:number)=>Math.min(b,Math.max(a,t));
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 const ease=(t:number)=>t*t*(3-2*t);
@@ -56,7 +56,10 @@ export function solveTwoSegments(hip:Readonly<V3>,target:Readonly<V3>,pole:Reado
 
 /** Keep one solver per visible actor. Outputs are reused and must be read before the next sample. */
 export function createHeroGait(rigs:readonly [LegRig,LegRig],terrain:Terrain,
-  options:Readonly<{stride?:number;minimumStride?:number;clearance?:number;maxSlopeOffset?:number}>={}){
+  options:Readonly<{stance?:number;stride?:number;minimumStride?:number;clearance?:number;maxSlopeOffset?:number}>={}){
+  // Faster gaits spend less of each cycle on the ground.
+  const STANCE=options.stance??.58, REST=STANCE*.5;
+  if(!(STANCE>0&&STANCE<1))throw new RangeError('Durée d’appui invalide');
   const clearance=options.clearance??.02, slope=options.maxSlopeOffset??.18, desired=options.stride??2.48;
   const minimum=options.minimumStride??Math.min(1.10,desired), gradeMargin=Math.min(.045,slope*.25);
   if(!Number.isFinite(clearance)||clearance<0||!validLength(slope)||!validLength(desired)
@@ -113,9 +116,10 @@ export function createHeroGait(rigs:readonly [LegRig,LegRig],terrain:Terrain,
     out.limited||=!valid||Math.abs(h-floor)>1e-7;
     out.sole.x=out.ankle.x-ox;out.sole.y=out.ankle.y-ankle.y;out.sole.z=out.ankle.z-oz;
     out.planted=contact&&!out.limited;
-    lastLift[i]=lift;
+    out.lift=lastLift[i]=lift;
   }
-  function sample(p:GaitRoot,hips:readonly [Readonly<V3>,Readonly<V3>],dt:number,mode:GaitMode='walk'):GaitFrame{
+  function sample(p:GaitRoot,hips:readonly [Readonly<V3>,Readonly<V3>],dt:number,mode:GaitMode='walk',
+    poseHips?:(angle:number)=>void):GaitFrame{
     if(mode==='seated'||!finite(p)||!Number.isFinite(p.heading)){
       reset();frame.hasPose=false;frame.phase=REST;
       for(const leg of frame.legs)leg.planted=false;
@@ -151,6 +155,8 @@ export function createHeroGait(rigs:readonly [LegRig,LegRig],terrain:Terrain,
     }else{
       cycles=REST;
     }
+    // Reposition hips at this exact phase before solving both knees.
+    poseHips?.((cycles%1-REST)*TAU);
     for(let i=0;i<2;i++){
       const s=rigs[i].restSole, rx=p.x+s.x*c+s.z*q,rz=p.z-s.x*q+s.z*c;
       let tx=rx,tz=rz,lift=0,contact=true;

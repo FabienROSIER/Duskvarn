@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.13 · La démarche du Naufragé
+- Le bassin et les épaules accompagnent les appuis. Les bras se balancent à contre-pied et les coudes se plient, avec un geste plus court pour porter la hache.
+- Les bottes se déroulent pendant le pas et les bras retombent au repos.
+
 ## 0.1.12 · Les pins et la rose des vents
 - Pins à branches étagées, fruits en grappes, champignons et strates de schiste. Le camp et le treuil portent la rose des vents. Le canot arbore un fanion et une proue sculptée.
 - Hache avec manche tressé et dragonne. Le Naufragé et le Fend-Sel utilisent les maillages complets de leurs fichiers Blender.

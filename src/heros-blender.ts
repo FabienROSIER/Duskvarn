@@ -5,11 +5,11 @@ import {inspectHeroRig} from './heros-rig.ts';
 import {aimLimb} from './heros-pose.ts';
 
 export type HeroFrame=GaitRoot&{
-  dt:number;phase:number;speed:number;reduced:boolean;impact:number;armed:boolean;elapsed:number;
+  dt:number;speed:number;reduced:boolean;impact:number;armed:boolean;elapsed:number;
   seat?:Object3D;
 };
 const w=(ob:Object3D)=>ob.getWorldPosition(new Vector3());
-const spinX=new Vector3(1,0,0),spinZ=new Vector3(0,0,1);
+const spinX=new Vector3(1,0,0),spinY=new Vector3(0,1,0),spinZ=new Vector3(0,0,1);
 type Height=(x:number,z:number)=>number;
 
 export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Object3D){
@@ -18,15 +18,18 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
   if(!rig.ok)throw Error(rig.reason);
   const {bones,markers}=rig;
   const axis=(bone:Bone,v:Vector3)=>v.clone().applyQuaternion(bone.getWorldQuaternion(new Quaternion()).invert());
-  const driven=[bones.Cape,bones.Spine,bones.UpperArm_L,bones.UpperArm_R,bones.ForeArm_L,bones.ForeArm_R,
+  const head=scene.getObjectByName('Head');
+  const driven=[bones.Hips,...(head instanceof Bone?[head]:[]),bones.Cape,bones.Spine,bones.UpperArm_L,bones.UpperArm_R,bones.ForeArm_L,bones.ForeArm_R,
     bones.Thigh_L,bones.Thigh_R,bones.Shin_L,bones.Shin_R,bones.Foot_L,bones.Foot_R];
-  const poses=new Map(driven.map(b=>[b,{bind:b.quaternion.clone(),x:axis(b,spinX),z:axis(b,spinZ)}]));
+  const poses=new Map(driven.map(b=>[b,{bind:b.quaternion.clone(),x:axis(b,spinX),y:axis(b,spinY),z:axis(b,spinZ)}]));
   const q=new Quaternion(),goalQ=new Quaternion(),sceneQ=new Quaternion(),invQ=new Quaternion();
   const hipBase=bones.Hips.position.clone();
   const actorUp=new Vector3(0,1,0).applyQuaternion(bones.Hips.parent!.getWorldQuaternion(new Quaternion()).invert());
-  function turn(b:Bone,pitch=0,roll=0){
+  const actorRight=spinX.clone().applyQuaternion(bones.Hips.parent!.getWorldQuaternion(new Quaternion()).invert());
+  function turn(b:Bone,pitch=0,roll=0,yaw=0){
     const p=poses.get(b)!;
     b.quaternion.copy(p.bind);
+    if(yaw!==0)b.quaternion.multiply(q.setFromAxisAngle(p.y,yaw));
     if(pitch!==0)b.quaternion.multiply(q.setFromAxisAngle(p.x,pitch));
     if(roll!==0)b.quaternion.multiply(q.setFromAxisAngle(p.z,roll));
   }
@@ -48,9 +51,9 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
   }
   const legs=specs as [LegRig,LegRig],initial=createHeroGait(legs,ground);
   // Only the visible hips are lowered; collision, boat positions and camera stay unchanged.
-  const drop=Math.min(.14,Math.max(0,(initial.calibration.hipDrop??0)+.039));
+  const drop=Math.min(.14,Math.max(0,(initial.calibration.hipDrop??0)+.052));
   const adjusted=legs.map(r=>({...r,restHip:{...r.restHip,y:r.restHip.y-drop+.032}})) as [LegRig,LegRig];
-  const gait=createHeroGait(adjusted,ground);
+  const gait=createHeroGait(adjusted,ground,{stance:.30});
   const axe=new Object3D();
   const fallback=axeTemplate.clone();
   fallback.position.set(0,0,0);
@@ -88,22 +91,25 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
     f.parent!.getWorldQuaternion(invQ).invert();f.quaternion.copy(invQ.multiply(qWorld));
   }
   function update(f:HeroFrame){
-    const blend=f.reduced?0:Math.min(1,f.speed*.24),swing=Math.sin(f.phase*Math.PI*2);
+    const blend=f.reduced||f.seat?0:Math.min(1,f.speed/4.2);
+    const run=Math.min(1,Math.max(0,(f.speed-4.7)/2.6))*blend;
     axe.visible=f.armed;
     if(f.armed&&!requested){
       requested=true;
       loading=true;
       void loadAxe().catch(()=>{/* La hache procédurale reste en main. */}).finally(()=>{loading=false;});
     }
-    turn(bones.Spine,f.seat ? .18 : blend*.07-f.impact*.07,blend*swing*.017);
-    turn(bones.Cape,blend*.15+(f.reduced?0:Math.sin(f.elapsed*2.35)*.045),blend*swing*.05);
-    turn(bones.UpperArm_L,f.seat?-.68:swing*-.26*blend,.12);
-    turn(bones.UpperArm_R,f.seat?-.68:swing*(f.armed ? .15 : .26)*blend-f.impact,-.12-f.impact*.22);
-    turn(bones.ForeArm_L,f.seat?-.32:-.12);
-    turn(bones.ForeArm_R,f.seat?-.32:-.12-f.impact*.24);
     scene.getWorldQuaternion(sceneQ);
     if(f.seat){
       gait.sample(f,hips,f.dt,'seated');
+      turn(bones.Hips);
+      if(head instanceof Bone)turn(head);
+      turn(bones.Spine,.18);
+      turn(bones.Cape,f.reduced?0:Math.sin(f.elapsed*2.35)*.045);
+      turn(bones.UpperArm_L,-.68,.12);
+      turn(bones.UpperArm_R,-.68,-.12);
+      turn(bones.ForeArm_L,-.32);
+      turn(bones.ForeArm_R,-.32);
       target.set(0,.30,-.43);
       f.seat.localToWorld(target);
       bones.Hips.position.copy(bones.Hips.parent!.worldToLocal(target));
@@ -116,15 +122,41 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
       }
       return;
     }
-    bones.Hips.position.copy(hipBase).addScaledVector(actorUp,-drop);
-    bones.Thigh_L.getWorldPosition(hips[0]);bones.Thigh_R.getWorldPosition(hips[1]);
-    const g=gait.sample(f,hips,f.dt,f.reduced?'reduced':'walk');
+    let toePitch=0;
+    const g=gait.sample(f,hips,f.dt,f.reduced?'reduced':'walk',angle=>{
+      // Left support at zero. The opposite shoulder leads as that foot lands.
+      const support=Math.cos(angle)*blend, twist=Math.sin(angle)*blend;
+      const swing=Math.sin(angle-.18)*blend, bounce=Math.cos(2*angle)*blend;
+      toePitch=.47*twist;
+      const lean=.145*blend+.11*run;
+      bones.Hips.position.copy(hipBase).addScaledVector(actorUp,-drop+.029*bounce+.04*(1-blend))
+        .addScaledVector(actorRight,.048*support);
+      turn(bones.Hips,0,.048*support,.155*twist);
+      bones.Thigh_L.getWorldPosition(hips[0]);bones.Thigh_R.getWorldPosition(hips[1]);
+      turn(bones.Spine,lean-.026*bounce-f.impact*.07,-.117*support,-.34*twist);
+      if(head instanceof Bone)turn(head,-.66*lean,.055*support,.15*twist);
+      turn(bones.Cape,.21*blend+(f.reduced?0:Math.sin(f.elapsed*2.35)*.045),.065*swing,.10*twist);
+
+      // Fold the wide bind pose inward, then swing from the shoulder.
+      // Keep the tool clear of the hip and let its weight shorten the arc.
+      for(const side of [1,-1]){
+        const left=side===1, tool=!left&&f.armed;
+        const drive=side*swing, strike=left?0:f.impact;
+        const reach=tool ? .34 : .53+.12*run;
+        const bend=.18+.24*blend+.37*run+.24*drive+(tool ? .17 : 0);
+        turn(left?bones.UpperArm_L:bones.UpperArm_R,
+          .16+.12*blend-reach*drive-strike,-side*(tool ? .12 : .235)-strike*.22);
+        turn(left?bones.ForeArm_L:bones.ForeArm_R,-bend-strike*.24,side*.075);
+      }
+    });
     if(!g.hasPose)return;
     for(let i=0;i<2;i++){
       const leg=g.legs[i];
       target.set(leg.knee.x,leg.knee.y,leg.knee.z);knees[i](target);
       target.set(leg.ankle.x,leg.ankle.y,leg.ankle.z);ankles[i](target);
-      footWorld(i,goalQ.copy(sceneQ).multiply(footPose[i]));
+      // Roll only the free boot and return it flat before contact.
+      const roll=(i?-1:1)*toePitch*leg.lift/.105;
+      footWorld(i,goalQ.copy(sceneQ).multiply(q.setFromAxisAngle(spinX,roll)).multiply(footPose[i]));
     }
   }
   return {scene,update,disposeAxe,retryAxe(){if(!blade&&!loading)requested=false;},get axeMode(){
