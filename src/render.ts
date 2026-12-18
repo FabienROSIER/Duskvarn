@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { heightAt, radiusAt } from './world';
+import { WINCH_SECONDS, heightAt, radiusAt } from './world';
 import type { State } from './world';
 
 type Kind = State['buildings'][number]['kind'];
@@ -729,6 +729,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const rain=rainMesh(), sparks=sparkMesh();stage.add(rain.obj,sparks.obj);
   const foliage={trunk:knot(),crown:leaf(),stump:stump(),logs:dryWood(),rocks:shalePile(),reeds:fibre(),berry:berry()};
   const covers=roof(), fencing=wall(), base=hearth(), flame=flameMesh();
+  const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const shared=new Set([disk,...Object.values(foliage),...covers,fencing,base,flame]);
   const previewMat=ghostMat.clone(), signalMat=glintMat.clone();
   const preview=new T.Group();stage.add(preview);preview.visible=false;
@@ -830,7 +831,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     landmarks.cloth.rotation.x=taut?-.35:-.09;
     landmarks.cargo.visible=taut||s.cargo==='livre';
     if(landmarks.cargo.visible){
-      const p=taut?sat((s.t-(s.launchAt??s.t))/12):1;
+      const p=taut?sat((s.t-(s.launchAt??s.t))/WINCH_SECONDS):1;
       landmarks.cargo.position.set(.10+Math.sin(p*4)*.11,.12+Math.sin(p*PI)*.57,7.8-7.5*p);
       landmarks.cargo.rotation.y=taut ? Math.sin(p*6)*.17 : .12;
     }
@@ -856,7 +857,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       o.b=b;
       const y=heightAt(s.seed,b.x,b.z);
       o.root.position.set(b.x,y,b.z);o.root.rotation.y=b.a;
-      if(o.roof)o.roof.visible=dist(s.player,b)>1.35||s.cameraMode==='construction';
+      if(o.roof)o.roof.material=dist(s.player,b)<1.70&&s.cameraMode!=='construction'?roofVeil:masonry;
       if(o.fire){
         const burns=!wetNow||dist(s.shelter,b)<1.85||s.buildings.some(c=>c.kind==='toit'&&dist(c,b)<2.65);
         o.fire.visible=burns;
@@ -1054,7 +1055,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(dead)return;dead=true;
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
       disposeTree(stage);for(const g of shared)g.dispose();
-      groundShadows.dispose();shadowMat.dispose();previewMat.dispose();signalMat.dispose();windGrass.material.dispose();windCrown.material.dispose();
+      groundShadows.dispose();shadowMat.dispose();roofVeil.dispose();previewMat.dispose();signalMat.dispose();windGrass.material.dispose();windCrown.material.dispose();
       seaMat.uniforms.uTide.value?.dispose();seaMat.dispose();
       rain.obj.geometry.dispose();rain.obj.material.dispose();sparks.obj.geometry.dispose();sparks.obj.material.dispose();
       renderer.dispose();stage.clear();structures.clear();

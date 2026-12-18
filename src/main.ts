@@ -1,5 +1,7 @@
 import './style.css';
+import {WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop} from './veille.ts';
 import {bearing,screenOctant} from './hud-directions.ts';
+import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
 import {mapSheet} from './carnet.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape} from './audio.ts';
@@ -11,6 +13,8 @@ const seedBox=$<HTMLInputElement>('seed');
 const slots=$<HTMLSelectElement>('slots');
 const intro=$('intro'), openingView=$('opening-view'), menu=$('pause-panel'),choices=$('choice-panel'),construction=$('build-panel');
 const map=$('map-panel'), mapButton=$('map-open'), mapClose=$('map-close');
+const watchButton=$<HTMLButtonElement>('watch');
+let watching=false;
 const note=$('notice'), hint=$('hint'), introNote=$('intro-feedback'),pauseNote=$('pause-feedback');
 const marker=document.createElement('span');
 marker.className='world-marker';marker.textContent='◆';marker.setAttribute('aria-hidden','true');marker.hidden=true;document.body.append(marker);
@@ -64,14 +68,30 @@ function save(visible=false){
 function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
 function lockControls(){stopMovement();tick=0;lag=0;}
 function begin(w:State){
+  watching=false;
   s=w;started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;cancelBuild();
   document.body.classList.add('in-game');lockControls();hud();save();
 }
 function pause(){
   if(!started||!choices.hidden||!map.hidden)return;
+  watching=false;
   menu.hidden=!menu.hidden;lockControls();
   if(!menu.hidden){save();$('resume').focus();}
+  else $('pause').focus();
 }
+function trapDialog(el:HTMLElement){
+  el.addEventListener('keydown',e=>{
+    if(e.key!=='Tab')return;
+    const items=[...el.querySelectorAll<HTMLElement>('button:not(:disabled),[href],input:not(:disabled),select:not(:disabled),summary,[tabindex="0"]')]
+      .filter(x=>x.getClientRects().length>0&&!x.closest('[hidden]'));
+    if(!items.length)return;
+    const from=items.indexOf(document.activeElement as HTMLElement);
+    if(from<0||(!e.shiftKey&&from===items.length-1)||(e.shiftKey&&from===0)){
+      e.preventDefault();items[e.shiftKey?items.length-1:0].focus();
+    }
+  });
+}
+trapDialog(menu);trapDialog(choices);
 function cancelBuild(){
   mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
 }
@@ -81,6 +101,7 @@ function showSave(){
   if(getSave(best)){slot=best;slots.value=best;$('continue').hidden=false;}
 }
 function outcome(r:{ok:boolean,why:string},tone:Parameters<typeof sounds.play>[0]='outil'){
+  watching=false;
   feedback(r.why,r.ok);sounds.play(r.ok?tone:'erreur');if(r.ok)save();hud();
 }
 function action(){
@@ -93,6 +114,7 @@ function action(){
 function blocked(){return !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function openMap(){
   if(blocked())return;
+  watching=false;
   if(mode)cancelBuild();
   const sheet=mapSheet(s,new Set(s.seen));
   const svg=document.querySelector<SVGElement>('#map-svg')!;
@@ -141,6 +163,7 @@ function renderGhost(){
 }
 function prepareBuild(){
   if(blocked())return;
+  watching=false;
   if(mode){cancelBuild();hud();return;}
   mode='feu';placement=null;angle=0;construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
 }
@@ -164,7 +187,10 @@ function hud(){
   const local=(6*60+Math.floor((s.t%900)*1.6))%1440;
   const hour=String(Math.floor(local/60)).padStart(2,'0'),min=String(local%60).padStart(2,'0');
   $('objective').textContent=objective(s);
-  bearing($('time'),hour+':'+min+' · '+(isWet(s.t)?'Pluie':isNight(s.t)?'Nuit':isDarkening(s.t)?'Crépuscule':'Jour')+' · N',screenOctant(0,-1,azimuth));
+  watchButton.hidden=blocked()||!!mode||(!watching&&!watchAvailability(s).ok);
+  const watchText=watching?'Interrompre la veille (×'+WATCH_MULTIPLIER+')':'Veiller près du feu';
+  if(watchButton.textContent!==watchText){watchButton.setAttribute('aria-pressed',String(watching));watchButton.textContent=watchText;}
+  bearing($('time'),hour+':'+min+' · '+(isNight(s.t)?'Nuit':isDarkening(s.t)?'Crépuscule':'Jour')+(isWet(s.t)?' · Pluie':'')+' · N',screenOctant(0,-1,azimuth));
   const cover=warmth(s);
   $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered?' · À couvert':'');
   $('inventory').textContent=(s.axe?'Hache · ':'')+'Bois '+s.bag.bois+' · Pierre '+s.bag.pierre+' · Fibre '+s.bag.fibre+' · Baies '+s.bag.baies;
@@ -183,6 +209,7 @@ function hud(){
       .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
     if(nearest)direct(nearest,'Cherche : '+({bois:'bois',pierre:'pierre',fibre:'fibres',baies:'baies'})[nearest.kind]+' · ');
   }
+  if(!mode&&s.enemy?.phase==='traque'&&dist(s.enemy,s.player)<7&&cover.fire&&isNight(s.t))description='Le feu tient le Fend-Sel à distance.';
   if(s.dawn&&!s.visits.ruins&&!mode&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
   else if(s.axe&&!s.choice&&!mode&&dist(s.rack,s.player)>4.4)direct(s.rack,description+' · Treuil : ',4.4);
   if(tick!==hintStamp){bearing(hint,description,direction);hintStamp=tick;}
@@ -242,6 +269,14 @@ $('gather').addEventListener('click',action);
 $('attack').addEventListener('click',()=>{if(!blocked())outcome(attack(s),'frappe');});
 function craftOrEat(){if(!blocked())outcome(s.axe&&s.bag.baies?eat(s):craft(s),'silex');}
 $('craft').addEventListener('click',craftOrEat);
+function toggleWatch(){
+  if(blocked()||mode)return;
+  if(watching){watching=false;lag=0;feedback('Veille interrompue.');hud();return;}
+  const can=watchAvailability(s);
+  if(!can.ok){feedback(can.why,false);return;}
+  stopMovement();lag=0;watching=true;feedback('Tu veilles près du feu. La veille s’arrête si quelque chose change.');hud();
+}
+watchButton.addEventListener('click',toggleWatch);
 $('build').addEventListener('click',prepareBuild);
 $('rotate').addEventListener('click',()=>{angle=(angle+Math.PI/4)%(2*Math.PI);renderGhost();hud();});
 $('place').addEventListener('click',applyBuild);
@@ -262,6 +297,24 @@ $('camera-left').addEventListener('click',()=>rotateCamera(-Math.PI/4));
 $('camera-right').addEventListener('click',()=>rotateCamera(Math.PI/4));
 $('camera-in').addEventListener('click',()=>scene.zoom(-1));
 $('camera-out').addEventListener('click',()=>scene.zoom(1));
+const mix:Mix=(()=>{try{return readMix(localStorage);}catch{return {...DEFAULT_MIX};}})();
+for(const name of ['ambience','effects','music'] as const){
+  const control=$<HTMLInputElement>('mix-'+name);
+  const label=$('mix-'+name+'-value');
+  control.value=String(Math.round(mix[name]*100));
+  const refresh=()=>{
+    label.textContent=control.value+' %';
+    control.setAttribute('aria-valuetext',control.value+' pour cent');
+  };
+  refresh();
+  control.addEventListener('input',()=>{
+    mix[name]=Number(control.value)/100;
+    refresh();
+    sounds.setLevels(mix);
+    try{saveMix(localStorage,mix);}catch{}
+  });
+}
+sounds.setLevels(mix);
 $('mute').addEventListener('click',e=>{
   soundMuted=!soundMuted;sounds.setMuted(soundMuted);(e.currentTarget as HTMLElement).setAttribute('aria-pressed',String(soundMuted));
   (e.currentTarget as HTMLElement).textContent=soundMuted?'Son coupé':'Son activé';
@@ -288,11 +341,11 @@ $<HTMLInputElement>('import').addEventListener('change',async e=>{
 });
 
 window.addEventListener('keydown',e=>{
-  if(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return;
   const k=e.key.toLowerCase();
-  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&started)e.preventDefault();
+  if(k!=='escape'&&(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement))return;
   if(e.repeat)return;
   if(k==='escape'&&started){
+    if(watching){toggleWatch();return;}
     if(!map.hidden)closeMap();
     else if(!choices.hidden){choices.hidden=true;lockControls();}
     else if(mode){cancelBuild();hud();}
@@ -301,6 +354,7 @@ window.addEventListener('keydown',e=>{
   }
   if(k==='m'&&!map.hidden){closeMap();return;}
   if(blocked())return;
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   keys.add(k);
   if(k==='e')action();
   else if(k===' ')outcome(attack(s),'frappe');
@@ -308,12 +362,13 @@ window.addEventListener('keydown',e=>{
   else if(k==='g')outcome(eat(s));
   else if(k==='b')prepareBuild();
   else if(k==='m')openMap();
+  else if(k==='t')toggleWatch();
   else if(k==='r'&&mode){angle=(angle+Math.PI/4)%(2*Math.PI);renderGhost();hud();}
 });
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',stopMovement);
 window.addEventListener('pagehide',()=>save());
-document.addEventListener('visibilitychange',()=>{lockControls();if(document.hidden)save();});
+document.addEventListener('visibilitychange',()=>{watching=false;lockControls();if(document.hidden)save();});
 
 setOutline();
 try{scene=makeRenderer(canvas);}catch{
@@ -338,12 +393,28 @@ function frame(now:number){
     const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('q')||keys.has('arrowleft')?1:0)+joy.x;
     const z=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('z')||keys.has('arrowup')?1:0)+joy.z;
     const sin=Math.sin(azimuth),cos=Math.cos(azimuth);
-    lag+=dt;
-    while(lag>=SIM_DT){step(s,SIM_DT,{x:x*cos+z*sin,z:z*cos-x*sin},keys.has('shift'));lag-=SIM_DT;}
+    if(watching&&watchStop(s,undefined,{move:Math.hypot(x,z)>.1})){
+      watching=false;lag=0;hud();
+    }
+    lag+=dt*(watching?WATCH_MULTIPLIER:1);
+    while(lag>=SIM_DT){
+      const pre=watching?watchSnapshot(s):undefined;
+      step(s,SIM_DT,{x:x*cos+z*sin,z:z*cos-x*sin},keys.has('shift'));
+      lag-=SIM_DT;
+      if(watching){
+        const halt=watchStop(s,pre);
+        if(halt){watching=false;lag=0;feedback(halt.why);save();hud();break;}
+      }
+    }
     if(s.condition){feedback(s.condition);sounds.play(s.condition.includes('aube')?'aube':s.condition.includes('caisse')?'caisse':'signal');s.condition='';}
     saveTime+=dt;if(saveTime>4){saveTime=0;save();}
   }
-  sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:!active,shore:Math.max(0,1-Math.max(0,heightAt(s.seed,s.player.x,s.player.z))/5)},dt);
+  const shelterAudio=warmth(s);
+  const hostile=s.enemy&&s.enemy.hp>0&&s.enemy.phase!=='fuite'&&dist(s.enemy,s.player)<15;
+  sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:!active,
+    shore:Math.max(0,1-Math.max(0,heightAt(s.seed,s.player.x,s.player.z))/5),
+    warmShelter:shelterAudio.covered&&shelterAudio.fire,danger:hostile||undefined},dt);
+
   if(!document.hidden){tick++;hudTime+=dt;if(hudTime>.13){hudTime=0;hud();}renderGhost();scene.draw(s,dt);
     const p=!blocked()&&!mode&&objectivePoint?scene.screenOf?.(objectivePoint):null;
     marker.hidden=!p||p.y<innerHeight*.19||p.y>innerHeight*.72;

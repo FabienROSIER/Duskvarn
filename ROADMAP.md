@@ -1,6 +1,6 @@
 # Duskvarn | Feuille de route
 
-**Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites. La prochaine cible est une vraie traversée, avec une raison de partir et un moyen de revenir. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
+**Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. La prochaine cible est une vraie traversée, avec une raison de partir et un moyen de revenir. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
 ## Fait et vérifié
 
@@ -9,6 +9,8 @@
 - Carte du rivage : position, profil réel de l’île et notes sur les lieux repérés. Les repères connus survivent à la reprise des sauvegardes. Essais de simulation et parcours Chromium documentés dans le prochain lot.
 
 - Ouverture : vue fixe du vrai littoral et caps vectoriels. Validés sur Chromium dans les deux orientations tactiles ; le jeu démarre au même endroit et au même temps.
+
+- La veille : arrêt sur le premier tick du Fend-Sel, sur l’aube, la caisse et toute perte de feu ou de couverture (simulation à pas fixe). Les trois volumes sont stockés indépendamment.
 
 ## À améliorer
 

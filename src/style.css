@@ -123,6 +123,11 @@ input[type=number], select { min-height: 44px; border: 1px solid var(--line); bo
 .keys summary { min-height: 44px; align-content: center; color: #cbd9c8; cursor: pointer; font-size: .85rem; }
 .keys p { font-size: .82rem; margin-bottom: 5px; }
 
+.mix-panel{margin-top:8px}.mix-panel+.keys{margin-top:4px}
+.mix-panel label{display:grid;grid-template-columns:70px minmax(0,1fr) 40px;gap:8px;align-items:center;min-height:44px;font-size:.81rem}
+.mix-panel input{accent-color:var(--brass);width:100%;margin:0;min-height:42px}
+.mix-panel output{text-align:right;font-variant-numeric:tabular-nums;color:var(--light)}
+
 @media (pointer:coarse), (max-width:760px) {
   :root { --edge-x:max(8px,env(safe-area-inset-left)); --edge-right:max(8px,env(safe-area-inset-right)); --edge-top:max(7px,env(safe-area-inset-top)); --edge-bottom:max(8px,env(safe-area-inset-bottom)) }
   #joystick { display: block }
@@ -216,3 +221,5 @@ input[type=number], select { min-height: 44px; border: 1px solid var(--line); bo
   .opening-view { height: clamp(90px,27dvh,122px); }
 }
 .direction-mark{display:inline-flex;vertical-align:-.16em;width:1em;height:1em;color:var(--light)}.direction-mark svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+#watch{pointer-events:auto;min-height:48px;font-size:.81rem;padding:6px 11px;background:#325150;border-color:#94ada0;color:#ffebc5}#watch[aria-pressed=true]{background:#775636;border-color:#f3c475;color:#fff4d8}

@@ -1,0 +1,56 @@
+import {expect,test} from '@playwright/test';
+import {newWorld,place,serialize} from '../src/world.ts';
+
+test('veille tactile : stop à la première apparition, sans perte de contrôle',async({browser},info)=>{
+  test.setTimeout(60_000);
+  const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+  const p=await c.newPage(),errors:string[]=[];
+  p.on('pageerror',err=>errors.push(err.message));
+  const key='duskvarn-v1-1',s=newWorld(42);
+  s.t=694;
+  Object.assign(s.player,s.shelter);
+  Object.assign(s.bag,{bois:13,pierre:9,fibre:4,baies:2});
+  expect(place(s,'feu',{x:s.shelter.x+0.9,z:s.shelter.z},0).ok).toBe(true);
+  expect(place(s,'toit',s.shelter,0).ok).toBe(true);
+  await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+  await p.goto('/');
+  await p.locator('#continue').tap();
+  const b=p.locator('#watch');
+  await b.tap();await expect(b).toHaveAttribute('aria-pressed','true');
+  await expect(b).toHaveAttribute('aria-pressed','false',{timeout:14000});
+  const read=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)!),key);
+  const appeared=await read();
+  expect(appeared.enemySeen).toBe(true);
+  expect(appeared.t).toBeGreaterThanOrEqual(707);
+  expect(appeared.t).toBeLessThan(709);
+  expect(appeared.player.hp).toBe(100);
+  await b.tap();await expect(b).toHaveAttribute('aria-pressed','true');
+  await p.locator('#pause').tap();await expect(b).toBeHidden();
+  const t=(await read()).t;
+  await p.waitForTimeout(300);
+  expect((await read()).t).toBe(t);
+  await p.locator('#resume').tap();await expect(b).toHaveAttribute('aria-pressed','false');
+  await p.screenshot({path:info.outputPath('veille-sous-abri.png')});
+  await c.close();
+  expect(errors).toEqual([]);
+});
+
+test('la veille finit à la véritable aube sans avancer de quatre pas supplémentaires',async({page})=>{
+  const key='duskvarn-v1-1',s=newWorld(42);
+  s.t=890;s.enemySeen=true;s.axe=true;
+  Object.assign(s.player,s.shelter);
+  Object.assign(s.bag,{bois:13,pierre:9,fibre:4,baies:2});
+  expect(place(s,'feu',{x:s.shelter.x+0.9,z:s.shelter.z},0).ok).toBe(true);
+  expect(place(s,'toit',s.shelter,0).ok).toBe(true);
+  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+  await page.goto('/');await page.locator('#continue').click();
+  await page.keyboard.press('t');
+  await expect(page.locator('#watch')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#objective')).toContainText('Première aube',{timeout:14000});
+  expect(await page.locator('#watch').isVisible()).toBe(false);
+  const after=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),key);
+  expect(after.dawn).toBe(true);
+  expect(after.t).toBeGreaterThanOrEqual(900);
+  expect(after.t).toBeLessThan(900.05);
+  expect(after.bag).toEqual(s.bag);
+});
