@@ -17,7 +17,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,manage,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,shoalColdHalt,worldHeight,constructionFromCable,canPlace,choose,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,manage,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,shoalColdHalt,worldHeight,constructionFromCable,constructionCrateText,canPlace,choose,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -148,7 +148,7 @@ function trapDialog(el:HTMLElement){
 }
 trapDialog(menu);trapDialog(choices);trapDialog(map);
 function cancelBuild(){
-  mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
+  allowCrate=false;mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
 }
 function occupied(id:string){
   try{return localStorage.getItem(saveKey(id))!==null||localStorage.getItem(saveKey(id)+'-backup')!==null;}
@@ -228,7 +228,17 @@ function rotateCamera(delta:number){scene.turn(delta);}
 function getFront():P{
   return{x:Math.round(s.player.x+Math.sin(s.player.a)*2.8),z:Math.round(s.player.z+Math.cos(s.player.a)*2.8)};
 }
-let snapWalls=true;
+let snapWalls=true,allowCrate=false;
+const useCrateButton=$('use-build-crate');
+useCrateButton.onclick=()=>{
+  if(!mode||blocked())return;
+  const point=getPlace(),previous=canPlace(s,mode,point,angle,allowCrate);
+  allowCrate=!allowCrate;
+  if(!previous.ok&&note.dataset.tone==='warn'&&note.textContent===previous.why&&canPlace(s,mode,point,angle,allowCrate).ok){
+    note.hidden=true;noteTime=0;
+  }
+  renderGhost();hud();
+};
 function getPlace():P{
   const p=placement??getFront();
   return mode==='mur'&&snapWalls?joinWall(s,p,angle):p;
@@ -237,7 +247,7 @@ $('snap').onclick=()=>{snapWalls=!snapWalls;highlightBuild();renderGhost();hud()
 function renderGhost(){
   if(!scene)return;
   const p=mode?getPlace():null;
-  scene.setGhost?.(mode,p,angle,!!mode&&!!p&&canPlace(s,mode,p,angle).ok);
+  scene.setGhost?.(mode,p,angle,!!mode&&!!p&&canPlace(s,mode,p,angle,allowCrate).ok);
 }
 function prepareBuild(){
   if(blocked()||atSea(s))return;
@@ -260,7 +270,8 @@ function highlightBuild(){
 }
 function applyBuild(){
   if(!mode||blocked())return;
-  const point=getPlace(),r=place(s,mode,point,angle);
+  const point=getPlace(),r=place(s,mode,point,angle,allowCrate);
+  if(r.ok)allowCrate=false;
   if(r.ok)scene.gesture(s,'build',point);
   outcome(r,'poser');
   if(r.ok&&mode==='mur'&&snapWalls){
@@ -328,11 +339,16 @@ function hud(){
   objectivePoint=null;
   const foot=!mode&&!voyage.atSea?footInteraction(s):null;
   localCargo=!blocked()&&foot?.kind==='cargo';
-  const check=mode&&canPlace(s,mode,getPlace(),angle);
+  const site=mode?getPlace():null;
+  const check=mode&&site&&canPlace(s,mode,site,angle,allowCrate);
   let description=mode?'':foot?.hint??context(s);
-  if(mode&&check){
-    const fromCable=check.ok?constructionFromCable(s,mode,getPlace()):0;
-    const label=fromCable?costText(costs[mode])+' · dont '+fromCable+' du bac':check.ok?costText(costs[mode])+' · '+(mode==='mur'&&snapWalls?'Jonction auto':'Pose possible'):check.why;
+  if(mode&&site&&check){
+    const fromCable=check.ok?constructionFromCable(s,mode,site):0;
+    const fromCrate=constructionCrateText(s,mode,site);
+    useCrateButton.hidden=!allowCrate&&!(fromCrate&&canPlace(s,mode,site,angle,true).ok);
+    useCrateButton.setAttribute('aria-pressed',String(allowCrate));
+    const sources=[fromCable?'dont '+fromCable+' du bac':'',allowCrate&&fromCrate?'casier : '+fromCrate:''].filter(Boolean).join(' · ');
+    const label=check.ok?costText(costs[mode])+' · '+(sources||(mode==='mur'&&snapWalls?'Jonction auto':'Pose possible')):check.why;
     const status=$('build-placement-status');
     if(status.textContent!==label)status.textContent=label;
     status.dataset.valid=String(check.ok);
@@ -647,7 +663,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>b.addEv
 document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.addEventListener('click',()=>{
   if(construction.hidden)return;
   const item=b.dataset.build;
-  if(item==='feu'||item==='mur'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){mode=item;highlightBuild();renderGhost();hud();}
+  if(item==='feu'||item==='mur'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){if(item!==mode)allowCrate=false;mode=item;highlightBuild();renderGhost();hud();}
 }));
 $('camera-left').addEventListener('click',()=>rotateCamera(-Math.PI/4));
 $('camera-right').addEventListener('click',()=>rotateCamera(Math.PI/4));

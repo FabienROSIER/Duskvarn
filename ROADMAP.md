@@ -87,6 +87,8 @@
 
 - Repli au Goulet : quand le froid menace, le cap secondaire indique une halte sous toit réellement construite et proche, puis reprend l’indication d’exploration une fois à couvert près du feu. Lot de développement, non publié.
 
+- Appoint en construction : à portée d’un casier, la pose peut prendre les matériaux manquants si le joueur active « Utiliser le casier ». L’aperçu indique ce qui sera prélevé, sans dépense à l’annulation ni retrait du reliquat. Branche de développement, non publiée.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.

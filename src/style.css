@@ -101,6 +101,7 @@ h1, h2, .choice strong { font-family: Georgia, "Times New Roman", serif; font-we
 }
 .build-placement-status[data-valid=true] { color: #d3ebcc; }
 .placement button { flex: 1 }
+#use-build-crate[aria-pressed=true] { border-color: #e4b85c; background: #485e50; color: #fff3cc }
 body:has(#build-panel:not([hidden])) #tools .action { visibility: hidden }
 body:has(#build-panel:not([hidden])) .messages { bottom: calc(var(--edge-bottom) + 170px) }
 .veil { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); background: #1125298c }

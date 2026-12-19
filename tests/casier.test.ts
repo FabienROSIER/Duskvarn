@@ -75,3 +75,29 @@ test('un casier par rive, indépendant, et le sac seul perd des matériaux au r�
   assert.equal(loaded.buildings.length,2);
   assert.deepEqual(loaded.buildings.map(b=>b.crate?.pierre),[1,undefined]);
 });
+
+test('une pose proche ne prélève que le manque après le sac, sur accord et jamais sur aperçu',()=>{
+  let {s,id}=camp();
+  const c=s.buildings[0];
+  const p=Array.from({length:7},(_,i)=>i-3).flatMap(dx=>Array.from({length:7},(_,i)=>({x:c.x+dx,z:c.z+i-3})))
+    .find(p=>game.dist(p,c)<=3.5&&game.canPlace(s,'feu',p).ok)!;
+  assert.ok(p);
+  for(const k of ['bois','pierre'] as const)for(let i=0;i<4;i++)assert.ok(game.transferCrate(s,id,k,'deposit').ok);
+  s.bag.bois=1;s.bag.pierre=0;
+  const before=game.serialize(s);
+  assert.equal(game.canPlace(s,'feu',p).ok,false);
+  assert.equal(game.place(s,'feu',p,0).ok,false);
+  assert.equal(game.canPlace(s,'feu',p,0,true).ok,true);
+  assert.equal(game.place(s,'feu',c,0,true).ok,false);
+  assert.equal(game.serialize(s),before);
+  const oldX=s.player.x;
+  s.player.x=c.x+4;
+  assert.equal(game.place(s,'feu',p,0,true).ok,false);
+  s.player.x=oldX;
+  assert.equal(game.serialize(s),before);
+  assert.ok(game.place(s,'feu',p,0,true).ok);
+  s=game.restore(game.serialize(s))!;
+  assert.deepEqual(s.buildings[0].crate,{bois:2,pierre:1,fibre:0});
+  assert.equal(s.bag.bois,0);
+  assert.equal(s.buildings.at(-1)?.kind,'feu');
+});

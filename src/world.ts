@@ -246,7 +246,24 @@ export function constructionFromCable(s:State,kind:Build,p:P):number{
   return Math.min(c.load,cost.pierre-s.bag.pierre);
 }
 
-export function canPlace(s:State,kind:Build,p:P,a=0):Result{
+function constructionPayment(s:State,kind:Build,p:P,allowCrate:boolean){
+  const fromCable=constructionFromCable(s,kind,p);
+  const fromBag={...costs[kind],pierre:costs[kind].pierre-fromCable};
+  const fromCrate=empty();
+  const shoal=s.region==='shoal';
+  const site=allowCrate&&(p.x>110)===shoal?s.buildings.find(b=>
+    b.kind==='casier'&&(b.x>110)===shoal&&b.crate&&dist(s.player,b)<=3.5&&dist(p,b)<=3.5):undefined;
+  if(site?.crate)for(const k of crateResources){
+    fromCrate[k]=Math.min(site.crate[k],Math.max(0,fromBag[k]-s.bag[k]));
+    fromBag[k]-=fromCrate[k];
+  }
+  return {fromCable,fromBag,fromCrate,site};
+}
+export function constructionCrateText(s:State,kind:Build,p:P){
+  return costText(constructionPayment(s,kind,p,true).fromCrate);
+}
+
+export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
   if(kind!=='jardin'&&kind!=='scierie'&&kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='toit'&&kind!=='casier')return refused('Ouvrage inconnu.');
   if(!Number.isFinite(p.x+p.z)||dist(s.player,p)>9)return refused('Terrain hors de portée');
@@ -273,21 +290,25 @@ export function canPlace(s:State,kind:Build,p:P,a=0):Result{
     if(landingFoot(s,dock)&&!landingFoot(s,dock,blocks))return refused('Laisse un passage libre à la cale.');
   }
   if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&dist(n,p)<1.17))return refused('Tronc sur l’emplacement');
-  const fromCable=constructionFromCable(s,kind,p);
-  if(resources.some(k=>s.bag[k]+(k==='pierre'?fromCable:0)<costs[kind][k]))return refused('Il faut '+costText(costs[kind]));
+  const {fromBag}=constructionPayment(s,kind,p,allowCrate);
+  if(resources.some(k=>s.bag[k]<fromBag[k]))return refused('Il faut '+costText(costs[kind]));
   return accepted('Emplacement valide');
 }
-export function place(s:State,kind:Build,p:P,a:number):Result{
+export function place(s:State,kind:Build,p:P,a:number,allowCrate=false):Result{
   if(!Number.isFinite(a))return refused('Orientation invalide.');
-  const ret=canPlace(s,kind,p,a);if(!ret.ok)return ret;
-  const fromCable=constructionFromCable(s,kind,p),c=s.cable;
-  if(!pay(s,{...costs[kind],pierre:costs[kind].pierre-fromCable}))return refused('Matériaux indisponibles.');
+  const ret=canPlace(s,kind,p,a,allowCrate);if(!ret.ok)return ret;
+  const {fromCable,fromBag,fromCrate,site}=constructionPayment(s,kind,p,allowCrate),c=s.cable;
+  if(!pay(s,fromBag))return refused('Matériaux indisponibles.');
+  if(site?.crate){
+    for(const k of crateResources)site.crate[k]-=fromCrate[k];
+    if(!crateTotal(site.crate))delete site.crate;
+  }
   if(fromCable&&c?.phase==='reception'){
     const load=c.load-fromCable;
     s.cable=load?{phase:'reception',load}:{phase:'retour',elapsed:0,braked:false};
   }
   s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100),...(kind==='toit'?{roofPaid:true as const}:{})});discover(s);
-  return accepted(({casier:'Casier posé · Fabriquer → Camp pour ranger.',jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]+(fromCable?' Pierres prises dans le bac.':''));
+  return accepted(({casier:'Casier posé · Fabriquer → Camp pour ranger.',jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]+(fromCable?' Pierres prises dans le bac.':'')+(costText(fromCrate)?' Appoint pris dans le casier.':''));
 }
 export function choose(s:State,c:'toit'|'treuil'):Result{
   if(atSea(s)||s.region!=='home'||(c!=='toit'&&c!=='treuil'))return refused('La voile reste au treuil du premier rivage.');
