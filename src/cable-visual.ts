@@ -1,9 +1,11 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {cableMechanics,stationOrigins,type StationSet} from './stations-modele.ts';
+import type {CableState} from './cable.ts';
 
 type Anchor=Readonly<{x:number;y:number;z:number}>;
 type CableProfile=Readonly<{upper:Anchor;lower:Anchor}>;
-type CablePose=Anchor&{load:number;visible:boolean};
+type CablePose=Anchor&{load:number;visible:boolean;progress?:number};
 const timber=0x594332,brass=0xb78a4c,rope=0x4d4230,brace=0xaa8058,sail=0x4b7467,peg=0xd6ac60;
 
 function palette(g:T.BufferGeometry,hex:number){
@@ -83,7 +85,7 @@ export function makeCableRig(route:CableProfile,sharedBasket?:T.BufferGeometry){
      return target.set(T.MathUtils.lerp(u.x,l.x,t),T.MathUtils.lerp(u.y,l.y,t)-1.12*t*(1-t),T.MathUtils.lerp(u.z,l.z,t));
    }
  }
- root.add(lineMesh(parts,mat));
+ const fallback=lineMesh(parts,mat);root.add(fallback);
  const tether=lineMesh([palette(new T.TubeGeometry(new Sag(),18,.023,4,false),rope)],mat);root.add(tether);
  const basket=new T.Group();
  basket.add(new T.Mesh(sharedBasket??basketGeometry(),mat));root.add(basket);
@@ -95,9 +97,45 @@ export function makeCableRig(route:CableProfile,sharedBasket?:T.BufferGeometry){
    const obj=lineMesh([palette(stone,i%2===0?0x7e8184:0x535e63)],mat);obj.visible=false;freight.push(obj);basket.add(obj);
  }
  basket.rotation.y=Math.atan2(direction.x,direction.y);
- function update(p:CablePose){
+ const animated=new T.Group();
+ let model:StationSet|undefined;
+ let wheel:T.Mesh|undefined,drum:T.Mesh|undefined,crank:T.Mesh|undefined;
+ function setStations(stationModel:StationSet){
+   if(model)return true;
+   // Les anciennes sections utilisaient +along vers le bas. Le GLB de la source est droitier :
+   // +X transversal inchangé, +Z vers le haut du câble. Aucune modification du câble ou du bac.
+   const yaw=Math.atan2(-direction.x,-direction.y);
+   const upper=new T.Group(),lower=new T.Group();
+   for(const [g,p] of [[upper,u],[lower,l]] as const){g.position.set(p.x,p.y,p.z);g.rotation.y=yaw;}
+   upper.updateMatrix();lower.updateMatrix();
+   const baseParts=([['UpperFrame',upper],['LowerFrame',lower]] as const).map(([k,g])=>{
+     const src=stationModel[k].geometry, geo=src.index?src.toNonIndexed():src.clone();
+     return geo.applyMatrix4(g.matrix);
+   });
+   const base=mergeGeometries(baseParts);
+   for(const g of baseParts)g.dispose();
+   if(!base)return false;
+   function add(g:T.Group,k:'UpperWheel'|'LowerDrum'|'LowerCrank'){
+     const p=stationModel[k],m=new T.Mesh(p.geometry,p.material);
+     const [x,y,z]=stationOrigins[k];m.position.set(x,y,z);g.add(m);return m;
+   }
+   wheel=add(upper,'UpperWheel');drum=add(lower,'LowerDrum');crank=add(lower,'LowerCrank');
+   model=stationModel;
+   animated.add(new T.Mesh(base,stationModel.UpperFrame.material),upper,lower);
+   root.remove(fallback);fallback.geometry.dispose();root.add(animated);
+   return true;
+ }
+ function update(p:CablePose,phase?:CableState['phase'],braked=false,reduced=false){
    tether.visible=p.visible;basket.visible=p.visible;basket.position.set(p.x,p.y,p.z);
    for(let i=0;i<freight.length;i++)freight[i].visible=i<p.load;
+   if(!model||!wheel||!drum||!crank)return 'repos';
+   const angles=cableMechanics(p.progress??0,phase,braked,reduced);
+   wheel.rotation.x=angles.wheel;drum.rotation.x=angles.drum;crank.rotation.x=angles.crank;
+   return angles.state;
  }
- return {root,update,dispose:()=>{root.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==sharedBasket)o.geometry.dispose();});mat.dispose();}};
+ return {root,update,setStations,dispose:()=>{
+   const ownedByLoader=new Set(model?Object.values(model).map(p=>p.geometry):[]);
+   root.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==sharedBasket&&!ownedByLoader.has(o.geometry))o.geometry.dispose();});
+   mat.dispose();
+ }};
 }

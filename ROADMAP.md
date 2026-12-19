@@ -29,6 +29,8 @@
 
 - Le ponton du Goulet Noir : mêmes onze positions, deux longrines et six pieux, avec un atlas original Blender. Débarquement et réembarquement vérifiés dans Chromium pendant le retard ou l’échec du GLB. Les conditions de navigation ne changent pas.
 
+- Les deux stations du câble : cadres, réa et manivelle Blender. La rotation dépend du trajet réel du bac et s’arrête au frein ou en mouvement réduit. Le nouveau modèle ne change ni les quantités ni l’embarquement. L’indication de portée reste utile sous la pluie sur mobile.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.

@@ -14,6 +14,7 @@ import {gardenSoil} from './potager-modele.ts';
 import type {makeSawmill} from './scierie-blender.ts';
 import {bladeHeight,sawPose,sawStockY} from './scierie-modele.ts';
 import type {makePier,pierGeometry} from './ponton-blender.ts';
+import type {makeCableStations} from './stations-blender.ts';
 import {boardTilt,pierLayout,types as pierSizes} from './ponton-modele.ts';
 import type {makeBlenderHero} from './heros-blender.ts';
 import type { State } from './world';
@@ -902,6 +903,20 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let shoalScene:T.Group|undefined,seaScenery:T.Group|undefined,shoreFox:T.Mesh|undefined;
   let shoalDetail:'silhouette'|'visite'|null=null;
   let cableRig:ReturnType<typeof makeCableRig>|undefined;
+  let cableStationAsset:Awaited<ReturnType<typeof makeCableStations>>|undefined;
+  let stationLoadAttempted=false,stationLoading=false;
+  canvas.dataset.stationsCable='secours';
+  function preloadCableStations(retry=false){
+    if(dead||cableStationAsset||stationLoading||(stationLoadAttempted&&!retry))return;
+    stationLoadAttempted=stationLoading=true;
+    void import('./stations-blender.ts').then(async({makeCableStations})=>{
+      const asset=await makeCableStations(new URL('./assets/stations-cable.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      cableStationAsset=asset;
+    }).catch(()=>{/* Stations de secours ; le câble et les commandes demeurent utilisables. */})
+      .finally(()=>{stationLoading=false;});
+  }
+
   let pier: T.Mesh|undefined;
   let pierAsset:Awaited<ReturnType<typeof makePier>>|undefined;
   let buildPier:typeof pierGeometry|undefined;
@@ -929,7 +944,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       console.warn('Ponton de secours conservé',error);
     }
   }
-  function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;}}
+  function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;canvas.dataset.stationsCable='secours';canvas.dataset.stationsMotion='repos';}}
   function cleanShoal(){
     if(shoalScene){
       stage.remove(shoalScene);disposeTree(shoalScene);
@@ -1023,10 +1038,18 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(detail==='visite'){
       if(!cableRig){cableRig=makeCableRig(worldCableRoute(s),shoalModels.basket);stage.add(cableRig.root);}
       cableRig.root.visible=true;
-      const pose=worldCablePose(s);
-      if(pose)cableRig.update(pose);
-      else cableRig.update({...worldCableRoute(s).upper,load:0,visible:false});
-    }else if(cableRig)cableRig.root.visible=false;
+      preloadCableStations();
+      if(cableStationAsset&&canvas.dataset.stationsCable!=='blender'){
+        if(cableRig.setStations(cableStationAsset.model))canvas.dataset.stationsCable='blender';
+        else{cableStationAsset.dispose();cableStationAsset=undefined;}
+      }
+      const c=s.cable,phase=c?.phase,braked=!!c&&(c.phase==='descente'||c.phase==='retour')&&c.braked;
+      const motion=cableRig.update(worldCablePose(s),phase,braked,reduced);
+      if(canvas.dataset.stationsMotion!==motion)canvas.dataset.stationsMotion=motion;
+    }else if(cableRig){
+      cableRig.root.visible=false;
+      if(canvas.dataset.stationsMotion!=='repos')canvas.dataset.stationsMotion='repos';
+    }
     seaMat.uniforms.uShoalEnabled.value=1;
   }
   const entity=makePlayer(), beast=makeIntruder();stage.add(entity.model,beast.group);
@@ -1169,6 +1192,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(gardenWanted)preloadGarden(true);
     if(sawmillWanted)preloadSawmill(true);
     if(pierAttempted)preloadPier(true);
+    if(stationLoadAttempted)preloadCableStations(true);
     void heroDisplay.load(async()=>{
       const {makeBlenderHero}=await import('./heros-blender.ts');
       const asset=new URL('./assets/naufrage.glb',import.meta.url).href;
@@ -1632,6 +1656,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       benchModel?.dispose();
       cleanShoal();cleanSeaScenery();
       pierAsset?.dispose();
+      cableStationAsset?.dispose();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
       disposeTree(stage);
       if(gardenModel){
