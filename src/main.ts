@@ -12,7 +12,7 @@ import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
 import {mapSheet} from './carnet.ts';
 import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
-import {createSoundscape} from './audio.ts';
+import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
 import {WALL_CHARGE_CONFIRMED,manage,jobs,production,salvage,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,quayCargoReady,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
 
@@ -187,9 +187,9 @@ function modelStatus(){
   if($('models-status').textContent!==models)$('models-status').textContent=models;
   $('retry-models').hidden=rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||bench==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender');
 }
-function outcome(r:{ok:boolean,why:string},tone:Parameters<typeof sounds.play>[0]='outil'){
+function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:SoundId='erreur'){
   watching=null;
-  feedback(r.why,r.ok);sounds.play(r.ok?tone:'erreur');if(r.ok)save();hud();
+  feedback(r.why,r.ok);sounds.play(r.ok?tone:refusedTone);if(r.ok)save();hud();
 }
 function action(){
   if(blocked())return;
@@ -401,10 +401,12 @@ function strike(){
   if(blocked())return;
   const enemy=s.enemy,hp=enemy?.hp??0,before=s.fight,r=attack(s);
   // A swing that misses still costs stamina. A rejected input does not.
-  if(s.fight>before)scene.gesture(s,s.axe?'slash':'punch',r.ok?enemy??undefined:undefined);
+  const swing=s.fight>before;
+  if(swing)scene.gesture(s,s.axe?'slash':'punch',r.ok?enemy??undefined:undefined);
   const touched=!!enemy&&enemy.hp<hp;
   if(touched)combatImpact.show('fend-sel',enemy);
-  outcome(touched?{ok:r.ok,why:impactLabel['fend-sel']+'. '+r.why}:r,'frappe');
+  const cue=swingCue(r,swing,touched);
+  outcome(touched?{ok:r.ok,why:impactLabel['fend-sel']+'. '+r.why}:r,cue,cue);
 }
 $('attack').addEventListener('click',strike);
 const tabs=[...book.querySelectorAll<HTMLButtonElement>('nav button')];
@@ -662,9 +664,10 @@ function frame(now:number){
         if(halt){watching=null;lag=0;feedback(halt.why);save();hud();break;}
       }
     }
+    const cue=worldCue(s.condition,tookHit,s.condition.includes(WALL_CHARGE_CONFIRMED));
+    if(cue)sounds.play(cue);
     if(s.condition){
       feedback(tookHit?impactLabel.survivor+'. '+s.condition:s.condition);
-      if(s.condition!==WALL_CHARGE_CONFIRMED)sounds.play(s.condition.includes('aube')?'aube':s.condition.includes('caisse')?'caisse':'signal');
       s.condition='';
     }
     if(tookHit)hud();
