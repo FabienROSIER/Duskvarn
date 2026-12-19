@@ -613,8 +613,13 @@ export function objective(s:State){
   if(atSea(s))return 'En mer · '+(s.passage==='large'?'passe du large':'chenal sous le vent');
   if(s.region==='shoal')return worldCableGuidance(s)?.objective??(s.shoal.reserve.left===s.shoal.reserve.max?
     'Goulet noir · explore le plateau et la réserve':'Goulet noir · la cale ouest permet de rentrer');
-  if(navigationUnlocked(s)&&s.cargo!=='livre')return s.shoalVisited?
-    'De retour · le Goulet noir reste accessible':'Canot au quai · cap sur le basalte du Goulet';
+  if(navigationUnlocked(s)&&s.cargo!=='livre'){
+    if(!s.shoalVisited)return 'Canot au quai · cap sur le basalte du Goulet';
+    // Offer a real use for today's haul, without requiring the cable or a second trip.
+    if(!s.buildings.some(b=>b.kind==='scierie')&&resources.every(k=>s.bag[k]>=costs.scierie[k]))
+      return 'Option : bâtis une scierie pour débiter des planches';
+    return 'De retour · le Goulet noir reste accessible';
+  }
   if(s.dawn){
     if(!s.visits.ruins)return 'Première aube · explore les ruines au nord';
     if(s.cargo==='livre')return 'Première aube · récupère la caisse au quai';

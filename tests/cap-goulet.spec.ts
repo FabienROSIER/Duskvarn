@@ -36,3 +36,21 @@ test('en portrait, les vitaux distinguent le plateau sous le vent d’un vrai to
     await expect(p.locator('#gather')).toBeVisible();
   }finally{await ctx.close();}
 });
+
+test('de retour sur le rivage, la scierie proposée est disponible au catalogue',async({browser},info)=>{
+  const ctx=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:320,height:568}});
+  try{
+    const p=await ctx.newPage(),s=newWorld(42);
+    Object.assign(s,{t:904,dawn:true,axe:true,shoalVisited:true,cargo:'pris'});
+    Object.assign(s.bag,{bois:6,pierre:4,fibre:2});
+    s.visits.ruins=true;
+    await p.addInitScript(raw=>localStorage.setItem('duskvarn-v1-1',raw),serialize(s));
+    await p.goto('/');await p.locator('#continue').tap();
+    await expect(p.locator('#objective')).toHaveText('Option : bâtis une scierie pour débiter des planches');
+    await p.screenshot({path:info.outputPath('retour-objectif-portrait.png')});
+    await p.locator('#build').tap();
+    await p.locator('[data-build=scierie]').tap();
+    await expect(p.getByText('Débite le bois en planches.',{exact:false})).toBeVisible();
+    await p.screenshot({path:info.outputPath('retour-scierie-portrait.png')});
+  }finally{await ctx.close();}
+});

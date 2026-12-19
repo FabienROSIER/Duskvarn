@@ -69,6 +69,8 @@
 
 - Première traversée : le cap annonce la réserve de basalte avant le départ, sans épingler son emplacement. Au Goulet, les vitaux distinguent « Sous le vent » et « À couvert » ; le toit et le feu restent nécessaires à la halte de pluie.
 
+- Retour du Goulet : quand le stock permet de poser une scierie, un objectif facultatif indique l’usage des matériaux. Le joueur peut l’ignorer ; la caisse du quai reste prioritaire. Cas limites et reprise vérifiés, catalogue joué et capturé à 320 × 568. Lot de développement, non publié.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.

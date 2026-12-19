@@ -26,3 +26,20 @@ test('le plateau ralentit bien le refroidissement sans équivaloir à un toit',(
   assert.ok(a.player.temp+2.5<b.player.temp);
   assert.ok(b.player.temp<65);
 });
+
+test('le premier retour propose une scierie utile seulement si sa construction est possible',()=>{
+  const s=resumeReady();s.shoalVisited=true;s.cargo='pris';
+  Object.assign(s.bag,{bois:6,pierre:4,fibre:2});
+  const snapshot=serialize(s);
+  assert.match(objective(s),/scierie.*planches/i);
+  assert.equal(serialize(s),snapshot);
+  assert.match(objective(restore(snapshot)!),/scierie.*planches/i);
+  s.bag.pierre=3;
+  assert.doesNotMatch(objective(s),/scierie/i);
+  s.bag.pierre=4;
+  s.cargo='livre';
+  assert.match(objective(s),/caisse au quai/);
+  s.cargo='pris';
+  s.buildings.push({id:'sci-test',kind:'scierie',x:s.spawn.x,z:s.spawn.z,a:0});
+  assert.doesNotMatch(objective(s),/scierie/i);
+});
