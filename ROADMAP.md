@@ -75,6 +75,8 @@
 
 - Météo de traversée : la cale explique quand le chenal protège des embruns et quand le large reprend son avantage. Une fois le Goulet découvert, un camp au Rivage peut aussi servir de halte météo jusqu’au premier instant sec, sans déclencher le départ. Lot de développement, non publié.
 
+- Accès au canot : l’aperçu refuse une construction qui condamnerait le dernier point d’accostage, même avant le déblocage du canot. Une ancienne cale obstruée reste récupérable en démontant l’ouvrage gênant. Lot de développement, non publié.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.

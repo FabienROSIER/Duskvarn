@@ -246,10 +246,17 @@ export function canPlace(s:State,kind:Build,p:P,a=0):Result{
     !((b.kind==='feu'&&kind==='toit')||(b.kind==='toit'&&kind==='feu'))))return refused('Emplacement occupé');
   if(kind==='mur'&&dist(p,s.player)<.9)return refused('Tu te tiens sur l’emplacement');
   const body=buildingFootprint(kind);
-  if(body&&occupied(body,buildingFrame(p,kind,range(a,-100,100)).local(s.player),PLAYER_CLEARANCE))
+  const footprint=body?buildingFrame(p,kind,range(a,-100,100)):null;
+  if(body&&footprint&&occupied(body,footprint.local(s.player),PLAYER_CLEARANCE))
     return refused('Tu te tiens sur l’emplacement');
   if(kind==='mur'&&(s.region==='shoal'||navigationUnlocked(s))&&dist(p,s.chart.docks[s.region].land)<3.35)
     return refused('Garde la cale dégagée.');
+  const dock=s.chart.docks[s.region];
+  if(body&&footprint&&dist(p,dock.land)<4.4){
+    const blocks=(q:P)=>dist(p,q)<2&&occupied(body,footprint.local(q),PLAYER_CLEARANCE);
+    // Only veto a placement that removes the last usable landing, not an entire waterfront.
+    if(landingFoot(s,dock)&&!landingFoot(s,dock,blocks))return refused('Laisse un passage libre à la cale.');
+  }
   if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&dist(n,p)<1.17))return refused('Tronc sur l’emplacement');
   if(resources.some(k=>s.bag[k]<costs[kind][k]))return refused('Il faut '+costText(costs[kind]));
   return accepted('Emplacement valide');
@@ -308,13 +315,13 @@ function terrainWalkable(s:State,from:P,p:P){
   }
   return true;
 }
-function landingFoot(s:State,dock:Dock):P|null{
+function landingFoot(s:State,dock:Dock,blocked?:(p:P)=>boolean):P|null{
   // A v1 wall on the old quay does not need to be removed or ignored.
   const dx=Math.sin(dock.departHeading),dz=Math.cos(dock.departHeading);
   for(const [across,inland] of [[0,0],[1.25,0],[-1.25,0],[0,1.3],[2.25,.25],[-2.25,.25],[0,2.4]]){
     const p={x:dock.land.x+dz*across-dx*inland,z:dock.land.z-dx*across-dz*inland};
     const h=worldHeight(s.seed,p.x,p.z);
-    if(h<.36||insideSolid(s,p,PLAYER_CLEARANCE))continue;
+    if(h<.36||blocked?.(p)||insideSolid(s,p,PLAYER_CLEARANCE))continue;
     if(nodesOn(s,dock.island).some(n=>dist(n,p)<solidRadius(n)))continue;
     if([[-.4,0],[.4,0],[0,-.4],[0,.4]].every(([x,z])=>worldHeight(s.seed,p.x+x,p.z+z)>=.30))return p;
   }
