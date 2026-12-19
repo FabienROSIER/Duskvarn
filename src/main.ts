@@ -163,7 +163,7 @@ const openCarnets=setupCarnets((id,state)=>{
 window.addEventListener('storage',()=>{if(!intro.hidden)showSave();});
 $('retry-models').onclick=()=>scene.retryModels();
 function modelStatus(){
-  const {rivage,hero,axe,bench,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage}=canvas.dataset;
+  const {rivage,hero,axe,bench,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources}=canvas.dataset;
   const hasBench=s.buildings.some(b=>b.kind==='etabli');
   const hasGarden=s.buildings.some(b=>b.kind==='jardin');
   const hasSawmill=s.buildings.some(b=>b.kind==='scierie');
@@ -173,9 +173,9 @@ function modelStatus(){
   const hasQuay=s.region==='home'&&dist(s.player,s.rack)<38;
   const label=(v?:string)=>v==='blender'?'Blender':'secours';
   const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe?' — Hache · '+label(axe):'')+(hasBench?' — Établi · '+label(bench):'')+(hasGarden?' — Potager · '+label(potager):'')+(hasSawmill?' — Scierie · '+label(scierie):'')+(hasPier?' — Ponton du Goulet · '+label(ponton)+' — Stations du câble · '+label(stationsCable):'')+(hasVestiges?' — Vestiges · '+label(vestiges):'');
-  const models=text+(hasRefuge?' — Refuge sous roche · '+label(refugeRoche):'')+(hasQuay?' — Quai de départ · '+label(quaiRivage):'');
+  const models=text+(hasRefuge?' — Refuge sous roche · '+label(refugeRoche):'')+(hasQuay?' — Quai de départ · '+label(quaiRivage):'')+' — Ressources · '+label(ressources);
   if($('models-status').textContent!==models)$('models-status').textContent=models;
-  $('retry-models').hidden=rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||bench==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender');
+  $('retry-models').hidden=rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||bench==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender')&&ressources==='blender';
 }
 function outcome(r:{ok:boolean,why:string},tone:Parameters<typeof sounds.play>[0]='outil'){
   watching=false;

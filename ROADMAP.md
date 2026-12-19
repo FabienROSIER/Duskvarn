@@ -37,6 +37,8 @@
 
 - Le quai de départ et son épave : 75 pièces de bois aux emplacements d’origine, texturées dans Blender et fusionnées en deux maillages. Le choix de la voile, la caisse et l’aller-retour en canot ont été rejoués dans Chromium, y compris sans le GLB puis après relance. Le nouveau bois coûte 928 triangles de moins sans augmenter les appels WebGL dans les quatre cadrages mesurés.
 
+- Ressources du Rivage : mêmes branches, pierres et fibres, désormais couvertes d’un atlas UV original. La récolte, l’épuisement, le retour en sauvegarde et le stock de la réserve haute ne changent pas. Tests Chromium avec GLB refusé et relance, réserve à la main/au câble et deux régressions du Fend-Sel ; comparatifs à zoom normal. La pierre reste identifiable sous la pluie, mais le cerclage du secours est plus voyant. Aucun téléphone physique testé.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.
