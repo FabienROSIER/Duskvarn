@@ -580,6 +580,8 @@ $<HTMLInputElement>('import').addEventListener('change',async e=>{
 window.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k!=='escape'&&(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement))return;
+  if(e.target instanceof HTMLElement&&e.target.closest('#build-options')&&
+    ['arrowup','arrowdown','arrowleft','arrowright','pageup','pagedown','home','end',' '].includes(k))return;
   if(e.repeat)return;
   if(book.open){if(k==='f')book.close();return;}
   if(k==='escape'&&started){

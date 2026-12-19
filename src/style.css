@@ -69,12 +69,15 @@ h1, h2, .choice strong { font-family: Georgia, "Times New Roman", serif; font-we
 #joystick { display: none; position: absolute; z-index: 3; left: var(--edge-x); bottom: var(--edge-bottom); width: 84px; height: 84px; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; border: 2px solid #e0e1ca85; background: #172b2c88; box-shadow: inset 0 0 0 5px #263e3a73 }
 #joystick::before { content: ''; pointer-events: none; position: absolute; inset: 8px; border: 1px dashed #c1ceb344; border-radius: 50% }
 #knob { pointer-events: none; position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; border: 1px solid #d5dac6bf; background: #aebcaf91; box-shadow: 0 2px 6px #1426284d }
-.builder { position: absolute; bottom: var(--edge-bottom); right: var(--edge-right); z-index: 5; border-radius: 8px; padding: 8px; width: min(310px,calc(100% - var(--edge-x) - var(--edge-right))) }
+.builder { position: absolute; bottom: var(--edge-bottom); right: var(--edge-right); z-index: 5; border-radius: 8px; padding: 8px; width: min(310px,calc(100% - var(--edge-x) - var(--edge-right))); display: flex; flex-direction: column; max-height:calc(100dvh - var(--edge-top) - var(--edge-bottom)) }
+.builder > :not(.builder-options) { flex-shrink: 0 }
+.builder-options { min-height: 0; overflow: auto; overflow-wrap: anywhere; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #91a599 #1d3535; margin-bottom: 4px }
+.builder-options:focus-visible { outline: 2px solid #fff3ae; outline-offset: -2px }
 .builder-title, .placement { display: flex; align-items: center; justify-content: space-between; gap: 6px }
 .builder-title h2 { font-size: 1.2rem; padding-left: 3px }
 .builder-title .quiet { padding-inline: 8px }
 .blueprints { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; margin-bottom: 5px }
-.blueprints button { padding: 3px; white-space: normal }
+.blueprints button { padding: 3px; white-space: normal; min-width: 0; overflow-wrap: anywhere }
 .blueprints button[aria-pressed=true], .blueprints button.selected { background: #485e50; border-color: var(--light); color: #fff3cc }
 .build-help {
   margin: 4px 0 5px; padding: 5px 6px 5px 8px; border-left: 2px solid #caac68;
@@ -333,6 +336,9 @@ body.aboard .field-tools{display:flex;width:auto}body.aboard .field-tools :is(#a
 #recipes details button:enabled {background:#663f37;color:#ffe1cc}
 #workshop nav button {min-width:0;font-size:.94rem}
 @media (max-width:600px) and (orientation:portrait){
- body:has(#build-panel:not([hidden])) .messages {bottom:calc(var(--edge-bottom) + 243px)}
+ /* Le centre du monde reste tactile, même avec des libellés ou des polices plus hauts. */
+ .builder {max-height:calc(52dvh - var(--edge-bottom))}
+ .builder .blueprints button {font-size:clamp(.79rem,3.8vw,.94rem)}
+ body:has(#build-panel:not([hidden])) .messages {bottom:max(calc(var(--edge-bottom) + 243px),52dvh)}
  body:has(#build-panel:not([hidden])) .cameras {display:none}
 }

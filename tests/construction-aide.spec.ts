@@ -18,8 +18,13 @@ async function boot(p:Page){
   await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key:SAVE,raw:serialize(s)});
   await p.goto('/');await p.locator('#continue').click();
 }
-async function nonOverlapping(a:Locator,b:Locator){
-  const x=(await a.boundingBox())!,y=(await b.boundingBox())!;
+async function nonOverlapping(a:Locator,b:Locator,clip?:Locator){
+  let x=(await a.boundingBox())!;const y=(await b.boundingBox())!;
+  if(clip){
+    const c=(await clip.boundingBox())!,left=Math.max(x.x,c.x),top=Math.max(x.y,c.y);
+    x={x:left,y:top,width:Math.max(0,Math.min(x.x+x.width,c.x+c.width)-left),
+      height:Math.max(0,Math.min(x.y+x.height,c.y+c.height)-top)};
+  }
   expect(Math.min(x.x+x.width,y.x+y.width)-Math.max(x.x,y.x)<=0||
     Math.min(x.y+x.height,y.y+y.height)-Math.max(x.y,y.y)<=0).toBe(true);
 }
@@ -29,21 +34,44 @@ test('portrait : la fiche présente la fonction de l’établi, puis le pic se f
   const p=await ctx.newPage(),errors:string[]=[];p.on('pageerror',err=>errors.push(err.message));
   try{
     await boot(p);await expect(help(p)).toBeHidden();
+    // Police système de secours et texte plus grand : la largeur à elle seule
+    // ne garantit pas que le panneau reste en dessous de la zone de pose.
+    await p.addStyleTag({content:':root { font-family: "Liberation Mono", monospace; font-size:17px }'});
     await p.locator('#build').tap();await p.locator('[data-build=etabli]').tap();
     await expect(p.locator('canvas')).toHaveAttribute('data-bench-preview','blender');
+    const options=p.getByRole('region',{name:'Plans et aide de construction'});
+    await expect(options.getByRole('button')).toHaveCount(6);
     await p.screenshot({path:info.outputPath('etabli-portrait.png')});
     await expect(help(p).locator('strong')).toHaveText('Établi',{timeout:2000});
     await expect(help(p)).toContainText('pic');
     await expect(help(p)).toContainText('Fabriquer → Établi');
-    await nonOverlapping(help(p),p.locator('#joystick'));
-    await nonOverlapping(help(p),p.locator('#place'));
+    await nonOverlapping(help(p),p.locator('#joystick'),options);
+    await nonOverlapping(help(p),p.locator('#place'),options);
     const rect=(await panel(p).boundingBox())!;
-    expect(rect.y).toBeGreaterThan(270);expect(rect.x+rect.width).toBeLessThan(320);
+    console.log(JSON.stringify({rect,atPlacementPoint:await p.evaluate(()=>document.elementFromPoint(161,263)?.id)}));
+    expect(rect.x+rect.width).toBeLessThan(320);
     // In this fixture, the build target in front of the player is still a usable part of the canvas.
     expect(await p.evaluate(()=>document.elementFromPoint(161,263)?.id)).toBe('scene');
+    expect(rect.y).toBeGreaterThan(270);
+    const visibleHelp=await help(p).boundingBox(),body=await options.boundingBox();
+    expect(body!.y+body!.height-visibleHelp!.y).toBeGreaterThan(21);
+    await options.focus();await p.keyboard.press('ArrowDown');
+    await expect.poll(()=>options.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+    await p.keyboard.press('End');
+    await expect.poll(()=>options.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)).toBeLessThan(2);
+    expect(await options.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+    const postScroll=(await panel(p).boundingBox())!;
+    expect(postScroll.y).toBe(rect.y);
+    await expect(p.locator('#place')).toBeInViewport({ratio:1});
+    await p.screenshot({path:info.outputPath('etabli-portrait-aide-defilee.png')});
+    await p.locator('#scene').evaluate(el=>el.addEventListener('pointerup',e=>{
+      const hit=e as PointerEvent;el.dataset.testPlacementTouch=[hit.pointerType,hit.clientX,hit.clientY].join(':');
+    },{once:true}));
     await p.touchscreen.tap(161,263);
+    await expect(p.locator('#scene')).toHaveAttribute('data-test-placement-touch','touch:161:263');
     await expect(p.locator('#build-placement-status')).toContainText('Pose possible');
     await p.locator('#place').tap();await expect(panel(p)).toBeHidden();
+    await expect(p.locator('canvas')).toHaveAttribute('data-bench','blender');
     await p.locator('#craft').tap();
     await expect(p.locator('#station')).toHaveText('Établi accessible');
     await p.getByRole('button',{name:'Établi',exact:true}).tap();
