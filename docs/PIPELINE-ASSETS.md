@@ -1,0 +1,21 @@
+# Direction artistique : remplacer les maillages procéduraux
+
+Les modèles par défaut de Duskvarn doivent venir de Blender. Le relief par graine, le placement, les variations, les parcours, les effets de météo et les secours en cas d’échec de chargement restent générés par le jeu. Un calcul de terrain n’est pas à convertir en modèle statique.
+
+## Inventaire de départ (0.1.16)
+
+| Lot | Diagnostic dans le code | Suite |
+|---|---|---|
+| Naufragé, Fend-Sel, hache de silex | Trois GLB séparés, poses et points d’attache du jeu. | Conserver les appuis, les animations, les contrastes et les secours. |
+| Rivage, ressources, refuge, ruines, quai, navigation | Lot Blender partagé ; l’instanciation, la disposition et les routes restent calculées. | Conserver l’effacement des cimes et la lisibilité de l’eau ; contrôler les raccords et le budget sur les deux rives. |
+| Toit, mur, foyer et canot | Maillages du lot Rivage ; translucide et signal lumineux réglés en jeu, avirons mobiles. | Ne pas écraser le jeu des matériaux ou les attaches avec un export statique. |
+| Établi | L’ancien maillage de `bench` sert de secours. La version normale a un atlas original et un maillage Blender partagé par l’aperçu et le bâtiment. | [Source et export](../art/etabli/README.md) ; conserver l’interaction avec la fabrication et le chargement de secours. |
+| Potager, cultures et scierie | Volumes encore produits dans `render.ts` (`farmParts`). | Prochains lots ; séparer uniquement les éléments dont l’état change réellement en jeu. |
+| Objets d’artisanat sans représentation 3D | Certains équipements et composants n’existent aujourd’hui que dans le carnet ou son interface. | Concevoir leur représentation en jeu selon une interaction utile, sans créer de maillage inutilisé. |
+
+## Règle pour chaque actif existant ou futur
+
+1. **Captures réelles, puis planche interne.** Reprendre le jeu dans son cadre réel et choisir la silhouette utile à la caméra isométrique. Vérifier vues, dimensions, attaches, pivots, parties mobiles et façon de reconnaître l’objet de jour comme de nuit. Ne pas commencer la modélisation sur une planche non relue.
+2. **Blender et matières originales.** Garder le `.blend` éditable, les sources des textures et une dérivation web légère. Prévoir des maillages séparés pour les seules pièces réellement mobiles. Ne pas projeter une planche de référence sur le modèle.
+3. **Intégration.** Respecter gabarits, collisions, sauvegardes, animations et mécanique. Si un objet est constructible, l’aperçu reprend la silhouette de l’objet et les repères valides/refusés du jeu. Chargement tardif et secours silencieux sans bloquer la partie.
+4. **Revue en jeu.** Rejouer au clavier et en tactile émulé, cadrage normal et rapproché, jour et nuit. Obtenir une capture de l’action, vérifier le chargement, l’aperçu, une vraie interaction, une sauvegarde et le secours. Compter la géométrie et les appels là où l’objet s’affiche ; réserver toute affirmation sur téléphone à une mesure physique. Ne publier que les lots validés.

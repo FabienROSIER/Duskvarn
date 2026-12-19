@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.17 · Le bois de l’établi
+- L’établi est modélisé et texturé dans Blender : un plateau abîmé par le sel, un étau en bout, du bois fendu et une bobine de corde.
+- L’aperçu conserve la même silhouette et l’établi reste utilisable si son modèle ne charge pas. Les recettes et les sauvegardes ne changent pas.
+
 ## 0.1.16 · Du lin et des planches
 - Construis un potager ou une scierie. Dans Fabriquer → Camp, lance un lot, vérifie son avancement et récupère la production à proximité.
 - Deux planches et une corde doublent la cadence. Démonter un ouvrage libre restitue une partie des matériaux après confirmation.
