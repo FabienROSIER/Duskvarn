@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.21 · Les stations du câble
+- Les stations haute et basse du Goulet Noir ont désormais un bâti, une poulie et une manivelle modélisés dans Blender, dans leur emprise d’origine.
+- Les pièces mobiles suivent le bac lorsqu’il se déplace. Le frein les arrête ; le mouvement réduit les laisse fixes. Les commandes et les stocks du câble restent inchangés.
+
 ## 0.1.20 · Le ponton du Goulet Noir
 - Le vieux débarcadère reçoit des madriers biseautés, deux longrines et six pieux modélisés dans Blender, dans les mêmes gabarits qu’avant.
 - L’atlas original donne au bois un grain lisible et des extrémités usées par la mer. Le ponton reste accessible pendant le chargement ou en cas d’échec du modèle ; les contrôles du canot ne changent pas.
