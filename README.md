@@ -18,4 +18,4 @@ Node.js 24 et npm. `npm ci`, puis `npm run dev`. `npm test` valide la simulation
 
 ## Modèles Blender
 
-Les sources éditables, générateurs et instructions sont dans [Le Naufragé](art/naufrage/README.md), [Le Fend-Sel](art/fend-sel/README.md), [La hache](art/hache/README.md) et [Les bois et les grèves](art/rivage/README.md). Les exports du jeu sont dans `src/assets`.
+Les sources éditables, générateurs et instructions sont dans [Le Naufragé](art/naufrage/README.md), [Le Fend-Sel](art/fend-sel/README.md), [La hache](art/hache/README.md), [Les bois et les grèves](art/rivage/README.md), [L’établi](art/etabli/README.md) et [Le potager](art/potager/README.md). Les exports du jeu sont dans `src/assets`.

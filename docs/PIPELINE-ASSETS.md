@@ -2,7 +2,7 @@
 
 Les modèles par défaut de Duskvarn doivent venir de Blender. Le relief par graine, le placement, les variations, les parcours, les effets de météo et les secours en cas d’échec de chargement restent générés par le jeu. Un calcul de terrain n’est pas à convertir en modèle statique.
 
-## Inventaire de départ (0.1.16)
+## État des actifs (0.1.18)
 
 | Lot | Diagnostic dans le code | Suite |
 |---|---|---|
@@ -10,7 +10,8 @@ Les modèles par défaut de Duskvarn doivent venir de Blender. Le relief par gra
 | Rivage, ressources, refuge, ruines, quai, navigation | Lot Blender partagé ; l’instanciation, la disposition et les routes restent calculées. | Conserver l’effacement des cimes et la lisibilité de l’eau ; contrôler les raccords et le budget sur les deux rives. |
 | Toit, mur, foyer et canot | Maillages du lot Rivage ; translucide et signal lumineux réglés en jeu, avirons mobiles. | Ne pas écraser le jeu des matériaux ou les attaches avec un export statique. |
 | Établi | L’ancien maillage de `bench` sert de secours. La version normale a un atlas original et un maillage Blender partagé par l’aperçu et le bâtiment. | [Source et export](../art/etabli/README.md) ; conserver l’interaction avec la fabrication et le chargement de secours. |
-| Potager, cultures et scierie | Volumes encore produits dans `render.ts` (`farmParts`). | Prochains lots ; séparer uniquement les éléments dont l’état change réellement en jeu. |
+| Potager et cultures | Bac, lin, feuillage de baies et fruits mûrs dans un GLB à un atlas partagé. Le bac de secours et les semis procéduraux ne servent qu’en cas de chargement manquant. | [Source et export](../art/potager/README.md) ; conserver l’aperçu, les phases de croissance et la visibilité séparée des baies mûres. |
+| Scierie | Maillage de la scierie et pile de débit toujours produits dans `render.ts` (`farmParts`). | Prochain lot ; séparer seulement les pièces qui changent réellement en jeu. |
 | Objets d’artisanat sans représentation 3D | Certains équipements et composants n’existent aujourd’hui que dans le carnet ou son interface. | Concevoir leur représentation en jeu selon une interaction utile, sans créer de maillage inutilisé. |
 
 ## Règle pour chaque actif existant ou futur
