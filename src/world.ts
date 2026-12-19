@@ -565,29 +565,39 @@ function winchETA(s:State){return Math.max(1,Math.ceil(WINCH_SECONDS-(s.t-s.laun
 export function quayCargoReady(s:State){
   return s.cargo==='livre'&&s.region==='home'&&!atSea(s)&&dist(s.player,s.rack)<4.4;
 }
-export function context(s:State):string{
-  if(atSea(s)){
-    const v=voyageStatus(s);
-    if(v.action==='dock')return 'Accoster';
-    if(v.action==='return')return 'Écarte-toi de la cale';
-    if(v.action==='slow')return 'Ralentis pour accoster';
-    return v.passage==='large'?'Suis les bouées du large':'Longe le récif côté abrité';
-  }
-  if(quayCargoReady(s))return 'Ouvrir la caisse du quai';
-  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='enRoute')return 'Treuil · arrivée dans '+winchETA(s)+' s';
-  if(nearCale(s)&&navigationUnlocked(s))return s.region==='home'?(s.shoalVisited?'Embarquer vers le Goulet noir':'Embarquer vers l’autre rive'):'Rembarquer vers le premier rivage';
-  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&!s.choice)return 'Choisir quoi faire de la voile';
-  if(s.region==='home'&&dist(s.player,s.ruins)<3.3&&!s.visits.ruins)return 'Lire la stèle brisée';
+type FootInteraction={kind:'cargo'|'wait'|'boat'|'sailcloth'|'stele'|'gather'|'none';label:string;hint:string};
+export function footInteraction(s:State):FootInteraction{
+  if(quayCargoReady(s))return {kind:'cargo',label:'Ouvrir',hint:'Ouvrir la caisse du quai'};
+  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='enRoute')
+    return {kind:'wait',label:'Agir',hint:'Treuil · arrivée dans '+winchETA(s)+' s'};
+  if(nearCale(s)&&navigationUnlocked(s))
+    return {kind:'boat',label:s.region==='home'?'Embarquer':'Rembarquer',hint:s.region==='home'?(s.shoalVisited?'Embarquer vers le Goulet noir':'Embarquer vers l’autre rive'):'Rembarquer vers le premier rivage'};
+  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&!s.choice)return {kind:'sailcloth',label:'Choisir',hint:'Choisir quoi faire de la voile'};
+  if(s.region==='home'&&dist(s.player,s.ruins)<3.3&&!s.visits.ruins)return {kind:'stele',label:'Lire',hint:'Lire la stèle brisée'};
   const n=reach(s);
-  return n?({bois:s.axe?'Couper le bois':'Ramasser du bois',pierre:'Ramasser des pierres',fibre:'Cueillir des fibres',baies:'Cueillir des baies'})[n.kind]:'Explore le littoral et les sous-bois.';
+  if(!n)return {kind:'none',label:'Agir',hint:'Explore le littoral et les sous-bois.'};
+  const [label,hint]=({
+    bois:s.axe?['Couper','Couper le bois']:['Ramasser','Ramasser du bois'],
+    pierre:['Ramasser','Ramasser des pierres'],fibre:['Cueillir','Cueillir des fibres'],baies:['Cueillir','Cueillir des baies'],
+  })[n.kind];
+  return {kind:'gather',label,hint};
+}
+export function context(s:State):string{
+  if(!atSea(s))return footInteraction(s).hint;
+  const v=voyageStatus(s);
+  if(v.action==='dock')return 'Accoster';
+  if(v.action==='return')return 'Écarte-toi de la cale';
+  if(v.action==='slow')return 'Ralentis pour accoster';
+  return v.passage==='large'?'Suis les bouées du large':'Longe le récif côté abrité';
 }
 export function act(s:State):Result|'voile'{
   if(atSea(s))return sailAction(s);
-  if(quayCargoReady(s))return useCargo(s);
-  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='enRoute')return refused('Caisse en route · encore '+winchETA(s)+' s.');
-  if(nearCale(s)&&navigationUnlocked(s))return sailAction(s);
-  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&!s.choice)return 'voile';
-  if(s.region==='home'&&dist(s.player,s.ruins)<3.3&&!s.visits.ruins){
+  const target=footInteraction(s).kind;
+  if(target==='cargo')return useCargo(s);
+  if(target==='wait')return refused('Caisse en route · encore '+winchETA(s)+' s.');
+  if(target==='boat')return sailAction(s);
+  if(target==='sailcloth')return 'voile';
+  if(target==='stele'){
     s.visits.ruins=true;
     return accepted('Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »');
   }

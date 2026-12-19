@@ -124,7 +124,7 @@ test('PC : la stèle se lit à l’aube sans prendre la caisse non ouverte au qu
   await prepare(page,'ruines');await page.locator('#continue').click();
   await expect(page.locator('#objective')).toHaveText('Première aube · explore les ruines au nord');
   await expect(page.locator('#hint')).toHaveText('Lire la stèle brisée');
-  await expect(page.locator('#gather')).toHaveAttribute('aria-label','Agir');
+  await expect(page.locator('#gather')).toHaveAccessibleName('Lire la stèle brisée');
   await page.keyboard.press('e');
   const learned=await read(page);
   expect(learned.visits.ruins).toBe(true);expect(learned.cargo).toBe('livre');
