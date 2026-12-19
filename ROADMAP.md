@@ -81,7 +81,7 @@
 
 - Démontage volontaire : le carnet annonce puis rend les matériaux de construction et les pièces de l’amélioration. La voile récupérée au treuil n’en fournit pas ; aucun ouvrage n’est retiré si le sac ne peut pas tout recevoir.
 
-- Au Goulet, une pose à la réception peut prendre les pierres manquantes directement dans le bac arrivé. Le carnet annonce la part dans l’aperçu ; annuler ne coûte rien. Le reliquat reste disponible au quai.
+- Au Goulet, une pose à la réception peut prendre les pierres manquantes directement dans le bac arrivé. Le carnet annonce la part dans l’aperçu ; annuler ne coûte rien. Le reliquat reste disponible au quai. La sélection de traversée s’efface pendant la pose puis retrouve son état sans changer la passe.
 
 ## À améliorer
 

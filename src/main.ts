@@ -33,7 +33,7 @@ let watching:WatchMode|null=null;
 const drawMap=setupChart(map);
 const voyageBar=$('voyage-bar'), voyageInfo=$('voyage-info'), voyageExpand=$('voyage-expand');
 let routeExpanded=false;
-voyageExpand.addEventListener('click',()=>{if(!blocked()&&!voyageExpand.hidden){routeExpanded=true;hud();$('sail-wide').focus({preventScroll:true});}});
+voyageExpand.addEventListener('click',()=>{if(!blocked()&&!mode&&!voyageExpand.hidden){routeExpanded=true;hud();$('sail-wide').focus({preventScroll:true});}});
 const cablePanel=$('cable-panel'),cableStatusLabel=$('cable-status');
 const cableButtons=[...cablePanel.querySelectorAll<HTMLButtonElement>('[data-cable]')];
 const cableAll=$<HTMLButtonElement>('cable-all');
@@ -122,7 +122,7 @@ function save(visible=false){
 function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
 function lockControls(){combatImpact.clear();stopOrbit();stopMovement();tick=0;lag=0;previousMotion=undefined;}
 function begin(w:State){
-  watching=null;
+  watching=null;routeExpanded=false;
   s=w;started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;cancelBuild();
   document.body.classList.add('in-game');lockControls();hud();save();
 }
@@ -308,10 +308,11 @@ function hud(){
   drawCablePanel();
   const canChooseRoute=started&&!blocked()&&voyage.unlocked&&(voyage.action!=='none'||voyage.atSea);
   const compactRoute=canChooseRoute&&!cablePanel.hidden;
-  if(!compactRoute)routeExpanded=false;
-  voyageExpand.hidden=!compactRoute||routeExpanded;
-  voyageExpand.setAttribute('aria-expanded',String(routeExpanded));
-  voyageBar.hidden=!canChooseRoute||(compactRoute&&!routeExpanded);
+  // Le mode pose masque les commandes de cale sans fermer la sélection ouverte.
+  if(!mode&&!compactRoute)routeExpanded=false;
+  voyageExpand.hidden=!!mode||!compactRoute||routeExpanded;
+  voyageBar.hidden=!!mode||!canChooseRoute||(compactRoute&&!routeExpanded);
+  voyageExpand.setAttribute('aria-expanded',String(routeExpanded&&!voyageBar.hidden));
   $('sail-wide').setAttribute('aria-pressed',String(voyage.passage==='large'));
   $('sail-lee').setAttribute('aria-pressed',String(voyage.passage==='chenal'));
   if(!voyageBar.hidden){
@@ -582,7 +583,7 @@ function toggleWatch(){
 }
 watchButton.addEventListener('click',toggleWatch);
 function setPassage(course:'large'|'chenal'){
-  if(blocked())return;
+  if(blocked()||mode||voyageBar.hidden)return;
   const compact=routeExpanded;
   routeExpanded=false;
   outcome(choosePassage(s,course));
