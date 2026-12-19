@@ -1,7 +1,21 @@
 import {DEFAULT_MIX,type Mix} from './settings.ts';
 /** Synthèse originale du jeu : aucun thème, enregistrement ou échantillon tiers. */
 export type CableSoundId='cable-depart'|'cable-arrivee'|'cable-frein';
-export type SoundId = 'outil'|'silex'|'bois'|'poser'|'caisse'|'signal'|'frappe'|'erreur'|'aube'|CableSoundId;
+export type SoundId = 'outil'|'silex'|'bois'|'poser'|'caisse'|'signal'|'frappe'|'impact-carapace'|'impact-joueur'|'erreur'|'aube'|CableSoundId;
+/** The caller reads actual health and the combat cooldown, not the wording of a hit. */
+export function swingCue(result:{ok:boolean;why:string},swing:boolean,touched:boolean):SoundId{
+  if(touched)return 'impact-carapace';
+  if(result.ok||swing&&!result.why.endsWith(' intercepte le coup.'))return 'frappe';
+  return 'erreur';
+}
+
+export function worldCue(condition:string,chargeHit:boolean,wallConfirmed:boolean):SoundId|undefined{
+  if(chargeHit)return 'impact-joueur';
+  if(condition.includes('aube'))return 'aube';
+  if(condition.includes('caisse'))return 'caisse';
+  if(condition&&!wallConfirmed)return 'signal';
+}
+
 export type AcousticFrame = {wet:boolean;night:boolean;paused:boolean;shore:number;warmShelter?:boolean;danger?:boolean};
 export type ScoreMood='exploration'|'refuge'|'tension';
 type Note={at:number;pitch:number;duration:number;strength:number};
@@ -253,6 +267,12 @@ export function createSoundscape(){
         strike('sine',202,86,.34,.235,.105);rustle(1230,1.1,.143,.09,.084);break;
       case 'frappe':
         rustle(1120,.68,0,.129,.15);strike('triangle',205,79,.07,.159,.119);break;
+      case 'impact-carapace': // Un éclat sec dans le médium, sans double appel d'alerte.
+        strike('triangle',782,458,0,.066,.094);strike('sine',1354,910,.013,.047,.045);
+        rustle(1510,1.25,0,.072,.077);break;
+      case 'impact-joueur': // Choc mat et amorti, avec assez de médium pour un petit haut-parleur.
+        strike('triangle',151,79,0,.130,.115);strike('sine',366,189,.009,.090,.061);
+        rustle(420,.72,.012,.116,.068);break;
       case 'erreur':strike('sine',234,192,0,.112,.040);break;
       case 'aube': // Trois notes uniquement au retour du jour, jamais en boucle.
         strike('sine',294,294,0,.45,.050);strike('sine',440,440,.16,.51,.041);

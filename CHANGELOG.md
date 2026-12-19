@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.38 · Entendre la différence
+- Un vrai coup sur la carapace claque ; un vrai choc reçu résonne plus sourdement, sans rejouer le signal d’esquive. Un coup dans le vide garde son souffle et une charge bloquée ne déclenche pas de son d’impact.
+- Les nouveaux sons sont des effets, désactivables dans le mix existant. Aucun changement de dégâts, de collision ou de sauvegarde.
+
 ## 0.1.37 · Le poids du Fend-Sel
 - Le Fend-Sel prend appui sur la pente, se tasse avant de charger et amortit sa réception. Les chevrons, la durée de l’alerte et la portée de l’attaque ne changent pas.
 - Un vrai coup affiche brièvement « Fend-Sel touché » ou « Tu es touché ». Rien ne s’affiche pour un raté ou un obstacle. En mouvement réduit, le signal reste fixe près de Vie.
