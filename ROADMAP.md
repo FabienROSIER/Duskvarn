@@ -27,6 +27,8 @@
 
 - La scierie : bâti, lame sur pivot et débit en Blender. Placement et aperçu vérifiés en Chromium, puis fabrication, arrêt de la lame à maturité, récolte et reprise. Le modèle de secours fonctionne et le mouvement réduit immobilise la lame.
 
+- Le ponton du Goulet Noir : mêmes onze positions, deux longrines et six pieux, avec un atlas original Blender. Débarquement et réembarquement vérifiés dans Chromium pendant le retard ou l’échec du GLB. Les conditions de navigation ne changent pas.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.
