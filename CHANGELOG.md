@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.31 · Le toit cousu
+- Le toit fabriqué se distingue de la voile du naufrage : toile safran réparée, ligatures et poteaux dans un modèle Blender éditable. Le fantôme reprend le même volume, sans changer les règles de pose.
+- La toile s'efface près du personnage sans masquer le foyer. La voile rayée obtenue au premier choix conserve son apparence, y compris dans les sauvegardes existantes.
+
 ## 0.1.30 · Le treuil du premier choix
 - Le bâti gris se détache du quai, la voile de chanvre et son soleil restent lisibles sous la pluie, et la caisse reçoit les mêmes matières patinées. Les trois pièces Blender partagent un atlas.
 - La voile, le câble et la caisse conservent leurs mouvements et positions ; le choix toit ou treuil, la remontée et la récupération ne changent pas. La caisse livrée reste masquée sous certains angles.

@@ -23,6 +23,8 @@ import type {makeQuay} from './quai-rivage-blender.ts';
 import {buildQuay,quayLayout} from './quai-rivage-modele.ts';
 import {naturalLedgeVisible} from './refuge-modele.ts';
 import type {makeHearth} from './foyer-blender.ts';
+import type {makeShelter} from './toit-blender.ts';
+import {firstChoiceShelterId,roofVeiled} from './toit-modele.ts';
 import type {makeWinch} from './treuil-rivage-blender.ts';
 import type {makeWall} from './mur-blender.ts';
 import type {makeCableStations} from './stations-blender.ts';
@@ -1098,9 +1100,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   ghosts.jardin.add(gardenGhost);ghosts.scierie.add(sawGhost,bladeGhost);
   ghosts.etabli.add(mesh(table,previewMat));
   const wallGhost=mesh(fencing,previewMat);ghosts.mur.add(wallGhost);
-  for(const p of covers)ghosts.toit.add(mesh(p,previewMat));
+  const roofGhostFrame=mesh(covers[0],previewMat),roofGhostCloth=mesh(covers[1],previewMat);
+  const previewClothMat=previewMat.clone();previewClothMat.side=T.DoubleSide;previewClothMat.forceSinglePass=true;
+  ghosts.toit.add(roofGhostFrame,roofGhostCloth);
   for(const g of Object.values(ghosts)) {g.visible=false;g.renderOrder=5;preview.add(g);}
-  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,bench?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh}>();
+  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,bench?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
@@ -1229,6 +1233,24 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       canvas.dataset.foyer='blender';
     }).catch(()=>{/* Le foyer, la chaleur et le signal restent indépendants de son atlas. */})
       .finally(()=>{hearthLoading=false;});
+  }
+  let shelterModel:Awaited<ReturnType<typeof makeShelter>>|undefined;
+  let shelterLoading=false,shelterAttempted=false;
+  canvas.dataset.toit='secours';
+  canvas.dataset.toitPreview='aucun';
+  function preloadShelter(retry=false){
+    if(dead||shelterModel||shelterLoading||(shelterAttempted&&!retry))return;
+    shelterAttempted=shelterLoading=true;
+    void import('./toit-blender.ts').then(async({makeShelter})=>{
+      const asset=await makeShelter(new URL('./assets/abri.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      shelterModel=asset;
+      shared.add(asset.parts.Frame.geometry);shared.add(asset.parts.Cloth.geometry);
+      roofGhostFrame.geometry=asset.parts.Frame.geometry;roofGhostCloth.geometry=asset.parts.Cloth.geometry;
+      roofGhostCloth.material=previewClothMat;
+      canvas.dataset.toit='blender';
+    }).catch(()=>{/* Les toits Rivage restent disponibles et la protection ne dépend pas du GLB. */})
+      .finally(()=>{shelterLoading=false;});
   }
   let winchModel:Awaited<ReturnType<typeof makeWinch>>|undefined;
   let winchAttempted=false,winchLoading=false;
@@ -1369,6 +1391,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     void loadDecor();
     if(refugeAttempted)preloadRefuge(true);
     if(hearthWanted)preloadHearth(true);
+    if(shelterAttempted)preloadShelter(true);
     if(winchAttempted)preloadWinch(true);
     if(wallWanted)preloadWall(true);
     if(quayAttempted)preloadQuay(true);
@@ -1522,6 +1545,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function syncBuildings(s:State, wetNow:boolean, wind:number){
     const active=new Set<string>();let bladeMoving=false,best=1e9, hot:State['buildings'][number]|undefined;
     let hasHearth=false,burningHearth=false;
+    const chosen=firstChoiceShelterId(s);
+    let roofsBlender=0,roofsRivage=0,chosenRoof=false,nearRoof='aucun';
     for(const b of s.buildings){
       active.add(b.id);
       let o=structures.get(b.id);
@@ -1547,7 +1572,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
           o.wall=mesh(wallModel?.panel.geometry??fencing,wallModel?.panel.material??masonry);
           root.add(o.wall);preloadWall();
         }
-        if(b.kind==='toit'){o.roof=mesh(covers[1]);root.add(mesh(covers[0]),o.roof);}
+        if(b.kind==='toit'){
+          o.roofFrame=mesh(covers[0]);o.roof=mesh(covers[1]);root.add(o.roofFrame,o.roof);
+        }
         if(b.kind==='feu'){
           o.fire=mesh(flame,lampMat);
           o.hearth=mesh(hearthModel?.base.geometry??base,hearthModel?.base.material??masonry);
@@ -1587,7 +1614,22 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       o.b=b;
       const y=worldHeight(s.seed,b.x,b.z);
       o.root.position.set(b.x,y,b.z);o.root.rotation.y=b.kind==='mur'?-b.a:b.a;
-      if(o.roof)o.roof.material=dist(s.player,b)<1.70&&s.cameraMode!=='construction'?roofVeil:masonry;
+      if(o.roof&&o.roofFrame){
+        const original=b.id===chosen;
+        if(!original&&!shelterAttempted)preloadShelter();
+        const used=original?undefined:shelterModel;
+        const distance=dist(s.player,b),veil=roofVeiled(distance,s.cameraMode);
+        if(used){
+          o.roofFrame.geometry=used.parts.Frame.geometry;o.roofFrame.material=used.parts.Frame.material;
+          o.roof.geometry=used.parts.Cloth.geometry;o.roof.material=veil?used.veil:used.parts.Cloth.material;
+          roofsBlender++;
+        }else{
+          o.roofFrame.geometry=covers[0];o.roofFrame.material=masonry;
+          o.roof.geometry=covers[1];o.roof.material=veil?roofVeil:masonry;
+          roofsRivage++;chosenRoof ||= original;
+        }
+        if(distance<1.70)nearRoof=veil?'voilee':'opaque';
+      }
       if(o.wall&&wallModel&&o.wall.geometry!==wallModel.panel.geometry){
         o.wall.geometry=wallModel.panel.geometry;o.wall.material=wallModel.panel.material;
       }
@@ -1609,6 +1651,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
     }
     for(const [id,b] of structures)if(!active.has(id)){stage.remove(b.root);structures.delete(id);}
+    const roofs=roofsBlender+'|'+roofsRivage,first=chosenRoof?'rivage':'aucun';
+    if(canvas.dataset.toitRendus!==roofs)canvas.dataset.toitRendus=roofs;
+    if(canvas.dataset.toitPremier!==first)canvas.dataset.toitPremier=first;
+    if(canvas.dataset.toitProche!==nearRoof)canvas.dataset.toitProche=nearRoof;
     const fireState=burningHearth?'allumee':hasHearth?'eteinte':'aucune';
     if(canvas.dataset.foyerFlamme!==fireState)canvas.dataset.foyerFlamme=fireState;
     const bladeState=bladeMoving?'active':'immobile';
@@ -1647,6 +1693,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function syncGhost(s:State){
     const g=ghost;preview.visible=!!g;
+    if(g?.kind==='toit'&&!shelterAttempted)preloadShelter();
+    const roofPreview=g?.kind==='toit'?(shelterModel?'blender':'secours'):'aucun';
+    const roofPlacement=g?.kind==='toit'?(g.valid?'valide':'refuse'):'aucun';
+    if(canvas.dataset.toitPreview!==roofPreview)canvas.dataset.toitPreview=roofPreview;
+    if(canvas.dataset.toitPose!==roofPlacement)canvas.dataset.toitPose=roofPlacement;
     if(g?.kind==='mur')preloadWall();
     const wallPreview=g?.kind==='mur'?(wallModel?'blender':'secours'):'aucun';
     if(canvas.dataset.murPreview!==wallPreview)canvas.dataset.murPreview=wallPreview;
@@ -1665,7 +1716,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(!g)return;
     const {x,z}=g.p;
     preview.position.set(x,Math.max(.06,worldHeight(s.seed,x,z))+.028,z);preview.rotation.y=g.kind==='mur'?-g.a:g.a;
-    previewMat.color.setHex(g.valid?0x58d9a8:0xe37c6c);signalMat.color.setHex(g.valid?0xa2f9cf:0xffa08b);
+    previewMat.color.setHex(g.valid?0x58d9a8:0xe37c6c);previewClothMat.color.copy(previewMat.color);signalMat.color.setHex(g.valid?0xa2f9cf:0xffa08b);
     goodLine.visible=g.valid;badLine.visible=!g.valid;
     ghostMark.scale.set(g.kind==='mur'?1.48:g.kind==='toit'?1.81:.86,1,g.kind==='mur'?.53:g.kind==='toit'?1.34:.86);
     for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind;
@@ -1917,6 +1968,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         for(const part of Object.values(resourceAsset.model.parts))shared.delete(part.geometry);
         resourceAsset.dispose();
       }
+      if(shelterModel){
+        shared.delete(shelterModel.parts.Frame.geometry);shared.delete(shelterModel.parts.Cloth.geometry);
+        shelterModel.dispose();
+      }
       if(winchModel){
         for(const part of Object.values(winchModel.parts))shared.delete(part.geometry);
         winchModel.dispose();
@@ -1942,7 +1997,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         refugeModel.dispose();
       }
       for(const g of shared)g.dispose();
-      groundShadows.dispose();shadowMat.dispose();roofVeil.dispose();previewMat.dispose();signalMat.dispose();windGrass.material.dispose();windCrown.material.dispose();
+      groundShadows.dispose();shadowMat.dispose();roofVeil.dispose();previewMat.dispose();previewClothMat.dispose();signalMat.dispose();windGrass.material.dispose();windCrown.material.dispose();
       seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uShoalTide.value?.dispose();seaMat.dispose();
       rain.obj.geometry.dispose();rain.obj.material.dispose();sparks.obj.geometry.dispose();sparks.obj.material.dispose();
       renderer.dispose();stage.clear();structures.clear();
