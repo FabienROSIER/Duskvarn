@@ -25,9 +25,11 @@
 
 - Le potager : bac, lin, baies en pousse et fruits mûrs modélisés dans Blender avec un atlas partagé. L’aperçu utilise le même bac ; production et sauvegardes inchangées. Chromium a vérifié la pose, le semis, la reprise des lots mûrs, la récolte des baies et le rechargement du modèle après un GLB refusé. Captures en 320 × 568 et 844 × 390 ; aucun téléphone physique testé.
 
+- La scierie : bâti, lame sur pivot et débit en Blender. Placement et aperçu vérifiés en Chromium, puis fabrication, arrêt de la lame à maturité, récolte et reprise. Le modèle de secours fonctionne et le mouvement réduit immobilise la lame.
+
 ## À améliorer
 
-- **Actifs 3D :** remplacer les équipements et ouvrages encore procéduraux, d’abord la scierie et sa pile de débit. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.
+- **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.
 
 Priorités de revue, à confirmer en jouant :
 

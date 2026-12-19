@@ -11,7 +11,7 @@ Les modèles par défaut de Duskvarn doivent venir de Blender. Le relief par gra
 | Toit, mur, foyer et canot | Maillages du lot Rivage ; translucide et signal lumineux réglés en jeu, avirons mobiles. | Ne pas écraser le jeu des matériaux ou les attaches avec un export statique. |
 | Établi | L’ancien maillage de `bench` sert de secours. La version normale a un atlas original et un maillage Blender partagé par l’aperçu et le bâtiment. | [Source et export](../art/etabli/README.md) ; conserver l’interaction avec la fabrication et le chargement de secours. |
 | Potager et cultures | Bac, lin, feuillage de baies et fruits mûrs dans un GLB à un atlas partagé. Le bac de secours et les semis procéduraux ne servent qu’en cas de chargement manquant. | [Source et export](../art/potager/README.md) ; conserver l’aperçu, les phases de croissance et la visibilité séparée des baies mûres. |
-| Scierie | Maillage de la scierie et pile de débit toujours produits dans `render.ts` (`farmParts`). | Prochain lot ; séparer seulement les pièces qui changent réellement en jeu. |
+| Scierie | Bâti, lame et planches partagent un atlas dans le GLB. Les anciens volumes de `farmParts` sont des secours. | [Source et export](../art/scierie/README.md) ; conserver le pivot, l’arrêt de la lame à maturité, le mouvement réduit et l’appui du tas. |
 | Objets d’artisanat sans représentation 3D | Certains équipements et composants n’existent aujourd’hui que dans le carnet ou son interface. | Concevoir leur représentation en jeu selon une interaction utile, sans créer de maillage inutilisé. |
 
 ## Règle pour chaque actif existant ou futur

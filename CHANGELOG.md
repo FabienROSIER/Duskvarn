@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.19 · La scierie du rivage
+- Scierie modélisée dans Blender : traverse vert-de-gris, ligatures et lame en acier patiné. L’aperçu reprend la silhouette de l’ouvrage posé.
+- La lame tourne seulement pendant le débit, sauf en mouvement réduit. Les planches s’empilent sur leurs appuis, et la scierie reste utilisable même si le modèle ne charge pas.
+
 ## 0.1.18 · Deux cultures au potager
 - Le bac, le lin et les baies ont leurs propres formes et textures Blender. Le bac de l’aperçu reprend la silhouette de celui posé.
 - Les feuilles distinguent les semis et les baies rouges n’apparaissent qu’à maturité. En cas de modèle indisponible, les cultures et leur récolte restent jouables ; le menu Pause permet de relancer le chargement.
