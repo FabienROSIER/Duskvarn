@@ -1,0 +1,95 @@
+import {expect,test,type Page} from '@playwright/test';
+import {newWorld,restore,serialize} from '../src/world.ts';
+const key='duskvarn-v1-1',asset='**/treuil-rivage-*.glb';
+const read=async(p:Page)=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
+async function prepared(p:Page,t:number,atQuay=true){
+  // Fixture posée sur le quai avant ouverture : le choix, le temps et la récompense restent joués.
+  const s=newWorld(42);s.t=t;s.axe=true;
+  Object.assign(s.player,atQuay?s.rack:s.spawn,{temp:100});
+  await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+  await p.goto('/');
+}
+test('PC : vrai treuil, retour à la même traction après rechargement et une seule caisse',async({page},info)=>{
+  test.setTimeout(95000);
+  await page.setViewportSize({width:1280,height:720});
+  let attempts=0;const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route(asset,r=>{attempts++;return r.abort();});
+  await prepared(page,215);
+  expect(attempts).toBe(0);
+  await page.locator('#continue').click();
+  const view=page.locator('canvas');
+  await expect(view).toHaveAttribute('data-quai-rivage','blender',{timeout:14000});
+  await expect(view).toHaveAttribute('data-treuil-rivage','secours');
+  await expect.poll(()=>attempts).toBe(1);
+  await page.locator('#camera-right').click();
+  await page.keyboard.press('e');
+  await page.locator('[data-choice="treuil"]').click();
+  const launched=await read(page);
+  expect(launched.cargo).toBe('enRoute');
+  await expect(view).toHaveAttribute('data-treuil-voile','tendue');
+  await expect(view).toHaveAttribute('data-treuil-caisse','en-route');
+  await expect(view).toHaveAttribute('data-treuil-corde','visible');
+  await page.locator('#pause').click();
+  const paused=await read(page);
+  expect(paused.cargo).toBe('enRoute');
+  await page.unroute(asset);
+  await page.locator('#retry-models').click();
+  await expect(view).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
+  expect(serialize(await read(page))).toBe(serialize(paused));
+  await page.screenshot({path:info.outputPath('treuil-retry-pc.png')});
+  await page.reload();await page.locator('#continue').click();
+  await expect(view).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
+  await expect(view).toHaveAttribute('data-treuil-caisse','livree',{timeout:42000});
+  await expect(view).toHaveAttribute('data-treuil-corde','masquee');
+  await page.keyboard.press('e');
+  const opened=await read(page);
+  expect(opened.launchAt).toBe(launched.launchAt);
+  expect(opened.t-opened.launchAt).toBeGreaterThanOrEqual(12);
+  expect(opened.cargo).toBe('pris');
+  expect(opened.bag).toEqual({bois:5,pierre:3,fibre:2,baies:0});
+  await expect(view).toHaveAttribute('data-treuil-caisse','masquee');
+  await page.reload();await page.locator('#continue').click();await page.keyboard.press('e');
+  expect((await read(page)).bag).toEqual(opened.bag);
+  expect((await read(page)).cargo).toBe('pris');
+  expect(errors).toEqual([]);
+});
+
+test('portrait : le choix toit enlève vraiment la voile, la hune reste sans coffre et sans corde',async({browser},info)=>{
+  test.setTimeout(85000);
+  const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  try{
+    const p=await c.newPage(),error:string[]=[];p.on('pageerror',e=>error.push(e.message));
+    await prepared(p,654);
+    await p.locator('#continue').tap();
+    const view=p.locator('canvas');
+    await expect(view).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
+    await expect(view).toHaveAttribute('data-treuil-voile','libre');
+    await p.locator('#camera-right').tap();
+    await p.locator('#gather').tap();
+    await p.locator('[data-choice="toit"]').tap();
+    const roof=await read(p);
+    expect(roof.choice).toBe('toit');expect(roof.cargo).toBe('absent');
+    expect(roof.buildings).toMatchObject([{kind:'toit'}]);
+    await expect(view).toHaveAttribute('data-treuil-voile','masquee');
+    await expect(view).toHaveAttribute('data-treuil-caisse','masquee');
+    await expect(view).toHaveAttribute('data-treuil-corde','masquee');
+    await p.screenshot({path:info.outputPath('treuil-choix-toit-portrait.png')});
+    await p.reload();await p.locator('#continue').tap();
+    await expect(view).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
+    await expect(view).toHaveAttribute('data-treuil-voile','masquee');
+    expect((await read(p)).buildings).toEqual(roof.buildings);
+    expect(error).toEqual([]);
+  }finally{await c.close();}
+});
+
+test('aucune requête au titre ou pendant l’ouverture de la graine loin du quai',async({page})=>{
+  test.setTimeout(65000);
+  let downloads=0;
+  page.on('request',r=>{if(/\/treuil-rivage-.*\.glb/.test(r.url()))downloads++;});
+  await prepared(page,215,false);
+  await expect(page.locator('#opening-view')).toHaveAttribute('data-presented',/.+/);
+  expect(downloads).toBe(0);
+  await page.locator('#continue').click();
+  await expect(page.locator('canvas')).toHaveAttribute('data-rivage','blender');
+  expect(downloads).toBe(0);
+});

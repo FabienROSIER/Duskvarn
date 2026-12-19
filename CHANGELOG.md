@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.30 · Le treuil du premier choix
+- Le bâti gris se détache du quai, la voile de chanvre et son soleil restent lisibles sous la pluie, et la caisse reçoit les mêmes matières patinées. Les trois pièces Blender partagent un atlas.
+- La voile, le câble et la caisse conservent leurs mouvements et positions ; le choix toit ou treuil, la remontée et la récupération ne changent pas. La caisse livrée reste masquée sous certains angles.
+
 ## 0.1.29 · Le mur de bois
 - Veinage, traverses et ligatures de chanvre ont leur propre atlas Blender. Du fantôme au mur posé, les huit lames, deux poteaux et leurs appuis gardent leurs cotes.
 - La pose liée, la rotation et la sauvegarde restent utilisables même sans le GLB. La paroi conserve ses collisions et sa fonction défensive.
