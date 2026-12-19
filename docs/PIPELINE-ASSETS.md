@@ -2,7 +2,7 @@
 
 Les modèles par défaut de Duskvarn doivent venir de Blender. Le relief par graine, le placement, les variations, les parcours, les effets de météo et les secours en cas d’échec de chargement restent générés par le jeu. Un calcul de terrain n’est pas à convertir en modèle statique.
 
-## État des actifs pour la version 0.1.25
+## État des actifs intégrés
 
 | Lot | Diagnostic dans le code | Suite |
 |---|---|---|
@@ -14,7 +14,8 @@ Les modèles par défaut de Duskvarn doivent venir de Blender. Le relief par gra
 | Potager et cultures | Bac, lin, feuillage de baies et fruits mûrs dans un GLB à un atlas partagé. Le bac de secours et les semis procéduraux ne servent qu’en cas de chargement manquant. | [Source et export](../art/potager/README.md) ; conserver l’aperçu, les phases de croissance et la visibilité séparée des baies mûres. |
 | Scierie | Bâti, lame et planches partagent un atlas dans le GLB. Les anciens volumes de `farmParts` sont des secours. | [Source et export](../art/scierie/README.md) ; conserver le pivot, l’arrêt de la lame à maturité, le mouvement réduit et l’appui du tas. |
 | Ponton du Goulet Noir | Bois de pont, longrines et pieux issus de Blender ; un atlas UV original et le placement de navigation inchangé. | [Source et export](../art/ponton-goulet/README.md) ; conserver les six pieux, les deux longrines, les onze positions et le secours. Les stations sont un lot séparé. |
-| Stations du câble | Les bâtis haut et bas, le réa, le tambour et la poignée ont un atlas UV commun. Le câble dynamique, le bac et le contenu du bac ne sont pas modifiés. | [Source et export](../art/stations-cable/README.md) ; conserver les attaches et une pose figée pendant le freinage et en mouvement réduit. |
+| Stations du câble | Les bâtis haut et bas, le réa, le tambour et la poignée ont un atlas UV commun. Le câble dynamique est indépendant du bac. | [Source et export](../art/stations-cable/README.md) ; conserver les attaches et une pose figée pendant le freinage et en mouvement réduit. |
+| Bac du Goulet Noir et pierres transportées | La caisse ouverte et les quatre pierres indépendantes ont leur atlas UV. Les anciennes géométries restent comme secours ; aucune modification du trajet du bac ou de la réserve au sol. | [Source et export](../art/bac-cable/README.md) ; dériver la visibilité des pierres de la seule charge réellement transportée. |
 | Vestiges du Rivage | Six gabarits texturés et 42 placements identiques, fusionnés en un seul maillage autour de la stèle inchangée. Chargement en approchant, volumes d’origine en secours. | [Source et export](../art/vestiges/README.md) ; conserver le signe, le gabarit, le relief et la lecture de la stèle. |
 | Refuge sous roche | Dalle escamotable et soubassement distincts, mousses peintes dans un atlas Blender original. Le premier site et son rayon protecteur restent au même endroit et les anciens volumes servent de secours. | [Source et export](../art/refuge-roche/README.md) ; ne pas confondre l’abri naturel avec le toit construit ni le rayon du foyer avec celui du joueur. |
 | Quai de départ et épave à côté du treuil | 23 lames, 16 fûts et 16 bouts distincts, 16 bordés et quatre membrures ; atlas UV original, mêmes poses et deux maillages agrégés. | [Source et export](../art/quai-rivage/README.md) ; ne pas déplacer les attaches du treuil, la caisse ou le mouillage. Le ponton du Goulet est un autre lot. |

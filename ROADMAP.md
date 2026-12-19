@@ -41,6 +41,8 @@
 
 - Canot des grèves : texture de bois et de patine sur la coque et les deux avirons d’origine. Identité des 1 381 triangles et de l’assise, zéro différence des compteurs WebGL sur quatre cadrages Chromium, reprise au large et deux niveaux de secours vérifiés.
 
+- Bac du Goulet Noir : caisse ajourée et pierres indépendantes texturées, poses, freinage et stock inchangés. Envoyer, freiner, recharger, reprendre et retirer une seule fois ont été rejoués dans Chromium. Le chargement attend l’accostage ; cinq mesures WebGL sans appel supplémentaire. Le nombre de pierres reste donné par le panneau lors de la réception.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.

@@ -8,6 +8,7 @@ import type {makeCanot} from './canot-blender.ts';
 import {makeShoalVisual,basaltSliver,bentTuft} from './shoal-visual.ts';
 import {tileShoreDebris} from './shore-debris.ts';
 import {makeCableRig,basketGeometry} from './cable-visual.ts';
+import type {makeCableBasket} from './bac-cable-blender.ts';
 import type {makeRivageResources} from './ressources-rivage-blender.ts';
 import type {ResourceLookKey} from './ressources-rivage-modele.ts';
 import {createHeroDisplay} from './heros-display.ts';
@@ -890,6 +891,26 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let shoalScene:T.Group|undefined,seaScenery:T.Group|undefined,shoreFox:T.Mesh|undefined;
   let shoalDetail:'silhouette'|'visite'|null=null;
   let cableRig:ReturnType<typeof makeCableRig>|undefined;
+  let cableBasketAsset:Awaited<ReturnType<typeof makeCableBasket>>|undefined;
+  let basketAttempted=false,basketLoading=false;
+  canvas.dataset.bacCable='aucun';
+  canvas.dataset.bacPierres='0';
+  canvas.dataset.bacVisible='non';
+  function preloadCableBasket(retry=false){
+    if(dead||cableBasketAsset||basketLoading||(basketAttempted&&!retry))return;
+    basketAttempted=basketLoading=true;
+    void import('./bac-cable-blender.ts').then(async({makeCableBasket})=>{
+      const asset=await makeCableBasket(new URL('./assets/bac-cable.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      cableBasketAsset=asset;
+    }).catch(()=>{/* Le bac de Rivage et le secours initial restent indépendants. */})
+      .finally(()=>{basketLoading=false;});
+  }
+  function basketStatus(mode:string,count='0',visible='non'){
+    if(canvas.dataset.bacCable!==mode)canvas.dataset.bacCable=mode;
+    if(canvas.dataset.bacPierres!==count)canvas.dataset.bacPierres=count;
+    if(canvas.dataset.bacVisible!==visible)canvas.dataset.bacVisible=visible;
+  }
   let cableStationAsset:Awaited<ReturnType<typeof makeCableStations>>|undefined;
   let stationLoadAttempted=false,stationLoading=false;
   canvas.dataset.stationsCable='secours';
@@ -931,7 +952,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       console.warn('Ponton de secours conservé',error);
     }
   }
-  function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;canvas.dataset.stationsCable='secours';canvas.dataset.stationsMotion='repos';}}
+  function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;canvas.dataset.stationsCable='secours';canvas.dataset.stationsMotion='repos';basketStatus('aucun');}}
   function cleanShoal(){
     if(shoalScene){
       stage.remove(shoalScene);disposeTree(shoalScene);
@@ -1027,16 +1048,20 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(detail==='visite'){
       if(!cableRig){cableRig=makeCableRig(worldCableRoute(s),shoalModels.basket);stage.add(cableRig.root);}
       cableRig.root.visible=true;
+      if(s.region==='shoal'&&s.shoalVisited&&!atSea(s))preloadCableBasket();
+      if(cableBasketAsset)cableRig.setBasket(cableBasketAsset.model);
       preloadCableStations();
       if(cableStationAsset&&canvas.dataset.stationsCable!=='blender'){
         if(cableRig.setStations(cableStationAsset.model))canvas.dataset.stationsCable='blender';
         else{cableStationAsset.dispose();cableStationAsset=undefined;}
       }
       const c=s.cable,phase=c?.phase,braked=!!c&&(c.phase==='descente'||c.phase==='retour')&&c.braked;
-      const motion=cableRig.update(worldCablePose(s),phase,braked,reduced);
+      const pose=worldCablePose(s);
+      const motion=cableRig.update(pose,phase,braked,reduced);
+      basketStatus(cableBasketAsset?'blender':'secours',pose.visible?String(pose.load):'0',pose.visible?'oui':'non');
       if(canvas.dataset.stationsMotion!==motion)canvas.dataset.stationsMotion=motion;
     }else if(cableRig){
-      cableRig.root.visible=false;
+      cableRig.root.visible=false;basketStatus('aucun');
       if(canvas.dataset.stationsMotion!=='repos')canvas.dataset.stationsMotion='repos';
     }
     seaMat.uniforms.uShoalEnabled.value=1;
@@ -1299,6 +1324,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(canvas.dataset.vestiges==='secours')preloadVestiges(true);
     if(pierAttempted)preloadPier(true);
     if(stationLoadAttempted)preloadCableStations(true);
+    if(basketAttempted)preloadCableBasket(true);
     void heroDisplay.load(async()=>{
       const {makeBlenderHero}=await import('./heros-blender.ts');
       const asset=new URL('./assets/naufrage.glb',import.meta.url).href;
@@ -1781,6 +1807,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       cleanShoal();cleanSeaScenery();
       pierAsset?.dispose();
       cableStationAsset?.dispose();
+      cableBasketAsset?.dispose();
       vestigesAsset?.dispose();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
       disposeTree(stage);

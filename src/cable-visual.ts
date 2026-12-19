@@ -2,6 +2,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {cableMechanics,stationOrigins,type StationSet} from './stations-modele.ts';
 import type {CableState} from './cable.ts';
+import type {BasketModel} from './bac-cable-blender.ts';
 
 type Anchor=Readonly<{x:number;y:number;z:number}>;
 type CableProfile=Readonly<{upper:Anchor;lower:Anchor}>;
@@ -87,8 +88,9 @@ export function makeCableRig(route:CableProfile,sharedBasket?:T.BufferGeometry){
  }
  const fallback=lineMesh(parts,mat);root.add(fallback);
  const tether=lineMesh([palette(new T.TubeGeometry(new Sag(),18,.023,4,false),rope)],mat);root.add(tether);
- const basket=new T.Group();
- basket.add(new T.Mesh(sharedBasket??basketGeometry(),mat));root.add(basket);
+ const basket=new T.Group();basket.name='Bac du Goulet';
+ const shell:T.Mesh=new T.Mesh(sharedBasket??basketGeometry(),mat);
+ basket.add(shell);root.add(basket);
  const freight:T.Mesh[]=[];
  for(let i=0;i<4;i++){
    const stone=new T.IcosahedronGeometry(.15+i*.009,0);
@@ -97,6 +99,18 @@ export function makeCableRig(route:CableProfile,sharedBasket?:T.BufferGeometry){
    const obj=lineMesh([palette(stone,i%2===0?0x7e8184:0x535e63)],mat);obj.visible=false;freight.push(obj);basket.add(obj);
  }
  basket.rotation.y=Math.atan2(direction.x,direction.y);
+ let basketModel:BasketModel|undefined;
+ function setBasket(newModel:BasketModel){
+   if(basketModel)return;
+   basketModel=newModel;
+   const apply=(mesh:T.Mesh,part:BasketModel[keyof BasketModel])=>{
+     if(mesh.geometry!==sharedBasket)mesh.geometry.dispose();
+     mesh.geometry=part.geometry;mesh.material=part.material;
+   };
+   apply(shell,newModel.Basket);
+   const stones=[newModel.Stone1,newModel.Stone2,newModel.Stone3,newModel.Stone4];
+   for(let i=0;i<freight.length;i++)apply(freight[i],stones[i]);
+ }
  const animated=new T.Group();
  let model:StationSet|undefined;
  let wheel:T.Mesh|undefined,drum:T.Mesh|undefined,crank:T.Mesh|undefined;
@@ -133,8 +147,8 @@ export function makeCableRig(route:CableProfile,sharedBasket?:T.BufferGeometry){
    wheel.rotation.x=angles.wheel;drum.rotation.x=angles.drum;crank.rotation.x=angles.crank;
    return angles.state;
  }
- return {root,update,setStations,dispose:()=>{
-   const ownedByLoader=new Set(model?Object.values(model).map(p=>p.geometry):[]);
+ return {root,update,setStations,setBasket,dispose:()=>{
+   const ownedByLoader=new Set([...(model?Object.values(model).map(p=>p.geometry):[]),...(basketModel?Object.values(basketModel).map(p=>p.geometry):[])]);
    root.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==sharedBasket&&!ownedByLoader.has(o.geometry))o.geometry.dispose();});
    mat.dispose();
  }};
