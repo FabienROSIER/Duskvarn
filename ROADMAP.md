@@ -23,9 +23,11 @@
 
 - L’établi : source Blender, texture originale et aperçu de pose identique au modèle final. Parcours Chromium tactile : pose, fabrication d’un pic, reprise ; sur clavier-souris, fabrication possible et rechargement du modèle après un GLB refusé.
 
+- Le potager : bac, lin, baies en pousse et fruits mûrs modélisés dans Blender avec un atlas partagé. L’aperçu utilise le même bac ; production et sauvegardes inchangées. Chromium a vérifié la pose, le semis, la reprise des lots mûrs, la récolte des baies et le rechargement du modèle après un GLB refusé. Captures en 320 × 568 et 844 × 390 ; aucun téléphone physique testé.
+
 ## À améliorer
 
-- **Actifs 3D :** remplacer les équipements et ouvrages encore procéduraux, d’abord le potager et la scierie. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.
+- **Actifs 3D :** remplacer les équipements et ouvrages encore procéduraux, d’abord la scierie et sa pile de débit. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.
 
 Priorités de revue, à confirmer en jouant :
 

@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.18 · Deux cultures au potager
+- Le bac, le lin et les baies ont leurs propres formes et textures Blender. Le bac de l’aperçu reprend la silhouette de celui posé.
+- Les feuilles distinguent les semis et les baies rouges n’apparaissent qu’à maturité. En cas de modèle indisponible, les cultures et leur récolte restent jouables ; le menu Pause permet de relancer le chargement.
+
 ## 0.1.17 · Le bois de l’établi
 - L’établi est modélisé et texturé dans Blender : un plateau abîmé par le sel, un étau en bout, du bois fendu et une bobine de corde.
 - L’aperçu conserve la même silhouette et l’établi reste utilisable si son modèle ne charge pas. Les recettes et les sauvegardes ne changent pas.
