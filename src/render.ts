@@ -11,6 +11,8 @@ import {createHeroDisplay} from './heros-display.ts';
 import type {makeWorkbench} from './etabli-blender.ts';
 import type {makeGarden} from './potager-blender.ts';
 import {gardenSoil} from './potager-modele.ts';
+import type {makeSawmill} from './scierie-blender.ts';
+import {bladeHeight,sawPose,sawStockY} from './scierie-modele.ts';
 import type {makeBlenderHero} from './heros-blender.ts';
 import type { State } from './world';
 
@@ -502,7 +504,7 @@ function roof() {
   return [c.geometry(),skin.geometry()] as const;
 }
 function farmParts(){
-  const bed=new Clay(),mill=new Clay(),crops=new Clay(),flax=new Clay(),berries=new Clay(),stack=new Clay();
+  const bed=new Clay(),mill=new Clay(),blade=new Clay(),crops=new Clay(),flax=new Clay(),berries=new Clay(),stack=new Clay();
   bed.shape(cube,0x56392a,0,.13,0,1.9,.34,1.32);
   for(const side of [-1,1]){
     bed.shape(cube,0xa46b42,0,.21,.69*side,2.1,.42,.12);
@@ -526,13 +528,13 @@ function farmParts(){
   }
   mill.shape(cube,0xe3aa56,0,2.07,0,2.1,.17,.24);
   mill.beam(v3(-1.13,1.18,.17),v3(1.13,1.18,.17),.16,0x956039);
-  mill.shape(post,0x98afb2,0,1.55,0,.86,.09,.86,Math.PI/2);
+  blade.shape(post,0x98afb2,0,0,0,.86,.09,.86,Math.PI/2);
   for(let i=0;i<14;i++){
     const a=i*Math.PI/7;
-    mill.shape(cube,0xbad1d2,.43*Math.cos(a),1.55+.43*Math.sin(a),0,.14,.12,.08,0,0,a+.55);
+    blade.shape(cube,0xbad1d2,.43*Math.cos(a),.43*Math.sin(a),0,.14,.12,.08,0,0,a+.55);
   }
-  mill.shape(post,0xc17b35,0,1.55,0,.24,.25,.24,Math.PI/2);
-  return [bed,mill,crops,flax,berries,stack].map(c=>c.geometry());
+  blade.shape(post,0xc17b35,0,0,0,.24,.25,.24,Math.PI/2);
+  return [bed,mill,blade,crops,flax,berries,stack].map(c=>c.geometry());
 }
 function bench(){
   const c=new Clay();
@@ -1006,13 +1008,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   stage.add(playerShadow,enemyShadow,fireShadow);
   const rain=rainMesh(), sparks=sparkMesh();stage.add(rain.obj,sparks.obj);
   const foliage={trunk:knot(),crown:leaf(),stump:stump(),logs:dryWood(),rocks:shalePile(),reeds:fibre(),berry:berry()};
-  const [bed,mill,crops,flax,berries,stack]=farmParts();
+  const [bed,mill,blade,crops,flax,berries,stack]=farmParts();
   const table=bench(),covers=roof(), fencing=wall(), base=hearth(), flame=flameMesh();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
   const shoalModels={basalt:basaltSliver(),bent:bentTuft(),basket:basketGeometry()};
   const ground={grass:bladeTuft(),shingle:beachShard()};
-  const shared=new Set([bed,mill,crops,flax,berries,stack,table,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
+  const shared=new Set([bed,mill,blade,crops,flax,berries,stack,table,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
   const previewMat=ghostMat.clone(), signalMat=glintMat.clone();
   const preview=new T.Group();stage.add(preview);preview.visible=false;
   const ringGeo=new T.RingGeometry(.96,1.018,24,1);ringGeo.rotateX(-PI/2);
@@ -1023,12 +1025,14 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const ghosts:Record<Kind,T.Group>={jardin:new T.Group(),scierie:new T.Group(),etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),toit:new T.Group()};
   ghosts.feu.add(mesh(base,previewMat),mesh(flame,previewMat));
   const gardenGhost=mesh(bed,previewMat);
-  ghosts.jardin.add(gardenGhost);ghosts.scierie.add(mesh(mill,previewMat));
+  const sawGhost=mesh(mill,previewMat),bladeGhost=mesh(blade,previewMat);
+  bladeGhost.position.y=bladeHeight;
+  ghosts.jardin.add(gardenGhost);ghosts.scierie.add(sawGhost,bladeGhost);
   ghosts.etabli.add(mesh(table,previewMat));
   ghosts.mur.add(mesh(fencing,previewMat));
   for(const p of covers)ghosts.toit.add(mesh(p,previewMat));
   for(const g of Object.values(ghosts)) {g.visible=false;g.renderOrder=5;preview.add(g);}
-  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,bench?:T.Mesh,garden?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,fire?:T.Mesh}>();
+  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,bench?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,fire?:T.Mesh}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
@@ -1082,6 +1086,23 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }).catch(()=>{/* Le bac de secours et la production restent utilisables. */})
       .finally(()=>{gardenLoading=false;});
   }
+  let sawmillModel:Awaited<ReturnType<typeof makeSawmill>>|undefined;
+  let sawmillWanted=false,sawmillLoading=false,sawmillAttempted=false;
+  canvas.dataset.scierie='secours';
+  function preloadSawmill(retry=false){
+    sawmillWanted=true;
+    if(sawmillModel||sawmillLoading||dead||(sawmillAttempted&&!retry))return;
+    sawmillAttempted=sawmillLoading=true;
+    void import('./scierie-blender.ts').then(async({makeSawmill})=>{
+      const asset=await makeSawmill(new URL('./assets/scierie.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      sawmillModel=asset;
+      sawGhost.geometry=asset.model.base.geometry;bladeGhost.geometry=asset.model.blade.geometry;
+      for(const part of Object.values(asset.model))shared.add(part.geometry);
+      canvas.dataset.scierie='blender';
+    }).catch(()=>{/* Le débit reste utilisable avec la scierie de secours. */})
+      .finally(()=>{sawmillLoading=false;});
+  }
   canvas.dataset.rivage='secours';
   const parts=sceneryParts();
   let loadedParts:typeof parts|undefined,refreshSites=false;
@@ -1119,6 +1140,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     hero?.retryAxe();
     if(benchWanted)preloadBench(true);
     if(gardenWanted)preloadGarden(true);
+    if(sawmillWanted)preloadSawmill(true);
     void heroDisplay.load(async()=>{
       const {makeBlenderHero}=await import('./heros-blender.ts');
       const asset=new URL('./assets/naufrage.glb',import.meta.url).href;
@@ -1227,7 +1249,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
   }
   function syncBuildings(s:State, wetNow:boolean, wind:number){
-    const active=new Set<string>();let best=1e9, hot:State['buildings'][number]|undefined;
+    const active=new Set<string>();let bladeMoving=false,best=1e9, hot:State['buildings'][number]|undefined;
     for(const b of s.buildings){
       active.add(b.id);
       let o=structures.get(b.id);
@@ -1242,8 +1264,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
           preloadGarden();
         }
         if(b.kind==='scierie'){
+          o.saw=mesh(mill);
+          o.cutter=mesh(blade);o.cutter.position.y=bladeHeight;
           o.produce=mesh(stack);
-          root.add(mesh(mill),o.produce);
+          root.add(o.saw,o.cutter,o.produce);
+          preloadSawmill();
         }
         if(b.kind==='etabli'){o.bench=mesh(table,benchModel?.model.material);root.add(o.bench);preloadBench();}
         if(b.kind==='mur')root.add(mesh(fencing));
@@ -1266,6 +1291,19 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
           o.fruit.material=model?.ripe.material??masonry;
           o.fruit.visible=batch?.recipe.job==='fruit'&&batch.remaining===0;
         }
+        if(o.saw&&o.cutter){
+          const {model,stackFloor}=sawmillModel??{};
+          o.saw.geometry=model?.base.geometry??mill;
+          o.saw.material=model?.base.material??masonry;
+          o.cutter.geometry=model?.blade.geometry??blade;
+          o.cutter.material=model?.blade.material??masonry;
+          const pose=sawPose(batch?.recipe.job==='sciage'&&b.batch?{start:b.batch.start,remaining:batch.remaining}:undefined,s.t,reduced);
+          o.cutter.rotation.z=pose.angle;
+          bladeMoving ||= pose.moving;
+          o.produce.geometry=model?.stack.geometry??stack;
+          o.produce.material=model?.stack.material??masonry;
+          o.produce.position.y=sawStockY(stackFloor??0,o.produce.scale.y);
+        }
       }
       o.b=b;
       const y=worldHeight(s.seed,b.x,b.z);
@@ -1284,6 +1322,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
     }
     for(const [id,b] of structures)if(!active.has(id)){stage.remove(b.root);structures.delete(id);}
+    const bladeState=bladeMoving?'active':'immobile';
+    if(canvas.dataset.scierieLame!==bladeState)canvas.dataset.scierieLame=bladeState;
     if(hot&&best<18){
       const h=worldHeight(s.seed,hot.x,hot.z);
       lantern.position.set(hot.x,h+.79,hot.z);lantern.intensity=15.0+(reduced?0:2.6*Math.sin(elapsed*5.7)+.62*Math.sin(elapsed*11.3));
@@ -1324,6 +1364,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(g?.kind==='jardin')preloadGarden();
     const gardenPreview=g?.kind==='jardin'?(gardenModel?'blender':'secours'):'aucun';
     if(canvas.dataset.potagerPreview!==gardenPreview)canvas.dataset.potagerPreview=gardenPreview;
+    if(g?.kind==='scierie')preloadSawmill();
+    const sawPreview=g?.kind==='scierie'?(sawmillModel?'blender':'secours'):'aucun';
+    if(canvas.dataset.scieriePreview!==sawPreview)canvas.dataset.scieriePreview=sawPreview;
     if(!g)return;
     const {x,z}=g.p;
     preview.position.set(x,Math.max(.06,worldHeight(s.seed,x,z))+.028,z);preview.rotation.y=g.kind==='mur'?-g.a:g.a;
@@ -1565,6 +1608,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(gardenModel){
         for(const part of Object.values(gardenModel.model))shared.delete(part.geometry);
         gardenModel.dispose();
+      }
+      if(sawmillModel){
+        for(const part of Object.values(sawmillModel.model))shared.delete(part.geometry);
+        sawmillModel.dispose();
       }
       for(const g of shared)g.dispose();
       groundShadows.dispose();shadowMat.dispose();roofVeil.dispose();previewMat.dispose();signalMat.dispose();windGrass.material.dispose();windCrown.material.dispose();
