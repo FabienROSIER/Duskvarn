@@ -43,6 +43,8 @@
 
 - Bac du Goulet Noir : caisse ajourée et pierres indépendantes texturées, poses, freinage et stock inchangés. Envoyer, freiner, recharger, reprendre et retirer une seule fois ont été rejoués dans Chromium. Le chargement attend l’accostage ; cinq mesures WebGL sans appel supplémentaire. Le nombre de pierres reste donné par le panneau lors de la réception.
 
+- Foyer construit : même anneau de neuf pierres et trois bûches, avec base Blender texturée dans l’aperçu et dans le jeu. La pose, l’extinction sous la pluie, le rallumage après la pose d’un toit au même endroit et la reprise ont été rejoués dans Chromium. La flamme et sa lumière restent indépendantes du maillage ; aucun appel WebGL ajouté.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.

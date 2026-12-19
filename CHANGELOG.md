@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.28 · Le foyer
+- Neuf pierres, trois bûches et un lit de cendres texturés dans Blender remplacent la base du foyer, pour l’aperçu comme une fois posé.
+- La flamme et sa lumière restent indépendantes : sous la pluie, un foyer non protégé s’éteint comme avant et se rallume à couvert. La chaleur et la sauvegarde ne changent pas.
+
 ## 0.1.27 · Le bac du Goulet Noir
 - Le bac suspendu et les pierres qu’il transporte utilisent des planches ajourées, du métal patiné et de l’ardoise texturés dans Blender. Les pierres réelles apparaissent séparément, de zéro à quatre.
 - Le trajet, le frein, la reprise et la récupération ne changent pas. Le panneau indique toujours le nombre exact, y compris si le bac est masqué par le bâti ou si le modèle ne charge pas.
