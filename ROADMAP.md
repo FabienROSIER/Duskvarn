@@ -46,6 +46,7 @@
 - Foyer construit : même anneau de neuf pierres et trois bûches, avec base Blender texturée dans l’aperçu et dans le jeu. La pose, l’extinction sous la pluie, le rallumage après la pose d’un toit au même endroit et la reprise ont été rejoués dans Chromium. La flamme et sa lumière restent indépendantes du maillage ; aucun appel WebGL ajouté.
 - Mur de bois : veinage, traverses et chanvre texturés sur le maillage Blender original ; les huit lames, les deux poteaux, la jonction et la paroi qui bloque le Fend-Sel gardent les mêmes cotes. Pose et rotation en série rejouées dans Chromium clavier et en tactile émulé.
 - Treuil du premier choix : le bâti, la toile et la caisse ont un atlas commun sur leurs maillages Blender d’origine. Corde, mouvement et récompense sont conservés ; la disparition de la voile (choix toit), la reprise du treuil et l’ouverture unique de la caisse ont été rejouées dans Chromium.
+- Toit construit : la toile safran cousue distingue l’abri fabriqué de la voile récupérée au premier choix. La toile seule s’efface à la caméra, avec la couverture et le foyer inchangés. Pose orientée, refus, secours et vieux carnets vérifiés en jeu.
 
 ## À améliorer
 
