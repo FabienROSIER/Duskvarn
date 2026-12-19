@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.27 · Le bac du Goulet Noir
+- Le bac suspendu et les pierres qu’il transporte utilisent des planches ajourées, du métal patiné et de l’ardoise texturés dans Blender. Les pierres réelles apparaissent séparément, de zéro à quatre.
+- Le trajet, le frein, la reprise et la récupération ne changent pas. Le panneau indique toujours le nombre exact, y compris si le bac est masqué par le bâti ou si le modèle ne charge pas.
+
 ## 0.1.26 · Le canot des grèves
 - La coque et les deux avirons prennent les tons du bois récupéré, du miel et du vert-de-gris dans un atlas original Blender. La silhouette, l’assise, les pivots et le mouvement des avirons restent les mêmes.
 - La navigation et la reprise en mer restent possibles si ce modèle ne charge pas, même sans les anciens décors du Rivage.
