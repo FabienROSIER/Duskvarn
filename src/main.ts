@@ -17,7 +17,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,manage,jobs,production,salvage,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,manage,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -468,7 +468,8 @@ function drawCamp(list:HTMLElement){
       btn.onclick=()=>{
         if(action==='remove'&&!btn.dataset.confirm){
           btn.dataset.confirm='yes';
-          btn.textContent='Confirmer · +'+costText(salvage(b));
+          const materials=salvageText(s,b);
+          btn.textContent=materials?'Confirmer · '+materials+' rendus':'Confirmer · aucun matériau rendu';
           return;
         }
         const result=manage(s,b.id,action);
@@ -492,7 +493,8 @@ function drawCamp(list:HTMLElement){
       if(options.length&&!b.improved)button('Vitesse ×2 · 2 planches + 1 corde','improve',stock(s).planche<2||stock(s).corde<1);
       const recycle=document.createElement('details'),label=document.createElement('summary');
       label.textContent='Démontage';recycle.append(label);card.append(recycle);
-      button('Démonter · '+costText(salvage(b)),'remove');
+      const materials=salvageText(s,b);
+      button(materials?'Démonter · récupérer '+materials:'Démonter · aucun matériau rendu','remove');
       recycle.append(card.lastElementChild!);
     }
   }

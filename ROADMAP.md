@@ -79,6 +79,8 @@
 
 - Carte du Goulet : le repère du camp indique en priorité un toit avec foyer protégé, plutôt que le premier feu posé. Sans toit à proximité, il reste un repère de camp ordinaire. Le feuillet reste masqué avant le premier débarquement. Lot de développement, non publié.
 
+- Démontage volontaire : le carnet annonce puis rend les matériaux de construction et les pièces de l’amélioration. La voile récupérée au treuil n’en fournit pas ; aucun ouvrage n’est retiré si le sac ne peut pas tout recevoir.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.

@@ -15,7 +15,7 @@ export type Node=P&{id:string,kind:Resource,left:number,max:number};
 export type Build='jardin'|'scierie'|'etabli'|'feu'|'mur'|'toit';
 export type Repere='refuge'|'treuil'|'stèle'|'camp';
 const reperes:Repere[]=['refuge','treuil','stèle','camp'];
-type Building=P&{id:string,kind:Build,a:number;improved?:true;batch?:{job:Job;start:number}};
+type Building=P&{id:string,kind:Build,a:number;roofPaid?:true;improved?:true;batch?:{job:Job;start:number}};
 type Enemy=P&{a:number,phase:'traque'|'alerte'|'charge'|'fuite',hp:number,timer:number,spent:boolean,wallIntercepted?:true};
 type Result={ok:boolean,why:string};
 type Bag=Record<Resource,number>;
@@ -264,7 +264,7 @@ export function canPlace(s:State,kind:Build,p:P,a=0):Result{
 export function place(s:State,kind:Build,p:P,a:number):Result{
   if(!Number.isFinite(a))return refused('Orientation invalide.');
   const ret=canPlace(s,kind,p,a);if(!ret.ok)return ret;
-  pay(s,costs[kind]);s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100)});discover(s);
+  pay(s,costs[kind]);s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100),...(kind==='toit'?{roofPaid:true as const}:{})});discover(s);
   return accepted(({jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]);
 }
 export function choose(s:State,c:'toit'|'treuil'):Result{
@@ -699,6 +699,7 @@ export function restore(raw:string):State|null{
       if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!['mur','feu','toit','etabli','scierie','jardin'].includes(b.kind)||!finite(b.a,-100,100)||!point(b,extended))return null;
       if(extended&&worldHeight(j.seed,b.x,b.z)<.36)return null;
       const site=b as Building;
+      if(site.roofPaid!==undefined&&(site.kind!=='toit'||site.roofPaid!==true))return null;
       if(site.batch!==undefined||site.improved!==undefined){
         if(site.kind!=='scierie'&&site.kind!=='jardin')return null;
         if(site.improved!==undefined&&site.improved!==true)return null;
@@ -839,10 +840,14 @@ export function production(b:Building,time:number){
   const remaining=Math.max(0,duration-(time-batch.start));
   return {recipe,remaining,progress:1-remaining/duration};
 }
-export function salvage(b:Building):Bag{
-  const refund=empty();
-  for(const k of resources)refund[k]=Math.floor(costs[b.kind][k]*.6);
-  return refund;
+export function salvage(s:State,b:Building){
+  // Historic saves did not distinguish the roof made from the free sail from a paid roof.
+  const possibleSail=b.kind==='toit'&&!b.roofPaid&&s.choice==='toit'&&b.a===0&&dist(b,s.shelter)<1e-6;
+  return {materials:possibleSail?empty():{...costs[b.kind]},planche:b.improved?2:0,corde:b.improved?1:0};
+}
+export function salvageText(s:State,b:Building){
+  const r=salvage(s,b);
+  return [costText(r.materials),r.planche?'2 planches':'',r.corde?'1 corde':''].filter(Boolean).join(' · ');
 }
 export function manage(s:State,id:string,action:Job|'collect'|'improve'|'remove'):Result{
   const b=s.buildings.find(o=>o.id===id);
@@ -863,11 +868,13 @@ export function manage(s:State,id:string,action:Job|'collect'|'improve'|'remove'
     return accepted('Récolte · +'+amount+' '+(output==='planche'?'planches':output));
   }
   if(action==='remove'){
-    const refund=salvage(b);
-    if(resources.some(k=>s.bag[k]+refund[k]>MATERIAL_LIMIT))return refused('Sac plein.');
-    for(const k of resources)s.bag[k]+=refund[k];
+    const refund=salvage(s,b),a=stock(s),description=salvageText(s,b);
+    if(resources.some(k=>s.bag[k]+refund.materials[k]>MATERIAL_LIMIT)||
+      a.planche+refund.planche>99||a.corde+refund.corde>99)return refused('Libère de la place avant de démonter.');
+    for(const k of resources)s.bag[k]+=refund.materials[k];
+    if(refund.planche||refund.corde){a.planche+=refund.planche;a.corde+=refund.corde;s.atelier=a;}
     s.buildings.splice(s.buildings.indexOf(b),1);
-    return accepted('Démontage · '+costText(refund)+' récupérés.');
+    return accepted(description?'Matériaux rendus : '+description+'.':'Abri démonté · aucun matériau de fabrication à rendre.');
   }
   if(action==='improve'&&!b.improved&&(b.kind==='jardin'||b.kind==='scierie')){
     const a=stock(s);
