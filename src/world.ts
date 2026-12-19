@@ -329,6 +329,24 @@ function insideSolid(s:State,p:P,r:number):boolean{
 function solidRadius(n:Node):number{
   return n.left>0&&n.max>=5?(n.kind==='pierre'?1.15:n.kind==='bois'?.64:0):0;
 }
+/** Give a cold survivor a local landmark, not a new task or an automatic trip. */
+export function shoalColdHalt(s:State,following=false):P|null{
+  if(s.region!=='shoal'||atSea(s)||(following?s.player.temp>=60:s.player.temp>35)||(!isWet(s.t)&&!isNight(s.t)))return null;
+  const current=warmth(s);
+  if(current.covered&&current.fire)return null;
+  const candidates=s.buildings.filter(b=>b.kind==='toit'&&b.x>110&&dist(b,s.player)<=28&&
+    s.buildings.some(f=>f.kind==='feu'&&dist(b,f)<FIRE_COVER_RADIUS))
+    .sort((a,b)=>dist(a,s.player)-dist(b,s.player));
+  for(const roof of candidates){
+    for(const [x,z] of [[0,0],[1.35,0],[-1.35,0],[0,1.35],[0,-1.35],[1.25,1.25],[-1.25,1.25],[1.25,-1.25],[-1.25,-1.25]]){
+      const p={x:roof.x+x,z:roof.z+z};
+      if(worldHeight(s.seed,p.x,p.z)<.36||insideSolid(s,p,PLAYER_CLEARANCE)||
+        nodesOn(s,'shoal').some(n=>dist(n,p)<solidRadius(n)))continue;
+      return p;
+    }
+  }
+  return null;
+}
 function terrainWalkable(s:State,from:P,p:P){
   const h=worldHeight(s.seed,p.x,p.z);
   if(h<.30||Math.abs(h-worldHeight(s.seed,from.x,from.z))>.13+dist(from,p)*.60)return false;

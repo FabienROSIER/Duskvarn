@@ -85,6 +85,8 @@
 
 - Casier de repli : un coffre par rive, 12 unités de bois, pierre et fibre. Les réserves restent sur place et survivent à la perte partielle du sac. Pose, secours en cas de GLB indisponible, dépôt, restauration et retrait testés dans Chromium tactile émulé. Branche de développement, non publiée.
 
+- Repli au Goulet : quand le froid menace, le cap secondaire indique une halte sous toit réellement construite et proche, puis reprend l’indication d’exploration une fois à couvert près du feu. Lot de développement, non publié.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
