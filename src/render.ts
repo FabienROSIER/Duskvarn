@@ -23,6 +23,7 @@ import type {makeQuay} from './quai-rivage-blender.ts';
 import {buildQuay,quayLayout} from './quai-rivage-modele.ts';
 import {naturalLedgeVisible} from './refuge-modele.ts';
 import type {makeHearth} from './foyer-blender.ts';
+import type {makeWinch} from './treuil-rivage-blender.ts';
 import type {makeWall} from './mur-blender.ts';
 import type {makeCableStations} from './stations-blender.ts';
 import type {makeVestiges} from './vestiges-blender.ts';
@@ -691,11 +692,11 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType
   const quayWood=[sculpt(timber),sculpt(hull)] as const;
   quay.add(...quayWood);out.add(quay);
   const cloth=new T.Group(); cloth.position.set(-.03,2.66,1.37);quay.add(cloth);
-  cloth.add(mesh(dock.sail));
-  const cargo=mesh(dock.cargo);
-  quay.add(mesh(dock.winch),cargo);
+  const sail=mesh(dock.sail);cloth.add(sail);
+  const cargo=mesh(dock.cargo),winch=mesh(dock.winch);
+  quay.add(winch,cargo);
   const rope=new T.Mesh(new T.BoxGeometry(.035,.035,1),new T.MeshStandardMaterial({color:0xbba17d,roughness:1}));quay.add(rope);
-  return {out,homeRoof,homeStone,cloth,cargo,rope,quay,quayL,quayWood,quayFinished:false,ruinStones,stamps};
+  return {out,homeRoof,homeStone,cloth,sail,cargo,winch,rope,quay,quayL,quayWood,quayFinished:false,ruinStones,stamps};
 }
 
 const tmpTilt=new T.Matrix4();
@@ -1229,6 +1230,20 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }).catch(()=>{/* Le foyer, la chaleur et le signal restent indépendants de son atlas. */})
       .finally(()=>{hearthLoading=false;});
   }
+  let winchModel:Awaited<ReturnType<typeof makeWinch>>|undefined;
+  let winchAttempted=false,winchLoading=false;
+  canvas.dataset.treuilRivage='secours';
+  function preloadWinch(retry=false){
+    if(dead||winchModel||winchLoading||(winchAttempted&&!retry))return;
+    winchAttempted=winchLoading=true;
+    void import('./treuil-rivage-blender.ts').then(async({makeWinch})=>{
+      const asset=await makeWinch(new URL('./assets/treuil-rivage.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      winchModel=asset;
+      for(const part of Object.values(asset.parts))shared.add(part.geometry);
+    }).catch(()=>{/* Le treuil, la toile et la caisse Rivage restent affichés. */})
+      .finally(()=>{winchLoading=false;});
+  }
   let wallModel:Awaited<ReturnType<typeof makeWall>>|undefined;
   let wallWanted=false,wallLoading=false,wallAttempted=false;
   canvas.dataset.mur='secours';
@@ -1354,6 +1369,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     void loadDecor();
     if(refugeAttempted)preloadRefuge(true);
     if(hearthWanted)preloadHearth(true);
+    if(winchAttempted)preloadWinch(true);
     if(wallWanted)preloadWall(true);
     if(quayAttempted)preloadQuay(true);
     if(canotAttempted)preloadCanot(true);
@@ -1469,6 +1485,16 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const refuge=refugeModel?'blender':'secours',ledge=landmarks.homeRoof.visible?'visible':'masque';
     if(canvas.dataset.refugeRoche!==refuge)canvas.dataset.refugeRoche=refuge;
     if(canvas.dataset.refugeSurplomb!==ledge)canvas.dataset.refugeSurplomb=ledge;
+    if(s.region==='home'&&dist(s.player,s.rack)<38&&!winchAttempted)preloadWinch();
+    const parts=winchModel?.parts;
+    if(parts&&landmarks.winch.geometry!==parts.Winch.geometry){
+      // L'identité des trois objets, leurs groupes parents et le câble survivent au changement de matière.
+      landmarks.winch.geometry=parts.Winch.geometry;landmarks.winch.material=parts.Winch.material;
+      landmarks.sail.geometry=parts.Sail.geometry;landmarks.sail.material=parts.Sail.material;
+      landmarks.cargo.geometry=parts.Cargo.geometry;landmarks.cargo.material=parts.Cargo.material;
+    }
+    const treuil=parts?'blender':'secours';
+    if(canvas.dataset.treuilRivage!==treuil)canvas.dataset.treuilRivage=treuil;
     landmarks.cloth.visible=s.choice!=='toit';
     const taut=s.choice==='treuil'&&s.cargo==='enRoute';
     landmarks.cloth.rotation.y=taut ? .25 : -.2;
@@ -1481,6 +1507,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       landmarks.cargo.rotation.y=taut ? Math.sin(p*6)*.17 : .12;
     }
     landmarks.rope.visible=taut;
+    const voile=landmarks.cloth.visible?(taut?'tendue':'libre'):'masquee';
+    const caisse=landmarks.cargo.visible?(taut?'en-route':'livree'):'masquee';
+    const corde=landmarks.rope.visible?'visible':'masquee';
+    if(canvas.dataset.treuilVoile!==voile)canvas.dataset.treuilVoile=voile;
+    if(canvas.dataset.treuilCaisse!==caisse)canvas.dataset.treuilCaisse=caisse;
+    if(canvas.dataset.treuilCorde!==corde)canvas.dataset.treuilCorde=corde;
     if(taut){
       const a=v3(0,1.62,.65),b=landmarks.cargo.position.clone().add(v3(0,.60,0));
       landmarks.rope.position.copy(a).lerp(b,.5);
@@ -1884,6 +1916,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(resourceAsset){
         for(const part of Object.values(resourceAsset.model.parts))shared.delete(part.geometry);
         resourceAsset.dispose();
+      }
+      if(winchModel){
+        for(const part of Object.values(winchModel.parts))shared.delete(part.geometry);
+        winchModel.dispose();
       }
       if(wallModel){
         shared.delete(wallModel.panel.geometry);
