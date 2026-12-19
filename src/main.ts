@@ -229,7 +229,7 @@ $('snap').onclick=()=>{snapWalls=!snapWalls;highlightBuild();renderGhost();hud()
 function renderGhost(){
   if(!scene)return;
   const p=mode?getPlace():null;
-  scene.setGhost?.(mode,p,angle,!!mode&&!!p&&canPlace(s,mode,p).ok);
+  scene.setGhost?.(mode,p,angle,!!mode&&!!p&&canPlace(s,mode,p,angle).ok);
 }
 function prepareBuild(){
   if(blocked()||atSea(s))return;
@@ -257,7 +257,7 @@ function applyBuild(){
   outcome(r,'poser');
   if(r.ok&&mode==='mur'&&snapWalls){
     const extension=(i:number)=>({x:point.x+i*2.6*Math.cos(angle),z:point.z+i*2.6*Math.sin(angle)});
-    placement=canPlace(s,'mur',extension(1)).ok?extension(1):extension(-1);
+    placement=canPlace(s,'mur',extension(1),angle).ok?extension(1):extension(-1);
   }else if(r.ok)cancelBuild();
   renderGhost();hud();
 }
@@ -295,7 +295,7 @@ function hud(){
   for(const id of ['craft','build','attack'])($<HTMLButtonElement>(id)).disabled=voyage.atSea;
   objectivePoint=null;
   localCargo=!mode&&!blocked()&&quayCargoReady(s);
-  const check=mode&&canPlace(s,mode,getPlace());
+  const check=mode&&canPlace(s,mode,getPlace(),angle);
   let description=mode?'':context(s);
   if(mode&&check){
     const label=check.ok?costText(costs[mode])+' · '+(mode==='mur'&&snapWalls?'Jonction auto':'Pose possible'):check.why;

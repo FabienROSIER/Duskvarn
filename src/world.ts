@@ -5,6 +5,8 @@ import { decodeNavigation,initialNavigation,islandCenters,launch,makeNavigationM
   type NavigationPorts,type NavigationState,type Weather } from './navigation.ts';
 import { cablePose,cableStatus,cableStock,createCableRoute,initialCableState,operateCable,restoreCableLedger,stepCable,
   type CableAction,type CableLedger,type CableRoute,type CableState } from './cable.ts';
+import {VESTIGES_BODIES,furnitureBody} from './solides-usage.ts';
+import {CREATURE_CLEARANCE,PLAYER_CLEARANCE,REFUGE,WALL,frame,lineBlocked,occupied,sweep,type Hit} from './solides.ts';
 export { heightAt,radiusAt };
 export type { CableAction,Helm,IslandId };
 export type P={x:number,z:number};
@@ -221,7 +223,7 @@ export function eat(s:State):Result{
   return accepted('Baie mangée. Ton endurance revient plus vite pendant un moment.');
 }
 
-export function canPlace(s:State,kind:Build,p:P):Result{
+export function canPlace(s:State,kind:Build,p:P,a=0):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
   if(kind!=='jardin'&&kind!=='scierie'&&kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='toit')return refused('Ouvrage inconnu.');
   if(!Number.isFinite(p.x+p.z)||dist(s.player,p)>9)return refused('Terrain hors de portée');
@@ -233,6 +235,9 @@ export function canPlace(s:State,kind:Build,p:P):Result{
   if(s.buildings.some(b=>dist(p,b)<(b.kind===kind?1.7:1.04)&&
     !((b.kind==='feu'&&kind==='toit')||(b.kind==='toit'&&kind==='feu'))))return refused('Emplacement occupé');
   if(kind==='mur'&&dist(p,s.player)<.9)return refused('Tu te tiens sur l’emplacement');
+  const body=buildingFootprint(kind);
+  if(body&&occupied(body,buildingFrame(p,kind,range(a,-100,100)).local(s.player),PLAYER_CLEARANCE))
+    return refused('Tu te tiens sur l’emplacement');
   if(kind==='mur'&&(s.region==='shoal'||navigationUnlocked(s))&&dist(p,s.chart.docks[s.region].land)<3.35)
     return refused('Garde la cale dégagée.');
   if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&dist(n,p)<1.17))return refused('Tronc sur l’emplacement');
@@ -241,7 +246,7 @@ export function canPlace(s:State,kind:Build,p:P):Result{
 }
 export function place(s:State,kind:Build,p:P,a:number):Result{
   if(!Number.isFinite(a))return refused('Orientation invalide.');
-  const ret=canPlace(s,kind,p);if(!ret.ok)return ret;
+  const ret=canPlace(s,kind,p,a);if(!ret.ok)return ret;
   pay(s,costs[kind]);s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100)});discover(s);
   return accepted(({jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]);
 }
@@ -269,19 +274,23 @@ export function warmth(s:State){
     (!isWet(s.t)||s.buildings.some(r=>r.kind==='toit'&&dist(b,r)<2.65)||(natural&&dist(s.shelter,b)<1.85)));
   return {covered,fire};
 }
-function insideWall(s:State,p:P):boolean{
-  return s.buildings.some(b=>{
-    if(b.kind!=='mur')return false;
-    const dx=p.x-b.x,dz=p.z-b.z,c=Math.cos(b.a),q=Math.sin(b.a);
-    return Math.abs(dx*c+dz*q)<1.31&&Math.abs(dz*c-dx*q)<.44;
-  });
+function buildingFootprint(kind:Build){return kind==='mur'?WALL:furnitureBody(kind);}
+function buildingFrame(p:P,kind:Build,a:number){return frame(p,kind==='mur'?a:-a);}
+function insideSolid(s:State,p:P,r:number):boolean{
+  for(const b of s.buildings){
+    const body=buildingFootprint(b.kind);
+    if(body&&dist(b,p)<2&&occupied(body,buildingFrame(b,b.kind,b.a).local(p),r))return true;
+  }
+  if(s.region!=='home')return false;
+  return (dist(s.shelter,p)<5&&REFUGE.some(h=>occupied(h,frame(s.shelter).local(p),r)))||
+    (dist(s.ruins,p)<2.7&&VESTIGES_BODIES.some(h=>occupied(h,frame(s.ruins).local(p),r)));
 }
 function solidRadius(n:Node):number{
   return n.left>0&&n.max>=5?(n.kind==='pierre'?1.15:n.kind==='bois'?.64:0):0;
 }
-function walkable(s:State,from:P,p:P){
+function terrainWalkable(s:State,from:P,p:P){
   const h=worldHeight(s.seed,p.x,p.z);
-  if(h<.30||Math.abs(h-worldHeight(s.seed,from.x,from.z))>.13+dist(from,p)*.60||insideWall(s,p))return false;
+  if(h<.30||Math.abs(h-worldHeight(s.seed,from.x,from.z))>.13+dist(from,p)*.60)return false;
   for(const n of nodesOn(s,s.region)){
     const r=solidRadius(n);
     if(r>0&&dist(n,p)<r&&dist(n,p)<=dist(n,from))return false;
@@ -294,7 +303,7 @@ function landingFoot(s:State,dock:Dock):P|null{
   for(const [across,inland] of [[0,0],[1.25,0],[-1.25,0],[0,1.3],[2.25,.25],[-2.25,.25],[0,2.4]]){
     const p={x:dock.land.x+dz*across-dx*inland,z:dock.land.z-dx*across-dz*inland};
     const h=worldHeight(s.seed,p.x,p.z);
-    if(h<.36||insideWall(s,p))continue;
+    if(h<.36||insideSolid(s,p,PLAYER_CLEARANCE))continue;
     if(nodesOn(s,dock.island).some(n=>dist(n,p)<solidRadius(n)))continue;
     if([[-.4,0],[.4,0],[0,-.4],[0,.4]].every(([x,z])=>worldHeight(s.seed,p.x+x,p.z+z)>=.30))return p;
   }
@@ -356,26 +365,78 @@ function syncBoatPlayer(s:State){
   const b=boatPose(s);
   Object.assign(s.player,{x:b.x,z:b.z,a:b.heading});
 }
+function solidHit(s:State,from:P,to:P,r:number):Hit|undefined{
+  let next:Hit|undefined;
+  const length=dist(from,to);
+  const earlier=(hit:Hit|undefined)=>hit&&(!next||hit.fraction<next.fraction);
+  for(const b of s.buildings){
+    const body=buildingFootprint(b.kind);
+    if(!body||dist(b,from)>2+length)continue;
+    const f=buildingFrame(b,b.kind,b.a),hit=sweep(body,f.local(from),f.local(to),r);
+    if(hit&&earlier(hit)){
+      const n=f.normal(hit.nx,hit.nz);next={fraction:hit.fraction,nx:n.x,nz:n.z};
+    }
+  }
+  if(s.region==='home'&&dist(s.shelter,from)<5+length){
+    const f=frame(s.shelter),a=f.local(from),b=f.local(to);
+    for(const rock of REFUGE){const hit=sweep(rock,a,b,r);if(hit&&earlier(hit))next=hit;}
+  }
+  if(s.region==='home'&&dist(s.ruins,from)<2.7+length){
+    const f=frame(s.ruins),a=f.local(from),b=f.local(to);
+    for(const stone of VESTIGES_BODIES){const hit=sweep(stone,a,b,r);if(hit&&earlier(hit))next=hit;}
+  }
+  return next;
+}
 function move(s:State,entity:P,x:number,z:number){
-  const next={x:entity.x+x,z:entity.z+z};
-  if(walkable(s,entity,next)){entity.x=next.x;entity.z=next.z;return;}
-  if(x&&walkable(s,entity,{x:next.x,z:entity.z}))entity.x=next.x;
-  if(z&&walkable(s,entity,{x:entity.x,z:next.z}))entity.z=next.z;
+  const n=Math.max(1,Math.ceil(Math.hypot(x,z)/.28)),r=entity===s.player?PLAYER_CLEARANCE:CREATURE_CLEARANCE;
+  x/=n;z/=n;
+  const tryMove=(dx:number,dz:number)=>{
+    const target={x:entity.x+dx,z:entity.z+dz};
+    const hit=solidHit(s,entity,target,r),t=hit?.fraction??1;
+    const next=t===1?target:{x:entity.x+dx*t,z:entity.z+dz*t};
+    const pass=terrainWalkable(s,entity,next);
+    if(pass){entity.x=next.x;entity.z=next.z;}
+    return {pass,hit};
+  };
+  for(let i=0;i<n;i++){
+    const {pass,hit}=tryMove(x,z);
+    if(hit&&pass){
+      // Projeter le reste sur la tangente locale, pas sur les axes du monde.
+      const normal=Math.min(0,x*hit.nx+z*hit.nz),remain=1-hit.fraction;
+      const dx=(x-normal*hit.nx)*remain,dz=(z-normal*hit.nz)*remain;
+      if(Math.hypot(dx,dz)>1e-6)tryMove(dx,dz);
+    }else if(!pass){
+      if(x)tryMove(x,0);
+      if(z)tryMove(0,z);
+    }
+  }
 }
 function wallBetween(s:State,from:P,to:P):Building|undefined{
+  const reach=1.5+dist(from,to);
   for(const b of s.buildings){
-    if(b.kind!=='mur')continue;
-    const c=Math.cos(b.a),q=Math.sin(b.a);
-    const local=(p:P)=>{const dx=p.x-b.x,dz=p.z-b.z;return [dx*c+dz*q,dz*c-dx*q] as const;};
-    const a=local(from),p=local(to),r=[1.31,.43];let t0=0,t1=1,clear=false;
-    for(let i=0;i<2;i++){
-      const d=p[i]-a[i];
-      if(Math.abs(d)<1e-8){if(Math.abs(a[i])>=r[i]){clear=true;break;}continue;}
-      const u=(-r[i]-a[i])/d,v=(r[i]-a[i])/d;
-      t0=Math.max(t0,Math.min(u,v));t1=Math.min(t1,Math.max(u,v));
-      if(t0>t1){clear=true;break;}
-    }
-    if(!clear)return b;
+    if(b.kind!=='mur'||dist(b,from)>reach)continue;
+    const f=frame(b,b.a);
+    if(lineBlocked(WALL,f.local(from),f.local(to)))return b;
+  }
+}
+function stoneBetween(s:State,from:P,to:P){
+  if(s.region!=='home')return false;
+  const length=dist(from,to);
+  if(dist(s.shelter,from)<4+length){
+    const f=frame(s.shelter),a=f.local(from),b=f.local(to);
+    if(REFUGE.some(h=>lineBlocked(h,a,b)))return true;
+  }
+  if(dist(s.ruins,from)>2.7+length)return false;
+  const f=frame(s.ruins),a=f.local(from),b=f.local(to);
+  return VESTIGES_BODIES.some(h=>lineBlocked(h,a,b));
+}
+function furnitureBetween(s:State,from:P,to:P):Building|undefined{
+  const reach=1.3+dist(from,to);
+  for(const b of s.buildings){
+    const shape=furnitureBody(b.kind);
+    if(!shape||dist(b,from)>reach)continue;
+    const f=frame(b,-b.a);
+    if(lineBlocked(shape,f.local(from),f.local(to)))return b;
   }
 }
 export function attack(s:State):Result{
@@ -385,6 +446,8 @@ export function attack(s:State):Result{
   const e=s.enemy;
   if(!e||dist(e,s.player)>2.7)return refused('Coup dans le vide.');
   if(wallBetween(s,s.player,e))return refused('Le mur intercepte le coup.');
+  if(stoneBetween(s,s.player,e))return refused('La roche intercepte le coup.');
+  if(furnitureBetween(s,s.player,e))return refused('Le meuble intercepte le coup.');
   if(dist(e,s.player)>.7){const a=Math.atan2(e.x-s.player.x,e.z-s.player.z); if(Math.cos(a-s.player.a)<.12)return refused('Oriente-toi vers le Fend-Sel.');}
   e.hp-=s.atelier?.lame?34:s.axe?23:9;
   if(e.hp<=0){s.enemy=null;s.bag.fibre+=2;return accepted('Le Fend-Sel se brise : +2 fibres.');}
@@ -396,7 +459,7 @@ function initEnemy(s:State){
   const direction=((s.seed*19)%360)*Math.PI/180;
   for(let i=0;i<16;i++){
     const a=direction+i*.7,p={x:s.player.x+Math.sin(a)*11,z:s.player.z+Math.cos(a)*11};
-    if(heightAt(s.seed,p.x,p.z)>.65){
+    if(heightAt(s.seed,p.x,p.z)>.65&&!insideSolid(s,p,CREATURE_CLEARANCE)){
       s.enemy={...p,a:a+Math.PI,phase:'traque',hp:42,timer:0,spent:false};
       s.enemySeen=true;s.condition='Un grincement vient des buissons. Le Fend-Sel se montre.';return;
     }
@@ -412,11 +475,14 @@ function enemyStep(s:State,dt:number){
   const fire=warmth(s).fire, wall=wallBetween(s,e,s.player);
   if(e.phase==='traque'){
     e.a=a;
-    if(d<3.5&&!fire&&!wall){e.phase='alerte';e.timer=1.05;e.spent=false;s.condition='Le Fend-Sel ouvre sa carapace. Écarte-toi !';}
-    else if(wall){
-      const vx=Math.cos(wall.a),vz=Math.sin(wall.a);
-      const side=((e.x-wall.x)*vx+(e.z-wall.z)*vz<0?-1:1);
-      const tx=wall.x+vx*side*1.95,tz=wall.z+vz*side*1.95;
+    const furniture=d<3.5&&!wall?furnitureBetween(s,e,s.player):undefined;
+    const obstacle=wall??furniture;
+    if(d<3.5&&!fire&&!obstacle&&!stoneBetween(s,e,s.player)){e.phase='alerte';e.timer=1.05;e.spent=false;s.condition='Le Fend-Sel ouvre sa carapace. Écarte-toi !';}
+    else if(obstacle){
+      const angle=wall?obstacle.a:-obstacle.a;
+      const vx=Math.cos(angle),vz=Math.sin(angle),width=wall?1.95:1.62;
+      const side=((e.x-obstacle.x)*vx+(e.z-obstacle.z)*vz<0?-1:1);
+      const tx=obstacle.x+vx*side*width,tz=obstacle.z+vz*side*width;
       const around=Math.atan2(tx-e.x,tz-e.z);
       e.a=around;move(s,e,Math.sin(around)*dt*1.8,Math.cos(around)*dt*1.8);
     }else if(d>2.9&&(d>6||!fire))move(s,e,Math.sin(a)*dt*2,Math.cos(a)*dt*2);
@@ -426,7 +492,7 @@ function enemyStep(s:State,dt:number){
     move(s,e,Math.sin(e.a)*dt*7.9,Math.cos(e.a)*dt*7.9);
     if(!e.spent&&dist(e,s.player)<1.23){
       if(wallBetween(s,e,s.player))e.wallIntercepted=true;
-      else{s.player.hp-=20;e.spent=true;delete e.wallIntercepted;s.condition='Le choc te coupe le souffle.';}
+      else if(!stoneBetween(s,e,s.player)&&!furnitureBetween(s,e,s.player)){s.player.hp-=20;e.spent=true;delete e.wallIntercepted;s.condition='Le choc te coupe le souffle.';}
     }
     if(e.timer<=0){
       // Confirmer seulement à la fin : la bête peut contourner le bout du mur et toucher ensuite.
@@ -465,8 +531,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
     const speed=(running?7.3:4.7)*Math.min(1,length);
     const unit={x:dir.x/length,z:dir.z/length};
     s.player.a=Math.atan2(unit.x,unit.z);
-    const n=Math.max(1,Math.ceil(speed*dt/.30));
-    for(let i=0;i<n;i++)move(s,s.player,unit.x*speed*dt/n,unit.z*speed*dt/n);
+    move(s,s.player,unit.x*speed*dt,unit.z*speed*dt);
   }
   s.player.stamina=range(s.player.stamina+dt*(running?-14:s.meal>0?16:9),0,100);
   const w=warmth(s),outside=!w.covered,away=s.region==='shoal';

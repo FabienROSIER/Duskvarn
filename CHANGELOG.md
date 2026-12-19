@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.36 · Des parois solides
+- Le joueur et le Fend-Sel ne traversent plus les montants des murs orientés, les piliers du refuge, les pierres principales des vestiges ni le mobilier solide (établi et scierie). Les ouvertures restent praticables, même si les modèles Blender ne chargent pas.
+- Les anciens carnets permettent de sortir d’un obstacle déjà occupé. Un mur ne peut plus être posé sur le joueur par son extrémité.
+
 ## 0.1.35 · Garder le cap
 - Le carnet indique le cap, les distances et la direction des repères connus. Le Goulet a sa propre carte après le premier débarquement ; en canot, la prochaine balise ou le mouillage sont indiqués.
 - Fais glisser le décor au doigt ou au bouton droit de la souris pour pivoter. Sur téléphone, le manche reste utilisable avec l’autre pouce ; en construction, les boutons gardent la rotation.
