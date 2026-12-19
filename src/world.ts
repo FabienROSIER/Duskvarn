@@ -42,6 +42,7 @@ const VERSION=1, VOYAGE_VERSION=2, CABLE_VERSION=3, GENERATOR=WORLD_GENERATOR_VE
 const MATERIAL_LIMIT=1_000_000;
 export const INITIAL_TIME=498;
 export const WINCH_SECONDS=12;
+export const WINCH_HAUL={bois:5,pierre:3,fibre:2} as const;
 export const WALL_CHARGE_CONFIRMED='La palissade arrête la charge.';
 export const costs:Record<Build,Bag>={jardin:{bois:3,pierre:1,fibre:2,baies:0},scierie:{bois:6,pierre:4,fibre:2,baies:0},etabli:{bois:5,pierre:2,fibre:2,baies:0},feu:{bois:3,pierre:3,fibre:0,baies:0},mur:{bois:3,pierre:0,fibre:1,baies:0},toit:{bois:4,pierre:0,fibre:3,baies:0}};
 export const toolsCost:Bag={bois:2,pierre:2,fibre:1,baies:0};
@@ -267,13 +268,14 @@ export function choose(s:State,c:'toit'|'treuil'):Result{
   if(c==='treuil'){s.cargo='enRoute';s.launchAt=s.t;return accepted('Le vent tire sur la voile. La caisse sera là dans douze secondes.');}
   const p={x:s.shelter.x,z:s.shelter.z};
   s.buildings.push({id:'pose-'+ ++s.serial,kind:'toit',...p,a:0});
-  return accepted('La toile est tendue au refuge : abri garanti, pas de cargaison.');
+  return accepted('Toile tendue au refuge. Installe ton foyer dessous pour le garder au sec.');
 }
 export function useCargo(s:State):Result{
   if(atSea(s)||s.region!=='home')return refused('La caisse est au quai du premier rivage.');
   if(s.cargo!=='livre'||dist(s.player,s.rack)>4.4)return refused('Aucune caisse à ouvrir ici.');
-  s.cargo='pris';s.bag.bois+=5;s.bag.pierre+=3;s.bag.fibre+=2;
-  return accepted('Caisse ouverte : +5 bois, +3 pierre, +2 fibres.');
+  s.cargo='pris';
+  for(const k of ['bois','pierre','fibre'] as const)s.bag[k]+=WINCH_HAUL[k];
+  return accepted(`Caisse ouverte : +${WINCH_HAUL.bois} bois, +${WINCH_HAUL.pierre} pierre, +${WINCH_HAUL.fibre} fibres.`);
 }
 export function warmth(s:State){
   if(atSea(s))return {covered:false,fire:false};

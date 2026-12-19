@@ -270,11 +270,12 @@
   </dialog>
   <section id="choice-panel" class="veil" role="dialog" aria-modal="true" aria-labelledby="choice-title" hidden>
     <div class="paper choice-sheet"><p class="overline">Une voile · Deux usages</p><h2 id="choice-title">Le toit ou le treuil</h2>
-      <p>La toile de l’épave est encore solide. Où l’attacher&nbsp;?</p>
+      <p>Une seule toile. Une fois tendue, tu ne peux plus changer de choix.</p>
       <div class="choice-actions">
-        <button data-choice="toit" class="choice" type="button"><strong>Au refuge sous roche</strong><small>Agrandis ton abri. Tu renonces à la caisse.</small></button>
-        <button data-choice="treuil" class="choice" type="button"><strong>Au treuil du quai</strong><small>Récupère la caisse. Le refuge reste sans toile.</small></button>
+        <button data-choice="toit" class="choice" type="button"><strong>Au refuge sous roche</strong><small>Garde le foyer au sec au refuge. Pas de caisse.</small></button>
+        <button data-choice="treuil" class="choice" type="button"><strong>Au treuil du quai</strong><small><span id="choice-haul"></span>. Pas de toit ajouté.</small></button>
       </div>
+      <p class="choice-fallback">La roche seule coupe déjà la pluie. Tu peux te replier dessous sans la toile.</p>
       <button id="cancel-choice" type="button" class="quiet">Décider plus tard</button>
     </div>
   </section>

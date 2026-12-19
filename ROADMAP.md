@@ -71,6 +71,8 @@
 
 - Retour du Goulet : quand le stock permet de poser une scierie, un objectif facultatif indique l’usage des matériaux. Le joueur peut l’ignorer ; la caisse du quai reste prioritaire. Cas limites et reprise vérifiés, catalogue joué et capturé à 320 × 568. Lot de développement, non publié.
 
+- Toile de l’épave : avant de choisir, le panneau annonce le délai et le contenu du casier, la protection du foyer et le repli sous roche sans toile. Le choix du toit donne ensuite un cap vers le refuge tant qu’aucun foyer n’a été construit et que le cap de l’aube ne prime pas. Aucun changement de coût, de gain ou de sauvegarde. Lot de développement, non publié.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
