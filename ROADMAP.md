@@ -83,6 +83,8 @@
 
 - Au Goulet, une pose à la réception peut prendre les pierres manquantes directement dans le bac arrivé. Le carnet annonce la part dans l’aperçu ; annuler ne coûte rien. Le reliquat reste disponible au quai. La sélection de traversée s’efface pendant la pose puis retrouve son état sans changer la passe.
 
+- Casier de repli : un coffre par rive, 12 unités de bois, pierre et fibre. Les réserves restent sur place et survivent à la perte partielle du sac. Pose, secours en cas de GLB indisponible, dépôt, restauration et retrait testés dans Chromium tactile émulé. Branche de développement, non publiée.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.

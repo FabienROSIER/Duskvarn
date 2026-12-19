@@ -17,7 +17,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,manage,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,constructionFromCable,canPlace,choose,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,manage,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,constructionFromCable,canPlace,choose,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -171,8 +171,9 @@ const openCarnets=setupCarnets((id,state)=>{
 window.addEventListener('storage',()=>{if(!intro.hidden)showSave();});
 $('retry-models').onclick=()=>scene.retryModels();
 function modelStatus(){
-  const {rivage,hero,axe,bench,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview}=canvas.dataset;
+  const {rivage,hero,axe,bench,casier,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview}=canvas.dataset;
   const hasBench=s.buildings.some(b=>b.kind==='etabli');
+  const hasCrate=s.buildings.some(b=>b.kind==='casier');
   const hasHearth=s.buildings.some(b=>b.kind==='feu');
   const hasWall=murPreview!=='aucun'||s.buildings.some(b=>b.kind==='mur');
   const chosen=firstChoiceShelterId(s);
@@ -186,10 +187,10 @@ function modelStatus(){
   const hasQuay=s.region==='home'&&dist(s.player,s.rack)<38;
   const hasCanot=navigationUnlocked(s);
   const label=(v?:string)=>v==='blender'?'Blender':'secours';
-  const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe?' — Hache · '+label(axe):'')+(hasBench?' — Établi · '+label(bench):'')+(hasGarden?' — Potager · '+label(potager):'')+(hasSawmill?' — Scierie · '+label(scierie):'')+(hasPier?' — Ponton du Goulet · '+label(ponton)+' — Stations du câble · '+label(stationsCable):'')+(hasVestiges?' — Vestiges · '+label(vestiges):'');
+  const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe?' — Hache · '+label(axe):'')+(hasBench?' — Établi · '+label(bench):'')+(hasGarden?' — Potager · '+label(potager):'')+(hasSawmill?' — Scierie · '+label(scierie):'')+(hasCrate?' — Casier · '+label(casier):'')+(hasPier?' — Ponton du Goulet · '+label(ponton)+' — Stations du câble · '+label(stationsCable):'')+(hasVestiges?' — Vestiges · '+label(vestiges):'');
   const models=text+(hasRefuge?' — Refuge sous roche · '+label(refugeRoche):'')+(hasQuay?' — Quai de départ · '+label(quaiRivage)+' — Treuil · '+label(treuilRivage):'')+' — Ressources · '+label(ressources)+(hasCanot?' — Canot · '+label(canot):'')+(hasBasket?' — Bac du câble · '+label(bacCable):'')+(hasHearth?' — Foyer · '+label(foyer):'')+(hasWall?' — Mur · '+label(mur):'')+(hasRoof?' — Abri construit · '+label(toit):'');
   if($('models-status').textContent!==models)$('models-status').textContent=models;
-  $('retry-models').hidden=rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||bench==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender');
+  $('retry-models').hidden=rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||bench==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender');
 }
 function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:SoundId='erreur'){
   watching=null;
@@ -481,6 +482,43 @@ function drawCamp(list:HTMLElement){
       };
       card.append(btn);
     }
+    if(b.kind==='casier'){
+      const total=crateTotal(b.crate), description=document.createElement('p');
+      description.className='crate-stock';
+      description.textContent=total+' / '+CRATE_LIMIT+' matériaux gardés'+(close?'':' · rapproche-toi pour y accéder.');
+      card.append(description);
+      if(close){
+        const actions=document.createElement('div');actions.className='crate-controls';
+        for(const k of crateResources){
+          const label=document.createElement('span');
+          const count=b.crate?.[k]??0;
+          label.textContent=count+' '+k;actions.append(label);
+          for(const direction of ['deposit','withdraw'] as const){
+            const btn=document.createElement('button');
+            const id=b.id+'-'+k+'-'+direction, other=b.id+'-'+k+'-'+(direction==='deposit'?'withdraw':'deposit');
+            btn.type='button';btn.id=id;btn.textContent=direction==='deposit'?'+ Déposer':'− Retirer';
+            btn.setAttribute('aria-label',(direction==='deposit'?'Déposer':'Retirer')+' 1 '+k);
+            btn.disabled=direction==='deposit'?(total>=CRATE_LIMIT||s.bag[k]<1):count<1;
+            btn.onclick=()=>{
+              const result=transferCrate(s,b.id,k,direction);
+              if(result.ok)scene.gesture(s,'pickup',b);
+              outcome(result,'outil');
+              drawBook();$('book-note').textContent=result.why;
+              for(const target of [id,other]) {
+                const restored=document.getElementById(target) as HTMLButtonElement|null;
+                if(restored&&!restored.disabled){restored.focus({preventScroll:true});break;}
+              }
+            };
+            actions.append(btn);
+          }
+        }
+        card.append(actions);
+        if(total){
+          const note=document.createElement('p');note.textContent='Vide le casier avant de le démonter.';card.append(note);
+          continue;
+        }
+      }
+    }
     const current=production(b,s.t);
     if(current){
       const {remaining,progress,recipe}=current;
@@ -605,7 +643,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>b.addEv
 document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.addEventListener('click',()=>{
   if(construction.hidden)return;
   const item=b.dataset.build;
-  if(item==='feu'||item==='mur'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'){mode=item;highlightBuild();renderGhost();hud();}
+  if(item==='feu'||item==='mur'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){mode=item;highlightBuild();renderGhost();hud();}
 }));
 $('camera-left').addEventListener('click',()=>rotateCamera(-Math.PI/4));
 $('camera-right').addEventListener('click',()=>rotateCamera(Math.PI/4));

@@ -86,8 +86,9 @@ h1, h2, .choice strong { font-family: Georgia, "Times New Roman", serif; font-we
 .builder-title, .placement { display: flex; align-items: center; justify-content: space-between; gap: 6px }
 .builder-title h2 { font-size: 1.2rem; padding-left: 3px }
 .builder-title .quiet { padding-inline: 8px }
-.blueprints { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; margin-bottom: 5px }
-.blueprints button { padding: 3px; white-space: normal; min-width: 0; overflow-wrap: anywhere }
+.blueprints { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 4px; margin-bottom: 5px }
+.blueprints button { grid-column: span 3; padding: 3px; white-space: normal; min-width: 0; overflow-wrap: anywhere }
+.blueprints button:nth-child(n+5) { grid-column: span 4 }
 .blueprints button[aria-pressed=true], .blueprints button.selected { background: #485e50; border-color: var(--light); color: #fff3cc }
 .build-help {
   margin: 4px 0 5px; padding: 5px 6px 5px 8px; border-left: 2px solid #caac68;
@@ -321,8 +322,7 @@ body.aboard .field-tools{display:flex;width:auto}body.aboard .field-tools :is(#a
   .title-sheet:has(#manage-saves:not([hidden])) .intro-copy { display:none }
 }
 
-.blueprints {grid-template-columns:repeat(4,minmax(0,1fr));font-size:.92em}
-.blueprints {grid-template-columns:repeat(3,minmax(0,1fr))}
+.blueprints {font-size:.92em}
 @media (max-width:600px) and (orientation:portrait){
  /* Le centre du monde reste tactile, même avec des libellés ou des polices plus hauts. */
  .builder {max-height:calc(52dvh - var(--edge-bottom))}
