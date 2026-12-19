@@ -48,6 +48,8 @@
 - Treuil du premier choix : le bâti, la toile et la caisse ont un atlas commun sur leurs maillages Blender d’origine. Corde, mouvement et récompense sont conservés ; la disparition de la voile (choix toit), la reprise du treuil et l’ouverture unique de la caisse ont été rejouées dans Chromium.
 - Toit construit : la toile safran cousue distingue l’abri fabriqué de la voile récupérée au premier choix. La toile seule s’efface à la caméra, avec la couverture et le foyer inchangés. Pose orientée, refus, secours et vieux carnets vérifiés en jeu.
 
+- Caisse du quai : à portée, un seul repère désigne la caisse et le bouton tactile indique Ouvrir. La voile ne masque plus entièrement la caisse au cadrage latéral testé ; à distance, le repère des ruines reprend. Volume, trajectoire et récompense sont conservés.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.

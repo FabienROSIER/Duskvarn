@@ -27,6 +27,8 @@ test('PC : vrai treuil, retour à la même traction après rechargement et une s
   const launched=await read(page);
   expect(launched.cargo).toBe('enRoute');
   await expect(view).toHaveAttribute('data-treuil-voile','tendue');
+  await expect(view).not.toHaveAttribute('data-treuil-lecture','voilee');
+  await expect(page.locator('.world-marker')).not.toHaveText('Caisse');
   await expect(view).toHaveAttribute('data-treuil-caisse','en-route');
   await expect(view).toHaveAttribute('data-treuil-corde','visible');
   await page.locator('#pause').click();
@@ -71,12 +73,14 @@ test('portrait : le choix toit enlève vraiment la voile, la hune reste sans cof
     expect(roof.choice).toBe('toit');expect(roof.cargo).toBe('absent');
     expect(roof.buildings).toMatchObject([{kind:'toit'}]);
     await expect(view).toHaveAttribute('data-treuil-voile','masquee');
+    await expect(view).not.toHaveAttribute('data-treuil-lecture','voilee');
     await expect(view).toHaveAttribute('data-treuil-caisse','masquee');
     await expect(view).toHaveAttribute('data-treuil-corde','masquee');
     await p.screenshot({path:info.outputPath('treuil-choix-toit-portrait.png')});
     await p.reload();await p.locator('#continue').tap();
     await expect(view).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
     await expect(view).toHaveAttribute('data-treuil-voile','masquee');
+    await expect(view).not.toHaveAttribute('data-treuil-lecture','voilee');
     expect((await read(p)).buildings).toEqual(roof.buildings);
     expect(error).toEqual([]);
   }finally{await c.close();}

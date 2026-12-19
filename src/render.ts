@@ -2,7 +2,7 @@ import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action
 import {sampleFendSelPose,fendVisualMaySwap,makeFendStride} from './fend-sel-pose.ts';
 import * as T from 'three';
 import type {MotionPose} from './presentation.ts';
-import { production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,worldHeight,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
+import { production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
 import type {makeCanot} from './canot-blender.ts';
 import {makeShoalVisual,basaltSliver,bentTuft} from './shoal-visual.ts';
@@ -1415,6 +1415,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   retryModels();
   const focus=v3(0,0,0), face=v3(0,0,0), cast=new T.Raycaster(), cursor=new T.Vector2();
+  const sailRay=new T.Raycaster(undefined,undefined,0,6);
+  const sailSight=v3(0,0,0),sailRayStart=v3(0,0,0),sailHits:T.Intersection[]=[];
+  let sailVeil:{source:T.Material;material:T.Material}|undefined;
   let ghost:{kind:Kind,p:Point,a:number,valid:boolean}|null=null;
   const day=ink(0xa8bbaf), evening=ink(0xb7a7a5), blue=ink(0x384766), wet=ink(0x71899a);
   const lightDay=ink(0xffe9c6), lightEvening=ink(0xffb477), lightRain=ink(0xbdcddd), lightNight=ink(0xa6bce5);
@@ -1491,6 +1494,17 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     seaMat.uniforms.uStorm.value=rainLevel;seaMat.uniforms.uFog.value.copy(sky);
     for(const w of [windGrass,windCrown]){w.clock.value=reduced?0:t;w.breeze.value=reduced?0:(.52+rainLevel*1.2);}
   }
+  function sailOccludesCargo(cargo:T.Mesh,sail:T.Mesh){
+    // Une caméra orthographique a des rayons parallèles, même si le joueur n'est pas au centre du treuil.
+    lens.getWorldDirection(sailSight);sail.updateWorldMatrix(true,false);
+    const intersects=(height:number)=>{
+      cargo.localToWorld(sailRayStart.set(0,height,0)).addScaledVector(sailSight,-6);
+      sailRay.set(sailRayStart,sailSight);sailHits.length=0;sail.raycast(sailRay,sailHits);
+      return sailHits.length>0;
+    };
+    // Centre de la caisse ; marge sur le bord seulement tant que la toile est déjà voilée.
+    return intersects(.34)||(sail.material===sailVeil?.material&&(intersects(.22)||intersects(.46)));
+  }
   function syncSites(s:State){
     if(!landmarks)return;
     const distance=dist(s.player,s.shelter);
@@ -1530,6 +1544,17 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       landmarks.cargo.rotation.y=taut ? Math.sin(p*6)*.17 : .12;
     }
     landmarks.rope.visible=taut;
+    const sailSource=parts?.Sail.material??masonry;
+    const veiled=landmarks.cloth.visible&&s.cameraMode!=='construction'&&quayCargoReady(s)&&sailOccludesCargo(landmarks.cargo,landmarks.sail);
+    if(veiled&&sailVeil?.source!==sailSource){
+      sailVeil?.material.dispose();
+      const material=sailSource.clone();
+      material.transparent=true;material.opacity=.32;material.depthWrite=false;material.forceSinglePass=true;
+      sailVeil={source:sailSource,material};
+    }
+    landmarks.sail.material=veiled?sailVeil!.material:sailSource;
+    const lecture=veiled?'voilee':'opaque';
+    if(canvas.dataset.treuilLecture!==lecture)canvas.dataset.treuilLecture=lecture;
     const voile=landmarks.cloth.visible?(taut?'tendue':'libre'):'masquee';
     const caisse=landmarks.cargo.visible?(taut?'en-route':'livree'):'masquee';
     const corde=landmarks.rope.visible?'visible':'masquee';
@@ -1932,17 +1957,23 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     return null;
   }
-  function screenOf(p:Point):{x:number,y:number}|null{
-    if(!hasFrame||dead||!Number.isFinite(p.x+p.z))return null;
+  function screenOfPoint(point:T.Vector3):{x:number,y:number}|null{
+    if(!hasFrame||dead)return null;
     const bounds=canvas.getBoundingClientRect();
     if(bounds.width<1||bounds.height<1)return null;
-    const y=worldHeight(liveSeed,p.x,p.z)+1.62;
-    face.set(p.x,y,p.z).project(lens);
-    if(Math.abs(face.x)>1||Math.abs(face.y)>1||Math.abs(face.z)>1)return null;
-    return {x:bounds.left+(1+face.x)*bounds.width*.5,y:bounds.top+(1-face.y)*bounds.height*.5};
+    point.project(lens);
+    if(Math.abs(point.x)>1||Math.abs(point.y)>1||Math.abs(point.z)>1)return null;
+    return {x:bounds.left+(1+point.x)*bounds.width*.5,y:bounds.top+(1-point.y)*bounds.height*.5};
+  }
+  function screenOf(p:Point){
+    if(!Number.isFinite(p.x+p.z))return null;
+    return screenOfPoint(face.set(p.x,worldHeight(liveSeed,p.x,p.z)+1.62,p.z));
+  }
+  function screenCargo(){
+    return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawTitle,gesture,aim,screenOf,retryModels,
+    draw,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     zoom(delta:number){if(Number.isFinite(delta))zoomTarget=clamp(zoomTarget*Math.exp(clamp(delta,-2,2)*.145),.42,1.29);},
     setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean){ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid}:null;},
@@ -1972,6 +2003,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         shared.delete(shelterModel.parts.Frame.geometry);shared.delete(shelterModel.parts.Cloth.geometry);
         shelterModel.dispose();
       }
+      sailVeil?.material.dispose();
       if(winchModel){
         for(const part of Object.values(winchModel.parts))shared.delete(part.geometry);
         winchModel.dispose();

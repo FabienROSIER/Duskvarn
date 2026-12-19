@@ -481,6 +481,9 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   }
 }
 function winchETA(s:State){return Math.max(1,Math.ceil(WINCH_SECONDS-(s.t-s.launchAt)));}
+export function quayCargoReady(s:State){
+  return s.cargo==='livre'&&s.region==='home'&&!atSea(s)&&dist(s.player,s.rack)<4.4;
+}
 export function context(s:State):string{
   if(atSea(s)){
     const v=voyageStatus(s);
@@ -489,7 +492,7 @@ export function context(s:State):string{
     if(v.action==='slow')return 'Ralentis pour accoster';
     return v.passage==='large'?'Suis les bouées du large':'Longe le récif côté abrité';
   }
-  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='livre')return 'Ouvrir la caisse du quai';
+  if(quayCargoReady(s))return 'Ouvrir la caisse du quai';
   if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='enRoute')return 'Treuil · arrivée dans '+winchETA(s)+' s';
   if(nearCale(s)&&navigationUnlocked(s))return s.region==='home'?(s.shoalVisited?'Embarquer vers le Goulet noir':'Embarquer vers l’autre rive'):'Rembarquer vers le premier rivage';
   if(s.region==='home'&&dist(s.player,s.rack)<4.4&&!s.choice)return 'Choisir quoi faire de la voile';
@@ -499,7 +502,7 @@ export function context(s:State):string{
 }
 export function act(s:State):Result|'voile'{
   if(atSea(s))return sailAction(s);
-  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='livre')return useCargo(s);
+  if(quayCargoReady(s))return useCargo(s);
   if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='enRoute')return refused('Caisse en route · encore '+winchETA(s)+' s.');
   if(nearCale(s)&&navigationUnlocked(s))return sailAction(s);
   if(s.region==='home'&&dist(s.player,s.rack)<4.4&&!s.choice)return 'voile';
