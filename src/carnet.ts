@@ -166,7 +166,7 @@ export function shoalSheet(s:State):ReturnType<typeof mapSheet>|null{
   if(s.region==='shoal'&&!atSea(s))add('joueur','Toi',s.player);
   add('ponton','Ponton',s.shoal.landing);
   const reserve=s.shoal.nodes.find(n=>n.id===s.shoal.reserve.id);
-  if((reserve&&reserve.left<reserve.max)||(s.cable&&s.cable.phase!=='aReparer'))add('basalte','Réserve de basalte',s.shoal.reserve);
+  if(s.shoalReserveSeen||(reserve&&reserve.left<reserve.max)||(s.cable&&s.cable.phase!=='aReparer'))add('basalte','Réserve de basalte',s.shoal.reserve);
   const fire=s.buildings.find(b=>b.kind==='feu'&&shoalHeight(s.seed,b.x-s.chart.centers.shoal.x,b.z-s.chart.centers.shoal.z)>=.36);
   if(fire)add('camp','Camp',fire);
   return {...shape,contours:[...shape.contours],marks};

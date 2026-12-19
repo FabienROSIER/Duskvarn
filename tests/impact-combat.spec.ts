@@ -82,10 +82,20 @@ test('une charge reçue par la palissade et un coup dans le mur ne produisent au
     await expect(impact(p)).toBeHidden();
     await p.locator('#pause').tap();
     const saved=await read(p);expect(saved.player.hp).toBe(100);expect(saved.enemy.hp).toBe(42);
-    await p.locator('#resume').tap();await p.keyboard.down('w');
-    await p.waitForTimeout(1400);await p.keyboard.up('w');
-    await p.locator('#attack').tap();await expect(p.locator('#notice')).toHaveText('Coup dans le vide.');
+    expect(await seen(p)).toBeUndefined();
+  }finally{await ctx.close();}
+});
+
+test('en plein jour hors combat, un vrai coup dans le vide ne signale aucun dégât',async({browser})=>{
+  const ctx=await browser.newContext(portrait),p=await ctx.newPage(),s=newWorld(42);
+  try{
+    s.t=120;s.axe=true;s.enemy=null;s.enemySeen=false;
+    await boot(p,s);
+    await p.locator('#attack').tap();
+    await expect(p.locator('#notice')).toHaveText('Coup dans le vide.');
     await expect(impact(p)).toBeHidden();
     expect(await seen(p)).toBeUndefined();
+    await p.locator('#pause').tap();
+    expect((await read(p)).player.hp).toBe(100);
   }finally{await ctx.close();}
 });

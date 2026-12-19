@@ -6,6 +6,7 @@
 - Trois emplacements, avec une sauvegarde précédente si l'enregistrement principal est abîmé. Aucun temps ne s'écoule entre deux sessions. L'effacement des données navigateur efface ces emplacements : exporter avant de changer de navigateur ou d'origine. Copier vers un emplacement libre ne supprime pas l'original.
 - Déploiement envisagé via GitHub Pages et chemins relatifs Vite. Exécuter installation, tests et compilation avant de publier, puis jouer sur l'URL effectivement servie. Aucun droit sur un autre dépôt n'est nécessaire.
 - Le bac à câble avance au pas fixe sur le vrai stock de la réserve. Le format v3 apparaît à la mise en service : état freiné ou mobile, position, charge en trajet et charge en réception sont contrôlés, avec conservation du stock. Les formats précédents restent lisibles. Recharger ne lance ni ne termine une descente.
+- Le carnet du Goulet ajoute seulement le champ facultatif `voyage.reserveSeen` une fois la réserve approchée ; les anciennes sauvegardes n’ont pas besoin de migration. La carte continue de reconnaître une réserve déjà récoltée ou reliée au câble avant cette mise à jour.
 - L’archipel compte deux îles à ce stade. Les budgets visuels documentés restent des cibles ; l’émulation Chromium ne mesure pas un vrai smartphone.
 
 

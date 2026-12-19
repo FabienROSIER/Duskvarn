@@ -36,7 +36,7 @@ export type State={
   atelier?:Workshop,bag:Bag,axe:boolean,visits:{ruins:boolean},dawn:boolean,died:number,meal:number,fight:number,
   launchAt:number,enemySeen:boolean,serial:number,condition:string, seen:Repere[],
   chart:NavigationMap,nav:NavigationState,region:IslandId,shoal:WorldShoal,passage:Passage,shoalVisited:boolean,
-  cable?:CableState
+  shoalReserveSeen?:true,cable?:CableState
 };
 const VERSION=1, VOYAGE_VERSION=2, CABLE_VERSION=3, GENERATOR=WORLD_GENERATOR_VERSION;
 const MATERIAL_LIMIT=1_000_000;
@@ -187,7 +187,14 @@ export function reach(s:State):Node|undefined{
   return nodesOn(s,s.region).filter(n=>n.left>0&&dist(n,s.player)<=2.65).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
 }
 export function discover(s:State){
-  if(atSea(s)||s.region!=='home')return;
+  if(atSea(s))return;
+  if(s.region==='shoal'){
+    const reserve=s.shoal.reserve;
+    if(s.shoalVisited&&!s.shoalReserveSeen&&dist(s.player,reserve)<=2.65&&
+      Math.abs(worldHeight(s.seed,s.player.x,s.player.z)-worldHeight(s.seed,reserve.x,reserve.z))<=.9)
+      s.shoalReserveSeen=true;
+    return;
+  }
   const firstFire=s.buildings.find(b=>b.kind==='feu'&&heightAt(s.seed,b.x,b.z)>=.36);
   const sites:[Repere,P|undefined][]=[['refuge',s.shelter],['treuil',s.rack],['stèle',s.ruins],['camp',firstFire]];
   for(const [id,p] of sites)if(p&&!s.seen.includes(id)&&dist(s.player,p)<(id==='camp'?25:11))s.seen.push(id);
@@ -615,7 +622,7 @@ export function serialize(s:State):string{
     choice:s.choice,cargo:s.cargo,launchAt:s.launchAt,axe:s.axe,visits:s.visits,dawn:s.dawn,died:s.died,meal:s.meal,enemySeen:s.enemySeen,serial:s.serial,seen:s.seen,delta};
   if(!voyage)return JSON.stringify(core);
   const traveled={...core,voyage:{shoalGenerator:SHOAL_GENERATOR_VERSION,region:s.region,passage:s.passage,
-    shoalVisited:s.shoalVisited,nav:s.nav,delta:Object.fromEntries(s.shoal.nodes.filter(n=>n.left!==n.max).map(n=>[n.id,n.left]))}};
+    shoalVisited:s.shoalVisited,...(s.shoalReserveSeen?{reserveSeen:true}:{}),nav:s.nav,delta:Object.fromEntries(s.shoal.nodes.filter(n=>n.left!==n.max).map(n=>[n.id,n.left]))}};
   if(!active)return JSON.stringify(traveled);
   const route=worldCableRoute(s),reserve=cableReserve(s,route);
   const cable=reserve?restoreCableLedger(route,readCableLedger(s,route,reserve)):null;
@@ -686,7 +693,8 @@ export function restore(raw:string):State|null{
       const v:unknown=j.voyage;
       if(!record(v)||v.shoalGenerator!==SHOAL_GENERATOR_VERSION||!navigationUnlocked(next)||pl.hp<=0||
         (v.region!=='home'&&v.region!=='shoal')||(v.passage!=='large'&&v.passage!=='chenal')||
-        typeof v.shoalVisited!=='boolean'||(v.region==='shoal'&&!v.shoalVisited)||!applyDelta(next.shoal.nodes,v.delta))return null;
+        typeof v.shoalVisited!=='boolean'||(v.region==='shoal'&&!v.shoalVisited)||
+        (v.reserveSeen!==undefined&&(v.reserveSeen!==true||!v.shoalVisited))||!applyDelta(next.shoal.nodes,v.delta))return null;
       if(!v.shoalVisited&&(next.shoal.nodes.some(n=>n.left!==n.max)||next.buildings.some(b=>b.x>110)))return null;
       const nav=decodeNavigation(next.chart,terrainPorts(j.seed),v.nav);
       if(!nav)return null;
@@ -694,6 +702,7 @@ export function restore(raw:string):State|null{
         if(nav.lastDock!==v.region||dist(nav,pl)>1e-8||Math.abs(pl.a-nav.heading)>1e-8)return null;
       }else if(nav.dock!==v.region||worldHeight(j.seed,pl.x,pl.z)<.30||(pl.x>110)!==(v.region==='shoal'))return null;
       next.region=v.region;next.passage=v.passage;next.shoalVisited=v.shoalVisited;next.nav=nav;
+      if(v.reserveSeen===true)next.shoalReserveSeen=true;
     }
     if(withCable){
       const route=worldCableRoute(next),reserve=cableReserve(next,route);
