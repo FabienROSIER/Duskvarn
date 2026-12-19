@@ -5,6 +5,7 @@ import {shapeTouchStick} from './touch-stick.ts';
 import {RAIN_WATCH_LABEL,WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop,type WatchMode} from './veille.ts';
 import {firstChoiceShelterId} from './toit-modele.ts';
 import {buildHelp} from './construction-aide.ts';
+import {impactLabel,makeCombatImpact} from './combat-impact.ts';
 import {bindOrbitDrag} from './camera-glisse.ts';
 import {bearing,screenOctant} from './hud-directions.ts';
 import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
@@ -16,6 +17,7 @@ import {harvestGesture} from "./hero-action.ts";
 import {WALL_CHARGE_CONFIRMED,manage,jobs,production,salvage,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,quayCargoReady,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
+const combatImpact=makeCombatImpact($('combat-impact'));
 const canvas=$<HTMLCanvasElement>('scene');
 const seedBox=$<HTMLInputElement>('seed');
 const slots=$<HTMLSelectElement>('slots');
@@ -114,7 +116,7 @@ function save(visible=false){
   }catch{if(visible)feedback('Sauvegarde locale impossible. Exporte la partie pour la conserver.',false);}
 }
 function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
-function lockControls(){stopOrbit();stopMovement();tick=0;lag=0;previousMotion=undefined;}
+function lockControls(){combatImpact.clear();stopOrbit();stopMovement();tick=0;lag=0;previousMotion=undefined;}
 function begin(w:State){
   watching=null;
   s=w;started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;cancelBuild();
@@ -397,10 +399,12 @@ $('save').addEventListener('click',()=>save(true));
 $('gather').addEventListener('click',action);
 function strike(){
   if(blocked())return;
-  const enemy=s.enemy,before=s.fight,r=attack(s);
+  const enemy=s.enemy,hp=enemy?.hp??0,before=s.fight,r=attack(s);
   // A swing that misses still costs stamina. A rejected input does not.
   if(s.fight>before)scene.gesture(s,s.axe?'slash':'punch',r.ok?enemy??undefined:undefined);
-  outcome(r,'frappe');
+  const touched=!!enemy&&enemy.hp<hp;
+  if(touched)combatImpact.show('fend-sel',enemy);
+  outcome(touched?{ok:r.ok,why:impactLabel['fend-sel']+'. '+r.why}:r,'frappe');
 }
 $('attack').addEventListener('click',strike);
 const tabs=[...book.querySelectorAll<HTMLButtonElement>('nav button')];
@@ -637,10 +641,18 @@ function frame(now:number){
       watching=null;lag=0;hud();
     }
     lag+=dt*(watching?WATCH_MULTIPLIER:1);
+    let tookHit=false;
     while(lag>=SIM_DT){
       const pre=watching?watchSnapshot(s):undefined, cableBefore=s.cable?.phase;
       previousMotion=motionPose();
+      const attacker=s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died;
       step(s,SIM_DT,{x:x*cos+z*sin,z:z*cos-x*sin},keys.has('shift'),{steer:-x,throttle:-z});
+      // Only a charge that actually hit spends the attack during a simulation step.
+      // Keep the old reference for a lethal hit; a cold tick or a blocked charge never spends it.
+      if(attacker?.spent){
+        tookHit=true;
+        combatImpact.show('survivor',s.died===deaths?s.player:null);
+      }
       lag-=SIM_DT;
       if(cableBefore==='descente'&&String(s.cable?.phase)==='reception'&&worldCableStatus(s).station==='receiver'){
         sounds.play('cable-arrivee');save();
@@ -651,10 +663,11 @@ function frame(now:number){
       }
     }
     if(s.condition){
-      feedback(s.condition);
+      feedback(tookHit?impactLabel.survivor+'. '+s.condition:s.condition);
       if(s.condition!==WALL_CHARGE_CONFIRMED)sounds.play(s.condition.includes('aube')?'aube':s.condition.includes('caisse')?'caisse':'signal');
       s.condition='';
     }
+    if(tookHit)hud();
     saveTime+=dt;if(saveTime>4){saveTime=0;save();}
   }
   const shelterAudio=warmth(s);
@@ -668,6 +681,7 @@ function frame(now:number){
     scene.draw(s,dt,active&&!watching?sampleMotion(previousMotion,pose,lag/SIM_DT):pose);
     // Movement and the compass read the angle actually shown, not the end of a button rotation.
     azimuth=scene.viewAngle();
+    if(active)combatImpact.draw(scene.screenOf);
     if(!menu.hidden)modelStatus();
     const showGuide=!blocked()&&!mode;
     const cargoGuide=showGuide&&localCargo;

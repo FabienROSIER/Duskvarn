@@ -51,6 +51,7 @@
 - Caisse du quai : à portée, un seul repère désigne la caisse et le bouton tactile indique Ouvrir. La voile ne masque plus entièrement la caisse au cadrage latéral testé ; à distance, le repère des ruines reprend. Volume, trajectoire et récompense sont conservés.
 
 - Protection lisible : la confirmation d’une charge interceptée par la palissade la distingue d’une esquive réussie. Le message attend la fin de la charge ; la reprise du carnet et le comportement de la créature ont été contrôlés.
+- Dégâts lisibles : une brève indication nomme la cible d’un impact confirmé. Les coups ratés ou interceptés n’affichent pas de faux contact ; le signal reste fixe dans le HUD en mouvement réduit.
 
 - Halte du Goulet sous la pluie : à partir du crépuscule, le bouton d’attente d’un camp équipé s’arrête à la fin de la pluie sans attendre l’aube. La reprise du contrôle et l’interface 320 × 568 ont été rejouées en Chromium. Cette halte favorise un avant-poste, sans suffire à justifier un retour pour tous les joueurs.
 

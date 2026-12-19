@@ -44,6 +44,16 @@ h1, h2, .choice strong { font-family: Georgia, "Times New Roman", serif; font-we
 .quest-panel .overline { display: block; margin-bottom: 3px }
 .quest-sigil { width: 28px; height: 28px; color: var(--brass) }
 #objective { font-size: .98rem; line-height: 1.23; font-weight: 700; text-wrap: pretty; overflow-wrap: anywhere }
+.combat-impact {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 1;
+  padding: 4px 8px; border: 1px solid #e7ae6f; border-left-width: 3px; border-radius: 4px;
+  background: #2c2417; color: #ffe7a3; font-size: .86rem; font-weight: 750;
+  line-height: 1.22; white-space: nowrap; pointer-events: none; user-select: none;
+}
+.combat-impact::before { content: '×'; margin-right: .38em; }
+.combat-impact[data-target=survivor] { background: #391f22; color: #ffd9d0; border-color: #efa99d; }
+.combat-impact[data-target=survivor]::before { content: '!'; }
+.combat-impact[data-placement=nearby] { position: fixed; top: 0; left: 0; }
 .readouts { max-width: min(440px,49%); border-radius: 7px; padding: 5px 10px; font-size: .82rem; line-height: 1.35; font-variant-numeric: tabular-nums }
 .readout { display: flex; align-items: flex-start; gap: 6px; min-width: 0; margin: 1px 0; color: #e2e8de }
 .readout span:last-child { min-width: 0; overflow-wrap: anywhere }
