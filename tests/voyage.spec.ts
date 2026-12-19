@@ -83,6 +83,8 @@ test('accostage et retour réellement actionnables sur écran tactile',async({br
  await expect(p.locator('#objective')).toContainText('Goulet noir');
  await expect(p.locator('#hint')).toContainText('cherche un abri et un feu');
  await expect(p.locator('#build')).toBeEnabled();
+ await expect(p.locator('#gather span')).toHaveText('Rembarquer');
+ await expect(p.locator('#gather')).toHaveAccessibleName('Rembarquer vers le premier rivage');
  await p.screenshot({path:info.outputPath('goulet-noir-paysage.png')});
  await p.locator('#gather').tap();
  const now=await read(p);
@@ -103,7 +105,13 @@ test('accostage et retour réellement actionnables sur écran tactile',async({br
 test('portrait étroit : la barre ne déclenche pas le bouton de retour situé à droite',async({browser})=>{
  const ctx=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
  const p=await ctx.newPage();await fixture(p,ready(42));
- await p.locator('#gather').tap();
+ const embark=p.locator('#gather');
+ await expect(embark.locator('span')).toHaveText('Embarquer');
+ await expect(embark).toHaveAccessibleName('Embarquer vers l’autre rive');
+ const beforeSteering=(await p.locator('#joystick').boundingBox())!;
+ const embarkBox=(await embark.boundingBox())!;
+ expect(embarkBox.x).toBeGreaterThan(beforeSteering.x+beforeSteering.width);
+ await embark.tap();
  await expect(p.locator('#gather')).toHaveAccessibleName('Revenir au quai');
  await expect(p.locator('#hint')).toContainText('Manche vers le haut');
  const box=(await p.locator('#joystick').boundingBox())!;

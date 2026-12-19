@@ -63,6 +63,8 @@
 
 - Carnet du Goulet : mémorisation de la réserve dès la première approche, indépendante du stock ou de la pose du câble. Aucune découverte imposée aux anciens carnets.
 
+- Bouton d’interaction : le verbe annonce l’action disponible ; la destination ou la ressource reste dans le libellé accessible. Pas de nouvel élément à l’écran et le clavier conserve E.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.

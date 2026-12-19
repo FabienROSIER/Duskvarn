@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.40 · Le bon geste, au bon endroit
+- Le bouton « Agir » précise le geste possible : ramasser, couper, cueillir, lire, choisir, ouvrir ou embarquer. L’action et son libellé suivent la même priorité ; le clavier garde E.
+
 ## 0.1.39 · Le basalte repéré
 - Le carnet du Goulet noir retient la réserve de basalte dès qu’on arrive à portée sur le plateau, sans imposer de la récolter. Le repère reste après une reprise ou un retour au premier rivage. Il n’apparaît pas au débarquement.
 
