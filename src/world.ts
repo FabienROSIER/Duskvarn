@@ -84,6 +84,8 @@ function shoalInWorld(seed:number):WorldShoal{
     ridge:at(g.ridge),lee:at(g.lee),reserve,nodes:[reserve]};
 }
 export const atSea=(s:State)=>s.nav.mode==='sailing';
+/** Le relief ralentit le refroidissement, sans constituer un toit. */
+export const underLee=(s:State)=>s.region==='shoal'&&!atSea(s)&&dist(s.shoal.lee,s.player)<s.shoal.lee.radius;
 export const navigationUnlocked=(s:State)=>s.axe&&s.dawn&&s.visits.ruins;
 export const boatPose=(s:State)=>navigationPose(s.chart,s.nav);
 export const nodesOn=(s:State,id:IslandId):Node[]=>id==='home'?s.nodes:s.shoal.nodes;
@@ -542,7 +544,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   }
   s.player.stamina=range(s.player.stamina+dt*(running?-14:s.meal>0?16:9),0,100);
   const w=warmth(s),outside=!w.covered,away=s.region==='shoal';
-  const leeward=away&&dist(s.shoal.lee,s.player)<s.shoal.lee.radius;
+  const leeward=underLee(s);
   const thermal=w.fire?14:(isWet(s.t)&&outside?(away?(leeward?-.68:-3.6):-3.1):
     isNight(s.t)&&outside?(away?(leeward?-.22:-1.6):-1.35):w.covered?2.8:.95);
   s.player.temp=range(s.player.temp+dt*thermal*(thermal<0&&s.atelier?.cape ? .5 : 1),0,100);
@@ -612,7 +614,7 @@ export function objective(s:State){
   if(s.region==='shoal')return worldCableGuidance(s)?.objective??(s.shoal.reserve.left===s.shoal.reserve.max?
     'Goulet noir · explore le plateau et la réserve':'Goulet noir · la cale ouest permet de rentrer');
   if(navigationUnlocked(s)&&s.cargo!=='livre')return s.shoalVisited?
-    'De retour · le Goulet noir reste accessible':'Première aube · un canot t’attend au quai';
+    'De retour · le Goulet noir reste accessible':'Canot au quai · cap sur le basalte du Goulet';
   if(s.dawn){
     if(!s.visits.ruins)return 'Première aube · explore les ruines au nord';
     if(s.cargo==='livre')return 'Première aube · récupère la caisse au quai';
