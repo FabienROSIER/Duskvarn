@@ -33,6 +33,8 @@
 
 - Les vestiges du Rivage : mêmes 42 placements, linteau, blocs et fragments Blender fusionnés autour de la stèle et de son motif inchangés. Le chantier ne touche pas aux accès, à la navigation ni à la sauvegarde ; Chromium a vérifié la lecture et la reprise avec le modèle, ainsi que la lecture sous la pluie en cas de refus puis relance du chargement. Aucun téléphone physique testé.
 
+- Le refuge sous roche : ouverture et dalle de mousse texturées dans Blender, soubassement séparé et coupure de caméra conservée. Parcours Chromium sous la pluie : vraie entrée, sortie, foyer qui reste actif et fonctionnement en cas d’absence du modèle.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.

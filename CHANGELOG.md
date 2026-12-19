@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.23 · Le refuge sous roche
+- Le refuge naturel du Rivage a une dalle fendue couverte de mousse et une ouverture plus lisible, modélisées dans Blender. La protection contre la pluie et le fonctionnement du feu ne changent pas.
+- La dalle s’efface près du personnage pour garder l’abri lisible. Le refuge reste utilisable même si le modèle ne charge pas.
+
 ## 0.1.22 · Les vestiges du Rivage
 - Le linteau brisé, les pierres du cercle et les dalles utilisent des pièces Blender avec des textures de pierre fendue et de lichen. Les positions et la stèle originale restent inchangées.
 - La stèle et son passage dans le carnet restent accessibles si les nouveaux modèles ne chargent pas.

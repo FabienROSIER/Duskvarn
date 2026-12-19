@@ -14,6 +14,8 @@ import {gardenSoil} from './potager-modele.ts';
 import type {makeSawmill} from './scierie-blender.ts';
 import {bladeHeight,sawPose,sawStockY} from './scierie-modele.ts';
 import type {makePier,pierGeometry} from './ponton-blender.ts';
+import type {makeRockRefuge} from './refuge-blender.ts';
+import {naturalLedgeVisible} from './refuge-modele.ts';
 import type {makeCableStations} from './stations-blender.ts';
 import type {makeVestiges} from './vestiges-blender.ts';
 import {mergeVestiges,vestigePlacements} from './vestiges-modele.ts';
@@ -666,7 +668,8 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType
     skerry.shape(sharp,0xa3a694,x-.12,h*.68+.21,z-.14,aspect*.64,.21,aspect*.67,.15,.4,-.23,.16);
     skerry.shape(peb,0xcfcebb,x-.44,.035,z+.21,aspect*.84,.074,aspect*.62,0,sway,.01,.16);
   }
-  out.add(sculpt(stone),sculpt(skerry));
+  const homeStone=sculpt(stone);
+  out.add(homeStone,sculpt(skerry));
 
   const quay=new T.Group(), timber=new Clay(), hull=new Clay();
   const y=at(rack); quay.position.set(rack.x, y, rack.z);quay.rotation.y=Math.atan2(rack.x,rack.z);
@@ -693,7 +696,7 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType
   const cargo=mesh(dock.cargo);
   quay.add(mesh(dock.winch),cargo);
   const rope=new T.Mesh(new T.BoxGeometry(.035,.035,1),new T.MeshStandardMaterial({color:0xbba17d,roughness:1}));quay.add(rope);
-  return {out,homeRoof,cloth,cargo,rope,quay,ruinStones,stamps};
+  return {out,homeRoof,homeStone,cloth,cargo,rope,quay,ruinStones,stamps};
 }
 
 const tmpTilt=new T.Matrix4();
@@ -1166,6 +1169,20 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const mode=near?(model?'blender':'secours'):'aucun';
     if(canvas.dataset.vestiges!==mode)canvas.dataset.vestiges=mode;
   }
+  let refugeModel:Awaited<ReturnType<typeof makeRockRefuge>>|undefined;
+  let refugeAttempted=false,refugeLoading=false;
+  canvas.dataset.refugeRoche='secours';
+  function preloadRefuge(retry=false){
+    if(dead||refugeModel||refugeLoading||(refugeAttempted&&!retry))return;
+    refugeAttempted=refugeLoading=true;
+    void import('./refuge-blender.ts').then(async({makeRockRefuge})=>{
+      const asset=await makeRockRefuge(new URL('./assets/refuge-roche.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      refugeModel=asset;
+      shared.add(asset.model.body.geometry);shared.add(asset.model.roof.geometry);
+    }).catch(()=>{/* Le refuge d'origine reste visible ; sa protection est indépendante du modèle. */})
+      .finally(()=>{refugeLoading=false;});
+  }
   canvas.dataset.rivage='secours';
   const parts=sceneryParts();
   let loadedParts:typeof parts|undefined,refreshSites=false;
@@ -1200,6 +1217,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   canvas.dataset.hero='secours';
   function retryModels(){
     void loadDecor();
+    if(refugeAttempted)preloadRefuge(true);
     hero?.retryAxe();
     if(benchWanted)preloadBench(true);
     if(gardenWanted)preloadGarden(true);
@@ -1295,7 +1313,21 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function syncSites(s:State){
     if(!landmarks)return;
-    landmarks.homeRoof.visible=dist(s.player,s.shelter)>1.70;
+    const distance=dist(s.player,s.shelter);
+    if(s.region==='home'&&distance<38)preloadRefuge();
+    if(refugeModel&&landmarks.homeStone.material!==refugeModel.model.body.material){
+      const {body,roof}=refugeModel.model;
+      landmarks.homeStone.geometry.dispose();
+      landmarks.homeStone.geometry=body.geometry;
+      landmarks.homeStone.material=body.material;
+      landmarks.homeStone.position.copy(landmarks.homeRoof.position);
+      landmarks.homeRoof.geometry=roof.geometry;
+      landmarks.homeRoof.material=roof.material;
+    }
+    landmarks.homeRoof.visible=naturalLedgeVisible(distance);
+    const refuge=refugeModel?'blender':'secours',ledge=landmarks.homeRoof.visible?'visible':'masque';
+    if(canvas.dataset.refugeRoche!==refuge)canvas.dataset.refugeRoche=refuge;
+    if(canvas.dataset.refugeSurplomb!==ledge)canvas.dataset.refugeSurplomb=ledge;
     landmarks.cloth.visible=s.choice!=='toit';
     const taut=s.choice==='treuil'&&s.cargo==='enRoute';
     landmarks.cloth.rotation.y=taut ? .25 : -.2;
@@ -1682,6 +1714,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(sawmillModel){
         for(const part of Object.values(sawmillModel.model))shared.delete(part.geometry);
         sawmillModel.dispose();
+      }
+      if(refugeModel){
+        shared.delete(refugeModel.model.body.geometry);shared.delete(refugeModel.model.roof.geometry);
+        refugeModel.dispose();
       }
       for(const g of shared)g.dispose();
       groundShadows.dispose();shadowMat.dispose();roofVeil.dispose();previewMat.dispose();signalMat.dispose();windGrass.material.dispose();windCrown.material.dispose();
