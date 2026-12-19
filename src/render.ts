@@ -8,6 +8,7 @@ import {makeShoalVisual,basaltSliver,bentTuft} from './shoal-visual.ts';
 import {tileShoreDebris} from './shore-debris.ts';
 import {makeCableRig,basketGeometry} from './cable-visual.ts';
 import {createHeroDisplay} from './heros-display.ts';
+import type {makeWorkbench} from './etabli-blender.ts';
 import type {makeBlenderHero} from './heros-blender.ts';
 import type { State } from './world';
 
@@ -1021,7 +1022,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   ghosts.mur.add(mesh(fencing,previewMat));
   for(const p of covers)ghosts.toit.add(mesh(p,previewMat));
   for(const g of Object.values(ghosts)) {g.visible=false;g.renderOrder=5;preview.add(g);}
-  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,fire?:T.Mesh}>();
+  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,bench?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,fire?:T.Mesh}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
@@ -1042,6 +1043,21 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       fend=decoded;
       return decoded.scene;
     });
+  }
+  let benchModel:Awaited<ReturnType<typeof makeWorkbench>>|undefined;
+  let benchWanted=false, benchLoading=false, benchAttempted=false;
+  canvas.dataset.bench='secours';
+  function preloadBench(retry=false){
+    benchWanted=true;
+    if(benchModel||benchLoading||dead||(benchAttempted&&!retry))return;
+    benchAttempted=benchLoading=true;
+    void import('./etabli-blender.ts').then(async ({makeWorkbench})=>{
+      const asset=await makeWorkbench(new URL('./assets/etabli.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      table.dispose();table.copy(asset.model.geometry);
+      benchModel=asset;canvas.dataset.bench='blender';
+    }).catch(()=>{/* Le poste et les recettes restent disponibles sur le modèle de secours. */})
+      .finally(()=>{benchLoading=false;});
   }
   canvas.dataset.rivage='secours';
   const parts=sceneryParts();
@@ -1078,6 +1094,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function retryModels(){
     void loadDecor();
     hero?.retryAxe();
+    if(benchWanted)preloadBench(true);
     void heroDisplay.load(async()=>{
       const {makeBlenderHero}=await import('./heros-blender.ts');
       const asset=new URL('./assets/naufrage.glb',import.meta.url).href;
@@ -1200,11 +1217,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
           root.add(mesh(garden?bed:mill),o.produce);
           if(garden){o.fruit=mesh(berries);o.fruit.position.y=.31;root.add(o.fruit);}
         }
-        if(b.kind==='etabli')root.add(mesh(table));
+        if(b.kind==='etabli'){o.bench=mesh(table,benchModel?.model.material);root.add(o.bench);preloadBench();}
         if(b.kind==='mur')root.add(mesh(fencing));
         if(b.kind==='toit'){o.roof=mesh(covers[1]);root.add(mesh(covers[0]),o.roof);}
         if(b.kind==='feu'){o.fire=mesh(flame,lampMat);root.add(mesh(base),o.fire);}
       }
+      if(o.bench&&benchModel&&o.bench.material!==benchModel.model.material)o.bench.material=benchModel.model.material;
       if(o.produce){
         const batch=production(b,s.t);
         o.produce.visible=!!batch;
@@ -1262,6 +1280,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function syncGhost(s:State){
     const g=ghost;preview.visible=!!g;
+    if(g?.kind==='etabli')preloadBench();
+    const benchPreview=g?.kind==='etabli'?(benchModel?'blender':'secours'):'aucun';
+    if(canvas.dataset.benchPreview!==benchPreview)canvas.dataset.benchPreview=benchPreview;
     if(!g)return;
     const {x,z}=g.p;
     preview.position.set(x,Math.max(.06,worldHeight(s.seed,x,z))+.028,z);preview.rotation.y=g.kind==='mur'?-g.a:g.a;
@@ -1496,6 +1517,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(dead)return;dead=true;
       hero?.disposeAxe();
       fend?.dispose();
+      benchModel?.dispose();
       cleanShoal();cleanSeaScenery();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
       disposeTree(stage);for(const g of shared)g.dispose();
