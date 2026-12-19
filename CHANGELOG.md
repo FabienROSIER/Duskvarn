@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.33 · La palissade tient
+- Le jeu confirme la protection lorsqu’une palissade a arrêté une charge du Fend-Sel qui t’aurait touché. Un simple raté ou une charge qui finit par toucher ne déclenche pas cette confirmation.
+- Le texte n’ajoute pas de son d’alerte et ne modifie ni les dégâts, ni la trajectoire, ni les règles de la palissade.
+
 ## 0.1.32 · La caisse à portée
 - Près du treuil, la caisse livrée reçoit un repère local et une action Ouvrir. Quand la voile la cache, la toile devient translucide, sans déplacer la caisse.
 - Le cap vers les ruines reste disponible hors de cette zone. Délai de livraison, ressources et sauvegardes inchangés.
