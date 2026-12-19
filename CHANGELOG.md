@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.26 · Le canot des grèves
+- La coque et les deux avirons prennent les tons du bois récupéré, du miel et du vert-de-gris dans un atlas original Blender. La silhouette, l’assise, les pivots et le mouvement des avirons restent les mêmes.
+- La navigation et la reprise en mer restent possibles si ce modèle ne charge pas, même sans les anciens décors du Rivage.
+
 ## 0.1.25 · Les premières récoltes
 - Le bois sec montre son écorce, les fibres se reconnaissent à leurs épis crème et les pierres ont désormais des faces d’ardoise et de minces cassures. Les trois modèles Blender utilisent un seul atlas, sans changer l’emprise ni les stocks.
 - La réserve du Goulet Noir garde son repère et fonctionne toujours à la main comme par le câble. Les trois récoltes restent possibles si l’atlas ne charge pas.

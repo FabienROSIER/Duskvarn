@@ -39,6 +39,8 @@
 
 - Ressources du Rivage : mêmes branches, pierres et fibres, désormais couvertes d’un atlas UV original. La récolte, l’épuisement, le retour en sauvegarde et le stock de la réserve haute ne changent pas. Tests Chromium avec GLB refusé et relance, réserve à la main/au câble et deux régressions du Fend-Sel ; comparatifs à zoom normal. La pierre reste identifiable sous la pluie, mais le cerclage du secours est plus voyant. Aucun téléphone physique testé.
 
+- Canot des grèves : texture de bois et de patine sur la coque et les deux avirons d’origine. Identité des 1 381 triangles et de l’assise, zéro différence des compteurs WebGL sur quatre cadrages Chromium, reprise au large et deux niveaux de secours vérifiés.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.

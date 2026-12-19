@@ -4,6 +4,7 @@ import * as T from 'three';
 import type {MotionPose} from './presentation.ts';
 import { production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,worldHeight,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
+import type {makeCanot} from './canot-blender.ts';
 import {makeShoalVisual,basaltSliver,bentTuft} from './shoal-visual.ts';
 import {tileShoreDebris} from './shore-debris.ts';
 import {makeCableRig,basketGeometry} from './cable-visual.ts';
@@ -885,6 +886,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const groundShadows=contactTexture(), disk=contactPlane();
   const shadowMat=new T.MeshBasicMaterial({map:groundShadows,color:0x18272b,transparent:true,opacity:.66,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
   const skiff=makeSkiff();stage.add(skiff.group);
+  const canotMeshes={hull:skiff.rooflessHull,port:skiff.oars[0],starboard:skiff.oars[1]};
   let shoalScene:T.Group|undefined,seaScenery:T.Group|undefined,shoreFox:T.Mesh|undefined;
   let shoalDetail:'silhouette'|'visite'|null=null;
   let cableRig:ReturnType<typeof makeCableRig>|undefined;
@@ -1231,6 +1233,27 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     if(canvas.dataset.ressources!=='blender')canvas.dataset.ressources='blender';
   }
+  let canotModel:Awaited<ReturnType<typeof makeCanot>>|undefined;
+  let canotAttempted=false,canotLoading=false;
+  canvas.dataset.canot='secours';
+  function preloadCanot(retry=false){
+    if(dead||canotModel||canotLoading||(canotAttempted&&!retry))return;
+    canotAttempted=canotLoading=true;
+    void import('./canot-blender.ts').then(async({makeCanot})=>{
+      const asset=await makeCanot(new URL('./assets/canot.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      canotModel=asset;
+      // Le Rivage peut encore arriver en parallèle : garder ses géométries cibles
+      // d'origine, et ne jamais remplacer les trois objets animés auxquels s'accrochent les mains.
+      for(const k of ['hull','port','starboard'] as const){
+        const target=canotMeshes[k],part=asset.parts[k];
+        shared.add(target.geometry);shared.add(part.geometry);
+        target.geometry=part.geometry;target.material=part.material;
+      }
+      canvas.dataset.canot='blender';
+    }).catch(()=>{/* Le canot Rivage, ou à défaut le canot initial, reste pilotable. */})
+      .finally(()=>{canotLoading=false;});
+  }
   canvas.dataset.rivage='secours';
   const parts=sceneryParts();
   let loadedParts:typeof parts|undefined,refreshSites=false;
@@ -1267,6 +1290,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     void loadDecor();
     if(refugeAttempted)preloadRefuge(true);
     if(quayAttempted)preloadQuay(true);
+    if(canotAttempted)preloadCanot(true);
     if(resourceAttempted)preloadResources(true);
     hero?.retryAxe();
     if(benchWanted)preloadBench(true);
@@ -1678,6 +1702,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const unlocked=navigationUnlocked(s);
     skiff.group.visible=unlocked;
     if(unlocked){
+      if(!canotAttempted)preloadCanot();
       showShoal(s);const v=boatPose(s);
       skiff.group.position.x=sailing?p.x:v.x;skiff.group.position.z=sailing?p.z:v.z;skiff.group.rotation.y=sailing?p.a:v.heading;
       animateSkiff(skiff,elapsed,v.speed,0,reduced);
@@ -1760,6 +1785,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
       disposeTree(stage);
       quayModel?.dispose();
+      if(canotModel){
+        for(const part of Object.values(canotModel.parts))shared.delete(part.geometry);
+        canotModel.dispose();
+      }
       if(resourceAsset){
         for(const part of Object.values(resourceAsset.model.parts))shared.delete(part.geometry);
         resourceAsset.dispose();
