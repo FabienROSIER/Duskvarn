@@ -31,6 +31,8 @@
 
 - Les deux stations du câble : cadres, réa et manivelle Blender. La rotation dépend du trajet réel du bac et s’arrête au frein ou en mouvement réduit. Le nouveau modèle ne change ni les quantités ni l’embarquement. L’indication de portée reste utile sous la pluie sur mobile.
 
+- Les vestiges du Rivage : mêmes 42 placements, linteau, blocs et fragments Blender fusionnés autour de la stèle et de son motif inchangés. Le chantier ne touche pas aux accès, à la navigation ni à la sauvegarde ; Chromium a vérifié la lecture et la reprise avec le modèle, ainsi que la lecture sous la pluie en cas de refus puis relance du chargement. Aucun téléphone physique testé.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.

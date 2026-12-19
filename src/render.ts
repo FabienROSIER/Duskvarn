@@ -15,6 +15,8 @@ import type {makeSawmill} from './scierie-blender.ts';
 import {bladeHeight,sawPose,sawStockY} from './scierie-modele.ts';
 import type {makePier,pierGeometry} from './ponton-blender.ts';
 import type {makeCableStations} from './stations-blender.ts';
+import type {makeVestiges} from './vestiges-blender.ts';
+import {mergeVestiges,vestigePlacements} from './vestiges-modele.ts';
 import {boardTilt,pierLayout,types as pierSizes} from './ponton-modele.ts';
 import type {makeBlenderHero} from './heros-blender.ts';
 import type { State } from './world';
@@ -644,31 +646,16 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType
     const a=PI*.02+i*.37,x=Math.cos(a)*2.34,z=Math.sin(a)*1.80;
     stone.shape(peb,0xb1a582,home.x+x,at(home,x,z)+.02,home.z+z,.25,.13,.26,.4,a,.24);
   }
-  for(let i=0;i<6;i++){
-    const a=-.77+i*.38,x=Math.cos(a)*3.65,z=-1.16+Math.sin(a)*2.25;
-    stone.shape(peb,0x7d8074,ruin.x+x,at(ruin,x,z)+.17,ruin.z+z,.68,.39,.45,.2,a,-.13,.24);
+  const stamps=vestigePlacements(seed,ruin,at,hash);
+  const ruined=new Clay();
+  for(const p of stamps){
+    const legacy=p.kind==='SplitRock'?peb:p.kind==='Cap'||p.kind==='Chip'?sharp:(parts?.ashlar??cube);
+    ruined.shape(legacy,p.tint,...p.pos,...p.scale,...p.rotation,p.fleck);
   }
-  for(const sign of [-1,1]){
-    const x=sign*1.46, z=-1.65+(sign>0 ? .43: 0), h=at(ruin,x,z);
-    for(let i=0;i<(sign===-1?6:4);i++){
-      const shift=(i%2===0 ? -.07 : .06)*sign;
-      stone.shape(parts?.ashlar??cube,[0x777e70,0xa9a48d,0x8c9383][i%3],ruin.x+x+shift+i*.027,h+.28+i*.485,ruin.z+z+shift,.84-i*.043,.50,.71-i*.047,i*.014,sign*(i%3)*.10,sign*.028,.23);
-    }
-  }
-  stone.shape(parts?.ashlar??cube,0x939789,ruin.x-.67,at(ruin,-.61,-1.71)+3.18,ruin.z-1.77,1.44,.37,.75,.084,.026,-.14)
-       .shape(sharp,0xb1ac95,ruin.x-.57,at(ruin,-.61,-1.71)+3.31,ruin.z-1.80,.81,.21,.39,-.25,.25,-.11,.16);
+  const ruinStones=sculpt(ruined);
   const stele=mesh(dock.stele);
   stele.position.set(ruin.x,at(ruin),ruin.z);
-  out.add(stele);
-  for(let i=0;i<7;i++) {
-    const x=hash(i,8,seed)*6-3,z=1+hash(i,98,seed)*1.2;
-    stone.shape(parts?.ashlar??cube,0x9ca08d,ruin.x+x,at(ruin,x,z)+.02,ruin.z+z,.78,.12,.47,.03,hash(i,86,seed)-.5,.015);
-  }
-  for(let i=0;i<17;i++) {
-    const a=hash(i+3,99,seed)*TAU, r=2.8+hash(i,622,seed)*2.1;
-    const x=Math.cos(a)*r,z=Math.sin(a)*r;
-    stone.shape(sharp,i%3===0?0xbab59c:0x848f84,ruin.x+x,at(ruin,x,z)+.040,ruin.z+z,.31+hash(i,77,seed)*.39,.13,.23,.34,a,.18);
-  }
+  out.add(stele,ruinStones);
   const skerry=new Clay();
   const shoreAngle=Math.atan2(rack.z,rack.x), coast=radiusAt(seed,shoreAngle), sway=shoreAngle+.115;
   for(let i=0;i<7;i++){
@@ -706,7 +693,7 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType
   const cargo=mesh(dock.cargo);
   quay.add(mesh(dock.winch),cargo);
   const rope=new T.Mesh(new T.BoxGeometry(.035,.035,1),new T.MeshStandardMaterial({color:0xbba17d,roughness:1}));quay.add(rope);
-  return {out,homeRoof,cloth,cargo,rope,quay};
+  return {out,homeRoof,cloth,cargo,rope,quay,ruinStones,stamps};
 }
 
 const tmpTilt=new T.Matrix4();
@@ -1153,6 +1140,32 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }).catch(()=>{/* Le débit reste utilisable avec la scierie de secours. */})
       .finally(()=>{sawmillLoading=false;});
   }
+  let vestigesAsset:Awaited<ReturnType<typeof makeVestiges>>|undefined;
+  let vestigesLoading=false,vestigesAttempted=false;
+  canvas.dataset.vestiges='aucun';
+  function preloadVestiges(retry=false){
+    if(vestigesAsset||vestigesLoading||dead||(vestigesAttempted&&!retry))return;
+    vestigesAttempted=vestigesLoading=true;
+    void import('./vestiges-blender.ts').then(async({makeVestiges})=>{
+      const asset=await makeVestiges(new URL('./assets/vestiges-rivage.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      vestigesAsset=asset;
+    }).catch(()=>{/* Les pierres existantes et la stèle restent jouables. */})
+      .finally(()=>{vestigesLoading=false;});
+  }
+  function syncVestiges(s:State){
+    const near=s.region==='home'&&!atSea(s)&&dist(s.player,s.ruins)<20;
+    if(near)preloadVestiges();
+    const model=vestigesAsset?.model;
+    if(near&&model&&landmarks&&landmarks.ruinStones.material!==model.material){
+      const shape=mergeVestiges(model,landmarks.stamps);
+      landmarks.ruinStones.geometry.dispose();
+      landmarks.ruinStones.geometry=shape;
+      landmarks.ruinStones.material=model.material;
+    }
+    const mode=near?(model?'blender':'secours'):'aucun';
+    if(canvas.dataset.vestiges!==mode)canvas.dataset.vestiges=mode;
+  }
   canvas.dataset.rivage='secours';
   const parts=sceneryParts();
   let loadedParts:typeof parts|undefined,refreshSites=false;
@@ -1191,6 +1204,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(benchWanted)preloadBench(true);
     if(gardenWanted)preloadGarden(true);
     if(sawmillWanted)preloadSawmill(true);
+    if(canvas.dataset.vestiges==='secours')preloadVestiges(true);
     if(pierAttempted)preloadPier(true);
     if(stationLoadAttempted)preloadCableStations(true);
     void heroDisplay.load(async()=>{
@@ -1569,6 +1583,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       cleanSeaScenery();
       refreshSites=false;
     }
+    syncVestiges(s);
     dt=Number.isFinite(dt)?clamp(dt,0,.08):0;elapsed+=dt;
     const p=presentation??s.player,h=worldHeight(s.seed,p.x,p.z),sailing=atSea(s);
     if(s!==owner||sailing)pending=undefined;
@@ -1657,6 +1672,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       cleanShoal();cleanSeaScenery();
       pierAsset?.dispose();
       cableStationAsset?.dispose();
+      vestigesAsset?.dispose();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
       disposeTree(stage);
       if(gardenModel){

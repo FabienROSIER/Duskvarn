@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.22 · Les vestiges du Rivage
+- Le linteau brisé, les pierres du cercle et les dalles utilisent des pièces Blender avec des textures de pierre fendue et de lichen. Les positions et la stèle originale restent inchangées.
+- La stèle et son passage dans le carnet restent accessibles si les nouveaux modèles ne chargent pas.
+
 ## 0.1.21 · Les stations du câble
 - Les stations haute et basse du Goulet Noir ont désormais un bâti, une poulie et une manivelle modélisés dans Blender, dans leur emprise d’origine.
 - Les pièces mobiles suivent le bac lorsqu’il se déplace. Le frein les arrête ; le mouvement réduit les laisse fixes. Les commandes et les stocks du câble restent inchangés.
