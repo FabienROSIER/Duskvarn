@@ -23,6 +23,7 @@ import type {makeQuay} from './quai-rivage-blender.ts';
 import {buildQuay,quayLayout} from './quai-rivage-modele.ts';
 import {naturalLedgeVisible} from './refuge-modele.ts';
 import type {makeHearth} from './foyer-blender.ts';
+import type {makeWall} from './mur-blender.ts';
 import type {makeCableStations} from './stations-blender.ts';
 import type {makeVestiges} from './vestiges-blender.ts';
 import {mergeVestiges,vestigePlacements} from './vestiges-modele.ts';
@@ -1095,10 +1096,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   bladeGhost.position.y=bladeHeight;
   ghosts.jardin.add(gardenGhost);ghosts.scierie.add(sawGhost,bladeGhost);
   ghosts.etabli.add(mesh(table,previewMat));
-  ghosts.mur.add(mesh(fencing,previewMat));
+  const wallGhost=mesh(fencing,previewMat);ghosts.mur.add(wallGhost);
   for(const p of covers)ghosts.toit.add(mesh(p,previewMat));
   for(const g of Object.values(ghosts)) {g.visible=false;g.renderOrder=5;preview.add(g);}
-  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,bench?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh}>();
+  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,bench?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
@@ -1228,6 +1229,23 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }).catch(()=>{/* Le foyer, la chaleur et le signal restent indépendants de son atlas. */})
       .finally(()=>{hearthLoading=false;});
   }
+  let wallModel:Awaited<ReturnType<typeof makeWall>>|undefined;
+  let wallWanted=false,wallLoading=false,wallAttempted=false;
+  canvas.dataset.mur='secours';
+  canvas.dataset.murPreview='aucun';
+  function preloadWall(retry=false){
+    wallWanted=true;
+    if(dead||wallModel||wallLoading||(wallAttempted&&!retry))return;
+    wallAttempted=wallLoading=true;
+    void import('./mur-blender.ts').then(async({makeWall})=>{
+      const asset=await makeWall(new URL('./assets/mur.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      wallModel=asset;shared.add(asset.panel.geometry);
+      wallGhost.geometry=asset.panel.geometry;
+      canvas.dataset.mur='blender';
+    }).catch(()=>{/* Le mur Rivage, ou à défaut le mur initial, reste en service. */})
+      .finally(()=>{wallLoading=false;});
+  }
   let quayModel:Awaited<ReturnType<typeof makeQuay>>|undefined;
   let quayAttempted=false,quayLoading=false;
   canvas.dataset.quaiRivage='secours';
@@ -1336,6 +1354,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     void loadDecor();
     if(refugeAttempted)preloadRefuge(true);
     if(hearthWanted)preloadHearth(true);
+    if(wallWanted)preloadWall(true);
     if(quayAttempted)preloadQuay(true);
     if(canotAttempted)preloadCanot(true);
     if(resourceAttempted)preloadResources(true);
@@ -1492,7 +1511,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
           preloadSawmill();
         }
         if(b.kind==='etabli'){o.bench=mesh(table,benchModel?.model.material);root.add(o.bench);preloadBench();}
-        if(b.kind==='mur')root.add(mesh(fencing));
+        if(b.kind==='mur'){
+          o.wall=mesh(wallModel?.panel.geometry??fencing,wallModel?.panel.material??masonry);
+          root.add(o.wall);preloadWall();
+        }
         if(b.kind==='toit'){o.roof=mesh(covers[1]);root.add(mesh(covers[0]),o.roof);}
         if(b.kind==='feu'){
           o.fire=mesh(flame,lampMat);
@@ -1534,6 +1556,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       const y=worldHeight(s.seed,b.x,b.z);
       o.root.position.set(b.x,y,b.z);o.root.rotation.y=b.kind==='mur'?-b.a:b.a;
       if(o.roof)o.roof.material=dist(s.player,b)<1.70&&s.cameraMode!=='construction'?roofVeil:masonry;
+      if(o.wall&&wallModel&&o.wall.geometry!==wallModel.panel.geometry){
+        o.wall.geometry=wallModel.panel.geometry;o.wall.material=wallModel.panel.material;
+      }
       if(o.hearth&&hearthModel&&o.hearth.geometry!==hearthModel.base.geometry){
         o.hearth.geometry=hearthModel.base.geometry;o.hearth.material=hearthModel.base.material;
       }
@@ -1590,6 +1615,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function syncGhost(s:State){
     const g=ghost;preview.visible=!!g;
+    if(g?.kind==='mur')preloadWall();
+    const wallPreview=g?.kind==='mur'?(wallModel?'blender':'secours'):'aucun';
+    if(canvas.dataset.murPreview!==wallPreview)canvas.dataset.murPreview=wallPreview;
     if(g?.kind==='feu')preloadHearth();
     const firePreview=g?.kind==='feu'?(hearthModel?'blender':'secours'):'aucun';
     if(canvas.dataset.foyerPreview!==firePreview)canvas.dataset.foyerPreview=firePreview;
@@ -1856,6 +1884,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(resourceAsset){
         for(const part of Object.values(resourceAsset.model.parts))shared.delete(part.geometry);
         resourceAsset.dispose();
+      }
+      if(wallModel){
+        shared.delete(wallModel.panel.geometry);
+        wallModel.dispose();
       }
       if(hearthModel){
         shared.delete(hearthModel.base.geometry);

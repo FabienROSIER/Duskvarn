@@ -44,6 +44,7 @@
 - Bac du Goulet Noir : caisse ajourée et pierres indépendantes texturées, poses, freinage et stock inchangés. Envoyer, freiner, recharger, reprendre et retirer une seule fois ont été rejoués dans Chromium. Le chargement attend l’accostage ; cinq mesures WebGL sans appel supplémentaire. Le nombre de pierres reste donné par le panneau lors de la réception.
 
 - Foyer construit : même anneau de neuf pierres et trois bûches, avec base Blender texturée dans l’aperçu et dans le jeu. La pose, l’extinction sous la pluie, le rallumage après la pose d’un toit au même endroit et la reprise ont été rejoués dans Chromium. La flamme et sa lumière restent indépendantes du maillage ; aucun appel WebGL ajouté.
+- Mur de bois : veinage, traverses et chanvre texturés sur le maillage Blender original ; les huit lames, les deux poteaux, la jonction et la paroi qui bloque le Fend-Sel gardent les mêmes cotes. Pose et rotation en série rejouées dans Chromium clavier et en tactile émulé.
 
 ## À améliorer
 
