@@ -14,7 +14,7 @@ export type Build='jardin'|'scierie'|'etabli'|'feu'|'mur'|'toit';
 export type Repere='refuge'|'treuil'|'stèle'|'camp';
 const reperes:Repere[]=['refuge','treuil','stèle','camp'];
 type Building=P&{id:string,kind:Build,a:number;improved?:true;batch?:{job:Job;start:number}};
-type Enemy=P&{a:number,phase:'traque'|'alerte'|'charge'|'fuite',hp:number,timer:number,spent:boolean};
+type Enemy=P&{a:number,phase:'traque'|'alerte'|'charge'|'fuite',hp:number,timer:number,spent:boolean,wallIntercepted?:true};
 type Result={ok:boolean,why:string};
 type Bag=Record<Resource,number>;
 export type Passage='large'|'chenal';
@@ -40,6 +40,7 @@ const VERSION=1, VOYAGE_VERSION=2, CABLE_VERSION=3, GENERATOR=WORLD_GENERATOR_VE
 const MATERIAL_LIMIT=1_000_000;
 export const INITIAL_TIME=498;
 export const WINCH_SECONDS=12;
+export const WALL_CHARGE_CONFIRMED='La palissade arrête la charge.';
 export const costs:Record<Build,Bag>={jardin:{bois:3,pierre:1,fibre:2,baies:0},scierie:{bois:6,pierre:4,fibre:2,baies:0},etabli:{bois:5,pierre:2,fibre:2,baies:0},feu:{bois:3,pierre:3,fibre:0,baies:0},mur:{bois:3,pierre:0,fibre:1,baies:0},toit:{bois:4,pierre:0,fibre:3,baies:0}};
 export const toolsCost:Bag={bois:2,pierre:2,fibre:1,baies:0};
 const resources=['bois','pierre','fibre','baies'] as const;
@@ -387,7 +388,7 @@ export function attack(s:State):Result{
   if(dist(e,s.player)>.7){const a=Math.atan2(e.x-s.player.x,e.z-s.player.z); if(Math.cos(a-s.player.a)<.12)return refused('Oriente-toi vers le Fend-Sel.');}
   e.hp-=s.atelier?.lame?34:s.axe?23:9;
   if(e.hp<=0){s.enemy=null;s.bag.fibre+=2;return accepted('Le Fend-Sel se brise : +2 fibres.');}
-  e.phase='fuite';e.timer=.65;e.spent=true;
+  e.phase='fuite';e.timer=.65;e.spent=true;delete e.wallIntercepted;
   return accepted('Fend-Sel repoussé.');
 }
 
@@ -423,8 +424,16 @@ function enemyStep(s:State,dt:number){
     if(e.timer<=0){e.phase='charge';e.timer=.67;}
   } else if(e.phase==='charge'){
     move(s,e,Math.sin(e.a)*dt*7.9,Math.cos(e.a)*dt*7.9);
-    if(!e.spent&&dist(e,s.player)<1.23&&!wallBetween(s,e,s.player)){s.player.hp-=20;e.spent=true;s.condition='Le choc te coupe le souffle.';}
-    if(e.timer<=0){e.phase='fuite';e.timer=1.35;}
+    if(!e.spent&&dist(e,s.player)<1.23){
+      if(wallBetween(s,e,s.player))e.wallIntercepted=true;
+      else{s.player.hp-=20;e.spent=true;delete e.wallIntercepted;s.condition='Le choc te coupe le souffle.';}
+    }
+    if(e.timer<=0){
+      // Confirmer seulement à la fin : la bête peut contourner le bout du mur et toucher ensuite.
+      if(e.wallIntercepted&&!e.spent)s.condition+=(s.condition?' ':'')+WALL_CHARGE_CONFIRMED;
+      delete e.wallIntercepted;
+      e.phase='fuite';e.timer=1.35;
+    }
   } else if(e.phase==='fuite'){
     if(d<4)move(s,e,-Math.sin(a)*dt*1.6,-Math.cos(a)*dt*1.6);
     if(e.timer<=0)e.phase='traque';
@@ -594,6 +603,7 @@ export function restore(raw:string):State|null{
     }
     const e=j.enemy as Enemy|null;
     if(e&&(!point(e)||!finite(e.hp,1,42)||!finite(e.a,-10,10)||!finite(e.timer,-1e9,5)||!['traque','alerte','charge','fuite'].includes(e.phase)||typeof e.spent!=='boolean'))return null;
+    if(e?.wallIntercepted!==undefined&&(e.wallIntercepted!==true||e.phase!=='charge'||e.spent))return null;
     const s=newWorld(j.seed);
     if(!applyDelta(s.nodes,j.delta))return null;
     const known=j.seen===undefined?[]:j.seen;

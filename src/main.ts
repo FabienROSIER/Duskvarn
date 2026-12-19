@@ -10,7 +10,7 @@ import {archipelagoSheet,mapSheet} from './carnet.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {manage,jobs,production,salvage,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,quayCargoReady,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
+import {WALL_CHARGE_CONFIRMED,manage,jobs,production,salvage,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,quayCargoReady,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const canvas=$<HTMLCanvasElement>('scene');
@@ -687,7 +687,11 @@ function frame(now:number){
         if(halt){watching=false;lag=0;feedback(halt.why);save();hud();break;}
       }
     }
-    if(s.condition){feedback(s.condition);sounds.play(s.condition.includes('aube')?'aube':s.condition.includes('caisse')?'caisse':'signal');s.condition='';}
+    if(s.condition){
+      feedback(s.condition);
+      if(s.condition!==WALL_CHARGE_CONFIRMED)sounds.play(s.condition.includes('aube')?'aube':s.condition.includes('caisse')?'caisse':'signal');
+      s.condition='';
+    }
     saveTime+=dt;if(saveTime>4){saveTime=0;save();}
   }
   const shelterAudio=warmth(s);
