@@ -19,9 +19,9 @@ test('après avoir lu la stèle sans hache, le cap indique la fabrication puis l
     await page.locator('#craft').tap();
     await page.locator('[data-recipe="axe"]').tap();
     await page.locator('#close-book').tap();
-    await expect(cap).toContainText('un canot t’attend au quai');
+    await expect(cap).toContainText('Canot au quai · cap sur le basalte du Goulet');
     expect((await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),key)).axe).toBe(true);
     await page.reload();await page.locator('#continue').tap();
-    await expect(cap).toContainText('un canot t’attend au quai');
+    await expect(cap).toContainText('Canot au quai · cap sur le basalte du Goulet');
   }finally{await ctx.close();}
 });

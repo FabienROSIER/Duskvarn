@@ -67,6 +67,8 @@
 
 - Cap après l’aube : après lecture de la stèle sans hache, l’objectif indique la recette manquante plutôt que la simple survie. La lecture, les conditions d’accès au canot et le format des sauvegardes restent inchangés.
 
+- Première traversée : le cap annonce la réserve de basalte avant le départ, sans épingler son emplacement. Au Goulet, les vitaux distinguent « Sous le vent » et « À couvert » ; le toit et le feu restent nécessaires à la halte de pluie.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.
