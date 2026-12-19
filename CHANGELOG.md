@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.20 · Le ponton du Goulet Noir
+- Le vieux débarcadère reçoit des madriers biseautés, deux longrines et six pieux modélisés dans Blender, dans les mêmes gabarits qu’avant.
+- L’atlas original donne au bois un grain lisible et des extrémités usées par la mer. Le ponton reste accessible pendant le chargement ou en cas d’échec du modèle ; les contrôles du canot ne changent pas.
+
 ## 0.1.19 · La scierie du rivage
 - Scierie modélisée dans Blender : traverse vert-de-gris, ligatures et lame en acier patiné. L’aperçu reprend la silhouette de l’ouvrage posé.
 - La lame tourne seulement pendant le débit, sauf en mouvement réduit. Les planches s’empilent sur leurs appuis, et la scierie reste utilisable même si le modèle ne charge pas.

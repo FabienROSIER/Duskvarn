@@ -13,6 +13,8 @@ import type {makeGarden} from './potager-blender.ts';
 import {gardenSoil} from './potager-modele.ts';
 import type {makeSawmill} from './scierie-blender.ts';
 import {bladeHeight,sawPose,sawStockY} from './scierie-modele.ts';
+import type {makePier,pierGeometry} from './ponton-blender.ts';
+import {boardTilt,pierLayout,types as pierSizes} from './ponton-modele.ts';
 import type {makeBlenderHero} from './heros-blender.ts';
 import type { State } from './world';
 
@@ -900,6 +902,33 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let shoalScene:T.Group|undefined,seaScenery:T.Group|undefined,shoreFox:T.Mesh|undefined;
   let shoalDetail:'silhouette'|'visite'|null=null;
   let cableRig:ReturnType<typeof makeCableRig>|undefined;
+  let pier: T.Mesh|undefined;
+  let pierAsset:Awaited<ReturnType<typeof makePier>>|undefined;
+  let buildPier:typeof pierGeometry|undefined;
+  let pierAttempted=false,pierLoading=false;
+  canvas.dataset.ponton='secours';
+  function preloadPier(retry=false){
+    if(dead||pierAsset||pierLoading||(pierAttempted&&!retry))return;
+    pierAttempted=pierLoading=true;
+    void import('./ponton-blender.ts').then(async({makePier,pierGeometry})=>{
+      const asset=await makePier(new URL('./assets/ponton-goulet.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      pierAsset=asset;buildPier=pierGeometry;
+    }).catch(()=>{/* Le ponton de secours et la navigation restent disponibles. */})
+      .finally(()=>{pierLoading=false;});
+  }
+  function applyPier(s:State){
+    if(!pier||!pierAsset||!buildPier||pier.material===pierAsset.model.PlankA.material)return;
+    try{
+      const dock=s.chart.docks.shoal,g=buildPier(pierAsset.model,dock);
+      pier.geometry.dispose();pier.geometry=g;pier.material=pierAsset.model.PlankA.material;
+      pier.position.set(dock.land.x,0,dock.land.z);
+      canvas.dataset.ponton='blender';
+    }catch(error){
+      pierAsset.dispose();pierAsset=undefined;buildPier=undefined;
+      console.warn('Ponton de secours conservé',error);
+    }
+  }
   function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;}}
   function cleanShoal(){
     if(shoalScene){
@@ -911,7 +940,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     shoalDetail=null;
   }
-  function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;}}
+  function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';}}
   function seaMarks(s:State){
     const c=new Clay(), glints=new Clay(), parts=loadedParts;
     const stone=s.chart.reef;
@@ -934,16 +963,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(i%4===0)glints.tri(surf(center+.015,1.01),surf(center+.091,1.014),surf(center+.022,1.035),0x6b9898);
     }
     const dock=s.chart.docks.shoal,tow=v3(dock.berth.x,.18,dock.berth.z),landing=dock.land;
-    for(const side of [-.65,.65]){
-      c.beam(v3(landing.x,.42,landing.z+side),v3(tow.x,.32,tow.z+side),.08,0x7d694b,cube);
-      for(let i=0;i<3;i++){
-        const d=(i+1)/4,x=mix(landing.x,tow.x,d),z=mix(landing.z,tow.z,d)+side;
-        c.beam(v3(x,-.18,z),v3(x,.47,z),.12,0x735640,cube);
-      }
-    }
-    for(let i=0;i<11;i++){
-      const d=(i+.5)/11; c.shape(cube, i%3?0x9e7954:0xb69267,mix(landing.x,tow.x,d),.42,mix(landing.z,tow.z,d),.57,.087,1.64,.015,0,.013);
-    }
+    const legacyPier=new Clay(),layout=pierLayout(dock);
+    for(const l of layout.stringers)legacyPier.beam(v3(...l.from),v3(...l.to),.08,0x7d694b,cube);
+    for(const l of layout.piles)legacyPier.beam(v3(...l.from),v3(...l.to),.12,0x735640,cube);
+    for(const [i,b] of layout.boards.entries())
+      legacyPier.shape(cube,i%3?0x9e7954:0xb69267,...b.at,...pierSizes[b.part],...boardTilt);
+    pier=sculpt(legacyPier);
     const bearing=dock.departHeading,sn=Math.sin(bearing),cs=Math.cos(bearing);
     // The amber pair sits to seaward, within the real berth envelope. Leave a visible opening for the skiff.
     for(const sign of [-1,1]){
@@ -978,7 +1003,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         glints.shape(acorn,0xd4ae7b,b.x,2.07,b.z,.30,.335,.30,0,.785,.02,0);
       }
     }
-    seaScenery=new T.Group();seaScenery.add(mesh(c.geometry()),mesh(glints.geometry(),lampMat));
+    seaScenery=new T.Group();seaScenery.add(mesh(c.geometry()),mesh(glints.geometry(),lampMat),pier);
     shoreFox=mesh(foliage.rocks);seaScenery.add(shoreFox);
     shoreFox.position.set(s.shoal.reserve.x,worldHeight(s.seed,s.shoal.reserve.x,s.shoal.reserve.z),s.shoal.reserve.z);
     stage.add(seaScenery);
@@ -992,6 +1017,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       shoalScene.position.set(x,0,z);stage.add(shoalScene);shoalDetail=detail;
     }
     if(!seaScenery)seaMarks(s);
+    if(detail==='visite')preloadPier();
+    applyPier(s);
     if(shoreFox)shoreFox.visible=s.shoal.reserve.left>0&&detail==='visite';
     if(detail==='visite'){
       if(!cableRig){cableRig=makeCableRig(worldCableRoute(s),shoalModels.basket);stage.add(cableRig.root);}
@@ -1141,6 +1168,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(benchWanted)preloadBench(true);
     if(gardenWanted)preloadGarden(true);
     if(sawmillWanted)preloadSawmill(true);
+    if(pierAttempted)preloadPier(true);
     void heroDisplay.load(async()=>{
       const {makeBlenderHero}=await import('./heros-blender.ts');
       const asset=new URL('./assets/naufrage.glb',import.meta.url).href;
@@ -1603,6 +1631,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       fend?.dispose();
       benchModel?.dispose();
       cleanShoal();cleanSeaScenery();
+      pierAsset?.dispose();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
       disposeTree(stage);
       if(gardenModel){
