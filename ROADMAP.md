@@ -61,6 +61,8 @@
 - Collisions du refuge et des palissades : la roche arrête la marche, la charge et les coups ; l’ouverture et le surplomb restent praticables. Palissades bloquantes dans les trois orientations de référence, y compris au montant ; les anciens carnets au milieu d’un solide peuvent en ressortir.
 - Collisions des vestiges et du mobilier : les piliers et la stèle bloquent sans fermer l’arche ni empêcher la lecture ; l’établi et la scierie restent contournables et utilisables de près. Sauvegardes anciennes, angles de pose et secours sans GLB vérifiés.
 
+- Carnet du Goulet : mémorisation de la réserve dès la première approche, indépendante du stock ou de la pose du câble. Aucune découverte imposée aux anciens carnets.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.

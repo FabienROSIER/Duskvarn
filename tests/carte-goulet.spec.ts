@@ -17,3 +17,32 @@ for(const [width,height] of [[320,568],[844,390]])test('carte du Goulet, positio
   await map.locator('#map-close').tap();await expect(map).toBeHidden();await expect(page.locator('#map-open')).toBeFocused();
   await ctx.close();
 });
+
+test('un trajet au pouce inscrit le basalte dans le carnet, sans récolte et après reprise',async({browser},info)=>{
+  const ctx=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:320,height:568}});
+  try{
+    const p=await ctx.newPage(),s=newWorld(42);
+    s.axe=s.dawn=s.visits.ruins=s.shoalVisited=true;s.t=1040;s.region='shoal';s.nav={mode:'moored',version:1,dock:'shoal'};
+    Object.assign(s.player,{x:s.shoal.reserve.x-5,z:s.shoal.reserve.z,a:Math.PI/2});
+    const key='duskvarn-v1-1';
+    await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+    await p.goto('/');await p.locator('#continue').tap();
+    const legend=p.locator('#map-legend');
+    await p.locator('#map-open').tap();await expect(legend).not.toContainText('Réserve de basalte');
+    await p.locator('#map-close').tap();
+    const box=(await p.locator('#joystick').boundingBox())!, x=box.x+box.width/2,y=box.y+box.height/2;
+    const touch=await ctx.newCDPSession(p);
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
+    await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+Math.min(31,box.width*.36),y,id:1}]});
+    try{
+      await expect(p.locator('#hint')).toContainText('Réserve haute · à portée');
+    }finally{await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+    await p.locator('#map-open').tap();
+    await expect(legend).toContainText('Réserve de basalte');
+    await p.screenshot({path:info.outputPath('basalte-repere.png')});
+    await p.reload();await p.locator('#continue').tap();await p.locator('#map-open').tap();
+    await expect(legend).toContainText('Réserve de basalte');
+    const saved=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)!),key);
+    expect(saved.voyage.reserveSeen).toBe(true);expect(saved.voyage.delta).toEqual({});expect(saved.bag.pierre).toBe(0);
+  }finally{await ctx.close();}
+});

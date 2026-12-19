@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.39 · Le basalte repéré
+- Le carnet du Goulet noir retient la réserve de basalte dès qu’on arrive à portée sur le plateau, sans imposer de la récolter. Le repère reste après une reprise ou un retour au premier rivage. Il n’apparaît pas au débarquement.
+
 ## 0.1.38 · Entendre la différence
 - Un vrai coup sur la carapace claque ; un vrai choc reçu résonne plus sourdement, sans rejouer le signal d’esquive. Un coup dans le vide garde son souffle et une charge bloquée ne déclenche pas de son d’impact.
 - Les nouveaux sons sont des effets, désactivables dans le mix existant. Aucun changement de dégâts, de collision ou de sauvegarde.

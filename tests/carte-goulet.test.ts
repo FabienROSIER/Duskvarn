@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as carnet from '../src/carnet.ts';
-import {newWorld,islandToWorld,islandRadius,islandHeight,act} from '../src/world.ts';
+import {newWorld,islandToWorld,islandRadius,islandHeight,act,discover,serialize,restore} from '../src/world.ts';
 
 function landing(seed:number){
   const s=newWorld(seed);s.axe=true;s.dawn=true;s.visits.ruins=true;s.shoalVisited=true;s.region='shoal';s.nav={mode:'moored',version:1,dock:'shoal'};Object.assign(s.player,s.shoal.landing);return s;
@@ -36,4 +36,21 @@ test('la réserve sur le papier se fie au stock réel et non à sa description c
   const s=landing(42);s.shoal.reserve={...s.shoal.reserve,left:0};
   assert.ok(!carnet.shoalSheet(s)!.marks.some(m=>m.id==='basalte'));
   s.shoal.nodes[0].left=2;assert.ok(carnet.shoalSheet(s)!.marks.some(m=>m.id==='basalte'));
+});
+
+test('le carnet retient une réserve approchée sans qu’il soit nécessaire de récolter',()=>{
+  for(const seed of [0,42,317]){
+    const s=landing(seed);
+    discover(s);
+    assert.ok(!carnet.shoalSheet(s)!.marks.some(m=>m.id==='basalte'),'pas visible du ponton');
+    Object.assign(s.player,{x:s.shoal.reserve.x,z:s.shoal.reserve.z});
+    discover(s);
+    assert.ok(carnet.shoalSheet(s)!.marks.some(m=>m.id==='basalte'));
+    assert.equal(s.shoal.reserve.left,4);
+    s.region='home';s.nav={mode:'moored',version:1,dock:'home'};Object.assign(s.player,s.rack);
+    const reloaded=restore(serialize(s))!;
+    assert.ok(reloaded);
+    assert.ok(carnet.shoalSheet(reloaded)!.marks.some(m=>m.id==='basalte'));
+    assert.equal(reloaded.shoal.reserve.left,4);
+  }
 });
