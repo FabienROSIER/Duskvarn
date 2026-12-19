@@ -1,8 +1,8 @@
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,restore,serialize,place,choose,warmth,type State} from '../src/world.ts';
 const key='duskvarn-v1-1',asset='**/abri-*.glb';
-async function resume(p:Page,s:State,tap=false){
-  await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+async function resume(p:Page,s:State|string,tap=false){
+  await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:typeof s==='string'?s:serialize(s)});
   await p.goto('/');
   const button=p.locator('#continue');await (tap?button.tap():button.click());
 }
@@ -132,10 +132,13 @@ test('un ancien carnet au refuge conserve la voile gratuite même à côté d’
   Object.assign(old.player,{x:old.shelter.x,z:old.shelter.z-2.65,a:0});
   expect(place(old,'toit',{x:old.shelter.x+2.6,z:old.shelter.z},0).ok).toBe(true);
   expect(place(old,'feu',{x:old.shelter.x+.22,z:old.shelter.z+.54},0).ok).toBe(true);
-  const legacy=serialize(old); // Exact format .30 : aucun nouveau champ de provenance.
-  const keyOnly=JSON.parse(legacy);
+  // Le moteur actuel trace les toits achetés ; un carnet .30 ne le faisait pas.
+  expect(old.buildings[1].roofPaid).toBe(true);
+  const keyOnly=JSON.parse(serialize(old));
+  delete keyOnly.buildings[1].roofPaid;
+  const legacy=JSON.stringify(keyOnly);
   expect(keyOnly.buildings.map((item:any)=>Object.keys(item))).toEqual(Array(3).fill(['id','kind','x','z','a']));
-  await resume(page,old);
+  await resume(page,legacy);
   const v=page.locator('canvas');
   await expect(v).toHaveAttribute('data-toit-rendus','1|1',{timeout:14000});
   await expect(v).toHaveAttribute('data-toit-premier','rivage');
@@ -144,5 +147,5 @@ test('un ancien carnet au refuge conserve la voile gratuite même à côté d’
   await page.reload();await page.locator('#continue').click();
   await expect(v).toHaveAttribute('data-toit-rendus','1|1',{timeout:14000});
   await expect(v).toHaveAttribute('data-toit-premier','rivage');
-  expect((await read(page)).buildings).toEqual(old.buildings);
+  expect((await read(page)).buildings).toEqual(keyOnly.buildings);
 });
