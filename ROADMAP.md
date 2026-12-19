@@ -52,6 +52,8 @@
 
 - Protection lisible : la confirmation d’une charge interceptée par la palissade la distingue d’une esquive réussie. Le message attend la fin de la charge ; la reprise du carnet et le comportement de la créature ont été contrôlés.
 
+- Halte du Goulet sous la pluie : à partir du crépuscule, le bouton d’attente d’un camp équipé s’arrête à la fin de la pluie sans attendre l’aube. La reprise du contrôle et l’interface 320 × 568 ont été rejouées en Chromium. Cette halte favorise un avant-poste, sans suffire à justifier un retour pour tous les joueurs.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.

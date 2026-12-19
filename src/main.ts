@@ -2,7 +2,7 @@ import {download,gameTime,ids,saveKey,setupCarnets} from './carnets-accueil.ts';
 import './style.css';
 import {sampleMotion,type MotionPose} from './presentation.ts';
 import {shapeTouchStick} from './touch-stick.ts';
-import {WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop} from './veille.ts';
+import {RAIN_WATCH_LABEL,WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop,type WatchMode} from './veille.ts';
 import {firstChoiceShelterId} from './toit-modele.ts';
 import {bearing,screenOctant} from './hud-directions.ts';
 import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
@@ -20,7 +20,7 @@ const book=$<HTMLDialogElement>('workshop');
 const intro=$('intro'), openingView=$('opening-view'), menu=$('pause-panel'),choices=$('choice-panel'),construction=$('build-panel');
 const map=$('map-panel'), mapButton=$('map-open'), mapClose=$('map-close');
 const watchButton=$<HTMLButtonElement>('watch');
-let watching=false;
+let watching:WatchMode|null=null;
 const mapSvg=document.querySelector<SVGElement>('#map-svg')!,mapPaper=map.querySelector('.chart-sheet')!;
 const mapView=document.createElement('button');
 mapView.id='map-view';mapView.type='button';mapView.className='quiet chart-switch';mapView.hidden=true;
@@ -116,13 +116,13 @@ function save(visible=false){
 function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
 function lockControls(){stopMovement();tick=0;lag=0;previousMotion=undefined;}
 function begin(w:State){
-  watching=false;
+  watching=null;
   s=w;started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;cancelBuild();
   document.body.classList.add('in-game');lockControls();hud();save();
 }
 function pause(){
   if(!started||!choices.hidden||!map.hidden)return;
-  watching=false;
+  watching=null;
   menu.hidden=!menu.hidden;lockControls();
   if(!menu.hidden){save();$('resume').focus();}
   else $('pause').focus();
@@ -186,7 +186,7 @@ function modelStatus(){
   $('retry-models').hidden=rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||bench==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender');
 }
 function outcome(r:{ok:boolean,why:string},tone:Parameters<typeof sounds.play>[0]='outil'){
-  watching=false;
+  watching=null;
   feedback(r.why,r.ok);sounds.play(r.ok?tone:'erreur');if(r.ok)save();hud();
 }
 function action(){
@@ -260,7 +260,7 @@ function drawMap(atlasWanted:boolean){
 }
 function openMap(){
   if(blocked())return;
-  watching=false;
+  watching=null;
   if(mode)cancelBuild();
   drawMap(atSea(s)||s.region==='shoal');
   map.hidden=false;lockControls();save();mapClose.focus();hud();
@@ -289,7 +289,7 @@ function renderGhost(){
 }
 function prepareBuild(){
   if(blocked()||atSea(s))return;
-  watching=false;
+  watching=null;
   if(mode){cancelBuild();hud();return;}
   mode='feu';placement=null;angle=0;construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
 }
@@ -318,9 +318,11 @@ function labelPoint(p:P,reach=2.65){
 }
 function hud(){
   $('objective').textContent=objective(s);
-  watchButton.hidden=blocked()||!!mode||(!watching&&!watchAvailability(s).ok);
-  const watchText=watching?'Interrompre la veille (×'+WATCH_MULTIPLIER+')':'Veiller près du feu';
-  if(watchButton.textContent!==watchText){watchButton.setAttribute('aria-pressed',String(watching));watchButton.textContent=watchText;}
+  const availability=!blocked()&&!mode?watchAvailability(s):null;
+  watchButton.hidden=!availability||(!watching&&!availability.ok);
+  const watchText=watching==='pluie'?'Interrompre l’attente (×'+WATCH_MULTIPLIER+')':watching?'Interrompre la veille (×'+WATCH_MULTIPLIER+')':
+    availability?.ok&&availability.mode==='pluie'?RAIN_WATCH_LABEL:'Veiller près du feu';
+  if(watchButton.textContent!==watchText){watchButton.setAttribute('aria-pressed',String(!!watching));watchButton.textContent=watchText;}
   bearing($('time'),gameTime(s.t)+' · '+(isNight(s.t)?'Nuit':isDarkening(s.t)?'Crépuscule':'Jour')+(isWet(s.t)?' · Pluie':'')+' · N',screenOctant(0,-1,azimuth));
   const cover=warmth(s);
   $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered?' · À couvert':'');
@@ -533,16 +535,17 @@ function selectTab(i:number){
 tabs.forEach((tab,i)=>tab.onclick=()=>selectTab(i));
 function openBook(){
   if(blocked()||atSea(s))return;
-  watching=false;lockControls();cancelBuild();hud();selectTab(category);book.showModal();
+  watching=null;lockControls();cancelBuild();hud();selectTab(category);book.showModal();
 }
 $('close-book').onclick=()=>book.close();
 $('craft').onclick=openBook;
 function toggleWatch(){
   if(blocked()||mode||atSea(s))return;
-  if(watching){watching=false;lag=0;feedback('Veille interrompue.');hud();return;}
+  if(watching){const rain=watching==='pluie';watching=null;lag=0;feedback(rain?'Attente interrompue.':'Veille interrompue.');hud();return;}
   const can=watchAvailability(s);
   if(!can.ok){feedback(can.why,false);return;}
-  stopMovement();lag=0;watching=true;feedback('Tu veilles près du feu. La veille s’arrête si quelque chose change.');hud();
+  stopMovement();lag=0;watching=can.mode;
+  feedback(watching==='pluie'?'Tu attends la fin de la pluie près du feu.':'Tu veilles près du feu. La veille s’arrête si quelque chose change.');hud();
 }
 watchButton.addEventListener('click',toggleWatch);
 function setPassage(course:'large'|'chenal'){
@@ -645,7 +648,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',stopMovement);
 window.addEventListener('pagehide',()=>save());
-document.addEventListener('visibilitychange',()=>{watching=false;lockControls();if(document.hidden)save();});
+document.addEventListener('visibilitychange',()=>{watching=null;lockControls();if(document.hidden)save();});
 
 setOutline();
 try{scene=makeRenderer(canvas);}catch{
@@ -670,8 +673,8 @@ function frame(now:number){
     const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('q')||keys.has('arrowleft')?1:0)+joy.x;
     const z=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('z')||keys.has('arrowup')?1:0)+joy.z;
     const sin=Math.sin(azimuth),cos=Math.cos(azimuth);
-    if(watching&&watchStop(s,undefined,{move:Math.hypot(x,z)>.1})){
-      watching=false;lag=0;hud();
+    if(watching&&watchStop(s,undefined,{move:Math.hypot(x,z)>.1,mode:watching})){
+      watching=null;lag=0;hud();
     }
     lag+=dt*(watching?WATCH_MULTIPLIER:1);
     while(lag>=SIM_DT){
@@ -683,8 +686,8 @@ function frame(now:number){
         sounds.play('cable-arrivee');save();
       }
       if(watching){
-        const halt=watchStop(s,pre);
-        if(halt){watching=false;lag=0;feedback(halt.why);save();hud();break;}
+        const halt=watchStop(s,pre,{mode:watching});
+        if(halt){watching=null;lag=0;feedback(halt.why);save();hud();break;}
       }
     }
     if(s.condition){

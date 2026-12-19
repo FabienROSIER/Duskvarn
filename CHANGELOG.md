@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.34 · Une halte au sec
+- Au Goulet Noir, pendant la pluie, une halte sous un vrai toit près d’un feu permet d’attendre le premier instant sec, à partir du crépuscule. La chaleur remonte comme pendant la veille, sans nouvel abri ni effet sur le vent.
+- L’attente s’interrompt à la perte de protection, sur mouvement ou en quittant l’écran. La veille ordinaire ne change pas.
+
 ## 0.1.33 · La palissade tient
 - Le jeu confirme la protection lorsqu’une palissade a arrêté une charge du Fend-Sel qui t’aurait touché. Un simple raté ou une charge qui finit par toucher ne déclenche pas cette confirmation.
 - Le texte n’ajoute pas de son d’alerte et ne modifie ni les dégâts, ni la trajectoire, ni les règles de la palissade.
