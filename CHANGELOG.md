@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.29 · Le mur de bois
+- Veinage, traverses et ligatures de chanvre ont leur propre atlas Blender. Du fantôme au mur posé, les huit lames, deux poteaux et leurs appuis gardent leurs cotes.
+- La pose liée, la rotation et la sauvegarde restent utilisables même sans le GLB. La paroi conserve ses collisions et sa fonction défensive.
+
 ## 0.1.28 · Le foyer
 - Neuf pierres, trois bûches et un lit de cendres texturés dans Blender remplacent la base du foyer, pour l’aperçu comme une fois posé.
 - La flamme et sa lumière restent indépendantes : sous la pluie, un foyer non protégé s’éteint comme avant et se rallume à couvert. La chaleur et la sauvegarde ne changent pas.

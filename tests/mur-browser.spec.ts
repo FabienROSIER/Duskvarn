@@ -1,0 +1,98 @@
+import {expect,test,type Page} from '@playwright/test';
+import {newWorld,restore,serialize,dist} from '../src/world.ts';
+const key='duskvarn-v1-1',asset='**/mur-*.glb';
+// La partie complète, depuis une graine vide et la récolte, est également jouée séparément.
+// Cette fixture accélère uniquement l’essai de refus/retry ; les poses passent toutes par les contrôles.
+async function prepared(p:Page,preset='jour',seed=118){
+  const s=newWorld(seed);
+  Object.assign(s.player,{x:-8.92,z:14.50,a:0,temp:95});
+  s.bag={bois:8,pierre:0,fibre:2,baies:0};s.t=preset==='jour'?519:709;s.dawn=false;
+  await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+  await p.goto('/');
+  return s;
+}
+async function read(p:Page){return restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;}
+
+test('pose clavier en mode Lié, repli sur Rivage puis retry du panneau après reprise',async({page},info)=>{
+  // La capture PC, le retry et une navigation complète s'exécutent tous sous SwiftShader.
+  test.setTimeout(85000);
+  await page.setViewportSize({width:1280,height:720});
+  let requests=0;
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route(asset,r=>{requests++;return r.abort();});
+  await prepared(page);
+  await page.locator('#continue').click();
+  const view=page.locator('canvas');
+  await expect(view).toHaveAttribute('data-rivage','blender');
+  expect(requests).toBe(0);
+  await page.keyboard.press('b');
+  await page.locator('[data-build="mur"]').click();
+  await expect(view).toHaveAttribute('data-mur-preview','secours');
+  await expect.poll(()=>requests).toBe(1);
+  await page.keyboard.press('r');
+  await page.keyboard.press('e');
+  const s1=await read(page);
+  expect(s1.buildings).toMatchObject([{kind:'mur',x:-9,z:17,a:Math.PI/4}]);
+  await page.keyboard.press('e');
+  const saved=await read(page);
+  expect(saved.buildings).toHaveLength(2);
+  expect(saved.buildings[1].a).toBe(Math.PI/4);
+  expect(dist(saved.buildings[0],saved.buildings[1])).toBeCloseTo(2.6,10);
+  expect(saved.bag).toEqual({bois:2,pierre:0,fibre:0,baies:0});
+  await page.keyboard.press('Escape');
+  await expect(view).toHaveAttribute('data-mur-preview','aucun');
+  await page.screenshot({path:info.outputPath('mur-deux-panneaux-secours-pc.png')});
+  await page.locator('#pause').click();
+  await expect(page.locator('#models-status')).toContainText('Mur · secours');
+  const paused=await read(page);
+  await page.unroute(asset);
+  await page.locator('#retry-models').click();
+  await expect(view).toHaveAttribute('data-mur','blender');
+  await expect(page.locator('#models-status')).toContainText('Mur · Blender');
+  expect(serialize(await read(page))).toBe(serialize(paused));
+  await page.locator('#resume').click();
+  await page.screenshot({path:info.outputPath('mur-deux-panneaux-blender-pc.png')});
+  await page.reload();await page.locator('#continue').click();
+  await expect(view).toHaveAttribute('data-mur','blender');
+  expect((await read(page)).buildings).toEqual(saved.buildings);
+  expect(errors).toEqual([]);
+});
+
+test('en tactile portrait le vrai fantôme conserve la rotation et l’extension pendant un chargement tardif',async({browser},info)=>{
+  test.setTimeout(50000);
+  const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  try{
+    const p=await c.newPage(),error:string[]=[];p.on('pageerror',e=>error.push(e.message));
+    let arrived=0,release!:()=>void;
+    const gate=new Promise<void>(r=>{release=r;});
+    await p.route(asset,async r=>{arrived++;await gate;await r.continue();});
+    await prepared(p);
+    await p.locator('#continue').tap();
+    const view=p.locator('canvas');
+    await expect(view).toHaveAttribute('data-rivage','blender');
+    expect(arrived).toBe(0);
+    await p.locator('#build').tap();
+    await p.locator('[data-build="mur"]').tap();
+    await p.locator('#rotate').tap();
+    await expect(view).toHaveAttribute('data-mur-preview','secours');
+    await expect.poll(()=>arrived).toBe(1);
+    await p.locator('#place').tap();
+    const first=await read(p);
+    expect(first.buildings).toMatchObject([{kind:'mur',x:-9,z:17,a:Math.PI/4}]);
+    release();
+    await expect(view).toHaveAttribute('data-mur-preview','blender');
+    const before=(await read(p)).buildings;
+    expect(before).toEqual(first.buildings);
+    await p.screenshot({path:info.outputPath('mur-portrait-premier-et-extension.png')});
+    await p.locator('#place').tap();
+    const joined=await read(p);
+    expect(joined.buildings).toHaveLength(2);
+    expect(joined.buildings[1].a).toBe(Math.PI/4);
+    expect(dist(joined.buildings[0],joined.buildings[1])).toBeCloseTo(2.6,10);
+    await p.locator('#cancel-build').tap();
+    await expect(view).toHaveAttribute('data-mur-preview','aucun');
+    expect(arrived).toBe(1);
+    expect(error).toEqual([]);
+    await p.screenshot({path:info.outputPath('mur-portrait-deux-panneaux.png')});
+  }finally{await c.close();}
+});
