@@ -1,0 +1,94 @@
+import {expect,test,type Page,type Locator} from '@playwright/test';
+import {assemble,canPlace,newWorld,restore,serialize} from '../src/world.ts';
+
+test.describe.configure({timeout:70_000});
+
+const SAVE='duskvarn-v1-1';
+const panel=(p:Page)=>p.locator('#build-panel');
+const help=(p:Page)=>p.locator('#build-help');
+async function boot(p:Page){
+  const s=newWorld(42);s.t=535;
+  Object.assign(s.bag,{bois:26,pierre:20,fibre:16,baies:4});
+  for(const id of ['axe','corde','planche'])expect(assemble(s,id).ok).toBe(true);
+  const a=Array.from({length:16},(_,i)=>i*Math.PI/8).find(a=>{
+    const point={x:Math.round(s.player.x+Math.sin(a)*2.8),z:Math.round(s.player.z+Math.cos(a)*2.8)};
+    return Math.hypot(s.player.x-point.x,s.player.z-point.z)<3.45&&canPlace(s,'etabli',point).ok;
+  });
+  expect(a).toBeDefined();s.player.a=a!;
+  await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key:SAVE,raw:serialize(s)});
+  await p.goto('/');await p.locator('#continue').click();
+}
+async function nonOverlapping(a:Locator,b:Locator){
+  const x=(await a.boundingBox())!,y=(await b.boundingBox())!;
+  expect(Math.min(x.x+x.width,y.x+y.width)-Math.max(x.x,y.x)<=0||
+    Math.min(x.y+x.height,y.y+y.height)-Math.max(x.y,y.y)<=0).toBe(true);
+}
+
+test('portrait : la fiche présente la fonction de l’établi, puis le pic se fabrique vraiment',async({browser},info)=>{
+  const ctx=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:320,height:568}});
+  const p=await ctx.newPage(),errors:string[]=[];p.on('pageerror',err=>errors.push(err.message));
+  try{
+    await boot(p);await expect(help(p)).toBeHidden();
+    await p.locator('#build').tap();await p.locator('[data-build=etabli]').tap();
+    await expect(p.locator('canvas')).toHaveAttribute('data-bench-preview','blender');
+    await p.screenshot({path:info.outputPath('etabli-portrait.png')});
+    await expect(help(p).locator('strong')).toHaveText('Établi',{timeout:2000});
+    await expect(help(p)).toContainText('pic');
+    await expect(help(p)).toContainText('Fabriquer → Établi');
+    await nonOverlapping(help(p),p.locator('#joystick'));
+    await nonOverlapping(help(p),p.locator('#place'));
+    const rect=(await panel(p).boundingBox())!;
+    expect(rect.y).toBeGreaterThan(270);expect(rect.x+rect.width).toBeLessThan(320);
+    // In this fixture, the build target in front of the player is still a usable part of the canvas.
+    expect(await p.evaluate(()=>document.elementFromPoint(161,263)?.id)).toBe('scene');
+    await p.touchscreen.tap(161,263);
+    await expect(p.locator('#build-placement-status')).toContainText('Pose possible');
+    await p.locator('#place').tap();await expect(panel(p)).toBeHidden();
+    await p.locator('#craft').tap();
+    await expect(p.locator('#station')).toHaveText('Établi accessible');
+    await p.getByRole('button',{name:'Établi',exact:true}).tap();
+    await p.locator('[data-recipe=pic]').tap();
+    const save=restore(await p.evaluate(k=>localStorage.getItem(k)!,SAVE))!;
+    expect(save.atelier?.pic).toBe(true);expect(save.buildings.filter(b=>b.kind==='etabli')).toHaveLength(1);
+    expect(errors).toEqual([]);
+  }finally{await ctx.close();}
+});
+
+test('paysage : les aides de production désignent le bon onglet et la récupération',async({browser},info)=>{
+  const ctx=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:844,height:390}});
+  const p=await ctx.newPage();
+  try{
+    await boot(p);await p.locator('#build').tap();await p.locator('[data-build=jardin]').tap();
+    await p.screenshot({path:info.outputPath('potager-paysage.png')});
+    await expect(help(p).locator('strong')).toHaveText('Potager',{timeout:2000});
+    await expect(help(p)).toContainText('baies');
+    await expect(help(p)).toContainText('lin');
+    await expect(help(p)).toContainText('Fabriquer → Camp');
+    await expect(help(p)).toContainText(/récolter/i);
+    await p.locator('[data-build=scierie]').tap();await expect(help(p).locator('strong')).toHaveText('Scierie');
+    await expect(help(p)).toContainText('planches');await expect(help(p)).toContainText('Fabriquer → Camp');
+    await expect(help(p)).toContainText(/récupérer/i);
+    await nonOverlapping(help(p),p.locator('#joystick'));await nonOverlapping(help(p),p.locator('#place'));
+    await nonOverlapping(help(p),p.locator('#rotate'));
+    await p.locator('#cancel-build').tap();await expect(help(p)).toBeHidden();
+    await expect(p.locator('#craft')).toBeVisible();
+  }finally{await ctx.close();}
+});
+
+test('bureau : le foyer, le mur et le toit décrivent leur usage sans toucher au stock',async({page},info)=>{
+  await boot(page);await page.keyboard.press('b');
+  await pClickAndCheck('feu','Foyer',/réchauffe.*sous un toit/i);
+  await pClickAndCheck('mur','Mur',/charge.*derrière/i);
+  await pClickAndCheck('toit','Toit',/pluie.*au-dessus/i);
+  await page.screenshot({path:info.outputPath('toit-pc.png')});
+  await page.keyboard.press('Escape');await expect(help(page)).toBeHidden();
+  await page.locator('#pause').click();
+  const saved=restore(await page.evaluate(k=>localStorage.getItem(k)!,SAVE))!;
+  expect(saved.buildings).toHaveLength(0);expect(saved.bag.bois).toBe(22);
+  async function pClickAndCheck(key:string,name:string,copy:RegExp){
+    const button=page.locator(`[data-build=${key}]`);
+    await button.focus();await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-pressed','true');
+    await expect(help(page).locator('strong')).toHaveText(name,{timeout:2000});await expect(help(page)).toContainText(copy);
+  }
+});

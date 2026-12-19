@@ -76,6 +76,16 @@ h1, h2, .choice strong { font-family: Georgia, "Times New Roman", serif; font-we
 .blueprints { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; margin-bottom: 5px }
 .blueprints button { padding: 3px; white-space: normal }
 .blueprints button[aria-pressed=true], .blueprints button.selected { background: #485e50; border-color: var(--light); color: #fff3cc }
+.build-help {
+  margin: 4px 0 5px; padding: 5px 6px 5px 8px; border-left: 2px solid #caac68;
+  border-radius: 0 4px 4px 0; background: #294243; color: #ecede2; font-size: .9rem; line-height: 1.24;
+}
+.build-help strong { color: #ffdda0; }
+.build-help strong::after { content: ' ·'; }
+.build-placement-status {
+  min-height: 1.18em; margin: 0 1px 5px; color: #ffd1b6; font-size: .79rem; line-height: 1.18;
+}
+.build-placement-status[data-valid=true] { color: #d3ebcc; }
 .placement button { flex: 1 }
 body:has(#build-panel:not([hidden])) #tools .action { visibility: hidden }
 body:has(#build-panel:not([hidden])) .messages { bottom: calc(var(--edge-bottom) + 170px) }
@@ -211,15 +221,50 @@ input[type=number], select { min-height: 44px; border: 1px solid var(--line); bo
 .world-marker { position: fixed; top: 0; left: 0; z-index: 1; pointer-events: none; width: 16px; height: 18px; text-align:center; font-size: 15px; line-height: 18px; color: #ffe3a2; text-shadow: 0 1px 3px #102e33, 0 0 5px #102e33; }
 .world-marker.cargo-guide { width:52px; height:18px; font-size:.72rem; font-weight:700; line-height:16px; border:1px solid #cfbc8c9c; border-radius:4px; background:#15282bee; text-shadow:none; }
 
-.chart-sheet{width:min(390px,calc(100vw - 20px));max-height:calc(100dvh - 16px);overflow:auto;padding:12px 16px;background:#1a3033;color:#f6e5bb}.chart-sheet h2{margin:0}.chart-sheet svg{display:block;width:min(100%,calc(36dvh + 30px));margin:7px auto;background:#21414a;border-radius:6px;border:1px solid #47716d;max-height:59dvh}.chart-note,#map-legend{font-size:.77rem;line-height:1.28;margin:5px 0}.chart-sheet text{font-family:system-ui,sans-serif;paint-order:stroke;stroke:#172f35;stroke-width:1.7px;stroke-linejoin:round}.chart-sheet .coast{fill:#637742;stroke:#d9bd86;stroke-width:1.2}.chart-sheet .contour{fill:none;stroke:#a8ad75;stroke-width:.4;stroke-opacity:.55}.chart-sheet .pin{fill:#efd594;stroke:#203a3a;stroke-width:.8}.chart-sheet .me{fill:none;stroke:#ffd27c;stroke-width:1.55}.cameras #map-open{background:#294b4b;color:#ffe1a1}@media (max-width:589px) and (min-height:451px){.cameras #map-open{grid-column:span 2;width:88px;border-left:0}}
-.chart-sheet.chart-archipelago{width:min(476px,calc(100vw - 24px))}
-.chart-archipelago svg{width:min(100%,calc(84dvh + 12px));max-height:57dvh}
-.chart-sheet .chart-switch{min-height:44px;margin:3px 0 0;padding:4px 10px;border:1px solid #56746f;color:#ffe1a1;font-size:.81rem}
-.chart-sheet .coast[data-island='shoal']{fill:#536165;stroke:#cbb58e}
-.chart-sheet .chart-reef{fill:#324752;stroke:#94a696;stroke-width:.85}
-.chart-sheet .chart-route{fill:none;stroke:#ffd27c;stroke-width:1.45;stroke-dasharray:3.3 2.65;stroke-linecap:round;stroke-linejoin:round}
-.chart-sheet .chart-route[data-passage='chenal']{stroke:#ace4d4}
-.chart-sheet .chart-shore-label{font-size:8.3px;fill:#fff0cd;font-weight:650}
+.cameras #map-open{background:#294b4b;color:#ffe1a1}
+@media (max-width:589px) and (min-height:451px){.cameras #map-open{grid-column:span 2;width:88px;border-left:0}}
+.chart-sheet{width:min(100%,470px);padding:11px 13px 13px;border-color:#95a79c;border-top-color:#efbb6c;background:#193336;color:#f6e5bb}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.chart-sheet .chart-eyebrow{margin:0;color:#dec28b!important;text-transform:uppercase;letter-spacing:.13em;font-size:.62rem;font-weight:650!important}
+.chart-sheet h2{margin:2px 0 0;font:700 clamp(1.35rem,4vw,1.9rem)/1 Georgia,serif}
+.chart-sheet #map-close{min-width:52px;min-height:44px;padding:4px 8px}
+.chart-tabs{display:flex;gap:2px;margin:2px 0 8px;border-block:1px solid #637771}
+.chart-tabs button{flex:1;background:transparent;color:#dae3d8;min-height:44px;padding:3px 4px;box-shadow:none;border:0;border-bottom:3px solid transparent;border-radius:0;font-size:.86rem}
+.chart-tabs button[aria-pressed=true]{color:#ffdc99;border-bottom-color:#edb75d;font-weight:700}
+.chart-sheet svg{display:block;width:100%;margin:0;border:1px solid #8eaa9b;border-radius:2px;
+  background-color:#316169;background-image:linear-gradient(90deg,#d4e5cf12 1px,transparent 1px),linear-gradient(#d4e5cf12 1px,transparent 1px),radial-gradient(ellipse at 30% 22%,#49777b,#294e59);background-size:28px 28px,28px 28px,100% 100%}
+.chart-sheet text{font-family:system-ui,sans-serif}
+.chart-soundings{fill:none;stroke:#9ebbad;stroke-opacity:.33;stroke-width:6.5}
+.chart-shelf{fill:none;stroke:#426d70;stroke-width:4.7}
+.chart-sheet .coast{fill:#b4ad82;stroke:#f0d7a8;stroke-width:1.1;stroke-linejoin:round}
+.chart-sheet .coast[data-island=shoal]{fill:#8fa3a0;stroke:#e6d6ad}
+.chart-sheet .contour{fill:none;stroke:#485c53;stroke-opacity:.8;stroke-width:.73}
+.chart-scale,.chart-leader{fill:none;stroke:#fae3b2;stroke-width:1.05}
+.chart-leader{stroke:#243b3d;stroke-width:1.15}
+.chart-inscription,.chart-shore-label{font-size:7.3px;fill:#fff0cf;paint-order:stroke;stroke:#29474c;stroke-width:2px;stroke-linejoin:round;font-weight:700}
+.chart-compass{fill:#f4d198;stroke:#29474c;stroke-width:.6}
+.chart-index-pin{fill:#1f4244;stroke:#ffe3a2;stroke-width:1}
+.chart-index{font-size:7.9px;fill:#fff1c8;font-weight:700}
+.chart-sheet .me{fill:#193b42;stroke:#fff1cd;stroke-width:.9}
+.chart-you{fill:#ffbf59;stroke:#182f36;stroke-width:1.05;stroke-linejoin:round}
+.chart-sheet .chart-reef{fill:#273e49;stroke:#bad3ba;stroke-width:.9}
+.chart-route{fill:none;stroke:#ffe1a6;stroke-width:1.75;stroke-dasharray:3.3 2.65;stroke-linecap:round;stroke-linejoin:round}
+.chart-route[data-passage=chenal]{stroke:#c6ffeb}.chart-shore-label{font-size:10px;stroke-width:2.4}
+.chart-buoy{fill:#234f56;stroke:#ffdda0;stroke-width:1.6}
+.chart-key{margin-top:7px}
+.chart-key .chart-heading{color:#ffda8b;font-size:.85rem;font-weight:700!important;margin:0 0 5px}
+.chart-heading::before{content:'▲';display:inline-block;color:#ffbe5b;margin-right:6px;transform:rotate(var(--map-bearing,0deg))}.chart-heading.chart-away::before{display:none}
+.chart-key #map-legend{font-size:.84rem;line-height:1.35}
+.chart-row{display:flex;align-items:baseline;gap:7px;padding:2px 0;border-bottom:1px solid #c4cfb626}
+.chart-row small{margin-left:auto;color:#d4decd;font-size:.79rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chart-badge{align-self:center;display:inline-grid;place-items:center;flex:0 0 17px;height:17px;border-radius:50%;border:1px solid #d5bc87;color:#ffe5ac;font-weight:700;font-size:.68rem}
+.chart-key .chart-note{font-size:.72rem;line-height:1.3!important;margin:6px 0 0;color:#bdcec5!important}
+.chart-next{margin-top:5px;color:#ffe3a3}
+@media (min-width:625px) and (orientation:landscape){
+ .chart-sheet{width:min(100%,840px);display:grid;grid-template-columns:minmax(0,1.55fr) minmax(195px,1fr);grid-template-rows:auto auto 1fr;column-gap:18px;padding:14px}
+ .chart-sheet svg{grid-column:1;grid-row:1/4;align-self:center;max-height:calc(100dvh - 68px)}
+ .chart-head,.chart-tabs,.chart-key{grid-column:2}.chart-head{grid-row:1}.chart-tabs{grid-row:2}.chart-key{grid-row:3}
+}
 
 @media (min-width:500px) and (orientation:landscape) {
   .opening-layout { grid-template: minmax(0,1fr) / minmax(0,1fr) min(47%,380px); align-items: center; width: min(100%,940px); gap: clamp(12px,3vw,30px); }

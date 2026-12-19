@@ -93,7 +93,9 @@
     <div class="blueprints" role="group" aria-label="Élément à construire">
       <button data-build="feu" type="button">Feu</button><button data-build="mur" type="button">Mur</button><button data-build="toit" type="button">Toit</button><button data-build="etabli">Établi</button><button data-build="jardin">Potager</button><button data-build="scierie">Scierie</button>
     </div>
-    <div class="placement"><button id="snap" hidden>Joindre</button><button id="rotate" type="button">Pivoter <kbd aria-hidden="true">R</kbd></button><button id="place" class="primary" type="button">Poser ici</button></div>
+    <p id="build-help" class="build-help" aria-live="polite" aria-atomic="true"><strong id="build-help-name"></strong> <span id="build-help-text"></span></p>
+    <p id="build-placement-status" class="build-placement-status"></p>
+    <div class="placement"><button id="snap" hidden>Joindre</button><button id="rotate" type="button">Pivoter <kbd aria-hidden="true">R</kbd></button><button id="place" class="primary" type="button" aria-describedby="build-placement-status">Poser ici</button></div>
   </section>
 
   <section id="intro" class="veil intro-veil" aria-label="Écran titre">
@@ -138,10 +140,14 @@
 
   <section id="map-panel" class="veil" role="dialog" aria-modal="true" aria-labelledby="map-title" hidden>
     <div class="paper chart-sheet">
-      <div class="builder-title"><h2 id="map-title">Carte du rivage</h2><button id="map-close" type="button" class="quiet">Fermer</button></div>
+      <div class="chart-head"><div><p class="chart-eyebrow">Carnet de traversée</p><h2 id="map-title">Carte du rivage</h2></div><button id="map-close" type="button" class="quiet">Fermer</button></div>
+      <nav class="chart-tabs" aria-label="Feuillets de la carte" hidden>
+        <button id="map-home" type="button" aria-controls="map-svg">Rivage</button>
+        <button id="map-shoal" type="button" aria-controls="map-svg" hidden>Goulet</button>
+        <button id="map-view" type="button" aria-controls="map-svg">Archipel</button>
+      </nav>
       <svg id="map-svg" viewBox="0 0 200 180" role="img" aria-label="Île, relief, position et lieux repérés"></svg>
-      <p class="chart-note">Le nord est en haut. Seuls les lieux que tu as repérés sont indiqués.</p>
-      <p id="map-legend"></p>
+      <div class="chart-key"><p class="chart-heading"></p><div id="map-legend"></div><p class="chart-note"></p></div>
     </div>
   </section>
   <section id="pause-panel" class="veil" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
@@ -165,7 +171,8 @@
       </details>
       <details class="keys"><summary>Commandes de jeu</summary>
         <p><b>Clavier :</b> ZQSD / WASD pour marcher ; E pour agir ; Espace pour frapper ; F pour fabriquer ; B pour bâtir ; R pour pivoter ; Échap pour fermer ou mettre en pause.</p>
-        <p><b>Tactile :</b> le manche dirige le personnage. Les boutons d’action et de caméra restent à portée de pouce.</p>
+        <p><b>Souris :</b> maintiens le bouton droit et glisse sur le décor pour pivoter. La molette règle le zoom.</p>
+        <p><b>Tactile :</b> le manche dirige le personnage ; glisse horizontalement sur le décor pour tourner autour de lui. En construction, garde les flèches de caméra pour pouvoir viser au doigt.</p>
       </details>
     </div>
   </section>
