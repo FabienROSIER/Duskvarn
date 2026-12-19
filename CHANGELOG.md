@@ -3,6 +3,7 @@
 ## 0.1.43 · Le carnet de mer
 - Accueil illustré avec aperçu de la graine à la demande. Carte, sauvegardes et pause imprimées sur papier marin.
 - Jauges et commandes redessinées, ressources illustrées et recettes réorganisées pour les petits écrans.
+- Vie, souffle, chaleur, ressources et état de l’abri restent lisibles sans survol. Aucun changement de simulation ou de sauvegarde.
 
 ## 0.1.42 · Cap sur le Goulet
 - Au départ, l’objectif indique que le canot mène au basalte du Goulet. La carte ne dévoile pas le gisement à l’avance et il reste possible de faire demi-tour.

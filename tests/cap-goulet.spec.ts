@@ -27,6 +27,9 @@ test('en portrait, les vitaux distinguent le plateau sous le vent d’un vrai to
     await p.goto('/');await p.locator('#continue').tap();
     const vitals=p.locator('#vitals');await expect(vitals).toContainText('Sous le vent');
     await expect(vitals).not.toContainText('À couvert');
+    const shelter=p.locator('#sheltered');
+    await expect(shelter).toBeVisible();
+    await expect(shelter).toHaveText('Sous le vent');
     const heat=async()=>Number((await vitals.textContent())?.match(/Chaleur (\d+)/)?.[1]);
     const initial=await heat();await expect.poll(heat).toBeLessThan(initial);
     await p.screenshot({path:info.outputPath('plateau-pluie-portrait.png')});

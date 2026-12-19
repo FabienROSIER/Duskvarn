@@ -71,6 +71,8 @@
 
 ## À améliorer
 
+- Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
+
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.
 
 Priorités de revue, à confirmer en jouant :

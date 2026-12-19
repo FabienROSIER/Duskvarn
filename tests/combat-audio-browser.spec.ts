@@ -60,13 +60,26 @@ test('la touche du joueur baisse les PV et programme le timbre de carapace',asyn
   const ctx=await browser.newContext(portrait),p=await ctx.newPage();
   try{
     await boot(p,encounter('action'));
-    await p.locator('#attack').tap();
-    await expect(p.locator('#notice')).toContainText('Fend-Sel repoussé.');
+    const attackButton=p.locator('#attack');
+    // La fuite ne dure que 0,65 s. Une vraie nouvelle attaque peut être
+    // annoncée pendant les échanges Playwright, sans provenir de ce coup.
+    // Échantillonner le son AVANT et APRÈS le même clic, sans tick entre les deux.
+    await attackButton.evaluate(button=>{
+      const trace=(window as unknown as TracedWindow).combatOscillators;
+      let from=0;
+      button.addEventListener('click',()=>{from=trace.length;},{capture:true,once:true});
+      button.addEventListener('click',()=>{
+        const notice=document.querySelector('#notice')?.textContent;
+        (button as HTMLElement).dataset.testImpact=JSON.stringify({notice,notes:trace.slice(from)});
+      },{once:true});
+    });
+    await attackButton.tap();
+    const {notice,notes}=JSON.parse(await attackButton.getAttribute('data-test-impact')!) as {notice:string;notes:Oscillation[]};
+    expect(notice).toContain('Fend-Sel repoussé.');
     expect((await saved(p)).enemy.hp).toBe(19);
-    await expect.poll(()=>frequencies(p)).toEqual(expect.arrayContaining(shell));
-    const notes=await frequencies(p);
-    for(const f of [...received,...warning])expect(notes).not.toContain(f);
-    expect((await sound(p)).filter(n=>shell.includes(n.frequency)).every(n=>n.state==='running')).toBe(true);
+    expect(notes.map(n=>n.frequency)).toEqual(expect.arrayContaining(shell));
+    for(const f of [...received,...warning])expect(notes.map(n=>n.frequency)).not.toContain(f);
+    expect(notes.filter(n=>shell.includes(n.frequency)).every(n=>n.state==='running')).toBe(true);
     await attach(p,info);
   }finally{await ctx.close();}
 });
