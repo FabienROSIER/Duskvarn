@@ -71,6 +71,26 @@ function nearShoal(){
  }
  return s;
 }
+test('sur le canot les bouées bleues mènent dans un vrai abri, pas une promesse du bouton',async({browser},info)=>{
+  const ctx=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
+  try{
+    const p=await ctx.newPage(),s=ready(42);
+    s.t=1550;s.passage='chenal';
+    const target=s.chart.routes.chenal[1];
+    const x=target.x,z=target.z;
+    s.nav={version:1,mode:'sailing',lastDock:'home',x,z,heading:Math.PI/2,speed:0};
+    Object.assign(s.player,{x,z,a:Math.PI/2});
+    const raw=serialize(s);
+    expect(restore(raw)).not.toBeNull();
+    await fixture(p,s);
+    await expect(p.locator('#voyage-info')).toContainText('Chenal · Abri du récif');
+    await expect(p.locator('#hint')).toContainText('Bouées bleues');
+    await expect(p.locator('#route-picks')).toBeHidden();
+    await expect(p.locator('#voyage-estimate')).toBeHidden();
+    await p.screenshot({path:info.outputPath('chenal-au-revers-paysage.png')});
+  }finally{await ctx.close();}
+});
+
 test('accostage et retour réellement actionnables sur écran tactile',async({browser},info)=>{
  const ctx=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
  const p=await ctx.newPage(),s=nearShoal();

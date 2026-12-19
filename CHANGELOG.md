@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.46 · Deux passes, deux usages
+- Avant d’embarquer, compare longueur et perte de chaleur : le large est plus court, le chenal abrite du froid. Le conseil suit la météo actuelle, sans choisir à ta place.
+- En mer, suis les bouées de la passe choisie. L’indication « Abri du récif » s’affiche seulement là où il coupe les embruns.
+
 ## 0.1.45 · À l’abri du vent
 - Au premier débarquement, le cap passe par le plateau protégé avant de monter vers la réserve haute. La carte ne montre le basalte qu’une fois approché.
 - Si le froid menace, le cap indique une halte sous toit et près d’un foyer, lorsqu’une halte adaptée a déjà été bâtie non loin. Sous le toit, le cap d’exploration reprend.

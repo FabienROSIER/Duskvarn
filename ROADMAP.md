@@ -4,6 +4,8 @@
 
 ## Fait et vérifié
 
+- Passes du Goulet : comparatif à quai (distance et refroidissement estimé), conseil lié à la pluie, guidage en mer et retour sur la protection réelle du récif. Mesures sur trois graines : le large est environ 3,5 s plus rapide, le chenal préserve 6 à 9 points de chaleur sous la pluie.
+
 - Documentation : cadrage existant conservé ; protocole de validation et recherche sourcée ajoutés.
 - Premier lot : 15 tests de simulation réussis, dont 32 graines, boucle récolte–hache–abri à pied, obstacle de face et à 45°, protection de la paroi contre la charge, sauvegarde et première aube. Les cinq parcours Chromium du premier lot sont passés localement et dans la CI de la PR #1.
 - Carte du rivage : position, profil réel de l’île et notes sur les lieux repérés. Les repères connus survivent à la reprise des sauvegardes. Essais de simulation et parcours Chromium documentés dans le prochain lot.

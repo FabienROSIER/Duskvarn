@@ -1,3 +1,4 @@
+import {reefShelter} from './navigation.ts';
 import {download,gameTime,ids,saveKey,setupCarnets} from './carnets-accueil.ts';
 import './style.css';
 import './marine.css';
@@ -17,7 +18,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,manage,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,shoalColdHalt,worldHeight,constructionFromCable,constructionCrateText,canPlace,choose,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,manage,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,shoalColdHalt,worldHeight,constructionFromCable,constructionCrateText,canPlace,choose,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -32,6 +33,7 @@ const watchButton=$<HTMLButtonElement>('watch');
 let watching:WatchMode|null=null;
 const drawMap=setupChart(map);
 const voyageBar=$('voyage-bar'), voyageInfo=$('voyage-info'), voyageExpand=$('voyage-expand');
+const routePicks=$('route-picks'),voyageEstimate=$('voyage-estimate');
 let routeExpanded=false;
 voyageExpand.addEventListener('click',()=>{if(!blocked()&&!mode&&!voyageExpand.hidden){routeExpanded=true;hud();$('sail-wide').focus({preventScroll:true});}});
 const cablePanel=$('cable-panel'),cableStatusLabel=$('cable-status');
@@ -328,11 +330,25 @@ function hud(){
   voyageExpand.setAttribute('aria-expanded',String(routeExpanded&&!voyageBar.hidden));
   $('sail-wide').setAttribute('aria-pressed',String(voyage.passage==='large'));
   $('sail-lee').setAttribute('aria-pressed',String(voyage.passage==='chenal'));
+  routePicks.hidden=voyage.atSea;voyageEstimate.hidden=voyage.atSea;
   if(!voyageBar.hidden){
-    const seaNotice=voyage.atSea?
-      (voyage.exposure>.54?'Embruns forts':'Embruns faibles')+' · '+Math.abs(voyage.speed).toFixed(1)+' m/s':
-      isWet(s.t)?'Pluie forte · le chenal coupe les embruns.':'Sans pluie · le large est plus court.';
-    if(voyageInfo.textContent!==seaNotice)voyageInfo.textContent=seaNotice;
+    if(voyage.atSea){
+      const inShadow=reefShelter(s.chart,s.player)>.45;
+      const route=voyage.passage==='large'?'Large':'Chenal';
+      const seaNotice=route+' · '+(inShadow?'Abri du récif':voyage.exposure>.54?'Embruns forts':'Embruns faibles')+
+        ' · '+Math.abs(voyage.speed).toFixed(1)+' m/s';
+      if(voyageInfo.textContent!==seaNotice)voyageInfo.textContent=seaNotice;
+    }else{
+      const preview=passagePreview(s);
+      const note=preview.recommended==='chenal'?'Pluie forte · chenal conseillé':'Sans pluie · large conseillé';
+      if(voyageInfo.textContent!==note)voyageInfo.textContent=note;
+      for(const [suffix,course] of [['wide','large'],['lee','chenal']] as const){
+        const {distance,cooling}=preview[course],value=$('sail-'+suffix+'-cold');
+        const text=Math.round(distance)+' m · ≈ −'+Math.round(cooling);
+        if(value.textContent!==text)value.textContent=text;
+        value.setAttribute('aria-label',Math.round(distance)+' mètres, environ '+Math.round(cooling)+' points de chaleur perdus');
+      }
+    }
   }
   document.body.classList.toggle('aboard',voyage.atSea);
   for(const id of ['craft','build','attack'])($<HTMLButtonElement>(id)).disabled=voyage.atSea;
@@ -641,7 +657,7 @@ function toggleWatch(){
 }
 watchButton.addEventListener('click',toggleWatch);
 function setPassage(course:'large'|'chenal'){
-  if(blocked()||mode||voyageBar.hidden)return;
+  if(blocked()||mode||voyageBar.hidden||atSea(s))return;
   const compact=routeExpanded;
   routeExpanded=false;
   outcome(choosePassage(s,course));

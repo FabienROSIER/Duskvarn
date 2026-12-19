@@ -397,10 +397,32 @@ function landingFoot(s:State,dock:Dock,blocked?:(p:P)=>boolean):P|null{
 const sailingPorts=(s:State)=>terrainPorts(s.seed,dock=>!!landingFoot(s,dock));
 const nearCale=(s:State)=>dist(s.player,s.chart.docks[s.region].land)<=2.8;
 
+const chillAt=(s:State,p:P,weather:Weather)=>.2+waterExposure(s.chart,p,weather)*3.9;
+/** Indicative unbounded loss along the buoy line, holding the current weather and a steady oar. */
+export function passagePreview(s:State){
+  const weather=seaWeather(s.t);
+  const {home,shoal}=s.chart.docks;
+  const estimate=(passage:Passage)=>{
+    const points=[home.berth,...s.chart.routes[passage],shoal.berth];
+    let distance=0,cooling=0;
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],length=dist(a,b),samples=Math.max(1,Math.ceil(length/2));
+      distance+=length;
+      for(let j=0;j<samples;j++){
+        const f=(j+.5)/samples;
+        cooling+=chillAt(s,{x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f},weather)*length/(samples*4.45);
+      }
+    }
+    return {distance,cooling};
+  };
+  return {large:estimate('large'),chenal:estimate('chenal'),recommended:(isWet(s.t)?'chenal':'large') as Passage};
+}
+
 export function choosePassage(s:State,passage:Passage):Result{
   if(passage!=='large'&&passage!=='chenal')return refused('Passe inconnue.');
   if(!navigationUnlocked(s))return refused('Il faut une hache, avoir tenu jusqu’à l’aube et lu la stèle.');
-  if(!atSea(s)&&(!nearCale(s)||s.nav.mode!=='moored'||s.nav.dock!==s.region))return refused('Approche le canot à la cale.');
+  if(atSea(s))return refused('Choisis la passe à la cale. Suis les bouées à la rame.');
+  if(!nearCale(s)||s.nav.mode!=='moored'||s.nav.dock!==s.region)return refused('Approche le canot à la cale.');
   s.passage=passage;
   return accepted(passage==='large'?'Passe du large : plus courte, aux embruns.':'Chenal sous le vent : un détour à l’abri du récif.');
 }
@@ -605,7 +627,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
     const weather=seaWeather(s.t);
     s.nav=stepNavigation(s.chart,sailingPorts(s),s.nav,dt,helm??{steer:0,throttle:0},weather);
     syncBoatPlayer(s);
-    const cold=.2+waterExposure(s.chart,s.player,weather)*3.9;
+    const cold=chillAt(s,s.player,weather);
     // Sea chill matters on landing; it never sinks the only way back or heals a cold player.
     s.player.temp=Math.max(Math.min(s.player.temp,18),s.player.temp-dt*cold);
     return;
