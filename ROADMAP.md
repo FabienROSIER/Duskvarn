@@ -69,6 +69,22 @@
 
 - Première traversée : le cap annonce la réserve de basalte avant le départ, sans épingler son emplacement. Au Goulet, les vitaux distinguent « Sous le vent » et « À couvert » ; le toit et le feu restent nécessaires à la halte de pluie.
 
+- Retour du Goulet : quand le stock permet de poser une scierie, un objectif facultatif indique l’usage des matériaux. Le joueur peut l’ignorer ; la caisse du quai reste prioritaire. Cas limites et reprise vérifiés, catalogue joué et capturé à 320 × 568. Lot de développement, non publié.
+
+- Toile de l’épave : avant de choisir, le panneau annonce le délai et le contenu du casier, la protection du foyer et le repli sous roche sans toile. Le choix du toit donne ensuite un cap vers le refuge tant qu’aucun foyer n’a été construit et que le cap de l’aube ne prime pas. Aucun changement de coût, de gain ou de sauvegarde. Lot de développement, non publié.
+
+- Météo de traversée : la cale explique quand le chenal protège des embruns et quand le large reprend son avantage. Une fois le Goulet découvert, un camp au Rivage peut aussi servir de halte météo jusqu’au premier instant sec, sans déclencher le départ. Lot de développement, non publié.
+
+- Accès au canot : l’aperçu refuse une construction qui condamnerait le dernier point d’accostage, même avant le déblocage du canot. Une ancienne cale obstruée reste récupérable en démontant l’ouvrage gênant. Lot de développement, non publié.
+
+- Carte du Goulet : le repère du camp indique en priorité un toit avec foyer protégé, plutôt que le premier feu posé. Sans toit à proximité, il reste un repère de camp ordinaire. Le feuillet reste masqué avant le premier débarquement. Lot de développement, non publié.
+
+- Démontage volontaire : le carnet annonce puis rend les matériaux de construction et les pièces de l’amélioration. La voile récupérée au treuil n’en fournit pas ; aucun ouvrage n’est retiré si le sac ne peut pas tout recevoir.
+
+- Au Goulet, une pose à la réception peut prendre les pierres manquantes directement dans le bac arrivé. Le carnet annonce la part dans l’aperçu ; annuler ne coûte rien. Le reliquat reste disponible au quai. La sélection de traversée s’efface pendant la pose puis retrouve son état sans changer la passe.
+
+- Casier de repli : un coffre par rive, 12 unités de bois, pierre et fibre. Les réserves restent sur place et survivent à la perte partielle du sac. Pose, secours en cas de GLB indisponible, dépôt, restauration et retrait testés dans Chromium tactile émulé. Branche de développement, non publiée.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.

@@ -1,6 +1,6 @@
 import { heightAt, radiusAt } from './terrain.ts';
 import {shoalHeight,shoalRadius} from './shoal.ts';
-import { atSea, boatPose, islandRadius, islandToLocal, navigationUnlocked, type IslandId, type Passage, type P, type State } from './world.ts';
+import { atSea, boatPose, dist, FIRE_COVER_RADIUS, islandRadius, islandToLocal, navigationUnlocked, type IslandId, type Passage, type P, type State } from './world.ts';
 
 export type CarnetRepere = 'refuge' | 'treuil' | 'stèle' | 'camp';
 type Mark = { id: string; x: number; y: number; label: string };
@@ -167,8 +167,14 @@ export function shoalSheet(s:State):ReturnType<typeof mapSheet>|null{
   add('ponton','Ponton',s.shoal.landing);
   const reserve=s.shoal.nodes.find(n=>n.id===s.shoal.reserve.id);
   if(s.shoalReserveSeen||(reserve&&reserve.left<reserve.max)||(s.cable&&s.cable.phase!=='aReparer'))add('basalte','Réserve de basalte',s.shoal.reserve);
-  const fire=s.buildings.find(b=>b.kind==='feu'&&shoalHeight(s.seed,b.x-s.chart.centers.shoal.x,b.z-s.chart.centers.shoal.z)>=.36);
-  if(fire)add('camp','Camp',fire);
+  const centre=s.chart.centers.shoal;
+  const onShoal=(p:P)=>shoalHeight(s.seed,p.x-centre.x,p.z-centre.z)>=.36;
+  const fires=s.buildings.filter(b=>b.kind==='feu'&&onShoal(b));
+  // Keep one marker. The dry camp takes priority over an older exposed fire.
+  const halt=fires.length?s.buildings.find(b=>b.kind==='toit'&&onShoal(b)&&
+    fires.some(f=>dist(f,b)<FIRE_COVER_RADIUS)):undefined;
+  if(halt)add('camp','Halte sous toit',halt);
+  else if(fires.length)add('camp','Camp',fires[0]);
   return {...shape,contours:[...shape.contours],marks};
 }
 const compass=['N','NE','E','SE','S','SO','O','NO'];

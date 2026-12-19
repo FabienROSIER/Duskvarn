@@ -23,7 +23,7 @@ function frame(s:State,mode:'pluie'|'veille'){
   return null;
 }
 
-test('la pluie offre l’attente seulement sur le Goulet, sans changer l’intention normale à sec ou au Rivage',()=>{
+test('la pluie permet une halte au Goulet et ne change pas la veille au Rivage avant de l’avoir visité',()=>{
   assert.match(watchAvailability(camp(1755,'shoal')).why,/fin de la pluie/i);
   for(const [t,island] of [[1755,'home'],[1774,'shoal'],[1774,'home']] as const){
     const result=watchAvailability(camp(t,island));
@@ -80,4 +80,12 @@ test('la pluie ne prend pas le pas sur mouvement, attaque, pause, masquage ni pe
   s.buildings=original;
   s.cargo='livre';
   assert.equal(watchStop(s,{...before,cargo:'enRoute'},{mode:'pluie'})?.code,'caisse');
+});
+
+test('après découverte du Goulet, une halte au Rivage ouvre une fenêtre de départ sans écraser la veille ordinaire',()=>{
+  const s=camp(1772.995,'home');s.shoalVisited=true;
+  const before=watchAvailability(s);assert.ok(before.ok);assert.equal(before.mode,'pluie');
+  assert.equal(frame(s,'pluie')?.code,'pluie-fin');
+  assert.ok(s.t>=1773&&s.t<1773+dt);
+  const after=watchAvailability(s);assert.ok(after.ok);assert.equal(after.mode,'veille');
 });

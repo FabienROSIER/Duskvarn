@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">
+<rect width="1000" height="600" fill="#16292e"/><g fill="#f3d9a1" font-family="serif"><text x="50" y="61" font-size="33">DUSKVARN · Casier de repli</text><text x="50" y="94" font-size="17">Planche interne · bois de grève, toile reprisée, attaches à la corde</text></g>
+<path d="M37 118h926M37 459h926" stroke="#8c754b"/>
+<ellipse cx="339" cy="410" rx="224" ry="33" fill="#102126"/>
+<!-- Caisse large et basse : couvercle en toit, grandes entailles, deux patins. -->
+<g stroke="#402c25" stroke-width="4" stroke-linejoin="round">
+<path d="M125 356l26 24 236 42 13-27-242-45z" fill="#65412c"/><path d="M454 370l17 16 103-65v-24z" fill="#61412d"/>
+<path d="M133 237l254 52v111l-254-51z" fill="#9e6841"/><path d="M387 289l175-88v112l-175 87z" fill="#70513a"/>
+<path d="M133 264l250 53m-251-24l252 51m-248-25l249 53m7-55l166-87m-166 113l166-87m-166 113l168-88" stroke="#65432c" fill="none" stroke-width="3"/>
+<path d="M153 243l23 5v113l-23-6zM350 279l22 4v115l-22-6z" fill="#bb8657"/>
+<path d="M417 274l20-10v110l-20 11zM530 220l17-8v110l-17 8z" fill="#8d6946"/>
+<path d="M112 237l134-103 145 22 183 32-171 102z" fill="#a97243"/><path d="M112 237l140-87 151 140-13 12z" fill="#bd914f"/><path d="M112 237l291 53-13 12-277-54z" fill="#704c33"/>
+<path d="M231 147l267 44-105 83-267-43z" fill="#c69a50"/><path d="M239 153l262 43m-108 72l-266-43" stroke="#e1b572" fill="none" stroke-dasharray="4 7" stroke-width="2"/>
+<path d="M169 202l42 8 103 21m44 19l37 8 83-59M163 276l9 1m-15 48l16 3m181 13l16 4m68-49l61-32m-70 73l40-21" fill="none" stroke="#d6a168" stroke-width="2"/>
+<path d="M244 182l44 8 24 24-43-6z" fill="#835b3c" stroke="#deaf6d" stroke-dasharray="4 4" stroke-width="2"/>
+<path d="M267 270l30 6v19l-15 13-15-17z" fill="#554235"/><path d="M274 281q8 17 17 3" fill="none" stroke="#d9b786"/>
+</g>
+<g fill="#f2dcbc" font-size="18" font-family="serif">
+<text x="637" y="157">Face · large, basse, identifiable</text><text x="637" y="301">Profil · toit bas et patins</text>
+<text x="55" y="498">Silhouette : caisse fermée et basse, distincte du bac ajouré comme de l’établi.</text>
+<text x="55" y="528">Cotes cible : 1,16 × 0,74 m, hauteur 0,64 m ; origine au sol, face à la poignée.</text>
+<text x="55" y="558">Sans métal poli, sans halo ; la toile ocre identifie le stockage au crépuscule.</text>
+</g>
+<g stroke="#d1ad69" stroke-width="2" fill="#855c3c" stroke-linejoin="round"><path d="M661 204l20-18h202l21 18v66H661z"/><path d="M661 204h243m-237 25h230m-231 21h232M678 270v9h25v-9m160 0v9h25v-9"/><path d="M766 206h30v22l-15 8-15-8z" fill="#46332b"/><path d="M682 348l98-16 99 16-6 69H691z"/><path d="M682 348h197m-186 25h182m-179 19h176m-177 25v8h24v-8m130 0v8h23v-8"/></g>
+</svg>

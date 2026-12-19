@@ -7,7 +7,7 @@ function walk(s:State,dir:P,frames:number){
   for(let i=0;i<frames;i++)step(s,1/60,dir);
 }
 const toward=(s:State,x:number,z:number)=>Object.assign(s.player,{x,z});
-function camp(kind:'etabli'|'scierie',angle=0){
+function camp(kind:'etabli'|'scierie'|'casier',angle=0){
   const s=newWorld(42);s.t=535;
   const site={x:1,z:21},bag={bois:40,pierre:30,fibre:20,baies:4};
   Object.assign(s.bag,bag);
@@ -33,7 +33,7 @@ test('les piliers des vestiges et la stèle bloquent chacun leur axe, sans ferme
   const read=act(s);assert.ok(read!=='voile'&&read.ok&&s.visits.ruins);
 });
 test('l’empreinte du mobilier suit son rendu Three, y compris à 45° ; le joueur peut la contourner',()=>{
-  for(const kind of ['etabli','scierie'] as const)for(const theta of [0,Math.PI/4,-Math.PI/4,Math.PI/2]){
+  for(const kind of ['etabli','scierie','casier'] as const)for(const theta of [0,Math.PI/4,-Math.PI/4,Math.PI/2]){
     const {s,site}=camp(kind,theta);
     function pass(x:number){
       Object.assign(s.player,local(site,theta,x,-1.55));
@@ -44,7 +44,7 @@ test('l’empreinte du mobilier suit son rendu Three, y compris à 45° ; le jou
       return dx*Math.sin(theta)+dz*Math.cos(theta);
     }
     pass(0);
-    assert.ok(crossed()<-.58,JSON.stringify({kind,theta,projection:crossed()}));
+    assert.ok(crossed()<(kind==='casier'?-.52:-.58),JSON.stringify({kind,theta,projection:crossed()}));
     pass(1.6);
     assert.ok(crossed()>.8,JSON.stringify({kind,theta,projection:crossed()}));
   }
@@ -63,15 +63,17 @@ test('une ancienne sauvegarde dans l’établi en ressort, le pic se fabrique de
   walk(old,{x:-direction.x,z:-direction.z},25);
   assert.ok(old.player.z<site.z-.45);
 });
-test('la scierie ne sert pas de tunnel au Fend-Sel ni de trou pour un coup entre les deux acteurs',()=>{
-  const {s,site}=camp('scierie',0);s.t=730;s.enemySeen=true;s.axe=true;
-  toward(s,site.x,site.z+.71);s.player.a=Math.PI;
-  s.enemy={x:site.x,z:site.z-.71,a:0,phase:'charge',timer:.65,hp:42,spent:false};
-  const hp=s.player.hp;
-  assert.equal(attack(s).ok,false);
-  walk(s,idle,19);
-  assert.equal(s.player.hp,hp);
-  assert.ok(s.enemy.z<site.z-.58);
+test('ni scierie ni casier ne servent de tunnel au Fend-Sel',()=>{
+  for(const kind of ['scierie','casier'] as const){
+    const {s,site}=camp(kind,0);s.t=730;s.enemySeen=true;s.axe=true;
+    toward(s,site.x,site.z+.71);s.player.a=Math.PI;
+    s.enemy={x:site.x,z:site.z-.71,a:0,phase:'charge',timer:.65,hp:42,spent:false};
+    const hp=s.player.hp;
+    assert.equal(attack(s).ok,false);
+    walk(s,idle,19);
+    assert.equal(s.player.hp,hp);
+    assert.ok(s.enemy.z<site.z-(kind==='casier'?.53:.58));
+  }
 });
 test('le jeu refuse de poser l’ossature d’un meuble sur le joueur avant de payer',()=>{
   const s=newWorld(42);s.t=535;Object.assign(s.bag,{bois:40,pierre:30,fibre:20,baies:4});

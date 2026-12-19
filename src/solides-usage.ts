@@ -15,7 +15,7 @@ const corners=(length:number,depth:number,tip:number)=>footprint([
 
 /** Furniture footprints leave out tools, planks in process and the raised blade.
  * Rotate by the negative of the Three.js bearing when building a collision frame. */
-const WORKBENCH=corners(1.015,.415,.095), SAWMILL=corners(1.075,.435,.100);
+const WORKBENCH=corners(1.015,.415,.095), SAWMILL=corners(1.075,.435,.100), CRATE=corners(.558,.335,.06);
 export function furnitureBody(kind:string){
-  return kind==='etabli'?WORKBENCH:kind==='scierie'?SAWMILL:undefined;
+  return kind==='etabli'?WORKBENCH:kind==='scierie'?SAWMILL:kind==='casier'?CRATE:undefined;
 }

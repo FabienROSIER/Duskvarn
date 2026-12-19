@@ -12,6 +12,7 @@ import type {makeCableBasket} from './bac-cable-blender.ts';
 import type {makeRivageResources} from './ressources-rivage-blender.ts';
 import type {ResourceLookKey} from './ressources-rivage-modele.ts';
 import {createHeroDisplay} from './heros-display.ts';
+import type {makeCrate} from './casier-blender.ts';
 import type {makeWorkbench} from './etabli-blender.ts';
 import type {makeGarden} from './potager-blender.ts';
 import {gardenSoil} from './potager-modele.ts';
@@ -568,6 +569,13 @@ function bench(){
   c.shape(cube,0x516575,.04,1.17,-.25,.38,.18,.16,0,-.43);
   return c.geometry();
 }
+function crateSilhouette(){
+  const c=new Clay();
+  for(const x of [-.38,.38])c.shape(cube,0x523c28,x,.045,0,.15,.09,.67);
+  c.shape(cube,0x80552f,0,.31,0,1.116,.44,.67);
+  c.shape(cube,0xa87936,0,.575,0,1.10,.10,.65);
+  return c.geometry();
+}
 function wall() {
   const c=new Clay();
   for(let i=0;i<8;i++){
@@ -1078,12 +1086,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const rain=rainMesh(), sparks=sparkMesh();stage.add(rain.obj,sparks.obj);
   const foliage={trunk:knot(),crown:leaf(),stump:stump(),logs:dryWood(),rocks:shalePile(),reeds:fibre(),berry:berry()};
   const [bed,mill,blade,crops,flax,berries,stack]=farmParts();
-  const table=bench(),covers=roof(), fencing=wall(), base=hearth(), flame=flameMesh();
+  const table=bench(),crateBase=crateSilhouette(),covers=roof(), fencing=wall(), base=hearth(), flame=flameMesh();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
   const shoalModels={basalt:basaltSliver(),bent:bentTuft(),basket:basketGeometry()};
   const ground={grass:bladeTuft(),shingle:beachShard()};
-  const shared=new Set([bed,mill,blade,crops,flax,berries,stack,table,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
+  const shared=new Set([bed,mill,blade,crops,flax,berries,stack,table,crateBase,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
   const previewMat=ghostMat.clone(), signalMat=glintMat.clone();
   const preview=new T.Group();stage.add(preview);preview.visible=false;
   const ringGeo=new T.RingGeometry(.96,1.018,24,1);ringGeo.rotateX(-PI/2);
@@ -1091,20 +1099,21 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const goodLine=mesh(ringGeo,signalMat),badLine=mesh(crossGeo,signalMat);
   goodLine.position.y=.075;badLine.position.y=.076;badLine.rotation.y=PI/4;
   const ghostMark=new T.Group();ghostMark.add(goodLine,badLine);preview.add(ghostMark);
-  const ghosts:Record<Kind,T.Group>={jardin:new T.Group(),scierie:new T.Group(),etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),toit:new T.Group()};
+  const ghosts:Record<Kind,T.Group>={casier:new T.Group(),jardin:new T.Group(),scierie:new T.Group(),etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),toit:new T.Group()};
   const fireGhost=mesh(base,previewMat);
   ghosts.feu.add(fireGhost,mesh(flame,previewMat));
   const gardenGhost=mesh(bed,previewMat);
   const sawGhost=mesh(mill,previewMat),bladeGhost=mesh(blade,previewMat);
   bladeGhost.position.y=bladeHeight;
   ghosts.jardin.add(gardenGhost);ghosts.scierie.add(sawGhost,bladeGhost);
+  ghosts.casier.add(mesh(crateBase,previewMat));
   ghosts.etabli.add(mesh(table,previewMat));
   const wallGhost=mesh(fencing,previewMat);ghosts.mur.add(wallGhost);
   const roofGhostFrame=mesh(covers[0],previewMat),roofGhostCloth=mesh(covers[1],previewMat);
   const previewClothMat=previewMat.clone();previewClothMat.side=T.DoubleSide;previewClothMat.forceSinglePass=true;
   ghosts.toit.add(roofGhostFrame,roofGhostCloth);
   for(const g of Object.values(ghosts)) {g.visible=false;g.renderOrder=5;preview.add(g);}
-  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,bench?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh}>();
+  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,crate?:T.Mesh,bench?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
@@ -1126,6 +1135,21 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       fend=decoded;
       return decoded.scene;
     });
+  }
+  let crateModel:Awaited<ReturnType<typeof makeCrate>>|undefined;
+  let crateWanted=false,crateLoading=false,crateAttempted=false;
+  canvas.dataset.casier='secours';
+  function preloadCrate(retry=false){
+    crateWanted=true;
+    if(crateModel||crateLoading||dead||(crateAttempted&&!retry))return;
+    crateAttempted=crateLoading=true;
+    void import('./casier-blender.ts').then(async({makeCrate})=>{
+      const asset=await makeCrate(new URL('./assets/casier.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      crateBase.dispose();crateBase.copy(asset.model.geometry);
+      crateModel=asset;canvas.dataset.casier='blender';
+    }).catch(()=>{/* Le casier reste utilisable avec la silhouette de secours. */})
+      .finally(()=>{crateLoading=false;});
   }
   let benchModel:Awaited<ReturnType<typeof makeWorkbench>>|undefined;
   let benchWanted=false, benchLoading=false, benchAttempted=false;
@@ -1399,6 +1423,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(canotAttempted)preloadCanot(true);
     if(resourceAttempted)preloadResources(true);
     hero?.retryAxe();
+    if(crateWanted)preloadCrate(true);
     if(benchWanted)preloadBench(true);
     if(gardenWanted)preloadGarden(true);
     if(sawmillWanted)preloadSawmill(true);
@@ -1596,6 +1621,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
           root.add(o.saw,o.cutter,o.produce);
           preloadSawmill();
         }
+        if(b.kind==='casier'){o.crate=mesh(crateBase,crateModel?.model.material);root.add(o.crate);preloadCrate();}
         if(b.kind==='etabli'){o.bench=mesh(table,benchModel?.model.material);root.add(o.bench);preloadBench();}
         if(b.kind==='mur'){
           o.wall=mesh(wallModel?.panel.geometry??fencing,wallModel?.panel.material??masonry);
@@ -1610,6 +1636,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
           root.add(o.hearth,o.fire);preloadHearth();
         }
       }
+      if(o.crate&&crateModel&&o.crate.material!==crateModel.model.material)o.crate.material=crateModel.model.material;
       if(o.bench&&benchModel&&o.bench.material!==benchModel.model.material)o.bench.material=benchModel.model.material;
       if(o.produce){
         const batch=production(b,s.t);
@@ -1733,6 +1760,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(g?.kind==='feu')preloadHearth();
     const firePreview=g?.kind==='feu'?(hearthModel?'blender':'secours'):'aucun';
     if(canvas.dataset.foyerPreview!==firePreview)canvas.dataset.foyerPreview=firePreview;
+    if(g?.kind==='casier')preloadCrate();
+    const cratePreview=g?.kind==='casier'?(crateModel?'blender':'secours'):'aucun';
+    if(canvas.dataset.casierPreview!==cratePreview)canvas.dataset.casierPreview=cratePreview;
     if(g?.kind==='etabli')preloadBench();
     const benchPreview=g?.kind==='etabli'?(benchModel?'blender':'secours'):'aucun';
     if(canvas.dataset.benchPreview!==benchPreview)canvas.dataset.benchPreview=benchPreview;
@@ -1994,6 +2024,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(dead)return;dead=true;
       hero?.disposeAxe();
       fend?.dispose();
+      crateModel?.dispose();
       benchModel?.dispose();
       cleanShoal();cleanSeaScenery();
       pierAsset?.dispose();

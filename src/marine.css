@@ -97,6 +97,7 @@
 #carnet-list:has(>button) .delete-save{background:#922d18;color:white}
 #close-carnets{margin-top:15px}
 .paper .choice{padding:12px 12px 12px 66px;display:flex;position:relative;min-height:88px;border-left:4px solid #9a4626}
+.paper .choice-fallback{font-size:.92rem;line-height:1.25;margin:8px 0 10px}
 .paper .choice strong{font:750 1.1rem var(--display)}
 .paper .choice:is(:hover,:focus-visible) small{color:inherit}
 .choice::before{content:'';position:absolute;left:8px;top:calc(50% - 24px);width:48px;height:48px;background:center/contain no-repeat}

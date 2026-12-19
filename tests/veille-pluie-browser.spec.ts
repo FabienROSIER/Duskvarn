@@ -109,6 +109,9 @@ test('Goulet portrait : le vrai bouton attend jusqu’au premier pas sec et ne c
     expect(latest.t).toBeGreaterThan(after.t+1/60);
     await p.locator('#resume').tap();
     await p.locator('#map-open').tap();await expect(p.locator('#map-panel')).toBeVisible();await expect(button).toBeHidden();
+    await expect(p.locator('#map-svg[data-view="shoal"] [data-repere="camp"]')).toBeVisible();
+    await expect(p.locator('#map-legend')).toContainText('Halte sous toit');
+    await p.screenshot({path:info.outputPath('04-carte-halte-portrait.png')});
     console.log(JSON.stringify({viewport,available,active,elapsed,from:justBefore.t,to:after.t,laterSave:latest.t}));
   }finally{await c.close();}
 });

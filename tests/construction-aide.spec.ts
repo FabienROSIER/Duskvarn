@@ -40,7 +40,8 @@ test('portrait : la fiche présente la fonction de l’établi, puis le pic se f
     await p.locator('#build').tap();await p.locator('[data-build=etabli]').tap();
     await expect(p.locator('canvas')).toHaveAttribute('data-bench-preview','blender');
     const options=p.getByRole('region',{name:'Plans et aide de construction'});
-    await expect(options.getByRole('button')).toHaveCount(6);
+    await expect(options.getByRole('button')).toHaveCount(7);
+    await expect(options.getByRole('button',{name:'Casier'})).toHaveCount(1);
     await p.screenshot({path:info.outputPath('etabli-portrait.png')});
     await expect(help(p).locator('strong')).toHaveText('Établi',{timeout:2000});
     await expect(help(p)).toContainText('pic');
