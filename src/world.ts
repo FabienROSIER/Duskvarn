@@ -152,8 +152,13 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
   const receiver={target:route.receiver,reach:CABLE_STATION_RANGE};
   if(!cable){
     // Leave the return objective intact if the player already harvested by hand.
-    return reserve.left===reserve.max?
-      {target:route.source,reach:CABLE_STATION_RANGE,label:'Réserve haute',objective:'Goulet noir · explore le plateau et la réserve'}:null;
+    if(reserve.left!==reserve.max)return null;
+    const plateau=s.shoal.plateau;
+    // The west landing leads onto the sheltered cut before the ramp east to the reserve.
+    // Once the reserve is known, do not insert this first-approach waypoint again.
+    const approachesFromWest=!s.shoalReserveSeen&&s.player.x<plateau.x-plateau.halfWidth;
+    return {target:approachesFromWest?plateau:route.source,reach:CABLE_STATION_RANGE,
+      label:approachesFromWest?'Plateau sous le vent':'Réserve haute',objective:'Goulet noir · explore le plateau et la réserve'};
   }
   if(cable.phase==='pret'&&reserve.left===reserve.max)
     return {...receiver,label:'Manivelle',objective:'Goulet noir · rejoins la manivelle à la cale'};

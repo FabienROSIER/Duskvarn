@@ -89,6 +89,8 @@
 
 - Appoint en construction : à portée d’un casier, la pose peut prendre les matériaux manquants si le joueur active « Utiliser le casier ». L’aperçu indique ce qui sera prélevé, sans dépense à l’annulation ni retrait du reliquat. Branche de développement, non publiée.
 
+- Du ponton au basalte : le premier cap suit le plateau réellement abrité, puis la réserve haute. Le carnet n’inscrit la réserve qu’une fois approchée ; les manœuvres du câble restent facultatives. Branche de développement, non publiée.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.

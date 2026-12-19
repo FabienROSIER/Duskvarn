@@ -20,6 +20,8 @@ Ouvrir la carte doit répondre à deux questions : « Où est-ce que je regarde 
 
 Les couleurs et le modelé des terres viennent des altitudes réelles de la graine, pas d’une illustration générique. Avant le débarquement, seule la silhouette du Goulet est connue depuis l’archipel. Son feuillet de détail devient consultable à la première visite, y compris depuis l’autre île ; il ne donne la position du joueur que si celui-ci y est vraiment. Le ponton est alors connu, la réserve après sa découverte, son prélèvement ou la réparation du câble. Le feuillet distingue un feu isolé d’une halte équipée : si un toit protège réellement un foyer, le repère donne la position du toit, utile quand on revient au Goulet sous la pluie. Ce n’est ni un objectif obligatoire ni un point de téléportation. L’ouverture du carnet suspend le temps et ne débloque rien.
 
+En abordant le Goulet par l’ouest, le cap passe par le plateau sous le vent avant de pointer vers le basalte. Il suit ainsi le sillon déjà présent dans le relief sans afficher d’itinéraire imposé. La réserve n’est pas anticipée sur la carte, et une fois repérée, ce premier détour indicatif disparaît.
+
 Au Goulet, en situation de froid sous la pluie ou la nuit, l’indication secondaire peut pointer vers une halte déjà bâtie à moins de 28 m. Elle désigne un point libre sous un toit qui protège aussi un foyer. Ce n’est ni un calcul de route autour des obstacles ni une auto-navigation. Une fois déclenchée, elle reste au début du réchauffement, puis s’efface sous le toit près du foyer ou lorsque la chaleur remonte à 60. Le cap du câble ou du canot reprend la main ; le but de l’expédition affiché en haut ne change pas.
 
 ## Charte DA de l'agent dédié
