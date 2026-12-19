@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.24 · Le quai de départ
+- Le quai du Rivage reçoit des lames, pieux et têtes de pieux modélisés dans Blender. Les bordés brisés et les membrures de l’épave sont plus sombres que le pont et utilisent le même atlas original.
+- Les 75 placements, le treuil, la caisse et les accès du canot restent inchangés. Le quai reste utilisable même sans le modèle.
+
 ## 0.1.23 · Le refuge sous roche
 - Le refuge naturel du Rivage a une dalle fendue couverte de mousse et une ouverture plus lisible, modélisées dans Blender. La protection contre la pluie et le fonctionnement du feu ne changent pas.
 - La dalle s’efface près du personnage pour garder l’abri lisible. Le refuge reste utilisable même si le modèle ne charge pas.

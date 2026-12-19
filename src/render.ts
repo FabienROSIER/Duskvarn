@@ -15,6 +15,8 @@ import type {makeSawmill} from './scierie-blender.ts';
 import {bladeHeight,sawPose,sawStockY} from './scierie-modele.ts';
 import type {makePier,pierGeometry} from './ponton-blender.ts';
 import type {makeRockRefuge} from './refuge-blender.ts';
+import type {makeQuay} from './quai-rivage-blender.ts';
+import {buildQuay,quayLayout} from './quai-rivage-modele.ts';
 import {naturalLedgeVisible} from './refuge-modele.ts';
 import type {makeCableStations} from './stations-blender.ts';
 import type {makeVestiges} from './vestiges-blender.ts';
@@ -672,31 +674,22 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType
   out.add(homeStone,sculpt(skerry));
 
   const quay=new T.Group(), timber=new Clay(), hull=new Clay();
-  const y=at(rack); quay.position.set(rack.x, y, rack.z);quay.rotation.y=Math.atan2(rack.x,rack.z);
-  const toWorld=(x:number,z:number)=>({x:rack.x+Math.cos(quay.rotation.y)*x+Math.sin(quay.rotation.y)*z,z:rack.z-Math.sin(quay.rotation.y)*x+Math.cos(quay.rotation.y)*z});
-  const toY=(x:number,z:number) => {const p=toWorld(x,z); return heightAt(seed,p.x,p.z)-y; };
-  for(let h=0;h<23;h++){
-    const z=-1.9+h*.43, yy=mix(Math.max(toY(0,z),-y),0,.68)+.17;
-    timber.shape(parts?.plank??cube,[0x875e45,0xa27855,0xb68b60,0x936b52][h%4],(h%3-1)*.067,yy,z,2.89+(h%4)*.06,.17,.415,.013,(h%3-1)*.012,0);
-    if(h%3===0)for(const x of [-1.23,1.23]){
-      timber.beam(v3(x,Math.min(toY(x,z)-.23,-y-.18),z),v3(x,yy+.40,z),.128,0x68513e);
-      timber.shape(post,0xb59669,x,yy+.35,z,.25,.083,.253);
-    }
-  }
-  for(const sign of [-1,1]){
-    for(let i=1;i<=8;i++){
-      const z=4+i*.40, x=3.0+sign*(.43+.64*Math.sin(i/9*PI)), h=Math.min(-y+.42,toY(x,z)+.27);
-      hull.shape(parts?.wreck??cube,i%2?0x655b46:0x887252,x,h,z,.198,.26,.50,sign*.32,.47*Math.cos(i/9*PI)*sign,-.22*sign);
-      if(i%3===0) hull.beam(v3(x,h,z),v3(3.0,h-.19,z-.36),.065,0x806950,cube);
-    }
-  }
-  quay.add(sculpt(timber),sculpt(hull)); out.add(quay);
+  const quayL=quayLayout(rack,(x,z)=>heightAt(seed,x,z));
+  quay.position.set(...quayL.origin);quay.rotation.y=quayL.yaw;
+  const boardTint={DeckA:0x875e45,DeckB:0xa27855,DeckC:0xb68b60,DeckD:0x936b52};
+  for(const p of quayL.boards)timber.shape(parts?.plank??cube,boardTint[p.part],...p.at,...p.scale,...p.rotation);
+  for(const p of quayL.piles)timber.beam(v3(...p.from),v3(...p.to),p.radius,0x68513e);
+  for(const p of quayL.heads)timber.shape(post,0xb59669,...p.at,...p.scale);
+  for(const p of quayL.wreck)hull.shape(parts?.wreck??cube,p.part==='BorderB'?0x655b46:0x887252,...p.at,...p.scale,...p.rotation);
+  for(const p of quayL.ribs)hull.beam(v3(...p.from),v3(...p.to),p.radius,0x806950,cube);
+  const quayWood=[sculpt(timber),sculpt(hull)] as const;
+  quay.add(...quayWood);out.add(quay);
   const cloth=new T.Group(); cloth.position.set(-.03,2.66,1.37);quay.add(cloth);
   cloth.add(mesh(dock.sail));
   const cargo=mesh(dock.cargo);
   quay.add(mesh(dock.winch),cargo);
   const rope=new T.Mesh(new T.BoxGeometry(.035,.035,1),new T.MeshStandardMaterial({color:0xbba17d,roughness:1}));quay.add(rope);
-  return {out,homeRoof,homeStone,cloth,cargo,rope,quay,ruinStones,stamps};
+  return {out,homeRoof,homeStone,cloth,cargo,rope,quay,quayL,quayWood,quayFinished:false,ruinStones,stamps};
 }
 
 const tmpTilt=new T.Matrix4();
@@ -1183,6 +1176,29 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }).catch(()=>{/* Le refuge d'origine reste visible ; sa protection est indépendante du modèle. */})
       .finally(()=>{refugeLoading=false;});
   }
+  let quayModel:Awaited<ReturnType<typeof makeQuay>>|undefined;
+  let quayAttempted=false,quayLoading=false;
+  canvas.dataset.quaiRivage='secours';
+  function preloadQuay(retry=false){
+    if(dead||quayModel||quayLoading||(quayAttempted&&!retry))return;
+    quayAttempted=quayLoading=true;
+    void import('./quai-rivage-blender.ts').then(async({makeQuay})=>{
+      const asset=await makeQuay(new URL('./assets/quai-rivage.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      quayModel=asset;
+    }).catch(()=>{/* Le treuil, la caisse et le canot restent utilisables. */})
+      .finally(()=>{quayLoading=false;});
+  }
+  function syncQuay(){
+    if(!quayAttempted)preloadQuay();
+    if(!landmarks||!quayModel||landmarks.quayFinished)return;
+    const textured=buildQuay(quayModel.model,landmarks.quayL);
+    landmarks.quay.remove(...landmarks.quayWood);
+    for(const old of landmarks.quayWood)old.geometry.dispose();
+    landmarks.quay.add(...textured);
+    landmarks.quayFinished=true;
+    canvas.dataset.quaiRivage='blender';
+  }
   canvas.dataset.rivage='secours';
   const parts=sceneryParts();
   let loadedParts:typeof parts|undefined,refreshSites=false;
@@ -1218,6 +1234,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function retryModels(){
     void loadDecor();
     if(refugeAttempted)preloadRefuge(true);
+    if(quayAttempted)preloadQuay(true);
     hero?.retryAxe();
     if(benchWanted)preloadBench(true);
     if(gardenWanted)preloadGarden(true);
@@ -1615,6 +1632,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       cleanSeaScenery();
       refreshSites=false;
     }
+    syncQuay();
     syncVestiges(s);
     dt=Number.isFinite(dt)?clamp(dt,0,.08):0;elapsed+=dt;
     const p=presentation??s.player,h=worldHeight(s.seed,p.x,p.z),sailing=atSea(s);
@@ -1707,6 +1725,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       vestigesAsset?.dispose();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
       disposeTree(stage);
+      quayModel?.dispose();
       if(gardenModel){
         for(const part of Object.values(gardenModel.model))shared.delete(part.geometry);
         gardenModel.dispose();

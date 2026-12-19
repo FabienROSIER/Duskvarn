@@ -35,6 +35,8 @@
 
 - Le refuge sous roche : ouverture et dalle de mousse texturées dans Blender, soubassement séparé et coupure de caméra conservée. Parcours Chromium sous la pluie : vraie entrée, sortie, foyer qui reste actif et fonctionnement en cas d’absence du modèle.
 
+- Le quai de départ et son épave : 75 pièces de bois aux emplacements d’origine, texturées dans Blender et fusionnées en deux maillages. Le choix de la voile, la caisse et l’aller-retour en canot ont été rejoués dans Chromium, y compris sans le GLB puis après relance. Le nouveau bois coûte 928 triangles de moins sans augmenter les appels WebGL dans les quatre cadrages mesurés.
+
 ## À améliorer
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.
