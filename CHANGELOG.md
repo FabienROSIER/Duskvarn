@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.43 · Le carnet de mer
+- Accueil illustré avec aperçu de la graine à la demande. Carte, sauvegardes et pause imprimées sur papier marin.
+- Jauges et commandes redessinées, ressources illustrées et recettes réorganisées pour les petits écrans.
+
 ## 0.1.42 · Cap sur le Goulet
 - Au départ, l’objectif indique que le canot mène au basalte du Goulet. La carte ne dévoile pas le gisement à l’avance et il reste possible de faire demi-tour.
 - Sous la pluie ou de nuit, les vitaux disent « Sous le vent » là où le relief ralentit réellement le refroidissement, sans confondre ce plateau avec un toit.

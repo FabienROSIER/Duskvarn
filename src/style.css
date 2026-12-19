@@ -322,29 +322,7 @@ body.aboard .field-tools{display:flex;width:auto}body.aboard .field-tools :is(#a
 }
 
 .blueprints {grid-template-columns:repeat(4,minmax(0,1fr));font-size:.92em}
-#workshop {width:min(490px,96vw);max-height:94dvh;padding:0 12px 12px;background:#152f32;border:1px solid #879b8e;border-top:4px solid var(--brass);border-radius:12px;color:var(--foam);overscroll-behavior:contain}
-#workshop::backdrop {background:#061a20bd}
-#workshop header {position:sticky;top:0;background:#152f32;padding:10px 0;display:flex;align-items:center;justify-content:space-between}
-#workshop h2 {font: bold 1.65rem Georgia;color:#ffe4b2}
-#workshop small,#book-note {color:var(--light)}
-#supplies,#recipes p,#book-note {font-size:.92rem}
-#workshop nav {display:flex;gap:5px;margin:10px 0}
-#workshop nav button {flex:1;padding:3px}
-#workshop [aria-pressed=true],#recipes button:enabled {background:var(--brass);color:var(--deep)}
-#recipes article {padding:10px;background:#203e40;border-radius:7px;margin-bottom:7px}
-#recipes strong {font-size:1.12rem}
-#recipes p {color:#dae4d8;margin:3px 0 6px}
-#recipes span {display:inline-block;color:#ace4c5;margin-right:10px;font-size:.92rem}
-#recipes .short {color:#ffb19a}
-#recipes button {width:100%;margin-top:7px}
-#recipes button:disabled {opacity:1;color:#c5cebd;background:#173236}
-@media(min-width:430px){#recipes article {display:grid;grid-template-columns:1fr 132px;column-gap:8px}#recipes button {grid-column:2;grid-row:1/4;align-self:center}}
 .blueprints {grid-template-columns:repeat(3,minmax(0,1fr))}
-#recipes article.camp-card {display:block}
-.camp-card progress {display:block;width:100%;margin-top:7px;accent-color:#a9d29b}
-.camp-card summary {cursor:pointer;padding:12px 0 3px;color:var(--salt)}
-#recipes details button:enabled {background:#663f37;color:#ffe1cc}
-#workshop nav button {min-width:0;font-size:.94rem}
 @media (max-width:600px) and (orientation:portrait){
  /* Le centre du monde reste tactile, même avec des libellés ou des polices plus hauts. */
  .builder {max-height:calc(52dvh - var(--edge-bottom))}

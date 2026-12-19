@@ -1,0 +1,106 @@
+/* A field ledger bound in sailcloth. Only the list scrolls. */
+#workshop {
+  --night:#132834; --linen:#f5e6bf; --rust:#953614; --verdigris:#165952;
+  --hairline:#70533368;
+  color:var(--night); color-scheme:light; font:500 16px/1.26 var(--body, sans-serif);
+  width:min(730px,96vw); max-width:none; height:min(628px,94dvh);max-height:94dvh;
+  border:1px solid #deb373; border-radius:2px; padding:0;
+  background:linear-gradient(90deg,#95663630,transparent 4%,transparent 94%,#95663618),
+    repeating-linear-gradient(5deg,transparent 0 3px,#58391d06 3px 4px),var(--linen);
+  box-shadow:0 12px 58px #06141c9c,0 0 0 4px #142932;
+  overscroll-behavior:contain;
+}
+#workshop[open] {display:flex;flex-direction:column;overflow:hidden}
+#workshop::backdrop {background:#08191fba}
+#workshop :is(header,nav,#book-note,#supplies) {flex:none}
+#workshop button {border-radius:1px; border:0; color:inherit; font:700 1em/1.08 var(--body,sans-serif); background:none; padding:4px; min-width:0; min-height:44px}
+#workshop :is(button,summary):focus-visible {outline:3px solid #bc6e24;outline-offset:-3px}
+#workshop header {display:flex;align-items:center;gap:12px;padding:14px 22px;background:var(--night);color:var(--linen);border-bottom:3px double #dbac65}
+#workshop .workshop-mark {color:#edba67;width:56px}
+#workshop h2 {font:700 32px/1.1 var(--display,serif);letter-spacing:-.02em}
+#station {display:block;color:#9ad5cb;font-weight:650;font-size:.95em}
+#workshop #close-book {width:44px;margin-left:auto;color:var(--linen);border:1px solid #efd4a257}
+#close-book svg {width:20px}
+#workshop #close-book:hover {background:#244454}
+#supplies {display:flex;justify-content:space-evenly;gap:3px;padding:10px 0;font-weight:700; font-variant-numeric:tabular-nums;overflow-x:auto}
+#supplies span {display:grid;grid-template-columns:38px auto;align-items:center;column-gap:4px;line-height:1}
+#supplies svg {width:100%;grid-row:span 2}
+#supplies small {color:#614c30;font-size:.82em;font-weight:600;line-height:1}
+#workshop nav {display:flex;background:var(--night);padding:0 10px}
+#workshop nav button {flex:1;color:var(--linen);position:relative;font-size:1.04em}
+#workshop nav button:hover {color:#edba67}
+#workshop nav button[aria-pressed=true] {color:var(--night);background:#edba67}
+#workshop nav button[aria-pressed=true]::after {
+  content:"";position:absolute;bottom:-6px;left:calc(50% - 6px);width:12px;height:12px;transform:rotate(45deg);background:#edba67;
+}
+#recipes {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#786041 transparent;scrollbar-width:thin;padding:5px 22px}
+#recipes article {display:grid;gap:16px;grid-template-columns:102px 1fr 146px;align-items:center;padding:11px 0}
+#recipes article+article {border-top:1px solid var(--hairline)}
+#workshop :is(#recipes,#supplies) svg {color:var(--night);stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#recipes svg {width:100%;background:radial-gradient(closest-side,#e3ba735c 0%,transparent 100%);filter:drop-shadow(1px 3px 0 #63431e27)}
+#recipes strong {display:block;font:700 1.24em/1.18 var(--display,serif);letter-spacing:-.015em}
+#recipes p {margin:4px 0;color:#433d32}
+#recipes span {font-size:.92em;font-weight:750;color:var(--verdigris);display:inline-block;margin-right:10px}
+#recipes .short {color:var(--rust);text-decoration:underline dashed;text-underline-offset:2px}
+#recipes button:enabled {padding:8px;color:#fff4d6;background:var(--verdigris);outline:1px solid #e6ca8c75;outline-offset:-4px;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px)}
+#recipes button:enabled:is(:hover,:focus-visible) {background:#1b7569;outline:2px solid #f1c269}
+#recipes button:enabled:active {background:var(--night)}
+#recipes button:disabled {color:#6e482b;font-size:.95em;opacity:1}
+#recipes button.equipped {color:var(--verdigris);letter-spacing:.06em;text-transform:uppercase}
+#recipes button.equipped::before {content:'✓ '}
+#book-note {padding:10px 18px;font-size:.94em;color:#493b28;border-top:3px double var(--hairline);text-align:center;background:#ad763314}
+#recipes article.camp-card {display:block}
+.camp-card strong span {float:right;font-family:var(--body,sans-serif)}
+.camp-card progress {display:block;width:100%;margin:12px 0 4px;accent-color:var(--verdigris)}
+#recipes .camp-card button {width:100%;margin:5px 0}
+#recipes .camp-card button:disabled {border:1px dashed var(--hairline)}
+#recipes .camp-card summary {cursor:pointer;padding:12px 0 6px;color:var(--rust)}
+#recipes details button:enabled {background:#893f28}
+#recipes details button[data-confirm] {background:#a22d1e}
+@media (max-width:640px) {
+  #workshop {font-size:15px}
+  #workshop header {padding:8px 12px;gap:9px}
+  #workshop .workshop-mark {width:43px}
+  #workshop h2 {font-size:25px}
+  #workshop nav {padding:0 4px}
+  #supplies {padding:6px 4px;justify-content:space-between}
+  #supplies span {grid-template-columns:22px auto;column-gap:1px;justify-content:center;text-align:center}
+  #supplies svg {grid-row:auto}
+  #supplies small {grid-column:span 2}
+  #recipes {padding:3px 12px}
+  #recipes article {grid-template-columns:74px 1fr;gap:5px 12px;padding:10px 0}
+  #recipes article:not(.camp-card)>button {grid-column:2}
+  #recipes article:not(.camp-card)>button:disabled {text-align:left;justify-content:start;padding:0;min-height:1.6em}
+  #recipes strong {font-size:1.14em}
+  #recipes p {margin:3px 0}
+  #recipes svg {align-self:start;grid-row:span 2;margin-top:3px}
+  #book-note {padding:7px 12px}
+}
+@media (max-width:370px) {
+  #workshop {font-size:14px}
+  #recipes article {padding-block:6px}
+  #recipes article {grid-template-columns:54px 1fr;gap:4px 8px}
+  #supplies {gap:0}
+}
+@media (max-height:520px) and (min-width:520px) {
+  #workshop[open] {display:grid;grid-template-columns:160px 1fr;grid-template-rows:auto auto 1fr auto;height:min(355px,96dvh);max-height:96dvh;font-size:14px}
+  #workshop header {grid-column:1;grid-row:1;padding:5px 0 5px 8px;gap:0}
+  #workshop h2 {font-size:17px}
+  #workshop .workshop-mark {display:none}
+  #station {font-size:.85em}
+  #workshop nav {grid-column:1;grid-row:2/5;flex-direction:column;padding:4px;justify-content:center}
+  #workshop nav button {flex:0 0 44px}
+  #workshop nav button[aria-pressed=true]::after {right:-5px;left:auto;top:calc(50% - 6px)}
+  #supplies {grid-column:2;grid-row:1;align-items:center;padding:2px 6px;border-bottom:1px solid var(--hairline)}
+  #supplies span {grid-template-columns:22px auto;column-gap:2px}
+  #supplies svg {grid-row:auto}
+  #supplies small {grid-column:span 2;text-align:center}
+  #recipes {grid-column:2;grid-row:2/4;padding:0 14px}
+  #recipes article {grid-template-columns:58px 1fr 104px;gap:8px;padding:8px 0}
+  #recipes article:not(.camp-card)>button {grid-column:3}
+  #recipes svg {grid-row:auto}
+  #recipes strong {font-size:1.1em}
+  #recipes p {margin:2px 0}
+  #book-note {grid-column:2;grid-row:4;padding:5px 10px}
+}
+#recipes:has(>article:not(.camp-card)) {display:grid;grid-template-rows:repeat(3,minmax(max-content,1fr))}

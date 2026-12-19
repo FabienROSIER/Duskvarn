@@ -25,16 +25,50 @@
 
   <canvas id="scene" aria-label="Île de Duskvarn : terrain de jeu en trois dimensions" tabindex="0"></canvas>
 
+  <svg class="icons" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="rose-vents" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="44" fill="#132834" stroke="#edba67" stroke-width="2"/>
+      <circle cx="50" cy="50" r="39" fill="none" stroke="#f5e6bf" stroke-dasharray="1.1 4" stroke-width="5"/>
+      <circle cx="50" cy="50" r="33" fill="none" stroke="#b48548"/>
+      <path d="M25 25L50 40 75 25 60 50 75 75 50 60 25 75 40 50Z" fill="#70bcb0"/>
+      <path d="M50 0L60 40 100 50 60 60 50 100 40 60 0 50 40 40Z" fill="#f5e6bf" stroke="#132834" stroke-width="2"/>
+      <path d="M50 0V50L40 40ZM100 50H50L60 40ZM50 100V50L60 60ZM0 50H50L40 60Z" fill="#c3783b"/>
+      <circle cx="50" cy="50" r="7" stroke="#132834" stroke-width="3" fill="#edba67"/>
+    </symbol>
+    <symbol id="stat-heart" viewBox="0 0 24 24"><path d="M12 22L2 12 1 6 5 2H9L12 5 15 2H19L23 6 22 12Z"/><path d="M5 10 4 7 6 5H8" fill="none" stroke="#fff1d2" stroke-width="2"/></symbol>
+    <symbol id="stat-wind" viewBox="0 0 24 24"><path d="M3 9H14C22 9 18 0 14 4M1 13H19C24 13 23 7 21 7M4 17H12C19 17 15 24 11 21" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+    <symbol id="stat-flame" viewBox="0 0 24 24"><path d="M10 1C12 8 5 8 5 12L3 9Q0 21 12 23Q24 21 20 7L17 11Q18 6 10 1"/><path d="M12 12Q18 18 12 22Q7 19 12 12" fill="#fff1d2"/></symbol>
+    <symbol id="stat-wood" viewBox="0 0 24 24"><path d="M6 22 1 19V11L15 2 21 4 23 11 10 21Z" fill="#b47140"/><path d="M6 22 1 19V11L6 10 10 13V20ZM8 9 17 3 21 5 11 12Z" fill="#f0c684"/><path d="M4 18V14H6L7 18ZM12 17 20 11" fill="none" stroke="#683e2b" stroke-width="1.6"/></symbol>
+    <symbol id="stat-stone" viewBox="0 0 24 24"><path d="M1 17 5 7 15 2 22 10 23 18 13 22Z" fill="#899da6"/><path d="M1 17 5 7 15 2 10 13ZM10 13 15 2 21 10Z" fill="#dfe4d6"/><path d="M13 21 22 11 23 18Z" fill="#607081"/></symbol>
+    <symbol id="stat-reed" viewBox="0 0 24 24"><path d="M13 23Q6 16 2 6Q9 8 11 12L11 1Q16 4 15 13Q18 6 23 6Z" fill="#91bd78"/><path d="M8 16 17 14M10 19 15 18" stroke="#ffc275" stroke-width="2"/></symbol>
+    <symbol id="stat-berry" viewBox="0 0 24 24"><path d="M11 10Q2 9 2 2Q11 2 11 10M13 8Q18 0 23 2Q22 9 13 8" fill="#a3bf70"/><g fill="#e87659" stroke="#652f34"><circle cx="7" cy="13" r="5"/><circle cx="17" cy="12" r="5"/><circle cx="13" cy="19" r="5"/></g></symbol>
+    <symbol id="act-hand" viewBox="0 0 36 36"><path d="M4 22 11 20 19 23 27 19Q33 16 33 21L23 31 16 32 6 29Z" fill="currentColor"/><path d="M9 18 12 16 23 20Q25 23 20 23Z" stroke="currentColor" stroke-width="2" fill="currentColor"/><path d="M18 2 20 9 27 11 20 13 18 19 16 13 9 11 16 9ZM29 2 30 5 33 6 30 7 29 10 28 7 25 6 28 5Z" fill="currentColor"/><path d="M12 20 20 24 24 23" stroke="#efbc6a" stroke-width="1.6" fill="none"/></symbol>
+    <symbol id="act-axe" viewBox="0 0 36 36"><path d="M5 30 22 4 26 6 9 34Z" fill="#e4a462"/><path d="M10 4 17 2 23 7 34 11 26 22 21 20 18 12 8 10Z" fill="currentColor"/><path d="M34 11 26 22 21 20 26 18Z" fill="#7ebbb1"/><path d="M19 5 16 11M22 7 18 12M9 24 13 26M7 27 11 29" stroke="#88523a" stroke-width="2"/></symbol>
+    <symbol id="act-craft" viewBox="0 0 36 36"><path d="M6 4 26 23 31 24 34 30 30 34 24 31 23 26 3 7 2 2Z" fill="#edba67"/><path d="M3 30 23 8 28 13 8 34Z" fill="currentColor" stroke="#132834" stroke-width="2"/><path d="M13 7 21 2 26 3 35 12 29 18 20 8Z" fill="currentColor"/><path d="M21 10 24 13M7 27 11 30" stroke="#8a6544" stroke-width="2"/></symbol>
+    <symbol id="act-tent" viewBox="0 0 36 36"><path d="M2 28 14 7 26 5 35 25 28 30 24 30 14 12 6 30Z" fill="currentColor"/><path d="M13 14 23 30 15 28ZM6 30 12 19 10 28Z" fill="#edba67"/><path d="M10 3 14 9 18 2M29 27 26 15" fill="none" stroke="#edba67" stroke-width="2.4"/></symbol>
+    <symbol id="act-map" viewBox="0 0 24 24"><path d="M2 5 9 3 15 6 22 4V19L15 21 9 18 2 20ZM9 3V18M15 6V21"/><path d="M4 14 12 10 20 13" stroke-dasharray="1 3"/></symbol>
+  </svg>
   <header id="hud" class="hud" aria-label="État de la partie">
-    <section class="quest-panel glass">
-      <svg class="quest-sigil icon" aria-hidden="true"><use href="#i-compass"/></svg>
-      <div><span class="overline">Cap à suivre</span><p id="objective">Explorer le rivage.</p></div>
+    <section class="quest-panel">
+      <svg class="quest-sigil" aria-hidden="true"><use href="#rose-vents"/></svg>
+      <div><div class="time-line"><span class="sun-mark" aria-hidden="true"></span><span id="time">Fin d’après-midi</span></div><p id="objective">Explorer le rivage.</p></div>
     </section>
-    <div class="readouts glass">
-      <div class="readout time-line"><span class="sun-mark" aria-hidden="true"></span><span id="time">Fin d’après-midi</span></div>
-      <div class="readout"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span id="vitals"></span></div>
-      <div class="readout"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span id="inventory"></span></div>
-    </div>
+    <section class="readouts" aria-label="État et ressources">
+      <span class="hud-verbal" id="vitals"></span><span class="hud-verbal" id="inventory"></span>
+      <div class="health-strip" aria-hidden="true">
+        <span id="gauge-hp" title="Vie"><svg><use href="#stat-heart"/></svg><i></i><b></b></span>
+        <span id="gauge-stamina" title="Souffle"><svg><use href="#stat-wind"/></svg><i></i><b></b></span>
+        <span id="gauge-temp" title="Chaleur"><svg><use href="#stat-flame"/></svg><i></i><b></b></span>
+      </div>
+      <div class="pack-strip" aria-hidden="true">
+        <span id="pack-axe" title="Hache"><svg><use href="#act-axe"/></svg></span>
+        <span title="Bois"><svg><use href="#stat-wood"/></svg><b id="pack-bois"></b></span>
+        <span title="Pierre"><svg><use href="#stat-stone"/></svg><b id="pack-pierre"></b></span>
+        <span title="Fibre"><svg><use href="#stat-reed"/></svg><b id="pack-fibre"></b></span>
+        <span title="Baies"><svg><use href="#stat-berry"/></svg><b id="pack-baies"></b></span>
+        <span id="sheltered" title="À couvert"><svg><use href="#act-tent"/></svg></span>
+      </div>
+    </section>
     <div id="combat-impact" class="combat-impact" aria-hidden="true" hidden></div>
   </header>
 
@@ -43,7 +77,7 @@
     <button id="camera-right" class="icon-button" aria-label="Tourner la caméra à droite" title="Tourner la caméra à droite"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
     <button id="camera-in" class="icon-button" aria-label="Rapprocher la caméra" title="Rapprocher la caméra"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
     <button id="camera-out" class="icon-button" aria-label="Éloigner la caméra" title="Éloigner la caméra"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
-    <button id="map-open" class="icon-button" aria-label="Ouvrir la carte du rivage" title="Carte du rivage (M)"><svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg></button>
+    <button id="map-open" class="icon-button" aria-label="Ouvrir la carte du rivage" title="Carte du rivage (M)"><svg class="icon" aria-hidden="true"><use href="#act-map"/></svg></button>
   </nav>
 
   <button class="voyage-bar voyage-compact glass" id="voyage-expand" type="button" aria-controls="voyage-bar" aria-expanded="false" hidden>Passe de retour</button>
@@ -75,16 +109,117 @@
 
   <div id="joystick" role="group" aria-label="Manche de déplacement tactile"><i id="knob"></i></div>
   <nav id="tools" class="field-tools" aria-label="Actions du personnage">
-    <button id="gather" class="action primary"><svg class="icon" aria-hidden="true"><use href="#i-interact"/></svg><span>Agir</span><kbd aria-hidden="true">E</kbd></button>
-    <button id="attack" class="action"><svg class="icon" aria-hidden="true"><use href="#i-strike"/></svg><span>Frapper</span><kbd aria-hidden="true">Esp</kbd></button>
-    <button id="craft" class="action"><svg class="icon" aria-hidden="true"><use href="#i-craft"/></svg><span>Fabriquer</span><kbd aria-hidden="true">F</kbd></button>
-    <button id="build" class="action"><svg class="icon" aria-hidden="true"><use href="#i-build"/></svg><span>Construire</span><kbd aria-hidden="true">B</kbd></button>
+    <button id="gather" class="action primary"><svg class="icon" aria-hidden="true"><use href="#act-hand"/></svg><span>Agir</span><kbd aria-hidden="true">E</kbd></button>
+    <button id="attack" class="action"><svg class="icon" aria-hidden="true"><use href="#act-axe"/></svg><span>Frapper</span><kbd aria-hidden="true">Esp</kbd></button>
+    <button id="craft" class="action"><svg class="icon" aria-hidden="true"><use href="#act-craft"/></svg><span>Fabriquer</span><kbd aria-hidden="true">F</kbd></button>
+    <button id="build" class="action"><svg class="icon" aria-hidden="true"><use href="#act-tent"/></svg><span>Construire</span><kbd aria-hidden="true">B</kbd></button>
     <button id="pause" class="icon-button glass" aria-label="Pause" title="Pause (Échap)"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
   </nav>
 
   <dialog id="workshop" aria-labelledby="book-title">
-    <header><div><h2 id="book-title">Fabrication</h2><small id="station"></small></div><button id="close-book">Fermer</button></header>
-    <p id="supplies"></p>
+    <svg width="0" height="0" class="icons" aria-hidden="true">
+      <defs>
+        <pattern id="engraving" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M1 0v4" stroke="#132834" stroke-width="1"/></pattern>
+        <symbol id="woodcut-shaft" viewBox="0 0 64 64">
+          <path fill="#cb8249" d="M44 5 7 54q0 7 7 5L50 9Z"/>
+          <path fill="#6c4537" d="m22 34 8 6-14 17-8-5Z"/>
+          <path stroke="#eac379" stroke-width="1.5" d="m11 50 9 2m-6-6 10 2m-7-6 9 2m-6-6 9 2"/>
+          <path stroke-width="1" d="m27 34 12-17"/>
+        </symbol>
+        <symbol id="woodcut-axe" viewBox="0 0 64 64">
+          <use href="#woodcut-shaft"/>
+          <path fill="#7fa49c" d="m24 13 9-9 13 10 11 2q4 12-10 21L37 22Z"/>
+          <path fill="#fff1cd" d="M51 15q4 10-10 14l6 8q14-9 10-21Z"/>
+          <path fill="url(#engraving)" d="m24 13 9-9 14 12-7 9Z"/>
+          <path stroke="#e3a850" stroke-width="3" d="m32 17 10-7m-6 11 10-8m-9-5 5 15"/>
+        </symbol>
+        <symbol id="woodcut-corde" viewBox="0 0 64 64">
+          <g fill="none" stroke-width="8">
+            <path d="M12 52C-6 5 40 1 49 17 70 53 24 61 19 39 15 13 44 17 42 32q-1 7-11 0M16 43l39 9"/>
+            <path stroke="#c98742" stroke-width="5" d="M12 52C-6 5 40 1 49 17 70 53 24 61 19 39 15 13 44 17 42 32q-1 7-11 0M16 43l39 9"/>
+            <path stroke="#ffeeaf" stroke-dasharray=".1 6" stroke-width="3" d="M12 52C-6 5 40 1 49 17 70 53 24 61 19 39 15 13 44 17 42 32q-1 7-11 0M16 43l39 9"/>
+          </g>
+          <path fill="#317772" d="m24 39 12 3-4 13-11-3Z"/><path d="m26 52 3-11m0 12 3-10"/>
+        </symbol>
+        <symbol id="woodcut-planche" viewBox="0 0 64 64">
+          <path fill="#a45831" d="M4 35 43 12l17 9v9L20 54 4 44Z"/>
+          <path fill="#f3c27b" d="M4 35 43 12l17 9-40 24Z"/>
+          <path fill="none" stroke-width="1.2" d="m20 45v9M4 35l16 10m-9-9 17-10 11-5 6-5M18 39l7-5 8-2 18-12M6 39l10 6m5 5 26-16"/>
+          <ellipse transform="rotate(-30 40 24)" cx="40" cy="24" rx="5" ry="1.6" fill="#9d5937" stroke-width="1"/>
+        </symbol>
+        <symbol id="woodcut-pic" viewBox="0 0 64 64">
+          <use href="#woodcut-shaft"/>
+          <path fill="#829e9d" d="M9 10Q52-5 58 47L40 23l-9-8Z"/>
+          <path fill="#f7eaca" d="M9 10q30-11 44 16Q38 9 9 10Z"/>
+          <path fill="#c17d47" d="m36 7 12 10-8 9-12-10Z"/>
+          <path stroke-width="1.5" d="m31 16 7-7m-3 10 7-7m-3 11 6-7"/>
+        </symbol>
+        <symbol id="woodcut-cape" viewBox="0 0 64 64">
+          <path fill="#367371" d="M18 25Q33 15 46 25l12 28-14 1-10 5-11-4L6 53Z"/>
+          <path fill="url(#engraving)" d="M26 27 16 54l15 3 2-28 1 30 10-5-5-23Z"/>
+          <path fill="#b66438" d="M15 23Q15 6 32 4q16 4 17 19l-16 9Z"/>
+          <path fill="#192d34" d="M22 22q10-24 20 0l-10 8Z"/>
+          <path fill="none" stroke="#f1bc64" d="m10 49 15 2 9 4 10-5h10M17 25l15 8 15-8"/>
+          <circle cx="32" cy="32" r="4" fill="#f4bf66"/>
+        </symbol>
+        <symbol id="woodcut-lame" viewBox="0 0 64 64">
+          <path fill="#759c9d" d="m6 22 17-15 17 10 17-2q2 28-31 41l-4-16Z"/>
+          <path fill="url(#engraving)" d="M7 22 23 7l13 8-14 24Z"/>
+          <path fill="#fff5ce" d="m23 44 3 12q33-13 31-41l-9 1Q44 35 23 44Z"/>
+          <path fill="#bf743f" d="M13 30 30 13l6 3-18 20Z"/>
+          <path fill="#fac66b" d="m48 2 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+        </symbol>
+        <symbol id="woodcut-bandage" viewBox="0 0 64 64">
+          <path fill="#f8eabd" d="M7 18Q18 7 35 11l14 7 1 13 10 8-17 16L7 39Z"/>
+          <path fill="url(#engraving)" d="M7 18q-5 24 27 27v6L7 39Z"/>
+          <ellipse cx="22" cy="20" rx="16" ry="10" fill="#fff2cd"/>
+          <ellipse cx="22" cy="20" rx="8" ry="4" fill="#ae774d"/>
+          <path fill="#af492e" stroke="none" d="m19 31 5 2v5l5 2v5l-5-2v5l-5-2v-5l-5-2v-5l5 2Z"/>
+          <path fill="none" d="M38 20v17l15 9M9 19q8-11 24-1" stroke-width="1.2"/>
+        </symbol>
+        <symbol id="woodcut-soup" viewBox="0 0 64 64">
+          <path fill="none" stroke-width="4" d="M45 32q17-7 13 6-1 8-13 9"/>
+          <path fill="#417873" d="M8 27h39v23q-19 13-36 0Z"/>
+          <path fill="url(#engraving)" d="M31 28h16v22l-16 6Z"/>
+          <ellipse cx="28" cy="27" rx="20" ry="7" fill="#e5a159"/>
+          <path fill="none" d="M20 17q4-4 0-7m9 8c6-7-8-8 0-15m9 13q4-4 0-7M14 28q14-6 27 0"/>
+          <path fill="#ffd47e" d="m24 37 2 5 6 2-6 2-2 5-2-5-6-2 6-2Z"/>
+        </symbol>
+        <symbol id="woodcut-meal" viewBox="0 0 64 64">
+          <path fill="#50826b" d="M31 30Q11 28 8 9q21 0 23 21 3-24 26-23-4 20-26 23Z"/>
+          <path d="m13 13 18 17 20-18M31 30l-1-21" fill="none"/>
+          <g fill="#b65338"><circle cx="20" cy="35" r="12"/><circle cx="44" cy="35" r="12"/><circle cx="32" cy="46" r="12"/></g>
+          <path stroke="#ffda91" fill="none" stroke-width="3" d="M13 34q1-4 5-5m19 5q1-4 5-5M25 45q1-4 5-5"/>
+          <path stroke-width="1.4" d="m32 50 4 3m-4 0 4-4M46 39l4 2m-3 1 2-4"/>
+        </symbol>
+        <symbol id="woodcut-bois" viewBox="0 0 64 64">
+          <path fill="#a0633f" d="M7 35 43 8q17-2 16 20L19 55Z"/>
+          <ellipse fill="#ebb974" transform="rotate(-28 14 44)" cx="14" cy="44" rx="10" ry="13"/>
+          <path d="m18 32 27-19m-20 27 20-12 8-8M12 39q6 0 6 9-6 4-8-5" fill="none"/>
+        </symbol>
+        <symbol id="woodcut-pierre" viewBox="0 0 64 64">
+          <path fill="#829c9f" d="M4 40 17 16l17-7 20 13 7 26-31 8-18-3Z"/>
+          <path fill="#c0cec1" d="m4 40 13-24 17-7 10 19-17 15Z"/>
+          <path fill="url(#engraving)" d="m27 43 17-15 10-6 7 26-31 8Z"/>
+        </symbol>
+        <symbol id="woodcut-fibre" viewBox="0 0 64 64">
+          <path fill="#50826b" d="M31 56 6 15q12 4 21 19L24 5q10 8 11 29L49 6 40 39l17-16-21 34Z"/>
+          <path fill="#de954a" d="m19 38 22-4 2 10-21 4Z"/>
+        </symbol>
+        <symbol id="woodcut-baies" viewBox="0 0 64 64"><use href="#woodcut-meal"/></symbol>
+      </defs>
+    </svg>
+    <header>
+      <svg class="workshop-mark" viewBox="0 0 80 80" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="40" cy="40" r="32" stroke-width="2"/><circle cx="40" cy="40" r="28" stroke-dasharray="1 3"/>
+        <path d="M40 1 35 35 1 40l34 5 5 34 5-34 34-5-34-5Z" fill="currentColor"/>
+        <path d="m19 19 21 12 21-12-12 21 12 21-21-12-21 12 12-21Z"/>
+        <circle cx="40" cy="40" r="6" fill="#132834"/>
+      </svg>
+      <div><h2 id="book-title">Fabrication</h2><small id="station"></small></div>
+      <button id="close-book" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 4 16 16M20 4 4 20"/></svg></button>
+    </header>
+    <div id="supplies" role="group" aria-label="Contenu du sac"></div>
     <nav aria-label="Familles de recettes"><button>Outils</button><button>Établi</button><button>Survie</button><button>Camp</button></nav>
     <div id="recipes"></div>
     <p id="book-note" role="status"></p>
@@ -93,7 +228,7 @@
     <div class="builder-title"><h2 id="build-title">Bâtir au sol</h2><button id="cancel-build" class="quiet" type="button">Fermer</button></div>
     <div id="build-options" class="builder-options" role="region" aria-label="Plans et aide de construction" tabindex="0">
       <div class="blueprints" role="group" aria-label="Élément à construire">
-        <button data-build="feu" type="button">Feu</button><button data-build="mur" type="button">Mur</button><button data-build="toit" type="button">Toit</button><button data-build="etabli">Établi</button><button data-build="jardin">Potager</button><button data-build="scierie">Scierie</button>
+      <button data-build="feu" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19 21 22M3 22 21 19M11 2C13 8 7 9 7 12L4 10Q3 18 12 18Q21 18 19 7L16 10Q16 5 11 2ZM12 12Q8 16 12 18Q16 16 12 12Z"/></svg>Feu</button><button data-build="mur" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21V6L5 2 8 6V21ZM9 21V6L12 2 15 6V21ZM16 21V6L19 2 22 6V21ZM2 9H22M2 17H22"/></svg>Mur</button><button data-build="toit" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19 12 3 22 19ZM7 19 12 10 17 19M9 2 12 4 15 2"/></svg>Toit</button><button data-build="etabli"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9H22V12H2ZM5 12V21M19 12V21M5 17H19M6 9V4H10V9M13 6H21M17 3V9"/></svg>Établi</button><button data-build="jardin"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 15H22V21H2ZM12 15V8Q12 1 4 2Q4 9 12 9M12 12Q13 4 21 5Q21 12 12 12M4 18H20"/></svg>Potager</button><button data-build="scierie"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21V15H22V21M3 15V6H7M21 15V6H17M7 15A7 7 0 1 1 17 15M10 10A2 2 0 1 0 14 10A2 2 0 1 0 10 10M12 3V5M5 10H7M17 10H19"/></svg>Scierie</button>
       </div>
       <p id="build-help" class="build-help" aria-live="polite" aria-atomic="true"><strong id="build-help-name"></strong> <span id="build-help-text"></span></p>
     </div>
@@ -110,15 +245,18 @@
         </svg>
         <figcaption class="overline">Vue du large</figcaption>
       </figure>
-      <div class="paper title-sheet">
-        <div class="intro-ident"><p class="overline">Les îles de la ligne de sel <span id="release-version" class="release-version">· <!-- DUSKVARN_VERSION --></span></p><h1>Duskvarn</h1></div>
+      <div class="title-sheet">
+        <div class="intro-ident"><h1>Duskvarn</h1><p>Les îles de la ligne de sel</p></div>
         <div class="intro-entry">
-          <p class="intro-copy">La tempête a emporté ton bateau. Avant la nuit, trouve de quoi te réchauffer.</p>
-          <label class="seed-row" for="seed"><span>Graine du monde</span><input id="seed" type="number" inputmode="numeric" min="0" max="4294967295" step="1" value="42"></label>
-          <div class="entry-actions"><button id="continue" type="button" class="primary" hidden>Reprendre ma partie</button><button id="start" type="button" class="primary">Nouvelle partie</button></div>
-          <button type="button" id="manage-saves" aria-haspopup="dialog" hidden>Gérer mes sauvegardes</button>
-          <p id="intro-feedback" class="modal-feedback" role="status" hidden></p>
-          <p class="input-guide"><span class="keyboard-guide">ZQSD / WASD : marcher · E : agir</span><span class="touch-guide">Marcher avec le manche · Agir à portée</span></p>
+          <p class="intro-copy">La tempête a emporté ton bateau.<br>Trouve de quoi te réchauffer avant la nuit.</p>
+          <div class="entry-actions"><button id="continue" type="button" class="primary" hidden>Reprendre</button><button id="start" type="button" class="primary">Nouvelle partie</button></div>
+          <button type="button" id="manage-saves" aria-haspopup="dialog" hidden>Mes sauvegardes</button>
+          <div class="seed-row">
+            <label for="seed">Graine</label><input id="seed" type="number" inputmode="numeric" min="0" max="4294967295" step="1" value="42">
+            <button type="button" id="preview-island" aria-pressed="false">Voir l’île</button>
+          </div>
+          <p id="intro-feedback"  class="modal-feedback" role="status" hidden></p>
+          <span id="release-version" class="release-version">· <!-- DUSKVARN_VERSION --></span>
         </div>
       </div>
     </div>
@@ -134,8 +272,8 @@
     <div class="paper choice-sheet"><p class="overline">Une voile · Deux usages</p><h2 id="choice-title">Le toit ou le treuil</h2>
       <p>La toile de l’épave est encore solide. Où l’attacher&nbsp;?</p>
       <div class="choice-actions">
-        <button data-choice="toit" class="choice" type="button"><strong>Au refuge sous roche</strong><small>Une zone sèche plus large pour ton foyer ; pas de caisse.</small></button>
-        <button data-choice="treuil" class="choice" type="button"><strong>Au treuil du quai</strong><small>Le vent remonte une caisse ; le refuge reste sans toile.</small></button>
+        <button data-choice="toit" class="choice" type="button"><strong>Au refuge sous roche</strong><small>Agrandis ton abri. Tu renonces à la caisse.</small></button>
+        <button data-choice="treuil" class="choice" type="button"><strong>Au treuil du quai</strong><small>Récupère la caisse. Le refuge reste sans toile.</small></button>
       </div>
       <button id="cancel-choice" type="button" class="quiet">Décider plus tard</button>
     </div>
@@ -154,7 +292,7 @@
     </div>
   </section>
   <section id="pause-panel" class="veil" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
-    <div class="paper pause-sheet"><div class="pause-heading"><div><p class="overline">Carnet du rivage</p><h2 id="pause-title">En pause</h2></div><button id="resume" class="primary" type="button">Reprendre</button></div>
+    <div class="paper pause-sheet"><div class="pause-heading"><div><h2 id="pause-title">En pause</h2></div><button id="resume" class="primary" type="button">Reprendre</button></div>
       <div class="pause-grid">
         <div><label class="form-label" for="slots">Emplacement de sauvegarde</label><select id="slots"><option value="1">Carnet 1</option><option value="2">Carnet 2</option><option value="3">Carnet 3</option></select></div>
         <button id="save" type="button">Sauvegarder</button>
@@ -173,9 +311,9 @@
         <p>Les réglages s’appliquent quand tu reprends la partie.</p>
       </details>
       <details class="keys"><summary>Commandes de jeu</summary>
-        <p><b>Clavier :</b> ZQSD / WASD pour marcher ; E pour agir ; Espace pour frapper ; F pour fabriquer ; B pour bâtir ; R pour pivoter ; Échap pour fermer ou mettre en pause.</p>
-        <p><b>Souris :</b> maintiens le bouton droit et glisse sur le décor pour pivoter. La molette règle le zoom.</p>
-        <p><b>Tactile :</b> le manche dirige le personnage ; glisse horizontalement sur le décor pour tourner autour de lui. En construction, garde les flèches de caméra pour pouvoir viser au doigt.</p>
+        <p><b>Clavier</b> · ZQSD ou WASD pour marcher, E pour agir, Espace pour frapper, F pour fabriquer, B pour bâtir, R pour pivoter et Échap pour fermer ou mettre en pause.</p>
+        <p><b>Souris ·</b> maintiens le bouton droit et glisse sur le décor pour pivoter. La molette règle le zoom.</p>
+        <p><b>Tactile ·</b> le manche dirige le personnage . Glisse horizontalement sur le décor pour tourner autour de lui. En construction, garde les flèches de caméra pour pouvoir viser au doigt.</p>
       </details>
     </div>
   </section>

@@ -1,5 +1,8 @@
 import {download,gameTime,ids,saveKey,setupCarnets} from './carnets-accueil.ts';
 import './style.css';
+import './marine.css';
+import './hud.css';
+import './atelier.css';
 import {sampleMotion,type MotionPose} from './presentation.ts';
 import {shapeTouchStick} from './touch-stick.ts';
 import {RAIN_WATCH_LABEL,WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop,type WatchMode} from './veille.ts';
@@ -280,6 +283,18 @@ function hud(){
   const cover=warmth(s);
   $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered?' · À couvert':!cover.fire&&(isWet(s.t)||isNight(s.t))&&underLee(s)?' · Sous le vent':'');
   $('inventory').textContent=(s.axe?'Hache · ':'')+'Bois '+s.bag.bois+' · Pierre '+s.bag.pierre+' · Fibre '+s.bag.fibre+' · Baies '+s.bag.baies;
+  for(const key of ['hp','stamina','temp'] as const){
+    const gauge=$('gauge-'+key),value=Math.round(s.player[key]);
+    gauge.style.setProperty('--level',value+'%');
+    gauge.querySelector('b')!.textContent=String(value);
+  }
+  for(const key of ['bois','pierre','fibre','baies'] as const){
+    const n=s.bag[key];
+    $('pack-'+key).textContent=n>=10000?Math.floor(n/1000)+'k':String(n);
+  }
+  $('sheltered').hidden=!cover.covered;
+  $('pack-axe').hidden=!s.axe;
+  $('hud').classList.toggle('night',isNight(s.t));
   const voyage=voyageStatus(s);
   drawCablePanel();
   const canChooseRoute=started&&!blocked()&&voyage.unlocked&&(voyage.action!=='none'||voyage.atSea);
@@ -383,6 +398,14 @@ canvas.addEventListener('pointerup',e=>{
 });
 canvas.addEventListener('wheel',e=>{if(!blocked()){scene.zoom(e.deltaY>0?1:-1);e.preventDefault();}},{passive:false});
 
+const previewIsland=$('preview-island');
+function showIsland(active:boolean){
+  intro.classList.toggle('survey',active);
+  previewIsland.setAttribute('aria-pressed',String(active));
+  previewIsland.textContent=active?'Illustration':'Voir l’île';
+}
+previewIsland.onclick=()=>showIsland(!intro.classList.contains('survey'));
+seedBox.addEventListener('input',()=>showIsland(true));
 seedBox.addEventListener('input',()=>{window.clearTimeout(previewTimer);previewTimer=window.setTimeout(redrawSeed,180);});
 seedBox.addEventListener('change',redrawSeed);
 $('start').addEventListener('click',()=>{
@@ -420,7 +443,10 @@ function drawCamp(list:HTMLElement){
     const card=document.createElement('article'),title=document.createElement('strong');
     card.className='camp-card';
     const distance=dist(b,s.player),close=distance<=3.5;
-    title.textContent=buildingNames[b.kind]+(b.improved?' II':'')+' · '+b.id.slice(5)+' · '+distance.toFixed(1)+' m';
+    title.textContent=buildingNames[b.kind]+(b.improved?' II':'')+' n° '+b.id.slice(5);
+    const range=document.createElement('span');
+    range.textContent=distance.toFixed(1).replace('.',',')+' m';
+    title.append(range);
     card.append(title);list.append(card);
     function button(label:string,action:Parameters<typeof manage>[2],disabled=false){
       const btn=document.createElement('button');
@@ -460,7 +486,25 @@ function drawCamp(list:HTMLElement){
 function drawBook(){
   const a=stock(s);
   $('station').textContent=workshopNear(s)?'Établi accessible':'Travail à la main';
-  $('supplies').textContent=$('inventory').textContent+' · Cordes '+a.corde+' · Planches '+a.planche;
+  const engraving=(id:string)=>{
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const use=document.createElementNS(svg.namespaceURI,'use');
+    svg.setAttribute('viewBox','0 0 64 64');
+    svg.setAttribute('aria-hidden','true');
+    use.setAttribute('href','#woodcut-'+id);
+    svg.append(use);
+    return svg;
+  };
+  const supplies=$('supplies');
+  supplies.replaceChildren();
+  const materials={bois:s.bag.bois,pierre:s.bag.pierre,fibre:s.bag.fibre,baies:s.bag.baies,corde:a.corde,planche:a.planche};
+  for(const [id,count] of Object.entries(materials)){
+    const item=document.createElement('span');
+    const name=document.createElement('small');
+    name.textContent=id;
+    item.append(engraving(id),String(count),name);
+    supplies.append(item);
+  }
   tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===category)));
   const list=$('recipes');
   list.replaceChildren();
@@ -474,13 +518,15 @@ function drawBook(){
     for(const part of parts){
       const label=document.createElement('span');
       label.textContent=part.key+' '+part.have+'/'+part.need;
+      label.title=part.key+' · '+part.have+' en réserve, '+part.need+' requis';
       if(part.have<part.need)label.className='short';
       price.append(label);
     }
     const button=document.createElement('button');
     button.dataset.recipe=r.id;
     button.disabled=!!why;
-    button.textContent=why||(category===2?'Utiliser':'Fabriquer');
+    button.textContent=why||(category===2?(r.id==='meal'?'Manger':r.id==='soup'?'Boire':'Soigner'):'Fabriquer');
+    if(why==='Équipé')button.className='equipped';
     button.onclick=()=>{
       const result=assemble(s,r.id);
       if(result.ok)scene.gesture(s,r.id==='meal'||r.id==='soup'?'eat':'craft');
@@ -490,12 +536,15 @@ function drawBook(){
       const next=list.querySelector<HTMLButtonElement>('[data-recipe="'+r.id+'"]')!;
       (next.disabled?tabs[category]:next).focus({preventScroll:true});
     };
-    card.append(title,effect,price,button);list.append(card);
+    const text=document.createElement('div');
+    text.append(title,effect,price);
+    card.append(engraving(r.id),text,button);list.append(card);
   }
 }
 function selectTab(i:number){
   category=i;
-  $('book-note').textContent=['Sac / coût · Les composants servent à l’établi.','Construire → Établi · Reste à moins de 3,5 m.','Les soins et repas sont consommés aussitôt.','Le temps est suspendu dans ce menu. Portée de gestion · 3,5 m.'][i];
+  $('recipes').scrollTop=0;
+  $('book-note').textContent=['Quantités indiquées en réserve / coût.','Installe un établi et reste à moins de 3,5 m.','Les soins et repas sont consommés aussitôt.','Le temps est suspendu dans ce menu. Portée de gestion · 3,5 m.'][i];
   drawBook();
 }
 tabs.forEach((tab,i)=>tab.onclick=()=>selectTab(i));
@@ -504,6 +553,7 @@ function openBook(){
   watching=null;lockControls();cancelBuild();hud();selectTab(category);book.showModal();
 }
 $('close-book').onclick=()=>book.close();
+book.addEventListener('close',()=>{note.hidden=true;noteTime=0;});
 $('craft').onclick=openBook;
 function toggleWatch(){
   if(blocked()||mode||atSea(s))return;
@@ -620,6 +670,7 @@ document.addEventListener('visibilitychange',()=>{watching=null;lockControls();i
 
 setOutline();
 try{scene=makeRenderer(canvas);}catch{
+  showIsland(true);
   $('start').setAttribute('disabled','');feedback('Ce navigateur n’arrive pas à ouvrir le rendu 3D WebGL. Essaie un navigateur récent.',false);
   throw new Error('Duskvarn ne dispose pas de WebGL.');
 }
@@ -630,7 +681,7 @@ let last=0;
 function frame(now:number){
   const dt=last?Math.min(.075,(now-last)/1000):0;last=now;
   if(!intro.hidden){
-    if(!document.hidden&&scene.drawTitle(postcard,openingView.getBoundingClientRect())&&openingView.dataset.presented!==String(postcard.seed)){
+    if(!document.hidden&&(!openingView.dataset.presented||intro.classList.contains('survey'))&&scene.drawTitle(postcard,openingView.getBoundingClientRect())&&openingView.dataset.presented!==String(postcard.seed)){
       openingView.dataset.presented=String(postcard.seed);
     }
     requestAnimationFrame(frame);
