@@ -1,0 +1,123 @@
+import {archipelagoSheet,homeMapScale,inkRelief,mapAzimuth,mapHeading,mapRange,mapSheet,shoalSheet} from './carnet.ts';
+import {atSea,boatPose,islandHeight,navigationUnlocked,voyageStatus,type IslandId,type State} from './world.ts';
+
+type View='rivage'|'archipelago'|'shoal';
+type Pin={x:number;y:number};
+const svgNS='http://www.w3.org/2000/svg';
+const reliefInk=new Map<string,string>();
+function reliefImage(seed:number,id:IslandId,w:number,h:number,scale:number){
+  const key=seed+'/'+id;
+  if(reliefInk.has(key))return reliefInk.get(key)!;
+  // A small elevation field, sampled once per sheet and seed. Never queried during simulation.
+  const canvas=document.createElement('canvas'),nx=112,ny=Math.round(nx*h/w);
+  canvas.width=nx;canvas.height=ny;
+  const g=canvas.getContext('2d');if(!g)return '';
+  const stride=nx+2,delta=w/nx/scale,deltaZ=h/ny/scale,field=new Float32Array(stride*(ny+2));
+  for(let j=0;j<ny+2;j++)for(let i=0;i<stride;i++)
+    field[j*stride+i]=islandHeight(seed,id,(i-.5-nx/2)*delta,(j-.5-ny/2)*deltaZ);
+  const pixels=g.createImageData(nx,ny);
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+    const k=(y+1)*stride+x+1;
+    const c=inkRelief(id,field[k],(field[k+1]-field[k-1])/(2*delta),(field[k+stride]-field[k-stride])/(2*deltaZ));
+    const at=(y*nx+x)*4;pixels.data[at]=c[0];pixels.data[at+1]=c[1];pixels.data[at+2]=c[2];pixels.data[at+3]=255;
+  }
+  g.putImageData(pixels,0,0);const uri=canvas.toDataURL();reliefInk.set(key,uri);
+  if(reliefInk.size>8)reliefInk.delete(reliefInk.keys().next().value!);return uri;
+}
+/** A paused, north-up paper chart; opening a page never mutates the game or its discoveries. */
+export function setupChart(panel:HTMLElement){
+  const el=<T extends Element=HTMLElement>(sel:string)=>panel.querySelector<T>(sel)!;
+  const svg=el<SVGSVGElement>('#map-svg'),paper=el('.chart-sheet'),legend=el('#map-legend');
+  const nav=el('.chart-tabs'), heading=el('.chart-heading'),note=el('.chart-note');
+  const tabs:Record<View,HTMLButtonElement>={rivage:el('#map-home'),shoal:el('#map-shoal'),archipelago:el('#map-view')};
+  let active:State|undefined;
+  for(const key of Object.keys(tabs) as View[])tabs[key].addEventListener('click',()=>{if(active&&!panel.hidden)paint(active,key);});
+  function paint(s:State,view:View){
+    const atlas=view==='archipelago'?archipelagoSheet(s):null;
+    const goulet=view==='shoal'?shoalSheet(s):null;
+    if(!atlas&&!goulet)view='rivage';
+    const detail=atlas?null:goulet??mapSheet(s,new Set(s.seen));
+    const w=atlas?.width??200,h=atlas?.height??(goulet?128:180),scale=atlas?1:goulet?3:homeMapScale;
+    const sea=atSea(s),onPage=!!atlas||!sea&&(goulet?s.region==='shoal':s.region==='home');
+    const marks=atlas?.marks??detail!.marks,me=onPage?marks.find(m=>m.id==='joueur'):undefined;
+    nav.hidden=!navigationUnlocked(s);
+    tabs.shoal.hidden=!s.shoalVisited;for(const k of Object.keys(tabs) as View[])tabs[k].setAttribute('aria-pressed',String(k===view));
+    paper.classList.toggle('chart-archipelago',!!atlas);
+    el('#map-title').textContent=atlas?'Carte de l’archipel':goulet?'Le Goulet noir':'Carte du rivage';
+    svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.dataset.view=view;
+    svg.setAttribute('aria-label',atlas?'Archipel et passe choisie. Consulter le cap sous la carte.':"Relief et repères découverts. La légende donne leurs noms.");
+    svg.replaceChildren();legend.replaceChildren();
+    function draw<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string|number>,value?:string){
+      const n=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(value)n.textContent=value;svg.append(n);return n;
+    }
+    const coasts=atlas?.coasts??[{id:goulet?'shoal':'home',path:detail!.coast}];
+    for(const c of coasts){
+      draw('path',{d:c.path,class:'chart-soundings'});
+      draw('path',{d:c.path,class:'chart-shelf'});
+      draw('path',{d:c.path,class:'coast','data-island':c.id});
+    }
+    for(const c of coasts){
+      const id:IslandId=c.id==='shoal'?'shoal':'home';
+      // Before first landfall the chartmaker only knows the outline across the water.
+      if(id==='shoal'&&!s.shoalVisited)continue;
+      const ih=id==='shoal'?128:180,sc=id==='shoal'?3:homeMapScale;
+      const uri=reliefImage(s.seed,id,200,ih,sc);
+      if(!uri)continue;
+      const clipId='chart-relief-'+id,defs=draw('defs',{}),clip=document.createElementNS(svgNS,'clipPath'),path=document.createElementNS(svgNS,'path');
+      clip.id=clipId;path.setAttribute('d',c.path);clip.append(path);defs.append(clip);
+      const center=s.chart.centers[id],iw=atlas?200/sc:200,imageHeight=atlas?ih/sc:ih;
+      draw('image',{x:atlas?82+center.x-iw/2:0,y:atlas?88+center.z-imageHeight/2:0,width:iw,height:imageHeight,
+        href:uri,'data-relief':id,'clip-path':'url(#'+clipId+')',preserveAspectRatio:'none','aria-hidden':'true'});
+    }
+    if(atlas){
+      draw('path',{d:atlas.reef,class:'chart-reef'});
+      draw('path',{d:atlas.route.path,class:'chart-route','data-passage':atlas.route.passage});
+      for(const m of marks.filter(m=>m.id!=='joueur'))draw('text',{x:m.x,y:m.y-7,'text-anchor':'middle',class:'chart-shore-label','data-repere':m.id},m.label);
+    }else for(const d of detail!.contours)draw('path',{d,class:'contour'});
+    const nx=w-13;draw('text',{x:nx,y:11,'text-anchor':'middle',class:'chart-inscription'},'N');
+    draw('path',{d:`M${nx} 14l3.3 8-3.3-2-3.3 2Z`,class:'chart-compass'});
+    const length=goulet?10:20,bar=length*scale;
+    draw('path',{d:`M10 ${h-10}v3h${bar}v-3`,class:'chart-scale'});
+    draw('text',{x:10,y:h-11,class:'chart-inscription'},length+' m');
+    const occupied:Pin[]=me?[me]:[];
+    const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
+    if(!atlas){
+      for(const [i,m] of marks.filter(m=>m.id!=='joueur').entries()){
+        // Put the numbered badge outside the footprint of "you" or an earlier badge.
+        const offsets=[[0,0],[12,-12],[-12,-12],[12,12],[-12,12],[0,-19],[0,19],[22,0],[-22,0]];
+        const pos=offsets.map(([x,y])=>({x:clamp(m.x+x,7,w-7),y:clamp(m.y+y,9,h-9)})).find(p=>occupied.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>13))??m;
+        if(pos.x!==m.x||pos.y!==m.y)draw('path',{d:`M${m.x} ${m.y}L${pos.x} ${pos.y}`,class:'chart-leader'});
+        occupied.push(pos);draw('circle',{cx:pos.x,cy:pos.y,r:5.7,class:'chart-index-pin','data-repere':m.id});
+        draw('text',{x:pos.x,y:pos.y+2.7,'text-anchor':'middle',class:'chart-index'},String(i+1));
+        const row=document.createElement('div');row.className='chart-row';
+        const number=document.createElement('span');number.className='chart-badge';number.textContent=String(i+1);
+        const name=document.createElement('span');name.textContent=m.label;row.append(number,name);
+        if(me){const range=document.createElement('small');range.textContent=mapRange(me,m,scale);row.append(range);}
+        legend.append(row);
+      }
+    }
+    heading.classList.toggle('chart-away',!me);
+    if(me){
+      const a=sea?boatPose(s).heading:s.player.a;
+      draw('circle',{cx:me.x,cy:me.y,r:5.3,class:'me','data-repere':'joueur'});
+      draw('path',{d:'M0 -7L4.1 4.7 0 3 -4.1 4.7Z',transform:`translate(${me.x} ${me.y}) rotate(${mapAzimuth(a)})`,class:'chart-you'});
+      heading.style.setProperty('--map-bearing',mapAzimuth(a)+'deg');
+      const you=document.createElement('span');you.textContent='Toi';
+      heading.replaceChildren(you,' · '+(sea?'En canot':'À pied')+' · Cap '+mapHeading(a));
+    }else heading.textContent='Position sur un autre feuillet';
+    if(atlas){
+      legend.textContent=atlas.route.label+(s.passage==='large'?' · courte, exposée aux embruns.':' · longue, à l’abri du récif.');
+      if(sea){
+        const v=voyageStatus(s),next={x:82+v.target.x,y:88+v.target.z};
+        const berth=s.chart.docks[v.destination].berth,atDock=Math.hypot(v.target.x-berth.x,v.target.z-berth.z)<.01;
+        draw('circle',{cx:next.x,cy:next.y,r:3.1,class:'chart-buoy'});
+        const line=document.createElement('div');line.className='chart-next';line.textContent=(atDock?'Mouillage':'Prochaine balise')+' : '+mapRange(me!,next,1);legend.append(line);
+      }
+      note.textContent='Le pointillé indique la passe, pas un trajet automatique.';
+    }else{
+      if(!legend.childElementCount)legend.textContent='Pas encore de repère. Approche-toi d’un lieu remarquable pour le noter.';
+      note.textContent=me?'Distances à vol d’oiseau. Nord en haut.':'Ici, seuls les lieux déjà repérés sont indiqués.';
+    }
+  }
+  return (s:State)=>{active=s;paint(s,atSea(s)?'archipelago':s.region==='shoal'?'shoal':'rivage');};
+}

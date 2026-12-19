@@ -6,8 +6,8 @@ Les îles de la ligne de sel. Une aventure solo de survie et d’exploration en 
 
 Récolte du bois, de la pierre et des fibres, fabrique une hache puis prépare le feu et l’abri avant la pluie. Sur la côte est, une seule toile peut couvrir le refuge ou actionner le treuil qui remonte une caisse. Écoute les grincements à la tombée de la nuit : le Fend-Sel annonce sa charge en ouvrant sa carapace.
 
-- **Clavier :** ZQSD/WASD ou flèches pour marcher, Maj pour courir, E pour agir, F pour fabriquer la hache, B pour bâtir, R pour pivoter une pièce, espace pour frapper, G pour manger une baie, Échap pour mettre en pause. Tourne ou rapproche la caméra avec les boutons en bord d’écran.
-- **Tactile :** manche à gauche, actions à droite. En construction, touche une case sur l’île puis confirme avec « Poser ici ».
+- **Clavier :** ZQSD/WASD ou flèches pour marcher, Maj pour courir, E pour agir, F pour fabriquer la hache, B pour bâtir, R pour pivoter une pièce, espace pour frapper, G pour manger une baie, Échap pour mettre en pause. Hors construction, glisse avec le bouton droit pour tourner autour du personnage. La molette règle le zoom ; les boutons restent disponibles.
+- **Tactile :** manche à gauche, actions à droite. Glisse horizontalement sur le décor pour pivoter ; le manche reste indépendant. En construction, utilise les flèches de caméra, touche une case sur l’île puis confirme avec « Poser ici ».
 - **Sauvegarde :** locale à ce navigateur. La pause permet de choisir un emplacement, d’enregistrer, d’exporter ou d’importer. Pars d’un fichier exporté pour changer d’appareil.
 
 ## Développement

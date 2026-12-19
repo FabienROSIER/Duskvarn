@@ -1,5 +1,18 @@
 # Historique
 
+## 0.1.36 · Garder le cap et bâtir au solide
+- Le joueur et le Fend-Sel ne traversent plus les montants des murs orientés, les piliers du refuge, les pierres principales des vestiges ni le mobilier solide (établi et scierie). Les ouvertures restent praticables, même si les modèles Blender ne chargent pas.
+- Les anciens carnets permettent de sortir d’un obstacle déjà occupé. Un mur ne peut plus être posé sur le joueur par son extrémité.
+
+### Carte, caméra et construction
+- Le carnet indique le cap, les distances et la direction des repères connus. Le Goulet a sa propre carte après le premier débarquement ; en canot, la prochaine balise ou le mouillage sont indiqués.
+- Fais glisser le décor au doigt ou au bouton droit de la souris pour pivoter. Sur téléphone, le manche reste utilisable avec l’autre pouce ; en construction, les boutons gardent la rotation.
+- Avant de poser l’une des six constructions, lis sa fonction et le geste pour t’en servir. En portrait, le terrain de pose reste dégagé, même avec une police plus grande. Défile au besoin pour lire la fiche entière ; Fermer, Pivoter et Poser ici restent accessibles.
+
+### Une halte au sec
+- Au Goulet Noir, pendant la pluie, une halte sous un vrai toit près d’un feu permet d’attendre le premier instant sec, à partir du crépuscule. La chaleur remonte comme pendant la veille, sans nouvel abri ni effet sur le vent.
+- L’attente s’interrompt à la perte de protection, sur mouvement ou en quittant l’écran. La veille ordinaire ne change pas.
+
 ## 0.1.33 · La palissade tient
 - Le jeu confirme la protection lorsqu’une palissade a arrêté une charge du Fend-Sel qui t’aurait touché. Un simple raté ou une charge qui finit par toucher ne déclenche pas cette confirmation.
 - Le texte n’ajoute pas de son d’alerte et ne modifie ni les dégâts, ni la trajectoire, ni les règles de la palissade.

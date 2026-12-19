@@ -2,6 +2,7 @@ import { dist, isDarkening, isNight, isWet, warmth, type State } from './world.t
 
 /** More fixed simulation steps per real second, not a larger step or a yield multiplier. */
 export const WATCH_MULTIPLIER = 4;
+export const RAIN_WATCH_LABEL = 'Attendre la fin de la pluie';
 
 const messages = {
   jour: 'Tu peux veiller à partir du crépuscule.',
@@ -11,6 +12,7 @@ const messages = {
   apparition: 'Un grincement dans les buissons : le Fend-Sel se montre.',
   danger: 'Le Fend-Sel menace le camp. La veille s’arrête.',
   pluie: 'La pluie a éteint le foyer. La veille s’arrête.',
+  'pluie-fin': 'La pluie s’arrête.',
   choc: 'Tu as perdu de la vie. La veille s’arrête.',
   aube: 'Le jour se lève. La veille est terminée.',
   caisse: 'La caisse du treuil vient d’arriver au quai.',
@@ -21,8 +23,9 @@ const messages = {
 } as const;
 
 export type WatchStop = { code: keyof typeof messages; why: string };
-export type WatchAvailability = { ok: true; why: string } | ({ ok: false } & WatchStop);
-export type WatchInput = Readonly<{ move?: boolean; attack?: boolean; paused?: boolean; hidden?: boolean }>;
+export type WatchMode = 'veille' | 'pluie';
+export type WatchAvailability = { ok: true; why: string; mode: WatchMode } | ({ ok: false } & WatchStop);
+export type WatchInput = Readonly<{ move?: boolean; attack?: boolean; paused?: boolean; hidden?: boolean; mode?: WatchMode }>;
 
 const reason = (code: WatchStop['code']): WatchStop => ({ code, why: messages[code] });
 
@@ -43,7 +46,10 @@ function protection(s: State, before?: WatchSnapshot): WatchStop | null {
 export function watchAvailability(s: State): WatchAvailability {
   if (!isDarkening(s.t) && !isNight(s.t)) return { ok: false, ...reason('jour') };
   const refused = danger(s) ? reason('danger') : protection(s);
-  return refused ? { ok: false, ...refused } : { ok: true, why: `Veiller près du feu (temps ×${WATCH_MULTIPLIER}).` };
+  if (refused) return { ok: false, ...refused };
+  const mode=s.region==='shoal'&&isWet(s.t)?'pluie':'veille';
+  const label=mode==='pluie'?RAIN_WATCH_LABEL:'Veiller près du feu';
+  return { ok: true, mode, why: `${label} (temps ×${WATCH_MULTIPLIER}).` };
 }
 
 export function watchSnapshot(s: State) {
@@ -68,5 +74,6 @@ export function watchStop(s: State, before?: WatchSnapshot, input: WatchInput = 
   const refused = protection(s, before);
   if (refused) return refused;
   if (before?.cargo === 'enRoute' && s.cargo === 'livre') return reason('caisse');
+  if (input.mode==='pluie'&&s.region==='shoal'&&!isWet(s.t)) return reason('pluie-fin');
   return null;
 }

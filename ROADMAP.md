@@ -12,7 +12,7 @@
 
 - La veille : arrêt sur le premier tick du Fend-Sel, sur l’aube, la caisse et toute perte de feu ou de couverture (simulation à pas fixe). Les trois volumes sont stockés indépendamment.
 
-- Carte d’archipel : côtes et récif procéduraux, tracé de la passe réellement choisie, marqueur en mer et nom du Goulet après accostage, avec bascule vers la carte détaillée du Rivage.
+- Carnet de traversée : carte locale du Rivage ou du Goulet visité ; atlas en mer. Relief teinté d’après la graine, flèche de cap, distances aux repères découverts et prochaine balise de la passe choisie. En paysage, la légende est à côté de la carte. Vérifications locales en Chromium tactile 320 × 568 et 844 × 390 ; appareil physique non testé.
 
 - Marche à haute fréquence : positions visuelles continues et vrais appuis alternés ; contrôles clavier et tactile Chromium. La netteté et les performances d’un appareil physique restent à mesurer.
 - Confort en forêt : filtrage des petits écarts du pouce et effacement progressif des seules cimes qui masquent le personnage ; la géométrie des pins et la résolution du jeu ne changent pas.
@@ -51,6 +51,14 @@
 - Caisse du quai : à portée, un seul repère désigne la caisse et le bouton tactile indique Ouvrir. La voile ne masque plus entièrement la caisse au cadrage latéral testé ; à distance, le repère des ruines reprend. Volume, trajectoire et récompense sont conservés.
 
 - Protection lisible : la confirmation d’une charge interceptée par la palissade la distingue d’une esquive réussie. Le message attend la fin de la charge ; la reprise du carnet et le comportement de la créature ont été contrôlés.
+
+- Halte du Goulet sous la pluie : à partir du crépuscule, le bouton d’attente d’un camp équipé s’arrête à la fin de la pluie sans attendre l’aube. La reprise du contrôle et l’interface 320 × 568 ont été rejouées en Chromium. Cette halte favorise un avant-poste, sans suffire à justifier un retour pour tous les joueurs.
+
+- Construction : chaque plan affiche son rôle et son mode d’emploi avant la pose. Le coût ou la raison du refus reste dans le panneau, sans boîte flottante sur le terrain. Pose et fabrication d’un pic rejouées sur écran tactile Chromium.
+- Caméra : glissement horizontal du décor au doigt ou au bouton droit, boutons conservés. Boussole et déplacements suivent l’angle visible ; aucune rotation au glissement de placement en construction. Parcours Chromium avec deux pouces, en mer et sur clavier-souris ; appareil physique non testé.
+
+- Collisions du refuge et des palissades : la roche arrête la marche, la charge et les coups ; l’ouverture et le surplomb restent praticables. Palissades bloquantes dans les trois orientations de référence, y compris au montant ; les anciens carnets au milieu d’un solide peuvent en ressortir.
+- Collisions des vestiges et du mobilier : les piliers et la stèle bloquent sans fermer l’arche ni empêcher la lecture ; l’établi et la scierie restent contournables et utilisables de près. Sauvegardes anciennes, angles de pose et secours sans GLB vérifiés.
 
 ## À améliorer
 

@@ -1,5 +1,6 @@
 import { heightAt, radiusAt } from './terrain.ts';
-import { atSea, boatPose, islandRadius, navigationUnlocked, type IslandId, type Passage, type P, type State } from './world.ts';
+import {shoalHeight,shoalRadius} from './shoal.ts';
+import { atSea, boatPose, islandRadius, islandToLocal, navigationUnlocked, type IslandId, type Passage, type P, type State } from './world.ts';
 
 export type CarnetRepere = 'refuge' | 'treuil' | 'stèle' | 'camp';
 type Mark = { id: string; x: number; y: number; label: string };
@@ -26,33 +27,33 @@ function coords(point: P) {
   return `${x} ${y}`;
 }
 
-function traceTriangle(sides: readonly Sample[], level: number, path: string[]) {
+function traceTriangle(sides: readonly Sample[], level: number, path: string[], projectCoord:(p:P)=>string) {
   const crossing: string[] = [];
   for (let i = 0; i < 3; i++) {
     const a = sides[i], b = sides[(i + 1) % 3];
     if ((a.h < level) === (b.h < level)) continue;
     const f = (level - a.h) / (b.h - a.h);
-    crossing.push(coords({ x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f }));
+    crossing.push(projectCoord({ x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f }));
   }
   if (crossing.length === 2 && crossing[0] !== crossing[1]) path.push(`M${crossing[0]}L${crossing[1]}`);
 }
 
-function relief(seed: number) {
+function relief(seed: number, extent=72, step=3, readHeight=heightAt, projectCoord=coords, levels=[4,7]) {
   // One coarse height grid for both elevations, only calculated when a seed first needs the map.
-  const extent = 72, step = 3, size = 1 + 2 * extent / step;
+  const size = 1 + 2 * extent / step;
   const grid = Array.from({ length: size * size }, (_, i) => {
     const x = (i % size) * step - extent, z = Math.floor(i / size) * step - extent;
-    return { x, z, h: heightAt(seed, x, z) };
+    return { x, z, h: readHeight(seed, x, z) };
   });
-  return [4, 7].map(level => {
+  return levels.map(level => {
     const path: string[] = [];
     for (let row = 0; row < size - 1; row++) {
       for (let col = 0; col < size - 1; col++) {
         const i = row * size + col;
         const a = grid[i], b = grid[i + 1], c = grid[i + size], d = grid[i + size + 1];
         if (Math.max(a.h, b.h, c.h, d.h) < level || Math.min(a.h, b.h, c.h, d.h) >= level) continue;
-        traceTriangle([a, b, d], level, path);
-        traceTriangle([a, d, c], level, path);
+        traceTriangle([a, b, d], level, path,projectCoord);
+        traceTriangle([a, d, c], level, path,projectCoord);
       }
     }
     return path.join('');
@@ -142,4 +143,52 @@ export function archipelagoSheet(s: State): ArchipelagoSheet | null {
       { id: 'autre-cote', label: s.shoalVisited ? s.shoal.name : 'Côte inconnue', ...atlasPoint(centers.shoal) },
     ],
   };
+}
+
+
+/** Island-local detail: both shoreline and contour lines use the same metre projection. */
+const shoalGeometry = new Map<number, Geometry>();
+const roundCoord=(n:number)=>Math.round(n*100)/100;
+function shoalPoint(p:P){return {x:roundCoord(100+p.x*3),y:roundCoord(64+p.z*3)};}
+export function shoalSheet(s:State):ReturnType<typeof mapSheet>|null{
+  if(!s.shoalVisited||!navigationUnlocked(s))return null;
+  let shape=shoalGeometry.get(s.seed);
+  if(!shape){
+    const fmt=(p:P)=>{const a=shoalPoint(p);return a.x+' '+a.y;};
+    const coast=Array.from({length:96},(_,i)=>{const a=i*Math.PI/48,r=shoalRadius(s.seed,a);
+      return (i?'L':'M')+fmt({x:r*Math.cos(a),z:r*Math.sin(a)});}).join('')+'Z';
+    shape={coast,contours:relief(s.seed,32,.8,shoalHeight,fmt,[2,4,7])};
+    shoalGeometry.set(s.seed,shape);
+    if(shoalGeometry.size>12)shoalGeometry.delete(shoalGeometry.keys().next().value!);
+  }
+  const marks:Mark[]=[];
+  const add=(id:string,label:string,p:P)=>marks.push({id,label,...shoalPoint(islandToLocal(s.seed,'shoal',p))});
+  if(s.region==='shoal'&&!atSea(s))add('joueur','Toi',s.player);
+  add('ponton','Ponton',s.shoal.landing);
+  const reserve=s.shoal.nodes.find(n=>n.id===s.shoal.reserve.id);
+  if((reserve&&reserve.left<reserve.max)||(s.cable&&s.cable.phase!=='aReparer'))add('basalte','Réserve de basalte',s.shoal.reserve);
+  const fire=s.buildings.find(b=>b.kind==='feu'&&shoalHeight(s.seed,b.x-s.chart.centers.shoal.x,b.z-s.chart.centers.shoal.z)>=.36);
+  if(fire)add('camp','Camp',fire);
+  return {...shape,contours:[...shape.contours],marks};
+}
+const compass=['N','NE','E','SE','S','SO','O','NO'];
+export function mapAzimuth(a:number){return ((180-a*180/Math.PI)%360+360)%360;}
+export function mapHeading(a:number){return compass[Math.round(mapAzimuth(a)/45)%8];}
+export function mapRange(me:{x:number;y:number},mark:{x:number;y:number},scale:number){
+  const dx=mark.x-me.x,dy=mark.y-me.y,metres=Math.round(Math.hypot(dx,dy)/scale);
+  return metres<1?'Ici':metres+' m · '+mapHeading(Math.atan2(dx,dy));
+}
+export const homeMapScale=scale;
+
+const inks = {
+  shoal:[[0,201,187,154],[1.3,154,166,154],[4,110,135,138],[9,193,195,174]],
+  home:[[0,220,199,154],[1.5,179,174,128],[4.5,134,148,107],[9,200,189,145]]
+} as const;
+/** Elevation tint plus NW raking light. Input gradients are metres per horizontal metre. */
+export function inkRelief(island:IslandId,h:number,dx:number,dz:number):readonly number[]{
+  const ramp=inks[island];
+  const i=h<ramp[1][0]?0:h<ramp[2][0]?1:2,lo=ramp[i],hi=ramp[i+1];
+  const k=Math.max(0,Math.min(1,(h-lo[0])/(hi[0]-lo[0])));
+  const light=32*Math.tanh((dx*.63+dz*.78)*1.5);
+  return [1,2,3].map(channel=>Math.max(0,Math.min(255,Math.round(lo[channel]+(hi[channel]-lo[channel])*k+light))));
 }

@@ -1478,7 +1478,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(!sizeCanvas())return false;
     const a=viewWidth/viewHeight;
     const y=clamp(23.9+(1-a)*7.4,20.7,28.7)*spread*.5;
-    lens.left=-y*a;lens.right=y*a;lens.top=y;lens.bottom=-y;lens.updateProjectionMatrix();
+    // On a portrait screen the build sheet occupies the zone below the player.
+    // Reframe with the same projection used for picking; ease with the build pitch.
+    const buildLift=viewWidth<590&&viewHeight>viewWidth?clamp((pitchNow-.785)/(.96-.785),0,1)*.29*y:0;
+    lens.left=-y*a;lens.right=y*a;lens.top=y-buildLift;lens.bottom=-y-buildLift;lens.updateProjectionMatrix();
     return true;
   }
   function syncSky(t:number, night:number, rainLevel:number, dusk:number){
@@ -1975,6 +1978,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   return {
     draw,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
+    dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
+    viewAngle(){return azimuth;},
     zoom(delta:number){if(Number.isFinite(delta))zoomTarget=clamp(zoomTarget*Math.exp(clamp(delta,-2,2)*.145),.42,1.29);},
     setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean){ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid}:null;},
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},

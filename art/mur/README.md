@@ -27,7 +27,7 @@ npm run e2e -- --workers=1 tests/mur-browser.spec.ts
 | Pivot / axe | Origine identité, +X le long du mur, Y vertical ; axe Runtime et angle de placement inchangés. |
 | Enveloppe locale X / Y / Z | ±1,385 ; −0,220…2,230 ; −0,195…0,265 m. |
 | Liaison | Entraxe 2,600 m ; deux poteaux d'extrémité et recouvrement des deux traverses d'origine. Pose orientable par incréments de 45°. |
-| Collision et charge | Déplacement ±1,31×±0,44 m ; interception ±1,31×±0,43 m. Rayon, coûts, comportement Fend-Sel, lumière et sauvegarde inchangés. |
+| Collision et charge | Le gabarit X/Z du tableau est utilisé pour le déplacement balayé et l’interception ; disque de 0,29 m pour le joueur et de 0,31 m pour le Fend-Sel. Coûts, lumière et sauvegarde inchangés. |
 | Maillage et taille | 1 primitive, 1 matériau, 1 atlas, **1 654 triangles** (exactement comme Rivage), GLB **213 556 octets**. |
 | GLB SHA-256 | `06d9e28afca32d7d2a1309b64466a69db5924798af35b015deace74f1a3ff08a`. |
 
