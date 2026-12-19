@@ -19,3 +19,5 @@ Node.js 24 et npm. `npm ci`, puis `npm run dev`. `npm test` valide la simulation
 ## Modèles Blender
 
 Les sources éditables, générateurs et instructions sont dans [Le Naufragé](art/naufrage/README.md), [Le Fend-Sel](art/fend-sel/README.md), [La hache](art/hache/README.md), [Les bois et les grèves](art/rivage/README.md), [L’établi](art/etabli/README.md), [Le potager](art/potager/README.md), [La scierie](art/scierie/README.md), [Le ponton du Goulet Noir](art/ponton-goulet/README.md), [Les stations du câble](art/stations-cable/README.md), [Les vestiges du Rivage](art/vestiges/README.md), [Le refuge sous roche](art/refuge-roche/README.md) et [Le quai du Rivage](art/quai-rivage/README.md). Les exports du jeu sont dans `src/assets`.
+
+[Sources Blender des ressources ramassables](art/ressources-rivage/README.md).

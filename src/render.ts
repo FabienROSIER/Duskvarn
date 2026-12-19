@@ -7,6 +7,8 @@ import {makeSkiff,animateSkiff} from './skiff-visual.ts';
 import {makeShoalVisual,basaltSliver,bentTuft} from './shoal-visual.ts';
 import {tileShoreDebris} from './shore-debris.ts';
 import {makeCableRig,basketGeometry} from './cable-visual.ts';
+import type {makeRivageResources} from './ressources-rivage-blender.ts';
+import type {ResourceLookKey} from './ressources-rivage-modele.ts';
 import {createHeroDisplay} from './heros-display.ts';
 import type {makeWorkbench} from './etabli-blender.ts';
 import type {makeGarden} from './potager-blender.ts';
@@ -727,14 +729,14 @@ function decorate(s: State,paths:[Point,Point][], turf:T.Material, ground:{grass
   return out;
 }
 type NodeShape={ x:number; z:number; y:number; scale:number; angle:number; id:string; decor:boolean };
-type Slot={ shapes:NodeShape[]; alive:T.InstancedMesh; spent?:T.InstancedMesh; crown?:T.InstancedMesh; coverage?:T.InstancedBufferAttribute; opacity:Float32Array; tints:T.Color[] };
+type Slot={ shapes:NodeShape[]; alive:T.InstancedMesh; resource?:ResourceLookKey; spent?:T.InstancedMesh; crown?:T.InstancedMesh; coverage?:T.InstancedBufferAttribute; opacity:Float32Array; tints:T.Color[] };
 function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{trunk:T.BufferGeometry,crown:T.BufferGeometry,stump:T.BufferGeometry,logs:T.BufferGeometry,rocks:T.BufferGeometry,reeds:T.BufferGeometry,berry:T.BufferGeometry}) {
   const slots:Slot[]=[];
   const specs=[
     {f:(n:Node)=>n.kind==='bois'&&n.max>=5,alive:g.trunk,spent:g.stump,crown:g.crown,scale:1.04},
-    {f:(n:Node)=>n.kind==='bois'&&n.max<5,alive:g.logs,scale:1.36},
-    {f:(n:Node)=>n.kind==='pierre',alive:g.rocks,scale:1.48},
-    {f:(n:Node)=>n.kind==='fibre',alive:g.reeds,scale:1.28},
+    {f:(n:Node)=>n.kind==='bois'&&n.max<5,alive:g.logs,scale:1.36,resource:'logs' as const},
+    {f:(n:Node)=>n.kind==='pierre',alive:g.rocks,scale:1.48,resource:'rocks' as const},
+    {f:(n:Node)=>n.kind==='fibre',alive:g.reeds,scale:1.28,resource:'reeds' as const},
     {f:(n:Node)=>n.kind==='baies',alive:g.berry,scale:1.12},
   ];
   const seed=s.seed;
@@ -772,7 +774,7 @@ function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{t
       inst.instanceMatrix.setUsage(T.DynamicDrawUsage);
       inst.frustumCulled=false; // syncSlots filtre chaque instance selon le cadrage.
     }
-    slots.push({shapes,alive,spent,crown,coverage,tints,opacity:new Float32Array(shapes.length).fill(1)});
+    slots.push({shapes,alive,resource:def.resource,spent,crown,coverage,tints,opacity:new Float32Array(shapes.length).fill(1)});
   }
   return slots;
 }
@@ -938,7 +940,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     shoalDetail=null;
   }
-  function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';}}
+  function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';canvas.dataset.reserveHaute='masquee';}}
   function seaMarks(s:State){
     const c=new Clay(), glints=new Clay(), parts=loadedParts;
     const stone=s.chart.reef;
@@ -1018,6 +1020,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(detail==='visite')preloadPier();
     applyPier(s);
     if(shoreFox)shoreFox.visible=s.shoal.reserve.left>0&&detail==='visite';
+    const reserve=shoreFox?.visible?'visible':'masquee';
+    if(canvas.dataset.reserveHaute!==reserve)canvas.dataset.reserveHaute=reserve;
     if(detail==='visite'){
       if(!cableRig){cableRig=makeCableRig(worldCableRoute(s),shoalModels.basket);stage.add(cableRig.root);}
       cableRig.root.visible=true;
@@ -1199,6 +1203,34 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     landmarks.quayFinished=true;
     canvas.dataset.quaiRivage='blender';
   }
+  let resourceAsset:Awaited<ReturnType<typeof makeRivageResources>>|undefined;
+  let resourceAttempted=false,resourceLoading=false;
+  canvas.dataset.ressources='secours';canvas.dataset.reserveHaute='masquee';
+  function preloadResources(retry=false){
+    if(dead||resourceAsset||resourceLoading||(resourceAttempted&&!retry))return;
+    resourceAttempted=resourceLoading=true;
+    void import('./ressources-rivage-blender.ts').then(async({makeRivageResources})=>{
+      const asset=await makeRivageResources(new URL('./assets/ressources-rivage.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      resourceAsset=asset;
+      for(const part of Object.values(asset.model.parts))shared.add(part.geometry);
+    }).catch(()=>{/* Le Rivage aux pigments ou les formes procédurales restent jouables. */})
+      .finally(()=>{resourceLoading=false;});
+  }
+  function applyResourceLooks(){
+    const model=resourceAsset?.model;
+    if(!model)return;
+    for(const slot of slots){
+      if(!slot.resource||slot.alive.material===model.material)continue;
+      slot.alive.geometry=model.parts[slot.resource].geometry;
+      slot.alive.material=model.material;
+    }
+    if(shoreFox&&shoreFox.material!==model.material){
+      shoreFox.geometry=model.parts.rocks.geometry;
+      shoreFox.material=model.material;
+    }
+    if(canvas.dataset.ressources!=='blender')canvas.dataset.ressources='blender';
+  }
   canvas.dataset.rivage='secours';
   const parts=sceneryParts();
   let loadedParts:typeof parts|undefined,refreshSites=false;
@@ -1235,6 +1267,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     void loadDecor();
     if(refugeAttempted)preloadRefuge(true);
     if(quayAttempted)preloadQuay(true);
+    if(resourceAttempted)preloadResources(true);
     hero?.retryAxe();
     if(benchWanted)preloadBench(true);
     if(gardenWanted)preloadGarden(true);
@@ -1653,6 +1686,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(seaScenery)cleanSeaScenery();
       seaMat.uniforms.uShoalEnabled.value=0;
     }
+    preloadResources();applyResourceLooks();
     const build=s.cameraMode==='construction';
     const snap=!init||Math.hypot(focus.x-p.x,focus.z-p.z)>11;
     if(snap){focus.set(p.x,h+.39,p.z);heading=p.a;}
@@ -1726,6 +1760,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
       disposeTree(stage);
       quayModel?.dispose();
+      if(resourceAsset){
+        for(const part of Object.values(resourceAsset.model.parts))shared.delete(part.geometry);
+        resourceAsset.dispose();
+      }
       if(gardenModel){
         for(const part of Object.values(gardenModel.model))shared.delete(part.geometry);
         gardenModel.dispose();

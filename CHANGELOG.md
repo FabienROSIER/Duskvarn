@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.25 · Les premières récoltes
+- Le bois sec montre son écorce, les fibres se reconnaissent à leurs épis crème et les pierres ont désormais des faces d’ardoise et de minces cassures. Les trois modèles Blender utilisent un seul atlas, sans changer l’emprise ni les stocks.
+- La réserve du Goulet Noir garde son repère et fonctionne toujours à la main comme par le câble. Les trois récoltes restent possibles si l’atlas ne charge pas.
+
 ## 0.1.24 · Le quai de départ
 - Le quai du Rivage reçoit des lames, pieux et têtes de pieux modélisés dans Blender. Les bordés brisés et les membrures de l’épave sont plus sombres que le pont et utilisent le même atlas original.
 - Les 75 placements, le treuil, la caisse et les accès du canot restent inchangés. Le quai reste utilisable même sans le modèle.
