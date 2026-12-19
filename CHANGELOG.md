@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.37 · Le poids du Fend-Sel
+- Le Fend-Sel prend appui sur la pente, se tasse avant de charger et amortit sa réception. Les chevrons, la durée de l’alerte et la portée de l’attaque ne changent pas.
+- Un vrai coup affiche brièvement « Fend-Sel touché » ou « Tu es touché ». Rien ne s’affiche pour un raté ou un obstacle. En mouvement réduit, le signal reste fixe près de Vie.
+
 ## 0.1.36 · Garder le cap et bâtir au solide
 - Le joueur et le Fend-Sel ne traversent plus les montants des murs orientés, les piliers du refuge, les pierres principales des vestiges ni le mobilier solide (établi et scierie). Les ouvertures restent praticables, même si les modèles Blender ne chargent pas.
 - Les anciens carnets permettent de sortir d’un obstacle déjà occupé. Un mur ne peut plus être posé sur le joueur par son extrémité.

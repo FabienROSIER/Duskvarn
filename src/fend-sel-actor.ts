@@ -1,5 +1,6 @@
 import {Bone,MathUtils,Object3D,Quaternion,Vector3} from 'three';
 import type {State} from './world.ts';
+import {bindFendFeet} from './fend-sel-appuis.ts';
 
 type Phase=NonNullable<State['enemy']>['phase'];
 type Transform=readonly [number,number,number,number,number,number];
@@ -46,47 +47,83 @@ export function bindFendActor(actor:Object3D){
     if(!(bone instanceof Bone)||!bone.parent)throw Error('Articulation du Fend-Sel absente : '+name);
     rest.set(name,{bone,rotation:bone.quaternion.clone(),position:bone.position.clone()});
   }
-  const walk=['FL','FR','BL','BR'].map(k=>{
-    const upper=actor.getObjectByName('Leg_'+k),lower=actor.getObjectByName('Shin_'+k);
-    if(!(upper instanceof Bone)||!(lower instanceof Bone))throw Error('Patte du Fend-Sel absente : '+k);
-    return {upper,lower,upperRest:upper.quaternion.clone(),lowerRest:lower.quaternion.clone()};
-  });
-  const localX=walk.map(({upper,lower})=>{
-    actor.getWorldQuaternion(actorQ);
-    return [upper,lower].map(bone=>axes[0].clone().applyQuaternion(actorQ).applyQuaternion(bone.getWorldQuaternion(q).invert()).normalize());
-  });
-  let previous:Phase|undefined, previousMix=-1;
-  const last=[0,0,0,0],idle=[0,0,0,0];
-  return (phase:Phase,seconds=Infinity,reduced=false,stride:readonly number[]=idle)=>{
-    const steps=phase==='alerte'||reduced?idle:stride;
-    // The enemy simulation chooses the phase. Reduced motion skips the short opening, not the pose.
-    const blend=reduced||phase!=='alerte'||!Number.isFinite(seconds)?1:MathUtils.smoothstep(seconds,0,.13);
-    if(previous===phase&&previousMix===blend&&last.every((v,i)=>v===steps[i]))return;
-    previous=phase;previousMix=blend;
-    for(const {bone,rotation,position} of rest.values()){
-      bone.quaternion.copy(rotation);bone.position.copy(position);
+  const feet=bindFendFeet(actor);
+  const phases=['traque','alerte','charge','fuite'] as const;
+  const target=[0,0,0,0],weights=[0,0,0,0],before=[0,0,0,0];
+  const bodyDelta=[0,0,0],lastDelta=[0,0,0],beforeDelta=[0,0,0];
+  const angles=[0,0,0,0,0,0];
+  let previous:Phase|undefined, recovery=0, recoveryAge=0, previousReduced=false;
+  const update=(phase:Phase,seconds=Infinity,reduced=false,motion?:{dt:number;ground?:(x:number,z:number)=>number})=>{
+    const dt=MathUtils.clamp(motion?.dt??0,0,.075),changed=previous!==phase;
+    const footbeat=feet(phase,dt,reduced,motion?.ground);
+    target.fill(0);bodyDelta.fill(0);
+    target[phases.indexOf(phase)]=1;
+    if(!reduced){
+      if(phase==='alerte'){
+        target[1]=MathUtils.smoothstep(seconds,0,.13);
+        const load=MathUtils.smoothstep(seconds,.62,1.05);
+        bodyDelta[0]=-.18*load;bodyDelta[1]=-.11*load;bodyDelta[2]=.235*load;
+      }else if(phase==='charge'){
+        const drive=MathUtils.smoothstep(seconds,0,.17);
+        const thrust=MathUtils.smoothstep(seconds,.018,.13)*(1-MathUtils.smoothstep(seconds,.14,.29));
+        target[1]=1-drive;target[2]=drive;
+        bodyDelta[0]=-.18*(1-drive)-.028*thrust;
+        bodyDelta[1]=-.11*(1-drive)+.057*thrust;
+        bodyDelta[2]=.235*(1-drive)+.058*thrust;
+      }
     }
-    actor.updateWorldMatrix(true,true);actor.getWorldQuaternion(actorQ);
-    for(const [name,v] of Object.entries(poses[phase])){
-      if(!v)continue;
-      const {bone}=rest.get(name)!;
+    if(changed){
+      recovery=!reduced&&!previousReduced&&phase==='fuite'?(previous==='charge'?.24:previous==='alerte'?.14:0):0;
+      recoveryAge=0;
+      if(recovery){for(let i=0;i<4;i++)before[i]=weights[i];for(let i=0;i<3;i++)beforeDelta[i]=lastDelta[i];}
+    }else if(recovery){
+      recoveryAge+=dt;
+      if(recoveryAge>=recovery||reduced)recovery=0;
+    }
+    previous=phase;previousReduced=reduced;
+    if(recovery){
+      const release=MathUtils.smoothstep(recoveryAge,0,recovery);
+      const dip=recovery===.24?MathUtils.smoothstep(recoveryAge,0,.075)*(1-MathUtils.smoothstep(recoveryAge,.075,.22)):0;
+      for(let i=0;i<4;i++)target[i]=MathUtils.lerp(before[i],target[i],release);
+      for(let i=0;i<3;i++)bodyDelta[i]=MathUtils.lerp(beforeDelta[i],bodyDelta[i],release);
+      bodyDelta[0]-=.079*dip;
+      bodyDelta[2]+=.083*dip;
+    }
+    // A small compression on the driven diagonal, not an idle or in-place loop.
+    if(!reduced&&!recovery&&(phase==='traque'||phase==='charge'||phase==='fuite')){
+      const gait=phase==='charge'?MathUtils.smoothstep(seconds,0,.17):1;
+      bodyDelta[0]+=footbeat*.016*gait;
+      bodyDelta[2]+=footbeat*.018*gait;
+    }
+    const unchanged=weights.every((x,i)=>x===target[i])&&lastDelta.every((x,i)=>x===bodyDelta[i]);
+    if(unchanged&&!changed)return;
+    for(let i=0;i<4;i++)weights[i]=target[i];
+    for(let i=0;i<3;i++)lastDelta[i]=bodyDelta[i];
+    actor.getWorldQuaternion(actorQ);
+    // Each joint is updated relative to the pose imported from Blender.
+    for(const [name,{bone,rotation,position}] of rest){
+      bone.quaternion.copy(rotation);bone.position.copy(position);
+      angles.fill(0);
+      for(let i=1;i<phases.length;i++){
+        const v=poses[phases[i]][name];if(!v||weights[i]===0)continue;
+        for(let j=0;j<6;j++)angles[j]+=v[j]*weights[i];
+      }
+      if(name==='Body'){
+        angles[1]+=bodyDelta[0];angles[2]+=bodyDelta[1];angles[3]+=bodyDelta[2];
+      }
       bone.parent!.getWorldQuaternion(q).invert();
-      vector.set(v[0],v[1],v[2]).applyQuaternion(actorQ).applyQuaternion(q).multiplyScalar(blend);
+      vector.set(angles[0],angles[1],angles[2]).applyQuaternion(actorQ).applyQuaternion(q);
       bone.position.add(vector);
       for(let i=0;i<3;i++){
-        const angle=v[i+3]*blend;
+        const angle=angles[i+3];
         if(Math.abs(angle)<1e-6)continue;
         bone.getWorldQuaternion(q).invert();
         vector.copy(axes[i]).applyQuaternion(actorQ).applyQuaternion(q).normalize();
         bone.rotateOnAxis(vector,angle);
       }
     }
-    for(const [i,{upper,lower,upperRest,lowerRest}] of walk.entries()){
-      const swing=steps[i]??0;last[i]=swing;
-      upper.quaternion.copy(upperRest);
-      upper.rotateOnAxis(localX[i][0],swing);
-      lower.quaternion.copy(lowerRest);lower.rotateOnAxis(localX[i][1],-swing*.78);
-    }
-    actor.updateWorldMatrix(true,true);
   };
+  return Object.assign(update,{reset(){
+    feet('traque',0,true,undefined);previous=undefined;recovery=0;
+  }});
 }

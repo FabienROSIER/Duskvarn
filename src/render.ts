@@ -1,5 +1,5 @@
 import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action.ts';
-import {sampleFendSelPose,fendVisualMaySwap,makeFendStride} from './fend-sel-pose.ts';
+import {sampleFendSelPose,fendVisualMaySwap} from './fend-sel-pose.ts';
 import * as T from 'three';
 import type {MotionPose} from './presentation.ts';
 import { production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
@@ -1109,7 +1109,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
   let elapsed=0,heading=0,init=false,hasFrame=false,dead=false,anchorWasBuild=false, pitchNow=.76;
-  const fendStride=makeFendStride();
+  let fendGroundSeed=0,fendClock=0,fendWorld:State|undefined;
+  const fendMotion={dt:0,ground:(x:number,z:number)=>heightAt(fendGroundSeed,x,z)};
   const fendDisplay=createHeroDisplay(beast.group,[beast.body,...beast.ankles]);
   let fend:Awaited<ReturnType<typeof import('./fend-sel-blender.ts')['makeBlenderFend']>>|undefined;
   let fendRequested=false;
@@ -1823,12 +1824,18 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const e=s.enemy;beast.group.visible=enemyShadow.visible=!!e&&e.hp>0;
     const modernFend=fendDisplay.tick(fendVisualMaySwap(e?.phase));
     if(modernFend&&canvas.dataset.fendSel!=='blender')canvas.dataset.fendSel='blender';
-    if(!e||e.hp<=0){fendStride(NaN,NaN,'alerte',reduced);beast.warning.visible=false;return;}
+    if(!e||e.hp<=0){fendWorld=undefined;beast.warning.visible=false;return;}
     const pose=sampleFendSelPose(e.phase,elapsed,reduced);
     const hy=heightAt(s.seed,e.x,e.z);
     beast.group.position.set(e.x,hy+.026,e.z);beast.group.rotation.y=e.a;
-    if(modernFend&&fend)fend.update(e.phase,1.05-e.timer,reduced,fendStride(e.x,e.z,e.phase,reduced,dt));
-    else{
+    if(modernFend&&fend){
+      const duration=e.phase==='alerte'?1.05:e.phase==='charge'?.67:0;
+      const age=Math.max(0,duration-e.timer);
+      fendGroundSeed=s.seed;
+      if(fendWorld!==s){fend.update.reset();fendWorld=s;fendClock=s.t;}
+      fendMotion.dt=clamp(s.t-fendClock,0,.075);fendClock=s.t;
+      fend.update(e.phase,age,reduced,fendMotion);
+    }else{
       beast.body.position.y=pose.height;
       beast.body.rotation.x=pose.pitch;
       beast.split.visible=pose.seam;beast.split.scale.z=pose.seamScale;

@@ -19,30 +19,3 @@ export function sampleFendSelPose(phase:Phase,elapsed:number,reduced:boolean){
 export function fendVisualMaySwap(phase:Phase|undefined){
   return phase===undefined||phase==='traque';
 }
-
-/** Diagonal pairs; the one-frame difference never changes the enemy simulation. */
-export function makeFendStride(){
-  let px=NaN,pz=NaN,phase=0,intensity=0,stopped=0;
-  let previous:Phase|undefined;
-  const output:[number,number,number,number]=[0,0,0,0];
-  return (x:number,z:number,state:Phase,reduced:boolean,dt=0)=>{
-    const d=Math.hypot(x-px,z-pz);px=x;pz=z;
-    if(reduced||state==='alerte'||!Number.isFinite(d)||d>1.3){
-      phase=0;intensity=0;stopped=0;previous=state;output.fill(0);return output;
-    }
-    const sign=state==='fuite'?-1:1;
-    const stride=state==='charge'?2.1:1.55;
-    if(previous!==state&&previous==='alerte')phase=0;
-    phase=(phase+sign*d/stride)%1;previous=state;
-    if(d>1e-5){stopped=0;intensity=Math.min(1,intensity+d*5);}
-    else{
-      stopped+=Number.isFinite(dt)?Math.max(0,dt):0;
-      if(stopped>.06)intensity*=Math.exp(-Math.max(0,dt)*12);
-      if(intensity<.003){intensity=0;phase=0;}
-    }
-    const step=Math.sin(phase*Math.PI*2)*intensity*(state==='charge'?.20:.13);
-    if(step===0)output.fill(0);
-    else{output[0]=output[3]=step;output[1]=output[2]=-step;}
-    return output;
-  };
-}

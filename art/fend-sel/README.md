@@ -6,7 +6,7 @@ Le jeu charge `src/assets/fend-sel.glb` (3 464 triangles, 227 528 octets, un mat
 
 - `Anchor → Body, Leg_FL/FR/BL/BR`
 - `Body → Plate_Center/L/R, Arm_L/R` ; `Arm → Claw → Jaw, Tip`
-- `Leg → Shin → Sole`. Le jeu laisse les quatre appuis immobiles pendant l’alerte, et commande les paires diagonales pendant la course. Le chevron appartient au jeu, pas au matériau du modèle.
+- `Leg → Shin → Sole`. Le jeu pose les paires diagonales sur le terrain en fonction du déplacement réel. Sur les ruptures de pente, les cibles restent limitées à la portée des pattes. Le corps se tasse à la fin de l’alerte et amortit la sortie d’une vraie charge, sans déplacer l’origine. En mouvement réduit on garde les poses utiles, sans foulée ni tassement ajouté. Les deux chevrons restent pilotés par la phase de simulation ; ils n’appartiennent pas au modèle.
 
 Pour reconstruire avec Blender 4.3.2, Python, Pillow et NumPy :
 

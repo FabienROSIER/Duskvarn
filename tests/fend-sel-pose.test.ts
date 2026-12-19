@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert';
 import {test} from 'node:test';
-import {sampleFendSelPose,fendVisualMaySwap,makeFendStride} from '../src/fend-sel-pose.ts';
+import {sampleFendSelPose,fendVisualMaySwap} from '../src/fend-sel-pose.ts';
 
 test('la pose annonce la charge dès la première image sans dépendre d’une oscillation',()=>{
   let first=sampleFendSelPose('alerte',0,false);
@@ -33,23 +33,4 @@ test('le fichier arrivé trop tard ne remplace pas la silhouette pendant une att
   assert.equal(fendVisualMaySwap('alerte'),false);
   assert.equal(fendVisualMaySwap('charge'),false);
   assert.equal(fendVisualMaySwap('fuite'),false);
-});
-test('la foulée suit les mètres parcourus et les pattes se posent pendant l’annonce',()=>{
-  const a=makeFendStride(),b=makeFendStride();
-  a(0,0,'traque',false);b(0,0,'traque',false);
-  for(let i=1;i<=12;i++)a(i*.05,0,'traque',false);
-  for(let i=1;i<=6;i++)b(i*.1,0,'traque',false);
-  const x=a(.6,0,'traque',false),y=b(.6,0,'traque',false);
-  assert.ok(Math.max(...x.map((v,i)=>Math.abs(v-y[i])))<1e-10);
-  assert.ok(x.some(v=>Math.abs(v)>.05));
-  assert.deepEqual(a(.6,0,'alerte',false),[0,0,0,0]);
-  assert.deepEqual(a(.8,0,'charge',true),[0,0,0,0]);
-  assert.deepEqual(a(20,0,'charge',false),[0,0,0,0]);
-});
-test('après un arrêt prolongé, la foulée referme l’appui sans relancer le cycle',()=>{
-  const step=makeFendStride();
-  step(0,0,'traque',false);
-  assert.ok(Math.abs(step(.4,0,'traque',false)[0])>.05);
-  for(let i=0;i<60;i++)step(.4,0,'traque',false,1/60);
-  assert.deepEqual(step(.4,0,'traque',false,1/60),[0,0,0,0]);
 });
