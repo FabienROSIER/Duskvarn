@@ -13,7 +13,8 @@ const quay=(warmTime:number)=>{
 };
 
 test('au quai PC la voile domine toujours le treuil et la vraie caisse est ouverte une seule fois',async({page},info)=>{
-  test.setTimeout(52000);
+  // Le scénario attend la remontée réelle de la caisse puis capture le rendu WebGL sous SwiftShader.
+  test.setTimeout(85000);
   await page.setViewportSize({width:1280,height:720});
   const initial=quay(216);
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
