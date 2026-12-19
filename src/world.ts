@@ -233,6 +233,15 @@ export function eat(s:State):Result{
   return accepted('Baie mangée. Ton endurance revient plus vite pendant un moment.');
 }
 
+/** At the reception station only, material can go straight from a delivered basket into a nearby build. */
+export function constructionFromCable(s:State,kind:Build,p:P):number{
+  const c=s.cable,cost=costs[kind];
+  if(!cost||c?.phase!=='reception'||s.bag.pierre>=cost.pierre||!canHandleCable(s))return 0;
+  const r=worldCableRoute(s).receiver;
+  if(dist(r,s.player)>CABLE_STATION_RANGE||dist(r,p)>3.5)return 0;
+  return Math.min(c.load,cost.pierre-s.bag.pierre);
+}
+
 export function canPlace(s:State,kind:Build,p:P,a=0):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
   if(kind!=='jardin'&&kind!=='scierie'&&kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='toit')return refused('Ouvrage inconnu.');
@@ -258,14 +267,21 @@ export function canPlace(s:State,kind:Build,p:P,a=0):Result{
     if(landingFoot(s,dock)&&!landingFoot(s,dock,blocks))return refused('Laisse un passage libre à la cale.');
   }
   if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&dist(n,p)<1.17))return refused('Tronc sur l’emplacement');
-  if(resources.some(k=>s.bag[k]<costs[kind][k]))return refused('Il faut '+costText(costs[kind]));
+  const fromCable=constructionFromCable(s,kind,p);
+  if(resources.some(k=>s.bag[k]+(k==='pierre'?fromCable:0)<costs[kind][k]))return refused('Il faut '+costText(costs[kind]));
   return accepted('Emplacement valide');
 }
 export function place(s:State,kind:Build,p:P,a:number):Result{
   if(!Number.isFinite(a))return refused('Orientation invalide.');
   const ret=canPlace(s,kind,p,a);if(!ret.ok)return ret;
-  pay(s,costs[kind]);s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100),...(kind==='toit'?{roofPaid:true as const}:{})});discover(s);
-  return accepted(({jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]);
+  const fromCable=constructionFromCable(s,kind,p),c=s.cable;
+  if(!pay(s,{...costs[kind],pierre:costs[kind].pierre-fromCable}))return refused('Matériaux indisponibles.');
+  if(fromCable&&c?.phase==='reception'){
+    const load=c.load-fromCable;
+    s.cable=load?{phase:'reception',load}:{phase:'retour',elapsed:0,braked:false};
+  }
+  s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100),...(kind==='toit'?{roofPaid:true as const}:{})});discover(s);
+  return accepted(({jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]+(fromCable?' Pierres prises dans le bac.':''));
 }
 export function choose(s:State,c:'toit'|'treuil'):Result{
   if(atSea(s)||s.region!=='home'||(c!=='toit'&&c!=='treuil'))return refused('La voile reste au treuil du premier rivage.');

@@ -81,6 +81,8 @@
 
 - Démontage volontaire : le carnet annonce puis rend les matériaux de construction et les pièces de l’amélioration. La voile récupérée au treuil n’en fournit pas ; aucun ouvrage n’est retiré si le sac ne peut pas tout recevoir.
 
+- Au Goulet, une pose à la réception peut prendre les pierres manquantes directement dans le bac arrivé. Le carnet annonce la part dans l’aperçu ; annuler ne coûte rien. Le reliquat reste disponible au quai.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.

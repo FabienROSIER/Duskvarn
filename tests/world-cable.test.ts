@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createCableRoute } from '../src/cable.ts';
 import {
-  act, atSea, dist, gather, isNight, islandToWorld, newWorld, restore, serialize, step, useCable,
+  act, atSea, canPlace, place, dist, gather, isNight, islandToWorld, newWorld, restore, serialize, step, useCable,
   worldCablePose, worldCableRoute, worldCableStatus, type P, type State,
 } from '../src/world.ts';
 
@@ -177,4 +177,37 @@ test('le slot v3 rejette un sac, une réserve, un temps ou une charge incompatib
   reject(o=>o.cable.cable.elapsed=worldCableRoute(s).downSeconds);
   reject(o=>o.cable.cable.braked='ok');
   reject(o=>o.voyage.shoalVisited=false);
+});
+
+test('un foyer à la cale peut prendre ses pierres dans le bac, sans récolte préalable ni gain en sac',()=>{
+  const s=shipped(4),route=worldCableRoute(s);
+  s.bag.bois=3;
+  const p={x:Math.round(s.player.x),z:Math.round(s.player.z)};
+  assert.equal(canPlace(s,'feu',p).ok,false);
+  for(let i=0;i<Math.ceil((route.downSeconds+.1)/dt);i++)step(s,dt,still);
+  assert.equal(worldCableStatus(s).auQuai,4);
+  const loaded=restore(serialize(s))!;
+  assert.ok(canPlace(loaded,'feu',p).ok,'le bac arrivé fournit les pierres manquantes');
+  assert.equal(worldCableStatus(loaded).auQuai,4,'l’aperçu ne retire rien');
+  const before=serialize(loaded);
+  assert.equal(place(loaded,'feu',route.source,0).ok,false);
+  assert.equal(serialize(loaded),before,'un placement refusé ne retire rien');
+  assert.ok(place(loaded,'feu',p,0).ok);
+  assert.deepEqual([loaded.bag.bois,loaded.bag.pierre,worldCableStatus(loaded).auQuai],[0,0,1]);
+  const reopened=restore(serialize(loaded))!;
+  assert.equal(worldCableStatus(reopened).auQuai,1);
+  assert.ok(useCable(reopened,{kind:'collect'}).ok);
+  assert.equal(reopened.bag.pierre,1);
+  assert.equal(reopened.cable?.phase,'retour');
+});
+test('un bac épuisé par la pose repart à vide et ne peut pas être retiré deux fois',()=>{
+  const s=shipped(3),route=worldCableRoute(s);
+  s.bag.bois=3;
+  for(let i=0;i<Math.ceil((route.downSeconds+.1)/dt);i++)step(s,dt,still);
+  const p={x:Math.round(s.player.x),z:Math.round(s.player.z)};
+  assert.ok(place(s,'feu',p,0).ok);
+  assert.equal(s.cable?.phase,'retour');
+  const loaded=restore(serialize(s))!;
+  assert.equal(worldCableStatus(loaded).auQuai,0);
+  assert.equal(useCable(loaded,{kind:'collect'}).ok,false);
 });
