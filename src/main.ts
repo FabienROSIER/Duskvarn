@@ -314,9 +314,12 @@ function hud(){
   voyageBar.hidden=!canChooseRoute||(compactRoute&&!routeExpanded);
   $('sail-wide').setAttribute('aria-pressed',String(voyage.passage==='large'));
   $('sail-lee').setAttribute('aria-pressed',String(voyage.passage==='chenal'));
-  if(!voyageBar.hidden)voyageInfo.textContent=voyage.atSea?
-    (voyage.exposure>.54?'Embruns forts':'Eaux abritées')+' · '+Math.abs(voyage.speed).toFixed(1)+' m/s':
-    'Large : court, plus froid par mauvais temps. Chenal : le récif coupe les embruns.';
+  if(!voyageBar.hidden){
+    const seaNotice=voyage.atSea?
+      (voyage.exposure>.54?'Embruns forts':'Embruns faibles')+' · '+Math.abs(voyage.speed).toFixed(1)+' m/s':
+      isWet(s.t)?'Pluie forte · le chenal coupe les embruns.':'Sans pluie · le large est plus court.';
+    if(voyageInfo.textContent!==seaNotice)voyageInfo.textContent=seaNotice;
+  }
   document.body.classList.toggle('aboard',voyage.atSea);
   for(const id of ['craft','build','attack'])($<HTMLButtonElement>(id)).disabled=voyage.atSea;
   objectivePoint=null;

@@ -73,6 +73,8 @@
 
 - Toile de l’épave : avant de choisir, le panneau annonce le délai et le contenu du casier, la protection du foyer et le repli sous roche sans toile. Le choix du toit donne ensuite un cap vers le refuge tant qu’aucun foyer n’a été construit et que le cap de l’aube ne prime pas. Aucun changement de coût, de gain ou de sauvegarde. Lot de développement, non publié.
 
+- Météo de traversée : la cale explique quand le chenal protège des embruns et quand le large reprend son avantage. Une fois le Goulet découvert, un camp au Rivage peut aussi servir de halte météo jusqu’au premier instant sec, sans déclencher le départ. Lot de développement, non publié.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
