@@ -56,18 +56,18 @@
     <section class="readouts" aria-label="État et ressources">
       <span class="hud-verbal" id="vitals"></span><span class="hud-verbal" id="inventory"></span>
       <div class="health-strip" aria-hidden="true">
-        <span id="gauge-hp" title="Vie"><svg><use href="#stat-heart"/></svg><i></i><b></b></span>
-        <span id="gauge-stamina" title="Souffle"><svg><use href="#stat-wind"/></svg><i></i><b></b></span>
-        <span id="gauge-temp" title="Chaleur"><svg><use href="#stat-flame"/></svg><i></i><b></b></span>
+        <span id="gauge-hp" title="Vie"><svg><use href="#stat-heart"/></svg><small>Vie</small><b></b><i></i></span>
+        <span id="gauge-stamina" title="Souffle"><svg><use href="#stat-wind"/></svg><small>Souffle</small><b></b><i></i></span>
+        <span id="gauge-temp" title="Chaleur"><svg><use href="#stat-flame"/></svg><small>Chaleur</small><b></b><i></i></span>
       </div>
       <div class="pack-strip" aria-hidden="true">
         <span id="pack-axe" title="Hache"><svg><use href="#act-axe"/></svg></span>
-        <span title="Bois"><svg><use href="#stat-wood"/></svg><b id="pack-bois"></b></span>
-        <span title="Pierre"><svg><use href="#stat-stone"/></svg><b id="pack-pierre"></b></span>
-        <span title="Fibre"><svg><use href="#stat-reed"/></svg><b id="pack-fibre"></b></span>
-        <span title="Baies"><svg><use href="#stat-berry"/></svg><b id="pack-baies"></b></span>
-        <span id="sheltered" title="À couvert"><svg><use href="#act-tent"/></svg></span>
+        <span title="Bois"><svg><use href="#stat-wood"/></svg><small>Bois</small><b id="pack-bois"></b></span>
+        <span title="Pierre"><svg><use href="#stat-stone"/></svg><small>Pierre</small><b id="pack-pierre"></b></span>
+        <span title="Fibre"><svg><use href="#stat-reed"/></svg><small>Fibre</small><b id="pack-fibre"></b></span>
+        <span title="Baies"><svg><use href="#stat-berry"/></svg><small>Baies</small><b id="pack-baies"></b></span>
       </div>
+      <span id="sheltered" title="À couvert" aria-hidden="true" hidden><svg><use href="#act-tent"/></svg><small>À couvert</small></span>
     </section>
     <div id="combat-impact" class="combat-impact" aria-hidden="true" hidden></div>
   </header>

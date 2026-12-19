@@ -24,16 +24,20 @@
 #hud .readouts::after {inset:1px;background:linear-gradient(#132834f5,#132834e6)}
 .health-strip,.pack-strip,.health-strip span,.pack-strip span {display:flex;align-items:center;gap:5px}
 .health-strip,.pack-strip {gap:14px;justify-content:center}
-.health-strip span {min-width:0}
+.health-strip > span {display:grid;grid-template-columns:auto auto auto;gap:2px 4px;justify-content:center}
+.health-strip small,.pack-strip small,#sheltered small {font-size:12px;line-height:1;font-weight:650;color:var(--linen);white-space:nowrap}
 .health-strip svg,.pack-strip svg {width:19px;height:19px;fill:currentColor;flex:none}
 .health-strip b,.pack-strip b {color:#fff1cf;font-size:14px;line-height:1;font-weight:650}
-.health-strip i {width:clamp(20px,4vw,60px);min-width:9px;height:8px;background:linear-gradient(90deg,currentColor var(--level),#445562 var(--level));transform:skewX(-17deg);border-bottom:1px solid #071a25}
+.health-strip i {grid-column:1/-1;width:100%;height:7px;background:linear-gradient(90deg,currentColor var(--level),#445562 var(--level));transform:skewX(-17deg);border-bottom:1px solid #071a25}
 #gauge-hp {color:#f18a73}
 #gauge-stamina {color:var(--sea)}
 #gauge-temp {color:var(--coin)}
-.pack-strip {margin-top:5px;border-top:1px solid #e4c18845;padding-top:4px;gap:19px}
+.pack-strip {margin-top:5px;border-top:1px solid #e4c18845;padding-top:4px;flex-wrap:wrap;gap:4px 11px}
 .pack-strip span {gap:3px}
 #pack-axe,#sheltered {color:var(--coin)}
+#sheltered {display:flex;align-items:center;justify-content:center;gap:4px;margin-top:3px}
+#sheltered svg {width:14px;height:14px;fill:currentColor}
+#sheltered small {color:var(--coin)}
 /* Le disque de commande est posé sur une lanière. */
 #tools {gap:5px}
 #tools .action {position:relative;display:flex;flex-direction:column;justify-content:start;isolation:isolate;gap:4px;background:none;border:0;padding:0;box-shadow:none;width:92px;min-height:91px;filter:drop-shadow(0 2px 2px #07172399);color:var(--linen)}
@@ -91,18 +95,18 @@
   #hud .time-line {font-size:10px}
   #objective {font-size:13px}
   #hud .readouts {padding:6px 9px}
-  .health-strip,.pack-strip {gap:8px}
-  .health-strip i {width:25px;height:6px}
+  .health-strip {gap:8px}
+  .pack-strip {gap:3px 7px}
+  .health-strip i {height:5px}
   .health-strip b,.pack-strip b {font-size:12px}
-  .health-strip svg,.pack-strip svg {width:16px;height:16px}
+  .health-strip svg,.pack-strip svg {width:13px;height:13px}
 }
 @media(max-width:589px) and (min-height:451px){
   #hud {gap:5px}
   #hud .quest-panel {max-width:none;width:calc(100% - 48px)}
   #hud .readouts {max-width:100%;margin-left:2px}
   .health-strip {gap:10px}
-  .health-strip i {width:clamp(25px,9vw,44px)}
-  .pack-strip {gap:14px}
+  .pack-strip {gap:3px 6px}
   .cameras {bottom:calc(var(--edge-bottom) + 153px)}
   .messages {bottom:calc(var(--edge-bottom) + 153px);right:calc(var(--edge-right) + 95px)}
   #hint:not(:empty),#notice:not(:empty) {font-size:13px;padding:5px 9px}

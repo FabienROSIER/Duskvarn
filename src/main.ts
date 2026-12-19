@@ -295,8 +295,12 @@ function hud(){
   const sheltered=$('sheltered');
   const lee=!cover.covered&&!cover.fire&&(isWet(s.t)||isNight(s.t))&&underLee(s);
   sheltered.hidden=!cover.covered&&!lee;
-  sheltered.title=lee?'Sous le vent':'À couvert';
-  sheltered.querySelector('use')!.setAttribute('href',lee?'#stat-wind':'#act-tent');
+  const shelterLabel=lee?'Sous le vent':'À couvert';
+  if(sheltered.title!==shelterLabel){
+    sheltered.title=shelterLabel;
+    sheltered.querySelector('small')!.textContent=shelterLabel;
+    sheltered.querySelector('use')!.setAttribute('href',lee?'#stat-wind':'#act-tent');
+  }
   $('pack-axe').hidden=!s.axe;
   $('hud').classList.toggle('night',isNight(s.t));
   const voyage=voyageStatus(s);
