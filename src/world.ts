@@ -603,20 +603,27 @@ export function act(s:State):Result|'voile'{
   }
   return gather(s);
 }
+function axeObjective(s:State){
+  const missing=resources.filter(k=>s.bag[k]<toolsCost[k]);
+  return 'Fabrique une hache · '+(missing.length?'manque '+missing.map(k=>(toolsCost[k]-s.bag[k])+' '+names[k]).join(', '):'les matériaux sont prêts');
+}
 export function objective(s:State){
   if(atSea(s))return 'En mer · '+(s.passage==='large'?'passe du large':'chenal sous le vent');
   if(s.region==='shoal')return worldCableGuidance(s)?.objective??(s.shoal.reserve.left===s.shoal.reserve.max?
     'Goulet noir · explore le plateau et la réserve':'Goulet noir · la cale ouest permet de rentrer');
   if(navigationUnlocked(s)&&s.cargo!=='livre')return s.shoalVisited?
     'De retour · le Goulet noir reste accessible':'Première aube · un canot t’attend au quai';
-  if(s.dawn)return !s.visits.ruins?'Première aube · explore les ruines au nord':s.cargo==='livre'?'Première aube · récupère la caisse au quai':'Première aube · tu as survécu';
+  if(s.dawn){
+    if(!s.visits.ruins)return 'Première aube · explore les ruines au nord';
+    if(s.cargo==='livre')return 'Première aube · récupère la caisse au quai';
+    return 'Première aube · '+axeObjective(s);
+  }
   if(isNight(s.t)){
     const seconds=Math.max(1,Math.ceil(900-(s.t%900)));
     const duration=seconds>=60?Math.floor(seconds/60)+' min '+String(seconds%60).padStart(2,'0')+' s':seconds+' s';
     return 'Tiens jusqu’à l’aube · '+duration;
   }
-  if(!s.axe){const missing=resources.filter(k=>s.bag[k]<toolsCost[k]);
-    return 'Fabrique une hache · '+(missing.length?'manque '+missing.map(k=>(toolsCost[k]-s.bag[k])+' '+names[k]).join(', '):'les matériaux sont prêts');}
+  if(!s.axe)return axeObjective(s);
   if(!s.choice)return 'Suis la côte à l’est · la voile de l’épave';
   if(s.cargo==='enRoute'&&dist(s.player,s.rack)<11)return 'Caisse en route · '+winchETA(s)+' s';
   if(s.cargo==='livre')return 'Récupère la caisse au quai';

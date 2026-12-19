@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.41 · Un cap après l’aube
+- Si tu as survécu et lu la stèle sans hache, le premier objectif rappelle de la fabriquer et indique ce qui manque. Dès fabrication, il indique le canot au quai. Les conditions de navigation ne changent pas.
+
 ## 0.1.40 · Le bon geste, au bon endroit
 - Le bouton « Agir » précise le geste possible : ramasser, couper, cueillir, lire, choisir, ouvrir ou embarquer. L’action et son libellé suivent la même priorité ; le clavier garde E.
 
