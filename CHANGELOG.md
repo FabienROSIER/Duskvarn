@@ -1,5 +1,15 @@
 # Historique
 
+## 0.1.45 · À l’abri du vent
+- Au premier débarquement, le cap passe par le plateau protégé avant de monter vers la réserve haute. La carte ne montre le basalte qu’une fois approché.
+- Si le froid menace, le cap indique une halte sous toit et près d’un foyer, lorsqu’une halte adaptée a déjà été bâtie non loin. Sous le toit, le cap d’exploration reprend.
+- En construction, autorise un appoint du casier proche : l’aperçu indique les quantités prélevées et annuler ne coûte rien.
+
+## 0.1.44 · Un camp sur chaque rive
+- Pose un casier de repli sur chaque rive pour stocker bois, pierre et fibres. Dans Fabriquer → Camp, la réserve reste accessible après une reprise et n’est pas perdue quand le joueur meurt.
+- Le carnet distingue les haltes sous toit. Prépare la traversée selon la pluie, attends au sec sur le premier rivage et retrouve la piste de la scierie au retour.
+- La cale reste praticable. Construis près du bac arrivé au Goulet sans retirer les pierres à la main. Le démontage volontaire restitue les matériaux investis, sauf la toile de l’épave obtenue gratuitement.
+
 ## 0.1.43 · Le carnet de mer
 - Accueil illustré avec aperçu de la graine à la demande. Carte, sauvegardes et pause imprimées sur papier marin.
 - Jauges et commandes redessinées, ressources illustrées et recettes réorganisées pour les petits écrans.
