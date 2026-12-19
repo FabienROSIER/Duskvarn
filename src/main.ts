@@ -10,7 +10,7 @@ import {archipelagoSheet,mapSheet} from './carnet.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {manage,jobs,production,salvage,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
+import {manage,jobs,production,salvage,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldHeight,canPlace,choose,context,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,quayCargoReady,restore,serialize,step,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const canvas=$<HTMLCanvasElement>('scene');
@@ -63,7 +63,8 @@ cablePanel.addEventListener('click',event=>{
 const note=$('notice'), hint=$('hint'), introNote=$('intro-feedback'),pauseNote=$('pause-feedback');
 const marker=document.createElement('span');
 marker.className='world-marker';marker.textContent='◆';marker.setAttribute('aria-hidden','true');marker.hidden=true;document.body.append(marker);
-let objectivePoint:P|null=null;
+let objectivePoint:P|null=null, localCargo=false;
+const openCargoLabel='Ouvrir la caisse du quai';
 const seedDefault=29039;
 function chosenSeed():number|null{
   const seed=seedBox.value.trim()===''?seedDefault:Number(seedBox.value);
@@ -340,6 +341,7 @@ function hud(){
   document.body.classList.toggle('aboard',voyage.atSea);
   for(const id of ['craft','build','attack'])($<HTMLButtonElement>(id)).disabled=voyage.atSea;
   objectivePoint=null;
+  localCargo=!mode&&!blocked()&&quayCargoReady(s);
   const check=mode&&canPlace(s,mode,getPlace());
   let description=mode&&check?(check.ok?costText(costs[mode])+' · '+(mode==='mur'&&snapWalls?'Jonction auto':'Pose possible'):check.why):context(s);
   if(!mode&&!voyage.atSea&&s.buildings.some(b=>dist(b,s.player)<=3.5&&production(b,s.t)?.remaining===0))
@@ -359,7 +361,8 @@ function hud(){
   }
   if(!mode&&s.enemy?.phase==='traque'&&dist(s.enemy,s.player)<7&&cover.fire&&isNight(s.t))description='Le feu tient le Fend-Sel à distance.';
   const cableGuide=mode?null:worldCableGuidance(s);
-  if(cableGuide)direct(cableGuide.target,cableGuide.label+' · ',cableGuide.reach);
+  if(localCargo)description=openCargoLabel;
+  else if(cableGuide)direct(cableGuide.target,cableGuide.label+' · ',cableGuide.reach);
   else if(voyage.unlocked&&!mode){
     if(voyage.atSea){
       if(voyage.action==='return'||voyage.action==='none'){
@@ -381,10 +384,10 @@ function hud(){
   }
   if(tick!==hintStamp){bearing(hint,description,direction);hintStamp=tick;}
   const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
-  const actionLabel=voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?'Accoster':'À la barre'):'Agir';
+  const actionLabel=voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?'Accoster':'À la barre'):localCargo?'Ouvrir':'Agir';
   if(gatherLabel.textContent!==actionLabel)gatherLabel.textContent=actionLabel;
   gatherButton.disabled=voyage.atSea&&!['return','dock'].includes(voyage.action);
-  gatherButton.setAttribute('aria-label',mode?'Action : placer la pièce':actionLabel);
+  gatherButton.setAttribute('aria-label',mode?'Action : placer la pièce':localCargo?openCargoLabel:actionLabel);
 
 }
 
@@ -697,9 +700,16 @@ function frame(now:number){
     const pose=motionPose();
     scene.draw(s,dt,active&&!watching?sampleMotion(previousMotion,pose,lag/SIM_DT):pose);
     if(!menu.hidden)modelStatus();
-    const p=!blocked()&&!mode&&objectivePoint?scene.screenOf?.(objectivePoint):null;
+    const showGuide=!blocked()&&!mode;
+    const cargoGuide=showGuide&&localCargo;
+    const p=!showGuide?null:cargoGuide?scene.screenCargo():objectivePoint?scene.screenOf(objectivePoint):null;
     marker.hidden=!p||p.y<innerHeight*.19||p.y>innerHeight*.72;
-    if(p&&!marker.hidden)marker.style.transform='translate3d('+Math.round(p.x-8)+'px,'+Math.round(p.y-9)+'px,0)';
+    const symbol=cargoGuide?'Caisse':'◆';
+    if(marker.textContent!==symbol){marker.textContent=symbol;marker.classList.toggle('cargo-guide',cargoGuide);}
+    if(p&&!marker.hidden){
+      const x=cargoGuide?Math.max(4,Math.min(innerWidth-56,p.x-26)):p.x-8;
+      marker.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(p.y-(cargoGuide?20:9))+'px,0)';
+    }
   }
   if(noteTime&&now>noteTime){note.hidden=true;if(introNote)introNote.hidden=true;if(pauseNote)pauseNote.hidden=true;noteTime=0;}
   requestAnimationFrame(frame);

@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.32 · La caisse à portée
+- Près du treuil, la caisse livrée reçoit un repère local et une action Ouvrir. Quand la voile la cache, la toile devient translucide, sans déplacer la caisse.
+- Le cap vers les ruines reste disponible hors de cette zone. Délai de livraison, ressources et sauvegardes inchangés.
+
 ## 0.1.31 · Le toit cousu
 - Le toit fabriqué se distingue de la voile du naufrage : toile safran réparée, ligatures et poteaux dans un modèle Blender éditable. Le fantôme reprend le même volume, sans changer les règles de pose.
 - La toile s'efface près du personnage sans masquer le foyer. La voile rayée obtenue au premier choix conserve son apparence, y compris dans les sauvegardes existantes.
