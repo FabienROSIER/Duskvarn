@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.87 · Les ouvrages des deux rives
+
+- La simulation et le carnet utilisent la même règle pour rattacher un ouvrage à sa rive. Les anciennes constructions, les trajets et le format des sauvegardes ne changent pas. Trois carnets historiques sont rejoués dans les tests.
+
 ## 0.1.86 · Carnets préservés
 
 - Si un carnet ou son secours vient d’une version plus récente du jeu, son emplacement est protégé : aucun remplacement silencieux par l’ancien secours ni effacement. Les autres carnets restent accessibles. Le format d’enregistrement actuel ne change pas.

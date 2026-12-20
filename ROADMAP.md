@@ -2,7 +2,9 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
-## Candidats en validation · 0.1.83 à 0.1.86
+## Candidats en validation · 0.1.83 à 0.1.87
+
+- Préparation de la troisième rive : attribution des ouvrages centralisée sans changer les deux rives actuelles. Comparaison exacte sur cinq graines, dans les deux sens, par temps sec et sous la pluie. Trois carnets historiques réexportés à l’identique.
 
 - Sauvegardes : une enveloppe future dans le carnet ou son secours protège l’emplacement ; import futur refusé sans mutation, autres carnets utilisables, corruption ordinaire toujours récupérable. Ce garde ne s’applique pas aux anciens builds déjà en cache. Pas de nouveau format ni d’extension géographique publiée.
 

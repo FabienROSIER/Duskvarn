@@ -1,3 +1,4 @@
+import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
 import {emptySlot,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
 import {reefShelter} from './navigation.ts';
@@ -640,7 +641,7 @@ $('attack').addEventListener('click',strike);
 const tabs=[...book.querySelectorAll<HTMLButtonElement>('nav button')];
 const benchPlan=$('book-bench-plan');
 let category=0;
-const benchOnShore=()=>s.buildings.some(b=>b.kind==='etabli'&&(b.x>110)===(s.region==='shoal'));
+const benchOnShore=()=>s.buildings.some(b=>b.kind==='etabli'&&legacyBuildingShore(b)===s.region);
 function benchBagShortfall(){
   const short={...costs.etabli};
   for(const key of crateResources)short[key]=Math.max(0,short[key]-s.bag[key]);
@@ -799,7 +800,7 @@ function drawBook(){
   }
 
   const box=atSea(s)?undefined:s.buildings.find(b=>b.kind==='casier'&&b.crate&&
-    (b.x>110)===(s.region==='shoal')&&dist(s.player,b)<=3.5);
+    legacyBuildingShore(b)===s.region&&dist(s.player,b)<=3.5);
   const localStock=box?.crate;
   for(const r of recipes.slice(category*3,category*3+3)){
     const {why,parts}=recipeState(s,r);
