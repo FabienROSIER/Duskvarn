@@ -167,6 +167,9 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
       objective:cable.braked?'Goulet noir · desserre le frein':'Goulet noir · le bac descend'};
   if(cable.phase==='reception')
     return {...receiver,label:'Bac chargé',objective:'Goulet noir · récupère la charge'};
+  // A stopped empty basket matters only if there are still stones worth another trip.
+  if(cable.phase==='retour'&&cable.braked&&reserve.left>0)
+    return {...receiver,label:'Frein à la cale',objective:'Goulet noir · desserre le frein à la cale'};
   return null;
 }
 

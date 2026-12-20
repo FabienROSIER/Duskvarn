@@ -99,6 +99,8 @@
 
 - Carnet de l’archipel : après un premier débarquement, les relais indiquent les foyers protégés et les stocks réels de chaque rive, sans transfert à distance ni nouvel état d’enregistrement.
 
+- Le câble du Goulet indique où débloquer le bac s’il est freiné au retour et qu’il reste du basalte. Quand il remonte seul ou que la réserve est vide, pas d’objectif supplémentaire.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
