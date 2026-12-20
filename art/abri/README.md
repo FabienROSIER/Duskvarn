@@ -1,6 +1,6 @@
 # Abri construit : quatre poteaux et toile cousue
 
-Réemploi à l’identique du modèle Blender 4.3.2 validé au studio. Le toit fabriqué se distingue de la voile du premier choix : lin safran repris et quatre poteaux en bois flotté, au lieu de la toile rayée à emblème. Le toit de la voile récupérée au refuge conserve exactement sa géométrie et ses matières historiques, ainsi que l’abri naturel sous roche. La planche interne validée n’est ni une texture ni un fichier distribué (SHA-256 `42f829a959a2639d87f1d7e8a3b1157dc259cdc6dd9f0c39b91ad6e166804d27`).
+Réemploi à l’identique du modèle Blender 4.3.2 validé au studio. Le toit fabriqué se distingue de la voile du premier choix : lin safran repris et quatre poteaux en bois flotté, au lieu de la toile rayée à emblème. Le toit de la voile récupérée du premier choix utilise [un actif séparé](../voile-refuge/README.md), et l’abri naturel sous roche reste indépendant. La planche interne validée n’est ni une texture ni un fichier distribué (SHA-256 `42f829a959a2639d87f1d7e8a3b1157dc259cdc6dd9f0c39b91ad6e166804d27`).
 
 | Partie | Triangles | Enveloppe locale X / Y / Z (m) |
 | --- | ---: | --- |
@@ -38,4 +38,4 @@ Le toit de secours Rivage fait 1 044 + 2 240 triangles, contre 1 420 + 252 pour 
 | PC, voile de choix et toit construit voisin | 28 / 28 | 44 624 / 43 012 |
 | PC, deux toits construits | 29 / 29 | 42 837 / 39 613 |
 
-Six trames de rendu par état, au même temps et carnet figés (Δt = 0,000 s), avec les captures de jeu actives en plus. Le rocher qui masque une partie de la voile du premier choix depuis certains angles reste exactement en place ; ce défaut préexistant est hors lot.
+Six trames de rendu par état, au même temps et carnet figés (Δt = 0,000 s), avec les captures de jeu actives en plus. Ces mesures historiques sont celles de l’intégration du toit construit ; l’avancée de la voile gratuite est documentée séparément.

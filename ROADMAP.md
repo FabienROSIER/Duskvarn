@@ -4,6 +4,8 @@
 
 ## Fait et vérifié
 
+- Premier abri : toile du treuil reconnaissable au refuge, atlas original et modèle Blender (784 triangles, GLB de 80 Ko). Parcours tactiles depuis le quai sur deux graines, dont foyer sous la pluie, repli, voilement et reprise ; deux scènes mesurées gardent le même nombre d’appels de rendu. Aucun test sur téléphone physique.
+
 - Câble du Goulet : le rappel à l’embarquement compte uniquement la cargaison en trajet ou à quai, sans modifier le cap de repli ni empêcher le départ. Frein, reprise, retour, retrait unique et absence de doublon vérifiés en Chromium à 320 × 480 et 844 × 390.
 
 - Fabrication : le carnet relie une recette bloquée au casier proche qui contient tous ses ingrédients manquants. Pic et cape fabriqués depuis leur casier réel en Chromium tactile portrait et paysage ; rien n’est prélevé automatiquement ni proposé depuis un casier hors de portée.

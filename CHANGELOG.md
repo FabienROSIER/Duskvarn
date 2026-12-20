@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.78 · La voile s’appuie sur la roche
+- Le premier abri réutilise la toile du treuil en avancée au refuge. Elle ne traverse plus la dalle et l’entrée reste lisible. Le toit construit et la protection à la pluie ne changent pas.
+
 ## 0.1.77 · Ce qui reste au Goulet
 - Au moment de rembarquer, le comparateur indique les pierres encore dans le bac si le panneau du câble n’est plus visible. La traversée reste libre ; la réserve non chargée ne compte pas.
 
