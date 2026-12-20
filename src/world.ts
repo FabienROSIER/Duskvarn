@@ -784,7 +784,7 @@ export function objective(s:State){
     return 'De retour · le Goulet noir reste accessible';
   }
   if(s.dawn){
-    if(!s.visits.ruins)return 'Première aube · explore les ruines au nord';
+    if(!s.visits.ruins)return 'Première aube · trouve la stèle des ruines';
     if(s.cargo==='livre')return 'Première aube · récupère la caisse au quai';
     return 'Première aube · '+axeObjective(s);
   }

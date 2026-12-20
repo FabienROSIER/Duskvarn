@@ -61,7 +61,7 @@ test('portrait à l’aube : viser et ouvrir la caisse qui était masquée par l
     await expect(view).toHaveAttribute('data-hero','blender',{timeout:14000});
     await expect(view).toHaveAttribute('data-treuil-caisse','livree');
     await p.locator('#camera-right').tap();await p.locator('#camera-right').tap();
-    await expect(p.locator('#objective')).toHaveText('Première aube · explore les ruines au nord');
+    await expect(p.locator('#objective')).toHaveText('Première aube · trouve la stèle des ruines');
     await expect.soft(p.locator('#hint')).toHaveText('Ouvrir la caisse du quai',{timeout:2500});
     await expect.soft(p.locator('#gather')).toHaveAttribute('aria-label','Ouvrir la caisse du quai',{timeout:2500});
     await expect.soft(p.locator('#gather span')).toHaveText('Ouvrir',{timeout:2500});
@@ -106,7 +106,7 @@ test('PC : hors rayon la stèle reste le cap, et ni la voile ni le stock ne chan
   const view=page.locator('canvas');
   await expect(view).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
   await page.locator('#camera-right').click();await page.locator('#camera-right').click();
-  await expect(page.locator('#objective')).toHaveText('Première aube · explore les ruines au nord');
+  await expect(page.locator('#objective')).toHaveText('Première aube · trouve la stèle des ruines');
   await expect(page.locator('#hint')).toContainText('Stèle :');
   await expect(page.locator('#hint [role=img]')).toBeVisible();
   await expect(page.locator('#gather')).toHaveAttribute('aria-label','Agir');
@@ -122,7 +122,7 @@ test('PC : hors rayon la stèle reste le cap, et ni la voile ni le stock ne chan
 test('PC : la stèle se lit à l’aube sans prendre la caisse non ouverte au quai',async({page},info)=>{
   test.setTimeout(65000);
   await prepare(page,'ruines');await page.locator('#continue').click();
-  await expect(page.locator('#objective')).toHaveText('Première aube · explore les ruines au nord');
+  await expect(page.locator('#objective')).toHaveText('Première aube · trouve la stèle des ruines');
   await expect(page.locator('#hint')).toHaveText('Lire la stèle brisée');
   await expect(page.locator('#gather')).toHaveAccessibleName('Lire la stèle brisée');
   await page.keyboard.press('e');

@@ -4,6 +4,8 @@
 
 ## Fait et vérifié
 
+- Première aube : l’objectif nomme la stèle quand la partie reprend, sans confondre le nord avec la direction à suivre à l’écran. Rotation, carte, lecture et transition vers le canot testées en Chromium portrait court ; caisse et alertes de nuit gardent la priorité.
+
 - Premier abri : toile du treuil reconnaissable au refuge, atlas original et modèle Blender (784 triangles, GLB de 80 Ko). Parcours tactiles depuis le quai sur deux graines, dont foyer sous la pluie, repli, voilement et reprise ; deux scènes mesurées gardent le même nombre d’appels de rendu. Aucun test sur téléphone physique.
 
 - Câble du Goulet : le rappel à l’embarquement compte uniquement la cargaison en trajet ou à quai, sans modifier le cap de repli ni empêcher le départ. Frein, reprise, retour, retrait unique et absence de doublon vérifiés en Chromium à 320 × 480 et 844 × 390.

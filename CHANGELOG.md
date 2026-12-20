@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.79 · Le premier repère de l’aube
+- Au lendemain de la première nuit, l’objectif nomme la stèle des ruines plutôt qu’une direction cardinale. Le repère reste orienté par rapport à la caméra et la carte ne dévoile pas les ruines à l’avance.
+
 ## 0.1.78 · La voile s’appuie sur la roche
 - Le premier abri réutilise la toile du treuil en avancée au refuge. Elle ne traverse plus la dalle et l’entrée reste lisible. Le toit construit et la protection à la pluie ne changent pas.
 
