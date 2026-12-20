@@ -1445,6 +1445,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(canotAttempted)preloadCanot(true);
     if(resourceAttempted)preloadResources(true);
     hero?.retryAxe();
+    hero?.retryPic();
     if(crateWanted)preloadCrate(true);
     if(benchWanted)preloadBench(true);
     if(gardenWanted)preloadGarden(true);
@@ -1806,7 +1807,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let pending:Action|undefined,owner:State|undefined,action:ActionPose;
   function gesture(s:State,kind:Gesture,target?:Point,node?:string){
     owner=s;
-    pending={kind,node,target:target&&{x:target.x,z:target.z},start:s.t};
+    // Décider au départ : le chargement du pic ne change pas une pose en cours.
+    pending={kind:kind==='mine'&&!hero?.hasPic?'pickup':kind,node,target:target&&{x:target.x,z:target.z},start:s.t};
   }
   const chips=new T.InstancedMesh(new T.BoxGeometry(.115,.046,.066),masonry,8);
   chips.frustumCulled=false;
@@ -1873,7 +1875,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
     }else alignToGround(s,player.x,player.z,playerShadow);
     if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+s.region,
-      dt,speed,reduced,action,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,elapsed,seat:sailing?skiff.group:undefined});
+      dt,speed,reduced,action,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,equippedPic:s.atelier?.pic,elapsed,seat:sailing?skiff.group:undefined});
+    const picMode=!s.atelier?.pic?'none':hero?.hasPic?'blender':'secours';
+    const picVisible=modern&&hero?.picVisible?'oui':'non';
+    if(canvas.dataset.pic!==picMode)canvas.dataset.pic=picMode;
+    if(canvas.dataset.picVisible!==picVisible)canvas.dataset.picVisible=picVisible;
     const e=s.enemy;beast.group.visible=enemyShadow.visible=!!e&&e.hp>0;
     const modernFend=fendDisplay.tick(fendVisualMaySwap(e?.phase));
     if(modernFend&&canvas.dataset.fendSel!=='blender')canvas.dataset.fendSel='blender';
@@ -2045,7 +2051,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
       if(dead)return;dead=true;
-      hero?.disposeAxe();
+      hero?.disposeTools();
       fend?.dispose();
       crateModel?.dispose();
       benchModel?.dispose();

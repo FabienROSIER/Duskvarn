@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.73 · Miner avec le pic
+- Le pic apparaît dans la main au moment de miner, avec un geste distinct de la hache et le bouton « Miner ». Sans pic, le ramassage ne change pas. Si le modèle ne charge pas, la récolte fonctionne toujours.
+
 ## 0.1.72 · Reprendre sur un autre navigateur
 - Depuis l’accueil, « Mes sauvegardes » importe un carnet exporté sans démarrer de partie provisoire. Seul un emplacement libre est utilisé. Si le navigateur refuse l’écriture, la partie ouverte est conservée et l’import n’est pas annoncé comme réussi.
 

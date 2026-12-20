@@ -48,6 +48,8 @@ test('le geste de récolte distingue un pin, du bois mort et une plante',()=>{
   assert.equal(harvestGesture(pin,false),'pluck');
   assert.equal(harvestGesture({...pin,max:3},true),'pickup');
   assert.equal(harvestGesture({...pin,kind:'pierre'},true),'pickup');
+  assert.equal(harvestGesture({...pin,kind:'pierre'},true,true),'mine');
+  assert.equal(harvestGesture(pin,true,true),'chop');
   assert.equal(harvestGesture({...pin,kind:'fibre'},true),'pluck');
 });
 
@@ -65,11 +67,17 @@ test('les gestes déplacent la paume et rendent le squelette à sa pose de repos
   assert.ok(at('pickup',.38).y<.39);
   assert.ok(at('punch',.23).z>.7);
   assert.ok(at('eat',.4).distanceTo(pos('Head'))<.34);
-  for(const kind of ['punch','slash','use','chop','pickup','pluck','build','eat','craft'] as const){
+  for(const kind of ['punch','slash','use','chop','mine','pickup','pluck','build','eat','craft'] as const){
     assert.ok(at(kind,.24).distanceTo(rest)>.15,kind);
     assert.ok(at(kind,1).distanceTo(rest)<1e-5,kind);
   }
   assert.ok(actionPose({kind:'pickup',start:0},.36,true)!.drop<.15);
+  const mine=actionPose({kind:'mine',start:0},.375)!;
+  assert.equal(mine.showAxe,false);
+  assert.ok(actionPose({kind:'mine',start:0},.375,true)!.lean<mine.lean);
+  assert.equal(actionPose({kind:'mine',start:0},.74),undefined);
+  assert.ok(at('mine',.195).y>1.55);
+  assert.ok(at('mine',.375).y<at('mine',.195).y);
 });
 
 test('en canot, les deux paumes suivent les avirons en marche avant et arrière',async t=>{

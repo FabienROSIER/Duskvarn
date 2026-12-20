@@ -4,6 +4,8 @@
 
 ## Fait et vérifié
 
+- Pic : silhouette et atlas originaux Blender, 584 triangles, 46 Ko. Le geste et le mot « Miner » distinguent le travail au pic du ramassage. Captures Chromium de jour et de nuit, mouvement réduit et modèle indisponible ; cadence, stock et sauvegardes inchangés.
+
 - Trois carnets indépendants : un vrai export avancé du Goulet est importable dès l’accueil d’un navigateur vierge, dans un emplacement libre. Reprise, format rejeté, annulation et refus d’écriture contrôlés en Chromium tactile portrait et paysage ; à capacité pleine, les carnets existants, y compris un carnet illisible et un carnet au seul secours, sont restés intacts.
 
 - Foyer : la pose nomme son état réel. Sous la pluie, le toit ou la roche protègent le feu ; la chaleur reste locale. Contrôles Chromium en portrait et paysage, au sec, sous la pluie, sous roche et dans les deux ordres de pose.

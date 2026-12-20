@@ -156,7 +156,7 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
       // An unfinished manual harvest is only a local option, never a request to come back.
       if(reserve.left<=0||reach(s)!==reserve)return null;
       const count=reserve.left===1?'1 pierre restante':reserve.left+' pierres restantes';
-      return {target:reserve,reach:HARVEST_RANGE,label:'Ramasser encore',objective:count+' · retour possible'};
+      return {target:reserve,reach:HARVEST_RANGE,label:usesPick(s,reserve)?'Miner encore':'Ramasser encore',objective:count+' · retour possible'};
     }
     const plateau=s.shoal.plateau;
     // The west landing leads onto the sheltered cut before the ramp east to the reserve.
@@ -226,13 +226,14 @@ function pay(s:State,c:Bag):boolean{
   return true;
 }
 export {costText};
+function usesPick(s:State,n:Node):boolean{return n.kind==='pierre'&&s.atelier?.pic===true;}
 export function gather(s:State):Result{
   if(atSea(s))return refused('Il faut être à terre pour récolter.');
   const n=reach(s);
   if(!n)return refused('Approche une branche, un amas de pierre ou une touffe de fibres.');
   const staminaCost=n.kind==='bois'&&s.axe?7:4;
   if(s.player.stamina<staminaCost)return refused('Reprends ton souffle.');
-  const amount=Math.min(n.left,n.kind==='bois'&&s.axe?3:n.kind==='pierre'&&s.atelier?.pic?3:1);
+  const amount=Math.min(n.left,n.kind==='bois'&&s.axe?3:usesPick(s,n)?3:1);
   if(s.bag[n.kind]+amount>MATERIAL_LIMIT)return refused('Le sac ne peut pas prendre cette récolte.');
   s.player.stamina-=staminaCost;
   n.left-=amount;s.bag[n.kind]+=amount;
@@ -742,7 +743,7 @@ export function footInteraction(s:State):FootInteraction{
   if(!n)return {kind:'none',label:'Agir',hint:'Explore le littoral et les sous-bois.'};
   const [label,hint]=({
     bois:s.axe?['Couper','Couper le bois']:['Ramasser','Ramasser du bois'],
-    pierre:['Ramasser','Ramasser des pierres'],fibre:['Cueillir','Cueillir des fibres'],baies:['Cueillir','Cueillir des baies'],
+    pierre:usesPick(s,n)?['Miner','Miner la pierre']:['Ramasser','Ramasser des pierres'],fibre:['Cueillir','Cueillir des fibres'],baies:['Cueillir','Cueillir des baies'],
   })[n.kind];
   return {kind:'gather',label,hint};
 }

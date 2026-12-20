@@ -262,7 +262,7 @@ function action(){
     choices.hidden=false;lockControls();choices.querySelector('button')?.focus();return;
   }
   if(r.ok&&!sailed&&!atSea(s)){
-    if(node&&node.left!==stock)scene.gesture(s,harvestGesture(node,s.axe),node,node.id);
+    if(node&&node.left!==stock)scene.gesture(s,harvestGesture(node,s.axe,s.atelier?.pic),node,node.id);
     else if(cargo!==s.cargo)scene.gesture(s,'pickup',s.rack);
     else scene.gesture(s,'use',s.ruins);
   }

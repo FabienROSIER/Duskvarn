@@ -1,10 +1,11 @@
 import type {Node,P} from './world.ts';
 
-const durations={punch:.43,slash:.54,chop:.69,pickup:.74,pluck:.60,use:.54,build:.68,craft:.86,eat:.84};
+const durations={punch:.43,slash:.54,chop:.69,mine:.74,pickup:.74,pluck:.60,use:.54,build:.68,craft:.86,eat:.84};
 export type Gesture=keyof typeof durations;
 export type Action={kind:Gesture;target?:P;node?:string;start:number};
 
-export function harvestGesture(node:Node,armed:boolean):Gesture{
+export function harvestGesture(node:Node,armed:boolean,pic=false):Gesture{
+  if(node.kind==='pierre'&&pic)return 'mine';
   if(node.kind==='bois'&&node.max>=5)return armed?'chop':'pluck';
   return node.kind==='fibre'||node.kind==='baies'?'pluck':'pickup';
 }
@@ -40,6 +41,14 @@ export function actionPose(action:Action,now:number,reduced=false){
       left=-.94*wind+.42*hit;other=-.63*weight;
       break;
     }
+    case 'mine':{
+      twist=-.48*wind+.30*hit;roll=.08*wind-.10*hit;
+      drop=.06*wind+.30*hit;lean=-.10*wind+.68*hit;
+      right=-2.56*wind-(reduced?1.86:1.42)*hit;elbow=-.73*wind-.12*hit;
+      wrist=-.06*wind+(reduced?1.4:.60)*hit;spread=reduced?-.55*weight:.30*wind+.16*hit;
+      left=-.72*wind+.21*hit;other=-.53*weight;
+      break;
+    }
     case 'pickup':
     case 'pluck':{
       const low=kind==='pickup';
@@ -67,7 +76,7 @@ export function actionPose(action:Action,now:number,reduced=false){
       right=-1.82*reach;left=kind==='build'?-1.69*reach:.32*reach;
       twist=kind==='use' ? .42*reach:0;elbow=-.63*wind;
   }
-  return {kind,target,node,t,weight,grip:kind==='chop'||kind==='slash'?1.06*wind+1.00*hit:0,lean,twist,drop,roll,right,left,elbow,other,wrist,spread,
+  return {kind,target,node,t,weight,grip:kind==='mine'?(reduced?-.9*weight:.93*wind+.86*hit):kind==='chop'||kind==='slash'?1.06*wind+1.00*hit:0,lean,twist,drop,roll,right,left,elbow,other,wrist,spread,
     face:reduced?0:ease(0,.28,t)*(1-ease(.68,1,t)),
     showAxe:kind==='chop'||kind==='slash'};
 }
