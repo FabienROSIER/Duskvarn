@@ -274,7 +274,8 @@ export function worldCableStatus(s:State):WorldCableStatus{
   const station=canHandleCable(s)?
     dist(s.player,route.source)<=CABLE_STATION_RANGE?'source':dist(s.player,route.receiver)<=CABLE_STATION_RANGE?'receiver':null:null;
   const actions:CableAction['kind'][]=[];
-  let message=ledger?cableStatus(route,ledger):'La réserve n’est pas raccordée à ce câble.';
+  let message=ledger?(cable.phase==='aReparer'?'Bac hors service · départ près de la réserve haute.':cableStatus(route,ledger)):
+    'La réserve n’est pas raccordée à ce câble.';
   let maxDispatch=0;
   const braked=(cable.phase==='descente'||cable.phase==='retour')&&cable.braked;
   if(ledger&&station==='source'&&cable.phase==='aReparer'&&(ledger.reserveLeft>0||heldCounterweight(s))){
@@ -298,7 +299,7 @@ export function worldCableStatus(s:State):WorldCableStatus{
   return {...stock,phase:cable.phase,installed:cable.phase!=='aReparer',station,actions,message,braked,maxDispatch};
 }
 
-/** Follow the unfinished cable task, without replacing the available quay actions. */
+/** Follow committed transport; otherwise describe only an opportunity actually within reach. */
 export function worldCableGuidance(s:State):{target:P;reach:number;label:string;objective:string}|null{
   if(!canHandleCable(s))return null;
   const route=worldCableRoute(s),reserve=cableReserve(s,route),cable=activeCable(s);
@@ -307,30 +308,21 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
   const heavy=s.carrelet?.state;
   if(heavy){
     const site=counterweightSite(s);
-    if(heldCounterweight(s)&&site&&dist(s.player,worldP(s,site.lever))>CARRELET_REACH)
-      return carriedCarreletCap(s,site);
+    if(heldCounterweight(s)&&site)return carriedCarreletCap(s,site);
     if(heavy.block.place==='descending'||heavy.block.place==='received')
       return {...receiver,label:'Réception du contrepoids',objective:heavy.block.place==='received'?'Carrelet · récupère le contrepoids au quai':'Carrelet · le contrepoids descend'};
     if(heldCounterweight(s))return null;
   }
   if(!cable){
-    if(reserve.left!==reserve.max){
-      // An unfinished manual harvest is only a local option, never a request to come back.
-      if(reserve.left<=0||reach(s)!==reserve)return null;
-      const count=reserve.left===1?'1 pierre restante':reserve.left+' pierres restantes';
-      return {target:reserve,reach:HARVEST_RANGE,label:usesPick(s,reserve)?'Miner encore':'Ramasser encore',objective:count+' · retour possible'};
-    }
-    const plateau=s.shoal.plateau;
-    // The west landing leads onto the sheltered cut before the ramp east to the reserve.
-    // Once the reserve is known, do not insert this first-approach waypoint again.
-    const approachesFromWest=!s.shoalReserveSeen&&s.player.x<plateau.x-plateau.halfWidth;
-    return {target:approachesFromWest?plateau:route.source,reach:CABLE_STATION_RANGE,
-      label:approachesFromWest?'Plateau sous le vent':'Réserve haute',objective:'Goulet noir · explore le plateau et la réserve'};
+    // Leave the island open until the player reaches the actual harvest range.
+    if(reserve.left<=0||reach(s)!==reserve)return null;
+    const full=reserve.left===reserve.max;
+    const count=reserve.left===1?'1 pierre restante':reserve.left+' pierres restantes';
+    return {target:reserve,reach:HARVEST_RANGE,label:full?'Réserve haute':usesPick(s,reserve)?'Miner encore':'Ramasser encore',
+      objective:full?'Réserve haute · basalte disponible':count};
   }
   if(cable.phase==='pret'&&reserve.left>0&&dist(s.player,route.source)<=CABLE_STATION_RANGE)
-    return {target:route.source,reach:CABLE_STATION_RANGE,label:'Départ du bac',objective:'Envoie le basalte au ponton ou ramasse-le ici'};
-  if(cable.phase==='pret'&&reserve.left===reserve.max)
-    return {...receiver,label:'Manivelle',objective:'Goulet noir · rejoins la manivelle à la cale'};
+    return {target:route.source,reach:CABLE_STATION_RANGE,label:'Départ du bac',objective:'Bac prêt · basalte disponible'};
   if(cable.phase==='descente')
     return {...receiver,label:cable.braked?'Manivelle':'Réception du bac',
       objective:cable.braked?'Goulet noir · desserre le frein':'Goulet noir · le bac descend'};
@@ -1111,8 +1103,7 @@ function axeObjective(s:State){
 }
 export function objective(s:State){
   if(atSea(s))return 'En mer · '+(s.passage==='large'?'passe du large':'chenal sous le vent');
-  if(s.region==='shoal')return worldCableGuidance(s)?.objective??(s.shoal.reserve.left===s.shoal.reserve.max?
-    'Goulet noir · explore le plateau et la réserve':'Goulet noir · la cale ouest permet de rentrer');
+  if(s.region==='shoal')return worldCableGuidance(s)?.objective??'Goulet noir · exploration libre';
   if(navigationUnlocked(s)&&s.cargo!=='livre'){
     if(!s.shoalVisited)return 'Canot au quai · cap sur le basalte du Goulet';
     // Offer a real use for today's haul, without requiring the cable or a second trip.

@@ -44,7 +44,7 @@ test('quatre vraies récoltes : plus de réparation à vide à la réserve ni à
     expect(mined.bag.pierre).toBe(4);expect(mined.shoal.nodes[0].left).toBe(0);
     expect(mined.shoalReserveSeen).toBe(true);expect(mined.cable).toBeUndefined();
 
-    await expect(p.locator('#objective')).toContainText('la cale ouest permet de rentrer');
+    await expect(p.locator('#objective')).toHaveText('Goulet noir · exploration libre');
     await capture(info.outputPath('00-reserve-vide.png'));
     await expect(p.locator('#cable-panel')).toBeHidden({timeout:2600});
 
@@ -78,7 +78,7 @@ for(const count of [0,1,4])test('reprise sans indicateur de découverte : '+coun
     if(count===0)await expect(p.locator('#cable-panel')).toBeHidden({timeout:2500});
     else{
       await expect(p.locator('#cable-panel')).toBeVisible();
-      await expect(p.locator('#cable-status')).toContainText('Remets le câble');
+      await expect(p.locator('#cable-status')).toHaveText('Bac hors service · départ près de la réserve haute.');
     }
     const beforeMap=restore(await read())!;
     expect(beforeMap.shoal.nodes[0].left).toBe(count);

@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.90 · Le Goulet à ton rythme
+
+- À l’arrivée comme après la pêche, le jeu ne fixe plus la réserve de basalte comme destination. Le plateau, le vestige et le retour restent accessibles sans récolter.
+- La cale nomme le geste de retour. Le guidage reste prioritaire pour un repli au chaud ou une charge déjà engagée ; les gestes de récolte restent lisibles à portée.
+- La stèle et les conditions du premier départ ne changent pas. Les parcours comparés réécrivent les mêmes octets de sauvegarde.
+
 ## 0.1.89 · Le contrepoids du filet
 
 - Au premier soulèvement, un seul avis indique à quoi sert le bloc et comment l’acheminer. Il propose le câble seulement si le bac est libre et qu’une corde est disponible. La carte, les coûts et les sauvegardes ne changent pas.

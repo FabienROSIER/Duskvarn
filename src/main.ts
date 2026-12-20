@@ -453,6 +453,8 @@ function hud(){
   const site=mode?getPlace():null;
   const check=mode&&site&&canPlace(s,mode,site,angle,allowCrate);
   let description=mode?'':foot?.hint??context(s);
+  if(s.region==='shoal'&&foot?.kind==='none'&&description==='Explore le littoral et les sous-bois.')
+    description=underLee(s)?'Plateau sous le vent':'À pied sur le Goulet';
   if(foot?.kind==='boat'&&(s.player.temp>35||(cover.covered&&cover.fire))){
     if(shelterAdvice==='prepare')description='Toit + feu pour le retour ?';
     else if(shelterAdvice==='prepared')description='Repli prêt pour le retour.';
@@ -517,8 +519,8 @@ function hud(){
         direct(voyage.target,tip+targetLabel+' · ',2);
       }
       else objectivePoint=voyage.target;
-    }else if(voyage.action==='none'){
-      const waiting=s.region==='home'&&(s.cargo==='livre'||s.cargo==='enRoute');
+    }else if(s.region==='home'&&voyage.action==='none'){
+      const waiting=s.cargo==='livre'||s.cargo==='enRoute';
       direct(waiting?s.rack:voyage.target,description+(waiting?' · Treuil : ':' · Canot : '),waiting?4.4:2.8);
     }
   }else if(s.dawn&&!s.visits.ruins&&!mode&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);

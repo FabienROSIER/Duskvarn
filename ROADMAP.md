@@ -2,6 +2,12 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Candidat privé · explorer sans flèche imposée
+
+- Au Goulet, ne pas guider vers un chantier choisi par le jeu. Indiquer le retour à la cale, le vestige lorsqu’il est réellement à portée, les ressources proches et les manipulations déjà engagées. En cas de froid dangereux, le repli accessible prime toujours. Les premiers départs, la carte et les carnets historiques sont inchangés.
+- Vérifié en tactile émulé : retour volontaire sans basalte, poisson après une vraie installation et visite du vestige sans réserve. Quatre parcours témoins sauvegardent exactement les mêmes octets ; trois carnets historiques réexportés à l’identique.
+- À améliorer séparément : tester en campagne un départ sans stèle et la reprise de son carnet sur deux onglets. Deux ordres (jardin puis mer, mer puis jardin) sont joués en prototype privé, pas dans la version distribuée. Ne pas traiter un carnet illisible comme libre. Le Bois des Échos reste une exploration optionnelle en prototype, pas une étape imposée.
+
 ## Candidat privé · découvrir le carrelet
 
 - Au premier soulèvement réussi, le message existant explique que le bloc sert au filet. Il présente le bac seulement s’il est libre en haut et qu’une corde est disponible ; sinon le portage reste l’option immédiate. Pas d’annonce persistante ni de changement des portées, du cap, des commandes, du rendu ou des stocks. Le froid urgent et l’alerte de la Patelle restent prioritaires.

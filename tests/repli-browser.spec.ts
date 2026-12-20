@@ -1,7 +1,7 @@
 import {expect,test} from '@playwright/test';
 import {newWorld,place,serialize,step,warmth,worldHeight} from '../src/world.ts';
 
-test('le cap de repli guide sous un vrai toit, sans retirer le but de l’expédition',async({browser},info)=>{
+test('le cap de repli guide sous un vrai toit, sans rétablir un ordre de prospection',async({browser},info)=>{
   test.setTimeout(60_000);
   const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
   try {
@@ -28,7 +28,7 @@ test('le cap de repli guide sous un vrai toit, sans retirer le but de l’expéd
     await p.addInitScript(raw=>{if(!localStorage.getItem('duskvarn-v1-1'))localStorage.setItem('duskvarn-v1-1',raw);},serialize(s));
     await p.goto('/');await p.locator('#continue').tap();
     const hint=p.locator('#hint'),objective=p.locator('#objective');
-    await expect(objective).toContainText('explore le plateau');
+    await expect(objective).toHaveText('Goulet noir · exploration libre');
     await expect(hint).toContainText('Froid : halte sous toit · 7 m');
     await expect(hint.getByRole('img',{name:axis!.label,exact:true})).toBeVisible();
     await expect(p.locator('#time')).toContainText('Pluie');
@@ -37,8 +37,8 @@ test('le cap de repli guide sous un vrai toit, sans retirer le but de l’expéd
     try { await expect(p.locator('#vitals')).toContainText('À couvert',{timeout:10_000}); }
     finally { await p.keyboard.up(axis!.key); }
     await expect(hint).not.toContainText('Froid : halte sous toit');
-    await expect(hint).toContainText('Réserve haute');
-    await expect(objective).toContainText('explore le plateau');
+    await expect(hint.locator('svg')).toHaveCount(0);
+    await expect(objective).toHaveText('Goulet noir · exploration libre');
     await expect(p.locator('#watch')).toHaveAccessibleName('Attendre la fin de la pluie');
     await p.screenshot({path:info.outputPath('02-abri-et-suite.png')});
     expect(errors).toEqual([]);
