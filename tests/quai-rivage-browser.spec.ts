@@ -53,11 +53,16 @@ test('en portrait le secours garde les ancrages et permet un vrai aller-retour d
     await expect.poll(()=>requests).toBe(1);
     await expect(canvas).toHaveAttribute('data-quai-rivage','secours');
     await expect(canvas).toHaveAttribute('data-rivage','blender');
-    await expect(p.locator('#hint')).toContainText('Embarquer');
+    // La bulle conseille le repli ; le bouton indique toujours l’embarquement.
+    await expect(p.locator('#gather > span')).toHaveText('Embarquer');
+    await expect(p.locator('#gather')).toHaveAccessibleName('Embarquer vers l’autre rive');
+    await expect(p.locator('#voyage-info')).toHaveText('Sans pluie · large conseillé');
     await p.locator('#gather').tap();
     const aboard=await read(p);
     expect(atSea(aboard)).toBe(true);
     expect(dist(boatPose(aboard),initial.chart.docks.home.berth)).toBeLessThan(1e-6);
+    await expect(p.locator('#route-picks')).toBeHidden();
+    await expect(p.locator('#voyage-info')).toContainText('Large ·');
     await expect(p.locator('#gather')).toHaveAccessibleName('Revenir au quai');
     await p.locator('#gather').tap();
     const landed=await read(p);
