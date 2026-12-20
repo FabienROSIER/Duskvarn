@@ -78,7 +78,7 @@ export function cableStatus(route: CableRoute, ledger: CableLedger): string {
   if (ledger.reserveId !== route.reserveId) return 'La réserve n’est pas raccordée à ce câble.';
   const { cable: c, reserveLeft } = ledger;
   if (traveling(c) && c.braked) return c.phase === 'descente'
-    ? `Bac au frein : ${stones(c.load)} à bord.` : 'Bac vide au frein sur le retour.';
+    ? `Bac au frein : ${stones(c.load)} à bord.` : 'Bac vide au frein. Desserre-le à la cale pour le faire remonter.';
   switch (c.phase) {
     case 'aReparer': return 'Remets le câble en service à la réserve haute.';
     case 'pret': return reserveLeft > 0 ? `Bac en haut · ${stones(reserveLeft)} dans la réserve.` : 'Bac en haut · réserve épuisée.';
@@ -121,7 +121,10 @@ export function operateCable(route: CableRoute, current: CableLedger, operator: 
   if (!traveling(cable)) return refuse(cableStatus(route, ledger));
   const braked = action.kind === 'brake';
   if (cable.braked === braked) return refuse(braked ? 'Le frein est déjà serré.' : 'Le bac roule déjà.');
-  return finish(braked ? 'Frein serré. La charge ne bouge plus.' : 'Frein desserré. Le bac reprend au même endroit.', { ...cable, braked });
+  const message = braked
+    ? cable.phase === 'retour' ? 'Frein serré. Le bac vide s’arrête.' : 'Frein serré. La charge ne bouge plus.'
+    : 'Frein desserré. Le bac reprend au même endroit.';
+  return finish(message, { ...cable, braked });
 }
 
 /** Advance only on executed simulation ticks; no elapsed wall-clock time, resource effect, or implicit restart. */

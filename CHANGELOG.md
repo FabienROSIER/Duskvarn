@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.50 · Le bac au frein
+- Au Goulet, si le bac vide est freiné pendant sa remontée et qu’il reste du basalte à descendre, le cap indique la cale où relâcher le frein. Pas de détour proposé si le câble fonctionne ou si la réserve est épuisée.
+
 ## 0.1.49 · Les relais des deux rives
 - Après le premier débarquement, la carte de l’archipel indique quels foyers sont à l’abri et ce que contient chaque casier. Prépare le chargement avant d’embarquer : le stock se retire sur sa rive, sans transfert à distance.
 

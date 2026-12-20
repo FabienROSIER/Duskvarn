@@ -42,6 +42,16 @@ test('le bac suit le stock réel : frein, reprise et un seul retrait au quai',as
   await expect(status).toContainText('remonte à vide');
   await expect(p.locator('#cable-collect')).toBeHidden();
   await expect.poll(async()=>{const x=await read();return [x.reserve,x.enTrajet,x.auQuai,x.dansSac];}).toEqual([3,0,0,1]);
+  await p.locator('#cable-brake').tap();
+  await expect(status).toContainText('au frein');
+  await expect(status).toContainText(/desserre/i);
+  await expect(p.locator('#notice')).toContainText('Le bac vide s’arrête.');
+  await expect(p.locator('#objective')).toContainText('desserre le frein à la cale');
+  await expect(p.locator('#cable-resume')).toBeInViewport({ratio:1});
+  await p.screenshot({path:info.outputPath('bac-retour-arrete-320.png')});
+  await p.locator('#cable-resume').tap();
+  await expect(p.locator('#objective')).toContainText('rentrer');
+  await expect(p.locator('#cable-one')).toBeVisible({timeout:26000});
   expect(errors).toEqual([]);
   await c.close();
 });

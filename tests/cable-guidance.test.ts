@@ -68,3 +68,41 @@ test('le plateau indique un premier chemin de terre bien orienté sur 32 graines
     assert.equal(s.shoal.reserve.left,4);
   }
 });
+
+test('un bac vide arrêté au retour indique le frein à la cale si la réserve peut encore servir',()=>{
+  const s=onShoal(),route=worldCableRoute(s);
+  Object.assign(s.player,route.source);
+  assert.equal(useCable(s,{kind:'rig'}).ok,true);
+  Object.assign(s.player,route.receiver);
+  assert.equal(useCable(s,{kind:'dispatch',amount:1}).ok,true);
+  for(let i=0;i<Math.ceil((route.downSeconds+.1)/.05);i++)step(s,.05,{x:0,z:0});
+  assert.equal(useCable(s,{kind:'collect'}).ok,true);
+  assert.equal(worldCableGuidance(s),null);
+  const stopped=useCable(s,{kind:'brake'});
+  assert.equal(stopped.ok,true);
+  assert.match(stopped.why,/bac vide/i);
+  assert.match(worldCableStatus(s).message,/au frein.*desserre/i);
+  assert.deepEqual(worldCableStatus(s).actions,['resume']);
+  Object.assign(s.player,s.shoal.plateau);
+  assert.deepEqual(worldCableGuidance(s)?.target,route.receiver);
+  assert.match(objective(s),/desserre le frein à la cale/i);
+  assert.deepEqual(worldCableStatus(s).actions,[]);
+  Object.assign(s.player,route.receiver);
+  assert.equal(useCable(s,{kind:'resume'}).ok,true);
+  assert.equal(worldCableGuidance(s),null);
+  assert.match(objective(s),/rentrer/i);
+});
+
+test('après la dernière charge, le frein du bac vide ne crée pas une fausse tâche',()=>{
+  const s=onShoal(),route=worldCableRoute(s);
+  Object.assign(s.player,route.source);
+  assert.equal(useCable(s,{kind:'rig'}).ok,true);
+  Object.assign(s.player,route.receiver);
+  assert.equal(useCable(s,{kind:'dispatch',amount:route.reserveMax}).ok,true);
+  for(let i=0;i<Math.ceil((route.downSeconds+.1)/.05);i++)step(s,.05,{x:0,z:0});
+  assert.equal(useCable(s,{kind:'collect'}).ok,true);
+  assert.equal(useCable(s,{kind:'brake'}).ok,true);
+  assert.equal(worldCableStatus(s).reserve,0);
+  assert.equal(worldCableGuidance(s),null);
+  assert.match(objective(s),/rentrer/i);
+});
