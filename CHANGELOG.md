@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.74 · Le repli avant le treuil
+- Sous le premier orage, le froid est prioritaire : le jeu n’indique plus une direction opposée au repli. La carte ne révèle pas l’abri avant sa découverte. Quand le joueur se réchauffe, le cap du treuil revient.
+
 ## 0.1.73 · Miner avec le pic
 - Le pic apparaît dans la main au moment de miner, avec un geste distinct de la hache et le bouton « Miner ». Sans pic, le ramassage ne change pas. Si le modèle ne charge pas, la récolte fonctionne toujours.
 

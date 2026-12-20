@@ -1,0 +1,100 @@
+import {expect,test,type BrowserContext,type TestInfo} from '@playwright/test';
+import {writeFile} from 'node:fs/promises';
+import {dist,newWorld,restore,serialize,warmth,type State} from '../src/world.ts';
+
+import {waitInPlace} from './stationary-clock.ts';
+
+const key='duskvarn-v1-1',screen={viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:'reduce'} as const;
+
+async function play(c:BrowserContext,s:State,info:TestInfo){
+  const p=await c.newPage(),input=await c.newCDPSession(p);
+  const base=new Date('2026-12-20T05:30:00Z');
+  await p.clock.install({time:base});await p.clock.pauseAt(new Date(base.getTime()+1000));
+  await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+  await p.goto('/');
+  const tap=async(sel:string,dx=0,dz=0,dur=0)=>{
+    const b=(await p.locator(sel).boundingBox())!;
+    await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2+dx,y:b.y+b.height/2+dz}]});
+    if(dur)await p.clock.runFor(dur);
+    await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.clock.runFor(120);
+  };
+  const save=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
+  const snap=async()=>{await tap('#pause');const n=await save();await tap('#resume');return n;};
+  const toward=async(from:{x:number;z:number},goal:{x:number;z:number},metres:number)=>{
+    const L=dist(from,goal);
+    await tap('#joystick',(goal.x-from.x)/L*29,(goal.z-from.z)/L*29,Math.round(metres/4.7*1000));
+    return snap();
+  };
+  const photo=async(name:string)=>{
+    const {data}=await input.send('Page.captureScreenshot',{format:'png'});
+    await writeFile(info.outputPath(name+'.png'),Buffer.from(data,'base64'));
+  };
+  await tap('#continue');
+  return {p,tap,snap,toward,photo};
+}
+function anchor(wet:boolean){
+  const s=newWorld(42);s.t=wet?657.8:547;s.axe=true;s.seen=['treuil'];
+  s.bag={bois:1,pierre:2,fibre:4,baies:0};
+  Object.assign(s.player,{x:5.35,z:13.45,a:-1.4565,temp:wet?33:81});
+  return s;
+}
+test('premier orage : le repli sans toile ne pointe pas vers le treuil en sens inverse',async({browser},info)=>{
+  test.setTimeout(75_000);
+  const c=await browser.newContext(screen);
+  try{
+    const starting=anchor(true),{p,tap,snap,toward,photo}=await play(c,starting,info);
+    const spot={x:starting.shelter.x,z:starting.shelter.z+2.25},hint=p.locator('#hint');
+    const before=await toward(starting.player,spot,1.43);
+    expect(before.seen).not.toContain('refuge');expect(before.choice).toBeNull();
+    expect(dist(before.player,before.shelter)).toBeGreaterThan(11);
+    await expect(hint).toContainText('Froid : cherche un abri et un feu');
+    await photo('01-froid-refuge-inconnu');
+    await expect(hint).not.toContainText('Treuil :',{timeout:2400});
+    await expect(hint.locator('.direction-mark')).toHaveCount(0);
+    await tap('#map-open');
+    await expect(p.locator('#map-svg [data-repere="refuge"]')).toHaveCount(0);
+    await tap('#map-close');
+    const near=await toward(before.player,spot,5.9);
+    expect(near.seen).toContain('refuge');expect(near.choice).toBeNull();
+    await expect(hint).toContainText('Froid : refuge sous roche');
+    await expect(hint.locator('.direction-mark')).toBeVisible();
+    await photo('02-cap-roche-decouverte');
+    const edge=await toward(near.player,spot,dist(near.player,spot)-.3);
+    const under=await toward(edge.player,starting.shelter,dist(edge.player,starting.shelter)-.7);
+    expect(under.choice).toBeNull();expect(warmth(under)).toEqual({covered:true,fire:false});
+    await waitInPlace(p,8000);
+    const warmed=await snap();expect(warmed.player.temp).toBeGreaterThan(40);
+    expect(warmed.t-under.t).toBeGreaterThan(7.95);
+    expect(warmed.t-under.t).toBeLessThan(8.35);
+    const out=await toward(warmed.player,spot,2);
+    expect(warmth(out).covered).toBe(false);expect(out.player.temp).toBeGreaterThan(35);
+    await expect(hint).not.toContainText('Froid :');
+    await expect(hint).toContainText('Treuil :');
+    await expect(hint.locator('.direction-mark')).toBeVisible();
+    await photo('03-retour-cap-apres-chaleur');
+  }finally{await c.close();}
+});
+test('dans le sec au même point, le cap du treuil guide toujours la voile',async({browser},info)=>{
+  const c=await browser.newContext(screen);
+  try{
+    const s=anchor(false),{p,toward,photo}=await play(c,s,info);
+    const at=await toward(s.player,{x:s.shelter.x,z:s.shelter.z+2.25},1.43);
+    expect(at.seen).not.toContain('refuge');expect(at.choice).toBeNull();
+    const hint=p.locator('#hint');
+    await expect(hint).toContainText('Treuil : 59 m');
+    await expect(hint.locator('.direction-mark')).toBeVisible();
+    await photo('01-meme-point-au-sec');
+  }finally{await c.close();}
+});
+test('après la vraie pose de toile, le toit garde son cap même à froid',async({browser},info)=>{
+  const c=await browser.newContext(screen);
+  try{
+    const s=anchor(true);Object.assign(s.player,s.rack,{temp:30});
+    const {p,tap,snap,photo}=await play(c,s,info);
+    await tap('#gather');await tap('[data-choice="toit"]');const chosen=await snap();
+    expect(chosen.choice).toBe('toit');expect(chosen.buildings.map(b=>b.kind)).toEqual(['toit']);
+    await expect(p.locator('#hint')).toContainText('Ton toit est prêt');
+    await expect(p.locator('#hint .direction-mark')).toBeVisible();
+    await photo('01-cap-du-vrai-toit');
+  }finally{await c.close();}
+});

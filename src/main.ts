@@ -449,6 +449,8 @@ function hud(){
     }
   }
   if(fireDetersEnemy)description='Le feu tient le Fend-Sel à distance.';
+  // During the first storm, a cold survivor looking for cover must not be sent back to the exposed winch.
+  const firstStormRetreat=!s.dawn&&s.region==='home'&&!voyage.atSea&&isWet(s.t)&&!cover.covered&&s.player.temp<=35;
   const cableGuide=mode?null:worldCableGuidance(s);
   if(localCargo)description=openCargoLabel;
   else if(cableGuide)direct(cableGuide.target,cableGuide.label+' · ',cableGuide.reach);
@@ -468,7 +470,7 @@ function hud(){
     }
   }else if(s.dawn&&!s.visits.ruins&&!mode&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
   // Pendant la première nuit, le cap principal est de tenir, pas de quitter le feu pour le treuil.
-  else if(s.axe&&!s.choice&&!mode&&(s.dawn||!isNight(s.t))&&dist(s.rack,s.player)>4.4)
+  else if(s.axe&&!s.choice&&!mode&&!firstStormRetreat&&(s.dawn||!isNight(s.t))&&dist(s.rack,s.player)>4.4)
     direct(s.rack,description+' · Treuil : ',4.4);
   else if(!mode&&!s.dawn&&s.region==='home'&&s.choice==='toit'&&dist(s.shelter,s.player)>2.45&&
     !s.buildings.some(b=>b.kind==='feu'))direct(s.shelter,'Ton toit est prêt · ',2.45);

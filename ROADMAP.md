@@ -4,6 +4,8 @@
 
 ## Fait et vérifié
 
+- Avant le choix de la toile : pendant le premier orage, une indication de repli ne contredit plus le cap du treuil. Même point joué au sec et sous la pluie, découverte réelle du refuge, retour du cap à la sortie après réchauffement et toit déjà engagé vérifiés en Chromium tactile. Aucune destination nouvelle ni aucun coût ajouté.
+
 - Pic : silhouette et atlas originaux Blender, 584 triangles, 46 Ko. Le geste et le mot « Miner » distinguent le travail au pic du ramassage. Captures Chromium de jour et de nuit, mouvement réduit et modèle indisponible ; cadence, stock et sauvegardes inchangés.
 
 - Trois carnets indépendants : un vrai export avancé du Goulet est importable dès l’accueil d’un navigateur vierge, dans un emplacement libre. Reprise, format rejeté, annulation et refus d’écriture contrôlés en Chromium tactile portrait et paysage ; à capacité pleine, les carnets existants, y compris un carnet illisible et un carnet au seul secours, sont restés intacts.
