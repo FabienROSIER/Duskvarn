@@ -2,8 +2,8 @@ import {legacyBuildingShore} from './rive-ouvrages.ts';
 import { generate,heightAt,radiusAt,WORLD_GENERATOR_VERSION } from './terrain.ts';
 import { shoalHeight,shoalLandmarks,shoalRadius,SHOAL_GENERATOR_VERSION,type ShoalLandmarks } from './shoal.ts';
 import { decodeNavigation,initialNavigation,islandCenters,launch,makeNavigationMap,navigationPose,
-  stepNavigation,tryDock,waterExposure,type Dock,type Helm,type IslandId,type NavigationMap,
-  type NavigationPorts,type NavigationState,type Weather } from './navigation.ts';
+  rivageGouletBuoys,rivageGouletLeg,rivageGouletLine,stepNavigation,tryDock,waterExposure,
+  type Dock,type Helm,type IslandId,type NavigationMap,type NavigationPorts,type NavigationState,type Passage,type Weather } from './navigation.ts';
 import { cablePose,cableStatus,cableStock,createCableRoute,initialCableState,operateCable,restoreCableLedger,stepCable,
   type CableAction,type CableLedger,type CableRoute,type CableState } from './cable.ts';
 import {createCounterweightSite,initialCounterweight,operateCounterweight,stepCounterweight,readCounterweight,
@@ -14,7 +14,7 @@ import {CREATURE_CLEARANCE,PLAYER_CLEARANCE,REFUGE,WALL,footprint as polygon,fra
 import {advancePatelle,createPatelleSite,hurtPatelle,initialPatelle,PATELLE_HP,PATELLE_TERRITORY,PATELLE_TRIGGER_RANGE,PATELLE_GUARD_HALF_ANGLE,type PatelleSite,type PatelleState} from './patelle.ts';
 import {courantCoupe} from './brise-vent.ts';
 export { heightAt,radiusAt };
-export type { CableAction,Helm,IslandId };
+export type { CableAction,Helm,IslandId,Passage };
 export type P={x:number,z:number};
 export type Resource='bois'|'pierre'|'fibre'|'baies';
 export type Node=P&{id:string,kind:Resource,left:number,max:number};
@@ -29,7 +29,6 @@ type Building=P&{id:string,kind:Build,a:number;crate?:Crate;roofPaid?:true;impro
 type Enemy=P&{a:number,phase:'traque'|'alerte'|'charge'|'fuite',hp:number,timer:number,spent:boolean,wallIntercepted?:true};
 type Result={ok:boolean,why:string};
 type Bag=Record<Resource,number>;
-export type Passage='large'|'chenal';
 export type VoyageStatus={
   unlocked:boolean;atSea:boolean;passage:Passage;target:P;targetKind:'quai'|'balise'|'mouillage';destination:IslandId;
   action:'embark'|'dock'|'return'|'slow'|'none';exposure:number;speed:number;
@@ -642,9 +641,10 @@ const chillAt=(s:State,p:P,weather:Weather)=>.2+waterExposure(s.chart,p,weather)
 /** Indicative unbounded loss along the buoy line, holding the current weather and a steady oar. */
 export function passagePreview(s:State){
   const weather=seaWeather(s.t);
-  const {home,shoal}=s.chart.docks;
+  // Les deux cales affichent la même estimation, intégrée dans l'ordre historique.
+  const leg=rivageGouletLeg('home');
   const estimate=(passage:Passage)=>{
-    const points=[home.berth,...s.chart.routes[passage],shoal.berth];
+    const points=rivageGouletLine(s.chart,leg,passage);
     let distance=0,cooling=0;
     for(let i=1;i<points.length;i++){
       const a=points[i-1],b=points[i],length=dist(a,b),samples=Math.max(1,Math.ceil(length/2));
@@ -668,19 +668,19 @@ export function choosePassage(s:State,passage:Passage):Result{
   return accepted(passage==='large'?'Passe du large : plus courte, aux embruns.':'Chenal sous le vent : un détour à l’abri du récif.');
 }
 
-/** Guidance only. The order of route marks reverses from the second island. */
+/** En mer l'origine reste le dernier quai, pas le rivage le plus proche. */
+export const currentRivageGouletLeg=(s:State)=>rivageGouletLeg(s.nav.mode==='sailing'?s.nav.lastDock:s.region);
+
+/** Guidage seulement : cette lecture ne pilote pas le canot ni l'accostage. */
 export function voyageStatus(s:State):VoyageStatus{
-  const sea=atSea(s), from=s.nav.mode==='sailing'?s.nav.lastDock:s.region;
-  const destination:IslandId=from==='home'?'shoal':'home';
-  const marks=s.chart.routes[s.passage];
-  const buoys=from==='home'?[...marks]:[...marks].reverse();
+  const sea=atSea(s),leg=currentRivageGouletLeg(s),{origin,destination,sign}=leg;
   const forward=(p:P)=>p.x*s.chart.forward.x+p.z*s.chart.forward.z;
-  const nextBuoy=sea?buoys.find(p=>(forward(p)-forward(s.player))*(from==='home'?1:-1)>1.5):undefined;
+  const nextBuoy=sea?rivageGouletBuoys(s.chart,leg,s.passage).find(p=>(forward(p)-forward(s.player))*sign>1.5):undefined;
   const target=sea?(nextBuoy??s.chart.docks[destination].berth):s.chart.docks[s.region].land;
   const targetKind=!sea?'quai':nextBuoy?'balise':'mouillage';
   const docking=sea?tryDock(s.chart,sailingPorts(s),s.nav):null;
   const action=!sea?(nearCale(s)&&navigationUnlocked(s)?'embark':'none')
-    : docking?.ok?(docking.dock.island===from?'return':'dock')
+    : docking?.ok?(docking.dock.island===origin?'return':'dock')
     : docking?.reason==='too-fast'&&dist(s.player,s.chart.docks[destination].berth)<3?'slow':'none';
   return {unlocked:navigationUnlocked(s),atSea:sea,passage:s.passage,target,targetKind,destination,action,
     exposure:sea?waterExposure(s.chart,s.player,seaWeather(s.t)):0,speed:boatPose(s).speed};

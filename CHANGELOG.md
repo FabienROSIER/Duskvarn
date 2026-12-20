@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.88 · Un cap commun
+
+- Le comparateur, le guidage et l’atlas partagent la définition du trajet Rivage–Goulet dans les deux sens. Aucun changement de route, de coût ni de sauvegarde.
+
 ## 0.1.87 · Les ouvrages des deux rives
 
 - La simulation et le carnet utilisent la même règle pour rattacher un ouvrage à sa rive. Les anciennes constructions, les trajets et le format des sauvegardes ne changent pas. Trois carnets historiques sont rejoués dans les tests.
