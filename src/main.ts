@@ -44,8 +44,9 @@ const cableAll=$<HTMLButtonElement>('cable-all');
 type CableControl=Parameters<typeof useCable>[1]['kind'];
 function drawCablePanel(){
   const controls=!blocked()&&!mode?worldCableStatus(s):null;
-  cablePanel.hidden=!controls?.station;
-  if(!controls?.station)return;
+  const pointlessRepair=controls?.station==='receiver'&&!controls.installed&&controls.reserve===0;
+  cablePanel.hidden=!controls?.station||pointlessRepair;
+  if(!controls?.station||pointlessRepair)return;
   const message=controls.message;
   if(cableStatusLabel.textContent!==message)cableStatusLabel.textContent=message;
   const allText='Envoyer tout ('+controls.maxDispatch+')';

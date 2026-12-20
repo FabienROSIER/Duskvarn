@@ -1,0 +1,107 @@
+import {expect,test,type BrowserContext} from '@playwright/test';
+import {writeFile} from 'node:fs/promises';
+import {gather,newWorld,restore,serialize,useCable,worldCableRoute,worldCableStatus} from '../src/world.ts';
+const key='duskvarn-v1-1';
+const portrait={viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:'reduce'} as const;
+
+function shore(){
+  const s=newWorld(233);
+  Object.assign(s,{t:1040,region:'shoal',axe:true,dawn:true,shoalVisited:true,nav:{version:1,dock:'shoal',mode:'moored'}});
+  s.visits.ruins=true;
+  return s;
+}
+async function boot(c:BrowserContext,source:string){
+  const p=await c.newPage(),clock=new Date('2026-12-20T01:51:00Z');
+  await p.clock.install({time:clock});await p.clock.pauseAt(new Date(clock.getTime()+1000));
+  await p.addInitScript(({key,source})=>{if(!localStorage.getItem(key))localStorage.setItem(key,source);},{key,source});
+  await p.goto('/');
+  const input=await c.newCDPSession(p);
+  const touch=async(x:number,y:number)=>input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  const release=async()=>input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const tap=async(sel:string)=>{
+    const b=(await p.locator(sel).boundingBox())!;
+    await touch(b.x+b.width/2,b.y+b.height/2);await release();
+  };
+  const raw=()=>p.evaluate(k=>localStorage.getItem(k)!,key);
+  const capture=async(path:string)=>{const {data}=await input.send('Page.captureScreenshot',{format:'png'});await writeFile(path,Buffer.from(data,'base64'));};
+  await tap('#continue');await p.clock.runFor(190);
+  return {p,touch,release,tap,raw,capture};
+}
+
+test('quatre vraies récoltes, retour à la cale : aucun rappel de réparation à vide',async({browser},info)=>{
+  test.setTimeout(75_000);
+  const c=await browser.newContext(portrait);
+  try{
+    const s=shore();
+    Object.assign(s.player,{x:167.29400000000624,z:6.171548408865929,a:Math.PI/2});
+    const {p,touch,release,tap,raw,capture}=await boot(c,serialize(s));
+    await expect(p.locator('#gather span')).toHaveText('Ramasser');
+    for(let i=0;i<4;i++){await tap('#gather');await p.clock.runFor(190);}
+    const mined=restore(await raw())!;
+    expect(mined.bag.pierre).toBe(4);expect(mined.shoal.nodes[0].left).toBe(0);
+    expect(mined.shoalReserveSeen).toBe(true);expect(mined.cable).toBeUndefined();
+
+    const stick=(await p.locator('#joystick').boundingBox())!;
+    await touch(stick.x+stick.width/2-29,stick.y+stick.height/2);await p.clock.runFor(7250);await release();
+    await p.clock.runFor(170);
+    await expect(p.locator('#gather span')).toHaveText('Rembarquer');
+    await capture(info.outputPath('01-cale-vide.png'));
+    await expect(p.locator('#cable-panel')).toBeHidden({timeout:2600});
+
+    await tap('#pause');
+    const before=await raw(),paused=restore(before)!;
+    expect(worldCableStatus(paused)).toMatchObject({station:'receiver',reserve:0,installed:false});
+    await p.reload();expect(await raw()).toBe(before);
+    await tap('#continue');await p.clock.runFor(190);
+    await expect(p.locator('#cable-panel')).toBeHidden();
+    await expect(p.locator('#gather span')).toHaveText('Rembarquer');
+  }finally{await c.close();}
+});
+
+for(const count of [0,1,4])test('reprise sans indicateur de découverte : '+count+' pierre(s) à la réserve',async({browser})=>{
+  const c=await browser.newContext(portrait);
+  try{
+    const s=shore();Object.assign(s.player,s.shoal.reserve);
+    for(let i=0;i<4-count;i++)expect(gather(s).ok).toBe(true);
+    Object.assign(s.player,s.chart.docks.shoal.land);
+    // Carnet v2 ancien : le vrai delta peut exister sans l’indicateur de découverte ajouté plus tard.
+    const raw=serialize(s);
+    expect(JSON.parse(raw).voyage.reserveSeen).toBeUndefined();
+    const {p,tap,raw:read}=await boot(c,raw);
+    if(count===0)await expect(p.locator('#cable-panel')).toBeHidden({timeout:2500});
+    else{
+      await expect(p.locator('#cable-panel')).toBeVisible();
+      await expect(p.locator('#cable-status')).toContainText('Remets le câble');
+    }
+    const beforeMap=restore(await read())!;
+    expect(beforeMap.shoal.nodes[0].left).toBe(count);
+    expect(beforeMap.shoalReserveSeen).toBeUndefined();
+    if(count===4){
+      await tap('#map-open');
+      await expect(p.locator('#map-svg')).toHaveAttribute('data-view','shoal');
+      await expect(p.locator('#map-svg [data-repere="basalte"]')).toHaveCount(0);
+      expect(restore(await read())!.shoalReserveSeen).toBeUndefined();
+    }
+  }finally{await c.close();}
+});
+
+test('la réserve peut être à zéro et le bac chargé reste manœuvrable à la cale',async({browser})=>{
+  const c=await browser.newContext(portrait);
+  try{
+    const s=shore();Object.assign(s.player,worldCableRoute(s).source);
+    expect(useCable(s,{kind:'rig'}).ok).toBe(true);
+    Object.assign(s.player,s.chart.docks.shoal.land);
+    const {p,tap,raw}=await boot(c,serialize(s));
+    await expect(p.locator('#cable-all')).toBeVisible();
+    await tap('#cable-all');await p.clock.runFor(190);
+    const sent=restore(await raw())!;
+    expect(sent.shoal.nodes[0].left).toBe(0);
+    expect(sent.cable).toMatchObject({phase:'descente',load:4});
+    await expect(p.locator('#cable-panel')).toBeVisible();
+    await expect(p.locator('#cable-brake')).toBeVisible();
+    await expect(p.locator('#cable-status')).toContainText('descend avec 4 pierres');
+    await tap('#cable-brake');await p.clock.runFor(190);
+    await expect(p.locator('#cable-resume')).toBeVisible();
+    await expect(p.locator('#cable-status')).toContainText('4 pierres à bord');
+  }finally{await c.close();}
+});
