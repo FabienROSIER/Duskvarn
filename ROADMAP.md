@@ -4,6 +4,8 @@
 
 ## Fait et vérifié
 
+- Câble du Goulet : le rappel à l’embarquement compte uniquement la cargaison en trajet ou à quai, sans modifier le cap de repli ni empêcher le départ. Frein, reprise, retour, retrait unique et absence de doublon vérifiés en Chromium à 320 × 480 et 844 × 390.
+
 - Fabrication : le carnet relie une recette bloquée au casier proche qui contient tous ses ingrédients manquants. Pic et cape fabriqués depuis leur casier réel en Chromium tactile portrait et paysage ; rien n’est prélevé automatiquement ni proposé depuis un casier hors de portée.
 
 - Cape doublée : surpièce Blender et atlas original, 672 triangles et GLB de 26 Ko. Fabrication, cueillette, reprise, angle de caméra, mouvement réduit, canot nocturne et chargement retardé ou refusé rejoués dans Chromium. La protection thermique ne dépend pas du chargement. Pas de mesure sur téléphone physique.
