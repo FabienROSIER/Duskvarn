@@ -85,7 +85,7 @@
 
 - Au Goulet, une pose à la réception peut prendre les pierres manquantes directement dans le bac arrivé. Le carnet annonce la part dans l’aperçu ; annuler ne coûte rien. Le reliquat reste disponible au quai. La sélection de traversée s’efface pendant la pose puis retrouve son état sans changer la passe.
 
-- Casier de repli : un coffre par rive, 12 unités de bois, pierre et fibre. Les réserves restent sur place et survivent à la perte partielle du sac. Pose, secours en cas de GLB indisponible, dépôt, restauration et retrait testés dans Chromium tactile émulé. Branche de développement, non publiée.
+- Casier de repli : un coffre par rive, 12 unités de bois, pierre et fibre. Les réserves restent sur place et survivent à la perte partielle du sac. Pose, secours en cas de GLB indisponible, dépôt, restauration et retrait testés dans Chromium tactile émulé. Vérifié en ligne dans la 0.1.44.
 
 - Repli au Goulet : quand le froid menace, le cap secondaire indique une halte sous toit réellement construite et proche, puis reprend l’indication d’exploration une fois à couvert près du feu. Lot de développement, non publié.
 
@@ -95,7 +95,23 @@
 
 - Casier : récupération groupée en un geste, sans transfert entre rives ni modification du format de sauvegarde. Fait en local ; candidat à vérifier avant publication.
 
-- Carte d’archipel : comparaison des passes à terre ; une seule route suivie en mer ; tracés tirés des bouées, même estimation qu’à la cale. Travail en validation locale.
+- Carte d’archipel : comparaison des passes à terre ; une seule route suivie en mer ; tracés tirés des bouées, même estimation qu’à la cale. Validé en Chromium tactile portrait et paysage ; candidat 0.1.48.
+
+- Carnet de l’archipel : après un premier débarquement, les relais indiquent les foyers protégés et les stocks réels de chaque rive, sans transfert à distance ni nouvel état d’enregistrement.
+
+- Le câble du Goulet indique où débloquer le bac s’il est freiné au retour et qu’il reste du basalte. Quand il remonte seul ou que la réserve est vide, pas d’objectif supplémentaire.
+
+- Avant de tendre la toile, le choix du refuge indique si un foyer existe déjà dessous ou ce qu’il manque dans le sac pour en construire un. Gratuité de la toile et contenu du treuil inchangés.
+
+- La scierie peut lancer un débit avec le bois manquant d’un casier attenant. Le bouton annonce la quantité prise ; le reste reste rangé, les coûts et le temps du lot sont inchangés.
+
+- Face à une charge imminente, le HUD remplace la collecte par un repère de position si une palissade sépare réellement le joueur du Fend-Sel. L’interception reste confirmée seulement après la charge.
+
+- En construction tactile, un tap du décor vise la pose ; un balayage, un pincement ou le relâchement après annulation conserve la cible affichée. La marche à deux pouces et la caméra hors construction restent indépendantes.
+
+- Première pluie : à 35 de chaleur ou moins, le cap indique un refuge sous roche déjà découvert, à 11 m maximum et accessible à pied depuis la position du joueur. Il disparaît au vrai couvert, sans changer l’objectif ni révéler un lieu inconnu. Conserve le guidage du canot et le choix de la toile.
+
+- Pendant une charge proche, le repère du Fend-Sel suit le côté affiché par la caméra et remplace momentanément le cap de récolte. La palissade garde la priorité ; les temps, les dégâts et les commandes ne changent pas.
 
 ## À améliorer
 
@@ -109,6 +125,8 @@ Priorités de revue, à confirmer en jouant :
 2. **Faire comprendre le danger par la scène.** Pluie et protection doivent modifier la température de façon observable. Le Fend-Sel annonce sa charge et laisse choisir entre éviter, défendre ou se replier ; ne pas dépendre de la couleur ou du son seuls.
 3. **Réduire les gestes pauvres.** Préférer une récolte qui enseigne, puis un casier qui voyage réellement, aux chaînes d’outils, à la manutention répétée et à l’inventaire envahissant. Sur téléphone, réserver l’espace central à l’action.
 
+**Choix de conception après essai au Goulet :** le câble à fibres et une caisse de pluie ne constituent pas une raison de refaire la traversée. Sur trois graines, à abri équivalent, les potagers mûrissent de la même façon sur les deux rives ; deux parcours Chromium ont montré le même lot de lin. Le câble ne supprime pas le retour au potager pour resemer ; une caisse ponctuelle est utile si on passe déjà sur la grève, pas pour imposer un détour. Rechercher un travail ou une découverte propre au lieu plutôt que renforcer le rendement ou multiplier les trajets.
+
 ## Reste à faire
 
 | Palier | Livrable | Condition de sortie |
@@ -120,7 +138,7 @@ Priorités de revue, à confirmer en jouant :
 | **4 · Un archipel qui répond** | Combiner terrain, climat et ressources pour varier les expéditions ; élargir le combat et l’artisanat seulement s’ils changent un choix. | Sur plusieurs graines, au moins deux préparations défendables, une destination motivée par une découverte et aucune graine bloquée. |
 | **5 · Version présentable** | Réglages, performance et contraste nocturne, accessibilité, vérification appareil réel, CI et publication autorisée. | Rapport lié à un SHA, aucune régression bloquante connue, reprise contrôlée et URL vérifiée sur l’artefact effectivement publié. Ce palier ne conditionne pas une préversion plus tôt, elle-même soumise à sa validation et à son autorisation. |
 
-**Prochain sous-lot :** donner une raison de relier durablement les deux rives, sans transformer la traversée en aller-retour obligatoire.
+**Prochain sous-lot :** observer si les joueurs utilisent les deux relais pour préparer une sortie et choisissent de répartir leur stock plutôt que d’aller tout chercher au Rivage.
 
 **Transmission locale en test :** trajet séparé de l’inventaire, frein, fermeture/reprise et récupération unique en Chromium tactile à 320×568. Mesure instrumentée de la graine 42 : 13,92 s d’aller-retour à pied à vitesse constante contre 7,63 s de descente sans arrêt, installation exclue. Ce sont deux mesures de simulation, pas une durée de jeu ni un gain pour tout usage.
 
@@ -153,6 +171,10 @@ Les dimensions sont en pixels CSS. Un résultat n’est inscrit qu’avec le sc�
 1. **Branche de travail** : faire tourner les vérifications, la revue et les tests sur `dist` servi sous le préfixe du dépôt. Configurer `base: '/Duskvarn/'` si l’URL d’un site de projet est retenue et si le chemin publié correspond ; contrôler JS, CSS et ressources sous ce préfixe. [Guide Vite](https://vite.dev/guide/static-deploy.html#github-pages).
 2. **Intégration** : lier le SHA testé, le rapport et la CI à la PR. Ne pas fusionner dans la branche de production sans autorisation explicite. Aucun déclencheur de déploiement ne doit contourner cette autorisation.
 3. **Publication** : quand un déploiement est autorisé, vérifier que la source Pages est GitHub Actions et que le workflow téléverse puis déploie le bon artefact avec les seules permissions requises. Confirmer l’URL issue du job et le SHA servi ; ouvrir en profil vierge, jouer une interaction et vérifier qu’aucun asset ne renvoie 404. [GitHub Docs](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+### Reprise du même carnet dans plusieurs onglets
+
+Une sauvegarde tardive ne doit pas faire disparaître un toit construit dans l'autre onglet ni recréer un carnet supprimé. L'essai de non-régression utilise deux pages de la même origine, l'export de la variante en mémoire et la copie vers un carnet libre. La protection concerne les onglets qui exécutent cette version ; elle ne fusionne pas deux parties.
 
 ### Risques à suivre
 

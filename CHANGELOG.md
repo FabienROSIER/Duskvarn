@@ -1,5 +1,33 @@
 # Historique
 
+## 0.1.57 · Repérer la charge du Fend-Sel
+
+- Indique de quel côté charge le Fend-Sel, même lorsqu’il est caché sous les commandes. Le repère suit la caméra et laisse la priorité à la protection par la palissade.
+
+## 0.1.56 · Se protéger de l’orage
+- Avant l’aube, si la pluie refroidit le survivant, la boussole peut montrer un refuge sous roche qu’il connaît déjà et qu’il peut rejoindre directement. Le cap s’efface dès qu’il est à couvert ; l’objectif principal et la carte ne changent pas.
+
+## 0.1.55 · Préserver son carnet
+- Deux onglets ouverts sur la même partie : si le carnet a changé depuis sa lecture, l’onglet resté en arrière ne peut plus l’écraser. Sa partie reste ouverte et peut être exportée ou copiée dans un emplacement libre. Les onglets ouverts avant ce correctif doivent être fermés ou rechargés.
+
+## 0.1.54 · Construire sans viser par accident
+- Au doigt, touche le sol pour viser. Un balayage ou un pincement ne déplace plus l’aperçu : « Poser ici » garde sa cible. Souris et boutons de caméra inchangés.
+
+## 0.1.53 · Lire la charge
+- Pendant une charge du Fend-Sel, le jeu signale si une palissade se trouve entre toi et lui. Seule l’interception réelle confirme que le coup est arrêté.
+
+## 0.1.52 · Du casier à la scierie
+- Le débit peut utiliser le bois manquant dans un casier attenant. Le bouton annonce la part prélevée, le sac est utilisé en premier et rien ne démarre automatiquement.
+
+## 0.1.51 · Préparer la première nuit
+- Avant d’utiliser la toile pour couvrir le refuge, vois si le foyer est déjà là, si ton sac suffit ou ce qu’il reste à récolter. Le choix, son coût et le contenu du treuil ne changent pas.
+
+## 0.1.50 · Le bac au frein
+- Au Goulet, si le bac vide est freiné pendant sa remontée et qu’il reste du basalte à descendre, le cap indique la cale où relâcher le frein. Pas de détour proposé si le câble fonctionne ou si la réserve est épuisée.
+
+## 0.1.49 · Les relais des deux rives
+- Après le premier débarquement, la carte de l’archipel indique quels foyers sont à l’abri et ce que contient chaque casier. Prépare le chargement avant d’embarquer : le stock se retire sur sa rive, sans transfert à distance.
+
 ## 0.1.48 · La carte des passes
 - À terre, la carte de l’archipel compare les deux routes : de quel côté passe le récif, combien de mètres et combien de chaleur la traversée devrait coûter. En mer, seul le tracé choisi et la prochaine balise restent visibles.
 

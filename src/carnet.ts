@@ -1,6 +1,6 @@
 import { heightAt, radiusAt } from './terrain.ts';
 import {shoalHeight,shoalRadius} from './shoal.ts';
-import { atSea, boatPose, dist, FIRE_COVER_RADIUS, islandRadius, islandToLocal, navigationUnlocked, type IslandId, type Passage, type P, type State } from './world.ts';
+import { atSea, boatPose, crateResources, dist, FIRE_COVER_RADIUS, REFUGE_FIRE_RADIUS, islandRadius, islandToLocal, navigationUnlocked, type IslandId, type Passage, type P, type State } from './world.ts';
 
 export type CarnetRepere = 'refuge' | 'treuil' | 'stèle' | 'camp';
 type Mark = { id: string; x: number; y: number; label: string };
@@ -168,8 +168,7 @@ export function shoalSheet(s:State):ReturnType<typeof mapSheet>|null{
   const add=(id:string,label:string,p:P)=>marks.push({id,label,...shoalPoint(islandToLocal(s.seed,'shoal',p))});
   if(s.region==='shoal'&&!atSea(s))add('joueur','Toi',s.player);
   add('ponton','Ponton',s.shoal.landing);
-  const reserve=s.shoal.nodes.find(n=>n.id===s.shoal.reserve.id);
-  if(s.shoalReserveSeen||(reserve&&reserve.left<reserve.max)||(s.cable&&s.cable.phase!=='aReparer'))add('basalte','Réserve de basalte',s.shoal.reserve);
+  if(knownBasalt(s)!==null)add('basalte','Réserve de basalte',s.shoal.reserve);
   const centre=s.chart.centers.shoal;
   const onShoal=(p:P)=>shoalHeight(s.seed,p.x-centre.x,p.z-centre.z)>=.36;
   const fires=s.buildings.filter(b=>b.kind==='feu'&&onShoal(b));
@@ -179,6 +178,23 @@ export function shoalSheet(s:State):ReturnType<typeof mapSheet>|null{
   if(halt)add('camp','Halte sous toit',halt);
   else if(fires.length)add('camp','Camp',fires[0]);
   return {...shape,contours:[...shape.contours],marks};
+}
+function knownBasalt(s:State):number|null{
+  const reserve=s.shoal.nodes.find(n=>n.id===s.shoal.reserve.id);
+  return reserve&&(s.shoalReserveSeen||reserve.left<reserve.max||(s.cable&&s.cable.phase!=='aReparer'))?reserve.left:null;
+}
+export function shoreRelays(s:State){
+  if(!s.shoalVisited||!navigationUnlocked(s)||atSea(s))return null;
+  return (['home','shoal'] as const).map(id=>{
+    // Same island split as the one-crate-per-shore rule and save validation.
+    const buildings=s.buildings.filter(b=>(b.x>110)===(id==='shoal'));
+    const fires=buildings.filter(b=>b.kind==='feu');
+    const covered=fires.some(f=>(id==='home'&&dist(f,s.shelter)<REFUGE_FIRE_RADIUS)||
+      buildings.some(b=>b.kind==='toit'&&dist(f,b)<FIRE_COVER_RADIUS));
+    const box=buildings.find(b=>b.kind==='casier');
+    const stock=box?Object.fromEntries(crateResources.map(k=>[k,box.crate?.[k]??0])) as Record<typeof crateResources[number],number>:null;
+    return {id,shelter:covered?'covered':fires.length?'fire':'none',stock,basalt:id==='shoal'?knownBasalt(s):null};
+  });
 }
 const compass=['N','NE','E','SE','S','SO','O','NO'];
 export function mapAzimuth(a:number){return ((180-a*180/Math.PI)%360+360)%360;}

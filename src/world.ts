@@ -167,6 +167,9 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
       objective:cable.braked?'Goulet noir · desserre le frein':'Goulet noir · le bac descend'};
   if(cable.phase==='reception')
     return {...receiver,label:'Bac chargé',objective:'Goulet noir · récupère la charge'};
+  // A stopped empty basket matters only if there are still stones worth another trip.
+  if(cable.phase==='retour'&&cable.braked&&reserve.left>0)
+    return {...receiver,label:'Frein à la cale',objective:'Goulet noir · desserre le frein à la cale'};
   return null;
 }
 
@@ -315,6 +318,14 @@ export function place(s:State,kind:Build,p:P,a:number,allowCrate=false):Result{
   s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100),...(kind==='toit'?{roofPaid:true as const}:{})});discover(s);
   return accepted(({casier:'Casier posé · Fabriquer → Camp pour ranger.',jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]+(fromCable?' Pierres prises dans le bac.':'')+(costText(fromCrate)?' Appoint pris dans le casier.':''));
 }
+// The sail itself is free; distinguish an existing fire sheltered by that roof from the next build.
+export function sailRoofPreparation(s:State){
+  const fireAtRefuge=s.buildings.some(b=>b.kind==='feu'&&dist(b,s.shelter)<FIRE_COVER_RADIUS);
+  return {fireAtRefuge,missing:{
+    bois:fireAtRefuge?0:Math.max(0,costs.feu.bois-s.bag.bois),
+    pierre:fireAtRefuge?0:Math.max(0,costs.feu.pierre-s.bag.pierre)
+  }};
+}
 export function choose(s:State,c:'toit'|'treuil'):Result{
   if(atSea(s)||s.region!=='home'||(c!=='toit'&&c!=='treuil'))return refused('La voile reste au treuil du premier rivage.');
   if(dist(s.player,s.rack)>4.4)return refused('Approche le vieux treuil sur la grève.');
@@ -333,12 +344,13 @@ export function useCargo(s:State):Result{
   return accepted(`Caisse ouverte : +${WINCH_HAUL.bois} bois, +${WINCH_HAUL.pierre} pierre, +${WINCH_HAUL.fibre} fibres.`);
 }
 export const FIRE_COVER_RADIUS=2.65;
+export const REFUGE_FIRE_RADIUS=1.85, REFUGE_COVER_RADIUS=1.58;
 export function warmth(s:State){
   if(atSea(s))return {covered:false,fire:false};
   const natural=s.region==='home';
-  const covered=s.buildings.some(b=>b.kind==='toit'&&dist(b,s.player)<2.45)||(natural&&dist(s.shelter,s.player)<1.58);
+  const covered=s.buildings.some(b=>b.kind==='toit'&&dist(b,s.player)<2.45)||(natural&&dist(s.shelter,s.player)<REFUGE_COVER_RADIUS);
   const fire=s.buildings.some(b=>b.kind==='feu'&&dist(b,s.player)<5.4&&
-    (!isWet(s.t)||s.buildings.some(r=>r.kind==='toit'&&dist(b,r)<FIRE_COVER_RADIUS)||(natural&&dist(s.shelter,b)<1.85)));
+    (!isWet(s.t)||s.buildings.some(r=>r.kind==='toit'&&dist(b,r)<FIRE_COVER_RADIUS)||(natural&&dist(s.shelter,b)<REFUGE_FIRE_RADIUS)));
   return {covered,fire};
 }
 function buildingFootprint(kind:Build){return kind==='mur'?WALL:furnitureBody(kind);}
@@ -354,6 +366,23 @@ function insideSolid(s:State,p:P,r:number):boolean{
 }
 function solidRadius(n:Node):number{
   return n.left>0&&n.max>=5?(n.kind==='pierre'?1.15:n.kind==='bois'?.64:0):0;
+}
+/** A discovered rock shelter is useful even without a hearth, but never point through its solid back. */
+export function homeColdRefuge(s:State):P|null{
+  if(s.region!=='home'||s.dawn||atSea(s)||!isWet(s.t)||s.player.temp>35||!s.seen.includes('refuge'))return null;
+  const {covered,fire}=warmth(s);
+  const target=s.shelter,length=dist(s.player,target);
+  if(covered||fire||length>11||solidHit(s,s.player,target,PLAYER_CLEARANCE))return null;
+  // Bound route validation to the known local refuge; use the same substep as walking.
+  const samples=Math.ceil(length/.28);
+  let from:P=s.player;
+  for(let i=1;i<=samples;i++){
+    const t=i/samples;
+    const to={x:s.player.x+(target.x-s.player.x)*t,z:s.player.z+(target.z-s.player.z)*t};
+    if(!terrainWalkable(s,from,to))return null;
+    from=to;
+  }
+  return target;
 }
 /** Give a cold survivor a local landmark, not a new task or an automatic trip. */
 export function shoalColdHalt(s:State,following=false):P|null{
@@ -525,6 +554,16 @@ function wallBetween(s:State,from:P,to:P):Building|undefined{
     const f=frame(b,b.a);
     if(lineBlocked(WALL,f.local(from),f.local(to)))return b;
   }
+}
+/** Only a nearby, unresolved charge is a current threat. */
+export function nearbyCharge(s:State):Enemy|null{
+  const e=s.enemy;
+  return s.region==='home'&&!atSea(s)&&e&&!e.spent&&(e.phase==='alerte'||e.phase==='charge')&&dist(e,s.player)<=7?e:null;
+}
+/** Read the present line of contact, not a guarantee about the rest of the charge. */
+export function chargeWallCover(s:State){
+  const e=nearbyCharge(s);
+  return !!(e&&wallBetween(s,e,s.player));
 }
 function stoneBetween(s:State,from:P,to:P){
   if(s.region!=='home')return false;
@@ -978,7 +1017,21 @@ export function withdrawCrate(s:State,id:string):Result{
   delete b.crate;
   return accepted('Dans le sac : '+costText({...c,baies:0})+'.');
 }
-export function manage(s:State,id:string,action:Job|'collect'|'improve'|'remove'):Result{
+function scierieCratePayment(s:State,id:string){
+  const job=jobs.find(j=>j.job==='sciage')!;
+  const b=s.buildings.find(o=>o.id===id&&o.kind==='scierie');
+  const part=job.cost-s.bag.bois;
+  if(!b||b.batch||part<=0||atSea(s)||dist(s.player,b)>3.5)return null;
+  const shore=s.region==='shoal';
+  if((b.x>110)!==shore)return null;
+  const box=s.buildings.find(o=>o.kind==='casier'&&(o.x>110)===shore&&
+    o.crate&&o.crate.bois>=part&&dist(s.player,o)<=3.5&&dist(b,o)<=3.5);
+  return box?{box,part}:null;
+}
+export function scierieCrateWood(s:State,id:string){
+  return scierieCratePayment(s,id)?.part??0;
+}
+export function manage(s:State,id:string,action:Job|'collect'|'improve'|'remove'|'sciage-casier'):Result{
   const b=s.buildings.find(o=>o.id===id);
   if(!b||atSea(s)||dist(s.player,b)>3.5)return refused('Approche-toi à moins de 3,5 m.');
   const current=production(b,s.t);
@@ -1011,6 +1064,16 @@ export function manage(s:State,id:string,action:Job|'collect'|'improve'|'remove'
     if(a.planche<2||a.corde<1)return refused('Il faut 2 planches et 1 corde.');
     a.planche-=2;a.corde--;b.improved=true;
     return accepted('Amélioration terminée · Temps de production divisé par deux.');
+  }
+  if(action==='sciage-casier'){
+    const payment=scierieCratePayment(s,id);
+    if(!payment)return refused('Le bois manque dans un casier à portée de la scierie.');
+    const {box,part}=payment,crate=box.crate!;
+    crate.bois-=part;
+    if(!crateTotal(crate))delete box.crate;
+    s.bag.bois=0;
+    b.batch={job:'sciage',start:s.t};
+    return accepted('Débit en cours · '+part+' bois pris dans le casier. Ferme le carnet pour laisser passer le temps.');
   }
   const job=jobs.find(j=>j.kind===b.kind&&j.job===action);
   if(!job)return refused('Opération indisponible.');

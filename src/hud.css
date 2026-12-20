@@ -60,8 +60,9 @@
 .cameras .icon {width:21px;height:21px}
 .cameras #map-open {background:#24515a;color:var(--coin)}
 .messages {bottom:calc(var(--edge-bottom) + 104px)}
-#hint:not(:empty),#notice:not(:empty) {font-size:15px;line-height:1.2;padding:7px 17px;border-radius:0;clip-path:var(--cut);font-weight:600;box-shadow:none;border:0}
-#hint:not(:empty) {color:var(--linen);background:linear-gradient(90deg,#163040dd,#132834f5,#163040dd);border-block:1px solid #e3b87899}
+#combat-cover:empty {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:is(#hint,#combat-cover):not(:empty),#notice:not(:empty) {font-size:15px;line-height:1.2;padding:7px 17px;border-radius:0;clip-path:var(--cut);font-weight:600;box-shadow:none;border:0}
+:is(#hint,#combat-cover):not(:empty) {color:var(--linen);background:linear-gradient(90deg,#163040dd,#132834f5,#163040dd);border-block:1px solid #e3b87899}
 #notice:not(:empty) {background:#f9e3b4;color:#172d39}
 #notice[data-tone=warn]:not(:empty) {background:#ffad89}
 #hint .direction-mark {color:var(--coin);width:1.2em;height:1.2em;vertical-align:-.22em}
@@ -109,7 +110,7 @@
   .pack-strip {gap:3px 6px}
   .cameras {bottom:calc(var(--edge-bottom) + 153px)}
   .messages {bottom:calc(var(--edge-bottom) + 153px);right:calc(var(--edge-right) + 95px)}
-  #hint:not(:empty),#notice:not(:empty) {font-size:13px;padding:5px 9px}
+  :is(#hint,#combat-cover):not(:empty),#notice:not(:empty) {font-size:13px;padding:5px 9px}
   #voyage-bar,#voyage-expand {top:calc(var(--edge-top) + 135px)}
   body.aboard .messages {bottom:calc(var(--edge-bottom) + 101px)}
   body.aboard .cameras {bottom:calc(var(--edge-bottom) + 92px)}
@@ -125,7 +126,7 @@
   #hud .health-strip {gap:6px}
   .cameras {left:calc(var(--edge-x) + 91px);bottom:var(--edge-bottom)}
   .messages {bottom:var(--edge-bottom);left:calc(var(--edge-x) + 276px);right:calc(var(--edge-right) + 172px)}
-  #hint:not(:empty),#notice:not(:empty) {font-size:12px;padding:5px 8px}
+  :is(#hint,#combat-cover):not(:empty),#notice:not(:empty) {font-size:12px;padding:5px 8px}
   .builder {padding:5px;width:min(270px,48vw)}
   .builder button {font-size:12px}
   body:has(#build-panel:not([hidden])) .cameras {display:none}
@@ -147,7 +148,7 @@
   body:has(#cable-panel:not([hidden])) #tools .action .icon {width:39px;height:39px;padding:5px}
   body:has(#cable-panel:not([hidden])) #notice:not(:empty) {position:fixed;left:calc(var(--edge-x) + 97px);right:var(--edge-right);top:calc(var(--edge-top) + 186px)}
   body:has(#voyage-bar:not([hidden])):has(#cable-panel:not([hidden])) #notice:not(:empty) {top:calc(var(--edge-top) + 256px)}
-  body:has(#cable-panel:not([hidden])) #hint:not(:empty) {padding:4px 9px}
+  body:has(#cable-panel:not([hidden])) :is(#hint,#combat-cover):not(:empty) {padding:4px 9px}
   .cable-panel .overline {display:none}
   .cable-panel .cable-actions button {flex:1;padding:2px 3px;font-size:12px}
   .cable-panel #cable-one {flex:1.55}

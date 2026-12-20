@@ -96,6 +96,7 @@
   <div class="messages">
     <p id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="hint"></p>
+    <p id="combat-cover" role="status" aria-live="polite" aria-atomic="true"></p>
     <button id="watch" type="button" aria-keyshortcuts="T" aria-pressed="false" hidden>Veiller près du feu</button>
     <section id="cable-panel" class="cable-panel glass" aria-label="Bac à câble" hidden>
       <p class="overline">Bac à câble</p>
@@ -277,7 +278,7 @@
     <div class="paper choice-sheet"><p class="overline">Une voile · Deux usages</p><h2 id="choice-title">Le toit ou le treuil</h2>
       <p>Une seule toile. Une fois tendue, tu ne peux plus changer de choix.</p>
       <div class="choice-actions">
-        <button data-choice="toit" class="choice" type="button"><strong>Au refuge sous roche</strong><small>Garde le foyer au sec au refuge. Pas de caisse.</small></button>
+        <button data-choice="toit" class="choice" type="button"><strong>Au refuge sous roche</strong><small>Garde le foyer au sec. Pas de caisse.<br><span id="choice-roof-fire"></span></small></button>
         <button data-choice="treuil" class="choice" type="button"><strong>Au treuil du quai</strong><small><span id="choice-haul"></span>. Pas de toit ajouté.</small></button>
       </div>
       <p class="choice-fallback">La roche seule coupe déjà la pluie. Tu peux te replier dessous sans la toile.</p>
@@ -294,11 +295,12 @@
         <button id="map-view" type="button" aria-controls="map-svg">Archipel</button>
       </nav>
       <svg id="map-svg" viewBox="0 0 200 180" role="img" aria-label="Île, relief, position et lieux repérés"></svg>
-      <div class="chart-key"><p class="chart-heading"></p><div id="map-legend"></div><p class="chart-note"></p></div>
+      <div class="chart-key"><p class="chart-heading"></p><div id="map-legend"></div><p class="chart-note"></p><details id="map-relays" hidden><summary>Relais des deux rives</summary><div id="map-relay-rows"></div><p>Stocks à retirer sur leur rive.</p></details></div>
     </div>
   </section>
   <section id="pause-panel" class="veil" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
     <div class="paper pause-sheet"><div class="pause-heading"><div><h2 id="pause-title">En pause</h2></div><button id="resume" class="primary" type="button">Reprendre</button></div>
+      <p id="save-conflict" class="modal-feedback" data-tone="warn" role="status" hidden>Ce carnet a changé dans un autre onglet. Pour garder cette partie, exporte-la ou choisis un carnet libre. Pour reprendre la copie enregistrée, recharge la page.</p>
       <div class="pause-grid">
         <div><label class="form-label" for="slots">Emplacement de sauvegarde</label><select id="slots"><option value="1">Carnet 1</option><option value="2">Carnet 2</option><option value="3">Carnet 3</option></select></div>
         <button id="save" type="button">Sauvegarder</button>
