@@ -7,7 +7,7 @@ import { decodeNavigation,initialNavigation,islandCenters,launch,makeNavigationM
 import { cablePose,cableStatus,cableStock,createCableRoute,initialCableState,operateCable,restoreCableLedger,stepCable,
   type CableAction,type CableLedger,type CableRoute,type CableState } from './cable.ts';
 import {createCounterweightSite,initialCounterweight,operateCounterweight,stepCounterweight,readCounterweight,
-  counterweightMotion,counterweightOwnsCable,counterweightCanEmbark,counterweightCablePose,counterweightNet,recoverCounterweight,
+  COUNTERWEIGHT_ROPE_COST,counterweightMotion,counterweightOwnsCable,counterweightCanEmbark,counterweightCablePose,counterweightNet,recoverCounterweight,
   type CounterweightAction,type CounterweightSite,type CounterweightState,type CounterweightOperator} from './contrepoids.ts';
 import {VESTIGES_BODIES,furnitureBody} from './solides-usage.ts';
 import {CREATURE_CLEARANCE,PLAYER_CLEARANCE,REFUGE,WALL,footprint as polygon,frame,lineBlocked,occupied,sweep,type Hit} from './solides.ts';
@@ -163,16 +163,38 @@ export function worldCarreletStatus(s:State){
     braked:block.place==='descending'?block.braked:state.returning?.braked??false,
     returning:state.returning!==null,caught:s.carrelet?.caught??false} as const;
 }
+function carreletCableOption(s:State,rel:CounterweightState){
+  const cable=activeCable(s);
+  if(!cable)return 'unrigged';
+  if(cable.phase!=='pret'||counterweightOwnsCable(rel))return 'occupied';
+  return stock(s).corde<COUNTERWEIGHT_ROPE_COST?'no-rope':'ready';
+}
 function carreletCableControl(s:State,site:CounterweightSite,rel:CounterweightState):CarreletControls|null{
-  const at=shoalP(s,s.player),stoneCable=activeCable(s);
+  const at=shoalP(s,s.player);
   if(dist(at,site.cable.receiver)<=CABLE_STATION_RANGE){
     if(rel.block.place==='received')return {action:'lift',label:'Soulever le contrepoids'};
     const movement=rel.block.place==='descending'?rel.block:rel.returning;
     if(movement)return movement.braked?{action:'resume',label:'Desserrer le frein'}:{action:'brake',label:'Serrer le frein'};
   }
-  if(rel.block.place==='held'&&!counterweightOwnsCable(rel)&&stoneCable?.phase==='pret'&&dist(at,site.cable.source)<=CABLE_STATION_RANGE)
-    return {action:'dispatch',label:'Sangler · 1 corde',...(stock(s).corde<1?{disabled:true as const}:{})};
+  if(rel.block.place==='held'&&dist(at,site.cable.source)<=CABLE_STATION_RANGE){
+    const option=carreletCableOption(s,rel);
+    if(option==='ready'||option==='no-rope')
+      return {action:'dispatch',label:`Sangler · ${COUNTERWEIGHT_ROPE_COST} corde`,...(option==='no-rope'?{disabled:true as const}:{})};
+  }
   return null;
+}
+/** Avis de prise en main, sans promettre un bouton hors de portée ni interrompre une urgence. */
+export function counterweightCarryTip(s:State):string|undefined{
+  const rel=s.carrelet?.state;
+  if(rel?.block.place!=='held')return;
+  if(s.player.temp<=35){const cover=warmth(s);if(!cover.covered||!cover.fire)return;}
+  if((s.patelle?.phase==='redressement'||s.patelle?.phase==='souffle')&&patelleNear(s))return;
+  switch(carreletCableOption(s,rel)){
+    case 'ready':return `Pour le filet : porte le bloc ou sangle-le au bac libre (${COUNTERWEIGHT_ROPE_COST} corde).`;
+    case 'unrigged':return 'Filet : à bras (bac non monté).';
+    case 'occupied':return 'Pour le filet : porte le bloc. Le bac est occupé.';
+    case 'no-rope':return `Filet : à bras. Manque ${COUNTERWEIGHT_ROPE_COST-stock(s).corde} corde.`;
+  }
 }
 export function useCarrelet(s:State,action:CounterweightAction):Result{
   if(!canHandleCable(s))return refused('Approche le carrelet à pied, au Goulet noir.');

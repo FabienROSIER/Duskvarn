@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.89 · Le contrepoids du filet
+
+- Au premier soulèvement, un seul avis indique à quoi sert le bloc et comment l’acheminer. Il propose le câble seulement si le bac est libre et qu’une corde est disponible. La carte, les coûts et les sauvegardes ne changent pas.
+
 ## 0.1.88 · Un cap commun
 
 - Le comparateur, le guidage et l’atlas partagent la définition du trajet Rivage–Goulet dans les deux sens. Aucun changement de route, de coût ni de sauvegarde.

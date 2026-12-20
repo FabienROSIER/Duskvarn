@@ -2,6 +2,11 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Candidat privé · découvrir le carrelet
+
+- Au premier soulèvement réussi, le message existant explique que le bloc sert au filet. Il présente le bac seulement s’il est libre en haut et qu’une corde est disponible ; sinon le portage reste l’option immédiate. Pas d’annonce persistante ni de changement des portées, du cap, des commandes, du rendu ou des stocks. Le froid urgent et l’alerte de la Patelle restent prioritaires.
+- Contrôles de ce lot : premiers gestes, cadrage tactile court et large, absence de répétition et garde d’alerte dans `tests/carrelet-premiere-prise.spec.ts` et `tests/carrelet-avis.test.ts`. Rejeu à bras et au bac, de la prise jusqu’au poisson, sans prélèvement de pierres. Build, 345 tests unitaires et 14 parcours Chromium vérifiés, sans publier ce candidat.
+
 ## Candidats en validation · 0.1.83 à 0.1.88
 
 - Préparation maritime : origines, destinations et sens des bouées partagés par le comparateur, le guidage et l’atlas. Les traversées existantes et les carnets historiques sont rigoureusement inchangés. Aucun accès à une nouvelle île dans ce lot.
