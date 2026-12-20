@@ -135,6 +135,8 @@
 
 - Comparateur des passes en portrait court : le panneau suit le HUD, préserve les zones tactiles et dégage le quai. Départs sous pluie et au sec, caméra, câble et arrivée relus sur des captures Chromium ; ni trajectoire ni estimation modifiées.
 
+- Réserve du Goulet épuisée : le panneau n’invite plus à installer un câble vide au plateau ni à la cale. Le câble déjà chargé garde ses commandes. Récolte, retour, frein et collecte rejoués dans Chromium tactile.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.

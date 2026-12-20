@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.68 · Ne pas réparer à vide
+- Le Goulet ne propose plus d’installer le câble après la dernière récolte. Une charge déjà en route reste récupérable à la cale.
+
 ## 0.1.67 · Mieux voir le quai
 - En portrait sur un écran court, le comparateur des passes masque moins le quai, sans modifier la taille utile des boutons, les estimations ni la navigation.
 
