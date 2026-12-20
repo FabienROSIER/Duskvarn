@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.52 · Du casier à la scierie
+- Le débit peut utiliser le bois manquant dans un casier attenant. Le bouton annonce la part prélevée, le sac est utilisé en premier et rien ne démarre automatiquement.
+
+## 0.1.51 · Préparer la première nuit
+- Avant d’utiliser la toile pour couvrir le refuge, vois si le foyer est déjà là, si ton sac suffit ou ce qu’il reste à récolter. Le choix, son coût et le contenu du treuil ne changent pas.
+
 ## 0.1.50 · Le bac au frein
 - Au Goulet, si le bac vide est freiné pendant sa remontée et qu’il reste du basalte à descendre, le cap indique la cale où relâcher le frein. Pas de détour proposé si le câble fonctionne ou si la réserve est épuisée.
 
