@@ -15,7 +15,7 @@ import {buildHelp} from './construction-aide.ts';
 import {impactLabel,makeCombatImpact} from './combat-impact.ts';
 import {bindOrbitDrag} from './camera-glisse.ts';
 import {bindBuildTap} from './construction-tap.ts';
-import {bearing,screenOctant} from './hud-directions.ts';
+import {bearing,screenOctant,steleBehindRefuge} from './hud-directions.ts';
 import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
 import {mapSheet} from './carnet.ts';
 import {setupChart} from './carte-ui.ts';
@@ -473,6 +473,7 @@ function hud(){
     status.dataset.valid=String(check.ok);
   }
   let direction:number|null=null;
+  let otherHarvestGuide:P|null=null;
   function direct(p:P,label:string,reach?:number){
     objectivePoint=p;
     const d=labelPoint(p,reach);
@@ -487,8 +488,10 @@ function hud(){
       const nearest=s.nodes.filter(n=>n.left>0&&s.bag[n.kind]<toolsCost[n.kind])
         .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
       // Le bouton garde sa vraie cible. Ne pas promettre un autre ramassage « à portée ».
-      if(nearest&&(!surplus||labelPoint(nearest).octant!==null))
+      if(nearest&&(!surplus||labelPoint(nearest).octant!==null)){
         direct(nearest,'Cherche : '+({bois:'bois',pierre:'pierre',fibre:'fibres',baies:'baies'})[nearest.kind]+' · ');
+        if(harvest)otherHarvestGuide=nearest;
+      }
     }
   }
   if(fireDetersEnemy)description='Le feu tient le Fend-Sel à distance.';
@@ -521,7 +524,15 @@ function hud(){
       const waiting=s.cargo==='livre'||s.cargo==='enRoute';
       direct(waiting?s.rack:voyage.target,description+(waiting?' · Treuil : ':' · Canot : '),waiting?4.4:2.8);
     }
-  }else if(s.dawn&&!s.visits.ruins&&!mode&&!campContext&&!localHarvest&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
+  }else if(s.dawn&&!s.visits.ruins&&!mode&&!campContext&&!localHarvest&&dist(s.ruins,s.player)>3.3){
+    const d=labelPoint(s.ruins,3.3);
+    if(s.region==='home'&&foot&&d.octant!==null&&steleBehindRefuge(s.player,s.shelter,s.ruins,d.octant,azimuth)){
+      description=(foot.kind==='none'?'':foot.hint+' · ')+'Stèle derrière le refuge';
+      direction=null;objectivePoint=null;
+    }else{
+      objectivePoint=s.ruins;direction=d.octant;description+=' · Stèle : '+d.text;
+    }
+  }
   // Le treuil reste accessible en s’en approchant, sans détour imposé à un camp déjà prêt.
   else if(!mode&&firstNightPreparation(s)==='voile'&&dist(s.rack,s.player)>4.4)
     direct(s.rack,description+' · Treuil : ',4.4);
@@ -567,7 +578,11 @@ function hud(){
   if(tick!==hintStamp){bearing(hint,description,direction);hintStamp=tick;}
   const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
   const actionLabel=voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?'Accoster':'À la barre'):foot?.label??'Agir';
-  if(gatherLabel.textContent!==actionLabel)gatherLabel.textContent=actionLabel;
+  // L’indication distante aide à s’orienter ; le bouton reste le geste à portée.
+  const namedHarvest=foot?.kind==='gather'&&otherHarvestGuide!==null&&objectivePoint===otherHarvestGuide&&direction!==null;
+  const visibleActionLabel=namedHarvest?foot.hint.replace(' ','\n'):actionLabel;
+  gatherButton.toggleAttribute('data-resource-target',namedHarvest);
+  if(gatherLabel.textContent!==visibleActionLabel)gatherLabel.textContent=visibleActionLabel;
   gatherButton.disabled=voyage.atSea&&!['return','dock'].includes(voyage.action);
   const actionName=mode?'Action : placer la pièce':foot&&foot.label!=='Agir'?foot.hint:actionLabel;
   if(gatherButton.getAttribute('aria-label')!==actionName)gatherButton.setAttribute('aria-label',actionName);

@@ -1,8 +1,24 @@
+import {REFUGE,lineBlocked,type FootPoint} from './solides.ts';
+
 const labels=['en haut','en haut à droite','à droite','en bas à droite','en bas','en bas à gauche','à gauche','en haut à gauche'];
 export function screenOctant(dx:number,dz:number,azimuth:number):number{
  const c=Math.cos(azimuth),s=Math.sin(azimuth);
  const x=dx*c-dz*s,z=dx*s+dz*c;
  return (Math.round(Math.atan2(x,-z)/(Math.PI/4))+8)%8;
+}
+
+// The compass normally gives a bearing, not a path. Make one exception at the
+// narrow mouth of the shelter when both that bearing and its displayed gesture
+// go into the rock. Coordinates share the natural refuge's fixed +Z entrance.
+export function steleBehindRefuge(player:FootPoint,shelter:FootPoint,stele:FootPoint,octant:number,azimuth:number):boolean{
+ const x=player.x-shelter.x,z=player.z-shelter.z,mouth=1.5;
+ if(Math.abs(x)>mouth||z<0||z>5.5)return false;
+ const angle=octant*Math.PI/4-azimuth,east=Math.sin(angle),north=Math.cos(angle);
+ if(north<=0||Math.abs(x+z*east/north)>mouth)return false;
+ const start={x,z},target={x:stele.x-shelter.x,z:stele.z-shelter.z};
+ const distance=Math.hypot(target.x-x,target.z-z);
+ const shown={x:x+distance*east,z:z-distance*north};
+ return REFUGE.some(h=>lineBlocked(h,start,target))&&REFUGE.some(h=>lineBlocked(h,start,shown));
 }
 export function octantLabel(index:number):string{return labels[index]??'';}
 export function bearing(el:HTMLElement,value:string,octant:number|null){

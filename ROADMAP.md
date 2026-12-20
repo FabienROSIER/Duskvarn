@@ -2,6 +2,12 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Candidat privé · distinguer un repère d’un itinéraire
+
+- À la bouche du refuge, remplacer la flèche seulement si la direction réelle et le geste qu’elle indique traversent la roche. Les deux côtés restent utilisables. Conserver la carte, le geste de lecture et les alertes.
+- Si une ressource à portée n’est pas celle indiquée par le repère éloigné, le bouton nomme sa cible sans modifier sa priorité. Le potager et la scierie restent des projets facultatifs.
+- Poisson : conserver la prise de secours déjà utile après une traversée froide. N’ajouter ni ration ni appât tant qu’une activité distincte n’en justifie pas l’usage.
+
 ## Candidat privé · comprendre plutôt que déverrouiller
 
 - Au Goulet, une palissade correctement orientée ralentit le refroidissement même sans avoir étudié le vestige. La lecture enseigne le placement, sans changer l’effet matériel. Le mur ne protège ni de la pluie ni d’un froid déjà dangereux. Le badge « Vent freiné » reconnaît le bon côté du mur sans masquer l’alerte de froid ni indiquer un faux toit. La pose et la reprise ont été vérifiées en navigateur tactile émulé.

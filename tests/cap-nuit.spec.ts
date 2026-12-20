@@ -57,12 +57,12 @@ test('la première aube reste annoncée au refuge et le repère des ruines revie
   await expect(page.locator('#objective')).toContainText('Aube dans');
   await advance(950);
   await expect(page.locator('#objective')).toHaveText('Première aube · camp abrité');
-  await expect(page.locator('#hint')).not.toContainText('Stèle :');
+  await expect(page.locator('#hint')).not.toContainText('Stèle');
   await expect(page.locator('#hint .direction-mark')).toHaveCount(0);
   await press('#joystick',0,29,885);
   await expect(page.locator('#objective')).toHaveText('Première aube · trouve la stèle des ruines');
-  await expect(page.locator('#hint')).toContainText('Stèle :');
-  await expect(page.locator('#hint .direction-mark')).toBeVisible();
+  await expect(page.locator('#hint')).toContainText('Stèle derrière le refuge');
+  await expect(page.locator('#hint .direction-mark')).toHaveCount(0);
   await press('#pause');const s=await read(page);
   expect(s.dawn).toBe(true);expect(s.t).toBeGreaterThan(900);
   expect(s.enemy).toBeNull();expect(s.choice).toBeNull();

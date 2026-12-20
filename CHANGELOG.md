@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.100 · Indiquer sans tracer la route
+
+- Au Rivage, à la sortie du refuge, le jeu situe la stèle derrière le rocher lorsque suivre la flèche ferait rentrer dans le camp. Depuis les flancs et plus loin, le repère habituel reste disponible.
+- Quand le repère indique une autre ressource, le bouton de récolte nomme celle qu’il ramasse réellement. Les commandes, les possibilités de culture et les sauvegardes ne changent pas.
+
 ## 0.1.99 · Comprendre le pare-vent
 
 - Au Goulet, une palissade bien orientée freine le refroidissement sans exiger d’avoir étudié le vestige. Le vestige explique toujours le placement.
