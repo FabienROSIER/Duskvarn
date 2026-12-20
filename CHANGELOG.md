@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.62 · Trouver de quoi fabriquer la hache
+- Le repère indique le prochain matériau manquant même si tu peux encore récolter un matériau déjà suffisant. Le bouton garde sa vraie action de récolte.
+
 ## 0.1.61 · Garder son plan, éviter un détour
 - En tactile paysage, les flèches permettent de tourner la caméra pendant la pose sans changer la cible ni l’angle du plan.
 - À la cale, ne conseille plus de remettre le câble en service si tout le basalte a déjà été pris. Un bac déjà monté reste utilisable.

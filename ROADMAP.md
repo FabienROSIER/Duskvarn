@@ -111,6 +111,8 @@
 
 - À la cale du Goulet, une réserve vide ne suggère plus de remettre en service un câble jamais monté. Les interactions avec un bac déjà installé et les informations du carnet restent inchangées.
 
+- Première hache : près d’une ressource déjà suffisante, le cap et le losange montrent le matériau manquant hors de portée. Les interactions pertinentes et avertissements de danger gardent la priorité. Le bouton de récolte et la recette sont inchangés.
+
 - En construction tactile, un tap du décor vise la pose ; un balayage, un pincement ou le relâchement après annulation conserve la cible affichée. La marche à deux pouces et la caméra hors construction restent indépendantes.
 
 - Première pluie : à 35 de chaleur ou moins, le cap indique un refuge sous roche déjà découvert, à 11 m maximum et accessible à pied depuis la position du joueur. Il disparaît au vrai couvert, sans changer l’objectif ni révéler un lieu inconnu. Conserve le guidage du canot et le choix de la toile.
