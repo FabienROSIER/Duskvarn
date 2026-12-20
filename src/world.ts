@@ -704,8 +704,15 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
     const last=s.buildings.find(b=>b.kind==='toit'&&(b.x>110)===away)??
       (away?(landingFoot(s,s.chart.docks.shoal)??s.shoal.landing):s.spawn);
     s.player.x=last.x;s.player.z=last.z;s.player.hp=85;s.player.temp=62;s.player.stamina=90;
-    for(const k of resources)s.bag[k]-=Math.floor(s.bag[k]*.33);
-    s.died++;s.enemy=null;s.condition='Tu reprends connaissance. Ton abri et tes découvertes sont intacts.';
+    let lost=0;
+    for(const k of resources){
+      const amount=Math.floor(s.bag[k]*.33);
+      s.bag[k]-=amount;lost+=amount;
+    }
+    s.died++;s.enemy=null;
+    s.condition=lost>0
+      ?'Tu reprends connaissance. Outils gardés, une partie du sac perdue.'
+      :'Tu reprends connaissance. Sac et outils intacts.';
   }
 }
 function winchETA(s:State){return Math.max(1,Math.ceil(WINCH_SECONDS-(s.t-s.launchAt)));}

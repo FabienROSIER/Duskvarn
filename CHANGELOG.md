@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.67 · Mieux voir le quai
+- En portrait sur un écran court, le comparateur des passes masque moins le quai, sans modifier la taille utile des boutons, les estimations ni la navigation.
+
+## 0.1.66 · Savoir ce que l’on garde
+- Au réveil après un décès, le jeu indique si des ressources du sac ont été perdues et rappelle que les outils restent acquis. La pénalité et la reprise ne changent pas.
+
 ## 0.1.65 · Garder sa récolte
 - La hache vérifie le souffle nécessaire avant de couper. Le refus ne retire ni bois ni souffle ; une coupe réussie reste dans le carnet après rechargement.
 

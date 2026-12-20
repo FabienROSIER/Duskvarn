@@ -184,3 +184,52 @@
   body:has(#build-panel:not([hidden])) .cameras :is(#camera-in,#camera-out,#map-open) {display:none}
   body:has(#build-panel:not([hidden])) .messages {bottom:calc(var(--edge-bottom) + 52px)}
 }
+
+/* À quai en portrait court, le comparateur suit la hauteur réelle du HUD. */
+@media (orientation:portrait) and (max-width:589px) and (451px <= height <= 680px) {
+  body:not(.aboard):has(#voyage-bar:not([hidden])) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto;
+    align-content:start;
+  }
+  body:not(.aboard):has(#voyage-bar:not([hidden])) #hud {
+    position:relative;
+    inset:auto;
+    grid-area:1 / 1;
+    margin:var(--edge-top) var(--edge-right) 5px var(--edge-x);
+  }
+  body:not(.aboard):has(#voyage-bar:not([hidden])) #combat-impact:not([data-placement=nearby]) {
+    position:relative;
+    inset:auto;
+  }
+  body:not(.aboard) #voyage-bar:not([hidden]) {
+    position:relative;
+    inset:auto;
+    grid-area:2 / 1;
+    justify-self:end;
+    margin-right:var(--edge-right);
+    width:min(270px,calc(100% - var(--edge-x) - var(--edge-right)));
+    padding:4px 7px;
+    pointer-events:none;
+  }
+  body:not(.aboard):has(#cable-panel:not([hidden])) #voyage-bar:not([hidden]) {
+    /* Laisser les deux colonnes de commandes caméra à gauche. */
+    width:min(270px,calc(100% - var(--edge-x) - var(--edge-right) - 96px));
+  }
+  body:not(.aboard) #voyage-bar:not([hidden]) #voyage-info {line-height:1.12}
+  body:not(.aboard) #voyage-bar:not([hidden]) #voyage-estimate {margin-top:3px}
+  body:not(.aboard) #voyage-bar:not([hidden]) #route-picks button {
+    min-height:44px;
+    padding:2px 3px;
+    pointer-events:auto;
+  }
+}
+@media (orientation:portrait) and (max-width:589px) and (451px <= height <= 540px) {
+  body:not(.aboard):not(:has(#cable-panel:not([hidden]))) #voyage-bar:not([hidden]) {
+    /* La caméra remonte à droite quand le téléphone est très court. */
+    justify-self:start;
+    margin-inline:var(--edge-x) 0;
+    width:min(270px,calc(100% - var(--edge-x) - var(--edge-right) - 96px));
+  }
+}
