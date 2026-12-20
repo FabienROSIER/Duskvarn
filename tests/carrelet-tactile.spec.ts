@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import {writeFile} from 'node:fs/promises';
 import {newWorld,place,restore,serialize,step,useCarrelet,worldCarreletStatus} from '../src/world.ts';
 
 const key='duskvarn-v1-1';
@@ -56,7 +57,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}])test(
     }finally{await c.close();}
   });
 
-test('le poisson se braise dans le carnet au foyer sans double crédit',async({browser})=>{
+test('le poisson se braise dans le carnet au foyer sans double crédit',async({browser},info)=>{
   const c=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true});
   try{
     const p=await c.newPage(),s=newWorld(42);
@@ -83,6 +84,24 @@ test('le poisson se braise dans le carnet au foyer sans double crédit',async({b
     await tap('#craft');await tap('#workshop button:has-text("Survie")');
     const fish=p.locator('#carrelet-braise');
     await expect(fish).toHaveText('Braiser et manger');
+    const card=p.locator('#recipes article').filter({hasText:'Poisson du carrelet · 1'});
+    const svg=card.locator('svg');
+    const capture=async(name:string)=>{
+      const input=await c.newCDPSession(p);
+      const {data}=await input.send('Page.captureScreenshot',{format:'png'});
+      await writeFile(info.outputPath(name),Buffer.from(data,'base64'));
+      await input.detach();
+    };
+    await capture('carte-poisson-portrait.png');
+    await expect.soft(svg.locator('use')).toHaveAttribute('href','#woodcut-fish',{timeout:1400});
+    await expect(p.locator('#supplies use[href="#woodcut-baies"]')).toHaveCount(1);
+    await expect(p.locator('#woodcut-baies use')).toHaveAttribute('href','#woodcut-meal');
+    for(const viewport of [{width:844,height:390},{width:320,height:480}]){
+      await p.setViewportSize(viewport);await p.clock.runFor(90);
+      await expect(svg).toBeVisible();
+      expect((await svg.boundingBox())!.width).toBeGreaterThanOrEqual(28);
+      if(viewport.width===844)await capture('carte-poisson-paysage.png');
+    }
     await tap('#carrelet-braise');await p.clock.runFor(175);
     await expect(p.locator('#book-note')).toContainText('Poisson braisé · +22 vie');
     await expect(fish).toHaveCount(0);

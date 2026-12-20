@@ -602,6 +602,42 @@ function landingFoot(s:State,dock:Dock,blocked?:(p:P)=>boolean):P|null{
 const sailingPorts=(s:State)=>terrainPorts(s.seed,dock=>!!landingFoot(s,dock));
 const nearCale=(s:State)=>dist(s.player,s.chart.docks[s.region].land)<=2.8;
 
+/** Only promise cover that a survivor can reach directly from the actual landing spot.
+ * The natural refuge/camp further inland remains useful but doesn't qualify as a quay repli. */
+function hasQuayShelter(s:State,shore:IslandId):boolean{
+  const local=s.region===shore?s:{...s,region:shore};
+  const land=landingFoot(local,s.chart.docks[shore]);
+  if(!land)return false;
+  const radius=8, onShore=(p:P)=>(p.x>110)===(shore==='shoal');
+  const fires=s.buildings.filter(b=>b.kind==='feu'&&onShore(b)&&dist(b,land)<=radius+5.4&&hearthBurns(s,b));
+  for(const roof of s.buildings){
+    if(roof.kind!=='toit'||!onShore(roof)||dist(roof,land)>radius+1.35)continue;
+    const fire=fires.find(b=>dist(b,roof)<FIRE_COVER_RADIUS);
+    if(!fire)continue;
+    for(const [x,z] of [[0,0],[1.35,0],[-1.35,0],[0,1.35],[0,-1.35]]){
+      const p={x:roof.x+x,z:roof.z+z},length=dist(p,land);
+      // The sampled points are inside warmth()'s roof and heating radii.
+      if(length>radius||worldHeight(s.seed,p.x,p.z)<.36||
+        insideSolid(local,p,PLAYER_CLEARANCE)||solidHit(local,land,p,PLAYER_CLEARANCE))continue;
+      let from=land,clear=true;const steps=Math.max(1,Math.ceil(length/.08));
+      for(let i=1;i<=steps;i++){
+        const to={x:land.x+(p.x-land.x)*i/steps,z:land.z+(p.z-land.z)*i/steps};
+        if(!terrainWalkable(local,from,to)){clear=false;break;}
+        from=to;
+      }
+      if(clear)return true;
+    }
+  }
+  return false;
+}
+
+export function quayShelterAdvice(s:State):'prepare'|'prepared'|'arrival'|null{
+  if(!navigationUnlocked(s)||s.nav.mode!=='moored'||s.nav.dock!==s.region||!nearCale(s))return null;
+  if(s.region==='home'&&!s.shoalVisited)return hasQuayShelter(s,'home')?'prepared':'prepare';
+  if(s.shoalVisited&&hasQuayShelter(s,s.region==='shoal'?'home':'shoal'))return 'arrival';
+  return null;
+}
+
 const chillAt=(s:State,p:P,weather:Weather)=>.2+waterExposure(s.chart,p,weather)*3.9;
 /** Indicative unbounded loss along the buoy line, holding the current weather and a steady oar. */
 export function passagePreview(s:State){

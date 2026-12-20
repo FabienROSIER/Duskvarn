@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.84 · Préparer le retour
+
+- Au départ du Rivage, le quai suggère un toit et un feu pour le retour, sans empêcher de partir. Si un vrai foyer abrité est directement accessible près du quai d’arrivée, le comparateur le signale. Les routes, les estimations de froid et la météo ne changent pas.
+- Dans le carnet, le poisson de carrelet a sa propre icône, distincte des baies.
+
 ## 0.1.83 · Le carrelet du Goulet
 
 - Le bloc qui répare le filet est unique : il ne rentre pas dans le sac. Descends-le à bras gratuitement, ou sangle-le au bac avec une corde. Le bac reste utile à ce chantier même après avoir vidé la réserve de pierres.

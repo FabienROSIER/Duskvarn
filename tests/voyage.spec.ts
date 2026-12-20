@@ -19,7 +19,7 @@ test('canot visible et pilotable au clavier, reprise exacte en mer',async({brows
  let p=await ctx.newPage();const errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));
  await fixture(p,ready(42));
  await expect(p.locator('#voyage-bar')).toBeVisible();
- await expect(p.locator('#hint')).toContainText('Embarquer');
+ await expect(p.locator('#gather')).toHaveAccessibleName('Embarquer vers l’autre rive');
  await p.getByRole('button',{name:'Chenal',exact:true}).click();
  await expect(p.getByRole('button',{name:'Chenal',exact:true})).toHaveAttribute('aria-pressed','true');
  await p.locator('#gather').click();
