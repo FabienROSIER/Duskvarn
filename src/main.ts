@@ -49,9 +49,11 @@ function drawCablePanel(){
   if(!controls?.station||pointlessRepair)return controls;
   const message=controls.message;
   if(cableStatusLabel.textContent!==message)cableStatusLabel.textContent=message;
-  const allText='Envoyer tout ('+controls.maxDispatch+')';
+  const fromSource=controls.station==='source';
+  const allText=fromSource?'Descendre '+controls.maxDispatch+' pierres':'Envoyer tout ('+controls.maxDispatch+')';
   if(cableAll.textContent!==allText)cableAll.textContent=allText;
-  const oneText=controls.maxDispatch>1?'Envoyer 1 · laisser '+(controls.maxDispatch-1)+' en haut':'Envoyer 1 pierre';
+  const oneText=fromSource?'Descendre 1 pierre':controls.maxDispatch>1?
+    'Envoyer 1 · laisser '+(controls.maxDispatch-1)+' en haut':'Envoyer 1 pierre';
   const one=$('cable-one');
   if(one.textContent!==oneText)one.textContent=oneText;
   for(const button of cableButtons){

@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.80 · Le départ du bac
+
+- Une fois le câble réparé, envoie le basalte directement depuis la réserve haute. Le portage à la main et la manivelle basse restent possibles. Le bac attend au ponton, sans créditer automatiquement le sac.
+
 ## 0.1.79 · Le premier repère de l’aube
 - Au lendemain de la première nuit, l’objectif nomme la stèle des ruines plutôt qu’une direction cardinale. Le repère reste orienté par rapport à la caméra et la carte ne dévoile pas les ruines à l’avance.
 

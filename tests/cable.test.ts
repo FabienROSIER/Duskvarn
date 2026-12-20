@@ -55,14 +55,14 @@ test('32 graines : la ligne reste locale, part de la vraie réserve et réceptio
   }
 });
 
-test('mise en service à pied en haut, départ à la cale, choix entre garder trois pierres et tout expédier', () => {
+test('mise en service à pied en haut, départ aux deux stations, choix entre garder trois pierres et tout expédier', () => {
   const route = createCableRoute(42), initial = newLedger();
   const top = local(route, 'source'), bottom = local(route, 'receiver');
   assert.equal(operateCable(route, initial, bottom, { kind: 'dispatch', amount: 1 }).ok, false);
   assert.equal(operateCable(route, initial, bottom, { kind: 'rig' }).ok, false);
   assert.equal(operateCable(route, initial, { ...top, onShoal: false }, { kind: 'rig' }).ok, false);
   const ready = commissioned(route);
-  assert.equal(operateCable(route, ready, top, { kind: 'dispatch', amount: 1 }).ok, false);
+  assert.equal(operateCable(route, ready, top, { kind: 'dispatch', amount: 1 }).ok, true);
   for (const amount of [0, -1, 1.5, 5, NaN]) assert.equal(operateCable(route, ready, bottom, { kind: 'dispatch', amount }).ok, false);
   const single = operateCable(route, ready, bottom, { kind: 'dispatch', amount: 1 });
   const whole = operateCable(route, ready, bottom, { kind: 'dispatch', amount: 4 });

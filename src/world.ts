@@ -132,10 +132,16 @@ export function worldCableStatus(s:State):WorldCableStatus{
   let message=ledger?cableStatus(route,ledger):'La réserve n’est pas raccordée à ce câble.';
   let maxDispatch=0;
   const braked=(cable.phase==='descente'||cable.phase==='retour')&&cable.braked;
-  if(ledger&&station==='source'&&cable.phase==='aReparer')actions.push('rig');
+  if(ledger&&station==='source'&&cable.phase==='aReparer'){
+    actions.push('rig');
+    message='Le bac transporte le basalte de la réserve au ponton.';
+  }
+  if(ledger&&station&&cable.phase==='pret'&&ledger.reserveLeft>0){
+    actions.push('dispatch');maxDispatch=ledger.reserveLeft;
+    if(station==='source')message='Le basalte envoyé t’attend au ponton, hors du sac.';
+  }
   if(ledger&&station==='receiver'){
-    if(cable.phase==='pret'&&ledger.reserveLeft>0){actions.push('dispatch');maxDispatch=ledger.reserveLeft;}
-    else if(cable.phase==='descente'||cable.phase==='retour')actions.push(braked?'resume':'brake');
+    if(cable.phase==='descente'||cable.phase==='retour')actions.push(braked?'resume':'brake');
     else if(cable.phase==='reception'){
       if(ledger.stone+cable.load<=MATERIAL_LIMIT)actions.push('collect');
       else message='Sac plein. La charge reste au quai.';
@@ -165,6 +171,8 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
     return {target:approachesFromWest?plateau:route.source,reach:CABLE_STATION_RANGE,
       label:approachesFromWest?'Plateau sous le vent':'Réserve haute',objective:'Goulet noir · explore le plateau et la réserve'};
   }
+  if(cable.phase==='pret'&&reserve.left>0&&dist(s.player,route.source)<=CABLE_STATION_RANGE)
+    return {target:route.source,reach:CABLE_STATION_RANGE,label:'Départ du bac',objective:'Envoie le basalte au ponton ou ramasse-le ici'};
   if(cable.phase==='pret'&&reserve.left===reserve.max)
     return {...receiver,label:'Manivelle',objective:'Goulet noir · rejoins la manivelle à la cale'};
   if(cable.phase==='descente')

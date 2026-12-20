@@ -97,13 +97,17 @@ export function operateCable(route: CableRoute, current: CableLedger, operator: 
   const finish = (why: string, c: CableState, remaining = reserveLeft, bag = stone): CableOutcome =>
     ({ ok: true, why, next: { cable: c, reserveId: route.reserveId, reserveLeft: remaining, stone: bag } });
   if (!operator.onShoal) return refuse('Accoste au Goulet noir pour manœuvrer le câble.');
-  const atSource = action.kind === 'rig';
-  const gap = distance(operator.at, atSource ? route.source : route.receiver);
-  if (!Number.isFinite(gap) || gap > touchRadius) return refuse(atSource ? 'Approche la réserve haute.' : 'Approche la réception à la cale.');
+  const sourceGap = distance(operator.at, route.source), receiverGap = distance(operator.at, route.receiver);
+  const closeTo = (gap: number) => Number.isFinite(gap) && gap <= touchRadius;
+  if (action.kind === 'rig' && !closeTo(sourceGap)) return refuse('Approche la réserve haute.');
+  if (action.kind === 'dispatch' && !closeTo(sourceGap) && !closeTo(receiverGap))
+    return refuse('Approche de la réserve ou de la manivelle au ponton.');
+  if (action.kind !== 'rig' && action.kind !== 'dispatch' && !closeTo(receiverGap))
+    return refuse('Approche la réception à la cale.');
 
   if (action.kind === 'rig') {
     if (cable.phase !== 'aReparer') return refuse('Le câble est déjà monté.');
-    return finish('Câble remonté. En bas, la manivelle permet de faire descendre le bac.', { phase: 'pret' });
+    return finish('Câble prêt. Envoie tes pierres au ponton ou ramasse-les ici.', { phase: 'pret' });
   }
   if (action.kind === 'dispatch') {
     if (cable.phase !== 'pret') return refuse(cableStatus(route, ledger));
