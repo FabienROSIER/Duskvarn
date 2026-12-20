@@ -1150,7 +1150,7 @@ export function objective(s:State){
   if(isNight(s.t)){
     const seconds=Math.max(1,Math.ceil(900-(s.t%900)));
     const duration=seconds>=60?Math.floor(seconds/60)+' min '+String(seconds%60).padStart(2,'0')+' s':seconds+' s';
-    return 'Tiens jusqu’à l’aube · '+duration;
+    return 'Aube dans '+duration;
   }
   if(!s.axe)return axeObjective(s);
   const preparation=firstNightPreparation(s);

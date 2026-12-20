@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.98 · Une heure, pas un ordre
+
+- La première nuit affiche « Aube dans… » plutôt qu’une consigne d’attendre. Le temps, le repli contre le froid, les avertissements de danger et la veille au feu restent inchangés.
+
 ## 0.1.97 · Un projet à portée
 
 - Au Rivage après l’aube, un lot prêt que le sac peut recevoir passe avant la flèche vers la stèle ou le canot. Le repère revient si on s’éloigne ou qu’on récolte. L’alerte de froid et les signaux du Fend-Sel ne sont pas remplacés ; les ouvrages, les stocks et les carnets ne changent pas.

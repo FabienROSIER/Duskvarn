@@ -27,7 +27,7 @@ test('première nuit au feu : le Fend-Sel existe, le cap du treuil ne détourne 
   const {advance,press,cdp}=await camp(page,706.75);
   await advance(3400);
   const hint=page.locator('#hint'),objective=page.locator('#objective');
-  await expect(objective).toContainText('Tiens jusqu’à l’aube');
+  await expect(objective).toContainText('Aube dans');
   await expect(hint).toContainText('Le feu tient le Fend-Sel à distance.');
   await expect(page.getByRole('button',{name:'Veiller près du feu'})).toBeVisible();
   const screenshot=async(name:string)=>{
@@ -54,7 +54,7 @@ test('première nuit au feu : le Fend-Sel existe, le cap du treuil ne détourne 
 test('la première aube reste annoncée au refuge et le repère des ruines revient à la sortie',async({page})=>{
   const {advance,press}=await camp(page,899);
   await advance(350);
-  await expect(page.locator('#objective')).toContainText('Tiens jusqu’à l’aube');
+  await expect(page.locator('#objective')).toContainText('Aube dans');
   await advance(950);
   await expect(page.locator('#objective')).toHaveText('Première aube · camp abrité');
   await expect(page.locator('#hint')).not.toContainText('Stèle :');

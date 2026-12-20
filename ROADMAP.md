@@ -2,6 +2,11 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Candidat privé · première nuit à son rythme
+
+- La première nuit indique le délai avant l’aube sans demander de rester sur place. Deux sorties sous la même pluie ont permis de couper du bois ou de lire la stèle avant de rentrer au même foyer ; une veille volontaire reste possible sous toit et près du feu.
+- Les alertes et le repère du refuge continuent d’aider une personne sans hache ni foyer. Aucun ordre supplémentaire, aucun bonus nocturne, aucun changement de météo, de sauvegarde ou de départ. Le confort a été contrôlé en navigateur tactile émulé, pas auprès de novices.
+
 ## Candidat privé · le projet local passe d’abord
 
 - Après l’aube au Rivage, à portée d’un lot mûr que le sac peut recevoir, le potager ou la scierie ne partage plus sa bulle avec la flèche vers la stèle ou le canot. Le cap réapparaît si on s’éloigne ou qu’on retire le lot. La carte et l’action restent accessibles ; le danger garde la priorité.
