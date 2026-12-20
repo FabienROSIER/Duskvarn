@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.58 · Trouver le mouillage
+- Le cap du canot nomme le bon mouillage dès que la dernière bouée est derrière, à l’aller comme au retour sur les deux passes. La carte et le pilotage restent inchangés.
+
 ## 0.1.57 · Repérer la charge du Fend-Sel
 
 - Indique de quel côté charge le Fend-Sel, même lorsqu’il est caché sous les commandes. Le repère suit la caméra et laisse la priorité à la protection par la palissade.

@@ -423,9 +423,10 @@ function hud(){
     if(voyage.atSea){
       if(voyage.action==='return'||voyage.action==='none'){
         const touch=matchMedia('(pointer:coarse)').matches;
-        const course=voyage.passage==='large'?'Bouées claires':'Bouées bleues';
+        const targetLabel=voyage.targetKind==='mouillage'?(voyage.destination==='shoal'?'Mouillage du Goulet':'Mouillage du Rivage'):
+          voyage.passage==='large'?'Bouées claires':'Bouées bleues';
         const tip=voyage.action==='return'?(touch?'Manche vers le haut : ramer · ':'Z ou ↑ : ramer · '):'';
-        direct(voyage.target,tip+course+' · ',2);
+        direct(voyage.target,tip+targetLabel+' · ',2);
       }
       else objectivePoint=voyage.target;
     }else if(voyage.action==='none'){

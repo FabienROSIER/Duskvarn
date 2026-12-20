@@ -113,11 +113,15 @@
 
 - Pendant une charge proche, le repère du Fend-Sel suit le côté affiché par la caméra et remplace momentanément le cap de récolte. La palissade garde la priorité ; les temps, les dégâts et les commandes ne changent pas.
 
+- Canot : après la dernière bouée, le cap annonce le mouillage réel du Goulet ou du Rivage, à l’aller comme au retour. Ni trajectoire, ni estimation de froid, ni sauvegarde modifiées.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.
+
+Revue 3D à 844 × 390 (Chromium, écran émulé) : le joueur, le rivage, le quai et le treuil chargent leurs assets Blender. La corde de la caisse est un effet de tension animé, lisible à environ un pixel au cadrage de jeu. Aucun remplacement n’est planifié pour ce seul détail ; réévaluer si la lecture du treuil exige un nouveau cadrage, avec une référence avant toute modélisation.
 
 Priorités de revue, à confirmer en jouant :
 

@@ -25,7 +25,7 @@ type Result={ok:boolean,why:string};
 type Bag=Record<Resource,number>;
 export type Passage='large'|'chenal';
 export type VoyageStatus={
-  unlocked:boolean;atSea:boolean;passage:Passage;target:P;destination:IslandId;
+  unlocked:boolean;atSea:boolean;passage:Passage;target:P;targetKind:'quai'|'balise'|'mouillage';destination:IslandId;
   action:'embark'|'dock'|'return'|'slow'|'none';exposure:number;speed:number;
 };
 export type WorldCableStatus=ReturnType<typeof cableStock>&{
@@ -463,14 +463,14 @@ export function voyageStatus(s:State):VoyageStatus{
   const marks=s.chart.routes[s.passage];
   const buoys=from==='home'?[...marks]:[...marks].reverse();
   const forward=(p:P)=>p.x*s.chart.forward.x+p.z*s.chart.forward.z;
-  const target=sea
-    ? buoys.find(p=>(forward(p)-forward(s.player))*(from==='home'?1:-1)>1.5)??s.chart.docks[destination].berth
-    : s.chart.docks[s.region].land;
+  const nextBuoy=sea?buoys.find(p=>(forward(p)-forward(s.player))*(from==='home'?1:-1)>1.5):undefined;
+  const target=sea?(nextBuoy??s.chart.docks[destination].berth):s.chart.docks[s.region].land;
+  const targetKind=!sea?'quai':nextBuoy?'balise':'mouillage';
   const docking=sea?tryDock(s.chart,sailingPorts(s),s.nav):null;
   const action=!sea?(nearCale(s)&&navigationUnlocked(s)?'embark':'none')
     : docking?.ok?(docking.dock.island===from?'return':'dock')
     : docking?.reason==='too-fast'&&dist(s.player,s.chart.docks[destination].berth)<3?'slow':'none';
-  return {unlocked:navigationUnlocked(s),atSea:sea,passage:s.passage,target,destination,action,
+  return {unlocked:navigationUnlocked(s),atSea:sea,passage:s.passage,target,targetKind,destination,action,
     exposure:sea?waterExposure(s.chart,s.player,seaWeather(s.t)):0,speed:boatPose(s).speed};
 }
 
