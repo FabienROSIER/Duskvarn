@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.59 · Trouver le plan de l’établi
+- Depuis l’onglet Établi, affiche le coût et les matériaux manquants si aucun établi n’est sur la rive. Le raccourci ouvre seulement l’aperçu : tu confirmes la pose séparément.
+
 ## 0.1.58 · Trouver le mouillage
 - Le cap du canot nomme le bon mouillage dès que la dernière bouée est derrière, à l’aller comme au retour sur les deux passes. La carte et le pilotage restent inchangés.
 

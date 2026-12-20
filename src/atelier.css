@@ -12,7 +12,7 @@
 }
 #workshop[open] {display:flex;flex-direction:column;overflow:hidden}
 #workshop::backdrop {background:#08191fba}
-#workshop :is(header,nav,#book-note,#supplies) {flex:none}
+#workshop :is(header,nav,#book-footer,#supplies) {flex:none}
 #workshop button {border-radius:1px; border:0; color:inherit; font:700 1em/1.08 var(--body,sans-serif); background:none; padding:4px; min-width:0; min-height:44px}
 #workshop :is(button,summary):focus-visible {outline:3px solid #bc6e24;outline-offset:-3px}
 #workshop header {display:flex;align-items:center;gap:12px;padding:14px 22px;background:var(--night);color:var(--linen);border-bottom:3px double #dbac65}
@@ -48,7 +48,15 @@
 #recipes button:disabled {color:#6e482b;font-size:.95em;opacity:1}
 #recipes button.equipped {color:var(--verdigris);letter-spacing:.06em;text-transform:uppercase}
 #recipes button.equipped::before {content:'✓ '}
-#book-note {padding:10px 18px;font-size:.94em;color:#493b28;border-top:3px double var(--hairline);text-align:center;background:#ad763314}
+#book-note {padding:10px 18px;font-size:.94em;color:#493b28;text-align:center}
+#book-footer {border-top:3px double var(--hairline);background:#ad763314;text-align:center}
+#workshop #book-bench-plan {padding:6px 12px;margin:0 10px 6px;background:var(--verdigris);color:#fff4d6}
+#workshop #book-bench-plan:hover {background:#1b7569}
+@media (min-width:641px){
+  #book-footer:has(#book-bench-plan:not([hidden])) {display:flex;align-items:center;justify-content:center;gap:8px}
+  #book-footer:has(#book-bench-plan:not([hidden])) #book-note {padding:5px 0 5px 10px}
+  #workshop #book-bench-plan {margin:3px 8px 3px 0;flex:none}
+}
 #recipes article.camp-card {display:block}
 .camp-card strong span {float:right;font-family:var(--body,sans-serif)}
 .camp-card progress {display:block;width:100%;margin:12px 0 4px;accent-color:var(--verdigris)}
@@ -101,7 +109,8 @@
   #recipes svg {grid-row:auto}
   #recipes strong {font-size:1.1em}
   #recipes p {margin:2px 0}
-  #book-note {grid-column:2;grid-row:4;padding:5px 10px}
+  #book-footer {grid-column:2;grid-row:4}
+  #book-note {padding:5px 10px}
 }
 #recipes:has(>article:not(.camp-card)) {display:grid;grid-template-rows:repeat(3,minmax(max-content,1fr))}
 

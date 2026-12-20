@@ -115,6 +115,8 @@
 
 - Canot : après la dernière bouée, le cap annonce le mouillage réel du Goulet ou du Rivage, à l’aller comme au retour. Ni trajectoire, ni estimation de froid, ni sauvegarde modifiées.
 
+- Fabrication → Établi : si aucun établi n’existe sur la rive actuelle, affiche le prix du plan, le manque dans le sac et un accès direct à l’aperçu. Le raccourci ne confirme pas la pose ni le coût ; il disparaît si un établi est déjà sur cette rive.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
