@@ -340,3 +340,11 @@ body.aboard #voyage-bar {width:min(190px,52vw)}
 #route-picks button span {font-size:.67rem}
 #route-picks button span:last-child {font-variant-numeric:tabular-nums}
 #voyage-estimate {font-size:.65rem;line-height:1.16;margin:4px 2px 0}
+.chart-route[data-selected=false]{stroke-width:1.55;stroke-dasharray:1.3 2.45;opacity:.76}
+.chart-passage-advice{font-weight:750;margin:0 0 3px}
+.chart-passage-key{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:.84em}
+.chart-passage-key::before{content:'';border-bottom:2px dotted #97602a}
+.chart-passage-key[data-passage=chenal]::before{border-color:#267367}
+.chart-passage-key[data-selected=true]{font-weight:750}
+.chart-passage-key[data-selected=true]::before{border-bottom-style:dashed}
+.chart-passage-key small{font-size:.98em;font-variant-numeric:tabular-nums;white-space:nowrap}

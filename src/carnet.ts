@@ -112,6 +112,7 @@ export type ArchipelagoSheet = {
   coasts: { id: IslandId; path: string }[];
   reef: string;
   route: { passage: Passage; path: string; label: string };
+  alternative: { passage: Passage; path: string; label: string };
   marks: Mark[];
 };
 
@@ -131,12 +132,14 @@ export function archipelagoSheet(s: State): ArchipelagoSheet | null {
     const u = Math.cos(a) * reef.alongRadius, v = Math.sin(a) * reef.acrossRadius;
     return { x: reef.center.x + forward.x * u + side.x * v, z: reef.center.z + forward.z * u + side.z * v };
   }), true);
-  const route = [docks.home.berth, ...routes[s.passage], docks.shoal.berth];
-  if ((s.nav.mode === 'sailing' ? s.nav.lastDock : s.region) === 'shoal') route.reverse();
+  const trace = (passage: Passage) => {
+    const points = [docks.home.berth, ...routes[passage], docks.shoal.berth];
+    if ((s.nav.mode === 'sailing' ? s.nav.lastDock : s.region) === 'shoal') points.reverse();
+    return {passage, path:atlasPath(points), label:passage==='large'?'Passe du large':'Chenal sous le vent'};
+  };
   return {
     width: atlasWidth, height: atlasHeight, coasts, reef: reefPath,
-    route: { passage: s.passage, path: atlasPath(route),
-      label: s.passage === 'large' ? 'Passe du large' : 'Chenal sous le vent' },
+    route:trace(s.passage),alternative:trace(s.passage==='large'?'chenal':'large'),
     marks: [
       { id: 'joueur', label: 'Toi', ...atlasPoint(atSea(s) ? boatPose(s) : s.player) },
       { id: 'rivage', label: 'Le Rivage', ...atlasPoint(centers.home) },
