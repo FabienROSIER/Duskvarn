@@ -4,8 +4,10 @@ import {sampleFendSelPose,fendVisualMaySwap} from './fend-sel-pose.ts';
 import * as T from 'three';
 import {makePatelleBlender} from './patelle-blender.ts';
 import type {MotionPose} from './presentation.ts';
-import { hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
+import { hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,seaWeather,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
+import {waterExposure,type NavigationMap} from './navigation.ts';
+import {makeReefFoamField,REEF_FOAM_SIZE} from './embruns-visuels.ts';
 import type {makeCanot} from './canot-blender.ts';
 import {makeShoalVisual,basaltSliver,bentTuft} from './shoal-visual.ts';
 import {tileShoreDebris} from './shore-debris.ts';
@@ -260,6 +262,8 @@ function makeSea() {
   const mat = new T.ShaderMaterial({
     uniforms: {
       uTime:{value:0}, uTide:{value:null as T.DataTexture|null}, uShoalTide:{value:null as T.DataTexture|null}, uShoalCenter:{value:new T.Vector2()}, uShoalEnabled:{value:0}, uNight:{value:0}, uStorm:{value:0},
+      uReefFoam:{value:null as T.DataTexture|null}, uSprayRain:{value:0}, uReefOrigin:{value:new T.Vector2()},
+      uReefForward:{value:new T.Vector2()}, uReefSide:{value:new T.Vector2()}, uReefRect:{value:new T.Vector4()},
       uDeep:{value:color(swatch.deep)}, uShallow:{value:color(swatch.shallows)},
       uBrine:{value:color(0x376f72)}, uFoam:{value:color(swatch.salt)}, uFog:{value:color(0xabb7b5)},
     },
@@ -268,6 +272,8 @@ function makeSea() {
       vWorld=w.xyz; vDepth=-p.z; gl_Position=projectionMatrix*p; }`,
     fragmentShader: `varying vec3 vWorld; varying float vDepth;
       uniform float uTime,uNight,uStorm; uniform vec3 uDeep,uShallow,uBrine,uFoam,uFog; uniform sampler2D uTide,uShoalTide; uniform vec2 uShoalCenter; uniform float uShoalEnabled;
+      uniform sampler2D uReefFoam; uniform float uSprayRain;
+      uniform vec2 uReefOrigin,uReefForward,uReefSide; uniform vec4 uReefRect;
       void main() {
         vec2 p = vWorld.xz; float a = atan(p.y,p.x); float rad=length(p);
         float shore=texture2D(uTide,vec2(a*.15915494+.5+.0009765625,.5)).r*110.;
@@ -280,13 +286,28 @@ function makeSea() {
           if(v<ed){ed=v;a=b;}
         }
         float d=max(0.,ed);
-        float sweeps=sin(dot(p,vec2(.55,.22))-uTime*.68+1.6*sin(dot(p,vec2(.071,-.125))));
+        float swell=dot(p,vec2(.55,.22))-uTime*.68+1.6*sin(dot(p,vec2(.071,-.125)));
+        float sweeps=sin(swell);
         float crossWave=sin(dot(p,vec2(-.37,.54))-uTime*.83);
         float shallow=1.-smoothstep(.85,17.9,d);
         vec3 col=mix(uDeep,uBrine,1.-smoothstep(8.,34.,d));
         col=mix(col,uShallow,shallow*.84);
-        float ridge=smoothstep(.92,.992,sweeps)*smoothstep(-.40,.63,crossWave);
-        col=mix(col,uFoam,ridge*(.081+uStorm*.038)*(1.-uNight*.45));
+        float breakUp=smoothstep(-.40,.63,crossWave);
+        float foam=smoothstep(.92,.992,sweeps)*breakUp*(.081+uStorm*.038);
+        if(uSprayRain>0.){
+          vec2 offset=p-uReefOrigin;
+          vec2 uv=(vec2(dot(offset,uReefForward),dot(offset,uReefSide))-uReefRect.xy)*uReefRect.zw;
+          if(all(greaterThan(uv,vec2(0.))) && all(lessThan(uv,vec2(1.)))){
+            vec2 field=texture2D(uReefFoam,uv).rg;
+            float exposure=field.r*uSprayRain;
+            float chop=sin(dot(p,vec2(-1.09,1.66))+uTime*.26+1.2*crossWave);
+            float curled=sin(swell+.44*chop+.27*crossWave);
+            float tips=smoothstep(-.22,.72,chop);
+            float wetRidge=smoothstep(.967-.021*exposure,.997-.006*exposure,curled)*breakUp*tips;
+            foam=mix(foam,wetRidge*(.027+.214*exposure),field.g);
+          }
+        }
+        col=mix(col,uFoam,foam*(1.-uNight*.45));
         col*= .98+sweeps*(.035+uStorm*.021)+crossWave*.035;
         float rimA=1.-smoothstep(.15,.43,abs(ed-(.43+.17*sweeps)));
         float rimB=1.-smoothstep(.13,.30,abs(ed-(1.26+.26*crossWave)));
@@ -1499,6 +1520,15 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     });
     for(const g of found)g.dispose();
   }
+  function setReefFoam(chart:NavigationMap){
+    const f=makeReefFoamField(chart),u=seaMat.uniforms;
+    const t=new T.DataTexture(f.data,REEF_FOAM_SIZE,REEF_FOAM_SIZE);
+    t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;
+    u.uReefFoam.value=t;
+    u.uReefOrigin.value.set(chart.reef.center.x,chart.reef.center.z);
+    u.uReefForward.value.set(chart.forward.x,chart.forward.z);u.uReefSide.value.set(chart.side.x,chart.side.z);
+    u.uReefRect.value.set(f.alongMin,f.crossMin,1/f.alongSpan,1/f.crossSpan);
+  }
   function loadLand(s:State){
     if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
     cleanShoal();cleanSeaScenery();
@@ -1530,6 +1560,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uTide.value=shoreTexture(s.seed);
     seaMat.uniforms.uShoalTide.value?.dispose();seaMat.uniforms.uShoalTide.value=shoreTexture(s.seed,'shoal');
     seaMat.uniforms.uShoalCenter.value.set(s.chart.centers.shoal.x,s.chart.centers.shoal.z);
+    seaMat.uniforms.uReefFoam.value?.dispose();seaMat.uniforms.uReefFoam.value=null;seaMat.uniforms.uSprayRain.value=0;
     seaMat.uniforms.uShoalEnabled.value=0;
     stateSeed=s.seed; liveSeed=s.seed;init=false;
   }
@@ -2034,6 +2065,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     postcardLens.left=-units*w*.5;postcardLens.right=units*w*.5;postcardLens.top=units*h*.5;postcardLens.bottom=-units*h*.5;
     postcardLens.updateProjectionMatrix();
     // Same island, freed of small details unreadable at this scale. Neither the game's camera nor its clock is advanced here.
+    seaMat.uniforms.uSprayRain.value=0;
     syncSky(0,0,0,.24);
     renderer.setScissorTest(false);
     renderer.setViewport(0,0,viewWidth,viewHeight);
@@ -2101,6 +2133,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const twilight=fade(507,598,cycle)*(1-fade(613,722,cycle));
     const dark=Math.max(fade(638,748,cycle)*(1-.58*fade(870,900,cycle)),1-fade(0,39,cycle))*(cycle<39?.47:1);
     const storm=wetNow ? .52+.44*fade(610,663,cycle) : .11*(1-fade(873,897,cycle))*Number(cycle>=873);
+    // Le centre du récif est hors de son ombre et à plus de 13 m des deux mouillages.
+    // Son exposition donne la force météo, à appliquer au champ normalisé.
+    if(wetNow&&sailing){
+      if(!seaMat.uniforms.uReefFoam.value)setReefFoam(s.chart);
+      seaMat.uniforms.uSprayRain.value=waterExposure(s.chart,s.chart.reef.center,seaWeather(s.t));
+    }else seaMat.uniforms.uSprayRain.value=0;
     syncSky(elapsed,dark,storm,twilight);syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action);syncSites(s);syncBuildings(s,storm);
     syncPatelle(s);animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
@@ -2212,7 +2250,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
       for(const g of shared)g.dispose();
       groundShadows.dispose();shadowMat.dispose();roofVeil.dispose();previewMat.dispose();previewClothMat.dispose();signalMat.dispose();windGrass.material.dispose();windCrown.material.dispose();
-      seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uShoalTide.value?.dispose();seaMat.dispose();
+      seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uShoalTide.value?.dispose();seaMat.uniforms.uReefFoam.value?.dispose();seaMat.dispose();
       rain.obj.geometry.dispose();rain.obj.material.dispose();sparks.obj.geometry.dispose();sparks.obj.material.dispose();
       renderer.dispose();stage.clear();structures.clear();
     },

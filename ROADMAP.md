@@ -2,7 +2,9 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
-## Candidats en validation · 0.1.83 et 0.1.84
+## Candidats en validation · 0.1.83 à 0.1.85
+
+- Lecture du récif : sept comparaisons tactiles synchronisées en portrait et paysage montrent l’ombre d’embruns. Positions, chaleur et état de reprise identiques entre builds ; eau sèche identique au pixel près. Aucun nouvel appel de rendu ; pas de mesure sur matériel mobile physique.
 
 - Préparation du retour : deux stratégies jouées sous la pluie dans Chromium tactile, abri à la cale et passage par le large, ou économie de matériaux et refuge par le chenal. Le quai annonce uniquement un véritable foyer abrité et accessible à l’arrivée. L’icône du poisson est distincte ; ni les recettes, ni les sauvegardes ne changent.
 
