@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.55 · Préserver son carnet
+- Deux onglets ouverts sur la même partie : si le carnet a changé depuis sa lecture, l’onglet resté en arrière ne peut plus l’écraser. Sa partie reste ouverte et peut être exportée ou copiée dans un emplacement libre. Les onglets ouverts avant ce correctif doivent être fermés ou rechargés.
+
 ## 0.1.54 · Construire sans viser par accident
 - Au doigt, touche le sol pour viser. Un balayage ou un pincement ne déplace plus l’aperçu : « Poser ici » garde sa cible. Souris et boutons de caméra inchangés.
 
