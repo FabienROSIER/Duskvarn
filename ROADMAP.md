@@ -109,6 +109,8 @@
 
 - En construction tactile, un tap du décor vise la pose ; un balayage, un pincement ou le relâchement après annulation conserve la cible affichée. La marche à deux pouces et la caméra hors construction restent indépendantes.
 
+- Première pluie : à 35 de chaleur ou moins, le cap indique un refuge sous roche déjà découvert, à 11 m maximum et accessible à pied depuis la position du joueur. Il disparaît au vrai couvert, sans changer l’objectif ni révéler un lieu inconnu. Conserve le guidage du canot et le choix de la toile.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
@@ -120,6 +122,8 @@ Priorités de revue, à confirmer en jouant :
 1. **Rendre le choix évident sans le résoudre à la place du joueur.** Voir le toit, le treuil et l’abri sous roche depuis des points lisibles ; comprendre ce que la toile change avant de la poser. Écarter une branche si elle n’apporte qu’un bonus chiffré ou si l’autre domine sur toutes les graines.
 2. **Faire comprendre le danger par la scène.** Pluie et protection doivent modifier la température de façon observable. Le Fend-Sel annonce sa charge et laisse choisir entre éviter, défendre ou se replier ; ne pas dépendre de la couleur ou du son seuls.
 3. **Réduire les gestes pauvres.** Préférer une récolte qui enseigne, puis un casier qui voyage réellement, aux chaînes d’outils, à la manutention répétée et à l’inventaire envahissant. Sur téléphone, réserver l’espace central à l’action.
+
+**Choix de conception après essai au Goulet :** le câble à fibres et une caisse de pluie ne constituent pas une raison de refaire la traversée. Sur trois graines, à abri équivalent, les potagers mûrissent de la même façon sur les deux rives ; deux parcours Chromium ont montré le même lot de lin. Le câble ne supprime pas le retour au potager pour resemer ; une caisse ponctuelle est utile si on passe déjà sur la grève, pas pour imposer un détour. Rechercher un travail ou une découverte propre au lieu plutôt que renforcer le rendement ou multiplier les trajets.
 
 ## Reste à faire
 

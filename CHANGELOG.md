@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.56 · Se protéger de l’orage
+- Avant l’aube, si la pluie refroidit le survivant, la boussole peut montrer un refuge sous roche qu’il connaît déjà et qu’il peut rejoindre directement. Le cap s’efface dès qu’il est à couvert ; l’objectif principal et la carte ne changent pas.
+
 ## 0.1.55 · Préserver son carnet
 - Deux onglets ouverts sur la même partie : si le carnet a changé depuis sa lecture, l’onglet resté en arrière ne peut plus l’écraser. Sa partie reste ouverte et peut être exportée ou copiée dans un emplacement libre. Les onglets ouverts avant ce correctif doivent être fermés ou rechargés.
 
