@@ -17,7 +17,7 @@ test('le bac suit le stock réel : frein, reprise et un seul retrait au quai',as
   await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(initial)});
   const read=async()=>worldCableStatus(restore(await p.evaluate(key=>localStorage.getItem(key)!,key))!);
   await p.goto('/');await p.locator('#continue').tap();
-  const panel=p.locator('#cable-panel'),status=p.locator('#cable-status');
+  const panel=p.locator('#cable-panel'),status=p.locator('#cable-status'),objective=p.locator('#objective');
   await expect(panel).toBeVisible();
   await expect(p.locator('#voyage-bar')).toBeHidden();
   const routeButton=p.locator('#voyage-expand');
@@ -35,8 +35,12 @@ test('le bac suit le stock réel : frein, reprise et un seul retrait au quai',as
   expect(await p.evaluate(key=>localStorage.getItem(key)!,key)).toBe(raw);
   await p.locator('#continue').tap();await expect(status).toContainText('au frein');
   await p.locator('#cable-resume').tap();
+  await expect(objective).toContainText('le bac descend');
+  await expect(status).toContainText('descend avec 1 pierre');
   await expect(p.locator('#cable-collect')).toBeVisible({timeout:26000});
-  expect((await read()).dansSac).toBe(0);
+  await expect(objective).toContainText('récupère la charge');
+  await expect(status).toContainText('1 pierre à récupérer');
+  expect(await read()).toMatchObject({phase:'reception',reserve:3,enTrajet:0,auQuai:1,dansSac:0});
   await p.screenshot({path:info.outputPath('bac-charge-portrait.png')});
   await p.locator('#cable-collect').tap();
   await expect(status).toContainText('remonte à vide');
@@ -46,12 +50,20 @@ test('le bac suit le stock réel : frein, reprise et un seul retrait au quai',as
   await expect(status).toContainText('au frein');
   await expect(status).toContainText(/desserre/i);
   await expect(p.locator('#notice')).toContainText('Le bac vide s’arrête.');
-  await expect(p.locator('#objective')).toContainText('desserre le frein à la cale');
+  await expect(objective).toContainText('desserre le frein à la cale');
   await expect(p.locator('#cable-resume')).toBeInViewport({ratio:1});
   await p.screenshot({path:info.outputPath('bac-retour-arrete-320.png')});
   await p.locator('#cable-resume').tap();
-  await expect(p.locator('#objective')).toContainText('rentrer');
+  // Le retrait est fait : le bac revient seul, le joueur reste libre sur le Goulet.
+  await expect(status).toBeVisible();
+  await expect(status).toContainText('remonte à vide');
+  await expect(objective).toHaveText('Goulet noir · exploration libre');
+  expect(await read()).toMatchObject({phase:'retour',braked:false,reserve:3,enTrajet:0,auQuai:0,dansSac:1});
   await expect(p.locator('#cable-one')).toBeVisible({timeout:26000});
+  await expect(status).toContainText('3 pierres dans la réserve');
+  await expect(p.locator('#cable-collect')).toBeHidden();
+  await p.locator('#pause').tap();
+  expect(await read()).toMatchObject({phase:'pret',reserve:3,enTrajet:0,auQuai:0,dansSac:1});
   expect(errors).toEqual([]);
   await c.close();
 });

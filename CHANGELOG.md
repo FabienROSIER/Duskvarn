@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.95 · Laisser le bac revenir à vide
+
+- Le suivi teste la remontée réelle du bac après retrait : le panneau l’annonce, puis le confirme prêt sans retirer ni dupliquer de pierre. L’objectif du Goulet reste libre pendant la remontée à vide. Aucun changement de commande, de stock ou de sauvegarde.
+
 ## 0.1.94 · Se mettre à l’abri en débarquant
 
 - Au quai du Rivage, après un passage au Goulet et lorsque la pluie expose au froid, le conseil de repli ne suggère plus de repartir en même temps. Le canot et le choix de passe restent utilisables.

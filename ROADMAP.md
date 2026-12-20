@@ -2,6 +2,11 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Candidat privé · ne pas confondre trajet et chargement
+
+- Le retour à vide du bac reste lisible dans le panneau local sans faire du départ un objectif. Le test vérifie les quatre stocks réels, la remise en marche, l’arrivée à vide et l’absence de deuxième retrait.
+- Ne pas masquer les véritables cargaisons engagées pour rendre le Goulet libre. Conserver les alertes et la lecture du retour au port.
+
 ## Candidat privé · un conseil de repli qui ne se contredit pas
 
 - Après le retour au Rivage, si le froid impose un repli et qu’il pleut sans protection immédiate, le texte du quai conseille de se mettre à l’abri. Il ne neutralise ni le comparateur ni le bouton de départ et ne fixe pas de destination non connue.
