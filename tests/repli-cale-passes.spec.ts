@@ -1,5 +1,5 @@
 import { expect,test,type Browser,type Page } from '@playwright/test';
-import { newWorld,passagePreview,place,restore,serialize,type State } from '../src/world.ts';
+import { act,boatPose,choosePassage,dist,isWet,newWorld,passagePreview,place,restore,serialize,step,voyageStatus,warmth,type State } from '../src/world.ts';
 
 const SAVE='duskvarn-v1-1';
 function ready(way:'aller'|'retour',hut:'none'|'sheltered'|'pretend'='none'){
@@ -125,4 +125,45 @@ test('retour pluvieux : toit et feu séparés ne remplacent pas le conseil mét�
     await p.screenshot({path:info.outputPath('retour-faux-repli.png')});
     expect(errors).toEqual([]);
   }finally{await c.close();}
+});
+
+
+test('en débarquant du Goulet sous la pluie, le froid conseille le sec sans désactiver le canot',async({browser})=>{
+  const approaching=ready('retour');
+  expect(choosePassage(approaching,'chenal')).toMatchObject({ok:true});
+  expect(act(approaching)).toMatchObject({ok:true});
+  // Prepare the legal approach with the real helm once; the actual landing is a browser touch.
+  for(let i=0;i<60*30;i++){
+    const v=voyageStatus(approaching);
+    if(v.action==='dock')break;
+    const b=boatPose(approaching),gap=dist(b,v.target),d=Math.atan2(v.target.x-b.x,v.target.z-b.z)-b.heading;
+    const angle=Math.atan2(Math.sin(d),Math.cos(d));
+    step(approaching,1/60,{x:0,z:0},false,{steer:Math.max(-1,Math.min(1,angle*2.9)),
+      throttle:Math.abs(angle)>.58||v.action==='slow'||v.targetKind==='mouillage'&&gap<1.6?0:gap<6?.42:1});
+  }
+  expect(voyageStatus(approaching)).toMatchObject({atSea:true,action:'dock',destination:'home'});
+  expect(isWet(approaching.t)).toBe(true);
+  const hints:string[]=[];
+  for(const temp of [18,52]){
+    const start=structuredClone(approaching);start.player.temp=temp;
+    const {c,p,tap,read,errors}=await boot(browser,start);
+    try{
+      await expect(p.locator('#gather')).toHaveAccessibleName(/^Accoster/);
+      await tap('#gather');
+      const landed=await read();
+      expect(landed.nav).toMatchObject({mode:'moored',dock:'home'});
+      expect(landed.player).toMatchObject(start.chart.docks.home.land);
+      expect(warmth(landed)).toEqual({covered:false,fire:false});
+      expect(isWet(landed.t)).toBe(true);
+      await expect(p.locator('#objective')).toHaveText('De retour · le Goulet noir reste accessible');
+      await expect(p.locator('#voyage-info')).toHaveText('Pluie forte · chenal conseillé');
+      await expect(p.locator('#gather')).toHaveAccessibleName('Embarquer vers le Goulet noir');
+      hints.push((await p.locator('#hint').innerText()).trim());
+      await tap('#sail-wide');
+      await tap('#gather');
+      expect(await read()).toMatchObject({passage:'large',nav:{mode:'sailing',lastDock:'home'}});
+      expect(errors).toEqual([]);
+    }finally{await c.close();}
+  }
+  expect(hints).toEqual(['Froid : mets-toi à l’abri de la pluie','Embarquer vers le Goulet noir']);
 });

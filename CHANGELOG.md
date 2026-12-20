@@ -1,5 +1,50 @@
 # Historique
 
+## 0.1.96 · Habiter son camp
+
+- Après la première aube, un camp réellement couvert et chauffé au Rivage n’insiste plus pour trouver la stèle ou prendre le canot. Les repères reviennent en sortant du couvert et les interactions proches restent disponibles.
+- Un foyer abrité permet d’attendre la fin de la pluie après la première aube, même sans passage au Goulet. La première veille, les dangers et le déroulement du temps ne changent pas.
+
+## 0.1.95 · Laisser le bac revenir à vide
+
+- Le suivi teste la remontée réelle du bac après retrait : le panneau l’annonce, puis le confirme prêt sans retirer ni dupliquer de pierre. L’objectif du Goulet reste libre pendant la remontée à vide. Aucun changement de commande, de stock ou de sauvegarde.
+
+## 0.1.94 · Se mettre à l’abri en débarquant
+
+- Au quai du Rivage, après un passage au Goulet et lorsque la pluie expose au froid, le conseil de repli ne suggère plus de repartir en même temps. Le canot et le choix de passe restent utilisables.
+
+## 0.1.93 · À couvert, avant les soins
+
+- Le carnet Survie distingue le froid qui fait perdre de la vie d’un foyer qui la rend réellement. Avis contextuel dans le pied existant ; les soins, les coûts et la météo ne changent pas.
+
+## 0.1.92 · Une planche à la main
+
+- Si seule une planche manque pour le pic, sa fiche indique où la tailler à la main lorsque le bois et la hache sont disponibles. La scierie reste une option pour préparer plusieurs planches, pas une étape obligatoire. Les coûts, recettes et délais restent inchangés.
+
+## 0.1.91 · Bivouac sans détour
+
+- Le jeu reconnaît un feu réellement abrité sous roche ou sous un toit et ne pointe plus vers la voile si le camp est prêt. Le treuil reste accessible, sans changement de règles.
+- Sous la pluie, le jeu distingue être au sec d’avoir un foyer allumé. Le cap d’urgence n’incite plus à retourner vers le treuil quand le joueur cherche un repli.
+- Première aube, stèle, départ en canot et format de sauvegarde inchangés.
+
+## 0.1.90 · Le Goulet à ton rythme
+
+- À l’arrivée comme après la pêche, le jeu ne fixe plus la réserve de basalte comme destination. Le plateau, le vestige et le retour restent accessibles sans récolter.
+- La cale nomme le geste de retour. Le guidage reste prioritaire pour un repli au chaud ou une charge déjà engagée ; les gestes de récolte restent lisibles à portée.
+- La stèle et les conditions du premier départ ne changent pas. Les parcours comparés réécrivent les mêmes octets de sauvegarde.
+
+## 0.1.89 · Le contrepoids du filet
+
+- Au premier soulèvement, un seul avis indique à quoi sert le bloc et comment l’acheminer. Il propose le câble seulement si le bac est libre et qu’une corde est disponible. La carte, les coûts et les sauvegardes ne changent pas.
+
+## 0.1.88 · Un cap commun
+
+- Le comparateur, le guidage et l’atlas partagent la définition du trajet Rivage–Goulet dans les deux sens. Aucun changement de route, de coût ni de sauvegarde.
+
+## 0.1.87 · Les ouvrages des deux rives
+
+- La simulation et le carnet utilisent la même règle pour rattacher un ouvrage à sa rive. Les anciennes constructions, les trajets et le format des sauvegardes ne changent pas. Trois carnets historiques sont rejoués dans les tests.
+
 ## 0.1.86 · Carnets préservés
 
 - Si un carnet ou son secours vient d’une version plus récente du jeu, son emplacement est protégé : aucun remplacement silencieux par l’ancien secours ni effacement. Les autres carnets restent accessibles. Le format d’enregistrement actuel ne change pas.

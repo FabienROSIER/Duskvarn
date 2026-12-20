@@ -71,7 +71,7 @@ test('la reprise de nuit en portrait garde le foyer allumé sous roche sans pré
     await expect(canvas).toHaveAttribute('data-foyer-flamme','allumee');
     await expect(p.locator('#time')).toContainText('Nuit');
     await expect(p.locator('#time')).toContainText('Pluie');
-    await expect(p.locator('#vitals')).not.toContainText('À couvert');
+    await expect(p.locator('#vitals')).not.toContainText('À l’abri de la pluie');
     await expect.poll(()=>heat(p)).toBeGreaterThan(s.player.temp+3);
     await p.screenshot({path:info.outputPath('03-foyer-nuit-sous-roche-portrait.png')});
     await p.locator('#pause').tap();

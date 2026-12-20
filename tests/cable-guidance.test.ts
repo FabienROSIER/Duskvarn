@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {discover,gather,newWorld,objective,restore,serialize,step,useCable,worldCableGuidance,worldCableRoute,worldCableStatus} from '../src/world.ts';
+import {discover,dist,gather,newWorld,objective,restore,serialize,step,useCable,worldCableGuidance,worldCableRoute,worldCableStatus} from '../src/world.ts';
 
 function onShoal(){
   const s=newWorld(42);
@@ -10,16 +10,16 @@ function onShoal(){
   return s;
 }
 
-test('le cap du Goulet n’invite à rentrer qu’une fois la charge récupérée',()=>{
+test('le cap du Goulet n’intervient que pour le bac effectivement chargé',()=>{
   const s=onShoal(),route=worldCableRoute(s);
-  assert.equal(worldCableGuidance(s)?.label,'Plateau sous le vent');
-  assert.deepEqual(worldCableGuidance(s)?.target,s.shoal.plateau);
+  assert.equal(worldCableGuidance(s),null);
+  assert.equal(objective(s),'Goulet noir · exploration libre');
   Object.assign(s.player,s.shoal.plateau);
-  assert.deepEqual(worldCableGuidance(s)?.target,route.source);
+  assert.equal(worldCableGuidance(s),null);
   Object.assign(s.player,route.source);
   assert.equal(useCable(s,{kind:'rig'}).ok,true);
   assert.deepEqual(worldCableGuidance(s)?.target,route.source);
-  assert.match(objective(s),/envoie le basalte au ponton/i);
+  assert.equal(objective(s),'Bac prêt · basalte disponible');
   Object.assign(s.player,route.receiver);
   assert.equal(useCable(s,{kind:'dispatch',amount:1}).ok,true);
   assert.equal(worldCableStatus(s).enTrajet,1);
@@ -37,7 +37,7 @@ test('le cap du Goulet n’invite à rentrer qu’une fois la charge récupéré
 
   assert.equal(useCable(s,{kind:'collect'}).ok,true);
   assert.equal(s.bag.pierre,1);
-  assert.match(objective(s),/rentrer/i);
+  assert.equal(objective(s),'Goulet noir · exploration libre');
   assert.equal(worldCableGuidance(s),null);
 });
 
@@ -48,7 +48,7 @@ test('la récolte à la main ne rend pas le câble obligatoire',()=>{
   assert.equal(s.bag.pierre,1);
   assert.equal(s.cable,undefined);
   const bytes=serialize(s);
-  assert.match(objective(s),/3 pierres restantes.*retour possible/i);
+  assert.equal(objective(s),'3 pierres restantes');
   assert.equal(worldCableGuidance(s)?.label,'Ramasser encore');
   assert.equal(serialize(s),bytes,'le repère ne change pas la partie');
 
@@ -57,31 +57,33 @@ test('la récolte à la main ne rend pas le câble obligatoire',()=>{
   assert.match(objective(resumed),/3 pierres restantes/i);
   Object.assign(resumed.player,resumed.chart.docks.shoal.land);
   assert.equal(worldCableGuidance(resumed),null);
-  assert.match(objective(resumed),/rentrer/i);
+  assert.equal(objective(resumed),'Goulet noir · exploration libre');
   assert.equal(resumed.shoal.nodes[0].left,3,'le retour reste facultatif et la réserve attend');
   Object.assign(resumed.player,resumed.shoal.reserve);
   assert.ok(gather(resumed).ok);assert.ok(gather(resumed).ok);
   assert.match(objective(resumed),/1 pierre restante/i);
   assert.ok(gather(resumed).ok);
   assert.equal(worldCableGuidance(resumed),null);
-  assert.match(objective(resumed),/rentrer/i);
+  assert.equal(objective(resumed),'Goulet noir · exploration libre');
 });
 
-test('le plateau indique un premier chemin de terre bien orienté sur 32 graines, sans détour après découverte',()=>{
+test('le vrai accès au plateau reste praticable sur 32 graines sans cap de carrière ni carte devinée',()=>{
   for(let seed=0;seed<32;seed++){
     const s=newWorld(seed);
     s.axe=s.dawn=s.visits.ruins=s.shoalVisited=true;s.t=1030;s.region='shoal';s.nav={mode:'moored',version:1,dock:'shoal'};
     const land=s.chart.docks.shoal.land,plateau=s.shoal.plateau;
     Object.assign(s.player,land);
-    assert.equal(worldCableGuidance(s)?.label,'Plateau sous le vent');
+    assert.equal(worldCableGuidance(s),null);
     const dx=plateau.x-land.x,dz=plateau.z-land.z,r=Math.hypot(dx,dz);
-    for(let i=0;i<280&&worldCableGuidance(s)?.label==='Plateau sous le vent';i++)step(s,1/60,{x:dx/r,z:dz/r});
-    assert.equal(worldCableGuidance(s)?.label,'Réserve haute','graine '+seed);
+    for(let i=0;i<360&&dist(s.player,plateau)>1.4;i++)step(s,1/60,{x:dx/r,z:dz/r});
+    assert.ok(dist(s.player,plateau)<=1.4,'plateau inaccessible, graine '+seed);
+    assert.equal(worldCableGuidance(s),null);
     assert.equal(s.shoalReserveSeen,undefined);
     Object.assign(s.player,s.shoal.reserve);discover(s);
     assert.equal(s.shoalReserveSeen,true);
-    Object.assign(s.player,land);
     assert.equal(worldCableGuidance(s)?.label,'Réserve haute');
+    Object.assign(s.player,land);
+    assert.equal(worldCableGuidance(s),null,'un repère connu reste sur la carte, pas en ordre de marche');
     assert.equal(s.shoal.reserve.left,4);
   }
 });
@@ -107,7 +109,7 @@ test('un bac vide arrêté au retour indique le frein à la cale si la réserve 
   Object.assign(s.player,route.receiver);
   assert.equal(useCable(s,{kind:'resume'}).ok,true);
   assert.equal(worldCableGuidance(s),null);
-  assert.match(objective(s),/rentrer/i);
+  assert.equal(objective(s),'Goulet noir · exploration libre');
 });
 
 test('après la dernière charge, le frein du bac vide ne crée pas une fausse tâche',()=>{
@@ -121,5 +123,5 @@ test('après la dernière charge, le frein du bac vide ne crée pas une fausse t
   assert.equal(useCable(s,{kind:'brake'}).ok,true);
   assert.equal(worldCableStatus(s).reserve,0);
   assert.equal(worldCableGuidance(s),null);
-  assert.match(objective(s),/rentrer/i);
+  assert.equal(objective(s),'Goulet noir · exploration libre');
 });

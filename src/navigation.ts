@@ -1,6 +1,7 @@
 /** Continuous, deterministic XZ navigation. Terrain and land-side access stay in the caller. */
 export type NavPoint = Readonly<{ x: number; z: number }>;
 export type IslandId = 'home' | 'shoal';
+export type Passage = 'large' | 'chenal';
 export type Dock = Readonly<{
   island: IslandId;
   land: NavPoint;
@@ -22,9 +23,27 @@ export type NavigationMap = Readonly<{
   forward: NavPoint;
   side: NavPoint;
   reef: Readonly<{ center: NavPoint; alongRadius: number; acrossRadius: number }>;
-  routes: Readonly<Record<'large' | 'chenal', readonly NavPoint[]>>;
+  routes: Readonly<Record<Passage, readonly NavPoint[]>>;
   bounds: Readonly<{ minX: number; maxX: number; minZ: number; maxZ: number }>;
 }>;
+// L'unique liaison actuelle. Les bouées du générateur restent rangées du Rivage vers le Goulet.
+const RIVAGE_GOULET = {
+  home: { origin: 'home', destination: 'shoal', sign: 1 },
+  shoal: { origin: 'shoal', destination: 'home', sign: -1 },
+} as const;
+type RivageGouletLeg = typeof RIVAGE_GOULET[IslandId];
+
+export function rivageGouletLeg(origin: IslandId): RivageGouletLeg {
+  return RIVAGE_GOULET[origin];
+}
+export function rivageGouletBuoys(map: NavigationMap, leg: RivageGouletLeg, passage: Passage): readonly NavPoint[] {
+  const buoys = map.routes[passage];
+  return leg.sign === 1 ? buoys : [...buoys].reverse();
+}
+export function rivageGouletLine(map: NavigationMap, leg: RivageGouletLeg, passage: Passage): readonly NavPoint[] {
+  return [map.docks[leg.origin].berth, ...rivageGouletBuoys(map, leg, passage), map.docks[leg.destination].berth];
+}
+
 export type Weather = Readonly<{ storm: number; wind: number }>;
 export type Helm = Readonly<{ throttle: number; steer: number }>;
 export const NAVIGATION_VERSION = 1;

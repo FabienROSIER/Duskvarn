@@ -2,7 +2,47 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
-## Candidats en validation · 0.1.83 à 0.1.86
+## Candidat privé · ne pas confondre trajet et chargement
+
+- Le retour à vide du bac reste lisible dans le panneau local sans faire du départ un objectif. Le test vérifie les quatre stocks réels, la remise en marche, l’arrivée à vide et l’absence de deuxième retrait.
+- Ne pas masquer les véritables cargaisons engagées pour rendre le Goulet libre. Conserver les alertes et la lecture du retour au port.
+
+## Candidat privé · un conseil de repli qui ne se contredit pas
+
+- Après le retour au Rivage, si le froid impose un repli et qu’il pleut sans protection immédiate, le texte du quai conseille de se mettre à l’abri. Il ne neutralise ni le comparateur ni le bouton de départ et ne fixe pas de destination non connue.
+- Le seuil d’alerte, la protection de la roche et du feu, les alertes d’attaque et les commandes ne changent pas. Les parcours secs et non urgents conservent leurs indications d’origine.
+
+## Candidat privé · mettre le soin en contexte
+
+- Le carnet Survie indique qu’un soin ne réchauffe pas seulement quand le froid fait réellement perdre de la vie. Près d’un foyer, il indique la récupération seulement lorsqu’elle est effective. Rien ne s’ajoute à la hauteur du carnet ni ne remplace un retour d’action.
+- Comparaison après un vrai retour pluvieux : même repli sans feu, de 100 à 46 PV stabilisés à 17,43 de chaleur au quai, contre 64 PV à 37,50. L’abri nu coupe l’exposition et réchauffe ; ne pas confondre accessibilité physique et orientation. Aucun résultat de test sur un nouveau joueur humain.
+
+## Candidat privé · une planche sans attendre
+
+- À l’établi, l’aide du pic renvoie à la planche taillée uniquement quand la planche est le seul manque et peut être fabriquée à la main. Aucun clic, geste automatique ou nouveau coût ajouté.
+- Comparaison jeu : cueillir sert à un besoin immédiat, semer ou débiter sert à préparer la suite. La cape a pu être fabriquée avant la récolte du lin ; le pic n’a pas besoin de scierie. Ne pas modifier les durées sur la seule base d’un minuteur restant, ni prétendre avoir testé le repérage auprès de joueurs humains.
+
+## Candidat privé · choisir son premier abri
+
+- Le cap reconnaît le foyer abrité réellement posé, conserve le geste sur la voile à portée et indique le besoin d’un feu sans confondre protection et chaleur. Avant la hache, l’aide pour trouver les matériaux reste prioritaire.
+- Le retour tactile sans hache, aube ni stèle est prouvé en laboratoire distinct. Séparer lecture de la stèle, accès en canot et protection physique de la cale ; ne pas changer les carnets tant que la reprise et la concurrence ne sont pas vérifiées. La nuit et la météo restent des risques, pas des objectifs à supprimer.
+
+## Candidat privé · explorer sans flèche imposée
+
+- Au Goulet, ne pas guider vers un chantier choisi par le jeu. Indiquer le retour à la cale, le vestige lorsqu’il est réellement à portée, les ressources proches et les manipulations déjà engagées. En cas de froid dangereux, le repli accessible prime toujours. Les premiers départs, la carte et les carnets historiques sont inchangés.
+- Vérifié en tactile émulé : retour volontaire sans basalte, poisson après une vraie installation et visite du vestige sans réserve. Quatre parcours témoins sauvegardent exactement les mêmes octets ; trois carnets historiques réexportés à l’identique.
+- À améliorer séparément : tester en campagne un départ sans stèle et la reprise de son carnet sur deux onglets. Deux ordres (jardin puis mer, mer puis jardin) sont joués en prototype privé, pas dans la version distribuée. Ne pas traiter un carnet illisible comme libre. Le Bois des Échos reste une exploration optionnelle en prototype, pas une étape imposée.
+
+## Candidat privé · découvrir le carrelet
+
+- Au premier soulèvement réussi, le message existant explique que le bloc sert au filet. Il présente le bac seulement s’il est libre en haut et qu’une corde est disponible ; sinon le portage reste l’option immédiate. Pas d’annonce persistante ni de changement des portées, du cap, des commandes, du rendu ou des stocks. Le froid urgent et l’alerte de la Patelle restent prioritaires.
+- Contrôles de ce lot : premiers gestes, cadrage tactile court et large, absence de répétition et garde d’alerte dans `tests/carrelet-premiere-prise.spec.ts` et `tests/carrelet-avis.test.ts`. Rejeu à bras et au bac, de la prise jusqu’au poisson, sans prélèvement de pierres. Build, 345 tests unitaires et 14 parcours Chromium vérifiés, sans publier ce candidat.
+
+## Candidats en validation · 0.1.83 à 0.1.88
+
+- Préparation maritime : origines, destinations et sens des bouées partagés par le comparateur, le guidage et l’atlas. Les traversées existantes et les carnets historiques sont rigoureusement inchangés. Aucun accès à une nouvelle île dans ce lot.
+
+- Préparation de la troisième rive : attribution des ouvrages centralisée sans changer les deux rives actuelles. Comparaison exacte sur cinq graines, dans les deux sens, par temps sec et sous la pluie. Trois carnets historiques réexportés à l’identique.
 
 - Sauvegardes : une enveloppe future dans le carnet ou son secours protège l’emplacement ; import futur refusé sans mutation, autres carnets utilisables, corruption ordinaire toujours récupérable. Ce garde ne s’applique pas aux anciens builds déjà en cache. Pas de nouveau format ni d’extension géographique publiée.
 
@@ -176,6 +216,9 @@
 - Réserve de basalte du Goulet : modèle Blender et atlas dédié, 272 triangles, 29 Ko. Revue en jeu au sec, sous la pluie et caméra reculée ; récolte jusqu’à épuisement, reprise et secours vérifiés dans Chromium tactile.
 
 - Choix toit ou treuil rejoué depuis un même état sous la pluie : véritable feu protégé ou livraison des matériaux et repli sous roche. L’objectif reconnaît désormais le couvert réel ; sortie, aube et charge rejouées en Chromium.
+
+- Le Rivage peut être un lieu où s’installer, pas seulement la route du Goulet. Après la première aube, un refuge habité retire le cap distant sans retirer les choix. À vrai couvert et vrai foyer, la halte s’arrête au premier pas sec sans visite préalable. Deux modifications développées ensemble, non annoncées en ligne avant validation sur les fichiers publiés.
+- Cap du jeu libre : comparer les décisions rendues possibles, pas le nombre de nouveaux systèmes. Toile libre écartée pour l’instant : sur trois graines le treuil laisse le temps de cueillir la fibre et sa caisse finance le même toit. Le vrai abri local existe et peut déjà écourter un repli ; une raison durable d’occuper la lisière reste à trouver. Le départ avant la stèle est encore une expérimentation de compatibilité des carnets.
 
 ## À améliorer
 

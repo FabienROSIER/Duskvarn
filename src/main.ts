@@ -1,3 +1,4 @@
+import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
 import {emptySlot,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
 import {reefShelter} from './navigation.ts';
@@ -21,7 +22,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,counterweightCarryTip,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -276,6 +277,7 @@ function action(){
   if(blocked())return;
   if(mode){applyBuild();return;}
   const sailed=atSea(s),target=sailed?null:footInteraction(s),node=target?.kind==='gather'?reach(s):undefined;
+  const firstCarry=target?.kind==='carrelet'&&target.action==='lift'&&!s.carrelet;
   const stock=node?.left,cargo=s.cargo,r=act(s);
   if(sailed!==atSea(s))lockControls();
   if(r==='voile'){
@@ -291,7 +293,8 @@ function action(){
     else if(target?.kind==='carrelet')scene.gesture(s,target.action==='lift'?'pickup':'use');
     else scene.gesture(s,'use',s.ruins);
   }
-  outcome(r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
+  const tip=firstCarry&&r.ok?counterweightCarryTip(s):undefined;
+  outcome(tip?{...r,why:tip}:r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
 function blocked(){return book.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function openMap(){
@@ -377,8 +380,8 @@ function hud(){
     availability?.ok&&availability.mode==='pluie'?RAIN_WATCH_LABEL:'Veiller près du feu';
   if(watchButton.textContent!==watchText){watchButton.setAttribute('aria-pressed',String(!!watching));watchButton.textContent=watchText;}
   bearing($('time'),gameTime(s.t)+' · '+(isNight(s.t)?'Nuit':isDarkening(s.t)?'Crépuscule':'Jour')+(isWet(s.t)?' · Pluie':'')+' · N',screenOctant(0,-1,azimuth));
-  const cover=warmth(s);
-  $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered?' · À couvert':!cover.fire&&(isWet(s.t)||isNight(s.t))&&underLee(s)?' · Sous le vent':'');
+  const cover=warmth(s),coverLabel=isWet(s.t)?'À l’abri de la pluie':'À couvert';
+  $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered?' · '+coverLabel:!cover.fire&&(isWet(s.t)||isNight(s.t))&&underLee(s)?' · Sous le vent':'');
   $('inventory').textContent=(s.axe?'Hache · ':'')+'Bois '+s.bag.bois+' · Pierre '+s.bag.pierre+' · Fibre '+s.bag.fibre+' · Baies '+s.bag.baies;
   for(const key of ['hp','stamina','temp'] as const){
     const gauge=$('gauge-'+key),value=Math.round(s.player[key]);
@@ -392,7 +395,7 @@ function hud(){
   const sheltered=$('sheltered');
   const lee=!cover.covered&&!cover.fire&&(isWet(s.t)||isNight(s.t))&&underLee(s);
   sheltered.hidden=!cover.covered&&!lee;
-  const shelterLabel=lee?'Sous le vent':'À couvert';
+  const shelterLabel=lee?'Sous le vent':coverLabel;
   if(sheltered.title!==shelterLabel){
     sheltered.title=shelterLabel;
     sheltered.querySelector('small')!.textContent=shelterLabel;
@@ -449,7 +452,10 @@ function hud(){
   localCargo=!blocked()&&foot?.kind==='cargo';
   const site=mode?getPlace():null;
   const check=mode&&site&&canPlace(s,mode,site,angle,allowCrate);
+  const campContext=!mode&&settledCampContext(s);
   let description=mode?'':foot?.hint??context(s);
+  if(s.region==='shoal'&&foot?.kind==='none'&&description==='Explore le littoral et les sous-bois.')
+    description=underLee(s)?'Plateau sous le vent':'À pied sur le Goulet';
   if(foot?.kind==='boat'&&(s.player.temp>35||(cover.covered&&cover.fire))){
     if(shelterAdvice==='prepare')description='Toit + feu pour le retour ?';
     else if(shelterAdvice==='prepared')description='Repli prêt pour le retour.';
@@ -475,7 +481,7 @@ function hud(){
     direction=d.octant;
   }
   const fireDetersEnemy=!mode&&s.enemy?.phase==='traque'&&dist(s.enemy,s.player)<7&&cover.fire&&isNight(s.t);
-  if(!s.axe&&foot&&description===foot.hint&&!fireDetersEnemy){
+  if(!s.axe&&!campContext&&foot&&description===foot.hint&&!fireDetersEnemy){
     const harvest=foot.kind==='gather'?reach(s):null;
     const surplus=harvest&&s.bag[harvest.kind]>=toolsCost[harvest.kind];
     if(foot.kind==='none'||surplus){
@@ -487,8 +493,6 @@ function hud(){
     }
   }
   if(fireDetersEnemy)description='Le feu tient le Fend-Sel à distance.';
-  // During the first storm, a cold survivor looking for cover must not be sent back to the exposed winch.
-  const firstStormRetreat=!s.dawn&&s.region==='home'&&!voyage.atSea&&isWet(s.t)&&!cover.covered&&s.player.temp<=35;
   const cableGuide=mode?null:worldCableGuidance(s);
   if(localCargo)description=openCargoLabel;
   else if(foot?.kind==='carrelet'&&foot.action==='raise-net'&&carrelet){
@@ -514,13 +518,13 @@ function hud(){
         direct(voyage.target,tip+targetLabel+' · ',2);
       }
       else objectivePoint=voyage.target;
-    }else if(voyage.action==='none'){
-      const waiting=s.region==='home'&&(s.cargo==='livre'||s.cargo==='enRoute');
+    }else if(s.region==='home'&&voyage.action==='none'&&!campContext){
+      const waiting=s.cargo==='livre'||s.cargo==='enRoute';
       direct(waiting?s.rack:voyage.target,description+(waiting?' · Treuil : ':' · Canot : '),waiting?4.4:2.8);
     }
-  }else if(s.dawn&&!s.visits.ruins&&!mode&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
-  // Pendant la première nuit, le cap principal est de tenir, pas de quitter le feu pour le treuil.
-  else if(s.axe&&!s.choice&&!mode&&!firstStormRetreat&&(s.dawn||!isNight(s.t))&&dist(s.rack,s.player)>4.4)
+  }else if(s.dawn&&!s.visits.ruins&&!mode&&!campContext&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
+  // Le treuil reste accessible en s’en approchant, sans détour imposé à un camp déjà prêt.
+  else if(!mode&&firstNightPreparation(s)==='voile'&&dist(s.rack,s.player)>4.4)
     direct(s.rack,description+' · Treuil : ',4.4);
   else if(!mode&&!s.dawn&&s.region==='home'&&s.choice==='toit'&&dist(s.shelter,s.player)>2.45&&
     !s.buildings.some(b=>b.kind==='feu'))direct(s.shelter,'Ton toit est prêt · ',2.45);
@@ -530,7 +534,13 @@ function hud(){
   const underFirstStormCover=!s.dawn&&s.region==='home'&&cover.covered&&isWet(s.t);
   if(halt){localSchool=false;direct(halt,'Froid : halte sous toit · ',.65);}
   else if(refuge)direct(refuge,'Froid : refuge sous roche · ',REFUGE_COVER_RADIUS);
-  else if(!mode&&s.player.temp<=35&&!underFirstStormCover&&!(cover.covered&&cover.fire)){
+  else if(!blocked()&&s.axe&&!s.choice&&foot?.kind==='none'&&firstStormCold(s)&&cover.covered&&!cover.fire)
+    description='Construire → Feu';
+  else if(foot?.kind==='boat'&&s.dawn&&s.shoalVisited&&s.region==='home'&&isWet(s.t)&&s.player.temp<=35&&!cover.covered&&!cover.fire){
+    // After landing, put the real weather risk before any suggestion to sail again.
+    description='Froid : mets-toi à l’abri de la pluie';
+    direction=null;objectivePoint=null;
+  }else if(!mode&&s.player.temp<=35&&!underFirstStormCover&&!(cover.covered&&cover.fire)){
     const cold=voyage.atSea?'Froid : vise le mouillage':'Froid : cherche un abri et un feu';
     description=cold+' · '+description;
   }
@@ -640,7 +650,7 @@ $('attack').addEventListener('click',strike);
 const tabs=[...book.querySelectorAll<HTMLButtonElement>('nav button')];
 const benchPlan=$('book-bench-plan');
 let category=0;
-const benchOnShore=()=>s.buildings.some(b=>b.kind==='etabli'&&(b.x>110)===(s.region==='shoal'));
+const benchOnShore=()=>s.buildings.some(b=>b.kind==='etabli'&&legacyBuildingShore(b)===s.region);
 function benchBagShortfall(){
   const short={...costs.etabli};
   for(const key of crateResources)short[key]=Math.max(0,short[key]-s.bag[key]);
@@ -799,7 +809,7 @@ function drawBook(){
   }
 
   const box=atSea(s)?undefined:s.buildings.find(b=>b.kind==='casier'&&b.crate&&
-    (b.x>110)===(s.region==='shoal')&&dist(s.player,b)<=3.5);
+    legacyBuildingShore(b)===s.region&&dist(s.player,b)<=3.5);
   const localStock=box?.crate;
   for(const r of recipes.slice(category*3,category*3+3)){
     const {why,parts}=recipeState(s,r);
@@ -832,6 +842,16 @@ function drawBook(){
     text.append(title,effect,price);
     card.append(engraving(r.id),text);
     const missing=parts.filter(({have,need})=>have<need);
+    if(r.id==='pic'&&why==='Matériaux manquants'&&missing.length===1&&missing[0].key==='planche'){
+      const handPlank=recipes.find(job=>job.id==='planche');
+      if(handPlank?.cost.bois&&!recipeState(s,handPlank).why){
+        const hint=document.createElement('p');
+        hint.id='pic-planche-source';
+        hint.textContent='Outils → '+handPlank.name+' · '+handPlank.cost.bois+' bois';
+        text.append(hint);
+        button.setAttribute('aria-describedby',hint.id);
+      }
+    }
     const first=crateResources.find(k=>missing.some(part=>part.key===k));
     if(why==='Matériaux manquants'&&box&&localStock&&first&&missing.every(({key,have,need})=>{
       const k=crateResources.find(k=>k===key);
@@ -855,7 +875,10 @@ function selectTab(i:number){
   const manque=offerPlan?benchBagShortfall():'';
   const benchNote=offerPlan?'Plan : '+costText(costs.etabli)+' · '+(manque?'Manque au sac : '+manque:'Matériel dans le sac.'):
     'Reste à moins de 3,5 m de ton établi pour utiliser ces recettes.';
-  $('book-note').textContent=['Quantités indiquées en réserve / coût.',benchNote,'Les soins et repas sont consommés aussitôt.','Le temps est suspendu dans ce menu. Portée de gestion · 3,5 m.'][i];
+  const care=i===2&&started?thermalCare(s,SIM_DT):null;
+  const survivalNote=care==='froid'?'Le froid blesse. Un soin ne réchauffe pas.':
+    care==='feu'?'Au feu, ta vie remonte sans soin.':'Les soins et repas sont consommés aussitôt.';
+  $('book-note').textContent=['Quantités indiquées en réserve / coût.',benchNote,survivalNote,'Le temps est suspendu dans ce menu. Portée de gestion · 3,5 m.'][i];
   drawBook();
 }
 function openRecipeCrate(id:string,material:typeof crateResources[number]){

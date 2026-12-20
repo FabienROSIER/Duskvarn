@@ -35,13 +35,13 @@ for(const halt of [false,true])test('réserve partielle : récolte ou départ li
     const objective=p.locator('#objective'),hint=p.locator('#hint'),gather=p.locator('#gather span');
     const raw=()=>p.evaluate(k=>localStorage.getItem(k)!,key);
     await tap('#continue');await p.clock.runFor(180);
-    await expect(objective).toContainText('explore le plateau');
+    await expect(objective).toHaveText('Réserve haute · basalte disponible');
     await expect(gather).toHaveText('Ramasser');
     await tap('#gather');await p.clock.runFor(190);
     const bytes=await raw(),snap=restore(bytes)!;
     expect(snap.shoal.nodes[0].left).toBe(3);expect(snap.bag.pierre).toBe(s.bag.pierre+1);
     await shot('01-une-pierre.png');
-    await expect(objective).toContainText('3 pierres restantes · retour possible',{timeout:2400});
+    await expect(objective).toContainText('3 pierres restantes',{timeout:2400});
     await expect(gather).toHaveText('Ramasser');
     if(halt)await expect(hint).toContainText('Froid : halte sous toit');
     else{
@@ -53,11 +53,11 @@ for(const halt of [false,true])test('réserve partielle : récolte ou départ li
     expect(restore(paused)!.shoal.nodes[0].left).toBe(3);
     await p.reload();expect(await raw()).toBe(paused);
     await tap('#continue');await p.clock.runFor(180);
-    await expect(objective).toContainText('3 pierres restantes · retour possible');
+    await expect(objective).toContainText('3 pierres restantes');
     const stick=(await p.locator('#joystick').boundingBox())!;
     await touch(stick.x+stick.width/2-29,stick.y+stick.height/2);await p.clock.runFor(1140);await release();
     await p.clock.runFor(170);
-    await expect(objective).toContainText('la cale ouest permet de rentrer');
+    await expect(objective).toHaveText('Goulet noir · exploration libre');
     await shot('02-depart-libre.png');
     await tap('#pause');
     expect(restore(await raw())!.shoal.nodes[0].left).toBe(3);

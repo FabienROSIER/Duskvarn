@@ -1,19 +1,20 @@
+import {legacyBuildingShore} from './rive-ouvrages.ts';
 import { generate,heightAt,radiusAt,WORLD_GENERATOR_VERSION } from './terrain.ts';
 import { shoalHeight,shoalLandmarks,shoalRadius,SHOAL_GENERATOR_VERSION,type ShoalLandmarks } from './shoal.ts';
 import { decodeNavigation,initialNavigation,islandCenters,launch,makeNavigationMap,navigationPose,
-  stepNavigation,tryDock,waterExposure,type Dock,type Helm,type IslandId,type NavigationMap,
-  type NavigationPorts,type NavigationState,type Weather } from './navigation.ts';
+  rivageGouletBuoys,rivageGouletLeg,rivageGouletLine,stepNavigation,tryDock,waterExposure,
+  type Dock,type Helm,type IslandId,type NavigationMap,type NavigationPorts,type NavigationState,type Passage,type Weather } from './navigation.ts';
 import { cablePose,cableStatus,cableStock,createCableRoute,initialCableState,operateCable,restoreCableLedger,stepCable,
   type CableAction,type CableLedger,type CableRoute,type CableState } from './cable.ts';
 import {createCounterweightSite,initialCounterweight,operateCounterweight,stepCounterweight,readCounterweight,
-  counterweightMotion,counterweightOwnsCable,counterweightCanEmbark,counterweightCablePose,counterweightNet,recoverCounterweight,
+  COUNTERWEIGHT_ROPE_COST,counterweightMotion,counterweightOwnsCable,counterweightCanEmbark,counterweightCablePose,counterweightNet,recoverCounterweight,
   type CounterweightAction,type CounterweightSite,type CounterweightState,type CounterweightOperator} from './contrepoids.ts';
 import {VESTIGES_BODIES,furnitureBody} from './solides-usage.ts';
 import {CREATURE_CLEARANCE,PLAYER_CLEARANCE,REFUGE,WALL,footprint as polygon,frame,lineBlocked,occupied,sweep,type Hit} from './solides.ts';
 import {advancePatelle,createPatelleSite,hurtPatelle,initialPatelle,PATELLE_HP,PATELLE_TERRITORY,PATELLE_TRIGGER_RANGE,PATELLE_GUARD_HALF_ANGLE,type PatelleSite,type PatelleState} from './patelle.ts';
 import {courantCoupe} from './brise-vent.ts';
 export { heightAt,radiusAt };
-export type { CableAction,Helm,IslandId };
+export type { CableAction,Helm,IslandId,Passage };
 export type P={x:number,z:number};
 export type Resource='bois'|'pierre'|'fibre'|'baies';
 export type Node=P&{id:string,kind:Resource,left:number,max:number};
@@ -28,7 +29,6 @@ type Building=P&{id:string,kind:Build,a:number;crate?:Crate;roofPaid?:true;impro
 type Enemy=P&{a:number,phase:'traque'|'alerte'|'charge'|'fuite',hp:number,timer:number,spent:boolean,wallIntercepted?:true};
 type Result={ok:boolean,why:string};
 type Bag=Record<Resource,number>;
-export type Passage='large'|'chenal';
 export type VoyageStatus={
   unlocked:boolean;atSea:boolean;passage:Passage;target:P;targetKind:'quai'|'balise'|'mouillage';destination:IslandId;
   action:'embark'|'dock'|'return'|'slow'|'none';exposure:number;speed:number;
@@ -163,16 +163,38 @@ export function worldCarreletStatus(s:State){
     braked:block.place==='descending'?block.braked:state.returning?.braked??false,
     returning:state.returning!==null,caught:s.carrelet?.caught??false} as const;
 }
+function carreletCableOption(s:State,rel:CounterweightState){
+  const cable=activeCable(s);
+  if(!cable)return 'unrigged';
+  if(cable.phase!=='pret'||counterweightOwnsCable(rel))return 'occupied';
+  return stock(s).corde<COUNTERWEIGHT_ROPE_COST?'no-rope':'ready';
+}
 function carreletCableControl(s:State,site:CounterweightSite,rel:CounterweightState):CarreletControls|null{
-  const at=shoalP(s,s.player),stoneCable=activeCable(s);
+  const at=shoalP(s,s.player);
   if(dist(at,site.cable.receiver)<=CABLE_STATION_RANGE){
     if(rel.block.place==='received')return {action:'lift',label:'Soulever le contrepoids'};
     const movement=rel.block.place==='descending'?rel.block:rel.returning;
     if(movement)return movement.braked?{action:'resume',label:'Desserrer le frein'}:{action:'brake',label:'Serrer le frein'};
   }
-  if(rel.block.place==='held'&&!counterweightOwnsCable(rel)&&stoneCable?.phase==='pret'&&dist(at,site.cable.source)<=CABLE_STATION_RANGE)
-    return {action:'dispatch',label:'Sangler · 1 corde',...(stock(s).corde<1?{disabled:true as const}:{})};
+  if(rel.block.place==='held'&&dist(at,site.cable.source)<=CABLE_STATION_RANGE){
+    const option=carreletCableOption(s,rel);
+    if(option==='ready'||option==='no-rope')
+      return {action:'dispatch',label:`Sangler · ${COUNTERWEIGHT_ROPE_COST} corde`,...(option==='no-rope'?{disabled:true as const}:{})};
+  }
   return null;
+}
+/** Avis de prise en main, sans promettre un bouton hors de portée ni interrompre une urgence. */
+export function counterweightCarryTip(s:State):string|undefined{
+  const rel=s.carrelet?.state;
+  if(rel?.block.place!=='held')return;
+  if(s.player.temp<=35){const cover=warmth(s);if(!cover.covered||!cover.fire)return;}
+  if((s.patelle?.phase==='redressement'||s.patelle?.phase==='souffle')&&patelleNear(s))return;
+  switch(carreletCableOption(s,rel)){
+    case 'ready':return `Pour le filet : porte le bloc ou sangle-le au bac libre (${COUNTERWEIGHT_ROPE_COST} corde).`;
+    case 'unrigged':return 'Filet : à bras (bac non monté).';
+    case 'occupied':return 'Pour le filet : porte le bloc. Le bac est occupé.';
+    case 'no-rope':return `Filet : à bras. Manque ${COUNTERWEIGHT_ROPE_COST-stock(s).corde} corde.`;
+  }
 }
 export function useCarrelet(s:State,action:CounterweightAction):Result{
   if(!canHandleCable(s))return refused('Approche le carrelet à pied, au Goulet noir.');
@@ -252,7 +274,8 @@ export function worldCableStatus(s:State):WorldCableStatus{
   const station=canHandleCable(s)?
     dist(s.player,route.source)<=CABLE_STATION_RANGE?'source':dist(s.player,route.receiver)<=CABLE_STATION_RANGE?'receiver':null:null;
   const actions:CableAction['kind'][]=[];
-  let message=ledger?cableStatus(route,ledger):'La réserve n’est pas raccordée à ce câble.';
+  let message=ledger?(cable.phase==='aReparer'?'Bac hors service · départ près de la réserve haute.':cableStatus(route,ledger)):
+    'La réserve n’est pas raccordée à ce câble.';
   let maxDispatch=0;
   const braked=(cable.phase==='descente'||cable.phase==='retour')&&cable.braked;
   if(ledger&&station==='source'&&cable.phase==='aReparer'&&(ledger.reserveLeft>0||heldCounterweight(s))){
@@ -276,7 +299,7 @@ export function worldCableStatus(s:State):WorldCableStatus{
   return {...stock,phase:cable.phase,installed:cable.phase!=='aReparer',station,actions,message,braked,maxDispatch};
 }
 
-/** Follow the unfinished cable task, without replacing the available quay actions. */
+/** Follow committed transport; otherwise describe only an opportunity actually within reach. */
 export function worldCableGuidance(s:State):{target:P;reach:number;label:string;objective:string}|null{
   if(!canHandleCable(s))return null;
   const route=worldCableRoute(s),reserve=cableReserve(s,route),cable=activeCable(s);
@@ -285,30 +308,21 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
   const heavy=s.carrelet?.state;
   if(heavy){
     const site=counterweightSite(s);
-    if(heldCounterweight(s)&&site&&dist(s.player,worldP(s,site.lever))>CARRELET_REACH)
-      return carriedCarreletCap(s,site);
+    if(heldCounterweight(s)&&site)return carriedCarreletCap(s,site);
     if(heavy.block.place==='descending'||heavy.block.place==='received')
       return {...receiver,label:'Réception du contrepoids',objective:heavy.block.place==='received'?'Carrelet · récupère le contrepoids au quai':'Carrelet · le contrepoids descend'};
     if(heldCounterweight(s))return null;
   }
   if(!cable){
-    if(reserve.left!==reserve.max){
-      // An unfinished manual harvest is only a local option, never a request to come back.
-      if(reserve.left<=0||reach(s)!==reserve)return null;
-      const count=reserve.left===1?'1 pierre restante':reserve.left+' pierres restantes';
-      return {target:reserve,reach:HARVEST_RANGE,label:usesPick(s,reserve)?'Miner encore':'Ramasser encore',objective:count+' · retour possible'};
-    }
-    const plateau=s.shoal.plateau;
-    // The west landing leads onto the sheltered cut before the ramp east to the reserve.
-    // Once the reserve is known, do not insert this first-approach waypoint again.
-    const approachesFromWest=!s.shoalReserveSeen&&s.player.x<plateau.x-plateau.halfWidth;
-    return {target:approachesFromWest?plateau:route.source,reach:CABLE_STATION_RANGE,
-      label:approachesFromWest?'Plateau sous le vent':'Réserve haute',objective:'Goulet noir · explore le plateau et la réserve'};
+    // Leave the island open until the player reaches the actual harvest range.
+    if(reserve.left<=0||reach(s)!==reserve)return null;
+    const full=reserve.left===reserve.max;
+    const count=reserve.left===1?'1 pierre restante':reserve.left+' pierres restantes';
+    return {target:reserve,reach:HARVEST_RANGE,label:full?'Réserve haute':usesPick(s,reserve)?'Miner encore':'Ramasser encore',
+      objective:full?'Réserve haute · basalte disponible':count};
   }
   if(cable.phase==='pret'&&reserve.left>0&&dist(s.player,route.source)<=CABLE_STATION_RANGE)
-    return {target:route.source,reach:CABLE_STATION_RANGE,label:'Départ du bac',objective:'Envoie le basalte au ponton ou ramasse-le ici'};
-  if(cable.phase==='pret'&&reserve.left===reserve.max)
-    return {...receiver,label:'Manivelle',objective:'Goulet noir · rejoins la manivelle à la cale'};
+    return {target:route.source,reach:CABLE_STATION_RANGE,label:'Départ du bac',objective:'Bac prêt · basalte disponible'};
   if(cable.phase==='descente')
     return {...receiver,label:cable.braked?'Manivelle':'Réception du bac',
       objective:cable.braked?'Goulet noir · desserre le frein':'Goulet noir · le bac descend'};
@@ -409,9 +423,8 @@ function constructionPayment(s:State,kind:Build,p:P,allowCrate:boolean){
   const fromCable=constructionFromCable(s,kind,p);
   const fromBag={...costs[kind],pierre:costs[kind].pierre-fromCable};
   const fromCrate=empty();
-  const shoal=s.region==='shoal';
-  const site=allowCrate&&(p.x>110)===shoal?s.buildings.find(b=>
-    b.kind==='casier'&&(b.x>110)===shoal&&b.crate&&dist(s.player,b)<=3.5&&dist(p,b)<=3.5):undefined;
+  const site=allowCrate&&legacyBuildingShore(p)===s.region?s.buildings.find(b=>
+    b.kind==='casier'&&legacyBuildingShore(b)===s.region&&b.crate&&dist(s.player,b)<=3.5&&dist(p,b)<=3.5):undefined;
   if(site?.crate)for(const k of crateResources){
     fromCrate[k]=Math.min(site.crate[k],Math.max(0,fromBag[k]-s.bag[k]));
     fromBag[k]-=fromCrate[k];
@@ -426,7 +439,7 @@ export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
   if(kind!=='jardin'&&kind!=='scierie'&&kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='toit'&&kind!=='casier')return refused('Ouvrage inconnu.');
   if(!Number.isFinite(p.x+p.z)||dist(s.player,p)>9)return refused('Terrain hors de portée');
-  if(kind==='casier'&&s.buildings.some(b=>b.kind==='casier'&&(b.x>110)===(p.x>110)))
+  if(kind==='casier'&&s.buildings.some(b=>b.kind==='casier'&&legacyBuildingShore(b)===legacyBuildingShore(p)))
     return refused('Tu as déjà un casier sur cette rive.');
   const h=worldHeight(s.seed,p.x,p.z);
   const corners=[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>worldHeight(s.seed,p.x+x,p.z+z));
@@ -513,12 +526,14 @@ export function useCargo(s:State):Result{
 }
 export const FIRE_COVER_RADIUS=2.65;
 export const REFUGE_FIRE_RADIUS=1.85, REFUGE_COVER_RADIUS=1.58;
-/** State of a particular hearth, irrespective of how far away the player stands.
- * The refuge lies on the Rivage (x ≤ 74); the Goulet starts at x ≥ 118,
- * beyond both the refuge protection radius and the player's heating radius. */
-export function hearthBurns(s:State,fire:P):boolean{
-  return !isWet(s.t)||dist(s.shelter,fire)<REFUGE_FIRE_RADIUS||
+// The refuge and the Goulet are farther apart than either protection radius.
+function hearthSheltered(s:State,fire:P):boolean{
+  return dist(s.shelter,fire)<REFUGE_FIRE_RADIUS||
     s.buildings.some(b=>b.kind==='toit'&&dist(b,fire)<FIRE_COVER_RADIUS);
+}
+/** State of a particular hearth, irrespective of how far away the player stands. */
+export function hearthBurns(s:State,fire:P):boolean{
+  return !isWet(s.t)||hearthSheltered(s,fire);
 }
 function naturallyCoveredAtRefuge(s:State):boolean{
   return s.region==='home'&&dist(s.shelter,s.player)<REFUGE_COVER_RADIUS;
@@ -543,9 +558,12 @@ function insideSolid(s:State,p:P,r:number):boolean{
 function solidRadius(n:Node):number{
   return n.left>0&&n.max>=5?(n.kind==='pierre'?1.15:n.kind==='bois'?.64:0):0;
 }
+export function firstStormCold(s:State):boolean{
+  return s.region==='home'&&!s.dawn&&!atSea(s)&&isWet(s.t)&&s.player.temp<=35;
+}
 /** A discovered rock shelter is useful even without a hearth, but never point through its solid back. */
 export function homeColdRefuge(s:State):P|null{
-  if(s.region!=='home'||s.dawn||atSea(s)||!isWet(s.t)||s.player.temp>35||!s.seen.includes('refuge'))return null;
+  if(!firstStormCold(s)||!s.seen.includes('refuge'))return null;
   const {covered,fire}=warmth(s);
   const target=s.shelter,length=dist(s.player,target);
   if(covered||fire||length>11||solidHit(s,s.player,target,PLAYER_CLEARANCE))return null;
@@ -565,7 +583,7 @@ export function shoalColdHalt(s:State,following=false):P|null{
   if(s.region!=='shoal'||atSea(s)||(following?s.player.temp>=60:s.player.temp>35)||(!isWet(s.t)&&!isNight(s.t)))return null;
   const current=warmth(s);
   if(current.covered&&current.fire)return null;
-  const candidates=s.buildings.filter(b=>b.kind==='toit'&&b.x>110&&dist(b,s.player)<=28&&
+  const candidates=s.buildings.filter(b=>b.kind==='toit'&&legacyBuildingShore(b)==='shoal'&&dist(b,s.player)<=28&&
     s.buildings.some(f=>f.kind==='feu'&&dist(b,f)<FIRE_COVER_RADIUS))
     .sort((a,b)=>dist(a,s.player)-dist(b,s.player));
   for(const roof of candidates){
@@ -608,7 +626,7 @@ function hasQuayShelter(s:State,shore:IslandId):boolean{
   const local=s.region===shore?s:{...s,region:shore};
   const land=landingFoot(local,s.chart.docks[shore]);
   if(!land)return false;
-  const radius=8, onShore=(p:P)=>(p.x>110)===(shore==='shoal');
+  const radius=8, onShore=(b:Building)=>legacyBuildingShore(b)===shore;
   const fires=s.buildings.filter(b=>b.kind==='feu'&&onShore(b)&&dist(b,land)<=radius+5.4&&hearthBurns(s,b));
   for(const roof of s.buildings){
     if(roof.kind!=='toit'||!onShore(roof)||dist(roof,land)>radius+1.35)continue;
@@ -642,9 +660,10 @@ const chillAt=(s:State,p:P,weather:Weather)=>.2+waterExposure(s.chart,p,weather)
 /** Indicative unbounded loss along the buoy line, holding the current weather and a steady oar. */
 export function passagePreview(s:State){
   const weather=seaWeather(s.t);
-  const {home,shoal}=s.chart.docks;
+  // Les deux cales affichent la même estimation, intégrée dans l'ordre historique.
+  const leg=rivageGouletLeg('home');
   const estimate=(passage:Passage)=>{
-    const points=[home.berth,...s.chart.routes[passage],shoal.berth];
+    const points=rivageGouletLine(s.chart,leg,passage);
     let distance=0,cooling=0;
     for(let i=1;i<points.length;i++){
       const a=points[i-1],b=points[i],length=dist(a,b),samples=Math.max(1,Math.ceil(length/2));
@@ -668,19 +687,19 @@ export function choosePassage(s:State,passage:Passage):Result{
   return accepted(passage==='large'?'Passe du large : plus courte, aux embruns.':'Chenal sous le vent : un détour à l’abri du récif.');
 }
 
-/** Guidance only. The order of route marks reverses from the second island. */
+/** En mer l'origine reste le dernier quai, pas le rivage le plus proche. */
+export const currentRivageGouletLeg=(s:State)=>rivageGouletLeg(s.nav.mode==='sailing'?s.nav.lastDock:s.region);
+
+/** Guidage seulement : cette lecture ne pilote pas le canot ni l'accostage. */
 export function voyageStatus(s:State):VoyageStatus{
-  const sea=atSea(s), from=s.nav.mode==='sailing'?s.nav.lastDock:s.region;
-  const destination:IslandId=from==='home'?'shoal':'home';
-  const marks=s.chart.routes[s.passage];
-  const buoys=from==='home'?[...marks]:[...marks].reverse();
+  const sea=atSea(s),leg=currentRivageGouletLeg(s),{origin,destination,sign}=leg;
   const forward=(p:P)=>p.x*s.chart.forward.x+p.z*s.chart.forward.z;
-  const nextBuoy=sea?buoys.find(p=>(forward(p)-forward(s.player))*(from==='home'?1:-1)>1.5):undefined;
+  const nextBuoy=sea?rivageGouletBuoys(s.chart,leg,s.passage).find(p=>(forward(p)-forward(s.player))*sign>1.5):undefined;
   const target=sea?(nextBuoy??s.chart.docks[destination].berth):s.chart.docks[s.region].land;
   const targetKind=!sea?'quai':nextBuoy?'balise':'mouillage';
   const docking=sea?tryDock(s.chart,sailingPorts(s),s.nav):null;
   const action=!sea?(nearCale(s)&&navigationUnlocked(s)?'embark':'none')
-    : docking?.ok?(docking.dock.island===from?'return':'dock')
+    : docking?.ok?(docking.dock.island===origin?'return':'dock')
     : docking?.reason==='too-fast'&&dist(s.player,s.chart.docks[destination].berth)<3?'slow':'none';
   return {unlocked:navigationUnlocked(s),atSea:sea,passage:s.passage,target,targetKind,destination,action,
     exposure:sea?waterExposure(s.chart,s.player,seaWeather(s.t)):0,speed:boatPose(s).speed};
@@ -924,6 +943,22 @@ function enemyStep(s:State,dt:number){
     if(e.timer<=0)e.phase='traque';
   }
 }
+function stepLandThermalVitals(s:State,dt:number){
+  const w=warmth(s),outside=!w.covered,away=s.region==='shoal';
+  const leeward=underLee(s)||(away&&s.shoalWindKnown===true&&courantCoupe(s.player,{x:0,z:-1},
+    s.buildings.filter(b=>b.kind==='mur'),p=>worldHeight(s.seed,p.x,p.z)));
+  const thermal=w.fire?14:(isWet(s.t)&&outside?(away?(leeward?-.68:-3.6):-3.1):
+    isNight(s.t)&&outside?(away?(leeward?-.22:-1.6):-1.35):w.covered?2.8:.95);
+  s.player.temp=range(s.player.temp+dt*thermal*(thermal<0&&s.atelier?.cape ? .5 : 1),0,100);
+  s.player.hp=range(s.player.hp+dt*(s.player.temp<=14?-2.8:w.fire?.6:0),0,100);
+}
+/** Échange thermique du prochain pas à pied, immobile à la sortie du carnet. */
+export function thermalCare(s:State,dt:number):'froid'|'feu'|null{
+  if(atSea(s)||s.player.hp<=0)return null;
+  const next={...s,t:s.t+dt,player:{...s.player}};
+  stepLandThermalVitals(next,dt);
+  return next.player.hp<s.player.hp?'froid':next.player.hp>s.player.hp?'feu':null;
+}
 export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   if(!Number.isFinite(dt)||dt<=0)return;
   dt=Math.min(.25,dt);
@@ -956,13 +991,8 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
     move(s,s.player,unit.x*speed*dt,unit.z*speed*dt);
   }
   s.player.stamina=range(s.player.stamina+dt*(running?-14:s.meal>0?16:9),0,100);
-  const w=warmth(s),outside=!w.covered,away=s.region==='shoal';
-  const leeward=underLee(s)||(away&&s.shoalWindKnown===true&&courantCoupe(s.player,{x:0,z:-1},
-    s.buildings.filter(b=>b.kind==='mur'),p=>worldHeight(s.seed,p.x,p.z)));
-  const thermal=w.fire?14:(isWet(s.t)&&outside?(away?(leeward?-.68:-3.6):-3.1):
-    isNight(s.t)&&outside?(away?(leeward?-.22:-1.6):-1.35):w.covered?2.8:.95);
-  s.player.temp=range(s.player.temp+dt*thermal*(thermal<0&&s.atelier?.cape ? .5 : 1),0,100);
-  s.player.hp=range(s.player.hp+dt*(s.player.temp<=14?-2.8:w.fire?.6:0),0,100);
+  const away=s.region==='shoal';
+  stepLandThermalVitals(s,dt);
   if(!away){
     if(isNight(s.t)&&!s.enemySeen&&s.t%900>=707&&!s.dawn)initEnemy(s);
     enemyStep(s,dt);
@@ -973,7 +1003,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   if(s.player.hp<=0){
     dropCarreletAtDeath(s);
     // Seule une fraction du stock de matériaux est perdue ; les ouvrages et choix persistent.
-    const last=s.buildings.find(b=>b.kind==='toit'&&(b.x>110)===away)??
+    const last=s.buildings.find(b=>b.kind==='toit'&&legacyBuildingShore(b)===s.region)??
       (away?(landingFoot(s,s.chart.docks.shoal)??s.shoal.landing):s.spawn);
     s.player.x=last.x;s.player.z=last.z;s.player.hp=85;s.player.temp=62;s.player.stamina=90;
     let lost=0;
@@ -997,10 +1027,9 @@ type FootInteractionName={label:string;hint:string};
 type FootInteraction=FootInteractionName&({kind:'cargo'|'wait'|'boat'|'sailcloth'|'stele'|'vestige'|'gather'|'none'}|{kind:'production';building:Building}|{kind:'carrelet';action:CounterweightAction});
 function readyStation(s:State):FootInteraction|undefined{
   if(atSea(s))return;
-  const shore=s.region==='shoal';
   let best:FootInteraction|undefined,nearest=Infinity;
   for(const b of s.buildings){
-    if(!b.batch||(b.x>110)!==shore)continue;
+    if(!b.batch||legacyBuildingShore(b)!==s.region)continue;
     const distance=dist(b,s.player);
     if(distance>CAMP_REACH||distance>=nearest)continue;
     const lot=production(b,s.t);
@@ -1088,10 +1117,23 @@ function axeObjective(s:State){
   const missing=resources.filter(k=>s.bag[k]<toolsCost[k]);
   return 'Fabrique une hache · '+(missing.length?'manque '+missing.map(k=>(toolsCost[k]-s.bag[k])+' '+names[k]).join(', '):'les matériaux sont prêts');
 }
+/** Preparation is inferred from real shelter, not from standing beside a fire. */
+export function firstNightPreparation(s:State):'froid'|'camp'|'voile'|null{
+  if(!s.axe||s.choice||s.dawn||s.region!=='home'||atSea(s)||isNight(s.t))return null;
+  if(firstStormCold(s))return 'froid';
+  return s.buildings.some(b=>b.kind==='feu'&&legacyBuildingShore(b)==='home'&&hearthSheltered(s,b))?'camp':'voile';
+}
+/** An occupied camp briefly takes precedence over distant suggestions, never over a task at the quay. */
+export function settledCampContext(s:State):boolean{
+  if(!s.dawn||s.region!=='home'||s.shoalVisited||atSea(s)||
+    s.cargo==='enRoute'||s.cargo==='livre'||dist(s.player,s.rack)<4.4||nearCale(s))return false;
+  const {covered,fire}=warmth(s);
+  return covered&&fire;
+}
 export function objective(s:State){
   if(atSea(s))return 'En mer · '+(s.passage==='large'?'passe du large':'chenal sous le vent');
-  if(s.region==='shoal')return worldCableGuidance(s)?.objective??(s.shoal.reserve.left===s.shoal.reserve.max?
-    'Goulet noir · explore le plateau et la réserve':'Goulet noir · la cale ouest permet de rentrer');
+  if(s.region==='shoal')return worldCableGuidance(s)?.objective??'Goulet noir · exploration libre';
+  if(settledCampContext(s))return s.t>=900&&s.t<930?'Première aube · camp abrité':'Camp abrité · feu allumé';
   if(navigationUnlocked(s)&&s.cargo!=='livre'){
     if(!s.shoalVisited)return 'Canot au quai · cap sur le basalte du Goulet';
     // Offer a real use for today's haul, without requiring the cable or a second trip.
@@ -1110,12 +1152,20 @@ export function objective(s:State){
     return 'Tiens jusqu’à l’aube · '+duration;
   }
   if(!s.axe)return axeObjective(s);
-  if(!s.choice)return 'Suis la côte à l’est · la voile de l’épave';
+  const preparation=firstNightPreparation(s);
+  if(preparation==='froid'){
+    const {covered,fire}=warmth(s);
+    return !covered?'Froid · trouve un abri':fire?'Au sec · foyer allumé':'Au sec · pas de foyer allumé';
+  }
+  if(preparation==='camp')return 'Camp abrité · feu prêt pour la nuit';
+  if(preparation==='voile')return 'Option : voile de l’épave à l’est';
   if(s.cargo==='enRoute'&&dist(s.player,s.rack)<11)return 'Caisse en route · '+winchETA(s)+' s';
   if(s.cargo==='livre')return 'Récupère la caisse au quai';
   if(!s.buildings.some(b=>b.kind==='feu'))return 'Bâtis un foyer · 3 bois, 3 pierre';
-  if(!s.buildings.some(b=>b.kind==='toit'))return naturallyCoveredAtRefuge(s)?
-    'À l’abri sous roche · reprends des forces':'Prépare un toit ou gagne le refuge sous roche';
+  if(!s.buildings.some(b=>b.kind==='toit')){
+    if(!naturallyCoveredAtRefuge(s))return 'Prépare un toit ou gagne le refuge sous roche';
+    return isWet(s.t)&&!warmth(s).fire?'Au sec · pas de foyer allumé':'À l’abri sous roche · reprends des forces';
+  }
   return 'L’abri est prêt · explore ou prends des réserves';
 }
 export function serialize(s:State):string{
@@ -1176,14 +1226,14 @@ export function restore(raw:string):State|null{
     const pl=j.player as State['player'];
     if(!finite(pl.a,-10,10)||!finite(pl.hp,0,100)||!finite(pl.temp,0,100)||!finite(pl.stamina,0,100))return null;
     if(!resources.every(k=>Number.isInteger(j.bag[k])&&finite(j.bag[k],0,MATERIAL_LIMIT)))return null;
-    const ids=new Set<string>(), crateShores=new Set<boolean>();
+    const ids=new Set<string>(), crateShores=new Set<IslandId>();
     for(const b of j.buildings){
       const id=b?.id;
       if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!['mur','feu','toit','etabli','scierie','jardin','casier'].includes(b.kind)||!finite(b.a,-100,100)||!point(b,extended))return null;
       if(extended&&worldHeight(j.seed,b.x,b.z)<.36)return null;
       const site=b as Building;
       if(site.kind==='casier'){
-        const shore=site.x>110;
+        const shore=legacyBuildingShore(site);
         if(crateShores.has(shore))return null;
         crateShores.add(shore);
       }
@@ -1224,12 +1274,15 @@ export function restore(raw:string):State|null{
         (v.region!=='home'&&v.region!=='shoal')||(v.passage!=='large'&&v.passage!=='chenal')||
         typeof v.shoalVisited!=='boolean'||(v.region==='shoal'&&!v.shoalVisited)||
         (v.reserveSeen!==undefined&&(v.reserveSeen!==true||!v.shoalVisited))||!applyDelta(next.shoal.nodes,v.delta))return null;
-      if(!v.shoalVisited&&(next.shoal.nodes.some(n=>n.left!==n.max)||next.buildings.some(b=>b.x>110)))return null;
+      if(!v.shoalVisited&&(next.shoal.nodes.some(n=>n.left!==n.max)||next.buildings.some(b=>legacyBuildingShore(b)==='shoal')))return null;
       const nav=decodeNavigation(next.chart,terrainPorts(j.seed),v.nav);
       if(!nav)return null;
       if(nav.mode==='sailing'){
         if(nav.lastDock!==v.region||dist(nav,pl)>1e-8||Math.abs(pl.a-nav.heading)>1e-8)return null;
-      }else if(nav.dock!==v.region||worldHeight(j.seed,pl.x,pl.z)<.30||(pl.x>110)!==(v.region==='shoal'))return null;
+      }else{
+        // La validation historique du joueur à pied est distincte du classement des ouvrages.
+        if(nav.dock!==v.region||worldHeight(j.seed,pl.x,pl.z)<.30||(pl.x>110)!==(v.region==='shoal'))return null;
+      }
       next.region=v.region;next.passage=v.passage;next.shoalVisited=v.shoalVisited;next.nav=nav;
       if(v.reserveSeen===true)next.shoalReserveSeen=true;
       if(v.briseVent!==undefined){
@@ -1397,9 +1450,8 @@ function scierieCratePayment(s:State,id:string){
   const b=s.buildings.find(o=>o.id===id&&o.kind==='scierie');
   const part=job.cost-s.bag.bois;
   if(!b||b.batch||part<=0||atSea(s)||dist(s.player,b)>3.5)return null;
-  const shore=s.region==='shoal';
-  if((b.x>110)!==shore)return null;
-  const box=s.buildings.find(o=>o.kind==='casier'&&(o.x>110)===shore&&
+  if(legacyBuildingShore(b)!==s.region)return null;
+  const box=s.buildings.find(o=>o.kind==='casier'&&legacyBuildingShore(o)===s.region&&
     o.crate&&o.crate.bois>=part&&dist(s.player,o)<=3.5&&dist(b,o)<=3.5);
   return box?{box,part}:null;
 }

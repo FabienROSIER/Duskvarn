@@ -26,7 +26,7 @@ test('en portrait, les vitaux distinguent le plateau sous le vent d’un vrai to
     await p.addInitScript(raw=>{if(!localStorage.getItem('duskvarn-v1-1'))localStorage.setItem('duskvarn-v1-1',raw);},serialize(s));
     await p.goto('/');await p.locator('#continue').tap();
     const vitals=p.locator('#vitals');await expect(vitals).toContainText('Sous le vent');
-    await expect(vitals).not.toContainText('À couvert');
+    await expect(vitals).not.toContainText('À l’abri de la pluie');
     const shelter=p.locator('#sheltered');
     await expect(shelter).toBeVisible();
     await expect(shelter).toHaveText('Sous le vent');

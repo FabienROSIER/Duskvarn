@@ -84,7 +84,7 @@ test('tactile portrait : entrer sous le vrai toit dévoile le joueur sans couper
     await t.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2+32,id:1}]});
     await expect(v).toHaveAttribute('data-toit-proche','voilee',{timeout:14000});
     await t.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    await expect(p.locator('#vitals')).toContainText('À couvert');
+    await expect(p.locator('#vitals')).toContainText('À l’abri de la pluie');
     await p.screenshot({path:info.outputPath('toit-portrait-jeu-voile.png')});
     await p.locator('#build').tap();
     await expect(v).toHaveAttribute('data-toit-proche','opaque');

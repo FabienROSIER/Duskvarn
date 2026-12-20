@@ -51,11 +51,15 @@ test('première nuit au feu : le Fend-Sel existe, le cap du treuil ne détourne 
   await press('#pause');const hit=await read(page);
   expect(hit.player.hp).toBe(80);expect(warmth(hit).fire).toBe(false);
 });
-test('le passage effectif de la première aube restitue le repère des ruines',async({page})=>{
+test('la première aube reste annoncée au refuge et le repère des ruines revient à la sortie',async({page})=>{
   const {advance,press}=await camp(page,899);
   await advance(350);
   await expect(page.locator('#objective')).toContainText('Tiens jusqu’à l’aube');
   await advance(950);
+  await expect(page.locator('#objective')).toHaveText('Première aube · camp abrité');
+  await expect(page.locator('#hint')).not.toContainText('Stèle :');
+  await expect(page.locator('#hint .direction-mark')).toHaveCount(0);
+  await press('#joystick',0,29,885);
   await expect(page.locator('#objective')).toHaveText('Première aube · trouve la stèle des ruines');
   await expect(page.locator('#hint')).toContainText('Stèle :');
   await expect(page.locator('#hint .direction-mark')).toBeVisible();
@@ -63,10 +67,10 @@ test('le passage effectif de la première aube restitue le repère des ruines',a
   expect(s.dawn).toBe(true);expect(s.t).toBeGreaterThan(900);
   expect(s.enemy).toBeNull();expect(s.choice).toBeNull();
 });
-test('avant la première nuit, la voile reste un vrai cap directionnel',async({page})=>{
+test('avant la nuit, un foyer déjà protégé ne renvoie pas vers la voile',async({page})=>{
   const {advance}=await camp(page,600);
   await advance(350);
-  await expect(page.locator('#objective')).toHaveText('Suis la côte à l’est · la voile de l’épave');
-  await expect(page.locator('#hint')).toContainText('Treuil :');
-  await expect(page.locator('#hint .direction-mark')).toBeVisible();
+  await expect(page.locator('#objective')).toHaveText('Camp abrité · feu prêt pour la nuit');
+  await expect(page.locator('#hint')).not.toContainText('Treuil :');
+  await expect(page.locator('#hint .direction-mark')).toHaveCount(0);
 });
