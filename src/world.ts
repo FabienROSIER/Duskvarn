@@ -1139,6 +1139,14 @@ export function serialize(s:State):string{
 const finite=(n:unknown,min:number,max:number):n is number=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
 const point=(p:unknown,extended=false):p is P=>!!p&&typeof p==='object'&&'x'in p&&'z'in p&&finite(p.x,-150,extended?200:150)&&finite(p.z,-150,150);
 const record=(o:unknown):o is Record<string,unknown>=>!!o&&typeof o==='object'&&!Array.isArray(o);
+// A known newer envelope isn't corruption: it must not be repaired with an older backup.
+export function futureCarnet(raw:string|null):boolean{
+  if(raw===null)return false;
+  try{
+    const j:unknown=JSON.parse(raw);
+    return record(j)&&typeof j.version==='number'&&Number.isSafeInteger(j.version)&&j.version>CARRELET_VERSION;
+  }catch{return false;}
+}
 function applyDelta(nodes:Node[],delta:unknown):boolean{
   if(!record(delta))return false;
   const entries=Object.entries(delta);

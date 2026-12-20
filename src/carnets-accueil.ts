@@ -1,12 +1,15 @@
-import {restore,type State} from './world.ts';
+import {slotBytes} from './carnet-ecriture.ts';
+import {futureCarnet,restore,type State} from './world.ts';
 
 export const ids=['1','2','3'];
 export const saveKey=(id:string)=>'duskvarn-v1-'+id;
-function read(id:string){
-  const key=saveKey(id);
-  const raw=localStorage.getItem(key),backup=localStorage.getItem(key+'-backup');
-  const state=(raw&&restore(raw))||(backup&&restore(backup))||null;
-  return {id,raw,backup,state};
+export const newerCarnetMessage='Rouvre ce carnet avec une version plus récente du jeu.';
+export function readCarnet(id:string){
+  const bytes=slotBytes(localStorage,saveKey(id));
+  const {raw,backup}=bytes;
+  const future=futureCarnet(raw)||(backup!==raw&&futureCarnet(backup));
+  const state=future?null:(raw&&restore(raw))||(backup&&restore(backup))||null;
+  return {bytes,state,future};
 }
 export function gameTime(t:number){
   const local=(6*60+Math.floor((t%900)*1.6))%1440;
@@ -40,18 +43,24 @@ export function setupCarnets(
     b.onclick=action;
     return b;
   }
-  function render(text:string){
+  function render(text:string,full=false){
     list.replaceChildren();
-    message.textContent=text;
+    const entries=ids.map(id=>({id,...readCarnet(id)}));
+    message.textContent=full&&entries.some(e=>e.future)?'Aucun carnet libre. Les carnets plus récents restent intacts.':text;
     fileButton.hidden=false;
-    for(const id of ids){
+    for(const {id,state,bytes:{raw,backup},future} of entries){
       const row=document.createElement('section');
       list.append(row);
-      const entry=read(id),{state,raw,backup}=entry;
       const title=document.createElement('strong');
       const name='Carnet '+id;
-      title.textContent=name+' · '+(state?'Graine '+state.seed:raw!==null||backup!==null?'Illisible':'Libre');
+      title.textContent=name+' · '+(future?'Version plus récente':state?'Graine '+state.seed:raw!==null||backup!==null?'Illisible':'Libre');
       row.append(title);
+      if(future){
+        const detail=document.createElement('p');
+        detail.textContent=newerCarnetMessage;
+        row.append(detail);
+        continue;
+      }
       if(raw===null&&backup===null)continue;
       if(state){
         const detail=document.createElement('p');
@@ -63,7 +72,7 @@ export function setupCarnets(
       const actions=document.createElement('div');
       row.append(actions);
       if(state)actions.append(button('Reprendre',()=>{
-        const latest=read(id).state;
+        const latest=readCarnet(id).state;
         if(!latest){render('Ce carnet a changé.');return;}
         dialog.close();
         resume(id,latest);
@@ -77,7 +86,7 @@ export function setupCarnets(
         const cancel=button('Annuler',()=>{render('Aucun carnet supprimé.');list.querySelector('button')?.focus();});
         const confirm=button('Confirmer la suppression',()=>{
           try{
-            const current=read(id);
+            const current=readCarnet(id).bytes;
             if(current.raw!==raw||current.backup!==backup){
               render('Le carnet a changé. Vérifie son contenu avant de le supprimer.');
               return;
@@ -102,7 +111,7 @@ export function setupCarnets(
   }
   function open(full=false){
     importAttempt++;
-    try{render(full?'Les trois carnets sont occupés. Supprime un carnet pour libérer une place.':'Importe un fichier dans un carnet libre ou reprends une partie enregistrée.');}
+    try{render(full?'Les trois carnets sont occupés. Supprime un carnet pour libérer une place.':'Importe un fichier dans un carnet libre ou reprends une partie enregistrée.',full);}
     catch{message.textContent='Stockage local inaccessible.';}
     dialog.showModal();
   }
