@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.63 · Tenir jusqu’à l’aube
+- Pendant la première nuit, le repère ne suggère plus de quitter le feu pour rejoindre le treuil. Le treuil reste accessible et les avertissements de danger sont inchangés.
+
 ## 0.1.62 · Trouver de quoi fabriquer la hache
 - Le repère indique le prochain matériau manquant même si tu peux encore récolter un matériau déjà suffisant. Le bouton garde sa vraie action de récolte.
 

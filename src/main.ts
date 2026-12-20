@@ -445,7 +445,9 @@ function hud(){
       direct(waiting?s.rack:voyage.target,description+(waiting?' · Treuil : ':' · Canot : '),waiting?4.4:2.8);
     }
   }else if(s.dawn&&!s.visits.ruins&&!mode&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
-  else if(s.axe&&!s.choice&&!mode&&dist(s.rack,s.player)>4.4)direct(s.rack,description+' · Treuil : ',4.4);
+  // Pendant la première nuit, le cap principal est de tenir, pas de quitter le feu pour le treuil.
+  else if(s.axe&&!s.choice&&!mode&&(s.dawn||!isNight(s.t))&&dist(s.rack,s.player)>4.4)
+    direct(s.rack,description+' · Treuil : ',4.4);
   else if(!mode&&!s.dawn&&s.region==='home'&&s.choice==='toit'&&dist(s.shelter,s.player)>2.45&&
     !s.buildings.some(b=>b.kind==='feu'))direct(s.shelter,'Ton toit est prêt · ',2.45);
   const halt=mode?null:shoalColdHalt(s,followingColdHalt);
