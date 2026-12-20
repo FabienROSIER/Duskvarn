@@ -93,6 +93,8 @@
 
 - Du ponton au basalte : le premier cap suit le plateau réellement abrité, puis la réserve haute. Le carnet n’inscrit la réserve qu’une fois approchée ; les manœuvres du câble restent facultatives. Branche de développement, non publiée.
 
+- Casier : récupération groupée en un geste, sans transfert entre rives ni modification du format de sauvegarde. Fait en local ; candidat à vérifier avant publication.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.

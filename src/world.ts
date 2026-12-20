@@ -968,6 +968,16 @@ export function transferCrate(s:State,id:string,resource:CrateResource,direction
   if(crateTotal(c)>0)b.crate=c;else delete b.crate;
   return accepted(direction==='deposit'?'Déposé : 1 '+names[resource]+'.':'Retiré : 1 '+names[resource]+'.');
 }
+export function withdrawCrate(s:State,id:string):Result{
+  const b=s.buildings.find(o=>o.id===id&&o.kind==='casier');
+  if(!b||atSea(s)||dist(s.player,b)>3.5)return refused('Approche du casier à moins de 3,5 m.');
+  const c=b.crate;
+  if(!c||!crateTotal(c))return refused('Le casier est vide.');
+  if(crateResources.some(k=>s.bag[k]+c[k]>MATERIAL_LIMIT))return refused('Le sac ne peut pas prendre tout le contenu. Retire les matériaux séparément.');
+  for(const k of crateResources)s.bag[k]+=c[k];
+  delete b.crate;
+  return accepted('Dans le sac : '+costText({...c,baies:0})+'.');
+}
 export function manage(s:State,id:string,action:Job|'collect'|'improve'|'remove'):Result{
   const b=s.buildings.find(o=>o.id===id);
   if(!b||atSea(s)||dist(s.player,b)>3.5)return refused('Approche-toi à moins de 3,5 m.');
