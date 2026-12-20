@@ -117,6 +117,8 @@
 
 - Fabrication → Établi : si aucun établi n’existe sur la rive actuelle, affiche le prix du plan, le manque dans le sac et un accès direct à l’aperçu. Le raccourci ne confirme pas la pose ni le coût ; il disparaît si un établi est déjà sur cette rive.
 
+- Au Goulet, une réserve entamée à la main indique le nombre de pierres restantes seulement à portée. Le retour reste possible ; s’éloigner rétablit le cap de la cale et n’épuise pas le stock.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.

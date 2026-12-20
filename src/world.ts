@@ -99,6 +99,7 @@ export const seaWeather=(t:number):Weather=>isWet(t)?{storm:.92,wind:.78}:isNigh
 const cableGeometry=new WeakMap<NavigationMap,CableRoute>();
 // Convenience for controls only. operateCable() independently enforces the station radius.
 const CABLE_STATION_RANGE=2.45;
+const HARVEST_RANGE=2.65;
 const canHandleCable=(s:State)=>s.region==='shoal'&&s.shoalVisited&&navigationUnlocked(s)&&!atSea(s);
 const activeCable=(s:State)=>s.cable&&s.cable.phase!=='aReparer'?s.cable:undefined;
 
@@ -151,8 +152,12 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
   if(!reserve)return null;
   const receiver={target:route.receiver,reach:CABLE_STATION_RANGE};
   if(!cable){
-    // Leave the return objective intact if the player already harvested by hand.
-    if(reserve.left!==reserve.max)return null;
+    if(reserve.left!==reserve.max){
+      // An unfinished manual harvest is only a local option, never a request to come back.
+      if(reserve.left<=0||reach(s)!==reserve)return null;
+      const count=reserve.left===1?'1 pierre restante':reserve.left+' pierres restantes';
+      return {target:reserve,reach:HARVEST_RANGE,label:'Ramasser encore',objective:count+' · retour possible'};
+    }
     const plateau=s.shoal.plateau;
     // The west landing leads onto the sheltered cut before the ramp east to the reserve.
     // Once the reserve is known, do not insert this first-approach waypoint again.
@@ -199,7 +204,7 @@ export function newWorld(seed:number):State{
 }
 export function reach(s:State):Node|undefined{
   if(atSea(s))return undefined;
-  return nodesOn(s,s.region).filter(n=>n.left>0&&dist(n,s.player)<=2.65).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
+  return nodesOn(s,s.region).filter(n=>n.left>0&&dist(n,s.player)<=HARVEST_RANGE).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
 }
 export function discover(s:State){
   if(atSea(s))return;

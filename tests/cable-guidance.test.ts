@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {discover,gather,newWorld,objective,step,useCable,worldCableGuidance,worldCableRoute,worldCableStatus} from '../src/world.ts';
+import {discover,gather,newWorld,objective,restore,serialize,step,useCable,worldCableGuidance,worldCableRoute,worldCableStatus} from '../src/world.ts';
 
 function onShoal(){
   const s=newWorld(42);
@@ -46,8 +46,24 @@ test('la récolte à la main ne rend pas le câble obligatoire',()=>{
   assert.equal(gather(s).ok,true);
   assert.equal(s.bag.pierre,1);
   assert.equal(s.cable,undefined);
-  assert.equal(worldCableGuidance(s),null);
-  assert.match(objective(s),/rentrer/i);
+  const bytes=serialize(s);
+  assert.match(objective(s),/3 pierres restantes.*retour possible/i);
+  assert.equal(worldCableGuidance(s)?.label,'Ramasser encore');
+  assert.equal(serialize(s),bytes,'le repère ne change pas la partie');
+
+  const resumed=restore(bytes)!;
+  assert.equal(resumed.shoal.nodes[0].left,3);
+  assert.match(objective(resumed),/3 pierres restantes/i);
+  Object.assign(resumed.player,resumed.chart.docks.shoal.land);
+  assert.equal(worldCableGuidance(resumed),null);
+  assert.match(objective(resumed),/rentrer/i);
+  assert.equal(resumed.shoal.nodes[0].left,3,'le retour reste facultatif et la réserve attend');
+  Object.assign(resumed.player,resumed.shoal.reserve);
+  assert.ok(gather(resumed).ok);assert.ok(gather(resumed).ok);
+  assert.match(objective(resumed),/1 pierre restante/i);
+  assert.ok(gather(resumed).ok);
+  assert.equal(worldCableGuidance(resumed),null);
+  assert.match(objective(resumed),/rentrer/i);
 });
 
 test('le plateau indique un premier chemin de terre bien orienté sur 32 graines, sans détour après découverte',()=>{

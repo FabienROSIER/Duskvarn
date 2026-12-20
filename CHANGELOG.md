@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.60 · Rester ou rentrer
+- Au Goulet, une réserve entamée indique les pierres encore disponibles tant que tu es à portée. Tu peux repartir sans l’épuiser ; le cap de la cale revient dès que tu t’éloignes. L’abri garde la priorité par grand froid.
+
 ## 0.1.59 · Trouver le plan de l’établi
 - Depuis l’onglet Établi, affiche le coût et les matériaux manquants si aucun établi n’est sur la rive. Le raccourci ouvre seulement l’aperçu : tu confirmes la pose séparément.
 
