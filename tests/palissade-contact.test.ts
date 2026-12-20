@@ -92,3 +92,19 @@ test('une caisse qui arrive au même pas garde son annonce',()=>{
   assert.equal(s.cargo,'livre');
   assert.equal(s.condition,'La caisse du treuil a touché le quai. '+notice);
 });
+
+test('le repère de couverture lit le mur maintenant, pas un ancien contact confirmé',async()=>{
+  const {chargeWallCover}=await import('../src/world.ts');
+  const s=duel('couvert');
+  assert.equal(chargeWallCover(s),true);
+  s.enemy!.phase='alerte';
+  assert.equal(chargeWallCover(s),true);
+  s.enemy!.phase='charge';s.enemy!.wallIntercepted=true;
+  s.player.x+=3.5;
+  assert.equal(chargeWallCover(s),false);
+  s.player.x-=3.5;
+  s.enemy!.spent=true;
+  assert.equal(chargeWallCover(s),false);
+  s.enemy!.spent=false;s.enemy!.phase='fuite';
+  assert.equal(chargeWallCover(s),false);
+});

@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.54 · Construire sans viser par accident
+- Au doigt, touche le sol pour viser. Un balayage ou un pincement ne déplace plus l’aperçu : « Poser ici » garde sa cible. Souris et boutons de caméra inchangés.
+
+## 0.1.53 · Lire la charge
+- Pendant une charge du Fend-Sel, le jeu signale si une palissade se trouve entre toi et lui. Seule l’interception réelle confirme que le coup est arrêté.
+
 ## 0.1.52 · Du casier à la scierie
 - Le débit peut utiliser le bois manquant dans un casier attenant. Le bouton annonce la part prélevée, le sac est utilisé en premier et rien ne démarre automatiquement.
 
