@@ -166,6 +166,10 @@ Les dimensions sont en pixels CSS. Un résultat n’est inscrit qu’avec le sc�
 2. **Intégration** : lier le SHA testé, le rapport et la CI à la PR. Ne pas fusionner dans la branche de production sans autorisation explicite. Aucun déclencheur de déploiement ne doit contourner cette autorisation.
 3. **Publication** : quand un déploiement est autorisé, vérifier que la source Pages est GitHub Actions et que le workflow téléverse puis déploie le bon artefact avec les seules permissions requises. Confirmer l’URL issue du job et le SHA servi ; ouvrir en profil vierge, jouer une interaction et vérifier qu’aucun asset ne renvoie 404. [GitHub Docs](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
+### Reprise du même carnet dans plusieurs onglets
+
+Une sauvegarde tardive ne doit pas faire disparaître un toit construit dans l'autre onglet ni recréer un carnet supprimé. L'essai de non-régression utilise deux pages de la même origine, l'export de la variante en mémoire et la copie vers un carnet libre. La protection concerne les onglets qui exécutent cette version ; elle ne fusionne pas deux parties.
+
 ### Risques à suivre
 
 | Risque | Contrôle |

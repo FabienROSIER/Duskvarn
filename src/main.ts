@@ -1,3 +1,4 @@
+import {emptySlot,slotBytes,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
 import {reefShelter} from './navigation.ts';
 import {download,gameTime,ids,saveKey,setupCarnets} from './carnets-accueil.ts';
 import './style.css';
@@ -102,11 +103,24 @@ let previousMotion:MotionPose|undefined;
 const motionPose=():MotionPose=>({x:s.player.x,z:s.player.z,a:s.player.a,zone:atSea(s)?'sea':s.region});
 const storageKey=(n=slot)=>saveKey(n);
 
-function getSave(id=slot):State|null{
+function getEntry(id=slot){
   try {
-    const raw=localStorage.getItem(storageKey(id)),backup=localStorage.getItem(storageKey(id)+'-backup');
-    return (raw&&restore(raw))||(backup&&restore(backup))||null;
+    const bytes=slotBytes(localStorage,storageKey(id));
+    const state=(bytes.raw&&restore(bytes.raw))||(bytes.backup&&restore(bytes.backup));
+    return state?{state,bytes}:null;
   }catch{return null;}
+}
+const getSave=(id=slot)=>getEntry(id)?.state??null;
+let writer=slotWriter(storageKey(),emptySlot());
+const saveConflict=$('save-conflict');
+function noteConflict(){
+  if(saveConflict.hidden){
+    saveConflict.hidden=false;
+    if(menu.hidden)feedback('Ce carnet a changé ailleurs. Ta partie reste ici : ouvre Pause pour la conserver.',false);
+  }
+}
+function trackSlot(bytes:SlotBytes){
+  writer=slotWriter(storageKey(),bytes);saveConflict.hidden=true;
 }
 function feedback(why:string,ok=true){
   note.textContent=why;note.hidden=false;note.dataset.tone=ok?'ok':'warn';noteTime=performance.now()+4300;
@@ -114,18 +128,23 @@ function feedback(why:string,ok=true){
   for(const n of [introNote,pauseNote])if(n){n.hidden=n!==dialog;n.textContent=n===dialog?why:'';n.dataset.tone=ok?'ok':'warn';}
 }
 function save(visible=false){
-  if(!started)return;
+  if(!started)return false;
   try {
-    const key=storageKey(),prev=localStorage.getItem(key),next=serialize(s);
-    if(prev&&prev!==next&&restore(prev))localStorage.setItem(key+'-backup',prev);
-    localStorage.setItem(key,next);
+    if(!writer.write(localStorage,serialize(s),raw=>!!restore(raw))){noteConflict();return false;}
     if(visible)feedback('Partie enregistrée dans l’emplacement '+slot+'.');
-  }catch{if(visible)feedback('Sauvegarde locale impossible. Exporte la partie pour la conserver.',false);}
+    return true;
+  }catch{if(visible)feedback('Sauvegarde locale impossible. Exporte la partie pour la conserver.',false);return false;}
+}
+function canLeaveSlot(){
+  if(save())return true;
+  feedback('Ta partie reste ouverte. Exporte-la ou copie-la dans un carnet libre avant de quitter cet emplacement.',false);
+  return false;
 }
 function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
 function lockControls(){combatImpact.clear();stopOrbit();stopBuildTap();stopMovement();tick=0;lag=0;previousMotion=undefined;}
 let followingColdHalt=false;
-function begin(w:State){
+function begin(w:State,bytes:SlotBytes=emptySlot()){
+  trackSlot(bytes);
   watching=null;routeExpanded=false;followingColdHalt=false;
   s=w;started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;cancelBuild();
   document.body.classList.add('in-game');lockControls();hud();save();
@@ -163,16 +182,22 @@ function showSave(){
   $('manage-saves').hidden=!ids.some(occupied);
   if(best){slot=best;slots.value=best;}
 }
-const openCarnets=setupCarnets((id,state)=>{
+const openCarnets=setupCarnets(id=>{
+  const entry=getEntry(id);if(!entry){showSave();return;}
   sounds.unlock();
   slot=slots.value=id;
-  begin(state);
+  begin(entry.state,entry.bytes);
 },id=>{
   showSave();
   feedback('Carnet '+id+' supprimé. Tu peux lancer une nouvelle partie.');
   $('start').focus();
 });
-window.addEventListener('storage',()=>{if(!intro.hidden)showSave();});
+window.addEventListener('storage',e=>{
+  if(!intro.hidden){showSave();return;}
+  if(started&&(e.key===null||e.key===storageKey()||e.key===storageKey()+'-backup')){
+    try{if(writer.changed(localStorage))noteConflict();}catch{}
+  }
+});
 $('retry-models').onclick=()=>scene.retryModels();
 function modelStatus(){
   const {rivage,hero,axe,bench,casier,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview}=canvas.dataset;
@@ -485,7 +510,7 @@ $('start').addEventListener('click',()=>{
   slot=slots.value=free;
   begin(seed===postcard.seed?postcard:newWorld(seed));feedback('Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.');
 });
-$('continue').addEventListener('click',()=>{sounds.unlock();const old=getSave();if(old){begin(old);feedback('Partie reprise, au moment exact de la sauvegarde.');}});
+$('continue').addEventListener('click',()=>{sounds.unlock();const old=getEntry();if(old){begin(old.state,old.bytes);feedback('Partie reprise, au moment exact de la sauvegarde.');}});
 $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
 $('save').addEventListener('click',()=>save(true));
@@ -743,9 +768,10 @@ $('mute').addEventListener('click',e=>{
 slots.addEventListener('change',()=>{
   const selected=slots.value;
   if(selected===slot||!['1','2','3'].includes(selected))return;
-  const existing=getSave(selected);
-  if(existing){save();slot=selected;begin(existing);feedback('Emplacement '+slot+' repris.');}
-  else {save();slot=selected;save();feedback('Copie enregistrée dans l’emplacement '+slot+'.');}
+  const existing=getEntry(selected);
+  if(existing){if(!canLeaveSlot()){slots.value=slot;return;}slot=selected;begin(existing.state,existing.bytes);feedback('Emplacement '+slot+' repris.');}
+  else if(occupied(selected)){slots.value=slot;feedback('Ce carnet est illisible. Il n’a pas été écrasé.',false);}
+  else {save();slot=selected;trackSlot(emptySlot());if(save(true))feedback('Copie enregistrée dans l’emplacement '+slot+'.');}
 });
 $('export').addEventListener('click',()=>{
   if(started)download(serialize(s),'duskvarn-graine-'+s.seed);
@@ -757,7 +783,8 @@ $<HTMLInputElement>('import').addEventListener('change',async e=>{
   if(!next){feedback('Sauvegarde invalide ou incompatible.',false);return;}
   const free=ids.find(id=>!occupied(id));
   if(!free){feedback('Aucun emplacement libre ; ta partie actuelle n’a pas été écrasée.',false);return;}
-  save();slot=free;slots.value=slot;begin(next);feedback('Partie importée dans l’emplacement '+slot+'.');
+  if(!canLeaveSlot())return;
+  slot=free;slots.value=slot;begin(next);feedback('Partie importée dans l’emplacement '+slot+'.');
 });
 
 window.addEventListener('keydown',e=>{
