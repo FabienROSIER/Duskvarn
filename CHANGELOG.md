@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.86 · Carnets préservés
+
+- Si un carnet ou son secours vient d’une version plus récente du jeu, son emplacement est protégé : aucun remplacement silencieux par l’ancien secours ni effacement. Les autres carnets restent accessibles. Le format d’enregistrement actuel ne change pas.
+
 ## 0.1.85 · Sous le vent du récif
 
 - En canot sous la pluie, les crêtes d’écume s’atténuent derrière le récif. L’eau indique où le relief coupe les embruns. Les bouées, les commandes, les distances et la protection réelle ne changent pas. Par temps sec, l’eau garde son apparence.

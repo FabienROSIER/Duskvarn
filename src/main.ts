@@ -1,7 +1,7 @@
 import {bindTouchAction} from './action-tactile.ts';
-import {emptySlot,slotBytes,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
+import {emptySlot,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
 import {reefShelter} from './navigation.ts';
-import {download,gameTime,ids,saveKey,setupCarnets,type CarnetImport} from './carnets-accueil.ts';
+import {download,gameTime,ids,newerCarnetMessage,readCarnet,saveKey,setupCarnets,type CarnetImport} from './carnets-accueil.ts';
 import './style.css';
 import './marine.css';
 import './hud.css';
@@ -21,7 +21,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -128,11 +128,7 @@ const motionPose=():MotionPose=>({x:s.player.x,z:s.player.z,a:s.player.a,zone:at
 const storageKey=(n=slot)=>saveKey(n);
 
 function getEntry(id=slot){
-  try {
-    const bytes=slotBytes(localStorage,storageKey(id));
-    const state=(bytes.raw&&restore(bytes.raw))||(bytes.backup&&restore(bytes.backup));
-    return state?{state,bytes}:null;
-  }catch{return null;}
+  try{return readCarnet(id);}catch{return null;}
 }
 const getSave=(id=slot)=>getEntry(id)?.state??null;
 let writer=slotWriter(storageKey(),emptySlot());
@@ -210,8 +206,10 @@ function showSave(){
 }
 async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promise<CarnetImport|null>{
   if(file.size>170_000)return {error:'Sauvegarde trop volumineuse.'};
-  const next=restore(await file.text().catch(()=>''));
+  const source=await file.text().catch(()=>'');
   if(!stillOpen())return null;
+  if(futureCarnet(source))return {error:newerCarnetMessage};
+  const next=restore(source);
   if(!next)return {error:'Sauvegarde invalide ou incompatible.'};
   const free=ids.find(id=>!occupied(id));
   if(!free)return {error:'Aucun emplacement libre ; aucun carnet n’a été écrasé.'};
@@ -231,7 +229,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
   return {id:free};
 }
 const openCarnets=setupCarnets(id=>{
-  const entry=getEntry(id);if(!entry){showSave();return;}
+  const entry=getEntry(id);if(!entry?.state){showSave();return;}
   sounds.unlock();
   slot=slots.value=id;
   begin(entry.state,entry.bytes);
@@ -619,7 +617,7 @@ $('start').addEventListener('click',()=>{
   slot=slots.value=free;
   begin(seed===postcard.seed?postcard:newWorld(seed));feedback('Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.');
 });
-$('continue').addEventListener('click',()=>{sounds.unlock();const old=getEntry();if(old){begin(old.state,old.bytes);feedback('Partie reprise, au moment exact de la sauvegarde.');}});
+$('continue').addEventListener('click',()=>{sounds.unlock();const old=getEntry();if(old?.state){begin(old.state,old.bytes);feedback('Partie reprise, au moment exact de la sauvegarde.');}else if(old?.future){showSave();openCarnets();}});
 $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
 $('save').addEventListener('click',()=>save(true));
@@ -943,7 +941,8 @@ slots.addEventListener('change',()=>{
   const selected=slots.value;
   if(selected===slot||!['1','2','3'].includes(selected))return;
   const existing=getEntry(selected);
-  if(existing){if(!canLeaveSlot()){slots.value=slot;return;}slot=selected;begin(existing.state,existing.bytes);feedback('Emplacement '+slot+' repris.');}
+  if(existing?.state){if(!canLeaveSlot()){slots.value=slot;return;}slot=selected;begin(existing.state,existing.bytes);feedback('Emplacement '+slot+' repris.');}
+  else if(existing?.future){slots.value=slot;feedback(newerCarnetMessage,false);}
   else if(occupied(selected)){slots.value=slot;feedback('Ce carnet est illisible. Il n’a pas été écrasé.',false);}
   else {save();slot=selected;trackSlot(emptySlot());if(save(true))feedback('Copie enregistrée dans l’emplacement '+slot+'.');}
 });
