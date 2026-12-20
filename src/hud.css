@@ -74,6 +74,7 @@
 .builder .quiet {color:#c6dfdd;background:transparent}
 .cable-panel .overline {color:var(--coin)}
 #cable-status,.voyage-bar p {font-size:13px}
+#voyage-cargo {font-size:12px;line-height:1.15;margin-top:1px}
 #cable-panel:not([hidden]) {width:min(330px,100%)}
 #voyage-bar {top:calc(var(--edge-top) + 78px)}
 @media (pointer:coarse),(max-width:900px),(max-height:450px){

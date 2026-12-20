@@ -35,7 +35,7 @@ const watchButton=$<HTMLButtonElement>('watch');
 let watching:WatchMode|null=null;
 const drawMap=setupChart(map);
 const voyageBar=$('voyage-bar'), voyageInfo=$('voyage-info'), voyageExpand=$('voyage-expand');
-const routePicks=$('route-picks'),voyageEstimate=$('voyage-estimate');
+const routePicks=$('route-picks'),voyageEstimate=$('voyage-estimate'),voyageCargo=$('voyage-cargo');
 let routeExpanded=false;
 voyageExpand.addEventListener('click',()=>{if(!blocked()&&!mode&&!voyageExpand.hidden){routeExpanded=true;hud();$('sail-wide').focus({preventScroll:true});}});
 const cablePanel=$('cable-panel'),cableStatusLabel=$('cable-status');
@@ -46,7 +46,7 @@ function drawCablePanel(){
   const controls=!blocked()&&!mode?worldCableStatus(s):null;
   const pointlessRepair=!!controls&&!controls.installed&&controls.reserve===0;
   cablePanel.hidden=!controls?.station||pointlessRepair;
-  if(!controls?.station||pointlessRepair)return;
+  if(!controls?.station||pointlessRepair)return controls;
   const message=controls.message;
   if(cableStatusLabel.textContent!==message)cableStatusLabel.textContent=message;
   const allText='Envoyer tout ('+controls.maxDispatch+')';
@@ -62,6 +62,7 @@ function drawCablePanel(){
     const replacement=cableButtons.find(b=>!b.hidden);
     if(replacement)replacement.focus({preventScroll:true});
   }
+  return controls;
 }
 cablePanel.addEventListener('click',event=>{
   const button=(event.target as HTMLElement|null)?.closest<HTMLButtonElement>('[data-cable]');
@@ -376,7 +377,7 @@ function hud(){
   $('pack-axe').hidden=!s.axe;
   $('hud').classList.toggle('night',isNight(s.t));
   const voyage=voyageStatus(s);
-  drawCablePanel();
+  const cable=drawCablePanel();
   const canChooseRoute=started&&!blocked()&&voyage.unlocked&&(voyage.action!=='none'||voyage.atSea);
   const compactRoute=canChooseRoute&&!cablePanel.hidden;
   // Le mode pose masque les commandes de cale sans fermer la sélection ouverte.
@@ -387,6 +388,12 @@ function hud(){
   $('sail-wide').setAttribute('aria-pressed',String(voyage.passage==='large'));
   $('sail-lee').setAttribute('aria-pressed',String(voyage.passage==='chenal'));
   routePicks.hidden=voyage.atSea;voyageEstimate.hidden=voyage.atSea;
+  // Only warn at embarkation when the cable panel cannot already show the load.
+  const leftAtGoulet=!voyageBar.hidden&&cablePanel.hidden&&s.region==='shoal'&&voyage.action==='embark'&&cable?
+    cable.enTrajet+cable.auQuai:0;
+  const cargoText=leftAtGoulet===1?'1 pierre reste au Goulet.':leftAtGoulet>1?leftAtGoulet+' pierres restent au Goulet.':'';
+  voyageCargo.toggleAttribute('hidden',!cargoText);
+  if(voyageCargo.textContent!==cargoText)voyageCargo.textContent=cargoText;
   if(!voyageBar.hidden){
     if(voyage.atSea){
       const inShadow=reefShelter(s.chart,s.player)>.45;
@@ -502,6 +509,9 @@ function hud(){
   gatherButton.disabled=voyage.atSea&&!['return','dock'].includes(voyage.action);
   const actionName=mode?'Action : placer la pièce':foot&&foot.label!=='Agir'?foot.hint:actionLabel;
   if(gatherButton.getAttribute('aria-label')!==actionName)gatherButton.setAttribute('aria-label',actionName);
+  const describedBy=gatherButton.getAttribute('aria-describedby');
+  if(cargoText&&describedBy!==voyageCargo.id)gatherButton.setAttribute('aria-describedby',voyageCargo.id);
+  else if(!cargoText&&describedBy===voyageCargo.id)gatherButton.removeAttribute('aria-describedby');
 
 }
 
@@ -719,6 +729,9 @@ function drawBook(){
   const list=$('recipes');
   list.replaceChildren();
   if(category===3)return drawCamp(list);
+  const box=atSea(s)?undefined:s.buildings.find(b=>b.kind==='casier'&&b.crate&&
+    (b.x>110)===(s.region==='shoal')&&dist(s.player,b)<=3.5);
+  const localStock=box?.crate;
   for(const r of recipes.slice(category*3,category*3+3)){
     const {why,parts}=recipeState(s,r);
     const card=document.createElement('article');
@@ -748,7 +761,21 @@ function drawBook(){
     };
     const text=document.createElement('div');
     text.append(title,effect,price);
-    card.append(engraving(r.id),text,button);list.append(card);
+    card.append(engraving(r.id),text);
+    const missing=parts.filter(({have,need})=>have<need);
+    const first=crateResources.find(k=>missing.some(part=>part.key===k));
+    if(why==='Matériaux manquants'&&box&&localStock&&first&&missing.every(({key,have,need})=>{
+      const k=crateResources.find(k=>k===key);
+      return k!==undefined&&localStock[k]>=need-have;
+    })){
+      const actions=document.createElement('div'),link=document.createElement('button');
+      actions.className='recipe-crate-actions';
+      link.type='button';link.textContent='Voir le casier';
+      link.setAttribute('aria-label','Voir le casier pour retirer '+(first==='bois'?'du bois':first==='pierre'?'des pierres':'des fibres'));
+      link.onclick=()=>openRecipeCrate(box.id,first);
+      actions.append(button,link);card.append(actions);
+    }else card.append(button);
+    list.append(card);
   }
 }
 function selectTab(i:number){
@@ -761,6 +788,17 @@ function selectTab(i:number){
     'Reste à moins de 3,5 m de ton établi pour utiliser ces recettes.';
   $('book-note').textContent=['Quantités indiquées en réserve / coût.',benchNote,'Les soins et repas sont consommés aussitôt.','Le temps est suspendu dans ce menu. Portée de gestion · 3,5 m.'][i];
   drawBook();
+}
+function openRecipeCrate(id:string,material:typeof crateResources[number]){
+  if(!book.open)return;
+  selectTab(3);
+  const target=document.getElementById(id+'-'+material+'-withdraw');
+  if(!(target instanceof HTMLButtonElement)||target.disabled){tabs[3].focus({preventScroll:true});return;}
+  const list=$('recipes');
+  // Move only the recipe list, instantly even with reduced motion.
+  list.scrollTop+=target.getBoundingClientRect().top-list.getBoundingClientRect().top-
+    (list.clientHeight-target.offsetHeight)/2;
+  target.focus({preventScroll:true});
 }
 tabs.forEach((tab,i)=>tab.onclick=()=>selectTab(i));
 function openBook(){
