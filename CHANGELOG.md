@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.83 · Le carrelet du Goulet
+
+- Le bloc qui répare le filet est unique : il ne rentre pas dans le sac. Descends-le à bras gratuitement, ou sangle-le au bac avec une corde. Le bac reste utile à ce chantier même après avoir vidé la réserve de pierres.
+- Du ponton, abaisse le filet puis relève-le au passage du banc. Une seule prise peut être gardée ; braisée au feu, elle rend jusqu’à 22 points de vie, sans ingrédient supplémentaire.
+- Sur écran tactile, finir un déplacement au joystick n’empêche plus l’appui suivant sur le bouton d’action ; un glissement hors du bouton ne prend ni ne pose le bloc.
+
 ## 0.1.82 · La crête des veilleuses
 
 - Au-dessus du plateau du Goulet, une Patelle défend un vestige. Sa coque se redresse avant un souffle frontal : esquive sur le côté, contours-la ou combats-la.

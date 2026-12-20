@@ -1,9 +1,10 @@
+import {createCarreletScene} from './carrelet-scene';
 import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action.ts';
 import {sampleFendSelPose,fendVisualMaySwap} from './fend-sel-pose.ts';
 import * as T from 'three';
 import {makePatelleBlender} from './patelle-blender.ts';
 import type {MotionPose} from './presentation.ts';
-import { hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
+import { hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
 import type {makeCanot} from './canot-blender.ts';
 import {makeShoalVisual,basaltSliver,bentTuft} from './shoal-visual.ts';
@@ -1915,6 +1916,16 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     canvas.dataset.patellePhase=phase;
   }
+  let carreletScene:ReturnType<typeof createCarreletScene>|undefined;
+  function syncCarrelet(s:State, player:Point&{a:number}, dt:number){
+    const near=s.shoalVisited&&Math.hypot(s.chart.centers.shoal.x-player.x,s.chart.centers.shoal.z-player.z)<65;
+    const data=near?worldCarreletStatus(s):null;
+    if(data&&!carreletScene){carreletScene=createCarreletScene();stage.add(carreletScene.root);}
+    const status=carreletScene?.sync(data,p=>worldHeight(s.seed,p.x,p.z),player,dt,reduced,s.carrelet?.state.net?.elapsed??0);
+    if(!status)return;
+    const marks={carreletModele:status.model,contrepoidsPhase:status.phase,carreletFilet:status.filet,carreletBanc:status.banc};
+    for(const [key,value] of Object.entries(marks))if(canvas.dataset[key]!==value)canvas.dataset[key]=value;
+  }
   function animateActors(s:State, player:Point&{a:number}, y:number, dt:number){
     const hit=s.hit??0, sailing=atSea(s);
     const {phase,speed}=walking(player,elapsed,sailing);
@@ -1927,6 +1938,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const facing=heading+Math.atan2(Math.sin(turnTo),Math.cos(turnTo))*(action?.face??0);
     entity.model.rotation.y=facing;
     // The seat stays on the same boat transform even when the hull is moving.
+    const carryWeight=s.carrelet?.state.block.place==='held'&&!sailing;
+    syncCarrelet(s,{x:player.x,z:player.z,a:facing},dt);
     const axeMode=modern&&hero?hero.axeMode:s.axe?'secours':'none';
     if(canvas.dataset.axe!==axeMode)canvas.dataset.axe=axeMode;
     if(modern&&canvas.dataset.hero!=='blender')canvas.dataset.hero='blender';
@@ -1936,7 +1949,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       entity.upper.rotation.x=clamp(speed*.033,0,.23)*Number(!reduced)+(action?.lean??0);
       entity.mantle.rotation.x=.066+(reduced?0:Math.sin(elapsed*2.35)*.045)+motion*.18;
       entity.mantle.rotation.z=reduced?0:Math.cos(elapsed*1.66)*.044+beat*.035*motion;
-      entity.axe.visible=!!s.axe&&!sailing&&(!action||action.showAxe);
+      entity.axe.visible=!!s.axe&&!sailing&&!carryWeight&&(!action||action.showAxe);
       const gx=Math.cos(heading),gz=Math.sin(heading);
       for(let i=0;i<2;i++){
         const k=i?1:-1, t=(phase+i*.5)%1, swing=t>.58, edge=swing?(t-.58)/.42:t/.58;
@@ -1946,7 +1959,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         const surface=motion>0?clamp(worldHeight(s.seed,player.x+toeX*gx+toeZ*gz,player.z-toeX*gz+toeZ*gx)-y,-.11,.11):0;
         entity.boots[i].position.y=hipHeight+entity.soles[i](turn)+lift-pelvisRise+surface;
         entity.boots[i].rotation.x=turn;
-        entity.arms[i].rotation.x=-turn*(i===1&&s.axe ? .52 : .90)+((i===1?action?.right:action?.left)??0);
+        entity.arms[i].rotation.x=carryWeight?-1.28:-turn*(i===1&&s.axe ? .52 : .90)+((i===1?action?.right:action?.left)??0);
         entity.arms[i].rotation.z=k*(.015+motion*.025)+(i===1?action?.spread??0:0);
       }
     }
@@ -1961,7 +1974,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
     }else alignToGround(s,player.x,player.z,playerShadow);
     if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+s.region,
-      dt,speed,reduced,action,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,equippedPic:s.atelier?.pic,equippedCape:s.atelier?.cape,elapsed,seat:sailing?skiff.group:undefined});
+      dt,speed,reduced,action,carryWeight,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,equippedPic:s.atelier?.pic,equippedCape:s.atelier?.cape,elapsed,seat:sailing?skiff.group:undefined});
     const capeMode=!s.atelier?.cape?'none':modern&&hero?.capeVisible?'blender':'secours';
     if(canvas.dataset.cape!==capeMode)canvas.dataset.cape=capeMode;
     const picMode=!s.atelier?.pic?'none':hero?.hasPic?'blender':'secours';
@@ -2142,6 +2155,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       hero?.disposeTools();
       fend?.dispose();
       patelle?.dispose();
+      carreletScene?.dispose();
       relicMesh?.geometry.dispose();creteRockMat.dispose();
       if(patelleFallback){patelleFallback.geometry.dispose();(patelleFallback.material as T.Material).dispose();}
       crateModel?.dispose();

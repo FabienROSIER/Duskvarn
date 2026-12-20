@@ -3,12 +3,13 @@ import {Bone, Matrix4, Mesh, MeshStandardMaterial, Object3D, Quaternion, Vector3
 import type {ActionPose} from "./hero-action.ts";
 import {createHeroGait,solveTwoSegments, type GaitRoot, type LegRig} from './hero-gait.ts';
 import {inspectHeroRig} from './heros-rig.ts';
+import {BLOC_PORTE} from './carrelet-sillage.ts';
 import {aimLimb} from './heros-pose.ts';
 import {releaseStaticModel} from './detruire-maillage.ts';
 
 export type HeroFrame=GaitRoot&{
   dt:number;speed:number;reduced:boolean;armed:boolean;elapsed:number;
-  equippedPic?:boolean;equippedCape?:boolean;seat?:Object3D; oars?:readonly Object3D[]; stroke?:number; action?:ActionPose;
+  equippedPic?:boolean;equippedCape?:boolean;carryWeight?:boolean;seat?:Object3D; oars?:readonly Object3D[]; stroke?:number; action?:ActionPose;
 };
 const w=(ob:Object3D)=>ob.getWorldPosition(new Vector3());
 const spinX=new Vector3(1,0,0),spinY=new Vector3(0,1,0),spinZ=new Vector3(0,0,1);
@@ -161,8 +162,8 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
       void loadCape().catch(()=>{/* Le vêtement d’origine reste visible. */}).finally(()=>{capeLoading=false;});
     }
     equipped=f.armed;
-    axe.visible=f.armed&&!f.seat&&(!act||act.showAxe);
-    pic.visible=!!(picModel&&f.equippedPic&&!f.seat&&act?.kind==='mine');
+    axe.visible=f.armed&&!f.seat&&!f.carryWeight&&(!act||act.showAxe);
+    pic.visible=!!(picModel&&f.equippedPic&&!f.seat&&!f.carryWeight&&act?.kind==='mine');
     pic.quaternion.setFromAxisAngle(gripAxis,act?.kind==='mine'?act.grip:0);
     if(f.equippedPic&&!f.seat&&!picRequested&&!disposed){
       picRequested=picLoading=true;
@@ -229,7 +230,13 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
       }
     });
     if(!g.hasPose)return;
-    if(act?.kind==='eat'&&act.weight>0&&head){
+    if(f.carryWeight){
+      for(const arm of arms){
+        target.set(-arm.side*BLOC_PORTE.palmX,BLOC_PORTE.palmY,BLOC_PORTE.forward);
+        scene.localToWorld(target);
+        aimPalm(arm);
+      }
+    }else if(act?.kind==='eat'&&act.weight>0&&head){
       mouth.set(-.05,.10,.29).applyQuaternion(sceneQ).add(head.getWorldPosition(target));
       markers.Grip_R.getWorldPosition(target).lerp(mouth,act.weight);
       aimPalm(arms[1],true);
