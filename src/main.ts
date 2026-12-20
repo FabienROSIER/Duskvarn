@@ -22,7 +22,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,counterweightCarryTip,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,counterweightCarryTip,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -870,7 +870,10 @@ function selectTab(i:number){
   const manque=offerPlan?benchBagShortfall():'';
   const benchNote=offerPlan?'Plan : '+costText(costs.etabli)+' · '+(manque?'Manque au sac : '+manque:'Matériel dans le sac.'):
     'Reste à moins de 3,5 m de ton établi pour utiliser ces recettes.';
-  $('book-note').textContent=['Quantités indiquées en réserve / coût.',benchNote,'Les soins et repas sont consommés aussitôt.','Le temps est suspendu dans ce menu. Portée de gestion · 3,5 m.'][i];
+  const care=i===2&&started?thermalCare(s,SIM_DT):null;
+  const survivalNote=care==='froid'?'Le froid blesse. Un soin ne réchauffe pas.':
+    care==='feu'?'Au feu, ta vie remonte sans soin.':'Les soins et repas sont consommés aussitôt.';
+  $('book-note').textContent=['Quantités indiquées en réserve / coût.',benchNote,survivalNote,'Le temps est suspendu dans ce menu. Portée de gestion · 3,5 m.'][i];
   drawBook();
 }
 function openRecipeCrate(id:string,material:typeof crateResources[number]){

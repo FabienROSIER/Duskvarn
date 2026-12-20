@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.93 · À couvert, avant les soins
+
+- Le carnet Survie distingue le froid qui fait perdre de la vie d’un foyer qui la rend réellement. Avis contextuel dans le pied existant ; les soins, les coûts et la météo ne changent pas.
+
 ## 0.1.92 · Une planche à la main
 
 - Si seule une planche manque pour le pic, sa fiche indique où la tailler à la main lorsque le bois et la hache sont disponibles. La scierie reste une option pour préparer plusieurs planches, pas une étape obligatoire. Les coûts, recettes et délais restent inchangés.

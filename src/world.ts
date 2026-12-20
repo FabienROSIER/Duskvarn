@@ -943,6 +943,22 @@ function enemyStep(s:State,dt:number){
     if(e.timer<=0)e.phase='traque';
   }
 }
+function stepLandThermalVitals(s:State,dt:number){
+  const w=warmth(s),outside=!w.covered,away=s.region==='shoal';
+  const leeward=underLee(s)||(away&&s.shoalWindKnown===true&&courantCoupe(s.player,{x:0,z:-1},
+    s.buildings.filter(b=>b.kind==='mur'),p=>worldHeight(s.seed,p.x,p.z)));
+  const thermal=w.fire?14:(isWet(s.t)&&outside?(away?(leeward?-.68:-3.6):-3.1):
+    isNight(s.t)&&outside?(away?(leeward?-.22:-1.6):-1.35):w.covered?2.8:.95);
+  s.player.temp=range(s.player.temp+dt*thermal*(thermal<0&&s.atelier?.cape ? .5 : 1),0,100);
+  s.player.hp=range(s.player.hp+dt*(s.player.temp<=14?-2.8:w.fire?.6:0),0,100);
+}
+/** Échange thermique du prochain pas à pied, immobile à la sortie du carnet. */
+export function thermalCare(s:State,dt:number):'froid'|'feu'|null{
+  if(atSea(s)||s.player.hp<=0)return null;
+  const next={...s,t:s.t+dt,player:{...s.player}};
+  stepLandThermalVitals(next,dt);
+  return next.player.hp<s.player.hp?'froid':next.player.hp>s.player.hp?'feu':null;
+}
 export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   if(!Number.isFinite(dt)||dt<=0)return;
   dt=Math.min(.25,dt);
@@ -975,13 +991,8 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
     move(s,s.player,unit.x*speed*dt,unit.z*speed*dt);
   }
   s.player.stamina=range(s.player.stamina+dt*(running?-14:s.meal>0?16:9),0,100);
-  const w=warmth(s),outside=!w.covered,away=s.region==='shoal';
-  const leeward=underLee(s)||(away&&s.shoalWindKnown===true&&courantCoupe(s.player,{x:0,z:-1},
-    s.buildings.filter(b=>b.kind==='mur'),p=>worldHeight(s.seed,p.x,p.z)));
-  const thermal=w.fire?14:(isWet(s.t)&&outside?(away?(leeward?-.68:-3.6):-3.1):
-    isNight(s.t)&&outside?(away?(leeward?-.22:-1.6):-1.35):w.covered?2.8:.95);
-  s.player.temp=range(s.player.temp+dt*thermal*(thermal<0&&s.atelier?.cape ? .5 : 1),0,100);
-  s.player.hp=range(s.player.hp+dt*(s.player.temp<=14?-2.8:w.fire?.6:0),0,100);
+  const away=s.region==='shoal';
+  stepLandThermalVitals(s,dt);
   if(!away){
     if(isNight(s.t)&&!s.enemySeen&&s.t%900>=707&&!s.dawn)initEnemy(s);
     enemyStep(s,dt);
