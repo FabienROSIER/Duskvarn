@@ -44,8 +44,9 @@ const cableAll=$<HTMLButtonElement>('cable-all');
 type CableControl=Parameters<typeof useCable>[1]['kind'];
 function drawCablePanel(){
   const controls=!blocked()&&!mode?worldCableStatus(s):null;
-  cablePanel.hidden=!controls?.station;
-  if(!controls?.station)return;
+  const pointlessRepair=controls?.station==='receiver'&&!controls.installed&&controls.reserve===0;
+  cablePanel.hidden=!controls?.station||pointlessRepair;
+  if(!controls?.station||pointlessRepair)return;
   const message=controls.message;
   if(cableStatusLabel.textContent!==message)cableStatusLabel.textContent=message;
   const allText='Envoyer tout ('+controls.maxDispatch+')';
@@ -170,7 +171,9 @@ function trapDialog(el:HTMLElement){
 }
 trapDialog(menu);trapDialog(choices);trapDialog(map);
 function cancelBuild(){
+  const restoreFocus=construction.contains(document.activeElement);
   stopBuildTap();allowCrate=false;mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
+  if(restoreFocus)$('build').focus({preventScroll:true});
 }
 function occupied(id:string){
   try{return localStorage.getItem(saveKey(id))!==null||localStorage.getItem(saveKey(id)+'-backup')!==null;}
@@ -282,11 +285,11 @@ function renderGhost(){
   const p=mode?getPlace():null;
   scene.setGhost?.(mode,p,angle,!!mode&&!!p&&canPlace(s,mode,p,angle,allowCrate).ok);
 }
-function prepareBuild(){
+function prepareBuild(selected:Build='feu'){
   if(blocked()||atSea(s))return;
   watching=null;stopOrbit();
   if(mode){cancelBuild();hud();return;}
-  mode='feu';placement=null;angle=0;construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
+  mode=selected;placement=null;angle=0;construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
 }
 function highlightBuild(){
   if(mode){
@@ -395,7 +398,9 @@ function hud(){
     useCrateButton.hidden=!allowCrate&&!(fromCrate&&canPlace(s,mode,site,angle,true).ok);
     useCrateButton.setAttribute('aria-pressed',String(allowCrate));
     const sources=[fromCable?'dont '+fromCable+' du bac':'',allowCrate&&fromCrate?'casier : '+fromCrate:''].filter(Boolean).join(' · ');
-    const label=check.ok?costText(costs[mode])+' · '+(sources||(mode==='mur'&&snapWalls?'Jonction auto':'Pose possible')):check.why;
+    const manque=mode==='etabli'&&!check.ok&&check.why==='Il faut '+costText(costs.etabli)?benchBagShortfall():'';
+    const label=check.ok?costText(costs[mode])+' · '+(sources||(mode==='mur'&&snapWalls?'Jonction auto':'Pose possible')):
+      check.why+(manque?' · Manque au sac : '+manque:'');
     const status=$('build-placement-status');
     if(status.textContent!==label)status.textContent=label;
     status.dataset.valid=String(check.ok);
@@ -423,9 +428,10 @@ function hud(){
     if(voyage.atSea){
       if(voyage.action==='return'||voyage.action==='none'){
         const touch=matchMedia('(pointer:coarse)').matches;
-        const course=voyage.passage==='large'?'Bouées claires':'Bouées bleues';
+        const targetLabel=voyage.targetKind==='mouillage'?(voyage.destination==='shoal'?'Mouillage du Goulet':'Mouillage du Rivage'):
+          voyage.passage==='large'?'Bouées claires':'Bouées bleues';
         const tip=voyage.action==='return'?(touch?'Manche vers le haut : ramer · ':'Z ou ↑ : ramer · '):'';
-        direct(voyage.target,tip+course+' · ',2);
+        direct(voyage.target,tip+targetLabel+' · ',2);
       }
       else objectivePoint=voyage.target;
     }else if(voyage.action==='none'){
@@ -537,7 +543,20 @@ function strike(){
 }
 $('attack').addEventListener('click',strike);
 const tabs=[...book.querySelectorAll<HTMLButtonElement>('nav button')];
+const benchPlan=$('book-bench-plan');
 let category=0;
+const benchOnShore=()=>s.buildings.some(b=>b.kind==='etabli'&&(b.x>110)===(s.region==='shoal'));
+function benchBagShortfall(){
+  const short={...costs.etabli};
+  for(const key of crateResources)short[key]=Math.max(0,short[key]-s.bag[key]);
+  return costText(short);
+}
+benchPlan.onclick=()=>{
+  if(!book.open||category!==1||benchOnShore()||atSea(s))return;
+  book.close();
+  prepareBuild('etabli');
+  if(mode==='etabli')construction.querySelector<HTMLButtonElement>('[data-build="etabli"]')?.focus({preventScroll:true});
+};
 function drawCamp(list:HTMLElement){
   const nearby=[...s.buildings].sort((a,b)=>dist(a,s.player)-dist(b,s.player));
   if(!nearby.length)list.textContent='Construis un potager pour cultiver des baies ou du lin, ou une scierie pour débiter du bois.';
@@ -703,7 +722,12 @@ function drawBook(){
 function selectTab(i:number){
   category=i;
   $('recipes').scrollTop=0;
-  $('book-note').textContent=['Quantités indiquées en réserve / coût.','Installe un établi et reste à moins de 3,5 m.','Les soins et repas sont consommés aussitôt.','Le temps est suspendu dans ce menu. Portée de gestion · 3,5 m.'][i];
+  const offerPlan=i===1&&!benchOnShore();
+  benchPlan.hidden=!offerPlan;
+  const manque=offerPlan?benchBagShortfall():'';
+  const benchNote=offerPlan?'Plan : '+costText(costs.etabli)+' · '+(manque?'Manque au sac : '+manque:'Matériel dans le sac.'):
+    'Reste à moins de 3,5 m de ton établi pour utiliser ces recettes.';
+  $('book-note').textContent=['Quantités indiquées en réserve / coût.',benchNote,'Les soins et repas sont consommés aussitôt.','Le temps est suspendu dans ce menu. Portée de gestion · 3,5 m.'][i];
   drawBook();
 }
 tabs.forEach((tab,i)=>tab.onclick=()=>selectTab(i));
@@ -732,7 +756,7 @@ function setPassage(course:'large'|'chenal'){
 }
 $('sail-wide').addEventListener('click',()=>setPassage('large'));
 $('sail-lee').addEventListener('click',()=>setPassage('chenal'));
-$('build').addEventListener('click',prepareBuild);
+$('build').addEventListener('click',()=>prepareBuild());
 $('rotate').addEventListener('click',()=>{angle=(angle+Math.PI/4)%(2*Math.PI);renderGhost();hud();});
 $('place').addEventListener('click',applyBuild);
 $('cancel-build').addEventListener('click',()=>{cancelBuild();hud();});

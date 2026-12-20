@@ -1,5 +1,18 @@
 # Historique
 
+## 0.1.61 · Garder son plan, éviter un détour
+- En tactile paysage, les flèches permettent de tourner la caméra pendant la pose sans changer la cible ni l’angle du plan.
+- À la cale, ne conseille plus de remettre le câble en service si tout le basalte a déjà été pris. Un bac déjà monté reste utilisable.
+
+## 0.1.60 · Rester ou rentrer
+- Au Goulet, une réserve entamée indique les pierres encore disponibles tant que tu es à portée. Tu peux repartir sans l’épuiser ; le cap de la cale revient dès que tu t’éloignes. L’abri garde la priorité par grand froid.
+
+## 0.1.59 · Trouver le plan de l’établi
+- Depuis l’onglet Établi, affiche le coût et les matériaux manquants si aucun établi n’est sur la rive. Le raccourci ouvre seulement l’aperçu : tu confirmes la pose séparément.
+
+## 0.1.58 · Trouver le mouillage
+- Le cap du canot nomme le bon mouillage dès que la dernière bouée est derrière, à l’aller comme au retour sur les deux passes. La carte et le pilotage restent inchangés.
+
 ## 0.1.57 · Repérer la charge du Fend-Sel
 
 - Indique de quel côté charge le Fend-Sel, même lorsqu’il est caché sous les commandes. Le repère suit la caméra et laisse la priorité à la protection par la palissade.

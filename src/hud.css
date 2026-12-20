@@ -176,3 +176,11 @@
 @media(min-width:590px) and (pointer:coarse) and (min-height:451px){
   body:has(#build-panel:not([hidden])) .cameras {left:calc(var(--edge-x) + 92px);right:auto;bottom:var(--edge-bottom)}
 }
+/* Pendant la pose tactile, regarder autour du plan sans déplacer sa cible. */
+@media(orientation:landscape) and (pointer:coarse) and (max-height:450px) and (min-width:500px){
+  body:has(#build-panel:not([hidden])) .cameras {
+    display:flex;left:calc(var(--edge-x) + 103px);right:auto;bottom:var(--edge-bottom)
+  }
+  body:has(#build-panel:not([hidden])) .cameras :is(#camera-in,#camera-out,#map-open) {display:none}
+  body:has(#build-panel:not([hidden])) .messages {bottom:calc(var(--edge-bottom) + 52px)}
+}

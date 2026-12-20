@@ -25,7 +25,7 @@ type Result={ok:boolean,why:string};
 type Bag=Record<Resource,number>;
 export type Passage='large'|'chenal';
 export type VoyageStatus={
-  unlocked:boolean;atSea:boolean;passage:Passage;target:P;destination:IslandId;
+  unlocked:boolean;atSea:boolean;passage:Passage;target:P;targetKind:'quai'|'balise'|'mouillage';destination:IslandId;
   action:'embark'|'dock'|'return'|'slow'|'none';exposure:number;speed:number;
 };
 export type WorldCableStatus=ReturnType<typeof cableStock>&{
@@ -99,6 +99,7 @@ export const seaWeather=(t:number):Weather=>isWet(t)?{storm:.92,wind:.78}:isNigh
 const cableGeometry=new WeakMap<NavigationMap,CableRoute>();
 // Convenience for controls only. operateCable() independently enforces the station radius.
 const CABLE_STATION_RANGE=2.45;
+const HARVEST_RANGE=2.65;
 const canHandleCable=(s:State)=>s.region==='shoal'&&s.shoalVisited&&navigationUnlocked(s)&&!atSea(s);
 const activeCable=(s:State)=>s.cable&&s.cable.phase!=='aReparer'?s.cable:undefined;
 
@@ -151,8 +152,12 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
   if(!reserve)return null;
   const receiver={target:route.receiver,reach:CABLE_STATION_RANGE};
   if(!cable){
-    // Leave the return objective intact if the player already harvested by hand.
-    if(reserve.left!==reserve.max)return null;
+    if(reserve.left!==reserve.max){
+      // An unfinished manual harvest is only a local option, never a request to come back.
+      if(reserve.left<=0||reach(s)!==reserve)return null;
+      const count=reserve.left===1?'1 pierre restante':reserve.left+' pierres restantes';
+      return {target:reserve,reach:HARVEST_RANGE,label:'Ramasser encore',objective:count+' · retour possible'};
+    }
     const plateau=s.shoal.plateau;
     // The west landing leads onto the sheltered cut before the ramp east to the reserve.
     // Once the reserve is known, do not insert this first-approach waypoint again.
@@ -199,7 +204,7 @@ export function newWorld(seed:number):State{
 }
 export function reach(s:State):Node|undefined{
   if(atSea(s))return undefined;
-  return nodesOn(s,s.region).filter(n=>n.left>0&&dist(n,s.player)<=2.65).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
+  return nodesOn(s,s.region).filter(n=>n.left>0&&dist(n,s.player)<=HARVEST_RANGE).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
 }
 export function discover(s:State){
   if(atSea(s))return;
@@ -463,14 +468,14 @@ export function voyageStatus(s:State):VoyageStatus{
   const marks=s.chart.routes[s.passage];
   const buoys=from==='home'?[...marks]:[...marks].reverse();
   const forward=(p:P)=>p.x*s.chart.forward.x+p.z*s.chart.forward.z;
-  const target=sea
-    ? buoys.find(p=>(forward(p)-forward(s.player))*(from==='home'?1:-1)>1.5)??s.chart.docks[destination].berth
-    : s.chart.docks[s.region].land;
+  const nextBuoy=sea?buoys.find(p=>(forward(p)-forward(s.player))*(from==='home'?1:-1)>1.5):undefined;
+  const target=sea?(nextBuoy??s.chart.docks[destination].berth):s.chart.docks[s.region].land;
+  const targetKind=!sea?'quai':nextBuoy?'balise':'mouillage';
   const docking=sea?tryDock(s.chart,sailingPorts(s),s.nav):null;
   const action=!sea?(nearCale(s)&&navigationUnlocked(s)?'embark':'none')
     : docking?.ok?(docking.dock.island===from?'return':'dock')
     : docking?.reason==='too-fast'&&dist(s.player,s.chart.docks[destination].berth)<3?'slow':'none';
-  return {unlocked:navigationUnlocked(s),atSea:sea,passage:s.passage,target,destination,action,
+  return {unlocked:navigationUnlocked(s),atSea:sea,passage:s.passage,target,targetKind,destination,action,
     exposure:sea?waterExposure(s.chart,s.player,seaWeather(s.t)):0,speed:boatPose(s).speed};
 }
 

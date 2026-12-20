@@ -107,17 +107,29 @@
 
 - Face à une charge imminente, le HUD remplace la collecte par un repère de position si une palissade sépare réellement le joueur du Fend-Sel. L’interception reste confirmée seulement après la charge.
 
+- Construction en tactile paysage : les deux flèches de caméra restent utilisables. Le plan conserve sa cible et son angle ; le balayage du décor ne vise ni ne tourne la caméra pendant la pose.
+
+- À la cale du Goulet, une réserve vide ne suggère plus de remettre en service un câble jamais monté. Les interactions avec un bac déjà installé et les informations du carnet restent inchangées.
+
 - En construction tactile, un tap du décor vise la pose ; un balayage, un pincement ou le relâchement après annulation conserve la cible affichée. La marche à deux pouces et la caméra hors construction restent indépendantes.
 
 - Première pluie : à 35 de chaleur ou moins, le cap indique un refuge sous roche déjà découvert, à 11 m maximum et accessible à pied depuis la position du joueur. Il disparaît au vrai couvert, sans changer l’objectif ni révéler un lieu inconnu. Conserve le guidage du canot et le choix de la toile.
 
 - Pendant une charge proche, le repère du Fend-Sel suit le côté affiché par la caméra et remplace momentanément le cap de récolte. La palissade garde la priorité ; les temps, les dégâts et les commandes ne changent pas.
 
+- Canot : après la dernière bouée, le cap annonce le mouillage réel du Goulet ou du Rivage, à l’aller comme au retour. Ni trajectoire, ni estimation de froid, ni sauvegarde modifiées.
+
+- Fabrication → Établi : si aucun établi n’existe sur la rive actuelle, affiche le prix du plan, le manque dans le sac et un accès direct à l’aperçu. Le raccourci ne confirme pas la pose ni le coût ; il disparaît si un établi est déjà sur cette rive.
+
+- Au Goulet, une réserve entamée à la main indique le nombre de pierres restantes seulement à portée. Le retour reste possible ; s’éloigner rétablit le cap de la cale et n’épuise pas le stock.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
 
 - **Actifs 3D :** contrôler le raccord des actifs Blender sur différentes graines ; donner une forme aux équipements du carnet lorsque le jeu les utilise réellement. Suivre l’[inventaire et le protocole Blender](docs/PIPELINE-ASSETS.md) pour chaque lot et chaque nouvel objet ; conserver le monde déterministe et les modèles de secours.
+
+Revue 3D à 844 × 390 (Chromium, écran émulé) : le joueur, le rivage, le quai et le treuil chargent leurs assets Blender. La corde de la caisse est un effet de tension animé, lisible à environ un pixel au cadrage de jeu. Aucun remplacement n’est planifié pour ce seul détail ; réévaluer si la lecture du treuil exige un nouveau cadrage, avec une référence avant toute modélisation.
 
 Priorités de revue, à confirmer en jouant :
 
