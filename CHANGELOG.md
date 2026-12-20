@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.91 · Bivouac sans détour
+
+- Le jeu reconnaît un feu réellement abrité sous roche ou sous un toit et ne pointe plus vers la voile si le camp est prêt. Le treuil reste accessible, sans changement de règles.
+- Sous la pluie, le jeu distingue être au sec d’avoir un foyer allumé. Le cap d’urgence n’incite plus à retourner vers le treuil quand le joueur cherche un repli.
+- Première aube, stèle, départ en canot et format de sauvegarde inchangés.
+
 ## 0.1.90 · Le Goulet à ton rythme
 
 - À l’arrivée comme après la pêche, le jeu ne fixe plus la réserve de basalte comme destination. Le plateau, le vestige et le retour restent accessibles sans récolter.

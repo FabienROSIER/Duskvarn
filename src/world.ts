@@ -526,12 +526,14 @@ export function useCargo(s:State):Result{
 }
 export const FIRE_COVER_RADIUS=2.65;
 export const REFUGE_FIRE_RADIUS=1.85, REFUGE_COVER_RADIUS=1.58;
-/** State of a particular hearth, irrespective of how far away the player stands.
- * The refuge lies on the Rivage (x ≤ 74); the Goulet starts at x ≥ 118,
- * beyond both the refuge protection radius and the player's heating radius. */
-export function hearthBurns(s:State,fire:P):boolean{
-  return !isWet(s.t)||dist(s.shelter,fire)<REFUGE_FIRE_RADIUS||
+// The refuge and the Goulet are farther apart than either protection radius.
+function hearthSheltered(s:State,fire:P):boolean{
+  return dist(s.shelter,fire)<REFUGE_FIRE_RADIUS||
     s.buildings.some(b=>b.kind==='toit'&&dist(b,fire)<FIRE_COVER_RADIUS);
+}
+/** State of a particular hearth, irrespective of how far away the player stands. */
+export function hearthBurns(s:State,fire:P):boolean{
+  return !isWet(s.t)||hearthSheltered(s,fire);
 }
 function naturallyCoveredAtRefuge(s:State):boolean{
   return s.region==='home'&&dist(s.shelter,s.player)<REFUGE_COVER_RADIUS;
@@ -556,9 +558,12 @@ function insideSolid(s:State,p:P,r:number):boolean{
 function solidRadius(n:Node):number{
   return n.left>0&&n.max>=5?(n.kind==='pierre'?1.15:n.kind==='bois'?.64:0):0;
 }
+export function firstStormCold(s:State):boolean{
+  return s.region==='home'&&!s.dawn&&!atSea(s)&&isWet(s.t)&&s.player.temp<=35;
+}
 /** A discovered rock shelter is useful even without a hearth, but never point through its solid back. */
 export function homeColdRefuge(s:State):P|null{
-  if(s.region!=='home'||s.dawn||atSea(s)||!isWet(s.t)||s.player.temp>35||!s.seen.includes('refuge'))return null;
+  if(!firstStormCold(s)||!s.seen.includes('refuge'))return null;
   const {covered,fire}=warmth(s);
   const target=s.shelter,length=dist(s.player,target);
   if(covered||fire||length>11||solidHit(s,s.player,target,PLAYER_CLEARANCE))return null;
@@ -1101,6 +1106,12 @@ function axeObjective(s:State){
   const missing=resources.filter(k=>s.bag[k]<toolsCost[k]);
   return 'Fabrique une hache · '+(missing.length?'manque '+missing.map(k=>(toolsCost[k]-s.bag[k])+' '+names[k]).join(', '):'les matériaux sont prêts');
 }
+/** Preparation is inferred from real shelter, not from standing beside a fire. */
+export function firstNightPreparation(s:State):'froid'|'camp'|'voile'|null{
+  if(!s.axe||s.choice||s.dawn||s.region!=='home'||atSea(s)||isNight(s.t))return null;
+  if(firstStormCold(s))return 'froid';
+  return s.buildings.some(b=>b.kind==='feu'&&legacyBuildingShore(b)==='home'&&hearthSheltered(s,b))?'camp':'voile';
+}
 export function objective(s:State){
   if(atSea(s))return 'En mer · '+(s.passage==='large'?'passe du large':'chenal sous le vent');
   if(s.region==='shoal')return worldCableGuidance(s)?.objective??'Goulet noir · exploration libre';
@@ -1122,12 +1133,20 @@ export function objective(s:State){
     return 'Tiens jusqu’à l’aube · '+duration;
   }
   if(!s.axe)return axeObjective(s);
-  if(!s.choice)return 'Suis la côte à l’est · la voile de l’épave';
+  const preparation=firstNightPreparation(s);
+  if(preparation==='froid'){
+    const {covered,fire}=warmth(s);
+    return !covered?'Froid · trouve un abri':fire?'Au sec · foyer allumé':'Au sec · pas de foyer allumé';
+  }
+  if(preparation==='camp')return 'Camp abrité · feu prêt pour la nuit';
+  if(preparation==='voile')return 'Option : voile de l’épave à l’est';
   if(s.cargo==='enRoute'&&dist(s.player,s.rack)<11)return 'Caisse en route · '+winchETA(s)+' s';
   if(s.cargo==='livre')return 'Récupère la caisse au quai';
   if(!s.buildings.some(b=>b.kind==='feu'))return 'Bâtis un foyer · 3 bois, 3 pierre';
-  if(!s.buildings.some(b=>b.kind==='toit'))return naturallyCoveredAtRefuge(s)?
-    'À l’abri sous roche · reprends des forces':'Prépare un toit ou gagne le refuge sous roche';
+  if(!s.buildings.some(b=>b.kind==='toit')){
+    if(!naturallyCoveredAtRefuge(s))return 'Prépare un toit ou gagne le refuge sous roche';
+    return isWet(s.t)&&!warmth(s).fire?'Au sec · pas de foyer allumé':'À l’abri sous roche · reprends des forces';
+  }
   return 'L’abri est prêt · explore ou prends des réserves';
 }
 export function serialize(s:State):string{

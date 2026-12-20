@@ -35,20 +35,20 @@ test('au premier orage le refuge sous roche connu indique une vraie entrée, pui
     const heat=async()=>Number((await vitals.textContent())!.match(/Chaleur (\d+)/)![1]);
     const joystick=(await p.locator('#joystick').boundingBox())!,input=await c.newCDPSession(p);
     // À pleine course, un sondage navigateur un peu tardif peut faire traverser
-    // tout le refuge entre le premier « À couvert » et le relâchement.
+    // tout le refuge entre le premier « À l’abri de la pluie » et le relâchement.
     const stickRadius=Math.max(22,Math.min(joystick.width,joystick.height)*.34);
     const approach=stickRadius*(TOUCH_DEAD_ZONE+.42*(1-TOUCH_DEAD_ZONE));
     const x=joystick.x+joystick.width/2,y=joystick.y+joystick.height/2+axis!.dy*approach;
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
     try {
-      await expect(vitals).toContainText('À couvert',{timeout:10_000});
+      await expect(vitals).toContainText('À l’abri de la pluie',{timeout:10_000});
       // Une hausse réelle en avançant confirme une position à l’intérieur,
       // pas seulement un passage instantané sur le bord de la couverture.
       const justInside=await heat();
       await expect.poll(heat).toBeGreaterThan(justInside);
     } finally { await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); }
     await expect.poll(()=>knob.evaluate(el=>(el as HTMLElement).style.transform)).toBe('');
-    await expect(vitals).toContainText('À couvert');
+    await expect(vitals).toContainText('À l’abri de la pluie');
     await expect(hint).not.toContainText('Froid :');
     const atPause=async()=>{
       await p.locator('#pause').tap();
@@ -63,7 +63,7 @@ test('au premier orage le refuge sous roche connu indique une vraie entrée, pui
     const warmed=await atPause();
     expect([warmed.player.x,warmed.player.z]).toEqual([arrival.player.x,arrival.player.z]);
     expect(warmed.player.temp).toBeGreaterThan(arrival.player.temp+1);
-    await expect(vitals).toContainText('À couvert');
+    await expect(vitals).toContainText('À l’abri de la pluie');
     await expect(hint).not.toContainText('Froid :');
     await expect(objective).toContainText('Tiens jusqu’à l’aube');
     await p.screenshot({path:info.outputPath('02-refuge-attente.png')});

@@ -63,10 +63,10 @@ test('le passage effectif de la première aube restitue le repère des ruines',a
   expect(s.dawn).toBe(true);expect(s.t).toBeGreaterThan(900);
   expect(s.enemy).toBeNull();expect(s.choice).toBeNull();
 });
-test('avant la première nuit, la voile reste un vrai cap directionnel',async({page})=>{
+test('avant la nuit, un foyer déjà protégé ne renvoie pas vers la voile',async({page})=>{
   const {advance}=await camp(page,600);
   await advance(350);
-  await expect(page.locator('#objective')).toHaveText('Suis la côte à l’est · la voile de l’épave');
-  await expect(page.locator('#hint')).toContainText('Treuil :');
-  await expect(page.locator('#hint .direction-mark')).toBeVisible();
+  await expect(page.locator('#objective')).toHaveText('Camp abrité · feu prêt pour la nuit');
+  await expect(page.locator('#hint')).not.toContainText('Treuil :');
+  await expect(page.locator('#hint .direction-mark')).toHaveCount(0);
 });

@@ -2,6 +2,11 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Candidat privé · choisir son premier abri
+
+- Le cap reconnaît le foyer abrité réellement posé, conserve le geste sur la voile à portée et indique le besoin d’un feu sans confondre protection et chaleur. Avant la hache, l’aide pour trouver les matériaux reste prioritaire.
+- Le retour tactile sans hache, aube ni stèle est prouvé en laboratoire distinct. Séparer lecture de la stèle, accès en canot et protection physique de la cale ; ne pas changer les carnets tant que la reprise et la concurrence ne sont pas vérifiées. La nuit et la météo restent des risques, pas des objectifs à supprimer.
+
 ## Candidat privé · explorer sans flèche imposée
 
 - Au Goulet, ne pas guider vers un chantier choisi par le jeu. Indiquer le retour à la cale, le vestige lorsqu’il est réellement à portée, les ressources proches et les manipulations déjà engagées. En cas de froid dangereux, le repli accessible prime toujours. Les premiers départs, la carte et les carnets historiques sont inchangés.

@@ -34,7 +34,7 @@ test('le cap de repli guide sous un vrai toit, sans rétablir un ordre de prospe
     await expect(p.locator('#time')).toContainText('Pluie');
     await p.screenshot({path:info.outputPath('01-cap-repli.png')});
     await p.keyboard.down(axis!.key);
-    try { await expect(p.locator('#vitals')).toContainText('À couvert',{timeout:10_000}); }
+    try { await expect(p.locator('#vitals')).toContainText('À l’abri de la pluie',{timeout:10_000}); }
     finally { await p.keyboard.up(axis!.key); }
     await expect(hint).not.toContainText('Froid : halte sous toit');
     await expect(hint.locator('svg')).toHaveCount(0);

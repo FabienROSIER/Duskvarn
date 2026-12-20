@@ -22,7 +22,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,counterweightCarryTip,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,counterweightCarryTip,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -380,8 +380,8 @@ function hud(){
     availability?.ok&&availability.mode==='pluie'?RAIN_WATCH_LABEL:'Veiller près du feu';
   if(watchButton.textContent!==watchText){watchButton.setAttribute('aria-pressed',String(!!watching));watchButton.textContent=watchText;}
   bearing($('time'),gameTime(s.t)+' · '+(isNight(s.t)?'Nuit':isDarkening(s.t)?'Crépuscule':'Jour')+(isWet(s.t)?' · Pluie':'')+' · N',screenOctant(0,-1,azimuth));
-  const cover=warmth(s);
-  $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered?' · À couvert':!cover.fire&&(isWet(s.t)||isNight(s.t))&&underLee(s)?' · Sous le vent':'');
+  const cover=warmth(s),coverLabel=isWet(s.t)?'À l’abri de la pluie':'À couvert';
+  $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered?' · '+coverLabel:!cover.fire&&(isWet(s.t)||isNight(s.t))&&underLee(s)?' · Sous le vent':'');
   $('inventory').textContent=(s.axe?'Hache · ':'')+'Bois '+s.bag.bois+' · Pierre '+s.bag.pierre+' · Fibre '+s.bag.fibre+' · Baies '+s.bag.baies;
   for(const key of ['hp','stamina','temp'] as const){
     const gauge=$('gauge-'+key),value=Math.round(s.player[key]);
@@ -395,7 +395,7 @@ function hud(){
   const sheltered=$('sheltered');
   const lee=!cover.covered&&!cover.fire&&(isWet(s.t)||isNight(s.t))&&underLee(s);
   sheltered.hidden=!cover.covered&&!lee;
-  const shelterLabel=lee?'Sous le vent':'À couvert';
+  const shelterLabel=lee?'Sous le vent':coverLabel;
   if(sheltered.title!==shelterLabel){
     sheltered.title=shelterLabel;
     sheltered.querySelector('small')!.textContent=shelterLabel;
@@ -492,8 +492,6 @@ function hud(){
     }
   }
   if(fireDetersEnemy)description='Le feu tient le Fend-Sel à distance.';
-  // During the first storm, a cold survivor looking for cover must not be sent back to the exposed winch.
-  const firstStormRetreat=!s.dawn&&s.region==='home'&&!voyage.atSea&&isWet(s.t)&&!cover.covered&&s.player.temp<=35;
   const cableGuide=mode?null:worldCableGuidance(s);
   if(localCargo)description=openCargoLabel;
   else if(foot?.kind==='carrelet'&&foot.action==='raise-net'&&carrelet){
@@ -524,8 +522,8 @@ function hud(){
       direct(waiting?s.rack:voyage.target,description+(waiting?' · Treuil : ':' · Canot : '),waiting?4.4:2.8);
     }
   }else if(s.dawn&&!s.visits.ruins&&!mode&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
-  // Pendant la première nuit, le cap principal est de tenir, pas de quitter le feu pour le treuil.
-  else if(s.axe&&!s.choice&&!mode&&!firstStormRetreat&&(s.dawn||!isNight(s.t))&&dist(s.rack,s.player)>4.4)
+  // Le treuil reste accessible en s’en approchant, sans détour imposé à un camp déjà prêt.
+  else if(!mode&&firstNightPreparation(s)==='voile'&&dist(s.rack,s.player)>4.4)
     direct(s.rack,description+' · Treuil : ',4.4);
   else if(!mode&&!s.dawn&&s.region==='home'&&s.choice==='toit'&&dist(s.shelter,s.player)>2.45&&
     !s.buildings.some(b=>b.kind==='feu'))direct(s.shelter,'Ton toit est prêt · ',2.45);
@@ -535,6 +533,8 @@ function hud(){
   const underFirstStormCover=!s.dawn&&s.region==='home'&&cover.covered&&isWet(s.t);
   if(halt){localSchool=false;direct(halt,'Froid : halte sous toit · ',.65);}
   else if(refuge)direct(refuge,'Froid : refuge sous roche · ',REFUGE_COVER_RADIUS);
+  else if(!blocked()&&s.axe&&!s.choice&&foot?.kind==='none'&&firstStormCold(s)&&cover.covered&&!cover.fire)
+    description='Construire → Feu';
   else if(!mode&&s.player.temp<=35&&!underFirstStormCover&&!(cover.covered&&cover.fire)){
     const cold=voyage.atSea?'Froid : vise le mouillage':'Froid : cherche un abri et un feu';
     description=cold+' · '+description;

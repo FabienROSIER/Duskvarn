@@ -21,8 +21,8 @@ const heat=async(p:Page)=>Number((await p.locator('#vitals').textContent())?.mat
 async function moveUntil(p:Page,k:string,covered:boolean){
   await p.keyboard.down(k);
   try{
-    if(covered)await expect(p.locator('#vitals')).toContainText('À couvert',{timeout:4500});
-    else await expect(p.locator('#vitals')).not.toContainText('À couvert',{timeout:4500});
+    if(covered)await expect(p.locator('#vitals')).toContainText('À l’abri de la pluie',{timeout:4500});
+    else await expect(p.locator('#vitals')).not.toContainText('À l’abri de la pluie',{timeout:4500});
   }finally{await p.keyboard.up(k);}
 }
 test('marche réellement sous le surplomb humide et en ressort sans changer la protection naturelle',async({page},info)=>{
@@ -31,7 +31,7 @@ test('marche réellement sous le surplomb humide et en ressort sans changer la p
   await resume(page,serialize(seed()));
   const canvas=page.locator('canvas');
   await expect(page.locator('#time')).toContainText('Pluie');
-  await expect(page.locator('#vitals')).not.toContainText('À couvert');
+  await expect(page.locator('#vitals')).not.toContainText('À l’abri de la pluie');
   const outside=await heat(page);
   await expect.poll(()=>heat(page)).toBeLessThan(outside);
   await moveUntil(page,'w',true);
@@ -75,7 +75,7 @@ test('le foyer sous roche fonctionne en portrait même si le GLB refuse ; le ret
     await expect(p.locator('#models-status')).toContainText('Refuge sous roche · Blender');
     expect(warmth(await read(p))).toEqual(warmth(saved));
     await p.locator('#resume').tap();
-    await expect(p.locator('#vitals')).not.toContainText('À couvert');
+    await expect(p.locator('#vitals')).not.toContainText('À l’abri de la pluie');
     await p.screenshot({path:info.outputPath('03-refuge-feu-pluie-portrait.png')});
     expect(error).toEqual([]);
   }finally{await c.close();}

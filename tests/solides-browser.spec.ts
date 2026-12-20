@@ -54,7 +54,7 @@ test('refuge : le socle de secours bloque le pilier mais la vraie entrée reste 
     expect(oldPosition.player).toEqual(collision.player);
     await p.locator('#resume').tap();
     await p.keyboard.down('a');
-    try{await expect(p.locator('#vitals')).toContainText('À couvert',{timeout:3500});}
+    try{await expect(p.locator('#vitals')).toContainText('À l’abri de la pluie',{timeout:3500});}
     finally{await p.keyboard.up('a');}
     await p.screenshot({path:info.outputPath('refuge-entree-portrait.png')});
     await p.locator('#pause').tap();expect(warmth(await read(p)).covered).toBe(true);

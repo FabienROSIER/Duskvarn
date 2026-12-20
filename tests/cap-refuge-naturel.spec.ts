@@ -32,7 +32,7 @@ test('repli post-treuil à pied : retour du cap dehors et priorité à la premi�
     await expect(cap).toContainText('gagne le refuge sous roche');
     await touch('#joystick',-29,345);await expect(cover).toBeVisible();
     await screen('01-sous-roche');
-    await expect(cap).toHaveText('À l’abri sous roche · reprends des forces',{timeout:2400});
+    await expect(cap).toHaveText('Au sec · pas de foyer allumé',{timeout:2400});
     await touch('#joystick',29,345);await expect(cover).toBeHidden();
     await expect(cap).toContainText('gagne le refuge sous roche');
     await touch('#joystick',-29,345);await expect(cover).toBeVisible();
