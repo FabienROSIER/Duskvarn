@@ -1024,7 +1024,7 @@ export function quayCargoReady(s:State){
 }
 const CAMP_REACH=3.5;
 type FootInteractionName={label:string;hint:string};
-type FootInteraction=FootInteractionName&({kind:'cargo'|'wait'|'boat'|'sailcloth'|'stele'|'vestige'|'gather'|'none'}|{kind:'production';building:Building}|{kind:'carrelet';action:CounterweightAction});
+type FootInteraction=FootInteractionName&({kind:'cargo'|'wait'|'boat'|'sailcloth'|'stele'|'vestige'|'gather'|'none'}|{kind:'production';building:Building;canCollect:boolean}|{kind:'carrelet';action:CounterweightAction});
 function readyStation(s:State):FootInteraction|undefined{
   if(atSea(s))return;
   let best:FootInteraction|undefined,nearest=Infinity;
@@ -1036,9 +1036,10 @@ function readyStation(s:State):FootInteraction|undefined{
     if(!lot||lot.remaining>0)continue;
     nearest=distance;
     const {amount,output}=lot.recipe;
+    const canCollect=productionCollectionRejection(s,output,amount)===null;
     best=output==='planche'
-      ?{kind:'production',building:b,label:'Retirer',hint:'Retirer '+amount+' planches de la scierie'}
-      :{kind:'production',building:b,label:'Récolter',hint:'Récolter '+amount+' '+(output==='fibre'?'fibres':'baies')+' au potager'};
+      ?{kind:'production',building:b,canCollect,label:'Retirer',hint:'Retirer '+amount+' planches de la scierie'}
+      :{kind:'production',building:b,canCollect,label:'Récolter',hint:'Récolter '+amount+' '+(output==='fibre'?'fibres':'baies')+' au potager'};
   }
   return best;
 }
@@ -1458,21 +1459,22 @@ function scierieCratePayment(s:State,id:string){
 export function scierieCrateWood(s:State,id:string){
   return scierieCratePayment(s,id)?.part??0;
 }
+function productionCollectionRejection(s:State,output:Resource|'planche',amount:number):string|null{
+  if(output==='planche')return stock(s).planche+amount>99?'Utilise des planches pour libérer de la place.':null;
+  return s.bag[output]+amount>MATERIAL_LIMIT?'Sac plein.':null;
+}
 export function manage(s:State,id:string,action:Job|'collect'|'improve'|'remove'|'sciage-casier'):Result{
   const b=s.buildings.find(o=>o.id===id);
   if(!b||atSea(s)||dist(s.player,b)>CAMP_REACH)return refused('Approche-toi à moins de 3,5 m.');
   const current=production(b,s.t);
   if(current){
     if(action!=='collect'||current.remaining>0)return refused('Termine et récupère la production.');
-    const {amount,output}=current.recipe;
+    const {amount,output}=current.recipe,blocked=productionCollectionRejection(s,output,amount);
+    if(blocked)return refused(blocked);
     if(output==='planche'){
       const a=stock(s);
-      if(a.planche+amount>99)return refused('Utilise des planches pour libérer de la place.');
       a.planche+=amount;s.atelier=a;
-    }else{
-      if(s.bag[output]+amount>MATERIAL_LIMIT)return refused('Sac plein.');
-      s.bag[output]+=amount;
-    }
+    }else s.bag[output]+=amount;
     delete b.batch;
     return accepted('Récolte · +'+amount+' '+(output==='planche'?'planches':output));
   }

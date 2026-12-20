@@ -48,3 +48,38 @@ test('un retrait depuis le monde refuse le lot entier sans modifier le carnet si
   assert.match(JSON.stringify(act(s)),/"ok":true/);
   assert.equal(s.atelier.planche,99);
 });
+
+test('un lot prêt reste intact si son retrait dépasse la place disponible',()=>{
+  const s=stations();
+  s.t+=46;
+  Object.assign(s.player,{x:.9,z:10});
+  const full=stock(s);full.planche=97;s.atelier=full;
+  s.bag.fibre=999_996;
+  const saw=footInteraction(s);
+  assert.equal(saw.kind,'production');
+  if(saw.kind!=='production')throw Error('Scierie attendue');
+  assert.equal(saw.hint,'Retirer 3 planches de la scierie');
+  assert.equal(saw.canCollect,false);
+  const a=serialize(s);
+  assert.deepEqual(act(s),{ok:false,why:'Utilise des planches pour libérer de la place.'});
+  assert.equal(serialize(s),a);
+  s.t+=30;
+  const garden=footInteraction(s);
+  assert.equal(garden.kind,'production');
+  if(garden.kind!=='production')throw Error('Potager attendu');
+  assert.equal(garden.hint,'Récolter 5 fibres au potager');
+  assert.equal(garden.canCollect,false);
+  const b=serialize(s);
+  assert.deepEqual(act(s),{ok:false,why:'Sac plein.'});
+  assert.equal(serialize(s),b);
+  s.bag.fibre--;
+  const fits=footInteraction(s);
+  assert.equal(fits.kind,'production');
+  if(fits.kind!=='production')throw Error('Potager attendu');
+  assert.equal(fits.canCollect,true);
+  const receipt=act(s);
+  assert.notEqual(receipt,'voile');
+  if(receipt==='voile')throw Error('Récolte attendue');
+  assert.equal(receipt.ok,true);
+  assert.equal(s.bag.fibre,1_000_000);
+});

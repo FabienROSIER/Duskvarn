@@ -373,7 +373,6 @@ function labelPoint(p:P,reach=2.65){
   return {text:(n<reach+2?'encore ':'')+meters+' m',octant:screenOctant(p.x-s.player.x,p.z-s.player.z,azimuth)};
 }
 function hud(){
-  $('objective').textContent=objective(s);
   const availability=!blocked()&&!mode?watchAvailability(s):null;
   watchButton.hidden=!availability||(!watching&&!availability.ok);
   const watchText=watching==='pluie'?'Interrompre l’attente (×'+WATCH_MULTIPLIER+')':watching?'Interrompre la veille (×'+WATCH_MULTIPLIER+')':
@@ -453,6 +452,7 @@ function hud(){
   const site=mode?getPlace():null;
   const check=mode&&site&&canPlace(s,mode,site,angle,allowCrate);
   const campContext=!mode&&settledCampContext(s);
+  const localHarvest=s.region==='home'&&s.dawn&&foot?.kind==='production'&&foot.canCollect;
   let description=mode?'':foot?.hint??context(s);
   if(s.region==='shoal'&&foot?.kind==='none'&&description==='Explore le littoral et les sous-bois.')
     description=underLee(s)?'Plateau sous le vent':'À pied sur le Goulet';
@@ -518,11 +518,11 @@ function hud(){
         direct(voyage.target,tip+targetLabel+' · ',2);
       }
       else objectivePoint=voyage.target;
-    }else if(s.region==='home'&&voyage.action==='none'&&!campContext){
+    }else if(s.region==='home'&&voyage.action==='none'&&!campContext&&!localHarvest){
       const waiting=s.cargo==='livre'||s.cargo==='enRoute';
       direct(waiting?s.rack:voyage.target,description+(waiting?' · Treuil : ':' · Canot : '),waiting?4.4:2.8);
     }
-  }else if(s.dawn&&!s.visits.ruins&&!mode&&!campContext&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
+  }else if(s.dawn&&!s.visits.ruins&&!mode&&!campContext&&!localHarvest&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
   // Le treuil reste accessible en s’en approchant, sans détour imposé à un camp déjà prêt.
   else if(!mode&&firstNightPreparation(s)==='voile'&&dist(s.rack,s.player)>4.4)
     direct(s.rack,description+' · Treuil : ',4.4);
@@ -562,6 +562,9 @@ function hud(){
   }
   // No destination diamond on an enemy; keep the once-only attack announcement unchanged.
   if(wallCover||threat)objectivePoint=null;
+  const cap=localHarvest&&!campContext&&!blocked()&&!threat&&!wallCover&&!patelleThreat&&s.player.temp>35
+    ?'Au Rivage · production prête':objective(s);
+  if($('objective').textContent!==cap)$('objective').textContent=cap;
   if(tick!==hintStamp){bearing(hint,description,direction);hintStamp=tick;}
   const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
   const actionLabel=voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?'Accoster':'À la barre'):foot?.label??'Agir';

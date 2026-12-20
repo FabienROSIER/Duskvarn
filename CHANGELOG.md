@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.97 · Un projet à portée
+
+- Au Rivage après l’aube, un lot prêt que le sac peut recevoir passe avant la flèche vers la stèle ou le canot. Le repère revient si on s’éloigne ou qu’on récolte. L’alerte de froid et les signaux du Fend-Sel ne sont pas remplacés ; les ouvrages, les stocks et les carnets ne changent pas.
+
 ## 0.1.96 · Habiter son camp
 
 - Après la première aube, un camp réellement couvert et chauffé au Rivage n’insiste plus pour trouver la stèle ou prendre le canot. Les repères reviennent en sortant du couvert et les interactions proches restent disponibles.

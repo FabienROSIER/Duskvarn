@@ -2,6 +2,12 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Candidat privé · le projet local passe d’abord
+
+- Après l’aube au Rivage, à portée d’un lot mûr que le sac peut recevoir, le potager ou la scierie ne partage plus sa bulle avec la flèche vers la stèle ou le canot. Le cap réapparaît si on s’éloigne ou qu’on retire le lot. La carte et l’action restent accessibles ; le danger garde la priorité.
+- Les travaux à terre ne débloquent ni n’imposent de voyage. Un lot qui ne tient pas dans le sac est conservé sans forcer sa collecte. Ne pas généraliser à la disparition des repères : loin d’une activité locale, la stèle inconnue n’est pas encore visible sur la carte.
+- Pas de nouvelle règle de récolte, de coût, de ressource ou de sauvegarde. La version publique est contrôlée séparément.
+
 ## Candidat privé · ne pas confondre trajet et chargement
 
 - Le retour à vide du bac reste lisible dans le panneau local sans faire du départ un objectif. Le test vérifie les quatre stocks réels, la remise en marche, l’arrivée à vide et l’absence de deuxième retrait.
