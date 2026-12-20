@@ -133,6 +133,8 @@
 
 - Repli après un combat : le message de réapparition distingue une perte effective de ressources d’un petit sac intact. Des charges létales, la reprise et le casier ont été rejoués dans Chromium tactile ; outils et règle de perte inchangés.
 
+- Comparateur des passes en portrait court : le panneau suit le HUD, préserve les zones tactiles et dégage le quai. Départs sous pluie et au sec, caméra, câble et arrivée relus sur des captures Chromium ; ni trajectoire ni estimation modifiées.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
