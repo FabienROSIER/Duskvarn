@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.47 · Repartir du camp
+- Le casier rend toute la réserve au sac en un appui. Les retraits à l’unité restent disponibles. La quantité est annoncée avant et le détail est confirmé après.
+
 ## 0.1.46 · Deux passes, deux usages
 - Avant d’embarquer, compare longueur et perte de chaleur : le large est plus court, le chenal abrite du froid. Le conseil suit la météo actuelle, sans choisir à ta place.
 - En mer, suis les bouées de la passe choisie. L’indication « Abri du récif » s’affiche seulement là où il coupe les embruns.

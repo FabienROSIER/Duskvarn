@@ -101,3 +101,29 @@ test('une pose proche ne prélève que le manque après le sac, sur accord et ja
   assert.equal(s.bag.bois,0);
   assert.equal(s.buildings.at(-1)?.kind,'feu');
 });
+
+test('reprendre un lot mélangé en un geste rend les ressources sans toucher au format du carnet',()=>{
+  let {s,id}=camp();
+  const bag={...s.bag};
+  for(const k of ['bois','pierre','fibre'] as const)assert.ok(game.transferCrate(s,id,k,'deposit').ok);
+  s=game.restore(game.serialize(s))!;
+  const result=game.withdrawCrate(s,id);
+  assert.ok(result.ok,result.why);
+  assert.deepEqual(s.bag,bag);
+  assert.equal(s.buildings[0].crate,undefined);
+  assert.ok(!game.withdrawCrate(s,id).ok);
+  assert.deepEqual(s.bag,bag);
+});
+
+test('la reprise de lot est atomique si le sac refuse un matériau ou si le casier est loin',()=>{
+  const {s,id}=camp();
+  for(const k of ['bois','pierre'] as const)assert.ok(game.transferCrate(s,id,k,'deposit').ok);
+  s.bag.pierre=1_000_000;
+  let before=game.serialize(s);
+  assert.match(game.withdrawCrate(s,id).why,/sac/i);
+  assert.equal(game.serialize(s),before);
+  s.bag.pierre=0;s.player.x+=10;
+  before=game.serialize(s);
+  assert.match(game.withdrawCrate(s,id).why,/approche/i);
+  assert.equal(game.serialize(s),before);
+});
