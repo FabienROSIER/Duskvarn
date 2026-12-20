@@ -1,5 +1,5 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {Bone, Mesh, MeshStandardMaterial, Object3D, Quaternion, Vector3} from 'three';
+import {Bone, Matrix4, Mesh, MeshStandardMaterial, Object3D, Quaternion, Vector3} from 'three';
 import type {ActionPose} from "./hero-action.ts";
 import {createHeroGait,solveTwoSegments, type GaitRoot, type LegRig} from './hero-gait.ts';
 import {inspectHeroRig} from './heros-rig.ts';
@@ -8,7 +8,7 @@ import {releaseStaticModel} from './detruire-maillage.ts';
 
 export type HeroFrame=GaitRoot&{
   dt:number;speed:number;reduced:boolean;armed:boolean;elapsed:number;
-  equippedPic?:boolean;seat?:Object3D; oars?:readonly Object3D[]; stroke?:number; action?:ActionPose;
+  equippedPic?:boolean;equippedCape?:boolean;seat?:Object3D; oars?:readonly Object3D[]; stroke?:number; action?:ActionPose;
 };
 const w=(ob:Object3D)=>ob.getWorldPosition(new Vector3());
 const spinX=new Vector3(1,0,0),spinY=new Vector3(0,1,0),spinZ=new Vector3(0,0,1);
@@ -82,7 +82,27 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
     axe.remove(fallback);
     axe.add(model);
   }
+  const cape=new Object3D();
+  // Le GLB a les coordonnées neutres du Naufragé, pas celles de l’os.
+  // Une transformation figée à la pose de référence place la surpièce sur le torse.
+  cape.matrixAutoUpdate=false;
+  cape.matrix.copy(new Matrix4().copy(bones.Spine.matrixWorld).invert().multiply(scene.matrixWorld));
+  cape.visible=false;
+  bones.Spine.add(cape);
+  let capeModel:Object3D|undefined;
+  let capeRequested=false,capeLoading=false;
+  async function loadCape(){
+    const url=new URL('./assets/cape-doublee.glb',import.meta.url);
+    const model=(await new GLTFLoader().loadAsync(url.href)).scene;
+    const mesh=model.getObjectByName('CapeDoublee');
+    if(disposed||!(mesh instanceof Mesh)||!(mesh.material instanceof MeshStandardMaterial)||!mesh.material.map){
+      releaseStaticModel(model);return;
+    }
+    capeModel=model;cape.add(model);
+  }
   function disposeTools(){
+    if(capeModel){cape.clear();releaseStaticModel(capeModel);capeModel=undefined;}
+
     disposed=true;
     if(blade){axe.clear();release(blade);}
     if(picModel){pic.clear();releaseStaticModel(picModel);picModel=undefined;}
@@ -135,6 +155,11 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
     const act=f.action;
     turn(bones.Hand_R,act?.wrist);
     axe.quaternion.setFromAxisAngle(gripAxis,act?.grip??0);
+    cape.visible=!!(capeModel&&f.equippedCape);
+    if(f.equippedCape&&!capeRequested&&!disposed){
+      capeRequested=capeLoading=true;
+      void loadCape().catch(()=>{/* Le vêtement d’origine reste visible. */}).finally(()=>{capeLoading=false;});
+    }
     equipped=f.armed;
     axe.visible=f.armed&&!f.seat&&(!act||act.showAxe);
     pic.visible=!!(picModel&&f.equippedPic&&!f.seat&&act?.kind==='mine');
@@ -219,6 +244,7 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
     }
   }
   return {scene,update,disposeTools,retryAxe(){if(!blade&&!loading)requested=false;},
+    retryCape(){if(!capeModel&&!capeLoading)capeRequested=false;},get capeVisible(){return cape.visible;},
     retryPic(){if(!picModel&&!picLoading)picRequested=false;},get hasPic(){return !!picModel;},get picVisible(){return pic.visible;},get axeMode(){
     return !equipped?'none':blade?'blender':'secours';
   },triangles:rig.triangles};
