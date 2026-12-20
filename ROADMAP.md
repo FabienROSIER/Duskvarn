@@ -4,6 +4,8 @@
 
 ## Fait et vérifié
 
+- Scierie et potager : en proximité, un geste récupère le lot mûr, sans rouvrir le carnet. Retrait hors portée, sac plein, délais, reprise et absence de doublon couverts ; portrait et paysage dans Chromium.
+
 - Bac du Goulet : envoi volontaire dès la station haute, sans descendre à la manivelle au préalable. Portage, envoi à la cale, reprise et collecte unique vérifiés dans Chromium tactile. Ce correctif rend l’action compréhensible ; il ne rend pas les pierres ordinaires difficiles à porter.
 
 - Première aube : l’objectif nomme la stèle quand la partie reprend, sans confondre le nord avec la direction à suivre à l’écran. Rotation, carte, lecture et transition vers le canot testées en Chromium portrait court ; caisse et alertes de nuit gardent la priorité.
@@ -162,6 +164,8 @@
 - Choix toit ou treuil rejoué depuis un même état sous la pluie : véritable feu protégé ou livraison des matériaux et repli sous roche. L’objectif reconnaît désormais le couvert réel ; sortie, aube et charge rejouées en Chromium.
 
 ## À améliorer
+
+- Au Goulet, transporter les pierres ordinaires en bac ne surpasse pas le sac. En essai séparé : un contrepoids qui ne rentre pas dans le sac, portage gratuit contre bac plus rapide avec une corde, puis pêche active au carrelet. Ne pas publier avant vérification en jeu du vrai avantage du trajet et de l’usage de la prise.
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
 

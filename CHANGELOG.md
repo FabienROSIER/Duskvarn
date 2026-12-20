@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.81 · Les productions au bout du geste
+
+- Auprès d’une scierie ou d’un potager prêt, le bouton d’action retire directement le lot. Il garde d’abord les interactions de traversée et de récolte naturelle. Quantités, temps de production et coût inchangés.
+
 ## 0.1.80 · Le départ du bac
 
 - Une fois le câble réparé, envoie le basalte directement depuis la réserve haute. Le portage à la main et la manivelle basse restent possibles. Le bac attend au ponton, sans créditer automatiquement le sac.

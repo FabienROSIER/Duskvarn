@@ -257,7 +257,8 @@ function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:Soun
 function action(){
   if(blocked())return;
   if(mode){applyBuild();return;}
-  const sailed=atSea(s),node=reach(s),stock=node?.left,cargo=s.cargo,r=act(s);
+  const sailed=atSea(s),target=sailed?null:footInteraction(s),node=target?.kind==='gather'?reach(s):undefined;
+  const stock=node?.left,cargo=s.cargo,r=act(s);
   if(sailed!==atSea(s))lockControls();
   if(r==='voile'){
     const {fireAtRefuge,missing}=sailRoofPreparation(s);
@@ -268,9 +269,10 @@ function action(){
   if(r.ok&&!sailed&&!atSea(s)){
     if(node&&node.left!==stock)scene.gesture(s,harvestGesture(node,s.axe,s.atelier?.pic),node,node.id);
     else if(cargo!==s.cargo)scene.gesture(s,'pickup',s.rack);
+    else if(target?.kind==='production')scene.gesture(s,'pickup',target.building);
     else scene.gesture(s,'use',s.ruins);
   }
-  outcome(r,r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
+  outcome(r,target?.kind==='production'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
 function blocked(){return book.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function openMap(){
@@ -437,8 +439,6 @@ function hud(){
     if(status.textContent!==label)status.textContent=label;
     status.dataset.valid=String(check.ok);
   }
-  if(!mode&&!voyage.atSea&&s.buildings.some(b=>dist(b,s.player)<=3.5&&production(b,s.t)?.remaining===0))
-    description='Production prête · Fabriquer → Camp';
   let direction:number|null=null;
   function direct(p:P,label:string,reach?:number){
     objectivePoint=p;

@@ -738,7 +738,27 @@ function winchETA(s:State){return Math.max(1,Math.ceil(WINCH_SECONDS-(s.t-s.laun
 export function quayCargoReady(s:State){
   return s.cargo==='livre'&&s.region==='home'&&!atSea(s)&&dist(s.player,s.rack)<4.4;
 }
-type FootInteraction={kind:'cargo'|'wait'|'boat'|'sailcloth'|'stele'|'gather'|'none';label:string;hint:string};
+const CAMP_REACH=3.5;
+type FootInteractionName={label:string;hint:string};
+type FootInteraction=FootInteractionName&({kind:'cargo'|'wait'|'boat'|'sailcloth'|'stele'|'gather'|'none'}|{kind:'production';building:Building});
+function readyStation(s:State):FootInteraction|undefined{
+  if(atSea(s))return;
+  const shore=s.region==='shoal';
+  let best:FootInteraction|undefined,nearest=Infinity;
+  for(const b of s.buildings){
+    if(!b.batch||(b.x>110)!==shore)continue;
+    const distance=dist(b,s.player);
+    if(distance>CAMP_REACH||distance>=nearest)continue;
+    const lot=production(b,s.t);
+    if(!lot||lot.remaining>0)continue;
+    nearest=distance;
+    const {amount,output}=lot.recipe;
+    best=output==='planche'
+      ?{kind:'production',building:b,label:'Retirer',hint:'Retirer '+amount+' planches de la scierie'}
+      :{kind:'production',building:b,label:'Récolter',hint:'Récolter '+amount+' '+(output==='fibre'?'fibres':'baies')+' au potager'};
+  }
+  return best;
+}
 export function footInteraction(s:State):FootInteraction{
   if(quayCargoReady(s))return {kind:'cargo',label:'Ouvrir',hint:'Ouvrir la caisse du quai'};
   if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='enRoute')
@@ -748,7 +768,7 @@ export function footInteraction(s:State):FootInteraction{
   if(s.region==='home'&&dist(s.player,s.rack)<4.4&&!s.choice)return {kind:'sailcloth',label:'Choisir',hint:'Choisir quoi faire de la voile'};
   if(s.region==='home'&&dist(s.player,s.ruins)<3.3&&!s.visits.ruins)return {kind:'stele',label:'Lire',hint:'Lire la stèle brisée'};
   const n=reach(s);
-  if(!n)return {kind:'none',label:'Agir',hint:'Explore le littoral et les sous-bois.'};
+  if(!n)return readyStation(s)??{kind:'none',label:'Agir',hint:'Explore le littoral et les sous-bois.'};
   const [label,hint]=({
     bois:s.axe?['Couper','Couper le bois']:['Ramasser','Ramasser du bois'],
     pierre:usesPick(s,n)?['Miner','Miner la pierre']:['Ramasser','Ramasser des pierres'],fibre:['Cueillir','Cueillir des fibres'],baies:['Cueillir','Cueillir des baies'],
@@ -765,12 +785,13 @@ export function context(s:State):string{
 }
 export function act(s:State):Result|'voile'{
   if(atSea(s))return sailAction(s);
-  const target=footInteraction(s).kind;
-  if(target==='cargo')return useCargo(s);
-  if(target==='wait')return refused('Caisse en route · encore '+winchETA(s)+' s.');
-  if(target==='boat')return sailAction(s);
-  if(target==='sailcloth')return 'voile';
-  if(target==='stele'){
+  const target=footInteraction(s);
+  if(target.kind==='production')return manage(s,target.building.id,'collect');
+  if(target.kind==='cargo')return useCargo(s);
+  if(target.kind==='wait')return refused('Caisse en route · encore '+winchETA(s)+' s.');
+  if(target.kind==='boat')return sailAction(s);
+  if(target.kind==='sailcloth')return 'voile';
+  if(target.kind==='stele'){
     s.visits.ruins=true;
     return accepted('Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »');
   }
@@ -1068,7 +1089,7 @@ export function scierieCrateWood(s:State,id:string){
 }
 export function manage(s:State,id:string,action:Job|'collect'|'improve'|'remove'|'sciage-casier'):Result{
   const b=s.buildings.find(o=>o.id===id);
-  if(!b||atSea(s)||dist(s.player,b)>3.5)return refused('Approche-toi à moins de 3,5 m.');
+  if(!b||atSea(s)||dist(s.player,b)>CAMP_REACH)return refused('Approche-toi à moins de 3,5 m.');
   const current=production(b,s.t);
   if(current){
     if(action!=='collect'||current.remaining>0)return refused('Termine et récupère la production.');
