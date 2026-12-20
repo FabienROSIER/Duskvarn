@@ -46,6 +46,8 @@
 #recipes button:enabled:is(:hover,:focus-visible) {background:#1b7569;outline:2px solid #f1c269}
 #recipes button:enabled:active {background:var(--night)}
 #recipes button:disabled {color:#6e482b;font-size:.95em;opacity:1}
+#recipes .recipe-crate-actions {display:grid;min-width:0;gap:4px}
+#recipes .recipe-crate-actions>button:disabled {padding:0;min-height:1.6em}
 #recipes button.equipped {color:var(--verdigris);letter-spacing:.06em;text-transform:uppercase}
 #recipes button.equipped::before {content:'✓ '}
 #book-note {padding:10px 18px;font-size:.94em;color:#493b28;text-align:center}
@@ -77,8 +79,9 @@
   #supplies small {grid-column:span 2}
   #recipes {padding:3px 12px}
   #recipes article {grid-template-columns:74px 1fr;gap:5px 12px;padding:10px 0}
-  #recipes article:not(.camp-card)>button {grid-column:2}
+  #recipes article:not(.camp-card)>:is(button,.recipe-crate-actions) {grid-column:2}
   #recipes article:not(.camp-card)>button:disabled {text-align:left;justify-content:start;padding:0;min-height:1.6em}
+  #recipes .recipe-crate-actions>button:disabled {text-align:left}
   #recipes strong {font-size:1.14em}
   #recipes p {margin:3px 0}
   #recipes svg {align-self:start;grid-row:span 2;margin-top:3px}
@@ -105,7 +108,7 @@
   #supplies small {grid-column:span 2;text-align:center}
   #recipes {grid-column:2;grid-row:2/4;padding:0 14px}
   #recipes article {grid-template-columns:58px 1fr 104px;gap:8px;padding:8px 0}
-  #recipes article:not(.camp-card)>button {grid-column:3}
+  #recipes article:not(.camp-card)>:is(button,.recipe-crate-actions) {grid-column:3}
   #recipes svg {grid-row:auto}
   #recipes strong {font-size:1.1em}
   #recipes p {margin:2px 0}

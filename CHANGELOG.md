@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.76 · Les ingrédients sont au camp
+- Quand un casier proche contient tous les ingrédients manquants, la recette propose « Voir le casier » et pointe vers « Retirer ». Rien ne quitte le casier sans une action du joueur.
+
 ## 0.1.75 · La cape doublée se porte
 - La cape fabriquée devient visible sur le Naufragé, à pied et en canot. Le vêtement d’origine reste disponible si le modèle ne charge pas ; sa protection thermique est inchangée.
 

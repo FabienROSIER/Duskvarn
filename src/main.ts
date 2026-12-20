@@ -719,6 +719,9 @@ function drawBook(){
   const list=$('recipes');
   list.replaceChildren();
   if(category===3)return drawCamp(list);
+  const box=atSea(s)?undefined:s.buildings.find(b=>b.kind==='casier'&&b.crate&&
+    (b.x>110)===(s.region==='shoal')&&dist(s.player,b)<=3.5);
+  const localStock=box?.crate;
   for(const r of recipes.slice(category*3,category*3+3)){
     const {why,parts}=recipeState(s,r);
     const card=document.createElement('article');
@@ -748,7 +751,21 @@ function drawBook(){
     };
     const text=document.createElement('div');
     text.append(title,effect,price);
-    card.append(engraving(r.id),text,button);list.append(card);
+    card.append(engraving(r.id),text);
+    const missing=parts.filter(({have,need})=>have<need);
+    const first=crateResources.find(k=>missing.some(part=>part.key===k));
+    if(why==='Matériaux manquants'&&box&&localStock&&first&&missing.every(({key,have,need})=>{
+      const k=crateResources.find(k=>k===key);
+      return k!==undefined&&localStock[k]>=need-have;
+    })){
+      const actions=document.createElement('div'),link=document.createElement('button');
+      actions.className='recipe-crate-actions';
+      link.type='button';link.textContent='Voir le casier';
+      link.setAttribute('aria-label','Voir le casier pour retirer '+(first==='bois'?'du bois':first==='pierre'?'des pierres':'des fibres'));
+      link.onclick=()=>openRecipeCrate(box.id,first);
+      actions.append(button,link);card.append(actions);
+    }else card.append(button);
+    list.append(card);
   }
 }
 function selectTab(i:number){
@@ -761,6 +778,17 @@ function selectTab(i:number){
     'Reste à moins de 3,5 m de ton établi pour utiliser ces recettes.';
   $('book-note').textContent=['Quantités indiquées en réserve / coût.',benchNote,'Les soins et repas sont consommés aussitôt.','Le temps est suspendu dans ce menu. Portée de gestion · 3,5 m.'][i];
   drawBook();
+}
+function openRecipeCrate(id:string,material:typeof crateResources[number]){
+  if(!book.open)return;
+  selectTab(3);
+  const target=document.getElementById(id+'-'+material+'-withdraw');
+  if(!(target instanceof HTMLButtonElement)||target.disabled){tabs[3].focus({preventScroll:true});return;}
+  const list=$('recipes');
+  // Move only the recipe list, instantly even with reduced motion.
+  list.scrollTop+=target.getBoundingClientRect().top-list.getBoundingClientRect().top-
+    (list.clientHeight-target.offsetHeight)/2;
+  target.focus({preventScroll:true});
 }
 tabs.forEach((tab,i)=>tab.onclick=()=>selectTab(i));
 function openBook(){
