@@ -1,4 +1,4 @@
-import { dist, isDarkening, isNight, isWet, warmth, type State } from './world.ts';
+import { patelleWatchDanger, dist, isDarkening, isNight, isWet, warmth, type State } from './world.ts';
 
 /** More fixed simulation steps per real second, not a larger step or a yield multiplier. */
 export const WATCH_MULTIPLIER = 4;
@@ -11,6 +11,7 @@ const messages = {
   froid: 'Le froid te gagne. Réchauffe-toi avant de reprendre la veille.',
   apparition: 'Un grincement dans les buissons : le Fend-Sel se montre.',
   danger: 'Le Fend-Sel menace le camp. La veille s’arrête.',
+  patelle: 'La Patelle menace la crête. La veille s’arrête.',
   pluie: 'La pluie a éteint le foyer. La veille s’arrête.',
   'pluie-fin': 'La pluie s’arrête.',
   choc: 'Tu as perdu de la vie. La veille s’arrête.',
@@ -46,6 +47,7 @@ function protection(s: State, before?: WatchSnapshot): WatchStop | null {
 
 export function watchAvailability(s: State): WatchAvailability {
   if (!isDarkening(s.t) && !isNight(s.t)) return { ok: false, ...reason('jour') };
+  if(patelleWatchDanger(s))return {ok:false,...reason('patelle')};
   const refused = danger(s) ? reason('danger') : protection(s);
   if (refused) return { ok: false, ...refused };
   const mode=expeditionCamp(s)&&isWet(s.t)?'pluie':'veille';
@@ -68,6 +70,7 @@ export function watchStop(s: State, before?: WatchSnapshot, input: WatchInput = 
   if (input.move) return reason('mouvement');
   if (before && ((isNight(before.t) && !isNight(s.t)) || (!before.dawn && s.dawn))) return reason('aube');
   if (before && ((!before.enemySeen && s.enemySeen) || (!before.hasEnemy && s.enemy))) return reason('apparition');
+  if (patelleWatchDanger(s)) return reason('patelle');
   if (danger(s)) return reason('danger');
   if (before && (s.died > before.died || s.player.hp < before.hp)) return reason('choc');
   if (before && (s.player.x !== before.x || s.player.z !== before.z)) return reason('mouvement');

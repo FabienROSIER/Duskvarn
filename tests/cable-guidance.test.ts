@@ -18,7 +18,8 @@ test('le cap du Goulet n’invite à rentrer qu’une fois la charge récupéré
   assert.deepEqual(worldCableGuidance(s)?.target,route.source);
   Object.assign(s.player,route.source);
   assert.equal(useCable(s,{kind:'rig'}).ok,true);
-  assert.deepEqual(worldCableGuidance(s)?.target,route.receiver);
+  assert.deepEqual(worldCableGuidance(s)?.target,route.source);
+  assert.match(objective(s),/envoie le basalte au ponton/i);
   Object.assign(s.player,route.receiver);
   assert.equal(useCable(s,{kind:'dispatch',amount:1}).ok,true);
   assert.equal(worldCableStatus(s).enTrajet,1);

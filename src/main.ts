@@ -20,7 +20,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,REFUGE_COVER_RADIUS,homeColdRefuge,shoalColdHalt,worldHeight,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,REFUGE_COVER_RADIUS,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -49,9 +49,11 @@ function drawCablePanel(){
   if(!controls?.station||pointlessRepair)return controls;
   const message=controls.message;
   if(cableStatusLabel.textContent!==message)cableStatusLabel.textContent=message;
-  const allText='Envoyer tout ('+controls.maxDispatch+')';
+  const fromSource=controls.station==='source';
+  const allText=fromSource?'Descendre '+controls.maxDispatch+' pierres':'Envoyer tout ('+controls.maxDispatch+')';
   if(cableAll.textContent!==allText)cableAll.textContent=allText;
-  const oneText=controls.maxDispatch>1?'Envoyer 1 · laisser '+(controls.maxDispatch-1)+' en haut':'Envoyer 1 pierre';
+  const oneText=fromSource?'Descendre 1 pierre':controls.maxDispatch>1?
+    'Envoyer 1 · laisser '+(controls.maxDispatch-1)+' en haut':'Envoyer 1 pierre';
   const one=$('cable-one');
   if(one.textContent!==oneText)one.textContent=oneText;
   for(const button of cableButtons){
@@ -226,12 +228,13 @@ window.addEventListener('storage',e=>{
 });
 $('retry-models').onclick=()=>scene.retryModels();
 function modelStatus(){
-  const {rivage,hero,axe,bench,casier,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview}=canvas.dataset;
+  const {rivage,hero,axe,bench,casier,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview,voileRefuge}=canvas.dataset;
   const hasBench=s.buildings.some(b=>b.kind==='etabli');
   const hasCrate=s.buildings.some(b=>b.kind==='casier');
   const hasHearth=s.buildings.some(b=>b.kind==='feu');
   const hasWall=murPreview!=='aucun'||s.buildings.some(b=>b.kind==='mur');
   const chosen=firstChoiceShelterId(s);
+  const hasRecovered=!!chosen&&s.region==='home'&&dist(s.player,s.shelter)<38;
   const hasRoof=toitPreview!=='aucun'||s.buildings.some(b=>b.kind==='toit'&&b.id!==chosen);
   const hasGarden=s.buildings.some(b=>b.kind==='jardin');
   const hasSawmill=s.buildings.some(b=>b.kind==='scierie');
@@ -243,9 +246,9 @@ function modelStatus(){
   const hasCanot=navigationUnlocked(s);
   const label=(v?:string)=>v==='blender'?'Blender':'secours';
   const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe?' — Hache · '+label(axe):'')+(hasBench?' — Établi · '+label(bench):'')+(hasGarden?' — Potager · '+label(potager):'')+(hasSawmill?' — Scierie · '+label(scierie):'')+(hasCrate?' — Casier · '+label(casier):'')+(hasPier?' — Ponton du Goulet · '+label(ponton)+' — Stations du câble · '+label(stationsCable):'')+(hasVestiges?' — Vestiges · '+label(vestiges):'');
-  const models=text+(hasRefuge?' — Refuge sous roche · '+label(refugeRoche):'')+(hasQuay?' — Quai de départ · '+label(quaiRivage)+' — Treuil · '+label(treuilRivage):'')+' — Ressources · '+label(ressources)+(hasCanot?' — Canot · '+label(canot):'')+(hasBasket?' — Bac du câble · '+label(bacCable):'')+(hasHearth?' — Foyer · '+label(foyer):'')+(hasWall?' — Mur · '+label(mur):'')+(hasRoof?' — Abri construit · '+label(toit):'');
+  const models=text+(hasRefuge?' — Refuge sous roche · '+label(refugeRoche):'')+(hasQuay?' — Quai de départ · '+label(quaiRivage)+' — Treuil · '+label(treuilRivage):'')+' — Ressources · '+label(ressources)+(hasCanot?' — Canot · '+label(canot):'')+(hasBasket?' — Bac du câble · '+label(bacCable):'')+(hasHearth?' — Foyer · '+label(foyer):'')+(hasWall?' — Mur · '+label(mur):'')+(hasRoof?' — Abri construit · '+label(toit):'')+(hasRecovered?' — Voile récupérée · '+label(voileRefuge):'');
   if($('models-status').textContent!==models)$('models-status').textContent=models;
-  $('retry-models').hidden=rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||bench==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender');
+  $('retry-models').hidden=rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||bench==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender');
 }
 function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:SoundId='erreur'){
   watching=null;
@@ -254,7 +257,8 @@ function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:Soun
 function action(){
   if(blocked())return;
   if(mode){applyBuild();return;}
-  const sailed=atSea(s),node=reach(s),stock=node?.left,cargo=s.cargo,r=act(s);
+  const sailed=atSea(s),target=sailed?null:footInteraction(s),node=target?.kind==='gather'?reach(s):undefined;
+  const stock=node?.left,cargo=s.cargo,r=act(s);
   if(sailed!==atSea(s))lockControls();
   if(r==='voile'){
     const {fireAtRefuge,missing}=sailRoofPreparation(s);
@@ -265,9 +269,10 @@ function action(){
   if(r.ok&&!sailed&&!atSea(s)){
     if(node&&node.left!==stock)scene.gesture(s,harvestGesture(node,s.axe,s.atelier?.pic),node,node.id);
     else if(cargo!==s.cargo)scene.gesture(s,'pickup',s.rack);
+    else if(target?.kind==='production')scene.gesture(s,'pickup',target.building);
     else scene.gesture(s,'use',s.ruins);
   }
-  outcome(r,r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
+  outcome(r,target?.kind==='production'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
 function blocked(){return book.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function openMap(){
@@ -434,8 +439,6 @@ function hud(){
     if(status.textContent!==label)status.textContent=label;
     status.dataset.valid=String(check.ok);
   }
-  if(!mode&&!voyage.atSea&&s.buildings.some(b=>dist(b,s.player)<=3.5&&production(b,s.t)?.remaining===0))
-    description='Production prête · Fabriquer → Camp';
   let direction:number|null=null;
   function direct(p:P,label:string,reach?:number){
     objectivePoint=p;
@@ -461,6 +464,9 @@ function hud(){
   const cableGuide=mode?null:worldCableGuidance(s);
   if(localCargo)description=openCargoLabel;
   else if(cableGuide)direct(cableGuide.target,cableGuide.label+' · ',cableGuide.reach);
+  else if(!mode&&!voyage.atSea&&s.region==='shoal'&&s.shoalReserveSeen&&!s.shoalWindKnown&&
+    s.player.temp>35&&foot?.kind==='none'&&dist(s.player,s.shoal.plateau)<4)
+    description='Un vestige se dresse sur la crête, au-dessus du plateau.';
   else if(voyage.unlocked&&!mode){
     if(voyage.atSea){
       if(voyage.action==='return'||voyage.action==='none'){
@@ -499,6 +505,13 @@ function hud(){
   if(threat){
     description='Fend-Sel en attaque';
     direction=dist(threat,s.player)>.7?screenOctant(threat.x-s.player.x,threat.z-s.player.z,azimuth):null;
+  }
+  const patelleThreat=!blocked()&&!mode&&patelleNear(s)&&(s.patelle?.phase==='redressement'||s.patelle?.phase==='souffle');
+  if(patelleThreat){
+    description=s.patelle?.phase==='redressement'?'Patelle : écarte-toi sur le côté':'Souffle de la Patelle';
+    // La flèche de cap serait lue comme une direction d’esquive.
+    direction=null;
+    objectivePoint=null;
   }
   // No destination diamond on an enemy; keep the once-only attack announcement unchanged.
   if(wallCover||threat)objectivePoint=null;
@@ -574,13 +587,16 @@ $('save').addEventListener('click',()=>save(true));
 $('gather').addEventListener('click',action);
 function strike(){
   if(blocked())return;
-  const enemy=s.enemy,hp=enemy?.hp??0,before=s.fight,r=attack(s);
+  const enemy=s.enemy,hp=enemy?.hp??0,patelleHp=s.patelle?.hp??54,before=s.fight,r=attack(s);
+  const struckPatelle=s.region==='shoal'&&r.ok&&s.patelle!==undefined&&s.patelle.hp<patelleHp;
+  const patelleAt=struckPatelle?worldPatelleSite(s).origin:undefined;
   // A swing that misses still costs stamina. A rejected input does not.
   const swing=s.fight>before;
-  if(swing)scene.gesture(s,s.axe?'slash':'punch',r.ok?enemy??undefined:undefined);
+  if(swing)scene.gesture(s,s.axe?'slash':'punch',r.ok?patelleAt??enemy??undefined:undefined);
   const touched=!!enemy&&enemy.hp<hp;
   if(touched)combatImpact.show('fend-sel',enemy);
-  const cue=swingCue(r,swing,touched);
+  if(struckPatelle)combatImpact.show('patelle',patelleAt!);
+  const cue=swingCue(r,swing,touched||struckPatelle);
   outcome(touched?{ok:r.ok,why:impactLabel['fend-sel']+'. '+r.why}:r,cue,cue);
 }
 $('attack').addEventListener('click',strike);
@@ -950,16 +966,20 @@ function frame(now:number){
       watching=null;lag=0;hud();
     }
     lag+=dt*(watching?WATCH_MULTIPLIER:1);
-    let tookHit=false;
+    let tookHit=false,tookPatelle=false;
     while(lag>=SIM_DT){
       const pre=watching?watchSnapshot(s):undefined, cableBefore=s.cable?.phase;
       previousMotion=motionPose();
-      const attacker=s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died;
+      const attacker=s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact;
       step(s,SIM_DT,{x:x*cos+z*sin,z:z*cos-x*sin},keys.has('shift'),{steer:-x,throttle:-z});
       // Only a charge that actually hit spends the attack during a simulation step.
       // Keep the old reference for a lethal hit; a cold tick or a blocked charge never spends it.
       if(attacker?.spent){
         tookHit=true;
+        combatImpact.show('survivor',s.died===deaths?s.player:null);
+      }
+      if(s.patelleImpact!==patelleImpact){
+        tookPatelle=true;
         combatImpact.show('survivor',s.died===deaths?s.player:null);
       }
       lag-=SIM_DT;
@@ -971,13 +991,13 @@ function frame(now:number){
         if(halt){watching=null;lag=0;feedback(halt.why);save();hud();break;}
       }
     }
-    const cue=worldCue(s.condition,tookHit,s.condition.includes(WALL_CHARGE_CONFIRMED));
+    const cue=worldCue(s.condition,tookHit||tookPatelle,s.condition.includes(WALL_CHARGE_CONFIRMED));
     if(cue)sounds.play(cue);
     if(s.condition){
-      feedback(tookHit?impactLabel.survivor+'. '+s.condition:s.condition);
+      feedback(tookHit||tookPatelle?impactLabel.survivor+'. '+s.condition:s.condition);
       s.condition='';
     }
-    if(tookHit)hud();
+    if(tookHit||tookPatelle)hud();
     saveTime+=dt;if(saveTime>4){saveTime=0;save();}
   }
   const shelterAudio=warmth(s);

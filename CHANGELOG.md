@@ -1,5 +1,24 @@
 # Historique
 
+## 0.1.82 · La crête des veilleuses
+
+- Au-dessus du plateau du Goulet, une Patelle défend un vestige. Sa coque se redresse avant un souffle frontal : esquive sur le côté, contours-la ou combats-la.
+- L’ancien pare-vent enseigne comment une palissade bien orientée ralentit le refroidissement au Goulet. Le vestige reste accessible sans combat et sa lecture est conservée dans le carnet.
+
+## 0.1.81 · Les productions au bout du geste
+
+- Auprès d’une scierie ou d’un potager prêt, le bouton d’action retire directement le lot. Il garde d’abord les interactions de traversée et de récolte naturelle. Quantités, temps de production et coût inchangés.
+
+## 0.1.80 · Le départ du bac
+
+- Une fois le câble réparé, envoie le basalte directement depuis la réserve haute. Le portage à la main et la manivelle basse restent possibles. Le bac attend au ponton, sans créditer automatiquement le sac.
+
+## 0.1.79 · Le premier repère de l’aube
+- Au lendemain de la première nuit, l’objectif nomme la stèle des ruines plutôt qu’une direction cardinale. Le repère reste orienté par rapport à la caméra et la carte ne dévoile pas les ruines à l’avance.
+
+## 0.1.78 · La voile s’appuie sur la roche
+- Le premier abri réutilise la toile du treuil en avancée au refuge. Elle ne traverse plus la dalle et l’entrée reste lisible. Le toit construit et la protection à la pluie ne changent pas.
+
 ## 0.1.77 · Ce qui reste au Goulet
 - Au moment de rembarquer, le comparateur indique les pierres encore dans le bac si le panneau du câble n’est plus visible. La traversée reste libre ; la réserve non chargée ne compte pas.
 

@@ -1,8 +1,9 @@
 import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action.ts';
 import {sampleFendSelPose,fendVisualMaySwap} from './fend-sel-pose.ts';
 import * as T from 'three';
+import {makePatelleBlender} from './patelle-blender.ts';
 import type {MotionPose} from './presentation.ts';
-import { hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
+import { hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
 import type {makeCanot} from './canot-blender.ts';
 import {makeShoalVisual,basaltSliver,bentTuft} from './shoal-visual.ts';
@@ -1299,6 +1300,20 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }).catch(()=>{/* Les toits Rivage restent disponibles et la protection ne dépend pas du GLB. */})
       .finally(()=>{shelterLoading=false;});
   }
+  let recoveredModel:Awaited<ReturnType<typeof makeShelter>>|undefined;
+  let recoveredLoading=false,recoveredAttempted=false;
+  canvas.dataset.voileRefuge='aucun';
+  function preloadRecovered(retry=false){
+    if(dead||recoveredModel||recoveredLoading||(recoveredAttempted&&!retry))return;
+    recoveredAttempted=recoveredLoading=true;
+    void import('./toit-blender.ts').then(async({makeShelter})=>{
+      const asset=await makeShelter(new URL('./assets/voile-refuge.glb',import.meta.url).href,true);
+      if(dead){asset.dispose();return;}
+      recoveredModel=asset;
+      shared.add(asset.parts.Frame.geometry);shared.add(asset.parts.Cloth.geometry);
+    }).catch(()=>{/* Le premier toit Rivage continue à signaler le véritable couvert. */})
+      .finally(()=>{recoveredLoading=false;});
+  }
   let winchModel:Awaited<ReturnType<typeof makeWinch>>|undefined;
   let winchAttempted=false,winchLoading=false;
   canvas.dataset.treuilRivage='secours';
@@ -1439,6 +1454,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(refugeAttempted)preloadRefuge(true);
     if(hearthWanted)preloadHearth(true);
     if(shelterAttempted)preloadShelter(true);
+    if(recoveredAttempted)preloadRecovered(true);
     if(winchAttempted)preloadWinch(true);
     if(wallWanted)preloadWall(true);
     if(quayAttempted)preloadQuay(true);
@@ -1698,16 +1714,18 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(o.roof&&o.roofFrame){
         const original=b.id===chosen;
         if(!original&&!shelterAttempted)preloadShelter();
-        const used=original?undefined:shelterModel;
+        if(original&&s.region==='home'&&dist(s.player,b)<38&&!recoveredAttempted)preloadRecovered();
+        const used=original?recoveredModel:shelterModel;
+        if(original){chosenRoof=true;roofsRivage++;}
+        else if(used)roofsBlender++;
+        else roofsRivage++;
         const distance=dist(s.player,b),veil=roofVeiled(distance,s.cameraMode);
         if(used){
           o.roofFrame.geometry=used.parts.Frame.geometry;o.roofFrame.material=used.parts.Frame.material;
           o.roof.geometry=used.parts.Cloth.geometry;o.roof.material=veil?used.veil:used.parts.Cloth.material;
-          roofsBlender++;
         }else{
           o.roofFrame.geometry=covers[0];o.roofFrame.material=masonry;
           o.roof.geometry=covers[1];o.roof.material=veil?roofVeil:masonry;
-          roofsRivage++;chosenRoof ||= original;
         }
         if(distance<1.70)nearRoof=veil?'voilee':'opaque';
       }
@@ -1735,6 +1753,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const roofs=roofsBlender+'|'+roofsRivage,first=chosenRoof?'rivage':'aucun';
     if(canvas.dataset.toitRendus!==roofs)canvas.dataset.toitRendus=roofs;
     if(canvas.dataset.toitPremier!==first)canvas.dataset.toitPremier=first;
+    const recovered=chosenRoof?(recoveredModel?'blender':'secours'):'aucun';
+    if(canvas.dataset.voileRefuge!==recovered)canvas.dataset.voileRefuge=recovered;
+
     if(canvas.dataset.toitProche!==nearRoof)canvas.dataset.toitProche=nearRoof;
     const fireState=burningHearth?'allumee':hasHearth?'eteinte':'aucune';
     if(canvas.dataset.foyerFlamme!==fireState)canvas.dataset.foyerFlamme=fireState;
@@ -1830,6 +1851,70 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     chips.instanceMatrix.needsUpdate=true;
   }
   const walking=makeWalkingPose();
+  let patelleRoot:T.Group|undefined,patelleTilt:T.Group|undefined,patelleFallback:T.Mesh|undefined;
+  let patelle:Awaited<ReturnType<typeof makePatelleBlender>>|undefined;
+  let patelleRequested=false;
+  const creteRockMat=new T.MeshStandardMaterial({color:0x9a9682,roughness:.92});
+  let relicMesh:T.Mesh|undefined,relicPlanted=false;
+  function syncPatelle(s:State){
+    const active=s.region==='shoal'&&s.shoalVisited&&!atSea(s);
+    if(patelleRoot)patelleRoot.visible=active;
+    if(relicMesh)relicMesh.visible=active;
+    if(!active)return;
+    const site=worldPatelleSite(s), phase=s.patelle?.phase??'calme';
+    if(dist(s.player,site.relic)<15){
+      preloadVestiges();
+      if(!relicMesh){
+        relicMesh=new T.Mesh(new T.IcosahedronGeometry(.47,0),creteRockMat);
+        relicMesh.scale.set(1.7,.7,.52);
+        stage.add(relicMesh);
+      }
+      const model=vestigesAsset?.model;
+      if(model&&!relicPlanted){
+        const shape=mergeVestiges(model,[
+          {kind:'Ashlar',tint:0x8e8a75,pos:[-.37,.25,0],scale:[.72,.51,.51],rotation:[.05,-.13,-.09]},
+          {kind:'Slab',tint:0xa3a284,pos:[.35,.27,0],scale:[.75,.52,.45],rotation:[-.11,.14,.12]},
+          {kind:'Cap',tint:0xb5ab87,pos:[-.32,.51,-.04],scale:[.38,.13,.28],rotation:[.05,0,.06]},
+        ]);
+        relicMesh.geometry.dispose();relicMesh.geometry=shape;
+        relicMesh.material=model.material;relicMesh.scale.setScalar(1);
+        relicPlanted=true;
+      }
+      relicMesh.position.set(site.relic.x,worldHeight(s.seed,site.relic.x,site.relic.z)+(relicPlanted?0:.18),site.relic.z);
+    }else if(relicMesh)relicMesh.visible=false;
+    if(!patelleRoot){
+      patelleRoot=new T.Group();patelleTilt=new T.Group();patelleRoot.add(patelleTilt);
+      patelleFallback=new T.Mesh(new T.IcosahedronGeometry(.94,1),new T.MeshStandardMaterial({color:0x54495e,roughness:.86}));
+      patelleFallback.position.y=.36;patelleFallback.scale.set(1,.62,1.21);
+      patelleTilt.add(patelleFallback);stage.add(patelleRoot);
+      canvas.dataset.patelleModele='secours';
+    }
+    const {x,z}=site.origin,y=worldHeight(s.seed,x,z);
+    patelleRoot.position.set(x,y+.015,z);
+    const heading=s.patelle&&'heading' in s.patelle?s.patelle.heading:site.guardHeading;
+    patelleRoot.rotation.y=heading;
+    const slope=(a:number)=>{
+      const dx=.45*Math.sin(a),dz=.45*Math.cos(a);
+      return T.MathUtils.clamp((worldHeight(s.seed,x+dx,z+dz)-worldHeight(s.seed,x-dx,z-dz))/.9,-.15,.15);
+    };
+    patelleTilt!.rotation.set(-Math.atan(slope(heading)),0,Math.atan(slope(heading+Math.PI/2)));
+    if(!patelleRequested){
+      patelleRequested=true;
+      makePatelleBlender(new URL('./assets/patelle-de-veille.glb',import.meta.url).href).then(asset=>{
+        if(dead){asset.dispose();return;}
+        patelle=asset;patelleTilt!.add(asset.scene);
+        patelleFallback!.visible=false;
+        canvas.dataset.patelleModele='blender';
+      }).catch(()=>{});
+    }
+    const remaining=s.patelle&&'remaining' in s.patelle?s.patelle.remaining:0;
+    patelle?.pose(phase,remaining,reduced);
+    if(!patelle){
+      patelleFallback!.rotation.x=phase==='redressement'?-.35:0;
+      patelleFallback!.position.y=phase==='redressement'?.52:phase==='vaincue'?.17:.36;
+    }
+    canvas.dataset.patellePhase=phase;
+  }
   function animateActors(s:State, player:Point&{a:number}, y:number, dt:number){
     const hit=s.hit??0, sailing=atSea(s);
     const {phase,speed}=walking(player,elapsed,sailing);
@@ -2004,7 +2089,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const dark=Math.max(fade(638,748,cycle)*(1-.58*fade(870,900,cycle)),1-fade(0,39,cycle))*(cycle<39?.47:1);
     const storm=wetNow ? .52+.44*fade(610,663,cycle) : .11*(1-fade(873,897,cycle))*Number(cycle>=873);
     syncSky(elapsed,dark,storm,twilight);syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action);syncSites(s);syncBuildings(s,storm);
-    animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
+    syncPatelle(s);animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     renderer.render(stage,lens);
   }
@@ -2056,6 +2141,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(dead)return;dead=true;
       hero?.disposeTools();
       fend?.dispose();
+      patelle?.dispose();
+      relicMesh?.geometry.dispose();creteRockMat.dispose();
+      if(patelleFallback){patelleFallback.geometry.dispose();(patelleFallback.material as T.Material).dispose();}
       crateModel?.dispose();
       benchModel?.dispose();
       cleanShoal();cleanSeaScenery();
@@ -2078,6 +2166,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(shelterModel){
         shared.delete(shelterModel.parts.Frame.geometry);shared.delete(shelterModel.parts.Cloth.geometry);
         shelterModel.dispose();
+      }
+      if(recoveredModel){
+        shared.delete(recoveredModel.parts.Frame.geometry);shared.delete(recoveredModel.parts.Cloth.geometry);
+        recoveredModel.dispose();
       }
       sailVeil?.material.dispose();
       if(winchModel){

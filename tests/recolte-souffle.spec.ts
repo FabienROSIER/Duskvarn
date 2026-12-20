@@ -9,8 +9,10 @@ async function start(page:Page,stamina:number){
   Object.assign(s.player,{x:node.x-1.6,z:node.z,a:Math.PI/2,stamina});
   s.t=525;s.axe=true;
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
-  await page.goto('/');
+  // Geler l’horloge avant que le jeu ne planifie sa première image.
+  // Une image native en attente pouvait ajouter des pas et rendre le second coup possible.
   const now=Date.now();await page.clock.install({time:new Date(now)});await page.clock.pauseAt(new Date(now+2500));
+  await page.goto('/');
   await page.locator('#continue').tap({force:true});
   const cdp=await page.context().newCDPSession(page);
   const press=async(id:string)=>{

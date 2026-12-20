@@ -4,6 +4,16 @@
 
 ## Fait et vérifié
 
+- Crête du Goulet : Patelle ancrée en dehors du parcours du basalte, souffle frontal précédé d’une annonce, vestige étudiable sans tuer. Déplacement, esquive, impact confirmé, retour au Rivage et ancien carnet éprouvés avec Chromium tactile. Combat, collisions, sauvegarde et effet d’une vraie palissade orientée testés dans la simulation.
+
+- Scierie et potager : en proximité, un geste récupère le lot mûr, sans rouvrir le carnet. Retrait hors portée, sac plein, délais, reprise et absence de doublon couverts ; portrait et paysage dans Chromium.
+
+- Bac du Goulet : envoi volontaire dès la station haute, sans descendre à la manivelle au préalable. Portage, envoi à la cale, reprise et collecte unique vérifiés dans Chromium tactile. Ce correctif rend l’action compréhensible ; il ne rend pas les pierres ordinaires difficiles à porter.
+
+- Première aube : l’objectif nomme la stèle quand la partie reprend, sans confondre le nord avec la direction à suivre à l’écran. Rotation, carte, lecture et transition vers le canot testées en Chromium portrait court ; caisse et alertes de nuit gardent la priorité.
+
+- Premier abri : toile du treuil reconnaissable au refuge, atlas original et modèle Blender (784 triangles, GLB de 80 Ko). Parcours tactiles depuis le quai sur deux graines, dont foyer sous la pluie, repli, voilement et reprise ; deux scènes mesurées gardent le même nombre d’appels de rendu. Aucun test sur téléphone physique.
+
 - Câble du Goulet : le rappel à l’embarquement compte uniquement la cargaison en trajet ou à quai, sans modifier le cap de repli ni empêcher le départ. Frein, reprise, retour, retrait unique et absence de doublon vérifiés en Chromium à 320 × 480 et 844 × 390.
 
 - Fabrication : le carnet relie une recette bloquée au casier proche qui contient tous ses ingrédients manquants. Pic et cape fabriqués depuis leur casier réel en Chromium tactile portrait et paysage ; rien n’est prélevé automatiquement ni proposé depuis un casier hors de portée.
@@ -156,6 +166,8 @@
 - Choix toit ou treuil rejoué depuis un même état sous la pluie : véritable feu protégé ou livraison des matériaux et repli sous roche. L’objectif reconnaît désormais le couvert réel ; sortie, aube et charge rejouées en Chromium.
 
 ## À améliorer
+
+- Au Goulet, transporter les pierres ordinaires en bac ne surpasse pas le sac. En essai séparé : un contrepoids qui ne rentre pas dans le sac, portage gratuit contre bac plus rapide avec une corde, puis pêche active au carrelet. Ne pas publier avant vérification en jeu du vrai avantage du trajet et de l’usage de la prise.
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
 

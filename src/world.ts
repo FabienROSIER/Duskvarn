@@ -6,7 +6,9 @@ import { decodeNavigation,initialNavigation,islandCenters,launch,makeNavigationM
 import { cablePose,cableStatus,cableStock,createCableRoute,initialCableState,operateCable,restoreCableLedger,stepCable,
   type CableAction,type CableLedger,type CableRoute,type CableState } from './cable.ts';
 import {VESTIGES_BODIES,furnitureBody} from './solides-usage.ts';
-import {CREATURE_CLEARANCE,PLAYER_CLEARANCE,REFUGE,WALL,frame,lineBlocked,occupied,sweep,type Hit} from './solides.ts';
+import {CREATURE_CLEARANCE,PLAYER_CLEARANCE,REFUGE,WALL,footprint as polygon,frame,lineBlocked,occupied,sweep,type Hit} from './solides.ts';
+import {advancePatelle,createPatelleSite,hurtPatelle,initialPatelle,PATELLE_HP,PATELLE_TERRITORY,PATELLE_TRIGGER_RANGE,PATELLE_GUARD_HALF_ANGLE,type PatelleSite,type PatelleState} from './patelle.ts';
+import {courantCoupe} from './brise-vent.ts';
 export { heightAt,radiusAt };
 export type { CableAction,Helm,IslandId };
 export type P={x:number,z:number};
@@ -40,7 +42,7 @@ export type State={
   atelier?:Workshop,bag:Bag,axe:boolean,visits:{ruins:boolean},dawn:boolean,died:number,meal:number,fight:number,
   launchAt:number,enemySeen:boolean,serial:number,condition:string, seen:Repere[],
   chart:NavigationMap,nav:NavigationState,region:IslandId,shoal:WorldShoal,passage:Passage,shoalVisited:boolean,
-  shoalReserveSeen?:true,cable?:CableState
+  shoalReserveSeen?:true,cable?:CableState,patelle?:PatelleState,patelleImpact?:number,shoalWindKnown?:true
 };
 const VERSION=1, VOYAGE_VERSION=2, CABLE_VERSION=3, GENERATOR=WORLD_GENERATOR_VERSION;
 const MATERIAL_LIMIT=1_000_000;
@@ -132,10 +134,16 @@ export function worldCableStatus(s:State):WorldCableStatus{
   let message=ledger?cableStatus(route,ledger):'La réserve n’est pas raccordée à ce câble.';
   let maxDispatch=0;
   const braked=(cable.phase==='descente'||cable.phase==='retour')&&cable.braked;
-  if(ledger&&station==='source'&&cable.phase==='aReparer')actions.push('rig');
+  if(ledger&&station==='source'&&cable.phase==='aReparer'){
+    actions.push('rig');
+    message='Le bac transporte le basalte de la réserve au ponton.';
+  }
+  if(ledger&&station&&cable.phase==='pret'&&ledger.reserveLeft>0){
+    actions.push('dispatch');maxDispatch=ledger.reserveLeft;
+    if(station==='source')message='Le basalte envoyé t’attend au ponton, hors du sac.';
+  }
   if(ledger&&station==='receiver'){
-    if(cable.phase==='pret'&&ledger.reserveLeft>0){actions.push('dispatch');maxDispatch=ledger.reserveLeft;}
-    else if(cable.phase==='descente'||cable.phase==='retour')actions.push(braked?'resume':'brake');
+    if(cable.phase==='descente'||cable.phase==='retour')actions.push(braked?'resume':'brake');
     else if(cable.phase==='reception'){
       if(ledger.stone+cable.load<=MATERIAL_LIMIT)actions.push('collect');
       else message='Sac plein. La charge reste au quai.';
@@ -165,6 +173,8 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
     return {target:approachesFromWest?plateau:route.source,reach:CABLE_STATION_RANGE,
       label:approachesFromWest?'Plateau sous le vent':'Réserve haute',objective:'Goulet noir · explore le plateau et la réserve'};
   }
+  if(cable.phase==='pret'&&reserve.left>0&&dist(s.player,route.source)<=CABLE_STATION_RANGE)
+    return {target:route.source,reach:CABLE_STATION_RANGE,label:'Départ du bac',objective:'Envoie le basalte au ponton ou ramasse-le ici'};
   if(cable.phase==='pret'&&reserve.left===reserve.max)
     return {...receiver,label:'Manivelle',objective:'Goulet noir · rejoins la manivelle à la cale'};
   if(cable.phase==='descente')
@@ -298,6 +308,10 @@ export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false):Result{
     return refused('Tu te tiens sur l’emplacement');
   if(kind==='mur'&&(s.region==='shoal'||navigationUnlocked(s))&&dist(p,s.chart.docks[s.region].land)<3.35)
     return refused('Garde la cale dégagée.');
+  if(s.region==='shoal'&&s.shoalVisited){
+    const site=worldPatelleSite(s);
+    if(dist(p,site.origin)<2.1||dist(p,site.relic)<1.9)return refused('Laisse la crête et son vestige dégagés.');
+  }
   const dock=s.chart.docks[s.region];
   if(body&&footprint&&dist(p,dock.land)<4.4){
     const blocks=(q:P)=>dist(p,q)<2&&occupied(body,footprint.local(q),PLAYER_CLEARANCE);
@@ -532,6 +546,13 @@ function solidHit(s:State,from:P,to:P,r:number):Hit|undefined{
       const n=f.normal(hit.nx,hit.nz);next={fraction:hit.fraction,nx:n.x,nz:n.z};
     }
   }
+  if(s.region==='shoal'&&s.shoalVisited){
+    const {origin}=worldPatelleSite(s);
+    if(dist(origin,from)<1.8+length){
+      const f=frame(origin),hit=sweep(PATELLE_FOOT,f.local(from),f.local(to),r);
+      if(hit&&earlier(hit))next=hit;
+    }
+  }
   if(s.region==='home'&&dist(s.shelter,from)<5+length){
     const f=frame(s.shelter),a=f.local(from),b=f.local(to);
     for(const rock of REFUGE){const hit=sweep(rock,a,b,r);if(hit&&earlier(hit))next=hit;}
@@ -604,7 +625,60 @@ function furnitureBetween(s:State,from:P,to:P):Building|undefined{
     if(lineBlocked(shape,f.local(from),f.local(to)))return b;
   }
 }
+const PATELLE_FOOT=polygon([[-.77,-.7],[0,-1.05],[.77,-.7],[.88,0],[.67,.85],[0,1.08],[-.67,.85],[-.88,0]]);
+const sitesPatelle=new WeakMap<NavigationMap,PatelleSite>();
+export function worldPatelleSite(s:State):PatelleSite {
+  const found=sitesPatelle.get(s.chart);
+  if(found)return found;
+  const site=createPatelleSite(s.seed);
+  const placed={...site,origin:islandToWorld(s.seed,'shoal',site.origin),relic:islandToWorld(s.seed,'shoal',site.relic)};
+  sitesPatelle.set(s.chart,placed);
+  return placed;
+}
+function patelleOnLand(s:State){
+  return s.region==='shoal'&&s.shoalVisited&&navigationUnlocked(s)&&!atSea(s);
+}
+export function patelleNear(s:State){
+  return patelleOnLand(s)&&s.patelle?.phase!=='vaincue'&&dist(worldPatelleSite(s).origin,s.player)<=PATELLE_TERRITORY;
+}
+export function patelleWatchDanger(s:State){
+  if(!patelleNear(s))return false;
+  const site=worldPatelleSite(s),phase=s.patelle?.phase;
+  if(wallBetween(s,site.origin,s.player)||furnitureBetween(s,site.origin,s.player))return false;
+  if(phase==='redressement'||phase==='souffle')return true;
+  return dist(site.origin,s.player)<=PATELLE_TRIGGER_RANGE&&
+    Math.cos(Math.atan2(s.player.x-site.origin.x,s.player.z-site.origin.z)-site.guardHeading)>=Math.cos(PATELLE_GUARD_HALF_ANGLE);
+}
+function patelleStep(s:State,dt:number){
+  if(!patelleOnLand(s)&&!s.patelle)return;
+  const site=worldPatelleSite(s),current=s.patelle??initialPatelle();
+  const target=patelleNear(s)?s.player:null;
+  if(!target&&(current.phase==='calme'||current.phase==='vaincue'))return;
+  const blocked=!!target&&!!(wallBetween(s,site.origin,target)||furnitureBetween(s,site.origin,target));
+  const next=advancePatelle(site,current,dt,{target,blocked});
+  s.patelle=next.state;
+  if(current.phase!=='redressement'&&next.state.phase==='redressement')
+    s.condition='La Patelle se redresse. Écarte-toi sur le côté !';
+  if(next.strike?.hit){
+    s.player.hp-=14;
+    s.patelleImpact=(s.patelleImpact??0)+1;
+    s.condition='Le souffle de la Patelle te percute.';
+  }
+}
+function attackPatelle(s:State):Result{
+  if(!patelleNear(s))return refused('Il n’y a pas de combat ici.');
+  const at=worldPatelleSite(s).origin,d=dist(s.player,at);
+  if(d>2.7)return refused('Approche-toi de la Patelle.');
+  if(s.fight>0||s.player.stamina<12)return refused('Reprends ton souffle avant de frapper.');
+  s.fight=.60;s.player.stamina-=12;s.hit=.25;
+  if(wallBetween(s,s.player,at)||furnitureBetween(s,s.player,at))return refused('Un obstacle intercepte le coup.');
+  if(d>.7&&Math.cos(Math.atan2(at.x-s.player.x,at.z-s.player.z)-s.player.a)<.12)
+    return refused('Oriente-toi vers la Patelle.');
+  s.patelle=hurtPatelle(s.patelle??initialPatelle(),s.atelier?.lame?34:s.axe?23:9);
+  return accepted(s.patelle.phase==='vaincue'?'La Patelle cesse de souffler.':'Ton coup heurte la Patelle.');
+}
 export function attack(s:State):Result{
+  if(!atSea(s)&&s.region==='shoal')return attackPatelle(s);
   if(atSea(s)||s.region!=='home')return refused('Il n’y a pas de combat ici.');
   if(s.fight>0||s.player.stamina<12)return refused('Reprends ton souffle avant de frapper.');
   s.fight=.60;s.player.stamina-=12;s.hit=.25;
@@ -682,6 +756,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   if(s.cargo==='enRoute'&&s.t-s.launchAt>=WINCH_SECONDS){s.cargo='livre';s.condition='La caisse du treuil a touché le quai.';}
   s.hit=Math.max(0,(s.hit??0)-dt);s.fight=Math.max(0,s.fight-dt);s.meal=Math.max(0,s.meal-dt);
   if(atSea(s)){
+    if(s.patelle)patelleStep(s,dt);
     const weather=seaWeather(s.t);
     s.nav=stepNavigation(s.chart,sailingPorts(s),s.nav,dt,helm??{steer:0,throttle:0},weather);
     syncBoatPlayer(s);
@@ -700,7 +775,8 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   }
   s.player.stamina=range(s.player.stamina+dt*(running?-14:s.meal>0?16:9),0,100);
   const w=warmth(s),outside=!w.covered,away=s.region==='shoal';
-  const leeward=underLee(s);
+  const leeward=underLee(s)||(away&&s.shoalWindKnown===true&&courantCoupe(s.player,{x:0,z:-1},
+    s.buildings.filter(b=>b.kind==='mur'),p=>worldHeight(s.seed,p.x,p.z)));
   const thermal=w.fire?14:(isWet(s.t)&&outside?(away?(leeward?-.68:-3.6):-3.1):
     isNight(s.t)&&outside?(away?(leeward?-.22:-1.6):-1.35):w.covered?2.8:.95);
   s.player.temp=range(s.player.temp+dt*thermal*(thermal<0&&s.atelier?.cape ? .5 : 1),0,100);
@@ -709,6 +785,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
     if(isNight(s.t)&&!s.enemySeen&&s.t%900>=707&&!s.dawn)initEnemy(s);
     enemyStep(s,dt);
   }
+  if(away||s.patelle)patelleStep(s,dt);
   discover(s);
   if(s.player.hp<=0){
     // Seule une fraction du stock de matériaux est perdue ; les ouvrages et choix persistent.
@@ -721,6 +798,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
       s.bag[k]-=amount;lost+=amount;
     }
     s.died++;s.enemy=null;
+    if(s.patelle&&s.patelle.phase!=='vaincue')s.patelle={phase:'calme',hp:s.patelle.hp};
     s.condition=lost>0
       ?'Tu reprends connaissance. Outils gardés, une partie du sac perdue.'
       :'Tu reprends connaissance. Sac et outils intacts.';
@@ -730,7 +808,27 @@ function winchETA(s:State){return Math.max(1,Math.ceil(WINCH_SECONDS-(s.t-s.laun
 export function quayCargoReady(s:State){
   return s.cargo==='livre'&&s.region==='home'&&!atSea(s)&&dist(s.player,s.rack)<4.4;
 }
-type FootInteraction={kind:'cargo'|'wait'|'boat'|'sailcloth'|'stele'|'gather'|'none';label:string;hint:string};
+const CAMP_REACH=3.5;
+type FootInteractionName={label:string;hint:string};
+type FootInteraction=FootInteractionName&({kind:'cargo'|'wait'|'boat'|'sailcloth'|'stele'|'vestige'|'gather'|'none'}|{kind:'production';building:Building});
+function readyStation(s:State):FootInteraction|undefined{
+  if(atSea(s))return;
+  const shore=s.region==='shoal';
+  let best:FootInteraction|undefined,nearest=Infinity;
+  for(const b of s.buildings){
+    if(!b.batch||(b.x>110)!==shore)continue;
+    const distance=dist(b,s.player);
+    if(distance>CAMP_REACH||distance>=nearest)continue;
+    const lot=production(b,s.t);
+    if(!lot||lot.remaining>0)continue;
+    nearest=distance;
+    const {amount,output}=lot.recipe;
+    best=output==='planche'
+      ?{kind:'production',building:b,label:'Retirer',hint:'Retirer '+amount+' planches de la scierie'}
+      :{kind:'production',building:b,label:'Récolter',hint:'Récolter '+amount+' '+(output==='fibre'?'fibres':'baies')+' au potager'};
+  }
+  return best;
+}
 export function footInteraction(s:State):FootInteraction{
   if(quayCargoReady(s))return {kind:'cargo',label:'Ouvrir',hint:'Ouvrir la caisse du quai'};
   if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='enRoute')
@@ -740,7 +838,9 @@ export function footInteraction(s:State):FootInteraction{
   if(s.region==='home'&&dist(s.player,s.rack)<4.4&&!s.choice)return {kind:'sailcloth',label:'Choisir',hint:'Choisir quoi faire de la voile'};
   if(s.region==='home'&&dist(s.player,s.ruins)<3.3&&!s.visits.ruins)return {kind:'stele',label:'Lire',hint:'Lire la stèle brisée'};
   const n=reach(s);
-  if(!n)return {kind:'none',label:'Agir',hint:'Explore le littoral et les sous-bois.'};
+  if(!n&&patelleOnLand(s)&&!s.shoalWindKnown&&dist(s.player,worldPatelleSite(s).relic)<1.65)
+    return {kind:'vestige',label:'Étudier',hint:'Étudier le pare-vent de la crête'};
+  if(!n)return readyStation(s)??{kind:'none',label:'Agir',hint:'Explore le littoral et les sous-bois.'};
   const [label,hint]=({
     bois:s.axe?['Couper','Couper le bois']:['Ramasser','Ramasser du bois'],
     pierre:usesPick(s,n)?['Miner','Miner la pierre']:['Ramasser','Ramasser des pierres'],fibre:['Cueillir','Cueillir des fibres'],baies:['Cueillir','Cueillir des baies'],
@@ -757,14 +857,19 @@ export function context(s:State):string{
 }
 export function act(s:State):Result|'voile'{
   if(atSea(s))return sailAction(s);
-  const target=footInteraction(s).kind;
-  if(target==='cargo')return useCargo(s);
-  if(target==='wait')return refused('Caisse en route · encore '+winchETA(s)+' s.');
-  if(target==='boat')return sailAction(s);
-  if(target==='sailcloth')return 'voile';
-  if(target==='stele'){
+  const target=footInteraction(s);
+  if(target.kind==='production')return manage(s,target.building.id,'collect');
+  if(target.kind==='cargo')return useCargo(s);
+  if(target.kind==='wait')return refused('Caisse en route · encore '+winchETA(s)+' s.');
+  if(target.kind==='boat')return sailAction(s);
+  if(target.kind==='sailcloth')return 'voile';
+  if(target.kind==='stele'){
     s.visits.ruins=true;
     return accepted('Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »');
+  }
+  if(target.kind==='vestige'){
+    s.shoalWindKnown=true;
+    return accepted('Pare-vent : au Goulet, une palissade au nord de toi, en travers du vent, ralentit le froid. Elle ne remplace ni un toit ni un feu.');
   }
   return gather(s);
 }
@@ -784,7 +889,7 @@ export function objective(s:State){
     return 'De retour · le Goulet noir reste accessible';
   }
   if(s.dawn){
-    if(!s.visits.ruins)return 'Première aube · explore les ruines au nord';
+    if(!s.visits.ruins)return 'Première aube · trouve la stèle des ruines';
     if(s.cargo==='livre')return 'Première aube · récupère la caisse au quai';
     return 'Première aube · '+axeObjective(s);
   }
@@ -810,7 +915,9 @@ export function serialize(s:State):string{
     choice:s.choice,cargo:s.cargo,launchAt:s.launchAt,axe:s.axe,visits:s.visits,dawn:s.dawn,died:s.died,meal:s.meal,enemySeen:s.enemySeen,serial:s.serial,seen:s.seen,delta};
   if(!voyage)return JSON.stringify(core);
   const traveled={...core,voyage:{shoalGenerator:SHOAL_GENERATOR_VERSION,region:s.region,passage:s.passage,
-    shoalVisited:s.shoalVisited,...(s.shoalReserveSeen?{reserveSeen:true}:{}),nav:s.nav,delta:Object.fromEntries(s.shoal.nodes.filter(n=>n.left!==n.max).map(n=>[n.id,n.left]))}};
+    shoalVisited:s.shoalVisited,...(s.shoalReserveSeen?{reserveSeen:true}:{}),
+    ...(s.shoalVisited&&s.patelle&&s.patelle.hp<PATELLE_HP?{patelleHp:s.patelle.hp}:{}),
+    ...(s.shoalVisited&&s.shoalWindKnown?{briseVent:true}:{}),nav:s.nav,delta:Object.fromEntries(s.shoal.nodes.filter(n=>n.left!==n.max).map(n=>[n.id,n.left]))}};
   if(!active)return JSON.stringify(traveled);
   const route=worldCableRoute(s),reserve=cableReserve(s,route);
   const cable=reserve?restoreCableLedger(route,readCableLedger(s,route,reserve)):null;
@@ -903,6 +1010,14 @@ export function restore(raw:string):State|null{
       }else if(nav.dock!==v.region||worldHeight(j.seed,pl.x,pl.z)<.30||(pl.x>110)!==(v.region==='shoal'))return null;
       next.region=v.region;next.passage=v.passage;next.shoalVisited=v.shoalVisited;next.nav=nav;
       if(v.reserveSeen===true)next.shoalReserveSeen=true;
+      if(v.briseVent!==undefined){
+        if(!v.shoalVisited||v.briseVent!==true)return null;
+        next.shoalWindKnown=true;
+      }
+      if(v.patelleHp!==undefined){
+        if(!v.shoalVisited||!finite(v.patelleHp,0,PATELLE_HP)||!Number.isInteger(v.patelleHp))return null;
+        next.patelle=hurtPatelle(initialPatelle(),PATELLE_HP-v.patelleHp);
+      }
     }
     if(withCable){
       const route=worldCableRoute(next),reserve=cableReserve(next,route);
@@ -1060,7 +1175,7 @@ export function scierieCrateWood(s:State,id:string){
 }
 export function manage(s:State,id:string,action:Job|'collect'|'improve'|'remove'|'sciage-casier'):Result{
   const b=s.buildings.find(o=>o.id===id);
-  if(!b||atSea(s)||dist(s.player,b)>3.5)return refused('Approche-toi à moins de 3,5 m.');
+  if(!b||atSea(s)||dist(s.player,b)>CAMP_REACH)return refused('Approche-toi à moins de 3,5 m.');
   const current=production(b,s.t);
   if(current){
     if(action!=='collect'||current.remaining>0)return refused('Termine et récupère la production.');
