@@ -230,10 +230,11 @@ export function gather(s:State):Result{
   if(atSea(s))return refused('Il faut être à terre pour récolter.');
   const n=reach(s);
   if(!n)return refused('Approche une branche, un amas de pierre ou une touffe de fibres.');
-  if(s.player.stamina<4)return refused('Reprends ton souffle.');
+  const staminaCost=n.kind==='bois'&&s.axe?7:4;
+  if(s.player.stamina<staminaCost)return refused('Reprends ton souffle.');
   const amount=Math.min(n.left,n.kind==='bois'&&s.axe?3:n.kind==='pierre'&&s.atelier?.pic?3:1);
   if(s.bag[n.kind]+amount>MATERIAL_LIMIT)return refused('Le sac ne peut pas prendre cette récolte.');
-  s.player.stamina-=n.kind==='bois'&&s.axe?7:4;
+  s.player.stamina-=staminaCost;
   n.left-=amount;s.bag[n.kind]+=amount;
   return accepted('+'+amount+' '+names[n.kind]);
 }
@@ -339,7 +340,9 @@ export function choose(s:State,c:'toit'|'treuil'):Result{
   if(c==='treuil'){s.cargo='enRoute';s.launchAt=s.t;return accepted('Le vent tire sur la voile. La caisse sera là dans douze secondes.');}
   const p={x:s.shelter.x,z:s.shelter.z};
   s.buildings.push({id:'pose-'+ ++s.serial,kind:'toit',...p,a:0});
-  return accepted('Toile tendue au refuge. Installe ton foyer dessous pour le garder au sec.');
+  return accepted(sailRoofPreparation(s).fireAtRefuge
+    ?'Toile tendue au refuge. Ton foyer est à l’abri de la pluie.'
+    :'Toile tendue au refuge. Installe ton foyer dessous pour le garder au sec.');
 }
 export function useCargo(s:State):Result{
   if(atSea(s)||s.region!=='home')return refused('La caisse est au quai du premier rivage.');

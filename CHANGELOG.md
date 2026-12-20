@@ -1,5 +1,17 @@
 # Historique
 
+## 0.1.65 · Garder sa récolte
+- La hache vérifie le souffle nécessaire avant de couper. Le refus ne retire ni bois ni souffle ; une coupe réussie reste dans le carnet après rechargement.
+
+## 0.1.64 · Reconnaître le foyer déjà sous la toile
+- En tendant la toile du refuge, le feu déjà protégé est confirmé. Sans foyer couvert, le conseil d’en poser un reste affiché.
+
+## 0.1.63 · Tenir jusqu’à l’aube
+- Pendant la première nuit, le repère ne suggère plus de quitter le feu pour rejoindre le treuil. Le treuil reste accessible et les avertissements de danger sont inchangés.
+
+## 0.1.62 · Trouver de quoi fabriquer la hache
+- Le repère indique le prochain matériau manquant même si tu peux encore récolter un matériau déjà suffisant. Le bouton garde sa vraie action de récolte.
+
 ## 0.1.61 · Garder son plan, éviter un détour
 - En tactile paysage, les flèches permettent de tourner la caméra pendant la pose sans changer la cible ni l’angle du plan.
 - À la cale, ne conseille plus de remettre le câble en service si tout le basalte a déjà été pris. Un bac déjà monté reste utilisable.
