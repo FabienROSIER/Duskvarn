@@ -20,7 +20,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,REFUGE_COVER_RADIUS,homeColdRefuge,shoalColdHalt,worldHeight,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,REFUGE_COVER_RADIUS,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -464,6 +464,9 @@ function hud(){
   const cableGuide=mode?null:worldCableGuidance(s);
   if(localCargo)description=openCargoLabel;
   else if(cableGuide)direct(cableGuide.target,cableGuide.label+' · ',cableGuide.reach);
+  else if(!mode&&!voyage.atSea&&s.region==='shoal'&&s.shoalReserveSeen&&!s.shoalWindKnown&&
+    s.player.temp>35&&foot?.kind==='none'&&dist(s.player,s.shoal.plateau)<4)
+    description='Un vestige se dresse sur la crête, au-dessus du plateau.';
   else if(voyage.unlocked&&!mode){
     if(voyage.atSea){
       if(voyage.action==='return'||voyage.action==='none'){
@@ -502,6 +505,13 @@ function hud(){
   if(threat){
     description='Fend-Sel en attaque';
     direction=dist(threat,s.player)>.7?screenOctant(threat.x-s.player.x,threat.z-s.player.z,azimuth):null;
+  }
+  const patelleThreat=!blocked()&&!mode&&patelleNear(s)&&(s.patelle?.phase==='redressement'||s.patelle?.phase==='souffle');
+  if(patelleThreat){
+    description=s.patelle?.phase==='redressement'?'Patelle : écarte-toi sur le côté':'Souffle de la Patelle';
+    // La flèche de cap serait lue comme une direction d’esquive.
+    direction=null;
+    objectivePoint=null;
   }
   // No destination diamond on an enemy; keep the once-only attack announcement unchanged.
   if(wallCover||threat)objectivePoint=null;
@@ -577,13 +587,16 @@ $('save').addEventListener('click',()=>save(true));
 $('gather').addEventListener('click',action);
 function strike(){
   if(blocked())return;
-  const enemy=s.enemy,hp=enemy?.hp??0,before=s.fight,r=attack(s);
+  const enemy=s.enemy,hp=enemy?.hp??0,patelleHp=s.patelle?.hp??54,before=s.fight,r=attack(s);
+  const struckPatelle=s.region==='shoal'&&r.ok&&s.patelle!==undefined&&s.patelle.hp<patelleHp;
+  const patelleAt=struckPatelle?worldPatelleSite(s).origin:undefined;
   // A swing that misses still costs stamina. A rejected input does not.
   const swing=s.fight>before;
-  if(swing)scene.gesture(s,s.axe?'slash':'punch',r.ok?enemy??undefined:undefined);
+  if(swing)scene.gesture(s,s.axe?'slash':'punch',r.ok?patelleAt??enemy??undefined:undefined);
   const touched=!!enemy&&enemy.hp<hp;
   if(touched)combatImpact.show('fend-sel',enemy);
-  const cue=swingCue(r,swing,touched);
+  if(struckPatelle)combatImpact.show('patelle',patelleAt!);
+  const cue=swingCue(r,swing,touched||struckPatelle);
   outcome(touched?{ok:r.ok,why:impactLabel['fend-sel']+'. '+r.why}:r,cue,cue);
 }
 $('attack').addEventListener('click',strike);
@@ -953,16 +966,20 @@ function frame(now:number){
       watching=null;lag=0;hud();
     }
     lag+=dt*(watching?WATCH_MULTIPLIER:1);
-    let tookHit=false;
+    let tookHit=false,tookPatelle=false;
     while(lag>=SIM_DT){
       const pre=watching?watchSnapshot(s):undefined, cableBefore=s.cable?.phase;
       previousMotion=motionPose();
-      const attacker=s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died;
+      const attacker=s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact;
       step(s,SIM_DT,{x:x*cos+z*sin,z:z*cos-x*sin},keys.has('shift'),{steer:-x,throttle:-z});
       // Only a charge that actually hit spends the attack during a simulation step.
       // Keep the old reference for a lethal hit; a cold tick or a blocked charge never spends it.
       if(attacker?.spent){
         tookHit=true;
+        combatImpact.show('survivor',s.died===deaths?s.player:null);
+      }
+      if(s.patelleImpact!==patelleImpact){
+        tookPatelle=true;
         combatImpact.show('survivor',s.died===deaths?s.player:null);
       }
       lag-=SIM_DT;
@@ -974,13 +991,13 @@ function frame(now:number){
         if(halt){watching=null;lag=0;feedback(halt.why);save();hud();break;}
       }
     }
-    const cue=worldCue(s.condition,tookHit,s.condition.includes(WALL_CHARGE_CONFIRMED));
+    const cue=worldCue(s.condition,tookHit||tookPatelle,s.condition.includes(WALL_CHARGE_CONFIRMED));
     if(cue)sounds.play(cue);
     if(s.condition){
-      feedback(tookHit?impactLabel.survivor+'. '+s.condition:s.condition);
+      feedback(tookHit||tookPatelle?impactLabel.survivor+'. '+s.condition:s.condition);
       s.condition='';
     }
-    if(tookHit)hud();
+    if(tookHit||tookPatelle)hud();
     saveTime+=dt;if(saveTime>4){saveTime=0;save();}
   }
   const shelterAudio=warmth(s);

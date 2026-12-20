@@ -4,6 +4,8 @@
 
 ## Fait et vérifié
 
+- Crête du Goulet : Patelle ancrée en dehors du parcours du basalte, souffle frontal précédé d’une annonce, vestige étudiable sans tuer. Déplacement, esquive, impact confirmé, retour au Rivage et ancien carnet éprouvés avec Chromium tactile. Combat, collisions, sauvegarde et effet d’une vraie palissade orientée testés dans la simulation.
+
 - Scierie et potager : en proximité, un geste récupère le lot mûr, sans rouvrir le carnet. Retrait hors portée, sac plein, délais, reprise et absence de doublon couverts ; portrait et paysage dans Chromium.
 
 - Bac du Goulet : envoi volontaire dès la station haute, sans descendre à la manivelle au préalable. Portage, envoi à la cale, reprise et collecte unique vérifiés dans Chromium tactile. Ce correctif rend l’action compréhensible ; il ne rend pas les pierres ordinaires difficiles à porter.

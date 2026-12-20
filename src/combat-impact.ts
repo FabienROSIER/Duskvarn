@@ -2,6 +2,7 @@ import type {P} from './world.ts';
 
 export const impactLabel={
   'fend-sel':'Fend-Sel touché',
+  patelle:'Patelle touchée',
   survivor:'Tu es touché',
 } as const;
 type Target=keyof typeof impactLabel;
