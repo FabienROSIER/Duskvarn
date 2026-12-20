@@ -13,6 +13,7 @@ for(const [width,height,seed] of [[320,568,42],[844,390,29039]]){
       const panel=p.locator('#choice-panel'),roof=panel.locator('[data-choice="toit"]'),winch=panel.locator('[data-choice="treuil"]');
       await p.locator('#gather').tap();
       await expect(roof).toContainText('Garde le foyer au sec');
+      await expect(roof).toContainText('Foyer à poser : manque 3 bois, 3 pierres dans ton sac.');
       await expect(winch).toContainText('12 s');
       await expect(winch).toContainText('5 bois, 3 pierres et 2 fibres');
       await expect(panel).toContainText('La roche seule coupe déjà la pluie');

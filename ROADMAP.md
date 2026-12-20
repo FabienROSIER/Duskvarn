@@ -101,6 +101,10 @@
 
 - Le câble du Goulet indique où débloquer le bac s’il est freiné au retour et qu’il reste du basalte. Quand il remonte seul ou que la réserve est vide, pas d’objectif supplémentaire.
 
+- Avant de tendre la toile, le choix du refuge indique si un foyer existe déjà dessous ou ce qu’il manque dans le sac pour en construire un. Gratuité de la toile et contenu du treuil inchangés.
+
+- La scierie peut lancer un débit avec le bois manquant d’un casier attenant. Le bouton annonce la quantité prise ; le reste reste rangé, les coûts et le temps du lot sont inchangés.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
