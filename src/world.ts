@@ -943,12 +943,18 @@ function enemyStep(s:State,dt:number){
     if(e.timer<=0)e.phase='traque';
   }
 }
+export function shoalWindShelter(s:State,w=warmth(s)):'relief'|'mur'|null{
+  if(s.region!=='shoal'||atSea(s)||w.covered||w.fire||(!isWet(s.t)&&!isNight(s.t)))return null;
+  if(underLee(s))return 'relief';
+  return courantCoupe(s.player,{x:0,z:-1},s.buildings.filter(b=>b.kind==='mur'),
+    p=>worldHeight(s.seed,p.x,p.z))?'mur':null;
+}
 function stepLandThermalVitals(s:State,dt:number){
   const w=warmth(s),outside=!w.covered,away=s.region==='shoal';
-  const leeward=underLee(s)||(away&&s.shoalWindKnown===true&&courantCoupe(s.player,{x:0,z:-1},
-    s.buildings.filter(b=>b.kind==='mur'),p=>worldHeight(s.seed,p.x,p.z)));
-  const thermal=w.fire?14:(isWet(s.t)&&outside?(away?(leeward?-.68:-3.6):-3.1):
-    isNight(s.t)&&outside?(away?(leeward?-.22:-1.6):-1.35):w.covered?2.8:.95);
+  const wet=isWet(s.t),night=isNight(s.t);
+  const leeward=shoalWindShelter(s,w)!==null;
+  const thermal=w.fire?14:(wet&&outside?(away?(leeward?-.68:-3.6):-3.1):
+    night&&outside?(away?(leeward?-.22:-1.6):-1.35):w.covered?2.8:.95);
   s.player.temp=range(s.player.temp+dt*thermal*(thermal<0&&s.atelier?.cape ? .5 : 1),0,100);
   s.player.hp=range(s.player.hp+dt*(s.player.temp<=14?-2.8:w.fire?.6:0),0,100);
 }

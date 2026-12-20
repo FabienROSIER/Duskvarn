@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.99 · Comprendre le pare-vent
+
+- Au Goulet, une palissade bien orientée freine le refroidissement sans exiger d’avoir étudié le vestige. Le vestige explique toujours le placement.
+- « Vent freiné » ne s’affiche que du côté protégé. Le relief reste « Sous le vent », le toit abrite de la pluie et l’alerte de froid conserve la priorité. Aucun changement de sauvegarde.
+
 ## 0.1.98 · Une heure, pas un ordre
 
 - La première nuit affiche « Aube dans… » plutôt qu’une consigne d’attendre. Le temps, le repli contre le froid, les avertissements de danger et la veille au feu restent inchangés.

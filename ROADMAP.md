@@ -2,6 +2,11 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Candidat privé · comprendre plutôt que déverrouiller
+
+- Au Goulet, une palissade correctement orientée ralentit le refroidissement même sans avoir étudié le vestige. La lecture enseigne le placement, sans changer l’effet matériel. Le mur ne protège ni de la pluie ni d’un froid déjà dangereux. Le badge « Vent freiné » reconnaît le bon côté du mur sans masquer l’alerte de froid ni indiquer un faux toit. La pose et la reprise ont été vérifiées en navigateur tactile émulé.
+- Pour un futur lieu, s’inspirer du carrelet : l’intervention doit laisser une activité effectivement disponible en revenant. L’établi à l’identique, la route répétée pour un même stock ou une météo qui ne change que la jauge n’ajoutent pas de deuxième manière de jouer.
+
 ## Candidat privé · première nuit à son rythme
 
 - La première nuit indique le délai avant l’aube sans demander de rester sur place. Deux sorties sous la même pluie ont permis de couper du bois ou de lire la stèle avant de rentrer au même foyer ; une veille volontaire reste possible sous toit et près du feu.
