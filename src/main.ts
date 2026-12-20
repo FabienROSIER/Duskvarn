@@ -21,7 +21,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -405,6 +405,7 @@ function hud(){
   const voyage=voyageStatus(s);
   const carrelet=worldCarreletStatus(s),cable=drawCablePanel(carrelet);
   const canChooseRoute=started&&!blocked()&&voyage.unlocked&&(voyage.action!=='none'||voyage.atSea);
+  const shelterAdvice=canChooseRoute&&!mode&&!voyage.atSea?quayShelterAdvice(s):null;
   const compactRoute=canChooseRoute&&!cablePanel.hidden;
   // Le mode pose masque les commandes de cale sans fermer la sélection ouverte.
   if(!mode&&!compactRoute)routeExpanded=false;
@@ -432,7 +433,8 @@ function hud(){
       if(voyageInfo.textContent!==seaNotice)voyageInfo.textContent=seaNotice;
     }else{
       const preview=passagePreview(s);
-      const note=preview.recommended==='chenal'?'Pluie forte · chenal conseillé':'Sans pluie · large conseillé';
+      const note=shelterAdvice==='arrival'?'Foyer abrité à la cale d’arrivée':
+        preview.recommended==='chenal'?'Pluie forte · chenal conseillé':'Sans pluie · large conseillé';
       if(voyageInfo.textContent!==note)voyageInfo.textContent=note;
       for(const [suffix,course] of [['wide','large'],['lee','chenal']] as const){
         const {distance,cooling}=preview[course],value=$('sail-'+suffix+'-cold');
@@ -450,6 +452,10 @@ function hud(){
   const site=mode?getPlace():null;
   const check=mode&&site&&canPlace(s,mode,site,angle,allowCrate);
   let description=mode?'':foot?.hint??context(s);
+  if(foot?.kind==='boat'&&(s.player.temp>35||(cover.covered&&cover.fire))){
+    if(shelterAdvice==='prepare')description='Toit + feu pour le retour ?';
+    else if(shelterAdvice==='prepared')description='Repli prêt pour le retour.';
+  }
   if(mode&&site&&check){
     const fromCable=check.ok?constructionFromCable(s,mode,site):0;
     const fromCrate=constructionCrateText(s,mode,site);
@@ -791,7 +797,7 @@ function drawBook(){
       outcome(result,'silex');$('book-note').textContent=result.why;
       drawBook();(list.querySelector<HTMLButtonElement>('#carrelet-braise')??tabs[category]).focus({preventScroll:true});
     };
-    text.append(title,effect);card.append(engraving('meal'),text,button);list.append(card);
+    text.append(title,effect);card.append(engraving('fish'),text,button);list.append(card);
   }
 
   const box=atSea(s)?undefined:s.buildings.find(b=>b.kind==='casier'&&b.crate&&

@@ -2,7 +2,9 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
-## Candidat en validation · 0.1.83
+## Candidats en validation · 0.1.83 et 0.1.84
+
+- Préparation du retour : deux stratégies jouées sous la pluie dans Chromium tactile, abri à la cale et passage par le large, ou économie de matériaux et refuge par le chenal. Le quai annonce uniquement un véritable foyer abrité et accessible à l’arrivée. L’icône du poisson est distincte ; ni les recettes, ni les sauvegardes ne changent.
 
 - Carrelet : deux solutions choisies puis jouées en navigateur tactile, portage à bras et transport par corde au bac ; le filet ne donne du poisson que si le joueur le relève au passage d’un banc. Aucun effet sur les pierres ordinaires. L’arbitrage pluie du portage et du câble est mesuré sur trois graines. Modèles et atlases originaux Blender.
 - Le poisson garde une seule place dédiée au chantier. En simulation, le braiser permet de repartir plus vite après un choc de la Patelle ; noyau contrôlé sur les graines 42 et 233, au sec et sous la pluie. Veiller au feu ou se soigner d’un pansement peut rester préférable.
