@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.96 · Habiter son camp
+
+- Après la première aube, un camp réellement couvert et chauffé au Rivage n’insiste plus pour trouver la stèle ou prendre le canot. Les repères reviennent en sortant du couvert et les interactions proches restent disponibles.
+- Un foyer abrité permet d’attendre la fin de la pluie après la première aube, même sans passage au Goulet. La première veille, les dangers et le déroulement du temps ne changent pas.
+
 ## 0.1.95 · Laisser le bac revenir à vide
 
 - Le suivi teste la remontée réelle du bac après retrait : le panneau l’annonce, puis le confirme prêt sans retirer ni dupliquer de pierre. L’objectif du Goulet reste libre pendant la remontée à vide. Aucun changement de commande, de stock ou de sauvegarde.

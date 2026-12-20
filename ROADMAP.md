@@ -217,6 +217,9 @@
 
 - Choix toit ou treuil rejoué depuis un même état sous la pluie : véritable feu protégé ou livraison des matériaux et repli sous roche. L’objectif reconnaît désormais le couvert réel ; sortie, aube et charge rejouées en Chromium.
 
+- Le Rivage peut être un lieu où s’installer, pas seulement la route du Goulet. Après la première aube, un refuge habité retire le cap distant sans retirer les choix. À vrai couvert et vrai foyer, la halte s’arrête au premier pas sec sans visite préalable. Deux modifications développées ensemble, non annoncées en ligne avant validation sur les fichiers publiés.
+- Cap du jeu libre : comparer les décisions rendues possibles, pas le nombre de nouveaux systèmes. Toile libre écartée pour l’instant : sur trois graines le treuil laisse le temps de cueillir la fibre et sa caisse finance le même toit. Le vrai abri local existe et peut déjà écourter un repli ; une raison durable d’occuper la lisière reste à trouver. Le départ avant la stèle est encore une expérimentation de compatibilité des carnets.
+
 ## À améliorer
 
 - Au Goulet, transporter les pierres ordinaires en bac ne surpasse pas le sac. En essai séparé : un contrepoids qui ne rentre pas dans le sac, portage gratuit contre bac plus rapide avec une corde, puis pêche active au carrelet. Ne pas publier avant vérification en jeu du vrai avantage du trajet et de l’usage de la prise.

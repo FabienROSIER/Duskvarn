@@ -23,14 +23,28 @@ function frame(s:State,mode:'pluie'|'veille'){
   return null;
 }
 
-test('la pluie permet une halte au Goulet et ne change pas la veille au Rivage avant de l’avoir visité',()=>{
-  assert.match(watchAvailability(camp(1755,'shoal')).why,/fin de la pluie/i);
-  for(const [t,island] of [[1755,'home'],[1774,'shoal'],[1774,'home']] as const){
-    const result=watchAvailability(camp(t,island));
-    assert.ok(result.ok);assert.match(result.why,/Veiller près du feu/);
-    assert.equal(result.mode,'veille');
+test('après la première aube, une halte sous la pluie est proposée au Rivage sans voyage',()=>{
+  for(const region of ['home','shoal'] as const){
+    const rain=camp(1755,region);
+    assert.equal(rain.shoalVisited,region==='shoal');
+    const result=watchAvailability(rain);
+    assert.ok(result.ok);assert.match(result.why,/fin de la pluie/i);
+    assert.equal(result.mode,'pluie');
+    const dry=watchAvailability(camp(1774,region));
+    assert.ok(dry.ok);assert.match(dry.why,/Veiller près du feu/);
+    assert.equal(dry.mode,'veille');
+    assert.equal(watchAvailability(camp(1200,region)).ok,false);
   }
-  assert.equal(watchAvailability(camp(1100,'shoal')).ok,false);
+  const twilight=watchAvailability(camp(1511,'home'));
+  assert.ok(twilight.ok);assert.equal(twilight.mode,'pluie');
+});
+
+test('la première veille du Rivage ne s’arrête pas à la fin de la première pluie',()=>{
+  const s=camp(872.995,'home');s.dawn=false;s.axe=false;s.visits.ruins=false;
+  const before=watchAvailability(s);assert.ok(before.ok);assert.equal(before.mode,'veille');
+  assert.equal(frame(s,'veille'),null);assert.ok(!isWet(s.t));
+  s.t=899.999;
+  assert.equal(frame(s,'veille')?.code,'aube');assert.equal(s.dawn,true);
 });
 
 test('le versant sous le vent n’est jamais un toit gratuit ou un foyer qui brûle sous l’averse',()=>{
@@ -82,10 +96,12 @@ test('la pluie ne prend pas le pas sur mouvement, attaque, pause, masquage ni pe
   assert.equal(watchStop(s,{...before,cargo:'enRoute'},{mode:'pluie'})?.code,'caisse');
 });
 
-test('après découverte du Goulet, une halte au Rivage ouvre une fenêtre de départ sans écraser la veille ordinaire',()=>{
-  const s=camp(1772.995,'home');s.shoalVisited=true;
-  const before=watchAvailability(s);assert.ok(before.ok);assert.equal(before.mode,'pluie');
+test('le premier pas sec au Rivage ne dépend d’aucun acquis maritime',()=>{
+  const s=camp(1772.995,'home');s.axe=false;s.visits.ruins=false;
+  assert.equal(s.shoalVisited,false);
+  // Admission and halt are separate: changing only the button does not fix the end.
   assert.equal(frame(s,'pluie')?.code,'pluie-fin');
   assert.ok(s.t>=1773&&s.t<1773+dt);
+  assert.deepEqual([s.axe,s.shoalVisited,s.visits.ruins,s.dawn],[false,false,false,true]);
   const after=watchAvailability(s);assert.ok(after.ok);assert.equal(after.mode,'veille');
 });

@@ -58,5 +58,5 @@ test('nuit et aube gardent leur priorité avec un foyer protégé et aucune toil
   const s=hacheEtMateriaux();sousRoche(s);assert.ok(place(s,'feu',s.shelter,0).ok);
   jusqua(s,694.02);assert.match(objective(s),/^Tiens jusqu’à l’aube/);
   jusqua(s,900.02);assert.equal(s.dawn,true);assert.equal(s.died,0);assert.equal(s.choice,null);
-  assert.equal(objective(s),'Première aube · trouve la stèle des ruines');
+  assert.equal(objective(s),'Première aube · camp abrité');
 });

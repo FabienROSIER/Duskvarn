@@ -29,7 +29,6 @@ export type WatchAvailability = { ok: true; why: string; mode: WatchMode } | ({ 
 export type WatchInput = Readonly<{ move?: boolean; attack?: boolean; paused?: boolean; hidden?: boolean; mode?: WatchMode }>;
 
 const reason = (code: WatchStop['code']): WatchStop => ({ code, why: messages[code] });
-const expeditionCamp=(s:State)=>s.region==='shoal'||s.shoalVisited;
 
 function danger(s: State) {
   const enemy = s.enemy;
@@ -50,7 +49,8 @@ export function watchAvailability(s: State): WatchAvailability {
   if(patelleWatchDanger(s))return {ok:false,...reason('patelle')};
   const refused = danger(s) ? reason('danger') : protection(s);
   if (refused) return { ok: false, ...refused };
-  const mode=expeditionCamp(s)&&isWet(s.t)?'pluie':'veille';
+  // La halte est une option d’après la première aube, pas une récompense de navigation.
+  const mode=s.dawn&&isWet(s.t)?'pluie':'veille';
   const label=mode==='pluie'?RAIN_WATCH_LABEL:'Veiller près du feu';
   return { ok: true, mode, why: `${label} (temps ×${WATCH_MULTIPLIER}).` };
 }
@@ -78,6 +78,6 @@ export function watchStop(s: State, before?: WatchSnapshot, input: WatchInput = 
   const refused = protection(s, before);
   if (refused) return refused;
   if (before?.cargo === 'enRoute' && s.cargo === 'livre') return reason('caisse');
-  if (input.mode==='pluie'&&expeditionCamp(s)&&!isWet(s.t)) return reason('pluie-fin');
+  if (input.mode==='pluie'&&s.dawn&&!isWet(s.t)) return reason('pluie-fin');
   return null;
 }

@@ -1123,9 +1123,17 @@ export function firstNightPreparation(s:State):'froid'|'camp'|'voile'|null{
   if(firstStormCold(s))return 'froid';
   return s.buildings.some(b=>b.kind==='feu'&&legacyBuildingShore(b)==='home'&&hearthSheltered(s,b))?'camp':'voile';
 }
+/** An occupied camp briefly takes precedence over distant suggestions, never over a task at the quay. */
+export function settledCampContext(s:State):boolean{
+  if(!s.dawn||s.region!=='home'||s.shoalVisited||atSea(s)||
+    s.cargo==='enRoute'||s.cargo==='livre'||dist(s.player,s.rack)<4.4||nearCale(s))return false;
+  const {covered,fire}=warmth(s);
+  return covered&&fire;
+}
 export function objective(s:State){
   if(atSea(s))return 'En mer · '+(s.passage==='large'?'passe du large':'chenal sous le vent');
   if(s.region==='shoal')return worldCableGuidance(s)?.objective??'Goulet noir · exploration libre';
+  if(settledCampContext(s))return s.t>=900&&s.t<930?'Première aube · camp abrité':'Camp abrité · feu allumé';
   if(navigationUnlocked(s)&&s.cargo!=='livre'){
     if(!s.shoalVisited)return 'Canot au quai · cap sur le basalte du Goulet';
     // Offer a real use for today's haul, without requiring the cable or a second trip.

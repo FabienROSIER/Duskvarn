@@ -51,11 +51,15 @@ test('première nuit au feu : le Fend-Sel existe, le cap du treuil ne détourne 
   await press('#pause');const hit=await read(page);
   expect(hit.player.hp).toBe(80);expect(warmth(hit).fire).toBe(false);
 });
-test('le passage effectif de la première aube restitue le repère des ruines',async({page})=>{
+test('la première aube reste annoncée au refuge et le repère des ruines revient à la sortie',async({page})=>{
   const {advance,press}=await camp(page,899);
   await advance(350);
   await expect(page.locator('#objective')).toContainText('Tiens jusqu’à l’aube');
   await advance(950);
+  await expect(page.locator('#objective')).toHaveText('Première aube · camp abrité');
+  await expect(page.locator('#hint')).not.toContainText('Stèle :');
+  await expect(page.locator('#hint .direction-mark')).toHaveCount(0);
+  await press('#joystick',0,29,885);
   await expect(page.locator('#objective')).toHaveText('Première aube · trouve la stèle des ruines');
   await expect(page.locator('#hint')).toContainText('Stèle :');
   await expect(page.locator('#hint .direction-mark')).toBeVisible();
