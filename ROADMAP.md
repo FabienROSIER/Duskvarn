@@ -85,7 +85,7 @@
 
 - Au Goulet, une pose à la réception peut prendre les pierres manquantes directement dans le bac arrivé. Le carnet annonce la part dans l’aperçu ; annuler ne coûte rien. Le reliquat reste disponible au quai. La sélection de traversée s’efface pendant la pose puis retrouve son état sans changer la passe.
 
-- Casier de repli : un coffre par rive, 12 unités de bois, pierre et fibre. Les réserves restent sur place et survivent à la perte partielle du sac. Pose, secours en cas de GLB indisponible, dépôt, restauration et retrait testés dans Chromium tactile émulé. Branche de développement, non publiée.
+- Casier de repli : un coffre par rive, 12 unités de bois, pierre et fibre. Les réserves restent sur place et survivent à la perte partielle du sac. Pose, secours en cas de GLB indisponible, dépôt, restauration et retrait testés dans Chromium tactile émulé. Vérifié en ligne dans la 0.1.44.
 
 - Repli au Goulet : quand le froid menace, le cap secondaire indique une halte sous toit réellement construite et proche, puis reprend l’indication d’exploration une fois à couvert près du feu. Lot de développement, non publié.
 
@@ -95,7 +95,11 @@
 
 - Casier : récupération groupée en un geste, sans transfert entre rives ni modification du format de sauvegarde. Fait en local ; candidat à vérifier avant publication.
 
-- Carte d’archipel : comparaison des passes à terre ; une seule route suivie en mer ; tracés tirés des bouées, même estimation qu’à la cale. Travail en validation locale.
+- Carte d’archipel : comparaison des passes à terre ; une seule route suivie en mer ; tracés tirés des bouées, même estimation qu’à la cale. Validé en Chromium tactile portrait et paysage ; candidat 0.1.48.
+
+- Carnet de l’archipel : après un premier débarquement, les relais indiquent les foyers protégés et les stocks réels de chaque rive, sans transfert à distance ni nouvel état d’enregistrement.
+
+- Le câble du Goulet indique où débloquer le bac s’il est freiné au retour et qu’il reste du basalte. Quand il remonte seul ou que la réserve est vide, pas d’objectif supplémentaire.
 
 ## À améliorer
 
@@ -120,7 +124,7 @@ Priorités de revue, à confirmer en jouant :
 | **4 · Un archipel qui répond** | Combiner terrain, climat et ressources pour varier les expéditions ; élargir le combat et l’artisanat seulement s’ils changent un choix. | Sur plusieurs graines, au moins deux préparations défendables, une destination motivée par une découverte et aucune graine bloquée. |
 | **5 · Version présentable** | Réglages, performance et contraste nocturne, accessibilité, vérification appareil réel, CI et publication autorisée. | Rapport lié à un SHA, aucune régression bloquante connue, reprise contrôlée et URL vérifiée sur l’artefact effectivement publié. Ce palier ne conditionne pas une préversion plus tôt, elle-même soumise à sa validation et à son autorisation. |
 
-**Prochain sous-lot :** donner une raison de relier durablement les deux rives, sans transformer la traversée en aller-retour obligatoire.
+**Prochain sous-lot :** observer si les joueurs utilisent les deux relais pour préparer une sortie et choisissent de répartir leur stock plutôt que d’aller tout chercher au Rivage.
 
 **Transmission locale en test :** trajet séparé de l’inventaire, frein, fermeture/reprise et récupération unique en Chromium tactile à 320×568. Mesure instrumentée de la graine 42 : 13,92 s d’aller-retour à pied à vitesse constante contre 7,63 s de descente sans arrêt, installation exclue. Ce sont deux mesures de simulation, pas une durée de jeu ni un gain pour tout usage.
 
