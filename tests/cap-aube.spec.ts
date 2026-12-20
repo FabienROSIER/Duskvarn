@@ -11,7 +11,7 @@ test('après avoir lu la stèle sans hache, le cap indique la fabrication puis l
     await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
     await page.goto('/');await page.locator('#continue').tap();
     const cap=page.locator('#objective');
-    await expect(cap).toContainText('explore les ruines');
+    await expect(cap).toHaveText('Première aube · trouve la stèle des ruines');
     await expect(page.locator('#gather')).toHaveAccessibleName('Lire la stèle brisée');
     await page.locator('#gather').tap();
     await expect(cap).toHaveText('Première aube · Fabrique une hache · les matériaux sont prêts');
