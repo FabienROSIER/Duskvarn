@@ -535,7 +535,11 @@ function hud(){
   else if(refuge)direct(refuge,'Froid : refuge sous roche · ',REFUGE_COVER_RADIUS);
   else if(!blocked()&&s.axe&&!s.choice&&foot?.kind==='none'&&firstStormCold(s)&&cover.covered&&!cover.fire)
     description='Construire → Feu';
-  else if(!mode&&s.player.temp<=35&&!underFirstStormCover&&!(cover.covered&&cover.fire)){
+  else if(foot?.kind==='boat'&&s.dawn&&s.shoalVisited&&s.region==='home'&&isWet(s.t)&&s.player.temp<=35&&!cover.covered&&!cover.fire){
+    // After landing, put the real weather risk before any suggestion to sail again.
+    description='Froid : mets-toi à l’abri de la pluie';
+    direction=null;objectivePoint=null;
+  }else if(!mode&&s.player.temp<=35&&!underFirstStormCover&&!(cover.covered&&cover.fire)){
     const cold=voyage.atSea?'Froid : vise le mouillage':'Froid : cherche un abri et un feu';
     description=cold+' · '+description;
   }

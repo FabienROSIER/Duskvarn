@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.94 · Se mettre à l’abri en débarquant
+
+- Au quai du Rivage, après un passage au Goulet et lorsque la pluie expose au froid, le conseil de repli ne suggère plus de repartir en même temps. Le canot et le choix de passe restent utilisables.
+
 ## 0.1.93 · À couvert, avant les soins
 
 - Le carnet Survie distingue le froid qui fait perdre de la vie d’un foyer qui la rend réellement. Avis contextuel dans le pied existant ; les soins, les coûts et la météo ne changent pas.
