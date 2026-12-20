@@ -1027,12 +1027,18 @@ export function footInteraction(s:State):FootInteraction{
     return {kind:'boat',label:s.region==='home'?'Embarquer':'Rembarquer',hint:s.region==='home'?(s.shoalVisited?'Embarquer vers le Goulet noir':'Embarquer vers l’autre rive'):'Rembarquer vers le premier rivage'};
   if(s.region==='home'&&dist(s.player,s.rack)<4.4&&!s.choice)return {kind:'sailcloth',label:'Choisir',hint:'Choisir quoi faire de la voile'};
   if(s.region==='home'&&dist(s.player,s.ruins)<3.3&&!s.visits.ruins)return {kind:'stele',label:'Lire',hint:'Lire la stèle brisée'};
+  const n=reach(s);
   if(canHandleCable(s)){
     const site=counterweightSite(s);
     if(site){
       const rel=s.carrelet?.state??initialCounterweight(site),block=rel.block;
-      if(block.place==='ground'&&dist(s.player,worldP(s,block.at))<=COUNTERWEIGHT_FOOT_REACH)
-        return {kind:'carrelet',action:'lift',label:'Soulever',hint:'Soulever le contrepoids du carrelet'};
+      if(block.place==='ground'){
+        // Le bloc posé et l’amas n’ont pas la même portée : comparer leur proximité dans leur zone.
+        // À égalité, conserver la récolte plutôt que changer de cible à cause d’un arrondi.
+        const blockProximity=dist(s.player,worldP(s,block.at))/COUNTERWEIGHT_FOOT_REACH;
+        if(blockProximity<=1&&(!n||blockProximity+1e-6<dist(n,s.player)/HARVEST_RANGE))
+          return {kind:'carrelet',action:'lift',label:'Soulever',hint:'Soulever le contrepoids du carrelet'};
+      }
       if(dist(s.player,worldP(s,site.lever))<=CARRELET_REACH){
         if(block.place!=='mounted')return {kind:'none',label:'Agir',hint:'Carrelet cassé · le bloc taillé est près de la réserve haute.'};
         if(rel.net)return {kind:'carrelet',action:'raise-net',label:'Relever',hint:'Relever le filet du carrelet'};
@@ -1041,7 +1047,6 @@ export function footInteraction(s:State):FootInteraction{
       }
     }
   }
-  const n=reach(s);
   if(!n&&patelleOnLand(s)&&!s.shoalWindKnown&&dist(s.player,worldPatelleSite(s).relic)<1.65)
     return {kind:'vestige',label:'Étudier',hint:'Étudier le pare-vent de la crête'};
   if(!n)return readyStation(s)??{kind:'none',label:'Agir',hint:'Explore le littoral et les sous-bois.'};
