@@ -1,4 +1,4 @@
-import {archipelagoSheet,homeMapScale,inkRelief,mapAzimuth,mapHeading,mapRange,mapSheet,shoalSheet} from './carnet.ts';
+import {archipelagoSheet,homeMapScale,inkRelief,mapAzimuth,mapHeading,mapRange,mapSheet,shoreRelays,shoalSheet} from './carnet.ts';
 import {atSea,boatPose,islandHeight,navigationUnlocked,passagePreview,voyageStatus,type IslandId,type State} from './world.ts';
 
 type View='rivage'|'archipelago'|'shoal';
@@ -29,6 +29,7 @@ export function setupChart(panel:HTMLElement){
   const el=<T extends Element=HTMLElement>(sel:string)=>panel.querySelector<T>(sel)!;
   const svg=el<SVGSVGElement>('#map-svg'),paper=el('.chart-sheet'),legend=el('#map-legend');
   const nav=el('.chart-tabs'), heading=el('.chart-heading'),note=el('.chart-note');
+  const relays=el<HTMLDetailsElement>('#map-relays'), relayRows=el('#map-relay-rows');
   const tabs:Record<View,HTMLButtonElement>={rivage:el('#map-home'),shoal:el('#map-shoal'),archipelago:el('#map-view')};
   let active:State|undefined;
   for(const key of Object.keys(tabs) as View[])tabs[key].addEventListener('click',()=>{if(active&&!panel.hidden)paint(active,key);});
@@ -47,6 +48,26 @@ export function setupChart(panel:HTMLElement){
     svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.dataset.view=view;
     svg.setAttribute('aria-label',atlas?(sea?'Archipel et passe à suivre.':'Archipel : le large et le chenal contournent le récif de part et d’autre.'):"Relief et repères découverts. La légende donne leurs noms.");
     svg.replaceChildren();legend.replaceChildren();
+    const shores=atlas&&!sea?shoreRelays(s):null;
+    relays.hidden=!shores;
+    relayRows.replaceChildren();
+    if(shores)for(const {id,shelter,stock,basalt} of shores){
+      const row=document.createElement('div'),title=document.createElement('strong');
+      row.className='chart-relay-row';row.dataset.relay=id;
+      title.textContent=id==='home'?'Le Rivage':'Goulet noir';
+      row.append(title,' · '+(shelter==='covered'?'Halte sèche':shelter==='fire'?'Foyer exposé':'Pas de foyer'));
+      const supplies=document.createElement('div');
+      const amounts=stock?[stock.bois?stock.bois+' bois':'',stock.pierre?stock.pierre+' pierre'+(stock.pierre>1?'s':''):'',
+        stock.fibre?stock.fibre+' fibre'+(stock.fibre>1?'s':''):''].filter(Boolean).join(' · '):'';
+      supplies.textContent=!stock?'Pas de casier':amounts?'Casier : '+amounts:'Casier vide';
+      row.append(supplies);
+      if(basalt!==null){
+        const deposit=document.createElement('div');
+        deposit.textContent=basalt?'Réserve haute : '+basalt+' pierre'+(basalt>1?'s':'')+' de basalte':'Réserve de basalte épuisée';
+        row.append(deposit);
+      }
+      relayRows.append(row);
+    }
     function draw<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string|number>,value?:string){
       const n=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(value)n.textContent=value;svg.append(n);return n;
     }
@@ -134,5 +155,5 @@ export function setupChart(panel:HTMLElement){
       note.textContent=me?'Distances à vol d’oiseau. Nord en haut.':'Ici, seuls les lieux déjà repérés sont indiqués.';
     }
   }
-  return (s:State)=>{active=s;paint(s,atSea(s)?'archipelago':s.region==='shoal'?'shoal':'rivage');};
+  return (s:State)=>{active=s;relays.open=false;paint(s,atSea(s)?'archipelago':s.region==='shoal'?'shoal':'rivage');};
 }

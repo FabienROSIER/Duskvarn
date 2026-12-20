@@ -333,12 +333,13 @@ export function useCargo(s:State):Result{
   return accepted(`Caisse ouverte : +${WINCH_HAUL.bois} bois, +${WINCH_HAUL.pierre} pierre, +${WINCH_HAUL.fibre} fibres.`);
 }
 export const FIRE_COVER_RADIUS=2.65;
+export const REFUGE_FIRE_RADIUS=1.85;
 export function warmth(s:State){
   if(atSea(s))return {covered:false,fire:false};
   const natural=s.region==='home';
   const covered=s.buildings.some(b=>b.kind==='toit'&&dist(b,s.player)<2.45)||(natural&&dist(s.shelter,s.player)<1.58);
   const fire=s.buildings.some(b=>b.kind==='feu'&&dist(b,s.player)<5.4&&
-    (!isWet(s.t)||s.buildings.some(r=>r.kind==='toit'&&dist(b,r)<FIRE_COVER_RADIUS)||(natural&&dist(s.shelter,b)<1.85)));
+    (!isWet(s.t)||s.buildings.some(r=>r.kind==='toit'&&dist(b,r)<FIRE_COVER_RADIUS)||(natural&&dist(s.shelter,b)<REFUGE_FIRE_RADIUS)));
   return {covered,fire};
 }
 function buildingFootprint(kind:Build){return kind==='mur'?WALL:furnitureBody(kind);}
