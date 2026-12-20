@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.57 · Repérer la charge du Fend-Sel
+
+- Indique de quel côté charge le Fend-Sel, même lorsqu’il est caché sous les commandes. Le repère suit la caméra et laisse la priorité à la protection par la palissade.
+
 ## 0.1.56 · Se protéger de l’orage
 - Avant l’aube, si la pluie refroidit le survivant, la boussole peut montrer un refuge sous roche qu’il connaît déjà et qu’il peut rejoindre directement. Le cap s’efface dès qu’il est à couvert ; l’objectif principal et la carte ne changent pas.
 

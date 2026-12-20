@@ -555,11 +555,15 @@ function wallBetween(s:State,from:P,to:P):Building|undefined{
     if(lineBlocked(WALL,f.local(from),f.local(to)))return b;
   }
 }
+/** Only a nearby, unresolved charge is a current threat. */
+export function nearbyCharge(s:State):Enemy|null{
+  const e=s.enemy;
+  return s.region==='home'&&!atSea(s)&&e&&!e.spent&&(e.phase==='alerte'||e.phase==='charge')&&dist(e,s.player)<=7?e:null;
+}
 /** Read the present line of contact, not a guarantee about the rest of the charge. */
 export function chargeWallCover(s:State){
-  const e=s.enemy;
-  return !!(s.region==='home'&&!atSea(s)&&e&&!e.spent&&(e.phase==='alerte'||e.phase==='charge')&&
-    dist(e,s.player)<=7&&wallBetween(s,e,s.player));
+  const e=nearbyCharge(s);
+  return !!(e&&wallBetween(s,e,s.player));
 }
 function stoneBetween(s:State,from:P,to:P){
   if(s.region!=='home')return false;

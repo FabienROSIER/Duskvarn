@@ -111,6 +111,8 @@
 
 - Première pluie : à 35 de chaleur ou moins, le cap indique un refuge sous roche déjà découvert, à 11 m maximum et accessible à pied depuis la position du joueur. Il disparaît au vrai couvert, sans changer l’objectif ni révéler un lieu inconnu. Conserve le guidage du canot et le choix de la toile.
 
+- Pendant une charge proche, le repère du Fend-Sel suit le côté affiché par la caméra et remplace momentanément le cap de récolte. La palissade garde la priorité ; les temps, les dégâts et les commandes ne changent pas.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
