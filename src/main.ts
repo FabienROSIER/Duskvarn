@@ -1,3 +1,4 @@
+import {bindTouchAction} from './action-tactile.ts';
 import {emptySlot,slotBytes,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
 import {reefShelter} from './navigation.ts';
 import {download,gameTime,ids,saveKey,setupCarnets,type CarnetImport} from './carnets-accueil.ts';
@@ -20,7 +21,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,REFUGE_COVER_RADIUS,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -41,13 +42,32 @@ voyageExpand.addEventListener('click',()=>{if(!blocked()&&!mode&&!voyageExpand.h
 const cablePanel=$('cable-panel'),cableStatusLabel=$('cable-status');
 const cableButtons=[...cablePanel.querySelectorAll<HTMLButtonElement>('[data-cable]')];
 const cableAll=$<HTMLButtonElement>('cable-all');
+const heavyAction=document.createElement('button');
+heavyAction.id='cable-heavy';heavyAction.type='button';heavyAction.hidden=true;
+cablePanel.querySelector('.cable-actions')!.append(heavyAction);
+type CarreletStatus=ReturnType<typeof worldCarreletStatus>;
+let heavyKind:Parameters<typeof useCarrelet>[1]|null=null;
+heavyAction.addEventListener('click',()=>{
+  if(heavyAction.hidden||heavyAction.disabled||!heavyKind||blocked()||mode)return;
+  const action=heavyKind,r=useCarrelet(s,action);
+  if(r.ok)scene.gesture(s,action==='lift'?'pickup':'use');
+  outcome(r,action==='dispatch'?'cable-depart':action==='brake'?'cable-frein':'outil');
+});
 type CableControl=Parameters<typeof useCable>[1]['kind'];
-function drawCablePanel(){
+function drawCablePanel(carrelet:CarreletStatus){
   const controls=!blocked()&&!mode?worldCableStatus(s):null;
-  const pointlessRepair=!!controls&&!controls.installed&&controls.reserve===0;
-  cablePanel.hidden=!controls?.station||pointlessRepair;
-  if(!controls?.station||pointlessRepair)return controls;
-  const message=controls.message;
+  const haul=controls?.station?carrelet?.haul:null;
+  const pointlessRepair=!!controls&&!controls.installed&&controls.reserve===0&&!controls.actions.includes('rig');
+  heavyKind=haul?.action??null;
+  heavyAction.hidden=!haul;heavyAction.disabled=!!haul?.disabled;
+  if(haul&&heavyAction.textContent!==haul.label)heavyAction.textContent=haul.label;
+  cablePanel.hidden=!controls?.station||pointlessRepair&&!haul;
+  if(!controls?.station||cablePanel.hidden)return controls;
+  const message=haul?.disabled?'Il manque une corde tressée. Tu peux aussi porter le bloc.':
+    haul?.action==='dispatch'?'Le bloc peut descendre sans les pierres.':
+    carrelet?.phase==='received'?'Le contrepoids t’attend dans le bac.':
+    carrelet?.phase==='descending'?(carrelet.braked?'Contrepoids au frein.':'Le contrepoids descend.'):
+    carrelet?.returning?'Le bac remonte à vide.':controls.message;
   if(cableStatusLabel.textContent!==message)cableStatusLabel.textContent=message;
   const fromSource=controls.station==='source';
   const allText=fromSource?'Descendre '+controls.maxDispatch+' pierres':'Envoyer tout ('+controls.maxDispatch+')';
@@ -58,10 +78,10 @@ function drawCablePanel(){
   if(one.textContent!==oneText)one.textContent=oneText;
   for(const button of cableButtons){
     const kind=button.dataset.cable as CableControl;
-    button.hidden=!controls.actions.includes(kind)||(button===cableAll&&controls.maxDispatch<2);
+    button.hidden=!controls.actions.includes(kind)||(button===cableAll&&controls.maxDispatch<2)||(!!haul&&kind==='dispatch');
   }
   if(document.activeElement instanceof HTMLButtonElement&&cableButtons.includes(document.activeElement)&&document.activeElement.hidden){
-    const replacement=cableButtons.find(b=>!b.hidden);
+    const replacement=[heavyAction,...cableButtons].find(b=>!b.hidden&&!b.disabled);
     if(replacement)replacement.focus({preventScroll:true});
   }
   return controls;
@@ -77,7 +97,7 @@ cablePanel.addEventListener('click',event=>{
 const note=$('notice'), hint=$('hint'), combatCover=$('combat-cover'), introNote=$('intro-feedback'),pauseNote=$('pause-feedback');
 const marker=document.createElement('span');
 marker.className='world-marker';marker.textContent='◆';marker.setAttribute('aria-hidden','true');marker.hidden=true;document.body.append(marker);
-let objectivePoint:P|null=null, localCargo=false;
+let objectivePoint:P|null=null, localCargo=false, localSchool=false;
 const openCargoLabel='Ouvrir la caisse du quai';
 const seedDefault=29039;
 function chosenSeed():number|null{
@@ -270,9 +290,10 @@ function action(){
     if(node&&node.left!==stock)scene.gesture(s,harvestGesture(node,s.axe,s.atelier?.pic),node,node.id);
     else if(cargo!==s.cargo)scene.gesture(s,'pickup',s.rack);
     else if(target?.kind==='production')scene.gesture(s,'pickup',target.building);
+    else if(target?.kind==='carrelet')scene.gesture(s,target.action==='lift'?'pickup':'use');
     else scene.gesture(s,'use',s.ruins);
   }
-  outcome(r,target?.kind==='production'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
+  outcome(r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
 function blocked(){return book.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function openMap(){
@@ -382,7 +403,7 @@ function hud(){
   $('pack-axe').hidden=!s.axe;
   $('hud').classList.toggle('night',isNight(s.t));
   const voyage=voyageStatus(s);
-  const cable=drawCablePanel();
+  const carrelet=worldCarreletStatus(s),cable=drawCablePanel(carrelet);
   const canChooseRoute=started&&!blocked()&&voyage.unlocked&&(voyage.action!=='none'||voyage.atSea);
   const compactRoute=canChooseRoute&&!cablePanel.hidden;
   // Le mode pose masque les commandes de cale sans fermer la sélection ouverte.
@@ -396,7 +417,10 @@ function hud(){
   // Only warn at embarkation when the cable panel cannot already show the load.
   const leftAtGoulet=!voyageBar.hidden&&cablePanel.hidden&&s.region==='shoal'&&voyage.action==='embark'&&cable?
     cable.enTrajet+cable.auQuai:0;
-  const cargoText=leftAtGoulet===1?'1 pierre reste au Goulet.':leftAtGoulet>1?leftAtGoulet+' pierres restent au Goulet.':'';
+  const leftCounterweight=!voyageBar.hidden&&cablePanel.hidden&&s.region==='shoal'&&voyage.action==='embark'&&
+    (carrelet?.phase==='descending'||carrelet?.phase==='received');
+  const cargoText=leftCounterweight?'Le contrepoids reste au Goulet.':
+    leftAtGoulet===1?'1 pierre reste au Goulet.':leftAtGoulet>1?leftAtGoulet+' pierres restent au Goulet.':'';
   voyageCargo.toggleAttribute('hidden',!cargoText);
   if(voyageCargo.textContent!==cargoText)voyageCargo.textContent=cargoText;
   if(!voyageBar.hidden){
@@ -420,7 +444,7 @@ function hud(){
   }
   document.body.classList.toggle('aboard',voyage.atSea);
   for(const id of ['craft','build','attack'])($<HTMLButtonElement>(id)).disabled=voyage.atSea;
-  objectivePoint=null;
+  objectivePoint=null;localSchool=false;
   const foot=!mode&&!voyage.atSea?footInteraction(s):null;
   localCargo=!blocked()&&foot?.kind==='cargo';
   const site=mode?getPlace():null;
@@ -463,6 +487,15 @@ function hud(){
   const firstStormRetreat=!s.dawn&&s.region==='home'&&!voyage.atSea&&isWet(s.t)&&!cover.covered&&s.player.temp<=35;
   const cableGuide=mode?null:worldCableGuidance(s);
   if(localCargo)description=openCargoLabel;
+  else if(foot?.kind==='carrelet'&&foot.action==='raise-net'&&carrelet){
+    const bank=carrelet.net.school;
+    localSchool=bank==='sur-filet';
+    objectivePoint=localSchool?carrelet.site.net:null;
+    description=bank==='sur-filet'?'Banc sous le filet : relève !':
+      bank==='approche'?'Le banc approche : attends.':'Le banc s’éloigne : attends son retour.';
+  }
+  else if((carrelet?.atLever&&foot?.kind==='none')||(foot?.kind==='carrelet'&&foot.action!=='set-down'))
+    description=foot?.hint??description;
   else if(cableGuide)direct(cableGuide.target,cableGuide.label+' · ',cableGuide.reach);
   else if(!mode&&!voyage.atSea&&s.region==='shoal'&&s.shoalReserveSeen&&!s.shoalWindKnown&&
     s.player.temp>35&&foot?.kind==='none'&&dist(s.player,s.shoal.plateau)<4)
@@ -491,7 +524,7 @@ function hud(){
   followingColdHalt=!!halt;
   const refuge=!mode&&!blocked()&&!localCargo?homeColdRefuge(s):null;
   const underFirstStormCover=!s.dawn&&s.region==='home'&&cover.covered&&isWet(s.t);
-  if(halt)direct(halt,'Froid : halte sous toit · ',.65);
+  if(halt){localSchool=false;direct(halt,'Froid : halte sous toit · ',.65);}
   else if(refuge)direct(refuge,'Froid : refuge sous roche · ',REFUGE_COVER_RADIUS);
   else if(!mode&&s.player.temp<=35&&!underFirstStormCover&&!(cover.covered&&cover.fire)){
     const cold=voyage.atSea?'Froid : vise le mouillage':'Froid : cherche un abri et un feu';
@@ -584,7 +617,7 @@ $('continue').addEventListener('click',()=>{sounds.unlock();const old=getEntry()
 $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
 $('save').addEventListener('click',()=>save(true));
-$('gather').addEventListener('click',action);
+bindTouchAction($<HTMLButtonElement>('gather'),action);
 function strike(){
   if(blocked())return;
   const enemy=s.enemy,hp=enemy?.hp??0,patelleHp=s.patelle?.hp??54,before=s.fight,r=attack(s);
@@ -745,6 +778,22 @@ function drawBook(){
   const list=$('recipes');
   list.replaceChildren();
   if(category===3)return drawCamp(list);
+  if(category===2&&s.carrelet?.caught){
+    const card=document.createElement('article'),text=document.createElement('div'),title=document.createElement('strong'),
+      effect=document.createElement('p'),button=document.createElement('button');
+    title.textContent='Poisson du carrelet · 1';
+    effect.textContent='Au foyer, rend jusqu’à '+CARRELET_FISH_HEAL+' points de vie sans consommer d’autre ressource.';
+    const why=carreletFishBlocker(s);
+    button.type='button';button.id='carrelet-braise';button.textContent=why||'Braiser et manger';button.disabled=!!why;
+    button.onclick=()=>{
+      const result=eatCarreletFish(s);
+      if(result.ok)scene.gesture(s,'eat');
+      outcome(result,'silex');$('book-note').textContent=result.why;
+      drawBook();(list.querySelector<HTMLButtonElement>('#carrelet-braise')??tabs[category]).focus({preventScroll:true});
+    };
+    text.append(title,effect);card.append(engraving('meal'),text,button);list.append(card);
+  }
+
   const box=atSea(s)?undefined:s.buildings.find(b=>b.kind==='casier'&&b.crate&&
     (b.x>110)===(s.region==='shoal')&&dist(s.player,b)<=3.5);
   const localStock=box?.crate;
@@ -1017,7 +1066,7 @@ function frame(now:number){
     const cargoGuide=showGuide&&localCargo;
     const p=!showGuide?null:cargoGuide?scene.screenCargo():objectivePoint?scene.screenOf(objectivePoint):null;
     marker.hidden=!p||p.y<innerHeight*.19||p.y>innerHeight*.72;
-    const symbol=cargoGuide?'Caisse':'◆';
+    const symbol=cargoGuide?'Caisse':localSchool?'Banc':'◆';
     if(marker.textContent!==symbol){marker.textContent=symbol;marker.classList.toggle('cargo-guide',cargoGuide);}
     if(p&&!marker.hidden){
       const x=cargoGuide?Math.max(4,Math.min(innerWidth-56,p.x-26)):p.x-8;

@@ -2,6 +2,12 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Candidat en validation · 0.1.83
+
+- Carrelet : deux solutions choisies puis jouées en navigateur tactile, portage à bras et transport par corde au bac ; le filet ne donne du poisson que si le joueur le relève au passage d’un banc. Aucun effet sur les pierres ordinaires. L’arbitrage pluie du portage et du câble est mesuré sur trois graines. Modèles et atlases originaux Blender.
+- Le poisson garde une seule place dédiée au chantier. En simulation, le braiser permet de repartir plus vite après un choc de la Patelle ; noyau contrôlé sur les graines 42 et 233, au sec et sous la pluie. Veiller au feu ou se soigner d’un pansement peut rester préférable.
+- Suite des travaux : comparer des missions et créatures qui changent réellement les décisions, puis éprouver des variantes de partie sur plusieurs graines sans écraser un carnet existant.
+
 ## Fait et vérifié
 
 - Crête du Goulet : Patelle ancrée en dehors du parcours du basalte, souffle frontal précédé d’une annonce, vestige étudiable sans tuer. Déplacement, esquive, impact confirmé, retour au Rivage et ancien carnet éprouvés avec Chromium tactile. Combat, collisions, sauvegarde et effet d’une vraie palissade orientée testés dans la simulation.
