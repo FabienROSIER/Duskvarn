@@ -1446,6 +1446,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(resourceAttempted)preloadResources(true);
     hero?.retryAxe();
     hero?.retryPic();
+    hero?.retryCape();
     if(crateWanted)preloadCrate(true);
     if(benchWanted)preloadBench(true);
     if(gardenWanted)preloadGarden(true);
@@ -1875,7 +1876,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
     }else alignToGround(s,player.x,player.z,playerShadow);
     if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+s.region,
-      dt,speed,reduced,action,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,equippedPic:s.atelier?.pic,elapsed,seat:sailing?skiff.group:undefined});
+      dt,speed,reduced,action,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,equippedPic:s.atelier?.pic,equippedCape:s.atelier?.cape,elapsed,seat:sailing?skiff.group:undefined});
+    const capeMode=!s.atelier?.cape?'none':modern&&hero?.capeVisible?'blender':'secours';
+    if(canvas.dataset.cape!==capeMode)canvas.dataset.cape=capeMode;
     const picMode=!s.atelier?.pic?'none':hero?.hasPic?'blender':'secours';
     const picVisible=modern&&hero?.picVisible?'oui':'non';
     if(canvas.dataset.pic!==picMode)canvas.dataset.pic=picMode;

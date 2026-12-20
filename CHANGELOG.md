@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.75 · La cape doublée se porte
+- La cape fabriquée devient visible sur le Naufragé, à pied et en canot. Le vêtement d’origine reste disponible si le modèle ne charge pas ; sa protection thermique est inchangée.
+
 ## 0.1.74 · Le repli avant le treuil
 - Sous le premier orage, le froid est prioritaire : le jeu n’indique plus une direction opposée au repli. La carte ne révèle pas l’abri avant sa découverte. Quand le joueur se réchauffe, le cap du treuil revient.
 
