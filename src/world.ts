@@ -353,10 +353,13 @@ export function useCargo(s:State):Result{
 }
 export const FIRE_COVER_RADIUS=2.65;
 export const REFUGE_FIRE_RADIUS=1.85, REFUGE_COVER_RADIUS=1.58;
+function naturallyCoveredAtRefuge(s:State):boolean{
+  return s.region==='home'&&dist(s.shelter,s.player)<REFUGE_COVER_RADIUS;
+}
 export function warmth(s:State){
   if(atSea(s))return {covered:false,fire:false};
   const natural=s.region==='home';
-  const covered=s.buildings.some(b=>b.kind==='toit'&&dist(b,s.player)<2.45)||(natural&&dist(s.shelter,s.player)<REFUGE_COVER_RADIUS);
+  const covered=s.buildings.some(b=>b.kind==='toit'&&dist(b,s.player)<2.45)||naturallyCoveredAtRefuge(s);
   const fire=s.buildings.some(b=>b.kind==='feu'&&dist(b,s.player)<5.4&&
     (!isWet(s.t)||s.buildings.some(r=>r.kind==='toit'&&dist(b,r)<FIRE_COVER_RADIUS)||(natural&&dist(s.shelter,b)<REFUGE_FIRE_RADIUS)));
   return {covered,fire};
@@ -787,7 +790,8 @@ export function objective(s:State){
   if(s.cargo==='enRoute'&&dist(s.player,s.rack)<11)return 'Caisse en route · '+winchETA(s)+' s';
   if(s.cargo==='livre')return 'Récupère la caisse au quai';
   if(!s.buildings.some(b=>b.kind==='feu'))return 'Bâtis un foyer · 3 bois, 3 pierre';
-  if(!s.buildings.some(b=>b.kind==='toit'))return 'Prépare un toit ou gagne le refuge sous roche';
+  if(!s.buildings.some(b=>b.kind==='toit'))return naturallyCoveredAtRefuge(s)?
+    'À l’abri sous roche · reprends des forces':'Prépare un toit ou gagne le refuge sous roche';
   return 'L’abri est prêt · explore ou prends des réserves';
 }
 export function serialize(s:State):string{

@@ -135,6 +135,12 @@
 
 - Comparateur des passes en portrait court : le panneau suit le HUD, préserve les zones tactiles et dégage le quai. Départs sous pluie et au sec, caméra, câble et arrivée relus sur des captures Chromium ; ni trajectoire ni estimation modifiées.
 
+- Réserve du Goulet épuisée : le panneau n’invite plus à installer un câble vide au plateau ni à la cale. Le câble déjà chargé garde ses commandes. Récolte, retour, frein et collecte rejoués dans Chromium tactile.
+
+- Réserve de basalte du Goulet : modèle Blender et atlas dédié, 272 triangles, 29 Ko. Revue en jeu au sec, sous la pluie et caméra reculée ; récolte jusqu’à épuisement, reprise et secours vérifiés dans Chromium tactile.
+
+- Choix toit ou treuil rejoué depuis un même état sous la pluie : véritable feu protégé ou livraison des matériaux et repli sous roche. L’objectif reconnaît désormais le couvert réel ; sortie, aube et charge rejouées en Chromium.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.

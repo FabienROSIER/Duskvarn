@@ -28,7 +28,7 @@ async function boot(c:BrowserContext,source:string){
   return {p,touch,release,tap,raw,capture};
 }
 
-test('quatre vraies récoltes, retour à la cale : aucun rappel de réparation à vide',async({browser},info)=>{
+test('quatre vraies récoltes : plus de réparation à vide à la réserve ni à la cale',async({browser},info)=>{
   test.setTimeout(75_000);
   const c=await browser.newContext(portrait);
   try{
@@ -36,10 +36,17 @@ test('quatre vraies récoltes, retour à la cale : aucun rappel de réparation �
     Object.assign(s.player,{x:167.29400000000624,z:6.171548408865929,a:Math.PI/2});
     const {p,touch,release,tap,raw,capture}=await boot(c,serialize(s));
     await expect(p.locator('#gather span')).toHaveText('Ramasser');
-    for(let i=0;i<4;i++){await tap('#gather');await p.clock.runFor(190);}
+    for(let i=0;i<3;i++){await tap('#gather');await p.clock.runFor(190);}
+    expect(restore(await raw())!.shoal.nodes[0].left).toBe(1);
+    await expect(p.locator('#cable-rig')).toBeVisible();
+    await tap('#gather');await p.clock.runFor(190);
     const mined=restore(await raw())!;
     expect(mined.bag.pierre).toBe(4);expect(mined.shoal.nodes[0].left).toBe(0);
     expect(mined.shoalReserveSeen).toBe(true);expect(mined.cable).toBeUndefined();
+
+    await expect(p.locator('#objective')).toContainText('la cale ouest permet de rentrer');
+    await capture(info.outputPath('00-reserve-vide.png'));
+    await expect(p.locator('#cable-panel')).toBeHidden({timeout:2600});
 
     const stick=(await p.locator('#joystick').boundingBox())!;
     await touch(stick.x+stick.width/2-29,stick.y+stick.height/2);await p.clock.runFor(7250);await release();
@@ -103,5 +110,11 @@ test('la réserve peut être à zéro et le bac chargé reste manœuvrable à la
     await tap('#cable-brake');await p.clock.runFor(190);
     await expect(p.locator('#cable-resume')).toBeVisible();
     await expect(p.locator('#cable-status')).toContainText('4 pierres à bord');
+    await tap('#cable-resume');await p.clock.runFor(8200);
+    await expect(p.locator('#cable-collect')).toBeVisible();
+    await expect(p.locator('#cable-status')).toContainText('4 pierres à récupérer');
+    await tap('#cable-collect');await p.clock.runFor(190);
+    expect(restore(await raw())!.bag.pierre).toBe(4);
+    await expect(p.locator('#cable-collect')).toBeHidden();
   }finally{await c.close();}
 });
