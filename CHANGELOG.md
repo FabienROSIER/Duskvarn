@@ -1,5 +1,22 @@
 # Historique
 
+## 0.1.87 · Les ouvrages des deux rives
+
+- La simulation et le carnet utilisent la même règle pour rattacher un ouvrage à sa rive. Les anciennes constructions, les trajets et le format des sauvegardes ne changent pas. Trois carnets historiques sont rejoués dans les tests.
+
+## 0.1.86 · Carnets préservés
+
+- Si un carnet ou son secours vient d’une version plus récente du jeu, son emplacement est protégé : aucun remplacement silencieux par l’ancien secours ni effacement. Les autres carnets restent accessibles. Le format d’enregistrement actuel ne change pas.
+
+## 0.1.85 · Sous le vent du récif
+
+- En canot sous la pluie, les crêtes d’écume s’atténuent derrière le récif. L’eau indique où le relief coupe les embruns. Les bouées, les commandes, les distances et la protection réelle ne changent pas. Par temps sec, l’eau garde son apparence.
+
+## 0.1.84 · Préparer le retour
+
+- Au départ du Rivage, le quai suggère un toit et un feu pour le retour, sans empêcher de partir. Si un vrai foyer abrité est directement accessible près du quai d’arrivée, le comparateur le signale. Les routes, les estimations de froid et la météo ne changent pas.
+- Dans le carnet, le poisson de carrelet a sa propre icône, distincte des baies.
+
 ## 0.1.83 · Le carrelet du Goulet
 
 - Le bloc qui répare le filet est unique : il ne rentre pas dans le sac. Descends-le à bras gratuitement, ou sangle-le au bac avec une corde. Le bac reste utile à ce chantier même après avoir vidé la réserve de pierres.

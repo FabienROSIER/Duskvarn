@@ -1,3 +1,4 @@
+import {legacyBuildingShore} from './rive-ouvrages.ts';
 import { heightAt, radiusAt } from './terrain.ts';
 import {shoalHeight,shoalRadius} from './shoal.ts';
 import { atSea, boatPose, crateResources, dist, FIRE_COVER_RADIUS, REFUGE_FIRE_RADIUS, islandRadius, islandToLocal, navigationUnlocked, type IslandId, type Passage, type P, type State } from './world.ts';
@@ -186,8 +187,7 @@ function knownBasalt(s:State):number|null{
 export function shoreRelays(s:State){
   if(!s.shoalVisited||!navigationUnlocked(s)||atSea(s))return null;
   return (['home','shoal'] as const).map(id=>{
-    // Same island split as the one-crate-per-shore rule and save validation.
-    const buildings=s.buildings.filter(b=>(b.x>110)===(id==='shoal'));
+    const buildings=s.buildings.filter(b=>legacyBuildingShore(b)===id);
     const fires=buildings.filter(b=>b.kind==='feu');
     const covered=fires.some(f=>(id==='home'&&dist(f,s.shelter)<REFUGE_FIRE_RADIUS)||
       buildings.some(b=>b.kind==='toit'&&dist(f,b)<FIRE_COVER_RADIUS));

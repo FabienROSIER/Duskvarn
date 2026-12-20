@@ -1,3 +1,4 @@
+import {legacyBuildingShore} from './rive-ouvrages.ts';
 import { generate,heightAt,radiusAt,WORLD_GENERATOR_VERSION } from './terrain.ts';
 import { shoalHeight,shoalLandmarks,shoalRadius,SHOAL_GENERATOR_VERSION,type ShoalLandmarks } from './shoal.ts';
 import { decodeNavigation,initialNavigation,islandCenters,launch,makeNavigationMap,navigationPose,
@@ -409,9 +410,8 @@ function constructionPayment(s:State,kind:Build,p:P,allowCrate:boolean){
   const fromCable=constructionFromCable(s,kind,p);
   const fromBag={...costs[kind],pierre:costs[kind].pierre-fromCable};
   const fromCrate=empty();
-  const shoal=s.region==='shoal';
-  const site=allowCrate&&(p.x>110)===shoal?s.buildings.find(b=>
-    b.kind==='casier'&&(b.x>110)===shoal&&b.crate&&dist(s.player,b)<=3.5&&dist(p,b)<=3.5):undefined;
+  const site=allowCrate&&legacyBuildingShore(p)===s.region?s.buildings.find(b=>
+    b.kind==='casier'&&legacyBuildingShore(b)===s.region&&b.crate&&dist(s.player,b)<=3.5&&dist(p,b)<=3.5):undefined;
   if(site?.crate)for(const k of crateResources){
     fromCrate[k]=Math.min(site.crate[k],Math.max(0,fromBag[k]-s.bag[k]));
     fromBag[k]-=fromCrate[k];
@@ -426,7 +426,7 @@ export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
   if(kind!=='jardin'&&kind!=='scierie'&&kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='toit'&&kind!=='casier')return refused('Ouvrage inconnu.');
   if(!Number.isFinite(p.x+p.z)||dist(s.player,p)>9)return refused('Terrain hors de portée');
-  if(kind==='casier'&&s.buildings.some(b=>b.kind==='casier'&&(b.x>110)===(p.x>110)))
+  if(kind==='casier'&&s.buildings.some(b=>b.kind==='casier'&&legacyBuildingShore(b)===legacyBuildingShore(p)))
     return refused('Tu as déjà un casier sur cette rive.');
   const h=worldHeight(s.seed,p.x,p.z);
   const corners=[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>worldHeight(s.seed,p.x+x,p.z+z));
@@ -565,7 +565,7 @@ export function shoalColdHalt(s:State,following=false):P|null{
   if(s.region!=='shoal'||atSea(s)||(following?s.player.temp>=60:s.player.temp>35)||(!isWet(s.t)&&!isNight(s.t)))return null;
   const current=warmth(s);
   if(current.covered&&current.fire)return null;
-  const candidates=s.buildings.filter(b=>b.kind==='toit'&&b.x>110&&dist(b,s.player)<=28&&
+  const candidates=s.buildings.filter(b=>b.kind==='toit'&&legacyBuildingShore(b)==='shoal'&&dist(b,s.player)<=28&&
     s.buildings.some(f=>f.kind==='feu'&&dist(b,f)<FIRE_COVER_RADIUS))
     .sort((a,b)=>dist(a,s.player)-dist(b,s.player));
   for(const roof of candidates){
@@ -601,6 +601,42 @@ function landingFoot(s:State,dock:Dock,blocked?:(p:P)=>boolean):P|null{
 }
 const sailingPorts=(s:State)=>terrainPorts(s.seed,dock=>!!landingFoot(s,dock));
 const nearCale=(s:State)=>dist(s.player,s.chart.docks[s.region].land)<=2.8;
+
+/** Only promise cover that a survivor can reach directly from the actual landing spot.
+ * The natural refuge/camp further inland remains useful but doesn't qualify as a quay repli. */
+function hasQuayShelter(s:State,shore:IslandId):boolean{
+  const local=s.region===shore?s:{...s,region:shore};
+  const land=landingFoot(local,s.chart.docks[shore]);
+  if(!land)return false;
+  const radius=8, onShore=(b:Building)=>legacyBuildingShore(b)===shore;
+  const fires=s.buildings.filter(b=>b.kind==='feu'&&onShore(b)&&dist(b,land)<=radius+5.4&&hearthBurns(s,b));
+  for(const roof of s.buildings){
+    if(roof.kind!=='toit'||!onShore(roof)||dist(roof,land)>radius+1.35)continue;
+    const fire=fires.find(b=>dist(b,roof)<FIRE_COVER_RADIUS);
+    if(!fire)continue;
+    for(const [x,z] of [[0,0],[1.35,0],[-1.35,0],[0,1.35],[0,-1.35]]){
+      const p={x:roof.x+x,z:roof.z+z},length=dist(p,land);
+      // The sampled points are inside warmth()'s roof and heating radii.
+      if(length>radius||worldHeight(s.seed,p.x,p.z)<.36||
+        insideSolid(local,p,PLAYER_CLEARANCE)||solidHit(local,land,p,PLAYER_CLEARANCE))continue;
+      let from=land,clear=true;const steps=Math.max(1,Math.ceil(length/.08));
+      for(let i=1;i<=steps;i++){
+        const to={x:land.x+(p.x-land.x)*i/steps,z:land.z+(p.z-land.z)*i/steps};
+        if(!terrainWalkable(local,from,to)){clear=false;break;}
+        from=to;
+      }
+      if(clear)return true;
+    }
+  }
+  return false;
+}
+
+export function quayShelterAdvice(s:State):'prepare'|'prepared'|'arrival'|null{
+  if(!navigationUnlocked(s)||s.nav.mode!=='moored'||s.nav.dock!==s.region||!nearCale(s))return null;
+  if(s.region==='home'&&!s.shoalVisited)return hasQuayShelter(s,'home')?'prepared':'prepare';
+  if(s.shoalVisited&&hasQuayShelter(s,s.region==='shoal'?'home':'shoal'))return 'arrival';
+  return null;
+}
 
 const chillAt=(s:State,p:P,weather:Weather)=>.2+waterExposure(s.chart,p,weather)*3.9;
 /** Indicative unbounded loss along the buoy line, holding the current weather and a steady oar. */
@@ -937,7 +973,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   if(s.player.hp<=0){
     dropCarreletAtDeath(s);
     // Seule une fraction du stock de matériaux est perdue ; les ouvrages et choix persistent.
-    const last=s.buildings.find(b=>b.kind==='toit'&&(b.x>110)===away)??
+    const last=s.buildings.find(b=>b.kind==='toit'&&legacyBuildingShore(b)===s.region)??
       (away?(landingFoot(s,s.chart.docks.shoal)??s.shoal.landing):s.spawn);
     s.player.x=last.x;s.player.z=last.z;s.player.hp=85;s.player.temp=62;s.player.stamina=90;
     let lost=0;
@@ -961,10 +997,9 @@ type FootInteractionName={label:string;hint:string};
 type FootInteraction=FootInteractionName&({kind:'cargo'|'wait'|'boat'|'sailcloth'|'stele'|'vestige'|'gather'|'none'}|{kind:'production';building:Building}|{kind:'carrelet';action:CounterweightAction});
 function readyStation(s:State):FootInteraction|undefined{
   if(atSea(s))return;
-  const shore=s.region==='shoal';
   let best:FootInteraction|undefined,nearest=Infinity;
   for(const b of s.buildings){
-    if(!b.batch||(b.x>110)!==shore)continue;
+    if(!b.batch||legacyBuildingShore(b)!==s.region)continue;
     const distance=dist(b,s.player);
     if(distance>CAMP_REACH||distance>=nearest)continue;
     const lot=production(b,s.t);
@@ -1103,6 +1138,14 @@ export function serialize(s:State):string{
 const finite=(n:unknown,min:number,max:number):n is number=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
 const point=(p:unknown,extended=false):p is P=>!!p&&typeof p==='object'&&'x'in p&&'z'in p&&finite(p.x,-150,extended?200:150)&&finite(p.z,-150,150);
 const record=(o:unknown):o is Record<string,unknown>=>!!o&&typeof o==='object'&&!Array.isArray(o);
+// A known newer envelope isn't corruption: it must not be repaired with an older backup.
+export function futureCarnet(raw:string|null):boolean{
+  if(raw===null)return false;
+  try{
+    const j:unknown=JSON.parse(raw);
+    return record(j)&&typeof j.version==='number'&&Number.isSafeInteger(j.version)&&j.version>CARRELET_VERSION;
+  }catch{return false;}
+}
 function applyDelta(nodes:Node[],delta:unknown):boolean{
   if(!record(delta))return false;
   const entries=Object.entries(delta);
@@ -1132,14 +1175,14 @@ export function restore(raw:string):State|null{
     const pl=j.player as State['player'];
     if(!finite(pl.a,-10,10)||!finite(pl.hp,0,100)||!finite(pl.temp,0,100)||!finite(pl.stamina,0,100))return null;
     if(!resources.every(k=>Number.isInteger(j.bag[k])&&finite(j.bag[k],0,MATERIAL_LIMIT)))return null;
-    const ids=new Set<string>(), crateShores=new Set<boolean>();
+    const ids=new Set<string>(), crateShores=new Set<IslandId>();
     for(const b of j.buildings){
       const id=b?.id;
       if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!['mur','feu','toit','etabli','scierie','jardin','casier'].includes(b.kind)||!finite(b.a,-100,100)||!point(b,extended))return null;
       if(extended&&worldHeight(j.seed,b.x,b.z)<.36)return null;
       const site=b as Building;
       if(site.kind==='casier'){
-        const shore=site.x>110;
+        const shore=legacyBuildingShore(site);
         if(crateShores.has(shore))return null;
         crateShores.add(shore);
       }
@@ -1180,12 +1223,15 @@ export function restore(raw:string):State|null{
         (v.region!=='home'&&v.region!=='shoal')||(v.passage!=='large'&&v.passage!=='chenal')||
         typeof v.shoalVisited!=='boolean'||(v.region==='shoal'&&!v.shoalVisited)||
         (v.reserveSeen!==undefined&&(v.reserveSeen!==true||!v.shoalVisited))||!applyDelta(next.shoal.nodes,v.delta))return null;
-      if(!v.shoalVisited&&(next.shoal.nodes.some(n=>n.left!==n.max)||next.buildings.some(b=>b.x>110)))return null;
+      if(!v.shoalVisited&&(next.shoal.nodes.some(n=>n.left!==n.max)||next.buildings.some(b=>legacyBuildingShore(b)==='shoal')))return null;
       const nav=decodeNavigation(next.chart,terrainPorts(j.seed),v.nav);
       if(!nav)return null;
       if(nav.mode==='sailing'){
         if(nav.lastDock!==v.region||dist(nav,pl)>1e-8||Math.abs(pl.a-nav.heading)>1e-8)return null;
-      }else if(nav.dock!==v.region||worldHeight(j.seed,pl.x,pl.z)<.30||(pl.x>110)!==(v.region==='shoal'))return null;
+      }else{
+        // La validation historique du joueur à pied est distincte du classement des ouvrages.
+        if(nav.dock!==v.region||worldHeight(j.seed,pl.x,pl.z)<.30||(pl.x>110)!==(v.region==='shoal'))return null;
+      }
       next.region=v.region;next.passage=v.passage;next.shoalVisited=v.shoalVisited;next.nav=nav;
       if(v.reserveSeen===true)next.shoalReserveSeen=true;
       if(v.briseVent!==undefined){
@@ -1353,9 +1399,8 @@ function scierieCratePayment(s:State,id:string){
   const b=s.buildings.find(o=>o.id===id&&o.kind==='scierie');
   const part=job.cost-s.bag.bois;
   if(!b||b.batch||part<=0||atSea(s)||dist(s.player,b)>3.5)return null;
-  const shore=s.region==='shoal';
-  if((b.x>110)!==shore)return null;
-  const box=s.buildings.find(o=>o.kind==='casier'&&(o.x>110)===shore&&
+  if(legacyBuildingShore(b)!==s.region)return null;
+  const box=s.buildings.find(o=>o.kind==='casier'&&legacyBuildingShore(o)===s.region&&
     o.crate&&o.crate.bois>=part&&dist(s.player,o)<=3.5&&dist(b,o)<=3.5);
   return box?{box,part}:null;
 }
