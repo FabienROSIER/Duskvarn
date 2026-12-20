@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.85 · Sous le vent du récif
+
+- En canot sous la pluie, les crêtes d’écume s’atténuent derrière le récif. L’eau indique où le relief coupe les embruns. Les bouées, les commandes, les distances et la protection réelle ne changent pas. Par temps sec, l’eau garde son apparence.
+
 ## 0.1.84 · Préparer le retour
 
 - Au départ du Rivage, le quai suggère un toit et un feu pour le retour, sans empêcher de partir. Si un vrai foyer abrité est directement accessible près du quai d’arrivée, le comparateur le signale. Les routes, les estimations de froid et la météo ne changent pas.
