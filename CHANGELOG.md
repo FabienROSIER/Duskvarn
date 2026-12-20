@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.70 · Le repli à couvert
+- Une fois sous roche, l’objectif reconnaît l’abri naturel. À la sortie, le conseil de repli revient. La première nuit et les alertes restent prioritaires.
+
 ## 0.1.69 · Reconnaître la réserve haute
 - Le basalte a sa propre silhouette autour du mât du Goulet, sans changer l’endroit où ramasser les pierres. Le modèle de secours reste disponible.
 
