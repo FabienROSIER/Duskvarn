@@ -129,6 +129,8 @@
 
 - Au Goulet, une réserve entamée à la main indique le nombre de pierres restantes seulement à portée. Le retour reste possible ; s’éloigner rétablit le cap de la cale et n’épuise pas le stock.
 
+- Récolte et reprise : le souffle vérifié correspond au coût réel de la coupe. Deux gestes tactiles rapprochés et la coupe à souffle exact ont été rejoués dans Chromium avec pause et rechargement ; le format de sauvegarde reste inchangé.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.

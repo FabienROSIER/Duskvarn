@@ -230,10 +230,11 @@ export function gather(s:State):Result{
   if(atSea(s))return refused('Il faut être à terre pour récolter.');
   const n=reach(s);
   if(!n)return refused('Approche une branche, un amas de pierre ou une touffe de fibres.');
-  if(s.player.stamina<4)return refused('Reprends ton souffle.');
+  const staminaCost=n.kind==='bois'&&s.axe?7:4;
+  if(s.player.stamina<staminaCost)return refused('Reprends ton souffle.');
   const amount=Math.min(n.left,n.kind==='bois'&&s.axe?3:n.kind==='pierre'&&s.atelier?.pic?3:1);
   if(s.bag[n.kind]+amount>MATERIAL_LIMIT)return refused('Le sac ne peut pas prendre cette récolte.');
-  s.player.stamina-=n.kind==='bois'&&s.axe?7:4;
+  s.player.stamina-=staminaCost;
   n.left-=amount;s.bag[n.kind]+=amount;
   return accepted('+'+amount+' '+names[n.kind]);
 }

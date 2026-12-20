@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.65 · Garder sa récolte
+- La hache vérifie le souffle nécessaire avant de couper. Le refus ne retire ni bois ni souffle ; une coupe réussie reste dans le carnet après rechargement.
+
 ## 0.1.64 · Reconnaître le foyer déjà sous la toile
 - En tendant la toile du refuge, le feu déjà protégé est confirmé. Sans foyer couvert, le conseil d’en poser un reste affiché.
 
