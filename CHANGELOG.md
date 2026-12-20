@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.49 · Les relais des deux rives
+- Après le premier débarquement, la carte de l’archipel indique quels foyers sont à l’abri et ce que contient chaque casier. Prépare le chargement avant d’embarquer : le stock se retire sur sa rive, sans transfert à distance.
+
 ## 0.1.48 · La carte des passes
 - À terre, la carte de l’archipel compare les deux routes : de quel côté passe le récif, combien de mètres et combien de chaleur la traversée devrait coûter. En mer, seul le tracé choisi et la prochaine balise restent visibles.
 
