@@ -4,6 +4,8 @@
 
 ## Fait et vérifié
 
+- Foyer : la pose nomme son état réel. Sous la pluie, le toit ou la roche protègent le feu ; la chaleur reste locale. Contrôles Chromium en portrait et paysage, au sec, sous la pluie, sous roche et dans les deux ordres de pose.
+
 - Passes du Goulet : comparatif à quai (distance et refroidissement estimé), conseil lié à la pluie, guidage en mer et retour sur la protection réelle du récif. Mesures sur trois graines : le large est environ 3,5 s plus rapide, le chenal préserve 6 à 9 points de chaleur sous la pluie.
 
 - Documentation : cadrage existant conservé ; protocole de validation et recherche sourcée ajoutés.

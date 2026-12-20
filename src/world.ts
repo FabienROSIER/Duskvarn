@@ -322,7 +322,9 @@ export function place(s:State,kind:Build,p:P,a:number,allowCrate=false):Result{
     s.cable=load?{phase:'reception',load}:{phase:'retour',elapsed:0,braked:false};
   }
   s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100),...(kind==='toit'?{roofPaid:true as const}:{})});discover(s);
-  return accepted(({casier:'Casier posé · Fabriquer → Camp pour ranger.',jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]+(fromCable?' Pierres prises dans le bac.':'')+(costText(fromCrate)?' Appoint pris dans le casier.':''));
+  const notice=kind==='feu'&&!hearthBurns(s,p)?'Foyer posé. Sous la pluie, abrite-le sous un toit.':
+    ({casier:'Casier posé · Fabriquer → Camp pour ranger.',jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind];
+  return accepted(notice+(fromCable?' Pierres prises dans le bac.':'')+(costText(fromCrate)?' Appoint pris dans le casier.':''));
 }
 // The sail itself is free; distinguish an existing fire sheltered by that roof from the next build.
 export function sailRoofPreparation(s:State){
@@ -353,15 +355,20 @@ export function useCargo(s:State):Result{
 }
 export const FIRE_COVER_RADIUS=2.65;
 export const REFUGE_FIRE_RADIUS=1.85, REFUGE_COVER_RADIUS=1.58;
+/** State of a particular hearth, irrespective of how far away the player stands.
+ * The refuge lies on the Rivage (x ≤ 74); the Goulet starts at x ≥ 118,
+ * beyond both the refuge protection radius and the player's heating radius. */
+export function hearthBurns(s:State,fire:P):boolean{
+  return !isWet(s.t)||dist(s.shelter,fire)<REFUGE_FIRE_RADIUS||
+    s.buildings.some(b=>b.kind==='toit'&&dist(b,fire)<FIRE_COVER_RADIUS);
+}
 function naturallyCoveredAtRefuge(s:State):boolean{
   return s.region==='home'&&dist(s.shelter,s.player)<REFUGE_COVER_RADIUS;
 }
 export function warmth(s:State){
   if(atSea(s))return {covered:false,fire:false};
-  const natural=s.region==='home';
   const covered=s.buildings.some(b=>b.kind==='toit'&&dist(b,s.player)<2.45)||naturallyCoveredAtRefuge(s);
-  const fire=s.buildings.some(b=>b.kind==='feu'&&dist(b,s.player)<5.4&&
-    (!isWet(s.t)||s.buildings.some(r=>r.kind==='toit'&&dist(b,r)<FIRE_COVER_RADIUS)||(natural&&dist(s.shelter,b)<REFUGE_FIRE_RADIUS)));
+  const fire=s.buildings.some(b=>b.kind==='feu'&&dist(b,s.player)<5.4&&hearthBurns(s,b));
   return {covered,fire};
 }
 function buildingFootprint(kind:Build){return kind==='mur'?WALL:furnitureBody(kind);}

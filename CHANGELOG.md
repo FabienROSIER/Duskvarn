@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.71 · Un foyer vraiment allumé
+- Sous la pluie, le jeu prévient quand le foyer posé doit être abrité. La notice, les flammes et la chaleur suivent la même règle, sans changer les coûts ni la portée du foyer.
+
 ## 0.1.70 · Le repli à couvert
 - Une fois sous roche, l’objectif reconnaît l’abri naturel. À la sortie, le conseil de repli revient. La première nuit et les alertes restent prioritaires.
 

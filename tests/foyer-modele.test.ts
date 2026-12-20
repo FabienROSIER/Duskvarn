@@ -72,3 +72,16 @@ test('la même base reçoit un feu sec, noyé puis protégé sans déplacer la c
   assert.equal(s.buildings.filter(b=>b.kind==='feu').length,1);
   assert.deepEqual(s.bag,{bois:5,pierre:5,fibre:1,baies:0});
 });
+
+test('un foyer peut être construit allumé au-delà de son rayon de chauffe',()=>{
+  const s=newWorld(233);
+  s.t=950;s.region='shoal';s.nav={version:1,dock:'shoal',mode:'moored'};
+  s.bag={bois:3,pierre:3,fibre:0,baies:0};
+  Object.assign(s.player,{x:147.10,z:3.972});
+  const result=place(s,'feu',{x:140,z:4},0);
+  assert.equal(result.ok,true);
+  assert.equal(result.why,'Le foyer est allumé.');
+  assert.equal(warmth(s).fire,false);
+  Object.assign(s.player,{x:142.40,z:3.972});
+  assert.equal(warmth(s).fire,true);
+});
