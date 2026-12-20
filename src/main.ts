@@ -837,6 +837,16 @@ function drawBook(){
     text.append(title,effect,price);
     card.append(engraving(r.id),text);
     const missing=parts.filter(({have,need})=>have<need);
+    if(r.id==='pic'&&why==='Matériaux manquants'&&missing.length===1&&missing[0].key==='planche'){
+      const handPlank=recipes.find(job=>job.id==='planche');
+      if(handPlank?.cost.bois&&!recipeState(s,handPlank).why){
+        const hint=document.createElement('p');
+        hint.id='pic-planche-source';
+        hint.textContent='Outils → '+handPlank.name+' · '+handPlank.cost.bois+' bois';
+        text.append(hint);
+        button.setAttribute('aria-describedby',hint.id);
+      }
+    }
     const first=crateResources.find(k=>missing.some(part=>part.key===k));
     if(why==='Matériaux manquants'&&box&&localStock&&first&&missing.every(({key,have,need})=>{
       const k=crateResources.find(k=>k===key);

@@ -2,6 +2,11 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Candidat privé · une planche sans attendre
+
+- À l’établi, l’aide du pic renvoie à la planche taillée uniquement quand la planche est le seul manque et peut être fabriquée à la main. Aucun clic, geste automatique ou nouveau coût ajouté.
+- Comparaison jeu : cueillir sert à un besoin immédiat, semer ou débiter sert à préparer la suite. La cape a pu être fabriquée avant la récolte du lin ; le pic n’a pas besoin de scierie. Ne pas modifier les durées sur la seule base d’un minuteur restant, ni prétendre avoir testé le repérage auprès de joueurs humains.
+
 ## Candidat privé · choisir son premier abri
 
 - Le cap reconnaît le foyer abrité réellement posé, conserve le geste sur la voile à portée et indique le besoin d’un feu sans confondre protection et chaleur. Avant la hache, l’aide pour trouver les matériaux reste prioritaire.
