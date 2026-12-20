@@ -152,8 +152,13 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
   const receiver={target:route.receiver,reach:CABLE_STATION_RANGE};
   if(!cable){
     // Leave the return objective intact if the player already harvested by hand.
-    return reserve.left===reserve.max?
-      {target:route.source,reach:CABLE_STATION_RANGE,label:'Réserve haute',objective:'Goulet noir · explore le plateau et la réserve'}:null;
+    if(reserve.left!==reserve.max)return null;
+    const plateau=s.shoal.plateau;
+    // The west landing leads onto the sheltered cut before the ramp east to the reserve.
+    // Once the reserve is known, do not insert this first-approach waypoint again.
+    const approachesFromWest=!s.shoalReserveSeen&&s.player.x<plateau.x-plateau.halfWidth;
+    return {target:approachesFromWest?plateau:route.source,reach:CABLE_STATION_RANGE,
+      label:approachesFromWest?'Plateau sous le vent':'Réserve haute',objective:'Goulet noir · explore le plateau et la réserve'};
   }
   if(cable.phase==='pret'&&reserve.left===reserve.max)
     return {...receiver,label:'Manivelle',objective:'Goulet noir · rejoins la manivelle à la cale'};
@@ -246,7 +251,24 @@ export function constructionFromCable(s:State,kind:Build,p:P):number{
   return Math.min(c.load,cost.pierre-s.bag.pierre);
 }
 
-export function canPlace(s:State,kind:Build,p:P,a=0):Result{
+function constructionPayment(s:State,kind:Build,p:P,allowCrate:boolean){
+  const fromCable=constructionFromCable(s,kind,p);
+  const fromBag={...costs[kind],pierre:costs[kind].pierre-fromCable};
+  const fromCrate=empty();
+  const shoal=s.region==='shoal';
+  const site=allowCrate&&(p.x>110)===shoal?s.buildings.find(b=>
+    b.kind==='casier'&&(b.x>110)===shoal&&b.crate&&dist(s.player,b)<=3.5&&dist(p,b)<=3.5):undefined;
+  if(site?.crate)for(const k of crateResources){
+    fromCrate[k]=Math.min(site.crate[k],Math.max(0,fromBag[k]-s.bag[k]));
+    fromBag[k]-=fromCrate[k];
+  }
+  return {fromCable,fromBag,fromCrate,site};
+}
+export function constructionCrateText(s:State,kind:Build,p:P){
+  return costText(constructionPayment(s,kind,p,true).fromCrate);
+}
+
+export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
   if(kind!=='jardin'&&kind!=='scierie'&&kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='toit'&&kind!=='casier')return refused('Ouvrage inconnu.');
   if(!Number.isFinite(p.x+p.z)||dist(s.player,p)>9)return refused('Terrain hors de portée');
@@ -273,21 +295,25 @@ export function canPlace(s:State,kind:Build,p:P,a=0):Result{
     if(landingFoot(s,dock)&&!landingFoot(s,dock,blocks))return refused('Laisse un passage libre à la cale.');
   }
   if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&dist(n,p)<1.17))return refused('Tronc sur l’emplacement');
-  const fromCable=constructionFromCable(s,kind,p);
-  if(resources.some(k=>s.bag[k]+(k==='pierre'?fromCable:0)<costs[kind][k]))return refused('Il faut '+costText(costs[kind]));
+  const {fromBag}=constructionPayment(s,kind,p,allowCrate);
+  if(resources.some(k=>s.bag[k]<fromBag[k]))return refused('Il faut '+costText(costs[kind]));
   return accepted('Emplacement valide');
 }
-export function place(s:State,kind:Build,p:P,a:number):Result{
+export function place(s:State,kind:Build,p:P,a:number,allowCrate=false):Result{
   if(!Number.isFinite(a))return refused('Orientation invalide.');
-  const ret=canPlace(s,kind,p,a);if(!ret.ok)return ret;
-  const fromCable=constructionFromCable(s,kind,p),c=s.cable;
-  if(!pay(s,{...costs[kind],pierre:costs[kind].pierre-fromCable}))return refused('Matériaux indisponibles.');
+  const ret=canPlace(s,kind,p,a,allowCrate);if(!ret.ok)return ret;
+  const {fromCable,fromBag,fromCrate,site}=constructionPayment(s,kind,p,allowCrate),c=s.cable;
+  if(!pay(s,fromBag))return refused('Matériaux indisponibles.');
+  if(site?.crate){
+    for(const k of crateResources)site.crate[k]-=fromCrate[k];
+    if(!crateTotal(site.crate))delete site.crate;
+  }
   if(fromCable&&c?.phase==='reception'){
     const load=c.load-fromCable;
     s.cable=load?{phase:'reception',load}:{phase:'retour',elapsed:0,braked:false};
   }
   s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100),...(kind==='toit'?{roofPaid:true as const}:{})});discover(s);
-  return accepted(({casier:'Casier posé · Fabriquer → Camp pour ranger.',jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]+(fromCable?' Pierres prises dans le bac.':''));
+  return accepted(({casier:'Casier posé · Fabriquer → Camp pour ranger.',jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',toit:'L’abri coupe la pluie.'})[kind]+(fromCable?' Pierres prises dans le bac.':'')+(costText(fromCrate)?' Appoint pris dans le casier.':''));
 }
 export function choose(s:State,c:'toit'|'treuil'):Result{
   if(atSea(s)||s.region!=='home'||(c!=='toit'&&c!=='treuil'))return refused('La voile reste au treuil du premier rivage.');
@@ -329,6 +355,24 @@ function insideSolid(s:State,p:P,r:number):boolean{
 function solidRadius(n:Node):number{
   return n.left>0&&n.max>=5?(n.kind==='pierre'?1.15:n.kind==='bois'?.64:0):0;
 }
+/** Give a cold survivor a local landmark, not a new task or an automatic trip. */
+export function shoalColdHalt(s:State,following=false):P|null{
+  if(s.region!=='shoal'||atSea(s)||(following?s.player.temp>=60:s.player.temp>35)||(!isWet(s.t)&&!isNight(s.t)))return null;
+  const current=warmth(s);
+  if(current.covered&&current.fire)return null;
+  const candidates=s.buildings.filter(b=>b.kind==='toit'&&b.x>110&&dist(b,s.player)<=28&&
+    s.buildings.some(f=>f.kind==='feu'&&dist(b,f)<FIRE_COVER_RADIUS))
+    .sort((a,b)=>dist(a,s.player)-dist(b,s.player));
+  for(const roof of candidates){
+    for(const [x,z] of [[0,0],[1.35,0],[-1.35,0],[0,1.35],[0,-1.35],[1.25,1.25],[-1.25,1.25],[1.25,-1.25],[-1.25,-1.25]]){
+      const p={x:roof.x+x,z:roof.z+z};
+      if(worldHeight(s.seed,p.x,p.z)<.36||insideSolid(s,p,PLAYER_CLEARANCE)||
+        nodesOn(s,'shoal').some(n=>dist(n,p)<solidRadius(n)))continue;
+      return p;
+    }
+  }
+  return null;
+}
 function terrainWalkable(s:State,from:P,p:P){
   const h=worldHeight(s.seed,p.x,p.z);
   if(h<.30||Math.abs(h-worldHeight(s.seed,from.x,from.z))>.13+dist(from,p)*.60)return false;
@@ -353,10 +397,32 @@ function landingFoot(s:State,dock:Dock,blocked?:(p:P)=>boolean):P|null{
 const sailingPorts=(s:State)=>terrainPorts(s.seed,dock=>!!landingFoot(s,dock));
 const nearCale=(s:State)=>dist(s.player,s.chart.docks[s.region].land)<=2.8;
 
+const chillAt=(s:State,p:P,weather:Weather)=>.2+waterExposure(s.chart,p,weather)*3.9;
+/** Indicative unbounded loss along the buoy line, holding the current weather and a steady oar. */
+export function passagePreview(s:State){
+  const weather=seaWeather(s.t);
+  const {home,shoal}=s.chart.docks;
+  const estimate=(passage:Passage)=>{
+    const points=[home.berth,...s.chart.routes[passage],shoal.berth];
+    let distance=0,cooling=0;
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],length=dist(a,b),samples=Math.max(1,Math.ceil(length/2));
+      distance+=length;
+      for(let j=0;j<samples;j++){
+        const f=(j+.5)/samples;
+        cooling+=chillAt(s,{x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f},weather)*length/(samples*4.45);
+      }
+    }
+    return {distance,cooling};
+  };
+  return {large:estimate('large'),chenal:estimate('chenal'),recommended:(isWet(s.t)?'chenal':'large') as Passage};
+}
+
 export function choosePassage(s:State,passage:Passage):Result{
   if(passage!=='large'&&passage!=='chenal')return refused('Passe inconnue.');
   if(!navigationUnlocked(s))return refused('Il faut une hache, avoir tenu jusqu’à l’aube et lu la stèle.');
-  if(!atSea(s)&&(!nearCale(s)||s.nav.mode!=='moored'||s.nav.dock!==s.region))return refused('Approche le canot à la cale.');
+  if(atSea(s))return refused('Choisis la passe à la cale. Suis les bouées à la rame.');
+  if(!nearCale(s)||s.nav.mode!=='moored'||s.nav.dock!==s.region)return refused('Approche le canot à la cale.');
   s.passage=passage;
   return accepted(passage==='large'?'Passe du large : plus courte, aux embruns.':'Chenal sous le vent : un détour à l’abri du récif.');
 }
@@ -561,7 +627,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
     const weather=seaWeather(s.t);
     s.nav=stepNavigation(s.chart,sailingPorts(s),s.nav,dt,helm??{steer:0,throttle:0},weather);
     syncBoatPlayer(s);
-    const cold=.2+waterExposure(s.chart,s.player,weather)*3.9;
+    const cold=chillAt(s,s.player,weather);
     // Sea chill matters on landing; it never sinks the only way back or heals a cold player.
     s.player.temp=Math.max(Math.min(s.player.temp,18),s.player.temp-dt*cold);
     return;

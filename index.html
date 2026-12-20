@@ -83,10 +83,15 @@
   <button class="voyage-bar voyage-compact glass" id="voyage-expand" type="button" aria-controls="voyage-bar" aria-expanded="false" hidden>Passe de retour</button>
   <div class="voyage-bar glass" id="voyage-bar" hidden>
     <p id="voyage-info"></p>
-    <div role="group" aria-label="Passage maritime">
-      <button id="sail-wide" type="button" aria-pressed="true" title="Plus court, exposé aux embruns">Large</button>
-      <button id="sail-lee" type="button" aria-pressed="false" title="Détour protégé derrière le récif">Chenal</button>
+    <div id="route-picks" role="group" aria-label="Passage maritime" aria-describedby="voyage-estimate">
+      <button id="sail-wide" type="button" aria-label="Large" aria-pressed="true" aria-describedby="sail-wide-why sail-wide-cold">
+        <strong>Large</strong><span id="sail-wide-why">Plus court</span><span id="sail-wide-cold"></span>
+      </button>
+      <button id="sail-lee" type="button" aria-label="Chenal" aria-pressed="false" aria-describedby="sail-lee-why sail-lee-cold">
+        <strong>Chenal</strong><span id="sail-lee-why">Moins de froid</span><span id="sail-lee-cold"></span>
+      </button>
     </div>
+    <p id="voyage-estimate">Chaleur perdue (points), à allure régulière par ce temps.</p>
   </div>
   <div class="messages">
     <p id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -233,7 +238,7 @@
       <p id="build-help" class="build-help" aria-live="polite" aria-atomic="true"><strong id="build-help-name"></strong> <span id="build-help-text"></span></p>
     </div>
     <p id="build-placement-status" class="build-placement-status"></p>
-    <div class="placement"><button id="snap" hidden>Joindre</button><button id="rotate" type="button">Pivoter <kbd aria-hidden="true">R</kbd></button><button id="place" class="primary" type="button" aria-describedby="build-placement-status">Poser ici</button></div>
+    <div class="placement"><button id="snap" hidden>Joindre</button><button id="rotate" type="button">Pivoter <kbd aria-hidden="true">R</kbd></button><button id="use-build-crate" type="button" aria-pressed="false" aria-describedby="build-placement-status" hidden>Utiliser le casier</button><button id="place" class="primary" type="button" aria-describedby="build-placement-status">Poser ici</button></div>
   </section>
 
   <section id="intro" class="veil intro-veil" aria-label="Écran titre">

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   act, atSea, attack, boatPose, canPlace, choosePassage, craft, discover, dist, gather,
-  heightAt, islandHeight, islandToLocal, islandToWorld, navigationUnlocked, newWorld, place,
+  heightAt, islandHeight, islandToLocal, islandToWorld, navigationUnlocked, newWorld, passagePreview, place,
   restore, serialize, step, warmth, worldHeight, type P, type State,
 } from '../src/world.ts';
 
@@ -195,6 +195,28 @@ test('à graine et météo identiques : le large est plus court, le chenal refro
   const large = travel('large'), lee = travel('chenal');
   assert.ok(large.time + 0.8 < lee.time, `le détour doit prendre du temps : ${large.time} / ${lee.time}`);
   assert.ok(large.cold > lee.cold + 1.5, `le chenal doit protéger du froid : ${large.cold} / ${lee.cold}`);
+});
+
+
+test('le choix au quai prévient d’une perte estimée qui correspond aux deux traversées réelles',()=>{
+  for(const seed of [0,42,317])for(const t of [1010,1550]){
+    const s=ready(seed);s.t=t;
+    const hint=passagePreview(s);
+    assert.equal(hint.recommended,t===1010?'large':'chenal');
+    assert.ok(hint.large.distance<hint.chenal.distance);
+    assert.ok(hint.large.cooling>hint.chenal.cooling);
+    for(const passage of ['large','chenal'] as const){
+      const trip=structuredClone(s);
+      assert.ok(choosePassage(trip,passage).ok);
+      action(trip);
+      assert.ok(!choosePassage(trip,passage==='large'?'chenal':'large').ok);
+      assert.equal(trip.passage,passage);
+      const arrived=drive(trip,[...trip.chart.routes[passage],trip.chart.docks.shoal.berth],true);
+      assert.equal(arrived.passage,passage);
+      const lost=s.player.temp-arrived.player.temp;
+      assert.ok(Math.abs(hint[passage].cooling-lost)<8,JSON.stringify({seed,t,passage,estimate:hint[passage].cooling,lost}));
+    }
+  }
 });
 
 test('un slot voyage corrompu ne déplace ni le joueur ni le canot sur un sol impossible', () => {

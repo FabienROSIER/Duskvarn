@@ -16,7 +16,12 @@ test('le camp du quai permet d’attendre la pluie puis de choisir le large sans
     await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
     await p.goto(baseURL!);await p.locator('#continue').tap();
     const weather=p.locator('#voyage-info'),wait=p.locator('#watch');
-    await expect(weather).toHaveText('Pluie forte · le chenal coupe les embruns.');
+    await expect(weather).toHaveText('Pluie forte · chenal conseillé');
+    await expect(p.locator('#sail-wide')).toContainText('Plus court');
+    await expect(p.locator('#sail-lee')).toContainText('Moins de froid');
+    await expect(p.locator('#voyage-estimate')).toContainText('Chaleur perdue');
+    const expectedLoss=async(selector:string)=>Number((await p.locator(selector).textContent())?.match(/−(\d+)/)?.[1]);
+    expect(await expectedLoss('#sail-wide-cold')).toBeGreaterThan(await expectedLoss('#sail-lee-cold')+3);
     await expect(wait).toHaveAccessibleName('Attendre la fin de la pluie');
     await expect(p.locator('#sail-lee')).toBeInViewport({ratio:1});
     await p.locator('#sail-lee').tap();
@@ -24,7 +29,7 @@ test('le camp du quai permet d’attendre la pluie puis de choisir le large sans
     await p.screenshot({path:info.outputPath('pluie-au-quai.png')});
     await wait.tap();await expect(wait).toHaveAttribute('aria-pressed','true');
     await expect(p.locator('#notice')).toHaveText('La pluie s’arrête.',{timeout:19000});
-    await expect(weather).toHaveText('Sans pluie · le large est plus court.');
+    await expect(weather).toHaveText('Sans pluie · large conseillé');
     const saved=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
     const after=await saved();
     expect(isWet(after.t)).toBe(false);expect(after.nav.mode).toBe('moored');expect(after.passage).toBe('chenal');
@@ -33,6 +38,9 @@ test('le camp du quai permet d’attendre la pluie puis de choisir le large sans
     await p.screenshot({path:info.outputPath('depart-apres-pluie.png')});
     await p.locator('#gather').tap();
     const sailed=await saved();expect(sailed.nav.mode).toBe('sailing');expect(sailed.passage).toBe('large');
+    await expect(p.locator('#sail-lee')).toBeHidden();
+    await expect(weather).toContainText('Large');
+    await expect(p.locator('#hint')).toContainText('Bouées claires');
     expect(errors).toEqual([]);
   }finally{await c.close();}
 });

@@ -200,20 +200,24 @@ export function tryDock(map: NavigationMap, ports: NavigationPorts, state: Navig
   return { ok: true, dock, state: { version: NAVIGATION_VERSION, mode: 'moored', dock: island } };
 }
 
+/** Local wind shadow of the reef; zero on the exposed side, regardless of selected buoys. */
+export function reefShelter(map:NavigationMap,point:NavPoint):number{
+  if(!finitePoint(point))return 0;
+  const delta = relative(point, map.reef.center);
+  const along = Math.abs(dot(delta, map.forward));
+  const cross = dot(delta, map.side);
+  const lengthShadow = 1 - smooth((along - map.reef.alongRadius) / 22);
+  const widthShadow = smooth((cross - map.reef.acrossRadius + 2.2) / 4.5)
+    * (1 - smooth((cross - map.reef.acrossRadius - 10) / 12));
+  return lengthShadow * widthShadow;
+}
+
 /** Spray in [0,1], sampled where the hull actually sails. Wind blows toward map.side. */
 export function waterExposure(map: NavigationMap, point: NavPoint, weather: Weather): number {
   const squall = 0.82 * clamp(weather.storm, 0, 1) + 0.18 * clamp(weather.wind, 0, 1);
   if (squall === 0 || !finitePoint(point)) return 0;
-  const delta = relative(point, map.reef.center);
-  const along = Math.abs(dot(delta, map.forward));
-  const cross = dot(delta, map.side);
   const nearest = Math.min(distance(point, map.docks.home.berth), distance(point, map.docks.shoal.berth));
-  const sea = smooth(nearest / 13);
-  const lengthShadow = 1 - smooth((along - map.reef.alongRadius) / 22);
-  const widthShadow = smooth((cross - map.reef.acrossRadius + 2.2) / 4.5)
-    * (1 - smooth((cross - map.reef.acrossRadius - 10) / 12));
-  const behind = lengthShadow * widthShadow;
-  return squall * sea * (1 - 0.91 * behind);
+  return squall * smooth(nearest / 13) * (1 - 0.91 * reefShelter(map,point));
 }
 
 export function stepNavigation(

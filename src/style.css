@@ -101,6 +101,7 @@ h1, h2, .choice strong { font-family: Georgia, "Times New Roman", serif; font-we
 }
 .build-placement-status[data-valid=true] { color: #d3ebcc; }
 .placement button { flex: 1 }
+#use-build-crate[aria-pressed=true] { border-color: #e4b85c; background: #485e50; color: #fff3cc }
 body:has(#build-panel:not([hidden])) #tools .action { visibility: hidden }
 body:has(#build-panel:not([hidden])) .messages { bottom: calc(var(--edge-bottom) + 170px) }
 .veil { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); background: #1125298c }
@@ -330,3 +331,12 @@ body.aboard .field-tools{display:flex;width:auto}body.aboard .field-tools :is(#a
  body:has(#build-panel:not([hidden])) .messages {bottom:max(calc(var(--edge-bottom) + 243px),52dvh)}
  body:has(#build-panel:not([hidden])) .cameras {display:none}
 }
+
+/* Comparer deux vraies routes sans ouvrir le carnet de mer. */
+#voyage-bar {width:min(219px,56vw);text-align:left}
+body.aboard #voyage-bar {width:min(190px,52vw)}
+#voyage-info {font-weight:700}
+#route-picks button {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;min-height:53px;line-height:1.13}
+#route-picks button span {font-size:.67rem}
+#route-picks button span:last-child {font-variant-numeric:tabular-nums}
+#voyage-estimate {font-size:.65rem;line-height:1.16;margin:4px 2px 0}

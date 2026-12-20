@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {gather,newWorld,objective,step,useCable,worldCableGuidance,worldCableRoute,worldCableStatus} from '../src/world.ts';
+import {discover,gather,newWorld,objective,step,useCable,worldCableGuidance,worldCableRoute,worldCableStatus} from '../src/world.ts';
 
 function onShoal(){
   const s=newWorld(42);
@@ -12,6 +12,9 @@ function onShoal(){
 
 test('le cap du Goulet n’invite à rentrer qu’une fois la charge récupérée',()=>{
   const s=onShoal(),route=worldCableRoute(s);
+  assert.equal(worldCableGuidance(s)?.label,'Plateau sous le vent');
+  assert.deepEqual(worldCableGuidance(s)?.target,s.shoal.plateau);
+  Object.assign(s.player,s.shoal.plateau);
   assert.deepEqual(worldCableGuidance(s)?.target,route.source);
   Object.assign(s.player,route.source);
   assert.equal(useCable(s,{kind:'rig'}).ok,true);
@@ -45,4 +48,23 @@ test('la récolte à la main ne rend pas le câble obligatoire',()=>{
   assert.equal(s.cable,undefined);
   assert.equal(worldCableGuidance(s),null);
   assert.match(objective(s),/rentrer/i);
+});
+
+test('le plateau indique un premier chemin de terre bien orienté sur 32 graines, sans détour après découverte',()=>{
+  for(let seed=0;seed<32;seed++){
+    const s=newWorld(seed);
+    s.axe=s.dawn=s.visits.ruins=s.shoalVisited=true;s.t=1030;s.region='shoal';s.nav={mode:'moored',version:1,dock:'shoal'};
+    const land=s.chart.docks.shoal.land,plateau=s.shoal.plateau;
+    Object.assign(s.player,land);
+    assert.equal(worldCableGuidance(s)?.label,'Plateau sous le vent');
+    const dx=plateau.x-land.x,dz=plateau.z-land.z,r=Math.hypot(dx,dz);
+    for(let i=0;i<280&&worldCableGuidance(s)?.label==='Plateau sous le vent';i++)step(s,1/60,{x:dx/r,z:dz/r});
+    assert.equal(worldCableGuidance(s)?.label,'Réserve haute','graine '+seed);
+    assert.equal(s.shoalReserveSeen,undefined);
+    Object.assign(s.player,s.shoal.reserve);discover(s);
+    assert.equal(s.shoalReserveSeen,true);
+    Object.assign(s.player,land);
+    assert.equal(worldCableGuidance(s)?.label,'Réserve haute');
+    assert.equal(s.shoal.reserve.left,4);
+  }
 });

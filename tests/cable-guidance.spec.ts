@@ -1,7 +1,7 @@
 import {expect,test} from '@playwright/test';
 import {newWorld,serialize,useCable,worldCableRoute} from '../src/world.ts';
 
-test('le portrait guide vers la réserve haute dès le débarquement',async({browser})=>{
+test('le portrait guide du ponton au plateau puis à la réserve sans dévoiler la carte',async({browser},info)=>{
   const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
   try {
     const p=await c.newPage(),s=newWorld(42);
@@ -11,9 +11,26 @@ test('le portrait guide vers la réserve haute dès le débarquement',async({bro
     await p.addInitScript(raw=>{if(!localStorage.getItem('duskvarn-v1-1'))localStorage.setItem('duskvarn-v1-1',raw);},serialize(s));
     await p.goto('/');await p.locator('#continue').tap();
     const hint=p.locator('#hint');
-    await expect(hint).toContainText('Réserve haute · 36 m');
+    await expect(hint).toContainText(/Plateau sous le vent · [0-9]+ m/);
     await expect(hint.locator('svg')).toHaveCount(1);
     await expect(hint).not.toContainText('Rembarquer');
+    await p.locator('#map-open').tap();
+    await expect(p.locator('#map-legend')).not.toContainText('Réserve de basalte');
+    await p.locator('#map-close').tap();
+    await p.screenshot({path:info.outputPath('01-ponton-cap-au-plateau.png')});
+    const box=(await p.locator('#joystick').boundingBox())!,x=box.x+box.width/2,y=box.y+box.height/2;
+    const touch=await c.newCDPSession(p);
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
+    await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+Math.min(31,box.width*.36),y,id:1}]});
+    try{
+      await expect(hint).toContainText('Réserve haute',{timeout:14000});
+      await p.screenshot({path:info.outputPath('02-plateau-cap-a-la-reserve.png')});
+      await expect(hint).toContainText('Réserve haute · à portée',{timeout:22000});
+    }finally{await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+    await p.locator('#map-open').tap();
+    await expect(p.locator('#map-legend')).toContainText('Réserve de basalte');
+    await expect(p.locator('#inventory')).toContainText('Pierre 0');
+
   } finally {await c.close();}
 });
 

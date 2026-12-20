@@ -4,6 +4,8 @@
 
 ## Fait et vérifié
 
+- Passes du Goulet : comparatif à quai (distance et refroidissement estimé), conseil lié à la pluie, guidage en mer et retour sur la protection réelle du récif. Mesures sur trois graines : le large est environ 3,5 s plus rapide, le chenal préserve 6 à 9 points de chaleur sous la pluie.
+
 - Documentation : cadrage existant conservé ; protocole de validation et recherche sourcée ajoutés.
 - Premier lot : 15 tests de simulation réussis, dont 32 graines, boucle récolte–hache–abri à pied, obstacle de face et à 45°, protection de la paroi contre la charge, sauvegarde et première aube. Les cinq parcours Chromium du premier lot sont passés localement et dans la CI de la PR #1.
 - Carte du rivage : position, profil réel de l’île et notes sur les lieux repérés. Les repères connus survivent à la reprise des sauvegardes. Essais de simulation et parcours Chromium documentés dans le prochain lot.
@@ -84,6 +86,12 @@
 - Au Goulet, une pose à la réception peut prendre les pierres manquantes directement dans le bac arrivé. Le carnet annonce la part dans l’aperçu ; annuler ne coûte rien. Le reliquat reste disponible au quai. La sélection de traversée s’efface pendant la pose puis retrouve son état sans changer la passe.
 
 - Casier de repli : un coffre par rive, 12 unités de bois, pierre et fibre. Les réserves restent sur place et survivent à la perte partielle du sac. Pose, secours en cas de GLB indisponible, dépôt, restauration et retrait testés dans Chromium tactile émulé. Branche de développement, non publiée.
+
+- Repli au Goulet : quand le froid menace, le cap secondaire indique une halte sous toit réellement construite et proche, puis reprend l’indication d’exploration une fois à couvert près du feu. Lot de développement, non publié.
+
+- Appoint en construction : à portée d’un casier, la pose peut prendre les matériaux manquants si le joueur active « Utiliser le casier ». L’aperçu indique ce qui sera prélevé, sans dépense à l’annulation ni retrait du reliquat. Branche de développement, non publiée.
+
+- Du ponton au basalte : le premier cap suit le plateau réellement abrité, puis la réserve haute. Le carnet n’inscrit la réserve qu’une fois approchée ; les manœuvres du câble restent facultatives. Branche de développement, non publiée.
 
 ## À améliorer
 
