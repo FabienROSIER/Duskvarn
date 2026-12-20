@@ -21,11 +21,18 @@ export function download(raw:string,name:string){
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 
-export function setupCarnets(resume:(id:string,s:State)=>void,removed:(id:string)=>void){
+export type CarnetImport={id:string}|{error:string};
+export function setupCarnets(
+  resume:(id:string,s:State)=>void,removed:(id:string)=>void,
+  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>
+){
   const dialog=document.querySelector<HTMLDialogElement>('#carnets')!;
   const list=document.getElementById('carnet-list')!;
   const message=document.getElementById('carnet-message')!;
   const manage=document.getElementById('manage-saves')!;
+  const input=document.querySelector<HTMLInputElement>('#carnet-import')!;
+  const fileButton=input.closest('label')!;
+  let importAttempt=0;
   function button(label:string,action:()=>void){
     const b=document.createElement('button');
     b.type='button';
@@ -36,6 +43,7 @@ export function setupCarnets(resume:(id:string,s:State)=>void,removed:(id:string
   function render(text:string){
     list.replaceChildren();
     message.textContent=text;
+    fileButton.hidden=false;
     for(const id of ids){
       const row=document.createElement('section');
       list.append(row);
@@ -62,6 +70,8 @@ export function setupCarnets(resume:(id:string,s:State)=>void,removed:(id:string
       }));
       actions.append(button('Exporter',()=>download(raw&&restore(raw)?raw:backup??raw!,'duskvarn-carnet-'+id)));
       const erase=button('Supprimer',()=>{
+        importAttempt++;
+        fileButton.hidden=true;
         list.replaceChildren();
         message.textContent='Supprimer définitivement le carnet '+id+(state?' (graine '+state.seed+')':'')+' et sa copie de secours sur cet appareil ?';
         const cancel=button('Annuler',()=>{render('Aucun carnet supprimé.');list.querySelector('button')?.focus();});
@@ -91,10 +101,21 @@ export function setupCarnets(resume:(id:string,s:State)=>void,removed:(id:string
     }
   }
   function open(full=false){
-    try{render(full?'Les trois carnets sont occupés. Supprime un carnet pour libérer une place.':'Tu peux exporter une partie avant de la supprimer.');}
+    importAttempt++;
+    try{render(full?'Les trois carnets sont occupés. Supprime un carnet pour libérer une place.':'Importe un fichier dans un carnet libre ou reprends une partie enregistrée.');}
     catch{message.textContent='Stockage local inaccessible.';}
     dialog.showModal();
   }
+  input.addEventListener('change',async()=>{
+    const file=input.files?.[0];input.value='';
+    if(!file)return;
+    const attempt=++importAttempt;
+    const stillOpen=()=>dialog.open&&!fileButton.hidden&&attempt===importAttempt;
+    const result=await importFile(file,stillOpen);
+    if(!result||!stillOpen())return;
+    if('error' in result)message.textContent=result.error;
+    else render('Partie importée dans le carnet '+result.id+'. Sélectionne Reprendre pour l’ouvrir.');
+  });
   manage.onclick=()=>open();
   document.getElementById('close-carnets')!.onclick=()=>dialog.close();
   return open;

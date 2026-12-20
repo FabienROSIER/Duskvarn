@@ -1,6 +1,8 @@
 import {expect,test} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
-import {newWorld,serialize} from '../src/world.ts';
+import {newWorld,restore,serialize} from '../src/world.ts';
+
+import {waitInPlace} from './stationary-clock.ts';
 
 test('repli post-treuil à pied : retour du cap dehors et priorité à la première nuit',async({browser},info)=>{
   test.setTimeout(75_000);
@@ -38,8 +40,27 @@ test('repli post-treuil à pied : retour du cap dehors et priorité à la premi�
     await expect(cap).toContainText('Tiens jusqu’à l’aube');
     await screen('02-priorite-nuit');
     // Apparition et attaque du monde, sans ajouter le Fend-Sel au carnet.
-    await p.clock.runFor(13200);
-    await expect(p.locator('#notice')).toContainText('Le Fend-Sel se montre.');
+    const snapshot=async()=>restore(await p.evaluate(k=>{
+      // Take the game's own save at the checkpoint without modifying its state.
+      window.dispatchEvent(new Event('pagehide'));
+      return localStorage.getItem(k)!;
+    },key))!;
+    const before=await snapshot(),started=performance.now();
+    expect(before.enemy).toBeNull();
+    expect(before.enemySeen).toBe(false);
+    await test.step('attente immobile jusqu’à l’apparition réelle',async()=>{
+      await waitInPlace(p,13200);
+      await expect(p.locator('#notice')).toContainText('Le Fend-Sel se montre.');
+    });
+    const appeared=await snapshot();
+    expect(appeared.enemySeen).toBe(true);
+    expect(appeared.enemy).not.toBeNull();
+    expect(appeared.t).toBeGreaterThanOrEqual(707);
+    expect(appeared.t-before.t).toBeGreaterThan(13.13);
+    expect(appeared.t-before.t).toBeLessThan(13.24);
+    await info.attach('tempo-refuge',{body:JSON.stringify({seed:s.seed,initial:s.t,before:before.t,
+      appeared:appeared.t,waitingWallMs:Math.round(performance.now()-started)}),contentType:'application/json'});
+    // waitInPlace restores the original RAF, including any pending next frame.
     await touch('#joystick',29,600);
     const hint=p.locator('#hint');
     for(let i=0;i<38&&!/Fend-Sel en attaque/.test(await hint.innerText());i++)await p.clock.runFor(280);

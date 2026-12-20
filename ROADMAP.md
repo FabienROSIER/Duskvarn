@@ -4,6 +4,14 @@
 
 ## Fait et vérifié
 
+- Avant le choix de la toile : pendant le premier orage, une indication de repli ne contredit plus le cap du treuil. Même point joué au sec et sous la pluie, découverte réelle du refuge, retour du cap à la sortie après réchauffement et toit déjà engagé vérifiés en Chromium tactile. Aucune destination nouvelle ni aucun coût ajouté.
+
+- Pic : silhouette et atlas originaux Blender, 584 triangles, 46 Ko. Le geste et le mot « Miner » distinguent le travail au pic du ramassage. Captures Chromium de jour et de nuit, mouvement réduit et modèle indisponible ; cadence, stock et sauvegardes inchangés.
+
+- Trois carnets indépendants : un vrai export avancé du Goulet est importable dès l’accueil d’un navigateur vierge, dans un emplacement libre. Reprise, format rejeté, annulation et refus d’écriture contrôlés en Chromium tactile portrait et paysage ; à capacité pleine, les carnets existants, y compris un carnet illisible et un carnet au seul secours, sont restés intacts.
+
+- Foyer : la pose nomme son état réel. Sous la pluie, le toit ou la roche protègent le feu ; la chaleur reste locale. Contrôles Chromium en portrait et paysage, au sec, sous la pluie, sous roche et dans les deux ordres de pose.
+
 - Passes du Goulet : comparatif à quai (distance et refroidissement estimé), conseil lié à la pluie, guidage en mer et retour sur la protection réelle du récif. Mesures sur trois graines : le large est environ 3,5 s plus rapide, le chenal préserve 6 à 9 points de chaleur sous la pluie.
 
 - Documentation : cadrage existant conservé ; protocole de validation et recherche sourcée ajoutés.

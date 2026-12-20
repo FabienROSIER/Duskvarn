@@ -4,10 +4,11 @@ import type {ActionPose} from "./hero-action.ts";
 import {createHeroGait,solveTwoSegments, type GaitRoot, type LegRig} from './hero-gait.ts';
 import {inspectHeroRig} from './heros-rig.ts';
 import {aimLimb} from './heros-pose.ts';
+import {releaseStaticModel} from './detruire-maillage.ts';
 
 export type HeroFrame=GaitRoot&{
   dt:number;speed:number;reduced:boolean;armed:boolean;elapsed:number;
-  seat?:Object3D; oars?:readonly Object3D[]; stroke?:number; action?:ActionPose;
+  equippedPic?:boolean;seat?:Object3D; oars?:readonly Object3D[]; stroke?:number; action?:ActionPose;
 };
 const w=(ob:Object3D)=>ob.getWorldPosition(new Vector3());
 const spinX=new Vector3(1,0,0),spinY=new Vector3(0,1,0),spinZ=new Vector3(0,0,1);
@@ -81,11 +82,25 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
     axe.remove(fallback);
     axe.add(model);
   }
-  function disposeAxe(){
+  function disposeTools(){
     disposed=true;
     if(blade){axe.clear();release(blade);}
+    if(picModel){pic.clear();releaseStaticModel(picModel);picModel=undefined;}
   }
-  markers.Grip_R.add(axe);
+  const pic=new Object3D();
+  pic.visible=false;
+  let picModel:Object3D|undefined;
+  let picRequested=false,picLoading=false;
+  async function loadPic(){
+    const url=new URL('./assets/pic-carrier.glb',import.meta.url);
+    const model=(await new GLTFLoader().loadAsync(url.href)).scene;
+    const mesh=model.getObjectByName('PicCarrier');
+    if(disposed||!(mesh instanceof Mesh)||!(mesh.material instanceof MeshStandardMaterial)||!mesh.material.map){
+      releaseStaticModel(model);return;
+    }
+    picModel=model;pic.add(model);
+  }
+  markers.Grip_R.add(axe,pic);
   const target=new Vector3(),seatFoot=new Vector3(),seatKnee=new Vector3();
   const feet=[bones.Foot_L,bones.Foot_R] as const;
   function footWorld(i:number,qWorld:Quaternion){
@@ -122,6 +137,12 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
     axe.quaternion.setFromAxisAngle(gripAxis,act?.grip??0);
     equipped=f.armed;
     axe.visible=f.armed&&!f.seat&&(!act||act.showAxe);
+    pic.visible=!!(picModel&&f.equippedPic&&!f.seat&&act?.kind==='mine');
+    pic.quaternion.setFromAxisAngle(gripAxis,act?.kind==='mine'?act.grip:0);
+    if(f.equippedPic&&!f.seat&&!picRequested&&!disposed){
+      picRequested=picLoading=true;
+      void loadPic().catch(()=>{/* Le ramassage d'origine reste disponible. */}).finally(()=>{picLoading=false;});
+    }
     if(f.armed&&!requested){
       requested=true;
       loading=true;
@@ -173,7 +194,7 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
       // Fold the wide bind pose inward, then swing from the shoulder.
       // Keep the tool clear of the hip and let its weight shorten the arc.
       for(const side of [1,-1]){
-        const left=side===1, tool=!left&&axe.visible;
+        const left=side===1, tool=!left&&(axe.visible||pic.visible);
         const drive=side*swing;
         const reach=tool ? .34 : .53+.12*run;
         const bend=.18+.24*blend+.37*run+.24*drive+(tool ? .17 : 0);
@@ -197,7 +218,8 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
       footWorld(i,goalQ.copy(sceneQ).multiply(q.setFromAxisAngle(spinX,roll)).multiply(footPose[i]));
     }
   }
-  return {scene,update,disposeAxe,retryAxe(){if(!blade&&!loading)requested=false;},get axeMode(){
+  return {scene,update,disposeTools,retryAxe(){if(!blade&&!loading)requested=false;},
+    retryPic(){if(!picModel&&!picLoading)picRequested=false;},get hasPic(){return !!picModel;},get picVisible(){return pic.visible;},get axeMode(){
     return !equipped?'none':blade?'blender':'secours';
   },triangles:rig.triangles};
 }

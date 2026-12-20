@@ -1,6 +1,6 @@
 import {emptySlot,slotBytes,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
 import {reefShelter} from './navigation.ts';
-import {download,gameTime,ids,saveKey,setupCarnets} from './carnets-accueil.ts';
+import {download,gameTime,ids,saveKey,setupCarnets,type CarnetImport} from './carnets-accueil.ts';
 import './style.css';
 import './marine.css';
 import './hud.css';
@@ -182,8 +182,30 @@ function occupied(id:string){
 function showSave(){
   const best=getSave()?slot:ids.find(id=>getSave(id));
   $('continue').hidden=!best;
-  $('manage-saves').hidden=!ids.some(occupied);
+  intro.classList.toggle('has-carnets',ids.some(occupied));
   if(best){slot=best;slots.value=best;}
+}
+async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promise<CarnetImport|null>{
+  if(file.size>170_000)return {error:'Sauvegarde trop volumineuse.'};
+  const next=restore(await file.text().catch(()=>''));
+  if(!stillOpen())return null;
+  if(!next)return {error:'Sauvegarde invalide ou incompatible.'};
+  const free=ids.find(id=>!occupied(id));
+  if(!free)return {error:'Aucun emplacement libre ; aucun carnet n’a été écrasé.'};
+  if(reprise&&!canLeaveSlot())return null;
+  let raw:string;
+  try{
+    raw=serialize(next);
+    // Let the same writer confirm both copies are empty. Do not select or
+    // resume this adventure before the imported snapshot really exists.
+    if(!slotWriter(storageKey(free),emptySlot()).write(localStorage,raw,value=>!!restore(value)))
+      return {error:'Ce carnet a changé. Aucun carnet n’a été écrasé.'};
+  }catch{return {error:'Impossible d’enregistrer ce carnet. Vérifie le stockage du navigateur.'};}
+  if(reprise){
+    slot=slots.value=free;
+    begin(next,{raw,backup:null});
+  }else showSave();
+  return {id:free};
 }
 const openCarnets=setupCarnets(id=>{
   const entry=getEntry(id);if(!entry){showSave();return;}
@@ -194,7 +216,7 @@ const openCarnets=setupCarnets(id=>{
   showSave();
   feedback('Carnet '+id+' supprimé. Tu peux lancer une nouvelle partie.');
   $('start').focus();
-});
+},importCarnet);
 window.addEventListener('storage',e=>{
   if(!intro.hidden){showSave();return;}
   if(started&&(e.key===null||e.key===storageKey()||e.key===storageKey()+'-backup')){
@@ -240,7 +262,7 @@ function action(){
     choices.hidden=false;lockControls();choices.querySelector('button')?.focus();return;
   }
   if(r.ok&&!sailed&&!atSea(s)){
-    if(node&&node.left!==stock)scene.gesture(s,harvestGesture(node,s.axe),node,node.id);
+    if(node&&node.left!==stock)scene.gesture(s,harvestGesture(node,s.axe,s.atelier?.pic),node,node.id);
     else if(cargo!==s.cargo)scene.gesture(s,'pickup',s.rack);
     else scene.gesture(s,'use',s.ruins);
   }
@@ -427,6 +449,8 @@ function hud(){
     }
   }
   if(fireDetersEnemy)description='Le feu tient le Fend-Sel à distance.';
+  // During the first storm, a cold survivor looking for cover must not be sent back to the exposed winch.
+  const firstStormRetreat=!s.dawn&&s.region==='home'&&!voyage.atSea&&isWet(s.t)&&!cover.covered&&s.player.temp<=35;
   const cableGuide=mode?null:worldCableGuidance(s);
   if(localCargo)description=openCargoLabel;
   else if(cableGuide)direct(cableGuide.target,cableGuide.label+' · ',cableGuide.reach);
@@ -446,7 +470,7 @@ function hud(){
     }
   }else if(s.dawn&&!s.visits.ruins&&!mode&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
   // Pendant la première nuit, le cap principal est de tenir, pas de quitter le feu pour le treuil.
-  else if(s.axe&&!s.choice&&!mode&&(s.dawn||!isNight(s.t))&&dist(s.rack,s.player)>4.4)
+  else if(s.axe&&!s.choice&&!mode&&!firstStormRetreat&&(s.dawn||!isNight(s.t))&&dist(s.rack,s.player)>4.4)
     direct(s.rack,description+' · Treuil : ',4.4);
   else if(!mode&&!s.dawn&&s.region==='home'&&s.choice==='toit'&&dist(s.shelter,s.player)>2.45&&
     !s.buildings.some(b=>b.kind==='feu'))direct(s.shelter,'Ton toit est prêt · ',2.45);
@@ -819,13 +843,12 @@ $('export').addEventListener('click',()=>{
 });
 $<HTMLInputElement>('import').addEventListener('change',async e=>{
   const input=e.currentTarget as HTMLInputElement,f=input.files?.[0];input.value='';
-  if(!f||f.size>170_000){feedback('Sauvegarde absente ou trop volumineuse.',false);return;}
-  const next=restore(await f.text().catch(()=>''));
-  if(!next){feedback('Sauvegarde invalide ou incompatible.',false);return;}
-  const free=ids.find(id=>!occupied(id));
-  if(!free){feedback('Aucun emplacement libre ; ta partie actuelle n’a pas été écrasée.',false);return;}
-  if(!canLeaveSlot())return;
-  slot=free;slots.value=slot;begin(next);feedback('Partie importée dans l’emplacement '+slot+'.');
+  if(!f)return;
+  const source=writer;
+  const result=await importCarnet(f,()=>!menu.hidden&&writer===source,true);
+  if(!result)return;
+  if('error' in result)feedback(result.error,false);
+  else feedback('Partie importée dans l’emplacement '+result.id+'.');
 });
 
 window.addEventListener('keydown',e=>{

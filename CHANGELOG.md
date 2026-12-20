@@ -1,5 +1,17 @@
 # Historique
 
+## 0.1.74 · Le repli avant le treuil
+- Sous le premier orage, le froid est prioritaire : le jeu n’indique plus une direction opposée au repli. La carte ne révèle pas l’abri avant sa découverte. Quand le joueur se réchauffe, le cap du treuil revient.
+
+## 0.1.73 · Miner avec le pic
+- Le pic apparaît dans la main au moment de miner, avec un geste distinct de la hache et le bouton « Miner ». Sans pic, le ramassage ne change pas. Si le modèle ne charge pas, la récolte fonctionne toujours.
+
+## 0.1.72 · Reprendre sur un autre navigateur
+- Depuis l’accueil, « Mes sauvegardes » importe un carnet exporté sans démarrer de partie provisoire. Seul un emplacement libre est utilisé. Si le navigateur refuse l’écriture, la partie ouverte est conservée et l’import n’est pas annoncé comme réussi.
+
+## 0.1.71 · Un foyer vraiment allumé
+- Sous la pluie, le jeu prévient quand le foyer posé doit être abrité. La notice, les flammes et la chaleur suivent la même règle, sans changer les coûts ni la portée du foyer.
+
 ## 0.1.70 · Le repli à couvert
 - Une fois sous roche, l’objectif reconnaît l’abri naturel. À la sortie, le conseil de repli revient. La première nuit et les alertes restent prioritaires.
 
