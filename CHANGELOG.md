@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.69 · Reconnaître la réserve haute
+- Le basalte a sa propre silhouette autour du mât du Goulet, sans changer l’endroit où ramasser les pierres. Le modèle de secours reste disponible.
+
 ## 0.1.68 · Ne pas réparer à vide
 - Le Goulet ne propose plus d’installer le câble après la dernière récolte. Une charge déjà en route reste récupérable à la cale.
 

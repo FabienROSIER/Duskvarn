@@ -20,6 +20,7 @@ import type {makeSawmill} from './scierie-blender.ts';
 import {bladeHeight,sawPose,sawStockY} from './scierie-modele.ts';
 import type {makePier,pierGeometry} from './ponton-blender.ts';
 import type {makeRockRefuge} from './refuge-blender.ts';
+import type {makeReserveBasalte} from './reserve-basalte-blender.ts';
 import type {makeQuay} from './quai-rivage-blender.ts';
 import {buildQuay,quayLayout} from './quai-rivage-modele.ts';
 import {naturalLedgeVisible} from './refuge-modele.ts';
@@ -965,6 +966,19 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       console.warn('Ponton de secours conservé',error);
     }
   }
+  let reserveAsset:Awaited<ReturnType<typeof makeReserveBasalte>>|undefined;
+  let reserveAttempted=false,reserveLoading=false;
+  canvas.dataset.reserveHauteModele='secours';
+  function preloadReserve(retry=false){
+    if(dead||reserveAsset||reserveLoading||(reserveAttempted&&!retry))return;
+    reserveAttempted=reserveLoading=true;
+    void import('./reserve-basalte-blender.ts').then(async({makeReserveBasalte})=>{
+      const asset=await makeReserveBasalte(new URL('./assets/reserve-basalte.glb',import.meta.url).href);
+      if(dead){asset.dispose();return;}
+      reserveAsset=asset;shared.add(asset.model.geometry);
+    }).catch(()=>{/* Les pierres Blender du Rivage, puis le secours initial, restent utilisables. */})
+      .finally(()=>{reserveLoading=false;});
+  }
   function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;canvas.dataset.stationsCable='secours';canvas.dataset.stationsMotion='repos';basketStatus('aucun');}}
   function cleanShoal(){
     if(shoalScene){
@@ -976,7 +990,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     shoalDetail=null;
   }
-  function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';canvas.dataset.reserveHaute='masquee';}}
+  function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='secours';}}
   function seaMarks(s:State){
     const c=new Clay(), glints=new Clay(), parts=loadedParts;
     const stone=s.chart.reef;
@@ -1055,7 +1069,15 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(!seaScenery)seaMarks(s);
     if(detail==='visite')preloadPier();
     applyPier(s);
-    if(shoreFox)shoreFox.visible=s.shoal.reserve.left>0&&detail==='visite';
+    if(s.region==='shoal'&&s.shoalVisited&&!atSea(s)&&s.shoal.reserve.left>0)preloadReserve();
+    if(shoreFox){
+      if(reserveAsset&&shoreFox.geometry!==reserveAsset.model.geometry){
+        shoreFox.geometry=reserveAsset.model.geometry;
+        shoreFox.material=reserveAsset.model.material;
+        canvas.dataset.reserveHauteModele='blender';
+      }
+      shoreFox.visible=s.shoal.reserve.left>0&&detail==='visite';
+    }
     const reserve=shoreFox?.visible?'visible':'masquee';
     if(canvas.dataset.reserveHaute!==reserve)canvas.dataset.reserveHaute=reserve;
     if(detail==='visite'){
@@ -1353,7 +1375,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       slot.alive.geometry=model.parts[slot.resource].geometry;
       slot.alive.material=model.material;
     }
-    if(shoreFox&&shoreFox.material!==model.material){
+    if(!reserveAsset&&shoreFox&&shoreFox.material!==model.material){
       shoreFox.geometry=model.parts.rocks.geometry;
       shoreFox.material=model.material;
     }
@@ -1429,6 +1451,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(sawmillWanted)preloadSawmill(true);
     if(canvas.dataset.vestiges==='secours')preloadVestiges(true);
     if(pierAttempted)preloadPier(true);
+    if(reserveAttempted)preloadReserve(true);
     if(stationLoadAttempted)preloadCableStations(true);
     if(basketAttempted)preloadCableBasket(true);
     void heroDisplay.load(async()=>{
@@ -2028,6 +2051,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       benchModel?.dispose();
       cleanShoal();cleanSeaScenery();
       pierAsset?.dispose();
+      if(reserveAsset){shared.delete(reserveAsset.model.geometry);reserveAsset.dispose();}
       cableStationAsset?.dispose();
       cableBasketAsset?.dispose();
       vestigesAsset?.dispose();
