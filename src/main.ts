@@ -18,7 +18,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,manage,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,shoalColdHalt,worldHeight,constructionFromCable,constructionCrateText,canPlace,choose,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,shoalColdHalt,worldHeight,constructionFromCable,constructionCrateText,canPlace,choose,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -524,6 +524,22 @@ function drawCamp(list:HTMLElement){
       description.textContent=total+' / '+CRATE_LIMIT+' matériaux gardés'+(close?'':' · rapproche-toi pour y accéder.');
       card.append(description);
       if(close){
+        if(total>1){
+          const take=document.createElement('button');
+          take.type='button';take.id=b.id+'-crate-all';take.className='crate-all';
+          take.textContent='Tout récupérer · '+total;
+          take.onclick=()=>{
+            const result=withdrawCrate(s,b.id);
+            if(result.ok)scene.gesture(s,'pickup',b);
+            outcome(result,'outil');
+            drawBook();$('book-note').textContent=result.why;
+            const targets=result.ok?crateResources.map(k=>b.id+'-'+k+'-deposit'):[take.id];
+            const next=targets.map(id=>document.getElementById(id) as HTMLButtonElement|null)
+              .find(btn=>btn&&!btn.disabled);
+            (next??$('close-book')).focus({preventScroll:true});
+          };
+          card.append(take);
+        }
         const actions=document.createElement('div');actions.className='crate-controls';
         for(const k of crateResources){
           const label=document.createElement('span');

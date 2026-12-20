@@ -1,5 +1,5 @@
 import {archipelagoSheet,homeMapScale,inkRelief,mapAzimuth,mapHeading,mapRange,mapSheet,shoalSheet} from './carnet.ts';
-import {atSea,boatPose,islandHeight,navigationUnlocked,voyageStatus,type IslandId,type State} from './world.ts';
+import {atSea,boatPose,islandHeight,navigationUnlocked,passagePreview,voyageStatus,type IslandId,type State} from './world.ts';
 
 type View='rivage'|'archipelago'|'shoal';
 type Pin={x:number;y:number};
@@ -45,7 +45,7 @@ export function setupChart(panel:HTMLElement){
     paper.classList.toggle('chart-archipelago',!!atlas);
     el('#map-title').textContent=atlas?'Carte de l’archipel':goulet?'Le Goulet noir':'Carte du rivage';
     svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.dataset.view=view;
-    svg.setAttribute('aria-label',atlas?'Archipel et passe choisie. Consulter le cap sous la carte.':"Relief et repères découverts. La légende donne leurs noms.");
+    svg.setAttribute('aria-label',atlas?(sea?'Archipel et passe à suivre.':'Archipel : le large et le chenal contournent le récif de part et d’autre.'):"Relief et repères découverts. La légende donne leurs noms.");
     svg.replaceChildren();legend.replaceChildren();
     function draw<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string|number>,value?:string){
       const n=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(value)n.textContent=value;svg.append(n);return n;
@@ -71,7 +71,8 @@ export function setupChart(panel:HTMLElement){
     }
     if(atlas){
       draw('path',{d:atlas.reef,class:'chart-reef'});
-      draw('path',{d:atlas.route.path,class:'chart-route','data-passage':atlas.route.passage});
+      for(const path of sea?[atlas.route]:[atlas.alternative,atlas.route])
+        draw('path',{d:path.path,class:'chart-route','data-passage':path.passage,'data-selected':String(path===atlas.route)});
       for(const m of marks.filter(m=>m.id!=='joueur'))draw('text',{x:m.x,y:m.y-7,'text-anchor':'middle',class:'chart-shore-label','data-repere':m.id},m.label);
     }else for(const d of detail!.contours)draw('path',{d,class:'contour'});
     const nx=w-13;draw('text',{x:nx,y:11,'text-anchor':'middle',class:'chart-inscription'},'N');
@@ -106,14 +107,28 @@ export function setupChart(panel:HTMLElement){
       heading.replaceChildren(you,' · '+(sea?'En canot':'À pied')+' · Cap '+mapHeading(a));
     }else heading.textContent='Position sur un autre feuillet';
     if(atlas){
-      legend.textContent=atlas.route.label+(s.passage==='large'?' · courte, exposée aux embruns.':' · longue, à l’abri du récif.');
       if(sea){
+        legend.textContent=atlas.route.label+(s.passage==='large'?' · bouées claires.':' · bouées bleues.');
         const v=voyageStatus(s),next={x:82+v.target.x,y:88+v.target.z};
         const berth=s.chart.docks[v.destination].berth,atDock=Math.hypot(v.target.x-berth.x,v.target.z-berth.z)<.01;
         draw('circle',{cx:next.x,cy:next.y,r:3.1,class:'chart-buoy'});
         const line=document.createElement('div');line.className='chart-next';line.textContent=(atDock?'Mouillage':'Prochaine balise')+' : '+mapRange(me!,next,1);legend.append(line);
+        note.textContent='Le pointillé indique la passe, pas un trajet automatique.';
+      }else{
+        const forecast=passagePreview(s),hint=document.createElement('p');
+        hint.className='chart-passage-advice';
+        hint.textContent=forecast.recommended==='large'?'Sans pluie · Large conseillé':'Pluie · Chenal conseillé';
+        legend.append(hint);
+        for(const passage of ['large','chenal'] as const){
+          const row=document.createElement('div'),name=document.createElement('span'),readout=document.createElement('small');
+          row.className='chart-passage-key';row.dataset.passage=passage;row.dataset.selected=String(passage===s.passage);
+          name.textContent=(passage==='large'?'Large':'Chenal')+(passage===s.passage?' · choisi':'');
+          const {distance,cooling}=forecast[passage];
+          readout.textContent=Math.round(distance)+' m · ≈ −'+Math.round(cooling);
+          row.append(name,readout);legend.append(row);
+        }
+        note.textContent='Chaleur perdue en points, à allure régulière. Choix à la cale.';
       }
-      note.textContent='Le pointillé indique la passe, pas un trajet automatique.';
     }else{
       if(!legend.childElementCount)legend.textContent='Pas encore de repère. Approche-toi d’un lieu remarquable pour le noter.';
       note.textContent=me?'Distances à vol d’oiseau. Nord en haut.':'Ici, seuls les lieux déjà repérés sont indiqués.';
