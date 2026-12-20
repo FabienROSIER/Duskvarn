@@ -319,6 +319,7 @@ body.aboard .field-tools{display:flex;width:auto}body.aboard .field-tools :is(#a
 #manage-saves, #close-carnets { width:100%; margin-top:7px; color:var(--light) }
 #carnets { width:min(430px,94vw); max-height:92dvh; padding:16px; }
 #carnets::backdrop { background:#091a20d9 }
+#carnets .carnet-import { width:100%; min-height:44px; margin-top:8px; }
 #carnet-list section { margin-top:10px; padding-top:10px; border-top:1px solid var(--line) }
 #carnet-list strong { color:var(--light) }
 #carnet-list section div, #carnet-list:has(>button) { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px }
@@ -326,7 +327,7 @@ body.aboard .field-tools{display:flex;width:auto}body.aboard .field-tools :is(#a
 #carnet-list .delete-save { background:#57312e; color:#ffe1cf; border-color:#cd8268 }
 #models-status { margin-top:9px; font-size:.87rem }
 @media (max-height:650px) {
-  .title-sheet:has(#manage-saves:not([hidden])) .intro-copy { display:none }
+  .intro-veil.has-carnets .intro-copy { display:none }
 }
 
 .blueprints {font-size:.92em}

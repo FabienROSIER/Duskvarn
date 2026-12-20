@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.72 · Reprendre sur un autre navigateur
+- Depuis l’accueil, « Mes sauvegardes » importe un carnet exporté sans démarrer de partie provisoire. Seul un emplacement libre est utilisé. Si le navigateur refuse l’écriture, la partie ouverte est conservée et l’import n’est pas annoncé comme réussi.
+
 ## 0.1.71 · Un foyer vraiment allumé
 - Sous la pluie, le jeu prévient quand le foyer posé doit être abrité. La notice, les flammes et la chaleur suivent la même règle, sans changer les coûts ni la portée du foyer.
 

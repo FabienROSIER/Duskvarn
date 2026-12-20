@@ -259,7 +259,7 @@
         <div class="intro-entry">
           <p class="intro-copy">La tempête a emporté ton bateau.<br>Trouve de quoi te réchauffer avant la nuit.</p>
           <div class="entry-actions"><button id="continue" type="button" class="primary" hidden>Reprendre</button><button id="start" type="button" class="primary">Nouvelle partie</button></div>
-          <button type="button" id="manage-saves" aria-haspopup="dialog" hidden>Mes sauvegardes</button>
+          <button type="button" id="manage-saves" aria-haspopup="dialog">Mes sauvegardes</button>
           <div class="seed-row">
             <label for="seed">Graine</label><input id="seed" type="number" inputmode="numeric" min="0" max="4294967295" step="1" value="42">
             <button type="button" id="preview-island" aria-pressed="false">Voir l’île</button>
@@ -274,6 +274,7 @@
   <dialog id="carnets" class="paper" aria-labelledby="carnet-title">
     <h2 id="carnet-title">Mes sauvegardes</h2>
     <p id="carnet-message" role="status"></p>
+    <label class="file-button carnet-import" for="carnet-import">Importer un carnet<input id="carnet-import" type="file" accept=".json,application/json"></label>
     <div id="carnet-list"></div>
     <button id="close-carnets" type="button">Fermer</button>
   </dialog>
