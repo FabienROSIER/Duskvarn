@@ -115,6 +115,8 @@
 
 - Première nuit : le cap affiche une menace ou un abri sans ajouter une flèche trompeuse vers le treuil. Le repère de la voile avant la nuit, celui de la stèle après l’aube, la carte et les actions restent inchangés.
 
+- Après le choix de la toile comme toit, la confirmation reconnaît le foyer déjà couvert, au lieu de demander de le refaire. Aucun changement de coût, de survie ni de carnet.
+
 - En construction tactile, un tap du décor vise la pose ; un balayage, un pincement ou le relâchement après annulation conserve la cible affichée. La marche à deux pouces et la caméra hors construction restent indépendantes.
 
 - Première pluie : à 35 de chaleur ou moins, le cap indique un refuge sous roche déjà découvert, à 11 m maximum et accessible à pied depuis la position du joueur. Il disparaît au vrai couvert, sans changer l’objectif ni révéler un lieu inconnu. Conserve le guidage du canot et le choix de la toile.

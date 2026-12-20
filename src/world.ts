@@ -339,7 +339,9 @@ export function choose(s:State,c:'toit'|'treuil'):Result{
   if(c==='treuil'){s.cargo='enRoute';s.launchAt=s.t;return accepted('Le vent tire sur la voile. La caisse sera là dans douze secondes.');}
   const p={x:s.shelter.x,z:s.shelter.z};
   s.buildings.push({id:'pose-'+ ++s.serial,kind:'toit',...p,a:0});
-  return accepted('Toile tendue au refuge. Installe ton foyer dessous pour le garder au sec.');
+  return accepted(sailRoofPreparation(s).fireAtRefuge
+    ?'Toile tendue au refuge. Ton foyer est à l’abri de la pluie.'
+    :'Toile tendue au refuge. Installe ton foyer dessous pour le garder au sec.');
 }
 export function useCargo(s:State):Result{
   if(atSea(s)||s.region!=='home')return refused('La caisse est au quai du premier rivage.');

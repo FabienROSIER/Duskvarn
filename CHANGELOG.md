@@ -1,5 +1,8 @@
 # Historique
 
+## 0.1.64 · Reconnaître le foyer déjà sous la toile
+- En tendant la toile du refuge, le feu déjà protégé est confirmé. Sans foyer couvert, le conseil d’en poser un reste affiché.
+
 ## 0.1.63 · Tenir jusqu’à l’aube
 - Pendant la première nuit, le repère ne suggère plus de quitter le feu pour rejoindre le treuil. Le treuil reste accessible et les avertissements de danger sont inchangés.
 
