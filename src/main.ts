@@ -11,6 +11,7 @@ import {firstChoiceShelterId} from './toit-modele.ts';
 import {buildHelp} from './construction-aide.ts';
 import {impactLabel,makeCombatImpact} from './combat-impact.ts';
 import {bindOrbitDrag} from './camera-glisse.ts';
+import {bindBuildTap} from './construction-tap.ts';
 import {bearing,screenOctant} from './hud-directions.ts';
 import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
 import {mapSheet} from './carnet.ts';
@@ -18,7 +19,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,shoalColdHalt,worldHeight,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,act,reach,attack,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,useCable,worldCableGuidance,worldCableStatus,shoalColdHalt,worldHeight,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -68,7 +69,7 @@ cablePanel.addEventListener('click',event=>{
   if(r.ok)scene.gesture(s,kind==='collect'?'pickup':'use');
   outcome(r,kind==='collect'?'caisse':kind==='brake'?'cable-frein':kind==='dispatch'||kind==='resume'?'cable-depart':'outil');
 });
-const note=$('notice'), hint=$('hint'), introNote=$('intro-feedback'),pauseNote=$('pause-feedback');
+const note=$('notice'), hint=$('hint'), combatCover=$('combat-cover'), introNote=$('intro-feedback'),pauseNote=$('pause-feedback');
 const marker=document.createElement('span');
 marker.className='world-marker';marker.textContent='◆';marker.setAttribute('aria-hidden','true');marker.hidden=true;document.body.append(marker);
 let objectivePoint:P|null=null, localCargo=false;
@@ -122,7 +123,7 @@ function save(visible=false){
   }catch{if(visible)feedback('Sauvegarde locale impossible. Exporte la partie pour la conserver.',false);}
 }
 function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
-function lockControls(){combatImpact.clear();stopOrbit();stopMovement();tick=0;lag=0;previousMotion=undefined;}
+function lockControls(){combatImpact.clear();stopOrbit();stopBuildTap();stopMovement();tick=0;lag=0;previousMotion=undefined;}
 let followingColdHalt=false;
 function begin(w:State){
   watching=null;routeExpanded=false;followingColdHalt=false;
@@ -150,7 +151,7 @@ function trapDialog(el:HTMLElement){
 }
 trapDialog(menu);trapDialog(choices);trapDialog(map);
 function cancelBuild(){
-  allowCrate=false;mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
+  stopBuildTap();allowCrate=false;mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
 }
 function occupied(id:string){
   try{return localStorage.getItem(saveKey(id))!==null||localStorage.getItem(saveKey(id)+'-backup')!==null;}
@@ -417,6 +418,11 @@ function hud(){
     const cold=voyage.atSea?'Froid : vise le mouillage':'Froid : cherche un abri et un feu';
     description=cold+' · '+description;
   }
+  const wallCover=!blocked()&&!mode&&chargeWallCover(s);
+  const coverText=wallCover?'Palissade entre toi et le Fend-Sel.':'';
+  if(combatCover.textContent!==coverText)combatCover.textContent=coverText;
+  hint.hidden=wallCover;
+  if(wallCover)objectivePoint=null;
   if(tick!==hintStamp){bearing(hint,description,direction);hintStamp=tick;}
   const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
   const actionLabel=voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?'Accoster':'À la barre'):foot?.label??'Agir';
@@ -443,16 +449,20 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])joystick.a
   const e=ev as PointerEvent;if(e.pointerId!==joystickID)return;
   joystickID=-1;joy={x:0,z:0};knob.style.transform='';
 });
+function aimBuild(x:number,y:number){
+  const p=scene.aim(x,y);
+  if(!p)return false;
+  placement={x:Math.round(p.x),z:Math.round(p.z)};renderGhost();hud();
+  return true;
+}
+const stopBuildTap=bindBuildTap(canvas,()=>!!mode&&!blocked(),aimBuild);
 canvas.addEventListener('pointermove',e=>{
   if(!mode||blocked()||e.pointerType==='touch')return;
-  const p=scene.aim(e.clientX,e.clientY);
-  if(p){placement={x:Math.round(p.x),z:Math.round(p.z)};renderGhost();hud();}
+  aimBuild(e.clientX,e.clientY);
 });
 canvas.addEventListener('pointerup',e=>{
-  if(!mode||blocked())return;
-  const p=scene.aim(e.clientX,e.clientY);
-  if(p){placement={x:Math.round(p.x),z:Math.round(p.z)};renderGhost();hud();}
-  if(p&&e.pointerType==='mouse'&&e.button===0)applyBuild();
+  if(!mode||blocked()||e.pointerType==='touch')return;
+  if(aimBuild(e.clientX,e.clientY)&&e.pointerType==='mouse'&&e.button===0)applyBuild();
 });
 canvas.addEventListener('wheel',e=>{if(!blocked()){scene.zoom(e.deltaY>0?1:-1);e.preventDefault();}},{passive:false});
 
@@ -779,7 +789,7 @@ window.addEventListener('keydown',e=>{
   else if(k==='r'&&mode){angle=(angle+Math.PI/4)%(2*Math.PI);renderGhost();hud();}
 });
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-window.addEventListener('blur',()=>{stopOrbit();stopMovement();});
+window.addEventListener('blur',()=>{stopOrbit();stopBuildTap();stopMovement();});
 window.addEventListener('pagehide',()=>save());
 document.addEventListener('visibilitychange',()=>{watching=null;lockControls();if(document.hidden)save();});
 

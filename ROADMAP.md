@@ -105,6 +105,10 @@
 
 - La scierie peut lancer un débit avec le bois manquant d’un casier attenant. Le bouton annonce la quantité prise ; le reste reste rangé, les coûts et le temps du lot sont inchangés.
 
+- Face à une charge imminente, le HUD remplace la collecte par un repère de position si une palissade sépare réellement le joueur du Fend-Sel. L’interception reste confirmée seulement après la charge.
+
+- En construction tactile, un tap du décor vise la pose ; un balayage, un pincement ou le relâchement après annulation conserve la cible affichée. La marche à deux pouces et la caméra hors construction restent indépendantes.
+
 ## À améliorer
 
 - Carnet de mer : confronter l’accueil illustré, les jauges nommées et la fabrication aux usages sur un téléphone physique ; en particulier la taille des commandes et la place laissée au jeu en paysage.
