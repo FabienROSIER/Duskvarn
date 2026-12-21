@@ -2,6 +2,12 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Correctif non publié · retrouver le sol au réveil
+
+- Conserver le premier toit de la rive s’il est praticable. Si sa palissade ou un rocher actif recouvre le centre, réapparaître juste à côté et toujours dessous lorsque c’est possible. Sinon, préférer le toit suivant ou le repli normal de la rive.
+- Les abris, objets et ressources ne bougent pas. Aucune migration des carnets, aucun point de repli à configurer. Vérifier le réveil, la marche, puis la fermeture et la reprise.
+- [Plan de correction](docs/superpowers/plans/2026-12-21-reveil-au-camp.md).
+
 ## Candidat privé · distinguer un repère d’un itinéraire
 
 - À la bouche du refuge, remplacer la flèche seulement si la direction réelle et le geste qu’elle indique traversent la roche. Les deux côtés restent utilisables. Conserver la carte, le geste de lecture et les alertes.
