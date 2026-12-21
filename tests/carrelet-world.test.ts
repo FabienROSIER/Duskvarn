@@ -232,3 +232,16 @@ test('une réserve épuisée ne condamne pas le câble si le bloc est réellemen
   assert.equal(w.stock(restored(s)).corde,0);
   assert.equal(restored(s).bag.pierre,4);
 });
+
+test('relâcher la prise est un geste local, sans coût ni récupération artificielle',()=>{
+ const s=ready(),site=mount(s);
+ passes(w.useCarrelet(s,'lower-net'));sample(s,4.2);passes(w.useCarrelet(s,'raise-net'));
+ assert.equal(s.carrelet?.caught,true);
+ at(s,s.chart.docks.shoal.land);
+ const before=w.serialize(s);assert.equal(w.releaseCarreletFish(s).ok,false);assert.equal(w.serialize(s),before);
+ at(s,site.lever);const bag={...s.bag},hp=s.player.hp;
+ passes(w.releaseCarreletFish(s));assert.equal(s.carrelet?.caught,false);assert.deepEqual(s.bag,bag);assert.equal(s.player.hp,hp);
+ assert.equal(restored(s).carrelet?.caught,false);assert.equal(w.releaseCarreletFish(s).ok,false);
+ passes(w.useCarrelet(s,'lower-net'));sample(s,4.2);passes(w.useCarrelet(s,'raise-net'));
+ assert.equal(s.carrelet?.caught,true);
+});

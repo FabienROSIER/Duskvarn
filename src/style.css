@@ -12,6 +12,13 @@
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none }
 body { position: relative; height: 100dvh; isolation: isolate; background: linear-gradient(140deg,#516f6a,#233e45 56%,#182f39) }
 [hidden] { display: none !important }
+#finale-dialog {width:min(calc(100vw - 28px),420px);max-height:calc(100dvh - 28px);margin:auto;padding:17px;border-radius:12px;overflow:auto;line-height:1.35}
+#finale-dialog::backdrop {background:#0b1c21a6}
+#finale-dialog h2 {margin:4px 0 8px;font-size:clamp(1.36rem,5vw,1.72rem)}
+#finale-detail {margin:0 0 14px}
+.finale-actions {display:flex;flex-wrap:wrap;gap:8px}
+.finale-actions button {min-height:44px;flex:1 1 152px;white-space:normal}
+
 #scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; outline-offset: -3px }
 .icons { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none }
 .icon { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
@@ -335,6 +342,8 @@ body.aboard .field-tools{display:flex;width:auto}body.aboard .field-tools :is(#a
  /* Le centre du monde reste tactile, même avec des libellés ou des polices plus hauts. */
  .builder {max-height:calc(52dvh - var(--edge-bottom))}
  .builder .blueprints button {font-size:clamp(.79rem,3.8vw,.94rem)}
+ /* Huit plans tiennent sur deux rangées sans enlever la place de l’aide. */
+ .builder .blueprints button:nth-child(n+5) {grid-column:span 3}
  body:has(#build-panel:not([hidden])) .messages {bottom:max(calc(var(--edge-bottom) + 243px),52dvh)}
  body:has(#build-panel:not([hidden])) .cameras {display:none}
 }

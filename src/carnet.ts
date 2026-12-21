@@ -1,8 +1,9 @@
+import {siteCite} from './cite.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import { heightAt, radiusAt } from './terrain.ts';
 import {shoalHeight,shoalRadius} from './shoal.ts';
 import {rivageGouletLine} from './navigation.ts';
-import { atSea, boatPose, crateResources, currentRivageGouletLeg, dist, FIRE_COVER_RADIUS, REFUGE_FIRE_RADIUS, islandRadius, islandToLocal, navigationUnlocked, placedCounterweightMark, type IslandId, type Passage, type P, type State } from './world.ts';
+import { atSea, boatPose, CAMP_REACH, crateResources, currentRivageGouletLeg, dist, FIRE_COVER_RADIUS, REFUGE_FIRE_RADIUS, islandRadius, islandToLocal, islandToWorld, navigationUnlocked, placedCounterweightMark, worldCableStatus, type IslandId, type Passage, type P, type State } from './world.ts';
 
 export type CarnetRepere = 'refuge' | 'treuil' | 'stèle' | 'camp';
 type Mark = { id: string; x: number; y: number; label: string };
@@ -12,6 +13,8 @@ type Sample = P & { h: number };
 const width = 200, height = 180, radius = 74;
 const scale = (height - 24) / (radius * 2);
 const seenLabels = { refuge: 'Refuge', treuil: 'Treuil', stèle: 'Stèle', camp: 'Camp' } as const;
+// Grouper les abris voisins au lieu de multiplier les pastilles autour de Camp.
+const WORKSITE_MAP_GAP=13;
 const geometryBySeed = new Map<number, Geometry>();
 
 function axis(value: number, size: number) {
@@ -78,6 +81,22 @@ function geometry(seed: number): Geometry {
   return fresh;
 }
 
+/** A known construction, stable in placement order and independent of lot maturity. */
+function rivageWorksite(s:State,firstFire:P):P|undefined{
+  const land=s.buildings.filter(b=>legacyBuildingShore(b)==='home'&&heightAt(s.seed,b.x,b.z)>=.36);
+  const posts=land.filter(b=>b.kind==='jardin'||b.kind==='scierie');
+  if(!posts.length)return;
+  const atWorksite=(cover:P)=>dist(firstFire,cover)>=WORKSITE_MAP_GAP&&posts.some(b=>dist(cover,b)<=CAMP_REACH);
+  const roofs=land.filter(b=>b.kind==='toit'&&atWorksite(b));
+  const knownRock=atWorksite(s.shelter);
+  for(const fire of land){
+    if(fire.kind!=='feu'||dist(firstFire,fire)<WORKSITE_MAP_GAP)continue;
+    if(knownRock&&dist(s.shelter,fire)<REFUGE_FIRE_RADIUS)return s.shelter;
+    const roof=roofs.find(roof=>dist(roof,fire)<FIRE_COVER_RADIUS);
+    if(roof)return roof;
+  }
+}
+
 /** Supplies geometry and fixed labels, not markup or positional information about undiscovered landmarks. */
 export function mapSheet(s: State, seen: ReadonlySet<CarnetRepere>): { coast: string; contours: string[]; marks: Mark[] } {
   const { coast, contours } = geometry(s.seed >>> 0);
@@ -90,7 +109,11 @@ export function mapSheet(s: State, seen: ReadonlySet<CarnetRepere>): { coast: st
   add('stèle', s.ruins);
   if (seen.has('camp')) {
     const camp = s.buildings.find(b => b.kind === 'feu' && heightAt(s.seed, b.x, b.z) >= 0.36);
-    if (camp) add('camp', camp);
+    if (camp) {
+      add('camp', camp);
+      const workshop=rivageWorksite(s,camp);
+      if(workshop)marks.push({id:'atelier-rivage',label:'Atelier du Rivage',...project(workshop)});
+    }
   }
   // The caller can restyle or replace its own contour list without mutating the cache.
   return { coast, contours: [...contours], marks };
@@ -98,9 +121,9 @@ export function mapSheet(s: State, seen: ReadonlySet<CarnetRepere>): { coast: st
 
 const atlasWidth = 286, atlasHeight = 176;
 // World metres mapped uniformly to SVG units; north is negative Z on both sheets.
-function atlasPoint(p: P) { return { x: 82 + p.x, y: 88 + p.z }; }
+export function atlasPoint(p: P) { return { x: 82 + p.x, y: 88 + p.z }; }
 
-function atlasPath(points: readonly P[], closed = false) {
+export function atlasPath(points: readonly P[], closed = false) {
   const round = (n: number) => Math.round(n * 100) / 100;
   return points.map((p, i) => {
     const { x, y } = atlasPoint(p);
@@ -139,12 +162,16 @@ export function archipelagoSheet(s: State): ArchipelagoSheet | null {
     passage, path:atlasPath(rivageGouletLine(s.chart,leg,passage)), label:passage==='large'?'Passe du large':'Chenal sous le vent'
   });
   return {
-    width: atlasWidth, height: atlasHeight, coasts, reef: reefPath,
+    width: s.cite?.ouvrage==='ponton'?302:atlasWidth, height: atlasHeight, coasts, reef: reefPath,
     route:trace(s.passage),alternative:trace(s.passage==='large'?'chenal':'large'),
     marks: [
       { id: 'joueur', label: 'Toi', ...atlasPoint(atSea(s) ? boatPose(s) : s.player) },
       { id: 'rivage', label: 'Le Rivage', ...atlasPoint(centers.home) },
       { id: 'autre-cote', label: s.shoalVisited ? s.shoal.name : 'Côte inconnue', ...atlasPoint(centers.shoal) },
+      ...(s.shoalVisited&&(s.aiguillesCitySeen||s.cite)?[{
+        id:'cite',label:s.cite?.ouvrage==='ponton'?'Ponton de Duskvarn':s.cite?.ouvrage==='terrasses'?'Terrasses de Duskvarn':'Duskvarn',
+        ...atlasPoint(islandToWorld(s.seed,'shoal',s.cite?.ouvrage==='ponton'?siteCite(s.seed).mouillage:siteCite(s.seed).halle)),
+      }]:[]),
     ],
   };
 }
@@ -188,6 +215,7 @@ function knownBasalt(s:State):number|null{
 }
 export function shoreRelays(s:State){
   if(!s.shoalVisited||!navigationUnlocked(s)||atSea(s))return null;
+  const dockStones=worldCableStatus(s).auQuai;
   return (['home','shoal'] as const).map(id=>{
     const buildings=s.buildings.filter(b=>legacyBuildingShore(b)===id);
     const fires=buildings.filter(b=>b.kind==='feu');
@@ -195,7 +223,8 @@ export function shoreRelays(s:State){
       buildings.some(b=>b.kind==='toit'&&dist(f,b)<FIRE_COVER_RADIUS));
     const box=buildings.find(b=>b.kind==='casier');
     const stock=box?Object.fromEntries(crateResources.map(k=>[k,box.crate?.[k]??0])) as Record<typeof crateResources[number],number>:null;
-    return {id,shelter:covered?'covered':fires.length?'fire':'none',stock,basalt:id==='shoal'?knownBasalt(s):null};
+    return {id,shelter:covered?'covered':fires.length?'fire':'none',stock,basalt:id==='shoal'?knownBasalt(s):null,
+      ...(id==='shoal'&&dockStones>0?{dockStones}:{})};
   });
 }
 const compass=['N','NE','E','SE','S','SO','O','NO'];

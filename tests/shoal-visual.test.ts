@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from 'three';
-import { shoalHeight, shoalLandmarks, shoalRadius, type ShoalPoint } from '../src/shoal.ts';
+import { shoalWorldHeight as shoalHeight, shoalLandmarks, shoalRadius, type ShoalPoint } from '../src/shoal.ts';
 import { makeShoalVisual } from '../src/shoal-visual.ts';
 
 const meshes = (g: T.Group) => g.children.filter(o => o instanceof T.Mesh);
@@ -13,12 +13,12 @@ function counts(g: T.Group) {
   }), { calls: 0, triangles: 0 });
 }
 
-test('la silhouette ne rend que le relief ; la visite ajoute deux lots instanciés sous budget', () => {
+test('la silhouette ne rend que le relief ; la visite ajoute trois lots instanciés sous budget', () => {
   const far = makeShoalVisual(42, 'silhouette'), near = makeShoalVisual(42, 'visite');
   const a = counts(far), b = counts(near);
   assert.ok(a.calls === 1 && a.triangles > 1_000 && a.triangles <= 2_000);
-  assert.ok(b.calls === 3 && b.triangles > a.triangles && b.triangles <= 10_000);
-  assert.equal(meshes(near).filter(m => m instanceof T.InstancedMesh && m.count > 0).length, 2);
+  assert.ok(b.calls === 4 && b.triangles > a.triangles && b.triangles <= 10_000);
+  assert.equal(meshes(near).filter(m => m instanceof T.InstancedMesh && m.count > 0).length, 3);
   for (const mesh of [...meshes(far), ...meshes(near)]) {
     assert.ok(!mesh.castShadow && !Array.isArray(mesh.material));
     assert.ok(!(mesh.material as T.MeshStandardMaterial).map);
@@ -97,5 +97,38 @@ test('les décors sont reproductibles, hors gabarit visuel des trajets et sans p
         assert.equal(ray.intersectObject(mesh).length, 0);
       }
     }
+  }
+});
+
+test('32 graines : les côtes ajoutées gardent la silhouette sous 2 000 triangles', ()=>{
+  for(let seed=0;seed<32;seed++){
+    const far=makeShoalVisual(seed,'silhouette');
+    const budget=counts(far);
+    assert.equal(budget.calls,1);
+    assert.ok(budget.triangles>1_000&&budget.triangles<=2_000,`graine ${seed}: ${budget.triangles}`);
+    const mesh=meshes(far)[0], vectors=mesh.geometry.attributes.position;
+    let cloches=0,riveBasse=0;
+    for(let i=0;i<vectors.count;i++){
+      const x=vectors.getX(i),y=vectors.getY(i),z=vectors.getZ(i);
+      if(x<-23&&z<-12&&y>4)cloches++;
+      if(z>24&&y>.3)riveBasse++;
+    }
+    assert.ok(cloches>=4&&riveBasse>=4,`graine ${seed}: falaise ${cloches}, rive basse ${riveBasse}`);
+    mesh.geometry.dispose();(mesh.material as T.Material).dispose();
+  }
+});
+
+test('les abords des ouvrages conservent le relief réel et la passe de la Cité reste ouverte',()=>{
+  for(const seed of [42,233]){
+    const terrain=meshes(makeShoalVisual(seed,'visite'))[0], sign=seed%2===0?1:-1;
+    const ray=new T.Raycaster();
+    for(const [x,z] of [[-25,-15],[-25,-10],[1,33],[-15,36.4],[34,8.5*sign],[37.1,8.5*sign],[42,8.5*sign],[43.5,17.4*sign]]){
+      ray.set(new T.Vector3(x,20,z),new T.Vector3(0,-1,0));
+      const hit=ray.intersectObject(terrain)[0];
+      assert.ok(hit,`trou à ${seed} ${x}/${z}`);
+      assert.ok(Math.abs(hit.point.y-shoalHeight(seed,x,z))<.32,`écart à ${seed} ${x}/${z}`);
+    }
+    ray.set(new T.Vector3(37.7,20,13.55*sign),new T.Vector3(0,-1,0));
+    assert.equal(ray.intersectObject(terrain).length,0);
   }
 });

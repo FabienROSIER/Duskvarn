@@ -1,5 +1,6 @@
+import {clochesInset} from './cloches.ts';
 import * as T from 'three';
-import { shoalHeight, shoalLandmarks, shoalRadius, type ShoalLandmarks, type ShoalPoint } from './shoal.ts';
+import { shoalWorldHeight as shoalHeight, shoalLandmarks, shoalInland, type ShoalLandmarks, type ShoalPoint } from './shoal.ts';
 
 type Detail = 'silhouette' | 'visite';
 type Stamp = { x: number; y: number; z: number; a: number; sx: number; sy: number; sz: number; shade: number };
@@ -7,7 +8,7 @@ type Stamp = { x: number; y: number; z: number; a: number; sx: number; sy: numbe
 /** Per island, without the global sea, lighting or a shadow pass. */
 export const SHOAL_VISUAL_BUDGET = {
   silhouette: { drawCalls: 1, triangles: 2_000 },
-  visite: { drawCalls: 3, triangles: 10_000 },
+  visite: { drawCalls: 4, triangles: 10_000 },
 } as const;
 
 const tau = 2 * Math.PI;
@@ -64,15 +65,21 @@ function paint(c: T.Color, seed: number, i: number, x: number, y: number, z: num
 }
 
 function relief(seed: number, l: ShoalLandmarks, detail: Detail) {
-  const step = detail === 'silhouette' ? 1.48 : 0.72;
-  const cols = Math.ceil(68 / step) + 1, rows = Math.ceil(40 / step) + 1;
+  const step = detail === 'silhouette' ? 1.74 : 0.84;
+  // Cover the east quay through x=44 with one extra cell for coast clipping.
+  const cols = Math.ceil(90 / step) + 1, rows = Math.ceil(85 / step) + 1;
   const positions: number[] = [], colors: number[] = [], index: number[] = [];
   const tint = new T.Color();
-  const inland = (x: number, z: number) => shoalRadius(seed, Math.atan2(z, x)) - Math.hypot(x, z);
+  const chalk=new T.Color(0xdfc380), strata=new T.Color(0xf8e7af);
+  const inland = (x: number, z: number) => shoalInland(seed,x,z);
   const push = (x: number, z: number, coast: number) => {
     const vertex = positions.length / 3;
     const height = shoalHeight(seed, x, z);
     paint(tint, seed, vertex, x, height, z, coast, l);
+    if(x>26&&height<1.6)tint.lerp(new T.Color(0xd0c3a0),Math.min(1,(x-26)/7)*.85);
+    if(z>15&&height<1.6)tint.lerp(new T.Color(0x7f8e59),Math.min(1,(z-15)/9)*.82);
+    const dale=clochesInset(x,z);
+    if(dale>0)tint.lerp(chalk,Math.min(1,dale/2.5)*.8).lerp(strata,Math.max(0,Math.sin(height*7+x*.19))*.24);
     positions.push(x, height, z);
     colors.push(tint.r, tint.g, tint.b);
     return vertex;
@@ -80,7 +87,8 @@ function relief(seed: number, l: ShoalLandmarks, detail: Detail) {
 
   // Clip short, nearly isotropic grid faces at the actual shore, rather than fanning skinny triangles from the centre.
   const samples = Array.from({ length: cols * rows }, (_, i) => {
-    const x = (i % cols - (cols - 1) / 2 + (roll(seed, i, 0) - 0.5) * 0.23) * step;
+    // Offset the near samples so the eastern quay slope is represented before the clip.
+    const x = (i % cols - (cols - 1) / 2 + (roll(seed, i, 0) - 0.5) * 0.23) * step + (detail === 'visite' ? .22 : 0);
     const z = (Math.floor(i / cols) - (rows - 1) / 2 + (roll(seed, i, 1) - 0.5) * 0.23) * step;
     const coast = inland(x, z);
     return { x, z, coast, vertex: coast > 0 ? push(x, z, coast) : -1 };
@@ -244,6 +252,17 @@ export function makeShoalVisual(seed: number, detail: Detail, models?:{basalt:T.
   group.name = `${l.name} / ${detail}`;
   group.add(relief(seed, l, detail));
   if (detail === 'visite') {
+    const side=(seed>>>0)%2===0?1:-1;
+    const stone=new T.MeshStandardMaterial({color:0xf2e5bc,roughness:.92,flatShading:true});
+    const pillars=new T.InstancedMesh(new T.CylinderGeometry(.24,.62,1,6),stone,3);
+    const shape=new T.Object3D();
+    for(const [i,[x,z,h]] of [[19,-5.7,2.4],[32,-7.2,3.8],[36,-7.2,2.85]].entries()){
+      shape.position.set(x,shoalHeight(seed,x,z*side)+h/2-.2,z*side);
+      shape.scale.set(1,h,1);shape.rotation.z=(i-1)*.11;shape.updateMatrix();pillars.setMatrixAt(i,shape.matrix);
+    }
+    pillars.name='Aiguilles blanches · bord extérieur de la corniche';
+    pillars.raycast=()=>{};group.add(pillars);
+
     group.add(batch('Basalte ébréché', models?.basalt??basaltSliver(), stoneStamps(seed, l)),
       batch('Herbes couchées vers le sud', models?.bent??bentTuft(), tuftStamps(seed, l), true));
   }

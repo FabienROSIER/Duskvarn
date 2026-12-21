@@ -61,7 +61,7 @@ test('ponton et plateau : ni carrière imposée ni flèche vers le canot, carte 
     const objective=p.locator('#objective'),hint=p.locator('#hint'),gather=p.locator('#gather');
     await capture('01-ponton');
     await expect.soft(objective).toHaveText('Goulet noir · exploration libre',{timeout:1100});
-    await expect.soft(p.locator('#cable-status')).toHaveText('Bac hors service · départ près de la réserve haute.',{timeout:1100});
+    await expect.soft(p.locator('#cable-panel')).toBeHidden({timeout:1100});
     await expect.soft(hint.locator('svg')).toHaveCount(0,{timeout:1100});
     await expect(p.locator('.world-marker')).toBeHidden();
     await expect(gather).toHaveAccessibleName('Rembarquer vers le premier rivage');

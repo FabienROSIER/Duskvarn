@@ -87,3 +87,41 @@ test('un fichier récent reçoit un diagnostic distinct et un fichier compatible
   await expect(page.locator('#carnet-message')).toContainText('carnet 2');
   expect(await bytes(page)).toEqual([future,originals[1],current(91),null,null,null]);
 });
+
+function withFutureCapability(){
+  const old=newWorld(73);
+  old.buildings.push({id:'pose-1',kind:'porte',x:old.spawn.x,z:old.spawn.z+3,a:0});
+  old.serial=1;
+  const raw=serialize(old);
+  expect(JSON.parse(raw)).toMatchObject({version:6,baseVersion:1});
+  return JSON.stringify({...JSON.parse(raw),requires:['future-progress.v1'],futureProgress:{turn:7}});
+}
+for(const principal of [true,false])test('capacité v6 inconnue protège '+(principal?'le principal':'le secours')+' et laisse le carnet voisin disponible',async({page})=>{
+  const capability=withFutureCapability();
+  const originals=[principal?capability:legacyV4(),principal?legacyV4():capability,current(52),null,null,null];
+  await seed(page,originals);await shown(page);await protectedRow(page,1);
+  await expect(row(page,2)).toContainText('Graine 52');
+  expect(await bytes(page)).toEqual(originals);
+  await page.locator('#close-carnets').tap();await page.locator('#continue').tap();
+  await page.locator('#pause').tap();
+  await expect(page.locator('#slots')).toHaveValue('2');
+  await page.locator('#slots').selectOption('1');
+  await expect(page.locator('#slots')).toHaveValue('2');
+  await expect(page.locator('#pause-feedback')).toContainText('version plus récente');
+  expect((await bytes(page)).slice(0,2)).toEqual(originals.slice(0,2));
+});
+test('l’import refuse le v6 à capacité inconnue sans toucher le premier emplacement libre',async({page})=>{
+  const originals=[current(52),null,null,null,null,null];
+  await seed(page,originals);await shown(page);
+  const upload=(raw:string)=>page.locator('#carnet-import').setInputFiles({
+    name:'carnet.json',mimeType:'application/json',buffer:Buffer.from(raw)});
+  await upload(withFutureCapability());
+  await expect(page.locator('#carnet-message')).toContainText('version plus récente');
+  expect(await bytes(page)).toEqual(originals);
+  await upload(JSON.stringify({...JSON.parse(withFutureCapability()),requires:{unsupported:true}}));
+  await expect(page.locator('#carnet-message')).toContainText('Sauvegarde invalide ou incompatible');
+  expect(await bytes(page)).toEqual(originals);
+  await upload(current(91));
+  await expect(page.locator('#carnet-message')).toContainText('carnet 2');
+  expect(await bytes(page)).toEqual([originals[0],null,current(91),null,null,null]);
+});

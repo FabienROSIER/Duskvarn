@@ -102,3 +102,24 @@ test('la réserve reste visible tant que partielle et le câble prélève le vra
   await p.screenshot({path:info.outputPath('cable-reserve-partielle-paysage.png')});
  }finally{await d.close();}
 });
+
+test('les marques locales des pins ne bloquent pas le lot Blender du Rivage',async({browser},info)=>{
+  test.setTimeout(52000);
+  const c=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  try{
+    const p=await c.newPage(),s=newWorld(10),fallback:string[]=[];
+    // This seed naturally frames two decorative pines to the left of the resource.
+    const n=s.nodes.find(n=>n.id==='wild-14')!;
+    s.t=1108;s.dawn=true;s.axe=true;
+    Object.assign(s.player,{x:n.x-.35,z:n.z+2.55,a:Math.PI,temp:79});
+    p.on('console',m=>{if(m.text().includes('Décor procédural conservé'))fallback.push(m.text());});
+    await resume(p,s);
+    await expect(p.locator('#scene')).toHaveAttribute('data-rivage','blender');
+    expect(fallback).toEqual([]);
+    await expect(p.locator('#gather')).toHaveAccessibleName('Couper le bois');
+    const notice=p.locator('#notice');
+    await expect(notice).toBeHidden();
+    await p.screenshot({path:info.outputPath('pins-marques-et-decor-avec-rivage-blender.png')});
+    expect((await read(p)).nodes.find(x=>x.id===n.id)?.left).toBe(n.max);
+  }finally{await c.close();}
+});

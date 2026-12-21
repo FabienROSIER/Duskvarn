@@ -1,15 +1,24 @@
+import {readClochesSession,nomsExcursion} from './cloches-session.ts';
 import {slotBytes} from './carnet-ecriture.ts';
 import {futureCarnet,restore,type State} from './world.ts';
 
 export const ids=['1','2','3'];
 export const saveKey=(id:string)=>'duskvarn-v1-'+id;
 export const newerCarnetMessage='Rouvre ce carnet avec une version plus récente du jeu.';
-export function readCarnet(id:string){
+export function readCarnet(id:string,withCloches=false){
   const bytes=slotBytes(localStorage,saveKey(id));
   const {raw,backup}=bytes;
-  const future=futureCarnet(raw)||(backup!==raw&&futureCarnet(backup));
-  const state=future?null:(raw&&restore(raw))||(backup&&restore(backup))||null;
-  return {bytes,state,future};
+  const qualified=(value:string|null)=>withCloches&&value?readClochesSession(value):null;
+  const current=qualified(raw),secondary=qualified(backup);
+  const future=(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
+  const progressed=(s:ReturnType<typeof readClochesSession>)=>!!(s?.seen||s?.excursion);
+  const protectBackup=progressed(secondary)&&!progressed(current);
+  const session=future?null:protectBackup?secondary:current||secondary;
+  const state=future?null:withCloches?session?.world??null:(raw&&restore(raw))||(backup&&restore(backup))||null;
+  const selectedRaw=future?null:withCloches?(session===current&&session?raw:session?backup:null):raw&&restore(raw)?raw:state?backup:null;
+  // Do not rotate a readable but obsolete primary over the only advanced copy.
+  const canRotate=(value:string)=>!protectBackup&&!!readClochesSession(value);
+  return {bytes,state,future,session,selectedRaw,canRotate};
 }
 export function gameTime(t:number){
   const local=(6*60+Math.floor((t%900)*1.6))%1440;
@@ -27,7 +36,7 @@ export function download(raw:string,name:string){
 export type CarnetImport={id:string}|{error:string};
 export function setupCarnets(
   resume:(id:string,s:State)=>void,removed:(id:string)=>void,
-  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>
+  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false
 ){
   const dialog=document.querySelector<HTMLDialogElement>('#carnets')!;
   const list=document.getElementById('carnet-list')!;
@@ -45,10 +54,10 @@ export function setupCarnets(
   }
   function render(text:string,full=false){
     list.replaceChildren();
-    const entries=ids.map(id=>({id,...readCarnet(id)}));
+    const entries=ids.map(id=>({id,...readCarnet(id,withCloches)}));
     message.textContent=full&&entries.some(e=>e.future)?'Aucun carnet libre. Les carnets plus récents restent intacts.':text;
     fileButton.hidden=false;
-    for(const {id,state,bytes:{raw,backup},future} of entries){
+    for(const {id,state,session,selectedRaw,bytes:{raw,backup},future} of entries){
       const row=document.createElement('section');
       list.append(row);
       const title=document.createElement('strong');
@@ -66,18 +75,18 @@ export function setupCarnets(
         const detail=document.createElement('p');
         const count=state.buildings.length;
         detail.textContent='Jour '+(Math.floor(state.t/900)+1)+' à '+gameTime(state.t)+' · '+
-          (state.region==='shoal'?'Goulet noir':'Rivage')+' · '+count+(count>1?' constructions':' construction');
+          (session&&nomsExcursion(session)?.marker||(state.region==='shoal'?'Goulet noir':'Rivage'))+' · '+count+(count>1?' constructions':' construction');
         row.append(detail);
       }
       const actions=document.createElement('div');
       row.append(actions);
       if(state)actions.append(button('Reprendre',()=>{
-        const latest=readCarnet(id).state;
+        const latest=readCarnet(id,withCloches).state;
         if(!latest){render('Ce carnet a changé.');return;}
         dialog.close();
         resume(id,latest);
       }));
-      actions.append(button('Exporter',()=>download(raw&&restore(raw)?raw:backup??raw!,'duskvarn-carnet-'+id)));
+      actions.append(button('Exporter',()=>download(selectedRaw??backup??raw!,'duskvarn-carnet-'+id)));
       const erase=button('Supprimer',()=>{
         importAttempt++;
         fileButton.hidden=true;

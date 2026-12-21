@@ -20,3 +20,17 @@
 - Un acteur restauré à l’intérieur peut ressortir, une position déjà au contact peut s’écarter ; personne n’est téléporté et le format du carnet ne change pas. Les nœuds de ressources, les variantes du décor et les autres meubles ne se déduisent pas automatiquement du rendu : chaque nouveau solide doit fournir sa propre empreinte et vérifier les passages conservés.
 
 Les vestiges ajoutent trois petits volumes séparés, sans fermer l’arche ni couvrir les dalles basses. L’établi et la scierie partagent les mêmes empreintes en rendu Blender et en secours, orientées selon la pose. Cette règle ignore les cimes, cultures, foyers et autres petits décors ; aucun nouveau calcul mesh ou sauvegarde n’est nécessaire.
+
+## Repères visuels et impacts sur petit écran
+
+- Audit Chromium tactile 320 × 480, graine 42, dans le laboratoire : avant toute coupe, la paire de marques claires ressort sur les deux grands troncs exploitables aux angles observés ; les deux marques peuvent se fondre en un seul liseré au zoom normal. Deux arbres décoratifs cadrés séparément n'en portent pas. Le bois au sol reste représenté quand le modèle de ressources ne charge pas. Ce constat visuel ne mesure pas un vrai smartphone ou toutes les conditions de lumière.
+- En combat, l'effet visuel distingue le coup porté du coup reçu (secousse 90 ms / 145 ms, respectivement), sans émission sur un raté ou un obstacle qui absorbe le coup. Les vibrations sont demandées seulement si l'environnement tactile expose l'API, et ni vibration ni secousse ne sont demandées en mouvement réduit. Le son distinct et le message restent disponibles. Les tests observent les appels de vibration, pas le moteur haptique d'un téléphone.
+- L'épreuve du coup porté relève la première image de l'impact sur le Fend-Sel et les signaux déjà émis à cet instant. Une riposte qui retire réellement de la vie peut arriver pendant la capture d'écran et a son propre signal ; elle ne doit pas être attribuée au coup porté.
+
+## Capacités requises d'un carnet v6
+
+L’enveloppe v6 peut déclarer une liste optionnelle `requires` : au plus 32 identifiants textuels non vides, chacun de 64 caractères au plus. Les identifiants sont comparés exactement ; une capacité n’est prise en charge que si le lecteur sait lire, valider et réécrire son état. Ce lecteur n’en déclare aucune dans ses propres carnets ; omission ou liste vide signifie aucune exigence. Les carnets v1 à v6 déjà générés ne changent pas.
+
+Une déclaration valide avec au moins une capacité inconnue dans une enveloppe v6 à base reconnue est affichée comme « Version plus récente ». Elle bloque la reprise de l’emplacement (principal ou secours), sans restauration depuis un ancien secours ni écriture, ainsi que l’import du fichier. Les autres emplacements restent utilisables. Une déclaration mal formée est invalide, non reconnue comme nouvelle version ; aucun fichier ainsi mal formé n’est importé.
+
+- Le lot Blender du Rivage valide tous les noms de maillage attendus avant remplacement. Les marques de coupe des pins sont un accent procédural à part ; elles ne sont pas un maillage obligatoire de `rivage.glb`. Une capture Chromium permet de contrôler le repère sur les pins exploitables avec le vrai décor chargé.

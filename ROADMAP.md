@@ -2,6 +2,21 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Avant la prochaine mise en ligne
+
+La [liste d’exécution](TODOLIST.md) regroupe les retours du test Android et distingue les travaux intégrés, ceux à vérifier et ceux restant à faire. La campagne et les correctifs se développent en branches, la version publique reste 0.1.104 jusqu’à validation de l’ensemble. Après la prochaine mise en ligne, reprendre les évolutions en branche. Deux formes de durée de vie à éprouver séparément :
+
+- **Continuer dans le même carnet.** Garder le personnage, les ouvrages et le monde après la fin principale. Faire évoluer le personnage avec des capacités qui ouvrent des actions et des projets facultatifs, plutôt que des bonus cumulés ou des ressources à farmer. Prouver l’usage d’une capacité dans le monde existant, puis sa reprise.
+- **Relancer ailleurs.** Ouvrir un autre carnet sans toucher au premier. Comparer les premières décisions et les voies réellement prises sur deux parties ; un décor différent ne suffit pas si l’on refait les mêmes gestes dans le même ordre.
+
+Ces objectifs orientent la boucle suivante ; ils ne changent pas le périmètre de la prochaine publication.
+
+Direction de campagne : le mystère de la ville noyée est un fil rouge, pas un ordre de quêtes. Les îles doivent offrir des gestes différents. Le joueur peut rejoindre la cité par les hauteurs d’exploration ou par les accès qu’il aménage, puis terminer la quête sans perdre sa sauvegarde. Voir [le découpage du premier acte](docs/CAMPAGNE-LIBRE.md).
+
+État du développement : deux accès aux Aiguilles, digue réversible au sud vers la mare ou l’oseraie, et boucle calcaire des Cloches creuses au nord-ouest. Le banc de Veillemer peut ouvrir une passerelle sèche ou un véritable ponton secondaire ; ce choix local n’est pas requis pour la cité. L’Aulnaie et la boucle calcaire historique restent sur le Goulet ; un trajet candidat dessert une île distincte, les Cloches, à ne pas confondre avec la boucle à pied. Le dénouement de la cité est jouable dans la branche de développement : deux accès et deux issues qui changent les lieux sans fermer la partie. Les parcours existants connaissent déjà l’itinéraire ; il reste à vérifier la découverte et à mesurer la durée utile avec les quêtes optionnelles.
+
+Le candidat des Cloches intègre un quai distinct, deux vents et deux côtés de navigation vérifiés au moteur sur deux graines, la reprise v7 et une page d’Atlas après le premier débarquement. Un aller-retour tactile a été prouvé sur la branche antérieure ; les essais navigateur de cette version, la seconde approche à vue et une activité propre au lieu restent à valider. L’établi mural a été écarté : dans six essais, un établi ordinaire posé de côté permettait de fabriquer sans gêner le passage. Priorité à une activité que la zone rend possible, pas à un meuble supplémentaire.
+
 ## Validation en cours · tranche du Goulet (non publiée)
 
 - **Intégré en brouillon :** vraie aube avant le premier départ, pêche manuelle sans hache ni stèle, les deux gestes au quai, réveil sur un sol accessible, appuis cohérents dans les pentes et un cap qui n’indique plus de traverser le récif. Le filet n’est plus masqué par un panneau sans action.
@@ -14,6 +29,11 @@
 - Au Goulet, une halte au quai réchauffe dès l'arrivée. Sur le plateau, elle est plus rapide à rejoindre depuis la réserve avec le contrepoids. C'est l'implantation qui change l'usage, pas le plan.
 - Conserver d'abord les poses unitaires : dans une halte vérifiée, toit et feu seuls donnent la même protection sans payer le mur. Le plan ne doit ni imposer de démonter l'original, ni prendre de ressources dans un casier ou le bac, ni permettre une pose partielle.
 - Pas de menu ni de format de sauvegarde avant une comparaison contre le meilleur chemin manuel, sur petit écran tactile avec la vraie grille. Étudier une seule empreinte lisible, annulable sans conséquence.
+
+## Laboratoire · la caisse ouverte, la cale reste à portée de marche
+
+- À la lisière du premier quai après la caisse du treuil, un appui sans action disponible indique simplement d’approcher la cale si le canot est prêt. Ce conseil ne déplace pas le joueur et n’apparaît pas avant la vraie aube.
+- « Ouvrir », « Choisir la voile », « Embarquer », la récolte et la construction gardent leurs propres gestes, au clavier comme au tactile. Ailleurs, l’aide de récolte reste inchangée.
 
 ## Laboratoire · au quai, bâtir ou reprendre la mer
 
@@ -38,7 +58,7 @@
 
 - **Réalisé :** départ et retour sans hache ni stèle, choix de la voile indépendant au quai, carrelet installé à la main ou via le câble. Ni le mode d’emploi ni les ressources ne constituent un but obligatoire.
 - **Vérifié en simulation :** deux premières nuits jouées, passage du chenal, pêche, retour et revisite, graine 42 et 233. Les sauvegardes maritimes divergentes ont une enveloppe v5 ; consulter [le plan de vérification](docs/superpowers/plans/2026-12-21-voie-du-goulet.md).
-- **À améliorer :** à 100 PV, on peut attraper un poisson, mais pas le consommer ni en reprendre un. Comparer un poisson préparé à emporter et le soin actuel avant de lancer un lot suivant ; aucune faim, récompense ou recette ajoutée ici.
+- **Vérifié dans le cumul :** à 100 PV, on peut relâcher une prise au carrelet, réarmer le filet, reprendre un poisson et le retrouver après reprise du carnet. Pas de recette ni de soin ajouté pour pouvoir repêcher.
 
 ## Candidat privé · dégager la vue du carrelet
 
@@ -401,3 +421,7 @@ Une sauvegarde tardive ne doit pas faire disparaître un toit construit dans l'a
 | Jeu gonflé artificiellement, ou mise en ligne prise pour test réussi | Prioriser le choix avant la nuit, éviter les trajets identiques imposés, distinguer artefact construit, artefact testé et URL vérifiée. |
 
 **Trace à conserver par palier :** date et heure, SHA, navigateur/support, graine, commande ou scénario, résultat (`réussi`, `échec`, `non exécuté`), capture ou lien de CI, limites restantes. N’inscrire un SHA public et une URL qu’une fois identifiés et vérifiés.
+
+### Candidat de regroupement avant validation
+
+La navigation, le carnet distinct et l’Atlas des Cloches ont été réunis avec les correctifs sur une branche d’essai. Première traversée libre et reprise en mer possibles ; l’Atlas n’identifie l’île qu’après accostage. Tester ensemble l’ancien Goulet, le nouveau quai, la fin de la Cité et leurs retours avant de juger cette branche prête. L’activité propre aux Cloches reste à éprouver, sans compteur ni trajet obligatoire.

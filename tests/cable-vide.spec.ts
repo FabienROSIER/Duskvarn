@@ -1,6 +1,7 @@
 import {expect,test,type BrowserContext} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
-import {gather,newWorld,restore,serialize,useCable,worldCableRoute,worldCableStatus} from '../src/world.ts';
+import {assemble,gather,newWorld,restore,serialize,stock,useCable,worldCableRoute,worldCableStatus,worldCarreletStatus} from '../src/world.ts';
+import {waitInPlace} from './stationary-clock.ts';
 const key='duskvarn-v1-1';
 const portrait={viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:'reduce'} as const;
 
@@ -75,7 +76,7 @@ for(const count of [0,1,4])test('reprise sans indicateur de découverte : '+coun
     const raw=serialize(s);
     expect(JSON.parse(raw).voyage.reserveSeen).toBeUndefined();
     const {p,tap,raw:read}=await boot(c,raw);
-    if(count===0)await expect(p.locator('#cable-panel')).toBeHidden({timeout:2500});
+    if(count===0||count===4)await expect(p.locator('#cable-panel')).toBeHidden({timeout:2500});
     else{
       await expect(p.locator('#cable-panel')).toBeVisible();
       await expect(p.locator('#cable-status')).toHaveText('Bac hors service · départ près de la réserve haute.');
@@ -116,5 +117,76 @@ test('la réserve peut être à zéro et le bac chargé reste manœuvrable à la
     await tap('#cable-collect');await p.clock.runFor(190);
     expect(restore(await raw())!.bag.pierre).toBe(4);
     await expect(p.locator('#cable-collect')).toBeHidden();
+  }finally{await c.close();}
+});
+
+for(const viewport of [{width:320,height:480},{width:640,height:360}]){
+  test('après le retour du dernier bac vide, la cale libère la palette à '+viewport.width+'×'+viewport.height,async({browser},info)=>{
+    test.slow();
+    const c=await browser.newContext({...portrait,viewport});
+    try{
+      const s=shore(),route=worldCableRoute(s);
+      Object.assign(s.player,route.source);expect(useCable(s,{kind:'rig'}).ok).toBe(true);
+      Object.assign(s.player,s.chart.docks.shoal.land);
+      const {p,tap,raw,capture}=await boot(c,serialize(s));
+      const panel=p.locator('#cable-panel'),camera=p.getByRole('navigation',{name:'Caméra'}),controls=p.locator('#gather');
+      await expect(p.locator('#cable-all')).toBeVisible();
+      await tap('#cable-all');await p.clock.runFor(190);
+      expect(restore(await raw())!.cable).toMatchObject({phase:'descente',load:4});
+      await expect(p.locator('#cable-brake')).toBeVisible();
+      await tap('#cable-brake');await p.clock.runFor(190);
+      await expect(p.locator('#cable-resume')).toBeVisible();
+      await tap('#cable-resume');await waitInPlace(p,Math.ceil(route.downSeconds*1000)+800);
+      await expect(p.locator('#cable-collect')).toBeVisible();
+      await tap('#cable-collect');await p.clock.runFor(220);
+      await expect(panel).toBeVisible();
+      await expect(p.locator('#cable-status')).toContainText('remonte à vide');
+      if(viewport.width===640)await expect(camera).toBeHidden();
+      await waitInPlace(p,Math.ceil(route.returnSeconds*1000)+800);
+      const read=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
+      const done=await read();
+      expect(done.bag.pierre).toBe(4);
+      expect(worldCableStatus(done)).toMatchObject({station:'receiver',phase:'pret',reserve:0,auQuai:0,actions:[]});
+      await expect(controls).toHaveAccessibleName(/Rembarquer/);
+      await capture(info.outputPath('dernier-bac-vide.png'));
+      await expect(panel).toBeHidden({timeout:1500});
+      await expect(camera).toBeVisible();
+      const last=await raw();
+      await p.reload();expect(await raw()).toBe(last);
+      await tap('#continue');await p.clock.runFor(200);
+      await expect(panel).toBeHidden({timeout:1500});
+      await expect(controls).toHaveAccessibleName(/Rembarquer/);
+      const again=await read();expect(again.bag).toEqual(done.bag);expect(again.cable).toEqual(done.cable);
+    }finally{await c.close();}
+  });
+}
+
+test('le bac sans pierres se réaffiche pour le contrepoids et prend une seule corde',async({browser})=>{
+  const c=await browser.newContext({...portrait,viewport:{width:320,height:480}});
+  try{
+    const s=shore(),route=worldCableRoute(s);
+    Object.assign(s.player,route.source);expect(useCable(s,{kind:'rig'}).ok).toBe(true);
+    Object.assign(s.player,s.shoal.reserve);
+    for(let i=0;i<4;i++)expect(gather(s).ok).toBe(true);
+    expect(s.shoal.reserve.left).toBe(0);
+    s.bag.fibre=2;expect(assemble(s,'corde').ok).toBe(true);
+    const {block}=worldCarreletStatus(s)!.site;
+    // À portée du bloc et du poste haut : la prise, puis la sangle passent par les vraies commandes.
+    Object.assign(s.player,{x:(block.x+route.source.x)/2,z:(block.z+route.source.z)/2});
+    const {p,tap,raw}=await boot(c,serialize(s));
+    const heavy=p.locator('#cable-heavy'),panel=p.locator('#cable-panel');
+    await expect(panel).toBeHidden();
+    await expect(p.locator('#gather')).toHaveAccessibleName('Soulever le contrepoids du carrelet');
+    await tap('#gather');await p.clock.runFor(190);
+    expect(restore(await raw())!.carrelet?.state.block.place).toBe('held');
+    await expect(panel).toBeVisible();
+    await expect(heavy).toBeVisible();
+    await expect(heavy).toHaveText('Sangler · 1 corde');
+    await tap('#cable-heavy');await p.clock.runFor(190);
+    const sent=restore(await raw())!;
+    expect(sent.carrelet?.state.block.place).toBe('descending');
+    expect(sent.bag.pierre).toBe(4);expect(stock(sent).corde).toBe(0);
+    await expect(p.locator('#cable-status')).toHaveText('Le contrepoids descend.');
+    await expect(heavy).toBeHidden();
   }finally{await c.close();}
 });

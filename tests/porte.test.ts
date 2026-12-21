@@ -1,0 +1,39 @@
+import {readFileSync} from 'node:fs';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {act,canPlace,newWorld,place,restore,serialize,step} from '../src/world.ts';
+test('une porte ouverte se conserve, un carnet ancien reste identique',()=>{
+ const s=newWorld(42), old=serialize(s);assert.equal(serialize(restore(old)!),old);
+ Object.assign(s.bag,{bois:60,pierre:20,fibre:20});
+ const p={x:s.player.x+3,z:s.player.z}, bench={x:s.player.x,z:s.player.z-3};
+ assert.equal(place(s,'etabli',bench,0).ok,true);assert.equal(canPlace(s,'porte',p,0).ok,true);
+ assert.equal(place(s,'porte',p,0).ok,true);
+ assert.equal(JSON.parse(serialize(s)).version,6);
+ Object.assign(s.player,{x:p.x,z:p.z-1.1});assert.equal(act(s).ok,true);
+ assert.equal(restore(serialize(s))?.buildings.find(b=>b.kind==='porte')?.doorOpen,true);
+});
+test('passage fermé de chaque côté, ouvert traversable puis fermeture depuis l’autre côté',()=>{
+ const s=newWorld(42); const p={x:s.player.x+3,z:s.player.z}, bench={x:s.player.x,z:s.player.z-3};
+ Object.assign(s.bag,{bois:60,pierre:20,fibre:20});assert.ok(place(s,'etabli',bench,0).ok);
+ assert.ok(place(s,'porte',p,0).ok);
+ const walk=(z:number)=>{for(let i=0;i<80;i++)step(s,1/60,{x:0,z});};
+ for(const dir of [-1,1]){
+  Object.assign(s.player,{x:p.x,z:p.z-dir*1.1});walk(dir);
+  assert.ok((s.player.z-p.z)*dir<-.3,'fermé, reste du côté initial');
+ }
+ Object.assign(s.player,{x:p.x,z:p.z-1.1});assert.notEqual(act(s),'voile');assert.ok(s.buildings.at(-1)?.doorOpen);
+ Object.assign(s.player,{x:p.x,z:p.z});act(s);assert.ok(s.buildings.at(-1)?.doorOpen,'ne ferme pas sur joueur');
+ Object.assign(s.player,{x:p.x,z:p.z-1.1});walk(1);assert.ok(s.player.z>p.z+1);
+ Object.assign(s.player,{x:p.x,z:p.z+1.1});act(s);assert.equal(s.buildings.at(-1)?.doorOpen,undefined);
+});
+test('une porte ne perd pas le volet de voyage v5 et le carnet historique est exact',()=>{
+ const raw=readFileSync(new URL('./fixtures/bac-halte-233.v5.json',import.meta.url),'utf8').trim();
+ const s=restore(raw)!;
+ assert.equal(serialize(s),raw);
+ // Le test d’enveloppe injecte uniquement un ouvrage valide, les gestes étant testés séparément.
+ Object.assign(s,{serial:s.serial+1});
+ s.buildings.push({id:'pose-'+s.serial,kind:'porte',x:s.rack.x,z:s.rack.z,a:0});
+ const saved=serialize(s), v=JSON.parse(saved);
+ assert.equal(v.version,6); assert.equal(v.baseVersion,5);
+ assert.equal(serialize(restore(saved)!),saved);
+});

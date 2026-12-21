@@ -19,6 +19,7 @@ test('le canot du Chenal conserve les commandes clavier et revient avec la sauve
   const error:string[]=[];
   try{
     let p=await c.newPage();p.on('pageerror',e=>error.push(e.message));
+    p.on('console',m=>{if(m.type()==='error'&&m.text().includes('Shader Error'))error.push(m.text());});
     await resume(p,shore());
     await expect(p.locator('canvas')).toHaveAttribute('data-canot','blender',{timeout:14000});
     await p.getByRole('button',{name:'Chenal',exact:true}).click();

@@ -1,3 +1,7 @@
+import {aulnaieHeight,aulnaieInland} from './aulnaie.ts';
+import {clochesInset,clochesHeight} from './cloches.ts';
+import {aiguillesCoast} from './aiguilles.ts';
+import {coteCite} from './cite.ts';
 export type ShoalPoint = { x: number; z: number };
 type Site = ShoalPoint & { id: string };
 
@@ -88,6 +92,13 @@ export function shoalHeight(seed: number, x: number, z: number) {
     (Math.abs(z - p.approachZ) - padHalfDepth) / 2.1, 0);
   const pad = 1 - grade(outsidePad);
   return natural * (1 - pad) + 1.56 * pad;
+}
+
+export function shoalInland(seed:number,x:number,z:number){
+  return Math.max(inland(profileFor(seed),x,z),aiguillesCoast(seed,x,z),aulnaieInland(seed,x,z),clochesInset(x,z),coteCite(seed,x,z));
+}
+export function shoalWorldHeight(seed:number,x:number,z:number){
+  return Math.max(shoalHeight(seed,x,z),1.25*grade(Math.max(aiguillesCoast(seed,x,z),coteCite(seed,x,z))/1.2),aulnaieHeight(seed,x,z),clochesHeight(x,z));
 }
 
 function westEdge(p: Profile) {
