@@ -1,5 +1,12 @@
 # Historique
 
+## 0.1.103 · Choisir son camp et ses gestes (candidat)
+
+- Le carnet Camp ne liste que les casiers accessibles sur la rive actuelle. Les installations connues de l’autre rive restent visibles dans l’Archipel.
+- Le comparateur replié affiche « Passe · Large » ou « Passe · Chenal », y compris après réouverture de la partie.
+- Un premier feu allumé sous abri compte comme un camp prêt, même sans hache. En quittant l’abri, les conseils habituels reviennent ; le départ en mer attend toujours la première aube réelle.
+- Si plusieurs ateliers ont un lot prêt, le geste privilégie celui que le sac peut recevoir. À résultat égal, la station la plus proche reste prioritaire. Aucun prélèvement n’est automatique.
+
 ## 0.1.102 · Bâtir, récolter ou repartir (candidat)
 
 - Au Goulet, une ligne signale que le foyer peut utiliser les pierres directement dans le bac. Elle disparaît si cette pose n’est pas à portée ou finançable ; la récupération manuelle reste disponible.

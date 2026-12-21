@@ -10,10 +10,22 @@
 
 ## Laboratoire · au quai, bâtir ou reprendre la mer
 
+- À la cale du Goulet, le bouton replié rappelle la passe choisie, même après une fermeture ou un retour sans traversée. Le choix reste libre et n’occulte ni le bac ni Rembarquer.
 - Au Goulet, une ligne signale les pierres du bac seulement si un foyer proche peut effectivement les utiliser. Récupérer la charge et repartir restent possibles ; aucune pierre ne passe dans le sac lors de la pose directe. Un foyer protégé par un toit permet une halte météo facultative.
 - Au Rivage, le rappel de scierie ne paraît que si un lot est retirable près d’un canot à quai, après une vraie traversée. Les signaux de froid, les menaces et les caisses priment. Le joueur peut retirer le lot dans Camp ou repartir sans détour.
 - De retour au camp du Rivage, le signal de stèle s’efface sous le vrai abri chaud même après un premier voyage. Il revient en sortant ; récolter et ressemer ne rendent pas le repère obligatoire.
 - Pas de ration de poisson à emporter pour l’instant : elle ferait doublon avec le soin transportable. Un nouvel usage ne vaut le coût d’un changement de carnet que s’il laisse une activité propre.
+
+## Laboratoire · distinguer les camps des deux rives
+
+- Dans Fabrication → Camp, ne mesurer à pied que les ouvrages de la rive actuelle. Un casier de l’autre rive reste consultable dans Archipel → Relais des deux rives, sans laisser croire qu’il est accessible en marchant.
+- Aucun changement des recettes, de la maturation, de la portée de retrait ni des carnets. Vérifier un retrait réel sur chacune des rives et un camp vide lorsque le casier est de l’autre côté.
+- À pied, lorsque plusieurs lots mûrs sont à portée, le geste propose un lot que le sac peut recevoir. À disponibilité égale, le plus proche reste prioritaire ; si le seul lot est bloqué, le geste explique toujours comment faire de la place.
+
+## Laboratoire · le foyer avant la hache
+
+- Si le joueur choisit de récolter à la main puis d’allumer un foyer à l’abri, le jeu reconnaît ce camp tant qu’il y reste. La hache reste dans Fabrication, et son aide revient dès la sortie du refuge.
+- La première nuit conserve son compte à rebours. La traversée reste indisponible avant la vraie aube ; aucun changement de coût, de survie ou de carnet. Le trajet de construction à main nue est vérifié sur sept graines dans la simulation.
 
 ## Laboratoire · la voie du Goulet après l’aube (non publiée)
 

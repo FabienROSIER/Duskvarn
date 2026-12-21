@@ -1101,16 +1101,18 @@ type FootInteractionName={label:string;hint:string};
 type FootInteraction=FootInteractionName&({kind:'cargo'|'wait'|'boat'|'sailcloth'|'stele'|'vestige'|'gather'|'none'}|{kind:'production';building:Building;canCollect:boolean}|{kind:'carrelet';action:CounterweightAction});
 function readyStation(s:State):FootInteraction|undefined{
   if(atSea(s))return;
-  let best:FootInteraction|undefined,nearest=Infinity;
+  let best:Extract<FootInteraction,{kind:'production'}>|undefined,nearest=Infinity;
   for(const b of s.buildings){
     if(!b.batch||legacyBuildingShore(b)!==s.region)continue;
     const distance=dist(b,s.player);
-    if(distance>CAMP_REACH||distance>=nearest)continue;
+    if(distance>CAMP_REACH)continue;
     const lot=production(b,s.t);
     if(!lot||lot.remaining>0)continue;
-    nearest=distance;
     const {amount,output}=lot.recipe;
     const canCollect=productionCollectionRejection(s,output,amount)===null;
+    // Un lot bloqué ne prend pas le geste d’un lot retirable à portée.
+    if(best&&(canCollect===best.canCollect?distance>=nearest:!canCollect))continue;
+    nearest=distance;
     best=output==='planche'
       ?{kind:'production',building:b,canCollect,label:'Retirer',hint:'Retirer '+amount+' planches de la scierie'}
       :{kind:'production',building:b,canCollect,label:'Récolter',hint:'Récolter '+amount+' '+(output==='fibre'?'fibres':'baies')+' au potager'};
@@ -1199,9 +1201,9 @@ export function firstNightPreparation(s:State):'froid'|'camp'|'voile'|null{
   if(firstStormCold(s))return 'froid';
   return s.buildings.some(b=>b.kind==='feu'&&legacyBuildingShore(b)==='home'&&hearthSheltered(s,b))?'camp':'voile';
 }
-/** Un camp réellement occupé passe avant les repères distants, même après un voyage, jamais devant la cale. */
+/** Un vrai camp chaud et occupé passe avant les repères distants, mais pas avant la cale. */
 export function settledCampContext(s:State):boolean{
-  if(!s.dawn||s.region!=='home'||atSea(s)||
+  if((!s.dawn&&(s.axe||isNight(s.t)))||s.region!=='home'||atSea(s)||
     s.cargo==='enRoute'||s.cargo==='livre'||dist(s.player,s.rack)<4.4||nearCale(s))return false;
   const {covered,fire}=warmth(s);
   return covered&&fire;
@@ -1215,7 +1217,10 @@ export const OPEN_QUAY_CAP='Canot au quai · traversée possible';
 export function objective(s:State){
   if(atSea(s))return 'En mer · '+(s.passage==='large'?'passe du large':'chenal sous le vent');
   if(s.region==='shoal')return worldCableGuidance(s)?.objective??'Goulet noir · exploration libre';
-  if(settledCampContext(s))return s.t>=900&&s.t<930?'Première aube · camp abrité':'Camp abrité · feu allumé';
+  if(settledCampContext(s)){
+    if(!s.dawn)return 'Camp abrité · feu prêt pour la nuit';
+    return s.t>=900&&s.t<930?'Première aube · camp abrité':'Camp abrité · feu allumé';
+  }
   if(s.dawn){
     if(nearCale(s)){
       if(s.cargo==='livre')return 'Au quai · caisse à ouvrir';
