@@ -5,16 +5,16 @@ import {avancer,bouche,marcher,sousRoche} from './premiere-nuit-fixture.ts';
 import {matinAuCamp,matinSansHache} from './cap-camp-fixture.ts';
 
 for(const lire of [false,true]){
-  test('le camp habité prime sans fermer le cap de '+(lire?'la cale':'la stèle'),()=>{
+  test('le camp habité prime sans imposer '+(lire?'la cale':'la stèle'),()=>{
     const s=matinAuCamp(lire);
     assert.equal(s.visits.ruins,lire);
-    assert.equal(navigationUnlocked(s),lire);
+    assert.equal(navigationUnlocked(s),true);
     const avant=serialize(s);
     assert.equal(objective(s),'Première aube · camp abrité');
     assert.equal(serialize(s),avant);
     marcher(s,bouche(s),.52);
     assert.equal(warmth(s).covered,false);
-    assert.equal(objective(s),lire?'Canot au quai · cap sur le basalte du Goulet':'Première aube · trouve la stèle des ruines');
+    assert.equal(objective(s),lire?'Première aube · rivage libre':'Ruines · stèle brisée');
     sousRoche(s);
     avancer(s,30);
     assert.equal(objective(s),'Camp abrité · feu allumé');
@@ -24,7 +24,7 @@ for(const lire of [false,true]){
 test('un survivant qui a monté son feu à mains nues n’a pas à fabriquer une hache pour être chez lui',()=>{
   const s=matinSansHache();
   assert.equal(objective(s),'Première aube · camp abrité');
-  assert.equal(navigationUnlocked(s),false);
+  assert.equal(navigationUnlocked(s),true);
   marcher(s,bouche(s),.52);
-  assert.equal(objective(s),'Première aube · trouve la stèle des ruines');
+  assert.equal(objective(s),'Ruines · stèle brisée');
 });

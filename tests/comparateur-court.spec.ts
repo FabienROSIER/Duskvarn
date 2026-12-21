@@ -1,13 +1,21 @@
 import {expect,test,type Page,type Browser} from '@playwright/test';
-import {newWorld,restore,serialize,useCable,worldCableRoute,voyageStatus,type State} from '../src/world.ts';
+import {footInteraction,isWet,navigationUnlocked,newWorld,restore,serialize,useCable,worldCableRoute,voyageStatus,type State} from '../src/world.ts';
+import {campSansHache,matinSansHache} from './cap-camp-fixture.ts';
+import {bouche,jusqua,marcher} from './premiere-nuit-fixture.ts';
+import {waitInPlace} from './stationary-clock.ts';
 
 const SAVE='duskvarn-v1-1';
 const compact={width:320,height:568};
+function marcherAuQuai(s:State){
+  marcher(s,bouche(s),.52);marcher(s,{x:s.shelter.x+10,z:s.shelter.z+12},1);
+  marcher(s,{x:22,z:-9},1);marcher(s,s.chart.docks.home.land,.5);
+}
 function ready(rain:boolean){
-  const s=newWorld(42);
-  s.t=rain?655:498;
-  s.dawn=s.axe=s.visits.ruins=true;
-  Object.assign(s.player,s.chart.docks.home.land);
+  const s=matinSansHache();
+  if(rain)jusqua(s,1536);
+  marcherAuQuai(s);
+  expect(s.dawn).toBe(true);expect(s.axe).toBe(false);expect(s.visits.ruins).toBe(false);
+  expect(isWet(s.t)).toBe(rain);expect(footInteraction(s).kind).toBe('boat');
   return s;
 }
 async function boot(browser:Browser,s:State,viewport=compact){
@@ -89,6 +97,36 @@ test('quai à 320 × 568 : la pluie conserve le conseil, les deux estimations et
   }finally{await c.close();}
 });
 
+test('au même quai le comparateur attend la première aube réelle et la voile reste utilisable',async({browser},info)=>{
+  const s=campSansHache();jusqua(s,877);marcherAuQuai(s);
+  expect(s.t).toBeLessThan(900);expect(s.dawn).toBe(false);expect(navigationUnlocked(s)).toBe(false);
+  expect(s.axe).toBe(false);expect(s.visits.ruins).toBe(false);
+  expect(footInteraction(s).kind).toBe('sailcloth');
+  const {c,p,tap,read}=await boot(browser,s,{width:320,height:480});
+  try{
+    await expect(p.locator('#voyage-bar')).toBeHidden();await expect(p.locator('#voyage-expand')).toBeHidden();
+    await expect(p.locator('#gather')).toHaveAccessibleName('Choisir quoi faire de la voile');
+    const choice=p.getByRole('dialog',{name:'Le toit ou le treuil'});
+    await tap('#gather');await expect(choice).toBeVisible();
+    // En 480 px, faire défiler la fiche avant de toucher son dernier bouton.
+    await p.locator('#cancel-choice').scrollIntoViewIfNeeded();await p.locator('#cancel-choice').tap();
+    await expect(choice).toBeHidden();await expect(p.locator('#voyage-bar')).toBeHidden();
+    await p.screenshot({path:info.outputPath('01-avant-aube.png')});
+    expect((await read()).nav.mode).toBe('moored');
+
+    await waitInPlace(p,Math.ceil((900-s.t)*1000)+360);
+    await expect(p.locator('#voyage-bar')).toBeVisible();
+    await expect(p.locator('#voyage-info')).toContainText('Sans pluie');
+    await expect(p.locator('#gather')).toHaveAccessibleName('Embarquer vers l’autre rive');
+    await p.screenshot({path:info.outputPath('02-apres-aube.png')});
+    await tap('#sail-lee');await tap('#gather');
+    const departed=await read();expect(departed.t).toBeGreaterThanOrEqual(900);
+    expect(departed.dawn).toBe(true);expect(departed.axe).toBe(false);expect(departed.visits.ruins).toBe(false);
+    expect(departed.choice).toBeNull();expect(departed.passage).toBe('chenal');
+    expect(departed.nav).toMatchObject({mode:'sailing',lastDock:'home'});
+  }finally{await c.close();}
+});
+
 test('à couvert avec des vitaux hauts, le panneau suit leur flux même avec le texte agrandi',async({browser})=>{
   const s=ready(true);s.bag={bois:1200,pierre:1400,fibre:1600,baies:900};
   Object.assign(s.player,{temp:35,stamina:11,hp:79});
@@ -147,9 +185,12 @@ test('Goulet : passe de retour et câble restent de vraies commandes, puis accos
     await tap('#gather');expect((await read()).nav).toMatchObject({mode:'sailing',lastDock:'shoal'});
     await expect(p.locator('#route-picks')).toBeHidden();
   }finally{await c.close();}
-  const sea=ready(false),berth=sea.chart.docks.shoal.berth;
+  // Cas historique explicite : un carnet v2 déjà en mer peut encore accoster avant 900 s.
+  const sea=newWorld(42),berth=sea.chart.docks.shoal.berth;
+  sea.dawn=sea.axe=sea.visits.ruins=true;
   sea.nav={version:1,mode:'sailing',lastDock:'home',...berth,heading:Math.PI,speed:0};
   Object.assign(sea.player,berth);
+  expect(sea.t).toBeLessThan(900);expect(JSON.parse(serialize(sea)).version).toBe(2);
   expect(voyageStatus(sea).action).toBe('dock');
   const stop=await boot(browser,sea);
   try{

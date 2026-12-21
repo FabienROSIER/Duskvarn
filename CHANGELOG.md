@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.101 · Récupérer le contrepoids au quai
+
+- Au mouillage du Goulet Noir, « Soulever le bloc » apparaît à portée d’un contrepoids posé. « Rembarquer » reste disponible, y compris sur E, pour repartir sans le bloc.
+- Un contrepoids laissé au quai dans une sauvegarde existante peut également être soulevé. Les règles de pêche, de navigation et de sauvegarde ne changent pas.
+
 ## 0.1.100 · Indiquer sans tracer la route
 
 - Au Rivage, à la sortie du refuge, le jeu situe la stèle derrière le rocher lorsque suivre la flèche ferait rentrer dans le camp. Depuis les flancs et plus loin, le repère habituel reste disponible.

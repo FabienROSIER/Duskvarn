@@ -1,12 +1,12 @@
 import {expect,test} from '@playwright/test';
 import {newWorld,serialize} from '../src/world.ts';
 
-test('le départ donne un motif de traverser sans révéler la réserve sur la carte',async({page},info)=>{
+test('la traversée se propose précisément au quai sans révéler la réserve sur la carte',async({page},info)=>{
   const s=newWorld(42);s.t=904;s.dawn=true;s.axe=true;s.visits.ruins=true;
   Object.assign(s.player,s.chart.docks.home.land);
   await page.addInitScript(raw=>localStorage.setItem('duskvarn-v1-1',raw),serialize(s));
   await page.goto('/');await page.locator('#continue').click();
-  await expect(page.locator('#objective')).toHaveText('Canot au quai · cap sur le basalte du Goulet');
+  await expect(page.locator('#objective')).toHaveText('Canot au quai · traversée possible');
   await expect(page.locator('#gather')).toHaveAccessibleName('Embarquer vers l’autre rive');
   await page.screenshot({path:info.outputPath('cap-au-quai.png')});
   await page.locator('#map-open').click();

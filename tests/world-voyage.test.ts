@@ -108,15 +108,16 @@ test('un ancien slot reste v1 et conserve exactement ses données et son relief'
   assert.deepEqual(islandToWorld(42, 'shoal', local), { x: decoded.shoal.plateau.x, z: decoded.shoal.plateau.z });
 });
 
-test('au quai : hache, aube et stèle requises, caisse initiale prioritaire, aucune seconde toile', () => {
-  for (const lock of ['axe', 'dawn', 'ruins'] as const) {
+test('au quai : première aube requise mais ni hache ni stèle, caisse initiale prioritaire, aucune seconde toile', () => {
+  for (const [axe,ruins] of [[false,false],[false,true],[true,false],[true,true]]) {
     const s = ready(42);
-    if (lock === 'ruins') s.visits.ruins = false;
-    else s[lock] = false;
-    assert.equal(navigationUnlocked(s), false);
-    assert.equal(choosePassage(s, 'chenal').ok, false);
-    act(s);
-    assert.equal(atSea(s), false);
+    s.axe=axe;s.visits.ruins=ruins;s.dawn=false;
+    assert.equal(navigationUnlocked(s),false);
+    assert.equal(choosePassage(s,'chenal').ok,false);
+    act(s);assert.equal(atSea(s),false);
+    s.dawn=true;
+    assert.ok(navigationUnlocked(s));assert.ok(choosePassage(s,'chenal').ok);
+    action(s);assert.ok(atSea(s));
   }
   const s = ready(42);
   Object.assign(s, { choice: 'treuil', cargo: 'livre' });

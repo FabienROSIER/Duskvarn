@@ -81,8 +81,16 @@ test('bifurcation réelle : le toit existe, la nuit passe sous abri',async({brow
   await page.screenshot({path:info.outputPath('paysage-nuit.png')});
   await page.close();page=await ctx.newPage();
   await page.addInitScript(k=>{const w=JSON.parse(localStorage.getItem(k)!);w.t=899.6;Object.assign(w.player,{x:w.buildings[0].x,z:w.buildings[0].z,temp:60});localStorage.setItem(k,JSON.stringify(w));},key);
-  await resume(page);await expect(page.locator('#objective')).toContainText('Première aube');
-  await expect(page.locator('#vitals')).toContainText('À couvert');await ctx.close();
+  await resume(page);
+  // L’aube n’est pas le cap local : la stèle peut déjà être visible depuis le toit.
+  await expect(page.locator('#notice')).toHaveText('Tu as tenu jusqu’à l’aube. La grève te rend le jour.');
+  await expect(page.locator('#vitals')).toContainText('À couvert');
+  await save(page);
+  const morning=await read(page);
+  expect(morning).toMatchObject({dawn:true,died:0,visits:{ruins:false},choice:'toit',cargo:'absent'});
+  expect(morning.t).toBeGreaterThanOrEqual(900);
+  expect(morning.buildings).toEqual(w1.buildings);
+  await ctx.close();
 });
 test('le Fend-Sel est combattable, les erreurs de l’écran titre sont visibles',async({browser},info)=>{
   const ctx=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});

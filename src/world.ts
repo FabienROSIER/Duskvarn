@@ -47,7 +47,7 @@ export type State={
   chart:NavigationMap,nav:NavigationState,region:IslandId,shoal:WorldShoal,passage:Passage,shoalVisited:boolean,
   shoalReserveSeen?:true,cable?:CableState,patelle?:PatelleState,patelleImpact?:number,shoalWindKnown?:true,carrelet?:{state:CounterweightState;caught:boolean}
 };
-const VERSION=1, VOYAGE_VERSION=2, CABLE_VERSION=3, CARRELET_VERSION=4, GENERATOR=WORLD_GENERATOR_VERSION;
+const VERSION=1, VOYAGE_VERSION=2, CABLE_VERSION=3, CARRELET_VERSION=4, OPEN_SEA_VERSION=5, GENERATOR=WORLD_GENERATOR_VERSION;
 const MATERIAL_LIMIT=1_000_000;
 export const INITIAL_TIME=498;
 export const WINCH_SECONDS=12;
@@ -96,7 +96,11 @@ function shoalInWorld(seed:number):WorldShoal{
 export const atSea=(s:State)=>s.nav.mode==='sailing';
 /** Le relief ralentit le refroidissement, sans constituer un toit. */
 export const underLee=(s:State)=>s.region==='shoal'&&!atSea(s)&&dist(s.shoal.lee,s.player)<s.shoal.lee.radius;
-export const navigationUnlocked=(s:State)=>s.axe&&s.dawn&&s.visits.ruins;
+const legacyVoyage=(s:State)=>s.axe&&s.dawn&&s.visits.ruins;
+// A first departure needs the actual first sunrise, not just a discovered landmark.
+// Historical v2–v4 already afloat/returned must stay playable even with a pre-dawn clock.
+export const navigationUnlocked=(s:State)=>s.dawn&&(s.t>=900||
+  (legacyVoyage(s)&&(atSea(s)||s.shoalVisited||s.passage!=='large')));
 export const boatPose=(s:State)=>navigationPose(s.chart,s.nav);
 export const nodesOn=(s:State,id:IslandId):Node[]=>id==='home'?s.nodes:s.shoal.nodes;
 export const seaWeather=(t:number):Weather=>isWet(t)?{storm:.92,wind:.78}:isNight(t)?{storm:.33,wind:.6}:{storm:.16,wind:.41};
@@ -105,7 +109,7 @@ const cableGeometry=new WeakMap<NavigationMap,CableRoute>();
 // Convenience for controls only. operateCable() independently enforces the station radius.
 const CABLE_STATION_RANGE=2.45;
 const HARVEST_RANGE=2.65;
-const canHandleCable=(s:State)=>s.region==='shoal'&&s.shoalVisited&&navigationUnlocked(s)&&!atSea(s);
+const canHandleCable=(s:State)=>s.region==='shoal'&&s.shoalVisited&&!atSea(s);
 const activeCable=(s:State)=>s.cable&&s.cable.phase!=='aReparer'?s.cable:undefined;
 
 
@@ -596,9 +600,18 @@ export function shoalColdHalt(s:State,following=false):P|null{
   }
   return null;
 }
+const WALK_SPEED=4.7;
+const TERRAIN_PROBE=WALK_SPEED/60, TERRAIN_RISE=.13+TERRAIN_PROBE*.60;
 function terrainWalkable(s:State,from:P,p:P){
-  const h=worldHeight(s.seed,p.x,p.z);
-  if(h<.30||Math.abs(h-worldHeight(s.seed,from.x,from.z))>.13+dist(from,p)*.60)return false;
+  if(worldHeight(s.seed,p.x,p.z)<.30)return false;
+  const dx=p.x-from.x,dz=p.z-from.z,length=Math.hypot(dx,dz);
+  if(length>1e-8){
+    // Même pente dans le même sens à plein manche, à mi-course ou avec un pas subdivisé.
+    // Prendre la pente dans le sens du pas conserve les traversées en biais sur une épaule.
+    const d=TERRAIN_PROBE/length;
+    const ahead=worldHeight(s.seed,from.x+dx*d,from.z+dz*d);
+    if(Math.abs(ahead-worldHeight(s.seed,from.x,from.z))>TERRAIN_RISE)return false;
+  }
   for(const n of nodesOn(s,s.region)){
     const r=solidRadius(n);
     if(r>0&&dist(n,p)<r&&dist(n,p)<=dist(n,from))return false;
@@ -619,6 +632,12 @@ function landingFoot(s:State,dock:Dock,blocked?:(p:P)=>boolean):P|null{
 }
 const sailingPorts=(s:State)=>terrainPorts(s.seed,dock=>!!landingFoot(s,dock));
 const nearCale=(s:State)=>dist(s.player,s.chart.docks[s.region].land)<=2.8;
+/** La prise au sol reste possible quand le geste principal de la cale est Rembarquer. */
+export function canLiftQuayCounterweight(s:State):boolean{
+  const block=s.carrelet?.state.block;
+  return block?.place==='ground'&&canHandleCable(s)&&nearCale(s)&&
+    dist(s.player,worldP(s,block.at))<=COUNTERWEIGHT_FOOT_REACH&&counterweightSite(s)!==null;
+}
 
 /** Only promise cover that a survivor can reach directly from the actual landing spot.
  * The natural refuge/camp further inland remains useful but doesn't qualify as a quay repli. */
@@ -680,7 +699,7 @@ export function passagePreview(s:State){
 
 export function choosePassage(s:State,passage:Passage):Result{
   if(passage!=='large'&&passage!=='chenal')return refused('Passe inconnue.');
-  if(!navigationUnlocked(s))return refused('Il faut une hache, avoir tenu jusqu’à l’aube et lu la stèle.');
+  if(!navigationUnlocked(s))return refused('Le canot sera accessible à la première aube.');
   if(atSea(s))return refused('Choisis la passe à la cale. Suis les bouées à la rame.');
   if(!nearCale(s)||s.nav.mode!=='moored'||s.nav.dock!==s.region)return refused('Approche le canot à la cale.');
   s.passage=passage;
@@ -706,7 +725,7 @@ export function voyageStatus(s:State):VoyageStatus{
 }
 
 function sailAction(s:State):Result{
-  if(!navigationUnlocked(s))return refused('Il faut une hache, avoir tenu jusqu’à l’aube et lu la stèle.');
+  if(!navigationUnlocked(s))return refused('Le canot sera accessible à la première aube.');
   if(s.nav.mode==='sailing'){
     const trip=tryDock(s.chart,sailingPorts(s),s.nav);
     if(!trip.ok)return refused(trip.reason==='too-fast'?'Ralentis pour accoster.':
@@ -835,7 +854,7 @@ export function worldPatelleSite(s:State):PatelleSite {
   return placed;
 }
 function patelleOnLand(s:State){
-  return s.region==='shoal'&&s.shoalVisited&&navigationUnlocked(s)&&!atSea(s);
+  return s.region==='shoal'&&s.shoalVisited&&!atSea(s);
 }
 export function patelleNear(s:State){
   return patelleOnLand(s)&&s.patelle?.phase!=='vaincue'&&dist(worldPatelleSite(s).origin,s.player)<=PATELLE_TERRITORY;
@@ -965,6 +984,49 @@ export function thermalCare(s:State,dt:number):'froid'|'feu'|null{
   stepLandThermalVitals(next,dt);
   return next.player.hp<s.player.hp?'froid':next.player.hp>s.player.hp?'feu':null;
 }
+// Ordre fixe : centre, puis petits écarts de distance croissante. Aucun déplacement de l’ouvrage.
+const DIAGONAL=Math.SQRT1_2;
+const RESPAWN_DIRECTIONS=[[0,1],[0,-1],[1,0],[-1,0],
+  [DIAGONAL,DIAGONAL],[-DIAGONAL,DIAGONAL],[DIAGONAL,-DIAGONAL],[-DIAGONAL,-DIAGONAL]] as const;
+function canWakeAt(s:State,p:P):boolean{
+  if(legacyBuildingShore(p)!==s.region||worldHeight(s.seed,p.x,p.z)<.36||
+    insideSolid(s,p,PLAYER_CLEARANCE)||!terrainWalkable(s,p,p))return false;
+  if(s.region==='shoal'&&s.shoalVisited&&
+    occupied(PATELLE_FOOT,frame(worldPatelleSite(s).origin).local(p),PLAYER_CLEARANCE))return false;
+  // Une courte sortie en ligne droite, avec les contrôles de terrain et de collision de la marche.
+  return RESPAWN_DIRECTIONS.some(([x,z])=>{
+    let from=p;
+    for(let i=1;i<=3;i++){
+      const to={x:p.x+x*.28*i,z:p.z+z*.28*i};
+      if(solidHit(s,from,to,PLAYER_CLEARANCE)||!terrainWalkable(s,from,to))return false;
+      from=to;
+    }
+    return true;
+  });
+}
+function wakeNear(s:State,p:P,rings:number,first=1):P|null{
+  if(first===1&&canWakeAt(s,p))return p;
+  for(let i=first;i<=rings;i++)for(const [x,z] of RESPAWN_DIRECTIONS){
+    const candidate={x:p.x+x*.65*i,z:p.z+z*.65*i};
+    if(canWakeAt(s,candidate))return candidate;
+  }
+  return null;
+}
+function wakePoint(s:State):P{
+  for(const roof of s.buildings){
+    if(roof.kind!=='toit'||legacyBuildingShore(roof)!==s.region)continue;
+    const sheltered=wakeNear(s,roof,3); // Au plus 1,95 m, toujours sous ce toit.
+    if(sheltered)return sheltered;
+  }
+  const away=s.region==='shoal',bay=away?landingFoot(s,s.chart.docks.shoal):null;
+  const fallback=away?s.shoal.landing:s.spawn;
+  const anchor=bay??fallback;
+  const nearby=wakeNear(s,anchor,6)??wakeNear(s,away?s.shoal.lee:s.shelter,8);
+  if(nearby)return nearby;
+  if(canWakeAt(s,s.player))return s.player;
+  // Rare carnet où les deux replis sont cernés : encore 80 points, dans les 10,4 m de la cale/plage.
+  return wakeNear(s,anchor,16,7)??fallback;
+}
 export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   if(!Number.isFinite(dt)||dt<=0)return;
   dt=Math.min(.25,dt);
@@ -991,7 +1053,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   const carry=s.carrelet?counterweightMotion(s.carrelet.state):1;
   const running=carry===1&&length>.1&&sprint&&s.player.stamina>10;
   if(length>.025){
-    const speed=(running?7.3:4.7)*Math.min(1,length)*carry;
+    const speed=(running?7.3:WALK_SPEED)*Math.min(1,length)*carry;
     const unit={x:dir.x/length,z:dir.z/length};
     s.player.a=Math.atan2(unit.x,unit.z);
     move(s,s.player,unit.x*speed*dt,unit.z*speed*dt);
@@ -1009,8 +1071,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   if(s.player.hp<=0){
     dropCarreletAtDeath(s);
     // Seule une fraction du stock de matériaux est perdue ; les ouvrages et choix persistent.
-    const last=s.buildings.find(b=>b.kind==='toit'&&legacyBuildingShore(b)===s.region)??
-      (away?(landingFoot(s,s.chart.docks.shoal)??s.shoal.landing):s.spawn);
+    const last=wakePoint(s);
     s.player.x=last.x;s.player.z=last.z;s.player.hp=85;s.player.temp=62;s.player.stamina=90;
     let lost=0;
     for(const k of resources){
@@ -1061,7 +1122,7 @@ export function footInteraction(s:State):FootInteraction{
   }
   if(nearCale(s)&&navigationUnlocked(s))
     return {kind:'boat',label:s.region==='home'?'Embarquer':'Rembarquer',hint:s.region==='home'?(s.shoalVisited?'Embarquer vers le Goulet noir':'Embarquer vers l’autre rive'):'Rembarquer vers le premier rivage'};
-  if(s.region==='home'&&dist(s.player,s.rack)<4.4&&!s.choice)return {kind:'sailcloth',label:'Choisir',hint:'Choisir quoi faire de la voile'};
+  if(sailclothNearby(s))return {kind:'sailcloth',label:'Choisir',hint:'Choisir quoi faire de la voile'};
   if(s.region==='home'&&dist(s.player,s.ruins)<3.3&&!s.visits.ruins)return {kind:'stele',label:'Lire',hint:'Lire la stèle brisée'};
   const n=reach(s);
   if(canHandleCable(s)){
@@ -1137,21 +1198,29 @@ export function settledCampContext(s:State):boolean{
   const {covered,fire}=warmth(s);
   return covered&&fire;
 }
+// Un repère de proximité après l'aube n'est pas un ordre de mission.
+// Le refuge donne un point de vue reconnaissable vers les ruines.
+export const morningSteleNearby=(s:State)=>s.dawn&&s.region==='home'&&!atSea(s)&&!s.visits.ruins&&
+  (dist(s.player,s.shelter)<=14||dist(s.player,s.ruins)<=24);
+export const sailclothNearby=(s:State)=>s.region==='home'&&!atSea(s)&&!s.choice&&dist(s.player,s.rack)<4.4;
 export function objective(s:State){
   if(atSea(s))return 'En mer · '+(s.passage==='large'?'passe du large':'chenal sous le vent');
   if(s.region==='shoal')return worldCableGuidance(s)?.objective??'Goulet noir · exploration libre';
   if(settledCampContext(s))return s.t>=900&&s.t<930?'Première aube · camp abrité':'Camp abrité · feu allumé';
-  if(navigationUnlocked(s)&&s.cargo!=='livre'){
-    if(!s.shoalVisited)return 'Canot au quai · cap sur le basalte du Goulet';
-    // Offer a real use for today's haul, without requiring the cable or a second trip.
-    if(!s.buildings.some(b=>b.kind==='scierie')&&resources.every(k=>s.bag[k]>=costs.scierie[k]))
-      return 'Option : bâtis une scierie pour débiter des planches';
-    return 'De retour · le Goulet noir reste accessible';
-  }
   if(s.dawn){
-    if(!s.visits.ruins)return 'Première aube · trouve la stèle des ruines';
-    if(s.cargo==='livre')return 'Première aube · récupère la caisse au quai';
-    return 'Première aube · '+axeObjective(s);
+    if(nearCale(s)){
+      if(s.cargo==='livre')return 'Au quai · caisse à ouvrir';
+      if(s.cargo==='enRoute')return 'Au quai · caisse en route';
+      return 'Canot au quai · traversée possible';
+    }
+    if(morningSteleNearby(s))return 'Ruines · stèle brisée';
+    if(s.cargo==='livre')return 'Au Rivage · caisse au quai';
+    if(s.shoalVisited){
+      if(!s.buildings.some(b=>b.kind==='scierie')&&resources.every(k=>s.bag[k]>=costs.scierie[k]))
+        return 'Option : bâtis une scierie pour débiter des planches';
+      return 'De retour · le Goulet noir reste accessible';
+    }
+    return s.t>=900&&s.t<930?'Première aube · rivage libre':'Au Rivage · exploration libre';
   }
   if(isNight(s.t)){
     const seconds=Math.max(1,Math.ceil(900-(s.t%900)));
@@ -1180,7 +1249,7 @@ export function serialize(s:State):string{
   const active=activeCable(s);
   const carrelet=s.carrelet;
   const voyage=!!active||!!carrelet||atSea(s)||s.region==='shoal'||s.shoalVisited||s.passage!=='large';
-  const core={...(s.atelier?{atelier:s.atelier}:{}),version:carrelet?CARRELET_VERSION:active?CABLE_VERSION:voyage?VOYAGE_VERSION:VERSION,generator:GENERATOR,seed:s.seed,t:s.t,player:s.player,bag:s.bag,buildings:s.buildings,enemy:s.enemy,
+  const core={...(s.atelier?{atelier:s.atelier}:{}),version:voyage&&!legacyVoyage(s)?OPEN_SEA_VERSION:carrelet?CARRELET_VERSION:active?CABLE_VERSION:voyage?VOYAGE_VERSION:VERSION,generator:GENERATOR,seed:s.seed,t:s.t,player:s.player,bag:s.bag,buildings:s.buildings,enemy:s.enemy,
     choice:s.choice,cargo:s.cargo,launchAt:s.launchAt,axe:s.axe,visits:s.visits,dawn:s.dawn,died:s.died,meal:s.meal,enemySeen:s.enemySeen,serial:s.serial,seen:s.seen,delta};
   if(!voyage)return JSON.stringify(core);
   const traveled={...core,...(carrelet?{carrelet:{version:1,...carrelet}}:{}),voyage:{shoalGenerator:SHOAL_GENERATOR_VERSION,region:s.region,passage:s.passage,
@@ -1190,7 +1259,7 @@ export function serialize(s:State):string{
   if(!active)return JSON.stringify(traveled);
   const route=worldCableRoute(s),reserve=cableReserve(s,route);
   const cable=reserve?restoreCableLedger(route,readCableLedger(s,route,reserve)):null;
-  if(!cable||!s.shoalVisited||!navigationUnlocked(s))throw new Error('Sauvegarde du câble incohérente.');
+  if(!cable||!s.shoalVisited||(!legacyVoyage(s)&&!navigationUnlocked(s)))throw new Error('Sauvegarde du câble incohérente.');
   return JSON.stringify({...traveled,cable});
 }
 const finite=(n:unknown,min:number,max:number):n is number=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
@@ -1201,7 +1270,7 @@ export function futureCarnet(raw:string|null):boolean{
   if(raw===null)return false;
   try{
     const j:unknown=JSON.parse(raw);
-    return record(j)&&typeof j.version==='number'&&Number.isSafeInteger(j.version)&&j.version>CARRELET_VERSION;
+    return record(j)&&typeof j.version==='number'&&Number.isSafeInteger(j.version)&&j.version>OPEN_SEA_VERSION;
   }catch{return false;}
 }
 function applyDelta(nodes:Node[],delta:unknown):boolean{
@@ -1220,9 +1289,10 @@ export function restore(raw:string):State|null{
   if(typeof raw!=='string'||raw.length>170_000)return null;
   try{
     const j=JSON.parse(raw);
-    const withCarrelet=j?.version===CARRELET_VERSION;
-    const withCable=j?.version===CABLE_VERSION||(withCarrelet&&j.cable!==undefined);
-    const extended=withCarrelet||withCable||j?.version===VOYAGE_VERSION;
+    const openSea=j?.version===OPEN_SEA_VERSION;
+    const withCarrelet=j?.version===CARRELET_VERSION||(openSea&&j.carrelet!==undefined);
+    const withCable=j?.version===CABLE_VERSION||((openSea||withCarrelet)&&j.cable!==undefined);
+    const extended=openSea||withCarrelet||withCable||j?.version===VOYAGE_VERSION;
     if(!j||(!extended&&j.version!==VERSION)||(!extended&&j.voyage!==undefined)||(!withCable&&j.cable!==undefined)||
       (!withCarrelet&&j.carrelet!==undefined)||j.generator!==GENERATOR||
       !Number.isInteger(j.seed)||!finite(j.seed,0,0xffffffff)||!finite(j.t,0,1e9)||
@@ -1277,13 +1347,14 @@ export function restore(raw:string):State|null{
     }
     if(extended){
       const v:unknown=j.voyage;
-      if(!record(v)||v.shoalGenerator!==SHOAL_GENERATOR_VERSION||!navigationUnlocked(next)||pl.hp<=0||
+      if(!record(v)||v.shoalGenerator!==SHOAL_GENERATOR_VERSION||pl.hp<=0||
+        (openSea?(!navigationUnlocked(next)||legacyVoyage(next)):!legacyVoyage(next))||
         (v.region!=='home'&&v.region!=='shoal')||(v.passage!=='large'&&v.passage!=='chenal')||
         typeof v.shoalVisited!=='boolean'||(v.region==='shoal'&&!v.shoalVisited)||
         (v.reserveSeen!==undefined&&(v.reserveSeen!==true||!v.shoalVisited))||!applyDelta(next.shoal.nodes,v.delta))return null;
       if(!v.shoalVisited&&(next.shoal.nodes.some(n=>n.left!==n.max)||next.buildings.some(b=>legacyBuildingShore(b)==='shoal')))return null;
       const nav=decodeNavigation(next.chart,terrainPorts(j.seed),v.nav);
-      if(!nav)return null;
+      if(!nav||(openSea&&!v.shoalVisited&&nav.mode==='moored'&&v.passage==='large'))return null;
       if(nav.mode==='sailing'){
         if(nav.lastDock!==v.region||dist(nav,pl)>1e-8||Math.abs(pl.a-nav.heading)>1e-8)return null;
       }else{

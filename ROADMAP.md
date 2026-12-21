@@ -2,7 +2,42 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
-## Candidat privé · distinguer un repère d’un itinéraire
+## Validation en cours · tranche du Goulet (non publiée)
+
+- **Intégré en brouillon :** vraie aube avant le premier départ, pêche manuelle sans hache ni stèle, les deux gestes au quai, réveil sur un sol accessible, appuis cohérents dans les pentes et un cap qui n’indique plus de traverser le récif. Le filet n’est plus masqué par un panneau sans action.
+- **Vérification :** au même quai, la voile reste utilisable avant l’aube et le comparateur ne s’ouvre qu’après ; un ancien carnet déjà en mer peut toujours accoster. La série ciblée ne remplace pas la validation complète GitHub ni un essai sur téléphone physique.
+- **À explorer séparément :** rendre la pêche intéressante à pleine santé sans dupliquer les baies ou le pansement. Le concept des deux mares reste en réserve : le détour et l’observation sont facultatifs, mais la seconde visite n’apporte pas encore une nouvelle activité.
+
+## Laboratoire · la voie du Goulet après l’aube (non publiée)
+
+- **Réalisé :** départ et retour sans hache ni stèle, choix de la voile indépendant au quai, carrelet installé à la main ou via le câble. Ni le mode d’emploi ni les ressources ne constituent un but obligatoire.
+- **Vérifié en simulation :** deux premières nuits jouées, passage du chenal, pêche, retour et revisite, graine 42 et 233. Les sauvegardes maritimes divergentes ont une enveloppe v5 ; consulter [le plan de vérification](docs/superpowers/plans/2026-12-21-voie-du-goulet.md).
+- **À améliorer :** à 100 PV, on peut attraper un poisson, mais pas le consommer ni en reprendre un. Comparer un poisson préparé à emporter et le soin actuel avant de lancer un lot suivant ; aucune faim, récompense ou recette ajoutée ici.
+
+## Candidat privé · dégager la vue du carrelet
+
+- Hors zone de « Rembarquer », masquer le panneau passif du récepteur si le bac n’est pas monté et n’offre aucune action ; le filet redevient visible sans flèche ni quête. À la cale, la passe reste compacte.
+- Vérifié dans Chromium tactile émulé à 320 × 480 : accoster, longer la rive, reprendre le canot ; réparation à la source, charge, frein, retrait et remontée à vide toujours accessibles. Aucun changement de commande, de modèle ou de carnet.
+- Si le filet visible reste difficile à reconnaître lors d’un essai joueur, évaluer d’abord un simple nom à proximité, sans objectif supplémentaire.
+
+## Candidat 0.1.101 · garder deux choix au quai
+
+- Au Goulet, permettre de récupérer un contrepoids posé à portée même depuis la zone « Rembarquer ». Le clavier et le tactile doivent laisser le choix de repartir sans le bloc.
+- Vérifier une vraie pose, la réouverture du carnet, le chemin clavier et la reprise tactile sans prendre la place de la carte ou de la commande du canot. Pas de changement du format des carnets.
+- Suite à explorer séparément : une activité réellement distincte et durable sur une autre rive, sans ouvrir une échappatoire gratuite à la première nuit.
+
+## Correctif non publié · retrouver le sol au réveil
+
+- Conserver le premier toit de la rive s’il est praticable. Si sa palissade ou un rocher actif recouvre le centre, réapparaître juste à côté et toujours dessous lorsque c’est possible. Sinon, préférer le toit suivant ou le repli normal de la rive.
+- Les abris, objets et ressources ne bougent pas. Aucune migration des carnets, aucun point de repli à configurer. Vérifier le réveil, la marche, puis la fermeture et la reprise.
+- [Plan de correction](docs/superpowers/plans/2026-12-21-reveil-au-camp.md).
+
+## Candidat privé · pas de flèche à travers le récif
+
+- En mer, si le trajet direct vers la prochaine balise ou le mouillage traverse la zone solide pour le canot, le bandeau l’indique sans flèche. Le cap reparaît dès que le trajet direct est dégagé ; le froid, les gestes de cale et l’atlas gardent leur rôle. Aucun détour n’est imposé ni piloté.
+- Vérifié en Chromium tactile à 320 × 480 : sortie de passe, lecture de l’atlas, contournement puis accostage, avec un ancien carnet de test. Sur 24 traversées moteur normales (trois graines, deux passes, deux sens, sec et pluie), aucun avertissement indu et état identique à la référence. Pas de changement de format des carnets ni de mise en ligne dans ce lot.
+
+## 0.1.100 · distinguer un repère d’un itinéraire
 
 - À la bouche du refuge, remplacer la flèche seulement si la direction réelle et le geste qu’elle indique traversent la roche. Les deux côtés restent utilisables. Conserver la carte, le geste de lecture et les alertes.
 - Si une ressource à portée n’est pas celle indiquée par le repère éloigné, le bouton nomme sa cible sans modifier sa priorité. Le potager et la scierie restent des projets facultatifs.
@@ -241,6 +276,8 @@
 
 - Le Rivage peut être un lieu où s’installer, pas seulement la route du Goulet. Après la première aube, un refuge habité retire le cap distant sans retirer les choix. À vrai couvert et vrai foyer, la halte s’arrête au premier pas sec sans visite préalable. Deux modifications développées ensemble, non annoncées en ligne avant validation sur les fichiers publiés.
 - Cap du jeu libre : comparer les décisions rendues possibles, pas le nombre de nouveaux systèmes. Toile libre écartée pour l’instant : sur trois graines le treuil laisse le temps de cueillir la fibre et sa caisse finance le même toit. Le vrai abri local existe et peut déjà écourter un repli ; une raison durable d’occuper la lisière reste à trouver. Le départ avant la stèle est encore une expérimentation de compatibilité des carnets.
+
+- **Versant du Goulet, correctif local non publié :** avancer à demi-manche ne donne plus accès à une pente fermée au clavier. Le retour par le plateau et la diagonale vers la crête restent jouables ; réserve, Patelle et relief sont inchangés. [Comparaison et tests](docs/superpowers/plans/2026-12-21-appuis-goulet.md).
 
 ## À améliorer
 
