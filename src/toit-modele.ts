@@ -1,5 +1,6 @@
 import type {MeshStandardMaterial} from 'three';
-import type {State} from './world.ts';
+import type {P,State} from './world.ts';
+import {legacyBuildingShore} from './rive-ouvrages.ts';
 
 export function firstChoiceShelterId(s:Pick<State,'choice'|'shelter'|'buildings'>):string|undefined{
   if(s.choice!=='toit')return undefined;
@@ -13,8 +14,16 @@ export function firstChoiceShelterId(s:Pick<State,'choice'|'shelter'|'buildings'
   return found;
 }
 
+const CLOSE_ROOF=1.70, CARRIER_ROOF_LIMIT=2.45;
+
 export function roofVeiled(distance:number,mode:State['cameraMode']){
-  return distance<1.70&&mode!=='construction';
+  return distance<CLOSE_ROOF&&mode!=='construction';
+}
+
+/** Seul le porteur au Goulet peut prolonger le voile historique : le rendu vérifie ensuite la toile. */
+export function carrierRoofInReach(s:Pick<State,'region'|'cameraMode'|'carrelet'>,roof:P,distance:number){
+  return distance>=CLOSE_ROOF&&distance<CARRIER_ROOF_LIMIT&&s.cameraMode!=='construction'&&
+    s.region==='shoal'&&s.carrelet?.state.block.place==='held'&&legacyBuildingShore(roof)==='shoal';
 }
 
 export function makeRoofVeil(opaque:MeshStandardMaterial){

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DoubleSide,MeshStandardMaterial,Texture} from 'three';
-import {firstChoiceShelterId,makeRoofVeil,roofVeiled} from '../src/toit-modele.ts';
+import {carrierRoofInReach,firstChoiceShelterId,makeRoofVeil,roofVeiled} from '../src/toit-modele.ts';
 import {newWorld,choose,place,restore,serialize,warmth} from '../src/world.ts';
 
 function openGLB(name:string){
@@ -60,4 +60,19 @@ test('la voile du premier choix reste le dernier toit exactement au refuge, y co
   assert.equal(firstChoiceShelterId(saved),choiceId);
   assert.equal(saved.cargo,'absent');
   Object.assign(saved.player,saved.shelter);assert.ok(warmth(saved).covered);
+});
+
+test('le rayon supplémentaire est borné au porteur et à sa toile sur le Goulet',()=>{
+  const read=(name:string)=>restore(readFileSync(new URL('./fixtures/toit-porteur/'+name+'.json',import.meta.url),'utf8'))!;
+  const s=read('entree-215'),roof={x:143,z:7},before=serialize(s);
+  assert.ok(carrierRoofInReach(s,roof,2.15));
+  assert.ok(carrierRoofInReach(s,roof,1.70));
+  assert.ok(carrierRoofInReach(s,roof,2.449));
+  for(const d of [1.69,2.45,2.52,Infinity,NaN])assert.equal(carrierRoofInReach(s,roof,d),false);
+  assert.equal(carrierRoofInReach({...s,region:'home'},roof,2.15),false);
+  assert.equal(carrierRoofInReach(s,{x:10,z:7},2.15),false);
+  assert.equal(carrierRoofInReach({...s,cameraMode:'construction'},roof,2.15),false);
+  assert.equal(carrierRoofInReach(read('monte-bord'),roof,1.99),false);
+  assert.equal(carrierRoofInReach(read('pose-bord'),roof,1.97),false);
+  assert.equal(serialize(s),before);
 });

@@ -1,9 +1,28 @@
 # Historique
 
-## 0.1.101 · Récupérer le contrepoids au quai
+## 0.1.104 · Appuis et visibilité sous la toile (candidat)
+
+- Au Goulet, une palissade doit reposer sur ses deux appuis réels avant la pose. L’aperçu indique de pivoter ou de déplacer la paroi si un pied flotte ; le refus ne consomme rien.
+- Les palissades déjà construites restent en place, avec leur protection. La grille de pose et les sauvegardes ne changent pas.
+- Au Goulet, une toile devient translucide si elle masque le joueur qui porte le contrepoids. De côté, après avoir posé le bloc ou en mode construction, le comportement habituel est conservé. Le tissu protège toujours de la pluie.
+
+## 0.1.103 · Choisir son camp et ses gestes (candidat)
+
+- Le carnet Camp ne liste que les casiers accessibles sur la rive actuelle. Les installations connues de l’autre rive restent visibles dans l’Archipel.
+- Le comparateur replié affiche « Passe · Large » ou « Passe · Chenal », y compris après réouverture de la partie.
+- Un premier feu allumé sous abri compte comme un camp prêt, même sans hache. En quittant l’abri, les conseils habituels reviennent ; le départ en mer attend toujours la première aube réelle.
+- Si plusieurs ateliers ont un lot prêt, le geste privilégie celui que le sac peut recevoir. À résultat égal, la station la plus proche reste prioritaire. Aucun prélèvement n’est automatique.
+
+## 0.1.102 · Bâtir, récolter ou repartir (candidat)
+
+- Au Goulet, une ligne signale que le foyer peut utiliser les pierres directement dans le bac. Elle disparaît si cette pose n’est pas à portée ou finançable ; la récupération manuelle reste disponible.
+- Au Rivage, le rappel de scierie ne paraît que lorsque les planches sont vraiment retirables près du quai. Les caisses, le froid et les menaces passent avant. On peut récolter ou reprendre la mer sans détour obligatoire.
+- Le camp abrité ne perd plus son rôle après le premier voyage. Le repère de la stèle revient en quittant l’abri ; un lot mûr reste signalé. Les stocks, les recettes et les sauvegardes ne changent pas.
+
+## 0.1.101 · Ouvrir la voie du Goulet
 
 - Au mouillage du Goulet Noir, « Soulever le bloc » apparaît à portée d’un contrepoids posé. « Rembarquer » reste disponible, y compris sur E, pour repartir sans le bloc.
-- Un contrepoids laissé au quai dans une sauvegarde existante peut également être soulevé. Les règles de pêche, de navigation et de sauvegarde ne changent pas.
+- Un contrepoids laissé au quai dans une sauvegarde existante peut également être soulevé. Après la première aube réelle, le Goulet devient accessible sans hache ni stèle ; on peut pêcher à la main. Le repère ne suggère plus de ligne directe à travers le récif. Les nouveaux états divergents restent protégés contre l’écriture des anciennes versions.
 
 ## 0.1.100 · Indiquer sans tracer la route
 

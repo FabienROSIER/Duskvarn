@@ -22,7 +22,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -378,6 +378,16 @@ function labelPoint(p:P,reach=2.65){
   const meters=n<reach+2?Math.max(1,Math.ceil(n-reach)):Math.round(n);
   return {text:(n<reach+2?'encore ':'')+meters+' m',octant:screenOctant(p.x-s.player.x,p.z-s.player.z,azimuth)};
 }
+function cableQuayTitle(cable:ReturnType<typeof worldCableStatus>|null):string{
+  const fallback='Bac chargé à la cale';
+  if(cable?.station!=='receiver'||cable.phase!=='reception'||s.bag.bois<costs.feu.bois||
+    s.bag.pierre>=costs.feu.pierre||cable.auQuai+s.bag.pierre<costs.feu.pierre)return fallback;
+  // Une seule dalle côté terre. Le paiement et la pose gardent leurs propres règles.
+  const quay=worldCableRoute(s).receiver;
+  const site={x:Math.round(quay.x+2),z:Math.round(quay.z+1.2)};
+  return constructionFromCable(s,'feu',site)>0&&canPlace(s,'feu',site).ok?
+    'Bac · pierres pour le foyer':fallback;
+}
 function hud(){
   const availability=!blocked()&&!mode?watchAvailability(s):null;
   watchButton.hidden=!availability||(!watching&&!availability.ok);
@@ -418,6 +428,13 @@ function hud(){
   voyageExpand.hidden=!!mode||!compactRoute||routeExpanded;
   voyageBar.hidden=!!mode||!canChooseRoute||(compactRoute&&!routeExpanded);
   voyageExpand.setAttribute('aria-expanded',String(routeExpanded&&!voyageBar.hidden));
+  if(!voyageExpand.hidden){
+    const chosen=voyage.passage==='large'?'Large':'Chenal', label='Passe · '+chosen;
+    if(voyageExpand.textContent!==label){
+      voyageExpand.textContent=label;
+      voyageExpand.setAttribute('aria-label',label+' sélectionné · comparer les passes');
+    }
+  }
   $('sail-wide').setAttribute('aria-pressed',String(voyage.passage==='large'));
   $('sail-lee').setAttribute('aria-pressed',String(voyage.passage==='chenal'));
   routePicks.hidden=voyage.atSea;voyageEstimate.hidden=voyage.atSea;
@@ -585,8 +602,16 @@ function hud(){
   }
   // No destination diamond on an enemy; keep the once-only attack announcement unchanged.
   if(wallCover||threat)objectivePoint=null;
-  const cap=localHarvest&&!campContext&&!blocked()&&!threat&&!wallCover&&!patelleThreat&&s.player.temp>35
-    ?'Au Rivage · production prête':objective(s);
+  const normalCap=objective(s), calm=!threat&&!wallCover&&!patelleThreat&&s.player.temp>35;
+  const atQuietQuay=normalCap===OPEN_QUAY_CAP&&calm&&!mode&&!blocked()&&foot?.kind==='boat'&&voyage.action==='embark'&&
+    s.region==='home'&&s.shoalVisited&&s.nav.mode==='moored'&&s.nav.dock==='home'&&
+    !(s.enemy?.phase==='traque'&&dist(s.enemy,s.player)<7);
+  const planks=atQuietQuay?readyPlanksNearby(s):0;
+  // Après un voyage, un lot prêt garde le titre qu'il avait déjà, même sous le toit.
+  const progress=localHarvest&&(!campContext||s.shoalVisited)&&!blocked()&&calm?'Au Rivage · production prête':
+    planks?'Scierie · '+planks+' planches prêtes':normalCap;
+  // Seul le titre de la charge livrée change ; le repère et les gestes restent natifs.
+  const cap=progress==='Goulet noir · récupère la charge'?cableQuayTitle(cable):progress;
   if($('objective').textContent!==cap)$('objective').textContent=cap;
   if(tick!==hintStamp){bearing(hint,description,direction);hintStamp=tick;}
   const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
@@ -701,8 +726,8 @@ benchPlan.onclick=()=>{
   if(mode==='etabli')construction.querySelector<HTMLButtonElement>('[data-build="etabli"]')?.focus({preventScroll:true});
 };
 function drawCamp(list:HTMLElement){
-  const nearby=[...s.buildings].sort((a,b)=>dist(a,s.player)-dist(b,s.player));
-  if(!nearby.length)list.textContent='Construis un potager pour cultiver des baies ou du lin, ou une scierie pour débiter du bois.';
+  const nearby=s.buildings.filter(b=>legacyBuildingShore(b)===s.region).sort((a,b)=>dist(a,s.player)-dist(b,s.player));
+  if(!nearby.length)list.textContent='Rien de construit sur cette rive. Construis un potager pour cultiver des baies ou du lin, ou une scierie pour débiter du bois.';
   for(const b of nearby){
     const card=document.createElement('article'),title=document.createElement('strong');
     card.className='camp-card';
@@ -916,7 +941,10 @@ function selectTab(i:number){
   const care=i===2&&started?thermalCare(s,SIM_DT):null;
   const survivalNote=care==='froid'?'Le froid blesse. Un soin ne réchauffe pas.':
     care==='feu'?'Au feu, ta vie remonte sans soin.':'Les soins et repas sont consommés aussitôt.';
-  $('book-note').textContent=['Quantités indiquées en réserve / coût.',benchNote,survivalNote,'Le temps est suspendu dans ce menu. Portée de gestion · 3,5 m.'][i];
+  const hasRemoteRelay=i===3&&s.shoalVisited&&navigationUnlocked(s)&&s.buildings.some(b=>
+    legacyBuildingShore(b)!==s.region&&(b.kind==='casier'||b.kind==='feu'));
+  const campNote='Le temps est suspendu. Portée · 3,5 m.'+(hasRemoteRelay?' Autre rive : Archipel → Relais des deux rives.':'');
+  $('book-note').textContent=['Quantités indiquées en réserve / coût.',benchNote,survivalNote,campNote][i];
   drawBook();
 }
 function openRecipeCrate(id:string,material:typeof crateResources[number]){
