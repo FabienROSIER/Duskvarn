@@ -22,7 +22,7 @@ export function matinAuCamp(lire=false){
 }
 
 
-export function matinSansHache(seed=42){
+export function campSansHache(seed=42){
   const s=newWorld(seed);
   for(const id of ['start-0','start-3']){
     const node=s.nodes.find(v=>v.id===id)!;
@@ -34,6 +34,10 @@ export function matinSansHache(seed=42){
   sousRoche(s);assert.ok(place(s,'feu',s.shelter,0).ok);
   assert.equal(s.axe,false);assert.equal(s.dawn,false);
   assert.equal(s.visits.ruins,false);assert.equal(navigationUnlocked(s),false);
+  return s;
+}
+export function matinSansHache(seed=42){
+  const s=campSansHache(seed);
   jusqua(s,900.02);
   assert.equal(s.dawn,true);assert.equal(s.died,0);
   return s;

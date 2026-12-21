@@ -2,6 +2,12 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Validation en cours · tranche du Goulet (non publiée)
+
+- **Intégré en brouillon :** vraie aube avant le premier départ, pêche manuelle sans hache ni stèle, les deux gestes au quai, réveil sur un sol accessible, appuis cohérents dans les pentes et un cap qui n’indique plus de traverser le récif. Le filet n’est plus masqué par un panneau sans action.
+- **Vérification :** au même quai, la voile reste utilisable avant l’aube et le comparateur ne s’ouvre qu’après ; un ancien carnet déjà en mer peut toujours accoster. La série ciblée ne remplace pas la validation complète GitHub ni un essai sur téléphone physique.
+- **À explorer séparément :** rendre la pêche intéressante à pleine santé sans dupliquer les baies ou le pansement. Le concept des deux mares reste en réserve : le détour et l’observation sont facultatifs, mais la seconde visite n’apporte pas encore une nouvelle activité.
+
 ## Laboratoire · la voie du Goulet après l’aube (non publiée)
 
 - **Réalisé :** départ et retour sans hache ni stèle, choix de la voile indépendant au quai, carrelet installé à la main ou via le câble. Ni le mode d’emploi ni les ressources ne constituent un but obligatoire.
