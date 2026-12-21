@@ -1,7 +1,7 @@
 import {expect,test} from '@playwright/test';
 import {newWorld,serialize,restore} from '../src/world.ts';
 
-test('matin en portrait court : la stèle reste le but malgré le nord et le canot prend la suite après lecture',async({browser},info)=>{
+test('matin en portrait court : la stèle se lit après rotation, puis laisse le rivage libre',async({browser},info)=>{
   test.setTimeout(65000);
   const c=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true});
   try{
@@ -28,7 +28,7 @@ test('matin en portrait court : la stèle reste le but malgré le nord et le can
     await expect(hint).toContainText('Stèle : 6 m');
     expect(await bearing('#time')).toBe('en haut');
     await screenshot('01-matin.png');
-    await expect.soft(objective).toHaveText('Première aube · trouve la stèle des ruines',{timeout:1500});
+    await expect.soft(objective).toHaveText('Ruines · stèle brisée',{timeout:1500});
     await tap('#camera-right');await tap('#camera-right');await run(650);
     expect(await bearing('#time')).toBe('à droite');
     expect(await bearing('#hint')).toBe('à droite'); // Au départ, droit au sud de ce point de visée.
@@ -44,11 +44,11 @@ test('matin en portrait court : la stèle reste le but malgré le nord et le can
     await touch('touchStart',[a]);await touch('touchMove',[{x:a.x,y:a.y-29}]);await run(830);await touch('touchEnd',[]);await run(48);
     await expect(hint).toHaveText('Lire la stèle brisée');
     await tap('#gather');await run(80);
-    await expect(objective).toHaveText('Canot au quai · cap sur le basalte du Goulet');
+    await expect(objective).toHaveText('Première aube · rivage libre');
     await tap('#pause');
     expect(restore(await p.evaluate(k=>localStorage.getItem(k)!,key))?.visits.ruins).toBe(true);
     await tap('#resume');await run(80);
-    await screenshot('03-cap-canot.png');
+    await screenshot('03-rivage-libre.png');
     const fits=await objective.evaluate(o=>o.scrollHeight<=o.clientHeight);
     expect(fits).toBe(true);
   }finally{await c.close();}

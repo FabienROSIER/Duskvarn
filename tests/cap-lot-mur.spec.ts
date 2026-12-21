@@ -5,7 +5,7 @@ import {dist,footInteraction,manage,newWorld,place,restore,serialize,stock,warmt
 const key='duskvarn-v1-1';
 const cases=[
   {kind:'jardin',job:'lin',time:75,lire:false,at:{x:.48,z:10},action:'Récolter 5 fibres au potager',bearing:'Stèle :'},
-  {kind:'scierie',job:'sciage',time:45,lire:true,at:{x:-1,z:8},action:'Retirer 3 planches de la scierie',bearing:'Canot :'},
+  {kind:'scierie',job:'sciage',time:45,lire:true,at:{x:-1,z:8},action:'Retirer 3 planches de la scierie',bearing:null},
 ] as const;
 for(const cse of cases)test('un lot mûr accessible passe d’abord : '+cse.kind,async({browser},info)=>{
   test.setTimeout(80000);
@@ -47,6 +47,10 @@ for(const cse of cases)test('un lot mûr accessible passe d’abord : '+cse.kind
     await tap('#continue');
     const hint=p.locator('#hint'),gather=p.locator('#gather');
     const cap=p.locator('#objective');
+    const localBearing=async()=>{
+      if(cse.bearing){await expect(hint).toContainText(cse.bearing);await expect(cap).toContainText('stèle');}
+      else{await expect(hint).not.toContainText(/Canot :|Stèle/);await expect(cap).toContainText('exploration libre');}
+    };
     await expect(gather).toHaveAccessibleName(cse.action);
     await expect.soft(cap).toHaveText('Au Rivage · production prête',{timeout:1000});
     await shot('01-lot-hors-abri');
@@ -56,8 +60,7 @@ for(const cse of cases)test('un lot mûr accessible passe d’abord : '+cse.kind
 
     // Real detour, no consumption; return to collect only by choice.
     await move(1,1500);
-    await expect(hint).toContainText(cse.bearing);
-    await expect(cap).toContainText(cse.lire?'Canot':'stèle');
+    await localBearing();
     await shot('02-sortie-volontaire');
     await tap('#pause');
     const left=await read();
@@ -69,8 +72,7 @@ for(const cse of cases)test('un lot mûr accessible passe d’abord : '+cse.kind
     await expect.soft(hint).toHaveText(cse.action,{timeout:1000});
     await tap('#gather');
     await expect(p.locator('#notice')).toContainText('Récolte');
-    await expect(hint).toContainText(cse.bearing);
-    await expect(cap).toContainText(cse.lire?'Canot':'stèle');
+    await localBearing();
     const harvested=await read();
     expect(harvested.buildings[0].batch).toBeUndefined();
     expect(harvested.bag.fibre).toBe(s.bag.fibre+(cse.kind==='jardin'?5:0));
@@ -79,7 +81,7 @@ for(const cse of cases)test('un lot mûr accessible passe d’abord : '+cse.kind
     expect(harvested.shoalVisited).toBe(false);
     await shot('03-lot-retire');
     await p.reload();await tap('#continue');
-    await expect(hint).toContainText(cse.bearing);
+    await localBearing();
     const fromReload=await read();
     expect(stock(fromReload)).toEqual(stock(harvested));
     expect(fromReload.bag).toEqual(harvested.bag);

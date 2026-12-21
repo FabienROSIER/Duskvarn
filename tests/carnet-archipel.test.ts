@@ -25,14 +25,13 @@ const firstPoint = (path: string) => {
 };
 const rounded = (n: number) => Math.round(n * 100) / 100;
 
-test('l’archipel suit les trois conditions et ne remplace pas la carte détaillée du Rivage', () => {
+test('l’archipel est visible après la première aube et ne remplace pas la carte détaillée du Rivage', () => {
   const s = ready(42);
   const detail = mapSheet(s, new Set(['stèle', 'refuge']));
-  for (const lock of ['axe', 'dawn', 'ruins'] as const) {
-    const locked = ready(42);
-    if (lock === 'ruins') locked.visits.ruins = false;
-    else locked[lock] = false;
-    assert.equal(archipelagoSheet(locked), null);
+  for (const [axe,ruins] of [[false,false],[false,true],[true,false],[true,true]]) {
+    const other=ready(42);other.axe=axe;other.visits.ruins=ruins;
+    other.dawn=false;assert.equal(archipelagoSheet(other),null);
+    other.dawn=true;assert.ok(archipelagoSheet(other));assert.doesNotMatch(JSON.stringify(archipelagoSheet(other)),/Goulet/);
   }
   assert.ok(archipelagoSheet(s));
   assert.deepEqual(mapSheet(s, new Set(['stèle', 'refuge'])), detail);
