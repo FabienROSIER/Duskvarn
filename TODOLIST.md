@@ -49,6 +49,7 @@ Base publique au départ de ce lot : 0.1.104. Les tâches ci-dessous distinguent
 Suivre les [parcours de validation du lot complet](docs/VALIDATION-AVANT-PUBLICATION.md).
 
 - [ ] Empêcher un ancien build de réécrire un carnet des Cloches ; reprendre et exporter la bonne copie, même si elle n’est qu’en secours. Validations en branche isolée avant intégration.
+- [x] Au Goulet, reprendre le contrepoids et choisir la passe au clavier ou au toucher sans afficher le bac inerte ni masquer le sac ou la caméra. Quatre échecs reproduits puis rejoués au vert en branche, sur portrait court, paysage et bureau.
 - [ ] Parcours réels dans le build final, petits écrans et clavier, nouveaux et anciens carnets, vérification des performances de rendu. Distinguer navigateur émulé et téléphone physique.
 - [ ] Changelog, feuille de route et liste synchronisés ; branches intégrées sans régression ; publier le prochain lot seulement si les objectifs convenus sont atteints et la version complète est validée ; vérifier Pages avant d’annoncer le lien.
 

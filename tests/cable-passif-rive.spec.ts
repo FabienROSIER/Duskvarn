@@ -54,7 +54,7 @@ test('quitter la cale dégage le filet en portrait sans déplier la passe ni per
   try{
     await expect(action).toHaveAccessibleName('Accoster');await expect(panel).toBeHidden();
     await tap('#gather');
-    await expect(action).toHaveAccessibleName(/Rembarquer/);await expect(panel).toBeVisible();
+    await expect(action).toHaveAccessibleName(/Rembarquer/);await expect(panel).toBeHidden();
     await expect(compact).toBeVisible();await expect(route).toBeHidden();
     await p.screenshot({path:info.outputPath('01-cale.png')});
 
@@ -75,7 +75,7 @@ test('quitter la cale dégage le filet en portrait sans déplier la passe ni per
     await expect(p.locator('#hint .direction-mark')).toHaveCount(0);
 
     await move(-1.5,29,785);
-    await expect(action).toHaveAccessibleName(/Rembarquer/);await expect(panel).toBeVisible();
+    await expect(action).toHaveAccessibleName(/Rembarquer/);await expect(panel).toBeHidden();
     await expect(compact).toBeVisible();await expect(route).toBeHidden();
     await tap('#voyage-expand');await expect(route).toBeVisible();
     await tap('#sail-lee');await expect(p.locator('#sail-lee')).toHaveAttribute('aria-pressed','true');

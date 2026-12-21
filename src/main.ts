@@ -63,13 +63,18 @@ function performCarrelet(action:Parameters<typeof useCarrelet>[1]){
   outcome(r,action==='dispatch'?'cable-depart':action==='brake'?'cable-frein':'outil');
 }
 type CableControl=Parameters<typeof useCable>[1]['kind'];
+function idleCableReceiver(controls:ReturnType<typeof worldCableStatus>|null){
+  return controls?.station==='receiver'&&!controls.installed&&!controls.actions.length;
+}
+function untouchedCableReceiver(controls:ReturnType<typeof worldCableStatus>|null){
+  return idleCableReceiver(controls)&&!s.shoalReserveSeen&&controls?.reserve===s.shoal.reserve.max;
+}
 function drawCablePanel(carrelet:CarreletStatus,atEmbarkation:boolean){
   const controls=!blocked()&&!mode?worldCableStatus(s):null;
   const haul=controls?.station?carrelet?.haul:null;
   const pointlessRepair=!!controls&&!controls.installed&&controls.reserve===0&&!controls.actions.includes('rig');
   // Un récepteur inerte ne suggère pas la réserve tant qu’elle n’a été ni repérée ni entamée.
-  const untouchedReserve=!s.shoalReserveSeen&&controls?.reserve===s.shoal.reserve.max;
-  const idleReceiver=controls?.station==='receiver'&&!controls.installed&&!controls.actions.length&&(!atEmbarkation||untouchedReserve);
+  const idleReceiver=idleCableReceiver(controls)&&(!atEmbarkation||untouchedCableReceiver(controls));
   // Un bac entièrement revenu n'a plus de panneau utile lorsque le dernier lot est pris,
   // sauf s'il sert encore au contrepoids (action haute ou trajet en cours).
   const idleExhaustedCable=controls?.phase==='pret'&&controls.reserve===0&&!controls.actions.length&&!carrelet?.ownsCable;
@@ -530,7 +535,9 @@ function hud(){
   const carrelet=worldCarreletStatus(s),cable=drawCablePanel(carrelet,voyage.action==='embark');
   const canChooseRoute=started&&!blocked()&&voyage.unlocked&&!s.cite?.auPonton&&(voyage.action!=='none'||voyage.atSea);
   const shelterAdvice=canChooseRoute&&!mode&&!voyage.atSea?quayShelterAdvice(s):null;
-  const compactRoute=canChooseRoute&&!cablePanel.hidden;
+  // À la cale, ne pas déplier la passe parce que le panneau inerte a été retiré.
+  const quietReceiverQuay=voyage.action==='embark'&&untouchedCableReceiver(cable);
+  const compactRoute=canChooseRoute&&(!cablePanel.hidden||quietReceiverQuay);
   // Le mode pose masque les commandes de cale sans fermer la sélection ouverte.
   if(!mode&&!compactRoute)routeExpanded=false;
   voyageExpand.hidden=!!mode||!compactRoute||routeExpanded;

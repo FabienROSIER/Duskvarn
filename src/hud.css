@@ -253,6 +253,11 @@
   }
 }
 @media (orientation:portrait) and (max-width:589px) and (451px <= height <= 540px) {
+  body:not(.aboard):not(:has(#cable-panel:not([hidden]))) #voyage-expand:not([hidden]) {
+    /* Même côté que le comparateur ouvert : la caméra reste à droite. */
+    left:var(--edge-x);
+    right:auto;
+  }
   body:not(.aboard):not(:has(#cable-panel:not([hidden]))) #voyage-bar:not([hidden]) {
     /* La caméra remonte à droite quand le téléphone est très court. */
     justify-self:start;

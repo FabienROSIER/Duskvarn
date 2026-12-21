@@ -12,7 +12,7 @@
 
 - On peut accoster aux Cloches au sud du Goulet, reprendre sa partie en mer ou sur le nouveau quai, et revenir au Goulet. L’Atlas révèle l’île après le premier vrai accostage, jamais pendant la première traversée. Cette excursion utilise un carnet que les anciennes versions protègent en refusant de le reprendre.
 
-- À la première arrivée au Goulet, le bac hors service ne dirige plus vers une réserve intacte et inconnue. Le panneau revient si la réserve est connue ou déjà entamée ; la réparation, le transport et les gestes du canot restent accessibles.
+- À la première arrivée au Goulet, le bac hors service ne dirige plus vers une réserve intacte et inconnue. Le panneau revient si la réserve est connue ou déjà entamée ; la réparation, le transport et les gestes du canot restent accessibles. Le bouton « Passe » reste compact sur la cale et n’empiète pas sur les commandes de caméra en petit portrait.
 
 - Au bord bas du plateau du Goulet, une aide locale distingue le défilé vers l’est du vestige sur la crête. Aucun cap, aucune quête ni découverte forcée.
 
