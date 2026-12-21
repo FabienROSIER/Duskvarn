@@ -95,7 +95,7 @@ test('la même charge n’annonce pas une pose quand ses matériaux ou la manive
   test.setTimeout(45_000);
   const basic=ready(),low=ready();
   expect(place(low,'mur',{x:136,z:3},0).ok).toBe(true);
-  expect(place(low,'mur',{x:132,z:10},0).ok).toBe(true);
+  expect(place(low,'mur',{x:132,z:10},Math.PI/2).ok).toBe(true);
   expect(low.bag.bois).toBe(1);
   expect(worldCableStatus(low)).toMatchObject({station:'receiver',auQuai:4,dansSac:0});
   marcher(basic,basic.shoal.plateau,1.3);
