@@ -1,9 +1,15 @@
 # Historique
 
-## 0.1.101 · Récupérer le contrepoids au quai
+## 0.1.102 · Bâtir, récolter ou repartir (candidat)
+
+- Au Goulet, une ligne signale que le foyer peut utiliser les pierres directement dans le bac. Elle disparaît si cette pose n’est pas à portée ou finançable ; la récupération manuelle reste disponible.
+- Au Rivage, le rappel de scierie ne paraît que lorsque les planches sont vraiment retirables près du quai. Les caisses, le froid et les menaces passent avant. On peut récolter ou reprendre la mer sans détour obligatoire.
+- Le camp abrité ne perd plus son rôle après le premier voyage. Le repère de la stèle revient en quittant l’abri ; un lot mûr reste signalé. Les stocks, les recettes et les sauvegardes ne changent pas.
+
+## 0.1.101 · Ouvrir la voie du Goulet
 
 - Au mouillage du Goulet Noir, « Soulever le bloc » apparaît à portée d’un contrepoids posé. « Rembarquer » reste disponible, y compris sur E, pour repartir sans le bloc.
-- Un contrepoids laissé au quai dans une sauvegarde existante peut également être soulevé. Les règles de pêche, de navigation et de sauvegarde ne changent pas.
+- Un contrepoids laissé au quai dans une sauvegarde existante peut également être soulevé. Après la première aube réelle, le Goulet devient accessible sans hache ni stèle ; on peut pêcher à la main. Le repère ne suggère plus de ligne directe à travers le récif. Les nouveaux états divergents restent protégés contre l’écriture des anciennes versions.
 
 ## 0.1.100 · Indiquer sans tracer la route
 

@@ -53,7 +53,7 @@ test('en portrait, le cap suit l’envoi puis le retrait réel du bac',async({br
     await expect(hint).toContainText('Réception du bac · à portée');
 
     await expect(p.locator('#cable-collect')).toBeVisible({timeout:26000});
-    await expect(objective).toContainText('récupère la charge');
+    await expect(objective).toHaveText('Bac chargé à la cale');
     await expect(hint).toContainText('Bac chargé · à portée');
     await expect(p.locator('#inventory')).toContainText('Pierre 0');
     await p.locator('#cable-collect').tap();

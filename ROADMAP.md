@@ -8,6 +8,13 @@
 - **Vérification :** au même quai, la voile reste utilisable avant l’aube et le comparateur ne s’ouvre qu’après ; un ancien carnet déjà en mer peut toujours accoster. La série ciblée ne remplace pas la validation complète GitHub ni un essai sur téléphone physique.
 - **À explorer séparément :** rendre la pêche intéressante à pleine santé sans dupliquer les baies ou le pansement. Le concept des deux mares reste en réserve : le détour et l’observation sont facultatifs, mais la seconde visite n’apporte pas encore une nouvelle activité.
 
+## Laboratoire · au quai, bâtir ou reprendre la mer
+
+- Au Goulet, une ligne signale les pierres du bac seulement si un foyer proche peut effectivement les utiliser. Récupérer la charge et repartir restent possibles ; aucune pierre ne passe dans le sac lors de la pose directe. Un foyer protégé par un toit permet une halte météo facultative.
+- Au Rivage, le rappel de scierie ne paraît que si un lot est retirable près d’un canot à quai, après une vraie traversée. Les signaux de froid, les menaces et les caisses priment. Le joueur peut retirer le lot dans Camp ou repartir sans détour.
+- De retour au camp du Rivage, le signal de stèle s’efface sous le vrai abri chaud même après un premier voyage. Il revient en sortant ; récolter et ressemer ne rendent pas le repère obligatoire.
+- Pas de ration de poisson à emporter pour l’instant : elle ferait doublon avec le soin transportable. Un nouvel usage ne vaut le coût d’un changement de carnet que s’il laisse une activité propre.
+
 ## Laboratoire · la voie du Goulet après l’aube (non publiée)
 
 - **Réalisé :** départ et retour sans hache ni stèle, choix de la voile indépendant au quai, carrelet installé à la main ou via le câble. Ni le mode d’emploi ni les ressources ne constituent un but obligatoire.
@@ -259,6 +266,8 @@
 - Canot : après la dernière bouée, le cap annonce le mouillage réel du Goulet ou du Rivage, à l’aller comme au retour. Ni trajectoire, ni estimation de froid, ni sauvegarde modifiées.
 
 - Fabrication → Établi : si aucun établi n’existe sur la rive actuelle, affiche le prix du plan, le manque dans le sac et un accès direct à l’aperçu. Le raccourci ne confirme pas la pose ni le coût ; il disparaît si un établi est déjà sur cette rive.
+
+- **Cale du Goulet, correctif local non publié :** une dalle praticable et des matériaux disponibles permettent au titre du bac de signaler la pose d’un foyer sans retrait manuel. Le coût natif confirme les pierres prises dans le bac et le retrait reste accessible ; ne rien promettre si la manivelle est hors de portée ou le chantier infaisable sur la dalle témoin.
 
 - Au Goulet, une réserve entamée à la main indique le nombre de pierres restantes seulement à portée. Le retour reste possible ; s’éloigner rétablit le cap de la cale et n’épuise pas le stock.
 

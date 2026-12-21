@@ -38,7 +38,7 @@ test('le bac suit le stock réel : frein, reprise et un seul retrait au quai',as
   await expect(objective).toContainText('le bac descend');
   await expect(status).toContainText('descend avec 1 pierre');
   await expect(p.locator('#cable-collect')).toBeVisible({timeout:26000});
-  await expect(objective).toContainText('récupère la charge');
+  await expect(objective).toHaveText('Bac chargé à la cale');
   await expect(status).toContainText('1 pierre à récupérer');
   expect(await read()).toMatchObject({phase:'reception',reserve:3,enTrajet:0,auQuai:1,dansSac:0});
   await p.screenshot({path:info.outputPath('bac-charge-portrait.png')});
