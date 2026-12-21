@@ -2,7 +2,13 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
-## Candidat privé · distinguer un repère d’un itinéraire
+## Candidat 0.1.101 · garder deux choix au quai
+
+- Au Goulet, permettre de récupérer un contrepoids posé à portée même depuis la zone « Rembarquer ». Le clavier et le tactile doivent laisser le choix de repartir sans le bloc.
+- Vérifier une vraie pose, la réouverture du carnet, le chemin clavier et la reprise tactile sans prendre la place de la carte ou de la commande du canot. Pas de changement du format des carnets.
+- Suite à explorer séparément : une activité réellement distincte et durable sur une autre rive, sans ouvrir une échappatoire gratuite à la première nuit.
+
+## 0.1.100 · distinguer un repère d’un itinéraire
 
 - À la bouche du refuge, remplacer la flèche seulement si la direction réelle et le geste qu’elle indique traversent la roche. Les deux côtés restent utilisables. Conserver la carte, le geste de lecture et les alertes.
 - Si une ressource à portée n’est pas celle indiquée par le repère éloigné, le bouton nomme sa cible sans modifier sa priorité. Le potager et la scierie restent des projets facultatifs.

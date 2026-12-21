@@ -619,6 +619,12 @@ function landingFoot(s:State,dock:Dock,blocked?:(p:P)=>boolean):P|null{
 }
 const sailingPorts=(s:State)=>terrainPorts(s.seed,dock=>!!landingFoot(s,dock));
 const nearCale=(s:State)=>dist(s.player,s.chart.docks[s.region].land)<=2.8;
+/** La prise au sol reste possible quand le geste principal de la cale est Rembarquer. */
+export function canLiftQuayCounterweight(s:State):boolean{
+  const block=s.carrelet?.state.block;
+  return block?.place==='ground'&&canHandleCable(s)&&nearCale(s)&&
+    dist(s.player,worldP(s,block.at))<=COUNTERWEIGHT_FOOT_REACH&&counterweightSite(s)!==null;
+}
 
 /** Only promise cover that a survivor can reach directly from the actual landing spot.
  * The natural refuge/camp further inland remains useful but doesn't qualify as a quay repli. */
