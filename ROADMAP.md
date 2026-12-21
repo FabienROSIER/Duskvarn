@@ -2,6 +2,12 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Laboratoire · la voie du Goulet après l’aube (non publiée)
+
+- **Réalisé :** départ et retour sans hache ni stèle, choix de la voile indépendant au quai, carrelet installé à la main ou via le câble. Ni le mode d’emploi ni les ressources ne constituent un but obligatoire.
+- **Vérifié en simulation :** deux premières nuits jouées, passage du chenal, pêche, retour et revisite, graine 42 et 233. Les sauvegardes maritimes divergentes ont une enveloppe v5 ; consulter [le plan de vérification](docs/superpowers/plans/2026-12-21-voie-du-goulet.md).
+- **À améliorer :** à 100 PV, on peut attraper un poisson, mais pas le consommer ni en reprendre un. Comparer un poisson préparé à emporter et le soin actuel avant de lancer un lot suivant ; aucune faim, récompense ou recette ajoutée ici.
+
 ## Candidat 0.1.101 · garder deux choix au quai
 
 - Au Goulet, permettre de récupérer un contrepoids posé à portée même depuis la zone « Rembarquer ». Le clavier et le tactile doivent laisser le choix de repartir sans le bloc.

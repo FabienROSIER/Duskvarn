@@ -22,7 +22,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -33,7 +33,7 @@ const book=$<HTMLDialogElement>('workshop');
 const intro=$('intro'), openingView=$('opening-view'), menu=$('pause-panel'),choices=$('choice-panel'),construction=$('build-panel');
 $('choice-haul').textContent=`Dans ${WINCH_SECONDS} s : ${WINCH_HAUL.bois} bois, ${WINCH_HAUL.pierre} pierres et ${WINCH_HAUL.fibre} fibres`;
 const map=$('map-panel'), mapButton=$('map-open'), mapClose=$('map-close');
-const watchButton=$<HTMLButtonElement>('watch'),quayLift=$<HTMLButtonElement>('quay-lift');
+const watchButton=$<HTMLButtonElement>('watch'),quayLift=$<HTMLButtonElement>('quay-lift'),quaySail=$<HTMLButtonElement>('quay-sail');
 let watching:WatchMode|null=null;
 const drawMap=setupChart(map);
 const voyageBar=$('voyage-bar'), voyageInfo=$('voyage-info'), voyageExpand=$('voyage-expand');
@@ -276,6 +276,12 @@ function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:Soun
   watching=null;
   feedback(r.why,r.ok);sounds.play(r.ok?tone:refusedTone);if(r.ok)save();hud();
 }
+function openSailcloth(){
+  const {fireAtRefuge,missing}=sailRoofPreparation(s);
+  const needs=[missing.bois?missing.bois+' bois':'',missing.pierre?missing.pierre+' pierre'+(missing.pierre>1?'s':''):''].filter(Boolean).join(', ');
+  $('choice-roof-fire').textContent=fireAtRefuge?'Foyer déjà au refuge.':needs?'Foyer à poser : manque '+needs+' dans ton sac.':'Foyer à poser : matériel dans ton sac.';
+  choices.hidden=false;lockControls();choices.querySelector('button')?.focus();
+}
 function action(){
   if(blocked())return;
   if(mode){applyBuild();return;}
@@ -283,12 +289,7 @@ function action(){
   const firstCarry=target?.kind==='carrelet'&&target.action==='lift'&&!s.carrelet;
   const stock=node?.left,cargo=s.cargo,r=act(s);
   if(sailed!==atSea(s))lockControls();
-  if(r==='voile'){
-    const {fireAtRefuge,missing}=sailRoofPreparation(s);
-    const needs=[missing.bois?missing.bois+' bois':'',missing.pierre?missing.pierre+' pierre'+(missing.pierre>1?'s':''):''].filter(Boolean).join(', ');
-    $('choice-roof-fire').textContent=fireAtRefuge?'Foyer déjà au refuge.':needs?'Foyer à poser : manque '+needs+' dans ton sac.':'Foyer à poser : matériel dans ton sac.';
-    choices.hidden=false;lockControls();choices.querySelector('button')?.focus();return;
-  }
+  if(r==='voile'){openSailcloth();return;}
   if(r.ok&&!sailed&&!atSea(s)){
     if(node&&node.left!==stock)scene.gesture(s,harvestGesture(node,s.axe,s.atelier?.pic),node,node.id);
     else if(cargo!==s.cargo)scene.gesture(s,'pickup',s.rack);
@@ -451,9 +452,10 @@ function hud(){
   objectivePoint=null;localSchool=false;
   const foot=!mode&&!voyage.atSea?footInteraction(s):null;
   const liftAtQuay=!blocked()&&foot?.kind==='boat'&&canLiftQuayCounterweight(s);
-  const leavingQuayLift=!liftAtQuay&&document.activeElement===quayLift;
-  quayLift.hidden=!liftAtQuay;
-  if(leavingQuayLift&&!blocked()&&!mode)$('gather').focus({preventScroll:true});
+  const sailAtQuay=!blocked()&&foot?.kind==='boat'&&sailclothNearby(s);
+  const leavingQuayAction=(!liftAtQuay&&document.activeElement===quayLift)||(!sailAtQuay&&document.activeElement===quaySail);
+  quayLift.hidden=!liftAtQuay;quaySail.hidden=!sailAtQuay;
+  if(leavingQuayAction&&!blocked()&&!mode)$('gather').focus({preventScroll:true});
   localCargo=!blocked()&&foot?.kind==='cargo';
   const site=mode?getPlace():null;
   const check=mode&&site&&canPlace(s,mode,site,angle,allowCrate);
@@ -488,7 +490,7 @@ function hud(){
     direction=d.octant;
   }
   const fireDetersEnemy=!mode&&s.enemy?.phase==='traque'&&dist(s.enemy,s.player)<7&&cover.fire&&isNight(s.t);
-  if(!s.axe&&!campContext&&foot&&description===foot.hint&&!fireDetersEnemy){
+  if(!s.axe&&!s.dawn&&s.region==='home'&&!campContext&&foot&&description===foot.hint&&!fireDetersEnemy){
     const harvest=foot.kind==='gather'?reach(s):null;
     const surplus=harvest&&s.bag[harvest.kind]>=toolsCost[harvest.kind];
     if(foot.kind==='none'||surplus){
@@ -517,8 +519,7 @@ function hud(){
   else if(!mode&&!voyage.atSea&&s.region==='shoal'&&s.shoalReserveSeen&&!s.shoalWindKnown&&
     s.player.temp>35&&foot?.kind==='none'&&dist(s.player,s.shoal.plateau)<4)
     description='Un vestige se dresse sur la crête, au-dessus du plateau.';
-  else if(voyage.unlocked&&!mode){
-    if(voyage.atSea){
+  else if(voyage.unlocked&&!mode&&voyage.atSea){
       if(voyage.action==='return'||voyage.action==='none'){
         const touch=matchMedia('(pointer:coarse)').matches;
         const targetLabel=voyage.targetKind==='mouillage'?(voyage.destination==='shoal'?'Mouillage du Goulet':'Mouillage du Rivage'):
@@ -527,11 +528,7 @@ function hud(){
         direct(voyage.target,tip+targetLabel+' · ',2);
       }
       else objectivePoint=voyage.target;
-    }else if(s.region==='home'&&voyage.action==='none'&&!campContext&&!localHarvest){
-      const waiting=s.cargo==='livre'||s.cargo==='enRoute';
-      direct(waiting?s.rack:voyage.target,description+(waiting?' · Treuil : ':' · Canot : '),waiting?4.4:2.8);
-    }
-  }else if(s.dawn&&!s.visits.ruins&&!mode&&!campContext&&!localHarvest&&dist(s.ruins,s.player)>3.3){
+  }else if(morningSteleNearby(s)&&!mode&&!campContext&&!localHarvest&&dist(s.ruins,s.player)>3.3){
     const d=labelPoint(s.ruins,3.3);
     if(s.region==='home'&&foot&&d.octant!==null&&steleBehindRefuge(s.player,s.shelter,s.ruins,d.octant,azimuth)){
       description=(foot.kind==='none'?'':foot.hint+' · ')+'Stèle derrière le refuge';
@@ -539,6 +536,11 @@ function hud(){
     }else{
       objectivePoint=s.ruins;direction=d.octant;description+=' · Stèle : '+d.text;
     }
+  }
+  else if(!mode&&s.region==='home'&&voyage.unlocked&&voyage.action==='none'&&!campContext&&!localHarvest&&
+    foot?.kind==='none'&&dist(s.player,s.rack)<13){
+    const waiting=s.cargo==='livre'||s.cargo==='enRoute';
+    direct(waiting?s.rack:voyage.target,description+(waiting?' · Treuil : ':' · Canot : '),waiting?4.4:2.8);
   }
   // Le treuil reste accessible en s’en approchant, sans détour imposé à un camp déjà prêt.
   else if(!mode&&firstNightPreparation(s)==='voile'&&dist(s.rack,s.player)>4.4)
@@ -656,6 +658,10 @@ $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
 $('save').addEventListener('click',()=>save(true));
 bindTouchAction($<HTMLButtonElement>('gather'),action);
+bindTouchAction(quaySail,()=>{
+  if(quaySail.hidden||blocked()||mode||!sailclothNearby(s)||footInteraction(s).kind!=='boat')return;
+  openSailcloth();
+});
 bindTouchAction(quayLift,()=>{
   if(quayLift.hidden||blocked()||mode||!canLiftQuayCounterweight(s))return;
   performCarrelet('lift');
@@ -1027,7 +1033,7 @@ window.addEventListener('keydown',e=>{
   }
   if(k==='m'&&!map.hidden){closeMap();return;}
   if(blocked())return;
-  if(k===' '&&e.target===quayLift)return; // Geste natif du bouton, pas l’attaque clavier.
+  if(k===' '&&(e.target===quayLift||e.target===quaySail))return; // Geste natif du bouton, pas l’attaque clavier.
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   keys.add(k);
   if(k==='e')action();
