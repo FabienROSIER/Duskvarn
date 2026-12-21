@@ -22,6 +22,8 @@ Les couleurs et le modelé des terres viennent des altitudes réelles de la grai
 
 En abordant le Goulet par l’ouest, le plateau sous le vent constitue une halte lisible, pas un détour imposé vers le basalte. Le cap accompagne les manœuvres en cours (par exemple porter un vrai contrepoids), pas la visite en général. La réserve ne s’affiche sur la carte qu’après découverte réelle.
 
+**Apprendre sans permission invisible.** L’inscription du pare-vent explique la direction du vent et comment orienter une palissade. Un mur réel a cependant le même effet à géométrie égale, avant ou après lecture. La palissade ne réchauffe pas et ne remplace ni toit ni feu. Le carrelet est un exemple distinct : une réparation concrète donne durablement une action au lieu, avec un choix de moyens pour la faire, sans en imposer le retour.
+
 ## Rester au Rivage est un choix
 
 Après la première aube, sous un couvert où un foyer chauffe réellement, le joueur voit l’état du camp plutôt qu’un ordre de se rendre aux ruines ou au canot. Les repères reviennent une fois sorti du couvert ; les repères déjà connus sur la carte et les actions immédiates demeurent disponibles. Les choix ne sont ni verrouillés dans un journal ni enregistrés comme une mission acceptée. À couvert auprès d’un foyer, attendre l’accalmie devient possible sans avoir visité le Goulet ; la première veille garde son rôle d’apprentissage, et toute menace continue de l’interrompre.

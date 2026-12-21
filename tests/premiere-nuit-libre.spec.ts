@@ -68,7 +68,7 @@ for(const height of [480,568])test(`320×${height} : le badge de pluie et la vra
     for(let i=0;i<70&&!((await hint.innerText()).includes('Fend-Sel en attaque'));i++)
       await p.clock.runFor(100);
     await expect(hint).toContainText('Fend-Sel en attaque');
-    await expect(p.locator('#objective')).toContainText('Tiens jusqu’à l’aube');
+    await expect(p.locator('#objective')).toContainText('Aube dans');
     await badge();
     const h=(await hint.boundingBox())!,camera=(await p.locator('.cameras').boundingBox())!;
     expect(h.x+h.width<=camera.x||camera.x+camera.width<=h.x||h.y+h.height<=camera.y||camera.y+camera.height<=h.y).toBe(true);

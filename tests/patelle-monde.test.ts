@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {act,attack,footInteraction,islandToWorld,newWorld,patelleWatchDanger,restore,serialize,step,warmth,type P,type State} from '../src/world.ts';
+import {act,attack,footInteraction,islandToWorld,newWorld,patelleWatchDanger,place,restore,serialize,step,warmth,type P,type State} from '../src/world.ts';
 import {createPatelleSite} from '../src/patelle.ts';
 
 function shore(seed=233){
@@ -112,4 +112,38 @@ test('la reprise rejette une lecture ou une vie modifiée hors des limites',()=>
     assert.equal(restore(JSON.stringify({...raw,voyage:{...raw.voyage,...part}})),null);
   }
   assert.ok(restore(JSON.stringify(raw)));
+});
+
+test('un vrai mur coupe le vent avant toute lecture, seulement du côté protégé',()=>{
+  const results=[
+    [42,135.25,-2.6080699015874416],
+    [233,135,5.774238306097686],
+    [317,135,1.7039953651838005],
+  ];
+  for(const [seed,x,z] of results){
+    const sample=(read:boolean, angle:number|null,back:boolean=false)=>{
+      const {s}=shore(seed);
+      s.t=1560;Object.assign(s.player,{x,z:back?z-3.90:z,a:Math.PI,temp:18,hp:80});
+      s.bag.bois=3;s.bag.fibre=1;
+      if(read)s.shoalWindKnown=true;
+      if(angle!==null){
+        const result=place(s,'mur',{x,z:z-1.95},angle);
+        assert.equal(result.ok,true,seed+': '+result.why);
+        assert.equal(s.bag.bois+s.bag.fibre,0);
+      }
+      const raw=serialize(s),again=restore(raw);assert.ok(again);
+      assert.deepEqual(JSON.parse(serialize(again)),JSON.parse(raw));
+      assert.equal(again.shoalWindKnown,read?true:undefined);
+      assert.deepEqual(warmth(again),{covered:false,fire:false});
+      wait(again,4);
+      return again.player;
+    };
+    const without=sample(false,null),right=sample(true,0),unread=sample(false,0),wrong=sample(false,Math.PI/2);
+    assert.ok(right.temp>without.temp+7);
+    assert.ok(Math.abs(unread.temp-right.temp)<1e-8,seed+' : l’ouvrage physique ne dépend pas du savoir');
+    assert.equal(unread.hp,80);assert.ok(wrong.hp<80);
+    assert.equal(wrong.temp,without.temp);
+    const exposedBack=sample(false,null,true),windward=sample(false,0,true);
+    assert.equal(windward.temp,exposedBack.temp);
+  }
 });

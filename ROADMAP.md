@@ -2,6 +2,28 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Candidat privé · distinguer un repère d’un itinéraire
+
+- À la bouche du refuge, remplacer la flèche seulement si la direction réelle et le geste qu’elle indique traversent la roche. Les deux côtés restent utilisables. Conserver la carte, le geste de lecture et les alertes.
+- Si une ressource à portée n’est pas celle indiquée par le repère éloigné, le bouton nomme sa cible sans modifier sa priorité. Le potager et la scierie restent des projets facultatifs.
+- Poisson : conserver la prise de secours déjà utile après une traversée froide. N’ajouter ni ration ni appât tant qu’une activité distincte n’en justifie pas l’usage.
+
+## Candidat privé · comprendre plutôt que déverrouiller
+
+- Au Goulet, une palissade correctement orientée ralentit le refroidissement même sans avoir étudié le vestige. La lecture enseigne le placement, sans changer l’effet matériel. Le mur ne protège ni de la pluie ni d’un froid déjà dangereux. Le badge « Vent freiné » reconnaît le bon côté du mur sans masquer l’alerte de froid ni indiquer un faux toit. La pose et la reprise ont été vérifiées en navigateur tactile émulé.
+- Pour un futur lieu, s’inspirer du carrelet : l’intervention doit laisser une activité effectivement disponible en revenant. L’établi à l’identique, la route répétée pour un même stock ou une météo qui ne change que la jauge n’ajoutent pas de deuxième manière de jouer.
+
+## Candidat privé · première nuit à son rythme
+
+- La première nuit indique le délai avant l’aube sans demander de rester sur place. Deux sorties sous la même pluie ont permis de couper du bois ou de lire la stèle avant de rentrer au même foyer ; une veille volontaire reste possible sous toit et près du feu.
+- Les alertes et le repère du refuge continuent d’aider une personne sans hache ni foyer. Aucun ordre supplémentaire, aucun bonus nocturne, aucun changement de météo, de sauvegarde ou de départ. Le confort a été contrôlé en navigateur tactile émulé, pas auprès de novices.
+
+## Candidat privé · le projet local passe d’abord
+
+- Après l’aube au Rivage, à portée d’un lot mûr que le sac peut recevoir, le potager ou la scierie ne partage plus sa bulle avec la flèche vers la stèle ou le canot. Le cap réapparaît si on s’éloigne ou qu’on retire le lot. La carte et l’action restent accessibles ; le danger garde la priorité.
+- Les travaux à terre ne débloquent ni n’imposent de voyage. Un lot qui ne tient pas dans le sac est conservé sans forcer sa collecte. Ne pas généraliser à la disparition des repères : loin d’une activité locale, la stèle inconnue n’est pas encore visible sur la carte.
+- Pas de nouvelle règle de récolte, de coût, de ressource ou de sauvegarde. La version publique est contrôlée séparément.
+
 ## Candidat privé · ne pas confondre trajet et chargement
 
 - Le retour à vide du bac reste lisible dans le panneau local sans faire du départ un objectif. Le test vérifie les quatre stocks réels, la remise en marche, l’arrivée à vide et l’absence de deuxième retrait.

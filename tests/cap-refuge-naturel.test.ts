@@ -14,5 +14,5 @@ test('le repli post-treuil est reconnu à l’intérieur de la roche, pas à cô
   assert.match(objective(s),/^Prépare un toit ou gagne le refuge/);
   s.player.z=s.shelter.z;s.t=700;
   assert.equal(warmth(s).covered,true);
-  assert.match(objective(s),/^Tiens jusqu’à l’aube/);
+  assert.match(objective(s),/^Aube dans/);
 });

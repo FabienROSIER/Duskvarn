@@ -15,14 +15,14 @@ import {buildHelp} from './construction-aide.ts';
 import {impactLabel,makeCombatImpact} from './combat-impact.ts';
 import {bindOrbitDrag} from './camera-glisse.ts';
 import {bindBuildTap} from './construction-tap.ts';
-import {bearing,screenOctant} from './hud-directions.ts';
+import {bearing,screenOctant,steleBehindRefuge} from './hud-directions.ts';
 import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
 import {mapSheet} from './carnet.ts';
 import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,counterweightCarryTip,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,counterweightCarryTip,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -373,7 +373,6 @@ function labelPoint(p:P,reach=2.65){
   return {text:(n<reach+2?'encore ':'')+meters+' m',octant:screenOctant(p.x-s.player.x,p.z-s.player.z,azimuth)};
 }
 function hud(){
-  $('objective').textContent=objective(s);
   const availability=!blocked()&&!mode?watchAvailability(s):null;
   watchButton.hidden=!availability||(!watching&&!availability.ok);
   const watchText=watching==='pluie'?'Interrompre l’attente (×'+WATCH_MULTIPLIER+')':watching?'Interrompre la veille (×'+WATCH_MULTIPLIER+')':
@@ -381,7 +380,8 @@ function hud(){
   if(watchButton.textContent!==watchText){watchButton.setAttribute('aria-pressed',String(!!watching));watchButton.textContent=watchText;}
   bearing($('time'),gameTime(s.t)+' · '+(isNight(s.t)?'Nuit':isDarkening(s.t)?'Crépuscule':'Jour')+(isWet(s.t)?' · Pluie':'')+' · N',screenOctant(0,-1,azimuth));
   const cover=warmth(s),coverLabel=isWet(s.t)?'À l’abri de la pluie':'À couvert';
-  $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered?' · '+coverLabel:!cover.fire&&(isWet(s.t)||isNight(s.t))&&underLee(s)?' · Sous le vent':'');
+  const lee=shoalWindShelter(s,cover),shelterLabel=lee==='mur'?'Vent freiné':lee==='relief'?'Sous le vent':coverLabel;
+  $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered||lee?' · '+shelterLabel:'');
   $('inventory').textContent=(s.axe?'Hache · ':'')+'Bois '+s.bag.bois+' · Pierre '+s.bag.pierre+' · Fibre '+s.bag.fibre+' · Baies '+s.bag.baies;
   for(const key of ['hp','stamina','temp'] as const){
     const gauge=$('gauge-'+key),value=Math.round(s.player[key]);
@@ -393,9 +393,7 @@ function hud(){
     $('pack-'+key).textContent=n>=10000?Math.floor(n/1000)+'k':String(n);
   }
   const sheltered=$('sheltered');
-  const lee=!cover.covered&&!cover.fire&&(isWet(s.t)||isNight(s.t))&&underLee(s);
   sheltered.hidden=!cover.covered&&!lee;
-  const shelterLabel=lee?'Sous le vent':coverLabel;
   if(sheltered.title!==shelterLabel){
     sheltered.title=shelterLabel;
     sheltered.querySelector('small')!.textContent=shelterLabel;
@@ -453,6 +451,7 @@ function hud(){
   const site=mode?getPlace():null;
   const check=mode&&site&&canPlace(s,mode,site,angle,allowCrate);
   const campContext=!mode&&settledCampContext(s);
+  const localHarvest=s.region==='home'&&s.dawn&&foot?.kind==='production'&&foot.canCollect;
   let description=mode?'':foot?.hint??context(s);
   if(s.region==='shoal'&&foot?.kind==='none'&&description==='Explore le littoral et les sous-bois.')
     description=underLee(s)?'Plateau sous le vent':'À pied sur le Goulet';
@@ -474,6 +473,7 @@ function hud(){
     status.dataset.valid=String(check.ok);
   }
   let direction:number|null=null;
+  let otherHarvestGuide:P|null=null;
   function direct(p:P,label:string,reach?:number){
     objectivePoint=p;
     const d=labelPoint(p,reach);
@@ -488,8 +488,10 @@ function hud(){
       const nearest=s.nodes.filter(n=>n.left>0&&s.bag[n.kind]<toolsCost[n.kind])
         .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
       // Le bouton garde sa vraie cible. Ne pas promettre un autre ramassage « à portée ».
-      if(nearest&&(!surplus||labelPoint(nearest).octant!==null))
+      if(nearest&&(!surplus||labelPoint(nearest).octant!==null)){
         direct(nearest,'Cherche : '+({bois:'bois',pierre:'pierre',fibre:'fibres',baies:'baies'})[nearest.kind]+' · ');
+        if(harvest)otherHarvestGuide=nearest;
+      }
     }
   }
   if(fireDetersEnemy)description='Le feu tient le Fend-Sel à distance.';
@@ -518,11 +520,19 @@ function hud(){
         direct(voyage.target,tip+targetLabel+' · ',2);
       }
       else objectivePoint=voyage.target;
-    }else if(s.region==='home'&&voyage.action==='none'&&!campContext){
+    }else if(s.region==='home'&&voyage.action==='none'&&!campContext&&!localHarvest){
       const waiting=s.cargo==='livre'||s.cargo==='enRoute';
       direct(waiting?s.rack:voyage.target,description+(waiting?' · Treuil : ':' · Canot : '),waiting?4.4:2.8);
     }
-  }else if(s.dawn&&!s.visits.ruins&&!mode&&!campContext&&dist(s.ruins,s.player)>3.3)direct(s.ruins,description+' · Stèle : ',3.3);
+  }else if(s.dawn&&!s.visits.ruins&&!mode&&!campContext&&!localHarvest&&dist(s.ruins,s.player)>3.3){
+    const d=labelPoint(s.ruins,3.3);
+    if(s.region==='home'&&foot&&d.octant!==null&&steleBehindRefuge(s.player,s.shelter,s.ruins,d.octant,azimuth)){
+      description=(foot.kind==='none'?'':foot.hint+' · ')+'Stèle derrière le refuge';
+      direction=null;objectivePoint=null;
+    }else{
+      objectivePoint=s.ruins;direction=d.octant;description+=' · Stèle : '+d.text;
+    }
+  }
   // Le treuil reste accessible en s’en approchant, sans détour imposé à un camp déjà prêt.
   else if(!mode&&firstNightPreparation(s)==='voile'&&dist(s.rack,s.player)>4.4)
     direct(s.rack,description+' · Treuil : ',4.4);
@@ -562,10 +572,17 @@ function hud(){
   }
   // No destination diamond on an enemy; keep the once-only attack announcement unchanged.
   if(wallCover||threat)objectivePoint=null;
+  const cap=localHarvest&&!campContext&&!blocked()&&!threat&&!wallCover&&!patelleThreat&&s.player.temp>35
+    ?'Au Rivage · production prête':objective(s);
+  if($('objective').textContent!==cap)$('objective').textContent=cap;
   if(tick!==hintStamp){bearing(hint,description,direction);hintStamp=tick;}
   const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
   const actionLabel=voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?'Accoster':'À la barre'):foot?.label??'Agir';
-  if(gatherLabel.textContent!==actionLabel)gatherLabel.textContent=actionLabel;
+  // L’indication distante aide à s’orienter ; le bouton reste le geste à portée.
+  const namedHarvest=foot?.kind==='gather'&&otherHarvestGuide!==null&&objectivePoint===otherHarvestGuide&&direction!==null;
+  const visibleActionLabel=namedHarvest?foot.hint.replace(' ','\n'):actionLabel;
+  gatherButton.toggleAttribute('data-resource-target',namedHarvest);
+  if(gatherLabel.textContent!==visibleActionLabel)gatherLabel.textContent=visibleActionLabel;
   gatherButton.disabled=voyage.atSea&&!['return','dock'].includes(voyage.action);
   const actionName=mode?'Action : placer la pièce':foot&&foot.label!=='Agir'?foot.hint:actionLabel;
   if(gatherButton.getAttribute('aria-label')!==actionName)gatherButton.setAttribute('aria-label',actionName);

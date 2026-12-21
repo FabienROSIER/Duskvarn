@@ -22,7 +22,7 @@ for(const mode of ['sans-lire','lu','sans-hache'] as const){
       const hud=p.locator('#objective'),hint=p.locator('#hint');
       const camp=async()=>{
         await expect(hud).toHaveText('Première aube · camp abrité');
-        await expect(hint).not.toContainText(/Stèle :|Canot :/);
+        await expect(hint).not.toContainText(/Stèle|Canot :/);
         await expect(hint.locator('[role="img"]')).toHaveCount(0);
         await expect(p.locator('.world-marker')).toBeHidden();
         await expect(p.locator('#vitals')).toContainText('À couvert');
@@ -41,8 +41,8 @@ for(const mode of ['sans-lire','lu','sans-hache'] as const){
       await camp();await shot('01-camp.png');
       await move(1,740);
       await expect(hud).toHaveText(lire?'Canot au quai · cap sur le basalte du Goulet':'Première aube · trouve la stèle des ruines');
-      await expect(hint).toContainText(lire?'Canot :':'Stèle :');
-      await expect(hint.locator('[role="img"]')).toHaveCount(1);
+      await expect(hint).toContainText(lire?'Canot :':'Stèle derrière le refuge');
+      await expect(hint.locator('[role="img"]')).toHaveCount(lire?1:0);
       await shot('02-sortie.png');
       await move(-1,720);
       await camp();

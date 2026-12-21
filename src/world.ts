@@ -943,12 +943,18 @@ function enemyStep(s:State,dt:number){
     if(e.timer<=0)e.phase='traque';
   }
 }
+export function shoalWindShelter(s:State,w=warmth(s)):'relief'|'mur'|null{
+  if(s.region!=='shoal'||atSea(s)||w.covered||w.fire||(!isWet(s.t)&&!isNight(s.t)))return null;
+  if(underLee(s))return 'relief';
+  return courantCoupe(s.player,{x:0,z:-1},s.buildings.filter(b=>b.kind==='mur'),
+    p=>worldHeight(s.seed,p.x,p.z))?'mur':null;
+}
 function stepLandThermalVitals(s:State,dt:number){
   const w=warmth(s),outside=!w.covered,away=s.region==='shoal';
-  const leeward=underLee(s)||(away&&s.shoalWindKnown===true&&courantCoupe(s.player,{x:0,z:-1},
-    s.buildings.filter(b=>b.kind==='mur'),p=>worldHeight(s.seed,p.x,p.z)));
-  const thermal=w.fire?14:(isWet(s.t)&&outside?(away?(leeward?-.68:-3.6):-3.1):
-    isNight(s.t)&&outside?(away?(leeward?-.22:-1.6):-1.35):w.covered?2.8:.95);
+  const wet=isWet(s.t),night=isNight(s.t);
+  const leeward=shoalWindShelter(s,w)!==null;
+  const thermal=w.fire?14:(wet&&outside?(away?(leeward?-.68:-3.6):-3.1):
+    night&&outside?(away?(leeward?-.22:-1.6):-1.35):w.covered?2.8:.95);
   s.player.temp=range(s.player.temp+dt*thermal*(thermal<0&&s.atelier?.cape ? .5 : 1),0,100);
   s.player.hp=range(s.player.hp+dt*(s.player.temp<=14?-2.8:w.fire?.6:0),0,100);
 }
@@ -1024,7 +1030,7 @@ export function quayCargoReady(s:State){
 }
 const CAMP_REACH=3.5;
 type FootInteractionName={label:string;hint:string};
-type FootInteraction=FootInteractionName&({kind:'cargo'|'wait'|'boat'|'sailcloth'|'stele'|'vestige'|'gather'|'none'}|{kind:'production';building:Building}|{kind:'carrelet';action:CounterweightAction});
+type FootInteraction=FootInteractionName&({kind:'cargo'|'wait'|'boat'|'sailcloth'|'stele'|'vestige'|'gather'|'none'}|{kind:'production';building:Building;canCollect:boolean}|{kind:'carrelet';action:CounterweightAction});
 function readyStation(s:State):FootInteraction|undefined{
   if(atSea(s))return;
   let best:FootInteraction|undefined,nearest=Infinity;
@@ -1036,9 +1042,10 @@ function readyStation(s:State):FootInteraction|undefined{
     if(!lot||lot.remaining>0)continue;
     nearest=distance;
     const {amount,output}=lot.recipe;
+    const canCollect=productionCollectionRejection(s,output,amount)===null;
     best=output==='planche'
-      ?{kind:'production',building:b,label:'Retirer',hint:'Retirer '+amount+' planches de la scierie'}
-      :{kind:'production',building:b,label:'Récolter',hint:'Récolter '+amount+' '+(output==='fibre'?'fibres':'baies')+' au potager'};
+      ?{kind:'production',building:b,canCollect,label:'Retirer',hint:'Retirer '+amount+' planches de la scierie'}
+      :{kind:'production',building:b,canCollect,label:'Récolter',hint:'Récolter '+amount+' '+(output==='fibre'?'fibres':'baies')+' au potager'};
   }
   return best;
 }
@@ -1149,7 +1156,7 @@ export function objective(s:State){
   if(isNight(s.t)){
     const seconds=Math.max(1,Math.ceil(900-(s.t%900)));
     const duration=seconds>=60?Math.floor(seconds/60)+' min '+String(seconds%60).padStart(2,'0')+' s':seconds+' s';
-    return 'Tiens jusqu’à l’aube · '+duration;
+    return 'Aube dans '+duration;
   }
   if(!s.axe)return axeObjective(s);
   const preparation=firstNightPreparation(s);
@@ -1458,21 +1465,22 @@ function scierieCratePayment(s:State,id:string){
 export function scierieCrateWood(s:State,id:string){
   return scierieCratePayment(s,id)?.part??0;
 }
+function productionCollectionRejection(s:State,output:Resource|'planche',amount:number):string|null{
+  if(output==='planche')return stock(s).planche+amount>99?'Utilise des planches pour libérer de la place.':null;
+  return s.bag[output]+amount>MATERIAL_LIMIT?'Sac plein.':null;
+}
 export function manage(s:State,id:string,action:Job|'collect'|'improve'|'remove'|'sciage-casier'):Result{
   const b=s.buildings.find(o=>o.id===id);
   if(!b||atSea(s)||dist(s.player,b)>CAMP_REACH)return refused('Approche-toi à moins de 3,5 m.');
   const current=production(b,s.t);
   if(current){
     if(action!=='collect'||current.remaining>0)return refused('Termine et récupère la production.');
-    const {amount,output}=current.recipe;
+    const {amount,output}=current.recipe,blocked=productionCollectionRejection(s,output,amount);
+    if(blocked)return refused(blocked);
     if(output==='planche'){
       const a=stock(s);
-      if(a.planche+amount>99)return refused('Utilise des planches pour libérer de la place.');
       a.planche+=amount;s.atelier=a;
-    }else{
-      if(s.bag[output]+amount>MATERIAL_LIMIT)return refused('Sac plein.');
-      s.bag[output]+=amount;
-    }
+    }else s.bag[output]+=amount;
     delete b.batch;
     return accepted('Récolte · +'+amount+' '+(output==='planche'?'planches':output));
   }

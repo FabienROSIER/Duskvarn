@@ -1,5 +1,23 @@
 # Historique
 
+## 0.1.100 · Indiquer sans tracer la route
+
+- Au Rivage, à la sortie du refuge, le jeu situe la stèle derrière le rocher lorsque suivre la flèche ferait rentrer dans le camp. Depuis les flancs et plus loin, le repère habituel reste disponible.
+- Quand le repère indique une autre ressource, le bouton de récolte nomme celle qu’il ramasse réellement. Les commandes, les possibilités de culture et les sauvegardes ne changent pas.
+
+## 0.1.99 · Comprendre le pare-vent
+
+- Au Goulet, une palissade bien orientée freine le refroidissement sans exiger d’avoir étudié le vestige. Le vestige explique toujours le placement.
+- « Vent freiné » ne s’affiche que du côté protégé. Le relief reste « Sous le vent », le toit abrite de la pluie et l’alerte de froid conserve la priorité. Aucun changement de sauvegarde.
+
+## 0.1.98 · Une heure, pas un ordre
+
+- La première nuit affiche « Aube dans… » plutôt qu’une consigne d’attendre. Le temps, le repli contre le froid, les avertissements de danger et la veille au feu restent inchangés.
+
+## 0.1.97 · Un projet à portée
+
+- Au Rivage après l’aube, un lot prêt que le sac peut recevoir passe avant la flèche vers la stèle ou le canot. Le repère revient si on s’éloigne ou qu’on récolte. L’alerte de froid et les signaux du Fend-Sel ne sont pas remplacés ; les ouvrages, les stocks et les carnets ne changent pas.
+
 ## 0.1.96 · Habiter son camp
 
 - Après la première aube, un camp réellement couvert et chauffé au Rivage n’insiste plus pour trouver la stèle ou prendre le canot. Les repères reviennent en sortant du couvert et les interactions proches restent disponibles.

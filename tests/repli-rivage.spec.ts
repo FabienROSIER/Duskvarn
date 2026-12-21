@@ -25,7 +25,7 @@ test('au premier orage le refuge sous roche connu indique une vraie entrée, pui
     await p.addInitScript(raw=>{if(!localStorage.getItem('duskvarn-v1-1'))localStorage.setItem('duskvarn-v1-1',raw);},serialize(s));
     await p.goto('/');await p.locator('#continue').tap();
     const hint=p.locator('#hint'),objective=p.locator('#objective');
-    await expect(objective).toContainText('Tiens jusqu’à l’aube');
+    await expect(objective).toContainText('Aube dans');
     await expect(p.locator('#time')).toContainText('Pluie');
     await p.screenshot({path:info.outputPath('01-refuge-cap.png')});
     await expect(hint).toContainText('Froid : refuge sous roche · 7 m');
@@ -65,7 +65,7 @@ test('au premier orage le refuge sous roche connu indique une vraie entrée, pui
     expect(warmed.player.temp).toBeGreaterThan(arrival.player.temp+1);
     await expect(vitals).toContainText('À l’abri de la pluie');
     await expect(hint).not.toContainText('Froid :');
-    await expect(objective).toContainText('Tiens jusqu’à l’aube');
+    await expect(objective).toContainText('Aube dans');
     await p.screenshot({path:info.outputPath('02-refuge-attente.png')});
   }finally{await c.close();}
 });

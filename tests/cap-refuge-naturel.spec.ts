@@ -37,7 +37,7 @@ test('repli post-treuil à pied : retour du cap dehors et priorité à la premi�
     await expect(cap).toContainText('gagne le refuge sous roche');
     await touch('#joystick',-29,345);await expect(cover).toBeVisible();
     await p.clock.runFor(1250);
-    await expect(cap).toContainText('Tiens jusqu’à l’aube');
+    await expect(cap).toContainText('Aube dans');
     await screen('02-priorite-nuit');
     // Apparition et attaque du monde, sans ajouter le Fend-Sel au carnet.
     const snapshot=async()=>restore(await p.evaluate(k=>{
@@ -65,7 +65,7 @@ test('repli post-treuil à pied : retour du cap dehors et priorité à la premi�
     const hint=p.locator('#hint');
     for(let i=0;i<38&&!/Fend-Sel en attaque/.test(await hint.innerText());i++)await p.clock.runFor(280);
     await expect(hint).toContainText('Fend-Sel en attaque');
-    await expect(cap).toContainText('Tiens jusqu’à l’aube');
+    await expect(cap).toContainText('Aube dans');
     await screen('03-priorite-alerte');
   }finally{await c.close();}
 });
