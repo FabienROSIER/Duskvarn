@@ -78,6 +78,10 @@
 #voyage-cargo {font-size:12px;line-height:1.15;margin-top:1px}
 #cable-panel:not([hidden]) {width:min(330px,100%)}
 #voyage-bar {top:calc(var(--edge-top) + 78px)}
+/* La passe compacte suit le panneau de retour, sous le sac du HUD de bureau. */
+@media(min-width:851px) and (min-height:451px) and (pointer:fine){
+  #voyage-expand {top:calc(var(--edge-top) + 78px)}
+}
 @media (pointer:coarse),(max-width:900px),(max-height:450px){
   #tools .action {width:79px;min-height:68px;gap:0;min-width:0}
   #tools .action .icon {width:49px;height:49px;padding:8px}
