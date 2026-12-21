@@ -428,6 +428,13 @@ function hud(){
   voyageExpand.hidden=!!mode||!compactRoute||routeExpanded;
   voyageBar.hidden=!!mode||!canChooseRoute||(compactRoute&&!routeExpanded);
   voyageExpand.setAttribute('aria-expanded',String(routeExpanded&&!voyageBar.hidden));
+  if(!voyageExpand.hidden){
+    const chosen=voyage.passage==='large'?'Large':'Chenal', label='Passe · '+chosen;
+    if(voyageExpand.textContent!==label){
+      voyageExpand.textContent=label;
+      voyageExpand.setAttribute('aria-label',label+' sélectionné · comparer les passes');
+    }
+  }
   $('sail-wide').setAttribute('aria-pressed',String(voyage.passage==='large'));
   $('sail-lee').setAttribute('aria-pressed',String(voyage.passage==='chenal'));
   routePicks.hidden=voyage.atSea;voyageEstimate.hidden=voyage.atSea;
@@ -719,8 +726,8 @@ benchPlan.onclick=()=>{
   if(mode==='etabli')construction.querySelector<HTMLButtonElement>('[data-build="etabli"]')?.focus({preventScroll:true});
 };
 function drawCamp(list:HTMLElement){
-  const nearby=[...s.buildings].sort((a,b)=>dist(a,s.player)-dist(b,s.player));
-  if(!nearby.length)list.textContent='Construis un potager pour cultiver des baies ou du lin, ou une scierie pour débiter du bois.';
+  const nearby=s.buildings.filter(b=>legacyBuildingShore(b)===s.region).sort((a,b)=>dist(a,s.player)-dist(b,s.player));
+  if(!nearby.length)list.textContent='Rien de construit sur cette rive. Construis un potager pour cultiver des baies ou du lin, ou une scierie pour débiter du bois.';
   for(const b of nearby){
     const card=document.createElement('article'),title=document.createElement('strong');
     card.className='camp-card';
@@ -934,7 +941,10 @@ function selectTab(i:number){
   const care=i===2&&started?thermalCare(s,SIM_DT):null;
   const survivalNote=care==='froid'?'Le froid blesse. Un soin ne réchauffe pas.':
     care==='feu'?'Au feu, ta vie remonte sans soin.':'Les soins et repas sont consommés aussitôt.';
-  $('book-note').textContent=['Quantités indiquées en réserve / coût.',benchNote,survivalNote,'Le temps est suspendu dans ce menu. Portée de gestion · 3,5 m.'][i];
+  const hasRemoteRelay=i===3&&s.shoalVisited&&navigationUnlocked(s)&&s.buildings.some(b=>
+    legacyBuildingShore(b)!==s.region&&(b.kind==='casier'||b.kind==='feu'));
+  const campNote='Le temps est suspendu. Portée · 3,5 m.'+(hasRemoteRelay?' Autre rive : Archipel → Relais des deux rives.':'');
+  $('book-note').textContent=['Quantités indiquées en réserve / coût.',benchNote,survivalNote,campNote][i];
   drawBook();
 }
 function openRecipeCrate(id:string,material:typeof crateResources[number]){

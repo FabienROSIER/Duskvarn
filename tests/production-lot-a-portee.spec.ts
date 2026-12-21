@@ -1,0 +1,74 @@
+import {expect,test,type Locator} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {dist,production,restore,stock} from '../src/world.ts';
+
+const raw=readFileSync(new URL('./fixtures/lot-retirable-stock-3014.v1.json',import.meta.url),'utf8');
+const key='duskvarn-v1-1';
+for(const tactile of [true,false])test('lot retirable à portée avant lot bloqué · '+(tactile?'tactile 320×480':'clavier'),async({browser},info)=>{
+  test.setTimeout(75_000);
+  const c=await browser.newContext(tactile?{hasTouch:true,isMobile:true,viewport:{width:320,height:480},reducedMotion:'reduce'}:
+    {viewport:{width:1280,height:720},reducedMotion:'reduce'});
+  const errors:string[]=[];
+  try{
+    const p=await c.newPage();p.on('pageerror',e=>errors.push(String(e)));
+    const clock=new Date('2026-12-21T11:00:00Z');
+    await p.clock.install({time:clock});await p.clock.pauseAt(new Date(clock.getTime()+1000));
+    await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
+    await p.goto('/');
+    const run=(ms:number)=>p.clock.runFor(ms);
+    const read=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
+    const press=async(locator:Locator)=>{
+      if(tactile){
+        await locator.scrollIntoViewIfNeeded();const r=(await locator.boundingBox())!,mid={x:r.x+r.width/2,y:r.y+r.height/2};
+        expect(await locator.evaluate((el,p)=>{const picked=document.elementFromPoint(p.x,p.y);return !!picked&&el.contains(picked);},mid)).toBe(true);
+        await p.touchscreen.tap(mid.x,mid.y);
+      }else{await locator.focus();await p.keyboard.press('Enter');}
+      await run(270);
+    };
+    const action=async()=>{if(tactile)await press(p.locator('#gather'));else{await p.keyboard.press('e');await run(270);}};
+    await press(p.locator('#continue'));
+    const open=await read(),gather=p.locator('#gather'),notice=p.locator('#notice');
+    const saw=open.buildings.find(b=>b.kind==='scierie')!,garden=open.buildings.find(b=>b.kind==='jardin')!;
+    expect(dist(open.player,saw)).toBeLessThan(dist(open.player,garden));expect(dist(open.player,garden)).toBeLessThan(3.5);
+    expect(stock(open).planche).toBe(97);expect(production(saw,open.t)?.remaining).toBe(0);expect(production(garden,open.t)?.remaining).toBe(0);
+    expect(open.bag.fibre).toBe(0);
+    await expect.soft(gather).toHaveAccessibleName('Récolter 5 fibres au potager',{timeout:1000});
+    await p.screenshot({path:info.outputPath('01-deux-lots-murs.png')});
+    await action();const first=await read();
+    expect.soft(first.bag.fibre,'le premier vrai geste de terrain doit être utile').toBe(5);
+    expect.soft(first.buildings.find(b=>b.kind==='jardin')?.batch).toBeUndefined();
+    expect(stock(first).planche).toBe(97);expect(first.buildings.find(b=>b.kind==='scierie')?.batch).toEqual(saw.batch);
+    expect(first.player.x).toBe(open.player.x);expect(first.player.z).toBe(open.player.z);
+    await p.screenshot({path:info.outputPath('02-premier-geste-terrain.png')});
+    if(first.bag.fibre===5){
+      await expect(gather).toHaveAccessibleName('Retirer 3 planches de la scierie');
+      await action();await expect(notice).toHaveText('Utilise des planches pour libérer de la place.');
+      expect((await read()).bag.fibre).toBe(5);expect(stock(await read()).planche).toBe(97);
+    }
+    if(tactile)await press(p.locator('#craft'));else{await p.keyboard.press('f');await run(160);}
+    const book=p.locator('#workshop');await expect(book).toBeVisible();
+    await press(book.getByRole('button',{name:'Camp',exact:true}));
+    const potager=p.locator('#recipes article').filter({hasText:'Potager'});
+    if(first.bag.fibre===0){
+      // Contournement natif (rouge) : prouve que le lot que le geste a masqué n'était pas bloqué.
+      await press(potager.getByRole('button',{name:'Lin · Récupérer ×5',exact:true}));
+      await expect(p.locator('#book-note')).toHaveText('Récolte · +5 fibre');
+    }
+    expect((await read()).bag.fibre).toBe(5);
+    await press(book.getByRole('button',{name:'Déposer 1 bois',exact:true}));
+    expect((await read()).bag.bois).toBe(open.bag.bois-1);expect(stock(await read()).planche).toBe(97);
+    await press(potager.getByRole('button',{name:'Vitesse ×2 · 2 planches + 1 corde',exact:true}));
+    const spent=await read();expect(stock(spent).planche).toBe(95);expect(spent.buildings.find(b=>b.kind==='jardin')?.improved).toBe(true);
+    expect(spent.buildings.find(b=>b.kind==='scierie')?.batch).toEqual(saw.batch);
+    await press(p.locator('#close-book'));
+    await expect(gather).toHaveAccessibleName('Retirer 3 planches de la scierie');
+    await action();await expect(notice).toHaveText('Récolte · +3 planches');
+    const done=await read();expect(stock(done).planche).toBe(98);expect(done.buildings.find(b=>b.kind==='scierie')?.batch).toBeUndefined();
+    await action();expect(stock(await read()).planche).toBe(98);expect((await read()).bag.fibre).toBe(5);
+    await p.reload();await press(p.locator('#continue'));
+    expect(stock(await read()).planche).toBe(98);expect((await read()).bag.fibre).toBe(5);
+    await expect(gather).not.toHaveAccessibleName('Retirer 3 planches de la scierie');
+    await p.screenshot({path:info.outputPath('03-reprise-sans-double-retrait.png')});
+    expect(errors).toEqual([]);
+  }finally{await c.close();}
+});
