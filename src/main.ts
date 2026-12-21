@@ -22,7 +22,7 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,counterweightCarryTip,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const combatImpact=makeCombatImpact($('combat-impact'));
@@ -33,7 +33,7 @@ const book=$<HTMLDialogElement>('workshop');
 const intro=$('intro'), openingView=$('opening-view'), menu=$('pause-panel'),choices=$('choice-panel'),construction=$('build-panel');
 $('choice-haul').textContent=`Dans ${WINCH_SECONDS} s : ${WINCH_HAUL.bois} bois, ${WINCH_HAUL.pierre} pierres et ${WINCH_HAUL.fibre} fibres`;
 const map=$('map-panel'), mapButton=$('map-open'), mapClose=$('map-close');
-const watchButton=$<HTMLButtonElement>('watch');
+const watchButton=$<HTMLButtonElement>('watch'),quayLift=$<HTMLButtonElement>('quay-lift');
 let watching:WatchMode|null=null;
 const drawMap=setupChart(map);
 const voyageBar=$('voyage-bar'), voyageInfo=$('voyage-info'), voyageExpand=$('voyage-expand');
@@ -50,10 +50,13 @@ type CarreletStatus=ReturnType<typeof worldCarreletStatus>;
 let heavyKind:Parameters<typeof useCarrelet>[1]|null=null;
 heavyAction.addEventListener('click',()=>{
   if(heavyAction.hidden||heavyAction.disabled||!heavyKind||blocked()||mode)return;
-  const action=heavyKind,r=useCarrelet(s,action);
+  performCarrelet(heavyKind);
+});
+function performCarrelet(action:Parameters<typeof useCarrelet>[1]){
+  const r=useCarrelet(s,action);
   if(r.ok)scene.gesture(s,action==='lift'?'pickup':'use');
   outcome(r,action==='dispatch'?'cable-depart':action==='brake'?'cable-frein':'outil');
-});
+}
 type CableControl=Parameters<typeof useCable>[1]['kind'];
 function drawCablePanel(carrelet:CarreletStatus){
   const controls=!blocked()&&!mode?worldCableStatus(s):null;
@@ -447,6 +450,10 @@ function hud(){
   for(const id of ['craft','build','attack'])($<HTMLButtonElement>(id)).disabled=voyage.atSea;
   objectivePoint=null;localSchool=false;
   const foot=!mode&&!voyage.atSea?footInteraction(s):null;
+  const liftAtQuay=!blocked()&&foot?.kind==='boat'&&canLiftQuayCounterweight(s);
+  const leavingQuayLift=!liftAtQuay&&document.activeElement===quayLift;
+  quayLift.hidden=!liftAtQuay;
+  if(leavingQuayLift&&!blocked()&&!mode)$('gather').focus({preventScroll:true});
   localCargo=!blocked()&&foot?.kind==='cargo';
   const site=mode?getPlace():null;
   const check=mode&&site&&canPlace(s,mode,site,angle,allowCrate);
@@ -649,6 +656,10 @@ $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
 $('save').addEventListener('click',()=>save(true));
 bindTouchAction($<HTMLButtonElement>('gather'),action);
+bindTouchAction(quayLift,()=>{
+  if(quayLift.hidden||blocked()||mode||!canLiftQuayCounterweight(s))return;
+  performCarrelet('lift');
+});
 function strike(){
   if(blocked())return;
   const enemy=s.enemy,hp=enemy?.hp??0,patelleHp=s.patelle?.hp??54,before=s.fight,r=attack(s);
@@ -1016,6 +1027,7 @@ window.addEventListener('keydown',e=>{
   }
   if(k==='m'&&!map.hidden){closeMap();return;}
   if(blocked())return;
+  if(k===' '&&e.target===quayLift)return; // Geste natif du bouton, pas l’attaque clavier.
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   keys.add(k);
   if(k==='e')action();
