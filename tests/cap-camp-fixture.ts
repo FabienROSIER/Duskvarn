@@ -22,8 +22,8 @@ export function matinAuCamp(lire=false){
 }
 
 
-export function matinSansHache(){
-  const s=newWorld(42);
+export function matinSansHache(seed=42){
+  const s=newWorld(seed);
   for(const id of ['start-0','start-3']){
     const node=s.nodes.find(v=>v.id===id)!;
     marcher(s,node,2.1);

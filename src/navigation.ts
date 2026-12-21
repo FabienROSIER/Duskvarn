@@ -184,13 +184,26 @@ export function navigationPose(map: NavigationMap, state: NavigationState): Navi
   return { ...dock.berth, heading: dock.departHeading, speed: 0 };
 }
 
+function reefCoordinates(map: NavigationMap, point: NavPoint): NavPoint {
+  const delta = relative(point, map.reef.center);
+  return { x: dot(delta, map.forward) / (map.reef.alongRadius + HULL),
+    z: dot(delta, map.side) / (map.reef.acrossRadius + HULL) };
+}
+
+/** Le segment jusqu’à la balise, pas l’orientation du canot ni le contour dessiné. */
+export function reefBlocksDirectRoute(map: NavigationMap, from: NavPoint, to: NavPoint): boolean {
+  const a = reefCoordinates(map, from), delta = relative(reefCoordinates(map, to), a);
+  const length2 = dot(delta, delta);
+  if (length2 === 0) return false;
+  const t = clamp(-dot(a, delta) / length2, 0, 1), closest = offset(a, delta, t);
+  return dot(closest, closest) < 1;
+}
+
 function navigable(map: NavigationMap, ports: NavigationPorts, point: NavPoint): boolean {
   const { minX, maxX, minZ, maxZ } = map.bounds;
   if (point.x < minX || point.x > maxX || point.z < minZ || point.z > maxZ || !finitePoint(point)) return false;
-  const delta = relative(point, map.reef.center);
-  const x = dot(delta, map.forward) / (map.reef.alongRadius + HULL);
-  const z = dot(delta, map.side) / (map.reef.acrossRadius + HULL);
-  return x * x + z * z >= 1 && wetAt(ports, point);
+  const p = reefCoordinates(map, point);
+  return dot(p, p) >= 1 && wetAt(ports, point);
 }
 
 export function launch(map: NavigationMap, ports: NavigationPorts, state: NavigationState, walker: NavPoint): DockResult {

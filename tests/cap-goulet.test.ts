@@ -6,9 +6,12 @@ function resumeReady(){
   const s=newWorld(42);s.t=904;s.dawn=true;s.axe=true;s.visits.ruins=true;
   return s;
 }
-test('le premier objectif envoie au canot pour le basalte plutôt qu’au seul canot',()=>{
+test('la traversée est une possibilité au quai, pas un objectif imposé ailleurs',()=>{
   const s=resumeReady();
-  assert.match(objective(restore(serialize(s))!),/canot au quai.*basalte du Goulet/i);
+  assert.equal(objective(restore(serialize(s))!),'Première aube · rivage libre');
+  const previous={x:s.player.x,z:s.player.z};
+  Object.assign(s.player,s.chart.docks.home.land);assert.equal(objective(s),'Canot au quai · traversée possible');
+  Object.assign(s.player,previous);
   s.cargo='livre';assert.match(objective(s),/caisse au quai/);
   s.cargo='pris';s.shoalVisited=true;
   assert.doesNotMatch(objective(s),/canot au quai|basalte du Goulet/);

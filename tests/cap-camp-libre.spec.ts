@@ -40,9 +40,10 @@ for(const mode of ['sans-lire','lu','sans-hache'] as const){
       await tap('#continue');await p.clock.runFor(250);
       await camp();await shot('01-camp.png');
       await move(1,740);
-      await expect(hud).toHaveText(lire?'Canot au quai · cap sur le basalte du Goulet':'Première aube · trouve la stèle des ruines');
-      await expect(hint).toContainText(lire?'Canot :':'Stèle derrière le refuge');
-      await expect(hint.locator('[role="img"]')).toHaveCount(lire?1:0);
+      await expect(hud).toHaveText(lire?'Première aube · rivage libre':'Ruines · stèle brisée');
+      if(lire)await expect(hint).not.toContainText(/Canot :|Stèle/);
+      else await expect(hint).toContainText('Stèle derrière le refuge');
+      await expect(hint.locator('[role="img"]')).toHaveCount(0);
       await shot('02-sortie.png');
       await move(-1,720);
       await camp();

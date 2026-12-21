@@ -67,7 +67,8 @@
 #notice:not(:empty) {background:#f9e3b4;color:#172d39}
 #notice[data-tone=warn]:not(:empty) {background:#ffad89}
 #hint .direction-mark {color:var(--coin);width:1.2em;height:1.2em;vertical-align:-.22em}
-#watch,.voyage-bar,.builder,.cable-panel {border:1px solid #dab16c;background:#132834f5;color:var(--linen);box-shadow:inset 0 0 0 3px #132834,inset 0 0 0 4px #a77c495e;border-radius:4px}
+#watch,.quay-secondary,.voyage-bar,.builder,.cable-panel {border:1px solid #dab16c;background:#132834f5;color:var(--linen);box-shadow:inset 0 0 0 3px #132834,inset 0 0 0 4px #a77c495e;border-radius:4px}
+.quay-secondary {pointer-events:auto;min-width:44px;min-height:44px;font-size:.81rem;padding:6px 11px}
 .builder,.cable-panel,.voyage-bar {padding:9px}
 .builder h2 {font-family:var(--display,Georgia);color:var(--coin)}
 :is(.builder,.cable-panel,.voyage-bar) button {background:#24404e;color:#ffe9bc;border-radius:2px;border:1px solid #ac92647d;font-size:14px}
@@ -78,6 +79,10 @@
 #voyage-cargo {font-size:12px;line-height:1.15;margin-top:1px}
 #cable-panel:not([hidden]) {width:min(330px,100%)}
 #voyage-bar {top:calc(var(--edge-top) + 78px)}
+/* La passe compacte suit le panneau de retour, sous le sac du HUD de bureau. */
+@media(min-width:851px) and (min-height:451px) and (pointer:fine){
+  #voyage-expand {top:calc(var(--edge-top) + 78px)}
+}
 @media (pointer:coarse),(max-width:900px),(max-height:450px){
   #tools .action {width:79px;min-height:68px;gap:0;min-width:0}
   #tools .action .icon {width:49px;height:49px;padding:8px}
@@ -148,6 +153,9 @@
   body:has(#cable-panel:not([hidden])) .messages {right:var(--edge-right);bottom:calc(var(--edge-bottom) + 127px);align-items:center}
   body:has(#cable-panel:not([hidden])) #tools .action {min-height:0}
   body:has(#cable-panel:not([hidden])) #tools .action .icon {width:39px;height:39px;padding:5px}
+  /* À côté de Rembarquer, sans remonter les messages sur la Carte. */
+  .quay-secondary {position:fixed;left:calc(var(--edge-x) + 90px);bottom:calc(var(--edge-bottom) + 64px);
+    width:clamp(44px,calc(100% - var(--edge-x) - var(--edge-right) - 256px),100px);padding-inline:2px;line-height:1.05}
   body:has(#cable-panel:not([hidden])) #notice:not(:empty) {position:fixed;left:calc(var(--edge-x) + 97px);right:var(--edge-right);top:calc(var(--edge-top) + 186px)}
   body:has(#voyage-bar:not([hidden])):has(#cable-panel:not([hidden])) #notice:not(:empty) {top:calc(var(--edge-top) + 256px)}
   body:has(#cable-panel:not([hidden])) :is(#hint,#combat-cover):not(:empty) {padding:4px 9px}
