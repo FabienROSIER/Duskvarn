@@ -138,6 +138,13 @@ function counterweightOperator(s:State):CounterweightOperator{
         !s.shoal.nodes.some(n=>n.left>0&&dist(n,p)<solidRadius(n)+.26);
     }};
 }
+/** Noter seulement un bloc que la zone de prise d’origine ne permet plus de trouver. */
+export function placedCounterweightMark(s:State):P|null{
+  const block=s.carrelet?.state.block;
+  if(!s.shoalVisited||block?.place!=='ground')return null;
+  const site=counterweightSite(s);
+  return site&&dist(block.at,site.block)>COUNTERWEIGHT_FOOT_REACH?worldP(s,block.at):null;
+}
 const heldCounterweight=(s:State)=>s.carrelet?.state.block.place==='held';
 const heavyCable=(s:State)=>!!s.carrelet&&counterweightOwnsCable(s.carrelet.state);
 function heavyCablePose(s:State){
@@ -1137,7 +1144,8 @@ export function footInteraction(s:State):FootInteraction{
           return {kind:'carrelet',action:'lift',label:'Soulever',hint:'Soulever le contrepoids du carrelet'};
       }
       if(dist(s.player,worldP(s,site.lever))<=CARRELET_REACH){
-        if(block.place!=='mounted')return {kind:'none',label:'Agir',hint:'Carrelet cassé · le bloc taillé est près de la réserve haute.'};
+        if(block.place!=='mounted')return {kind:'none',label:'Agir',hint:placedCounterweightMark(s)?
+          'Contrepoids posé · emplacement sur la carte.':'Carrelet cassé · le bloc taillé est près de la réserve haute.'};
         if(rel.net)return {kind:'carrelet',action:'raise-net',label:'Relever',hint:'Relever le filet du carrelet'};
         if(s.carrelet?.caught)return {kind:'none',label:'Agir',hint:'Poisson dans le sac · braise-le au foyer dans Fabrication → Survie.'};
         return {kind:'carrelet',action:'lower-net',label:'Abaisser',hint:'Abaisser le filet du carrelet'};
@@ -1191,9 +1199,9 @@ export function firstNightPreparation(s:State):'froid'|'camp'|'voile'|null{
   if(firstStormCold(s))return 'froid';
   return s.buildings.some(b=>b.kind==='feu'&&legacyBuildingShore(b)==='home'&&hearthSheltered(s,b))?'camp':'voile';
 }
-/** An occupied camp briefly takes precedence over distant suggestions, never over a task at the quay. */
+/** Un camp réellement occupé passe avant les repères distants, même après un voyage, jamais devant la cale. */
 export function settledCampContext(s:State):boolean{
-  if(!s.dawn||s.region!=='home'||s.shoalVisited||atSea(s)||
+  if(!s.dawn||s.region!=='home'||atSea(s)||
     s.cargo==='enRoute'||s.cargo==='livre'||dist(s.player,s.rack)<4.4||nearCale(s))return false;
   const {covered,fire}=warmth(s);
   return covered&&fire;
@@ -1203,6 +1211,7 @@ export function settledCampContext(s:State):boolean{
 export const morningSteleNearby=(s:State)=>s.dawn&&s.region==='home'&&!atSea(s)&&!s.visits.ruins&&
   (dist(s.player,s.shelter)<=14||dist(s.player,s.ruins)<=24);
 export const sailclothNearby=(s:State)=>s.region==='home'&&!atSea(s)&&!s.choice&&dist(s.player,s.rack)<4.4;
+export const OPEN_QUAY_CAP='Canot au quai · traversée possible';
 export function objective(s:State){
   if(atSea(s))return 'En mer · '+(s.passage==='large'?'passe du large':'chenal sous le vent');
   if(s.region==='shoal')return worldCableGuidance(s)?.objective??'Goulet noir · exploration libre';
@@ -1211,7 +1220,7 @@ export function objective(s:State){
     if(nearCale(s)){
       if(s.cargo==='livre')return 'Au quai · caisse à ouvrir';
       if(s.cargo==='enRoute')return 'Au quai · caisse en route';
-      return 'Canot au quai · traversée possible';
+      return OPEN_QUAY_CAP;
     }
     if(morningSteleNearby(s))return 'Ruines · stèle brisée';
     if(s.cargo==='livre')return 'Au Rivage · caisse au quai';
@@ -1539,6 +1548,16 @@ export function scierieCrateWood(s:State,id:string){
 function productionCollectionRejection(s:State,output:Resource|'planche',amount:number):string|null{
   if(output==='planche')return stock(s).planche+amount>99?'Utilise des planches pour libérer de la place.':null;
   return s.bag[output]+amount>MATERIAL_LIMIT?'Sac plein.':null;
+}
+/** Un vrai lot de scierie récupérable dans Camp, même quand le bouton de terrain sert au canot. */
+export function readyPlanksNearby(s:State):number{
+  if(atSea(s))return 0;
+  for(const b of s.buildings){
+    if(b.kind!=='scierie'||legacyBuildingShore(b)!==s.region||dist(s.player,b)>CAMP_REACH)continue;
+    const lot=production(b,s.t);
+    if(lot&&lot.remaining===0&&!productionCollectionRejection(s,lot.recipe.output,lot.recipe.amount))return lot.recipe.amount;
+  }
+  return 0;
 }
 export function manage(s:State,id:string,action:Job|'collect'|'improve'|'remove'|'sciage-casier'):Result{
   const b=s.buildings.find(o=>o.id===id);
