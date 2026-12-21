@@ -2,7 +2,7 @@ import {legacyBuildingShore} from './rive-ouvrages.ts';
 import { heightAt, radiusAt } from './terrain.ts';
 import {shoalHeight,shoalRadius} from './shoal.ts';
 import {rivageGouletLine} from './navigation.ts';
-import { atSea, boatPose, crateResources, currentRivageGouletLeg, dist, FIRE_COVER_RADIUS, REFUGE_FIRE_RADIUS, islandRadius, islandToLocal, navigationUnlocked, type IslandId, type Passage, type P, type State } from './world.ts';
+import { atSea, boatPose, crateResources, currentRivageGouletLeg, dist, FIRE_COVER_RADIUS, REFUGE_FIRE_RADIUS, islandRadius, islandToLocal, navigationUnlocked, placedCounterweightMark, type IslandId, type Passage, type P, type State } from './world.ts';
 
 export type CarnetRepere = 'refuge' | 'treuil' | 'stèle' | 'camp';
 type Mark = { id: string; x: number; y: number; label: string };
@@ -178,6 +178,8 @@ export function shoalSheet(s:State):ReturnType<typeof mapSheet>|null{
     fires.some(f=>dist(f,b)<FIRE_COVER_RADIUS)):undefined;
   if(halt)add('camp','Halte sous toit',halt);
   else if(fires.length)add('camp','Camp',fires[0]);
+  const block=placedCounterweightMark(s);
+  if(block)add('contrepoids','Contrepoids posé',block);
   return {...shape,contours:[...shape.contours],marks};
 }
 function knownBasalt(s:State):number|null{

@@ -30,7 +30,7 @@ import {buildQuay,quayLayout} from './quai-rivage-modele.ts';
 import {naturalLedgeVisible} from './refuge-modele.ts';
 import type {makeHearth} from './foyer-blender.ts';
 import type {makeShelter} from './toit-blender.ts';
-import {firstChoiceShelterId,roofVeiled} from './toit-modele.ts';
+import {carrierRoofInReach,firstChoiceShelterId,roofVeiled} from './toit-modele.ts';
 import type {makeWinch} from './treuil-rivage-blender.ts';
 import type {makeWall} from './mur-blender.ts';
 import type {makeCableStations} from './stations-blender.ts';
@@ -1669,6 +1669,18 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       landmarks.rope.scale.z=b.distanceTo(a);landmarks.rope.quaternion.setFromUnitVectors(v3(0,0,1),b.sub(a).normalize());
     }
   }
+  function roofInFrontOfCarrier(roof:T.Mesh,s:State,already:boolean){
+    // Les rayons de la caméra orthographique sont parallèles ; la portée de 6 m finit au porteur.
+    lens.getWorldDirection(sailSight);roof.updateWorldMatrix(true,false);
+    const y=worldHeight(s.seed,s.player.x,s.player.z);
+    const intersects=(height:number)=>{
+      sailRayStart.set(s.player.x,y+height,s.player.z).addScaledVector(sailSight,-6);
+      sailRay.set(sailRayStart,sailSight);sailHits.length=0;roof.raycast(sailRay,sailHits);
+      return sailHits.length>0;
+    };
+    // Les deux rayons de marge ne maintiennent qu'un voile déjà actif, à la lisière de la toile.
+    return intersects(.84)||(already&&(intersects(.64)||intersects(1.05)));
+  }
   function syncBuildings(s:State, wind:number){
     const active=new Set<string>();let bladeMoving=false,best=1e9, hot:State['buildings'][number]|undefined;
     let hasHearth=false,burningHearth=false;
@@ -1751,15 +1763,17 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         if(original){chosenRoof=true;roofsRivage++;}
         else if(used)roofsBlender++;
         else roofsRivage++;
-        const distance=dist(s.player,b),veil=roofVeiled(distance,s.cameraMode);
-        if(used){
-          o.roofFrame.geometry=used.parts.Frame.geometry;o.roofFrame.material=used.parts.Frame.material;
-          o.roof.geometry=used.parts.Cloth.geometry;o.roof.material=veil?used.veil:used.parts.Cloth.material;
-        }else{
-          o.roofFrame.geometry=covers[0];o.roofFrame.material=masonry;
-          o.roof.geometry=covers[1];o.roof.material=veil?roofVeil:masonry;
-        }
-        if(distance<1.70)nearRoof=veil?'voilee':'opaque';
+        const framePart=used?.parts.Frame, clothPart=used?.parts.Cloth;
+        const clothOpaque=clothPart?.material??masonry,clothVeil=used?.veil??roofVeil;
+        const already=o.roof.material===clothVeil,distance=dist(s.player,b);
+        o.roofFrame.geometry=framePart?.geometry??covers[0];o.roofFrame.material=framePart?.material??masonry;
+        o.roof.geometry=clothPart?.geometry??covers[1];
+        // Au chargement, le rayon doit lire les mêmes faces que la toile qui va être dessinée.
+        if(!already&&o.roof.material!==clothOpaque)o.roof.material=clothOpaque;
+        const veil=roofVeiled(distance,s.cameraMode)||
+          (carrierRoofInReach(s,b,distance)&&roofInFrontOfCarrier(o.roof,s,already));
+        o.roof.material=veil?clothVeil:clothOpaque;
+        if(veil||distance<1.70)nearRoof=veil?'voilee':'opaque';
       }
       if(o.wall&&wallModel&&o.wall.geometry!==wallModel.panel.geometry){
         o.wall.geometry=wallModel.panel.geometry;o.wall.material=wallModel.panel.material;

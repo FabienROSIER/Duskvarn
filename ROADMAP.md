@@ -8,6 +8,32 @@
 - **Vérification :** au même quai, la voile reste utilisable avant l’aube et le comparateur ne s’ouvre qu’après ; un ancien carnet déjà en mer peut toujours accoster. La série ciblée ne remplace pas la validation complète GitHub ni un essai sur téléphone physique.
 - **À explorer séparément :** rendre la pêche intéressante à pleine santé sans dupliquer les baies ou le pansement. Le concept des deux mares reste en réserve : le détour et l’observation sont facultatifs, mais la seconde visite n’apporte pas encore une nouvelle activité.
 
+## À éprouver · réimplanter un camp sans le démolir
+
+- Une maquette permet de reporter à ses frais le tracé d'un toit, d'un foyer et d'une palissade. Dans cet essai, la repose exige cinq gestes contre treize à la main ; les pièces sont présélectionnées et les gestes de marche et de démontage sont exclus. Ce n'est pas une mesure du jeu complet.
+- Au Goulet, une halte au quai réchauffe dès l'arrivée. Sur le plateau, elle est plus rapide à rejoindre depuis la réserve avec le contrepoids. C'est l'implantation qui change l'usage, pas le plan.
+- Conserver d'abord les poses unitaires : dans une halte vérifiée, toit et feu seuls donnent la même protection sans payer le mur. Le plan ne doit ni imposer de démonter l'original, ni prendre de ressources dans un casier ou le bac, ni permettre une pose partielle.
+- Pas de menu ni de format de sauvegarde avant une comparaison contre le meilleur chemin manuel, sur petit écran tactile avec la vraie grille. Étudier une seule empreinte lisible, annulable sans conséquence.
+
+## Laboratoire · au quai, bâtir ou reprendre la mer
+
+- À la cale du Goulet, le bouton replié rappelle la passe choisie, même après une fermeture ou un retour sans traversée. Le choix reste libre et n’occulte ni le bac ni Rembarquer.
+- Au Goulet, une ligne signale les pierres du bac seulement si un foyer proche peut effectivement les utiliser. Récupérer la charge et repartir restent possibles ; aucune pierre ne passe dans le sac lors de la pose directe. Un foyer protégé par un toit permet une halte météo facultative.
+- Au Rivage, le rappel de scierie ne paraît que si un lot est retirable près d’un canot à quai, après une vraie traversée. Les signaux de froid, les menaces et les caisses priment. Le joueur peut retirer le lot dans Camp ou repartir sans détour.
+- De retour au camp du Rivage, le signal de stèle s’efface sous le vrai abri chaud même après un premier voyage. Il revient en sortant ; récolter et ressemer ne rendent pas le repère obligatoire.
+- Pas de ration de poisson à emporter pour l’instant : elle ferait doublon avec le soin transportable. Un nouvel usage ne vaut le coût d’un changement de carnet que s’il laisse une activité propre.
+
+## Laboratoire · distinguer les camps des deux rives
+
+- Dans Fabrication → Camp, ne mesurer à pied que les ouvrages de la rive actuelle. Un casier de l’autre rive reste consultable dans Archipel → Relais des deux rives, sans laisser croire qu’il est accessible en marchant.
+- Aucun changement des recettes, de la maturation, de la portée de retrait ni des carnets. Vérifier un retrait réel sur chacune des rives et un camp vide lorsque le casier est de l’autre côté.
+- À pied, lorsque plusieurs lots mûrs sont à portée, le geste propose un lot que le sac peut recevoir. À disponibilité égale, le plus proche reste prioritaire ; si le seul lot est bloqué, le geste explique toujours comment faire de la place.
+
+## Laboratoire · le foyer avant la hache
+
+- Si le joueur choisit de récolter à la main puis d’allumer un foyer à l’abri, le jeu reconnaît ce camp tant qu’il y reste. La hache reste dans Fabrication, et son aide revient dès la sortie du refuge.
+- La première nuit conserve son compte à rebours. La traversée reste indisponible avant la vraie aube ; aucun changement de coût, de survie ou de carnet. Le trajet de construction à main nue est vérifié sur sept graines dans la simulation.
+
 ## Laboratoire · la voie du Goulet après l’aube (non publiée)
 
 - **Réalisé :** départ et retour sans hache ni stèle, choix de la voile indépendant au quai, carrelet installé à la main ou via le câble. Ni le mode d’emploi ni les ressources ne constituent un but obligatoire.
@@ -32,6 +58,12 @@
 - Les abris, objets et ressources ne bougent pas. Aucune migration des carnets, aucun point de repli à configurer. Vérifier le réveil, la marche, puis la fermeture et la reprise.
 - [Plan de correction](docs/superpowers/plans/2026-12-21-reveil-au-camp.md).
 
+## Candidat privé · retrouver le bloc laissé au Goulet
+
+- Une chute en portant le contrepoids (ou une pose volontaire) laisse l’objet au sol. S’il n’est plus saisissable à son ancien emplacement, le feuillet du Goulet indique le point réel et le levier renvoie à la carte plutôt qu’à la réserve.
+- Aucun repère avant découverte ; pas de flèche, de quête, de nouvelle sauvegarde ou de rappel une fois le bloc repris. À la cale, « Rembarquer » et « Soulever le bloc » restent distincts.
+- Chute de froid, retour au ponton ou au toit de cette rive, reprise du carnet, récupération par l’épaule et remontage vérifiés à 320 × 480 en Chromium tactile émulé. Pas de test sur téléphone physique.
+
 ## Candidat privé · pas de flèche à travers le récif
 
 - En mer, si le trajet direct vers la prochaine balise ou le mouillage traverse la zone solide pour le canot, le bandeau l’indique sans flèche. Le cap reparaît dès que le trajet direct est dégagé ; le froid, les gestes de cale et l’atlas gardent leur rôle. Aucun détour n’est imposé ni piloté.
@@ -42,6 +74,16 @@
 - À la bouche du refuge, remplacer la flèche seulement si la direction réelle et le geste qu’elle indique traversent la roche. Les deux côtés restent utilisables. Conserver la carte, le geste de lecture et les alertes.
 - Si une ressource à portée n’est pas celle indiquée par le repère éloigné, le bouton nomme sa cible sans modifier sa priorité. Le potager et la scierie restent des projets facultatifs.
 - Poisson : conserver la prise de secours déjà utile après une traversée froide. N’ajouter ni ration ni appât tant qu’une activité distincte n’en justifie pas l’usage.
+
+## Laboratoire · le porteur reste visible au bord du toit
+
+- Au Goulet, une toile juste devant le porteur du contrepoids se voile si elle le masque. À côté ou au-delà de 2,45 m, rien ne s’ajoute au comportement habituel ; le bois, le feu, la construction et le voile proche ne changent pas.
+- À vérifier en portrait/paysage : sortir de l’abri sous la pluie, rejoindre le vrai levier et y monter le bloc. La lisibilité ne change ni l’abri réel ni les commandes.
+
+## Laboratoire · les pieds de la palissade
+
+- Une nouvelle palissade suit l’axe réel de ses pieds : en bord de relief, la pose qui flotte est refusée avant dépense. Pivoter peut rendre la même dalle constructible. Les anciennes palissades, le toit et le foyer ne sont pas recalculés.
+- Après deuxième arrivée au Goulet, vérifier la pose au clavier/tactile et la protection réelle d’un mur orienté sur l’épaule exposée du plateau. Cette correction ne change ni le vent ni les sauvegardes.
 
 ## Candidat privé · comprendre plutôt que déverrouiller
 
@@ -259,6 +301,8 @@
 - Canot : après la dernière bouée, le cap annonce le mouillage réel du Goulet ou du Rivage, à l’aller comme au retour. Ni trajectoire, ni estimation de froid, ni sauvegarde modifiées.
 
 - Fabrication → Établi : si aucun établi n’existe sur la rive actuelle, affiche le prix du plan, le manque dans le sac et un accès direct à l’aperçu. Le raccourci ne confirme pas la pose ni le coût ; il disparaît si un établi est déjà sur cette rive.
+
+- **Cale du Goulet, correctif local non publié :** une dalle praticable et des matériaux disponibles permettent au titre du bac de signaler la pose d’un foyer sans retrait manuel. Le coût natif confirme les pierres prises dans le bac et le retrait reste accessible ; ne rien promettre si la manivelle est hors de portée ou le chantier infaisable sur la dalle témoin.
 
 - Au Goulet, une réserve entamée à la main indique le nombre de pierres restantes seulement à portée. Le retour reste possible ; s’éloigner rétablit le cap de la cale et n’épuise pas le stock.
 
