@@ -138,6 +138,13 @@ function counterweightOperator(s:State):CounterweightOperator{
         !s.shoal.nodes.some(n=>n.left>0&&dist(n,p)<solidRadius(n)+.26);
     }};
 }
+/** Noter seulement un bloc que la zone de prise d’origine ne permet plus de trouver. */
+export function placedCounterweightMark(s:State):P|null{
+  const block=s.carrelet?.state.block;
+  if(!s.shoalVisited||block?.place!=='ground')return null;
+  const site=counterweightSite(s);
+  return site&&dist(block.at,site.block)>COUNTERWEIGHT_FOOT_REACH?worldP(s,block.at):null;
+}
 const heldCounterweight=(s:State)=>s.carrelet?.state.block.place==='held';
 const heavyCable=(s:State)=>!!s.carrelet&&counterweightOwnsCable(s.carrelet.state);
 function heavyCablePose(s:State){
@@ -1137,7 +1144,8 @@ export function footInteraction(s:State):FootInteraction{
           return {kind:'carrelet',action:'lift',label:'Soulever',hint:'Soulever le contrepoids du carrelet'};
       }
       if(dist(s.player,worldP(s,site.lever))<=CARRELET_REACH){
-        if(block.place!=='mounted')return {kind:'none',label:'Agir',hint:'Carrelet cassé · le bloc taillé est près de la réserve haute.'};
+        if(block.place!=='mounted')return {kind:'none',label:'Agir',hint:placedCounterweightMark(s)?
+          'Contrepoids posé · emplacement sur la carte.':'Carrelet cassé · le bloc taillé est près de la réserve haute.'};
         if(rel.net)return {kind:'carrelet',action:'raise-net',label:'Relever',hint:'Relever le filet du carrelet'};
         if(s.carrelet?.caught)return {kind:'none',label:'Agir',hint:'Poisson dans le sac · braise-le au foyer dans Fabrication → Survie.'};
         return {kind:'carrelet',action:'lower-net',label:'Abaisser',hint:'Abaisser le filet du carrelet'};

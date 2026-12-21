@@ -100,7 +100,16 @@ test('retour à chaud en portrait : rappel puis vrai retrait à pied, sans embar
     const far=await b.read();expect(dist(far.player,far.buildings.find(o=>o.kind==='scierie')!)).toBeGreaterThan(3.5);
     await expect(b.gather).toHaveAccessibleName('Embarquer vers le Goulet noir');await expect(b.cap).toHaveText(generic);
     await b.walk(0,29,280);await expect(b.cap).toHaveText(reminder);
-    await b.walk(-30,0,1025);
+    // Marcher avec le vrai joystick jusqu’au-delà de la voile, pas jusqu’à un libellé attendu.
+    // Une durée fixe peut laisser le joueur à quelques centimètres du seuil en rendu logiciel.
+    const rackDistance=(s:State)=>dist(s.player,s.rack);
+    await b.walk(-30,0,960);
+    let approach=await b.read();
+    for(let i=0;i<5&&rackDistance(approach)<4.5;i++){
+      await b.walk(-30,0,130);approach=await b.read();
+    }
+    expect(rackDistance(approach)).toBeGreaterThanOrEqual(4.5);
+    expect(dist(approach.player,approach.buildings.find(o=>o.kind==='scierie')!)).toBeLessThan(3.5);
     await expect(b.gather).toHaveAccessibleName('Retirer 3 planches de la scierie');
     await expect(b.cap).toHaveText('Au Rivage · production prête');
     await b.p.screenshot({path:info.outputPath('02-retrait.png')});await b.hit('#gather');

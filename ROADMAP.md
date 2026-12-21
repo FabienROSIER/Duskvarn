@@ -39,6 +39,12 @@
 - Les abris, objets et ressources ne bougent pas. Aucune migration des carnets, aucun point de repli à configurer. Vérifier le réveil, la marche, puis la fermeture et la reprise.
 - [Plan de correction](docs/superpowers/plans/2026-12-21-reveil-au-camp.md).
 
+## Candidat privé · retrouver le bloc laissé au Goulet
+
+- Une chute en portant le contrepoids (ou une pose volontaire) laisse l’objet au sol. S’il n’est plus saisissable à son ancien emplacement, le feuillet du Goulet indique le point réel et le levier renvoie à la carte plutôt qu’à la réserve.
+- Aucun repère avant découverte ; pas de flèche, de quête, de nouvelle sauvegarde ou de rappel une fois le bloc repris. À la cale, « Rembarquer » et « Soulever le bloc » restent distincts.
+- Chute de froid, retour au ponton ou au toit de cette rive, reprise du carnet, récupération par l’épaule et remontage vérifiés à 320 × 480 en Chromium tactile émulé. Pas de test sur téléphone physique.
+
 ## Candidat privé · pas de flèche à travers le récif
 
 - En mer, si le trajet direct vers la prochaine balise ou le mouillage traverse la zone solide pour le canot, le bandeau l’indique sans flèche. Le cap reparaît dès que le trajet direct est dégagé ; le froid, les gestes de cale et l’atlas gardent leur rôle. Aucun détour n’est imposé ni piloté.
