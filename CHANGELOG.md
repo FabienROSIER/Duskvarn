@@ -1,6 +1,6 @@
 # Historique
 
-## 0.1.105 · Routes libres de l’archipel (candidat, non publié)
+## 0.1.105 · Routes libres de l’archipel
 
 - En portrait, les huit plans initiaux tiennent sur deux rangées : l’aide de construction réapparaît sans réduire le texte ou masquer la zone de pose.
 

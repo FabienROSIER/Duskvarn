@@ -1,6 +1,6 @@
 # Duskvarn | Liste d’exécution avant publication
 
-Dernière version en ligne : 0.1.104. Les tâches ci-dessous sont suivies dans la branche de développement, pas une annonce de sortie. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
+Base publique au départ de ce lot : 0.1.104. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
 ## Intégré, tests ciblés
 - [ ] Après intégration, vérifier sur téléphone physique le faîte visible du belvédère (deux graines au format tactile Chromium 320×480 dans le lot privé).

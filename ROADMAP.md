@@ -4,7 +4,7 @@
 
 ## Avant la prochaine mise en ligne
 
-La [liste d’exécution](TODOLIST.md) regroupe les retours du test Android et distingue les travaux intégrés, ceux à vérifier et ceux restant à faire. La campagne et les correctifs se développent en branches, la version publique reste 0.1.104 jusqu’à validation de l’ensemble. Après la prochaine mise en ligne, reprendre les évolutions en branche. Deux formes de durée de vie à éprouver séparément :
+La [liste d’exécution](TODOLIST.md) regroupe les retours du test Android et distingue les travaux intégrés, ceux à vérifier et ceux restant à faire. La campagne et les correctifs se développent en branches, la 0.1.104 sert de référence pour valider l’ensemble avant mise en ligne. Après la prochaine mise en ligne, reprendre les évolutions en branche. Deux formes de durée de vie à éprouver séparément :
 
 - **Continuer dans le même carnet.** Garder le personnage, les ouvrages et le monde après la fin principale. Faire évoluer le personnage avec des capacités qui ouvrent des actions et des projets facultatifs, plutôt que des bonus cumulés ou des ressources à farmer. Prouver l’usage d’une capacité dans le monde existant, puis sa reprise.
 - **Relancer ailleurs.** Ouvrir un autre carnet sans toucher au premier. Comparer les premières décisions et les voies réellement prises sur deux parties ; un décor différent ne suffit pas si l’on refait les mêmes gestes dans le même ordre.

@@ -1,6 +1,6 @@
 # Vérifier le prochain lot avant publication
 
-La référence publique reste 0.1.104. Noter le commit du build testé et les échecs, sans cocher un lot seulement parce que son scénario isolé passe. Ne pas déployer tant que l’ensemble n’a pas été vérifié. Le prochain lot complet peut être publié sans seconde confirmation une fois les objectifs atteints ; attester ensuite la version réellement servie par GitHub Pages.
+La référence publique au lancement de cette validation est la 0.1.104. Noter le commit du build testé et les échecs, sans cocher un lot seulement parce que son scénario isolé passe. Ne pas déployer tant que l’ensemble n’a pas été vérifié. Le prochain lot complet peut être publié sans seconde confirmation une fois les objectifs atteints ; attester ensuite la version réellement servie par GitHub Pages.
 
 | Parcours dans le build final | Ce qui doit être observable |
 | --- | --- |
