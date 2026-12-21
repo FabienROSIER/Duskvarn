@@ -965,6 +965,49 @@ export function thermalCare(s:State,dt:number):'froid'|'feu'|null{
   stepLandThermalVitals(next,dt);
   return next.player.hp<s.player.hp?'froid':next.player.hp>s.player.hp?'feu':null;
 }
+// Ordre fixe : centre, puis petits écarts de distance croissante. Aucun déplacement de l’ouvrage.
+const DIAGONAL=Math.SQRT1_2;
+const RESPAWN_DIRECTIONS=[[0,1],[0,-1],[1,0],[-1,0],
+  [DIAGONAL,DIAGONAL],[-DIAGONAL,DIAGONAL],[DIAGONAL,-DIAGONAL],[-DIAGONAL,-DIAGONAL]] as const;
+function canWakeAt(s:State,p:P):boolean{
+  if(legacyBuildingShore(p)!==s.region||worldHeight(s.seed,p.x,p.z)<.36||
+    insideSolid(s,p,PLAYER_CLEARANCE)||!terrainWalkable(s,p,p))return false;
+  if(s.region==='shoal'&&s.shoalVisited&&
+    occupied(PATELLE_FOOT,frame(worldPatelleSite(s).origin).local(p),PLAYER_CLEARANCE))return false;
+  // Une courte sortie en ligne droite, avec les contrôles de terrain et de collision de la marche.
+  return RESPAWN_DIRECTIONS.some(([x,z])=>{
+    let from=p;
+    for(let i=1;i<=3;i++){
+      const to={x:p.x+x*.28*i,z:p.z+z*.28*i};
+      if(solidHit(s,from,to,PLAYER_CLEARANCE)||!terrainWalkable(s,from,to))return false;
+      from=to;
+    }
+    return true;
+  });
+}
+function wakeNear(s:State,p:P,rings:number,first=1):P|null{
+  if(first===1&&canWakeAt(s,p))return p;
+  for(let i=first;i<=rings;i++)for(const [x,z] of RESPAWN_DIRECTIONS){
+    const candidate={x:p.x+x*.65*i,z:p.z+z*.65*i};
+    if(canWakeAt(s,candidate))return candidate;
+  }
+  return null;
+}
+function wakePoint(s:State):P{
+  for(const roof of s.buildings){
+    if(roof.kind!=='toit'||legacyBuildingShore(roof)!==s.region)continue;
+    const sheltered=wakeNear(s,roof,3); // Au plus 1,95 m, toujours sous ce toit.
+    if(sheltered)return sheltered;
+  }
+  const away=s.region==='shoal',bay=away?landingFoot(s,s.chart.docks.shoal):null;
+  const fallback=away?s.shoal.landing:s.spawn;
+  const anchor=bay??fallback;
+  const nearby=wakeNear(s,anchor,6)??wakeNear(s,away?s.shoal.lee:s.shelter,8);
+  if(nearby)return nearby;
+  if(canWakeAt(s,s.player))return s.player;
+  // Rare carnet où les deux replis sont cernés : encore 80 points, dans les 10,4 m de la cale/plage.
+  return wakeNear(s,anchor,16,7)??fallback;
+}
 export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   if(!Number.isFinite(dt)||dt<=0)return;
   dt=Math.min(.25,dt);
@@ -1009,8 +1052,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   if(s.player.hp<=0){
     dropCarreletAtDeath(s);
     // Seule une fraction du stock de matériaux est perdue ; les ouvrages et choix persistent.
-    const last=s.buildings.find(b=>b.kind==='toit'&&legacyBuildingShore(b)===s.region)??
-      (away?(landingFoot(s,s.chart.docks.shoal)??s.shoal.landing):s.spawn);
+    const last=wakePoint(s);
     s.player.x=last.x;s.player.z=last.z;s.player.hp=85;s.player.temp=62;s.player.stamina=90;
     let lost=0;
     for(const k of resources){
