@@ -8,6 +8,12 @@
 - **Vérifié en simulation :** deux premières nuits jouées, passage du chenal, pêche, retour et revisite, graine 42 et 233. Les sauvegardes maritimes divergentes ont une enveloppe v5 ; consulter [le plan de vérification](docs/superpowers/plans/2026-12-21-voie-du-goulet.md).
 - **À améliorer :** à 100 PV, on peut attraper un poisson, mais pas le consommer ni en reprendre un. Comparer un poisson préparé à emporter et le soin actuel avant de lancer un lot suivant ; aucune faim, récompense ou recette ajoutée ici.
 
+## Candidat privé · dégager la vue du carrelet
+
+- Hors zone de « Rembarquer », masquer le panneau passif du récepteur si le bac n’est pas monté et n’offre aucune action ; le filet redevient visible sans flèche ni quête. À la cale, la passe reste compacte.
+- Vérifié dans Chromium tactile émulé à 320 × 480 : accoster, longer la rive, reprendre le canot ; réparation à la source, charge, frein, retrait et remontée à vide toujours accessibles. Aucun changement de commande, de modèle ou de carnet.
+- Si le filet visible reste difficile à reconnaître lors d’un essai joueur, évaluer d’abord un simple nom à proximité, sans objectif supplémentaire.
+
 ## Candidat 0.1.101 · garder deux choix au quai
 
 - Au Goulet, permettre de récupérer un contrepoids posé à portée même depuis la zone « Rembarquer ». Le clavier et le tactile doivent laisser le choix de repartir sans le bloc.

@@ -155,7 +155,8 @@ test('en débarquant du Goulet sous la pluie, le froid conseille le sec sans dé
       expect(landed.player).toMatchObject(start.chart.docks.home.land);
       expect(warmth(landed)).toEqual({covered:false,fire:false});
       expect(isWet(landed.t)).toBe(true);
-      await expect(p.locator('#objective')).toHaveText('De retour · le Goulet noir reste accessible');
+      // Le titre décrit la cale ouverte ; les conseils de froid restent dans le bandeau.
+      await expect(p.locator('#objective')).toHaveText('Canot au quai · traversée possible');
       await expect(p.locator('#voyage-info')).toHaveText('Pluie forte · chenal conseillé');
       await expect(p.locator('#gather')).toHaveAccessibleName('Embarquer vers le Goulet noir');
       hints.push((await p.locator('#hint').innerText()).trim());

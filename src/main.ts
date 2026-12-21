@@ -58,14 +58,16 @@ function performCarrelet(action:Parameters<typeof useCarrelet>[1]){
   outcome(r,action==='dispatch'?'cable-depart':action==='brake'?'cable-frein':'outil');
 }
 type CableControl=Parameters<typeof useCable>[1]['kind'];
-function drawCablePanel(carrelet:CarreletStatus){
+function drawCablePanel(carrelet:CarreletStatus,atEmbarkation:boolean){
   const controls=!blocked()&&!mode?worldCableStatus(s):null;
   const haul=controls?.station?carrelet?.haul:null;
   const pointlessRepair=!!controls&&!controls.installed&&controls.reserve===0&&!controls.actions.includes('rig');
+  // Hors de la cale, ne pas masquer la côte pour un bac sans action. À la cale, garder la passe compacte.
+  const idleReceiver=controls?.station==='receiver'&&!controls.installed&&!controls.actions.length&&!atEmbarkation;
   heavyKind=haul?.action??null;
   heavyAction.hidden=!haul;heavyAction.disabled=!!haul?.disabled;
   if(haul&&heavyAction.textContent!==haul.label)heavyAction.textContent=haul.label;
-  cablePanel.hidden=!controls?.station||pointlessRepair&&!haul;
+  cablePanel.hidden=!controls?.station||(!haul&&(pointlessRepair||idleReceiver));
   if(!controls?.station||cablePanel.hidden)return controls;
   const message=haul?.disabled?'Il manque une corde tressée. Tu peux aussi porter le bloc.':
     haul?.action==='dispatch'?'Le bloc peut descendre sans les pierres.':
@@ -407,7 +409,7 @@ function hud(){
   $('hud').classList.toggle('night',isNight(s.t));
   const voyage=voyageStatus(s);
   const reefOnDirectRoute=voyage.atSea&&voyage.action==='none'&&reefBlocksDirectRoute(s.chart,s.player,voyage.target);
-  const carrelet=worldCarreletStatus(s),cable=drawCablePanel(carrelet);
+  const carrelet=worldCarreletStatus(s),cable=drawCablePanel(carrelet,voyage.action==='embark');
   const canChooseRoute=started&&!blocked()&&voyage.unlocked&&(voyage.action!=='none'||voyage.atSea);
   const shelterAdvice=canChooseRoute&&!mode&&!voyage.atSea?quayShelterAdvice(s):null;
   const compactRoute=canChooseRoute&&!cablePanel.hidden;
