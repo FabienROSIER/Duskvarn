@@ -596,9 +596,18 @@ export function shoalColdHalt(s:State,following=false):P|null{
   }
   return null;
 }
+const WALK_SPEED=4.7;
+const TERRAIN_PROBE=WALK_SPEED/60, TERRAIN_RISE=.13+TERRAIN_PROBE*.60;
 function terrainWalkable(s:State,from:P,p:P){
-  const h=worldHeight(s.seed,p.x,p.z);
-  if(h<.30||Math.abs(h-worldHeight(s.seed,from.x,from.z))>.13+dist(from,p)*.60)return false;
+  if(worldHeight(s.seed,p.x,p.z)<.30)return false;
+  const dx=p.x-from.x,dz=p.z-from.z,length=Math.hypot(dx,dz);
+  if(length>1e-8){
+    // Même pente dans le même sens à plein manche, à mi-course ou avec un pas subdivisé.
+    // Prendre la pente dans le sens du pas conserve les traversées en biais sur une épaule.
+    const d=TERRAIN_PROBE/length;
+    const ahead=worldHeight(s.seed,from.x+dx*d,from.z+dz*d);
+    if(Math.abs(ahead-worldHeight(s.seed,from.x,from.z))>TERRAIN_RISE)return false;
+  }
   for(const n of nodesOn(s,s.region)){
     const r=solidRadius(n);
     if(r>0&&dist(n,p)<r&&dist(n,p)<=dist(n,from))return false;
@@ -991,7 +1000,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
   const carry=s.carrelet?counterweightMotion(s.carrelet.state):1;
   const running=carry===1&&length>.1&&sprint&&s.player.stamina>10;
   if(length>.025){
-    const speed=(running?7.3:4.7)*Math.min(1,length)*carry;
+    const speed=(running?7.3:WALK_SPEED)*Math.min(1,length)*carry;
     const unit={x:dir.x/length,z:dir.z/length};
     s.player.a=Math.atan2(unit.x,unit.z);
     move(s,s.player,unit.x*speed*dt,unit.z*speed*dt);
