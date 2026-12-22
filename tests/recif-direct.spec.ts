@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {test,expect,type Browser,type Page} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {atSea,boatPose,dist,isWet,restore,serialize,step,voyageStatus,type P} from '../src/world.ts';
@@ -106,7 +107,7 @@ test('hors passe, l’atlas demeure lisible et le vrai détour rétablit le cap 
         await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
         await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-turn*rad,y:y-throttle*rad}]});
       }
-      await run(48*(turn?turns:rows));
+      if(turn||throttle)await holdNativeTouch(()=>run(48*(turn?turns:rows)));else await run(48*(turn?turns:rows));
       if(turn||throttle)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       await run(50);
     }

@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test} from '@playwright/test';
 import {serialize,boatPose,restore,dist} from '../src/world.ts';
 import {contactRivage,hold} from './butee-cote-fixture.ts';
@@ -21,14 +22,14 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
     await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*rx,y:y+dy*ry}]});
    };
    const release=()=>cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-   await push(0,-1);await waitInPlace(page,750);
+   await push(0,-1);await holdNativeTouch(()=>waitInPlace(page,750));
    await expect(hint).toHaveText(viewport.width===844?'Froid · recule de la roche':'Roche · recule puis longe le bord');
    await expect(hint.locator('.direction-mark')).toHaveCount(0);
    await expect(hint).toBeInViewport({ratio:1});
    expect(await page.evaluate(()=>{const h=document.querySelector('#hint')!.getBoundingClientRect();return ['#gather','#joystick','.cameras'].every(sel=>{const b=document.querySelector(sel)!.getBoundingClientRect();return !(h.left<b.right&&h.right>b.left&&h.top<b.bottom&&h.bottom>b.top);});})).toBe(true);
    await page.screenshot({path:info.outputPath('contact.png')});
    await release();await waitInPlace(page,180);await expect(hint).not.toContainText('recule');
-   await push(0,1);await waitInPlace(page,950);await release();await waitInPlace(page,180);
+   await push(0,1);await holdNativeTouch(()=>waitInPlace(page,950));await release();await waitInPlace(page,180);
    await expect(hint).not.toContainText('recule');
    await page.locator('#pause').tap();await expect(page.locator('#resume')).toBeVisible();
    const after=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;

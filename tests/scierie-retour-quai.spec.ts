@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type Browser} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {act,atSea,boatPose,dist,isWet,production,restore,serialize,step,stock,voyageStatus,type State} from '../src/world.ts';
@@ -54,7 +55,7 @@ async function jouer(browser:Browser,s:State,viewport=portrait){
     const j=(await p.locator('#joystick').boundingBox())!,x=j.x+j.width/2,y=j.y+j.height/2;
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
     await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx,y:y+dy}]});
-    await p.clock.runFor(ms);await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await holdNativeTouch(()=>p.clock.runFor(ms));await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await p.clock.runFor(185);
   };
   const read=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;

@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test} from '@playwright/test';
 import {islandToWorld,newWorld,restore,serialize} from '../src/world.ts';
 test.use({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
@@ -24,7 +25,7 @@ test('les Cloches : montée puis retour par l’autre versant au toucher',async(
     if(L<.7)return;
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz}]});
     await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+dx/L*r,y:cz+dz/L*r}]});
-    await page.clock.runFor(Math.round(L/4.7*1000));
+    await holdNativeTouch(()=>page.clock.runFor(Math.round(L/4.7*1000)));
     await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }
   throw Error('objectif tactile non atteint '+JSON.stringify(next));

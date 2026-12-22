@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test} from '@playwright/test';
 import {islandToWorld,newWorld,restore,serialize} from '../src/world.ts';
 test.use({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
@@ -32,7 +33,7 @@ test('libérer Veillemer puis reprendre sur la claie couchée',async({page,conte
  const joy=(await page.locator('#joystick').boundingBox())!,cx=joy.x+joy.width/2,cz=joy.y+joy.height/2,r=Math.min(joy.width,joy.height)*.34;
  await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz}]});
  await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx-r,y:cz}]});
- await page.clock.runFor(1700);await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await holdNativeTouch(()=>page.clock.runFor(1700));await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await page.screenshot({path:info.outputPath('claie-couchee.png')});
  await tap('#pause');
  const raw=await page.evaluate(k=>localStorage.getItem(k)!,key),state=restore(raw)!;

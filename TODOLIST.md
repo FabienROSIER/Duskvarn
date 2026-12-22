@@ -87,3 +87,8 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 - [x] Diagnostiquer les deux échecs de sélection de texte (notice vivante et historique), le délai de reprise et les gestes tactiles émulés. [Messages](docs/QA-NOTICES-RECETTE-106.md), [gestes](docs/QA-GESTES-CHROMIUM-106.md).
 - [x] Correctifs de recette indépendants : 5/5 et 10/10 parcours ciblés, 576/576 moteur sur chaque clone, 57/57 fichiers de build identiques. Revue indépendante : 442 parcours inchangés, pas de modification produit ni de workflow.
 - [ ] Cumul des correctifs de recette, validation complète GitHub, publication seulement après validation et contrôle des fichiers publics. La 0.1.105 reste en ligne.
+
+## Contrôle de production 0.1.106 · run 197
+- [x] Validation PR #104 : 576/576 moteur et 442/442 navigateur. Fusion 74c15a20 ; Pages non déployée, 441/442 au contrôle de production (Aiguilles : Pause non activée après geste émulé).
+- [x] Le cas Aiguilles utilise un glissement CDP accéléré par l'horloge de jeu. Maintenir le geste natif avant relâchement sans avancer l'horloge simulée ; 6/6 répétitions ciblées réussies sans retry. [Preuve](docs/QA-AIGUILLES-197.md).
+- [ ] Auditer/corriger les autres motifs strictement analogues et vérifier la recette avec les 442 parcours inchangés. [Audit](docs/QA-AUDIT-GESTES-197.md). Aucun changement de jeu, workflow ou sauvegarde ; attendre la publication réellement contrôlée.

@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import assert from 'node:assert/strict';
 import {test,expect} from '@playwright/test';
 import {craft,dist,gather,newWorld,place,reach,restore,serialize,settledCampContext} from '../src/world.ts';
@@ -34,7 +35,7 @@ for(const [seed,side] of [[42,1],[233,-1],[317,1]] as const){
         const r=(await p.locator('#joystick').boundingBox())!,a={x:r.x+r.width/2,y:r.y+r.height/2};
         await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a]});
         await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:a.x+x*27,y:a.y+z*27}]});
-        await p.clock.runFor(ms);await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await holdNativeTouch(()=>p.clock.runFor(ms));await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
         await p.clock.runFor(160);
       };
       await p.goto('/');await p.locator('#continue').tap();await p.clock.runFor(215);

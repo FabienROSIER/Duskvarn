@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {readClochesSession,presentationCloches} from '../src/cloches-session.ts';
@@ -25,7 +26,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}])test.descr
   await page.locator('#map-close').scrollIntoViewIfNeeded();await page.locator('#map-close').tap();await waitInPlace(page,100);
   await expect(hint).toContainText('Barre · mouillage des Cloches');
   const cdp=await context.newCDPSession(page),box=(await page.locator('#joystick').boundingBox())!,x=box.x+box.width/2,y=box.y+box.height/2,rx=box.width*.43,ry=box.height*.43;
-  async function push(dx:number,dy:number,ms:number){await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*rx,y:y+dy*ry}]});await waitInPlace(page,ms);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await waitInPlace(page,120);}
+  async function push(dx:number,dy:number,ms:number){await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*rx,y:y+dy*ry}]});await holdNativeTouch(()=>waitInPlace(page,ms));await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await waitInPlace(page,120);}
   // 3.406m from the original berth. Turn a quarter-second then row, no state injection after load.
   await push(-1,0,245);await push(0,-1,900);await waitInPlace(page,650);
   const action=page.locator('#gather');await expect(action).toHaveAccessibleName('Accoster');await expect(hint.locator('.direction-mark')).toHaveCount(0);

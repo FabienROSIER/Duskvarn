@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type BrowserContext,type TestInfo} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {dist,newWorld,serialize,type State} from '../src/world.ts';
@@ -14,7 +15,7 @@ async function ouvrir(c:BrowserContext,s:State,info:TestInfo){
     const b=(await p.locator('#joystick').boundingBox())!,cx=b.x+b.width/2,cz=b.y+b.height/2;
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz,id:1}]});
     await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+28*x,y:cz+28*z,id:1}]});
-    await p.clock.runFor(ms);
+    await holdNativeTouch(()=>p.clock.runFor(ms));
     await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.clock.runFor(40);
   };
   const shot=async(name:string)=>{

@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type Page,type BrowserContext,type TestInfo} from '@playwright/test';
 import {premierAccostage} from './defile-fixture.ts';
 import {matinSansHache} from './cap-camp-fixture.ts';
@@ -37,7 +38,7 @@ async function pilot(page:Page,context:BrowserContext,touch:boolean){
      const r=Math.min(box.width,box.height)*.43;
      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+(control==='left'?-r:control==='right'?r:0),y:y+(control==='forward'?-r:0)}]});
-     await waitInPlace(page,ms);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+     await holdNativeTouch(()=>waitInPlace(page,ms));await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    }else{
      const k=control==='left'?'ArrowLeft':control==='right'?'ArrowRight':'ArrowUp';
      await page.keyboard.down(k);await waitInPlace(page,ms);await page.keyboard.up(k);

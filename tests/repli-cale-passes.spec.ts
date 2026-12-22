@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import { expect,test,type Browser,type Page } from '@playwright/test';
 import { act,boatPose,choosePassage,dist,isWet,newWorld,passagePreview,place,restore,serialize,step,voyageStatus,warmth,type State } from '../src/world.ts';
 
@@ -61,7 +62,7 @@ test('premier quai : le repli est proposé sans construire, masquer la météo n
     const j=d['#joystick'],x=j.left+j.width/2,y=j.top+j.height/2;
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
     await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-22,y}]});
-    await p.clock.runFor(240);
+    await holdNativeTouch(()=>p.clock.runFor(240));
     const moving=await layout(p);
     expect(moving['#notice'].visible).toBe(true);
     expect(moving['#notice'].top).toBeGreaterThanOrEqual(moving['#voyage-bar'].bottom);
@@ -104,7 +105,7 @@ test('retour pluvieux : vrai foyer abrité annoncé, estimations conservées, le
     const x=r!.x+r!.width/2,y=r!.y+r!.height/2;
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
     await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-30}]});
-    await p.clock.runFor(890);
+    await holdNativeTouch(()=>p.clock.runFor(890));
     await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await tap('#pause');
     const underway=await read();

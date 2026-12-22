@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import { expect,test } from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import { newWorld,place,serialize,restore,homeColdRefuge,warmth } from '../src/world.ts';
@@ -74,7 +75,7 @@ for(const height of [480,568])for(const kind of ['foyer','novice'] as const){
         const b=(await p.locator('#joystick').boundingBox())!,x=b.x+b.width/2,y=b.y+b.height/2;
         await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
         await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-33,id:1}]});
-        await p.clock.runFor(850);
+        await holdNativeTouch(()=>p.clock.runFor(850));
         await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
         await p.clock.runFor(150);
         await expect(p.locator('#vitals')).toContainText('À l’abri de la pluie');

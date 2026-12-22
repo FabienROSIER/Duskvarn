@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test} from '@playwright/test';
 import {dist,restore,serialize} from '../src/world.ts';
 import {coldFixture,point,twoCamps,wallAt} from './reveil-camp-fixture.ts';
@@ -37,7 +38,7 @@ for(const [seed,tactile] of [[42,true],[233,false]] as const){
         const {x,y,width,height}=(await p.locator('#joystick').boundingBox())!,mid={x:x+width/2,y:y+height/2};
         await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[mid]});
         await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:mid.x,y:mid.y+28}]});
-        await p.clock.runFor(470);
+        await holdNativeTouch(()=>p.clock.runFor(470));
         await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       }else{
         await p.keyboard.down('ArrowDown');await p.clock.runFor(470);await p.keyboard.up('ArrowDown');
