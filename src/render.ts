@@ -2312,12 +2312,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     campVisual?.dispose();const view=makeMassifCampView();campVisual=view;campState='loading';
     campPending=view.ready.then(()=>{if(dead||campVisual!==view)return false;const {roof,fire}=view.status();campState=roof==='blender'&&fire==='blender'?'ready':'missing';if(campState==='missing'){view.dispose();campVisual=undefined;}return campState==='ready';}).catch(()=>{if(campVisual===view){view.dispose();campVisual=undefined;campState='missing';}return false;});return campPending;
   }
-  let assisesVisual:ReturnType<typeof makeMassifAssisesView>|undefined,assisesState:'idle'|AssetGateState='idle',assisesPending:Promise<boolean>|undefined;
+  let assisesVisual:ReturnType<typeof makeMassifAssisesView>|undefined,assisesState:'idle'|AssetGateState='idle',assisesPending:Promise<boolean>|undefined,assisesAttempt=0;
   function assisesAssetStatus(){return assisesState;}
   function assisesRenderable(){return !dead&&!gl.isContextLost()&&assisesState==='ready';}
   function prepareAssisesAssets(retry=false):Promise<boolean>{
     if(dead)return Promise.resolve(false);if(!retry&&assisesState==='ready')return Promise.resolve(true);if(!retry&&assisesState==='loading'&&assisesPending)return assisesPending;
-    assisesVisual?.dispose();const view=makeMassifAssisesView();assisesVisual=view;assisesState='loading';
+    assisesVisual?.dispose();const view=makeMassifAssisesView(undefined,undefined,{attempt:++assisesAttempt});assisesVisual=view;assisesState='loading';
     assisesPending=view.ready.then(()=>{if(dead||assisesVisual!==view)return false;const {assises,bench}=view.status();assisesState=assises==='blender'&&bench==='blender'?'ready':'missing';if(assisesState==='missing'){view.dispose();assisesVisual=undefined;}return assisesState==='ready';}).catch(()=>{if(assisesVisual===view){view.dispose();assisesVisual=undefined;assisesState='missing';}return false;});return assisesPending;
   }
   function massifAssetStatus(){return massifPreflight;}
