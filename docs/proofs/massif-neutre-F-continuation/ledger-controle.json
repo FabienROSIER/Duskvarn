@@ -1,0 +1,436 @@
+{
+  "evaluator-only-initial.json": {
+    "errors": [],
+    "duskvarn-v1-1-backup": {
+      "sha": "bb3df8524443b392d72e8de3e3d556037f34147c95f0656661c3cc947bd576ec",
+      "canonical": true,
+      "seed": 317,
+      "t": 1400.5866666658947,
+      "hp": 100,
+      "heat": 100,
+      "died": 0,
+      "wet": false,
+      "foot": {
+        "x": 127.35685898290757,
+        "z": -229.45180849860608,
+        "a": 0.9272952180016123
+      },
+      "bag": {
+        "bois": 0,
+        "pierre": 2,
+        "fibre": 1,
+        "baies": 0
+      },
+      "quay": 83.660840945256,
+      "mode": "walking",
+      "sled": {
+        "mode": "carried"
+      },
+      "thermal": 14,
+      "fireBurns": true,
+      "fireCovered": false,
+      "camp": {
+        "fire": {
+          "x": 125.7,
+          "z": -233,
+          "y": 15.694314586352041,
+          "radius": 0.48
+        }
+      },
+      "chantier": {
+        "phase": "ruine"
+      },
+      "atelierAccess": false,
+      "resources": [
+        {
+          "x": 121,
+          "z": -234,
+          "id": "combe-bois-1",
+          "kind": "bois",
+          "max": 6,
+          "left": 6
+        },
+        {
+          "x": 127,
+          "z": -234,
+          "id": "combe-bois-2",
+          "kind": "bois",
+          "max": 5,
+          "left": 2
+        },
+        {
+          "x": 122,
+          "z": -231,
+          "id": "combe-pierre-4",
+          "kind": "pierre",
+          "max": 5,
+          "left": 2
+        },
+        {
+          "x": 126,
+          "z": -231,
+          "id": "combe-fibre-5",
+          "kind": "fibre",
+          "max": 3,
+          "left": 2
+        }
+      ],
+      "chantierFloor": {
+        "id": 1,
+        "x": 205.0091611915293,
+        "z": -267.2705653429472,
+        "a": 0,
+        "top": 28.92088236983779,
+        "kind": "bois",
+        "entry": "south"
+      },
+      "roofCost": {
+        "bois": 4,
+        "pierre": 0,
+        "fibre": 3,
+        "baies": 0
+      }
+    },
+    "duskvarn-v1-1": {
+      "sha": "dba8d0ba08ca353a7139e8d9f7829ec9ce44de42f2aa81b7c03ffd5fcee1e7f6",
+      "canonical": true,
+      "seed": 317,
+      "t": 1403.0866666658924,
+      "hp": 100,
+      "heat": 100,
+      "died": 0,
+      "wet": false,
+      "foot": {
+        "x": 127.35685898290757,
+        "z": -229.45180849860608,
+        "a": 0.9272952180016123
+      },
+      "bag": {
+        "bois": 0,
+        "pierre": 2,
+        "fibre": 1,
+        "baies": 0
+      },
+      "quay": 83.660840945256,
+      "mode": "walking",
+      "sled": {
+        "mode": "carried"
+      },
+      "thermal": 14,
+      "fireBurns": true,
+      "fireCovered": false,
+      "camp": {
+        "fire": {
+          "x": 125.7,
+          "z": -233,
+          "y": 15.694314586352041,
+          "radius": 0.48
+        }
+      },
+      "chantier": {
+        "phase": "ruine"
+      },
+      "atelierAccess": false,
+      "resources": [
+        {
+          "x": 121,
+          "z": -234,
+          "id": "combe-bois-1",
+          "kind": "bois",
+          "max": 6,
+          "left": 6
+        },
+        {
+          "x": 127,
+          "z": -234,
+          "id": "combe-bois-2",
+          "kind": "bois",
+          "max": 5,
+          "left": 2
+        },
+        {
+          "x": 122,
+          "z": -231,
+          "id": "combe-pierre-4",
+          "kind": "pierre",
+          "max": 5,
+          "left": 2
+        },
+        {
+          "x": 126,
+          "z": -231,
+          "id": "combe-fibre-5",
+          "kind": "fibre",
+          "max": 3,
+          "left": 2
+        }
+      ],
+      "chantierFloor": {
+        "id": 1,
+        "x": 205.0091611915293,
+        "z": -267.2705653429472,
+        "a": 0,
+        "top": 28.92088236983779,
+        "kind": "bois",
+        "entry": "south"
+      },
+      "roofCost": {
+        "bois": 4,
+        "pierre": 0,
+        "fibre": 3,
+        "baies": 0
+      }
+    }
+  },
+  "evaluator-only-save.json": {
+    "errors": [],
+    "duskvarn-v1-1-backup": {
+      "sha": "a192ab8b361683f257ecf7a43541c0549e334247124844187147383a4e1a4c12",
+      "canonical": true,
+      "seed": 317,
+      "t": 1899.1533333321079,
+      "hp": 100,
+      "heat": 75.33750000002243,
+      "died": 0,
+      "wet": false,
+      "foot": {
+        "x": 203.47988142942228,
+        "z": -266.3538996519228,
+        "a": 2.0344439357957027
+      },
+      "bag": {
+        "bois": 1,
+        "pierre": 2,
+        "fibre": 0,
+        "baies": 0
+      },
+      "quay": 110.36401306705035,
+      "mode": "walking",
+      "sled": {
+        "mode": "carried"
+      },
+      "thermal": -0.375,
+      "fireBurns": true,
+      "fireCovered": true,
+      "camp": {
+        "roof": {
+          "x": 125.2,
+          "z": -233.4,
+          "a": 0,
+          "feet": [
+            {
+              "x": 123.5,
+              "z": -234.64000000000001,
+              "y": 16.159859027483847
+            },
+            {
+              "x": 123.5,
+              "z": -232.16,
+              "y": 15.65438127569197
+            },
+            {
+              "x": 126.9,
+              "z": -234.64000000000001,
+              "y": 15.97218416595801
+            },
+            {
+              "x": 126.9,
+              "z": -232.16,
+              "y": 15.482252726604413
+            }
+          ],
+          "underside": 18.344546778184895,
+          "halfX": 1.85,
+          "halfZ": 1.34,
+          "postRadius": 0.11
+        },
+        "fire": {
+          "x": 125.7,
+          "z": -233,
+          "y": 15.694314586352041,
+          "radius": 0.48
+        }
+      },
+      "chantier": {
+        "phase": "restaure"
+      },
+      "atelierAccess": false,
+      "resources": [
+        {
+          "x": 121,
+          "z": -234,
+          "id": "combe-bois-1",
+          "kind": "bois",
+          "max": 6,
+          "left": 0,
+          "regrowAt": 3391.869999999054
+        },
+        {
+          "x": 127,
+          "z": -234,
+          "id": "combe-bois-2",
+          "kind": "bois",
+          "max": 5,
+          "left": 0,
+          "regrowAt": 3236.586666665862
+        },
+        {
+          "x": 122,
+          "z": -231,
+          "id": "combe-pierre-4",
+          "kind": "pierre",
+          "max": 5,
+          "left": 2
+        },
+        {
+          "x": 126,
+          "z": -231,
+          "id": "combe-fibre-5",
+          "kind": "fibre",
+          "max": 3,
+          "left": 0,
+          "regrowAt": 2348.4199999991843
+        }
+      ],
+      "chantierFloor": {
+        "id": 1,
+        "x": 205.0091611915293,
+        "z": -267.2705653429472,
+        "a": 0,
+        "top": 28.92088236983779,
+        "kind": "bois",
+        "entry": "south"
+      },
+      "roofCost": {
+        "bois": 4,
+        "pierre": 0,
+        "fibre": 3,
+        "baies": 0
+      }
+    },
+    "duskvarn-v1-1": {
+      "sha": "9ed6b3f5dab84db72759bf3848657f09db3be77f0337a6211e04abcbf7c5250a",
+      "canonical": true,
+      "seed": 317,
+      "t": 1903.2199999987708,
+      "hp": 100,
+      "heat": 73.81250000002382,
+      "died": 0,
+      "wet": false,
+      "foot": {
+        "x": 203.47988142942228,
+        "z": -266.3538996519228,
+        "a": 2.0344439357957027
+      },
+      "bag": {
+        "bois": 1,
+        "pierre": 2,
+        "fibre": 0,
+        "baies": 0
+      },
+      "quay": 110.36401306705035,
+      "mode": "walking",
+      "sled": {
+        "mode": "carried"
+      },
+      "thermal": -0.375,
+      "fireBurns": true,
+      "fireCovered": true,
+      "camp": {
+        "roof": {
+          "x": 125.2,
+          "z": -233.4,
+          "a": 0,
+          "feet": [
+            {
+              "x": 123.5,
+              "z": -234.64000000000001,
+              "y": 16.159859027483847
+            },
+            {
+              "x": 123.5,
+              "z": -232.16,
+              "y": 15.65438127569197
+            },
+            {
+              "x": 126.9,
+              "z": -234.64000000000001,
+              "y": 15.97218416595801
+            },
+            {
+              "x": 126.9,
+              "z": -232.16,
+              "y": 15.482252726604413
+            }
+          ],
+          "underside": 18.344546778184895,
+          "halfX": 1.85,
+          "halfZ": 1.34,
+          "postRadius": 0.11
+        },
+        "fire": {
+          "x": 125.7,
+          "z": -233,
+          "y": 15.694314586352041,
+          "radius": 0.48
+        }
+      },
+      "chantier": {
+        "phase": "restaure"
+      },
+      "atelierAccess": false,
+      "resources": [
+        {
+          "x": 121,
+          "z": -234,
+          "id": "combe-bois-1",
+          "kind": "bois",
+          "max": 6,
+          "left": 0,
+          "regrowAt": 3391.869999999054
+        },
+        {
+          "x": 127,
+          "z": -234,
+          "id": "combe-bois-2",
+          "kind": "bois",
+          "max": 5,
+          "left": 0,
+          "regrowAt": 3236.586666665862
+        },
+        {
+          "x": 122,
+          "z": -231,
+          "id": "combe-pierre-4",
+          "kind": "pierre",
+          "max": 5,
+          "left": 2
+        },
+        {
+          "x": 126,
+          "z": -231,
+          "id": "combe-fibre-5",
+          "kind": "fibre",
+          "max": 3,
+          "left": 0,
+          "regrowAt": 2348.4199999991843
+        }
+      ],
+      "chantierFloor": {
+        "id": 1,
+        "x": 205.0091611915293,
+        "z": -267.2705653429472,
+        "a": 0,
+        "top": 28.92088236983779,
+        "kind": "bois",
+        "entry": "south"
+      },
+      "roofCost": {
+        "bois": 4,
+        "pierre": 0,
+        "fibre": 3,
+        "baies": 0
+      }
+    }
+  }
+}
