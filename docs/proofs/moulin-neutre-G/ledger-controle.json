@@ -1,0 +1,154 @@
+{
+  "cohorte": "graine 42",
+  "dureeMonde": 336.88333333302705,
+  "baseline": {
+    "seed": 42,
+    "temps": 1011.753333332903,
+    "lieu": "shoal",
+    "santé": 88.21999999999996,
+    "morts": 0,
+    "portable": {
+      "bois": 8,
+      "pierre": 5,
+      "fibre": 4,
+      "baies": 0,
+      "planches": 2,
+      "cordes": 2
+    },
+    "équipement": {
+      "hache": true,
+      "cape": true,
+      "pic": false,
+      "atelierII": false
+    },
+    "ouvrages": [
+      {
+        "id": "pose-1",
+        "kind": "feu",
+        "x": -9.207952441368253,
+        "z": 12.868002121336758,
+        "a": 0
+      },
+      {
+        "id": "pose-2",
+        "kind": "scierie",
+        "x": 133.891,
+        "z": -2.335555475912988,
+        "a": 0,
+        "palier": 2,
+        "lot": null,
+        "tempsRestant": null
+      },
+      {
+        "id": "pose-3",
+        "kind": "casier",
+        "x": 133.09099999999998,
+        "z": 0.9644445240870114,
+        "a": 0
+      },
+      {
+        "id": "pose-4",
+        "kind": "etabli",
+        "x": 133.99099999999999,
+        "z": -4.735555475912988,
+        "a": 0
+      }
+    ],
+    "v10": false,
+    "moulin": null
+  },
+  "fin": {
+    "seed": 42,
+    "temps": 1348.63666666593,
+    "lieu": "home",
+    "santé": 95.00000000000342,
+    "morts": 0,
+    "portable": {
+      "bois": 0,
+      "pierre": 0,
+      "fibre": 4,
+      "baies": 1,
+      "planches": 0,
+      "cordes": 1
+    },
+    "équipement": {
+      "hache": true,
+      "cape": true,
+      "pic": false,
+      "atelierII": false
+    },
+    "ouvrages": [
+      {
+        "id": "pose-1",
+        "kind": "feu",
+        "x": -9.207952441368253,
+        "z": 12.868002121336758,
+        "a": 0
+      },
+      {
+        "id": "pose-2",
+        "kind": "scierie",
+        "x": 133.891,
+        "z": -2.335555475912988,
+        "a": 0,
+        "palier": 2,
+        "lot": null,
+        "tempsRestant": null
+      },
+      {
+        "id": "pose-3",
+        "kind": "casier",
+        "x": 133.09099999999998,
+        "z": 0.9644445240870114,
+        "a": 0
+      },
+      {
+        "id": "pose-4",
+        "kind": "etabli",
+        "x": 133.99099999999999,
+        "z": -4.735555475912988,
+        "a": 0
+      },
+      {
+        "id": "pose-5",
+        "kind": "feu",
+        "x": 50,
+        "z": 17,
+        "a": 0
+      }
+    ],
+    "v10": true,
+    "moulin": {
+      "status": "source-vide",
+      "source": 0,
+      "rack": 6,
+      "completed": 2,
+      "issued": 0,
+      "debited": 6,
+      "dose": 0,
+      "energy": 45,
+      "duration": 22.5,
+      "enabled": true,
+      "wind": {
+        "rotorY": 3.185421595026037,
+        "terrainClear": 1,
+        "clearFraction": 1,
+        "screen": false,
+        "wind": 0.41,
+        "power": 1
+      }
+    }
+  },
+  "deltaPortable": {
+    "bois": -8,
+    "pierre": -5,
+    "fibre": 0,
+    "baies": 1,
+    "planches": -2,
+    "cordes": -1
+  },
+  "inconnues": [
+    "Gestes réels et justificatifs : grille observateur (ne se déduisent pas du delta).",
+    "Vrais voyages et motivations : traces et debrief, pas seulement le lieu final."
+  ]
+}
