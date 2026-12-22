@@ -25,6 +25,11 @@ function tone(site:AlpineSite,p:Sample,slope:number){
  const packed=T.MathUtils.clamp(.07+T.MathUtils.smoothstep(drift,.18,.89)*.62+coarse*.10+(slope-.25)*.12,0,.84);
  const bare=colors.stone.clone().lerp(colors.lichen,coarse*.24).lerp(colors.face,grain*.31);
  const snow=p.y>=site.snowline?colors.snow.clone().lerp(colors.packed,packed):bare;
+ // Native outcrops are part of the same sampled relief, never a second surface.
+ // Soft irregular mineral staining follows the real raised rock field, not a drawn collision circle.
+ let mineral=0;for(const r of site.rocks){const dx=x-r.x,dz=z-r.z,d=Math.hypot(dx,dz)/r.r;if(d>1.3)continue;const rag=.065*Math.sin(dx*1.14+dz*.87)+.055*Math.cos(dz*1.37-dx*.79);mineral=Math.max(mineral,1-T.MathUtils.smoothstep(d+rag,.58,1.12));}
+ if(mineral){const exposed=colors.face.clone().lerp(colors.stone,.16+grain*.25).lerp(colors.lichen,coarse*.075);snow.lerp(exposed,mineral*(.86+grain*.10));}
+
  if(p.y<site.snowline)snow.lerp(colors.face,T.MathUtils.smoothstep(slope,.7,1.8)*.55);
  if(p.y<.6)snow.lerp(colors.shore,.45);
  return snow.multiplyScalar((.94+grain*.12)*(p.y>=site.snowline?gradePigment(slope):1));
@@ -105,12 +110,6 @@ export function makeAlpineTerrainLayer(site:AlpineSite,prefix:string){
  }
  return {group,sync,clear,count:()=>tiles.size,dispose(){if(disposed)return;disposed=true;clear();mat.dispose();group.removeFromParent();group.clear();}};
 }
-function rockSurface(site:AlpineSite,r:{x:number;z:number;r:number},mat:T.Material){
- const count=16,cx=site.center.x+r.x,cz=site.center.z+r.z,offset=.032,p=[cx,site.height({x:cx,z:cz})+offset,cz],ind:number[]=[];
- for(let ring=1;ring<=3;ring++)for(let i=0;i<count;i++){const a=i/count*Math.PI*2,x=cx+Math.cos(a)*r.r*ring/3,z=cz+Math.sin(a)*r.r*ring/3;p.push(x,site.height({x,z})+offset,z);}
- for(let i=0;i<count;i++){const j=(i+1)%count;ind.push(0,1+j,1+i);for(let ring=1;ring<=2;ring++){const a=1+(ring-1)*count+i,b=1+(ring-1)*count+j,c=1+ring*count+i,d=1+ring*count+j;ind.push(a,b,c,b,d,c);}}
- return new T.Mesh(geometry(p,ind),mat);
-}
 /** Blender landmarks, exact native walls and roof. The geological surface is part of native relief. */
 type LandmarkOptions={refugeUrl?:string|null;markerUrl?:string|null};
 type AssetStatus='loading'|'blender'|'missing'|'absent';
@@ -141,9 +140,7 @@ export function alpineDockMarkerPoint(site:AlpineSite){
 }
 export function makeAlpineLandmarks(site:AlpineSite,prefix:string,options:LandmarkOptions={}){
  const group=new T.Group();group.name=prefix+'-landmarks';
- const rockMat=new T.MeshStandardMaterial({color:0x424b52,roughness:1,flatShading:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
- const roofs:T.Object3D[]=[],clonedWalls:T.BufferGeometry[]=[],rocks:T.BufferGeometry[]=[];let disposed=false,last:Pt|null=null,cover=false,source:T.Object3D|null=null,markerSource:T.Object3D|null=null;
- for(const [i,r] of site.rocks.entries()){const m=rockSurface(site,r,rockMat);m.name=prefix+'-rock-'+i;m.receiveShadow=true;rocks.push(m.geometry);group.add(m);}
+ const roofs:T.Object3D[]=[],clonedWalls:T.BufferGeometry[]=[];let disposed=false,last:Pt|null=null,cover=false,source:T.Object3D|null=null,markerSource:T.Object3D|null=null;
  let refugeStatus:AssetStatus='loading',markerStatus:AssetStatus='loading';
  const sync=(p:Pt,covered:boolean)=>{if(disposed)return;last=p;cover=covered;for(let i=0;i<roofs.length;i++){const s=site.shelters[i]!,inside=Math.abs(p.x-s.center.x)<=s.halfX&&Math.abs(p.z-s.center.z)<=s.halfZ;roofs[i]!.visible=!(covered&&inside);}};
  const loader=new GLTFLoader(),refugeUrl=options.refugeUrl===undefined?REFUGE:options.refugeUrl,markerUrl=options.markerUrl===undefined?MARKER:options.markerUrl;
@@ -165,5 +162,5 @@ export function makeAlpineLandmarks(site:AlpineSite,prefix:string,options:Landma
   }catch{if(scene&&markerSource!==scene)releaseStaticModel(scene);markerStatus='missing';}
  };
  const ready=Promise.all([loadRefuge(),loadMarker()]).then(()=>{});
- return {group,ready,status:()=>({refuge:refugeStatus,marker:markerStatus}),sync,dispose(){if(disposed)return;disposed=true;for(const g of [...clonedWalls,...rocks])g.dispose();rockMat.dispose();if(source)releaseStaticModel(source);if(markerSource)releaseStaticModel(markerSource);group.removeFromParent();group.clear();}};
+ return {group,ready,status:()=>({refuge:refugeStatus,marker:markerStatus}),sync,dispose(){if(disposed)return;disposed=true;for(const g of clonedWalls)g.dispose();if(source)releaseStaticModel(source);if(markerSource)releaseStaticModel(markerSource);group.removeFromParent();group.clear();}};
 }

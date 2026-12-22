@@ -53,8 +53,8 @@ for(const [seed,profile] of [[42,'legacy'],[317,'bifurque']] as const)test('refu
   landmarks.sync(s.center,true);assert.equal(roof.visible,false,'roof must not hide covered player');landmarks.sync(s.approach,false);assert.equal(roof.visible,true);
  }
  for(const [i,r] of f.rocks.entries()){
-  const rock=landmarks.group.getObjectByName('massif-rock-'+i)!;assert.ok(rock);
-  const b=new T.Box3().setFromObject(rock);close(b.min.x,f.center.x+r.x-r.r,.001);close(b.max.z,f.center.z+r.z+r.r,.001);
+  assert.equal(!!landmarks.group.getObjectByName('massif-rock-'+i),false,'aucune surface superposée au relief');
+  assert.equal(f.standable(f.at(r.x,r.z)),false,'obstacle moteur conservé');
  }
  const marker=landmarks.group.getObjectByName('massif-dock-marker')!;assert.ok(marker);assert.ok(Math.abs(marker.position.x-f.dock.land.x)>=2.5);assert.ok(f.standable(marker.position));
  landmarks.dispose();assert.equal(landmarks.group.children.length,0);
@@ -69,9 +69,13 @@ test('Dent : refuge Blender et repère de rive sans collider, absence explicite 
  const url=(p:string)=>'data:model/gltf-binary;base64,'+readFileSync(new URL('../src/assets/'+p,import.meta.url)).toString('base64');
  const o={refugeUrl:url('refuge-alpin.glb'),markerUrl:url('balise-cotiere.glb')};
  const a=api.makeAlpineLandmarks(d,'dent',o);await a.ready;assert.deepEqual(a.status(),{refuge:'blender',marker:'blender'});
+ for(const [i] of d.rocks.entries())assert.equal(!!a.group.getObjectByName('dent-rock-'+i),false);
  const p=api.alpineDockMarkerPoint(d)!;assert.ok(d.standable(p));assert.ok(Math.abs(p.x-d.dock.land.x)>=2.5);
  const m=a.group.getObjectByName('dent-dock-marker')!;close(m.position.x,p.x);close(m.position.y,p.y);close(m.position.z,p.z);
  const b=new T.Box3().setFromObject(m);close(b.max.y-b.min.y,2.60,.002);
  a.dispose();const missing=api.makeAlpineLandmarks(d,'dent',{refugeUrl:null,markerUrl:null});await missing.ready;assert.deepEqual(missing.status(),{refuge:'missing',marker:'missing'});assert.equal(missing.group.getObjectByName('dent-roof-0'),undefined);assert.equal(missing.group.getObjectByName('dent-dock-marker'),undefined);missing.dispose();
  const late=api.makeAlpineLandmarks(d,'dent',o);late.dispose();await late.ready;assert.equal(late.group.children.length,0);
 });
+
+function vertexColorAt(mesh:T.Mesh,x:number,z:number){const p=mesh.geometry.getAttribute('position'),c=mesh.geometry.getAttribute('color');for(let i=0;i<p.count;i++)if(Math.abs(p.getX(i)-x)<.00001&&Math.abs(p.getZ(i)-z)<.00001)return [c.getX(i),c.getY(i),c.getZ(i)];throw Error('vertex missing');}
+for(const f of [massifIsland(42,'legacy'),massifIsland(317,'bifurque'),dentIsland(42)])test('pigment roche intégré au relief, normale et hauteur identiques, couture sans disque '+f.center.x+':'+f.center.z,async()=>{const api=await lib(),r=f.rocks[0]!,x=f.center.x+r.x,z=f.center.z+r.z,unpigmented={...f,rocks:[]};const a=api.makeAlpineReliefTile(f,x-4,z-12,'near'),bare=api.makeAlpineReliefTile(unpigmented,x-4,z-12,'near');heights(a,f);assert.deepEqual(a.geometry.getAttribute('position').array,bare.geometry.getAttribute('position').array);assert.deepEqual(a.geometry.getAttribute('normal').array,bare.geometry.getAttribute('normal').array);assert.deepEqual(a.geometry.index!.array,bare.geometry.index!.array);const c=vertexColorAt(a,x,z),d=vertexColorAt(bare,x,z);assert.ok(Math.hypot(...c.map((v,i)=>v-d[i]))>.16,'coeur réellement minéral');const far=x+Math.ceil(r.r*1.6)+1;assert.deepEqual(vertexColorAt(a,far,z),vertexColorAt(bare,far,z),'aucune piste hors affleurement réel');const l=api.makeAlpineReliefTile(f,x-24,z-12,'near'),rr=api.makeAlpineReliefTile(f,x,z-12,'distant');for(let i=0;i<=24;i++)assert.deepEqual(vertexColorAt(l,x,z-12+i),vertexColorAt(rr,x,z-12+i),'pigment jointif LOD');for(const m of [a,bare,l,rr]){m.geometry.dispose();(m.material as T.Material).dispose();}});
