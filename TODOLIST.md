@@ -1,6 +1,6 @@
 # Duskvarn | Liste d’exécution avant publication
 
-Base publique vérifiée : 0.1.105 (`c65e1060`, 22/12 ; 492 tests moteur, 391 parcours Chromium en production et 26 parcours sur 56 fichiers publics). Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
+Base publique vérifiée : 0.1.106 (`7e1c24de`, 22/12 ; 576 tests moteur, 442 parcours Chromium en production et 58 fichiers publics attestés). La 0.1.105 (`c65e1060`) a précédé ce lot. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
 ## Intégré, tests ciblés
 - [ ] Après intégration, vérifier sur téléphone physique le faîte visible du belvédère (deux graines au format tactile Chromium 320×480 dans le lot privé).
@@ -65,11 +65,18 @@ Suivre les [parcours de validation du lot complet](docs/VALIDATION-AVANT-PUBLICA
 - [ ] Dans un autre carnet, tester un départ qui change les premières décisions et un parcours ultérieur, sans réécrire la partie précédente.
 - [ ] Comparer les deux bénéfices en jeu ; ne pas les confondre avec la durée brute, les statistiques cumulées ou le nombre de décors.
 
-- [x] En branche : Fours des Cloches, vrais gestes, coûts, modèles Blender, pose sur appuis réels et démontage ; 541 moteur et 6 Chromium ciblés réussis. Protection et copie explicite des deux carnets divergents dans les deux ordres. [Preuves](docs/QA-FOURS.md).
+- [x] Intégré en 0.1.106 : Fours des Cloches, vrais gestes, coûts, modèles Blender, pose sur appuis réels et démontage ; 541 moteur et 6 Chromium ciblés réussis. Protection et copie explicite des deux carnets divergents dans les deux ordres. [Preuves](docs/QA-FOURS.md).
 - [ ] Seconde visite neutre depuis le carnet v8 réellement joué : aucun accostage après 6 min 34, chaleur 18. Sortie comparative réussie : vrai accostage en 2 min 55 et choix spontané de fabriquer puis restaurer l’abri (5 min 23). Côte Goulet invisible depuis la reprise corrigée : RED 2/2 puis 12 Chromium verts dans le lot isolé, sans altérer la pose. Inventaire excursion corrigé RED 2/2, GREEN 2/2 (0→1→0 et parcours forge complets) ; vérifier régression cumulée.
-- [ ] Recette des voisins et validation GitHub du prochain lot cohérent avant mise en ligne : 68/68 sur cumul initial, 31/31 cumul anneau/quai, 576/576 moteur RC. 17 parcours ciblés RC couverts (16/17, puis rejeu 4/4 après espacement des gestes émulés et contrôle renforcé). Reste CI GitHub et publication.
+- [x] Recette des voisins et validation GitHub de la 0.1.106 : 68/68 sur cumul initial, 31/31 cumul anneau/quai, 576/576 moteur RC. 17 parcours ciblés RC couverts (16/17, puis rejeu 4/4 après espacement des gestes émulés et contrôle renforcé). CI GitHub et publication réalisées au run #199.
 
-- [ ] 0.1.106 candidate : recette complète CI et validation publication ; 0.1.105 reste la version publique.
+- [x] 0.1.106 : recette complète CI et publication vérifiées le 22/12 (production #199, 576/576 moteur, 442/442 Chromium, 58/58 fichiers publics).
+
+## 0.1.107 · Cité (candidat privé, non publié)
+
+- [x] Cumul des trois clarifications locales (appui encore lié, position du muret, clôture de la Cité) greffé sur l’arbre exact de la 0.1.106 publiée. 580/580 moteur, build, 16/16 Chromium sans retry, 36/36 checkpoints et carnets identiques au témoin ; aucun changement d’action, géométrie ou sauvegarde. B233 a spontanément réussi les deux appuis, puis planté dans les terrasses en laboratoire. [Preuves et limites](docs/QA-MURET-INDICE-LAB.md).
+- [ ] Relecture indépendante et recette GitHub complète du candidat 0.1.107 (443 parcours, 442 existants préservés + folio), publication et contrôle Pages seulement après validation.
+- [ ] Confirmer à l'aveugle le nouveau libellé de clôture et l'appui lié. Le folio paysage défile déjà par balayage natif ; ne pas réécrire son UI sans autre problème prouvé.
+- [ ] Concevoir et tester la véritable ligne rouge multi-îles, son terme et les choix de continuation/rejouabilité, sans remplacer la liberté du joueur par des tâches obligatoires. La clôture de l'ouvrage Cité n'est pas cette fin globale.
 
 ## Retours Fabien du 22/12 · après essai de la 0.1.105
 
@@ -86,9 +93,16 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 ## Recette 0.1.106 · 22/12 · après les runs 194/195
 - [x] Diagnostiquer les deux échecs de sélection de texte (notice vivante et historique), le délai de reprise et les gestes tactiles émulés. [Messages](docs/QA-NOTICES-RECETTE-106.md), [gestes](docs/QA-GESTES-CHROMIUM-106.md).
 - [x] Correctifs de recette indépendants : 5/5 et 10/10 parcours ciblés, 576/576 moteur sur chaque clone, 57/57 fichiers de build identiques. Revue indépendante : 442 parcours inchangés, pas de modification produit ni de workflow.
-- [ ] Cumul des correctifs de recette, validation complète GitHub, publication seulement après validation et contrôle des fichiers publics. La 0.1.105 reste en ligne.
+- [x] Cumul des correctifs de recette, 442/442 parcours PR104. Reprise de la recette de production au run 197 ci-dessous.
 
 ## Contrôle de production 0.1.106 · run 197
 - [x] Validation PR #104 : 576/576 moteur et 442/442 navigateur. Fusion 74c15a20 ; Pages non déployée, 441/442 au contrôle de production (Aiguilles : Pause non activée après geste émulé).
 - [x] Le cas Aiguilles utilise un glissement CDP accéléré par l'horloge de jeu. Maintenir le geste natif avant relâchement sans avancer l'horloge simulée ; 6/6 répétitions ciblées réussies sans retry. [Preuve](docs/QA-AIGUILLES-197.md).
-- [ ] Auditer/corriger les autres motifs strictement analogues et vérifier la recette avec les 442 parcours inchangés. [Audit](docs/QA-AUDIT-GESTES-197.md). Aucun changement de jeu, workflow ou sauvegarde ; attendre la publication réellement contrôlée.
+- [x] Audit/correction des motifs strictement analogues, 22/22 ciblés et 442/442 PR105, puis 442/442 production #199. [Audit](docs/QA-AUDIT-GESTES-197.md). Aucun changement de jeu, workflow ou sauvegarde ; 0.1.106 vérifiée sur Pages.
+
+## Suite de campagne · décisions du 22/12
+
+- [x] Documenter les bancs et arbitrages du cycle : [synthèse longévité](docs/LONGEVITE-22-12.md).
+- [ ] Prouver deux services concrets de la [Dernière Halte](docs/LIGNE-ROUGE-DERNIERE-HALTE.md) qui battent le meilleur camp fixe et canot : différents travaux, préparation libre, vrais appuis/coûts, résultats persistants non identiques. Ne pas forcer une succession de quêtes.
+- [ ] Reprendre Dent/Marais uniquement avec activité locale utile et avantage éprouvé ; séparer les améliorations facultatives de construction du fil rouge.
+- [ ] Valider vraie fin, reprise après elle, évolution du personnage et autre carnet indépendant ; aucun chiffre d’heures sans mesure de parties réelles.

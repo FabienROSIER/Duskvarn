@@ -1506,6 +1506,14 @@ function lectureChantierCite(s:State):'saisir'|OuvrageCite|null{
   if(dist(p,site.appuis.terrasses)<1.65)return 'terrasses';
   return null;
 }
+/** A visible appui is inactive until its own caisson is released at the treuil. */
+function caissonLieHint(s:State,foot:FootInteraction):string|null{
+  if(s.cite||s.chantierCite||!s.shoalVisited||s.region!=='shoal'||atSea(s)||
+    foot.kind!=='none'||foot.hint!=='Explore le littoral et les sous-bois.')return null;
+  const {appuis}=siteCite(s.seed),p=islandToLocal(s.seed,'shoal',s.player);
+  return dist(p,appuis.ponton)<1.65||dist(p,appuis.terrasses)<1.65?
+    'Caisson encore lié · délie-le au treuil.':null;
+}
 type AideOuvrage={hint:string}&({label:string;actionName:string}|{label?:never;actionName?:never});
 /** Local reading of already reachable mechanisms. No change to action, position or discoveries. */
 export function aideOuvrageGoulet(s:State,foot=footInteraction(s)):AideOuvrage|null{
@@ -1536,7 +1544,8 @@ export function aideOuvrageGoulet(s:State,foot=footInteraction(s)):AideOuvrage|n
     case 'none':
       // Do not steal a warning from the carrelet or name props from outside their immediate sites.
       if(foot.hint!=='Explore le littoral et les sous-bois.')return null;
-      if(s.chantierCite&&!s.cite&&surLeChantierCite(s))return {hint:'Anneau près du treuil, muret plus loin.'};
+      const lie=caissonLieHint(s,foot);if(lie)return {hint:lie};
+      if(s.chantierCite&&!s.cite&&surLeChantierCite(s))return {hint:'Anneau près du treuil, muret bas au bout du même quai.'};
       if(s.veillemerPassage&&dist(s.player,islandToWorld(s.seed,'shoal',VEILLEMER_CLAIE))<1.1)
         return {hint:'La claie relie les saules à pied. La digue pivote séparément.'};
       if(s.veillemerPonton&&dist(s.player,islandToWorld(s.seed,'shoal',VEILLEMER_CORDAGE))<.8)
@@ -1605,6 +1614,7 @@ export function act(s:State):Result|'voile'|'fixer-caisson'{
     s.shoalWindKnown=true;
     return accepted('Pare-vent : au Goulet, une palissade au nord de toi, en travers du vent, ralentit le froid. Elle ne remplace ni un toit ni un feu.');
   }
+  const lie=caissonLieHint(s,target);if(lie)return refused(lie);
   return gather(s);
 }
 function axeObjective(s:State){

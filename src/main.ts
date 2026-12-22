@@ -391,11 +391,11 @@ finaleFix.addEventListener('click',()=>{
   if(!appui)return;
   const result=fixerCaisson(s,appui);
   if(!result.ok){closeCiteDialog();outcome(result);return;}
-  $('finale-title').textContent='Quête principale terminée';
-  $('finale-detail').textContent=(appui==='ponton'?'Le ponton est prêt. Récupère ton canot là où tu l’as laissé pour y accoster.':
-    'Les terrasses sont asséchées. Tu peux y bâtir.')+' Tes camps et tes autres explorations restent accessibles.';
+  $('finale-title').textContent='Ouvrage de la Cité achevé';
+  $('finale-detail').textContent='L’histoire de la Cité s’achève ici. '+(appui==='ponton'?'Le ponton est prêt. Récupère ton canot là où tu l’as laissé pour y accoster.':
+    'Les terrasses sont asséchées. Tu peux y bâtir.')+' Ta partie continue : tes camps et tes autres explorations restent accessibles.';
   finaleBack.textContent='Continuer l’exploration';finaleBack.classList.add('primary');finaleFix.hidden=true;
-  finaleBack.focus({preventScroll:true});outcome(result);
+  finaleBack.focus({preventScroll:true});outcome({...result,why:'Ouvrage de la Cité achevé · '+(appui==='ponton'?'Ponton ouvert.':'Terrasses asséchées.')});
 });
 function surveyPose(){const p=presentationCloches(session)?.player??s.player;return {p:{x:p.x,z:p.z},a:((Math.PI/2-p.a)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)};}
 function closeSurvey(){const hadSurvey=surveying;surveying=false;surveyPanel.hidden=true;if(hadSurvey)buildTool.focus({preventScroll:true});}

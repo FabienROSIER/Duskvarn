@@ -38,6 +38,19 @@ for(const {seed,width,height} of [{seed:42,width:320,height:480},{seed:233,width
   const a=page.locator('#gather'),hint=page.locator('#hint');
   await expect(a).toHaveAccessibleName('Délier le caisson');
   await page.screenshot({path:info.outputPath('treuil-anneau-avant.png')});
+  await foot(page,context,p(site.appuis.ponton.x,site.appuis.ponton.z));
+  const before=await read(page);
+  await expect(a).toHaveAccessibleName('Agir');
+  await expect(a).not.toHaveClass(/primary/);
+  const local='Caisson encore lié · délie-le au treuil.';
+  await expect(hint).toHaveText(local);await layout(page);
+  await a.tap();await waitInPlace(page,145);
+  await expect(page.locator('#notice')).toHaveText(local);await layout(page);
+  await page.screenshot({path:info.outputPath('anneau-lie.png')});
+  await page.locator('#pause').tap();const after=await read(page);await page.locator('#resume').tap();
+  expect(after.chantierCite).toBeUndefined();expect(after.bag).toEqual(before.bag);
+  await foot(page,context,p(site.halle.x,site.halle.z));
+  await expect(a).toHaveAccessibleName('Délier le caisson');await expect(a).toHaveClass(/primary/);
   await a.tap();await waitInPlace(page,145);
   const note=await page.locator('#notice').innerText();await layout(page);
   await page.screenshot({path:info.outputPath('treuil-delie.png')});
@@ -56,6 +69,6 @@ for(const {seed,width,height} of [{seed:42,width:320,height:480},{seed:233,width
   await expect(page.locator('#scene')).toHaveAttribute('data-cite-caisson','essai-ponton');await page.locator('#pause').tap();const saved=await read(page);expect(saved.cite).toBeUndefined();expect(saved.bag).toEqual(s.bag);
   // Assertions after captures so the old version yields admissible RED visual witnesses.
   expect(note).toBe('Caisson délié. Approche l’anneau en cuivre ou le muret pour essayer.');
-  expect(entre).toBe('Anneau près du treuil, muret plus loin.');
+  expect(entre).toBe('Anneau près du treuil, muret bas au bout du même quai.');
  });
 });

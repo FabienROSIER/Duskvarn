@@ -1,10 +1,19 @@
 # Historique
 
-## 0.1.106 · Arpenteurs et Fours des Cloches (candidat, non publié)
+## 0.1.107 · clarifications Cité (candidat privé, non publié)
 
-- Retours joueur du 22/12 : surfaces de bois corrigées sans changer la marche, pontons actifs mieux repérés par une vraie lanterne, tours côtiers du Rivage et du Goulet ouverts. Indices locaux distinguant essai et fixation définitive et effet réel de la digue/claie. [Recette et limites](docs/RETOURS-FABIEN-22-12.md). 576 tests moteur, build ; 68 voisins puis 31 parcours de cumul verts, et 17 scénarios ciblés RC couverts (16/17 puis reprise 4/4 après espacement des gestes émulés, même produit). Navigation réelle et reprise validées ; validation GitHub à lancer sur l’arbre exact.
+- Avant déliaison, un appui visible mais inactif explique que le caisson est encore lié au treuil. Agir reste grisé ; aucune portée, action, ressource ou condition de progression ne change.
+- Après déliaison, l'aide situe le muret bas au bout du même quai que l'anneau, sans révéler le choix. Un nouvel essai neutre en 844×390 émulé, même carnet B233 que l'échec précédent, réussit les deux appuis et construit puis sème après fixation.
+- La confirmation définitive conserve ses conséquences ; le titre et la notification distinguent désormais « Ouvrage de la Cité achevé » de la fin de partie. Le jeu reste libre, la véritable ligne rouge multi-îles reste à concevoir.
+- Aucun changement du folio : les relais en paysage court sont accessibles par balayage tactile naturel (80 px de défilement, retour à Fermer).
 
-> Candidate non publiée : aide locale des ouvrages du Goulet, revue des retours et validation cumulative en cours. L’anneau en cuivre près du treuil est maintenant identifiable sans indiquer la solution du caisson.
+[Recette laboratoire](docs/QA-MURET-INDICE-LAB.md) : 580/580 moteur, build, 5 contrôles Chromium ciblés verts au fil des deux derniers lots dont les deux vraies fixations, les deux appuis et le folio. Comparatif de 36 états contre e614873 strictement identiques ; ni migration ni changement de terrain ou d'action. Cumul greffé sur l’arbre de la 0.1.106 publiée : 580/580 moteur, build, 16/16 Chromium ciblés sans retry et 36/36 checkpoints identiques à cette base. Les 442 cas de la version précédente restent tous dans les 443 scénarios (nouveau test de balayage folio). Revue et recette GitHub complète restent nécessaires avant publication.
+
+## 0.1.106 · Arpenteurs et Fours des Cloches (publié le 22 décembre 2026)
+
+- Retours joueur du 22/12 : surfaces de bois corrigées sans changer la marche, pontons actifs mieux repérés par une vraie lanterne, tours côtiers du Rivage et du Goulet ouverts. Indices locaux distinguant essai et fixation définitive et effet réel de la digue/claie. [Recette et limites](docs/RETOURS-FABIEN-22-12.md). 576 tests moteur, build ; 68 voisins puis 31 parcours de cumul verts, et 17 scénarios ciblés RC couverts (16/17 puis reprise 4/4 après espacement des gestes émulés, même produit). Navigation réelle et reprise validées ; GitHub et mise en ligne validés sur l’arbre exact : production #199, 576/576 moteur, 442/442 Chromium, 58/58 fichiers Pages attestés (`7e1c24de`).
+
+> Version 0.1.106 publiée : aide locale des ouvrages du Goulet et revue des retours. L’anneau en cuivre près du treuil est maintenant identifiable sans indiquer la solution du caisson.
 
 - À quai en paysage court souris/clavier, les indications et le choix de la voile ne recouvrent plus Embarquer. [Recette](docs/QA-QUAI-PAYSAGE.md).
 - La proue du canot est repeinte en crème, sans modifier la géométrie Blender ni les commandes. Une vraie butée côtière maintenue invite à reculer puis longer le bord. [Recette](docs/QA-BUTEE-COTE.md).
@@ -18,7 +27,7 @@
 
 - Retours du 22/12 : les notices de récolte/réussite sont plus longues (9 à 18 s) ; dernier historique relisible dans Pause. Sur la halle en portrait compact, la notice laisse le personnage et les vrais appuis visibles, sans changer sa durée. [Preuve](docs/QA-HALLE-NOTICE.md).
 
-**Validation du lot initial :** 551 tests moteur, build et revue indépendante, recette ciblée des Fours, cap, côte, HUD (RED 2/2 puis GREEN 2/2). Le même testeur, après un essai préalable sans accostage, a retrouvé l'île en 2 min 55, fabriqué puis choisi de restaurer l'abri sans solution fournie (5 min 23 au total). Pas d'essai physique ni de durée de partie extrapolée. Recette cumulée et CI complète à suivre avant mise en ligne.
+**Validation du lot initial :** 551 tests moteur, build et revue indépendante, recette ciblée des Fours, cap, côte, HUD (RED 2/2 puis GREEN 2/2). Le même testeur, après un essai préalable sans accostage, a retrouvé l'île en 2 min 55, fabriqué puis choisi de restaurer l'abri sans solution fournie (5 min 23 au total). Pas d'essai physique ni de durée de partie extrapolée. Recette cumulée et CI complète réalisées au run #199.
 
 ## 0.1.105 · Routes libres de l’archipel (publié le 22 décembre 2026)
 

@@ -62,3 +62,30 @@ test('retour à la mare avec la claie : le message ne contredit jamais le vrai p
  const {s,to,claie,manivelle}=auxOuvrages(42,'digue');agir(s);to(claie,.2);agir(s);to(manivelle);assert.equal(s.veillemerPassage,true);
  const result=agir(s);assert.equal(s.aulnaieDigue,'mare');assert.ok(result.ok);assert.match(result.why,/mare.*claie/i);
 });
+
+for(const seed of [42,233])test('Halle '+seed+' : après essai de l’anneau, le muret est au bout du même quai, pas sur la rive opposée',()=>{
+ const {s,p,to,site}=auxOuvrages(seed,'halle');
+ assert.ok(agir(s).ok);
+ to(site.appuis.ponton);assert.ok(agir(s).ok);
+ // The actual approach used on this quay, with a genuine reversible trial.
+ to({x:39.6,z:8.5*site.sign});
+ assert.equal(jeu.footInteraction(s).kind,'none');
+ const raw=jeu.serialize(s);const hint=aide(s).hint;
+ assert.match(hint,/anneau.*muret bas.*même quai/i);
+ assert.doesNotMatch(hint,/bâtir|fixer|terrasses sèches/i);
+ assert.equal(jeu.serialize(s),raw);
+ // A real short walk reaches the true second appui, no crossing the water.
+ const before=s.t;to(site.appuis.terrasses);
+ assert.equal(jeu.footInteraction(s).kind,'cite-caisson');
+ assert.equal(aide(s).actionName,'Essayer les terrasses');
+ assert.ok(s.t-before<5);assert.equal(s.cite,undefined);
+ assert.ok(agir(s).ok);assert.equal(s.chantierCite?.appui,'terrasses');
+ assert.equal(s.cite,undefined);
+ // The long decorative wall across the channel looks like another appui.
+ // Reach it by the real dry left return, never by relocating the player.
+ for(const q of [{x:32,z:8.5*site.sign},{x:32,z:17.4*site.sign},{x:41.6,z:17.4*site.sign}])to(q);
+ assert.ok(jeu.dist(s.player,p(site.appuis.terrasses.x,site.appuis.terrasses.z))>8.5);
+ assert.equal(jeu.footInteraction(s).kind,'none');
+ assert.match(aide(s).hint,/muret bas.*même quai/i);
+ assert.equal(s.chantierCite?.appui,'terrasses');
+});
