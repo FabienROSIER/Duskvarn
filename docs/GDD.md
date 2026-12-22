@@ -40,6 +40,8 @@ Au Goulet, en situation de froid sous la pluie ou la nuit, l’indication second
 
 ## Construction en pente (orientation laboratoire)
 
+Un lieu d'apprentissage facultatif peut conserver une vraie structure ancienne à recycler : quatre appuis, un établi porté et un plancher partiel. Réparer les planches manquantes avec matière réellement payée, ou bâtir ailleurs sans visite, technique commune libre. Un modèle montre l'état réel et le passage accessible, pas une serrure de quête. Preuve native 2 profils avec retour et seconde recette, ancien établi du Rivage reste meilleur si seul équipement. [Verdict](../experiments/massif-ancien-chantier/VERDICT.md) ; aucune durée extrapolée.
+
 Une fondation modulaire crée une surface réellement marchable, avec appuis courts/contreventements mesurés et raccord libre. Les ressources et pieds partagés sont calculés, les œuvres dessus bloquent un démontage dangereux. Construction libre, moins coûteuse ailleurs si une zone plate convient. Prouver l’usage d’atelier, le retour et la protection des carnets, sans transformer la technique en clé ou quête. [Preuves et limites](../experiments/assises-pente/VERDICT.md).
 
 ## Charte DA de l'agent dédié

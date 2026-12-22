@@ -1,4 +1,4 @@
-import {chantierConflict,withMassifChantier} from './ancien-chantier.ts';
+import {chantierConflict,chantierAssiseConflict,withMassifChantier} from './ancien-chantier.ts';
 /** Laboratory transactions: common materials, actual feet and no position injection. */
 import {ASSISE_CAPABILITY,assemblyMaterials,assiseBoxes,assiseGeometry,assiseRect,previewAssise,rectsOverlap,validateAssises,withAssises,type Assise,type AssiseRequest,type AssiseGeometry} from './assises-pente.ts';
 import {massifBaseSite,massifActiveSite,type MassifSession} from './massif.ts';
@@ -40,7 +40,7 @@ export function previewMassifAssise(s:MassifSession,r:AssiseRequest){
  if(!finite(r)||dist(player,r)>6)return no('Approche le chantier.');
  const f=massifBaseSite(s),list=s.assises?.decks??[],old=validateAssises(f,list);if(!old)return no('Assises invalides.');
  const p=previewAssise(f,list,r);if(!p.ok)return p;
- if(assiseBoxes(p.geometry).some(b=>chantierConflict(s,b,b.a,b.hx,b.hz))||conflictWork(s,p.geometry)||conflictPlayer(p.geometry,player))return no('Laisse libres les ouvrages et ton appui actuel.');
+ if(chantierAssiseConflict(s,p.geometry)||conflictWork(s,p.geometry)||conflictPlayer(p.geometry,player))return no('Laisse libres les ouvrages et ton appui actuel.');
  const gs=validateAssises(f,[...list,p.assise]);if(!gs)return no('Raccord invalide.');
  const cost=difference(assemblyMaterials(gs),assemblyMaterials(old));
  if(!enough(s.core.world.bag,cost))return {...no('Matériaux manquants.'),cost,geometry:p.geometry};

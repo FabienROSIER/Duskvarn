@@ -2,6 +2,10 @@
 
 ## 0.1.107 · clarifications Cité (candidat privé, non publié)
 
+**Laboratoire ancien chantier du Massif (non publié, GO moteur créatif)**
+
+- Un vrai ancien établi porté sur une bande de plancher subsistante, réparer seulement les 3 bois manquants, pas d’ancienne matière gratuite ni verrou de technique. Deux profils réellement rejoués, deux sorties, deuxième recette payée et protection LAB103, épreuve meilleur replat et établi du Rivage. [Preuves et limites](experiments/massif-ancien-chantier/VERDICT.md). Pas de revendication d’optimisation ou durée de vie ; intégration/DA/tests neutres à effectuer.
+
 **Laboratoire construction Massif (non publié, GO moteur créatif)**
 
 - Deux assises physiques à quatre pieds et raccords réels, partage des supports, atelier local qui fabrique une recette native, foyer, vraie seconde visite et garde LAB102. Comparateur zone naturelle à 9 m nettement moins coûteux : pas une obligation ni nouvelle durée de vie démontrée. [Verdict, mesures et limites](experiments/assises-pente/VERDICT.md).

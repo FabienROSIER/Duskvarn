@@ -2,7 +2,7 @@
  * no unlocked-by-visit recipe and no automatic legacy collision migration. */
 import {ancienChantierGeometry,ancienChantierSite,chantierMayUseBench,chantierMissingOverlaps,chantierOverlaps,type ChantierPhase} from './ancien-chantier-geometry.ts';
 import type {MassifSite} from './massif-terrain.ts';
-import {assiseBoxes,validateAssises,rectsOverlap} from './assises-pente.ts';
+import {assiseBoxes,validateAssises,rectsOverlap,type AssiseGeometry} from './assises-pente.ts';
 import {massifBaseSite,massifActiveSite,type MassifSession} from './massif.ts';
 import {assemble,recipes,dist} from './world.ts';
 export const CHANTIER_CAPABILITY='massif-old-yard.lab1';
@@ -16,13 +16,22 @@ export function chantierConflict(s:MassifSession,p:{x:number;z:number},a:number,
 export function withMassifChantier(s:MassifSession,f:MassifSite):MassifSite{
  const g=massifChantierGeometry(s);return g&&s.chantier?ancienChantierSite(f,g,s.chantier.phase):f;
 }
+/** No physically double uprights on adjoining edges. A future real joint must
+ * explicitly account for inherited member ownership instead of duplicating feet. */
+export function chantierAssiseConflict(s:MassifSession,newDeck:AssiseGeometry){
+ const g=massifChantierGeometry(s);if(!g)return false;
+ if(assiseBoxes(newDeck).some(box=>assiseBoxes(g.full).some(old=>rectsOverlap(box,old))))return true;
+ const previous=[...g.full.feet,...(g.full.ramp?.feet??[])];
+ return newDeck.feet.some(q=>previous.some(p=>dist(p,q)<(newDeck.assise.kind==='pierre'?.33:.22)-1e-6))||
+   !!newDeck.ramp?.feet.some(q=>previous.some(p=>dist(p,q)<.22-1e-6));
+}
 export function validateAncienChantier(s:MassifSession){
  if(!s.chantier)return true;
  if(!s.massif?.seen||Object.keys(s.chantier).length!==1||!['ruine','restaure'].includes(s.chantier.phase))return false;
  const f=massifBaseSite(s),g=ancienChantierGeometry(f);
  if(!g)return false;
  const gs=validateAssises(f,s.assises?.decks??[]);
- if(!gs||gs.some(ds=>assiseBoxes(ds).some(box=>assiseBoxes(g.full).some(old=>rectsOverlap(box,old)))))return false;
+ if(!gs||gs.some(ds=>chantierAssiseConflict(s,ds)))return false;
  const bench=s.assises?.bench,roof=s.camp?.roof,fire=s.camp?.fire;
  return !(bench&&chantierOverlaps(g,bench,bench.a,1.015,.415)||
     roof&&chantierOverlaps(g,roof,roof.a,1.85,1.34)||fire&&chantierOverlaps(g,fire,0,.48,.48));

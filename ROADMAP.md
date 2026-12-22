@@ -4,6 +4,8 @@
 
 ## Capacité d’assises en pente (laboratoire)
 
+Premier lieu libre : ancien chantier de versant qui conserve vrais supports et table, trois planches à remplacer. Économie si exploration choisie, retour et seconde fabrication prouvés, mais ancien établi au Rivage domine la recette globale. [Verdict](experiments/massif-ancien-chantier/VERDICT.md), DA/UX et test neutre à faire. Ne pas faire une clé d’île de la technique d’assises. Les concepts de [ligne rouge services physiques](https://github.com/FabienROSIER/Duskvarn/blob/dot/lab-ligne-rouge-services/docs/LIGNE-ROUGE-SERVICES-22-12.md) sont des hypothèses NO-GO tant preuve, pas un contenu intégré.
+
 Construire une parcelle réelle en pente sans terraformer, supports et raccords physiques, deux méthodes communes, vrai établi local, retour et démontage. Prototype moteur validé; variante naturelle moins coûteuse reste légitime. [Verdict et critères de réutilisation](experiments/assises-pente/VERDICT.md). Pas de revendication durée de vie ou optimisation. Future intégration : support natif par île, repères/DA/ghost, anciens carnets, test humain.
 
 ## Après la mise en ligne 0.1.106
