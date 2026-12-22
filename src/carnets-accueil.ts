@@ -9,11 +9,11 @@ type CarnetCapability='forge'|'craie'|'dent'|'cloches'|'massif'|'traineau';
 export type CarnetConflictCandidate={source:'primary'|'backup';raw:string;label:string;capabilities:CarnetCapability[]};
 export const newerCarnetMessage='Rouvre ce carnet avec une version plus récente du jeu.';
 export function readVisit(raw:string,withDent=false){return withDent?readClochesSession(raw):readPlayableClochesSession(raw);}
-export function readAdventure(raw:string,withDent=false,withMassif=false):MassifSession|null{if(withDent&&withMassif)return readMassifSession(raw);const core=readVisit(raw,withDent);return core?massifSession(core):null;}
-export function readCarnet(id:string,withCloches=false,withDent=false,withMassif=false){
+export function readAdventure(raw:string,withDent=false,withMassif=false,withCamp=false):MassifSession|null{if(withDent&&withMassif){const s=readMassifSession(raw);return s?.camp&&!withCamp?null:s;}const core=readVisit(raw,withDent);return core?massifSession(core):null;}
+export function readCarnet(id:string,withCloches=false,withDent=false,withMassif=false,withCamp=false){
   const bytes=slotBytes(localStorage,saveKey(id));
   const {raw,backup}=bytes;
-  const reader=(value:string)=>readAdventure(value,withDent,withMassif);
+  const reader=(value:string)=>readAdventure(value,withDent,withMassif,withCamp);
   const qualified=(value:string|null)=>withCloches&&value?reader(value):null;
   const current=qualified(raw),secondary=qualified(backup);
   const future=(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
@@ -54,7 +54,7 @@ export function download(raw:string,name:string){
 export type CarnetImport={id:string}|{error:string};
 export function setupCarnets(
   resume:(id:string,s:State)=>void,removed:(id:string)=>void,
-  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,withDent:()=>boolean=()=>false,withMassif:()=>boolean=()=>false
+  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,withDent:()=>boolean=()=>false,withMassif:()=>boolean=()=>false,withCamp:()=>boolean=()=>false
 ){
   const dialog=document.querySelector<HTMLDialogElement>('#carnets')!;
   const list=document.getElementById('carnet-list')!;
@@ -72,7 +72,7 @@ export function setupCarnets(
   }
   function render(text:string,full=false){
     list.replaceChildren();
-    const entries=ids.map(id=>({id,...readCarnet(id,withCloches,withDent(),withMassif())}));
+    const entries=ids.map(id=>({id,...readCarnet(id,withCloches,withDent(),withMassif(),withCamp())}));
     const hasFree=entries.some(e=>e.bytes.raw===null&&e.bytes.backup===null);
     message.textContent=full&&entries.some(e=>e.divergent)?'Aucun carnet libre. Exporte les versions à préserver ; aucun carnet divergent ne sera écrasé.':
       full&&entries.some(e=>e.future)?'Aucun carnet libre. Les carnets plus récents restent intacts.':text;
@@ -132,7 +132,7 @@ export function setupCarnets(
       const actions=document.createElement('div');
       row.append(actions);
       if(state)actions.append(button('Reprendre',()=>{
-        const latest=readCarnet(id,withCloches,withDent(),withMassif()).state;
+        const latest=readCarnet(id,withCloches,withDent(),withMassif(),withCamp()).state;
         if(!latest){render('Ce carnet a changé.');return;}
         dialog.close();
         resume(id,latest);

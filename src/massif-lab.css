@@ -7,3 +7,9 @@ body.in-game.massif-ride #tools #gather{min-width:85px}
 @media (pointer:fine) and (min-width:761px) and (max-height:450px){body.in-game.massif-field:not(.massif-ride) .messages{bottom:calc(var(--edge-bottom) + 77px)}}
 #massif-load-status{font-size:.77rem;line-height:1.2;color:#38514d;margin:6px 0}
 #massif-load-retry{min-height:44px;font-size:.81rem}
+#massif-camp-panel:not([hidden]){position:absolute;z-index:11;bottom:calc(var(--edge-bottom) + 108px);left:8px;width:min(284px,calc(100vw - 20px));padding:8px;border:1px solid #dab16c;background:#132834f5;color:#f5e3bf;box-shadow:0 2px 6px #091c2788;border-radius:4px;font-size:.82rem;line-height:1.2}
+#massif-camp-panel .camp-row{display:flex;gap:4px;align-items:center;justify-content:space-between}
+#massif-camp-panel button{flex:1;min-height:44px;padding:3px 6px;font-size:.82rem;line-height:1.1}#massif-camp-panel button[aria-pressed=true]{background:#e8bc78;color:#162c38}#massif-camp-panel #camp-close{flex:0 0 42px;min-width:42px;font-size:1.2rem}#massif-camp-panel p{margin:5px 0}#camp-placement{min-height:2.4em}#massif-camp-panel[data-preview=valide] #camp-placement{color:#c6ebbc}
+body.massif-camp-open #hint{visibility:hidden}body.massif-camp-open #tools #attack{display:none}
+@media (min-width:630px){#massif-camp-panel:not([hidden]){width:218px;bottom:calc(var(--edge-bottom) + 85px);left:10px}}
+@media (max-width:400px){#massif-camp-panel:not([hidden]){bottom:calc(var(--edge-bottom) + 103px);width:calc(100vw - 16px);}}

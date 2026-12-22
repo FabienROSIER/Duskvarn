@@ -1,3 +1,4 @@
+import {makeMassifCampView,type MassifCampPreview} from './massif-camp-visual.ts';
 import {massifAssetState,type AssetGateState} from './massif-da-gate.ts';
 import {massifIsland} from './massif-terrain.ts';
 import {dentIsland} from './dent-terrain.ts';
@@ -2299,6 +2300,15 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   let massifRender:{key:string;visual:ReturnType<typeof makeMassifStage>;height:(x:number,z:number)=>number;restoreSea:()=>void;preview:T.Group;points:T.Mesh[];arrow:T.ArrowHelper;settled:boolean}|undefined;
   let massifProbe:ReturnType<typeof makeMassifStage>|undefined,massifPreflight:'idle'|AssetGateState='idle',massifPreflightPromise:Promise<boolean>|undefined;
+  // Camp GLBs have independent readiness: no camp slot is opened on fallback.
+  let campVisual:ReturnType<typeof makeMassifCampView>|undefined,campState:'idle'|AssetGateState='idle',campPending:Promise<boolean>|undefined;
+  function campAssetStatus(){return campState;}
+  function campRenderable(){return !dead&&!gl.isContextLost()&&campState==='ready';}
+  function prepareCampAssets(retry=false):Promise<boolean>{
+    if(dead)return Promise.resolve(false);if(!retry&&campState==='ready')return Promise.resolve(true);if(!retry&&campState==='loading'&&campPending)return campPending;
+    campVisual?.dispose();const view=makeMassifCampView();campVisual=view;campState='loading';
+    campPending=view.ready.then(()=>{if(dead||campVisual!==view)return false;const {roof,fire}=view.status();campState=roof==='blender'&&fire==='blender'?'ready':'missing';if(campState==='missing'){view.dispose();campVisual=undefined;}return campState==='ready';}).catch(()=>{if(campVisual===view){view.dispose();campVisual=undefined;campState='missing';}return false;});return campPending;
+  }
   function massifAssetStatus(){return massifPreflight;}
   function prepareMassifAssets(retry=false):Promise<boolean>{
     if(dead)return Promise.resolve(false);if(!retry&&massifPreflight==='ready')return Promise.resolve(true);if(!retry&&massifPreflight==='loading'&&massifPreflightPromise)return massifPreflightPromise;
@@ -2307,8 +2317,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function massifRenderable(){return !dead&&!gl.isContextLost()&&massifPreflight==='ready';}
   function massifSceneState(){return massifRender?massifAssetState(massifRender.visual.status(),massifRender.settled):'loading';}
-  function clearMassif(){if(!massifRender)return;massifRender.visual.dispose();massifRender.restoreSea();massifRender.preview.removeFromParent();for(const point of massifRender.points){point.geometry.dispose();(point.material as T.Material).dispose();}massifRender.arrow.dispose();massifRender=undefined;entity.model.visible=true;seaMat.uniforms.uMassifEnabled.value=0;seaMat.uniforms.uDentEnabled.value=0;delete canvas.dataset.massifModele;delete canvas.dataset.massifRider;delete canvas.dataset.gesteMassif;delete canvas.dataset.massifPrepare;delete canvas.dataset.massifTiles;delete canvas.dataset.massifLandmarks;delete canvas.dataset.massifDentLandmarks;delete canvas.dataset.massifScene;delete canvas.dataset.massifMarkerScreen;delete canvas.dataset.massifPlayerScreen;}
-  function drawMassif(wrapper:MassifSession,dt:number,pose:MotionPose,options:{braking?:boolean;prepareHeading?:number}={}){
+  function clearMassif(){campVisual?.sync(null);campVisual?.group.removeFromParent();delete canvas.dataset.massifCampModels;delete canvas.dataset.massifCampPreview;delete canvas.dataset.massifCampFire;delete canvas.dataset.massifCampRoof;delete canvas.dataset.massifCampVeil;delete canvas.dataset.massifCampPoint; if(!massifRender)return;massifRender.visual.dispose();massifRender.restoreSea();massifRender.preview.removeFromParent();for(const point of massifRender.points){point.geometry.dispose();(point.material as T.Material).dispose();}massifRender.arrow.dispose();massifRender=undefined;entity.model.visible=true;seaMat.uniforms.uMassifEnabled.value=0;seaMat.uniforms.uDentEnabled.value=0;delete canvas.dataset.massifModele;delete canvas.dataset.massifRider;delete canvas.dataset.gesteMassif;delete canvas.dataset.massifPrepare;delete canvas.dataset.massifTiles;delete canvas.dataset.massifLandmarks;delete canvas.dataset.massifDentLandmarks;delete canvas.dataset.massifScene;delete canvas.dataset.massifMarkerScreen;delete canvas.dataset.massifPlayerScreen;}
+  function drawMassif(wrapper:MassifSession,dt:number,pose:MotionPose,options:{braking?:boolean;prepareHeading?:number;campPreview?:MassifCampPreview|null;campAim?:boolean}={}){
     const v=presentationMassif(wrapper);if(!v||!massifRenderable())return;const s=wrapper.core.world;
     clearDent();cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;
     if(stateSeed!==s.seed)loadLand(s);if(!canotAttempted)preloadCanot();
@@ -2318,6 +2328,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const statusNow=m.visual.status(),readiness=massifSceneState();canvas.dataset.massifScene=readiness;canvas.dataset.massifLandmarks=statusNow.landmarks.refuge+'/'+statusNow.landmarks.marker;canvas.dataset.massifDentLandmarks=statusNow.dentLandmarks.refuge+'/'+statusNow.dentLandmarks.marker;if(readiness!=='ready'){m.visual.group.visible=false;m.preview.visible=false;return;}
     dt=clamp(Number.isFinite(dt)?dt:0,0,.08);elapsed+=dt;
     m.visual.sync(wrapper,{elapsed,dt,reduced,reach:Math.max(28,Math.hypot(lens.right,lens.top/.707)+10)});const status=m.visual.status();canvas.dataset.massifModele=status.sled;canvas.dataset.massifRider=status.rider;canvas.dataset.massifTiles=String(m.visual.stats().tiles);
+    if(campRenderable()&&campVisual){if(campVisual.group.parent!==stage)stage.add(campVisual.group);campVisual.sync(wrapper,options.campPreview??null,!!options.campAim);const stat=campVisual.status();canvas.dataset.massifCampModels=stat.roof+'/'+stat.fire;canvas.dataset.massifCampPreview=options.campPreview?.kind??'';canvas.dataset.massifCampFire=campVisual.group.getObjectByName('massif-camp-flame')?.visible?'allume':'eteint';canvas.dataset.massifCampRoof=campVisual.group.getObjectByName('massif-camp-roof')?.visible?'visible':'absent';const cloth=campVisual.group.getObjectByName('massif-camp-roof-cloth') as T.Mesh|undefined;canvas.dataset.massifCampVeil=cloth&&!Array.isArray(cloth.material)&&cloth.material.transparent?'voile':'opaque';canvas.dataset.massifCampPoint=options.campPreview?JSON.stringify({x:options.campPreview.geometry.x,z:options.campPreview.geometry.z}):'';}
     const a=options.prepareHeading,p=a===undefined?null:previewMassifMount(wrapper,a);m.preview.visible=!!p;
     if(p&&a!==undefined){const pairs=[[-.45,-.32],[-.45,.32],[.45,-.32],[.45,.32]];pairs.forEach(([l,c],i)=>{const q=skidPoint(v.player,a,l,c),point=m.points[i];point.position.set(q.x,v.site.height(q)+.025,q.z);(point.material as T.MeshBasicMaterial).color.setHex(v.site.standable(q)?0x9fe5a9:0xef7766);});m.arrow.position.set(v.player.x,v.height(v.player.x,v.player.z)+.48,v.player.z);m.arrow.setDirection(new T.Vector3(Math.sin(a),0,Math.cos(a)));m.arrow.setColor(new T.Color(p.ok?0x9fe5a9:0xefb466));canvas.dataset.massifPrepare=p.ok?'pret':'refuse';}else delete canvas.dataset.massifPrepare;
     // Small visual look-ahead toward the real land point at a nearby mouillage only. No change to pose, action range or helm.
@@ -2488,7 +2499,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawDent,dentRenderable,clearDent,drawMassif,massifRenderable,clearMassif,prepareMassifAssets,massifAssetStatus,massifSceneState,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,setChalk,setFerrures,
+    draw,drawCloches,drawDent,dentRenderable,clearDent,drawMassif,massifRenderable,clearMassif,prepareMassifAssets,massifAssetStatus,massifSceneState,prepareCampAssets,campAssetStatus,campRenderable,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,setChalk,setFerrures,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
@@ -2513,7 +2524,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       cableBasketAsset?.dispose();
       vestigesAsset?.dispose();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
-      massifProbe?.dispose();massifProbe=undefined;clearMassif();clearDent();cleanCloches();disposeTree(stage);
+      massifProbe?.dispose();massifProbe=undefined;clearMassif();campVisual?.dispose();campVisual=undefined;clearDent();cleanCloches();disposeTree(stage);
       quayModel?.dispose();
       if(canotModel){
         for(const part of Object.values(canotModel.parts))shared.delete(part.geometry);

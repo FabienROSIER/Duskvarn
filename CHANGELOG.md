@@ -17,6 +17,8 @@
 
 - Deux profils de relief, parcours marin, traîneau alpin payé et glisse avec reprise protégée. Les modèles Blender (refuges, balises, traîneau et assise) vérifié avant accès. Préflight et stage réellement chargés ; échec laisse copies intactes et possibilité de réessai/retour. Correctif de cadrage local des balises 320 portrait et 844 paysage, quai et canot : 4 projections lisibles hors interface. [Recette privée](docs/QA-MASSIF-APP-REPRISE.md). Aucun camp greffé à ce jalon, aucun testeur neutre ni déploiement.
 
+- Camp alpin facultatif : abri et foyer réellement payés, thermiques natives et preview de couverture sous pluie, démontage, ancien secours protégé ; raccord LAB101 sans déploiement. [Recette camp (en cours)](docs/QA-MASSIF-CAMP-APP-REPRISE.md).
+
 ## 0.1.106 · Arpenteurs et Fours des Cloches (publié le 22 décembre 2026)
 
 - Retours joueur du 22/12 : surfaces de bois corrigées sans changer la marche, pontons actifs mieux repérés par une vraie lanterne, tours côtiers du Rivage et du Goulet ouverts. Indices locaux distinguant essai et fixation définitive et effet réel de la digue/claie. [Recette et limites](docs/RETOURS-FABIEN-22-12.md). 576 tests moteur, build ; 68 voisins puis 31 parcours de cumul verts, et 17 scénarios ciblés RC couverts (16/17 puis reprise 4/4 après espacement des gestes émulés, même produit). Navigation réelle et reprise validées ; GitHub et mise en ligne validés sur l’arbre exact : production #199, 576/576 moteur, 442/442 Chromium, 58/58 fichiers Pages attestés (`7e1c24de`).
