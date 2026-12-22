@@ -439,3 +439,5 @@ La [synthèse longévité](docs/LONGEVITE-22-12.md) distingue les preuves techni
 Tranche moteur reconstruite sur .107, sans rétablir les fichiers disparus ni activer la Dent dans l'ancien rendu. Les vrais trajets 42/233 et le contrat v10 reconstruction sont documentés dans [Reconstruction Dent/Massif](docs/RECOVERY-DENT-MASSIF-22-12.md). Le rendu/UX réel, puis faune et nouvelles îles variées, doivent suivre par étapes avec sauvegarde distante et validation complète. Les anciennes preuves Massif restent des références de conception, pas une annonce de contenu rétabli.
 
 > Reconstruction après incident : Massif natif (deux reliefs et traîneau payant, LAB101 strict) vérifié en banc moteur, non publié. À poursuivre avec interface réelle, carte, abris/camp et preuve joueur neutre. Voir `docs/QA-MASSIF-RECONSTRUIT.md` ; ne pas assimiler aux anciens fichiers perdus ni à des heures de campagne ajoutées.
+
+> Camp avancé : tranche native isolée prouvant la halte personnalisée et le retour, sans obligation de construire. Pas de qualification UI, ni durée de vie chiffrée. Voir `docs/QA-MASSIF-CAMP-RECONSTRUIT.md`.

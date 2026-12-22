@@ -501,3 +501,6 @@
 
 ### Laboratoire de reconstruction — Massif natif (non publié)
 - Deux reliefs alpins indépendants de la Dent, profil explicite, vraie navigation aller-retour, traîneau payé, glisse/freinage naturels, abris et froid local. Huit parcours reconstitués 100 PV, deux familles, huit carnets réels protégés par LAB101 (pas ancien LAB100). Pas encore d'interface ni de rendu raccordés, voir `docs/QA-MASSIF-RECONSTRUIT.md`.
+
+### Laboratoire séparé — camp alpin reconstruit (non publié)
+- Toile à quatre appuis, foyer payé, construction libre et démontage exact, chaleur locale et collision réelle, garde LAB101 `massif-camp.rebuild1`, deux visites et deux vraies descentes avec détour vérifiées. Raccord APP/rendu et garde manager encore à faire, voir `docs/QA-MASSIF-CAMP-RECONSTRUIT.md`.

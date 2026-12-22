@@ -114,3 +114,7 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 ### Reconstruction Massif — branche privée, non publiée
 - [x] Terrain natif et deux familles, vrai accès depuis Dent et retour, achat et glisse/impact/arrêt, reprise LAB101, huit parcours réels jour/pluie et huit carnets reproductibles.
 - [ ] Raccord APP + rendu (capacité réelle, contexte perdu, save manager et carte), vrais tests tactile/clavier et prise en main indépendante. Camp et raison durable de revenir en tranche distincte. Aucune promotion main avant validation.
+
+### Camp alpin (reconstruction séparée, non publiée)
+- [x] Coût réel, géométrie/supports, collisions marche/luge, pluie/feu/toile et démontage unique, deux revisites réelles et preuves sauvegarde.
+- [ ] Rendu fidèle, aperçu physique/texte couvert-exposé/réduction mouvement, garde primaire/secours et import, testeur libre sans indice. N'intégrer qu'après Massif jouable validé, conserver abris gratuits.
