@@ -1,0 +1,23 @@
+[
+  {
+    seed: 42,
+    profile: 'legacy',
+    center: { x: 122, z: -236 },
+    base: 19.704723412302293,
+    nodes: [ [Object], [Object], [Object], [Object], [Object] ]
+  },
+  {
+    seed: 317,
+    profile: 'bifurque',
+    center: { x: 124, z: -234 },
+    base: 15.988726408646977,
+    nodes: [ [Object], [Object], [Object], [Object], [Object] ]
+  },
+  {
+    seed: 233,
+    profile: 'legacy',
+    center: { x: 126, z: -236 },
+    base: 19.704723412302293,
+    nodes: [ [Object], [Object], [Object], [Object], [Object] ]
+  }
+]
