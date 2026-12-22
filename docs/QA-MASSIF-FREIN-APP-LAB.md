@@ -10,3 +10,21 @@ Base chantier final `f9e7845f` arbre a4b39a78, moteur scellé `f8b235c7` arbre67
 ## Host DA et CPU
 
 DA finale `20a26e097afe6969a5158836209f08b1a2fab417`, arbre c861fd2b, planche préalable `93d54bcf`. Asset original `art/massif-frein/FreinMassif.glb` SHA256 `355b1d1b23f8f9a5b2f4410c53dd061ebd2ec0215853c99f18c0a03ba103b0b9` + .blend/atlas/planche/studio intégrés exactement. 4 RED→GREEN CPU nouveaux : deux vraies méthodes GLB, quatre coins engagés alignés sur le contact du vrai pas (pas la pose extrapolée), attaches sur vraie racine luge, liens entre ancrages réels, repli strict et rendu porté, reprise sans déploiement, absence modèle fail-closed, deadline12s/retry URL anchorAttempt distincte et libération des 4 géométries tardives ; terrain/forces/collision inchangés hors moteur qualifié. Pas de fallback final ni faux contact. Host dessine seulement le modèle réel équipé quand vraie luge prête, garde v104 indépendante et pause sur perte du contexte. 728/728 natifs cumul, build vert. E2E inventoriés (7 frein +2 voisins ordinaire) et non joués à ce checkpoint ; observations native de course réelle depuis trajectoire mid42 650 pas frein ordinaire, course dépassée 4 pas ; pente trop forte vraie arrivée317/fer. Pas de claim téléphone physique ou gameplay humain.
+
+## Chromium réel et scellement laboratoire
+
+Chromium headless cloud, 1 worker et port isolé, sans injection de mouvement/état hormis chargement des carnets natifs. Première recette : 7/9 verts (bois et fer achetés au vrai établi, coût exact, retrait unique avec remboursement, export/reprise octet pour octet ; pente vraie 317 trop forte, contact absent quand course dépassée ; transport retenu au-delà de 12s et retry URL distinct, protections v104 principale/secours et v101 ; 2 voisins frein ordinaire et sortie libre). Les deux tests conduite ont isolé un HUD non actualisé immédiatement à la reprise puis un bbox joystick absent au clavier. HUD reprise synchronisé uniquement si opt-in frein ; harness clavier corrigé sans modifier les commandes.
+
+Deuxième recette : clavier 844×390 verte intégralement, 320×480 vrai contact de quatre patins mais harness de relâchement CDP erroné. Diagnostic indépendant sous Chromium sur deux contrôles capturant les pointeurs : touchEnd([id1]) termine **id1** (pointerup et lostpointercapture ; id2 reste), touchEnd([id2]) termine **id2** (id1 reste). Aucune correction produit pour ce point. Troisième recette, scénario 320×480 : 1/1 vert (25,3s total) avec fin effective de id2, frein bas id1 toujours abaissé, aria-pressed false, repli et zéro point de contact après un pas ; retour en maintien, Pause + touchCancel, reload depuis sauvegarde exacte et reprise sans contact ni griffe bloquée. En 844×390 le même parcours vérifie X + flèche bas, relâche, pause/reload. La découpe 7+1+1/9 est explicite : pas de cohorte finale 9/9 unique, les sept premiers passés avant le petit correctif HUD reprise. Aucune physique ni collision changée par APP.
+
+Les captures suivantes proviennent des vrais parcours (JPEG de captures intégrales, sans recomposition) ; aucun agrandissement du modèle/de sa silhouette à l’écran, aucun repère de trajet ajouté :
+
+- [320 repli](proofs/frein-app/320-repli.jpg), [320 contact](proofs/frein-app/320-contact.jpg), [320 doigt relâché, frein encore tenu](proofs/frein-app/320-relache.jpg).
+- [844 repli](proofs/frein-app/844-repli.jpg), [844 contact fer](proofs/frein-app/844-contact.jpg), [844 relâché](proofs/frein-app/844-relache.jpg).
+- [Pente trop forte](proofs/frein-app/raide.jpg), [course dépassée](proofs/frein-app/sans-contact.jpg), [recette bois](proofs/frein-app/recette-bois.jpg), [recette fer](proofs/frein-app/recette-fer.jpg), [délai](proofs/frein-app/deadline.jpg).
+
+La silhouette de la griffe est petite à cette échelle ; l'état et la cause sont lisibles dans le bouton/HUD sans zoom forcé. Pas de test humain neutre ni téléphone physique, pas de déploiement. Motifs de découverte et d'une seconde sortie encore à démontrer.
+
+Limite du voisin ancien : son helper brakeAndTap finit id1 puis le dernier doigt ; il ne constitue donc pas une preuve de levée isolée d’Agir en conservant la pression du frein. Le cas Griffe ci-dessus, corrigé et vérifié, constitue bien cette preuve pour la griffe seule.
+
+Recette native finale après le correctif HUD : 728/728, build TypeScript/Vite vert.

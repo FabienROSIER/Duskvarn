@@ -311,7 +311,7 @@ function pause(){
   watching=null;
   closeSurvey();cancelMassifPrepare();cancelCamp();menu.hidden=!menu.hidden;lockControls();
   if(!menu.hidden){save();if(chantierRequested)modelStatus();$('resume').focus();}
-  else $('pause').focus();
+  else {if(anchorRequested)hud();$('pause').focus();}
 }
 function trapDialog(el:HTMLElement){
   el.addEventListener('keydown',e=>{

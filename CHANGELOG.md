@@ -1,5 +1,9 @@
 # Historique
 
+### Laboratoire Massif LAB104 · griffe bois / fer (non déployé)
+
+- Griffe facultative, deux vraies recettes à l’établi, geste explicite avec frein bas, contact moteur visible par vrai GLB Blender, pente trop forte lisible, aucun changement de frein ordinaire. Garde des carnets v104, deadline/retry indépendant et reprise repliée. 728 natifs + 9 scénarios Chromium ciblés verts au fil de trois recettes (320×480 et 844×390), [preuves et limites](docs/QA-MASSIF-FREIN-APP-LAB.md). Pas de QA humaine ni téléphone physique.
+
 ## 0.1.107 · clarifications Cité (candidat privé, non publié)
 
 - Avant déliaison, un appui visible mais inactif explique que le caisson est encore lié au treuil. Agir reste grisé ; aucune portée, action, ressource ou condition de progression ne change.
