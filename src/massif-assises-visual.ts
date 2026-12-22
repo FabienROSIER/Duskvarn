@@ -32,3 +32,6 @@ export function makeMassifAssisesView(assetUrl:string|null=ASSET,benchUrl:string
  void Promise.all([loadAssises(),loadBench()]).then(()=>{clearTimeout(timer);if(!dead&&!expired)sync(last,lastPreview);finish();});
  return {group,ready,status:()=>({assises:as,bench:bs}),sync,dispose(){if(dead)return;dead=true;clearTimeout(timer);finish();clear(real,realRamp);clear(ghost,ghostRamp);if(source)releaseStaticModel(source);bench?.dispose();previewMat.dispose();group.removeFromParent();group.clear();last=null;lastPreview=null;}};
 }
+
+// Shared exact asset validation and placement for inherited worksite; original assises unchanged.
+export {units as selectAssisesUnits,part as cloneAssisesUnit,rampMesh as fitAssisesRamp};
