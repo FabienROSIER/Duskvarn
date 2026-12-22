@@ -38,6 +38,10 @@ Le critère pour enrichir ce parcours n’est pas « une mission de plus » : un
 
 Au Goulet, en situation de froid sous la pluie ou la nuit, l’indication secondaire peut pointer vers une halte déjà bâtie à moins de 28 m. Elle désigne un point libre sous un toit qui protège aussi un foyer. Ce n’est ni un calcul de route autour des obstacles ni une auto-navigation. Une fois déclenchée, elle reste au début du réchauffement, puis s’efface sous le toit près du foyer ou lorsque la chaleur remonte à 60. Le cap du câble ou du canot reprend la main ; le but de l’expédition affiché en haut ne change pas.
 
+## Construction en pente (orientation laboratoire)
+
+Une fondation modulaire crée une surface réellement marchable, avec appuis courts/contreventements mesurés et raccord libre. Les ressources et pieds partagés sont calculés, les œuvres dessus bloquent un démontage dangereux. Construction libre, moins coûteuse ailleurs si une zone plate convient. Prouver l’usage d’atelier, le retour et la protection des carnets, sans transformer la technique en clé ou quête. [Preuves et limites](../experiments/assises-pente/VERDICT.md).
+
 ## Charte DA de l'agent dédié
 Calcaire miel #D5AF73, pin #456B51, schiste #465461, eau profonde #225666, grève immergée #73A89D, coquille/neige #E9E5CF ombre #91A5AA, nuit #27364F, joueur #E4A64A, menace #E67965. Roche/bois/laine mats. Joueur cape safran triangulaire + grosse sacoche ronde asymétrique ; pin Y à deux houppiers inclinés ; Fend-Sel arche basse sur pattes coudées + carapace fendue. Iso orthographique, joueur >=26px CSS ; cibles tactiles >=48px, proche houppier masquant retiré. Eau opaque gradient côtier, ondes lentes et liseré irrégulier plutôt que coûteuses réflexions, soleil/feu sans ombre ponctuelle, instanciation décor. Objectifs non attestés mobile <=70 draw calls/90k triangles, DPR <=1,25, pas de shadow map, p95 <=33,3ms, PC <=120/200k p95 <=16,7ms et une ombre 1024². Prévoir vraies captures trois heures (midi, crépuscule, nuit/ennemi) × 320×568 / 844×390, et impacts mesurés sans prétention au smartphone physique.
 

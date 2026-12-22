@@ -34,3 +34,31 @@ test('recouvrement, eau, obstacle, poteaux trop longs et rampe flottante refusé
  assert.ok(second.ok);assert.ok(second.geometry.cost.bois>first.geometry.cost.bois-first.geometry.ramp!.cost.bois);
  assert.equal(m.validateAssises(f,[{...second.assise,top:second.assise.top+1,entry:undefined}]),null);
 });
+test('assemblage partage réellement les deux pieds de la jonction et la face contreventée, prix calculé sur l’union',async()=>{
+ const m=await api(),a1=m.previewAssise(f,[],{...p(-1.1,0),a,kind:'bois',entry:'north'});assert.ok(a1.ok);
+ const a2=m.previewAssise(f,[a1.assise],{...p(1.1,0),a,kind:'bois',join:a1.assise.id});assert.ok(a2.ok);
+ assert.equal(typeof m.assemblyMaterials,'function','facture de supports communs absente');
+ const both=m.validateAssises(f,[a1.assise,a2.assise])!;
+ const total=m.assemblyMaterials(both),separate=m.assemblyMaterials([both[0]]),other=m.assemblyMaterials([both[1]]);
+ const shared=both[0].feet.filter(x=>both[1].feet.some(y=>Math.hypot(x.x-y.x,x.z-y.z)<1e-6&&Math.abs(x.y-y.y)<1e-6));
+ assert.equal(shared.length,2);
+ assert.ok(total.bois<separate.bois+other.bois);
+ assert.ok(total.pierre<separate.pierre+other.pierre);
+ assert.deepEqual(m.assemblyMaterials([...both].reverse()),total);
+});
+import {premierAccostage} from './defile-fixture.ts';
+import {marcher} from './premiere-nuit-fixture.ts';
+import {constructionGround,canPlace,dist,serialize} from '../src/world.ts';
+for(const [seed,dx,dz] of [[42,4,5],[317,6,4]])test('préflight géométrie générique sur vrai terrain Goulet (pas un raccord moteur) '+seed,async()=>{
+ const m=await api(),w=premierAccostage(seed),q={x:w.player.x+dx,z:w.player.z+dz};
+ // Host de géométrie seul, sur relief natif et roches connues; aucune marche ni construction de la version historique redirigée.
+ const height=(p:{x:number;z:number})=>constructionGround(w,p.x,p.z);
+ const standable=(p:{x:number;z:number})=>[[0,0],[.29,0],[-.29,0],[0,.29],[0,-.29]].every(([x,z])=>height({x:p.x+x,z:p.z+z})>=.35)&&
+  !w.shoal.nodes.some(n=>n.left>0&&n.max>=5&&dist(n,p)<(n.kind==='pierre'?1.15:.64)+.29);
+ const terrain={height,standable,walkable:(a:{x:number;z:number},b:{x:number;z:number})=>standable(b)&&Math.abs(height(b)-height(a))<=.18,dock:w.chart.docks.shoal};
+ marcher(w,q,2);
+ assert.equal(canPlace(w,'etabli',q,Math.PI/4).why,'Terrain trop incliné');
+ const before=serialize(w),g=m.previewAssise(terrain,[],{...q,a:Math.PI/4,kind:'bois'});
+ assert.ok(g.ok,JSON.stringify(g));assert.ok(g.geometry.feet.every(x=>x.y===height(x)));
+ assert.equal(serialize(w),before); // aucun ouvrage ni save altéré dans le vrai Goulet.
+});

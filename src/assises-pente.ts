@@ -88,14 +88,36 @@ export function assiseGeometry(f:Terrain,d:Assise){
  const box=boxOf(d),ground=floorMax(f,box);
  if(ground===null||d.top<ground+DECK_DEPTH+.035-EPS)return no('Sol sec, libre et plancher au-dessus du terrain requis.');
  const bottom=d.top-DECK_DEPTH,max=d.kind==='bois'?2.8:1.05;
- const feet=[[-.90,-.65],[-.90,.65],[.90,-.65],[.90,.65]].map(([u,v])=>foot(f,pos(d,u,v),bottom,d.kind,max));
+ const feet=[[-ASSISE_X,-ASSISE_Z],[-ASSISE_X,ASSISE_Z],[ASSISE_X,-ASSISE_Z],[ASSISE_X,ASSISE_Z]].map(([u,v])=>foot(f,pos(d,u,v),bottom,d.kind,max));
  if(feet.some(q=>!q))return no('Quatre appuis stables dans la course des supports requis.');
- const fs=feet as Foot[],braces=d.kind==='bois'?bracesFor(fs,bottom):[],lengths=fs.reduce((s,q)=>s+q.length,0),diags=braces.reduce((s,q)=>s+q.length,0);
- const frameCost=d.kind==='bois'?bag(5+Math.ceil(lengths/1.6)+Math.ceil(diags/3.2),4,1+Math.ceil(braces.length/4))
-  :bag(5,4+Math.ceil(lengths/.25),1);
+ const fs=feet as Foot[],braces=d.kind==='bois'?bracesFor(fs,bottom):[];
  const ramp=rampGeometry(f,d);
  if(d.entry&&!ramp)return no('Raccord de marche non porté ou seuil trop haut.');
- return {ok:true as const,geometry:{assise:d,box,feet:fs,braces,...(ramp?{ramp}:{}),cost:ramp?sum(frameCost,ramp.cost):frameCost} satisfies AssiseGeometry};
+ const geometry:AssiseGeometry={assise:d,box,feet:fs,braces,...(ramp?{ramp}:{}),cost:bag(0,0,0)};
+ geometry.cost=assemblyMaterials([geometry]);
+ return {ok:true as const,geometry};
+}
+const pointKey=(p:V)=>[p.x,p.z,p.y].map(v=>Math.round(v*1e5)).join(':');
+/** Union réelle des deux poteaux de la face adjacente, et des mêmes diagonales.
+ * Coût par différence d'assemblage : retirer un module laisse ses pieds partagés aux voisins.
+ * Le coût du bois est dimensionné sur sections/longueurs abstraites du jeu (pas kg).
+ */
+export function assemblyMaterials(gs:AssiseGeometry[]):Bag{
+ let total=bag(5*gs.length,0,0);
+ for(const kind of ['bois','pierre'] as const){
+  const group=gs.filter(g=>g.assise.kind===kind);
+  if(!group.length)continue;
+  const feet=new Map<string,Foot>(),braces=new Map<string,Brace>();
+  for(const g of group){
+   for(const p of g.feet)feet.set(pointKey(p),p);
+   for(const b of g.braces)braces.set([pointKey(b.from),pointKey(b.to)].sort().join('|'),b);
+  }
+  const lengths=[...feet.values()].reduce((s,p)=>s+p.length,0),diags=[...braces.values()].reduce((s,b)=>s+b.length,0);
+  total=sum(total,kind==='bois'?bag(Math.ceil(lengths/2.2)+Math.ceil(diags/4),Math.ceil(feet.size/2),Math.ceil(group.length/2)+Math.ceil(braces.size/4))
+    :bag(0,Math.ceil(feet.size/2)+Math.ceil(lengths/.25),Math.ceil(group.length/2)));
+ }
+ for(const g of gs)if(g.ramp)total=sum(total,g.ramp.cost);
+ return total;
 }
 export function assiseBoxes(g:AssiseGeometry){return [g.box,...(g.ramp?[g.ramp.box]:[])];}
 function surfaceAt(gs:AssiseGeometry[],q:P):number|null{
@@ -149,6 +171,8 @@ export function validateAssises(f:Terrain,ds:Assise[]):AssiseGeometry[]|null{
  for(const d of ds){
   const g=assiseGeometry(f,d);if(!g.ok)return null;
   if(gs.some(h=>assiseBoxes(h).some(a=>assiseBoxes(g.geometry).some(b=>rectsOverlap(a,b)))))return null;
+  if(gs.some(h=>h.feet.some(a=>g.geometry.feet.some(b=>dist(a,b)<.22-EPS&&
+   (h.assise.kind!==d.kind||Math.abs(h.assise.top-d.top)>EPS||dist(a,b)>EPS)))))return null;
   gs.push(g.geometry);
  }
  return accessible(f,gs)?gs:null;

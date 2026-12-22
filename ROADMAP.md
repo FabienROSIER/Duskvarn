@@ -2,6 +2,10 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Capacité d’assises en pente (laboratoire)
+
+Construire une parcelle réelle en pente sans terraformer, supports et raccords physiques, deux méthodes communes, vrai établi local, retour et démontage. Prototype moteur validé; variante naturelle moins coûteuse reste légitime. [Verdict et critères de réutilisation](experiments/assises-pente/VERDICT.md). Pas de revendication durée de vie ou optimisation. Future intégration : support natif par île, repères/DA/ghost, anciens carnets, test humain.
+
 ## Après la mise en ligne 0.1.106
 
 La 0.1.106 est publiée le 22/12 (`7e1c24de`, 576/576 moteur, 442/442 Chromium, 58/58 fichiers publics attestés) : arpentage, Fours, sabots et correctifs de navigation/ressources. Développement Dent Blanche et terrasses suspendues en laboratoire séparé : le moteur de terrain et les primitives d’appuis sont étudiés, aucun de ces prototypes n’est intégré à la 0.1.106 ni au candidat 0.1.107.

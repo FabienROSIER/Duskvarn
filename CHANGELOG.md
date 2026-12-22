@@ -2,6 +2,10 @@
 
 ## 0.1.107 · clarifications Cité (candidat privé, non publié)
 
+**Laboratoire construction Massif (non publié, GO moteur créatif)**
+
+- Deux assises physiques à quatre pieds et raccords réels, partage des supports, atelier local qui fabrique une recette native, foyer, vraie seconde visite et garde LAB102. Comparateur zone naturelle à 9 m nettement moins coûteux : pas une obligation ni nouvelle durée de vie démontrée. [Verdict, mesures et limites](experiments/assises-pente/VERDICT.md).
+
 - Avant déliaison, un appui visible mais inactif explique que le caisson est encore lié au treuil. Agir reste grisé ; aucune portée, action, ressource ou condition de progression ne change.
 - Après déliaison, l'aide situe le muret bas au bout du même quai que l'anneau, sans révéler le choix. Un nouvel essai neutre en 844×390 émulé, même carnet B233 que l'échec précédent, réussit les deux appuis et construit puis sème après fixation.
 - La confirmation définitive conserve ses conséquences ; le titre et la notification distinguent désormais « Ouvrage de la Cité achevé » de la fin de partie. Le jeu reste libre, la véritable ligne rouge multi-îles reste à concevoir.
