@@ -65,5 +65,7 @@ Suivre les [parcours de validation du lot complet](docs/VALIDATION-AVANT-PUBLICA
 - [ ] Comparer les deux bénéfices en jeu ; ne pas les confondre avec la durée brute, les statistiques cumulées ou le nombre de décors.
 
 - [x] En branche : Fours des Cloches, vrais gestes, coûts, modèles Blender, pose sur appuis réels et démontage ; 541 moteur et 6 Chromium ciblés réussis. Protection et copie explicite des deux carnets divergents dans les deux ordres. [Preuves](docs/QA-FOURS.md).
-- [ ] Seconde visite neutre depuis le carnet v8 réellement joué : aucun accostage après 6 min 34, chaleur 18. Le choix de cap est validé techniquement en branche ; rejouer la sortie comparative et vérifier la côte rendue au retour avant d’évaluer la découverte de la forge.
+- [ ] Seconde visite neutre depuis le carnet v8 réellement joué : aucun accostage après 6 min 34, chaleur 18. Sortie comparative réussie : vrai accostage en 2 min 55 et choix spontané de fabriquer puis restaurer l’abri (5 min 23). Côte Goulet invisible depuis la reprise corrigée : RED 2/2 puis 12 Chromium verts dans le lot isolé, sans altérer la pose. Inventaire excursion corrigé RED 2/2, GREEN 2/2 (0→1→0 et parcours forge complets) ; vérifier régression cumulée.
 - [ ] Recette des voisins et validation GitHub du prochain lot cohérent avant mise en ligne.
+
+- [ ] 0.1.106 candidate : recette complète CI et validation publication ; 0.1.105 reste la version publique.

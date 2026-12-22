@@ -153,3 +153,13 @@ test('la progression comparable reste reprenable avec le bon secours et ne crée
   try{const found=readCarnet('1',true);assert.equal(found.divergent,false);assert.equal(found.future,false);assert.equal(found.selectedRaw,newer);assert.ok(found.session?.arpentage&&found.session.ferrage);assert.deepEqual(found.candidates,[]);assert.equal(found.canRotate(raw),raw===newer);assert.equal(bytes.get(key),raw);assert.equal(bytes.get(key+'-backup'),backup);}finally{Reflect.deleteProperty(globalThis,'localStorage');}
  }
 });
+
+test('reprise exacte du carnet de la sortie comparative : deux traces, abri restauré, foyer éteint',()=>{
+ const raw=readFileSync(new URL('./fixtures/fours-abri-neutre.v9.json',import.meta.url),'utf8'),s=readClochesSession(raw)!;assert.ok(s);assert.equal(saveClochesSession(s),raw);
+ assert.equal(s.arpentage?.traits.length,2);assert.equal(s.ferrage?.rawLeft,2);assert.equal(ferrureStock(s),0);
+ assert.equal(s.ferrage?.shelterInstalled,true);assert.equal(s.ferrage?.hearthLit,false);
+ assert.equal(s.world.bag.bois,0);assert.equal(s.world.player.hp,100);
+ assert.deepEqual(forgeWarmth(s),{covered:true,fire:false});
+ assert.equal(forgeAction(s)?.kind,'light');assert.equal(forgeAction(s)?.ready,false);
+ refused(s);
+});

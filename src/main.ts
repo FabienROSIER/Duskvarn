@@ -515,7 +515,15 @@ function cableQuayTitle(cable:ReturnType<typeof worldCableStatus>|null):string{
   return constructionFromCable(s,'feu',site)>0&&canPlace(s,'feu',site).ok?
     'Bac · pierres pour le foyer':fallback;
 }
+function syncHudInventory(){
+  $('inventory').textContent=(s.axe?'Hache · ':'')+'Bois '+s.bag.bois+' · Pierre '+s.bag.pierre+' · Fibre '+s.bag.fibre+' · Baies '+s.bag.baies;
+  for(const key of ['bois','pierre','fibre','baies'] as const){
+    const n=s.bag[key];
+    $('pack-'+key).textContent=n>=10000?Math.floor(n/1000)+'k':String(n);
+  }
+}
 function hud(){
+  syncHudInventory();
   const trip=presentationCloches(session);
   if(trip){
     $('watch').hidden=true;voyageBar.hidden=true;routeExpanded=false;marker.hidden=true;objectivePoint=null;hint.hidden=false;combatCover.textContent='';
@@ -556,15 +564,10 @@ function hud(){
   const cover=warmth(s),coverLabel=isWet(s.t)?'À l’abri de la pluie':'À couvert';
   const lee=shoalWindShelter(s,cover),shelterLabel=lee==='mur'?'Vent freiné':lee==='relief'?'Sous le vent':coverLabel;
   $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered||lee?' · '+shelterLabel:'');
-  $('inventory').textContent=(s.axe?'Hache · ':'')+'Bois '+s.bag.bois+' · Pierre '+s.bag.pierre+' · Fibre '+s.bag.fibre+' · Baies '+s.bag.baies;
   for(const key of ['hp','stamina','temp'] as const){
     const gauge=$('gauge-'+key),value=Math.round(s.player[key]);
     gauge.style.setProperty('--level',value+'%');
     gauge.querySelector('b')!.textContent=String(value);
-  }
-  for(const key of ['bois','pierre','fibre','baies'] as const){
-    const n=s.bag[key];
-    $('pack-'+key).textContent=n>=10000?Math.floor(n/1000)+'k':String(n);
   }
   const sheltered=$('sheltered');
   sheltered.hidden=!cover.covered&&!lee;

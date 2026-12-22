@@ -4,6 +4,8 @@
 
 ## Après la mise en ligne 0.1.105
 
+La 0.1.106 est préparée en branche candidate, sans nouvelle publication : arpentage, Fours, sabots et correctifs de navigation/ressources. Développement Dent Blanche et terrasses suspendues en laboratoire séparé : le moteur de terrain et les primitives d’appuis sont étudiés, aucun de ces prototypes n’est intégré à ce candidat.
+
 La [liste d’exécution](TODOLIST.md) regroupe les retours du test Android et distingue les travaux intégrés, ceux à vérifier et ceux restant à faire. La 0.1.105 est en ligne depuis le 22/12 (SHA `c65e1060`, 492 tests moteur, 391 tests navigateur, 56 fichiers publics attestés et 26 parcours sur ces fichiers). Les nouvelles évolutions reprennent en branche, sans modifier la version publique avant une nouvelle validation complète. Deux formes de durée de vie à éprouver séparément :
 
 - **Continuer dans le même carnet.** Garder le personnage, les ouvrages et le monde après la fin principale. Faire évoluer le personnage avec des capacités qui ouvrent des actions et des projets facultatifs, plutôt que des bonus cumulés ou des ressources à farmer. Prouver l’usage d’une capacité dans le monde existant, puis sa reprise.

@@ -22,6 +22,7 @@ import {waterExposure,type NavigationMap} from './navigation.ts';
 import {makeReefFoamField,REEF_FOAM_SIZE} from './embruns-visuels.ts';
 import type {makeCanot} from './canot-blender.ts';
 import {makeShoalVisual,basaltSliver,bentTuft} from './shoal-visual.ts';
+import {excursionShoalDetail} from './cloches-shore-visual.ts';
 import {tileShoreDebris} from './shore-debris.ts';
 import {makeCableRig,basketGeometry} from './cable-visual.ts';
 import type {makeCableBasket} from './bac-cable-blender.ts';
@@ -1129,10 +1130,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     stage.add(seaScenery);
   }
   const clochesGrain=new T.Object3D();
-  function showShoal(s:State,elapsed:number){
+  function showShoal(s:State,elapsed:number,excursionDetail?:'visite'|'silhouette'){
     const x=s.chart.centers.shoal.x,z=s.chart.centers.shoal.z;
     const d=Math.hypot(s.player.x-x,s.player.z-z);
-    const detail=s.region==='shoal'||d<61||(shoalDetail==='visite'&&d<68)?'visite':'silhouette';
+    // During an excursion, the world player stays at the historical handoff.
+    // Use the caller's actual-camera LOD and never infer active land interactions.
+    const detail=excursionDetail??(s.region==='shoal'||d<61||(shoalDetail==='visite'&&d<68)?'visite':'silhouette');
+    const local=!excursionDetail&&s.region==='shoal'&&s.shoalVisited&&!atSea(s);
     if(detail!==shoalDetail){
       cleanShoal();shoalScene=makeShoalVisual(s.seed,detail,shoalModels);
       if(detail==='visite'){
@@ -1184,7 +1188,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     const air=shoalScene?.getObjectByName('cloches-courants') as T.InstancedMesh|undefined;
     if(air){
-      air.visible=s.region==='shoal'&&Math.hypot(s.player.x-x+22,s.player.z-z+15)<29;
+      air.visible=!excursionDetail&&s.region==='shoal'&&Math.hypot(s.player.x-x+22,s.player.z-z+15)<29;
       if(air.visible)clochesVents.forEach((v,i)=>{
         const h=worldHeight(s.seed,x+v.x,z+v.z);
         for(let j=0;j<4;j++){
@@ -1200,7 +1204,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(!seaScenery)seaMarks(s);
     if(detail==='visite')preloadPier();
     applyPier(s);
-    if(s.region==='shoal'&&s.shoalVisited&&!atSea(s)&&s.shoal.reserve.left>0)preloadReserve();
+    if(local&&s.shoal.reserve.left>0)preloadReserve();
     if(shoreFox){
       if(reserveAsset&&shoreFox.geometry!==reserveAsset.model.geometry){
         shoreFox.geometry=reserveAsset.model.geometry;
@@ -1214,7 +1218,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(detail==='visite'){
       if(!cableRig){cableRig=makeCableRig(worldCableRoute(s),shoalModels.basket);stage.add(cableRig.root);}
       cableRig.root.visible=true;
-      if(s.region==='shoal'&&s.shoalVisited&&!atSea(s))preloadCableBasket();
+      if(local)preloadCableBasket();
       if(cableBasketAsset)cableRig.setBasket(cableBasketAsset.model);
       preloadCableStations();
       if(cableStationAsset&&canvas.dataset.stationsCable!=='blender'){
@@ -2286,6 +2290,16 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     zoomFactor=mix(zoomFactor,zoomTarget,reduced?1:1-Math.exp(-dt*17));
     if(!fit(zoomFactor*(v.atSea?1.39:1)))return;
     const p=.785,horizontal=Math.cos(p)*62;
+    // The projected excursion keeps the historical shore in the same sea.
+    // Direct resume does not pass through draw(), so it needs the same real meshes.
+    // Do not keep full historical scenery when the actual camera is far away.
+    const reach=Math.hypot(lens.right,lens.top/Math.sin(p));
+    const detail=excursionShoalDetail(pose,s.chart.centers.shoal,reach,shoalDetail);
+    if(detail==='absent'){
+      if(shoalScene)cleanShoal();if(seaScenery)cleanSeaScenery();
+      seaMat.uniforms.uShoalEnabled.value=0;
+    }else showShoal(s,elapsed,detail);
+    canvas.dataset.gouletExcursion=shoalScene?.parent===stage&&seaScenery?.parent===stage&&pier?shoalDetail??'absent':'absent';
     lens.position.set(focus.x+Math.sin(azimuth)*horizontal,focus.y+Math.sin(p)*62,focus.z+Math.cos(azimuth)*horizontal);
     lens.lookAt(focus);lens.updateMatrixWorld(true);
     skiff.group.visible=true;
@@ -2308,7 +2322,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function draw(s:State,dt:number,presentation?:MotionPose){
     if(dead)return;
-    cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;
+    cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;delete canvas.dataset.gouletExcursion;
     const metal=ferrures.counts();if(metal.placedCount||metal.previewCount)canvas.dataset.ferrureModele=ferrures.status();else delete canvas.dataset.ferrureModele;
     groundState=s;
     if(titleFrame)titleFrame='';

@@ -27,14 +27,14 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Les
       }
       throw Error('poste inaccessible au toucher '+JSON.stringify(next));
     }
-    await expect(act).toHaveAccessibleName('Ramasser');await expect(act).toHaveClass(/primary/);
+    await expect(act).toHaveAccessibleName('Ramasser');await expect(act).toHaveClass(/primary/);await expect(page.locator('#pack-bois')).toHaveText('0');
     await expect(scene).toHaveAttribute('data-fours-modele','blender',{timeout:14000});
     await page.screenshot({path:info.outputPath('01-latte.png')});
-    await tap('#gather');let s=await checked();expect(s.world.bag.bois).toBe(1);expect(s.ferrage?.latteTaken).toBe(true);
+    await tap('#gather');await expect(page.locator('#pack-bois')).toHaveText('1');await expect(page.locator('#inventory')).toContainText('Bois 1');let s=await checked();expect(s.world.bag.bois).toBe(1);expect(s.ferrage?.latteTaken).toBe(true);
     await walk(route.sites.tas);expect(forgeAction(await checked())?.ready).toBe(true);await page.clock.runFor(200);await expect(act).toHaveAccessibleName('Préparer');await expect(act).toHaveClass(/primary/);await tap('#gather');
     s=await checked();expect(s.ferrage?.rawLeft).toBe(2);expect(s.ferrage?.work).toBe('cold');expect(s.world.bag.bois).toBe(1);
     await walk({x:route.sites.four.x-1.22,z:route.sites.four.z},.15);await expect(act).toHaveAccessibleName('Chauffer');await expect(page.locator('#hint')).toContainText('1 bois');await tap('#gather');
-    s=await checked();expect(s.ferrage?.work).toBe('prepared');expect(s.world.bag.bois).toBe(0);
+    await expect(page.locator('#pack-bois')).toHaveText('0');await expect(page.locator('#inventory')).toContainText('Bois 0');s=await checked();expect(s.ferrage?.work).toBe('prepared');expect(s.world.bag.bois).toBe(0);
     await page.screenshot({path:info.outputPath('02-four.png')});
     await walk({x:route.sites.enclume.x,z:route.sites.enclume.z-1.08},.15);await expect(act).toHaveAccessibleName('Former');await tap('#gather');s=await checked();expect(ferrureStock(s)).toBe(1);expect(s.ferrage?.work).toBeNull();
     await page.screenshot({path:info.outputPath('03-enclume.png')});
