@@ -1,0 +1,26 @@
+PinAlpin 672
+PinRampant 420
+SoucheAlpine 98
+GisementAlpin 180
+GisementEpuise 132
+FibreAlpine 396
+Info: Saved "CombeAlpine.blend"
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+21:48:12 | INFO: Starting glTF 2.0 export
+21:48:12 | INFO: Extracting primitive: PinAlpin
+21:48:12 | INFO: Primitives created: 1
+21:48:12 | INFO: Extracting primitive: PinRampant
+21:48:12 | INFO: Primitives created: 1
+21:48:12 | INFO: Extracting primitive: SoucheAlpine
+21:48:12 | INFO: Primitives created: 1
+21:48:12 | INFO: Extracting primitive: GisementAlpin
+21:48:12 | INFO: Primitives created: 1
+21:48:12 | INFO: Extracting primitive: GisementEpuise
+21:48:12 | INFO: Primitives created: 1
+21:48:12 | INFO: Extracting primitive: FibreAlpine
+21:48:12 | INFO: Primitives created: 1
+21:48:12 | INFO: Finished glTF 2.0 export in 0.019897937774658203 s
+
+Blender 4.3.2
+
+Blender quit

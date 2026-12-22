@@ -1,0 +1,1725 @@
+{
+  "sites": [
+    {
+      "seed": 42,
+      "profile": "legacy",
+      "center": {
+        "x": 122,
+        "z": -236
+      },
+      "height": 19.704723412302293,
+      "leeward": false,
+      "resources": [
+        {
+          "x": 119,
+          "z": -236,
+          "id": "combe-bois-1",
+          "kind": "bois",
+          "max": 6,
+          "left": 6,
+          "y": 19.871512510926088,
+          "snow": true
+        },
+        {
+          "x": 125,
+          "z": -236,
+          "id": "combe-bois-2",
+          "kind": "bois",
+          "max": 5,
+          "left": 5,
+          "y": 19.71072996968485,
+          "snow": true
+        },
+        {
+          "x": 120,
+          "z": -233,
+          "id": "combe-pierre-4",
+          "kind": "pierre",
+          "max": 5,
+          "left": 5,
+          "y": 19.011440042182322,
+          "snow": true
+        },
+        {
+          "x": 124,
+          "z": -233,
+          "id": "combe-fibre-5",
+          "kind": "fibre",
+          "max": 3,
+          "left": 3,
+          "y": 19.05089982760993,
+          "snow": true
+        }
+      ],
+      "decorative": [
+        {
+          "x": 122,
+          "z": -239,
+          "id": "combe-pin-tordu",
+          "radius": 0.64,
+          "y": 20.78062757301431
+        }
+      ],
+      "approaches": [
+        {
+          "x": 122,
+          "z": -228
+        },
+        {
+          "x": 128,
+          "z": -231
+        }
+      ],
+      "camp": {
+        "x": 122,
+        "z": -230
+      }
+    },
+    {
+      "seed": 233,
+      "profile": "legacy",
+      "center": {
+        "x": 126,
+        "z": -236
+      },
+      "height": 19.704723412302293,
+      "leeward": false,
+      "resources": [
+        {
+          "x": 123,
+          "z": -236,
+          "id": "combe-bois-1",
+          "kind": "bois",
+          "max": 6,
+          "left": 6,
+          "y": 19.871512510926088,
+          "snow": true
+        },
+        {
+          "x": 129,
+          "z": -236,
+          "id": "combe-bois-2",
+          "kind": "bois",
+          "max": 5,
+          "left": 5,
+          "y": 19.71072996968485,
+          "snow": true
+        },
+        {
+          "x": 124,
+          "z": -233,
+          "id": "combe-pierre-4",
+          "kind": "pierre",
+          "max": 5,
+          "left": 5,
+          "y": 19.011440042182322,
+          "snow": true
+        },
+        {
+          "x": 128,
+          "z": -233,
+          "id": "combe-fibre-5",
+          "kind": "fibre",
+          "max": 3,
+          "left": 3,
+          "y": 19.05089982760993,
+          "snow": true
+        }
+      ],
+      "decorative": [
+        {
+          "x": 126,
+          "z": -239,
+          "id": "combe-pin-tordu",
+          "radius": 0.64,
+          "y": 20.78062757301431
+        }
+      ],
+      "approaches": [
+        {
+          "x": 126,
+          "z": -228
+        },
+        {
+          "x": 132,
+          "z": -231
+        }
+      ],
+      "camp": {
+        "x": 126,
+        "z": -230
+      }
+    },
+    {
+      "seed": 317,
+      "profile": "bifurque",
+      "center": {
+        "x": 124,
+        "z": -234
+      },
+      "height": 15.988726408646977,
+      "leeward": true,
+      "resources": [
+        {
+          "x": 121,
+          "z": -234,
+          "id": "combe-bois-1",
+          "kind": "bois",
+          "max": 6,
+          "left": 6,
+          "y": 16.601872084901295,
+          "snow": true
+        },
+        {
+          "x": 127,
+          "z": -234,
+          "id": "combe-bois-2",
+          "kind": "bois",
+          "max": 5,
+          "left": 5,
+          "y": 15.839311791596801,
+          "snow": true
+        },
+        {
+          "x": 122,
+          "z": -231,
+          "id": "combe-pierre-4",
+          "kind": "pierre",
+          "max": 5,
+          "left": 5,
+          "y": 15.558751235970337,
+          "snow": true
+        },
+        {
+          "x": 126,
+          "z": -231,
+          "id": "combe-fibre-5",
+          "kind": "fibre",
+          "max": 3,
+          "left": 3,
+          "y": 15.29599526503722,
+          "snow": true
+        }
+      ],
+      "decorative": [
+        {
+          "x": 124,
+          "z": -237,
+          "id": "combe-pin-tordu",
+          "radius": 0.64,
+          "y": 16.6090127318803
+        }
+      ],
+      "approaches": [
+        {
+          "x": 124,
+          "z": -226
+        },
+        {
+          "x": 130,
+          "z": -229
+        }
+      ],
+      "camp": {
+        "x": 124,
+        "z": -228
+      }
+    }
+  ],
+  "results": [
+    {
+      "seed": 42,
+      "A": {
+        "prepStart": {
+          "t": 900.0199999996713,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 1,
+            "pierre": 1,
+            "fibre": 1,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "common": {
+          "t": 925.6866666663146,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 2,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "homeActs": {
+          "bois": 2,
+          "pierre": 4,
+          "fibre": 3
+        },
+        "departure": {
+          "t": 925.6866666663146,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 2,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "arrival": {
+          "t": 1048.0699999995477,
+          "hp": 100,
+          "temp": 74.54721629412373,
+          "bag": {
+            "bois": 2,
+            "pierre": 2,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 170,
+            "z": -160,
+            "a": 0
+          }
+        },
+        "beforeHarvest": {
+          "t": 1079.5366666661857,
+          "hp": 100,
+          "temp": 85.84638296079498,
+          "bag": {
+            "bois": 2,
+            "pierre": 2,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 122.06994029046805,
+            "z": -228.0285845189738,
+            "a": -1.1828134741830187
+          }
+        },
+        "afterHarvest": {
+          "t": 1086.836666666179,
+          "hp": 100,
+          "temp": 83.10888296079747,
+          "bag": {
+            "bois": 13,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 122,
+            "z": -233.96333340565783,
+            "a": 0
+          }
+        },
+        "localActs": [
+          2,
+          2,
+          2,
+          3
+        ],
+        "heatBefore": 82.37763296079814,
+        "heatAfter": 100,
+        "work": {
+          "t": 1108.8533333328257,
+          "hp": 100,
+          "temp": 94.32875000000516,
+          "bag": {
+            "bois": 3,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": {
+            "x": 133.9971810897784,
+            "z": -265.3417775998155,
+            "a": 0.0207943517549076
+          }
+        },
+        "seconds": {
+          "preparation": 25.666666666643323,
+          "navigationAndApproaches": 122.38333333323305,
+          "walkToCombe": 31.466666666638048,
+          "harvest": 7.299999999993361,
+          "constructionAndYard": 22.016666666646643,
+          "total": 208.83333333315443
+        }
+      },
+      "Bpreload": {
+        "prepStart": {
+          "t": 900.0199999996713,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 1,
+            "pierre": 1,
+            "fibre": 1,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "common": {
+          "t": 925.6866666663146,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 2,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "homeActs": {
+          "bois": 7,
+          "pierre": 6,
+          "fibre": 6
+        },
+        "departure": {
+          "t": 963.4199999996137,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 13,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "arrival": {
+          "t": 1085.8033333328467,
+          "hp": 100,
+          "temp": 74.54721629412373,
+          "bag": {
+            "bois": 13,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 170,
+            "z": -160,
+            "a": 0
+          }
+        },
+        "beforeHarvest": {
+          "t": 1117.2699999994848,
+          "hp": 100,
+          "temp": 85.84638296079498,
+          "bag": {
+            "bois": 13,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 122.06994029046805,
+            "z": -228.0285845189738,
+            "a": -1.1828134741830187
+          }
+        },
+        "afterHarvest": {
+          "t": 1117.2699999994848,
+          "hp": 100,
+          "temp": 85.84638296079498,
+          "bag": {
+            "bois": 13,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 122.06994029046805,
+            "z": -228.0285845189738,
+            "a": -1.1828134741830187
+          }
+        },
+        "localActs": [],
+        "heatBefore": 85.84013296079499,
+        "heatAfter": 100,
+        "work": {
+          "t": 1137.3699999994665,
+          "hp": 100,
+          "temp": 94.32750000000516,
+          "bag": {
+            "bois": 3,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": {
+            "x": 133.9981875238298,
+            "z": -265.2926671798162,
+            "a": 0.01936085315457054
+          }
+        },
+        "seconds": {
+          "preparation": 63.39999999994234,
+          "navigationAndApproaches": 122.38333333323305,
+          "walkToCombe": 31.466666666638048,
+          "harvest": 0,
+          "constructionAndYard": 20.09999999998172,
+          "total": 237.34999999979516
+        }
+      },
+      "Bbest": {
+        "prepStart": {
+          "t": 900.0199999996713,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 1,
+            "pierre": 1,
+            "fibre": 1,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "common": {
+          "t": 942.9866666662989,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 13,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "homeActs": {
+          "bois": 7,
+          "pierre": 6,
+          "fibre": 6
+        },
+        "departure": {
+          "t": 942.9866666662989,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 13,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "arrival": {
+          "t": 1065.369999999532,
+          "hp": 100,
+          "temp": 74.54721629412373,
+          "bag": {
+            "bois": 13,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 170,
+            "z": -160,
+            "a": 0
+          }
+        },
+        "beforeHarvest": {
+          "t": 1096.83666666617,
+          "hp": 100,
+          "temp": 85.84638296079498,
+          "bag": {
+            "bois": 13,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 122.06994029046805,
+            "z": -228.0285845189738,
+            "a": -1.1828134741830187
+          }
+        },
+        "afterHarvest": {
+          "t": 1096.83666666617,
+          "hp": 100,
+          "temp": 85.84638296079498,
+          "bag": {
+            "bois": 13,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 122.06994029046805,
+            "z": -228.0285845189738,
+            "a": -1.1828134741830187
+          }
+        },
+        "localActs": [],
+        "heatBefore": 85.84013296079499,
+        "heatAfter": 100,
+        "work": {
+          "t": 1116.9366666661517,
+          "hp": 100,
+          "temp": 94.32750000000516,
+          "bag": {
+            "bois": 3,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": {
+            "x": 133.9981875238298,
+            "z": -265.2926671798162,
+            "a": 0.01936085315457054
+          }
+        },
+        "seconds": {
+          "preparation": 42.96666666662759,
+          "navigationAndApproaches": 122.38333333323305,
+          "walkToCombe": 31.466666666638048,
+          "harvest": 0,
+          "constructionAndYard": 20.09999999998172,
+          "total": 216.9166666664804
+        }
+      },
+      "bestOrder": [
+        "pierre",
+        "bois",
+        "fibre"
+      ],
+      "variants": [
+        {
+          "order": [
+            "bois",
+            "pierre",
+            "fibre"
+          ],
+          "seconds": 222.01666666647577,
+          "hp": 100,
+          "homeActs": {
+            "bois": 7,
+            "pierre": 6,
+            "fibre": 6
+          },
+          "bag": {
+            "bois": 3,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        {
+          "order": [
+            "bois",
+            "fibre",
+            "pierre"
+          ],
+          "seconds": 234.88333333313074,
+          "hp": 100,
+          "homeActs": {
+            "bois": 7,
+            "pierre": 6,
+            "fibre": 6
+          },
+          "bag": {
+            "bois": 3,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        {
+          "order": [
+            "pierre",
+            "bois",
+            "fibre"
+          ],
+          "seconds": 216.9166666664804,
+          "hp": 100,
+          "homeActs": {
+            "bois": 7,
+            "pierre": 6,
+            "fibre": 6
+          },
+          "bag": {
+            "bois": 3,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        {
+          "order": [
+            "pierre",
+            "fibre",
+            "bois"
+          ],
+          "seconds": 248.7499999997848,
+          "hp": 100,
+          "homeActs": {
+            "bois": 6,
+            "pierre": 6,
+            "fibre": 6
+          },
+          "bag": {
+            "bois": 3,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        {
+          "order": [
+            "fibre",
+            "bois",
+            "pierre"
+          ],
+          "seconds": 230.48333333313474,
+          "hp": 100,
+          "homeActs": {
+            "bois": 7,
+            "pierre": 6,
+            "fibre": 6
+          },
+          "bag": {
+            "bois": 3,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        {
+          "order": [
+            "fibre",
+            "pierre",
+            "bois"
+          ],
+          "seconds": 229.58333333313556,
+          "hp": 100,
+          "homeActs": {
+            "bois": 7,
+            "pierre": 6,
+            "fibre": 6
+          },
+          "bag": {
+            "bois": 3,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        }
+      ],
+      "revisit": {
+        "begin": {
+          "t": 1188.086666666087,
+          "hp": 100,
+          "temp": 77.38114123029165,
+          "bag": {
+            "bois": 3,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": null
+        },
+        "after": {
+          "t": 3786.336666666087,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 3,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": null
+        },
+        "arrived": {
+          "t": 3852.520000000263,
+          "hp": 100,
+          "temp": 93.22554962746112,
+          "bag": {
+            "bois": 3,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": {
+            "x": 126.00712379641675,
+            "z": -228.00435971362884,
+            "a": -1.0216050728797725
+          }
+        },
+        "start": {
+          "t": 3856.5533333336475,
+          "hp": 100,
+          "temp": 99.73125000000024,
+          "bag": {
+            "bois": 3,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": {
+            "x": 120.63032172920971,
+            "z": -235.9998550365618,
+            "a": -1.5755771337461748
+          }
+        },
+        "end": {
+          "t": 3856.5533333336475,
+          "hp": 100,
+          "temp": 99.73125000000024,
+          "bag": {
+            "bois": 6,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": {
+            "x": 120.63032172920971,
+            "z": -235.9998550365618,
+            "a": -1.5755771337461748
+          }
+        },
+        "nodes": [
+          {
+            "id": "combe-bois-1",
+            "left": 3
+          },
+          {
+            "id": "combe-bois-2",
+            "left": 5
+          },
+          {
+            "id": "combe-pierre-4",
+            "left": 0,
+            "regrowAt": 3785.1033333328473
+          },
+          {
+            "id": "combe-fibre-5",
+            "left": 0,
+            "regrowAt": 1986.7366666661792
+          }
+        ]
+      }
+    },
+    {
+      "seed": 317,
+      "A": {
+        "prepStart": {
+          "t": 900.0199999996713,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 1,
+            "pierre": 1,
+            "fibre": 2,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "common": {
+          "t": 935.8866666663054,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 2,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "homeActs": {
+          "bois": 1,
+          "pierre": 4,
+          "fibre": 2
+        },
+        "departure": {
+          "t": 935.8866666663054,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 2,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "arrival": {
+          "t": 1061.1699999995367,
+          "hp": 100,
+          "temp": 74.54681975930943,
+          "bag": {
+            "bois": 0,
+            "pierre": 2,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 174,
+            "z": -160,
+            "a": 0
+          }
+        },
+        "beforeHarvest": {
+          "t": 1090.1533333328437,
+          "hp": 100,
+          "temp": 99.37500000000057,
+          "bag": {
+            "bois": 0,
+            "pierre": 2,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 124.05858623015867,
+            "z": -225.977779744348,
+            "a": -1.9333091155164333
+          }
+        },
+        "afterHarvest": {
+          "t": 1097.4699999995037,
+          "hp": 100,
+          "temp": 98.08125000000175,
+          "bag": {
+            "bois": 11,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 124,
+            "z": -231.96333339343738,
+            "a": 0
+          }
+        },
+        "localActs": [
+          2,
+          2,
+          2,
+          3
+        ],
+        "heatBefore": 97.35000000000241,
+        "heatAfter": 100,
+        "work": {
+          "t": 1145.186666666127,
+          "hp": 100,
+          "temp": 84.58125000001402,
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": {
+            "x": 205.00915927964073,
+            "z": -267.700363724657,
+            "a": -0.009482429763917895
+          }
+        },
+        "seconds": {
+          "preparation": 35.866666666634046,
+          "navigationAndApproaches": 125.28333333323133,
+          "walkToCombe": 28.983333333306973,
+          "harvest": 7.316666666660012,
+          "constructionAndYard": 47.71666666662327,
+          "total": 245.16666666645563
+        }
+      },
+      "Bpreload": {
+        "prepStart": {
+          "t": 900.0199999996713,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 1,
+            "pierre": 1,
+            "fibre": 2,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "common": {
+          "t": 935.8866666663054,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 2,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "homeActs": {
+          "bois": 6,
+          "pierre": 6,
+          "fibre": 5
+        },
+        "departure": {
+          "t": 981.8866666662635,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 11,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "arrival": {
+          "t": 1107.1699999994948,
+          "hp": 100,
+          "temp": 74.54681975930943,
+          "bag": {
+            "bois": 11,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 174,
+            "z": -160,
+            "a": 0
+          }
+        },
+        "beforeHarvest": {
+          "t": 1136.1533333328018,
+          "hp": 100,
+          "temp": 99.37500000000057,
+          "bag": {
+            "bois": 11,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 124.05858623015867,
+            "z": -225.977779744348,
+            "a": -1.9333091155164333
+          }
+        },
+        "afterHarvest": {
+          "t": 1136.1533333328018,
+          "hp": 100,
+          "temp": 99.37500000000057,
+          "bag": {
+            "bois": 11,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 124.05858623015867,
+            "z": -225.977779744348,
+            "a": -1.9333091155164333
+          }
+        },
+        "localActs": [],
+        "heatBefore": 99.36875000000057,
+        "heatAfter": 100,
+        "work": {
+          "t": 1181.9199999994269,
+          "hp": 100,
+          "temp": 84.58750000001402,
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": {
+            "x": 205.00917812623467,
+            "z": -267.7027319882276,
+            "a": -0.007815935858969076
+          }
+        },
+        "seconds": {
+          "preparation": 81.86666666659221,
+          "navigationAndApproaches": 125.28333333323133,
+          "walkToCombe": 28.983333333306973,
+          "harvest": 0,
+          "constructionAndYard": 45.76666666662504,
+          "total": 281.89999999975555
+        }
+      },
+      "Bbest": {
+        "prepStart": {
+          "t": 900.0199999996713,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 1,
+            "pierre": 1,
+            "fibre": 2,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "common": {
+          "t": 937.4199999996373,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 11,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "homeActs": {
+          "bois": 6,
+          "pierre": 6,
+          "fibre": 5
+        },
+        "departure": {
+          "t": 937.4199999996373,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 11,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": null
+        },
+        "arrival": {
+          "t": 1062.7033333328686,
+          "hp": 100,
+          "temp": 74.54681975930943,
+          "bag": {
+            "bois": 11,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 174,
+            "z": -160,
+            "a": 0
+          }
+        },
+        "beforeHarvest": {
+          "t": 1091.6866666661756,
+          "hp": 100,
+          "temp": 99.37500000000057,
+          "bag": {
+            "bois": 11,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 124.05858623015867,
+            "z": -225.977779744348,
+            "a": -1.9333091155164333
+          }
+        },
+        "afterHarvest": {
+          "t": 1091.6866666661756,
+          "hp": 100,
+          "temp": 99.37500000000057,
+          "bag": {
+            "bois": 11,
+            "pierre": 7,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": true,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 124.05858623015867,
+            "z": -225.977779744348,
+            "a": -1.9333091155164333
+          }
+        },
+        "localActs": [],
+        "heatBefore": 99.36875000000057,
+        "heatAfter": 100,
+        "work": {
+          "t": 1137.4533333328006,
+          "hp": 100,
+          "temp": 84.58750000001402,
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": {
+            "x": 205.00917812623467,
+            "z": -267.7027319882276,
+            "a": -0.007815935858969076
+          }
+        },
+        "seconds": {
+          "preparation": 37.399999999965985,
+          "navigationAndApproaches": 125.28333333323133,
+          "walkToCombe": 28.983333333306973,
+          "harvest": 0,
+          "constructionAndYard": 45.76666666662504,
+          "total": 237.43333333312933
+        }
+      },
+      "bestOrder": [
+        "pierre",
+        "fibre",
+        "bois"
+      ],
+      "variants": [
+        {
+          "order": [
+            "bois",
+            "pierre",
+            "fibre"
+          ],
+          "failure": "Error: Accès au terrain introuvable : {\"goal\":{\"id\":\"pose-1\",\"kind\":\"etabli\",\"x\":-1,\"z\":9,\"a\":0},\"position\":{\"x\":32.39403032732424,\"z\":34.56578224087229,\"a\":-0.6004733039139643,\"hp\":100,\"stamina\":100,\"temp\":100}}"
+        },
+        {
+          "order": [
+            "bois",
+            "fibre",
+            "pierre"
+          ],
+          "failure": "Error: Accès au terrain introuvable : {\"goal\":{\"id\":\"pose-1\",\"kind\":\"etabli\",\"x\":-1,\"z\":9,\"a\":0},\"position\":{\"x\":33.184368358138784,\"z\":33.78482787736632,\"a\":2.461352634530047,\"hp\":100,\"stamina\":100,\"temp\":100}}"
+        },
+        {
+          "order": [
+            "pierre",
+            "bois",
+            "fibre"
+          ],
+          "seconds": 245.43333333312205,
+          "hp": 100,
+          "homeActs": {
+            "bois": 6,
+            "pierre": 6,
+            "fibre": 5
+          },
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        {
+          "order": [
+            "pierre",
+            "fibre",
+            "bois"
+          ],
+          "seconds": 237.43333333312933,
+          "hp": 100,
+          "homeActs": {
+            "bois": 6,
+            "pierre": 6,
+            "fibre": 5
+          },
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        {
+          "order": [
+            "fibre",
+            "bois",
+            "pierre"
+          ],
+          "failure": "Error: Accès au terrain introuvable : {\"goal\":{\"x\":-10.113828623946755,\"z\":17.680971497017893},\"position\":{\"x\":-12.511467653003544,\"z\":8.043002576540065,\"a\":1.8795767585851568,\"hp\":100,\"stamina\":100,\"temp\":100}}"
+        },
+        {
+          "order": [
+            "fibre",
+            "pierre",
+            "bois"
+          ],
+          "seconds": 256.866666666445,
+          "hp": 100,
+          "homeActs": {
+            "bois": 6,
+            "pierre": 6,
+            "fibre": 5
+          },
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        }
+      ],
+      "revisit": {
+        "begin": {
+          "t": 1226.6866666660528,
+          "hp": 100,
+          "temp": 76.87523634519019,
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": null
+        },
+        "after": {
+          "t": 3796.9366666660526,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": null
+        },
+        "arrived": {
+          "t": 3860.60333333353,
+          "hp": 100,
+          "temp": 100,
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": {
+            "x": 128.01107528193765,
+            "z": -225.99440559447095,
+            "a": -2.038535794221051
+          }
+        },
+        "start": {
+          "t": 3864.6366666669146,
+          "hp": 100,
+          "temp": 99.94625000000005,
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": {
+            "x": 122.63041319268476,
+            "z": -233.9998520140877,
+            "a": -1.5756621344043236
+          }
+        },
+        "end": {
+          "t": 3864.6366666669146,
+          "hp": 100,
+          "temp": 99.94625000000005,
+          "bag": {
+            "bois": 4,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": true,
+            "cape": true,
+            "lame": true
+          },
+          "player": {
+            "x": 122.63041319268476,
+            "z": -233.9998520140877,
+            "a": -1.5756621344043236
+          }
+        },
+        "nodes": [
+          {
+            "id": "combe-bois-1",
+            "left": 3
+          },
+          {
+            "id": "combe-bois-2",
+            "left": 5
+          },
+          {
+            "id": "combe-pierre-4",
+            "left": 0,
+            "regrowAt": 3795.736666666172
+          },
+          {
+            "id": "combe-fibre-5",
+            "left": 0,
+            "regrowAt": 1997.3699999995038
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+21:48:15 | INFO: Data are loaded, start creating Blender stuff
+21:48:15 | INFO: Blender create Mesh node PinAlpin
+21:48:15 | INFO: Blender create Mesh node PinRampant
+21:48:15 | INFO: Blender create Mesh node SoucheAlpine
+21:48:15 | INFO: Blender create Mesh node GisementAlpin
+21:48:15 | INFO: Blender create Mesh node GisementEpuise
+21:48:15 | INFO: Blender create Mesh node FibreAlpine
+21:48:15 | INFO: glTF import finished in 0.02s
+Blender 4.3.2
+Fra:1 Mem:11.04M (Peak 11.04M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | PinAlpin.001
+Fra:1 Mem:13.05M (Peak 13.05M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Studio
+Fra:1 Mem:13.05M (Peak 13.05M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | GisementEpuise.001
+Fra:1 Mem:13.21M (Peak 13.21M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | SoucheAlpine.001
+Fra:1 Mem:13.32M (Peak 13.32M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FibreAlpine.001
+Fra:1 Mem:13.28M (Peak 13.32M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | PinRampant.001
+Fra:1 Mem:13.34M (Peak 13.34M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | GisementAlpin.001
+Fra:1 Mem:13.37M (Peak 13.37M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:13.34M (Peak 13.37M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading combe-web
+Fra:1 Mem:14.00M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:14.00M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:14.00M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:14.00M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:14.08M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:14.08M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:14.08M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:14.08M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:14.08M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:14.08M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:14.08M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:14.08M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:14.08M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:14.08M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:14.11M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:14.21M (Peak 15.35M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:14.21M (Peak 15.35M) | Time:00:00.01 | Mem:1.10M, Peak:1.10M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:14.21M (Peak 15.35M) | Time:00:00.01 | Mem:1.10M, Peak:1.10M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:14.21M (Peak 15.35M) | Time:00:00.01 | Mem:1.16M, Peak:1.16M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:14.21M (Peak 15.35M) | Time:00:00.01 | Mem:1.22M, Peak:1.28M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:14.21M (Peak 15.35M) | Time:00:00.01 | Mem:1.22M, Peak:1.28M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.22M, Peak:1.28M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.39M, Peak:1.39M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.39M, Peak:1.39M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.39M, Peak:1.39M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.39M, Peak:1.39M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.39M, Peak:1.39M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.47M, Peak:1.47M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.47M, Peak:1.47M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.47M, Peak:1.47M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.47M, Peak:1.47M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.39M, Peak:1.47M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.48M, Peak:1.48M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.48M, Peak:1.48M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:14.38M (Peak 15.35M) | Time:00:00.01 | Mem:1.48M, Peak:1.48M | Scene, ViewLayer | Sample 0/12
+Fra:1 Mem:45.72M (Peak 45.72M) | Time:00:01.40 | Remaining:00:15.26 | Mem:32.82M, Peak:32.82M | Scene, ViewLayer | Sample 1/12
+Fra:1 Mem:59.64M (Peak 87.49M) | Time:00:12.31 | Mem:32.82M, Peak:32.82M | Scene, ViewLayer | Sample 12/12
+Fra:1 Mem:59.64M (Peak 87.49M) | Time:00:12.31 | Mem:32.82M, Peak:32.82M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/ef9dd331e0cf/duskvarn-da-massif-combe/art/massif-combe/combe-studio.jpg'
+Time: 00:12.67 (Saving: 00:00.34)
+
+21:48:27 | INFO: Data are loaded, start creating Blender stuff
+21:48:27 | INFO: Blender create Mesh node PinAlpin
+21:48:27 | INFO: Blender create Mesh node PinRampant
+21:48:27 | INFO: Blender create Mesh node SoucheAlpine
+21:48:27 | INFO: Blender create Mesh node GisementAlpin
+21:48:27 | INFO: Blender create Mesh node GisementEpuise
+21:48:27 | INFO: Blender create Mesh node FibreAlpine
+21:48:27 | INFO: glTF import finished in 0.01s
+Fra:1 Mem:13.25M (Peak 13.25M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Terrain exact échantillonné
+Fra:1 Mem:13.25M (Peak 13.25M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | PinRampant.001
+Fra:1 Mem:13.68M (Peak 13.68M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FibreAlpine.001
+Fra:1 Mem:13.89M (Peak 13.89M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | GisementAlpin.001
+Fra:1 Mem:13.95M (Peak 13.95M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | PinAlpin.001
+Fra:1 Mem:14.10M (Peak 14.10M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:14.07M (Peak 14.10M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading combe-web
+Fra:1 Mem:14.77M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:14.77M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:14.77M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:14.77M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:15.00M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.01 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.01 | Mem:1.09M, Peak:1.09M | Scene, ViewLayer | Updating Geometry BVH PinAlpin 1/1 | Building BVH
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.01 | Mem:1.11M, Peak:1.11M | Scene, ViewLayer | Updating Geometry BVH PinAlpin 1/1 | Building BVH 0%
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.01 | Mem:1.13M, Peak:1.15M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.01 | Mem:1.13M, Peak:1.15M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.01 | Mem:1.69M, Peak:1.97M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.01 | Mem:1.69M, Peak:1.97M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:1.69M, Peak:1.97M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.13M, Peak:2.13M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.13M, Peak:2.13M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.13M, Peak:2.13M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.13M, Peak:2.13M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.13M, Peak:2.13M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.21M, Peak:2.21M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.21M, Peak:2.21M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.21M, Peak:2.21M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.21M, Peak:2.21M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:15.53M (Peak 16.08M) | Time:00:00.01 | Mem:2.13M, Peak:2.21M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:15.53M (Peak 16.08M) | Time:00:00.01 | Mem:2.21M, Peak:2.21M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:15.53M (Peak 16.08M) | Time:00:00.01 | Mem:2.21M, Peak:2.21M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:15.53M (Peak 16.08M) | Time:00:00.01 | Mem:2.21M, Peak:2.21M | Scene, ViewLayer | Sample 0/12
+Fra:1 Mem:42.93M (Peak 42.93M) | Time:00:00.88 | Remaining:00:09.53 | Mem:29.62M, Peak:29.62M | Scene, ViewLayer | Sample 1/12
+Fra:1 Mem:55.11M (Peak 79.46M) | Time:00:09.63 | Mem:29.62M, Peak:29.62M | Scene, ViewLayer | Sample 12/12
+Fra:1 Mem:55.11M (Peak 79.46M) | Time:00:09.63 | Mem:29.62M, Peak:29.62M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/ef9dd331e0cf/duskvarn-da-massif-combe/art/massif-combe/combe-42-studio.jpg'
+Time: 00:09.71 (Saving: 00:00.07)
+
+21:48:37 | INFO: Data are loaded, start creating Blender stuff
+21:48:37 | INFO: Blender create Mesh node PinAlpin
+21:48:37 | INFO: Blender create Mesh node PinRampant
+21:48:37 | INFO: Blender create Mesh node SoucheAlpine
+21:48:37 | INFO: Blender create Mesh node GisementAlpin
+21:48:37 | INFO: Blender create Mesh node GisementEpuise
+21:48:37 | INFO: Blender create Mesh node FibreAlpine
+21:48:37 | INFO: glTF import finished in 0.01s
+Fra:1 Mem:13.25M (Peak 13.25M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | PinRampant.001
+Fra:1 Mem:13.32M (Peak 13.32M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FibreAlpine.001
+Fra:1 Mem:13.39M (Peak 13.39M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | GisementAlpin.001
+Fra:1 Mem:13.42M (Peak 13.42M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | PinAlpin.001
+Fra:1 Mem:13.58M (Peak 13.58M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Terrain exact échantillonné
+Fra:1 Mem:14.10M (Peak 14.10M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:14.07M (Peak 14.10M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading combe-web
+Fra:1 Mem:14.77M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:14.77M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:14.77M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:14.77M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:14.85M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:15.00M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.00 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.00 | Mem:1.09M, Peak:1.09M | Scene, ViewLayer | Updating Geometry BVH PinAlpin 1/1 | Building BVH
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.00 | Mem:1.11M, Peak:1.11M | Scene, ViewLayer | Updating Geometry BVH PinAlpin 1/1 | Building BVH 0%
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.01 | Mem:1.13M, Peak:1.15M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.01 | Mem:1.13M, Peak:1.15M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.01 | Mem:1.72M, Peak:2.00M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:15.09M (Peak 16.08M) | Time:00:00.01 | Mem:1.72M, Peak:2.00M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:1.72M, Peak:2.00M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.16M, Peak:2.16M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.16M, Peak:2.16M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.16M, Peak:2.16M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.16M, Peak:2.16M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.16M, Peak:2.16M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.24M, Peak:2.24M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.24M, Peak:2.24M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.24M, Peak:2.24M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:15.52M (Peak 16.08M) | Time:00:00.01 | Mem:2.24M, Peak:2.24M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:15.53M (Peak 16.08M) | Time:00:00.01 | Mem:2.16M, Peak:2.24M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:15.53M (Peak 16.08M) | Time:00:00.01 | Mem:2.24M, Peak:2.24M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:15.53M (Peak 16.08M) | Time:00:00.01 | Mem:2.24M, Peak:2.24M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:15.53M (Peak 16.08M) | Time:00:00.01 | Mem:2.24M, Peak:2.24M | Scene, ViewLayer | Sample 0/12
+Fra:1 Mem:42.93M (Peak 42.93M) | Time:00:00.95 | Remaining:00:10.37 | Mem:29.65M, Peak:29.65M | Scene, ViewLayer | Sample 1/12
+Fra:1 Mem:55.11M (Peak 79.46M) | Time:00:08.92 | Mem:29.65M, Peak:29.65M | Scene, ViewLayer | Sample 12/12
+Fra:1 Mem:55.11M (Peak 79.46M) | Time:00:08.92 | Mem:29.65M, Peak:29.65M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/ef9dd331e0cf/duskvarn-da-massif-combe/art/massif-combe/combe-317-studio.jpg'
+Time: 00:09.00 (Saving: 00:00.08)
+
+
+Blender quit

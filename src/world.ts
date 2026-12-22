@@ -465,7 +465,7 @@ function pay(s:State,c:Bag):boolean{
 export {costText};
 function usesPick(s:State,n:Node):boolean{return n.kind==='pierre'&&s.atelier?.pic===true;}
 // A finite starting supply remains finite for branches and some large deposits.
-function regrowDelay(n:Node):number{
+export function regrowDelay(n:Node):number{
   if(n.kind==='fibre'||n.kind==='baies')return 900;
   if(n.max<5||n.id.includes('basalte')||Number(n.id.split('-').at(-1))%3===0)return 0;
   return n.kind==='bois'?1800:2700;
@@ -499,6 +499,11 @@ function gatherPlan(s:State){
   if(atSea(s))return refused('Il faut être à terre pour récolter.');
   const n=reach(s);
   if(!n)return refused('Approche une branche, un amas de pierre ou une touffe de fibres.');
+  return resourceGatherPlan(s,n);
+}
+/** Common resource transaction, called only after the actual local reach/terrain check. */
+export function resourceGatherPlan(s:State,n:Node){
+  if(n.left<=0)return refused('Ressource épuisée.');
   const staminaCost=n.kind==='bois'&&s.axe?7:4;
   if(s.player.stamina<staminaCost)return refused('Reprends ton souffle.');
   const renewable=n.id!==s.shoal.reserve.id&&regrowDelay(n)>0;
@@ -506,8 +511,7 @@ function gatherPlan(s:State){
   if(s.bag[n.kind]+amount>MATERIAL_LIMIT)return refused('Le sac ne peut pas prendre cette récolte.');
   return {ok:true as const,n,amount,staminaCost};
 }
-export function gather(s:State):Result{
-  const plan=gatherPlan(s);
+function applyResourceGather(s:State,plan:ReturnType<typeof resourceGatherPlan>):Result{
   if(!('n' in plan))return plan;
   const {n,amount,staminaCost}=plan;
   s.player.stamina-=staminaCost;
@@ -515,6 +519,8 @@ export function gather(s:State):Result{
   const delay=regrowDelay(n);if(!n.left&&delay&&n.id!==s.shoal.reserve.id)n.regrowAt=s.t+delay;
   return accepted('+'+amount+' '+names[n.kind]);
 }
+export function gatherResourceNode(s:State,n:Node):Result{return applyResourceGather(s,resourceGatherPlan(s,n));}
+export function gather(s:State):Result{return applyResourceGather(s,gatherPlan(s));}
 export function craft(s:State):Result{
   if(atSea(s))return refused('Il faut être à terre pour fabriquer.');
   if(s.axe)return refused('Tu possèdes déjà une hache de silex.');
@@ -739,7 +745,7 @@ function insideSolid(s:State,p:P,r:number):boolean{
   return (dist(s.shelter,p)<5&&REFUGE.some(h=>occupied(h,frame(s.shelter).local(p),r)))||
     (dist(s.ruins,p)<2.7&&VESTIGES_BODIES.some(h=>occupied(h,frame(s.ruins).local(p),r)));
 }
-function solidRadius(n:Node):number{
+export function solidRadius(n:Node):number{
   return n.left>0&&n.max>=5?(n.kind==='pierre'?1.15:n.kind==='bois'?.64:0):0;
 }
 export function firstStormCold(s:State):boolean{
