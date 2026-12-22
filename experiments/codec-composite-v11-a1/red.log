@@ -1,0 +1,21 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: actual paid v10 must be recognized without creating activation
++ actual - expected
+
++ 'future'
+- 'moulin-v10'
+
+    at file:///workspace/scratch/ef9dd331e0cf/duskvarn-110-published-proof/[eval1]:14:101
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'future',
+  expected: 'moulin-v10',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

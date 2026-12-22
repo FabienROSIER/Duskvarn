@@ -1,0 +1,360 @@
+{
+  "privateChecks": [
+    {
+      "p": "experiments/dent-recovery/fixtures/42-abri.json",
+      "v": 10,
+      "sha": "fe7e0446427a6bdd8f725bc94264730dcc6d4759d2aa0118ce87adc4e5c14738",
+      "classification": "lab-private"
+    },
+    {
+      "p": "experiments/massif-camp-recovery/fixtures/317-camp.json",
+      "v": 101,
+      "sha": "7d6b5fb15befb1a6b5e63bff5bc6eb7f92124bdb44e04a13b9394cb3187ff526",
+      "classification": "lab-private"
+    },
+    {
+      "p": "experiments/assises-pente/fixtures/retour-dent.json",
+      "v": 102,
+      "sha": "a0c9efe6943c8585ab83499c1015b80541632245f52b568b520cc3cbf8e1b0ba",
+      "classification": "lab-private"
+    },
+    {
+      "p": "experiments/massif-ancien-chantier/fixtures/317-quai.json",
+      "v": 103,
+      "sha": "1547767f5d2fa018c6d0a0d190e4047c46ec846f4f3595d9aa62a658f26bdb37",
+      "classification": "lab-private"
+    },
+    {
+      "p": "experiments/massif-frein-ancrage/fixtures/317-quai-fer.json",
+      "v": 104,
+      "sha": "049f41a57e612f7e0fee00af4b6babfe980e90f4aea71d62f82f33fa5da187e3",
+      "classification": "lab-private"
+    },
+    {
+      "p": "experiments/massif-combe/fixtures/42-work.json",
+      "v": 105,
+      "sha": "0a0614a1142bdd4dbb6ef7bc4f2f413a559bea3dc77fb0d866c568390e484590",
+      "classification": "lab-private"
+    },
+    {
+      "v": 120,
+      "sha": "0b13b74f5eb25a49c5e203191a512ce9896f7f659ef82c699874c005f9c4d95f",
+      "classification": "lab-private"
+    }
+  ],
+  "oldPairProtected": true,
+  "oldV10StoreExact": true,
+  "fixtures": 39,
+  "versions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "fixturesDetails": [
+    {
+      "p": "tests/fixtures/appuis-palissade/233-mur-existant.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "3d2ed541ebf3aea382bdac2d6ba070513727e34335d0008c1c72e203ff621219",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/appuis-palissade/233-plage.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "f8fdbb1b2223b0ae8d2bc5cbbcc1bca04b23fe95074f707fdd8229248ca0190f",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/appuis-palissade/233-pluie.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "bbcfd6dd8e69fe9e90ea82633290c30795220b2860feea2b3a79706743ac6263",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/appuis-palissade/42-plage.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "25ccc8181b3313bb3fd81f51d2a12011f82f1218acf312204580f250329ea95c",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/appuis-palissade/42-pluie.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "3d05cc55758f5640839889ef060759d03c4108d76fbac784233a15da09cb1fa0",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/bac-halte-233.v5.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "aa2a970dd464171445f7e6f979cd959dc70cea2d37dcbd152a7415cdbc90b47b",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/carnet-0.1.8.json",
+      "version": 1,
+      "kind": "legacy-preserve",
+      "sha": "885979b013f8cf876b8d35bcdbec5bb6944dce36d0b0d4acf05398066d327188",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/carnets-historiques/v2-mer.json",
+      "version": 2,
+      "kind": "legacy",
+      "sha": "865b0301b81bcd551fbd261090e3eb6810dd23d35dd7c3979b2695a3ec845a37",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/carnets-historiques/v3-cable.json",
+      "version": 3,
+      "kind": "legacy",
+      "sha": "5c1abebb4c9a9af9f42de2485e9e0a669ed2eb5a361c96b7cf256812443bf34f",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/carnets-historiques/v4-contrepoids.json",
+      "version": 4,
+      "kind": "legacy",
+      "sha": "14d234895259d41d63b3bf4db31dc9d47ceb47d083a8d1302175b434cdadcb6f",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/carte-cable-compacte.v5.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "39eb86580b99673127fce480b3438b5e03e40764b0bb1f4e0ea504591feb786f",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/cloches-goulet-butee.v8.json",
+      "version": 8,
+      "kind": "legacy",
+      "sha": "bcd4bff19691c12468497c684ca4d7adaf92ba8c8853cedad9a82f408e0def54",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/cloches-retour-neutre.v8.json",
+      "version": 8,
+      "kind": "legacy",
+      "sha": "c0b7f1e0d30747983f6490297e541405f5b43dfbe3281acb7f8687f23aef3fa9",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/contrepoids-dernier-souffle-233.v5.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "ab27767759d4f3e005e83115cebffcb4b96ace7014c651894e75dc843e1b1936",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/fours-abri-neutre.v9.json",
+      "version": 9,
+      "kind": "legacy",
+      "sha": "29e7a09b5c4188f014833e8a4aa77110d39fcfdc4bbda05c8a17f6f3f7af8562",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/fours-ancien-dans-four.v7.json",
+      "version": 7,
+      "kind": "legacy",
+      "sha": "7d4f21d4d47e63ebdd3e756bd73a5a4cc4fd9c65ef592842c168d4d6f6e50b53",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/fours-apres-cite-233.v7.json",
+      "version": 7,
+      "kind": "legacy",
+      "sha": "0780a8cb090c8c80928a56b6c43aa6e3b256732eb804d698d45f764571ba2654",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/fours-apres-cite-42.v7.json",
+      "version": 7,
+      "kind": "legacy",
+      "sha": "a9a1b06d971a3b21a1aef7af44d34baffa0c2864c6e378e6bde08e5d374f1774",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/lot-retirable-stock-3014.v1.json",
+      "version": 1,
+      "kind": "legacy-preserve",
+      "sha": "a6d929bc9060adbd1ccd9ffb782750beb814fe7aace94ffa28e02667ca915ea2",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/passe-quai-pluie-233.v5.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "a590551a75ce02e54132d66133dac44469d3bbed7d782ae9d25e68a90fdc8cf4",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/pic-planche-etabli.v1.json",
+      "version": 1,
+      "kind": "legacy-preserve",
+      "sha": "817bc0edeeb045bc1c1181b9fe30b99e1c6c201c4917b422f800c7bbe7b12a7a",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/portee-canot/avant-aube.json",
+      "version": 1,
+      "kind": "legacy-preserve",
+      "sha": "6fb952ba353fb7e8b2b3cc3a42753b14d277bc158ac3a68534dc2d7338dcd9e0",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/portee-canot/caisse-prise.json",
+      "version": 1,
+      "kind": "legacy-preserve",
+      "sha": "251758d73cf960f28a941dc2006c41d2a27f57c7b7c96f0578e8b81c8aa4644b",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/portee-canot/roche-hors-portee.json",
+      "version": 1,
+      "kind": "legacy-preserve",
+      "sha": "bce48716035f218517179f9a99934a41ba505f18f6d786ffc649a07c9a7c406f",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/retour-atelier-fermer-fabrication.v1.json",
+      "version": 1,
+      "kind": "legacy-preserve",
+      "sha": "64e84f1e3ca3313f656f71dbe7868fcd8b297c85672172dab904b2ac36093865",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/retour-camp-resseme-42.v5.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "024f096c9672a23118df1188b50ff492d53432d6f73f162cc28301f77202a9f4",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/scierie-quai-pluie.v5.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "f56100702f700b95147af26a63c65a60ec5d4ac68b4c580feedeff05adc7ba57",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/scierie-quai-sec.v5.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "ecbbcb1992362376f0289586efd2b53768d83c17e13394a7418a672e37834763",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/soins-foyer-allume.v4.json",
+      "version": 4,
+      "kind": "legacy",
+      "sha": "bfcd255a5d9a28deda4469a92d36a31feeaa320a17c2a3e01d6e12b52b656553",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/soins-toit-sans-feu.v4.json",
+      "version": 4,
+      "kind": "legacy",
+      "sha": "f71ef59685581addfad317553bbc97b5437d9559fbe8a51c9954dd9c876cdb73",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/toit-porteur/entree-215.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "2424b038fd7d045a750606326d27d753cfcdff54b3cb082688781fc5efd1a29f",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/toit-porteur/hors-rayon.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "8119459de967457f05ddc0311a744a2f0f45ff11f3be7b6a91c86c332a2a1b8a",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/toit-porteur/levier.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "11a0a6f005c9a21d3ed851d864c0332f1f50e29212b0a5724ce222edb85b62c1",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/toit-porteur/monte-bord.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "36b59e9bacb2f471decf0206ebdc8b9eeeaed5b1cb0c564fef6616f8fa0dcc6b",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/toit-porteur/monte-proche.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "2acd016522c2e364e4ef7d0b7e9dd6a568929ce5bd63d935a2a030aa95bcf44c",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/toit-porteur/pose-bord.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "8bfde696deb6603bc48afa281e29f2ca840c22ce1b91342e8958f5e19a159a52",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/toit-porteur/sortie-197.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "3fefa3086d84e848e8f535154340094b4a065f75e0851bc05d50a8d5266e50ea",
+      "framedExact": true
+    },
+    {
+      "p": "tests/fixtures/veille-cale-apres-pluie.v5.json",
+      "version": 5,
+      "kind": "legacy",
+      "sha": "4976d62047bf084807c4204793fe02d386cd3ce6c7c51c80eeba5c9fca9eb6f8",
+      "framedExact": true
+    },
+    {
+      "p": "synthetic native-paid v6",
+      "version": 6,
+      "kind": "legacy",
+      "sha": "70c3ffee94f80b8e1f21041bb7c78ebf35261a845340e9f4f4d1384bac1dc568",
+      "framedExact": true
+    }
+  ],
+  "paidV10": "dc885a0585041cb504e5b11897e5b91c69a4162edae2edbf407afdc3c8e28ef0",
+  "productiveSha": "e933212d4371d6942700bb8fa678f6e3e161a3694cffe3a0bbee88e45d94380d",
+  "productiveComposite": "8b7eebf6b3787381679985e0e942f34f9e8a7b33ffddd32abc6aae11923ccfca",
+  "ledger": {
+    "status": "travail",
+    "source": 0,
+    "rack": 2,
+    "completed": 1,
+    "issued": 1,
+    "debited": 6,
+    "dose": 0.25,
+    "energy": 45.25,
+    "duration": 45,
+    "enabled": true,
+    "wind": {
+      "rotorY": 3.185421595026037,
+      "terrainClear": 1,
+      "clearFraction": 1,
+      "screen": false,
+      "wind": 0.41,
+      "power": 1
+    }
+  },
+  "priorSha": "b046d8b5eb5527e9b6579ca2c6b55f3975e327dac50827d3758c58b3fc5b1229",
+  "emptyModule": "b3b1824a2e53cbd8a47790e4dc47ea54589ee16232c551ab139077e100934698",
+  "legacy9Exact": true
+}

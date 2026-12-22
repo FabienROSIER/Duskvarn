@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+const base=process.cwd();
+const legacy=await import(pathToFileURL(path.resolve(base,'src/cloches-session.ts')).href),world=await import(pathToFileURL(path.resolve(base,'src/world.ts')).href);
+const moulinRoot=process.env.MOULIN_V10_ROOT??path.resolve(base,'../duskvarn-lab-moulin-migration');
+const migration=await import(pathToFileURL(path.join(moulinRoot,'src/moulin-migration.ts')).href),moulin=await import(pathToFileURL(path.join(moulinRoot,'src/lab-moulin-relais.ts')).href),fixture=await import(pathToFileURL(path.join(moulinRoot,'tests/moulin-migration-fixture.ts')).href);
+const digest=raw=>createHash('sha256').update(raw).digest('hex');
+const f=fixture.moulinMigrationFixture(),original=legacy.saveClochesSession(f.s);
+const candidate=migration.prepareMoulinDerivation(f.s,f.saw,f.box,true);assert.ok(candidate.ok);
+const v10=candidate.raw;assert.equal(legacy.saveClochesSession(f.s),original);
+function inspect(raw){return legacy.readClochesSession(raw)?{kind:'legacy'}:{kind:'future'};}assert.equal(inspect(v10).kind,'moulin-v10','actual paid v10 must be recognized without creating activation');
