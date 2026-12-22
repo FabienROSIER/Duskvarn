@@ -9,11 +9,14 @@ test('acheter le palier II puis spécialiser trois outils depuis le carnet',asyn
  const bench=async()=>{await page.locator('#craft').tap();await page.getByRole('button',{name:'Établi',exact:true}).tap();};
  const scene=page.locator('#scene');
  await page.goto('/');await page.locator('#continue').tap();
- await expect(scene).toHaveAttribute('data-ateliers-rendus','1|0|0|0|0');await bench();
+ await expect(scene).toHaveAttribute('data-ateliers-rendus','1|0|0|0|0');
+ await expect(page.locator('#notice')).toBeHidden({timeout:20000});
+ await page.screenshot({path:info.outputPath('atelier-i-comparatif-320.png')});await bench();
  await expect(page.locator('[data-recipe="axe2"]')).toBeDisabled();
  for(const id of ['bench2','axe2','pick2','jacket2']){const card=page.locator('[data-recipe="'+id+'"]');await expect(card).toBeEnabled();await card.tap();await expect(card).toHaveText('Équipé');}
  await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-ateliers-rendus','0|1|0|0|0');
- await page.screenshot({path:info.outputPath('atelier-ii-face-320.png')});
+ await expect(page.locator('#notice')).toBeHidden({timeout:20000});
+ await page.screenshot({path:info.outputPath('atelier-ii-comparatif-320.png')});
  await page.reload();await page.locator('#continue').tap();
  await expect(scene).toHaveAttribute('data-ateliers-rendus','0|1|0|0|0');await bench();await expect(page.locator('#station')).toHaveText('Établi II accessible');
  expect(restore(await page.evaluate(k=>localStorage.getItem(k)!,key))?.atelier).toMatchObject({planche:11,corde:14,bench2:true,axe2:true,pick2:true,jacket2:true});
