@@ -19,6 +19,9 @@ body.massif-camp-open #tools .action{visibility:hidden}
 /* Native mount compass and prediction are informational, not path or input controls. */
 #massif-heading-rose:not([hidden]){position:absolute;z-index:5;pointer-events:none;right:var(--edge-right);top:calc(var(--edge-top) + 115px);width:94px;padding:3px;border:1px solid #d5ba86;border-radius:6px;background:#132834ed;color:#f9e3b4;text-align:center;line-height:1.04;box-shadow:0 2px 6px #091c2788}
 #massif-heading-rose svg{display:block;width:100%;height:auto}#massif-heading-rose small{font-size:.67rem;font-weight:650;display:block;margin:0 0 2px}
-#hint[data-pilotage=amber]{background:#f4d18e;color:#172d39;border-color:#ffc270}#hint[data-pilotage=red]{background:#ffad89;color:#172d39;border-color:#ef7766}#hint[data-pilotage] .direction-mark{color:#172d39}
-@media (min-width:630px){#massif-heading-rose:not([hidden]){top:calc(var(--edge-top) + 49px);width:96px}}
-@media (max-width:400px) and (max-height:520px){#massif-heading-rose:not([hidden]){top:calc(var(--edge-top) + 100px);width:82px}}
+body.in-game.massif-ride #hint[data-pilotage=amber]{background:#f4d18e;color:#172d39;border-color:#ffc270}body.in-game.massif-ride #hint[data-pilotage=red]{background:#ffad89;color:#172d39;border-color:#ef7766}body.in-game.massif-ride #hint[data-pilotage] .direction-mark{color:#172d39}
+@media (min-width:630px){#massif-heading-rose:not([hidden]){top:calc(var(--edge-top) + 76px);width:96px}}
+@media (max-width:400px) and (max-height:520px){#massif-heading-rose:not([hidden]){top:calc(var(--edge-top) + 115px);width:82px}body.massif-preparing .cameras{transform:translateY(42px)}body.massif-preparing #tools #attack{visibility:hidden}}
+/* Preserve notice lifetime, keep the line of sight ahead of the sliding player free. */
+body.in-game.massif-ride #notice:not(:empty){position:fixed;top:calc(var(--edge-top) + 115px);left:var(--edge-x);right:var(--edge-right);bottom:auto;max-width:none;width:auto;margin:0;text-align:left}
+@media (min-width:630px){body.in-game.massif-ride #notice:not(:empty){top:calc(var(--edge-top) + 76px);right:auto;width:max-content;max-width:310px}}

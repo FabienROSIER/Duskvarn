@@ -9,7 +9,7 @@ Base publique vérifiée : 0.1.106 (`7e1c24de`, 22/12 ; 576 tests moteur, 442 pa
 - [ ] Test neutre à l’aveugle et activité Massif restent indispensables ; aucun déploiement Dent seule.
 - [x] Massif LAB101 reconstruit : profils, vrai passage aller/retour, descente, reprise, modèles Blender réellement chargés, préflight/stage fail-closed, balises projetées hors interface dans deux formats. [Recette](docs/QA-MASSIF-APP-REPRISE.md). Ne pas assimiler aux anciens commits perdus ; pas de déploiement.
 - [x] Camp alpin facultatif : moteur et rendu greffés APP, 5/5 E2E ciblés (couverture/feu/coût, vrai clic, reprise/démontage, pluie, garde absent) et 644 natifs avant dernier indice + 8/8 ciblés après. [Recette](docs/QA-MASSIF-CAMP-APP-REPRISE.md).
-- [ ] Pilotage Massif après deux neutres : rosace locale/cap/pente, frein réel et prévision pure, contact/arrêt lisible ; tests CPU et 6/6 traces A/B exacts, recette Chromium puis nouveau neutre en cours. [Recette](docs/QA-MASSIF-PILOTAGE-LAB.md).
+- [x] Pilotage Massif après deux neutres : rosace locale/cap/pente, frein réel et prévision pure, contact/arrêt lisible ; 651/651 natifs, 6/6 traces A/B exactes, 5/5 Chromium ciblés (320×480/568, 844×390). Validation humaine finale différée jusqu’à contenu P0. [Recette](docs/QA-MASSIF-PILOTAGE-LAB.md).
 - [ ] Motifs de découverte et de seconde sortie (contenu distinct), qualité DA et provenance finale, puis régression complète avant toute publication.
 
 ## Intégré, tests ciblés

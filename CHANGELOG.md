@@ -19,7 +19,7 @@
 
 - Camp alpin facultatif : abri et foyer réellement payés, thermiques natives et preview de couverture sous pluie, démontage, ancien secours protégé ; raccord LAB101 sans déploiement. 5/5 Chromium ciblés (320×480/568, 844×390 pluie, renderer indisponible, reprise après vraie seconde sortie), 644 moteur avant dernier texte + 8 ciblés après. [Recette camp](docs/QA-MASSIF-CAMP-APP-REPRISE.md).
 
-- Laboratoire pilotage Massif : rosace des vrais caps de départ, lecture de pente, anticipation cap tenu et frein jusqu’à 4s à pas moteur exact, motif contact/arrêt. Six traces A/B identiques ; [recette en cours](docs/QA-MASSIF-PILOTAGE-LAB.md). Aucun changement de physique/commandes ni itinéraire imposé.
+- Laboratoire pilotage Massif : rosace des vrais caps de départ, lecture de pente, anticipation cap tenu et frein jusqu’à 4s à pas moteur exact, motif contact/arrêt. Six traces A/B identiques, 651/651 natifs et 5/5 Chromium ciblés (480/568/844, contact réel et arrêt) ; [recette](docs/QA-MASSIF-PILOTAGE-LAB.md). Aucun changement de physique/commandes ni itinéraire imposé.
 
 ## 0.1.106 · Arpenteurs et Fours des Cloches (publié le 22 décembre 2026)
 
