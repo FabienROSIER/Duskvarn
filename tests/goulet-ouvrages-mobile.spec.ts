@@ -2,6 +2,7 @@ import {expect,test,type BrowserContext,type Page} from '@playwright/test';
 import {auxOuvrages} from './goulet-ouvrages-fixture.ts';
 import {restore,serialize,type P,type State} from '../src/world.ts';
 import {waitInPlace} from './stationary-clock.ts';
+import {holdNativeTouch} from './native-touch-hold.ts';
 
 const slot='duskvarn-v1-1';
 async function tap(page:Page,sel:string){
@@ -23,7 +24,7 @@ async function foot(page:Page,context:BrowserContext){
    const b=(await page.locator('#joystick').boundingBox())!,x=b.x+b.width/2,y=b.y+b.height/2,r=Math.min(b.width,b.height)*.34;
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+r*dx/L,y:y+r*dz/L}]});
-   await waitInPlace(page,Math.round(L/4.7*1000));
+   await holdNativeTouch(()=>waitInPlace(page,Math.round(L/4.7*1000)));
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    // Allow Chromium to finish the real drag gesture before the next tap.
    await waitInPlace(page,650);

@@ -4,6 +4,7 @@ import {forgeView,ferrureStock,forgeWarmth,forgeAction} from '../src/fours.ts';
 import {fixtureEtapesFours,fixtureMurFerrure} from './fours-fixture.ts';
 import {TOUCH_DEAD_ZONE} from '../src/touch-stick.ts';
 import {waitInPlace} from './stationary-clock.ts';
+import {holdNativeTouch} from './native-touch-hold.ts';
 const key='duskvarn-v1-1';
 for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Les Fours ${width}×${height}`,()=>{
   test.use({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
@@ -30,7 +31,7 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Les
         const axis=TOUCH_DEAD_ZONE+(1-TOUCH_DEAD_ZONE)*amplitude;
         await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz}]});
         await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+dx/L*r*axis,y:cz+dz/L*r*axis}]});
-        await page.clock.runFor(ms);
+        await holdNativeTouch(()=>page.clock.runFor(ms));
         await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
         // Separate the next actual touchscreen Pause from the preceding drag.
         // waitInPlace keeps the real 1/60 s simulation while drawing fewer frames.

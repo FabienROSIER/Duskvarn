@@ -82,3 +82,8 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 - [x] Placement local de la notice hors avatar à la halle : 3/3 ciblés en 320×480/568 et 844×390, durée 9–18 s intacte, reprise du placement normal hors chantier.
 - [x] Compréhension sans solution fournie : premier agent neutre comprend digue/muret mais manque anneau ; deuxième retrouve anneau mais pas muret (notice masque scène). Troisième sur RC corrigée trouve et essaie les deux, prédit leurs effets avant action, sans fixer. Digue traversée sans guide. Épreuve qualitative par agents, pas téléphone physique. L’utilité future des îlots et la matérialisation des conséquences restent des pistes distinctes.
 - [ ] Après les correctifs, donner aux deux petits îlots une activité ou un usage distinct et utile. Le testeur a spontanément cherché à récolter près du poteau décoratif de l’oseraie ; aucun nœud récoltable n’y existe aujourd’hui. Ne pas ajouter de bonus sans geste réel ni compromettre anciens carnets.
+
+## Recette 0.1.106 · 22/12 · après les runs 194/195
+- [x] Diagnostiquer les deux échecs de sélection de texte (notice vivante et historique), le délai de reprise et les gestes tactiles émulés. [Messages](docs/QA-NOTICES-RECETTE-106.md), [gestes](docs/QA-GESTES-CHROMIUM-106.md).
+- [x] Correctifs de recette indépendants : 5/5 et 10/10 parcours ciblés, 576/576 moteur sur chaque clone, 57/57 fichiers de build identiques. Revue indépendante : 442 parcours inchangés, pas de modification produit ni de workflow.
+- [ ] Cumul des correctifs de recette, validation complète GitHub, publication seulement après validation et contrôle des fichiers publics. La 0.1.105 reste en ligne.
