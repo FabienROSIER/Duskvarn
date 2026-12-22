@@ -1,5 +1,7 @@
 /** Native-height alpine relief and physical shelters. No input, save or gameplay mutation. */
 import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {releaseStaticModel} from './detruire-maillage.ts';
 import {seaHeight} from './skiff-waterline.ts';
 import type {MassifSite} from './massif-terrain.ts';
 import type {dentIsland} from './dent-terrain.ts';
@@ -103,39 +105,64 @@ export function makeAlpineTerrainLayer(site:AlpineSite,prefix:string){
  }
  return {group,sync,clear,count:()=>tiles.size,dispose(){if(disposed)return;disposed=true;clear();mat.dispose();group.removeFromParent();group.clear();}};
 }
-function wallMesh(site:AlpineSite,w:{x:number;z:number;hx:number;hz:number},top:number,mat:T.Material){
- const p:number[]=[],ind:number[]=[],corners=[[w.x-w.hx,w.z-w.hz],[w.x-w.hx,w.z+w.hz],[w.x+w.hx,w.z+w.hz],[w.x+w.hx,w.z-w.hz]];
- for(const [x,z] of corners)p.push(x!,site.height({x:x!,z:z!}),z!);
- for(const [x,z] of corners)p.push(x!,top,z!);
- for(let i=0;i<4;i++){const j=(i+1)%4;ind.push(i,j,i+4,j,j+4,i+4);}ind.push(4,5,6,4,6,7);
- return new T.Mesh(geometry(p,ind),mat);
-}
 function rockSurface(site:AlpineSite,r:{x:number;z:number;r:number},mat:T.Material){
  const count=16,cx=site.center.x+r.x,cz=site.center.z+r.z,offset=.032,p=[cx,site.height({x:cx,z:cz})+offset,cz],ind:number[]=[];
  for(let ring=1;ring<=3;ring++)for(let i=0;i<count;i++){const a=i/count*Math.PI*2,x=cx+Math.cos(a)*r.r*ring/3,z=cz+Math.sin(a)*r.r*ring/3;p.push(x,site.height({x,z})+offset,z);}
  for(let i=0;i<count;i++){const j=(i+1)%count;ind.push(0,1+j,1+i);for(let ring=1;ring<=2;ring++){const a=1+(ring-1)*count+i,b=1+(ring-1)*count+j,c=1+ring*count+i,d=1+ring*count+j;ind.push(a,b,c,b,d,c);}}
  return new T.Mesh(geometry(p,ind),mat);
 }
-/** Physical landmarks only. Walls and footprint are those used by collision and cover.
- * A modest ochre fascia lives above the actual shelter roof, not in the entrance. */
-export function makeAlpineLandmarks(site:AlpineSite,prefix:string){
+/** Blender landmarks, exact native walls and roof. The geological surface is part of native relief. */
+type LandmarkOptions={refugeUrl?:string|null;markerUrl?:string|null};
+type AssetStatus='loading'|'blender'|'missing'|'absent';
+const REFUGE=new URL('./assets/refuge-alpin.glb',import.meta.url).href,MARKER=new URL('./assets/balise-cotiere.glb',import.meta.url).href;
+function named(scene:T.Object3D,name:string):T.Mesh<T.BufferGeometry,T.Material>{
+ const m=scene.getObjectByName(name);if(!(m instanceof T.Mesh)||Array.isArray(m.material)||!(m.material instanceof T.MeshStandardMaterial)||!m.material.map)throw Error('Modèle Blender incomplet : '+name);
+ return m as T.Mesh<T.BufferGeometry,T.Material>;
+}
+function anchoredWall(unit:T.Mesh<T.BufferGeometry,T.Material>,site:AlpineSite,w:{x:number;z:number;hx:number;hz:number},top:number){
+ const geo=unit.geometry.clone(),p=geo.getAttribute('position'),longX=w.hx>=w.hz;
+ // Transform the original Blender mesh to the rectangle already defined by the engine.
+ unit.geometry.computeBoundingBox();const b=unit.geometry.boundingBox!;if(Math.abs(b.min.y)>1e-5||Math.abs(b.max.y-1)>1e-5)throw Error('mur sans pied natif');
+ for(let i=0;i<p.count;i++){
+  const l=(p.getX(i)-b.min.x)/(b.max.x-b.min.x)*2-1,t=(p.getZ(i)-b.min.z)/(b.max.z-b.min.z)*2-1;
+  const x=w.x+(longX?l:t)*w.hx,z=w.z+(longX?t:-l)*w.hz,ground=site.height({x,z});
+  p.setXYZ(i,x,ground+(top-ground)*p.getY(i),z);
+ }p.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();return new T.Mesh(geo,unit.material);
+}
+export function alpineDockMarkerPoint(site:AlpineSite){
+ const dock=site.dock;
+ for(const dx of [3,-3,2.5,-2.5,4,-4])for(const dz of [.8,0,-.8]){
+  const p={x:dock.land.x+dx,z:dock.land.z+dz},points=[p,...[-.27,.27].flatMap(x=>[-.27,.27].map(z=>({x:p.x+x,z:p.z+z})))];
+  if(!points.every(q=>site.standable(q)))continue;
+  const ys=points.map(site.height);if(Math.max(...ys)-Math.min(...ys)>.40)continue;
+  return {...p,y:Math.min(...ys)};
+ }return null;
+}
+export function makeAlpineLandmarks(site:AlpineSite,prefix:string,options:LandmarkOptions={}){
  const group=new T.Group();group.name=prefix+'-landmarks';
- const stone=new T.MeshStandardMaterial({color:0x626e76,roughness:1,flatShading:true,side:T.DoubleSide});
- const roofMat=new T.MeshStandardMaterial({color:0x879294,roughness:.95});
- const accent=new T.MeshStandardMaterial({color:0xc39c60,roughness:.9});
  const rockMat=new T.MeshStandardMaterial({color:0x424b52,roughness:1,flatShading:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
- const roofs:T.Object3D[]=[];
- for(const [i,s] of site.shelters.entries()){
-  for(const [j,w] of s.walls.entries()){const m=wallMesh(site,w,s.roofY,stone);m.name=prefix+'-wall-'+i+'-'+j;m.castShadow=true;m.receiveShadow=true;group.add(m);}
-  // One fixed rectangle at the exact underside. Its fascia remains within footprint and disappears with roof.
-  const roof=new T.Group();roof.name=prefix+'-roof-'+i;roof.position.set(s.center.x,s.roofY,s.center.z);
-  const slab=new T.Mesh(new T.BoxGeometry(s.halfX*2,.18,s.halfZ*2),roofMat);slab.position.y=.09;slab.castShadow=true;slab.receiveShadow=true;roof.add(slab);
-  const trim=new T.Mesh(new T.BoxGeometry(s.halfX*2,.06,.035),accent);trim.position.set(0,.055,s.halfZ-.0175);roof.add(trim);
-  roofs.push(roof);group.add(roof);
- }
- for(const [i,r] of site.rocks.entries()){const m=rockSurface(site,r,rockMat);m.name=prefix+'-rock-'+i;m.receiveShadow=true;group.add(m);}
- let disposed=false;
- return {group,sync(p:Pt,covered:boolean){if(disposed)return;
-  for(let i=0;i<roofs.length;i++){const s=site.shelters[i]!,inside=Math.abs(p.x-s.center.x)<=s.halfX&&Math.abs(p.z-s.center.z)<=s.halfZ;roofs[i]!.visible=!(covered&&inside);}
- },dispose(){if(disposed)return;disposed=true;group.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose();});for(const m of [stone,roofMat,accent,rockMat])m.dispose();group.removeFromParent();group.clear();}};
+ const roofs:T.Object3D[]=[],clonedWalls:T.BufferGeometry[]=[],rocks:T.BufferGeometry[]=[];let disposed=false,last:Pt|null=null,cover=false,source:T.Object3D|null=null,markerSource:T.Object3D|null=null;
+ for(const [i,r] of site.rocks.entries()){const m=rockSurface(site,r,rockMat);m.name=prefix+'-rock-'+i;m.receiveShadow=true;rocks.push(m.geometry);group.add(m);}
+ let refugeStatus:AssetStatus='loading',markerStatus:AssetStatus='loading';
+ const sync=(p:Pt,covered:boolean)=>{if(disposed)return;last=p;cover=covered;for(let i=0;i<roofs.length;i++){const s=site.shelters[i]!,inside=Math.abs(p.x-s.center.x)<=s.halfX&&Math.abs(p.z-s.center.z)<=s.halfZ;roofs[i]!.visible=!(covered&&inside);}};
+ const loader=new GLTFLoader(),refugeUrl=options.refugeUrl===undefined?REFUGE:options.refugeUrl,markerUrl=options.markerUrl===undefined?MARKER:options.markerUrl;
+ const loadRefuge=async()=>{if(!refugeUrl){refugeStatus='missing';return;}let scene:T.Object3D|undefined;
+  try{
+   scene=(await loader.loadAsync(refugeUrl)).scene;if(disposed){releaseStaticModel(scene);return;}
+   const unit=named(scene,'RefugeAlpinWallUnit'),roof=named(scene,'RefugeAlpinRoofUnit');
+   roof.geometry.computeBoundingBox();const b=roof.geometry.boundingBox!;if(Math.abs(b.min.x+.5)>1e-5||Math.abs(b.min.z+.5)>1e-5||Math.abs(b.max.x-.5)>1e-5||Math.abs(b.max.z-.5)>1e-5||Math.abs(b.min.y)>1e-5)throw Error('toit différent');
+   const parts=new T.Group();
+   for(const [i,s] of site.shelters.entries()){
+    for(const [j,w] of s.walls.entries()){const m=anchoredWall(unit,site,w,s.roofY);m.name=prefix+'-wall-'+i+'-'+j;m.castShadow=true;m.receiveShadow=true;clonedWalls.push(m.geometry);parts.add(m);}
+    const cap=new T.Mesh(roof.geometry,roof.material);cap.name=prefix+'-roof-'+i;cap.position.set(s.center.x,s.roofY,s.center.z);cap.scale.set(s.halfX*2,1,s.halfZ*2);cap.castShadow=true;cap.receiveShadow=true;parts.add(cap);roofs.push(cap);
+   }group.add(parts);source=scene;refugeStatus='blender';if(last)sync(last,cover);
+  }catch{if(scene&&source!==scene)releaseStaticModel(scene);for(const g of clonedWalls.splice(0))g.dispose();roofs.length=0;refugeStatus='missing';}
+ };
+ const loadMarker=async()=>{const p=alpineDockMarkerPoint(site);if(!p){markerStatus='absent';return;}if(!markerUrl){markerStatus='missing';return;}let scene:T.Object3D|undefined;
+  try{scene=(await loader.loadAsync(markerUrl)).scene;if(disposed){releaseStaticModel(scene);return;}const asset=named(scene,'BaliseCotiere');asset.geometry.computeBoundingBox();const b=asset.geometry.boundingBox!;if(b.min.y<-.001||b.max.y>2.601||b.max.x>.261||b.min.x<-.261)throw Error('balise hors gabarit');
+   const m=new T.Mesh(asset.geometry,asset.material);m.name=prefix+'-dock-marker';m.position.set(p.x,p.y,p.z);m.rotation.y=site.dock.departHeading;group.add(m);markerSource=scene;markerStatus='blender';
+  }catch{if(scene&&markerSource!==scene)releaseStaticModel(scene);markerStatus='missing';}
+ };
+ const ready=Promise.all([loadRefuge(),loadMarker()]).then(()=>{});
+ return {group,ready,status:()=>({refuge:refugeStatus,marker:markerStatus}),sync,dispose(){if(disposed)return;disposed=true;for(const g of [...clonedWalls,...rocks])g.dispose();rockMat.dispose();if(source)releaseStaticModel(source);if(markerSource)releaseStaticModel(markerSource);group.removeFromParent();group.clear();}};
 }
