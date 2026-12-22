@@ -14,8 +14,8 @@ Les triangles, leur orientation, chaque position et leurs normales coïncident a
 ## Sources et dérivés
 
 - `Canot.blend` : les trois objets Blender originaux éditables, leur atlas et leurs pigments d’origine conservés comme attribut de travail.
-- `textures/canot-pigments.png` : source originale de 640 × 320 ; `canot-web.jpg` est sa version embarquée (aucune texture tierce).
-- `../../src/assets/canot.glb` : 149 368 octets ; SHA-256 `72ef76a9af02f24cab5885415a8405075f2a2ab46513813661a5007bbf82650d`.
+- `textures/canot-pigments.png` : source originale de 800 × 320 ; `canot-web.jpg` est sa version embarquée (aucune texture tierce).
+- `../../src/assets/canot.glb` : 154 720 octets ; SHA-256 `455fd835b1e5ac5983b03d47f199eda2a598edb9679b986f29f668685ed002a7`.
 
 ```sh
 python art/canot/peindre.py
@@ -41,3 +41,23 @@ La comparaison WebGL porte sur six trames stables de chaque côté, sur la grain
 | Paysage 844 × 390, mer sous la pluie | 22 / 22 | 36 405 / 36 405 |
 
 Les parcours ont rejoué le Chenal au clavier avec fermeture et réouverture de la partie, le Large au manche tactile en mouvement réduit, l’absence du GLB et sa relance sans modifier la sauvegarde, puis la navigation avec le seul secours intégré et le chargement tardif de Rivage. Au cadrage paysage en mer, la coque mesure environ 60 px. Le liseré et les pales restent séparables ; les petites réparations et le grain sont avant tout sensibles de près. Aucun téléphone physique ni FPS n’a été mesuré.
+
+
+## Proue visible sans marqueur d’interface
+
+Le pilote avance selon `(sin(heading), cos(heading))` dans le plan X/Z du moteur : l’avant de la coque est donc son extrémité GLB +Z (Blender −Y). Le banc avant et le haut du liseré/étrave portent un pigment crème patiné, réservé à 56 faces existantes (127 triangles exportés, 0,470 m² de projection cumulée sur XZ, entre +1,115 et +1,976 m). Aucune géométrie ajoutée ni modifiée, aucun halo, aucune boussole supplémentaire, aucune promesse de guidage automatique. La cinquième colonne de l’atlas ne modifie aucun pixel des 16 anciennes tuiles dans la source PNG ; le JPEG est réexporté et l’atlas reste unique. Le GLB gagne 5 352 octets, les 1 381 triangles et leurs normales/orientations sont identiques, comme les transformations des tolets et la coque pour le masque de l’eau. La couleur claire est un repère physique, pas une indication de navigation.
+
+Pour une comparaison de studio (deux poses portrait, paysage et détail) :
+```sh
+blender -b art/canot/Canot.blend -t 2 --python-exit-code 1 --python art/canot/studio-proue.py -- /chemin/de/rendu/existant
+```
+
+Test dédié sur les UV et le sens avant : RED avant le nouveau pigment ; GREEN après. Comparaison témoin/candidat du studio sur 320×480 et 844×390 : la bande de proue reste visible aux deux azimuts. En Chromium réel (zoom natif, mouvement réduit), 320×480 jour/nuit-pluie et 844×390 jour, comparaison ancienne texture/candidate depuis les mêmes octets et pose sans vitesse : le repère clair passe de droite à gauche lors du vrai virage tactile, puis une rame en avant avance dans le vecteur du cap (projection positive >0,20 m). Au 320×480 le contraste est plus discret de nuit mais lisible sur les captures (zone locale de 14×13 px, percentile 90 de moyenne RGB, 58→105 de nuit, 98→157 de jour; indicatif, non calibré). Chaque parcours reprend exactement les octets à la pause, puis charge le canot Blender. Aucun changement de commandes, ni mesure sur téléphone réel. Le secours natif conserve sa géométrie et ses contrôles, sans nouveau marquage. Ce n’est pas une preuve d’une meilleure manœuvre humaine.
+
+Recette du changement : 499/499 moteur et build, 8/8 Chromium (3 cas proue avec vieux GLB témoin hors produit + 4 canot-browser + 1 audit-waterline). Les quatre contrôles canot incluent les deux GLB absents, leur relance sans modifier le carnet, le chargement tardif et le verrou de première navigation.
+
+```sh
+# Témoin facultatif pour la comparaison : ancien GLB extrait hors produit.
+git show fb755d6:src/assets/canot.glb >/tmp/canot-temoin.glb
+DUSK_CANOT_TEMOIN=/tmp/canot-temoin.glb DUSK_TEST_PORT=49674 npm run e2e -- --workers=1 tests/canot-proue.spec.ts tests/canot-browser.spec.ts tests/audit-waterline.spec.ts
+```

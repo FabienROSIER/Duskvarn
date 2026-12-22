@@ -186,6 +186,13 @@
 @media(min-width:711px) and (max-height:450px){
   .messages {left:calc(var(--edge-x) + 320px)}
 }
+/* À la cale du Rivage : voile, avis et froid au-dessus des actions, hors du comparateur. */
+@media(orientation:landscape) and (pointer:fine) and (min-width:761px) and (max-height:450px){
+  body:not(.aboard):has(#quay-sail:not([hidden])) .messages {
+    bottom:calc(var(--edge-bottom) + 76px);
+    right:calc(var(--edge-right) + 227px);
+  }
+}
 @media(max-width:710px) and (max-height:450px){
   #voyage-expand {top:calc(var(--edge-top) + 65px)}
   body:has(#cable-panel:not([hidden])) #cable-panel {padding:7px}
@@ -263,5 +270,18 @@
     justify-self:start;
     margin-inline:var(--edge-x) 0;
     width:min(270px,calc(100% - var(--edge-x) - var(--edge-right) - 96px));
+  }
+}
+
+
+/* At the unfinished halle only, free the central character and the two
+   physical appuis. Keep the contextual hint anchored in its existing row. */
+@media(orientation:portrait) and (max-width:589px) and (451px <= height <= 680px) {
+  body.halle-notice #notice:not(:empty) {
+    position:fixed;top:var(--halle-notice-top,calc(var(--edge-top) + 115px));bottom:auto;
+    left:var(--edge-x);right:var(--halle-notice-right,var(--edge-right));
+    max-width:none;max-height:var(--halle-notice-space,none);
+    overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+    pointer-events:auto;text-align:left;
   }
 }

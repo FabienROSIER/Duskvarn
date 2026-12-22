@@ -1,3 +1,4 @@
+import {feedbackDuration} from '../src/feedback-window.ts';
 import {expect, test, type Page} from '@playwright/test';
 import {newWorld,restore,serialize,useCable,worldCableRoute,worldCableStatus, type State} from '../src/world.ts';
 const key='duskvarn-v1-1',url='**/ressources-rivage-*.glb';
@@ -118,7 +119,8 @@ test('les marques locales des pins ne bloquent pas le lot Blender du Rivage',asy
     expect(fallback).toEqual([]);
     await expect(p.locator('#gather')).toHaveAccessibleName('Couper le bois');
     const notice=p.locator('#notice');
-    await expect(notice).toBeHidden();
+    // La reprise reste lisible 9 s ; laisser une marge de cadence WebGL.
+    await expect(notice).toBeHidden({timeout:feedbackDuration('Partie reprise, au moment exact de la sauvegarde.')+2_000});
     await p.screenshot({path:info.outputPath('pins-marques-et-decor-avec-rivage-blender.png')});
     expect((await read(p)).nodes.find(x=>x.id===n.id)?.left).toBe(n.max);
   }finally{await c.close();}

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {siteCite} from './cite.ts';
 import type {State} from './world.ts';
+import {makeDockLantern} from './goulet-ouvrages-visual.ts';
 
 type Bloc=readonly [x:number,y:number,z:number,largeur:number,hauteur:number,longueur:number,teinte:number];
 
@@ -23,14 +24,18 @@ export function makeCiteScene(seed:number){
     [32.15,3.04,8.28,.72,.44,2.8,socle],[32.15,3.28,8.28,.85,.08,2.82,pierre],
     [34,1.52,9.31,.86,.54,.69,socle],[34,1.9,9.31,.78,.28,.74,cuivre],
     // An open mooring ring and a broken wall: distinct silhouettes even without color.
-    [37.1,1.48,9.52,.52,.33,.41,socle],[37.1,1.72,9.52,.72,.16,.22,cuivre],
-    [36.78,1.99,9.52,.15,.46,.22,cuivre],[37.42,1.99,9.52,.15,.46,.22,cuivre],
-    [37.1,2.28,9.52,.72,.16,.22,cuivre],
+    [37.1,1.48,9.52,.52,.33,.41,socle],
     [42,1.48,9.52,1.04,.34,.46,socle],[41.72,1.85,9.52,.38,.5,.38,pierre],
     [42.31,1.72,9.52,.37,.31,.38,pierre],[41.64,2.1,9.52,.22,.21,.33,pierre],
     [38.95,1.40,6.2,.19,.3,2.13,pierre],[33.5,1.31,7.0,2.55,.18,.24,socle],
     [41.6,1.36,17.4,2.4,.33,.41,socle],[43.0,1.6,17.45,.36,.83,.36,pierre],
   ]);
+  // Same actual ring and stone foot, now a round open bronze loop instead
+  // of four copper blocks. The larger real opening survives the native 320px
+  // orthographic projection and cannot be mistaken for the treuil's box.
+  const anneau=new T.Mesh(new T.TorusGeometry(.45,.08,6,16),new T.MeshStandardMaterial({color:0xe1a65a,roughness:.76,metalness:.12,flatShading:true}));
+  anneau.name='CiteAnneau';anneau.position.set(site.appuis.ponton.x,2.175,9.52*site.sign);
+  anneau.raycast=()=>{};root.add(anneau);
   const eaves=[[-.90,-.55,-.67],[.90,-.55,-.67],[-.90,-.55,.67],[.90,-.55,.67]];
   const ridgeEnds=[[-.90,.57,0],[.90,.57,0]];
   const vertices=[...eaves,...ridgeEnds];
@@ -63,7 +68,8 @@ export function makeCiteScene(seed:number){
     [-2.7,.35,0,.18,.13,2.34,iron],[0,.35,0,.18,.13,2.34,iron],[2.7,.35,0,.18,.13,2.34,iron],
     [-3.72,.13,0,.18,.1,2.33,side],[3.72,.13,0,.18,.1,2.33,side],
   ],1);
-  root.add(caisson);
+  const lamp=makeDockLantern('AmerCite',site.caisson.ponton.x+3.38,1.275,site.caisson.ponton.z+.73*site.sign);
+  lamp.group.visible=false;caisson.name='CiteCaisson';root.add(caisson,lamp.group);
   // Coïncide avec la partie plane du sol moteur, pas avec les pans noyés autour.
   const gardens=lots([
     [36.62,.64,13.43,8.65,1.25,7.2,0x716b4c],
@@ -72,12 +78,13 @@ export function makeCiteScene(seed:number){
     [36.72,1.268,15.07,6.62,.035,.062,0xa39a5d],
   ]);
   root.add(gardens);
-  function sync(s:State){
+  function sync(s:State,lantern?:T.BufferGeometry){
     root.visible=s.player.x>s.chart.centers.shoal.x+7;
     const fixed=s.cite?.ouvrage, etape=fixed??s.chantierCite?.appui;
     const where=etape?site.caisson[etape]:site.flotte;
-    caisson.position.set(where.x,fixed?(fixed==='ponton'?.84:1.55):.05,where.z);
+    caisson.position.set(where.x,fixed?(fixed==='ponton'?.925:1.55):.05,where.z);
     caisson.rotation.y=etape==='terrasses'?Math.PI/2:0;
+    lamp.group.visible=fixed==='ponton';if(lamp.group.visible)lamp.useBlender(lantern);
     const drained=fixed==='terrasses';gardens.visible=drained;roof.visible=!drained;
     return fixed??(etape?'essai-'+etape:'flottant');
   }

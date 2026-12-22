@@ -1,6 +1,6 @@
 # Duskvarn : la ville noyée
 
-Direction retenue pour le développement avant publication. Le Rivage et le Goulet restent une boucle de survie jouable sans quête prescrite. L’aperçu d’un toit sous l’eau et le son de la cloche déclenchent une question, pas une liste de tâches. Il est possible de continuer à bâtir, puis reprendre l’enquête plus tard.
+Direction retenue et intégrée dans la 0.1.105 publiée le 22 décembre 2026. Le Rivage et le Goulet restent une boucle de survie jouable sans quête prescrite. L’aperçu d’un toit sous l’eau et le son de la cloche déclenchent une question, pas une liste de tâches. Il est possible de continuer à bâtir, puis reprendre l’enquête plus tard.
 
 ## Premier acte : les Aiguilles
 Ajouter une seule nouvelle côte, deux accès réellement différents et un lieu à découvrir. Depuis le Goulet :
@@ -32,7 +32,7 @@ La halle des Aiguilles se rejoint à pied par le quai haut depuis les toits, ou 
 
 La fixation marque la fin de la quête principale et garde la partie ouverte. Le carnet ajoute seulement un état pérenne (`cite`) à la v6 commune ; il ne transforme pas les anciens carnets et n’enregistre pas les positions d’essai. Région et navigation historiques restent les mêmes. L’Archipel indique le repère réellement trouvé ou aménagé.
 
-Preuves de la tranche isolée : deux entrées, marches de retour, construction et navigation moteur sur 42/233 ; Chromium tactile compact via « Reprendre » pour la fixation des terrasses, la construction, et l’accostage depuis un carnet en approche. Il reste à jouer le cumul de bout en bout avec les autres îles et leurs amarres, à finir les décors, et à mesurer la durée utile et le rendu sur téléphone réel.
+Preuves de la tranche isolée : deux entrées, marches de retour, construction et navigation moteur sur 42/233 ; Chromium tactile compact via « Reprendre » pour la fixation des terrasses, la construction, et l’accostage depuis un carnet en approche. Le cumul 0.1.105 a été joué au moteur sur deux graines et validé par 391 parcours Chromium en CI, puis 26 contrôles sur les fichiers publics. Il reste à améliorer la découverte à l’aveugle, à finir la direction artistique et à mesurer la durée utile et le rendu sur téléphone réel.
 
 Après extension à la Cité, la maille des silhouettes passe à 1,74 m et celle de visite à 0,84 m (cadre de 90 m et échantillons rapprochés légèrement décalés vers le quai est). Sur 32 graines : 1 862–1 956 triangles en silhouette et 9 458–9 884 en visite avec les décors Blender. Les rayons couvrent les abords des ouvrages sur deux graines et traversent la passe de la Cité sans rencontrer de terre.
 
@@ -51,3 +51,11 @@ La maquette de rendu isole depuis le canot les deux amers et l’aiguille. Elle 
 L’établi mural est écarté : six essais ont comparé une vraie fabrication et son retour avec un établi ordinaire posé de côté. Le déplacement et la reprise restent identiques. Ne revenir sur cette idée que si un lieu offre une activité impossible avec l’agencement actuel, sans rétrécir artificiellement le passage.
 
 L’option du cerf-volant comme amer permanent est écartée. La maquette permet de reprendre le contrôle du fil après une perte de portance sous deux vents, mais un bon repère fixe sur la falaise est déjà visible des deux approches grâce aux angles de caméra existants. Un geste intéressant ne suffit pas à justifier une nouvelle quête sans conséquence propre.
+
+### Extension facultative de progression personnelle (branche après 0.1.105)
+
+Une veine calcaire des Cloches permet d’apprendre l’arpentage, indépendamment de la Cité. Le joueur marque ses propres projets, revient après une autre sortie et aligne ses ouvrages grâce aux traits qu’il a réellement tracés. Ni ressource renouvelable, ni trajet forcé, ni nouveau verrou de fin. Voir [recette et conditions](QA-ARPENTEUR.md).
+
+### Fours des Cloches : seconde activité locale (branche)
+
+Un ancien atelier fournit un stock fini de trois fers. Avec une vraie latte et du bois récolté, préparer, chauffer, puis former une paire ; décider de la garder pour une nouvelle possibilité de construction, ou de la consacrer à rétablir l’abri de l’île. Aucun besoin d’avoir terminé la Cité, ni obligation de savoir arpenter. Le savoir est conservé dans le même carnet ; retour libre et aucune réinitialisation de la quête principale. La capacité répond à un refus réel de pose native sur une pente sèche stable, pas à une amélioration abstraite. Les murs ferrés gardent coût et collision natifs. La première tranche n’est ni une métallurgie complète ni une nouvelle île. [Recette technique et limites](QA-FOURS.md).

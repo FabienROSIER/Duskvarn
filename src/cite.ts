@@ -40,3 +40,6 @@ export const CONSEQUENCES_CITE={
   ponton:'La passe restera ouverte. Tu pourras accoster au ponton à la rame.',
   terrasses:'La passe sera fermée. Les terrasses asséchées seront constructibles à pied.',
 } as const;
+export function detailFixationCaisson(appui:OuvrageCite){
+  return CONSEQUENCES_CITE[appui]+' Choix définitif, sans matériaux. Le quai haut reste accessible à pied.';
+}

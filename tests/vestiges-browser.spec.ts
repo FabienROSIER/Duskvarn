@@ -38,7 +38,7 @@ test('les vestiges restent absents au départ ; au nord, la stèle originale pas
   await expect(p.locator('#hint')).toContainText('Lire la stèle brisée');
   await capture(p,info.outputPath('vestiges-pc-jour-apres.png'));
   await p.locator('#gather').click();
-  await expect(p.getByText('Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »')).toBeVisible();
+  await expect(p.locator('#notice').and(p.getByText('Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »'))).toBeVisible();
   expect((await read(p)).visits.ruins).toBe(true);
   await p.reload();await p.locator('#continue').click();
   await expect(scene).toHaveAttribute('data-vestiges','blender',{timeout:14000});
