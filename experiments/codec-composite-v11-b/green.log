@@ -1,0 +1,188 @@
+{
+  "report": [
+    {
+      "label": "paid-charge12",
+      "t": 1120,
+      "wood": {
+        "bag": 12,
+        "crate": 12,
+        "rack": 0,
+        "issued": 0,
+        "pending": 0
+      },
+      "hp": 100,
+      "temp": 90.96216608267237,
+      "job": null,
+      "complete": 0
+    },
+    {
+      "label": "first lot before travel",
+      "t": 1165,
+      "wood": {
+        "bag": 12,
+        "crate": 9,
+        "rack": 3,
+        "issued": 0,
+        "pending": 0
+      },
+      "hp": 100,
+      "temp": 100,
+      "job": null,
+      "complete": 1
+    },
+    {
+      "label": "Dent native quay",
+      "t": 1194.8166666666395,
+      "wood": {
+        "bag": 12,
+        "crate": 6,
+        "rack": 3,
+        "issued": 0,
+        "pending": 3
+      },
+      "hp": 100,
+      "temp": 73.4566727294132,
+      "job": {
+        "dose": 29.81666666663955
+      },
+      "complete": 1
+    },
+    {
+      "label": "Massif native quay",
+      "t": 1246.249999999934,
+      "wood": {
+        "bag": 12,
+        "crate": 3,
+        "rack": 6,
+        "issued": 0,
+        "pending": 3
+      },
+      "hp": 100,
+      "temp": 74.54721629412373,
+      "job": {
+        "dose": 36.24999999993406
+      },
+      "complete": 2
+    },
+    {
+      "label": "Combe enabled on quay",
+      "t": 1246.249999999934,
+      "wood": {
+        "bag": 12,
+        "crate": 3,
+        "rack": 6,
+        "issued": 0,
+        "pending": 3
+      },
+      "hp": 100,
+      "temp": 74.54721629412373,
+      "job": {
+        "dose": 36.24999999993406
+      },
+      "complete": 2
+    },
+    {
+      "label": "composite proof reload at Massif",
+      "t": 1246.249999999934,
+      "wood": {
+        "bag": 12,
+        "crate": 3,
+        "rack": 6,
+        "issued": 0,
+        "pending": 3
+      },
+      "hp": 100,
+      "temp": 74.54721629412373,
+      "job": {
+        "dose": 36.24999999993406
+      },
+      "complete": 2
+    },
+    {
+      "label": "native Combe harvested",
+      "t": 1280.733333333236,
+      "wood": {
+        "bag": 15,
+        "crate": 0,
+        "rack": 9,
+        "issued": 0,
+        "pending": 3
+      },
+      "hp": 100,
+      "temp": 84.71513296079601,
+      "job": {
+        "dose": 25.73333333330993
+      },
+      "complete": 3
+    },
+    {
+      "label": "Dent return native",
+      "t": 1348.883333333174,
+      "wood": {
+        "bag": 15,
+        "crate": 0,
+        "rack": 12,
+        "issued": 0,
+        "pending": 0
+      },
+      "hp": 100,
+      "temp": 74.87739123029085,
+      "job": null,
+      "complete": 4
+    },
+    {
+      "label": "Goulet return native",
+      "t": 1378.9833333331467,
+      "wood": {
+        "bag": 15,
+        "crate": 0,
+        "rack": 12,
+        "issued": 0,
+        "pending": 0
+      },
+      "hp": 100,
+      "temp": 48.051822224310634,
+      "job": null,
+      "complete": 4
+    },
+    {
+      "label": "rack collected on native return",
+      "t": 1378.9833333331467,
+      "wood": {
+        "bag": 15,
+        "crate": 0,
+        "rack": 0,
+        "issued": 12,
+        "pending": 0
+      },
+      "hp": 100,
+      "temp": 48.051822224310634,
+      "job": null,
+      "complete": 4
+    }
+  ],
+  "initialT": 1120,
+  "elapsed": 258.9833333331467,
+  "requested": 258.98333333342725,
+  "ticks": 12459,
+  "before": "{\"sawId\":\"pose-2\",\"crateId\":\"pose-3\",\"duration\":45,\"enabled\":true,\"completed\":1,\"issued\":0,\"rack\":3}",
+  "bagAtDepart": 12,
+  "rawLength": 2190,
+  "sourceSha": "43f6f518a4d799c3490b36b255f9b8132e9e8805f338cf5edef898f548088732",
+  "reloaded": [
+    "f9cf5c9a0b2756989dabfff9bbef2c53e7911e6cb0920bb2871a9df1beca73c5",
+    "0c751bbddbe0cad770ce71fdb240471786d6a3b6b8107f9bc0c44463d306a6a6",
+    "54e11ab3d6f0370ae70add21fbe1828a272bbf5c5c9a44bf7752e8ae6f892ded",
+    "1e4bf843d21bc6a27a027fde89bb1f631e11fb37544404c0b6fd090ad9133e14"
+  ],
+  "harvested": 3,
+  "final": {
+    "bag": 15,
+    "crate": 0,
+    "rack": 0,
+    "issued": 12,
+    "pending": 0
+  }
+}
+(node:5) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

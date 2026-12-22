@@ -1,0 +1,17 @@
+{"start":1120,"elapsed":0.5,"expected":0.25,"wood":{"bag":12,"crate":9,"rack":0,"issued":0,"pending":3}}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: native exported APIs advance the same clock twice
+    at file:///workspace/scratch/ef9dd331e0cf/duskvarn-110-published-proof/[eval1]:15:348
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
