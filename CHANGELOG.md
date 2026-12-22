@@ -23,7 +23,7 @@
 
 - Laboratoire roche Massif : suppression du disque superposé au relief qui créait une rosace noire/blanche, pigment minéral intégré sans changer positions/normales/collisions. 9 maillages A/B exacts, 2/2 + 2/2 Chromium avec même point contact et sauvegarde. [Recette](docs/QA-MASSIF-ROCHES-LAB.md). Lisibilité perceptive à confirmer avec contenu P0.
 
-- Laboratoire assises LAB102 : moteur scellé et greffé (vrais appuis, atelier local, coût partagé, plancher marchable), premiers contrôles UI/garde, renderer Blender à intégrer et recette à faire. [Recette APP](docs/QA-MASSIF-ASSISES-APP-LAB.md). Aucun déploiement.
+- Laboratoire assises LAB102 : moteur scellé et greffé (vrais appuis, atelier local, coût partagé, plancher marchable), UI/garde LAB102 et vrai kit Blender scellés, terrasse/atelier jouables en laboratoire, 674 natifs et 4 E2E ciblés vérifiés, anciens voisins 2/2. [Recette APP](docs/QA-MASSIF-ASSISES-APP-LAB.md). Aucun déploiement.
 
 ## 0.1.106 · Arpenteurs et Fours des Cloches (publié le 22 décembre 2026)
 

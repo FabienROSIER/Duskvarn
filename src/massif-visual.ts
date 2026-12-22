@@ -101,7 +101,7 @@ export function makeMassifStage(site:MassifSite,dent:ReturnType<typeof dentIslan
   const h=d.site.height(d.player);
   walker.position.set(d.player.x,h+.032,d.player.z);walker.rotation.y=d.player.a;carryMount.position.copy(walker.position);carryMount.rotation.y=d.player.a;
   rower.position.set(d.boat.x,boat.position.y+.10,d.boat.z);rower.rotation.y=d.boat.heading;
-  if(riding){const pose=massifSledSupport(site,d.player);sled.position.copy(pose.position);sled.quaternion.copy(pose.quaternion);riderView.setCape(!!s.core.world.atelier?.cape);}
+  if(riding){const pose=massifSledSupport(d.site,d.player);sled.position.copy(pose.position);sled.quaternion.copy(pose.quaternion);riderView.setCape(!!s.core.world.atelier?.cape);}
   focus.set(d.player.x,riding?sled.position.y+.64:d.atSea?.55:h+.39,d.player.z);
   const rawDt=opts.dt??(lastPlayer?elapsed-lastPlayer.elapsed:0),dt=Number.isFinite(rawDt)?T.MathUtils.clamp(rawDt,0,.1):0;
   let speed=0;if(walking&&lastPlayer&&dt>.001){const dist=Math.hypot(d.player.x-lastPlayer.x,d.player.z-lastPlayer.z);if(dist<1.6)speed=Math.min(4.7,dist/dt);}
