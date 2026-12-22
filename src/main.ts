@@ -260,6 +260,7 @@ function guardLisiere(){
   if(warning.hidden===blocked)warning.hidden=!blocked;
   if(blocked&&warning.textContent!==msg)warning.textContent=msg;
   resume.disabled=blocked;
+  $('retry-lisiere').hidden=!blocked||canvas.dataset.lisiere!=='indisponible';
   if(!blocked)return false;
   // Respecter les autres dialogues ouverts ; la simulation et les actions restent bloquées.
   if(menu.hidden&&choices.hidden&&map.hidden&&!book.open&&!forgeDialog.open&&!finaleDialog.open){
@@ -344,6 +345,7 @@ window.addEventListener('storage',e=>{
   }
 });
 $('retry-models').onclick=()=>scene.retryModels();
+$('retry-lisiere').onclick=()=>scene.retryModels();
 function modelStatus(){
   const excursion=nomsExcursion(session);
   if(excursion){$('models-status').textContent=excursion.modeles;$('retry-models').hidden=true;return;}

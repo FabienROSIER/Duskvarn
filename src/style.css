@@ -393,3 +393,7 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 .chart-cap{margin:2px 0 6px}.chart-cap p{font-size:.75rem;margin:0 0 3px}
 .chart-cap div{display:flex;gap:4px}.chart-cap button{min-height:44px;flex:1;padding:3px 6px;font-size:.81rem}
 .chart-cap button[aria-pressed=true]{background:var(--navy);color:var(--ivory);border-color:#b48040}
+
+/* Réessai accessible au-dessus de la grille, même en 320×480. */
+#retry-lisiere { width:100%; margin:0 0 8px; min-height:44px; }
+#resume:disabled { opacity:.52; cursor:default; }

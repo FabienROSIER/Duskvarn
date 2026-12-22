@@ -47,3 +47,17 @@ export async function makeLisiereBlender(url:string){
     rig.LisiereMandibules.morphTargetInfluences![0]=p.pinch;
   },dispose(){if(!disposed){disposed=true;scene.removeFromParent();releaseStaticModel(scene);}}};
 }
+
+/** Ne jamais laisser une requête bloquée interdire un nouveau chargement.
+ * Un ancien chargement qui termine plus tard ne peut ni monter un modèle ni fuir ses ressources.
+ */
+export function lisiereDeadline<A extends {dispose():void}>(load:()=>Promise<A>,ms=12000):Promise<A>{
+  return new Promise((resolve,reject)=>{
+    let expired=false;
+    const timer=setTimeout(()=>{expired=true;reject(Error('Délai du modèle de lisière dépassé.'));},ms);
+    void Promise.resolve().then(load).then(asset=>{
+      if(expired)asset.dispose();
+      else{clearTimeout(timer);resolve(asset);}
+    },error=>{clearTimeout(timer);if(!expired)reject(error);});
+  });
+}

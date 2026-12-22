@@ -2,6 +2,10 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Qualification artistique des modèles
+
+Bête de lisière : planche originale puis Blender, morphs de l’alerte et de la pince pilotés par le monde, sans ajouter de combat, de cadence ou de récompense. Lot indépendant de la version 0.1.108, 5 parcours navigateur ciblés et revue DA (320×480 et 844×390), [preuve et limites](experiments/da-lisiere-integration/VERDICT.md). Intégration cumulative et recette complète encore à mener. Aucun secours procédural final, courte pause de présentation locale si GLB absent et reprise consciente.
+
 ## Après la mise en ligne 0.1.106
 
 La [recette parallèle](docs/QA-CI-PARALLELE.md) est en préparation pour la 0.1.108 ; le pilote isolé a conservé les 442 parcours et réduit un passage de recette à environ 34 min. Les [résultats et contrats des travaux de longévité](docs/RECUPERATION-LONGEVITE-22-12.md) ont été sauvegardés séparément après indisponibilité du volume cloud : ils ne décrivent pas du contenu actuellement déployé. Reconstituer et qualifier chaque tranche, puis éprouver ses gestes avec des joueurs.

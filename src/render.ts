@@ -13,8 +13,8 @@ import {createCarreletScene} from './carrelet-scene';
 import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action.ts';
 import {sampleFendSelPose,fendVisualMaySwap} from './fend-sel-pose.ts';
 import * as T from 'three';
-import {makeLisiereBlender} from './lisiere-blender.ts';
-import {createLisierePose} from './lisiere-display.ts';
+import {makeLisiereBlender,lisiereDeadline} from './lisiere-blender.ts';
+import {createLisierePose,lisiereReedHeight} from './lisiere-display.ts';
 import {makePatelleBlender} from './patelle-blender.ts';
 import type {MotionPose} from './presentation.ts';
 import { activeLisiere,hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,walkingHeight,constructionGround,seaWeather,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
@@ -854,14 +854,15 @@ function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{t
   }
   return slots;
 }
-function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a:number, pitch:number, dt:number, spatialOnly:boolean, action:ActionPose){
+function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a:number, pitch:number, dt:number, spatialOnly:boolean, action:ActionPose,lisiereSite:Point|null){
+  let clearedReeds=false;
   const nodes=new Map(s.nodes.map(n=>[n.id,n.left]));
   const sn=Math.sin(a), cs=Math.cos(a), slope=Math.sin(pitch), up=Math.cos(pitch);
   const h=worldHeight(s.seed,p.x,p.z);
   const reveal=1-Math.exp(-dt*10), conceal=1-Math.exp(-dt*18);
   // Les indices GPU changent avec le cadrage. La transparence reste liée au pin.
   const projected=new T.Vector3();
-  for(const {shapes,alive,spent,crown,cutMark,coverage,opacity,tints} of slots){
+  for(const {shapes,alive,spent,crown,cutMark,coverage,opacity,tints,resource} of slots){
     let live=0,stumps=0,marks=0;
     for(let i=0;i<shapes.length;i++){
       const n=shapes[i], active=action?.node===n.id;
@@ -873,6 +874,8 @@ function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a
       const margin=(tree?4.3:1.8)*n.scale;
       if(Math.abs(projected.x)>camera.right+margin||Math.abs(projected.y)>camera.top+margin)continue;
       const matrix=placeMatrix(n.x,n.y,n.z,n.angle,n.scale);
+      const reedHeight=lisiereReedHeight(resource,n,lisiereSite);
+      if(reedHeight!==1){matrix.scale(tmpScale.set(1,reedHeight,1));clearedReeds=true;}
       if(active&&!spatialOnly&&tree&&action.kind==='chop'&&action.t>.51){
         const recoil=(action.t-.51)/.49;
         matrix.multiply(tmpTilt.makeRotationX(.075*Math.sin(recoil*PI*3)*(1-recoil)));
@@ -911,6 +914,7 @@ function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a
     }
     if(coverage)coverage.needsUpdate=true;
   }
+  return clearedReeds;
 }
 function contactTexture(){
   const n=32,b=new Uint8Array(n*n*4);
@@ -2035,7 +2039,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function preloadLisiere(retry=false){
     if(dead||lisiere||lisiereLoading||(lisiereAttempted&&!retry))return;
     lisiereAttempted=lisiereLoading=true;canvas.dataset.lisiere='chargement';
-    void makeLisiereBlender(new URL('./assets/bete-lisiere.glb',import.meta.url).href).then(asset=>{
+    void lisiereDeadline(()=>makeLisiereBlender(new URL('./assets/bete-lisiere.glb',import.meta.url).href)).then(asset=>{
       if(dead){asset.dispose();return;}
       asset.scene.visible=false;stage.add(asset.scene);lisiere=asset;
       canvas.dataset.lisiere='blender';
@@ -2050,12 +2054,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     lisiereMark('lisiereVisible',String(visible));
     lisiereMark('lisiereAlerte',String(pose.alert));
     lisiereMark('lisierePince',String(pose.pinch));
-    if(!lisiere)return;
+    if(!lisiere)return null;
     lisiere.scene.visible=visible;
     lisiere.pose(pose);
-    if(!visible||!site)return;
+    if(!visible||!site)return null;
     lisiere.scene.position.set(site.x,heightAt(s.seed,site.x,site.z),site.z);
     lisiere.scene.rotation.y=Math.atan2(s.player.x-site.x,s.player.z-site.z);
+    return site;
   }
   function syncPatelle(s:State){
     const active=s.region==='shoal'&&s.shoalVisited&&!atSea(s);
@@ -2213,7 +2218,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     alignToGround(s,e.x,e.z,enemyShadow);
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
-    syncLisiere(s,0,true);
+    syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
     setChalk([],()=>0,"title");setFerrures([],[],false,"title");
     cleanCloches();delete canvas.dataset.foursModele;delete canvas.dataset.ferrureModele;
     if(dead||!sizeCanvas())return false;
@@ -2260,7 +2265,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
     if(dead)return;
-    syncLisiere(s,0,true);
+    syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
     if(stateSeed!==s.seed)loadLand(s);
     if(!canotAttempted)preloadCanot();
     if(clochesRender?.seed!==s.seed||clochesRender?.wind!==v.wind){
@@ -2393,8 +2398,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(!seaMat.uniforms.uReefFoam.value)setReefFoam(s.chart);
       seaMat.uniforms.uSprayRain.value=waterExposure(s.chart,s.chart.reef.center,seaWeather(s.t));
     }else seaMat.uniforms.uSprayRain.value=0;
-    syncSky(elapsed,dark,storm,twilight);syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action);syncSites(s);syncBuildings(s,storm);
-    syncLisiere(s,dt);syncPatelle(s);animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
+    const visibleLisiere=syncLisiere(s,dt);
+    syncSky(elapsed,dark,storm,twilight);
+    const clearedReeds=syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action,visibleLisiere);
+    canvas.dataset.lisiereRoseaux=clearedReeds?'bas':'normaux';
+    syncSites(s);syncBuildings(s,storm);
+    syncPatelle(s);animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     renderer.render(stage,lens);
   }

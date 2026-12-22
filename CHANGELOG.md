@@ -2,6 +2,10 @@
 
 ## 0.1.108 · pistes des Cloches (candidat privé, non publié)
 
+**Qualification DA séparée (non publiée dans ce lot)**
+
+- Modèle Blender conçu sur planche originale : collerette liée à l’avertissement natif et mandibules sur vrai impact uniquement. Le même bouquet de fibre est rabattu visuellement lorsque la créature est visible ; aucun déplacement, coût, IA ou stock modifié. Absence de modèle : pause de sécurité locale, réessai, export et retour à l’accueil, reprise volontaire. 5 parcours Chromium ciblés verts ; [preuves et limites](experiments/da-lisiere-integration/VERDICT.md).
+
 - Préparation de la recette parallèle GitHub : build unique scellé, trois machines standard (une tâche navigateur chacune), vérification de l’intégralité des parcours puis préparation des mêmes fichiers Pages. Sept fichiers de recette restaurés à l’identique, sans changement du jeu. Pilote isolé .106 : 442/442 en 33 min 36 s ; recette distante .108 et publication encore à faire. Après reconstruction : 27/27 garde-fous, 588/588 moteur et 57 fichiers de build identiques au candidat UX, 450 parcours recensés. [Recette](docs/QA-CI-PARALLELE.md).
 - Une piste facultative dans l’Atlas indique la passe au sud du Goulet après la Cité, puis un ancien atelier à l’ouest du quai des Cloches après leur premier débarquement. Aucun marqueur, recette ou destination révélé avant découverte ; pas de nouvelle obligation, modification de cap, contrôle, terrain ou sauvegarde. [Recette](docs/QA-PISTE-ATLAS-CLOCHES.md).
 - Au four encore sans préparation, « Four · prépare le fer tordu au sol. » précise le geste et l’objet plutôt que « un fer au tas », mal compris en petit format. Action, refus, état, coût et étapes suivants conservés. [Recette](docs/QA-FOUR-HINT.md).

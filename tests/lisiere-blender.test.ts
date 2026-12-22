@@ -91,3 +91,31 @@ test('barrière UI avant chaque pas, reprise volontaire, statut persistant et re
   assert.match(html,/id="lisiere-model-warning"[^>]*role="status"/);
   assert.match(main,/\$\('retry-models'\)\.hidden=[^;]*!lisiereBlocked\(\)/);
 });
+test('chargement borné : déblocage sur panne/transport suspendu, ressource tardive éliminée sans remonter le modèle',async()=>{
+  const mod=await import('../src/lisiere-blender.ts');
+  assert.equal(typeof mod.lisiereDeadline,'function','délai de chargement absent');
+  let finish!:(a:{dispose:()=>void})=>void,disposed=0;
+  const late=new Promise<{dispose:()=>void}>(resolve=>{finish=resolve;});
+  await assert.rejects(mod.lisiereDeadline(()=>late,5),/Délai/);
+  finish({dispose(){disposed++;}});await late;await Promise.resolve();
+  assert.equal(disposed,1);
+  const retry={dispose(){disposed++;}};
+  assert.equal(await mod.lisiereDeadline(()=>Promise.resolve(retry),50),retry);
+  assert.equal(disposed,1);
+  await assert.rejects(mod.lisiereDeadline(()=>Promise.reject(Error('transport')),50),/transport/);
+});
+test('seul le bouquet exact co-localisé reçoit une hauteur de dégagement visuelle, retour immédiat hors visibilité',async()=>{
+  const mod=await protocol();
+  assert.equal(typeof mod.lisiereReedHeight,'function','dégagement du bouquet absent');
+  const s=world(),site=lisiereSite(s)!;
+  assert.equal(mod.lisiereReedHeight('reeds',site,site),.27);
+  assert.equal(mod.lisiereReedHeight('reeds',{x:site.x+.01,z:site.z},site),1);
+  assert.equal(mod.lisiereReedHeight('rocks',site,site),1);
+  assert.equal(mod.lisiereReedHeight('reeds',site,null),1);
+  assert.match(source('src/render.ts'),/matrix\.scale\(tmpScale\.set\(1,reedHeight,1\)\)/);
+});
+test('en petit format le réessai est proposé directement en haut de la pause de sécurité',()=>{
+  const html=source('index.html');
+  assert.match(html,/id="lisiere-model-warning"[^\n]*\n[^\n]*id="retry-lisiere"[^\n]*\n[^\n]*id="save-conflict"/);
+  assert.match(source('src/main.ts'),/\$\('retry-lisiere'\)\.onclick=\(\)=>scene\.retryModels\(\)/);
+});

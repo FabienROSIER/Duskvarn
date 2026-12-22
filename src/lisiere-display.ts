@@ -29,3 +29,10 @@ export function createLisierePose(){
     return {alert,pinch:reduced?Number(pince>0):clamp(pince/PINCE_SECONDS)};
   };
 }
+
+/** Le bouquet est ancré exactement au site natif. Aucun déplacement de la ressource :
+ * rabattre seulement sa hauteur rend la collerette lisible, le même bouquet reste en place.
+ */
+export function lisiereReedHeight(resource:string|undefined,node:P,visibleSite:P|null){
+  return resource==='reeds'&&visibleSite&&node.x===visibleSite.x&&node.z===visibleSite.z ? .27 : 1;
+}
