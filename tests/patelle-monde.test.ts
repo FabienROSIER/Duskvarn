@@ -147,3 +147,17 @@ test('un vrai mur coupe le vent avant toute lecture, seulement du côté protég
     assert.equal(windward.temp,exposedBack.temp);
   }
 });
+
+test('la défaite de la Patelle est explicite et sa coquille reste reconnaissable après reprise',()=>{
+  for(const heading of [Math.PI/2,-Math.PI/2]){
+    const {s,origin,site}=shore(77);
+    Object.assign(s.player,offset(origin,site.guardHeading+heading,2.2));
+    s.player.a=Math.atan2(origin.x-s.player.x,origin.z-s.player.z);
+    for(let i=0;i<2;i++){assert.equal(attack(s).ok,true);wait(s,.7);}
+    assert.deepEqual(attack(s),{ok:true,why:'La Patelle est vaincue.'});
+    const next=restore(serialize(s))!;
+    const before=next.player.stamina;
+    assert.deepEqual(attack(next),{ok:false,why:'La Patelle est déjà vaincue.'});
+    assert.equal(next.player.stamina,before);
+  }
+});

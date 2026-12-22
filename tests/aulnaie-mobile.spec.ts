@@ -1,0 +1,63 @@
+import {expect,test} from '@playwright/test';
+import {islandToWorld,newWorld,restore,serialize} from '../src/world.ts';
+test.use({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+test('la manivelle propose la rive opposée et conserve le dernier choix',async({page},info)=>{
+ test.setTimeout(80000);
+ const s=newWorld(42),key='duskvarn-v1-1';s.t=1040;s.dawn=s.shoalVisited=true;s.region='shoal';s.nav={version:1,mode:'moored',dock:'shoal'};
+ Object.assign(s.player,islandToWorld(42,'shoal',{x:1,z:33}));
+ await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+ await page.goto('/');await page.locator('#continue').tap();
+ const control=page.locator('#gather');
+ await expect(control).toHaveAccessibleName('Orienter la digue vers l’oseraie');
+ await control.tap();await expect(control).toHaveAccessibleName('Orienter la digue vers la mare');
+ await control.tap();await expect(page.locator('#notice')).toContainText('La digue rejoint la mare');
+ await page.screenshot({path:info.outputPath('aulnaie-mare.png')});await page.locator('#pause').tap();
+ const raw=await page.evaluate(k=>localStorage.getItem(k)!,key);
+ expect(restore(raw)?.aulnaieDigue).toBe('mare');
+ await page.reload();await page.locator('#continue').tap();await expect(control).toHaveAccessibleName('Orienter la digue vers l’oseraie');
+});
+
+test('libérer Veillemer puis reprendre sur la claie couchée',async({page,context},info)=>{
+ test.setTimeout(110000);
+ const s=newWorld(42),key='duskvarn-v1-1';s.t=1040;s.dawn=s.shoalVisited=true;s.region='shoal';s.nav={version:1,mode:'moored',dock:'shoal'};s.aulnaieDigue='mare';
+ Object.assign(s.player,islandToWorld(42,'shoal',{x:0,z:36.4}));
+ await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+ const now=new Date('2026-12-20T08:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
+ await page.goto('/');
+ const tap=async(sel:string)=>{const a=(await page.locator(sel).boundingBox())!;expect(a).not.toBeNull();await page.touchscreen.tap(a.x+a.width/2,a.y+a.height/2);};
+ await tap('#continue');await page.clock.runFor(250);
+ await expect(page.locator('#gather')).toHaveAccessibleName('Libérer le banc de Veillemer en abaissant la claie');
+ await tap('#gather');await expect(page.locator('#notice')).toContainText('passage sec');
+ const input=await context.newCDPSession(page);
+ const joy=(await page.locator('#joystick').boundingBox())!,cx=joy.x+joy.width/2,cz=joy.y+joy.height/2,r=Math.min(joy.width,joy.height)*.34;
+ await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz}]});
+ await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx-r,y:cz}]});
+ await page.clock.runFor(1700);await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await page.screenshot({path:info.outputPath('claie-couchee.png')});
+ await tap('#pause');
+ const raw=await page.evaluate(k=>localStorage.getItem(k)!,key),state=restore(raw)!;
+ expect(state.veillemerPassage).toBe(true);
+ expect(state.aulnaieDigue).toBe('mare');
+ expect(state.player.x).toBeLessThan(islandToWorld(42,'shoal',{x:-4,z:0}).x);
+ await page.reload();await tap('#continue');await page.clock.runFor(250);await tap('#pause');
+ expect(restore(await page.evaluate(k=>localStorage.getItem(k)!,key))?.veillemerPassage).toBe(true);
+});
+
+test('ponton accessible depuis une approche en mer, reprise au mouillage puis rembarquement',async({page})=>{
+ test.setTimeout(110000);
+ const s=newWorld(42),key='duskvarn-v1-1';s.t=1040;s.dawn=s.shoalVisited=true;s.region='shoal';s.veillemerPonton=true;
+ Object.assign(s.player,islandToWorld(42,'shoal',{x:-15,z:43}),{a:Math.PI});
+ s.nav={version:1,mode:'sailing',x:s.player.x,z:s.player.z,heading:s.player.a,speed:0,lastDock:'shoal'};
+ await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+ await page.goto('/');await page.locator('#continue').tap();
+ await expect(page.locator('#gather')).toHaveAccessibleName('Accoster');
+ await page.locator('#gather').tap();
+ await expect(page.locator('#notice')).toContainText('ponton de l’Aulnaie');
+ await page.locator('#pause').tap();
+ const save=async()=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+ expect((await save()).aulnaieDocked).toBe(true);
+ await page.reload();await page.locator('#continue').tap();
+ await expect(page.locator('#gather')).toHaveAccessibleName('Rembarquer au ponton de l’Aulnaie');
+ await page.locator('#gather').tap();await page.locator('#pause').tap();
+ expect((await save()).aulnaieDocked).toBeUndefined();expect((await save()).nav.mode).toBe('sailing');
+});

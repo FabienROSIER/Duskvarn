@@ -254,7 +254,8 @@ export function waterExposure(map: NavigationMap, point: NavPoint, weather: Weat
 
 export function stepNavigation(
   map: NavigationMap, ports: NavigationPorts, state: NavigationState,
-  dt: number, input: Helm, weather: Weather,
+  dt: number, input: Helm, weather: Weather, localDrift: NavPoint = map.side,
+  onLandBlocked?:()=>void,
 ): NavigationState {
   dt = clamp(dt, 0, 0.25);
   if (state.mode === 'moored' || dt === 0) return state;
@@ -273,11 +274,14 @@ export function stepNavigation(
     if (Math.abs(speed) < 1e-8) { speed = 0; continue; }
     const drift = wind * 0.48 * Math.min(1, Math.abs(speed)) * waterExposure(map, { x, z }, weather);
     const next = {
-      x: x + (Math.sin(heading) * speed + map.side.x * drift) * h,
-      z: z + (Math.cos(heading) * speed + map.side.z * drift) * h,
+      x: x + (Math.sin(heading) * speed + localDrift.x * drift) * h,
+      z: z + (Math.cos(heading) * speed + localDrift.z * drift) * h,
     };
     if (navigable(map, ports, next)) { x = next.x; z = next.z; }
-    else speed = 0; // No bounce, inertia advance or invisible push through the shore.
+    else {
+      if(onLandBlocked&&!wetAt(ports,next))onLandBlocked();
+      speed = 0; // No bounce, inertia advance or invisible push through the shore.
+    }
   }
   return { ...state, x, z, speed, heading };
 }

@@ -1,5 +1,7 @@
-import {archipelagoSheet,homeMapScale,inkRelief,mapAzimuth,mapHeading,mapRange,mapSheet,shoreRelays,shoalSheet} from './carnet.ts';
-import {atSea,boatPose,islandHeight,navigationUnlocked,passagePreview,voyageStatus,type IslandId,type State} from './world.ts';
+import {atlasCloches,clochesLabelY,positionAtlasCloches} from './cloches-atlas.ts';
+import {nomsExcursion,type ClochesSession} from './cloches-session.ts';
+import {homeMapScale,inkRelief,mapAzimuth,mapHeading,mapRange,mapSheet,shoreRelays,shoalSheet} from './carnet.ts';
+import {atSea,islandHeight,navigationUnlocked,passagePreview,surLeChantierCite,voyageStatus,type IslandId,type State} from './world.ts';
 
 type View='rivage'|'archipelago'|'shoal';
 type Pin={x:number;y:number};
@@ -31,27 +33,28 @@ export function setupChart(panel:HTMLElement){
   const nav=el('.chart-tabs'), heading=el('.chart-heading'),note=el('.chart-note');
   const relays=el<HTMLDetailsElement>('#map-relays'), relayRows=el('#map-relay-rows');
   const tabs:Record<View,HTMLButtonElement>={rivage:el('#map-home'),shoal:el('#map-shoal'),archipelago:el('#map-view')};
-  let active:State|undefined;
+  let active:ClochesSession|undefined;
   for(const key of Object.keys(tabs) as View[])tabs[key].addEventListener('click',()=>{if(active&&!panel.hidden)paint(active,key);});
-  function paint(s:State,view:View){
-    const atlas=view==='archipelago'?archipelagoSheet(s):null;
+  function paint(active:ClochesSession,view:View){
+    const s=active.world,excursion=!!active.excursion;
+    const atlas=view==='archipelago'?atlasCloches(active):null;
     const goulet=view==='shoal'?shoalSheet(s):null;
     if(!atlas&&!goulet)view='rivage';
     const detail=atlas?null:goulet??mapSheet(s,new Set(s.seen));
     const w=atlas?.width??200,h=atlas?.height??(goulet?128:180),scale=atlas?1:goulet?3:homeMapScale;
-    const sea=atSea(s),onPage=!!atlas||!sea&&(goulet?s.region==='shoal':s.region==='home');
-    const marks=atlas?.marks??detail!.marks,me=onPage?marks.find(m=>m.id==='joueur'):undefined;
+    const position=positionAtlasCloches(active,view),sea=position?.atSea??atSea(s);
+    const marks=atlas?.marks??detail!.marks,me=position?marks.find(m=>m.id==='joueur'):undefined;
     nav.hidden=!navigationUnlocked(s);
     tabs.shoal.hidden=!s.shoalVisited;for(const k of Object.keys(tabs) as View[])tabs[k].setAttribute('aria-pressed',String(k===view));
     paper.classList.toggle('chart-archipelago',!!atlas);
     el('#map-title').textContent=atlas?'Carte de l’archipel':goulet?'Le Goulet noir':'Carte du rivage';
     svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.dataset.view=view;
-    svg.setAttribute('aria-label',atlas?(sea?'Archipel et passe à suivre.':'Archipel : le large et le chenal contournent le récif de part et d’autre.'):"Relief et repères découverts. La légende donne leurs noms.");
+    svg.setAttribute('aria-label',atlas?(excursion?(active.seen?'Archipel et quai des Cloches.':'Archipel · au large du Goulet.'):sea?'Archipel et passe à suivre.':'Archipel : le large et le chenal contournent le récif de part et d’autre.'):"Relief et repères découverts. La légende donne leurs noms.");
     svg.replaceChildren();legend.replaceChildren();
-    const shores=atlas&&!sea?shoreRelays(s):null;
+    const shores=atlas&&!excursion&&!sea?shoreRelays(s):null;
     relays.hidden=!shores;
     relayRows.replaceChildren();
-    if(shores)for(const {id,shelter,stock,basalt} of shores){
+    if(shores)for(const {id,shelter,stock,basalt,dockStones} of shores){
       const row=document.createElement('div'),title=document.createElement('strong');
       row.className='chart-relay-row';row.dataset.relay=id;
       title.textContent=id==='home'?'Le Rivage':'Goulet noir';
@@ -66,6 +69,11 @@ export function setupChart(panel:HTMLElement){
         deposit.textContent=basalt?'Réserve haute : '+basalt+' pierre'+(basalt>1?'s':'')+' de basalte':'Réserve de basalte épuisée';
         row.append(deposit);
       }
+      if(dockStones){
+        const cargo=document.createElement('div');
+        cargo.textContent='Bac à la cale : '+dockStones+' pierre'+(dockStones>1?'s':'');
+        row.append(cargo);
+      }
       relayRows.append(row);
     }
     function draw<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string|number>,value?:string){
@@ -78,6 +86,7 @@ export function setupChart(panel:HTMLElement){
       draw('path',{d:c.path,class:'coast','data-island':c.id});
     }
     for(const c of coasts){
+      if(c.id==='cloches')continue;
       const id:IslandId=c.id==='shoal'?'shoal':'home';
       // Before first landfall the chartmaker only knows the outline across the water.
       if(id==='shoal'&&!s.shoalVisited)continue;
@@ -92,9 +101,12 @@ export function setupChart(panel:HTMLElement){
     }
     if(atlas){
       draw('path',{d:atlas.reef,class:'chart-reef'});
-      for(const path of sea?[atlas.route]:[atlas.alternative,atlas.route])
+      for(const path of excursion?[]:sea?[atlas.route]:[atlas.alternative,atlas.route])
         draw('path',{d:path.path,class:'chart-route','data-passage':path.passage,'data-selected':String(path===atlas.route)});
-      for(const m of marks.filter(m=>m.id!=='joueur'))draw('text',{x:m.x,y:m.y-7,'text-anchor':'middle',class:'chart-shore-label','data-repere':m.id},m.label);
+      for(const m of marks.filter(m=>m.id!=='joueur')){
+        if(m.id==='cite'||m.id==='cloches-quai')draw('circle',{cx:m.x,cy:m.y,r:2.6,class:'chart-buoy',...(m.id==='cloches-quai'?{'data-mouillage':'cloches'}:{})});
+        draw('text',{x:m.x,y:m.id==='cloches'?clochesLabelY(m.y):m.y-7,'text-anchor':m.id==='cite'?'end':'middle',class:'chart-shore-label','data-repere':m.id},m.label);
+      }
     }else for(const d of detail!.contours)draw('path',{d,class:'contour'});
     const nx=w-13;draw('text',{x:nx,y:11,'text-anchor':'middle',class:'chart-inscription'},'N');
     draw('path',{d:`M${nx} 14l3.3 8-3.3-2-3.3 2Z`,class:'chart-compass'});
@@ -119,8 +131,8 @@ export function setupChart(panel:HTMLElement){
       }
     }
     heading.classList.toggle('chart-away',!me);
-    if(me){
-      const a=sea?boatPose(s).heading:s.player.a;
+    if(me&&position){
+      const a=position.player.a;
       draw('circle',{cx:me.x,cy:me.y,r:5.3,class:'me','data-repere':'joueur'});
       draw('path',{d:'M0 -7L4.1 4.7 0 3 -4.1 4.7Z',transform:`translate(${me.x} ${me.y}) rotate(${mapAzimuth(a)})`,class:'chart-you'});
       heading.style.setProperty('--map-bearing',mapAzimuth(a)+'deg');
@@ -128,12 +140,15 @@ export function setupChart(panel:HTMLElement){
       heading.replaceChildren(you,' · '+(sea?'En canot':'À pied')+' · Cap '+mapHeading(a));
     }else heading.textContent='Position sur un autre feuillet';
     if(atlas){
-      if(sea){
+      if(excursion){
+        legend.textContent=active.seen?'Cloches creuses · quai repéré.':nomsExcursion(active)!.marker;
+        note.textContent='La passe historique du Rivage et du Goulet ne guide pas ce trajet.';
+      }else if(sea){
         legend.textContent=atlas.route.label+(s.passage==='large'?' · bouées claires.':' · bouées bleues.');
         const v=voyageStatus(s),next={x:82+v.target.x,y:88+v.target.z};
         const berth=s.chart.docks[v.destination].berth,atDock=Math.hypot(v.target.x-berth.x,v.target.z-berth.z)<.01;
         draw('circle',{cx:next.x,cy:next.y,r:3.1,class:'chart-buoy'});
-        const line=document.createElement('div');line.className='chart-next';line.textContent=(atDock?'Mouillage':'Prochaine balise')+' : '+mapRange(me!,next,1);legend.append(line);
+        const line=document.createElement('div');line.className='chart-next';line.textContent=(v.pontonCite?'Ponton de Duskvarn':atDock?'Mouillage':'Prochaine balise')+' : '+mapRange(me!,next,1);legend.append(line);
         note.textContent='Le pointillé indique la passe, pas un trajet automatique.';
       }else{
         const forecast=passagePreview(s),hint=document.createElement('p');
@@ -155,5 +170,6 @@ export function setupChart(panel:HTMLElement){
       note.textContent=me?'Distances à vol d’oiseau. Nord en haut.':'Ici, seuls les lieux déjà repérés sont indiqués.';
     }
   }
-  return (s:State)=>{active=s;relays.open=false;paint(s,atSea(s)?'archipelago':s.region==='shoal'?'shoal':'rivage');};
+  return (session:ClochesSession)=>{const s:State=session.world;active=session;relays.open=false;
+    paint(session,session.excursion||atSea(s)||surLeChantierCite(s)?'archipelago':s.region==='shoal'?'shoal':'rivage');};
 }

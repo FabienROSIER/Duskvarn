@@ -2,7 +2,9 @@ import type { Build } from './world.ts';
 
 /** What the placed object actually does, and how the player uses it. */
 export const buildHelp = {
+  caillebotis: ['Caillebotis', 'Établi II : marchable et 25 % de froid humide en moins sur les lattes. Ne coupe pas la pluie et ne protège pas un feu.'],
   feu: ['Foyer', 'Réchauffe à proximité. Pose-le sous un toit pour le garder allumé sous la pluie.'],
+  porte: ['Porte', 'Requiert un établi à proximité. Ouvre-la ou ferme-la depuis chaque côté.'],
   mur: ['Mur', 'Bloque une charge. Reste derrière, loin des extrémités.'],
   toit: ['Toit', 'Coupe la pluie. Pose-le au-dessus d’un foyer pour protéger aussi le feu.'],
   etabli: ['Établi', 'Permet de fabriquer pic, cape et tranchant. À côté, ouvre Fabriquer → Établi.'],

@@ -78,6 +78,7 @@ test('le contrepoids déjà posé se reprend sans retirer Rembarquer à la cale'
     await p.setViewportSize({width:390,height:844});await p.clock.runFor(160);
     await noOverlap();
     await p.setViewportSize({width:320,height:480});await p.clock.runFor(160);
+    await expect(p.locator('#voyage-expand')).toBeVisible();
     await p.locator('#voyage-expand').tap();await p.clock.runFor(165);
     await expect(p.locator('#sail-lee')).toBeVisible();
     await noOverlap();await shot('04-passe-ouverte-320x480.png');

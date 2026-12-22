@@ -43,8 +43,8 @@
 #tools .action {position:relative;display:flex;flex-direction:column;justify-content:start;isolation:isolate;gap:4px;background:none;border:0;padding:0;box-shadow:none;width:92px;min-height:91px;filter:drop-shadow(0 2px 2px #07172399);color:var(--linen)}
 #tools .action .icon {width:64px;height:64px;stroke:none;padding:12px;background:radial-gradient(circle at 44% 15%,#30495a,var(--navy) 74%);border:2px solid #efcc86;box-shadow:inset 0 0 0 3px #162c38,inset 0 0 0 4px #a37b49;border-radius:50%}
 #tools .action span {font:600 14px/1.1 var(--body,system-ui);min-width:80px;text-align:center;padding:4px 8px 5px;background:#102633f5;clip-path:var(--cut)}
-#tools #gather .icon {color:var(--navy);background:linear-gradient(#ffe197,#e8a34f);box-shadow:inset 0 0 0 2px var(--navy),inset 0 0 0 3px #fff0ae}
-#tools #gather span {color:var(--coin)}
+#tools #gather.primary .icon {color:var(--navy);background:linear-gradient(#ffe197,#e8a34f);box-shadow:inset 0 0 0 2px var(--navy),inset 0 0 0 3px #fff0ae}
+#tools #gather.primary span {color:var(--coin)}
 #tools #gather[data-resource-target] span {white-space:pre-line;padding-block:1px}
 #tools .action kbd {position:absolute;top:0;right:5px;font:700 12px var(--body,system-ui);background:#10222f;border:1px solid var(--coin);color:var(--linen);padding:2px 5px;min-width:22px;border-radius:2px}
 #tools .action:disabled {filter:saturate(.6)}
@@ -78,6 +78,7 @@
 #cable-status,.voyage-bar p {font-size:13px}
 #voyage-cargo {font-size:12px;line-height:1.15;margin-top:1px}
 #cable-panel:not([hidden]) {width:min(330px,100%)}
+#cable-map {display:none}
 #voyage-bar {top:calc(var(--edge-top) + 78px)}
 /* La passe compacte suit le panneau de retour, sous le sac du HUD de bureau. */
 @media(min-width:851px) and (min-height:451px) and (pointer:fine){
@@ -141,9 +142,25 @@
   body:has(#cable-panel:not([hidden])) .messages {left:calc(var(--edge-x) + 93px);bottom:calc(var(--edge-bottom) + 50px)}
   #voyage-bar {top:calc(var(--edge-top) + 66px)}
 }
+/* À la souris en paysage court, séparer la veille à quai du départ. */
+@media (pointer:fine) and (min-width:761px) and (max-height:450px) {
+  body:not(.aboard):has(#voyage-bar:not([hidden])) #watch {
+    position:fixed;left:calc(var(--edge-x) + 91px);bottom:calc(var(--edge-bottom) + 52px)
+  }
+  /* Garder le créneau de la veille : les indications ne descendent pas sur les actions. */
+  body:not(.aboard):has(#voyage-bar:not([hidden])) .messages:has(> #watch:not([hidden]))::after {
+    content:'';flex:0 0 48px
+  }
+  body:not(.aboard):has(#voyage-bar:not([hidden])) #watch:not([hidden]) ~ * {order:1}
+}
 @media(max-height:450px) and (max-width:710px){
   .messages {left:calc(var(--edge-x) + 93px);bottom:calc(var(--edge-bottom) + 52px)}
   body:has(#cable-panel:not([hidden])) .cameras {display:none}
+  .cable-heading {display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-areas:'eyebrow map' 'status map';column-gap:7px;align-items:center}
+  .cable-heading .overline {grid-area:eyebrow}
+  .cable-heading #cable-status {grid-area:status}
+  #cable-map {grid-area:map;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;background:#24515a;color:var(--coin)}
+  #cable-map .icon {width:21px;height:21px}
   body:has(#cable-panel:not([hidden])) .messages {bottom:var(--edge-bottom)}
 }
 
@@ -236,6 +253,11 @@
   }
 }
 @media (orientation:portrait) and (max-width:589px) and (451px <= height <= 540px) {
+  body:not(.aboard):not(:has(#cable-panel:not([hidden]))) #voyage-expand:not([hidden]) {
+    /* Même côté que le comparateur ouvert : la caméra reste à droite. */
+    left:var(--edge-x);
+    right:auto;
+  }
   body:not(.aboard):not(:has(#cable-panel:not([hidden]))) #voyage-bar:not([hidden]) {
     /* La caméra remonte à droite quand le téléphone est très court. */
     justify-self:start;

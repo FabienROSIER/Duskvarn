@@ -1,6 +1,56 @@
 # Historique
 
-## 0.1.104 · Appuis et visibilité sous la toile (candidat)
+## 0.1.105 · Routes libres de l’archipel
+
+- En portrait, les huit plans initiaux tiennent sur deux rangées : l’aide de construction réapparaît sans réduire le texte ou masquer la zone de pose.
+
+- Aux abords des Cloches, si la coque bute réellement et qu’on continue de ramer, un message invite momentanément à longer le bord au lieu d’indiquer le quai à travers la roche. La manœuvre et les collisions ne changent pas.
+
+- « Prendre la passe » engage l’excursion sans changer la pose du canot. Traverser l’eau sans choisir ce geste laisse disponibles les mouillages historiques de l’Aulnaie, de la Cité et du Goulet.
+
+- Le souffle des Cloches peut venir de l’est ou de l’ouest selon le jour et la graine. Il influe sur la rame près de l’aiguille sans fermer une passe, et ne change pas au milieu d’une excursion ou à la reprise.
+
+- On peut accoster aux Cloches au sud du Goulet, reprendre sa partie en mer ou sur le nouveau quai, et revenir au Goulet. L’Atlas révèle l’île après le premier vrai accostage, jamais pendant la première traversée. Cette excursion utilise un carnet que les anciennes versions protègent en refusant de le reprendre.
+
+- À la première arrivée au Goulet, le bac hors service ne dirige plus vers une réserve intacte et inconnue. Le panneau revient si la réserve est connue ou déjà entamée ; la réparation, le transport et les gestes du canot restent accessibles. Le bouton « Passe » reste compact sur la cale et n’empiète pas sur les commandes de caméra en petit portrait.
+
+- Au bord bas du plateau du Goulet, une aide locale distingue le défilé vers l’est du vestige sur la crête. Aucun cap, aucune quête ni découverte forcée.
+
+- Les marques des pins récoltables restent visibles sans empêcher le chargement du décor Blender du Rivage.
+
+- Un carnet qui exige une fonctionnalité d’une version plus récente n’est plus repris, remplacé ou importé par erreur. Les autres emplacements restent jouables.
+
+- Du belvédère, un faîte et sa cheminée dépassent de l’eau avant même de choisir Observer. Ce repère de décor ne change ni les passages ni le carnet.
+
+- Aux Aiguilles, la bifurcation nomme brièvement les deux accès à la halle. Au quai, un anneau et un muret brisé distinguent les deux appuis, dont l’usage est annoncé avant de déplacer le caisson. Aucun changement de carnet.
+
+- L’Établi II débloque un caillebotis marchable (3 bois, 1 pierre). Il ralentit le froid humide d’un quart sur les lattes mais ne crée ni toit ni feu abrité.
+
+- Au nord-ouest du Goulet, une boucle facultative monte sur le calcaire des Cloches creuses et redescend par un replat. Les grains en suspension indiquent le souffle sans son ni mouvement obligatoire.
+
+- Avec un établi à portée, 4 planches, 2 cordes et 5 pierres permettent d’apprendre le palier Établi II. Chaque nouvelle recette indique son propre prix.
+- La hache et le pic II récoltent une unité supplémentaire sur les pins ou gisements ordinaires renouvelables. La réserve unique de basalte n’est pas concernée. La veste II réduit davantage le froid sous la pluie sans remplacer le toit ni le feu.
+- Les achats de niveau II sont conservés dans le même carnet ; les anciens carnets ne changent pas en l’absence d’achat. Achat et reprise vérifiés en Chromium tactile 320×480.
+- Au sud du Goulet, une rive basse et ses langues de terre ouvrent un premier accès à l’Aulnaie. Une manivelle oriente la digue vers l’oseraie ou la mare ; une seule rive est accessible à pied à la fois. Le choix est sauvegardé et ne bloque pas la quête centrale. La claie libère le banc de Veillemer et laisse un passage sec vers l’oseraie, même avec la digue tournée vers la mare. On peut aussi amarrer la claie comme ponton : le canot peut y accoster après un trajet réel et repartir dans la même sauvegarde. Les deux solutions sont distinctes et facultatives.
+
+- Au Goulet, la corniche et le pont de service donnent accès à la terrasse des Aiguilles, d’où les toits noyés deviennent visibles. Le pont abaissé est sauvegardé.
+- La Cité rejoint les toits et le pont de service par deux entrées à pied. À la halle, le même caisson peut devenir un ponton accostable ou assécher de vraies terrasses constructibles. La fixation est confirmée, la partie continue et le carnet conserve l’ouvrage. Le trajet historique Rivage–Goulet reste possible.
+
+- Un mur en place peut être renforcé depuis Fabrication → Camp, près d’un établi, pour 2 planches et 1 corde. Le mur II interrompt un Fend-Sel qui charge contre lui ; la pose et le stock des autres ouvrages ne changent pas. Validation moteur et achat puis reprise en Chromium tactile 320×480.
+
+- Le bouton Agir ne s’allume que lorsqu’un geste est possible. Les messages qui expliquent un refus restent accessibles.
+- La Patelle annonce clairement sa défaite. Si on frappe près de sa coquille après avoir repris la partie, le jeu confirme qu’elle est déjà vaincue.
+- Les coups reçus et portés donnent des retours distincts. La vibration dépend du navigateur et respecte le réglage de mouvement réduit.
+- Le Fend-Sel peut revenir après la première aube, avec des nuits de répit et sans apparition au refuge ni en mer.
+- Le carrelet accepte une seconde pêche : relâcher la prise au levier libère le filet sans consommer le soin. Un anneau rend le contrepoids plus visible au sol et au bac, où il est relevé pour éviter d’être masqué ; la pulsation est désactivée en mouvement réduit.
+- La surface d’eau ne traverse plus l’intérieur de la coque. Des reflets légèrement plus marqués et une foulée raccourcie lors des demi-tours sont aussi à l’essai.
+- Depuis Pause, Retour à l’accueil retrouve le carnet actif et les autres sauvegardes. Une partie dont le carnet a changé ailleurs reste ouverte.
+- Fibres, baies et certains pins et gisements ordinaires repoussent après du temps joué. Les ouvrages retardent la repousse ; le basalte de la réserve ne repousse pas. Les pins exploitables portent deux marques claires.
+- Une porte de camp est constructible près d’un établi. Le vantail s’ouvre des deux côtés et refuse de se fermer sur le joueur. Son état est sauvegardé. Contrôles de pose sur le cumul en cours.
+- Une Bête de lisière défend sa touffe le jour, loin des passages usuels. Sa collerette prévient avant le contact ; contourner le lieu ou la repousser suffit. Pas de butin ni de quête imposée.
+- Plusieurs parcours ont été vérifiés isolément dans Chromium. Le cumul complet, le ressenti des demi-tours et les performances sur un téléphone physique restent à vérifier.
+
+## 0.1.104 · Appuis et visibilité sous la toile (publié le 21 décembre 2026)
 
 - Au Goulet, une palissade doit reposer sur ses deux appuis réels avant la pose. L’aperçu indique de pivoter ou de déplacer la paroi si un pied flotte ; le refus ne consomme rien.
 - Les palissades déjà construites restent en place, avec leur protection. La grille de pose et les sauvegardes ne changent pas.

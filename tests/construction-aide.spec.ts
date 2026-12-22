@@ -40,7 +40,8 @@ test('portrait : la fiche présente la fonction de l’établi, puis le pic se f
     await p.locator('#build').tap();await p.locator('[data-build=etabli]').tap();
     await expect(p.locator('canvas')).toHaveAttribute('data-bench-preview','blender');
     const options=p.getByRole('region',{name:'Plans et aide de construction'});
-    await expect(options.getByRole('button')).toHaveCount(7);
+    await expect(options.getByRole('button')).toHaveCount(8);
+    await expect(options.getByRole('button',{name:'Porte'})).toHaveCount(1);
     await expect(options.getByRole('button',{name:'Casier'})).toHaveCount(1);
     await p.screenshot({path:info.outputPath('etabli-portrait.png')});
     await expect(help(p).locator('strong')).toHaveText('Établi',{timeout:2000});
@@ -56,6 +57,14 @@ test('portrait : la fiche présente la fonction de l’établi, puis le pic se f
     expect(rect.y).toBeGreaterThan(270);
     const visibleHelp=await help(p).boundingBox(),body=await options.boundingBox();
     expect(body!.y+body!.height-visibleHelp!.y).toBeGreaterThan(21);
+    for(const button of await options.getByRole('button').all()){
+      const box=(await button.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+    const buttons=await options.getByRole('button').all();
+    const rows=new Set(await Promise.all(buttons.map(b=>b.evaluate(el=>Math.round(el.getBoundingClientRect().top)))));
+    expect(rows.size).toBe(2);
     await options.focus();await p.keyboard.press('ArrowDown');
     await expect.poll(()=>options.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
     await p.keyboard.press('End');

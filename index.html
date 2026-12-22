@@ -102,8 +102,11 @@
     <button id="quay-sail" class="quay-secondary" type="button" hidden>Choisir la voile</button>
     <button id="quay-lift" class="quay-secondary" type="button" hidden>Soulever le bloc</button>
     <section id="cable-panel" class="cable-panel glass" aria-label="Bac à câble" hidden>
-      <p class="overline">Bac à câble</p>
-      <p id="cable-status"></p>
+      <div class="cable-heading">
+        <p class="overline">Bac à câble</p>
+        <p id="cable-status"></p>
+        <button id="cable-map" class="icon-button" type="button" aria-label="Ouvrir la carte du rivage" title="Carte du rivage (M)"><svg class="icon" aria-hidden="true"><use href="#act-map"/></svg></button>
+      </div>
       <div class="cable-actions" aria-label="Manœuvrer le câble" role="group">
         <button id="cable-rig" type="button" data-cable="rig" hidden>Remettre le câble en service</button>
         <button id="cable-one" type="button" data-cable="dispatch" hidden>Envoyer 1 pierre</button>
@@ -118,7 +121,7 @@
 
   <div id="joystick" role="group" aria-label="Manche de déplacement tactile"><i id="knob"></i></div>
   <nav id="tools" class="field-tools" aria-label="Actions du personnage">
-    <button id="gather" class="action primary"><svg class="icon" aria-hidden="true"><use href="#act-hand"/></svg><span>Agir</span><kbd aria-hidden="true">E</kbd></button>
+    <button id="gather" class="action"><svg class="icon" aria-hidden="true"><use href="#act-hand"/></svg><span>Agir</span><kbd aria-hidden="true">E</kbd></button>
     <button id="attack" class="action"><svg class="icon" aria-hidden="true"><use href="#act-axe"/></svg><span>Frapper</span><kbd aria-hidden="true">Esp</kbd></button>
     <button id="craft" class="action"><svg class="icon" aria-hidden="true"><use href="#act-craft"/></svg><span>Fabriquer</span><kbd aria-hidden="true">F</kbd></button>
     <button id="build" class="action"><svg class="icon" aria-hidden="true"><use href="#act-tent"/></svg><span>Construire</span><kbd aria-hidden="true">B</kbd></button>
@@ -249,7 +252,7 @@
     <div class="builder-title"><h2 id="build-title">Bâtir au sol</h2><button id="cancel-build" class="quiet" type="button">Fermer</button></div>
     <div id="build-options" class="builder-options" role="region" aria-label="Plans et aide de construction" tabindex="0">
       <div class="blueprints" role="group" aria-label="Élément à construire">
-      <button data-build="feu" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19 21 22M3 22 21 19M11 2C13 8 7 9 7 12L4 10Q3 18 12 18Q21 18 19 7L16 10Q16 5 11 2ZM12 12Q8 16 12 18Q16 16 12 12Z"/></svg>Feu</button><button data-build="mur" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21V6L5 2 8 6V21ZM9 21V6L12 2 15 6V21ZM16 21V6L19 2 22 6V21ZM2 9H22M2 17H22"/></svg>Mur</button><button data-build="toit" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19 12 3 22 19ZM7 19 12 10 17 19M9 2 12 4 15 2"/></svg>Toit</button><button data-build="casier" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9H21V20H3ZM2 9L5 5H19L22 9M9 13H15M6 17H18"/></svg>Casier</button><button data-build="etabli"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9H22V12H2ZM5 12V21M19 12V21M5 17H19M6 9V4H10V9M13 6H21M17 3V9"/></svg>Établi</button><button data-build="jardin"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 15H22V21H2ZM12 15V8Q12 1 4 2Q4 9 12 9M12 12Q13 4 21 5Q21 12 12 12M4 18H20"/></svg>Potager</button><button data-build="scierie"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21V15H22V21M3 15V6H7M21 15V6H17M7 15A7 7 0 1 1 17 15M10 10A2 2 0 1 0 14 10A2 2 0 1 0 10 10M12 3V5M5 10H7M17 10H19"/></svg>Scierie</button>
+      <button data-build="feu" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19 21 22M3 22 21 19M11 2C13 8 7 9 7 12L4 10Q3 18 12 18Q21 18 19 7L16 10Q16 5 11 2ZM12 12Q8 16 12 18Q16 16 12 12Z"/></svg>Feu</button><button data-build="mur" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21V6L5 2 8 6V21ZM9 21V6L12 2 15 6V21ZM16 21V6L19 2 22 6V21ZM2 9H22M2 17H22"/></svg>Mur</button><button data-build="porte" type="button">Porte</button><button data-build="toit" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19 12 3 22 19ZM7 19 12 10 17 19M9 2 12 4 15 2"/></svg>Toit</button><button data-build="casier" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9H21V20H3ZM2 9L5 5H19L22 9M9 13H15M6 17H18"/></svg>Casier</button><button data-build="etabli"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9H22V12H2ZM5 12V21M19 12V21M5 17H19M6 9V4H10V9M13 6H21M17 3V9"/></svg>Établi</button><button data-build="jardin"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 15H22V21H2ZM12 15V8Q12 1 4 2Q4 9 12 9M12 12Q13 4 21 5Q21 12 12 12M4 18H20"/></svg>Potager</button><button data-build="scierie"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21V15H22V21M3 15V6H7M21 15V6H17M7 15A7 7 0 1 1 17 15M10 10A2 2 0 1 0 14 10A2 2 0 1 0 10 10M12 3V5M5 10H7M17 10H19"/></svg>Scierie</button><button id="build-deck" hidden data-build="caillebotis" type="button">Caillebotis II</button>
       </div>
       <p id="build-help" class="build-help" aria-live="polite" aria-atomic="true"><strong id="build-help-name"></strong> <span id="build-help-text"></span></p>
     </div>
@@ -290,6 +293,15 @@
     <div id="carnet-list"></div>
     <button id="close-carnets" type="button">Fermer</button>
   </dialog>
+  <dialog id="finale-dialog" class="paper" aria-labelledby="finale-title" aria-describedby="finale-detail">
+    <p class="overline">La halle de Duskvarn</p>
+    <h2 id="finale-title">Fixer le caisson ?</h2>
+    <p id="finale-detail"></p>
+    <div class="finale-actions">
+      <button id="finale-back" type="button">Revenir au chantier</button>
+      <button id="finale-fix" type="button" class="primary">Fixer définitivement</button>
+    </div>
+  </dialog>
   <section id="choice-panel" class="veil" role="dialog" aria-modal="true" aria-labelledby="choice-title" hidden>
     <div class="paper choice-sheet"><p class="overline">Une voile · Deux usages</p><h2 id="choice-title">Le toit ou le treuil</h2>
       <p>Une seule toile. Une fois tendue, tu ne peux plus changer de choix.</p>
@@ -320,6 +332,7 @@
       <div class="pause-grid">
         <div><label class="form-label" for="slots">Emplacement de sauvegarde</label><select id="slots"><option value="1">Carnet 1</option><option value="2">Carnet 2</option><option value="3">Carnet 3</option></select></div>
         <button id="save" type="button">Sauvegarder</button>
+        <button id="return-title" type="button">Retour à l’accueil</button>
         <button id="export" type="button">Exporter le carnet</button>
         <label class="file-button" for="import">Importer un carnet<input id="import" type="file" accept=".json,application/json"></label>
         <button id="mute" class="mute" type="button">Son activé</button>
@@ -335,6 +348,7 @@
         <p>Les réglages s’appliquent quand tu reprends la partie.</p>
       </details>
       <details class="keys"><summary>Commandes de jeu</summary>
+        <p>Les troncs aux deux bandes claires peuvent être coupés. Les arbres sans bandes font partie du décor.</p>
         <p><b>Clavier</b> · ZQSD ou WASD pour marcher, E pour agir, Espace pour frapper, F pour fabriquer, B pour bâtir, R pour pivoter et Échap pour fermer ou mettre en pause.</p>
         <p><b>Souris ·</b> maintiens le bouton droit et glisse sur le décor pour pivoter. La molette règle le zoom.</p>
         <p><b>Tactile ·</b> le manche dirige le personnage . Glisse horizontalement sur le décor pour tourner autour de lui. En construction, garde les flèches de caméra pour pouvoir viser au doigt.</p>

@@ -1,11 +1,19 @@
+import {makeClochesRelief,makeClochesVisual} from './cloches-visual.ts';
+import type {presentationCloches} from './cloches-session.ts';
+import {aulnaieDigue,DIGUE_MANIVELLE,DIGUE_Z,VEILLEMER_PASSAGE,PONTON_AULNAIE} from './aulnaie.ts';
+import {clochesVents,clochesDrift} from './cloches.ts';
+import {aiguillesService} from './aiguilles.ts';
+import {makeCiteScene} from './cite-scene.ts';
 import {createCarreletScene} from './carrelet-scene';
 import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action.ts';
 import {sampleFendSelPose,fendVisualMaySwap} from './fend-sel-pose.ts';
 import * as T from 'three';
 import {makePatelleBlender} from './patelle-blender.ts';
 import type {MotionPose} from './presentation.ts';
-import { hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,seaWeather,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
+import { activeLisiere,hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,walkingHeight,constructionGround,seaWeather,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
+import {turnStride} from './turn-stride.ts';
+import {seaHeight,skiffWaterCount,skiffWaterMin,skiffWaterMax,skiffSlices,skiffWaterSpans} from './skiff-waterline.ts';
 import {waterExposure,type NavigationMap} from './navigation.ts';
 import {makeReefFoamField,REEF_FOAM_SIZE} from './embruns-visuels.ts';
 import type {makeCanot} from './canot-blender.ts';
@@ -264,6 +272,7 @@ function makeSea() {
       uTime:{value:0}, uTide:{value:null as T.DataTexture|null}, uShoalTide:{value:null as T.DataTexture|null}, uShoalCenter:{value:new T.Vector2()}, uShoalEnabled:{value:0}, uNight:{value:0}, uStorm:{value:0},
       uReefFoam:{value:null as T.DataTexture|null}, uSprayRain:{value:0}, uReefOrigin:{value:new T.Vector2()},
       uReefForward:{value:new T.Vector2()}, uReefSide:{value:new T.Vector2()}, uReefRect:{value:new T.Vector4()},
+      uSkiffOn:{value:0},uSkiffCenter:{value:new T.Vector2()},uSkiffLocal:{value:new T.Matrix4()},uSkiffSpans:{value:Array.from({length:skiffWaterCount},()=>new T.Vector2())},
       uDeep:{value:color(swatch.deep)}, uShallow:{value:color(swatch.shallows)},
       uBrine:{value:color(0x376f72)}, uFoam:{value:color(swatch.salt)}, uFog:{value:color(0xabb7b5)},
     },
@@ -274,8 +283,22 @@ function makeSea() {
       uniform float uTime,uNight,uStorm; uniform vec3 uDeep,uShallow,uBrine,uFoam,uFog; uniform sampler2D uTide,uShoalTide; uniform vec2 uShoalCenter; uniform float uShoalEnabled;
       uniform sampler2D uReefFoam; uniform float uSprayRain;
       uniform vec2 uReefOrigin,uReefForward,uReefSide; uniform vec4 uReefRect;
+      uniform float uSkiffOn; uniform vec2 uSkiffCenter; uniform mat4 uSkiffLocal;
+      uniform vec2 uSkiffSpans[${skiffWaterCount}];
       void main() {
-        vec2 p = vWorld.xz; float a = atan(p.y,p.x); float rad=length(p);
+        vec2 p = vWorld.xz;
+        if(uSkiffOn>.5 && all(lessThan(abs(p-uSkiffCenter),vec2(2.4)))){
+          vec3 q=(uSkiffLocal*vec4(vWorld,1.)).xyz;
+          if(q.z>${skiffWaterMin} && q.z<${skiffWaterMax}){
+            float f=(q.z-(${skiffWaterMin}))*${(skiffWaterCount-1)/(skiffWaterMax-skiffWaterMin)};
+            int i=min(${skiffWaterCount-2},int(f));
+            vec2 a=uSkiffSpans[i],b=uSkiffSpans[i+1];
+            if(a.x<a.y && b.x<b.y){
+              vec2 span=mix(a,b,fract(f));
+              if(q.x>span.x && q.x<span.y)discard;
+            }
+          }
+        } float a = atan(p.y,p.x); float rad=length(p);
         float shore=texture2D(uTide,vec2(a*.15915494+.5+.0009765625,.5)).r*110.;
         float ed=rad-shore;
         if(uShoalEnabled>.5){
@@ -309,6 +332,11 @@ function makeSea() {
         }
         col=mix(col,uFoam,foam*(1.-uNight*.45));
         col*= .98+sweeps*(.035+uStorm*.021)+crossWave*.035;
+        // The narrow glints follow intersecting swells; lose contrast in rain and at distance.
+        float glint=smoothstep(.71,.96,sweeps*.67+crossWave*.33);
+        float nearGlint=1.-smoothstep(14.,55.,vDepth);
+        col+=vec3(.039,.070,.077)*glint*nearGlint*(1.-uNight*.73)*(1.-uStorm*.57);
+
         float rimA=1.-smoothstep(.15,.43,abs(ed-(.43+.17*sweeps)));
         float rimB=1.-smoothstep(.13,.30,abs(ed-(1.26+.26*crossWave)));
         float gaps=smoothstep(-.38,.22,sin(a*77.+.83*sin(a*37.))*.65+crossWave*.36);
@@ -321,7 +349,7 @@ function makeSea() {
       }`,
   });
   const sea = mesh(new T.PlaneGeometry(680,460), mat);
-  sea.rotation.x = -PI / 2; sea.position.y = .024; return { sea, mat };
+  sea.rotation.x = -PI / 2; sea.position.y = seaHeight; return { sea, mat };
 }
 function knot(n = 0) {
   const c = new Clay();
@@ -768,8 +796,8 @@ function decorate(s: State,paths:[Point,Point][], turf:T.Material, ground:{grass
   return out;
 }
 type NodeShape={ x:number; z:number; y:number; scale:number; angle:number; id:string; decor:boolean };
-type Slot={ shapes:NodeShape[]; alive:T.InstancedMesh; resource?:ResourceLookKey; spent?:T.InstancedMesh; crown?:T.InstancedMesh; coverage?:T.InstancedBufferAttribute; opacity:Float32Array; tints:T.Color[] };
-function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{trunk:T.BufferGeometry,crown:T.BufferGeometry,stump:T.BufferGeometry,logs:T.BufferGeometry,rocks:T.BufferGeometry,reeds:T.BufferGeometry,berry:T.BufferGeometry}) {
+type Slot={ shapes:NodeShape[]; alive:T.InstancedMesh; resource?:ResourceLookKey; spent?:T.InstancedMesh; crown?:T.InstancedMesh; cutMark?:T.InstancedMesh; coverage?:T.InstancedBufferAttribute; opacity:Float32Array; tints:T.Color[] };
+function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{trunk:T.BufferGeometry,cutMark:T.BufferGeometry,crown:T.BufferGeometry,stump:T.BufferGeometry,logs:T.BufferGeometry,rocks:T.BufferGeometry,reeds:T.BufferGeometry,berry:T.BufferGeometry}) {
   const slots:Slot[]=[];
   const specs=[
     {f:(n:Node)=>n.kind==='bois'&&n.max>=5,alive:g.trunk,spent:g.stump,crown:g.crown,scale:1.04},
@@ -800,6 +828,7 @@ function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{t
     const crownGeometry=def.crown?.clone();
     const coverage=crownGeometry?new T.InstancedBufferAttribute(new Float32Array(shapes.length).fill(1),1).setUsage(T.DynamicDrawUsage):undefined;
     if(crownGeometry&&coverage)crownGeometry.setAttribute('crownCoverage',coverage);
+    const cutMark=def.crown?new T.InstancedMesh(g.cutMark,masonry,all.length):undefined;
     const crown=crownGeometry?new T.InstancedMesh(crownGeometry,leafMaterial,shapes.length):undefined;
     const tints:T.Color[]=[];
     for(let i=0;i<shapes.length;i++){
@@ -809,11 +838,11 @@ function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{t
       alive.setMatrixAt(i,m);alive.setColorAt(i,tint);
       spent?.setMatrixAt(i,m);crown?.setMatrixAt(i,m);crown?.setColorAt(i,tint);
     }
-    for(const inst of [alive,spent,crown])if(inst){
+    for(const inst of [alive,spent,crown,cutMark])if(inst){
       inst.instanceMatrix.setUsage(T.DynamicDrawUsage);
       inst.frustumCulled=false; // syncSlots filtre chaque instance selon le cadrage.
     }
-    slots.push({shapes,alive,resource:def.resource,spent,crown,coverage,tints,opacity:new Float32Array(shapes.length).fill(1)});
+    slots.push({shapes,alive,resource:def.resource,spent,crown,cutMark,coverage,tints,opacity:new Float32Array(shapes.length).fill(1)});
   }
   return slots;
 }
@@ -824,8 +853,8 @@ function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a
   const reveal=1-Math.exp(-dt*10), conceal=1-Math.exp(-dt*18);
   // Les indices GPU changent avec le cadrage. La transparence reste liée au pin.
   const projected=new T.Vector3();
-  for(const {shapes,alive,spent,crown,coverage,opacity,tints} of slots){
-    let live=0,stumps=0;
+  for(const {shapes,alive,spent,crown,cutMark,coverage,opacity,tints} of slots){
+    let live=0,stumps=0,marks=0;
     for(let i=0;i<shapes.length;i++){
       const n=shapes[i], active=action?.node===n.id;
       // Preserve the last resource until the hand or blade makes contact.
@@ -844,6 +873,7 @@ function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a
         spent!.setMatrixAt(stumps++,matrix);
         continue;
       }
+      if(cutMark&&!n.decor)cutMark.setMatrixAt(marks++,matrix);
       const index=live++;
       alive.setMatrixAt(index,matrix);
       alive.setColorAt(index,tints[i]);
@@ -866,8 +896,8 @@ function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a
       opacity[i]=spatialOnly?target:previous+step;
       coverage.setX(index,opacity[i]);
     }
-    for(const inst of [alive,spent,crown])if(inst){
-      inst.count=inst===spent?stumps:live;
+    for(const inst of [alive,spent,crown,cutMark])if(inst){
+      inst.count=inst===spent?stumps:inst===cutMark?marks:live;
       inst.instanceMatrix.needsUpdate=true;
       if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
     }
@@ -925,8 +955,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const shadowMat=new T.MeshBasicMaterial({map:groundShadows,color:0x18272b,transparent:true,opacity:.66,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
   const skiff=makeSkiff();stage.add(skiff.group);
   const canotMeshes={hull:skiff.rooflessHull,port:skiff.oars[0],starboard:skiff.oars[1]};
+  let waterHull=skiff.rooflessHull.geometry,waterSlices=skiffSlices(waterHull);
   let shoalScene:T.Group|undefined,seaScenery:T.Group|undefined,shoreFox:T.Mesh|undefined;
   let shoalDetail:'silhouette'|'visite'|null=null;
+  let citeScene:ReturnType<typeof makeCiteScene>|undefined;
+  let groundState:State|undefined;
   let cableRig:ReturnType<typeof makeCableRig>|undefined;
   let cableBasketAsset:Awaited<ReturnType<typeof makeCableBasket>>|undefined;
   let basketAttempted=false,basketLoading=false;
@@ -1011,7 +1044,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       for(const m of mats)m.dispose();
       shoalScene=undefined;
     }
-    shoalDetail=null;
+    citeScene=undefined;delete canvas.dataset.citeCaisson;shoalDetail=null;
   }
   function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='secours';}}
   function seaMarks(s:State){
@@ -1081,14 +1114,75 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     shoreFox.position.set(s.shoal.reserve.x,worldHeight(s.seed,s.shoal.reserve.x,s.shoal.reserve.z),s.shoal.reserve.z);
     stage.add(seaScenery);
   }
-  function showShoal(s:State){
+  const clochesGrain=new T.Object3D();
+  function showShoal(s:State,elapsed:number){
     const x=s.chart.centers.shoal.x,z=s.chart.centers.shoal.z;
     const d=Math.hypot(s.player.x-x,s.player.z-z);
     const detail=s.region==='shoal'||d<61||(shoalDetail==='visite'&&d<68)?'visite':'silhouette';
     if(detail!==shoalDetail){
       cleanShoal();shoalScene=makeShoalVisual(s.seed,detail,shoalModels);
+      if(detail==='visite'){
+        const site=aiguillesService(s.seed);
+        const v=VEILLEMER_PASSAGE;
+        const dock=new T.Mesh(new T.BoxGeometry(2.2,.19,PONTON_AULNAIE.berth.z-PONTON_AULNAIE.land.z),new T.MeshStandardMaterial({color:0xb18a54}));
+        dock.name='ponton-veillemer';dock.position.set(PONTON_AULNAIE.land.x,.64,(PONTON_AULNAIE.berth.z+PONTON_AULNAIE.land.z)/2);shoalScene.add(dock);
+        const claie=new T.Mesh(new T.BoxGeometry(v.width,.19,v.depth),new T.MeshStandardMaterial({color:0x9b814f}));
+        claie.name='claie-veillemer';claie.position.set(v.x,.835,v.z);shoalScene.add(claie);
+        const banc=new T.InstancedMesh(new T.IcosahedronGeometry(.28,0),new T.MeshStandardMaterial({color:0x76d0b1,emissive:0x1d665b}),9);
+        banc.name='banc-veillemer';
+        const fish=new T.Object3D();
+        for(let i=0;i<9;i++){
+          fish.position.set(-5.6+(i%3)*.65,.15,v.z+1.6+Math.floor(i/3)*.45);
+          fish.scale.set(1.45,.38,.72);fish.rotation.y=.3*(i%3);fish.updateMatrix();banc.setMatrixAt(i,fish.matrix);
+        }
+        shoalScene.add(banc);
+        const digue=new T.Mesh(new T.BoxGeometry(1,.24,2.8),new T.MeshStandardMaterial({color:0x71624f}));
+        digue.name='digue-mobile-aulnaie';shoalScene.add(digue);
+        const poles=new T.InstancedMesh(new T.CylinderGeometry(.13,.25,1.3,5),new T.MeshStandardMaterial({color:0x57704b}),3);
+        const pole=new T.Object3D();
+        for(const [i,[px,pz]] of [[DIGUE_MANIVELLE.x,DIGUE_MANIVELLE.z],[-15,33],[15,35]].entries()){
+          pole.position.set(px,1.17,pz);pole.updateMatrix();poles.setMatrixAt(i,pole.matrix);
+        }
+        shoalScene.add(poles);
+        const deck=new T.Mesh(new T.BoxGeometry(site.bridge.width,.21,site.bridge.depth),new T.MeshStandardMaterial({color:0x9a7046}));
+        deck.name='pont-service-aiguilles';deck.position.set(site.bridge.x,1.145,site.bridge.z);shoalScene.add(deck);
+        const lever=new T.Mesh(new T.BoxGeometry(.4,1.4,.4),new T.MeshStandardMaterial({color:0xc38d49}));
+        lever.position.set(site.lever.x,1.5,site.lever.z-1.0);shoalScene.add(lever);
+        citeScene=makeCiteScene(s.seed);shoalScene.add(citeScene.root);
+        const air=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:0xffe6a3}),clochesVents.length*4);
+        air.name='cloches-courants';air.frustumCulled=false;air.raycast=()=>{};shoalScene.add(air);
+
+      }
       shoalScene.position.set(x,0,z);stage.add(shoalScene);shoalDetail=detail;
     }
+    const deck=shoalScene?.getObjectByName('pont-service-aiguilles');
+    if(deck)deck.visible=!!s.aiguillesServiceOpen;
+    const ponton=shoalScene?.getObjectByName('ponton-veillemer');
+    if(ponton)ponton.visible=!!s.veillemerPonton;
+    const claie=shoalScene?.getObjectByName('claie-veillemer');
+    if(claie){claie.visible=!s.veillemerPonton;claie.rotation.x=s.veillemerPassage?0:Math.PI/2;claie.position.y=s.veillemerPassage?.835:.4;}
+    const banc=shoalScene?.getObjectByName('banc-veillemer');
+    if(banc)banc.visible=!s.veillemerPassage&&!s.veillemerPonton;
+    const digue=shoalScene?.getObjectByName('digue-mobile-aulnaie');
+    if(digue){
+      digue.visible=!!s.aulnaieDigue;
+      if(s.aulnaieDigue){const {from,to}=aulnaieDigue(s.aulnaieDigue);digue.scale.x=to-from;digue.position.set((from+to)/2,.81,DIGUE_Z);}
+    }
+    const air=shoalScene?.getObjectByName('cloches-courants') as T.InstancedMesh|undefined;
+    if(air){
+      air.visible=s.region==='shoal'&&Math.hypot(s.player.x-x+22,s.player.z-z+15)<29;
+      if(air.visible)clochesVents.forEach((v,i)=>{
+        const h=worldHeight(s.seed,x+v.x,z+v.z);
+        for(let j=0;j<4;j++){
+          const drift=clochesDrift(elapsed+i*.5,j,reduced);
+          clochesGrain.position.set(v.x+drift.x,h+drift.y,v.z+drift.z);
+          clochesGrain.scale.set(drift.scale*1.6,drift.scale*.46,drift.scale*.77);
+          clochesGrain.updateMatrix();air.setMatrixAt(i*4+j,clochesGrain.matrix);
+        }
+      });
+      if(air.visible)air.instanceMatrix.needsUpdate=true;
+    }
+    if(citeScene){const place=citeScene.sync(s);if(canvas.dataset.citeCaisson!==place)canvas.dataset.citeCaisson=place;}
     if(!seaScenery)seaMarks(s);
     if(detail==='visite')preloadPier();
     applyPier(s);
@@ -1129,6 +1223,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   playerShadow.scale.set(2.07,1,1.45);enemyShadow.scale.set(3.43,1,2.18);fireShadow.scale.set(2.82,1,2.52);
   stage.add(playerShadow,enemyShadow,fireShadow);
   const rain=rainMesh(), sparks=sparkMesh();stage.add(rain.obj,sparks.obj);
+  const cutMark=new Clay().beam(v3(.08,.98,-.10),v3(.10,1.10,-.10),.49,0xeccd8b)
+    .beam(v3(.10,1.20,-.11),v3(.105,1.28,-.11),.47,0xd3a96c).geometry();
+  // Keep the GLB model contract separate from procedural harvest accents.
   const foliage={trunk:knot(),crown:leaf(),stump:stump(),logs:dryWood(),rocks:shalePile(),reeds:fibre(),berry:berry()};
   const [bed,mill,blade,crops,flax,berries,stack]=farmParts();
   const table=bench(),crateBase=crateSilhouette(),covers=roof(), fencing=wall(), base=hearth(), flame=flameMesh();
@@ -1137,6 +1234,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const shoalModels={basalt:basaltSliver(),bent:bentTuft(),basket:basketGeometry()};
   const ground={grass:bladeTuft(),shingle:beachShard()};
   const shared=new Set([bed,mill,blade,crops,flax,berries,stack,table,crateBase,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
+  const decking=new Clay();
+  for(let i=0;i<8;i++)decking.shape(cube,i%2?0xa57a4e:0x977044,0,.065,-.651+i*.186,1.5,.095,.167);
+  const deckGeo=decking.geometry();
+  shared.add(deckGeo);
   const previewMat=ghostMat.clone(), signalMat=glintMat.clone();
   const preview=new T.Group();stage.add(preview);preview.visible=false;
   const ringGeo=new T.RingGeometry(.96,1.018,24,1);ringGeo.rotateX(-PI/2);
@@ -1144,7 +1245,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const goodLine=mesh(ringGeo,signalMat),badLine=mesh(crossGeo,signalMat);
   goodLine.position.y=.075;badLine.position.y=.076;badLine.rotation.y=PI/4;
   const ghostMark=new T.Group();ghostMark.add(goodLine,badLine);preview.add(ghostMark);
-  const ghosts:Record<Kind,T.Group>={casier:new T.Group(),jardin:new T.Group(),scierie:new T.Group(),etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),toit:new T.Group()};
+  const ghosts:Record<Kind,T.Group>={caillebotis:new T.Group(),casier:new T.Group(),jardin:new T.Group(),scierie:new T.Group(),etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),porte:new T.Group(),toit:new T.Group()};
+  ghosts.caillebotis.add(mesh(deckGeo,previewMat));
   const fireGhost=mesh(base,previewMat);
   ghosts.feu.add(fireGhost,mesh(flame,previewMat));
   const gardenGhost=mesh(bed,previewMat);
@@ -1153,12 +1255,24 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   ghosts.jardin.add(gardenGhost);ghosts.scierie.add(sawGhost,bladeGhost);
   ghosts.casier.add(mesh(crateBase,previewMat));
   ghosts.etabli.add(mesh(table,previewMat));
+  const dp=new Clay(),dl=new Clay();
+  dp.shape(cube,0x8f6e48,0,0,0,.265,1.8,.22);
+  for(let i=0;i<8;i++)dl.shape(cube,i%2?0xa57a4e:0x977044,-.945+i*.27,0,0,.255,1.59,.15);
+  for(const z of [-.09,.09])for(const y of [-.52,.52])dl.shape(cube,0x694e37,0,y,z,2.1,.10,.055);
+  const doorPost=dp.geometry(),doorLeaf=dl.geometry();
+  shared.add(doorPost);shared.add(doorLeaf);
+  function doorParts(root:T.Group,material:T.Material){
+    for(const x of [-1.25,1.25]){const p=mesh(doorPost,material);p.position.set(x,.9,.03);root.add(p);}
+    const hinge=new T.Group();hinge.position.set(-1.11,0,.03);
+    const leaf=mesh(doorLeaf,material);leaf.position.set(1.08,.88,0);hinge.add(leaf);root.add(hinge);return hinge;
+  }
+  doorParts(ghosts.porte,previewMat);
   const wallGhost=mesh(fencing,previewMat);ghosts.mur.add(wallGhost);
   const roofGhostFrame=mesh(covers[0],previewMat),roofGhostCloth=mesh(covers[1],previewMat);
   const previewClothMat=previewMat.clone();previewClothMat.side=T.DoubleSide;previewClothMat.forceSinglePass=true;
   ghosts.toit.add(roofGhostFrame,roofGhostCloth);
   for(const g of Object.values(ghosts)) {g.visible=false;g.renderOrder=5;preview.add(g);}
-  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,crate?:T.Mesh,bench?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh}>();
+  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,crate?:T.Mesh,bench?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh,door?:T.Group}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
@@ -1539,7 +1653,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const terrain=coastline(s,paths);
     terrain.traverse(o=>o.layers.enable(titleLayer));
     land.add(terrain,decorate(s,paths,windGrass.material,ground));
-    slots=makeSlots(s,paths,windCrown.material,foliage);
+    slots=makeSlots(s,paths,windCrown.material,{...foliage,cutMark});
     const shadowSlots=slots.find(n=>n.crown)?.shapes;
     if(shadowSlots){
       const contact=new T.InstancedMesh(disk,shadowMat,shadowSlots.length);
@@ -1553,6 +1667,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     for(const n of slots){
       land.add(n.alive);
       if(n.spent)land.add(n.spent);
+      if(n.cutMark)land.add(n.cutMark);
       if(n.crown){n.alive.layers.enable(titleLayer);n.crown.layers.enable(titleLayer);land.add(n.crown);}
     }
     landmarks=sites(s,dock,loadedParts);land.add(landmarks.out);refreshSites=false;
@@ -1708,6 +1823,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         }
         if(b.kind==='casier'){o.crate=mesh(crateBase,crateModel?.model.material);root.add(o.crate);preloadCrate();}
         if(b.kind==='etabli'){o.bench=mesh(table,benchModel?.model.material);root.add(o.bench);preloadBench();}
+        if(b.kind==='caillebotis')root.add(mesh(deckGeo,masonry));
+        if(b.kind==='porte')o.door=doorParts(root,masonry);
         if(b.kind==='mur'){
           o.wall=mesh(wallModel?.panel.geometry??fencing,wallModel?.panel.material??masonry);
           root.add(o.wall);preloadWall();
@@ -1753,8 +1870,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         }
       }
       o.b=b;
-      const y=worldHeight(s.seed,b.x,b.z);
-      o.root.position.set(b.x,y,b.z);o.root.rotation.y=b.kind==='mur'?-b.a:b.a;
+      const y=constructionGround(s,b.x,b.z);
+      if(o.door)o.door.rotation.y=b.doorOpen?Math.PI/2:0;
+      o.root.position.set(b.x,y,b.z);o.root.rotation.y=b.kind==='mur'||b.kind==='porte'?-b.a:b.a;
       if(o.roof&&o.roofFrame){
         const original=b.id===chosen;
         if(!original&&!shelterAttempted)preloadShelter();
@@ -1823,11 +1941,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
     }else{lantern.intensity=0;sparks.obj.visible=false;fireShadow.visible=false;}
   }
-  function syncRain(s:State,intensity:number,h:number){
+  function syncRain(s:State,intensity:number,h:number,p:Point=s.player){
     rain.obj.visible=intensity>.042&&!reduced;
     if(!rain.obj.visible)return;
     rain.obj.material.opacity=intensity*.26;
-    const x0=s.player.x,z0=s.player.z;
+    const x0=p.x,z0=p.z;
     for(let i=0; i<rain.n; i++){
       const rz=(hash(i,145,7)-.5)*39, rx=(hash(i,44,7)-.5)*40;
       const q= ((hash(i,271,7)-elapsed*(.56+hash(i,112,7)*.29))%1+1)%1;
@@ -1866,10 +1984,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(canvas.dataset.scieriePreview!==sawPreview)canvas.dataset.scieriePreview=sawPreview;
     if(!g)return;
     const {x,z}=g.p;
-    preview.position.set(x,Math.max(.06,worldHeight(s.seed,x,z))+.028,z);preview.rotation.y=g.kind==='mur'?-g.a:g.a;
+    preview.position.set(x,Math.max(.06,constructionGround(s,x,z))+.028,z);preview.rotation.y=g.kind==='mur'||g.kind==='porte'?-g.a:g.a;
     previewMat.color.setHex(g.valid?0x58d9a8:0xe37c6c);previewClothMat.color.copy(previewMat.color);signalMat.color.setHex(g.valid?0xa2f9cf:0xffa08b);
     goodLine.visible=g.valid;badLine.visible=!g.valid;
-    ghostMark.scale.set(g.kind==='mur'?1.48:g.kind==='toit'?1.81:.86,1,g.kind==='mur'?.53:g.kind==='toit'?1.34:.86);
+    ghostMark.scale.set((g.kind==='mur'||g.kind==='porte')?1.48:g.kind==='toit'?1.81:.86,1,(g.kind==='mur'||g.kind==='porte')?.53:g.kind==='toit'?1.34:.86);
     for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind;
   }
   let pending:Action|undefined,owner:State|undefined,action:ActionPose;
@@ -1902,6 +2020,29 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let patelleRequested=false;
   const creteRockMat=new T.MeshStandardMaterial({color:0x9a9682,roughness:.92});
   let relicMesh:T.Mesh|undefined,relicPlanted=false;
+  let lisiere:T.Group|undefined,collerette:T.Group|undefined;
+  function syncLisiere(s:State){
+    const site=activeLisiere(s);
+    if(lisiere)lisiere.visible=!!site;
+    if(!site||dist(s.player,site)>30||(s.lisiere?.rest??0)>10){if(lisiere)lisiere.visible=false;return;}
+    if(!lisiere){
+      lisiere=new T.Group();collerette=new T.Group();
+      const pelt=new T.MeshStandardMaterial({color:0x65443f,roughness:.83});
+      const shell=new T.Mesh(new T.IcosahedronGeometry(.57,1),pelt);
+      shell.position.y=.36;shell.scale.set(1.25,.64,.92);lisiere.add(shell);
+      const amber=new T.MeshStandardMaterial({color:0xe9a455,emissive:0x562a0a,roughness:.78});
+      const thorn=new T.ConeGeometry(.15,.55,4);
+      for(let i=0;i<7;i++){
+        const a=i/6*Math.PI-Math.PI/2,mesh=new T.Mesh(thorn,amber);
+        mesh.position.set(Math.sin(a)*.5,.67,Math.cos(a)*.43);mesh.rotation.z=-Math.sin(a)*.36;
+        collerette.add(mesh);
+      }
+      lisiere.add(collerette);stage.add(lisiere);
+    }
+    lisiere.visible=true;lisiere.position.set(site.x,heightAt(s.seed,site.x,site.z),site.z);
+    lisiere.rotation.y=Math.atan2(s.player.x-site.x,s.player.z-site.z);
+    collerette!.scale.y=s.lisiere?.warning ? 1 : .24;
+  }
   function syncPatelle(s:State){
     const active=s.region==='shoal'&&s.shoalVisited&&!atSea(s);
     if(patelleRoot)patelleRoot.visible=active;
@@ -1971,11 +2112,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const marks={carreletModele:status.model,contrepoidsPhase:status.phase,carreletFilet:status.filet,carreletBanc:status.banc};
     for(const [key,value] of Object.entries(marks))if(canvas.dataset[key]!==value)canvas.dataset[key]=value;
   }
-  function animateActors(s:State, player:Point&{a:number}, y:number, dt:number){
-    const hit=s.hit??0, sailing=atSea(s);
-    const {phase,speed}=walking(player,elapsed,sailing);
+  function animateActors(s:State, player:Point&{a:number}, y:number, dt:number,cloches?:NonNullable<ReturnType<typeof presentationCloches>>){
+    const hit=s.hit??0, sailing=cloches?.atSea??atSea(s);
+    const {phase,speed:travelSpeed}=walking(player,elapsed,sailing);
+    const speed=travelSpeed*turnStride(heading,player.a);
     const motion=reduced?0:sat(speed*.22), beat=Math.sin(TAU*phase);
-    const modern=heroDisplay.tick(hit<=0&&(sailing||speed<.25));
+    const modern=heroDisplay.tick(hit<=0&&(sailing||travelSpeed<.25));
     const pelvisRise=modern?0:beat*beat*motion*.024;
     entity.model.position.set(player.x,y+.032+pelvisRise,player.z);
     const goal=action?.target;
@@ -1984,7 +2126,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     entity.model.rotation.y=facing;
     // The seat stays on the same boat transform even when the hull is moving.
     const carryWeight=s.carrelet?.state.block.place==='held'&&!sailing;
-    syncCarrelet(s,{x:player.x,z:player.z,a:facing},dt);
+    if(!cloches)syncCarrelet(s,{x:player.x,z:player.z,a:facing},dt);
     const axeMode=modern&&hero?hero.axeMode:s.axe?'secours':'none';
     if(canvas.dataset.axe!==axeMode)canvas.dataset.axe=axeMode;
     if(modern&&canvas.dataset.hero!=='blender')canvas.dataset.hero='blender';
@@ -2001,7 +2143,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         const turn=mix(swing?legSwing:-legSwing,swing?-legSwing:legSwing,fade(0,1,edge))*motion;
         const lift=swing?Math.sin(edge*PI)**2*.14*motion:0;
         const toeZ=-.78*Math.sin(turn)+.11*Math.cos(turn), toeX=.235*k;
-        const surface=motion>0?clamp(worldHeight(s.seed,player.x+toeX*gx+toeZ*gz,player.z-toeX*gz+toeZ*gx)-y,-.11,.11):0;
+        const surface=motion>0?clamp((cloches?cloches.height(player.x+toeX*gx+toeZ*gz,player.z-toeX*gz+toeZ*gx):worldHeight(s.seed,player.x+toeX*gx+toeZ*gz,player.z-toeX*gz+toeZ*gx))-y,-.11,.11):0;
         entity.boots[i].position.y=hipHeight+entity.soles[i](turn)+lift-pelvisRise+surface;
         entity.boots[i].rotation.x=turn;
         entity.arms[i].rotation.x=carryWeight?-1.28:-turn*(i===1&&s.axe ? .52 : .90)+((i===1?action?.right:action?.left)??0);
@@ -2017,8 +2159,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         entity.boots.forEach(b=>b.rotation.x=-.58);
         entity.arms.forEach((a,i)=>{a.rotation.x=-.42-skiff.stroke*.31;a.rotation.z=(i===0?-1:1)*.52;});
       }
-    }else alignToGround(s,player.x,player.z,playerShadow);
-    if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+s.region,
+    }else if(cloches)playerShadow.position.set(player.x,y+.035,player.z);
+    else alignToGround(s,player.x,player.z,playerShadow);
+    if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+(cloches?'cloches':s.region),
       dt,speed,reduced,action,carryWeight,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,equippedPic:s.atelier?.pic,equippedCape:s.atelier?.cape,elapsed,seat:sailing?skiff.group:undefined});
     const capeMode=!s.atelier?.cape?'none':modern&&hero?.capeVisible?'blender':'secours';
     if(canvas.dataset.cape!==capeMode)canvas.dataset.cape=capeMode;
@@ -2026,7 +2169,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const picVisible=modern&&hero?.picVisible?'oui':'non';
     if(canvas.dataset.pic!==picMode)canvas.dataset.pic=picMode;
     if(canvas.dataset.picVisible!==picVisible)canvas.dataset.picVisible=picVisible;
-    const e=s.enemy;beast.group.visible=enemyShadow.visible=!!e&&e.hp>0;
+    const e=cloches?null:s.enemy;beast.group.visible=enemyShadow.visible=!!e&&e.hp>0;
     const modernFend=fendDisplay.tick(fendVisualMaySwap(e?.phase));
     if(modernFend&&canvas.dataset.fendSel!=='blender')canvas.dataset.fendSel='blender';
     if(!e||e.hp<=0){fendWorld=undefined;beast.warning.visible=false;return;}
@@ -2056,6 +2199,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     alignToGround(s,e.x,e.z,enemyShadow);
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
+    cleanCloches();
     if(dead||!sizeCanvas())return false;
     const canvasBox=canvas.getBoundingClientRect();
     const x=clamp(Math.round(box.left-canvasBox.left),0,viewWidth),y=clamp(Math.round(canvasBox.bottom-box.bottom),0,viewHeight);
@@ -2090,8 +2234,64 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     titleFrame=next;
     return true;
   }
+  let clochesRender:{seed:number;wind:'east'|'west';relief:T.Mesh;visual:ReturnType<typeof makeClochesVisual>;dock:T.Mesh}|undefined;
+  function cleanCloches(){
+    if(!clochesRender)return;
+    for(const obj of [clochesRender.relief,clochesRender.dock]){
+      obj.removeFromParent();obj.geometry.dispose();(obj.material as T.Material).dispose();
+    }
+    clochesRender.visual.dispose();clochesRender=undefined;
+  }
+  function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose){
+    if(dead)return;
+    if(stateSeed!==s.seed)loadLand(s);
+    if(!canotAttempted)preloadCanot();
+    if(clochesRender?.seed!==s.seed||clochesRender?.wind!==v.wind){
+      cleanCloches();
+      const visual=makeClochesVisual({fins:[{at:v.site.center,height:2.1,width:1.75,yaw:.3}],
+        vents:[{at:{x:v.site.center.x-2,z:v.site.center.z+1},bearing:v.wind==='east'?Math.PI/2:-Math.PI/2}],ground:v.height},'near');
+      const relief=makeClochesRelief(v.site.center,v.height,'near');
+      const berth=v.site.dock.berth,land=v.site.dock.land;
+      const dock=new T.Mesh(new T.BoxGeometry(1.9,.2,land.z-berth.z),new T.MeshStandardMaterial({color:0x73583f}));
+      dock.position.set(berth.x,.46,(berth.z+land.z)*.5);
+      stage.add(relief,visual.group,dock);clochesRender={seed:s.seed,wind:v.wind,relief,visual,dock};
+    }
+    dt=clamp(Number.isFinite(dt)?dt:0,0,.08);elapsed+=dt;
+    clochesRender!.visual.update(elapsed,reduced);
+    action=undefined;pending=undefined;owner=undefined;preview.visible=false;fireShadow.visible=false;
+    const h=v.height(pose.x,pose.z);
+    const snap=!init||Math.hypot(focus.x-pose.x,focus.z-pose.z)>11;
+    focus.lerp(face.set(pose.x,h+.39,pose.z),snap||reduced?1:1-Math.exp(-dt*9));
+    const turn=Math.atan2(Math.sin(pose.a-heading),Math.cos(pose.a-heading));
+    heading+=turn*(snap||reduced?1:1-Math.exp(-dt*20));
+    azimuth=mix(azimuth,angleTarget,reduced?1:1-Math.exp(-dt*17));
+    zoomFactor=mix(zoomFactor,zoomTarget,reduced?1:1-Math.exp(-dt*17));
+    if(!fit(zoomFactor*(v.atSea?1.39:1)))return;
+    const p=.785,horizontal=Math.cos(p)*62;
+    lens.position.set(focus.x+Math.sin(azimuth)*horizontal,focus.y+Math.sin(p)*62,focus.z+Math.cos(azimuth)*horizontal);
+    lens.lookAt(focus);lens.updateMatrixWorld(true);
+    skiff.group.visible=true;
+    skiff.group.position.x=v.atSea?pose.x:v.boat.x;skiff.group.position.z=v.atSea?pose.z:v.boat.z;
+    skiff.group.rotation.y=v.atSea?pose.a:v.boat.heading;
+    animateSkiff(skiff,elapsed,v.boat.speed,0,reduced);
+    if(waterHull!==skiff.rooflessHull.geometry){waterHull=skiff.rooflessHull.geometry;waterSlices=skiffSlices(waterHull);}
+    skiff.group.updateWorldMatrix(true,false);
+    seaMat.uniforms.uSkiffOn.value=1;
+    seaMat.uniforms.uSkiffCenter.value.set(skiff.group.position.x,skiff.group.position.z);
+    seaMat.uniforms.uSkiffLocal.value.copy(skiff.group.matrixWorld).invert();
+    skiffWaterSpans(waterSlices,skiff.group.matrixWorld,seaMat.uniforms.uSkiffSpans.value);
+    const weather=seaWeather(s.t),cycle=s.t%900;
+    syncSky(elapsed,cycle>=694?.8:0,weather.storm,cycle>=560&&cycle<650?.5:0);
+    syncRain(s,cycle>=610&&cycle<873?weather.storm:0,h,pose);
+    animateActors(s,pose,h,dt,v);
+    init=true;hasFrame=true;
+    canvas.dataset.gesteCloches=v.atSea?'ramer':'marcher';
+    renderer.render(stage,lens);
+  }
   function draw(s:State,dt:number,presentation?:MotionPose){
     if(dead)return;
+    cleanCloches();delete canvas.dataset.gesteCloches;
+    groundState=s;
     if(titleFrame)titleFrame='';
     if(stateSeed!==s.seed)loadLand(s);
     // Les pièces fusionnées dépendent du relief. Ne reconstruire que ces lots.
@@ -2107,7 +2307,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     syncQuay();
     syncVestiges(s);
     dt=Number.isFinite(dt)?clamp(dt,0,.08):0;elapsed+=dt;
-    const p=presentation??s.player,h=worldHeight(s.seed,p.x,p.z),sailing=atSea(s);
+    const p=presentation??s.player,h=walkingHeight(s,p.x,p.z),sailing=atSea(s);
     if(s!==owner||sailing)pending=undefined;
     action=pending&&actionPose(pending,s.t,reduced);
     if(!action){pending=undefined;owner=undefined;}
@@ -2116,11 +2316,20 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(canvas.dataset.gesture!==gestureName)canvas.dataset.gesture=gestureName;
     const unlocked=navigationUnlocked(s);
     skiff.group.visible=unlocked;
+    seaMat.uniforms.uSkiffOn.value=unlocked?1:0;
     if(unlocked){
       if(!canotAttempted)preloadCanot();
-      showShoal(s);const v=boatPose(s);
+      showShoal(s,elapsed);const v=boatPose(s);
       skiff.group.position.x=sailing?p.x:v.x;skiff.group.position.z=sailing?p.z:v.z;skiff.group.rotation.y=sailing?p.a:v.heading;
       animateSkiff(skiff,elapsed,v.speed,0,reduced);
+      if(waterHull!==skiff.rooflessHull.geometry){
+        waterHull=skiff.rooflessHull.geometry;waterSlices=skiffSlices(waterHull);
+      }
+      skiff.group.updateWorldMatrix(true,false);
+      seaMat.uniforms.uSkiffCenter.value.set(skiff.group.position.x,skiff.group.position.z);
+      seaMat.uniforms.uSkiffLocal.value.copy(skiff.group.matrixWorld).invert();
+      skiffWaterSpans(waterSlices,skiff.group.matrixWorld,seaMat.uniforms.uSkiffSpans.value);
+
     }else{
       if(shoalScene)cleanShoal();
       if(seaScenery)cleanSeaScenery();
@@ -2154,7 +2363,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       seaMat.uniforms.uSprayRain.value=waterExposure(s.chart,s.chart.reef.center,seaWeather(s.t));
     }else seaMat.uniforms.uSprayRain.value=0;
     syncSky(elapsed,dark,storm,twilight);syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action);syncSites(s);syncBuildings(s,storm);
-    syncPatelle(s);animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
+    syncLisiere(s);syncPatelle(s);animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     renderer.render(stage,lens);
   }
@@ -2167,14 +2376,15 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const {origin:o,direction:d}=cast.ray;
     if(d.y>=-.01)return null;
     const start=Math.max(0,(22-o.y)/d.y), end=(.024-o.y)/d.y+.04;
-    const alt=(r:number)=>o.y+d.y*r - Math.max(.024,worldHeight(liveSeed,o.x+d.x*r,o.z+d.z*r));
+    const height=(x:number,z:number)=>groundState?constructionGround(groundState,x,z):worldHeight(liveSeed,x,z);
+    const alt=(r:number)=>o.y+d.y*r - Math.max(.024,height(o.x+d.x*r,o.z+d.z*r));
     for(let f=start;f<=end+1.24;f+=1.24){
       const p=Math.min(f,end);
       if(alt(p)>.003)continue;
       let lo=Math.max(0,p-1.24),hi=p;
       for(let i=0;i<11;i++){const m=(lo+hi)*.5;if(alt(m)>0)lo=m;else hi=m;}
       const x=o.x+d.x*hi,z=o.z+d.z*hi;
-      if(worldHeight(liveSeed,x,z)<.30)return null;
+      if(height(x,z)<.30)return null;
       return {x,z};
     }
     return null;
@@ -2195,7 +2405,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,
+    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
@@ -2219,7 +2429,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       cableBasketAsset?.dispose();
       vestigesAsset?.dispose();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
-      disposeTree(stage);
+      cleanCloches();disposeTree(stage);
       quayModel?.dispose();
       if(canotModel){
         for(const part of Object.values(canotModel.parts))shared.delete(part.geometry);

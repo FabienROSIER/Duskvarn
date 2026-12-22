@@ -1,0 +1,20 @@
+import {expect,test} from '@playwright/test';
+import {newWorld,restore,serialize} from '../src/world.ts';
+test.use({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+test.setTimeout(120000);
+test('une fibre redevient réellement récoltable après reprise',async({page},info)=>{
+ const s=newWorld(42),key='duskvarn-v1-1';
+ s.t=4500;s.dawn=true;
+ const n=s.nodes.find(n=>n.kind==='fibre')!;
+ n.left=0;n.regrowAt=s.t+2;
+ const dx=s.spawn.x-n.x,dz=s.spawn.z-n.z,l=Math.hypot(dx,dz);
+ Object.assign(s.player,{x:n.x+dx/l*2.15,z:n.z+dz/l*2.15,a:Math.atan2(-dx,-dz)});
+ await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+ await page.goto('/');await page.locator('#continue').tap();
+ await expect(page.locator('#gather')).toHaveAttribute('aria-label',/fibre/i,{timeout:10_000});
+ await page.screenshot({path:info.outputPath('fibre-repoussee.png')});
+ await page.locator('#gather').tap();
+ const actual=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+ expect(actual.bag.fibre).toBe(1);
+ expect(actual.nodes.find(x=>x.id===n.id)?.left).toBe(n.max-1);
+});

@@ -19,11 +19,17 @@ export function createCarreletScene(){
   root.add(rack,weight,pool);root.visible=false;
   let arm:Awaited<ReturnType<typeof makeCarreletBlender>>|undefined;
   let block:Awaited<ReturnType<typeof makeContrepoidsBlender>>|undefined;
-  let started=false,dead=false,amount=0;
+  let started=false,dead=false,amount=0,haloAge=0;
   let visibleNet:CarreletVisualState['net']['phase']='unavailable',sceneKey='';
   // Geometry-only fallback. The authored asset takes over atomically.
   const rockGeo=new T.DodecahedronGeometry(.35,0),rockMat=new T.MeshStandardMaterial({color:0x52766b,roughness:.93});
   const rock=new T.Mesh(rockGeo,rockMat);rock.position.y=.23;rock.scale.set(1,.79,.8);weight.add(rock);
+  // Un repère dans le décor : les objets opaques l’occultent normalement.
+  const haloGeo=new T.RingGeometry(.39,.48,32),haloMat=new T.MeshBasicMaterial({
+    color:0xffd998,transparent:true,opacity:.58,depthTest:true,depthWrite:false,side:T.DoubleSide});
+  const halo=new T.Mesh(haloGeo,haloMat);
+  halo.name='repere-contrepoids';halo.rotation.x=-Math.PI/2;halo.position.y=.17;
+  halo.visible=false;weight.add(halo);
   const woodGeo=new T.BoxGeometry(1,1,1),woodMat=new T.MeshStandardMaterial({color:0x786146,roughness:.96});
   const wood=new T.Mesh(woodGeo,woodMat);wood.position.set(0,.69,1.51);wood.scale.set(.67,1.38,.29);
   const boom=new T.Mesh(woodGeo,woodMat);boom.position.set(0,1.39,2.38);boom.scale.set(.14,.14,3.8);
@@ -65,6 +71,13 @@ export function createCarreletScene(){
       arm?.pose(amount,data.phase==='mounted');
       boom.rotation.x=-.23+.58*amount;
       weight.visible=!!data.blockAt&&data.phase!=='mounted';
+      halo.visible=weight.visible&&(data.phase==='ground'||data.phase==='received');
+      haloAge=(haloAge+Math.max(0,dt))%2.1;
+      const breath=reduced?0:Math.sin(haloAge*(2*Math.PI/2.1));
+      // In the receiving tray the low ring would be hidden by its wooden rim.
+      const inTray=data.phase==='received';
+      halo.position.y=inTray?.46:.17;
+      halo.scale.setScalar((inTray?1.18:1)*(1+breath*.08));haloMat.opacity=.58+breath*.14;
       const p=data.blockAt;
       if(p){
         if(data.phase==='held'){
@@ -87,7 +100,7 @@ export function createCarreletScene(){
     },
     dispose(){
       if(dead)return;dead=true;
-      arm?.dispose();block?.dispose();rockGeo.dispose();rockMat.dispose();woodGeo.dispose();woodMat.dispose();foam.dispose();foamMat.dispose();root.clear();
+      arm?.dispose();block?.dispose();rockGeo.dispose();rockMat.dispose();haloGeo.dispose();haloMat.dispose();woodGeo.dispose();woodMat.dispose();foam.dispose();foamMat.dispose();root.clear();
     }
   };
 }

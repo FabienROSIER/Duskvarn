@@ -26,7 +26,14 @@ test('PC : du carnet au plan de l’établi sans dépenser ni placer',async({pag
   await expect(page.locator('#book-note')).toContainText('3 bois · 1 fibre');
   await page.screenshot({path:info.outputPath('lien-plan-etabli-pc.png')});
   for(const name of ['Survie','Camp']){await page.keyboard.press('Tab');await expect(page.locator('#workshop').getByRole('button',{name,exact:true})).toBeFocused();}
-  await page.keyboard.press('Tab');await expect(planLink(page)).toBeFocused();
+  // Le navigateur peut donner une étape de tabulation à la liste devenue défilable.
+  await page.keyboard.press('Tab');
+  const recipeScroll=page.locator('#recipes');
+  if(await recipeScroll.evaluate(node=>document.activeElement===node)){
+    expect(await recipeScroll.evaluate(node=>node.scrollHeight>node.clientHeight)).toBe(true);
+    await page.keyboard.press('Tab');
+  }
+  await expect(planLink(page)).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#workshop')).toBeHidden();
   const planButton=page.locator('[data-build="etabli"]');

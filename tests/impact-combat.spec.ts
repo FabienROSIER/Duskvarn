@@ -7,9 +7,19 @@ test.describe.configure({timeout:60_000});
 const impact=(p:Page)=>p.locator('#combat-impact');
 const read=(p:Page)=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)!),SAVE);
 type Seen={text:string;notice:string;target:string;placement:string;visible:boolean;bounds:{x:number;y:number;width:number;height:number};animation:string;pointerEvents:string};
-type Instrumented=Window&{lastImpact?:Seen};
+type Signals={motion:number[];haptics:number[]};
+type Instrumented=Window&{lastImpact?:Seen;feedbackSignals:Signals;firstOutgoing?:{impact:Seen;signals:Signals}};
 async function boot(p:Page,s:State){
   await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key:SAVE,raw:serialize(s)});
+  await p.addInitScript(()=>{
+    const signals=(window as Instrumented).feedbackSignals={motion:[],haptics:[]};
+    const animate=HTMLElement.prototype.animate;
+    HTMLElement.prototype.animate=function(frames,options){
+      if(this.id==='scene'&&typeof options==='object'&&typeof options.duration==='number')signals.motion.push(options.duration);
+      return animate.call(this,frames,options);
+    };
+    Object.defineProperty(navigator,'vibrate',{value:(duration:number)=>{signals.haptics.push(duration);return true;}});
+  });
   await p.goto('/');
   await p.evaluate(()=>{
     const node=document.getElementById('combat-impact');
@@ -17,18 +27,27 @@ async function boot(p:Page,s:State){
     const detect=()=>{
       if(node.hidden)return;
       const style=getComputedStyle(node);
-      (window as Instrumented).lastImpact={
+      const w=window as Instrumented;
+      const record=w.lastImpact={
         text:node.textContent??'',notice:document.getElementById('notice')?.textContent??'',target:node.dataset.target??'',placement:node.dataset.placement??'',visible:true,
         bounds:node.getBoundingClientRect().toJSON(),animation:style.animationName,pointerEvents:style.pointerEvents,
       };
+      // The enemy can counter while a screenshot is being written. Keep the
+      // appearance and the signals from the actual outgoing impact frame.
+      if(record.target==='fend-sel'&&!w.firstOutgoing){
+        const {motion,haptics}=w.feedbackSignals;
+        w.firstOutgoing={impact:record,signals:{motion:[...motion],haptics:[...haptics]}};
+      }
     };
     new MutationObserver(detect).observe(node,{attributes:true,attributeFilter:['hidden']});
   });
   await p.locator('#continue').tap();
 }
+const signals=(p:Page)=>p.evaluate(()=>(window as Instrumented).feedbackSignals);
 const seen=(p:Page)=>p.evaluate(()=>(window as Instrumented).lastImpact);
 function unobstructive(record:Seen){
   const box=record.bounds;
+  expect(box.width).toBeGreaterThan(0);expect(box.height).toBeGreaterThan(0);
   expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(320);
   expect(box.y).toBeGreaterThan(80);expect(box.y+box.height).toBeLessThan(410);
   expect(record.pointerEvents).toBe('none');
@@ -40,12 +59,15 @@ test('portrait : le coup de hache qui atteint le Fend-Sel est signé à côté d
     s.t=736;s.axe=true;s.player.a=0;s.enemySeen=true;
     s.enemy={x:s.player.x,z:s.player.z+1.75,a:Math.PI,hp:42,phase:'alerte',timer:4.7,spent:false};
     await boot(p,s);await p.locator('#attack').tap();
-    await expect(impact(p)).toBeVisible();
-    await p.screenshot({path:info.outputPath('coup-porte.png')});
-    expect(await seen(p)).toMatchObject({text:'Fend-Sel touché',target:'fend-sel',placement:'nearby'});
-    unobstructive((await seen(p))!);
-    expect((await seen(p))?.notice).toContain('repoussé');
+    const outgoing=()=>p.evaluate(()=>(window as Instrumented).firstOutgoing);
+    await expect.poll(outgoing).toBeDefined();
+    const first=(await outgoing())!;
+    expect(first.impact).toMatchObject({text:'Fend-Sel touché',target:'fend-sel',placement:'nearby'});
+    unobstructive(first.impact);
+    expect(first.impact.notice).toContain('repoussé');
     expect((await read(p)).enemy.hp).toBe(19);
+    expect(first.signals).toEqual({motion:[90],haptics:[14]});
+    await p.screenshot({path:info.outputPath('coup-porte.png')});
     await expect(impact(p)).toBeHidden();
   }finally{await ctx.close();}
 });
@@ -63,6 +85,7 @@ test('portrait mouvement réduit : le vrai choc adverse est indiqué près de Vi
     await expect(p.locator('#vitals')).toContainText('Vie 80');
     await p.locator('#pause').tap();await expect(impact(p)).toBeHidden();
     expect((await read(p)).player.hp).toBe(80);
+    expect(await signals(p)).toEqual({motion:[],haptics:[]});
   }finally{await ctx.close();}
 });
 
@@ -83,6 +106,7 @@ test('une charge reçue par la palissade et un coup dans le mur ne produisent au
     await p.locator('#pause').tap();
     const saved=await read(p);expect(saved.player.hp).toBe(100);expect(saved.enemy.hp).toBe(42);
     expect(await seen(p)).toBeUndefined();
+    expect(await signals(p)).toEqual({motion:[],haptics:[]});
   }finally{await ctx.close();}
 });
 
@@ -95,7 +119,19 @@ test('en plein jour hors combat, un vrai coup dans le vide ne signale aucun dég
     await expect(p.locator('#notice')).toHaveText('Coup dans le vide.');
     await expect(impact(p)).toBeHidden();
     expect(await seen(p)).toBeUndefined();
+    expect(await signals(p)).toEqual({motion:[],haptics:[]});
     await p.locator('#pause').tap();
     expect((await read(p)).player.hp).toBe(100);
+  }finally{await ctx.close();}
+});
+
+test('sur tactile un dégât reçu produit une secousse et une vibration distinctes',async({browser})=>{
+  const ctx=await browser.newContext(portrait),p=await ctx.newPage(),s=newWorld(42);
+  try{
+    s.t=736;s.axe=true;s.player.a=0;s.enemySeen=true;
+    s.enemy={x:s.player.x,z:s.player.z+2.7,a:Math.PI,hp:42,phase:'charge',timer:.65,spent:false};
+    await boot(p,s);await expect(impact(p)).toBeVisible();
+    expect(await signals(p)).toEqual({motion:[145],haptics:[32]});
+    await expect(p.locator('#vitals')).toContainText('Vie 80');
   }finally{await ctx.close();}
 });
