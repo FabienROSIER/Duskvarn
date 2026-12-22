@@ -1,6 +1,6 @@
 # Duskvarn | Liste d’exécution avant publication
 
-Base publique au départ de ce lot : 0.1.104. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
+Base publique vérifiée : 0.1.105 (`c65e1060`, 22/12 ; 492 tests moteur, 391 parcours Chromium en production et 26 parcours sur 56 fichiers publics). Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
 ## Intégré, tests ciblés
 - [ ] Après intégration, vérifier sur téléphone physique le faîte visible du belvédère (deux graines au format tactile Chromium 320×480 dans le lot privé).
@@ -48,13 +48,18 @@ Base publique au départ de ce lot : 0.1.104. Les tâches ci-dessous distinguent
 - [x] Protéger les carnets exigeant une capacité inconnue : conserver leurs données sans effacer le principal ou le secours, et pouvoir jouer avec le carnet voisin. Six cas Chromium sur le cumul.
 Suivre les [parcours de validation du lot complet](docs/VALIDATION-AVANT-PUBLICATION.md).
 
-- [ ] Empêcher un ancien build de réécrire un carnet des Cloches ; reprendre et exporter la bonne copie, même si elle n’est qu’en secours. Validations en branche isolée avant intégration.
+- [x] Protéger les carnets des Cloches contre la réécriture ancienne ; reprendre et exporter la bonne copie, même lorsqu’elle n’est qu’en secours. Contrôles de reprise et d’export avec la 0.1.105 publiée.
 - [x] Au Goulet, reprendre le contrepoids et choisir la passe au clavier ou au toucher sans afficher le bac inerte ni masquer le sac ou la caméra. Quatre échecs reproduits puis rejoués au vert en branche, sur portrait court, paysage et bureau.
-- [ ] Parcours réels dans le build final, petits écrans et clavier, nouveaux et anciens carnets, vérification des performances de rendu. Distinguer navigateur émulé et téléphone physique.
-- [ ] Changelog, feuille de route et liste synchronisés ; branches intégrées sans régression ; publier le prochain lot seulement si les objectifs convenus sont atteints et la version complète est validée ; vérifier Pages avant d’annoncer le lien.
+- [x] Parcours du build 0.1.105 final : petits écrans et clavier, nouveaux et anciens carnets, 26 contrôles sur fichiers publics.
+- [ ] Mesurer les performances et le ressenti sur téléphone physique ; les contrôles Chromium ne mesurent pas ce support.
+- [x] Lot 0.1.105 publié après validation et autorisation du 21/12 à 21 h 49. Recette production [run 50957089298](https://github.com/FabienROSIER/Duskvarn/actions/runs/50957089298), [Pages](https://fabienrosier.github.io/Duskvarn/?v=c65e1060). Synchroniser ces docs à chaque nouveau lot.
 
 ## Boucle suivante, après publication
 
-- [ ] Dans un carnet terminé, tester une évolution du personnage qui ouvre une nouvelle action facultative ; vérifier sa persistance sans perte du camp ni des ouvrages.
+- [ ] Améliorer la découverte du défilé sans flèche ni objectif forcé : essai moteur réel depuis le carrelet vierge 42/233, première étape locale et folio optionnel, interface vérifiée sur deux formats (5/5 ciblés dont froid, 498/498 moteur). Explorateur neutre : a lu l’indice, choisi pêche et retour pour un foyer ; pas de preuve de découverte Cité. Recette voisine 28/28 réussie. Retour : vraie butée reproduite et indication transitoire validée (8+2 parcours navigateur isolés, préserve les octets). [Contrôle](docs/QA-BUTEE-COTE.md) ; proue repeinte dans Blender : 8/8 parcours isolés (dont trois comparaisons mêmes poses jour/nuit/paysage), contraste amélioré, évaluation humaine encore à faire. [Preuves](docs/QA-DEFILE-LIBRE.md).
+- [x] Écarter deux variantes de départ sans vraie nouvelle activité (camp au Goulet, échouage près de l’épave). Le départ normal permet déjà de choisir ces stratégies dans les deux premières sorties et de reprendre après la nuit, sans décès ; concevoir un milieu aux actions différentes avant d’ajouter un point de départ. [Bancs reproductibles et verdict](docs/QA-REJOUER-AUTREMENT.md).
+
+- [ ] Arpenteur : apprendre au vrai lieu des Cloches et reprendre le trait, aligner un projet préalablement marqué, le payer après récolte. Moteur 42/233, 5 parcours UI et ancienne protection v8 vérifiés ; export/import et non-régression voisine en cours. [Preuves](docs/QA-ARPENTEUR.md).
+- [ ] Dans un carnet terminé, tester une évolution du personnage qui ouvre une nouvelle action facultative ; vérifier sa persistance sans perte du camp ni des ouvrages. Sous-banc 3D, deux chemins libres et craie persistante validés hors jeu ; châssis à vérins validé en simulation seulement. [Verdicts et conditions](docs/EXPERIENCES-APRES-FIN.md).
 - [ ] Dans un autre carnet, tester un départ qui change les premières décisions et un parcours ultérieur, sans réécrire la partie précédente.
 - [ ] Comparer les deux bénéfices en jeu ; ne pas les confondre avec la durée brute, les statistiques cumulées ou le nombre de décors.

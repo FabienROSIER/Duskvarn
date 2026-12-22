@@ -36,7 +36,7 @@ type Result={ok:boolean,why:string};
 type Bag=Record<Resource,number>;
 export type VoyageStatus={
   unlocked:boolean;atSea:boolean;passage:Passage;target:P;targetKind:'quai'|'balise'|'mouillage';destination:IslandId;
-  action:'embark'|'dock'|'return'|'slow'|'none';exposure:number;speed:number;pontonCite?:true;
+  action:'embark'|'dock'|'return'|'slow'|'none';exposure:number;speed:number;pontonCite?:true;rockAhead?:true;
 };
 export type WorldCableStatus=ReturnType<typeof cableStock>&{
   phase:CableState['phase'];installed:boolean;station:'source'|'receiver'|null;actions:CableAction['kind'][];
@@ -848,6 +848,8 @@ function dockingAt(s:State){
   const local=kind==='cite'?cite:kind==='aulnaie'?aulnaie:undefined;
   return {kind,dock:local?.docks.shoal,trip:tryDock(local??sailingChart(s),sailingPorts(s),s.nav)};
 }
+// Retour d’interface éphémère, jamais enregistré dans un carnet.
+const ROCK_HINT_DELAY=.35,shoreRockPress=new WeakMap<State,number>();
 /** Guidage seulement : cette lecture ne pilote pas le canot ni l'accostage. */
 export function voyageStatus(s:State):VoyageStatus{
   const sea=atSea(s),leg=currentRivageGouletLeg(s),{origin,destination,sign}=leg;
@@ -862,7 +864,7 @@ export function voyageStatus(s:State):VoyageStatus{
     : docking?.ok?(atDock?.kind||docking.dock.island!==origin?'dock':'return')
     : docking?.reason==='too-fast'&&dist(s.player,portTarget??s.chart.docks[destination].berth)<3?'slow':'none';
   return {unlocked:navigationUnlocked(s),atSea:sea,passage:s.passage,target,targetKind,destination,action,
-    ...(port?{pontonCite:true as const}:{}),exposure:sea?waterExposure(s.chart,s.player,seaWeather(s.t)):0,speed:boatPose(s).speed};
+    ...(port?{pontonCite:true as const}:{}),...(sea&&action==='none'&&(shoreRockPress.get(s)??0)>=ROCK_HINT_DELAY?{rockAhead:true as const}:{}),exposure:sea?waterExposure(s.chart,s.player,seaWeather(s.t)):0,speed:boatPose(s).speed};
 }
 
 function sailAction(s:State):Result{
@@ -873,7 +875,7 @@ function sailAction(s:State):Result{
       trip.reason==='berth-closed'?'La cale est obstruée.':'Approche le mouillage avant d’accoster.');
     const land=landingFoot(s,trip.dock);
     if(!land)return refused('La cale est obstruée.');
-    s.nav=trip.state;
+    s.nav=trip.state;shoreRockPress.delete(s);
     if(s.cite?.ouvrage==='ponton')s.cite=kind==='cite'?{ouvrage:'ponton',auPonton:true}:{ouvrage:'ponton'};
     s.region=trip.dock.island;
     if(kind==='aulnaie')s.aulnaieDocked=true;else delete s.aulnaieDocked;
@@ -887,7 +889,7 @@ function sailAction(s:State):Result{
   const atPonton=s.cite?.auPonton;
   const trip=launch(mooringChart(s),sailingPorts(s),s.nav,s.player);
   if(!trip.ok)return refused(trip.reason==='too-far'?'Approche la cale du canot.':'La cale est obstruée.');
-  s.nav=trip.state;delete s.aulnaieDocked;
+  s.nav=trip.state;shoreRockPress.delete(s);delete s.aulnaieDocked;
   if(atPonton)s.cite={ouvrage:'ponton'};
   syncBoatPlayer(s);
   if(atPonton)return accepted('Tu largues l’amarre du ponton. Sors de la passe vers le large.');
@@ -1256,7 +1258,14 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
     lisiereStep(s,dt);
     if(s.patelle)patelleStep(s,dt);
     const weather=seaWeather(s.t);
-    s.nav=stepNavigation(sailingChart(s),sailingPorts(s),s.nav,dt,helm??{steer:0,throttle:0},weather);
+    const before=boatPose(s);let landBlocked=false;
+    const chart=sailingChart(s);
+    s.nav=stepNavigation(chart,sailingPorts(s),s.nav,dt,helm??{steer:0,throttle:0},weather,chart.side,
+      (helm?.throttle??0)>.25?()=>{landBlocked=true;}:undefined);
+    const after=boatPose(s);
+    if(landBlocked&&before.x===after.x&&before.z===after.z)
+      shoreRockPress.set(s,Math.min(ROCK_HINT_DELAY,(shoreRockPress.get(s)??0)+dt));
+    else shoreRockPress.delete(s);
     syncBoatPlayer(s);
     stepSeaThermalVitals(s,dt,s.chart,s.player,weather);
     advanceCarrelet(s,dt);
@@ -1372,7 +1381,8 @@ export function footInteraction(s:State):FootInteraction{
       }
       if(dist(s.player,worldP(s,site.lever))<=CARRELET_REACH){
         if(block.place!=='mounted')return {kind:'none',label:'Agir',hint:placedCounterweightMark(s)?
-          'Contrepoids posé · emplacement sur la carte.':'Carrelet cassé · le bloc taillé est près de la réserve haute.'};
+          'Contrepoids posé · emplacement sur la carte.':block.place==='ground'&&!s.aiguillesCitySeen&&!s.aiguillesServiceOpen&&!s.cite?
+          'Carrelet cassé · bloc taillé : réserve haute. Défilé bas vers l’est.':'Carrelet cassé · le bloc taillé est près de la réserve haute.'};
         if(rel.net)return {kind:'carrelet',action:'raise-net',label:'Relever',hint:'Relever le filet du carrelet'};
         if(s.carrelet?.caught)return {kind:'none',label:'Agir',hint:heldFishHint(s)};
         return {kind:'carrelet',action:'lower-net',label:'Abaisser',hint:'Abaisser le filet du carrelet'};

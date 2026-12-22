@@ -224,7 +224,8 @@ export function shoreRelays(s:State){
     const box=buildings.find(b=>b.kind==='casier');
     const stock=box?Object.fromEntries(crateResources.map(k=>[k,box.crate?.[k]??0])) as Record<typeof crateResources[number],number>:null;
     return {id,shelter:covered?'covered':fires.length?'fire':'none',stock,basalt:id==='shoal'?knownBasalt(s):null,
-      ...(id==='shoal'&&dockStones>0?{dockStones}:{})};
+      ...(id==='shoal'&&dockStones>0?{dockStones}:{}),
+      ...(id==='shoal'&&(knownBasalt(s)!==null||s.carrelet?.state.block.place==='mounted')?{defile:true as const}:{})};
   });
 }
 const compass=['N','NE','E','SE','S','SO','O','NO'];

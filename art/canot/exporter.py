@@ -28,7 +28,8 @@ def hue(value):
     return min(oldtones,key=cost)
 synth={k:srgb(k) for k in oldtones}
 def uv(k,u,v):
-    return ((k%4+.028+.944*u)/4,1-(k//4+.050+.90*(1-v))/4)
+    col,row=(4,0) if k==16 else (k%4,k//4)
+    return ((col+.028+.944*u)/5,1-(row+.050+.90*(1-v))/4)
 for o in parts:
     g=o.data
     layer=g.uv_layers.new(name='Atlas');attr=g.color_attributes['Tint']
@@ -37,6 +38,9 @@ for o in parts:
         c=tuple(sum(attr.data[l].color_srgb[k] for l in f.loop_indices)/len(f.loop_indices) for k in range(3))
         tag=hue(c);k=tiles[oldtones.index(tag)];x0,y0,z0=f.center
         if o.name!='hull' and tag=='976642':k=13
+        # Le moteur avance en +Z GLB, donc -Y Blender. Pigment de proue
+        # uniquement sur son banc/lisses/étrave visibles d'en haut.
+        if o.name=='hull' and all(g.vertices[v].co.y<-.95 for v in f.vertices) and ((f.normal.z>.35 and (y0 < -1.35 or abs(x0)<.31 and z0>.22)) or (y0 < -1.43 and z0>.49 and tag in ('c08b52','ffd177','976642','ce6530','dc4b23'))):k=16
         hits[k]=hits.get(k,0)+1
         for li in f.loop_indices:
             x,y,z=g.vertices[g.loops[li].vertex_index].co
@@ -45,6 +49,8 @@ for o in parts:
                 span={13:(.90,1.115),14:(1.115,1.425),15:(1.425,1.5601)}.get(k,(-.35,1.56))
                 u=scale(x*sign,*span)
                 v=scale(-y,-.145,.145) if abs(f.normal.z)>=abs(f.normal.y) else scale(z,-.19,.065)
+            elif k==16:
+                u=scale(x,-.75,.75);v=scale(-y,.95,1.98)
             elif k==6 or k==9 and abs(y0+.36)<.12 and abs(z0-.275)<.09 or k==2 and abs(f.normal.z)>.65:
                 u=scale(x,-.75,.75);v=scale(y,y0-.22,y0+.22)
             elif k in (8,10,11,12):

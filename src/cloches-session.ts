@@ -1,3 +1,4 @@
+import {chalkAvailable,learnChalk,readArpentage,type Arpentage} from './arpenteur.ts';
 import {clochesApproaches} from './cloches-approaches-trial.ts';
 import {decodeNavigation,launch,navigationPose,tryDock,type Helm,type NavigationState,type NavPoint} from './navigation.ts';
 import {act,atSea,boatPose,futureCarnet,restore,serialize,step,stepOffshoreClock,stepSeaThermalVitals,applyLandThermalVitals,recoverDeathVitals,voyageStatus,worldHeight,gather,place,type Build,type State} from './world.ts';
@@ -7,10 +8,11 @@ type Excursion={nav:NavigationState;foot?:NavPoint;facing?:number;wind?:ClochesW
 // The local breeze alternates at dawn, but never changes under an already engaged boat.
 const ROCK_HINT_DELAY=.35;
 const newPassWind=(s:State):ClochesWind=>(s.seed+Math.max(0,Math.floor(s.t/900)-1))%2===0?'east':'west';
-export type ClochesSession={world:State;seen?:true;excursion?:Excursion};
+export type ClochesSession={world:State;seen?:true;excursion?:Excursion;arpentage?:Arpentage};
 const capability='cloches-nav.v1';
 // An older v6 reader ignores unknown fields. Only a higher envelope stops it before fallback.
 const CLOCHES_SAVE_VERSION=7;
+const SURVEY_SAVE_VERSION=8, surveyCapability='chalk-survey.v1';
 export const clochesSession=(world:State):ClochesSession=>({world});
 const routes=new WeakMap<State,ReturnType<typeof clochesApproaches>>();
 function route(s:State){
@@ -117,7 +119,7 @@ export function interactClochesSession(s:ClochesSession):{ok:boolean;why:string}
   const f=route(s.world),trip=s.excursion;
   if(trip.nav.mode==='moored'){
     const launchResult=launch(f.chart,f.ports,trip.nav,trip.foot!);
-    if(!launchResult.ok)return {ok:false,why:'Approche le mouillage des Cloches.'};
+    if(!launchResult.ok)return chalkAvailable(s)?learnChalk(s):{ok:false,why:'Approche le mouillage des Cloches.'};
     s.excursion={nav:launchResult.state,wind:trip.wind};return {ok:true,why:'Tu prends la mer depuis les Cloches.'};
   }
   const chosen=tryDock(f.chart,f.ports,trip.nav);
@@ -150,15 +152,15 @@ export function saveClochesSession(s:ClochesSession):string{
     :{region:'sea',wind:e.wind??'east',lastDock:e.nav.lastDock==='home'?'goulet-ouest':'cloches-anse',pose:{
       x:e.nav.x,z:e.nav.z,heading:e.nav.heading,speed:e.nav.speed,
     }});
-  return JSON.stringify({...old,version:CLOCHES_SAVE_VERSION,requires:[capability],
-    cloches:{prior:old.version, ...(s.seen?{seen:true}:{}),...(excursion?{excursion}:{})}});
+  return JSON.stringify({...old,version:s.arpentage?SURVEY_SAVE_VERSION:CLOCHES_SAVE_VERSION,requires:s.arpentage?[capability,surveyCapability]:[capability],
+    cloches:{prior:old.version, ...(s.seen?{seen:true}:{}),...(excursion?{excursion}:{}),...(s.arpentage?{arpentage:s.arpentage}:{})}});
 }
 export function futureClochesSession(raw:string):boolean{
   try {
     const j=JSON.parse(raw);
     return j?.version===CLOCHES_SAVE_VERSION
       ?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability)
-      :futureCarnet(raw);
+      :j?.version===SURVEY_SAVE_VERSION?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability):futureCarnet(raw);
   }catch{return false;}
 }
 const p=(v:unknown):v is NavPoint=>!!v&&typeof v==='object'&&'x'in v&&'z'in v&&Number.isFinite(v.x)&&Number.isFinite(v.z);
@@ -166,11 +168,12 @@ export function readClochesSession(raw:string):ClochesSession|null{
   try{
     if(raw.length>170_000||futureClochesSession(raw))return null;
     const {requires,cloches,...base}=JSON.parse(raw);
-    if(base.version!==CLOCHES_SAVE_VERSION){
+    const survey=base.version===SURVEY_SAVE_VERSION;
+    if(base.version!==CLOCHES_SAVE_VERSION&&!survey){
       if(cloches!==undefined)return null; // No incompatible private v6 prototype was released.
       const world=restore(raw);return world?{world}:null;
     }
-    if(!Array.isArray(requires)||requires.length!==1||requires[0]!==capability||
+    if(!Array.isArray(requires)||requires.length!==(survey?2:1)||requires[0]!==capability||(survey&&requires[1]!==surveyCapability)||
       !cloches||typeof cloches!=='object'||![2,3,4,5,6].includes(cloches.prior)||
       (cloches.seen!==undefined&&cloches.seen!==true)||(!cloches.seen&&!cloches.excursion))return null;
     if(cloches.prior!==6&&base.baseVersion!==undefined)return null;
@@ -178,6 +181,10 @@ export function readClochesSession(raw:string):ClochesSession|null{
     const world=restore(JSON.stringify(base));
     if(!world||!world.shoalVisited)return null;
     const s:ClochesSession={world,...(cloches.seen?{seen:true}:{})};
+    if(survey){
+      if(!s.seen)return null;
+      const a=readArpentage(cloches.arpentage,world);if(!a)return null;s.arpentage=a;
+    }else if(cloches.arpentage!==undefined)return null;
     if(cloches.excursion){
       // Base remains the last validated historical state, not the current expedition pose.
       if(world.region!=='shoal'||world.nav.mode!=='sailing')return null;

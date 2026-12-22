@@ -364,3 +364,16 @@ body.aboard #voyage-bar {width:min(190px,52vw)}
 .chart-passage-key[data-selected=true]{font-weight:750}
 .chart-passage-key[data-selected=true]::before{border-bottom-style:dashed}
 .chart-passage-key small{font-size:.98em;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Arpentage facultatif, un petit panneau qui laisse le manche accessible. */
+.build-status-row{display:flex;align-items:center;gap:4px;justify-content:space-between}
+.build-status-row p{flex:1;min-width:0}
+#survey-align{padding:3px 6px;min-height:44px;font-size:.81rem;flex-shrink:0}
+.survey-tools{width:min(245px,calc(100% - 104px));}
+.survey-tools .survey-help{font-size:.84rem;margin:4px 2px;color:#e4ddc9;line-height:1.2}
+.survey-tools .placement button{min-height:44px}
+body:has(#survey-panel:not([hidden])) #tools .action{visibility:hidden}
+body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) + 168px)}
+@media (max-width:380px) and (orientation:portrait){body:has(#survey-panel:not([hidden])) .cameras{display:none}}
+
+@media (max-width:380px) and (orientation:portrait){body:has(#build-panel:not([hidden]) #survey-align:not([hidden])) .messages{bottom:max(calc(var(--edge-bottom) + 253px),54dvh)}}

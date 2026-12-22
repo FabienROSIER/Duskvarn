@@ -1,6 +1,8 @@
 # Historique
 
-## 0.1.105 · Routes libres de l’archipel
+> **Développement après 0.1.105 (non publié, sans nouveau numéro de version)** : le levier cassé du carrelet distingue le bloc de la réserve haute et le défilé bas. Le folio facultatif garde un repère de terrain connu, sans nouvelle cible ni changement de sauvegarde. Recette ciblée 498 moteur / 5 Chromium ; lecture à l’aveugle confirme texte compris mais pas découverte de la Cité ; 28/28 scènes voisines réussies. [Preuves](docs/QA-DEFILE-LIBRE.md). Une vraie butée côtière avec rame avant maintenue indique maintenant de reculer et longer le bord, sans flèche contradictoire ; froid et accostage prioritaires. 503 moteur, 8 parcours navigateur et 2 contrôles d’affichage dans le lot isolé ; [preuve](docs/QA-BUTEE-COTE.md). La proue du canot porte une patine crème visible depuis la caméra native, sans halo, sans changement de forme/triangle/pivot ni nouvelle commande. Comparaison témoin/candidat jour/nuit en 320×480 et jour en 844×390, 8 parcours Chromium isolés, téléphone réel non testé. [Source et recette Blender](art/canot/README.md). Arpentage facultatif appris aux Cloches : traits physiques orientés, effaçables, persistants et alignement explicite d’un vrai plan, sans gratuité ni verrou. format v8 après apprentissage seulement, test moteur et 5 UI réussis, protection ancien lecteur ; validation voisine et export/import en cours. [Preuves](docs/QA-ARPENTEUR.md).
+
+## 0.1.105 · Routes libres de l’archipel (publié le 22 décembre 2026)
 
 - En portrait, les huit plans initiaux tiennent sur deux rangées : l’aide de construction réapparaît sans réduire le texte ou masquer la zone de pose.
 
@@ -43,12 +45,12 @@
 - Les coups reçus et portés donnent des retours distincts. La vibration dépend du navigateur et respecte le réglage de mouvement réduit.
 - Le Fend-Sel peut revenir après la première aube, avec des nuits de répit et sans apparition au refuge ni en mer.
 - Le carrelet accepte une seconde pêche : relâcher la prise au levier libère le filet sans consommer le soin. Un anneau rend le contrepoids plus visible au sol et au bac, où il est relevé pour éviter d’être masqué ; la pulsation est désactivée en mouvement réduit.
-- La surface d’eau ne traverse plus l’intérieur de la coque. Des reflets légèrement plus marqués et une foulée raccourcie lors des demi-tours sont aussi à l’essai.
+- La surface d’eau ne traverse plus l’intérieur de la coque. Des reflets légèrement plus marqués et une foulée raccourcie lors des demi-tours sont intégrés.
 - Depuis Pause, Retour à l’accueil retrouve le carnet actif et les autres sauvegardes. Une partie dont le carnet a changé ailleurs reste ouverte.
 - Fibres, baies et certains pins et gisements ordinaires repoussent après du temps joué. Les ouvrages retardent la repousse ; le basalte de la réserve ne repousse pas. Les pins exploitables portent deux marques claires.
-- Une porte de camp est constructible près d’un établi. Le vantail s’ouvre des deux côtés et refuse de se fermer sur le joueur. Son état est sauvegardé. Contrôles de pose sur le cumul en cours.
+- Une porte de camp est constructible près d’un établi. Le vantail s’ouvre des deux côtés et refuse de se fermer sur le joueur. Son état est sauvegardé. Contrôles de pose validés dans le cumul.
 - Une Bête de lisière défend sa touffe le jour, loin des passages usuels. Sa collerette prévient avant le contact ; contourner le lieu ou la repousser suffit. Pas de butin ni de quête imposée.
-- Plusieurs parcours ont été vérifiés isolément dans Chromium. Le cumul complet, le ressenti des demi-tours et les performances sur un téléphone physique restent à vérifier.
+- La recette GitHub de production du 22/12 a validé 492 tests moteur et 391 parcours Chromium, sans échec, puis le déploiement. SHA public `c65e1060307badb1724a0c527f65aaa3f201511a`, [jeu](https://fabienrosier.github.io/Duskvarn/?v=c65e1060), 56 fichiers contrôlés et 26 parcours rejoués sur les octets publics. Le ressenti et les performances sur un téléphone physique restent à vérifier.
 
 ## 0.1.104 · Appuis et visibilité sous la toile (publié le 21 décembre 2026)
 

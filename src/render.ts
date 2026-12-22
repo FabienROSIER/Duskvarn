@@ -1,3 +1,4 @@
+import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
 import {makeClochesRelief,makeClochesVisual} from './cloches-visual.ts';
 import type {presentationCloches} from './cloches-session.ts';
 import {aulnaieDigue,DIGUE_MANIVELLE,DIGUE_Z,VEILLEMER_PASSAGE,PONTON_AULNAIE} from './aulnaie.ts';
@@ -938,6 +939,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   renderer.toneMapping=T.NeutralToneMapping; renderer.toneMappingExposure=1.07;
   const stage=new T.Scene(), sky=color(0xa6b8ad), fog=new T.Fog(0x9caea6,65,136);
   stage.background=sky;stage.fog=fog;
+  const chalkBatch=createChalkBatch(stage);
+  const setChalk=(marks:readonly ChalkVisualMark[],ground:ChalkGround,key:string)=>{
+    const count=String(chalkBatch.set(marks,ground,key));
+    if(canvas.dataset.chalkMarks!==count)canvas.dataset.chalkMarks=count;
+  };
   const lens=new T.OrthographicCamera(-12,12,12,-12,.18,176);
   const postcardLens=new T.OrthographicCamera(-78,78,66,-66,.18,260);
   const titleLayer=1;
@@ -2199,6 +2205,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     alignToGround(s,e.x,e.z,enemyShadow);
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
+    setChalk([],()=>0,"title");
     cleanCloches();
     if(dead||!sizeCanvas())return false;
     const canvasBox=canvas.getBoundingClientRect();
@@ -2242,7 +2249,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     clochesRender.visual.dispose();clochesRender=undefined;
   }
-  function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose){
+  function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point){
     if(dead)return;
     if(stateSeed!==s.seed)loadLand(s);
     if(!canotAttempted)preloadCanot();
@@ -2250,7 +2257,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       cleanCloches();
       const visual=makeClochesVisual({fins:[{at:v.site.center,height:2.1,width:1.75,yaw:.3}],
         vents:[{at:{x:v.site.center.x-2,z:v.site.center.z+1},bearing:v.wind==='east'?Math.PI/2:-Math.PI/2}],ground:v.height},'near');
-      const relief=makeClochesRelief(v.site.center,v.height,'near');
+      const relief=makeClochesRelief(v.site.center,v.height,'near',chalkSource);
       const berth=v.site.dock.berth,land=v.site.dock.land;
       const dock=new T.Mesh(new T.BoxGeometry(1.9,.2,land.z-berth.z),new T.MeshStandardMaterial({color:0x73583f}));
       dock.position.set(berth.x,.46,(berth.z+land.z)*.5);
@@ -2405,7 +2412,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,
+    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,setChalk,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
@@ -2414,6 +2421,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
       if(dead)return;dead=true;
+      chalkBatch.dispose();
       hero?.disposeTools();
       fend?.dispose();
       patelle?.dispose();

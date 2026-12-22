@@ -54,7 +54,7 @@ export function setupChart(panel:HTMLElement){
     const shores=atlas&&!excursion&&!sea?shoreRelays(s):null;
     relays.hidden=!shores;
     relayRows.replaceChildren();
-    if(shores)for(const {id,shelter,stock,basalt,dockStones} of shores){
+    if(shores)for(const {id,shelter,stock,basalt,dockStones,defile} of shores){
       const row=document.createElement('div'),title=document.createElement('strong');
       row.className='chart-relay-row';row.dataset.relay=id;
       title.textContent=id==='home'?'Le Rivage':'Goulet noir';
@@ -73,6 +73,11 @@ export function setupChart(panel:HTMLElement){
         const cargo=document.createElement('div');
         cargo.textContent='Bac à la cale : '+dockStones+' pierre'+(dockStones>1?'s':'');
         row.append(cargo);
+      }
+      if(defile){
+        const path=document.createElement('div');
+        path.textContent='Depuis la cale, le défilé bas continue vers l’est.';
+        row.append(path);
       }
       relayRows.append(row);
     }

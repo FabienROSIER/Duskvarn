@@ -12,7 +12,7 @@ export function readCarnet(id:string,withCloches=false){
   const current=qualified(raw),secondary=qualified(backup);
   const future=(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
   const progressed=(s:ReturnType<typeof readClochesSession>)=>!!(s?.seen||s?.excursion);
-  const protectBackup=progressed(secondary)&&!progressed(current);
+  const protectBackup=!!secondary?.arpentage&&!current?.arpentage||progressed(secondary)&&!progressed(current);
   const session=future?null:protectBackup?secondary:current||secondary;
   const state=future?null:withCloches?session?.world??null:(raw&&restore(raw))||(backup&&restore(backup))||null;
   const selectedRaw=future?null:withCloches?(session===current&&session?raw:session?backup:null):raw&&restore(raw)?raw:state?backup:null;
