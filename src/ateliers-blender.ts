@@ -39,4 +39,3 @@ export async function makeAteliers(url:string){
   if(!model){releaseStaticModel(scene);throw Error('Ateliers Blender : pièces, pivots, UV ou enveloppes non conformes');}
   return {model,dispose:()=>releaseStaticModel(scene)};
 }
-
