@@ -19,3 +19,9 @@ V8 uniquement après apprentissage réel (`requires` : `cloches-nav.v1`, `chalk-
 - 516/516 moteur du cumul + build vert. Recette cumulée 36/36 Chromium (6 minutes), dont 6 parcours de l’arpenteur : les 5 dédiés et export du seul secours v8, import dans carnet séparé, reprise et disparition des traits sur titre, carnet voisin octet exact. Les 30 voisins (navigation et proue, Cloches et Atlas, deux fins Cité, accueil/import, appuis/caméra et porte) sont verts. Aucun téléphone physique, essai naïf et bénéfice exploration longue à mesurer séparément.
 
 L'expédition actuelle ne gagne pas plusieurs heures parce que l'on peut tracer ; cette capacité est un premier outil réutilisable pour de futurs milieux et projets. Une activité locale plus étendue reste à concevoir sans dupliquer l'ouvrage Cité ni imposer de parcours.
+
+### Visite autonome de l’île (42, vrai carnet d’accostage)
+
+Un testeur indépendant, sans lecture des sources ni coordonnées, a marché du quai vers l'intérieur, remarqué l'interaction « Calcaire friable · étudie sa trace », appris puis tracé deux repères. Il a fait le tour de l'île, a essayé Fabriquer deux fois et a choisi librement de repartir faute d’autres activités ou ressources identifiables. À 100 PV, il a embarqué, commencé la traversée et sauvegardé. Le carnet brut final est conservé pour une seconde vraie visite. Temps observé : 2 min 50 s, pas une mesure de longévité humaine.
+
+**Verdict** : découverte et utilisation à l'aveugle prouvées. Le joueur n'a pas compris spontanément l'usage de préparation d'une implantation sur une autre rive, et les signes lui semblaient minuscules. Cela justifie une explication concise dans le panneau, pas un objectif forcé. Une île sans autre tâche ne retient pas le joueur ; prochaine tranche vise un vrai site de forge avec des activités distinctes, pas un détour ou une promenade supplémentaire. L'arpentage seul ne suffit pas à prolonger significativement une partie.
