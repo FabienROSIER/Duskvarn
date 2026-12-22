@@ -16,6 +16,7 @@ Base publique vérifiée : 0.1.106 (`7e1c24de`, 22/12 ; 576 tests moteur, 442 pa
 - [ ] Ancien chantier LAB103 : UI/garde et vrai kit Blender vérifiés, 701 natifs + 7 E2E ; reste seconde activité distincte et QA neutre, usage créatif facultatif, pas de verrou. [Recette](docs/QA-MASSIF-CHANTIER-APP-LAB.md).
 - [ ] Assises LAB102 : moteur et contrat atelier/partage vérifiés, UI/garde séparée et vrai renderer Blender vérifiés, 674 natifs + 4 E2E ; reste véritable activité/repère, QA neutre et décision de publication ; usage créatif optionnel, naturel possible. [Recette](docs/QA-MASSIF-ASSISES-APP-LAB.md).
 - [x] Combe LAB105 : vraie ressource locale, états Blender, épuisement, réapparition native et choix de ravitaillement, camp et chantier, garde anciennes copies/délai, 749 natifs et 8/8 E2E ciblés. [Recette](docs/QA-MASSIF-COMBE-APP-LAB.md).
+- [x] Correction découverte C/D : feuillet indicatif, abri à l’entrée réelle, prévention froid, rosace montage, contraste et notice locale. 755 natifs, 7/7 puis 3/3 Chromium ciblés. [Recette](docs/QA-MASSIF-DECOUVERTE-LAB.md).
 - [ ] Motifs de découverte et de seconde sortie (testeurs neutres nouveaux sur Combe, chantier, assises, griffe), qualité DA/provenance finale et régression complète avant toute publication.
 
 ## Intégré, tests ciblés

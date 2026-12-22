@@ -1,5 +1,9 @@
 # Historique
 
+### Laboratoire Massif LAB105 · repères d’exploration après C/D (non déployé)
+
+- Deux testeurs neutres n’avaient trouvé ni Combe ni chantier. Feuillet géographique indicatif (pins, vestiges en hauteur, abri du quai) et aucun parcours imposé ; cap actualisé de la vraie ouverture vers le centre seulement si marche valide. Alerte préventive <55 et taux négatif réel, montage distinct du trajet garanti. Correctif de contraste carte 8,43:1 et notice à l’entrée sans recouvrement ni troncature. 755/755 natifs, 7/7 Chromium ciblés avant le dernier placement refuge, 3/3 pertinents après, [preuves](docs/QA-MASSIF-DECOUVERTE-LAB.md). Aucun changement moteur, stocks, physique ou sauvegardes. Revue/neutres restent indispensables.
+
 ### Laboratoire Massif LAB105 · Combe alpine (non déployé)
 
 - Ravitaillement facultatif de quatre ressources réelles (deux pins, pierre, fibres) et un pin rampant distinct non récoltable. Hache/pic, épuisement, collisions et repousse natives selon lieu/ouvrages, six unités d’un vrai GLB Blender, garde v105 et ancien carnet intact, deadline/retry. Camp payé et chantier réparé, retour avec vraie repousse native et notice dégagée 320/844 : 749/749 tests moteur et 8/8 Chromium ciblés, [preuves et limites](docs/QA-MASSIF-COMBE-APP-LAB.md). La récolte locale est un choix, pas un verrou ni une durée artificielle.

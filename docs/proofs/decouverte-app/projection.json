@@ -1,0 +1,108 @@
+{
+  "320": {
+    "DECOUVERTE_MAP": {
+      "legend": {
+        "top": 386.40625,
+        "bottom": 427.140625,
+        "left": 30,
+        "right": 290
+      },
+      "close": {
+        "top": 28,
+        "bottom": 72,
+        "left": 227,
+        "right": 290
+      },
+      "paper": {
+        "top": 10,
+        "bottom": 470
+      },
+      "viewport": {
+        "w": 320,
+        "h": 480
+      }
+    },
+    "DECOUVERTE_CONTRASTE": 8.432048817691706,
+    "DECOUVERTE_ENTREE": {
+      "p": {
+        "x": 159.99999999999937,
+        "y": 232.18129635668538
+      },
+      "entry": {
+        "x": 157.94302561478176,
+        "y": 174.66743815310463
+      },
+      "playerCovered": [],
+      "entryCovered": [],
+      "lifted": true,
+      "noticeRect": {
+        "left": 8,
+        "right": 141,
+        "top": 124,
+        "bottom": 180.78125
+      },
+      "noticeText": "Partie reprise, au moment exact de la sauvegarde.",
+      "controlsCovered": [],
+      "truncated": false
+    }
+  },
+  "844": {
+    "DECOUVERTE_MAP": {
+      "legend": {
+        "top": 186.640625,
+        "bottom": 227.375,
+        "left": 510.03125,
+        "right": 814
+      },
+      "close": {
+        "top": 88.984375,
+        "bottom": 132.984375,
+        "left": 751,
+        "right": 814
+      },
+      "paper": {
+        "top": 69.75,
+        "bottom": 320.25
+      },
+      "viewport": {
+        "w": 844,
+        "h": 390
+      }
+    },
+    "DECOUVERTE_CONTRASTE": 8.432048817691706,
+    "DECOUVERTE_ENTREE": {
+      "p": {
+        "x": 422,
+        "y": 186.90823977815947
+      },
+      "entry": {
+        "x": 421.77196917414125,
+        "y": 128.55420389224204
+      },
+      "playerCovered": [],
+      "entryCovered": [],
+      "lifted": false,
+      "noticeRect": {
+        "left": 362.5,
+        "right": 629.5,
+        "top": 228.0625,
+        "bottom": 252.453125
+      },
+      "noticeText": "Partie reprise, au moment exact de la sauvegarde.",
+      "controlsCovered": [],
+      "truncated": false
+    }
+  },
+  "RED entree 320": {
+    "p": {
+      "x": 159.99999999999937,
+      "y": 232.18129635668538
+    },
+    "entry": null,
+    "playerCovered": [
+      "#notice"
+    ],
+    "entryCovered": [],
+    "lifted": false
+  }
+}
