@@ -119,3 +119,7 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 - [ ] Sauvegarde distante branche dev, revue, renderer/UI réel et recette navigateur ; aucun ancien v10 perdu migré. Reprendre Brumecorne puis Massif/variante/camp par tranches validées.
 - [x] Reconstruire garde APP v10, pilotage local, Atlas/cap/quai et gestionnaire divergent ; [recette](docs/QA-DENT-APP-RECONSTRUIT.md).
 - [ ] Greffer vrai renderer et vérifier les parcours dédiés + historiques, appareil mobile et reprise contexte avant toute activation publique.
+
+### Reconstruction Massif — branche privée, non publiée
+- [x] Terrain natif et deux familles, vrai accès depuis Dent et retour, achat et glisse/impact/arrêt, reprise LAB101, huit parcours réels jour/pluie et huit carnets reproductibles.
+- [ ] Raccord APP + rendu (capacité réelle, contexte perdu, save manager et carte), vrais tests tactile/clavier et prise en main indépendante. Camp et raison durable de revenir en tranche distincte. Aucune promotion main avant validation.

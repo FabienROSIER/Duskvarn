@@ -504,3 +504,7 @@
 > Laboratoire privé (reconstruction après perte du volume cloud, 22/12) : nouvelle tranche native Dent Blanche sur base .107, sans activation UI/rendu et sans compatibilité affirmée avec les anciens v10 perdus. [Contrat de reprise et Massif](docs/RECOVERY-DENT-MASSIF-22-12.md).
 
 > Laboratoire privé Dent (reconstruction APP/Atlas) : vrai accès et carnet v10 reconstruction derrière opt-in et rendu live, carte découverte après accostage, pas de publication de Dent ; [recette](docs/QA-DENT-APP-RECONSTRUIT.md).
+### Laboratoire de reconstruction — Massif natif (non publié)
+- Deux reliefs alpins indépendants de la Dent, profil explicite, vraie navigation aller-retour, traîneau payé, glisse/freinage naturels, abris et froid local. Huit parcours reconstitués 100 PV, deux familles, huit carnets réels protégés par LAB101 (pas ancien LAB100). Pas encore d'interface ni de rendu raccordés, voir `docs/QA-MASSIF-RECONSTRUIT.md`.
+
+> Laboratoire Massif APP/rendu : premier cumul local derrière opt-in `?massif-lab=1`, LAB101 et garde vive, préparation appuis, carte et reprise. 625 natifs/build ; E2E à vérifier, non publié. [Recette](docs/QA-MASSIF-APP-REPRISE.md).
