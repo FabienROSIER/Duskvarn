@@ -1,3 +1,6 @@
+import {massifAssetState,type AssetGateState} from './massif-da-gate.ts';
+import {massifIsland} from './massif-terrain.ts';
+import {dentIsland} from './dent-terrain.ts';
 import {makeMassifStage,extendMassifSea} from './massif-visual.ts';
 import {presentationMassif,previewMassifMount,type MassifSession} from './massif.ts';
 import {skidPoint} from './massif-sled.ts';
@@ -2294,16 +2297,25 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     dt=clamp(Number.isFinite(dt)?dt:0,0,.08);elapsed+=dt;
     drawExcursion(s,v,dt,pose,'dent');
   }
-  let massifRender:{key:string;visual:ReturnType<typeof makeMassifStage>;height:(x:number,z:number)=>number;restoreSea:()=>void;preview:T.Group;points:T.Mesh[];arrow:T.ArrowHelper}|undefined;
-  function massifRenderable(){return !dead&&!gl.isContextLost();}
-  function clearMassif(){if(!massifRender)return;massifRender.visual.dispose();massifRender.restoreSea();massifRender.preview.removeFromParent();for(const point of massifRender.points){point.geometry.dispose();(point.material as T.Material).dispose();}massifRender.arrow.dispose();massifRender=undefined;entity.model.visible=true;seaMat.uniforms.uMassifEnabled.value=0;seaMat.uniforms.uDentEnabled.value=0;delete canvas.dataset.massifModele;delete canvas.dataset.massifRider;delete canvas.dataset.gesteMassif;delete canvas.dataset.massifPrepare;delete canvas.dataset.massifTiles;}
+  let massifRender:{key:string;visual:ReturnType<typeof makeMassifStage>;height:(x:number,z:number)=>number;restoreSea:()=>void;preview:T.Group;points:T.Mesh[];arrow:T.ArrowHelper;settled:boolean}|undefined;
+  let massifProbe:ReturnType<typeof makeMassifStage>|undefined,massifPreflight:'idle'|AssetGateState='idle',massifPreflightPromise:Promise<boolean>|undefined;
+  function massifAssetStatus(){return massifPreflight;}
+  function prepareMassifAssets(retry=false):Promise<boolean>{
+    if(dead)return Promise.resolve(false);if(!retry&&massifPreflight==='ready')return Promise.resolve(true);if(!retry&&massifPreflight==='loading'&&massifPreflightPromise)return massifPreflightPromise;
+    if(retry)clearMassif();massifProbe?.dispose();const probe=makeMassifStage(massifIsland(42,'legacy'),dentIsland(42),{externalActors:true});massifProbe=probe;massifPreflight='loading';
+    massifPreflightPromise=probe.ready.then(()=>{if(dead||massifProbe!==probe)return false;massifPreflight=massifAssetState(probe.status(),true);if(massifPreflight==='missing'){probe.dispose();massifProbe=undefined;}return massifPreflight==='ready';}).catch(()=>{if(massifProbe===probe){probe.dispose();massifProbe=undefined;massifPreflight='missing';}return false;});return massifPreflightPromise;
+  }
+  function massifRenderable(){return !dead&&!gl.isContextLost()&&massifPreflight==='ready';}
+  function massifSceneState(){return massifRender?massifAssetState(massifRender.visual.status(),massifRender.settled):'loading';}
+  function clearMassif(){if(!massifRender)return;massifRender.visual.dispose();massifRender.restoreSea();massifRender.preview.removeFromParent();for(const point of massifRender.points){point.geometry.dispose();(point.material as T.Material).dispose();}massifRender.arrow.dispose();massifRender=undefined;entity.model.visible=true;seaMat.uniforms.uMassifEnabled.value=0;seaMat.uniforms.uDentEnabled.value=0;delete canvas.dataset.massifModele;delete canvas.dataset.massifRider;delete canvas.dataset.gesteMassif;delete canvas.dataset.massifPrepare;delete canvas.dataset.massifTiles;delete canvas.dataset.massifLandmarks;delete canvas.dataset.massifDentLandmarks;delete canvas.dataset.massifScene;}
   function drawMassif(wrapper:MassifSession,dt:number,pose:MotionPose,options:{braking?:boolean;prepareHeading?:number}={}){
     const v=presentationMassif(wrapper);if(!v||!massifRenderable())return;const s=wrapper.core.world;
     clearDent();cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;
     if(stateSeed!==s.seed)loadLand(s);if(!canotAttempted)preloadCanot();
     const key=[s.seed,v.site.center.x,v.site.center.z,v.site.profile].join('/');
-    if(massifRender?.key!==key){clearMassif();const visual=makeMassifStage(v.site,v.dent,{externalActors:true}),preview=new T.Group();preview.visible=false;const points=Array.from({length:4},()=>{const p=new T.Mesh(new T.RingGeometry(.10,.145,12),new T.MeshBasicMaterial({color:0x9fe5a9,side:T.DoubleSide,depthTest:true}));p.rotation.x=-Math.PI/2;preview.add(p);return p;});const arrow=new T.ArrowHelper(new T.Vector3(0,0,1),new T.Vector3(),1.42,0x9fe5a9,.3,.22);preview.add(arrow);stage.add(visual.group,preview);massifRender={key,visual,height:v.height,restoreSea:extendMassifSea(sea),preview,points,arrow};}
+    if(massifRender?.key!==key){clearMassif();const reused=!!massifProbe&&s.seed===42&&v.site.profile==='legacy';const visual=reused?massifProbe!:makeMassifStage(v.site,v.dent,{externalActors:true});if(massifProbe&&!reused)massifProbe.dispose();massifProbe=undefined;const preview=new T.Group();preview.visible=false;const points=Array.from({length:4},()=>{const p=new T.Mesh(new T.RingGeometry(.10,.145,12),new T.MeshBasicMaterial({color:0x9fe5a9,side:T.DoubleSide,depthTest:true}));p.rotation.x=-Math.PI/2;preview.add(p);return p;});const arrow=new T.ArrowHelper(new T.Vector3(0,0,1),new T.Vector3(),1.42,0x9fe5a9,.3,.22);preview.add(arrow);stage.add(visual.group,preview);massifRender={key,visual,height:v.height,restoreSea:extendMassifSea(sea),preview,points,arrow,settled:reused};void visual.ready.then(()=>{if(massifRender?.visual===visual)massifRender.settled=true;});}
     const m=massifRender;seaMat.uniforms.uDentEnabled.value=1;seaMat.uniforms.uDentCenter.value.set(v.dent.center.x,v.dent.center.z);seaMat.uniforms.uDentRadii.value.set(v.dent.rx,v.dent.rz);seaMat.uniforms.uMassifEnabled.value=1;seaMat.uniforms.uMassifCenter.value.set(v.site.center.x,v.site.center.z);seaMat.uniforms.uMassifRadii.value.set(v.site.rx,v.site.rz);
+    const statusNow=m.visual.status(),readiness=massifSceneState();canvas.dataset.massifScene=readiness;canvas.dataset.massifLandmarks=statusNow.landmarks.refuge+'/'+statusNow.landmarks.marker;canvas.dataset.massifDentLandmarks=statusNow.dentLandmarks.refuge+'/'+statusNow.dentLandmarks.marker;if(readiness!=='ready'){m.visual.group.visible=false;m.preview.visible=false;return;}
     dt=clamp(Number.isFinite(dt)?dt:0,0,.08);elapsed+=dt;
     m.visual.sync(wrapper,{elapsed,dt,reduced,reach:Math.max(28,Math.hypot(lens.right,lens.top/.707)+10)});const status=m.visual.status();canvas.dataset.massifModele=status.sled;canvas.dataset.massifRider=status.rider;canvas.dataset.massifTiles=String(m.visual.stats().tiles);
     const a=options.prepareHeading,p=a===undefined?null:previewMassifMount(wrapper,a);m.preview.visible=!!p;
@@ -2471,7 +2483,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawDent,dentRenderable,clearDent,drawMassif,massifRenderable,clearMassif,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,setChalk,setFerrures,
+    draw,drawCloches,drawDent,dentRenderable,clearDent,drawMassif,massifRenderable,clearMassif,prepareMassifAssets,massifAssetStatus,massifSceneState,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,setChalk,setFerrures,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
@@ -2496,7 +2508,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       cableBasketAsset?.dispose();
       vestigesAsset?.dispose();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
-      clearMassif();clearDent();cleanCloches();disposeTree(stage);
+      massifProbe?.dispose();massifProbe=undefined;clearMassif();clearDent();cleanCloches();disposeTree(stage);
       quayModel?.dispose();
       if(canotModel){
         for(const part of Object.values(canotModel.parts))shared.delete(part.geometry);

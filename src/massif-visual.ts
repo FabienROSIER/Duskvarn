@@ -14,7 +14,7 @@ import {releaseStaticModel} from './detruire-maillage.ts';
 export {extendMassifSea,massifShoreSamples,massifShoreBytes};
 export type MassifVisualOptions={sledUrl?:string|null;heroUrl?:string|null;boatUrl?:string|null;capeUrl?:string|null;
  /** Host can retain its established walking/rowing/canot actor; only independent terrain and real sled rendered. */
- externalActors?:boolean};
+ externalActors?:boolean;refugeUrl?:string|null;markerUrl?:string|null};
 export type MassifVisualFrameOptions={elapsed?:number;dt?:number;reduced?:boolean;reach?:number};
 const DEFAULTS={
  sledUrl:new URL('./assets/traineau-alpin.glb',import.meta.url).href,
@@ -67,7 +67,7 @@ function validSled(scene:T.Object3D){
 }
 export function makeMassifStage(site:MassifSite,dent:ReturnType<typeof dentIsland>,options:MassifVisualOptions={}){
  const group=new T.Group();group.name='massif-stage';group.visible=false;
- const terrain=makeAlpineTerrainLayer(site,'massif'),dterrain=makeAlpineTerrainLayer(dent,'dent'),landmarks=makeAlpineLandmarks(site,'massif'),dlandmarks=makeAlpineLandmarks(dent,'dent');
+ const terrain=makeAlpineTerrainLayer(site,'massif'),dterrain=makeAlpineTerrainLayer(dent,'dent'),landmarks=makeAlpineLandmarks(site,'massif',options),dlandmarks=makeAlpineLandmarks(dent,'dent',options);
  group.add(terrain.group,dterrain.group,landmarks.group,dlandmarks.group);
  const skiff=makeSkiff(),boat=skiff.group;boat.name='massif-boat';boat.visible=false;group.add(boat);
  const originalBoatGeometries=[skiff.rooflessHull.geometry,...skiff.oars.map(o=>o.geometry)];
@@ -83,7 +83,7 @@ export function makeMassifStage(site:MassifSite,dent:ReturnType<typeof dentIslan
  let last:MassifSession|null=null,lastOptions:MassifVisualFrameOptions={},lastPlayer:{x:number;z:number;elapsed:number}|null=null;
  const focus=v(0,0,0),spans=Array.from({length:skiffWaterCount},()=>new T.Vector2()),local=new T.Matrix4();
  let hullGeometry=skiff.rooflessHull.geometry,slices=skiffSlices(hullGeometry);
- function status(){return {sled:sledLoaded?'blender' as const:'secours' as const,rider:riderView.status(),boat:canot?'blender' as const:'secours' as const,hero:regular?'blender' as const:'secours' as const,cape:riderView.capeVisible};}
+ function status(){return {sled:sledLoaded?'blender' as const:'secours' as const,rider:riderView.status(),boat:canot?'blender' as const:'secours' as const,hero:regular?'blender' as const:'secours' as const,cape:riderView.capeVisible,landmarks:landmarks.status(),dentLandmarks:dlandmarks.status()};}
  function clear(){terrain.clear();dterrain.clear();group.visible=false;boat.visible=walker.visible=rower.visible=sled.visible=rider.visible=carriedSled.visible=carryMount.visible=false;landmarks.group.visible=dlandmarks.group.visible=false;lastPlayer=null;}
  function sync(s:MassifSession|null,opts:MassifVisualFrameOptions={}){
   if(dead)return;last=s;lastOptions=opts;const d=s&&presentationMassif(s);if(!s||!d){clear();return;}
@@ -136,7 +136,7 @@ export function makeMassifStage(site:MassifSite,dent:ReturnType<typeof dentIslan
    regular=a;walker.add(a.scene);sync(last,lastOptions);
   }catch{/* regular hero fallback remains */}
  }
- const ready=Promise.all([riderView.ready,loadSled(),loadBoat(),loadRegular()]).then(()=>{});
+ const ready=Promise.all([riderView.ready,loadSled(),loadBoat(),loadRegular(),landmarks.ready,dlandmarks.ready]).then(()=>{});
  function waterMask(){
   if(!group.visible||!boat.visible)return null;
   boat.updateWorldMatrix(true,false);local.copy(boat.matrixWorld).invert();skiffWaterSpans(slices,boat.matrixWorld,spans);

@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import * as T from 'three';
 import {massifIsland} from '../src/massif-terrain.ts';
 import {dentIsland} from '../src/dent-terrain.ts';
@@ -37,7 +38,10 @@ test('Dent réellement dessinée en mer, cache terrain borné, sortie et reprise
  layer.sync(point,32);assert.ok(layer.group.children.length>0);const stage=new T.Group();stage.add(layer.group,d.group);layer.dispose();d.dispose();assert.equal(stage.children.length,0);
 });
 for(const [seed,profile] of [[42,'legacy'],[317,'bifurque']] as const)test('refuges réels, entrée ouverte, empreinte roche visible et voile couverture '+seed,async()=>{
- const api=await lib(),f=massifIsland(seed,profile),landmarks=api.makeAlpineLandmarks(f,'massif');
+ const globals=globalThis as any;globals.self=globalThis;globals.createImageBitmap=async()=>({width:256,height:128});globals.ProgressEvent??=class extends Event{constructor(t:string,o:any){super(t);Object.assign(this,o);}};
+ const url=(p:string)=>'data:model/gltf-binary;base64,'+readFileSync(new URL('../src/assets/'+p,import.meta.url)).toString('base64');
+ const api=await lib(),f=massifIsland(seed,profile),landmarks=api.makeAlpineLandmarks(f,'massif',{refugeUrl:url('refuge-alpin.glb'),markerUrl:url('balise-cotiere.glb')});
+ assert.equal(landmarks.group.getObjectByName('massif-roof-0'),undefined,'pas de faux modèle au chargement');await landmarks.ready;assert.equal(landmarks.status().refuge,'blender');assert.equal(landmarks.status().marker,'blender');
  landmarks.group.updateMatrixWorld(true);
  for(const [i,s] of f.shelters.entries()){
   const roof=landmarks.group.getObjectByName('massif-roof-'+i)!;assert.ok(roof);
@@ -52,9 +56,22 @@ for(const [seed,profile] of [[42,'legacy'],[317,'bifurque']] as const)test('refu
   const rock=landmarks.group.getObjectByName('massif-rock-'+i)!;assert.ok(rock);
   const b=new T.Box3().setFromObject(rock);close(b.min.x,f.center.x+r.x-r.r,.001);close(b.max.z,f.center.z+r.z+r.r,.001);
  }
+ const marker=landmarks.group.getObjectByName('massif-dock-marker')!;assert.ok(marker);assert.ok(Math.abs(marker.position.x-f.dock.land.x)>=2.5);assert.ok(f.standable(marker.position));
  landmarks.dispose();assert.equal(landmarks.group.children.length,0);
 });
 test('océan host étendu seulement pendant Massif puis remis exactement',async()=>{
  const api=await lib(),o=new T.Mesh();o.scale.set(1.2,.9,3);const raw=o.scale.clone();const reset=api.extendMassifSea(o);
  close(o.scale.y,raw.y*2.4);close(o.scale.x,raw.x);close(o.scale.z,raw.z);reset();reset();assert.ok(o.scale.equals(raw));
+});
+test('Dent : refuge Blender et repère de rive sans collider, absence explicite et load tardif',async()=>{
+ const api=await lib(),d=dentIsland(42);
+ const g=globalThis as any;g.self=globalThis;g.createImageBitmap=async()=>({width:256,height:128});g.ProgressEvent??=class extends Event{constructor(t:string,o:any){super(t);Object.assign(this,o);}};
+ const url=(p:string)=>'data:model/gltf-binary;base64,'+readFileSync(new URL('../src/assets/'+p,import.meta.url)).toString('base64');
+ const o={refugeUrl:url('refuge-alpin.glb'),markerUrl:url('balise-cotiere.glb')};
+ const a=api.makeAlpineLandmarks(d,'dent',o);await a.ready;assert.deepEqual(a.status(),{refuge:'blender',marker:'blender'});
+ const p=api.alpineDockMarkerPoint(d)!;assert.ok(d.standable(p));assert.ok(Math.abs(p.x-d.dock.land.x)>=2.5);
+ const m=a.group.getObjectByName('dent-dock-marker')!;close(m.position.x,p.x);close(m.position.y,p.y);close(m.position.z,p.z);
+ const b=new T.Box3().setFromObject(m);close(b.max.y-b.min.y,2.60,.002);
+ a.dispose();const missing=api.makeAlpineLandmarks(d,'dent',{refugeUrl:null,markerUrl:null});await missing.ready;assert.deepEqual(missing.status(),{refuge:'missing',marker:'missing'});assert.equal(missing.group.getObjectByName('dent-roof-0'),undefined);assert.equal(missing.group.getObjectByName('dent-dock-marker'),undefined);missing.dispose();
+ const late=api.makeAlpineLandmarks(d,'dent',o);late.dispose();await late.ready;assert.equal(late.group.children.length,0);
 });

@@ -510,3 +510,5 @@
 > Laboratoire Massif APP/rendu : premier cumul local derrière opt-in `?massif-lab=1`, LAB101 et garde vive, préparation appuis, carte et reprise. 625 natifs/build ; E2E à vérifier, non publié. [Recette](docs/QA-MASSIF-APP-REPRISE.md).
 - Massif LAB101 stage : RED 5 chargements GLB/5 avancées de frame, GREEN 1 chargement réel, traîneau et assise Blender confirmés en navigateur. 3/3 premiers scénarios de commandes (garde/achat/aller-retour tactile) avaient réussi avant cette correction visuelle majeure ; glisses corrigées en cours. Aucun déploiement.
 - Massif LAB101 labo : glisses contrôlées 42 (171m, arrêt naturel puis reprise réelle du même carnet) et 317 (148m, 54,85m dénivelé), 100PV, joystick/clavier, reload et garde contexte/Atlas. Frein tenu + second doigt : touchend réel non annulable RED puis GREEN, transition unique vers marche. Voir limites de la recette ; pas de publication.
+
+- DA Massif laboratoire : balise de rive et refuge Blender, planches/sources originelles, gate chargement réel (anciens carnets préservés, pas de proxy final). 627 natifs/build ; E2E gate/manquants et vues quai en cours. Aucun camp ni déploiement.
