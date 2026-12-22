@@ -1,4 +1,4 @@
-import {combeActionView,combeActivationPreview} from './massif-combe-app.ts';
+import {combeActionView,combeActivationPreview,combeNoticeShouldLift} from './massif-combe-app.ts';
 import {enableCombe,gatherCombe,reachCombe} from './massif-combe.ts';
 import {anchorControl,anchorFeedback,anchorRecipeViews} from './massif-frein-app.ts';
 import {installAnchor,removeAnchor,clearAnchorVisual} from './massif-frein.ts';
@@ -692,6 +692,17 @@ $('chantier-personal-bench').onclick=()=>{if(!chantierDialog.open||!assisesReady
 combeOptIn.onclick=()=>{if(menu.hidden||!combeReady())return;const r=enableCombe(adventure);outcome(r);modelStatus();};
 chantierOptIn.onclick=()=>{if(menu.hidden||!chantierReady())return;const r=enableAncienChantier(adventure);outcome(r);modelStatus();};
 function toggleMassifPrepare(){cancelCamp();const v=presentationMassif(adventure);if(blocked()||!massifReady()||v?.mode!=='walking'||adventure.sled?.mode!=='carried')return;massifPreparing=!massifPreparing;massifHeading=v.player.a;lockControls();hud();}
+let combeNoticeLayoutKey='';
+function layoutCombeNotice(target:string|undefined){
+ const n=$('notice'),body=document.body,lift=(on:boolean)=>body.classList.toggle('massif-combe-notice-up',on);
+ if(!target||!n.textContent||blocked()||!campPanel.hidden||!canvas.dataset.massifCombeScreen){lift(false);combeNoticeLayoutKey='';return;}
+ const layoutKey=innerWidth+'/'+innerHeight+'/'+n.textContent;if(combeNoticeLayoutKey!==layoutKey){lift(false);combeNoticeLayoutKey=layoutKey;}
+ try{const box=JSON.parse(canvas.dataset.massifCombeScreen)[target],p=JSON.parse(canvas.dataset.massifPlayerScreen??'null');if(!box){lift(false);return;}const r=n.getBoundingClientRect(),hintRect=hint.getBoundingClientRect(),parent=n.parentElement!.getBoundingClientRect(),nr=body.classList.contains('massif-combe-notice-up'),portrait=innerWidth<590&&innerHeight>innerWidth;
+ const left=nr?(portrait?parent.left:(parent.left+parent.right-r.width)/2):r.left,top=nr?hintRect.top-r.height-4:r.top,base={left,right:left+r.width,top,bottom:top+r.height};
+ const upperTop=$('hud').getBoundingClientRect().bottom+6,upperLeft=8,alt={left:upperLeft,right:upperLeft+r.width,top:upperTop,bottom:upperTop+r.height},subjects=[box,...(p?[{left:p.x-12,right:p.x+12,top:p.y-20,bottom:p.y+20}]:[])];
+ const on=alt.bottom<innerHeight&&combeNoticeShouldLift(base,alt,subjects);if(on){n.style.setProperty('--combe-notice-top',upperTop+'px');n.style.setProperty('--combe-notice-width',r.width+'px');}lift(on);
+ }catch{lift(false);}
+}
 function hudMassif(v:NonNullable<ReturnType<typeof presentationMassif>>){
  $('watch').hidden=true;voyageBar.hidden=true;voyageExpand.hidden=true;routeExpanded=false;marker.hidden=true;objectivePoint=null;hint.hidden=false;combatCover.textContent='';
  bearing($('time'),gameTime(s.t)+' · '+(isNight(s.t)?'Nuit':'Jour')+(isWet(s.t)?' · Pluie':''),screenOctant(0,-1,azimuth));$('objective').textContent=v.atSea?'En mer · Massif alpin':v.mode==='riding'?'Massif · traîneau':'Massif alpin · exploration';
@@ -706,10 +717,10 @@ function hudMassif(v:NonNullable<ReturnType<typeof presentationMassif>>){
  document.body.classList.toggle('massif-chantier-below',localYard&&below);
  const anchorShown=v.mode==='riding'&&anchorReady()&&!!adventure.anchor;anchorHold.hidden=!anchorShown;anchorHold.disabled=!anchorShown||blocked();const anchorInfo=anchorShown?anchorFeedback(adventure,anchorControl(adventure,massifControl,anchorHeld(),true)):null;anchorHold.setAttribute('aria-pressed',String(anchorShown&&anchorHeld()));anchorHold.dataset.state=anchorInfo?.state??'stowed';anchorHold.querySelector('small')!.textContent=anchorInfo?.state==='engaged'?'Accroche':anchorInfo?.state==='held'?'Tenue':'Tenir + frein';
  const visible=!blocked();massifWarning=visible?a.warning??null:null;updateMassifRose(visible?a.rose:undefined,massifHeading,azimuth);if(massifWarning)hint.dataset.pilotage=massifWarning.level;else delete hint.dataset.pilotage;
- const distance=a.target&&!v.atSea?' · '+(a.targetKind==='shelter'?'Abri ':'Quai ')+Math.round(dist(v.player,a.target))+' m':'';bearing(hint,(massifPreparing?'← → Oriente · ':'')+(resource?.ready?resource.hint:yard?yard.hint:local?'Établi du Massif à portée':resource?.hint??a.hint)+(anchorInfo?.state==='engaged'||anchorInfo?.state==='held'?' · '+anchorInfo.hint:'')+distance,a.target?screenOctant(a.target.x-v.player.x,a.target.z-v.player.z,azimuth):null);
+ const distance=a.target&&!v.atSea?' · '+(a.targetKind==='shelter'?'Abri ':'Quai ')+Math.round(dist(v.player,a.target))+' m':'';bearing(hint,(massifPreparing?'← → Oriente · ':'')+(resource?.ready?resource.hint:yard?yard.hint:local?'Établi du Massif à portée':resource?.hint??a.hint)+(anchorInfo?.state==='engaged'||anchorInfo?.state==='held'?' · '+anchorInfo.hint:'')+distance,a.target?screenOctant(a.target.x-v.player.x,a.target.z-v.player.z,azimuth):null);layoutCombeNotice(resource?.ready?resource.id:undefined);
 }
 function hud(){
-  syncHudInventory();const activeMassif=presentationMassif(adventure);document.body.classList.toggle('massif-field',!!activeMassif&&!activeMassif.atSea);if(activeMassif){setHalleNotice(false);hudMassif(activeMassif);return;}document.body.classList.remove('massif-chantier-near','massif-chantier-below');anchorHold.hidden=true;massifWarning=null;updateMassifRose(undefined,0,0);delete hint.dataset.pilotage;cancelCamp();document.body.classList.remove('massif-ride');const craft=$<HTMLButtonElement>('craft');craft.querySelector('span')!.textContent='Fabriquer';craft.removeAttribute('aria-label');
+  syncHudInventory();const activeMassif=presentationMassif(adventure);document.body.classList.toggle('massif-field',!!activeMassif&&!activeMassif.atSea);if(activeMassif){setHalleNotice(false);hudMassif(activeMassif);return;}document.body.classList.remove('massif-chantier-near','massif-chantier-below','massif-combe-notice-up');anchorHold.hidden=true;massifWarning=null;updateMassifRose(undefined,0,0);delete hint.dataset.pilotage;cancelCamp();document.body.classList.remove('massif-ride');const craft=$<HTMLButtonElement>('craft');craft.querySelector('span')!.textContent='Fabriquer';craft.removeAttribute('aria-label');
   const dent=presentationDent(session),trip=presentationCloches(session);
   document.body.classList.toggle('dent-field',!!dent&&!dent.atSea);
   if(dent){setHalleNotice(false);hudDent(dent);return;}

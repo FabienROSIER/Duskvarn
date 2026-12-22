@@ -10,3 +10,8 @@ export function combeActionView(s:MassifSession,assetsReady:boolean){
  const label=n.kind==='bois'?'Bois':n.kind==='pierre'?'Pierre':'Fibres';
  return {id:n.id,kind:n.kind,label,ready:v.combe.ready,point:{x:n.x,z:n.z},hint:name+' · '+(v.combe.ready&&'amount' in plan?'+ '+plan.amount+' à récolter':!plan.ok?plan.why:'Approche à pied')};
 }
+type ScreenBox={left:number;right:number;top:number;bottom:number};
+export function combeNoticeShouldLift(base:ScreenBox,alternative:ScreenBox,subjects:ScreenBox[]){
+ const meets=(a:ScreenBox,b:ScreenBox)=>Math.max(a.left,b.left)<Math.min(a.right,b.right)&&Math.max(a.top,b.top)<Math.min(a.bottom,b.bottom);
+ return subjects.some(b=>meets(base,b))&&!subjects.some(b=>meets(alternative,b));
+}

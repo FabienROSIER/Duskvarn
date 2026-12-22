@@ -52,3 +52,5 @@ body.assises-lab-status :is(#massif-load-status,#models-status){background:#1328
 #massif-anchor-hold:disabled{opacity:.55}
 .massif-anchor-recipe{display:flex!important;flex-direction:column;align-items:stretch;gap:5px}
 .massif-anchor-recipe button{min-height:44px}
+/* Move the long notice only if the real selected resource or actor is underneath it. */
+body.in-game.massif-combe-notice-up #notice:not(:empty){position:fixed;top:var(--combe-notice-top);left:8px;bottom:auto;right:auto;width:var(--combe-notice-width);max-width:var(--combe-notice-width);box-sizing:border-box;margin:0;text-align:left}
