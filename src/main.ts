@@ -1,3 +1,4 @@
+import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
 import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
@@ -23,8 +24,8 @@ import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {CONSEQUENCES_CITE,siteCite} from './cite.ts';
-import {annulerFixation,fixerCaisson,islandToWorld,surLeChantierCite,bifurcationHalle} from './world.ts';
+import {detailFixationCaisson,siteCite} from './cite.ts';
+import {aideOuvrageGoulet,annulerFixation,fixerCaisson,islandToWorld,surLeChantierCite,bifurcationHalle} from './world.ts';
 import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,wallBraceBlocker,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 import {chalkSite,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
@@ -121,6 +122,37 @@ cablePanel.addEventListener('click',event=>{
   outcome(r,kind==='collect'?'caisse':kind==='brake'?'cable-frein':kind==='dispatch'||kind==='resume'?'cable-depart':'outil');
 });
 const note=$('notice'), hint=$('hint'), combatCover=$('combat-cover'), introNote=$('intro-feedback'),pauseNote=$('pause-feedback');
+// Keep the same live feedback element and reading timer. Only its local
+// portrait slot follows the real HUD, including wrapped inventory/safe areas.
+const halleNoticeMedia=matchMedia('(orientation:portrait) and (max-width:589px) and (min-height:451px) and (max-height:680px)');
+const halleHud=$('hud'),halleCameras=document.querySelector<HTMLElement>('.cameras')!;
+function measureHalleNotice(){
+  if(!document.body.classList.contains('halle-notice')||!halleNoticeMedia.matches){note.removeAttribute('tabindex');return;}
+  const top=Math.ceil(halleHud.getBoundingClientRect().bottom)+5;
+  const camera=halleCameras.getBoundingClientRect(),canvas=$('scene').getBoundingClientRect();
+  const avatar=Math.floor(canvas.top+canvas.height*.5-36);
+  // Start with full safe width. If a tight inset leaves too little room above
+  // camera controls, use their free left rail but never cover the avatar band.
+  const wide=Math.min(avatar,camera.top-5)-top,narrow=avatar-top;
+  const rail=wide<40&&narrow>wide+12;
+  note.style.setProperty('--halle-notice-top',top+'px');
+  note.style.setProperty('--halle-notice-space',Math.max(14,Math.floor(rail?narrow:wide))+'px');
+  note.style.setProperty('--halle-notice-right',rail?Math.ceil(window.innerWidth-camera.left+5)+'px':'var(--edge-right)');
+  if(!note.hidden&&note.scrollHeight>note.clientHeight+1)note.setAttribute('tabindex','0');else note.removeAttribute('tabindex');
+}
+const halleNoticeObserver=new ResizeObserver(measureHalleNotice);
+halleNoticeObserver.observe(halleHud);halleNoticeObserver.observe(halleCameras);halleNoticeObserver.observe(note);
+halleNoticeMedia.addEventListener('change',measureHalleNotice);
+window.addEventListener('resize',measureHalleNotice);
+function setHalleNotice(active:boolean){
+  if(document.body.classList.contains('halle-notice')===active)return;
+  document.body.classList.toggle('halle-notice',active);
+  if(active)measureHalleNotice();
+  else{
+    note.removeAttribute('tabindex');
+    for(const key of ['--halle-notice-top','--halle-notice-right','--halle-notice-space'])note.style.removeProperty(key);
+  }
+}
 const marker=document.createElement('span');
 marker.className='world-marker';marker.textContent='◆';marker.setAttribute('aria-hidden','true');marker.hidden=true;document.body.append(marker);
 let objectivePoint:P|null=null, localCargo=false, localSchool=false;
@@ -173,8 +205,21 @@ let rotateSnapshot=validSnapshot;
 function trackSlot(bytes:SlotBytes,canRotate=validSnapshot){
   writer=slotWriter(storageKey(),bytes);rotateSnapshot=canRotate;saveConflict.hidden=true;
 }
+let recentFeedback:FeedbackEntry[]=[];
+const recentPanel=$<HTMLDetailsElement>('recent-feedback'),recentList=$('recent-feedback-list');
+function drawRecentFeedback(){
+  recentPanel.hidden=recentFeedback.length===0;
+  recentList.replaceChildren(...recentFeedback.map(entry=>{
+    const row=document.createElement('li');row.textContent=entry.text;
+    row.dataset.tone=entry.ok?'ok':'warn';return row;
+  }));
+}
 function feedback(why:string,ok=true){
-  note.textContent=why;note.hidden=false;note.dataset.tone=ok?'ok':'warn';noteTime=performance.now()+4300;
+  note.textContent=why;note.hidden=false;note.dataset.tone=ok?'ok':'warn';noteTime=performance.now()+feedbackDuration(why);
+  if(started&&intro.hidden){
+    recentFeedback=rememberFeedback(recentFeedback,why,ok);
+    drawRecentFeedback();
+  }
   const dialog=!intro.hidden?introNote:!menu.hidden?pauseNote:null;
   for(const n of [introNote,pauseNote])if(n){n.hidden=n!==dialog;n.textContent=n===dialog?why:'';n.dataset.tone=ok?'ok':'warn';}
 }
@@ -197,6 +242,7 @@ function lockControls(){combatImpact.clear();stopOrbit();stopBuildTap();stopMove
 let followingColdHalt=false;
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
   trackSlot(bytes,canRotate);
+  recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
   watching=null;routeExpanded=false;followingColdHalt=false;
   s=w;session=qualified??clochesSession(w);lastFerrureKey="";started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
   document.body.classList.add('in-game');lockControls();hud();save();
@@ -331,7 +377,7 @@ function openCiteConfirmation(){
   const appui=s.chantierCite?.confirmation;
   if(!appui)return;
   $('finale-title').textContent='Fixer le caisson ?';
-  $('finale-detail').textContent=CONSEQUENCES_CITE[appui]+' Le quai haut reste accessible à pied.';
+  $('finale-detail').textContent=detailFixationCaisson(appui);
   finaleBack.textContent='Revenir au chantier';finaleBack.classList.remove('primary');finaleFix.hidden=false;
   watching=null;lockControls();finaleDialog.showModal();finaleBack.focus({preventScroll:true});hud();
 }
@@ -525,6 +571,7 @@ function syncHudInventory(){
 function hud(){
   syncHudInventory();
   const trip=presentationCloches(session);
+  setHalleNotice(!trip&&!mode&&!surveying&&!blocked()&&!s.cite&&surLeChantierCite(s));
   if(trip){
     $('watch').hidden=true;voyageBar.hidden=true;routeExpanded=false;marker.hidden=true;objectivePoint=null;hint.hidden=false;combatCover.textContent='';
     bearing($('time'),gameTime(s.t)+' · '+(isNight(s.t)?'Nuit':'Jour')+(isWet(s.t)?' · Pluie':''),screenOctant(0,-1,azimuth));
@@ -641,6 +688,7 @@ function hud(){
   quayLift.hidden=!liftAtQuay;quaySail.hidden=!sailAtQuay;
   if(leavingQuayAction&&!blocked()&&!mode)$('gather').focus({preventScroll:true});
   localCargo=!blocked()&&foot?.kind==='cargo';
+  const ouvrage=foot&&!blocked()&&!surveying?aideOuvrageGoulet(s,foot):null;
   const site=mode?getPlace():null;
   const check=mode&&site&&checkBuild(mode,site,angle,allowCrate);
   const match=mode&&site?alignChalk(session,mode,site,allowCrate):null;surveyAlign.hidden=!match;
@@ -649,8 +697,9 @@ function hud(){
   const localHarvest=s.region==='home'&&s.dawn&&foot?.kind==='production'&&foot.canCollect;
   let description=mode?'':foot?.hint??context(s);
   if(s.region==='shoal'&&foot?.kind==='none'&&description==='Explore le littoral et les sous-bois.')
-    description=surLeChantierCite(s)?(s.cite?'Retour à pied par le quai haut':s.chantierCite?'Deux appuis sur le quai':'Le treuil de la halle est au bout du quai'):
+    description=surLeChantierCite(s)?(s.cite?'Retour à pied par le quai haut':'Le treuil de la halle est au bout du quai'):
       bifurcationHalle(s)?'Halle · par la corniche ou le pont de service':underLee(s)?'Plateau sous le vent':'À pied sur le Goulet';
+  if(ouvrage)description=ouvrage.hint;
   if(foot?.kind==='boat'&&(s.player.temp>35||(cover.covered&&cover.fire))){
     if(shelterAdvice==='prepare')description='Toit + feu pour le retour ?';
     else if(shelterAdvice==='prepared')description='Repli prêt pour le retour.';
@@ -792,16 +841,17 @@ function hud(){
   const actionLabel=passReady?'Prendre la passe':voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?(voyage.pontonCite?'Accoster au ponton':'Accoster'):'À la barre'):foot?.label??'Agir';
   // L’indication distante aide à s’orienter ; le bouton reste le geste à portée.
   const namedHarvest=foot?.kind==='gather'&&otherHarvestGuide!==null&&objectivePoint===otherHarvestGuide&&direction!==null;
-  const visibleActionLabel=namedHarvest?foot.hint.replace(' ','\n'):actionLabel;
+  const visibleActionLabel=ouvrage?.label??(namedHarvest?foot.hint.replace(' ','\n'):actionLabel);
   gatherButton.toggleAttribute('data-resource-target',namedHarvest);
   if(gatherLabel.textContent!==visibleActionLabel)gatherLabel.textContent=visibleActionLabel;
   gatherButton.disabled=voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action);
   gatherButton.classList.toggle('primary',!blocked()&&(voyage.atSea?!gatherButton.disabled:foot!==null&&footActionReady(s,foot)));
-  const actionName=mode?'Action : placer la pièce':foot&&foot.label!=='Agir'?foot.hint:actionLabel;
+  const actionName=mode?'Action : placer la pièce':ouvrage?.actionName??(foot&&foot.label!=='Agir'?foot.hint:actionLabel);
   if(gatherButton.getAttribute('aria-label')!==actionName)gatherButton.setAttribute('aria-label',actionName);
   const describedBy=gatherButton.getAttribute('aria-describedby');
-  if(cargoText&&describedBy!==voyageCargo.id)gatherButton.setAttribute('aria-describedby',voyageCargo.id);
-  else if(!cargoText&&describedBy===voyageCargo.id)gatherButton.removeAttribute('aria-describedby');
+  const helpId=cargoText?voyageCargo.id:ouvrage?.actionName&&!wallCover&&description===ouvrage.hint?hint.id:null;
+  if(helpId&&describedBy!==helpId)gatherButton.setAttribute('aria-describedby',helpId);
+  else if(!helpId&&(describedBy===voyageCargo.id||describedBy===hint.id))gatherButton.removeAttribute('aria-describedby');
   if(surveying&&!wallCover&&!threat&&!patelleThreat&&s.player.temp>35)hint.hidden=true;
   surveyHud();
 }

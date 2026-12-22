@@ -1,3 +1,4 @@
+import {feedbackDuration} from '../src/feedback-window.ts';
 import {expect,test,type Page,type BrowserContext} from '@playwright/test';
 import {islandToWorld,newWorld,restore,serialize,worldHeight,type State} from '../src/world.ts';
 
@@ -47,9 +48,9 @@ test('la halle : annuler une fixation, bouger le caisson vers un autre appui pui
   await lancer(page,initial);
   const {atteindre}=await marcheTactile(page,context), agir=page.locator('#gather');
   await atteindre(41,8.5);await atteindre(34,8.5);
-  await expect(agir).toHaveAccessibleName('Saisir le treuil du caisson');await agir.tap();
-  await atteindre(37.1,8.5);await expect(agir).toHaveAccessibleName('Ponton · accoster en canot');
-  await page.clock.fastForward(4400);await page.clock.runFor(90);
+  await expect(agir).toHaveAccessibleName('Délier le caisson');await agir.tap();
+  await atteindre(37.1,8.5);await expect(agir).toHaveAccessibleName('Essayer le ponton');
+  await page.clock.fastForward(feedbackDuration((await page.locator('#notice').textContent())??'')+100);await page.clock.runFor(90);
   await expect(page.locator('#notice')).toBeHidden();
   await page.screenshot({path:info.outputPath('appui-anneau-ponton-avant.png')});await agir.tap();
   await page.clock.runFor(180);
@@ -59,8 +60,8 @@ test('la halle : annuler une fixation, bouger le caisson vers un autre appui pui
   await expect(dialog).toContainText('La passe restera ouverte');
   await dialog.getByRole('button',{name:'Revenir au chantier'}).tap();
   await expect(dialog).toBeHidden();expect((await etat(page)).cite).toBeUndefined();
-  await atteindre(42,8.5);await expect(agir).toHaveAccessibleName('Terrasses · bâtir à pied');
-  await page.clock.fastForward(4400);await page.clock.runFor(90);
+  await atteindre(42,8.5);await expect(agir).toHaveAccessibleName('Essayer les terrasses');
+  await page.clock.fastForward(feedbackDuration((await page.locator('#notice').textContent())??'')+100);await page.clock.runFor(90);
   await expect(page.locator('#notice')).toBeHidden();
   await page.screenshot({path:info.outputPath('appui-muret-terrasses-avant.png')});await agir.tap();
   await page.clock.runFor(180);await expect(page.locator('canvas[data-cite-caisson]')).toHaveAttribute('data-cite-caisson','essai-terrasses');
@@ -106,7 +107,7 @@ test('au clavier, annuler puis confirmer le ponton sans activer le mauvais bouto
   await lancer(page,s);
   await page.keyboard.press('e');
   await page.keyboard.down('d');await page.clock.runFor(660);await page.keyboard.up('d');
-  await expect(page.locator('#gather')).toHaveAccessibleName('Ponton · accoster en canot');
+  await expect(page.locator('#gather')).toHaveAccessibleName('Essayer le ponton');
   await page.keyboard.press('e');await page.clock.runFor(170);
   await page.keyboard.press('e');
   await expect(page.getByRole('button',{name:'Revenir au chantier'})).toBeFocused();
@@ -152,7 +153,7 @@ for(const seed of [42,233])test('le toit aperçu reste hors passage, belvédère
   await lancer(page,s);
   const agir=page.locator('#gather');
   await expect(agir).toHaveAccessibleName('Observer les toits sous la mer');
-  await page.clock.fastForward(4400);await page.clock.runFor(90);
+  await page.clock.fastForward(feedbackDuration((await page.locator('#notice').textContent())??'')+100);await page.clock.runFor(90);
   await expect(page.locator('#notice')).toBeHidden();
   await page.screenshot({path:info.outputPath('faite-avant-observer.png')});
   expect((await etat(page)).aiguillesCitySeen).toBeUndefined();

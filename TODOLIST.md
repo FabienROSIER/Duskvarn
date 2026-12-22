@@ -27,6 +27,7 @@ Base publique vérifiée : 0.1.105 (`c65e1060`, 22/12 ; 492 tests moteur, 391 pa
 - [x] Établi II et hache, pic et veste II : achat tactile compact puis reprise vérifiés dans le cumul, anciens carnets lisibles. Les recettes initiales restent disponibles.
 
 ## Campagne libre
+- [ ] Goulet noir : vérifier à l’aveugle la compréhension du caisson, de la digue et de la claie. [Correctif local et recette](docs/QA-GOULET-GESTES.md) sans nouvelle quête ni modification de carnet ; contrôler de vrais gestes en petit portrait et paysage.
 - [x] Accéder depuis le Goulet aux Aiguilles par la corniche ou le pont de service. Les deux approches ont été testées en Chromium tactile dans le cumul ; la lisibilité des toits en situation reste à vérifier.
 - [x] Accès et retours depuis la ville intégrés via les toits ou par la halle basse, vérifiés en parcours moteur complet sans drapeau obligatoire.
 - [ ] Vérifier à l’aveugle la découverte des deux accès sur petit écran ; le chemin valable ne suffit pas à prouver qu’il se lit. Un essai sans indication a pris la piste de la Patelle. Une aide locale distingue désormais le défilé de la crête. Premier essai à l’aveugle depuis le vrai quai (graine 42) : le texte de la réserve haute incite à remonter et le joueur atteint la Patelle, pas la Cité.
@@ -66,6 +67,18 @@ Suivre les [parcours de validation du lot complet](docs/VALIDATION-AVANT-PUBLICA
 
 - [x] En branche : Fours des Cloches, vrais gestes, coûts, modèles Blender, pose sur appuis réels et démontage ; 541 moteur et 6 Chromium ciblés réussis. Protection et copie explicite des deux carnets divergents dans les deux ordres. [Preuves](docs/QA-FOURS.md).
 - [ ] Seconde visite neutre depuis le carnet v8 réellement joué : aucun accostage après 6 min 34, chaleur 18. Sortie comparative réussie : vrai accostage en 2 min 55 et choix spontané de fabriquer puis restaurer l’abri (5 min 23). Côte Goulet invisible depuis la reprise corrigée : RED 2/2 puis 12 Chromium verts dans le lot isolé, sans altérer la pose. Inventaire excursion corrigé RED 2/2, GREEN 2/2 (0→1→0 et parcours forge complets) ; vérifier régression cumulée.
-- [ ] Recette des voisins et validation GitHub du prochain lot cohérent avant mise en ligne.
+- [ ] Recette des voisins et validation GitHub du prochain lot cohérent avant mise en ligne : 68/68 sur cumul initial, 31/31 cumul anneau/quai, 576/576 moteur RC. 17 parcours ciblés RC couverts (16/17, puis rejeu 4/4 après espacement des gestes émulés et contrôle renforcé). Reste CI GitHub et publication.
 
 - [ ] 0.1.106 candidate : recette complète CI et validation publication ; 0.1.105 reste la version publique.
+
+## Retours Fabien du 22/12 · après essai de la 0.1.105
+
+Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir de l’énigme, clarifier les gestes et l’effet concret.
+- [x] Durée des notices et relecture : 9–18 s et huit derniers messages dans Pause. Récolte réelle, RED portrait puis 2/2 Chromium verts, tests ciblés.
+- [x] Deux appuis/digue/claie : moteur, sauvegardes et 4 parcours tactiles cumulés vérifiés, sans recouvrement des notices et commandes.
+- [x] Tour complet en canot : vraies boucles moteur 42/233 Rivage et Goulet, sauvegardes et retour vérifiés ; deux parcours navigation et reprise verts sur cumul anneau/quai, Goulet tactile intégral et Rivage moitié moteur/moitié clavier.
+- [x] Supprimer clignotements au sol et rendre les vrais pontons/amers lisibles : 9 tests géométrie, 7/7 Chromium témoin et candidat isolé, vraie traversée de la claie ; 7/7 sur cumul.
+- [x] Chevauchement voile/Embarquer à quai en paysage souris : 5/5 Chromium isolé puis 5/5 au cumul anneau/quai, vrai clic voile, reprise et embarquement, tactile intact.
+- [x] Placement local de la notice hors avatar à la halle : 3/3 ciblés en 320×480/568 et 844×390, durée 9–18 s intacte, reprise du placement normal hors chantier.
+- [x] Compréhension sans solution fournie : premier agent neutre comprend digue/muret mais manque anneau ; deuxième retrouve anneau mais pas muret (notice masque scène). Troisième sur RC corrigée trouve et essaie les deux, prédit leurs effets avant action, sans fixer. Digue traversée sans guide. Épreuve qualitative par agents, pas téléphone physique. L’utilité future des îlots et la matérialisation des conséquences restent des pistes distinctes.
+- [ ] Après les correctifs, donner aux deux petits îlots une activité ou un usage distinct et utile. Le testeur a spontanément cherché à récolter près du poteau décoratif de l’oseraie ; aucun nœud récoltable n’y existe aujourd’hui. Ne pas ajouter de bonus sans geste réel ni compromettre anciens carnets.

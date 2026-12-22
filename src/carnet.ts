@@ -134,6 +134,7 @@ export function atlasPath(points: readonly P[], closed = false) {
 export type ArchipelagoSheet = {
   width: number;
   height: number;
+  left?: number;
   coasts: { id: IslandId; path: string }[];
   reef: string;
   route: { passage: Passage; path: string; label: string };
@@ -161,8 +162,10 @@ export function archipelagoSheet(s: State): ArchipelagoSheet | null {
   const trace = (passage: Passage) => ({
     passage, path:atlasPath(rivageGouletLine(s.chart,leg,passage)), label:passage==='large'?'Passe du large':'Chenal sous le vent'
   });
+  const edge=atSea(s)&&atlasPoint(boatPose(s)).x<8?8:0;
   return {
-    width: s.cite?.ouvrage==='ponton'?302:atlasWidth, height: atlasHeight, coasts, reef: reefPath,
+    ...(edge?{left:-edge}:{}),
+    width: edge+(s.cite?.ouvrage==='ponton'||atSea(s)&&atlasPoint(boatPose(s)).x>atlasWidth-8?302:atlasWidth), height: atlasHeight, coasts, reef: reefPath,
     route:trace(s.passage),alternative:trace(s.passage==='large'?'chenal':'large'),
     marks: [
       { id: 'joueur', label: 'Toi', ...atlasPoint(atSea(s) ? boatPose(s) : s.player) },

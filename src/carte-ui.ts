@@ -57,7 +57,7 @@ export function setupChart(panel:HTMLElement){
 
     paper.classList.toggle('chart-archipelago',!!atlas);
     el('#map-title').textContent=atlas?'Carte de l’archipel':goulet?'Le Goulet noir':'Carte du rivage';
-    svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.dataset.view=view;
+    svg.setAttribute('viewBox',`${atlas?.left??0} 0 ${w} ${h}`);svg.dataset.view=view;
     svg.setAttribute('aria-label',atlas?(excursion?(active.seen?'Archipel et quai des Cloches.':'Archipel · au large du Goulet.'):sea?'Archipel et passe à suivre.':'Archipel : le large et le chenal contournent le récif de part et d’autre.'):"Relief et repères découverts. La légende donne leurs noms.");
     svg.replaceChildren();legend.replaceChildren();
     const shores=atlas&&!excursion&&!sea?shoreRelays(s):null;

@@ -4,7 +4,8 @@ import {makeFerrureBatch,type FerrureVisualFoot} from './ferrures-visual.ts';
 import type {forgeSites} from './fours.ts';
 import {makeClochesRelief,makeClochesVisual} from './cloches-visual.ts';
 import type {presentationCloches} from './cloches-session.ts';
-import {aulnaieDigue,DIGUE_MANIVELLE,DIGUE_Z,VEILLEMER_PASSAGE,PONTON_AULNAIE} from './aulnaie.ts';
+import {DIGUE_MANIVELLE,VEILLEMER_PASSAGE} from './aulnaie.ts';
+import {makeGouletOuvrages} from './goulet-ouvrages-visual.ts';
 import {clochesVents,clochesDrift} from './cloches.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {makeCiteScene} from './cite-scene.ts';
@@ -974,6 +975,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let shoalScene:T.Group|undefined,seaScenery:T.Group|undefined,shoreFox:T.Mesh|undefined;
   let shoalDetail:'silhouette'|'visite'|null=null;
   let citeScene:ReturnType<typeof makeCiteScene>|undefined;
+  let gouletOuvrages:ReturnType<typeof makeGouletOuvrages>|undefined;
   let groundState:State|undefined;
   let cableRig:ReturnType<typeof makeCableRig>|undefined;
   let cableBasketAsset:Awaited<ReturnType<typeof makeCableBasket>>|undefined;
@@ -1059,7 +1061,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       for(const m of mats)m.dispose();
       shoalScene=undefined;
     }
-    citeScene=undefined;delete canvas.dataset.citeCaisson;shoalDetail=null;
+    citeScene=undefined;gouletOuvrages=undefined;delete canvas.dataset.citeCaisson;shoalDetail=null;
   }
   function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='secours';}}
   function seaMarks(s:State){
@@ -1142,10 +1144,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(detail==='visite'){
         const site=aiguillesService(s.seed);
         const v=VEILLEMER_PASSAGE;
-        const dock=new T.Mesh(new T.BoxGeometry(2.2,.19,PONTON_AULNAIE.berth.z-PONTON_AULNAIE.land.z),new T.MeshStandardMaterial({color:0xb18a54}));
-        dock.name='ponton-veillemer';dock.position.set(PONTON_AULNAIE.land.x,.64,(PONTON_AULNAIE.berth.z+PONTON_AULNAIE.land.z)/2);shoalScene.add(dock);
-        const claie=new T.Mesh(new T.BoxGeometry(v.width,.19,v.depth),new T.MeshStandardMaterial({color:0x9b814f}));
-        claie.name='claie-veillemer';claie.position.set(v.x,.835,v.z);shoalScene.add(claie);
+        gouletOuvrages=makeGouletOuvrages(s.seed);shoalScene.add(gouletOuvrages.group);
         const banc=new T.InstancedMesh(new T.IcosahedronGeometry(.28,0),new T.MeshStandardMaterial({color:0x76d0b1,emissive:0x1d665b}),9);
         banc.name='banc-veillemer';
         const fish=new T.Object3D();
@@ -1154,16 +1153,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
           fish.scale.set(1.45,.38,.72);fish.rotation.y=.3*(i%3);fish.updateMatrix();banc.setMatrixAt(i,fish.matrix);
         }
         shoalScene.add(banc);
-        const digue=new T.Mesh(new T.BoxGeometry(1,.24,2.8),new T.MeshStandardMaterial({color:0x71624f}));
-        digue.name='digue-mobile-aulnaie';shoalScene.add(digue);
         const poles=new T.InstancedMesh(new T.CylinderGeometry(.13,.25,1.3,5),new T.MeshStandardMaterial({color:0x57704b}),3);
         const pole=new T.Object3D();
         for(const [i,[px,pz]] of [[DIGUE_MANIVELLE.x,DIGUE_MANIVELLE.z],[-15,33],[15,35]].entries()){
           pole.position.set(px,1.17,pz);pole.updateMatrix();poles.setMatrixAt(i,pole.matrix);
         }
         shoalScene.add(poles);
-        const deck=new T.Mesh(new T.BoxGeometry(site.bridge.width,.21,site.bridge.depth),new T.MeshStandardMaterial({color:0x9a7046}));
-        deck.name='pont-service-aiguilles';deck.position.set(site.bridge.x,1.145,site.bridge.z);shoalScene.add(deck);
         const lever=new T.Mesh(new T.BoxGeometry(.4,1.4,.4),new T.MeshStandardMaterial({color:0xc38d49}));
         lever.position.set(site.lever.x,1.5,site.lever.z-1.0);shoalScene.add(lever);
         citeScene=makeCiteScene(s.seed);shoalScene.add(citeScene.root);
@@ -1173,19 +1168,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
       shoalScene.position.set(x,0,z);stage.add(shoalScene);shoalDetail=detail;
     }
-    const deck=shoalScene?.getObjectByName('pont-service-aiguilles');
-    if(deck)deck.visible=!!s.aiguillesServiceOpen;
-    const ponton=shoalScene?.getObjectByName('ponton-veillemer');
-    if(ponton)ponton.visible=!!s.veillemerPonton;
-    const claie=shoalScene?.getObjectByName('claie-veillemer');
-    if(claie){claie.visible=!s.veillemerPonton;claie.rotation.x=s.veillemerPassage?0:Math.PI/2;claie.position.y=s.veillemerPassage?.835:.4;}
+    gouletOuvrages?.sync(s,loadedParts?.lantern);
     const banc=shoalScene?.getObjectByName('banc-veillemer');
     if(banc)banc.visible=!s.veillemerPassage&&!s.veillemerPonton;
-    const digue=shoalScene?.getObjectByName('digue-mobile-aulnaie');
-    if(digue){
-      digue.visible=!!s.aulnaieDigue;
-      if(s.aulnaieDigue){const {from,to}=aulnaieDigue(s.aulnaieDigue);digue.scale.x=to-from;digue.position.set((from+to)/2,.81,DIGUE_Z);}
-    }
     const air=shoalScene?.getObjectByName('cloches-courants') as T.InstancedMesh|undefined;
     if(air){
       air.visible=!excursionDetail&&s.region==='shoal'&&Math.hypot(s.player.x-x+22,s.player.z-z+15)<29;
@@ -1200,7 +1185,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       });
       if(air.visible)air.instanceMatrix.needsUpdate=true;
     }
-    if(citeScene){const place=citeScene.sync(s);if(canvas.dataset.citeCaisson!==place)canvas.dataset.citeCaisson=place;}
+    if(citeScene){const place=citeScene.sync(s,loadedParts?.lantern);if(canvas.dataset.citeCaisson!==place)canvas.dataset.citeCaisson=place;}
     if(!seaScenery)seaMarks(s);
     if(detail==='visite')preloadPier();
     applyPier(s);

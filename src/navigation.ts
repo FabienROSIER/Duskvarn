@@ -25,6 +25,8 @@ export type NavigationMap = Readonly<{
   reef: Readonly<{ center: NavPoint; alongRadius: number; acrossRadius: number }>;
   routes: Readonly<Record<Passage, readonly NavPoint[]>>;
   bounds: Readonly<{ minX: number; maxX: number; minZ: number; maxZ: number }>;
+  /** Optional nonrectangular coastal extent; independent of physical land and reefs. */
+  allowsWater?: (point:NavPoint)=>boolean;
 }>;
 // L'unique liaison actuelle. Les bouées du générateur restent rangées du Rivage vers le Goulet.
 const RIVAGE_GOULET = {
@@ -208,7 +210,7 @@ export function reefBlocksDirectRoute(map: NavigationMap, from: NavPoint, to: Na
 
 function navigable(map: NavigationMap, ports: NavigationPorts, point: NavPoint): boolean {
   const { minX, maxX, minZ, maxZ } = map.bounds;
-  if (point.x < minX || point.x > maxX || point.z < minZ || point.z > maxZ || !finitePoint(point)) return false;
+  if (point.x < minX || point.x > maxX || point.z < minZ || point.z > maxZ || !finitePoint(point) || map.allowsWater&&!map.allowsWater(point)) return false;
   const p = reefCoordinates(map, point);
   return dot(p, p) >= 1 && wetAt(ports, point);
 }

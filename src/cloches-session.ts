@@ -3,7 +3,7 @@ export {manageClochesSession} from './fours.ts';
 import {chalkAvailable,learnChalk,readArpentage,type Arpentage} from './arpenteur.ts';
 import {clochesApproaches} from './cloches-approaches-trial.ts';
 import {decodeNavigation,launch,navigationPose,tryDock,landBlocksDirectRoute,reefBlocksDirectRoute,type Helm,type NavigationState,type NavPoint} from './navigation.ts';
-import {act,atSea,boatPose,futureCarnet,restore,serialize,step,stepOffshoreClock,stepSeaThermalVitals,applyLandThermalVitals,recoverDeathVitals,voyageStatus,worldHeight,gather,place,type Build,type State} from './world.ts';
+import {isCoastalCapability,act,atSea,boatPose,futureCarnet,restore,serialize,step,stepOffshoreClock,stepSeaThermalVitals,applyLandThermalVitals,recoverDeathVitals,voyageStatus,worldHeight,gather,place,type Build,type State} from './world.ts';
 
 type ClochesWind='east'|'west';
 type Excursion={nav:NavigationState;foot?:NavPoint;facing?:number;wind?:ClochesWind;rockPress?:number};
@@ -188,16 +188,16 @@ export function saveClochesSession(s:ClochesSession):string{
       x:e.nav.x,z:e.nav.z,heading:e.nav.heading,speed:e.nav.speed,
     }});
   return JSON.stringify({...old,version:s.ferrage?FERRAGE_SAVE_VERSION:s.arpentage?SURVEY_SAVE_VERSION:CLOCHES_SAVE_VERSION,
-    requires:[capability,...(s.arpentage?[surveyCapability]:[]),...(s.ferrage?[METAL_CAPABILITY]:[])],
+    requires:[capability,...(s.arpentage?[surveyCapability]:[]),...(s.ferrage?[METAL_CAPABILITY]:[]),...(old.requires??[])],
     cloches:{prior:old.version, ...(s.seen?{seen:true}:{}),...(excursion?{excursion}:{}),...(s.arpentage?{arpentage:s.arpentage}:{}),...(s.ferrage?{ferrage:s.ferrage}:{})}});
 }
 export function futureClochesSession(raw:string):boolean{
   try {
     const j=JSON.parse(raw);
-    if(j?.version===FERRAGE_SAVE_VERSION)return Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&token!==METAL_CAPABILITY);
+    if(j?.version===FERRAGE_SAVE_VERSION)return Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&token!==METAL_CAPABILITY&&!isCoastalCapability(token));
     return j?.version===CLOCHES_SAVE_VERSION
-      ?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability)
-      :j?.version===SURVEY_SAVE_VERSION?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability):futureCarnet(raw);
+      ?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&!isCoastalCapability(token))
+      :j?.version===SURVEY_SAVE_VERSION?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&!isCoastalCapability(token)):futureCarnet(raw);
   }catch{return false;}
 }
 const p=(v:unknown):v is NavPoint=>!!v&&typeof v==='object'&&'x'in v&&'z'in v&&Number.isFinite(v.x)&&Number.isFinite(v.z);
@@ -211,13 +211,14 @@ export function readClochesSession(raw:string):ClochesSession|null{
       if(cloches!==undefined)return null; // No incompatible private v6 prototype was released.
       const world=restore(raw);return world?{world}:null;
     }
-    const expected=[capability,...(survey?[surveyCapability]:[]),...(forge?[METAL_CAPABILITY]:[])];
+    const coastal=Array.isArray(requires)?requires.find(isCoastalCapability):undefined;
+    const expected=[capability,...(survey?[surveyCapability]:[]),...(forge?[METAL_CAPABILITY]:[]),...(coastal?[coastal]:[])];
     if(!Array.isArray(requires)||requires.length!==expected.length||expected.some((value,i)=>requires[i]!==value)||
       !cloches||typeof cloches!=='object'||![2,3,4,5,6].includes(cloches.prior)||
       (cloches.seen!==undefined&&cloches.seen!==true)||(!cloches.seen&&!cloches.excursion))return null;
-    if(cloches.prior!==6&&base.baseVersion!==undefined)return null;
+    if(cloches.prior!==6&&(base.baseVersion!==undefined||coastal))return null;
     base.version=cloches.prior;
-    const world=restore(JSON.stringify(base));
+    const world=restore(JSON.stringify({...base,...(coastal?{requires:[coastal]}:{})}));
     if(!world||!world.shoalVisited)return null;
     const s:ClochesSession={world,...(cloches.seen?{seen:true}:{})};
     if(survey){

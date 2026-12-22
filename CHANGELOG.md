@@ -2,6 +2,11 @@
 
 ## 0.1.106 · Arpenteurs et Fours des Cloches (candidat, non publié)
 
+- Retours joueur du 22/12 : surfaces de bois corrigées sans changer la marche, pontons actifs mieux repérés par une vraie lanterne, tours côtiers du Rivage et du Goulet ouverts. Indices locaux distinguant essai et fixation définitive et effet réel de la digue/claie. [Recette et limites](docs/RETOURS-FABIEN-22-12.md). 576 tests moteur, build ; 68 voisins puis 31 parcours de cumul verts, et 17 scénarios ciblés RC couverts (16/17 puis reprise 4/4 après espacement des gestes émulés, même produit). Navigation réelle et reprise validées ; validation GitHub à lancer sur l’arbre exact.
+
+> Candidate non publiée : aide locale des ouvrages du Goulet, revue des retours et validation cumulative en cours. L’anneau en cuivre près du treuil est maintenant identifiable sans indiquer la solution du caisson.
+
+- À quai en paysage court souris/clavier, les indications et le choix de la voile ne recouvrent plus Embarquer. [Recette](docs/QA-QUAI-PAYSAGE.md).
 - La proue du canot est repeinte en crème, sans modifier la géométrie Blender ni les commandes. Une vraie butée côtière maintenue invite à reculer puis longer le bord. [Recette](docs/QA-BUTEE-COTE.md).
 - Le carrelet cassé distingue le bloc de la réserve haute et le défilé bas vers la Cité, via une aide locale et un folio facultatif. Aucune découverte forcée. [Preuves](docs/QA-DEFILE-LIBRE.md).
 - Apprendre l'arpentage aux Cloches, tracer, réorienter ou effacer des repères physiques persistants et aligner un vrai ouvrage sur ces traits. Le coût et les appuis natifs sont conservés. [Preuves](docs/QA-ARPENTEUR.md).
@@ -11,7 +16,9 @@
 - La véritable rive du Goulet, son quai et ses lanternes sont visibles en mer à portée de caméra lors du retour des Cloches, sans changer navigation ou collision. [Recette](docs/QA-RIVE-CLOCHES.md).
 - L'inventaire affiché en excursion reflète désormais le vrai gain de bois au ramassage et sa dépense au four.
 
-**Validation locale :** 551 tests moteur, build et revue indépendante, recette ciblée des Fours, cap, côte, HUD (RED 2/2 puis GREEN 2/2). Le même testeur, après un essai préalable sans accostage, a retrouvé l'île en 2 min 55, fabriqué puis choisi de restaurer l'abri sans solution fournie (5 min 23 au total). Pas d'essai physique ni de durée de partie extrapolée. Recette cumulée et CI complète à suivre avant mise en ligne.
+- Retours du 22/12 : les notices de récolte/réussite sont plus longues (9 à 18 s) ; dernier historique relisible dans Pause. Sur la halle en portrait compact, la notice laisse le personnage et les vrais appuis visibles, sans changer sa durée. [Preuve](docs/QA-HALLE-NOTICE.md).
+
+**Validation du lot initial :** 551 tests moteur, build et revue indépendante, recette ciblée des Fours, cap, côte, HUD (RED 2/2 puis GREEN 2/2). Le même testeur, après un essai préalable sans accostage, a retrouvé l'île en 2 min 55, fabriqué puis choisi de restaurer l'abri sans solution fournie (5 min 23 au total). Pas d'essai physique ni de durée de partie extrapolée. Recette cumulée et CI complète à suivre avant mise en ligne.
 
 ## 0.1.105 · Routes libres de l’archipel (publié le 22 décembre 2026)
 

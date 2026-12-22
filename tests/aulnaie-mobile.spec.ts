@@ -26,7 +26,7 @@ test('libérer Veillemer puis reprendre sur la claie couchée',async({page,conte
  await page.goto('/');
  const tap=async(sel:string)=>{const a=(await page.locator(sel).boundingBox())!;expect(a).not.toBeNull();await page.touchscreen.tap(a.x+a.width/2,a.y+a.height/2);};
  await tap('#continue');await page.clock.runFor(250);
- await expect(page.locator('#gather')).toHaveAccessibleName('Libérer le banc de Veillemer en abaissant la claie');
+ await expect(page.locator('#gather')).toHaveAccessibleName('Baisser la claie en passerelle');
  await tap('#gather');await expect(page.locator('#notice')).toContainText('passage sec');
  const input=await context.newCDPSession(page);
  const joy=(await page.locator('#joystick').boundingBox())!,cx=joy.x+joy.width/2,cz=joy.y+joy.height/2,r=Math.min(joy.width,joy.height)*.34;
