@@ -1,0 +1,5 @@
+CiteCaisson: 2304 vertices UV / 1128 tris / bounds (-3.885, -0.42, -1.21)..(3.885, 0.415, 1.21); one primitive
+CiteAnneauAppui: 864 vertices UV / 428 tris / bounds (-0.53, -0.86, -0.205)..(0.53, 0.53, 0.205); one primitive
+CiteMuretAppui: 168 vertices UV / 80 tris / bounds (-0.52, 0, -0.23)..(0.52, 0.895, 0.23); one primitive
+CiteTreuilAppui: 660 vertices UV / 344 tris / bounds (-0.43, 0, -0.345)..(0.43, 0.79, 0.345); one primitive
+TOTAL 1980 triangles; 1 material, 1 JPEG; bytes 158204 sha256 5059f53648c71169d5c3f9ed40a20f27ca67da5cb810a6fe6f7e636275544b1c
