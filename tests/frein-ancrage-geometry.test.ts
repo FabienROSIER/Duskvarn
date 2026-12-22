@@ -61,3 +61,36 @@ test('griffe effective près de deux vrais rochers : aucun anti-collision, dég�
   assert.equal(a.blocked,true);assert.equal(b.blocked,true);assert.equal(a.impact,25);assert.equal(b.impact,a.impact);assert.deepEqual(a.pose,b.pose);
  }
 });
+test('seul le contact effectivement appliqué est renvoyé pour le rendu, pas l’entrée brute',async()=>{
+ const {anchorContact}=await api(),f=massifIsland(317,initialMassifProfile(317)),p={...f.at(14,-100),heading:Math.PI,speed:1.5};
+ const r=stepSled(f,p,dt,{...idle,anchor:true},'fer');
+ assert.ok(r.anchor?.engaged);assert.deepEqual(r.anchor?.contacts,anchorContact(f,p,p.heading,'fer').contacts);
+ assert.equal(stepSled(f,p,dt,idle,'fer').anchor,undefined);
+ const bad={...f.at(-61,50),heading:Math.PI*4/3,speed:1.5};
+ assert.equal(stepSled(f,bad,dt,{...idle,anchor:true},'fer').anchor,undefined);
+});
+test('même pente/même vitesse, fer accélère seulement le freinage autorisé, bois reste solution viable',async()=>{
+ const {anchorContact}=await api();
+ for(const [seed,x,z,h] of [[42,26,-84,Math.PI*5/6],[317,14,-100,Math.PI]]){
+  const f=massifIsland(seed,initialMassifProfile(seed)),p={...f.at(x,z),heading:h,speed:1.5};
+  function stopped(method:'bois'|'fer'){let q=p,n=0;while(q.speed>.01&&n<240){const r=stepSled(f,q,dt,{...idle,anchor:true},method);assert.equal(r.blocked,false);q=r.pose;n++;}return {n,d:Math.hypot(q.x-p.x,q.z-p.z)};}
+  assert.ok(anchorContact(f,p,h,'bois').engaged&&anchorContact(f,p,h,'fer').engaged);
+  const wood=stopped('bois'),iron=stopped('fer');assert.ok(wood.n>iron.n&&wood.d>iron.d&&iron.d>.4);
+ }
+});
+test('course réelle dépassée malgré neige/support et plancher bois alpin sans neige, pas de traction fictive',async()=>{
+ const {anchorContact}=await api();
+ for(const [seed,x,z] of [[42,-87,-15],[317,-88,-3]]){
+  const f=massifIsland(seed,initialMassifProfile(seed)),p={...f.at(x,z),heading:Math.PI*1.5,speed:.6};
+  assert.ok(sledSupported(f,p,p.heading));const c=anchorContact(f,p,p.heading,'bois');assert.equal(c.reason,'course');assert.equal(c.extraMu,0);
+  assert.ok(c.contacts.every(v=>v.supported&&v.snow)&&c.contacts.some(v=>Math.abs(v.delta)>.14));
+  assert.deepEqual(stepSled(f,p,dt,{...idle,anchor:true},'bois'),stepSled(f,p,dt,idle));
+ }
+ const {previewAssise,withAssises}=await import('../src/assises-pente.ts');
+ const f=massifIsland(317,'bifurque'),point=f.at(-60,-84),a=Math.PI/4;
+ const q={x:point.x-1.1*Math.cos(a),z:point.z+1.1*Math.sin(a)},r=previewAssise(f,[],{...q,a,kind:'bois',entry:'north'});assert.ok(r.ok);
+ const deck=withAssises(f,[r.assise]),heading=a+Math.PI/2,p={x:q.x+.16*Math.sin(heading),z:q.z+.16*Math.cos(heading),heading,speed:1.5};
+ assert.ok(deck.deckAt?.(p)&&sledSupported(deck,p,heading));
+ assert.equal(anchorContact(deck,p,heading,'fer').reason,'neige');
+ assert.deepEqual(stepSled(deck,p,dt,{...idle,anchor:true},'fer'),stepSled(deck,p,dt,idle));
+});

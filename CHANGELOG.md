@@ -2,6 +2,10 @@
 
 ## 0.1.107 · clarifications Cité (candidat privé, non publié)
 
+**Laboratoire frein d’ancrage du Massif (non publié, GO contrôle créatif)**
+
+- Deux méthodes optionnelles, contact neige réellement calculé, masse relative et freinage progressif, aucun nerf ni collision changée ; vraie réservation/stocks de ferrure et retrait/restitution, deux voyages et réutilisation sur une autre pente, garde LAB104. [Preuves et limites](experiments/massif-frein-ancrage/VERDICT.md). La marche et la pente douce dominent l'objectif isolé ; pas de durée de vie démontrée. DA/UX séparées, pas de publication.
+
 **Laboratoire ancien chantier du Massif (non publié, GO moteur créatif)**
 
 - Un vrai ancien établi porté sur une bande de plancher subsistante, réparer seulement les 3 bois manquants, pas d’ancienne matière gratuite ni verrou de technique. Deux profils réellement rejoués, deux sorties, deuxième recette payée et protection LAB103, épreuve meilleur replat et établi du Rivage. [Preuves et limites](experiments/massif-ancien-chantier/VERDICT.md). Pas de revendication d’optimisation ou durée de vie ; intégration/DA/tests neutres à effectuer.

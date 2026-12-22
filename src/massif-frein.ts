@@ -1,6 +1,6 @@
 /** Native lab equipment. The finite forged pair is removed from available stock
  * while mounted; a protected outer codec projects the historical inner ledger. */
-import {ANCHOR_PROPERTIES,type AnchorMethod} from './massif-frein-geometry.ts';
+import {ANCHOR_PROPERTIES,type AnchorMethod,type AnchorContact} from './massif-frein-geometry.ts';
 import {massifActiveSite,type MassifSession} from './massif.ts';
 import {massifFoundationSite,benchGeometry} from './massif-assises.ts';
 import {atelierAncienAccessible} from './ancien-chantier.ts';
@@ -9,6 +9,13 @@ import {ferrureStock,forgeLearned,FOURS_RAW_COUNT} from './fours.ts';
 import {saveClochesSession} from './cloches-session.ts';
 export const ANCHOR_CAPABILITY='massif-snow-anchor.lab1';
 export type AnchorEquipment={method:AnchorMethod};
+// Actual last simulated contact, never encoded and never inferred from button state.
+const appliedAnchor=new WeakMap<MassifSession,AnchorContact>();
+export function clearAnchorVisual(s:MassifSession){appliedAnchor.delete(s);}
+export function reflectAnchorStep(s:MassifSession,contact?:AnchorContact){
+ if(s.anchor&&s.sled?.mode==='riding'&&contact?.engaged)appliedAnchor.set(s,contact);else clearAnchorVisual(s);
+}
+export function massifAnchorVisual(s:MassifSession){return s.anchor?{method:s.anchor.method,contact:s.sled?.mode==='riding'?appliedAnchor.get(s)??null:null}:null;}
 const no=(why:string)=>({ok:false as const,why}),ok=(why:string)=>({ok:true as const,why});
 export function anchorCost(method:AnchorMethod){
  return method==='bois'?{planche:1,corde:1,pierre:1,ferrure:0}:{planche:0,corde:1,pierre:0,ferrure:1};
@@ -51,7 +58,7 @@ export function installAnchor(s:MassifSession,method:AnchorMethod){
  w.atelier={...a,planche:a.planche-p.planche,corde:a.corde-p.corde};
  w.bag.pierre-=p.pierre;
  if(p.ferrure)s.core.ferrage!.kits--;
- s.anchor={method};return ok('Griffe de neige montée · déploie-la avec le frein.');
+ s.anchor={method};clearAnchorVisual(s);return ok('Griffe de neige montée · déploie-la avec le frein.');
 }
 export function previewRemoveAnchor(s:MassifSession){
  if(!s.anchor)return no('Aucune griffe montée.');
@@ -67,7 +74,7 @@ export function removeAnchor(s:MassifSession){
  w.atelier={...a,planche:a.planche+p.planche,corde:a.corde+p.corde};
  w.bag.pierre+=p.pierre;
  if(p.ferrure)s.core.ferrage!.kits++;
- delete s.anchor;return ok('Composants de griffe rendus.');
+ delete s.anchor;clearAnchorVisual(s);return ok('Composants de griffe rendus.');
 }
 /** The inner historical ledger is encoded canonically in a copy; this copy is
  * never available as an independent export from this lab. The outer capability

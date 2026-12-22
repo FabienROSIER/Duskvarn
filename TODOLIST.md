@@ -3,6 +3,8 @@
 Base publique vérifiée : 0.1.106 (`7e1c24de`, 22/12 ; 576 tests moteur, 442 parcours Chromium en production et 58 fichiers publics attestés). La 0.1.105 (`c65e1060`) a précédé ce lot. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
 ## Capacité constructive Massif (laboratoire)
+- [x] Griffe de neige optionnelle bois ou ferrure réemployée, vrai contact et arrêt progressif, aucune protection collision, trajets/retour/reprise et LAB104. [Verdict](experiments/massif-frein-ancrage/VERDICT.md). GO contrôle créatif uniquement ; meilleur trajet doux ou marche restent viables.
+- [ ] Planche originale, Blender et vraie indication du contact appliqué ; UX non scriptée et point de repère du couloir à tester avec joueur neutre.
 - [x] Ancien chantier à appuis réels, plancher partiel et atelier, réparation/remploi 3 bois, vrai usage et seconde sortie, comparateurs et LAB103. [Verdict](experiments/massif-ancien-chantier/VERDICT.md). GO lieu créatif seulement.
 - [ ] Planche originale puis Blender, mise en scène/UX en place, compatibilité/migration vraies et tests neutres sans guidage ; ne pas verrouiller la technique commune.
 - [x] Vraies assises costées, deux méthodes communes, accès, atelier/foyer/pic, seconde visite, protection LAB102, comparaison zone naturelle, démontage. [Preuves](experiments/assises-pente/VERDICT.md). GO moteur créatif, pas d’optimisation/longévité isolée démontrée.
