@@ -76,3 +76,14 @@ export function createMoulinActivation(){
    finally{pending=false;}
  }};
 }
+/** Ticket tied to both request order and the actual dialog/session. */
+export function createMoulinResumeGate(){
+ let epoch=0;
+ return {
+  issue(isCurrent:()=>boolean){
+   const issued=++epoch;
+   return ()=>epoch===issued&&isCurrent();
+  },
+  invalidate(){epoch++;}
+ };
+}

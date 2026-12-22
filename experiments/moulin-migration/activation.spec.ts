@@ -100,3 +100,67 @@ test('844 tactile : abort IDB réel et onglet obsolète n’effacent ni secours 
  expect(await oldBytes(p)).toEqual([...orig,legacy,legacy+'\n']);
  }finally{await ctx.close();}
 });
+
+test('une lecture tardive du dérivé ne rouvre pas une partie après fermeture et reprise de l’original',async({browser})=>{
+ const ctx=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'});try{
+ const p=await ctx.newPage();await seed(p);
+ await p.addInitScript(()=>{
+  const get=IDBObjectStore.prototype.get,descriptor=Object.getOwnPropertyDescriptor(IDBRequest.prototype,'onsuccess')!;
+  const w=window as Window&{holdDerivedGet?:boolean;releaseDerivedGet?:()=>void};
+  IDBObjectStore.prototype.get=function(key:IDBValidKey|IDBKeyRange){
+   const req=get.call(this,key);
+   if(this.name==='carnets'&&w.holdDerivedGet){
+    w.holdDerivedGet=false;
+    Object.defineProperty(req,'onsuccess',{configurable:true,set(listener:(ev:Event)=>void){
+     descriptor.set!.call(req,(ev:Event)=>{w.releaseDerivedGet=()=>listener.call(req,ev);});
+    }});
+   }
+   return req;
+  };
+ });
+ await prepare(p);await hit(p,'[data-moulin=install]');await expect(p.locator('#workshop')).toBeHidden();
+ await hit(p,'#pause');await hit(p,'#return-title');await openMenu(p);
+ await p.evaluate(()=>{(window as Window&{holdDerivedGet?:boolean}).holdDerivedGet=true;});
+ await hit(p,'#moulin-derives button:text-is("Reprendre la copie")');
+ await expect.poll(()=>p.evaluate(()=>!!(window as Window&{releaseDerivedGet?:()=>void}).releaseDerivedGet)).toBe(true);
+ await hit(p,'#close-carnets');await hit(p,'#continue');
+ await p.evaluate(()=>{(window as Window&{releaseDerivedGet?:()=>void}).releaseDerivedGet?.();});
+ await waitInPlace(p,900);
+ await expect(p.locator('#scene')).not.toHaveAttribute('data-moulin-modele','blender');
+ await hit(p,'#pause');await expect(p.locator('#slot-choice')).toBeVisible();
+ }finally{await ctx.close();}
+});
+
+test('si un autre onglet change l’original après le préflight, le commit garde la copie mais ne bascule pas',async({browser})=>{
+ const ctx=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});try{
+ const p=await ctx.newPage();await seed(p);
+ await p.addInitScript(dbName=>{
+  const txNative=IDBDatabase.prototype.transaction,descriptor=Object.getOwnPropertyDescriptor(IDBTransaction.prototype,'oncomplete')!;
+  const w=window as Window&{holdDerivedCommit?:boolean;releaseDerivedCommit?:()=>void};
+  IDBDatabase.prototype.transaction=function(...args:Parameters<IDBDatabase['transaction']>){
+   const tx=txNative.apply(this,args);
+   if(this.name===dbName&&args[1]==='readwrite'&&w.holdDerivedCommit){
+    w.holdDerivedCommit=false;
+    Object.defineProperty(tx,'oncomplete',{configurable:true,set(listener:(ev:Event)=>void){
+     descriptor.set!.call(tx,(ev:Event)=>{w.releaseDerivedCommit=()=>listener.call(tx,ev);});
+    }});
+   }
+   return tx;
+  };
+ },MOULIN_MIGRATION_DB);
+ await prepare(p);
+ await p.evaluate(()=>{(window as Window&{holdDerivedCommit?:boolean}).holdDerivedCommit=true;});
+ await hit(p,'[data-moulin=install]');
+ await expect.poll(()=>p.evaluate(()=>!!(window as Window&{releaseDerivedCommit?:()=>void}).releaseDerivedCommit)).toBe(true);
+ const other=await ctx.newPage();await other.goto('/');
+ const edited=orig[0]+' ';
+ await other.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key:LAB,raw:edited});
+ await p.evaluate(()=>{(window as Window&{releaseDerivedCommit?:()=>void}).releaseDerivedCommit?.();});
+ await expect(p.locator('#book-note')).toContainText('Copie v10 créée depuis l’instant confirmé');
+ await expect(p.locator('#book-note')).toContainText('L’original a changé pendant l’attente');
+ await expect(p.locator('#workshop')).toBeVisible();
+ expect(await oldBytes(p)).toEqual([edited,orig[1],legacy,legacy+'\n']);
+ expect(await rows(p)).toHaveLength(1);
+ expect(JSON.parse((await rows(p))[0].primary).version).toBe(10);
+ }finally{await ctx.close();}
+});

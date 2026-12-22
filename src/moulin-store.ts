@@ -2,7 +2,10 @@ import {inspectStableMoulin} from './moulin-migration.ts';
 
 export const MOULIN_MIGRATION_DB='duskvarn-lab-migration-stable-v10';
 const STORE='carnets',MAX_DERIVES=3;
-export type MoulinRecord={id:string;origin?:string;revision:number;primary:string;backup:string};
+type MoulinSeal={revision:number;parent:string|null;digest:string};
+export type MoulinRecord={id:string;origin?:string;revision:number;primary:string;backup:string;schema?:1;
+ primarySeal?:MoulinSeal;backupSeal?:MoulinSeal};
+type SealedMoulinRecord=MoulinRecord&{schema:1;primarySeal:MoulinSeal;backupSeal:MoulinSeal};
 export type MoulinAtomicView={
  get:(id:string)=>Promise<MoulinRecord|undefined>;all:()=>Promise<MoulinRecord[]>;
  insert:(row:MoulinRecord)=>Promise<void>;put:(row:MoulinRecord)=>Promise<void>;remove:(id:string)=>Promise<void>;
@@ -10,6 +13,11 @@ export type MoulinAtomicView={
 export type MoulinAtomicDriver={run<T>(write:boolean,fn:(v:MoulinAtomicView)=>Promise<T>):Promise<T>};
 
 const validId=(id:unknown):id is string=>typeof id==='string'&&/^[a-z0-9-]{1,72}$/.test(id);
+const validRevision=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=1;
+const validDigest=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
+const sealShape=(s?:MoulinSeal):s is MoulinSeal=>!!s&&Object.keys(s).length===3&&
+ validRevision(s.revision)&&validDigest(s.digest)&&(s.revision===1?s.parent===null:validDigest(s.parent));
+const rowKeys=['schema','id','origin','revision','primary','backup','primarySeal','backupSeal'];
 function stable(raw:string){
  const inspected=inspectStableMoulin(raw);
  if(inspected.kind!=='stable')throw Error('Carnet moulin stable requis.');
@@ -20,10 +28,42 @@ function forward(old:ReturnType<typeof stable>,next:ReturnType<typeof stable>){
  return a.world.seed===b.world.seed&&a.world.t<=b.world.t&&
   (!a.seen||!!b.seen)&&(!a.ferrage||!!b.ferrage)&&(!a.arpentage||!!b.arpentage);
 }
-export function readStableCopies(row:MoulinRecord){
+const encoder=new TextEncoder();
+// Unkeyed integrity / binding to this ID and parent, not a signature against hostile storage writers.
+async function seal(id:string,origin:string|undefined,revision:number,parent:string|null,bytes:string):Promise<MoulinSeal>{
+ const buffer=await crypto.subtle.digest('SHA-256',encoder.encode(
+  JSON.stringify(['duskvarn-moulin-pair-v1',id,origin??null,revision,parent,bytes])));
+ const digest=Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,'0')).join('');
+ return {revision,parent,digest};
+}
+const sameSeal=(a?:MoulinSeal,b?:MoulinSeal)=>a?.digest===b?.digest&&a?.revision===b?.revision&&a?.parent===b?.parent;
+// Compare full observed contents, not revision alone (including newly injected metadata).
+function exactObserved(a:unknown,b:unknown,depth=4):boolean{
+ if(Object.is(a,b))return true;
+ if(!depth||!a||!b||typeof a!=='object'||typeof b!=='object'||Object.getPrototypeOf(a)!==Object.getPrototypeOf(b))return false;
+ const ak=Object.keys(a),bk=Object.keys(b);
+ return ak.length===bk.length&&ak.every(k=>Object.hasOwn(b,k)&&exactObserved(
+  (a as Record<string,unknown>)[k],(b as Record<string,unknown>)[k],depth-1));
+}
+const sameRecord=(a:MoulinRecord,b:MoulinRecord)=>exactObserved(a,b);
+
+export async function readStableCopies(row:MoulinRecord){
  try{
+  if(!row||row.schema!==1||!Object.keys(row).every(k=>rowKeys.includes(k))||!validId(row.id)||
+    row.origin!==undefined&&!validId(row.origin)||!validRevision(row.revision)||
+    !sealShape(row.primarySeal)||!sealShape(row.backupSeal))return {kind:'preserve' as const};
+  const {primarySeal:p,backupSeal:b,revision:r}=row;
+  const genesis=r===1;
+  if(p.revision!==r||b.revision!==(genesis?1:r-1)||
+    (genesis?row.primary!==row.backup||!sameSeal(p,b):p.parent!==b.digest))return {kind:'preserve' as const};
   const primary=stable(row.primary),backup=stable(row.backup);
-  return forward(backup,primary)?{kind:'stable' as const,session:primary}:{kind:'preserve' as const};
+  if(!forward(backup,primary))return {kind:'preserve' as const};
+  const [expectedP,expectedB]=await Promise.all([
+   seal(row.id,row.origin,p.revision,p.parent,row.primary),
+   seal(row.id,row.origin,b.revision,b.parent,row.backup)
+  ]);
+  if(!sameSeal(p,expectedP)||!sameSeal(b,expectedB))return {kind:'preserve' as const};
+  return {kind:'stable' as const,session:primary,sealed:row as SealedMoulinRecord};
  }catch{return {kind:'preserve' as const};}
 }
 export function makeStableMoulinRepository(driver:MoulinAtomicDriver){
@@ -33,33 +73,44 @@ export function makeStableMoulinRepository(driver:MoulinAtomicDriver){
   async create(id:string,raw:string,origin?:string){
    if(!validId(id)||origin!==undefined&&!validId(origin))throw Error('Identifiant de carnet invalide.');
    stable(raw);
+   const sealed=await seal(id,origin,1,null,raw); // Never await crypto in a live IndexedDB transaction.
    return driver.run(true,async v=>{
     const rows=await v.all();
     if(rows.length>=MAX_DERIVES)throw Error('Aucun emplacement de copie libre.');
     if(rows.some(row=>row.id===id||origin!==undefined&&row.origin===origin))
      throw Error('Une copie de ce carnet existe déjà.');
-    const row:MoulinRecord={id,...origin!==undefined?{origin}:{},primary:raw,backup:raw,revision:1};
+    const row:SealedMoulinRecord={id,...origin!==undefined?{origin}:{},schema:1,primary:raw,
+     backup:raw,revision:1,primarySeal:sealed,backupSeal:sealed};
     await v.insert(row);return row;
    });
   },
   async save(id:string,expected:number,raw:string){
+   if(!validId(id)||!validRevision(expected)||expected>=Number.MAX_SAFE_INTEGER)
+    throw Error('Révision de copie invalide.');
    const next=stable(raw);
+   const observed=await driver.run(false,v=>v.get(id));
+   if(!observed||observed.id!==id||observed.revision!==expected)throw Error('Carnet changé dans un autre onglet.');
+   const old=await readStableCopies(observed);
+   if(old.kind!=='stable'||!forward(old.session,next))throw Error('Copies incompatibles : préserve-les avant de reprendre.');
+   const unchanged=observed.primary===raw;
+   const candidate:SealedMoulinRecord=unchanged?old.sealed:{
+    ...old.sealed,primary:raw,backup:observed.primary,revision:expected+1,
+    primarySeal:await seal(id,observed.origin,expected+1,old.sealed.primarySeal.digest,raw),
+    backupSeal:old.sealed.primarySeal
+   };
    return driver.run(true,async v=>{
-    const row=await v.get(id);
-    if(!row||row.revision!==expected||!Number.isSafeInteger(row.revision)||row.revision>=Number.MAX_SAFE_INTEGER)
-     throw Error('Carnet changé dans un autre onglet.');
-    const old=readStableCopies(row);
-    if(old.kind!=='stable'||!forward(old.session,next))throw Error('Copies incompatibles : préserve-les avant de reprendre.');
-    if(row.primary===raw)return row;
-    const updated={...row,primary:raw,backup:row.primary,revision:row.revision+1};
-    await v.put(updated);return updated;
+    const current=await v.get(id);
+    if(!current||!sameRecord(observed,current))throw Error('Carnet changé dans un autre onglet.');
+    if(!unchanged)await v.put(candidate);
+    return candidate;
    });
   },
-  async remove(id:string,expected:number){
+  async remove(observed:MoulinRecord){
+   if(!validId(observed.id))throw Error('Identifiant de carnet invalide.');
    return driver.run(true,async v=>{
-    const row=await v.get(id);
-    if(!row||row.revision!==expected)throw Error('Carnet changé avant la suppression.');
-    await v.remove(id);
+    const row=await v.get(observed.id);
+    if(!row||!sameRecord(observed,row))throw Error('Carnet changé avant la suppression.');
+    await v.remove(observed.id);
    });
   }
  };

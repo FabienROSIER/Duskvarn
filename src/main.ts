@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
 import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
-import {createMoulinActivation,inspectStableMoulin,saveStableMoulin,STABLE_MOULIN_BYTES} from './moulin-migration.ts';
+import {createMoulinActivation,createMoulinResumeGate,inspectStableMoulin,saveStableMoulin,STABLE_MOULIN_BYTES} from './moulin-migration.ts';
 import {createMoulinIndexedDriver,makeStableMoulinRepository,makeMoulinSaveQueue,readStableCopies,type MoulinRecord} from './moulin-store.ts';
 import {drawMoulinCard,rackRecipeAction} from './lab-moulin-panel.ts';
 import {isMoulinLab,moulinSlot,readMoulinCopy,inspectMoulinInstall} from './lab-moulin-app.ts';
@@ -51,7 +51,7 @@ if(migration){
 }
 const keyOf=migration?(id:string)=>'duskvarn-lab-migration-v9-'+id:lab?moulinSlot:saveKey;
 const stableRepo=migration?makeStableMoulinRepository(createMoulinIndexedDriver()):null;
-const activation=createMoulinActivation();
+const activation=createMoulinActivation(),moulinResume=createMoulinResumeGate();
 let migrationPending=false,leavingDerived=false,stableQueue:ReturnType<typeof makeMoulinSaveQueue>|null=null;
 let baseline:{canonical:string;raw:string}|null=null;
 const canvas=$<HTMLCanvasElement>('scene');
@@ -286,7 +286,7 @@ function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.tran
 function lockControls(){combatImpact.clear();stopOrbit();stopBuildTap();stopMovement();tick=0;lag=0;previousMotion=undefined;}
 let followingColdHalt=false;
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot,qualifiedLab?:MoulinSession|null,derived?:MoulinRecord){
-  trackSlot(bytes,canRotate);
+  moulinResume.invalidate();trackSlot(bytes,canRotate);
   recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
   watching=null;routeExpanded=false;followingColdHalt=false;
   s=w;session=qualified??clochesSession(w);moulin=qualifiedLab??moulinSession(session);lastFerrureKey="";started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
@@ -354,48 +354,56 @@ function showSave(){
   intro.classList.toggle('has-carnets',ids.some(occupied));
   if(best){slot=best;slots.value=best;}
 }
-function beginDerived(row:MoulinRecord){
-  const read=readStableCopies(row);
-  if(read.kind!=='stable')return false;
+async function beginDerived(row:MoulinRecord,stillValid:()=>boolean){
+  if(!stillValid())return false;
+  const read=await readStableCopies(row);
+  if(read.kind!=='stable'||!stillValid())return false;
   const m=read.session;
   sounds.unlock();
   begin(m.cloches.world,emptySlot(),m.cloches,validSnapshot,m,row);
   return true;
 }
-let derivedMenuEpoch=0;
+const carnetDialog=$<HTMLDialogElement>('carnets');
+carnetDialog.addEventListener('close',()=>moulinResume.invalidate());
 async function refreshDerived(){
-  if(!stableRepo)return;
-  const region=$('moulin-derives'),stamp=++derivedMenuEpoch;
+  if(!stableRepo||!carnetDialog.open||started)return;
+  const region=$('moulin-derives'),base=session;
+  const current=moulinResume.issue(()=>carnetDialog.open&&!started&&session===base);
   region.hidden=false;region.textContent='Recherche des copies v10…';
   let rows:MoulinRecord[];
   try{rows=await stableRepo.list();}catch{
-    if(stamp===derivedMenuEpoch)region.textContent='Copies v10 indisponibles. Tes originaux restent accessibles séparément.';
+    if(current())region.textContent='Copies v10 indisponibles. Tes originaux restent accessibles séparément.';
     return;
   }
-  if(stamp!==derivedMenuEpoch)return;
+  if(!current())return;
+  const checked=await Promise.all(rows.map(row=>readStableCopies(row)));
+  if(!current())return;
   const title=document.createElement('h3');title.textContent='Copies v10 · originaux séparés';region.replaceChildren(title);
   if(!rows.length){region.append('Aucune copie montée ou importée.');return;}
-  for(const row of rows){
+  for(const [i,row] of rows.entries()){
     const block=document.createElement('section'),label=document.createElement('strong');
     block.dataset.moulinDerived=row.id;block.append(label);region.append(block);
-    const read=readStableCopies(row);
+    const read=checked[i];
     label.textContent=read.kind==='stable'?'Copie moulin v10 · Graine '+read.session.cloches.world.seed+
-      (row.origin?' · original '+row.origin+' conservé séparément':' · import'):'Copies à préserver · format futur ou incohérent';
+      (row.origin?' · original '+row.origin+' conservé séparément':' · import'):'Copies à préserver · lignée non vérifiable ou format inconnu';
     const button=(name:string,act:()=>void)=>{
       const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=act;block.append(b);return b;
     };
     if(read.kind==='stable')button('Reprendre la copie',async()=>{
+      if(!carnetDialog.open||started||session!==base)return;
+      const still=moulinResume.issue(()=>carnetDialog.open&&!started&&session===base);
       try{
         const latest=await stableRepo.get(row.id);
-        if(!latest||!beginDerived(latest)){void refreshDerived();return;}
-        $<HTMLDialogElement>('carnets').close();feedback('Copie v10 reprise. Ton original n’est pas chargé.');
-      }catch{feedback('Impossible de reprendre cette copie.',false);}
+        if(!still())return;
+        if(!latest||!await beginDerived(latest,still)){if(still())void refreshDerived();return;}
+        carnetDialog.close();feedback('Copie v10 reprise. Ton original n’est pas chargé.');
+      }catch{if(still())feedback('Impossible de reprendre cette copie.',false);}
     });
     button('Exporter principal',()=>download(row.primary,'duskvarn-moulin-principal-'+row.id));
     button('Exporter secours',()=>download(row.backup,'duskvarn-moulin-secours-'+row.id));
     const erase=button('Supprimer la copie',async()=>{
       if(!erase.dataset.confirm){erase.dataset.confirm='yes';erase.textContent='Confirmer · supprimer la copie et son secours';return;}
-      try{await stableRepo.remove(row.id,row.revision);void refreshDerived();}
+      try{await stableRepo.remove(row);void refreshDerived();}
       catch{feedback('Copie changée, aucune suppression effectuée.',false);void refreshDerived();}
     });
   }
@@ -415,7 +423,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
       if(!stillOpen())return null;
       try{
         const row=await stableRepo.create(crypto.randomUUID(),source);
-        if(reprise&&stillOpen())beginDerived(row);else void refreshDerived();
+        if(reprise&&stillOpen())await beginDerived(row,stillOpen);else void refreshDerived();
         return {id:'moulin v10'};
       }catch{return {error:'La copie v10 n’a pas été importée. Vérifie la place et le stockage.'};}
     }
@@ -1142,10 +1150,22 @@ async function activateDerived(sawId:string,crateId:string){
     if(original!==writer||source!==session||slot!==sourceSlot||original.changed(localStorage))throw Error('Original changé.');
     return stableRepo.create(crypto.randomUUID(),raw,sourceSlot);
   });
+  if(!made.ok){migrationPending=false;book.inert=false;feedback(made.why,false);drawBook();$('book-note').textContent=made.why;return;}
+  const unchanged=()=>{
+    try{return book.open&&started&&writer===original&&session===source&&slot===sourceSlot&&!original.changed(localStorage);}
+    catch{return false;}
+  };
+  const joined=await beginDerived(made.saved,unchanged);
   migrationPending=false;book.inert=false;
-  if(!made.ok){feedback(made.why,false);drawBook();$('book-note').textContent=made.why;return;}
-  book.close();
-  if(beginDerived(made.saved))feedback('Moulin monté dans la copie v10. Carnet original et secours conservés.');
+  if(joined){
+    book.close();
+    feedback('Moulin monté dans la copie v10. Carnet original et secours conservés.');
+  }else{
+    noteConflict();
+    const text='Copie v10 créée depuis l’instant confirmé. L’original a changé pendant l’attente ou n’est plus ouvert ; aucun original écrasé. Exporte ta session si besoin, puis recharge et ouvre Mes sauvegardes.';
+    feedback(text,false);
+    if(book.open){drawBook();$('book-note').textContent=text;}
+  }
 }
 book.addEventListener('cancel',e=>{if(migrationPending)e.preventDefault();});
 function drawCamp(list:HTMLElement,focus?:CampFocus){
