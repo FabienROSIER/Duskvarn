@@ -1,5 +1,6 @@
 import {expect,test,type Page} from '@playwright/test';
-import {newWorld,serialize,canPlace,type State} from '../src/world.ts';
+import {newWorld,serialize,canPlace,restore,type State} from '../src/world.ts';
+import {installArrivalClock,pauseArrivalClock,stationWinchArrival} from './stationary-arrival.ts';
 const key='duskvarn-v1-1';
 const read=(page:Page)=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)??'null'),key);
 async function fixture(page:Page,s:State){await page.addInitScript(({k,raw})=>{if(!localStorage.getItem(k))localStorage.setItem(k,raw);},{k:key,raw:serialize(s)});}
@@ -62,13 +63,18 @@ test('tactile paysage : la caisse arrive réellement et se collecte une fois',as
   const ctx=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
   const page=await ctx.newPage(), e=errors(page),s=ready(newWorld(42));
   s.player={...s.player,...s.rack};s.t=598;
+  await installArrivalClock(page);
   await fixture(page,s);await resume(page);
   await page.locator('#gather').tap();await expect(page.locator('#choice-panel')).toBeVisible();
+  await pauseArrivalClock(page);
   await page.locator('[data-choice="treuil"]').tap();await expect(page.locator('#choice-panel')).toBeHidden();
   let w=await read(page);expect(w.cargo).toBe('enRoute');expect(w.bag.bois).toBe(14);
-  await expect(page.locator('#hint')).toContainText('Ouvrir la caisse',{timeout:45000});
-  await page.locator('#gather').tap();w=await read(page);expect(w.cargo).toBe('pris');expect(w.bag.bois).toBe(19);
-  await page.locator('#gather').tap();expect((await read(page)).cargo).toBe('pris');
+  const launched=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+  const arrived=await stationWinchArrival(page,launched);
+  await info.attach('temps-treuil-paysage',{body:JSON.stringify({launchAt:launched.launchAt,before:arrived.before.t,delivered:arrived.delivered.t}),contentType:'application/json'});
+  await page.locator('#gather').tap();w=await read(page);expect(w.cargo).toBe('pris');expect(w.bag).toEqual({...launched.bag,bois:19,pierre:11,fibre:6});
+  await page.locator('#gather').tap();expect((await read(page)).cargo).toBe('pris');expect((await read(page)).bag).toEqual(w.bag);
+  await page.clock.resume();
   expect(e).toEqual([]);await page.screenshot({path:info.outputPath('paysage-treuil.png')});await ctx.close();
 });
 test('bifurcation réelle : le toit existe, la nuit passe sous abri',async({browser},info)=>{

@@ -2,12 +2,15 @@ import {expect,test} from '@playwright/test';
 import {saveClochesSession,readClochesSession,presentationCloches} from '../src/cloches-session.ts';
 import {chalkAt,chalkVisible} from '../src/arpenteur.ts';
 import {fixtureAvantVeine,fixtureProjetArpenteur} from './arpenteur-fixture.ts';
+import {holdNativeTouch} from './native-touch-hold.ts';
+import {waitInPlace} from './stationary-clock.ts';
 const key='duskvarn-v1-1';
 for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Arpenteur tactile ${width}×${height}`,()=>{
   test.use({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   test('apprendre à la veine, tracer, reprendre et effacer en mode volontaire',async({page},info)=>{
     test.setTimeout(80000);
     const initial=fixtureAvantVeine(seed).session,raw=saveClochesSession(initial),before={...initial.world.bag};
+    await page.clock.install({time:new Date('2026-12-22T08:00:00Z')});
     await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
     await page.goto('/');await page.locator('#continue').tap();
     const action=page.locator('#gather'),build=page.locator('#build'),panel=page.locator('#survey-panel'),scene=page.locator('#scene');
@@ -26,13 +29,27 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Arp
     await page.reload();await expect(page.locator('#continue')).toBeVisible();expect(await page.evaluate(key=>localStorage.getItem(key)!,key)).toBe(bytes);
     await page.locator('#continue').tap();await expect(scene).toHaveAttribute('data-chalk-marks','1');
     // Marche réelle après reprise : le trait est dans le terrain, pas un symbole attaché au joueur.
+    // Les impulsions suivent le temps de simulation et non le débit WebGL.
+    await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+1000));
     const input=await page.context().newCDPSession(page),mark=chalkVisible(state)[0],j=(await page.locator('#joystick').boundingBox())!;
-    async function move(dx:number,dz:number,ms:number){const x=j.x+j.width/2,y=j.y+j.height/2;await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx,y:y+dz}]});await page.waitForTimeout(ms);await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+    async function move(dx:number,dz:number,ms:number){const x=j.x+j.width/2,y=j.y+j.height/2;await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx,y:y+dz}]});await holdNativeTouch(()=>waitInPlace(page,ms));await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await waitInPlace(page,120);}
     async function readPose(){await page.locator('#pause').tap();await expect(page.locator('#resume')).toBeVisible();const v=readClochesSession(await page.evaluate(key=>localStorage.getItem(key)!,key))!;await page.locator('#resume').tap();return presentationCloches(v)!.player;}
+    const depart=await readPose();
     await move(0,-29,350);let p=await readPose();expect(Math.hypot(p.x-mark.x,p.z-mark.z)).toBeGreaterThan(.5);
+    expect(depart.z-p.z).toBeGreaterThan(.5);
+    const trace=[{x:p.x,z:p.z,gap:Math.hypot(p.x-mark.x,p.z-mark.z),hold:350}];
     await expect(scene).toHaveAttribute('data-chalk-marks','1');await page.screenshot({path:info.outputPath('craie-au-sol.png')});
-    for(let i=0;i<8&&Math.hypot(p.x-mark.x,p.z-mark.z)>.85;i++){const dx=mark.x-p.x,dz=mark.z-p.z,L=Math.hypot(dx,dz);await move(dx/L*25,dz/L*25,Math.round(Math.max(80,Math.min(230,L*190))));p=await readPose();}
+    for(let i=0;i<8&&Math.hypot(p.x-mark.x,p.z-mark.z)>.85;i++){
+      const dx=mark.x-p.x,dz=mark.z-p.z,L=Math.hypot(dx,dz),hold=Math.round(Math.max(80,Math.min(230,L*190)));
+      await move(dx/L*25,dz/L*25,hold);p=await readPose();
+      const gap=Math.hypot(p.x-mark.x,p.z-mark.z);trace.push({x:p.x,z:p.z,gap,hold});
+      // Un contact, joystick perdu ou trajet bloqué reste un échec, pas une tolérance élargie.
+      expect(L-gap).toBeGreaterThan(.04);
+    }
+    await info.attach('trajet-craie',{body:JSON.stringify({seed,depart,mark,trace}),contentType:'application/json'});
     expect(Math.hypot(p.x-mark.x,p.z-mark.z)).toBeLessThan(1);
+    // La marche est achevée ; le rendu et l’effacement reprennent en temps réel.
+    await page.clock.resume();
     await build.tap();await expect(panel).toBeVisible();
     await expect(page.locator('#chalk-erase')).toBeEnabled();await page.locator('#chalk-erase').tap();await expect(scene).toHaveAttribute('data-chalk-marks','0');
     await page.locator('#survey-close').tap();await page.locator('#pause').tap();await expect(page.locator('#resume')).toBeVisible();
