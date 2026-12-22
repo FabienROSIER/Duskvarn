@@ -48,7 +48,11 @@ test('320 tactile : import ancien exact, activation payée, deux copies v10, rep
  await expect(p.locator('#carnet-message')).toContainText('Partie importée');
  await expect.poll(()=>oldBytes(p)).toEqual([orig[0],null,legacy,legacy+'\n']);
  await hit(p,'#close-carnets');await hit(p,'#continue');await camp(p);
+ const install=p.locator('[data-moulin=install]');
+ await expect(install).toHaveAccessibleName('Installer le moulin');
  await hit(p,'[data-moulin=install]');await expect(p.locator('#moulin-confirm-info')).toContainText('restent intacts');
+ await expect(install).toHaveAccessibleDescription(/nouvelle sauvegarde.*coût.*d’origine.*secours/);
+ await expect(p.locator('#moulin-confirm-info')).toBeVisible();
  expect(await rows(p)).toHaveLength(0);
  await hit(p,'[data-moulin=install]');
  await expect(p.locator('#workshop')).toBeHidden();
@@ -62,7 +66,7 @@ test('320 tactile : import ancien exact, activation payée, deux copies v10, rep
  await hit(p,'#return-title');await expect(p.locator('#intro')).toBeVisible();
  await openMenu(p);await p.screenshot({path:info.outputPath('original-et-copie-v10.png')});
  await hit(p,'#moulin-derives button:text-is("Reprendre la copie")');
- await camp(p);await hit(p,'[data-moulin=uninstall]');
+ await camp(p);await expect(p.locator('#moulin-visual')).toHaveText('Moulin prêt.');await hit(p,'[data-moulin=uninstall]');
  await expect.poll(async()=>JSON.parse((await rows(p))[0].primary)).toMatchObject({version:10,moulin:null});
  expect(JSON.parse((await rows(p))[0].primary).prior.bag.bois).toBe(initial.world.bag.bois);
  expect(await oldBytes(p)).toEqual([orig[0],null,legacy,legacy+'\n']);
@@ -212,5 +216,43 @@ test('rollback .109 récupérée et échanges v10 réels par accueil et Pause',a
  expect(await rows(p)).toEqual(migrated);
  await p.goto('/');await openMenu(p);await expect(p.locator('#moulin-derives button:text-is("Reprendre la copie")')).toHaveCount(3);
  expect(await rows(p)).toEqual(migrated);
+ }finally{await ctx.close();}
+});
+
+test('320 tactile : fermer la carte au bas des stocks après un vrai balayage',async({browser},info)=>{
+ const ctx=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});try{
+ const p=await ctx.newPage();await seed(p);await p.goto('/');await hit(p,'#continue');
+ await hit(p,'#map-open');await hit(p,'#map-view');
+ const close=p.locator('#map-close'), summary=p.locator('#map-relays summary');
+ const scroll=p.locator('#map-panel [data-chart-scroll]');
+ const before=await oldBytes(p);await expect(close).toBeFocused();
+ await expect(scroll).toHaveCount(1);await hit(p,'#map-relays summary');
+ await expect(summary.locator('..')).toHaveAttribute('open','');
+ const stats=()=>scroll.evaluate(e=>({top:e.scrollTop,height:e.clientHeight,total:e.scrollHeight}));
+ const start=await stats();expect(start.total-start.height).toBeGreaterThan(10);
+ const cdp=await ctx.newCDPSession(p);
+ const swipe=async()=>{
+  const r=(await scroll.boundingBox())!,x=r.x+r.width*.73,y=r.y+r.height*.89;
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  for(let i=1;i<=12;i++){
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-r.height*.76*i/12}]});
+   await p.waitForTimeout(22);
+  }
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(260);
+ };
+ // hit() above made the section toggle reachable; begin a real swipe from the top.
+ await scroll.evaluate(el=>el.scrollTo(0,0));await swipe();await swipe();
+ const bottom=await stats();expect(bottom.top).toBeGreaterThan(10);
+ expect(bottom.top+bottom.height).toBeGreaterThanOrEqual(bottom.total-2);
+ const foot=p.locator('#map-relays > p');await expect(foot).toBeInViewport({ratio:1});
+ await expect(p.locator('[data-relay=shoal]')).toContainText('Casier');
+ await expect(close).toBeInViewport({ratio:1});
+ const button=(await close.boundingBox())!;expect(button.height).toBeGreaterThanOrEqual(44);
+ expect(button.y+button.height).toBeLessThan((await foot.boundingBox())!.y);
+ await p.screenshot({path:info.outputPath('carte-stocks-fermer-320.png')});
+ // No scrollIntoViewIfNeeded here: the close target must already be tappable.
+ await p.touchscreen.tap(button.x+button.width/2,button.y+button.height/2);
+ await expect(p.locator('#map-panel')).toBeHidden();await expect(p.locator('#map-open')).toBeFocused();
+ expect(await oldBytes(p)).toEqual(before);expect(await rows(p)).toHaveLength(0);
  }finally{await ctx.close();}
 });

@@ -65,6 +65,12 @@ let surveying=false,explicitAlignment=false,useMetalFeet=false,ferrurePreviewVal
 const ferrureButton=$<HTMLButtonElement>('ferrure-toggle');
 $('choice-haul').textContent=`Dans ${WINCH_SECONDS} s : ${WINCH_HAUL.bois} bois, ${WINCH_HAUL.pierre} pierres et ${WINCH_HAUL.fibre} fibres`;
 const map=$('map-panel'), mapButton=$<HTMLButtonElement>('map-open'), mapClose=$('map-close');
+if(migration){
+  const sheet=map.querySelector('.chart-sheet')!,head=sheet.querySelector('.chart-head')!;
+  const scroll=document.createElement('div');scroll.dataset.chartScroll='';
+  scroll.append(...Array.from(sheet.children).filter(el=>el!==head));
+  sheet.append(scroll);
+}
 const cableMap=$<HTMLButtonElement>('cable-map');
 let mapReturn:HTMLButtonElement|null=null;
 const watchButton=$<HTMLButtonElement>('watch'),quayLift=$<HTMLButtonElement>('quay-lift'),quaySail=$<HTMLButtonElement>('quay-sail');
@@ -1145,7 +1151,7 @@ async function activateDerived(sawId:string,crateId:string){
   const original=writer,source=session,sourceSlot=slot;
   try{if(original.changed(localStorage)){noteConflict();return;}}catch{feedback('Carnet original inaccessible.',false);return;}
   migrationPending=true;book.inert=true;lockControls();
-  $('book-note').textContent='Création de la copie v10. Ton original reste intact.';
+  $('book-note').textContent='Création de la nouvelle sauvegarde. Ton original reste intact.';
   const made=await activation.run(source,sawId,crateId,moulinModelStatus()==='blender',raw=>{
     if(original!==writer||source!==session||slot!==sourceSlot||original.changed(localStorage))throw Error('Original changé.');
     return stableRepo.create(crypto.randomUUID(),raw,sourceSlot);
@@ -1159,7 +1165,7 @@ async function activateDerived(sawId:string,crateId:string){
   migrationPending=false;book.inert=false;
   if(joined){
     book.close();
-    feedback('Moulin monté dans la copie v10. Carnet original et secours conservés.');
+    feedback('Moulin installé dans la nouvelle sauvegarde. Carnet original et secours conservés.');
   }else{
     noteConflict();
     const text='Copie v10 créée depuis l’instant confirmé. L’original a changé pendant l’attente ou n’est plus ouvert ; aucun original écrasé. Exporte ta session si besoin, puis recharge et ouvre Mes sauvegardes.';

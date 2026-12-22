@@ -251,6 +251,13 @@ input[type=number], select { min-height: 44px; border: 1px solid var(--line); bo
 @media (max-width:589px) and (min-height:451px){.cameras #map-open{grid-column:span 2;width:88px;border-left:0}}
 .chart-sheet{width:min(100%,470px);padding:11px 13px 13px;border-color:#95a79c;border-top-color:#efbb6c;background:#193336;color:#f6e5bb}
 .chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+#map-panel [data-chart-scroll]{display:contents}
+@media (max-width:589px) and (orientation:portrait){
+ #map-panel .chart-sheet:has(>[data-chart-scroll]){display:flex;flex-direction:column;overflow:hidden}
+ #map-panel .chart-sheet:has(>[data-chart-scroll])>.chart-head{flex:none}
+ #map-panel [data-chart-scroll]{display:block;min-height:0;overflow:auto;overscroll-behavior:contain}
+}
+
 .chart-sheet .chart-eyebrow{margin:0;color:#dec28b!important;text-transform:uppercase;letter-spacing:.13em;font-size:.62rem;font-weight:650!important}
 .chart-sheet h2{margin:2px 0 0;font:700 clamp(1.35rem,4vw,1.9rem)/1 Georgia,serif}
 .chart-sheet #map-close{min-width:52px;min-height:44px;padding:4px 8px}

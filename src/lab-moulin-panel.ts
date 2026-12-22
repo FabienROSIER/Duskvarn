@@ -15,7 +15,7 @@ export function drawMoulinCard(card:HTMLElement,m:MoulinSession,b:Building,{mode
   const btn=document.createElement('button');btn.type='button';btn.dataset.moulin=action;btn.textContent=label;btn.disabled=disabled;btn.onclick=callback;section.append(btn);return btn;
  }
  if(owned&&v){
-  p((model==='blender'?'Module Blender prêt.':'Module Blender indisponible : la transmission conserve son état natif.'),'moulin-visual');
+  p(model==='blender'?'Moulin prêt.':model==='erreur'?'Modèle du moulin indisponible. Les réglages et le stock sont conservés.':'Chargement du modèle du moulin…','moulin-visual');
   if(model==='erreur')button('retry','Réessayer le modèle',retry);
   p('Rack · '+v.rack+' / 12 planches · Casier lié · '+v.source+' bois','moulin-reserve');
   p(moulinStatusText(v.status,v.wind?.clearFraction??1,!!v.wind?.screen),'moulin-status');
@@ -47,16 +47,17 @@ export function drawMoulinCard(card:HTMLElement,m:MoulinSession,b:Building,{mode
   const option=document.createElement('option');option.value=box.id;option.textContent='Casier n° '+box.id.slice(5)+' · '+dist(b,box).toFixed(1).replace('.',',')+' m';select.append(option);
  }
  if(model==='erreur'){p('Modèle du moulin indisponible : aucun montage ni dépense.','moulin-status');button('retry','Réessayer le modèle',retry);}
- else if(model!=='blender')p('Chargement du vrai modèle du moulin…','moulin-status');
+ else if(model!=='blender')p('Chargement du modèle du moulin…','moulin-status');
  const a=stock(w),funded=w.bag.bois>=MOULIN_COST.bois&&w.bag.pierre>=MOULIN_COST.pierre&&a.planche>=MOULIN_COST.planche&&a.corde>=MOULIN_COST.corde;
  if(!funded)p('Matériaux d’installation manquants.');
- const installLabel=fork?'Monter dans une copie':'Installer au Goulet';
+ const installLabel='Installer le moulin';
  const confirm=button('install',installLabel,()=>{
   if(confirm.dataset.confirm!=='yes'){
    confirm.dataset.confirm='yes';
-   confirm.textContent='Confirmer · '+moulinPrice+(fork?' (nouvelle copie v10)':stable?' (ce carnet v10)':' (carnet LAB120)');
-   p(fork?'Le moulin et son coût seront enregistrés dans une copie. Le carnet d’origine et son secours restent intacts.':
-     stable?'Ce carnet conserve son format v10.':'Seule cette copie de laboratoire deviendra LAB120. Les carnets ordinaires ne sont pas modifiés.','moulin-confirm-info');
+   confirm.textContent='Confirmer · '+moulinPrice;
+   const note=p(fork?'Une nouvelle sauvegarde contiendra le moulin et son coût. Le carnet d’origine et son secours restent intacts.':
+     stable?'Le coût sera prélevé dans cette sauvegarde.':'Le coût sera prélevé dans cette sauvegarde de test. Les carnets ordinaires ne sont pas modifiés.','moulin-confirm-info');
+   confirm.before(note);confirm.setAttribute('aria-describedby',note.id);
    return;
   }
   if(fork){fork(b.id,select.value);return;}
@@ -66,7 +67,7 @@ export function drawMoulinCard(card:HTMLElement,m:MoulinSession,b:Building,{mode
    return installMoulin(m,b.id,select.value);
   },'install');
  },model!=='blender'||!funded);
- select.addEventListener('change',()=>{delete confirm.dataset.confirm;confirm.textContent=installLabel;section.querySelector('#moulin-confirm-info')?.remove();});
+ select.addEventListener('change',()=>{delete confirm.dataset.confirm;confirm.textContent=installLabel;confirm.removeAttribute('aria-describedby');section.querySelector('#moulin-confirm-info')?.remove();});
 }
 export function rackRecipeAction(m:MoulinSession,id:string,run:(op:()=>Result)=>void){
  const use=rackRecipe(m,id);
