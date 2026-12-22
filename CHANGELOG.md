@@ -11,7 +11,7 @@
 
 ### Laboratoire reconstruction Dent rebuild1 (non publié, accès explicite)
 
-- Rendu terrain indépendant issu du vrai relief reconstruit, quai et abri ouvert, réemploi des GLB héros/canot avec secours. Garde WebGL et nettoyage des scènes ; deux smokes isolés 320×568/844×390 sur huit vrais carnets, context loss et vérification octet pour octet. [Recette et limites](docs/QA-DENT-RENDER-REBUILD1.md). Le rendu seul ne changeait ni APP ni lecteur v10 ; cumul avec accès explicite `?dent-lab=1`, garde du renderer vivant, Atlas local et ancienne carte conservée, vérifiés en deux parcours complets aller-retour et perte/restauration de contexte. Correctif de recouvrement des indications en paysage en cours de recette.
+- Rendu terrain indépendant issu du vrai relief reconstruit, quai et abri ouvert, réemploi des GLB héros/canot avec secours. Garde WebGL et nettoyage des scènes ; deux smokes isolés 320×568/844×390 sur huit vrais carnets, context loss et vérification octet pour octet. [Recette et limites](docs/QA-DENT-RENDER-REBUILD1.md). Le rendu seul ne changeait ni APP ni lecteur v10 ; cumul avec accès explicite `?dent-lab=1`, garde du renderer vivant, Atlas local et ancienne carte conservée, vérifiés en deux parcours complets aller-retour et perte/restauration de contexte. Correctif de recouvrement des indications en paysage validé RED→GREEN : 2/2 marches et reprise, 0 chevauchement, 7/7 voisins avant et 3/3 après, 597/597 moteur, build. [Recette APP cumulée](docs/QA-DENT-APP-RECONSTRUIT.md).
 
 ## 0.1.106 · Arpenteurs et Fours des Cloches (publié le 22 décembre 2026)
 
