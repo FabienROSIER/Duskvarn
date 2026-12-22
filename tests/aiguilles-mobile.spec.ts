@@ -17,9 +17,13 @@ test('marcher du Goulet à la corniche des Aiguilles puis revenir sur tactile',a
  async function reach(x:number,z:number){
   const next=world(x,z);
   for(let i=0;i<4;i++){
-    await tap('#pause');
+    // Attendre la vraie transition de pause avant de lire l'instantané du dernier pas tactile.
+    await page.locator('#pause').tap();
+    await expect(page.locator('#pause-panel')).toBeVisible();
+    await expect(page.locator('#resume')).toBeFocused();
     const stored=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
-    await tap('#resume');
+    await page.locator('#resume').tap();
+    await expect(page.locator('#pause-panel')).toBeHidden();
     const dx=next.x-stored.player.x,dz=next.z-stored.player.z,L=Math.hypot(dx,dz);
     if(L<.7)return;
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz}]});
