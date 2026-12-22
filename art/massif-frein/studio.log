@@ -1,0 +1,132 @@
+21:27:16 | INFO: Data are loaded, start creating Blender stuff
+21:27:16 | INFO: Blender create Mesh node Maillage_Traineau
+21:27:16 | INFO: glTF import finished in 0.01s
+21:27:16 | INFO: Data are loaded, start creating Blender stuff
+21:27:16 | INFO: Blender create Mesh node SabotBois
+21:27:16 | INFO: Blender create Mesh node SabotFer
+21:27:16 | INFO: Blender create Mesh node FreinCordeUnit
+21:27:16 | INFO: Blender create Mesh node FreinAttaches
+21:27:16 | INFO: glTF import finished in 0.01s
+Blender 4.3.2
+Fra:1 Mem:11.90M (Peak 11.90M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Terrain échantillons natifs
+Fra:1 Mem:11.90M (Peak 11.90M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FreinCordeUnit.004
+Fra:1 Mem:14.02M (Peak 14.02M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Traineau.001
+Fra:1 Mem:14.02M (Peak 14.02M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FreinCordeUnit.003
+Fra:1 Mem:14.03M (Peak 14.03M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | SabotBois.002
+Fra:1 Mem:14.39M (Peak 14.39M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FreinAttaches.002
+Fra:1 Mem:14.34M (Peak 14.39M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Traineau.002
+Fra:1 Mem:15.01M (Peak 15.01M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FreinAttaches.001
+Fra:1 Mem:14.79M (Peak 15.01M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Terrain échantillons natifs.001
+Fra:1 Mem:14.93M (Peak 15.01M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FreinCordeUnit.002
+Fra:1 Mem:14.88M (Peak 15.01M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | SabotBois.001
+Fra:1 Mem:14.88M (Peak 15.01M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FreinCordeUnit.001
+Fra:1 Mem:14.93M (Peak 15.01M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:14.88M (Peak 15.01M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading frein-web
+Fra:1 Mem:14.88M (Peak 15.01M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading traineau-web
+Fra:1 Mem:15.85M (Peak 17.40M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:15.85M (Peak 17.40M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:15.85M (Peak 17.40M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:15.85M (Peak 17.40M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:15.93M (Peak 17.40M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:15.93M (Peak 17.40M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:15.93M (Peak 17.40M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:15.93M (Peak 17.40M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:15.93M (Peak 17.40M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:15.93M (Peak 17.40M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:15.93M (Peak 17.40M) | Time:00:00.01 | Mem:1.51M, Peak:1.51M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:15.93M (Peak 17.40M) | Time:00:00.01 | Mem:1.51M, Peak:1.51M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:15.93M (Peak 17.40M) | Time:00:00.01 | Mem:1.51M, Peak:1.51M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:15.93M (Peak 17.40M) | Time:00:00.01 | Mem:1.51M, Peak:1.51M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:16.06M (Peak 17.40M) | Time:00:00.01 | Mem:1.51M, Peak:1.51M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:16.31M (Peak 17.40M) | Time:00:00.01 | Mem:1.51M, Peak:1.51M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:16.31M (Peak 17.40M) | Time:00:00.01 | Mem:1.76M, Peak:1.76M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:16.31M (Peak 17.40M) | Time:00:00.01 | Mem:1.76M, Peak:1.76M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:16.31M (Peak 17.40M) | Time:00:00.01 | Mem:2.01M, Peak:2.01M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:16.31M (Peak 17.40M) | Time:00:00.01 | Mem:2.28M, Peak:2.53M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:16.31M (Peak 17.40M) | Time:00:00.01 | Mem:2.28M, Peak:2.53M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:16.88M (Peak 17.40M) | Time:00:00.01 | Mem:2.28M, Peak:2.53M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:16.88M (Peak 17.40M) | Time:00:00.01 | Mem:2.85M, Peak:2.85M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:16.88M (Peak 17.40M) | Time:00:00.01 | Mem:2.85M, Peak:2.85M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:16.88M (Peak 17.40M) | Time:00:00.01 | Mem:2.85M, Peak:2.85M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:16.88M (Peak 17.40M) | Time:00:00.01 | Mem:2.85M, Peak:2.85M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:16.88M (Peak 17.40M) | Time:00:00.01 | Mem:2.85M, Peak:2.85M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:16.88M (Peak 17.40M) | Time:00:00.01 | Mem:2.93M, Peak:2.93M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:16.88M (Peak 17.40M) | Time:00:00.01 | Mem:2.94M, Peak:2.94M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:16.89M (Peak 17.40M) | Time:00:00.01 | Mem:2.94M, Peak:2.94M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:16.89M (Peak 17.40M) | Time:00:00.01 | Mem:2.94M, Peak:2.94M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:16.89M (Peak 17.40M) | Time:00:00.01 | Mem:2.85M, Peak:2.94M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:16.89M (Peak 17.40M) | Time:00:00.01 | Mem:2.94M, Peak:2.94M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:16.89M (Peak 17.40M) | Time:00:00.01 | Mem:2.94M, Peak:2.94M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:16.89M (Peak 17.40M) | Time:00:00.01 | Mem:2.94M, Peak:2.94M | Scene, ViewLayer | Sample 0/16
+Fra:1 Mem:46.88M (Peak 46.88M) | Time:00:00.43 | Remaining:00:06.26 | Mem:32.93M, Peak:32.93M | Scene, ViewLayer | Sample 1/16
+Fra:1 Mem:60.20M (Peak 86.85M) | Time:00:05.96 | Mem:32.93M, Peak:32.93M | Scene, ViewLayer | Sample 16/16
+Fra:1 Mem:60.20M (Peak 86.85M) | Time:00:05.96 | Mem:32.93M, Peak:32.93M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/ef9dd331e0cf/duskvarn-da-massif-frein/art/massif-frein/frein-42-studio.jpg'
+Time: 00:06.33 (Saving: 00:00.36)
+
+21:27:23 | INFO: Data are loaded, start creating Blender stuff
+21:27:23 | INFO: Blender create Mesh node Maillage_Traineau
+21:27:23 | INFO: glTF import finished in 0.01s
+21:27:23 | INFO: Data are loaded, start creating Blender stuff
+21:27:23 | INFO: Blender create Mesh node SabotBois
+21:27:23 | INFO: Blender create Mesh node SabotFer
+21:27:23 | INFO: Blender create Mesh node FreinCordeUnit
+21:27:23 | INFO: Blender create Mesh node FreinAttaches
+21:27:23 | INFO: glTF import finished in 0.01s
+Fra:1 Mem:13.91M (Peak 13.91M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Terrain échantillons natifs
+Fra:1 Mem:13.99M (Peak 13.99M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FreinCordeUnit.004
+Fra:1 Mem:14.03M (Peak 14.03M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FreinCordeUnit.003
+Fra:1 Mem:14.03M (Peak 14.03M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Traineau.001
+Fra:1 Mem:14.04M (Peak 14.04M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | SabotFer.002
+Fra:1 Mem:14.48M (Peak 14.48M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FreinAttaches.002
+Fra:1 Mem:14.80M (Peak 14.80M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Traineau.002
+Fra:1 Mem:14.82M (Peak 14.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FreinAttaches.001
+Fra:1 Mem:15.13M (Peak 15.13M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | SabotFer.001
+Fra:1 Mem:15.21M (Peak 15.21M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FreinCordeUnit.001
+Fra:1 Mem:14.95M (Peak 15.21M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | FreinCordeUnit.002
+Fra:1 Mem:14.95M (Peak 15.21M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Terrain échantillons natifs.001
+Fra:1 Mem:14.99M (Peak 15.21M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:14.94M (Peak 15.21M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading traineau-web
+Fra:1 Mem:15.91M (Peak 19.46M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:15.91M (Peak 19.46M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:15.91M (Peak 19.46M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:15.91M (Peak 19.46M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:15.99M (Peak 19.46M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:15.99M (Peak 19.46M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:15.99M (Peak 19.46M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:15.99M (Peak 19.46M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:15.99M (Peak 19.46M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:15.99M (Peak 19.46M) | Time:00:00.01 | Mem:1.50M, Peak:1.50M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:16.00M (Peak 19.46M) | Time:00:00.01 | Mem:1.51M, Peak:1.51M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:16.00M (Peak 19.46M) | Time:00:00.01 | Mem:1.51M, Peak:1.51M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:16.00M (Peak 19.46M) | Time:00:00.01 | Mem:1.51M, Peak:1.51M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:16.00M (Peak 19.46M) | Time:00:00.01 | Mem:1.51M, Peak:1.51M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:16.13M (Peak 19.46M) | Time:00:00.01 | Mem:1.51M, Peak:1.51M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:16.40M (Peak 19.46M) | Time:00:00.01 | Mem:1.51M, Peak:1.51M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:16.40M (Peak 19.46M) | Time:00:00.01 | Mem:1.78M, Peak:1.78M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:16.40M (Peak 19.46M) | Time:00:00.01 | Mem:1.78M, Peak:1.78M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:16.40M (Peak 19.46M) | Time:00:00.01 | Mem:2.03M, Peak:2.03M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:16.40M (Peak 19.46M) | Time:00:00.01 | Mem:2.29M, Peak:2.55M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:16.40M (Peak 19.46M) | Time:00:00.01 | Mem:2.29M, Peak:2.55M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:17.00M (Peak 19.46M) | Time:00:00.01 | Mem:2.29M, Peak:2.55M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:17.00M (Peak 19.46M) | Time:00:00.01 | Mem:2.90M, Peak:2.90M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:17.00M (Peak 19.46M) | Time:00:00.01 | Mem:2.90M, Peak:2.90M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:17.00M (Peak 19.46M) | Time:00:00.01 | Mem:2.90M, Peak:2.90M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:17.00M (Peak 19.46M) | Time:00:00.01 | Mem:2.90M, Peak:2.90M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:17.00M (Peak 19.46M) | Time:00:00.01 | Mem:2.90M, Peak:2.90M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:17.00M (Peak 19.46M) | Time:00:00.01 | Mem:2.98M, Peak:2.98M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:17.00M (Peak 19.46M) | Time:00:00.01 | Mem:2.98M, Peak:2.98M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:17.00M (Peak 19.46M) | Time:00:00.01 | Mem:2.98M, Peak:2.98M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:17.00M (Peak 19.46M) | Time:00:00.01 | Mem:2.98M, Peak:2.98M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:17.01M (Peak 19.46M) | Time:00:00.01 | Mem:2.90M, Peak:2.98M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:17.01M (Peak 19.46M) | Time:00:00.01 | Mem:2.98M, Peak:2.98M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:17.01M (Peak 19.46M) | Time:00:00.01 | Mem:2.98M, Peak:2.98M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:17.01M (Peak 19.46M) | Time:00:00.01 | Mem:2.98M, Peak:2.98M | Scene, ViewLayer | Sample 0/16
+Fra:1 Mem:46.99M (Peak 46.99M) | Time:00:00.55 | Remaining:00:08.06 | Mem:32.97M, Peak:32.97M | Scene, ViewLayer | Sample 1/16
+Fra:1 Mem:60.32M (Peak 86.97M) | Time:00:06.51 | Mem:32.97M, Peak:32.97M | Scene, ViewLayer | Sample 16/16
+Fra:1 Mem:60.32M (Peak 86.97M) | Time:00:06.51 | Mem:32.97M, Peak:32.97M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/ef9dd331e0cf/duskvarn-da-massif-frein/art/massif-frein/frein-317-studio.jpg'
+Time: 00:06.59 (Saving: 00:00.07)
+
+
+Blender quit

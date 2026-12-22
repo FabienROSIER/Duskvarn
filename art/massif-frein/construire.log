@@ -1,0 +1,20 @@
+SabotBois 300
+SabotFer 456
+FreinCordeUnit 20
+FreinAttaches 400
+Info: Saved "FreinMassif.blend"
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+21:26:37 | INFO: Starting glTF 2.0 export
+21:26:37 | INFO: Extracting primitive: SabotBois
+21:26:37 | INFO: Primitives created: 1
+21:26:37 | INFO: Extracting primitive: SabotFer
+21:26:37 | INFO: Primitives created: 1
+21:26:37 | INFO: Extracting primitive: FreinCordeUnit
+21:26:37 | INFO: Primitives created: 1
+21:26:37 | INFO: Extracting primitive: FreinAttaches
+21:26:37 | INFO: Primitives created: 1
+21:26:37 | INFO: Finished glTF 2.0 export in 0.02126336097717285 s
+
+Blender 4.3.2
+
+Blender quit
