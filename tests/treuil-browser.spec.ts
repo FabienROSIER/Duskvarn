@@ -1,5 +1,7 @@
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,restore,serialize} from '../src/world.ts';
+import {installArrivalClock,pauseArrivalClock,stationWinchArrival} from './stationary-arrival.ts';
+import {waitInPlace} from './stationary-clock.ts';
 const key='duskvarn-v1-1',asset='**/treuil-rivage-*.glb';
 const read=async(p:Page)=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
 async function prepared(p:Page,t:number,atQuay=true){
@@ -14,7 +16,7 @@ test('PC : vrai treuil, retour à la même traction après rechargement et une s
   await page.setViewportSize({width:1280,height:720});
   let attempts=0;const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route(asset,r=>{attempts++;return r.abort();});
-  await prepared(page,215);
+  await installArrivalClock(page);await prepared(page,215);
   expect(attempts).toBe(0);
   await page.locator('#continue').click();
   const view=page.locator('canvas');
@@ -41,7 +43,10 @@ test('PC : vrai treuil, retour à la même traction après rechargement et une s
   await page.screenshot({path:info.outputPath('treuil-retry-pc.png')});
   await page.reload();await page.locator('#continue').click();
   await expect(view).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
-  await expect(view).toHaveAttribute('data-treuil-caisse','livree',{timeout:42000});
+  await pauseArrivalClock(page);
+  const arrived=await stationWinchArrival(page,launched);
+  await expect(view).toHaveAttribute('data-treuil-caisse','livree');
+  await info.attach('temps-treuil-reprise',{body:JSON.stringify({launchAt:launched.launchAt,paused:paused.t,before:arrived.before.t,delivered:arrived.delivered.t}),contentType:'application/json'});
   await expect(view).toHaveAttribute('data-treuil-corde','masquee');
   await page.keyboard.press('e');
   const opened=await read(page);
@@ -49,8 +54,9 @@ test('PC : vrai treuil, retour à la même traction après rechargement et une s
   expect(opened.t-opened.launchAt).toBeGreaterThanOrEqual(12);
   expect(opened.cargo).toBe('pris');
   expect(opened.bag).toEqual({bois:5,pierre:3,fibre:2,baies:0});
+  await waitInPlace(page,220);
   await expect(view).toHaveAttribute('data-treuil-caisse','masquee');
-  await page.reload();await page.locator('#continue').click();await page.keyboard.press('e');
+  await page.clock.resume();await page.reload();await page.locator('#continue').click();await page.keyboard.press('e');
   expect((await read(page)).bag).toEqual(opened.bag);
   expect((await read(page)).cargo).toBe('pris');
   expect(errors).toEqual([]);

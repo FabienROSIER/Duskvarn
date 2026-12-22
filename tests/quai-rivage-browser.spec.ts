@@ -1,5 +1,6 @@
 import {expect,test,type Page} from '@playwright/test';
-import {atSea,boatPose,dist,newWorld,restore,serialize,type State} from '../src/world.ts';
+import {atSea,boatPose,dist,newWorld,restore,serialize,WINCH_SECONDS,type State} from '../src/world.ts';
+import {waitInPlace} from './stationary-clock.ts';
 const key='duskvarn-v1-1',asset='**/quai-rivage-*.glb';
 async function resume(p:Page,s:State){
   await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
@@ -13,28 +14,74 @@ const quay=(warmTime:number)=>{
 };
 
 test('au quai PC la voile domine toujours le treuil et la vraie caisse est ouverte une seule fois',async({page},info)=>{
-  // Le scénario attend la remontée réelle de la caisse puis capture le rendu WebGL sous SwiftShader.
+  // Simuler le temps réel du treuil, sans dépendre de la vitesse de rendu SwiftShader.
   test.setTimeout(85000);
   await page.setViewportSize({width:1280,height:720});
   const initial=quay(216);
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  const base=new Date('2026-12-22T08:00:00Z');
+  await page.clock.install({time:base});
   await resume(page,initial);
   await expect(page.locator('canvas')).toHaveAttribute('data-quai-rivage','blender',{timeout:14000});
   await expect(page.locator('#hint')).toContainText('voile');
   await page.locator('#gather').click();
   await expect(page.locator('#choice-panel')).toBeVisible();
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+1000));
   await page.locator('[data-choice="treuil"]').click();
   const enRoute=await read(page);
   expect(enRoute.choice).toBe('treuil');expect(enRoute.cargo).toBe('enRoute');
   expect(enRoute.bag).toEqual(initial.bag);
-  await expect(page.locator('#hint')).toContainText('Ouvrir la caisse',{timeout:40000});
+  await waitInPlace(page,220);
+  await expect(page.locator('#hint')).toContainText('12 s');
+  const snapshot=async()=>restore(await page.evaluate(k=>{
+    // La sauvegarde native lit le monde au checkpoint, sans en modifier l'état.
+    window.dispatchEvent(new Event('pagehide'));
+    return localStorage.getItem(k)!;
+  },key))!;
+  const started=await snapshot();
+  expect(started.launchAt).toBe(enRoute.launchAt);
+  expect(started.cargo).toBe('enRoute');
+  expect(started.bag).toEqual(initial.bag);
+  await expect(page.locator('canvas')).toHaveAttribute('data-treuil-caisse','en-route');
+  await waitInPlace(page,11000);
+  const almost=await snapshot();
+  expect(almost.t-started.t).toBeGreaterThan(10.90);
+  expect(almost.t-started.t).toBeLessThan(11.10);
+  expect(almost.t-almost.launchAt).toBeLessThan(WINCH_SECONDS);
+  expect(almost.cargo).toBe('enRoute');
+  expect(almost.bag).toEqual(initial.bag);
+  expect(almost.launchAt).toBe(enRoute.launchAt);
+  await expect(page.locator('#hint')).toContainText('1 s');
+  const remaining=WINCH_SECONDS-(almost.t-almost.launchAt);
+  await waitInPlace(page,Math.floor(remaining*1000)-120);
+  const threshold=await snapshot();
+  expect(threshold.t-threshold.launchAt).toBeGreaterThan(WINCH_SECONDS-.25);
+  expect(threshold.t-threshold.launchAt).toBeLessThan(WINCH_SECONDS);
+  expect(threshold.cargo).toBe('enRoute');
+  expect(threshold.bag).toEqual(initial.bag);
+  await waitInPlace(page,Math.ceil((WINCH_SECONDS-(threshold.t-threshold.launchAt))*1000)+220);
+  const delivered=await snapshot();
+  expect(delivered.t-delivered.launchAt).toBeGreaterThanOrEqual(WINCH_SECONDS);
+  expect(delivered.t-delivered.launchAt).toBeLessThan(WINCH_SECONDS+.35);
+  expect(delivered.launchAt).toBe(enRoute.launchAt);
+  expect(delivered.cargo).toBe('livre');
+  expect(delivered.bag).toEqual(initial.bag);
+  expect(delivered.player.x).toBe(enRoute.player.x);
+  expect(delivered.player.z).toBe(enRoute.player.z);
+  expect(delivered.chart.docks.home).toEqual(initial.chart.docks.home);
+  await expect(page.locator('#hint')).toContainText('Ouvrir la caisse');
+  await expect(page.locator('canvas')).toHaveAttribute('data-treuil-caisse','livree');
   await page.locator('#gather').click();
   const opened=await read(page);
   expect(opened.cargo).toBe('pris');
+  expect(opened.launchAt).toBe(enRoute.launchAt);
   expect(opened.bag).toEqual({...initial.bag,bois:initial.bag.bois+5,pierre:initial.bag.pierre+3,fibre:initial.bag.fibre+2});
   await page.locator('#gather').click();
   expect((await read(page)).bag).toEqual(opened.bag);
   expect((await read(page)).chart.docks.home).toEqual(initial.chart.docks.home);
+  await waitInPlace(page,220);
+  await expect(page.locator('canvas')).toHaveAttribute('data-treuil-caisse','masquee');
+  await info.attach('temps-treuil', {body:JSON.stringify({enRoute:enRoute.launchAt,before:almost.t,threshold:threshold.t,delivered:delivered.t,opened:opened.t}),contentType:'application/json'});
   await page.screenshot({path:info.outputPath('01-quai-caisse-pc.png')});
   expect(errors).toEqual([]);
 });
