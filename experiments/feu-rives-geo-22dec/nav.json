@@ -1,0 +1,1132 @@
+[
+  {
+    "seed": 42,
+    "name": "rivage",
+    "heading": 1.4599862383494642,
+    "bounds": {
+      "minX": -80,
+      "maxX": 209,
+      "minZ": -80,
+      "maxZ": 80
+    },
+    "uses": [
+      {
+        "a": 2,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": true
+      },
+      {
+        "a": 2,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": -2,
+        "valid": false,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      }
+    ],
+    "tops": [
+      {
+        "point": {
+          "x": 64.14757968730629,
+          "z": 7.137436150859422
+        },
+        "min": 0.5816202162078931,
+        "max": 0.6972184167870581
+      },
+      {
+        "point": {
+          "x": 60.17211232052683,
+          "z": 6.695102322544642
+        },
+        "min": 0.9861779911557188,
+        "max": 1.1065706933731718
+      }
+    ],
+    "brake": {
+      "slow": true,
+      "fast": false
+    },
+    "branch": null
+  },
+  {
+    "seed": 42,
+    "name": "goulet",
+    "heading": -1.5707963267948966,
+    "bounds": {
+      "minX": -80,
+      "maxX": 209,
+      "minZ": -80,
+      "maxZ": 80
+    },
+    "uses": [
+      {
+        "a": 2,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": true
+      },
+      {
+        "a": 2,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      }
+    ],
+    "tops": [
+      {
+        "point": {
+          "x": 132.191,
+          "z": -1.4355554759129883
+        },
+        "min": 0.13294413298793586,
+        "max": 0.36116886465866643
+      },
+      {
+        "point": {
+          "x": 136.191,
+          "z": -1.4355554759129885
+        },
+        "min": 0.9034649473816148,
+        "max": 0.9987608677617622
+      }
+    ],
+    "brake": {
+      "slow": true,
+      "fast": false
+    },
+    "branch": null
+  },
+  {
+    "seed": 42,
+    "name": "cite-ponton",
+    "heading": 1.5707963267948966,
+    "bounds": {
+      "minX": -80,
+      "maxX": 209,
+      "minZ": -80,
+      "maxZ": 80
+    },
+    "uses": [
+      {
+        "a": 2,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": true
+      },
+      {
+        "a": 2,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "valid": false,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 0,
+        "valid": false,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": -2,
+        "valid": false,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 2,
+        "valid": false,
+        "clear": false,
+        "dock": false
+      }
+    ],
+    "tops": [
+      {
+        "point": {
+          "x": 193,
+          "z": 10.44193009841256
+        },
+        "min": 0,
+        "max": 0
+      },
+      {
+        "point": {
+          "x": 189,
+          "z": 10.44193009841256
+        },
+        "min": 0,
+        "max": 0
+      }
+    ],
+    "brake": {
+      "slow": true,
+      "fast": false
+    },
+    "branch": null
+  },
+  {
+    "seed": 42,
+    "name": "cloches",
+    "heading": 3.141592653589793,
+    "bounds": {
+      "minX": 47.0985144208652,
+      "maxX": 156.191,
+      "minZ": -42.43555547591299,
+      "maxZ": 90.3
+    },
+    "uses": [
+      {
+        "a": 2,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": true
+      },
+      {
+        "a": 2,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 0,
+        "valid": false,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": -2,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 2,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 0,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": -2,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 2,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 0,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": -2,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 2,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      }
+    ],
+    "tops": [
+      {
+        "point": {
+          "x": 110,
+          "z": 60.099999999999994
+        },
+        "min": 0,
+        "max": 0.06094555900493937
+      },
+      {
+        "point": {
+          "x": 110,
+          "z": 63.5
+        },
+        "min": 1.2910097888596965,
+        "max": 1.35
+      }
+    ],
+    "brake": {
+      "slow": true,
+      "fast": false
+    },
+    "branch": {
+      "west": [
+        {
+          "point": {
+            "x": 110,
+            "z": 45
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 104.7,
+            "z": 48.2
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 105.9,
+            "z": 52.35
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 107.4,
+            "z": 54.9
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 110,
+            "z": 55.9
+          },
+          "valid": true,
+          "toNext": true
+        }
+      ],
+      "east": [
+        {
+          "point": {
+            "x": 110,
+            "z": 45
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 115.3,
+            "z": 48.2
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 114.1,
+            "z": 52.35
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 112.6,
+            "z": 54.9
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 110,
+            "z": 55.9
+          },
+          "valid": true,
+          "toNext": true
+        }
+      ]
+    }
+  },
+  {
+    "seed": 317,
+    "name": "rivage",
+    "heading": 1.4215221445823576,
+    "bounds": {
+      "minX": -80,
+      "maxX": 209,
+      "minZ": -80,
+      "maxZ": 80
+    },
+    "uses": [
+      {
+        "a": 2,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": true
+      },
+      {
+        "a": 2,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      }
+    ],
+    "tops": [
+      {
+        "point": {
+          "x": 59.17480161400289,
+          "z": 8.899470172311183
+        },
+        "min": 0.5952145341520562,
+        "max": 0.7258027903408767
+      },
+      {
+        "point": {
+          "x": 55.21928448466994,
+          "z": 8.304588470160542
+        },
+        "min": 1.0686963399303788,
+        "max": 1.1907324898446179
+      }
+    ],
+    "brake": {
+      "slow": true,
+      "fast": false
+    },
+    "branch": null
+  },
+  {
+    "seed": 317,
+    "name": "goulet",
+    "heading": -1.5707963267948966,
+    "bounds": {
+      "minX": -80,
+      "maxX": 209,
+      "minZ": -80,
+      "maxZ": 80
+    },
+    "uses": [
+      {
+        "a": 2,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": true
+      },
+      {
+        "a": 2,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      }
+    ],
+    "tops": [
+      {
+        "point": {
+          "x": 129.972,
+          "z": 1.696596852694638
+        },
+        "min": 0.15189663338838386,
+        "max": 0.3701228054256007
+      },
+      {
+        "point": {
+          "x": 133.972,
+          "z": 1.6965968526946378
+        },
+        "min": 0.8107375080764705,
+        "max": 0.9250303664107187
+      }
+    ],
+    "brake": {
+      "slow": true,
+      "fast": false
+    },
+    "branch": null
+  },
+  {
+    "seed": 317,
+    "name": "cite-ponton",
+    "heading": 1.5707963267948966,
+    "bounds": {
+      "minX": -80,
+      "maxX": 209,
+      "minZ": -80,
+      "maxZ": 80
+    },
+    "uses": [
+      {
+        "a": 2,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": true
+      },
+      {
+        "a": 2,
+        "b": -2,
+        "valid": false,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 0,
+        "valid": false,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": -2,
+        "valid": false,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 2,
+        "valid": false,
+        "clear": false,
+        "dock": false
+      }
+    ],
+    "tops": [
+      {
+        "point": {
+          "x": 193,
+          "z": -13.0960046348162
+        },
+        "min": 0,
+        "max": 0
+      },
+      {
+        "point": {
+          "x": 189,
+          "z": -13.0960046348162
+        },
+        "min": 0,
+        "max": 0
+      }
+    ],
+    "brake": {
+      "slow": true,
+      "fast": false
+    },
+    "branch": null
+  },
+  {
+    "seed": 317,
+    "name": "cloches",
+    "heading": 3.141592653589793,
+    "bounds": {
+      "minX": 42.08583587266878,
+      "maxX": 153.972,
+      "minZ": -39.30340314730536,
+      "maxZ": 90.3
+    },
+    "uses": [
+      {
+        "a": 2,
+        "b": 0,
+        "valid": true,
+        "clear": true,
+        "dock": true
+      },
+      {
+        "a": 2,
+        "b": -2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "valid": true,
+        "clear": true,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 0,
+        "valid": false,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": -2,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 8,
+        "b": 2,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 0,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": -2,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 10,
+        "b": 2,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 0,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": -2,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      },
+      {
+        "a": 20,
+        "b": 2,
+        "valid": true,
+        "clear": false,
+        "dock": false
+      }
+    ],
+    "tops": [
+      {
+        "point": {
+          "x": 114,
+          "z": 60.099999999999994
+        },
+        "min": 0,
+        "max": 0.06094555900493937
+      },
+      {
+        "point": {
+          "x": 114,
+          "z": 63.5
+        },
+        "min": 1.2910097888596965,
+        "max": 1.35
+      }
+    ],
+    "brake": {
+      "slow": true,
+      "fast": false
+    },
+    "branch": {
+      "west": [
+        {
+          "point": {
+            "x": 114,
+            "z": 45
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 108.7,
+            "z": 48.2
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 109.9,
+            "z": 52.35
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 111.4,
+            "z": 54.9
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 114,
+            "z": 55.9
+          },
+          "valid": true,
+          "toNext": true
+        }
+      ],
+      "east": [
+        {
+          "point": {
+            "x": 114,
+            "z": 45
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 119.3,
+            "z": 48.2
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 118.1,
+            "z": 52.35
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 116.6,
+            "z": 54.9
+          },
+          "valid": true,
+          "toNext": true
+        },
+        {
+          "point": {
+            "x": 114,
+            "z": 55.9
+          },
+          "valid": true,
+          "toNext": true
+        }
+      ]
+    }
+  }
+]
