@@ -148,6 +148,7 @@ jobs:
 
   shard:
     needs: build
+    if: always() && !cancelled() && needs.build.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
@@ -315,7 +316,7 @@ jobs:
           name: github-pages-${{ github.run_attempt }}
           path: dist
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: always() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.prepare-pages.result == 'success'
     needs: prepare-pages
     permissions:
       contents: read

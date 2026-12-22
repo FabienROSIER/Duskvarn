@@ -214,7 +214,7 @@ def evaluate(expr,fields,cancelled):
 class Workflow(unittest.TestCase):
     def test_matrix(self):
         y=WORKFLOW.read_text()
-        c={n:condition(y,n) for n in ('promotion','build','verify','prepare-pages')}
+        c={n:condition(y,n) for n in ('promotion','build','shard','verify','prepare-pages','deploy')}
         statuses=('success','failure','skipped','cancelled')
         for event,ref,attempt in [('push','refs/heads/main','1'),('push','refs/heads/main','2'),('pull_request','refs/pull/42/merge','1'),('push','refs/heads/other','1')]:
             for cancel,pr,reuse,build,shard,verify in itertools.product((False,True),statuses,('true','false',''),statuses,statuses,statuses):
@@ -223,9 +223,46 @@ class Workflow(unittest.TestCase):
                 eligible=event=='push' and ref=='refs/heads/main' and attempt=='1' and pr=='success' and reuse=='true'
                 self.assertEqual(evaluate(c['promotion'],fields,cancel),event=='push' and ref=='refs/heads/main' and attempt=='1')
                 self.assertEqual(evaluate(c['build'],fields,cancel),not cancel and not eligible)
+                self.assertEqual(evaluate(c['shard'],fields,cancel),not cancel and build=='success')
                 self.assertEqual(evaluate(c['verify'],fields,cancel),not cancel and (build!='skipped' or shard!='skipped'))
                 expect=not cancel and event=='push' and ref=='refs/heads/main' and ((eligible and (build,shard,verify)==('skipped',)*3) or (not eligible and (build,shard,verify)==('success',)*3))
                 self.assertEqual(evaluate(c['prepare-pages'],fields,cancel),expect)
+                for prepared in statuses:
+                    fields['needs.prepare-pages.result']=prepared
+                    self.assertEqual(evaluate(c['deploy'],fields,cancel),not cancel and event=='push' and ref=='refs/heads/main' and prepared=='success')
+    def test_transitive_skip_regression(self):
+        # PR111: promotion skipped, build green, but implicit success() skipped
+        # shard due to its skipped ancestor. Every dependent job needs an explicit
+        # status function and its own strict gate, not GitHub's implicit success().
+        y=WORKFLOW.read_text()
+        dependencies={'build':'promotion','shard':'build','verify':'[build, shard]',
+                      'prepare-pages':'[promotion, build, shard, verify]','deploy':'prepare-pages'}
+        self.assertEqual(set(re.findall(r'^  ([a-z-]+):$',y.split('\njobs:\n',1)[1],re.M)),set(dependencies)|{'promotion'})
+        for name,needs in dependencies.items():
+            with self.subTest(job=name):
+                self.assertIn('    needs: '+needs+'\n',job_body(y,name))
+                self.assertIn('always()',condition(y,name))
+                self.assertIn('!cancelled()',condition(y,name))
+        self.assertNotIn('    needs:',job_body(y,'promotion'))
+        self.assertIn('part: [1, 2, 3]',job_body(y,'shard'))
+        self.assertIn('require-jobs --build "$BUILD" --shards "$SHARDS"',job_body(y,'verify'))
+        # Real skip ancestors in the two valid routes; direct predecessor must
+        # still have succeeded. These conditions must not admit failed jobs.
+        for event,ref,attempt,promotion,reuse in [
+            ('pull_request','refs/pull/111/merge','1','skipped',''),
+            ('push','refs/heads/main','2','skipped',''),
+            ('push','refs/heads/main','1','failure',''),
+            ('push','refs/heads/main','1','success','false'),
+            ('push','refs/heads/main','1','success','true')]:
+            fields={'github.event_name':event,'github.ref':ref,'github.run_attempt':attempt,
+                    'needs.promotion.result':promotion,'needs.promotion.outputs.reuse':reuse}
+            for name in ('build','shard','verify','prepare-pages','deploy'):
+                runs=evaluate(condition(y,name),fields,False)
+                fields['needs.'+name+'.result']='success' if runs else 'skipped'
+            short=promotion=='success' and reuse=='true'
+            self.assertEqual(tuple(fields['needs.'+n+'.result'] for n in ('build','shard','verify')),
+                             ('skipped',)*3 if short else ('success',)*3)
+            self.assertEqual(fields['needs.deploy.result'],'success' if event=='push' else 'skipped')
     def test_optional_transfer_decision(self):
         y=WORKFLOW.read_text();body=job_body(y,'promotion')
         decision=body.split('id: decision',1)[1]
