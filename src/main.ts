@@ -609,6 +609,14 @@ function hud(){
   const localAulnaie=s.region==='shoal'&&s.shoalVisited?islandToLocal(s.seed,'shoal',s.player):null;
   const nearAulnaie=!trip&&!mode&&!surveying&&!blocked()&&!!localAulnaie&&Math.abs(localAulnaie.x)<=20&&localAulnaie.z>=26&&localAulnaie.z<=44;
   const aulnaieFailed=canvas.dataset.aulnaieOuvrages==='erreur';
+  // The models can be absent while the native passage/quay remains real.
+  // Local persistent status is distinct from the short action/result notice.
+  const aulnaieRepere=$('aulnaie-model-repere');
+  const aulnaieRepereText=nearAulnaie&&canvas.dataset.aulnaieOuvrages!=='blender'?
+    (aulnaieFailed?'Aulnaie · modèles indisponibles · Pause pour recharger':'Aulnaie · ouvrages en chargement'):'';
+  if(aulnaieRepere.textContent!==aulnaieRepereText)aulnaieRepere.textContent=aulnaieRepereText;
+  if(aulnaieRepere.hidden===!!aulnaieRepereText)aulnaieRepere.hidden=!aulnaieRepereText;
+
   if(!aulnaieFailed||s.region!=='shoal')aulnaieFailureNotified=false;
   if(canvas.dataset.aulnaieOuvrages==='blender'&&!note.hidden&&note.textContent===aulnaieFailureMessage)feedback('Modèles de l’Aulnaie rechargés.');
   if(nearAulnaie&&aulnaieFailed&&!aulnaieFailureNotified&&(note.hidden||!note.textContent)){aulnaieFailureNotified=true;feedback(aulnaieFailureMessage,false);}
