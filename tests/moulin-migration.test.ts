@@ -88,3 +88,58 @@ test('l’activation attend le commit durable ; échec et double validation ne d
  const persisted=await activation.run(s,saw,box,true,async()=>{attempts++;return 'carnet-derive';});
  assert.equal(persisted.ok,true);assert.equal(attempts,2);assert.equal(saveClochesSession(s),before);
 });
+
+test('transaction : origines uniques et révision comparée, aucune réécriture après conflit',async()=>{
+ const {s,saw,box}=fixture(),c=migration.prepareMoulinDerivation(s,saw,box,true);
+ assert.equal(c.ok,true);if(!c.ok)return;
+ const {atomicMemory,makeStableMoulinRepository}=await import('./moulin-store-fixture.ts');
+ const db=atomicMemory(),repo=makeStableMoulinRepository(db);
+ const [first,second]=await Promise.allSettled([repo.create('copie-a',c.raw,'1'),repo.create('copie-b',c.raw,'1')]);
+ assert.equal(first.status,'fulfilled');assert.equal(second.status,'rejected');
+ const row=await repo.get('copie-a');assert.ok(row);
+ assert.deepEqual([row.primary,row.backup,row.revision],[c.raw,c.raw,1]);
+ assert.equal(await repo.get('copie-b'),null);
+ const next=migration.inspectStableMoulin(c.raw);assert.equal(next.kind,'stable');
+ if(next.kind!=='stable')return;
+ assert.equal(uninstallMoulin(next.session).ok,true);
+ const raw=migration.saveStableMoulin(next.session);
+ const [confirmed,stale]=await Promise.allSettled([repo.save(row.id,1,raw),repo.save(row.id,1,c.raw)]);
+ assert.equal(confirmed.status,'fulfilled');assert.equal(stale.status,'rejected');
+ assert.deepEqual(await repo.get(row.id),{...row,primary:raw,backup:c.raw,revision:2});
+});
+
+test('transaction avortée : le principal et le secours ressortent exactement intacts',async()=>{
+ const {s,saw,box}=fixture(),c=migration.prepareMoulinDerivation(s,saw,box,true);
+ assert.equal(c.ok,true);if(!c.ok)return;
+ const {atomicMemory,makeStableMoulinRepository}=await import('./moulin-store-fixture.ts');
+ const db=atomicMemory(),repo=makeStableMoulinRepository(db);
+ db.failCommit();
+ await assert.rejects(repo.create('a',c.raw,'1'));
+ assert.equal(await repo.get('a'),null);
+ const saved=await repo.create('a',c.raw,'1');
+ const next=migration.inspectStableMoulin(c.raw);assert.equal(next.kind,'stable');
+ if(next.kind!=='stable')return;
+ assert.equal(uninstallMoulin(next.session).ok,true);
+ db.failCommit();
+ await assert.rejects(repo.save('a',1,migration.saveStableMoulin(next.session)));
+ assert.deepEqual(await repo.get('a'),saved);
+ const forged=JSON.parse(c.raw);forged.requires.push('future.v2');
+ await assert.rejects(repo.save('a',1,JSON.stringify(forged)));
+ assert.deepEqual(await repo.get('a'),saved);
+});
+
+test('les sauvegardes simultanées d’un même onglet utilisent le dernier acquittement, jamais une ancienne révision',async()=>{
+ const {makeMoulinSaveQueue}=await import('../src/moulin-store.ts');
+ const base={id:'a',revision:4,primary:'ancien',backup:'précédent'};
+ const calls:number[]=[];let finish:(r:typeof base)=>void=()=>{};
+ const queue=makeMoulinSaveQueue(base,async(_id,rev,raw)=>{
+  calls.push(rev);
+  if(raw==='premier')return new Promise(resolve=>{finish=resolve;});
+  return {...base,revision:6,primary:raw};
+ });
+ const a=queue.save('premier'),b=queue.save('second');await Promise.resolve();
+ assert.deepEqual(calls,[4]);
+ finish({...base,revision:5,primary:'premier'});
+ await Promise.all([a,b]);
+ assert.deepEqual(calls,[4,5]);assert.equal(queue.row().primary,'second');
+});
