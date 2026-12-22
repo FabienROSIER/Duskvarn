@@ -2,6 +2,8 @@
 
 Base Pages vérifiée à cette qualification : .107 (`0cfb616`). La .108 (`182b8f91`) est fusionnée et en validation de production, publication non encore vérifiée. Les preuves historiques .106 (`7e1c24de`, 576 moteur/442 Chromium/58 fichiers Pages) et .105 (`c65e1060`) restent ci-dessous. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
+- [ ] Moulin des relais : chantier LAB120 séparé. Banc moteur comparatif achevé ; qualifier interface, visuels et deux sorties sans publier. [Suivi](docs/LAB-MOULIN-APP.md).
+
 ## Publication et reprise cloud
 - [x] Sauvegarder la reconstruction UX .108 et les sept fichiers QA exacts dans les branches autorisées, après tests ciblés.
 - [ ] Valider la CI parallèle reconstruite sur GitHub puis les fichiers effectivement publiés ; 27 garde-fous et build vérifiés localement, aucune réduction de la recette.

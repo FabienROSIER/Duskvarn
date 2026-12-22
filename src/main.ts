@@ -1,5 +1,8 @@
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
 import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
+import {drawMoulinCard,rackRecipeAction} from './lab-moulin-panel.ts';
+import {isMoulinLab,moulinSlot,readMoulinCopy,inspectMoulinInstall} from './lab-moulin-app.ts';
+import {moulinSession,manageMoulinSession,saveMoulinSession,stepMoulinSession,type MoulinSession} from './lab-moulin-relais.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
 import {emptySlot,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
@@ -33,6 +36,12 @@ import {chalkSite,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawCha
 import {constructionGround} from './world.ts';
 import {forgeSites,forgeView,forgeAction,useForge,forgeWarmth,ferrureStock,ferrureWallIds,forgeLearned,ferrureSupports,canPlaceFerrure,placeFerrure,manageClochesSession} from './fours.ts';
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
+const lab=isMoulinLab(new URLSearchParams(location.search));
+const moulinEntry=$<HTMLAnchorElement>('lab-moulin-entry');
+moulinEntry.href=lab?location.pathname:'?lab=moulin';
+moulinEntry.textContent=lab?'Quitter le laboratoire (carnets ordinaires)':'Ouvrir le laboratoire : Moulin des relais';
+$('lab-moulin-note').hidden=!lab;
+const keyOf=lab?moulinSlot:saveKey;
 const canvas=$<HTMLCanvasElement>('scene');
 const combatImpact=makeCombatImpact($('combat-impact'),canvas);
 const seedBox=$<HTMLInputElement>('seed');
@@ -187,10 +196,12 @@ const motionPose=():MotionPose=>{
   const v=presentationCloches(session),p=v?.player??s.player;
   return {x:p.x,z:p.z,a:p.a,zone:v?(v.atSea?'cloches-sea':'cloches'):atSea(s)?'sea':s.region};
 };
-const storageKey=(n=slot)=>saveKey(n);
+const storageKey=(n=slot)=>keyOf(n);
+let moulin=moulinSession(session);
+const snapshot=()=>lab?saveMoulinSession(moulin):saveClochesSession(session);
 
 function getEntry(id=slot){
-  try{return readCarnet(id,true);}catch{return null;}
+  try{return readCarnet(id,true,lab);}catch{return null;}
 }
 const getSave=(id=slot)=>getEntry(id)?.state??null;
 let writer=slotWriter(storageKey(),emptySlot());
@@ -201,7 +212,7 @@ function noteConflict(){
     if(menu.hidden)feedback('Ce carnet a changé ailleurs. Ta partie reste ici : ouvre Pause pour la conserver.',false);
   }
 }
-const validSnapshot=(raw:string)=>!!readClochesSession(raw);
+const validSnapshot=(raw:string)=>!!(lab?readMoulinCopy(raw):readClochesSession(raw));
 let rotateSnapshot=validSnapshot;
 function trackSlot(bytes:SlotBytes,canRotate=validSnapshot){
   writer=slotWriter(storageKey(),bytes);rotateSnapshot=canRotate;saveConflict.hidden=true;
@@ -227,7 +238,7 @@ function feedback(why:string,ok=true){
 function save(visible=false){
   if(!started)return false;
   try {
-    if(!writer.write(localStorage,saveClochesSession(session),rotateSnapshot)){noteConflict();return false;}
+    if(!writer.write(localStorage,snapshot(),rotateSnapshot)){noteConflict();return false;}
     rotateSnapshot=validSnapshot;
     if(visible)feedback('Partie enregistrée dans l’emplacement '+slot+'.');
     return true;
@@ -241,11 +252,11 @@ function canLeaveSlot(){
 function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
 function lockControls(){combatImpact.clear();stopOrbit();stopBuildTap();stopMovement();tick=0;lag=0;previousMotion=undefined;}
 let followingColdHalt=false;
-function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
+function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot,qualifiedLab?:MoulinSession|null){
   trackSlot(bytes,canRotate);
   recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
   watching=null;routeExpanded=false;followingColdHalt=false;
-  s=w;session=qualified??clochesSession(w);lastFerrureKey="";started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
+  s=w;session=qualified??clochesSession(w);moulin=qualifiedLab??moulinSession(session);lastFerrureKey="";started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
   document.body.classList.add('in-game');lockControls();hud();save();
 }
 function lisiereBlocked(){
@@ -296,7 +307,7 @@ function cancelBuild(){
   if(restoreFocus)$('build').focus({preventScroll:true});
 }
 function occupied(id:string){
-  try{return localStorage.getItem(saveKey(id))!==null||localStorage.getItem(saveKey(id)+'-backup')!==null;}
+  try{return localStorage.getItem(keyOf(id))!==null||localStorage.getItem(keyOf(id)+'-backup')!==null;}
   catch{return false;}
 }
 function showSave(){
@@ -306,25 +317,26 @@ function showSave(){
   if(best){slot=best;slots.value=best;}
 }
 async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promise<CarnetImport|null>{
-  if(file.size>170_000)return {error:'Sauvegarde trop volumineuse.'};
+  if(file.size>(lab?340_000:170_000))return {error:'Sauvegarde trop volumineuse.'};
   const source=await file.text().catch(()=>'');
   if(!stillOpen())return null;
-  const next=readClochesSession(source);
+  const nextLab=lab?readMoulinCopy(source):null;
+  const next=lab?nextLab?.cloches??null:readClochesSession(source);
   if(!next)return {error:futureCarnet(source)?newerCarnetMessage:'Sauvegarde invalide ou incompatible.'};
   const free=ids.find(id=>!occupied(id));
   if(!free)return {error:'Aucun emplacement libre ; aucun carnet n’a été écrasé.'};
   if(reprise&&!canLeaveSlot())return null;
   let raw:string;
   try{
-    raw=saveClochesSession(next);
+    raw=nextLab?saveMoulinSession(nextLab):saveClochesSession(next);
     // Let the same writer confirm both copies are empty. Do not select or
     // resume this adventure before the imported snapshot really exists.
-    if(!slotWriter(storageKey(free),emptySlot()).write(localStorage,raw,value=>!!readClochesSession(value)))
+    if(!slotWriter(storageKey(free),emptySlot()).write(localStorage,raw,validSnapshot))
       return {error:'Ce carnet a changé. Aucun carnet n’a été écrasé.'};
   }catch{return {error:'Impossible d’enregistrer ce carnet. Vérifie le stockage du navigateur.'};}
   if(reprise){
     slot=slots.value=free;
-    begin(next.world,{raw,backup:null},next);
+    begin(next.world,{raw,backup:null},next,validSnapshot,nextLab);
   }else showSave();
   return {id:free};
 }
@@ -332,12 +344,12 @@ const openCarnets=setupCarnets(id=>{
   const entry=getEntry(id);if(!entry?.state){showSave();return;}
   sounds.unlock();
   slot=slots.value=id;
-  begin(entry.state,entry.bytes,entry.session,entry.canRotate);
+  begin(entry.state,entry.bytes,entry.session,entry.canRotate,entry.labSession);
 },id=>{
   showSave();
   feedback('Carnet '+id+' supprimé. Tu peux lancer une nouvelle partie.');
   $('start').focus();
-},importCarnet,true);
+},importCarnet,true,lab);
 window.addEventListener('storage',e=>{
   if(!intro.hidden){showSave();return;}
   if(started&&(e.key===null||e.key===storageKey()||e.key===storageKey()+'-backup')){
@@ -733,6 +745,9 @@ function hud(){
     description=surLeChantierCite(s)?(s.cite?'Retour à pied par le quai haut':'Le treuil de la halle est au bout du quai'):
       bifurcationHalle(s)?'Halle · par la corniche ou le pont de service':underLee(s)?'Plateau sous le vent':'À pied sur le Goulet';
   if(ouvrage)description=ouvrage.hint;
+  if(lab&&!mode&&!voyage.atSea&&s.region==='shoal'&&foot?.kind==='none'&&!ouvrage&&
+    s.buildings.some(b=>b.kind==='scierie'&&dist(b,s.player)<=3.5))
+    description='Scierie · Fabriquer → Camp';
   if(foot?.kind==='boat'&&(s.player.temp>35||(cover.covered&&cover.fire))){
     if(shelterAdvice==='prepare')description='Toit + feu pour le retour ?';
     else if(shelterAdvice==='prepared')description='Repli prêt pour le retour.';
@@ -941,7 +956,7 @@ $('start').addEventListener('click',()=>{
   slot=slots.value=free;
   begin(seed===postcard.seed?postcard:newWorld(seed));feedback('Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.');
 });
-$('continue').addEventListener('click',()=>{sounds.unlock();const old=getEntry();if(old?.state){begin(old.state,old.bytes,old.session,old.canRotate);feedback('Partie reprise, au moment exact de la sauvegarde.');}else if(old?.future||old?.divergent){showSave();openCarnets();}});
+$('continue').addEventListener('click',()=>{sounds.unlock();const old=getEntry();if(old?.state){begin(old.state,old.bytes,old.session,old.canRotate,old.labSession);feedback('Partie reprise, au moment exact de la sauvegarde.');}else if(old?.future||old?.divergent){showSave();openCarnets();}});
 $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
 $('return-title').addEventListener('click',()=>{
@@ -996,6 +1011,19 @@ benchPlan.onclick=()=>{
 };
 type CampAction=Parameters<typeof manage>[2];
 type CampFocus={id:string;action:CampAction};
+const moulinModelStatus=()=>scene.moulinStatus();
+let moulinRequest:Promise<void>|undefined;
+function requestMoulinModel(retry=false){
+  const current=scene.prepareMoulin(retry);
+  if(current&&current!==moulinRequest){
+    moulinRequest=current;
+    void current.then(()=>{
+      if(moulinRequest!==current)return;
+      moulinRequest=undefined;
+      if(book.open&&category===3)drawBook();
+    });
+  }
+}
 function drawCamp(list:HTMLElement,focus?:CampFocus){
   let nextFocus:HTMLElement|undefined;
   const nearby=s.buildings.filter(b=>legacyBuildingShore(b)===s.region).sort((a,b)=>dist(a,s.player)-dist(b,s.player));
@@ -1026,7 +1054,8 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
           return;
         }
         const keep=action==='collect'&&e.detail===0&&document.activeElement===btn;
-        const result=manageClochesSession(session,b.id,action);
+        const linked=lab&&moulin.moulin&&(b.id===moulin.moulin.sawId||b.id===moulin.moulin.crateId&&action==='remove');
+        const result=linked?manageMoulinSession(moulin,b.id,action):manageClochesSession(session,b.id,action);
         if(result.ok)scene.gesture(s,action==='collect'?'pickup':'build',b);
         outcome(result,'outil');
         const following=result.ok?current?.recipe.job:action;
@@ -1087,6 +1116,20 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
           continue;
         }
       }
+    }
+    if(lab&&close&&s.region==='shoal'&&b.kind==='scierie'){
+      if(inspectMoulinInstall(moulin,b.id).candidates.length)requestMoulinModel();
+      drawMoulinCard(card,moulin,b,{
+        model:moulinModelStatus(),
+        retry:()=>requestMoulinModel(true),
+        apply:(op,action)=>{
+          const result=op();
+          if(result.ok)scene.gesture(s,action==='take'||action==='charge'?'pickup':'use',b);
+          outcome(result,'outil');drawBook();$('book-note').textContent=result.why;
+          (list.querySelector<HTMLButtonElement>('[data-moulin="'+action+'"]:not(:disabled)')??list.querySelector<HTMLButtonElement>('[data-moulin]:not(:disabled)')??$('close-book')).focus({preventScroll:true});
+        }
+      });
+      if(moulin.moulin?.sawId===b.id)continue;
     }
     const current=production(b,s.t);
     if(current){
@@ -1216,6 +1259,12 @@ function drawBook(campFocus?:CampFocus){
         button.setAttribute('aria-describedby',hint.id);
       }
     }
+    const fromRack=lab?rackRecipeAction(moulin,r.id,op=>{
+      const result=op();
+      if(result.ok)scene.gesture(s,'craft');
+      outcome(result,'silex');drawBook();$('book-note').textContent=result.why;
+      (list.querySelector<HTMLButtonElement>('[data-moulin-recipe="'+r.id+'"]')??tabs[category]).focus({preventScroll:true});
+    }):null;
     const first=crateResources.find(k=>missing.some(part=>part.key===k));
     if(why==='Matériaux manquants'&&box&&localStock&&first&&missing.every(({key,have,need})=>{
       const k=crateResources.find(k=>k===key);
@@ -1227,6 +1276,8 @@ function drawBook(campFocus?:CampFocus){
       link.setAttribute('aria-label','Voir le casier pour retirer '+(first==='bois'?'du bois':first==='pierre'?'des pierres':'des fibres'));
       link.onclick=()=>openRecipeCrate(box.id,first);
       actions.append(button,link);card.append(actions);
+    }else if(fromRack){
+      const actions=document.createElement('div');actions.className='recipe-crate-actions';actions.append(button,fromRack);card.append(actions);
     }else card.append(button);
     list.append(card);
   }
@@ -1336,14 +1387,14 @@ slots.addEventListener('change',()=>{
   const selected=slots.value;
   if(selected===slot||!['1','2','3'].includes(selected))return;
   const existing=getEntry(selected);
-  if(existing?.state){if(!canLeaveSlot()){slots.value=slot;return;}slot=selected;begin(existing.state,existing.bytes,existing.session,existing.canRotate);feedback('Emplacement '+slot+' repris.');}
+  if(existing?.state){if(!canLeaveSlot()){slots.value=slot;return;}slot=selected;begin(existing.state,existing.bytes,existing.session,existing.canRotate,existing.labSession);feedback('Emplacement '+slot+' repris.');}
   else if(existing?.future){slots.value=slot;feedback(newerCarnetMessage,false);}
   else if(existing?.divergent){slots.value=slot;feedback('Deux versions de ce carnet restent à préserver. Exporte-les ou copie une version dans un carnet libre depuis l’accueil.',false);}
   else if(occupied(selected)){slots.value=slot;feedback('Ce carnet est illisible. Il n’a pas été écrasé.',false);}
   else {save();slot=selected;trackSlot(emptySlot());if(save(true))feedback('Copie enregistrée dans l’emplacement '+slot+'.');}
 });
 $('export').addEventListener('click',()=>{
-  if(started)download(saveClochesSession(session),'duskvarn-graine-'+s.seed);
+  if(started)download(snapshot(),(lab?'duskvarn-lab-moulin-':'duskvarn-graine-')+s.seed);
 });
 $<HTMLInputElement>('import').addEventListener('change',async e=>{
   const input=e.currentTarget as HTMLInputElement,f=input.files?.[0];input.value='';
@@ -1438,7 +1489,8 @@ function frame(now:number){
       previousMotion=motionPose();
       const attacker=s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact,lisiereImpact=s.lisiereImpact;
       const move={x:x*cos+z*sin,z:z*cos-x*sin},helm={steer:-x,throttle:-z};
-      if(session.excursion||s.nav.mode==='sailing')stepClochesSession(session,SIM_DT,helm,move);
+      if(lab&&moulin.moulin)stepMoulinSession(moulin,SIM_DT,helm,move,keys.has('shift'));
+      else if(session.excursion||s.nav.mode==='sailing')stepClochesSession(session,SIM_DT,helm,move);
       else step(s,SIM_DT,move,keys.has('shift'),helm);
       if(surveying&&s.died!==deaths){closeSurvey();hud();}
       // Only a charge that actually hit spends the attack during a simulation step.
@@ -1476,6 +1528,9 @@ function frame(now:number){
     warmShelter:shelterAudio.covered&&shelterAudio.fire,danger:hostile||undefined},dt);
 
   if(!document.hidden){tick++;hudTime+=dt;if(hudTime>.13){hudTime=0;hud();}renderGhost();
+    const machine=lab?moulin.moulin:undefined;
+    scene.setMoulin(machine?{sawId:machine.sawId,rack:machine.rack,energy:machine.completed*machine.duration+(machine.job?.dose??0)}:undefined);
+    if(lab&&machine)canvas.dataset.moulinModele=scene.moulinStatus();else delete canvas.dataset.moulinModele;
     const pose=motionPose();
     const rendered=active&&!watching?sampleMotion(previousMotion,pose,lag/SIM_DT):pose;
     scene.setChalk(chalkVisible(session),trip?trip.height:(x,z)=>constructionGround(s,x,z),`${s.seed}:${trip?'cloches':s.region}:${s.cite?.ouvrage??''}`);

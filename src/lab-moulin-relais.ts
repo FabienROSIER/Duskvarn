@@ -1,5 +1,5 @@
 /** Laboratory only. No live APP import, new collision shape or world migration. */
-import {atSea,assemble,constructionGround,crateTotal,CRATE_LIMIT,dist,manage,recipes,seaWeather,stock,transferCrate,type P,type State} from './world.ts';
+import {atSea,assemble,constructionGround,crateTotal,CRATE_LIMIT,dist,manage,recipes,seaWeather,stock,transferCrate,step,type P,type State} from './world.ts';
 import {frame,sweep,occupied,WALL} from './solides.ts';
 import {furnitureBody} from './solides-usage.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
@@ -92,10 +92,19 @@ export function moulinWind(s:State,p:P,time=s.t){
  return {...e,wind,power:Math.max(0,Math.min(1,wind/.41*e.clearFraction))};
 }
 
-export function installMoulin(s:MoulinSession,sawId:string,crateId:string):Result{
- if(s.moulin)return refused('Un moulin est déjà monté.');
+export function moulinInstallBlocker(s:MoulinSession,sawId:string,crateId:string,exposureRequired=false){
+ if(s.moulin)return 'Un moulin est déjà monté.';
  const w=s.cloches.world,p=links(w,{sawId,crateId});
- if(!p||!moulinLinkClear(w,p.saw,p.box)||p.saw.batch||!local(s,p.saw)||!local(s,p.box)||!hasBench(w,p.saw))return refused('Scierie vide, casier et établi proches, au Goulet et sur sol sec.');
+ if(!p||p.saw.batch||!local(s,p.saw)||!local(s,p.box)||!hasBench(w,p.saw))return 'Scierie vide, casier et établi proches, au Goulet et sur sol sec.';
+ if(!moulinLinkClear(w,p.saw,p.box))return 'Liaison au casier obstruée ou sol discontinu.';
+ if(exposureRequired&&moulinExposure(w,p.saw).clearFraction===0)return 'Rotor à l’ombre : trouve un emplacement exposé au nord.';
+ return '';
+}
+export function installMoulin(s:MoulinSession,sawId:string,crateId:string):Result{
+ const blocker=moulinInstallBlocker(s,sawId,crateId);
+ if(blocker)return refused(blocker);
+ const w=s.cloches.world,p=links(w,{sawId,crateId})!;
+
  const a=stock(w);
  if(w.bag.bois<MOULIN_COST.bois||w.bag.pierre<MOULIN_COST.pierre||a.planche<MOULIN_COST.planche||a.corde<MOULIN_COST.corde)
   return refused('Il faut 2 bois, 2 pierre, 2 planches et 1 corde.');
@@ -137,9 +146,10 @@ function advanceMoulin(s:MoulinSession,dt:number,time:number){
   else break;
  }
 }
-export function stepMoulinSession(s:MoulinSession,dt:number,helm:Helm,dir:P={x:0,z:0}):MoulinSession{
+export function stepMoulinSession(s:MoulinSession,dt:number,helm:Helm,dir:P={x:0,z:0},sprint=false):MoulinSession{
  const before=s.cloches.world.t;
- stepClochesSession(s.cloches,dt,helm,dir);
+ if(sprint&&!s.cloches.excursion&&s.cloches.world.nav.mode!=='sailing')step(s.cloches.world,dt,dir,true,helm);
+ else stepClochesSession(s.cloches,dt,helm,dir);
  const elapsed=s.cloches.world.t-before;
  // No Date.now, no catch-up on open; only actually advanced world time.
  if(elapsed>0)advanceMoulin(s,elapsed,before+elapsed/2);

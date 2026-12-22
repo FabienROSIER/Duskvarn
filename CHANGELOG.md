@@ -1,5 +1,9 @@
 # Historique
 
+### Laboratoire séparé · Moulin des relais
+
+- Moulin optionnel : opt-in, trois carnets isolés, installation locale payée, rack et vrai temps monde avec le kit Blender. Aucune fin de quête ni publication ; [conditions et preuves](docs/LAB-MOULIN-APP.md).
+
 ## 0.1.109 · Direction artistique : Cité et Bête de lisière (candidat non publié)
 
 - Quatre objets de la Cité remplacés par leurs vrais meshes Blender originaux (caisson, anneau et socle, muret, treuil), avec planches préalables, scripts et source conservés. Appuis, collisions, coûts, actions et carnets inchangés. Statut prêt après montage réel, erreur locale et réessai, aucun faux objet de secours. [Recette Cité](docs/QA-CITE-BLENDER-109.md) : 6/6 Chromium ciblés, revue DA portrait/paysage.
