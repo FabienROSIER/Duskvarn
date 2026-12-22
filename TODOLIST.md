@@ -106,3 +106,7 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 - [ ] Prouver deux services concrets de la [Dernière Halte](docs/LIGNE-ROUGE-DERNIERE-HALTE.md) qui battent le meilleur camp fixe et canot : différents travaux, préparation libre, vrais appuis/coûts, résultats persistants non identiques. Ne pas forcer une succession de quêtes.
 - [ ] Reprendre Dent/Marais uniquement avec activité locale utile et avantage éprouvé ; séparer les améliorations facultatives de construction du fil rouge.
 - [ ] Valider vraie fin, reprise après elle, évolution du personnage et autre carnet indépendant ; aucun chiffre d’heures sans mesure de parties réelles.
+
+## Reprise après incident cloud (laboratoire)
+- [x] Reconstruire moteur Dent et garde v10 distincte, vrais trajets 42/233, anciens carnets historiques ; voir [contrat](docs/RECOVERY-DENT-MASSIF-22-12.md).
+- [ ] Sauvegarde distante branche dev, revue, renderer/UI réel et recette navigateur ; aucun ancien v10 perdu migré. Reprendre Brumecorne puis Massif/variante/camp par tranches validées.

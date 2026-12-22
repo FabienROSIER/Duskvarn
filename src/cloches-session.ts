@@ -1,3 +1,4 @@
+import {DENT_CAPABILITY,attachDentExcursion,encodeDentExcursion,interactDentSession,poseDent,stepDentSession} from './dent.ts';
 import {forgeAction,useForge,forgeWarmth,readFerrage,foursBlocked,METAL_CAPABILITY,type Ferrage} from './fours.ts';
 export {manageClochesSession} from './fours.ts';
 import {chalkAvailable,learnChalk,readArpentage,type Arpentage} from './arpenteur.ts';
@@ -6,22 +7,23 @@ import {decodeNavigation,launch,navigationPose,tryDock,landBlocksDirectRoute,ree
 import {isCoastalCapability,act,atSea,boatPose,futureCarnet,restore,serialize,step,stepOffshoreClock,stepSeaThermalVitals,applyLandThermalVitals,recoverDeathVitals,voyageStatus,worldHeight,gather,place,type Build,type State} from './world.ts';
 
 type ClochesWind='east'|'west';
-type Excursion={nav:NavigationState;foot?:NavPoint;facing?:number;wind?:ClochesWind;rockPress?:number};
+type Excursion={kind?:'dent';nav:NavigationState;foot?:NavPoint;facing?:number;wind?:ClochesWind;rockPress?:number};
 // The local breeze alternates at dawn, but never changes under an already engaged boat.
 const ROCK_HINT_DELAY=.35;
 const newPassWind=(s:State):ClochesWind=>(s.seed+Math.max(0,Math.floor(s.t/900)-1))%2===0?'east':'west';
-export type ClochesSession={world:State;seen?:true;excursion?:Excursion;arpentage?:Arpentage;ferrage?:Ferrage};
+export type ClochesSession={world:State;seen?:true;excursion?:Excursion;arpentage?:Arpentage;ferrage?:Ferrage;dentEngaged?:true;dentSeen?:true};
 const capability='cloches-nav.v1';
 // An older v6 reader ignores unknown fields. Only a higher envelope stops it before fallback.
 const CLOCHES_SAVE_VERSION=7;
 const SURVEY_SAVE_VERSION=8, surveyCapability='chalk-survey.v1';
 const FERRAGE_SAVE_VERSION=9;
+const DENT_SAVE_VERSION=10;
 export const clochesSession=(world:State):ClochesSession=>({world});
 export type ClochesCap='goulet'|'cloches';
 // A cap belongs only to the current excursion. It is not a voyage action or a save field.
 const caps=new WeakMap<ClochesSession,ClochesCap>();
 export function chooseClochesCap(s:ClochesSession,cap:ClochesCap):boolean{
-  if(!s.seen||s.excursion?.nav.mode!=='sailing'||(cap!=='goulet'&&cap!=='cloches'))return false;
+  if(!s.seen||s.excursion?.kind==='dent'||s.excursion?.nav.mode!=='sailing'||(cap!=='goulet'&&cap!=='cloches'))return false;
   caps.set(s,cap);return true;
 }
 
@@ -34,6 +36,7 @@ function route(s:State){
 }
 
 export function whereClochesSession(s:ClochesSession){
+  if(s.excursion?.kind==='dent')return s.excursion.nav.mode==='sailing'?{kind:'dent-sea',lastDock:s.excursion.nav.lastDock==='home'?'goulet-ouest':'dent-anse'}:{kind:'land',region:'dent',dock:'dent-anse'};
   if(s.excursion)return s.excursion.nav.mode==='sailing'
     ?{kind:'cloches-sea',lastDock:s.excursion.nav.lastDock==='home'?'goulet-ouest':'cloches-anse'}
     :{kind:'land',region:'cloches',dock:'cloches-anse'};
@@ -43,15 +46,16 @@ export function whereClochesSession(s:ClochesSession){
 /** Shared player-facing names; a necessary v7 excursion envelope does not disclose its destination. */
 export function nomsExcursion(s:ClochesSession){
   if(!s.excursion)return null;
+  if(s.excursion.kind==='dent')return s.dentSeen?{marker:s.excursion.nav.mode==='sailing'?'En mer · Dent Blanche':'Dent Blanche · exploration',modeles:'Relief neigeux et canot'}:{marker:'En mer · au nord du Goulet',modeles:'Relief du nord et canot'};
   if(!s.seen)return {marker:'En mer · au large du Goulet',modeles:'Relief du large et canot'};
   return {marker:s.excursion.nav.mode==='sailing'?'En mer · Cloches creuses':'Cloches creuses · exploration',
     modeles:'Cloches creuses · relief calcaire et canot'};
 }
 export function poseClochesSession(s:ClochesSession){
-  return s.excursion?navigationPose(route(s.world).chart,s.excursion.nav):boatPose(s.world);
+  return s.excursion?.kind==='dent'?poseDent(s):s.excursion?navigationPose(route(s.world).chart,s.excursion.nav):boatPose(s.world);
 }
 export function presentationCloches(s:ClochesSession){
-  const e=s.excursion;if(!e)return null;
+  const e=s.excursion;if(!e||e.kind==='dent')return null;
   const f=route(s.world),boat=navigationPose(f.chart,e.nav),atSea=e.nav.mode==='sailing';
   const player=atSea?{x:boat.x,z:boat.z,a:boat.heading}:{...e.foot!,a:e.facing??0};
   const action=atSea?tryDock(f.chart,f.ports,e.nav):launch(f.chart,f.ports,e.nav,e.foot!);
@@ -91,6 +95,7 @@ export const placeClochesSession=(s:ClochesSession,kind:Build,p:NavPoint,angle=0
 
 export function stepClochesSession(s:ClochesSession,dt:number,helm:Helm,dir:NavPoint={x:0,z:0}):ClochesSession{
   if(!Number.isFinite(dt)||dt<=0)return s;
+  if(s.excursion?.kind==='dent')return stepDentSession(s,dt,helm,dir);
   if(!s.excursion){
     step(s.world,dt,dir,false,helm);
     return s;
@@ -142,6 +147,7 @@ function projectedPass(s:ClochesSession){
 }
 export const clochesPassageDisponible=(s:ClochesSession)=>projectedPass(s)!==null;
 export function interactClochesSession(s:ClochesSession):{ok:boolean;why:string}{
+  if(s.excursion?.kind==='dent')return interactDentSession(s);
   if(!s.excursion){
     const nav=projectedPass(s);
     if(nav){caps.delete(s);s.excursion={nav,wind:newPassWind(s.world)};return {ok:true,why:'Tu prends la passe.'};}
@@ -179,21 +185,23 @@ export function interactClochesSession(s:ClochesSession):{ok:boolean;why:string}
 
 export function saveClochesSession(s:ClochesSession):string{
   const legacy=serialize(s.world);
-  if(!s.excursion&&!s.seen)return legacy;
+  if(!s.excursion&&!s.seen&&!s.dentEngaged)return legacy;
   const old=JSON.parse(legacy);
-  const e=s.excursion;
+  const e=s.excursion?.kind==='dent'?undefined:s.excursion;
   const excursion=e&&(e.nav.mode==='moored'
     ?{region:'cloches',dock:'cloches-anse',foot:e.foot,wind:e.wind??'east',...(e.facing!==undefined?{facing:e.facing}:{})}
     :{region:'sea',wind:e.wind??'east',lastDock:e.nav.lastDock==='home'?'goulet-ouest':'cloches-anse',pose:{
       x:e.nav.x,z:e.nav.z,heading:e.nav.heading,speed:e.nav.speed,
     }});
-  return JSON.stringify({...old,version:s.ferrage?FERRAGE_SAVE_VERSION:s.arpentage?SURVEY_SAVE_VERSION:CLOCHES_SAVE_VERSION,
-    requires:[capability,...(s.arpentage?[surveyCapability]:[]),...(s.ferrage?[METAL_CAPABILITY]:[]),...(old.requires??[])],
-    cloches:{prior:old.version, ...(s.seen?{seen:true}:{}),...(excursion?{excursion}:{}),...(s.arpentage?{arpentage:s.arpentage}:{}),...(s.ferrage?{ferrage:s.ferrage}:{})}});
+  const cloches={prior:old.version, ...(s.seen?{seen:true}:{}),...(excursion?{excursion}:{}),...(s.arpentage?{arpentage:s.arpentage}:{}),...(s.ferrage?{ferrage:s.ferrage}:{})};
+  const requires=[capability,...(s.arpentage?[surveyCapability]:[]),...(s.ferrage?[METAL_CAPABILITY]:[]),...(old.requires??[])];
+  if(s.dentEngaged){const withCloches=!!s.seen||!!e,dentExcursion=encodeDentExcursion(s);return JSON.stringify({...old,version:DENT_SAVE_VERSION,requires:[...(withCloches?requires:old.requires??[]),DENT_CAPABILITY],...(withCloches?{cloches}:{}),dent:{prior:old.version,...(s.dentSeen?{seen:true}:{}),...(dentExcursion?{excursion:dentExcursion}:{})}});}
+  return JSON.stringify({...old,version:s.ferrage?FERRAGE_SAVE_VERSION:s.arpentage?SURVEY_SAVE_VERSION:CLOCHES_SAVE_VERSION,requires,cloches});
 }
 export function futureClochesSession(raw:string):boolean{
   try {
     const j=JSON.parse(raw);
+    if(j?.version===DENT_SAVE_VERSION)return Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&token!==METAL_CAPABILITY&&token!==DENT_CAPABILITY&&!isCoastalCapability(token));
     if(j?.version===FERRAGE_SAVE_VERSION)return Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&token!==METAL_CAPABILITY&&!isCoastalCapability(token));
     return j?.version===CLOCHES_SAVE_VERSION
       ?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&!isCoastalCapability(token))
@@ -204,7 +212,20 @@ const p=(v:unknown):v is NavPoint=>!!v&&typeof v==='object'&&'x'in v&&'z'in v&&N
 export function readClochesSession(raw:string):ClochesSession|null{
   try{
     if(raw.length>170_000||futureClochesSession(raw))return null;
-    const {requires,cloches,...base}=JSON.parse(raw);
+    const {requires,cloches,dent,...base}=JSON.parse(raw);
+    if(base.version===DENT_SAVE_VERSION){
+      if(!dent||typeof dent!=='object'||Array.isArray(dent)||![2,3,4,5,6].includes(dent.prior)||(dent.prior!==6&&base.baseVersion!==undefined)||Object.keys(dent).some(k=>!['prior','seen','excursion'].includes(k))||(dent.seen!==undefined&&dent.seen!==true))return null;
+      const withCloches=cloches!==undefined;if(withCloches&&(!cloches||cloches.prior!==dent.prior||cloches.excursion&&dent.excursion))return null;
+      const coastal=Array.isArray(requires)?requires.find(isCoastalCapability):undefined;if(coastal&&dent.prior!==6)return null;
+      const oldRequires=[...(withCloches?[capability,...(cloches.arpentage!==undefined?[surveyCapability]:[]),...(cloches.ferrage!==undefined?[METAL_CAPABILITY]:[])]:[]),...(coastal?[coastal]:[])],expected=[...oldRequires,DENT_CAPABILITY];
+      if(!Array.isArray(requires)||requires.length!==expected.length||expected.some((value,i)=>requires[i]!==value))return null;
+      const oldVersion=withCloches?(cloches.ferrage!==undefined?FERRAGE_SAVE_VERSION:cloches.arpentage!==undefined?SURVEY_SAVE_VERSION:CLOCHES_SAVE_VERSION):dent.prior;
+      const previous=JSON.stringify({...base,version:oldVersion,...(oldRequires.length?{requires:oldRequires}:{}),...(withCloches?{cloches}:{})});const s=readClochesSession(previous);if(!s||!s.world.shoalVisited)return null;
+      s.dentEngaged=true;if(dent.seen)s.dentSeen=true;if(dent.excursion!==undefined&&!attachDentExcursion(s,dent.excursion))return null;
+      // New private v10 is canonical. Unknown extra fields must not be silently stripped.
+      return saveClochesSession(s)===raw?s:null;
+    }
+    if(dent!==undefined)return null;
     const forge=base.version===FERRAGE_SAVE_VERSION;
     const survey=base.version===SURVEY_SAVE_VERSION||(forge&&cloches?.arpentage!==undefined);
     if(base.version!==CLOCHES_SAVE_VERSION&&!survey&&!forge){
@@ -251,3 +272,6 @@ export function readClochesSession(raw:string):ClochesSession|null{
     return s;
   }catch{return null;}
 }
+
+/** The reconstructed native v10 is not yet a playable renderer/UI. Keep it protected. */
+export function readPlayableClochesSession(raw:string):ClochesSession|null{const s=readClochesSession(raw);return s?.dentEngaged?null:s;}

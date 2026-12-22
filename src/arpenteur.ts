@@ -11,7 +11,7 @@ const angle=(a:number)=>a>=0&&a<TAU?a:(a%TAU+TAU)%TAU;
 const regions=['home','shoal','cloches'] as const;
 export const chalkSite=(seed:number):P=>{const c=clochesIsland(seed).center;return {x:c.x-2,z:c.z+1};};
 function foot(s:ClochesSession):{p:P;region:ChalkMark['region']}|null{
- if(s.excursion)return s.excursion.nav.mode==='moored'&&s.excursion.foot?{p:s.excursion.foot,region:'cloches'}:null;
+ if(s.excursion)return s.excursion.kind!=='dent'&&s.excursion.nav.mode==='moored'&&s.excursion.foot?{p:s.excursion.foot,region:'cloches'}:null;
  return atSea(s.world)?null:{p:s.world.player,region:s.world.region};
 }
 export function chalkAvailable(s:ClochesSession):boolean{

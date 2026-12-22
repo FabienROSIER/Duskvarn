@@ -25,7 +25,7 @@ export function forgeView(s:ClochesSession):Readonly<Ferrage>{return s.ferrage??
 export const ferrureStock=(s:ClochesSession)=>s.ferrage?.kits??0;
 export const ferrureWallIds=(s:ClochesSession):readonly string[]=>s.ferrage?.walls??[];
 export const forgeLearned=(s:ClochesSession)=>!!s.ferrage&&(s.ferrage.kits+s.ferrage.walls.length+Number(s.ferrage.shelterInstalled)>0);
-const foot=(s:ClochesSession)=>s.seen&&s.excursion?.nav.mode==='moored'?s.excursion.foot??null:null;
+const foot=(s:ClochesSession)=>s.seen&&s.excursion?.kind!=='dent'&&s.excursion?.nav.mode==='moored'?s.excursion.foot??null:null;
 const REACH=1.4;
 /** Only the furnace/anvil base blocks walking. Native sweep allows a historic pose inside a new
  * solid to leave rather than trapping or relocating the player when an old carnet is resumed. */

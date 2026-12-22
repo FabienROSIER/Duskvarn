@@ -1,4 +1,4 @@
-import {readClochesSession,nomsExcursion} from './cloches-session.ts';
+import {readClochesSession,readPlayableClochesSession,nomsExcursion} from './cloches-session.ts';
 import {slotBytes} from './carnet-ecriture.ts';
 import {futureCarnet,restore,type State} from './world.ts';
 
@@ -9,7 +9,7 @@ export const newerCarnetMessage='Rouvre ce carnet avec une version plus récente
 export function readCarnet(id:string,withCloches=false){
   const bytes=slotBytes(localStorage,saveKey(id));
   const {raw,backup}=bytes;
-  const qualified=(value:string|null)=>withCloches&&value?readClochesSession(value):null;
+  const qualified=(value:string|null)=>withCloches&&value?readPlayableClochesSession(value):null;
   const current=qualified(raw),secondary=qualified(backup);
   const future=(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
   const progressed=(s:ReturnType<typeof readClochesSession>)=>!!(s?.seen||s?.excursion);
@@ -34,7 +34,7 @@ export function readCarnet(id:string,withCloches=false){
   const state=blocked?null:withCloches?session?.world??null:(raw&&restore(raw))||(backup&&restore(backup))||null;
   const selectedRaw=blocked?null:withCloches?(session===current&&session?raw:session?backup:null):raw&&restore(raw)?raw:state?backup:null;
   // Do not rotate either branch of a conflict, or a readable obsolete primary over its only successor.
-  const canRotate=(value:string)=>!blocked&&!protectBackup&&!!readClochesSession(value);
+  const canRotate=(value:string)=>!blocked&&!protectBackup&&!!readPlayableClochesSession(value);
   return {bytes,state,future,divergent,candidates,session,selectedRaw,canRotate};
 }
 export function gameTime(t:number){

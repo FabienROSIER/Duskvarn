@@ -433,3 +433,7 @@ La navigation, le carnet distinct et l’Atlas des Cloches ont été réunis ave
 ## Décisions du laboratoire 22/12
 
 La [synthèse longévité](docs/LONGEVITE-22-12.md) distingue les preuves techniques des activités à valider. La Dent, la Cale, le Marais et les techniques de construction restent hors 0.1.106. La [proposition Dernière Halte](docs/LIGNE-ROUGE-DERNIERE-HALTE.md) retient comme fin un vrai service matériel facultatif entre rives, sans obligation de visites ni de collecte de clés ; l’atelier flottant seul n'est pas une finale. Prouver deux projets distincts, leur utilité après la fin et la reprise avant de développer ce fil rouge.
+
+### Reprise du laboratoire Dent après incident cloud
+
+Tranche moteur reconstruite sur .107, sans rétablir les fichiers disparus ni activer la Dent dans l'ancien rendu. Les vrais trajets 42/233 et le contrat v10 reconstruction sont documentés dans [Reconstruction Dent/Massif](docs/RECOVERY-DENT-MASSIF-22-12.md). Le rendu/UX réel, puis faune et nouvelles îles variées, doivent suivre par étapes avec sauvegarde distante et validation complète. Les anciennes preuves Massif restent des références de conception, pas une annonce de contenu rétabli.

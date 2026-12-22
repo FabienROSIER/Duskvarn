@@ -1201,12 +1201,12 @@ export function shoalWindShelter(s:State,w=warmth(s)):'relief'|'mur'|null{
   return courantCoupe(s.player,{x:0,z:-1},s.buildings.filter(b=>b.kind==='mur'||(b.kind==='porte'&&!b.doorOpen)),
     p=>constructionGround(s,p.x,p.z))?'mur':null;
 }
-type LandThermalSite={covered:boolean;fire:boolean;away:boolean;leeward:boolean;deck:boolean};
+type LandThermalSite={covered:boolean;fire:boolean;away:boolean;leeward:boolean;deck:boolean;coldZone?:boolean};
 export function applyLandThermalVitals(s:State,dt:number,site:LandThermalSite){
   const {covered,fire,away,leeward,deck}=site,outside=!covered;
   const wet=isWet(s.t),night=isNight(s.t);
   const thermal=fire?14:(wet&&outside?(away?(leeward?-.68:-3.6):-3.1):
-    night&&outside?(away?(leeward?-.22:-1.6):-1.35):covered?2.8:.95);
+    night&&outside?(away?(leeward?-.22:-1.6):-1.35):covered?2.8:site.coldZone?(leeward?-.15:-.75):.95);
   const coat=thermal<0&&s.atelier?.cape?(wet&&s.atelier.jacket2? .3 : .5):1;
   s.player.temp=range(s.player.temp+dt*thermal*coat*(thermal<0&&wet&&deck ? .75 : 1),0,100);
   s.player.hp=range(s.player.hp+dt*(s.player.temp<=14?-2.8:fire?.6:0),0,100);
