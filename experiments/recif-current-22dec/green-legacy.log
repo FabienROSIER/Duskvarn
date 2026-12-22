@@ -1,0 +1,139 @@
+[
+  {
+    "seed": 42,
+    "phase": -1,
+    "origin": "home",
+    "drift": -2.400000000000018,
+    "calmTime": 12.200000000000106,
+    "activeTime": 15.575000000000154,
+    "refTime": 15.550000000000153,
+    "calmSteer": 0.25068513542764,
+    "activeSteer": 1.876450765152091,
+    "refSteer": 1.4638820633326028,
+    "maxDelta": 2.800272847773843,
+    "blocked": 0,
+    "calmBlocked": 0
+  },
+  {
+    "seed": 42,
+    "phase": -1,
+    "origin": "shoal",
+    "drift": -2.400000000000018,
+    "calmTime": 12.200000000000106,
+    "activeTime": 15.875000000000158,
+    "refTime": 15.850000000000158,
+    "calmSteer": 0.11870261111459876,
+    "activeSteer": 2.1559641234896008,
+    "refSteer": 1.7587618643330583,
+    "maxDelta": 2.804749035927161,
+    "blocked": 0,
+    "calmBlocked": 0
+  },
+  {
+    "seed": 42,
+    "phase": 1,
+    "origin": "home",
+    "drift": 2.400000000000018,
+    "calmTime": 12.200000000000106,
+    "activeTime": 15.625000000000155,
+    "refTime": 15.550000000000153,
+    "calmSteer": 0.25068513542764,
+    "activeSteer": 1.4619099018077069,
+    "refSteer": 1.4638820633326028,
+    "maxDelta": 2.9984879177807264,
+    "blocked": 0,
+    "calmBlocked": 0
+  },
+  {
+    "seed": 42,
+    "phase": 1,
+    "origin": "shoal",
+    "drift": 2.400000000000018,
+    "calmTime": 12.200000000000106,
+    "activeTime": 15.95000000000016,
+    "refTime": 15.850000000000158,
+    "calmSteer": 0.11870261111459876,
+    "activeSteer": 1.7557689586349106,
+    "refSteer": 1.7587618643330583,
+    "maxDelta": 2.995167652224306,
+    "blocked": 0,
+    "calmBlocked": 0
+  },
+  {
+    "seed": 317,
+    "phase": -1,
+    "origin": "home",
+    "drift": -2.400000000000052,
+    "calmTime": 12.975000000000117,
+    "activeTime": 16.225000000000147,
+    "refTime": 16.20000000000015,
+    "calmSteer": 0.25567475649160154,
+    "activeSteer": 1.7815100086417146,
+    "refSteer": 1.3907565041652308,
+    "maxDelta": 2.8079928028068584,
+    "blocked": 0,
+    "calmBlocked": 0
+  },
+  {
+    "seed": 317,
+    "phase": -1,
+    "origin": "shoal",
+    "drift": -2.400000000000052,
+    "calmTime": 12.975000000000117,
+    "activeTime": 16.50000000000013,
+    "refTime": 16.475000000000133,
+    "calmSteer": 0.11661173389384802,
+    "activeSteer": 2.0812350771298225,
+    "refSteer": 1.698299203247915,
+    "maxDelta": 2.8105704170657213,
+    "blocked": 0,
+    "calmBlocked": 0
+  },
+  {
+    "seed": 317,
+    "phase": 1,
+    "origin": "home",
+    "drift": 2.400000000000052,
+    "calmTime": 12.975000000000117,
+    "activeTime": 16.300000000000143,
+    "refTime": 16.20000000000015,
+    "calmSteer": 0.25567475649160154,
+    "activeSteer": 1.3900814169006852,
+    "refSteer": 1.3907565041652308,
+    "maxDelta": 2.992858364856924,
+    "blocked": 0,
+    "calmBlocked": 0
+  },
+  {
+    "seed": 317,
+    "phase": 1,
+    "origin": "shoal",
+    "drift": 2.400000000000052,
+    "calmTime": 12.975000000000117,
+    "activeTime": 16.55000000000013,
+    "refTime": 16.475000000000133,
+    "calmSteer": 0.11661173389384802,
+    "activeSteer": 1.6960896031926678,
+    "refSteer": 1.698299203247915,
+    "maxDelta": 2.990273240901055,
+    "blocked": 0,
+    "calmBlocked": 0
+  }
+]
+(node:5) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ des quais de part et d’autre séparent le vrai terrain du mouillage, sans régénérer la première île (67.497928ms)
+✔ embarquement à la cale et accostage proche, lent et autorisé (8.335775ms)
+✔ inertie, barre et vraie marche arrière sans translation au repos (9.474533ms)
+✔ trois graines : les deux passes ont un coût différent et la traversée fonctionne dans les deux sens (57.218046ms)
+✔ le récif reste un obstacle même sur le plus gros pas admis (7.350877ms)
+✔ accoster ne saute pas un rebord qui coupe l’accès au mouillage (6.482945ms)
+✔ reprise JSON exacte en mer, avec rejet des poses impossibles (7.907032ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173.411063
