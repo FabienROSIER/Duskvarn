@@ -43,7 +43,7 @@ test('l’aperçu et le vrai établi partagent la silhouette, puis le pic survit
     expect(error).toEqual([]);
   } finally {await c.close();}
 });
-test('l’établi reste pleinement utilisable si son GLB ne se charge pas',async({page})=>{
+test('une panne du GLB protège l’établi existant et le pic reste utilisable après réessai',async({page})=>{
   const {s,here}=fixture();
   expect(place(s,'etabli',here.p,0).ok).toBeTruthy();
   let refused=false;
@@ -51,16 +51,19 @@ test('l’établi reste pleinement utilisable si son GLB ne se charge pas',async
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
   await page.goto('/');await page.locator('#continue').click();
   await expect.poll(()=>refused).toBeTruthy();
-  await expect(page.locator('canvas')).toHaveAttribute('data-bench','secours');
+  await expect(page.locator('canvas')).toHaveAttribute('data-bench','indisponible');
+  await expect(page.locator('#resume')).toBeDisabled();
+  await expect(page.locator('#construction-model-warning')).toContainText('éviter un obstacle invisible');
+  const before=await page.evaluate(k=>localStorage.getItem(k),key);
+  await page.keyboard.press('f');await expect(page.locator('#workshop')).not.toBeVisible();
+  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);
+  await page.unroute('**/etabli-*.glb');
+  await page.locator('#retry-construction').click();
+  await expect(page.locator('canvas')).toHaveAttribute('data-bench','blender',{timeout:14000});
+  await page.locator('#resume').click();
   await page.locator('#craft').click();
   await expect(page.locator('#station')).toContainText('Établi accessible');
   await page.getByRole('button',{name:'Établi',exact:true}).click();
   await page.locator('[data-recipe=pic]').click();
   expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).atelier.pic,key)).toBe(true);
-  await page.locator('#close-book').click();
-  await page.locator('#pause').click();
-  await expect(page.locator('#models-status')).toContainText('Établi · secours');
-  await page.unroute('**/etabli-*.glb');
-  await page.locator('#retry-models').click();
-  await expect(page.locator('canvas')).toHaveAttribute('data-bench','blender',{timeout:14000});
 });
