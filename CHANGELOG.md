@@ -1,5 +1,10 @@
 # Historique
 
+## Pipeline CI · promotion conditionnelle (candidat expérimental, aucun déploiement)
+
+- Shadow post-fusion #51150851628 réussi : 442 parcours, 57 fichiers scellés, contrôle moteur et inventaire indépendants ; aucune permission Pages. Adaptation production avec relecture de l’archive, preuve stricte ou recette complète, première adoption en fallback obligatoire. 48/48 tests Python, 604/604 moteur, build .109, inventaire 460/163 ; revue GO PR CI uniquement. [Détails](docs/QA-CI-PROMOTION.md).
+- La .108 est réellement publique depuis le 22/12/2026 : run #51139392829 complet, 588 moteur, 450 parcours, 58/58 fichiers Pages exacts et 2 parcours tactiles sur les octets publics. La .109 reste en recette.
+
 ## 0.1.109 · Direction artistique : Cité et Bête de lisière (candidat non publié)
 
 - Quatre objets de la Cité remplacés par leurs vrais meshes Blender originaux (caisson, anneau et socle, muret, treuil), avec planches préalables, scripts et source conservés. Appuis, collisions, coûts, actions et carnets inchangés. Statut prêt après montage réel, erreur locale et réessai, aucun faux objet de secours. [Recette Cité](docs/QA-CITE-BLENDER-109.md) : 6/6 Chromium ciblés, revue DA portrait/paysage.

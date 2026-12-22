@@ -4,8 +4,9 @@ Base Pages vérifiée à cette qualification : .107 (`0cfb616`). La .108 (`182b8
 
 ## Publication et reprise cloud
 - [x] Sauvegarder la reconstruction UX .108 et les sept fichiers QA exacts dans les branches autorisées, après tests ciblés.
-- [ ] Valider la CI parallèle reconstruite sur GitHub puis les fichiers effectivement publiés ; 27 garde-fous et build vérifiés localement, aucune réduction de la recette.
-- [ ] Vérifier la promotion post-fusion sur une branche shadow sans publication ; le premier pilote parallèle est vert, le raccourci de promotion ne l’est pas encore.
+- [x] Valider la CI parallèle reconstruite sur GitHub puis les fichiers effectivement publiés : .108 run #51139392829, 450/450, 58/58 fichiers, 2/2 smoke publics.
+- [x] Vérifier la promotion post-fusion sur une branche shadow sans publication : #51150851628 SUCCESS, 442/442 et 57 fichiers exacts.
+- [ ] Adapter la promotion au vrai pipeline, avec fallback complet, recette CI intégrale et première adoption en fallback. 48/48 Python, 604/604 moteur, 460 scénarios recensés, revue GO PR. [Preuves](docs/QA-CI-PROMOTION.md).
 - [ ] Reprendre les tranches nouvelles à partir des [contrats de récupération](docs/RECUPERATION-LONGEVITE-22-12.md), avec sauvegarde régulière en branche distincte.
 
 ## Intégré, tests ciblés

@@ -1,5 +1,7 @@
 # Duskvarn | Feuille de route
 
+> Actualisation CI 22/12/2026 : .108 publique et vérifiée (588/450, 58 fichiers exacts). Shadow de promotion réussi sans publication (442/57) ; adaptation au pipeline réel en laboratoire, recette intégrale encore requise. .109 en recette.
+
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
 ## Qualification artistique des modèles
