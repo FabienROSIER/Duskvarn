@@ -8,6 +8,10 @@
 - Cumul des deux lots sur la base .108 exacte fusionnée `182b8f91` / arbre `763cd140`, dont la validation de production reste en cours. Aucun changement de terrain, économie, cadence ennemie ou format de sauvegarde. Recette CI globale, revue indépendante du cumul et vérification Pages nécessaires avant promotion .109. Émulation uniquement, pas de test sur téléphone physique ni promesse de FPS.
 - Direction artistique progressive : ces cinq familles/objets n'impliquent pas que tout le jeu est déjà Blender. Halle, toits noyés/jardins décoratifs, digues/claie/tablier et leviers Goulet, banc de poissons et certains objets Cloches restent à traiter. Plusieurs modèles déjà Blender ont des sources retrouvées mais leur preuve de planche originale préalable reste incomplète. [Inventaire DA](art/da-public-2212/INVENTAIRE-PUBLIC-108.md).
 
+### Laboratoire indépendant — atelier flottant (NO-GO)
+
+- Pré-audit natif sur exact .109, aucun changement jouable : 0/3 paires d’appuis rigides ≤3m près des quais du Rivage ; rares alternatives loin de la traversée ; 6/6 contrôles secs et 3/3 chaînes de deux scieries réellement payées/actives pendant les traversées. Un atelier flottant ne démontre aucun service matériel supplémentaire. [Verdict, script et mesures](experiments/atelier-flottant/VERDICT.md). Pas de ligne rouge ajoutée.
+
 ## 0.1.108 · pistes des Cloches (fusionnée, validation de production en cours)
 
 - Préparation de la recette parallèle GitHub : build unique scellé, trois machines standard (une tâche navigateur chacune), vérification de l’intégralité des parcours puis préparation des mêmes fichiers Pages. Sept fichiers de recette restaurés à l’identique, sans changement du jeu. Pilote isolé .106 : 442/442 en 33 min 36 s ; recette distante .108 : production en cours, publication non vérifiée. Après reconstruction : 27/27 garde-fous, 588/588 moteur et 57 fichiers de build identiques au candidat UX, 450 parcours recensés. [Recette](docs/QA-CI-PARALLELE.md).
