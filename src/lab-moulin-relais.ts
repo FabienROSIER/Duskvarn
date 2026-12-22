@@ -193,7 +193,7 @@ export function uninstallMoulin(s:MoulinSession):Result{
  w.bag.bois+=MOULIN_COST.bois;w.bag.pierre+=MOULIN_COST.pierre;w.atelier={...a,planche:a.planche+MOULIN_COST.planche,corde:a.corde+MOULIN_COST.corde};
  delete s.moulin;return accepted('Transmission démontée ; les matériaux ont été rendus.');
 }
-function validMachine(w:State,v:unknown):v is Machine{
+export function validMoulinMachine(w:State,v:unknown):v is Machine{
  if(!exact(v,['sawId','crateId','duration','enabled','completed','issued','rack','job']))return false;
  const m=v as Machine;
  if(typeof m.sawId!=='string'||typeof m.crateId!=='string'||typeof m.enabled!=='boolean'||!whole(m.completed,0,MATERIAL_LIMIT)||!whole(m.issued,0,3*m.completed)||!whole(m.rack,0,RACK_LIMIT)||m.rack!==3*m.completed-m.issued)return false;
@@ -205,7 +205,7 @@ function validMachine(w:State,v:unknown):v is Machine{
 }
 export function saveMoulinSession(s:MoulinSession):string{
  const prior=saveClochesSession(s.cloches);if(!s.activated&&!s.moulin)return prior;
- if(s.moulin&&!validMachine(s.cloches.world,s.moulin))throw Error('Moulin incohérent.');
+ if(s.moulin&&!validMoulinMachine(s.cloches.world,s.moulin))throw Error('Moulin incohérent.');
  return JSON.stringify({version:MOULIN_SAVE_VERSION,requires:[MOULIN_TOKEN],prior:JSON.parse(prior),moulin:s.moulin??null});
 }
 export function readMoulinSession(raw:string):MoulinSession|null{
@@ -216,7 +216,7 @@ export function readMoulinSession(raw:string):MoulinSession|null{
   if(!exact(j,['version','requires','prior','moulin'])||!Array.isArray(j.requires)||j.requires.length!==1||j.requires[0]!==MOULIN_TOKEN||!Object.hasOwn(j,'moulin'))return null;
   const cloches=readClochesSession(JSON.stringify(j.prior));if(!cloches)return null;
   if(j.moulin===null)return {cloches,activated:true};
-  if(!validMachine(cloches.world,j.moulin))return null;
+  if(!validMoulinMachine(cloches.world,j.moulin))return null;
   return {cloches,activated:true,moulin:j.moulin};
  }catch{return null;}
 }
