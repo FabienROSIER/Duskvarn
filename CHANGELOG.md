@@ -503,3 +503,6 @@
 - Récolte, hache, protection contre la pluie, pose de trois pièces, choix réel entre abri et treuil.
 - Déplacement clavier et tactile, caméra rotative, affrontement, sauvegarde locale et export.
 - Voir la feuille de route pour les essais exécutés et les limites.
+
+### Candidat .109 — tranche artistique Cité (non publiée)
+- Quatre objets Cité (caisson, anneau et socle, muret, treuil) remplacés par leurs véritables GLB Blender originaux, planches et source conservées. Mêmes appuis, choix, collisions et carnets, charge à la visite et erreur/retry explicites. Reste qualification visuelle navigateur/mobile avant promotion.

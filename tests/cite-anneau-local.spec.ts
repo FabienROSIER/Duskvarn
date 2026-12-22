@@ -34,7 +34,7 @@ for(const {seed,width,height} of [{seed:42,width:320,height:480},{seed:233,width
   test.setTimeout(100000);const {s,p,site}=auxOuvrages(seed,'halle'),raw=serialize(s);
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
   const time=new Date('2026-12-22T06:00:00Z');await page.clock.install({time});await page.clock.pauseAt(new Date(time.getTime()+1000));
-  await page.goto('/');await page.locator('#continue').tap();await waitInPlace(page,220);
+  await page.goto('/');await page.locator('#continue').tap();await waitInPlace(page,220);await expect(page.locator('#scene')).toHaveAttribute('data-cite-ouvrage','blender');
   const a=page.locator('#gather'),hint=page.locator('#hint');
   await expect(a).toHaveAccessibleName('Délier le caisson');
   await page.screenshot({path:info.outputPath('treuil-anneau-avant.png')});

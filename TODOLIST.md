@@ -118,3 +118,7 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 - [x] Reconstituer les deux retouches Atlas/four en branche séparée sur la base de travail .107 exacte. Tests moteur/statique 7 RED attendus et 1 protection verte, puis 8/8 GREEN ciblés ; 588/588 moteur complet, build, 450 parcours recensés (443 anciens exacts +7), 7/7 Chromium ciblés sans retry. Aucun changement d’action, coût, terrain ou carnet.
 - [ ] Relecture indépendante et recette GitHub complète, base .107 effectivement publiée et contrôle des fichiers publics avant toute publication. Ne pas modifier le candidat 0.1.107 en cours.
 - [ ] Deux essais neutres .106 : 42 après Cité sans Fours ; 233 au quai forge une paire, la garde et revient Goulet sans pose. Aucune raison démontrée de revenir ni utilité durable des sabots mesurée ; reprendre la recherche d’un vrai projet de construction transféré et utile, pas d’allongement artificiel de trajet.
+
+### DA .109 — Cité, branche de développement
+- [x] Planches originales avant création, .blend/GLB/atlas et preuves studio ; intégration des quatre vrais meshes sur géométrie native, tests CPU et moteur complets.
+- [ ] Vrai WebGL 320×568, 844×390, PC, erreur réseau/retry, lisibilité anneau/muret/treuil/caisson et budget mobile. Revue indépendante avant publication. Autres objets procéduraux de la Cité, Goulet, lisière et Cloches à traiter par familles, pas déclarés finis.

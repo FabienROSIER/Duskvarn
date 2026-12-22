@@ -9,6 +9,7 @@ import {makeGouletOuvrages} from './goulet-ouvrages-visual.ts';
 import {clochesVents,clochesDrift} from './cloches.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {makeCiteScene} from './cite-scene.ts';
+import {createCiteAssetSlot} from './cite-asset-slot.ts';
 import {createCarreletScene} from './carrelet-scene';
 import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action.ts';
 import {sampleFendSelPose,fendVisualMaySwap} from './fend-sel-pose.ts';
@@ -975,6 +976,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let shoalScene:T.Group|undefined,seaScenery:T.Group|undefined,shoreFox:T.Mesh|undefined;
   let shoalDetail:'silhouette'|'visite'|null=null;
   let citeScene:ReturnType<typeof makeCiteScene>|undefined;
+  canvas.dataset.citeOuvrage='attente';
+  const citeAsset=createCiteAssetSlot(async()=>{const {makeCiteBlender}=await import('./cite-blender.ts');return makeCiteBlender(new URL('./assets/cite-ouvrage.glb',import.meta.url).href);},status=>{canvas.dataset.citeOuvrage=status;});
   let gouletOuvrages:ReturnType<typeof makeGouletOuvrages>|undefined;
   let groundState:State|undefined;
   let cableRig:ReturnType<typeof makeCableRig>|undefined;
@@ -1054,6 +1057,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;canvas.dataset.stationsCable='secours';canvas.dataset.stationsMotion='repos';basketStatus('aucun');}}
   function cleanShoal(){
+    // Detach borrowed meshes before generic LOD cleanup; the loader owns geometry, material and texture.
+    citeScene?.detachBlender();
     if(shoalScene){
       stage.remove(shoalScene);disposeTree(shoalScene);
       const mats=new Set<T.Material>();
@@ -1161,7 +1166,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         shoalScene.add(poles);
         const lever=new T.Mesh(new T.BoxGeometry(.4,1.4,.4),new T.MeshStandardMaterial({color:0xc38d49}));
         lever.position.set(site.lever.x,1.5,site.lever.z-1.0);shoalScene.add(lever);
-        citeScene=makeCiteScene(s.seed);shoalScene.add(citeScene.root);
+        citeScene=makeCiteScene(s.seed);shoalScene.add(citeScene.root);void citeAsset.request();
         const air=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:0xffe6a3}),clochesVents.length*4);
         air.name='cloches-courants';air.frustumCulled=false;air.raycast=()=>{};shoalScene.add(air);
 
@@ -1185,7 +1190,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       });
       if(air.visible)air.instanceMatrix.needsUpdate=true;
     }
-    if(citeScene){const place=citeScene.sync(s,loadedParts?.lantern);if(canvas.dataset.citeCaisson!==place)canvas.dataset.citeCaisson=place;}
+    if(citeScene){const model=citeAsset.model();if(model)citeScene.useBlender(model);const place=citeScene.sync(s,loadedParts?.lantern);if(canvas.dataset.citeCaisson!==place)canvas.dataset.citeCaisson=place;}
     if(!seaScenery)seaMarks(s);
     if(detail==='visite')preloadPier();
     applyPier(s);
@@ -1608,6 +1613,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(sawmillWanted)preloadSawmill(true);
     if(canvas.dataset.vestiges==='secours')preloadVestiges(true);
     if(pierAttempted)preloadPier(true);
+    if(citeAsset.status()==='erreur')void citeAsset.request(true);
     if(reserveAttempted)preloadReserve(true);
     if(stationLoadAttempted)preloadCableStations(true);
     if(basketAttempted)preloadCableBasket(true);
@@ -2442,6 +2448,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       crateModel?.dispose();
       benchModel?.dispose();
       cleanShoal();cleanSeaScenery();
+      citeAsset.dispose();
       pierAsset?.dispose();
       if(reserveAsset){shared.delete(reserveAsset.model.geometry);reserveAsset.dispose();}
       cableStationAsset?.dispose();
