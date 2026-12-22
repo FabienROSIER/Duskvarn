@@ -13,6 +13,8 @@ import {createCarreletScene} from './carrelet-scene';
 import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action.ts';
 import {sampleFendSelPose,fendVisualMaySwap} from './fend-sel-pose.ts';
 import * as T from 'three';
+import {makeLisiereBlender} from './lisiere-blender.ts';
+import {createLisierePose} from './lisiere-display.ts';
 import {makePatelleBlender} from './patelle-blender.ts';
 import type {MotionPose} from './presentation.ts';
 import { activeLisiere,hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,walkingHeight,constructionGround,seaWeather,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
@@ -1590,6 +1592,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   canvas.dataset.hero='secours';
   function retryModels(){
     void loadDecor();
+    if(canvas.dataset.lisiere==='indisponible')preloadLisiere(true);
     if(refugeAttempted)preloadRefuge(true);
     if(hearthWanted)preloadHearth(true);
     if(shelterAttempted)preloadShelter(true);
@@ -2023,28 +2026,36 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let patelleRequested=false;
   const creteRockMat=new T.MeshStandardMaterial({color:0x9a9682,roughness:.92});
   let relicMesh:T.Mesh|undefined,relicPlanted=false;
-  let lisiere:T.Group|undefined,collerette:T.Group|undefined;
-  function syncLisiere(s:State){
-    const site=activeLisiere(s);
-    if(lisiere)lisiere.visible=!!site;
-    if(!site||dist(s.player,site)>30||(s.lisiere?.rest??0)>10){if(lisiere)lisiere.visible=false;return;}
-    if(!lisiere){
-      lisiere=new T.Group();collerette=new T.Group();
-      const pelt=new T.MeshStandardMaterial({color:0x65443f,roughness:.83});
-      const shell=new T.Mesh(new T.IcosahedronGeometry(.57,1),pelt);
-      shell.position.y=.36;shell.scale.set(1.25,.64,.92);lisiere.add(shell);
-      const amber=new T.MeshStandardMaterial({color:0xe9a455,emissive:0x562a0a,roughness:.78});
-      const thorn=new T.ConeGeometry(.15,.55,4);
-      for(let i=0;i<7;i++){
-        const a=i/6*Math.PI-Math.PI/2,mesh=new T.Mesh(thorn,amber);
-        mesh.position.set(Math.sin(a)*.5,.67,Math.cos(a)*.43);mesh.rotation.z=-Math.sin(a)*.36;
-        collerette.add(mesh);
-      }
-      lisiere.add(collerette);stage.add(lisiere);
-    }
-    lisiere.visible=true;lisiere.position.set(site.x,heightAt(s.seed,site.x,site.z),site.z);
-    lisiere.rotation.y=Math.atan2(s.player.x-site.x,s.player.z-site.z);
-    collerette!.scale.y=s.lisiere?.warning ? 1 : .24;
+  let lisiere:Awaited<ReturnType<typeof makeLisiereBlender>>|undefined;
+  let lisiereLoading=false,lisiereAttempted=false;
+  const lisierePose=createLisierePose();
+  const lisiereMark=(name:'lisiereVisible'|'lisiereAlerte'|'lisierePince',value:string)=>{
+    if(canvas.dataset[name]!==value)canvas.dataset[name]=value;
+  };
+  function preloadLisiere(retry=false){
+    if(dead||lisiere||lisiereLoading||(lisiereAttempted&&!retry))return;
+    lisiereAttempted=lisiereLoading=true;canvas.dataset.lisiere='chargement';
+    void makeLisiereBlender(new URL('./assets/bete-lisiere.glb',import.meta.url).href).then(asset=>{
+      if(dead){asset.dispose();return;}
+      asset.scene.visible=false;stage.add(asset.scene);lisiere=asset;
+      canvas.dataset.lisiere='blender';
+    }).catch(()=>{if(!dead)canvas.dataset.lisiere='indisponible';})
+      .finally(()=>{lisiereLoading=false;});
+  }
+  preloadLisiere();
+  function syncLisiere(s:State,dt=0,hidden=false){
+    const site=hidden?null:activeLisiere(s);
+    const visible=!!(lisiere&&site&&dist(s.player,site)<=30&&(s.lisiere?.rest??0)<=10);
+    const pose=lisierePose(s,site,visible,dt,reduced);
+    lisiereMark('lisiereVisible',String(visible));
+    lisiereMark('lisiereAlerte',String(pose.alert));
+    lisiereMark('lisierePince',String(pose.pinch));
+    if(!lisiere)return;
+    lisiere.scene.visible=visible;
+    lisiere.pose(pose);
+    if(!visible||!site)return;
+    lisiere.scene.position.set(site.x,heightAt(s.seed,site.x,site.z),site.z);
+    lisiere.scene.rotation.y=Math.atan2(s.player.x-site.x,s.player.z-site.z);
   }
   function syncPatelle(s:State){
     const active=s.region==='shoal'&&s.shoalVisited&&!atSea(s);
@@ -2202,6 +2213,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     alignToGround(s,e.x,e.z,enemyShadow);
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
+    syncLisiere(s,0,true);
     setChalk([],()=>0,"title");setFerrures([],[],false,"title");
     cleanCloches();delete canvas.dataset.foursModele;delete canvas.dataset.ferrureModele;
     if(dead||!sizeCanvas())return false;
@@ -2248,6 +2260,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
     if(dead)return;
+    syncLisiere(s,0,true);
     if(stateSeed!==s.seed)loadLand(s);
     if(!canotAttempted)preloadCanot();
     if(clochesRender?.seed!==s.seed||clochesRender?.wind!==v.wind){
@@ -2381,7 +2394,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       seaMat.uniforms.uSprayRain.value=waterExposure(s.chart,s.chart.reef.center,seaWeather(s.t));
     }else seaMat.uniforms.uSprayRain.value=0;
     syncSky(elapsed,dark,storm,twilight);syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action);syncSites(s);syncBuildings(s,storm);
-    syncLisiere(s);syncPatelle(s);animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
+    syncLisiere(s,dt);syncPatelle(s);animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     renderer.render(stage,lens);
   }
@@ -2436,6 +2449,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       hero?.disposeTools();
       fend?.dispose();
       patelle?.dispose();
+      lisiere?.dispose();
       carreletScene?.dispose();
       relicMesh?.geometry.dispose();creteRockMat.dispose();
       if(patelleFallback){patelleFallback.geometry.dispose();(patelleFallback.material as T.Material).dispose();}
