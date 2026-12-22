@@ -22,6 +22,7 @@ import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
 import {mapSheet} from './carnet.ts';
 import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
+import {lisiereAssetBarrier} from './lisiere-display.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
 import {detailFixationCaisson,siteCite} from './cite.ts';
@@ -247,8 +248,30 @@ function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|nul
   s=w;session=qualified??clochesSession(w);lastFerrureKey="";started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
   document.body.classList.add('in-game');lockControls();hud();save();
 }
+function lisiereBlocked(){
+  return started&&lisiereAssetBarrier(s,canvas.dataset.lisiere==='blender',!!session.excursion);
+}
+function guardLisiere(){
+  const blocked=lisiereBlocked(),warning=$('lisiere-model-warning');
+  const resume=$<HTMLButtonElement>('resume');
+  const msg=canvas.dataset.lisiere==='indisponible'
+    ?'Bête de lisière : modèle indisponible. Partie en pause pour ta sécurité. Réessaie le chargement ou retourne à l’accueil.'
+    :'Bête de lisière : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.';
+  if(warning.hidden===blocked)warning.hidden=!blocked;
+  if(blocked&&warning.textContent!==msg)warning.textContent=msg;
+  resume.disabled=blocked;
+  $('retry-lisiere').hidden=!blocked||canvas.dataset.lisiere!=='indisponible';
+  if(!blocked)return false;
+  // Respecter les autres dialogues ouverts ; la simulation et les actions restent bloquées.
+  if(menu.hidden&&choices.hidden&&map.hidden&&!book.open&&!forgeDialog.open&&!finaleDialog.open){
+    watching=null;closeSurvey();menu.hidden=false;lockControls();
+    $('return-title').focus({preventScroll:true});
+  }
+  return true;
+}
 function pause(){
   if(!started||!choices.hidden||!map.hidden)return;
+  if(!menu.hidden&&guardLisiere())return;
   watching=null;
   closeSurvey();menu.hidden=!menu.hidden;lockControls();
   if(!menu.hidden){save();$('resume').focus();}
@@ -322,10 +345,11 @@ window.addEventListener('storage',e=>{
   }
 });
 $('retry-models').onclick=()=>scene.retryModels();
+$('retry-lisiere').onclick=()=>scene.retryModels();
 function modelStatus(){
   const excursion=nomsExcursion(session);
   if(excursion){$('models-status').textContent=excursion.modeles;$('retry-models').hidden=true;return;}
-  const {rivage,hero,axe,bench,casier,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview,voileRefuge,citeOuvrage}=canvas.dataset;
+  const {rivage,hero,axe,bench,casier,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview,voileRefuge,citeOuvrage,lisiere,lisiereVisible}=canvas.dataset;
   const hasBench=s.buildings.some(b=>b.kind==='etabli');
   const hasCrate=s.buildings.some(b=>b.kind==='casier');
   const hasHearth=s.buildings.some(b=>b.kind==='feu');
@@ -344,9 +368,9 @@ function modelStatus(){
   const hasCanot=navigationUnlocked(s);
   const label=(v?:string)=>v==='blender'?'Blender':'secours';
   const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe?' — Hache · '+label(axe):'')+(hasBench?' — Établi · '+label(bench):'')+(hasGarden?' — Potager · '+label(potager):'')+(hasSawmill?' — Scierie · '+label(scierie):'')+(hasCrate?' — Casier · '+label(casier):'')+(hasPier?' — Ponton du Goulet · '+label(ponton)+' — Stations du câble · '+label(stationsCable):'')+(hasVestiges?' — Vestiges · '+label(vestiges):'')+(hasCite?' — Cité · '+(citeOuvrage==='blender'?'Blender':citeOuvrage==='erreur'?'Indisponible (à recharger)':'Chargement'):'');
-  const models=text+(hasRefuge?' — Refuge sous roche · '+label(refugeRoche):'')+(hasQuay?' — Quai de départ · '+label(quaiRivage)+' — Treuil · '+label(treuilRivage):'')+' — Ressources · '+label(ressources)+(hasCanot?' — Canot · '+label(canot):'')+(hasBasket?' — Bac du câble · '+label(bacCable):'')+(hasHearth?' — Foyer · '+label(foyer):'')+(hasWall?' — Mur · '+label(mur):'')+(hasRoof?' — Abri construit · '+label(toit):'')+(hasRecovered?' — Voile récupérée · '+label(voileRefuge):'');
+  const models=text+(hasRefuge?' — Refuge sous roche · '+label(refugeRoche):'')+(hasQuay?' — Quai de départ · '+label(quaiRivage)+' — Treuil · '+label(treuilRivage):'')+' — Ressources · '+label(ressources)+(hasCanot?' — Canot · '+label(canot):'')+(hasBasket?' — Bac du câble · '+label(bacCable):'')+(hasHearth?' — Foyer · '+label(foyer):'')+(hasWall?' — Mur · '+label(mur):'')+(hasRoof?' — Abri construit · '+label(toit):'')+(hasRecovered?' — Voile récupérée · '+label(voileRefuge):'')+(lisiereBlocked()||lisiereVisible==='true'?' — Bête de lisière · '+(lisiere==='blender'?'Blender':lisiere==='indisponible'?'indisponible':'chargement'):'');
   if($('models-status').textContent!==models)$('models-status').textContent=models;
-  $('retry-models').hidden=rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||bench==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur');
+  $('retry-models').hidden=!lisiereBlocked()&&rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||bench==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur');
 }
 function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:SoundId='erreur'){
   watching=null;
@@ -456,7 +480,7 @@ function action(){
   const tip=firstCarry&&r.ok?counterweightCarryTip(s):undefined;
   outcome(tip?{...r,why:tip}:r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
-function blocked(){return book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function blocked(){return lisiereBlocked()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function openMap(trigger?:HTMLButtonElement){
   if(session.excursion&&!session.seen)return;
   if(blocked())return;
@@ -1397,7 +1421,8 @@ function frame(now:number){
     requestAnimationFrame(frame);
     return;
   }
-  const active=!blocked()&&!document.hidden;
+  if(!document.hidden)guardLisiere();
+  let active=!blocked()&&!document.hidden;
   if(active){
     const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('q')||keys.has('arrowleft')?1:0)+joy.x;
     const z=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('z')||keys.has('arrowup')?1:0)+joy.z;
@@ -1408,6 +1433,7 @@ function frame(now:number){
     lag+=dt*(watching?WATCH_MULTIPLIER:1);
     let tookHit=false,tookPatelle=false;
     while(lag>=SIM_DT){
+      if(guardLisiere())break;
       const pre=watching?watchSnapshot(s):undefined, cableBefore=s.cable?.phase;
       previousMotion=motionPose();
       const attacker=s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact,lisiereImpact=s.lisiereImpact;
@@ -1441,7 +1467,7 @@ function frame(now:number){
       s.condition='';
     }
     if(tookHit||tookPatelle)hud();
-    saveTime+=dt;if(saveTime>4){saveTime=0;save();}
+    if(!lisiereBlocked()){saveTime+=dt;if(saveTime>4){saveTime=0;save();}}else active=false;
   }
   const trip=presentationCloches(session),shelterAudio=trip?forgeWarmth(session):warmth(s);
   const hostile=!trip&&s.enemy&&s.enemy.hp>0&&s.enemy.phase!=='fuite'&&dist(s.enemy,s.player)<15;

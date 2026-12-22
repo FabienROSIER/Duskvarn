@@ -2,9 +2,13 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
-## Après la mise en ligne 0.1.106
+## Qualification artistique des modèles
 
-La [recette parallèle](docs/QA-CI-PARALLELE.md) est en préparation pour la 0.1.108 ; le pilote isolé a conservé les 442 parcours et réduit un passage de recette à environ 34 min. Les [résultats et contrats des travaux de longévité](docs/RECUPERATION-LONGEVITE-22-12.md) ont été sauvegardés séparément après indisponibilité du volume cloud : ils ne décrivent pas du contenu actuellement déployé. Reconstituer et qualifier chaque tranche, puis éprouver ses gestes avec des joueurs.
+Bête de lisière : planche originale puis Blender, morphs de l’alerte et de la pince pilotés par le monde, sans ajouter de combat, de cadence ou de récompense. Lot indépendant de la version 0.1.108, 5 parcours navigateur ciblés et revue DA (320×480 et 844×390), [preuve et limites](experiments/da-lisiere-integration/VERDICT.md). Intégration cumulative et recette complète encore à mener. Aucun secours procédural final, courte pause de présentation locale si GLB absent et reprise consciente.
+
+## Après les versions .106 et .107, base .108 en validation
+
+La [recette parallèle](docs/QA-CI-PARALLELE.md) est intégrée à la .108 fusionnée `182b8f91` (production en cours, Pages .107 seule vérifiée à ce jalon) ; le pilote isolé a conservé les 442 parcours et réduit un passage de recette à environ 34 min. Les [résultats et contrats des travaux de longévité](docs/RECUPERATION-LONGEVITE-22-12.md) ont été sauvegardés séparément après indisponibilité du volume cloud : ils ne décrivent pas du contenu actuellement déployé. Reconstituer et qualifier chaque tranche, puis éprouver ses gestes avec des joueurs.
 
 La 0.1.106 est publiée le 22/12 (`7e1c24de`, 576/576 moteur, 442/442 Chromium, 58/58 fichiers publics attestés) : arpentage, Fours, sabots et correctifs de navigation/ressources. Développement Dent Blanche et terrasses suspendues en laboratoire séparé : le moteur de terrain et les primitives d’appuis sont étudiés, aucun de ces prototypes n’est intégré à la 0.1.106 ni au candidat 0.1.107.
 
@@ -436,8 +440,10 @@ La navigation, le carnet distinct et l’Atlas des Cloches ont été réunis ave
 
 La [synthèse longévité](docs/LONGEVITE-22-12.md) distingue les preuves techniques des activités à valider. La Dent, la Cale, le Marais et les techniques de construction restent hors 0.1.106. La [proposition Dernière Halte](docs/LIGNE-ROUGE-DERNIERE-HALTE.md) retient comme fin un vrai service matériel facultatif entre rives, sans obligation de visites ni de collecte de clés ; l’atelier flottant seul n'est pas une finale. Prouver deux projets distincts, leur utilité après la fin et la reprise avant de développer ce fil rouge.
 
-### Découverte des Fours après la Cité (candidat privé 0.1.108)
+### Découverte des Fours après la Cité (0.1.108 fusionnée, production en cours)
 
 L’essai neutre 42 a visité Goulet et terrasses, mais la carte ne promet aucune activité aux Cloches déjà repérées. Une [piste d’exploration facultative](docs/QA-PISTE-ATLAS-CLOCHES.md) rappelle le vrai geste de passe en mer, sans révéler l’île avant son premier débarquement ; ensuite, un atelier à l’ouest du quai éveille la curiosité sans recette ni nouveau marqueur. L’essai neutre au quai 233 a découvert la forge, compris le choix de garder la paire et regagné le Goulet ; pas de pose réellement tentée avec les matériaux requis. La priorité distincte est une [aide locale lisible du four](docs/QA-FOUR-HINT.md) et la preuve d’un projet transféré non redondant, pas l’ajout d’un verrou ou d’une nouvelle recette. Aucun motif durable de retour démontré. Recette complète et nouvelle exploration neutre avant toute conclusion sur la durée de vie.
 
-> Tranche DA Cité prospective .109 : quatre vrais GLB originaux et planches conservées, intégrés sans logique de gameplay modifiée. Recette visuelle et promotion encore en attente ; voir `docs/QA-CITE-BLENDER-109.md`.
+### Candidat .109 — premier cumul DA
+
+Cité et Bête de lisière : quatre ouvrages/objets Cité et un animal réellement modélisés Blender avec leurs planches préalables, sources, atlas et preuves ; indices et gestes historiques conservés. Cité 6/6 et Lisière 5/5 en recette ciblée émulée, pas de téléphone physique. Garde explicite pour danger invisible en cas de panne Lisière et retry Cité sans changement de sauvegarde. La recette cumulative globale et la publication restent à valider. Continuer les familles non encore traitées (halle/toits/jardins, ouvrages Goulet, banc de poissons, objets Cloches) ; recenser les sources déjà Blender dont la planche prospective n'est pas conservée. Ne pas confondre ce progrès artistique avec la preuve de longévité ou d'un jeu entièrement Blender. Voir [Cité](docs/QA-CITE-BLENDER-109.md), [Lisière](experiments/da-lisiere-integration/VERDICT.md), [inventaire DA](art/da-public-2212/INVENTAIRE-PUBLIC-108.md).

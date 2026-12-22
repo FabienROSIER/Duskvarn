@@ -1,6 +1,6 @@
-# Inventaire DA — Duskvarn .108 publique (22/12/2026)
+# Inventaire DA — Duskvarn .108, périmètre de la prochaine production (22/12/2026)
 
-Base exacte **182b8f917632fa89ef668330664e4e4032fe444e**, tree 763cd140de646abbfa0dd4ca7d26420e1f0b9f09. Ce relevé porte seulement sur les objets de la version publique (Rivage, Goulet/Aulnaie/Aiguilles/Cité, Cloches), pas les laboratoires Dent/Massif. Aucun objet ajouté à la version publiée. Une source .blend présente est une preuve de provenance du modèle, **pas** de planche originale préalablement validée. Un README qui atteste une planche non distribuée est une trace, pas une image consultable. Ne pas traiter les textures peintes comme planches conceptuelles.
+Base exacte **182b8f917632fa89ef668330664e4e4032fe444e**, tree 763cd140de646abbfa0dd4ca7d26420e1f0b9f09. Ce relevé porte seulement sur les objets du périmètre .108 (fusionnée, publication non vérifiée au début du cumul .109) (Rivage, Goulet/Aulnaie/Aiguilles/Cité, Cloches), pas les laboratoires Dent/Massif. Aucun objet ajouté à la base de production dans ce relevé. Une source .blend présente est une preuve de provenance du modèle, **pas** de planche originale préalablement validée. Un README qui atteste une planche non distribuée est une trace, pas une image consultable. Ne pas traiter les textures peintes comme planches conceptuelles.
 
 ## Tranche prioritaire (visibilité / gameplay / budget GPU)
 | Priorité | Famille, constat sur code publié | Décision |
