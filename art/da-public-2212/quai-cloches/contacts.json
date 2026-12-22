@@ -1,0 +1,93 @@
+{
+  "maxZ": 1.7595999855182278,
+  "maxT": 88.42500000000001,
+  "oldOverlap": 5223193,
+  "maxOldAt": 912,
+  "newOverlap": 0,
+  "analyticalBound": 1.7713536738573699,
+  "clearance": 0.08864632614263024,
+  "minLand": 1.35,
+  "maxLand": 1.35,
+  "seedProof": [
+    {
+      "seed": 42,
+      "berth": {
+        "x": 110,
+        "z": 57.3
+      },
+      "land": {
+        "x": 110,
+        "z": 63.8
+      },
+      "height": 1.35,
+      "pose": {
+        "x": 110,
+        "z": 57.3,
+        "heading": 3.141592653589793,
+        "speed": 0
+      },
+      "launch": true,
+      "dock": true
+    },
+    {
+      "seed": 317,
+      "berth": {
+        "x": 114,
+        "z": 57.3
+      },
+      "land": {
+        "x": 114,
+        "z": 63.8
+      },
+      "height": 1.35,
+      "pose": {
+        "x": 114,
+        "z": 57.3,
+        "heading": 3.141592653589793,
+        "speed": 0
+      },
+      "launch": true,
+      "dock": true
+    },
+    {
+      "seed": 118,
+      "berth": {
+        "x": 110,
+        "z": 57.3
+      },
+      "land": {
+        "x": 110,
+        "z": 63.8
+      },
+      "height": 1.35,
+      "pose": {
+        "x": 110,
+        "z": 57.3,
+        "heading": 3.141592653589793,
+        "speed": 0
+      },
+      "launch": true,
+      "dock": true
+    },
+    {
+      "seed": 233,
+      "berth": {
+        "x": 114,
+        "z": 57.3
+      },
+      "land": {
+        "x": 114,
+        "z": 63.8
+      },
+      "height": 1.35,
+      "pose": {
+        "x": 114,
+        "z": 57.3,
+        "heading": 3.141592653589793,
+        "speed": 0
+      },
+      "launch": true,
+      "dock": true
+    }
+  ]
+}
