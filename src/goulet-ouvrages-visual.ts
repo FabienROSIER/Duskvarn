@@ -3,6 +3,7 @@ import {aulnaieDigue,DIGUE_Z,VEILLEMER_PASSAGE,PONTON_AULNAIE} from './aulnaie.t
 import {aiguillesService} from './aiguilles.ts';
 import {shoalWorldHeight} from './shoal.ts';
 import type {State} from './world.ts';
+import type {AulnaieModel} from './aulnaie-blender.ts';
 type V=[number,number,number];
 const wood=[0x9b7c54,0xb08d5f,0x92734f,0xaa895b,0x9f8052];
 const edge=0x6a543e,seam=0x775e44;
@@ -44,24 +45,6 @@ function transverseDeck(name:string,x0:number,x1:number,z0:number,z1:number,y:nu
  }
  return b.finish(name);
 }
-function raised(seed:number){
- const {x,z,width}=VEILLEMER_PASSAGE,x0=x-width/2,x1=x+width/2,b=meshBuilder();
- const n=Math.ceil(width/.61),bottom=(x:number)=>Math.max(.024,shoalWorldHeight(seed,x,z))+.035;
- // Former box turned into a solid wall halfway under the shore. A real open
- // claie keeps its old top height (1.45 m), with slats rooted at the actual bank.
- for(let i=0;i<=n;i++){
-  const at=x0+.08+(x1-x0-.16)*i/n,y=bottom(at);
-  if(y<1.38)b.post(at,z,y,1.43,.11,.14,wood[i%wood.length]!);
-  if(i===n)continue;
-  const to=x0+.08+(x1-x0-.16)*(i+1)/n;
-  // Upper and low bars with different depths prevent coplanar faces at joints.
-  b.board(at,to,z-.075,z+.075,()=>1.45,0x805f42,.092);
-  const aY=bottom(at)+.065,bY=bottom(to)+.065;
-  b.quad([at,aY,z-.049],[to,bY,z-.049],[to,bY+.075,z-.049],[at,aY+.075,z-.049],0x72583d);
-  b.quad([to,bY,z+.049],[at,aY,z+.049],[at,aY+.075,z+.049],[to,bY+.075,z+.049],0x72583d);
- }
- return b.finish('claie-relevee');
-}
 const pierTop=(z:number)=>.958-.19*(z-PONTON_AULNAIE.land.z)/(PONTON_AULNAIE.berth.z-PONTON_AULNAIE.land.z);
 /** Local mooring marker on the actual built deck. Same original Blender lantern
  * already used at the old Goulet quay, scaled to a small dock lamp. No beacon
@@ -86,27 +69,32 @@ export function makeDockLantern(name:string,x:number,y:number,z:number){
  function dispose(){frame.geometry.dispose();frame.material.dispose();glass.geometry.dispose();glass.material.dispose();group.removeFromParent();}
  return {group,useBlender,dispose};
 }
-function ponton(){
- const {land,berth}=PONTON_AULNAIE,b=meshBuilder(),n=12,dx=1.1;
- // The old fixed top .735 ran under the .93 bank. A gentle timber ramp
- // starts on the actual landing, then descends towards the same mooring.
- const top=pierTop;
- for(let i=0;i<n;i++){
-  const a=land.z+(berth.z-land.z)*i/n,end=land.z+(berth.z-land.z)*(i+1)/n,c=end-(i===n-1?0:.023);
-  b.board(land.x-dx,land.x+dx,a,c,top,wood[i%wood.length]!,.14);
-  if(c<end)b.board(land.x-dx,land.x+dx,c,end,z=>top(z)-.004,seam,.136);
- }
- for(const z of [land.z+.28,land.z+1.85,berth.z-.35])for(const x of [land.x-.85,land.x+.85])
-  b.post(x,z,-.15,top(z)-.025,.16,.16,0x72563d);
- return b.finish('ponton-veillemer');
-}
 export function makeGouletOuvrages(seed:number){
  const group=new T.Group();group.name='Goulet · ouvrages à emprises natives';
  const os=aulnaieDigue('oseraie'),ma=aulnaieDigue('mare'),v=VEILLEMER_PASSAGE,a=aiguillesService(seed).bridge;
- const oseraie=transverseDeck('digue-oseraie',os.from,os.to,DIGUE_Z-1.4,DIGUE_Z+1.4,.956);
- const mare=transverseDeck('digue-mare',ma.from,ma.to,DIGUE_Z-1.4,DIGUE_Z+1.4,.956);
- const claie=transverseDeck('claie-couchee',v.x-v.width/2,v.x+v.width/2,v.z-v.depth/2,v.z+v.depth/2,.978);
- const relevee=raised(seed),pier=ponton();
+ // Empty pose anchors before validation; there is no procedural substitute.
+ const anchor=(name:string,x=0,y=0,z=0)=>{const g=new T.Group();g.name=name;g.position.set(x,y,z);return g;};
+ const oseraie=anchor('digue-oseraie',(os.from+os.to)/2,.956,DIGUE_Z),mare=anchor('digue-mare',(ma.from+ma.to)/2,.956,DIGUE_Z),claie=anchor('claie-couchee',v.x,.978,v.z),relevee=anchor('claie-relevee'),pier=anchor('ponton-veillemer',PONTON_AULNAIE.land.x,.958,PONTON_AULNAIE.land.z);
+ let attached:AulnaieModel|undefined;const borrowed:T.Mesh[]=[];
+ function detachBlender(){for(const mesh of borrowed){mesh.removeFromParent();if(mesh instanceof T.InstancedMesh)mesh.dispose();}borrowed.length=0;attached=undefined;lamp.group.visible=false;}
+ function useBlender(model:AulnaieModel){
+  if(attached===model)return true;detachBlender();
+  const part=(key:keyof AulnaieModel,parent:T.Group)=>{const source=model[key],m=new T.Mesh(source.geometry,source.material);m.name=key;m.receiveShadow=true;parent.add(m);borrowed.push(m);};
+  part('DigueOseraie',oseraie);part('DigueMare',mare);part('ClaieCouchee',claie);part('PontonVeillemer',pier);
+  // Actual posts follow the old bank sample and exact native span. The lower rail
+  // is sheared in XY, not tilted through the ground; local Y remains vertical.
+  const x0=v.x-v.width/2,x1=v.x+v.width/2,n=Math.ceil(v.width/.61),bottom=(x:number)=>Math.max(.024,shoalWorldHeight(seed,x,v.z))+.035;
+  const xs=Array.from({length:n+1},(_,i)=>x0+.08+(x1-x0-.16)*i/n),postXs=xs.filter(x=>bottom(x)<1.38);
+  const batch=(key:keyof AulnaieModel,count:number)=>{const source=model[key],m=new T.InstancedMesh(source.geometry,source.material,count);m.name=key;m.receiveShadow=true;relevee.add(m);borrowed.push(m);return m;};
+  const posts=batch('ClaieMontantUnit',postXs.length),high=batch('ClaieLisseHauteUnit',n),low=batch('ClaieLisseBasseUnit',n),matrix=new T.Matrix4();
+  postXs.forEach((x,i)=>{const y=bottom(x);matrix.makeScale(1,1.43-y,1).setPosition(x,y,v.z);posts.setMatrixAt(i,matrix);});
+  for(let i=0;i<n;i++){const at=xs[i],to=xs[i+1],length=to-at,mid=(at+to)/2,ya=bottom(at)+.065,yb=bottom(to)+.065;
+   matrix.makeScale(length,1,1).setPosition(mid,1.45,v.z);high.setMatrixAt(i,matrix);
+   matrix.set(length,0,0,mid,yb-ya,1,0,(ya+yb)/2,0,0,1,v.z,0,0,0,1);low.setMatrixAt(i,matrix);
+  }
+  for(const m of [posts,high,low]){m.instanceMatrix.needsUpdate=true;m.computeBoundingBox();m.computeBoundingSphere();}
+  attached=model;lamp.group.visible=pier.visible;return true;
+ }
  const aiguilles=transverseDeck('pont-service-aiguilles',a.x-a.width/2,a.x+a.width/2,a.z-a.depth/2,a.z+a.depth/2,1.275);
  // The marker is set back 2.17m from the berth and beside the walking centre,
  // outside the actual skiff's length. Its foot is flush with the sloping deck.
@@ -117,8 +105,9 @@ export function makeGouletOuvrages(seed:number){
   oseraie.visible=s.aulnaieDigue==='oseraie';mare.visible=s.aulnaieDigue==='mare';
   claie.visible=!!s.veillemerPassage&&!s.veillemerPonton;
   relevee.visible=!s.veillemerPassage&&!s.veillemerPonton;
-  pier.visible=lamp.group.visible=!!s.veillemerPonton;if(pier.visible)lamp.useBlender(lantern);aiguilles.visible=!!s.aiguillesServiceOpen;
+  pier.visible=!!s.veillemerPonton;lamp.group.visible=pier.visible&&!!attached;if(lamp.group.visible)lamp.useBlender(lantern);aiguilles.visible=!!s.aiguillesServiceOpen;
+  return {digue:oseraie.visible?'oseraie':mare.visible?'mare':'aucune',veillemer:pier.visible?'ponton':claie.visible?'couchee':'relevee'};
  }
- function dispose(){lamp.dispose();for(const o of [oseraie,mare,claie,relevee,pier,aiguilles]){o.geometry.dispose();o.material.dispose();}group.clear();group.removeFromParent();}
- sync({});return {group,sync,dispose};
+ function dispose(){detachBlender();lamp.dispose();aiguilles.geometry.dispose();aiguilles.material.dispose();group.clear();group.removeFromParent();}
+ sync({});return {group,sync,dispose,useBlender,detachBlender,modele:()=>attached?'blender':'attente'};
 }

@@ -4,11 +4,13 @@ Base Pages vérifiée à cette qualification : .107 (`0cfb616`). La .108 (`182b8
 
 ## Publication et reprise cloud
 - [x] Sauvegarder la reconstruction UX .108 et les sept fichiers QA exacts dans les branches autorisées, après tests ciblés.
-- [ ] Valider la CI parallèle reconstruite sur GitHub puis les fichiers effectivement publiés ; 27 garde-fous et build vérifiés localement, aucune réduction de la recette.
-- [ ] Vérifier la promotion post-fusion sur une branche shadow sans publication ; le premier pilote parallèle est vert, le raccourci de promotion ne l’est pas encore.
+- [x] Valider la CI parallèle reconstruite sur GitHub puis les fichiers effectivement publiés : .108 run #51139392829, 450/450, 58/58 fichiers, 2/2 smoke publics.
+- [x] Vérifier la promotion post-fusion sur une branche shadow sans publication : #51150851628 SUCCESS, 442/442 et 57 fichiers exacts.
+- [ ] Adapter la promotion au vrai pipeline, avec fallback complet, recette CI intégrale et première adoption en fallback. 48/48 Python, 604/604 moteur, 460 scénarios recensés, revue GO PR. [Preuves](docs/QA-CI-PROMOTION.md).
 - [ ] Reprendre les tranches nouvelles à partir des [contrats de récupération](docs/RECUPERATION-LONGEVITE-22-12.md), avec sauvegarde régulière en branche distincte.
 
 ## Intégré, tests ciblés
+- [ ] Mur II et porte Blender : tranche candidate indépendante sur ba24d753, source et planche versionnées, coûts/empreintes et carnets inchangés, vrais parcours et revue DA. Intégrer au cumul suivant, puis recette GitHub et vérification Pages ; pas de claim téléphone physique. [Preuves](experiments/da-construction-integration/VERDICT.md).
 - [ ] Bête de lisière Blender : lot séparé testé et revu DA (5 parcours Chromium ciblés, 320×480/844×390, vraie panne modèle, repli et reprise volontaire). Fusion cumulative, recette GitHub et téléphone physique à effectuer. [Preuves](experiments/da-lisiere-integration/VERDICT.md).
 - [ ] Après intégration, vérifier sur téléphone physique le faîte visible du belvédère (deux graines au format tactile Chromium 320×480 dans le lot privé).
 - [ ] Dès intégration, vérifier sur téléphone physique la bifurcation et les deux appuis de la halle ; ne pas ajouter de guidage permanent ni de découverte forcée dans le carnet.
@@ -114,10 +116,10 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 - [ ] Reprendre Dent/Marais uniquement avec activité locale utile et avantage éprouvé ; séparer les améliorations facultatives de construction du fil rouge.
 - [ ] Valider vraie fin, reprise après elle, évolution du personnage et autre carnet indépendant ; aucun chiffre d’heures sans mesure de parties réelles.
 
-## 0.1.108 · pistes des Cloches (fusionnée, production en cours)
+## 0.1.108 · pistes des Cloches (publiée et vérifiée)
 
 - [x] Reconstituer les deux retouches Atlas/four en branche séparée sur la base de travail .107 exacte. Tests moteur/statique 7 RED attendus et 1 protection verte, puis 8/8 GREEN ciblés ; 588/588 moteur complet, build, 450 parcours recensés (443 anciens exacts +7), 7/7 Chromium ciblés sans retry. Aucun changement d’action, coût, terrain ou carnet.
-- [ ] Recette de production .108 et contrôle des fichiers publics avant toute publication. Base .107 effectivement publiée ; ne pas modifier la production en cours.
+- [x] Recette de production .108 et fichiers publics vérifiés : 588 moteur, 450 parcours et 58 fichiers, run #51139392829.
 - [ ] Deux essais neutres .106 : 42 après Cité sans Fours ; 233 au quai forge une paire, la garde et revient Goulet sans pose. Aucune raison démontrée de revenir ni utilité durable des sabots mesurée ; reprendre la recherche d’un vrai projet de construction transféré et utile, pas d’allongement artificiel de trajet.
 
 ## Candidat DA 0.1.109 · Cité + Lisière
@@ -126,3 +128,15 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 - [x] Relecture indépendante : GO CI ; caveat transport suspendu corrigé Cité/Lisière, 604 natifs, deux vrais parcours cumulatifs hang/retry verts.
 - [ ] CI globale sur artefact unique, publication uniquement après GO et attestation des fichiers réellement déployés sur Pages. Pas de téléphone physique testé.
 - [ ] Autres objets procéduraux de Cité/Goulet/Cloches et provenance incomplète de certaines familles Blender : poursuivre planches originales et modèles par lots, sans promettre jeu entièrement Blender. Voir [inventaire DA](art/da-public-2212/INVENTAIRE-PUBLIC-108.md).
+
+### DA futur .110 — Aulnaie
+- [x] Planche originale avant Blender, source/atlas/GLB conservés, intégration vraie digue/claie/ponton et géométrie CPU sans double plan, délai/retry.
+- [x] Recettes navigateur ciblées 8/8, revue DA GO, preuves de vraie traversée/accostage et stabilité des 460 anciens cas.
+- [ ] Qualification cumulative seulement après .109 réellement publiée ; autres objets non conformes à directive Blender restent explicitement à traiter.
+
+### Candidat cumul .110 · Aulnaie, construction, recette CI
+- [x] Raccord des vrais objets Aulnaie (et repère panne) et Mur II/porte, lots isolés relus DA. Aucun moteur/carnet modifié ; obstacle invisible porte protégé et Mur II temporaire explicitement signalé.
+- [x] Intégration de la politique CI stage2 à l’arbre candidat (première adoption fallback intégral) ; aucune voie courte pour cette PR.
+- [x] Valider le cumul ciblé et revue indépendante ; .109 réellement publique et arbre de base exact contrôlés (run #51158749545, 61/61 fichiers, 2/2 smoke publics).
+- [ ] Lancer PR .110 et recette entière obligatoire (614 moteur, 48 garde-fous CI, 471 parcours recensés), fusion seulement après résultat complet ; vérifier les octets Pages publiés.
+- [ ] Continuer les familles Blender restantes, pas de promesse jeu entièrement modélisé ou durée de jeu artificielle.
