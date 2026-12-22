@@ -129,4 +129,5 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 
 ### DA futur .110 — Aulnaie
 - [x] Planche originale avant Blender, source/atlas/GLB conservés, intégration vraie digue/claie/ponton et géométrie CPU sans double plan, délai/retry.
-- [ ] Recettes navigateur ciblées, revue DA, puis qualification cumulative seulement après .109 réellement publiée. Autres objets non conformes à directive Blender restent explicitement à traiter.
+- [x] Recettes navigateur ciblées 8/8, revue DA GO, preuves de vraie traversée/accostage et stabilité des 460 anciens cas.
+- [ ] Qualification cumulative seulement après .109 réellement publiée ; autres objets non conformes à directive Blender restent explicitement à traiter.
