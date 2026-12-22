@@ -61,6 +61,11 @@ h1, h2, .choice strong { font-family: Georgia, "Times New Roman", serif; font-we
 .combat-impact[data-target=survivor] { background: #391f22; color: #ffd9d0; border-color: #efa99d; }
 .combat-impact[data-target=survivor]::before { content: '!'; }
 .combat-impact[data-placement=nearby] { position: fixed; top: 0; left: 0; }
+/* Keep unavailable-ouvrage status above the playfield, outside the lower action
+   hint/feedback stack. No hit target or yellow action styling. Impacts take priority. */
+#aulnaie-model-repere { position:absolute; top:calc(100% + 5px); left:0; max-width:min(252px,100%); padding:4px 7px; color:#e7eee6; background:#162b2de8; border:1px solid #9aaba1; border-radius:4px; font-size:.78rem; line-height:1.2; text-wrap:pretty; overflow-wrap:anywhere; pointer-events:none; }
+#combat-impact:not([hidden]) ~ #aulnaie-model-repere { visibility:hidden }
+
 .readouts { max-width: min(440px,49%); border-radius: 7px; padding: 5px 10px; font-size: .82rem; line-height: 1.35; font-variant-numeric: tabular-nums }
 .readout { display: flex; align-items: flex-start; gap: 6px; min-width: 0; margin: 1px 0; color: #e2e8de }
 .readout span:last-child { min-width: 0; overflow-wrap: anywhere }

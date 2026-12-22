@@ -8,12 +8,13 @@ import {shoalWorldHeight} from '../src/shoal.ts';
 import {aiguillesService} from '../src/aiguilles.ts';
 import {makeCiteScene} from '../src/cite-scene.ts';
 import {actualCiteModel} from './cite-blender-fixture.ts';
+import {actualAulnaieModel} from './aulnaie-blender-fixture.ts';
 function height(o:T.Object3D,x:number,z:number){
  o.updateMatrixWorld(true);
  return new T.Raycaster(new T.Vector3(x,12,z),new T.Vector3(0,-1,0)).intersectObject(o,true)[0]?.point.y;
 }
-for(const seed of [42,233])test('Goulet '+seed+' : orientation au-dessus du vrai sol, aucun double plan, empreintes inchangées',()=>{
- const s=newWorld(seed),r=makeGouletOuvrages(seed);
+for(const seed of [42,233])test('Goulet '+seed+' : orientation au-dessus du vrai sol, aucun double plan, empreintes inchangées',async()=>{
+ const s=newWorld(seed),r=makeGouletOuvrages(seed),aulnaie=await actualAulnaieModel();r.useBlender(aulnaie.model);
  for(const dir of ['oseraie','mare'] as const){
   s.aulnaieDigue=dir;r.sync(s);
   const own=r.group.getObjectByName('digue-'+dir)!;
@@ -34,10 +35,10 @@ for(const seed of [42,233])test('Goulet '+seed+' : orientation au-dessus du vrai
  // The 5cm horizontal overlap of the two contracts never yields equal visual height.
  const overlapX=-.5,overlapZ=35.375;s.aulnaieDigue='oseraie';r.sync(s);
  assert.ok(Math.abs(height(claie,overlapX,overlapZ)!-height(r.group.getObjectByName('digue-oseraie')!,overlapX,overlapZ)!)>=.015);
- r.dispose();
+ r.dispose();aulnaie.dispose();
 });
 for(const seed of [42,233])test('Goulet '+seed+' : ponton Aulnaie et tablier Aiguilles, Cité fixée',async()=>{
- const s=newWorld(seed),r=makeGouletOuvrages(seed);s.veillemerPonton=true;s.aiguillesServiceOpen=true;r.sync(s);
+ const s=newWorld(seed),r=makeGouletOuvrages(seed),aulnaie=await actualAulnaieModel();r.useBlender(aulnaie.model);s.veillemerPonton=true;s.aiguillesServiceOpen=true;r.sync(s);
  const pier=r.group.getObjectByName('ponton-veillemer')!,p=PONTON_AULNAIE;
  assert.ok(pier.visible);assert.equal(r.group.getObjectByName('claie-couchee')?.visible,false);assert.equal(r.group.getObjectByName('claie-relevee')?.visible,false);
  const b=new T.Box3().setFromObject(pier);assert.ok(Math.abs(b.min.z-p.land.z)<.0001&&Math.abs(b.max.z-p.berth.z)<.0001);
@@ -53,10 +54,10 @@ for(const seed of [42,233])test('Goulet '+seed+' : ponton Aulnaie et tablier Aig
  const cite=makeCiteScene(seed),asset=await actualCiteModel();cite.useBlender(asset.model);s.cite={ouvrage:'ponton'};cite.sync(s);
  const caisson=cite.root.getObjectByName('CiteCaisson')!;
  assert.ok(caisson&&caisson.children.length===1&&Math.abs(caisson.position.y+.35-1.275)<.00001);
- cite.detachBlender();asset.dispose();r.dispose();
+ cite.detachBlender();asset.dispose();r.dispose();aulnaie.dispose();
 });
 for(const seed of [42,233])test('Amer aux vrais pontons '+seed+' : visible uniquement actif, pied posé hors emprise du canot',async()=>{
- const s=newWorld(seed),r=makeGouletOuvrages(seed);
+ const s=newWorld(seed),r=makeGouletOuvrages(seed),aulnaie=await actualAulnaieModel();r.useBlender(aulnaie.model);
  const lamp=r.group.getObjectByName('AmerAulnaie')!;assert.equal(lamp.visible,false);
  s.veillemerPonton=true;r.sync(s);assert.equal(lamp.visible,true);
  const deck=r.group.getObjectByName('ponton-veillemer')!,p=lamp.position,b=new T.Box3().setFromObject(lamp);
@@ -69,25 +70,25 @@ for(const seed of [42,233])test('Amer aux vrais pontons '+seed+' : visible uniqu
  s.cite={ouvrage:'ponton'};cite.sync(s);assert.equal(c.visible,true);
  const box=new T.Box3().setFromObject(c);assert.ok(Math.abs(box.min.y-1.275)<.012);
  const local=c.position;assert.ok(local.x>41.8&&local.x<42.87&&Math.abs(local.z)<11.65);
- cite.detachBlender();asset.dispose();r.dispose();
+ cite.detachBlender();asset.dispose();r.dispose();aulnaie.dispose();
 });
 test('Les deux amers réemploient le vrai Blender de la lanterne et ses pigments, posé sans débord',async()=>{
  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
  const {readFileSync}=await import('node:fs');const raw=readFileSync(new URL('../src/assets/rivage.glb',import.meta.url));
  const {scene}=await new GLTFLoader().parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'');
- const model=(scene.getObjectByName('lantern') as T.Mesh).geometry,seed=42,s=newWorld(seed),r=makeGouletOuvrages(seed);
+ const model=(scene.getObjectByName('lantern') as T.Mesh).geometry,seed=42,s=newWorld(seed),r=makeGouletOuvrages(seed),aulnaie=await actualAulnaieModel();r.useBlender(aulnaie.model);
  s.veillemerPonton=true;r.sync(s,model);const a=r.group.getObjectByName('AmerAulnaie')!,box=new T.Box3().setFromObject(a);
  assert.ok(Math.abs(box.min.y-height(r.group.getObjectByName('ponton-veillemer')!,a.position.x,a.position.z)!)<.01);
  assert.ok(box.min.x>=PONTON_AULNAIE.land.x-1.1&&box.max.x<=PONTON_AULNAIE.land.x+1.1);
  assert.ok(box.max.z<PONTON_AULNAIE.berth.z-1.76);
  const g=makeCiteScene(seed),asset=await actualCiteModel();g.useBlender(asset.model);s.cite={ouvrage:'ponton'};g.sync(s,model);const c=g.root.getObjectByName('AmerCite')!,bc=new T.Box3().setFromObject(c);
  assert.ok(Math.abs(bc.min.y-1.275)<.001);assert.ok(bc.max.x<42.875&&bc.max.z<11.65);
- g.detachBlender();asset.dispose();let disposed=0;model.addEventListener('dispose',()=>disposed++);r.dispose();assert.equal(disposed,0,'source Blender partagée non libérée');
+ g.detachBlender();asset.dispose();let disposed=0;model.addEventListener('dispose',()=>disposed++);r.dispose();aulnaie.dispose();assert.equal(disposed,0,'source Blender partagée non libérée');
 });
 for(const seed of [42,233])test('Sol affiché (pas seulement moteur) '+seed+' : l’ancien plan .93 clignote, la nouvelle surface le dépasse',async()=>{
  const {makeShoalVisual}=await import('../src/shoal-visual.ts');
  const t=makeShoalVisual(seed,'visite'),relief=t.getObjectByName('Goulet noir / relief')!;
- const r=makeGouletOuvrages(seed);
+ const r=makeGouletOuvrages(seed),aulnaie=await actualAulnaieModel();r.useBlender(aulnaie.model);
  let oldCoplanar=0,min=Infinity;
  for(const [name,x0,x1,z0,z1] of [['digue-oseraie',-15,2,32.6,35.4],['digue-mare',0,15,32.6,35.4],['claie-couchee',-15,1.2,35.35,37.45],['ponton-veillemer',-16.1,-13.9,36.4,41.35]] as const){
   const deck=r.group.getObjectByName(name)!;
@@ -98,5 +99,5 @@ for(const seed of [42,233])test('Sol affiché (pas seulement moteur) '+seed+' : 
   }
  }
  assert.ok(oldCoplanar>100);assert.ok(min>=.02);
- r.dispose();t.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});
+ r.dispose();aulnaie.dispose();t.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});
 });

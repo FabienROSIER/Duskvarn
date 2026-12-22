@@ -1,0 +1,79 @@
+{
+  "paysage-mur-i.jpg": {
+    "sha256": "ea102663f914b54502bb7cc1f8d94b657a5ae16cb0bff89adb65a8326d3528d2",
+    "size": [
+      844,
+      390
+    ]
+  },
+  "paysage-mur-ii.jpg": {
+    "sha256": "5a8ef0a87e7878b16734080ed7d1368f88f96ee1a6a032edaae094e69a1e27d6",
+    "size": [
+      844,
+      390
+    ]
+  },
+  "paysage-porte-fermee.jpg": {
+    "sha256": "15ab89c8e9b0644ef13ccf1905781efe8e3c0fcdcbfdab1ff6dbe6a1adda5de7",
+    "size": [
+      844,
+      390
+    ]
+  },
+  "paysage-porte-ouverte.jpg": {
+    "sha256": "c50c159add6c83d13773b200940b9da8b828071c99a3f87367a094f472d78069",
+    "size": [
+      844,
+      390
+    ]
+  },
+  "portrait-mur-i.jpg": {
+    "sha256": "d56ebe72818847351195300592cfd2cdf25ca45a1530ff43d074556d61bffb3a",
+    "size": [
+      320,
+      480
+    ]
+  },
+  "portrait-mur-ii.jpg": {
+    "sha256": "64151c59068d77208ced59ef6fea4ffc11552183111c726ed599ea5451e65c03",
+    "size": [
+      320,
+      480
+    ]
+  },
+  "portrait-pause-porte-indisponible.jpg": {
+    "sha256": "ab346a7d6bb9770f3812958f9bea53ffa05523693522d8c3ebf15f1ea9f5d782",
+    "size": [
+      320,
+      480
+    ]
+  },
+  "portrait-porte-fantome-blender.jpg": {
+    "sha256": "0e330bcf4143cb9079d31f4961a596ce395653bddced2ebbadaf9660e8a01601",
+    "size": [
+      320,
+      480
+    ]
+  },
+  "portrait-porte-fermee-autre-cote.jpg": {
+    "sha256": "cad1536f7af53ad7474d826080457927d12ea2efb416fc20d9778e0522e3b51d",
+    "size": [
+      320,
+      480
+    ]
+  },
+  "portrait-porte-fermee.jpg": {
+    "sha256": "6cfd4ee5c4d4eaece061c8fdf050f17a3015b9f6500169889f6f921ed096e94a",
+    "size": [
+      320,
+      480
+    ]
+  },
+  "portrait-porte-ouverte.jpg": {
+    "sha256": "a83131f20e457cebeea2dd6929886ce995d18f9a39e4a1791919e1a67eeb4fac",
+    "size": [
+      320,
+      480
+    ]
+  }
+}

@@ -14,6 +14,19 @@ async function open(page:Page,s:State){
  const time=new Date('2026-12-22T06:00:00Z');await page.clock.install({time});await page.clock.pauseAt(new Date(time.getTime()+1000));
  await page.goto('/');await tap(page,'#continue');await waitInPlace(page,220);
 }
+// The HUD refreshes on its own >130ms accumulator, independently of the action/save.
+// With paused virtual RAFs a 145ms step may contain only two 48ms frames.
+// Advance at most 289ms in total, never re-send the action, and assert the actual hint.
+async function waitOuvrageHint(page:Page,expected:string){
+ const hint=page.locator('#hint');
+ let elapsed=145;
+ await waitInPlace(page,elapsed);
+ while(!(await hint.textContent())?.includes(expected)&&elapsed<289){
+  await waitInPlace(page,48);elapsed+=48;
+ }
+ console.log('Ouvrage hint',JSON.stringify(expected),'après',elapsed,'ms simulées');
+ await expect(hint).toContainText(expected);
+}
 const state=async(page:Page)=>restore(await page.evaluate(k=>localStorage.getItem(k)!,slot))!;
 async function foot(page:Page,context:BrowserContext){
  const cdp=await context.newCDPSession(page);
@@ -76,24 +89,24 @@ for(const {seed,viewport} of [{seed:42,viewport:{width:320,height:480}},{seed:23
  });
  test('distingue la digue réversible de la claie, et ne masque pas les contrôles ni l’issue fixe',async({page,context},info)=>{
   test.setTimeout(95000);const {s,p,manivelle,cordage,claie}=auxOuvrages(seed,'digue'),bag={...s.bag};
-  const target=(q:P)=>p(q.x,q.z);await open(page,s);const walk=await foot(page,context),hint=page.locator('#hint'),agir=page.locator('#gather');
+  const target=(q:P)=>p(q.x,q.z);await open(page,s);await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#scene').getAttribute('data-aulnaie-ouvrages');},{timeout:12000}).toBe('blender');const walk=await foot(page,context),hint=page.locator('#hint'),agir=page.locator('#gather');
   await expect(hint).toContainText('Réversible');await expect(hint).toContainText('à pied');await layout(page);
-  await tap(page,'#gather');await waitInPlace(page,145);
-  expect((await state(page)).aulnaieDigue).toBe('oseraie');await expect(hint).toContainText('mare');
-  await tap(page,'#gather');await waitInPlace(page,145);
-  expect((await state(page)).aulnaieDigue).toBe('mare');await expect(hint).toContainText('saules');
+  await tap(page,'#gather');await waitOuvrageHint(page,'mare');
+  expect((await state(page)).aulnaieDigue).toBe('oseraie');
+  await tap(page,'#gather');await waitOuvrageHint(page,'saules');
+  expect((await state(page)).aulnaieDigue).toBe('mare');
   await walk(target(cordage));await expect(agir).toHaveAccessibleName('Amarrer la claie au ponton');
   await expect(hint).toContainText('canot');await expect(hint).toContainText('Pas de passerelle');await layout(page);
   if(seed===233){
-   await tap(page,'#gather');await waitInPlace(page,145);
+   await tap(page,'#gather');await waitOuvrageHint(page,'Ponton');
    expect((await state(page)).veillemerPonton).toBe(true);expect((await state(page)).veillemerPassage).toBeUndefined();
    await expect(hint).toContainText('Ponton');await expect(agir).not.toHaveAttribute('aria-describedby','hint');
    await page.screenshot({path:info.outputPath('ponton-veillemer.png')});
   }else{
    await walk(target(claie));await expect(agir).toHaveAccessibleName('Baisser la claie en passerelle');
    await expect(hint).toContainText('Pas de ponton');await expect(hint).toContainText('définitif');await layout(page);
-   await tap(page,'#gather');await waitInPlace(page,145);
-   await expect(hint).toContainText('La claie relie les saules à pied');expect((await state(page)).veillemerPassage).toBe(true);
+   await tap(page,'#gather');await waitOuvrageHint(page,'La claie relie les saules à pied');expect((await state(page)).veillemerPassage).toBe(true);
+   await page.screenshot({path:info.outputPath('claie-couchee.png')});
    await walk(target(manivelle));await tap(page,'#gather');await tap(page,'#gather');
    await expect(page.locator('#notice')).toContainText('Les saules restent accessibles par la claie');
    const after=await state(page);expect(after.veillemerPassage).toBe(true);expect(after.aulnaieDigue).toBe('mare');

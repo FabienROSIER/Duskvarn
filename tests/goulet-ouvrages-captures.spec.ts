@@ -1,5 +1,6 @@
 import {holdNativeTouch} from './native-touch-hold.ts';
 import {feedbackDuration} from '../src/feedback-window.ts';
+import {waitInPlace} from './stationary-clock.ts';
 import {test,expect,type Page} from '@playwright/test';
 import {act,islandToWorld,newWorld,restore,serialize,type State} from '../src/world.ts';
 import {aiguillesService} from '../src/aiguilles.ts';
@@ -30,7 +31,7 @@ async function zoomOut(page:Page){await page.locator('#camera-out').tap();await 
 for(const [seed,width,h] of [[42,320,480],[233,844,390]])test.describe('Aulnaie comparatif '+seed,()=>{
  test.use({viewport:{width,height:h},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  test('digue orientée réellement vers les deux rives, pose identique',async({page},info)=>{
-  test.setTimeout(80000);const s=local(seed,1,33);await start(page,s);
+  test.setTimeout(80000);const s=local(seed,1,33);await start(page,s);await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#scene').getAttribute('data-aulnaie-ouvrages');},{timeout:12000}).toBe('blender');
   const a=page.locator('#gather');await expect(a).toHaveAccessibleName('Orienter la digue vers l’oseraie');
   await a.tap();await page.clock.runFor(150);
   await expect(a).toHaveAccessibleName('Orienter la digue vers la mare');
@@ -45,7 +46,7 @@ for(const [seed,width,h] of [[42,320,480],[233,844,390]])test.describe('Aulnaie 
 test.describe('Goulet autres ouvrages, mêmes vrais états',()=>{
  test.use({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  test('claie relevée puis couchée par Libérer et réellement traversée',async({page,context},info)=>{
-  test.setTimeout(80000);const s=local(42,0,36.4);s.aulnaieDigue='mare';await start(page,s);
+  test.setTimeout(80000);const s=local(42,0,36.4);s.aulnaieDigue='mare';await start(page,s);await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#scene').getAttribute('data-aulnaie-ouvrages');},{timeout:12000}).toBe('blender');
   await hideNotice(page);await zoomOut(page);await page.screenshot({path:info.outputPath('claie-relevee.png')});
   const agir=page.locator('#gather');await expect(agir).toHaveAccessibleName('Baisser la claie en passerelle');
   await agir.tap();await page.clock.runFor(200);await hideNotice(page);await page.screenshot({path:info.outputPath('claie-couchee.png')});
@@ -57,8 +58,8 @@ test.describe('Goulet autres ouvrages, mêmes vrais états',()=>{
   expect(saved.veillemerPassage).toBe(true);expect(saved.player.x).toBeLessThan(islandToWorld(42,'shoal',{x:-4,z:0}).x);
  });
  test('ponton Aulnaie absent puis actif, même pose de canot, réel accostage',async({page},info)=>{
-  test.setTimeout(80000);const absent=sea(local(42,1,33),-15,43,Math.PI);await start(page,absent);await hideNotice(page);await page.screenshot({path:info.outputPath('aulnaie-inactif.png')});
-  const active=sea(local(42,1,33),-15,43,Math.PI);active.veillemerPonton=true;await alternate(page,active);
+  test.setTimeout(80000);const absent=sea(local(42,1,33),-15,43,Math.PI);await start(page,absent);await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#scene').getAttribute('data-aulnaie-ouvrages');},{timeout:12000}).toBe('blender');await hideNotice(page);await page.screenshot({path:info.outputPath('aulnaie-inactif.png')});
+  const active=sea(local(42,1,33),-15,43,Math.PI);active.veillemerPonton=true;await alternate(page,active);await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#scene').getAttribute('data-aulnaie-ouvrages');},{timeout:12000}).toBe('blender');
   await expect(page.locator('#gather')).toHaveAccessibleName('Accoster');await hideNotice(page);await page.screenshot({path:info.outputPath('aulnaie-actif.png')});
   await page.locator('#gather').tap();await page.clock.runFor(200);await expect(page.locator('#notice')).toContainText('ponton de l’Aulnaie');
   await hideNotice(page);await page.screenshot({path:info.outputPath('aulnaie-pied.png')});
