@@ -222,10 +222,10 @@ test('rollback .109 récupérée et échanges v10 réels par accueil et Pause',a
 test('320 tactile : fermer la carte au bas des stocks après un vrai balayage',async({browser},info)=>{
  const ctx=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});try{
  const p=await ctx.newPage();await seed(p);await p.goto('/');await hit(p,'#continue');
- await hit(p,'#map-open');await hit(p,'#map-view');
  const close=p.locator('#map-close'), summary=p.locator('#map-relays summary');
  const scroll=p.locator('#map-panel [data-chart-scroll]');
- const before=await oldBytes(p);await expect(close).toBeFocused();
+ await hit(p,'#map-open');await expect(close).toBeFocused();
+ await hit(p,'#map-view');const before=await oldBytes(p);
  await expect(scroll).toHaveCount(1);await hit(p,'#map-relays summary');
  await expect(summary.locator('..')).toHaveAttribute('open','');
  const stats=()=>scroll.evaluate(e=>({top:e.scrollTop,height:e.clientHeight,total:e.scrollHeight}));
