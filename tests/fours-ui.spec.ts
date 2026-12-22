@@ -2,6 +2,8 @@ import {expect,test} from '@playwright/test';
 import {readClochesSession,saveClochesSession,presentationCloches} from '../src/cloches-session.ts';
 import {forgeView,ferrureStock,forgeWarmth,forgeAction} from '../src/fours.ts';
 import {fixtureEtapesFours,fixtureMurFerrure} from './fours-fixture.ts';
+import {TOUCH_DEAD_ZONE} from '../src/touch-stick.ts';
+import {waitInPlace} from './stationary-clock.ts';
 const key='duskvarn-v1-1';
 for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Les Fours ${width}×${height}`,()=>{
   test.use({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
@@ -10,20 +12,29 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Les
     await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
     const now=new Date('2026-12-22T08:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
     await page.goto('/');
+    await page.evaluate(()=>{const w=window as any;w.__foursEvents=[];for(const type of ['pointerdown','pointerup','pointercancel','click'])document.addEventListener(type,e=>{const p=e as PointerEvent;w.__foursEvents.push({type,target:(e.target as HTMLElement)?.id,ts:e.timeStamp,pointer:p.pointerId,x:p.clientX,y:p.clientY,prevented:e.defaultPrevented});if(w.__foursEvents.length>24)w.__foursEvents.shift();},true);});
     const tap=async(sel:string)=>{const a=(await page.locator(sel).boundingBox())!;expect(a,sel).not.toBeNull();await page.touchscreen.tap(a.x+a.width/2,a.y+a.height/2);await page.clock.runFor(220);};
     await tap('#continue');await page.clock.runFor(500);
     const act=page.locator('#gather'),scene=page.locator('#scene');
     const input=await context.newCDPSession(page),joy=(await page.locator('#joystick').boundingBox())!,cx=joy.x+joy.width/2,cz=joy.y+joy.height/2,r=Math.min(joy.width,joy.height)*.34;
     const read=async()=>readClochesSession(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
-    const checked=async()=>{await tap('#pause');await expect(page.locator('#resume')).toBeVisible();const s=await read();await tap('#resume');return s;};
+    const checked=async()=>{await tap('#pause');try{await expect(page.locator('#resume')).toBeVisible();}catch(e){console.log('pointer diagnostic',await page.evaluate(()=>({events:(window as any).__foursEvents,hit:(()=>{const b=document.querySelector('#pause')!.getBoundingClientRect();return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.outerHTML;})()})));throw e;}const s=await read();await tap('#resume');return s;};
     async function walk(next:{x:number;z:number},gap=.7){
       for(let i=0;i<16;i++){
         const s=await checked(),p=presentationCloches(s)!.player,dx=next.x-p.x,dz=next.z-p.z,L=Math.hypot(dx,dz);
         if(L<gap)return;
+        // A precision correction is a slower natural held joystick gesture, not a
+        // full-speed 32ms flick. Invert the production deadzone to keep the very
+        // same intended distance while allowing an actual held touch.
+        const ms=Math.max(180,Math.round(Math.min(1,L/4.7)*1000)),amplitude=Math.min(1,L/(4.7*ms/1000));
+        const axis=TOUCH_DEAD_ZONE+(1-TOUCH_DEAD_ZONE)*amplitude;
         await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz}]});
-        await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+dx/L*r,y:cz+dz/L*r}]});
-        await page.clock.runFor(Math.round(Math.min(1,L/4.7)*1000));
-        await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.clock.runFor(100);
+        await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+dx/L*r*axis,y:cz+dz/L*r*axis}]});
+        await page.clock.runFor(ms);
+        await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        // Separate the next actual touchscreen Pause from the preceding drag.
+        // waitInPlace keeps the real 1/60 s simulation while drawing fewer frames.
+        await waitInPlace(page,650);
       }
       throw Error('poste inaccessible au toucher '+JSON.stringify(next));
     }
