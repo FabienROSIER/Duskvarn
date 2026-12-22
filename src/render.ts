@@ -1707,13 +1707,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     return true;
   }
-  function fit(spread:number){
+  function fit(spread:number,alpineCamp=false){
     if(!sizeCanvas())return false;
     const a=viewWidth/viewHeight;
     const y=clamp(23.9+(1-a)*7.4,20.7,28.7)*spread*.5;
     // On a portrait screen the build sheet occupies the zone below the player.
     // Reframe with the same projection used for picking; ease with the build pitch.
-    const buildLift=viewWidth<590&&viewHeight>viewWidth?clamp((pitchNow-.785)/(.96-.785),0,1)*.29*y:0;
+    const buildLift=viewWidth<590&&viewHeight>viewWidth?(alpineCamp?.32:clamp((pitchNow-.785)/(.96-.785),0,1)*.29)*y:0;
     lens.left=-y*a;lens.right=y*a;lens.top=y-buildLift;lens.bottom=-y-buildLift;lens.updateProjectionMatrix();
     return true;
   }
@@ -2318,7 +2318,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function massifRenderable(){return !dead&&!gl.isContextLost()&&massifPreflight==='ready';}
   function massifSceneState(){return massifRender?massifAssetState(massifRender.visual.status(),massifRender.settled):'loading';}
   function clearMassif(){campVisual?.sync(null);campVisual?.group.removeFromParent();delete canvas.dataset.massifCampModels;delete canvas.dataset.massifCampPreview;delete canvas.dataset.massifCampFire;delete canvas.dataset.massifCampRoof;delete canvas.dataset.massifCampVeil;delete canvas.dataset.massifCampPoint; if(!massifRender)return;massifRender.visual.dispose();massifRender.restoreSea();massifRender.preview.removeFromParent();for(const point of massifRender.points){point.geometry.dispose();(point.material as T.Material).dispose();}massifRender.arrow.dispose();massifRender=undefined;entity.model.visible=true;seaMat.uniforms.uMassifEnabled.value=0;seaMat.uniforms.uDentEnabled.value=0;delete canvas.dataset.massifModele;delete canvas.dataset.massifRider;delete canvas.dataset.gesteMassif;delete canvas.dataset.massifPrepare;delete canvas.dataset.massifTiles;delete canvas.dataset.massifLandmarks;delete canvas.dataset.massifDentLandmarks;delete canvas.dataset.massifScene;delete canvas.dataset.massifMarkerScreen;delete canvas.dataset.massifPlayerScreen;}
-  function drawMassif(wrapper:MassifSession,dt:number,pose:MotionPose,options:{braking?:boolean;prepareHeading?:number;campPreview?:MassifCampPreview|null;campAim?:boolean}={}){
+  function drawMassif(wrapper:MassifSession,dt:number,pose:MotionPose,options:{braking?:boolean;prepareHeading?:number;campPreview?:MassifCampPreview|null;campAim?:boolean;campEditing?:boolean}={}){
     const v=presentationMassif(wrapper);if(!v||!massifRenderable())return;const s=wrapper.core.world;
     clearDent();cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;
     if(stateSeed!==s.seed)loadLand(s);if(!canotAttempted)preloadCanot();
@@ -2334,9 +2334,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     // Small visual look-ahead toward the real land point at a nearby mouillage only. No change to pose, action range or helm.
     const distTo=(q:Point)=>Math.hypot(v.boat.x-q.x,v.boat.z-q.z),dMassif=distTo(v.site.dock.berth),dDent=distTo(v.dent.dock.berth),other=dDent<dMassif,near=other?v.dent.dock:v.site.dock,d=Math.min(dMassif,dDent),dx=near.land.x-v.boat.x,dz=near.land.z-v.boat.z,L=Math.hypot(dx,dz),k=v.atSea?Math.max(0,1-d/11)*6.5/Math.max(1,L):0;
     const landDock=v.site.dock,landDx=landDock.berth.x-landDock.land.x,landDz=landDock.berth.z-landDock.land.z,landLen=Math.hypot(landDx,landDz),landWeight=v.mode==='walking'?Math.max(0,1-Math.hypot(v.player.x-landDock.land.x,v.player.z-landDock.land.z)/5)*1.5/Math.max(1,landLen):0;
-    drawExcursion(s,v,dt,pose,'massif',v.mode==='riding'?{speed:v.speed,focus:m.visual.cameraTarget()}:undefined,{x:v.atSea?dx*k:landDx*landWeight,z:v.atSea?dz*k:landDz*landWeight,marker:v.atSea&&other?'dent':'massif'});
+    drawExcursion(s,v,dt,pose,'massif',v.mode==='riding'?{speed:v.speed,focus:m.visual.cameraTarget()}:undefined,{x:v.atSea?dx*k:landDx*landWeight,z:v.atSea?dz*k:landDz*landWeight,marker:v.atSea&&other?'dent':'massif'},!!options.campEditing);
   }
-  function drawExcursion(s:State,v:Pick<NonNullable<ReturnType<typeof presentationCloches>>,'height'|'atSea'|'boat'>,dt:number,pose:MotionPose,zone:'cloches'|'dent'|'massif',ride?:{speed:number;focus:T.Vector3},dockLook?:{x:number;z:number;marker:'dent'|'massif'}){
+  function drawExcursion(s:State,v:Pick<NonNullable<ReturnType<typeof presentationCloches>>,'height'|'atSea'|'boat'>,dt:number,pose:MotionPose,zone:'cloches'|'dent'|'massif',ride?:{speed:number;focus:T.Vector3},dockLook?:{x:number;z:number;marker:'dent'|'massif'},campEditing=false){
     action=undefined;pending=undefined;owner=undefined;preview.visible=false;fireShadow.visible=false;
     const h=v.height(pose.x,pose.z);
     const snap=!init||Math.hypot(focus.x-pose.x,focus.z-pose.z)>11;
@@ -2347,7 +2347,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     azimuth=mix(azimuth,angleTarget,reduced?1:1-Math.exp(-dt*17));
     zoomFactor=mix(zoomFactor,zoomTarget,reduced?1:1-Math.exp(-dt*17));
     if(zone!=='cloches'){pitchNow=.785;seaMat.uniforms.uSprayRain.value=0;}
-    if(!fit(zoomFactor*(v.atSea?1.39:1)))return;
+    if(!fit(zoomFactor*(v.atSea?1.39:1),campEditing))return;
     const p=.785,horizontal=Math.cos(p)*62;
     // The projected excursion keeps the historical shore in the same sea.
     // Direct resume does not pass through draw(), so it needs the same real meshes.

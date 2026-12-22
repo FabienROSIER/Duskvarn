@@ -13,3 +13,6 @@ body.in-game.massif-ride #tools #gather{min-width:85px}
 body.massif-camp-open #hint{visibility:hidden}body.massif-camp-open #tools #attack{display:none}
 @media (min-width:630px){#massif-camp-panel:not([hidden]){width:218px;bottom:calc(var(--edge-bottom) + 85px);left:10px}}
 @media (max-width:400px){#massif-camp-panel:not([hidden]){bottom:calc(var(--edge-bottom) + 103px);width:calc(100vw - 16px);}}
+
+body.massif-camp-open #tools .action{visibility:hidden}
+@media (max-width:589px) and (orientation:portrait){body.massif-camp-open .cameras{top:auto;bottom:var(--edge-bottom);right:var(--edge-right);left:auto}body.massif-camp-open .cameras #map-open{display:none}}

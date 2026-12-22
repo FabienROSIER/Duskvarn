@@ -1429,7 +1429,7 @@ window.addEventListener('keydown',e=>{
   if(blocked())return;
   // Ces commandes au clavier doivent activer le bouton, sans lancer un coup.
   if(k===' '&&(e.target===quayLift||e.target===quaySail||e.target===mapButton||e.target===surveyOpen||e.target===surveyAlign||e.target===ferrureButton||
-    (e.target instanceof HTMLButtonElement&&(cablePanel.contains(e.target)||surveyPanel.contains(e.target)))))return;
+    (e.target instanceof HTMLButtonElement&&(cablePanel.contains(e.target)||surveyPanel.contains(e.target)||campPanel.contains(e.target)))))return;
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   keys.add(k);
   if(k==='e')action();
@@ -1546,7 +1546,7 @@ function frame(now:number){
       const plan=ferrurePlan?ferrureSupports(s,ferrurePlan.p,ferrurePlan.a):null;
       scene.setFerrures(feet,plan?.ok?plan.feet:[],!!ferrurePlan?.valid,metalKey);
     }
-    if(massif){if(massifReady())scene.drawMassif(adventure,active?dt:0,rendered,{prepareHeading:massifPreparing?massifHeading:undefined,campPreview:campPanel.hidden?null:campPlacementView(adventure,campKind,campPoint,campAngle).ghost,campAim:!campPanel.hidden&&campKind==='feu'});}
+    if(massif){if(massifReady())scene.drawMassif(adventure,active?dt:0,rendered,{prepareHeading:massifPreparing?massifHeading:undefined,campPreview:campPanel.hidden?null:campPlacementView(adventure,campKind,campPoint,campAngle).ghost,campAim:!campPanel.hidden&&campKind==='feu',campEditing:!campPanel.hidden});}
     else if(dent){if(dentRenderable()&&scene.drawDent){scene.drawDent(s,dent,active?dt:0,rendered);dentSceneActive=true;}}
     else if(trip){clearDentScene();scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});}
     else {clearDentScene();scene.draw(s,dt,rendered);}

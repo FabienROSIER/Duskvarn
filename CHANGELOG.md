@@ -17,7 +17,7 @@
 
 - Deux profils de relief, parcours marin, traîneau alpin payé et glisse avec reprise protégée. Les modèles Blender (refuges, balises, traîneau et assise) vérifié avant accès. Préflight et stage réellement chargés ; échec laisse copies intactes et possibilité de réessai/retour. Correctif de cadrage local des balises 320 portrait et 844 paysage, quai et canot : 4 projections lisibles hors interface. [Recette privée](docs/QA-MASSIF-APP-REPRISE.md). Aucun camp greffé à ce jalon, aucun testeur neutre ni déploiement.
 
-- Camp alpin facultatif : abri et foyer réellement payés, thermiques natives et preview de couverture sous pluie, démontage, ancien secours protégé ; raccord LAB101 sans déploiement. [Recette camp (en cours)](docs/QA-MASSIF-CAMP-APP-REPRISE.md).
+- Camp alpin facultatif : abri et foyer réellement payés, thermiques natives et preview de couverture sous pluie, démontage, ancien secours protégé ; raccord LAB101 sans déploiement. 5/5 Chromium ciblés (320×480/568, 844×390 pluie, renderer indisponible, reprise après vraie seconde sortie), 644 moteur avant dernier texte + 8 ciblés après. [Recette camp](docs/QA-MASSIF-CAMP-APP-REPRISE.md).
 
 ## 0.1.106 · Arpenteurs et Fours des Cloches (publié le 22 décembre 2026)
 
