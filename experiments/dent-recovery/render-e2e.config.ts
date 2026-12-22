@@ -1,0 +1,3 @@
+import {defineConfig} from '@playwright/test';
+const port=process.env.DUSK_TEST_PORT??'49836',origin='http://127.0.0.1:'+port;
+export default defineConfig({testDir:'.',testMatch:'render-smoke.spec.ts',workers:1,fullyParallel:false,retries:0,reporter:'list',timeout:60_000,use:{baseURL:origin,launchOptions:{executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-setuid-sandbox','--single-process','--no-zygote','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']}},webServer:{cwd:new URL('../../',import.meta.url).pathname,command:'./node_modules/.bin/vite --host 127.0.0.1 --port '+port+' --strictPort',url:origin,reuseExistingServer:false,timeout:20_000}});
