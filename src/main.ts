@@ -27,6 +27,7 @@ import {lisiereAssetBarrier} from './lisiere-display.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
 import {detailFixationCaisson,siteCite} from './cite.ts';
+import {aiguillesService} from './aiguilles.ts';
 import {aideOuvrageGoulet,annulerFixation,fixerCaisson,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
 import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,wallBraceBlocker,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
@@ -363,7 +364,7 @@ $('retry-construction').onclick=()=>scene.retryModels();
 function modelStatus(){
   const excursion=nomsExcursion(session);
   if(excursion){$('models-status').textContent=excursion.modeles;$('retry-models').hidden=true;return;}
-  const {rivage,hero,axe,bench,casier,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview,voileRefuge,citeOuvrage,lisiere,lisiereVisible,aulnaieOuvrages,constructionBois,murIITemporaire}=canvas.dataset;
+  const {rivage,hero,axe,bench,casier,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview,voileRefuge,citeOuvrage,lisiere,lisiereVisible,aulnaieOuvrages,gouletGestes,constructionBois,murIITemporaire}=canvas.dataset;
   const hasBench=s.buildings.some(b=>b.kind==='etabli');
   const hasCrate=s.buildings.some(b=>b.kind==='casier');
   const hasHearth=s.buildings.some(b=>b.kind==='feu');
@@ -377,16 +378,17 @@ function modelStatus(){
   const hasPier=s.region==='shoal';
   const hasCite=hasPier&&citeOuvrage!==undefined&&citeOuvrage!=='attente';
   const hasAulnaie=hasPier&&aulnaieOuvrages!==undefined&&aulnaieOuvrages!=='attente';
+  const hasGestes=hasPier&&gouletGestes!==undefined&&gouletGestes!=='attente';
   const hasBasket=hasPier&&s.shoalVisited&&!atSea(s);
   const hasVestiges=vestiges==='blender'||vestiges==='secours';
   const hasRefuge=s.region==='home'&&dist(s.player,s.shelter)<38;
   const hasQuay=s.region==='home'&&dist(s.player,s.rack)<38;
   const hasCanot=navigationUnlocked(s);
   const label=(v?:string)=>v==='blender'?'Blender':'secours';
-  const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe?' — Hache · '+label(axe):'')+(hasBench?' — Établi · '+label(bench):'')+(hasGarden?' — Potager · '+label(potager):'')+(hasSawmill?' — Scierie · '+label(scierie):'')+(hasCrate?' — Casier · '+label(casier):'')+(hasPier?' — Ponton du Goulet · '+label(ponton)+' — Stations du câble · '+label(stationsCable):'')+(hasVestiges?' — Vestiges · '+label(vestiges):'')+(hasCite?' — Cité · '+(citeOuvrage==='blender'?'Blender':citeOuvrage==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasAulnaie?' — Aulnaie · '+(aulnaieOuvrages==='blender'?'Blender':aulnaieOuvrages==='erreur'?'Indisponible (à recharger)':'Chargement'):'');
+  const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe?' — Hache · '+label(axe):'')+(hasBench?' — Établi · '+label(bench):'')+(hasGarden?' — Potager · '+label(potager):'')+(hasSawmill?' — Scierie · '+label(scierie):'')+(hasCrate?' — Casier · '+label(casier):'')+(hasPier?' — Ponton du Goulet · '+label(ponton)+' — Stations du câble · '+label(stationsCable):'')+(hasVestiges?' — Vestiges · '+label(vestiges):'')+(hasCite?' — Cité · '+(citeOuvrage==='blender'?'Blender':citeOuvrage==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasAulnaie?' — Aulnaie · '+(aulnaieOuvrages==='blender'?'Blender':aulnaieOuvrages==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasGestes?' — Repères Goulet · '+(gouletGestes==='blender'?'Blender':gouletGestes==='erreur'?'Indisponible (à recharger)':'Chargement'):'');
   const models=text+(hasConstruction?' — Mur II et porte · '+(constructionBois==='blender'?'Blender':constructionBois==='indisponible'?'indisponible (à recharger)':'chargement')+(Number(murIITemporaire)>0?' · Mur II affiché provisoirement en Mur I':''):'')+(hasRefuge?' — Refuge sous roche · '+label(refugeRoche):'')+(hasQuay?' — Quai de départ · '+label(quaiRivage)+' — Treuil · '+label(treuilRivage):'')+' — Ressources · '+label(ressources)+(hasCanot?' — Canot · '+label(canot):'')+(hasBasket?' — Bac du câble · '+label(bacCable):'')+(hasHearth?' — Foyer · '+label(foyer):'')+(hasWall?' — Mur · '+label(mur):'')+(hasRoof?' — Abri construit · '+label(toit):'')+(hasRecovered?' — Voile récupérée · '+label(voileRefuge):'')+(lisiereBlocked()||lisiereVisible==='true'?' — Bête de lisière · '+(lisiere==='blender'?'Blender':lisiere==='indisponible'?'indisponible':'chargement'):'');
   if($('models-status').textContent!==models)$('models-status').textContent=models;
-  $('retry-models').hidden=!lisiereBlocked()&&!constructionBlocked()&&constructionBois==='blender'&&rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||bench==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur')&&(!hasAulnaie||aulnaieOuvrages!=='erreur');
+  $('retry-models').hidden=!lisiereBlocked()&&!constructionBlocked()&&constructionBois==='blender'&&rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||bench==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur')&&(!hasAulnaie||aulnaieOuvrages!=='erreur')&&(!hasGestes||gouletGestes!=='erreur');
 }
 function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:SoundId='erreur'){
   watching=null;
@@ -631,8 +633,15 @@ function hud(){
   // The models can be absent while the native passage/quay remains real.
   // Local persistent status is distinct from the short action/result notice.
   const aulnaieRepere=$('aulnaie-model-repere');
-  const aulnaieRepereText=nearAulnaie&&canvas.dataset.aulnaieOuvrages!=='blender'?
-    (aulnaieFailed?'Aulnaie · modèles indisponibles · Pause pour recharger':'Aulnaie · ouvrages en chargement'):'';
+  const service=aiguillesService(s.seed),nearAiguilles=!trip&&!mode&&!surveying&&!blocked()&&!!localAulnaie&&
+    (dist(localAulnaie,service.lever)<3.5||!!s.aiguillesServiceOpen&&Math.abs(localAulnaie.x-service.bridge.x)<=service.bridge.width/2+2&&Math.abs(localAulnaie.z-service.bridge.z)<=service.bridge.depth/2+2);
+  const ouvrageMissing=(nearAulnaie||nearAiguilles&&!!s.aiguillesServiceOpen)&&canvas.dataset.aulnaieOuvrages!=='blender';
+  const repereMissing=(nearAulnaie||nearAiguilles)&&canvas.dataset.gouletGestes!=='blender';
+  const localFailure=ouvrageMissing&&aulnaieFailed||repereMissing&&canvas.dataset.gouletGestes==='erreur';
+  const localFamily=nearAiguilles?'Aiguilles':'Aulnaie';
+  const aulnaieRepereText=ouvrageMissing||repereMissing?
+    (localFailure?localFamily+' · modèles indisponibles · Pause pour recharger':
+      localFamily+' · '+(ouvrageMissing&&repereMissing?'ouvrages et repères':ouvrageMissing?'ouvrages':'repères')+' en chargement'):'';
   if(aulnaieRepere.textContent!==aulnaieRepereText)aulnaieRepere.textContent=aulnaieRepereText;
   if(aulnaieRepere.hidden===!!aulnaieRepereText)aulnaieRepere.hidden=!aulnaieRepereText;
 

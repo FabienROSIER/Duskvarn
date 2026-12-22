@@ -456,3 +456,5 @@ Cité et Bête de lisière : quatre ouvrages/objets Cité et un animal réelleme
 
 ### Candidat .110 · ouvrages et construction + politique CI
 Aulnaie/Veillemer : vrai passage/ponton, repère local d’indisponibilité indépendant du geste. Mur II/porte : vrai renfort, vrai battant, aperçu et collision natifs, garde modèle absent avant paiement/obstacle invisible. Planche originale et sources conservées. Nouvelle politique CI en première adoption (fallback exhaustif obligatoire), aucun raccourci de recette. Base .109 non publiée au scellement initial ; qualification et preuve publique préalable nécessaires. Aucun ajout de gameplay/biome ou preuve de durée de partie. Autres objets non conformes à directive Blender restent à traiter.
+
+> Laboratoire futur .111 : repères de gestes Goulet/Aiguilles en vrais modèles Blender, tablier réemployé, états natifs inchangés. [Recette](docs/QA-GESTES-GOULET-LAB.md), aucun déploiement.

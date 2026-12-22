@@ -525,3 +525,6 @@
 
 ### Laboratoire DA futur .110 — Aulnaie (non publié)
 - Digue deux positions, claie relevée/couchée et ponton Veillemer remplacés par leurs vrais GLB originaux, ancrages/états natifs et sauvegardes inchangés. Aucun fallback cible final, délai/retry et état local persistant explicites sans changer les gestes. 608 tests natifs, 8 parcours Chromium ciblés verts (dont accostage et traversée), revue DA GO. Reste recette cumulative et future base publiée avant promotion ; voir `docs/QA-AULNAIE-BLENDER-LAB.md`.
+
+### Laboratoire DA futur .111 — gestes Goulet et Aiguilles (non publié)
+- Levier réellement ancré au relief, manivelle distincte des bornes passives, cordage Veillemer visible avant le choix natif, vrai tablier Aiguilles réemployant le modèle Blender d'ouvrage. Pivots, portées, états et carnet historiques conservés. [Preuves de laboratoire](docs/QA-GESTES-GOULET-LAB.md).

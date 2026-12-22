@@ -139,3 +139,7 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 - [x] Intégration de la politique CI stage2 à l’arbre candidat (première adoption fallback intégral) ; aucune voie courte pour cette PR.
 - [ ] Valider le cumul et revue indépendante, attendre .109 réellement publique sur arbre exact, PR et recette entière autorisées par l’orchestrateur, puis preuve Pages.
 - [ ] Continuer les familles Blender restantes, pas de promesse jeu entièrement modélisé ou durée de jeu artificielle.
+
+### DA futur .111 — repères Goulet/Aiguilles
+- [x] Planche/source Blender originale, repères ancrés, tablier réemployé sans faux mesh final, validation CPU.
+- [ ] Recette navigateur 42/118/317, revue DA, stabilité cumulée, publication seulement après base .110 publique et qualification complète.
