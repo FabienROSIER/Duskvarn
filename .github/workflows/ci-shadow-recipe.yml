@@ -1,0 +1,160 @@
+name: Shadow promotion — recette PR (sans publication)
+on:
+  pull_request:
+    branches: [dot/ci-promotion-shadow-main]
+permissions:
+  contents: read
+
+# Ce pilote n'est pas un remplacement de validate.yml.
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      archive_sha: ${{ steps.pack.outputs.archive_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: python3 scripts/ci/test_pilot.py
+      - run: npm test
+      - run: npm run build
+      - name: Inventaire complet de référence
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: inventory.json
+        run: npx playwright test --list --reporter=json
+      - name: Sceller et emballer le seul build
+        id: pack
+        run: |
+          python3 scripts/ci/pilot.py seal . --count 442 --files 158
+          tar -czf "$RUNNER_TEMP/pilot-build.tgz" dist inventory.json seal.json
+          hash="$(sha256sum "$RUNNER_TEMP/pilot-build.tgz" | cut -d' ' -f1)"
+          echo "archive_sha=$hash" >> "$GITHUB_OUTPUT"
+          echo "Archive commune : $hash"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot-build
+          path: ${{ runner.temp }}/pilot-build.tgz
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+
+  shard:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot-build
+          path: ${{ runner.temp }}/pilot
+      - name: Vérifier et restaurer l'archive commune
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
+        run: |
+          test -n "$ARCHIVE_SHA"
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$RUNNER_TEMP/pilot/pilot-build.tgz" | sha256sum --check
+          test ! -e dist && test ! -e inventory.json && test ! -e seal.json
+          tar -xzf "$RUNNER_TEMP/pilot/pilot-build.tgz"
+          python3 scripts/ci/pilot.py verify .
+          mkdir pilot-result
+      - run: npx playwright install --with-deps chromium
+      - name: Recette navigateur (${{ matrix.part }}/3)
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: pilot-result/results.json
+          PLAYWRIGHT_BLOB_OUTPUT_FILE: pilot-result/report.zip
+        run: npm run e2e -- --workers=1 --shard=${{ matrix.part }}/3 --forbid-only --reporter=list,json,blob
+      - name: Contrôler que les octets testés n'ont pas changé
+        if: always()
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
+        run: |
+          python3 scripts/ci/pilot.py verify . --proof pilot-result/proof.json --shard ${{ matrix.part }} --archive-sha "$ARCHIVE_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot-result-${{ matrix.part }}
+          path: pilot-result/
+          if-no-files-found: error
+          retention-days: 2
+
+  gate:
+    if: always()
+    needs: [build, shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Refuser tout statut non vert (y compris annulé)
+        env:
+          BUILD: ${{ needs.build.result }}
+          SHARDS: ${{ needs.shard.result }}
+        run: python3 scripts/ci/pilot.py require-jobs --build "$BUILD" --shards "$SHARDS"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot-build
+          path: ${{ runner.temp }}/pilot
+      - name: Restaurer le seul build
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
+        run: |
+          test -n "$ARCHIVE_SHA"
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$RUNNER_TEMP/pilot/pilot-build.tgz" | sha256sum --check
+          test ! -e dist && test ! -e inventory.json && test ! -e seal.json
+          tar -xzf "$RUNNER_TEMP/pilot/pilot-build.tgz"
+          python3 scripts/ci/pilot.py verify .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pilot-result-*
+          path: pilot-results
+          merge-multiple: false
+      - name: Fusion des trois blobs Playwright
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: merged-evidence/results.json
+          PLAYWRIGHT_HTML_OUTPUT_DIR: merged-evidence/html
+          PLAYWRIGHT_HTML_OPEN: never
+        run: |
+          mkdir merged-evidence merged-blobs
+          for i in 1 2 3; do
+            test -s "pilot-results/pilot-result-$i/report.zip"
+            cp "pilot-results/pilot-result-$i/report.zip" "merged-blobs/shard-$i.zip"
+          done
+          npx playwright merge-reports --reporter=json merged-blobs
+          npx playwright merge-reports --reporter=html merged-blobs
+      - name: Recouper l'inventaire exact, les preuves et les résultats
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
+          BUILD: ${{ needs.build.result }}
+          SHARDS: ${{ needs.shard.result }}
+        run: python3 scripts/ci/pilot.py gate . pilot-results merged-evidence/results.json --build "$BUILD" --shards "$SHARDS" --archive-sha "$ARCHIVE_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot-merged
+          path: merged-evidence/
+          if-no-files-found: warn
+          retention-days: 2

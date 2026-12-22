@@ -1,0 +1,39 @@
+name: Shadow promotion — contrôle post-fusion (sans publication)
+on:
+  push:
+    branches: [dot/ci-promotion-shadow-main]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+jobs:
+  shadow:
+    if: github.event.created == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: python3 scripts/ci/test_shadow.py
+      - run: npm test
+      - name: Inventaire main indépendant
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: shadow-inventory.json
+        run: npx playwright test --list --reporter=json
+      - name: Vérifier provenance réelle et octets de recette
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/shadow.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shadow-proof
+          path: shadow-proof/
+          retention-days: 2
+          if-no-files-found: error
