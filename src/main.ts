@@ -978,7 +978,7 @@ $('return-title').addEventListener('click',()=>{
   $('manage-saves').focus({preventScroll:true});
 });
 $('save').addEventListener('click',()=>save(true));
-bindTouchAction($<HTMLButtonElement>('gather'),action);
+bindTouchAction($<HTMLButtonElement>('gather'),action,()=>!!adventure.massif?.trip&&adventure.sled?.mode==='riding'&&massifReady());
 bindTouchAction(quaySail,()=>{
   if(quaySail.hidden||blocked()||mode||!sailclothNearby(s)||footInteraction(s).kind!=='boat')return;
   openSailcloth(quaySail);

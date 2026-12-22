@@ -122,4 +122,5 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 
 ### Reconstruction Massif — branche privée, non publiée
 - [x] Terrain natif et deux familles, vrai accès depuis Dent et retour, achat et glisse/impact/arrêt, reprise LAB101, huit parcours réels jour/pluie et huit carnets reproductibles.
-- [ ] Raccord APP + rendu (capacité réelle, contexte perdu, save manager et carte), vrais tests tactile/clavier et prise en main indépendante. Camp et raison durable de revenir en tranche distincte. Aucune promotion main avant validation.
+- [x] Tranche APP/rendu Massif laboratoire : vraie traversée 42, achat, garde LAB101, deux glisses contrôlées avec arrêt réel, clavier/tactile et reprise, context loss/Atlas ; stage GLB réellement chargé, binder frein+toucher RED→GREEN. [Recette et limites](docs/QA-MASSIF-APP-REPRISE.md).
+- [ ] Valider modèles DA Blender balises/refuges avec gate et vraie visibilité, puis test neutre, seconde traversée et camp natif en tranche distincte. Aucune promotion main avant validation.

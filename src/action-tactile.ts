@@ -1,5 +1,6 @@
 /** Mobile game action: a finger can leave the joystick and tap without waiting for a synthetic click. */
-export function bindTouchAction(button:HTMLButtonElement,activate:()=>void){
+export function bindTouchAction(button:HTMLButtonElement,activate:()=>void,acceptUncancelable:()=>boolean=()=>false){
+  let compatibility:{x:number;y:number;at:number}|undefined;
   let press:{id:number;x:number;y:number}|undefined;
   const close=(t:Touch)=>press!==undefined&&Math.hypot(t.clientX-press.x,t.clientY-press.y)<=10;
   button.addEventListener('touchstart',ev=>{
@@ -19,9 +20,14 @@ export function bindTouchAction(button:HTMLButtonElement,activate:()=>void){
     if(!t)return;
     const valid=close(t)&&!button.disabled&&button.contains(document.elementFromPoint(t.clientX,t.clientY));
     press=undefined;
-    if(!valid||!ev.cancelable)return;
-    ev.preventDefault(); // suppress the compatibility click; keyboard and mouse still use click.
+    if(!valid)return;
+    if(ev.cancelable){ev.preventDefault();} // suppress the compatibility click normally.
+    else{if(!acceptUncancelable())return;compatibility={x:t.clientX,y:t.clientY,at:performance.now()};}
     activate();
   },{passive:false});
-  button.addEventListener('click',activate);
+  button.addEventListener('click',ev=>{const held=compatibility;compatibility=undefined;
+    const fromTouch=(ev as PointerEvent).pointerType==='touch'||!!(ev as MouseEvent&{sourceCapabilities?:{firesTouchEvents?:boolean}}).sourceCapabilities?.firesTouchEvents;
+    if(held&&fromTouch&&ev.detail>0&&performance.now()-held.at<=500&&Math.hypot(ev.clientX-held.x,ev.clientY-held.y)<=10){ev.preventDefault();return;}
+    activate();
+  });
 }
