@@ -1,6 +1,12 @@
 # Historique
 
-## 0.1.107 · clarifications Cité (candidat privé, non publié)
+## 0.1.108 · pistes des Cloches (candidat privé, non publié)
+
+- Une piste facultative dans l’Atlas indique la passe au sud du Goulet après la Cité, puis un ancien atelier à l’ouest du quai des Cloches après leur premier débarquement. Aucun marqueur, recette ou destination révélé avant découverte ; pas de nouvelle obligation, modification de cap, contrôle, terrain ou sauvegarde. [Recette](docs/QA-PISTE-ATLAS-CLOCHES.md).
+- Au four encore sans préparation, « Four · prépare le fer tordu au sol. » précise le geste et l’objet plutôt que « un fer au tas », mal compris en petit format. Action, refus, état, coût et étapes suivants conservés. [Recette](docs/QA-FOUR-HINT.md).
+- **Limites :** deux essais neutres .106 : le 42 n’a pas découvert les Fours après la Cité, le 233 au quai a spontanément forgé puis gardé une paire et regagné le Goulet mais n’a pas construit de mur (matériaux et besoin non établis). Aucun usage durable ni raison de revenir démontrés ; pas de durée extrapolée. Pas de téléphone physique. Revue, reprise sur base .107 effectivement publiée et recette GitHub complète restent nécessaires. Reconstitution du petit lot après indisponibilité du volume cloud, depuis l’arbre exact de .107 ; l’identité de l’ancien arbre privé .108 n’est pas revendiquée. Recette fraîche : 588/588 moteur et build, 450 parcours recensés (443 anciens +7, aucun doublon/omission), 7/7 Chromium ciblés sans retry.
+
+## 0.1.107 · clarifications Cité (version distincte intégrée, publication à contrôler)
 
 - Avant déliaison, un appui visible mais inactif explique que le caisson est encore lié au treuil. Agir reste grisé ; aucune portée, action, ressource ou condition de progression ne change.
 - Après déliaison, l'aide situe le muret bas au bout du même quai que l'anneau, sans révéler le choix. Un nouvel essai neutre en 844×390 émulé, même carnet B233 que l'échec précédent, réussit les deux appuis et construit puis sème après fixation.

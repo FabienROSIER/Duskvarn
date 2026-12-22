@@ -433,3 +433,7 @@ La navigation, le carnet distinct et l’Atlas des Cloches ont été réunis ave
 ## Décisions du laboratoire 22/12
 
 La [synthèse longévité](docs/LONGEVITE-22-12.md) distingue les preuves techniques des activités à valider. La Dent, la Cale, le Marais et les techniques de construction restent hors 0.1.106. La [proposition Dernière Halte](docs/LIGNE-ROUGE-DERNIERE-HALTE.md) retient comme fin un vrai service matériel facultatif entre rives, sans obligation de visites ni de collecte de clés ; l’atelier flottant seul n'est pas une finale. Prouver deux projets distincts, leur utilité après la fin et la reprise avant de développer ce fil rouge.
+
+### Découverte des Fours après la Cité (candidat privé 0.1.108)
+
+L’essai neutre 42 a visité Goulet et terrasses, mais la carte ne promet aucune activité aux Cloches déjà repérées. Une [piste d’exploration facultative](docs/QA-PISTE-ATLAS-CLOCHES.md) rappelle le vrai geste de passe en mer, sans révéler l’île avant son premier débarquement ; ensuite, un atelier à l’ouest du quai éveille la curiosité sans recette ni nouveau marqueur. L’essai neutre au quai 233 a découvert la forge, compris le choix de garder la paire et regagné le Goulet ; pas de pose réellement tentée avec les matériaux requis. La priorité distincte est une [aide locale lisible du four](docs/QA-FOUR-HINT.md) et la preuve d’un projet transféré non redondant, pas l’ajout d’un verrou ou d’une nouvelle recette. Aucun motif durable de retour démontré. Recette complète et nouvelle exploration neutre avant toute conclusion sur la durée de vie.

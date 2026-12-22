@@ -106,3 +106,9 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 - [ ] Prouver deux services concrets de la [Dernière Halte](docs/LIGNE-ROUGE-DERNIERE-HALTE.md) qui battent le meilleur camp fixe et canot : différents travaux, préparation libre, vrais appuis/coûts, résultats persistants non identiques. Ne pas forcer une succession de quêtes.
 - [ ] Reprendre Dent/Marais uniquement avec activité locale utile et avantage éprouvé ; séparer les améliorations facultatives de construction du fil rouge.
 - [ ] Valider vraie fin, reprise après elle, évolution du personnage et autre carnet indépendant ; aucun chiffre d’heures sans mesure de parties réelles.
+
+## Candidat privé 0.1.108 · pistes des Cloches
+
+- [x] Reconstituer les deux retouches Atlas/four en branche séparée sur la base de travail .107 exacte. Tests moteur/statique 7 RED attendus et 1 protection verte, puis 8/8 GREEN ciblés ; 588/588 moteur complet, build, 450 parcours recensés (443 anciens exacts +7), 7/7 Chromium ciblés sans retry. Aucun changement d’action, coût, terrain ou carnet.
+- [ ] Relecture indépendante et recette GitHub complète, base .107 effectivement publiée et contrôle des fichiers publics avant toute publication. Ne pas modifier le candidat 0.1.107 en cours.
+- [ ] Deux essais neutres .106 : 42 après Cité sans Fours ; 233 au quai forge une paire, la garde et revient Goulet sans pose. Aucune raison démontrée de revenir ni utilité durable des sabots mesurée ; reprendre la recherche d’un vrai projet de construction transféré et utile, pas d’allongement artificiel de trajet.

@@ -45,7 +45,7 @@ export function forgeAction(s:ClochesSession):ForgeAction|null{
   switch(near){
     case 'latte':return f.latteTaken?null:action('latte','Ramasser',s.world.bag.bois<1_000_000,'Ramasser la dernière latte de bois.','Le sac ne peut pas recevoir de bois.');
     case 'tas':return action('prepare','Préparer',f.rawLeft>0&&f.work===null,'Préparer un fer tordu.',f.work?'Une pièce est déjà en travail.':'Plus de fer tordu aux Fours.');
-    case 'four':return action('heat','Chauffer',f.work==='cold'&&s.world.bag.bois>=1,'Chauffer le fer · 1 bois.',f.work==='prepared'?'La pièce est prête pour l’enclume.':f.work==='cold'?'Il faut 1 bois pour chauffer.':'Prépare d’abord un fer au tas.');
+    case 'four':return action('heat','Chauffer',f.work==='cold'&&s.world.bag.bois>=1,'Chauffer le fer · 1 bois.',f.work==='prepared'?'La pièce est prête pour l’enclume.':f.work==='cold'?'Il faut 1 bois pour chauffer.':'Four · prépare le fer tordu au sol.');
     case 'enclume':return action('form','Former',f.work==='prepared','Former une paire de sabots.',f.work==='cold'?'Chauffe d’abord le fer.':'Aucune pièce préparée à façonner.');
     case 'abri':return f.shelterInstalled?f.hearthLit?null:action('light','Allumer',s.world.bag.bois>=1,'Allumer l’ancien foyer · 1 bois.','Il faut 1 bois pour allumer le foyer.'):
       action('shelter','Restaurer',f.kits>0,'Restaurer les appuis de l’abri · 1 paire de sabots.','Il faut une paire de sabots pour redresser l’abri.');
