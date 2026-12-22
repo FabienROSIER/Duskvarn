@@ -2307,7 +2307,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function massifRenderable(){return !dead&&!gl.isContextLost()&&massifPreflight==='ready';}
   function massifSceneState(){return massifRender?massifAssetState(massifRender.visual.status(),massifRender.settled):'loading';}
-  function clearMassif(){if(!massifRender)return;massifRender.visual.dispose();massifRender.restoreSea();massifRender.preview.removeFromParent();for(const point of massifRender.points){point.geometry.dispose();(point.material as T.Material).dispose();}massifRender.arrow.dispose();massifRender=undefined;entity.model.visible=true;seaMat.uniforms.uMassifEnabled.value=0;seaMat.uniforms.uDentEnabled.value=0;delete canvas.dataset.massifModele;delete canvas.dataset.massifRider;delete canvas.dataset.gesteMassif;delete canvas.dataset.massifPrepare;delete canvas.dataset.massifTiles;delete canvas.dataset.massifLandmarks;delete canvas.dataset.massifDentLandmarks;delete canvas.dataset.massifScene;}
+  function clearMassif(){if(!massifRender)return;massifRender.visual.dispose();massifRender.restoreSea();massifRender.preview.removeFromParent();for(const point of massifRender.points){point.geometry.dispose();(point.material as T.Material).dispose();}massifRender.arrow.dispose();massifRender=undefined;entity.model.visible=true;seaMat.uniforms.uMassifEnabled.value=0;seaMat.uniforms.uDentEnabled.value=0;delete canvas.dataset.massifModele;delete canvas.dataset.massifRider;delete canvas.dataset.gesteMassif;delete canvas.dataset.massifPrepare;delete canvas.dataset.massifTiles;delete canvas.dataset.massifLandmarks;delete canvas.dataset.massifDentLandmarks;delete canvas.dataset.massifScene;delete canvas.dataset.massifMarkerScreen;delete canvas.dataset.massifPlayerScreen;}
   function drawMassif(wrapper:MassifSession,dt:number,pose:MotionPose,options:{braking?:boolean;prepareHeading?:number}={}){
     const v=presentationMassif(wrapper);if(!v||!massifRenderable())return;const s=wrapper.core.world;
     clearDent();cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;
@@ -2320,14 +2320,17 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     m.visual.sync(wrapper,{elapsed,dt,reduced,reach:Math.max(28,Math.hypot(lens.right,lens.top/.707)+10)});const status=m.visual.status();canvas.dataset.massifModele=status.sled;canvas.dataset.massifRider=status.rider;canvas.dataset.massifTiles=String(m.visual.stats().tiles);
     const a=options.prepareHeading,p=a===undefined?null:previewMassifMount(wrapper,a);m.preview.visible=!!p;
     if(p&&a!==undefined){const pairs=[[-.45,-.32],[-.45,.32],[.45,-.32],[.45,.32]];pairs.forEach(([l,c],i)=>{const q=skidPoint(v.player,a,l,c),point=m.points[i];point.position.set(q.x,v.site.height(q)+.025,q.z);(point.material as T.MeshBasicMaterial).color.setHex(v.site.standable(q)?0x9fe5a9:0xef7766);});m.arrow.position.set(v.player.x,v.height(v.player.x,v.player.z)+.48,v.player.z);m.arrow.setDirection(new T.Vector3(Math.sin(a),0,Math.cos(a)));m.arrow.setColor(new T.Color(p.ok?0x9fe5a9:0xefb466));canvas.dataset.massifPrepare=p.ok?'pret':'refuse';}else delete canvas.dataset.massifPrepare;
-    drawExcursion(s,v,dt,pose,'massif',v.mode==='riding'?{speed:v.speed,focus:m.visual.cameraTarget()}:undefined);
+    // Small visual look-ahead toward the real land point at a nearby mouillage only. No change to pose, action range or helm.
+    const distTo=(q:Point)=>Math.hypot(v.boat.x-q.x,v.boat.z-q.z),dMassif=distTo(v.site.dock.berth),dDent=distTo(v.dent.dock.berth),other=dDent<dMassif,near=other?v.dent.dock:v.site.dock,d=Math.min(dMassif,dDent),dx=near.land.x-v.boat.x,dz=near.land.z-v.boat.z,L=Math.hypot(dx,dz),k=v.atSea?Math.max(0,1-d/11)*6.5/Math.max(1,L):0;
+    const landDock=v.site.dock,landDx=landDock.berth.x-landDock.land.x,landDz=landDock.berth.z-landDock.land.z,landLen=Math.hypot(landDx,landDz),landWeight=v.mode==='walking'?Math.max(0,1-Math.hypot(v.player.x-landDock.land.x,v.player.z-landDock.land.z)/5)*1.5/Math.max(1,landLen):0;
+    drawExcursion(s,v,dt,pose,'massif',v.mode==='riding'?{speed:v.speed,focus:m.visual.cameraTarget()}:undefined,{x:v.atSea?dx*k:landDx*landWeight,z:v.atSea?dz*k:landDz*landWeight,marker:v.atSea&&other?'dent':'massif'});
   }
-  function drawExcursion(s:State,v:Pick<NonNullable<ReturnType<typeof presentationCloches>>,'height'|'atSea'|'boat'>,dt:number,pose:MotionPose,zone:'cloches'|'dent'|'massif',ride?:{speed:number;focus:T.Vector3}){
+  function drawExcursion(s:State,v:Pick<NonNullable<ReturnType<typeof presentationCloches>>,'height'|'atSea'|'boat'>,dt:number,pose:MotionPose,zone:'cloches'|'dent'|'massif',ride?:{speed:number;focus:T.Vector3},dockLook?:{x:number;z:number;marker:'dent'|'massif'}){
     action=undefined;pending=undefined;owner=undefined;preview.visible=false;fireShadow.visible=false;
     const h=v.height(pose.x,pose.z);
     const snap=!init||Math.hypot(focus.x-pose.x,focus.z-pose.z)>11;
     const look=ride?Math.min(3.2,ride.speed*.42):0;
-    focus.lerp(face.set(pose.x+Math.sin(pose.a)*look,ride?.focus.y??h+.39,pose.z+Math.cos(pose.a)*look),snap||reduced?1:1-Math.exp(-dt*9));
+    focus.lerp(face.set(pose.x+Math.sin(pose.a)*look+(dockLook?.x??0),ride?.focus.y??h+.39,pose.z+Math.cos(pose.a)*look+(dockLook?.z??0)),snap||reduced?1:1-Math.exp(-dt*9));
     const turn=Math.atan2(Math.sin(pose.a-heading),Math.cos(pose.a-heading));
     heading+=turn*(snap||reduced?1:1-Math.exp(-dt*20));
     azimuth=mix(azimuth,angleTarget,reduced?1:1-Math.exp(-dt*17));
@@ -2363,6 +2366,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     entity.model.visible=!ride;if(ride){playerShadow.visible=false;beast.group.visible=enemyShadow.visible=false;}else animateActors(s,pose,h,dt,v,zone);
     init=true;hasFrame=true;
     canvas.dataset[zone==='massif'?'gesteMassif':zone==='dent'?'gesteDent':'gesteCloches']=ride?'glisser':v.atSea?'ramer':'marcher';
+    if(zone==='massif'&&massifRender){const marker=massifRender.visual.group.getObjectByName((dockLook?.marker??'massif')+'-dock-marker'),r=marker?screenBoundsOf(marker):null;if(r)canvas.dataset.massifMarkerScreen=JSON.stringify(r);else delete canvas.dataset.massifMarkerScreen;const p=screenOfPoint(new T.Vector3(pose.x,v.atSea?skiff.group.position.y+.95:v.height(pose.x,pose.z)+.9,pose.z));if(p)canvas.dataset.massifPlayerScreen=JSON.stringify(p);else delete canvas.dataset.massifPlayerScreen;}
     renderer.render(stage,lens);
   }
   function draw(s:State,dt:number,presentation?:MotionPose){
@@ -2467,6 +2471,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     return null;
   }
+  function screenBoundsOf(obj:T.Object3D){const b=canvas.getBoundingClientRect();if(b.width<1||b.height<1)return null;obj.updateWorldMatrix(true,true);const box=new T.Box3().setFromObject(obj);if(box.isEmpty())return null;const xs:number[]=[],ys:number[]=[];for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const p=new T.Vector3(x,y,z).project(lens);xs.push(b.left+(1+p.x)*b.width*.5);ys.push(b.top+(1-p.y)*b.height*.5);}return {left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)};}
   function screenOfPoint(point:T.Vector3):{x:number,y:number}|null{
     if(!hasFrame||dead)return null;
     const bounds=canvas.getBoundingClientRect();

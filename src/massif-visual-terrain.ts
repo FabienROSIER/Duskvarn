@@ -131,7 +131,8 @@ function anchoredWall(unit:T.Mesh<T.BufferGeometry,T.Material>,site:AlpineSite,w
 }
 export function alpineDockMarkerPoint(site:AlpineSite){
  const dock=site.dock;
- for(const dx of [3,-3,2.5,-2.5,4,-4])for(const dz of [.8,0,-.8]){
+ const towardBerth=(dock.berth.z-dock.land.z)*.2;
+ for(const dx of [-3,3,-2.5,2.5,-4,4])for(const dz of [towardBerth,.8,0,-.8]){
   const p={x:dock.land.x+dx,z:dock.land.z+dz},points=[p,...[-.27,.27].flatMap(x=>[-.27,.27].map(z=>({x:p.x+x,z:p.z+z})))];
   if(!points.every(q=>site.standable(q)))continue;
   const ys=points.map(site.height);if(Math.max(...ys)-Math.min(...ys)>.40)continue;

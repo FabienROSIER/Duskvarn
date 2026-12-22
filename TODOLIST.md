@@ -7,7 +7,8 @@ Base publique vérifiée : 0.1.106 (`7e1c24de`, 22/12 ; 576 tests moteur, 442 pa
 - [x] Cumul APP/Atlas et sauvegardes fail-closed avec host réellement prêt : 4/4 scénarios Chromium ciblés (tactile 320×568, clavier 844×390, garde sans flag, context loss/restauration) et 7/7 voisins historiques sur la première greffe.
 - [x] Correctif paysage Dent terrestre : RED 4 recouvrements, GREEN aucun (2/2 marches et reprise, portrait/paysage). 3/3 voisins historiques après correctif, 597 moteur/build, 443 parcours historiques inventoriés.
 - [ ] Test neutre à l’aveugle et activité Massif restent indispensables ; aucun déploiement Dent seule.
-- [ ] Reconstruire distinctement le Massif : traîneau, climat, camp facultatif et terrain à profils ; ne pas assimiler aux anciens commits perdus. Ne pas publier Dent seule.
+- [x] Massif LAB101 reconstruit : profils, vrai passage aller/retour, descente, reprise, modèles Blender réellement chargés, préflight/stage fail-closed, balises projetées hors interface dans deux formats. [Recette](docs/QA-MASSIF-APP-REPRISE.md). Ne pas assimiler aux anciens commits perdus ; pas de déploiement.
+- [ ] Camp alpin facultatif : moteur et rendu séparés, greffe APP et preuves E2E (couverture/feu/coût et reprise protégée), puis testeur neutre indépendant.
 
 ## Intégré, tests ciblés
 - [ ] Après intégration, vérifier sur téléphone physique le faîte visible du belvédère (deux graines au format tactile Chromium 320×480 dans le lot privé).
