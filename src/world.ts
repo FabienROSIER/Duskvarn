@@ -36,7 +36,7 @@ type Result={ok:boolean,why:string};
 type Bag=Record<Resource,number>;
 export type VoyageStatus={
   unlocked:boolean;atSea:boolean;passage:Passage;target:P;targetKind:'quai'|'balise'|'mouillage';destination:IslandId;
-  action:'embark'|'dock'|'return'|'slow'|'none';exposure:number;speed:number;pontonCite?:true;
+  action:'embark'|'dock'|'return'|'slow'|'none';exposure:number;speed:number;pontonCite?:true;rockAhead?:true;
 };
 export type WorldCableStatus=ReturnType<typeof cableStock>&{
   phase:CableState['phase'];installed:boolean;station:'source'|'receiver'|null;actions:CableAction['kind'][];
@@ -122,12 +122,39 @@ function chartsCite(s:State){
   const old=citeCharts.get(s.chart);if(old)return old;
   const site=siteCite(s.seed);
   const at=(p:P)=>islandToWorld(s.seed,'shoal',p);
-  const eastern={...s.chart,bounds:{...s.chart.bounds,maxX:s.chart.centers.shoal.x+54}};
+  const eastern=coastalChart(s);
   const dock:Dock={island:'shoal',land:at(site.jetee),berth:at(site.mouillage),departHeading:Math.PI/2,shoreArc:[]};
   const maps={eastern,ponton:{...eastern,docks:{...eastern.docks,shoal:dock}}};
   citeCharts.set(s.chart,maps);return maps;
 }
-const sailingChart=(s:State)=>s.cite?.ouvrage==='ponton'?chartsCite(s).eastern:s.chart;
+// The old rectangle was a passage corridor, cutting the Goulet in two.
+const easternCharts=new WeakMap<NavigationMap,NavigationMap>();
+// The home generator stops at radius 74; six metres of surrounding water
+// preserve a real passage even at its theoretical outer limit.
+const HOME_COASTAL_RADIUS=80;
+function coastalChart(s:State):NavigationMap{
+  let map=easternCharts.get(s.chart);
+  if(!map){
+    const corridor={...s.chart.bounds,maxX:s.chart.centers.shoal.x+54};
+    // Union the existing east-facing sea corridor with a disk around Rivage.
+    // The disk never reaches the independent Cloches excursion (x>=97).
+    map={...s.chart,bounds:{minX:-HOME_COASTAL_RADIUS,maxX:corridor.maxX,minZ:-HOME_COASTAL_RADIUS,maxZ:HOME_COASTAL_RADIUS},
+      allowsWater:p=>Math.hypot(p.x,p.z)<=HOME_COASTAL_RADIUS||
+        p.x>=corridor.minX&&p.x<=corridor.maxX&&p.z>=corridor.minZ&&p.z<=corridor.maxZ};
+    easternCharts.set(s.chart,map);
+  }
+  return map;
+}
+const sailingChart=(s:State)=>s.cite?.ouvrage==='ponton'?chartsCite(s).eastern:coastalChart(s);
+export const COASTAL_NAV_CAPABILITY='coastal-nav.v1';
+export const HOME_COASTAL_CAPABILITY='coastal-home.v1';
+export const isCoastalCapability=(v:unknown)=>v===COASTAL_NAV_CAPABILITY||v===HOME_COASTAL_CAPABILITY;
+const offshoreExtension=(s:State)=>{
+  if(s.nav.mode!=='sailing')return undefined;
+  const {minX,minZ,maxZ,maxX}=s.chart.bounds;
+  if(s.nav.x<minX||s.nav.z<minZ||s.nav.z>maxZ)return HOME_COASTAL_CAPABILITY;
+  return s.cite?.ouvrage!=='ponton'&&s.nav.x>maxX?COASTAL_NAV_CAPABILITY:undefined;
+};
 const mooringChart=(s:State)=>s.cite?.auPonton?chartsCite(s).ponton:s.aulnaieDocked?pontoonChart(s):sailingChart(s);
 export const boatPose=(s:State)=>navigationPose(mooringChart(s),s.nav);
 export const nodesOn=(s:State,id:IslandId):Node[]=>id==='home'?s.nodes:s.shoal.nodes;
@@ -530,8 +557,43 @@ export function constructionCrateText(s:State,kind:Build,p:P){
 const WALL_POSTS=[[-1.266,.134],[1.254,.134]] as const;
 const WALL_POST_DEPTH=.22, WALL_SEATING_MARGIN=.15;
 
-export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false):Result{
+export type FerrureFoot=P&{ground:number;delta:number;length:number;normal:{x:number;y:number;z:number}};
+/** The native posts stay where they were. A vertical metal extension ends at the actual dry
+ * ground; its small articulated plate follows the sampled, locally planar ground normal.
+ * No terrain, walking surface, footprint, wind or combat rule changes with this variant. */
+export function ferrureSupports(s:State,p:P,a:number):Result&{feet:FerrureFoot[]}{
+  const feet:FerrureFoot[]=[];
+  const fail=(why:string)=>({...refused(why),feet});
+  if(!Number.isFinite(p.x+p.z+a))return fail('Assise invalide.');
+  const h=constructionGround(s,p.x,p.z),axis=frame(p,range(a,-100,100));
+  // Repeat the immutable native ground footprint here: the v9 reader can recheck an installed
+  // wall without pretending to place it again (player, occupancy and paid materials have changed).
+  const corners=[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>constructionGround(s,p.x+x,p.z+z));
+  if(![h,...corners].every(Number.isFinite)||Math.min(h,...corners)<.36)return fail('Les sabots demandent un sol sec.');
+  if(Math.max(h,...corners)-Math.min(h,...corners)>.67)return fail('Terrain trop incliné');
+  for(const [x,z] of WALL_POSTS){
+    const offset=axis.normal(x,z),px=p.x+offset.x,pz=p.z+offset.z;
+    const ground=(dx:number,dz:number)=>constructionGround(s,px+dx,pz+dz);
+    const y=ground(0,0),gx=(ground(.09,0)-ground(-.09,0))/.18,gz=(ground(0,.09)-ground(0,-.09))/.18;
+    const norm=Math.hypot(gx,1,gz),delta=h-y;
+    if(!Number.isFinite(y+gx+gz)||delta>.85+1e-8||delta<-.25-1e-8)return fail('La course du sabot ne suffit pas.');
+    if(Math.hypot(gx,gz)>1.55)return fail('Le rocher est trop raide pour le sabot.');
+    // Pad corners follow the same horizontal yaw as the wall, then the articulated plate follows
+    // this local plane. Checking the horizontal footprint is conservative for an inclined plate.
+    for(const dx of [-.09,0,.09])for(const dz of [-.09,0,.09]){
+      const r=axis.normal(dx,dz),sample=ground(r.x,r.z);
+      if(!Number.isFinite(sample)||sample<.36)return fail('Un sabot serait dans l’eau.');
+      if(Math.abs(sample-y-gx*r.x-gz*r.z)>.035)return fail('Le sabot ne peut pas porter sur cette surface.');
+    }
+    feet.push({x:px,z:pz,ground:y,delta,length:Math.max(0,delta-WALL_POST_DEPTH),normal:{x:-gx/norm,y:1/norm,z:-gz/norm}});
+  }
+  if(!feet.some(f=>f.delta>WALL_POST_DEPTH+WALL_SEATING_MARGIN))return fail('Aucun sabot nécessaire ici.');
+  return {...accepted('Les deux sabots portent sur le sol sec.'),feet};
+}
+
+export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false,metalFeet=false):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
+  if(metalFeet&&kind!=='mur')return refused('Les sabots de cette tranche sont réservés au mur.');
   if(kind!=='jardin'&&kind!=='scierie'&&kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='porte'&&kind!=='toit'&&kind!=='casier'&&kind!=='caillebotis')return refused('Ouvrage inconnu.');
   if(!Number.isFinite(p.x+p.z)||dist(s.player,p)>9)return refused('Terrain hors de portée');
   if(kind==='casier'&&s.buildings.some(b=>b.kind==='casier'&&legacyBuildingShore(b)===legacyBuildingShore(p)))
@@ -554,11 +616,14 @@ export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false):Result{
   }
   if(kind==='porte'&&!workshopNear(s))return refused('Établi à proximité requis.');
   if(kind==='mur'||kind==='porte'){
-    const axis=frame(p,range(a,-100,100));
-    for(const [x,z] of WALL_POSTS){
-      const offset=axis.normal(x,z), ground=constructionGround(s,p.x+offset.x,p.z+offset.z);
-      if(ground<=0||h-ground>WALL_POST_DEPTH+WALL_SEATING_MARGIN)
-        return refused('Un pied du mur ne touche pas le sol');
+    if(metalFeet){const supported=ferrureSupports(s,p,a);if(!supported.ok)return refused(supported.why);}
+    else{
+      const axis=frame(p,range(a,-100,100));
+      for(const [x,z] of WALL_POSTS){
+        const offset=axis.normal(x,z), ground=constructionGround(s,p.x+offset.x,p.z+offset.z);
+        if(ground<=0||h-ground>WALL_POST_DEPTH+WALL_SEATING_MARGIN)
+          return refused('Un pied du mur ne touche pas le sol');
+      }
     }
   }
   if(s.buildings.length>=100)return refused('Limite de construction atteinte');
@@ -597,9 +662,9 @@ export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false):Result{
   if(resources.some(k=>s.bag[k]<fromBag[k]))return refused('Il faut '+costText(costs[kind]));
   return accepted('Emplacement valide');
 }
-export function place(s:State,kind:Build,p:P,a:number,allowCrate=false):Result{
+export function place(s:State,kind:Build,p:P,a:number,allowCrate=false,metalFeet=false):Result{
   if(!Number.isFinite(a))return refused('Orientation invalide.');
-  const ret=canPlace(s,kind,p,a,allowCrate);if(!ret.ok)return ret;
+  const ret=canPlace(s,kind,p,a,allowCrate,metalFeet);if(!ret.ok)return ret;
   const {fromCable,fromBag,fromCrate,site}=constructionPayment(s,kind,p,allowCrate),c=s.cable;
   if(!pay(s,fromBag))return refused('Matériaux indisponibles.');
   if(site?.crate){
@@ -848,6 +913,8 @@ function dockingAt(s:State){
   const local=kind==='cite'?cite:kind==='aulnaie'?aulnaie:undefined;
   return {kind,dock:local?.docks.shoal,trip:tryDock(local??sailingChart(s),sailingPorts(s),s.nav)};
 }
+// Retour d’interface éphémère, jamais enregistré dans un carnet.
+const ROCK_HINT_DELAY=.35,shoreRockPress=new WeakMap<State,number>();
 /** Guidage seulement : cette lecture ne pilote pas le canot ni l'accostage. */
 export function voyageStatus(s:State):VoyageStatus{
   const sea=atSea(s),leg=currentRivageGouletLeg(s),{origin,destination,sign}=leg;
@@ -862,7 +929,7 @@ export function voyageStatus(s:State):VoyageStatus{
     : docking?.ok?(atDock?.kind||docking.dock.island!==origin?'dock':'return')
     : docking?.reason==='too-fast'&&dist(s.player,portTarget??s.chart.docks[destination].berth)<3?'slow':'none';
   return {unlocked:navigationUnlocked(s),atSea:sea,passage:s.passage,target,targetKind,destination,action,
-    ...(port?{pontonCite:true as const}:{}),exposure:sea?waterExposure(s.chart,s.player,seaWeather(s.t)):0,speed:boatPose(s).speed};
+    ...(port?{pontonCite:true as const}:{}),...(sea&&action==='none'&&(shoreRockPress.get(s)??0)>=ROCK_HINT_DELAY?{rockAhead:true as const}:{}),exposure:sea?waterExposure(s.chart,s.player,seaWeather(s.t)):0,speed:boatPose(s).speed};
 }
 
 function sailAction(s:State):Result{
@@ -873,7 +940,7 @@ function sailAction(s:State):Result{
       trip.reason==='berth-closed'?'La cale est obstruée.':'Approche le mouillage avant d’accoster.');
     const land=landingFoot(s,trip.dock);
     if(!land)return refused('La cale est obstruée.');
-    s.nav=trip.state;
+    s.nav=trip.state;shoreRockPress.delete(s);
     if(s.cite?.ouvrage==='ponton')s.cite=kind==='cite'?{ouvrage:'ponton',auPonton:true}:{ouvrage:'ponton'};
     s.region=trip.dock.island;
     if(kind==='aulnaie')s.aulnaieDocked=true;else delete s.aulnaieDocked;
@@ -887,7 +954,7 @@ function sailAction(s:State):Result{
   const atPonton=s.cite?.auPonton;
   const trip=launch(mooringChart(s),sailingPorts(s),s.nav,s.player);
   if(!trip.ok)return refused(trip.reason==='too-far'?'Approche la cale du canot.':'La cale est obstruée.');
-  s.nav=trip.state;delete s.aulnaieDocked;
+  s.nav=trip.state;shoreRockPress.delete(s);delete s.aulnaieDocked;
   if(atPonton)s.cite={ouvrage:'ponton'};
   syncBoatPlayer(s);
   if(atPonton)return accepted('Tu largues l’amarre du ponton. Sors de la passe vers le large.');
@@ -1256,7 +1323,14 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
     lisiereStep(s,dt);
     if(s.patelle)patelleStep(s,dt);
     const weather=seaWeather(s.t);
-    s.nav=stepNavigation(sailingChart(s),sailingPorts(s),s.nav,dt,helm??{steer:0,throttle:0},weather);
+    const before=boatPose(s);let landBlocked=false;
+    const chart=sailingChart(s);
+    s.nav=stepNavigation(chart,sailingPorts(s),s.nav,dt,helm??{steer:0,throttle:0},weather,chart.side,
+      (helm?.throttle??0)>.25?()=>{landBlocked=true;}:undefined);
+    const after=boatPose(s);
+    if(landBlocked&&before.x===after.x&&before.z===after.z)
+      shoreRockPress.set(s,Math.min(ROCK_HINT_DELAY,(shoreRockPress.get(s)??0)+dt));
+    else shoreRockPress.delete(s);
     syncBoatPlayer(s);
     stepSeaThermalVitals(s,dt,s.chart,s.player,weather);
     advanceCarrelet(s,dt);
@@ -1372,7 +1446,8 @@ export function footInteraction(s:State):FootInteraction{
       }
       if(dist(s.player,worldP(s,site.lever))<=CARRELET_REACH){
         if(block.place!=='mounted')return {kind:'none',label:'Agir',hint:placedCounterweightMark(s)?
-          'Contrepoids posé · emplacement sur la carte.':'Carrelet cassé · le bloc taillé est près de la réserve haute.'};
+          'Contrepoids posé · emplacement sur la carte.':block.place==='ground'&&!s.aiguillesCitySeen&&!s.aiguillesServiceOpen&&!s.cite?
+          'Carrelet cassé · bloc taillé : réserve haute. Défilé bas vers l’est.':'Carrelet cassé · le bloc taillé est près de la réserve haute.'};
         if(rel.net)return {kind:'carrelet',action:'raise-net',label:'Relever',hint:'Relever le filet du carrelet'};
         if(s.carrelet?.caught)return {kind:'none',label:'Agir',hint:heldFishHint(s)};
         return {kind:'carrelet',action:'lower-net',label:'Abaisser',hint:'Abaisser le filet du carrelet'};
@@ -1431,6 +1506,44 @@ function lectureChantierCite(s:State):'saisir'|OuvrageCite|null{
   if(dist(p,site.appuis.terrasses)<1.65)return 'terrasses';
   return null;
 }
+type AideOuvrage={hint:string}&({label:string;actionName:string}|{label?:never;actionName?:never});
+/** Local reading of already reachable mechanisms. No change to action, position or discoveries. */
+export function aideOuvrageGoulet(s:State,foot=footInteraction(s)):AideOuvrage|null{
+  if(s.region!=='shoal'||!s.shoalVisited||atSea(s))return null;
+  switch(foot.kind){
+    case 'cite-caisson': {
+      const position=lectureChantierCite(s);
+      if(position==='saisir')return {label:'Délier',actionName:'Délier le caisson',hint:'Le treuil délie le caisson, sans matériaux.'};
+      if(!position)return null;
+      const name=position==='ponton'?'le ponton':'les terrasses';
+      if(s.chantierCite?.appui===position)return {label:'Fixer',actionName:'Fixer '+name,
+        hint:position==='ponton'?'Essai : ponton pour le canot. Rien n’est fixé.':'Essai : terrain à bâtir. Rien n’est fixé.'};
+      return {label:'Essayer',actionName:'Essayer '+name,hint:position==='ponton'?
+        'Anneau : ici, un ponton pour accoster en canot.':'Muret : ici, le caisson couperait l’eau pour bâtir.'};
+    }
+    case 'digue-aulnaie': {
+      const versMare=s.aulnaieDigue==='oseraie';
+      return {label:versMare?'Mare':'Saules',actionName:foot.hint,
+        hint:versMare?(s.veillemerPassage?'Tourne vers la mare. La claie relie déjà les saules.':
+          'Digue : des saules vers la mare. Le passage à pied pivote.'):
+          s.aulnaieDigue==='mare'?'Digue : de la mare vers les saules. Le passage à pied pivote.':
+          'Digue : passage à pied vers les saules. Réversible, sans matériaux.'};
+    }
+    case 'veillemer':return {label:'Baisser',actionName:'Baisser la claie en passerelle',
+      hint:'À pied vers les saules. Pas de ponton. Choix définitif, sans matériaux.'};
+    case 'veillemer-ponton':return {label:'Amarrer',actionName:'Amarrer la claie au ponton',
+      hint:'Ponton sud pour le canot. Pas de passerelle. Choix définitif, sans matériaux.'};
+    case 'none':
+      // Do not steal a warning from the carrelet or name props from outside their immediate sites.
+      if(foot.hint!=='Explore le littoral et les sous-bois.')return null;
+      if(s.chantierCite&&!s.cite&&surLeChantierCite(s))return {hint:'Anneau près du treuil, muret plus loin.'};
+      if(s.veillemerPassage&&dist(s.player,islandToWorld(s.seed,'shoal',VEILLEMER_CLAIE))<1.1)
+        return {hint:'La claie relie les saules à pied. La digue pivote séparément.'};
+      if(s.veillemerPonton&&dist(s.player,islandToWorld(s.seed,'shoal',VEILLEMER_CORDAGE))<.8)
+        return {hint:'Ponton au sud : retrouve ton canot pour y accoster.'};
+  }
+  return null;
+}
 export function annulerFixation(s:State){if(s.chantierCite)delete s.chantierCite.confirmation;}
 export function fixerCaisson(s:State,appui:OuvrageCite):Result{
   if(!s.chantierCite||s.chantierCite.appui!==appui||s.chantierCite.confirmation!==appui||lectureChantierCite(s)!==appui||heldCounterweight(s))
@@ -1451,14 +1564,16 @@ export function act(s:State):Result|'voile'|'fixer-caisson'{
   }
   if(target.kind==='digue-aulnaie'){
     s.aulnaieDigue=s.aulnaieDigue==='oseraie'?'mare':'oseraie';
-    return accepted(s.aulnaieDigue==='oseraie'?'La digue rejoint l’oseraie. La mare reste séparée par l’eau.':'La digue rejoint la mare. L’oseraie reste séparée par l’eau.');
+    return accepted(s.aulnaieDigue==='oseraie'?'La digue rejoint l’oseraie. La mare reste séparée par l’eau.':
+      'La digue rejoint la mare. '+(s.veillemerPassage?'Les saules restent accessibles par la claie.':
+        s.veillemerPonton?'Les saules restent accessibles en canot au ponton.':'L’oseraie reste séparée par l’eau.'));
   }
   if(target.kind==='cite-caisson'){
     const action=lectureChantierCite(s);
     if(!action)return refused('Approche du chantier.');
     if(action==='saisir'){
       s.chantierCite={};
-      return accepted('Caisson délié. Gagne un appui sur le quai pour essayer le placement.');
+      return accepted('Caisson délié. Approche l’anneau en cuivre ou le muret pour essayer.');
     }
     if(s.chantierCite?.appui===action){
       s.chantierCite.confirmation=action;
@@ -1577,8 +1692,9 @@ export function serialize(s:State):string{
   const voyage=!!active||!!carrelet||atSea(s)||s.region==='shoal'||s.shoalVisited||s.passage!=='large';
   const baseVersion=voyage&&!legacyVoyage(s)?OPEN_SEA_VERSION:carrelet?CARRELET_VERSION:active?CABLE_VERSION:voyage?VOYAGE_VERSION:VERSION;
   const door=s.buildings.some(b=>b.kind==='porte');
-  const campaign=s.aiguillesServiceOpen||s.aiguillesCitySeen,extendedEnvelope=door||campaign||!!s.atelier?.bench2||!!s.aulnaieDigue||!!s.veillemerPassage||!!s.veillemerPonton||!!s.cite;
-  const core={...(s.atelier?{atelier:s.atelier}:{}),version:extendedEnvelope?DOOR_VERSION:baseVersion,...(extendedEnvelope?{baseVersion}:{}),
+  const coastal=offshoreExtension(s);
+  const campaign=s.aiguillesServiceOpen||s.aiguillesCitySeen,extendedEnvelope=coastal||door||campaign||!!s.atelier?.bench2||!!s.aulnaieDigue||!!s.veillemerPassage||!!s.veillemerPonton||!!s.cite;
+  const core={...(s.atelier?{atelier:s.atelier}:{}),version:extendedEnvelope?DOOR_VERSION:baseVersion,...(extendedEnvelope?{baseVersion}:{}),...(coastal?{requires:[coastal]}:{}),
     ...(s.veillemerPonton?{veillemerPonton:true}:{}),...(s.aulnaieDocked?{aulnaieDocked:true}:{}),
     ...(s.veillemerPassage?{veillemerPassage:true}:{}),
     ...(s.aulnaieDigue?{aulnaieDigue:s.aulnaieDigue}:{}),
@@ -1600,7 +1716,7 @@ const point=(p:unknown,extended=false,ponton=false):p is P=>!!p&&typeof p==='obj
 const record=(o:unknown):o is Record<string,unknown>=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const readableV6Bases:readonly unknown[]=[VERSION,VOYAGE_VERSION,CABLE_VERSION,CARRELET_VERSION,OPEN_SEA_VERSION];
 // A token can only be added here alongside lossless reading and writing of its state.
-const readableV6Capabilities:ReadonlySet<string>=new Set();
+const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY]);
 function capabilityStatus(requires:unknown):'readable'|'future'|'invalid'{
   if(requires===undefined)return 'readable';
   if(!Array.isArray(requires)||requires.length>32)return 'invalid';
@@ -1640,6 +1756,8 @@ export function restore(raw:string):State|null{
     const doorVersion=j?.version===DOOR_VERSION;
     if(doorVersion&&(!readableV6Bases.includes(j.baseVersion)||capabilityStatus(j.requires)!=='readable'))return null;
     const version=doorVersion?j.baseVersion:j?.version;
+    const coastal=doorVersion&&Array.isArray(j.requires)?j.requires.find(isCoastalCapability):undefined;
+    if(coastal&&(j.requires.length!==1||j.voyage?.nav?.mode!=='sailing'))return null;
     const data=j?.aiguilles;
     const digue=j?.aulnaieDigue;
     const veillemer=j?.veillemerPassage;
@@ -1662,7 +1780,7 @@ export function restore(raw:string):State|null{
     if(!j||(!extended&&version!==VERSION)||(!extended&&j.voyage!==undefined)||(!withCable&&j.cable!==undefined)||
       (!withCarrelet&&j.carrelet!==undefined)||j.generator!==GENERATOR||
       !Number.isInteger(j.seed)||!finite(j.seed,0,0xffffffff)||!finite(j.t,0,1e9)||
-      !point(j.player,extended,ouvrage==='ponton')||!j.bag||!Array.isArray(j.buildings)||j.buildings.length>101||!j.delta||
+      !point(j.player,extended,ouvrage==='ponton'||!!coastal)||!j.bag||!Array.isArray(j.buildings)||j.buildings.length>101||!j.delta||
       !finite(j.serial,0,1e6)||!finite(j.died,0,1e6)||!finite(j.meal,0,55)||!finite(j.launchAt,0,j.t)||
       ![null,'toit','treuil'].includes(j.choice)||!['absent','enRoute','livre','pris'].includes(j.cargo)||
       typeof j.axe!=='boolean'||typeof j.dawn!=='boolean'||typeof j.visits?.ruins!=='boolean'||typeof j.enemySeen!=='boolean')return null;
@@ -1698,7 +1816,7 @@ export function restore(raw:string):State|null{
       ids.add(id);
     }
     if(j.enemyNight!==undefined&&(!Number.isInteger(j.enemyNight)||j.enemyNight<2||j.enemyNight%2!==0||j.enemyNight>Math.floor(j.t/900)))return null;
-    if(doorVersion&&data===undefined&&digue===undefined&&veillemer===undefined&&ponton===undefined&&cite===undefined&&!j.buildings.some((b:Building)=>b.kind==='porte')&&(!record(j.atelier)||j.atelier.bench2!==true))return null;
+    if(doorVersion&&!coastal&&data===undefined&&digue===undefined&&veillemer===undefined&&ponton===undefined&&cite===undefined&&!j.buildings.some((b:Building)=>b.kind==='porte')&&(!record(j.atelier)||j.atelier.bench2!==true))return null;
     const e=j.enemy as Enemy|null;
     if(e&&(!point(e)||!finite(e.hp,1,42)||!finite(e.a,-10,10)||!finite(e.timer,-1e9,5)||!['traque','alerte','charge','fuite'].includes(e.phase)||typeof e.spent!=='boolean'))return null;
     if(e?.wallIntercepted!==undefined&&(e.wallIntercepted!==true||e.phase!=='charge'||e.spent))return null;
@@ -1743,6 +1861,7 @@ export function restore(raw:string):State|null{
         if(nav.dock!==v.region||walkingHeight(next,pl.x,pl.z)<.30||(pl.x>110)!==(v.region==='shoal'))return null;
       }
       next.region=v.region;next.passage=v.passage;next.shoalVisited=v.shoalVisited;next.nav=nav;
+      if(offshoreExtension(next)!==coastal)return null;
       if(v.reserveSeen===true)next.shoalReserveSeen=true;
       if(v.briseVent!==undefined){
         if(!v.shoalVisited||v.briseVent!==true)return null;

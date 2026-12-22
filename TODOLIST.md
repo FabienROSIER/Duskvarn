@@ -1,6 +1,6 @@
 # Duskvarn | Liste d’exécution avant publication
 
-Base publique au départ de ce lot : 0.1.104. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
+Base publique vérifiée : 0.1.105 (`c65e1060`, 22/12 ; 492 tests moteur, 391 parcours Chromium en production et 26 parcours sur 56 fichiers publics). Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
 ## Intégré, tests ciblés
 - [ ] Après intégration, vérifier sur téléphone physique le faîte visible du belvédère (deux graines au format tactile Chromium 320×480 dans le lot privé).
@@ -27,6 +27,7 @@ Base publique au départ de ce lot : 0.1.104. Les tâches ci-dessous distinguent
 - [x] Établi II et hache, pic et veste II : achat tactile compact puis reprise vérifiés dans le cumul, anciens carnets lisibles. Les recettes initiales restent disponibles.
 
 ## Campagne libre
+- [ ] Goulet noir : vérifier à l’aveugle la compréhension du caisson, de la digue et de la claie. [Correctif local et recette](docs/QA-GOULET-GESTES.md) sans nouvelle quête ni modification de carnet ; contrôler de vrais gestes en petit portrait et paysage.
 - [x] Accéder depuis le Goulet aux Aiguilles par la corniche ou le pont de service. Les deux approches ont été testées en Chromium tactile dans le cumul ; la lisibilité des toits en situation reste à vérifier.
 - [x] Accès et retours depuis la ville intégrés via les toits ou par la halle basse, vérifiés en parcours moteur complet sans drapeau obligatoire.
 - [ ] Vérifier à l’aveugle la découverte des deux accès sur petit écran ; le chemin valable ne suffit pas à prouver qu’il se lit. Un essai sans indication a pris la piste de la Patelle. Une aide locale distingue désormais le défilé de la crête. Premier essai à l’aveugle depuis le vrai quai (graine 42) : le texte de la réserve haute incite à remonter et le joueur atteint la Patelle, pas la Cité.
@@ -48,13 +49,36 @@ Base publique au départ de ce lot : 0.1.104. Les tâches ci-dessous distinguent
 - [x] Protéger les carnets exigeant une capacité inconnue : conserver leurs données sans effacer le principal ou le secours, et pouvoir jouer avec le carnet voisin. Six cas Chromium sur le cumul.
 Suivre les [parcours de validation du lot complet](docs/VALIDATION-AVANT-PUBLICATION.md).
 
-- [ ] Empêcher un ancien build de réécrire un carnet des Cloches ; reprendre et exporter la bonne copie, même si elle n’est qu’en secours. Validations en branche isolée avant intégration.
+- [x] Protéger les carnets des Cloches contre la réécriture ancienne ; reprendre et exporter la bonne copie, même lorsqu’elle n’est qu’en secours. Contrôles de reprise et d’export avec la 0.1.105 publiée.
 - [x] Au Goulet, reprendre le contrepoids et choisir la passe au clavier ou au toucher sans afficher le bac inerte ni masquer le sac ou la caméra. Quatre échecs reproduits puis rejoués au vert en branche, sur portrait court, paysage et bureau.
-- [ ] Parcours réels dans le build final, petits écrans et clavier, nouveaux et anciens carnets, vérification des performances de rendu. Distinguer navigateur émulé et téléphone physique.
-- [ ] Changelog, feuille de route et liste synchronisés ; branches intégrées sans régression ; publier le prochain lot seulement si les objectifs convenus sont atteints et la version complète est validée ; vérifier Pages avant d’annoncer le lien.
+- [x] Parcours du build 0.1.105 final : petits écrans et clavier, nouveaux et anciens carnets, 26 contrôles sur fichiers publics.
+- [ ] Mesurer les performances et le ressenti sur téléphone physique ; les contrôles Chromium ne mesurent pas ce support.
+- [x] Lot 0.1.105 publié après validation et autorisation du 21/12 à 21 h 49. Recette production [run 50957089298](https://github.com/FabienROSIER/Duskvarn/actions/runs/50957089298), [Pages](https://fabienrosier.github.io/Duskvarn/?v=c65e1060). Synchroniser ces docs à chaque nouveau lot.
 
 ## Boucle suivante, après publication
 
-- [ ] Dans un carnet terminé, tester une évolution du personnage qui ouvre une nouvelle action facultative ; vérifier sa persistance sans perte du camp ni des ouvrages.
+- [ ] Améliorer la découverte du défilé sans flèche ni objectif forcé : essai moteur réel depuis le carrelet vierge 42/233, première étape locale et folio optionnel, interface vérifiée sur deux formats (5/5 ciblés dont froid, 498/498 moteur). Explorateur neutre : a lu l’indice, choisi pêche et retour pour un foyer ; pas de preuve de découverte Cité. Recette voisine 28/28 réussie. Retour : vraie butée reproduite et indication transitoire validée (8+2 parcours navigateur isolés, préserve les octets). [Contrôle](docs/QA-BUTEE-COTE.md) ; proue repeinte dans Blender : 8/8 parcours isolés (dont trois comparaisons mêmes poses jour/nuit/paysage), contraste amélioré, évaluation humaine encore à faire. [Preuves](docs/QA-DEFILE-LIBRE.md).
+- [x] Écarter deux variantes de départ sans vraie nouvelle activité (camp au Goulet, échouage près de l’épave). Le départ normal permet déjà de choisir ces stratégies dans les deux premières sorties et de reprendre après la nuit, sans décès ; concevoir un milieu aux actions différentes avant d’ajouter un point de départ. [Bancs reproductibles et verdict](docs/QA-REJOUER-AUTREMENT.md).
+
+- [ ] Arpenteur : apprendre au vrai lieu des Cloches et reprendre le trait, aligner un projet préalablement marqué, le payer après récolte. Moteur 42/233, 6 parcours UI et protection v8 vérifiés ; 36/36 cumul, export/import et non-régression passés. Essai libre sans guide : découverte calcaire et deux traits réussis, usage futur de construction à mieux expliquer, île quittée faute d’autre activité. [Preuves](docs/QA-ARPENTEUR.md).
+- [ ] Dans un carnet terminé, tester une évolution du personnage qui ouvre une nouvelle action facultative ; vérifier sa persistance sans perte du camp ni des ouvrages. Sous-banc 3D, deux chemins libres et craie persistante validés hors jeu ; châssis à vérins validé en simulation seulement. [Verdicts et conditions](docs/EXPERIENCES-APRES-FIN.md).
 - [ ] Dans un autre carnet, tester un départ qui change les premières décisions et un parcours ultérieur, sans réécrire la partie précédente.
 - [ ] Comparer les deux bénéfices en jeu ; ne pas les confondre avec la durée brute, les statistiques cumulées ou le nombre de décors.
+
+- [x] En branche : Fours des Cloches, vrais gestes, coûts, modèles Blender, pose sur appuis réels et démontage ; 541 moteur et 6 Chromium ciblés réussis. Protection et copie explicite des deux carnets divergents dans les deux ordres. [Preuves](docs/QA-FOURS.md).
+- [ ] Seconde visite neutre depuis le carnet v8 réellement joué : aucun accostage après 6 min 34, chaleur 18. Sortie comparative réussie : vrai accostage en 2 min 55 et choix spontané de fabriquer puis restaurer l’abri (5 min 23). Côte Goulet invisible depuis la reprise corrigée : RED 2/2 puis 12 Chromium verts dans le lot isolé, sans altérer la pose. Inventaire excursion corrigé RED 2/2, GREEN 2/2 (0→1→0 et parcours forge complets) ; vérifier régression cumulée.
+- [ ] Recette des voisins et validation GitHub du prochain lot cohérent avant mise en ligne : 68/68 sur cumul initial, 31/31 cumul anneau/quai, 576/576 moteur RC. 17 parcours ciblés RC couverts (16/17, puis rejeu 4/4 après espacement des gestes émulés et contrôle renforcé). Reste CI GitHub et publication.
+
+- [ ] 0.1.106 candidate : recette complète CI et validation publication ; 0.1.105 reste la version publique.
+
+## Retours Fabien du 22/12 · après essai de la 0.1.105
+
+Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir de l’énigme, clarifier les gestes et l’effet concret.
+- [x] Durée des notices et relecture : 9–18 s et huit derniers messages dans Pause. Récolte réelle, RED portrait puis 2/2 Chromium verts, tests ciblés.
+- [x] Deux appuis/digue/claie : moteur, sauvegardes et 4 parcours tactiles cumulés vérifiés, sans recouvrement des notices et commandes.
+- [x] Tour complet en canot : vraies boucles moteur 42/233 Rivage et Goulet, sauvegardes et retour vérifiés ; deux parcours navigation et reprise verts sur cumul anneau/quai, Goulet tactile intégral et Rivage moitié moteur/moitié clavier.
+- [x] Supprimer clignotements au sol et rendre les vrais pontons/amers lisibles : 9 tests géométrie, 7/7 Chromium témoin et candidat isolé, vraie traversée de la claie ; 7/7 sur cumul.
+- [x] Chevauchement voile/Embarquer à quai en paysage souris : 5/5 Chromium isolé puis 5/5 au cumul anneau/quai, vrai clic voile, reprise et embarquement, tactile intact.
+- [x] Placement local de la notice hors avatar à la halle : 3/3 ciblés en 320×480/568 et 844×390, durée 9–18 s intacte, reprise du placement normal hors chantier.
+- [x] Compréhension sans solution fournie : premier agent neutre comprend digue/muret mais manque anneau ; deuxième retrouve anneau mais pas muret (notice masque scène). Troisième sur RC corrigée trouve et essaie les deux, prédit leurs effets avant action, sans fixer. Digue traversée sans guide. Épreuve qualitative par agents, pas téléphone physique. L’utilité future des îlots et la matérialisation des conséquences restent des pistes distinctes.
+- [ ] Après les correctifs, donner aux deux petits îlots une activité ou un usage distinct et utile. Le testeur a spontanément cherché à récolter près du poteau décoratif de l’oseraie ; aucun nœud récoltable n’y existe aujourd’hui. Ne pas ajouter de bonus sans geste réel ni compromettre anciens carnets.

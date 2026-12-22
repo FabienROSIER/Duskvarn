@@ -1,0 +1,97 @@
+import {expect,test} from '@playwright/test';
+import {readClochesSession,saveClochesSession,presentationCloches} from '../src/cloches-session.ts';
+import {forgeView,ferrureStock,forgeWarmth,forgeAction} from '../src/fours.ts';
+import {fixtureEtapesFours,fixtureMurFerrure} from './fours-fixture.ts';
+const key='duskvarn-v1-1';
+for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Les Fours ${width}×${height}`,()=>{
+  test.use({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  test('récupérer, chauffer, former les sabots puis choisir ou garder la paire',async({page,context},info)=>{
+    test.setTimeout(180000);const route=fixtureEtapesFours(seed),raw=route.latte;
+    await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
+    const now=new Date('2026-12-22T08:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
+    await page.goto('/');
+    const tap=async(sel:string)=>{const a=(await page.locator(sel).boundingBox())!;expect(a,sel).not.toBeNull();await page.touchscreen.tap(a.x+a.width/2,a.y+a.height/2);await page.clock.runFor(220);};
+    await tap('#continue');await page.clock.runFor(500);
+    const act=page.locator('#gather'),scene=page.locator('#scene');
+    const input=await context.newCDPSession(page),joy=(await page.locator('#joystick').boundingBox())!,cx=joy.x+joy.width/2,cz=joy.y+joy.height/2,r=Math.min(joy.width,joy.height)*.34;
+    const read=async()=>readClochesSession(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+    const checked=async()=>{await tap('#pause');await expect(page.locator('#resume')).toBeVisible();const s=await read();await tap('#resume');return s;};
+    async function walk(next:{x:number;z:number},gap=.7){
+      for(let i=0;i<16;i++){
+        const s=await checked(),p=presentationCloches(s)!.player,dx=next.x-p.x,dz=next.z-p.z,L=Math.hypot(dx,dz);
+        if(L<gap)return;
+        await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz}]});
+        await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+dx/L*r,y:cz+dz/L*r}]});
+        await page.clock.runFor(Math.round(Math.min(1,L/4.7)*1000));
+        await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.clock.runFor(100);
+      }
+      throw Error('poste inaccessible au toucher '+JSON.stringify(next));
+    }
+    await expect(act).toHaveAccessibleName('Ramasser');await expect(act).toHaveClass(/primary/);await expect(page.locator('#pack-bois')).toHaveText('0');
+    await expect(scene).toHaveAttribute('data-fours-modele','blender',{timeout:14000});
+    await page.screenshot({path:info.outputPath('01-latte.png')});
+    await tap('#gather');await expect(page.locator('#pack-bois')).toHaveText('1');await expect(page.locator('#inventory')).toContainText('Bois 1');let s=await checked();expect(s.world.bag.bois).toBe(1);expect(s.ferrage?.latteTaken).toBe(true);
+    await walk(route.sites.tas);expect(forgeAction(await checked())?.ready).toBe(true);await page.clock.runFor(200);await expect(act).toHaveAccessibleName('Préparer');await expect(act).toHaveClass(/primary/);await tap('#gather');
+    s=await checked();expect(s.ferrage?.rawLeft).toBe(2);expect(s.ferrage?.work).toBe('cold');expect(s.world.bag.bois).toBe(1);
+    await walk({x:route.sites.four.x-1.22,z:route.sites.four.z},.15);await expect(act).toHaveAccessibleName('Chauffer');await expect(page.locator('#hint')).toContainText('1 bois');await tap('#gather');
+    await expect(page.locator('#pack-bois')).toHaveText('0');await expect(page.locator('#inventory')).toContainText('Bois 0');s=await checked();expect(s.ferrage?.work).toBe('prepared');expect(s.world.bag.bois).toBe(0);
+    await page.screenshot({path:info.outputPath('02-four.png')});
+    await walk({x:route.sites.enclume.x,z:route.sites.enclume.z-1.08},.15);await expect(act).toHaveAccessibleName('Former');await tap('#gather');s=await checked();expect(ferrureStock(s)).toBe(1);expect(s.ferrage?.work).toBeNull();
+    await page.screenshot({path:info.outputPath('03-enclume.png')});
+    await walk({x:route.sites.four.x-1.4,z:route.sites.enclume.z-1.1},.15);await walk({x:route.sites.four.x-1.4,z:route.sites.abri.z-1.6},.15);await walk(route.sites.abri);await expect(act).toHaveAccessibleName('Restaurer');await expect(page.locator('#hint')).toContainText('1 paire');await tap('#gather');
+    const dialog=page.locator('#forge-dialog');await expect(dialog).toBeVisible();await tap('#forge-cancel');await expect(dialog).toBeHidden();s=await checked();expect(ferrureStock(s)).toBe(1);expect(s.ferrage?.shelterInstalled).toBe(false);
+    if(seed===233){await tap('#gather');await expect(dialog).toBeVisible();await tap('#forge-confirm');await expect(dialog).toBeHidden();s=await checked();expect(ferrureStock(s)).toBe(0);expect(s.ferrage?.shelterInstalled).toBe(true);expect(forgeWarmth(s)).toEqual({covered:true,fire:false});await expect(act).toHaveAccessibleName('Allumer');await expect(act).not.toHaveClass(/primary/);await page.screenshot({path:info.outputPath('04-abri-restaure.png')});}
+    else{await page.screenshot({path:info.outputPath('04-paire-gardee.png')});}
+    await tap('#pause');await expect(page.locator('#resume')).toBeVisible();const bytes=await page.evaluate(k=>localStorage.getItem(k)!,key),before=readClochesSession(bytes)!;expect(JSON.parse(bytes).version).toBe(9);
+    await page.reload();await expect(page.locator('#continue')).toBeVisible();expect(await page.evaluate(k=>localStorage.getItem(k)!,key)).toBe(bytes);await page.clock.resume();await page.locator('#continue').tap();await expect(scene).toHaveAttribute('data-fours-modele','blender',{timeout:14000});
+    expect(forgeView(readClochesSession(await page.evaluate(k=>localStorage.getItem(k)!,key))!)).toEqual(forgeView(before));
+  });
+  test('mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage',async({page},info)=>{
+    test.setTimeout(100000);const q=fixtureMurFerrure(seed,seed===233),raw=q.raw,old=readClochesSession(raw)!;
+    await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
+    await page.goto('/');await page.locator('#continue').tap();await page.locator('#build').tap();await page.locator('[data-build="mur"]').tap();
+    if(seed===233){await expect(page.locator('#survey-align')).toBeVisible();await page.locator('#survey-align').tap();}
+    else for(let i=0;i<3;i++)await page.locator('#rotate').tap();
+    const status=page.locator('#build-placement-status'),ferrure=page.locator('#ferrure-toggle'),scene=page.locator('#scene');
+    await expect(status).toContainText('Un pied du mur ne touche pas le sol');await expect(status).toHaveAttribute('data-valid','false');
+    await expect(ferrure).toBeVisible();await expect(ferrure).toHaveAttribute('aria-pressed','false');await ferrure.tap();
+    await expect(ferrure).toHaveAttribute('aria-pressed','true');await expect(status).toHaveAttribute('data-valid','true');
+    await expect(scene).toHaveAttribute('data-ferrure-preview','2');await expect(page.locator('#place')).toBeInViewport({ratio:1});
+    await page.screenshot({path:info.outputPath('05-mur-preview.png')});await page.locator('#place').tap();
+    // Native wall snap may keep a plan open; close it if there is one, then check saved result.
+    if(await page.locator('#build-panel').isVisible())await page.locator('#cancel-build').tap();
+    await page.locator('#pause').tap();await expect(page.locator('#resume')).toBeVisible();
+    const rawPlaced=await page.evaluate(k=>localStorage.getItem(k)!,key),placed=readClochesSession(rawPlaced)!;
+    const wall=placed.world.buildings.at(-1)!;expect(wall).toMatchObject({kind:'mur',x:q.point.x,z:q.point.z,a:q.orientation});
+    expect(placed.world.bag.bois).toBe(old.world.bag.bois-3);expect(placed.world.bag.fibre).toBe(old.world.bag.fibre-1);expect(ferrureStock(placed)).toBe(0);expect(placed.ferrage?.walls).toContain(wall.id);
+    await page.reload();await expect(page.locator('#continue')).toBeVisible();expect(await page.evaluate(k=>localStorage.getItem(k)!,key)).toBe(rawPlaced);await page.locator('#continue').tap();
+    await expect(scene).toHaveAttribute('data-ferrure-pieds','2');await expect(scene).toHaveAttribute('data-ferrure-modele','blender');await page.waitForTimeout(4500);await page.screenshot({path:info.outputPath('06-mur-pose.png')});
+    await page.locator('#craft').tap();await page.locator('#workshop button:has-text("Camp")').tap();const card=page.locator('#recipes article').filter({hasText:'Mur n° '+wall.id.slice(5)});
+    await card.getByText('Démontage',{exact:true}).tap();const remove=card.getByRole('button',{name:/Démonter/});await expect(remove).toBeVisible();await remove.tap();await card.getByRole('button',{name:/Confirmer/}).tap();
+    await page.locator('#close-book').tap();await page.locator('#pause').tap();await expect(page.locator('#resume')).toBeVisible();
+    const final=readClochesSession(await page.evaluate(k=>localStorage.getItem(k)!,key))!;expect(ferrureStock(final)).toBe(1);expect(final.ferrage?.walls).not.toContain(wall.id);expect(final.world.buildings.some(b=>b.id===wall.id)).toBe(false);
+  });
+});
+
+for(const mirror of [false,true])test('deux compétences divergentes protégées : exporter et copier sans écraser '+(mirror?'forge secours':'forge principal'),async({browser})=>{
+  const context=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  try{
+    const page=await context.newPage(),forge=fixtureEtapesFours(42,false).abri,craie=fixtureEtapesFours(42,true).latte;
+    const raw=mirror?craie:forge,backup=mirror?forge:craie,other=fixtureEtapesFours(233,false).latte;
+    await page.addInitScript(({key,raw,backup,other})=>{if(!localStorage.getItem(key)){localStorage.setItem(key,raw);localStorage.setItem(key+'-backup',backup);localStorage.setItem('duskvarn-v1-3',other);}},{key,raw,backup,other});
+    await page.goto('/');await page.locator('#manage-saves').tap();
+    const first=page.locator('#carnet-list section').first(),second=page.locator('#carnet-list section').nth(1);
+    await expect(first).toContainText(/Deux versions/i);await expect(first.getByRole('button',{name:'Reprendre'})).toHaveCount(0);
+    for(const [role,expected] of [['principal',raw],['secours',backup]] as const){
+      const download=page.waitForEvent('download');await first.getByRole('button',{name:new RegExp('Exporter.*'+role,'i')}).tap();
+      const stream=await (await download).createReadStream(),parts:Buffer[]=[];for await(const chunk of stream!)parts.push(chunk);
+      expect(Buffer.concat(parts).toString()).toBe(expected);
+    }
+    await first.getByRole('button',{name:/Copier.*principal/i}).tap();await expect(second.getByRole('button',{name:'Reprendre'})).toBeVisible();
+    expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-2'))).toBe(raw);
+    const both=await page.evaluate(key=>[localStorage.getItem(key),localStorage.getItem(key+'-backup'),localStorage.getItem('duskvarn-v1-3')],key);expect(both).toEqual([raw,backup,other]);
+    await expect(first.getByRole('button',{name:/Copier.*secours/i})).toBeDisabled();
+    await second.getByRole('button',{name:'Reprendre'}).tap();await page.locator('#pause').tap();await expect(page.locator('#return-title')).toBeVisible();await page.locator('#return-title').tap();
+    expect(await page.evaluate(key=>[localStorage.getItem(key),localStorage.getItem(key+'-backup'),localStorage.getItem('duskvarn-v1-3')],key)).toEqual([raw,backup,other]);
+  }finally{await context.close();}
+});

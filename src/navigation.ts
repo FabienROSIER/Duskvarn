@@ -25,6 +25,8 @@ export type NavigationMap = Readonly<{
   reef: Readonly<{ center: NavPoint; alongRadius: number; acrossRadius: number }>;
   routes: Readonly<Record<Passage, readonly NavPoint[]>>;
   bounds: Readonly<{ minX: number; maxX: number; minZ: number; maxZ: number }>;
+  /** Optional nonrectangular coastal extent; independent of physical land and reefs. */
+  allowsWater?: (point:NavPoint)=>boolean;
 }>;
 // L'unique liaison actuelle. Les bouées du générateur restent rangées du Rivage vers le Goulet.
 const RIVAGE_GOULET = {
@@ -94,6 +96,13 @@ function wetAt(ports: NavigationPorts, point: NavPoint) {
   return !ports.isLand(point) && !ports.isLand({ x: point.x + HULL, z: point.z })
     && !ports.isLand({ x: point.x - HULL, z: point.z }) && !ports.isLand({ x: point.x, z: point.z + HULL })
     && !ports.isLand({ x: point.x, z: point.z - HULL });
+}
+
+/** Direct bearing only: uses the same hull clearance as a real step. No route finding. */
+export function landBlocksDirectRoute(ports:NavigationPorts,from:NavPoint,to:NavPoint):boolean{
+  const slices=Math.max(1,Math.ceil(distance(from,to)/(.5*HULL)));
+  for(let i=1;i<=slices;i++)if(!wetAt(ports,{x:from.x+(to.x-from.x)*i/slices,z:from.z+(to.z-from.z)*i/slices}))return true;
+  return false;
 }
 
 function findDock(
@@ -201,7 +210,7 @@ export function reefBlocksDirectRoute(map: NavigationMap, from: NavPoint, to: Na
 
 function navigable(map: NavigationMap, ports: NavigationPorts, point: NavPoint): boolean {
   const { minX, maxX, minZ, maxZ } = map.bounds;
-  if (point.x < minX || point.x > maxX || point.z < minZ || point.z > maxZ || !finitePoint(point)) return false;
+  if (point.x < minX || point.x > maxX || point.z < minZ || point.z > maxZ || !finitePoint(point) || map.allowsWater&&!map.allowsWater(point)) return false;
   const p = reefCoordinates(map, point);
   return dot(p, p) >= 1 && wetAt(ports, point);
 }

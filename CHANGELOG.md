@@ -1,6 +1,26 @@
 # Historique
 
-## 0.1.105 · Routes libres de l’archipel
+## 0.1.106 · Arpenteurs et Fours des Cloches (candidat, non publié)
+
+- Retours joueur du 22/12 : surfaces de bois corrigées sans changer la marche, pontons actifs mieux repérés par une vraie lanterne, tours côtiers du Rivage et du Goulet ouverts. Indices locaux distinguant essai et fixation définitive et effet réel de la digue/claie. [Recette et limites](docs/RETOURS-FABIEN-22-12.md). 576 tests moteur, build ; 68 voisins puis 31 parcours de cumul verts, et 17 scénarios ciblés RC couverts (16/17 puis reprise 4/4 après espacement des gestes émulés, même produit). Navigation réelle et reprise validées ; validation GitHub à lancer sur l’arbre exact.
+
+> Candidate non publiée : aide locale des ouvrages du Goulet, revue des retours et validation cumulative en cours. L’anneau en cuivre près du treuil est maintenant identifiable sans indiquer la solution du caisson.
+
+- À quai en paysage court souris/clavier, les indications et le choix de la voile ne recouvrent plus Embarquer. [Recette](docs/QA-QUAI-PAYSAGE.md).
+- La proue du canot est repeinte en crème, sans modifier la géométrie Blender ni les commandes. Une vraie butée côtière maintenue invite à reculer puis longer le bord. [Recette](docs/QA-BUTEE-COTE.md).
+- Le carrelet cassé distingue le bloc de la réserve haute et le défilé bas vers la Cité, via une aide locale et un folio facultatif. Aucune découverte forcée. [Preuves](docs/QA-DEFILE-LIBRE.md).
+- Apprendre l'arpentage aux Cloches, tracer, réorienter ou effacer des repères physiques persistants et aligner un vrai ouvrage sur ces traits. Le coût et les appuis natifs sont conservés. [Preuves](docs/QA-ARPENTEUR.md).
+- Les Fours proposent une seconde activité facultative : récupérer du fer et du bois, préparer, chauffer, former une paire de sabots. Choisir de restaurer un ancien abri ou emporter les paires pour poser certains murs sur de vrais appuis en pente. Compétence durable, démontage restituant la paire, modèles et textures Blender. [Recette](docs/QA-FOURS.md).
+- Les anciens carnets restent lisibles. v8 après véritable apprentissage de la craie, v9 après un premier geste de forge ; deux copies divergentes sont gardées sans reprise ni réécriture automatique. Exporter chacune ou la copier dans un emplacement libre.
+- L'Atlas laisse choisir le quai connu, Cloches ou Goulet, comme repère temporaire en mer. Près d'un obstacle, les indications de barre expliquent le pivot sans flèche traversant la côte ; froideur, vraie roche et accostage prioritaires. [Recette](docs/QA-CAP-CLOCHES.md).
+- La véritable rive du Goulet, son quai et ses lanternes sont visibles en mer à portée de caméra lors du retour des Cloches, sans changer navigation ou collision. [Recette](docs/QA-RIVE-CLOCHES.md).
+- L'inventaire affiché en excursion reflète désormais le vrai gain de bois au ramassage et sa dépense au four.
+
+- Retours du 22/12 : les notices de récolte/réussite sont plus longues (9 à 18 s) ; dernier historique relisible dans Pause. Sur la halle en portrait compact, la notice laisse le personnage et les vrais appuis visibles, sans changer sa durée. [Preuve](docs/QA-HALLE-NOTICE.md).
+
+**Validation du lot initial :** 551 tests moteur, build et revue indépendante, recette ciblée des Fours, cap, côte, HUD (RED 2/2 puis GREEN 2/2). Le même testeur, après un essai préalable sans accostage, a retrouvé l'île en 2 min 55, fabriqué puis choisi de restaurer l'abri sans solution fournie (5 min 23 au total). Pas d'essai physique ni de durée de partie extrapolée. Recette cumulée et CI complète à suivre avant mise en ligne.
+
+## 0.1.105 · Routes libres de l’archipel (publié le 22 décembre 2026)
 
 - En portrait, les huit plans initiaux tiennent sur deux rangées : l’aide de construction réapparaît sans réduire le texte ou masquer la zone de pose.
 
@@ -43,12 +63,12 @@
 - Les coups reçus et portés donnent des retours distincts. La vibration dépend du navigateur et respecte le réglage de mouvement réduit.
 - Le Fend-Sel peut revenir après la première aube, avec des nuits de répit et sans apparition au refuge ni en mer.
 - Le carrelet accepte une seconde pêche : relâcher la prise au levier libère le filet sans consommer le soin. Un anneau rend le contrepoids plus visible au sol et au bac, où il est relevé pour éviter d’être masqué ; la pulsation est désactivée en mouvement réduit.
-- La surface d’eau ne traverse plus l’intérieur de la coque. Des reflets légèrement plus marqués et une foulée raccourcie lors des demi-tours sont aussi à l’essai.
+- La surface d’eau ne traverse plus l’intérieur de la coque. Des reflets légèrement plus marqués et une foulée raccourcie lors des demi-tours sont intégrés.
 - Depuis Pause, Retour à l’accueil retrouve le carnet actif et les autres sauvegardes. Une partie dont le carnet a changé ailleurs reste ouverte.
 - Fibres, baies et certains pins et gisements ordinaires repoussent après du temps joué. Les ouvrages retardent la repousse ; le basalte de la réserve ne repousse pas. Les pins exploitables portent deux marques claires.
-- Une porte de camp est constructible près d’un établi. Le vantail s’ouvre des deux côtés et refuse de se fermer sur le joueur. Son état est sauvegardé. Contrôles de pose sur le cumul en cours.
+- Une porte de camp est constructible près d’un établi. Le vantail s’ouvre des deux côtés et refuse de se fermer sur le joueur. Son état est sauvegardé. Contrôles de pose validés dans le cumul.
 - Une Bête de lisière défend sa touffe le jour, loin des passages usuels. Sa collerette prévient avant le contact ; contourner le lieu ou la repousser suffit. Pas de butin ni de quête imposée.
-- Plusieurs parcours ont été vérifiés isolément dans Chromium. Le cumul complet, le ressenti des demi-tours et les performances sur un téléphone physique restent à vérifier.
+- La recette GitHub de production du 22/12 a validé 492 tests moteur et 391 parcours Chromium, sans échec, puis le déploiement. SHA public `c65e1060307badb1724a0c527f65aaa3f201511a`, [jeu](https://fabienrosier.github.io/Duskvarn/?v=c65e1060), 56 fichiers contrôlés et 26 parcours rejoués sur les octets publics. Le ressenti et les performances sur un téléphone physique restent à vérifier.
 
 ## 0.1.104 · Appuis et visibilité sous la toile (publié le 21 décembre 2026)
 

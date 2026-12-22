@@ -53,13 +53,23 @@ export function makeClochesVisual(site:Site,detail:'distant'|'near'){
 }
 
 /** One relief shared by both views, sampled from the candidate's actual collision surface. */
-export function makeClochesRelief(center:LocalPoint,ground:Site['ground'],detail:'distant'|'near'){
+export function makeClochesRelief(center:LocalPoint,ground:Site['ground'],detail:'distant'|'near',chalkSource?:LocalPoint){
   const spacing=detail==='near'?1:1.55,nx=Math.ceil(36/spacing)+1,nz=Math.ceil(42/spacing)+1;
   const vertices:number[]=[],colors:number[]=[],indices:number[]=[];
-  const low=new T.Color(0xdac591),high=new T.Color(0xffedbb),shade=new T.Color();
+  const low=new T.Color(0xdac591),high=new T.Color(0xffedbb),shade=new T.Color(),calcite=new T.Color(0xf4f1dc),grain=new T.Color(0xb8b09a);
   function vertex(x:number,z:number,y:number){
     const id=vertices.length/3,band=Math.sin(y*7+x*.15)*.11+.55;
     shade.copy(low).lerp(high,Math.min(1,band+y*.05));
+    // Une lentille de calcite décolorée et irrégulière sur le vrai relief, sans volume ni balise.
+    if(detail==='near'&&chalkSource&&y>=.36){
+      const dx=x-chalkSource.x,dz=z-chalkSource.z;
+      const r=Math.hypot(dx,dz);
+      if(r<2.1){
+        const seam=Math.abs(dz-dx*.36+Math.sin(dx*2)*.15);
+        const alpha=Math.max(0,1-r/2.1)*.92;
+        shade.lerp(seam<.65?calcite:grain,alpha);
+      }
+    }
     vertices.push(x,y,z);colors.push(shade.r,shade.g,shade.b);
     return id;
   }

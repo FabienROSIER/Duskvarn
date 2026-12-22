@@ -1,17 +1,30 @@
+import {forgeAction,useForge,forgeWarmth,readFerrage,foursBlocked,METAL_CAPABILITY,type Ferrage} from './fours.ts';
+export {manageClochesSession} from './fours.ts';
+import {chalkAvailable,learnChalk,readArpentage,type Arpentage} from './arpenteur.ts';
 import {clochesApproaches} from './cloches-approaches-trial.ts';
-import {decodeNavigation,launch,navigationPose,tryDock,type Helm,type NavigationState,type NavPoint} from './navigation.ts';
-import {act,atSea,boatPose,futureCarnet,restore,serialize,step,stepOffshoreClock,stepSeaThermalVitals,applyLandThermalVitals,recoverDeathVitals,voyageStatus,worldHeight,gather,place,type Build,type State} from './world.ts';
+import {decodeNavigation,launch,navigationPose,tryDock,landBlocksDirectRoute,reefBlocksDirectRoute,type Helm,type NavigationState,type NavPoint} from './navigation.ts';
+import {isCoastalCapability,act,atSea,boatPose,futureCarnet,restore,serialize,step,stepOffshoreClock,stepSeaThermalVitals,applyLandThermalVitals,recoverDeathVitals,voyageStatus,worldHeight,gather,place,type Build,type State} from './world.ts';
 
 type ClochesWind='east'|'west';
 type Excursion={nav:NavigationState;foot?:NavPoint;facing?:number;wind?:ClochesWind;rockPress?:number};
 // The local breeze alternates at dawn, but never changes under an already engaged boat.
 const ROCK_HINT_DELAY=.35;
 const newPassWind=(s:State):ClochesWind=>(s.seed+Math.max(0,Math.floor(s.t/900)-1))%2===0?'east':'west';
-export type ClochesSession={world:State;seen?:true;excursion?:Excursion};
+export type ClochesSession={world:State;seen?:true;excursion?:Excursion;arpentage?:Arpentage;ferrage?:Ferrage};
 const capability='cloches-nav.v1';
 // An older v6 reader ignores unknown fields. Only a higher envelope stops it before fallback.
 const CLOCHES_SAVE_VERSION=7;
+const SURVEY_SAVE_VERSION=8, surveyCapability='chalk-survey.v1';
+const FERRAGE_SAVE_VERSION=9;
 export const clochesSession=(world:State):ClochesSession=>({world});
+export type ClochesCap='goulet'|'cloches';
+// A cap belongs only to the current excursion. It is not a voyage action or a save field.
+const caps=new WeakMap<ClochesSession,ClochesCap>();
+export function chooseClochesCap(s:ClochesSession,cap:ClochesCap):boolean{
+  if(!s.seen||s.excursion?.nav.mode!=='sailing'||(cap!=='goulet'&&cap!=='cloches'))return false;
+  caps.set(s,cap);return true;
+}
+
 const routes=new WeakMap<State,ReturnType<typeof clochesApproaches>>();
 function route(s:State){
   const found=routes.get(s);
@@ -42,10 +55,30 @@ export function presentationCloches(s:ClochesSession){
   const f=route(s.world),boat=navigationPose(f.chart,e.nav),atSea=e.nav.mode==='sailing';
   const player=atSea?{x:boat.x,z:boat.z,a:boat.heading}:{...e.foot!,a:e.facing??0};
   const action=atSea?tryDock(f.chart,f.ports,e.nav):launch(f.chart,f.ports,e.nav,e.foot!);
-  const target=atSea?(e.nav.mode==='sailing'&&e.nav.lastDock==='shoal'?f.origin.berth:f.site.dock.berth):f.site.dock.land;
+  const cap:ClochesCap|null=e.nav.mode==='sailing'?(caps.get(s)??(e.nav.lastDock==='shoal'?'goulet':'cloches')):null;
+  const target=atSea?(cap==='goulet'?f.origin.berth:f.site.dock.berth):f.site.dock.land;
   const wind:ClochesWind=e.wind??'east';
-  return {player,boat,atSea,action:action.ok,site:f.site,stack:f.stack,target,wind,rockAhead:atSea&&!action.ok&&(e.rockPress??0)>=ROCK_HINT_DELAY,
+  return {player,boat,atSea,action:action.ok,site:f.site,stack:f.stack,target,cap,wind,rockAhead:atSea&&!action.ok&&(e.rockPress??0)>=ROCK_HINT_DELAY,
     height:(x:number,z:number)=>Math.max(f.site.height({x,z}),f.stack.h*Math.max(0,1-Math.hypot(x-f.stack.x,z-f.stack.z)/f.stack.r))};
+}
+/** Local steering explanation, never a command to the helm. Destination is the chosen bearing,
+ * and no arrow is asserted at a blocked nearby line or when either dock accepts the boat. */
+export function clochesBarHint(s:ClochesSession,touch:boolean,trip=presentationCloches(s)):{text:string;bearing:boolean}|null{
+  if(!trip?.atSea)return null;
+  if(trip.action)return {text:'Accoster',bearing:false};
+  const cold=s.world.player.temp<=35;
+  if(trip.rockAhead)return {text:cold?'Froid · longe le bord':'Roche · longe le bord',bearing:false};
+  const name=trip.cap==='goulet'?'Goulet':s.seen?'Cloches':null;
+  const f=route(s.world),p=trip.boat;
+  const near=Math.min(Math.hypot(p.x-f.origin.berth.x,p.z-f.origin.berth.z),Math.hypot(p.x-f.site.dock.berth.x,p.z-f.site.dock.berth.z),Math.hypot(p.x-f.stack.x,p.z-f.stack.z))<=12;
+  const local=s.seen&&near;
+  const obstructed=local&&(landBlocksDirectRoute(f.ports,p,trip.target)||reefBlocksDirectRoute(f.chart,p,trip.target));
+  const angle=Math.atan2(trip.target.x-p.x,trip.target.z-p.z)-p.heading;
+  const misaligned=Math.abs(Math.atan2(Math.sin(angle),Math.cos(angle)))>Math.PI/4;
+  if(cold)return {text:obstructed?'Froid · cherche un passage':name?'Froid · cap '+name:'Froid · vise un mouillage',bearing:!obstructed};
+  if(local&&Math.abs(p.speed)<=.9&&misaligned)
+    return {text:(obstructed?'Barre':'Cap '+name)+' · '+(touch?'pivote gauche/droite':'pivote Q/D ou ←/→'),bearing:!obstructed};
+  return {text:name?'Barre · mouillage '+(name==='Goulet'?'du Goulet':'des Cloches'):'Barre · mouillage',bearing:!obstructed};
 }
 /** Region-local nodes are intentionally empty in this vertical slice. Never infer them from x. */
 export const clochesAllowsConstruction=(s:ClochesSession)=>!s.excursion;
@@ -84,11 +117,12 @@ export function stepClochesSession(s:ClochesSession,dt:number,helm:Helm,dir:NavP
       for(let i=0;i<n;i++){
         const next={x:foot.x+dir.x/L*move/n,z:foot.z+dir.z/L*move/n};
         const h=f.site.height(next);
-        if(h<.35||Math.abs(h-f.site.height(foot))>.18)break;
+        if(h<.35||Math.abs(h-f.site.height(foot))>.18||foursBlocked(s.world.seed,foot,next))break;
         foot=next;trip.foot=foot;
       }
     }
-    applyLandThermalVitals(s.world,dt,{covered:false,fire:false,away:true,leeward:false,deck:false});
+    const warmth=forgeWarmth(s);
+    applyLandThermalVitals(s.world,dt,{...warmth,away:true,leeward:false,deck:false});
     if(s.world.player.hp<=0){
       // No camp can be built in this first region tranche. Use its own dry quay.
       trip.foot={...f.site.dock.land};
@@ -110,20 +144,23 @@ export const clochesPassageDisponible=(s:ClochesSession)=>projectedPass(s)!==nul
 export function interactClochesSession(s:ClochesSession):{ok:boolean;why:string}{
   if(!s.excursion){
     const nav=projectedPass(s);
-    if(nav){s.excursion={nav,wind:newPassWind(s.world)};return {ok:true,why:'Tu prends la passe.'};}
+    if(nav){caps.delete(s);s.excursion={nav,wind:newPassWind(s.world)};return {ok:true,why:'Tu prends la passe.'};}
     const r=act(s.world);
     return typeof r==='string'?{ok:false,why:r}:r;
   }
   const f=route(s.world),trip=s.excursion;
   if(trip.nav.mode==='moored'){
     const launchResult=launch(f.chart,f.ports,trip.nav,trip.foot!);
-    if(!launchResult.ok)return {ok:false,why:'Approche le mouillage des Cloches.'};
-    s.excursion={nav:launchResult.state,wind:trip.wind};return {ok:true,why:'Tu prends la mer depuis les Cloches.'};
+    if(!launchResult.ok){
+      const task=forgeAction(s);if(task)return useForge(s,task.kind);
+      return chalkAvailable(s)?learnChalk(s):{ok:false,why:'Approche le mouillage des Cloches.'};
+    }
+    caps.delete(s);s.excursion={nav:launchResult.state,wind:trip.wind};return {ok:true,why:'Tu prends la mer depuis les Cloches.'};
   }
   const chosen=tryDock(f.chart,f.ports,trip.nav);
   if(!chosen.ok)return {ok:false,why:'Approche un mouillage à petite vitesse.'};
   if(chosen.dock.island==='shoal'){
-    s.seen=true;s.excursion={nav:chosen.state,foot:chosen.dock.land,wind:trip.wind};
+    caps.delete(s);s.seen=true;s.excursion={nav:chosen.state,foot:chosen.dock.land,wind:trip.wind};
     return {ok:true,why:'Tu accostes aux Cloches creuses.'};
   }
   // Release the projection only via the actual historical docking operation.
@@ -136,7 +173,7 @@ export function interactClochesSession(s:ClochesSession):{ok:boolean;why:string}
     s.world.nav=previous.nav;Object.assign(s.world.player,previous.player);
     return typeof result==='string'?{ok:false,why:result}:result;
   }
-  delete s.excursion;
+  caps.delete(s);delete s.excursion;
   return result;
 }
 
@@ -150,15 +187,17 @@ export function saveClochesSession(s:ClochesSession):string{
     :{region:'sea',wind:e.wind??'east',lastDock:e.nav.lastDock==='home'?'goulet-ouest':'cloches-anse',pose:{
       x:e.nav.x,z:e.nav.z,heading:e.nav.heading,speed:e.nav.speed,
     }});
-  return JSON.stringify({...old,version:CLOCHES_SAVE_VERSION,requires:[capability],
-    cloches:{prior:old.version, ...(s.seen?{seen:true}:{}),...(excursion?{excursion}:{})}});
+  return JSON.stringify({...old,version:s.ferrage?FERRAGE_SAVE_VERSION:s.arpentage?SURVEY_SAVE_VERSION:CLOCHES_SAVE_VERSION,
+    requires:[capability,...(s.arpentage?[surveyCapability]:[]),...(s.ferrage?[METAL_CAPABILITY]:[]),...(old.requires??[])],
+    cloches:{prior:old.version, ...(s.seen?{seen:true}:{}),...(excursion?{excursion}:{}),...(s.arpentage?{arpentage:s.arpentage}:{}),...(s.ferrage?{ferrage:s.ferrage}:{})}});
 }
 export function futureClochesSession(raw:string):boolean{
   try {
     const j=JSON.parse(raw);
+    if(j?.version===FERRAGE_SAVE_VERSION)return Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&token!==METAL_CAPABILITY&&!isCoastalCapability(token));
     return j?.version===CLOCHES_SAVE_VERSION
-      ?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability)
-      :futureCarnet(raw);
+      ?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&!isCoastalCapability(token))
+      :j?.version===SURVEY_SAVE_VERSION?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&!isCoastalCapability(token)):futureCarnet(raw);
   }catch{return false;}
 }
 const p=(v:unknown):v is NavPoint=>!!v&&typeof v==='object'&&'x'in v&&'z'in v&&Number.isFinite(v.x)&&Number.isFinite(v.z);
@@ -166,18 +205,30 @@ export function readClochesSession(raw:string):ClochesSession|null{
   try{
     if(raw.length>170_000||futureClochesSession(raw))return null;
     const {requires,cloches,...base}=JSON.parse(raw);
-    if(base.version!==CLOCHES_SAVE_VERSION){
+    const forge=base.version===FERRAGE_SAVE_VERSION;
+    const survey=base.version===SURVEY_SAVE_VERSION||(forge&&cloches?.arpentage!==undefined);
+    if(base.version!==CLOCHES_SAVE_VERSION&&!survey&&!forge){
       if(cloches!==undefined)return null; // No incompatible private v6 prototype was released.
       const world=restore(raw);return world?{world}:null;
     }
-    if(!Array.isArray(requires)||requires.length!==1||requires[0]!==capability||
+    const coastal=Array.isArray(requires)?requires.find(isCoastalCapability):undefined;
+    const expected=[capability,...(survey?[surveyCapability]:[]),...(forge?[METAL_CAPABILITY]:[]),...(coastal?[coastal]:[])];
+    if(!Array.isArray(requires)||requires.length!==expected.length||expected.some((value,i)=>requires[i]!==value)||
       !cloches||typeof cloches!=='object'||![2,3,4,5,6].includes(cloches.prior)||
       (cloches.seen!==undefined&&cloches.seen!==true)||(!cloches.seen&&!cloches.excursion))return null;
-    if(cloches.prior!==6&&base.baseVersion!==undefined)return null;
+    if(cloches.prior!==6&&(base.baseVersion!==undefined||coastal))return null;
     base.version=cloches.prior;
-    const world=restore(JSON.stringify(base));
+    const world=restore(JSON.stringify({...base,...(coastal?{requires:[coastal]}:{})}));
     if(!world||!world.shoalVisited)return null;
     const s:ClochesSession={world,...(cloches.seen?{seen:true}:{})};
+    if(survey){
+      if(!s.seen)return null;
+      const a=readArpentage(cloches.arpentage,world);if(!a)return null;s.arpentage=a;
+    }else if(cloches.arpentage!==undefined)return null;
+    if(forge){
+      if(!s.seen||Object.keys(cloches).some(k=>!['prior','seen','excursion','arpentage','ferrage'].includes(k)))return null;
+      const f=readFerrage(cloches.ferrage,world);if(!f)return null;s.ferrage=f;
+    }else if(cloches.ferrage!==undefined)return null;
     if(cloches.excursion){
       // Base remains the last validated historical state, not the current expedition pose.
       if(world.region!=='shoal'||world.nav.mode!=='sailing')return null;

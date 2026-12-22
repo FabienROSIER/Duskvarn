@@ -66,3 +66,24 @@ test('les avirons gardent ensemble leur cadence et leurs tolets, aussi au repos 
   assert.notDeepEqual(sample(.1,false),sample(.2,false));
   assert.deepEqual(sample(.3,true),sample(.4,true));
 });
+
+test('le pigment clair réservé à la proue est visible sur les faces hautes vers +Z, jamais à la poupe ou sur les avirons',()=>{
+  const model=readGLB('canot');
+  // Cinquième colonne : tuile 16, explicitement réservée à l'avant.
+  let marked: number[]=[];let surface=0;
+  for(const name of ['hull','port','starboard']){
+    const node=model.doc.nodes.find((x:any)=>x.name===name),p=model.doc.meshes[node.mesh].primitives[0];
+    const pos=model.array(p.attributes.POSITION),uv=model.array(p.attributes.TEXCOORD_0),idx=model.array(p.indices);
+    for(let i=0;i<idx.length;i+=3){
+      const ids=idx.slice(i,i+3).map(([v])=>v);
+      if(!ids.every(v=>uv[v][0]>.8)) continue;
+      assert.equal(name,'hull');
+      assert.ok(ids.every(v=>pos[v][2]>.95));
+      const [a,b,c]=ids.map(v=>pos[v]);
+      surface+=Math.abs((b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0]))/2;
+      marked.push(...ids);
+    }
+  }
+  assert.ok(marked.length>=12);
+  assert.ok(surface>=.18,'surface de pigment en vue de dessus');
+});
