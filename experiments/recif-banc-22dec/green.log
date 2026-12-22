@@ -1,0 +1,72 @@
+[
+  {
+    "seed": 42,
+    "phaseDivergence": 0.6352844812901743
+  },
+  {
+    "seed": 42,
+    "shore": 0,
+    "boat": 0,
+    "boatPoseBefore": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 127.191,
+      "z": -1.435555475912988,
+      "heading": -1.5707963267948966,
+      "speed": 0,
+      "lastDock": "shoal"
+    },
+    "boatPose": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "bank": 8
+  },
+  {
+    "seed": 42,
+    "empty": "Filet vide",
+    "boatMove": 0.41071875000012825,
+    "fishTrajectoryDifference": 0.15156147533940925
+  },
+  {
+    "seed": 42,
+    "cpuMs600Ticks": 60.079745
+  },
+  {
+    "seed": 317,
+    "phaseDivergence": 0.6352844812901359
+  },
+  {
+    "seed": 317,
+    "shore": 0,
+    "boat": 0,
+    "boatPoseBefore": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 124.97200000000001,
+      "z": 1.6965968526946382,
+      "heading": -1.5707963267948966,
+      "speed": 0,
+      "lastDock": "shoal"
+    },
+    "boatPose": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "bank": 8
+  },
+  {
+    "seed": 317,
+    "empty": "Filet vide",
+    "boatMove": 0.41071875000012825,
+    "fishTrajectoryDifference": 0.15156147533940953
+  },
+  {
+    "seed": 317,
+    "cpuMs600Ticks": 64.11314000000004
+  }
+]
+(node:5) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
