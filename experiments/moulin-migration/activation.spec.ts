@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises';
 import {expect,test,type Page} from '@playwright/test';
 import {moulinMigrationFixture} from '../../tests/moulin-migration-fixture.ts';
 import {waitInPlace} from '../../tests/stationary-clock.ts';
@@ -162,5 +163,54 @@ test('si un autre onglet change l’original après le préflight, le commit gar
  expect(await oldBytes(p)).toEqual([edited,orig[1],legacy,legacy+'\n']);
  expect(await rows(p)).toHaveLength(1);
  expect(JSON.parse((await rows(p))[0].primary).version).toBe(10);
+ }finally{await ctx.close();}
+});
+
+test('rollback .109 récupérée et échanges v10 réels par accueil et Pause',async({browser},info)=>{
+ test.skip(process.env.DUSK_ROLLBACK_109!=='1','Servir les octets Pages .109 récupérés sous /ancien dans le build éphémère.');
+ const ctx=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'});try{
+ const p=await ctx.newPage();await seed(p);
+ await prepare(p);await hit(p,'[data-moulin=install]');await expect(p.locator('#workshop')).toBeHidden();
+ await hit(p,'#pause');
+ const file=async(sel:string)=>{
+  const waiting=p.waitForEvent('download');await hit(p,sel);const download=await waiting;
+  return readFile((await download.path())!);
+ };
+ const pauseExport=await file('#export');
+ expect(JSON.parse(pauseExport.toString())).toMatchObject({version:10,requires:['moulin-relais.v1']});
+ await hit(p,'#return-title');await openMenu(p);
+ const titleExport=await file('#moulin-derives button:text-is("Exporter principal")');
+ expect(JSON.parse(titleExport.toString())).toMatchObject({version:10,requires:['moulin-relais.v1']});
+ await p.locator('#carnet-import').setInputFiles({name:'depuis-pause.json',mimeType:'application/json',buffer:pauseExport});
+ await expect(p.locator('#carnet-message')).toContainText('Partie importée');
+ await expect.poll(async()=> (await rows(p)).filter(row=>!row.origin).map(row=>row.primary)).toContain(pauseExport.toString());
+ await hit(p,'#moulin-derives button:text-is("Reprendre la copie") >> nth=0');await hit(p,'#pause');
+ await p.locator('#import').setInputFiles({name:'depuis-accueil.json',mimeType:'application/json',buffer:titleExport});
+ await expect(p.locator('#pause-panel')).toBeHidden();
+ await expect(p.locator('#notice')).toContainText('moulin v10');
+ const migrated=await rows(p);
+ expect(migrated).toHaveLength(3);
+ expect(migrated.filter(row=>!row.origin).map(row=>row.backup)).toContain(titleExport.toString());
+ const originals=await oldBytes(p);
+ expect(originals).toEqual([...orig,legacy,legacy+'\n']);
+ expect((await (await p.request.get('/ancien/build.txt')).text()).trim()).toBe('5790b0e10410ea46fd4b43748f8eefaedaeed46d');
+ await p.goto('/ancien/index.html');
+ await expect(p.locator('#release-version')).toContainText('0.1.109');
+ await expect(p.locator('#continue')).toBeVisible();
+ await hit(p,'#manage-saves');
+ await p.locator('#carnet-import').setInputFiles({name:'moulin-public-v10.json',mimeType:'application/json',buffer:titleExport});
+ await expect(p.locator('#carnet-message')).toContainText('version plus récente');
+ expect(await oldBytes(p)).toEqual(originals);
+ expect(await rows(p)).toEqual(migrated);
+ await p.screenshot({path:info.outputPath('109-refuse-export-v10.png')});
+ await hit(p,'#close-carnets');await expect(p.locator('#continue')).toBeVisible();
+ await hit(p,'#continue');await hit(p,'#pause');
+ const beforeOldPause=await oldBytes(p);
+ await p.locator('#import').setInputFiles({name:'moulin-public-v10-pause.json',mimeType:'application/json',buffer:pauseExport});
+ await expect(p.locator('#pause-feedback')).toContainText('version plus récente');
+ expect(await oldBytes(p)).toEqual(beforeOldPause);
+ expect(await rows(p)).toEqual(migrated);
+ await p.goto('/');await openMenu(p);await expect(p.locator('#moulin-derives button:text-is("Reprendre la copie")')).toHaveCount(3);
+ expect(await rows(p)).toEqual(migrated);
  }finally{await ctx.close();}
 });
