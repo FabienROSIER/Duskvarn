@@ -965,6 +965,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let citeScene:ReturnType<typeof makeCiteScene>|undefined;
   canvas.dataset.citeOuvrage='attente';
   const citeAsset=createCiteAssetSlot(async attempt=>{const {makeCiteBlender}=await import('./cite-blender.ts');return makeCiteBlender(citeRetryUrl(new URL('./assets/cite-ouvrage.glb',import.meta.url).href,attempt));},status=>{canvas.dataset.citeOuvrage=status==='blender'?'chargement':status;});
+  canvas.dataset.halleCite='attente';
+  const halleAsset=createCiteAssetSlot(async attempt=>{const {makeHalleBlender}=await import('./halle-blender.ts');return makeHalleBlender(citeRetryUrl(new URL('./assets/halle-cite.glb',import.meta.url).href,attempt));},status=>{canvas.dataset.halleCite=status==='blender'?'chargement':status;});
   let gouletOuvrages:ReturnType<typeof makeGouletOuvrages>|undefined;
   canvas.dataset.aulnaieOuvrages='attente';
   const aulnaieAsset=createAulnaieAssetSlot(async attempt=>{const {makeAulnaieBlender}=await import('./aulnaie-blender.ts');return makeAulnaieBlender(aulnaieRetryUrl(new URL('./assets/ouvrages-aulnaie.glb',import.meta.url).href,attempt));},status=>{canvas.dataset.aulnaieOuvrages=status==='blender'?'chargement':status;});
@@ -1051,7 +1053,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function cleanShoal(){
     // Detach borrowed meshes before generic LOD cleanup; the loader owns geometry, material and texture.
     if(citeScene&&citeAsset.model())canvas.dataset.citeOuvrage='attente';
-    citeScene?.detachBlender();
+    citeScene?.detachBlender();citeScene?.detachHalle();if(halleAsset.model())canvas.dataset.halleCite='attente';delete canvas.dataset.citeToits;
     if(gouletOuvrages&&aulnaieAsset.model())canvas.dataset.aulnaieOuvrages='attente';
     gouletOuvrages?.detachBlender();
     if(gouletGestes&&gestesAsset.model())canvas.dataset.gouletGestes='attente';
@@ -1155,7 +1157,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         }
         shoalScene.add(banc);
         gouletGestes=makeGouletGestesVisual(s.seed);shoalScene.add(gouletGestes.group);void gestesAsset.request();
-        citeScene=makeCiteScene(s.seed);shoalScene.add(citeScene.root);void citeAsset.request();
+        citeScene=makeCiteScene(s.seed);shoalScene.add(citeScene.root);void citeAsset.request();void halleAsset.request();
         const air=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:0xffe6a3}),clochesVents.length*4);
         air.name='cloches-courants';air.frustumCulled=false;air.raycast=()=>{};shoalScene.add(air);
 
@@ -1180,7 +1182,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       });
       if(air.visible)air.instanceMatrix.needsUpdate=true;
     }
-    if(citeScene){const model=citeAsset.model();if(model){citeScene.useBlender(model);canvas.dataset.citeOuvrage='blender';}const place=citeScene.sync(s,loadedParts?.lantern);if(canvas.dataset.citeCaisson!==place)canvas.dataset.citeCaisson=place;}
+    if(citeScene){const hall=halleAsset.model();if(hall){citeScene.useHalle(hall);canvas.dataset.halleCite='blender';}const model=citeAsset.model();if(model){citeScene.useBlender(model);canvas.dataset.citeOuvrage='blender';}const place=citeScene.sync(s,loadedParts?.lantern);const roofs=citeScene.toitsVisibles();if(canvas.dataset.citeToits!==roofs)canvas.dataset.citeToits=roofs;if(canvas.dataset.citeCaisson!==place)canvas.dataset.citeCaisson=place;}
     if(!seaScenery)seaMarks(s);
     if(detail==='visite')preloadPier();
     applyPier(s);
@@ -1596,7 +1598,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(sawmillWanted)preloadSawmill(true);
     if(canvas.dataset.vestiges==='secours')preloadVestiges(true);
     if(pierAttempted)preloadPier(true);
-    if(citeAsset.status()==='erreur')void citeAsset.request(true);
+    if(citeAsset.status()==='erreur')void citeAsset.request(true);if(halleAsset.status()==='erreur')void halleAsset.request(true);
     if(aulnaieAsset.status()==='erreur')void aulnaieAsset.request(true);
     if(gestesAsset.status()==='erreur')void gestesAsset.request(true);
     if(reserveAttempted)preloadReserve(true);
@@ -2469,7 +2471,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       relicMesh?.geometry.dispose();creteRockMat.dispose();
       if(patelleFallback){patelleFallback.geometry.dispose();(patelleFallback.material as T.Material).dispose();}
       cleanShoal();cleanSeaScenery();
-      citeAsset.dispose();aulnaieAsset.dispose();gestesAsset.dispose();
+      citeAsset.dispose();halleAsset.dispose();aulnaieAsset.dispose();gestesAsset.dispose();
       pierAsset?.dispose();
       if(reserveAsset){shared.delete(reserveAsset.model.geometry);reserveAsset.dispose();}
       cableStationAsset?.dispose();

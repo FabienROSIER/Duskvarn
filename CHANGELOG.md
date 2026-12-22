@@ -2,6 +2,10 @@
 
 ## 0.1.111 · Gestes Goulet et ateliers Blender (candidat non publié)
 
+### Lot Halle prospectif .112 (isolé, non publié)
+
+- Portique/fondations, toits noyés et jardins remplacés par Blender. Toit passif traversant le caisson flottant masqué uniquement si recouvrement réel et caisson affiché. Pas de changement d’appuis, collision, logique ou carnet. [Preuves et limites](docs/QA-HALLE-BLENDER-LAB.md).
+
 - Établi I et casier : vrai mesh Blender sans proxy Clay ; Établi II distinct selon le palier global, caillebotis et aperçus issus des mêmes maillages. Aucun changement de recette, stock, empreinte, accès ou carnet. Modèle absent : garde ciblée et réessai ; I Blender provisoire explicitement annoncé pour un II existant. [Contrat et preuves](docs/QA-ATELIERS-BLENDER-LAB.md).
 
 - Goulet/Aiguilles : levier auparavant enterré ancré au vrai relief, manivelle active distincte des bornes passives, cordage avant vrai choix et tablier réemployant le vrai modèle Blender Aulnaie. Gestes et carnet natifs conservés, indication locale chargement/défaut et retry. 620 moteur sur lot séparé, 9/9 ciblés + cadrage 1/1 et DA GO ; [preuves](docs/QA-GESTES-GOULET-LAB.md).

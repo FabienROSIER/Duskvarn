@@ -6,6 +6,8 @@
 
 ## Qualification artistique des modèles
 
+Halle et patrimoine noyé de la Cité : prochain lot .112, vrais GLB et assises au terrain, cheminée qui traversait le caisson flottant masquée seulement par recouvrement réel. [Recette](docs/QA-HALLE-BLENDER-LAB.md), en attente navigateur et cumul public.
+
 Mur II et porte : planche préalable et deux variantes Blender lisibles, progression visuelle réelle et battant articulé au pivot natif. Sécurité au chargement sans modifier la construction ; vrai Mur I temporaire et explicite si besoin. Lot candidat cumul .110 après .109, [recette ciblée](experiments/da-construction-integration/VERDICT.md), cumul/CI/Pages à qualifier. Caillebotis et distinction Établi II restent à traiter.
 
 Bête de lisière : planche originale puis Blender, morphs de l’alerte et de la pince pilotés par le monde, sans ajouter de combat, de cadence ou de récompense. Lot indépendant de la version 0.1.108, 5 parcours navigateur ciblés et revue DA (320×480 et 844×390), [preuve et limites](experiments/da-lisiere-integration/VERDICT.md). Intégration cumulative et recette complète encore à mener. Aucun secours procédural final, courte pause de présentation locale si GLB absent et reprise consciente.
