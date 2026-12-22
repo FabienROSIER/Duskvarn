@@ -9,6 +9,7 @@ Base Pages vérifiée à cette qualification : .107 (`0cfb616`). La .108 (`182b8
 - [ ] Reprendre les tranches nouvelles à partir des [contrats de récupération](docs/RECUPERATION-LONGEVITE-22-12.md), avec sauvegarde régulière en branche distincte.
 
 ## Intégré, tests ciblés
+- [ ] Mur II et porte Blender : tranche candidate indépendante sur ba24d753, source et planche versionnées, coûts/empreintes et carnets inchangés, vrais parcours et revue DA. Intégrer au cumul suivant, puis recette GitHub et vérification Pages ; pas de claim téléphone physique. [Preuves](experiments/da-construction-integration/VERDICT.md).
 - [ ] Bête de lisière Blender : lot séparé testé et revu DA (5 parcours Chromium ciblés, 320×480/844×390, vraie panne modèle, repli et reprise volontaire). Fusion cumulative, recette GitHub et téléphone physique à effectuer. [Preuves](experiments/da-lisiere-integration/VERDICT.md).
 - [ ] Après intégration, vérifier sur téléphone physique le faîte visible du belvédère (deux graines au format tactile Chromium 320×480 dans le lot privé).
 - [ ] Dès intégration, vérifier sur téléphone physique la bifurcation et les deux appuis de la halle ; ne pas ajouter de guidage permanent ni de découverte forcée dans le carnet.

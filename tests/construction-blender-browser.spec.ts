@@ -94,3 +94,43 @@ test.describe('Transport construction',()=>{
   expect((await read(page)).buildings).toEqual(s.buildings);expect((await read(page)).atelier).toEqual(s.atelier);
  });
 });
+test.describe('Aucun paiement sans modèle de construction',()=>{
+ test.use({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ test('porte neuve : refus explicite sans débit, vrai fantôme après retry, pose payée une seule fois',async({page},info)=>{
+   const s=newWorld(42);s.player.a=Math.PI/2;Object.assign(s.bag,{bois:60,pierre:20,fibre:20});
+   expect(place(s,'etabli',{x:s.player.x,z:s.player.z-3},0).ok).toBe(true);
+   await page.route(asset,r=>r.abort());await setSaves(page,serialize(s));await clock(page);await page.goto('/');
+   const canvas=scene(page);await expect(canvas).toHaveAttribute('data-construction-bois','indisponible');
+   await page.locator('#continue').tap();await page.clock.runFor(100);await page.locator('#build').tap();await page.locator('[data-build=porte]').tap();await page.clock.runFor(150);
+   await expect(page.locator('#build-placement-status')).toContainText('Modèle 3D indisponible');await expect(canvas).toHaveAttribute('data-porte-preview','indisponible');
+   // Même si le bouton n'est pas activable, le raccourci de pose ne peut pas débiter.
+   await page.keyboard.press('e');await page.clock.runFor(100);expect((await read(page)).buildings).toEqual(s.buildings);expect((await read(page)).bag).toEqual(s.bag);
+   await page.locator('#pause').tap();await page.clock.runFor(150);await page.unroute(asset);await page.locator('#retry-models').tap();
+   await expect(canvas).toHaveAttribute('data-construction-bois','blender',{timeout:20000});await page.clock.runFor(150);await page.locator('#resume').tap();await page.clock.runFor(150);
+   await expect(canvas).toHaveAttribute('data-porte-preview','blender');await expect(page.locator('#build-placement-status')).toContainText('Pose possible');
+   await page.screenshot({path:info.outputPath('porte-fantome-blender.png')});await page.locator('#place').tap();await page.clock.runFor(150);
+   const saved=await read(page);expect(saved.buildings.filter(b=>b.kind==='porte')).toHaveLength(1);expect(saved.bag.bois).toBe(s.bag.bois-4);expect(saved.bag.fibre).toBe(s.bag.fibre-1);
+ });
+ test('renfort neuf : Mur I vrai reste utilisable, paiement refusé sans GLB puis réussi au retour',async({page})=>{
+   const s=wallWorld(),canvas=scene(page);await page.route(asset,r=>r.abort());await setSaves(page,serialize(s));await clock(page);await page.goto('/');
+   await expect(canvas).toHaveAttribute('data-construction-bois','indisponible');await page.locator('#continue').tap();await page.clock.runFor(150);await expect(canvas).toHaveAttribute('data-mur','blender');
+   const camp=async()=>{await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();};
+   await camp();await page.getByRole('button',{name:'Renforcer · 2 planches + 1 corde'}).tap();await expect(page.locator('#book-note')).toContainText('Modèle 3D indisponible');
+   expect((await read(page)).buildings).toEqual(s.buildings);expect((await read(page)).atelier).toEqual(s.atelier);
+   await page.locator('#close-book').tap();await page.locator('#pause').tap();await page.clock.runFor(150);await page.unroute(asset);await page.locator('#retry-models').tap();await expect(canvas).toHaveAttribute('data-construction-bois','blender');await page.clock.runFor(120);await page.locator('#resume').tap();
+   await camp();await page.getByRole('button',{name:'Renforcer · 2 planches + 1 corde'}).tap();await expect(page.getByText(/^Mur II n°/)).toBeVisible();
+   expect((await read(page)).buildings[0]).toEqual({...s.buildings[0],braced:true});expect((await read(page)).atelier).toMatchObject({planche:1,corde:0});
+ });
+ test('joueur traverse la porte ouverte puis ferme de l’autre côté ; reprise fermée',async({page},info)=>{
+   const s=doorWorld(),p=s.buildings.at(-1)!;await start(page,s);const canvas=scene(page);
+   await page.locator('#gather').tap();await page.clock.runFor(120);await expect(canvas).toHaveAttribute('data-portes','0|1');
+   await page.keyboard.down('s');await page.clock.runFor(500);await page.keyboard.up('s');
+   await page.locator('#pause').tap();await page.clock.runFor(100);
+   const crossed=await read(page);expect(crossed.player.z).toBeGreaterThan(p.z+.5);expect(crossed.player.z).toBeLessThan(p.z+2.6);
+   await page.locator('#resume').tap();await page.clock.runFor(120);await expect(page.locator('#gather')).toContainText('Fermer');await page.locator('#gather').tap();await page.clock.runFor(120);
+   await expect(canvas).toHaveAttribute('data-portes','1|0');expect((await read(page)).buildings.at(-1)?.doorOpen).toBeUndefined();
+   await page.screenshot({path:info.outputPath('porte-fermee-autre-cote.png')});
+   await page.reload();await expect(canvas).toHaveAttribute('data-construction-bois','blender');await page.locator('#continue').tap();await page.clock.runFor(120);
+   await expect(canvas).toHaveAttribute('data-portes','1|0');expect((await read(page)).player.z).toBeGreaterThan(p.z+.5);
+ });
+});

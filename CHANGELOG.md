@@ -1,5 +1,10 @@
 # Historique
 
+## Tranche DA construction · candidate après .109 (branche indépendante, non publiée)
+
+- Mur II : vrai modèle Blender renforcé en X et ligature, dérivé du Mur I original, même pose et appuis natifs ; le Mur I Blender historique reste intact. Porte : vrais jambages et battant à pivot de charnière local, ouverture/fermeture 0/90° synchronisées exactement avec le moteur, sans animation trompeuse. Aperçu porte avec le véritable maillage, coûts, stock, collisions, protection du vent et carnets inchangés. [Preuves et limites](experiments/da-construction-integration/VERDICT.md).
+- Modèle manquant : refus avant toute dépense nouvelle de porte ou renfort ; Mur II ancien peut afficher temporairement le vrai Mur I (empreinte identique), explicitement signalé dans Pause. Pas de porte procédurale : garde ciblée avant une collision invisible, export/retour, réessai volontaire à URL distincte et délai 12 s. Aucun changement de format ni de moteur ; build et tests d'intégration cumulée encore nécessaires.
+
 ## 0.1.109 · Direction artistique : Cité et Bête de lisière (candidat non publié)
 
 - Quatre objets de la Cité remplacés par leurs vrais meshes Blender originaux (caisson, anneau et socle, muret, treuil), avec planches préalables, scripts et source conservés. Appuis, collisions, coûts, actions et carnets inchangés. Statut prêt après montage réel, erreur locale et réessai, aucun faux objet de secours. [Recette Cité](docs/QA-CITE-BLENDER-109.md) : 6/6 Chromium ciblés, revue DA portrait/paysage.
