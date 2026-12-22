@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';import {act,atSea,boatPose,choosePassage,dist,step,voyageStatus,worldApproachContext,serialize,restore,type State} from '../src/world.ts';import {matinSansHache} from './cap-camp-fixture.ts';import {bouche,marcher} from './premiere-nuit-fixture.ts';import {premierAccostage} from './defile-fixture.ts';import {approachHint} from '../src/approche-ui.ts';
+/** Capture a real approach reached by native launch, buoys and manual-policy helm. The advice only selects the capture instant. */
+export function realApproachFixture(seed:number):State{
+ const s=seed===42?matinSansHache(seed):premierAccostage(seed);if(seed===42){marcher(s,bouche(s),.52);marcher(s,{x:s.shelter.x+10,z:s.shelter.z+12},1);marcher(s,{x:22,z:-9},1);marcher(s,s.chart.docks.home.land,1.3);assert.ok(choosePassage(s,'chenal').ok);}assert.ok(act(s).ok);assert.ok(atSea(s));
+ for(let i=0;i<4600;i++){const v=voyageStatus(s),b=boatPose(s),gap=dist(b,v.target),a=Math.atan2(v.target.x-b.x,v.target.z-b.z)-b.heading,d=Math.atan2(Math.sin(a),Math.cos(a));const cue=approachHint(worldApproachContext(s,v),s.nav,{enabled:true,active:true,touch:true,cold:s.player.temp<=35,rock:!!v.rockAhead,nativeReady:v.action==='dock'||v.action==='return'});if(v.targetKind==='mouillage'&&cue?.kind==='prepare'&&b.speed>4.5&&Math.abs(d)<.08&&gap>7.5){const bytes=serialize(s),r=restore(bytes);assert.ok(r);assert.equal(serialize(r),bytes);return r;}
+ step(s,1/60,{x:0,z:0},false,{steer:Math.max(-1,Math.min(1,d*2.9)),throttle:Math.abs(d)>.58||v.action==='slow'||v.targetKind==='mouillage'&&gap<1.6?0:gap<6?.42:1});}
+ assert.fail('Le vrai départ n’a pas atteint une approche qualifiée');
+}

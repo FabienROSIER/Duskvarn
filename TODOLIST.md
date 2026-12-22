@@ -2,6 +2,7 @@
 
 Base Pages vérifiée à cette qualification : .107 (`0cfb616`). La .108 (`182b8f91`) est fusionnée et en validation de production, publication non encore vérifiée. Les preuves historiques .106 (`7e1c24de`, 576 moteur/442 Chromium/58 fichiers Pages) et .105 (`c65e1060`) restent ci-dessous. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
+- [ ] Approche maritime LAB isolée .110 : lecture seule d’un vrai quai visé, 619 natifs/build et quatre E2E inventoriés à exécuter, puis test neutre comparatif. [Recette](docs/QA-APPROCHE-UI-LAB.md).
 ## Publication et reprise cloud
 - [x] Sauvegarder la reconstruction UX .108 et les sept fichiers QA exacts dans les branches autorisées, après tests ciblés.
 - [x] Valider la CI parallèle reconstruite sur GitHub puis les fichiers effectivement publiés : .108 run #51139392829, 450/450, 58/58 fichiers, 2/2 smoke publics.

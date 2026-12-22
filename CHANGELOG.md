@@ -1,5 +1,9 @@
 # Historique
 
+### Approche maritime LAB (isolée .110, non publiée)
+
+- Conseil UI opt-in pour préparer/freiner avant le rayon réel du mouillage, choix et commande du joueur conservés. Indication selon vrai cap/segment, sans flèche trompeuse à travers obstacle ni faux Accoster. 619/619 natifs/build ; quatre scénarios navigateur préparés, non exécutés. [Preuves et limites](docs/QA-APPROCHE-UI-LAB.md).
+
 ## 0.1.110 · Aulnaie, construction et politique CI (candidat non publié)
 
 - Mur II : vrai modèle Blender renforcé en X et ligature, dérivé du Mur I original, même pose et appuis natifs ; le Mur I Blender historique reste intact. Porte : vrais jambages et battant à pivot de charnière local, ouverture/fermeture 0/90° synchronisées exactement avec le moteur, sans animation trompeuse. Aperçu porte avec le véritable maillage, coûts, stock, collisions, protection du vent et carnets inchangés. [Preuves et limites](experiments/da-construction-integration/VERDICT.md).

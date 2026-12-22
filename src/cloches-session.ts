@@ -61,6 +61,13 @@ export function presentationCloches(s:ClochesSession){
   return {player,boat,atSea,action:action.ok,site:f.site,stack:f.stack,target,cap,wind,rockAhead:atSea&&!action.ok&&(e.rockPress??0)>=ROCK_HINT_DELAY,
     height:(x:number,z:number)=>Math.max(f.site.height({x,z}),f.stack.h*Math.max(0,1-Math.hypot(x-f.stack.x,z-f.stack.z)/f.stack.r))};
 }
+/** Only the native selected cap is considered; the unexplored Cloches stay unnamed. */
+export function clochesApproachContext(s:ClochesSession,v=presentationCloches(s)){
+ if(!v?.atSea||!v.cap||v.cap==='cloches'&&!s.seen)return null;
+ const f=route(s.world),id=v.cap==='goulet'?'home' as const:'shoal' as const;
+ const branches=id==='shoal'&&s.seen?Object.entries(f.branches).map(([id,points])=>({id,points})):[];
+ return {map:f.chart,ports:f.ports,id,branches};
+}
 /** Local steering explanation, never a command to the helm. Destination is the chosen bearing,
  * and no arrow is asserted at a blocked nearby line or when either dock accepts the boat. */
 export function clochesBarHint(s:ClochesSession,touch:boolean,trip=presentationCloches(s)):{text:string;bearing:boolean}|null{

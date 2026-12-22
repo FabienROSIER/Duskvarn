@@ -932,6 +932,14 @@ export function voyageStatus(s:State):VoyageStatus{
     ...(port?{pontonCite:true as const}:{}),...(sea&&action==='none'&&(shoreRockPress.get(s)??0)>=ROCK_HINT_DELAY?{rockAhead:true as const}:{}),exposure:sea?waterExposure(s.chart,s.player,seaWeather(s.t)):0,speed:boatPose(s).speed};
 }
 
+/** Read-only UI context for the canonical berth already selected by voyageStatus. Secondary pontoons retain their existing guidance. */
+export function worldApproachContext(s:State,v=voyageStatus(s)){
+ if(!v.unlocked||!v.atSea||s.nav.mode!=='sailing'||v.targetKind!=='mouillage'||v.pontonCite)return null;
+ const map=sailingChart(s),id=v.destination,d=map.docks[id];
+ if(dist(v.target,d.berth)>1e-8||dockingAt(s).kind)return null;
+ return {map,ports:sailingPorts(s),id,branches:[]};
+}
+
 function sailAction(s:State):Result{
   if(!navigationUnlocked(s))return refused('Le canot sera accessible à la première aube.');
   if(s.nav.mode==='sailing'){

@@ -1,0 +1,540 @@
+[
+  {
+    "seed": 42,
+    "id": "home",
+    "prepare": {
+      "gap": 7.9999999999999964,
+      "entry": 5.449999999999998,
+      "stop": 2.9821666666666666
+    },
+    "now": "now",
+    "offLeft": "right",
+    "offRight": "left",
+    "back": "behind",
+    "away": "moving-away"
+  },
+  {
+    "seed": 42,
+    "id": "shoal",
+    "prepare": {
+      "gap": 8,
+      "entry": 5.45,
+      "stop": 2.9821666666666666
+    },
+    "now": "now",
+    "offLeft": "right",
+    "offRight": "left",
+    "back": "behind",
+    "away": "moving-away"
+  },
+  {
+    "seed": 317,
+    "id": "home",
+    "prepare": {
+      "gap": 8,
+      "entry": 5.45,
+      "stop": 2.9821666666666666
+    },
+    "now": "now",
+    "offLeft": "right",
+    "offRight": "left",
+    "back": "behind",
+    "away": "moving-away"
+  },
+  {
+    "seed": 317,
+    "id": "shoal",
+    "prepare": {
+      "gap": 8,
+      "entry": 5.45,
+      "stop": 2.9821666666666666
+    },
+    "now": "now",
+    "offLeft": "right",
+    "offRight": "left",
+    "back": "behind",
+    "away": "moving-away"
+  },
+  {
+    "seed": 42,
+    "id": "cloches",
+    "blocked": "blocked",
+    "alternatives": [
+      {
+        "id": "west",
+        "waypoint": {
+          "x": 105.9,
+          "z": 52.35
+        },
+        "length": 13.648946009563062
+      },
+      {
+        "id": "east",
+        "waypoint": {
+          "x": 114.1,
+          "z": 52.35
+        },
+        "length": 13.648946009563062
+      }
+    ],
+    "invalidStack": "invalid"
+  },
+  {
+    "seed": 317,
+    "id": "cloches",
+    "blocked": "blocked",
+    "alternatives": [
+      {
+        "id": "west",
+        "waypoint": {
+          "x": 109.9,
+          "z": 52.35
+        },
+        "length": 13.648946009563062
+      },
+      {
+        "id": "east",
+        "waypoint": {
+          "x": 118.1,
+          "z": 52.35
+        },
+        "length": 13.648946009563062
+      }
+    ],
+    "invalidStack": "invalid"
+  }
+]
+[
+  {
+    "seed": 42,
+    "id": "home",
+    "b": 0,
+    "control": {
+      "seed": 42,
+      "id": "home",
+      "b": 0,
+      "policy": "native",
+      "success": true,
+      "passed": true,
+      "minimum": -0.4749999999999543,
+      "brakeGap": 2.450000000000036,
+      "blocked": 0,
+      "time": 1.974999999999997,
+      "creep": false,
+      "finalSpeed": 0.5774999999999966
+    },
+    "candidate": {
+      "seed": 42,
+      "id": "home",
+      "b": 0,
+      "policy": "helper",
+      "success": true,
+      "passed": false,
+      "minimum": 2.5487187500001536,
+      "brakeGap": 6.196250000000009,
+      "blocked": 0,
+      "time": 2.6999999999999944,
+      "creep": true,
+      "finalSpeed": 0.555
+    }
+  },
+  {
+    "seed": 42,
+    "id": "home",
+    "b": -2,
+    "control": {
+      "seed": 42,
+      "id": "home",
+      "b": -2,
+      "policy": "native",
+      "success": true,
+      "passed": true,
+      "minimum": -1.4462499999999436,
+      "brakeGap": 2.4873080956126263,
+      "blocked": 0,
+      "time": 2.1499999999999964,
+      "creep": false,
+      "finalSpeed": 0.5774999999999966
+    },
+    "candidate": {
+      "seed": 42,
+      "id": "home",
+      "b": -2,
+      "policy": "helper",
+      "success": true,
+      "passed": false,
+      "minimum": 1.5774687500001647,
+      "brakeGap": 5.5946961490325995,
+      "blocked": 0,
+      "time": 2.874999999999994,
+      "creep": true,
+      "finalSpeed": 0.555
+    }
+  },
+  {
+    "seed": 42,
+    "id": "home",
+    "b": 2,
+    "control": {
+      "seed": 42,
+      "id": "home",
+      "b": 2,
+      "policy": "native",
+      "success": true,
+      "passed": true,
+      "minimum": -1.4462499999999507,
+      "brakeGap": 2.487308095612634,
+      "blocked": 0,
+      "time": 2.1499999999999964,
+      "creep": false,
+      "finalSpeed": 0.5774999999999966
+    },
+    "candidate": {
+      "seed": 42,
+      "id": "home",
+      "b": 2,
+      "policy": "helper",
+      "success": true,
+      "passed": false,
+      "minimum": 1.5774687500001574,
+      "brakeGap": 5.594696149032595,
+      "blocked": 0,
+      "time": 2.874999999999994,
+      "creep": true,
+      "finalSpeed": 0.555
+    }
+  },
+  {
+    "seed": 42,
+    "id": "shoal",
+    "b": 0,
+    "control": {
+      "seed": 42,
+      "id": "shoal",
+      "b": 0,
+      "policy": "native",
+      "success": true,
+      "passed": true,
+      "minimum": -0.47500000000006537,
+      "brakeGap": 2.449999999999932,
+      "blocked": 0,
+      "time": 1.974999999999997,
+      "creep": false,
+      "finalSpeed": 0.5774999999999966
+    },
+    "candidate": {
+      "seed": 42,
+      "id": "shoal",
+      "b": 0,
+      "policy": "helper",
+      "success": true,
+      "passed": false,
+      "minimum": 2.5487187500000488,
+      "brakeGap": 6.196249999999978,
+      "blocked": 0,
+      "time": 2.6999999999999944,
+      "creep": true,
+      "finalSpeed": 0.555
+    }
+  },
+  {
+    "seed": 42,
+    "id": "shoal",
+    "b": -2,
+    "control": {
+      "seed": 42,
+      "id": "shoal",
+      "b": -2,
+      "policy": "native",
+      "success": true,
+      "passed": true,
+      "minimum": -1.446250000000077,
+      "brakeGap": 2.4873080956125566,
+      "blocked": 0,
+      "time": 2.1499999999999964,
+      "creep": false,
+      "finalSpeed": 0.5774999999999966
+    },
+    "candidate": {
+      "seed": 42,
+      "id": "shoal",
+      "b": -2,
+      "policy": "helper",
+      "success": true,
+      "passed": false,
+      "minimum": 1.577468750000037,
+      "brakeGap": 5.59469614903255,
+      "blocked": 0,
+      "time": 2.874999999999994,
+      "creep": true,
+      "finalSpeed": 0.555
+    }
+  },
+  {
+    "seed": 42,
+    "id": "shoal",
+    "b": 2,
+    "control": {
+      "seed": 42,
+      "id": "shoal",
+      "b": 2,
+      "policy": "native",
+      "success": true,
+      "passed": true,
+      "minimum": -1.4462500000000775,
+      "brakeGap": 2.487308095612556,
+      "blocked": 0,
+      "time": 2.1499999999999964,
+      "creep": false,
+      "finalSpeed": 0.5774999999999966
+    },
+    "candidate": {
+      "seed": 42,
+      "id": "shoal",
+      "b": 2,
+      "policy": "helper",
+      "success": true,
+      "passed": false,
+      "minimum": 1.5774687500000366,
+      "brakeGap": 5.59469614903255,
+      "blocked": 0,
+      "time": 2.874999999999994,
+      "creep": true,
+      "finalSpeed": 0.555
+    }
+  },
+  {
+    "seed": 317,
+    "id": "home",
+    "b": 0,
+    "control": {
+      "seed": 317,
+      "id": "home",
+      "b": 0,
+      "policy": "native",
+      "success": true,
+      "passed": true,
+      "minimum": -0.47500000000013887,
+      "brakeGap": 2.4499999999997475,
+      "blocked": 0,
+      "time": 1.974999999999997,
+      "creep": false,
+      "finalSpeed": 0.5774999999999966
+    },
+    "candidate": {
+      "seed": 317,
+      "id": "home",
+      "b": 0,
+      "policy": "helper",
+      "success": true,
+      "passed": false,
+      "minimum": 2.5487187500002224,
+      "brakeGap": 6.196249999999918,
+      "blocked": 0,
+      "time": 2.6999999999999944,
+      "creep": true,
+      "finalSpeed": 0.555
+    }
+  },
+  {
+    "seed": 317,
+    "id": "home",
+    "b": -2,
+    "control": {
+      "seed": 317,
+      "id": "home",
+      "b": -2,
+      "policy": "native",
+      "success": true,
+      "passed": true,
+      "minimum": -1.4462500000001812,
+      "brakeGap": 2.4873080956124096,
+      "blocked": 0,
+      "time": 2.1499999999999964,
+      "creep": false,
+      "finalSpeed": 0.5774999999999966
+    },
+    "candidate": {
+      "seed": 317,
+      "id": "home",
+      "b": -2,
+      "policy": "helper",
+      "success": true,
+      "passed": false,
+      "minimum": 1.57746875000018,
+      "brakeGap": 5.594696149032462,
+      "blocked": 0,
+      "time": 2.874999999999994,
+      "creep": true,
+      "finalSpeed": 0.555
+    }
+  },
+  {
+    "seed": 317,
+    "id": "home",
+    "b": 2,
+    "control": {
+      "seed": 317,
+      "id": "home",
+      "b": 2,
+      "policy": "native",
+      "success": true,
+      "passed": true,
+      "minimum": -1.4462500000001848,
+      "brakeGap": 2.4873080956124465,
+      "blocked": 0,
+      "time": 2.1499999999999964,
+      "creep": false,
+      "finalSpeed": 0.5774999999999966
+    },
+    "candidate": {
+      "seed": 317,
+      "id": "home",
+      "b": 2,
+      "policy": "helper",
+      "success": true,
+      "passed": false,
+      "minimum": 1.5774687500001765,
+      "brakeGap": 5.594696149032466,
+      "blocked": 0,
+      "time": 2.874999999999994,
+      "creep": true,
+      "finalSpeed": 0.555
+    }
+  },
+  {
+    "seed": 317,
+    "id": "shoal",
+    "b": 0,
+    "control": {
+      "seed": 317,
+      "id": "shoal",
+      "b": 0,
+      "policy": "native",
+      "success": true,
+      "passed": true,
+      "minimum": -0.47500000000006537,
+      "brakeGap": 2.449999999999932,
+      "blocked": 0,
+      "time": 1.974999999999997,
+      "creep": false,
+      "finalSpeed": 0.5774999999999966
+    },
+    "candidate": {
+      "seed": 317,
+      "id": "shoal",
+      "b": 0,
+      "policy": "helper",
+      "success": true,
+      "passed": false,
+      "minimum": 2.5487187500000488,
+      "brakeGap": 6.196249999999978,
+      "blocked": 0,
+      "time": 2.6999999999999944,
+      "creep": true,
+      "finalSpeed": 0.555
+    }
+  },
+  {
+    "seed": 317,
+    "id": "shoal",
+    "b": -2,
+    "control": {
+      "seed": 317,
+      "id": "shoal",
+      "b": -2,
+      "policy": "native",
+      "success": true,
+      "passed": true,
+      "minimum": -1.446250000000077,
+      "brakeGap": 2.487308095612557,
+      "blocked": 0,
+      "time": 2.1499999999999964,
+      "creep": false,
+      "finalSpeed": 0.5774999999999966
+    },
+    "candidate": {
+      "seed": 317,
+      "id": "shoal",
+      "b": -2,
+      "policy": "helper",
+      "success": true,
+      "passed": false,
+      "minimum": 1.577468750000037,
+      "brakeGap": 5.59469614903255,
+      "blocked": 0,
+      "time": 2.874999999999994,
+      "creep": true,
+      "finalSpeed": 0.555
+    }
+  },
+  {
+    "seed": 317,
+    "id": "shoal",
+    "b": 2,
+    "control": {
+      "seed": 317,
+      "id": "shoal",
+      "b": 2,
+      "policy": "native",
+      "success": true,
+      "passed": true,
+      "minimum": -1.4462500000000775,
+      "brakeGap": 2.487308095612556,
+      "blocked": 0,
+      "time": 2.1499999999999964,
+      "creep": false,
+      "finalSpeed": 0.5774999999999966
+    },
+    "candidate": {
+      "seed": 317,
+      "id": "shoal",
+      "b": 2,
+      "policy": "helper",
+      "success": true,
+      "passed": false,
+      "minimum": 1.5774687500000366,
+      "brakeGap": 5.59469614903255,
+      "blocked": 0,
+      "time": 2.874999999999994,
+      "creep": true,
+      "finalSpeed": 0.555
+    }
+  }
+]
+[
+  {
+    "seed": 42,
+    "route": "west",
+    "failed": null,
+    "success": true,
+    "blocked": 0,
+    "time": 7.400000000000038
+  },
+  {
+    "seed": 42,
+    "route": "east",
+    "failed": null,
+    "success": true,
+    "blocked": 0,
+    "time": 7.400000000000038
+  },
+  {
+    "seed": 317,
+    "route": "west",
+    "failed": null,
+    "success": true,
+    "blocked": 0,
+    "time": 7.400000000000038
+  },
+  {
+    "seed": 317,
+    "route": "east",
+    "failed": null,
+    "success": true,
+    "blocked": 0,
+    "time": 7.400000000000038
+  }
+]
+(node:5) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
