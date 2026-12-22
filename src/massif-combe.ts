@@ -21,7 +21,7 @@ function deriveGeometry(f:MassifSite){
   {...at(-2,3),id:'combe-pierre-4',kind:'pierre',max:5,left:5},
   {...at(2,3),id:'combe-fibre-5',kind:'fibre',max:3,left:3}
  ];
- return {center,resources:nodes,decorative:[{...at(0,-3),id:'combe-pin-tordu',radius:.64}],approaches:[at(0,8),at(6,5)],camp:at(0,6)};
+ return Object.freeze({center:Object.freeze(center),resources:Object.freeze(nodes.map(n=>Object.freeze(n))),decorative:Object.freeze([Object.freeze({...at(0,-3),id:'combe-pin-tordu',radius:.64})]),approaches:Object.freeze([Object.freeze(at(0,8)),Object.freeze(at(6,5))]),camp:Object.freeze(at(0,6))});
 }
 export function combeGeometry(f:MassifSite){let g=geomCache.get(f);if(!g){g=deriveGeometry(f);geomCache.set(f,g);}return g;}
 export const combeNodes=(s:MassifSession)=>s.combe?.nodes??[];
@@ -89,7 +89,16 @@ export function advanceCombe(s:MassifSession){
   delete n.regrowAt;
  }
 }
-export function saveCombe(s:MassifSession){return Object.fromEntries(combeNodes(s).filter(n=>n.left!==n.max).map(n=>[n.id,{left:n.left,...(n.regrowAt!==undefined?{regrowAt:n.regrowAt}:{})}]));}
+export function saveCombe(s:MassifSession){
+ const fixed=combeGeometry(massifBaseSite(s)).resources,nodes=combeNodes(s);
+ if(!s.massif?.seen||nodes.length!==fixed.length||fixed.some((f,i)=>{
+  const n=nodes[i],delay=regrowDelay(f);
+  return !n||n.id!==f.id||n.kind!==f.kind||n.x!==f.x||n.z!==f.z||n.max!==f.max||
+   !Number.isInteger(n.left)||n.left<0||n.left>f.max||
+   (n.left===0&&delay?typeof n.regrowAt!=='number'||!Number.isFinite(n.regrowAt)||n.regrowAt<delay||n.regrowAt>s.core.world.t+delay+1e-8:n.regrowAt!==undefined);
+ }))return {invalid:true}; // Keep capability envelope, reject corrupt runtime rather than reconstruct free nodes.
+ return Object.fromEntries(nodes.filter(n=>n.left!==n.max).map(n=>[n.id,{left:n.left,...(n.regrowAt!==undefined?{regrowAt:n.regrowAt}:{})}]));
+}
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 export function readCombe(s:MassifSession,raw:unknown){
  if(!s.massif?.seen||!record(raw))return false;

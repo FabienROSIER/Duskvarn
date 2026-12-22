@@ -134,3 +134,48 @@ test('fer réservé LAB104 combine combe105 sans dupliquer le kit ni la restaura
  const s=fixture(317),m=await api(),beforeKit=s.core.ferrage?.kits;assert.ok(m.enableCombe(s).ok);
  const raw=saveMassifSession(s),r=readMassifSession(raw)!;assert.ok(r);assert.equal(JSON.parse(raw).version,105);assert.equal(r.anchor?.method,'fer');assert.equal(r.core.ferrage?.kits,beforeKit);assert.equal(saveMassifSession(r),raw);
 });
+test('un état ressource runtime incomplet n’est jamais normalisé en stock gratuit lors de l’export',async()=>{
+ const s=fixture(),m=await api();assert.ok(m.enableCombe(s).ok);s.combe!.nodes.pop();
+ const raw=saveMassifSession(s);assert.equal(JSON.parse(raw).version,105);assert.equal(readMassifSession(raw),null);
+});
+import {compareCombe,revisitCombe} from './massif-combe-journey-fixture.ts';
+for(const seed of [42,317])test('vrai choix de ravitaillement '+seed+' : A combe vs meilleur B de sept chemins, mêmes achats/carnet puis vraie revisite',()=>{
+ const r=compareCombe(seed),{a,b,best}=r;
+ assert.deepEqual(a.prepStart,b.prepStart);assert.deepEqual(a.prepStart,best.prepStart);
+ assert.deepEqual(a.acts,[2,2,2,3]);assert.equal(a.common.bag.bois<4,true);assert.equal(a.common.bag.pierre,2);assert.equal(a.common.bag.fibre,0);
+ assert.deepEqual(a.afterHarvest.bag,b.afterHarvest.bag);assert.deepEqual(a.afterHarvest.bag,best.afterHarvest.bag);
+ assert.deepEqual(a.work.end.bag,best.work.end.bag);assert.deepEqual(a.work.end.stock,best.work.end.stock);
+ assert.equal(a.work.end.hp,100);assert.equal(best.work.end.hp,100);assert.equal(a.work.end.stock.lame,true);assert.equal(best.work.end.stock.lame,true);
+ assert.ok(a.work.heatAfter>=a.work.heatBefore&&best.work.heatAfter>=best.work.heatBefore);
+ assert.ok(r.variants.some(v=>v.run));assert.ok(best.work.end.t<=b.work.end.t);
+ assert.equal(a.s.chantier?.phase,'restaure');assert.equal(best.s.chantier?.phase,'restaure');
+ assert.deepEqual(a.s.combe?.nodes.map(n=>n.left),[0,0,0,0]);assert.deepEqual(best.s.combe?.nodes.map(n=>n.left),[6,5,5,3]);
+ const v=revisitCombe(a.s);assert.equal(v.end.hp,100);assert.deepEqual(v.nodes.map(n=>n.left),[3,5,0,0]);
+ const fixtures=Object.entries({quai:a.quai,harvest:a.harvest,work:a.work.raw,best:best.work.raw,out:v.out,regrown:v.regrown,second:v.second});
+ for(const [name,raw] of fixtures){
+  assert.equal(saveMassifSession(readMassifSession(raw)!),raw);
+  const old=readFileSync(new URL('../experiments/massif-combe/fixtures/'+seed+'-'+name+'.json',import.meta.url),'utf8');assert.equal(raw,old,'carnet vrai '+seed+'-'+name);
+ }
+});
+import {mountMassifSled,dismountMassifSled,interactMassifSession} from '../src/massif.ts';
+test('deux lignes de vue et deux approches jouées, pin décoratif sans action même à portée, récolte à pied seulement',async()=>{
+ const s=fixture(),{m,g,f}=await toCombe(s);
+ for(const p of g.approaches){
+  const tree=g.resources[1],a=f.height(p)+1.55,b=f.height(tree)+2.4,L=dist(p,tree),n=Math.ceil(L/.1);
+  for(let i=1;i<n;i++){const t=i/n,q={x:p.x+(tree.x-p.x)*t,z:p.z+(tree.z-p.z)*t};assert.ok(f.height(q)<a+(b-a)*t-.1);}
+  walkMassif(s,p,.04);assert.ok(dist(p,presentationMassif(s)!.player)<.06);
+  walkMassif(s,g.center,.05);
+ }
+ walkMassif(s,{x:g.center.x,z:g.center.z-1.4},.04);assert.ok(dist(g.decorative[0],presentationMassif(s)!.player)<2.65);
+ assert.equal(m.reachCombe(s),undefined);assert.equal(m.combeActionReady(s),false);assert.equal(m.gatherCombe(s).ok,false);
+ walkMassif(s,g.center,.05);const pin=m.combeNodes(s)[0];walkMassif(s,{x:pin.x+1.6,z:pin.z},.04);assert.equal(m.reachCombe(s)?.id,pin.id);
+ assert.ok(mountMassifSled(s,0).ok);const mounted=saveMassifSession(s);assert.equal(m.gatherCombe(s).ok,false);assert.equal(saveMassifSession(s),mounted);assert.ok(dismountMassifSled(s).ok);
+ const boat=fixture();assert.ok(m.enableCombe(boat).ok);assert.ok(interactMassifSession(boat).ok);assert.equal(m.gatherCombe(boat).ok,false);assert.equal(m.combeActionReady(boat),false);
+});
+test('les géométries natives dérivées sont stables, une vue DA ne modifie pas la ressource future',async()=>{
+ const m=await api(),s=fixture(),f=massifBaseSite(s),g=m.combeGeometry(f);
+ assert.throws(()=>{g.resources[0].max=100;});
+ assert.throws(()=>{g.decorative[0].radius=0;});
+ assert.ok(m.enableCombe(s).ok);assert.equal(m.combeNodes(s)[0].max,6);
+ const view=presentationMassif(s)!.combe!;view.resources[0].left=0;assert.equal(m.combeNodes(s)[0].left,6);
+});

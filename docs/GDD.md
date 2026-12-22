@@ -66,3 +66,7 @@ Vite + TS + Three.js, choix physique léger au départ (Rapier seulement si bén
 ## Extension de la campagne · 22/12
 
 La durée de vie désigne le parcours d'une partie avec des activités aux effets persistants, non un long trajet ou un compteur. L'arc de la Cité s'achève localement ; la finale multi-îles reste à concevoir. Le thème [La Dernière Halte](LIGNE-ROUGE-DERNIERE-HALTE.md) vise à relier réellement les travaux des rives, avec plusieurs projets et itinéraires libres. Exiger une vraie fonction matériellement nouvelle, une fin identifiable et une continuation sans perte des camps, progrès ni sauvegarde, plus une partie distincte pour rejouer autrement. [Décisions de recherche](LONGEVITE-22-12.md) : pistes non publiables en l'état.
+
+
+## Combe basse au Massif (laboratoire)
+La [combe et affleurement](../experiments/massif-combe/VERDICT.md) complètent le chantier haut et les pentes sans créer de route imposée. L’explorateur léger récolte des matériaux ordinaires sur vrai terrain, le bâtisseur prévoyant arrive chargé ; chacun garde sa voie. Les ouvrages peuvent empêcher une repousse locale : conséquence spatiale réelle. Deux profils donnent des comparaisons opposées, donc choix facultatif, pas optimisation globale ni preuve de durée.

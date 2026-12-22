@@ -2,6 +2,10 @@
 
 ## 0.1.107 · clarifications Cité (candidat privé, non publié)
 
+**Laboratoire combe des pins et affleurement (non publié, GO ravitaillement local)**
+
+- Deux pins, un gisement et une touffe natifs gérés par vrais stocks/repousse/outil/portée, vrai pin décoratif distinct. Mêmes coûts et objectifs dans deux parcours A/B, meilleur A42, meilleur B317, usages camp/chantier et retour Dent/revisite LAB105 ; aucune obligation ni durée démontrée. [Preuves](experiments/massif-combe/VERDICT.md), DA/UX et retest neutre à intégrer.
+
 **Laboratoire frein d’ancrage du Massif (non publié, GO contrôle créatif)**
 
 - Deux méthodes optionnelles, contact neige réellement calculé, masse relative et freinage progressif, aucun nerf ni collision changée ; vraie réservation/stocks de ferrure et retrait/restitution, deux voyages et réutilisation sur une autre pente, garde LAB104. [Preuves et limites](experiments/massif-frein-ancrage/VERDICT.md). La marche et la pente douce dominent l'objectif isolé ; pas de durée de vie démontrée. DA/UX séparées, pas de publication.

@@ -1,5 +1,7 @@
 # Duskvarn | Feuille de route
 
+Laboratoire Massif : [combe basse des pins](experiments/massif-combe/VERDICT.md) rend le petit ravitaillement local réel, sans nerf des grands stocks importés. Deux profils A/B opposés, camp et vieux chantier réellement utilisés, repousse et revisite. Retest neutre après planche Blender et cumul UX ; aucun nouveau contenu déployé.
+
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
 ## Capacité d’assises en pente (laboratoire)
