@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1010" viewBox="0 0 1440 1010" role="img" aria-labelledby="titre"><title id="titre">Aiguilles : trois gestes de terrain, planche originale</title>
+<defs><style>text{font-family:Georgia,serif;fill:#253d3d}.k{font:12px Arial,sans-serif;letter-spacing:2px;fill:#657c71}.t{font:16px Arial;fill:#364b42}.line{fill:none;stroke:#718476;stroke-width:2}.wood{stroke:#695239;stroke-width:3;stroke-linejoin:round}.rope{fill:none;stroke:#cbb078;stroke-width:9;stroke-linecap:round}</style></defs>
+<rect width="1440" height="1010" fill="#e6e5d7"/><text x="50" y="46" font-size="18" letter-spacing="3">D U S K V A R N</text><text x="50" y="105" font-size="50">Goulet • Trois gestes lisibles</text><text class="k" x="52" y="142">PLANCHE D’INTENTION ORIGINALE / 22.12.26 / AVANT BLENDER / GABARITS .109</text>
+<rect x="44" y="177" width="664" height="408" rx="8" fill="#d2dfd5"/><rect x="731" y="177" width="665" height="408" rx="8" fill="#d2dfd5"/>
+<text x="66" y="215" font-size="28">01 · Levier des Aiguilles</text><text class="k" x="66" y="239">GÂCHETTE VERTICALE / PAS UNE BALISE MARINE</text>
+<path d="M75 484L302 429 669 480V556H75Z" fill="#8f9e89"/><path d="M75 484L302 429 669 480" stroke="#64745f" stroke-width="2" fill="none"/>
+<!-- visible post at native terrain -->
+<path d="M201 472v-181l29-13 30 14v186Z" fill="#796043" stroke="#564534" stroke-width="3"/><path d="M210 297l13-8 12 6v134l-25 10Z" fill="#96754d"/>
+<ellipse cx="227" cy="364" rx="23" ry="16" fill="#a28758" stroke="#62533d" stroke-width="3"/>
+<path d="M230 364l-12-114" stroke="#b48b4e" stroke-width="15" stroke-linecap="round"/><path d="M199 249h36" stroke="#e0b46a" stroke-width="15" stroke-linecap="round"/>
+<path d="M439 467V291l29-12 30 13v181Z" fill="#796043" stroke="#564534" stroke-width="3"/><ellipse cx="465" cy="365" rx="23" ry="16" fill="#a28758" stroke="#62533d" stroke-width="3"/><path d="M465 365l17 101" stroke="#967344" stroke-width="15" stroke-linecap="round"/><path d="M468 466h28" stroke="#d3ab64" stroke-width="14" stroke-linecap="round"/>
+<text class="t" x="164" y="528">Avant action</text><text class="t" x="414" y="528">Tablier abaissé : repli</text>
+<text class="t" x="66" y="558">0,40 ×0,40 m, H visible 1,40 m au dessus terrain.</text>
+<text x="750" y="215" font-size="28">02 · Manivelle ≠ borne passive</text><text class="k" x="750" y="239">GESTE ROTATIF EXISTANT, DEUX REPÈRES DE RIVE NEUTRES</text>
+<ellipse cx="920" cy="483" rx="124" ry="22" fill="#9eaa96"/><path d="M872 470v-134l45-17 44 17v134Z" fill="#775d42" stroke="#514333" stroke-width="3"/><path d="M877 342l40-15 40 15v20l-40-13-40 12Z" fill="#a58655"/>
+<path d="M912 336v-51" stroke="#6b5540" stroke-width="24" stroke-linecap="round"/><path d="M842 279L983 303" stroke="#c59553" stroke-width="14" stroke-linecap="round"/><path d="M980 304v-34" stroke="#d8ae68" stroke-width="15" stroke-linecap="round"/><path d="M848 280v-19" stroke="#745438" stroke-width="9"/>
+<ellipse cx="1226" cy="483" rx="71" ry="17" fill="#9eaa96"/><path d="M1200 475v-155l14-25 16-8 21 32v156Z" fill="#716b50" stroke="#5b5942" stroke-width="3"/><path d="M1200 337l51 1" stroke="#b3a87c" stroke-width="6"/><path d="M1208 317l14-15 20 17" stroke="#c0b696" fill="none" stroke-width="5"/>
+<text class="t" x="804" y="522">Manivelle active</text><text class="t" x="1151" y="522">Borne passive</text><text class="t" x="750" y="558">Même emprise max .50 m, H .89 m au sol ; pas de collider.</text>
+<rect x="44" y="605" width="664" height="321" rx="8" fill="#f1eee0"/><rect x="731" y="605" width="665" height="321" rx="8" fill="#f1eee0"/>
+<text x="66" y="645" font-size="28">03 · Cordage de Veillemer</text><text class="k" x="66" y="669">ACTION AMARRER EXISTANTE / PAS DE RESSOURCE À RAMASSER</text>
+<path d="M134 775l244-50 178 56-242 55Z" fill="#816744" stroke="#5e4d35" stroke-width="3"/><path d="M314 836l242-55v13l-242 55Z" fill="#604c35"/>
+<path class="rope" d="M309 810C213 823 175 782 262 761s176 0 178 18c3 17-44 37-99 34s-105-16-90-34 90-29 135-13c41 15-3 32-64 28s-50-18 5-18"/>
+<path class="rope" d="M389 785q66 4 85-36 11-27 31-15 16 15-5 30"/>
+<path d="M270 757l11-6 14 29-9 5Z" fill="#7b6848"/>
+<text class="t" x="66" y="887">Rouleau crème .55 × .45 m, hauteur ≤.26 m, ancré au sol/top existant.</text><text class="t" x="66" y="910">Disparaît quand le choix a réellement été fait.</text>
+<text x="750" y="645" font-size="28">04 · Audit et réemploi</text><text class="k" x="750" y="669">NE PAS DUPLIQUER CE QUI EST DÉJÀ BLENDER</text>
+<path d="M770 702h80v28h-80Z" fill="#d5aa62"/><path d="M810 730v47" stroke="#72583c" stroke-width="7"/><path d="M883 774l18-43m-18 43-20-43m20 43v-58" stroke="#638989" stroke-width="8"/><path d="M961 719l20 22-20 23-20-23Z" fill="#baa064"/><text class="t" x="1008" y="735">Fanaux / fourche / losange</text><text class="t" x="1008" y="758">Rivage.blend existant.</text>
+<rect x="766" y="809" width="281" height="55" fill="#af895d" stroke="#72583c" stroke-width="2"/><path d="M780 809v55m17-55v55m17-55v55m17-55v55m17-55v55m17-55v55m17-55v55m17-55v55m17-55v55m17-55v55m17-55v55m17-55v55m17-55v55m17-55v55m17-55v55" stroke="#86683e" stroke-width="1"/><text class="t" x="1071" y="824">Tablier Aiguilles</text><text class="t" x="1071" y="850">17 ×2,8 m : réemploi</text><text class="t" x="750" y="904">Aucun phare manquant revendiqué. Garde signalétique native.</text>
+<text class="k" x="50" y="971">DESSINS ORIGINAUX PROSPECTIFS / BOIS, BRONZE PATINÉ ET CORDE / PAS D’ASSET TIERS, AUCUN SERVICE PAYANT.</text>
+<text class="k" x="50" y="992">AUCUN NOUVEAU GESTE, COÛT, INDICE, COLLIDER OU RÈGLE DE JEU.</text></svg>

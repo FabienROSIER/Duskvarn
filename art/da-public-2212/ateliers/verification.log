@@ -1,0 +1,6 @@
+WorkbenchII 1932 tris ((-1.0530661344528198, -0.1179492175579071, -0.5002858638763428), (1.1419999599456787, 1.3209999799728394, 0.5067784190177917))
+Caillebotis 456 tris ((-0.7490000128746033, -0.15000000596046448, -0.7335000038146973), (0.7490000128746033, 0.11239999532699585, 0.7335000038146973))
+I préservé exactement (géométrie orientée/UV) : 1620 triangles; ajouts 312
+Caillebotis : 8 lames planes, dessous -.15; aucun vertex hors carré thermal ±.75; dessus ≤.1125; pas collider
+TOTAL 2388 tris, 1 matériau et 1 JPEG d’origine, bytes 224024 SHA256 68adc7da43c2aac0cc16fb097237d7770719d3abbb81f28f8a12aa66c45e7738
+Workbench I SHA256 4cd91eccd92d57038b339cb6c80e45c6a8db0630aef07740df8317f2d5c8a07b
