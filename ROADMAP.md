@@ -4,6 +4,8 @@
 
 ## Après la mise en ligne 0.1.106
 
+La [recette parallèle](docs/QA-CI-PARALLELE.md) est en préparation pour la 0.1.108 ; le pilote isolé a conservé les 442 parcours et réduit un passage de recette à environ 34 min. Les [résultats et contrats des travaux de longévité](docs/RECUPERATION-LONGEVITE-22-12.md) ont été sauvegardés séparément après indisponibilité du volume cloud : ils ne décrivent pas du contenu actuellement déployé. Reconstituer et qualifier chaque tranche, puis éprouver ses gestes avec des joueurs.
+
 La 0.1.106 est publiée le 22/12 (`7e1c24de`, 576/576 moteur, 442/442 Chromium, 58/58 fichiers publics attestés) : arpentage, Fours, sabots et correctifs de navigation/ressources. Développement Dent Blanche et terrasses suspendues en laboratoire séparé : le moteur de terrain et les primitives d’appuis sont étudiés, aucun de ces prototypes n’est intégré à la 0.1.106 ni au candidat 0.1.107.
 
 La [liste d’exécution](TODOLIST.md) regroupe les retours du test Android et distingue les travaux intégrés, ceux à vérifier et ceux restant à faire. La 0.1.105 a été mise en ligne le 22/12 (SHA `c65e1060`, 492 tests moteur, 391 tests navigateur, 56 fichiers publics attestés et 26 parcours sur ces fichiers). Les nouvelles évolutions reprennent en branche, sans modifier la version publique avant une nouvelle validation complète. Deux formes de durée de vie à éprouver séparément :
