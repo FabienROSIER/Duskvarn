@@ -2,6 +2,10 @@
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
+## Pré-audit longévité du Massif
+
+Le transport d’une pièce entière par traîneau puis canot pour poser une rampe sur Dent est écarté à ce stade. Pré-audit : un vrai service (mouillage naturel NE, accès refuge plus court et chaleur préservée) est réalisable sans pièce, avec le noyau naval actuel ; ne pas en faire un verrou. [Comparaisons, contre-exemple et limites](experiments/massif-piece-entiere/VERDICT.md). Étudier le mouillage libre séparément, améliorer lisibilité pente/obstacles et chercher un ouvrage qui change réellement le monde. Aucun nouveau contenu ni publication.
+
 ## Après la mise en ligne 0.1.106
 
 La 0.1.106 est publiée le 22/12 (`7e1c24de`, 576/576 moteur, 442/442 Chromium, 58/58 fichiers publics attestés) : arpentage, Fours, sabots et correctifs de navigation/ressources. Développement Dent Blanche et terrasses suspendues en laboratoire séparé : le moteur de terrain et les primitives d’appuis sont étudiés, aucun de ces prototypes n’est intégré à la 0.1.106 ni au candidat 0.1.107.

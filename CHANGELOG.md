@@ -2,6 +2,10 @@
 
 ## 0.1.107 · clarifications Cité (candidat privé, non publié)
 
+**Pré-audit longévité Massif (laboratoire indépendant, NO-GO)**
+
+- La pièce entière transportée au traîneau pour construire un mouillage Dent est écartée : le même service maritime est possible sans cette pièce sur une cale naturelle. Deux graines, preuves et comparaison [dans le verdict](experiments/massif-piece-entiere/VERDICT.md). Aucun contenu ajouté ni mise en ligne.
+
 - Avant déliaison, un appui visible mais inactif explique que le caisson est encore lié au treuil. Agir reste grisé ; aucune portée, action, ressource ou condition de progression ne change.
 - Après déliaison, l'aide situe le muret bas au bout du même quai que l'anneau, sans révéler le choix. Un nouvel essai neutre en 844×390 émulé, même carnet B233 que l'échec précédent, réussit les deux appuis et construit puis sème après fixation.
 - La confirmation définitive conserve ses conséquences ; le titre et la notification distinguent désormais « Ouvrage de la Cité achevé » de la fin de partie. Le jeu reste libre, la véritable ligne rouge multi-îles reste à concevoir.

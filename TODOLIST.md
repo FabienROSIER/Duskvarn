@@ -2,6 +2,10 @@
 
 Base publique vérifiée : 0.1.106 (`7e1c24de`, 22/12 ; 576 tests moteur, 442 parcours Chromium en production et 58 fichiers publics attestés). La 0.1.105 (`c65e1060`) a précédé ce lot. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
+## Pré-audit longévité Massif (laboratoire)
+- [x] Contre-exemple de pièce entière : NO-GO rampe comme verrou; terrain, navigation native, trajet refuge et retour sans panneau vérifiés sous carte contrefactuelle, matériaux et coût de montée comparés, [preuves](experiments/massif-piece-entiere/VERDICT.md).
+- [ ] Étudier séparément mouillage NE naturel non verrouillé, repères/pente et alerte selon distance réelle d’arrêt; trouver transformation réellement utile du monde après test neutre B. Ne pas implémenter transport fictif ni nouveau besoin.
+
 ## Intégré, tests ciblés
 - [ ] Après intégration, vérifier sur téléphone physique le faîte visible du belvédère (deux graines au format tactile Chromium 320×480 dans le lot privé).
 - [ ] Dès intégration, vérifier sur téléphone physique la bifurcation et les deux appuis de la halle ; ne pas ajouter de guidage permanent ni de découverte forcée dans le carnet.
