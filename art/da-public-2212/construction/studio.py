@@ -28,4 +28,4 @@ for o in objects:bpy.data.objects.remove(o,do_unlink=True)
 for x,angle in [(-1.7,0),(1.7,math.pi/2)]:
  place('DoorPosts',(x,0,0));place('DoorLeaf',(x-1.11,-.03,0),angle)
 cam((4,-9,5),(0,.3,.85),7.4,1000,650);render('construction-porte.jpg')
-cam((0,0,9),(0,.35,0),7,1000,500);render('construction-porte-dessus.jpg')
+cam((0,.55,9),(0,.55,0),7.6,1000,550);render('construction-porte-dessus.jpg')
