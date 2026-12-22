@@ -7,9 +7,9 @@
     "sha256": "c85bf7e2641e76b8eba32401c99aa78dd134c0fc802c005e986aa8eaad3ef747"
   },
   "after": {
-    "count": 458,
+    "count": 460,
     "files": 163,
-    "sha256": "20421e03d9aeffcd95eb87347251eddaacce4b963866f651c67f5c654ecaf60a"
+    "sha256": "423db01850f86f4792c5f1ab7eb30965319c2bf078e3d12fd045046730c6d8c6"
   },
   "missing": [],
   "duplicates": [],
@@ -51,6 +51,15 @@
       1
     ],
     [
+      "cite-assets-browser.spec.ts",
+      [
+        "cite-assets-browser.spec.ts",
+        "GLB suspendu sans rejet",
+        "délai borné, nouvelle requête malgré le transport suspendu, réponse tardive sans changer le carnet"
+      ],
+      1
+    ],
+    [
       "lisiere-blender-browser.spec.ts",
       [
         "lisiere-blender-browser.spec.ts",
@@ -83,6 +92,15 @@
         "lisiere-blender-browser.spec.ts",
         "Pince à l’impact confirmé",
         "morph Pince seulement au vrai impact, revient à zéro et ne rejoue pas au rechargement"
+      ],
+      1
+    ],
+    [
+      "lisiere-blender-browser.spec.ts",
+      [
+        "lisiere-blender-browser.spec.ts",
+        "Transport Lisière suspendu sans rejet",
+        "délai borné, garde de proximité pendant requête suspendue, retry distinct et réponse tardive sans pince"
       ],
       1
     ]

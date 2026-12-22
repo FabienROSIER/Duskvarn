@@ -9,12 +9,12 @@ import {makeGouletOuvrages} from './goulet-ouvrages-visual.ts';
 import {clochesVents,clochesDrift} from './cloches.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {makeCiteScene} from './cite-scene.ts';
-import {createCiteAssetSlot} from './cite-asset-slot.ts';
+import {createCiteAssetSlot,citeRetryUrl} from './cite-asset-slot.ts';
 import {createCarreletScene} from './carrelet-scene';
 import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action.ts';
 import {sampleFendSelPose,fendVisualMaySwap} from './fend-sel-pose.ts';
 import * as T from 'three';
-import {makeLisiereBlender,lisiereDeadline} from './lisiere-blender.ts';
+import {makeLisiereBlender,lisiereDeadline,lisiereRetryUrl} from './lisiere-blender.ts';
 import {createLisierePose,lisiereReedHeight} from './lisiere-display.ts';
 import {makePatelleBlender} from './patelle-blender.ts';
 import type {MotionPose} from './presentation.ts';
@@ -983,7 +983,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let shoalDetail:'silhouette'|'visite'|null=null;
   let citeScene:ReturnType<typeof makeCiteScene>|undefined;
   canvas.dataset.citeOuvrage='attente';
-  const citeAsset=createCiteAssetSlot(async()=>{const {makeCiteBlender}=await import('./cite-blender.ts');return makeCiteBlender(new URL('./assets/cite-ouvrage.glb',import.meta.url).href);},status=>{canvas.dataset.citeOuvrage=status==='blender'?'chargement':status;});
+  const citeAsset=createCiteAssetSlot(async attempt=>{const {makeCiteBlender}=await import('./cite-blender.ts');return makeCiteBlender(citeRetryUrl(new URL('./assets/cite-ouvrage.glb',import.meta.url).href,attempt));},status=>{canvas.dataset.citeOuvrage=status==='blender'?'chargement':status;});
   let gouletOuvrages:ReturnType<typeof makeGouletOuvrages>|undefined;
   let groundState:State|undefined;
   let cableRig:ReturnType<typeof makeCableRig>|undefined;
@@ -2038,7 +2038,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const creteRockMat=new T.MeshStandardMaterial({color:0x9a9682,roughness:.92});
   let relicMesh:T.Mesh|undefined,relicPlanted=false;
   let lisiere:Awaited<ReturnType<typeof makeLisiereBlender>>|undefined;
-  let lisiereLoading=false,lisiereAttempted=false;
+  let lisiereLoading=false,lisiereAttempted=false,lisiereAttempts=0;
   const lisierePose=createLisierePose();
   const lisiereMark=(name:'lisiereVisible'|'lisiereAlerte'|'lisierePince',value:string)=>{
     if(canvas.dataset[name]!==value)canvas.dataset[name]=value;
@@ -2046,7 +2046,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function preloadLisiere(retry=false){
     if(dead||lisiere||lisiereLoading||(lisiereAttempted&&!retry))return;
     lisiereAttempted=lisiereLoading=true;canvas.dataset.lisiere='chargement';
-    void lisiereDeadline(()=>makeLisiereBlender(new URL('./assets/bete-lisiere.glb',import.meta.url).href)).then(asset=>{
+    const attempt=++lisiereAttempts;
+    void lisiereDeadline(()=>makeLisiereBlender(lisiereRetryUrl(new URL('./assets/bete-lisiere.glb',import.meta.url).href,attempt))).then(asset=>{
       if(dead){asset.dispose();return;}
       asset.scene.visible=false;stage.add(asset.scene);lisiere=asset;
       canvas.dataset.lisiere='blender';

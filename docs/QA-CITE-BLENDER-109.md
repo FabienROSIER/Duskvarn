@@ -21,3 +21,5 @@ Base exacte .108 fusionnée, validation de production en cours `182b8f917632fa89
 - Recette finale ciblée OK, **promotion .109 toujours en attente** de la décision intégration/CI, pas de fusion ni publication ici.
 
 En cumul .109, les quatre recettes Cité sont intégrées à `tests/cite-assets-browser.spec.ts` (config dédié conservé). Ce lot est sur la .108 fusionnée dont la publication est encore en validation : la seule Pages vérifiée au départ du cumul est .107.
+
+Après revue cumulative .109 : délai de charge borné 12s, retry à URL distincte malgré déduplication Three, ancienne réponse tardive disposée. Témoins natif RED→GREEN et réel transport suspendu 320×480 verts sur cumul, voir `QA-DA-CUMUL-109.md`.

@@ -119,3 +119,20 @@ test('en petit format le réessai est proposé directement en haut de la pause d
   assert.match(html,/id="lisiere-model-warning"[^\n]*\n[^\n]*id="retry-lisiere"[^\n]*\n[^\n]*id="save-conflict"/);
   assert.match(source('src/main.ts'),/\$\('retry-lisiere'\)\.onclick=\(\)=>scene\.retryModels\(\)/);
 });
+test('FileLoader Three : après timeout le même URL reste dédupliqué, le retry distinct aboutit et la réponse tardive est libérée',async()=>{
+ const {FileLoader}=await import('three');const mod=await import('../src/lisiere-blender.ts');
+ const g=globalThis as any,previousFetch=g.fetch,previousProgress=g.ProgressEvent;const url='https://example.test/lisiere-hang.glb';let complete!:(r:Response)=>void,oldDisposed=0,freshDisposed=0;const transports:string[]=[];const pending=new Promise<Response>(resolve=>{complete=resolve;});
+ g.ProgressEvent??=class extends Event{constructor(type:string,init?:object){super(type);Object.assign(this,init);}};
+ g.fetch=(request:Request)=>{transports.push(request.url);return request.url===url?pending:Promise.resolve(new Response('fresh'));};
+ let same:Promise<unknown>|undefined;
+ try{
+  const stale=mod.lisiereDeadline(async()=>{await new FileLoader().loadAsync(url);return {dispose(){oldDisposed++;}};},5);
+  await assert.rejects(stale,/Délai/);
+  same=new FileLoader().loadAsync(url);assert.deepEqual(transports,[url],'Three joins an already pending URL');
+  const retryUrl=(mod as any).lisiereRetryUrl?.(url,2)??url;
+  const fresh=await mod.lisiereDeadline(async()=>{assert.equal(await new FileLoader().loadAsync(retryUrl),'fresh');return {dispose(){freshDisposed++;}};},50);
+  assert.deepEqual(transports,[url,url+'?retry=2']);assert.equal(oldDisposed,0);
+  complete(new Response('old'));assert.equal(await same,'old');await Promise.resolve();await Promise.resolve();assert.equal(oldDisposed,1);
+  fresh.dispose();assert.equal(freshDisposed,1);
+ }finally{complete(new Response('old'));if(same)await same.catch(()=>{});g.fetch=previousFetch;if(previousProgress===undefined)delete g.ProgressEvent;else g.ProgressEvent=previousProgress;}
+});

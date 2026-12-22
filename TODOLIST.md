@@ -122,6 +122,7 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 
 ## Candidat DA 0.1.109 · Cité + Lisière
 - [x] Planches originales avant création, .blend/GLB/atlas et preuves studio ; cinq objets/modèle réel, moteur et choix existants inchangés. Cité 6/6, Lisière 5/5 ciblés, revue DA des captures émulées. Modèles Cité montés avant statut prêt, retry lisible ; garde locale Lisière empêche danger invisible, reprise volontaire.
-- [x] Intégrer les 4 nouvelles recettes Cité et les 4 nouvelles Lisière dans la recette globale sans supprimer les 450 parcours historiques ; conserver aussi le témoin natif d'impact Pince et les tests existants renforcés.
-- [ ] Relecture indépendante du cumul, CI globale sur artefact unique, publication uniquement après GO et attestation des fichiers réellement déployés sur Pages. Pas de téléphone physique testé.
+- [x] Intégrer les 4 nouvelles recettes Cité et les 4 nouvelles Lisière, plus deux nouveaux témoins transport suspendu, dans la recette globale 460 sans supprimer les 450 parcours historiques ; conserver aussi le témoin natif d'impact Pince et les tests existants renforcés.
+- [x] Relecture indépendante : GO CI ; caveat transport suspendu corrigé Cité/Lisière, 604 natifs, deux vrais parcours cumulatifs hang/retry verts.
+- [ ] CI globale sur artefact unique, publication uniquement après GO et attestation des fichiers réellement déployés sur Pages. Pas de téléphone physique testé.
 - [ ] Autres objets procéduraux de Cité/Goulet/Cloches et provenance incomplète de certaines familles Blender : poursuivre planches originales et modèles par lots, sans promettre jeu entièrement Blender. Voir [inventaire DA](art/da-public-2212/INVENTAIRE-PUBLIC-108.md).

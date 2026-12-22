@@ -121,3 +121,21 @@ test.describe('Pince à l’impact confirmé',()=>{
     await expect(canvas).toHaveAttribute('data-lisiere-pince','0');
   });
 });
+
+test.describe('Transport Lisière suspendu sans rejet',()=>{
+ test.use({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ test('délai borné, garde de proximité pendant requête suspendue, retry distinct et réponse tardive sans pince',async({page},info)=>{
+  const raw=serialize(near(42,1.3));await setSaves(page,raw);await clock(page);
+  let parked:import('@playwright/test').Route|undefined;const retries:string[]=[],errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route(/\/assets\/bete-lisiere-[^?]+\.glb(?:\?.*)?$/,async route=>{const url=new URL(route.request().url());if(!url.searchParams.has('retry')){parked=route;return;}retries.push(url.href);await route.continue();});
+  await page.goto('/');const canvas=scene(page);await expect.poll(()=>!!parked).toBe(true);await expect(canvas).toHaveAttribute('data-lisiere','chargement');
+  await page.locator('#continue').tap();await page.clock.runFor(150);await expect(page.locator('#pause-panel')).toBeVisible();await expect(page.locator('#resume')).toBeDisabled();
+  const before=await page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);await page.clock.fastForward(12500);await page.clock.runFor(150);
+  await expect(canvas).toHaveAttribute('data-lisiere','indisponible');await expect(page.locator('#retry-lisiere')).toBeInViewport();expect(await page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key)).toEqual(before);
+  await page.locator('#retry-lisiere').tap();await expect(canvas).toHaveAttribute('data-lisiere','blender',{timeout:20000});await page.clock.runFor(120);
+  expect(retries).toHaveLength(1);expect(new URL(retries[0]).searchParams.get('retry')).toBe('2');await expect(page.locator('#pause-panel')).toBeVisible();await expect(page.locator('#resume')).toBeEnabled();await expect(canvas).toHaveAttribute('data-lisiere-pince','0');
+  const original=parked!.request().url(),responded=page.waitForResponse(r=>r.url()===original);await parked!.continue();await responded;await page.clock.runFor(150);
+  await expect(canvas).toHaveAttribute('data-lisiere','blender');await expect(canvas).toHaveAttribute('data-lisiere-pince','0');expect(errors).toEqual([]);expect(await page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key)).toEqual(before);
+  await page.locator('#resume').tap();await page.clock.runFor(150);await expect(page.locator('#pause-panel')).toBeHidden();await expect(canvas).toHaveAttribute('data-lisiere-visible','true');await expect(canvas).toHaveAttribute('data-lisiere-pince','0');await page.screenshot({path:info.outputPath('lisiere-retry-pendant-panne.png')});
+ });
+});

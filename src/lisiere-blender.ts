@@ -48,6 +48,9 @@ export async function makeLisiereBlender(url:string){
   },dispose(){if(!disposed){disposed=true;scene.removeFromParent();releaseStaticModel(scene);}}};
 }
 
+/** Three FileLoader shares pending requests by URL: a retry must be a new transport. */
+export function lisiereRetryUrl(source:string,attempt:number){if(attempt<=1)return source;const url=new URL(source);url.searchParams.set('retry',String(attempt));return url.href;}
+
 /** Ne jamais laisser une requête bloquée interdire un nouveau chargement.
  * Un ancien chargement qui termine plus tard ne peut ni monter un modèle ni fuir ses ressources.
  */
