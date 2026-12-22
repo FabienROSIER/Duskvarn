@@ -54,3 +54,7 @@ Vite + TS + Three.js, choix physique léger au départ (Rapier seulement si bén
 - https://store.steampowered.com/app/1621690/Core_Keeper/ : exploration/récolte extensible, compétences et titans ; https://store.steampowered.com/news/posts/?appids=1621690&enddate=1773655120&feed=steam_community_announcements : association production et exploration ; leurs chiffres ne disent rien de notre jeu.
 - https://store.steampowered.com/app/780310/The_Riftbreaker/ : construction réunit les autres systèmes autour de la station ; industries déclenchent tension, à adapter sans vagues nocturnes systématiques.
 - https://steamcommunity.com/id/ullaakut/recommended/892970/ : témoignage isolé, intérêt des ruines qui enseignent la construction, frustration de répéter plusieurs fois le transport du métal. À prendre comme hypothèse QA, non mesure.
+
+## Extension de la campagne · 22/12
+
+La durée de vie désigne le parcours d'une partie avec des activités aux effets persistants, non un long trajet ou un compteur. L'arc de la Cité s'achève localement ; la finale multi-îles reste à concevoir. Le thème [La Dernière Halte](LIGNE-ROUGE-DERNIERE-HALTE.md) vise à relier réellement les travaux des rives, avec plusieurs projets et itinéraires libres. Exiger une vraie fonction matériellement nouvelle, une fin identifiable et une continuation sans perte des camps, progrès ni sauvegarde, plus une partie distincte pour rejouer autrement. [Décisions de recherche](LONGEVITE-22-12.md) : pistes non publiables en l'état.

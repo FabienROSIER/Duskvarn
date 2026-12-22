@@ -13,13 +13,13 @@ for(const seed of [42,233])test('Halle '+seed+' : l’anneau est localisé par r
  for(const p of [{x:34,z:site.halle.z},{x:39.6,z:site.halle.z},{x:41,z:5.8*site.sign}]){
   to(p,.15);assert.equal(jeu.footInteraction(s).kind,'none');
   const raw=jeu.serialize(s);const hint=jeu.aideOuvrageGoulet(s);
-  assert.deepEqual(hint,{hint:'Anneau près du treuil, muret plus loin.'});
+  assert.deepEqual(hint,{hint:'Anneau près du treuil, muret bas au bout du même quai.'});
   assert.equal(jeu.serialize(s),raw);
  }
  to(site.appuis.terrasses);assert.match(jeu.aideOuvrageGoulet(s)!.hint,/Muret/);
  assert.equal(agir(s).ok,true);assert.equal(s.chantierCite?.appui,'terrasses');
  to({x:39.6,z:site.halle.z},.15);
- assert.deepEqual(jeu.aideOuvrageGoulet(s),{hint:'Anneau près du treuil, muret plus loin.'});
+ assert.deepEqual(jeu.aideOuvrageGoulet(s),{hint:'Anneau près du treuil, muret bas au bout du même quai.'});
  to(site.appuis.ponton);assert.match(jeu.aideOuvrageGoulet(s)!.hint,/Anneau/);
  assert.equal(agir(s).ok,true);assert.equal(s.chantierCite?.appui,'ponton');
  assert.equal(s.cite,undefined);assert.deepEqual(s.bag,bag);
@@ -42,4 +42,27 @@ test('Le vrai anneau ouvre une silhouette ronde lisible en portrait, au même so
   assert.ok((right.x-left.x)*w/2>=15);assert.ok((top.y-bottom.y)*h/2>=10.8);
   assert.ok((ring.geometry.index?.count??ring.geometry.attributes.position!.count)/3<=240);
  }
+});
+
+for(const seed of [42,233])test('Halle '+seed+' : appui visible mais caisson lié, aide locale sans ouvrir de geste ni altérer le carnet',()=>{
+ const {s,to,site}=auxOuvrages(seed,'halle');
+ const expected='Caisson encore lié · délie-le au treuil.';
+ for(const appui of [site.appuis.ponton,site.appuis.terrasses]){
+  to(appui,.15);const raw=jeu.serialize(s);const foot=jeu.footInteraction(s);
+  assert.equal(foot.kind,'none');assert.equal(jeu.footActionReady(s,foot),false);
+  assert.deepEqual(jeu.aideOuvrageGoulet(s,foot),{hint:expected});
+  assert.deepEqual(agir(s),{ok:false,why:expected});
+  assert.equal(jeu.serialize(s),raw);assert.equal(s.chantierCite,undefined);
+ }
+ to({x:41,z:5.8*site.sign});
+ assert.equal(jeu.aideOuvrageGoulet(s),null);
+ assert.match(agir(s).why,/Approche une branche/);
+ to(site.halle);const foot=jeu.footInteraction(s);
+ assert.ok(jeu.footActionReady(s,foot));assert.equal(jeu.aideOuvrageGoulet(s)?.actionName,'Délier le caisson');
+ assert.ok(agir(s).ok);
+ to(site.appuis.ponton);assert.equal(jeu.aideOuvrageGoulet(s)?.actionName,'Essayer le ponton');
+ assert.ok(agir(s).ok);
+ assert.equal(jeu.act(s),'fixer-caisson');assert.ok(jeu.fixerCaisson(s,'ponton').ok);
+ assert.equal(jeu.aideOuvrageGoulet(s),null);
+ assert.doesNotMatch(agir(s).why,/Caisson encore lié/);
 });
