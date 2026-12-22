@@ -5,26 +5,26 @@ import {futureCarnet,restore,type State} from './world.ts';
 
 export const ids=['1','2','3'];
 export const saveKey=(id:string)=>'duskvarn-v1-'+id;
-type CarnetCapability='forge'|'craie'|'dent'|'cloches'|'massif'|'traineau';
+type CarnetCapability='forge'|'craie'|'dent'|'cloches'|'massif'|'traineau'|'chantier';
 export type CarnetConflictCandidate={source:'primary'|'backup';raw:string;label:string;capabilities:CarnetCapability[]};
 export const newerCarnetMessage='Rouvre ce carnet avec une version plus récente du jeu.';
 export function readVisit(raw:string,withDent=false){return withDent?readClochesSession(raw):readPlayableClochesSession(raw);}
-export function readAdventure(raw:string,withDent=false,withMassif=false,withCamp=false,withAssises=false):MassifSession|null{if(withDent&&withMassif){const s=readMassifSession(raw);return s?.camp&&!withCamp||s?.assises&&!withAssises?null:s;}const core=readVisit(raw,withDent);return core?massifSession(core):null;}
-export function readCarnet(id:string,withCloches=false,withDent=false,withMassif=false,withCamp=false,withAssises=false){
+export function readAdventure(raw:string,withDent=false,withMassif=false,withCamp=false,withAssises=false,withChantier=false):MassifSession|null{if(withDent&&withMassif){const s=readMassifSession(raw);return s?.camp&&!withCamp||s?.assises&&!withAssises||s?.chantier&&!withChantier?null:s;}const core=readVisit(raw,withDent);return core?massifSession(core):null;}
+export function readCarnet(id:string,withCloches=false,withDent=false,withMassif=false,withCamp=false,withAssises=false,withChantier=false){
   const bytes=slotBytes(localStorage,saveKey(id));
   const {raw,backup}=bytes;
-  const reader=(value:string)=>readAdventure(value,withDent,withMassif,withCamp,withAssises);
+  const reader=(value:string)=>readAdventure(value,withDent,withMassif,withCamp,withAssises,withChantier);
   const qualified=(value:string|null)=>withCloches&&value?reader(value):null;
   const current=qualified(raw),secondary=qualified(backup);
   const future=(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
   const capabilitiesOf=(s:MassifSession|null):CarnetCapability[]=>[
-    ...(s?.core.ferrage?['forge' as const]:[]),...(s?.core.arpentage?['craie' as const]:[]),...(s?.core.dentEngaged?['dent' as const]:[]),...(s?.massif?['massif' as const]:[]),...(s?.sled?['traineau' as const]:[])];
+    ...(s?.core.ferrage?['forge' as const]:[]),...(s?.core.arpentage?['craie' as const]:[]),...(s?.core.dentEngaged?['dent' as const]:[]),...(s?.massif?['massif' as const]:[]),...(s?.sled?['traineau' as const]:[]),...(s?.chantier?['chantier' as const]:[])];
   const ordering=(s:MassifSession|null)=>[...capabilitiesOf(s),...(s?.core.dentSeen?['dent-seen' as const]:[]),...(s?.massif?.seen?['massif-seen' as const]:[]),...(s&&(s.core.seen||s.core.excursion&&s.core.excursion.kind!=='dent')?['cloches' as const]:[])];
   const onlyPrimary=ordering(current).filter(c=>!ordering(secondary).includes(c)),onlyBackup=ordering(secondary).filter(c=>!ordering(current).includes(c));
   const profileConflict=!!current?.massif&&!!secondary?.massif&&current.massif.profile!==secondary.massif.profile;
   const divergent=!!current&&!!secondary&&(profileConflict||onlyPrimary.length>0&&onlyBackup.length>0);
   const visible=(s:MassifSession|null):CarnetCapability[]=>capabilitiesOf(s).length?capabilitiesOf(s):ordering(s).filter((c):c is CarnetCapability=>c!=='dent-seen'&&c!=='massif-seen');
-  const label=(s:MassifSession|null)=>s?.massif?'Massif · '+s.massif.profile:s?.sled?'Traîneau':s?.core.ferrage?'ferrage':s?.core.arpentage?'craie':s?.core.dentEngaged?(s.core.dentSeen?'Dent Blanche':'Passe du nord'):'Cloches';
+  const label=(s:MassifSession|null)=>s?.massif?'Massif · '+s.massif.profile+(s.chantier?' · chantier':''):s?.sled?'Traîneau':s?.core.ferrage?'ferrage':s?.core.arpentage?'craie':s?.core.dentEngaged?(s.core.dentSeen?'Dent Blanche':'Passe du nord'):'Cloches';
   const candidates: CarnetConflictCandidate[]=divergent&&raw!==null&&backup!==null?[
     {source:'primary',raw,label:'Version principale · '+label(current),capabilities:visible(current)},
     {source:'backup',raw:backup,label:'Copie de secours · '+label(secondary),capabilities:visible(secondary)},
@@ -54,7 +54,7 @@ export function download(raw:string,name:string){
 export type CarnetImport={id:string}|{error:string};
 export function setupCarnets(
   resume:(id:string,s:State)=>void,removed:(id:string)=>void,
-  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,withDent:()=>boolean=()=>false,withMassif:()=>boolean=()=>false,withCamp:()=>boolean=()=>false,withAssises:()=>boolean=()=>false
+  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,withDent:()=>boolean=()=>false,withMassif:()=>boolean=()=>false,withCamp:()=>boolean=()=>false,withAssises:()=>boolean=()=>false,withChantier:()=>boolean=()=>false
 ){
   const dialog=document.querySelector<HTMLDialogElement>('#carnets')!;
   const list=document.getElementById('carnet-list')!;
@@ -72,7 +72,7 @@ export function setupCarnets(
   }
   function render(text:string,full=false){
     list.replaceChildren();
-    const entries=ids.map(id=>({id,...readCarnet(id,withCloches,withDent(),withMassif(),withCamp(),withAssises())}));
+    const entries=ids.map(id=>({id,...readCarnet(id,withCloches,withDent(),withMassif(),withCamp(),withAssises(),withChantier())}));
     const hasFree=entries.some(e=>e.bytes.raw===null&&e.bytes.backup===null);
     message.textContent=full&&entries.some(e=>e.divergent)?'Aucun carnet libre. Exporte les versions à préserver ; aucun carnet divergent ne sera écrasé.':
       full&&entries.some(e=>e.future)?'Aucun carnet libre. Les carnets plus récents restent intacts.':text;
@@ -132,7 +132,7 @@ export function setupCarnets(
       const actions=document.createElement('div');
       row.append(actions);
       if(state)actions.append(button('Reprendre',()=>{
-        const latest=readCarnet(id,withCloches,withDent(),withMassif(),withCamp(),withAssises()).state;
+        const latest=readCarnet(id,withCloches,withDent(),withMassif(),withCamp(),withAssises(),withChantier()).state;
         if(!latest){render('Ce carnet a changé.');return;}
         dialog.close();
         resume(id,latest);
