@@ -1,0 +1,37 @@
+{
+  "gestureClockMs": 0,
+  "op": "initial-verify",
+  "tree": "62f747cd3994d56a64002d15a3631907741f5032",
+  "seed": "42",
+  "arm": "A",
+  "viewport": {
+    "width": 320,
+    "height": 480
+  },
+  "touch": true,
+  "fixtureSha256": "68ba3e95bf8ef8d626dce7a0244a8f7cb5f6923dbfd4bd08b5225c1c8b821394",
+  "initialNativeSha256": "68ba3e95bf8ef8d626dce7a0244a8f7cb5f6923dbfd4bd08b5225c1c8b821394",
+  "knownDestination": "shoal",
+  "initialGap": 8.446690530782506,
+  "speed": 5.55,
+  "initialHUD": {
+    "hint": "Mouillage du Goulet · 8 m ",
+    "kind": null,
+    "speedText": "Chenal · Embruns faibles · 5.5 m/s"
+  },
+  "final": {
+    "duskvarn-v1-1": "68ba3e95bf8ef8d626dce7a0244a8f7cb5f6923dbfd4bd08b5225c1c8b821394"
+  },
+  "activeMs": 0,
+  "observed": {
+    "sha256": "68ba3e95bf8ef8d626dce7a0244a8f7cb5f6923dbfd4bd08b5225c1c8b821394",
+    "t": 936.0866666663052,
+    "nav": "sailing",
+    "dock": null,
+    "speed": 5.55,
+    "x": 123.74089770709365,
+    "z": 6.274397513002912,
+    "gap": 8.446690530782506,
+    "axis": 3.4501022929063514
+  }
+}
