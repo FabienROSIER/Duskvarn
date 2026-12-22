@@ -143,4 +143,5 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 ### DA futur .111 — repères Goulet/Aiguilles
 - [x] Planche/source Blender originale, repères ancrés, tablier réemployé sans faux mesh final, validation CPU.
 - [x] Recette navigateur 42/118/317, 9/9 ciblés ; revue DA leviers/tablier/borne/cordage.
-- [ ] Capture manivelle latérale et corde, revue esthétique finale ; stabilité cumulée, publication seulement après base .110 publique et qualification complète.
+- [x] Capture manivelle latérale et corde, revue esthétique finale GO, parcours rejoué 1/1.
+- [ ] Stabilité cumulée, publication seulement après base .110 publique et qualification complète.

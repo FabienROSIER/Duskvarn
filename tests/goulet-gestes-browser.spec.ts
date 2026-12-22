@@ -18,10 +18,10 @@ async function quiet(page:Page){await page.clock.fastForward(feedbackDuration((a
 async function zoom(page:Page,control:string,n=1){for(let i=0;i<n;i++)await page.locator(control).tap();await waitInPlace(page,250);}
 async function walker(page:Page,context:BrowserContext){
  const cdp=await context.newCDPSession(page);
- return async (p:P)=>{
+ return async (p:P,tolerance=.45)=>{
   for(let i=0;i<5;i++){
    await page.locator('#pause').tap();await expect(page.locator('#pause-panel')).toBeVisible();const {player}=await state(page);await page.locator('#resume').tap();await expect(page.locator('#pause-panel')).toBeHidden();
-   const dx=p.x-player.x,dz=p.z-player.z,L=Math.hypot(dx,dz);if(L<.45){await waitInPlace(page,200);return;}
+   const dx=p.x-player.x,dz=p.z-player.z,L=Math.hypot(dx,dz);if(L<tolerance){await waitInPlace(page,200);return;}
    const b=(await page.locator('#joystick').boundingBox())!,x=b.x+b.width/2,y=b.y+b.height/2,r=Math.min(b.width,b.height)*.34;
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+r*dx/L,y:y+r*dz/L}]});
@@ -51,12 +51,13 @@ test.describe('Aulnaie repères natifs',()=>{test.use({viewport:{width:844,heigh
  test('manivelle active, borne passive et cordage disparaît au vrai choix du ponton',async({page,context},info)=>{
   test.setTimeout(100000);const {s,p}=auxOuvrages(317,'digue'),bag={...s.bag};await start(page,s);await mounted(page);await mounted(page,'data-aulnaie-ouvrages');
   await expect(view(page)).toHaveAttribute('data-veillemer-cordage','present');await expect(agir(page)).toHaveAccessibleName('Orienter la digue vers l’oseraie');
+  const walk=await walker(page,context);await walk(p(DIGUE_MANIVELLE.x-.9,DIGUE_MANIVELLE.z),.22);await expect(agir(page)).toHaveAccessibleName('Orienter la digue vers l’oseraie');
   await quiet(page);await zoom(page,'#camera-in',2);await page.screenshot({path:info.outputPath('manivelle-cordage.png')});
   await agir(page).tap();await waitInPlace(page,250);await expect(view(page)).toHaveAttribute('data-aulnaie-digue','oseraie');
-  await zoom(page,'#camera-out',3);const walk=await walker(page,context);await walk(p(-14.6,33));
+  await zoom(page,'#camera-out',3);await walk(p(-14.6,33));
   await expect(agir(page)).not.toHaveAccessibleName(/Orienter la digue|Amarrer la claie/);await expect(agir(page)).not.toHaveClass(/primary/);await quiet(page);await page.screenshot({path:info.outputPath('borne-passive.png')});
   await walk(p(DIGUE_MANIVELLE.x,DIGUE_MANIVELLE.z));await expect(agir(page)).toHaveAccessibleName('Orienter la digue vers la mare');
-  await agir(page).tap();await waitInPlace(page,250);await expect(view(page)).toHaveAttribute('data-aulnaie-digue','mare');await walk(p(VEILLEMER_CORDAGE.x,VEILLEMER_CORDAGE.z));
+  await agir(page).tap();await waitInPlace(page,250);await expect(view(page)).toHaveAttribute('data-aulnaie-digue','mare');await walk(p(VEILLEMER_CORDAGE.x-.6,VEILLEMER_CORDAGE.z),.2);
   await expect(agir(page)).toHaveAccessibleName('Amarrer la claie au ponton');await quiet(page);await zoom(page,'#camera-in',2);await page.screenshot({path:info.outputPath('cordage-actif.png')});
   await agir(page).tap();await waitInPlace(page,250);await expect(view(page)).toHaveAttribute('data-veillemer-cordage','absent');await expect(view(page)).toHaveAttribute('data-veillemer-ouvrage','ponton');
   await quiet(page);await page.screenshot({path:info.outputPath('cordage-apres.png')});await page.locator('#pause').tap();const saved=await state(page);expect(saved.veillemerPonton).toBe(true);expect(saved.veillemerPassage).toBeUndefined();expect(saved.bag).toEqual(bag);
