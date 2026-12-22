@@ -26,3 +26,5 @@ Dénivelées 46,58 à 55,55 m, huit parcours sans collision ni mort, 100 PV à l
 ## Suite
 
 Raccord APP + rendu GLB retrouvés par autre agent (tranches isolées), garde primaire/secours/same save dans manager v101, carte réelle, pause explicite, vrais gestes tactile/desktop et tests fallback/context-loss, validation neutre de diversité et lisibilité. Camp alpin séparé, jamais déplacer profil/carnets. Rester prudent sur un motif de troisième sortie. Aucun navigateur utilisé dans ce jalon.
+
+La télémétrie `thermalRate` est volontairement `null` en mer : le modèle maritime réel ne doit jamais annoncer un taux de réchauffement terrestre. Taux local numérique seulement à pied ou en glisse.
