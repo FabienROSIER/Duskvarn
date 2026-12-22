@@ -1,7 +1,8 @@
+import type {PilotageWarning,mountRose} from './massif-sled.ts';
 import {campCost,campPlacementView} from './massif-camp-app.ts';
 import {placeMassifCamp,previewRemoveMassifCamp,removeMassifCamp,massifCampFireBurns,type CampKind} from './massif-camp.ts';
 import {massifSession,saveMassifSession,stepMassifSession,interactMassifSession,presentationMassif,massifPassageDisponible,craftSled,mountMassifSled,dismountMassifSled,type MassifSession} from './massif.ts';
-import {massifRendererReady,massifActionView,setupMassifChart} from './massif-app.ts';
+import {massifRendererReady,massifActionView,setupMassifChart,type MassifAction} from './massif-app.ts';
 import './massif-lab.css';
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
 import {clochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
@@ -42,6 +43,11 @@ import {forgeSites,forgeView,forgeAction,useForge,forgeWarmth,ferrureStock,ferru
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const canvas=$<HTMLCanvasElement>('scene');
 const combatImpact=makeCombatImpact($('combat-impact'),canvas);
+// A read-only local compass: coloured sectors are native mount checks, not destinations.
+const massifRose=document.createElement('aside');massifRose.id='massif-heading-rose';massifRose.hidden=true;massifRose.innerHTML=`<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="37" fill="#132834e8" stroke="#dcc58f" stroke-width="1"/>${Array.from({length:8},(_,i)=>`<g data-sector="${i}"><path d="M48 9V21" stroke-width="6" stroke-linecap="round"/></g>`).join('')}<g data-cap><path d="M48 65V28M39 37L48 28L57 37" fill="none" stroke="#fff0c0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="48" cy="48" r="3" fill="#fff0c0"/></svg><small>Vert : prêt<br>Ambre : raide</small>`;document.body.append(massifRose);
+let massifWarning:PilotageWarning|null=null;
+function updateMassifRose(rose:ReturnType<typeof mountRose>|undefined,heading:number,camera:number){massifRose.hidden=!rose;if(!rose)return;const deg=(a:number)=>180-(a-camera)*180/Math.PI;for(const [i,r] of rose.entries()){const g=massifRose.querySelector<SVGGElement>(`[data-sector="${i}"]`)!;g.setAttribute('transform',`rotate(${deg(r.heading)} 48 48)`);g.dataset.state=r.state;const path=g.firstElementChild!;path.setAttribute('stroke',r.state==='pret'?'#9de8ad':r.state==='raide'?'#ffc270':'#859397');path.setAttribute('stroke-dasharray',r.state==='raide'?'4 3':r.state==='refuse'?'2 5':'none');}massifRose.querySelector('[data-cap]')!.setAttribute('transform',`rotate(${deg(heading)} 48 48)`);massifRose.setAttribute('aria-label',`Caps du traîneau : ${rose.filter(r=>r.state==='pret').length} praticables, ${rose.filter(r=>r.state==='raide').length} raides, autres refusés. Flèche : cap choisi.`);}
+
 const seedBox=$<HTMLInputElement>('seed');
 const slots=$<HTMLSelectElement>('slots');
 const book=$<HTMLDialogElement>('workshop');
@@ -636,11 +642,12 @@ function hudMassif(v:NonNullable<ReturnType<typeof presentationMassif>>){
  const coverMark=$('sheltered'),label=!v.atSea?(v.exposure.covered?'À couvert':v.exposure.leeward?'Sous le vent':null):null;coverMark.hidden=!label;if(label){coverMark.title=label;coverMark.querySelector('small')!.textContent=label;coverMark.querySelector('use')!.setAttribute('href',v.exposure.covered?'#act-tent':'#stat-wind');}
  const craft=$<HTMLButtonElement>('craft');craft.disabled=v.mode!=='walking'||adventure.sled?.mode!=='carried'||blocked();craft.querySelector('span')!.textContent=massifPreparing?'Annuler':'Traîneau';craft.setAttribute('aria-label',massifPreparing?'Annuler la préparation':'Préparer le traîneau');$('attack').setAttribute('disabled','');buildTool.disabled=v.mode!=='walking'||!campReady()||blocked();buildTool.querySelector('span')!.textContent=campPanel.hidden?'Construire':'Fermer';buildTool.title=campReady()?'Construire un camp alpin':'Modèles du camp indisponibles';if(!campPanel.hidden)updateCampPanel();
  mapButton.disabled=!adventure.massif?.seen||!massifReady();mapButton.setAttribute('aria-label','Ouvrir la carte du Massif');document.body.classList.toggle('aboard',v.atSea);document.body.classList.toggle('massif-ride',v.mode==='riding');quayLift.hidden=true;quaySail.hidden=true;cablePanel.hidden=true;
- const loading=scene.massifSceneState(),a=loading==='ready'?massifActionView(adventure,massifReady(),massifPreparing,massifHeading,massifControl):{kind:'none',label:'Agir',ready:false,hint:loading==='missing'?'Modèles Blender manquants · Pause et réessayer':'Chargement des refuges et balises…',target:null,targetKind:undefined},button=$<HTMLButtonElement>('gather');button.querySelector('span')!.textContent=a.label;button.setAttribute('aria-label',a.label);button.removeAttribute('aria-describedby');button.removeAttribute('data-resource-target');button.removeAttribute('data-local-passage');button.disabled=!a.ready||blocked()||!campPanel.hidden;button.classList.toggle('primary',!button.disabled);
+ const loading=scene.massifSceneState(),a:MassifAction=loading==='ready'?massifActionView(adventure,massifReady(),massifPreparing,massifHeading,massifControl):{kind:'none',label:'Agir',ready:false,hint:loading==='missing'?'Modèles Blender manquants · Pause et réessayer':'Chargement des refuges et balises…',target:null,targetKind:undefined},button=$<HTMLButtonElement>('gather');button.querySelector('span')!.textContent=a.label;button.setAttribute('aria-label',a.label);button.removeAttribute('aria-describedby');button.removeAttribute('data-resource-target');button.removeAttribute('data-local-passage');button.disabled=!a.ready||blocked()||!campPanel.hidden;button.classList.toggle('primary',!button.disabled);
+ const visible=!blocked();massifWarning=visible?a.warning??null:null;updateMassifRose(visible?a.rose:undefined,massifHeading,azimuth);if(massifWarning)hint.dataset.pilotage=massifWarning.level;else delete hint.dataset.pilotage;
  const distance=a.target&&!v.atSea?' · '+(a.targetKind==='shelter'?'Abri ':'Quai ')+Math.round(dist(v.player,a.target))+' m':'';bearing(hint,(massifPreparing?'← → Oriente · ':'')+a.hint+distance,a.target?screenOctant(a.target.x-v.player.x,a.target.z-v.player.z,azimuth):null);
 }
 function hud(){
-  syncHudInventory();const activeMassif=presentationMassif(adventure);document.body.classList.toggle('massif-field',!!activeMassif&&!activeMassif.atSea);if(activeMassif){setHalleNotice(false);hudMassif(activeMassif);return;}cancelCamp();document.body.classList.remove('massif-ride');const craft=$<HTMLButtonElement>('craft');craft.querySelector('span')!.textContent='Fabriquer';craft.removeAttribute('aria-label');
+  syncHudInventory();const activeMassif=presentationMassif(adventure);document.body.classList.toggle('massif-field',!!activeMassif&&!activeMassif.atSea);if(activeMassif){setHalleNotice(false);hudMassif(activeMassif);return;}massifWarning=null;updateMassifRose(undefined,0,0);delete hint.dataset.pilotage;cancelCamp();document.body.classList.remove('massif-ride');const craft=$<HTMLButtonElement>('craft');craft.querySelector('span')!.textContent='Fabriquer';craft.removeAttribute('aria-label');
   const dent=presentationDent(session),trip=presentationCloches(session);
   document.body.classList.toggle('dent-field',!!dent&&!dent.atSea);
   if(dent){setHalleNotice(false);hudDent(dent);return;}
@@ -1490,13 +1497,13 @@ function frame(now:number){
       watching=null;lag=0;hud();
     }
     lag+=dt*(watching?WATCH_MULTIPLIER:1);
-    let tookHit=false,tookPatelle=false;
+    let tookHit=false,tookPatelle=false,sledNotice:string|undefined,pilotageRefresh=false;
     while(lag>=SIM_DT){
       const pre=watching?watchSnapshot(s):undefined, cableBefore=s.cable?.phase;
       previousMotion=motionPose();
       const attacker=session.excursion?.kind!=='dent'&&s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact,lisiereImpact=s.lisiereImpact;
       const move={x:x*cos+z*sin,z:z*cos-x*sin},helm={steer:-x,throttle:-z};
-      if(adventure.massif?.trip){massifControl={steer:-x,brake:z>.18};const ride=adventure.sled?.mode==='riding';if(massifPreparing)massifHeading=Math.atan2(Math.sin(massifHeading-x*1.8*SIM_DT),Math.cos(massifHeading-x*1.8*SIM_DT));const r=stepMassifSession(adventure,SIM_DT,helm,massifPreparing?{x:0,z:0}:move,massifControl);if(r.impact){tookHit=true;combatImpact.show('survivor',presentationMassif(adventure)?.player??null);save();}if(s.died!==deaths||ride&&adventure.sled?.mode!=='riding'){cancelMassifPrepare();cancelCamp();stopMovement();previousMotion=undefined;save();hud();lag=0;break;}}
+      if(adventure.massif?.trip){const ctl={steer:-x,brake:z>.18};if(Math.abs(ctl.steer-massifControl.steer)>.08||ctl.brake!==massifControl.brake)pilotageRefresh=true;massifControl=ctl;const ride=adventure.sled?.mode==='riding';if(massifPreparing)massifHeading=Math.atan2(Math.sin(massifHeading-x*1.8*SIM_DT),Math.cos(massifHeading-x*1.8*SIM_DT));const r=stepMassifSession(adventure,SIM_DT,helm,massifPreparing?{x:0,z:0}:move,massifControl);if(r.impact){tookHit=true;combatImpact.show('survivor',presentationMassif(adventure)?.player??null);save();}if(r.sledContact){sledNotice=s.died!==deaths?s.condition:r.impact?`Choc du traîneau · appui perdu ou obstacle · −${r.impact} PV. Tu reprends à pied.`:'Traîneau arrêté · appui perdu ou obstacle. Tu reprends à pied.';}if(s.died!==deaths||ride&&adventure.sled?.mode!=='riding'){cancelMassifPrepare();cancelCamp();stopMovement();previousMotion=undefined;save();hud();lag=0;break;}}
       else if(session.excursion||s.nav.mode==='sailing')stepClochesSession(session,SIM_DT,helm,move);
       else step(s,SIM_DT,move,keys.has('shift'),helm);
       if(surveying&&s.died!==deaths){closeSurvey();hud();}
@@ -1521,11 +1528,11 @@ function frame(now:number){
     }
     const cue=worldCue(s.condition,tookHit||tookPatelle,s.condition.includes(WALL_CHARGE_CONFIRMED));
     if(cue)sounds.play(cue);
-    if(s.condition){
-      feedback(tookHit||tookPatelle?impactLabel.survivor+'. '+s.condition:s.condition);
+    if(s.condition||sledNotice){
+      feedback(sledNotice??(tookHit||tookPatelle?impactLabel.survivor+'. '+s.condition:s.condition));
       s.condition='';
     }
-    if(tookHit||tookPatelle)hud();
+    if(tookHit||tookPatelle||sledNotice||pilotageRefresh&&!!adventure.massif?.trip&&adventure.sled?.mode==='riding')hud();
     saveTime+=dt;if(saveTime>4){saveTime=0;save();}
   }
   const massif=presentationMassif(adventure),dent=presentationDent(session),trip=presentationCloches(session),activeTrip=massif??dent??trip,shelterAudio=massif?{covered:massif.exposure.covered,fire:massif.exposure.fire}:dent?{covered:dent.exposure.covered,fire:false}:trip?forgeWarmth(session):warmth(s);
@@ -1546,7 +1553,7 @@ function frame(now:number){
       const plan=ferrurePlan?ferrureSupports(s,ferrurePlan.p,ferrurePlan.a):null;
       scene.setFerrures(feet,plan?.ok?plan.feet:[],!!ferrurePlan?.valid,metalKey);
     }
-    if(massif){if(massifReady())scene.drawMassif(adventure,active?dt:0,rendered,{prepareHeading:massifPreparing?massifHeading:undefined,campPreview:campPanel.hidden?null:campPlacementView(adventure,campKind,campPoint,campAngle).ghost,campAim:!campPanel.hidden&&campKind==='feu',campEditing:!campPanel.hidden});}
+    if(massif){if(massifReady())scene.drawMassif(adventure,active?dt:0,rendered,{prepareHeading:massifPreparing?massifHeading:undefined,campPreview:campPanel.hidden?null:campPlacementView(adventure,campKind,campPoint,campAngle).ghost,campAim:!campPanel.hidden&&campKind==='feu',campEditing:!campPanel.hidden,pilotageWarning:active?massifWarning:null});}
     else if(dent){if(dentRenderable()&&scene.drawDent){scene.drawDent(s,dent,active?dt:0,rendered);dentSceneActive=true;}}
     else if(trip){clearDentScene();scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});}
     else {clearDentScene();scene.draw(s,dt,rendered);}
