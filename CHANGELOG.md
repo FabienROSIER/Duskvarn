@@ -2,7 +2,7 @@
 
 ### Quai des Cloches : vrai Blender après Halle .112 (laboratoire isolé, non déployé)
 
-- Ancien cube de quai qui traversait la coque remplacé par le véritable modèle Blender (planche prospective, 796 triangles), pose maritime exacte, aucun collider/terrain/action/sauvegarde modifié. Délai/retry, aucun faux quai, aide locale près du vrai mouillage. 631/631 moteur et build, trois parcours navigateur prêts mais non exécutés. [Preuves et limites](docs/QA-QUAI-CLOCHES-BLENDER-LAB.md).
+- Ancien cube de quai qui traversait la coque remplacé par le véritable modèle Blender (planche prospective, 796 triangles), pose maritime exacte, aucun collider/terrain/action/sauvegarde modifié. Délai/retry, aucun faux quai, aide locale près du vrai mouillage. 631/631 moteur et build, trois parcours navigateur ciblés 3/3 (320/844, délai réseau et réessai). [Preuves et limites](docs/QA-QUAI-CLOCHES-BLENDER-LAB.md).
 
 ## 0.1.111 · Gestes Goulet et ateliers Blender (candidat non publié)
 
