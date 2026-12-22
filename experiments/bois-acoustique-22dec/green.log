@@ -1,0 +1,58 @@
+[
+  {
+    "seed": 42,
+    "P": {
+      "x": 2.3780161816813057,
+      "z": 15.669827257236467
+    },
+    "Q": {
+      "x": -5.899483818318692,
+      "z": 15.669827257236467
+    },
+    "visit": {
+      "x": 2.2862311947235527,
+      "z": 15.970608869129716
+    },
+    "sourceToVisit": 0.3144742626733328,
+    "playerToVisit": 8.191239213501111,
+    "closed": 0.5543334799824019,
+    "open": 1.5838099428068628,
+    "closedBlocked": 0.575000000000017,
+    "tool": "+1 bois",
+    "steps": 3,
+    "syntheticPreDiscoverRoundtrip": false,
+    "legacyFixturesExact": true,
+    "forgotBlocked": 11.000000000000089,
+    "ledger": 16,
+    "stoneProbe": 0.6206896551724139
+  },
+  {
+    "seed": 317,
+    "P": {
+      "x": 0.5969432250782857,
+      "z": 14.514903016388416
+    },
+    "Q": {
+      "x": -7.680556774921708,
+      "z": 14.514903016388416
+    },
+    "visit": {
+      "x": 0.5051582381205303,
+      "z": 14.815684628281666
+    },
+    "sourceToVisit": 0.3144742626733335,
+    "playerToVisit": 8.191239213501106,
+    "closed": 0.5543334799824022,
+    "open": 1.5838099428068635,
+    "closedBlocked": 0.575000000000017,
+    "tool": "+1 bois",
+    "steps": 3,
+    "syntheticPreDiscoverRoundtrip": false,
+    "legacyFixturesExact": true,
+    "forgotBlocked": 11.000000000000089,
+    "ledger": 16,
+    "stoneProbe": 0.6206896551724141
+  }
+]
+(node:5) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
