@@ -62,12 +62,15 @@ export function legacyTravel(s:MaraisSession,destination:'home'|'shoal'){
  assert.fail('Cale inaccessible '+destination);
 }
 import {voyageStatus as voyage} from '../src/world.ts';
-export function enterMarais(s:MaraisSession){
+export function approachMaraisGate(s:MaraisSession){
  const w=s.core.world,site=maraisSite(w.seed),dock=w.chart.docks.shoal,west={x:dock.berth.x-12,z:dock.berth.z};
  assert.equal(w.region,'shoal');assert.equal(atSea(w),false);
  marcherMarais(s,dock.land,1.3);assert.ok(interactMarais(s).ok);
  [west,{x:west.x,z:40},site.gate].forEach(p=>rowMarais(s,p));assert.ok(maraisPassageDisponible(s));
- const old=serialize(w),pose=poseMarais(s);
+}
+export function enterMarais(s:MaraisSession){
+ approachMaraisGate(s);
+ const w=s.core.world,site=maraisSite(w.seed),old=serialize(w),pose=poseMarais(s);
  assert.ok(interactMarais(s).ok);assert.deepEqual(poseMarais(s),pose);assert.equal(serialize(w),old);
  rowMarais(s,{x:196,z:53});rowMarais(s,site.dock.berth);
  assert.ok(interactMarais(s).ok);assert.equal(presentationMarais(s)?.atSea,false);

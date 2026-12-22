@@ -433,3 +433,7 @@ La navigation, le carnet distinct et l’Atlas des Cloches ont été réunis ave
 ## Décisions du laboratoire 22/12
 
 La [synthèse longévité](docs/LONGEVITE-22-12.md) distingue les preuves techniques des activités à valider. La Dent, la Cale, le Marais et les techniques de construction restent hors 0.1.106. La [proposition Dernière Halte](docs/LIGNE-ROUGE-DERNIERE-HALTE.md) retient comme fin un vrai service matériel facultatif entre rives, sans obligation de visites ni de collecte de clés ; l’atelier flottant seul n'est pas une finale. Prouver deux projets distincts, leur utilité après la fin et la reprise avant de développer ce fil rouge.
+
+### Marais · station hydraulique native (laboratoire, indépendant du jeu distribué)
+
+Une vraie excursion et un bassin physique dénoyable ont été reconstruits depuis la base .107 : pompe à roue finie, manivelle, coût de liaison collecté, reprise et progression pendant une autre sortie. [Verdict moteur](experiments/marais-native/VERDICT.md). La station rend un plancher sous eau praticable, mais le secteur sec n’a encore aucune activité non dominée par la rive. Chercher un ouvrage utile et durable, ou conserver le laboratoire sans intégration ; pas de guide ou minerai exclusif inventé pour fabriquer la durée.

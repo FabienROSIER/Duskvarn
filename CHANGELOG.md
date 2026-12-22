@@ -496,3 +496,7 @@
 - Récolte, hache, protection contre la pluie, pose de trois pièces, choix réel entre abri et treuil.
 - Déplacement clavier et tactile, caméra rotative, affrontement, sauvegarde locale et export.
 - Voir la feuille de route pour les essais exécutés et les limites.
+
+## Journal de laboratoire Marais (hors version publique et candidat)
+
+- [Station hydraulique moteur isolée](experiments/marais-native/VERDICT.md) : vraie excursion, manivelle et roue autonome payée, volume/énergie/temps monde conservés, A/B vraie sortie de travail et retour sur core identique. Accès sec démontré ; utilité durable et autres tâches sur place non démontrées. 14/14 ciblés, 594/594 moteur, build 57/57 octets identiques, inventaire 443 inchangé. Pas de raccord UI, aucun objet gratuit ni nouveau contenu publié.

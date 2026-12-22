@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initialHydraulics,MAX_BASIN} from '../src/marais-hydraulics.ts';
+import {initialHydraulics,MAX_BASIN,basinVolume} from '../src/marais-hydraulics.ts';
 import {maraisSite,maraisTerrainHeight,standableMarais,walkMarais,atMaraisAnchor} from '../src/marais-terrain.ts';
 import {worldHeight,dist,type P} from '../src/world.ts';
 const wet=initialHydraulics(),dry={...wet,basin:0,outlet:MAX_BASIN};
@@ -24,6 +24,9 @@ for(const seed of [42,233])test('Marais distinct : terre réellement accostable,
  const other=walk(seed,arrived,s.anchors.b,dry);
  assert.ok(atMaraisAnchor(seed,dry,other,'b'));
  assert.ok(maraisTerrainHeight(seed,other)<0,'le plancher isolé est sous le niveau marin');
+ const residual=basinVolume(.01),shallow={...wet,basin:residual,outlet:MAX_BASIN-residual};
+ assert.ok(atMaraisAnchor(seed,shallow,s.anchors.b,'b'),'ne pas attendre un dernier litre alors que le dessus du point d’appui est émergé');
+ const overAnchor=basinVolume(.03);assert.equal(atMaraisAnchor(seed,{...wet,basin:overAnchor,outlet:MAX_BASIN-overAnchor},s.anchors.b,'b'),false);
  const outside=s.toWorld({x:3,z:3});
  const wall=walk(seed,other,outside,dry);assert.ok(dist(wall,outside)>1,'paroi verticale non franchissable');
  const returnTop=walk(seed,walk(seed,other,s.rampBottom,dry),s.rampTop,dry);

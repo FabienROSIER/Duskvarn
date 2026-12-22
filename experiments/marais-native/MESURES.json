@@ -1,0 +1,37 @@
+{
+  "base": "0cfb616735e46210b744c66dc827766b51d8a0ba",
+  "baseTree": "4f0ccf931eb25d2737bd3cd554521b3509be73c7",
+  "recette": {
+    "targetedPass": 14,
+    "enginePass": 594,
+    "buildPass": true,
+    "compiledFilesIdentical": 57,
+    "buildManifestSha256": "b919d051cbe979a8d5c894051ca09f256682b170f13ab680dae0babda9ea422b",
+    "browserInventoryIdentical": 443,
+    "chromiumExecuted": false
+  },
+  "A_B": {
+    "time": 165.39999999984968,
+    "workTime": 24.833333333310748,
+    "autoAfterLeave": 1.6098000000017807,
+    "autoBeforeWork": 1.0119666666689817,
+    "autoAfterWork": 0.16763333333640484,
+    "autoOut": 5.64064881841672,
+    "manual": 150.0166666666782
+  },
+  "manualNativeNoInstallationSeconds": 150.0166666666782,
+  "otherExcursionVolumeBefore": 0.871433333335774,
+  "otherExcursionVolumeAfter": 0.6436333333359776,
+  "oldFixtures": {
+    "readable": 20,
+    "rawCanonical": 16,
+    "onlyTerminalNewline": 4
+  },
+  "negativeMutant": {
+    "change": "if(m?.excursion) ... stepHydraulics",
+    "expectedFailure": "le bassin auto doit être sec au retour",
+    "observedFailure": true,
+    "restoredPass": true
+  },
+  "verdict": "GO station native et simultanéité ; NO-GO contenu durable/public sans tâche réellement non redondante"
+}

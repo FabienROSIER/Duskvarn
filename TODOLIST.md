@@ -106,3 +106,9 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 - [ ] Prouver deux services concrets de la [Dernière Halte](docs/LIGNE-ROUGE-DERNIERE-HALTE.md) qui battent le meilleur camp fixe et canot : différents travaux, préparation libre, vrais appuis/coûts, résultats persistants non identiques. Ne pas forcer une succession de quêtes.
 - [ ] Reprendre Dent/Marais uniquement avec activité locale utile et avantage éprouvé ; séparer les améliorations facultatives de construction du fil rouge.
 - [ ] Valider vraie fin, reprise après elle, évolution du personnage et autre carnet indépendant ; aucun chiffre d’heures sans mesure de parties réelles.
+
+## Marais · nouveau laboratoire isolé, non intégré
+
+- [x] Reconstitution [station hydraulique et save natifs](experiments/marais-native/VERDICT.md) sur base .107, vraie navigation, paiement collecté, manivelle et auto, bilan eau/énergie, vraie simultanéité A/B, garde ancien lecteur et mutation négative. 14/14 ciblés, 594/594 moteur, build 57/57 identique, 443 parcours recensés et inchangés.
+- [ ] Prouver une tâche utile dans la zone dénoyée, non dominée par le meilleur camp + canot. Le guide précédent équivalent bois reste écarté ; aucune récompense artificielle.
+- [ ] Seulement après preuve utile : raccord terrain/eau/rendu Blender (décisions visuelles avant modèles), contrôles et sauvegardes qualifiées, nouveaux essais libres neutres, recette complète avant publication. Aucun chiffre de durée non mesuré.

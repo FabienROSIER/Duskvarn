@@ -48,7 +48,7 @@ export function validHydraulics(value:unknown):value is Hydraulics{
   if(Object.keys(s).length!==5||typeof s.installed!=='boolean'||typeof s.auto!=='boolean')return false;
   const bounded=(n:unknown,max:number):n is number=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=max;
   if(!bounded(s.basin,MAX_BASIN)||!bounded(s.drive,MAX_DRIVE)||!bounded(s.outlet,TOTAL))return false;
-  if(Math.abs(s.basin+s.drive+s.outlet-TOTAL)>1e-8)return false;
+  if(Math.abs(s.basin+s.drive+s.outlet-TOTAL)>1e-8||!s.installed&&s.drive!==MAX_DRIVE)return false;
   return !s.auto||(s.installed&&s.basin>0&&s.drive>0);
 }
 export function readHydraulics(value:unknown):Hydraulics|null{

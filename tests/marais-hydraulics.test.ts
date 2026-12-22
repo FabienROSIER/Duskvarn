@@ -46,7 +46,7 @@ test('pompe autonome : débit et énergie limités, réservoir fini, rinçage nu
 test('décodage refuse eau créée, réservoir surrempli et auto sans installation',()=>{
  const good=initialHydraulics();
  for(const bad of [{...good,basin:-.01},{...good,drive:MAX_DRIVE+.01},{...good,outlet:1},
-  {...good,auto:true},{...good,basin:0,outlet:0},{...good,extra:1}]){
+  {...good,auto:true},{...good,drive:MAX_DRIVE-1,outlet:1},{...good,basin:0,outlet:0},{...good,extra:1}]){
   assert.equal(readHydraulics(bad),null);
  }
  const exhausted={...good,installed:true,auto:true,drive:0,outlet:MAX_DRIVE};

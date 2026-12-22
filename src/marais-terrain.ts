@@ -62,5 +62,7 @@ export function walkMarais(seed:number,h:Hydraulics,from:P,dir:P,dt:number):P{
   }
   return p;
 }
+// The service socket protrudes 2 cm above the floor; water must be below its actual top.
+export const MARAIS_ANCHOR_RISE=.02;
 export const atMaraisAnchor=(seed:number,h:Hydraulics,p:P,anchor:'a'|'b')=>
-  h.basin===0&&standableMarais(seed,h,p)&&dist(p,maraisSite(seed).anchors[anchor])<=.45;
+  basinDepth(h.basin)<MARAIS_ANCHOR_RISE&&standableMarais(seed,h,p)&&dist(p,maraisSite(seed).anchors[anchor])<=.45;
