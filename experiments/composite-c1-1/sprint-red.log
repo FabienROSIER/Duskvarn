@@ -1,0 +1,26 @@
+{"expected":{"x":8.210516181681312,"z":18.669827257236467,"a":1.5707963267948966,"hp":100,"stamina":86,"temp":75.94999999999999},"actual":{"x":5.610516181681307,"z":18.669827257236467,"a":1.5707963267948966,"hp":100,"stamina":100,"temp":75.94999999999999}}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: owner must keep old land sprint
++ actual - expected
+
++ '{"version":1,"generator":1,"seed":42,"t":499,"player":{"x":5.610516181681307,"z":18.669827257236467,"a":1.5707963267948966,"hp":100,"stamina":100,"temp":75.94999999999999},"bag":{"bois":0,"pierre":0,"fibre":0,"baies":0},"buildings":[],"enemy":null,"choice":null,"cargo":"absent","launchAt":0,"axe":false,"visits":{"ruins":false},"dawn":false,"died":0,"meal":0,"enemySeen":false,"serial":0,"seen":[],"delta":{}}'
+- '{"version":1,"generator":1,"seed":42,"t":499,"player":{"x":8.210516181681312,"z":18.669827257236467,"a":1.5707963267948966,"hp":100,"stamina":86,"temp":75.94999999999999},"bag":{"bois":0,"pierre":0,"fibre":0,"baies":0},"buildings":[],"enemy":null,"choice":null,"cargo":"absent","launchAt":0,"axe":false,"visits":{"ruins":false},"dawn":false,"died":0,"meal":0,"enemySeen":false,"serial":0,"seen":[],"delta":{}}'
+
+    at file:///workspace/scratch/ef9dd331e0cf/duskvarn-110-published-proof/[eval1]:4:85
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:223:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:220:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: '{"version":1,"generator":1,"seed":42,"t":499,"player":{"x":5.610516181681307,"z":18.669827257236467,"a":1.5707963267948966,"hp":100,"stamina":100,"temp":75.94999999999999},"bag":{"bois":0,"pierre":0,"fibre":0,"baies":0},"buildings":[],"enemy":null,"choice":null,"cargo":"absent","launchAt":0,"axe":false,"visits":{"ruins":false},"dawn":false,"died":0,"meal":0,"enemySeen":false,"serial":0,"seen":[],"delta":{}}',
+  expected: '{"version":1,"generator":1,"seed":42,"t":499,"player":{"x":8.210516181681312,"z":18.669827257236467,"a":1.5707963267948966,"hp":100,"stamina":86,"temp":75.94999999999999},"bag":{"bois":0,"pierre":0,"fibre":0,"baies":0},"buildings":[],"enemy":null,"choice":null,"cargo":"absent","launchAt":0,"axe":false,"visits":{"ruins":false},"dawn":false,"died":0,"meal":0,"enemySeen":false,"serial":0,"seen":[],"delta":{}}',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
