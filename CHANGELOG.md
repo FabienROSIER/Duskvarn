@@ -1,5 +1,12 @@
 # Historique
 
+## 0.1.111 · Gestes Goulet et ateliers Blender (candidat non publié)
+
+- Établi I et casier : vrai mesh Blender sans proxy Clay ; Établi II distinct selon le palier global, caillebotis et aperçus issus des mêmes maillages. Aucun changement de recette, stock, empreinte, accès ou carnet. Modèle absent : garde ciblée et réessai ; I Blender provisoire explicitement annoncé pour un II existant. [Contrat et preuves](docs/QA-ATELIERS-BLENDER-LAB.md).
+
+- Goulet/Aiguilles : levier auparavant enterré ancré au vrai relief, manivelle active distincte des bornes passives, cordage avant vrai choix et tablier réemployant le vrai modèle Blender Aulnaie. Gestes et carnet natifs conservés, indication locale chargement/défaut et retry. 620 moteur sur lot séparé, 9/9 ciblés + cadrage 1/1 et DA GO ; [preuves](docs/QA-GESTES-GOULET-LAB.md).
+- Cumul sur arbre exact .110 candidat non encore publié au scellement initial. Première adoption .110 et nouvelle recette .111 exhaustives respectent la politique CI inchangée ; aucun déploiement direct.
+
 ## 0.1.110 · Aulnaie, construction et politique CI (candidat non publié)
 
 - Mur II : vrai modèle Blender renforcé en X et ligature, dérivé du Mur I original, même pose et appuis natifs ; le Mur I Blender historique reste intact. Porte : vrais jambages et battant à pivot de charnière local, ouverture/fermeture 0/90° synchronisées exactement avec le moteur, sans animation trompeuse. Aperçu porte avec le véritable maillage, coûts, stock, collisions, protection du vent et carnets inchangés. [Preuves et limites](experiments/da-construction-integration/VERDICT.md).
