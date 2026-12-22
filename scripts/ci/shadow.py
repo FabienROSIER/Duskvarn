@@ -20,13 +20,33 @@ def validate(e):
     refuse(len(target['parents'])==1,'squash required')
     base=valid_sha(target['parents'][0]['sha']);head=valid_sha(pr['head']['sha'])
     refuse(pr['state']=='closed' and pr['merged'] is True and pr['merge_commit_sha']==e['target'] and pr['merged_by']['id']==e['actor'],'wrong/untrusted merge')
-    refuse(pr['head']['ref']==C and pr['base']['ref']==B and same(pr['base']['repo']) and same(pr['head']['repo']),'wrong PR branches or repo')
+    refuse(pr['head']['ref']==C and pr['base']['ref']==B and pr['base']['sha']==base and same(pr['base']['repo']) and same(pr['head']['repo']),'wrong PR branches, base or repo')
+    # Commit association is independent of the run's mutable PR list.
+    # Require the merged PR on BOTH commit endpoints, without filtering away
+    # ambiguity. The full PR still has to attest the exact squash above.
+    for associations in (e['target_associations'],e['head_associations']):
+        a=only(associations,'ambiguous commit association')
+        refuse(a['id']==pr['id'] and a['number']==pr['number'] and a['state']=='closed' and a['merge_commit_sha']==e['target'],'wrong commit-associated PR')
+        refuse(a['head']['ref']==C and a['head']['sha']==head and same(a['head']['repo']) and a['base']['ref']==B and a['base']['sha']==base and same(a['base']['repo']),'wrong commit-associated branches or sha')
     refuse(run['workflow_id']==e['workflow_id'] and run['path']==WORKFLOW and run['event']=='pull_request' and run['run_attempt']==1 and run['status']=='completed' and run['conclusion']=='success','wrong workflow/event/attempt/state')
     refuse(same(run['repository']) and same(run['head_repository']) and run['head_sha']==head and run['head_branch']==C,'wrong run source')
     refuse(run['actor']['id']==e['actor']==run['triggering_actor']['id'],'untrusted run actor')
-    refuse(len(run['pull_requests'])==1,'ambiguous run association')
-    p=run['pull_requests'][0]
-    refuse(p['number']==pr['number'] and p['head']['ref']==C and p['head']['sha']==head and same(p['head']['repo']) and p['base']['ref']==B and p['base']['sha']==base and same(p['base']['repo']),'wrong associated PR')
+    # Query all matching runs, not just successes: retries/second runs cannot
+    # be selected opportunistically after the fact.
+    listed=only(e['recipe_runs'],'ambiguous recipe')
+    fields=('id','workflow_id','path','event','run_attempt','status','conclusion','head_sha','head_branch','pull_requests')
+    refuse(all(listed[k]==run[k] for k in fields) and same(listed['repository']) and same(listed['head_repository']),'unexpected listed recipe')
+    associations=run['pull_requests']
+    refuse(type(associations) is list and len(associations)<=1,'ambiguous run association')
+    if associations:
+        p=associations[0]
+        refuse(p['number']==pr['number'] and p['head']['ref']==C and p['head']['sha']==head and same(p['head']['repo']) and p['base']['ref']==B and p['base']['sha']==base and same(p['base']['repo']),'wrong associated PR')
+    # GitHub may omit the association on a completed, squash-merged run.
+    # The EMPTY case proceeds ONLY with both independent commit associations,
+    # unique exact run, exact synthetic parents and workflow/tree below.
+    blobs=e['workflow_blobs']
+    refuse(set(blobs)=={'base','head','checkout','target'},'missing workflow source')
+    refuse(all(v['type']=='file' for v in blobs.values()) and len({valid_sha(v['sha']) for v in blobs.values()})==1,'recipe workflow source changed')
     valid_sha(checkout['sha'])
     refuse(checkout['tree']['sha']==target['tree']['sha'] and [p['sha'] for p in checkout['parents']]==[base,head],'tested tree or synthetic parents differ')
     names=set()
@@ -91,14 +111,18 @@ def main():
     refuse(os.environ['GITHUB_REF']=='refs/heads/'+B and os.environ['GITHUB_EVENT_NAME']=='push','not shadow push')
     sha=valid_sha(os.environ['GITHUB_SHA']);base=request('/git/commits/'+sha)
     refuse(current()==sha,'stale shadow base')
-    prs=[request('/pulls/'+str(p['number'])) for p in list_all('/commits/'+sha+'/pulls')]
-    pr=only([p for p in prs if p.get('merge_commit_sha')==sha],'ambiguous merged PR')
+    target_associations=list_all('/commits/'+sha+'/pulls')
+    pr=request('/pulls/'+str(only(target_associations,'ambiguous target PR')['number']))
     head=valid_sha(pr['head']['sha'])
     w=request('/actions/workflows/ci-shadow-recipe.yml')
-    run=only([r for r in list_all('/actions/workflows/'+str(w['id'])+'/runs?event=pull_request&head_sha='+head+'&status=success','workflow_runs') if r['head_branch']==C],'ambiguous successful recipe')
+    head_associations=list_all('/commits/'+head+'/pulls')
+    recipe_runs=list_all('/actions/workflows/'+str(w['id'])+'/runs?event=pull_request&head_sha='+head,'workflow_runs')
+    run=only(recipe_runs,'ambiguous recipe')
     run=request('/actions/runs/'+str(run['id']))
     jobs=list_all('/actions/runs/'+str(run['id'])+'/attempts/1/jobs','jobs')
     repo=request('');items=list_all('/actions/runs/'+str(run['id'])+'/artifacts','artifacts')
+    names=[x['name'] for x in items]
+    refuse(len(names)==5 and set(names)=={'pilot-build','pilot-merged','pilot-result-1','pilot-result-2','pilot-result-3'},'artifact set differs')
     # No CI policy modifications since seed; candidate is only a harmless docs marker.
     parent=valid_sha(base['parents'][0]['sha'])
     delta=subprocess.check_output(['git','diff','--name-only',parent,sha],text=True).splitlines()
@@ -110,7 +134,11 @@ def main():
         root=Path(d);untar_build(tgz,root)
         stamp=pilot.read(root/'seal.json');source=stamp['source']
         checkout=request('/git/commits/'+valid_sha(source['commit']))
-        validate({'repo':repo,'actor':int(os.environ['GITHUB_ACTOR_ID']),'workflow_id':w['id'],'target':sha,'live':current(),'target_commit':base,'checkout':checkout,'pr':pr,'run':run,'jobs':jobs})
+        refuse(checkout['sha']==source['commit'],'checkout response mismatch')
+        refs={'base':parent,'head':head,'checkout':source['commit'],'target':sha}
+        workflow_blobs={k:request('/contents/'+WORKFLOW+'?ref='+valid_sha(v)) for k,v in refs.items()}
+        validate({'repo':repo,'actor':int(os.environ['GITHUB_ACTOR_ID']),'workflow_id':w['id'],'target':sha,'live':current(),'target_commit':base,'checkout':checkout,'pr':pr,'run':run,'jobs':jobs,
+                  'target_associations':target_associations,'head_associations':head_associations,'recipe_runs':recipe_runs,'workflow_blobs':workflow_blobs})
         refuse(source['tree']==base['tree']['sha'] and source['run']==str(run['id']) and source['attempt']=='1' and source['lock']==pilot.sha(Path('package-lock.json')),'seal source mismatch')
         pilot.verify(root,source)
         inv=pilot.inventory(pilot.read(root/'inventory.json'))
