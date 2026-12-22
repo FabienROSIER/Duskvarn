@@ -54,3 +54,6 @@ body.assises-lab-status :is(#massif-load-status,#models-status){background:#1328
 .massif-anchor-recipe button{min-height:44px}
 /* Move the long notice only if the real selected resource or actor is underneath it. */
 body.in-game.massif-combe-notice-up #notice:not(:empty){position:fixed;top:var(--combe-notice-top);left:8px;bottom:auto;right:auto;width:var(--combe-notice-width);max-width:var(--combe-notice-width);box-sizing:border-box;margin:0;text-align:left}
+/* LAB105 only: small existing gauge carries the real cooling warning, no new overlay. */
+#gauge-temp[data-massif-cooling] :is(svg,small,b){color:#ffd19a;text-decoration:underline;text-decoration-color:#ed9d62;text-decoration-thickness:1px}
+.massif-chart .chart-key [data-survey-legend]:not([hidden]){font-size:.77rem;line-height:1.26;margin:5px 0;color:#e5eedc}
