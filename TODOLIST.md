@@ -2,6 +2,12 @@
 
 Base publique vérifiée : 0.1.106 (`7e1c24de`, 22/12 ; 576 tests moteur, 442 parcours Chromium en production et 58 fichiers publics attestés). La 0.1.105 (`c65e1060`) a précédé ce lot. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
+## Reconstruction après incident cloud (laboratoire, non publié)
+- [x] Tranche autonome Dent rebuild1 : géométrie native, accès stocké protégé, rendu indépendant et secours (2/2 WebGL séparés, vrais carnets, perte de contexte). [Recette](docs/QA-DENT-RENDER-REBUILD1.md).
+- [x] Cumul APP/Atlas et sauvegardes fail-closed avec host réellement prêt : 4/4 scénarios Chromium ciblés (tactile 320×568, clavier 844×390, garde sans flag, context loss/restauration) et 7/7 voisins historiques sur la première greffe.
+- [ ] Correctif paysage Dent terrestre : vérifier non-recouvrement notice/indice par commandes sur la version finale ; test neutre à l’aveugle et activité Massif restent indispensables.
+- [ ] Reconstruire distinctement le Massif : traîneau, climat, camp facultatif et terrain à profils ; ne pas assimiler aux anciens commits perdus. Ne pas publier Dent seule.
+
 ## Intégré, tests ciblés
 - [ ] Après intégration, vérifier sur téléphone physique le faîte visible du belvédère (deux graines au format tactile Chromium 320×480 dans le lot privé).
 - [ ] Dès intégration, vérifier sur téléphone physique la bifurcation et les deux appuis de la halle ; ne pas ajouter de guidage permanent ni de découverte forcée dans le carnet.

@@ -9,3 +9,9 @@
 .dent-chart:not(.chart-archipelago){background:#eadab6;color:#233f43}
 .dent-chart .chart-eyebrow{color:#665035!important}
 .chart-sheet .coast[data-island=dent]{fill:#c5d5cd;stroke:#e6d6ad}
+
+/* Dent terrestre uniquement : en paysage court souris/clavier, les quatre
+   commandes occupent davantage de largeur que le créneau du canot. */
+@media (pointer:fine) and (min-width:761px) and (max-height:450px){
+  body.in-game.dent-field .messages{bottom:calc(var(--edge-bottom) + 77px)}
+}

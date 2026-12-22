@@ -1,3 +1,5 @@
+import {makeDentVisual} from './dent-visual.ts';
+import type {presentationDent} from './dent.ts';
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
 import {makeFoursScene,type FoursView} from './fours-visual.ts';
 import {makeFerrureBatch,type FerrureVisualFoot} from './ferrures-visual.ts';
@@ -275,7 +277,7 @@ function coastline(s: State, paths: [Point, Point][]) {
 function makeSea() {
   const mat = new T.ShaderMaterial({
     uniforms: {
-      uTime:{value:0}, uTide:{value:null as T.DataTexture|null}, uShoalTide:{value:null as T.DataTexture|null}, uShoalCenter:{value:new T.Vector2()}, uShoalEnabled:{value:0}, uNight:{value:0}, uStorm:{value:0},
+      uTime:{value:0}, uTide:{value:null as T.DataTexture|null}, uShoalTide:{value:null as T.DataTexture|null}, uShoalCenter:{value:new T.Vector2()}, uShoalEnabled:{value:0},uDentEnabled:{value:0},uDentCenter:{value:new T.Vector2()},uDentRadii:{value:new T.Vector2(17,20)}, uNight:{value:0}, uStorm:{value:0},
       uReefFoam:{value:null as T.DataTexture|null}, uSprayRain:{value:0}, uReefOrigin:{value:new T.Vector2()},
       uReefForward:{value:new T.Vector2()}, uReefSide:{value:new T.Vector2()}, uReefRect:{value:new T.Vector4()},
       uSkiffOn:{value:0},uSkiffCenter:{value:new T.Vector2()},uSkiffLocal:{value:new T.Matrix4()},uSkiffSpans:{value:Array.from({length:skiffWaterCount},()=>new T.Vector2())},
@@ -286,7 +288,7 @@ function makeSea() {
       void main(){ vec4 w=modelMatrix*vec4(position,1.); vec4 p=viewMatrix*w;
       vWorld=w.xyz; vDepth=-p.z; gl_Position=projectionMatrix*p; }`,
     fragmentShader: `varying vec3 vWorld; varying float vDepth;
-      uniform float uTime,uNight,uStorm; uniform vec3 uDeep,uShallow,uBrine,uFoam,uFog; uniform sampler2D uTide,uShoalTide; uniform vec2 uShoalCenter; uniform float uShoalEnabled;
+      uniform float uTime,uNight,uStorm; uniform vec3 uDeep,uShallow,uBrine,uFoam,uFog; uniform sampler2D uTide,uShoalTide; uniform vec2 uShoalCenter; uniform float uShoalEnabled,uDentEnabled; uniform vec2 uDentCenter,uDentRadii;
       uniform sampler2D uReefFoam; uniform float uSprayRain;
       uniform vec2 uReefOrigin,uReefForward,uReefSide; uniform vec4 uReefRect;
       uniform float uSkiffOn; uniform vec2 uSkiffCenter; uniform mat4 uSkiffLocal;
@@ -313,6 +315,12 @@ function makeSea() {
           float sh=texture2D(uShoalTide,vec2(b*.15915494+.5+.0009765625,.5)).r*110.;
           float v=length(small)-sh;
           if(v<ed){ed=v;a=b;}
+        }
+        if(uDentEnabled>.5){
+          vec2 off=p-uDentCenter;
+          float normalized=length(off/uDentRadii);
+          float shoreDist=(normalized-1.)*length(off)/max(.0001,normalized);
+          if(shoreDist<ed){ed=shoreDist;a=atan(off.y,off.x);}
         }
         float d=max(0.,ed);
         float swell=dot(p,vec2(.55,.22))-uTime*.68+1.6*sin(dot(p,vec2(.071,-.125)));
@@ -1614,7 +1622,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     void heroDisplay.load(async()=>{
       const {makeBlenderHero}=await import('./heros-blender.ts');
       const asset=new URL('./assets/naufrage.glb',import.meta.url).href;
-      hero=await makeBlenderHero(asset,(x,z)=>worldHeight(liveSeed,x,z),entity.axe);
+      hero=await makeBlenderHero(asset,(x,z)=>dentRender?dentRender.height(x,z):worldHeight(liveSeed,x,z),entity.axe);
       if(dead){disposeTree(hero.scene);throw new Error('Rendu fermé');}
       return hero.scene;
     });
@@ -2115,7 +2123,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const marks={carreletModele:status.model,contrepoidsPhase:status.phase,carreletFilet:status.filet,carreletBanc:status.banc};
     for(const [key,value] of Object.entries(marks))if(canvas.dataset[key]!==value)canvas.dataset[key]=value;
   }
-  function animateActors(s:State, player:Point&{a:number}, y:number, dt:number,cloches?:NonNullable<ReturnType<typeof presentationCloches>>){
+  function animateActors(s:State, player:Point&{a:number}, y:number, dt:number,cloches?:Pick<NonNullable<ReturnType<typeof presentationCloches>>,'atSea'|'height'>,excursionZone='cloches'){
     const hit=s.hit??0, sailing=cloches?.atSea??atSea(s);
     const {phase,speed:travelSpeed}=walking(player,elapsed,sailing);
     const speed=travelSpeed*turnStride(heading,player.a);
@@ -2164,7 +2172,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
     }else if(cloches)playerShadow.position.set(player.x,y+.035,player.z);
     else alignToGround(s,player.x,player.z,playerShadow);
-    if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+(cloches?'cloches':s.region),
+    if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+(cloches?excursionZone:s.region),
       dt,speed,reduced,action,carryWeight,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,equippedPic:s.atelier?.pic,equippedCape:s.atelier?.cape,elapsed,seat:sailing?skiff.group:undefined});
     const capeMode=!s.atelier?.cape?'none':modern&&hero?.capeVisible?'blender':'secours';
     if(canvas.dataset.cape!==capeMode)canvas.dataset.cape=capeMode;
@@ -2203,7 +2211,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
     setChalk([],()=>0,"title");setFerrures([],[],false,"title");
-    cleanCloches();delete canvas.dataset.foursModele;delete canvas.dataset.ferrureModele;
+    clearDent();cleanCloches();delete canvas.dataset.foursModele;delete canvas.dataset.ferrureModele;
     if(dead||!sizeCanvas())return false;
     const canvasBox=canvas.getBoundingClientRect();
     const x=clamp(Math.round(box.left-canvasBox.left),0,viewWidth),y=clamp(Math.round(canvasBox.bottom-box.bottom),0,viewHeight);
@@ -2248,6 +2256,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
     if(dead)return;
+    clearDent();
     if(stateSeed!==s.seed)loadLand(s);
     if(!canotAttempted)preloadCanot();
     if(clochesRender?.seed!==s.seed||clochesRender?.wind!==v.wind){
@@ -2265,6 +2274,23 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     dt=clamp(Number.isFinite(dt)?dt:0,0,.08);elapsed+=dt;
     clochesRender!.visual.update(elapsed,reduced);
     if(forge&&clochesRender!.fours){clochesRender!.fours.sync(forge.view);canvas.dataset.foursModele=clochesRender!.fours.status();}
+    drawExcursion(s,v,dt,pose,'cloches');
+  }
+  let dentRender:{seed:number;visual:ReturnType<typeof makeDentVisual>;height:(x:number,z:number)=>number}|undefined;
+  function dentRenderable(){return !dead&&!gl.isContextLost();}
+  function clearDent(){seaMat.uniforms.uDentEnabled.value=0;if(dentRender){dentRender.visual.dispose();dentRender=undefined;}delete canvas.dataset.dentModele;delete canvas.dataset.gesteDent;}
+  function drawDent(s:State,v:NonNullable<ReturnType<typeof presentationDent>>,dt:number,pose:MotionPose){
+    if(!dentRenderable())return;
+    cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;
+    if(stateSeed!==s.seed)loadLand(s);
+    if(!canotAttempted)preloadCanot();
+    if(dentRender?.seed!==s.seed){clearDent();const visual=makeDentVisual(v.site);stage.add(visual.group);dentRender={seed:s.seed,visual,height:v.height};}
+    seaMat.uniforms.uDentEnabled.value=1;seaMat.uniforms.uDentCenter.value.set(v.site.center.x,v.site.center.z);seaMat.uniforms.uDentRadii.value.set(v.site.rx,v.site.rz);
+    dentRender.visual.sync(pose);canvas.dataset.dentModele='relief-natif-rebuild1';
+    dt=clamp(Number.isFinite(dt)?dt:0,0,.08);elapsed+=dt;
+    drawExcursion(s,v,dt,pose,'dent');
+  }
+  function drawExcursion(s:State,v:Pick<NonNullable<ReturnType<typeof presentationCloches>>,'height'|'atSea'|'boat'>,dt:number,pose:MotionPose,zone:'cloches'|'dent'){
     action=undefined;pending=undefined;owner=undefined;preview.visible=false;fireShadow.visible=false;
     const h=v.height(pose.x,pose.z);
     const snap=!init||Math.hypot(focus.x-pose.x,focus.z-pose.z)>11;
@@ -2273,6 +2299,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     heading+=turn*(snap||reduced?1:1-Math.exp(-dt*20));
     azimuth=mix(azimuth,angleTarget,reduced?1:1-Math.exp(-dt*17));
     zoomFactor=mix(zoomFactor,zoomTarget,reduced?1:1-Math.exp(-dt*17));
+    if(zone==='dent'){pitchNow=.785;seaMat.uniforms.uSprayRain.value=0;}
     if(!fit(zoomFactor*(v.atSea?1.39:1)))return;
     const p=.785,horizontal=Math.cos(p)*62;
     // The projected excursion keeps the historical shore in the same sea.
@@ -2300,14 +2327,14 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const weather=seaWeather(s.t),cycle=s.t%900;
     syncSky(elapsed,cycle>=694?.8:0,weather.storm,cycle>=560&&cycle<650?.5:0);
     syncRain(s,cycle>=610&&cycle<873?weather.storm:0,h,pose);
-    animateActors(s,pose,h,dt,v);
+    animateActors(s,pose,h,dt,v,zone);
     init=true;hasFrame=true;
-    canvas.dataset.gesteCloches=v.atSea?'ramer':'marcher';
+    canvas.dataset[zone==='dent'?'gesteDent':'gesteCloches']=v.atSea?'ramer':'marcher';
     renderer.render(stage,lens);
   }
   function draw(s:State,dt:number,presentation?:MotionPose){
     if(dead)return;
-    cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;delete canvas.dataset.gouletExcursion;
+    clearDent();cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;delete canvas.dataset.gouletExcursion;
     const metal=ferrures.counts();if(metal.placedCount||metal.previewCount)canvas.dataset.ferrureModele=ferrures.status();else delete canvas.dataset.ferrureModele;
     groundState=s;
     if(titleFrame)titleFrame='';
@@ -2394,7 +2421,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const {origin:o,direction:d}=cast.ray;
     if(d.y>=-.01)return null;
     const start=Math.max(0,(22-o.y)/d.y), end=(.024-o.y)/d.y+.04;
-    const height=(x:number,z:number)=>groundState?constructionGround(groundState,x,z):worldHeight(liveSeed,x,z);
+    const height=(x:number,z:number)=>dentRender?dentRender.height(x,z):groundState?constructionGround(groundState,x,z):worldHeight(liveSeed,x,z);
     const alt=(r:number)=>o.y+d.y*r - Math.max(.024,height(o.x+d.x*r,o.z+d.z*r));
     for(let f=start;f<=end+1.24;f+=1.24){
       const p=Math.min(f,end);
@@ -2417,13 +2444,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function screenOf(p:Point){
     if(!Number.isFinite(p.x+p.z))return null;
-    return screenOfPoint(face.set(p.x,worldHeight(liveSeed,p.x,p.z)+1.62,p.z));
+    return screenOfPoint(face.set(p.x,(dentRender?dentRender.height(p.x,p.z):worldHeight(liveSeed,p.x,p.z))+1.62,p.z));
   }
   function screenCargo(){
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,setChalk,setFerrures,
+    draw,drawCloches,drawDent,dentRenderable,clearDent,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,setChalk,setFerrures,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
@@ -2448,7 +2475,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       cableBasketAsset?.dispose();
       vestigesAsset?.dispose();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
-      cleanCloches();disposeTree(stage);
+      clearDent();cleanCloches();disposeTree(stage);
       quayModel?.dispose();
       if(canotModel){
         for(const part of Object.values(canotModel.parts))shared.delete(part.geometry);

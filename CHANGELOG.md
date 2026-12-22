@@ -9,6 +9,10 @@
 
 [Recette laboratoire](docs/QA-MURET-INDICE-LAB.md) : 580/580 moteur, build, 5 contrôles Chromium ciblés verts au fil des deux derniers lots dont les deux vraies fixations, les deux appuis et le folio. Comparatif de 36 états contre e614873 strictement identiques ; ni migration ni changement de terrain ou d'action. Cumul greffé sur l’arbre de la 0.1.106 publiée : 580/580 moteur, build, 16/16 Chromium ciblés sans retry et 36/36 checkpoints identiques à cette base. Les 442 cas de la version précédente restent tous dans les 443 scénarios (nouveau test de balayage folio). Revue et recette GitHub complète restent nécessaires avant publication.
 
+### Laboratoire reconstruction Dent rebuild1 (non publié, accès explicite)
+
+- Rendu terrain indépendant issu du vrai relief reconstruit, quai et abri ouvert, réemploi des GLB héros/canot avec secours. Garde WebGL et nettoyage des scènes ; deux smokes isolés 320×568/844×390 sur huit vrais carnets, context loss et vérification octet pour octet. [Recette et limites](docs/QA-DENT-RENDER-REBUILD1.md). Le rendu seul ne changeait ni APP ni lecteur v10 ; cumul avec accès explicite `?dent-lab=1`, garde du renderer vivant, Atlas local et ancienne carte conservée, vérifiés en deux parcours complets aller-retour et perte/restauration de contexte. Correctif de recouvrement des indications en paysage en cours de recette.
+
 ## 0.1.106 · Arpenteurs et Fours des Cloches (publié le 22 décembre 2026)
 
 - Retours joueur du 22/12 : surfaces de bois corrigées sans changer la marche, pontons actifs mieux repérés par une vraie lanterne, tours côtiers du Rivage et du Goulet ouverts. Indices locaux distinguant essai et fixation définitive et effet réel de la digue/claie. [Recette et limites](docs/RETOURS-FABIEN-22-12.md). 576 tests moteur, build ; 68 voisins puis 31 parcours de cumul verts, et 17 scénarios ciblés RC couverts (16/17 puis reprise 4/4 après espacement des gestes émulés, même produit). Navigation réelle et reprise validées ; GitHub et mise en ligne validés sur l’arbre exact : production #199, 576/576 moteur, 442/442 Chromium, 58/58 fichiers Pages attestés (`7e1c24de`).

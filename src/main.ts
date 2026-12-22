@@ -601,6 +601,7 @@ function hudDent(d:NonNullable<ReturnType<typeof presentationDent>>){
 function hud(){
   syncHudInventory();
   const dent=presentationDent(session),trip=presentationCloches(session);
+  document.body.classList.toggle('dent-field',!!dent&&!dent.atSea);
   if(dent){setHalleNotice(false);hudDent(dent);return;}
   mapButton.setAttribute('aria-label','Ouvrir la carte du rivage');mapButton.title='Carte du rivage (M)';
   setHalleNotice(!trip&&!mode&&!surveying&&!blocked()&&!s.cite&&surLeChantierCite(s));
