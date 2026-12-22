@@ -1,0 +1,21 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: A1 correctly refuses future modules; proof adapter needed
++ actual - expected
+
++ 'future'
+- 'alpine-proof'
+
+    at file:///workspace/scratch/ef9dd331e0cf/duskvarn-110-published-proof/[eval1]:98:613
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'future',
+  expected: 'alpine-proof',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

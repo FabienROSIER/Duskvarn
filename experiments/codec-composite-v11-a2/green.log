@@ -1,0 +1,192 @@
+{
+  "F": [
+    {
+      "p": "evaluator-only-initial.json",
+      "k": "duskvarn-v1-1-backup",
+      "sourceSha": "bb3df8524443b392d72e8de3e3d556037f34147c95f0656661c3cc947bd576ec",
+      "compositeSha": "9578d3f8e838c8f014a8c82aba8b0915673ebaa10f71f7f62d8a3c9e77a61dbb",
+      "priorSha": "b08a4d77ee1106f9e2ea15f4a6c0c65feebd0059efa1f609576f5a6ed5870839",
+      "priorVersion": 5,
+      "t": 1400.5866666658947,
+      "bag": {
+        "bois": 0,
+        "pierre": 2,
+        "fibre": 1,
+        "baies": 0
+      },
+      "active": "massif",
+      "chantier": "ruine",
+      "exact": true
+    },
+    {
+      "p": "evaluator-only-initial.json",
+      "k": "duskvarn-v1-1",
+      "sourceSha": "dba8d0ba08ca353a7139e8d9f7829ec9ce44de42f2aa81b7c03ffd5fcee1e7f6",
+      "compositeSha": "ef4d1d551e8a40e1760bcc933b380604daf207f5189e3a66eb249692e4a83459",
+      "priorSha": "0b32d13b833f9c2bfdbcad7a68e8e9a69035da207d80ff976f4581c431261b9a",
+      "priorVersion": 5,
+      "t": 1403.0866666658924,
+      "bag": {
+        "bois": 0,
+        "pierre": 2,
+        "fibre": 1,
+        "baies": 0
+      },
+      "active": "massif",
+      "chantier": "ruine",
+      "exact": true
+    },
+    {
+      "p": "evaluator-only-save.json",
+      "k": "duskvarn-v1-1-backup",
+      "sourceSha": "a192ab8b361683f257ecf7a43541c0549e334247124844187147383a4e1a4c12",
+      "compositeSha": "a09603a6bfd810bb559710b7c3ce29a6691ff03e49c80f867ba69c021132174a",
+      "priorSha": "620d77cb07d0064848f28f170bc1fb107ba3d03280306a34b30189e5d598f9f7",
+      "priorVersion": 5,
+      "t": 1899.1533333321079,
+      "bag": {
+        "bois": 1,
+        "pierre": 2,
+        "fibre": 0,
+        "baies": 0
+      },
+      "active": "massif",
+      "chantier": "restaure",
+      "exact": true
+    },
+    {
+      "p": "evaluator-only-save.json",
+      "k": "duskvarn-v1-1",
+      "sourceSha": "9ed6b3f5dab84db72759bf3848657f09db3be77f0337a6211e04abcbf7c5250a",
+      "compositeSha": "b10431c55004e87e00fb7e132d5b0836b4e28e6f50d04d1aca2d954dfef60da1",
+      "priorSha": "af20f4dd519e1fd2ed1e434d7d16f22c206ecd0d17bc5ad5fb39d10eafe06c31",
+      "priorVersion": 5,
+      "t": 1903.2199999987708,
+      "bag": {
+        "bois": 1,
+        "pierre": 2,
+        "fibre": 0,
+        "baies": 0
+      },
+      "active": "massif",
+      "chantier": "restaure",
+      "exact": true
+    }
+  ],
+  "more": [
+    {
+      "p": "317-best.json",
+      "kind": "alpine-proof",
+      "exact": true
+    },
+    {
+      "p": "317-harvest.json",
+      "kind": "alpine-proof",
+      "exact": true
+    },
+    {
+      "p": "317-out.json",
+      "kind": "alpine-proof",
+      "exact": true
+    },
+    {
+      "p": "317-quai.json",
+      "kind": "alpine-proof",
+      "exact": true
+    },
+    {
+      "p": "317-regrown.json",
+      "kind": "alpine-proof",
+      "exact": true
+    },
+    {
+      "p": "317-second.json",
+      "kind": "alpine-proof",
+      "exact": true
+    },
+    {
+      "p": "317-work.json",
+      "kind": "alpine-proof",
+      "exact": true
+    },
+    {
+      "p": "42-best.json",
+      "kind": "alpine-proof",
+      "exact": true
+    },
+    {
+      "p": "42-harvest.json",
+      "kind": "alpine-proof",
+      "exact": true
+    },
+    {
+      "p": "42-out.json",
+      "kind": "alpine-proof",
+      "exact": true
+    },
+    {
+      "p": "42-quai.json",
+      "kind": "alpine-proof",
+      "exact": true
+    },
+    {
+      "p": "42-regrown.json",
+      "kind": "alpine-proof",
+      "exact": true
+    },
+    {
+      "p": "42-second.json",
+      "kind": "alpine-proof",
+      "exact": true
+    },
+    {
+      "p": "42-work.json",
+      "kind": "alpine-proof",
+      "exact": true
+    }
+  ],
+  "dent": [
+    {
+      "p": "233-abri.json",
+      "kind": "dent-proof",
+      "exact": true
+    },
+    {
+      "p": "233-marine.json",
+      "kind": "dent-proof",
+      "exact": true
+    },
+    {
+      "p": "233-neige.json",
+      "kind": "dent-proof",
+      "exact": true
+    },
+    {
+      "p": "233-quai.json",
+      "kind": "dent-proof",
+      "exact": true
+    },
+    {
+      "p": "42-abri.json",
+      "kind": "dent-proof",
+      "exact": true
+    },
+    {
+      "p": "42-marine.json",
+      "kind": "dent-proof",
+      "exact": true
+    },
+    {
+      "p": "42-neige.json",
+      "kind": "dent-proof",
+      "exact": true
+    },
+    {
+      "p": "42-quai.json",
+      "kind": "dent-proof",
+      "exact": true
+    }
+  ],
+  "oldReadersProtected": true,
+  "coexistence": "not proven/conflict refused"
+}
