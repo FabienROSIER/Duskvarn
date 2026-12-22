@@ -1,3 +1,4 @@
+import {chantierConflict,withMassifChantier} from './ancien-chantier.ts';
 /** Laboratory transactions: common materials, actual feet and no position injection. */
 import {ASSISE_CAPABILITY,assemblyMaterials,assiseBoxes,assiseGeometry,assiseRect,previewAssise,rectsOverlap,validateAssises,withAssises,type Assise,type AssiseRequest,type AssiseGeometry} from './assises-pente.ts';
 import {massifBaseSite,massifActiveSite,type MassifSession} from './massif.ts';
@@ -24,7 +25,7 @@ const refund=(b:Bag,c:Bag)=>{for(const k of Object.keys(c) as (keyof Bag)[])b[k]
 const setState=(s:MassifSession,decks:Assise[],bench=s.assises?.bench)=>{if(decks.length||bench)s.assises={decks,...(bench?{bench}:{})};else delete s.assises;};
 const bbox=(p:P,a:number,hx:number,hz:number)=>assiseRect(p,a,hx,hz);
 const benBox=(p:LocalBench)=>bbox(p,p.a,1.015,.415);
-export const massifFoundationSite=(s:MassifSession)=>withAssises(massifBaseSite(s),s.assises?.decks);
+export const massifFoundationSite=(s:MassifSession)=>withMassifChantier(s,withAssises(massifBaseSite(s),s.assises?.decks));
 export const massifAssiseGeometry=(s:MassifSession)=>validateAssises(massifBaseSite(s),s.assises?.decks??[]);
 export function rampOverlap(s:MassifSession,p:P,a:number,hx:number,hz:number){const b=bbox(p,a,hx,hz);return !!massifAssiseGeometry(s)?.some(g=>g.ramp&&rectsOverlap(b,g.ramp.box));}
 function works(s:MassifSession){
@@ -39,7 +40,7 @@ export function previewMassifAssise(s:MassifSession,r:AssiseRequest){
  if(!finite(r)||dist(player,r)>6)return no('Approche le chantier.');
  const f=massifBaseSite(s),list=s.assises?.decks??[],old=validateAssises(f,list);if(!old)return no('Assises invalides.');
  const p=previewAssise(f,list,r);if(!p.ok)return p;
- if(conflictWork(s,p.geometry)||conflictPlayer(p.geometry,player))return no('Laisse libres les ouvrages et ton appui actuel.');
+ if(assiseBoxes(p.geometry).some(b=>chantierConflict(s,b,b.a,b.hx,b.hz))||conflictWork(s,p.geometry)||conflictPlayer(p.geometry,player))return no('Laisse libres les ouvrages et ton appui actuel.');
  const gs=validateAssises(f,[...list,p.assise]);if(!gs)return no('Raccord invalide.');
  const cost=difference(assemblyMaterials(gs),assemblyMaterials(old));
  if(!enough(s.core.world.bag,cost))return {...no('Matériaux manquants.'),cost,geometry:p.geometry};
@@ -110,7 +111,7 @@ export function previewMassifBench(s:MassifSession,p:P,a=0){
  if(s.assises?.bench)return no('Un établi est déjà installé.');
  if(!Number.isFinite(a))return no('Angle invalide.');
  const b={x:p.x,z:p.z,a:normalize(a)},f=massifFoundationSite(s),g=benchGeometry(f,b);if(!g.ok)return g;
- if(benchCampConflict(f,b,s.camp)||rampOverlap(s,b,b.a,1.015,.415)||occupied(body,frame(b,-b.a).local(player),PLAYER_CLEARANCE))return no('Garde libres le joueur, le raccord et les ouvrages.');
+ if(chantierConflict(s,b,b.a,1.015,.415)||benchCampConflict(f,b,s.camp)||rampOverlap(s,b,b.a,1.015,.415)||occupied(body,frame(b,-b.a).local(player),PLAYER_CLEARANCE))return no('Garde libres le joueur, le raccord et les ouvrages.');
  if(!enough(s.core.world.bag,costs.etabli))return no('Matériaux manquants.');
  return {ok:true as const,why:'Établi porté par les appuis.',bench:b,cost:{...costs.etabli}};
 }
