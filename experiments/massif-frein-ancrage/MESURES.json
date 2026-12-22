@@ -1,0 +1,797 @@
+{
+  "base": "cce14f08cb861a384be96116643a538a43aa4211",
+  "source": "actions natives et témoins guidés, non durée d’une partie humaine",
+  "properties": {
+    "bois": {
+      "mass": 0.06,
+      "drag": 0.19
+    },
+    "fer": {
+      "mass": 0.1,
+      "drag": 0.25
+    }
+  },
+  "records": [
+    {
+      "seed": 42,
+      "method": "bois",
+      "preparation": {
+        "begin": 900.0199999996713,
+        "preInstall": 901.9533333330029,
+        "after": 904.819999999667,
+        "before": {
+          "bag": {
+            "bois": 8,
+            "pierre": 5,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 1,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "kits": 0
+        },
+        "afterPrice": {
+          "bag": {
+            "bois": 8,
+            "pierre": 4,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "kits": 0
+        }
+      },
+      "start": {
+        "t": 1119.8699999994824,
+        "hp": 100,
+        "temp": 75.89375000002192,
+        "bag": {
+          "bois": 8,
+          "pierre": 4,
+          "fibre": 3,
+          "baies": 0
+        },
+        "stock": {
+          "corde": 0,
+          "planche": 0,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "player": {
+          "x": 195.99582551270632,
+          "z": -368.9980577829888,
+          "a": 2.0062667804525276
+        },
+        "speed": 0
+      },
+      "grade": -0.619839635604813,
+      "nativeBrake": {
+        "t": 1120.8699999994815,
+        "hp": 100,
+        "temp": 75.51875000002227,
+        "bag": {
+          "bois": 8,
+          "pierre": 4,
+          "fibre": 3,
+          "baies": 0
+        },
+        "stock": {
+          "corde": 0,
+          "planche": 0,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "player": {
+          "x": 196.13987009076052,
+          "z": -369.24755031073374,
+          "a": 2.6179938779914944
+        },
+        "speed": 0.5634899923177887
+      },
+      "held": {
+        "t": 1120.8699999994815,
+        "hp": 100,
+        "temp": 75.51875000002227,
+        "bag": {
+          "bois": 8,
+          "pierre": 4,
+          "fibre": 3,
+          "baies": 0
+        },
+        "stock": {
+          "corde": 0,
+          "planche": 0,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "player": {
+          "x": 195.99582551270632,
+          "z": -368.9980577829888,
+          "a": 2.6179938779914944
+        },
+        "speed": 0
+      },
+      "beforeBrake": {
+        "t": 1121.2699999994811,
+        "hp": 100,
+        "temp": 75.3687500000224,
+        "bag": {
+          "bois": 8,
+          "pierre": 4,
+          "fibre": 3,
+          "baies": 0
+        },
+        "stock": {
+          "corde": 0,
+          "planche": 0,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "player": {
+          "x": 196.1533644649969,
+          "z": -369.2709232525274,
+          "a": 2.6179938779914944
+        },
+        "speed": 1.5617565252763563
+      },
+      "stop": {
+        "t": 1123.2533333328126,
+        "hp": 100,
+        "temp": 74.62500000002308,
+        "bag": {
+          "bois": 8,
+          "pierre": 4,
+          "fibre": 3,
+          "baies": 0
+        },
+        "stock": {
+          "corde": 0,
+          "planche": 0,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "player": {
+          "x": 196.90112654933813,
+          "z": -370.56608517458005,
+          "a": 2.6179938779914944
+        },
+        "speed": 0.006979805128951997
+      },
+      "braking": 1.9833333333333334,
+      "release": 0.4,
+      "distance": 1.4955241686825036,
+      "compare": {
+        "base": {
+          "t": 1119.8699999994824,
+          "hp": 100,
+          "temp": 75.89375000002192,
+          "bag": {
+            "bois": 8,
+            "pierre": 4,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 195.99582551270632,
+            "z": -368.9980577829888,
+            "a": 2.0062667804525276
+          },
+          "speed": 0
+        },
+        "direct": {
+          "seconds": 0.5833333333328028,
+          "end": {
+            "t": 1120.4533333328152,
+            "hp": 100,
+            "temp": 75.67500000002212,
+            "bag": {
+              "bois": 8,
+              "pierre": 4,
+              "fibre": 3,
+              "baies": 0
+            },
+            "stock": {
+              "corde": 0,
+              "planche": 0,
+              "pic": false,
+              "cape": true,
+              "lame": false
+            },
+            "player": {
+              "x": 196.8868671793725,
+              "z": -370.54138722131563,
+              "a": 2.617993877991729
+            },
+            "speed": 0
+          }
+        },
+        "gentler": {
+          "heading": 1.832595714594046,
+          "grade": -0.16695428253343803,
+          "seconds": 1.0333333333323935,
+          "glideDistance": 0.0835048251733131,
+          "walkDistance": 1.7525502288459232,
+          "end": {
+            "t": 1120.9033333328148,
+            "hp": 100,
+            "temp": 75.50625000002228,
+            "bag": {
+              "bois": 8,
+              "pierre": 4,
+              "fibre": 3,
+              "baies": 0
+            },
+            "stock": {
+              "corde": 0,
+              "planche": 0,
+              "pic": false,
+              "cape": true,
+              "lame": false
+            },
+            "player": {
+              "x": 196.89106476966165,
+              "z": -370.5472167533099,
+              "a": 2.6516922017372324
+            },
+            "speed": 0
+          }
+        },
+        "successfulHeadings": 5
+      },
+      "second": {
+        "grade": -0.6277438830026627,
+        "stop": {
+          "t": 1367.3533333325906,
+          "hp": 100,
+          "temp": 74.14375000002352,
+          "bag": {
+            "bois": 8,
+            "pierre": 4,
+            "fibre": 3,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 200.89259045994993,
+            "z": -370.55760710761024,
+            "a": 2.6179938779914944
+          },
+          "speed": 0.002206753937842672
+        },
+        "braking": 2.0833333333333335,
+        "distance": 1.5110819707691778
+      },
+      "descendUnchanged": {
+        "distance": 171.4261657252105,
+        "seconds": 42.33333333333221
+      },
+      "pureSameStart": {
+        "p": {
+          "x": 196,
+          "z": -369,
+          "heading": 2.6179938779914944,
+          "speed": 1.5
+        },
+        "grade": -0.6198419324583426,
+        "methods": [
+          {
+            "method": "bois",
+            "contact": {
+              "engaged": true,
+              "extraMu": 0.1792452830188679,
+              "reason": "ready",
+              "contacts": [
+                {
+                  "x": 195.66660254037845,
+                  "z": -368.22253866082104,
+                  "y": 56.034930490573394,
+                  "delta": 0.00037733602335521255,
+                  "snow": true,
+                  "supported": true
+                },
+                {
+                  "x": 195.49339745962158,
+                  "z": -368.32253866082107,
+                  "y": 55.95767942008876,
+                  "delta": 0.0001418871056770854,
+                  "snow": true,
+                  "supported": true
+                },
+                {
+                  "x": 195.78660254037842,
+                  "z": -368.4303847577293,
+                  "y": 55.885843398843484,
+                  "delta": 0.00005230808344691695,
+                  "snow": true,
+                  "supported": true
+                },
+                {
+                  "x": 195.61339745962155,
+                  "z": -368.53038475772934,
+                  "y": 55.808736786167515,
+                  "delta": -0.00003868302556497838,
+                  "snow": true,
+                  "supported": true
+                }
+              ]
+            },
+            "seconds": 1.9333333333333333,
+            "distance": 1.3962380351915085,
+            "speed": 0.0016691962536552595
+          },
+          {
+            "method": "fer",
+            "contact": {
+              "engaged": true,
+              "extraMu": 0.22727272727272727,
+              "reason": "ready",
+              "contacts": [
+                {
+                  "x": 195.66660254037845,
+                  "z": -368.22253866082104,
+                  "y": 56.034930490573394,
+                  "delta": 0.00037733602335521255,
+                  "snow": true,
+                  "supported": true
+                },
+                {
+                  "x": 195.49339745962158,
+                  "z": -368.32253866082107,
+                  "y": 55.95767942008876,
+                  "delta": 0.0001418871056770854,
+                  "snow": true,
+                  "supported": true
+                },
+                {
+                  "x": 195.78660254037842,
+                  "z": -368.4303847577293,
+                  "y": 55.885843398843484,
+                  "delta": 0.00005230808344691695,
+                  "snow": true,
+                  "supported": true
+                },
+                {
+                  "x": 195.61339745962155,
+                  "z": -368.53038475772934,
+                  "y": 55.808736786167515,
+                  "delta": -0.00003868302556497838,
+                  "snow": true,
+                  "supported": true
+                }
+              ]
+            },
+            "seconds": 1.35,
+            "distance": 0.9826786900000597,
+            "speed": 0
+          }
+        ]
+      },
+      "hashes": {
+        "42-quai": "5daee79eee13090d5b61622a94d3efe5ce9acd22b3d6995571fbabc0cd126c08",
+        "42-mid": "7b7698ace5435102094b0b3a996c2f1410c4e27a0f2e59ea39a31b0c068f51c8",
+        "42-stop": "f03770b02194bc2f19107a822f98825e42fe61ae696d4ade87e6f8d0810b59ad",
+        "42-retour-dent": "66ef59842620464166a36df10c5032852673ee882be4fee78e66db8fcf0e0491",
+        "42-revisite": "6060a93dce2f8a52ac95bddb369e9194a4802a7e2a559c4125ed77c460297b31"
+      }
+    },
+    {
+      "seed": 317,
+      "method": "fer",
+      "preparation": {
+        "begin": 900.0199999996713,
+        "preInstall": 1024.769999999558,
+        "after": 1028.836666666221,
+        "before": {
+          "bag": {
+            "bois": 11,
+            "pierre": 5,
+            "fibre": 4,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 1,
+            "planche": 0,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "kits": 1
+        },
+        "afterPrice": {
+          "bag": {
+            "bois": 11,
+            "pierre": 5,
+            "fibre": 4,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "kits": 0
+        }
+      },
+      "start": {
+        "t": 1248.6699999993662,
+        "hp": 100,
+        "temp": 77.17500000002076,
+        "bag": {
+          "bois": 11,
+          "pierre": 5,
+          "fibre": 4,
+          "baies": 0
+        },
+        "stock": {
+          "corde": 0,
+          "planche": 0,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "player": {
+          "x": 188.0049927017848,
+          "z": -384.9941636350751,
+          "a": -2.4339447218818693
+        },
+        "speed": 0
+      },
+      "grade": -0.6200086140760286,
+      "nativeBrake": {
+        "t": 1249.6699999993652,
+        "hp": 100,
+        "temp": 76.8000000000211,
+        "bag": {
+          "bois": 11,
+          "pierre": 5,
+          "fibre": 4,
+          "baies": 0
+        },
+        "stock": {
+          "corde": 0,
+          "planche": 0,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "player": {
+          "x": 188.0049927017848,
+          "z": -385.2836780997512,
+          "a": 3.141592653589793
+        },
+        "speed": 0.5680853573161885
+      },
+      "held": {
+        "t": 1249.6699999993652,
+        "hp": 100,
+        "temp": 76.8000000000211,
+        "bag": {
+          "bois": 11,
+          "pierre": 5,
+          "fibre": 4,
+          "baies": 0
+        },
+        "stock": {
+          "corde": 0,
+          "planche": 0,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "player": {
+          "x": 188.0049927017848,
+          "z": -384.9941636350751,
+          "a": 3.141592653589793
+        },
+        "speed": 0
+      },
+      "beforeBrake": {
+        "t": 1250.0699999993649,
+        "hp": 100,
+        "temp": 76.65000000002124,
+        "bag": {
+          "bois": 11,
+          "pierre": 5,
+          "fibre": 4,
+          "baies": 0
+        },
+        "stock": {
+          "corde": 0,
+          "planche": 0,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "player": {
+          "x": 188.0049927017848,
+          "z": -385.30936792234314,
+          "a": 3.141592653589793
+        },
+        "speed": 1.5627956090409152
+      },
+      "stop": {
+        "t": 1251.5199999993636,
+        "hp": 100,
+        "temp": 76.10625000002173,
+        "bag": {
+          "bois": 11,
+          "pierre": 5,
+          "fibre": 4,
+          "baies": 0
+        },
+        "stock": {
+          "corde": 0,
+          "planche": 0,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "player": {
+          "x": 188.0049927017848,
+          "z": -386.4059922515888,
+          "a": 3.141592653589793
+        },
+        "speed": 0.0070384836741114246
+      },
+      "braking": 1.45,
+      "release": 0.4,
+      "distance": 1.0966243292456852,
+      "compare": {
+        "base": {
+          "t": 1248.6699999993662,
+          "hp": 100,
+          "temp": 77.17500000002076,
+          "bag": {
+            "bois": 11,
+            "pierre": 5,
+            "fibre": 4,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 188.0049927017848,
+            "z": -384.9941636350751,
+            "a": -2.4339447218818693
+          },
+          "speed": 0
+        },
+        "direct": {
+          "seconds": 0.4499999999995907,
+          "end": {
+            "t": 1249.1199999993657,
+            "hp": 100,
+            "temp": 77.00625000002091,
+            "bag": {
+              "bois": 11,
+              "pierre": 5,
+              "fibre": 4,
+              "baies": 0
+            },
+            "stock": {
+              "corde": 0,
+              "planche": 0,
+              "pic": false,
+              "cape": true,
+              "lame": false
+            },
+            "player": {
+              "x": 188.0049927017848,
+              "z": -386.36891363507584,
+              "a": 3.141592653589793
+            },
+            "speed": 0
+          }
+        },
+        "gentler": {
+          "heading": 4.974188368183839,
+          "grade": -0.33999787684317884,
+          "seconds": 1.3333333333321207,
+          "glideDistance": 0.3548535446178404,
+          "walkDistance": 1.5422431144162518,
+          "end": {
+            "t": 1250.0033333326983,
+            "hp": 100,
+            "temp": 76.67500000002121,
+            "bag": {
+              "bois": 11,
+              "pierre": 5,
+              "fibre": 4,
+              "baies": 0
+            },
+            "stock": {
+              "corde": 0,
+              "planche": 0,
+              "pic": false,
+              "cape": true,
+              "lame": false
+            },
+            "player": {
+              "x": 188.00171605730938,
+              "z": -386.39161786382243,
+              "a": 2.917471954810242
+            },
+            "speed": 0
+          }
+        },
+        "successfulHeadings": 2
+      },
+      "second": {
+        "grade": -0.6675165045524789,
+        "stop": {
+          "t": 1493.78666666581,
+          "hp": 100,
+          "temp": 76.11250000002173,
+          "bag": {
+            "bois": 11,
+            "pierre": 5,
+            "fibre": 4,
+            "baies": 0
+          },
+          "stock": {
+            "corde": 0,
+            "planche": 0,
+            "pic": false,
+            "cape": true,
+            "lame": false
+          },
+          "player": {
+            "x": 191.9916506327173,
+            "z": -386.9626935221648,
+            "a": 3.141592653589793
+          },
+          "speed": 0.006146013712097801
+        },
+        "braking": 2.25,
+        "distance": 1.650227472257086
+      },
+      "descendUnchanged": {
+        "distance": 151.15238906675071,
+        "seconds": 35.56666666666593
+      },
+      "pureSameStart": {
+        "p": {
+          "x": 188,
+          "z": -385,
+          "heading": 3.141592653589793,
+          "speed": 1.5
+        },
+        "grade": -0.6199777078327084,
+        "methods": [
+          {
+            "method": "bois",
+            "contact": {
+              "engaged": true,
+              "extraMu": 0.1792452830188679,
+              "reason": "ready",
+              "contacts": [
+                {
+                  "x": 188.1,
+                  "z": -384.16,
+                  "y": 44.66849358223079,
+                  "delta": -0.0013261947716429745,
+                  "snow": true,
+                  "supported": true
+                },
+                {
+                  "x": 187.9,
+                  "z": -384.16,
+                  "y": 44.562999294214436,
+                  "delta": -0.002211076828785963,
+                  "snow": true,
+                  "supported": true
+                },
+                {
+                  "x": 188.1,
+                  "z": -384.4,
+                  "y": 44.52022365452897,
+                  "delta": -0.0008014725936078548,
+                  "snow": true,
+                  "supported": true
+                },
+                {
+                  "x": 187.9,
+                  "z": -384.4,
+                  "y": 44.4152673736552,
+                  "delta": -0.0011483475081703887,
+                  "snow": true,
+                  "supported": true
+                }
+              ]
+            },
+            "seconds": 2.05,
+            "distance": 1.4572506576327555,
+            "speed": 0.0032690753111952603
+          },
+          {
+            "method": "fer",
+            "contact": {
+              "engaged": true,
+              "extraMu": 0.22727272727272727,
+              "reason": "ready",
+              "contacts": [
+                {
+                  "x": 188.1,
+                  "z": -384.16,
+                  "y": 44.66849358223079,
+                  "delta": -0.0013261947716429745,
+                  "snow": true,
+                  "supported": true
+                },
+                {
+                  "x": 187.9,
+                  "z": -384.16,
+                  "y": 44.562999294214436,
+                  "delta": -0.002211076828785963,
+                  "snow": true,
+                  "supported": true
+                },
+                {
+                  "x": 188.1,
+                  "z": -384.4,
+                  "y": 44.52022365452897,
+                  "delta": -0.0008014725936078548,
+                  "snow": true,
+                  "supported": true
+                },
+                {
+                  "x": 187.9,
+                  "z": -384.4,
+                  "y": 44.4152673736552,
+                  "delta": -0.0011483475081703887,
+                  "snow": true,
+                  "supported": true
+                }
+              ]
+            },
+            "seconds": 1.3833333333333333,
+            "distance": 1.0041115954983297,
+            "speed": 0.004214804305654258
+          }
+        ]
+      },
+      "hashes": {
+        "317-quai-fer": "049f41a57e612f7e0fee00af4b6babfe980e90f4aea71d62f82f33fa5da187e3",
+        "317-mid-fer": "41f378789ddf0da0909cdc1077758e33082896c6d8854705a990035e9f034445",
+        "317-retour-dent-fer": "97f6205a72b11fa73eb1be72d8c86a5b8abb7dc330a327bce77c83858dd4c017",
+        "317-revisite-fer": "d00b8be5f13a25fd3020a6760061ddff8a26bae826ba8746824f1fe90b8c4c7a"
+      }
+    }
+  ]
+}
