@@ -12,3 +12,5 @@ Base .110 `664f970b`, arbre `2801ffbc`. [Provenance, planche, source Blender et 
 - Établi II : achat global et outils, reprise tactile 320×480 ; 2 meubles historiques en I Blender provisoire conservent le vrai état II et le texte de Pause annonce le repli. Le réessai `?retry=2` monte les 2 vrais II.
 - Casier : vraie pose après panne volontaire et réessai, dépôt et reprise du stock. Caillebotis : vrai aperçu, pose, débit natif et reprise en 320×480 et 844×390.
 - Captures : [Établi I](../experiments/da-ateliers-integration/etabli-i.webp), [II en 320×480](../experiments/da-ateliers-integration/etabli-ii.webp), [casier](../experiments/da-ateliers-integration/casier.webp), [caillebotis repris en 844×390](../experiments/da-ateliers-integration/caillebotis-landscape.webp).
+
+Revue DA indépendante : casier et caillebotis paysage validés ; l'Établi II est lisible en situation portrait. L'angle et la notice couvrant le I empêchent une comparaison visuelle stricte I/II avec ces captures : faire un avant/après cadré à l'identique, après extinction normale des notices, dans la prochaine recette du cumul. Pas de modification artistique demandée.

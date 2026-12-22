@@ -1,6 +1,6 @@
 # Historique
 
-## Atelier Blender · futur lot .111 (non publié)
+### Atelier Blender · futur lot .111 (non publié)
 
 - Établi I et casier : vrai mesh Blender sans proxy Clay ; Établi II distinct selon le palier global, caillebotis et aperçus issus des mêmes maillages. Aucun changement de recette, stock, empreinte, accès ou carnet. Modèle absent : garde ciblée et réessai ; I Blender provisoire explicitement annoncé pour un II existant. [Contrat et preuves](docs/QA-ATELIERS-BLENDER-LAB.md).
 
