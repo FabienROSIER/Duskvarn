@@ -1,5 +1,6 @@
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,restore,serialize,useCable,worldCableRoute,worldCableStatus} from '../src/world.ts';
+import {installArrivalClock,pauseArrivalClock,stationCableArrival} from './stationary-arrival.ts';
 const key='duskvarn-v1-1',asset='**/stations-cable-*.glb';
 function seed(station:'upper'|'lower'){
   const s=newWorld(42);
@@ -19,7 +20,7 @@ test('la manivelle et la poulie suivent un envoi réellement freiné, repris, re
   try{
     const p=await c.newPage(),error:string[]=[];
     const canvas=p.locator('canvas');p.on('pageerror',e=>error.push(e.message));
-    await resume(p,serialize(seed('lower')));
+    await installArrivalClock(p);await resume(p,serialize(seed('lower')));
     await expect(p.locator('#cable-one')).toBeVisible();
     await expect(canvas).toHaveAttribute('data-stations-cable','blender',{timeout:14000});
     await p.locator('#camera-right').tap();
@@ -34,9 +35,14 @@ test('la manivelle et la poulie suivent un envoi réellement freiné, repris, re
     await p.reload();await p.locator('#continue').tap();
     await expect(canvas).toHaveAttribute('data-stations-motion','frein');
     expect((await read(p)).cable).toEqual(before);
-    await p.locator('#cable-resume').tap();
-    await expect(canvas).toHaveAttribute('data-stations-motion','descente');
-    await expect(p.locator('#cable-collect')).toBeVisible({timeout:26000});
+    await pauseArrivalClock(p);await p.locator('#cable-resume').tap();
+    const resumed=await read(p);
+    const received=await stationCableArrival(p,'descente',resumed,async()=>{
+      await expect(canvas).toHaveAttribute('data-stations-motion','descente');
+    });
+    await info.attach('temps-stations-descente',{body:JSON.stringify({duration:received.duration,before:received.before.cable,finished:received.delivered.t}),contentType:'application/json'});
+    await p.clock.resume();
+    await expect(p.locator('#cable-collect')).toBeVisible();
     await expect(canvas).toHaveAttribute('data-stations-motion','repos');
     await p.screenshot({path:info.outputPath('03-station-basse-reception-portrait.png')});
     await p.locator('#cable-collect').tap();

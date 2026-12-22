@@ -4,6 +4,8 @@
 
 ## Après la mise en ligne 0.1.106
 
+La [recette parallèle](docs/QA-CI-PARALLELE.md) est en préparation pour la 0.1.108 ; le pilote isolé a conservé les 442 parcours et réduit un passage de recette à environ 34 min. Les [résultats et contrats des travaux de longévité](docs/RECUPERATION-LONGEVITE-22-12.md) ont été sauvegardés séparément après indisponibilité du volume cloud : ils ne décrivent pas du contenu actuellement déployé. Reconstituer et qualifier chaque tranche, puis éprouver ses gestes avec des joueurs.
+
 La 0.1.106 est publiée le 22/12 (`7e1c24de`, 576/576 moteur, 442/442 Chromium, 58/58 fichiers publics attestés) : arpentage, Fours, sabots et correctifs de navigation/ressources. Développement Dent Blanche et terrasses suspendues en laboratoire séparé : le moteur de terrain et les primitives d’appuis sont étudiés, aucun de ces prototypes n’est intégré à la 0.1.106 ni au candidat 0.1.107.
 
 La [liste d’exécution](TODOLIST.md) regroupe les retours du test Android et distingue les travaux intégrés, ceux à vérifier et ceux restant à faire. La 0.1.105 a été mise en ligne le 22/12 (SHA `c65e1060`, 492 tests moteur, 391 tests navigateur, 56 fichiers publics attestés et 26 parcours sur ces fichiers). Les nouvelles évolutions reprennent en branche, sans modifier la version publique avant une nouvelle validation complète. Deux formes de durée de vie à éprouver séparément :
@@ -433,3 +435,7 @@ La navigation, le carnet distinct et l’Atlas des Cloches ont été réunis ave
 ## Décisions du laboratoire 22/12
 
 La [synthèse longévité](docs/LONGEVITE-22-12.md) distingue les preuves techniques des activités à valider. La Dent, la Cale, le Marais et les techniques de construction restent hors 0.1.106. La [proposition Dernière Halte](docs/LIGNE-ROUGE-DERNIERE-HALTE.md) retient comme fin un vrai service matériel facultatif entre rives, sans obligation de visites ni de collecte de clés ; l’atelier flottant seul n'est pas une finale. Prouver deux projets distincts, leur utilité après la fin et la reprise avant de développer ce fil rouge.
+
+### Découverte des Fours après la Cité (candidat privé 0.1.108)
+
+L’essai neutre 42 a visité Goulet et terrasses, mais la carte ne promet aucune activité aux Cloches déjà repérées. Une [piste d’exploration facultative](docs/QA-PISTE-ATLAS-CLOCHES.md) rappelle le vrai geste de passe en mer, sans révéler l’île avant son premier débarquement ; ensuite, un atelier à l’ouest du quai éveille la curiosité sans recette ni nouveau marqueur. L’essai neutre au quai 233 a découvert la forge, compris le choix de garder la paire et regagné le Goulet ; pas de pose réellement tentée avec les matériaux requis. La priorité distincte est une [aide locale lisible du four](docs/QA-FOUR-HINT.md) et la preuve d’un projet transféré non redondant, pas l’ajout d’un verrou ou d’une nouvelle recette. Aucun motif durable de retour démontré. Recette complète et nouvelle exploration neutre avant toute conclusion sur la durée de vie.

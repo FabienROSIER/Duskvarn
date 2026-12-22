@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import {installArrivalClock,pauseArrivalClock,stationCableArrival} from './stationary-arrival.ts';
 import {newWorld,restore,serialize,useCable,worldCableRoute,worldCableStatus} from '../src/world.ts';
 
 test('le bac suit le stock réel : frein, reprise et un seul retrait au quai',async({browser},info)=>{
@@ -16,7 +17,7 @@ test('le bac suit le stock réel : frein, reprise et un seul retrait au quai',as
   Object.assign(initial.player,route.receiver);
   await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(initial)});
   const read=async()=>worldCableStatus(restore(await p.evaluate(key=>localStorage.getItem(key)!,key))!);
-  await p.goto('/');await p.locator('#continue').tap();
+  await installArrivalClock(p);await p.goto('/');await p.locator('#continue').tap();
   const panel=p.locator('#cable-panel'),status=p.locator('#cable-status'),objective=p.locator('#objective');
   await expect(panel).toBeVisible();
   await expect(p.locator('#voyage-bar')).toBeHidden();
@@ -34,10 +35,14 @@ test('le bac suit le stock réel : frein, reprise et un seul retrait au quai',as
   await p.reload();await expect(p.locator('#continue')).toBeVisible();
   expect(await p.evaluate(key=>localStorage.getItem(key)!,key)).toBe(raw);
   await p.locator('#continue').tap();await expect(status).toContainText('au frein');
-  await p.locator('#cable-resume').tap();
+  await pauseArrivalClock(p);await p.locator('#cable-resume').tap();
   await expect(objective).toContainText('le bac descend');
   await expect(status).toContainText('descend avec 1 pierre');
-  await expect(p.locator('#cable-collect')).toBeVisible({timeout:26000});
+  const resumed=restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
+  const received=await stationCableArrival(p,'descente',resumed);
+  await info.attach('temps-descente',{body:JSON.stringify({duration:received.duration,before:received.before.cable,finished:received.delivered.t}),contentType:'application/json'});
+  await p.clock.resume();
+  await expect(p.locator('#cable-collect')).toBeVisible();
   await expect(objective).toHaveText('Bac chargé à la cale');
   await expect(status).toContainText('1 pierre à récupérer');
   expect(await read()).toMatchObject({phase:'reception',reserve:3,enTrajet:0,auQuai:1,dansSac:0});
@@ -53,13 +58,17 @@ test('le bac suit le stock réel : frein, reprise et un seul retrait au quai',as
   await expect(objective).toContainText('desserre le frein à la cale');
   await expect(p.locator('#cable-resume')).toBeInViewport({ratio:1});
   await p.screenshot({path:info.outputPath('bac-retour-arrete-320.png')});
-  await p.locator('#cable-resume').tap();
+  await pauseArrivalClock(p);await p.locator('#cable-resume').tap();
   // Le retrait est fait : le bac revient seul, le joueur reste libre sur le Goulet.
   await expect(status).toBeVisible();
   await expect(status).toContainText('remonte à vide');
   await expect(objective).toHaveText('Goulet noir · exploration libre');
   expect(await read()).toMatchObject({phase:'retour',braked:false,reserve:3,enTrajet:0,auQuai:0,dansSac:1});
-  await expect(p.locator('#cable-one')).toBeVisible({timeout:26000});
+  const returning=restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
+  const returned=await stationCableArrival(p,'retour',returning);
+  await info.attach('temps-retour',{body:JSON.stringify({duration:returned.duration,before:returned.before.cable,finished:returned.delivered.t}),contentType:'application/json'});
+  await p.clock.resume();
+  await expect(p.locator('#cable-one')).toBeVisible();
   await expect(status).toContainText('3 pierres dans la réserve');
   await expect(p.locator('#cable-collect')).toBeHidden();
   await p.locator('#pause').tap();

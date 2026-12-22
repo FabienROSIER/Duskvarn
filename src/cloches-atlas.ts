@@ -1,4 +1,5 @@
-import {archipelagoSheet,atlasPath,atlasPoint} from './carnet.ts';
+import {archipelagoSheet,atlasPath,atlasPoint,type ArchipelagoSheet} from './carnet.ts';
+import {forgeLearned} from './fours.ts';
 import {presentationCloches,type ClochesSession} from './cloches-session.ts';
 import {clochesIsland} from './cloches-island-trial.ts';
 import {atSea,boatPose} from './world.ts';
@@ -20,8 +21,14 @@ export function positionAtlasCloches(s:ClochesSession,view:View){
 // Keep the baseline beyond the south coast, the 7-unit heading arrow and the 10-unit letter box.
 export const clochesLabelY=(centerY:number)=>centerY+13+8+11+2;
 const coastLines=new Map<number,string>();
-export function atlasCloches(s:ClochesSession){
-  const base=archipelagoSheet(s.world);if(!base)return null;
+type AtlasCloches=Omit<ArchipelagoSheet,'coasts'>&{coasts:(ArchipelagoSheet['coasts'][number]|{id:'cloches';path:string})[];explorationHint?:string};
+export function atlasCloches(s:ClochesSession):AtlasCloches|null{
+  const sheet=archipelagoSheet(s.world);if(!sheet)return null;
+  // Orientation facultative : aucune destination révélée avant le premier vrai accostage.
+  const explorationHint=s.seen?!forgeLearned(s)?'Piste libre · Un ancien atelier à l’ouest du quai des Cloches.'+
+    (s.excursion?'':' En canot, au sud du Goulet, cherche « Prendre la passe ».'):undefined:
+    s.world.cite&&!s.excursion?'Piste libre · Au sud du Goulet, une passe vers d’autres terres. En canot, cherche « Prendre la passe ».':undefined;
+  const base=explorationHint?{...sheet,explorationHint}:sheet;
   if(!s.seen&&!s.excursion)return base;
   const marks=base.marks.filter(m=>m.id!=='joueur'),position=positionAtlasCloches(s,'archipelago');
   if(position)marks.unshift({id:'joueur',label:'Toi',...atlasPoint(position.player)});

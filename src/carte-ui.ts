@@ -31,7 +31,7 @@ export function setupChart(panel:HTMLElement){
   const el=<T extends Element=HTMLElement>(sel:string)=>panel.querySelector<T>(sel)!;
   const svg=el<SVGSVGElement>('#map-svg'),paper=el('.chart-sheet'),legend=el('#map-legend');
   const nav=el('.chart-tabs'), heading=el('.chart-heading'),note=el('.chart-note');
-  const relays=el<HTMLDetailsElement>('#map-relays'), relayRows=el('#map-relay-rows');
+  const relays=el<HTMLDetailsElement>('#map-relays'), relayRows=el('#map-relay-rows'),piste=el('#map-exploration-hint');
   const tabs:Record<View,HTMLButtonElement>={rivage:el('#map-home'),shoal:el('#map-shoal'),archipelago:el('#map-view')};
   let active:ClochesSession|undefined;
   const caps=el('#map-cloches-cap'),capButtons:Record<ClochesCap,HTMLButtonElement>={goulet:el('#cap-goulet'),cloches:el('#cap-cloches')};
@@ -53,6 +53,7 @@ export function setupChart(panel:HTMLElement){
     tabs.shoal.hidden=!s.shoalVisited;for(const k of Object.keys(tabs) as View[])tabs[k].setAttribute('aria-pressed',String(k===view));
     const localCap=atlas&&excursion&&active.seen&&sea?presentationCloches(active)?.cap:null;
     caps.hidden=!localCap;
+    piste.hidden=!atlas?.explorationHint;piste.textContent=atlas?.explorationHint??'';
     for(const cap of ['goulet','cloches'] as const)capButtons[cap].setAttribute('aria-pressed',String(cap===localCap));
 
     paper.classList.toggle('chart-archipelago',!!atlas);

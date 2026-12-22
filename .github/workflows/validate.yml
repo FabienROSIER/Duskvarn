@@ -5,9 +5,14 @@ on:
     branches: [main]
 permissions:
   contents: read
+
+# Recette complète parallèle : exactement un build par run, aucun raccourci de promotion.
 jobs:
-  verify:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      archive_sha: ${{ steps.pack.outputs.archive_sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,16 +20,164 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: python3 scripts/ci/test_pilot.py
       - run: npm test
       - run: npm run build
+      - name: Inventaire complet de référence
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: inventory.json
+        run: npx playwright test --list --forbid-only --reporter=json
+      - name: Sceller et emballer le seul build
+        id: pack
+        run: |
+          python3 scripts/ci/pilot.py seal .
+          tar -czf "$RUNNER_TEMP/pilot-build.tgz" dist inventory.json seal.json
+          hash="$(sha256sum "$RUNNER_TEMP/pilot-build.tgz" | cut -d' ' -f1)"
+          echo "archive_sha=$hash" >> "$GITHUB_OUTPUT"
+          echo "Archive commune : $hash"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: duskvarn-build-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pilot-build.tgz
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+
+  shard:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: duskvarn-build-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pilot
+      - name: Vérifier et restaurer l'archive commune
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
+        run: |
+          test -n "$ARCHIVE_SHA"
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$RUNNER_TEMP/pilot/pilot-build.tgz" | sha256sum --check
+          test ! -e dist && test ! -e inventory.json && test ! -e seal.json
+          tar -xzf "$RUNNER_TEMP/pilot/pilot-build.tgz"
+          python3 scripts/ci/pilot.py verify .
+          mkdir pilot-result
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - name: Recette navigateur (${{ matrix.part }}/3)
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: pilot-result/results.json
+          PLAYWRIGHT_BLOB_OUTPUT_FILE: pilot-result/report.zip
+        run: npm run e2e -- --workers=1 --shard=${{ matrix.part }}/3 --forbid-only --reporter=list,json,blob
+      - name: Contrôler que les octets testés n'ont pas changé
+        if: always()
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
+        run: |
+          python3 scripts/ci/pilot.py verify . --proof pilot-result/proof.json --shard ${{ matrix.part }} --archive-sha "$ARCHIVE_SHA"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: duskvarn-preuves
-          path: test-results/
+          name: duskvarn-result-${{ github.run_attempt }}-${{ matrix.part }}
+          path: pilot-result/
+          if-no-files-found: error
+          retention-days: 2
+
+  verify:
+    if: always()
+    needs: [build, shard]
+    outputs:
+      seal_sha: ${{ steps.gate.outputs.seal_sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refuser tout statut non vert (y compris annulé)
+        env:
+          BUILD: ${{ needs.build.result }}
+          SHARDS: ${{ needs.shard.result }}
+        run: python3 scripts/ci/pilot.py require-jobs --build "$BUILD" --shards "$SHARDS"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: duskvarn-build-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pilot
+      - name: Restaurer le seul build
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
+        run: |
+          test -n "$ARCHIVE_SHA"
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$RUNNER_TEMP/pilot/pilot-build.tgz" | sha256sum --check
+          test ! -e dist && test ! -e inventory.json && test ! -e seal.json
+          tar -xzf "$RUNNER_TEMP/pilot/pilot-build.tgz"
+          python3 scripts/ci/pilot.py verify .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: duskvarn-result-${{ github.run_attempt }}-*
+          path: pilot-results
+          merge-multiple: false
+      - name: Fusion des trois blobs Playwright
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: merged-evidence/results.json
+          PLAYWRIGHT_HTML_OUTPUT_DIR: merged-evidence/html
+          PLAYWRIGHT_HTML_OPEN: never
+        run: |
+          mkdir merged-evidence merged-blobs
+          for i in 1 2 3; do
+            test -s "pilot-results/duskvarn-result-$GITHUB_RUN_ATTEMPT-$i/report.zip"
+            cp "pilot-results/duskvarn-result-$GITHUB_RUN_ATTEMPT-$i/report.zip" "merged-blobs/shard-$i.zip"
+          done
+          npx playwright merge-reports --reporter=json merged-blobs
+          npx playwright merge-reports --reporter=html merged-blobs
+      - name: Recouper l'inventaire exact, les preuves et les résultats
+        id: gate
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
+          BUILD: ${{ needs.build.result }}
+          SHARDS: ${{ needs.shard.result }}
+        run: python3 scripts/ci/pilot.py gate . pilot-results merged-evidence/results.json --build "$BUILD" --shards "$SHARDS" --archive-sha "$ARCHIVE_SHA" --github-output "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: duskvarn-preuves-${{ github.run_attempt }}
+          path: merged-evidence/
           if-no-files-found: warn
+          retention-days: 2
+
+  prepare-pages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: duskvarn-build-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pilot
+      - name: Restaurer exactement le build testé et vérifier le sceau du gate
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
+          VERIFIED_SEAL: ${{ needs.verify.outputs.seal_sha }}
+        run: |
+          test -n "$ARCHIVE_SHA" && test -n "$VERIFIED_SEAL"
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$RUNNER_TEMP/pilot/pilot-build.tgz" | sha256sum --check
+          test ! -e dist && test ! -e inventory.json && test ! -e seal.json
+          tar -xzf "$RUNNER_TEMP/pilot/pilot-build.tgz"
+          python3 scripts/ci/pilot.py pages . --verified-seal "$VERIFIED_SEAL"
       - name: Identifier les octets à publier
         env:
           BUILD_SHA: ${{ github.sha }}
@@ -33,12 +186,12 @@ jobs:
           (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) | tee /tmp/duskvarn-SHA256SUMS
           cp /tmp/duskvarn-SHA256SUMS dist/SHA256SUMS
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: dist
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
+    needs: prepare-pages
     permissions:
       contents: read
       pages: write
@@ -51,8 +204,17 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+      - name: Refuser un déploiement obsolète après acquisition du verrou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          actual="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          python3 scripts/ci/pilot.py require-head --actual "$actual"
       - name: Configurer le site Pages
         uses: actions/configure-pages@v5
       - name: Publier les fichiers vérifiés
         id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
