@@ -1,5 +1,9 @@
 # Historique
 
+### Laboratoire Massif LAB105 · obstacles et carte après E/F (non déployé)
+
+- Commande piétonne durable réellement bloquée : conseil de direction, aucun faux geste. Fondu local des seules cimes du vrai modèle Blender lorsque les rayons caméra-corps les rencontrent, tronc opaque, retour natif hors occultation. Repères carte joueur/quai/abri/camp agrandis, déports ancrés aux vrais points. 761/761 natifs/build, 2/2 Chromium finaux, aucun moteur ni carnet modifié. [Preuves](docs/QA-MASSIF-LISIBILITE-LAB.md).
+
 ### Laboratoire Massif LAB105 · repères d’exploration après C/D (non déployé)
 
 - Deux testeurs neutres n’avaient trouvé ni Combe ni chantier. Feuillet géographique indicatif (pins, vestiges en hauteur, abri du quai) et aucun parcours imposé ; cap actualisé de la vraie ouverture vers le centre seulement si marche valide. Alerte préventive <55 et taux négatif réel, montage distinct du trajet garanti. Correctif de contraste carte 8,43:1 et notice à l’entrée sans recouvrement ni troncature. 755/755 natifs, 7/7 Chromium ciblés avant le dernier placement refuge, 3/3 pertinents après, [preuves](docs/QA-MASSIF-DECOUVERTE-LAB.md). Aucun changement moteur, stocks, physique ou sauvegardes. Revue/neutres restent indispensables.

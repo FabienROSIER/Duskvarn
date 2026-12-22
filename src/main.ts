@@ -1,3 +1,4 @@
+import {makeBlockedWalk} from './massif-lisibilite.ts';
 import {massifCooling} from './massif-decouverte.ts';
 import {combeActionView,combeActivationPreview,combeNoticeShouldLift} from './massif-combe-app.ts';
 import {enableCombe,gatherCombe,reachCombe} from './massif-combe.ts';
@@ -55,7 +56,7 @@ const canvas=$<HTMLCanvasElement>('scene');
 const combatImpact=makeCombatImpact($('combat-impact'),canvas);
 // A read-only local compass: coloured sectors are native mount checks, not destinations.
 const massifRose=document.createElement('aside');massifRose.id='massif-heading-rose';massifRose.hidden=true;massifRose.innerHTML=`<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="37" fill="#132834e8" stroke="#dcc58f" stroke-width="1"/>${Array.from({length:8},(_,i)=>`<g data-sector="${i}"><path d="M48 9V21" stroke-width="6" stroke-linecap="round"/></g>`).join('')}<g data-cap><path d="M48 65V28M39 37L48 28L57 37" fill="none" stroke="#fff0c0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="48" cy="48" r="3" fill="#fff0c0"/></svg><small>Vert : prêt<br>Ambre : raide</small>`;document.body.append(massifRose);
-let massifWarning:PilotageWarning|null=null;
+let massifWarning:PilotageWarning|null=null;const massifBlockedWalk=makeBlockedWalk();
 function updateMassifRose(rose:ReturnType<typeof mountRose>|undefined,heading:number,camera:number,montageOnly=false){massifRose.hidden=!rose;document.body.classList.toggle('massif-preparing',!!rose);if(!rose)return;const legend=massifRose.querySelector('small')!,legendText=montageOnly?'Vert : montage<br>Ambre : raide':'Vert : prêt<br>Ambre : raide';if(legend.innerHTML!==legendText)legend.innerHTML=legendText;const deg=(a:number)=>180-(a-camera)*180/Math.PI;for(const [i,r] of rose.entries()){const g=massifRose.querySelector<SVGGElement>(`[data-sector="${i}"]`)!;g.setAttribute('transform',`rotate(${deg(r.heading)} 48 48)`);g.dataset.state=r.state;const path=g.firstElementChild!;path.setAttribute('stroke',r.state==='pret'?'#9de8ad':r.state==='raide'?'#ffc270':'#859397');path.setAttribute('stroke-dasharray',r.state==='raide'?'4 3':r.state==='refuse'?'2 5':'none');}massifRose.querySelector('[data-cap]')!.setAttribute('transform',`rotate(${deg(heading)} 48 48)`);massifRose.setAttribute('aria-label',`Caps du traîneau : ${rose.filter(r=>r.state==='pret').length} praticables, ${rose.filter(r=>r.state==='raide').length} raides, autres refusés. Flèche : cap choisi.${montageOnly?' Montage seul : trajet non garanti.':''}`);}
 
 const seedBox=$<HTMLInputElement>('seed');
@@ -299,7 +300,7 @@ function canLeaveSlot(){
 function anchorHeld(){return anchorPointer!==null||anchorKeyboard||keys.has('x');}
 function releaseAnchorHold(){const pointer=anchorPointer;anchorPointer=null;anchorKeyboard=false;keys.delete('x');if(pointer!==null&&anchorHold.hasPointerCapture(pointer))anchorHold.releasePointerCapture(pointer);clearAnchorVisual(adventure);massifControl=anchorControl(adventure,massifControl,false,false);anchorHold.setAttribute('aria-pressed','false');}
 function releaseAnchorBrake(){if(adventure.anchor&&!keys.has('s')&&!keys.has('arrowdown')&&joy.z<=.18){clearAnchorVisual(adventure);massifControl={...massifControl,brake:false};}}
-function stopMovement(){keys.clear();releaseAnchorHold();massifControl={steer:0,brake:false};joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
+function stopMovement(){massifBlockedWalk.reset();keys.clear();releaseAnchorHold();massifControl={steer:0,brake:false};joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
 function lockControls(){combatImpact.clear();stopOrbit();stopBuildTap();stopMovement();tick=0;lag=0;previousMotion=undefined;}
 let followingColdHalt=false;
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:MassifSession|null,canRotate=validSnapshot){
@@ -721,7 +722,7 @@ function hudMassif(v:NonNullable<ReturnType<typeof presentationMassif>>){
  document.body.classList.toggle('massif-chantier-below',localYard&&below);
  const anchorShown=v.mode==='riding'&&anchorReady()&&!!adventure.anchor;anchorHold.hidden=!anchorShown;anchorHold.disabled=!anchorShown||blocked();const anchorInfo=anchorShown?anchorFeedback(adventure,anchorControl(adventure,massifControl,anchorHeld(),true)):null;anchorHold.setAttribute('aria-pressed',String(anchorShown&&anchorHeld()));anchorHold.dataset.state=anchorInfo?.state??'stowed';anchorHold.querySelector('small')!.textContent=anchorInfo?.state==='engaged'?'Accroche':anchorInfo?.state==='held'?'Tenue':'Tenir + frein';
  const visible=!blocked();massifWarning=visible?a.warning??null:null;updateMassifRose(visible?a.rose:undefined,massifHeading,azimuth,!!adventure.combe);if(massifWarning)hint.dataset.pilotage=massifWarning.level;else delete hint.dataset.pilotage;
- const distance=a.target&&!v.atSea?' · '+(a.targetKind==='shelter'?'Abri ':'Quai ')+Math.round(dist(v.player,a.target))+' m':'';bearing(hint,(massifPreparing?'← → Oriente · ':'')+(resource?.ready?resource.hint:yard?yard.hint:local?'Établi du Massif à portée':resource?.hint??a.hint)+(anchorInfo?.state==='engaged'||anchorInfo?.state==='held'?' · '+anchorInfo.hint:'')+distance,a.target?screenOctant(a.target.x-v.player.x,a.target.z-v.player.z,azimuth):null);layoutCombeNotice(resource?.ready?resource.id:undefined,adventure.combe&&a.targetKind==='shelter'?a.target:null,!!adventure.combe&&(a.targetKind==='shelter'||v.site.exposure(v.player,'east').covered));
+ const distance=a.target&&!v.atSea?' · '+(a.targetKind==='shelter'?'Abri ':'Quai ')+Math.round(dist(v.player,a.target))+' m':'';bearing(hint,(massifPreparing?'← → Oriente · ':massifBlockedWalk.blocked()&&visible?'Passage bloqué · change de direction · ':'')+(resource?.ready?resource.hint:yard?yard.hint:local?'Établi du Massif à portée':resource?.hint??a.hint)+(anchorInfo?.state==='engaged'||anchorInfo?.state==='held'?' · '+anchorInfo.hint:'')+distance,a.target?screenOctant(a.target.x-v.player.x,a.target.z-v.player.z,azimuth):null);layoutCombeNotice(resource?.ready?resource.id:undefined,adventure.combe&&a.targetKind==='shelter'?a.target:null,!!adventure.combe&&(a.targetKind==='shelter'||v.site.exposure(v.player,'east').covered));
 }
 function hud(){
   syncHudInventory();const activeMassif=presentationMassif(adventure);document.body.classList.toggle('massif-field',!!activeMassif&&!activeMassif.atSea);if(activeMassif){setHalleNotice(false);hudMassif(activeMassif);return;}delete canvas.dataset.massifRefugeTargetScreen;$('gauge-temp').removeAttribute('data-massif-cooling');$('gauge-temp').title='Chaleur';document.body.classList.remove('massif-chantier-near','massif-chantier-below','massif-combe-notice-up');anchorHold.hidden=true;massifWarning=null;updateMassifRose(undefined,0,0);delete hint.dataset.pilotage;cancelCamp();document.body.classList.remove('massif-ride');const craft=$<HTMLButtonElement>('craft');craft.querySelector('span')!.textContent='Fabriquer';craft.removeAttribute('aria-label');
@@ -1588,13 +1589,13 @@ function frame(now:number){
       watching=null;lag=0;hud();
     }
     lag+=dt*(watching?WATCH_MULTIPLIER:1);
-    let tookHit=false,tookPatelle=false,sledNotice:string|undefined,pilotageRefresh=false;
+    let tookHit=false,tookPatelle=false,sledNotice:string|undefined,pilotageRefresh=false;const blockedWalkBefore=massifBlockedWalk.blocked();
     while(lag>=SIM_DT){
       const pre=watching?watchSnapshot(s):undefined, cableBefore=s.cable?.phase;
       previousMotion=motionPose();
       const attacker=session.excursion?.kind!=='dent'&&s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact,lisiereImpact=s.lisiereImpact;
       const move={x:x*cos+z*sin,z:z*cos-x*sin},helm={steer:-x,throttle:-z};
-      if(adventure.massif?.trip){const ctl=anchorControl(adventure,{steer:-x,brake:z>.18},anchorHeld(),anchorReady());if(Math.abs(ctl.steer-massifControl.steer)>.08||ctl.brake!==massifControl.brake||ctl.anchor!==massifControl.anchor)pilotageRefresh=true;massifControl=ctl;const ride=adventure.sled?.mode==='riding';if(massifPreparing)massifHeading=Math.atan2(Math.sin(massifHeading-x*1.8*SIM_DT),Math.cos(massifHeading-x*1.8*SIM_DT));const r=stepMassifSession(adventure,SIM_DT,helm,massifPreparing?{x:0,z:0}:move,massifControl);if(r.impact){tookHit=true;combatImpact.show('survivor',presentationMassif(adventure)?.player??null);save();}if(r.sledContact){sledNotice=s.died!==deaths?s.condition:r.impact?`Choc du traîneau · appui perdu ou obstacle · −${r.impact} PV. Tu reprends à pied.`:'Traîneau arrêté · appui perdu ou obstacle. Tu reprends à pied.';}if(s.died!==deaths||ride&&adventure.sled?.mode!=='riding'){cancelMassifPrepare();cancelCamp();stopMovement();previousMotion=undefined;save();hud();lag=0;break;}}
+      if(adventure.massif?.trip){const ctl=anchorControl(adventure,{steer:-x,brake:z>.18},anchorHeld(),anchorReady());if(Math.abs(ctl.steer-massifControl.steer)>.08||ctl.brake!==massifControl.brake||ctl.anchor!==massifControl.anchor)pilotageRefresh=true;massifControl=ctl;const ride=adventure.sled?.mode==='riding';if(massifPreparing)massifHeading=Math.atan2(Math.sin(massifHeading-x*1.8*SIM_DT),Math.cos(massifHeading-x*1.8*SIM_DT));const footBefore=adventure.massif.trip.foot?{...adventure.massif.trip.foot}:null;const r=stepMassifSession(adventure,SIM_DT,helm,massifPreparing?{x:0,z:0}:move,massifControl);const footAfter=adventure.massif.trip.foot;if(footBefore&&footAfter)massifBlockedWalk.observe({eligible:!!adventure.combe&&!ride&&!massifPreparing&&campPanel.hidden&&s.died===deaths,dir:move,before:footBefore,after:footAfter,dt:SIM_DT});else massifBlockedWalk.reset();if(r.impact){tookHit=true;combatImpact.show('survivor',presentationMassif(adventure)?.player??null);save();}if(r.sledContact){sledNotice=s.died!==deaths?s.condition:r.impact?`Choc du traîneau · appui perdu ou obstacle · −${r.impact} PV. Tu reprends à pied.`:'Traîneau arrêté · appui perdu ou obstacle. Tu reprends à pied.';}if(s.died!==deaths||ride&&adventure.sled?.mode!=='riding'){cancelMassifPrepare();cancelCamp();stopMovement();previousMotion=undefined;save();hud();lag=0;break;}}
       else if(session.excursion||s.nav.mode==='sailing')stepClochesSession(session,SIM_DT,helm,move);
       else step(s,SIM_DT,move,keys.has('shift'),helm);
       if(surveying&&s.died!==deaths){closeSurvey();hud();}
@@ -1623,7 +1624,7 @@ function frame(now:number){
       feedback(sledNotice??(tookHit||tookPatelle?impactLabel.survivor+'. '+s.condition:s.condition));
       s.condition='';
     }
-    if(tookHit||tookPatelle||sledNotice||pilotageRefresh&&!!adventure.massif?.trip&&adventure.sled?.mode==='riding')hud();
+    if(blockedWalkBefore!==massifBlockedWalk.blocked()||tookHit||tookPatelle||sledNotice||pilotageRefresh&&!!adventure.massif?.trip&&adventure.sled?.mode==='riding')hud();
     saveTime+=dt;if(saveTime>4){saveTime=0;save();}
   }
   const massif=presentationMassif(adventure),dent=presentationDent(session),trip=presentationCloches(session),activeTrip=massif??dent??trip,shelterAudio=massif?{covered:massif.exposure.covered,fire:massif.exposure.fire}:dent?{covered:dent.exposure.covered,fire:false}:trip?forgeWarmth(session):warmth(s);
