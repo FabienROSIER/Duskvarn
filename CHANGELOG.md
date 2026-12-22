@@ -2,7 +2,7 @@
 
 ### Approche maritime LAB (isolée .110, non publiée)
 
-- Conseil UI opt-in pour préparer/freiner avant le rayon réel du mouillage, choix et commande du joueur conservés. Indication selon vrai cap/segment, sans flèche trompeuse à travers obstacle ni faux Accoster. 619/619 natifs/build ; quatre scénarios navigateur préparés, non exécutés. [Preuves et limites](docs/QA-APPROCHE-UI-LAB.md).
+- Conseil UI opt-in pour préparer/freiner avant le rayon réel du mouillage, choix et commande du joueur conservés. Indication selon vrai cap/segment, sans flèche trompeuse à travers obstacle ni faux Accoster. 619/619 natifs/build ; 4/4 scénarios navigateur ciblés (320/844, vieux Cloches et sans flag). [Preuves et limites](docs/QA-APPROCHE-UI-LAB.md).
 
 ## 0.1.110 · Aulnaie, construction et politique CI (candidat non publié)
 
