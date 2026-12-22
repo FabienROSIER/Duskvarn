@@ -569,15 +569,17 @@ function syncHudInventory(){
     $('pack-'+key).textContent=n>=10000?Math.floor(n/1000)+'k':String(n);
   }
 }
+const citeFailureMessage='Modèles de la Cité indisponibles. Pause : recharger les modèles 3D.';
 let citeFailureNotified=false;
 function hud(){
   syncHudInventory();
   const trip=presentationCloches(session);
   const nearCite=!trip&&!mode&&!surveying&&!blocked()&&surLeChantierCite(s),citeFailed=canvas.dataset.citeOuvrage==='erreur';
   if(!citeFailed||s.region!=='shoal')citeFailureNotified=false;
+  if(canvas.dataset.citeOuvrage==='blender'&&!note.hidden&&note.textContent===citeFailureMessage)feedback('Modèles de la Cité rechargés.');
   // Preserve action hints and any current feedback; offer a local warning once,
   // with the persistent retry state under Pause > Modèles 3D. No save mutation.
-  if(nearCite&&citeFailed&&!citeFailureNotified&&(note.hidden||!note.textContent)){citeFailureNotified=true;feedback('Modèles de la Cité indisponibles. Pause : recharger les modèles 3D.',false);}
+  if(nearCite&&citeFailed&&!citeFailureNotified&&(note.hidden||!note.textContent)){citeFailureNotified=true;feedback(citeFailureMessage,false);}
   setHalleNotice(!trip&&!mode&&!surveying&&!blocked()&&!s.cite&&surLeChantierCite(s));
   if(trip){
     $('watch').hidden=true;voyageBar.hidden=true;routeExpanded=false;marker.hidden=true;objectivePoint=null;hint.hidden=false;combatCover.textContent='';

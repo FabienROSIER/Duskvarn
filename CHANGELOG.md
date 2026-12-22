@@ -506,3 +506,4 @@
 
 ### Candidat .109 — tranche artistique Cité (non publiée)
 - Quatre objets Cité (caisson, anneau et socle, muret, treuil) remplacés par leurs véritables GLB Blender originaux, planches et source conservées. Mêmes appuis, choix, collisions et carnets, charge à la visite et erreur/retry explicites. Reste qualification visuelle navigateur/mobile avant promotion.
+- Recette visuelle ciblée finale Cité : 6/6 Chromium émulé, distinction appuis/treuil validée en revue DA, statut Blender seulement après montage et indication positive de reprise après retry. Aucune preuve téléphone physique, CI complète encore à mener pour futur .109.

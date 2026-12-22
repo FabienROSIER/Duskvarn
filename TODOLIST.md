@@ -122,3 +122,4 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 ### DA .109 — Cité, branche de développement
 - [x] Planches originales avant création, .blend/GLB/atlas et preuves studio ; intégration des quatre vrais meshes sur géométrie native, tests CPU et moteur complets.
 - [ ] Vrai WebGL 320×568, 844×390, PC, erreur réseau/retry, lisibilité anneau/muret/treuil/caisson et budget mobile. Revue indépendante avant publication. Autres objets procéduraux de la Cité, Goulet, lisière et Cloches à traiter par familles, pas déclarés finis.
+- [x] Recette Cité dédiée 4/4 et historique Anneau 2/2, revue visuelle DA, reprise après erreur claire. Budget statique documenté, pas de FPS physique mesuré. Reste intégration/CI globale avant promotion.

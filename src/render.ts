@@ -977,7 +977,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let shoalDetail:'silhouette'|'visite'|null=null;
   let citeScene:ReturnType<typeof makeCiteScene>|undefined;
   canvas.dataset.citeOuvrage='attente';
-  const citeAsset=createCiteAssetSlot(async()=>{const {makeCiteBlender}=await import('./cite-blender.ts');return makeCiteBlender(new URL('./assets/cite-ouvrage.glb',import.meta.url).href);},status=>{canvas.dataset.citeOuvrage=status;});
+  const citeAsset=createCiteAssetSlot(async()=>{const {makeCiteBlender}=await import('./cite-blender.ts');return makeCiteBlender(new URL('./assets/cite-ouvrage.glb',import.meta.url).href);},status=>{canvas.dataset.citeOuvrage=status==='blender'?'chargement':status;});
   let gouletOuvrages:ReturnType<typeof makeGouletOuvrages>|undefined;
   let groundState:State|undefined;
   let cableRig:ReturnType<typeof makeCableRig>|undefined;
@@ -1058,6 +1058,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;canvas.dataset.stationsCable='secours';canvas.dataset.stationsMotion='repos';basketStatus('aucun');}}
   function cleanShoal(){
     // Detach borrowed meshes before generic LOD cleanup; the loader owns geometry, material and texture.
+    if(citeScene&&citeAsset.model())canvas.dataset.citeOuvrage='attente';
     citeScene?.detachBlender();
     if(shoalScene){
       stage.remove(shoalScene);disposeTree(shoalScene);
@@ -1190,7 +1191,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       });
       if(air.visible)air.instanceMatrix.needsUpdate=true;
     }
-    if(citeScene){const model=citeAsset.model();if(model)citeScene.useBlender(model);const place=citeScene.sync(s,loadedParts?.lantern);if(canvas.dataset.citeCaisson!==place)canvas.dataset.citeCaisson=place;}
+    if(citeScene){const model=citeAsset.model();if(model){citeScene.useBlender(model);canvas.dataset.citeOuvrage='blender';}const place=citeScene.sync(s,loadedParts?.lantern);if(canvas.dataset.citeCaisson!==place)canvas.dataset.citeCaisson=place;}
     if(!seaScenery)seaMarks(s);
     if(detail==='visite')preloadPier();
     applyPier(s);
