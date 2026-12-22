@@ -1,0 +1,11 @@
+/* Private local atlas paper remains detached when historical charts are used. */
+.dent-chart #dent-map-close{min-width:52px;min-height:44px;padding:4px 8px}
+.dent-chart{max-height:100%;overflow:auto;touch-action:pan-y}
+.dent-chart svg{width:100%;height:auto;max-height:min(55dvh,385px);overflow:hidden}
+.dent-chart .chart-key p{margin:2px 0;font-size:.84rem;line-height:1.25;color:#254243}
+.dent-chart .chart-key .chart-note{font-size:.76rem;line-height:1.25!important;color:#42594d!important}
+.dent-chart .dent-cap button{min-height:44px;color:#29474c}
+.dent-chart .dent-cap button[aria-pressed=true]{color:#684019;border-bottom-color:#b48040}
+.dent-chart:not(.chart-archipelago){background:#eadab6;color:#233f43}
+.dent-chart .chart-eyebrow{color:#665035!important}
+.chart-sheet .coast[data-island=dent]{fill:#c5d5cd;stroke:#e6d6ad}

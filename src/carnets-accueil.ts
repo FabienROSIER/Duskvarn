@@ -4,37 +4,35 @@ import {futureCarnet,restore,type State} from './world.ts';
 
 export const ids=['1','2','3'];
 export const saveKey=(id:string)=>'duskvarn-v1-'+id;
-export type CarnetConflictCandidate={source:'primary'|'backup';raw:string;label:string;capabilities:('forge'|'craie')[]};
+type CarnetCapability='forge'|'craie'|'dent'|'cloches';
+export type CarnetConflictCandidate={source:'primary'|'backup';raw:string;label:string;capabilities:CarnetCapability[]};
 export const newerCarnetMessage='Rouvre ce carnet avec une version plus récente du jeu.';
-export function readCarnet(id:string,withCloches=false){
+export function readVisit(raw:string,withDent=false){return withDent?readClochesSession(raw):readPlayableClochesSession(raw);}
+export function readCarnet(id:string,withCloches=false,withDent=false){
   const bytes=slotBytes(localStorage,saveKey(id));
   const {raw,backup}=bytes;
-  const qualified=(value:string|null)=>withCloches&&value?readPlayableClochesSession(value):null;
+  const reader=(value:string)=>readVisit(value,withDent);
+  const qualified=(value:string|null)=>withCloches&&value?reader(value):null;
   const current=qualified(raw),secondary=qualified(backup);
   const future=(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
-  const progressed=(s:ReturnType<typeof readClochesSession>)=>!!(s?.seen||s?.excursion);
-  // The acquired capabilities are monotone in a single playthrough. If the two readable copies
-  // each own a capability that the other lacks, they cannot be ordered as older/newer. Refusing
-  // just the first backup rotation is insufficient: a subsequent autosave would still erase one
-  // trajectory. Do not select either state; the UI may offer both intact files as explicit copies.
-  const forgeBackup=!!secondary?.ferrage&&!current?.ferrage;
-  const surveyBackup=!!secondary?.arpentage&&!current?.arpentage;
-  const forgePrimary=!!current?.ferrage&&!secondary?.ferrage;
-  const surveyPrimary=!!current?.arpentage&&!secondary?.arpentage;
-  const divergent=!!current&&!!secondary&&((forgePrimary&&surveyBackup)||(forgeBackup&&surveyPrimary));
-  const capabilitiesOf=(s:ReturnType<typeof readClochesSession>):('forge'|'craie')[]=>[
-    ...(s?.ferrage?['forge' as const]:[]),...(s?.arpentage?['craie' as const]:[])];
+  const capabilitiesOf=(s:ReturnType<typeof readClochesSession>):CarnetCapability[]=>[
+    ...(s?.ferrage?['forge' as const]:[]),...(s?.arpentage?['craie' as const]:[]),...(s?.dentEngaged?['dent' as const]:[])];
+  const ordering=(s:ReturnType<typeof readClochesSession>)=>[...capabilitiesOf(s),...(s?.dentSeen?['dent-seen' as const]:[]),...(s&&(s.seen||s.excursion&&s.excursion.kind!=='dent')?['cloches' as const]:[])];
+  const onlyPrimary=ordering(current).filter(c=>!ordering(secondary).includes(c)),onlyBackup=ordering(secondary).filter(c=>!ordering(current).includes(c));
+  const divergent=!!current&&!!secondary&&onlyPrimary.length>0&&onlyBackup.length>0;
+  const visible=(s:ReturnType<typeof readClochesSession>):CarnetCapability[]=>capabilitiesOf(s).length?capabilitiesOf(s):ordering(s).filter((c):c is CarnetCapability=>c!=='dent-seen');
+  const label=(s:ReturnType<typeof readClochesSession>)=>s?.ferrage?'ferrage':s?.arpentage?'craie':s?.dentEngaged?(s.dentSeen?'Dent Blanche':'Passe du nord'):'Cloches';
   const candidates: CarnetConflictCandidate[]=divergent&&raw!==null&&backup!==null?[
-    {source:'primary',raw,label:current?.ferrage?'Version principale · ferrage':'Version principale · craie',capabilities:capabilitiesOf(current)},
-    {source:'backup',raw:backup,label:secondary?.ferrage?'Copie de secours · ferrage':'Copie de secours · craie',capabilities:capabilitiesOf(secondary)},
+    {source:'primary',raw,label:'Version principale · '+label(current),capabilities:visible(current)},
+    {source:'backup',raw:backup,label:'Copie de secours · '+label(secondary),capabilities:visible(secondary)},
   ]:[];
-  const protectBackup=forgeBackup||surveyBackup||progressed(secondary)&&!progressed(current);
+  const protectBackup=onlyBackup.length>0;
   const blocked=future||divergent;
   const session=blocked?null:protectBackup?secondary:current||secondary;
   const state=blocked?null:withCloches?session?.world??null:(raw&&restore(raw))||(backup&&restore(backup))||null;
   const selectedRaw=blocked?null:withCloches?(session===current&&session?raw:session?backup:null):raw&&restore(raw)?raw:state?backup:null;
   // Do not rotate either branch of a conflict, or a readable obsolete primary over its only successor.
-  const canRotate=(value:string)=>!blocked&&!protectBackup&&!!readPlayableClochesSession(value);
+  const canRotate=(value:string)=>!blocked&&!protectBackup&&!!reader(value);
   return {bytes,state,future,divergent,candidates,session,selectedRaw,canRotate};
 }
 export function gameTime(t:number){
@@ -53,7 +51,7 @@ export function download(raw:string,name:string){
 export type CarnetImport={id:string}|{error:string};
 export function setupCarnets(
   resume:(id:string,s:State)=>void,removed:(id:string)=>void,
-  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false
+  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,withDent:()=>boolean=()=>false
 ){
   const dialog=document.querySelector<HTMLDialogElement>('#carnets')!;
   const list=document.getElementById('carnet-list')!;
@@ -71,7 +69,7 @@ export function setupCarnets(
   }
   function render(text:string,full=false){
     list.replaceChildren();
-    const entries=ids.map(id=>({id,...readCarnet(id,withCloches)}));
+    const entries=ids.map(id=>({id,...readCarnet(id,withCloches,withDent())}));
     const hasFree=entries.some(e=>e.bytes.raw===null&&e.bytes.backup===null);
     message.textContent=full&&entries.some(e=>e.divergent)?'Aucun carnet libre. Exporte les versions à préserver ; aucun carnet divergent ne sera écrasé.':
       full&&entries.some(e=>e.future)?'Aucun carnet libre. Les carnets plus récents restent intacts.':text;
@@ -131,7 +129,7 @@ export function setupCarnets(
       const actions=document.createElement('div');
       row.append(actions);
       if(state)actions.append(button('Reprendre',()=>{
-        const latest=readCarnet(id,withCloches).state;
+        const latest=readCarnet(id,withCloches,withDent()).state;
         if(!latest){render('Ce carnet a changé.');return;}
         dialog.close();
         resume(id,latest);

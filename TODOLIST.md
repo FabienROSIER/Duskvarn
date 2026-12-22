@@ -110,3 +110,5 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 ## Reprise après incident cloud (laboratoire)
 - [x] Reconstruire moteur Dent et garde v10 distincte, vrais trajets 42/233, anciens carnets historiques ; voir [contrat](docs/RECOVERY-DENT-MASSIF-22-12.md).
 - [ ] Sauvegarde distante branche dev, revue, renderer/UI réel et recette navigateur ; aucun ancien v10 perdu migré. Reprendre Brumecorne puis Massif/variante/camp par tranches validées.
+- [x] Reconstruire garde APP v10, pilotage local, Atlas/cap/quai et gestionnaire divergent ; [recette](docs/QA-DENT-APP-RECONSTRUIT.md).
+- [ ] Greffer vrai renderer et vérifier les parcours dédiés + historiques, appareil mobile et reprise contexte avant toute activation publique.

@@ -7,7 +7,7 @@ type View='rivage'|'archipelago'|'shoal';
 export function positionAtlasCloches(s:ClochesSession,view:View){
   const w=s.world;
   if(s.excursion){
-    if(!s.seen||view!=='archipelago')return null;
+    if(s.excursion.kind==='dent'||!s.seen||view!=='archipelago')return null;
     const displayed=presentationCloches(s)!;
     return {player:displayed.player,atSea:displayed.atSea};
   }

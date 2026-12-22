@@ -1,14 +1,17 @@
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
-import {clochesSession,readPlayableClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
+import {clochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
 import {emptySlot,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
 import {reefBlocksDirectRoute,reefShelter} from './navigation.ts';
-import {download,gameTime,ids,newerCarnetMessage,readCarnet,saveKey,setupCarnets,type CarnetImport} from './carnets-accueil.ts';
+import {download,gameTime,ids,newerCarnetMessage,readCarnet,readVisit as readVisitWithRenderer,saveKey,setupCarnets,type CarnetImport} from './carnets-accueil.ts';
 import './style.css';
 import './marine.css';
 import './hud.css';
 import './atelier.css';
+import './dent-lab.css';
+import {presentationDent,interactDentSession} from './dent.ts';
+import {dentRendererReady,dentActionView,clearDentCap,setupDentChart} from './dent-app.ts';
 import {sampleMotion,type MotionPose} from './presentation.ts';
 import {shapeTouchStick} from './touch-stick.ts';
 import {RAIN_WATCH_LABEL,WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop,type WatchMode} from './veille.ts';
@@ -48,6 +51,7 @@ let mapReturn:HTMLButtonElement|null=null;
 const watchButton=$<HTMLButtonElement>('watch'),quayLift=$<HTMLButtonElement>('quay-lift'),quaySail=$<HTMLButtonElement>('quay-sail');
 let watching:WatchMode|null=null;
 const drawMap=setupChart(map);
+const dentMap=setupDentChart(map);
 const voyageBar=$('voyage-bar'), voyageInfo=$('voyage-info'), voyageExpand=$('voyage-expand');
 const routePicks=$('route-picks'),voyageEstimate=$('voyage-estimate'),voyageCargo=$('voyage-cargo');
 let routeExpanded=false;
@@ -177,19 +181,25 @@ function redrawSeed(){
 }
 const sounds=createSoundscape();
 let slot='1',hintStamp=0, tick=0, hudTime=0, saveTime=0, noteTime=0, soundMuted=false;
-let scene:ReturnType<typeof makeRenderer>;
+type Scene=Omit<ReturnType<typeof makeRenderer>,'drawDent'|'dentRenderable'|'clearDent'>&{drawDent?:(w:State,v:NonNullable<ReturnType<typeof presentationDent>>,dt:number,pose:MotionPose)=>void;dentRenderable?:()=>boolean;clearDent?:()=>void};
+let scene:Scene;
+const dentRequested=new URLSearchParams(location.search).get('dent-lab')==='1';let dentContextLost=false,dentSceneActive=false,lastDentReady=false;
+const dentRenderable=()=>!dentContextLost&&dentRendererReady(dentRequested,scene);
+const readVisit=(raw:string)=>readVisitWithRenderer(raw,dentRenderable());
+const dentSuspended=()=>!!session.dentEngaged&&!dentRenderable();
+function clearDentScene(){if(dentSceneActive){scene?.clearDent?.();dentSceneActive=false;}}
 const keys=new Set<string>();
 let joy={x:0,z:0},joystickID=-1,lag=0;
 const SIM_DT=1/60;
 let previousMotion:MotionPose|undefined;
 const motionPose=():MotionPose=>{
-  const v=presentationCloches(session),p=v?.player??s.player;
-  return {x:p.x,z:p.z,a:p.a,zone:v?(v.atSea?'cloches-sea':'cloches'):atSea(s)?'sea':s.region};
+  const dent=presentationDent(session),v=dent??presentationCloches(session),p=v?.player??s.player;
+  return {x:p.x,z:p.z,a:p.a,zone:dent?(dent.atSea?'dent-sea':'dent'):v?(v.atSea?'cloches-sea':'cloches'):atSea(s)?'sea':s.region};
 };
 const storageKey=(n=slot)=>saveKey(n);
 
 function getEntry(id=slot){
-  try{return readCarnet(id,true);}catch{return null;}
+  try{return readCarnet(id,true,dentRenderable());}catch{return null;}
 }
 const getSave=(id=slot)=>getEntry(id)?.state??null;
 let writer=slotWriter(storageKey(),emptySlot());
@@ -200,7 +210,7 @@ function noteConflict(){
     if(menu.hidden)feedback('Ce carnet a changé ailleurs. Ta partie reste ici : ouvre Pause pour la conserver.',false);
   }
 }
-const validSnapshot=(raw:string)=>!!readPlayableClochesSession(raw);
+const validSnapshot=(raw:string)=>!!readVisit(raw);
 let rotateSnapshot=validSnapshot;
 function trackSlot(bytes:SlotBytes,canRotate=validSnapshot){
   writer=slotWriter(storageKey(),bytes);rotateSnapshot=canRotate;saveConflict.hidden=true;
@@ -241,6 +251,8 @@ function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.tran
 function lockControls(){combatImpact.clear();stopOrbit();stopBuildTap();stopMovement();tick=0;lag=0;previousMotion=undefined;}
 let followingColdHalt=false;
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
+  if(qualified?.dentEngaged&&!dentRenderable()){feedback(newerCarnetMessage,false);return;}
+  clearDentScene();dentMap.hide();
   trackSlot(bytes,canRotate);
   recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
   watching=null;routeExpanded=false;followingColdHalt=false;
@@ -249,6 +261,7 @@ function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|nul
 }
 function pause(){
   if(!started||!choices.hidden||!map.hidden)return;
+  if(!menu.hidden&&dentSuspended()){feedback('Affichage 3D interrompu. Attends son retour avant de reprendre.',false);return;}
   watching=null;
   closeSurvey();menu.hidden=!menu.hidden;lockControls();
   if(!menu.hidden){save();$('resume').focus();}
@@ -286,7 +299,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
   if(file.size>170_000)return {error:'Sauvegarde trop volumineuse.'};
   const source=await file.text().catch(()=>'');
   if(!stillOpen())return null;
-  const next=readPlayableClochesSession(source);
+  const next=readVisit(source);
   if(!next)return {error:futureCarnet(source)?newerCarnetMessage:'Sauvegarde invalide ou incompatible.'};
   const free=ids.find(id=>!occupied(id));
   if(!free)return {error:'Aucun emplacement libre ; aucun carnet n’a été écrasé.'};
@@ -296,7 +309,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
     raw=saveClochesSession(next);
     // Let the same writer confirm both copies are empty. Do not select or
     // resume this adventure before the imported snapshot really exists.
-    if(!slotWriter(storageKey(free),emptySlot()).write(localStorage,raw,value=>!!readPlayableClochesSession(value)))
+    if(!slotWriter(storageKey(free),emptySlot()).write(localStorage,raw,value=>!!readVisit(value)))
       return {error:'Ce carnet a changé. Aucun carnet n’a été écrasé.'};
   }catch{return {error:'Impossible d’enregistrer ce carnet. Vérifie le stockage du navigateur.'};}
   if(reprise){
@@ -314,7 +327,7 @@ const openCarnets=setupCarnets(id=>{
   showSave();
   feedback('Carnet '+id+' supprimé. Tu peux lancer une nouvelle partie.');
   $('start').focus();
-},importCarnet,true);
+},importCarnet,true,dentRenderable);
 window.addEventListener('storage',e=>{
   if(!intro.hidden){showSave();return;}
   if(started&&(e.key===null||e.key===storageKey()||e.key===storageKey()+'-backup')){
@@ -324,7 +337,7 @@ window.addEventListener('storage',e=>{
 $('retry-models').onclick=()=>scene.retryModels();
 function modelStatus(){
   const excursion=nomsExcursion(session);
-  if(excursion){$('models-status').textContent=excursion.modeles;$('retry-models').hidden=true;return;}
+  if(excursion){$('models-status').textContent=session.excursion?.kind==='dent'&&!dentRenderable()?'Affichage interrompu. Partie suspendue.':excursion.modeles;$('retry-models').hidden=true;return;}
   const {rivage,hero,axe,bench,casier,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview,voileRefuge}=canvas.dataset;
   const hasBench=s.buildings.some(b=>b.kind==='etabli');
   const hasCrate=s.buildings.some(b=>b.kind==='casier');
@@ -400,7 +413,7 @@ finaleFix.addEventListener('click',()=>{
 function surveyPose(){const p=presentationCloches(session)?.player??s.player;return {p:{x:p.x,z:p.z},a:((Math.PI/2-p.a)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)};}
 function closeSurvey(){const hadSurvey=surveying;surveying=false;surveyPanel.hidden=true;if(hadSurvey)buildTool.focus({preventScroll:true});}
 function showSurvey(){
-  if(blocked()||!session.arpentage||(presentationCloches(session)?.atSea??atSea(s)))return;
+  if(blocked()||session.excursion?.kind==='dent'||!session.arpentage||(presentationCloches(session)?.atSea??atSea(s)))return;
   if(surveying){closeSurvey();hud();return;}
   watching=null;cancelBuild();stopOrbit();surveying=true;surveyPanel.hidden=false;hud();chalkDraw.focus({preventScroll:true});
 }
@@ -418,6 +431,7 @@ function surveyAct(kind:'draw'|'erase'){
 function action(){
   if(blocked())return;
   if(surveying){surveyAct('draw');return;}
+  if(session.excursion?.kind==='dent'){const a=dentActionView(session,dentRenderable());if(!a.ready)return;const r=interactDentSession(session);if(r.ok){clearDentCap(session);lockControls();if(session.excursion?.kind!=='dent')clearDentScene();}outcome(r);return;}
   if(session.excursion){
     const trip=presentationCloches(session)!,work=forgeAction(session);
     if(!trip.atSea&&!trip.action&&work?.kind==='shelter'&&work.ready){watching=null;lockControls();forgeDialog.showModal();forgeCancel.focus({preventScroll:true});hud();return;}
@@ -426,6 +440,7 @@ function action(){
     outcome(r);return;
   }
   if(mode){applyBuild();return;}
+  if(dentActionView(session,dentRenderable()).kind==='pass'){const r=interactDentSession(session);if(r.ok)lockControls();outcome(r);return;}
   if(clochesPassageDisponible(session)){const r=interactClochesSession(session);if(r.ok)lockControls();outcome(r);return;}
   const sailed=atSea(s),target=sailed?null:footInteraction(s);
   // Après le treuil, dans la lisière du premier quai, expliquer seulement le geste hors de portée.
@@ -455,28 +470,29 @@ function action(){
   const tip=firstCarry&&r.ok?counterweightCarryTip(s):undefined;
   outcome(tip?{...r,why:tip}:r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
-function blocked(){return book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function blocked(){return book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden||dentSuspended();}
 function openMap(trigger?:HTMLButtonElement){
-  if(session.excursion&&!session.seen)return;
+  const isDent=session.excursion?.kind==='dent';
+  if(session.excursion&&!(isDent?session.dentSeen&&dentRenderable():session.seen))return;
   if(blocked())return;
   const active=document.activeElement;
   mapReturn=trigger??(active instanceof HTMLButtonElement&&cablePanel.contains(active)?active:mapButton);
   watching=null;
   if(mode)cancelBuild();closeSurvey();
-  drawMap(session);
-  map.hidden=false;lockControls();save();mapClose.focus();hud();
+  if(isDent)dentMap.show(session);else {dentMap.hide();drawMap(session);}
+  map.hidden=false;lockControls();save();(isDent?dentMap.close:mapClose).focus();hud();
 }
 function closeMap(){
   if(map.hidden)return;
   // Le HUD restaure d'abord les commandes visibles de la cale (et le bon bouton Carte).
-  map.hidden=true;lockControls();hud();
+  map.hidden=true;dentMap.hide();lockControls();hud();
   const next=[mapReturn,cableMap,mapButton].find(b=>b&&!b.hidden&&!b.disabled&&b.getClientRects().length);
   mapReturn=null;
   next?.focus({preventScroll:true});
 }
 mapButton.addEventListener('click',()=>openMap(mapButton));
 cableMap.addEventListener('click',()=>openMap(cableMap));
-mapClose.addEventListener('click',closeMap);
+mapClose.addEventListener('click',closeMap);dentMap.close.addEventListener('click',closeMap);
 function rotateCamera(delta:number){scene.turn(delta);}
 function getFront():P{
   return{x:Math.round(s.player.x+Math.sin(s.player.a)*2.8),z:Math.round(s.player.z+Math.cos(s.player.a)*2.8)};
@@ -568,9 +584,25 @@ function syncHudInventory(){
     $('pack-'+key).textContent=n>=10000?Math.floor(n/1000)+'k':String(n);
   }
 }
+function hudDent(d:NonNullable<ReturnType<typeof presentationDent>>){
+  $('watch').hidden=true;voyageBar.hidden=true;voyageExpand.hidden=true;routeExpanded=false;marker.hidden=true;objectivePoint=null;hint.hidden=false;combatCover.textContent='';
+  bearing($('time'),gameTime(s.t)+' · '+(isNight(s.t)?'Nuit':'Jour')+(isWet(s.t)?' · Pluie':''),screenOctant(0,-1,azimuth));
+  $('objective').textContent=nomsExcursion(session)!.marker;
+  $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp);
+  for(const key of ['hp','stamina','temp'] as const){const gauge=$('gauge-'+key),value=Math.round(s.player[key]);gauge.style.setProperty('--level',value+'%');gauge.querySelector('b')!.textContent=String(value);}
+  const coverMark=$('sheltered'),label=!d.atSea?(d.exposure.covered?'À couvert':d.exposure.leeward?'Sous le vent':null):null;coverMark.hidden=!label;
+  if(label){coverMark.title=label;coverMark.querySelector('small')!.textContent=label;coverMark.querySelector('use')!.setAttribute('href',d.exposure.covered?'#act-tent':'#stat-wind');}
+  for(const id of ['craft','attack'])$<HTMLButtonElement>(id).disabled=true;
+  buildTool.disabled=true;buildTool.querySelector('span')!.textContent='Construire';mapButton.disabled=!session.dentSeen||!dentRenderable();mapButton.setAttribute('aria-label',mapButton.disabled?'Carte indisponible avant accostage':'Ouvrir la carte de la Dent');mapButton.title=mapButton.disabled?'Carte indisponible':'Carte de la Dent (M)';
+  document.body.classList.toggle('aboard',d.atSea);quayLift.hidden=true;quaySail.hidden=true;cablePanel.hidden=true;
+  const a=dentActionView(session,dentRenderable()),button=$<HTMLButtonElement>('gather');button.querySelector('span')!.textContent=a.label;button.setAttribute('aria-label',a.label);button.removeAttribute('aria-describedby');button.removeAttribute('data-resource-target');button.removeAttribute('data-local-passage');button.disabled=!a.ready||blocked();button.classList.toggle('primary',!button.disabled);
+  bearing(hint,a.hint+(a.target&&!d.atSea?' · '+(a.targetKind==='shelter'?'Abri ':'Quai ')+Math.round(dist(d.player,a.target))+' m':''),a.target?screenOctant(a.target.x-d.player.x,a.target.z-d.player.z,azimuth):null);
+}
 function hud(){
   syncHudInventory();
-  const trip=presentationCloches(session);
+  const dent=presentationDent(session),trip=presentationCloches(session);
+  if(dent){setHalleNotice(false);hudDent(dent);return;}
+  mapButton.setAttribute('aria-label','Ouvrir la carte du rivage');mapButton.title='Carte du rivage (M)';
   setHalleNotice(!trip&&!mode&&!surveying&&!blocked()&&!s.cite&&surLeChantierCite(s));
   if(trip){
     $('watch').hidden=true;voyageBar.hidden=true;routeExpanded=false;marker.hidden=true;objectivePoint=null;hint.hidden=false;combatCover.textContent='';
@@ -626,7 +658,8 @@ function hud(){
   $('pack-axe').hidden=!s.axe;
   $('hud').classList.toggle('night',isNight(s.t));
   const voyage=voyageStatus(s);
-  const passReady=!mode&&!blocked()&&clochesPassageDisponible(session);
+  const dentPassReady=!mode&&!blocked()&&dentActionView(session,dentRenderable()).kind==='pass';
+  const passReady=dentPassReady||!mode&&!blocked()&&clochesPassageDisponible(session);
   const reefOnDirectRoute=voyage.atSea&&voyage.action==='none'&&reefBlocksDirectRoute(s.chart,s.player,voyage.target);
   const carrelet=worldCarreletStatus(s),cable=drawCablePanel(carrelet,voyage.action==='embark');
   const canChooseRoute=started&&!blocked()&&voyage.unlocked&&!s.cite?.auPonton&&(voyage.action!=='none'||voyage.atSea);
@@ -636,8 +669,8 @@ function hud(){
   const compactRoute=canChooseRoute&&(!cablePanel.hidden||quietReceiverQuay);
   // Le mode pose masque les commandes de cale sans fermer la sélection ouverte.
   if(!mode&&!compactRoute)routeExpanded=false;
-  voyageExpand.hidden=!!mode||!compactRoute||routeExpanded;
-  voyageBar.hidden=!!mode||!canChooseRoute||(compactRoute&&!routeExpanded);
+  voyageExpand.hidden=!!mode||dentPassReady||!compactRoute||routeExpanded;
+  voyageBar.hidden=!!mode||dentPassReady||!canChooseRoute||(compactRoute&&!routeExpanded);
   voyageExpand.setAttribute('aria-expanded',String(routeExpanded&&!voyageBar.hidden));
   if(!voyageExpand.hidden){
     const chosen=voyage.passage==='large'?'Large':'Chenal', label='Passe · '+chosen;
@@ -836,13 +869,13 @@ function hud(){
   // Seul le titre de la charge livrée change ; le repère et les gestes restent natifs.
   const cap=progress==='Goulet noir · récupère la charge'?cableQuayTitle(cable):progress;
   if($('objective').textContent!==cap)$('objective').textContent=cap;
-  if(tick!==hintStamp){bearing(hint,passReady?'Une passe s’ouvre au large.':description,passReady?null:direction);hintStamp=tick;}
+  if(tick!==hintStamp){bearing(hint,dentPassReady?'Une passe s’ouvre au nord.':passReady?'Une passe s’ouvre au large.':description,passReady?null:direction);hintStamp=tick;}
   const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
-  const actionLabel=passReady?'Prendre la passe':voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?(voyage.pontonCite?'Accoster au ponton':'Accoster'):'À la barre'):foot?.label??'Agir';
+  const actionLabel=dentPassReady?'Prendre la passe du nord':passReady?'Prendre la passe':voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?(voyage.pontonCite?'Accoster au ponton':'Accoster'):'À la barre'):foot?.label??'Agir';
   // L’indication distante aide à s’orienter ; le bouton reste le geste à portée.
   const namedHarvest=foot?.kind==='gather'&&otherHarvestGuide!==null&&objectivePoint===otherHarvestGuide&&direction!==null;
-  const visibleActionLabel=ouvrage?.label??(namedHarvest?foot.hint.replace(' ','\n'):actionLabel);
-  gatherButton.toggleAttribute('data-resource-target',namedHarvest);
+  const visibleActionLabel=dentPassReady?'Passe du nord':ouvrage?.label??(namedHarvest?foot.hint.replace(' ','\n'):actionLabel);
+  gatherButton.toggleAttribute('data-resource-target',namedHarvest);gatherButton.toggleAttribute('data-local-passage',dentPassReady);
   if(gatherLabel.textContent!==visibleActionLabel)gatherLabel.textContent=visibleActionLabel;
   gatherButton.disabled=voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action);
   gatherButton.classList.toggle('primary',!blocked()&&(voyage.atSea?!gatherButton.disabled:foot!==null&&footActionReady(s,foot)));
@@ -917,7 +950,7 @@ $('return-title').addEventListener('click',()=>{
   menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game');
   marker.hidden=true;note.hidden=true;pauseNote.hidden=true;introNote.hidden=true;noteTime=0;
   sounds.update({wet:false,night:false,paused:true,shore:0},0);
-  postcard=newWorld(chosenSeed()??seedDefault);s=postcard;setOutline();showSave();
+  clearDentScene();dentMap.hide();postcard=newWorld(chosenSeed()??seedDefault);s=postcard;session=clochesSession(s);setOutline();showSave();
   $('manage-saves').focus({preventScroll:true});
 });
 $('save').addEventListener('click',()=>save(true));
@@ -1354,7 +1387,7 @@ window.addEventListener('keydown',e=>{
   if(k==='e')action();
   else if(k===' ')strike();
   else if(k==='f')openBook();
-  else if(k==='g'){const r=eat(s,presentationCloches(session)?.atSea??atSea(s));if(r.ok)scene.gesture(s,'eat');outcome(r);}
+  else if(k==='g'){const r=eat(s,(presentationDent(session)??presentationCloches(session))?.atSea??atSea(s));if(r.ok&&session.excursion?.kind!=='dent')scene.gesture(s,'eat');outcome(r);}
   else if(k==='b')prepareBuild();
   else if(k==='m')openMap();
   else if(k==='t'&&!session.excursion)toggleWatch();
@@ -1375,12 +1408,16 @@ try{scene=makeRenderer(canvas);}catch{
   $('start').setAttribute('disabled','');feedback('Ce navigateur n’arrive pas à ouvrir le rendu 3D WebGL. Essaie un navigateur récent.',false);
   throw new Error('Duskvarn ne dispose pas de WebGL.');
 }
+function suspendDentUI(){if(!started||!session.dentEngaged)return;watching=null;if(!map.hidden){map.hidden=true;dentMap.hide();mapReturn=null;}if(book.open)book.close();if(finaleDialog.open)finaleDialog.close();if(forgeDialog.open)forgeDialog.close();choices.hidden=true;menu.hidden=false;lockControls();feedback('Affichage 3D interrompu. Ta partie est en pause.',false);$('resume').focus();hud();}
+canvas.addEventListener('webglcontextlost',()=>{dentContextLost=true;if(!started)showSave();else if(dentSuspended())suspendDentUI();});
+canvas.addEventListener('webglcontextrestored',()=>{dentContextLost=false;lockControls();if(!started)showSave();else hud();});
 showSave();
 if(seedBox.value==='')seedBox.value=String(seedDefault);
 hud();
 let last=0;
 function frame(now:number){
   const dt=last?Math.min(.075,(now-last)/1000):0;last=now;
+  const liveDent=dentRenderable();if(liveDent!==lastDentReady){if(!intro.hidden)showSave();else if(session.dentEngaged){if(!liveDent)suspendDentUI();else {lockControls();hud();}}lastDentReady=liveDent;}
   if(!intro.hidden){
     if(!document.hidden&&(!openingView.dataset.presented||intro.classList.contains('survey'))&&scene.drawTitle(postcard,openingView.getBoundingClientRect())&&openingView.dataset.presented!==String(postcard.seed)){
       openingView.dataset.presented=String(postcard.seed);
@@ -1401,7 +1438,7 @@ function frame(now:number){
     while(lag>=SIM_DT){
       const pre=watching?watchSnapshot(s):undefined, cableBefore=s.cable?.phase;
       previousMotion=motionPose();
-      const attacker=s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact,lisiereImpact=s.lisiereImpact;
+      const attacker=session.excursion?.kind!=='dent'&&s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact,lisiereImpact=s.lisiereImpact;
       const move={x:x*cos+z*sin,z:z*cos-x*sin},helm={steer:-x,throttle:-z};
       if(session.excursion||s.nav.mode==='sailing')stepClochesSession(session,SIM_DT,helm,move);
       else step(s,SIM_DT,move,keys.has('shift'),helm);
@@ -1434,31 +1471,32 @@ function frame(now:number){
     if(tookHit||tookPatelle)hud();
     saveTime+=dt;if(saveTime>4){saveTime=0;save();}
   }
-  const trip=presentationCloches(session),shelterAudio=trip?forgeWarmth(session):warmth(s);
-  const hostile=!trip&&s.enemy&&s.enemy.hp>0&&s.enemy.phase!=='fuite'&&dist(s.enemy,s.player)<15;
+  const dent=presentationDent(session),trip=presentationCloches(session),activeTrip=dent??trip,shelterAudio=dent?{covered:dent.exposure.covered,fire:false}:trip?forgeWarmth(session):warmth(s);
+  const hostile=!activeTrip&&s.enemy&&s.enemy.hp>0&&s.enemy.phase!=='fuite'&&dist(s.enemy,s.player)<15;
   sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:!active,
-    shore:Math.max(0,1-Math.max(0,trip?trip.height(trip.player.x,trip.player.z):worldHeight(s.seed,s.player.x,s.player.z))/5),
+    shore:Math.max(0,1-Math.max(0,activeTrip?activeTrip.height(activeTrip.player.x,activeTrip.player.z):worldHeight(s.seed,s.player.x,s.player.z))/5),
     warmShelter:shelterAudio.covered&&shelterAudio.fire,danger:hostile||undefined},dt);
 
   if(!document.hidden){tick++;hudTime+=dt;if(hudTime>.13){hudTime=0;hud();}renderGhost();
     const pose=motionPose();
     const rendered=active&&!watching?sampleMotion(previousMotion,pose,lag/SIM_DT):pose;
-    scene.setChalk(chalkVisible(session),trip?trip.height:(x,z)=>constructionGround(s,x,z),`${s.seed}:${trip?'cloches':s.region}:${s.cite?.ouvrage??''}`);
-    const wallIds=trip?[]:ferrureWallIds(session),wallList=s.buildings.filter(b=>wallIds.includes(b.id));
-    const ferrurePlan=!trip&&mode==='mur'&&useMetalFeet?{p:getPlace(),a:angle,valid:ferrurePreviewValid}:null;
+    scene.setChalk(chalkVisible(session),activeTrip?activeTrip.height:(x,z)=>constructionGround(s,x,z),`${s.seed}:${dent?'dent':trip?'cloches':s.region}:${s.cite?.ouvrage??''}`);
+    const wallIds=activeTrip?[]:ferrureWallIds(session),wallList=s.buildings.filter(b=>wallIds.includes(b.id));
+    const ferrurePlan=!activeTrip&&mode==='mur'&&useMetalFeet?{p:getPlace(),a:angle,valid:ferrurePreviewValid}:null;
     const metalKey=JSON.stringify([s.seed,s.cite?.ouvrage,wallList.map(b=>[b.id,b.x,b.z,b.a]),ferrurePlan]);
     if(metalKey!==lastFerrureKey){
       lastFerrureKey=metalKey;const feet=wallList.flatMap(b=>{const f=ferrureSupports(s,b,b.a);return f.ok?f.feet:[];});
       const plan=ferrurePlan?ferrureSupports(s,ferrurePlan.p,ferrurePlan.a):null;
       scene.setFerrures(feet,plan?.ok?plan.feet:[],!!ferrurePlan?.valid,metalKey);
     }
-    if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});
-    else scene.draw(s,dt,rendered);
+    if(dent){if(dentRenderable()&&scene.drawDent){scene.drawDent(s,dent,active?dt:0,rendered);dentSceneActive=true;}}
+    else if(trip){clearDentScene();scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});}
+    else {clearDentScene();scene.draw(s,dt,rendered);}
     // Movement and the compass read the angle actually shown, not the end of a button rotation.
     azimuth=scene.viewAngle();
     if(active)combatImpact.draw(scene.screenOf);
     if(!menu.hidden)modelStatus();
-    const showGuide=!trip&&!blocked()&&!mode;
+    const showGuide=!activeTrip&&!blocked()&&!mode;
     const cargoGuide=showGuide&&localCargo;
     const p=!showGuide?null:cargoGuide?scene.screenCargo():objectivePoint?scene.screenOf(objectivePoint):null;
     marker.hidden=!p||p.y<innerHeight*.19||p.y>innerHeight*.72;

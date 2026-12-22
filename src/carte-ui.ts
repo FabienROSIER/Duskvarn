@@ -1,4 +1,5 @@
-import {atlasCloches,clochesLabelY,positionAtlasCloches} from './cloches-atlas.ts';
+import {atlasWithDent} from './dent-app.ts';
+import {clochesLabelY,positionAtlasCloches} from './cloches-atlas.ts';
 import {nomsExcursion,presentationCloches,chooseClochesCap,type ClochesCap,type ClochesSession} from './cloches-session.ts';
 import {homeMapScale,inkRelief,mapAzimuth,mapHeading,mapRange,mapSheet,shoreRelays,shoalSheet} from './carnet.ts';
 import {atSea,islandHeight,navigationUnlocked,passagePreview,surLeChantierCite,voyageStatus,type IslandId,type State} from './world.ts';
@@ -42,11 +43,11 @@ export function setupChart(panel:HTMLElement){
   for(const key of Object.keys(tabs) as View[])tabs[key].addEventListener('click',()=>{if(active&&!panel.hidden)paint(active,key);});
   function paint(active:ClochesSession,view:View){
     const s=active.world,excursion=!!active.excursion;
-    const atlas=view==='archipelago'?atlasCloches(active):null;
+    const atlas=view==='archipelago'?atlasWithDent(active):null;
     const goulet=view==='shoal'?shoalSheet(s):null;
     if(!atlas&&!goulet)view='rivage';
     const detail=atlas?null:goulet??mapSheet(s,new Set(s.seen));
-    const w=atlas?.width??200,h=atlas?.height??(goulet?128:180),scale=atlas?1:goulet?3:homeMapScale;
+    const w=atlas?.width??200,h=atlas?.height??(goulet?128:180),scale=atlas?1:goulet?3:homeMapScale,north=atlas?.north??0;
     const position=positionAtlasCloches(active,view),sea=position?.atSea??atSea(s);
     const marks=atlas?.marks??detail!.marks,me=position?marks.find(m=>m.id==='joueur'):undefined;
     nav.hidden=!navigationUnlocked(s);
@@ -57,7 +58,7 @@ export function setupChart(panel:HTMLElement){
 
     paper.classList.toggle('chart-archipelago',!!atlas);
     el('#map-title').textContent=atlas?'Carte de l’archipel':goulet?'Le Goulet noir':'Carte du rivage';
-    svg.setAttribute('viewBox',`${atlas?.left??0} 0 ${w} ${h}`);svg.dataset.view=view;
+    svg.setAttribute('viewBox',`${atlas?.left??0} ${north} ${w} ${h-north}`);svg.dataset.view=view;
     svg.setAttribute('aria-label',atlas?(excursion?(active.seen?'Archipel et quai des Cloches.':'Archipel · au large du Goulet.'):sea?'Archipel et passe à suivre.':'Archipel : le large et le chenal contournent le récif de part et d’autre.'):"Relief et repères découverts. La légende donne leurs noms.");
     svg.replaceChildren();legend.replaceChildren();
     const shores=atlas&&!excursion&&!sea?shoreRelays(s):null;
@@ -100,7 +101,7 @@ export function setupChart(panel:HTMLElement){
       draw('path',{d:c.path,class:'coast','data-island':c.id});
     }
     for(const c of coasts){
-      if(c.id==='cloches')continue;
+      if(c.id==='cloches'||c.id==='dent')continue;
       const id:IslandId=c.id==='shoal'?'shoal':'home';
       // Before first landfall the chartmaker only knows the outline across the water.
       if(id==='shoal'&&!s.shoalVisited)continue;
@@ -118,12 +119,12 @@ export function setupChart(panel:HTMLElement){
       for(const path of excursion?[]:sea?[atlas.route]:[atlas.alternative,atlas.route])
         draw('path',{d:path.path,class:'chart-route','data-passage':path.passage,'data-selected':String(path===atlas.route)});
       for(const m of marks.filter(m=>m.id!=='joueur')){
-        if(m.id==='cite'||m.id==='cloches-quai')draw('circle',{cx:m.x,cy:m.y,r:2.6,class:'chart-buoy',...(m.id==='cloches-quai'?{'data-mouillage':'cloches'}:{})});
+        if(m.id==='cite'||m.id==='cloches-quai'||m.id==='dent-quai')draw('circle',{cx:m.x,cy:m.y,r:2.6,class:'chart-buoy',...(m.id==='cloches-quai'?{'data-mouillage':'cloches'}:m.id==='dent-quai'?{'data-mouillage':'dent'}:{})});
         draw('text',{x:m.x,y:m.id==='cloches'?clochesLabelY(m.y):m.y-7,'text-anchor':m.id==='cite'?'end':'middle',class:'chart-shore-label','data-repere':m.id},m.label);
       }
     }else for(const d of detail!.contours)draw('path',{d,class:'contour'});
-    const nx=w-13;draw('text',{x:nx,y:11,'text-anchor':'middle',class:'chart-inscription'},'N');
-    draw('path',{d:`M${nx} 14l3.3 8-3.3-2-3.3 2Z`,class:'chart-compass'});
+    const nx=w-13;draw('text',{x:nx,y:north+11,'text-anchor':'middle',class:'chart-inscription'},'N');
+    draw('path',{d:`M${nx} ${north+14}l3.3 8-3.3-2-3.3 2Z`,class:'chart-compass'});
     const length=goulet?10:20,bar=length*scale;
     draw('path',{d:`M10 ${h-10}v3h${bar}v-3`,class:'chart-scale'});
     draw('text',{x:10,y:h-11,class:'chart-inscription'},length+' m');
