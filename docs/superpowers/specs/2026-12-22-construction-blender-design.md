@@ -1,0 +1,7 @@
+# Mur II et porte : intégration Blender (lot candidat après .109)
+
+Base exacte ba24d753 / 7386de2c. Non-production. Une substitution visuelle seulement : Mur I inchangé, WallII si braced, DoorPosts et DoorLeaf de la planche prospective et du GLB Blender du lot DA. Pas d'animation autonome, aucun changement de collision, économie, choix, sauvegarde ou couverture. Battant hinge-local, rotation au même instant que le moteur (0 ou +π/2).
+
+Approches : conserver un secours procédural ferait croire à un ouvrage final ; remplacer tout le chantier y compris Mur I serait hors scope. On choisit un seul atlas chargé au titre, géométrie réellement montée seulement après validation, pas de fallback procédural pour porte/Mur II. Mur I Blender réel reste un rendu temporaire explicitement indiqué pour un Mur II ancien (empreinte identique). À défaut, message et refus avant dépense sur les deux nouvelles poses, pause ciblée avant danger de collision invisible (porte, ou Mur II sans aucun vrai mesh, 6m, rive active, hors mer/excursion), accès au retour/export et réessai volontaire. Chargement borné 12s et URL unique par réessai ; réponse tardive disposée.
+
+Vérification : RED/GREEN du contrat GLB réel et des transforms Three CPU, garde native pure, tests des vraies poses/soutiens/stocks/porte dans les deux sens et reprise. Puis tests historiques complets natifs et inventaire, navigateur portrait/paysage + échec/retard réseau et réessai en créneau isolé. Captures réelles pour DA avant toute promotion.
