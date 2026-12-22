@@ -255,7 +255,7 @@ input[type=number], select { min-height: 44px; border: 1px solid var(--line); bo
 @media (max-width:589px) and (orientation:portrait){
  #map-panel .chart-sheet:has(>[data-chart-scroll]){display:flex;flex-direction:column;overflow:hidden}
  #map-panel .chart-sheet:has(>[data-chart-scroll])>.chart-head{flex:none}
- #map-panel [data-chart-scroll]{display:block;min-height:0;overflow:auto;overscroll-behavior:contain}
+ #map-panel [data-chart-scroll]{display:block;min-height:0;overflow:auto;overscroll-behavior:contain;padding-block-end:4px}
 }
 
 .chart-sheet .chart-eyebrow{margin:0;color:#dec28b!important;text-transform:uppercase;letter-spacing:.13em;font-size:.62rem;font-weight:650!important}

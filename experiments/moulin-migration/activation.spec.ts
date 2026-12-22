@@ -221,7 +221,9 @@ test('rollback .109 récupérée et échanges v10 réels par accueil et Pause',a
 
 test('320 tactile : fermer la carte au bas des stocks après un vrai balayage',async({browser},info)=>{
  const ctx=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});try{
- const p=await ctx.newPage();await seed(p);await p.goto('/');await hit(p,'#continue');
+ const p=await ctx.newPage();await seed(p);await p.goto('/');await openMenu(p);
+ await expect(p.locator('#moulin-derives')).toContainText('Aucune copie montée ou importée');
+ expect(await rows(p)).toHaveLength(0);await hit(p,'#close-carnets');await hit(p,'#continue');
  const close=p.locator('#map-close'), summary=p.locator('#map-relays summary');
  const scroll=p.locator('#map-panel [data-chart-scroll]');
  await hit(p,'#map-open');await expect(close).toBeFocused();
