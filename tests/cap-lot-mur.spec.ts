@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {dist,footInteraction,manage,newWorld,place,restore,serialize,stock,warmth} from '../src/world.ts';
@@ -38,7 +39,7 @@ for(const cse of cases)test('un lot mûr accessible passe d’abord : '+cse.kind
       const pos=await center('#joystick');
       await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[pos]});
       await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:pos.x,y:pos.y+29*d}]});
-      await p.clock.runFor(ms);
+      await holdNativeTouch(()=>p.clock.runFor(ms));
       await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       await p.clock.runFor(120);
     };

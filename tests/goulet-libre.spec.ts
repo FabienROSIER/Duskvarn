@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type BrowserContext,type TestInfo} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {dist,newWorld,restore,serialize,useCarrelet,worldCarreletStatus,worldPatelleSite,type State} from '../src/world.ts';
@@ -35,7 +36,7 @@ async function boot(c:BrowserContext,s:State,info:TestInfo) {
     const hit=await center('#joystick');
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[hit]});
     await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:hit.x+dx,y:hit.y+dy}]});
-    try{await tick(ms);}finally{await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+    try{await holdNativeTouch(()=>tick(ms));}finally{await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
     if(settle)await tick(settle);
   };
   const capture=async(name:string)=>{

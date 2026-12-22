@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test} from '@playwright/test';
 import {newWorld,restore,serialize,worldPatelleSite,dist} from '../src/world.ts';
 import {waitInPlace} from './stationary-clock.ts';
@@ -23,7 +24,7 @@ for(const angle of [2.4,-1.2])test(`Patelle au toucher : approche et deux coups,
  const x=box.x+box.width/2,y=box.y+box.height/2,r=Math.min(box.width,box.height)*.48;
  await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
  await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-Math.sin(a)*r,y:y-Math.cos(a)*r}]});
- await p.clock.runFor(405);await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await holdNativeTouch(()=>p.clock.runFor(405));await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await tap('#pause');expect(dist((await read()).player,origin)).toBeLessThan(2.7);await tap('#resume');
  const note=p.locator('#notice');
  await tap('#attack');await expect(note).toContainText('Ton coup heurte la Patelle.');

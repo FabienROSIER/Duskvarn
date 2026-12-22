@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test} from '@playwright/test';
 import {matinAuCamp,matinSansHache} from './cap-camp-fixture.ts';
 import {restore,serialize,warmth} from '../src/world.ts';
@@ -35,7 +36,7 @@ for(const mode of ['sans-lire','lu','sans-hache'] as const){
         const r=(await p.locator('#joystick').boundingBox())!,a={x:r.x+r.width/2,y:r.y+r.height/2};
         const touch=(type:'touchStart'|'touchMove'|'touchEnd',points:{x:number;y:number}[])=>input.send('Input.dispatchTouchEvent',{type,touchPoints:points});
         await touch('touchStart',[a]);await touch('touchMove',[{x:a.x,y:a.y+29*direction}]);
-        await p.clock.runFor(ms);await touch('touchEnd',[]);await p.clock.runFor(90);
+        await holdNativeTouch(()=>p.clock.runFor(ms));await touch('touchEnd',[]);await p.clock.runFor(90);
       };
       await tap('#continue');await p.clock.runFor(250);
       await camp();await shot('01-camp.png');

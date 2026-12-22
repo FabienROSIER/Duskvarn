@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {assemble,newWorld,restore,serialize,stock,useCable,worldCableRoute,worldCarreletStatus} from '../src/world.ts';
@@ -88,7 +89,7 @@ for(const v of cases)test(`premier contrepoids tactile : ${v.name}`,async({brows
       const j=await center(p,'#joystick'),dx=source.x-s.player.x,dz=source.z-s.player.z,d=Math.hypot(dx,dz);
       await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[j]});
       await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:j.x+28*dx/d,y:j.y+28*dz/d}]});
-      await run(780);
+      await holdNativeTouch(()=>run(780));
       await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await run(190);
       await expect(notice).toHaveText(v.tip);
       await expect(p.locator('#cable-heavy')).toBeEnabled();

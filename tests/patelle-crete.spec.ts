@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type Browser,type TestInfo} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {dist,newWorld,restore,serialize,worldPatelleSite} from '../src/world.ts';
@@ -32,7 +33,7 @@ async function approach(c:Awaited<ReturnType<Browser['newContext']>>,info:TestIn
     const cx=a!.x+a!.width/2,cz=a!.y+a!.height/2,r=Math.max(22,Math.min(a!.width,a!.height)*.34);
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz}]});
     await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+dx*r,y:cz+dz*r}]});
-    await run(ms);await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await holdNativeTouch(()=>run(ms));await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   };
   const shot=async(name:string)=>{
     const {data}=await input.send('Page.captureScreenshot',{format:'png'});

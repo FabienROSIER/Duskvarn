@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {feedbackDuration} from '../src/feedback-window.ts';
 import {expect,test,type Page,type BrowserContext} from '@playwright/test';
 import {islandToWorld,newWorld,restore,serialize,worldHeight,type State} from '../src/world.ts';
@@ -24,7 +25,7 @@ async function marcheTactile(page:Page,context:BrowserContext){
   async function manche(x:number,z:number,ms:number){
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y:y0}]});
     await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+x*r,y:y0+z*r}]});
-    await page.clock.runFor(ms);
+    await holdNativeTouch(()=>page.clock.runFor(ms));
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }
   async function atteindre(x:number,z:number){

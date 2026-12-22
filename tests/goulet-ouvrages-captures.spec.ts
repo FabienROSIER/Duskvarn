@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {feedbackDuration} from '../src/feedback-window.ts';
 import {test,expect,type Page} from '@playwright/test';
 import {act,islandToWorld,newWorld,restore,serialize,type State} from '../src/world.ts';
@@ -50,7 +51,7 @@ test.describe('Goulet autres ouvrages, mêmes vrais états',()=>{
   await agir.tap();await page.clock.runFor(200);await hideNotice(page);await page.screenshot({path:info.outputPath('claie-couchee.png')});
   const joy=(await page.locator('#joystick').boundingBox())!,cx=joy.x+joy.width/2,cz=joy.y+joy.height/2,r=Math.min(joy.width,joy.height)*.34,cdp=await context.newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx-r,y:cz}]});
-  await page.clock.runFor(1700);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await holdNativeTouch(()=>page.clock.runFor(1700));await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await page.screenshot({path:info.outputPath('claie-pieds.png')});
   await page.locator('#pause').tap();const saved=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
   expect(saved.veillemerPassage).toBe(true);expect(saved.player.x).toBeLessThan(islandToWorld(42,'shoal',{x:-4,z:0}).x);

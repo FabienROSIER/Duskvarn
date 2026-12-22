@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type BrowserContext,type Locator} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {dist,restore,serialize,stock,warmth} from '../src/world.ts';
@@ -45,13 +46,13 @@ for(const [seed,width,height,oldDistance,newDistance] of [[42,320,480,'60 m · O
       let s=start;
       const b=(await p.locator('#joystick').boundingBox())!,j={x:b.x+b.width/2,y:b.y+b.height/2},r=Math.max(22,Math.min(b.width,b.height)*.34);
       await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...j,id:1}]});
-      try{
+      try{await holdNativeTouch(async()=>{
         for(let i=0;i<35&&!working(s)&&dist(s.player,home)>.16;i++){
           const d=dist(s.player,home),angle=Math.atan2(home.x-s.player.x,home.z-s.player.z);
           await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:j.x+r*Math.sin(angle),y:j.y+r*Math.cos(angle),id:1}]});
           await p.clock.runFor(Math.max(45,Math.min(240,Math.floor(d/4.7*1000-18))));s=await read();
         }
-      }finally{await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+      });}finally{await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
       expect(working(s)).toBe(true);expect(s.player.hp).toBe(100);
       await tap('#craft');await tap('#workshop nav button:nth-child(4)');
       for(const post of ['Potager','Scierie']){

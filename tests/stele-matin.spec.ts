@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test} from '@playwright/test';
 import {newWorld,serialize,restore} from '../src/world.ts';
 
@@ -41,7 +42,7 @@ test('matin en portrait court : la stèle se lit après rotation, puis laisse le
     await tap('#camera-left');await tap('#camera-left');await run(650);
     const r=(await p.locator('#joystick').boundingBox())!,a={x:r.x+r.width/2,y:r.y+r.height/2};
     const touch=(type:'touchStart'|'touchMove'|'touchEnd',points:{x:number;y:number}[])=>input.send('Input.dispatchTouchEvent',{type,touchPoints:points});
-    await touch('touchStart',[a]);await touch('touchMove',[{x:a.x,y:a.y-29}]);await run(830);await touch('touchEnd',[]);await run(48);
+    await touch('touchStart',[a]);await touch('touchMove',[{x:a.x,y:a.y-29}]);await holdNativeTouch(()=>run(830));await touch('touchEnd',[]);await run(48);
     await expect(hint).toHaveText('Lire la stèle brisée');
     await tap('#gather');await run(80);
     await expect(objective).toHaveText('Première aube · rivage libre');

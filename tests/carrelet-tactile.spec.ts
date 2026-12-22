@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {newWorld,place,restore,serialize,step,useCarrelet,worldCarreletStatus} from '../src/world.ts';
@@ -33,7 +34,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}])test(
       const j=await center('#joystick');
       await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[j]});
       await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:j.x+24,y:j.y}]});
-      await run(116);
+      await holdNativeTouch(()=>run(116));
       await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       await run(170);
       await tap('#gather');await run(170);

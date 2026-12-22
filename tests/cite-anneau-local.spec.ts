@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type Page,type BrowserContext} from '@playwright/test';
 import {auxOuvrages} from './goulet-ouvrages-fixture.ts';
 import {restore,serialize,type P} from '../src/world.ts';
@@ -13,7 +14,7 @@ async function foot(page:Page,ctx:BrowserContext,p:P){
   const b=(await page.locator('#joystick').boundingBox())!,x=b.x+b.width/2,y=b.y+b.height/2,r=Math.min(b.width,b.height)*.34;
   await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
   await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+r*dx/L,y:y+r*dz/L}]});
-  await waitInPlace(page,Math.round(L/4.7*1000));await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await holdNativeTouch(()=>waitInPlace(page,Math.round(L/4.7*1000)));await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  }
  throw Error('Appui hors de portée');
 }

@@ -1,3 +1,4 @@
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type Browser,type Locator} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {atSea,dist,footInteraction,navigationUnlocked,reach,restore} from '../src/world.ts';
@@ -34,7 +35,7 @@ async function open(browser:Browser,at:string,touch:boolean){
         const radius=Math.max(22,Math.min(b.width,b.height)*.34);
         await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[org]});
         await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:org.x+radius*dx,y:org.y+radius*dz}]});
-        await step(ms);
+        await holdNativeTouch(()=>step(ms));
         await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       }else{
         const keys:string[]=[];if(Math.abs(dx)>=.36)keys.push(dx>0?'d':'a');if(Math.abs(dz)>=.36)keys.push(dz>0?'s':'w');

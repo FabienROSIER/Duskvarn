@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import {holdNativeTouch} from './native-touch-hold.ts';
 import {islandToWorld,newWorld,restore,serialize} from '../src/world.ts';
 test.use({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
 test('marcher du Goulet à la corniche des Aiguilles puis revenir sur tactile',async({page,context},info)=>{
@@ -28,7 +29,7 @@ test('marcher du Goulet à la corniche des Aiguilles puis revenir sur tactile',a
     if(L<.7)return;
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz}]});
     await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+dx/L*r,y:cz+dz/L*r}]});
-    await page.clock.runFor(Math.round(L/4.7*1000));
+    await holdNativeTouch(()=>page.clock.runFor(Math.round(L/4.7*1000)));
     await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }
   throw Error('objectif tactile non atteint '+JSON.stringify(next));
@@ -59,7 +60,7 @@ test('abaisser le pont puis reprendre sur son tablier en tactile',async({page,co
  const joy=(await page.locator('#joystick').boundingBox())!,cx=joy.x+joy.width/2,cz=joy.y+joy.height/2,r=Math.min(joy.width,joy.height)*.34;
  await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz}]});
  await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+r,y:cz}]});
- await page.clock.runFor(2500);await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await holdNativeTouch(()=>page.clock.runFor(2500));await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await page.screenshot({path:info.outputPath('pont-abaisse.png')});
  await tap('#pause');
  const raw=await page.evaluate(k=>localStorage.getItem(k)!,key),state=restore(raw)!;
