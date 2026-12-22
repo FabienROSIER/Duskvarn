@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1040" viewBox="0 0 1440 1040" font-family="DejaVu Sans,sans-serif">
+<rect width="1440" height="1040" fill="#132126"/>
+<text x="35" y="49" font-size="18" fill="#8fa6ae" font-weight="700">DUSKVARN  /  ATELIERS DU GOULET</text>
+<text x="35" y="93" font-size="34" fill="#f5dcb5" font-weight="700">Le moulin des relais — vent réel, réserve locale</text>
+<text x="35" y="125" font-size="16" fill="#d4e0df" font-weight="400">Étude mécanique prospective • scierie Blender conservée • une seule transmission • aucun convoyeur fictif</text>
+<rect x="32" y="150" width="680" height="525" rx="8" fill="#233236" stroke="#44575b"/>
+<text x="52" y="183" font-size="22" fill="#f5dab0" font-weight="700">01 / Élévation du poste</text>
+<text x="52" y="209" font-size="14" fill="#d4e0df" font-weight="400">Rotor au-dessus du linteau, aucun passage barré au sol.</text>
+<line x1="230.18" y1="623" x2="236.07100000000003" y2="472.29999999999995" stroke="#8f5f3b" stroke-width="22" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="465.82" y1="623" x2="459.929" y2="472.29999999999995" stroke="#8f5f3b" stroke-width="22" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="235.66000000000003" y1="475.725" x2="235.66000000000003" y2="338.72499999999997" stroke="#668a79" stroke-width="24" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="460.34" y1="475.725" x2="460.34" y2="338.72499999999997" stroke="#668a79" stroke-width="24" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="201.41" y1="340.917" x2="494.59000000000003" y2="340.917" stroke="#b5834c" stroke-width="23" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="197.29999999999998" y1="480.52" x2="498.70000000000005" y2="480.52" stroke="#c99258" stroke-width="23" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="228.81" y1="580.53" x2="467.19" y2="580.53" stroke="#775b42" stroke-width="12" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="230.18" y1="569.57" x2="300.872" y2="501.07" stroke="#9b7955" stroke-width="12" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="465.82" y1="569.57" x2="395.128" y2="501.07" stroke="#9b7955" stroke-width="12" stroke-dasharray="" stroke-linecap="round"/>
+<circle cx="348" cy="410.65" r="58.635999999999996" fill="#9b9b8a" stroke="#323b3b" stroke-width="3"/>
+<line x1="404.17" y1="410.65" x2="408.96500000000003" y2="410.65" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="400.37696512564264" y1="390.35905561026766" x2="404.84816946563654" y2="388.62690182090023" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="389.5101308802844" y1="372.80851569637287" x2="393.0536786383575" y2="369.5781450850876" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="373.03712344396814" y1="360.36867792458617" x2="375.1744388599167" y2="356.0763699425386" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="353.18271375105365" y1="354.7196113175079" x2="353.6251405346802" y2="349.94506594217324" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="332.6283498476511" y1="356.62425362298274" x2="331.31613581025545" y2="352.0122996639691" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="314.1500124745772" y1="365.8253723436689" x2="311.26037939313863" y2="361.9988797388602" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="300.2433034860676" y1="381.08030541117887" x2="296.16651232024407" y2="378.556063190182" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="292.7864009907552" y1="400.3287895842432" x2="288.0730449777709" y2="399.44771064631277" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="292.7864009907552" y1="420.97121041575673" x2="288.0730449777709" y2="421.8522893536872" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="300.2433034860676" y1="440.2196945888211" x2="296.16651232024407" y2="442.743936809818" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="314.1500124745771" y1="455.474627656331" x2="311.2603793931386" y2="459.3011202611398" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="332.62834984765107" y1="464.6757463770173" x2="331.31613581025545" y2="469.2877003360309" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="353.1827137510537" y1="466.58038868249207" x2="353.6251405346802" y2="471.35493405782677" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="373.03712344396814" y1="460.93132207541385" x2="375.1744388599166" y2="465.2236300574614" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="389.5101308802844" y1="448.49148430362715" x2="393.05367863835744" y2="451.7218549149124" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="400.37696512564264" y1="430.9409443897324" x2="404.84816946563654" y2="432.6730981790998" stroke="#303a3a" stroke-width="3" stroke-dasharray="" stroke-linecap="round"/>
+<circle cx="348" cy="410.65" r="15.07" fill="#987746" stroke="#302c28" stroke-width="2"/>
+<line x1="348" y1="332.56" x2="348" y2="273.65000000000003" stroke="#94754e" stroke-width="17" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="348" y1="321.59999999999997" x2="348" y2="410.65" stroke="#d0ab71" stroke-width="3" stroke-dasharray="4 4" stroke-linecap="round"/>
+<line x1="353.4526228257236" y1="274.19708712322466" x2="395.71044972508133" y2="278.4370123282154" stroke="#78573b" stroke-width="5" stroke-dasharray="" stroke-linecap="round"/>
+<polygon points="361.77,273.65 391.10,276.32 388.82,292.20 365.58,290.56" fill="#d9d4b8" stroke="#76583e" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="365.5796903011648" y1="290.559517702026" x2="388.82172320089313" y2="292.20306012251524" stroke="#a69875" stroke-width="1.3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="347.4529128767754" y1="279.10262282572364" x2="343.2129876717846" y2="321.36044972508137" stroke="#78573b" stroke-width="5" stroke-dasharray="" stroke-linecap="round"/>
+<polygon points="348.00,287.42 345.33,316.75 329.45,314.47 331.09,291.23" fill="#d9d4b8" stroke="#76583e" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="331.090482297974" y1="291.22969030116485" x2="329.4469398774848" y2="314.47172320089317" stroke="#a69875" stroke-width="1.3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="342.5473771742764" y1="273.1029128767754" x2="300.28955027491867" y2="268.86298767178465" stroke="#78573b" stroke-width="5" stroke-dasharray="" stroke-linecap="round"/>
+<polygon points="334.23,273.65 304.90,270.98 307.18,255.10 330.42,256.74" fill="#d9d4b8" stroke="#76583e" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="330.4203096988352" y1="256.74048229797404" x2="307.17827679910687" y2="255.09693987748483" stroke="#a69875" stroke-width="1.3" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="348.5470871232246" y1="268.1973771742764" x2="352.7870123282154" y2="225.9395502749187" stroke="#78573b" stroke-width="5" stroke-dasharray="" stroke-linecap="round"/>
+<polygon points="348.00,259.88 350.67,230.55 366.55,232.83 364.91,256.07" fill="#d9d4b8" stroke="#76583e" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="364.909517702026" y1="256.0703096988352" x2="366.55306012251515" y2="232.8282767991069" stroke="#a69875" stroke-width="1.3" stroke-dasharray="" stroke-linecap="round"/>
+<circle cx="348" cy="273.65000000000003" r="8.905000000000001" fill="#aa8250" stroke="#3d3125" stroke-width="2"/>
+<circle cx="348" cy="273.65000000000003" r="3.4250000000000003" fill="#514e40" stroke="#302c28" stroke-width="2"/>
+<polygon points="238.40,583.12 457.60,583.12 457.60,574.63 238.40,574.63" fill="#bf8e57" stroke="#62472e" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="238.40,574.08 457.60,574.08 457.60,565.58 238.40,565.58" fill="#bf8e57" stroke="#62472e" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="238.40,565.04 457.60,565.04 457.60,556.54 238.40,556.54" fill="#bf8e57" stroke="#62472e" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="238.40,555.99 457.60,555.99 457.60,547.50 238.40,547.50" fill="#bf8e57" stroke="#62472e" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="238.40,546.95 457.60,546.95 457.60,538.46 238.40,538.46" fill="#bf8e57" stroke="#62472e" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="238.40,537.91 457.60,537.91 457.60,529.42 238.40,529.42" fill="#bf8e57" stroke="#62472e" stroke-width="1.5" stroke-linejoin="round"/>
+<line x1="515.14" y1="623" x2="515.14" y2="225.7" stroke="#9caeaf" stroke-width="1" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="506.91999999999996" y1="273.65000000000003" x2="524.73" y2="273.65000000000003" stroke="#9caeaf" stroke-width="1" stroke-dasharray="" stroke-linecap="round"/>
+<text x="533" y="277" font-size="15" fill="#f4d0a0" font-weight="700">Y=2,55m</text>
+<text x="533" y="302" font-size="14" fill="#d4e0df" font-weight="400">D ≤ 0,70m</text>
+<text x="53" y="651" font-size="15" fill="#e6c699" font-weight="700">Pale claire · bois brun · acier ancien / rouage protégé.</text>
+<rect x="735" y="150" width="672" height="525" rx="8" fill="#233236" stroke="#44575b"/>
+<text x="755" y="183" font-size="22" fill="#f5dab0" font-weight="700">02 / Coupe du renvoi mécanique</text>
+<text x="755" y="209" font-size="14" fill="#d4e0df" font-weight="400">Axe rotor nord fixe ; axe disque selon yaw natif de la scierie.</text>
+<line x1="988.6" y1="620" x2="992.5" y2="477.0" stroke="#8d5f3f" stroke-width="21" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="1087.4" y1="620" x2="1083.5" y2="477.0" stroke="#8d5f3f" stroke-width="21" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="975.6" y1="484.79999999999995" x2="1100.4" y2="484.79999999999995" stroke="#c58f55" stroke-width="21" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="1026.95" y1="352.2" x2="1049.05" y2="352.2" stroke="#ba8752" stroke-width="23" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="1025.0" y1="344.4" x2="1025.0" y2="289.8" stroke="#99794d" stroke-width="19" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="1022.4" y1="288.5" x2="1051.0" y2="288.5" stroke="#b09964" stroke-width="12" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="1034.1" y1="334.0" x2="1034.1" y2="243.0" stroke="#d8d1b3" stroke-width="9" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="1043.2" y1="288.5" x2="1043.2" y2="334.0" stroke="#b3a072" stroke-width="7" stroke-dasharray="" stroke-linecap="round"/>
+<circle cx="1043.2" cy="298.9" r="9" fill="#806847" stroke="#302c28" stroke-width="2"/>
+<line x1="1043.2" y1="332.7" x2="1010.7" y2="332.7" stroke="#b5a06e" stroke-width="7" stroke-dasharray="" stroke-linecap="round"/>
+<circle cx="1010.7" cy="332.7" r="8" fill="#806847" stroke="#302c28" stroke-width="2"/>
+<line x1="1010.7" y1="332.7" x2="1010.7" y2="418.5" stroke="#b5a06e" stroke-width="6" stroke-dasharray="" stroke-linecap="round"/>
+<circle cx="1010.7" cy="418.5" r="9" fill="#806847" stroke="#302c28" stroke-width="2"/>
+<line x1="999.0" y1="418.5" x2="1049.31" y2="418.5" stroke="#9b9d91" stroke-width="7" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="1038" y1="474.14" x2="1038" y2="362.86" stroke="#7a807e" stroke-width="6" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="980.8" y1="620" x2="1095.2" y2="620" stroke="#607778" stroke-width="2" stroke-dasharray="" stroke-linecap="round"/>
+<line x1="947.0" y1="288.5" x2="979.5" y2="288.5" stroke="#84aab5" stroke-width="4" stroke-dasharray="" stroke-linecap="round"/>
+<text x="784" y="258" font-size="16" fill="#a5c9d1" font-weight="700">Vent nord →</text>
+<line x1="1053.6" y1="288.5" x2="1110" y2="288.5" stroke="#8faaaa" stroke-width="1" stroke-dasharray="" stroke-linecap="round"/>
+<text x="1113" y="293.5" font-size="13" fill="#d4e0df" font-weight="400">Moyeu / arbre horizontal</text>
+<line x1="1053.6" y1="332.7" x2="1110" y2="332.7" stroke="#8faaaa" stroke-width="1" stroke-dasharray="" stroke-linecap="round"/>
+<text x="1113" y="337.7" font-size="13" fill="#d4e0df" font-weight="400">Renvoi vers axe du bâti</text>
+<line x1="1053.6" y1="418.5" x2="1110" y2="418.5" stroke="#8faaaa" stroke-width="1" stroke-dasharray="" stroke-linecap="round"/>
+<text x="1113" y="423.5" font-size="13" fill="#d4e0df" font-weight="400">Palier natif, disque existant</text>
+<line x1="1053.6" y1="544.6" x2="1110" y2="544.6" stroke="#8faaaa" stroke-width="1" stroke-dasharray="" stroke-linecap="round"/>
+<text x="1113" y="549.6" font-size="13" fill="#d4e0df" font-weight="400">Rack 2 × 6 planches</text>
+<polygon points="1011.35,582.16 1034.75,582.16 1034.75,574.10 1011.35,574.10" fill="#bd8d56" stroke="#785739" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="1041.25,582.16 1064.65,582.16 1064.65,574.10 1041.25,574.10" fill="#bd8d56" stroke="#785739" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="1011.35,573.58 1034.75,573.58 1034.75,565.52 1011.35,565.52" fill="#bd8d56" stroke="#785739" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="1041.25,573.58 1064.65,573.58 1064.65,565.52 1041.25,565.52" fill="#bd8d56" stroke="#785739" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="1011.35,565.00 1034.75,565.00 1034.75,556.94 1011.35,556.94" fill="#bd8d56" stroke="#785739" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="1041.25,565.00 1064.65,565.00 1064.65,556.94 1041.25,556.94" fill="#bd8d56" stroke="#785739" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="1011.35,556.42 1034.75,556.42 1034.75,548.36 1011.35,548.36" fill="#bd8d56" stroke="#785739" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="1041.25,556.42 1064.65,556.42 1064.65,548.36 1041.25,548.36" fill="#bd8d56" stroke="#785739" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="1011.35,547.84 1034.75,547.84 1034.75,539.78 1011.35,539.78" fill="#bd8d56" stroke="#785739" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="1041.25,547.84 1064.65,547.84 1064.65,539.78 1041.25,539.78" fill="#bd8d56" stroke="#785739" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="1011.35,539.26 1034.75,539.26 1034.75,531.20 1011.35,531.20" fill="#bd8d56" stroke="#785739" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="1041.25,539.26 1064.65,539.26 1064.65,531.20 1041.25,531.20" fill="#bd8d56" stroke="#785739" stroke-width="1" stroke-linejoin="round"/>
+<text x="755" y="651" font-size="15" fill="#e6c699" font-weight="700">Volume haut : rayon ≤0,35 ; liaison basse dans le bâti.</text>
+<rect x="32" y="697" width="680" height="302" rx="8" fill="#233236" stroke="#44575b"/>
+<text x="52" y="730" font-size="22" fill="#f5dab0" font-weight="700">03 / Plan d’implantation par IDs</text>
+<text x="52" y="756" font-size="14" fill="#d4e0df" font-weight="400">Casier réel voisin, établi local, aucun lien géométrique inventé.</text>
+<polygon points="276.68,826.51 343.32,826.51 343.32,853.49 276.68,853.49" fill="#99754d" stroke="#d0bd9b" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="280.30,879.22 314.90,879.22 314.90,899.99 280.30,899.99" fill="#876d4e" stroke="#d0bd9b" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="290.94,913.93 353.86,913.93 353.86,939.66 290.94,939.66" fill="#677d70" stroke="#d0bd9b" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="310.0" cy="840.0" r="10.85" fill="none" stroke="#ead9b5" stroke-width="2"/>
+<line x1="310.0" y1="840.0" x2="297.5999999999998" y2="889.6" stroke="#8faeb8" stroke-width="1.5" stroke-dasharray="5 6" stroke-linecap="round"/>
+<text x="385" y="842" font-size="14" fill="#edd3a0" font-weight="400">Scierie + rotor</text>
+<text x="385" y="893" font-size="14" fill="#d7c3a4" font-weight="400">Casier réel</text>
+<text x="385" y="930" font-size="14" fill="#adc9be" font-weight="400">Établi existant</text>
+<text x="465" y="867" font-size="14" fill="#d4e0df" font-weight="400">Distance 1.649m</text>
+<text x="54" y="976" font-size="14" fill="#d4e0df" font-weight="400">Pointillé = relation vérifiée, jamais un tuyau ou convoyeur en jeu.</text>
+<rect x="735" y="697" width="672" height="302" rx="8" fill="#233236" stroke="#44575b"/>
+<text x="755" y="730" font-size="22" fill="#f5dab0" font-weight="700">04 / La matière indique l’état</text>
+<text x="755" y="756" font-size="14" fill="#d4e0df" font-weight="400">Aucun témoin de production mensonger, information native contextuelle.</text>
+<circle cx="770" cy="794" r="9" fill="#d8d1b3" stroke="#7d938c" stroke-width="2"/>
+<text x="790" y="800" font-size="16" fill="#e7d0a6" font-weight="700">TRAVAIL</text>
+<text x="790" y="822" font-size="13" fill="#d4e0df" font-weight="400">Rotor + arbre et vrai disque selon dose acquise; rack = stock réel.</text>
+<circle cx="770" cy="858" r="9" fill="#657674" stroke="#7d938c" stroke-width="2"/>
+<text x="790" y="864" font-size="16" fill="#e7d0a6" font-weight="700">SANS VENT / ARRÊT</text>
+<text x="790" y="886" font-size="13" fill="#d4e0df" font-weight="400">Rotor, arbre et disque immobiles, lot conservé.</text>
+<circle cx="770" cy="922" r="9" fill="#657674" stroke="#7d938c" stroke-width="2"/>
+<text x="790" y="928" font-size="16" fill="#e7d0a6" font-weight="700">SOURCE VIDE / RACK PLEIN / LIAISON BLOQUÉE</text>
+<text x="790" y="950" font-size="13" fill="#d4e0df" font-weight="400">Rotation arrêtée, aucune production nouvelle ni stock créé.</text>
+<text x="35" y="1025" font-size="13" fill="#9db0b7" font-weight="400">Croquis stylisé prospectif, pas de simulation ni jeu livré. Mécanique habituelle conservée ; phase moteur à vérifier avant Blender.</text>
+</svg>
