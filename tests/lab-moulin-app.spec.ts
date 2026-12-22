@@ -94,7 +94,7 @@ test('LAB120 en portrait : copie explicite, panne réelle, pose payée et repris
   retry=route.request().url();return route.continue();
  });
  await p.goto('/');const b=await shell(p,true);await expect(p.locator('#continue')).toBeVisible();
- await b.hit('#lab-moulin-entry');await expect(p.locator('#lab-moulin-note')).toBeVisible();
+ await Promise.all([p.waitForURL(/lab=moulin/),p.locator('#lab-moulin-entry').tap()]);await expect(p.locator('#lab-moulin-note')).toBeVisible();
  await expect(p.locator('#continue')).toBeHidden();
  await b.hit('#manage-saves');
  await p.locator('#carnet-import').setInputFiles({name:'copie.json',mimeType:'application/json',buffer:Buffer.from(old)});
@@ -113,7 +113,7 @@ test('LAB120 en portrait : copie explicite, panne réelle, pose payée et repris
  expect(stock(paid.cloches.world).planche).toBe(stock(start).planche-MOULIN_COST.planche);
  await b.hit('#close-book');await expect(p.locator('#scene')).toHaveAttribute('data-moulin-modele','blender');
  await expect(p.locator('#scene')).toHaveAttribute('data-moulin-rack','0');
- await p.screenshot({path:info.outputPath('moulin-320-posé.webp').replace('.webp','.png')});
+ await p.screenshot({path:info.outputPath('moulin-320-pose.png')});
  await b.camp();await b.hit('[data-moulin=toggle]');await expect(p.locator('#moulin-status')).toHaveText('Moins de 3 bois dans le casier lié.');
  await b.hit('#close-book');await expect(p.locator('#scene')).toHaveAttribute('data-moulin-angle','0.00000');
  await b.hit('#pause');await b.hit('#return-title');await expect(p.locator('#lab-moulin-note')).toBeVisible();
@@ -137,14 +137,14 @@ test('paysage : deux sorties natives, planches du rack consommées au vrai étab
   const gone=await sail(b,'home',cycle===0);expect(moulinView(gone)!.energy).toBeGreaterThan(cycle*90);
   await b.camp();await expect(p.locator('[data-moulin=charge]')).toHaveCount(0);await b.hit('#close-book');
   const returned=await sail(b,'shoal');expect(moulinView(returned)!.rack).toBeGreaterThanOrEqual(3);
-  const fuel=await b.read();await b.hit('#pause');await waitInPlace(p,2000);
+  await b.hit('#pause');const fuel=await b.read();await waitInPlace(p,2000);
   expect(moulinView(await b.read())!.energy).toBe(moulinView(fuel)!.energy);
   await b.hit('#resume');
   for(let i=0;i<14&&moulinView(await b.read())!.rack<12;i++)await waitInPlace(p,6000);
   await expect(p.locator('#scene')).toHaveAttribute('data-moulin-rack','12');
   await p.screenshot({path:info.outputPath('rack-12-sortie-'+cycle+'.png')});
   const before=await b.read(),rec=cycle===0?'bench2':'pic',cost=cycle===0?4:1;
-  await b.hit('#craft');await b.hit('#workshop button:has-text("Établi")');
+  await b.hit('#craft');await b.hit('#workshop nav button:text-is("Établi")');
   await b.hit('[data-moulin-recipe='+rec+']');
   const used=await b.read();
   expect(stock(used.cloches.world).planche).toBe(stock(before.cloches.world).planche);
