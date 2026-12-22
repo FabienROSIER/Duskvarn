@@ -2296,10 +2296,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   let massifRender:{key:string;visual:ReturnType<typeof makeMassifStage>;height:(x:number,z:number)=>number;restoreSea:()=>void;preview:T.Group;points:T.Mesh[];arrow:T.ArrowHelper}|undefined;
   function massifRenderable(){return !dead&&!gl.isContextLost();}
-  function clearMassif(){if(!massifRender)return;massifRender.visual.dispose();massifRender.restoreSea();massifRender.preview.removeFromParent();disposeTree(massifRender.preview);massifRender=undefined;entity.model.visible=true;seaMat.uniforms.uMassifEnabled.value=0;seaMat.uniforms.uDentEnabled.value=0;delete canvas.dataset.massifModele;delete canvas.dataset.massifRider;delete canvas.dataset.gesteMassif;delete canvas.dataset.massifPrepare;}
+  function clearMassif(){if(!massifRender)return;massifRender.visual.dispose();massifRender.restoreSea();massifRender.preview.removeFromParent();for(const point of massifRender.points){point.geometry.dispose();(point.material as T.Material).dispose();}massifRender.arrow.dispose();massifRender=undefined;entity.model.visible=true;seaMat.uniforms.uMassifEnabled.value=0;seaMat.uniforms.uDentEnabled.value=0;delete canvas.dataset.massifModele;delete canvas.dataset.massifRider;delete canvas.dataset.gesteMassif;delete canvas.dataset.massifPrepare;delete canvas.dataset.massifTiles;}
   function drawMassif(wrapper:MassifSession,dt:number,pose:MotionPose,options:{braking?:boolean;prepareHeading?:number}={}){
     const v=presentationMassif(wrapper);if(!v||!massifRenderable())return;const s=wrapper.core.world;
-    clearMassif();clearDent();cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;
+    clearDent();cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;
     if(stateSeed!==s.seed)loadLand(s);if(!canotAttempted)preloadCanot();
     const key=[s.seed,v.site.center.x,v.site.center.z,v.site.profile].join('/');
     if(massifRender?.key!==key){clearMassif();const visual=makeMassifStage(v.site,v.dent,{externalActors:true}),preview=new T.Group();preview.visible=false;const points=Array.from({length:4},()=>{const p=new T.Mesh(new T.RingGeometry(.10,.145,12),new T.MeshBasicMaterial({color:0x9fe5a9,side:T.DoubleSide,depthTest:true}));p.rotation.x=-Math.PI/2;preview.add(p);return p;});const arrow=new T.ArrowHelper(new T.Vector3(0,0,1),new T.Vector3(),1.42,0x9fe5a9,.3,.22);preview.add(arrow);stage.add(visual.group,preview);massifRender={key,visual,height:v.height,restoreSea:extendMassifSea(sea),preview,points,arrow};}

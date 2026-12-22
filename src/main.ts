@@ -189,7 +189,7 @@ let scene:Scene;
 const massifRequested=new URLSearchParams(location.search).get('massif-lab')==='1';
 const dentRequested=massifRequested||new URLSearchParams(location.search).get('dent-lab')==='1';let dentContextLost=false,dentSceneActive=false,lastDentReady=false;
 const dentRenderable=()=>!dentContextLost&&dentRendererReady(dentRequested,scene);
-let lastMassifReady=false,massifPreparing=false,massifHeading=0;
+let lastMassifReady=false,massifPreparing=false,massifHeading=0,massifControl={steer:0,brake:false};
 const massifReady=()=>dentRenderable()&&massifRendererReady(massifRequested,scene);
 const requiresMassif=(q:MassifSession)=>!!q.massif||!!q.sled;
 const readVisit=(raw:string)=>readVisitWithRenderer(raw,dentRenderable(),massifReady());
@@ -256,7 +256,7 @@ function canLeaveSlot(){
   feedback('Ta partie reste ouverte. Exporte-la ou copie-la dans un carnet libre avant de quitter cet emplacement.',false);
   return false;
 }
-function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
+function stopMovement(){keys.clear();massifControl={steer:0,brake:false};joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
 function lockControls(){combatImpact.clear();stopOrbit();stopBuildTap();stopMovement();tick=0;lag=0;previousMotion=undefined;}
 let followingColdHalt=false;
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:MassifSession|null,canRotate=validSnapshot){
@@ -616,10 +616,10 @@ function hudMassif(v:NonNullable<ReturnType<typeof presentationMassif>>){
  $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp);
  for(const key of ['hp','stamina','temp'] as const){const gauge=$('gauge-'+key),value=Math.round(s.player[key]);gauge.style.setProperty('--level',value+'%');gauge.querySelector('b')!.textContent=String(value);}
  const coverMark=$('sheltered'),label=!v.atSea?(v.exposure.covered?'À couvert':v.exposure.leeward?'Sous le vent':null):null;coverMark.hidden=!label;if(label){coverMark.title=label;coverMark.querySelector('small')!.textContent=label;coverMark.querySelector('use')!.setAttribute('href',v.exposure.covered?'#act-tent':'#stat-wind');}
- const craft=$<HTMLButtonElement>('craft');craft.disabled=v.mode!=='walking'||adventure.sled?.mode!=='carried'||blocked();craft.querySelector('span')!.textContent=massifPreparing?'Annuler':'Préparer';craft.setAttribute('aria-label',massifPreparing?'Annuler la préparation':'Préparer le traîneau');$('attack').setAttribute('disabled','');buildTool.disabled=true;buildTool.querySelector('span')!.textContent='Construire';
+ const craft=$<HTMLButtonElement>('craft');craft.disabled=v.mode!=='walking'||adventure.sled?.mode!=='carried'||blocked();craft.querySelector('span')!.textContent=massifPreparing?'Annuler':'Traîneau';craft.setAttribute('aria-label',massifPreparing?'Annuler la préparation':'Préparer le traîneau');$('attack').setAttribute('disabled','');buildTool.disabled=true;buildTool.querySelector('span')!.textContent='Construire';
  mapButton.disabled=!adventure.massif?.seen||!massifReady();mapButton.setAttribute('aria-label','Ouvrir la carte du Massif');document.body.classList.toggle('aboard',v.atSea);document.body.classList.toggle('massif-ride',v.mode==='riding');quayLift.hidden=true;quaySail.hidden=true;cablePanel.hidden=true;
- const a=massifActionView(adventure,massifReady(),massifPreparing,massifHeading),button=$<HTMLButtonElement>('gather');button.querySelector('span')!.textContent=a.label;button.setAttribute('aria-label',a.label);button.removeAttribute('aria-describedby');button.removeAttribute('data-resource-target');button.removeAttribute('data-local-passage');button.disabled=!a.ready||blocked();button.classList.toggle('primary',!button.disabled);
- const distance=a.target&&!v.atSea?' · '+Math.round(dist(v.player,a.target))+' m':'';bearing(hint,(massifPreparing?'← → Oriente · ':'')+a.hint+distance,a.target?screenOctant(a.target.x-v.player.x,a.target.z-v.player.z,azimuth):null);
+ const a=massifActionView(adventure,massifReady(),massifPreparing,massifHeading,massifControl),button=$<HTMLButtonElement>('gather');button.querySelector('span')!.textContent=a.label;button.setAttribute('aria-label',a.label);button.removeAttribute('aria-describedby');button.removeAttribute('data-resource-target');button.removeAttribute('data-local-passage');button.disabled=!a.ready||blocked();button.classList.toggle('primary',!button.disabled);
+ const distance=a.target&&!v.atSea?' · '+(a.targetKind==='shelter'?'Abri ':'Quai ')+Math.round(dist(v.player,a.target))+' m':'';bearing(hint,(massifPreparing?'← → Oriente · ':'')+a.hint+distance,a.target?screenOctant(a.target.x-v.player.x,a.target.z-v.player.z,azimuth):null);
 }
 function hud(){
   syncHudInventory();const activeMassif=presentationMassif(adventure);document.body.classList.toggle('massif-field',!!activeMassif&&!activeMassif.atSea);if(activeMassif){setHalleNotice(false);hudMassif(activeMassif);return;}document.body.classList.remove('massif-ride');const craft=$<HTMLButtonElement>('craft');craft.querySelector('span')!.textContent='Fabriquer';craft.removeAttribute('aria-label');
@@ -1468,7 +1468,7 @@ function frame(now:number){
       previousMotion=motionPose();
       const attacker=session.excursion?.kind!=='dent'&&s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact,lisiereImpact=s.lisiereImpact;
       const move={x:x*cos+z*sin,z:z*cos-x*sin},helm={steer:-x,throttle:-z};
-      if(adventure.massif?.trip){const ride=adventure.sled?.mode==='riding';if(massifPreparing)massifHeading=Math.atan2(Math.sin(massifHeading-x*1.8*SIM_DT),Math.cos(massifHeading-x*1.8*SIM_DT));const r=stepMassifSession(adventure,SIM_DT,helm,massifPreparing?{x:0,z:0}:move,{steer:-x,brake:z>.18});if(r.impact){tookHit=true;sounds.play('impact-joueur');combatImpact.show('survivor',presentationMassif(adventure)?.player??null);save();}if(ride&&adventure.sled?.mode!=='riding'){stopMovement();previousMotion=undefined;hud();}}
+      if(adventure.massif?.trip){massifControl={steer:-x,brake:z>.18};const ride=adventure.sled?.mode==='riding';if(massifPreparing)massifHeading=Math.atan2(Math.sin(massifHeading-x*1.8*SIM_DT),Math.cos(massifHeading-x*1.8*SIM_DT));const r=stepMassifSession(adventure,SIM_DT,helm,massifPreparing?{x:0,z:0}:move,massifControl);if(r.impact){tookHit=true;combatImpact.show('survivor',presentationMassif(adventure)?.player??null);save();}if(s.died!==deaths||ride&&adventure.sled?.mode!=='riding'){cancelMassifPrepare();stopMovement();previousMotion=undefined;save();hud();lag=0;break;}}
       else if(session.excursion||s.nav.mode==='sailing')stepClochesSession(session,SIM_DT,helm,move);
       else step(s,SIM_DT,move,keys.has('shift'),helm);
       if(surveying&&s.died!==deaths){closeSurvey();hud();}

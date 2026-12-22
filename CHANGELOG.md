@@ -508,3 +508,4 @@
 - Deux reliefs alpins indépendants de la Dent, profil explicite, vraie navigation aller-retour, traîneau payé, glisse/freinage naturels, abris et froid local. Huit parcours reconstitués 100 PV, deux familles, huit carnets réels protégés par LAB101 (pas ancien LAB100). Pas encore d'interface ni de rendu raccordés, voir `docs/QA-MASSIF-RECONSTRUIT.md`.
 
 > Laboratoire Massif APP/rendu : premier cumul local derrière opt-in `?massif-lab=1`, LAB101 et garde vive, préparation appuis, carte et reprise. 625 natifs/build ; E2E à vérifier, non publié. [Recette](docs/QA-MASSIF-APP-REPRISE.md).
+- Massif LAB101 stage : RED 5 chargements GLB/5 avancées de frame, GREEN 1 chargement réel, traîneau et assise Blender confirmés en navigateur. 3/3 premiers scénarios de commandes (garde/achat/aller-retour tactile) avaient réussi avant cette correction visuelle majeure ; glisses corrigées en cours. Aucun déploiement.

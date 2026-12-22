@@ -1,0 +1,3 @@
+import {defineConfig} from '@playwright/test';import {fileURLToPath} from 'node:url';
+const port=process.env.DUSK_TEST_PORT??'49841',origin='http://127.0.0.1:'+port,root=fileURLToPath(new URL('../..',import.meta.url));
+export default defineConfig({testDir:'.',testMatch:'app-e2e.spec.ts',workers:1,retries:0,timeout:360_000,expect:{timeout:12000},reporter:'list',use:{baseURL:origin,trace:'retain-on-failure',launchOptions:{executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']}},webServer:{command:'npm exec -- vite preview --host 127.0.0.1 --port '+port+' --strictPort',cwd:root,reuseExistingServer:false,url:origin,timeout:20000}});
