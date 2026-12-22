@@ -24,7 +24,7 @@
 - Laboratoire roche Massif : suppression du disque superposé au relief qui créait une rosace noire/blanche, pigment minéral intégré sans changer positions/normales/collisions. 9 maillages A/B exacts, 2/2 + 2/2 Chromium avec même point contact et sauvegarde. [Recette](docs/QA-MASSIF-ROCHES-LAB.md). Lisibilité perceptive à confirmer avec contenu P0.
 
 - Correctif indépendant assises LAB102 : deadline des deux GLB 12 s, retry isolé de l’ancien transport, nettoyage tardif, protection LAB101/102 et contraste titre/pause 12,04:1. Preuves réseau 320/844 versionnées, aucune publication.
-- Laboratoire ancien chantier LAB103 : moteur natif scellé greffé, UI/garde locale préparée, vraie DA et recette navigateur à suivre. [Recette](docs/QA-MASSIF-CHANTIER-APP-LAB.md). Aucun déploiement.
+- Laboratoire ancien chantier LAB103 : moteur natif et vrai kit Blender scellés, UI/garde/LOS locales, correction recouvrement 320/844, 701 natifs + 7 E2E réels, vieilles copies 101/102 intactes. [Recette](docs/QA-MASSIF-CHANTIER-APP-LAB.md). Aucun déploiement.
 - Laboratoire assises LAB102 : moteur scellé et greffé (vrais appuis, atelier local, coût partagé, plancher marchable), UI/garde LAB102 et vrai kit Blender scellés, terrasse/atelier jouables en laboratoire, 674 natifs et 4 E2E ciblés vérifiés, anciens voisins 2/2. [Recette APP](docs/QA-MASSIF-ASSISES-APP-LAB.md). Aucun déploiement.
 
 ## 0.1.106 · Arpenteurs et Fours des Cloches (publié le 22 décembre 2026)

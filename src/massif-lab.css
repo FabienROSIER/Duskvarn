@@ -34,3 +34,13 @@ body.in-game.massif-ride #notice:not(:empty){position:fixed;top:calc(var(--edge-
 /* LAB102 readiness remains legible over the illustrated opening and pause paper. */
 body.assises-lab-status :is(#massif-load-status,#models-status){background:#132834;color:#f5e3bf;border:1px solid #d5ba86;border-radius:4px;padding:5px 8px;line-height:1.28;font-size:.81rem}
 #massif-chantier-dialog{width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 26px);padding:14px;border:1px solid #dab16c;background:#132834;color:#f5e3bf;border-radius:5px;overflow:auto}#massif-chantier-dialog::backdrop{background:#091c2788}#massif-chantier-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}#massif-chantier-dialog h2{margin:0;font-size:1.15rem}#massif-chantier-dialog button{min-height:44px;padding:5px 8px}#massif-chantier-dialog>button:not([hidden]){display:block;width:100%;margin:8px 0}#chantier-detail,#chantier-change-why,#chantier-bench-why{font-size:.9rem;line-height:1.28;margin:8px 0}
+
+/* Near a truly visible inherited worksite, relocate only overlay UI, never the camera.
+   Portrait follows real screen projection with a small hysteresis; landscape leaves the center free. */
+@media(max-width:589px) and (orientation:portrait){
+ body.in-game.massif-chantier-below:not(.massif-camp-open) .messages{top:calc(var(--edge-top) + 115px);bottom:auto}
+ body.in-game.massif-chantier-below:not(.massif-camp-open) .cameras{top:calc(var(--edge-top) + 115px);bottom:auto}
+}
+@media(min-width:590px){
+ body.in-game.massif-chantier-near:not(.massif-camp-open) .messages{top:calc(var(--edge-top) + 76px);bottom:auto;left:var(--edge-x);right:auto;width:min(300px,calc(40vw - 8px));align-items:flex-start;text-align:left}
+}
