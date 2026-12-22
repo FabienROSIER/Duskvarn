@@ -20,7 +20,7 @@ Carnet principal et secours sont v105 canoniques, mêmes six capacités exactes 
 
 ### Distinguer action, latence et temps simulé
 
-Trace C 421.9s murale /130.2s commandes dont116.0s drag, D417.6/117.3 dont106.6, E290.8/82.3 dont69.8, F461.1/96.0 dont85.7 et 2.0s attente explicite. Le reste comprend délais humains simulés, appels d'outil, observation, captures et pauses. Le jeu natif F a avancé de341.9s, y compris les délais hors commande et hors menus de pause. Les deux agents rapportent une exploration initialement vide et, pour F, des blocages de déplacement parfois frustrants sans feedback obstacle, ainsi qu'une petite icône maison difficile à déchiffrer. Ce sont signaux d'UX, pas temps de jeu humain ni preuve de collision défectueuse. F n'a expérimenté ni descente ni réutilisation de chantier ; son intention de continuer n'est pas une seconde partie accomplie.
+Trace C 421.9s murale /130.2s commandes dont116.0s drag, D417.6/117.3 dont106.6, E290.8/82.3 dont69.8, F461.1/96.0 dont85.7 et 2.0s attente explicite. Le reste comprend délais humains simulés, appels d'outil, observation, captures et pauses. Le jeu natif F a avancé de341.9s, y compris les délais hors commande et hors menus de pause. F rapporte une exploration initialement visuellement pauvre, des blocages de déplacement parfois frustrants sans feedback obstacle, ainsi qu'une petite icône maison difficile à déchiffrer ; E rapporte seulement le contournement initial de la paroi d'abri. Ce sont signaux d'UX, pas temps de jeu humain ni preuve de collision défectueuse. F n'a expérimenté ni descente ni réutilisation de chantier ; son intention de continuer n'est pas une seconde partie accomplie.
 
 ## Verdict et prochaine étape
 
