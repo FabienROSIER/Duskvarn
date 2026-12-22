@@ -530,8 +530,43 @@ export function constructionCrateText(s:State,kind:Build,p:P){
 const WALL_POSTS=[[-1.266,.134],[1.254,.134]] as const;
 const WALL_POST_DEPTH=.22, WALL_SEATING_MARGIN=.15;
 
-export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false):Result{
+export type FerrureFoot=P&{ground:number;delta:number;length:number;normal:{x:number;y:number;z:number}};
+/** The native posts stay where they were. A vertical metal extension ends at the actual dry
+ * ground; its small articulated plate follows the sampled, locally planar ground normal.
+ * No terrain, walking surface, footprint, wind or combat rule changes with this variant. */
+export function ferrureSupports(s:State,p:P,a:number):Result&{feet:FerrureFoot[]}{
+  const feet:FerrureFoot[]=[];
+  const fail=(why:string)=>({...refused(why),feet});
+  if(!Number.isFinite(p.x+p.z+a))return fail('Assise invalide.');
+  const h=constructionGround(s,p.x,p.z),axis=frame(p,range(a,-100,100));
+  // Repeat the immutable native ground footprint here: the v9 reader can recheck an installed
+  // wall without pretending to place it again (player, occupancy and paid materials have changed).
+  const corners=[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>constructionGround(s,p.x+x,p.z+z));
+  if(![h,...corners].every(Number.isFinite)||Math.min(h,...corners)<.36)return fail('Les sabots demandent un sol sec.');
+  if(Math.max(h,...corners)-Math.min(h,...corners)>.67)return fail('Terrain trop incliné');
+  for(const [x,z] of WALL_POSTS){
+    const offset=axis.normal(x,z),px=p.x+offset.x,pz=p.z+offset.z;
+    const ground=(dx:number,dz:number)=>constructionGround(s,px+dx,pz+dz);
+    const y=ground(0,0),gx=(ground(.09,0)-ground(-.09,0))/.18,gz=(ground(0,.09)-ground(0,-.09))/.18;
+    const norm=Math.hypot(gx,1,gz),delta=h-y;
+    if(!Number.isFinite(y+gx+gz)||delta>.85+1e-8||delta<-.25-1e-8)return fail('La course du sabot ne suffit pas.');
+    if(Math.hypot(gx,gz)>1.55)return fail('Le rocher est trop raide pour le sabot.');
+    // Pad corners follow the same horizontal yaw as the wall, then the articulated plate follows
+    // this local plane. Checking the horizontal footprint is conservative for an inclined plate.
+    for(const dx of [-.09,0,.09])for(const dz of [-.09,0,.09]){
+      const r=axis.normal(dx,dz),sample=ground(r.x,r.z);
+      if(!Number.isFinite(sample)||sample<.36)return fail('Un sabot serait dans l’eau.');
+      if(Math.abs(sample-y-gx*r.x-gz*r.z)>.035)return fail('Le sabot ne peut pas porter sur cette surface.');
+    }
+    feet.push({x:px,z:pz,ground:y,delta,length:Math.max(0,delta-WALL_POST_DEPTH),normal:{x:-gx/norm,y:1/norm,z:-gz/norm}});
+  }
+  if(!feet.some(f=>f.delta>WALL_POST_DEPTH+WALL_SEATING_MARGIN))return fail('Aucun sabot nécessaire ici.');
+  return {...accepted('Les deux sabots portent sur le sol sec.'),feet};
+}
+
+export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false,metalFeet=false):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
+  if(metalFeet&&kind!=='mur')return refused('Les sabots de cette tranche sont réservés au mur.');
   if(kind!=='jardin'&&kind!=='scierie'&&kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='porte'&&kind!=='toit'&&kind!=='casier'&&kind!=='caillebotis')return refused('Ouvrage inconnu.');
   if(!Number.isFinite(p.x+p.z)||dist(s.player,p)>9)return refused('Terrain hors de portée');
   if(kind==='casier'&&s.buildings.some(b=>b.kind==='casier'&&legacyBuildingShore(b)===legacyBuildingShore(p)))
@@ -554,11 +589,14 @@ export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false):Result{
   }
   if(kind==='porte'&&!workshopNear(s))return refused('Établi à proximité requis.');
   if(kind==='mur'||kind==='porte'){
-    const axis=frame(p,range(a,-100,100));
-    for(const [x,z] of WALL_POSTS){
-      const offset=axis.normal(x,z), ground=constructionGround(s,p.x+offset.x,p.z+offset.z);
-      if(ground<=0||h-ground>WALL_POST_DEPTH+WALL_SEATING_MARGIN)
-        return refused('Un pied du mur ne touche pas le sol');
+    if(metalFeet){const supported=ferrureSupports(s,p,a);if(!supported.ok)return refused(supported.why);}
+    else{
+      const axis=frame(p,range(a,-100,100));
+      for(const [x,z] of WALL_POSTS){
+        const offset=axis.normal(x,z), ground=constructionGround(s,p.x+offset.x,p.z+offset.z);
+        if(ground<=0||h-ground>WALL_POST_DEPTH+WALL_SEATING_MARGIN)
+          return refused('Un pied du mur ne touche pas le sol');
+      }
     }
   }
   if(s.buildings.length>=100)return refused('Limite de construction atteinte');
@@ -597,9 +635,9 @@ export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false):Result{
   if(resources.some(k=>s.bag[k]<fromBag[k]))return refused('Il faut '+costText(costs[kind]));
   return accepted('Emplacement valide');
 }
-export function place(s:State,kind:Build,p:P,a:number,allowCrate=false):Result{
+export function place(s:State,kind:Build,p:P,a:number,allowCrate=false,metalFeet=false):Result{
   if(!Number.isFinite(a))return refused('Orientation invalide.');
-  const ret=canPlace(s,kind,p,a,allowCrate);if(!ret.ok)return ret;
+  const ret=canPlace(s,kind,p,a,allowCrate,metalFeet);if(!ret.ok)return ret;
   const {fromCable,fromBag,fromCrate,site}=constructionPayment(s,kind,p,allowCrate),c=s.cable;
   if(!pay(s,fromBag))return refused('Matériaux indisponibles.');
   if(site?.crate){

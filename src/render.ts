@@ -1,4 +1,7 @@
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
+import {makeFoursScene,type FoursView} from './fours-visual.ts';
+import {makeFerrureBatch,type FerrureVisualFoot} from './ferrures-visual.ts';
+import type {forgeSites} from './fours.ts';
 import {makeClochesRelief,makeClochesVisual} from './cloches-visual.ts';
 import type {presentationCloches} from './cloches-session.ts';
 import {aulnaieDigue,DIGUE_MANIVELLE,DIGUE_Z,VEILLEMER_PASSAGE,PONTON_AULNAIE} from './aulnaie.ts';
@@ -940,6 +943,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const stage=new T.Scene(), sky=color(0xa6b8ad), fog=new T.Fog(0x9caea6,65,136);
   stage.background=sky;stage.fog=fog;
   const chalkBatch=createChalkBatch(stage);
+  const ferrures=makeFerrureBatch(stage);
+  function setFerrures(placed:readonly FerrureVisualFoot[],previewFeet:readonly FerrureVisualFoot[],valid:boolean,key:string){
+    ferrures.set(placed,previewFeet,valid,key);
+    const count=ferrures.counts();canvas.dataset.ferrurePieds=String(count.placedCount);canvas.dataset.ferrurePreview=String(count.previewCount);
+  }
   const setChalk=(marks:readonly ChalkVisualMark[],ground:ChalkGround,key:string)=>{
     const count=String(chalkBatch.set(marks,ground,key));
     if(canvas.dataset.chalkMarks!==count)canvas.dataset.chalkMarks=count;
@@ -2205,8 +2213,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     alignToGround(s,e.x,e.z,enemyShadow);
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
-    setChalk([],()=>0,"title");
-    cleanCloches();
+    setChalk([],()=>0,"title");setFerrures([],[],false,"title");
+    cleanCloches();delete canvas.dataset.foursModele;delete canvas.dataset.ferrureModele;
     if(dead||!sizeCanvas())return false;
     const canvasBox=canvas.getBoundingClientRect();
     const x=clamp(Math.round(box.left-canvasBox.left),0,viewWidth),y=clamp(Math.round(canvasBox.bottom-box.bottom),0,viewHeight);
@@ -2241,15 +2249,15 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     titleFrame=next;
     return true;
   }
-  let clochesRender:{seed:number;wind:'east'|'west';relief:T.Mesh;visual:ReturnType<typeof makeClochesVisual>;dock:T.Mesh}|undefined;
+  let clochesRender:{seed:number;wind:'east'|'west';relief:T.Mesh;visual:ReturnType<typeof makeClochesVisual>;dock:T.Mesh;fours?:ReturnType<typeof makeFoursScene>}|undefined;
   function cleanCloches(){
     if(!clochesRender)return;
     for(const obj of [clochesRender.relief,clochesRender.dock]){
       obj.removeFromParent();obj.geometry.dispose();(obj.material as T.Material).dispose();
     }
-    clochesRender.visual.dispose();clochesRender=undefined;
+    clochesRender.visual.dispose();clochesRender.fours?.dispose();clochesRender=undefined;
   }
-  function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point){
+  function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
     if(dead)return;
     if(stateSeed!==s.seed)loadLand(s);
     if(!canotAttempted)preloadCanot();
@@ -2261,10 +2269,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       const berth=v.site.dock.berth,land=v.site.dock.land;
       const dock=new T.Mesh(new T.BoxGeometry(1.9,.2,land.z-berth.z),new T.MeshStandardMaterial({color:0x73583f}));
       dock.position.set(berth.x,.46,(berth.z+land.z)*.5);
-      stage.add(relief,visual.group,dock);clochesRender={seed:s.seed,wind:v.wind,relief,visual,dock};
+      stage.add(relief,visual.group,dock);
+      const fours=forge?makeFoursScene(v.height,forge.sites):undefined;if(fours)stage.add(fours.group);
+      clochesRender={seed:s.seed,wind:v.wind,relief,visual,dock,fours};
     }
     dt=clamp(Number.isFinite(dt)?dt:0,0,.08);elapsed+=dt;
     clochesRender!.visual.update(elapsed,reduced);
+    if(forge&&clochesRender!.fours){clochesRender!.fours.sync(forge.view);canvas.dataset.foursModele=clochesRender!.fours.status();}
     action=undefined;pending=undefined;owner=undefined;preview.visible=false;fireShadow.visible=false;
     const h=v.height(pose.x,pose.z);
     const snap=!init||Math.hypot(focus.x-pose.x,focus.z-pose.z)>11;
@@ -2297,7 +2308,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function draw(s:State,dt:number,presentation?:MotionPose){
     if(dead)return;
-    cleanCloches();delete canvas.dataset.gesteCloches;
+    cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;
+    const metal=ferrures.counts();if(metal.placedCount||metal.previewCount)canvas.dataset.ferrureModele=ferrures.status();else delete canvas.dataset.ferrureModele;
     groundState=s;
     if(titleFrame)titleFrame='';
     if(stateSeed!==s.seed)loadLand(s);
@@ -2412,7 +2424,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,setChalk,
+    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,setChalk,setFerrures,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
@@ -2421,7 +2433,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
       if(dead)return;dead=true;
-      chalkBatch.dispose();
+      chalkBatch.dispose();ferrures.dispose();
       hero?.disposeTools();
       fend?.dispose();
       patelle?.dispose();

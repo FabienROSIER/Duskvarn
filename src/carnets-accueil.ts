@@ -4,6 +4,7 @@ import {futureCarnet,restore,type State} from './world.ts';
 
 export const ids=['1','2','3'];
 export const saveKey=(id:string)=>'duskvarn-v1-'+id;
+export type CarnetConflictCandidate={source:'primary'|'backup';raw:string;label:string;capabilities:('forge'|'craie')[]};
 export const newerCarnetMessage='Rouvre ce carnet avec une version plus récente du jeu.';
 export function readCarnet(id:string,withCloches=false){
   const bytes=slotBytes(localStorage,saveKey(id));
@@ -12,13 +13,29 @@ export function readCarnet(id:string,withCloches=false){
   const current=qualified(raw),secondary=qualified(backup);
   const future=(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
   const progressed=(s:ReturnType<typeof readClochesSession>)=>!!(s?.seen||s?.excursion);
-  const protectBackup=!!secondary?.arpentage&&!current?.arpentage||progressed(secondary)&&!progressed(current);
-  const session=future?null:protectBackup?secondary:current||secondary;
-  const state=future?null:withCloches?session?.world??null:(raw&&restore(raw))||(backup&&restore(backup))||null;
-  const selectedRaw=future?null:withCloches?(session===current&&session?raw:session?backup:null):raw&&restore(raw)?raw:state?backup:null;
-  // Do not rotate a readable but obsolete primary over the only advanced copy.
-  const canRotate=(value:string)=>!protectBackup&&!!readClochesSession(value);
-  return {bytes,state,future,session,selectedRaw,canRotate};
+  // The acquired capabilities are monotone in a single playthrough. If the two readable copies
+  // each own a capability that the other lacks, they cannot be ordered as older/newer. Refusing
+  // just the first backup rotation is insufficient: a subsequent autosave would still erase one
+  // trajectory. Do not select either state; the UI may offer both intact files as explicit copies.
+  const forgeBackup=!!secondary?.ferrage&&!current?.ferrage;
+  const surveyBackup=!!secondary?.arpentage&&!current?.arpentage;
+  const forgePrimary=!!current?.ferrage&&!secondary?.ferrage;
+  const surveyPrimary=!!current?.arpentage&&!secondary?.arpentage;
+  const divergent=!!current&&!!secondary&&((forgePrimary&&surveyBackup)||(forgeBackup&&surveyPrimary));
+  const capabilitiesOf=(s:ReturnType<typeof readClochesSession>):('forge'|'craie')[]=>[
+    ...(s?.ferrage?['forge' as const]:[]),...(s?.arpentage?['craie' as const]:[])];
+  const candidates: CarnetConflictCandidate[]=divergent&&raw!==null&&backup!==null?[
+    {source:'primary',raw,label:current?.ferrage?'Version principale · ferrage':'Version principale · craie',capabilities:capabilitiesOf(current)},
+    {source:'backup',raw:backup,label:secondary?.ferrage?'Copie de secours · ferrage':'Copie de secours · craie',capabilities:capabilitiesOf(secondary)},
+  ]:[];
+  const protectBackup=forgeBackup||surveyBackup||progressed(secondary)&&!progressed(current);
+  const blocked=future||divergent;
+  const session=blocked?null:protectBackup?secondary:current||secondary;
+  const state=blocked?null:withCloches?session?.world??null:(raw&&restore(raw))||(backup&&restore(backup))||null;
+  const selectedRaw=blocked?null:withCloches?(session===current&&session?raw:session?backup:null):raw&&restore(raw)?raw:state?backup:null;
+  // Do not rotate either branch of a conflict, or a readable obsolete primary over its only successor.
+  const canRotate=(value:string)=>!blocked&&!protectBackup&&!!readClochesSession(value);
+  return {bytes,state,future,divergent,candidates,session,selectedRaw,canRotate};
 }
 export function gameTime(t:number){
   const local=(6*60+Math.floor((t%900)*1.6))%1440;
@@ -55,19 +72,52 @@ export function setupCarnets(
   function render(text:string,full=false){
     list.replaceChildren();
     const entries=ids.map(id=>({id,...readCarnet(id,withCloches)}));
-    message.textContent=full&&entries.some(e=>e.future)?'Aucun carnet libre. Les carnets plus récents restent intacts.':text;
+    const hasFree=entries.some(e=>e.bytes.raw===null&&e.bytes.backup===null);
+    message.textContent=full&&entries.some(e=>e.divergent)?'Aucun carnet libre. Exporte les versions à préserver ; aucun carnet divergent ne sera écrasé.':
+      full&&entries.some(e=>e.future)?'Aucun carnet libre. Les carnets plus récents restent intacts.':text;
     fileButton.hidden=false;
-    for(const {id,state,session,selectedRaw,bytes:{raw,backup},future} of entries){
+    for(const {id,state,session,selectedRaw,bytes:{raw,backup},future,divergent,candidates} of entries){
       const row=document.createElement('section');
       list.append(row);
       const title=document.createElement('strong');
       const name='Carnet '+id;
-      title.textContent=name+' · '+(future?'Version plus récente':state?'Graine '+state.seed:raw!==null||backup!==null?'Illisible':'Libre');
+      title.textContent=name+' · '+(future?'Version plus récente':divergent?'Deux versions à préserver':state?'Graine '+state.seed:raw!==null||backup!==null?'Illisible':'Libre');
       row.append(title);
       if(future){
         const detail=document.createElement('p');
         detail.textContent=newerCarnetMessage;
         row.append(detail);
+        continue;
+      }
+      if(divergent){
+        const detail=document.createElement('p');
+        detail.textContent='Ces deux versions ont des acquis différents. Elles restent intactes : exporte-les ou copie-les dans des carnets libres pour jouer séparément.';
+        row.append(detail);
+        if(!hasFree){const note=document.createElement('p');note.textContent='Aucun carnet libre. Exporte d’abord les deux versions avant de libérer une autre place.';row.append(note);}
+        const unchanged=()=>{try{const current=slotBytes(localStorage,saveKey(id));return current.raw===raw&&current.backup===backup;}catch{return false;}};
+        for(const candidate of candidates){
+          const detail=document.createElement('p');detail.textContent=candidate.label;row.append(detail);
+          const actions=document.createElement('div'),which=candidate.source==='primary'?'principal':'secours';
+          actions.append(button('Exporter '+which,()=>{
+            if(!unchanged()){render('Ce carnet a changé. Vérifie ses deux versions.');return;}
+            download(candidate.raw,'duskvarn-carnet-'+id+'-'+which);
+          }));
+          const copy=button('Copier '+which,async()=>{
+            if(!unchanged()){render('Ce carnet a changé. Vérifie ses deux versions.');return;}
+            const attempt=++importAttempt;
+            const stillOpen=()=>dialog.open&&!fileButton.hidden&&attempt===importAttempt&&unchanged();
+            // The import flow atomically claims an actually empty slot. It does not resume or
+            // change this conflicted source; recheck source bytes after the async file read.
+            const file=new File([candidate.raw],'duskvarn-carnet-'+id+'-'+which+'.json',{type:'application/json'});
+            let result:CarnetImport|null;
+            try{result=await importFile(file,stillOpen);}catch{if(stillOpen())render('Copie impossible. Les versions originales restent intactes.');return;}
+            if(!stillOpen()){if(dialog.open&&attempt===importAttempt)render('Ce carnet a changé. Vérifie ses deux versions.');return;}
+            if(!result)return;
+            if('error' in result)render(result.error);
+            else render('Version copiée dans le carnet '+result.id+'. Les deux versions originales restent intactes.');
+          });
+          copy.disabled=!hasFree;actions.append(copy);row.append(actions);
+        }
         continue;
       }
       if(raw===null&&backup===null)continue;

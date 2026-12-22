@@ -55,3 +55,7 @@ L’option du cerf-volant comme amer permanent est écartée. La maquette permet
 ### Extension facultative de progression personnelle (branche après 0.1.105)
 
 Une veine calcaire des Cloches permet d’apprendre l’arpentage, indépendamment de la Cité. Le joueur marque ses propres projets, revient après une autre sortie et aligne ses ouvrages grâce aux traits qu’il a réellement tracés. Ni ressource renouvelable, ni trajet forcé, ni nouveau verrou de fin. Voir [recette et conditions](QA-ARPENTEUR.md).
+
+### Fours des Cloches : seconde activité locale (branche)
+
+Un ancien atelier fournit un stock fini de trois fers. Avec une vraie latte et du bois récolté, préparer, chauffer, puis former une paire ; décider de la garder pour une nouvelle possibilité de construction, ou de la consacrer à rétablir l’abri de l’île. Aucun besoin d’avoir terminé la Cité, ni obligation de savoir arpenter. Le savoir est conservé dans le même carnet ; retour libre et aucune réinitialisation de la quête principale. La capacité répond à un refus réel de pose native sur une pente sèche stable, pas à une amélioration abstraite. Les murs ferrés gardent coût et collision natifs. La première tranche n’est ni une métallurgie complète ni une nouvelle île. [Recette technique et limites](QA-FOURS.md).

@@ -12,9 +12,9 @@
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none }
 body { position: relative; height: 100dvh; isolation: isolate; background: linear-gradient(140deg,#516f6a,#233e45 56%,#182f39) }
 [hidden] { display: none !important }
-#finale-dialog {width:min(calc(100vw - 28px),420px);max-height:calc(100dvh - 28px);margin:auto;padding:17px;border-radius:12px;overflow:auto;line-height:1.35}
-#finale-dialog::backdrop {background:#0b1c21a6}
-#finale-dialog h2 {margin:4px 0 8px;font-size:clamp(1.36rem,5vw,1.72rem)}
+:is(#finale-dialog,#forge-dialog) {width:min(calc(100vw - 28px),420px);max-height:calc(100dvh - 28px);margin:auto;padding:17px;border-radius:12px;overflow:auto;line-height:1.35}
+:is(#finale-dialog,#forge-dialog)::backdrop {background:#0b1c21a6}
+:is(#finale-dialog,#forge-dialog) h2 {margin:4px 0 8px;font-size:clamp(1.36rem,5vw,1.72rem)}
 #finale-detail {margin:0 0 14px}
 .finale-actions {display:flex;flex-wrap:wrap;gap:8px}
 .finale-actions button {min-height:44px;flex:1 1 152px;white-space:normal}
@@ -377,3 +377,9 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 @media (max-width:380px) and (orientation:portrait){body:has(#survey-panel:not([hidden])) .cameras{display:none}}
 
 @media (max-width:380px) and (orientation:portrait){body:has(#build-panel:not([hidden]) #survey-align:not([hidden])) .messages{bottom:max(calc(var(--edge-bottom) + 253px),54dvh)}}
+
+#ferrure-toggle{padding:3px 6px;min-height:44px;font-size:.81rem;flex-shrink:0}
+#ferrure-toggle[aria-pressed=true]{border-color:#e4b85c;background:#485e50;color:#fff3cc}
+.build-status-row:has(#ferrure-toggle:not([hidden])){flex-wrap:wrap}
+.build-status-row:has(#ferrure-toggle:not([hidden]):not(:disabled)) p{min-width:80px}
+@media (max-width:380px) and (orientation:portrait){body:has(#build-panel:not([hidden]) #ferrure-toggle:not([hidden])) .messages{bottom:max(calc(var(--edge-bottom) + 253px),54dvh)}}

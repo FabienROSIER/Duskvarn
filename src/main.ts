@@ -29,6 +29,7 @@ import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResource
 
 import {chalkSite,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
 import {constructionGround} from './world.ts';
+import {forgeSites,forgeView,forgeAction,useForge,forgeWarmth,ferrureStock,ferrureWallIds,forgeLearned,ferrureSupports,canPlaceFerrure,placeFerrure,manageClochesSession} from './fours.ts';
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const canvas=$<HTMLCanvasElement>('scene');
 const combatImpact=makeCombatImpact($('combat-impact'),canvas);
@@ -37,7 +38,8 @@ const slots=$<HTMLSelectElement>('slots');
 const book=$<HTMLDialogElement>('workshop');
 const intro=$('intro'), openingView=$('opening-view'), menu=$('pause-panel'),choices=$('choice-panel'),construction=$('build-panel');
 const surveyPanel=$('survey-panel'),surveyOpen=$<HTMLButtonElement>('survey-open'),surveyAlign=$<HTMLButtonElement>('survey-align'),chalkDraw=$<HTMLButtonElement>('chalk-draw'),chalkErase=$<HTMLButtonElement>('chalk-erase'),buildTool=$<HTMLButtonElement>('build');
-let surveying=false,explicitAlignment=false;
+let surveying=false,explicitAlignment=false,useMetalFeet=false,ferrurePreviewValid=false,lastFerrureKey="";
+const ferrureButton=$<HTMLButtonElement>('ferrure-toggle');
 $('choice-haul').textContent=`Dans ${WINCH_SECONDS} s : ${WINCH_HAUL.bois} bois, ${WINCH_HAUL.pierre} pierres et ${WINCH_HAUL.fibre} fibres`;
 const map=$('map-panel'), mapButton=$<HTMLButtonElement>('map-open'), mapClose=$('map-close');
 const cableMap=$<HTMLButtonElement>('cable-map');
@@ -196,7 +198,7 @@ let followingColdHalt=false;
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
   trackSlot(bytes,canRotate);
   watching=null;routeExpanded=false;followingColdHalt=false;
-  s=w;session=qualified??clochesSession(w);started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
+  s=w;session=qualified??clochesSession(w);lastFerrureKey="";started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
   document.body.classList.add('in-game');lockControls();hud();save();
 }
 function pause(){
@@ -221,7 +223,7 @@ function trapDialog(el:HTMLElement){
 trapDialog(menu);trapDialog(choices);trapDialog(map);
 function cancelBuild(){
   const restoreFocus=construction.contains(document.activeElement);
-  stopBuildTap();allowCrate=false;explicitAlignment=false;mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
+  stopBuildTap();allowCrate=false;useMetalFeet=false;explicitAlignment=false;mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
   if(restoreFocus)$('build').focus({preventScroll:true});
 }
 function occupied(id:string){
@@ -321,6 +323,10 @@ function closeSailcloth(result?:ReturnType<typeof choose>){
 }
 const finaleDialog=$<HTMLDialogElement>('finale-dialog'),finaleBack=$<HTMLButtonElement>('finale-back');
 const finaleFix=$<HTMLButtonElement>('finale-fix');
+const forgeDialog=$<HTMLDialogElement>('forge-dialog'),forgeCancel=$<HTMLButtonElement>('forge-cancel'),forgeConfirm=$<HTMLButtonElement>('forge-confirm');
+function closeForge(){forgeDialog.close();lockControls();hud();$('gather').focus({preventScroll:true});}
+forgeCancel.onclick=closeForge;forgeDialog.addEventListener('cancel',e=>{e.preventDefault();closeForge();});
+forgeConfirm.onclick=()=>{const result=useForge(session,'shelter');closeForge();outcome(result);};
 function openCiteConfirmation(){
   const appui=s.chantierCite?.confirmation;
   if(!appui)return;
@@ -367,6 +373,8 @@ function action(){
   if(blocked())return;
   if(surveying){surveyAct('draw');return;}
   if(session.excursion){
+    const trip=presentationCloches(session)!,work=forgeAction(session);
+    if(!trip.atSea&&!trip.action&&work?.kind==='shelter'&&work.ready){watching=null;lockControls();forgeDialog.showModal();forgeCancel.focus({preventScroll:true});hud();return;}
     const wasSea=session.excursion.nav.mode==='sailing',r=interactClochesSession(session);
     if(wasSea!==(session.excursion?.nav.mode==='sailing'))lockControls();
     outcome(r);return;
@@ -401,7 +409,7 @@ function action(){
   const tip=firstCarry&&r.ok?counterweightCarryTip(s):undefined;
   outcome(tip?{...r,why:tip}:r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
-function blocked(){return book.open||finaleDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function blocked(){return book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function openMap(trigger?:HTMLButtonElement){
   if(session.excursion&&!session.seen)return;
   if(blocked())return;
@@ -428,12 +436,14 @@ function getFront():P{
   return{x:Math.round(s.player.x+Math.sin(s.player.a)*2.8),z:Math.round(s.player.z+Math.cos(s.player.a)*2.8)};
 }
 let snapWalls=true,allowCrate=false;
+function checkBuild(kind:Build,p:P,a:number,crate=allowCrate){return kind==='mur'&&useMetalFeet?canPlaceFerrure(session,p,a,crate):canPlace(s,kind,p,a,crate);}
+ferrureButton.onclick=()=>{if(mode!=='mur'||blocked()||!ferrureStock(session))return;useMetalFeet=!useMetalFeet;highlightBuild();renderGhost();hud();};
 const useCrateButton=$('use-build-crate');
 useCrateButton.onclick=()=>{
   if(!mode||blocked())return;
-  const point=getPlace(),previous=canPlace(s,mode,point,angle,allowCrate);
+  const point=getPlace(),previous=checkBuild(mode,point,angle,allowCrate);
   allowCrate=!allowCrate;
-  if(!previous.ok&&note.dataset.tone==='warn'&&note.textContent===previous.why&&canPlace(s,mode,point,angle,allowCrate).ok){
+  if(!previous.ok&&note.dataset.tone==='warn'&&note.textContent===previous.why&&checkBuild(mode,point,angle,allowCrate).ok){
     note.hidden=true;noteTime=0;
   }
   renderGhost();hud();
@@ -450,7 +460,8 @@ surveyAlign.onclick=()=>{
 function renderGhost(){
   if(!scene)return;
   const p=mode?getPlace():null;
-  scene.setGhost?.(mode,p,angle,!!mode&&!!p&&canPlace(s,mode,p,angle,allowCrate).ok);
+  ferrurePreviewValid=!!mode&&!!p&&checkBuild(mode,p,angle,allowCrate).ok;
+  scene.setGhost?.(mode,p,angle,ferrurePreviewValid);
 }
 function prepareBuild(selected:Build='feu'){
   if(session.excursion){showSurvey();return;}
@@ -458,7 +469,7 @@ function prepareBuild(selected:Build='feu'){
   if(surveying){closeSurvey();hud();return;}
   watching=null;stopOrbit();
   if(mode){cancelBuild();hud();return;}
-  mode=selected;placement=null;angle=0;explicitAlignment=false;construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
+  mode=selected;placement=null;angle=0;useMetalFeet=false;explicitAlignment=false;construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
 }
 function highlightBuild(){
   $('build-deck').hidden=!s.atelier?.bench2;surveyOpen.hidden=!session.arpentage;
@@ -469,6 +480,8 @@ function highlightBuild(){
       $('build-help-text').textContent=copy;
     }
   }
+  ferrureButton.hidden=mode!=='mur'||!forgeLearned(session);ferrureButton.disabled=!ferrureStock(session);
+  ferrureButton.textContent='Sabots · '+ferrureStock(session);ferrureButton.setAttribute('aria-pressed',String(useMetalFeet));
   $('snap').hidden=mode!=='mur'&&mode!=='porte';
   $('snap').textContent=snapWalls&&!explicitAlignment?'Lié':'Libre';
   $('snap').setAttribute('aria-pressed',String(snapWalls&&!explicitAlignment));
@@ -476,11 +489,11 @@ function highlightBuild(){
 }
 function applyBuild(){
   if(!mode||blocked())return;
-  const point=getPlace(),r=place(s,mode,point,angle,allowCrate);
-  if(r.ok)allowCrate=false;
+  const point=getPlace(),metal=mode==='mur'&&useMetalFeet,r=metal?placeFerrure(session,point,angle,allowCrate):place(s,mode,point,angle,allowCrate);
+  if(r.ok){allowCrate=false;useMetalFeet=false;}
   if(r.ok)scene.gesture(s,'build',point);
   outcome(r,'poser');
-  if(r.ok&&mode==='mur'&&snapWalls&&!explicitAlignment){
+  if(r.ok&&mode==='mur'&&snapWalls&&!explicitAlignment&&!metal){
     const extension=(i:number)=>({x:point.x+i*2.6*Math.cos(angle),z:point.z+i*2.6*Math.sin(angle)});
     placement=canPlace(s,'mur',extension(1),angle).ok?extension(1):extension(-1);
   }else if(r.ok)cancelBuild();
@@ -513,21 +526,22 @@ function hud(){
       const gauge=$('gauge-'+key),value=Math.round(s.player[key]);
       gauge.style.setProperty('--level',value+'%');gauge.querySelector('b')!.textContent=String(value);
     }
-    $('sheltered').hidden=true;
+    const local=forgeWarmth(session),coverMark=$('sheltered');coverMark.hidden=!local.covered;
+    if(local.covered){const label=local.fire?'Foyer abrité':'À couvert';coverMark.title=label;coverMark.querySelector('small')!.textContent=label;coverMark.querySelector('use')!.setAttribute('href','#act-tent');}
     for(const id of ['craft','attack'])$<HTMLButtonElement>(id).disabled=true;
     buildTool.disabled=trip.atSea||!session.arpentage;buildTool.querySelector('span')!.textContent=session.arpentage?'Arpenter':'Construire';
     mapButton.disabled=!session.seen;
     document.body.classList.toggle('aboard',trip.atSea);
     quayLift.hidden=true;quaySail.hidden=true;cablePanel.hidden=true;
-    const learn=!trip.atSea&&!trip.action&&chalkAvailable(session);
-    const label=trip.atSea?(trip.action?'Accoster':'À la barre'):(trip.action?'Rembarquer':learn?'Étudier le calcaire':'Agir');
+    const work=!trip.atSea&&!trip.action?forgeAction(session):null,learn=!work&&!trip.atSea&&!trip.action&&chalkAvailable(session);
+    const label=trip.atSea?(trip.action?'Accoster':'À la barre'):(trip.action?'Rembarquer':work?.label??(learn?'Étudier le calcaire':'Agir'));
     const actionButton=$<HTMLButtonElement>('gather');
     actionButton.querySelector('span')!.textContent=label;actionButton.setAttribute('aria-label',label);
     actionButton.removeAttribute('aria-describedby');actionButton.removeAttribute('data-resource-target');
     actionButton.disabled=trip.atSea&&!trip.action;
-    actionButton.classList.toggle('primary',(trip.action||learn)&&!blocked());
-    bearing(hint,trip.rockAhead?'Roche · longe le bord':trip.atSea?(trip.action?'Accoster':'Barre · mouillage'):learn?'Calcaire friable · étudie sa trace':'Au sec à terre · le canot reste au quai',
-      trip.rockAhead||learn?null:screenOctant(trip.target.x-trip.player.x,trip.target.z-trip.player.z,azimuth));
+    actionButton.classList.toggle('primary',(trip.action||learn||!!work?.ready)&&!blocked());
+    bearing(hint,trip.rockAhead?'Roche · longe le bord':trip.atSea?(trip.action?'Accoster':'Barre · mouillage'):work?work.hint:learn?'Calcaire friable · étudie sa trace':'Au sec à terre · le canot reste au quai',
+      trip.rockAhead||learn||work?null:screenOctant(trip.target.x-trip.player.x,trip.target.z-trip.player.z,azimuth));
     if(surveying&&s.player.temp>35)hint.hidden=true;
     surveyHud();return;
   }
@@ -624,8 +638,9 @@ function hud(){
   if(leavingQuayAction&&!blocked()&&!mode)$('gather').focus({preventScroll:true});
   localCargo=!blocked()&&foot?.kind==='cargo';
   const site=mode?getPlace():null;
-  const check=mode&&site&&canPlace(s,mode,site,angle,allowCrate);
-  surveyAlign.hidden=!mode||!site||!alignChalk(session,mode,site,allowCrate);
+  const check=mode&&site&&checkBuild(mode,site,angle,allowCrate);
+  const match=mode&&site?alignChalk(session,mode,site,allowCrate):null;surveyAlign.hidden=!match;
+  const aligned=!!match&&explicitAlignment&&match.angle===angle&&match.point.x===site?.x&&match.point.z===site?.z;surveyAlign.textContent=aligned?'Aligné':'Aligner';surveyAlign.setAttribute('aria-pressed',String(aligned));
   const campContext=!mode&&settledCampContext(s);
   const localHarvest=s.region==='home'&&s.dawn&&foot?.kind==='production'&&foot.canCollect;
   let description=mode?'':foot?.hint??context(s);
@@ -639,11 +654,11 @@ function hud(){
   if(mode&&site&&check){
     const fromCable=check.ok?constructionFromCable(s,mode,site):0;
     const fromCrate=constructionCrateText(s,mode,site);
-    useCrateButton.hidden=!allowCrate&&!(fromCrate&&canPlace(s,mode,site,angle,true).ok);
+    useCrateButton.hidden=!allowCrate&&!(fromCrate&&checkBuild(mode,site,angle,true).ok);
     useCrateButton.setAttribute('aria-pressed',String(allowCrate));
     const sources=[fromCable?'dont '+fromCable+' du bac':'',allowCrate&&fromCrate?'casier : '+fromCrate:''].filter(Boolean).join(' · ');
     const manque=mode==='etabli'&&!check.ok&&check.why==='Il faut '+costText(costs.etabli)?benchBagShortfall():'';
-    const label=check.ok?costText(costs[mode])+' · '+(sources||(mode==='mur'&&snapWalls&&!explicitAlignment?'Jonction auto':'Pose possible')):
+    const label=check.ok?costText(costs[mode])+(mode==='mur'&&useMetalFeet?' + 1 paire':'')+' · '+(sources||(mode==='mur'&&snapWalls&&!explicitAlignment?'Jonction auto':'Pose possible')):
       check.why+(manque?' · Manque au sac : '+manque:'');
     const status=$('build-placement-status');
     if(status.textContent!==label)status.textContent=label;
@@ -839,7 +854,7 @@ $('start').addEventListener('click',()=>{
   slot=slots.value=free;
   begin(seed===postcard.seed?postcard:newWorld(seed));feedback('Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.');
 });
-$('continue').addEventListener('click',()=>{sounds.unlock();const old=getEntry();if(old?.state){begin(old.state,old.bytes,old.session,old.canRotate);feedback('Partie reprise, au moment exact de la sauvegarde.');}else if(old?.future){showSave();openCarnets();}});
+$('continue').addEventListener('click',()=>{sounds.unlock();const old=getEntry();if(old?.state){begin(old.state,old.bytes,old.session,old.canRotate);feedback('Partie reprise, au moment exact de la sauvegarde.');}else if(old?.future||old?.divergent){showSave();openCarnets();}});
 $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
 $('return-title').addEventListener('click',()=>{
@@ -919,12 +934,12 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       btn.onclick=e=>{
         if(action==='remove'&&!btn.dataset.confirm){
           btn.dataset.confirm='yes';
-          const materials=salvageText(s,b);
-          btn.textContent=materials?'Confirmer · '+materials+' rendus':'Confirmer · aucun matériau rendu';
+          const materials=salvageText(s,b),metal=ferrureWallIds(session).includes(b.id);
+          btn.textContent=(materials?'Confirmer · '+materials+' rendus':'Confirmer · aucun matériau rendu')+(metal?' + paire de sabots':'');
           return;
         }
         const keep=action==='collect'&&e.detail===0&&document.activeElement===btn;
-        const result=manage(s,b.id,action);
+        const result=manageClochesSession(session,b.id,action);
         if(result.ok)scene.gesture(s,action==='collect'?'pickup':'build',b);
         outcome(result,'outil');
         const following=result.ok?current?.recipe.job:action;
@@ -1202,7 +1217,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>b.addEv
 document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.addEventListener('click',()=>{
   if(construction.hidden)return;
   const item=b.dataset.build;
-  if(item==='caillebotis'||item==='feu'||item==='mur'||item==='porte'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){if(item!==mode){allowCrate=false;explicitAlignment=false;}mode=item;highlightBuild();renderGhost();hud();}
+  if(item==='caillebotis'||item==='feu'||item==='mur'||item==='porte'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){if(item!==mode){allowCrate=false;explicitAlignment=false;useMetalFeet=false;}mode=item;highlightBuild();renderGhost();hud();}
 }));
 $('camera-left').addEventListener('click',()=>rotateCamera(-Math.PI/4));
 $('camera-right').addEventListener('click',()=>rotateCamera(Math.PI/4));
@@ -1236,6 +1251,7 @@ slots.addEventListener('change',()=>{
   const existing=getEntry(selected);
   if(existing?.state){if(!canLeaveSlot()){slots.value=slot;return;}slot=selected;begin(existing.state,existing.bytes,existing.session,existing.canRotate);feedback('Emplacement '+slot+' repris.');}
   else if(existing?.future){slots.value=slot;feedback(newerCarnetMessage,false);}
+  else if(existing?.divergent){slots.value=slot;feedback('Deux versions de ce carnet restent à préserver. Exporte-les ou copie une version dans un carnet libre depuis l’accueil.',false);}
   else if(occupied(selected)){slots.value=slot;feedback('Ce carnet est illisible. Il n’a pas été écrasé.',false);}
   else {save();slot=selected;trackSlot(emptySlot());if(save(true))feedback('Copie enregistrée dans l’emplacement '+slot+'.');}
 });
@@ -1263,7 +1279,7 @@ window.addEventListener('keydown',e=>{
   if(k!=='escape'&&(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement))return;
   if(e.target instanceof HTMLElement&&e.target.closest('#build-options')&&
     ['arrowup','arrowdown','arrowleft','arrowright','pageup','pagedown','home','end',' '].includes(k))return;
-  if(e.repeat||finaleDialog.open)return;
+  if(e.repeat||finaleDialog.open||forgeDialog.open)return;
   if(book.open){if(k==='f')book.close();return;}
   if(k==='escape'&&started){
     if(watching){toggleWatch();return;}
@@ -1277,7 +1293,7 @@ window.addEventListener('keydown',e=>{
   if(k==='m'&&!map.hidden){closeMap();return;}
   if(blocked())return;
   // Ces commandes au clavier doivent activer le bouton, sans lancer un coup.
-  if(k===' '&&(e.target===quayLift||e.target===quaySail||e.target===mapButton||e.target===surveyOpen||e.target===surveyAlign||
+  if(k===' '&&(e.target===quayLift||e.target===quaySail||e.target===mapButton||e.target===surveyOpen||e.target===surveyAlign||e.target===ferrureButton||
     (e.target instanceof HTMLButtonElement&&(cablePanel.contains(e.target)||surveyPanel.contains(e.target)))))return;
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   keys.add(k);
@@ -1364,7 +1380,7 @@ function frame(now:number){
     if(tookHit||tookPatelle)hud();
     saveTime+=dt;if(saveTime>4){saveTime=0;save();}
   }
-  const trip=presentationCloches(session),shelterAudio=trip?{covered:false,fire:false}:warmth(s);
+  const trip=presentationCloches(session),shelterAudio=trip?forgeWarmth(session):warmth(s);
   const hostile=!trip&&s.enemy&&s.enemy.hp>0&&s.enemy.phase!=='fuite'&&dist(s.enemy,s.player)<15;
   sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:!active,
     shore:Math.max(0,1-Math.max(0,trip?trip.height(trip.player.x,trip.player.z):worldHeight(s.seed,s.player.x,s.player.z))/5),
@@ -1374,7 +1390,15 @@ function frame(now:number){
     const pose=motionPose();
     const rendered=active&&!watching?sampleMotion(previousMotion,pose,lag/SIM_DT):pose;
     scene.setChalk(chalkVisible(session),trip?trip.height:(x,z)=>constructionGround(s,x,z),`${s.seed}:${trip?'cloches':s.region}:${s.cite?.ouvrage??''}`);
-    if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed));
+    const wallIds=trip?[]:ferrureWallIds(session),wallList=s.buildings.filter(b=>wallIds.includes(b.id));
+    const ferrurePlan=!trip&&mode==='mur'&&useMetalFeet?{p:getPlace(),a:angle,valid:ferrurePreviewValid}:null;
+    const metalKey=JSON.stringify([s.seed,s.cite?.ouvrage,wallList.map(b=>[b.id,b.x,b.z,b.a]),ferrurePlan]);
+    if(metalKey!==lastFerrureKey){
+      lastFerrureKey=metalKey;const feet=wallList.flatMap(b=>{const f=ferrureSupports(s,b,b.a);return f.ok?f.feet:[];});
+      const plan=ferrurePlan?ferrureSupports(s,ferrurePlan.p,ferrurePlan.a):null;
+      scene.setFerrures(feet,plan?.ok?plan.feet:[],!!ferrurePlan?.valid,metalKey);
+    }
+    if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});
     else scene.draw(s,dt,rendered);
     // Movement and the compass read the angle actually shown, not the end of a button rotation.
     azimuth=scene.viewAngle();
