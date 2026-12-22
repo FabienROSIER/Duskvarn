@@ -126,3 +126,7 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 - [x] Relecture indépendante : GO CI ; caveat transport suspendu corrigé Cité/Lisière, 604 natifs, deux vrais parcours cumulatifs hang/retry verts.
 - [ ] CI globale sur artefact unique, publication uniquement après GO et attestation des fichiers réellement déployés sur Pages. Pas de téléphone physique testé.
 - [ ] Autres objets procéduraux de Cité/Goulet/Cloches et provenance incomplète de certaines familles Blender : poursuivre planches originales et modèles par lots, sans promettre jeu entièrement Blender. Voir [inventaire DA](art/da-public-2212/INVENTAIRE-PUBLIC-108.md).
+
+### DA futur .110 — Aulnaie
+- [x] Planche originale avant Blender, source/atlas/GLB conservés, intégration vraie digue/claie/ponton et géométrie CPU sans double plan, délai/retry.
+- [ ] Recettes navigateur ciblées, revue DA, puis qualification cumulative seulement après .109 réellement publiée. Autres objets non conformes à directive Blender restent explicitement à traiter.

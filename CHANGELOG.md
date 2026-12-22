@@ -511,3 +511,6 @@
 - Récolte, hache, protection contre la pluie, pose de trois pièces, choix réel entre abri et treuil.
 - Déplacement clavier et tactile, caméra rotative, affrontement, sauvegarde locale et export.
 - Voir la feuille de route pour les essais exécutés et les limites.
+
+### Laboratoire DA futur .110 — Aulnaie (non publié)
+- Digue deux positions, claie relevée/couchée et ponton Veillemer remplacés par leurs vrais GLB originaux, ancrages/états natifs et sauvegardes inchangés. Aucun fallback cible final, délai/retry et erreur explicites. Reste recette cumulative et future base publiée avant promotion ; voir `docs/QA-AULNAIE-BLENDER-LAB.md`.

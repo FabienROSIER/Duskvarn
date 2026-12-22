@@ -76,7 +76,7 @@ for(const {seed,viewport} of [{seed:42,viewport:{width:320,height:480}},{seed:23
  });
  test('distingue la digue réversible de la claie, et ne masque pas les contrôles ni l’issue fixe',async({page,context},info)=>{
   test.setTimeout(95000);const {s,p,manivelle,cordage,claie}=auxOuvrages(seed,'digue'),bag={...s.bag};
-  const target=(q:P)=>p(q.x,q.z);await open(page,s);const walk=await foot(page,context),hint=page.locator('#hint'),agir=page.locator('#gather');
+  const target=(q:P)=>p(q.x,q.z);await open(page,s);await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#scene').getAttribute('data-aulnaie-ouvrages');},{timeout:12000}).toBe('blender');const walk=await foot(page,context),hint=page.locator('#hint'),agir=page.locator('#gather');
   await expect(hint).toContainText('Réversible');await expect(hint).toContainText('à pied');await layout(page);
   await tap(page,'#gather');await waitInPlace(page,145);
   expect((await state(page)).aulnaieDigue).toBe('oseraie');await expect(hint).toContainText('mare');

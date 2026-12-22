@@ -1,0 +1,21 @@
+# Ouvrages Aulnaie — trois familles Blender originales
+
+Planche prospective originale planche-ouvrages.svg commitée avant génération. Source Blender 4.3.2 éditable, atlas pigment original 512×512 (PNG source + JPEG embarqué), un matériau ; 7 nœuds identités/1 primitive chacun. Origines glTF +Y haut / +Z vers Z du moteur. Aucune modification du moteur, des stocks, états, appuis, accès, collision, narration ou de la version publique. Hors scope : levier Aiguilles, lanterne, quai Cloches.
+
+## Contrat runtime exact (coordonnées locales de Goulet)
+- DigueOseraie: pivot (−6.5,.956,34), X±8.5, Y−.17…0, Z±1.4. DigueMare: pivot (7.5,.956,34), X±7.5, Y−.17…0,Z±1.4. Même bois miel; seules variantes position/longueur effectivement natives, marque matière près de l'appui central, pas de signal artificiel. Visibles exclusivement en état natif correspondant. Niveau moteur .93.
+- ClaieCouchee : pivot (−6.9,.978,36.4), X±8.1,Y−.17…0,Z±1.05. Deux lisses matières peintes, pas de relief ni marche; niveau physique .93. La digue et la claie se recouvrent en plan sur seulement 5cm, surfaces .956 et .978, joints −.004, donc non-coplanaires. Ne pas aligner Y sur le moteur pour le rendu.
+- Claie relevée : n=27 intervalles, 28 points x=x0+.08+(x1-x0-.16)*i/n. bottom(x)=max(.024, shoalWorldHeight(seed,x,36.4))+.035. ClaieMontantUnit X±.055,Z±.07,Y0…1 ; placer au bas natif, scale Y=1.43-bottom (skip si bottom≥1.38). ClaieLisseHauteUnit X±.5, Y−.092…0,Z±.075 ; centre x=(at+to)/2, y=1.45, z=36.4, scaleX=to-at. ClaieLisseBasseUnit X±.5,Y0… .075,Z±.049 ; transformation affine de l'asset Blender (x→mid+x*length, y→y+(bottom(to)-bottom(at))*x+(bottom(at)+bottom(to))/2+.065, z→36.4+z). Une instance par segment, terrain/calage fourni moteur. Les trois lots doivent être instanciés, pas autant de draw que de poteaux. Matrice THREE row-major .set(length,0,0,mid, dy,1,0,yMid, 0,0,1,36.4, 0,0,0,1) avec dy=bottom(to)-bottom(at), yMid=(bottom(at)+bottom(to))/2+.065. Pas de paroi remplie. Rail haut et rail bas aux niveaux exacts. Deux graines réelles témoignées 42 et 317.
+- PontonVeillemer : pivot (-15,.958,36.4) au centre côté terre. X±1.1,Z0…4.95,Y−1.108…0. Pente locale top(z)=−.19*z/4.95, donc .958→.768 monde. 12 planches, joints .023 espacés et abaissés .004, six pieux aux centres x±.85 et z .28,1.85,4.60, bas monde−.15, haut pierTop(z)−.025. Ne rien rajouter : pas de rail, escalier, poteau lumineux fictif. La lanterne native et sa position ne changent pas.
+- Claie couchée si veillemerPassage et non veillemerPonton, relevée si ni l'un ni l'autre ; ponton visible si veillemerPonton. Même groupe offset shoal center; aucun changement d'état, aucun basculement mécanique supplémentaire affiché, pas de stock/interaction inventés.
+- Charger et valider GLB avant statut prêt/montage; état lisible et retry en cas de défaut, aucun faux mesh final. La décision sur une éventuelle pause/action native pendant défaut relève du host. Partager matériaux/geo, disposition terrain par moteur, non création brute d'un nouvel asset runtime.
+
+## Preuves et budget
+Dans ce dossier :
+  python peindre.py
+  blender -b --factory-startup -t 2 --python-exit-code 1 -P construire.py
+  node --experimental-strip-types sites.mjs > sites.json
+  python verifier.py
+  blender -b --factory-startup -t 2 -P studio.py
+
+Le test stdlib compare chaque sommet réel exporté à l'ensemble des positions attendues de tous les rectangles, joints/seams, pente et poteaux définis par le moteur. UV, origine, primitives uniques, atlas JPEG et recouvrement non coplanaire vérifiés. Sites.json est dérivé de shoalWorldHeight et constantes natives (42/317). Triangles par nœud : digue 732/636, claie couchée684, 3 modules 12 chacun, ponton348 ; 2436 tris total et pire affichage natif 1716 triangles avec maximum 4 draws (hors autres objets scène) si trois lots instanciés. Captures studio vraies géométries importées : galerie des 4 préfabriqués fixes, claie relevée terrain natif42, détail raccord exact. Aucun navigateur utilisé, transparence, rendu eau, repères/HUD et preuve écran mobile à valider après intégration distincte. La photo du raccord n'est pas preuve d'absence de scintillement en mouvement dans le jeu ; le test élimine les surfaces top coplanaires dans la géométrie.
