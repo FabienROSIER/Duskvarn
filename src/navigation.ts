@@ -96,6 +96,13 @@ function wetAt(ports: NavigationPorts, point: NavPoint) {
     && !ports.isLand({ x: point.x, z: point.z - HULL });
 }
 
+/** Direct bearing only: uses the same hull clearance as a real step. No route finding. */
+export function landBlocksDirectRoute(ports:NavigationPorts,from:NavPoint,to:NavPoint):boolean{
+  const slices=Math.max(1,Math.ceil(distance(from,to)/(.5*HULL)));
+  for(let i=1;i<=slices;i++)if(!wetAt(ports,{x:from.x+(to.x-from.x)*i/slices,z:from.z+(to.z-from.z)*i/slices}))return true;
+  return false;
+}
+
 function findDock(
   island: IslandId, center: NavPoint, opposite: NavPoint, ports: NavigationPorts,
   preferredLand?: NavPoint, preferredBerth?: NavPoint,

@@ -14,4 +14,4 @@
 - Modèles Blender : [sources et textures](../art/fours-cloches/README.md) ; 2 772 triangles pour le kit entier, GLB 220 096 octets. Vérifications d'affichage dans la scène réellement jouée, y compris les sabots.
 
 ## Restant
-Seconde visite neutre depuis un vrai carnet d'arpenteur en cours, puis non-régression du cumul. Pas d'essai sur téléphone physique, pas de durée de vie ni de découverte spontanée démontrée à ce stade. Ne pas assimiler cette branche à une publication.
+Seconde visite neutre depuis un vrai carnet d’arpenteur : 6 min 34, 100 PV mais 18 de chaleur, aucun accostage, donc pas de preuve de découverte des Fours. Le test a exposé un cap orienté automatiquement vers le quai opposé au dernier départ et un trajet direct coupé par le relief ; [correctif du choix de cap](QA-CAP-CLOCHES.md) validé techniquement. Reprise comparative du même carnet initial et vérification de la côte visible en cours, puis non-régression du cumul. Pas d'essai sur téléphone physique, pas de durée de vie ni de découverte spontanée démontrée à ce stade. Ne pas assimiler cette branche à une publication.

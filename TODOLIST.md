@@ -65,5 +65,5 @@ Suivre les [parcours de validation du lot complet](docs/VALIDATION-AVANT-PUBLICA
 - [ ] Comparer les deux bénéfices en jeu ; ne pas les confondre avec la durée brute, les statistiques cumulées ou le nombre de décors.
 
 - [x] En branche : Fours des Cloches, vrais gestes, coûts, modèles Blender, pose sur appuis réels et démontage ; 541 moteur et 6 Chromium ciblés réussis. Protection et copie explicite des deux carnets divergents dans les deux ordres. [Preuves](docs/QA-FOURS.md).
-- [ ] Seconde visite neutre depuis le carnet v8 réellement joué ; mesurer la découverte et les choix sans suggérer la forge.
+- [ ] Seconde visite neutre depuis le carnet v8 réellement joué : aucun accostage après 6 min 34, chaleur 18. Le choix de cap est validé techniquement en branche ; rejouer la sortie comparative et vérifier la côte rendue au retour avant d’évaluer la découverte de la forge.
 - [ ] Recette des voisins et validation GitHub du prochain lot cohérent avant mise en ligne.

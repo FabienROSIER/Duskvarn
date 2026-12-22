@@ -383,3 +383,8 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 .build-status-row:has(#ferrure-toggle:not([hidden])){flex-wrap:wrap}
 .build-status-row:has(#ferrure-toggle:not([hidden]):not(:disabled)) p{min-width:80px}
 @media (max-width:380px) and (orientation:portrait){body:has(#build-panel:not([hidden]) #ferrure-toggle:not([hidden])) .messages{bottom:max(calc(var(--edge-bottom) + 253px),54dvh)}}
+
+/* Cap de lecture facultatif ; aucun nouvel itinéraire ni commande de barre. */
+.chart-cap{margin:2px 0 6px}.chart-cap p{font-size:.75rem;margin:0 0 3px}
+.chart-cap div{display:flex;gap:4px}.chart-cap button{min-height:44px;flex:1;padding:3px 6px;font-size:.81rem}
+.chart-cap button[aria-pressed=true]{background:var(--navy);color:var(--ivory);border-color:#b48040}

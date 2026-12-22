@@ -1,5 +1,5 @@
 import {atlasCloches,clochesLabelY,positionAtlasCloches} from './cloches-atlas.ts';
-import {nomsExcursion,type ClochesSession} from './cloches-session.ts';
+import {nomsExcursion,presentationCloches,chooseClochesCap,type ClochesCap,type ClochesSession} from './cloches-session.ts';
 import {homeMapScale,inkRelief,mapAzimuth,mapHeading,mapRange,mapSheet,shoreRelays,shoalSheet} from './carnet.ts';
 import {atSea,islandHeight,navigationUnlocked,passagePreview,surLeChantierCite,voyageStatus,type IslandId,type State} from './world.ts';
 
@@ -34,6 +34,11 @@ export function setupChart(panel:HTMLElement){
   const relays=el<HTMLDetailsElement>('#map-relays'), relayRows=el('#map-relay-rows');
   const tabs:Record<View,HTMLButtonElement>={rivage:el('#map-home'),shoal:el('#map-shoal'),archipelago:el('#map-view')};
   let active:ClochesSession|undefined;
+  const caps=el('#map-cloches-cap'),capButtons:Record<ClochesCap,HTMLButtonElement>={goulet:el('#cap-goulet'),cloches:el('#cap-cloches')};
+  for(const cap of ['goulet','cloches'] as const)capButtons[cap].addEventListener('click',()=>{
+    if(active&&!panel.hidden&&!caps.hidden&&chooseClochesCap(active,cap))paint(active,'archipelago');
+  });
+
   for(const key of Object.keys(tabs) as View[])tabs[key].addEventListener('click',()=>{if(active&&!panel.hidden)paint(active,key);});
   function paint(active:ClochesSession,view:View){
     const s=active.world,excursion=!!active.excursion;
@@ -46,6 +51,10 @@ export function setupChart(panel:HTMLElement){
     const marks=atlas?.marks??detail!.marks,me=position?marks.find(m=>m.id==='joueur'):undefined;
     nav.hidden=!navigationUnlocked(s);
     tabs.shoal.hidden=!s.shoalVisited;for(const k of Object.keys(tabs) as View[])tabs[k].setAttribute('aria-pressed',String(k===view));
+    const localCap=atlas&&excursion&&active.seen&&sea?presentationCloches(active)?.cap:null;
+    caps.hidden=!localCap;
+    for(const cap of ['goulet','cloches'] as const)capButtons[cap].setAttribute('aria-pressed',String(cap===localCap));
+
     paper.classList.toggle('chart-archipelago',!!atlas);
     el('#map-title').textContent=atlas?'Carte de l’archipel':goulet?'Le Goulet noir':'Carte du rivage';
     svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.dataset.view=view;

@@ -1,4 +1,4 @@
-import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
+import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
 import {emptySlot,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
@@ -540,8 +540,9 @@ function hud(){
     actionButton.removeAttribute('aria-describedby');actionButton.removeAttribute('data-resource-target');
     actionButton.disabled=trip.atSea&&!trip.action;
     actionButton.classList.toggle('primary',(trip.action||learn||!!work?.ready)&&!blocked());
-    bearing(hint,trip.rockAhead?'Roche · longe le bord':trip.atSea?(trip.action?'Accoster':'Barre · mouillage'):work?work.hint:learn?'Calcaire friable · étudie sa trace':'Au sec à terre · le canot reste au quai',
-      trip.rockAhead||learn||work?null:screenOctant(trip.target.x-trip.player.x,trip.target.z-trip.player.z,azimuth));
+    const localBar=clochesBarHint(session,matchMedia('(pointer:coarse)').matches,trip);
+    bearing(hint,localBar?.text??(work?work.hint:learn?'Calcaire friable · étudie sa trace':'Au sec à terre · le canot reste au quai'),
+      (localBar&&!localBar.bearing)||learn||work?null:screenOctant(trip.target.x-trip.player.x,trip.target.z-trip.player.z,azimuth));
     if(surveying&&s.player.temp>35)hint.hidden=true;
     surveyHud();return;
   }
