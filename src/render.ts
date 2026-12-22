@@ -1,3 +1,4 @@
+import {makeClochesQuayView,makeQuaiCloches} from './quai-cloches-blender.ts';
 import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
 import {makeFoursScene,type FoursView} from './fours-visual.ts';
@@ -973,6 +974,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let gouletGestes:ReturnType<typeof makeGouletGestesVisual>|undefined;
   canvas.dataset.gouletGestes='attente';
   const gestesAsset=createGouletGestesAssetSlot(async attempt=>{const {makeGouletGestesBlender}=await import('./goulet-gestes-blender.ts');return makeGouletGestesBlender(gouletGestesRetryUrl(new URL('./assets/gestes-goulet.glb',import.meta.url).href,attempt));},status=>{canvas.dataset.gouletGestes=status==='blender'?'chargement':status;});
+  const quaiClochesAsset=createCiteAssetSlot(attempt=>makeQuaiCloches(citeRetryUrl(new URL('../art/da-public-2212/quai-cloches/QuaiCloches.glb',import.meta.url).href,attempt)),()=>{});
   let groundState:State|undefined;
   let cableRig:ReturnType<typeof makeCableRig>|undefined;
   let cableBasketAsset:Awaited<ReturnType<typeof makeCableBasket>>|undefined;
@@ -1598,6 +1600,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(sawmillWanted)preloadSawmill(true);
     if(canvas.dataset.vestiges==='secours')preloadVestiges(true);
     if(pierAttempted)preloadPier(true);
+    if(quaiClochesAsset.status()==='erreur'&&clochesRender)void quaiClochesAsset.request(true);
     if(citeAsset.status()==='erreur')void citeAsset.request(true);if(halleAsset.status()==='erreur')void halleAsset.request(true);
     if(aulnaieAsset.status()==='erreur')void aulnaieAsset.request(true);
     if(gestesAsset.status()==='erreur')void gestesAsset.request(true);
@@ -2263,12 +2266,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     titleFrame=next;
     return true;
   }
-  let clochesRender:{seed:number;wind:'east'|'west';relief:T.Mesh;visual:ReturnType<typeof makeClochesVisual>;dock:T.Mesh;fours?:ReturnType<typeof makeFoursScene>}|undefined;
+  let clochesRender:{seed:number;wind:'east'|'west';relief:T.Mesh;visual:ReturnType<typeof makeClochesVisual>;dock:ReturnType<typeof makeClochesQuayView>;fours?:ReturnType<typeof makeFoursScene>}|undefined;
   function cleanCloches(){
     if(!clochesRender)return;
-    for(const obj of [clochesRender.relief,clochesRender.dock]){
-      obj.removeFromParent();obj.geometry.dispose();(obj.material as T.Material).dispose();
-    }
+    const relief=clochesRender.relief;relief.removeFromParent();relief.geometry.dispose();(relief.material as T.Material).dispose();
+    clochesRender.dock.dispose();delete canvas.dataset.quaiCloches;delete canvas.dataset.quaiClochesPose;delete canvas.dataset.quaiClochesScreen;delete canvas.dataset.quaiClochesCount;
     clochesRender.visual.dispose();clochesRender.fours?.dispose();clochesRender=undefined;
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
@@ -2281,15 +2283,14 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       const visual=makeClochesVisual({fins:[{at:v.site.center,height:2.1,width:1.75,yaw:.3}],
         vents:[{at:{x:v.site.center.x-2,z:v.site.center.z+1},bearing:v.wind==='east'?Math.PI/2:-Math.PI/2}],ground:v.height},'near');
       const relief=makeClochesRelief(v.site.center,v.height,'near',chalkSource);
-      const berth=v.site.dock.berth,land=v.site.dock.land;
-      const dock=new T.Mesh(new T.BoxGeometry(1.9,.2,land.z-berth.z),new T.MeshStandardMaterial({color:0x73583f}));
-      dock.position.set(berth.x,.46,(berth.z+land.z)*.5);
-      stage.add(relief,visual.group,dock);
+      const dock=makeClochesQuayView(v.site.dock.berth);
+      stage.add(relief,visual.group,dock.group);void quaiClochesAsset.request();
       const fours=forge?makeFoursScene(v.height,forge.sites):undefined;if(fours)stage.add(fours.group);
       clochesRender={seed:s.seed,wind:v.wind,relief,visual,dock,fours};
     }
     dt=clamp(Number.isFinite(dt)?dt:0,0,.08);elapsed+=dt;
     clochesRender!.visual.update(elapsed,reduced);
+    const dock=clochesRender!.dock;dock.sync(quaiClochesAsset.model());canvas.dataset.quaiCloches=dock.model()?'blender':quaiClochesAsset.status();canvas.dataset.quaiClochesCount=String(dock.group.children.length);if(dock.model())canvas.dataset.quaiClochesPose=JSON.stringify([...dock.group.position.toArray(),dock.group.rotation.y]);else delete canvas.dataset.quaiClochesPose;
     if(forge&&clochesRender!.fours){clochesRender!.fours.sync(forge.view);canvas.dataset.foursModele=clochesRender!.fours.status();}
     action=undefined;pending=undefined;owner=undefined;preview.visible=false;fireShadow.visible=false;
     const h=v.height(pose.x,pose.z);
@@ -2329,6 +2330,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     animateActors(s,pose,h,dt,v);
     init=true;hasFrame=true;
     canvas.dataset.gesteCloches=v.atSea?'ramer':'marcher';
+    const quayScreen=dock.model()?screenOfPoint(v3(v.site.dock.berth.x,.56,v.site.dock.berth.z+2.1)):null;if(quayScreen)canvas.dataset.quaiClochesScreen=JSON.stringify(quayScreen);else delete canvas.dataset.quaiClochesScreen;
     renderer.render(stage,lens);
   }
   function draw(s:State,dt:number,presentation?:MotionPose){
@@ -2478,7 +2480,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       cableBasketAsset?.dispose();
       vestigesAsset?.dispose();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
-      cleanCloches();disposeTree(stage);
+      cleanCloches();quaiClochesAsset.dispose();disposeTree(stage);
       quayModel?.dispose();
       if(canotModel){
         for(const part of Object.values(canotModel.parts))shared.delete(part.geometry);

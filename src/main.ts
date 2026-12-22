@@ -1,3 +1,4 @@
+import {clochesQuayStatusHint} from './quai-cloches-blender.ts';
 import {atelierAssetBarrier} from './ateliers-display.ts';
 import {constructionAssetBarrier} from './construction-display.ts';
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
@@ -382,7 +383,7 @@ $('retry-lisiere').onclick=()=>scene.retryModels();
 $('retry-construction').onclick=()=>scene.retryModels();
 function modelStatus(){
   const excursion=nomsExcursion(session);
-  if(excursion){$('models-status').textContent=excursion.modeles;$('retry-models').hidden=true;return;}
+  if(excursion){const q=canvas.dataset.quaiCloches??'attente';$('models-status').textContent=excursion.modeles+' — '+(session.seen?'Quai des Cloches':'Quai du mouillage')+' · '+(q==='blender'?'Blender':q==='erreur'?'Indisponible (accostage possible)':'Chargement');$('retry-models').hidden=q!=='erreur';return;}
   const {rivage,hero,axe,bench,casier,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview,voileRefuge,citeOuvrage,halleCite,lisiere,lisiereVisible,aulnaieOuvrages,gouletGestes,constructionBois,murIITemporaire}=canvas.dataset;
   const hasBench=mode==='etabli'||s.buildings.some(b=>b.kind==='etabli');
   const hasCrate=mode==='casier'||s.buildings.some(b=>b.kind==='casier');
@@ -698,7 +699,9 @@ function hud(){
     actionButton.disabled=trip.atSea&&!trip.action;
     actionButton.classList.toggle('primary',(trip.action||learn||!!work?.ready)&&!blocked());
     const localBar=clochesBarHint(session,matchMedia('(pointer:coarse)').matches,trip);
-    bearing(hint,localBar?.text??(work?work.hint:learn?'Calcaire friable · étudie sa trace':'Au sec à terre · le canot reste au quai'),
+    const fieldText=localBar?.text??(work?work.hint:learn?'Calcaire friable · étudie sa trace':'Au sec à terre · le canot reste au quai');
+    const quaiText=s.player.temp>35&&!work&&!learn?clochesQuayStatusHint(trip,canvas.dataset.quaiCloches):null;
+    bearing(hint,quaiText?(trip.atSea?fieldText:'Canot au mouillage')+' · '+quaiText:fieldText,
       (localBar&&!localBar.bearing)||learn||work?null:screenOctant(trip.target.x-trip.player.x,trip.target.z-trip.player.z,azimuth));
     if(surveying&&s.player.temp>35)hint.hidden=true;
     surveyHud();return;

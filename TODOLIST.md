@@ -10,6 +10,7 @@ Base Pages vérifiée à cette qualification : .107 (`0cfb616`). La .108 (`182b8
 - [ ] Reprendre les tranches nouvelles à partir des [contrats de récupération](docs/RECUPERATION-LONGEVITE-22-12.md), avec sauvegarde régulière en branche distincte.
 
 ## Intégré, tests ciblés
+- [ ] Quai Cloches vrai Blender après Halle .112 : 631 natifs/build et loader/pose/garde locale vérifiés, trois E2E à exécuter avant décision de QA/publication. [Contrat](docs/QA-QUAI-CLOCHES-BLENDER-LAB.md).
 - [ ] Halle, toits noyés et jardin : lot .112 indépendant, source/planche Blender, CPU vert, recette navigateur et revue DA en attente, aucun changement de terrain ou carnet. [Preuves](docs/QA-HALLE-BLENDER-LAB.md).
 - [ ] Atelier/Établis I–II, casier et caillebotis Blender : lot isolé futur .111 ; terminer la recette tactile, la revue DA et le cumul avant publication. [Contrat et preuves](docs/QA-ATELIERS-BLENDER-LAB.md).
 - [ ] Mur II et porte Blender : tranche candidate indépendante sur ba24d753, source et planche versionnées, coûts/empreintes et carnets inchangés, vrais parcours et revue DA. Intégrer au cumul suivant, puis recette GitHub et vérification Pages ; pas de claim téléphone physique. [Preuves](experiments/da-construction-integration/VERDICT.md).

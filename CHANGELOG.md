@@ -1,5 +1,9 @@
 # Historique
 
+### Quai des Cloches : vrai Blender après Halle .112 (laboratoire isolé, non déployé)
+
+- Ancien cube de quai qui traversait la coque remplacé par le véritable modèle Blender (planche prospective, 796 triangles), pose maritime exacte, aucun collider/terrain/action/sauvegarde modifié. Délai/retry, aucun faux quai, aide locale près du vrai mouillage. 631/631 moteur et build, trois parcours navigateur prêts mais non exécutés. [Preuves et limites](docs/QA-QUAI-CLOCHES-BLENDER-LAB.md).
+
 ## 0.1.111 · Gestes Goulet et ateliers Blender (candidat non publié)
 
 - Établi I et casier : vrai mesh Blender sans proxy Clay ; Établi II distinct selon le palier global, caillebotis et aperçus issus des mêmes maillages. Aucun changement de recette, stock, empreinte, accès ou carnet. Modèle absent : garde ciblée et réessai ; I Blender provisoire explicitement annoncé pour un II existant. [Contrat et preuves](docs/QA-ATELIERS-BLENDER-LAB.md).
