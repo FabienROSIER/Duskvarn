@@ -1,0 +1,108 @@
+{
+  "base": "182b8f917632fa89ef668330664e4e4032fe444e",
+  "identity": "file + hierarchy titles + scenarios per spec, positions ignored",
+  "before": {
+    "count": 450,
+    "files": 161,
+    "sha256": "c85bf7e2641e76b8eba32401c99aa78dd134c0fc802c005e986aa8eaad3ef747"
+  },
+  "after": {
+    "count": 460,
+    "files": 163,
+    "sha256": "423db01850f86f4792c5f1ab7eb30965319c2bf078e3d12fd045046730c6d8c6"
+  },
+  "missing": [],
+  "duplicates": [],
+  "added": [
+    [
+      "cite-assets-browser.spec.ts",
+      [
+        "cite-assets-browser.spec.ts",
+        "GLB Cité 320×568",
+        "vrai ouvrage fixé, chargement et rendu, carnet historique préservé"
+      ],
+      1
+    ],
+    [
+      "cite-assets-browser.spec.ts",
+      [
+        "cite-assets-browser.spec.ts",
+        "GLB Cité 844×390",
+        "vrai ouvrage fixé, chargement et rendu, carnet historique préservé"
+      ],
+      1
+    ],
+    [
+      "cite-assets-browser.spec.ts",
+      [
+        "cite-assets-browser.spec.ts",
+        "GLB Cité 1280×720",
+        "vrai ouvrage fixé, chargement et rendu, carnet historique préservé"
+      ],
+      1
+    ],
+    [
+      "cite-assets-browser.spec.ts",
+      [
+        "cite-assets-browser.spec.ts",
+        "GLB absent temporairement",
+        "échec lisible, aucun changement de choix, retry et vrai geste"
+      ],
+      1
+    ],
+    [
+      "cite-assets-browser.spec.ts",
+      [
+        "cite-assets-browser.spec.ts",
+        "GLB suspendu sans rejet",
+        "délai borné, nouvelle requête malgré le transport suspendu, réponse tardive sans changer le carnet"
+      ],
+      1
+    ],
+    [
+      "lisiere-blender-browser.spec.ts",
+      [
+        "lisiere-blender-browser.spec.ts",
+        "Lisière Blender 320×480",
+        "collerette native visible, aucune pince avant contact et retour à l’accueil"
+      ],
+      1
+    ],
+    [
+      "lisiere-blender-browser.spec.ts",
+      [
+        "lisiere-blender-browser.spec.ts",
+        "Lisière Blender 844×390",
+        "collerette native visible, aucune pince avant contact et retour à l’accueil"
+      ],
+      1
+    ],
+    [
+      "lisiere-blender-browser.spec.ts",
+      [
+        "lisiere-blender-browser.spec.ts",
+        "transport réel indisponible",
+        "échec du GLB près de la Bête : pause sûre, export/ancien quai, retry et reprise volontaire"
+      ],
+      1
+    ],
+    [
+      "lisiere-blender-browser.spec.ts",
+      [
+        "lisiere-blender-browser.spec.ts",
+        "Pince à l’impact confirmé",
+        "morph Pince seulement au vrai impact, revient à zéro et ne rejoue pas au rechargement"
+      ],
+      1
+    ],
+    [
+      "lisiere-blender-browser.spec.ts",
+      [
+        "lisiere-blender-browser.spec.ts",
+        "Transport Lisière suspendu sans rejet",
+        "délai borné, garde de proximité pendant requête suspendue, retry distinct et réponse tardive sans pince"
+      ],
+      1
+    ]
+  ]
+}

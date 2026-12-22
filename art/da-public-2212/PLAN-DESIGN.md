@@ -1,0 +1,8 @@
+# Direction artistique, tranche publique .108
+Base 182b8f917632fa89ef668330664e4e4032fe444e, aucune modification main.
+
+Choix du parent : Cité d'abord, parce que le caisson qui change réellement le monde est un objet principal de gameplay à la silhouette encore générique. Variante A (bateau/raft) rejetée : ferait croire à un véhicule ; variante B (caisson rectangulaire à trois traverses d'assemblage et flanc étanche) retenue : deux orientations lisibles tout en conservant le gabarit. Anneau rond manufacturé en bronze sali distinct du support brisé rectangulaire, même points d'appuis, aucune interaction nouvelle. Le treuil est une masse d'engrenage/bois à sa base existante. Pas de magie lumineuse ni de nouvelle passerelle. Échelle, visibilité mobile, silhouettes avant micrograin.
+
+Deux familles suivantes : bête de lisière (silhouette basse, bourgeons épineux qui s'ouvrent selon le vrai warning), ouvrages Aulnaie/Veillemer/Aiguilles (planches longues, bois humide, emprise et états du moteur). Les planches prospectives de ces deux familles précèdent toute modélisation ultérieure. Terrain, relief, shader et effets restent natifs : les motifs de sol, cimes animées par le vent et pose dynamique ne sont pas un asset final procédural ; une primitive comme décor ou un acteur de secours l'est.
+
+Première tranche : maillages Blender caisson/anneau/appui/treuil, pivots conformes à l'ancien dessin, atlas peint original, GLB partagé et source éditable contrôlés hors jeu. Pas de modification renderer avant validation de ces assets ; si intégration ultérieure, branche indépendante, sans faux secours et sans collision changée.

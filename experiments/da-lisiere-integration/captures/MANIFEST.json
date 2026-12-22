@@ -1,0 +1,72 @@
+[
+  {
+    "file": "avant-320x480.jpg",
+    "pixels": [
+      320,
+      480
+    ],
+    "original_png_sha256": "83d8c096e6fcd8a73460525911bb59d695e937d1e2770022399351c7dcdbd4d1",
+    "jpeg_sha256": "237076a27e2d9dc8148dc76ddaa12780d62485460a07a2cbe049094b6f2fec9b",
+    "bytes": 64978
+  },
+  {
+    "file": "avant-844x390.jpg",
+    "pixels": [
+      844,
+      390
+    ],
+    "original_png_sha256": "f6d3c5af466e3106b5ea93c0538b7a9b6a061e85389f8fa7292492ebb2bcbd9c",
+    "jpeg_sha256": "98c1d880c9770623b39aa8369d49662e76fdeec5e9563d4d38835fee10949d49",
+    "bytes": 94913
+  },
+  {
+    "file": "apres-320x480.jpg",
+    "pixels": [
+      320,
+      480
+    ],
+    "original_png_sha256": "e16d8e7a6ff5af49a3f82d4b5482c26950d8c98e29909b6ba8bd60975b8233d0",
+    "jpeg_sha256": "c978d1afc116666069d279649a1756151da4a2a1c61aa9e37098246ce207b6d1",
+    "bytes": 65712
+  },
+  {
+    "file": "apres-844x390.jpg",
+    "pixels": [
+      844,
+      390
+    ],
+    "original_png_sha256": "fd13567084d06418b373d499288020c8437a922a82368cdf26cd434679ffe3d1",
+    "jpeg_sha256": "433605c9e9fd4e46040e3ee2803d9c6e78c5d60b9de7792de9ad6b678cc04401",
+    "bytes": 89485
+  },
+  {
+    "file": "panne-320x480.jpg",
+    "pixels": [
+      320,
+      480
+    ],
+    "original_png_sha256": "0db04591b2d34d504cd231f6ee99f7604937963e4051018664ac0e4a06001d77",
+    "jpeg_sha256": "b171fc0b3881b28792c637f23d604453cb5c0d64db930ee0911173fc7f763aa8",
+    "bytes": 59046
+  },
+  {
+    "file": "contact-320x480.jpg",
+    "pixels": [
+      320,
+      480
+    ],
+    "original_png_sha256": "fc1a4f9a7bf9f4e47db5cc7ce3a719840fb4d9c0a1ee1b83564959e1bbf8eb6e",
+    "jpeg_sha256": "4db254739dbd6531e988fe4184186231b5015b0fafae5f4fd7fd0c6b0fdfe7c2",
+    "bytes": 65954
+  },
+  {
+    "file": "pince-confirmation-844x390.jpg",
+    "pixels": [
+      844,
+      390
+    ],
+    "original_png_sha256": "3c6a9c7f9c66fed342c62913dc33aa8acb29bb1d17b7d22b10e3c232e62c021c",
+    "jpeg_sha256": "222bea6dfedd5f4bf8cdf9a17b3727c4adad4f897b9c1d5def14b552d9ed8f0d",
+    "bytes": 87478
+  }
+]

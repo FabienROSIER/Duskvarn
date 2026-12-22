@@ -1,6 +1,6 @@
 # Duskvarn | Liste d’exécution avant publication
 
-Base publique vérifiée : 0.1.106 (`7e1c24de`, 22/12 ; 576 tests moteur, 442 parcours Chromium en production et 58 fichiers publics attestés). La 0.1.105 (`c65e1060`) a précédé ce lot. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
+Base Pages vérifiée à cette qualification : .107 (`0cfb616`). La .108 (`182b8f91`) est fusionnée et en validation de production, publication non encore vérifiée. Les preuves historiques .106 (`7e1c24de`, 576 moteur/442 Chromium/58 fichiers Pages) et .105 (`c65e1060`) restent ci-dessous. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
 ## Publication et reprise cloud
 - [x] Sauvegarder la reconstruction UX .108 et les sept fichiers QA exacts dans les branches autorisées, après tests ciblés.
@@ -9,6 +9,7 @@ Base publique vérifiée : 0.1.106 (`7e1c24de`, 22/12 ; 576 tests moteur, 442 pa
 - [ ] Reprendre les tranches nouvelles à partir des [contrats de récupération](docs/RECUPERATION-LONGEVITE-22-12.md), avec sauvegarde régulière en branche distincte.
 
 ## Intégré, tests ciblés
+- [ ] Bête de lisière Blender : lot séparé testé et revu DA (5 parcours Chromium ciblés, 320×480/844×390, vraie panne modèle, repli et reprise volontaire). Fusion cumulative, recette GitHub et téléphone physique à effectuer. [Preuves](experiments/da-lisiere-integration/VERDICT.md).
 - [ ] Après intégration, vérifier sur téléphone physique le faîte visible du belvédère (deux graines au format tactile Chromium 320×480 dans le lot privé).
 - [ ] Dès intégration, vérifier sur téléphone physique la bifurcation et les deux appuis de la halle ; ne pas ajouter de guidage permanent ni de découverte forcée dans le carnet.
 - [x] Agir jaune quand le geste est faisable, gris si aucun ; aide conservée. Moteur et quatre parcours Chromium isolés.
@@ -113,8 +114,15 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 - [ ] Reprendre Dent/Marais uniquement avec activité locale utile et avantage éprouvé ; séparer les améliorations facultatives de construction du fil rouge.
 - [ ] Valider vraie fin, reprise après elle, évolution du personnage et autre carnet indépendant ; aucun chiffre d’heures sans mesure de parties réelles.
 
-## Candidat privé 0.1.108 · pistes des Cloches
+## 0.1.108 · pistes des Cloches (fusionnée, production en cours)
 
 - [x] Reconstituer les deux retouches Atlas/four en branche séparée sur la base de travail .107 exacte. Tests moteur/statique 7 RED attendus et 1 protection verte, puis 8/8 GREEN ciblés ; 588/588 moteur complet, build, 450 parcours recensés (443 anciens exacts +7), 7/7 Chromium ciblés sans retry. Aucun changement d’action, coût, terrain ou carnet.
-- [ ] Relecture indépendante et recette GitHub complète, base .107 effectivement publiée et contrôle des fichiers publics avant toute publication. Ne pas modifier le candidat 0.1.107 en cours.
+- [ ] Recette de production .108 et contrôle des fichiers publics avant toute publication. Base .107 effectivement publiée ; ne pas modifier la production en cours.
 - [ ] Deux essais neutres .106 : 42 après Cité sans Fours ; 233 au quai forge une paire, la garde et revient Goulet sans pose. Aucune raison démontrée de revenir ni utilité durable des sabots mesurée ; reprendre la recherche d’un vrai projet de construction transféré et utile, pas d’allongement artificiel de trajet.
+
+## Candidat DA 0.1.109 · Cité + Lisière
+- [x] Planches originales avant création, .blend/GLB/atlas et preuves studio ; cinq objets/modèle réel, moteur et choix existants inchangés. Cité 6/6, Lisière 5/5 ciblés, revue DA des captures émulées. Modèles Cité montés avant statut prêt, retry lisible ; garde locale Lisière empêche danger invisible, reprise volontaire.
+- [x] Intégrer les 4 nouvelles recettes Cité et les 4 nouvelles Lisière, plus deux nouveaux témoins transport suspendu, dans la recette globale 460 sans supprimer les 450 parcours historiques ; conserver aussi le témoin natif d'impact Pince et les tests existants renforcés.
+- [x] Relecture indépendante : GO CI ; caveat transport suspendu corrigé Cité/Lisière, 604 natifs, deux vrais parcours cumulatifs hang/retry verts.
+- [ ] CI globale sur artefact unique, publication uniquement après GO et attestation des fichiers réellement déployés sur Pages. Pas de téléphone physique testé.
+- [ ] Autres objets procéduraux de Cité/Goulet/Cloches et provenance incomplète de certaines familles Blender : poursuivre planches originales et modèles par lots, sans promettre jeu entièrement Blender. Voir [inventaire DA](art/da-public-2212/INVENTAIRE-PUBLIC-108.md).

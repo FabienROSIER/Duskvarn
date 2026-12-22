@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as jeu from '../src/world.ts';
 import {auxOuvrages,agir} from './goulet-ouvrages-fixture.ts';
+import {actualCiteModel} from './cite-blender-fixture.ts';
 for(const seed of [42,233])test('Halle '+seed+' : l’anneau est localisé par rapport au vrai treuil, pas une direction GPS',()=>{
  const {s,to,site}=auxOuvrages(seed,'halle'),bag={...s.bag},before=jeu.serialize(s);
  assert.equal(jeu.aideOuvrageGoulet(s)?.hint,'Le treuil délie le caisson, sans matériaux.');
@@ -26,11 +27,11 @@ for(const seed of [42,233])test('Halle '+seed+' : l’anneau est localisé par r
  to({x:41,z:0});assert.equal(jeu.aideOuvrageGoulet(s),null);
 });
 test('Le vrai anneau ouvre une silhouette ronde lisible en portrait, au même socle',async()=>{
- const T=await import('three');const {makeCiteScene}=await import('../src/cite-scene.ts');const {siteCite}=await import('../src/cite.ts');
+ const T=await import('three');const {makeCiteScene}=await import('../src/cite-scene.ts');const {siteCite}=await import('../src/cite.ts');const asset=await actualCiteModel();
  for(const seed of [42,233]){
-  const site=siteCite(seed),r=makeCiteScene(seed),ring=r.root.getObjectByName('CiteAnneau') as T.Mesh;
+  const site=siteCite(seed),r=makeCiteScene(seed);r.useBlender(asset.model);const ring=r.root.getObjectByName('CiteAnneau') as T.Mesh;
   assert.ok(ring);assert.equal(ring.position.x,site.appuis.ponton.x);assert.equal(ring.position.z,9.52*site.sign);
-  const box=new T.Box3().setFromObject(ring);assert.ok(Math.abs(box.min.y-1.645)<.002,'même pied sur socle');
+  const box=new T.Box3().setFromObject(ring);assert.ok(Math.abs(box.min.y-1.315)<.002&&Math.abs(box.max.y-2.705)<.002,'socle et anneau réunis, même contact et sommet');
   const w=320,h=480,aspect=w/h,y=Math.min(28.7,Math.max(20.7,23.9+(1-aspect)*7.4))*.84*.5;
   const cam=new T.OrthographicCamera(-y*aspect,y*aspect,y,-y,.18,176),p=.785,focus=new T.Vector3(site.appuis.ponton.x,1.25+.39,site.appuis.ponton.z);
   cam.position.set(focus.x,focus.y+Math.sin(p)*62,focus.z+Math.cos(p)*62);cam.lookAt(focus);cam.updateMatrixWorld(true);
@@ -40,8 +41,9 @@ test('Le vrai anneau ouvre une silhouette ronde lisible en portrait, au même so
   const screen=(x:number,y:number)=>new T.Vector3(ring.position.x+x,ring.position.y+y,ring.position.z).project(cam);
   const half=.37,left=screen(-half,0),right=screen(half,0),top=screen(0,half),bottom=screen(0,-half);
   assert.ok((right.x-left.x)*w/2>=15);assert.ok((top.y-bottom.y)*h/2>=10.8);
-  assert.ok((ring.geometry.index?.count??ring.geometry.attributes.position!.count)/3<=240);
+  assert.ok((ring.geometry.index?.count??ring.geometry.attributes.position!.count)/3<=428);r.detachBlender();
  }
+ asset.dispose();
 });
 
 for(const seed of [42,233])test('Halle '+seed+' : appui visible mais caisson lié, aide locale sans ouvrir de geste ni altérer le carnet',()=>{
