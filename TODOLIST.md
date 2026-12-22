@@ -1,6 +1,6 @@
 # Duskvarn | Liste d’exécution avant publication
 
-Base Pages vérifiée à cette qualification : .107 (`0cfb616`). La .108 (`182b8f91`) est fusionnée et en validation de production, publication non encore vérifiée. Les preuves historiques .106 (`7e1c24de`, 576 moteur/442 Chromium/58 fichiers Pages) et .105 (`c65e1060`) restent ci-dessous. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
+Dernière base Pages vérifiée : .110 (db25a0ba, run #51176798862, 614 moteur, 471 parcours, 49 garde-fous, 64/64 fichiers exacts et 2/2 smoke publics). Les preuves historiques .106 (`7e1c24de`, 576 moteur/442 Chromium/58 fichiers Pages) et .105 (`c65e1060`) restent ci-dessous. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
 ## Publication et reprise cloud
 - [x] Sauvegarder la reconstruction UX .108 et les sept fichiers QA exacts dans les branches autorisées, après tests ciblés.
@@ -10,6 +10,7 @@ Base Pages vérifiée à cette qualification : .107 (`0cfb616`). La .108 (`182b8
 - [ ] Reprendre les tranches nouvelles à partir des [contrats de récupération](docs/RECUPERATION-LONGEVITE-22-12.md), avec sauvegarde régulière en branche distincte.
 
 ## Intégré, tests ciblés
+- [ ] Atelier/Établis I–II, casier et caillebotis Blender : lot isolé futur .111 ; terminer la recette tactile, la revue DA et le cumul avant publication. [Contrat et preuves](docs/QA-ATELIERS-BLENDER-LAB.md).
 - [ ] Mur II et porte Blender : tranche candidate indépendante sur ba24d753, source et planche versionnées, coûts/empreintes et carnets inchangés, vrais parcours et revue DA. Intégrer au cumul suivant, puis recette GitHub et vérification Pages ; pas de claim téléphone physique. [Preuves](experiments/da-construction-integration/VERDICT.md).
 - [ ] Bête de lisière Blender : lot séparé testé et revu DA (5 parcours Chromium ciblés, 320×480/844×390, vraie panne modèle, repli et reprise volontaire). Fusion cumulative, recette GitHub et téléphone physique à effectuer. [Preuves](experiments/da-lisiere-integration/VERDICT.md).
 - [ ] Après intégration, vérifier sur téléphone physique le faîte visible du belvédère (deux graines au format tactile Chromium 320×480 dans le lot privé).
@@ -134,9 +135,22 @@ Voir [checklist détaillée](docs/RETOURS-FABIEN-22-12.md). Conserver le plaisir
 - [x] Recettes navigateur ciblées 8/8, revue DA GO, preuves de vraie traversée/accostage et stabilité des 460 anciens cas.
 - [ ] Qualification cumulative seulement après .109 réellement publiée ; autres objets non conformes à directive Blender restent explicitement à traiter.
 
-### Candidat cumul .110 · Aulnaie, construction, recette CI
+### .110 publiée · Aulnaie, construction, recette CI
 - [x] Raccord des vrais objets Aulnaie (et repère panne) et Mur II/porte, lots isolés relus DA. Aucun moteur/carnet modifié ; obstacle invisible porte protégé et Mur II temporaire explicitement signalé.
 - [x] Intégration de la politique CI stage2 à l’arbre candidat (première adoption fallback intégral) ; aucune voie courte pour cette PR.
 - [x] Valider le cumul ciblé et revue indépendante ; .109 réellement publique et arbre de base exact contrôlés (run #51158749545, 61/61 fichiers, 2/2 smoke publics).
-- [ ] Lancer PR .110 et recette entière obligatoire (614 moteur, 48 garde-fous CI, 471 parcours recensés), fusion seulement après résultat complet ; vérifier les octets Pages publiés.
+- [x] PR .110 fusionnée sur db25a0ba après correction du routage CI transitoire et recette ; 49 garde-fous Python, 614 moteur, inventaire 471.
+- [x] Vérifier la production .110 et ses octets Pages : 64/64 et 2/2 smoke sur fichiers publics, [détails](CHANGELOG.md).
 - [ ] Continuer les familles Blender restantes, pas de promesse jeu entièrement modélisé ou durée de jeu artificielle.
+
+### DA futur .111 — repères Goulet/Aiguilles
+- [x] Planche/source Blender originale, repères ancrés, tablier réemployé sans faux mesh final, validation CPU.
+- [x] Recette navigateur 42/118/317, 9/9 ciblés ; revue DA leviers/tablier/borne/cordage.
+- [x] Capture manivelle latérale et corde, revue esthétique finale GO, parcours rejoué 1/1.
+- [ ] Stabilité cumulée, publication seulement après base .110 publique et qualification complète.
+
+### Candidat cumul .111 — repères Goulet / ateliers
+- [x] Deux lots DA isolés sur base .110 exacte, sources et preuves conservées, gardes réseau et gestes historiques.
+- [x] Reparentage .111 sur arbre main .110 d423b41c exact : diff artistique original, correction CI préservée, qualification locale.
+- [x] Mesure atomique des notices au test caméra : deux cas déterministes et 3/3 Chromium ciblés sans retry, sans changement du jeu. [Preuve](docs/QA-CAMERA-NOTICE-111.md).
+- [ ] Revue et recette GitHub complète .111 après preuve publique .110, puis vérifier les fichiers Pages .111.

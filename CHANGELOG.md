@@ -1,6 +1,17 @@
 # Historique
 
-## 0.1.110 · Aulnaie, construction et politique CI (candidat non publié)
+## 0.1.111 · Gestes Goulet et ateliers Blender (candidat non publié)
+
+- Établi I et casier : vrai mesh Blender sans proxy Clay ; Établi II distinct selon le palier global, caillebotis et aperçus issus des mêmes maillages. Aucun changement de recette, stock, empreinte, accès ou carnet. Modèle absent : garde ciblée et réessai ; I Blender provisoire explicitement annoncé pour un II existant. [Contrat et preuves](docs/QA-ATELIERS-BLENDER-LAB.md).
+
+- Goulet/Aiguilles : levier auparavant enterré ancré au vrai relief, manivelle active distincte des bornes passives, cordage avant vrai choix et tablier réemployant le vrai modèle Blender Aulnaie. Gestes et carnet natifs conservés, indication locale chargement/défaut et retry. 620 moteur sur lot séparé, 9/9 ciblés + cadrage 1/1 et DA GO ; [preuves](docs/QA-GESTES-GOULET-LAB.md).
+- Cumul initial sur arbre exact candidat .110, puis reparenté sur .110 main fusionnée db25a0ba (arbre d423b41c), désormais publiée et vérifiée. Correction CI de routage préservée intégralement, 49 garde-fous Python. Nouvelle recette .111 exhaustive obligatoire ; pas de PR avant revue du candidat, aucun déploiement direct.
+
+- Recette caméra : supprime la course entre la visibilité d’une notice et la mesure de sa boîte dans Playwright, sans changer le jeu ni retirer d’assertion. 3/3 scénarios ciblés sans retry à 320/640/844 px. [Incident et preuve](docs/QA-CAMERA-NOTICE-111.md).
+
+## 0.1.110 · Aulnaie, construction et politique CI (publiée et vérifiée)
+
+- [Version Pages vérifiée](https://fabienrosier.github.io/Duskvarn/?v=db25a0ba), commit `db25a0ba0e7dffc4c177a5cc6cb626ad7bbde13a`, [recette intégrale #51176798862](https://github.com/FabienROSIER/Duskvarn/actions/runs/51176798862) : 614 moteur, 471 parcours et 49 garde-fous CI. 64/64 fichiers Pages conformes, manifeste SHA-256 `b1417afaced80b38013f5c0e4b7b927e35436ea8447986099164908f5bfdd7e8` ; deux parcours tactiles sur les octets publics, en émulation.
 
 - Mur II : vrai modèle Blender renforcé en X et ligature, dérivé du Mur I original, même pose et appuis natifs ; le Mur I Blender historique reste intact. Porte : vrais jambages et battant à pivot de charnière local, ouverture/fermeture 0/90° synchronisées exactement avec le moteur, sans animation trompeuse. Aperçu porte avec le véritable maillage, coûts, stock, collisions, protection du vent et carnets inchangés. [Preuves et limites](experiments/da-construction-integration/VERDICT.md).
 - Modèle manquant : refus avant toute dépense nouvelle de porte ou renfort ; Mur II ancien peut afficher temporairement le vrai Mur I (empreinte identique), explicitement signalé dans Pause. Pas de porte procédurale : garde ciblée avant une collision invisible, export/retour, réessai volontaire à URL distincte et délai 12 s. Aucun changement de format ni de moteur ; source et recette isolées conservées ; qualification cumulative requise.
@@ -525,3 +536,6 @@
 
 ### Laboratoire DA futur .110 — Aulnaie (non publié)
 - Digue deux positions, claie relevée/couchée et ponton Veillemer remplacés par leurs vrais GLB originaux, ancrages/états natifs et sauvegardes inchangés. Aucun fallback cible final, délai/retry et état local persistant explicites sans changer les gestes. 608 tests natifs, 8 parcours Chromium ciblés verts (dont accostage et traversée), revue DA GO. Reste recette cumulative et future base publiée avant promotion ; voir `docs/QA-AULNAIE-BLENDER-LAB.md`.
+
+### Laboratoire DA futur .111 — gestes Goulet et Aiguilles (non publié)
+- Levier réellement ancré au relief, manivelle distincte des bornes passives, cordage Veillemer visible avant le choix natif, vrai tablier Aiguilles réemployant le modèle Blender d'ouvrage. Pivots, portées, états et carnet historiques conservés. 620 moteur, 9/9 ciblés en émulation et revue DA GO, cadrage latéral manivelle/cordage rejoué vert. [Preuves de laboratoire](docs/QA-GESTES-GOULET-LAB.md).

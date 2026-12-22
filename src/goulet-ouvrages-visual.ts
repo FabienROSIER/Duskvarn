@@ -5,21 +5,12 @@ import {shoalWorldHeight} from './shoal.ts';
 import type {State} from './world.ts';
 import type {AulnaieModel} from './aulnaie-blender.ts';
 type V=[number,number,number];
-const wood=[0x9b7c54,0xb08d5f,0x92734f,0xaa895b,0x9f8052];
-const edge=0x6a543e,seam=0x775e44;
 function meshBuilder(){
  const positions:number[]=[],colors:number[]=[],t=new T.Color();
  function tri(a:V,b:V,c:V,col:number){
   t.setHex(col);for(const v of [a,b,c]){positions.push(...v);colors.push(t.r,t.g,t.b);}
  }
  function quad(a:V,b:V,c:V,d:V,col:number){tri(a,b,c,col);tri(a,c,d,col);}
- // Horizontal or sloping plank. Adjacent top boards share only an edge, not area.
- function board(x0:number,x1:number,z0:number,z1:number,top:(z:number)=>number,col:number,depth=.17){
-  const a:V=[x0,top(z0),z0],b:V=[x0,top(z1),z1],c:V=[x1,top(z1),z1],d:V=[x1,top(z0),z0];
-  const down=([x,y,z]:V):V=>[x,y-depth,z];
-  quad(a,b,c,d,col);quad(d,c,down(c),down(d),edge);quad(b,a,down(a),down(b),edge);
-  quad(a,d,down(d),down(a),edge);quad(c,b,down(b),down(c),edge);
- }
  function post(x:number,z:number,low:number,high:number,sx:number,sz:number,col=0x735b42){
   const a:V=[x-sx/2,high,z-sz/2],b:V=[x-sx/2,high,z+sz/2],c:V=[x+sx/2,high,z+sz/2],d:V=[x+sx/2,high,z-sz/2];
   const down=([x,,z]:V):V=>[x,low,z];
@@ -31,19 +22,7 @@ function meshBuilder(){
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
   const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.98}));mesh.name=name;mesh.receiveShadow=true;return mesh;
  }
- return {board,post,quad,finish};
-}
-/** Deck walking heights remain .93 / 1.25 in the engine. A few centimetres of
- * visible wearing surface above these heights prevent the exact coplanar land
- * plateaus from flickering. A second offset separates the 5cm deck overlap. */
-function transverseDeck(name:string,x0:number,x1:number,z0:number,z1:number,y:number){
- const b=meshBuilder(),n=Math.ceil((x1-x0)/.56);
- for(let i=0;i<n;i++){
-  const a=x0+(x1-x0)*i/n,end=x0+(x1-x0)*(i+1)/n,c=end-(i===n-1?0:.026);
-  b.board(a,c,z0,z1,()=>y,wood[i%wood.length]!);
-  if(c<end)b.board(c,end,z0,z1,()=>y-.004,seam,.166);
- }
- return b.finish(name);
+ return {post,finish};
 }
 const pierTop=(z:number)=>.958-.19*(z-PONTON_AULNAIE.land.z)/(PONTON_AULNAIE.berth.z-PONTON_AULNAIE.land.z);
 /** Local mooring marker on the actual built deck. Same original Blender lantern
@@ -80,7 +59,7 @@ export function makeGouletOuvrages(seed:number){
  function useBlender(model:AulnaieModel){
   if(attached===model)return true;detachBlender();
   const part=(key:keyof AulnaieModel,parent:T.Group)=>{const source=model[key],m=new T.Mesh(source.geometry,source.material);m.name=key;m.receiveShadow=true;parent.add(m);borrowed.push(m);};
-  part('DigueOseraie',oseraie);part('DigueMare',mare);part('ClaieCouchee',claie);part('PontonVeillemer',pier);
+  part('DigueOseraie',oseraie);part('DigueOseraie',aiguilles);part('DigueMare',mare);part('ClaieCouchee',claie);part('PontonVeillemer',pier);
   // Actual posts follow the old bank sample and exact native span. The lower rail
   // is sheared in XY, not tilted through the ground; local Y remains vertical.
   const x0=v.x-v.width/2,x1=v.x+v.width/2,n=Math.ceil(v.width/.61),bottom=(x:number)=>Math.max(.024,shoalWorldHeight(seed,x,v.z))+.035;
@@ -95,7 +74,7 @@ export function makeGouletOuvrages(seed:number){
   for(const m of [posts,high,low]){m.instanceMatrix.needsUpdate=true;m.computeBoundingBox();m.computeBoundingSphere();}
   attached=model;lamp.group.visible=pier.visible;return true;
  }
- const aiguilles=transverseDeck('pont-service-aiguilles',a.x-a.width/2,a.x+a.width/2,a.z-a.depth/2,a.z+a.depth/2,1.275);
+ const aiguilles=anchor('pont-service-aiguilles',a.x,1.275,a.z);
  // The marker is set back 2.17m from the berth and beside the walking centre,
  // outside the actual skiff's length. Its foot is flush with the sloping deck.
  const lampZ=PONTON_AULNAIE.berth.z-2.17;
@@ -108,6 +87,6 @@ export function makeGouletOuvrages(seed:number){
   pier.visible=!!s.veillemerPonton;lamp.group.visible=pier.visible&&!!attached;if(lamp.group.visible)lamp.useBlender(lantern);aiguilles.visible=!!s.aiguillesServiceOpen;
   return {digue:oseraie.visible?'oseraie':mare.visible?'mare':'aucune',veillemer:pier.visible?'ponton':claie.visible?'couchee':'relevee'};
  }
- function dispose(){detachBlender();lamp.dispose();aiguilles.geometry.dispose();aiguilles.material.dispose();group.clear();group.removeFromParent();}
+ function dispose(){detachBlender();lamp.dispose();group.clear();group.removeFromParent();}
  sync({});return {group,sync,dispose,useBlender,detachBlender,modele:()=>attached?'blender':'attente'};
 }

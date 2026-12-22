@@ -1,0 +1,15 @@
+WorkbenchII 1932
+Caillebotis 456
+Info: Saved "Ateliers.blend"
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+21:05:06 | INFO: Starting glTF 2.0 export
+21:05:06 | INFO: Extracting primitive: Etabli — maillage du rivage
+21:05:06 | INFO: Primitives created: 1
+21:05:06 | INFO: Extracting primitive: Caillebotis
+21:05:06 | INFO: Primitives created: 1
+21:05:06 | INFO: Finished glTF 2.0 export in 0.021734237670898438 s
+
+Blender 4.3.2
+Read blend: "/workspace/scratch/ef9dd331e0cf/duskvarn-da-ateliers/art/etabli/Etabli.blend"
+
+Blender quit

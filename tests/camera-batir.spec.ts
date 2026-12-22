@@ -1,5 +1,6 @@
 import {expect,test,type Browser} from '@playwright/test';
 import {newWorld,restore,serialize} from '../src/world.ts';
+import {snapshotCameraOverlays} from './camera-overlay-layout.ts';
 
 const SAVE='duskvarn-v1-1';
 function intersects(a:{x:number;y:number;width:number;height:number},b:typeof a){
@@ -46,8 +47,12 @@ for(const [width,height] of [[640,360],[844,390]]){
             expect(r.width).toBeGreaterThanOrEqual(44);expect(r.height).toBeGreaterThanOrEqual(44);
             expect(intersects(r,(await joystick.boundingBox())!)).toBe(false);
             expect(intersects(r,(await panel.boundingBox())!)).toBe(false);
-            for(const line of await p.locator('.messages > p:not(:empty):visible').all()){
-              expect(intersects(r,(await line.boundingBox())!)).toBe(false);
+            // Capture the arrow and all rendered notices in the same DOM turn.
+            const snapshot=await arrow.evaluate(snapshotCameraOverlays);
+            expect(snapshot.arrow.width).toBeGreaterThanOrEqual(44);
+            expect(snapshot.arrow.height).toBeGreaterThanOrEqual(44);
+            for(const line of snapshot.overlays){
+              expect(intersects(snapshot.arrow,line),`La flèche chevauche #${line.id}`).toBe(false);
             }
           }
           for(const id of ['#camera-in','#camera-out','#map-open'])await expect(p.locator(id)).toBeHidden();

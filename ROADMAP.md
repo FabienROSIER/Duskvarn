@@ -1,6 +1,6 @@
 # Duskvarn | Feuille de route
 
-> Actualisation CI 22/12/2026 : .108 publique et vérifiée (588/450, 58 fichiers exacts). Shadow de promotion réussi sans publication (442/57) ; adaptation au pipeline réel en laboratoire, recette intégrale encore requise. .109 publiée et vérifiée le 22/12/2026 (604/460, 61 fichiers exacts, 2 smoke publics).
+> Actualisation CI 22/12/2026 : .108 publique et vérifiée (588/450, 58 fichiers exacts). Shadow de promotion réussi sans publication (442/57) ; adaptation au pipeline réel en laboratoire, recette intégrale encore requise. .109 publiée et vérifiée le 22/12/2026 (604/460, 61 fichiers exacts, 2 smoke publics). .110 publique et vérifiée (db25a0ba, run #51176798862, 614 moteur, 471 parcours, 49 garde-fous, 64/64 fichiers Pages, 2/2 smoke publics). .111 reparentée sur cet arbre exact ; revue, recette GitHub complète et preuve Pages propres à .111 encore requises.
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
@@ -454,5 +454,10 @@ Cité et Bête de lisière : quatre ouvrages/objets Cité et un animal réelleme
 
 > Tranche future .110 séparée : vrai modèle Blender des trois ouvrages Aulnaie/Veillemer et supports natifs, pas de changement de gameplay. 608 natifs, 8/8 ciblés et revue DA GO (émulations), intégration future après .109 publiée et qualification globale, aucun déploiement direct. Voir `docs/QA-AULNAIE-BLENDER-LAB.md`.
 
-### Candidat .110 · ouvrages et construction + politique CI
+### .110 publiée · ouvrages et construction + politique CI
 Aulnaie/Veillemer : vrai passage/ponton, repère local d’indisponibilité indépendant du geste. Mur II/porte : vrai renfort, vrai battant, aperçu et collision natifs, garde modèle absent avant paiement/obstacle invisible. Planche originale et sources conservées. Nouvelle politique CI en première adoption (fallback exhaustif obligatoire), aucun raccourci de recette. Base .109 non publiée au scellement initial ; qualification et preuve publique préalable nécessaires. Aucun ajout de gameplay/biome ou preuve de durée de partie. Autres objets non conformes à directive Blender restent à traiter.
+
+> Laboratoire futur .111 : repères de gestes Goulet/Aiguilles en vrais modèles Blender, tablier réemployé, états natifs inchangés. [Recette](docs/QA-GESTES-GOULET-LAB.md), aucun déploiement.
+
+### Candidat .111 — repères et ateliers
+Aiguilles : lever visible au vrai relief, tablier et gestes Aulnaie lisibles ; Atelier I/II, casier et caillebotis utilisent leurs vrais modèles et aperçu. Paliers, portées, coûts, stocks et carnets inchangés ; garde locale si obstacle invisible et refus avant dépense. Établi I temporaire pour II existant explicitement indiqué. La base .110 est vérifiée publique. Qualification cumulative et recette complète .111 encore nécessaires, politique CI inchangée. Autres objets non conformes à directive Blender restent à examiner ; aucune nouvelle durée de partie prouvée.
