@@ -84,23 +84,26 @@ export function makeStableMoulinRepository(driver:MoulinAtomicDriver){
     await v.insert(row);return row;
    });
   },
-  async save(id:string,expected:number,raw:string){
-   if(!validId(id)||!validRevision(expected)||expected>=Number.MAX_SAFE_INTEGER)
+  async save(mounted:MoulinRecord,raw:string){
+   const expected=structuredClone(mounted),{id,revision}=expected;
+   if(!validId(id)||!validRevision(revision)||revision>=Number.MAX_SAFE_INTEGER)
     throw Error('Révision de copie invalide.');
    const next=stable(raw);
    const observed=await driver.run(false,v=>v.get(id));
-   if(!observed||observed.id!==id||observed.revision!==expected)throw Error('Carnet changé dans un autre onglet.');
+   // Bind the new bytes to the exact snapshot the caller mounted, not to whichever
+   // valid branch was present when the first async read eventually ran.
+   if(!observed||!sameRecord(expected,observed))throw Error('Carnet changé dans un autre onglet.');
    const old=await readStableCopies(observed);
    if(old.kind!=='stable'||!forward(old.session,next))throw Error('Copies incompatibles : préserve-les avant de reprendre.');
    const unchanged=observed.primary===raw;
    const candidate:SealedMoulinRecord=unchanged?old.sealed:{
-    ...old.sealed,primary:raw,backup:observed.primary,revision:expected+1,
-    primarySeal:await seal(id,observed.origin,expected+1,old.sealed.primarySeal.digest,raw),
+    ...old.sealed,primary:raw,backup:observed.primary,revision:revision+1,
+    primarySeal:await seal(id,observed.origin,revision+1,old.sealed.primarySeal.digest,raw),
     backupSeal:old.sealed.primarySeal
    };
    return driver.run(true,async v=>{
     const current=await v.get(id);
-    if(!current||!sameRecord(observed,current))throw Error('Carnet changé dans un autre onglet.');
+    if(!current||!sameRecord(expected,current))throw Error('Carnet changé dans un autre onglet.');
     if(!unchanged)await v.put(candidate);
     return candidate;
    });
@@ -164,12 +167,12 @@ export function createMoulinIndexedDriver(factory?:IDBFactory):MoulinAtomicDrive
  }};
 }
 /** Queue only snapshots from one mounted ID/revision. Another tab still loses the CAS. */
-export function makeMoulinSaveQueue(initial:MoulinRecord,write:(id:string,n:number,raw:string)=>Promise<MoulinRecord>){
- let row=initial,tail=Promise.resolve();
+export function makeMoulinSaveQueue(initial:MoulinRecord,write:(mounted:MoulinRecord,raw:string)=>Promise<MoulinRecord>){
+ let row=structuredClone(initial),tail=Promise.resolve();
  return {
-  row:()=>row,
+  row:()=>structuredClone(row),
   save(raw:string){
-   const work=tail.then(async()=>{row=await write(row.id,row.revision,raw);return row;});
+   const work=tail.then(async()=>{row=structuredClone(await write(structuredClone(row),raw));return structuredClone(row);});
    tail=work.then(()=>{},()=>{});
    return work;
   }

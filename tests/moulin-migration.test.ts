@@ -93,7 +93,7 @@ test('transaction : origines uniques et révision comparée, aucune réécriture
  if(other.kind!=='stable')return;
  assert.equal(chargeMoulin(other.session,3).ok,true);
  const competing=migration.saveStableMoulin(other.session);
- const writes=await Promise.allSettled([repo.save(row.id,1,raw),repo.save(row.id,1,competing)]);
+ const writes=await Promise.allSettled([repo.save(row,raw),repo.save(row,competing)]);
  assert.equal(writes.filter(w=>w.status==='fulfilled').length,1);
  assert.equal(writes.filter(w=>w.status==='rejected').length,1);
  const result=await repo.get(row.id);assert.ok(result);
@@ -114,10 +114,10 @@ test('transaction avortée : le principal et le secours ressortent exactement in
  if(next.kind!=='stable')return;
  assert.equal(uninstallMoulin(next.session).ok,true);
  db.failCommit();
- await assert.rejects(repo.save('a',1,migration.saveStableMoulin(next.session)));
+ await assert.rejects(repo.save(saved,migration.saveStableMoulin(next.session)));
  assert.deepEqual(await repo.get('a'),saved);
  const forged=JSON.parse(c.raw);forged.requires.push('future.v2');
- await assert.rejects(repo.save('a',1,JSON.stringify(forged)));
+ await assert.rejects(repo.save(saved,JSON.stringify(forged)));
  assert.deepEqual(await repo.get('a'),saved);
 });
 
@@ -125,8 +125,8 @@ test('les sauvegardes simultanées d’un même onglet utilisent le dernier acqu
  const {makeMoulinSaveQueue}=await import('../src/moulin-store.ts');
  const base={id:'a',revision:4,primary:'ancien',backup:'précédent'};
  const calls:number[]=[];let finish:(r:typeof base)=>void=()=>{};
- const queue=makeMoulinSaveQueue(base,async(_id,rev,raw)=>{
-  calls.push(rev);
+ const queue=makeMoulinSaveQueue(base,async(mounted,raw)=>{
+  calls.push(mounted.revision);
   if(raw==='premier')return new Promise(resolve=>{finish=resolve;});
   return {...base,revision:6,primary:raw};
  });
@@ -175,8 +175,8 @@ test('deux trajectoires valides au même Goulet ne forment pas une lignée, mêm
 
  const {atomicMemory,makeStableMoulinRepository}=await import('./moulin-store-fixture.ts');
  const db=atomicMemory(),repo=makeStableMoulinRepository(db);
- await repo.create('m',c.raw,'1');
- const genuine=await repo.save('m',1,primary);
+ const mounted=await repo.create('m',c.raw,'1');
+ const genuine=await repo.save(mounted,primary);
  assert.equal((await readStableCopies(genuine)).kind,'stable');
  for(const edited of [{...genuine,backup},{...genuine,primary:backup},{...genuine,revision:0},
   {...genuine,id:'autre-id'},{...genuine,origin:'2'},{...genuine,backup:genuine.primary},{...genuine,revision:genuine.revision+1}]){
@@ -184,7 +184,7 @@ test('deux trajectoires valides au même Goulet ne forment pas une lignée, mêm
   const disturbed=await repo.get('m');assert.ok(disturbed);
   if(edited.id!=='m'){assert.equal((await readStableCopies(edited)).kind,'preserve');continue;}
   assert.equal((await readStableCopies(disturbed)).kind,'preserve');
-  await assert.rejects(repo.save('m',disturbed.revision,primary));
+  await assert.rejects(repo.save(disturbed,primary));
   assert.deepEqual(await repo.get('m'),disturbed);
  }
 });
@@ -202,7 +202,7 @@ test('la création valide et la rotation de vrais dérivés conservent une preuv
  assert.deepEqual(genesis.primarySeal,genesis.backupSeal);
  assert.equal(genesis.primarySeal.parent,null);assert.equal(genesis.primarySeal.revision,1);
  assert.equal(uninstallMoulin(first.session).ok,true);
- const next=await repo.save(genesis.id,1,migration.saveStableMoulin(first.session));
+ const next=await repo.save(genesis,migration.saveStableMoulin(first.session));
  assert.equal(next.primarySeal.parent,genesis.primarySeal.digest);
  assert.deepEqual(next.backupSeal,genesis.primarySeal);
  assert.equal(next.primarySeal.revision,2);
@@ -237,7 +237,7 @@ test('le CAS relit toute la paire après vérification : une altération interca
   if(write&&race){race=false;await db.run(true,v=>v.put(interleaved));}
   return db.run(write,fn);
  }});
- await assert.rejects(racer.save('m',first.revision,next),/autre onglet/);
+ await assert.rejects(racer.save(first,next),/autre onglet/);
  assert.deepEqual(await repo.get('m'),interleaved);
 });
 
@@ -249,14 +249,36 @@ test('deux sceaux individuellement valides de branches sœurs ne peuvent pas for
  const {atomicMemory,makeStableMoulinRepository}=await import('./moulin-store-fixture.ts');
  const {readStableCopies}=await import('../src/moulin-store.ts');
  const a=makeStableMoulinRepository(atomicMemory()),b=makeStableMoulinRepository(atomicMemory());
- await a.create('m',c.raw,'1');await b.create('m',c.raw,'1');
+ const genesisA=await a.create('m',c.raw,'1'),genesisB=await b.create('m',c.raw,'1');
  assert.equal(uninstallMoulin(left.session).ok,true);
- const sibling=await a.save('m',1,migration.saveStableMoulin(left.session));
+ const sibling=await a.save(genesisA,migration.saveStableMoulin(left.session));
  assert.equal(chargeMoulin(right.session,3).ok,true);assert.equal(setMoulinEnabled(right.session,true).ok,true);
- await b.save('m',1,migration.saveStableMoulin(right.session));
+ const priorB=await b.save(genesisB,migration.saveStableMoulin(right.session));
  stepMoulinSession(right.session,.25,{steer:0,throttle:0});
- const genuine=await b.save('m',2,migration.saveStableMoulin(right.session));
+ const genuine=await b.save(priorB,migration.saveStableMoulin(right.session));
  assert.equal((await readStableCopies(sibling)).kind,'stable');
  assert.equal((await readStableCopies(genuine)).kind,'stable');
  assert.equal((await readStableCopies({...genuine,backup:sibling.primary,backupSeal:sibling.primarySeal})).kind,'preserve');
+});
+
+test('une autre paire scellée apparaît AVANT la première lecture : le checkpoint monté ne doit pas lui être greffé',async()=>{
+ const {s,saw,box}=moulinMigrationFixture(),c=migration.prepareMoulinDerivation(s,saw,box,true);
+ assert.equal(c.ok,true);if(!c.ok)return;
+ const left=migration.inspectStableMoulin(c.raw),right=migration.inspectStableMoulin(c.raw);
+ if(left.kind!=='stable'||right.kind!=='stable')assert.fail('Genèse attendue');
+ const {atomicMemory,makeStableMoulinRepository}=await import('./moulin-store-fixture.ts');
+ const {makeMoulinSaveQueue}=await import('../src/moulin-store.ts');
+ const db=atomicMemory(),a=makeStableMoulinRepository(db),b=makeStableMoulinRepository(atomicMemory());
+ const genesisA=await a.create('m',c.raw,'1'),genesisB=await b.create('m',c.raw,'1');
+ assert.equal(uninstallMoulin(left.session).ok,true);
+ const mounted=await a.save(genesisA,migration.saveStableMoulin(left.session));
+ const queue=makeMoulinSaveQueue(mounted,a.save);
+ assert.equal(chargeMoulin(right.session,3).ok,true);assert.equal(setMoulinEnabled(right.session,true).ok,true);
+ stepMoulinSession(right.session,.25,{steer:0,throttle:0});
+ const replacement=await b.save(genesisB,migration.saveStableMoulin(right.session));
+ stepMoulinSession(left.session,.5,{steer:0,throttle:0});
+ await db.run(true,v=>v.put(replacement));
+ await assert.rejects(queue.save(migration.saveStableMoulin(left.session)),/autre onglet/);
+ assert.deepEqual(await a.get('m'),replacement);
+ assert.deepEqual(queue.row(),mounted);
 });
