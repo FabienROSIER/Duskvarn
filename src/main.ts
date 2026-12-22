@@ -1,5 +1,8 @@
+/// <reference types="vite/client" />
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
 import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
+import {createMoulinActivation,inspectStableMoulin,saveStableMoulin,STABLE_MOULIN_BYTES} from './moulin-migration.ts';
+import {createMoulinIndexedDriver,makeStableMoulinRepository,makeMoulinSaveQueue,readStableCopies,type MoulinRecord} from './moulin-store.ts';
 import {drawMoulinCard,rackRecipeAction} from './lab-moulin-panel.ts';
 import {isMoulinLab,moulinSlot,readMoulinCopy,inspectMoulinInstall} from './lab-moulin-app.ts';
 import {moulinSession,manageMoulinSession,saveMoulinSession,stepMoulinSession,type MoulinSession} from './lab-moulin-relais.ts';
@@ -36,12 +39,21 @@ import {chalkSite,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawCha
 import {constructionGround} from './world.ts';
 import {forgeSites,forgeView,forgeAction,useForge,forgeWarmth,ferrureStock,ferrureWallIds,forgeLearned,ferrureSupports,canPlaceFerrure,placeFerrure,manageClochesSession} from './fours.ts';
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
-const lab=isMoulinLab(new URLSearchParams(location.search));
+const migration=import.meta.env.MODE==='moulin-migration';
+const lab=migration||isMoulinLab(new URLSearchParams(location.search));
 const moulinEntry=$<HTMLAnchorElement>('lab-moulin-entry');
 moulinEntry.href=lab?location.pathname:'?lab=moulin';
 moulinEntry.textContent=lab?'Quitter le laboratoire (carnets ordinaires)':'Ouvrir le laboratoire : Moulin des relais';
 $('lab-moulin-note').hidden=!lab;
-const keyOf=lab?moulinSlot:saveKey;
+if(migration){
+  moulinEntry.hidden=true;
+  $('lab-moulin-note').textContent='Laboratoire non publié · migration Moulin v10. Importe un ancien carnet dans cet espace de test. Le montage crée un dérivé v10 à part ; son original et son secours ne bougent pas.';
+}
+const keyOf=migration?(id:string)=>'duskvarn-lab-migration-v9-'+id:lab?moulinSlot:saveKey;
+const stableRepo=migration?makeStableMoulinRepository(createMoulinIndexedDriver()):null;
+const activation=createMoulinActivation();
+let migrationPending=false,leavingDerived=false,stableQueue:ReturnType<typeof makeMoulinSaveQueue>|null=null;
+let baseline:{canonical:string;raw:string}|null=null;
 const canvas=$<HTMLCanvasElement>('scene');
 const combatImpact=makeCombatImpact($('combat-impact'),canvas);
 const seedBox=$<HTMLInputElement>('seed');
@@ -198,10 +210,13 @@ const motionPose=():MotionPose=>{
 };
 const storageKey=(n=slot)=>keyOf(n);
 let moulin=moulinSession(session);
-const snapshot=()=>lab?saveMoulinSession(moulin):saveClochesSession(session);
+function snapshot(){
+  const raw=stableQueue?saveStableMoulin(moulin):lab&&!migration?saveMoulinSession(moulin):saveClochesSession(session);
+  return migration&&baseline?.canonical===raw?baseline.raw:raw;
+}
 
 function getEntry(id=slot){
-  try{return readCarnet(id,true,lab);}catch{return null;}
+  try{return readCarnet(id,true,lab&&!migration,keyOf);}catch{return null;}
 }
 const getSave=(id=slot)=>getEntry(id)?.state??null;
 let writer=slotWriter(storageKey(),emptySlot());
@@ -212,7 +227,7 @@ function noteConflict(){
     if(menu.hidden)feedback('Ce carnet a changé ailleurs. Ta partie reste ici : ouvre Pause pour la conserver.',false);
   }
 }
-const validSnapshot=(raw:string)=>!!(lab?readMoulinCopy(raw):readClochesSession(raw));
+const validSnapshot=(raw:string)=>!!(lab&&!migration?readMoulinCopy(raw):readClochesSession(raw));
 let rotateSnapshot=validSnapshot;
 function trackSlot(bytes:SlotBytes,canRotate=validSnapshot){
   writer=slotWriter(storageKey(),bytes);rotateSnapshot=canRotate;saveConflict.hidden=true;
@@ -236,28 +251,51 @@ function feedback(why:string,ok=true){
   for(const n of [introNote,pauseNote])if(n){n.hidden=n!==dialog;n.textContent=n===dialog?why:'';n.dataset.tone=ok?'ok':'warn';}
 }
 function save(visible=false){
-  if(!started)return false;
+  if(!started||migrationPending)return false;
+  if(stableQueue){void flushDerived(visible);return true;}
   try {
+    if(migration&&baseline?.canonical===saveClochesSession(session)){
+      if(writer.changed(localStorage)){noteConflict();return false;}
+      if(visible)feedback('Carnet original inchangé.');
+      return true;
+    }
     if(!writer.write(localStorage,snapshot(),rotateSnapshot)){noteConflict();return false;}
     rotateSnapshot=validSnapshot;
     if(visible)feedback('Partie enregistrée dans l’emplacement '+slot+'.');
     return true;
   }catch{if(visible)feedback('Sauvegarde locale impossible. Exporte la partie pour la conserver.',false);return false;}
 }
+async function flushDerived(visible=false){
+  const q=stableQueue;
+  if(!q||migrationPending)return false;
+  try{
+    await q.save(snapshot());
+    if(q===stableQueue){saveConflict.hidden=true;if(visible)feedback('Copie v10 enregistrée.');}
+    return true;
+  }catch{
+    if(q===stableQueue){noteConflict();feedback('Copie v10 non enregistrée. Exporte la partie ouverte avant de quitter.',false);}
+    return false;
+  }
+}
 function canLeaveSlot(){
-  if(save())return true;
+  if(!stableQueue&&save())return true;
   feedback('Ta partie reste ouverte. Exporte-la ou copie-la dans un carnet libre avant de quitter cet emplacement.',false);
   return false;
 }
 function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
 function lockControls(){combatImpact.clear();stopOrbit();stopBuildTap();stopMovement();tick=0;lag=0;previousMotion=undefined;}
 let followingColdHalt=false;
-function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot,qualifiedLab?:MoulinSession|null){
+function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot,qualifiedLab?:MoulinSession|null,derived?:MoulinRecord){
   trackSlot(bytes,canRotate);
   recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
   watching=null;routeExpanded=false;followingColdHalt=false;
   s=w;session=qualified??clochesSession(w);moulin=qualifiedLab??moulinSession(session);lastFerrureKey="";started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
-  document.body.classList.add('in-game');lockControls();hud();save();
+  stableQueue=derived&&stableRepo?makeMoulinSaveQueue(derived,stableRepo.save):null;
+  const sourceRaw=derived?.primary??(!canRotate(bytes.raw??'')?bytes.backup??bytes.raw:bytes.raw)??bytes.backup;
+  baseline=migration&&sourceRaw?{canonical:derived?saveStableMoulin(moulin):saveClochesSession(session),raw:sourceRaw}:null;
+  $('slot-choice').hidden=!!stableQueue;
+  document.body.classList.add('in-game');lockControls();hud();
+  if(!migration||!sourceRaw)save();
 }
 function lisiereBlocked(){
   return started&&lisiereAssetBarrier(s,canvas.dataset.lisiere==='blender',!!session.excursion);
@@ -281,7 +319,7 @@ function guardLisiere(){
   return true;
 }
 function pause(){
-  if(!started||!choices.hidden||!map.hidden)return;
+  if(migrationPending||leavingDerived||!started||!choices.hidden||!map.hidden)return;
   if(!menu.hidden&&guardLisiere())return;
   watching=null;
   closeSurvey();menu.hidden=!menu.hidden;lockControls();
@@ -316,21 +354,82 @@ function showSave(){
   intro.classList.toggle('has-carnets',ids.some(occupied));
   if(best){slot=best;slots.value=best;}
 }
+function beginDerived(row:MoulinRecord){
+  const read=readStableCopies(row);
+  if(read.kind!=='stable')return false;
+  const m=read.session;
+  sounds.unlock();
+  begin(m.cloches.world,emptySlot(),m.cloches,validSnapshot,m,row);
+  return true;
+}
+let derivedMenuEpoch=0;
+async function refreshDerived(){
+  if(!stableRepo)return;
+  const region=$('moulin-derives'),stamp=++derivedMenuEpoch;
+  region.hidden=false;region.textContent='Recherche des copies v10…';
+  let rows:MoulinRecord[];
+  try{rows=await stableRepo.list();}catch{
+    if(stamp===derivedMenuEpoch)region.textContent='Copies v10 indisponibles. Tes originaux restent accessibles séparément.';
+    return;
+  }
+  if(stamp!==derivedMenuEpoch)return;
+  const title=document.createElement('h3');title.textContent='Copies v10 · originaux séparés';region.replaceChildren(title);
+  if(!rows.length){region.append('Aucune copie montée ou importée.');return;}
+  for(const row of rows){
+    const block=document.createElement('section'),label=document.createElement('strong');
+    block.dataset.moulinDerived=row.id;block.append(label);region.append(block);
+    const read=readStableCopies(row);
+    label.textContent=read.kind==='stable'?'Copie moulin v10 · Graine '+read.session.cloches.world.seed+
+      (row.origin?' · original '+row.origin+' conservé séparément':' · import'):'Copies à préserver · format futur ou incohérent';
+    const button=(name:string,act:()=>void)=>{
+      const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=act;block.append(b);return b;
+    };
+    if(read.kind==='stable')button('Reprendre la copie',async()=>{
+      try{
+        const latest=await stableRepo.get(row.id);
+        if(!latest||!beginDerived(latest)){void refreshDerived();return;}
+        $<HTMLDialogElement>('carnets').close();feedback('Copie v10 reprise. Ton original n’est pas chargé.');
+      }catch{feedback('Impossible de reprendre cette copie.',false);}
+    });
+    button('Exporter principal',()=>download(row.primary,'duskvarn-moulin-principal-'+row.id));
+    button('Exporter secours',()=>download(row.backup,'duskvarn-moulin-secours-'+row.id));
+    const erase=button('Supprimer la copie',async()=>{
+      if(!erase.dataset.confirm){erase.dataset.confirm='yes';erase.textContent='Confirmer · supprimer la copie et son secours';return;}
+      try{await stableRepo.remove(row.id,row.revision);void refreshDerived();}
+      catch{feedback('Copie changée, aucune suppression effectuée.',false);void refreshDerived();}
+    });
+  }
+}
+
 async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promise<CarnetImport|null>{
-  if(file.size>(lab?340_000:170_000))return {error:'Sauvegarde trop volumineuse.'};
+  if(file.size>(migration?STABLE_MOULIN_BYTES:lab?340_000:170_000))return {error:'Sauvegarde trop volumineuse.'};
   const source=await file.text().catch(()=>'');
-  if(!stillOpen())return null;
-  const nextLab=lab?readMoulinCopy(source):null;
-  const next=lab?nextLab?.cloches??null:readClochesSession(source);
+  if(!stillOpen()||migrationPending||leavingDerived)return null;
+  if(stableRepo){
+    const inspection=inspectStableMoulin(source);
+    if(inspection.kind==='lab120')return {error:'Prototype LAB120 : rouvre ce fichier dans son laboratoire. Aucune conversion.'};
+    if(inspection.kind==='future')return {error:newerCarnetMessage};
+    if(inspection.kind==='invalid')return {error:'Sauvegarde invalide ; aucun carnet modifié.'};
+    if(inspection.kind==='stable'){
+      if(reprise&&!(stableQueue?await flushDerived():canLeaveSlot()))return null;
+      if(!stillOpen())return null;
+      try{
+        const row=await stableRepo.create(crypto.randomUUID(),source);
+        if(reprise&&stillOpen())beginDerived(row);else void refreshDerived();
+        return {id:'moulin v10'};
+      }catch{return {error:'La copie v10 n’a pas été importée. Vérifie la place et le stockage.'};}
+    }
+  }
+  const nextLab=lab&&!migration?readMoulinCopy(source):null;
+  const next=lab&&!migration?nextLab?.cloches??null:readClochesSession(source);
   if(!next)return {error:futureCarnet(source)?newerCarnetMessage:'Sauvegarde invalide ou incompatible.'};
   const free=ids.find(id=>!occupied(id));
   if(!free)return {error:'Aucun emplacement libre ; aucun carnet n’a été écrasé.'};
-  if(reprise&&!canLeaveSlot())return null;
+  if(reprise&&!(stableQueue?await flushDerived():canLeaveSlot()))return null;
+  if(!stillOpen())return null;
   let raw:string;
   try{
-    raw=nextLab?saveMoulinSession(nextLab):saveClochesSession(next);
-    // Let the same writer confirm both copies are empty. Do not select or
-    // resume this adventure before the imported snapshot really exists.
+    raw=migration?source:nextLab?saveMoulinSession(nextLab):saveClochesSession(next);
     if(!slotWriter(storageKey(free),emptySlot()).write(localStorage,raw,validSnapshot))
       return {error:'Ce carnet a changé. Aucun carnet n’a été écrasé.'};
   }catch{return {error:'Impossible d’enregistrer ce carnet. Vérifie le stockage du navigateur.'};}
@@ -340,7 +439,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
   }else showSave();
   return {id:free};
 }
-const openCarnets=setupCarnets(id=>{
+const nativeCarnets=setupCarnets(id=>{
   const entry=getEntry(id);if(!entry?.state){showSave();return;}
   sounds.unlock();
   slot=slots.value=id;
@@ -349,10 +448,12 @@ const openCarnets=setupCarnets(id=>{
   showSave();
   feedback('Carnet '+id+' supprimé. Tu peux lancer une nouvelle partie.');
   $('start').focus();
-},importCarnet,true,lab);
+},importCarnet,true,lab&&!migration,keyOf);
+function openCarnets(full=false){nativeCarnets(full);void refreshDerived();}
+$('manage-saves').onclick=()=>openCarnets();
 window.addEventListener('storage',e=>{
   if(!intro.hidden){showSave();return;}
-  if(started&&(e.key===null||e.key===storageKey()||e.key===storageKey()+'-backup')){
+  if(started&&!stableQueue&&(e.key===null||e.key===storageKey()||e.key===storageKey()+'-backup')){
     try{if(writer.changed(localStorage))noteConflict();}catch{}
   }
 });
@@ -492,7 +593,7 @@ function action(){
   const tip=firstCarry&&r.ok?counterweightCarryTip(s):undefined;
   outcome(tip?{...r,why:tip}:r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
-function blocked(){return lisiereBlocked()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function blocked(){return migrationPending||lisiereBlocked()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function openMap(trigger?:HTMLButtonElement){
   if(session.excursion&&!session.seen)return;
   if(blocked())return;
@@ -959,8 +1060,15 @@ $('start').addEventListener('click',()=>{
 $('continue').addEventListener('click',()=>{sounds.unlock();const old=getEntry();if(old?.state){begin(old.state,old.bytes,old.session,old.canRotate,old.labSession);feedback('Partie reprise, au moment exact de la sauvegarde.');}else if(old?.future||old?.divergent){showSave();openCarnets();}});
 $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
-$('return-title').addEventListener('click',()=>{
-  if(!started||menu.hidden||!canLeaveSlot())return;
+$('return-title').addEventListener('click',async()=>{
+  if(!started||menu.hidden||migrationPending||leavingDerived)return;
+  if(stableQueue){
+    leavingDerived=true;
+    const ok=await flushDerived();
+    leavingDerived=false;
+    if(!ok||menu.hidden)return;
+  }else if(!canLeaveSlot())return;
+  stableQueue=null;baseline=null;
   started=false;closeSurvey();cancelBuild();lockControls();
   menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game');
   marker.hidden=true;note.hidden=true;pauseNote.hidden=true;introNote.hidden=true;noteTime=0;
@@ -1024,6 +1132,22 @@ function requestMoulinModel(retry=false){
     });
   }
 }
+async function activateDerived(sawId:string,crateId:string){
+  if(!stableRepo||stableQueue||migrationPending||!book.open||category!==3)return;
+  const original=writer,source=session,sourceSlot=slot;
+  try{if(original.changed(localStorage)){noteConflict();return;}}catch{feedback('Carnet original inaccessible.',false);return;}
+  migrationPending=true;book.inert=true;lockControls();
+  $('book-note').textContent='Création de la copie v10. Ton original reste intact.';
+  const made=await activation.run(source,sawId,crateId,moulinModelStatus()==='blender',raw=>{
+    if(original!==writer||source!==session||slot!==sourceSlot||original.changed(localStorage))throw Error('Original changé.');
+    return stableRepo.create(crypto.randomUUID(),raw,sourceSlot);
+  });
+  migrationPending=false;book.inert=false;
+  if(!made.ok){feedback(made.why,false);drawBook();$('book-note').textContent=made.why;return;}
+  book.close();
+  if(beginDerived(made.saved))feedback('Moulin monté dans la copie v10. Carnet original et secours conservés.');
+}
+book.addEventListener('cancel',e=>{if(migrationPending)e.preventDefault();});
 function drawCamp(list:HTMLElement,focus?:CampFocus){
   let nextFocus:HTMLElement|undefined;
   const nearby=s.buildings.filter(b=>legacyBuildingShore(b)===s.region).sort((a,b)=>dist(a,s.player)-dist(b,s.player));
@@ -1120,7 +1244,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     if(lab&&close&&s.region==='shoal'&&b.kind==='scierie'){
       if(inspectMoulinInstall(moulin,b.id).candidates.length)requestMoulinModel();
       drawMoulinCard(card,moulin,b,{
-        model:moulinModelStatus(),
+        model:moulinModelStatus(),stable:!!stableQueue,fork:migration&&!stableQueue?activateDerived:undefined,
         retry:()=>requestMoulinModel(true),
         apply:(op,action)=>{
           const result=op();
@@ -1385,7 +1509,7 @@ $('mute').addEventListener('click',e=>{
 });
 slots.addEventListener('change',()=>{
   const selected=slots.value;
-  if(selected===slot||!['1','2','3'].includes(selected))return;
+  if(migrationPending||stableQueue||selected===slot||!['1','2','3'].includes(selected))return;
   const existing=getEntry(selected);
   if(existing?.state){if(!canLeaveSlot()){slots.value=slot;return;}slot=selected;begin(existing.state,existing.bytes,existing.session,existing.canRotate,existing.labSession);feedback('Emplacement '+slot+' repris.');}
   else if(existing?.future){slots.value=slot;feedback(newerCarnetMessage,false);}
@@ -1394,7 +1518,7 @@ slots.addEventListener('change',()=>{
   else {save();slot=selected;trackSlot(emptySlot());if(save(true))feedback('Copie enregistrée dans l’emplacement '+slot+'.');}
 });
 $('export').addEventListener('click',()=>{
-  if(started)download(snapshot(),(lab?'duskvarn-lab-moulin-':'duskvarn-graine-')+s.seed);
+  if(started)download(snapshot(),(stableQueue?'duskvarn-moulin-v10-':lab?'duskvarn-lab-moulin-':'duskvarn-graine-')+s.seed);
 });
 $<HTMLInputElement>('import').addEventListener('change',async e=>{
   const input=e.currentTarget as HTMLInputElement,f=input.files?.[0];input.value='';
@@ -1408,6 +1532,7 @@ $<HTMLInputElement>('import').addEventListener('change',async e=>{
 
 let closingBookWithEnter=false;
 window.addEventListener('keydown',e=>{
+  if(migrationPending||leavingDerived){e.preventDefault();return;}
   const k=e.key.toLowerCase();
   if(k==='enter'){
     // La fermeture rend le focus au terrain : le même appui ne l'active pas en se répétant.
@@ -1450,7 +1575,7 @@ window.addEventListener('keyup',e=>{
   keys.delete(k);
 });
 window.addEventListener('blur',()=>{stopOrbit();stopBuildTap();stopMovement();});
-window.addEventListener('pagehide',()=>save());
+window.addEventListener('pagehide',()=>{if(!stableQueue)save();});
 document.addEventListener('visibilitychange',()=>{watching=null;lockControls();if(document.hidden)save();});
 
 setOutline();

@@ -1,28 +1,14 @@
 import {test} from 'node:test';
 import {strict as assert} from 'node:assert';
-import {premierAccostage} from './defile-fixture.ts';
-import {canPlace,dist,place,stock,type P} from '../src/world.ts';
-import {clochesSession,readClochesSession,saveClochesSession} from '../src/cloches-session.ts';
-import {moulinLinkClear,readMoulinSession,saveMoulinSession,uninstallMoulin} from '../src/lab-moulin-relais.ts';
+import {stock} from '../src/world.ts';
+import {readClochesSession,saveClochesSession} from '../src/cloches-session.ts';
+import {readMoulinSession,saveMoulinSession,uninstallMoulin} from '../src/lab-moulin-relais.ts';
+import {moulinMigrationFixture} from './moulin-migration-fixture.ts';
 import * as migration from '../src/moulin-migration.ts';
 
-function fixture(){
- const w=premierAccostage(42);w.t=1120;w.bag={bois:40,pierre:35,fibre:26,baies:0};
- w.axe=true;w.atelier={...stock(w),planche:12,corde:9,cape:true};
- const o={...w.player},grid:P[]=[];
- for(let dx=-3.3;dx<=3.3;dx+=.3)for(let dz=-3.3;dz<=3.3;dz+=.3)if(Math.hypot(dx,dz)<=3.3)grid.push({x:o.x+dx,z:o.z+dz});
- const build=(kind:Parameters<typeof place>[1],point:P)=>{
-  assert.equal(place(w,kind,point,0).ok,true);return w.buildings.at(-1)!;
- };
- const saw=build('scierie',{x:o.x-.1,z:o.z-.9});
- const box=build('casier',grid.find(p=>dist(p,saw)<=3.5&&moulinLinkClear(w,saw,p)&&canPlace(w,'casier',p,0).ok)!);
- build('etabli',{x:o.x,z:o.z-3.3});
- const s=clochesSession(w);s.seen=true;s.arpentage={traits:[]};s.ferrage={latteTaken:true,rawLeft:3,work:null,kits:0,shelterInstalled:false,hearthLit:false,walls:[]};
- return {s,saw:saw.id,box:box.id};
-}
 
 test('inspection et refus ne convertissent ni ne paient le carnet historique',()=>{
- const {s,saw,box}=fixture(),before=saveClochesSession(s);
+ const {s,saw,box}=moulinMigrationFixture(),before=saveClochesSession(s);
  assert.equal(JSON.parse(before).version,9);
  assert.deepEqual(migration.inspectStableMoulin(before),{kind:'legacy'});
  assert.equal(migration.prepareMoulinDerivation(s,saw,box,false).ok,false);
@@ -31,7 +17,7 @@ test('inspection et refus ne convertissent ni ne paient le carnet historique',()
 });
 
 test('la copie payée est v10 distincte de LAB120 ; le démontage ne rétrograde pas',()=>{
- const {s,saw,box}=fixture(),before=saveClochesSession(s);
+ const {s,saw,box}=moulinMigrationFixture(),before=saveClochesSession(s);
  const candidate=migration.prepareMoulinDerivation(s,saw,box,true);
  assert.equal(candidate.ok,true);
  if(!candidate.ok)return;
@@ -58,7 +44,7 @@ test('la copie payée est v10 distincte de LAB120 ; le démontage ne rétrograde
 });
 
 test('un futur v10 n’est jamais confondu avec une corruption ni un ancien carnet',()=>{
- const {s,saw,box}=fixture(),candidate=migration.prepareMoulinDerivation(s,saw,box,true);
+ const {s,saw,box}=moulinMigrationFixture(),candidate=migration.prepareMoulinDerivation(s,saw,box,true);
  assert.equal(candidate.ok,true);
  if(!candidate.ok)return;
  for(const [edit,kind] of [
@@ -73,7 +59,7 @@ test('un futur v10 n’est jamais confondu avec une corruption ni un ancien carn
 });
 
 test('l’activation attend le commit durable ; échec et double validation ne débitent jamais l’original',async()=>{
- const {s,saw,box}=fixture(),before=saveClochesSession(s);
+ const {s,saw,box}=moulinMigrationFixture(),before=saveClochesSession(s);
  const activation=migration.createMoulinActivation();
  let attempts=0,fail:(reason:Error)=>void=()=>{};
  const pending=activation.run(s,saw,box,true,async raw=>{
@@ -90,7 +76,7 @@ test('l’activation attend le commit durable ; échec et double validation ne d
 });
 
 test('transaction : origines uniques et révision comparée, aucune réécriture après conflit',async()=>{
- const {s,saw,box}=fixture(),c=migration.prepareMoulinDerivation(s,saw,box,true);
+ const {s,saw,box}=moulinMigrationFixture(),c=migration.prepareMoulinDerivation(s,saw,box,true);
  assert.equal(c.ok,true);if(!c.ok)return;
  const {atomicMemory,makeStableMoulinRepository}=await import('./moulin-store-fixture.ts');
  const db=atomicMemory(),repo=makeStableMoulinRepository(db);
@@ -109,7 +95,7 @@ test('transaction : origines uniques et révision comparée, aucune réécriture
 });
 
 test('transaction avortée : le principal et le secours ressortent exactement intacts',async()=>{
- const {s,saw,box}=fixture(),c=migration.prepareMoulinDerivation(s,saw,box,true);
+ const {s,saw,box}=moulinMigrationFixture(),c=migration.prepareMoulinDerivation(s,saw,box,true);
  assert.equal(c.ok,true);if(!c.ok)return;
  const {atomicMemory,makeStableMoulinRepository}=await import('./moulin-store-fixture.ts');
  const db=atomicMemory(),repo=makeStableMoulinRepository(db);
@@ -142,4 +128,27 @@ test('les sauvegardes simultanées d’un même onglet utilisent le dernier acqu
  finish({...base,revision:5,primary:'premier'});
  await Promise.all([a,b]);
  assert.deepEqual(calls,[4,5]);assert.equal(queue.row().primary,'second');
+});
+
+test('lecteur et sélecteur historiques : une copie v10 principale ou secours interdit toute reprise ancienne',async()=>{
+ const {s,saw,box}=moulinMigrationFixture(),old=saveClochesSession(s),c=migration.prepareMoulinDerivation(s,saw,box,true);
+ assert.equal(c.ok,true);if(!c.ok)return;
+ const {readCarnet,saveKey}=await import('../src/carnets-accueil.ts');
+ const key=saveKey('1'),neighbor=saveKey('2'),data=new Map<string,string>([[neighbor,old]]);
+ const prior=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:(k:string)=>data.get(k)??null}});
+ try{
+  for(const [primary,backup] of [[c.raw,old],[old,c.raw],[c.raw,c.raw]]){
+   data.set(key,primary);data.set(key+'-backup',backup);
+   const historical=readCarnet('1',true);
+   assert.equal(historical.future,true);assert.equal(historical.state,null);
+   assert.equal(historical.canRotate(primary),false);
+   assert.deepEqual(historical.bytes,{raw:primary,backup});
+   assert.equal(data.get(neighbor),old);
+  }
+  for(const [primary,backup] of [[c.raw,old],[old,c.raw]]){
+   const {readStableCopies}=await import('../src/moulin-store.ts');
+   assert.equal(readStableCopies({id:'m',revision:1,primary,backup}).kind,'preserve');
+  }
+ }finally{if(prior)Object.defineProperty(globalThis,'localStorage',prior);else Reflect.deleteProperty(globalThis,'localStorage');}
 });

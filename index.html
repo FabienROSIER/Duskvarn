@@ -300,6 +300,7 @@
     <p id="carnet-message" role="status"></p>
     <label class="file-button carnet-import" for="carnet-import">Importer un carnet<input id="carnet-import" type="file" accept=".json,application/json"></label>
     <div id="carnet-list"></div>
+    <section id="moulin-derives" aria-label="Copies équipées d’un moulin" hidden></section>
     <button id="close-carnets" type="button">Fermer</button>
   </dialog>
   <dialog id="finale-dialog" class="paper" aria-labelledby="finale-title" aria-describedby="finale-detail">
@@ -347,7 +348,7 @@
       <button id="retry-lisiere" type="button" hidden>Réessayer le modèle 3D</button>
       <p id="save-conflict" class="modal-feedback" data-tone="warn" role="status" hidden>Ce carnet a changé dans un autre onglet. Pour garder cette partie, exporte-la ou choisis un carnet libre. Pour reprendre la copie enregistrée, recharge la page.</p>
       <div class="pause-grid">
-        <div><label class="form-label" for="slots">Emplacement de sauvegarde</label><select id="slots"><option value="1">Carnet 1</option><option value="2">Carnet 2</option><option value="3">Carnet 3</option></select></div>
+        <div id="slot-choice"><label class="form-label" for="slots">Emplacement de sauvegarde</label><select id="slots"><option value="1">Carnet 1</option><option value="2">Carnet 2</option><option value="3">Carnet 3</option></select></div>
         <button id="save" type="button">Sauvegarder</button>
         <button id="return-title" type="button">Retour à l’accueil</button>
         <button id="export" type="button">Exporter le carnet</button>

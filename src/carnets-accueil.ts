@@ -7,8 +7,8 @@ export const ids=['1','2','3'];
 export const saveKey=(id:string)=>'duskvarn-v1-'+id;
 export type CarnetConflictCandidate={source:'primary'|'backup';raw:string;label:string;capabilities:('forge'|'craie')[]};
 export const newerCarnetMessage='Rouvre ce carnet avec une version plus récente du jeu.';
-export function readCarnet(id:string,withCloches=false,lab=false){
-  const bytes=slotBytes(localStorage,lab?moulinSlot(id):saveKey(id));
+export function readCarnet(id:string,withCloches=false,lab=false,keyOf=lab?moulinSlot:saveKey){
+  const bytes=slotBytes(localStorage,keyOf(id));
   const {raw,backup}=bytes;
   const labPrimary=lab&&raw?readMoulinCopy(raw):null,labBackup=lab&&backup?readMoulinCopy(backup):null;
   const qualified=(value:string|null)=>withCloches&&value?readClochesSession(value):null;
@@ -56,7 +56,7 @@ export function download(raw:string,name:string){
 export type CarnetImport={id:string}|{error:string};
 export function setupCarnets(
   resume:(id:string,s:State)=>void,removed:(id:string)=>void,
-  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,lab=false
+  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,lab=false,keyOf=lab?moulinSlot:saveKey
 ){
   const dialog=document.querySelector<HTMLDialogElement>('#carnets')!;
   const list=document.getElementById('carnet-list')!;
@@ -64,7 +64,6 @@ export function setupCarnets(
   const manage=document.getElementById('manage-saves')!;
   const input=document.querySelector<HTMLInputElement>('#carnet-import')!;
   const fileButton=input.closest('label')!;
-  const keyOf=lab?moulinSlot:saveKey;
   let importAttempt=0;
   function button(label:string,action:()=>void){
     const b=document.createElement('button');
@@ -75,7 +74,7 @@ export function setupCarnets(
   }
   function render(text:string,full=false){
     list.replaceChildren();
-    const entries=ids.map(id=>({id,...readCarnet(id,withCloches,lab)}));
+    const entries=ids.map(id=>({id,...readCarnet(id,withCloches,lab,keyOf)}));
     const hasFree=entries.some(e=>e.bytes.raw===null&&e.bytes.backup===null);
     message.textContent=full&&entries.some(e=>e.divergent)?'Aucun carnet libre. Exporte les versions à préserver ; aucun carnet divergent ne sera écrasé.':
       full&&entries.some(e=>e.future)?'Aucun carnet libre. Les carnets plus récents restent intacts.':text;
@@ -135,7 +134,7 @@ export function setupCarnets(
       const actions=document.createElement('div');
       row.append(actions);
       if(state)actions.append(button('Reprendre',()=>{
-        const latest=readCarnet(id,withCloches,lab).state;
+        const latest=readCarnet(id,withCloches,lab,keyOf).state;
         if(!latest){render('Ce carnet a changé.');return;}
         dialog.close();
         resume(id,latest);
@@ -149,7 +148,7 @@ export function setupCarnets(
         const cancel=button('Annuler',()=>{render('Aucun carnet supprimé.');list.querySelector('button')?.focus();});
         const confirm=button('Confirmer la suppression',()=>{
           try{
-            const current=readCarnet(id,withCloches,lab).bytes;
+            const current=readCarnet(id,withCloches,lab,keyOf).bytes;
             if(current.raw!==raw||current.backup!==backup){
               render('Le carnet a changé. Vérifie son contenu avant de le supprimer.');
               return;

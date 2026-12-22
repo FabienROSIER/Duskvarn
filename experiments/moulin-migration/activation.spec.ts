@@ -1,0 +1,102 @@
+import {expect,test,type Page} from '@playwright/test';
+import {moulinMigrationFixture} from '../../tests/moulin-migration-fixture.ts';
+import {waitInPlace} from '../../tests/stationary-clock.ts';
+import {saveClochesSession} from '../../src/cloches-session.ts';
+import {MOULIN_MIGRATION_DB,type MoulinRecord} from '../../src/moulin-store.ts';
+
+const LAB='duskvarn-lab-migration-v9-1',ORDINARY='duskvarn-v1-1';
+const initial=moulinMigrationFixture().s,legacy=saveClochesSession(initial),orig=[legacy+'\n','\n'+legacy];
+async function seed(p:Page,bytesOnLoad=true){
+ const now=new Date('2026-12-22T13:00:00Z');await p.clock.install({time:now});await p.clock.pauseAt(new Date(now.getTime()+1000));
+ await p.addInitScript(({key,normal,orig,legacy,load})=>{
+  if(load&&localStorage.getItem(key)===null){localStorage.setItem(key,orig[0]);localStorage.setItem(key+'-backup',orig[1]);}
+  if(localStorage.getItem(normal)===null){localStorage.setItem(normal,legacy);localStorage.setItem(normal+'-backup',legacy+'\n');}
+ },{key:LAB,normal:ORDINARY,orig,legacy,load:bytesOnLoad});
+}
+const oldBytes=(p:Page)=>p.evaluate(({key,normal})=>[key,key+'-backup',normal,normal+'-backup'].map(k=>localStorage.getItem(k)),{key:LAB,normal:ORDINARY});
+const rows=(p:Page)=>p.evaluate(dbName=>new Promise<MoulinRecord[]>((resolve,reject)=>{
+ const q=indexedDB.open(dbName);
+ q.onerror=()=>reject(q.error);
+ q.onsuccess=()=>{
+  const db=q.result,r=db.transaction('carnets').objectStore('carnets').getAll();
+  r.onerror=()=>{db.close();reject(r.error);};r.onsuccess=()=>{db.close();resolve(r.result);};
+ };
+}),MOULIN_MIGRATION_DB);
+async function hit(p:Page,sel:string){
+ const l=p.locator(sel);await expect(l).toBeEnabled();await l.scrollIntoViewIfNeeded();
+ const b=(await l.boundingBox())!,x=b.x+b.width/2,y=b.y+b.height/2;
+ expect(await l.evaluate((el,{x,y})=>el.contains(document.elementFromPoint(x,y)),{x,y}),sel).toBe(true);
+ await p.touchscreen.tap(x,y);await waitInPlace(p,165);
+}
+async function camp(p:Page){
+ await hit(p,'#craft');await hit(p,'#workshop nav button:text-is("Camp")');
+}
+async function openMenu(p:Page){
+ await hit(p,'#manage-saves');await expect(p.locator('#moulin-derives')).toContainText('Copies v10');
+}
+async function prepare(p:Page){
+ await p.goto('/');await expect(p.locator('#lab-moulin-note')).toContainText('migration Moulin v10');
+ await openMenu(p);await expect(p.locator('#moulin-derives')).toContainText('Aucune copie montée ou importée');
+ await hit(p,'#close-carnets');await hit(p,'#continue');await camp(p);
+ await hit(p,'[data-moulin=install]');await expect(p.locator('#moulin-confirm-info')).toContainText('reste');
+}
+test('320 tactile : import ancien exact, activation payée, deux copies v10, reprise et démontage',async({browser},info)=>{
+ const ctx=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});try{
+ const p=await ctx.newPage();await seed(p,false);await p.goto('/');await openMenu(p);
+ await p.locator('#carnet-import').setInputFiles({name:'original-v9.json',mimeType:'application/json',buffer:Buffer.from(orig[0])});
+ await expect(p.locator('#carnet-message')).toContainText('Partie importée');
+ await expect.poll(()=>oldBytes(p)).toEqual([orig[0],null,legacy,legacy+'\n']);
+ await hit(p,'#close-carnets');await hit(p,'#continue');await camp(p);
+ await hit(p,'[data-moulin=install]');await expect(p.locator('#moulin-confirm-info')).toContainText('restent intacts');
+ expect(await rows(p)).toHaveLength(0);
+ await hit(p,'[data-moulin=install]');
+ await expect(p.locator('#workshop')).toBeHidden();
+ await expect(p.locator('#scene')).toHaveAttribute('data-moulin-modele','blender');
+ const derived=(await rows(p))[0];
+ expect(JSON.parse(derived.primary)).toMatchObject({version:10,requires:['moulin-relais.v1'],prior:{version:9}});
+ expect(derived.primary).toBe(derived.backup);expect(derived.revision).toBe(1);
+ expect(JSON.parse(derived.primary).prior.bag.bois).toBe(initial.world.bag.bois-2);
+ expect(await oldBytes(p)).toEqual([orig[0],null,legacy,legacy+'\n']);
+ await hit(p,'#pause');await expect(p.locator('#slot-choice')).toBeHidden();
+ await hit(p,'#return-title');await expect(p.locator('#intro')).toBeVisible();
+ await openMenu(p);await p.screenshot({path:info.outputPath('original-et-copie-v10.png')});
+ await hit(p,'#moulin-derives button:text-is("Reprendre la copie")');
+ await camp(p);await hit(p,'[data-moulin=uninstall]');
+ await expect.poll(async()=>JSON.parse((await rows(p))[0].primary)).toMatchObject({version:10,moulin:null});
+ expect(JSON.parse((await rows(p))[0].primary).prior.bag.bois).toBe(initial.world.bag.bois);
+ expect(await oldBytes(p)).toEqual([orig[0],null,legacy,legacy+'\n']);
+ }finally{await ctx.close();}
+});
+
+test('844 tactile : abort IDB réel et onglet obsolète n’effacent ni secours ni original',async({browser})=>{
+ const ctx=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'});try{
+ const p=await ctx.newPage();await seed(p);
+ await p.addInitScript(dbName=>{
+  const original=IDBDatabase.prototype.transaction,w=window as Window&{failNextMoulinCommit?:boolean};
+  IDBDatabase.prototype.transaction=function(...args:Parameters<IDBDatabase['transaction']>){
+   const tx=original.apply(this,args);
+   if(this.name===dbName&&args[1]==='readwrite'&&w.failNextMoulinCommit){
+    w.failNextMoulinCommit=false;queueMicrotask(()=>{try{tx.abort();}catch{}});
+   }
+   return tx;
+  };
+ },MOULIN_MIGRATION_DB);
+ await prepare(p);
+ await p.evaluate(()=>{(window as Window&{failNextMoulinCommit?:boolean}).failNextMoulinCommit=true;});
+ await hit(p,'[data-moulin=install]');
+ await expect(p.locator('#book-note')).toContainText('Copie non enregistrée');
+ expect(await rows(p)).toHaveLength(0);
+ expect(await oldBytes(p)).toEqual([...orig,legacy,legacy+'\n']);
+ await hit(p,'[data-moulin=install]');await hit(p,'[data-moulin=install]');
+ await expect(p.locator('#workshop')).toBeHidden();
+ const other=await ctx.newPage();await seed(other);await other.goto('/');await openMenu(other);
+ await hit(other,'#moulin-derives button:text-is("Reprendre la copie")');
+ await camp(p);await hit(p,'[data-moulin=uninstall]');
+ await expect.poll(async()=>JSON.parse((await rows(p))[0].primary).moulin).toBeNull();
+ const saved=(await rows(p))[0];
+ await hit(other,'#pause');await hit(other,'#save');
+ await expect(other.locator('#save-conflict')).toBeVisible();
+ expect((await rows(p))[0]).toEqual(saved);
+ expect(await oldBytes(p)).toEqual([...orig,legacy,legacy+'\n']);
+ }finally{await ctx.close();}
+});

@@ -130,3 +130,8 @@
 #recipes .moulin-card :is(button,select), #recipes [data-moulin-recipe] {min-height:44px}
 .moulin-card select {max-width:100%;font:inherit}
 #lab-moulin-entry {display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline}
+
+#moulin-derives {margin-top:1rem}
+#moulin-derives section {display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0;padding:.6rem;border:1px solid var(--hairline)}
+#moulin-derives section strong {width:100%}
+#moulin-derives button {min-height:44px}
