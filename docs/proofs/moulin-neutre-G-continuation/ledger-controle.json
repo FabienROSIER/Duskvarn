@@ -1,0 +1,645 @@
+{
+  "input": {
+    "sha": "ace9bc10cd1ce60092277e77100fe55a274e01988dea16bf666e0a2212059108",
+    "status": "stable",
+    "seed": 42,
+    "t": 1348.63666666593,
+    "died": 0,
+    "player": {
+      "x": 50.14917362647812,
+      "z": 13.946856092719269,
+      "a": -0.06053201978210714,
+      "hp": 95.00000000000342,
+      "stamina": 100,
+      "temp": 100
+    },
+    "bag": {
+      "bois": 0,
+      "pierre": 0,
+      "fibre": 4,
+      "baies": 1
+    },
+    "atelier": {
+      "corde": 1,
+      "planche": 0,
+      "pic": false,
+      "cape": true,
+      "lame": false
+    },
+    "buildings": [
+      {
+        "id": "pose-1",
+        "kind": "feu",
+        "x": -9.207952441368253,
+        "z": 12.868002121336758,
+        "a": 0
+      },
+      {
+        "id": "pose-2",
+        "kind": "scierie",
+        "x": 133.891,
+        "z": -2.335555475912988,
+        "a": 0,
+        "improved": true
+      },
+      {
+        "id": "pose-3",
+        "kind": "casier",
+        "x": 133.09099999999998,
+        "z": 0.9644445240870114,
+        "a": 0
+      },
+      {
+        "id": "pose-4",
+        "kind": "etabli",
+        "x": 133.99099999999999,
+        "z": -4.735555475912988,
+        "a": 0
+      },
+      {
+        "id": "pose-5",
+        "kind": "feu",
+        "x": 50,
+        "z": 17,
+        "a": 0
+      }
+    ],
+    "moulin": {
+      "status": "source-vide",
+      "source": 0,
+      "rack": 6,
+      "completed": 2,
+      "issued": 0,
+      "debited": 6,
+      "dose": 0,
+      "energy": 45,
+      "duration": 22.5,
+      "enabled": true,
+      "wind": {
+        "rotorY": 3.185421595026037,
+        "terrainClear": 1,
+        "clearFraction": 1,
+        "screen": false,
+        "wind": 0.41,
+        "power": 1
+      }
+    },
+    "cargo": "absent",
+    "choice": null,
+    "region": "home",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "home"
+    },
+    "passage": "chenal"
+  },
+  "final": {
+    "sha": "131e8022d16d8ca2a104d0bad5b36b8a35f307b3fc171e91521fbb0fdd030c69",
+    "status": "stable",
+    "seed": 42,
+    "t": 1637.6866666656672,
+    "died": 1,
+    "player": {
+      "x": 133.99099999999999,
+      "z": -1.435555475912988,
+      "a": 1.5707963267948968,
+      "hp": 85,
+      "stamina": 100,
+      "temp": 37.819999999999084
+    },
+    "bag": {
+      "bois": 2,
+      "pierre": 0,
+      "fibre": 5,
+      "baies": 1
+    },
+    "atelier": {
+      "corde": 1,
+      "planche": 6,
+      "pic": false,
+      "cape": true,
+      "lame": false
+    },
+    "buildings": [
+      {
+        "id": "pose-1",
+        "kind": "feu",
+        "x": -9.207952441368253,
+        "z": 12.868002121336758,
+        "a": 0
+      },
+      {
+        "id": "pose-2",
+        "kind": "scierie",
+        "x": 133.891,
+        "z": -2.335555475912988,
+        "a": 0,
+        "improved": true
+      },
+      {
+        "id": "pose-3",
+        "kind": "casier",
+        "x": 133.09099999999998,
+        "z": 0.9644445240870114,
+        "a": 0
+      },
+      {
+        "id": "pose-4",
+        "kind": "etabli",
+        "x": 133.99099999999999,
+        "z": -4.735555475912988,
+        "a": 0
+      },
+      {
+        "id": "pose-5",
+        "kind": "feu",
+        "x": 50,
+        "z": 17,
+        "a": 0
+      },
+      {
+        "id": "pose-6",
+        "kind": "feu",
+        "x": 137,
+        "z": -1,
+        "a": 0
+      }
+    ],
+    "moulin": {
+      "status": "source-vide",
+      "source": 0,
+      "rack": 0,
+      "completed": 2,
+      "issued": 6,
+      "debited": 6,
+      "dose": 0,
+      "energy": 45,
+      "duration": 22.5,
+      "enabled": true,
+      "wind": {
+        "rotorY": 3.185421595026037,
+        "terrainClear": 1,
+        "clearFraction": 1,
+        "screen": false,
+        "wind": 0.78,
+        "power": 1
+      }
+    },
+    "cargo": "pris",
+    "choice": "treuil",
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "passage": "large"
+  },
+  "rows": {
+    "evaluator-only-imported-before-resume.json": {
+      "legacy": {
+        "duskvarn-lab-migration-v9-1": null,
+        "duskvarn-lab-migration-v9-1-backup": null
+      },
+      "id": "17cc145e-36da-4e3c-8139-3197e2e0acd3",
+      "origin": null,
+      "revision": 1,
+      "verified": "stable",
+      "primary": {
+        "sha": "ace9bc10cd1ce60092277e77100fe55a274e01988dea16bf666e0a2212059108",
+        "status": "stable",
+        "seed": 42,
+        "t": 1348.63666666593,
+        "died": 0,
+        "player": {
+          "x": 50.14917362647812,
+          "z": 13.946856092719269,
+          "a": -0.06053201978210714,
+          "hp": 95.00000000000342,
+          "stamina": 100,
+          "temp": 100
+        },
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 4,
+          "baies": 1
+        },
+        "atelier": {
+          "corde": 1,
+          "planche": 0,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "buildings": [
+          {
+            "id": "pose-1",
+            "kind": "feu",
+            "x": -9.207952441368253,
+            "z": 12.868002121336758,
+            "a": 0
+          },
+          {
+            "id": "pose-2",
+            "kind": "scierie",
+            "x": 133.891,
+            "z": -2.335555475912988,
+            "a": 0,
+            "improved": true
+          },
+          {
+            "id": "pose-3",
+            "kind": "casier",
+            "x": 133.09099999999998,
+            "z": 0.9644445240870114,
+            "a": 0
+          },
+          {
+            "id": "pose-4",
+            "kind": "etabli",
+            "x": 133.99099999999999,
+            "z": -4.735555475912988,
+            "a": 0
+          },
+          {
+            "id": "pose-5",
+            "kind": "feu",
+            "x": 50,
+            "z": 17,
+            "a": 0
+          }
+        ],
+        "moulin": {
+          "status": "source-vide",
+          "source": 0,
+          "rack": 6,
+          "completed": 2,
+          "issued": 0,
+          "debited": 6,
+          "dose": 0,
+          "energy": 45,
+          "duration": 22.5,
+          "enabled": true,
+          "wind": {
+            "rotorY": 3.185421595026037,
+            "terrainClear": 1,
+            "clearFraction": 1,
+            "screen": false,
+            "wind": 0.41,
+            "power": 1
+          }
+        },
+        "cargo": "absent",
+        "choice": null,
+        "region": "home",
+        "nav": {
+          "version": 1,
+          "mode": "moored",
+          "dock": "home"
+        },
+        "passage": "chenal"
+      },
+      "backup": {
+        "sha": "ace9bc10cd1ce60092277e77100fe55a274e01988dea16bf666e0a2212059108",
+        "status": "stable",
+        "seed": 42,
+        "t": 1348.63666666593,
+        "died": 0,
+        "player": {
+          "x": 50.14917362647812,
+          "z": 13.946856092719269,
+          "a": -0.06053201978210714,
+          "hp": 95.00000000000342,
+          "stamina": 100,
+          "temp": 100
+        },
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 4,
+          "baies": 1
+        },
+        "atelier": {
+          "corde": 1,
+          "planche": 0,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "buildings": [
+          {
+            "id": "pose-1",
+            "kind": "feu",
+            "x": -9.207952441368253,
+            "z": 12.868002121336758,
+            "a": 0
+          },
+          {
+            "id": "pose-2",
+            "kind": "scierie",
+            "x": 133.891,
+            "z": -2.335555475912988,
+            "a": 0,
+            "improved": true
+          },
+          {
+            "id": "pose-3",
+            "kind": "casier",
+            "x": 133.09099999999998,
+            "z": 0.9644445240870114,
+            "a": 0
+          },
+          {
+            "id": "pose-4",
+            "kind": "etabli",
+            "x": 133.99099999999999,
+            "z": -4.735555475912988,
+            "a": 0
+          },
+          {
+            "id": "pose-5",
+            "kind": "feu",
+            "x": 50,
+            "z": 17,
+            "a": 0
+          }
+        ],
+        "moulin": {
+          "status": "source-vide",
+          "source": 0,
+          "rack": 6,
+          "completed": 2,
+          "issued": 0,
+          "debited": 6,
+          "dose": 0,
+          "energy": 45,
+          "duration": 22.5,
+          "enabled": true,
+          "wind": {
+            "rotorY": 3.185421595026037,
+            "terrainClear": 1,
+            "clearFraction": 1,
+            "screen": false,
+            "wind": 0.41,
+            "power": 1
+          }
+        },
+        "cargo": "absent",
+        "choice": null,
+        "region": "home",
+        "nav": {
+          "version": 1,
+          "mode": "moored",
+          "dock": "home"
+        },
+        "passage": "chenal"
+      },
+      "primaryExactInput": true,
+      "backupExactInput": true
+    },
+    "evaluator-only-state-before-final-save.json": {
+      "legacy": {
+        "duskvarn-lab-migration-v9-1": null,
+        "duskvarn-lab-migration-v9-1-backup": null
+      },
+      "errors": [],
+      "id": "17cc145e-36da-4e3c-8139-3197e2e0acd3",
+      "origin": null,
+      "revision": 81,
+      "verified": "stable",
+      "primary": {
+        "sha": "131e8022d16d8ca2a104d0bad5b36b8a35f307b3fc171e91521fbb0fdd030c69",
+        "status": "stable",
+        "seed": 42,
+        "t": 1637.6866666656672,
+        "died": 1,
+        "player": {
+          "x": 133.99099999999999,
+          "z": -1.435555475912988,
+          "a": 1.5707963267948968,
+          "hp": 85,
+          "stamina": 100,
+          "temp": 37.819999999999084
+        },
+        "bag": {
+          "bois": 2,
+          "pierre": 0,
+          "fibre": 5,
+          "baies": 1
+        },
+        "atelier": {
+          "corde": 1,
+          "planche": 6,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "buildings": [
+          {
+            "id": "pose-1",
+            "kind": "feu",
+            "x": -9.207952441368253,
+            "z": 12.868002121336758,
+            "a": 0
+          },
+          {
+            "id": "pose-2",
+            "kind": "scierie",
+            "x": 133.891,
+            "z": -2.335555475912988,
+            "a": 0,
+            "improved": true
+          },
+          {
+            "id": "pose-3",
+            "kind": "casier",
+            "x": 133.09099999999998,
+            "z": 0.9644445240870114,
+            "a": 0
+          },
+          {
+            "id": "pose-4",
+            "kind": "etabli",
+            "x": 133.99099999999999,
+            "z": -4.735555475912988,
+            "a": 0
+          },
+          {
+            "id": "pose-5",
+            "kind": "feu",
+            "x": 50,
+            "z": 17,
+            "a": 0
+          },
+          {
+            "id": "pose-6",
+            "kind": "feu",
+            "x": 137,
+            "z": -1,
+            "a": 0
+          }
+        ],
+        "moulin": {
+          "status": "source-vide",
+          "source": 0,
+          "rack": 0,
+          "completed": 2,
+          "issued": 6,
+          "debited": 6,
+          "dose": 0,
+          "energy": 45,
+          "duration": 22.5,
+          "enabled": true,
+          "wind": {
+            "rotorY": 3.185421595026037,
+            "terrainClear": 1,
+            "clearFraction": 1,
+            "screen": false,
+            "wind": 0.78,
+            "power": 1
+          }
+        },
+        "cargo": "pris",
+        "choice": "treuil",
+        "region": "shoal",
+        "nav": {
+          "version": 1,
+          "mode": "moored",
+          "dock": "shoal"
+        },
+        "passage": "large"
+      },
+      "backup": {
+        "sha": "68ad3274a7c95d8819692932c290aa400d8566048aed04d8a9a55d8a5e7c7a69",
+        "status": "stable",
+        "seed": 42,
+        "t": 1634.2366666656703,
+        "died": 1,
+        "player": {
+          "x": 133.99099999999999,
+          "z": -1.435555475912988,
+          "a": 1.5707963267948968,
+          "hp": 85,
+          "stamina": 100,
+          "temp": 44.02999999999932
+        },
+        "bag": {
+          "bois": 2,
+          "pierre": 0,
+          "fibre": 5,
+          "baies": 1
+        },
+        "atelier": {
+          "corde": 1,
+          "planche": 6,
+          "pic": false,
+          "cape": true,
+          "lame": false
+        },
+        "buildings": [
+          {
+            "id": "pose-1",
+            "kind": "feu",
+            "x": -9.207952441368253,
+            "z": 12.868002121336758,
+            "a": 0
+          },
+          {
+            "id": "pose-2",
+            "kind": "scierie",
+            "x": 133.891,
+            "z": -2.335555475912988,
+            "a": 0,
+            "improved": true
+          },
+          {
+            "id": "pose-3",
+            "kind": "casier",
+            "x": 133.09099999999998,
+            "z": 0.9644445240870114,
+            "a": 0
+          },
+          {
+            "id": "pose-4",
+            "kind": "etabli",
+            "x": 133.99099999999999,
+            "z": -4.735555475912988,
+            "a": 0
+          },
+          {
+            "id": "pose-5",
+            "kind": "feu",
+            "x": 50,
+            "z": 17,
+            "a": 0
+          },
+          {
+            "id": "pose-6",
+            "kind": "feu",
+            "x": 137,
+            "z": -1,
+            "a": 0
+          }
+        ],
+        "moulin": {
+          "status": "source-vide",
+          "source": 0,
+          "rack": 0,
+          "completed": 2,
+          "issued": 6,
+          "debited": 6,
+          "dose": 0,
+          "energy": 45,
+          "duration": 22.5,
+          "enabled": true,
+          "wind": {
+            "rotorY": 3.185421595026037,
+            "terrainClear": 1,
+            "clearFraction": 1,
+            "screen": false,
+            "wind": 0.78,
+            "power": 1
+          }
+        },
+        "cargo": "pris",
+        "choice": "treuil",
+        "region": "shoal",
+        "nav": {
+          "version": 1,
+          "mode": "moored",
+          "dock": "shoal"
+        },
+        "passage": "large"
+      },
+      "primaryExactInput": false,
+      "backupExactInput": false
+    }
+  },
+  "delta": {
+    "bag": {
+      "bois": 2,
+      "pierre": 0,
+      "fibre": 1,
+      "baies": 0
+    },
+    "planche": 6,
+    "tempsMonde": 289.0499999997371,
+    "died": 1
+  },
+  "costs": {
+    "foyer": {
+      "bois": 3,
+      "pierre": 3,
+      "fibre": 0,
+      "baies": 0
+    },
+    "toit": {
+      "bois": 4,
+      "pierre": 0,
+      "fibre": 3,
+      "baies": 0
+    }
+  }
+}
