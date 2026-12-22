@@ -1,5 +1,9 @@
 # Historique
 
+### Laboratoire Massif LAB105 · Combe alpine (non déployé)
+
+- Ravitaillement facultatif de quatre ressources réelles (deux pins, pierre, fibres) et un pin rampant distinct non récoltable. Hache/pic, épuisement, collisions et repousse natives selon lieu/ouvrages, six unités d’un vrai GLB Blender, garde v105 et ancien carnet intact, deadline/retry. Camp payé et chantier réparé, retour avec vraie repousse native et notice dégagée 320/844 : 749/749 tests moteur et 8/8 Chromium ciblés, [preuves et limites](docs/QA-MASSIF-COMBE-APP-LAB.md). La récolte locale est un choix, pas un verrou ni une durée artificielle.
+
 ### Laboratoire Massif LAB104 · griffe bois / fer (non déployé)
 
 - Griffe facultative, deux vraies recettes à l’établi, geste explicite avec frein bas, contact moteur visible par vrai GLB Blender, pente trop forte lisible, aucun changement de frein ordinaire. Garde des carnets v104, deadline/retry indépendant et reprise repliée. 728 natifs + 9 scénarios Chromium ciblés verts au fil de trois recettes (320×480 et 844×390), [preuves et limites](docs/QA-MASSIF-FREIN-APP-LAB.md). Pas de QA humaine ni téléphone physique.

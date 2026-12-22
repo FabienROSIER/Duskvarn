@@ -1,0 +1,44 @@
+{
+  "320": {
+    "notice": "Partie reprise, au moment exact de la sauvegarde.",
+    "rect": {
+      "left": 8,
+      "right": 217,
+      "top": 124,
+      "bottom": 165.1875
+    },
+    "box": {
+      "left": 92.5163176928744,
+      "right": 154.77182312156407,
+      "top": 176.0371035217922,
+      "bottom": 268.5548142051977
+    },
+    "p": {
+      "x": 159.99999999999937,
+      "y": 232.18129635668566
+    },
+    "lifted": true,
+    "covered": false
+  },
+  "844": {
+    "notice": "Partie reprise, au moment exact de la sauvegarde.",
+    "rect": {
+      "left": 362.5,
+      "right": 629.5,
+      "top": 242.453125,
+      "bottom": 266.84375
+    },
+    "box": {
+      "left": 351.9131748067745,
+      "right": 416.34286103093075,
+      "top": 122.69466227402036,
+      "bottom": 218.44341619485965
+    },
+    "p": {
+      "x": 421.99999999999966,
+      "y": 186.9082397781601
+    },
+    "lifted": false,
+    "covered": false
+  }
+}
