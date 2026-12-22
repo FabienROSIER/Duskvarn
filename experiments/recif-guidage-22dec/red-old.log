@@ -1,0 +1,250 @@
+[
+  {
+    "seed": 42,
+    "phase": -1,
+    "accepted": null,
+    "bad": {
+      "time": 8.3,
+      "why": "hull geometry",
+      "b": {
+        "version": 1,
+        "mode": "sailing",
+        "x": 128.8811731211513,
+        "z": -6.4031965301235205,
+        "heading": -3.1388564517329485,
+        "speed": 0,
+        "lastDock": "shoal"
+      },
+      "c": {
+        "version": 1,
+        "mode": "sailing",
+        "x": 128.2766041711561,
+        "z": 2.02875278824228,
+        "heading": 1.9188890475543783,
+        "speed": 1.736432554076468,
+        "lastDock": "shoal"
+      }
+    },
+    "badFishOverlap": 0,
+    "maxDisp": 7.0220770927766045,
+    "maxDiffA": 0.32733048589979075,
+    "maxDiffB": 0.32734949900713395,
+    "maxIn": 0,
+    "near": 5.313211380417547,
+    "last": {
+      "time": 8,
+      "stage": 2,
+      "c": {
+        "x": -5.197789736676981,
+        "z": 0.3255767209074918
+      },
+      "a": {
+        "x": -4.946953742302554,
+        "z": 0.13098766121131877
+      },
+      "b": {
+        "x": -4.946924805577311,
+        "z": 0.13104220385988175
+      },
+      "boat": {
+        "x": -6.318163144775397,
+        "z": 3.7907996970513342
+      },
+      "count": 0,
+      "da": 0.3174643259127681,
+      "db": 0.31745376352878407,
+      "dis": 6.867825738452303
+    },
+    "traceCount": 8
+  },
+  {
+    "seed": 42,
+    "phase": 1,
+    "accepted": null,
+    "bad": {
+      "time": 4.325,
+      "why": "hull geometry",
+      "b": {
+        "version": 1,
+        "mode": "sailing",
+        "x": 129.1420691222014,
+        "z": -3.3035890834827684,
+        "heading": 2.5167960414850477,
+        "speed": 2.0212499999999993,
+        "lastDock": "shoal"
+      },
+      "c": {
+        "version": 1,
+        "mode": "sailing",
+        "x": 121.07138342348945,
+        "z": 5.258650408928277,
+        "heading": -2.2519964093816434,
+        "speed": 0,
+        "lastDock": "shoal"
+      }
+    },
+    "badFishOverlap": 0,
+    "maxDisp": 3.725261514617151,
+    "maxDiffA": 0.1689544715984587,
+    "maxDiffB": 0.16898865666351368,
+    "maxIn": 0,
+    "near": 7.292124134397494,
+    "last": {
+      "time": 4,
+      "stage": 2,
+      "c": {
+        "x": -8.05585278884395,
+        "z": 2.1902743634310813
+      },
+      "a": {
+        "x": -7.896146446475285,
+        "z": 2.1831773815371207
+      },
+      "b": {
+        "x": -7.895946848771715,
+        "z": 2.1835220649815215
+      },
+      "boat": {
+        "x": -12.7316885580328,
+        "z": 6.744202381400436
+      },
+      "count": 0,
+      "da": 0.15986395136108827,
+      "db": 0.16004844018214376,
+      "dis": 3.455880449409777
+    },
+    "traceCount": 4
+  },
+  {
+    "seed": 317,
+    "phase": -1,
+    "accepted": null,
+    "bad": {
+      "time": 8.525,
+      "why": "hull geometry",
+      "b": {
+        "version": 1,
+        "mode": "sailing",
+        "x": 126.66018467039348,
+        "z": -3.366456255931845,
+        "heading": -3.0990216852156127,
+        "speed": 0.41875,
+        "lastDock": "shoal"
+      },
+      "c": {
+        "version": 1,
+        "mode": "sailing",
+        "x": 126.41040877536128,
+        "z": 4.955896197854187,
+        "heading": 1.8933912716666743,
+        "speed": 1.6077423620016276,
+        "lastDock": "shoal"
+      }
+    },
+    "badFishOverlap": 0,
+    "maxDisp": 7.238252830438494,
+    "maxDiffA": 0.327330485899777,
+    "maxDiffB": 0.3273494990071337,
+    "maxIn": 0,
+    "near": 5.212899678756809,
+    "last": {
+      "time": 8,
+      "stage": 2,
+      "c": {
+        "x": -5.197789736676981,
+        "z": 0.32557672090748846
+      },
+      "a": {
+        "x": -4.946953742302583,
+        "z": 0.13098766121132255
+      },
+      "b": {
+        "x": -4.946924805577282,
+        "z": 0.13104220385987309
+      },
+      "boat": {
+        "x": -6.318163144775369,
+        "z": 3.790799697051333
+      },
+      "count": 0,
+      "da": 0.31746432591274126,
+      "db": 0.31745376352880983,
+      "dis": 6.8678257384523045
+    },
+    "traceCount": 8
+  },
+  {
+    "seed": 317,
+    "phase": 1,
+    "accepted": null,
+    "bad": {
+      "time": 4.4,
+      "why": "hull geometry",
+      "b": {
+        "version": 1,
+        "mode": "sailing",
+        "x": 127.0201504199901,
+        "z": -0.2611275022715967,
+        "heading": 2.5169592041219406,
+        "speed": 2.309999999999999,
+        "lastDock": "shoal"
+      },
+      "c": {
+        "version": 1,
+        "mode": "sailing",
+        "x": 118.85238342348946,
+        "z": 8.3908027375359,
+        "heading": -2.380996409381642,
+        "speed": 0,
+        "lastDock": "shoal"
+      }
+    },
+    "badFishOverlap": 0,
+    "maxDisp": 3.7252615146171513,
+    "maxDiffA": 0.16895447159845883,
+    "maxDiffB": 0.1689886566635137,
+    "maxIn": 0,
+    "near": 7.292124134397493,
+    "last": {
+      "time": 4,
+      "stage": 2,
+      "c": {
+        "x": -8.05585278884395,
+        "z": 2.1902743634310795
+      },
+      "a": {
+        "x": -7.896146446475285,
+        "z": 2.1831773815371207
+      },
+      "b": {
+        "x": -7.895946848771715,
+        "z": 2.1835220649815215
+      },
+      "boat": {
+        "x": -12.7316885580328,
+        "z": 6.744202381400436
+      },
+      "count": 0,
+      "da": 0.15986395136108822,
+      "db": 0.16004844018214373,
+      "dis": 3.455880449409778
+    },
+    "traceCount": 4
+  }
+]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: guidance pre-fixed threshold and safety failed
+    at file:///workspace/scratch/ef9dd331e0cf/duskvarn-release-109-da/[eval1]:224:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

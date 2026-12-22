@@ -1,0 +1,78 @@
+[
+  {
+    "seed": 42,
+    "phase": -1,
+    "local": {
+      "x": -1.9583333333336839,
+      "z": 3.9166666666666665
+    },
+    "height": 0.3336899473085169,
+    "cast": {
+      "ok": true,
+      "why": "Filet tendu"
+    },
+    "r": {
+      "ok": false,
+      "why": "Filet vide"
+    },
+    "held": null
+  },
+  {
+    "seed": 42,
+    "phase": 1,
+    "local": {
+      "x": -1.9583333333336839,
+      "z": 3.9166666666666665
+    },
+    "height": 0.3336899473085169,
+    "cast": {
+      "ok": true,
+      "why": "Filet tendu"
+    },
+    "r": {
+      "ok": false,
+      "why": "Filet vide"
+    },
+    "held": null
+  },
+  {
+    "seed": 317,
+    "phase": -1,
+    "local": {
+      "x": -1.4883333333335997,
+      "z": 3.916666666666658
+    },
+    "height": 0.30454751928074886,
+    "cast": {
+      "ok": true,
+      "why": "Filet tendu"
+    },
+    "r": {
+      "ok": false,
+      "why": "Filet vide"
+    },
+    "held": null
+  },
+  {
+    "seed": 317,
+    "phase": 1,
+    "local": {
+      "x": -1.4883333333335997,
+      "z": 3.916666666666658
+    },
+    "height": 0.30454751928074886,
+    "cast": {
+      "ok": true,
+      "why": "Filet tendu"
+    },
+    "r": {
+      "ok": true,
+      "why": "Poisson gardé",
+      "id": 1
+    },
+    "held": 1
+  }
+]
+old LAB envelope accepts large bank: false
+(node:5) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
