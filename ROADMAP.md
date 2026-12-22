@@ -1,8 +1,12 @@
 # Duskvarn | Feuille de route
 
+> Actualisation CI 22/12/2026 : .108 publique et vérifiée (588/450, 58 fichiers exacts). Shadow de promotion réussi sans publication (442/57) ; adaptation au pipeline réel en laboratoire, recette intégrale encore requise. .109 en recette.
+
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
 ## Qualification artistique des modèles
+
+Mur II et porte : planche préalable et deux variantes Blender lisibles, progression visuelle réelle et battant articulé au pivot natif. Sécurité au chargement sans modifier la construction ; vrai Mur I temporaire et explicite si besoin. Lot candidat cumul .110 après .109, [recette ciblée](experiments/da-construction-integration/VERDICT.md), cumul/CI/Pages à qualifier. Caillebotis et distinction Établi II restent à traiter.
 
 Bête de lisière : planche originale puis Blender, morphs de l’alerte et de la pince pilotés par le monde, sans ajouter de combat, de cadence ou de récompense. Lot indépendant de la version 0.1.108, 5 parcours navigateur ciblés et revue DA (320×480 et 844×390), [preuve et limites](experiments/da-lisiere-integration/VERDICT.md). Intégration cumulative et recette complète encore à mener. Aucun secours procédural final, courte pause de présentation locale si GLB absent et reprise consciente.
 
@@ -440,7 +444,7 @@ La navigation, le carnet distinct et l’Atlas des Cloches ont été réunis ave
 
 La [synthèse longévité](docs/LONGEVITE-22-12.md) distingue les preuves techniques des activités à valider. La Dent, la Cale, le Marais et les techniques de construction restent hors 0.1.106. La [proposition Dernière Halte](docs/LIGNE-ROUGE-DERNIERE-HALTE.md) retient comme fin un vrai service matériel facultatif entre rives, sans obligation de visites ni de collecte de clés ; l’atelier flottant seul n'est pas une finale. Prouver deux projets distincts, leur utilité après la fin et la reprise avant de développer ce fil rouge.
 
-### Découverte des Fours après la Cité (0.1.108 fusionnée, production en cours)
+### Découverte des Fours après la Cité (0.1.108 publiée et vérifiée)
 
 L’essai neutre 42 a visité Goulet et terrasses, mais la carte ne promet aucune activité aux Cloches déjà repérées. Une [piste d’exploration facultative](docs/QA-PISTE-ATLAS-CLOCHES.md) rappelle le vrai geste de passe en mer, sans révéler l’île avant son premier débarquement ; ensuite, un atelier à l’ouest du quai éveille la curiosité sans recette ni nouveau marqueur. L’essai neutre au quai 233 a découvert la forge, compris le choix de garder la paire et regagné le Goulet ; pas de pose réellement tentée avec les matériaux requis. La priorité distincte est une [aide locale lisible du four](docs/QA-FOUR-HINT.md) et la preuve d’un projet transféré non redondant, pas l’ajout d’un verrou ou d’une nouvelle recette. Aucun motif durable de retour démontré. Recette complète et nouvelle exploration neutre avant toute conclusion sur la durée de vie.
 
@@ -449,3 +453,6 @@ L’essai neutre 42 a visité Goulet et terrasses, mais la carte ne promet aucun
 Cité et Bête de lisière : quatre ouvrages/objets Cité et un animal réellement modélisés Blender avec leurs planches préalables, sources, atlas et preuves ; indices et gestes historiques conservés. Cité 6/6 et Lisière 5/5 en recette ciblée émulée, pas de téléphone physique. Garde explicite pour danger invisible en cas de panne Lisière et retry Cité sans changement de sauvegarde. Délai borné et réessai distinct en cas de transport suspendu vérifiés sur les deux modèles dans le cumul. La recette cumulative globale et la publication restent à valider. Continuer les familles non encore traitées (halle/toits/jardins, ouvrages Goulet, banc de poissons, objets Cloches) ; recenser les sources déjà Blender dont la planche prospective n'est pas conservée. Ne pas confondre ce progrès artistique avec la preuve de longévité ou d'un jeu entièrement Blender. Voir [Cité](docs/QA-CITE-BLENDER-109.md), [Lisière](experiments/da-lisiere-integration/VERDICT.md), [inventaire DA](art/da-public-2212/INVENTAIRE-PUBLIC-108.md).
 
 > Tranche future .110 séparée : vrai modèle Blender des trois ouvrages Aulnaie/Veillemer et supports natifs, pas de changement de gameplay. 608 natifs, 8/8 ciblés et revue DA GO (émulations), intégration future après .109 publiée et qualification globale, aucun déploiement direct. Voir `docs/QA-AULNAIE-BLENDER-LAB.md`.
+
+### Candidat .110 · ouvrages et construction + politique CI
+Aulnaie/Veillemer : vrai passage/ponton, repère local d’indisponibilité indépendant du geste. Mur II/porte : vrai renfort, vrai battant, aperçu et collision natifs, garde modèle absent avant paiement/obstacle invisible. Planche originale et sources conservées. Nouvelle politique CI en première adoption (fallback exhaustif obligatoire), aucun raccourci de recette. Base .109 non publiée au scellement initial ; qualification et preuve publique préalable nécessaires. Aucun ajout de gameplay/biome ou preuve de durée de partie. Autres objets non conformes à directive Blender restent à traiter.

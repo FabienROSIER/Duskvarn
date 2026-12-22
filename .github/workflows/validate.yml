@@ -6,21 +6,124 @@ on:
 permissions:
   contents: read
 
-# Recette complète parallèle : exactement un build par run, aucun raccourci de promotion.
+# Recette parallèle complète par défaut ; voie courte uniquement après preuve exacte.
 jobs:
+  promotion:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      reuse: ${{ steps.decision.outputs.reuse }}
+      archive_sha: ${{ steps.decision.outputs.archive_sha }}
+      proof_sha: ${{ steps.decision.outputs.proof_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        id: checkout
+        continue-on-error: true
+        with:
+          persist-credentials: false
+      - name: Vérifier si une promotion est envisageable
+        id: probe
+        if: steps.checkout.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/promote.py preflight
+      - uses: actions/setup-node@v4
+        id: node
+        if: steps.probe.outcome == 'success'
+        continue-on-error: true
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Recette moteur et inventaire indépendants (sans token Actions)
+        id: independent
+        if: steps.node.outcome == 'success'
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: promotion-inventory.json
+        run: |
+          set -euo pipefail
+          npm ci
+          python3 scripts/ci/test_pilot.py
+          python3 scripts/ci/test_promote.py
+          npm test
+          npx playwright test --list --forbid-only --reporter=json
+      - name: Vérifier la provenance et les preuves complètes du build existant
+        id: prove
+        if: steps.independent.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/promote.py promote "$RUNNER_TEMP/promotion-bundle" "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        id: archive
+        if: steps.prove.outcome == 'success'
+        continue-on-error: true
+        with:
+          name: duskvarn-reused-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/promotion-bundle/
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+      - uses: actions/download-artifact@v4
+        id: transfer
+        if: steps.archive.outcome == 'success'
+        continue-on-error: true
+        with:
+          name: duskvarn-reused-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/promotion-transfer
+      - name: Revérifier le transfert du même run avant toute décision
+        id: transit
+        if: steps.transfer.outcome == 'success'
+        continue-on-error: true
+        env:
+          ARCHIVE_SHA: ${{ steps.prove.outputs.archive_sha }}
+          PROOF_SHA: ${{ steps.prove.outputs.proof_sha }}
+        run: python3 scripts/ci/promote.py transfer "$RUNNER_TEMP/promotion-transfer" "$ARCHIVE_SHA" "$PROOF_SHA"
+      - name: Autoriser la voie courte seulement après preuve et transfert
+        id: decision
+        if: always() && !cancelled()
+        env:
+          PROBE: ${{ steps.probe.outcome }}
+          INDEPENDENT: ${{ steps.independent.outcome }}
+          PROVE: ${{ steps.prove.outcome }}
+          ARCHIVE: ${{ steps.archive.outcome }}
+          TRANSIT: ${{ steps.transit.outcome }}
+          ARCHIVE_SHA: ${{ steps.prove.outputs.archive_sha }}
+          PROOF_SHA: ${{ steps.prove.outputs.proof_sha }}
+        run: |
+          if [[ "$PROBE" == success && "$INDEPENDENT" == success && "$PROVE" == success && "$ARCHIVE" == success && "$TRANSIT" == success && "$ARCHIVE_SHA" =~ ^[0-9a-f]{64}$ && "$PROOF_SHA" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+            echo "archive_sha=$ARCHIVE_SHA" >> "$GITHUB_OUTPUT"
+            echo "proof_sha=$PROOF_SHA" >> "$GITHUB_OUTPUT"
+          else
+            echo "reuse=false" >> "$GITHUB_OUTPUT"
+            echo "Promotion indisponible : recette complète."
+          fi
+
   build:
+    needs: promotion
+    if: always() && !cancelled() && (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.run_attempt != '1' || needs.promotion.result != 'success' || needs.promotion.outputs.reuse != 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       archive_sha: ${{ steps.pack.outputs.archive_sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
       - run: python3 scripts/ci/test_pilot.py
+      - run: python3 scripts/ci/test_promote.py
       - run: npm test
       - run: npm run build
       - name: Inventaire complet de référence
@@ -53,6 +156,8 @@ jobs:
         part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -93,7 +198,7 @@ jobs:
           retention-days: 2
 
   verify:
-    if: always()
+    if: always() && !cancelled() && (needs.build.result != 'skipped' || needs.shard.result != 'skipped')
     needs: [build, shard]
     outputs:
       seal_sha: ${{ steps.gate.outputs.seal_sha }}
@@ -101,6 +206,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Refuser tout statut non vert (y compris annulé)
         env:
           BUILD: ${{ needs.build.result }}
@@ -158,17 +265,35 @@ jobs:
           retention-days: 2
 
   prepare-pages:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [build, verify]
+    if: >-
+      always() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      ((github.run_attempt == '1' && needs.promotion.result == 'success' && needs.promotion.outputs.reuse == 'true' && needs.build.result == 'skipped' && needs.shard.result == 'skipped' && needs.verify.result == 'skipped') ||
+      ((github.run_attempt != '1' || needs.promotion.result != 'success' || needs.promotion.outputs.reuse != 'true') && needs.build.result == 'success' && needs.shard.result == 'success' && needs.verify.result == 'success'))
+    needs: [promotion, build, shard, verify]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
+        if: github.run_attempt == '1' && needs.promotion.result == 'success' && needs.promotion.outputs.reuse == 'true'
+        with:
+          name: duskvarn-reused-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/reuse
+      - name: Restaurer et revérifier le seul build promu
+        if: github.run_attempt == '1' && needs.promotion.result == 'success' && needs.promotion.outputs.reuse == 'true'
+        env:
+          ARCHIVE_SHA: ${{ needs.promotion.outputs.archive_sha }}
+          PROOF_SHA: ${{ needs.promotion.outputs.proof_sha }}
+        run: python3 scripts/ci/promote.py prepare "$RUNNER_TEMP/reuse" "$ARCHIVE_SHA" "$PROOF_SHA"
+      - uses: actions/download-artifact@v4
+        if: github.run_attempt != '1' || needs.promotion.result != 'success' || needs.promotion.outputs.reuse != 'true'
         with:
           name: duskvarn-build-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pilot
       - name: Restaurer exactement le build testé et vérifier le sceau du gate
+        if: github.run_attempt != '1' || needs.promotion.result != 'success' || needs.promotion.outputs.reuse != 'true'
         env:
           ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
           VERIFIED_SEAL: ${{ needs.verify.outputs.seal_sha }}
@@ -205,6 +330,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Refuser un déploiement obsolète après acquisition du verrou
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,3 +1,4 @@
+import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
 import {makeFoursScene,type FoursView} from './fours-visual.ts';
 import {makeFerrureBatch,type FerrureVisualFoot} from './ferrures-visual.ts';
@@ -1275,24 +1276,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   ghosts.jardin.add(gardenGhost);ghosts.scierie.add(sawGhost,bladeGhost);
   ghosts.casier.add(mesh(crateBase,previewMat));
   ghosts.etabli.add(mesh(table,previewMat));
-  const dp=new Clay(),dl=new Clay();
-  dp.shape(cube,0x8f6e48,0,0,0,.265,1.8,.22);
-  for(let i=0;i<8;i++)dl.shape(cube,i%2?0xa57a4e:0x977044,-.945+i*.27,0,0,.255,1.59,.15);
-  for(const z of [-.09,.09])for(const y of [-.52,.52])dl.shape(cube,0x694e37,0,y,z,2.1,.10,.055);
-  const doorPost=dp.geometry(),doorLeaf=dl.geometry();
-  shared.add(doorPost);shared.add(doorLeaf);
-  function doorParts(root:T.Group,material:T.Material){
-    for(const x of [-1.25,1.25]){const p=mesh(doorPost,material);p.position.set(x,.9,.03);root.add(p);}
-    const hinge=new T.Group();hinge.position.set(-1.11,0,.03);
-    const leaf=mesh(doorLeaf,material);leaf.position.set(1.08,.88,0);hinge.add(leaf);root.add(hinge);return hinge;
-  }
-  doorParts(ghosts.porte,previewMat);
+  let doorGhost:ReturnType<typeof doorVisual>|undefined;
   const wallGhost=mesh(fencing,previewMat);ghosts.mur.add(wallGhost);
   const roofGhostFrame=mesh(covers[0],previewMat),roofGhostCloth=mesh(covers[1],previewMat);
   const previewClothMat=previewMat.clone();previewClothMat.side=T.DoubleSide;previewClothMat.forceSinglePass=true;
   ghosts.toit.add(roofGhostFrame,roofGhostCloth);
   for(const g of Object.values(ghosts)) {g.visible=false;g.renderOrder=5;preview.add(g);}
-  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,crate?:T.Mesh,bench?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh,door?:T.Group}>();
+  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,crate?:T.Mesh,bench?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh,door?:ReturnType<typeof doorVisual>}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
@@ -1501,6 +1491,24 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }).catch(()=>{/* Le mur Rivage, ou à défaut le mur initial, reste en service. */})
       .finally(()=>{wallLoading=false;});
   }
+  let constructionModel:Awaited<ReturnType<typeof makeConstructionBlender>>|undefined;
+  let constructionLoading=false,constructionAttempted=false,constructionAttempts=0;
+  canvas.dataset.constructionBois='chargement';canvas.dataset.portePreview='aucun';
+  function preloadConstruction(retry=false){
+    if(dead||constructionModel||constructionLoading||(constructionAttempted&&!retry))return;
+    constructionAttempted=constructionLoading=true;
+    canvas.dataset.constructionBois='chargement';
+    const attempt=++constructionAttempts;
+    void constructionDeadline(()=>makeConstructionBlender(constructionRetryUrl(new URL('./assets/construction-bois.glb',import.meta.url).href,attempt))).then(asset=>{
+      if(dead){asset.dispose();return;}
+      constructionModel=asset;
+      for(const part of Object.values(asset.parts))shared.add(part.geometry);
+      doorGhost=doorVisual(ghosts.porte,asset.parts,previewMat);
+      canvas.dataset.constructionBois='blender';
+    }).catch(()=>{if(!dead)canvas.dataset.constructionBois='indisponible';})
+      .finally(()=>{constructionLoading=false;});
+  }
+  preloadConstruction();
   let quayModel:Awaited<ReturnType<typeof makeQuay>>|undefined;
   let quayAttempted=false,quayLoading=false;
   canvas.dataset.quaiRivage='secours';
@@ -1608,6 +1616,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function retryModels(){
     void loadDecor();
     if(canvas.dataset.lisiere==='indisponible')preloadLisiere(true);
+    if(canvas.dataset.constructionBois==='indisponible')preloadConstruction(true);
     if(refugeAttempted)preloadRefuge(true);
     if(hearthWanted)preloadHearth(true);
     if(shelterAttempted)preloadShelter(true);
@@ -1824,6 +1833,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     let hasHearth=false,burningHearth=false;
     const chosen=firstChoiceShelterId(s);
     let roofsBlender=0,roofsRivage=0,chosenRoof=false,nearRoof='aucun';
+    let wallII=0,wallIITemporary=0,doorOpen=0,doorClosed=0;
     for(const b of s.buildings){
       active.add(b.id);
       let o=structures.get(b.id);
@@ -1847,7 +1857,6 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         if(b.kind==='casier'){o.crate=mesh(crateBase,crateModel?.model.material);root.add(o.crate);preloadCrate();}
         if(b.kind==='etabli'){o.bench=mesh(table,benchModel?.model.material);root.add(o.bench);preloadBench();}
         if(b.kind==='caillebotis')root.add(mesh(deckGeo,masonry));
-        if(b.kind==='porte')o.door=doorParts(root,masonry);
         if(b.kind==='mur'){
           o.wall=mesh(wallModel?.panel.geometry??fencing,wallModel?.panel.material??masonry);
           root.add(o.wall);preloadWall();
@@ -1894,7 +1903,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
       o.b=b;
       const y=constructionGround(s,b.x,b.z);
-      if(o.door)o.door.rotation.y=b.doorOpen?Math.PI/2:0;
+      if(b.kind==='porte'){
+        if(!o.door&&constructionModel)o.door=doorVisual(o.root,constructionModel.parts);
+        if(o.door){o.door.hinge.rotation.y=b.doorOpen?Math.PI/2:0;
+          if(b.doorOpen)doorOpen++;else doorClosed++;}
+      }
       o.root.position.set(b.x,y,b.z);o.root.rotation.y=b.kind==='mur'||b.kind==='porte'?-b.a:b.a;
       if(o.roof&&o.roofFrame){
         const original=b.id===chosen;
@@ -1916,8 +1929,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         o.roof.material=veil?clothVeil:clothOpaque;
         if(veil||distance<1.70)nearRoof=veil?'voilee':'opaque';
       }
-      if(o.wall&&wallModel&&o.wall.geometry!==wallModel.panel.geometry){
-        o.wall.geometry=wallModel.panel.geometry;o.wall.material=wallModel.panel.material;
+      if(o.wall){
+        const reinforced=constructionVariant(b)==='WallII';
+        const part=reinforced&&constructionModel?constructionModel.parts.WallII:wallModel?.panel;
+        o.wall.visible=!reinforced||!!part;
+        if(part){o.wall.geometry=part.geometry;o.wall.material=part.material;}
+        if(reinforced&&constructionModel)wallII++;
+        else if(reinforced&&wallModel)wallIITemporary++;
       }
       if(o.hearth&&hearthModel&&o.hearth.geometry!==hearthModel.base.geometry){
         o.hearth.geometry=hearthModel.base.geometry;o.hearth.material=hearthModel.base.material;
@@ -1938,6 +1956,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     for(const [id,b] of structures)if(!active.has(id)){stage.remove(b.root);structures.delete(id);}
     const roofs=roofsBlender+'|'+roofsRivage,first=chosenRoof?'rivage':'aucun';
+    canvas.dataset.murII=String(wallII);canvas.dataset.murIITemporaire=String(wallIITemporary);
+    canvas.dataset.portes=doorClosed+'|'+doorOpen;
     if(canvas.dataset.toitRendus!==roofs)canvas.dataset.toitRendus=roofs;
     if(canvas.dataset.toitPremier!==first)canvas.dataset.toitPremier=first;
     const recovered=chosenRoof?(recoveredModel?'blender':'secours'):'aucun';
@@ -1988,6 +2008,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(canvas.dataset.toitPreview!==roofPreview)canvas.dataset.toitPreview=roofPreview;
     if(canvas.dataset.toitPose!==roofPlacement)canvas.dataset.toitPose=roofPlacement;
     if(g?.kind==='mur')preloadWall();
+    if(g?.kind==='porte')preloadConstruction();
+    canvas.dataset.portePreview=g?.kind==='porte'?(doorGhost?'blender':canvas.dataset.constructionBois??'chargement'):'aucun';
     const wallPreview=g?.kind==='mur'?(wallModel?'blender':'secours'):'aucun';
     if(canvas.dataset.murPreview!==wallPreview)canvas.dataset.murPreview=wallPreview;
     if(g?.kind==='feu')preloadHearth();
@@ -2508,6 +2530,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(winchModel){
         for(const part of Object.values(winchModel.parts))shared.delete(part.geometry);
         winchModel.dispose();
+      }
+      if(constructionModel){
+        for(const part of Object.values(constructionModel.parts))shared.delete(part.geometry);
+        constructionModel.dispose();
       }
       if(wallModel){
         shared.delete(wallModel.panel.geometry);
