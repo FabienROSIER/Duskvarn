@@ -1,0 +1,97 @@
+{
+  "seed": 42,
+  "initial": {
+    "bois": 0,
+    "pierre": 0,
+    "fibre": 0,
+    "baies": 0,
+    "planches": 0,
+    "cordes": 0
+  },
+  "recolte": {
+    "bois": 32,
+    "pierre": 13,
+    "fibre": 22
+  },
+  "avantNavigation": {
+    "bois": 22,
+    "pierre": 11,
+    "fibre": 11,
+    "baies": 0,
+    "planches": 4,
+    "cordes": 5
+  },
+  "prixPose": {
+    "scierie": {
+      "bois": 6,
+      "pierre": 4,
+      "fibre": 2,
+      "baies": 0
+    },
+    "casier": {
+      "bois": 3,
+      "pierre": 0,
+      "fibre": 1,
+      "baies": 0
+    },
+    "etabli": {
+      "bois": 5,
+      "pierre": 2,
+      "fibre": 2,
+      "baies": 0
+    }
+  },
+  "amélioration": {
+    "planches": 2,
+    "cordes": 1
+  },
+  "cape": {
+    "cordes": 2,
+    "fibre": 2
+  },
+  "t": 1011.753333332903,
+  "pointsDeVie": 88.21999999999996,
+  "chaleur": 90.96216608267237,
+  "final": {
+    "bois": 8,
+    "pierre": 5,
+    "fibre": 4,
+    "baies": 0,
+    "planches": 2,
+    "cordes": 2
+  },
+  "ouvrages": [
+    {
+      "id": "pose-2",
+      "kind": "scierie",
+      "x": 133.891,
+      "z": -2.335555475912988,
+      "a": 0,
+      "improved": true
+    },
+    {
+      "id": "pose-3",
+      "kind": "casier",
+      "x": 133.09099999999998,
+      "z": 0.9644445240870114,
+      "a": 0
+    },
+    {
+      "id": "pose-4",
+      "kind": "etabli",
+      "x": 133.99099999999999,
+      "z": -4.735555475912988,
+      "a": 0
+    }
+  ],
+  "moulinPrix": {
+    "bois": 2,
+    "pierre": 2,
+    "planche": 2,
+    "corde": 1
+  },
+  "optionsPréqualifiées": [
+    "sciage natif payable",
+    "montage volontaire payable dans une copie v10"
+  ]
+}
