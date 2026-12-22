@@ -24,4 +24,4 @@ export function massifIsland(seed:number,profile:MassifProfile='legacy'){
  const east=(bif?[[38,-72],[47,-47],[47,-12],[35,18],[43,47],[22,83],[0,111]]:[[0,-72],[19,-45],[38,-12],[42,19],[30,52],[14,86],[0,111]]).map(([x,z])=>at(x,z));
  return {center,rx,rz,at,height,standable,walkable,rocks,shelters,dock,outline,snowline,exposure,profile,west,east};
 }
-export type MassifSite=ReturnType<typeof massifIsland>;
+export type MassifSite=ReturnType<typeof massifIsland>&{deckAt?:(p:NavPoint)=>boolean;snowAt?:(p:NavPoint)=>boolean};

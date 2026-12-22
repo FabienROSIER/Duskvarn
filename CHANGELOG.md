@@ -23,6 +23,8 @@
 
 - Laboratoire roche Massif : suppression du disque superposé au relief qui créait une rosace noire/blanche, pigment minéral intégré sans changer positions/normales/collisions. 9 maillages A/B exacts, 2/2 + 2/2 Chromium avec même point contact et sauvegarde. [Recette](docs/QA-MASSIF-ROCHES-LAB.md). Lisibilité perceptive à confirmer avec contenu P0.
 
+- Laboratoire assises LAB102 : moteur scellé et greffé (vrais appuis, atelier local, coût partagé, plancher marchable), premiers contrôles UI/garde, renderer Blender à intégrer et recette à faire. [Recette APP](docs/QA-MASSIF-ASSISES-APP-LAB.md). Aucun déploiement.
+
 ## 0.1.106 · Arpenteurs et Fours des Cloches (publié le 22 décembre 2026)
 
 - Retours joueur du 22/12 : surfaces de bois corrigées sans changer la marche, pontons actifs mieux repérés par une vraie lanterne, tours côtiers du Rivage et du Goulet ouverts. Indices locaux distinguant essai et fixation définitive et effet réel de la digue/claie. [Recette et limites](docs/RETOURS-FABIEN-22-12.md). 576 tests moteur, build ; 68 voisins puis 31 parcours de cumul verts, et 17 scénarios ciblés RC couverts (16/17 puis reprise 4/4 après espacement des gestes émulés, même produit). Navigation réelle et reprise validées ; GitHub et mise en ligne validés sur l’arbre exact : production #199, 576/576 moteur, 442/442 Chromium, 58/58 fichiers Pages attestés (`7e1c24de`).
