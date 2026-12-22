@@ -157,3 +157,37 @@ test('paysage : deux sorties natives, planches du rack consommées au vrai étab
  expect(errors).toEqual([]);
  }finally{await c.close();}
 });
+
+for(const viewport of [{width:320,height:480},{width:844,height:390}])test('comparatif rack natif, même cadrage '+viewport.width,async({browser},info)=>{
+ test.setTimeout(110000);
+ const c=await browser.newContext({viewport,hasTouch:true,isMobile:true,reducedMotion:'reduce'});try{
+ const p=await c.newPage(),start=fixture();
+ await seed(p,serialize(start));const b=await shell(p,true);
+ await b.open();await b.camp();await install(b);
+ await p.screenshot({path:info.outputPath('panneau-vide.png')});
+ await b.hit('#close-book');
+ await b.hit('#camera-right');await b.hit('#camera-in');await b.hit('#camera-in');
+ const scene=p.locator('#scene');
+ await expect(scene).toHaveAttribute('data-moulin-rack','0');
+ await p.screenshot({path:info.outputPath('rack-vide-meme-cadre.png')});
+ const old=await b.read();await b.camp();
+ await p.locator('#moulin-charge-size').selectOption('6');await b.hit('[data-moulin=charge]');
+ await expect(p.locator('#moulin-reserve')).toHaveText('Rack · 0 / 12 planches · Casier lié · 6 bois');
+ await p.screenshot({path:info.outputPath('panneau-charge-casier.png')});
+ await b.hit('[data-moulin=toggle]');await b.hit('#close-book');
+ for(let i=0;i<10&&moulinView(await b.read())!.rack<6;i++)await waitInPlace(p,5200);
+ await expect(scene).toHaveAttribute('data-moulin-rack','6');
+ await p.screenshot({path:info.outputPath('rack-six-meme-cadre.png')});
+ await b.camp();await expect(p.locator('#moulin-reserve')).toHaveText('Rack · 6 / 12 planches · Casier lié · 0 bois');
+ await expect(p.locator('#moulin-status')).toHaveText('Moins de 3 bois dans le casier lié.');
+ await p.screenshot({path:info.outputPath('panneau-six.png')});
+ const full=await b.read();
+ expect(moulinView(full)).toMatchObject({rack:6,completed:2,debited:6,issued:0});
+ expect(full.cloches.world.player).toMatchObject({x:old.cloches.world.player.x,z:old.cloches.world.player.z});
+ expect(full.cloches.world.bag.bois).toBe(old.cloches.world.bag.bois-6);
+ await b.hit('[data-moulin=take]');
+ const received=await b.read();
+ expect(moulinView(received)).toMatchObject({rack:0,completed:2,debited:6,issued:6});
+ expect(stock(received.cloches.world).planche).toBe(stock(old.cloches.world).planche+6);
+ }finally{await c.close();}
+});
