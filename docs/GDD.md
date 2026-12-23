@@ -1,8 +1,12 @@
 # Duskvarn | Cadrage de lancement (18 déc. 2026)
 
-## .126 — cumul laboratoire non publié
+## .126 — cumul Blender et interface publique vérifiée
 
-Les tranches .123–.125 ci-dessous sont des jalons de laboratoire jamais publiés séparément. Aux vrais modèles Blender et interface s’ajoutent les pictogrammes de prix P2 (les coûts et refus natifs demeurent) et la désactivation explicite de la carte pendant restauration du vrai canot. Le joueur retrouve sa vraie carte lorsque le modèle est réellement disponible. Aucune autre nouvelle mécanique, source ou planche dans ce gel. La base publique vérifiée reste .113, recette cumulative du candidat obligatoire.
+La [version .126](https://fabienrosier.github.io/Duskvarn/?v=a0edd6e4) est publique et vérifiée depuis le 23/12/2026 à 19 h 50 (CET) : 546/546 parcours de production, 77/77 fichiers Pages conformes, deux smokes publics. Les tranches .114–.125 ci-dessous sont des jalons de laboratoire intégrés, jamais publiés séparément. Aux vrais modèles Blender et interface s’ajoutent les pictogrammes de prix P2 (les coûts et refus natifs demeurent) et la désactivation explicite de la carte pendant restauration du vrai canot. Le joueur retrouve sa vraie carte lorsque le modèle est réellement disponible. [Preuves et limites](QA-126-PUBLIC-23DEC.md).
+
+## M3 — Dent Blanche et Massif (laboratoire distinct, pas en ligne)
+
+Le voyage Dent–Massif–Goulet est jouable en laboratoire avec un propriétaire de session unique, reprise, modèles réels et retour au Moulin. La graine 42 a validé le parcours E2 complet (récolte, abri et feu payés, pluie réelle, retour et reprise) ; la graine 317 complète reste rouge. E3 317 a validé séparément l’alerte de froid et le retour choisi au refuge, sans décès ni dépense. Les choix restent facultatifs, les coûts et le moteur thermique ne sont pas abaissés pour obtenir une preuve. La richesse visuelle et la motivation de retour restent à éprouver, sans voie scriptée, waypoint obligatoire ni promesse de longévité. [État LAB E3](https://github.com/FabienROSIER/Duskvarn/tree/fbdd2d3bfd23b43154b51f9cd5d30db00d8f2d25). Les sections suivantes décrivent les tranches historiques ; la .126 est la dernière base publique.
 
 ## Tranche .123 groupée (laboratoire non publié)
 

@@ -1,11 +1,25 @@
 # Duskvarn | Liste d’exécution avant publication
 
-## .126 — préparation cumulative, NO GO publication
+## .126 — publiée et vérifiée le 23/12 à 19 h 50 (CET)
 
-- [x] .113 publique vérifiée.
-- [x] Cumul exact .123–.125 plus P2 et garde carte/canot ; preuves sources conservées.
-- [ ] Terminer lecture #219 et requalifier tout correctif causal supplémentaire si nécessaire.
-- [ ] CPU et inventaire exact, qualification ciblée du nouvel arbre puis gate exhaustif ; production et Pages seulement après revue.
+- [x] Cumul exact .114–.125, prix P2 et garde carte/canot sur base .113 ; jalons de laboratoire non publiés séparément.
+- [x] Résultats #219/#220 lus ; correctifs causaux réellement reproduits et qualifiés, pas d’assertion supprimée.
+- [x] CPU 734/734, 60 contrôles CI, build exact et inventaire 546 identités. Revue indépendante de la politique CI LPT.
+- [x] PR121 #221 : gate intégral 546/546 sans échec, skip ni flake ; fusion exacte.
+- [x] [Production #222](https://github.com/FabienROSIER/Duskvarn/actions/runs/51401748168) 546/546, promotion raccourcie refusée pour changement de politique, déploiement réussi.
+- [x] 77/77 SHA publics exacts, 2/2 smokes Chromium sur octets Pages ; [preuve](docs/QA-126-PUBLIC-23DEC.md) et [jeu .126](https://fabienrosier.github.io/Duskvarn/?v=a0edd6e4).
+
+## M3 Dent / Massif — LAB uniquement, NO GO publication
+
+- [x] Deux parcours E1 tactiles vrais Dent–Massif–Goulet, propriétaire unique, reprise et Moulin.
+- [x] E2 graine 42 : camp payé, récolte, pluie et retour ; E2 317 rouge conservé.
+- [x] E3 graine 317 : alerte de froid réelle et retour volontaire au refuge, test distinct sans décès ni dépense.
+- [ ] Reparent et qualification sur main .126 `a0edd6e4`, préserver policy et tests historiques.
+- [ ] Améliorer lecture et direction artistique de l’environnement, valider le parcours E2 317 complet.
+- [ ] Éprouver motivation d’exploration et retour volontaire ; activité nouvelle facultative seulement si intérêt réel, sans grind. Aucune durée/rétention humaine démontrée.
+- [ ] Recette complète, preuve Pages et smokes avant toute publication M3.
+
+Les étapes .123 et antérieures ci-dessous sont des archives historiques, pas des portes de publication intermédiaire encore ouvertes.
 
 ## Candidat .123 groupé — laboratoire, NO GO publication
 
@@ -37,7 +51,7 @@ Les étapes .118 à .114 ci-dessous sont des jalons historiques non publiés sé
 - [ ] Anciennes étapes .114–.117 restent des jalons de laboratoire inclus dans .118, pas des versions publiées ni des portes successives de publication.
 
 Les sections qui suivent conservent les tâches historiques et preuves ; la synthèse récente prévaut.
-Dernière base publique vérifiée : .113, main 62bbfaff. Les jalons publics .110, .111 et antérieurs restent valides historiquement.
+Dernière base publique vérifiée : .126, main a0edd6e4. Les jalons publics .113, .112, .111, .110 et antérieurs restent valides historiquement.
 
 ## Jalon historique .114–.118 (préparation avant décision de regroupement)
 
