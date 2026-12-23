@@ -89,7 +89,12 @@ for(const seed of [42,317])test('real native scene, paid camp and exact four Ble
  }
  check('harvest');assert.equal(stage.group.getObjectByName('combe-bois-1')!.userData.assetUnit,'SoucheAlpine');assert.equal(stage.group.getObjectByName('combe-pierre-4')!.userData.assetUnit,'GisementEpuise');assert.equal(stage.group.getObjectByName('combe-fibre-5')!.visible,false);
  r.walk(g.center,pose);r.walk(g.approaches[0],pose);r.walk(f.west[4],pose);const target=f.west[4],stand={x:target.x+2.7,z:target.z};r.walk(stand,pose);
- assert.ok(placeNativeMassifCamp(s(),'toit',target).ok);assert.ok(placeNativeMassifCamp(s(),'feu',target).ok);check('camp');const geo=nativeCampGeometry(s())!;
+ const beforeGhost=saveExpedition(s());
+ assert.ok(stage.sync(s(),.016,true,{kind:'toit',p:target,a:Math.PI*2}));assert.equal(stage.previewStatus(),'toit');assert.equal(saveExpedition(s()),beforeGhost);
+ for(let i=0;i<4;i++){const m=stage.group.getObjectByName('massif-camp-post-'+i)!;assert.ok(m instanceof Mesh);assert.equal(m.position.y,f.height({x:m.position.x,z:m.position.z}));}
+ assert.ok(stage.sync(s(),.016,true,{kind:'toit',p:f.dock.land,a:0}));assert.equal(stage.previewStatus(),'aucun');assert.equal(saveExpedition(s()),beforeGhost);
+ assert.ok(stage.sync(s(),.016,true,{kind:'feu',p:target,a:0}));assert.equal(stage.previewStatus(),'feu');assert.equal(stage.group.getObjectByName('massif-hearth-flame-fx')!.visible,false);assert.equal(saveExpedition(s()),beforeGhost);
+ assert.ok(placeNativeMassifCamp(s(),'toit',target).ok);assert.ok(placeNativeMassifCamp(s(),'feu',target).ok);check('camp');assert.equal(stage.previewStatus(),'aucun');const geo=nativeCampGeometry(s())!;
  const top=stage.group.getObjectByName('massif-camp-top')!;assert.equal(top.position.y,geo.roof!.underside);assert.equal(top.rotation.y,geo.roof!.a);
  for(const [i,p] of geo.roof!.feet.entries()){const m=stage.group.getObjectByName('massif-camp-post-'+i)!;assert.ok(m instanceof Mesh);assert.deepEqual(m.position.toArray(),[p.x,p.y,p.z]);assert.equal(m.scale.y,geo.roof!.underside-p.y);const bb=new Box3().setFromObject(m);assert.ok(Math.abs(bb.min.y-p.y)<.001);assert.ok(Math.abs(bb.max.y-geo.roof!.underside)<.001);}
  const cloth=stage.group.getObjectByName('massif-camp-cloth')!;assert.ok(cloth instanceof Mesh);stage.group.updateWorldMatrix(true,true);const verts=cloth.geometry.getAttribute('position'),index=cloth.geometry.index!;const triangles=[] as Vector3[][];

@@ -1,3 +1,4 @@
+import {massifDraftKey,type MassifDraft} from './massif-app-camp.ts';
 import {presentationNativeMassif} from './expedition-massif.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
 import type {makeMassifNativeScene} from './massif-native-scene.ts';
@@ -661,6 +662,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return (dentHost??=makeDentRenderHost(stage)).prepare(seed);
   }
   let massifVisual:ReturnType<typeof makeMassifNativeScene>|undefined,massifPreparation=0;
+  let massifDraft:MassifDraft|null=null,massifBuildView=false,massifGround:((x:number,z:number)=>number)|null=null;
+  function setMassifDraft(draft:MassifDraft|null,building=false){massifDraft=draft;massifBuildView=building;}
   let massifWaterMaps:T.DataTexture[]=[],massifWaterSeed:number|undefined,massifOceanScale:T.Vector3|undefined;
   let massifOriginalVisibility=new Map<T.Object3D,boolean>();
   async function prepareMassif(session:ExpeditionSession,retry=false){
@@ -677,10 +680,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     await next.prepareSession(session,retry);if(dead||ticket!==massifPreparation||next!==massifVisual)throw Error('Sélection Massif annulée.');return next;
   }
   function hideMassif(){
-    if(!massifLab)return;massifVisual?.group.removeFromParent();
+    if(!massifLab)return;massifVisual?.group.removeFromParent();massifGround=null;setMassifDraft(null);
     for(const [object,visible] of massifOriginalVisibility)object.visible=visible;massifOriginalVisibility.clear();
     if(massifOceanScale){sea.scale.copy(massifOceanScale);massifOceanScale=undefined;}seaMat.uniforms.uAlpineMode.value=0;
-    delete canvas.dataset.massifPresentation;delete canvas.dataset.massifHero;delete canvas.dataset.massifCanot;delete canvas.dataset.massifModel;
+    delete canvas.dataset.massifPreview;delete canvas.dataset.massifPreviewKey;delete canvas.dataset.massifPresentation;delete canvas.dataset.massifHero;delete canvas.dataset.massifCanot;delete canvas.dataset.massifModel;
   }
   function releaseMassif(){hideMassif();massifPreparation++;massifVisual?.dispose();massifVisual=undefined;massifWaterMaps.forEach(t=>t.dispose());massifWaterMaps=[];massifWaterSeed=undefined;seaMat.uniforms.uAlpineDentTide.value=seaMat.uniforms.uAlpineMassifTide.value=null;}
   let moulinPose:Parameters<ReturnType<typeof createMoulinScene>['sync']>[1];
@@ -2195,7 +2198,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const v=presentationNativeMassif(expedition);if(!v)return false;
     if(stateSeed!==s.seed)loadLand(s);hideDent();cleanCloches();cleanShoal();cleanSeaScenery();moulinScene?.hide();
     dt=clamp(Number.isFinite(dt)?dt:0,0,.08);elapsed+=dt;
-    try{if(!massifVisual.sync(expedition,dt,reduced)){massifVisual.markFrameUnavailable();return false;}}catch{massifVisual.markFrameUnavailable();return false;}
+    try{if(!massifVisual.sync(expedition,dt,reduced,massifDraft)){massifVisual.markFrameUnavailable();return false;}}catch{massifVisual.markFrameUnavailable();return false;}
     if(!massifOceanScale){massifOceanScale=sea.scale.clone();sea.scale.y*=2.4;init=false;}
     if(massifVisual.group.parent!==stage)stage.add(massifVisual.group);
     for(const ob of stage.children)if(ob!==massifVisual.group&&ob!==sea&&ob!==rain.obj&&!(ob instanceof T.Light)){if(!massifOriginalVisibility.has(ob))massifOriginalVisibility.set(ob,ob.visible);ob.visible=false;}
@@ -2204,11 +2207,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const h=Math.max(v.height(pose.x,pose.z),v.dent.height(pose));const snap=!init||Math.hypot(focus.x-pose.x,focus.z-pose.z)>11;
     focus.lerp(face.set(pose.x,h+.39,pose.z),snap||reduced?1:1-Math.exp(-dt*9));
     const turn=Math.atan2(Math.sin(pose.a-heading),Math.cos(pose.a-heading));heading+=turn*(snap||reduced?1:1-Math.exp(-dt*20));
-    azimuth=mix(azimuth,angleTarget,reduced?1:1-Math.exp(-dt*17));zoomFactor=mix(zoomFactor,zoomTarget,reduced?1:1-Math.exp(-dt*17));if(!fit(zoomFactor*(v.atSea?1.39:1)))return false;
-    const p=.785,horizontal=Math.cos(p)*62;lens.position.set(focus.x+Math.sin(azimuth)*horizontal,focus.y+Math.sin(p)*62,focus.z+Math.cos(azimuth)*horizontal);lens.lookAt(focus);lens.updateMatrixWorld(true);
+    azimuth=mix(azimuth,angleTarget,reduced?1:1-Math.exp(-dt*17));zoomFactor=mix(zoomFactor,zoomTarget,reduced?1:1-Math.exp(-dt*17));
+    pitchNow=mix(pitchNow,massifBuildView?.96:v.atSea?.785:.66,snap||reduced?1:1-Math.exp(-dt*14));
+    if(!fit(zoomFactor*(v.atSea?1.39:massifBuildView?1:1.12)))return false;
+    const p=pitchNow,horizontal=Math.cos(p)*62;lens.position.set(focus.x+Math.sin(azimuth)*horizontal,focus.y+Math.sin(p)*62,focus.z+Math.cos(azimuth)*horizontal);lens.lookAt(focus);lens.updateMatrixWorld(true);
     const water=massifVisual.waterMask();seaMat.uniforms.uSkiffOn.value=water?1:0;if(water){seaMat.uniforms.uSkiffCenter.value.copy(water.center);seaMat.uniforms.uSkiffLocal.value.copy(water.matrix);for(let i=0;i<water.spans.length;i++)seaMat.uniforms.uSkiffSpans.value[i].copy(water.spans[i]);}
     const weather=seaWeather(s.t),cycle=s.t%900;syncSky(elapsed,cycle>=694?.8:0,weather.storm,cycle>=560&&cycle<650?.5:0);syncRain(s,cycle>=610&&cycle<873?weather.storm:0,h,pose);
-    init=true;hasFrame=true;canvas.dataset.massifPresentation=v.atSea?'mer':'terre';canvas.dataset.massifHero=massifVisual.status().hero;canvas.dataset.massifCanot=massifVisual.status().canot;canvas.dataset.massifModel='blender';renderer.render(stage,lens);return true;
+    init=true;hasFrame=true;canvas.dataset.massifPresentation=v.atSea?'mer':'terre';canvas.dataset.massifHero=massifVisual.status().hero;canvas.dataset.massifCanot=massifVisual.status().canot;canvas.dataset.massifModel='blender';canvas.dataset.massifPreview=massifVisual.previewStatus();if(massifDraft&&canvas.dataset.massifPreview===massifDraft.kind)canvas.dataset.massifPreviewKey=massifDraftKey(massifDraft);else delete canvas.dataset.massifPreviewKey;massifGround=v.height;renderer.render(stage,lens);return true;
   }
   function draw(s:State,dt:number,presentation?:MotionPose){
     if(massifLab)hideMassif();
@@ -2304,8 +2309,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     cast.setFromCamera(cursor,lens);
     const {origin:o,direction:d}=cast.ray;
     if(d.y>=-.01)return null;
-    const start=Math.max(0,(22-o.y)/d.y), end=(.024-o.y)/d.y+.04;
-    const height=(x:number,z:number)=>groundState?constructionGround(groundState,x,z):worldHeight(liveSeed,x,z);
+    const start=Math.max(0,((massifGround?160:22)-o.y)/d.y), end=(.024-o.y)/d.y+.04;
+    const height=(x:number,z:number)=>massifGround?massifGround(x,z):groundState?constructionGround(groundState,x,z):worldHeight(liveSeed,x,z);
     const alt=(r:number)=>o.y+d.y*r - Math.max(.024,height(o.x+d.x*r,o.z+d.z*r));
     for(let f=start;f<=end+1.24;f+=1.24){
       const p=Math.min(f,end);
@@ -2345,7 +2350,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return false;
   }
   return {
-    ...(massifLab?{prepareMassif,releaseMassif,drawMassif}:{}),
+    ...(massifLab?{prepareMassif,releaseMassif,drawMassif,setMassifDraft}:{}),
     ...(dentLab?{prepareDent,releaseDent:()=>{dentPreparation++;hideDent();dentHost?.release();},drawDent}:{}),
     prepareExpeditionParts,draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,setMoulin,presentMountedPier,invalidateCableSnapshot,
     prepareExpeditionMoulin:(retry=false)=>moulinScene?.request(retry),expeditionMoulinStatus:()=>moulinScene?.status()??'attente',

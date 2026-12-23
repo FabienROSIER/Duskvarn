@@ -12,6 +12,7 @@ import {presentationNativeDent} from './expedition-dent.ts';
 import {massifIsland,initialMassifProfile,type MassifSite} from './massif-terrain.ts';
 import {dentIsland} from './dent-terrain.ts';
 import {presentationNativeMassif} from './expedition-massif.ts';
+import {massifCampDraft,type MassifDraft} from './massif-app-camp.ts';
 import {combeGeometry,nativeCampGeometry,nativeCampFireBurns} from './expedition-massif-camp.ts';
 import {makeAlpineTerrainLayer} from './massif-native-terrain.ts';
 import type {MassifAssetStatus} from './expedition-massif-owner.ts';
@@ -121,7 +122,7 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
  const waterMatrix=new T.Matrix4(),waterSpans=Array.from({length:skiffWaterCount},()=>new T.Vector2());
  let nativeSlices:ReturnType<typeof skiffSlices>|undefined;
  function waterMask(){if(!group.visible||!skiff?.group.visible)return null;nativeSlices??=skiffSlices(skiff.rooflessHull.geometry);skiff.group.updateWorldMatrix(true,false);waterMatrix.copy(skiff.group.matrixWorld).invert();skiffWaterSpans(nativeSlices,skiff.group.matrixWorld,waterSpans);return {matrix:waterMatrix,spans:waterSpans,center:new T.Vector2(skiff.group.position.x,skiff.group.position.z)};}
- function sync(s:ExpeditionSession|null,dt=0,reduced=false){
+ function sync(s:ExpeditionSession|null,dt=0,reduced=false,draft:MassifDraft|null=null){
   group.visible=false;if(dead||!ready()||!s||s.cloches.world.seed!==seed||s.massif?.profile!==profile)return false;
   const v=presentationNativeMassif(s);if(!v)return false;
   terrain.sync(v.player,35);dentTerrain.sync(v.player,35);
@@ -130,10 +131,12 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
   const desired=resources?[...resources.map(n=>({id:n.id,x:n.x,z:n.z,name:n.kind==='bois'?(n.left>0?'PinAlpin':'SoucheAlpine'):n.kind==='pierre'?(n.left>0?'GisementAlpin':'GisementEpuise'):n.left>0?'FibreAlpine':null})),...combeGeometry(site).decorative.map(n=>({...n,name:'PinRampant'}))]:[];
   for(const item of desired){if(!item.name){const m=combe.get(item.id);if(m)m.visible=false;continue;}const unit=base.parts.get(item.name)!;let m=combe.get(item.id);if(!m){m=mesh(unit,item.id);combe.set(item.id,m);cr.add(m);}m.geometry=unit.geometry;m.material=unit.material;m.userData.assetUnit=item.name;m.visible=true;m.position.set(item.x,site.height(item),item.z);m.rotation.y=item.id==='combe-bois-2'?.8:item.id==='combe-pin-tordu'?-.5:0;}
   const camp=nativeCampGeometry(s);if(s.massifCamp?.nodes&&!camp)return false;
-  const roof=camp?.roof;roofGroup!.visible=!!roof;if(roof){roofTop!.position.set(roof.x,roof.underside,roof.z);roofTop!.rotation.y=roof.a;for(const [i,p] of roof.feet.entries()){const m=roofFeet[i]!;m.position.set(p.x,p.y,p.z);m.rotation.y=roof.a;m.scale.y=roof.underside-p.y;}}
-  const f=camp?.fire,fr=roots.get('feu')!;fr.visible=!!f;if(f&&hearth&&fire){fr.position.set(f.x,f.y,f.z);const key=JSON.stringify(f);if(key!==fireKey){const src=fire.base.geometry.getAttribute('position'),p=hearth.geometry.getAttribute('position'),height=(x:number,z:number)=>site.height({x:f.x+x,z:f.z+z})-f.y;
+  const proposed=!v.atSea&&draft?massifCampDraft(s,ready(),draft.kind,draft.p,draft.a):null;
+  const ghost=proposed?.ok?proposed.geometry:undefined;
+  const roof=camp?.roof??(ghost&&'feet' in ghost?ghost:undefined);roofGroup!.visible=!!roof;roofGroup!.userData.preview=!!roof&&!camp?.roof;if(roof){roofTop!.position.set(roof.x,roof.underside,roof.z);roofTop!.rotation.y=roof.a;for(const [i,p] of roof.feet.entries()){const m=roofFeet[i]!;m.position.set(p.x,p.y,p.z);m.rotation.y=roof.a;m.scale.y=roof.underside-p.y;}}
+  const f=camp?.fire??(ghost&&'radius' in ghost?ghost:undefined),fr=roots.get('feu')!;fr.visible=!!f;fr.userData.preview=!!f&&!camp?.fire;if(f&&hearth&&fire){fr.position.set(f.x,f.y,f.z);const key=JSON.stringify(f);if(key!==fireKey){const src=fire.base.geometry.getAttribute('position'),p=hearth.geometry.getAttribute('position'),height=(x:number,z:number)=>site.height({x:f.x+x,z:f.z+z})-f.y;
     for(const part of islands.parts){let delta=height(part.centerXZ[0]!*islands.scale,part.centerXZ[1]!*islands.scale);if(part.kind==='stone')delta=Math.min(delta,...part.baseVertices.map(i=>height(src.getX(i)*islands.scale,src.getZ(i)*islands.scale)-src.getY(i)*islands.scale))-.005;for(const i of part.vertices){const y=part.kind==='bed'?height(src.getX(i)*islands.scale,src.getZ(i)*islands.scale):delta;p.setXYZ(i,src.getX(i),src.getY(i)+y/islands.scale,src.getZ(i));}}
-    p.needsUpdate=true;hearth.geometry.computeBoundingSphere();hearth.geometry.computeVertexNormals();fireKey=key;}hearthLight!.visible=nativeCampFireBurns(s);flame!.visible=hearthLight!.visible;flame!.scale.y=1+.09*Math.sin(s.cloches.world.t*4.3);}
+    p.needsUpdate=true;hearth.geometry.computeBoundingSphere();hearth.geometry.computeVertexNormals();fireKey=key;}hearthLight!.visible=!!camp?.fire&&nativeCampFireBurns(s);flame!.visible=hearthLight!.visible;flame!.scale.y=1+.09*Math.sin(s.cloches.world.t*4.3);}
   // Actor geometry and boat parts are true validated .126 assets. This stage is not hooked to any app input.
   const w=s.cloches.world,speed=lastPlayer&&w.t>lastPlayer.t?Math.min(4.7,Math.hypot(v.player.x-lastPlayer.x,v.player.z-lastPlayer.z)/(w.t-lastPlayer.t)):0;lastPlayer={x:v.player.x,z:v.player.z,t:w.t};skiff!.group.visible=true;skiff!.group.position.x=v.boat.x;skiff!.group.position.z=v.boat.z;skiff!.group.rotation.y=v.boat.heading;animateSkiff(skiff!,w.t,v.boat.speed,0,reduced);
   const p=v.player,y=v.atSea?skiff!.group.position.y:site.height(p);hero!.scene.visible=true;hero!.scene.position.set(p.x,y,p.z);hero!.scene.rotation.y=p.a;
@@ -142,5 +145,5 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
   if(w.atelier?.cape&&!hero!.capeVisible){gearRequired=true;gearReady=false;gearFailed=true;return false;}
   group.visible=true;return true;
  }
- return {group,request,prepareSession,sync,ready,waterMask,status:snapshotStatus,markFrameUnavailable(){frameFault=true;group.visible=false;},dispose(){if(dead)return;dead=true;group.visible=false;for(const k of keys)status[k]='indisponible';terrain.dispose();dentTerrain.dispose();for(const a of staticModels.values())a.dispose();ownedGeometries.forEach(x=>x.dispose());ownedMaterials.forEach(x=>x.dispose());hero?.disposeTools();if(hero)releaseStaticModel(hero.scene);boat?.dispose();fire?.dispose();group.clear();group.removeFromParent();}};
+ return {group,request,prepareSession,sync,ready,waterMask,status:snapshotStatus,previewStatus(){return roofGroup?.visible&&roofGroup.userData.preview?'toit':roots.get('feu')?.visible&&roots.get('feu')?.userData.preview?'feu':'aucun';},markFrameUnavailable(){frameFault=true;group.visible=false;},dispose(){if(dead)return;dead=true;group.visible=false;for(const k of keys)status[k]='indisponible';terrain.dispose();dentTerrain.dispose();for(const a of staticModels.values())a.dispose();ownedGeometries.forEach(x=>x.dispose());ownedMaterials.forEach(x=>x.dispose());hero?.disposeTools();if(hero)releaseStaticModel(hero.scene);boat?.dispose();fire?.dispose();group.clear();group.removeFromParent();}};
 }

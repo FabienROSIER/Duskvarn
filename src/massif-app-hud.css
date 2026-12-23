@@ -1,0 +1,13 @@
+/* Only the explicit Massif laboratory. Reuse the game's native blueprint icons. */
+body.massif-excursion #tools :is(#craft,#attack),body.massif-excursion .cameras #map-open{display:none}
+body.massif-excursion #tools #build:not([hidden]){display:flex;min-width:44px;min-height:44px}
+body.massif-excursion #tools #gather{min-width:44px;min-height:44px}
+body.massif-excursion #build-panel .blueprints button{min-width:44px;min-height:44px}
+body.massif-excursion #build-panel .placement button{min-height:44px}
+@media(min-width:761px) and (max-height:450px){
+ body.in-game.massif-excursion #tools #build:not([hidden]){display:flex;width:115px}
+ body.in-game.massif-excursion:has(#build:not([hidden])) .messages{right:calc(var(--edge-right) + 253px)}
+}
+body.massif-excursion #build-panel .blueprints{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.massif-excursion #build-panel .blueprints button{grid-column:auto}
+body.massif-excursion #build-panel .build-help-text{overflow-wrap:anywhere}

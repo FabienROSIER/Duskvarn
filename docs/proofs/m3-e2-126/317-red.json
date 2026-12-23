@@ -1,0 +1,192 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "experiments/expedition-massif-e2/playwright.config.ts",
+      "--grep=E2 real touch camp 317",
+      "--workers=1",
+      "--retries=0",
+      "--trace=off",
+      "--reporter=list,json"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/.tmp/e2-browser-317",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2",
+        "testIgnore": [],
+        "testMatch": [
+          "massif-e2.spec.ts"
+        ],
+        "timeout": 1800000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/.tmp/e2-browser-317",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2",
+        "testIgnore": [],
+        "testMatch": "massif-e2.spec.ts",
+        "timeout": 1800000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49365",
+          "hasTouch": true,
+          "trace": "off",
+          "launchOptions": {
+            "executablePath": "/tmp/dusk-chromium-npm/native/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "node_modules/.bin/vite --config experiments/expedition-massif-e2/vite.config.ts --configLoader runner --mode expedition-massif-lab --host 127.0.0.1 --port 49365 --strictPort",
+      "url": "http://127.0.0.1:49365",
+      "reuseExistingServer": false,
+      "timeout": 30000,
+      "cwd": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab"
+    }
+  },
+  "suites": [
+    {
+      "title": "massif-e2.spec.ts",
+      "file": "massif-e2.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "E2 real touch camp 317",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 1800000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1513817,
+                  "error": {
+                    "message": "Error: real Massif foot point not reached {\"x\":126,\"z\":-232.6} now {\"x\":170.5870453708684,\"z\":-165.16209358147742,\"a\":-2.5574140968815766}",
+                    "stack": "Error: real Massif foot point not reached {\"x\":126,\"z\":-232.6} now {\"x\":170.5870453708684,\"z\":-165.16209358147742,\"a\":-2.5574140968815766}\n    at foot (/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:30:9)\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:66:148",
+                    "location": {
+                      "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts",
+                      "column": 9,
+                      "line": 30
+                    },
+                    "snippet": " \u001b[90m 28 |\u001b[39m  \u001b[36mfor\u001b[39m(\u001b[36mlet\u001b[39m i\u001b[33m=\u001b[39m\u001b[35m0\u001b[39m\u001b[33m;\u001b[39mi\u001b[33m<\u001b[39m\u001b[35m160\u001b[39m\u001b[33m;\u001b[39mi\u001b[33m++\u001b[39m){\u001b[36mconst\u001b[39m v\u001b[33m=\u001b[39mpresentationNativeMassif(s)\u001b[33m!\u001b[39m\u001b[33m.\u001b[39mplayer\u001b[33m,\u001b[39mdx\u001b[33m=\u001b[39mq\u001b[33m.\u001b[39mx\u001b[33m-\u001b[39mv\u001b[33m.\u001b[39mx\u001b[33m,\u001b[39mdz\u001b[33m=\u001b[39mq\u001b[33m.\u001b[39mz\u001b[33m-\u001b[39mv\u001b[33m.\u001b[39mz\u001b[33m,\u001b[39m\u001b[33mL\u001b[39m\u001b[33m=\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mhypot(dx\u001b[33m,\u001b[39mdz)\u001b[33m;\u001b[39m\u001b[36mif\u001b[39m(\u001b[33mL\u001b[39m\u001b[33m<\u001b[39m\u001b[33mgap\u001b[39m)\u001b[36mreturn\u001b[39m s\u001b[33m;\u001b[39m\n \u001b[90m 29 |\u001b[39m   \u001b[36mawait\u001b[39m touchHold(p\u001b[33m,\u001b[39m\u001b[35m29\u001b[39m\u001b[33m*\u001b[39mdx\u001b[33m/\u001b[39m\u001b[33mL\u001b[39m\u001b[33m,\u001b[39m\u001b[35m29\u001b[39m\u001b[33m*\u001b[39mdz\u001b[33m/\u001b[39m\u001b[33mL\u001b[39m\u001b[33m,\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmax(\u001b[35m75\u001b[39m\u001b[33m,\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmin(\u001b[35m1900\u001b[39m\u001b[33m,\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mfloor((\u001b[33mL\u001b[39m\u001b[33m-\u001b[39m\u001b[35m.16\u001b[39m)\u001b[33m/\u001b[39m\u001b[35m4.7\u001b[39m\u001b[33m*\u001b[39m\u001b[35m1000\u001b[39m))))\u001b[33m;\u001b[39ms\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m durable(p\u001b[33m,\u001b[39m\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 30 |\u001b[39m  }\u001b[36mthrow\u001b[39m \u001b[33mError\u001b[39m(\u001b[32m'real Massif foot point not reached '\u001b[39m\u001b[33m+\u001b[39m\u001b[33mJSON\u001b[39m\u001b[33m.\u001b[39mstringify(q)\u001b[33m+\u001b[39m\u001b[32m' now '\u001b[39m\u001b[33m+\u001b[39m\u001b[33mJSON\u001b[39m\u001b[33m.\u001b[39mstringify(presentationNativeMassif(s)\u001b[33m!\u001b[39m\u001b[33m.\u001b[39mplayer))\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 31 |\u001b[39m }\n \u001b[90m 32 |\u001b[39m \u001b[36masync\u001b[39m \u001b[36mfunction\u001b[39m walkAroundCamp(p\u001b[33m:\u001b[39m\u001b[33mPage\u001b[39m\u001b[33m,\u001b[39ms\u001b[33m:\u001b[39m\u001b[33mExpeditionSession\u001b[39m\u001b[33m,\u001b[39mtarget\u001b[33m:\u001b[39m{x\u001b[33m:\u001b[39mnumber\u001b[33m;\u001b[39mz\u001b[33m:\u001b[39mnumber}){\n \u001b[90m 33 |\u001b[39m  \u001b[90m// Diagnostic navigation: select only genuine native walkable segments, then steer with the real joystick.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts",
+                        "column": 9,
+                        "line": 30
+                      },
+                      "message": "Error: real Massif foot point not reached {\"x\":126,\"z\":-232.6} now {\"x\":170.5870453708684,\"z\":-165.16209358147742,\"a\":-2.5574140968815766}\n\n  28 |  for(let i=0;i<160;i++){const v=presentationNativeMassif(s)!.player,dx=q.x-v.x,dz=q.z-v.z,L=Math.hypot(dx,dz);if(L<gap)return s;\n  29 |   await touchHold(p,29*dx/L,29*dz/L,Math.max(75,Math.min(1900,Math.floor((L-.16)/4.7*1000))));s=await durable(p,true);\n> 30 |  }throw Error('real Massif foot point not reached '+JSON.stringify(q)+' now '+JSON.stringify(presentationNativeMassif(s)!.player));\n     |         ^\n  31 | }\n  32 | async function walkAroundCamp(p:Page,s:ExpeditionSession,target:{x:number;z:number}){\n  33 |  // Diagnostic navigation: select only genuine native walkable segments, then steer with the real joystick.\n    at foot (/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:30:9)\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:66:148"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T17:40:21.181Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/.tmp/e2-browser-317/massif-e2-E2-real-touch-camp-317/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts",
+                    "column": 9,
+                    "line": 30
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "d90fa79aa7f9267656f5-69b49bc554cd20a68dfd",
+          "file": "massif-e2.spec.ts",
+          "line": 53,
+          "column": 28
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T17:40:18.924Z",
+    "duration": 1516356.939,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

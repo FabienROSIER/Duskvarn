@@ -59,6 +59,7 @@ function reachMassifGate(seed:number,paid:boolean){
 import {deriveMassifCampCopy,readNativeMassifCampSave} from '../src/expedition-save.ts';
 import {enableNativeCombe,combeGeometry,gatherNativeCombe,previewNativeMassifCamp,placeNativeMassifCamp,nativeCampGeometry,nativeCampFireBurns} from '../src/expedition-massif-camp.ts';
 import {isWet,costs} from '../src/world.ts';
+import {massifFieldControls,massifCampDraft} from '../src/massif-app-camp.ts';
 const campFixtures=new Map<number,string>(),harvestFixtures=new Map<number,string>();
 for(const [seed,paid] of [[42,true],[317,false]] as const)test('real Massif heat and Combe camp '+seed,async()=>{
  const r=reachMassifGate(seed,paid),s=r.get,w=()=>s().cloches.world,d=dentIsland(seed),dock=w().chart.docks.shoal;
@@ -69,9 +70,9 @@ for(const [seed,paid] of [[42,true],[317,false]] as const)test('real Massif heat
  const initialRead=await readMassifCampLabCopies(committed);assert.ok(initialRead.kind==='stable');assert.equal(committed.primary,saveExpedition(copy.session));r.replace(initialRead.session);
  const initial=saveExpedition(s());for(const dt of [0,-1,NaN,Infinity])stepExpeditionSession(s(),dt,idle);assert.equal(saveExpedition(s()),initial);assert.equal(readNativeMassifSave(initial).kind,'future');assert.equal(readNativeDentSave(initial).kind,'future');assert.equal(readExpeditionSave(initial).kind,'future');
  const f=massifIsland(seed,initialMassifProfile(seed)),g=combeGeometry(f),pose=()=>presentationNativeMassif(s())!.player;
- const beforeSea=saveExpedition(s());assert.equal(enableNativeCombe(s(),true).ok,false);assert.equal(saveExpedition(s()),beforeSea);
+ const beforeSea=saveExpedition(s());assert.equal(massifFieldControls(s(),true).build,'none');assert.equal(massifFieldControls(s(),false).action,'none');assert.equal(enableNativeCombe(s(),true).ok,false);assert.equal(saveExpedition(s()),beforeSea);
  r.row(f.dock.berth,()=>poseNativeMassif(s()));assert.ok(interactNativeMassif(s()).ok);
- assert.equal(enableNativeCombe(s(),false).ok,false);assert.ok(enableNativeCombe(s(),true).ok);
+ assert.deepEqual(massifFieldControls(s(),true),{action:'embark',build:'discover'});assert.equal(enableNativeCombe(s(),false).ok,false);assert.ok(enableNativeCombe(s(),true).ok);assert.deepEqual(massifFieldControls(s(),true),{action:'embark',build:'camp'});
  const quay=saveExpedition(s());assert.equal(enableNativeCombe(s(),true).ok,false);assert.equal(gatherNativeCombe(s()).ok,false);assert.equal(previewNativeMassifCamp(s(),'feu',f.dock.land).ok,false);assert.equal(saveExpedition(s()),quay);
  const proofs:unknown[]=[];
  const reload=async()=>{const raw=saveExpedition(s()),previous=committed;committed=await repo.save(committed,raw);
@@ -86,7 +87,7 @@ for(const [seed,paid] of [[42,true],[317,false]] as const)test('real Massif heat
   const n=s().massifCamp!.nodes![i];r.walk(g.center,pose);
   const q=i<2?{x:n.x+(i===0?1.6:-1.6),z:n.z}:{x:n.x,z:n.z-1.6};
   r.walk(q,pose,.04);let acts=0;
-  while(s().massifCamp!.nodes![i].left>0){const current=s().massifCamp!.nodes![i],prev=w().bag[current.kind],left=current.left;
+  while(s().massifCamp!.nodes![i].left>0){const current=s().massifCamp!.nodes![i],prev=w().bag[current.kind],left=current.left;const local=massifFieldControls(s(),true);assert.equal(local.action,'gather');assert.equal(local.resource?.id,current.id);
    if(!gatherNativeCombe(s(),current.id).ok){r.tick(.25);assert.ok(++acts<150);continue;}
    assert.equal(w().bag[current.kind]-prev,left-current.left);acts++;assert.ok(acts<150);
   }
@@ -99,7 +100,15 @@ for(const [seed,paid] of [[42,true],[317,false]] as const)test('real Massif heat
  const priorCamp=saveExpedition(s()),materials={...w().bag};
  const poor=readNativeMassifCampSave(priorCamp);assert.ok(poor.kind==='composite');poor.session.cloches.world.bag.bois=0;const poorBefore=saveExpedition(poor.session);assert.equal(placeNativeMassifCamp(poor.session,'toit',target).ok,false);assert.equal(saveExpedition(poor.session),poorBefore); // focused insufficient-stock clone, not route
 
- const roof=previewNativeMassifCamp(s(),'toit',target);assert.ok(roof.ok,JSON.stringify(roof));assert.equal(saveExpedition(s()),priorCamp);
+ // A genuine 45° roof admits a real entry around its eastern post (the direct line is intentionally blocked).
+ const rotated=readNativeMassifCampSave(priorCamp);assert.ok(rotated.kind==='composite');
+ const rv=previewNativeMassifCamp(rotated.session,'toit',target,Math.PI/4);if(seed===42)assert.ok(rv.ok);
+ if(rv.ok){const rr=runner(rotated.session,paid),rs=rr.get,pp=()=>presentationNativeMassif(rs())!.player;assert.ok(placeNativeMassifCamp(rs(),'toit',target,Math.PI/4).ok);assert.ok(placeNativeMassifCamp(rs(),'feu',target).ok);
+  const end={x:target.x+1.15,z:target.z},safe=[{x:stand.x,z:stand.z+1.1},{x:end.x,z:stand.z+1.1},end];
+  assert.ok(nativeCampGeometry(rs())!.roof!.feet.some(f=>Math.abs(f.z-target.z)<.4&&f.x>end.x&&f.x<stand.x));
+  for(const q of safe)rr.walk(q,pp,.08);assert.ok(presentationNativeMassif(rs())!.exposure.covered);assert.equal(presentationNativeMassif(rs())!.thermalRate,14);
+  for(const q of [safe[1],safe[0],stand])rr.walk(q,pp,.08);assert.equal(rs().cloches.world.died,0);}
+ const draft=massifCampDraft(s(),true,'toit',target,Math.PI*2);assert.ok(draft.ok);assert.equal(draft.geometry.a,Math.atan2(Math.sin(Math.PI*2),Math.cos(Math.PI*2)));assert.equal(massifCampDraft(s(),false,'toit',target,0).ok,false);const roof=previewNativeMassifCamp(s(),'toit',target);assert.ok(roof.ok,JSON.stringify(roof));assert.equal(saveExpedition(s()),priorCamp);
  assert.ok(placeNativeMassifCamp(s(),'toit',target).ok);assert.ok(placeNativeMassifCamp(s(),'feu',target).ok);
  assert.equal(w().bag.bois,materials.bois-7);assert.equal(w().bag.pierre,materials.pierre-3);assert.equal(w().bag.fibre,materials.fibre-3);
  const geo=nativeCampGeometry(s())!;assert.equal(geo.roof!.feet.length,4);assert.ok(geo.roof!.feet.every(q=>q.y===f.height(q)));assert.ok(nativeCampFireBurns(s()));
