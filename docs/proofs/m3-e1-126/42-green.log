@@ -1,0 +1,13 @@
+[WebServer] (node:18) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] The `runner` config loader is deprecated and will be removed in Vite 9. Use `bundle` or `native` instead.
+
+Running 1 test using 1 worker
+
+(node:39) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 experiments/expedition-massif-e1/massif-e1.spec.ts:24:1 › paid 42 native touch Dent to Massif and actual Goulet return + Moulin (6.3m)
+
+  Slow test file: experiments/expedition-massif-e1/massif-e1.spec.ts (6.3m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (6.4m)

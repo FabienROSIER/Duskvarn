@@ -1,3 +1,6 @@
+import {presentationNativeMassif} from './expedition-massif.ts';
+import type {ExpeditionSession} from './expedition-session.ts';
+import type {makeMassifNativeScene} from './massif-native-scene.ts';
 import {makeMaritimeOptics} from './amers-optiques-baked.ts';
 import {makeCordeTreuil} from './corde-treuil-baked.ts';
 import {makeWinchRivage} from './treuil-rivage-baked.ts';
@@ -286,7 +289,7 @@ function coastline(s: State, paths: [Point, Point][]) {
 function makeSea() {
   const mat = new T.ShaderMaterial({
     uniforms: {
-      uTime:{value:0}, uTide:{value:null as T.DataTexture|null}, uShoalTide:{value:null as T.DataTexture|null}, uShoalCenter:{value:new T.Vector2()}, uShoalEnabled:{value:0}, uNight:{value:0}, uStorm:{value:0},
+      uTime:{value:0}, uTide:{value:null as T.DataTexture|null}, uShoalTide:{value:null as T.DataTexture|null}, uShoalCenter:{value:new T.Vector2()}, uShoalEnabled:{value:0}, uAlpineMode:{value:0},uAlpineDentTide:{value:null as T.DataTexture|null},uAlpineMassifTide:{value:null as T.DataTexture|null},uAlpineDentCenter:{value:new T.Vector2()},uAlpineMassifCenter:{value:new T.Vector2()}, uNight:{value:0}, uStorm:{value:0},
       uReefFoam:{value:null as T.DataTexture|null}, uSprayRain:{value:0}, uReefOrigin:{value:new T.Vector2()},
       uReefForward:{value:new T.Vector2()}, uReefSide:{value:new T.Vector2()}, uReefRect:{value:new T.Vector4()},
       uSkiffOn:{value:0},uSkiffCenter:{value:new T.Vector2()},uSkiffLocal:{value:new T.Matrix4()},uSkiffSpans:{value:Array.from({length:skiffWaterCount},()=>new T.Vector2())},
@@ -299,6 +302,7 @@ function makeSea() {
     fragmentShader: `varying vec3 vWorld; varying float vDepth;
       uniform float uTime,uNight,uStorm; uniform vec3 uDeep,uShallow,uBrine,uFoam,uFog; uniform sampler2D uTide,uShoalTide; uniform vec2 uShoalCenter; uniform float uShoalEnabled;
       uniform sampler2D uReefFoam; uniform float uSprayRain;
+      uniform float uAlpineMode;uniform sampler2D uAlpineDentTide,uAlpineMassifTide;uniform vec2 uAlpineDentCenter,uAlpineMassifCenter;
       uniform vec2 uReefOrigin,uReefForward,uReefSide; uniform vec4 uReefRect;
       uniform float uSkiffOn; uniform vec2 uSkiffCenter; uniform mat4 uSkiffLocal;
       uniform vec2 uSkiffSpans[${skiffWaterCount}];
@@ -324,6 +328,14 @@ function makeSea() {
           float sh=texture2D(uShoalTide,vec2(b*.15915494+.5+.0009765625,.5)).r*110.;
           float v=length(small)-sh;
           if(v<ed){ed=v;a=b;}
+        }
+        if(uAlpineMode>.5){
+          vec2 dent=p-uAlpineDentCenter,massif=p-uAlpineMassifCenter;
+          float ad=atan(dent.y,dent.x),am=atan(massif.y,massif.x);
+          vec2 td=texture2D(uAlpineDentTide,vec2(ad*.15915494+.5+.0009765625,.5)).rg;
+          vec2 tm=texture2D(uAlpineMassifTide,vec2(am*.15915494+.5+.0009765625,.5)).rg;
+          float dr=dot(td,vec2(65280.,255.))/65535.*160.;float mr=dot(tm,vec2(65280.,255.))/65535.*160.;
+          float de=length(dent)-dr,me=length(massif)-mr;ed=min(de,me);a=de<me?ad:am;
         }
         float d=max(0.,ed);
         float swell=dot(p,vec2(.55,.22))-uTime*.68+1.6*sin(dot(p,vec2(.071,-.125)));
@@ -637,7 +649,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const chalkBatch=createChalkBatch(stage);
   const ferrures=makeFerrureBatch(stage);
   // Only the isolated build mounts this asset; ordinary renderer has no added scene.
-  const dentLab=import.meta.env.MODE==='expedition-dent-lab';
+  const massifLab=import.meta.env.MODE==='expedition-massif-lab';
+  const dentLab=import.meta.env.MODE==='expedition-dent-lab'||massifLab;
   const moulinScene=import.meta.env.MODE==='expedition-v11-lab'||dentLab?createMoulinScene(stage,canvas):null;
   let dentHost:ReturnType<typeof makeDentRenderHost>|undefined,dentPreparation=0,dentFrameOwner:State|undefined;
   async function prepareDent(seed:number){
@@ -647,6 +660,29 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(dead||ticket!==dentPreparation)throw Error('Sélection Dent annulée.');
     return (dentHost??=makeDentRenderHost(stage)).prepare(seed);
   }
+  let massifVisual:ReturnType<typeof makeMassifNativeScene>|undefined,massifPreparation=0;
+  let massifWaterMaps:T.DataTexture[]=[],massifWaterSeed:number|undefined,massifOceanScale:T.Vector3|undefined;
+  let massifOriginalVisibility=new Map<T.Object3D,boolean>();
+  async function prepareMassif(session:ExpeditionSession,retry=false){
+    if(!massifLab||dead||!session.massif)throw Error('Massif réservé au laboratoire.');
+    const seed=session.cloches.world.seed;
+    if(massifVisual&&massifVisual.status().seed!==seed)releaseMassif();
+    const ticket=++massifPreparation;
+    const {makeMassifNativeScene}=await import('./massif-native-scene.ts');
+    const {massifIsland}=await import('./massif-terrain.ts');const {dentIsland}=await import('./dent-terrain.ts');const {massifShoreBytes}=await import('./massif-native-terrain.ts');
+    if(dead||ticket!==massifPreparation)throw Error('Sélection Massif annulée.');
+    const next=massifVisual??=makeMassifNativeScene(seed);
+    if(massifWaterSeed!==seed){massifWaterMaps.forEach(t=>t.dispose());const site=[dentIsland(seed),massifIsland(seed,session.massif.profile)];massifWaterMaps=site.map(f=>{const tex=new T.DataTexture(massifShoreBytes(f),512,1,T.RGBAFormat);tex.minFilter=tex.magFilter=T.LinearFilter;tex.wrapS=T.RepeatWrapping;tex.needsUpdate=true;return tex;});
+     seaMat.uniforms.uAlpineDentCenter.value.set(site[0]!.center.x,site[0]!.center.z);seaMat.uniforms.uAlpineMassifCenter.value.set(site[1]!.center.x,site[1]!.center.z);massifWaterSeed=seed;}
+    await next.prepareSession(session,retry);if(dead||ticket!==massifPreparation||next!==massifVisual)throw Error('Sélection Massif annulée.');return next;
+  }
+  function hideMassif(){
+    if(!massifLab)return;massifVisual?.group.removeFromParent();
+    for(const [object,visible] of massifOriginalVisibility)object.visible=visible;massifOriginalVisibility.clear();
+    if(massifOceanScale){sea.scale.copy(massifOceanScale);massifOceanScale=undefined;}seaMat.uniforms.uAlpineMode.value=0;
+    delete canvas.dataset.massifPresentation;delete canvas.dataset.massifHero;delete canvas.dataset.massifCanot;delete canvas.dataset.massifModel;
+  }
+  function releaseMassif(){hideMassif();massifPreparation++;massifVisual?.dispose();massifVisual=undefined;massifWaterMaps.forEach(t=>t.dispose());massifWaterMaps=[];massifWaterSeed=undefined;seaMat.uniforms.uAlpineDentTide.value=seaMat.uniforms.uAlpineMassifTide.value=null;}
   let moulinPose:Parameters<ReturnType<typeof createMoulinScene>['sync']>[1];
   function setMoulin(pose:typeof moulinPose){moulinPose=pose;if(pose)void moulinScene?.request();}
 
@@ -1967,6 +2003,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     alignToGround(s,e.x,e.z,enemyShadow);
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
+    if(massifLab)hideMassif();
     if(dentLab)hideDent();
     entity.model.visible=false;
     moulinScene?.hide();
@@ -2030,6 +2067,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return presentLatePierFrame(current,mountedGouletDetail(),canvas.dataset.gouletExcursion,()=>renderer.render(stage,lens),detail=>{canvas.dataset.gouletExcursion=detail;});
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
+    if(massifLab)hideMassif();
     if(dead)return;
     if(titleFrame)titleFrame='';
     if(dentLab)hideDent();
@@ -2103,6 +2141,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     delete canvas.dataset.dentPresentation;
   }
   function drawDent(s:State,v:NonNullable<ReturnType<typeof presentationNativeDent>>,seen:boolean,dt:number,pose:MotionPose){
+    if(massifLab)hideMassif();
     if(dead||!dentHost)return false;
     if(titleFrame)titleFrame='';const enteringDent=dentFrameOwner!==s;
     cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;
@@ -2150,7 +2189,29 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     else{entity.model.visible=false;playerShadow.visible=false;beast.group.visible=false;enemyShadow.visible=false;}
     init=true;hasFrame=true;renderer.render(stage,lens);dentFrameOwner=s;canvas.dataset.gouletExcursion=mountedGouletDetail();return true;
   }
+  // Same renderer, stage, lens, sky and sea as the historical app; one real active Massif scene.
+  function drawMassif(s:State,expedition:ExpeditionSession,dt:number,pose:MotionPose){
+    if(dead||!massifLab||!massifVisual||!massifVisual.ready())return false;
+    const v=presentationNativeMassif(expedition);if(!v)return false;
+    if(stateSeed!==s.seed)loadLand(s);hideDent();cleanCloches();cleanShoal();cleanSeaScenery();moulinScene?.hide();
+    dt=clamp(Number.isFinite(dt)?dt:0,0,.08);elapsed+=dt;
+    try{if(!massifVisual.sync(expedition,dt,reduced)){massifVisual.markFrameUnavailable();return false;}}catch{massifVisual.markFrameUnavailable();return false;}
+    if(!massifOceanScale){massifOceanScale=sea.scale.clone();sea.scale.y*=2.4;init=false;}
+    if(massifVisual.group.parent!==stage)stage.add(massifVisual.group);
+    for(const ob of stage.children)if(ob!==massifVisual.group&&ob!==sea&&ob!==rain.obj&&!(ob instanceof T.Light)){if(!massifOriginalVisibility.has(ob))massifOriginalVisibility.set(ob,ob.visible);ob.visible=false;}
+    lantern.intensity=0;preview.visible=false;fireShadow.visible=false;action=undefined;pending=undefined;owner=undefined;
+    seaMat.uniforms.uAlpineMode.value=1;seaMat.uniforms.uAlpineDentTide.value=massifWaterMaps[0];seaMat.uniforms.uAlpineMassifTide.value=massifWaterMaps[1];seaMat.uniforms.uShoalEnabled.value=0;seaMat.uniforms.uSprayRain.value=0;
+    const h=Math.max(v.height(pose.x,pose.z),v.dent.height(pose));const snap=!init||Math.hypot(focus.x-pose.x,focus.z-pose.z)>11;
+    focus.lerp(face.set(pose.x,h+.39,pose.z),snap||reduced?1:1-Math.exp(-dt*9));
+    const turn=Math.atan2(Math.sin(pose.a-heading),Math.cos(pose.a-heading));heading+=turn*(snap||reduced?1:1-Math.exp(-dt*20));
+    azimuth=mix(azimuth,angleTarget,reduced?1:1-Math.exp(-dt*17));zoomFactor=mix(zoomFactor,zoomTarget,reduced?1:1-Math.exp(-dt*17));if(!fit(zoomFactor*(v.atSea?1.39:1)))return false;
+    const p=.785,horizontal=Math.cos(p)*62;lens.position.set(focus.x+Math.sin(azimuth)*horizontal,focus.y+Math.sin(p)*62,focus.z+Math.cos(azimuth)*horizontal);lens.lookAt(focus);lens.updateMatrixWorld(true);
+    const water=massifVisual.waterMask();seaMat.uniforms.uSkiffOn.value=water?1:0;if(water){seaMat.uniforms.uSkiffCenter.value.copy(water.center);seaMat.uniforms.uSkiffLocal.value.copy(water.matrix);for(let i=0;i<water.spans.length;i++)seaMat.uniforms.uSkiffSpans.value[i].copy(water.spans[i]);}
+    const weather=seaWeather(s.t),cycle=s.t%900;syncSky(elapsed,cycle>=694?.8:0,weather.storm,cycle>=560&&cycle<650?.5:0);syncRain(s,cycle>=610&&cycle<873?weather.storm:0,h,pose);
+    init=true;hasFrame=true;canvas.dataset.massifPresentation=v.atSea?'mer':'terre';canvas.dataset.massifHero=massifVisual.status().hero;canvas.dataset.massifCanot=massifVisual.status().canot;canvas.dataset.massifModel='blender';renderer.render(stage,lens);return true;
+  }
   function draw(s:State,dt:number,presentation?:MotionPose){
+    if(massifLab)hideMassif();
     if(dead)return;
     if(dentLab)hideDent();
     cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;delete canvas.dataset.gouletExcursion;
@@ -2284,6 +2345,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return false;
   }
   return {
+    ...(massifLab?{prepareMassif,releaseMassif,drawMassif}:{}),
     ...(dentLab?{prepareDent,releaseDent:()=>{dentPreparation++;hideDent();dentHost?.release();},drawDent}:{}),
     prepareExpeditionParts,draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,setMoulin,presentMountedPier,invalidateCableSnapshot,
     prepareExpeditionMoulin:(retry=false)=>moulinScene?.request(retry),expeditionMoulinStatus:()=>moulinScene?.status()??'attente',
@@ -2295,6 +2357,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
       if(dead)return;dead=true;
+      if(massifLab)releaseMassif();
       if(dentLab)dentHost?.dispose();
       chalkBatch.dispose();ferrures.dispose();moulinScene?.dispose();
       heroDisplay.dispose();

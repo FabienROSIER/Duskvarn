@@ -1,0 +1,162 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "experiments/expedition-massif-e1/playwright.config.ts",
+      "--grep=paid 42 native touch",
+      "--workers=1",
+      "--retries=0",
+      "--trace=off",
+      "--reporter=list,json"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e1/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e1",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/.tmp/browser-42",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e1",
+        "testIgnore": [],
+        "testMatch": [
+          "massif-e1.spec.ts"
+        ],
+        "timeout": 900000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/.tmp/browser-42",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e1",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e1",
+        "testIgnore": [],
+        "testMatch": "massif-e1.spec.ts",
+        "timeout": 900000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49364",
+          "hasTouch": true,
+          "trace": "off",
+          "launchOptions": {
+            "executablePath": "/tmp/dusk-chromium-npm/native/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "node_modules/.bin/vite --config experiments/expedition-massif-e1/vite.config.ts --configLoader runner --mode expedition-massif-lab --host 127.0.0.1 --port 49364 --strictPort",
+      "url": "http://127.0.0.1:49364",
+      "reuseExistingServer": false,
+      "timeout": 30000,
+      "cwd": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab"
+    }
+  },
+  "suites": [
+    {
+      "title": "massif-e1.spec.ts",
+      "file": "massif-e1.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "paid 42 native touch Dent to Massif and actual Goulet return + Moulin",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 380795,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T16:51:57.159Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "83183b4908b3f41e2ed6-7decfdaaa078e1d4c228",
+          "file": "massif-e1.spec.ts",
+          "line": 24,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T16:51:54.847Z",
+    "duration": 383383.63999999996,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

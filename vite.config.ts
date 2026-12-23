@@ -12,7 +12,7 @@ const labEntry:Plugin={
   }}
 };
 export default defineConfig(({mode})=>({base:'./',build:{target:'es2022'},plugins:[
-  ...(mode==='expedition-v11-lab'||mode==='expedition-dent-lab'?[labEntry]:[]),{
+  ...(mode==='expedition-v11-lab'||mode==='expedition-dent-lab'||mode==='expedition-massif-lab'?[labEntry]:[]),{
   name:'duskvarn-release-mark',
   transformIndexHtml(html){return html.replace('<!-- DUSKVARN_VERSION -->','v'+release.version);}
 }]}));

@@ -1,0 +1,3 @@
+import {defineConfig} from '@playwright/test';
+const port=process.env.DUSK_MASSIF_E1_PORT??'49364',origin='http://127.0.0.1:'+port;
+export default defineConfig({testDir:'.',testMatch:'massif-e1.spec.ts',workers:1,retries:0,reporter:'list',timeout:900_000,outputDir:process.env.MASSIF_E1_OUTPUT??'.out',use:{baseURL:origin,hasTouch:true,trace:'retain-on-failure',launchOptions:{executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']}},webServer:{command:'node_modules/.bin/vite --config experiments/expedition-massif-e1/vite.config.ts --configLoader runner --mode expedition-massif-lab --host 127.0.0.1 --port '+port+' --strictPort',url:origin,reuseExistingServer:false,timeout:30_000,cwd:process.cwd()}});

@@ -7,6 +7,8 @@ import {makeCanot} from './canot-blender.ts';
 import {makeBlenderHero} from './heros-blender.ts';
 import {makeHearth} from './foyer-blender.ts';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
+import {skiffSlices,skiffWaterSpans,skiffWaterCount} from './skiff-waterline.ts';
+import {presentationNativeDent} from './expedition-dent.ts';
 import {massifIsland,initialMassifProfile,type MassifSite} from './massif-terrain.ts';
 import {dentIsland} from './dent-terrain.ts';
 import {presentationNativeMassif} from './expedition-massif.ts';
@@ -55,7 +57,10 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
  const ownedMaterials:T.Material[]=[];
  const combe=new Map<string,T.Mesh>();let fireKey='';
  const root=(k:Key)=>{const g=new T.Group();g.name='massif-'+k+'-actual';roots.set(k,g);group.add(g);return g;};
- const ready=()=>!dead&&keys.every(k=>status[k]==='blender');
+ let gearRequired=false,gearReady=true,gearFailed=false,gearTicket=0,frameFault=false;
+ const baseReady=()=>!dead&&keys.every(k=>status[k]==='blender');
+ const ready=()=>baseReady()&&!frameFault&&(!gearRequired||gearReady);
+ const snapshotStatus=()=>({...status,hero:frameFault?'indisponible' as const:status.hero==='blender'&&gearRequired&&!gearReady?(gearFailed?'indisponible' as const:'chargement' as const):status.hero});
  function installStatic(k:keyof typeof names,a:StaticAsset){
   const g=new T.Group();g.name='massif-'+k+'-actual';const localGeometry:T.BufferGeometry[]=[];const localRoofs:T.Mesh[]=[];let localTop:T.Group|undefined,localFeet:T.Mesh[]=[];
   try{
@@ -98,6 +103,24 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
   const running=pending.get(k);if(running)return running;if(status[k]==='blender'||status[k]==='indisponible'&&!retry)return Promise.resolve();status[k]='chargement';const n=(attempts.get(k)??0)+1;attempts.set(k,n);
   const p=constructionDeadline(async()=>{const a=await load(k,n);return {a,dispose:()=>release(a)};},timeout).then(w=>{if(dead){w.dispose();return;}try{mount(w.a);status[k]='blender';}catch(e){w.dispose();throw e;}}).catch(()=>{if(!dead)status[k]='indisponible';group.visible=false;}).finally(()=>pending.delete(k));pending.set(k,p);return p;
  })).then(()=>{});}
+ /** Prepare the actual saved cape offstage before the owner can consent to this scene. Does not step the source. */
+ async function prepareSession(s:ExpeditionSession,retry=false){
+  if(dead||s.cloches.world.seed!==seed||s.massif?.profile!==profile)return false;
+  const ticket=++gearTicket,w=s.cloches.world;gearRequired=!!w.atelier?.cape;gearReady=!gearRequired;gearFailed=false;frameFault=false;group.visible=false;
+  await request(retry);if(dead||ticket!==gearTicket||!baseReady())return false;
+  if(!gearRequired)return true;if(retry)hero!.retryCape();
+  const v=presentationNativeMassif(s)??presentationNativeDent(s),p=v?.player??w.player,y=v?v.height(p.x,p.z):Math.max(site.height(p),dent.height(p));
+  const deadline=performance.now()+timeout;
+  while(!dead&&ticket===gearTicket&&performance.now()<deadline){
+   hero!.scene.position.set(p.x,y,p.z);hero!.scene.rotation.y=p.a;
+   hero!.update({x:p.x,y,z:p.z,heading:p.a,zone:'massif-prepare',dt:0,speed:0,reduced:true,armed:false,elapsed:w.t,equippedCape:true});
+   if(hero!.capeVisible){gearReady=true;return true;}await new Promise<void>(r=>setTimeout(r,40));
+  }
+  if(ticket===gearTicket)gearFailed=true;return false;
+ }
+ const waterMatrix=new T.Matrix4(),waterSpans=Array.from({length:skiffWaterCount},()=>new T.Vector2());
+ let nativeSlices:ReturnType<typeof skiffSlices>|undefined;
+ function waterMask(){if(!group.visible||!skiff?.group.visible)return null;nativeSlices??=skiffSlices(skiff.rooflessHull.geometry);skiff.group.updateWorldMatrix(true,false);waterMatrix.copy(skiff.group.matrixWorld).invert();skiffWaterSpans(nativeSlices,skiff.group.matrixWorld,waterSpans);return {matrix:waterMatrix,spans:waterSpans,center:new T.Vector2(skiff.group.position.x,skiff.group.position.z)};}
  function sync(s:ExpeditionSession|null,dt=0,reduced=false){
   group.visible=false;if(dead||!ready()||!s||s.cloches.world.seed!==seed||s.massif?.profile!==profile)return false;
   const v=presentationNativeMassif(s);if(!v)return false;
@@ -116,8 +139,8 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
   const p=v.player,y=v.atSea?skiff!.group.position.y:site.height(p);hero!.scene.visible=true;hero!.scene.position.set(p.x,y,p.z);hero!.scene.rotation.y=p.a;
   hero!.update({x:p.x,y,z:p.z,heading:p.a,zone:'massif-'+profile,dt,speed:v.atSea?v.boat.speed:speed,reduced,armed:false,elapsed:w.t,equippedCape:!!w.atelier?.cape,seat:v.atSea?skiff!.group:undefined,oars:v.atSea?skiff!.oars:undefined,stroke:skiff!.stroke});
   // A saved cape is not silently stripped. Until its real host loader has loaded it, the full scene stays hidden.
-  if(w.atelier?.cape&&!hero!.capeVisible)return false;
+  if(w.atelier?.cape&&!hero!.capeVisible){gearRequired=true;gearReady=false;gearFailed=true;return false;}
   group.visible=true;return true;
  }
- return {group,request,sync,ready,status:()=>({...status}),dispose(){if(dead)return;dead=true;group.visible=false;for(const k of keys)status[k]='indisponible';terrain.dispose();dentTerrain.dispose();for(const a of staticModels.values())a.dispose();ownedGeometries.forEach(x=>x.dispose());ownedMaterials.forEach(x=>x.dispose());hero?.disposeTools();if(hero)releaseStaticModel(hero.scene);boat?.dispose();fire?.dispose();group.clear();group.removeFromParent();}};
+ return {group,request,prepareSession,sync,ready,waterMask,status:snapshotStatus,markFrameUnavailable(){frameFault=true;group.visible=false;},dispose(){if(dead)return;dead=true;group.visible=false;for(const k of keys)status[k]='indisponible';terrain.dispose();dentTerrain.dispose();for(const a of staticModels.values())a.dispose();ownedGeometries.forEach(x=>x.dispose());ownedMaterials.forEach(x=>x.dispose());hero?.disposeTools();if(hero)releaseStaticModel(hero.scene);boat?.dispose();fire?.dispose();group.clear();group.removeFromParent();}};
 }
