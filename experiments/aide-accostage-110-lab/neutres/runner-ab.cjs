@@ -1,11 +1,11 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),readline=require('node:readline'),{createHash}=require('node:crypto'),{execFileSync}=require('node:child_process'),{pathToFileURL}=require('node:url');
 const [repo,seed,arm,out,port0,mode]=process.argv.slice(2),tree='62f747cd3994d56a64002d15a3631907741f5032',key='duskvarn-v1-1';
-const sha=x=>createHash('sha256').update(x).digest('hex'),expected={'42':'68ba3e95bf8ef8d626dce7a0244a8f7cb5f6923dbfd4bd08b5225c1c8b821394','317':'fb60801aa0ec85d7ac69ecfa255b564c28db0f6439bdebee70858c0fe7630ff3'};
-if(!repo||!expected[seed]||!['A','B'].includes(arm)||!out||!port0)throw Error('Usage: runner-ab.cjs <clone-gelé> <42|317> <A|B> <sortie-opaque> <port> [--verify-only]');
+const sha=x=>createHash('sha256').update(x).digest('hex'),expected={'42':'68ba3e95bf8ef8d626dce7a0244a8f7cb5f6923dbfd4bd08b5225c1c8b821394','317':'fb60801aa0ec85d7ac69ecfa255b564c28db0f6439bdebee70858c0fe7630ff3','42-night':'720f19a0c9029fe6225758c786567b45d070bffaf951cc3f16ec5031e9a1976e','317-night':'bcdf7aa16b0ca2fd3aea8a1e9fbeb73fa80d1d12ee1c992772794ff2cf99523f'};
+if(!repo||!expected[seed]||!['A','B'].includes(arm)||!out||!port0)throw Error('Usage: runner-ab.cjs <clone-gelé> <42|317|42-night|317-night> <A|B> <sortie-opaque> <port> [--verify-only]');
 const root=path.resolve(repo),dir=path.resolve(out),port=Number(port0),dist=path.join(root,'dist');if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Port invalide');if(execFileSync('git',['-C',root,'rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim()!==tree||execFileSync('git',['-C',root,'diff','--name-only','HEAD'],{encoding:'utf8'}).trim())throw Error('Arbre de jeu différent');
 const asset=path.join(dist,'assets/index-mTCr0Lsa.js');if(sha(fs.readFileSync(asset))!=='1374960d23cd550ae86c347f6e4849ef46f0b1a3a71a1f9d389ea452d1b97676')throw Error('Dist différent');
 const raw=fs.readFileSync(path.join(__dirname,'fixtures',seed+'.json'),'utf8');if(sha(raw)!==expected[seed])throw Error('Carnet initial différent');if(fs.existsSync(dir))throw Error('Dossier déjà présent');
-const viewport=seed==='42'?{width:320,height:480}:{width:844,height:390},touch=seed==='42';
+const viewport=seed.startsWith('42')?{width:320,height:480}:{width:844,height:390},touch=seed.startsWith('42');
 if(mode==='--verify-only'){console.log(JSON.stringify({ok:true,tree,seed,fixtureSha256:sha(raw),viewport}));process.exit(0);}
 fs.mkdirSync(dir,{recursive:true,mode:0o700});fs.writeFileSync(path.join(dir,'evaluator-only-initial.json'),raw,{flag:'wx',mode:0o600});
 const {chromium}=require(path.join(root,'node_modules','playwright'));
