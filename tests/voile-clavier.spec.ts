@@ -10,6 +10,7 @@ async function arriverAuQuai(page:Page,seed:number){
   marcher(s,{x:22,z:-9},1);marcher(s,s.chart.docks.home.land,1.3);
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
   await page.goto('/');await page.locator('#continue').click();
+  await expect(page.locator('#scene')).toHaveAttribute('data-rivage','blender');
   const opener=page.getByRole('button',{name:'Choisir la voile',exact:true});
   await expect(page.locator('#gather')).toHaveAccessibleName('Embarquer vers l’autre rive');
   await opener.focus();await page.keyboard.press('Space');

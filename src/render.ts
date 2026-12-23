@@ -564,27 +564,6 @@ function makeIntruder() {
   const warning=sculpt(marks,warnMat); group.add(warning);
   return {group,body,halves,ankles,split,warning};
 }
-function roof() {
-  const c=new Clay();
-  for(const q of [-1,1]){
-    c.beam(v3(1.7*q,-.23,-1.23),v3(1.7*q,2.47,-1.23),.10,0x7d553e);
-    c.beam(v3(1.69*q,-.23,1.24),v3(1.69*q,1.94,1.24),.108,0x916345);
-    c.beam(v3(1.75*q,2.47,-1.35),v3(1.74*q,1.95,1.34),.091,0xa17b57);
-    for(const t of [-1,1])c.shape(post,0xc6a577,1.70*q,t<0?2.45:1.93,1.23*t,.25,.126,.24,.04,.14,.04);
-  }
-  c.beam(v3(-1.85,2.46,-1.24),v3(1.85,2.46,-1.24),.102,0x956646);
-  c.beam(v3(-1.85,1.96,1.25),v3(1.85,1.96,1.25),.082,0x8c644b);
-  const skin=new Clay();
-  for(let i=0;i<5;i++) {
-    const x=-1.85+i*.74, X=x+.74, y=2.49-.05*Math.sin(i/5*PI),Y=2.49-.05*Math.sin((i+1)/5*PI);
-    const a=v3(x,y,-1.34),b=v3(X,Y,-1.34),d=v3(x,1.995,.14),e=v3(X,1.995,.14);
-    const f=v3(x,1.97,1.33),g=v3(X,1.97,1.33),r=i%2===0?0xcfad79:0xedcc91;
-    skin.tri(a,d,b,r).tri(b,d,e,r).tri(d,f,g,r).tri(d,g,e,r);
-    skin.tri(b,d,a,0x846443).tri(e,d,b,0x926e4a).tri(g,f,d,0x846443).tri(e,g,d,0x926e4a);
-    skin.tri(f,v3(x+.08,1.79,1.35),g,i%2?0xa66046:0xcb8659);
-  }
-  return [c.geometry(),skin.geometry()] as const;
-}
 function flameMesh() {
   return new Clay().shape(sharp,0xef7537,-.14,.56,.015,.27,.56,.235,.13,.15,.25)
     .shape(sharp,0xe56b32,.16,.62,.006,.225,.61,.215,.05,.24,-.26)
@@ -1169,7 +1148,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   // Keep the GLB model contract separate from procedural harvest accents.
   const foliage={trunk:knot(),crown:leaf(),stump:stump(),logs:dryWood(),rocks:shalePile(),reeds:fibre(),berry:berry()};
   const farmEmpty=new T.BufferGeometry(),bed=farmEmpty,mill=farmEmpty,blade=farmEmpty,crops=farmEmpty,flax=farmEmpty,berries=farmEmpty,stack=farmEmpty;
-  const covers=roof(), fencing=new T.BufferGeometry(), base=new T.BufferGeometry(), flame=flameMesh();
+  const covers=[new T.BufferGeometry(),new T.BufferGeometry()] as const, fencing=new T.BufferGeometry(), base=new T.BufferGeometry(), flame=flameMesh();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
   const shoalModels={basalt:basaltSliver(),bent:bentTuft(),basket:basketGeometry()};
@@ -1342,35 +1321,42 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       .finally(()=>{hearthLoading=false;});
   }
   let shelterModel:Awaited<ReturnType<typeof makeShelter>>|undefined;
-  let shelterLoading=false,shelterAttempted=false;
-  canvas.dataset.toit='secours';
+  let shelterLoading=false,shelterAttempted=false,shelterFailed=false,shelterAttempts=0;
+  const roofSource=()=>shelterModel?'blender':loadedParts?'rivage':shelterFailed?'indisponible':'chargement';
+  const recoveredSource=()=>recoveredModel?'blender':loadedParts?'rivage':recoveredFailed?'indisponible':'chargement';
+  const roofReady=()=>roofSource()==='blender'||roofSource()==='rivage';
+  const recoveredReady=()=>recoveredSource()==='blender'||recoveredSource()==='rivage';
+  function updateRoofSource(){canvas.dataset.toit=roofSource();if(recoveredAttempted)canvas.dataset.voileRefuge=recoveredSource();}
+  canvas.dataset.toit='chargement';
   canvas.dataset.toitPreview='aucun';
   function preloadShelter(retry=false){
     if(dead||shelterModel||shelterLoading||(shelterAttempted&&!retry))return;
-    shelterAttempted=shelterLoading=true;
+    shelterAttempted=shelterLoading=true;shelterFailed=false;updateRoofSource();
+    const attempt=++shelterAttempts;
     void import('./toit-blender.ts').then(async({makeShelter})=>{
-      const asset=await makeShelter(new URL('./assets/abri.glb',import.meta.url).href);
+      const asset=await constructionDeadline(()=>makeShelter(constructionRetryUrl(new URL('./assets/abri.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
       shelterModel=asset;
       shared.add(asset.parts.Frame.geometry);shared.add(asset.parts.Cloth.geometry);
       roofGhostFrame.geometry=asset.parts.Frame.geometry;roofGhostCloth.geometry=asset.parts.Cloth.geometry;
       roofGhostCloth.material=previewClothMat;
-      canvas.dataset.toit='blender';
-    }).catch(()=>{/* Les toits Rivage restent disponibles et la protection ne dépend pas du GLB. */})
+      updateRoofSource();
+    }).catch(()=>{if(!dead){shelterFailed=true;updateRoofSource();}})
       .finally(()=>{shelterLoading=false;});
   }
   let recoveredModel:Awaited<ReturnType<typeof makeShelter>>|undefined;
-  let recoveredLoading=false,recoveredAttempted=false;
+  let recoveredLoading=false,recoveredAttempted=false,recoveredFailed=false,recoveredAttempts=0;
   canvas.dataset.voileRefuge='aucun';
   function preloadRecovered(retry=false){
     if(dead||recoveredModel||recoveredLoading||(recoveredAttempted&&!retry))return;
-    recoveredAttempted=recoveredLoading=true;
+    recoveredAttempted=recoveredLoading=true;recoveredFailed=false;updateRoofSource();
+    const attempt=++recoveredAttempts;
     void import('./toit-blender.ts').then(async({makeShelter})=>{
-      const asset=await makeShelter(new URL('./assets/voile-refuge.glb',import.meta.url).href,true);
+      const asset=await constructionDeadline(()=>makeShelter(constructionRetryUrl(new URL('./assets/voile-refuge.glb',import.meta.url).href,attempt),true));
       if(dead){asset.dispose();return;}
       recoveredModel=asset;
-      shared.add(asset.parts.Frame.geometry);shared.add(asset.parts.Cloth.geometry);
-    }).catch(()=>{/* Le premier toit Rivage continue à signaler le véritable couvert. */})
+      shared.add(asset.parts.Frame.geometry);shared.add(asset.parts.Cloth.geometry);updateRoofSource();
+    }).catch(()=>{if(!dead){recoveredFailed=true;updateRoofSource();}})
       .finally(()=>{recoveredLoading=false;});
   }
   let winchModel:Awaited<ReturnType<typeof makeWinch>>|undefined;
@@ -1521,7 +1507,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
       stage.traverse(o=>{if(o instanceof T.InstancedMesh)o.computeBoundingSphere();});
       loadedParts=parts;
-      updateWallSource();updateHearthSource();
+      updateWallSource();updateHearthSource();updateRoofSource();
       refreshSites=!!land;
       titleFrame='';
       canvas.dataset.rivage='blender';
@@ -1837,10 +1823,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         const original=b.id===chosen;
         if(!original&&!shelterAttempted)preloadShelter();
         if(original&&s.region==='home'&&dist(s.player,b)<38&&!recoveredAttempted)preloadRecovered();
-        const used=original?recoveredModel:shelterModel;
-        if(original){chosenRoof=true;roofsRivage++;}
+        const used=original?recoveredModel:shelterModel,ready=original?recoveredReady():roofReady();
+        o.root.visible=ready;
+        if(original){chosenRoof=true;if(ready)roofsRivage++;}
         else if(used)roofsBlender++;
-        else roofsRivage++;
+        else if(ready)roofsRivage++;
+        if(!ready)continue;
         const framePart=used?.parts.Frame, clothPart=used?.parts.Cloth;
         const clothOpaque=clothPart?.material??masonry,clothVeil=used?.veil??roofVeil;
         const already=o.roof.material===clothVeil,distance=dist(s.player,b);
@@ -1887,7 +1875,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     canvas.dataset.portes=doorClosed+'|'+doorOpen;
     if(canvas.dataset.toitRendus!==roofs)canvas.dataset.toitRendus=roofs;
     if(canvas.dataset.toitPremier!==first)canvas.dataset.toitPremier=first;
-    const recovered=chosenRoof?(recoveredModel?'blender':'secours'):'aucun';
+    const recovered=chosenRoof||recoveredAttempted?recoveredSource():'aucun';
     if(canvas.dataset.voileRefuge!==recovered)canvas.dataset.voileRefuge=recovered;
 
     if(canvas.dataset.toitProche!==nearRoof)canvas.dataset.toitProche=nearRoof;
@@ -1930,7 +1918,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function syncGhost(s:State){
     const g=ghost;preview.visible=!!g;
     if(g?.kind==='toit'&&!shelterAttempted)preloadShelter();
-    const roofPreview=g?.kind==='toit'?(shelterModel?'blender':'secours'):'aucun';
+    const roofPreview=g?.kind==='toit'?roofSource():'aucun';
     const roofPlacement=g?.kind==='toit'?(g.valid?'valide':'refuse'):'aucun';
     if(canvas.dataset.toitPreview!==roofPreview)canvas.dataset.toitPreview=roofPreview;
     if(canvas.dataset.toitPose!==roofPlacement)canvas.dataset.toitPose=roofPlacement;
@@ -1963,7 +1951,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     previewMat.color.setHex(g.valid?0x58d9a8:0xe37c6c);previewClothMat.color.copy(previewMat.color);signalMat.color.setHex(g.valid?0xa2f9cf:0xffa08b);
     goodLine.visible=g.valid;badLine.visible=!g.valid;
     ghostMark.scale.set((g.kind==='mur'||g.kind==='porte')?1.48:g.kind==='toit'?1.81:.86,1,(g.kind==='mur'||g.kind==='porte')?.53:g.kind==='toit'?1.34:.86);
-    for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind&&(k!=='feu'||hearthReady());
+    for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind&&(k!=='feu'||hearthReady())&&(k!=='toit'||roofReady());
   }
   let pending:Action|undefined,owner:State|undefined,action:ActionPose;
   function gesture(s:State,kind:Gesture,target?:Point,node?:string){
@@ -2411,7 +2399,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,setChalk,setFerrures,
+    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
