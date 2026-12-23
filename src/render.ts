@@ -991,7 +991,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   canvas.dataset.aulnaieOuvrages='attente';
   const aulnaieAsset=createAulnaieAssetSlot(async attempt=>{const {makeAulnaieBlender}=await import('./aulnaie-blender.ts');return makeAulnaieBlender(aulnaieRetryUrl(new URL('./assets/ouvrages-aulnaie.glb',import.meta.url).href,attempt));},status=>{canvas.dataset.aulnaieOuvrages=status==='blender'?'chargement':status;});
   let bancVeillemer:T.InstancedMesh|undefined;
-  canvas.dataset.poissonsVeillemer='attente';
+  canvas.dataset.poissonsVeillemer='attente';canvas.dataset.poissonsVeillemerVisibles='0';
   const poissonsAsset=createPoissonSlot(attempt=>makePoissonBlender(aulnaieRetryUrl(new URL('./assets/poisson-veillemer.glb',import.meta.url).href,attempt)),status=>{canvas.dataset.poissonsVeillemer=status==='blender'?'chargement':status;});
   let groundState:State|undefined;
   let cableRig:ReturnType<typeof makeCableRig>|undefined;
@@ -1074,7 +1074,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     // Detach borrowed meshes before generic LOD cleanup; the loader owns geometry, material and texture.
     if(citeScene&&citeAsset.model())canvas.dataset.citeOuvrage='attente';
     citeScene?.detachBlender();
-    if(bancVeillemer){shoalScene?.remove(bancVeillemer);bancVeillemer.dispose();bancVeillemer=undefined;canvas.dataset.poissonsVeillemer='attente';}
+    if(bancVeillemer){shoalScene?.remove(bancVeillemer);bancVeillemer.dispose();bancVeillemer=undefined;canvas.dataset.poissonsVeillemer='attente';canvas.dataset.poissonsVeillemerVisibles='0';}
     if(gouletOuvrages&&aulnaieAsset.model())canvas.dataset.aulnaieOuvrages='attente';
     gouletOuvrages?.detachBlender();
     if(shoalScene){
@@ -1187,6 +1187,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(shoalScene&&shoalDetail==='visite'){
       const model=poissonsAsset.model();if(model&&!bancVeillemer){bancVeillemer=makeBancVeillemer(model,VEILLEMER_PASSAGE.z);shoalScene.add(bancVeillemer);canvas.dataset.poissonsVeillemer='blender';}
       if(bancVeillemer)bancVeillemer.visible=!s.veillemerPassage&&!s.veillemerPonton;
+      canvas.dataset.poissonsVeillemerVisibles=bancVeillemer?.visible?'9':'0';
     }
     const air=shoalScene?.getObjectByName('cloches-courants') as T.InstancedMesh|undefined;
     if(air){

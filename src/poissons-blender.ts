@@ -10,7 +10,7 @@ export function selectPoisson(scene:T.Object3D):Model|null{
   const g=node.geometry as T.BufferGeometry,m=node.material,p=g.getAttribute('position'),n=g.getAttribute('normal'),uv=g.getAttribute('uv');
   if(!(m instanceof T.MeshStandardMaterial)||!m.map||m.transparent||m.opacity!==1||!p||p.itemSize!==3||!n||n.itemSize!==3||n.count!==p.count||!uv||uv.itemSize!==2||uv.count!==p.count||(g.index?.count??p.count)!==57||Array.from(p.array).some(v=>!Number.isFinite(v))||Array.from(uv.array).some(v=>!Number.isFinite(v)||v<0||v>1))return null;
   g.computeBoundingBox();const {min,max}=g.boundingBox!;
-  if(![...min.toArray(),...max.toArray()].every((v,i)=>Math.abs(v-[-.28,-.18,-.22,.28,.25,.22][i])<2e-5))return null;
+  if(![...min.toArray(),...max.toArray()].every((v,i)=>Math.abs(v-(i<3?-.23818223178386688:.23818223178386688))<2e-5))return null;
   return node as Model;
 }
 export function makeBancVeillemer(model:Model,z=0){
