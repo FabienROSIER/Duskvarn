@@ -18,6 +18,7 @@
     <symbol id="plan-jardin" viewBox="0 0 24 24"><path d="M2 15H22V21H2ZM12 15V8Q12 1 4 2Q4 9 12 9M12 12Q13 4 21 5Q21 12 12 12M4 18H20"/></symbol>
     <symbol id="plan-scierie" viewBox="0 0 24 24"><path d="M2 21V15H22V21M3 15V6H7M21 15V6H17M7 15A7 7 0 1 1 17 15M10 10A2 2 0 1 0 14 10A2 2 0 1 0 10 10M12 3V5M5 10H7M17 10H19"/></symbol>
     <symbol id="plan-caillebotis" viewBox="0 0 24 24"><path d="M2 9 15 3 22 11 9 17ZM2 9V12L9 20 22 14V11M5 8 12 16M8 6 15 14M12 4 19 12M6 13 19 7"/></symbol>
+    <symbol id="plan-sabots" viewBox="0 0 24 24"><path d="M2 19 7 16 10 19 6 22 2 21ZM14 15 19 12 22 15 18 18 14 17ZM6 18V5H9V17M18 14V2H21V13M5 9H10M17 6H22"/><circle cx="6" cy="19.5" r=".65" fill="currentColor" stroke="none"/><circle cx="18" cy="15.5" r=".65" fill="currentColor" stroke="none"/></symbol>
     <symbol id="plan-mur2" viewBox="0 0 24 24"><use href="#plan-mur"/><path d="M2 20 22 8M2 8 22 20"/></symbol>
     <symbol id="plan-jardin2" viewBox="0 0 24 24"><path d="M2 15H22V21H2ZM9 15V8Q9 1 2 2Q2 9 9 9M9 12Q10 4 15 6Q15 12 9 12M4 18H20M18 3V11M21 3V11"/></symbol>
     <symbol id="plan-scierie2" viewBox="0 0 24 24"><path d="M2 21V15H22V21M3 15V6H6M16 15V12M5 15A6 6 0 1 1 15 15M8 10A2 2 0 1 0 12 10A2 2 0 1 0 8 10M10 4V5M5 10H6M14 10H15M19 3V11M22 3V11"/></symbol>
@@ -59,6 +60,7 @@
     <symbol id="act-axe" viewBox="0 0 36 36"><path d="M5 30 22 4 26 6 9 34Z" fill="#e4a462"/><path d="M10 4 17 2 23 7 34 11 26 22 21 20 18 12 8 10Z" fill="currentColor"/><path d="M34 11 26 22 21 20 26 18Z" fill="#7ebbb1"/><path d="M19 5 16 11M22 7 18 12M9 24 13 26M7 27 11 29" stroke="#88523a" stroke-width="2"/></symbol>
     <symbol id="act-craft" viewBox="0 0 36 36"><path d="M6 4 26 23 31 24 34 30 30 34 24 31 23 26 3 7 2 2Z" fill="#edba67"/><path d="M3 30 23 8 28 13 8 34Z" fill="currentColor" stroke="#132834" stroke-width="2"/><path d="M13 7 21 2 26 3 35 12 29 18 20 8Z" fill="currentColor"/><path d="M21 10 24 13M7 27 11 30" stroke="#8a6544" stroke-width="2"/></symbol>
     <symbol id="act-tent" viewBox="0 0 36 36"><path d="M2 28 14 7 26 5 35 25 28 30 24 30 14 12 6 30Z" fill="currentColor"/><path d="M13 14 23 30 15 28ZM6 30 12 19 10 28Z" fill="#edba67"/><path d="M10 3 14 9 18 2M29 27 26 15" fill="none" stroke="#edba67" stroke-width="2.4"/></symbol>
+    <symbol id="act-chalk" viewBox="0 0 36 36"><path d="M4 30 12 27 19 29 31 25" fill="none" stroke="#edba67" stroke-width="2.8" stroke-linecap="round"/><path d="M8 24 11 15 24 2 32 9 19 22 8 24Z" fill="#fff1cf" stroke="#132834" stroke-width="1.5"/><path d="m11 15 8 7m2-17 8 8" fill="none" stroke="#a89878" stroke-width="2"/><path d="m8 24 5-1-3-4Z" fill="#edba67"/></symbol>
     <symbol id="act-map" viewBox="0 0 24 24"><path d="M2 5 9 3 15 6 22 4V19L15 21 9 18 2 20ZM9 3V18M15 6V21"/><path d="M4 14 12 10 20 13" stroke-dasharray="1 3"/></symbol>
   </svg>
   <header id="hud" class="hud" aria-label="État de la partie">
@@ -74,7 +76,7 @@
         <span id="gauge-temp" title="Chaleur"><svg><use href="#stat-flame"/></svg><small>Chaleur</small><b></b><i></i></span>
       </div>
       <div class="pack-strip" aria-hidden="true">
-        <span id="pack-axe" title="Hache"><svg><use href="#act-axe"/></svg></span>
+        <span id="pack-axe" title="Hache" hidden><svg><use href="#act-axe"/></svg></span>
         <span title="Bois"><svg><use href="#stat-wood"/></svg><small>Bois</small><b id="pack-bois"></b></span>
         <span title="Pierre"><svg><use href="#stat-stone"/></svg><small>Pierre</small><b id="pack-pierre"></b></span>
         <span title="Fibre"><svg><use href="#stat-reed"/></svg><small>Fibre</small><b id="pack-fibre"></b></span>
@@ -271,14 +273,14 @@
     </div>
   </dialog>
   <section id="build-panel"  class="builder glass" aria-labelledby="build-title" hidden>
-    <div class="builder-title"><h2 id="build-title">Bâtir au sol</h2><button id="survey-open" class="quiet" type="button" aria-label="Arpenter" hidden>Arpenter</button><button id="cancel-build" class="quiet" type="button">Fermer</button></div>
+    <div class="builder-title"><h2 id="build-title">Bâtir au sol</h2><button id="survey-open" class="quiet" type="button" aria-label="Arpenter" hidden><svg class="survey-icon" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><use href="#act-chalk"/></svg>Arpenter</button><button id="cancel-build" class="quiet" type="button">Fermer</button></div>
     <div id="build-options" class="builder-options" role="region" aria-label="Plans et aide de construction" tabindex="0">
       <div class="blueprints" role="group" aria-label="Élément à construire">
       <button data-build="feu" type="button"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-feu"/></svg>Feu</button><button data-build="mur" type="button"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-mur"/></svg>Mur</button><button data-build="porte" type="button"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-porte"/></svg>Porte</button><button data-build="toit" type="button"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-toit"/></svg>Toit</button><button data-build="casier" type="button"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-casier"/></svg>Casier</button><button data-build="etabli"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-etabli"/></svg>Établi</button><button data-build="jardin"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-jardin"/></svg>Potager</button><button data-build="scierie"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-scierie"/></svg>Scierie</button><button id="build-deck" hidden data-build="caillebotis" type="button"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-caillebotis"/></svg>Caillebotis II</button>
       </div>
       <p id="build-help" class="build-help" aria-live="polite" aria-atomic="true"><strong id="build-help-name"></strong> <span id="build-help-text"></span></p>
     </div>
-    <div class="build-status-row"><p id="build-placement-status" class="build-placement-status"></p><button id="survey-align" type="button" aria-label="Aligner au trait" hidden>Aligner</button><button id="ferrure-toggle" type="button" aria-pressed="false" hidden>Sabots</button></div>
+    <div class="build-status-row"><p id="build-placement-status" class="build-placement-status"></p><button id="survey-align" type="button" aria-label="Aligner au trait" hidden>Aligner</button><button id="ferrure-toggle" type="button" aria-pressed="false" hidden><svg class="ferrure-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#plan-sabots"/></svg><span>Sabots</span></button></div>
     <div class="placement"><button id="snap" hidden>Joindre</button><button id="rotate" type="button">Pivoter <kbd aria-hidden="true">R</kbd></button><button id="use-build-crate" type="button" aria-pressed="false" aria-describedby="build-placement-status" hidden>Utiliser le casier</button><button id="place" class="primary" type="button" aria-describedby="build-placement-status">Poser ici</button></div>
   </section>
 
@@ -286,7 +288,7 @@
     <div class="builder-title"><h2 id="survey-title">Arpenter</h2><button id="survey-close" class="quiet" type="button">Fermer</button></div>
     <p class="survey-help">Trace selon ton regard. Sur une rive bâtissable : Construire → Aligner.</p>
     <p id="chalk-status" role="status" class="build-placement-status"></p>
-    <div class="placement"><button id="chalk-draw" class="primary" type="button">Tracer ici</button><button id="chalk-erase" type="button" aria-label="Effacer le trait le plus proche">Effacer</button></div>
+    <div class="placement"><button id="chalk-draw" class="primary" type="button"><svg class="survey-icon" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><use href="#act-chalk"/></svg>Tracer ici</button><button id="chalk-erase" type="button" aria-label="Effacer le trait le plus proche">Effacer</button></div>
   </section>
 
   <section id="intro" class="veil intro-veil" aria-label="Écran titre">

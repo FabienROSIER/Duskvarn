@@ -744,7 +744,7 @@ function highlightBuild(){
     }
   }
   ferrureButton.hidden=mode!=='mur'||!forgeLearned(session);ferrureButton.disabled=!ferrureStock(session);
-  ferrureButton.textContent='Sabots · '+ferrureStock(session);ferrureButton.setAttribute('aria-pressed',String(useMetalFeet));
+  ferrureButton.querySelector('span')!.textContent='Sabots · '+ferrureStock(session);ferrureButton.setAttribute('aria-pressed',String(useMetalFeet));
   $('snap').hidden=mode!=='mur'&&mode!=='porte';
   $('snap').textContent=snapWalls&&!explicitAlignment?'Lié':'Libre';
   $('snap').setAttribute('aria-pressed',String(snapWalls&&!explicitAlignment));
@@ -781,6 +781,7 @@ function cableQuayTitle(cable:ReturnType<typeof worldCableStatus>|null):string{
     'Bac · pierres pour le foyer':fallback;
 }
 function syncHudInventory(){
+  $('pack-axe').hidden=!s.axe;
   $('inventory').textContent=(s.axe?'Hache · ':'')+'Bois '+s.bag.bois+' · Pierre '+s.bag.pierre+' · Fibre '+s.bag.fibre+' · Baies '+s.bag.baies;
   for(const key of ['bois','pierre','fibre','baies'] as const){
     const n=s.bag[key];
@@ -793,6 +794,7 @@ let citeFailureNotified=false,aulnaieFailureNotified=false;
 function hud(){
   if(!choices.hidden)updateChoiceRoof();
   syncHudInventory();axeWarning();
+  $('hud').classList.toggle('night',isNight(s.t));
   const trip=presentationCloches(session);
   const nearCite=!trip&&!mode&&!surveying&&!blocked()&&surLeChantierCite(s),citeFailed=canvas.dataset.citeOuvrage==='erreur'||canvas.dataset.halleCite==='erreur';
   if(!citeFailed||s.region!=='shoal')citeFailureNotified=false;
@@ -838,6 +840,7 @@ function hud(){
     if(shelterLabel){coverMark.title=shelterLabel;coverMark.querySelector('small')!.textContent=shelterLabel;coverMark.querySelector('use')!.setAttribute('href','#act-tent');}
     for(const id of ['craft','attack'])$<HTMLButtonElement>(id).disabled=true;
     buildTool.disabled=trip.atSea||!session.arpentage;buildTool.querySelector('span')!.textContent=session.arpentage?'Arpenter':'Construire';
+    buildTool.querySelector('use')!.setAttribute('href',session.arpentage?'#act-chalk':'#act-tent');
     mapButton.disabled=!session.seen;
     document.body.classList.toggle('aboard',trip.atSea);
     quayLift.hidden=true;quaySail.hidden=true;cablePanel.hidden=true;
@@ -857,6 +860,7 @@ function hud(){
     surveyHud();return;
   }
   mapButton.disabled=false;buildTool.querySelector('span')!.textContent='Construire';
+  buildTool.querySelector('use')!.setAttribute('href','#act-tent');
   const availability=!blocked()&&!mode?watchAvailability(s):null;
   watchButton.hidden=!availability||(!watching&&!availability.ok);
   const watchText=watching==='pluie'?'Interrompre l’attente (×'+WATCH_MULTIPLIER+')':watching?'Interrompre la veille (×'+WATCH_MULTIPLIER+')':
@@ -878,8 +882,6 @@ function hud(){
     sheltered.querySelector('small')!.textContent=shelterLabel;
     sheltered.querySelector('use')!.setAttribute('href',lee?'#stat-wind':'#act-tent');
   }
-  $('pack-axe').hidden=!s.axe;
-  $('hud').classList.toggle('night',isNight(s.t));
   const voyage=voyageStatus(s);
   const passReady=!mode&&!blocked()&&clochesPassageDisponible(session);
   const reefOnDirectRoute=voyage.atSea&&voyage.action==='none'&&reefBlocksDirectRoute(s.chart,s.player,voyage.target);
@@ -1257,7 +1259,12 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const range=document.createElement('span');
     range.textContent=distance.toFixed(1).replace('.',',')+' m';
     title.append(range);
-    card.append(title);list.append(card);
+    card.append(title);
+    if(b.kind==='mur'&&ferrureWallIds(session).includes(b.id)){
+      const badge=document.createElement('span');badge.className='ferrure-badge';
+      badge.append(planIcon('sabots'),'Ferré');card.append(badge);
+    }
+    list.append(card);
     function button(label:string,action:CampAction,disabled=false){
       const btn=document.createElement('button');
       btn.textContent=label;btn.disabled=disabled;
@@ -1380,6 +1387,12 @@ function drawBook(campFocus?:CampFocus){
     name.textContent=id;
     item.append(engraving(id),String(count),name);
     supplies.append(item);
+  }
+  if(forgeLearned(session)){
+    const item=document.createElement('span'),name=document.createElement('small');
+    item.dataset.stock='sabots';item.dataset.quantity=String(ferrureStock(session));
+    name.textContent=ferrureStock(session)===1?'paire de sabots':'paires de sabots';
+    item.append(planIcon('sabots'),item.dataset.quantity,name);supplies.append(item);
   }
   tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===category)));
   const list=$('recipes');
