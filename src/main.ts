@@ -1222,8 +1222,21 @@ $('start').addEventListener('click',()=>{
 $('continue').addEventListener('click',()=>{if(expeditionLab)return;sounds.unlock();const old=getEntry();if(old?.state){if(begin(old.state,old.bytes,old.session,old.canRotate))feedback('Partie reprise, au moment exact de la sauvegarde.');}else if(old?.future||old?.divergent){showSave();openCarnets();}});
 $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
-$('return-title').addEventListener('click',()=>{
-  if(!started||menu.hidden||!canLeaveSlot())return;
+$('return-title').addEventListener('click',async()=>{
+  if(!started||menu.hidden||expeditionLeaving)return;
+  if(expeditionLab){
+    if(canotBlocked()||boatResumeOwed||carreletHeldBlocked()){feedback('Modèle en attente : copie conservée. Réessaie avant de quitter.',false);return;}
+    if(expeditionStage){
+      if(!expeditionStage.save()){feedback('Copie de travail non enregistrée.',false);return;}
+      expeditionStage=null;
+    }else{
+      const mount=expeditionMount;if(!mount)return;
+      expeditionLeaving=true;lockControls();
+      const ok=await mount.leave();expeditionLeaving=false;
+      if(!ok||mount!==expeditionMount){noteConflict();feedback('La copie reste ouverte : exporte la progression.',false);return;}
+      expeditionMount=null;scene.setMoulin(undefined);
+    }
+  }else if(!canLeaveSlot())return;
   started=false;boatResumeOwed=false;boatSavePending=false;$('canot-loading-notice').hidden=true;closeSurvey();cancelBuild();lockControls();
   menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game');
   marker.hidden=true;note.hidden=true;pauseNote.hidden=true;introNote.hidden=true;noteTime=0;
