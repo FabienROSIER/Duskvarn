@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="940" viewBox="0 0 1500 940">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#172c35"/><stop offset="1" stop-color="#243941"/></linearGradient>
+ <pattern id="snow" width="23" height="17" patternUnits="userSpaceOnUse"><path d="M1 3l2 1m12 7 3-1m-7 5 2 1" stroke="#97adae" stroke-opacity=".25" fill="none"/></pattern>
+ <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#e8c887"/></marker>
+</defs>
+<rect width="1500" height="940" fill="url(#bg)"/>
+<g font-family="DejaVu Sans" fill="#e6eeee">
+<text x="55" y="65" font-size="21" fill="#a1c5c3" letter-spacing="3">DUSKVARN · MASSIF / LAB105 · ÉTUDE ORIGINALE 01</text>
+<text x="55" y="122" font-size="45" font-weight="bold">Pierre de chauffe</text>
+<text x="55" y="155" font-size="18" fill="#b8ced0">Une lentille ferrugineuse mate dans la Combe. Un seul galet, sans gisement supplémentaire ni balise.</text>
+<g stroke="#638087" stroke-width="1.4" fill="#20353d"><rect x="55" y="185" width="858" height="490" rx="16"/><rect x="937" y="185" width="508" height="490" rx="16"/><rect x="55" y="700" width="1390" height="188" rx="16"/></g>
+<text x="78" y="225" font-size="21" font-weight="bold">01 / AFFLEUREMENT EXISTANT · vue ¾</text>
+<path d="M76 432L267 351l156 52 179-61 291 86v205H76Z" fill="#a4b8ba"/>
+<path d="M76 432L267 351l156 52 179-61 291 86v205H76Z" fill="url(#snow)"/>
+<!-- existing paired boulders: profile intentional, subdued pigmentation -->
+<path d="M250 520l-38-48 40-119 76-56 99 33 52 124-35 69-96 28z" fill="#627d83" stroke="#314b54" stroke-width="3"/>
+<path d="M212 472l63-3 50 76-75-25z" fill="#465f67"/>
+<path d="M252 353l76-56 99 33-34 47-82 11z" fill="#cbd5d4"/>
+<path d="M252 353l59 35-36 81-63 3z" fill="#79979a"/>
+<path d="M311 388l82-11 43 92-111 76-50-76z" fill="#9eb0ad"/>
+<path d="M393 377l34-47 52 124-35 69-8-54z" fill="#758d90"/>
+<!-- dark ochre schist lens in rock's face, not glowing -->
+<path d="M281 456l27-14 36 2 28-19 34 3 15 22-51 9-40 19-37-6z" fill="#574d45" stroke="#363e3d" stroke-width="2"/>
+<path d="M293 458l35-5 32-16 43-4 8 12-42 8-39 15-27-3z" fill="#a68b68"/>
+<path d="M304 457l26 7 34-15 40-7" fill="none" stroke="#cfb68e" stroke-width="4"/>
+<path d="M448 551l-33-39 31-75 57-30 68 36 25 74-32 34-61 14z" fill="#667f85" stroke="#314b54" stroke-width="3"/>
+<path d="M446 437l57-30 68 36-35 25-68-4z" fill="#d2d8d3"/>
+<path d="M446 437l22 27-20 87-33-39z" fill="#849d9e"/>
+<path d="M468 464l68 4 60 49-32 34-61 14-55-14z" fill="#9caaa9"/>
+<!-- approach silhouette and action line, separate sketch not gameplay waypoint -->
+<ellipse cx="716" cy="567" rx="42" ry="12" fill="#51686d" opacity=".65"/>
+<path d="M698 470l-11 13-6 48 13 30 12-2 8-25 10 26 13-2 2-47-10-33z" fill="#52676c" stroke="#30474f" stroke-width="2"/>
+<path d="M697 451l14-11 15 7 3 18-12 13-18-6z" fill="#8a9fa1"/>
+<path d="M696 489l-34 11-16-6 5-9 27-4 9-2" fill="#727e7c"/>
+<path d="M650 492l-34-43" stroke="#795f4c" stroke-width="7"/><path d="M595 450l25-16 20 1" stroke="#bac0bd" stroke-width="7" fill="none"/>
+<path d="M323 445L175 301h-78" fill="none" stroke="#e8c887" stroke-width="2"/><circle cx="323" cy="445" r="5" fill="#e8c887"/>
+<text x="96" y="267" font-size="16" fill="#e8c887">Lentille minérale visible</text><text x="96" y="289" font-size="14">sans émission, ni halo.</text>
+<path d="M600 603H235" stroke="#e8c887" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="2"/>
+<text x="292" y="627" font-size="16" fill="#e8c887">enveloppe native Ø 2,30 m inchangée</text>
+<text x="953" y="225" font-size="21" font-weight="bold">02 / GALET EXTRAIT</text>
+<text x="963" y="257" font-size="16" fill="#b8ced0">Objet réutilisable · profil aplati, arêtes émoussées</text>
+<!-- galet axonometric -->
+<path d="M1052 420l26-65 82-41 108 5 59 47-19 78-82 39-100-6z" fill="#5c5148" stroke="#b0c7c5" stroke-width="2"/>
+<path d="M1078 355l82-41 108 5 59 47-63 31-113-5z" fill="#b49a78"/>
+<path d="M1052 420l26-65 73 37-25 85z" fill="#736652"/>
+<path d="M1151 392l113 5-38 86-100-6z" fill="#8f785f"/>
+<path d="M1264 397l63-31-19 78-82 39z" fill="#62564a"/>
+<path d="M1083 361l70 27 108 6 55-28-11 12-45 25-109-6-71-29z" fill="#e0c6a1"/>
+<path d="M1070 507h254" stroke="#e8c887" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="2"/><text x="1148" y="533" font-size="17" fill="#e8c887">14 cm</text>
+<path d="M1351 367v113" stroke="#e8c887" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="2"/><text x="1360" y="430" font-size="14" fill="#e8c887">6 cm</text>
+<text x="971" y="574" font-size="16">Profondeur 9 cm · froid / chaud : même silhouette</text>
+<g transform="translate(966 595)"><rect width="56" height="33" rx="5" fill="#5c5148"/><rect x="60" width="56" height="33" rx="5" fill="#8f785f"/><rect x="120" width="56" height="33" rx="5" fill="#b49a78"/><rect x="180" width="56" height="33" rx="5" fill="#e0c6a1"/><text x="251" y="21" font-size="14">atlas ocre + schiste</text></g>
+<text x="78" y="738" font-size="21" font-weight="bold">03 / Trois états observables · pas d’objet luminescent ni de chaleur magique</text>
+<g font-size="17">
+ <circle cx="104" cy="789" r="19" fill="#867459"/><text x="97" y="796" font-weight="bold">1</text><text x="138" y="784" font-weight="bold">Extraire au pic</text><text x="138" y="809" fill="#b8ced0">À portée réelle du gisement natif.</text><text x="138" y="833" fill="#b8ced0">La lentille disparaît ; aucune repousse du galet.</text>
+ <circle cx="570" cy="789" r="19" fill="#867459"/><text x="563" y="796" font-weight="bold">2</text><text x="604" y="784" font-weight="bold">Charger auprès du foyer</text><text x="604" y="809" fill="#b8ced0">Seulement foyer réellement actif.</text><text x="604" y="833" fill="#b8ced0">Répartit l'apport thermique existant.</text>
+ <circle cx="1027" cy="789" r="19" fill="#867459"/><text x="1020" y="796" font-weight="bold">3</text><text x="1061" y="784" font-weight="bold">Emporter / refroidir</text><text x="1061" y="809" fill="#b8ced0">Dissipation bornée au temps natif.</text><text x="1061" y="833" fill="#b8ced0">Galet froid conservé, aucun doublon.</text>
+</g>
+<text x="55" y="918" font-size="14" fill="#b8ced0">PRÉ-MODÈLE · géométrie de la Combe maintenue · dimensions du galet sujet à contrôle rig réel · prototype non publié</text>
+</g></svg>
