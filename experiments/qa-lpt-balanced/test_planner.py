@@ -70,5 +70,29 @@ class Planner(unittest.TestCase):
         c["echo-0"]["file"]="../outside.spec.ts"
         with self.assertRaises(ValueError): plan(c,h)
 
+    def test_strict_json_refuses_duplicate_keys_and_nonfinite(self):
+        import planner
+        for raw in ('{"schema":1,"schema":1}', '{"cost":NaN}', '{"cost":Infinity}', '{"cost":-Infinity}'):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                planner.decode_json(raw)
+        self.assertEqual(planner.decode_json('{"schema":1}'),{"schema":1})
+
+    def test_boolean_integer_tampering_and_stale_list_refused(self):
+        c,h=sample()
+        p=plan(c,h)
+        l=lists_for(c,p)
+        changed=copy.deepcopy(p)
+        changed["lanes"][0]["shard"]=True
+        with self.assertRaises(ValueError): validate_lists(c,h,changed,l)
+        changed=copy.deepcopy(l)
+        key=next(k for k,v in changed[0].items() if v["line"]==1)
+        changed[0][key]["line"]=True
+        with self.assertRaises(ValueError): validate_lists(c,h,p,changed)
+        stale=copy.deepcopy(l)
+        stale[0][key]["line"]+=1
+        with self.assertRaises(ValueError): validate_lists(c,h,p,stale)
+        hh=copy.deepcopy(h);hh["schema"]=True
+        with self.assertRaises(ValueError): plan(c,hh)
+
 if __name__=="__main__":
     unittest.main()

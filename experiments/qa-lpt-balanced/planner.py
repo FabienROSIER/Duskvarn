@@ -14,8 +14,22 @@ def require(condition, reason):
     if not condition:
         raise ValueError(reason)
 
+def decode_json(raw):
+    def pairs(items):
+        result={}
+        for key,value in items:
+            require(key not in result, "clé JSON dupliquée")
+            result[key]=value
+        return result
+    def forbidden(value):
+        raise ValueError(f"constante JSON non finie : {value}")
+    return json.loads(raw, object_pairs_hook=pairs, parse_constant=forbidden)
+
+def read_strict(path):
+    return decode_json(path.read_bytes())
+
 def canonical(value):
-    return json.dumps(value, ensure_ascii=False, sort_keys=True,
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False,
                       separators=(",",":")).encode("utf-8")
 
 def digest(value):
@@ -33,12 +47,15 @@ def costs(expected, history):
     require(isinstance(expected,dict) and bool(expected),"inventaire vide/invalide")
     counts = Counter()
     for key, case in expected.items():
-        require(isinstance(key,str) and isinstance(case,dict),"identité invalide")
+        require(isinstance(key,str) and bool(key) and isinstance(case,dict) and
+                set(case)=={"file","line","column","title"} and positive(case["line"]) and
+                positive(case["column"]) and isinstance(case["title"],list) and
+                all(isinstance(t,str) for t in case["title"]),"identité invalide")
         name=case.get("file")
         require(isinstance(name,str) and FILE.fullmatch(name),"spec hors format")
         counts[name]+=1
     require(len(counts)>=3,"trois fichiers entiers minimum")
-    require(isinstance(history,dict) and history.get("schema")==1 and
+    require(isinstance(history,dict) and type(history.get("schema")) is int and history.get("schema")==1 and
             isinstance(history.get("runs"),list) and bool(history["runs"]),"historique invalide")
     rates = {name:[] for name in counts}
     seen=set()
@@ -84,34 +101,34 @@ def plan(expected, history):
             "count":len(expected),"files":len(weights),"lanes":lanes}
 
 def validate_lists(expected,history,proposed,listed):
-    require(proposed==plan(expected,history),"plan différent du recalcul exact")
+    require(canonical(proposed)==canonical(plan(expected,history)),"plan différent du recalcul exact")
     require(isinstance(listed,list) and len(listed)==3,"trois listes requises")
     union={}
     for lane,actual in zip(proposed["lanes"],listed):
         selected=subset(expected,set(lane["files"]))
-        require(actual==selected,f"liste réelle différente du lot {lane['shard']}")
+        require(canonical(actual)==canonical(selected),f"liste réelle différente du lot {lane['shard']}")
         require(not(set(union)&set(actual)),"identité réelle dupliquée")
         union.update(actual)
-    require(union==expected,"union réelle incomplète")
+    require(canonical(union)==canonical(expected),"union réelle incomplète")
 
 def main():
     # Keep the existing fail-closed Playwright inventory parser: no new interpretation.
     root=Path(__file__).resolve().parents[2]
     sys.path.insert(0,str(root/"scripts"/"ci"))
-    from pilot import inventory,read
+    from pilot import inventory
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inventory",type=Path)
     parser.add_argument("history",type=Path)
     parser.add_argument("--check-plan",type=Path)
     parser.add_argument("--actual-lists",type=Path,nargs=3)
     args=parser.parse_args()
-    expected=inventory(read(args.inventory))
-    history=read(args.history)
+    expected=inventory(read_strict(args.inventory))
+    history=read_strict(args.history)
     if args.check_plan is not None or args.actual_lists is not None:
         require(args.check_plan is not None and args.actual_lists is not None,
                 "plan et 3 listes exactes requis")
-        validate_lists(expected,history,read(args.check_plan),
-                       [inventory(read(p)) for p in args.actual_lists])
+        validate_lists(expected,history,read_strict(args.check_plan),
+                       [inventory(read_strict(p)) for p in args.actual_lists])
         print(f"Union réelle exacte : {len(expected)} cas ; {len({x['file'] for x in expected.values()})} fichiers")
     else:
         print(canonical(plan(expected,history)).decode("utf-8"))
