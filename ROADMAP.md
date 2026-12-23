@@ -1,6 +1,6 @@
 # Duskvarn | Feuille de route
 
-> **Laboratoire calcaire (non publié, base .110)** : aiguilles et lame Blender, budget conservé, 620 natifs et 474 parcours recensés ; navigateur à vérifier, reparent sur version publique ultérieure et recette complète avant publication. [Preuves](docs/QA-CALCAIRE-BLENDER-LAB.md).
+> **Laboratoire calcaire (non publié, base .110)** : aiguilles et lame Blender, budget conservé, 620 natifs et 475 parcours recensés ; 5 ciblés Chrome réussis, reparent sur version publique ultérieure et recette complète avant publication. [Preuves](docs/QA-CALCAIRE-BLENDER-LAB.md).
 
 > Actualisation CI 22/12/2026 : .108 publique et vérifiée (588/450, 58 fichiers exacts). Shadow de promotion réussi sans publication (442/57) ; adaptation au pipeline réel en laboratoire, recette intégrale encore requise. .109 publiée et vérifiée le 22/12/2026 (604/460, 61 fichiers exacts, 2 smoke publics).
 

@@ -1,6 +1,6 @@
 # Historique
 
-> **Laboratoire calcaire (non publié, base .110)** : aiguilles et lame Blender, budget conservé, 620 natifs et 474 parcours recensés ; navigateur à vérifier, reparent sur version publique ultérieure et recette complète avant publication. [Preuves](docs/QA-CALCAIRE-BLENDER-LAB.md).
+> **Laboratoire calcaire (non publié, base .110)** : aiguilles et lame Blender, budget conservé, 620 natifs et 475 parcours recensés ; 5 ciblés Chrome réussis, reparent sur version publique ultérieure et recette complète avant publication. [Preuves](docs/QA-CALCAIRE-BLENDER-LAB.md).
 
 ## 0.1.110 · Aulnaie, construction et politique CI (candidat non publié)
 
