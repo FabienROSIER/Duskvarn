@@ -85,3 +85,17 @@ test('un foyer peut être construit allumé au-delà de son rayon de chauffe',()
   Object.assign(s.player,{x:142.40,z:3.972});
   assert.equal(warmth(s).fire,true);
 });
+
+test('ancien foyer sans base visible : garde avant rayon de chauffe, sans mutation du carnet',async()=>{
+  const {productionAssetBarrier}=await import('../src/construction-display.ts');
+  const s=newWorld(42);s.bag={bois:12,pierre:8,fibre:4,baies:0};
+  Object.assign(s.player,{x:-8,z:5.2,a:0,temp:55});
+  assert.ok(place(s,'feu',{x:-8,z:8},0).ok);
+  const ready={jardin:true,scierie:true,feu:false},before=JSON.stringify(s);
+  assert.equal(productionAssetBarrier(s,ready,false),true);
+  assert.equal(productionAssetBarrier(s,{...ready,feu:true},false),false);
+  assert.equal(productionAssetBarrier(s,ready,true),false);
+  assert.equal(JSON.stringify(s),before);
+  s.player.z=14.01;assert.equal(productionAssetBarrier(s,ready,false),false);
+  s.player.z=5.2;s.region='shoal';assert.equal(productionAssetBarrier(s,ready,false),false);
+});

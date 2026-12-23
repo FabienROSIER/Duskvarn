@@ -1,5 +1,12 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .116 foyer et abri — laboratoire
+
+- [x] Cumul de foyer/toit/voile réellement qualifiés isolément (25/25) sur .115.
+- [ ] Chromium cumul exact : les 25 source et voisins garde Canot, héros/hache, Mur I, thermique/choix, ressources/optique.
+- [ ] Autres familles de secours : lots distincts non qualifiés.
+- [ ] .115 publique vérifiée, reparent .116, revue intégrale, publication et preuve Pages.
+
 ## .115 Canot et Rivage — laboratoire
 
 - [x] Cumul de sources canot et ressources-amers déjà qualifiées séparément sur .114 corrigée.
