@@ -180,6 +180,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}])test(`Réc
  try{
   await expect(p.locator('#scene')).toHaveAttribute('data-rivage','secours');
   await expect(p.locator('#scene')).toHaveAttribute('data-amers-rivage','blender');
+  await expect(p.locator('#scene')).toHaveAttribute('data-amers-optiques-triangles','380');
   await expect(p.locator('#hint')).toHaveText(refusal);
   await expect(p.locator(arrow)).toHaveCount(0);
   await expect(p.locator('.world-marker')).toBeHidden();
@@ -190,6 +191,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}])test(`Réc
   await expect(p.locator('#hint')).toHaveText(refusal);
   await expect(p.locator(arrow)).toHaveCount(0);
   await expect(p.locator('#scene')).toHaveAttribute('data-amers-rivage','blender');
+  await expect(p.locator('#scene')).toHaveAttribute('data-amers-optiques-triangles','380');
   expect(restore(await bytes())!.bag).toEqual(restore(fixture.state)!.bag);
   expect(errors).toEqual([]);
  }finally{await c.close();}
