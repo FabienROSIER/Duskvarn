@@ -1,0 +1,21 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:137) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:172) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/audit-waterline.spec.ts:4:1 › rendu du canot réel en mer : shader valide et coque lisible (5.8s)
+  ✓  2 tests/canot-proue.spec.ts:12:3 › proue réelle 320×480 t=1120 : pose à vue, virage et reprise (32.3s)
+  ✓  3 tests/canot-proue.spec.ts:12:3 › proue réelle 320×480 t=1610 : pose à vue, virage et reprise (12.6s)
+  ✓  4 tests/canot-proue.spec.ts:12:3 › proue réelle 844×390 t=1120 : pose à vue, virage et reprise (18.8s)
+  ✓  5 tests/cloches-rive-visible.spec.ts:7:2 › vrai retour depuis les Cloches 320×480 › reprise en mer : Goulet et ancien quai réellement présents, même pose et carnet (5.2s)
+  ✓  6 tests/cloches-rive-visible.spec.ts:7:2 › vrai retour depuis les Cloches 844×390 › reprise en mer : Goulet et ancien quai réellement présents, même pose et carnet (5.9s)
+  ✓  7 tests/cloches-rive-visible.spec.ts:26:2 › transition réelle tactile › même rive historique après transition de la vraie passe et reprise comparée (5.5s)
+  ✓  8 tests/cloches-rive-visible.spec.ts:49:1 › la reprise au cœur des Cloches ne charge pas le Goulet hors de vue (4.0s)
+
+  8 passed (1.5m)

@@ -1,0 +1,20 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/canot-browser.spec.ts:48:1 › en mer le tactile mouvement réduit protège le carnet puis reprend avec le vrai canot (14.1s)
+  ✓  2 tests/canot-browser.spec.ts:143:38 › chargement sain en mer : reprise automatique après vrai GLB (7.5s)
+  ✓  3 tests/canot-browser.spec.ts:143:38 › chargement sain en mer : reprise volontaire conservée (12.4s)
+  ✓  4 tests/carnet-archipel.spec.ts:18:1 › bureau : la carte détaillée reste seule avant le déverrouillage (7.7s)
+  ✓  5 tests/carnet-archipel.spec.ts:33:1 › portrait tactile : archipel en mer, position réelle, chenal actif et côte encore anonyme (7.2s)
+  ✓  6 tests/carnet-archipel.spec.ts:77:1 › paysage tactile : le Goulet visité est nommé et la bascule est accessible au clavier (12.9s)
+  ✓  7 tests/carnet-archipel.spec.ts:120:1 › carte tactile en mer : bouton réellement indisponible jusqu’au chargement du vrai canot (8.6s)
+
+  7 passed (1.2m)

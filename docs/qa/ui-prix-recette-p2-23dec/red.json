@@ -1,0 +1,278 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/node_modules/.bin/playwright",
+      "test",
+      "--workers=1",
+      "--retries=0",
+      "--reporter=list,json",
+      "tests/ui-prix-recette.spec.ts"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49361",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/dusk-chromium-npm/native/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49361 --strictPort",
+      "url": "http://127.0.0.1:49361",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "ui-prix-recette.spec.ts",
+      "file": "ui-prix-recette.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "320×480",
+          "file": "ui-prix-recette.spec.ts",
+          "line": 7,
+          "column": 7,
+          "specs": [
+            {
+              "title": "prix illustrés : treize recettes exactes, lisibles et transaction native de corde",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 29445,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 16\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"axe: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"corde: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"planche: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"pic: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"cape: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"lame: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"bench2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"axe2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"pick2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"jacket2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"bandage: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"soup: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"meal: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"corde: price wrapper absent\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 16\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"axe: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"corde: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"planche: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"pic: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"cape: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"lame: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"bench2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"axe2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"pick2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"jacket2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"bandage: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"soup: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"meal: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"corde: price wrapper absent\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:73:21",
+                        "location": {
+                          "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts",
+                          "column": 21,
+                          "line": 73
+                        },
+                        "snippet": " \u001b[90m 71 |\u001b[39m    \u001b[36mawait\u001b[39m priceCheck(\u001b[32m'corde'\u001b[39m\u001b[33m,\u001b[39mafter\u001b[33m!\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 72 |\u001b[39m    \u001b[36mawait\u001b[39m visibleCard(page\u001b[33m,\u001b[39m\u001b[32m'corde'\u001b[39m)\u001b[33m.\u001b[39mscrollIntoViewIfNeeded()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mscreenshot({path\u001b[33m:\u001b[39minfo\u001b[33m.\u001b[39moutputPath(\u001b[32m'corde-apres.png'\u001b[39m)})\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 73 |\u001b[39m    expect(failures)\u001b[33m.\u001b[39mtoEqual([])\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                     \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 74 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 75 |\u001b[39m  })\u001b[33m;\u001b[39m\n \u001b[90m 76 |\u001b[39m }"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts",
+                            "column": 21,
+                            "line": 73
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 16\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"axe: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"corde: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"planche: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"pic: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"cape: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"lame: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"bench2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"axe2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"pick2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"jacket2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"bandage: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"soup: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"meal: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"corde: price wrapper absent\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  71 |    await priceCheck('corde',after!);\n  72 |    await visibleCard(page,'corde').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('corde-apres.png')});\n> 73 |    expect(failures).toEqual([]);\n     |                     ^\n  74 |   });\n  75 |  });\n  76 | }\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:73:21"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T12:00:20.101Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/test-results/ui-prix-recette-320×480-pr-66c19-transaction-native-de-corde/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/test-results/ui-prix-recette-320×480-pr-66c19-transaction-native-de-corde/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts",
+                        "column": 21,
+                        "line": 73
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f0259e83cdbf5963aef7-01cff1589331e805e240",
+              "file": "ui-prix-recette.spec.ts",
+              "line": 9,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "844×390",
+          "file": "ui-prix-recette.spec.ts",
+          "line": 7,
+          "column": 7,
+          "specs": [
+            {
+              "title": "prix illustrés : treize recettes exactes, lisibles et transaction native de corde",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 43952,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 16\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"axe: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"corde: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"planche: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"pic: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"cape: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"lame: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"bench2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"axe2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"pick2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"jacket2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"bandage: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"soup: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"meal: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"corde: price wrapper absent\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 16\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"axe: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"corde: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"planche: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"pic: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"cape: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"lame: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"bench2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"axe2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"pick2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"jacket2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"bandage: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"soup: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"meal: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"corde: price wrapper absent\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:73:21",
+                        "location": {
+                          "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts",
+                          "column": 21,
+                          "line": 73
+                        },
+                        "snippet": " \u001b[90m 71 |\u001b[39m    \u001b[36mawait\u001b[39m priceCheck(\u001b[32m'corde'\u001b[39m\u001b[33m,\u001b[39mafter\u001b[33m!\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 72 |\u001b[39m    \u001b[36mawait\u001b[39m visibleCard(page\u001b[33m,\u001b[39m\u001b[32m'corde'\u001b[39m)\u001b[33m.\u001b[39mscrollIntoViewIfNeeded()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mscreenshot({path\u001b[33m:\u001b[39minfo\u001b[33m.\u001b[39moutputPath(\u001b[32m'corde-apres.png'\u001b[39m)})\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 73 |\u001b[39m    expect(failures)\u001b[33m.\u001b[39mtoEqual([])\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                     \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 74 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 75 |\u001b[39m  })\u001b[33m;\u001b[39m\n \u001b[90m 76 |\u001b[39m }"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts",
+                            "column": 21,
+                            "line": 73
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 16\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"axe: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"corde: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"planche: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"pic: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"cape: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"lame: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"bench2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"axe2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"pick2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"jacket2: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"bandage: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"soup: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"meal: price wrapper absent\",\u001b[39m\n\u001b[31m+   \"corde: price wrapper absent\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  71 |    await priceCheck('corde',after!);\n  72 |    await visibleCard(page,'corde').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('corde-apres.png')});\n> 73 |    expect(failures).toEqual([]);\n     |                     ^\n  74 |   });\n  75 |  });\n  76 | }\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:73:21"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T12:00:51.555Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/test-results/ui-prix-recette-844×390-pr-f8706-transaction-native-de-corde/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/test-results/ui-prix-recette-844×390-pr-f8706-transaction-native-de-corde/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts",
+                        "column": 21,
+                        "line": 73
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f0259e83cdbf5963aef7-fc872a397ca31bab68c7",
+              "file": "ui-prix-recette.spec.ts",
+              "line": 9,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T12:00:18.461Z",
+    "duration": 78799.25300000001,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

@@ -1,4 +1,4 @@
-import {expect,test} from '@playwright/test';
+import {expect,test,type Page} from '@playwright/test';import {waitRefugeReady} from './refuge-ready.ts';
 import {readFileSync} from 'node:fs';
 import {restore,serialize,stock} from '../src/world.ts';
 
@@ -10,7 +10,7 @@ for(const [seed,width,height] of [[42,1280,720],[233,844,390]] as const){
     await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:JSON.stringify(fixtures[seed].proche)});
     const read=async()=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
     await page.goto('/');
-    await page.locator('#continue').click();
+    await page.locator('#continue').click();await waitCampFolio(page,'refuge');
     await page.keyboard.press('f');
     await page.getByRole('button',{name:'Camp',exact:true}).click();
     const card=page.locator('.camp-card').filter({hasText:'Potager'});
@@ -41,7 +41,7 @@ for(const full of [true,false]){
     await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
     await page.setViewportSize({width:1280,height:720});
     await page.goto('/');
-    await page.locator('#continue').click();
+    await page.locator('#continue').click();await waitCampFolio(page,'scierie');
     await page.keyboard.press('f');
     await page.getByRole('button',{name:'Camp',exact:true}).click();
     const card=page.locator('.camp-card').filter({hasText:'Scierie'});
@@ -61,4 +61,18 @@ for(const full of [true,false]){
       expect(stock(restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!).planche).toBe(3);
     }
   });
+}
+
+// Only the real GLB statuses can release the native model barriers; F stays a keyboard gesture.
+async function waitCampFolio(page:Page,site:'refuge'|'scierie'){
+  const scene=page.locator('#scene');
+  if(site==='refuge')await waitRefugeReady(page);
+  else {
+    await expect(scene).toHaveAttribute('data-toit',/^(rivage|blender)$/);
+    await expect(scene).toHaveAttribute('data-scierie','blender');
+  }
+  await expect(scene).toHaveAttribute('data-potager','blender');
+  await expect(scene).toHaveAttribute('data-foyer',/^(rivage|blender)$/);
+  await expect(page.locator('#pause-panel')).toBeHidden();
+  await expect(page.locator('#craft')).toBeEnabled();
 }

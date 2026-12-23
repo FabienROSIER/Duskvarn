@@ -1,0 +1,31 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 18 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/recif-direct.spec.ts:44:1 › hors passe, l’atlas demeure lisible et le vrai détour rétablit le cap avant Accoster (54.3s)
+  ✓   2 tests/recif-direct.spec.ts:125:1 › hors passe sous pluie, le froid reste visible sans flèche traversant le récif (3.3s)
+  ✓   3 tests/recif-direct.spec.ts:141:1 › dans la vraie passe, le cap reste utile et Revenir au quai demeure prioritaire (4.7s)
+  ✓   4 tests/recif-direct.spec.ts:157:1 › à portée de la vraie cale, l’avis de ralentir puis Accoster ne changent pas (8.5s)
+  ✓   5 tests/recif-direct.spec.ts:178:71 › Récif et fenêtres maritimes Blender sans réseau commun 320 (11.7s)
+  ✓   6 tests/recif-direct.spec.ts:178:71 › Récif et fenêtres maritimes Blender sans réseau commun 844 (8.4s)
+  ✓   7 tests/reserve-basalte.spec.ts:39:31 › réserve Blender à son vrai point après Accoster : sec (26.6s)
+  ✓   8 tests/reserve-basalte.spec.ts:39:31 › réserve Blender à son vrai point après Accoster : pluie (27.6s)
+  ✓   9 tests/reserve-basalte.spec.ts:79:1 › GLB refusé sur une autre graine : la réserve de secours reste récoltable (6.0s)
+  ✓  10 tests/ressources-rivage-browser.spec.ts:24:1 › une nouvelle partie utilise les trois ressources texturées sans charger sur l’écran titre (6.9s)
+  ✓  11 tests/ressources-rivage-browser.spec.ts:40:2 › ramasser jusqu’à épuisement puis reprendre : bois (16.1s)
+  ✓  12 tests/ressources-rivage-browser.spec.ts:40:2 › ramasser jusqu’à épuisement puis reprendre : pierre (15.9s)
+  ✓  13 tests/ressources-rivage-browser.spec.ts:40:2 › ramasser jusqu’à épuisement puis reprendre : fibre (21.3s)
+  ✓  14 tests/ressources-rivage-browser.spec.ts:72:1 › la réserve reste visible tant que partielle et le câble prélève le vrai stock (16.0s)
+  ✓  15 tests/ressources-rivage-browser.spec.ts:107:1 › les marques locales des pins ne bloquent pas le lot Blender du Rivage (11.4s)
+  ✓  16 tests/ressources-rivage-browser.spec.ts:129:1 › doubles transports refusés : vraies fibres Rivage dès le premier rendu et récolte conservée (7.1s)
+  ✓  17 tests/rivage-browser.spec.ts:5:3 › le rivage reste jouable en cas de retard du modèle Blender (5.1s)
+  ✓  18 tests/rivage-browser.spec.ts:5:3 › le rivage reste jouable en cas de absence du modèle Blender (5.3s)
+
+  18 passed (4.3m)

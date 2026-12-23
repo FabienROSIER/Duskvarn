@@ -1,0 +1,38 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:46) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 24 tests using 1 worker
+
+(node:81) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/arpenteur-ui.spec.ts:10:3 › Arpenteur tactile 320×480 › apprendre à la veine, tracer, reprendre et effacer en mode volontaire (16.8s)
+  ✓   2 tests/arpenteur-ui.spec.ts:10:3 › Arpenteur tactile 844×390 › apprendre à la veine, tracer, reprendre et effacer en mode volontaire (15.8s)
+  ✓   3 tests/atelier-niveau2.spec.ts:4:1 › acheter le palier II puis spécialiser trois outils depuis le carnet (46.5s)
+  ✓   4 tests/atelier-niveau2.spec.ts:24:1 › un Établi II existant reste utilisable avec le vrai I provisoire puis récupère son modèle (10.8s)
+SAME-SEED {"oldCanvas":{"seed":"42","stones":"2","visible":"oui","payload":"blender","station":"blender","tether":"blender","collect":false},"pending":{"stones":"0","visible":"non","payload":"aucun","station":"aucun","tether":"aucun","collect":true},"first":{"seed":"42","stones":"0","visible":"oui","payload":"blender","station":"blender","tether":"blender","collect":true}}
+  ✓   5 tests/cable-same-seed-switch.spec.ts:4:1 › deux carnets même graine : charge puis bac vide sans crédit ni cadre hérité (5.4s)
+  ✓   6 tests/construction-blender-browser.spec.ts:65:2 › Transport construction › porte ancienne : pause sûre pendant transport suspendu, retry distinct, réponse tardive, reprise délibérée (7.4s)
+  ✓   7 tests/etabli-browser.spec.ts:18:1 › l’aperçu et le vrai établi partagent la silhouette, puis le pic survit à la reprise tactile (14.6s)
+  ✓   8 tests/etabli-browser.spec.ts:46:1 › une panne du GLB protège l’établi existant et le pic reste utilisable après réessai (41.4s)
+  ✓   9 tests/fend-sel-browser.spec.ts:5:1 › le Fend-Sel Blender annonce vraiment sa charge, en portrait et sans animation continue (10.2s)
+  ✓  10 tests/fend-sel-browser.spec.ts:23:1 › si le modèle du Fend-Sel manque, pause sûre puis défense réelle après relance Blender (25.3s)
+  ✓  11 tests/fend-sel-browser.spec.ts:51:1 › charge Fend-Sel : requête suspendue, délai et retry distinct, réponse tardive sans dégâts avant reprise (16.5s)
+  ✓  12 tests/fours-ui.spec.ts:62:3 › Les Fours 320×480 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage (26.5s)
+  ✓  13 tests/fours-ui.spec.ts:62:3 › Les Fours 844×390 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage (40.9s)
+  ✓  14 tests/impact-combat.spec.ts:57:1 › portrait : le coup de hache qui atteint le Fend-Sel est signé à côté de lui (12.3s)
+  ✓  15 tests/impact-combat.spec.ts:76:1 › portrait mouvement réduit : le vrai choc adverse est indiqué près de Vie, sans animation (8.6s)
+  ✓  16 tests/impact-combat.spec.ts:93:1 › une charge reçue par la palissade et un coup dans le mur ne produisent aucun signe de dégâts (13.0s)
+  ✓  17 tests/refuge-casier-conjoint.spec.ts:5:58 › reprise conjointe refuge et casier : sain sans avancer le carnet invisible (10.9s)
+  ✓  18 tests/refuge-casier-conjoint.spec.ts:5:58 › reprise conjointe refuge et casier : volontaire sans avancer le carnet invisible (10.8s)
+  ✓  19 tests/refuge-casier-conjoint.spec.ts:5:58 › reprise conjointe refuge et casier : panne sans avancer le carnet invisible (9.4s)
+  ✓  20 tests/tether-browser.spec.ts:37:1 › ancien contrepoids descendant : les trois modèles du câble prêts ne suffisent pas sans le bloc Blender (30.7s)
+  ✓  21 tests/ui-excursion-hud.spec.ts:19:3 › 320×480 › HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour (10.4s)
+  ✓  22 tests/ui-excursion-hud.spec.ts:19:3 › 844×390 › HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour (12.4s)
+  ✓  23 tests/ui-pictos.spec.ts:6:3 › 320×480 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.5m)
+  ✓  24 tests/ui-pictos.spec.ts:6:3 › 844×390 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.5m)
+
+  24 passed (9.7m)

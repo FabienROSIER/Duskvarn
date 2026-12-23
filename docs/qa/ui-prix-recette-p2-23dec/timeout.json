@@ -1,0 +1,262 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/node_modules/.bin/playwright",
+      "test",
+      "--workers=1",
+      "--retries=0",
+      "--reporter=list,json",
+      "tests/ui-prix-recette.spec.ts"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49362",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/dusk-chromium-npm/native/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49362 --strictPort",
+      "url": "http://127.0.0.1:49362",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "ui-prix-recette.spec.ts",
+      "file": "ui-prix-recette.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "320×480",
+          "file": "ui-prix-recette.spec.ts",
+          "line": 7,
+          "column": 7,
+          "specs": [
+            {
+              "title": "prix illustrés : treize recettes exactes, lisibles et transaction native de corde",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "timedOut",
+                      "duration": 105556,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 100000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 100000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 100000ms exceeded.\u001b[39m"
+                        },
+                        {
+                          "location": {
+                            "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts",
+                            "column": 30,
+                            "line": 41
+                          },
+                          "message": "Error: locator.evaluate: Test timeout of 100000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#recipes article').filter({ has: locator('[data-recipe=\"corde\"]') }).locator('.recipe-price')\u001b[22m\n\u001b[2m    - locator resolved to visible <div class=\"recipe-price\">…</div>\u001b[22m\n\n\n  39 |      expect(box.area).toBeGreaterThan(0);expect(box.w).toBe(18);expect(box.h).toBe(18);\n  40 |     }\n> 41 |     const layout=await price.evaluate(el=>{\n     |                              ^\n  42 |      const root=el.getBoundingClientRect(),cards=el.closest('article')!.getBoundingClientRect(),list=el.closest('#recipes')!.getBoundingClientRect(),items=[...el.children] as HTMLElement[];\n  43 |      const within=(a:DOMRect,b:DOMRect)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;\n  44 |      const boxes=items.map(item=>item.getBoundingClientRect());\n    at priceCheck (/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:41:30)\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:71:4"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T12:01:52.200Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/test-results/ui-prix-recette-320×480-pr-66c19-transaction-native-de-corde/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/test-results/ui-prix-recette-320×480-pr-66c19-transaction-native-de-corde/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f0259e83cdbf5963aef7-01cff1589331e805e240",
+              "file": "ui-prix-recette.spec.ts",
+              "line": 9,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "844×390",
+          "file": "ui-prix-recette.spec.ts",
+          "line": 7,
+          "column": 7,
+          "specs": [
+            {
+              "title": "prix illustrés : treize recettes exactes, lisibles et transaction native de corde",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "timedOut",
+                      "duration": 104567,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 100000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 100000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 100000ms exceeded.\u001b[39m"
+                        },
+                        {
+                          "location": {
+                            "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts",
+                            "column": 23,
+                            "line": 34
+                          },
+                          "message": "Error: locator.evaluate: Test timeout of 100000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#recipes article').filter({ has: locator('[data-recipe=\"pick2\"]') }).locator('.recipe-price').locator(':scope > span').first()\u001b[22m\n\u001b[2m    - locator resolved to visible <span data-material=\"planche\" title=\"planche · 3 en réserve, 2 requis\">…</span>\u001b[22m\n\n\n  32 |      await expect(row).toHaveText(p.key+' '+p.have+'/'+p.need);\n  33 |      await expect(row).toHaveAttribute('title',p.key+' · '+p.have+' en réserve, '+p.need+' requis');\n> 34 |      expect(await row.evaluate(el=>el.classList.contains('short'))).toBe(p.have<p.need);\n     |                       ^\n  35 |      await expect(icon).toHaveAttribute('aria-hidden','true');\n  36 |      await expect(icon).toHaveAttribute('focusable','false');\n  37 |      await expect(icon.locator('use')).toHaveAttribute('href','#woodcut-'+p.key);\n    at priceCheck (/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:34:23)\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:61:6"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T12:03:42.978Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/test-results/ui-prix-recette-844×390-pr-f8706-transaction-native-de-corde/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/test-results/ui-prix-recette-844×390-pr-f8706-transaction-native-de-corde/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f0259e83cdbf5963aef7-fc872a397ca31bab68c7",
+              "file": "ui-prix-recette.spec.ts",
+              "line": 9,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T12:01:50.409Z",
+    "duration": 221318.553,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

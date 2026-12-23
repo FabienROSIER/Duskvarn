@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,restore,serialize,place,choose,warmth,type State} from '../src/world.ts';
 const key='duskvarn-v1-1',asset='**/abri-*.glb';
@@ -30,7 +31,7 @@ test('PC : le vrai toit orienté protège le foyer, refus sans coût, relance et
   await page.keyboard.press('b');
   await page.locator('[data-build="toit"]').click();
   await page.keyboard.press('r');
-  await expect(view).toHaveAttribute('data-toit-preview','secours');
+  await expect(view).toHaveAttribute('data-toit-preview','rivage');
   await expect(view).toHaveAttribute('data-toit-pose','valide');
   await expect.poll(()=>downloads).toBe(1);
   await page.keyboard.press('e');
@@ -48,7 +49,7 @@ test('PC : le vrai toit orienté protège le foyer, refus sans coût, relance et
   await page.screenshot({path:info.outputPath('toit-apercu-rouge-pc.png')});
   await page.locator('#pause').click();
   const frozen=await read(page);
-  await expect(page.locator('#models-status')).toContainText('Abri construit · secours');
+  await expect(page.locator('#models-status')).toContainText('Abri construit · Blender Rivage provisoire');
   await page.unroute(asset);
   await page.locator('#retry-models').click();
   await expect(view).toHaveAttribute('data-toit','blender',{timeout:14000});
@@ -138,14 +139,43 @@ test('un ancien carnet au refuge conserve la voile gratuite même à côté d’
   delete keyOnly.buildings[1].roofPaid;
   const legacy=JSON.stringify(keyOnly);
   expect(keyOnly.buildings.map((item:any)=>Object.keys(item))).toEqual(Array(3).fill(['id','kind','x','z','a']));
-  await resume(page,legacy);
+  await resume(page,legacy);await waitRefugeReady(page);
   const v=page.locator('canvas');
   await expect(v).toHaveAttribute('data-toit-rendus','1|1',{timeout:14000});
   await expect(v).toHaveAttribute('data-toit-premier','rivage');
   await expect(v).toHaveAttribute('data-foyer-flamme','allumee');
   await page.screenshot({path:info.outputPath('toit-libere-et-construit-ancien-carnet.png')});
-  await page.reload();await page.locator('#continue').click();
+  await page.reload();await page.locator('#continue').click();await waitRefugeReady(page);
   await expect(v).toHaveAttribute('data-toit-rendus','1|1',{timeout:14000});
   await expect(v).toHaveAttribute('data-toit-premier','rivage');
   expect((await read(page)).buildings).toEqual(keyOnly.buildings);
+});
+
+
+test('double refus abri : refus de pose sans coût ni protection invisible',async({page})=>{
+  const s=prepared(620,55,7,-Math.PI/2);expect(place(s,'feu',{x:52,z:7},0).ok).toBe(true);
+  await page.route(asset,r=>r.abort());await page.route('**/rivage-*.glb',r=>r.abort());
+  await resume(page,s);const view=page.locator('canvas');await expect(view).toHaveAttribute('data-foyer','blender');
+  await page.locator('#build').click();await page.locator('[data-build="toit"]').click();
+  await expect(view).toHaveAttribute('data-toit-preview','indisponible');const before=await read(page);
+  await page.locator('#place').click();expect((await read(page)).bag).toEqual(before.bag);expect((await read(page)).buildings).toEqual(before.buildings);
+  await expect(view).toHaveAttribute('data-foyer-flamme','eteinte');
+  await page.locator('#cancel-build').click();await page.locator('#pause').click();await page.unroute(asset);
+  await page.locator('#retry-models').click();await expect(view).toHaveAttribute('data-toit','blender');
+  await page.locator('#resume').click();await page.locator('#build').click();await page.locator('[data-build="toit"]').click();await page.locator('#place').click();
+  expect((await read(page)).buildings.filter(b=>b.kind==='toit')).toHaveLength(1);
+  await expect(view).toHaveAttribute('data-foyer-flamme','allumee');
+});
+
+test('ancien toit invisible : garde locale du foyer indirect, carnet gelé et reprise réelle',async({page})=>{
+  const s=prepared(665);s.bag={bois:40,pierre:20,fibre:20,baies:0};
+  Object.assign(s.player,{x:-8,z:5.2,a:0});expect(place(s,'toit',{x:-8,z:8},0).ok).toBe(true);expect(place(s,'feu',{x:-8,z:10.4},0).ok).toBe(true);
+  s.player.z=15.5;
+  await page.route(asset,r=>r.abort());await page.route('**/rivage-*.glb',r=>r.abort());await resume(page,s);
+  const view=page.locator('canvas');await expect(view).toHaveAttribute('data-toit','indisponible');await expect(page.locator('#resume')).toBeDisabled();
+  const readPair=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],'duskvarn-v1-1');
+  const frozen=await readPair();await page.waitForTimeout(300);expect(await readPair()).toEqual(frozen);
+  await page.unroute(asset);await page.locator('#retry-construction').click();await expect(view).toHaveAttribute('data-toit','blender');
+  await expect(page.locator('#resume')).toBeEnabled();expect(await readPair()).toEqual(frozen);
+  await page.locator('#resume').click();await expect(view).toHaveAttribute('data-foyer-flamme','allumee');expect((await read(page)).buildings).toEqual(s.buildings);
 });

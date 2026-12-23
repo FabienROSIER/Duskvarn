@@ -48,7 +48,7 @@ for(const kind of ['bois','pierre','fibre'] as const){
   await expect(scene).toHaveAttribute('data-rivage','blender',{timeout:14000});
   if(kind==='fibre'){
    await expect.poll(()=>attempts).toBe(1);
-   await expect(scene).toHaveAttribute('data-ressources','secours');
+   await expect(scene).toHaveAttribute('data-ressources','rivage');
   }else await expect(scene).toHaveAttribute('data-ressources','blender',{timeout:14000});
   await page.screenshot({path:info.outputPath(kind+'-avant-recolte.png')});
   await page.locator('#gather').click();
@@ -56,7 +56,7 @@ for(const kind of ['bois','pierre','fibre'] as const){
   expect((await read(page)).bag[kind]).toBe(1);
   if(kind==='fibre'){
    await page.locator('#pause').click();
-   await expect(page.locator('#models-status')).toContainText('Ressources · secours');
+   await expect(page.locator('#models-status')).toContainText('Ressources · Blender Rivage provisoire');
    await page.unroute(url);
    await page.locator('#retry-models').click();
    await expect(scene).toHaveAttribute('data-ressources','blender',{timeout:14000});
@@ -124,4 +124,28 @@ test('les marques locales des pins ne bloquent pas le lot Blender du Rivage',asy
     await p.screenshot({path:info.outputPath('pins-marques-et-decor-avec-rivage-blender.png')});
     expect((await read(p)).nodes.find(x=>x.id===n.id)?.left).toBe(n.max);
   }finally{await c.close();}
+});
+
+test('doubles transports refusés : vraies fibres Rivage dès le premier rendu et récolte conservée',async({page},info)=>{
+ test.setTimeout(45000);
+ const {s,n}=shore('fibre');let dedicated=0,rivage=0;
+ await page.route(/\/ressources-rivage-[^?]+\.glb(?:\?.*)?$/,r=>{dedicated++;return r.abort();});
+ await page.route(/\/rivage-[^?]+\.glb(?:\?.*)?$/,r=>{rivage++;return r.abort();});
+ await page.setViewportSize({width:320,height:568});
+ await resume(page,s);const scene=page.locator('#scene');
+ await expect.poll(()=>dedicated&&rivage).toBeTruthy();
+ await expect(scene).toHaveAttribute('data-rivage','secours');
+ await expect(scene).toHaveAttribute('data-ressources','rivage');
+ await page.screenshot({path:info.outputPath('rivage-blender-synchrone-premier-rendu.png')});
+ await page.locator('#gather').click();
+ expect((await read(page)).nodes.find(x=>x.id===n.id)?.left).toBe(0);
+ expect((await read(page)).bag.fibre).toBe(1);
+ await page.locator('#pause').click();
+ await expect(page.locator('#models-status')).toContainText('Ressources · Blender Rivage provisoire');
+ await page.unroute(/\/ressources-rivage-[^?]+\.glb(?:\?.*)?$/);
+ await page.locator('#retry-models').click();
+ await expect(scene).toHaveAttribute('data-ressources','blender',{timeout:14000});
+ await page.locator('#resume').click();
+ expect((await read(page)).nodes.find(x=>x.id===n.id)?.left).toBe(0);
+ expect((await read(page)).bag.fibre).toBe(1);
 });

@@ -26,7 +26,17 @@ async function assertFlow(page:Page){
 for(const {seed,width,height} of [{seed:42,width:320,height:480},{seed:42,width:320,height:568},{seed:233,width:844,height:390}])test.describe('Piste libre '+width+'×'+height,()=>{
  test.use({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  test('après la Cité, ancien atelier lisible sur l’Atlas et non sur les autres cartes, aucune écriture',async({page},info)=>{
-  await open(page,fixture(seed));const objective=await page.locator('#objective').innerText();
+  await open(page,fixture(seed));
+  // Seed 233 resumes within both authentic local guards; the frozen test
+  // clock must publish their successful models before the actual map touch.
+  if(seed===233){
+   const scene=page.locator('#scene');
+   await expect.poll(async()=>{await waitInPlace(page,60);return {
+    refuge:await scene.getAttribute('data-refuge-roche'),foyer:await scene.getAttribute('data-foyer')
+   };}).toEqual({refuge:'blender',foyer:expect.stringMatching(/^(blender|rivage)$/)});
+   await waitInPlace(page,120);await expect(page.locator('#map-open')).toBeVisible();await expect(page.locator('#map-open')).toBeEnabled();
+  }
+  const objective=await page.locator('#objective').innerText();
   await atlas(page);const before=await saved(page);
   const hint=page.locator('#map-exploration-hint');
   await expect(hint).toContainText(/atelier.*ouest.*Cloches.*sud du Goulet.*Prendre la passe/);

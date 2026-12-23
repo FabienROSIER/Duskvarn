@@ -18,7 +18,7 @@ La source est en mètres, X largeur, Y haut et Z vers la mer après export glTF.
 - `Quai.blend` : neuf gabarits éditables, projet métrique, image d'origine intégrée. Les modèles sont écartés dans le fichier de travail ; l'export les recentre.
 - `textures/quai-pigments.png` : atlas original 768 × 288 ; `quai-web.jpg` est sa version web embarquée. Aucun asset tiers ni décalque de la planche.
 - `../../src/assets/quai-rivage.glb` : 87 744 octets, SHA-256 `2035ea8f0edea6183fc60f39114638abd0fd9dcf13295402d0fcbd5a8d80a63d` ; 9 maillages à une primitive chacun et un seul matériau.
-- L'agrégation géométrique conserve position, normale et UV, sans passer par `Clay`. En cas de chargement invalide, les bois précédents restent visibles ; Pause propose de relancer le chargement à portée du quai.
+- L'agrégation géométrique conserve position, normale et UV, sans passer par `Clay`. Dans le lot strict expérimental du 23 décembre, les bois de secours sont retirés : seuls les modules Blender apparaissent, et les gestes locaux de voile/caisse/embarquement attendent le montage réel. La relance en Pause reste possible. Les mesures de la comparaison historique ci-dessous concernent l'ancien secours, pas ce nouveau lot.
 
 ## Reproduire et vérifier
 

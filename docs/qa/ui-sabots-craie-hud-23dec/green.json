@@ -1,0 +1,504 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/node_modules/.bin/playwright",
+      "test",
+      "--workers=1",
+      "--retries=0",
+      "--reporter=list,json",
+      "tests/ui-excursion-hud.spec.ts",
+      "tests/fours-ui.spec.ts",
+      "tests/arpenteur-ui.spec.ts",
+      "tests/ui-pictos.spec.ts",
+      "--grep",
+      "HUD réel|mur normalement refusé|apprendre à la veine|plans, recettes et camp"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49352",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/dusk-chromium-npm/native/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49352 --strictPort",
+      "url": "http://127.0.0.1:49352",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "arpenteur-ui.spec.ts",
+      "file": "arpenteur-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Arpenteur tactile 320×480",
+          "file": "arpenteur-ui.spec.ts",
+          "line": 8,
+          "column": 68,
+          "specs": [
+            {
+              "title": "apprendre à la veine, tracer, reprendre et effacer en mode volontaire",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 80000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15675,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:29:14.936Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trajet-craie",
+                          "contentType": "application/json",
+                          "body": "eyJzZWVkIjo0MiwiZGVwYXJ0Ijp7IngiOjExMCwieiI6NzMuNDM0OTk5OTk5OTk5OTcsImEiOjB9LCJtYXJrIjp7InJlZ2lvbiI6ImNsb2NoZXMiLCJ4IjoxMTAsInoiOjczLjQzLCJhIjoxLjU3MDc5NjMyNjc5NDg5NjZ9LCJ0cmFjZSI6W3sieCI6MTEwLCJ6Ijo3MS44NjgzMzMzMzMzMzMzMSwiZ2FwIjoxLjU2MTY2NjY2NjY2NjY5NTgsImhvbGQiOjM1MH0seyJ4IjoxMTAsInoiOjcyLjc0MTU5Nzk3MjUyMjQsImdhcCI6MC42ODg0MDIwMjc0Nzc2MDc3LCJob2xkIjoyMzB9XX0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "be5ce9bde66f7c3f7d5a-9be083784ffc7033737a",
+              "file": "arpenteur-ui.spec.ts",
+              "line": 10,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Arpenteur tactile 844×390",
+          "file": "arpenteur-ui.spec.ts",
+          "line": 8,
+          "column": 68,
+          "specs": [
+            {
+              "title": "apprendre à la veine, tracer, reprendre et effacer en mode volontaire",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 80000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15236,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:29:30.761Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trajet-craie",
+                          "contentType": "application/json",
+                          "body": "eyJzZWVkIjoyMzMsImRlcGFydCI6eyJ4IjoxMTQsInoiOjczLjQzNDk5OTk5OTk5OTk3LCJhIjowfSwibWFyayI6eyJyZWdpb24iOiJjbG9jaGVzIiwieCI6MTE0LCJ6Ijo3My40MywiYSI6MS41NzA3OTYzMjY3OTQ4OTY2fSwidHJhY2UiOlt7IngiOjExNCwieiI6NzEuODY4MzMzMzMzMzMzMzEsImdhcCI6MS41NjE2NjY2NjY2NjY2OTU4LCJob2xkIjozNTB9LHsieCI6MTE0LCJ6Ijo3Mi43NDE1OTc5NzI1MjI0LCJnYXAiOjAuNjg4NDAyMDI3NDc3NjA3NywiaG9sZCI6MjMwfV19"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "be5ce9bde66f7c3f7d5a-ddc48210bf357ff7f534",
+              "file": "arpenteur-ui.spec.ts",
+              "line": 10,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "fours-ui.spec.ts",
+      "file": "fours-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Les Fours 320×480",
+          "file": "fours-ui.spec.ts",
+          "line": 10,
+          "column": 68,
+          "specs": [
+            {
+              "title": "mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 23866,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:29:46.043Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "fe3f429c13ffe35456e8-917264195875cc8bb125",
+              "file": "fours-ui.spec.ts",
+              "line": 62,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Les Fours 844×390",
+          "file": "fours-ui.spec.ts",
+          "line": 10,
+          "column": 68,
+          "specs": [
+            {
+              "title": "mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 33870,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:30:09.914Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "fe3f429c13ffe35456e8-cf0282875309cfaa326a",
+              "file": "fours-ui.spec.ts",
+              "line": 62,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ui-excursion-hud.spec.ts",
+      "file": "ui-excursion-hud.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "320×480",
+          "file": "ui-excursion-hud.spec.ts",
+          "line": 17,
+          "column": 7,
+          "specs": [
+            {
+              "title": "HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9368,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:30:43.828Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bcb406fbd2cf29a1898b-7cdfcb07ce80255bb282",
+              "file": "ui-excursion-hud.spec.ts",
+              "line": 19,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "844×390",
+          "file": "ui-excursion-hud.spec.ts",
+          "line": 17,
+          "column": 7,
+          "specs": [
+            {
+              "title": "HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11861,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:30:53.200Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bcb406fbd2cf29a1898b-a3e259d2ba17bd01bc78",
+              "file": "ui-excursion-hud.spec.ts",
+              "line": 19,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ui-pictos.spec.ts",
+      "file": "ui-pictos.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "320×480",
+          "file": "ui-pictos.spec.ts",
+          "line": 4,
+          "column": 7,
+          "specs": [
+            {
+              "title": "plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 58015,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:31:05.082Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0f3947cc94cfa068492d-205eaaf3bf7ba6e35365",
+              "file": "ui-pictos.spec.ts",
+              "line": 6,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "844×390",
+          "file": "ui-pictos.spec.ts",
+          "line": 4,
+          "column": 7,
+          "specs": [
+            {
+              "title": "plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 98666,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:32:03.108Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0f3947cc94cfa068492d-8d1c3694e3595d2830ff",
+              "file": "ui-pictos.spec.ts",
+              "line": 6,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T11:29:12.044Z",
+    "duration": 269825.415,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,12 @@
+57915b9aba088bf97ef795656ac2167e8b7dd737bf15408536562a6fd38107a7  test-results/carrelet-secours-browser-a-1a9ad-y-du-vrai-bloc-puis-montage/porteur-pause-intacte.png
+57223537029c129559cfb9f17c6b18c68e31415eca8d3165c184a026e534a8a6  test-results/carrelet-secours-browser-b-1df04-ct-et-vraie-pierre-soulevée/contrepoids-absent.png
+1d27c41de7dcb50b799624e3d5d1638eace200a65de24d58810467bfdb624b2c  test-results/carrelet-secours-browser-b-1df04-ct-et-vraie-pierre-soulevée/vrai-bloc-souleve.png
+74c3cdc77b85427db7dba1fc862c2bfa760d8a049c3ed48595e3bfaf991e612c  test-results/contrepoids-reprise-la-chu-e1634-is-la-vraie-prise-le-retire/01-vrai-regain.png
+099d802e3defabcd17b867e0852cc05d386a478dbb0f689f3d29f03ec9905c5a  test-results/contrepoids-reprise-la-chu-e1634-is-la-vraie-prise-le-retire/02-carte-apres-chute.png
+1445319ad53b4e3c9577fea0548c7b4a6ade6fed7a654bb95088039ceed06079  test-results/contrepoids-reprise-la-chu-e1634-is-la-vraie-prise-le-retire/03-carte-apres-reouverture.png
+0687a1f5011f3d3a94e7d0771ae07cfc6c386faaccf79648860a5a7537c6ce9a  test-results/contrepoids-reprise-la-chu-e1634-is-la-vraie-prise-le-retire/04-levier-sans-fausse-route.png
+ce3d4ff2969363b5fc5b0a6323c0a2a2645bc08391481ea467e76eb2848e0df0  test-results/contrepoids-reprise-la-chu-e1634-is-la-vraie-prise-le-retire/05-bloc-souleve.png
+3694ee9c19ac38602c25833881bb464d96703cbbf1acf042c1f819e9617e8af0  test-results/contrepoids-reprise-la-chu-e1634-is-la-vraie-prise-le-retire/06-a-la-cale-deux-vrais-gestes.png
+ca111e87a4ed5cc697fbf3a3caae6d357179a3ee357f433145b0e1fe892a9ee6  test-results/contrepoids-reprise-la-chu-e1634-is-la-vraie-prise-le-retire/07-bloc-laisse-a-la-cale.png
+d6e4b5258b5929c8d150400cd2d8e04d68e1d877d79ccc0b30edec7da3eb6ab1  test-results/contrepoids-reprise-la-chu-e1634-is-la-vraie-prise-le-retire/08-reprise-choisie-a-la-cale.png
+4e44b2051aaf70dd03b82503737101449a919b8056150645f1aae24b2064f345  test-results/contrepoids-reprise-la-chu-e1634-is-la-vraie-prise-le-retire/09-pas-de-repere-apres-montage.png

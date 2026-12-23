@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {costs,recipes} from '../src/world.ts';
+import {costs,recipes,newWorld,recipeState,stock,assemble} from '../src/world.ts';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8');
 test('each building plan has a matching, decorative, distinct SVG symbol',()=>{
@@ -28,4 +28,78 @@ test('camp cards and crate rows render decorative icons alongside their text',()
 test('the ninth plan uses two portrait columns instead of breaking Caillebotis',()=>{
  const css=readFileSync(new URL('../src/style.css',import.meta.url),'utf8');
  assert.ok(css.includes('.builder .blueprints #build-deck {grid-column:span 6}'));
+});
+
+test('the two production buildings have distinct tier II camp pictograms, only when improved',()=>{
+ for(const id of ['jardin','scierie']){
+  const first=html.match(new RegExp('<symbol id="plan-'+id+'"[^>]*>(.+?)</symbol>'))?.[1];
+  const second=html.match(new RegExp('<symbol id="plan-'+id+'2"[^>]*>(.+?)</symbol>'))?.[1];
+  assert.ok(first&&second,id+' II missing');
+  assert.notEqual(first,second,id+' II aliased');
+  assert.match(main,new RegExp("b\\.kind==='"+id+"'&&b\\.improved\\?'"+id+"2'"),id+' II only if improved');
+ }
+});
+
+test('the excursion shelter pictogram and its hidden verbal readout share the same conditional label',()=>{
+ const excursion=main.slice(main.indexOf("if(trip){\n    $('carrelet-model-local')"),main.indexOf("mapButton.disabled=false;buildTool"));
+ assert.ok(excursion.includes("local.covered?(local.fire?'Foyer abrité':'À couvert'):''"));
+ assert.match(excursion,/\$\('vitals'\)\.textContent=[^;]*\(shelterLabel\?' · '\+shelterLabel:''\)/);
+ assert.ok(excursion.includes("coverMark.querySelector('small')!.textContent=shelterLabel"));
+});
+
+test('HUD hache et nuit sont synchronisés avant toute sortie excursion',()=>{
+ const body=main.slice(main.indexOf('function syncHudInventory(){'),main.indexOf('const citeFailureMessage'));
+ assert.match(body,/\$\('pack-axe'\)\.hidden=!s\.axe/);
+ const hud=main.slice(main.indexOf('function hud(){'),main.indexOf("if(trip){\n    $('carrelet-model-local')"));
+ assert.match(hud,/\$\('hud'\)\.classList\.toggle\('night',isNight\(s\.t\)\)/);
+ assert.equal(main.match(/\$\('pack-axe'\)\.hidden=/g)?.length,1);
+ assert.equal(main.match(/\$\('hud'\)\.classList\.toggle\('night'/g)?.length,1);
+});
+
+test('stock de sabots connu et murs réellement ferrés ont des marques sans recette inventée',()=>{
+ assert.match(html,/<symbol id="plan-sabots"[^>]*>.+?<\/symbol>/);
+ assert.match(html,/<button id="ferrure-toggle"[^>]*>.*?href="#plan-sabots".*?<span>Sabots<\/span><\/button>/);
+ assert.match(main,/ferrureButton\.querySelector\('span'\)!\.textContent='Sabots · '\+ferrureStock\(session\)/);
+ const book=main.slice(main.indexOf('function drawBook('),main.indexOf('function selectTab('));
+ assert.match(book,/if\(forgeLearned\(session\)\)\s*\{/);
+ assert.match(book,/dataset\.stock='sabots'/);
+ assert.match(book,/dataset\.quantity=String\(ferrureStock\(session\)\)/);
+ assert.match(book,/planIcon\('sabots'\)/);
+ const camp=main.slice(main.indexOf('function drawCamp('),main.indexOf('function drawBook('));
+ assert.match(camp,/ferrureWallIds\(session\)\.includes\(b\.id\)/);
+ assert.match(camp,/className='ferrure-badge'/);
+ assert.match(camp,/planIcon\('sabots'\)/);
+ assert.ok(!recipes.some(r=>(r.id as string)==='sabots'));
+});
+
+test('la craie change le pictogramme de l’action Arpenter dans les deux contextes',()=>{
+ assert.match(html,/<symbol id="act-chalk"[^>]*>.+?<\/symbol>/);
+ for(const id of ['survey-open','chalk-draw'])assert.match(html,new RegExp('<button id="'+id+'"[^>]*>.*?href="#act-chalk"'));
+ assert.match(main,/buildTool\.querySelector\('use'\)!\.setAttribute\('href',session\.arpentage\?'#act-chalk':'#act-tent'\)/);
+ assert.match(main,/buildTool\.querySelector\('use'\)!\.setAttribute\('href','#act-tent'\)/);
+});
+
+test('ingredients are the six exact native recipeState quantities, with decorative matching marks',()=>{
+ const s=newWorld(42);s.bag={bois:8,pierre:0,fibre:4,baies:1};s.atelier={...stock(s),corde:1,planche:3};
+ const known=new Set(['bois','pierre','fibre','baies','corde','planche']),seen=new Set<string>();
+ for(const r of recipes){
+  const a=recipeState(s,r).parts;
+  const items={...s.bag,...stock(s)};
+  assert.deepEqual(a,Object.entries(r.cost).filter(([,need])=>need>0).map(([key,need])=>({key,need,have:items[key as keyof typeof items]})));
+  for(const p of a){assert.ok(known.has(p.key));seen.add(p.key);assert.match(html,new RegExp('<symbol id="woodcut-'+p.key+'"')); }
+ }
+ assert.deepEqual(seen,known);
+ assert.equal(assemble(s,'corde').ok,true);
+ assert.deepEqual(recipeState(s,recipes.find(r=>r.id==='corde')!).parts,[{key:'fibre',have:2,need:2}]);
+ assert.equal(stock(s).corde,2);
+ const body=main.slice(main.indexOf('function drawBook('),main.indexOf('function selectTab('));
+ assert.match(body,/price\.className='recipe-price'/);
+ assert.match(body,/label\.dataset\.material=part\.key/);
+ assert.match(body,/label\.textContent=part\.key\+' '\+part\.have\+'\/'\+part\.need/);
+ assert.match(body,/label\.title=part\.key\+' · '\+part\.have\+' en réserve, '\+part\.need\+' requis'/);
+ assert.match(body,/if\(part\.have<part\.need\)label\.className='short'/);
+ assert.match(body,/label\.prepend\(engraving\(part\.key\)\)/);
+ const css=readFileSync(new URL('../src/atelier.css',import.meta.url),'utf8');
+ assert.match(css,/#recipes \.recipe-price\s*\{[^}]*display:flex;[^}]*flex-wrap:wrap/);
+ assert.match(css,/#recipes \.recipe-price>span>svg\s*\{[^}]*width:18px;[^}]*height:18px/);
 });

@@ -1,0 +1,608 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/node_modules/.bin/playwright",
+      "test",
+      "--workers=1",
+      "--retries=0",
+      "--reporter=list,json",
+      "tests/ui-excursion-hud.spec.ts",
+      "tests/fours-ui.spec.ts",
+      "tests/arpenteur-ui.spec.ts",
+      "--grep",
+      "HUD réel|mur normalement refusé|apprendre à la veine"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49351",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/dusk-chromium-npm/native/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49351 --strictPort",
+      "url": "http://127.0.0.1:49351",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "arpenteur-ui.spec.ts",
+      "file": "arpenteur-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Arpenteur tactile 320×480",
+          "file": "arpenteur-ui.spec.ts",
+          "line": 8,
+          "column": 68,
+          "specs": [
+            {
+              "title": "apprendre à la veine, tracer, reprendre et effacer en mode volontaire",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 80000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 13624,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#build').locator('use')\nExpected: \u001b[32m\"#act-\u001b[7mchalk\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"#act-\u001b[7mtent\u001b[27m\"\u001b[39m\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#build').locator('use') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#build').locator('use')\u001b[22m\n\u001b[2m    19 × locator resolved to <use href=\"#act-tent\"></use>\u001b[22m\n\u001b[2m       - unexpected value \"#act-tent\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#build').locator('use')\nExpected: \u001b[32m\"#act-\u001b[7mchalk\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"#act-\u001b[7mtent\u001b[27m\"\u001b[39m\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#build').locator('use') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#build').locator('use')\u001b[22m\n\u001b[2m    19 × locator resolved to <use href=\"#act-tent\"></use>\u001b[22m\n\u001b[2m       - unexpected value \"#act-tent\"\u001b[22m\n\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/arpenteur-ui.spec.ts:20:40",
+                        "location": {
+                          "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/arpenteur-ui.spec.ts",
+                          "column": 40,
+                          "line": 20
+                        },
+                        "snippet": " \u001b[90m 18 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#pack-axe'\u001b[39m))\u001b[33m.\u001b[39mtoBeHidden()\u001b[33m;\u001b[39m\n \u001b[90m 19 |\u001b[39m     \u001b[36mawait\u001b[39m expect(build)\u001b[33m.\u001b[39mtoBeDisabled()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m action\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(build)\u001b[33m.\u001b[39mtoHaveAccessibleName(\u001b[32m'Arpenter'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(build)\u001b[33m.\u001b[39mtoBeEnabled()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 20 |\u001b[39m     \u001b[36mawait\u001b[39m expect(build\u001b[33m.\u001b[39mlocator(\u001b[32m'use'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'href'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'#act-chalk'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 21 |\u001b[39m     \u001b[36mawait\u001b[39m build\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(panel)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#chalk-draw'\u001b[39m))\u001b[33m.\u001b[39mtoBeEnabled()\u001b[33m;\u001b[39m\n \u001b[90m 22 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#chalk-draw use'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'href'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'#act-chalk'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 23 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'#chalk-draw'\u001b[39m)\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(scene)\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'data-chalk-marks'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'1'\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/arpenteur-ui.spec.ts",
+                            "column": 40,
+                            "line": 20
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#build').locator('use')\nExpected: \u001b[32m\"#act-\u001b[7mchalk\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"#act-\u001b[7mtent\u001b[27m\"\u001b[39m\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#build').locator('use') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#build').locator('use')\u001b[22m\n\u001b[2m    19 × locator resolved to <use href=\"#act-tent\"></use>\u001b[22m\n\u001b[2m       - unexpected value \"#act-tent\"\u001b[22m\n\n\n  18 |     await expect(page.locator('#pack-axe')).toBeHidden();\n  19 |     await expect(build).toBeDisabled();await action.tap();await expect(build).toHaveAccessibleName('Arpenter');await expect(build).toBeEnabled();\n> 20 |     await expect(build.locator('use')).toHaveAttribute('href','#act-chalk');\n     |                                        ^\n  21 |     await build.tap();await expect(panel).toBeVisible();await expect(page.locator('#chalk-draw')).toBeEnabled();\n  22 |     await expect(page.locator('#chalk-draw use')).toHaveAttribute('href','#act-chalk');\n  23 |     await page.locator('#chalk-draw').tap();await expect(scene).toHaveAttribute('data-chalk-marks','1');\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/arpenteur-ui.spec.ts:20:40"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:25:15.040Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results/arpenteur-ui-Arpenteur-tac-fcfe5--effacer-en-mode-volontaire/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results/arpenteur-ui-Arpenteur-tac-fcfe5--effacer-en-mode-volontaire/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/arpenteur-ui.spec.ts",
+                        "column": 40,
+                        "line": 20
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "be5ce9bde66f7c3f7d5a-9be083784ffc7033737a",
+              "file": "arpenteur-ui.spec.ts",
+              "line": 10,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Arpenteur tactile 844×390",
+          "file": "arpenteur-ui.spec.ts",
+          "line": 8,
+          "column": 68,
+          "specs": [
+            {
+              "title": "apprendre à la veine, tracer, reprendre et effacer en mode volontaire",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 80000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 12882,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#build').locator('use')\nExpected: \u001b[32m\"#act-\u001b[7mchalk\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"#act-\u001b[7mtent\u001b[27m\"\u001b[39m\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#build').locator('use') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#build').locator('use')\u001b[22m\n\u001b[2m    18 × locator resolved to <use href=\"#act-tent\"></use>\u001b[22m\n\u001b[2m       - unexpected value \"#act-tent\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#build').locator('use')\nExpected: \u001b[32m\"#act-\u001b[7mchalk\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"#act-\u001b[7mtent\u001b[27m\"\u001b[39m\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#build').locator('use') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#build').locator('use')\u001b[22m\n\u001b[2m    18 × locator resolved to <use href=\"#act-tent\"></use>\u001b[22m\n\u001b[2m       - unexpected value \"#act-tent\"\u001b[22m\n\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/arpenteur-ui.spec.ts:20:40",
+                        "location": {
+                          "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/arpenteur-ui.spec.ts",
+                          "column": 40,
+                          "line": 20
+                        },
+                        "snippet": " \u001b[90m 18 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#pack-axe'\u001b[39m))\u001b[33m.\u001b[39mtoBeHidden()\u001b[33m;\u001b[39m\n \u001b[90m 19 |\u001b[39m     \u001b[36mawait\u001b[39m expect(build)\u001b[33m.\u001b[39mtoBeDisabled()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m action\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(build)\u001b[33m.\u001b[39mtoHaveAccessibleName(\u001b[32m'Arpenter'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(build)\u001b[33m.\u001b[39mtoBeEnabled()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 20 |\u001b[39m     \u001b[36mawait\u001b[39m expect(build\u001b[33m.\u001b[39mlocator(\u001b[32m'use'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'href'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'#act-chalk'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 21 |\u001b[39m     \u001b[36mawait\u001b[39m build\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(panel)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#chalk-draw'\u001b[39m))\u001b[33m.\u001b[39mtoBeEnabled()\u001b[33m;\u001b[39m\n \u001b[90m 22 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#chalk-draw use'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'href'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'#act-chalk'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 23 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'#chalk-draw'\u001b[39m)\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(scene)\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'data-chalk-marks'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'1'\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/arpenteur-ui.spec.ts",
+                            "column": 40,
+                            "line": 20
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#build').locator('use')\nExpected: \u001b[32m\"#act-\u001b[7mchalk\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"#act-\u001b[7mtent\u001b[27m\"\u001b[39m\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#build').locator('use') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#build').locator('use')\u001b[22m\n\u001b[2m    18 × locator resolved to <use href=\"#act-tent\"></use>\u001b[22m\n\u001b[2m       - unexpected value \"#act-tent\"\u001b[22m\n\n\n  18 |     await expect(page.locator('#pack-axe')).toBeHidden();\n  19 |     await expect(build).toBeDisabled();await action.tap();await expect(build).toHaveAccessibleName('Arpenter');await expect(build).toBeEnabled();\n> 20 |     await expect(build.locator('use')).toHaveAttribute('href','#act-chalk');\n     |                                        ^\n  21 |     await build.tap();await expect(panel).toBeVisible();await expect(page.locator('#chalk-draw')).toBeEnabled();\n  22 |     await expect(page.locator('#chalk-draw use')).toHaveAttribute('href','#act-chalk');\n  23 |     await page.locator('#chalk-draw').tap();await expect(scene).toHaveAttribute('data-chalk-marks','1');\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/arpenteur-ui.spec.ts:20:40"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:25:29.810Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results/arpenteur-ui-Arpenteur-tac-a6452--effacer-en-mode-volontaire/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results/arpenteur-ui-Arpenteur-tac-a6452--effacer-en-mode-volontaire/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/arpenteur-ui.spec.ts",
+                        "column": 40,
+                        "line": 20
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "be5ce9bde66f7c3f7d5a-ddc48210bf357ff7f534",
+              "file": "arpenteur-ui.spec.ts",
+              "line": 10,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "fours-ui.spec.ts",
+      "file": "fours-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Les Fours 320×480",
+          "file": "fours-ui.spec.ts",
+          "line": 10,
+          "column": 68,
+          "specs": [
+            {
+              "title": "mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 12052,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#supplies [data-stock=\"sabots\"]')\nExpected: \u001b[32m\"1\"\u001b[39m\nTimeout: 8000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#supplies [data-stock=\"sabots\"]') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#supplies [data-stock=\"sabots\"]')\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#supplies [data-stock=\"sabots\"]')\nExpected: \u001b[32m\"1\"\u001b[39m\nTimeout: 8000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#supplies [data-stock=\"sabots\"]') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#supplies [data-stock=\"sabots\"]')\u001b[22m\n\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/fours-ui.spec.ts:68:28",
+                        "location": {
+                          "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/fours-ui.spec.ts",
+                          "column": 28,
+                          "line": 68
+                        },
+                        "snippet": " \u001b[90m 66 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'#craft'\u001b[39m)\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\n \u001b[90m 67 |\u001b[39m     \u001b[36mconst\u001b[39m portable\u001b[33m=\u001b[39mpage\u001b[33m.\u001b[39mlocator(\u001b[32m'#supplies [data-stock=\"sabots\"]'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 68 |\u001b[39m     \u001b[36mawait\u001b[39m expect(portable)\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'data-quantity'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'1'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 69 |\u001b[39m     \u001b[36mawait\u001b[39m expect(portable\u001b[33m.\u001b[39mlocator(\u001b[32m'use'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'href'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'#plan-sabots'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 70 |\u001b[39m     \u001b[36mawait\u001b[39m expect(portable)\u001b[33m.\u001b[39mtoContainText(\u001b[35m/paire[s]? de sabots/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 71 |\u001b[39m     \u001b[36mawait\u001b[39m expect(portable\u001b[33m.\u001b[39mlocator(\u001b[32m'svg'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'aria-hidden'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'true'\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/fours-ui.spec.ts",
+                            "column": 28,
+                            "line": 68
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#supplies [data-stock=\"sabots\"]')\nExpected: \u001b[32m\"1\"\u001b[39m\nTimeout: 8000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#supplies [data-stock=\"sabots\"]') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#supplies [data-stock=\"sabots\"]')\u001b[22m\n\n\n  66 |     await page.locator('#craft').tap();\n  67 |     const portable=page.locator('#supplies [data-stock=\"sabots\"]');\n> 68 |     await expect(portable).toHaveAttribute('data-quantity','1');\n     |                            ^\n  69 |     await expect(portable.locator('use')).toHaveAttribute('href','#plan-sabots');\n  70 |     await expect(portable).toContainText(/paire[s]? de sabots/);\n  71 |     await expect(portable.locator('svg')).toHaveAttribute('aria-hidden','true');\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/fours-ui.spec.ts:68:28"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:25:44.143Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results/fours-ui-Les-Fours-320×480-39f37-et-coût-réel-puis-démontage/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results/fours-ui-Les-Fours-320×480-39f37-et-coût-réel-puis-démontage/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/fours-ui.spec.ts",
+                        "column": 28,
+                        "line": 68
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "fe3f429c13ffe35456e8-917264195875cc8bb125",
+              "file": "fours-ui.spec.ts",
+              "line": 62,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Les Fours 844×390",
+          "file": "fours-ui.spec.ts",
+          "line": 10,
+          "column": 68,
+          "specs": [
+            {
+              "title": "mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 15035,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#supplies [data-stock=\"sabots\"]')\nExpected: \u001b[32m\"1\"\u001b[39m\nTimeout: 8000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#supplies [data-stock=\"sabots\"]') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#supplies [data-stock=\"sabots\"]')\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#supplies [data-stock=\"sabots\"]')\nExpected: \u001b[32m\"1\"\u001b[39m\nTimeout: 8000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#supplies [data-stock=\"sabots\"]') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#supplies [data-stock=\"sabots\"]')\u001b[22m\n\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/fours-ui.spec.ts:68:28",
+                        "location": {
+                          "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/fours-ui.spec.ts",
+                          "column": 28,
+                          "line": 68
+                        },
+                        "snippet": " \u001b[90m 66 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'#craft'\u001b[39m)\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\n \u001b[90m 67 |\u001b[39m     \u001b[36mconst\u001b[39m portable\u001b[33m=\u001b[39mpage\u001b[33m.\u001b[39mlocator(\u001b[32m'#supplies [data-stock=\"sabots\"]'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 68 |\u001b[39m     \u001b[36mawait\u001b[39m expect(portable)\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'data-quantity'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'1'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 69 |\u001b[39m     \u001b[36mawait\u001b[39m expect(portable\u001b[33m.\u001b[39mlocator(\u001b[32m'use'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'href'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'#plan-sabots'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 70 |\u001b[39m     \u001b[36mawait\u001b[39m expect(portable)\u001b[33m.\u001b[39mtoContainText(\u001b[35m/paire[s]? de sabots/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 71 |\u001b[39m     \u001b[36mawait\u001b[39m expect(portable\u001b[33m.\u001b[39mlocator(\u001b[32m'svg'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'aria-hidden'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'true'\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/fours-ui.spec.ts",
+                            "column": 28,
+                            "line": 68
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#supplies [data-stock=\"sabots\"]')\nExpected: \u001b[32m\"1\"\u001b[39m\nTimeout: 8000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#supplies [data-stock=\"sabots\"]') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#supplies [data-stock=\"sabots\"]')\u001b[22m\n\n\n  66 |     await page.locator('#craft').tap();\n  67 |     const portable=page.locator('#supplies [data-stock=\"sabots\"]');\n> 68 |     await expect(portable).toHaveAttribute('data-quantity','1');\n     |                            ^\n  69 |     await expect(portable.locator('use')).toHaveAttribute('href','#plan-sabots');\n  70 |     await expect(portable).toContainText(/paire[s]? de sabots/);\n  71 |     await expect(portable.locator('svg')).toHaveAttribute('aria-hidden','true');\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/fours-ui.spec.ts:68:28"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:25:57.641Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results/fours-ui-Les-Fours-844×390-f31cf-et-coût-réel-puis-démontage/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results/fours-ui-Les-Fours-844×390-f31cf-et-coût-réel-puis-démontage/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/fours-ui.spec.ts",
+                        "column": 28,
+                        "line": 68
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "fe3f429c13ffe35456e8-cf0282875309cfaa326a",
+              "file": "fours-ui.spec.ts",
+              "line": 62,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ui-excursion-hud.spec.ts",
+      "file": "ui-excursion-hud.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "320×480",
+          "file": "ui-excursion-hud.spec.ts",
+          "line": 17,
+          "column": 7,
+          "specs": [
+            {
+              "title": "HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 15084,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#pack-axe')\nExpected: hidden\nReceived: visible\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" locator('#pack-axe') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#pack-axe')\u001b[22m\n\u001b[2m    19 × locator resolved to <span id=\"pack-axe\" title=\"Hache\">…</span>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#pack-axe')\nExpected: hidden\nReceived: visible\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" locator('#pack-axe') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#pack-axe')\u001b[22m\n\u001b[2m    19 × locator resolved to <span id=\"pack-axe\" title=\"Hache\">…</span>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/ui-excursion-hud.spec.ts:45:44",
+                        "location": {
+                          "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/ui-excursion-hud.spec.ts",
+                          "column": 44,
+                          "line": 45
+                        },
+                        "snippet": " \u001b[90m 43 |\u001b[39m    \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#objective'\u001b[39m))\u001b[33m.\u001b[39mtoContainText(\u001b[32m'Cloches creuses'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#inventory'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContainText(\u001b[32m'Hache'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 44 |\u001b[39m    \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#time'\u001b[39m))\u001b[33m.\u001b[39mtoContainText(\u001b[32m'Nuit'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 45 |\u001b[39m    \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#pack-axe'\u001b[39m))\u001b[33m.\u001b[39mtoBeHidden()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#hud'\u001b[39m))\u001b[33m.\u001b[39mtoHaveClass(\u001b[35m/\\bnight\\b/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 46 |\u001b[39m    \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mscreenshot({path\u001b[33m:\u001b[39minfo\u001b[33m.\u001b[39moutputPath(\u001b[32m'nuit-sans-hache.png'\u001b[39m)})\u001b[33m;\u001b[39m\n \u001b[90m 47 |\u001b[39m    \u001b[36mawait\u001b[39m title()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m resumeSlot(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 48 |\u001b[39m    \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#pack-axe'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#hud'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveClass(\u001b[35m/\\bnight\\b/\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/ui-excursion-hud.spec.ts",
+                            "column": 44,
+                            "line": 45
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#pack-axe')\nExpected: hidden\nReceived: visible\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" locator('#pack-axe') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#pack-axe')\u001b[22m\n\u001b[2m    19 × locator resolved to <span id=\"pack-axe\" title=\"Hache\">…</span>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n\n  43 |    await expect(page.locator('#objective')).toContainText('Cloches creuses');await expect(page.locator('#inventory')).not.toContainText('Hache');\n  44 |    await expect(page.locator('#time')).toContainText('Nuit');\n> 45 |    await expect(page.locator('#pack-axe')).toBeHidden();await expect(page.locator('#hud')).toHaveClass(/\\bnight\\b/);\n     |                                            ^\n  46 |    await page.screenshot({path:info.outputPath('nuit-sans-hache.png')});\n  47 |    await title();await resumeSlot(1);\n  48 |    await expect(page.locator('#pack-axe')).toBeVisible();await expect(page.locator('#hud')).not.toHaveClass(/\\bnight\\b/);\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/ui-excursion-hud.spec.ts:45:44"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:26:13.688Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results/ui-excursion-hud-320×480-H-03721-n-carnet-avec-hache-de-jour/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results/ui-excursion-hud-320×480-H-03721-n-carnet-avec-hache-de-jour/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/ui-excursion-hud.spec.ts",
+                        "column": 44,
+                        "line": 45
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "bcb406fbd2cf29a1898b-7cdfcb07ce80255bb282",
+              "file": "ui-excursion-hud.spec.ts",
+              "line": 19,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "844×390",
+          "file": "ui-excursion-hud.spec.ts",
+          "line": 17,
+          "column": 7,
+          "specs": [
+            {
+              "title": "HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 16557,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#pack-axe')\nExpected: hidden\nReceived: visible\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" locator('#pack-axe') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#pack-axe')\u001b[22m\n\u001b[2m    18 × locator resolved to <span id=\"pack-axe\" title=\"Hache\">…</span>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#pack-axe')\nExpected: hidden\nReceived: visible\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" locator('#pack-axe') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#pack-axe')\u001b[22m\n\u001b[2m    18 × locator resolved to <span id=\"pack-axe\" title=\"Hache\">…</span>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/ui-excursion-hud.spec.ts:45:44",
+                        "location": {
+                          "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/ui-excursion-hud.spec.ts",
+                          "column": 44,
+                          "line": 45
+                        },
+                        "snippet": " \u001b[90m 43 |\u001b[39m    \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#objective'\u001b[39m))\u001b[33m.\u001b[39mtoContainText(\u001b[32m'Cloches creuses'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#inventory'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContainText(\u001b[32m'Hache'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 44 |\u001b[39m    \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#time'\u001b[39m))\u001b[33m.\u001b[39mtoContainText(\u001b[32m'Nuit'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 45 |\u001b[39m    \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#pack-axe'\u001b[39m))\u001b[33m.\u001b[39mtoBeHidden()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#hud'\u001b[39m))\u001b[33m.\u001b[39mtoHaveClass(\u001b[35m/\\bnight\\b/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 46 |\u001b[39m    \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mscreenshot({path\u001b[33m:\u001b[39minfo\u001b[33m.\u001b[39moutputPath(\u001b[32m'nuit-sans-hache.png'\u001b[39m)})\u001b[33m;\u001b[39m\n \u001b[90m 47 |\u001b[39m    \u001b[36mawait\u001b[39m title()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m resumeSlot(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 48 |\u001b[39m    \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#pack-axe'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#hud'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveClass(\u001b[35m/\\bnight\\b/\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/ui-excursion-hud.spec.ts",
+                            "column": 44,
+                            "line": 45
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeHidden\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#pack-axe')\nExpected: hidden\nReceived: visible\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeHidden\" locator('#pack-axe') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#pack-axe')\u001b[22m\n\u001b[2m    18 × locator resolved to <span id=\"pack-axe\" title=\"Hache\">…</span>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n\n  43 |    await expect(page.locator('#objective')).toContainText('Cloches creuses');await expect(page.locator('#inventory')).not.toContainText('Hache');\n  44 |    await expect(page.locator('#time')).toContainText('Nuit');\n> 45 |    await expect(page.locator('#pack-axe')).toBeHidden();await expect(page.locator('#hud')).toHaveClass(/\\bnight\\b/);\n     |                                            ^\n  46 |    await page.screenshot({path:info.outputPath('nuit-sans-hache.png')});\n  47 |    await title();await resumeSlot(1);\n  48 |    await expect(page.locator('#pack-axe')).toBeVisible();await expect(page.locator('#hud')).not.toHaveClass(/\\bnight\\b/);\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/ui-excursion-hud.spec.ts:45:44"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-23T11:26:30.340Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results/ui-excursion-hud-844×390-H-7740b-n-carnet-avec-hache-de-jour/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/test-results/ui-excursion-hud-844×390-H-7740b-n-carnet-avec-hache-de-jour/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/ui-excursion-hud.spec.ts",
+                        "column": 44,
+                        "line": 45
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "bcb406fbd2cf29a1898b-a3e259d2ba17bd01bc78",
+              "file": "ui-excursion-hud.spec.ts",
+              "line": 19,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T11:25:10.260Z",
+    "duration": 97391.47899999999,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 6,
+    "flaky": 0
+  }
+}
