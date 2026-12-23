@@ -1,0 +1,1061 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/node_modules/.bin/playwright",
+      "test",
+      "--list",
+      "--reporter=json",
+      "tests/arpenteur-ui.spec.ts",
+      "tests/atelier-niveau2.spec.ts",
+      "tests/cable-same-seed-switch.spec.ts",
+      "tests/canot-browser.spec.ts",
+      "tests/carnet-archipel.spec.ts",
+      "tests/construction-blender-browser.spec.ts",
+      "tests/etabli-browser.spec.ts",
+      "tests/fend-sel-browser.spec.ts",
+      "tests/fours-ui.spec.ts",
+      "tests/impact-combat.spec.ts",
+      "tests/recette-casier.spec.ts",
+      "tests/refuge-casier-conjoint.spec.ts",
+      "tests/tether-browser.spec.ts",
+      "tests/ui-excursion-hud.spec.ts",
+      "tests/ui-pictos.spec.ts",
+      "tests/ui-prix-recette.spec.ts",
+      "-g",
+      "(?:HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour$|acheter le palier II puis spécialiser trois outils depuis le carnet$|ancien contrepoids descendant : les trois modèles du câble prêts ne suffisent pas sans le bloc Blender$|apprendre à la veine, tracer, reprendre et effacer en mode volontaire$|bureau : la carte détaillée reste seule avant le déverrouillage$|carte tactile en mer : bouton réellement indisponible jusqu’au chargement du vrai canot$|charge Fend-Sel : requête suspendue, délai et retry distinct, réponse tardive sans dégâts avant reprise$|chargement sain en mer : reprise automatique après vrai GLB$|chargement sain en mer : reprise volontaire conservée$|deux carnets même graine : charge puis bac vide sans crédit ni cadre hérité$|en mer le tactile mouvement réduit protège le carnet puis reprend avec le vrai canot$|le Fend-Sel Blender annonce vraiment sa charge, en portrait et sans animation continue$|l’aperçu et le vrai établi partagent la silhouette, puis le pic survit à la reprise tactile$|mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage$|paysage tactile : le Goulet visité est nommé et la bascule est accessible au clavier$|plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés$|porte ancienne : pause sûre pendant transport suspendu, retry distinct, réponse tardive, reprise délibérée$|portrait : le coup de hache qui atteint le Fend-Sel est signé à côté de lui$|portrait mouvement réduit : le vrai choc adverse est indiqué près de Vie, sans animation$|portrait tactile : archipel en mer, position réelle, chenal actif et côte encore anonyme$|prix illustrés : treize recettes exactes, lisibles et transaction native de corde$|reprise conjointe refuge et casier : panne sans avancer le carnet invisible$|reprise conjointe refuge et casier : sain sans avancer le carnet invisible$|reprise conjointe refuge et casier : volontaire sans avancer le carnet invisible$|si le modèle du Fend-Sel manque, pause sûre puis défense réelle après relance Blender$|un pic sans pierre gagne le retrait réel du casier masqué plus bas, sans dépense$|un Établi II existant reste utilisable avec le vrai I provisoire puis récupère son modèle$|une cape à une fibre du stock trouve le bon geste dans le même carnet$|une charge reçue par la palissade et un coup dans le mur ne produisent aucun signe de dégâts$|une panne du GLB protège l’établi existant et le pic reste utilisable après réessai$)"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/tests",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49643",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/dusk-chromium-npm/native/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 2,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49643 --strictPort",
+      "url": "http://127.0.0.1:49643",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "arpenteur-ui.spec.ts",
+      "file": "arpenteur-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Arpenteur tactile 320×480",
+          "file": "arpenteur-ui.spec.ts",
+          "line": 8,
+          "column": 68,
+          "specs": [
+            {
+              "title": "apprendre à la veine, tracer, reprendre et effacer en mode volontaire",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be5ce9bde66f7c3f7d5a-9be083784ffc7033737a",
+              "file": "arpenteur-ui.spec.ts",
+              "line": 10,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Arpenteur tactile 844×390",
+          "file": "arpenteur-ui.spec.ts",
+          "line": 8,
+          "column": 68,
+          "specs": [
+            {
+              "title": "apprendre à la veine, tracer, reprendre et effacer en mode volontaire",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "be5ce9bde66f7c3f7d5a-ddc48210bf357ff7f534",
+              "file": "arpenteur-ui.spec.ts",
+              "line": 10,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "atelier-niveau2.spec.ts",
+      "file": "atelier-niveau2.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "acheter le palier II puis spécialiser trois outils depuis le carnet",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "7923c9ab9f2d76568268-fc54927fc380460aa698",
+          "file": "atelier-niveau2.spec.ts",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "title": "un Établi II existant reste utilisable avec le vrai I provisoire puis récupère son modèle",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "7923c9ab9f2d76568268-37522205e1881a03b38a",
+          "file": "atelier-niveau2.spec.ts",
+          "line": 24,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "cable-same-seed-switch.spec.ts",
+      "file": "cable-same-seed-switch.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "deux carnets même graine : charge puis bac vide sans crédit ni cadre hérité",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "bbca73b813021a4c0936-e2fb10f97b7074b25e5b",
+          "file": "cable-same-seed-switch.spec.ts",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "canot-browser.spec.ts",
+      "file": "canot-browser.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "en mer le tactile mouvement réduit protège le carnet puis reprend avec le vrai canot",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "f430b0cfad4a813d2dae-b3d3f56ffcdf08ee6a3d",
+          "file": "canot-browser.spec.ts",
+          "line": 48,
+          "column": 1
+        },
+        {
+          "title": "chargement sain en mer : reprise automatique après vrai GLB",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "f430b0cfad4a813d2dae-46cb07c584eb02e63b60",
+          "file": "canot-browser.spec.ts",
+          "line": 143,
+          "column": 38
+        },
+        {
+          "title": "chargement sain en mer : reprise volontaire conservée",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "f430b0cfad4a813d2dae-4712b774c8ae76fec0b8",
+          "file": "canot-browser.spec.ts",
+          "line": 143,
+          "column": 38
+        }
+      ]
+    },
+    {
+      "title": "carnet-archipel.spec.ts",
+      "file": "carnet-archipel.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "bureau : la carte détaillée reste seule avant le déverrouillage",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "0ecf1ceaa5cb12eb6a1a-626ff01d2d12cefcbe88",
+          "file": "carnet-archipel.spec.ts",
+          "line": 18,
+          "column": 1
+        },
+        {
+          "title": "portrait tactile : archipel en mer, position réelle, chenal actif et côte encore anonyme",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "0ecf1ceaa5cb12eb6a1a-4c96a5182a461d4845cb",
+          "file": "carnet-archipel.spec.ts",
+          "line": 33,
+          "column": 1
+        },
+        {
+          "title": "paysage tactile : le Goulet visité est nommé et la bascule est accessible au clavier",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "0ecf1ceaa5cb12eb6a1a-b291953ba9436aea87a8",
+          "file": "carnet-archipel.spec.ts",
+          "line": 77,
+          "column": 1
+        },
+        {
+          "title": "carte tactile en mer : bouton réellement indisponible jusqu’au chargement du vrai canot",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "0ecf1ceaa5cb12eb6a1a-32530881f0b442ed8e0a",
+          "file": "carnet-archipel.spec.ts",
+          "line": 120,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "construction-blender-browser.spec.ts",
+      "file": "construction-blender-browser.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Transport construction",
+          "file": "construction-blender-browser.spec.ts",
+          "line": 63,
+          "column": 6,
+          "specs": [
+            {
+              "title": "porte ancienne : pause sûre pendant transport suspendu, retry distinct, réponse tardive, reprise délibérée",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "c1b70288544dca116654-d71fb0f2e753507d8620",
+              "file": "construction-blender-browser.spec.ts",
+              "line": 65,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "etabli-browser.spec.ts",
+      "file": "etabli-browser.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "l’aperçu et le vrai établi partagent la silhouette, puis le pic survit à la reprise tactile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "81653bd37961dffbdf5b-32b22889c7b212cb8114",
+          "file": "etabli-browser.spec.ts",
+          "line": 18,
+          "column": 1
+        },
+        {
+          "title": "une panne du GLB protège l’établi existant et le pic reste utilisable après réessai",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "81653bd37961dffbdf5b-1eb37eab21de67d4ddc0",
+          "file": "etabli-browser.spec.ts",
+          "line": 46,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "fend-sel-browser.spec.ts",
+      "file": "fend-sel-browser.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "le Fend-Sel Blender annonce vraiment sa charge, en portrait et sans animation continue",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "6ce0289ad5ba902a700f-6cf569ca80fdddaa2fda",
+          "file": "fend-sel-browser.spec.ts",
+          "line": 5,
+          "column": 1
+        },
+        {
+          "title": "si le modèle du Fend-Sel manque, pause sûre puis défense réelle après relance Blender",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "6ce0289ad5ba902a700f-82c91231affba6ab678a",
+          "file": "fend-sel-browser.spec.ts",
+          "line": 23,
+          "column": 1
+        },
+        {
+          "title": "charge Fend-Sel : requête suspendue, délai et retry distinct, réponse tardive sans dégâts avant reprise",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "6ce0289ad5ba902a700f-67d17a751700f93b8ddc",
+          "file": "fend-sel-browser.spec.ts",
+          "line": 51,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "fours-ui.spec.ts",
+      "file": "fours-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Les Fours 320×480",
+          "file": "fours-ui.spec.ts",
+          "line": 10,
+          "column": 68,
+          "specs": [
+            {
+              "title": "mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "fe3f429c13ffe35456e8-917264195875cc8bb125",
+              "file": "fours-ui.spec.ts",
+              "line": 62,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Les Fours 844×390",
+          "file": "fours-ui.spec.ts",
+          "line": 10,
+          "column": 68,
+          "specs": [
+            {
+              "title": "mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "fe3f429c13ffe35456e8-cf0282875309cfaa326a",
+              "file": "fours-ui.spec.ts",
+              "line": 62,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "impact-combat.spec.ts",
+      "file": "impact-combat.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "portrait : le coup de hache qui atteint le Fend-Sel est signé à côté de lui",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "3ec6db71fc4b69a0821f-991d84df81c8f73e19ee",
+          "file": "impact-combat.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "portrait mouvement réduit : le vrai choc adverse est indiqué près de Vie, sans animation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "3ec6db71fc4b69a0821f-46b7b634e0a0203a5040",
+          "file": "impact-combat.spec.ts",
+          "line": 76,
+          "column": 1
+        },
+        {
+          "title": "une charge reçue par la palissade et un coup dans le mur ne produisent aucun signe de dégâts",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "3ec6db71fc4b69a0821f-2c02fc23dea2ca1ff62a",
+          "file": "impact-combat.spec.ts",
+          "line": 93,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "recette-casier.spec.ts",
+      "file": "recette-casier.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "portrait",
+          "file": "recette-casier.spec.ts",
+          "line": 54,
+          "column": 6,
+          "specs": [
+            {
+              "title": "un pic sans pierre gagne le retrait réel du casier masqué plus bas, sans dépense",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "98fb780a2c2c50c9fe73-0ad1c5d70f5920bdc9b1",
+              "file": "recette-casier.spec.ts",
+              "line": 56,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "paysage",
+          "file": "recette-casier.spec.ts",
+          "line": 91,
+          "column": 6,
+          "specs": [
+            {
+              "title": "une cape à une fibre du stock trouve le bon geste dans le même carnet",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "98fb780a2c2c50c9fe73-3e9fd8bf0a26c759c28d",
+              "file": "recette-casier.spec.ts",
+              "line": 93,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "refuge-casier-conjoint.spec.ts",
+      "file": "refuge-casier-conjoint.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "reprise conjointe refuge et casier : sain sans avancer le carnet invisible",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "6e6e7a48b796b041a17c-8b1a0309a1fcc8c70953",
+          "file": "refuge-casier-conjoint.spec.ts",
+          "line": 5,
+          "column": 58
+        },
+        {
+          "title": "reprise conjointe refuge et casier : volontaire sans avancer le carnet invisible",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "6e6e7a48b796b041a17c-1e53fe594c2765255d12",
+          "file": "refuge-casier-conjoint.spec.ts",
+          "line": 5,
+          "column": 58
+        },
+        {
+          "title": "reprise conjointe refuge et casier : panne sans avancer le carnet invisible",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "6e6e7a48b796b041a17c-faeb8a3259c5497f3698",
+          "file": "refuge-casier-conjoint.spec.ts",
+          "line": 5,
+          "column": 58
+        }
+      ]
+    },
+    {
+      "title": "tether-browser.spec.ts",
+      "file": "tether-browser.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "ancien contrepoids descendant : les trois modèles du câble prêts ne suffisent pas sans le bloc Blender",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a35ac4c94aa60f17180a-a18552a4cf8be2d9c8e0",
+          "file": "tether-browser.spec.ts",
+          "line": 37,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "ui-excursion-hud.spec.ts",
+      "file": "ui-excursion-hud.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "320×480",
+          "file": "ui-excursion-hud.spec.ts",
+          "line": 17,
+          "column": 7,
+          "specs": [
+            {
+              "title": "HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "bcb406fbd2cf29a1898b-7cdfcb07ce80255bb282",
+              "file": "ui-excursion-hud.spec.ts",
+              "line": 19,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "844×390",
+          "file": "ui-excursion-hud.spec.ts",
+          "line": 17,
+          "column": 7,
+          "specs": [
+            {
+              "title": "HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "bcb406fbd2cf29a1898b-a3e259d2ba17bd01bc78",
+              "file": "ui-excursion-hud.spec.ts",
+              "line": 19,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ui-pictos.spec.ts",
+      "file": "ui-pictos.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "320×480",
+          "file": "ui-pictos.spec.ts",
+          "line": 4,
+          "column": 7,
+          "specs": [
+            {
+              "title": "plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "0f3947cc94cfa068492d-205eaaf3bf7ba6e35365",
+              "file": "ui-pictos.spec.ts",
+              "line": 6,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "844×390",
+          "file": "ui-pictos.spec.ts",
+          "line": 4,
+          "column": 7,
+          "specs": [
+            {
+              "title": "plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "0f3947cc94cfa068492d-8d1c3694e3595d2830ff",
+              "file": "ui-pictos.spec.ts",
+              "line": 6,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ui-prix-recette.spec.ts",
+      "file": "ui-prix-recette.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "320×480",
+          "file": "ui-prix-recette.spec.ts",
+          "line": 7,
+          "column": 7,
+          "specs": [
+            {
+              "title": "prix illustrés : treize recettes exactes, lisibles et transaction native de corde",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f0259e83cdbf5963aef7-01cff1589331e805e240",
+              "file": "ui-prix-recette.spec.ts",
+              "line": 9,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "844×390",
+          "file": "ui-prix-recette.spec.ts",
+          "line": 7,
+          "column": 7,
+          "specs": [
+            {
+              "title": "prix illustrés : treize recettes exactes, lisibles et transaction native de corde",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f0259e83cdbf5963aef7-fc872a397ca31bab68c7",
+              "file": "ui-prix-recette.spec.ts",
+              "line": 9,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T12:22:26.190Z",
+    "duration": 2247.104,
+    "expected": 0,
+    "skipped": 35,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
