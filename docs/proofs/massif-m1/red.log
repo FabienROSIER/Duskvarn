@@ -1,0 +1,79 @@
+✖ Massif route-only actual seed42, paid Moulin conserved, true return and four exact native reloads (1112.889556ms)
+✖ Massif route-only actual seed317, bifurque, true return and four exact native reloads (62.679592ms)
+✖ Massif strict capability, no old wrappers, forged active anchor, profile or extra world accepted (52.773972ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1597.180592
+
+✖ failing tests:
+
+test at tests/expedition-massif-route.test.ts:54:1
+✖ Massif route-only actual seed42, paid Moulin conserved, true return and four exact native reloads (1112.889556ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(nativeMassifPassage(s()))
+  
+      at reachMassifGate (file:///workspace/scratch/ef9dd331e0cf/duskvarn-dent-120-lab/tests/expedition-massif-route.test.ts:52:43)
+      at route (file:///workspace/scratch/ef9dd331e0cf/duskvarn-dent-120-lab/tests/expedition-massif-route.test.ts:57:10)
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-dent-120-lab/tests/expedition-massif-route.test.ts:54:110)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-massif-route.test.ts:55:1
+✖ Massif route-only actual seed317, bifurque, true return and four exact native reloads (62.679592ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(nativeMassifPassage(s()))
+  
+      at reachMassifGate (file:///workspace/scratch/ef9dd331e0cf/duskvarn-dent-120-lab/tests/expedition-massif-route.test.ts:52:43)
+      at route (file:///workspace/scratch/ef9dd331e0cf/duskvarn-dent-120-lab/tests/expedition-massif-route.test.ts:57:10)
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-dent-120-lab/tests/expedition-massif-route.test.ts:55:98)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-massif-route.test.ts:92:1
+✖ Massif strict capability, no old wrappers, forged active anchor, profile or extra world accepted (52.773972ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(nativeMassifPassage(s()))
+  
+      at reachMassifGate (file:///workspace/scratch/ef9dd331e0cf/duskvarn-dent-120-lab/tests/expedition-massif-route.test.ts:52:43)
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-dent-120-lab/tests/expedition-massif-route.test.ts:93:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
