@@ -913,6 +913,12 @@ function dockingAt(s:State){
   const local=kind==='cite'?cite:kind==='aulnaie'?aulnaie:undefined;
   return {kind,dock:local?.docks.shoal,trip:tryDock(local??sailingChart(s),sailingPorts(s),s.nav)};
 }
+// Garde de présentation : ne modifie ni la navigation ni la sauvegarde native.
+export function pontonModelBlocker(s:State,ready:boolean):boolean{
+  if(ready)return false;
+  if(atSea(s)){const {kind,trip}=dockingAt(s);return !kind&&trip.ok&&trip.dock.island==='shoal';}
+  return s.region==='shoal'&&!s.cite?.auPonton&&!s.aulnaieDocked&&footInteraction(s).kind==='boat'&&footActionReady(s,footInteraction(s));
+}
 // Retour d’interface éphémère, jamais enregistré dans un carnet.
 const ROCK_HINT_DELAY=.35,shoreRockPress=new WeakMap<State,number>();
 /** Guidage seulement : cette lecture ne pilote pas le canot ni l'accostage. */

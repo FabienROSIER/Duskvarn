@@ -1,9 +1,11 @@
 import {expect,test,type Locator} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {dist,production,restore,stock} from '../src/world.ts';
+import {waitCampModelsReady} from './camp-models-ready.ts';
 
 const raw=readFileSync(new URL('./fixtures/lot-retirable-stock-3014.v1.json',import.meta.url),'utf8');
 const key='duskvarn-v1-1';
+const models=[['foyer',/^(?:blender|rivage)$/],['scierie','blender'],['potager','blender'],['casier','blender']] as const;
 for(const tactile of [true,false])test('lot retirable à portée avant lot bloqué · '+(tactile?'tactile 320×480':'clavier'),async({browser},info)=>{
   test.setTimeout(75_000);
   const c=await browser.newContext(tactile?{hasTouch:true,isMobile:true,viewport:{width:320,height:480},reducedMotion:'reduce'}:
@@ -26,12 +28,13 @@ for(const tactile of [true,false])test('lot retirable à portée avant lot bloqu
       await run(270);
     };
     const action=async()=>{if(tactile)await press(p.locator('#gather'));else{await p.keyboard.press('e');await run(270);}};
-    await press(p.locator('#continue'));
+    await expect(p.locator('#continue')).toBeEnabled();await press(p.locator('#continue'));await waitCampModelsReady(p,models);
     const open=await read(),gather=p.locator('#gather'),notice=p.locator('#notice');
     const saw=open.buildings.find(b=>b.kind==='scierie')!,garden=open.buildings.find(b=>b.kind==='jardin')!;
     expect(dist(open.player,saw)).toBeLessThan(dist(open.player,garden));expect(dist(open.player,garden)).toBeLessThan(3.5);
     expect(stock(open).planche).toBe(97);expect(production(saw,open.t)?.remaining).toBe(0);expect(production(garden,open.t)?.remaining).toBe(0);
     expect(open.bag.fibre).toBe(0);
+    await expect(gather).toHaveClass(/\bprimary\b/);
     await expect.soft(gather).toHaveAccessibleName('Récolter 5 fibres au potager',{timeout:1000});
     await p.screenshot({path:info.outputPath('01-deux-lots-murs.png')});
     await action();const first=await read();
@@ -65,7 +68,7 @@ for(const tactile of [true,false])test('lot retirable à portée avant lot bloqu
     await action();await expect(notice).toHaveText('Récolte · +3 planches');
     const done=await read();expect(stock(done).planche).toBe(98);expect(done.buildings.find(b=>b.kind==='scierie')?.batch).toBeUndefined();
     await action();expect(stock(await read()).planche).toBe(98);expect((await read()).bag.fibre).toBe(5);
-    await p.reload();await press(p.locator('#continue'));
+    await p.reload();await expect(p.locator('#continue')).toBeEnabled();await press(p.locator('#continue'));await waitCampModelsReady(p,models);
     expect(stock(await read()).planche).toBe(98);expect((await read()).bag.fibre).toBe(5);
     await expect(gather).not.toHaveAccessibleName('Retirer 3 planches de la scierie');
     await p.screenshot({path:info.outputPath('03-reprise-sans-double-retrait.png')});

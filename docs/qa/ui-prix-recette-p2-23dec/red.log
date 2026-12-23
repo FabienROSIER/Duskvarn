@@ -1,0 +1,112 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> duskvarn@0.1.125 e2e
+> playwright test --workers=1 --retries=0 --reporter=list,json tests/ui-prix-recette.spec.ts
+
+[WebServer] (node:155) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:203) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/ui-prix-recette.spec.ts:9:3 › 320×480 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde (29.4s)
+(node:302) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/ui-prix-recette.spec.ts:9:3 › 844×390 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde (44.0s)
+
+
+  1) tests/ui-prix-recette.spec.ts:9:3 › 320×480 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 16
+
+    - Array []
+    + Array [
+    +   "axe: price wrapper absent",
+    +   "corde: price wrapper absent",
+    +   "planche: price wrapper absent",
+    +   "pic: price wrapper absent",
+    +   "cape: price wrapper absent",
+    +   "lame: price wrapper absent",
+    +   "bench2: price wrapper absent",
+    +   "axe2: price wrapper absent",
+    +   "pick2: price wrapper absent",
+    +   "jacket2: price wrapper absent",
+    +   "bandage: price wrapper absent",
+    +   "soup: price wrapper absent",
+    +   "meal: price wrapper absent",
+    +   "corde: price wrapper absent",
+    + ]
+
+      71 |    await priceCheck('corde',after!);
+      72 |    await visibleCard(page,'corde').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('corde-apres.png')});
+    > 73 |    expect(failures).toEqual([]);
+         |                     ^
+      74 |   });
+      75 |  });
+      76 | }
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:73:21
+
+    Error Context: test-results/ui-prix-recette-320×480-pr-66c19-transaction-native-de-corde/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/ui-prix-recette-320×480-pr-66c19-transaction-native-de-corde/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/ui-prix-recette-320×480-pr-66c19-transaction-native-de-corde/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/ui-prix-recette.spec.ts:9:3 › 844×390 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 16
+
+    - Array []
+    + Array [
+    +   "axe: price wrapper absent",
+    +   "corde: price wrapper absent",
+    +   "planche: price wrapper absent",
+    +   "pic: price wrapper absent",
+    +   "cape: price wrapper absent",
+    +   "lame: price wrapper absent",
+    +   "bench2: price wrapper absent",
+    +   "axe2: price wrapper absent",
+    +   "pick2: price wrapper absent",
+    +   "jacket2: price wrapper absent",
+    +   "bandage: price wrapper absent",
+    +   "soup: price wrapper absent",
+    +   "meal: price wrapper absent",
+    +   "corde: price wrapper absent",
+    + ]
+
+      71 |    await priceCheck('corde',after!);
+      72 |    await visibleCard(page,'corde').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('corde-apres.png')});
+    > 73 |    expect(failures).toEqual([]);
+         |                     ^
+      74 |   });
+      75 |  });
+      76 | }
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:73:21
+
+    Error Context: test-results/ui-prix-recette-844×390-pr-f8706-transaction-native-de-corde/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/ui-prix-recette-844×390-pr-f8706-transaction-native-de-corde/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/ui-prix-recette-844×390-pr-f8706-transaction-native-de-corde/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/ui-prix-recette.spec.ts:9:3 › 320×480 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde 
+    tests/ui-prix-recette.spec.ts:9:3 › 844×390 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde 

@@ -25,8 +25,19 @@ async function ouvrir(browser:Browser,info:TestInfo,width:number,height:number,i
   await expect(book).toBeHidden();
   await expect(note).not.toContainText(/Le froid blesse|sans soin/);
   await p.locator('#continue').tap();await p.clock.runFor(230);
+  // Both historic lit-hearth states (including native full recovery) resume
+  // near the actual refuge and hearth. Do not touch craft while these guards
+  // are still publishing their GLBs on the frozen frame clock.
+  if(warmth(restore(initial)!).fire){
+    const scene=p.locator('#scene');
+    await expect.poll(async()=>{await waitInPlace(p,60);return {
+      refuge:await scene.getAttribute('data-refuge-roche'),foyer:await scene.getAttribute('data-foyer')
+    };}).toEqual({refuge:'blender',foyer:expect.stringMatching(/^(blender|rivage)$/)});
+    await waitInPlace(p,120);await expect(p.locator('#craft')).toBeVisible();await expect(p.locator('#craft')).toBeEnabled();
+  }
   const survie=async()=>{
     await p.locator('#craft').tap();
+    await expect(book).toBeVisible();
     await book.getByRole('button',{name:'Survie',exact:true}).tap();
   };
   await survie();

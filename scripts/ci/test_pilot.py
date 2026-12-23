@@ -76,9 +76,94 @@ class Manifest(unittest.TestCase):
         (self.root/"dist"/"index.html").write_bytes(b"abc")
         (self.root/"dist"/"a.js").write_bytes(b"def")
         self.listing=report(["a","b","c"],True)
+        for s,name in zip(self.listing["suites"][0]["specs"],["action-ready-android.spec.ts","b.spec.ts","c.spec.ts"]):s["file"]=name
         (self.root/"inventory.json").write_text(json.dumps(self.listing))
         self.source={"commit":"a"*40,"tree":"b"*40,"lock":"c"*64,"run":"12","attempt":"1"}
-        m.seal(self.root,self.source,3,1)
+        m.seal(self.root,self.source,3,3)
+
+    def test_partition_old_seal_refused(self):
+        stamp=m.read(self.root/"seal.json");stamp.pop("partition",None)
+        m.write(self.root/"seal.json",stamp)
+        with self.assertRaises(ValueError): m.verify(self.root,self.source)
+    def test_partition_lane_wrong_list_and_result(self):
+        stamp=m.verify(self.root,self.source)
+        expected=m.inventory(self.listing)
+        p=m.partition(expected)
+        lane=p["lanes"][0]
+        import copy
+        specs=[copy.deepcopy(s) for s in self.listing["suites"][0]["specs"] if s["file"] in lane["files"]]
+        listing=copy.deepcopy(self.listing);listing["suites"][0]["specs"]=specs;listing["stats"]["skipped"]=len(specs)
+        raw=json.dumps(listing).encode();m.check_lane_listing(expected,p,1,raw)
+        wrong=copy.deepcopy(listing);wrong["suites"][0]["specs"][0]["line"]+=1
+        with self.assertRaises(ValueError): m.check_lane_listing(expected,p,1,json.dumps(wrong).encode())
+        result=copy.deepcopy(listing);result["stats"].update(expected=len(specs),skipped=0)
+        for x in result["suites"][0]["specs"]:
+            x["tests"][0].update(status="expected",results=[{"status":"passed","retry":0}])
+        m.check_lane_results(expected,p,1,result)
+        with self.assertRaises(ValueError): m.check_lane_results(expected,p,2,result)
+        forged=copy.deepcopy(stamp);forged["partition"]["plan_sha256"]="0"*64
+        m.write(self.root/"seal.json",forged)
+        with self.assertRaises(ValueError):m.verify(self.root,self.source)
+    def test_full_gate_partition_and_listing_digest(self):
+        from unittest.mock import patch
+        stamp=m.verify(self.root,self.source)
+        p=m.partition(m.inventory(self.listing))
+        reports=self.root/"reports";reports.mkdir()
+        merged=copy.deepcopy(self.listing)
+        for s in merged["suites"][0]["specs"]:
+            s["tests"][0].update(status="expected",results=[{"status":"passed","retry":0}])
+        merged["stats"].update(expected=3,skipped=0,duration=100)
+        merged_path=self.root/"merged.json";m.write(merged_path,merged)
+        bundle="f"*64
+        for lane in p["lanes"]:
+            i=lane["shard"];d=reports/f"duskvarn-result-1-{i}";d.mkdir()
+            listing=copy.deepcopy(self.listing)
+            listing["suites"][0]["specs"]=[s for s in listing["suites"][0]["specs"] if s["file"] in lane["files"]]
+            listing["stats"]["skipped"]=len(listing["suites"][0]["specs"])
+            m.write(d/"listing.json",listing)
+            result=copy.deepcopy(merged)
+            result["suites"][0]["specs"]=[s for s in result["suites"][0]["specs"] if s["file"] in lane["files"]]
+            result["stats"]["expected"]=len(result["suites"][0]["specs"])
+            m.write(d/"results.json",result)
+            m.write(d/"proof.json",m.shard_proof(self.root,stamp,i,bundle,(d/"listing.json").read_bytes()))
+        with patch.object(m,"source",return_value=self.source):
+            m.gate(self.root,reports,merged_path,"success","success",bundle)
+            d=reports/"duskvarn-result-1-1"
+            raw=(d/"listing.json").read_bytes();(d/"listing.json").write_bytes(raw+b" ")
+            with self.assertRaises(ValueError):m.gate(self.root,reports,merged_path,"success","success",bundle)
+            (d/"listing.json").write_bytes(raw)
+            good=(d/"results.json").read_bytes()
+            (d/"results.json").write_bytes((reports/"duskvarn-result-1-2/results.json").read_bytes())
+            with self.assertRaises(ValueError):m.gate(self.root,reports,merged_path,"success","success",bundle)
+            (d/"results.json").write_bytes(good)
+            r=m.read(d/"results.json");r["suites"][0]["specs"][0]["tests"][0]["results"][0]["retry"]=False
+            m.write(d/"results.json",r)
+            with self.assertRaises(ValueError):m.gate(self.root,reports,merged_path,"success","success",bundle)
+
+    def test_lane_refuses_before_browser_and_uses_same_selectors(self):
+        from unittest.mock import patch
+        stamp=m.verify(self.root,self.source);expected=m.inventory(self.listing)
+        p=m.partition(expected);lane=p["lanes"][0]
+        listing=copy.deepcopy(self.listing)
+        listing["suites"][0]["specs"]=[x for x in listing["suites"][0]["specs"] if x["file"] in lane["files"]]
+        listing["stats"]["skipped"]=len(listing["suites"][0]["specs"])
+        target=self.root/"listing.json"
+        def write_wrong(*args,**kwargs):m.write(target,self.listing)
+        with patch.object(m.subprocess,"run",side_effect=write_wrong) as run:
+            with self.assertRaises(ValueError):m.run_lane(self.root,stamp,1,target)
+            self.assertEqual(run.call_count,1)
+        target.unlink()
+        def write_right(*args,**kwargs):m.write(target,listing)
+        with patch.object(m.subprocess,"run",side_effect=write_right) as run:
+            m.run_lane(self.root,stamp,1,target)
+            self.assertEqual(run.call_count,2)
+            first,second=[c.args[0] for c in run.call_args_list]
+            self.assertIn("--list",first);self.assertNotIn("--list",second)
+            self.assertEqual(first[-len(lane["selectors"]):],lane["selectors"])
+            self.assertEqual(second[-len(lane["selectors"]):],lane["selectors"])
+            self.assertNotIn("--shard",second)
+            self.assertIn("--workers=1",second);self.assertIn("--forbid-only",second)
+
     def test_dynamic_listing(self):
         m.seal(self.root,self.source)
         self.assertEqual(m.verify(self.root,self.source)["count"],3)

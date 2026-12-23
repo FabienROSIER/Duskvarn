@@ -50,7 +50,7 @@ async function boot(c:BrowserContext,s:State,info:TestInfo) {
   };
   const bytes=()=>p.evaluate(key=>localStorage.getItem(key)!,key);
   const raw=async(name:string)=>{const a=await bytes();await writeFile(info.outputPath(name+'.sav'),a);return restore(a)!;};
-  await tap('#continue');await tick(220);
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await tick(220);await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});
   return {p,tick,tap,move,capture,bytes,raw,errors};
 }
 
@@ -130,7 +130,7 @@ test('après le vrai montage suivi de la pêche : pas de nouvelle consigne de ca
     expect(fish.shoal.reserve.left).toBe(4);
     expect(fish.bag).toEqual(s.bag);
     await p.reload();expect(await bytes()).toBe(stable);
-    await tap('#continue');await tick(125);await tap('#map-open');
+    await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await tick(125);await tap('#map-open');
     await expect(p.locator('#map-legend')).not.toContainText('Réserve de basalte');
     expect(errors).toEqual([]);
   }finally{await c.close();}

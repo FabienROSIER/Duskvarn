@@ -21,7 +21,7 @@ async function open(browser:Browser,view:View,at:string){
     };
     const read=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
     await p.goto('/');
-    await tap(p.locator('#continue'));
+    await expect(p.locator('#continue')).toBeEnabled();await tap(p.locator('#continue'));
     await step(550);
     const scene=p.locator('#scene'), action=p.locator('#gather');
     await expect(scene).toHaveAttribute('data-toit-rendus','1|0');

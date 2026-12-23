@@ -13,7 +13,7 @@ async function start(page:Page,stamina:number){
   // Une image native en attente pouvait ajouter des pas et rendre le second coup possible.
   const now=Date.now();await page.clock.install({time:new Date(now)});await page.clock.pauseAt(new Date(now+2500));
   await page.goto('/');
-  await page.locator('#continue').tap({force:true});
+  await expect(page.locator('#continue')).toBeEnabled();await page.locator('#continue').tap({force:true});
   const cdp=await page.context().newCDPSession(page);
   const press=async(id:string)=>{
     const b=(await page.locator(id).boundingBox())!;
@@ -38,7 +38,7 @@ test('deux coupes tactiles : le refus n’efface pas le premier lot au rechargem
   await expect(page.locator('#notice')).toHaveText('Reprends ton souffle.');
   await expect(page.locator('#pack-bois')).toHaveText('3');
   expect(restore(await raw(page))?.bag.bois).toBe(3);
-  await press('#pause');await page.reload();await page.locator('#continue').tap({force:true});
+  await press('#pause');await page.reload();await expect(page.locator('#continue')).toBeEnabled();await page.locator('#continue').tap({force:true});
   const resumed=restore(await raw(page));
   expect(resumed?.bag.bois).toBe(3);expect(resumed?.nodes.find(n=>n.id===tree)?.left).toBe(4);
 });
@@ -49,7 +49,7 @@ test('à 7 de souffle exact, la coupe et la reprise conservent le bois et zéro 
   await press('#gather');
   const cut=restore(await raw(page));
   expect(cut?.bag.bois).toBe(3);expect(cut?.player.stamina).toBe(0);
-  await press('#pause');await page.reload();await page.locator('#continue').tap({force:true});
+  await press('#pause');await page.reload();await expect(page.locator('#continue')).toBeEnabled();await page.locator('#continue').tap({force:true});
   const resumed=restore(await raw(page));
   expect(resumed?.bag.bois).toBe(3);expect(resumed?.player.stamina).toBe(0);
 });

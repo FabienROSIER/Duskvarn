@@ -1,0 +1,260 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 26 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/audit-waterline.spec.ts:4:1 › rendu du canot réel en mer : shader valide et coque lisible (4.1s)
+  ✓   2 tests/canot-browser.spec.ts:16:1 › le canot du Chenal conserve les commandes clavier et revient avec la sauvegarde réellement rejouée (20.7s)
+  ✓   3 tests/canot-browser.spec.ts:48:1 › en mer le tactile mouvement réduit protège le carnet puis reprend avec le vrai canot (9.1s)
+  ✓   4 tests/canot-browser.spec.ts:89:1 › le nouveau GLB ne démarre pas tant que la navigation est verrouillée (4.0s)
+  ✓   5 tests/canot-browser.spec.ts:98:1 › départ refusé sans vrai GLB et un Rivage retardé n’écrase pas l’atlas (23.1s)
+  ✓   6 tests/canot-browser.spec.ts:130:1 › ancien carnet en mer : transport suspendu, délai borné, réessai distinct et réponse tardive sans mutation (33.3s)
+  ✓   7 tests/canot-browser.spec.ts:143:38 › chargement sain en mer : reprise automatique après vrai GLB (8.1s)
+  ✓   8 tests/canot-browser.spec.ts:143:38 › chargement sain en mer : reprise volontaire conservée (12.4s)
+  ✓   9 tests/canot-proue.spec.ts:12:3 › proue réelle 320×480 t=1120 : pose à vue, virage et reprise (12.1s)
+  ✓  10 tests/canot-proue.spec.ts:12:3 › proue réelle 320×480 t=1610 : pose à vue, virage et reprise (11.6s)
+  ✓  11 tests/canot-proue.spec.ts:12:3 › proue réelle 844×390 t=1120 : pose à vue, virage et reprise (15.7s)
+  ✓  12 tests/carnet-mer-ui.spec.ts:3:1 › carnet de mer : les valeurs ont un nom lisible sans survol, même sur téléphone (5.5s)
+  ✓  13 tests/cloches-cap.spec.ts:12:2 › Cap des Cloches tactile 320×480 › choisir le quai de retour au lieu du Goulet, sans changer le carnet et accoster vraiment (6.2s)
+  ✓  14 tests/cloches-cap.spec.ts:12:2 › Cap des Cloches tactile 844×390 › choisir le quai de retour au lieu du Goulet, sans changer le carnet et accoster vraiment (5.9s)
+  ✘  15 tests/cloches-cap.spec.ts:39:1 › les deux caps sont utilisables au clavier en 320, reprise rétablit le cap historique, pas de choix avant découverte (11.1s)
+(node:511) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  16 tests/cloches-entree-native.spec.ts:33:1 › ancien carnet : départ du Goulet depuis les vrais contrôles (21.2s)
+  ✓  17 tests/cloches-entree-native.spec.ts:46:1 › entrée du jeu : la session de reprise Cloches doit réellement être reconnue (3.1s)
+  ✓  18 tests/cloches-entree-native.spec.ts:63:1 › accoster et rembarquer aux Cloches depuis une approche moteur sauvegardée (9.7s)
+  ✘  19 tests/cloches-entree-native.spec.ts:80:1 › le seul secours v7 s’exporte, se reprend puis se réimporte sans revenir à l’ancien quai (3.7s)
+(node:681) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  20 tests/cloches-entree-native.spec.ts:104:28 › Atlas Cloches : titre et position distincts au premier débarquement 42 (13.4s)
+(node:780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  21 tests/cloches-entree-native.spec.ts:104:28 › Atlas Cloches : titre et position distincts au premier débarquement 233 (14.1s)
+(node:880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  22 tests/cloches-entree-native.spec.ts:134:1 › l’Agir local engage les Cloches sans changer pose ni l’ancien carnet avant le geste (8.8s)
+(node:977) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  23 tests/cloches-rive-visible.spec.ts:7:2 › vrai retour depuis les Cloches 320×480 › reprise en mer : Goulet et ancien quai réellement présents, même pose et carnet (5.1s)
+  ✓  24 tests/cloches-rive-visible.spec.ts:7:2 › vrai retour depuis les Cloches 844×390 › reprise en mer : Goulet et ancien quai réellement présents, même pose et carnet (6.8s)
+  ✘  25 tests/cloches-rive-visible.spec.ts:26:2 › transition réelle tactile › même rive historique après transition de la vraie passe et reprise comparée (9.4s)
+(node:1117) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  26 tests/cloches-rive-visible.spec.ts:49:1 › la reprise au cœur des Cloches ne charge pas le Goulet hors de vue (5.2s)
+
+
+  1) tests/cloches-cap.spec.ts:39:1 › les deux caps sont utilisables au clavier en 320, reprise rétablit le cap historique, pas de choix avant découverte 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('#map-panel').locator('#cap-goulet')
+    Expected: "true"
+    Received: "false"
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('#map-panel').locator('#cap-goulet') with timeout 8000ms
+      - waiting for locator('#map-panel').locator('#cap-goulet')
+        16 × locator resolved to <button type="button" id="cap-goulet" aria-pressed="false" aria-label="Cap Goulet">Goulet</button>
+           - unexpected value "false"
+
+
+      42 |   await page.goto('/');await page.locator('#continue').focus();await page.keyboard.press('Enter');
+      43 |   await expect(page.locator('#hint')).toContainText('pivote Q/D ou ←/→');await page.keyboard.press('m');
+    > 44 |   const map=page.locator('#map-panel'),g=map.locator('#cap-goulet'),c=map.locator('#cap-cloches');await expect(g).toHaveAttribute('aria-pressed','true');
+         |                                                                                                                   ^
+      45 |   for(let i=0;i<12&&!(await c.evaluate(el=>el===document.activeElement));i++)await page.keyboard.press('Tab');
+      46 |   await expect(c).toBeFocused();await page.keyboard.press('Space');await expect(c).toHaveAttribute('aria-pressed','true');
+      47 |   await page.keyboard.press('Shift+Tab');await expect(g).toBeFocused();await page.keyboard.press('Enter');await expect(g).toHaveAttribute('aria-pressed','true');
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-canot-ux-lab/tests/cloches-cap.spec.ts:44:115
+
+    Error Context: ../../../../tmp/dusk-canot-ux-proof/cloches-cap-les-deux-caps--4c457-s-de-choix-avant-découverte/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/dusk-canot-ux-proof/cloches-cap-les-deux-caps--4c457-s-de-choix-avant-découverte/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/dusk-canot-ux-proof/cloches-cap-les-deux-caps--4c457-s-de-choix-avant-découverte/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/cloches-entree-native.spec.ts:80:1 › le seul secours v7 s’exporte, se reprend puis se réimporte sans revenir à l’ancien quai 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 7
+    Received: 5
+
+       98 |   await slot.getByRole('button',{name:'Reprendre'}).tap();
+       99 |   await expect(page.locator('#objective')).toHaveText('En mer · au large du Goulet');
+    > 100 |   expect(JSON.parse(await page.evaluate(k=>localStorage.getItem(k)!,key)).version).toBe(7);
+          |                                                                                    ^
+      101 |   expect(await page.evaluate(k=>localStorage.getItem(k+'-backup'),key)).toBe(backup);
+      102 | });
+      103 |
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-canot-ux-lab/tests/cloches-entree-native.spec.ts:100:84
+
+    Error Context: ../../../../tmp/dusk-canot-ux-proof/cloches-entree-native-le-s-787ca-ans-revenir-à-l’ancien-quai/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/dusk-canot-ux-proof/cloches-entree-native-le-s-787ca-ans-revenir-à-l’ancien-quai/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/dusk-canot-ux-proof/cloches-entree-native-le-s-787ca-ans-revenir-à-l’ancien-quai/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/cloches-entree-native.spec.ts:104:28 › Atlas Cloches : titre et position distincts au premier débarquement 42 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('#models-status')
+    Expected: "Relief du large et canot"
+    Received: "Relief du large et canot — Canot · Blender"
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveText" locator('#models-status') with timeout 8000ms
+      - waiting for locator('#models-status')
+        17 × locator resolved to <p role="status" id="models-status">Relief du large et canot — Canot · Blender</p>
+           - unexpected value "Relief du large et canot — Canot · Blender"
+
+
+      111 |   await page.locator('#pause').tap();
+      112 |   await page.getByText('Modèles 3D',{exact:true}).tap();
+    > 113 |   await expect(page.locator('#models-status')).toHaveText('Relief du large et canot');
+          |                                                ^
+      114 |   await page.locator('#resume').tap();
+      115 |   await page.locator('#gather').tap();
+      116 |   await page.locator('#map-open').tap();
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-canot-ux-lab/tests/cloches-entree-native.spec.ts:113:48
+
+    Error Context: ../../../../tmp/dusk-canot-ux-proof/cloches-entree-native-Atla-0e57d--au-premier-débarquement-42/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/dusk-canot-ux-proof/cloches-entree-native-Atla-0e57d--au-premier-débarquement-42/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/dusk-canot-ux-proof/cloches-entree-native-Atla-0e57d--au-premier-débarquement-42/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests/cloches-entree-native.spec.ts:104:28 › Atlas Cloches : titre et position distincts au premier débarquement 233 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('#models-status')
+    Expected: "Relief du large et canot"
+    Received: "Relief du large et canot — Canot · Blender"
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveText" locator('#models-status') with timeout 8000ms
+      - waiting for locator('#models-status')
+        19 × locator resolved to <p role="status" id="models-status">Relief du large et canot — Canot · Blender</p>
+           - unexpected value "Relief du large et canot — Canot · Blender"
+
+
+      111 |   await page.locator('#pause').tap();
+      112 |   await page.getByText('Modèles 3D',{exact:true}).tap();
+    > 113 |   await expect(page.locator('#models-status')).toHaveText('Relief du large et canot');
+          |                                                ^
+      114 |   await page.locator('#resume').tap();
+      115 |   await page.locator('#gather').tap();
+      116 |   await page.locator('#map-open').tap();
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-canot-ux-lab/tests/cloches-entree-native.spec.ts:113:48
+
+    Error Context: ../../../../tmp/dusk-canot-ux-proof/cloches-entree-native-Atla-b1c31-au-premier-débarquement-233/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/dusk-canot-ux-proof/cloches-entree-native-Atla-b1c31-au-premier-débarquement-233/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/dusk-canot-ux-proof/cloches-entree-native-Atla-b1c31-au-premier-débarquement-233/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) tests/cloches-entree-native.spec.ts:134:1 › l’Agir local engage les Cloches sans changer pose ni l’ancien carnet avant le geste 
+
+    Error: expect(locator).toHaveAccessibleName(expected) failed
+
+    Locator:  locator('#gather')
+    Expected: "Prendre la passe"
+    Received: "À la barre"
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveAccessibleName" locator('#gather') with timeout 8000ms
+      - waiting for locator('#gather')
+        19 × locator resolved to <button disabled id="gather" class="action" aria-label="À la barre">…</button>
+           - unexpected value "À la barre"
+
+
+      149 |  const tap=async(sel:string)=>{const a=(await page.locator(sel).boundingBox())!;expect(a).not.toBeNull();await page.touchscreen.tap(a.x+a.width/2,a.y+a.height/2);};
+      150 |  await tap('#continue');
+    > 151 |  await expect(page.locator('#gather')).toHaveAccessibleName('Prendre la passe');
+          |                                        ^
+      152 |  await expect(page.locator('#gather')).toHaveClass(/primary/);
+      153 |  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);
+      154 |  await tap('#map-open');
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-canot-ux-lab/tests/cloches-entree-native.spec.ts:151:40
+
+    Error Context: ../../../../tmp/dusk-canot-ux-proof/cloches-entree-native-l’Ag-8a66c-ncien-carnet-avant-le-geste/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/dusk-canot-ux-proof/cloches-entree-native-l’Ag-8a66c-ncien-carnet-avant-le-geste/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/dusk-canot-ux-proof/cloches-entree-native-l’Ag-8a66c-ncien-carnet-avant-le-geste/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) tests/cloches-rive-visible.spec.ts:26:2 › transition réelle tactile › même rive historique après transition de la vraie passe et reprise comparée 
+
+    Error: expect(locator).toHaveAccessibleName(expected) failed
+
+    Locator:  locator('#gather')
+    Expected: "Prendre la passe"
+    Received: "À la barre"
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveAccessibleName" locator('#gather') with timeout 8000ms
+      - waiting for locator('#gather')
+        19 × locator resolved to <button disabled id="gather" class="action" aria-label="À la barre">…</button>
+           - unexpected value "À la barre"
+
+
+      33 |  const now=new Date('2026-12-22T06:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
+      34 |  await page.goto('/');await page.locator('#continue').tap();
+    > 35 |  await expect(page.locator('#gather')).toHaveAccessibleName('Prendre la passe');
+         |                                        ^
+      36 |  await page.locator('#gather').tap();await page.clock.runFor(200);
+      37 |  const canvas=page.locator('#scene');await expect(canvas).toHaveAttribute('data-geste-cloches','ramer');
+      38 |  const initial=await canvas.getAttribute('data-goulet-excursion');await page.screenshot({path:info.outputPath('entree-passe-goulet.png')});
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-canot-ux-lab/tests/cloches-rive-visible.spec.ts:35:40
+
+    Error Context: ../../../../tmp/dusk-canot-ux-proof/cloches-rive-visible-trans-bf9f6-e-passe-et-reprise-comparée/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/dusk-canot-ux-proof/cloches-rive-visible-trans-bf9f6-e-passe-et-reprise-comparée/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/dusk-canot-ux-proof/cloches-rive-visible-trans-bf9f6-e-passe-et-reprise-comparée/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6 failed
+    tests/cloches-cap.spec.ts:39:1 › les deux caps sont utilisables au clavier en 320, reprise rétablit le cap historique, pas de choix avant découverte 
+    tests/cloches-entree-native.spec.ts:80:1 › le seul secours v7 s’exporte, se reprend puis se réimporte sans revenir à l’ancien quai 
+    tests/cloches-entree-native.spec.ts:104:28 › Atlas Cloches : titre et position distincts au premier débarquement 42 
+    tests/cloches-entree-native.spec.ts:104:28 › Atlas Cloches : titre et position distincts au premier débarquement 233 
+    tests/cloches-entree-native.spec.ts:134:1 › l’Agir local engage les Cloches sans changer pose ni l’ancien carnet avant le geste 
+    tests/cloches-rive-visible.spec.ts:26:2 › transition réelle tactile › même rive historique après transition de la vraie passe et reprise comparée 
+  20 passed (5.0m)

@@ -1,22 +1,99 @@
 # Historique
 
-## 0.1.113 · Poissons, optiques d'amers et débris du Rivage (laboratoire non publié)
+## 0.1.126 · Candidat groupé Blender et interface — laboratoire non publié
+
+- Reparent du cumul .123, .124 Fend-Sel, .125 Établi I et UI sabots/craie/HUD, puis prix illustrés P2 sur main .113 publique exacte. Ces jalons .123–.125 ne sont pas des versions publiques séparées.
+- P2 : pictogrammes des prix natifs, stocks, refus et coûts préservés ; 4/4 ciblés après RED sur source indépendante. Correctif causal carte Archipel : contrôle carte réellement indisponible pendant restauration du vrai canot ; 7/7 ciblés et scénario de protection ajouté sur source .123. Le premier shard PR119 a confirmé un flaky, aucun raccourci de promotion.
+- Préparation laboratoire, recette ciblée et intégrale du nouvel arbre obligatoire ; aucune PR, fusion ou publication de ce candidat. Autres résultats #219 en attente lors de ce regroupement.
+
+## 0.1.125 · Établi I, lecture des outils de début (laboratoire non publié)
+
+- Planche originale préalable, sculpture réelle maillet/chanvre/vis et mors mobile, atlas original. Outils plus distincts en miniatures de studio, même base/table/planche/pivot, même collision et enveloppe, aucune intersection supplémentaire des outils mesurés. Établi II et caillebotis inchangés.
+- Qualification CPU et preuve Chromium indépendante conservées ; aucune affirmation de recette cumulative ou de téléphone physique.
+
+## 0.1.124 · Fend-Sel, lecture des pinces et appuis en ardoise salée (laboratoire non publié)
+
+- Planche originale préalable, vraie sculpture localisée des yeux/pinces, atlas original ardoise/sel mat/ambre, meilleure articulation visible en studio faible lumière. Trois plaques et asymétrie historiques préservées, aucune émission ni signal de combat ajouté.
+- Ancres, AABB, 25 os, poids, inverse bind, UV et indices bit-identiques ; aucun changement IA, dégâts, collision ou animation. Qualification CPU et preuve Chromium indépendante conservées ; aucune affirmation de recette cumulative ou de téléphone physique.
+
+- Complément interface sabots, craie, HUD hache/nuit : 6 RED authentiques, 8/8 ciblés GREEN sur branche indépendante ; mêmes coûts, états native et carnets. Pré-cumul .125 laboratoire non qualifié sur candidat .123 exact, sans PR, publication ni recette exhaustive.
+
+## 0.1.123 · Cape doublée, reprise portée sur le Naufragé (laboratoire non publié)
+
+- Planche visuelle originale préalable et sculpture réelle sur la source Blender : relief local pour dégager les éclats ocre qui traversaient la surpièce, palette marine et doublure de lin. Pan long, capuche, sac et corde préservés. Même UV, indices, pivot identité, montage Spine et budget 672 triangles; aucun changement gameplay, froid, animation, hache ou pic.
+- Studio comparatif porté et qualification native ; aucune affirmation navigateur/mobile.
+
+## 0.1.122 · Naufragé, reprise sculptée et atlas original (laboratoire non publié)
+
+- Nouvelle planche originale préalable, retouche localisée sur la source Blender skinnée, atlas original. Enveloppe, poids, UV, indices, nœuds et matrices de liaison exactement conservés, aucune modification du gait ou gameplay. Le héros historique est déjà un vrai Blender ; ce lot ne lui attribue pas rétroactivement une planche disparue.
+- Studio CPU de trois vues et deux phases de pose de contrôle. Qualification native ; aucune affirmation de validation navigateur/mobile.
+
+## 0.1.121 · Hache re-author, provenance artistique originale (laboratoire non publié)
+
+- Nouvelle planche visuelle préalable, vraie source Blender éditable, atlas original, silhouette du silex lisible et poignée à deux accents teal. Nouveau GLB 464 triangles, même enveloppe, pivot et attache Grip_R ; garde de chargement et recettes, y compris Hache II, inchangées. Ancienne source conservée en archive.
+- Qualification CPU du lot; aucune modification de gameplay et aucune affirmation de validation mobile réelle.
+
+## 0.1.120 · Optiques maritimes Blender (laboratoire non publié)
+
+- Les quatre pièces optiques physiques des amers historiques sont désormais des maillages Blender conçus sur planche originale préalable, avec atlas peint, mêmes matrices, couleurs distinctes et emprises. Buffers GLB et pixels exacts synchrones sans attente ni fausse balise. Écume lumineuse et terrain inchangés.
+- Qualification CPU et audit de provenance séparé ; aucune affirmation de conformité artistique rétroactive ni de recette tactile cumulative.
+
+## 0.1.119 · Ponton, stations, bac et cordages Blender authentiques (laboratoire non publié)
+
+- Corde du treuil : vraie pièce Blender synchrone, UV et atlas exacts, mêmes ancrages et traction. Ponton historique : vrai GLB obligatoire pour accoster ou rembarquer, transport borné et retry ; retour natif Rivage et rendu Cloches préservés.
+- Stations, bac et câble Goulet : vrais modèles uniquement, garde locale des gestes et du transit ancien, sauvegardes et copie protégées. Tether de 18 sections Blender, même courbe et budget contrôlé. Le bloc descendant attend aussi son vrai modèle ; retour vide et horloge distante inchangés.
+- UI : gravures distinctes Potager II et Scierie II, annonce verbale du même état de couverture aux Fours, avec assertions clavier/tactile et plans historiques conservés. Source UI 13/13 qualifiée, [preuve cumul UI](docs/QA-CUMUL-TRANSPORT-119-UI-LAB.md).
+- Sources indépendantes 4/4, 33/33 et 37/37 qualifiées ; cumul à vérifier avec les parcours réels avant toute publication. [Contrat de convergence](docs/QA-CUMUL-TRANSPORT-119-LAB.md).
+
+## 0.1.118 · Cumul Blender et interface — candidat non publié
+
+- Faune et ruines : garde locale avant danger, collision et lecture. Stèle et trio treuil/voile/caisse synchrones vrais Blender, jamais de proxy. Refuge naturel : transport normal transitoire, pause volontaire/délai conservés.
+- Source corrigée 25/25 ciblés sur GitHub ; gardes et QA cumulative .117 préservées. [Contrat](docs/QA-CUMUL-DANGER-REFUGE-118-LAB.md).
+- Regroupement des lots .114–.118 et du complément UI (Potager/Scierie I/II et miroir couverture Fours) : évite quatre promotions distinctes, pas un seul parcours supprimé silencieusement. 531 parcours, 700 natifs et 49 CI ; 13/13 ciblés UI/Fours, pilotes cumulatifs précédents et correction récif conservés. [Revue](docs/QA-REGROUPEMENT-118-UI-23DEC.md) et [preuve reparent](docs/QA-REPARENT-118-MAIN-23DEC.md). Le premier reparent gardait produit/test c97f081c ; PR118 a donné 496/531 verts et 35 échecs confirmés par retry. Cumul correctif en laboratoire, à requalifier de façon ciblée puis exhaustive ; aucune mise en ligne. La convergence .119 reste hors périmètre.
+
+## 0.1.117 · Fours, ferrures et quai Rivage authentiques (jalon laboratoire historique, inclus dans le candidat .118 non publié)
+
+- Fours et ferrures : vrais GLB, aucune structure de secours ni sabots artificiels ; garde locale avant dépense, collision, travail ou bénéfice thermique, réessai volontaire. Labels Fours seulement après découverte.
+- Quai Rivage : vrais modules Blender uniquement, état explicite et gestes terrestres liés au quai suspendus s'il manque. Retour marin et accostage natif restent utilisables au vrai mouillage, sans fausse balise ni nouveau cap ; rayon de retour natif inchangé.
+- Sources indépendantes 4/4 +4/4 ciblés ; cumul .116 et protections des carnets préservées. [Contrat](docs/QA-CUMUL-FOURS-QUAI-117-LAB.md). Qualification cumulative et publication non faites.
+
+## 0.1.116 · Foyer, abri et voile authentiques (jalon laboratoire historique, inclus dans le candidat .118 non publié)
+
+- Foyer : vrai Blender dédié ou vrai Rivage provisoire, pas de construction ni bénéfice thermique sans maillage disponible à proximité, réessai borné préserve carnets et coûts. Le feu/particules restent des effets.
+- Abri et voile de choix historique : vraie armature et toile dédiées ou Rivage provisoires, garde couverture directe et indirecte du foyer ; choix gratuit et autres branches préservés (aucune dépense ou protection fictive), réessai.
+- Source évaluée 25/25 en QA GitHub indépendante ; cumul .115 et gardes/UI historiques conservés. [Contrat](docs/QA-CUMUL-FOYER-TOIT-116-LAB.md). Pas de qualification cumulative navigateur ou publication.
+
+- Stage 2 : carrelet/contrepoids sans secours procédural, disponibilité des deux GLB distincte et bloc porté préservé en attente ; gardes canot/héros/thermie intactes. Source seule 4/4 ciblés, [contrat cumul](docs/QA-CUMUL-CARRELET-116-LAB.md), recette cumul nécessaire.
+
+## 0.1.115 · Canot authentique et ressources / amers synchrones Blender (jalon laboratoire historique, inclus dans le candidat .118 non publié)
+
+- Canot : aucun corps ou aviron de secours procédural ; vrai modèle obligatoire avant embarquement et mouvement en mer, reprise saine automatique lorsque le transport réussit, sinon pause sûre, carnet préservé et réessai volontaire. Section locale décors et quai des Cloches conservée.
+- Ressources et amers : quinze maillages exacts Rivage Blender accessibles dès le premier rendu, GLB réseau résiduel de dix-huit pièces conservées ; les trois anciens maillages du canot restent dans l'archive résiduelle mais ne sont pas branchés au bateau strict. Débris, entailles, cadre et verre des petits amers .113 conservés.
+- Qualification séparée canot 8/8 et ressources-amers 18/18 ciblés ; cumul à qualifier, aucune mise en ligne. [Contrat du cumul](docs/QA-CUMUL-CANOT-RIVAGE-115-LAB.md).
+
+## 0.1.114 · Secours honnêtes du Naufragé, hache, Mur I, potager et scierie (jalon laboratoire historique, inclus dans le candidat .118 non publié)
+
+- Naufragé Blender obligatoire avant démarrage/reprise ; les carnets restent intacts si absent. Hache non remplacée par un faux outil : coupe/frappe/fabrication concernées suspendues, autres actions libres, retry réel.
+- Mur I : reprise provisoire avec les vrais panneaux Rivage uniquement, sinon pause sûre ; potager/scierie : vrais maillages obligatoires avant pose et activité, pas de dépense en échec, conservation du lot et retour par retry.
+- Cumul .113 intact ; quatre anciens scénarios de secours volontairement remplacés par leurs contrats plus stricts, cinq nouveaux nets. 500 parcours recensés (491 identités .113 inchangées). QA isolées 9/9 et 18/18 ; recette cumulative encore à faire. [Contrat et limites](docs/QA-CUMUL-SECOURS-114-LAB.md). Aucun changement de modèle ni preuve rétroactive de planche. Aucun déploiement.
+
+## 0.1.113 · Poissons, optiques d'amers et débris du Rivage (publique vérifiée)
 
 - Poissons de Veillemer : vrai modèle Blender corrigé au gabarit historique, neuf instances et matériau nocturne lisible, aucun changement de pêche/placement/état natif ni faux icosa de secours. Claie ou ponton masquent le banc comme avant.
 - Amers : verre satiné Blender et cadre de lanterne Rivage existant, formes et pose des deux mouillages natives préservées, absence explicite lors d'un chargement ou refus ; retry borné et libération tardive. Aucune collision, source lumineuse de gameplay ou voie nouvelle.
 - Rivage : traces de coupe et fragments d'ornement Blender chargés synchroniquement depuis les buffers exacts, pas de fausse entaille sur pin décoratif ou souche. Terrain et sauvegardes inchangés. Le résultat est une correction DA, pas une nouvelle mécanique ni une preuve de performance téléphone.
-- Cumul .112 intact (Halle, quai Cloches, calcaire, pictogrammes, Aiguilles et ateliers). 654 tests moteur verts, build, 495 parcours recensés dont 491 historiques conservés, 19/19 ciblés Chromium cumulés sans retry. [Preuves, provenance et limites](docs/QA-CUMUL-DA-NORMAL-113-LAB.md). Recette intégrale à faire. .113 reparentée sur le main .112 fusionné exact c805e516, [contrôle](docs/QA-REPARENT-113-MAIN-23DEC.md). PR de qualification possible sans déploiement pendant la production .112 ; aucune fusion .113 avant .112 réellement publique et vérifiée et gate .113 complet. Gardes de secours .114 séparées, aucune publication ni fusion.
+- Cumul .112 intact (Halle, quai Cloches, calcaire, pictogrammes, Aiguilles et ateliers). 654 tests moteur verts, build, 495 parcours recensés dont 491 historiques conservés, 19/19 ciblés Chromium cumulés sans retry. [Preuves, provenance et limites](docs/QA-CUMUL-DA-NORMAL-113-LAB.md). 0.1.113 publique vérifiée : PR117 et [production #217](https://github.com/FabienROSIER/Duskvarn/actions/runs/51300251888) 495/495 sans échec, skip ni flake, 654 natifs et 49 CI ; main 62bbfaff66c7ad6939853b342275c73653631b29 arbre 7b51dd7822141f73a68331221dde20fecc70a9eb. 75/75 fichiers Pages identiques au manifeste CI SHA256 95ae11f6a089b2c39c6bc4dec577a176b970707069fc8874a289d70ca0d9cf96, 2/2 smokes publics (amers nuit, poissons jour, 14,1 s, un worker zéro retry), [jouer](https://fabienrosier.github.io/Duskvarn/?v=62bbfaff), [preuves](docs/proofs/release-113-public/verify-public.log). Gardes de secours regroupées dans le candidat .118 non publié.
 
-## 0.1.112 · Halle, quai des Cloches, calcaire et pictogrammes (fusionnée, production à vérifier)
+## 0.1.112 · Halle, quai des Cloches, calcaire et pictogrammes (publique vérifiée)
 
 - Halle de la Cité : portique, fragments de ruines, quatre toits noyés et inlay de jardin sont de vrais maillages Blender dessinés avant modélisation. Les toits suivent les états natifs du caisson, du ponton et des terrasses ; le recouvrement flottant historique est traité sans modifier l'énigme, le relief, les appuis ni la constructibilité. [Preuves Halle](docs/QA-HALLE-BLENDER-LAB.md).
 - Quai des Cloches : vrai quai de bois Blender adapté au mouillage, sans placer le tablier à travers la coque amarrée. Accoster et rembarquer restent natifs, aucun faux cube en attente. [Preuves Quai](docs/QA-QUAI-CLOCHES-BLENDER-LAB.md).
 - Aiguilles et lame calcaire : deux vrais modèles Blender issus d'une planche originale (112 triangles, GLB 21 988 octets). Gabarits, positions, sol et collisions inchangés ; trois instances Aiguilles et une lame Cloches, budget historique respecté (9 980 triangles maximum sur 32 graines). [Preuves calcaire](docs/QA-CALCAIRE-BLENDER-LAB.md).
 - Les trois nouveaux lots ont des statuts explicites si chargement/erreur, réessai volontaire à URL distincte, délai borné et libération des réponses tardives. Les modèles absents ne deviennent ni faux obstacles ni faux ouvrages ; aucune dépense, collision ou progression de carnet liée au décor passif.
 - Pictogrammes : porte et caillebotis II ont de vraies silhouettes dans les plans ; Établi II et spécialisations II (hache, pic, veste) ont leurs illustrations propres. Les cartes du camp et rangs de ressources du casier sont illustrés avec libellés, focus et accessibilité conservés. Le mot Caillebotis reste entier sur bouton sélectionné en portrait ; aucune nouvelle recette ni coût. [Conception](docs/superpowers/specs/ui-pictos-design.md).
-- Source cumulée laboratoire 05fb944db6535c06ce9b6539168fddf1a7c7925b, preuve scellée 6bcbe04c34fb373592fc981c9eea64dfc273c6b2 : 643 tests moteur, build, 491 parcours recensés dont 478 historiques, 19/19 ciblés Chromium cumulés sans retry. [Recette et limites](docs/QA-CUMUL-DA-UI-112-LAB.md). Cette préparation ne change que la version déclarée et la documentation : test de release vert, TypeScript/Vite vert, inventaire 491 strictement identique ; 72/72 fichiers dist recensés et seul index.html change (v0.1.112), 71 autres octets identiques au build testé. Aucun nouveau parcours Chromium à ce jalon. **Production .112 en cours à ce jalon, pas encore vérifiée publique** : reparent préparé sur main .111 fusionnée b3269acf, tree fb024a12 identique à la base qualifiée ; .111 publique vérifiée ; recette intégrale .112 corrigée PR116 passée, fusion main c805e516 (tree 0c18266c identique a5786dad), contrôle réellement publié restant. [Reparent et vérification](docs/QA-REPARENT-112-23DEC.md). Aucun téléphone physique testé.
+- Source cumulée laboratoire 05fb944db6535c06ce9b6539168fddf1a7c7925b, preuve scellée 6bcbe04c34fb373592fc981c9eea64dfc273c6b2 : 643 tests moteur, build, 491 parcours recensés dont 478 historiques, 19/19 ciblés Chromium cumulés sans retry. [Recette et limites](docs/QA-CUMUL-DA-UI-112-LAB.md). Cette préparation ne change que la version déclarée et la documentation : test de release vert, TypeScript/Vite vert, inventaire 491 strictement identique ; 72/72 fichiers dist recensés et seul index.html change (v0.1.112), 71 autres octets identiques au build testé. Aucun nouveau parcours Chromium à ce jalon. **Aucune mise en ligne** : reparent préparé sur main .111 fusionnée b3269acf, tree fb024a12 identique à la base qualifiée ; revue indépendante et PR de qualification exhaustive GitHub possibles en parallèle sans déploiement, la preuve Pages .111 a depuis été obtenue ; recette intégrale .112 verte puis contrôle des octets Pages .112 obligatoires. [Reparent et vérification](docs/QA-REPARENT-112-23DEC.md). Aucun téléphone physique testé.
 
-- Correctif de recette PR115 : deux assertions historiques Atlas aux Cloches vérifient désormais l'intégralité du statut enrichi après montage réel quai/calcaire, sans découvrir l'île en mer ; 2/2 ciblés Chromium sans retry. 643 natifs, 49 CI, 491 identités conservées ; aucune modification du produit. [Diagnostic et preuve](docs/QA-CLOCHES-STATUT-112.md). Recette intégrale corrigée PR116 : 491/491, sans échec, skip ni flaky. Main c805e516 fusionné ; [production #215](https://github.com/FabienROSIER/Duskvarn/actions/runs/51291250345) en cours, aucune preuve de mise en ligne à ce jalon.
+- Correctif de recette PR115 : deux assertions historiques Atlas aux Cloches vérifient désormais l'intégralité du statut enrichi après montage réel quai/calcaire, sans découvrir l'île en mer ; 2/2 ciblés Chromium sans retry. 643 natifs, 49 CI, 491 identités conservées ; aucune modification du produit. [Diagnostic et preuve](docs/QA-CLOCHES-STATUT-112.md). 0.1.112 publique vérifiée : main c805e516361c96a7587b58ab0660798ae326dd64, PR116 et [production #215](https://github.com/FabienROSIER/Duskvarn/actions/runs/51291250345) 491/491, 73/73 fichiers Pages SHA exacts (manifest 03ae521831e337c500e6239cfeb200db81fe3970f82951c71fad0182f0a14f68), deux smokes sur Page réelle 2/2 en 1,3 min (lame Cloches et pictogrammes), [lien public](https://fabienrosier.github.io/Duskvarn/?v=c805e516). [Preuves public](docs/proofs/release-112-public/verify-public.log).
 
 ## 0.1.111 · Gestes Goulet et ateliers Blender (publique vérifiée)
 

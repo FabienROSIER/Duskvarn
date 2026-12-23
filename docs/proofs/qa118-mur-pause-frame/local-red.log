@@ -1,0 +1,52 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:46) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:81) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+FROZEN PAUSE {"status":"","resume":false,"wall":"1","pause":false}
+  ✘  1 tests/construction-blender-browser.spec.ts:90:2 › Transport construction › Mur II ancien reste jouable avec vrai Mur I temporaire et explicite, puis réessai sans dépense (12.5s)
+
+
+  1) tests/construction-blender-browser.spec.ts:90:2 › Transport construction › Mur II ancien reste jouable avec vrai Mur I temporaire et explicite, puis réessai sans dépense 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('#models-status')
+    Expected substring: "Mur II affiché provisoirement en Mur I"
+    Received string:    ""
+    Timeout: 8000ms
+
+    Call log:
+      - Expect "toContainText" locator('#models-status') with timeout 8000ms
+      - waiting for locator('#models-status')
+        19 × locator resolved to <p role="status" id="models-status"></p>
+           - unexpected value ""
+
+
+       98 |   if(await page.locator('#pause-panel').isHidden())await page.locator('#pause').tap();
+       99 |   await expect(page.locator('#pause-panel')).toBeVisible();console.log('FROZEN PAUSE',JSON.stringify(await page.evaluate(()=>({status:document.getElementById('models-status')!.textContent,resume:(document.getElementById('resume') as HTMLButtonElement).disabled,wall:document.querySelector('canvas')!.dataset.murIITemporaire,pause:(document.getElementById('pause-panel') as HTMLElement).hidden}))));
+    > 100 |   await expect(page.locator('#resume')).toBeEnabled();await expect(page.locator('#models-status')).toContainText('Mur II affiché provisoirement en Mur I');
+          |                                                                                                    ^
+      101 |   await page.unroute(asset);await page.locator('#retry-models').tap();await expect(canvas).toHaveAttribute('data-construction-bois','blender',{timeout:20000});await page.clock.runFor(130);
+      102 |   await expect(canvas).toHaveAttribute('data-mur-i-i','1');await expect(canvas).toHaveAttribute('data-mur-i-i-temporaire','0');
+      103 |   expect((await read(page)).buildings).toEqual(s.buildings);expect((await read(page)).atelier).toEqual(s.atelier);
+        at /tmp/qa118-mur-pause-frame/tests/construction-blender-browser.spec.ts:100:100
+
+    Error Context: ../qa118-mur-pause-red-results/construction-blender-brows-747b9-e-puis-réessai-sans-dépense/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../qa118-mur-pause-red-results/construction-blender-brows-747b9-e-puis-réessai-sans-dépense/trace.zip
+    Usage:
+
+        npx playwright show-trace ../qa118-mur-pause-red-results/construction-blender-brows-747b9-e-puis-réessai-sans-dépense/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/construction-blender-browser.spec.ts:90:2 › Transport construction › Mur II ancien reste jouable avec vrai Mur I temporaire et explicite, puis réessai sans dépense 

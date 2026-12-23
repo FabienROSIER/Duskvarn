@@ -1,5 +1,5 @@
 import {expect, test, type BrowserContext, type Page} from '@playwright/test';
-import {canPlace, newWorld, production, restore, serialize, step} from '../src/world.ts';
+import {canPlace, newWorld, place, manage, production, restore, serialize, step} from '../src/world.ts';
 
 const key='duskvarn-v1-1';
 const url='**/scierie-*.glb';
@@ -86,37 +86,66 @@ test('pose et débit en tactile : lame active, lot mûr immobile puis planches r
     expect(restore(await current(p))!.atelier?.planche).toBe(3);
   });
 });
-test('GLB refusé, une vraie scierie coupe toujours ; le mouvement réduit prévaut après retry',async({page},info)=>{
-  test.setTimeout(55000);
+test('GLB refusé : aucune pose ni débit sans modèle, vraie scierie en mouvement réduit après retry',async({page},info)=>{
+  // Deux traces GitHub (#219) passent toutes les assertions de refus/retry, mais
+  // les vrais clics SwiftShader à 3,1–3,6 s épuisent 55 s avant le camp.
+  // Budget par phase, sans modifier les délais des attentes ni les gestes.
+  test.setTimeout(80000);
   const {s}=fixture();
   let requests=0;
   await page.route(url,r=>{requests++;return r.abort();});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.setViewportSize({width:1024,height:668});
-  await resume(page,serialize(s));
   const canvas=page.locator('canvas');
-  await page.locator('#build').click();
-  await page.locator('[data-build=scierie]').click();
-  await expect.poll(()=>requests).toBe(1);
-  await expect(canvas).toHaveAttribute('data-scierie-preview','secours');
-  await page.locator('#rotate').click();
-  await page.locator('#place').click();
-  await expect(page.locator('#build-panel')).toBeHidden();
-  await expect(canvas).toHaveAttribute('data-scierie','secours');
-  await camp(page);
-  await page.getByRole('button',{name:/3 bois → 3 planche/}).click();
-  await expect(page.getByRole('button',{name:/Débit · /})).toBeDisabled();
-  await page.locator('#close-book').click();
-  await expect(canvas).toHaveAttribute('data-scierie-lame','immobile');
-  await page.locator('#pause').click();
-  await expect(page.locator('#models-status')).toContainText('Scierie · secours');
-  const before=restore(await current(page))!.buildings[0].batch;
-  await page.unroute(url);
-  await page.locator('#retry-models').click();
-  await expect(canvas).toHaveAttribute('data-scierie','blender',{timeout:14000});
-  await expect(page.locator('#models-status')).toContainText('Scierie · Blender');
-  await page.locator('#resume').click();
-  await expect(canvas).toHaveAttribute('data-scierie-lame','immobile');
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  await test.step('Refus GLB, sauvegarde intacte et vrai réessai',async()=>{
+    await resume(page,serialize(s));
+    await page.locator('#build').click();
+    await page.locator('[data-build=scierie]').click();
+    await expect.poll(()=>requests).toBe(1);
+    await expect(canvas).toHaveAttribute('data-scierie-preview','indisponible');
+    await page.locator('#rotate').click();
+    const before=restore(await current(page))!;await page.locator('#place').click();
+    const refused=restore(await current(page))!;
+    expect(refused.buildings).toEqual(before.buildings);expect(refused.bag).toEqual(before.bag);
+    await page.locator('#cancel-build').click();await page.locator('#pause').click();
+    await expect(page.locator('#models-status')).toContainText('Scierie · indisponible');
+    const frozen=await current(page);await page.unroute(url);
+    await page.locator('#retry-models').click();
+    await expect(canvas).toHaveAttribute('data-scierie','blender',{timeout:14000});
+    expect(await current(page)).toBe(frozen);await page.locator('#resume').click();
+  },{timeout:45000});
+  await test.step('Construction et débit réel en mouvement réduit',async()=>{
+    await page.locator('#build').click();await page.locator('[data-build=scierie]').click();await page.locator('#rotate').click();
+    await page.locator('#place').click();await expect(page.locator('#build-panel')).toBeHidden();
+    await camp(page);await page.getByRole('button',{name:/3 bois → 3 planche/}).click();
+    await expect(page.getByRole('button',{name:/Débit · /})).toBeDisabled();
+    await page.locator('#close-book').click();await expect(canvas).toHaveAttribute('data-scierie-lame','immobile');
+    const after=restore(await current(page))!;expect(after.buildings[0].batch?.job).toBe('sciage');expect(after.bag.bois).toBe(17);
+  },{timeout:35000});
+  // La capture de preuve reste dans le budget global, après les assertions métier.
   await page.screenshot({path:info.outputPath('05-scierie-retry-reduit-pc.png')});
-  expect(restore(await current(page))!.buildings[0].batch).toEqual(before);
+  expect(errors).toEqual([]);
+});
+
+test('scierie active ancienne dont le GLB est suspendu : timeout, carnet gelé, retry et lot intact',async({page})=>{
+  const {s,here}=fixture();expect(place(s,'scierie',here.p,0).ok).toBe(true);
+  expect(manage(s,s.buildings[0].id,'sciage').ok).toBe(true);const batch=s.buildings[0].batch;
+  let parked:()=>void=()=>{};const gate=new Promise<void>(r=>parked=r);
+  const requests:string[]=[];
+  await page.clock.install({time:new Date('2026-12-20T08:00:00Z')});
+  await page.route(/\/scierie-[^/]+\.glb(?:\?[^/]*)?$/,async r=>{
+    const requestUrl=r.request().url();requests.push(requestUrl);
+    if(!new URL(requestUrl).searchParams.has('retry'))await gate;
+    await r.continue();
+  });
+  await resume(page,serialize(s));const canvas=page.locator('canvas');await expect.poll(()=>requests.length).toBe(1);
+  const frozen=await current(page);await page.clock.fastForward(12500);
+  await expect(canvas).toHaveAttribute('data-scierie','indisponible');await expect(page.locator('#resume')).toBeDisabled();
+  expect(await current(page)).toBe(frozen);await page.locator('#retry-construction').click();
+  await expect(canvas).toHaveAttribute('data-scierie','blender',{timeout:14000});
+  expect(requests.length).toBe(2);expect(new URL(requests[1]).searchParams.get('retry')).toBe('2');
+  const late=page.waitForResponse(r=>r.url()===requests[0]);parked();await late;
+  await expect(page.locator('#resume')).toBeEnabled();expect(await current(page)).toBe(frozen);
+  await page.locator('#resume').click();expect(restore(await current(page))!.buildings[0].batch).toEqual(batch);
 });

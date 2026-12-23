@@ -1,6 +1,7 @@
 import {InstancedMesh,Mesh,MeshStandardMaterial,Object3D,SkinnedMesh} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {releaseStaticModel} from './detruire-maillage.ts';
+import {constructionDeadline} from './construction-blender.ts';
 
 export const CARRELET_HAUT=-.23;
 export const CARRELET_BAS=.35;
@@ -50,14 +51,14 @@ export async function makeContrepoidsBlender(url:string){
 }
 export async function makeCarreletBlender(carreletUrl:string,contrepoidsUrl:string){
   const [rack,block]=await Promise.allSettled([
-    load(carreletUrl,selectCarreletRig,'Carrelet : pivots, maillage ou atlas hors contrat.'),
-    makeContrepoidsBlender(contrepoidsUrl),
+    constructionDeadline(async()=>{const scene=await load(carreletUrl,selectCarreletRig,'Carrelet : pivots, maillage ou atlas hors contrat.');return {scene,dispose:()=>releaseStaticModel(scene)};}),
+    constructionDeadline(()=>makeContrepoidsBlender(contrepoidsUrl)),
   ]);
   if(rack.status==='rejected'){
     if(block.status==='fulfilled')block.value.dispose();
     throw rack.reason;
   }
-  const scene=rack.value;
+  const scene=rack.value.scene;
   if(block.status==='rejected'){releaseStaticModel(scene);throw block.reason;}
   const rig=selectCarreletRig(scene)!;
   const weight=block.value.scene;

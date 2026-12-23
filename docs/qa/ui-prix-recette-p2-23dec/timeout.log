@@ -1,0 +1,84 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> duskvarn@0.1.125 e2e
+> playwright test --workers=1 --retries=0 --reporter=list,json tests/ui-prix-recette.spec.ts
+
+[WebServer] (node:134) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:147) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:182) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/ui-prix-recette.spec.ts:9:3 › 320×480 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde (1.8m)
+(node:284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/ui-prix-recette.spec.ts:9:3 › 844×390 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde (1.7m)
+
+
+  1) tests/ui-prix-recette.spec.ts:9:3 › 320×480 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde 
+
+    Test timeout of 100000ms exceeded.
+
+    Error: locator.evaluate: Test timeout of 100000ms exceeded.
+    Call log:
+      - waiting for locator('#recipes article').filter({ has: locator('[data-recipe="corde"]') }).locator('.recipe-price')
+        - locator resolved to visible <div class="recipe-price">…</div>
+
+
+      39 |      expect(box.area).toBeGreaterThan(0);expect(box.w).toBe(18);expect(box.h).toBe(18);
+      40 |     }
+    > 41 |     const layout=await price.evaluate(el=>{
+         |                              ^
+      42 |      const root=el.getBoundingClientRect(),cards=el.closest('article')!.getBoundingClientRect(),list=el.closest('#recipes')!.getBoundingClientRect(),items=[...el.children] as HTMLElement[];
+      43 |      const within=(a:DOMRect,b:DOMRect)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
+      44 |      const boxes=items.map(item=>item.getBoundingClientRect());
+        at priceCheck (/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:41:30)
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:71:4
+
+    Error Context: test-results/ui-prix-recette-320×480-pr-66c19-transaction-native-de-corde/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/ui-prix-recette-320×480-pr-66c19-transaction-native-de-corde/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/ui-prix-recette-320×480-pr-66c19-transaction-native-de-corde/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/ui-prix-recette.spec.ts:9:3 › 844×390 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde 
+
+    Test timeout of 100000ms exceeded.
+
+    Error: locator.evaluate: Test timeout of 100000ms exceeded.
+    Call log:
+      - waiting for locator('#recipes article').filter({ has: locator('[data-recipe="pick2"]') }).locator('.recipe-price').locator(':scope > span').first()
+        - locator resolved to visible <span data-material="planche" title="planche · 3 en réserve, 2 requis">…</span>
+
+
+      32 |      await expect(row).toHaveText(p.key+' '+p.have+'/'+p.need);
+      33 |      await expect(row).toHaveAttribute('title',p.key+' · '+p.have+' en réserve, '+p.need+' requis');
+    > 34 |      expect(await row.evaluate(el=>el.classList.contains('short'))).toBe(p.have<p.need);
+         |                       ^
+      35 |      await expect(icon).toHaveAttribute('aria-hidden','true');
+      36 |      await expect(icon).toHaveAttribute('focusable','false');
+      37 |      await expect(icon.locator('use')).toHaveAttribute('href','#woodcut-'+p.key);
+        at priceCheck (/workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:34:23)
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-125-p2-recette-lab/tests/ui-prix-recette.spec.ts:61:6
+
+    Error Context: test-results/ui-prix-recette-844×390-pr-f8706-transaction-native-de-corde/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/ui-prix-recette-844×390-pr-f8706-transaction-native-de-corde/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/ui-prix-recette-844×390-pr-f8706-transaction-native-de-corde/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/ui-prix-recette.spec.ts:9:3 › 320×480 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde 
+    tests/ui-prix-recette.spec.ts:9:3 › 844×390 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde 

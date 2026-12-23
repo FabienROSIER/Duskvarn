@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test} from '@playwright/test';
 import {newWorld,restore,serialize} from '../src/world.ts';
 
@@ -15,6 +16,10 @@ for(const region of ['home','shoal'] as const)test(`Camp sur ${region} : pas de 
     expect(restore(raw)?.buildings).toHaveLength(2);
     await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
     await p.goto('/');await p.locator('#continue').tap();
+    // Attend les deux modèles réels ; le chargement sain ne doit pas voler Pause.
+    if(region==='home')await waitRefugeReady(p);
+    await expect(p.locator('#scene')).toHaveAttribute('data-casier','blender',{timeout:14000});
+    await expect(p.locator('#pause-panel')).toBeHidden();
     await p.locator('#craft').tap();await p.getByRole('button',{name:'Camp',exact:true}).tap();
     const active=p.locator('.camp-card');
     await expect(active).toHaveCount(1);

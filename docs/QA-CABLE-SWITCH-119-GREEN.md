@@ -1,0 +1,9 @@
+# Same-seed câble : correction minimale LAB
+
+Parent RED `7617a5d7c9abae672bddeb8750a13dcdd971092c` issu exact de `.119+UI 6b88e54bf27c4edf149e28134da1adb6a37e4d7a` (pilot4 d'origine non modifié). Arbre code+test+RED avant cette preuve `818c4bad2f0adc685b34205abb2b88769ae675e3`.
+
+Au changement réel de State, si `cableState` existait et diffère, l'ancien rig est masqué, son owner et seed annoncée invalidés, statuts (charge/visibilité/stations/tether/mouvement) neutralisés. `begin()` appelle ce seul helper avant l'évaluation de garde, HUD et écriture normale du nouveau carnet. Les modèles Blender restent chargés : aucune nouvelle demande ni modification de la nav/stock/horloge/géométries. La première frame de la nouvelle session synchronise ce même rig avec le nouvel état. Un ancien transit entrant avant cette frame conserve ainsi sa garde. Aucun autre modèle ni domaine touché.
+
+GREEN sur vrai jeu Chromium: 1/1, 1 worker zéro retry, 6s (8s total). Ancien charge2 visible prête; après switch avant rAF {stones:0,visible:non,payload/station/tether:aucun,seed absent,collect:true (hidden)} ; première vraie frame 16ms {seed:42,stones:0,visible:oui,payload/station/tether:blender,collect:true (hidden)}. Les 4 octets exacts primaire/secours du deux carnets n'ont pas changé. La capture avant rAF reste naturellement l'ancien framebuffer : aucun statut prêt/ancien fret n'est désormais annoncé ni action câble possible avant le nouveau cadre. Captures synthétiques, SHA PNG archivé, log brut et last-run.
+
+716/716 natifs, build TypeScript/Vite vert, 538/177 inventaire canonique `6b62de422fbac9331ee77e32612bc806a7ac2f980b928c47253ec152ec645cc0`, 537/537 métadonnées anciennes identiques, +1 seul test. Manifeste 76 fichiers `432c451afdc7526bcce209b3af7ad6cc9f03b5261334e9d5df65151ab97076ad`. GO ciblé LAB uniquement ; le pilote 108 de l'arbre précédent reste exactement inchangé et n'est pas preuve sur cet arbre nouveau. Full CI obligatoire avant fusion/publication.

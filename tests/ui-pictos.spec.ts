@@ -48,8 +48,8 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
     for(const recipe of ids){
      const card=page.locator('#recipes article').filter({has:page.locator(`[data-recipe="${recipe.id}"]`)});
      await expect(card.locator('strong')).toHaveText(recipe.name);
-     await expect(card.locator('svg use')).toHaveAttribute('href',`#woodcut-${recipe.id}`);
-     expect(await card.locator('svg').evaluate(svg=>{const b=svg.getBBox();return b.width*b.height;})).toBeGreaterThan(0);
+     await expect(card.locator(':scope > svg use')).toHaveAttribute('href',`#woodcut-${recipe.id}`);
+     expect(await card.locator(':scope > svg').evaluate(svg=>{const b=svg.getBBox();return b.width*b.height;})).toBeGreaterThan(0);
      {
       await card.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath(`${recipe.id}.png`)});
      }
@@ -59,6 +59,8 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
    await expect(page.locator('.camp-card').filter({hasText:'Établi II'}).locator('strong use')).toHaveAttribute('href','#plan-etabli2');
    const wall=page.locator('.camp-card').filter({hasText:'Mur II'});
    await expect(wall.locator('strong use')).toHaveAttribute('href','#plan-mur2');
+   await expect(wall.locator('.ferrure-badge')).toHaveCount(0);
+   await expect(page.locator('#supplies [data-stock="sabots"]')).toHaveCount(0);
    await wall.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('camp-mur-ii.png')});
    const bench=page.locator('.camp-card').filter({hasText:'Établi II'});
    await bench.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('camp-etabli-ii.png')});
@@ -66,6 +68,52 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
    await expect(crate.locator('strong use')).toHaveAttribute('href','#plan-casier');
    for(const id of ['bois','pierre','fibre'])await expect(crate.locator(`.crate-controls use[href="#woodcut-${id}"]`)).toHaveCount(1);
    await crate.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('camp-casier.png')});
+  });
+  test('Potager et Scierie II ont une gravure distincte sans modifier les commandes du camp',async({page},info)=>{
+   test.setTimeout(240000);
+   const s=newWorld(42),key='duskvarn-v1-1';s.axe=true;
+   s.atelier={...stock(s),planche:6,corde:6};
+   s.bag={bois:8,pierre:6,fibre:4,baies:1};
+   const {x,z}=s.player;
+   s.buildings.push(
+    {id:'pose-1',kind:'jardin',x:x+2,z:z+2,a:0},
+    {id:'pose-2',kind:'jardin',x:x+2,z:z-2,a:0,improved:true},
+    {id:'pose-3',kind:'scierie',x:x-2,z:z+2,a:0},
+    {id:'pose-4',kind:'scierie',x:x-2,z:z-2,a:0,improved:true});
+   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+   await page.goto('/');await page.locator('#continue').tap();
+   await expect(page.locator('#notice')).toBeHidden({timeout:30000});
+   await expect(page.locator('#scene')).toHaveAttribute('data-scierie','blender',{timeout:30000});
+   await expect(page.locator('#scene')).toHaveAttribute('data-potager','blender',{timeout:30000});
+   if(await page.locator('#resume').isVisible()){await expect(page.locator('#resume')).toBeEnabled({timeout:30000});await page.locator('#resume').tap();}
+   await page.locator('#craft').tap();
+   await page.getByRole('button',{name:'Camp',exact:true}).tap();
+   for(const [label,id,tier,number,seconds] of [
+    ['Potager','jardin',false,1,'90 s'],['Potager','jardin2',true,2,'45 s'],
+    ['Scierie','scierie',false,3,'45 s'],['Scierie','scierie2',true,4,'23 s']
+   ] as const){
+    const card=page.locator('.camp-card').filter({has:page.locator('strong').filter({hasText:new RegExp('^'+label+(tier?' II':'')+' n° '+number)})});
+    const title=card.locator('strong');
+    const svg=title.locator('svg');
+    await expect(svg.locator('use')).toHaveAttribute('href','#plan-'+id);
+    await expect(svg).toHaveAttribute('aria-hidden','true');
+    await expect(svg).toHaveAttribute('focusable','false');
+    const bounds=await svg.evaluate(el=>{const b=el.getBBox(),r=el.getBoundingClientRect();return {area:b.width*b.height,width:r.width,height:r.height};});
+    expect(bounds.area).toBeGreaterThan(0);expect(bounds.width).toBe(24);expect(bounds.height).toBe(24);
+    const contrast=await svg.evaluate(el=>{
+     const rgb=(v:string)=>Array.from(v.matchAll(/\d+(?:\.\d+)?/g),m=>Number(m[0])).slice(0,3);
+     const lum=(v:string)=>rgb(v).map(c=>c/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0);
+     const ink=lum(getComputedStyle(el).color),ground=lum(getComputedStyle(document.querySelector('#workshop')!).backgroundColor);
+     return (Math.max(ink,ground)+.05)/(Math.min(ink,ground)+.05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(3);
+    const action=card.getByRole('button',{name:new RegExp(' · '+seconds+'$')}).first();
+    await expect(action).toBeEnabled();
+    const actionSize=await action.evaluate(el=>el.getBoundingClientRect().height);
+    expect(actionSize).toBeGreaterThanOrEqual(44);
+    await expect(card.getByRole('button',{name:/Vitesse ×2/})).toHaveCount(tier?0:1);
+    await title.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath(id+'.png')});
+   }
   });
  });
 }

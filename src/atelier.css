@@ -127,3 +127,21 @@
 /* Decorative camp illustrations use the same engraving ink and plan silhouettes. */
 #recipes .camp-card strong>svg {width:24px;height:24px;display:inline-block;vertical-align:middle;margin:0 6px 0 0;background:none;filter:none;stroke-width:1.55}
 #recipes .crate-controls>span>svg {width:22px;height:22px;display:inline-block;vertical-align:middle;margin:0 4px 0 0;background:none;filter:none}
+
+/* The three portable pairs belong to the forge ledger, not the six common resources. */
+#supplies>[data-stock="sabots"] {border-left:1px solid var(--hairline);padding-inline:4px}
+#supplies>[data-stock="sabots"] svg {stroke-width:1.5}
+#recipes .ferrure-badge {display:inline-flex;align-items:center;gap:4px;color:var(--verdigris);margin:3px 0 2px;padding:1px 6px;border:1px solid var(--hairline)}
+#recipes .ferrure-badge>svg {width:20px;height:20px;flex:none;background:none;filter:none;margin:0;stroke-width:1.5}
+@media (max-width:640px) and (min-height:451px){
+  #supplies:has(>[data-stock="sabots"]) {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:4px}
+  #supplies:has(>[data-stock="sabots"])>span {min-width:0}
+  #supplies>[data-stock="sabots"] {grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:6px;border-left:none;border-top:1px solid var(--hairline);padding-top:3px}
+  #supplies>[data-stock="sabots"] svg {width:22px;height:22px;flex:none}
+}
+
+/* Native have/need and names stay visible; miniature decorative material woodcuts
+   wrap as units, independently of the large product picture and camp cards. */
+#recipes .recipe-price {display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;min-width:0}
+#recipes .recipe-price>span {display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;margin:0;white-space:normal;overflow-wrap:anywhere}
+#recipes .recipe-price>span>svg {width:18px;height:18px;flex:none;align-self:center;grid-row:auto;margin:0;background:none;filter:none}

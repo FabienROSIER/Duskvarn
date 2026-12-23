@@ -44,7 +44,7 @@ for(const seed of [42,233])test('Cloches : départ tactile du Goulet, vrai pilot
   }
   throw Error('point non rejoint '+[x,z]);
  }
- await tap('#continue');await tap('#gather');await run(200);
+ await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');await tap('#gather');await run(200);
  const x=seed===42?110:114,side=seed===42?-1:1,bypass=start.x-12;
  await row(bypass,start.z);await row(bypass,40);await row(x,40);
  await row(x,46);
@@ -56,7 +56,7 @@ for(const seed of [42,233])test('Cloches : départ tactile du Goulet, vrai pilot
  const marine=await stored();
  expect(poseClochesSession(marine)).toEqual(poseClochesSession(avant));
  expect(whereClochesSession(marine).kind).toBe('cloches-sea');
- await tap('#pause');await page.reload();await tap('#continue');await run(250);
+ await tap('#pause');await page.reload();await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');await run(250);
  await expect(page.locator('#objective')).toHaveText('En mer · au large du Goulet');
  expect((await stored()).excursion?.wind).toBe(seed===42?'east':'west');
  await row(x+side*4.1,46);await row(x+side*3.1,54.9);
@@ -66,7 +66,7 @@ for(const seed of [42,233])test('Cloches : départ tactile du Goulet, vrai pilot
  await expect(page.locator('#gather')).toHaveAccessibleName('Accoster');await tap('#gather');await run(200);
  expect(whereClochesSession(await stored())).toEqual({kind:'land',region:'cloches',dock:'cloches-anse'});
  await page.screenshot({path:info.outputPath('cloches-quai-natif.png')});
- await tap('#pause');await page.reload();await tap('#continue');await run(200);
+ await tap('#pause');await page.reload();await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');await run(200);
  await expect(page.locator('#gather')).toHaveAccessibleName('Rembarquer');await tap('#gather');
  await row(x+side*3.1,54.9);await row(x+side*4.1,52.35);await row(x,40);await row(bypass,40);await row(bypass,start.z);await row(start.x,start.z);await run(150);
  await expect(page.locator('#gather')).toHaveAccessibleName('Accoster');await tap('#gather');

@@ -1,0 +1,58 @@
+BEFORE TAP {
+  canot: 'chargement',
+  mapHidden: true,
+  title: 'Carte du rivage',
+  mapDisabled: false,
+  loading: true,
+  pause: false,
+  aboard: true
+} bytes true requests 1
+AFTER NATIVE TAP {
+  canot: 'chargement',
+  mapHidden: true,
+  title: 'Carte du rivage',
+  mapDisabled: false,
+  loading: true,
+  pause: false,
+  aboard: true
+} bytes true
+AFTER REAL GLB {
+  canot: 'blender',
+  mapHidden: true,
+  title: 'Carte du rivage',
+  mapDisabled: false,
+  loading: false,
+  pause: false,
+  aboard: true
+} requests 1
+HISTORICAL RED Error: expect(locator).toHaveText(expected) failed
+
+Locator:  locator('#map-title')
+Expected: "Carte de l’archipel"
+Received: "Carte du rivage"
+Timeout:  8000ms
+
+Call log:
+  - Expect "toHaveText" locator('#map-title') with timeout 8000ms
+  - waiting for locator('#map-title')
+    19 × locator resolved to <h2 id="map-title">Carte du rivage</h2>
+       - unexpected value "Carte du rivage"
+
+AFTER 8S {
+  canot: 'blender',
+  mapHidden: true,
+  title: 'Carte du rivage',
+  mapDisabled: false,
+  loading: false,
+  pause: false,
+  aboard: true
+}
+SECOND TAP {
+  canot: 'blender',
+  mapHidden: false,
+  title: 'Carte de l’archipel',
+  mapDisabled: false,
+  loading: false,
+  pause: false,
+  aboard: true
+} islands 2

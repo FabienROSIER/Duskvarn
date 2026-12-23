@@ -1,5 +1,39 @@
 # Duskvarn | Cadrage de lancement (18 déc. 2026)
 
+## .126 — cumul laboratoire non publié
+
+Les tranches .123–.125 ci-dessous sont des jalons de laboratoire jamais publiés séparément. Aux vrais modèles Blender et interface s’ajoutent les pictogrammes de prix P2 (les coûts et refus natifs demeurent) et la désactivation explicite de la carte pendant restauration du vrai canot. Le joueur retrouve sa vraie carte lorsque le modèle est réellement disponible. Aucune autre nouvelle mécanique, source ou planche dans ce gel. La base publique vérifiée reste .113, recette cumulative du candidat obligatoire.
+
+## Tranche .123 groupée (laboratoire non publié)
+
+Outre les familles .114–.118 ci-dessous, .119 conserve les vrais ponton/stations/bac/cordages Blender et leur garde locale distincte ; .120 les optiques physiques ; .121–.123 les sources et planches préalables de hache, héros et cape retravaillés. Aucun changement de gameplay par ces retouches. Les correctifs de restauration .118 sont cumulés en gardant la barrière câble. Aucun test ou mise en ligne .123 revendiqué.
+
+## Tranche candidate groupée .118 + UI (non publiée)
+
+La version .113 est publique vérifiée (495/495, 75/75 fichiers Pages identiques au manifeste CI, deux smokes publics). La première PR118 a confirmé 35 échecs de restauration sous gardes multiples ; qualification du cumul correctif en attente, aucun déploiement .118. Les tranches .114–.118 ci-dessous sont des jalons laboratoires regroupés dans le même candidat .118 avec complément pictogrammes Potager/Scierie I/II et miroir couverture des Fours. Pas de changements de moteur/sauvegarde/terrain ni de coûts par ce reparent. Le joueur retrouve de vrais modèles, gardes locales et choix libres sans dépenses/protections fictives. Recette complète et preuve réelle Pages avant toute mise en ligne, autres familles .119 et longévité hors périmètre. [Revue](QA-REGROUPEMENT-118-UI-23DEC.md).
+
+## Tranche .118 : menace et obstacles authentiques (laboratoire)
+
+Le monde natif demeure inchangé. La Patelle, le Fend-Sel et les vestiges n’ont plus de proxy, et les gardes précèdent le danger ou la lecture. La stèle et le trio du treuil réemploient leurs octets Blender synchrones ; le refuge n’autorise aucune interaction invisible et conserve son état de reprise. [Contrat](QA-CUMUL-DANGER-REFUGE-118-LAB.md).
+
+## Tranche .117 : fours, ferrures et quai Rivage (laboratoire)
+
+Le four et les ferrures deviennent disponibles uniquement au vrai GLB ; l'absence de maillage ne crée ni volume final factice ni fabrication/pose payée invisiblement. La garde de proximité protège aussi la couverture et la chaleur des fours. Le vrai quai du Rivage est distinct de la navigation native : pas de bois fictif à terre ni gestes de départ/choix/caisse avant disponibilité, mais la sortie sûre du marin vers la vraie cale reste possible à son rayon natif. Aucun nom de destination révélé en avance ni nouvelle voie. [Contrat](QA-CUMUL-FOURS-QUAI-117-LAB.md).
+
+## Tranche .116 : abri et chaleur lisibles (laboratoire)
+
+Foyer, abri construit et voile récupérée au premier choix ne doivent pas apparaître sous une fausse forme. Le véritable Rivage historique est une alternative visuelle provisoire explicitement annoncée et validée ; si celui-ci et le GLB dédié manquent, garde locale avant dépense, chaleur ou couverture directe et indirecte. La vraie option gratuite du quai reste disponible dès maillage valide. Le choix, la chaleur et le modèle de sauvegarde restent natifs ; aucun effet de flammes/particules n'est un modèle d'objet final. [Contrat](QA-CUMUL-FOYER-TOIT-116-LAB.md).
+
+Le carrelet et son bloc portable nécessitent les vrais GLB nécessaires à chaque geste ; le halo reste un repère de position, jamais une substitution de volume. Le carnet d'ancien porteur est gelé jusqu'au vrai bloc sans changer son contenu. [Contrat](QA-CUMUL-CARRELET-116-LAB.md).
+
+## Tranche .115 : canot et lecture de la côte (laboratoire)
+
+Le canot strict n'affiche aucun faux bateau ; navigation et mouillage natifs sont conservés, avec garde avant départ ou mouvement si le rendu authentique manque. Une reprise dont le transport est sain ne demande pas une pause manuelle ; un échec impose une reprise explicite après réessai et préserve le carnet. Les ressources et amers historiques réemploient leurs exacts maillages Rivage dès le premier rendu, sans primitives en remplacement. Le relief et les effets lumineux natifs restent distincts des objets. [Contrat](QA-CUMUL-CANOT-RIVAGE-115-LAB.md).
+
+## Tranche .114 : disponibilité des modèles indispensables (laboratoire)
+
+Le personnage authentique doit être disponible avant de jouer ; pas de corps procédural de remplacement. L'hache absente ne permet ni le geste de coupe, ni frappe équipée, ni fabrication concernée ; le reste reste libre et l'écran indique le réessai. Un Mur I peut utiliser provisoirement le véritable panneau Blender Rivage ; sinon, comme pour les lots potager/scierie existants, la pause protège du danger invisible et de la dépense. Les maillages anciens ne reçoivent pas de certificat rétrospectif. La règle des planches préalables est inchangée pour tout nouveau modèle. [Contrat](QA-CUMUL-SECOURS-114-LAB.md).
+
 Cahier de conception de Duskvarn : survie, construction et exploration en 3D isométrique sur navigateur. Suivi principal : [feuille de route](../ROADMAP.md).
 
 ## Axe jouable

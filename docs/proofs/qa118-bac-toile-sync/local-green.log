@@ -1,0 +1,16 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/titre-bac-cale.spec.ts:124:1 › si la dalle témoin est occupée, le titre reste descriptif sans annoncer une pose (9.1s)
+  ✓  2 tests/titre-bac-cale.spec.ts:139:1 › un foyer peut prendre les trois dernières pierres sans retrait et le bac remonte vide (6.8s)
+  ✓  3 tests/toile-cap-froid.spec.ts:93:1 › après la vraie pose de toile, le toit garde son cap même à froid (5.5s)
+
+  3 passed (25.5s)
