@@ -1,0 +1,26 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:46) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 13 tests using 1 worker
+
+(node:81) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/fours-ui.spec.ts:12:3 › Les Fours 320×480 › récupérer, chauffer, former les sabots puis choisir ou garder la paire (56.1s)
+  ✓   2 tests/fours-ui.spec.ts:62:3 › Les Fours 320×480 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage (19.9s)
+  ✓   3 tests/fours-ui.spec.ts:12:3 › Les Fours 844×390 › récupérer, chauffer, former les sabots puis choisir ou garder la paire (1.5m)
+  ✓   4 tests/fours-ui.spec.ts:62:3 › Les Fours 844×390 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage (27.0s)
+  ✓   5 tests/fours-ui.spec.ts:89:34 › deux compétences divergentes protégées : exporter et copier sans écraser forge principal (5.1s)
+  ✓   6 tests/fours-ui.spec.ts:89:34 › deux compétences divergentes protégées : exporter et copier sans écraser forge secours (5.7s)
+  ✓   7 tests/fours-ui.spec.ts:112:1 › ancien carnet au four : transport suspendu, garde avant chauffe, retry distinct et consommation unique (5.9s)
+  ✓   8 tests/fours-ui.spec.ts:133:1 › ferrures refusées : aucun pied fantôme, aucun débit de la paire, retry puis pose réelle (12.5s)
+  ✓   9 tests/fours-ui.spec.ts:151:1 › mur ferré ancien : pieds réellement absents et carnet gelé près du mur, retry et pose conservée (5.4s)
+  ✓  10 tests/ui-pictos.spec.ts:6:3 › 320×480 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.2m)
+  ✓  11 tests/ui-pictos.spec.ts:70:3 › 320×480 › Potager et Scierie II ont une gravure distincte sans modifier les commandes du camp (24.8s)
+  ✓  12 tests/ui-pictos.spec.ts:6:3 › 844×390 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.4m)
+  ✓  13 tests/ui-pictos.spec.ts:70:3 › 844×390 › Potager et Scierie II ont une gravure distincte sans modifier les commandes du camp (36.6s)
+
+  13 passed (7.5m)

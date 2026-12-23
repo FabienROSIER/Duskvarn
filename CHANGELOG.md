@@ -4,6 +4,7 @@
 
 - Corde du treuil : vraie pièce Blender synchrone, UV et atlas exacts, mêmes ancrages et traction. Ponton historique : vrai GLB obligatoire pour accoster ou rembarquer, transport borné et retry ; retour natif Rivage et rendu Cloches préservés.
 - Stations, bac et câble Goulet : vrais modèles uniquement, garde locale des gestes et du transit ancien, sauvegardes et copie protégées. Tether de 18 sections Blender, même courbe et budget contrôlé. Le bloc descendant attend aussi son vrai modèle ; retour vide et horloge distante inchangés.
+- UI : gravures distinctes Potager II et Scierie II, annonce verbale du même état de couverture aux Fours, avec assertions clavier/tactile et plans historiques conservés. Source UI 13/13 qualifiée, [preuve cumul UI](docs/QA-CUMUL-TRANSPORT-119-UI-LAB.md).
 - Sources indépendantes 4/4, 33/33 et 37/37 qualifiées ; cumul à vérifier avec les parcours réels avant toute publication. [Contrat de convergence](docs/QA-CUMUL-TRANSPORT-119-LAB.md).
 
 ## 0.1.118 · Faune, vestiges, treuil et refuge rocheux authentiques (laboratoire non publié)
