@@ -1,3 +1,4 @@
+import {makeStele} from './stele-baked.ts';
 import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
 import {makeFoursScene,type FoursView} from './fours-visual.ts';
@@ -583,13 +584,9 @@ function flameMesh() {
 }
 
 function landmarkModels(){
-  const ledge=new Clay(),stele=new Clay();
+  const ledge=new Clay();
   ledge.shape(peb,0x737d76,-.49,2.36,-.66,2.38,.565,1.72,-.09,.21,.03,.17)
        .shape(sharp,0xb7b095,-.81,2.65,-.65,2.12,.36,1.37,.13,.3,-.06,.15);
-  stele.shape(peb,0x898c7e,0,.24,0,.74,.32,.78,.26,.42,.18)
-       .shape(cube,0xbfb799,-.03,.89,-.17,.95,1.41,.28,.18,.17,-.125)
-       .shape(sharp,0xcac2a3,.21,1.50,-.17,.43,.29,.21,.2,-.26,-.59);
-  for(let i=0;i<4;i++)stele.shape(cube,0x767566,-.11+.025*i,1.15-i*.14,.065-(1.15-i*.14)*.168,.39-(i%3)*.066,.034,.027,.19,.15,-.15);
 
   const timber=new Clay();
   for(const x of [-1.18,1.18]) {
@@ -612,7 +609,7 @@ function landmarkModels(){
     .shape(cube,0xcdab70,0,.57,0,.81,.12,.82,.08,.10,.027)
     .shape(cube,0xe2c585,-.24,.343,.005,.105,.65,.84,.04,.10,.022)
     .shape(cube,0xe2c585,.24,.338,.005,.105,.65,.84,.04,.10,.022);
-  return {ledge:ledge.geometry(),stele:stele.geometry(),winch:timber.geometry(),sail:sail.geometry(),cargo:cargo.geometry()};
+  return {ledge:ledge.geometry(),stele:makeStele(),winch:timber.geometry(),sail:sail.geometry(),cargo:cargo.geometry()};
 }
 
 function sceneryParts(){
@@ -1157,6 +1154,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const covers=roof(), fencing=new T.BufferGeometry(), base=hearth(), flame=flameMesh();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
+  canvas.dataset.stele="blender";
   const shoalModels={basalt:basaltSliver(),bent:bentTuft(),basket:basketGeometry()};
   const ground={grass:bladeTuft(),shingle:beachShard()};
   const shared=new Set([bed,mill,blade,crops,flax,berries,stack,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
@@ -1483,7 +1481,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   canvas.dataset.rivage='secours';
   const parts=sceneryParts();
   let loadedParts:typeof parts|undefined,refreshSites=false;
-  const models={...parts,...foliage,...ground,...dock,...shoalModels,
+  // La stèle contient déjà les octets exacts du GLB; aucun échange de géométrie à son arrivée.
+  const {stele:steleAlreadyBlender,...dockForLoad}=dock;
+  const models={...parts,...foliage,...ground,...dockForLoad,...shoalModels,
     frame:covers[0],canvas:covers[1],wall:fencing,hearth:base,flame,
     hull:skiff.rooflessHull.geometry,port:skiff.oars[0].geometry,starboard:skiff.oars[1].geometry};
   let loadingRivage=false;
