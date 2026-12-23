@@ -1,8 +1,9 @@
+import {createExpeditionStage,openExpeditionStage,activateStageMoulin,type ExpeditionStage} from './expedition-staging.ts';
 import {mountExpeditionForApp,type ExpeditionAppMount} from './expedition-app-mount.ts';
 import {createExpeditionIndexedDriver,makeExpeditionRepository,readExpeditionCopies} from './expedition-store.ts';
 import {stepExpeditionSession} from './expedition-session.ts';
 import {saveExpedition} from './expedition-save.ts';
-import {moulinView} from './moulin.ts';
+import {moulinView,moulinInstallBlocker,chargeMoulin,setMoulinEnabled,takeMoulinPlanks} from './moulin.ts';
 import {constructionAssetBarrier} from './construction-display.ts';
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
 import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
@@ -41,7 +42,7 @@ import {forgeSites,forgeView,forgeAction,useForge,forgeWarmth,ferrureStock,ferru
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const expeditionLab=import.meta.env.MODE==='expedition-v11-lab';
 const expeditionRepo=expeditionLab?makeExpeditionRepository(createExpeditionIndexedDriver()):null;
-let expeditionMount:ExpeditionAppMount|null=null,expeditionEpoch=0,expeditionLeaving=false;
+let expeditionMount:ExpeditionAppMount|null=null,expeditionStage:ExpeditionStage|null=null,expeditionEpoch=0,expeditionLeaving=false;
 const canvas=$<HTMLCanvasElement>('scene');
 const combatImpact=makeCombatImpact($('combat-impact'),canvas);
 const seedBox=$<HTMLInputElement>('seed');
@@ -237,6 +238,7 @@ function feedback(why:string,ok=true){
 function save(visible=false){
   if(!started)return false;
   if(expeditionLab){
+    if(expeditionStage&&!expeditionLeaving){const ok=expeditionStage.save();if(visible||!ok)feedback(ok?'Copie de travail enregistrée.':'Copie de travail changée ailleurs.',ok);return ok;}
     const mounted=expeditionMount;if(!mounted||expeditionLeaving)return false;
     void mounted.save().then(ok=>{
       if(mounted!==expeditionMount||expeditionLeaving)return;
@@ -352,8 +354,18 @@ async function refreshExpeditionCopies(){
   try{
     const rows=await expeditionRepo.list();if(!current())return;
     expeditionList.replaceChildren();
-    const label=document.createElement('p');label.textContent='Laboratoire v11 · reprends volontairement une copie déjà créée dans E2. Aucun carnet ordinaire lu ni modifié.';expeditionList.append(label);
-    if(!rows.length){expeditionList.append('Aucune copie. Crée ou importe une paire dans le laboratoire E2 sur cette origine.');return;}
+    const label=document.createElement('p');label.textContent='Laboratoire v11 · reprends une copie durable ou crée une copie de travail séparée. Les originaux ne sont jamais modifiés.';expeditionList.append(label);
+    const stageChoice=document.createElement('button');stageChoice.type='button';stageChoice.id='expedition-stage';
+    stageChoice.textContent='Ouvrir une copie de travail du principal 1 (origine conservée)';
+    stageChoice.onclick=()=>{
+      if(!current())return;
+      const stage=openExpeditionStage(localStorage,'1')??createExpeditionStage(localStorage,'1','primary',true);
+      if(!stage){feedback('Copie de travail indisponible : crée une source historique dans E2.',false);return;}
+      expeditionEpoch++;expeditionStage=stage;expeditionMount=null;sounds.unlock();
+      begin(stage.session.cloches.world,emptySlot(),stage.session.cloches);feedback('Copie de travail du laboratoire. Originaux conservés.');
+    };
+    expeditionList.append(stageChoice);
+    if(!rows.length){expeditionList.append('Aucune copie moulin montée.');return;}
     for(const row of rows){
       const checked=await readExpeditionCopies(row);if(!current())return;
       const button=document.createElement('button');button.type='button';button.dataset.expeditionResume=row.id;
@@ -365,11 +377,11 @@ async function refreshExpeditionCopies(){
         try{
           const latest=await expeditionRepo.get(row.id);if(!valid())return;if(!latest){void refreshExpeditionCopies();return;}
           const mount=await mountExpeditionForApp(latest,valid,async()=>{
-            await scene.prepareExpeditionMoulin(true);return scene.expeditionMoulinStatus()==='blender';
+            return scene.prepareExpeditionParts();
           },expeditionRepo.save);
           if(!mount){if(valid()){feedback('Copie non ouverte : modèle 3D ou paire indisponible. Réessaie.',false);void refreshExpeditionCopies();}return;}
           if(!valid())return;
-          expeditionMount=mount;expeditionEpoch++;sounds.unlock();begin(mount.session.cloches.world,emptySlot(),mount.session.cloches);feedback('Copie v11 reprise. Originaux séparés.');
+          expeditionMount=mount;expeditionStage=null;expeditionEpoch++;sounds.unlock();begin(mount.session.cloches.world,emptySlot(),mount.session.cloches);feedback('Copie v11 reprise. Originaux séparés.');
         }catch{if(valid()){feedback('Copie indisponible.',false);void refreshExpeditionCopies();}}
       };
     }
@@ -1049,11 +1061,16 @@ $('resume').addEventListener('click',pause);
 $('return-title').addEventListener('click',async()=>{
   if(!started||menu.hidden||expeditionLeaving)return;
   if(expeditionLab){
+    if(expeditionStage){
+      if(!expeditionStage.save()){feedback('Copie de travail non enregistrée.',false);return;}
+      expeditionStage=null;
+    }else{
     const mount=expeditionMount;if(!mount)return;
     expeditionLeaving=true;lockControls();
     const ok=await mount.leave();expeditionLeaving=false;
     if(!ok||mount!==expeditionMount){noteConflict();feedback('La copie reste ouverte : exporte la progression.',false);return;}
     expeditionMount=null;scene.setMoulin(undefined);
+    }
   }else if(!canLeaveSlot())return;
   started=false;closeSurvey();cancelBuild();lockControls();
   menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game');
@@ -1123,8 +1140,39 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const activeMill=expeditionMount?.session.moulin;
     if(activeMill&&(b.id===activeMill.sawId||b.id===activeMill.crateId)){
       const detail=document.createElement('p'),v=moulinView(expeditionMount!.session);
-      detail.textContent='Transmission du moulin liée · '+(v?.rack??0)+' planches prêtes · '+(v?.source??0)+' bois. Commandes du moulin en prochain lot.';
-      card.append(detail);continue; // do not offer ordinary saw/box mutation against a linked active machine
+      detail.textContent='Transmission du moulin liée · '+(v?.rack??0)+' planches prêtes · '+(v?.source??0)+' bois. '+(v?.enabled?'En marche':'Arrêté');
+      card.append(detail);
+      if(b.id===activeMill.sawId){
+        const action=(key:string,label:string,go:()=>{ok:boolean;why:string},disabled=false)=>{
+          const btn=document.createElement('button');btn.type='button';btn.dataset.moulin=key;btn.textContent=label;btn.disabled=disabled||!close;
+          btn.onclick=()=>{const r=go();outcome(r,'outil');drawBook();$('book-note').textContent=r.why;};card.append(btn);
+        };
+        const m=expeditionMount!.session;
+        const linkedBox=s.buildings.find(k=>k.id===activeMill.crateId);
+        action('charge','Déposer 3 bois',()=>chargeMoulin(m,3),s.bag.bois<3||!linkedBox||dist(s.player,linkedBox)>3.5||crateTotal(linkedBox.crate)+3>CRATE_LIMIT);
+        action('toggle',v?.enabled?'Arrêter le moulin':'Démarrer le moulin',()=>setMoulinEnabled(m,!m.moulin?.enabled));
+        action('take','Retirer les planches',()=>takeMoulinPlanks(m,m.moulin?.rack??0),!(v?.rack)||stock(s).planche+(v?.rack??0)>99);
+      }
+      continue;
+    }
+    if(expeditionStage&&b.kind==='scierie'&&close){
+      const stage=expeditionStage;
+      const box=s.buildings.find(k=>k.kind==='casier'&&!moulinInstallBlocker(stage.session,b.id,k.id,true));
+      if(box&&expeditionRepo){
+        const install=document.createElement('button');install.type='button';install.dataset.moulin='install';install.textContent='Installer un moulin dans une copie (2 bois, 2 pierre, 2 planches, 1 corde)';card.append(install);
+        let confirmed:SlotBytes|null=null;
+        install.onclick=async()=>{
+          if(expeditionStage!==stage||!book.open||expeditionLeaving)return;
+          if(!confirmed){if(!stage.save()){feedback('Copie de travail changée.',false);return;}confirmed=stage.pair();install.textContent='Confirmer le coût et la création de la copie indépendante';return;}
+          const snapshot=confirmed;confirmed=null;expeditionLeaving=true;book.inert=true;lockControls();
+          $('book-note').textContent='Vérification des modèles et de la copie…';
+          const result=await activateStageMoulin(stage,expeditionRepo,'moulin-'+stage.id,b.id,box.id,snapshot,true,()=>expeditionStage===stage&&book.open,()=>scene.prepareExpeditionParts());
+          expeditionLeaving=false;book.inert=false;
+          if(result.kind==='mounted'){
+            expeditionStage=null;expeditionMount=result.mount;book.close();begin(result.mount.session.cloches.world,emptySlot(),result.mount.session.cloches);feedback('Moulin installé, copie enregistrée. Originaux conservés.');
+          }else{feedback(result.kind==='created'?'Copie créée séparément, reprends-la depuis le titre.':'Installation refusée, aucun débit dans la copie de travail.',false);drawBook();}
+        };
+      }
     }
     function button(label:string,action:CampAction,disabled=false){
       const btn=document.createElement('button');
@@ -1462,7 +1510,8 @@ slots.addEventListener('change',()=>{
   else {save();slot=selected;trackSlot(emptySlot());if(save(true))feedback('Copie enregistrée dans l’emplacement '+slot+'.');}
 });
 $('export').addEventListener('click',()=>{
-  if(started&&expeditionMount)download(saveExpedition(expeditionMount.session),'duskvarn-v11-progression-'+s.seed);
+  if(started&&expeditionStage)download(saveExpedition(expeditionStage.session),'duskvarn-travail-'+s.seed);
+  else if(started&&expeditionMount)download(saveExpedition(expeditionMount.session),'duskvarn-v11-progression-'+s.seed);
   else if(started&&!expeditionLab)download(saveClochesSession(session),'duskvarn-graine-'+s.seed);
 });
 $<HTMLInputElement>('import').addEventListener('change',async e=>{
@@ -1558,7 +1607,7 @@ function frame(now:number){
       previousMotion=motionPose();
       const attacker=s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact,lisiereImpact=s.lisiereImpact;
       const move={x:x*cos+z*sin,z:z*cos-x*sin},helm={steer:-x,throttle:-z};
-      if(expeditionMount)stepExpeditionSession(expeditionMount.session,SIM_DT,helm,move,keys.has('shift'));
+      if(expeditionMount||expeditionStage)stepExpeditionSession((expeditionMount??expeditionStage)!.session,SIM_DT,helm,move,keys.has('shift'));
       else if(session.excursion||s.nav.mode==='sailing')stepClochesSession(session,SIM_DT,helm,move);
       else step(s,SIM_DT,move,keys.has('shift'),helm);
       if(surveying&&s.died!==deaths){closeSurvey();hud();}

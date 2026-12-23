@@ -2489,8 +2489,19 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function screenCargo(){
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
+  async function prepareExpeditionParts(){
+    if(!moulinScene)return false;
+    preloadCrate(true);preloadSawmill(true);void moulinScene.request(true);
+    const until=performance.now()+12000;
+    while(!dead&&performance.now()<until){
+      if(crateModel&&sawmillModel&&moulinScene.status()==='blender')return true;
+      if((!crateLoading&&!crateModel)||(!sawmillLoading&&!sawmillModel)||moulinScene.status()==='erreur')return false;
+      await new Promise<void>(resolve=>setTimeout(resolve,50));
+    }
+    return false;
+  }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,setChalk,setFerrures,setMoulin,
+    prepareExpeditionParts,draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,setChalk,setFerrures,setMoulin,
     prepareExpeditionMoulin:(retry=false)=>moulinScene?.request(retry),expeditionMoulinStatus:()=>moulinScene?.status()??'attente',
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
