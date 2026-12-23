@@ -21,7 +21,7 @@ async function durable(p:Page,dent:boolean){
  await p.locator('#resume').click();return r.session;
 }
 const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a));
-async function hold(p:Page,keys:string[],ms:number){for(const k of keys)await p.keyboard.down(k);await p.waitForTimeout(ms);for(const k of keys)await p.keyboard.up(k);}
+async function hold(p:Page,keys:string[],ms:number){if(keys.length===1){await p.keyboard.press(keys[0],{delay:ms});return;}for(const k of keys)await p.keyboard.down(k);await p.waitForTimeout(ms);for(const k of keys)await p.keyboard.up(k);}
 // Real elapsed keyboard gestures only; no page.clock, state setter, engine acceleration or route teleport.
 async function sailTo(p:Page,s:ExpeditionSession,q:{x:number;z:number},dent:boolean){
  for(let i=0;i<50;i++){
