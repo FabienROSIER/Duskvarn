@@ -1,0 +1,40 @@
+/* Dent LAB only. Short landscape: reserve three disjoint zones for camera, message, native action. */
+@media (min-width:761px) and (max-height:450px) {
+  body.in-game.dent-excursion #tools {
+    display:flex;
+    width:auto;
+  }
+  /* The native Dent excursion does not expose building/crafting/combat or the historical chart. */
+  body.in-game.dent-excursion #tools :is(#craft,#build,#attack),
+  body.in-game.dent-excursion .cameras #map-open {
+    display:none;
+  }
+  body.in-game.dent-excursion #tools #gather {
+    width:115px;
+    min-width:44px;
+    min-height:44px;
+  }
+  body.in-game.dent-excursion .messages {
+    left:calc(var(--edge-x) + 276px);
+    right:calc(var(--edge-right) + 136px);
+    bottom:var(--edge-bottom);
+    align-items:center;
+    gap:4px;
+    text-align:center;
+  }
+  body.in-game.dent-excursion .messages :is(#notice,#hint):not(:empty) {
+    box-sizing:border-box;
+    max-width:100%;
+    overflow-wrap:anywhere;
+    color:#f5e6bf;
+    background:#132834;
+  }
+  body.in-game.dent-excursion .messages #notice:not(:empty) {
+    background:#f9e3b4;
+    color:#172d39;
+  }
+  body.in-game.dent-excursion .messages #notice[data-tone=warn]:not(:empty) {
+    background:#ffad89;
+    color:#172d39;
+  }
+}

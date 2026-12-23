@@ -1,0 +1,40 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:80) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 experiments/expedition-dent-app/dent-app.spec.ts:56:1 › actual .117 LAB: native Goulet departure, explicit true passage, sea/land/return, durable reload and exact export (2.9m)
+
+
+  1) experiments/expedition-dent-app/dent-app.spec.ts:56:1 › actual .117 LAB: native Goulet departure, explicit true passage, sea/land/return, durable reload and exact export 
+
+    Error: true navigation waypoint not reached {"x":115.191,"z":-30}
+
+      34 |   s=await durable(p,dent);
+      35 |  }
+    > 36 |  throw Error('true navigation waypoint not reached '+JSON.stringify(q));
+         |        ^
+      37 | }
+      38 | async function walkTo(p:Page,s:ExpeditionSession,q:{x:number;z:number}){
+      39 |  for(let i=0;i<35;i++){
+        at sailTo (/workspace/scratch/ef9dd331e0cf/duskvarn-expedition-dent-cas/experiments/expedition-dent-app/dent-app.spec.ts:36:8)
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-expedition-dent-cas/experiments/expedition-dent-app/dent-app.spec.ts:62:106
+
+    Error Context: test-results/dent-app-actual-117-LAB-na-7a394-ble-reload-and-exact-export/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/dent-app-actual-117-LAB-na-7a394-ble-reload-and-exact-export/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/dent-app-actual-117-LAB-na-7a394-ble-reload-and-exact-export/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    experiments/expedition-dent-app/dent-app.spec.ts:56:1 › actual .117 LAB: native Goulet departure, explicit true passage, sea/land/return, durable reload and exact export 

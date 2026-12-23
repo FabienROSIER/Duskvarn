@@ -1,0 +1,67 @@
+✔ handoff refuses absent consent, model failure, invalid ticket and moved owner at true gate before commit (78.338977ms)
+✖ legacy exact pair handoff returns one owner only after successful durable target and source leave (31.160743ms)
+✖ post-commit invalidation and failed leave preserve target but never return a second owner (18.433502ms)
+✖ paid Moulin real mount leave keeps old pair exact and refuses stale source at commit (206.091086ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1079.186283
+
+✖ failing tests:
+
+test at tests/expedition-dent-handoff.test.ts:40:1
+✖ legacy exact pair handoff returns one owner only after successful durable target and source leave (31.160743ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'refused' !== 'ready'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-expedition-dent-cas/tests/expedition-dent-handoff.test.ts:43:9)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'refused',
+    expected: 'ready',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-handoff.test.ts:48:1
+✖ post-commit invalidation and failed leave preserve target but never return a second owner (18.433502ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'refused'
+  - 'created'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-expedition-dent-cas/tests/expedition-dent-handoff.test.ts:53:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'refused',
+    expected: 'created',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-handoff.test.ts:57:1
+✖ paid Moulin real mount leave keeps old pair exact and refuses stale source at commit (206.091086ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'refused' !== 'ready'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-expedition-dent-cas/tests/expedition-dent-handoff.test.ts:66:9)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'refused',
+    expected: 'ready',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

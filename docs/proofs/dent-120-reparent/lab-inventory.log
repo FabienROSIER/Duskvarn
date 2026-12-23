@@ -1,0 +1,27 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+Listing tests:
+  dent-app.spec.ts:56:1 › actual .117 LAB: native Goulet departure, explicit true passage, sea/land/return, durable reload and exact export
+  dent-app.spec.ts:92:1 › paid Moulin at real native gate: GLB refused/no Dent copy, explicit retry with authentic asset, original and E1 pair intact
+  dent-app.spec.ts:112:1 › Dent HUD landscape 844×390: real quay, visible feedback/indices clear of 44px active controls and opaque contrast
+  dent-app.spec.ts:147:1 › .120 native Dent return at actual Goulet berth refuses missing real ponton, retry explicit then return
+Total: 4 tests in 1 file
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+Listing tests:
+  dent-render.spec.ts:42:2 › vrais GLB Dent 42 / 320x480 : jour et nuit, refuge et amer à distance
+  dent-render.spec.ts:42:2 › vrais GLB Dent 317 / 844x390 : jour et nuit, refuge et amer à distance
+  dent-render.spec.ts:58:1 › retard 12s du vrai GLB : garde 7m, carnet exact, retry URL distinct et ancien modèle libéré
+  dent-render.spec.ts:75:1 › GLB refusé : vrai embarquement et navigation retour Goulet sans obstacle fictif; paire historique intacte
+  dent-render.spec.ts:83:1 › démontage avant retour du vrai transport : aucun remontage tardif, ressources libérées
+Total: 5 tests in 1 file
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+Listing tests:
+  dent-idb.spec.ts:4:1 › legacy actual gate, explicit consent and ticket, abort insert, exact original pair and fail closed
+  dent-idb.spec.ts:20:1 › paid Moulin actual gate, two source banks intact, ticket and stale exact source refuse
+  dent-idb.spec.ts:45:1 › real IDB rollback after put, valid same-revision substitution before read and CAS; two tabs one winner
+  dent-idb.spec.ts:67:1 › explicit export/import exact bundle in new context, abort restoration, reload and old reader blocks
+Total: 4 tests in 1 file
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+Listing tests:
+  app-f2.spec.ts:14:1 › portrait : staged source, refused model, paid consent, exact original and staging pair
+  app-f2.spec.ts:59:1 › landscape : charge, actual outward and return navigation, local collection, old copies unchanged
+Total: 2 tests in 1 file

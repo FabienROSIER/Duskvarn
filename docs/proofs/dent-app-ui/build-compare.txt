@@ -1,0 +1,7 @@
+/tmp/dent-render-baseline dist JS keys 29 29 same True differences []
+/tmp/dent-real-render-normal-unmin /tmp/dent-main-unmin JS keys 29 29 same True differences []
+normal file count 75 75 shared exact 46
+normal 75 Dent assets/chunks [] runtime markers []
+F2 76 Dent assets/chunks [] runtime markers []
+Dent LAB 79 Dent assets/chunks ['dent-blanche-TSDdGsgB.glb', 'dent-app-runtime-XBQ0QnPE.js', 'dent-render-host-BFjrnVHu.js'] runtime markers ['dent-app-runtime-XBQ0QnPE.js', 'dent-render-host-BFjrnVHu.js', 'index-tGLsHCF8.js']
+parent tracked 1483 only altered ['src/main.ts']

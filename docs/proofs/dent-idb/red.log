@@ -1,0 +1,62 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:89) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 experiments/expedition-dent-idb/dent-idb.spec.ts:4:1 › legacy actual gate, explicit consent and ticket, abort insert, exact original pair and fail closed (837ms)
+  ✘  2 experiments/expedition-dent-idb/dent-idb.spec.ts:20:1 › paid Moulin actual gate, two source banks intact, ticket and stale exact source refuse (742ms)
+(node:192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 experiments/expedition-dent-idb/dent-idb.spec.ts:40:1 › real IDB rollback after put, valid same-revision substitution before read and CAS; two tabs one winner (876ms)
+  ✓  4 experiments/expedition-dent-idb/dent-idb.spec.ts:62:1 › explicit export/import exact bundle in new context, abort restoration, reload and old reader blocks (842ms)
+
+
+  1) experiments/expedition-dent-idb/dent-idb.spec.ts:20:1 › paid Moulin actual gate, two source banks intact, ticket and stale exact source refuse 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,11 +1,11 @@
+      Object {
+        "dentUnchanged": true,
+        "exact": true,
+        "moulinValid": true,
+        "oldReader": true,
+    -   "paid": true,
+    +   "paid": false,
+        "reads": 2,
+        "refuse": true,
+        "sourceIntact": true,
+        "stale": true,
+        "staleAbsent": true,
+
+      36 |   return {refuse,paid,exact,stale,reads,sourceIntact:p.equal(p.originals(),old),dentUnchanged:p.equal(await repo.get(derived.id),derived),staleAbsent:await repo.get('dent-stale')===null,oldReader:p.readExpeditionSave(derived.primary).kind==='future',moulinValid:(await p.readExpeditionCopies(await m.get(gate.id))).kind==='stable'};
+      37 |  },probe);
+    > 38 |  expect(result).toEqual({refuse:true,paid:true,exact:true,stale:true,reads:2,sourceIntact:true,dentUnchanged:true,staleAbsent:true,oldReader:true,moulinValid:true});
+         |                 ^
+      39 | });
+      40 | test('real IDB rollback after put, valid same-revision substitution before read and CAS; two tabs one winner',async({page,context})=>{
+      41 |  await page.goto(url);
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-expedition-dent-cas/experiments/expedition-dent-idb/dent-idb.spec.ts:38:17
+
+    Error Context: test-results/dent-idb-paid-Moulin-actua-fcfee-d-stale-exact-source-refuse/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/dent-idb-paid-Moulin-actua-fcfee-d-stale-exact-source-refuse/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/dent-idb-paid-Moulin-actua-fcfee-d-stale-exact-source-refuse/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    experiments/expedition-dent-idb/dent-idb.spec.ts:20:1 › paid Moulin actual gate, two source banks intact, ticket and stale exact source refuse 
+  3 passed (6.6s)

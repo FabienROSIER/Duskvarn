@@ -1,0 +1,7 @@
+long trace 58ca1ab3c29bc42cd340ba0c98329b834fe5c280e83bd0191601b4a9aa03a9a7 observations { stage: 11, dent: 29, moulin: 0 }
+moulin trace ad21d34ffdbbc7fc42b4f588d0098d504aa88477f666283797f62f4153cb9f07 observations { stage: 0, dent: 1, moulin: 2 }
+hud trace dbc68a595eb86b8ab465baa1ca72a7b7c0b6bfd3598683cf0eaffd251aad0420 observations { stage: 0, dent: 0, moulin: 0 }
+first observed Dent rev3 backup rev2, native elapsed from stage 0.1999999999998181 identical pose/bag/nav; genesis unobserved in this rerun
+long source exact, reload exact rev 4 gate t 965.7033333329449 final rev 50 t 1038.2866666662123 HP 100 deaths 0 primary 794a33068a606b54aa43a3faf465e97d1de5b09e23cca7892330ebe2d02a69cc backup e591d85edd129e46ea2e79fcded69274ddb693240a090dbaf6308ae1828f0dbc
+paid Moulin exact source rev 4 prior/module genesis exact; historical primary & backup exact
+HUD 6 controls >=44px, solid contrast [ 11.336600471270962, 12.278119224938964 ] intersections/overflow zero

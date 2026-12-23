@@ -1,0 +1,5 @@
+.120 tracked blobs 1456 modified ['vite.config.ts']
+Dent source paths 182 non-main/render exact 175 modified ['experiments/expedition-dent-app/dent-app.spec.ts', 'src/dent-app-runtime.ts', 'src/dent-render-guard.ts', 'src/expedition-dent-owner.ts', 'src/expedition-dent.ts']
+main/render .120 exact 2e0bd6dca12363e6903af039b1a678a8e4052f4c 6fde3873a9643293fc489a7e3029479a6c793d4e
+isolated LAB overlay src/main-expedition-lab.ts 995cb946320c2dee4a9e7b4a4b02535a13dd10d5 147496
+isolated LAB overlay src/render-expedition-lab.ts fa046613f206e9374011c790a1b7bf21accec9c7 148143

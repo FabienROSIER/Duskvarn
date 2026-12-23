@@ -1,0 +1,55 @@
+{
+  "file": "dent-blanche.glb",
+  "bytes": 161832,
+  "sha256": "539c4a2061c7f727e89cc549b755529fdcbd9dc5a2bca1bf1d67411b489aaaa9",
+  "nodes": {
+    "DentWallUnit": {
+      "triangles": 704,
+      "vertices": 1536,
+      "min": [
+        -0.5,
+        0.0,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        1.0,
+        0.5
+      ]
+    },
+    "DentRoofUnit": {
+      "triangles": 452,
+      "vertices": 984,
+      "min": [
+        -0.5,
+        0.0,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.367000013589859,
+        0.5
+      ]
+    },
+    "DentCoastMarker": {
+      "triangles": 396,
+      "vertices": 864,
+      "min": [
+        -0.310404896736145,
+        0.0,
+        -0.2199999988079071
+      ],
+      "max": [
+        0.310404896736145,
+        2.3398051261901855,
+        0.2199999988079071
+      ]
+    }
+  },
+  "materials": 1,
+  "atlas": {
+    "bufferView": 4,
+    "mimeType": "image/jpeg",
+    "name": "dent-atlas"
+  }
+}
