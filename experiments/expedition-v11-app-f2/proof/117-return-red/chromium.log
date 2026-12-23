@@ -1,0 +1,54 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:37) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:50) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:94) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 experiments/expedition-v11-app-f2/app-f2.spec.ts:14:1 › portrait : staged source, refused model, paid consent, exact original and staging pair (11.9s)
+  ✘  2 experiments/expedition-v11-app-f2/app-f2.spec.ts:59:1 › landscape : charge, actual outward and return navigation, local collection, old copies unchanged (22.4s)
+
+
+  1) experiments/expedition-v11-app-f2/app-f2.spec.ts:59:1 › landscape : charge, actual outward and return navigation, local collection, old copies unchanged 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('#intro')
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('#intro') with timeout 5000ms
+      - waiting for locator('#intro')
+        14 × locator resolved to <section hidden="" id="intro" class="veil intro-veil" aria-label="Écran titre">…</section>
+           - unexpected value "hidden"
+
+
+      31 |  expect(s.cloches.world.nav.mode).toBe('sailing');
+      32 |  if(reloadAtSea){
+    > 33 |   await p.locator('#pause').click();await p.locator('#return-title').click();await expect(p.locator('#intro')).toBeVisible();
+         |                                                                                                                ^
+      34 |   const before=(await row(p))!;
+      35 |   // The title/model gate polls with actual timers. Do not freeze its scheduler during reload.
+      36 |   // No live world is mounted here; use ordinary wall-clock until the explicit resume succeeds.
+        at sail (/workspace/scratch/ef9dd331e0cf/duskvarn-expedition-117-lab/experiments/expedition-v11-app-f2/app-f2.spec.ts:33:112)
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-expedition-117-lab/experiments/expedition-v11-app-f2/app-f2.spec.ts:64:13
+
+    Error Context: test-results/app-f2-landscape-charge-ac-ae1ac-ection-old-copies-unchanged/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/app-f2-landscape-charge-ac-ae1ac-ection-old-copies-unchanged/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/app-f2-landscape-charge-ac-ae1ac-ection-old-copies-unchanged/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    experiments/expedition-v11-app-f2/app-f2.spec.ts:59:1 › landscape : charge, actual outward and return navigation, local collection, old copies unchanged 
+  1 passed (39.0s)

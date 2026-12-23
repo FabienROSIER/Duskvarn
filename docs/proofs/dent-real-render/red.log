@@ -1,0 +1,20 @@
+✖ native Dent scene host prepares offstage, attaches exactly once, hides without invalidating, releases and replaces seed (1.415052ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 671.045687
+
+✖ failing tests:
+
+test at tests/dent-render-host.test.ts:5:1
+✖ native Dent scene host prepares offstage, attaches exactly once, hides without invalidating, releases and replaces seed (1.415052ms)
+  TypeError [Error]: Cannot read properties of null (reading 'group')
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-expedition-dent-cas/tests/dent-render-host.test.ts:7:42)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)

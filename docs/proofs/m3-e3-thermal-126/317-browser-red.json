@@ -1,0 +1,192 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "experiments/expedition-massif-e2/playwright.config.ts",
+      "--grep=E3 317 voluntary thermal retreat",
+      "--workers=1",
+      "--retries=0",
+      "--trace=off",
+      "--reporter=list,json"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/.tmp/e3-browser-317",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2",
+        "testIgnore": [],
+        "testMatch": [
+          "massif-e2.spec.ts"
+        ],
+        "timeout": 1800000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/.tmp/e3-browser-317",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2",
+        "testIgnore": [],
+        "testMatch": "massif-e2.spec.ts",
+        "timeout": 1800000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49365",
+          "hasTouch": true,
+          "trace": "off",
+          "launchOptions": {
+            "executablePath": "/tmp/dusk-chromium-npm/native/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "node_modules/.bin/vite --config experiments/expedition-massif-e2/vite.config.ts --configLoader runner --mode expedition-massif-lab --host 127.0.0.1 --port 49365 --strictPort",
+      "url": "http://127.0.0.1:49365",
+      "reuseExistingServer": false,
+      "timeout": 30000,
+      "cwd": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab"
+    }
+  },
+  "suites": [
+    {
+      "title": "massif-e2.spec.ts",
+      "file": "massif-e2.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "E3 317 voluntary thermal retreat before a forced harvest",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 1800000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 235367,
+                  "error": {
+                    "message": "Error: native berth not reached {\"x\":166,\"z\":-68.8}",
+                    "stack": "Error: native berth not reached {\"x\":166,\"z\":-68.8}\n    at sail (/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:29:9)\n    at open (/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:33:238)\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:103:67",
+                    "location": {
+                      "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts",
+                      "column": 9,
+                      "line": 29
+                    },
+                    "snippet": " \u001b[90m 27 |\u001b[39m  \u001b[36mfor\u001b[39m(\u001b[36mlet\u001b[39m i\u001b[33m=\u001b[39m\u001b[35m0\u001b[39m\u001b[33m;\u001b[39mi\u001b[33m<\u001b[39m\u001b[35m60\u001b[39m\u001b[33m;\u001b[39mi\u001b[33m++\u001b[39m){\u001b[36mconst\u001b[39m v\u001b[33m=\u001b[39mregion\u001b[33m===\u001b[39m\u001b[32m'dent'\u001b[39m\u001b[33m?\u001b[39mposeNativeDent(s)\u001b[33m:\u001b[39mposeNativeMassif(s)\u001b[33m,\u001b[39mdx\u001b[33m=\u001b[39mq\u001b[33m.\u001b[39mx\u001b[33m-\u001b[39mv\u001b[33m.\u001b[39mx\u001b[33m,\u001b[39mdz\u001b[33m=\u001b[39mq\u001b[33m.\u001b[39mz\u001b[33m-\u001b[39mv\u001b[33m.\u001b[39mz\u001b[33m,\u001b[39mgap\u001b[33m=\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mhypot(dx\u001b[33m,\u001b[39mdz)\u001b[33m;\u001b[39m\u001b[36mif\u001b[39m(gap\u001b[33m<\u001b[39m\u001b[35m1.35\u001b[39m\u001b[33m&&\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mabs(v\u001b[33m.\u001b[39mspeed)\u001b[33m<\u001b[39m\u001b[35m.48\u001b[39m)\u001b[36mreturn\u001b[39m s\u001b[33m;\u001b[39m\n \u001b[90m 28 |\u001b[39m   \u001b[36mconst\u001b[39m delta\u001b[33m=\u001b[39mwrap(\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39matan2(dx\u001b[33m,\u001b[39mdz)\u001b[33m-\u001b[39mv\u001b[33m.\u001b[39mheading)\u001b[33m;\u001b[39m\u001b[36mif\u001b[39m(gap\u001b[33m<\u001b[39m\u001b[35m1.35\u001b[39m)\u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mwaitForTimeout(\u001b[35m1200\u001b[39m)\u001b[33m;\u001b[39m\u001b[36melse\u001b[39m \u001b[36mif\u001b[39m(\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mabs(delta)\u001b[33m>\u001b[39m\u001b[35m.16\u001b[39m){\u001b[36mawait\u001b[39m touchHold(p\u001b[33m,\u001b[39mdelta\u001b[33m>\u001b[39m\u001b[35m0\u001b[39m\u001b[33m?\u001b[39m\u001b[33m-\u001b[39m\u001b[35m29\u001b[39m\u001b[33m:\u001b[39m\u001b[35m29\u001b[39m\u001b[33m,\u001b[39m\u001b[35m0\u001b[39m\u001b[33m,\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmax(\u001b[35m100\u001b[39m\u001b[33m,\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmin(\u001b[35m1700\u001b[39m\u001b[33m,\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mround(\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mabs(delta)\u001b[33m/\u001b[39m\u001b[35m1.72\u001b[39m\u001b[33m*\u001b[39m\u001b[35m1000\u001b[39m))))\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mwaitForTimeout(\u001b[35m250\u001b[39m)\u001b[33m;\u001b[39m}\u001b[36melse\u001b[39m{\u001b[36mconst\u001b[39m d\u001b[33m=\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmin(\u001b[35m16\u001b[39m\u001b[33m,\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmax(\u001b[35m.6\u001b[39m\u001b[33m,\u001b[39mgap\u001b[33m-\u001b[39m\u001b[35m.65\u001b[39m))\u001b[33m,\u001b[39msec\u001b[33m=\u001b[39md\u001b[33m<\u001b[39m\u001b[35m6.9\u001b[39m\u001b[33m?\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39msqrt(d\u001b[33m/\u001b[39m\u001b[35m3.377\u001b[39m)\u001b[33m:\u001b[39m(d\u001b[33m+\u001b[39m\u001b[35m1.10\u001b[39m)\u001b[33m/\u001b[39m\u001b[35m5.55\u001b[39m\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m touchHold(p\u001b[33m,\u001b[39m\u001b[35m0\u001b[39m\u001b[33m,\u001b[39m\u001b[33m-\u001b[39m\u001b[35m29\u001b[39m\u001b[33m,\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mfloor(sec\u001b[33m*\u001b[39m\u001b[35m1000\u001b[39m))\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mwaitForTimeout(gap\u001b[33m<\u001b[39m\u001b[35m5\u001b[39m\u001b[33m?\u001b[39m\u001b[35m1650\u001b[39m\u001b[33m:\u001b[39m\u001b[35m500\u001b[39m)\u001b[33m;\u001b[39m}s\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m durable(p\u001b[33m,\u001b[39mmassif)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 29 |\u001b[39m  }\u001b[36mthrow\u001b[39m \u001b[33mError\u001b[39m(\u001b[32m'native berth not reached '\u001b[39m\u001b[33m+\u001b[39m\u001b[33mJSON\u001b[39m\u001b[33m.\u001b[39mstringify(q))\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 30 |\u001b[39m }\n \u001b[90m 31 |\u001b[39m \u001b[36masync\u001b[39m \u001b[36mfunction\u001b[39m walk(p\u001b[33m:\u001b[39m\u001b[33mPage\u001b[39m\u001b[33m,\u001b[39ms\u001b[33m:\u001b[39m\u001b[33mExpeditionSession\u001b[39m\u001b[33m,\u001b[39mq\u001b[33m:\u001b[39m{x\u001b[33m:\u001b[39mnumber\u001b[33m;\u001b[39mz\u001b[33m:\u001b[39mnumber}){\u001b[36mfor\u001b[39m(\u001b[36mlet\u001b[39m i\u001b[33m=\u001b[39m\u001b[35m0\u001b[39m\u001b[33m;\u001b[39mi\u001b[33m<\u001b[39m\u001b[35m40\u001b[39m\u001b[33m;\u001b[39mi\u001b[33m++\u001b[39m){\u001b[36mconst\u001b[39m v\u001b[33m=\u001b[39ms\u001b[33m.\u001b[39mcloches\u001b[33m.\u001b[39mworld\u001b[33m.\u001b[39mplayer\u001b[33m,\u001b[39mdx\u001b[33m=\u001b[39mq\u001b[33m.\u001b[39mx\u001b[33m-\u001b[39mv\u001b[33m.\u001b[39mx\u001b[33m,\u001b[39mdz\u001b[33m=\u001b[39mq\u001b[33m.\u001b[39mz\u001b[33m-\u001b[39mv\u001b[33m.\u001b[39mz\u001b[33m,\u001b[39m\u001b[33mL\u001b[39m\u001b[33m=\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mhypot(dx\u001b[33m,\u001b[39mdz)\u001b[33m;\u001b[39m\u001b[36mif\u001b[39m(\u001b[33mL\u001b[39m\u001b[33m<\u001b[39m\u001b[35m2.1\u001b[39m)\u001b[36mreturn\u001b[39m s\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m touchHold(p\u001b[33m,\u001b[39m\u001b[35m29\u001b[39m\u001b[33m*\u001b[39mdx\u001b[33m/\u001b[39m\u001b[33mL\u001b[39m\u001b[33m,\u001b[39m\u001b[35m29\u001b[39m\u001b[33m*\u001b[39mdz\u001b[33m/\u001b[39m\u001b[33mL\u001b[39m\u001b[33m,\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmax(\u001b[35m100\u001b[39m\u001b[33m,\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmin(\u001b[35m1500\u001b[39m\u001b[33m,\u001b[39m\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mfloor((\u001b[33mL\u001b[39m\u001b[33m-\u001b[39m\u001b[35m1.6\u001b[39m)\u001b[33m/\u001b[39m\u001b[35m4.7\u001b[39m\u001b[33m*\u001b[39m\u001b[35m1000\u001b[39m))))\u001b[33m;\u001b[39ms\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m durable(p\u001b[33m,\u001b[39m\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m}\u001b[36mthrow\u001b[39m \u001b[33mError\u001b[39m(\u001b[32m'local mill not reached'\u001b[39m)\u001b[33m;\u001b[39m}\n \u001b[90m 32 |\u001b[39m \u001b[36masync\u001b[39m \u001b[36mfunction\u001b[39m open(p\u001b[33m:\u001b[39m\u001b[33mPage\u001b[39m\u001b[33m,\u001b[39mseed\u001b[33m:\u001b[39mnumber){\u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mgoto(\u001b[32m'/experiments/expedition-massif-e1/index.html'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mconst\u001b[39m fixture\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mevaluate(\u001b[36masync\u001b[39m seed\u001b[33m=>\u001b[39m(\u001b[36mawait\u001b[39m \u001b[36mimport\u001b[39m(\u001b[32m'/experiments/expedition-massif-e1/fixture.ts'\u001b[39m))\u001b[33m.\u001b[39mstage(seed)\u001b[33m,\u001b[39mseed)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mgoto(\u001b[32m'/'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mlocator(\u001b[32m`[data-dent-resume=\"${DID}\"]`\u001b[39m)\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#intro'\u001b[39m))\u001b[33m.\u001b[39mtoBeHidden({timeout\u001b[33m:\u001b[39m\u001b[35m60_000\u001b[39m})\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#scene'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'data-dent-presentation'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'terre'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#scene'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'data-canot'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'blender'\u001b[39m\u001b[33m,\u001b[39m{timeout\u001b[33m:\u001b[39m\u001b[35m60_000\u001b[39m})\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m resumeIfNeeded(p)\u001b[33m;\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts",
+                        "column": 9,
+                        "line": 29
+                      },
+                      "message": "Error: native berth not reached {\"x\":166,\"z\":-68.8}\n\n  27 |  for(let i=0;i<60;i++){const v=region==='dent'?poseNativeDent(s):poseNativeMassif(s),dx=q.x-v.x,dz=q.z-v.z,gap=Math.hypot(dx,dz);if(gap<1.35&&Math.abs(v.speed)<.48)return s;\n  28 |   const delta=wrap(Math.atan2(dx,dz)-v.heading);if(gap<1.35)await p.waitForTimeout(1200);else if(Math.abs(delta)>.16){await touchHold(p,delta>0?-29:29,0,Math.max(100,Math.min(1700,Math.round(Math.abs(delta)/1.72*1000))));await p.waitForTimeout(250);}else{const d=Math.min(16,Math.max(.6,gap-.65)),sec=d<6.9?Math.sqrt(d/3.377):(d+1.10)/5.55;await touchHold(p,0,-29,Math.floor(sec*1000));await p.waitForTimeout(gap<5?1650:500);}s=await durable(p,massif);\n> 29 |  }throw Error('native berth not reached '+JSON.stringify(q));\n     |         ^\n  30 | }\n  31 | async function walk(p:Page,s:ExpeditionSession,q:{x:number;z:number}){for(let i=0;i<40;i++){const v=s.cloches.world.player,dx=q.x-v.x,dz=q.z-v.z,L=Math.hypot(dx,dz);if(L<2.1)return s;await touchHold(p,29*dx/L,29*dz/L,Math.max(100,Math.min(1500,Math.floor((L-1.6)/4.7*1000))));s=await durable(p,true);}throw Error('local mill not reached');}\n  32 | async function open(p:Page,seed:number){await p.goto('/experiments/expedition-massif-e1/index.html');const fixture=await p.evaluate(async seed=>(await import('/experiments/expedition-massif-e1/fixture.ts')).stage(seed),seed);await p.goto('/');await p.locator(`[data-dent-resume=\"${DID}\"]`).tap();await expect(p.locator('#intro')).toBeHidden({timeout:60_000});await expect(p.locator('#scene')).toHaveAttribute('data-dent-presentation','terre');await expect(p.locator('#scene')).toHaveAttribute('data-canot','blender',{timeout:60_000});await resumeIfNeeded(p);\n    at sail (/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:29:9)\n    at open (/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:33:238)\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:103:67"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T18:19:02.701Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/.tmp/e3-browser-317/massif-e2-E3-317-voluntary-14c4f-eat-before-a-forced-harvest/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts",
+                    "column": 9,
+                    "line": 29
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "d90fa79aa7f9267656f5-239467360d50c7e7e488",
+          "file": "massif-e2.spec.ts",
+          "line": 102,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T18:19:00.651Z",
+    "duration": 237685.913,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

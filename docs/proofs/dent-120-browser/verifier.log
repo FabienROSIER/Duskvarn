@@ -1,0 +1,5 @@
+long trace 56caa5b09de135bbb60b32573f99d9906d7a53c958bb738a7128f4801a3cff04 stage 13 Dent 37 legacy pairs 3 unchanged; exact source pair, genesis prior, reload rev4
+gate source t 972.5533333329387 final rev 63 t 1066.2866666661869 HP 100 deaths 0 primary b0e01549afa8328a0cb20cfeef5f8b19d4dee46433a771487776ed4204d7c816 backup b016016266fd344efde3c71a739e70e85f7f165fc085df47e1ab5457f8c9f36a
+ponton trace ca06900a30f1f11c8723df6b5377b1b60318bd19c88bc2de86297a20e71622d7 real target Goulet while prior dock blocker false; rev 3 refused → rev 6 moored; source unchanged
+moulin trace 3408320f87acb69adeff12d82e28ebee89710812b8987368491e23546288d2d1 source rev 4 exact; Dent genesis prior/module exact; source legacy exact
+HUD trace 40165e8fd4a6e8d9071808d7ea1665cf80557aac3eb55fb7fe292d7ebf60f846 6 controls >=44px, ratios [ 11.336600471270962, 12.278119224938964 ] zero intersection / overflow

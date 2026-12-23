@@ -1,0 +1,5 @@
+Listing tests:
+  massif-e2.spec.ts:64:28 › E2 real touch camp 42
+  massif-e2.spec.ts:64:28 › E2 real touch camp 317
+  massif-e2.spec.ts:102:1 › E3 317 voluntary thermal retreat before a forced harvest
+Total: 3 tests in 1 file

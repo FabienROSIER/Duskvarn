@@ -1,0 +1,14 @@
+317 optional refuge choice {"warningTemp":63.56383999999839,"t":1586.0313333323966,"hp":100,"temp":96.19079999999741,"died":0,"bag":{"bois":0,"pierre":0,"fibre":0,"baies":0}}
+317 optional light hearth {"t":1095.8833333328437,"hp":100,"temp":100,"died":0,"bag":{"bois":8,"pierre":2,"fibre":0,"baies":0}}
+✔ Massif thermal reading is progressive, hysteretic, never spams a stable band or claims a false shelter (1.250065ms)
+✔ Massif frame keeps a nearby genuine landmark and player in view, no far waypoint and no mutation (0.794051ms)
+✔ real 317 rain: the warning permits a voluntary retreat to an actual refuge before continuing (323.646114ms)
+✔ real 317 dry: a light paid hearth is optional before fibre, no free material (71.377648ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 646.155883

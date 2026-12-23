@@ -1,0 +1,18 @@
+[('MassifRoofCloth', 150), ('MassifRoofFrame', 588), ('MassifRoofPostUnit', 32)]
+[('abri-orm.png', (256, 256), True), ('alpin-albedo.jpg', (512, 512), True)]
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+13:03:02 | INFO: Starting glTF 2.0 export
+13:03:02 | INFO: Extracting primitive: Toile_Abri_recalée
+13:03:02 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+13:03:02 | INFO: Primitives created: 1
+13:03:02 | INFO: Extracting primitive: MassifRoofFrame
+13:03:02 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+13:03:02 | INFO: Primitives created: 1
+13:03:02 | INFO: Extracting primitive: MassifRoofPostUnit
+13:03:02 | INFO: Primitives created: 1
+13:03:02 | INFO: Finished glTF 2.0 export in 0.027601242065429688 s
+
+Blender 4.3.2
+Read blend: "/workspace/scratch/ef9dd331e0cf/duskvarn-abri-alpin-reauteur-lab/art/abri-alpin-m3-prospectif/AbriAlpinM3.blend"
+
+Blender quit

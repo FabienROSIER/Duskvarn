@@ -1,0 +1,32 @@
+{
+  "base": "0e7980c4b80a63f9c01a0f76178de51b6f2a0316",
+  "baseTree": "c4f5b1d39f8ea21eac26be2df8f5e76bd8817a99",
+  "source": "0ca36c6e09c586cd2c51a92b72ee4bc077c42c23",
+  "sourceTree": "c120e00e899736a1445a050448ae3bb1cdcacf7c",
+  "basePaths": 1647,
+  "deltaPaths": 277,
+  "baseModified": [
+    "src/world.ts",
+    "vite.config.ts"
+  ],
+  "sourceRebased": [
+    "src/main-expedition-lab.ts"
+  ],
+  "inheritedSourceExact": 276,
+  "nativePassed": 791,
+  "ciPassed": 49,
+  "inventoryCount": 546,
+  "inventoryFiles": 180,
+  "inventorySha": "2716413e9ef7f5394bd28c01d62bf3cd45f888659098f2546a439081ee4a3f60",
+  "inventoryEqualsBase": true,
+  "normalFileCount": 76,
+  "normalPathIntersections": 47,
+  "normalByteEqual": 46,
+  "normalSha": "bd40a97c3414288db722f69848c38ee9097b612b2022c2d30c35a627f6f6b6f9",
+  "dentLabFileCount": 82,
+  "dentLabSha": "9a40d393bd8195d9645606ffd8769b5bfdfc868cd6a3e5691ae1b2cf999148ea",
+  "baseDistSha": "56fd3ee8742c7a71218364be9597dfded78e31dd50cd997408a864bcce677a15",
+  "gatherOracleSha": "f360deac5cb7983972928bf437c563ef618e018cb28c7c76dfe2621a102437a0",
+  "browserExecuted": false,
+  "publicActivated": false
+}

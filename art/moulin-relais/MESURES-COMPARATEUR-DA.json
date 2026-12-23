@@ -1,0 +1,108 @@
+{
+  "source": "experiments/moulin-relais-bench/resultats.jsonl, 2 v\u00e9ritables sorties comparateur auto-II",
+  "sha256": "f0ab99ee19c4daf1b7179e384d67666d3addb64dda2fe46cdeb0b7290df480b4",
+  "cases": [
+    {
+      "seed": 42,
+      "shade": false,
+      "saw": {
+        "kind": "scierie",
+        "x": 133.891,
+        "z": -2.335555475912988,
+        "a": 0,
+        "y": 0.6354215950260373
+      },
+      "crate": {
+        "kind": "casier",
+        "x": 133.09099999999998,
+        "z": 0.9644445240870114,
+        "a": 0,
+        "y": 0.6105985712356747
+      },
+      "bench": {
+        "kind": "etabli",
+        "x": 133.99099999999999,
+        "z": -4.735555475912988,
+        "a": 0,
+        "y": 0.6211036371712897
+      },
+      "exposure": {
+        "rotorY": 3.185421595026037,
+        "terrainClear": 1,
+        "clearFraction": 1,
+        "screen": false
+      },
+      "finalLedger": {
+        "status": "source-vide",
+        "source": 0,
+        "rack": 0,
+        "completed": 8,
+        "issued": 24,
+        "debited": 24,
+        "dose": 0,
+        "energy": 180,
+        "duration": 22.5,
+        "enabled": true,
+        "wind": {
+          "rotorY": 3.185421595026037,
+          "terrainClear": 1,
+          "clearFraction": 1,
+          "screen": false,
+          "wind": 0.41,
+          "power": 1
+        }
+      }
+    },
+    {
+      "seed": 233,
+      "shade": false,
+      "saw": {
+        "kind": "scierie",
+        "x": 132.41400000000002,
+        "z": 5.271548408865929,
+        "a": 0,
+        "y": 0.6142334745452162
+      },
+      "crate": {
+        "kind": "casier",
+        "x": 131.91400000000002,
+        "z": 7.071548408865929,
+        "a": 0,
+        "y": 0.5983263282036269
+      },
+      "bench": {
+        "kind": "etabli",
+        "x": 132.514,
+        "z": 2.8715484088659293,
+        "a": 0,
+        "y": 0.586421560794399
+      },
+      "exposure": {
+        "rotorY": 3.164233474545216,
+        "terrainClear": 1,
+        "clearFraction": 1,
+        "screen": false
+      },
+      "finalLedger": {
+        "status": "source-vide",
+        "source": 0,
+        "rack": 0,
+        "completed": 8,
+        "issued": 24,
+        "debited": 24,
+        "dose": 0,
+        "energy": 180,
+        "duration": 22.5,
+        "enabled": true,
+        "wind": {
+          "rotorY": 3.164233474545216,
+          "terrainClear": 1,
+          "clearFraction": 1,
+          "screen": false,
+          "wind": 0.41,
+          "power": 1
+        }
+      }
+    }
+  ]
+}

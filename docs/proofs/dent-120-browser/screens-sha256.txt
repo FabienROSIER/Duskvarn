@@ -1,0 +1,5 @@
+87b292e8b62bcf2c5d51cacea3fc9e585342ff62a565cf318423bbf524b40abf  docs/proofs/dent-120-browser/dent-quay.jpg
+77c42ead30001666f3d2fbe4393aa416165d596ac0e58c62449f97222ae1329d  docs/proofs/dent-120-browser/goulet-return.jpg
+447bfe96c5b4660ed728e59c9999e6cd57dc41c15ecad833dd22f600c62eecbc  docs/proofs/dent-120-browser/ponton-refused.jpg
+76e87cdbc37c7aa12074ad386f7e063e1d3d2b4c8aaeda56da63b2534fb28879  docs/proofs/dent-120-browser/ponton-ready.jpg
+92d3f0929e1e97580bd16860ad49a3ba5a301054a0f2f3deec37f2ee642ba4a6  docs/proofs/dent-120-browser/dent-quay-844x390.png

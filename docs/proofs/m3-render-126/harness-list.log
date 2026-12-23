@@ -1,0 +1,5 @@
+Listing tests:
+  massif-render.spec.ts:3:63 › GLB native scene real browser 42
+  massif-render.spec.ts:3:63 › GLB native scene real browser 317
+  massif-render.spec.ts:8:1 › real roof network refusal hides entire frame, explicit retry actual Blender
+Total: 3 tests in 1 file

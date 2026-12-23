@@ -1,0 +1,337 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-dent-harness-qa/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "experiments/dent-render-lab/playwright.config.ts",
+      "--workers=1",
+      "--retries=0",
+      "--reporter=list,json"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-dent-harness-qa/experiments/dent-render-lab/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-dent-harness-qa/experiments/dent-render-lab",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-dent-harness-qa/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-dent-harness-qa/experiments/dent-render-lab",
+        "testIgnore": [],
+        "testMatch": [
+          "dent-render.spec.ts"
+        ],
+        "timeout": 100000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-dent-harness-qa/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-dent-harness-qa/experiments/dent-render-lab",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-dent-harness-qa/experiments/dent-render-lab",
+        "testIgnore": [],
+        "testMatch": "dent-render.spec.ts",
+        "timeout": 100000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49243",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/dusk-chromium-npm/native/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite --host 127.0.0.1 --port 49243 --strictPort",
+      "url": "http://127.0.0.1:49243/experiments/dent-render-lab/",
+      "reuseExistingServer": false,
+      "timeout": 20000,
+      "cwd": "/workspace/scratch/ef9dd331e0cf/duskvarn-dent-harness-qa"
+    }
+  },
+  "suites": [
+    {
+      "title": "dent-render.spec.ts",
+      "file": "dent-render.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "vrais GLB Dent 42 / 320x480 : jour et nuit, refuge et amer à distance",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3933,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T09:41:35.091Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Day-refuge-mesures",
+                      "contentType": "application/json",
+                      "body": "eyJib3giOnsibGVmdCI6ODYsInJpZ2h0IjoyMzksInRvcCI6MTMyLCJib3R0b20iOjM1MX0sInBpeGVscyI6eyJuIjoxNDI1MSwib3V0c2lkZSI6MH0sInNhbWUiOnsibiI6MCwib3V0c2lkZSI6MH0sImZpZWxkIjoxMi42fQ=="
+                    },
+                    {
+                      "name": "Day-amer-distance-mesures",
+                      "contentType": "application/json",
+                      "body": "eyJib3giOnsibGVmdCI6MTUxLCJyaWdodCI6MTY5LCJ0b3AiOjIxOCwiYm90dG9tIjoyNjZ9LCJwaXhlbHMiOnsibiI6MzEwLCJvdXRzaWRlIjowfSwic2FtZSI6eyJuIjowLCJvdXRzaWRlIjowfSwiZmllbGQiOjIyLjE1fQ=="
+                    },
+                    {
+                      "name": "Night-refuge-mesures",
+                      "contentType": "application/json",
+                      "body": "eyJib3giOnsibGVmdCI6ODYsInJpZ2h0IjoyMzksInRvcCI6MTMyLCJib3R0b20iOjM1MX0sInBpeGVscyI6eyJuIjoxNDI3MSwib3V0c2lkZSI6MH0sInNhbWUiOnsibiI6MCwib3V0c2lkZSI6MH0sImZpZWxkIjoxMi42fQ=="
+                    },
+                    {
+                      "name": "Night-amer-distance-mesures",
+                      "contentType": "application/json",
+                      "body": "eyJib3giOnsibGVmdCI6MTUxLCJyaWdodCI6MTY5LCJ0b3AiOjIxOCwiYm90dG9tIjoyNjZ9LCJwaXhlbHMiOnsibiI6MzExLCJvdXRzaWRlIjowfSwic2FtZSI6eyJuIjowLCJvdXRzaWRlIjowfSwiZmllbGQiOjIyLjE1fQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "49ef0f9013b29b39f9a0-d96d993bf4ff353bcb23",
+          "file": "dent-render.spec.ts",
+          "line": 42,
+          "column": 2
+        },
+        {
+          "title": "vrais GLB Dent 317 / 844x390 : jour et nuit, refuge et amer à distance",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3772,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T09:41:39.149Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "Day-refuge-mesures",
+                      "contentType": "application/json",
+                      "body": "eyJib3giOnsibGVmdCI6MzU4LCJyaWdodCI6NDgyLCJ0b3AiOjEwNywiYm90dG9tIjoyODV9LCJwaXhlbHMiOnsibiI6OTM4Mywib3V0c2lkZSI6MH0sInNhbWUiOnsibiI6MCwib3V0c2lkZSI6MH0sImZpZWxkIjoxMi42fQ=="
+                    },
+                    {
+                      "name": "Day-amer-distance-mesures",
+                      "contentType": "application/json",
+                      "body": "eyJib3giOnsibGVmdCI6NDE1LCJyaWdodCI6NDI5LCJ0b3AiOjE3NywiYm90dG9tIjoyMTZ9LCJwaXhlbHMiOnsibiI6MjAxLCJvdXRzaWRlIjowfSwic2FtZSI6eyJuIjowLCJvdXRzaWRlIjowfSwiZmllbGQiOjIyLjE1fQ=="
+                    },
+                    {
+                      "name": "Night-refuge-mesures",
+                      "contentType": "application/json",
+                      "body": "eyJib3giOnsibGVmdCI6MzU4LCJyaWdodCI6NDgyLCJ0b3AiOjEwNywiYm90dG9tIjoyODV9LCJwaXhlbHMiOnsibiI6OTM0NSwib3V0c2lkZSI6MH0sInNhbWUiOnsibiI6MCwib3V0c2lkZSI6MH0sImZpZWxkIjoxMi42fQ=="
+                    },
+                    {
+                      "name": "Night-amer-distance-mesures",
+                      "contentType": "application/json",
+                      "body": "eyJib3giOnsibGVmdCI6NDE1LCJyaWdodCI6NDI5LCJ0b3AiOjE3NywiYm90dG9tIjoyMTZ9LCJwaXhlbHMiOnsibiI6MTk3LCJvdXRzaWRlIjowfSwic2FtZSI6eyJuIjowLCJvdXRzaWRlIjowfSwiZmllbGQiOjIyLjE1fQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "49ef0f9013b29b39f9a0-e9b8ef4439e4c04212f6",
+          "file": "dent-render.spec.ts",
+          "line": 42,
+          "column": 2
+        },
+        {
+          "title": "retard 12s du vrai GLB : garde 7m, carnet exact, retry URL distinct et ancien modèle libéré",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13121,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T09:41:42.923Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "49ef0f9013b29b39f9a0-446e74ebbca897c0f325",
+          "file": "dent-render.spec.ts",
+          "line": 58,
+          "column": 1
+        },
+        {
+          "title": "GLB refusé : vrai embarquement et navigation retour Goulet sans obstacle fictif; paire historique intacte",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 835,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T09:41:56.047Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "49ef0f9013b29b39f9a0-fb32d116bbeaa3a2a8f6",
+          "file": "dent-render.spec.ts",
+          "line": 75,
+          "column": 1
+        },
+        {
+          "title": "démontage avant retour du vrai transport : aucun remontage tardif, ressources libérées",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1134,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T09:41:56.887Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "49ef0f9013b29b39f9a0-d3e66b30ad86ca4caafe",
+          "file": "dent-render.spec.ts",
+          "line": 83,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T09:41:30.506Z",
+    "duration": 27574.849000000002,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

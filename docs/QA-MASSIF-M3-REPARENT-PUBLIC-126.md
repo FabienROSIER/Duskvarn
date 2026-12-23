@@ -1,0 +1,17 @@
+# Massif M3 — reparent sur .126 publique (LAB uniquement)
+
+Base publique vérifiée : main a0edd6e4d46b4ff7773d3cdbf0039c88216a018d, arbre 3c6f9ce8303334398688328b82c2fac9ce2d563d, production #222 546/546 sans anomalie, 77/77 fichiers Pages vérifiés et 2/2 smokes. Source M3 E3 préalable fbdd2d3bfd23b43154b51f9cd5d30db00d8f2d25, arbre e2dff4377ac4cc3e2a269423a8ae20732ea671d4, fondation .126 candidate 0e7980c4b80a63f9c01a0f76178de51b6f2a0316.
+
+Contrôle des 3 arbres publics et de leurs objets : 2095/2095 blobs du M3 E3 exacts localement avant overlay ; le delta .126 publique depuis 0e7980c4 contient exactement 21 chemins (seulement tests/CI/docs, 12 ajouts et 9 modifications), aucun chevauchement avec M3. Chaque blob public repris par SHA. Après overlay et compilation, 2107/2107 blobs exacts (hors cette preuve), digest SHA256 canonique du mapping chemin→SHA Git a723d5ad2c98005c06521aa80ed1402969fe8a342c0170a7ce0f12df9e2656b6. Toutes les additions, preuves RED et GREEN, modèles et planches visuelles M3 sont préservées. Aucun nouveau comportement de jeu introduit dans ce reparent.
+
+## Qualification locale (sans navigateur)
+- 813/813 natifs, 0 échec/skip/todo/cancel (23 secondes), log SHA256 25896e43993f26f0ea2e776b47acdfd36f58d1900fc738f785bddcba9343c227.
+- 60/60 CI Python, politique LPT publique intacte. Log SHA256 70c300d23dd472d0a1a5030caefb6624c099bc2fd253276116355e4b68e94955. Le gate 3/3 imprimé par les tests unitaires est une fixture, pas une exécution navigateur.
+- Oracle politique récolte historique réexécuté : 80 lignes JSONL exactement identiques avant/après, SHA256 f360deac5cb7983972928bf437c563ef618e018cb28c7c76dfe2621a102437a0.
+- TypeScript OK ; build normal 76 fichiers, manifest canonique SHA256 bd40a97c3414288db722f69848c38ee9097b612b2022c2d30c35a627f6f6b6f9, identique à M3 E3 pré-reparent. Référence publique .126 manifest56fd3ee8742c7a71218364be9597dfded78e31dd50cd997408a864bcce677a15 : 46/76 chemins+octets identiques, 29 noms JS changés en cascade et index.html modifié à cause du refactor commun existant. Ne pas prétendre byte-identité au produit public ; oracle ciblé ne démontre pas équivalence globale. Aucune activation app M3 dans le build normal.
+- Build mode LAB explicite expedition-massif-lab : 90 fichiers, manifest SHA256 2e380d4b513e19ae659a726106cc39b2397f610b8b4934ebeadd021cfc78a426.
+- Vrai listing Playwright défaut sans navigateur : 546 scénarios / 180 fichiers, inventaire et toutes métadonnées exactement identiques à la .126 publique (SHA256 canonique 4d30c90e5b13ea5f098c04dc6f01ef0e465f97b94a856bc148bfe1d1203e0a8d), JSON brut b1e58b2ff35719b36c261f46f5268dbaeda9bc40ea6db2c798e254f14ade0ff2. Plan LPT 182/200/164, SHA72f5bf95ebcbc9f2ae485d312da3e02a61d3c2e95d1ac225efcce0580bbdf3, aucune modification de politique ni d'identité historique.
+- Listings dédiés LAB E1 : 2 ; E2/E3 : 3. Pas de nouvelle exécution navigateur dans ce lot ; aucune affirmation de requalification navigateur.
+
+## État jeu et suite
+E1 2/2 parcours touch réels validés, E2 42 complet vrai vert (camp/chaleur/pluie/retour/Moulin12) et E2 complet 317 RED, E3 317 sortie volontaire/refuge vraie verte, preuve parent conservée. Le reparent ne masque ni le RED 317 ni la DA encore pauvre, et ne démontre pas durée de vie ou envie de revenir spontanément. Prochaine tranche : test exploration neutre et amélioration justifiée, puis atelier facultatif si l'intérêt est démontré. Branche LAB distincte, aucun PR, workflow distant, fusion ou mise en ligne.

@@ -1,0 +1,31 @@
+[WebServer] (node:18) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] The `runner` config loader is deprecated and will be removed in Vite 9. Use `bundle` or `native` instead.
+
+Running 1 test using 1 worker
+
+(node:39) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 experiments/expedition-massif-e2/massif-e2.spec.ts:53:28 › E2 real touch camp 317 (25.2m)
+
+
+  1) experiments/expedition-massif-e2/massif-e2.spec.ts:53:28 › E2 real touch camp 317 ─────────────
+
+    Error: real Massif foot point not reached {"x":126,"z":-232.6} now {"x":170.5870453708684,"z":-165.16209358147742,"a":-2.5574140968815766}
+
+      28 |  for(let i=0;i<160;i++){const v=presentationNativeMassif(s)!.player,dx=q.x-v.x,dz=q.z-v.z,L=Math.hypot(dx,dz);if(L<gap)return s;
+      29 |   await touchHold(p,29*dx/L,29*dz/L,Math.max(75,Math.min(1900,Math.floor((L-.16)/4.7*1000))));s=await durable(p,true);
+    > 30 |  }throw Error('real Massif foot point not reached '+JSON.stringify(q)+' now '+JSON.stringify(presentationNativeMassif(s)!.player));
+         |         ^
+      31 | }
+      32 | async function walkAroundCamp(p:Page,s:ExpeditionSession,target:{x:number;z:number}){
+      33 |  // Diagnostic navigation: select only genuine native walkable segments, then steer with the real joystick.
+        at foot (/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:30:9)
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:66:148
+
+    Error Context: .tmp/e2-browser-317/massif-e2-E2-real-touch-camp-317/error-context.md
+
+  Slow test file: experiments/expedition-massif-e2/massif-e2.spec.ts (25.2m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    experiments/expedition-massif-e2/massif-e2.spec.ts:53:28 › E2 real touch camp 317 ──────────────

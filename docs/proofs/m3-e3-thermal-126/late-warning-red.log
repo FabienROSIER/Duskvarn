@@ -1,0 +1,56 @@
+✔ Massif thermal reading is progressive, hysteretic, never spams a stable band or claims a false shelter (1.389004ms)
+✔ Massif frame keeps a nearby genuine landmark and player in view, no far waypoint and no mutation (0.859349ms)
+✖ real 317 rain: the warning permits a voluntary retreat to an actual refuge before continuing (297.023164ms)
+✖ real 317 dry: a light paid hearth is optional before fibre, no free material (95.808742ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 724.492262
+
+✖ failing tests:
+
+test at tests/massif-thermal-reading.test.ts:40:1
+✖ real 317 rain: the warning permits a voluntary retreat to an actual refuge before continuing (297.023164ms)
+  AssertionError [ERR_ASSERTION]: native death not a passing recovery path
+  
+  1 !== 0
+  
+      at tick (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/massif-thermal-reading.test.ts:31:161)
+      at Object.foot (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/massif-thermal-reading.test.ts:32:227)
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/massif-thermal-reading.test.ts:42:120)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/massif-thermal-reading.test.ts:46:1
+✖ real 317 dry: a light paid hearth is optional before fibre, no free material (95.808742ms)
+  AssertionError [ERR_ASSERTION]: native point blocked {"x":142.7,"z":-220}
+      at Object.foot (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/massif-thermal-reading.test.ts:32:247)
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/massif-thermal-reading.test.ts:48:89)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }

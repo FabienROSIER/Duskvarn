@@ -1,0 +1,25 @@
+✖ .120 LAB entry isolation: only explicit modes select independent runtime, ordinary entry remains original (1.976094ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 367.324464
+
+✖ failing tests:
+
+test at tests/dent-lab-entry-120.test.ts:5:1
+✖ .120 LAB entry isolation: only explicit modes select independent runtime, ordinary entry remains original (1.976094ms)
+  AssertionError [ERR_ASSERTION]: explicit LAB mode has its own entry
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-dent-120-lab/tests/dent-lab-entry-120.test.ts:8:121)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

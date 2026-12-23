@@ -1,0 +1,13 @@
+[WebServer] (node:19) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] The `runner` config loader is deprecated and will be removed in Vite 9. Use `bundle` or `native` instead.
+
+Running 3 tests using 1 worker
+
+(node:40) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 experiments/massif-native-render/massif-render.spec.ts:3:63 › GLB native scene real browser 42 (1.9s)
+  ✓  2 experiments/massif-native-render/massif-render.spec.ts:3:63 › GLB native scene real browser 317 (1.9s)
+  ✓  3 experiments/massif-native-render/massif-render.spec.ts:8:1 › real roof network refusal hides entire frame, explicit retry actual Blender (1.2s)
+
+  3 passed (6.2s)

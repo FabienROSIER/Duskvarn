@@ -1,0 +1,3 @@
+import {defineConfig} from '@playwright/test';
+const port=process.env.DUSK_MASSIF_RENDER_PORT??'49363',origin='http://127.0.0.1:'+port;
+export default defineConfig({testDir:'.',testMatch:'massif-render.spec.ts',workers:1,retries:0,reporter:'list',timeout:90_000,outputDir:process.env.MASSIF_RENDER_OUTPUT??'.out',use:{baseURL:origin,trace:'retain-on-failure',launchOptions:{executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']}},webServer:{command:'node_modules/.bin/vite preview --config experiments/massif-native-render/vite.config.ts --configLoader runner --host 127.0.0.1 --port '+port+' --strictPort',url:origin+'/experiments/massif-native-render/',reuseExistingServer:false,timeout:20_000,cwd:process.cwd()}});

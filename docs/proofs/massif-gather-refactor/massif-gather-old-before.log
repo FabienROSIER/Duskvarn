@@ -1,0 +1,18 @@
+✔ palier II et trois recettes payantes, anciens carnets intacts et améliorations persistantes (56.947386ms)
+✔ outils II spécialisés et veste utile sous la pluie sans annuler le refroidissement (24.872155ms)
+✔ la hache exige son vrai coût et le refus n’écrit ni bois ni souffle négatif (33.385802ms)
+✔ bois conserve son coût de 4 points exactement (7.095338ms)
+✔ pierre conserve son coût de 4 points exactement (9.515751ms)
+✔ fibre conserve son coût de 4 points exactement (11.187289ms)
+✔ récoltes renouvelables au temps du monde et à la reprise 42 (35.092294ms)
+✔ récoltes renouvelables au temps du monde et à la reprise 233 (13.882433ms)
+✔ un vieux carnet reste identique avant son premier pas et préserve le gisement de basalte (13.658588ms)
+✔ une construction garde sa place même après le délai écoulé (5.858602ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 756.345441
