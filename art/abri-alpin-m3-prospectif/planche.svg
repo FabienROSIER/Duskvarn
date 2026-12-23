@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="660" viewBox="0 0 960 660">
+<defs><pattern id="cloth" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 1H8 M0 5H8 M1 0V8 M5 0V8" stroke="#d6c8a1" opacity=".22" stroke-width=".7"/></pattern></defs>
+<rect width="960" height="660" fill="#172a32"/><g font-family="sans-serif" fill="#e6e1ce"><text x="34" y="42" font-size="26" font-weight="bold">DUSKVARN • ABRI ALPIN / M3</text><text x="34" y="66" font-size="15" fill="#9fbbc5">Planche originale prospective • 23 décembre • concept avant sculpture</text>
+<text x="35" y="101" font-size="17">01 — abri ouvert, sur le versant</text><text x="640" y="101" font-size="17">02 — douille / ligature</text>
+<path d="M35 338L200 255 531 330 596 446 322 520 35 440Z" fill="#9daeb4" stroke="#c1d2d7" stroke-width="2"/>
+<!-- quatre pieds indépendants, sol et bâti -->
+<g stroke="#4b3b30" stroke-width="15" stroke-linecap="round"><path d="M114 265V413"/><path d="M326 176V336"/><path d="M532 268V398"/><path d="M320 360V476"/></g>
+<g stroke="#b49a72" stroke-width="4"><path d="M110 271V408 M322 185V331 M528 279V393 M316 366V472"/></g>
+<path d="M114 265L326 176 532 268 320 360Z" fill="none" stroke="#392f29" stroke-width="10"/>
+<!-- toit toile à arête, pans et ourlet -->
+<path d="M89 253L315 161 429 155 544 252 319 350 205 343Z" fill="#88734c" stroke="#594d37" stroke-width="3"/>
+<path d="M89 253L315 161 429 155 205 250Z" fill="#c6b486"/><path d="M205 250L429 155 544 252 319 350Z" fill="#a78c61"/>
+<path d="M89 253L315 161 429 155 544 252 319 350 205 343Z" fill="url(#cloth)"/>
+<g fill="none" stroke="#e2d3a6" stroke-width="3"><path d="M93 256L205 346 319 354 540 257"/><path d="M205 250L429 155"/></g>
+<g stroke="#d6b47d" stroke-width="5"><path d="M107 267l15 4m-15 3 15 4 M318 185l15 4m-15 3 15 4 M524 270l15 4m-15 3 15 4 M312 356l15 4m-15 3 15 4"/></g>
+<g font-size="13"><text x="39" y="535">Toile froide, fibres chaudes lisibles • ourlet roulé, bord continu.</text><text x="39" y="555">Toit horizontal à quatre douilles, pieds allongés selon le relief.</text></g>
+<!-- socket detail -->
+<rect x="716" y="126" width="62" height="245" rx="9" fill="#947556" stroke="#533e2d" stroke-width="4"/><path d="M722 142V353 M765 134V356" stroke="#c0a281" stroke-width="3"/>
+<path d="M663 151L826 151 841 183 652 183Z" fill="#bca77f" stroke="#67543c" stroke-width="4"/>
+<path d="M704 192L789 192 789 240 704 240Z" fill="#644c37" stroke="#d2b17c" stroke-width="3"/>
+<g fill="none" stroke="#d3b37c" stroke-width="8"><path d="M704 196l85 12-85 15 85 11"/><path d="M777 198l-56 39"/></g>
+<path d="M795 218h80" stroke="#e6e1ce"/><text x="800" y="211" font-size="12">ligature</text>
+<path d="M702 241H640" stroke="#e6e1ce"/><text x="638" y="257" font-size="12">y=0 douille</text>
+<text x="660" y="398" font-size="13">Appui radial ≤ 0,11 m</text><text x="660" y="416" font-size="13">PostUnit : 0 → 1 m</text>
+<text x="640" y="460" font-size="17">03 — emprise conservée</text>
+<rect x="670" y="480" width="220" height="159" fill="#b49b70" stroke="#dfcfaa" stroke-width="2"/>
+<path d="M780 480V639" stroke="#dfcfaa" stroke-width="3"/>
+<g fill="#4d392c" stroke="#e0c38c" stroke-width="2"><circle cx="679" cy="486" r="5"/><circle cx="881" cy="486" r="5"/><circle cx="679" cy="633" r="5"/><circle cx="881" cy="633" r="5"/></g>
+<text x="736" y="559" font-size="14" fill="#182931">3,70 × 2,68 m</text><text x="705" y="580" font-size="12" fill="#182931">4 contacts • entrée libre</text>
+</g></svg>
