@@ -1,0 +1,72 @@
+START baseline refuge-comparison-317-844x390 19:21:16
+baseline 727de956733bd0bd4327c1805cd97a455a7d2f4c verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+baseline 727de956733bd0bd4327c1805cd97a455a7d2f4c verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END baseline refuge-comparison-317-844x390 19:21:34 RC=0
+START baseline refuge-comparison-317-320x480 19:21:34
+baseline 727de956733bd0bd4327c1805cd97a455a7d2f4c verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+baseline 727de956733bd0bd4327c1805cd97a455a7d2f4c verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END baseline refuge-comparison-317-320x480 19:21:48 RC=0
+START baseline refuge-comparison-42-844x390 19:21:48
+baseline 727de956733bd0bd4327c1805cd97a455a7d2f4c verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+baseline 727de956733bd0bd4327c1805cd97a455a7d2f4c verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END baseline refuge-comparison-42-844x390 19:22:06 RC=0
+START baseline refuge-comparison-42-320x480 19:22:06
+baseline 727de956733bd0bd4327c1805cd97a455a7d2f4c verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+baseline 727de956733bd0bd4327c1805cd97a455a7d2f4c verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END baseline refuge-comparison-42-320x480 19:22:22 RC=0
+START baseline terrain-comparison-42-320x480 19:22:22
+baseline 727de956733bd0bd4327c1805cd97a455a7d2f4c verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+baseline 727de956733bd0bd4327c1805cd97a455a7d2f4c verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END baseline terrain-comparison-42-320x480 19:22:32 RC=0
+START baseline terrain-comparison-317-844x390 19:22:32
+baseline 727de956733bd0bd4327c1805cd97a455a7d2f4c verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+baseline 727de956733bd0bd4327c1805cd97a455a7d2f4c verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END baseline terrain-comparison-317-844x390 19:22:43 RC=0
+START bounds refuge-comparison-317-844x390 19:22:43
+bounds d4d060b4bc52d3c92b6527fb3fe78cb8d6c3bef9 verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+bounds d4d060b4bc52d3c92b6527fb3fe78cb8d6c3bef9 verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END bounds refuge-comparison-317-844x390 19:23:01 RC=0
+START bounds refuge-comparison-317-320x480 19:23:01
+bounds d4d060b4bc52d3c92b6527fb3fe78cb8d6c3bef9 verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+bounds d4d060b4bc52d3c92b6527fb3fe78cb8d6c3bef9 verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END bounds refuge-comparison-317-320x480 19:23:35 RC=0
+START bounds refuge-comparison-42-844x390 19:23:35
+bounds d4d060b4bc52d3c92b6527fb3fe78cb8d6c3bef9 verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+bounds d4d060b4bc52d3c92b6527fb3fe78cb8d6c3bef9 verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END bounds refuge-comparison-42-844x390 19:23:55 RC=0
+START bounds refuge-comparison-42-320x480 19:23:55
+bounds d4d060b4bc52d3c92b6527fb3fe78cb8d6c3bef9 verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+bounds d4d060b4bc52d3c92b6527fb3fe78cb8d6c3bef9 verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END bounds refuge-comparison-42-320x480 19:24:12 RC=0
+START bounds terrain-comparison-42-320x480 19:24:12
+bounds d4d060b4bc52d3c92b6527fb3fe78cb8d6c3bef9 verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+bounds d4d060b4bc52d3c92b6527fb3fe78cb8d6c3bef9 verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END bounds terrain-comparison-42-320x480 19:24:22 RC=0
+START bounds terrain-comparison-317-844x390 19:24:22
+bounds d4d060b4bc52d3c92b6527fb3fe78cb8d6c3bef9 verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+bounds d4d060b4bc52d3c92b6527fb3fe78cb8d6c3bef9 verified 812 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END bounds terrain-comparison-317-844x390 19:24:32 RC=0
+START terrain refuge-comparison-317-844x390 19:24:32
+terrain 51ee1986b14dd51253a7f3b36c95880a9d921791 verified 813 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+terrain 51ee1986b14dd51253a7f3b36c95880a9d921791 verified 813 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END terrain refuge-comparison-317-844x390 19:24:51 RC=0
+START terrain refuge-comparison-317-320x480 19:24:51
+terrain 51ee1986b14dd51253a7f3b36c95880a9d921791 verified 813 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+terrain 51ee1986b14dd51253a7f3b36c95880a9d921791 verified 813 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END terrain refuge-comparison-317-320x480 19:25:05 RC=0
+START terrain refuge-comparison-42-844x390 19:25:05
+terrain 51ee1986b14dd51253a7f3b36c95880a9d921791 verified 813 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+terrain 51ee1986b14dd51253a7f3b36c95880a9d921791 verified 813 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END terrain refuge-comparison-42-844x390 19:25:23 RC=0
+START terrain refuge-comparison-42-320x480 19:25:23
+terrain 51ee1986b14dd51253a7f3b36c95880a9d921791 verified 813 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+terrain 51ee1986b14dd51253a7f3b36c95880a9d921791 verified 813 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END terrain refuge-comparison-42-320x480 19:25:38 RC=0
+START terrain terrain-comparison-42-320x480 19:25:38
+terrain 51ee1986b14dd51253a7f3b36c95880a9d921791 verified 813 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+terrain 51ee1986b14dd51253a7f3b36c95880a9d921791 verified 813 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END terrain terrain-comparison-42-320x480 19:25:48 RC=0
+START terrain terrain-comparison-317-844x390 19:25:48
+terrain 51ee1986b14dd51253a7f3b36c95880a9d921791 verified 813 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+terrain 51ee1986b14dd51253a7f3b36c95880a9d921791 verified 813 blobs, harness ce38e8c3cae9a1a62864b8b3c45779c3cf290d31558ecc0c9b797fba35294c20
+END terrain terrain-comparison-317-844x390 19:25:57 RC=0
