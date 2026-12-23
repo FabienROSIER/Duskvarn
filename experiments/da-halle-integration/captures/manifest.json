@@ -1,0 +1,38 @@
+[
+  {
+    "capture": "halle-flottant.jpg",
+    "size": [
+      320,
+      480
+    ],
+    "sha256": "5cc1f373b6233be9c2d1c4c4b1d4ba6428620e1c419fd872b52b70f7511c61be",
+    "source_sha256": "fcc1af68f7575ec0404455c4b2cc642aa1cdc2fb5866f6eb4d9ae958463a2542"
+  },
+  {
+    "capture": "halle-ponton.jpg",
+    "size": [
+      844,
+      390
+    ],
+    "sha256": "030f00de95d4ff32dbacc403d2631137f92e7c685fcdd5721011a2ffa6353777",
+    "source_sha256": "8f0e4348f465debb56607ef257bfe1f88e1105d506e56b6ad0652be68e5bc7dd"
+  },
+  {
+    "capture": "halle-terrasses.jpg",
+    "size": [
+      320,
+      568
+    ],
+    "sha256": "199ee1117987b8069576ac4ec18b159cb55cf8743b8b92b17b0421d479be631e",
+    "source_sha256": "88bec9a995c854cf67bdce45c2d2759dcd7d4848149a0d566bd6a024fe20158a"
+  },
+  {
+    "capture": "halle-retry.jpg",
+    "size": [
+      320,
+      480
+    ],
+    "sha256": "132af51ae65783f38d847c5fa97a8b480e38b39489095be3ac9f1f3499fa6759",
+    "source_sha256": "e621a19f46e9fcd787871ad23dd35927eb312f9d88300b8fbd676068b37b0e9c"
+  }
+]

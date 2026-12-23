@@ -1,0 +1,12 @@
+HallePortique 320 tris ((-0.42500001192092896, 0.20999999344348907, -1.434999942779541), (0.42500001192092896, 3.319999933242798, 1.4450000524520874))
+HalleFragments 560 tris ((0.07500000298023224, 0.25600001215934753, -3.1449999809265137), (11.029999732971191, 2.015000104904175, 9.350000381469727))
+CiteToitNoye 148 tris ((-0.8999999761581421, -0.550000011920929, -0.6700000166893005), (0.8999999761581421, 0.9750000238418579, 0.6700000166893005))
+CiteJardinInlay 772 tris ((-3.2249999046325684, 0.004000000189989805, -1.475000023841858), (3.2249999046325684, 0.02800000086426735, 1.475000023841858))
+pilierA ancienne base 1.2 terrain 0.25055175781250083 1.1149611183449075 base nouvelle 0.21 512 graines invariant, aucune extension XZ
+pilierB ancienne base 1.2 terrain 1.1617041015625023 1.25 base nouvelle 1.121 512 graines invariant, aucune extension XZ
+fragmentEst ancienne base 1.25 terrain 1.25 1.25 base nouvelle 1.21 512 graines invariant, aucune extension XZ
+seuilOuest ancienne base 1.22 terrain 0.2966550925925925 1.2121355975115717 base nouvelle 0.256 512 graines invariant, aucune extension XZ
+fragmentNord ancienne base 1.195 terrain 0.7721970847800931 1.2277378110532393 base nouvelle 0.732 512 graines invariant, aucune extension XZ
+pilastreNord ancienne base 1.185 terrain 0.8835170717592588 1.237735821759259 base nouvelle 0.843 512 graines invariant, aucune extension XZ
+Jardin exact zone constructible, terrain 1.25 pour 512 graines, dessin 4–28mm au-dessus; aucun socle.
+TOTAL 1800 tris; max noyé 1472 tris; max drainé 1652 tris, 1 matière/1 JPEG, bytes 160436 SHA256 9dc64cd9cb713fea45596c7b11b0cce9fbd74478d567f870b47c644eed374f4d
