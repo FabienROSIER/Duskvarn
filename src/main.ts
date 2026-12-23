@@ -34,7 +34,7 @@ import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResource
 
 import {chalkSite,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
 import {constructionGround} from './world.ts';
-import {forgeSites,forgeView,forgeAction,useForge,forgeWarmth,ferrureStock,ferrureWallIds,forgeLearned,ferrureSupports,canPlaceFerrure,placeFerrure,manageClochesSession} from './fours.ts';
+import {foursAssetBarrier,forgeSites,forgeView,forgeAction,useForge,forgeWarmth,ferrureStock,ferrureWallIds,forgeLearned,ferrureSupports,canPlaceFerrure,placeFerrure,manageClochesSession} from './fours.ts';
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const canvas=$<HTMLCanvasElement>('scene');
 const combatImpact=makeCombatImpact($('combat-impact'),canvas);
@@ -265,7 +265,8 @@ function productionBlocked(onlyFailure=false){
   const valid=(status:string|undefined)=>onlyFailure?status!=='indisponible':status==='blender';
   return started&&productionAssetBarrier(s,{jardin:valid(canvas.dataset.potager),scierie:valid(canvas.dataset.scierie)},!!session.excursion);
 }
-function constructionBlocked(){return boisBlocked()||ateliersBlocked()||productionBlocked();}
+function forgeModelBlocked(){return started&&foursAssetBarrier(session,canvas.dataset.foursModele==='blender');}
+function constructionBlocked(){return boisBlocked()||ateliersBlocked()||productionBlocked()||forgeModelBlocked();}
 function buildModelStatus(kind:Build){
   const d=canvas.dataset;
   if(kind==='porte')return d.constructionBois;
@@ -292,8 +293,8 @@ function guardLisiere(){
   if(blocked&&warning.textContent!==msg)warning.textContent=msg;
   const constructionBarrier=constructionBlocked(),constructionWarning=$('construction-model-warning');
   constructionWarning.hidden=!constructionBarrier;
-  const failed=boisBlocked()&&(canvas.dataset.constructionBois==='indisponible'||canvas.dataset.mur==='indisponible')||ateliersBlocked(true)||productionBlocked(true);
-  if(constructionBarrier)constructionWarning.textContent=failed
+  const failed=boisBlocked()&&(canvas.dataset.constructionBois==='indisponible'||canvas.dataset.mur==='indisponible')||ateliersBlocked(true)||productionBlocked(true)||(forgeModelBlocked()&&canvas.dataset.foursModele==='indisponible');
+  if(constructionBarrier)constructionWarning.textContent=forgeModelBlocked()?(failed?'Fours : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Fours : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):failed
     ?'Construction : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.'
     :'Construction : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.';
   $('retry-construction').hidden=!failed;
@@ -389,7 +390,7 @@ $('retry-lisiere').onclick=()=>scene.retryModels();
 $('retry-construction').onclick=()=>scene.retryModels();
 function modelStatus(){
   const excursion=nomsExcursion(session);
-  if(excursion){$('models-status').textContent=excursion.modeles;$('retry-models').hidden=true;return;}
+  if(excursion){const status=canvas.dataset.foursModele;$('models-status').textContent=excursion.modeles+(session.seen?' — Fours · '+(status==='blender'?'Blender':status==='indisponible'?'indisponible (à recharger)':'chargement'):'');$('retry-models').hidden=status!=='indisponible';return;}
   const {rivage,hero,axe,bench,casier,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview,voileRefuge,citeOuvrage,lisiere,lisiereVisible,aulnaieOuvrages,gouletGestes,constructionBois,murIITemporaire}=canvas.dataset;
   const hasBench=mode==='etabli'||s.buildings.some(b=>b.kind==='etabli');
   const hasCrate=mode==='casier'||s.buildings.some(b=>b.kind==='casier');
@@ -446,7 +447,7 @@ const finaleFix=$<HTMLButtonElement>('finale-fix');
 const forgeDialog=$<HTMLDialogElement>('forge-dialog'),forgeCancel=$<HTMLButtonElement>('forge-cancel'),forgeConfirm=$<HTMLButtonElement>('forge-confirm');
 function closeForge(){forgeDialog.close();lockControls();hud();$('gather').focus({preventScroll:true});}
 forgeCancel.onclick=closeForge;forgeDialog.addEventListener('cancel',e=>{e.preventDefault();closeForge();});
-forgeConfirm.onclick=()=>{const result=useForge(session,'shelter');closeForge();outcome(result);};
+forgeConfirm.onclick=()=>{if(forgeModelBlocked()){closeForge();return;}const result=useForge(session,'shelter');closeForge();outcome(result);};
 function openCiteConfirmation(){
   const appui=s.chantierCite?.confirmation;
   if(!appui)return;
@@ -701,7 +702,7 @@ function hud(){
     const actionButton=$<HTMLButtonElement>('gather');
     actionButton.querySelector('span')!.textContent=label;actionButton.setAttribute('aria-label',label);
     actionButton.removeAttribute('aria-describedby');actionButton.removeAttribute('data-resource-target');
-    actionButton.disabled=trip.atSea&&!trip.action;
+    actionButton.disabled=trip.atSea&&!trip.action||forgeModelBlocked();
     actionButton.classList.toggle('primary',(trip.action||learn||!!work?.ready)&&!blocked());
     const localBar=clochesBarHint(session,matchMedia('(pointer:coarse)').matches,trip);
     bearing(hint,localBar?.text??(work?work.hint:learn?'Calcaire friable · étudie sa trace':'Au sec à terre · le canot reste au quai'),

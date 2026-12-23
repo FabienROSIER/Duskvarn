@@ -1541,6 +1541,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let hero:Awaited<ReturnType<typeof makeBlenderHero>>|undefined;
   canvas.dataset.hero='secours';
   function retryModels(){
+    void clochesRender?.fours?.retry();
     void loadDecor();
     if(canvas.dataset.lisiere==='indisponible')preloadLisiere(true);
     if(canvas.dataset.constructionBois==='indisponible')preloadConstruction(true);

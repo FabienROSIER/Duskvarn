@@ -39,8 +39,8 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Les
       }
       throw Error('poste inaccessible au toucher '+JSON.stringify(next));
     }
+    await expect(scene).toHaveAttribute('data-fours-modele','blender',{timeout:14000});await page.clock.runFor(160);
     await expect(act).toHaveAccessibleName('Ramasser');await expect(act).toHaveClass(/primary/);await expect(page.locator('#pack-bois')).toHaveText('0');
-    await expect(scene).toHaveAttribute('data-fours-modele','blender',{timeout:14000});
     await page.screenshot({path:info.outputPath('01-latte.png')});
     await tap('#gather');await expect(page.locator('#pack-bois')).toHaveText('1');await expect(page.locator('#inventory')).toContainText('Bois 1');let s=await checked();expect(s.world.bag.bois).toBe(1);expect(s.ferrage?.latteTaken).toBe(true);
     await walk(route.sites.tas);expect(forgeAction(await checked())?.ready).toBe(true);await page.clock.runFor(200);await expect(act).toHaveAccessibleName('Préparer');await expect(act).toHaveClass(/primary/);await tap('#gather');
@@ -106,4 +106,25 @@ for(const mirror of [false,true])test('deux compétences divergentes protégées
     await second.getByRole('button',{name:'Reprendre'}).tap();await page.locator('#pause').tap();await expect(page.locator('#return-title')).toBeVisible();await page.locator('#return-title').tap();
     expect(await page.evaluate(key=>[localStorage.getItem(key),localStorage.getItem(key+'-backup'),localStorage.getItem('duskvarn-v1-3')],key)).toEqual([raw,backup,other]);
   }finally{await context.close();}
+});
+
+test('ancien carnet au four : transport suspendu, garde avant chauffe, retry distinct et consommation unique',async({page})=>{
+  test.setTimeout(50000);const q=fixtureEtapesFours(42),raw=q.four;
+  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
+  const now=new Date('2026-12-22T08:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
+  let release!:()=>void;const hold=new Promise<void>(r=>release=r);let suspended=false;
+  await page.route('**/fours-cloches-*.glb*',async r=>{if(r.request().url().includes('retry='))return r.continue();suspended=true;await hold;try{await r.continue();}catch{}});
+  await page.goto('/');await page.locator('#continue').tap();await page.clock.runFor(250);
+  const scene=page.locator('#scene');await expect.poll(()=>suspended).toBe(true);
+  await page.clock.fastForward(12500);await page.clock.runFor(160);
+  await expect(scene).toHaveAttribute('data-fours-modele','indisponible');await expect(page.locator('#resume')).toBeDisabled();
+  await expect(page.locator('#construction-model-warning')).toContainText('Fours : modèle indisponible');
+  const pair=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
+  const before=await pair(),cold=readClochesSession(before[0]!)!;expect(cold.ferrage?.work).toBe('cold');expect(cold.world.bag.bois).toBe(1);
+  await page.keyboard.press('e');await page.clock.runFor(300);expect(await pair()).toEqual(before);
+  const retry=page.waitForRequest(r=>/fours-cloches-.*\.glb\?retry=/.test(r.url()));
+  await page.locator('#retry-construction').tap();await retry;await expect(scene).toHaveAttribute('data-fours-modele','blender',{timeout:14000});
+  await page.clock.runFor(180);release();await expect(page.locator('#resume')).toBeEnabled();expect(await pair()).toEqual(before);
+  await page.locator('#resume').tap();await page.clock.runFor(180);await expect(page.locator('#gather')).toHaveAccessibleName('Chauffer');await page.locator('#gather').tap();
+  const after=readClochesSession((await pair())[0]!)!;expect(after.ferrage?.work).toBe('prepared');expect(after.world.bag.bois).toBe(0);
 });

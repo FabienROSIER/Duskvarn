@@ -27,6 +27,10 @@ export const ferrureWallIds=(s:ClochesSession):readonly string[]=>s.ferrage?.wal
 export const forgeLearned=(s:ClochesSession)=>!!s.ferrage&&(s.ferrage.kits+s.ferrage.walls.length+Number(s.ferrage.shelterInstalled)>0);
 const foot=(s:ClochesSession)=>s.seen&&s.excursion?.nav.mode==='moored'?s.excursion.foot??null:null;
 const REACH=1.4;
+/** Before any invisible collision, work or thermal benefit; distant and sea play remain free. */
+export function foursAssetBarrier(s:ClochesSession,ready:boolean){
+  const p=foot(s);return !ready&&!!p&&Object.values(forgeSites(s.world.seed)).some(site=>dist(p,site)<=3.5);
+}
 /** Only the furnace/anvil base blocks walking. Native sweep allows a historic pose inside a new
  * solid to leave rather than trapping or relocating the player when an old carnet is resumed. */
 export function foursBlocked(seed:number,from:P,to:P):boolean{
