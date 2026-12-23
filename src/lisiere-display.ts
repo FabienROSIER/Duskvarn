@@ -14,6 +14,12 @@ export function lisiereAssetBarrier(s:State,ready:boolean,excursion:boolean){
   return !!site&&dist(s.player,site)<=5&&(s.lisiere?.rest??0)<=10.02;
 }
 
+/** Le Fend-Sel natif avertit à 3,5 m, frappe à moins de 1,23 m ; le héros
+ * peut frapper à 2,7m. Garde locale 5m, avant un pas relatif max .254m. */
+export function fendAssetBarrier(s:State,ready:boolean,excursion:boolean):boolean{
+  return !ready&&!excursion&&!atSea(s)&&s.region==='home'&&!!s.enemy&&s.enemy.hp>0&&dist(s.player,s.enemy)<=5;
+}
+
 /** Marge avant le pas natif (7,3 m/s, 0,25 s max moteur ; boucle UI 1/60s).
  * Le pied reste solide même vaincu ; le pare-vent ne doit pas être étudié invisible. */
 export function patelleAssetBarrier(s:State,ready:boolean,relicReady:boolean,excursion:boolean):'patelle'|'vestige'|null{

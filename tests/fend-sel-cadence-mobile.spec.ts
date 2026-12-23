@@ -1,3 +1,4 @@
+import {waitFendReady} from './fend-ready.ts';
 import {expect,test} from '@playwright/test';
 import {attack,dist,newWorld,restore,serialize,step,warmth} from '../src/world.ts';
 import {waitInPlace} from './stationary-clock.ts';
@@ -52,7 +53,7 @@ test('un Fend-Sel réapparu peut être repoussé au toucher',async({page:p})=>{
   const box=await p.locator(sel).boundingBox();expect(box).not.toBeNull();
   await p.touchscreen.tap(box!.x+box!.width/2,box!.y+box!.height/2);
  };
- await p.goto('/');await tap('#continue');await waitInPlace(p,80);
+ await p.goto('/');await tap('#continue');await waitInPlace(p,80);await waitFendReady(p,true);
  await tap('#attack');await expect(p.locator('#notice')).toContainText('Fend-Sel repoussé.');
  await tap('#pause');
  const stored=restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;

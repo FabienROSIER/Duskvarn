@@ -1,3 +1,4 @@
+import {waitFendReady} from './fend-ready.ts';
 import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type BrowserContext,type TestInfo} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
@@ -65,7 +66,7 @@ for(const height of [480,568])test(`320×${height} : le badge de pluie et la vra
     const s=hacheEtMateriaux();sousRoche(s,.92);
     jusqua(s,706.7);expect(s.enemySeen).toBe(false);
     const {p,shot,errors,badge}=await ouvrir(c,s,info);
-    const hint=p.locator('#hint');
+    const hint=p.locator('#hint');await waitFendReady(p,true);
     for(let i=0;i<70&&!((await hint.innerText()).includes('Fend-Sel en attaque'));i++)
       await p.clock.runFor(100);
     await expect(hint).toContainText('Fend-Sel en attaque');

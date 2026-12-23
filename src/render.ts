@@ -15,7 +15,7 @@ import {makeCiteScene} from './cite-scene.ts';
 import {createCiteAssetSlot,citeRetryUrl} from './cite-asset-slot.ts';
 import {createCarreletScene} from './carrelet-scene';
 import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action.ts';
-import {sampleFendSelPose,fendVisualMaySwap} from './fend-sel-pose.ts';
+import {sampleFendSelPose} from './fend-sel-pose.ts';
 import * as T from 'three';
 import {makeLisiereBlender,lisiereDeadline,lisiereRetryUrl} from './lisiere-blender.ts';
 import {createLisierePose,lisiereReedHeight} from './lisiere-display.ts';
@@ -528,31 +528,7 @@ function makePlayer() {
   return {model,limbs,upper,mantle,boots,arms,soles,axe};
 }
 function makeIntruder() {
-  const group=new T.Group(), body=new T.Group(), halves:T.Group[]=[], ankles:T.Group[]=[];
-  group.add(body);
-  const belly=new Clay().shape(peb,0x383c55,0,.94,-.03,.86,.48,1.14,.20,.4,0)
-    .shape(sharp,0x525d72,0,1.08,.90,.65,.31,.62,-.23,.20,0)
-    .shape(sharp,0x777e8d,0,1.05,1.23,.34,.23,.39,-.30,0,0)
-    .shape(cube,0xd5947e,-.228,1.04,1.49,.18,.08,.05,.06,.23,-.33)
-    .shape(cube,0xd5947e,.228,1.04,1.49,.18,.08,.05,.06,-.23,.33);
-  body.add(sculpt(belly));
-  const split=sculpt(new Clay().shape(sharp,0xfbd6aa,0,1.21,.04,.205,.42,1.11)
-    .shape(acorn,0xe58a70,0,1.37,.13,.099,.27,1.05),lampMat);
-  body.add(split);
-  for(const k of [-1,1]){
-    const lid=new T.Group();lid.position.set(k*.60,1.01,0);body.add(lid);halves.push(lid);
-    lid.add(sculpt(new Clay().shape(peb,0x4c5869,-k*.12,.34,-.16,.52,.52,1.08,.16,.15*k,-.20*k,.16)
-      .shape(sharp,0x778497,-k*.21,.65,-.10,.36,.32,.81,-.31,-.1*k,.19*k,.16)
-      .shape(sharp,0x9c9b9d,-k*.32,.92,-.38,.19,.11,.52,.14,-k*.18,-k*.29)
-      .shape(sharp,0x566868,k*.25,.23,-.53,.39,.39,.57,-.19,.47*k,-.24*k)));
-    const knee=new T.Group();knee.position.set(k*.45,.67,.16);group.add(knee);ankles.push(knee);
-    const leg=new Clay().beam(v3(0,.66,-.41),v3(k*.68,.57,.04),.25,0x596378)
-      .beam(v3(k*.67,.58,.04),v3(k*.79,-.56,.26),.17,0x515e71)
-      .shape(sharp,0x8e93a2,k*.69,.51,.08,.26,.27,.31,.25,-k*.25,k*.2)
-      .shape(peb,0x444f63,k*.79,-.59,.48,.21,.17,.43,.27,.26*k,-k*.18)
-      .shape(sharp,0x70798b,k*.83,-.65,.78,.18,.12,.26,.2,.11*k,.08*k);
-    knee.add(sculpt(leg));
-  }
+  const group=new T.Group();
   const marks=new Clay();
   for(let i=0;i<2;i++){
     const z=1.94+i*.40, w=.65-i*.12;
@@ -562,7 +538,7 @@ function makeIntruder() {
     }
   }
   const warning=sculpt(marks,warnMat); group.add(warning);
-  return {group,body,halves,ankles,split,warning};
+  return {group,warning};
 }
 function roof() {
   const c=new Clay();
@@ -1215,21 +1191,20 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let elapsed=0,heading=0,init=false,hasFrame=false,dead=false,anchorWasBuild=false, pitchNow=.76;
   let fendGroundSeed=0,fendClock=0,fendWorld:State|undefined;
   const fendMotion={dt:0,ground:(x:number,z:number)=>heightAt(fendGroundSeed,x,z)};
-  const fendDisplay=createHeroDisplay(beast.group,[beast.body,...beast.ankles]);
   let fend:Awaited<ReturnType<typeof import('./fend-sel-blender.ts')['makeBlenderFend']>>|undefined;
-  let fendRequested=false;
-  canvas.dataset.fendSel='secours';
-  function preloadFend(){
-    if(fendRequested)return;
-    fendRequested=true;
-    void fendDisplay.load(async()=>{
+  let fendLoading=false,fendAttempted=false,fendAttempts=0;
+  canvas.dataset.fendSel='attente';
+  function preloadFend(retry=false){
+    if(dead||fend||fendLoading||(fendAttempted&&!retry))return;
+    fendLoading=fendAttempted=true;canvas.dataset.fendSel='chargement';
+    const attempt=++fendAttempts;
+    void lisiereDeadline(async()=>{
       const {makeBlenderFend}=await import('./fend-sel-blender.ts');
-      const asset=new URL('./assets/fend-sel.glb',import.meta.url).href;
-      const decoded=await makeBlenderFend(asset);
-      if(dead){decoded.dispose();throw Error('Rendu fermé');}
-      fend=decoded;
-      return decoded.scene;
-    });
+      return makeBlenderFend(lisiereRetryUrl(new URL('./assets/fend-sel.glb',import.meta.url).href,attempt));
+    }).then(asset=>{
+      if(dead){asset.dispose();return;}
+      fend=asset;beast.group.add(asset.scene);canvas.dataset.fendSel='blender';
+    }).catch(()=>{if(!dead)canvas.dataset.fendSel='indisponible';}).finally(()=>{fendLoading=false;});
   }
   canvas.dataset.casier=canvas.dataset.bench=canvas.dataset.ateliers='attente';
   const casierAsset=createAtelierAssetSlot(async n=>(await import('./casier-blender.ts')).makeCrate(
@@ -1563,6 +1538,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(sawmillWanted)preloadSawmill(true);
     if(canvas.dataset.vestiges==='secours'||canvas.dataset.creteVestige==='indisponible')preloadVestiges(true);
     if(canvas.dataset.patelleModele==='indisponible')preloadPatelle(true);
+    if(canvas.dataset.fendSel==='indisponible')preloadFend(true);
     if(pierAttempted)preloadPier(true);
     if(citeAsset.status()==='erreur')void citeAsset.request(true);
     if(aulnaieAsset.status()==='erreur')void aulnaieAsset.request(true);
@@ -2162,33 +2138,21 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const picVisible=modern&&hero?.picVisible?'oui':'non';
     if(canvas.dataset.pic!==picMode)canvas.dataset.pic=picMode;
     if(canvas.dataset.picVisible!==picVisible)canvas.dataset.picVisible=picVisible;
-    const e=cloches?null:s.enemy;beast.group.visible=enemyShadow.visible=!!e&&e.hp>0;
-    const modernFend=fendDisplay.tick(fendVisualMaySwap(e?.phase));
-    if(modernFend&&canvas.dataset.fendSel!=='blender')canvas.dataset.fendSel='blender';
-    if(!e||e.hp<=0){fendWorld=undefined;beast.warning.visible=false;return;}
+    const e=cloches?null:s.enemy;beast.group.visible=enemyShadow.visible=!!(fend&&e&&e.hp>0);
+    if(!fend||!e||e.hp<=0){fendWorld=undefined;beast.warning.visible=false;return;}
     const pose=sampleFendSelPose(e.phase,elapsed,reduced);
     const hy=heightAt(s.seed,e.x,e.z);
     beast.group.position.set(e.x,hy+.026,e.z);beast.group.rotation.y=e.a;
-    if(modernFend&&fend){
+    {
       const duration=e.phase==='alerte'?1.05:e.phase==='charge'?.67:0;
       const age=Math.max(0,duration-e.timer);
       fendGroundSeed=s.seed;
       if(fendWorld!==s){fend.update.reset();fendWorld=s;fendClock=s.t;}
       fendMotion.dt=clamp(s.t-fendClock,0,.075);fendClock=s.t;
       fend.update(e.phase,age,reduced,fendMotion);
-    }else{
-      beast.body.position.y=pose.height;
-      beast.body.rotation.x=pose.pitch;
-      beast.split.visible=pose.seam;beast.split.scale.z=pose.seamScale;
     }
     beast.warning.visible=pose.cue;
     beast.warning.position.y=(heightAt(s.seed,e.x+Math.sin(e.a)*2.12,e.z+Math.cos(e.a)*2.12)-hy)*.80;
-    if(!modernFend)for(let i=0;i<2;i++){
-      const k=i?1:-1;
-      beast.halves[i].rotation.z=-k*pose.shellSpread;
-      beast.ankles[i].rotation.z=k*pose.claws;
-      beast.ankles[i].rotation.x=pose.steps*k;
-    }
     alignToGround(s,e.x,e.z,enemyShadow);
   }
   function drawTitle(s:State,box:DOMRectReadOnly){

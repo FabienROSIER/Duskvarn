@@ -1,3 +1,4 @@
+import {waitFendReady} from './fend-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,restore,serialize,warmth} from '../src/world.ts';
 
@@ -25,7 +26,7 @@ async function camp(page:Page,t:number){
 test('première nuit au feu : le Fend-Sel existe, le cap du treuil ne détourne plus du refuge',async({page},info)=>{
   test.setTimeout(110000);
   const {advance,press,cdp}=await camp(page,706.75);
-  await advance(3400);
+  await advance(80);await waitFendReady(page,true);await advance(3320);
   const hint=page.locator('#hint'),objective=page.locator('#objective');
   await expect(objective).toContainText('Aube dans');
   await expect(hint).toContainText('Le feu tient le Fend-Sel à distance.');
