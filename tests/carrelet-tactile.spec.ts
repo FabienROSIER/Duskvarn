@@ -28,7 +28,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}])test(
       const tap=async(selector:string)=>{const a=await center(selector);await p.touchscreen.tap(a.x,a.y);};
       const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
       const hud=p.locator('#gather'),scene=p.locator('#scene');
-      await p.goto('/');await tap('#continue');await run(500);
+      await p.goto('/');await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(500);
       await expect(scene).toHaveAttribute('data-carrelet-modele','blender');
       await expect(hud).toHaveAccessibleName('Soulever le contrepoids du carrelet');
       const j=await center('#joystick');
@@ -52,7 +52,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}])test(
       await tap('#gather');await run(170);
       await expect(scene).toHaveAttribute('data-contrepoids-phase','ground');
       expect((await read()).carrelet?.state.block.place).toBe('ground');
-      await p.reload();await tap('#continue');await run(400);
+      await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(400);
       await expect(hud).toHaveAccessibleName('Soulever le contrepoids du carrelet');
       await expect(scene).toHaveAttribute('data-contrepoids-phase','ground');
     }finally{await c.close();}
@@ -81,7 +81,7 @@ test('le poisson se braise dans le carnet au foyer sans double crédit',async({b
       const b=await el.boundingBox();expect(b,sel).not.toBeNull();await p.touchscreen.tap(b!.x+b!.width/2,b!.y+b!.height/2);
     };
     const state=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
-    await p.goto('/');await tap('#continue');await p.clock.runFor(450);
+    await p.goto('/');await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await p.clock.runFor(450);
     await tap('#craft');await tap('#workshop button:has-text("Survie")');
     const fish=p.locator('#carrelet-braise');
     await expect(fish).toHaveText('Braiser et manger');
@@ -111,7 +111,7 @@ test('le poisson se braise dans le carnet au foyer sans double crédit',async({b
     expect(sauve.player.hp).toBeLessThan(97);
     expect(sauve.carrelet?.caught).toBe(false);
     expect(sauve.bag).toEqual(s.bag);
-    await p.reload();await tap('#continue');await p.clock.runFor(430);
+    await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await p.clock.runFor(430);
     await tap('#craft');await tap('#workshop button:has-text("Survie")');
     await expect(fish).toHaveCount(0);
   }finally{await c.close();}

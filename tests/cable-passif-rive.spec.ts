@@ -43,7 +43,7 @@ async function jouer(browser:Browser,s:State){
     await p.clock.runFor(190);
   };
   const read=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
-  await tap('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
   return {c,p,errors,centre,tap,move,read};
 }
 

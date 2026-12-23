@@ -1,3 +1,4 @@
+import {waitFendReady} from './fend-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,place,serialize,type State} from '../src/world.ts';
 
@@ -41,7 +42,7 @@ async function boot(p:Page,s:State){
     };
     new MutationObserver(detect).observe(node,{attributes:true,attributeFilter:['hidden']});
   });
-  await p.locator('#continue').tap();
+  await p.locator('#continue').tap();if(s.enemy)await waitFendReady(p);
 }
 const signals=(p:Page)=>p.evaluate(()=>(window as Instrumented).feedbackSignals);
 const seen=(p:Page)=>p.evaluate(()=>(window as Instrumented).lastImpact);

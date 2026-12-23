@@ -1,3 +1,4 @@
+import {waitFendReady} from './fend-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,serialize,canPlace,restore,type State} from '../src/world.ts';
 import {installArrivalClock,pauseArrivalClock,stationWinchArrival} from './stationary-arrival.ts';
@@ -108,7 +109,7 @@ test('le Fend-Sel est combattable, les erreurs de l’écran titre sont visibles
   await page.locator('#seed').fill('-1');await page.locator('#start').tap();
   await expect(page.locator('#intro-feedback')).toBeVisible();
   await expect(page.locator('#intro-feedback')).toContainText('nombre entier');
-  await page.locator('#continue').tap();
+  await page.locator('#continue').tap();await waitFendReady(page);
   await expect(page.locator('#notice')).toContainText('carapace');
   await page.locator('#attack').tap();
   await expect(page.locator('#notice')).toContainText('repoussé');

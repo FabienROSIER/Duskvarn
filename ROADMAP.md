@@ -1,14 +1,45 @@
 # Duskvarn | Feuille de route
 
-## Point laboratoire .113 — DA normale (non publié)
+## Point candidat .118 — regroupement Blender + UI (non publié)
+
+- **Fait :** 0.1.112 publique vérifiée : main c805e516361c96a7587b58ab0660798ae326dd64, PR116 et [production #215](https://github.com/FabienROSIER/Duskvarn/actions/runs/51291250345) 491/491, 73/73 fichiers Pages SHA exacts (manifest 03ae521831e337c500e6239cfeb200db81fe3970f82951c71fad0182f0a14f68), deux smokes sur Page réelle 2/2 en 1,3 min (lame Cloches et pictogrammes), [lien public](https://fabienrosier.github.io/Duskvarn/?v=c805e516). 0.1.113 : PR117 [#216](https://github.com/FabienROSIER/Duskvarn/actions/runs/51292332675) 495/495 verte, 654 natifs, main fusionné 62bbfaff66c7ad6939853b342275c73653631b29 arbre 7b51dd7822141f73a68331221dde20fecc70a9eb identique au head 8e399612e8be7c2122872d3adafde148faac3eb1 ; [production #217](https://github.com/FabienROSIER/Duskvarn/actions/runs/51300251888) en cours au moment de ce reparent, publication non attestée. Candidat .118+UI reparenté sur main fusionné exact, produit/tests c97f081c inchangés ; 700 natifs, 49 contrôles CI et 531 scénarios, 482 identités .113 conservées +13 contrats secours renforcés +36 nouveaux nets. QA sources et cumul historique conservées ; [revue](docs/QA-REGROUPEMENT-118-UI-23DEC.md), [reparent](docs/QA-REPARENT-118-MAIN-23DEC.md).
+- **À améliorer :** recette exhaustive réelle, revue indépendante, vraie reprise des carnets sous gardes multiples, téléphone physique et performance au boot. .119 convergence distincte, aucune DA exhaustive revendiquée.
+- **Reste à faire :** PR de validation seulement, .113 réellement publique vérifiée avant fusion .118, recette production complète sans raccourci et preuve des octets Pages/smokes. Les sections .114–.117 ci-dessous sont des jalons historiques intégrés, non des publications distinctes ni des prérequis de publication intermédiaire.
+
+## Point laboratoire .117 — Fours, ferrures et quai Rivage (non publié)
+
+- **Fait :** cumul des deux familles déjà qualifiées séparément sur .116 finale. Vrais GLB et gardes locales, vrai retour marin.
+- **À améliorer :** vraie recette cumulative dont reprise Cloches quai/calcaire, ferrures/pose et stock, retour marin sans quai et garde canot/héros.
+- **Reste :** recette exhaustive du candidat groupé .118 ; .117 n'est pas publiée séparément.
+
+## Point laboratoire .116 — foyer et abri/voile (non publié)
+
+- **Stage 2 :** carrelet et bloc vrais GLB, halo natif et portage ancien protégé ; QA source 4/4, recette cumulative à faire.
+- **Fait :** cumul des sources foyer, abri et voile déjà qualifiées ensemble (25/25) sur .115, placeholders supprimés, vrai Rivage provisoire validé.
+- **À améliorer :** qualification exacte du cumul et des voisins chaleur/couverture, anciens carnets, garde hache/canot et dégradations simultanées ; autres familles distinctes.
+- **Reste :** .116 intégrée au candidat groupé .118 ; pas de publication séparée.
+
+## Point laboratoire .115 — canot et Rivage authentiques (non publié)
+
+- **Fait :** cumul canot UX et ressources/amers synchrones sur .114 corrigée ; garder modèles .112–.114 et gardes de reprise. Deux recettes source ciblées 8/8 et 18/18.
+- **À améliorer :** recette ciblée cumulative (26 cas sources + voisins des gardes et du statut Cloches, axe/héros, murs et optiques), vrai contrôle du rendu et de la disponibilité. Autres familles en lots distincts.
+- **Reste :** .115 intégrée au candidat .118 ; QA cumulative 68 identités sur même produit, recette exhaustive .118 requise. Aucune durée nouvelle ou conformité exhaustive revendiquée.
+
+## Point laboratoire .114 — secours authentiques (non publié)
+
+- **Fait :** cumul des familles Mur I/potager/scierie et Naufragé/hache avec .113 ; contrôles CPU et inventaire 500 parcours. Deux QA source indépendantes (9 et 18 parcours). [Contrat](docs/QA-CUMUL-SECOURS-114-LAB.md).
+- **À améliorer :** recette ciblée cumulative, préflight sur carnets anciens et contrôle des accès après transport indisponible ; familles de secours restantes à qualifier séparément.
+- **Reste :** QA cumulative .114 40/40, lot inclus dans .118 ; attendre .113 publique vérifiée et recette exhaustive .118. Pas de conformité Blender exhaustive ni de nouvelle durée annoncées.
+
+## Point .113 — fusionnée, publication non attestée
 
 - **Fait et vérifié CPU :** banc de Veillemer (9 instances), optiques des amers et débris/entailles Blender cumulés sur candidat .112 exact. 654 natifs, build, 495 parcours uniques dont 491 conservés, 19/19 ciblés Chromium. Budget Goulet 32 seeds inchangé max 9 980 ; baisse des triangles poissons/débris et optiques toujours deux appels cadre/verre. Source/planches archivées. [Détails](docs/QA-CUMUL-DA-NORMAL-113-LAB.md).
 - **À améliorer :** QA visuelle cumulative réelle jour/nuit/mobile, vérifier les petites silhouettes, les entailles et le retour sur un carnet. Les contrôles isolés archivés ne remplacent pas la recette de cumul. Gardes des secours legacy trompeurs séparées .114 à qualifier, aucune conformité DA exhaustive revendiquée.
-- **Reste à faire :** Reparent .113 sur .112 fusionnée exact c805e516 préparé ; revue indépendante et recette PR exhaustive sans déploiement. Attendre .112 publique vérifiée et gate .113 complet avant fusion .113, puis preuve Pages. Aucune nouvelle durée de jeu revendiquée ; les projets de longévité et ligne rouge restent séparés. Les détails et états ci-dessous concernent préparation .112 et jalons historiques.
+- **Reste à faire :** .112 publique vérifiée, .113 reparent/fusion et gate PR réussis ; production .113 en cours et preuve Pages à obtenir. Aucune nouvelle durée de jeu revendiquée ; les projets de longévité et ligne rouge restent séparés. Les détails et états ci-dessous concernent préparation .112 et jalons historiques.
 
-## État synthétique au 23/12/2026 — préparation 0.1.112
+## Historique de préparation 0.1.112 (état à ce jalon)
 
-Dernière version **publique et vérifiée** : .111 (b3269acf, [jeu](https://fabienrosier.github.io/Duskvarn/?v=b3269acf), 478/478 parcours, 49 garde-fous CI, 68/68 fichiers Pages SHA exacts, manifest `2eff15eab3e7ea373c2e7c036697aa495f558c295811b34b50fc6f5c1f7d1a21`; [production #212](https://github.com/FabienROSIER/Duskvarn/actions/runs/51275268968) et deux smokes publics sur les vrais gestes, 2/2 en 39,4 s). La .112 a passé le gate PR116 491/491 sans échec/skip/flaky après les deux attentes de statut corrigées, puis été fusionnée au main c805e516 (tree 0c18266c). Production [#215](https://github.com/FabienROSIER/Duskvarn/actions/runs/51291250345) en cours à ce jalon ; publication réelle .112 pas encore vérifiée. .110 demeure un jalon public historique (db25a0ba).
+À cette préparation, version **publique et vérifiée** : .111 (b3269acf, [jeu](https://fabienrosier.github.io/Duskvarn/?v=b3269acf), 478/478 parcours, 49 garde-fous CI, 68/68 fichiers Pages SHA exacts, manifest `2eff15eab3e7ea373c2e7c036697aa495f558c295811b34b50fc6f5c1f7d1a21`; [production #212](https://github.com/FabienROSIER/Duskvarn/actions/runs/51275268968) et deux smokes publics sur les vrais gestes, 2/2 en 39,4 s). Cette .112 reste **candidate non publiée**, reparent préparé sur cet arbre exact ; PR115 a révélé deux attentes historiques de statut Cloches à actualiser, nouvelle recette exhaustive nécessaire avant fusion. .110 demeure un jalon public historique (db25a0ba).
 
 ### Fait et vérifié
 
@@ -31,7 +62,7 @@ Dernière version **publique et vérifiée** : .111 (b3269acf, [jeu](https://fab
 | 2 · Autre rivage | Retours et explorations historiques Goulet/Cité/Cloches publiés ; rendre destinations et navigation naturellement lisibles, sans itinéraire imposé. |
 | 3 · Le vent travaille | Câble natif public et coûts contrôlés ; Moulin des relais séparé, tester retour et intégration sûre des anciens carnets avant publication. |
 | 4 · Archipel qui répond | Laboratoires Dent/Massif et arcs facultatifs distincts ; améliorer découverte, motivations et vrai retour. Ligne rouge finale avec effet réel, partie libre ensuite, encore à concevoir/qualifier ; pas .112. |
-| 5 · Version présentable | .112 fusionnée après gate 491/491 ; vérification réelle Pages en attente. .113 reparentée sur main .112 exact ; PR de qualification parallèle possible, sans déploiement. Fusion .113 uniquement après .112 réellement publique vérifiée et gate .113 complet ; preuve Pages ensuite. Appareils physiques, performance et DA exhaustive restent ouverts. |
+| 5 · Version présentable | Reparent .112 exact préparé → revue indépendante et recette GitHub exhaustive 491 ou inventaire actualisé (PR de qualification parallèle possible, sans déploiement) → base .111 désormais publique vérifiée et exacte avant fusion .112 → vérification réelle Pages. Appareils physiques, performance et DA exhaustive restent ouverts. |
 
 Détails, mesures et traces historiques conservés ci-dessous ; les anciennes dates de statut décrivent leur jalon, et ne remplacent pas cette synthèse d'état.
 

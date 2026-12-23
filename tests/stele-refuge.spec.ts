@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {holdNativeTouch} from './native-touch-hold.ts';
 import assert from 'node:assert/strict';
 import {test,expect} from '@playwright/test';
@@ -38,7 +39,7 @@ for(const [seed,side] of [[42,1],[233,-1],[317,1]] as const){
         await holdNativeTouch(()=>p.clock.runFor(ms));await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
         await p.clock.runFor(160);
       };
-      await p.goto('/');await p.locator('#continue').tap();await p.clock.runFor(215);
+      await p.goto('/');await p.locator('#continue').tap();await p.clock.runFor(215);await waitRefugeReady(p,true);
       await expect(p.locator('#objective')).toContainText('camp abrité');
       await move(0,1,740);
       await p.screenshot({path:info.outputPath('01-bouche.png')});

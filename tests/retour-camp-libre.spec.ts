@@ -35,7 +35,7 @@ async function open(c:BrowserContext,source=ready()){
     await p.clock.runFor(240);
   };
   const read=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},SAVE))!;
-  await tap('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
   return {p,tap,move,read,errors};
 }
 
@@ -77,7 +77,7 @@ test('même camp après la première traversée : le cap revient en sortant et s
     expect(saved.bag).toEqual(initial.bag);
     expect(saved.buildings).toEqual(initial.buildings);
     expect(warmth(saved)).toEqual({covered:true,fire:true});
-    await p.reload();await tap('#continue');
+    await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
     await quiet();await p.screenshot({path:info.outputPath('03-reprise-au-potager.png')});
     expect(errors).toEqual([]);
   }finally{await c.close();}

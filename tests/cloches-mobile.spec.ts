@@ -12,7 +12,7 @@ test('les Cloches : montée puis retour par l’autre versant au toucher',async(
  await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
  await page.goto('/');
  const tap=async(sel:string)=>{const a=(await page.locator(sel).boundingBox())!;expect(a).not.toBeNull();await page.touchscreen.tap(a.x+a.width/2,a.y+a.height/2);};
- await tap('#continue');await page.clock.runFor(250);
+ await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');await page.clock.runFor(250);
  const input=await context.newCDPSession(page);
  const joy=(await page.locator('#joystick').boundingBox())!,cx=joy.x+joy.width/2,cz=joy.y+joy.height/2,r=Math.min(joy.width,joy.height)*.34;
  async function reach(x:number,z:number){

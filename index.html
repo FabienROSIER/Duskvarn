@@ -19,6 +19,8 @@
     <symbol id="plan-scierie" viewBox="0 0 24 24"><path d="M2 21V15H22V21M3 15V6H7M21 15V6H17M7 15A7 7 0 1 1 17 15M10 10A2 2 0 1 0 14 10A2 2 0 1 0 10 10M12 3V5M5 10H7M17 10H19"/></symbol>
     <symbol id="plan-caillebotis" viewBox="0 0 24 24"><path d="M2 9 15 3 22 11 9 17ZM2 9V12L9 20 22 14V11M5 8 12 16M8 6 15 14M12 4 19 12M6 13 19 7"/></symbol>
     <symbol id="plan-mur2" viewBox="0 0 24 24"><use href="#plan-mur"/><path d="M2 20 22 8M2 8 22 20"/></symbol>
+    <symbol id="plan-jardin2" viewBox="0 0 24 24"><path d="M2 15H22V21H2ZM9 15V8Q9 1 2 2Q2 9 9 9M9 12Q10 4 15 6Q15 12 9 12M4 18H20M18 3V11M21 3V11"/></symbol>
+    <symbol id="plan-scierie2" viewBox="0 0 24 24"><path d="M2 21V15H22V21M3 15V6H6M16 15V12M5 15A6 6 0 1 1 15 15M8 10A2 2 0 1 0 12 10A2 2 0 1 0 8 10M10 4V5M5 10H6M14 10H15M19 3V11M22 3V11"/></symbol>
     <symbol id="plan-etabli2" viewBox="0 0 24 24"><use href="#plan-etabli"/><path d="M3 16H21M6 20H18M13 1V4M15 1V4"/></symbol>
     <symbol id="i-interact" viewBox="0 0 24 24"><path d="M3 14.5h3l3.5 2h3.8l4.4-3a1.8 1.8 0 0 1 2.4 2.6l-5.3 4H8l-3.1-2H3M12.5 3l1.2 3.2L17 7.5l-3.3 1.3-1.2 3.2-1.2-3.2L8 7.5l3.3-1.3z"/></symbol>
     <symbol id="i-strike" viewBox="0 0 24 24"><path d="m6 19 9-11m-2.7-3L16 2l5 4-2 5-4-2.5zM4 20.5l1-2 2 1z"/></symbol>
@@ -78,6 +80,9 @@
         <span title="Fibre"><svg><use href="#stat-reed"/></svg><small>Fibre</small><b id="pack-fibre"></b></span>
         <span title="Baies"><svg><use href="#stat-berry"/></svg><small>Baies</small><b id="pack-baies"></b></span>
       </div>
+      <p id="axe-model-warning" role="status" aria-live="polite" hidden></p>
+      <p id="carrelet-model-local" role="status" aria-live="polite" hidden></p>
+      <p id="quay-model-local" role="status" aria-live="polite" hidden></p>
       <span id="sheltered" title="À couvert" aria-hidden="true" hidden><svg><use href="#act-tent"/></svg><small>À couvert</small></span>
     </section>
     <div id="combat-impact" class="combat-impact" aria-hidden="true" hidden></div>
@@ -109,6 +114,7 @@
   <div class="messages">
     <p id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="hint"></p>
+    <p id="canot-loading-notice" class="glass" role="status" aria-live="polite" hidden>Canot : chargement du modèle Blender. Navigation suspendue.</p>
     <p id="combat-cover" role="status" aria-live="polite" aria-atomic="true"></p>
     <button id="watch" type="button" aria-keyshortcuts="T" aria-pressed="false" hidden>Veiller près du feu</button>
     <button id="quay-sail" class="quay-secondary" type="button" hidden>Choisir la voile</button>
@@ -302,6 +308,7 @@
             <label for="seed">Graine</label><input id="seed" type="number" inputmode="numeric" min="0" max="4294967295" step="1" value="42">
             <button type="button" id="preview-island" aria-pressed="false">Voir l’île</button>
           </div>
+          <p id="hero-entry-status" class="modal-feedback" role="status" hidden></p><button id="hero-entry-retry" type="button" hidden>Réessayer le Naufragé</button>
           <p id="intro-feedback"  class="modal-feedback" role="status" hidden></p>
           <span id="release-version" class="release-version">· <!-- DUSKVARN_VERSION --></span>
         </div>
@@ -357,8 +364,11 @@
   </section>
   <section id="pause-panel" class="veil" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
     <div class="paper pause-sheet"><div class="pause-heading"><div><h2 id="pause-title">En pause</h2></div><button id="resume" class="primary" type="button">Reprendre</button></div>
+      <p id="carrelet-model-warning" role="status" hidden></p>
       <p id="construction-model-warning" class="modal-feedback" data-tone="warn" role="status" hidden></p>
       <button id="retry-construction" type="button" hidden>Réessayer les modèles de construction</button>
+      <p id="canot-model-warning" class="modal-feedback" data-tone="warn" role="status" hidden></p>
+      <button id="retry-canot" type="button" hidden>Réessayer le modèle du canot</button>
       <p id="lisiere-model-warning" class="modal-feedback" data-tone="warn" role="status" hidden></p>
       <button id="retry-lisiere" type="button" hidden>Réessayer le modèle 3D</button>
       <p id="save-conflict" class="modal-feedback" data-tone="warn" role="status" hidden>Ce carnet a changé dans un autre onglet. Pour garder cette partie, exporte-la ou choisis un carnet libre. Pour reprendre la copie enregistrée, recharge la page.</p>

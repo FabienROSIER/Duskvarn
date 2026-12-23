@@ -1,12 +1,69 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## Candidat groupé .118 + UI — reparent de qualification, non publié
+
+### Fait
+- [x] 0.1.112 publique vérifiée : main c805e516361c96a7587b58ab0660798ae326dd64, PR116 et [production #215](https://github.com/FabienROSIER/Duskvarn/actions/runs/51291250345) 491/491, 73/73 fichiers Pages SHA exacts (manifest 03ae521831e337c500e6239cfeb200db81fe3970f82951c71fad0182f0a14f68), deux smokes sur Page réelle 2/2 en 1,3 min (lame Cloches et pictogrammes), [lien public](https://fabienrosier.github.io/Duskvarn/?v=c805e516).
+- [x] 0.1.113 : PR117 [#216](https://github.com/FabienROSIER/Duskvarn/actions/runs/51292332675) 495/495 verte, 654 natifs, main fusionné 62bbfaff66c7ad6939853b342275c73653631b29 arbre 7b51dd7822141f73a68331221dde20fecc70a9eb identique au head 8e399612e8be7c2122872d3adafde148faac3eb1 ; [production #217](https://github.com/FabienROSIER/Duskvarn/actions/runs/51300251888) en cours au moment de ce reparent, publication non attestée.
+- [x] .114 : 40/40 ciblés (héros/hache, Mur I, potager/scierie et voisins), preuves restaurées ; .115 : 68 identités ciblées sur le même produit, correction récif test-only ; .116 : pilote exact 46/46, .117 : 39/39, .118 : 49/49, complément UI : 13/13, aucune de ces recettes n'est exhaustive seule.
+- [x] Reparent .118+UI sur main .113 fusionné exact, produit/tests de c97f préservés. 700/700 natifs, 49 contrôles CI, 531 identités/175 fichiers, 482 historiques exacts +13 contrats remplacés un-à-un +36 nouveaux nets, [revue](docs/QA-REGROUPEMENT-118-UI-23DEC.md) et [preuve](docs/QA-REPARENT-118-MAIN-23DEC.md). Pas de publication distincte .114–.117.
+
+### À améliorer
+- [ ] Qualification exhaustive, contrôle de garde sur carnets complexes et disponibilité simultanée modèles, contrôle appareil physique et qualité nocturne/portrait/paysage.
+- [ ] Convergence .119 indépendante : autres familles de secours/objets et preuves. Ne pas mélanger au candidat .118 déjà scellé.
+
+### Reste à faire / portes de publication
+- [ ] Attester .113 réellement publique et vérifiée Pages + smoke ; aucune fusion .118 avant cette preuve.
+- [ ] PR .118 unique : 531/531 et 700/49, zéro fail/skip/flaky/retry, revue indépendante et arbre exact. Aucun raccourci de promotion.
+- [ ] Après autorisation et preuve gate : fusion exacte, production intégrale, contrôle SHA des fichiers réellement en ligne et smoke public ; alors seulement présenter le lien .118.
+- [ ] Anciennes étapes .114–.117 restent des jalons de laboratoire inclus dans .118, pas des versions publiées ni des portes successives de publication.
+
+Les sections qui suivent conservent les tâches historiques et preuves ; la synthèse récente prévaut.
+Dernière base publique vérifiée : .112, main c805e516. .113 fusionnée, production en cours à ce reparent. Les jalons publics .110, .111 et antérieurs restent valides historiquement.
+
+## Jalon historique .114–.118 (préparation avant décision de regroupement)
+
+## .118 danger/refuge — laboratoire
+
+- [x] Source corrigée 25/25, fusion CPU uniquement.
+- [ ] Chromium cumul exact : 25 source et voisins héros/hache, quai, chaleur, toit, carrelet, réel retour marin, Cloches.
+- [ ] .117 publique vérifiée, reparent .118, revue exhaustive avant promotion et preuve Pages.
+
+## .117 Fours, ferrures et quai Rivage — laboratoire
+
+- [x] Cumul de sources Fours/ferrures et quai Rivage qualifiées séparément (4/4 et 4/4).
+- [ ] Chromium exact : 8 cas source et voisins Cloches/Atlas, choix gratuit, canot, Mur I, thermique et UI.
+- [ ] Autres familles de secours non qualifiées séparément.
+- [ ] .116 publique vérifiée, reparent .117, revue/recette intégrale, publication et preuve Pages.
+
+## .116 foyer et abri — laboratoire
+
+- [x] Stage 2 carrelet et contrepoids (source QA 4/4), aucune géométrie finale de secours ; qualification cumulative à faire.
+- [x] Cumul de foyer/toit/voile réellement qualifiés isolément (25/25) sur .115.
+- [ ] Chromium cumul exact : les 25 source et voisins garde Canot, héros/hache, Mur I, thermique/choix, ressources/optique.
+- [ ] Autres familles de secours : lots distincts non qualifiés.
+- [ ] .115 publique vérifiée, reparent .116, revue intégrale, publication et preuve Pages.
+
+## .115 Canot et Rivage — laboratoire
+
+- [x] Cumul de sources canot et ressources-amers déjà qualifiées séparément sur .114 corrigée.
+- [ ] Chromium cumul exact : 26 cas sources + voisins (Cloches, préflight héros/hache, Mur I, optiques et entailles).
+- [ ] Autres familles strictes en lots distincts, pas de réintroduction de proxy.
+- [ ] .114 publique vérifiée, reparent .115 en release, revue, validation intégrale et Pages.
+
+## .114 secours authentiques — laboratoire
+
+- [x] Cumul de cinq familles déjà qualifiées séparément sur .113 ; quatre scénarios historiques renforcés et neuf nouveaux/renommés, 500 identités au total.
+- [ ] Chromium ciblé sur le cumul exact, contrôle du préflight et voisins DA/UI.
+- [ ] Autres familles de secours : lots distincts ; aucune fausse représentation finale.
+- [ ] .113 publique vérifiée, reparent .114, revue et recette intégrale ; aucun lien de publication avant preuves Pages.
+
 ## .113 DA normale — laboratoire
 
 - [x] Cumul poissons corrigés, optique amers et débris Blender sur .112 exacte (non publiée au départ), mêmes gestes/carnets/relief. Planches avant Blender, preuves QA isolées, 654 natifs, 495 parcours recensés, 491 historiques conservés. [Contrat](docs/QA-CUMUL-DA-NORMAL-113-LAB.md).
 - [x] 19/19 scénarios Chromium ciblés cumulés : quatre nouveaux poisson/optique, deux rive retard/absence, onze voisins DA .112 et deux UI. Un worker, zéro retry.
 - [ ] Revue indépendante CPU/DA avant qualification complète.
-- [x] Reparent exact .113 sur main .112 fusionnée c805e516 ; revue indépendante et PR de qualification en parallèle de la production .112 possibles sans déploiement.
-- [ ] Après .112 réellement vérifiée publique et gate .113 intégral : fusion et vérification Pages ; ne pas fusionner depuis laboratoire. Gardes des secours finaux restant en branche .114 séparée, ne pas annoncer une DA exhaustive.
+- [ ] Après .112 réellement vérifiée publique : reparent exact .113, recette intégrale, publication et vérification Pages ; ne pas fusionner depuis laboratoire. Gardes des secours finaux restant en branche .114 séparée, ne pas annoncer une DA exhaustive.
 
 ## État d'exécution de la future .112 — 23/12/2026
 
@@ -24,13 +81,13 @@
 - [x] .111 : recette PR114 478/478 verte et main fusionnée b3269acf (tree fb024a12 identique au candidat).
 - [x] .111 : publication réelle vérifiée, [production #212](https://github.com/FabienROSIER/Duskvarn/actions/runs/51275268968) succès, 68/68 fichiers Pages SHA CI exacts (manifest `2eff15eab3e7ea373c2e7c036697aa495f558c295811b34b50fc6f5c1f7d1a21`), smokes 2/2 en 39,4 s. [Version publique .111](https://fabienrosier.github.io/Duskvarn/?v=b3269acf).
 - [x] Reparent .112 sur main .111 fusionnée, tree qualifié exact fb024a12 : comparaison source/arbres, corrections historiques conservées.
-- [x] Revue indépendante et recette GitHub intégrale .112 PR116 : 491/491, zéro échec/skip/flaky après correction des attentes historiques de statut Cloches de PR115.
-- [x] .112 fusionnée c805e516, tree 0c18266c identique au candidat corrigé a5786dad après revue et gate complet. Production [#215](https://github.com/FabienROSIER/Duskvarn/actions/runs/51291250345) en cours à ce contrôle.
+- [ ] Revue indépendante puis recette GitHub intégrale .112 (491 + nouveaux scénarios éventuels), garde-fous CI, zéro échec/skip/flaky. PR115 a détecté deux attentes historiques incorrectes du statut enrichi Cloches (shards 1/3 verts) ; recette intégrale corrigée à relancer, aucun déploiement depuis une PR.
+- [ ] Ne fusionner .112 qu’après revue et recette intégrale corrigée ; .111 désormais publique vérifiée, conserver le contrôle de base exacte. Pas de fusion depuis ce lot préparatoire.
 - [ ] Après autorisation et critères satisfaits uniquement : publication et preuve des fichiers réellement en ligne + smoke public, alors transmettre lien jouable et geste concret.
 
 Les tâches historiques ci-dessous conservent leurs décisions et références ; cet état récent prévaut sur les jalons anciens.
 
-Base Pages historique vérifiée : .110 (db25a0ba, run #51176798862, 614 moteur, 471 parcours, 49 garde-fous, 64/64 fichiers exacts et 2/2 smoke publics). Les preuves historiques .106 (`7e1c24de`, 576 moteur/442 Chromium/58 fichiers Pages) et .105 (`c65e1060`) restent ci-dessous. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
+Dernière base Pages vérifiée : .110 (db25a0ba, run #51176798862, 614 moteur, 471 parcours, 49 garde-fous, 64/64 fichiers exacts et 2/2 smoke publics). Les preuves historiques .106 (`7e1c24de`, 576 moteur/442 Chromium/58 fichiers Pages) et .105 (`c65e1060`) restent ci-dessous. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
 ## Publication et reprise cloud
 - [x] Sauvegarder la reconstruction UX .108 et les sept fichiers QA exacts dans les branches autorisées, après tests ciblés.

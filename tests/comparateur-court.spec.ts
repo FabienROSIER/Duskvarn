@@ -36,7 +36,7 @@ async function boot(browser:Browser,s:State,viewport=compact){
     await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await p.clock.runFor(190);
   };
-  await tap('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
   return {c,p,tap,read:async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,SAVE))!};
 }
 async function layout(p:Page){
@@ -105,7 +105,7 @@ test('au même quai le comparateur attend la première aube réelle et la voile 
   const {c,p,tap,read}=await boot(browser,s,{width:320,height:480});
   try{
     await expect(p.locator('#voyage-bar')).toBeHidden();await expect(p.locator('#voyage-expand')).toBeHidden();
-    await expect(p.locator('#gather')).toHaveAccessibleName('Choisir quoi faire de la voile');
+    await expect(p.locator('#gather')).toHaveAccessibleName('Choisir quoi faire de la voile');await expect(p.locator('#gather')).toBeEnabled();
     const choice=p.getByRole('dialog',{name:'Le toit ou le treuil'});
     await tap('#gather');await expect(choice).toBeVisible();
     // En 480 px, faire défiler la fiche avant de toucher son dernier bouton.

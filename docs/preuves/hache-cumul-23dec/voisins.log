@@ -1,0 +1,28 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 15 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/cap-hache.spec.ts:7:1 › le cap passe du bois à la pierre sans désactiver la récolte de bois (25.8s)
+  ✓   2 tests/cap-hache.spec.ts:36:1 › la fibre requise garde son action, puis la pierre reprend le cap (5.2s)
+  ✓   3 tests/cap-hache.spec.ts:52:1 › ni repère trompeur à portée concurrente, ni priorité sur une interaction avec la stèle (4.5s)
+  ✓   4 tests/cape-doublee.spec.ts:6:61 › Cape doublée : chargée (23.0s)
+  ✓   5 tests/cape-doublee.spec.ts:6:61 › Cape doublée : refusée (10.7s)
+  ✓   6 tests/cape-doublee.spec.ts:6:61 › Cape doublée : tardive (16.8s)
+  ✓   7 tests/cape-doublee.spec.ts:98:1 › cape de nuit : assise et premiers coups d’aviron en vrai canot (12.1s)
+  ✓   8 tests/carnets-accueil.spec.ts:25:1 › trois carnets pleins, suppression ciblée puis nouvelle partie (4.6s)
+  ✓   9 tests/carnets-accueil.spec.ts:53:1 › reprise du troisième carnet et rechargement du décor après une coupure (11.0s)
+  ✓  10 tests/heros-browser.spec.ts:5:1 › le héros Blender apparaît en jeu et le vrai manche conserve une marche fluide (15.0s)
+  ✓  11 tests/heros-browser.spec.ts:30:1 › sans modèle du Naufragé, aucune partie ne démarre et le retry authentique rétablit le départ (2.0s)
+  ✓  12 tests/heros-browser.spec.ts:49:1 › ancien carnet préservé pendant transport du Naufragé suspendu, retour tardif ignoré (2.9s)
+  ✓  13 tests/heros-browser.spec.ts:64:1 › de nuit en mouvement réduit, le héros reste visible et peut reprendre avec sa hache (4.3s)
+  ✓  14 tests/heros-browser.spec.ts:77:1 › le héros Blender embarque et reste visible pendant une vraie traversée tactile (10.7s)
+  ✓  15 tests/heros-browser.spec.ts:106:1 › une partie reprise au large charge directement le héros Blender sans attendre le quai (3.7s)
+
+  15 passed (2.6m)

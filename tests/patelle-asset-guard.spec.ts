@@ -1,0 +1,22 @@
+import {expect,test} from '@playwright/test';
+import {newWorld,serialize,worldPatelleSite} from '../src/world.ts';
+const key='duskvarn-v1-1';
+test.use({viewport:{width:320,height:480},hasTouch:true,isMobile:true});
+for(const target of ['patelle','vestige'] as const)test(`Crête : ${target} absent, pause avant geste puis reprise Blender`,async({page})=>{
+ test.setTimeout(80000);
+ const s=newWorld(233),site=worldPatelleSite(s);Object.assign(s,{t:1040,dawn:true,axe:true,shoalVisited:true,region:'shoal',nav:{mode:'moored',version:1,dock:'shoal'}});
+ Object.assign(s.player,target==='patelle'?{x:site.origin.x+3,z:site.origin.z}:site.relic);
+ await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+ const url=target==='patelle'?/\/patelle-de-veille-[^?]+\.glb/:/\/vestiges-rivage-[^?]+\.glb/;
+ const retries:string[]=[];await page.route(url,async route=>{if(!new URL(route.request().url()).searchParams.has('retry'))await route.abort();else{retries.push(route.request().url());await route.continue();}});
+ await page.goto('/');await page.locator('#continue').tap();
+ const status=target==='patelle'?'data-patelle-modele':'data-crete-vestige';
+ await expect(page.locator('#scene')).toHaveAttribute(status,'indisponible',{timeout:20000});
+ await expect(page.locator('#pause-panel')).toBeVisible();await expect(page.locator('#resume')).toBeDisabled();
+ await expect(page.locator('#lisiere-model-warning')).toContainText(target==='patelle'?'Patelle':'Pare-vent');
+ const bytes=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
+ const before=await bytes();await page.waitForTimeout(500);expect(await bytes()).toEqual(before);
+ await page.locator('#retry-lisiere').tap();await expect(page.locator('#scene')).toHaveAttribute(status,'blender',{timeout:20000});
+ await expect(page.locator('#resume')).toBeEnabled();expect(await bytes()).toEqual(before);expect(retries).toHaveLength(1);expect(new URL(retries[0]).searchParams.get('retry')).toBe('2');
+ await page.locator('#resume').tap();await expect(page.locator('#pause-panel')).toBeHidden();
+});
