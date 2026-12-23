@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test} from '@playwright/test';
 import {newWorld,restore,serialize,choose,place,warmth,dist,type P,type State} from '../src/world.ts';
 const key='duskvarn-v1-1',asset='**/voile-refuge-*.glb';
@@ -21,7 +22,7 @@ for(const [seed,t] of [[42,558],[77,647]] as const) test('du quai à la voile du
   const run=(n:number)=>page.clock.runFor(n);
   const read=async()=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
   const checkpoint=async()=>{
-    await press('#pause');const w=await read();await press('#resume');return w;
+    await press('#pause');const w=await read();if(await scene.getAttribute('data-refuge-transport')==='chargement')await waitRefugeReady(page,true);await press('#resume');return w;
   };
   const scene=page.locator('#scene');
   async function walk(w:State,p:P,tolerance:number):Promise<State>{
@@ -81,7 +82,7 @@ for(const [seed,t] of [[42,558],[77,647]] as const) test('du quai à la voile du
     await expect(scene).toHaveAttribute('data-toit-proche','opaque');
     await press('#cancel-build');await run(125);
     await expect(scene).toHaveAttribute('data-toit-proche','voilee');
-    await press('#pause');await page.reload();await expect(page.locator('#continue')).toBeEnabled();await press('#continue');await run(270);
+    await press('#pause');await page.reload();await expect(page.locator('#continue')).toBeEnabled();await press('#continue');await run(270);await waitRefugeReady(page,true);
     for(let i=0;i<14&&await scene.getAttribute('data-voile-refuge')!=='blender';i++){
       await page.waitForTimeout(100);await run(60);
     }
@@ -98,7 +99,7 @@ test('la voile refuse son GLB sans perdre le foyer ni confondre l’abri constru
   expect(place(s,'feu',{x:s.shelter.x,z:s.shelter.z+2.1},0).ok).toBe(true);
   await page.route(asset,r=>r.abort());
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
-  await page.goto('/');await page.locator('#continue').tap();
+  await page.goto('/');await page.locator('#continue').tap();await waitRefugeReady(page);
   const scene=page.locator('#scene');
   await expect(scene).toHaveAttribute('data-rivage','blender');
   await expect(scene).toHaveAttribute('data-toit-rendus','1|1');

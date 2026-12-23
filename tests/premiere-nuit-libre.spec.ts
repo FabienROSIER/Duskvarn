@@ -1,3 +1,5 @@
+import {waitRefugeReady} from './refuge-ready.ts';
+import {waitFendReady} from './fend-ready.ts';
 import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type BrowserContext,type TestInfo} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
@@ -10,7 +12,7 @@ async function ouvrir(c:BrowserContext,s:State,info:TestInfo){
   const now=new Date('2026-12-20T08:00:00Z');
   await p.clock.install({time:now});await p.clock.pauseAt(new Date(now.getTime()+1000));
   await p.addInitScript(raw=>{if(!localStorage.getItem('duskvarn-v1-1'))localStorage.setItem('duskvarn-v1-1',raw);},serialize(s));
-  await p.goto('/');await p.locator('#continue').tap();await p.clock.runFor(280);
+  await p.goto('/');await p.locator('#continue').tap();await p.clock.runFor(280);if(s.region==='home'&&dist(s.player,s.shelter)<38)await waitRefugeReady(p,true);
   const move=async(x:number,z:number,ms:number)=>{
     const b=(await p.locator('#joystick').boundingBox())!,cx=b.x+b.width/2,cz=b.y+b.height/2;
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz,id:1}]});
@@ -65,7 +67,7 @@ for(const height of [480,568])test(`320×${height} : le badge de pluie et la vra
     const s=hacheEtMateriaux();sousRoche(s,.92);
     jusqua(s,706.7);expect(s.enemySeen).toBe(false);
     const {p,shot,errors,badge}=await ouvrir(c,s,info);
-    const hint=p.locator('#hint');
+    const hint=p.locator('#hint');await waitFendReady(p,true);
     for(let i=0;i<70&&!((await hint.innerText()).includes('Fend-Sel en attaque'));i++)
       await p.clock.runFor(100);
     await expect(hint).toContainText('Fend-Sel en attaque');

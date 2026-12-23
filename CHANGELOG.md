@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.118 · Faune, vestiges, treuil et refuge rocheux authentiques (laboratoire non publié)
+
+- Faune et ruines : garde locale avant danger, collision et lecture. Stèle et trio treuil/voile/caisse synchrones vrais Blender, jamais de proxy. Refuge naturel : transport normal transitoire, pause volontaire/délai conservés.
+- Source corrigée 25/25 ciblés sur GitHub ; gardes et QA cumulative .117 à préserver. [Contrat](docs/QA-CUMUL-DANGER-REFUGE-118-LAB.md).
+
 ## 0.1.117 · Fours, ferrures et quai Rivage authentiques (laboratoire non publié)
 
 - Fours et ferrures : vrais GLB, aucune structure de secours ni sabots artificiels ; garde locale avant dépense, collision, travail ou bénéfice thermique, réessai volontaire. Labels Fours seulement après découverte.

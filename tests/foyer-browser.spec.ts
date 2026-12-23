@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,restore,serialize,place,warmth,type State} from '../src/world.ts';
 const key='duskvarn-v1-1',asset='**/foyer-*.glb';
@@ -8,7 +9,7 @@ function shore(time=604){
 }
 async function resume(p:Page,s:State){
   await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
-  await p.goto('/');await p.locator('#continue').click();
+  await p.goto('/');await p.locator('#continue').click();await waitRefugeReady(p);
 }
 const read=async(p:Page)=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
 const heat=async(p:Page)=>Number((await p.locator('#vitals').textContent())?.match(/Chaleur ([0-9]+)/)?.[1]);
@@ -51,7 +52,7 @@ test('le vrai foyer à ciel ouvert s’éteint sous la pluie puis le toit le ral
   expect(serialize(await read(page))).toBe(serialize(paused));
   await page.locator('#resume').click();
   await page.screenshot({path:info.outputPath('02-foyer-sous-toit-retry-pc.png')});
-  await page.reload();await page.locator('#continue').click();
+  await page.reload();await page.locator('#continue').click();await waitRefugeReady(page);
   await expect(canvas).toHaveAttribute('data-foyer','blender',{timeout:14000});
   await expect(canvas).toHaveAttribute('data-foyer-flamme','allumee');
   expect((await read(page)).buildings).toEqual(paused.buildings);

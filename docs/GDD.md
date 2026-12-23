@@ -1,5 +1,9 @@
 # Duskvarn | Cadrage de lancement (18 déc. 2026)
 
+## Tranche .118 : menace et obstacles authentiques (laboratoire)
+
+Le monde natif demeure inchangé. La Patelle, le Fend-Sel et les vestiges n’ont plus de proxy, et les gardes précèdent le danger ou la lecture. La stèle et le trio du treuil réemploient leurs octets Blender synchrones ; le refuge n’autorise aucune interaction invisible et conserve son état de reprise. [Contrat](QA-CUMUL-DANGER-REFUGE-118-LAB.md).
+
 ## Tranche .117 : fours, ferrures et quai Rivage (laboratoire)
 
 Le four et les ferrures deviennent disponibles uniquement au vrai GLB ; l'absence de maillage ne crée ni volume final factice ni fabrication/pose payée invisiblement. La garde de proximité protège aussi la couverture et la chaleur des fours. Le vrai quai du Rivage est distinct de la navigation native : pas de bois fictif à terre ni gestes de départ/choix/caisse avant disponibilité, mais la sortie sûre du marin vers la vraie cale reste possible à son rayon natif. Aucun nom de destination révélé en avance ni nouvelle voie. [Contrat](QA-CUMUL-FOURS-QUAI-117-LAB.md).

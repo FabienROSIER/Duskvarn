@@ -1,5 +1,10 @@
 # Duskvarn | Feuille de route
 
+## Point laboratoire .118 — Faune, vestiges, treuil et refuge (non publié)
+
+- **Fait :** cumul des six familles qualifiées séparément, gardes .117 conservées.
+- **Reste :** recette du nouvel arbre et voisins, .117 publique vérifiée, reparent avant promotion ; corde/câble et autres objets non intégrés.
+
 ## Point laboratoire .117 — Fours, ferrures et quai Rivage (non publié)
 
 - **Fait :** cumul des deux familles déjà qualifiées séparément sur .116 finale. Vrais GLB et gardes locales, vrai retour marin.

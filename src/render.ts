@@ -1,3 +1,5 @@
+import {makeWinchRivage} from './treuil-rivage-baked.ts';
+import {makeStele} from './stele-baked.ts';
 import {createPoissonSlot,makePoissonBlender,makeBancVeillemer} from './poissons-blender.ts';
 import {createOptiqueSlot,makeOptiqueAmers} from './optique-amers.ts';
 import {makeDebris,type DebrisParts} from './debris-blender.ts';
@@ -22,7 +24,7 @@ import {makeCiteScene} from './cite-scene.ts';
 import {createCiteAssetSlot,citeRetryUrl} from './cite-asset-slot.ts';
 import {createCarreletScene} from './carrelet-scene';
 import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action.ts';
-import {sampleFendSelPose,fendVisualMaySwap} from './fend-sel-pose.ts';
+import {sampleFendSelPose} from './fend-sel-pose.ts';
 import * as T from 'three';
 import {makeLisiereBlender,lisiereDeadline,lisiereRetryUrl} from './lisiere-blender.ts';
 import {createLisierePose,lisiereReedHeight} from './lisiere-display.ts';
@@ -386,31 +388,7 @@ function makeWalkingPose(){
 }
 function makePlayer(){return {model:new T.Group()};}
 function makeIntruder() {
-  const group=new T.Group(), body=new T.Group(), halves:T.Group[]=[], ankles:T.Group[]=[];
-  group.add(body);
-  const belly=new Clay().shape(peb,0x383c55,0,.94,-.03,.86,.48,1.14,.20,.4,0)
-    .shape(sharp,0x525d72,0,1.08,.90,.65,.31,.62,-.23,.20,0)
-    .shape(sharp,0x777e8d,0,1.05,1.23,.34,.23,.39,-.30,0,0)
-    .shape(cube,0xd5947e,-.228,1.04,1.49,.18,.08,.05,.06,.23,-.33)
-    .shape(cube,0xd5947e,.228,1.04,1.49,.18,.08,.05,.06,-.23,.33);
-  body.add(sculpt(belly));
-  const split=sculpt(new Clay().shape(sharp,0xfbd6aa,0,1.21,.04,.205,.42,1.11)
-    .shape(acorn,0xe58a70,0,1.37,.13,.099,.27,1.05),lampMat);
-  body.add(split);
-  for(const k of [-1,1]){
-    const lid=new T.Group();lid.position.set(k*.60,1.01,0);body.add(lid);halves.push(lid);
-    lid.add(sculpt(new Clay().shape(peb,0x4c5869,-k*.12,.34,-.16,.52,.52,1.08,.16,.15*k,-.20*k,.16)
-      .shape(sharp,0x778497,-k*.21,.65,-.10,.36,.32,.81,-.31,-.1*k,.19*k,.16)
-      .shape(sharp,0x9c9b9d,-k*.32,.92,-.38,.19,.11,.52,.14,-k*.18,-k*.29)
-      .shape(sharp,0x566868,k*.25,.23,-.53,.39,.39,.57,-.19,.47*k,-.24*k)));
-    const knee=new T.Group();knee.position.set(k*.45,.67,.16);group.add(knee);ankles.push(knee);
-    const leg=new Clay().beam(v3(0,.66,-.41),v3(k*.68,.57,.04),.25,0x596378)
-      .beam(v3(k*.67,.58,.04),v3(k*.79,-.56,.26),.17,0x515e71)
-      .shape(sharp,0x8e93a2,k*.69,.51,.08,.26,.27,.31,.25,-k*.25,k*.2)
-      .shape(peb,0x444f63,k*.79,-.59,.48,.21,.17,.43,.27,.26*k,-k*.18)
-      .shape(sharp,0x70798b,k*.83,-.65,.78,.18,.12,.26,.2,.11*k,.08*k);
-    knee.add(sculpt(leg));
-  }
+  const group=new T.Group();
   const marks=new Clay();
   for(let i=0;i<2;i++){
     const z=1.94+i*.40, w=.65-i*.12;
@@ -420,7 +398,7 @@ function makeIntruder() {
     }
   }
   const warning=sculpt(marks,warnMat); group.add(warning);
-  return {group,body,halves,ankles,split,warning};
+  return {group,warning};
 }
 function flameMesh() {
   return new Clay().shape(sharp,0xef7537,-.14,.56,.015,.27,.56,.235,.13,.15,.25)
@@ -431,36 +409,7 @@ function flameMesh() {
 }
 
 function landmarkModels(){
-  const ledge=new Clay(),stele=new Clay();
-  ledge.shape(peb,0x737d76,-.49,2.36,-.66,2.38,.565,1.72,-.09,.21,.03,.17)
-       .shape(sharp,0xb7b095,-.81,2.65,-.65,2.12,.36,1.37,.13,.3,-.06,.15);
-  stele.shape(peb,0x898c7e,0,.24,0,.74,.32,.78,.26,.42,.18)
-       .shape(cube,0xbfb799,-.03,.89,-.17,.95,1.41,.28,.18,.17,-.125)
-       .shape(sharp,0xcac2a3,.21,1.50,-.17,.43,.29,.21,.2,-.26,-.59);
-  for(let i=0;i<4;i++)stele.shape(cube,0x767566,-.11+.025*i,1.15-i*.14,.065-(1.15-i*.14)*.168,.39-(i%3)*.066,.034,.027,.19,.15,-.15);
-
-  const timber=new Clay();
-  for(const x of [-1.18,1.18]) {
-    timber.beam(v3(x,-.25,.48),v3(x,2.89,.48),.17,0x79543d,cube);
-    timber.beam(v3(x,-.12,-.71),v3(x,2.84,.48),.12,0xa27855,cube);
-    timber.beam(v3(x,-.18,1.55),v3(x,2.80,.48),.12,0x935e42,cube);
-    timber.shape(sharp,0xb19a71,x,2.86,.48,.293,.156,.23,.27,.12,-.12);
-  }
-  timber.beam(v3(-1.26,2.79,.48),v3(1.26,2.79,.48),.14,0x9f7756);
-  timber.beam(v3(0,2.68,.54),v3(0,1.64,.64),.034,0xc8aa72,cube);
-  timber.shape(post,0xbc9b68,0,1.63,.65,.38,.35,.37,0,.1,PI/2);
-  timber.shape(post,0x876349,0,1.64,.65,.49,.115,.49,0,.1,PI/2);
-  timber.beam(v3(.65,1.60,.65),v3(.65,1.26,.41),.047,0xad8a65,cube);
-  const sail=new Clay();
-  sail.beam(v3(-1.16,0,0),v3(1.17,0,0),.044,0x6f5845);
-  const a=v3(-1.1,-.04,.04),b=v3(1.1,-.04,.04),c=v3(-.75,-1.30,.25),d=v3(.81,-1.43,.22),mid=v3(.09,-.62,.45);
-  sail.tri(a,c,mid,0xd7b978).tri(a,mid,b,0xe7d2a4).tri(b,mid,d,0xcb9e66).tri(c,d,mid,0xc58859)
-      .tri(a,mid,c,0xc2a376).tri(a,b,mid,0xcdb484).tri(b,d,mid,0xbb9664).tri(c,mid,d,0xa66c4e);
-  const cargo=new Clay().shape(cube,0xae804e,0,.26,0,.76,.53,.78,.024,.10,.01)
-    .shape(cube,0xcdab70,0,.57,0,.81,.12,.82,.08,.10,.027)
-    .shape(cube,0xe2c585,-.24,.343,.005,.105,.65,.84,.04,.10,.022)
-    .shape(cube,0xe2c585,.24,.338,.005,.105,.65,.84,.04,.10,.022);
-  return {ledge:ledge.geometry(),stele:stele.geometry(),winch:timber.geometry(),sail:sail.geometry(),cargo:cargo.geometry()};
+  return {stele:makeStele(),...makeWinchRivage()};
 }
 
 function sceneryParts(){
@@ -473,29 +422,15 @@ function sceneryParts(){
 
 function sites(s: State,dock:ReturnType<typeof landmarkModels>,reef:T.BufferGeometry,parts:ReturnType<typeof sceneryParts>|undefined,debris:DebrisParts) {
   const seed=s.seed, home=s.shelter, ruin=s.ruins, rack=s.rack;
-  const out=new T.Group(), stone=new Clay();
+  const out=new T.Group();
   const at=(p:Point, x=0, z=0) => heightAt(seed,p.x+x,p.z+z);
-  // The shallow apron can be stood on; tall faces are behind the actual sheltered spot.
-  for(const [x,z,r,h,angle] of [[-2.25,-1.7,1.48,1.52,.62],[.47,-2.36,1.72,1.75,-.16],[2.28,-2.13,1.03,1.34,.34],[-2.9,-1.48,1.13,.77,-.44]]){
-    const [X,Z]=[home.x+x,home.z+z],Y=at(home,x,z);
-    stone.shape(parts?.cliff??peb,0x697778,X,Y+h*.39-.12,Z,r,h,r*.91,-.24,angle,.24,.20)
-      .shape(debris.Pebble,0x909a8c,X-.11,Y+h-.13,Z-.13,r*.83,h*.45,r*.69,.28,angle+.14,.12,.17)
-      .shape(debris.Flake,0xa5ad87,X-.16,Y+h*1.22-.08,Z-.12,r*.68,.21,r*.56,.35,angle,-.22,.19);
-  }
-  const homeRoof=mesh(dock.ledge);
-  homeRoof.position.set(home.x,at(home),home.z);
-  out.add(homeRoof);
-  for(let i=0;i<8;i++){
-    const a=PI*.02+i*.37,x=Math.cos(a)*2.34,z=Math.sin(a)*1.80;
-    stone.shape(debris.Pebble,0xb1a582,home.x+x,at(home,x,z)+.02,home.z+z,.25,.13,.26,.4,a,.24);
-  }
+  // Le refuge est le vrai GLB rocheux, jamais les volumes de secours Clay.
+  const homeRoof=mesh(new T.BufferGeometry()),homeStone=mesh(new T.BufferGeometry());
+  homeRoof.position.set(home.x,at(home),home.z);homeStone.position.copy(homeRoof.position);
+  out.add(homeRoof,homeStone);
   const stamps=vestigePlacements(seed,ruin,at,hash);
-  const ruined=new Clay();
-  for(const p of stamps){
-    const legacy=p.kind==='SplitRock'?(debris.Pebble):p.kind==='Cap'||p.kind==='Chip'?(debris.Flake):(parts?.ashlar??cube);
-    ruined.shape(legacy,p.tint,...p.pos,...p.scale,...p.rotation,p.fleck);
-  }
-  const ruinStones=sculpt(ruined);
+  // À distance, pas de faux volumes. Les 42 matrices s'appliquent seulement au vrai GLB.
+  const ruinStones=mesh(new T.BufferGeometry());
   const stele=mesh(dock.stele);
   stele.position.set(ruin.x,at(ruin),ruin.z);
   out.add(stele,ruinStones);
@@ -509,8 +444,7 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,reef:T.BufferGeom
     skerry.shape(debris.Flake,0xa3a694,x-.12,h*.68+.21,z-.14,aspect*.64,.21,aspect*.67,.15,.4,-.23,.16);
     skerry.shape(debris.Pebble,0xcfcebb,x-.44,.035,z+.21,aspect*.84,.074,aspect*.62,0,sway,.01,.16);
   }
-  const homeStone=sculpt(stone);
-  out.add(homeStone,sculpt(skerry));
+  out.add(sculpt(skerry));
 
   const quay=new T.Group(),quayL=quayLayout(rack,(x,z)=>heightAt(seed,x,z));
   quay.position.set(...quayL.origin);quay.rotation.y=quayL.yaw;
@@ -1005,6 +939,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const covers=[new T.BufferGeometry(),new T.BufferGeometry()] as const, fencing=new T.BufferGeometry(), base=new T.BufferGeometry(), flame=flameMesh();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
+  canvas.dataset.stele="blender";
   const shoalModels={basalt:rivageBakedGeometry('basalt'),bent:rivageBakedGeometry('bent'),basket:basketGeometry()};
   const ground={grass:rivageBakedGeometry('grass'),shingle:rivageBakedGeometry('shingle')};
   const shared=new Set([...Object.values(debrisParts),bed,mill,blade,crops,flax,berries,stack,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
@@ -1035,21 +970,20 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let elapsed=0,heading=0,init=false,hasFrame=false,dead=false,anchorWasBuild=false, pitchNow=.76;
   let fendGroundSeed=0,fendClock=0,fendWorld:State|undefined;
   const fendMotion={dt:0,ground:(x:number,z:number)=>heightAt(fendGroundSeed,x,z)};
-  const fendDisplay=createHeroDisplay(beast.group,[beast.body,...beast.ankles]);
   let fend:Awaited<ReturnType<typeof import('./fend-sel-blender.ts')['makeBlenderFend']>>|undefined;
-  let fendRequested=false;
-  canvas.dataset.fendSel='secours';
-  function preloadFend(){
-    if(fendRequested)return;
-    fendRequested=true;
-    void fendDisplay.load(async()=>{
+  let fendLoading=false,fendAttempted=false,fendAttempts=0;
+  canvas.dataset.fendSel='attente';
+  function preloadFend(retry=false){
+    if(dead||fend||fendLoading||(fendAttempted&&!retry))return;
+    fendLoading=fendAttempted=true;canvas.dataset.fendSel='chargement';
+    const attempt=++fendAttempts;
+    void lisiereDeadline(async()=>{
       const {makeBlenderFend}=await import('./fend-sel-blender.ts');
-      const asset=new URL('./assets/fend-sel.glb',import.meta.url).href;
-      const decoded=await makeBlenderFend(asset);
-      if(dead){decoded.dispose();throw Error('Rendu fermé');}
-      fend=decoded;
-      return decoded.scene;
-    });
+      return makeBlenderFend(lisiereRetryUrl(new URL('./assets/fend-sel.glb',import.meta.url).href,attempt));
+    }).then(asset=>{
+      if(dead){asset.dispose();return;}
+      fend=asset;beast.group.add(asset.scene);canvas.dataset.fendSel='blender';
+    }).catch(()=>{if(!dead)canvas.dataset.fendSel='indisponible';}).finally(()=>{fendLoading=false;});
   }
   canvas.dataset.casier=canvas.dataset.bench=canvas.dataset.ateliers='attente';
   const casierAsset=createAtelierAssetSlot(async n=>(await import('./casier-blender.ts')).makeCrate(
@@ -1112,43 +1046,46 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       .finally(()=>{sawmillLoading=false;});
   }
   let vestigesAsset:Awaited<ReturnType<typeof makeVestiges>>|undefined;
-  let vestigesLoading=false,vestigesAttempted=false;
-  canvas.dataset.vestiges='aucun';
+  let vestigesLoading=false,vestigesAttempted=false,vestigesAttempts=0;
+  canvas.dataset.creteVestige="attente";
+  canvas.dataset.vestiges='aucun';canvas.dataset.vestigesTransport='attente';
   function preloadVestiges(retry=false){
     if(vestigesAsset||vestigesLoading||dead||(vestigesAttempted&&!retry))return;
-    vestigesAttempted=vestigesLoading=true;
+    vestigesAttempted=vestigesLoading=true;canvas.dataset.creteVestige="chargement";canvas.dataset.vestigesTransport="chargement";
+    const attempt=++vestigesAttempts;
     void import('./vestiges-blender.ts').then(async({makeVestiges})=>{
-      const asset=await makeVestiges(new URL('./assets/vestiges-rivage.glb',import.meta.url).href);
+      const asset=await lisiereDeadline(()=>makeVestiges(lisiereRetryUrl(new URL('./assets/vestiges-rivage.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
-      vestigesAsset=asset;
-    }).catch(()=>{/* Les pierres existantes et la stèle restent jouables. */})
+      vestigesAsset=asset;canvas.dataset.vestigesTransport="blender";
+    }).catch(()=>{if(!dead)canvas.dataset.creteVestige=canvas.dataset.vestigesTransport="indisponible";})
       .finally(()=>{vestigesLoading=false;});
   }
   function syncVestiges(s:State){
     const near=s.region==='home'&&!atSea(s)&&dist(s.player,s.ruins)<20;
     if(near)preloadVestiges();
     const model=vestigesAsset?.model;
-    if(near&&model&&landmarks&&landmarks.ruinStones.material!==model.material){
+    if(model&&landmarks&&landmarks.ruinStones.material!==model.material){
       const shape=mergeVestiges(model,landmarks.stamps);
       landmarks.ruinStones.geometry.dispose();
       landmarks.ruinStones.geometry=shape;
       landmarks.ruinStones.material=model.material;
     }
-    const mode=near?(model?'blender':'secours'):'aucun';
+    const mode=near?(model&&landmarks?.ruinStones.material===model.material?'blender':vestigesAttempted&&!vestigesLoading?'indisponible':'chargement'):'aucun';
     if(canvas.dataset.vestiges!==mode)canvas.dataset.vestiges=mode;
   }
   let refugeModel:Awaited<ReturnType<typeof makeRockRefuge>>|undefined;
-  let refugeAttempted=false,refugeLoading=false;
-  canvas.dataset.refugeRoche='secours';
+  let refugeAttempted=false,refugeLoading=false,refugeFailed=false,refugeAttempts=0;
+  canvas.dataset.refugeRoche='attente';canvas.dataset.refugeTransport='attente';
   function preloadRefuge(retry=false){
     if(dead||refugeModel||refugeLoading||(refugeAttempted&&!retry))return;
-    refugeAttempted=refugeLoading=true;
+    refugeAttempted=refugeLoading=true;refugeFailed=false;canvas.dataset.refugeRoche=canvas.dataset.refugeTransport='chargement';
+    const attempt=++refugeAttempts;
     void import('./refuge-blender.ts').then(async({makeRockRefuge})=>{
-      const asset=await makeRockRefuge(new URL('./assets/refuge-roche.glb',import.meta.url).href);
+      const asset=await constructionDeadline(()=>makeRockRefuge(constructionRetryUrl(new URL('./assets/refuge-roche.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
-      refugeModel=asset;
+      refugeModel=asset;canvas.dataset.refugeTransport='blender';
       shared.add(asset.model.body.geometry);shared.add(asset.model.roof.geometry);
-    }).catch(()=>{/* Le refuge d'origine reste visible ; sa protection est indépendante du modèle. */})
+    }).catch(()=>{if(!dead){refugeFailed=true;canvas.dataset.refugeRoche=canvas.dataset.refugeTransport='indisponible';}})
       .finally(()=>{refugeLoading=false;});
   }
   let hearthModel:Awaited<ReturnType<typeof makeHearth>>|undefined;
@@ -1214,17 +1151,18 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       .finally(()=>{recoveredLoading=false;});
   }
   let winchModel:Awaited<ReturnType<typeof makeWinch>>|undefined;
-  let winchAttempted=false,winchLoading=false;
-  canvas.dataset.treuilRivage='secours';
+  let winchAttempted=false,winchLoading=false,winchAttempts=0;
+  canvas.dataset.treuilRivage='rivage';canvas.dataset.treuilTransport='attente';
   function preloadWinch(retry=false){
     if(dead||winchModel||winchLoading||(winchAttempted&&!retry))return;
-    winchAttempted=winchLoading=true;
+    winchAttempted=winchLoading=true;canvas.dataset.treuilTransport='chargement';
+    const attempt=++winchAttempts;
     void import('./treuil-rivage-blender.ts').then(async({makeWinch})=>{
-      const asset=await makeWinch(new URL('./assets/treuil-rivage.glb',import.meta.url).href);
+      const asset=await constructionDeadline(()=>makeWinch(constructionRetryUrl(new URL('./assets/treuil-rivage.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
-      winchModel=asset;
+      winchModel=asset;canvas.dataset.treuilTransport='blender';
       for(const part of Object.values(asset.parts))shared.add(part.geometry);
-    }).catch(()=>{/* Le treuil, la toile et la caisse Rivage restent affichés. */})
+    }).catch(()=>{if(!dead)canvas.dataset.treuilTransport='indisponible';})
       .finally(()=>{winchLoading=false;});
   }
   let wallModel:Awaited<ReturnType<typeof makeWall>>|undefined;
@@ -1348,7 +1286,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const {reef,lantern:lanternGeometry,fork,diamond,...networkParts}=parts;
   for(const geometry of [reef,lanternGeometry,fork,diamond])shared.add(geometry);
   let loadedParts:typeof parts|undefined,refreshSites=false;
-  const models={...networkParts,...dock,basket:shoalModels.basket,
+  // Le résiduel réseau garde ses 18 nœuds historiques. La stèle, le trio et la corniche
+  // legacy sont délibérément absents des cibles : aucune reconnexion, aucun remplacement.
+  const models={...networkParts,basket:shoalModels.basket,
     frame:covers[0],canvas:covers[1],wall:fencing,hearth:base,flame};
   let loadingRivage=false;
   async function loadDecor(){
@@ -1411,7 +1351,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     for(const slot of [casierAsset,benchAsset,ateliersAsset])if(slot.status()==='indisponible')void slot.request(true);
     if(gardenWanted)preloadGarden(true);
     if(sawmillWanted)preloadSawmill(true);
-    if(canvas.dataset.vestiges==='secours')preloadVestiges(true);
+    if(canvas.dataset.vestiges==='indisponible'||canvas.dataset.creteVestige==='indisponible')preloadVestiges(true);
+    if(canvas.dataset.patelleModele==='indisponible')preloadPatelle(true);
+    if(canvas.dataset.fendSel==='indisponible')preloadFend(true);
     if(pierAttempted)preloadPier(true);
     if(quaiClochesAsset.status()==='erreur'&&clochesRender)void quaiClochesAsset.request(true);
     if(citeAsset.status()==='erreur')void citeAsset.request(true);if(halleAsset.status()==='erreur')void halleAsset.request(true);
@@ -1541,11 +1483,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       landmarks.homeStone.geometry=body.geometry;
       landmarks.homeStone.material=body.material;
       landmarks.homeStone.position.copy(landmarks.homeRoof.position);
-      landmarks.homeRoof.geometry=roof.geometry;
+      landmarks.homeRoof.geometry.dispose();landmarks.homeRoof.geometry=roof.geometry;
       landmarks.homeRoof.material=roof.material;
     }
-    landmarks.homeRoof.visible=naturalLedgeVisible(distance);
-    const refuge=refugeModel?'blender':'secours',ledge=landmarks.homeRoof.visible?'visible':'masque';
+    landmarks.homeRoof.visible=!!refugeModel&&naturalLedgeVisible(distance);
+    const refuge=refugeModel?'blender':refugeFailed?'indisponible':refugeLoading?'chargement':'attente',ledge=!refugeModel?'aucun':landmarks.homeRoof.visible?'visible':'masque';
     if(canvas.dataset.refugeRoche!==refuge)canvas.dataset.refugeRoche=refuge;
     if(canvas.dataset.refugeSurplomb!==ledge)canvas.dataset.refugeSurplomb=ledge;
     if(s.region==='home'&&dist(s.player,s.rack)<38&&!winchAttempted)preloadWinch();
@@ -1556,7 +1498,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       landmarks.sail.geometry=parts.Sail.geometry;landmarks.sail.material=parts.Sail.material;
       landmarks.cargo.geometry=parts.Cargo.geometry;landmarks.cargo.material=parts.Cargo.material;
     }
-    const treuil=parts?'blender':'secours';
+    const treuil=parts?'blender':'rivage';
     if(canvas.dataset.treuilRivage!==treuil)canvas.dataset.treuilRivage=treuil;
     landmarks.cloth.visible=s.choice!=='toit';
     const taut=s.choice==='treuil'&&s.cargo==='enRoute';
@@ -1851,9 +1793,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     chips.instanceMatrix.needsUpdate=true;
   }
   const walking=makeWalkingPose();
-  let patelleRoot:T.Group|undefined,patelleTilt:T.Group|undefined,patelleFallback:T.Mesh|undefined;
+  let patelleRoot:T.Group|undefined,patelleTilt:T.Group|undefined;
   let patelle:Awaited<ReturnType<typeof makePatelleBlender>>|undefined;
-  let patelleRequested=false;
+  let patelleLoading=false,patelleAttempted=false,patelleAttempts=0;
+  canvas.dataset.patelleModele="attente";
   const creteRockMat=new T.MeshStandardMaterial({color:0x9a9682,roughness:.92});
   let relicMesh:T.Mesh|undefined,relicPlanted=false;
   let lisiere:Awaited<ReturnType<typeof makeLisiereBlender>>|undefined;
@@ -1889,17 +1832,27 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     lisiere.scene.rotation.y=Math.atan2(s.player.x-site.x,s.player.z-site.z);
     return site;
   }
+  function preloadPatelle(retry=false){
+    if(dead||patelle||patelleLoading||(patelleAttempted&&!retry))return;
+    patelleAttempted=patelleLoading=true;canvas.dataset.patelleModele='chargement';
+    const attempt=++patelleAttempts;
+    void lisiereDeadline(()=>makePatelleBlender(lisiereRetryUrl(new URL('./assets/patelle-de-veille.glb',import.meta.url).href,attempt))).then(asset=>{
+      if(dead){asset.dispose();return;}
+      patelle=asset;patelleTilt!.add(asset.scene);
+      canvas.dataset.patelleModele='blender';
+    }).catch(()=>{if(!dead)canvas.dataset.patelleModele='indisponible';}).finally(()=>{patelleLoading=false;});
+  }
   function syncPatelle(s:State){
     const active=s.region==='shoal'&&s.shoalVisited&&!atSea(s);
     if(patelleRoot)patelleRoot.visible=active;
-    if(relicMesh)relicMesh.visible=active;
+    if(relicMesh)relicMesh.visible=active&&relicPlanted;
     if(!active)return;
     const site=worldPatelleSite(s), phase=s.patelle?.phase??'calme';
+    preloadVestiges();
     if(dist(s.player,site.relic)<15){
-      preloadVestiges();
       if(!relicMesh){
-        relicMesh=new T.Mesh(new T.IcosahedronGeometry(.47,0),creteRockMat);
-        relicMesh.scale.set(1.7,.7,.52);
+        relicMesh=new T.Mesh(new T.BufferGeometry(),creteRockMat);
+        relicMesh.visible=false;
         stage.add(relicMesh);
       }
       const model=vestigesAsset?.model;
@@ -1911,16 +1864,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         ]);
         relicMesh.geometry.dispose();relicMesh.geometry=shape;
         relicMesh.material=model.material;relicMesh.scale.setScalar(1);
-        relicPlanted=true;
+        relicPlanted=true;relicMesh.visible=true;canvas.dataset.creteVestige="blender";
       }
       relicMesh.position.set(site.relic.x,worldHeight(s.seed,site.relic.x,site.relic.z)+(relicPlanted?0:.18),site.relic.z);
     }else if(relicMesh)relicMesh.visible=false;
     if(!patelleRoot){
       patelleRoot=new T.Group();patelleTilt=new T.Group();patelleRoot.add(patelleTilt);
-      patelleFallback=new T.Mesh(new T.IcosahedronGeometry(.94,1),new T.MeshStandardMaterial({color:0x54495e,roughness:.86}));
-      patelleFallback.position.y=.36;patelleFallback.scale.set(1,.62,1.21);
-      patelleTilt.add(patelleFallback);stage.add(patelleRoot);
-      canvas.dataset.patelleModele='secours';
+      stage.add(patelleRoot);
     }
     const {x,z}=site.origin,y=worldHeight(s.seed,x,z);
     patelleRoot.position.set(x,y+.015,z);
@@ -1931,21 +1881,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       return T.MathUtils.clamp((worldHeight(s.seed,x+dx,z+dz)-worldHeight(s.seed,x-dx,z-dz))/.9,-.15,.15);
     };
     patelleTilt!.rotation.set(-Math.atan(slope(heading)),0,Math.atan(slope(heading+Math.PI/2)));
-    if(!patelleRequested){
-      patelleRequested=true;
-      makePatelleBlender(new URL('./assets/patelle-de-veille.glb',import.meta.url).href).then(asset=>{
-        if(dead){asset.dispose();return;}
-        patelle=asset;patelleTilt!.add(asset.scene);
-        patelleFallback!.visible=false;
-        canvas.dataset.patelleModele='blender';
-      }).catch(()=>{});
-    }
+    preloadPatelle();
     const remaining=s.patelle&&'remaining' in s.patelle?s.patelle.remaining:0;
     patelle?.pose(phase,remaining,reduced);
-    if(!patelle){
-      patelleFallback!.rotation.x=phase==='redressement'?-.35:0;
-      patelleFallback!.position.y=phase==='redressement'?.52:phase==='vaincue'?.17:.36;
-    }
     canvas.dataset.patellePhase=phase;
   }
   function syncCarrelet(s:State, player:Point&{a:number}, dt:number){
@@ -1993,33 +1931,21 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const picVisible=modern&&hero?.picVisible?'oui':'non';
     if(canvas.dataset.pic!==picMode)canvas.dataset.pic=picMode;
     if(canvas.dataset.picVisible!==picVisible)canvas.dataset.picVisible=picVisible;
-    const e=cloches?null:s.enemy;beast.group.visible=enemyShadow.visible=!!e&&e.hp>0;
-    const modernFend=fendDisplay.tick(fendVisualMaySwap(e?.phase));
-    if(modernFend&&canvas.dataset.fendSel!=='blender')canvas.dataset.fendSel='blender';
-    if(!e||e.hp<=0){fendWorld=undefined;beast.warning.visible=false;return;}
+    const e=cloches?null:s.enemy;beast.group.visible=enemyShadow.visible=!!(fend&&e&&e.hp>0);
+    if(!fend||!e||e.hp<=0){fendWorld=undefined;beast.warning.visible=false;return;}
     const pose=sampleFendSelPose(e.phase,elapsed,reduced);
     const hy=heightAt(s.seed,e.x,e.z);
     beast.group.position.set(e.x,hy+.026,e.z);beast.group.rotation.y=e.a;
-    if(modernFend&&fend){
+    {
       const duration=e.phase==='alerte'?1.05:e.phase==='charge'?.67:0;
       const age=Math.max(0,duration-e.timer);
       fendGroundSeed=s.seed;
       if(fendWorld!==s){fend.update.reset();fendWorld=s;fendClock=s.t;}
       fendMotion.dt=clamp(s.t-fendClock,0,.075);fendClock=s.t;
       fend.update(e.phase,age,reduced,fendMotion);
-    }else{
-      beast.body.position.y=pose.height;
-      beast.body.rotation.x=pose.pitch;
-      beast.split.visible=pose.seam;beast.split.scale.z=pose.seamScale;
     }
     beast.warning.visible=pose.cue;
     beast.warning.position.y=(heightAt(s.seed,e.x+Math.sin(e.a)*2.12,e.z+Math.cos(e.a)*2.12)-hy)*.80;
-    if(!modernFend)for(let i=0;i<2;i++){
-      const k=i?1:-1;
-      beast.halves[i].rotation.z=-k*pose.shellSpread;
-      beast.ankles[i].rotation.z=k*pose.claws;
-      beast.ankles[i].rotation.x=pose.steps*k;
-    }
     alignToGround(s,e.x,e.z,enemyShadow);
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
@@ -2270,7 +2196,6 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       lisiere?.dispose();
       carreletScene?.dispose();
       relicMesh?.geometry.dispose();creteRockMat.dispose();
-      if(patelleFallback){patelleFallback.geometry.dispose();(patelleFallback.material as T.Material).dispose();}
       cleanShoal();cleanSeaScenery();
       citeAsset.dispose();halleAsset.dispose();aulnaieAsset.dispose();gestesAsset.dispose();poissonsAsset.dispose();optiqueAsset.dispose();
       pierAsset?.dispose();

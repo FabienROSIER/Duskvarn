@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test} from '@playwright/test';
 import {choose,newWorld,place,canPlace,restore,serialize} from '../src/world.ts';
 
@@ -21,7 +22,7 @@ test('le carnet tactile distingue la voile gratuite et les matériaux réellemen
     const load=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
     await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
     await p.goto('/');
-    await p.locator('#continue').tap();
+    await p.locator('#continue').tap();await waitRefugeReady(p);
     const camp=async()=>{
       await p.locator('#craft').tap();
       await p.getByRole('button',{name:'Camp',exact:true}).tap();
@@ -43,7 +44,7 @@ test('le carnet tactile distingue la voile gratuite et les matériaux réellemen
     await fire.getByRole('button',{name:/Confirmer · 3 bois.*3 pierre.*rendus/}).tap();
     await expect.poll(async()=>(await load()).bag).toEqual(before);
     await p.reload();
-    await p.locator('#continue').tap();
+    await p.locator('#continue').tap();await waitRefugeReady(p);
     expect((await load()).buildings).toEqual([]);
     expect((await load()).bag).toEqual(before);
     expect(errors).toEqual([]);

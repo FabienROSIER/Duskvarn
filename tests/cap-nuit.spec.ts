@@ -1,3 +1,5 @@
+import {waitRefugeReady} from './refuge-ready.ts';
+import {waitFendReady} from './fend-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,restore,serialize,warmth} from '../src/world.ts';
 
@@ -10,7 +12,7 @@ async function camp(page:Page,t:number){
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
   await page.goto('/');
   const now=Date.now();await page.clock.install({time:new Date(now)});await page.clock.pauseAt(new Date(now+2500));
-  await expect(page.locator('#continue')).toBeEnabled();await page.locator('#continue').tap({force:true});
+  await expect(page.locator('#continue')).toBeEnabled();await page.locator('#continue').tap({force:true});await page.clock.runFor(40);await waitRefugeReady(page,true);
   const cdp=await page.context().newCDPSession(page);
   const event=(type:string,touchPoints:{x:number,y:number}[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
   const advance=(ms:number)=>page.clock.runFor(ms);
@@ -25,7 +27,7 @@ async function camp(page:Page,t:number){
 test('première nuit au feu : le Fend-Sel existe, le cap du treuil ne détourne plus du refuge',async({page},info)=>{
   test.setTimeout(110000);
   const {advance,press,cdp}=await camp(page,706.75);
-  await advance(3400);
+  await advance(80);await waitFendReady(page,true);await advance(3320);
   const hint=page.locator('#hint'),objective=page.locator('#objective');
   await expect(objective).toContainText('Aube dans');
   await expect(hint).toContainText('Le feu tient le Fend-Sel à distance.');
