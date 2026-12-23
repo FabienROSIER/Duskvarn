@@ -1,8 +1,23 @@
 # Duskvarn | Liste d’exécution avant publication
 
-> **Laboratoire DA + pictogrammes (non publié)** : 643 tests moteur, 491 parcours recensés (478 historiques conservés), 19/19 ciblés Chromium cumulés. [Preuves et limites](docs/QA-CUMUL-DA-UI-112-LAB.md).
+## État d'exécution de la future .112 — 23/12/2026
 
-> **Laboratoire DA .111 candidate non publié** : Halle, quai Cloches, calcaire cumulés, 639 tests moteur verts, 489 parcours recensés et recette ciblée cumulative encore requise. [Preuves et limites](docs/QA-CUMUL-DA-111-23DEC.md).
+### Fait et vérifié (laboratoire, pas publication)
+- [x] Cumul .112 source 05fb944d, preuve 6bcbe04c : vrais maillages de Halle/toits/jardins, quai Cloches, aiguilles et lame ; planches prospectives et sources .blend, gabarits/terrain/carnets natifs, budget calcaire conservé ; pictogrammes plans/recettes/cartes de camp et stocks casier.
+- [x] 643 tests moteur, build, 491 parcours distincts (478 historiques tous conservés) ; 19/19 ciblés Chromium cumulés sans retry, vrai transport suspendu, réessai, portes/ateliers et contrôles tactile/clavier. [Recette](docs/QA-CUMUL-DA-UI-112-LAB.md).
+- [x] Identité version .112 et documents de cette préparation uniquement ; pas de changement runtime.
+
+### À améliorer
+- [ ] Auditer/remplacer les objets détachés et secours finaux procéduraux restants selon planches avant Blender. Terrain/placement déterministe et FX natifs conservés. Pas de faux danger ni proxy affiché comme modèle final.
+- [ ] Contrôle appareil physique (pictogrammes, contraste, recouvrement historique notices/boutons aux Cloches en paysage) ; ne pas assimiler Chromium tactile à un téléphone testé.
+- [ ] Longévité (hors .112) : Massif, Moulin et finale multi-îles à tester sur de vrais choix libres et reprises sûres ; pas de durée en heures annoncée sans preuve. Ne pas mettre en production un laboratoire non qualifié.
+
+### Reste à faire / portes de publication
+- [ ] .111 : finir/vérifier sa recette et publication réelle (dernière .110 Pages vérifiée à cette préparation).
+- [ ] Reparent .112 sur arbre exact .111 réellement public : comparer source/arbres et conserver les corrections historiques. Relancer natifs/build/inventaire, contrôle version, revue indépendante et recette GitHub intégrale (491 + nouveaux scénarios éventuels), garde-fous CI, zéro échec/skip/flaky ; pas de PR/merge depuis ce lot préparatoire.
+- [ ] Après autorisation et critères satisfaits uniquement : publication et preuve des fichiers réellement en ligne + smoke public, alors transmettre lien jouable et geste concret.
+
+Les tâches historiques ci-dessous conservent leurs décisions et références ; cet état récent prévaut sur les jalons anciens.
 
 Dernière base Pages vérifiée : .110 (db25a0ba, run #51176798862, 614 moteur, 471 parcours, 49 garde-fous, 64/64 fichiers exacts et 2/2 smoke publics). Les preuves historiques .106 (`7e1c24de`, 576 moteur/442 Chromium/58 fichiers Pages) et .105 (`c65e1060`) restent ci-dessous. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
@@ -16,8 +31,8 @@ Dernière base Pages vérifiée : .110 (db25a0ba, run #51176798862, 614 moteur, 
 ## Intégré, tests ciblés
 - [ ] .111 : six parcours rouges PR113 ; attente explicite du vrai atelier/casier chargé et HUD actualisé, puis recette GitHub exhaustive sans suppression de tests. [Diagnostic](docs/QA-ATELIERS-ATTENTE-111.md).
 - [ ] Atelier/Établis I–II, casier et caillebotis Blender : lot isolé futur .111 ; terminer la recette tactile, la revue DA et le cumul avant publication. [Contrat et preuves](docs/QA-ATELIERS-BLENDER-LAB.md).
-- [ ] Mur II et porte Blender : tranche candidate indépendante sur ba24d753, source et planche versionnées, coûts/empreintes et carnets inchangés, vrais parcours et revue DA. Intégrer au cumul suivant, puis recette GitHub et vérification Pages ; pas de claim téléphone physique. [Preuves](experiments/da-construction-integration/VERDICT.md).
-- [ ] Bête de lisière Blender : lot séparé testé et revu DA (5 parcours Chromium ciblés, 320×480/844×390, vraie panne modèle, repli et reprise volontaire). Fusion cumulative, recette GitHub et téléphone physique à effectuer. [Preuves](experiments/da-lisiere-integration/VERDICT.md).
+- [x] Mur II et porte Blender : lot inclus en .110 publique vérifiée ; coûts/empreintes et carnets inchangés, vrais parcours et revue DA. Aucun téléphone physique testé. [Preuves](experiments/da-construction-integration/VERDICT.md).
+- [x] Bête de lisière Blender : publiée en .109 et présente dans la .110 vérifiée ; vrais parcours et reprise volontaire. Téléphone physique à effectuer. [Preuves](experiments/da-lisiere-integration/VERDICT.md).
 - [ ] Après intégration, vérifier sur téléphone physique le faîte visible du belvédère (deux graines au format tactile Chromium 320×480 dans le lot privé).
 - [ ] Dès intégration, vérifier sur téléphone physique la bifurcation et les deux appuis de la halle ; ne pas ajouter de guidage permanent ni de découverte forcée dans le carnet.
 - [x] Agir jaune quand le geste est faisable, gris si aucun ; aide conservée. Moteur et quatre parcours Chromium isolés.

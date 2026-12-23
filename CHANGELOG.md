@@ -1,8 +1,13 @@
 # Historique
 
-> **Laboratoire DA + pictogrammes (non publié)** : 643 tests moteur, 491 parcours recensés (478 historiques conservés), 19/19 ciblés Chromium cumulés. [Preuves et limites](docs/QA-CUMUL-DA-UI-112-LAB.md).
+## 0.1.112 · Halle, quai des Cloches, calcaire et pictogrammes (candidat non publié)
 
-> **Laboratoire DA .111 candidate non publié** : Halle, quai Cloches, calcaire cumulés, 639 tests moteur verts, 489 parcours recensés et recette ciblée cumulative encore requise. [Preuves et limites](docs/QA-CUMUL-DA-111-23DEC.md).
+- Halle de la Cité : portique, fragments de ruines, quatre toits noyés et inlay de jardin sont de vrais maillages Blender dessinés avant modélisation. Les toits suivent les états natifs du caisson, du ponton et des terrasses ; le recouvrement flottant historique est traité sans modifier l'énigme, le relief, les appuis ni la constructibilité. [Preuves Halle](docs/QA-HALLE-BLENDER-LAB.md).
+- Quai des Cloches : vrai quai de bois Blender adapté au mouillage, sans placer le tablier à travers la coque amarrée. Accoster et rembarquer restent natifs, aucun faux cube en attente. [Preuves Quai](docs/QA-QUAI-CLOCHES-BLENDER-LAB.md).
+- Aiguilles et lame calcaire : deux vrais modèles Blender issus d'une planche originale (112 triangles, GLB 21 988 octets). Gabarits, positions, sol et collisions inchangés ; trois instances Aiguilles et une lame Cloches, budget historique respecté (9 980 triangles maximum sur 32 graines). [Preuves calcaire](docs/QA-CALCAIRE-BLENDER-LAB.md).
+- Les trois nouveaux lots ont des statuts explicites si chargement/erreur, réessai volontaire à URL distincte, délai borné et libération des réponses tardives. Les modèles absents ne deviennent ni faux obstacles ni faux ouvrages ; aucune dépense, collision ou progression de carnet liée au décor passif.
+- Pictogrammes : porte et caillebotis II ont de vraies silhouettes dans les plans ; Établi II et spécialisations II (hache, pic, veste) ont leurs illustrations propres. Les cartes du camp et rangs de ressources du casier sont illustrés avec libellés, focus et accessibilité conservés. Le mot Caillebotis reste entier sur bouton sélectionné en portrait ; aucune nouvelle recette ni coût. [Conception](docs/superpowers/specs/ui-pictos-design.md).
+- Source cumulée laboratoire 05fb944db6535c06ce9b6539168fddf1a7c7925b, preuve scellée 6bcbe04c34fb373592fc981c9eea64dfc273c6b2 : 643 tests moteur, build, 491 parcours recensés dont 478 historiques, 19/19 ciblés Chromium cumulés sans retry. [Recette et limites](docs/QA-CUMUL-DA-UI-112-LAB.md). Cette préparation ne change que la version déclarée et la documentation : test de release vert, TypeScript/Vite vert, inventaire 491 strictement identique ; 72/72 fichiers dist recensés et seul index.html change (v0.1.112), 71 autres octets identiques au build testé. Aucun nouveau parcours Chromium à ce jalon. **Aucune mise en ligne** : reparent sur l'arbre .111 réellement public et vérifié, revue indépendante, recette exhaustive GitHub et contrôle des octets Pages obligatoires. Aucun téléphone physique testé.
 
 ## 0.1.111 · Gestes Goulet et ateliers Blender (candidat non publié)
 
