@@ -1,3 +1,4 @@
+import {actualAmerModels} from './optique-amers-fixture.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
@@ -58,8 +59,8 @@ for(const seed of [42,233])test('Goulet '+seed+' : ponton Aulnaie et tablier Aig
 });
 for(const seed of [42,233])test('Amer aux vrais pontons '+seed+' : visible uniquement actif, pied posé hors emprise du canot',async()=>{
  const s=newWorld(seed),r=makeGouletOuvrages(seed),aulnaie=await actualAulnaieModel();r.useBlender(aulnaie.model);
- const lamp=r.group.getObjectByName('AmerAulnaie')!;assert.equal(lamp.visible,false);
- s.veillemerPonton=true;r.sync(s);assert.equal(lamp.visible,true);
+ const lamp=r.group.getObjectByName('AmerAulnaie')!,{frame,optic}=await actualAmerModels();assert.equal(lamp.visible,false);
+ s.veillemerPonton=true;r.sync(s,frame,optic.model);assert.equal(lamp.visible,true);
  const deck=r.group.getObjectByName('ponton-veillemer')!,p=lamp.position,b=new T.Box3().setFromObject(lamp);
  const y=height(deck,p.x,p.z)!;
  assert.ok(Math.abs(b.min.y-y)<.012);assert.ok(b.max.y-y>=1.4);
@@ -67,23 +68,24 @@ for(const seed of [42,233])test('Amer aux vrais pontons '+seed+' : visible uniqu
  assert.ok(Math.abs(p.x-PONTON_AULNAIE.land.x)<=1.1-.08);
  const cite=makeCiteScene(seed),asset=await actualCiteModel();cite.useBlender(asset.model);const c=cite.root.getObjectByName('AmerCite')!;
  cite.sync(s);assert.equal(c.visible,false);s.cite={ouvrage:'terrasses'};cite.sync(s);assert.equal(c.visible,false);
- s.cite={ouvrage:'ponton'};cite.sync(s);assert.equal(c.visible,true);
+ s.cite={ouvrage:'ponton'};cite.sync(s,frame,optic.model);assert.equal(c.visible,true);
  const box=new T.Box3().setFromObject(c);assert.ok(Math.abs(box.min.y-1.275)<.012);
  const local=c.position;assert.ok(local.x>41.8&&local.x<42.87&&Math.abs(local.z)<11.65);
- cite.detachBlender();asset.dispose();r.dispose();aulnaie.dispose();
+ cite.detachBlender();asset.dispose();r.dispose();aulnaie.dispose();optic.dispose();
 });
 test('Les deux amers réemploient le vrai Blender de la lanterne et ses pigments, posé sans débord',async()=>{
  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
  const {readFileSync}=await import('node:fs');const raw=readFileSync(new URL('../src/assets/rivage.glb',import.meta.url));
  const {scene}=await new GLTFLoader().parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'');
+ const {optic}=await actualAmerModels();
  const model=(scene.getObjectByName('lantern') as T.Mesh).geometry,seed=42,s=newWorld(seed),r=makeGouletOuvrages(seed),aulnaie=await actualAulnaieModel();r.useBlender(aulnaie.model);
- s.veillemerPonton=true;r.sync(s,model);const a=r.group.getObjectByName('AmerAulnaie')!,box=new T.Box3().setFromObject(a);
+ s.veillemerPonton=true;r.sync(s,model,optic.model);const a=r.group.getObjectByName('AmerAulnaie')!,box=new T.Box3().setFromObject(a);
  assert.ok(Math.abs(box.min.y-height(r.group.getObjectByName('ponton-veillemer')!,a.position.x,a.position.z)!)<.01);
  assert.ok(box.min.x>=PONTON_AULNAIE.land.x-1.1&&box.max.x<=PONTON_AULNAIE.land.x+1.1);
  assert.ok(box.max.z<PONTON_AULNAIE.berth.z-1.76);
- const g=makeCiteScene(seed),asset=await actualCiteModel();g.useBlender(asset.model);s.cite={ouvrage:'ponton'};g.sync(s,model);const c=g.root.getObjectByName('AmerCite')!,bc=new T.Box3().setFromObject(c);
+ const g=makeCiteScene(seed),asset=await actualCiteModel();g.useBlender(asset.model);s.cite={ouvrage:'ponton'};g.sync(s,model,optic.model);const c=g.root.getObjectByName('AmerCite')!,bc=new T.Box3().setFromObject(c);
  assert.ok(Math.abs(bc.min.y-1.275)<.001);assert.ok(bc.max.x<42.875&&bc.max.z<11.65);
- g.detachBlender();asset.dispose();let disposed=0;model.addEventListener('dispose',()=>disposed++);r.dispose();aulnaie.dispose();assert.equal(disposed,0,'source Blender partagée non libérée');
+ g.detachBlender();asset.dispose();let disposed=0;model.addEventListener('dispose',()=>disposed++);r.dispose();aulnaie.dispose();assert.equal(disposed,0,'source Blender partagée non libérée');optic.dispose();
 });
 for(const seed of [42,233])test('Sol affiché (pas seulement moteur) '+seed+' : l’ancien plan .93 clignote, la nouvelle surface le dépasse',async()=>{
  const {makeShoalVisual}=await import('../src/shoal-visual.ts');

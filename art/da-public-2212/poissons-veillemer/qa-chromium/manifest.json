@@ -1,0 +1,122 @@
+[
+  {
+    "run": "exact",
+    "profile": "jour-portrait",
+    "capture": "absence.png",
+    "resolution": [
+      320,
+      480
+    ],
+    "png_sha256": "62ea0c6eabdb5b9afc5319688c0b0fe6d35e0ee001c9112aa93af2831f19633d",
+    "jpeg": "exact-jour-portrait-absence.jpg",
+    "jpeg_sha256": "d264b599133e2bb3832642e443af433d62b4021dac10ef6847a945f84f8b637d"
+  },
+  {
+    "run": "exact",
+    "profile": "jour-portrait",
+    "capture": "blender.png",
+    "resolution": [
+      320,
+      480
+    ],
+    "png_sha256": "c2e5d90b45a613b01f3ed110b46c323f15280dc2be6c6702cece3fd76a021348",
+    "jpeg": "exact-jour-portrait-blender.jpg",
+    "jpeg_sha256": "917229bdfbd95eea7a2a11d0c7ce304667ba7036f9955c1a4630d90d61494951"
+  },
+  {
+    "run": "exact",
+    "profile": "nuit-paysage",
+    "capture": "absence.png",
+    "resolution": [
+      844,
+      390
+    ],
+    "png_sha256": "ddf212edcf8f81f7727092d8b60fea0341172e2bdd7b1e81e2ffd9825641bfb8",
+    "jpeg": "exact-nuit-paysage-absence.jpg",
+    "jpeg_sha256": "40a52440f9132a42306a606085ca7afbd5fcdf75b2a066c07e7c3596faa29eb7"
+  },
+  {
+    "run": "exact",
+    "profile": "nuit-paysage",
+    "capture": "blender.png",
+    "resolution": [
+      844,
+      390
+    ],
+    "png_sha256": "8ca2112bfb6a450e10148895d295856bfd422495b9bf0b6bfa71776a0a08a87a",
+    "jpeg": "exact-nuit-paysage-blender.jpg",
+    "jpeg_sha256": "2d573585e95607bac5284eb72a7b0a50dfb18a9fbcd6f936734b2c031c9e41bd"
+  },
+  {
+    "run": "renforce",
+    "profile": "jour-portrait",
+    "capture": "absence-scene.png",
+    "resolution": [
+      320,
+      480
+    ],
+    "png_sha256": "94624d3867d813773ce930b1d5f39a9df8e419e97d57d70e2e3e8b8ef610f687",
+    "jpeg": "renforce-jour-portrait-absence-scene.jpg",
+    "jpeg_sha256": "af66801cc2be0a52586597644448ef545308118a611def365e1267f90fe50feb"
+  },
+  {
+    "run": "renforce",
+    "profile": "jour-portrait",
+    "capture": "absence.png",
+    "resolution": [
+      320,
+      480
+    ],
+    "png_sha256": "62ea0c6eabdb5b9afc5319688c0b0fe6d35e0ee001c9112aa93af2831f19633d",
+    "jpeg": "renforce-jour-portrait-absence.jpg",
+    "jpeg_sha256": "d264b599133e2bb3832642e443af433d62b4021dac10ef6847a945f84f8b637d"
+  },
+  {
+    "run": "renforce",
+    "profile": "jour-portrait",
+    "capture": "blender.png",
+    "resolution": [
+      320,
+      480
+    ],
+    "png_sha256": "dc0ddfd19102a85f7bf8934c2930a55eb3659187321f8d7e6190dd9f44019b1c",
+    "jpeg": "renforce-jour-portrait-blender.jpg",
+    "jpeg_sha256": "52c258e362d716d074b09ae3fb1e9af5d4c2e6ea98e7d2970c4a433c09c941e4"
+  },
+  {
+    "run": "renforce",
+    "profile": "nuit-paysage",
+    "capture": "absence-scene.png",
+    "resolution": [
+      844,
+      390
+    ],
+    "png_sha256": "dc2e83d3d0c6c5d4df878341d60577956a3b93455038255c9e76cf5373efa53f",
+    "jpeg": "renforce-nuit-paysage-absence-scene.jpg",
+    "jpeg_sha256": "c02204b5ac47ce7554d23960d718f8ae28a67725ff01e1bf985e24ccb747fb85"
+  },
+  {
+    "run": "renforce",
+    "profile": "nuit-paysage",
+    "capture": "absence.png",
+    "resolution": [
+      844,
+      390
+    ],
+    "png_sha256": "ddf212edcf8f81f7727092d8b60fea0341172e2bdd7b1e81e2ffd9825641bfb8",
+    "jpeg": "renforce-nuit-paysage-absence.jpg",
+    "jpeg_sha256": "40a52440f9132a42306a606085ca7afbd5fcdf75b2a066c07e7c3596faa29eb7"
+  },
+  {
+    "run": "renforce",
+    "profile": "nuit-paysage",
+    "capture": "blender.png",
+    "resolution": [
+      844,
+      390
+    ],
+    "png_sha256": "0305f5415101c0e706f5adfd88c26ba73481e2cb785e8c9c2fdc5fcba765b30a",
+    "jpeg": "renforce-nuit-paysage-blender.jpg",
+    "jpeg_sha256": "1609e68883ef718e0f1fd0423e6b5b1d7ca219ea4cda6ba52d0fea7917f81435"
+  }
+]

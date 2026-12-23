@@ -1,8 +1,14 @@
 # Duskvarn | Feuille de route
 
+## Point laboratoire .113 — DA normale (non publié)
+
+- **Fait et vérifié CPU :** banc de Veillemer (9 instances), optiques des amers et débris/entailles Blender cumulés sur candidat .112 exact. 654 natifs, build, 495 parcours uniques dont 491 conservés, 19/19 ciblés Chromium. Budget Goulet 32 seeds inchangé max 9 980 ; baisse des triangles poissons/débris et optiques toujours deux appels cadre/verre. Source/planches archivées. [Détails](docs/QA-CUMUL-DA-NORMAL-113-LAB.md).
+- **À améliorer :** QA visuelle cumulative réelle jour/nuit/mobile, vérifier les petites silhouettes, les entailles et le retour sur un carnet. Les contrôles isolés archivés ne remplacent pas la recette de cumul. Gardes des secours legacy trompeurs séparées .114 à qualifier, aucune conformité DA exhaustive revendiquée.
+- **Reste à faire :** Reparent .113 sur .112 fusionnée exact c805e516 préparé ; revue indépendante et recette PR exhaustive sans déploiement. Attendre .112 publique vérifiée et gate .113 complet avant fusion .113, puis preuve Pages. Aucune nouvelle durée de jeu revendiquée ; les projets de longévité et ligne rouge restent séparés. Les détails et états ci-dessous concernent préparation .112 et jalons historiques.
+
 ## État synthétique au 23/12/2026 — préparation 0.1.112
 
-Dernière version **publique et vérifiée** : .111 (b3269acf, [jeu](https://fabienrosier.github.io/Duskvarn/?v=b3269acf), 478/478 parcours, 49 garde-fous CI, 68/68 fichiers Pages SHA exacts, manifest `2eff15eab3e7ea373c2e7c036697aa495f558c295811b34b50fc6f5c1f7d1a21`; [production #212](https://github.com/FabienROSIER/Duskvarn/actions/runs/51275268968) et deux smokes publics sur les vrais gestes, 2/2 en 39,4 s). Cette .112 reste **candidate non publiée**, reparent préparé sur cet arbre exact ; PR115 a révélé deux attentes historiques de statut Cloches à actualiser, nouvelle recette exhaustive nécessaire avant fusion. .110 demeure un jalon public historique (db25a0ba).
+Dernière version **publique et vérifiée** : .111 (b3269acf, [jeu](https://fabienrosier.github.io/Duskvarn/?v=b3269acf), 478/478 parcours, 49 garde-fous CI, 68/68 fichiers Pages SHA exacts, manifest `2eff15eab3e7ea373c2e7c036697aa495f558c295811b34b50fc6f5c1f7d1a21`; [production #212](https://github.com/FabienROSIER/Duskvarn/actions/runs/51275268968) et deux smokes publics sur les vrais gestes, 2/2 en 39,4 s). La .112 a passé le gate PR116 491/491 sans échec/skip/flaky après les deux attentes de statut corrigées, puis été fusionnée au main c805e516 (tree 0c18266c). Production [#215](https://github.com/FabienROSIER/Duskvarn/actions/runs/51291250345) en cours à ce jalon ; publication réelle .112 pas encore vérifiée. .110 demeure un jalon public historique (db25a0ba).
 
 ### Fait et vérifié
 
@@ -25,7 +31,7 @@ Dernière version **publique et vérifiée** : .111 (b3269acf, [jeu](https://fab
 | 2 · Autre rivage | Retours et explorations historiques Goulet/Cité/Cloches publiés ; rendre destinations et navigation naturellement lisibles, sans itinéraire imposé. |
 | 3 · Le vent travaille | Câble natif public et coûts contrôlés ; Moulin des relais séparé, tester retour et intégration sûre des anciens carnets avant publication. |
 | 4 · Archipel qui répond | Laboratoires Dent/Massif et arcs facultatifs distincts ; améliorer découverte, motivations et vrai retour. Ligne rouge finale avec effet réel, partie libre ensuite, encore à concevoir/qualifier ; pas .112. |
-| 5 · Version présentable | Reparent .112 exact préparé → revue indépendante et recette GitHub exhaustive 491 ou inventaire actualisé (PR de qualification parallèle possible, sans déploiement) → base .111 désormais publique vérifiée et exacte avant fusion .112 → vérification réelle Pages. Appareils physiques, performance et DA exhaustive restent ouverts. |
+| 5 · Version présentable | .112 fusionnée après gate 491/491 ; vérification réelle Pages en attente. .113 reparentée sur main .112 exact ; PR de qualification parallèle possible, sans déploiement. Fusion .113 uniquement après .112 réellement publique vérifiée et gate .113 complet ; preuve Pages ensuite. Appareils physiques, performance et DA exhaustive restent ouverts. |
 
 Détails, mesures et traces historiques conservés ci-dessous ; les anciennes dates de statut décrivent leur jalon, et ne remplacent pas cette synthèse d'état.
 
