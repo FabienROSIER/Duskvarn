@@ -39,14 +39,14 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}])test.descr
 test('les deux caps sont utilisables au clavier en 320, reprise rétablit le cap historique, pas de choix avant découverte',async({browser})=>{
  const context=await browser.newContext({viewport:{width:320,height:480},hasTouch:false,isMobile:false,reducedMotion:'reduce'});try{
   const page=await context.newPage();await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
-  await page.goto('/');await page.locator('#continue').focus();await page.keyboard.press('Enter');
+  await page.goto('/');await expect(page.locator('#continue')).toBeEnabled();await page.locator('#continue').focus();await page.keyboard.press('Enter');
   await expect(page.locator('#hint')).toContainText('pivote Q/D ou ←/→');await page.keyboard.press('m');
   const map=page.locator('#map-panel'),g=map.locator('#cap-goulet'),c=map.locator('#cap-cloches');await expect(g).toHaveAttribute('aria-pressed','true');
   for(let i=0;i<12&&!(await c.evaluate(el=>el===document.activeElement));i++)await page.keyboard.press('Tab');
   await expect(c).toBeFocused();await page.keyboard.press('Space');await expect(c).toHaveAttribute('aria-pressed','true');
   await page.keyboard.press('Shift+Tab');await expect(g).toBeFocused();await page.keyboard.press('Enter');await expect(g).toHaveAttribute('aria-pressed','true');
   await page.keyboard.press('Tab');await page.keyboard.press('Space');await expect(c).toHaveAttribute('aria-pressed','true');
-  await page.keyboard.press('Escape');await expect(map).toBeHidden();await page.reload();await page.locator('#continue').focus();await page.keyboard.press('Enter');await page.keyboard.press('m');await expect(g).toHaveAttribute('aria-pressed','true');
+  await page.keyboard.press('Escape');await expect(map).toBeHidden();await page.reload();await expect(page.locator('#continue')).toBeEnabled();await page.locator('#continue').focus();await page.keyboard.press('Enter');await page.keyboard.press('m');await expect(g).toHaveAttribute('aria-pressed','true');
  }finally{await context.close();}
  const fresh=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true});try{
   const page=await fresh.newPage(),unknown=saveClochesSession(trace233());await page.addInitScript(({key,unknown})=>{if(!localStorage.getItem(key))localStorage.setItem(key,unknown);},{key,unknown});

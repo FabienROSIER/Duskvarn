@@ -43,8 +43,8 @@ async function open(browser:Browser,at:string,touch:boolean){
       }
       await step(121);
     };
-    const restart=async()=>{await p.reload();await tap(p.locator('#continue'));};
-    await p.goto('/');await tap(p.locator('#continue'));
+    const restart=async()=>{await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap(p.locator('#continue'));};
+    await p.goto('/');await expect(p.locator('#continue')).toBeEnabled();await tap(p.locator('#continue'));
     return {c,p,action,notice,read,press,tap,use,towards,restart,errors};
   }catch(e){await c.close();throw e;}
 }

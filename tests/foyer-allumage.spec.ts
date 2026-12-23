@@ -34,7 +34,7 @@ for(const scenario of ['foyer-d’abord','toit-d’abord','sec','roche'] as cons
         await tap('#place');await expect(p.locator('#build-panel')).toBeHidden();
       };
       const scene=p.locator('#scene'),notice=p.locator('#notice');
-      await tap('#continue');
+      await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
       if(scenario==='toit-d’abord'){
         await build('toit');await expect(scene).toHaveAttribute('data-foyer-flamme','aucune');
         expect(warmth(await save())).toEqual({covered:true,fire:false});

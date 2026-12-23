@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.114 · Secours honnêtes du Naufragé, hache, Mur I, potager et scierie (laboratoire non publié)
+
+- Naufragé Blender obligatoire avant démarrage/reprise ; les carnets restent intacts si absent. Hache non remplacée par un faux outil : coupe/frappe/fabrication concernées suspendues, autres actions libres, retry réel.
+- Mur I : reprise provisoire avec les vrais panneaux Rivage uniquement, sinon pause sûre ; potager/scierie : vrais maillages obligatoires avant pose et activité, pas de dépense en échec, conservation du lot et retour par retry.
+- Cumul .113 intact ; quatre anciens scénarios de secours volontairement remplacés par leurs contrats plus stricts, cinq nouveaux nets. 500 parcours recensés (491 identités .113 inchangées). QA isolées 9/9 et 18/18 ; recette cumulative encore à faire. [Contrat et limites](docs/QA-CUMUL-SECOURS-114-LAB.md). Aucun changement de modèle ni preuve rétroactive de planche. Aucun déploiement.
+
 ## 0.1.113 · Poissons, optiques d'amers et débris du Rivage (laboratoire non publié)
 
 - Poissons de Veillemer : vrai modèle Blender corrigé au gabarit historique, neuf instances et matériau nocturne lisible, aucun changement de pêche/placement/état natif ni faux icosa de secours. Claie ou ponton masquent le banc comme avant.

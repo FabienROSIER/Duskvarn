@@ -29,7 +29,7 @@ async function play(c:BrowserContext,s:State,info:TestInfo){
     const {data}=await input.send('Page.captureScreenshot',{format:'png'});
     await writeFile(info.outputPath(name+'.png'),Buffer.from(data,'base64'));
   };
-  await tap('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
   return {p,tap,snap,toward,photo};
 }
 function anchor(wet:boolean){

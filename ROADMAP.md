@@ -1,5 +1,11 @@
 # Duskvarn | Feuille de route
 
+## Point laboratoire .114 — secours authentiques (non publié)
+
+- **Fait :** cumul des familles Mur I/potager/scierie et Naufragé/hache avec .113 ; contrôles CPU et inventaire 500 parcours. Deux QA source indépendantes (9 et 18 parcours). [Contrat](docs/QA-CUMUL-SECOURS-114-LAB.md).
+- **À améliorer :** recette ciblée cumulative, préflight sur carnets anciens et contrôle des accès après transport indisponible ; familles de secours restantes à qualifier séparément.
+- **Reste :** attendre .113 publique vérifiée, reparent exact, revue indépendante, recette exhaustive avant promotion et vérification Pages. Pas de conformité Blender exhaustive ni de nouvelle durée annoncées.
+
 ## Point laboratoire .113 — DA normale (non publié)
 
 - **Fait et vérifié CPU :** banc de Veillemer (9 instances), optiques des amers et débris/entailles Blender cumulés sur candidat .112 exact. 654 natifs, build, 495 parcours uniques dont 491 conservés, 19/19 ciblés Chromium. Budget Goulet 32 seeds inchangé max 9 980 ; baisse des triangles poissons/débris et optiques toujours deux appels cadre/verre. Source/planches archivées. [Détails](docs/QA-CUMUL-DA-NORMAL-113-LAB.md).

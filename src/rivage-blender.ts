@@ -1,6 +1,16 @@
 import {BufferGeometry,Mesh} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
+/** Le secours Mur I n'est admissible que si le vrai panneau Rivage est valide. */
+export function validRivageWall(g:BufferGeometry){
+  const p=g.getAttribute('position'),n=g.getAttribute('normal'),c=g.getAttribute('color');
+  if(!p||p.itemSize!==3||!n||n.itemSize!==3||n.count!==p.count||!c||![3,4].includes(c.itemSize)||c.count!==p.count||
+    (g.index?.count??p.count)!==4962||![p,n,c].every(a=>Array.from(a.array).every(Number.isFinite)))return false;
+  if(g.index&&Array.from(g.index.array).some(i=>!Number.isInteger(i)||i<0||i>=p.count))return false;
+  g.computeBoundingBox();const {min,max}=g.boundingBox!;
+  return min.toArray().every((v,i)=>Math.abs(v-[-1.385,-.22,-.195][i])<1e-5)&&max.toArray().every((v,i)=>Math.abs(v-[1.385,2.23,.265][i])<1e-5);
+}
+
 /** Vérifier tout le lot avant de remplacer les géométries partagées du jeu. */
 export async function loadRivage(targets:Record<string,BufferGeometry>,closed:()=>boolean){
   const url=new URL('./assets/rivage.glb',import.meta.url);
@@ -10,6 +20,8 @@ export async function loadRivage(targets:Record<string,BufferGeometry>,closed:()
     const mesh=scene.getObjectByName(name);
     if(!(mesh instanceof Mesh)||!mesh.geometry.hasAttribute('color'))
       throw Error('Maillage du rivage manquant ou sans couleur : '+name);
+    if(name==='wall'&&(!validRivageWall(mesh.geometry)||mesh.position.lengthSq()>1e-10||mesh.scale.toArray().some(v=>Math.abs(v-1)>1e-5)||Math.abs(mesh.quaternion.w-1)>1e-5))
+      throw Error('Mur Rivage : gabarit ou pivot hors contrat.');
     return {target,source:mesh.geometry};
   });
   for(const {target,source} of pairs){

@@ -78,6 +78,7 @@
         <span title="Fibre"><svg><use href="#stat-reed"/></svg><small>Fibre</small><b id="pack-fibre"></b></span>
         <span title="Baies"><svg><use href="#stat-berry"/></svg><small>Baies</small><b id="pack-baies"></b></span>
       </div>
+      <p id="axe-model-warning" role="status" aria-live="polite" hidden></p>
       <span id="sheltered" title="À couvert" aria-hidden="true" hidden><svg><use href="#act-tent"/></svg><small>À couvert</small></span>
     </section>
     <div id="combat-impact" class="combat-impact" aria-hidden="true" hidden></div>
@@ -302,6 +303,7 @@
             <label for="seed">Graine</label><input id="seed" type="number" inputmode="numeric" min="0" max="4294967295" step="1" value="42">
             <button type="button" id="preview-island" aria-pressed="false">Voir l’île</button>
           </div>
+          <p id="hero-entry-status" class="modal-feedback" role="status" hidden></p><button id="hero-entry-retry" type="button" hidden>Réessayer le Naufragé</button>
           <p id="intro-feedback"  class="modal-feedback" role="status" hidden></p>
           <span id="release-version" class="release-version">· <!-- DUSKVARN_VERSION --></span>
         </div>

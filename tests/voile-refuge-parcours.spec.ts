@@ -38,7 +38,7 @@ for(const [seed,t] of [[42,558],[77,647]] as const) test('du quai à la voile du
     expect(dist(w.player,p)).toBeLessThanOrEqual(tolerance);
     return w;
   }
-  await page.goto('/');await press('#continue');await run(250);
+  await page.goto('/');await expect(page.locator('#continue')).toBeEnabled();await press('#continue');await run(250);
   expect(calls).toBe(0);
   await press('#gather');await press('[data-choice="toit"]');await run(190);
   const chosen=await read();
@@ -81,7 +81,7 @@ for(const [seed,t] of [[42,558],[77,647]] as const) test('du quai à la voile du
     await expect(scene).toHaveAttribute('data-toit-proche','opaque');
     await press('#cancel-build');await run(125);
     await expect(scene).toHaveAttribute('data-toit-proche','voilee');
-    await press('#pause');await page.reload();await press('#continue');await run(270);
+    await press('#pause');await page.reload();await expect(page.locator('#continue')).toBeEnabled();await press('#continue');await run(270);
     for(let i=0;i<14&&await scene.getAttribute('data-voile-refuge')!=='blender';i++){
       await page.waitForTimeout(100);await run(60);
     }

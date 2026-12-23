@@ -25,7 +25,7 @@ async function boot(browser:Browser,pic:boolean,dark=false,reduce=false,blocked=
   };
   const scene=p.locator('#scene'),run=(ms:number)=>p.clock.runFor(ms);
   const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
-  await tap('#continue');await run(200);
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(200);
   for(let i=0;i<8;i++){
     if(await scene.getAttribute('data-reserve-haute-modele')==='blender'&&(!pic||(blocked?requests>0:await scene.getAttribute('data-pic')==='blender')))break;
     await p.waitForTimeout(140);await run(90);
@@ -57,7 +57,7 @@ test('pic : deux gestes visibles au vrai basalte, aucun outil porté au repos',a
     expect((await read()).shoal.nodes[0].left).toBe(0);
     await run(450);await tap('#pause');
     const before=await read();expect(before.atelier?.pic).toBe(true);
-    await p.reload();await tap('#continue');await run(170);
+    await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(170);
     expect((await read()).bag.pierre).toBe(4);
     await expect(scene).toHaveAttribute('data-pic-visible','non');
   }finally{await c.close();}

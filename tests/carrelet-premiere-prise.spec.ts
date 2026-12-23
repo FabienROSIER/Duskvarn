@@ -61,7 +61,7 @@ for(const v of cases)test(`premier contrepoids tactile : ${v.name}`,async({brows
       const {data}=await input.send('Page.captureScreenshot',{format:'png'});
       await writeFile(info.outputPath(name),Buffer.from(data,'base64'));
     };
-    await p.goto('/');await tap('#continue');
+    await p.goto('/');await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
     await expect(grab).toHaveAccessibleName('Soulever le contrepoids du carrelet');
     await expect(notice).not.toHaveText(/^(Pour le filet|Filet :)/);
     expect((await read()).carrelet).toBeUndefined();
@@ -102,7 +102,7 @@ for(const v of cases)test(`premier contrepoids tactile : ${v.name}`,async({brows
     }else if(v.name==='sans corde'){
       await expect(p.locator('#cable-heavy')).toBeDisabled();
       await tap('#gather');expect((await read()).carrelet?.state.block.place).toBe('ground');
-      await p.reload();await tap('#continue');
+      await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
       await expect(notice).not.toHaveText(/^(Pour le filet|Filet :)/);
       await tap('#gather');await expect(notice).toHaveText('Tu portes le contrepoids.');
       expect((await read()).carrelet?.state.block.place).toBe('held');

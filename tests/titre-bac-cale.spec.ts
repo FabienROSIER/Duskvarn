@@ -34,7 +34,7 @@ async function open(c:BrowserContext,s:State){
     await p.touchscreen.tap(x,y);
     await p.clock.runFor(150);
   };
-  await tap('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
   return {p,tap,take,touchDalle,errors};
 }
 async function buttons(p:Page){

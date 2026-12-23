@@ -28,7 +28,7 @@ test('repli post-treuil à pied : retour du cap dehors et priorité à la premi�
       await writeFile(info.outputPath(name+'.png'),Buffer.from(data,'base64'));
     };
     const cap=p.locator('#objective'),cover=p.locator('#sheltered');
-    await touch('#continue');await expect(cover).toBeHidden();
+    await expect(p.locator('#continue')).toBeEnabled();await touch('#continue');await expect(cover).toBeHidden();
     await expect(cap).toContainText('gagne le refuge sous roche');
     await touch('#joystick',-29,345);await expect(cover).toBeVisible();
     await screen('01-sous-roche');

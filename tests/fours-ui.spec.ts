@@ -15,7 +15,7 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Les
     await page.goto('/');
     await page.evaluate(()=>{const w=window as any;w.__foursEvents=[];for(const type of ['pointerdown','pointerup','pointercancel','click'])document.addEventListener(type,e=>{const p=e as PointerEvent;w.__foursEvents.push({type,target:(e.target as HTMLElement)?.id,ts:e.timeStamp,pointer:p.pointerId,x:p.clientX,y:p.clientY,prevented:e.defaultPrevented});if(w.__foursEvents.length>24)w.__foursEvents.shift();},true);});
     const tap=async(sel:string)=>{const a=(await page.locator(sel).boundingBox())!;expect(a,sel).not.toBeNull();await page.touchscreen.tap(a.x+a.width/2,a.y+a.height/2);await page.clock.runFor(220);};
-    await tap('#continue');await page.clock.runFor(500);
+    await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');await page.clock.runFor(500);
     const act=page.locator('#gather'),scene=page.locator('#scene');
     const input=await context.newCDPSession(page),joy=(await page.locator('#joystick').boundingBox())!,cx=joy.x+joy.width/2,cz=joy.y+joy.height/2,r=Math.min(joy.width,joy.height)*.34;
     const read=async()=>readClochesSession(await page.evaluate(k=>localStorage.getItem(k)!,key))!;

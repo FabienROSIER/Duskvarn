@@ -1,0 +1,155 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 26 tests using 1 worker
+
+(node:80) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/cap-hache.spec.ts:7:1 › le cap passe du bois à la pierre sans désactiver la récolte de bois (12.2s)
+  ✓   2 tests/cap-hache.spec.ts:36:1 › la fibre requise garde son action, puis la pierre reprend le cap (4.8s)
+  ✓   3 tests/cap-hache.spec.ts:52:1 › ni repère trompeur à portée concurrente, ni priorité sur une interaction avec la stèle (4.1s)
+  ✘   4 tests/cape-doublee.spec.ts:6:61 › Cape doublée : chargée (14.8s)
+(node:244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   5 tests/cape-doublee.spec.ts:6:61 › Cape doublée : refusée (14.9s)
+(node:341) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   6 tests/cape-doublee.spec.ts:6:61 › Cape doublée : tardive (15.1s)
+(node:439) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 tests/cape-doublee.spec.ts:98:1 › cape de nuit : assise et premiers coups d’aviron en vrai canot (12.1s)
+  ✓   8 tests/carnets-accueil.spec.ts:25:1 › trois carnets pleins, suppression ciblée puis nouvelle partie (4.3s)
+  ✓   9 tests/carnets-accueil.spec.ts:53:1 › reprise du troisième carnet et rechargement du décor après une coupure (6.0s)
+  ✓  10 tests/cloches-cap.spec.ts:12:2 › Cap des Cloches tactile 320×480 › choisir le quai de retour au lieu du Goulet, sans changer le carnet et accoster vraiment (5.5s)
+  ✓  11 tests/cloches-cap.spec.ts:12:2 › Cap des Cloches tactile 844×390 › choisir le quai de retour au lieu du Goulet, sans changer le carnet et accoster vraiment (5.6s)
+  ✓  12 tests/cloches-cap.spec.ts:39:1 › les deux caps sont utilisables au clavier en 320, reprise rétablit le cap historique, pas de choix avant découverte (14.3s)
+  ✓  13 tests/fours-ui.spec.ts:11:3 › Les Fours 320×480 › récupérer, chauffer, former les sabots puis choisir ou garder la paire (1.2m)
+  ✓  14 tests/fours-ui.spec.ts:61:3 › Les Fours 320×480 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage (19.4s)
+  ✓  15 tests/fours-ui.spec.ts:11:3 › Les Fours 844×390 › récupérer, chauffer, former les sabots puis choisir ou garder la paire (1.5m)
+  ✓  16 tests/fours-ui.spec.ts:61:3 › Les Fours 844×390 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage (26.1s)
+  ✓  17 tests/fours-ui.spec.ts:88:34 › deux compétences divergentes protégées : exporter et copier sans écraser forge principal (4.9s)
+  ✓  18 tests/fours-ui.spec.ts:88:34 › deux compétences divergentes protégées : exporter et copier sans écraser forge secours (5.0s)
+  ✓  19 tests/heros-browser.spec.ts:5:1 › le héros Blender apparaît en jeu et le vrai manche conserve une marche fluide (7.2s)
+  ✓  20 tests/heros-browser.spec.ts:30:1 › sans modèle du Naufragé, aucune partie ne démarre et le retry authentique rétablit le départ (2.1s)
+  ✓  21 tests/heros-browser.spec.ts:49:1 › ancien carnet préservé pendant transport du Naufragé suspendu, retour tardif ignoré (2.1s)
+  ✓  22 tests/heros-browser.spec.ts:64:1 › de nuit en mouvement réduit, le héros reste visible et peut reprendre avec sa hache (4.1s)
+  ✓  23 tests/heros-browser.spec.ts:77:1 › le héros Blender embarque et reste visible pendant une vraie traversée tactile (9.5s)
+  ✓  24 tests/heros-browser.spec.ts:106:1 › une partie reprise au large charge directement le héros Blender sans attendre le quai (3.6s)
+  ✓  25 tests/heros-browser.spec.ts:126:1 › le Naufragé conserve sa hache si le GLB manque (2.7s)
+  ✓  26 tests/heros-browser.spec.ts:137:1 › le dernier coup de hache anime le pin et la frappe suivante reste disponible (7.2s)
+
+
+  1) tests/cape-doublee.spec.ts:6:61 › Cape doublée : chargée ──────────────────────────────────────
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('#scene')
+    Expected: "blender"
+    Received: "attente"
+    Timeout:  14000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('#scene') with timeout 14000ms
+      - waiting for locator('#scene')
+        31 × locator resolved to <canvas id="scene" tabindex="0" data-mur="rivage" data-toit="secours" data-hero="blender" data-bac-pierres="0" data-bench="attente" data-foyer="secours" data-canot="secours" data-ponton="secours" data-casier="attente" data-vestiges="aucun" data-rivage="blender" data-bac-cable="aucun" data-bac-visible="non" data-potager="attente" data-scierie="attente" data-lisiere="blender" data-fend-sel="secours" data-ateliers="attente" data-mur-preview="aucun" data-toit-preview="aucun" data-voile-refuge="aucun" data…></canvas>
+           - unexpected value "attente"
+
+
+      48 |   // Le transport de l’établi reste réel même lorsque les frames sont pilotées.
+      49 |   // Ne pas injecter le toucher brut dans le bouton encore bloqué par le garde Blender.
+    > 50 |   await expect(scene).toHaveAttribute('data-bench','blender',{timeout:14000});
+         |                       ^
+      51 |   await run(160);await expect(page.locator('#craft')).toBeEnabled();
+      52 |   expect(requests).toBe(0);
+      53 |   await expect(scene).toHaveAttribute('data-cape','none');
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-hero-lab/tests/cape-doublee.spec.ts:50:23
+
+    Error Context: ../../../../tmp/qa-hero-proof/cape-doublee-Cape-doublée-chargée/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/qa-hero-proof/cape-doublee-Cape-doublée-chargée/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/qa-hero-proof/cape-doublee-Cape-doublée-chargée/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/cape-doublee.spec.ts:6:61 › Cape doublée : refusée ──────────────────────────────────────
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('#scene')
+    Expected: "blender"
+    Received: "attente"
+    Timeout:  14000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('#scene') with timeout 14000ms
+      - waiting for locator('#scene')
+        31 × locator resolved to <canvas id="scene" tabindex="0" data-mur="rivage" data-toit="secours" data-hero="blender" data-bac-pierres="0" data-bench="attente" data-foyer="secours" data-canot="secours" data-ponton="secours" data-casier="attente" data-vestiges="aucun" data-rivage="blender" data-bac-cable="aucun" data-bac-visible="non" data-potager="attente" data-scierie="attente" data-lisiere="blender" data-fend-sel="secours" data-ateliers="attente" data-mur-preview="aucun" data-toit-preview="aucun" data-voile-refuge="aucun" data…></canvas>
+           - unexpected value "attente"
+
+
+      48 |   // Le transport de l’établi reste réel même lorsque les frames sont pilotées.
+      49 |   // Ne pas injecter le toucher brut dans le bouton encore bloqué par le garde Blender.
+    > 50 |   await expect(scene).toHaveAttribute('data-bench','blender',{timeout:14000});
+         |                       ^
+      51 |   await run(160);await expect(page.locator('#craft')).toBeEnabled();
+      52 |   expect(requests).toBe(0);
+      53 |   await expect(scene).toHaveAttribute('data-cape','none');
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-hero-lab/tests/cape-doublee.spec.ts:50:23
+
+    Error Context: ../../../../tmp/qa-hero-proof/cape-doublee-Cape-doublée-refusée/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/qa-hero-proof/cape-doublee-Cape-doublée-refusée/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/qa-hero-proof/cape-doublee-Cape-doublée-refusée/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/cape-doublee.spec.ts:6:61 › Cape doublée : tardive ──────────────────────────────────────
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('#scene')
+    Expected: "blender"
+    Received: "attente"
+    Timeout:  14000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('#scene') with timeout 14000ms
+      - waiting for locator('#scene')
+        31 × locator resolved to <canvas id="scene" tabindex="0" data-mur="rivage" data-toit="secours" data-hero="blender" data-bac-pierres="0" data-bench="attente" data-foyer="secours" data-canot="secours" data-ponton="secours" data-casier="attente" data-vestiges="aucun" data-rivage="blender" data-bac-cable="aucun" data-bac-visible="non" data-potager="attente" data-scierie="attente" data-lisiere="blender" data-fend-sel="secours" data-ateliers="attente" data-mur-preview="aucun" data-toit-preview="aucun" data-voile-refuge="aucun" data…></canvas>
+           - unexpected value "attente"
+
+
+      48 |   // Le transport de l’établi reste réel même lorsque les frames sont pilotées.
+      49 |   // Ne pas injecter le toucher brut dans le bouton encore bloqué par le garde Blender.
+    > 50 |   await expect(scene).toHaveAttribute('data-bench','blender',{timeout:14000});
+         |                       ^
+      51 |   await run(160);await expect(page.locator('#craft')).toBeEnabled();
+      52 |   expect(requests).toBe(0);
+      53 |   await expect(scene).toHaveAttribute('data-cape','none');
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-hero-lab/tests/cape-doublee.spec.ts:50:23
+
+    Error Context: ../../../../tmp/qa-hero-proof/cape-doublee-Cape-doublée-tardive/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/qa-hero-proof/cape-doublee-Cape-doublée-tardive/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/qa-hero-proof/cape-doublee-Cape-doublée-tardive/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests/cape-doublee.spec.ts:6:61 › Cape doublée : chargée ───────────────────────────────────────
+    tests/cape-doublee.spec.ts:6:61 › Cape doublée : refusée ───────────────────────────────────────
+    tests/cape-doublee.spec.ts:6:61 › Cape doublée : tardive ───────────────────────────────────────
+  23 passed (6.2m)
