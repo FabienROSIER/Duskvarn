@@ -1,0 +1,173 @@
+22:38:28 | INFO: Data are loaded, start creating Blender stuff
+22:38:28 | INFO: Blender create Mesh node hull
+22:38:28 | INFO: Blender create Mesh node port
+22:38:28 | INFO: Blender create Mesh node starboard
+22:38:28 | INFO: glTF import finished in 0.01s
+Blender 4.3.2
+Fra:1 Mem:11.29M (Peak 11.29M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Relief natif échantillons
+Fra:1 Mem:11.46M (Peak 11.46M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | starboard
+Fra:1 Mem:14.21M (Peak 14.21M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | port
+Fra:1 Mem:14.22M (Peak 14.22M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hull
+Fra:1 Mem:14.74M (Peak 14.74M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Eau témoin à .024
+Fra:1 Mem:14.74M (Peak 14.74M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Cube
+Fra:1 Mem:14.51M (Peak 14.74M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:14.49M (Peak 14.74M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading canot-web
+Fra:1 Mem:15.13M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:15.13M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:15.13M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:15.13M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:15.21M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:15.21M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:15.21M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:15.21M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:15.21M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:15.21M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:15.22M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:15.22M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:15.22M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:15.22M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:15.45M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:15.53M (Peak 16.45M) | Time:00:00.01 | Mem:0.98M, Peak:0.98M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:15.52M (Peak 16.45M) | Time:00:00.01 | Mem:1.06M, Peak:1.06M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:15.52M (Peak 16.45M) | Time:00:00.01 | Mem:1.06M, Peak:1.06M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:15.52M (Peak 16.45M) | Time:00:00.01 | Mem:1.52M, Peak:1.52M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:15.52M (Peak 16.45M) | Time:00:00.02 | Mem:2.03M, Peak:2.50M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:15.52M (Peak 16.45M) | Time:00:00.02 | Mem:2.03M, Peak:2.50M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:16.15M (Peak 16.45M) | Time:00:00.02 | Mem:2.03M, Peak:2.50M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:16.15M (Peak 16.45M) | Time:00:00.02 | Mem:2.66M, Peak:2.66M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:16.15M (Peak 16.45M) | Time:00:00.02 | Mem:2.66M, Peak:2.66M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:16.15M (Peak 16.45M) | Time:00:00.02 | Mem:2.66M, Peak:2.66M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:16.15M (Peak 16.45M) | Time:00:00.02 | Mem:2.66M, Peak:2.66M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:16.15M (Peak 16.45M) | Time:00:00.02 | Mem:2.66M, Peak:2.66M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:16.15M (Peak 16.45M) | Time:00:00.02 | Mem:2.74M, Peak:2.74M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:16.15M (Peak 16.45M) | Time:00:00.02 | Mem:2.74M, Peak:2.74M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:16.15M (Peak 16.45M) | Time:00:00.02 | Mem:2.74M, Peak:2.74M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:16.15M (Peak 16.45M) | Time:00:00.02 | Mem:2.74M, Peak:2.74M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:16.16M (Peak 16.45M) | Time:00:00.02 | Mem:2.66M, Peak:2.74M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:16.16M (Peak 16.45M) | Time:00:00.02 | Mem:2.74M, Peak:2.74M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:16.16M (Peak 16.45M) | Time:00:00.02 | Mem:2.74M, Peak:2.74M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:16.16M (Peak 16.45M) | Time:00:00.02 | Mem:2.74M, Peak:2.74M | Scene, ViewLayer | Sample 0/12
+Fra:1 Mem:47.70M (Peak 47.70M) | Time:00:01.34 | Remaining:00:14.48 | Mem:34.29M, Peak:34.29M | Scene, ViewLayer | Sample 1/12
+Fra:1 Mem:61.71M (Peak 89.74M) | Time:00:13.99 | Mem:34.29M, Peak:34.29M | Scene, ViewLayer | Sample 12/12
+Fra:1 Mem:61.71M (Peak 89.74M) | Time:00:13.99 | Mem:34.29M, Peak:34.29M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/ef9dd331e0cf/duskvarn-da-public-quai-cloches/art/da-public-2212/quai-cloches/quai-42-ancien.jpg'
+Time: 00:14.21 (Saving: 00:00.20)
+
+22:38:42 | INFO: Data are loaded, start creating Blender stuff
+22:38:42 | INFO: Blender create Mesh node QuaiCloches_maillage
+22:38:42 | INFO: glTF import finished in 0.01s
+22:38:42 | INFO: Data are loaded, start creating Blender stuff
+22:38:42 | INFO: Blender create Mesh node hull
+22:38:42 | INFO: Blender create Mesh node port
+22:38:42 | INFO: Blender create Mesh node starboard
+22:38:42 | INFO: glTF import finished in 0.01s
+Fra:1 Mem:13.61M (Peak 13.61M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Relief natif échantillons
+Fra:1 Mem:13.77M (Peak 13.77M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | starboard
+Fra:1 Mem:14.31M (Peak 14.31M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | port
+Fra:1 Mem:14.49M (Peak 14.49M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hull
+Fra:1 Mem:14.88M (Peak 14.88M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Eau témoin à .024
+Fra:1 Mem:14.83M (Peak 14.88M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | QuaiCloches
+Fra:1 Mem:14.95M (Peak 14.95M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:14.93M (Peak 14.95M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading canot-web
+Fra:1 Mem:14.93M (Peak 14.95M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading quai-web
+Fra:1 Mem:16.37M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:16.37M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:16.37M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:16.37M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:16.45M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:16.45M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:16.45M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:16.45M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:16.45M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:16.45M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:16.46M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:16.46M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:16.46M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:16.46M (Peak 18.72M) | Time:00:00.00 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:16.70M (Peak 18.72M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:16.81M (Peak 18.72M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:16.81M (Peak 18.72M) | Time:00:00.01 | Mem:1.94M, Peak:1.94M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:16.81M (Peak 18.72M) | Time:00:00.01 | Mem:1.94M, Peak:1.94M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:16.81M (Peak 18.72M) | Time:00:00.01 | Mem:2.43M, Peak:2.43M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:16.81M (Peak 18.72M) | Time:00:00.01 | Mem:3.01M, Peak:3.50M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:16.81M (Peak 18.72M) | Time:00:00.01 | Mem:3.01M, Peak:3.50M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:17.50M (Peak 18.72M) | Time:00:00.01 | Mem:3.01M, Peak:3.50M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:17.50M (Peak 18.72M) | Time:00:00.01 | Mem:3.70M, Peak:3.70M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:17.50M (Peak 18.72M) | Time:00:00.01 | Mem:3.70M, Peak:3.70M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:17.50M (Peak 18.72M) | Time:00:00.01 | Mem:3.70M, Peak:3.70M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:17.50M (Peak 18.72M) | Time:00:00.01 | Mem:3.70M, Peak:3.70M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:17.50M (Peak 18.72M) | Time:00:00.01 | Mem:3.70M, Peak:3.70M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:17.50M (Peak 18.72M) | Time:00:00.01 | Mem:3.78M, Peak:3.78M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:17.50M (Peak 18.72M) | Time:00:00.01 | Mem:3.78M, Peak:3.78M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:17.50M (Peak 18.72M) | Time:00:00.01 | Mem:3.78M, Peak:3.78M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:17.50M (Peak 18.72M) | Time:00:00.01 | Mem:3.78M, Peak:3.78M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:17.51M (Peak 18.72M) | Time:00:00.01 | Mem:3.70M, Peak:3.78M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:17.51M (Peak 18.72M) | Time:00:00.01 | Mem:3.79M, Peak:3.79M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:17.51M (Peak 18.72M) | Time:00:00.01 | Mem:3.79M, Peak:3.79M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:17.51M (Peak 18.72M) | Time:00:00.01 | Mem:3.79M, Peak:3.79M | Scene, ViewLayer | Sample 0/12
+Fra:1 Mem:49.05M (Peak 49.05M) | Time:00:01.14 | Remaining:00:12.43 | Mem:35.33M, Peak:35.33M | Scene, ViewLayer | Sample 1/12
+Fra:1 Mem:63.06M (Peak 91.09M) | Time:00:13.83 | Mem:35.33M, Peak:35.33M | Scene, ViewLayer | Sample 12/12
+Fra:1 Mem:63.06M (Peak 91.09M) | Time:00:13.83 | Mem:35.33M, Peak:35.33M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/ef9dd331e0cf/duskvarn-da-public-quai-cloches/art/da-public-2212/quai-cloches/quai-42-blender.jpg'
+Time: 00:13.93 (Saving: 00:00.08)
+
+22:38:56 | INFO: Data are loaded, start creating Blender stuff
+22:38:56 | INFO: Blender create Mesh node QuaiCloches_maillage
+22:38:56 | INFO: glTF import finished in 0.00s
+22:38:56 | INFO: Data are loaded, start creating Blender stuff
+22:38:56 | INFO: Blender create Mesh node hull
+22:38:56 | INFO: Blender create Mesh node port
+22:38:56 | INFO: Blender create Mesh node starboard
+22:38:56 | INFO: glTF import finished in 0.01s
+Fra:1 Mem:13.61M (Peak 13.61M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Relief natif échantillons
+Fra:1 Mem:13.77M (Peak 13.77M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | starboard
+Fra:1 Mem:14.31M (Peak 14.31M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | port
+Fra:1 Mem:14.49M (Peak 14.49M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hull
+Fra:1 Mem:15.06M (Peak 15.06M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Eau témoin à .024
+Fra:1 Mem:15.06M (Peak 15.06M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | QuaiCloches
+Fra:1 Mem:14.95M (Peak 15.06M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:14.93M (Peak 15.06M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading canot-web
+Fra:1 Mem:14.93M (Peak 15.06M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading quai-web
+Fra:1 Mem:16.37M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:16.37M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:16.37M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:16.37M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:16.45M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:16.45M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:16.45M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:16.45M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:16.45M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:16.45M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:16.46M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:16.46M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:16.46M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:16.46M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:16.70M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:16.81M (Peak 18.46M) | Time:00:00.01 | Mem:1.82M, Peak:1.82M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:16.81M (Peak 18.46M) | Time:00:00.01 | Mem:1.94M, Peak:1.94M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:16.81M (Peak 18.46M) | Time:00:00.01 | Mem:1.94M, Peak:1.94M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:16.81M (Peak 18.46M) | Time:00:00.01 | Mem:2.43M, Peak:2.43M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:16.81M (Peak 18.46M) | Time:00:00.01 | Mem:3.01M, Peak:3.50M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:16.81M (Peak 18.46M) | Time:00:00.01 | Mem:3.01M, Peak:3.50M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:17.50M (Peak 18.46M) | Time:00:00.01 | Mem:3.01M, Peak:3.50M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:17.50M (Peak 18.46M) | Time:00:00.01 | Mem:3.70M, Peak:3.70M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:17.50M (Peak 18.46M) | Time:00:00.01 | Mem:3.70M, Peak:3.70M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:17.50M (Peak 18.46M) | Time:00:00.01 | Mem:3.70M, Peak:3.70M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:17.50M (Peak 18.46M) | Time:00:00.01 | Mem:3.70M, Peak:3.70M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:17.50M (Peak 18.46M) | Time:00:00.01 | Mem:3.70M, Peak:3.70M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:17.50M (Peak 18.46M) | Time:00:00.01 | Mem:3.78M, Peak:3.78M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:17.50M (Peak 18.46M) | Time:00:00.01 | Mem:3.78M, Peak:3.78M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:17.50M (Peak 18.46M) | Time:00:00.01 | Mem:3.78M, Peak:3.78M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:17.50M (Peak 18.46M) | Time:00:00.01 | Mem:3.78M, Peak:3.78M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:17.51M (Peak 18.46M) | Time:00:00.01 | Mem:3.70M, Peak:3.78M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:17.51M (Peak 18.46M) | Time:00:00.01 | Mem:3.79M, Peak:3.79M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:17.51M (Peak 18.46M) | Time:00:00.01 | Mem:3.79M, Peak:3.79M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:17.51M (Peak 18.46M) | Time:00:00.01 | Mem:3.79M, Peak:3.79M | Scene, ViewLayer | Sample 0/12
+Fra:1 Mem:49.05M (Peak 49.05M) | Time:00:01.22 | Remaining:00:13.28 | Mem:35.33M, Peak:35.33M | Scene, ViewLayer | Sample 1/12
+Fra:1 Mem:63.06M (Peak 91.09M) | Time:00:13.35 | Mem:35.33M, Peak:35.33M | Scene, ViewLayer | Sample 12/12
+Fra:1 Mem:63.06M (Peak 91.09M) | Time:00:13.35 | Mem:35.33M, Peak:35.33M | Scene, ViewLayer | Finished
+Saved: '/workspace/scratch/ef9dd331e0cf/duskvarn-da-public-quai-cloches/art/da-public-2212/quai-cloches/quai-317-blender.jpg'
+Time: 00:13.43 (Saving: 00:00.07)
+
+
+Blender quit

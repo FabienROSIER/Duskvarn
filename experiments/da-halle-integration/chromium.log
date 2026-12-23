@@ -1,0 +1,24 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 11 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/cite-anneau-local.spec.ts:33:2 › Anneau de la halle 42 › délier, lire les appuis proches et reconnaître les deux vraies formes (10.8s)
+  ✓   2 tests/cite-anneau-local.spec.ts:33:2 › Anneau de la halle 233 › délier, lire les appuis proches et reconnaître les deux vraies formes (12.3s)
+  ✓   3 tests/cite-assets-browser.spec.ts:5:367 › GLB Cité 320×568 › vrai ouvrage fixé, chargement et rendu, carnet historique préservé (2.3s)
+  ✓   4 tests/cite-assets-browser.spec.ts:5:367 › GLB Cité 844×390 › vrai ouvrage fixé, chargement et rendu, carnet historique préservé (2.4s)
+  ✓   5 tests/cite-assets-browser.spec.ts:5:367 › GLB Cité 1280×720 › vrai ouvrage fixé, chargement et rendu, carnet historique préservé (3.2s)
+  ✓   6 tests/cite-assets-browser.spec.ts:6:143 › GLB absent temporairement › échec lisible, aucun changement de choix, retry et vrai geste (3.2s)
+  ✓   7 tests/cite-assets-browser.spec.ts:10:2 › GLB suspendu sans rejet › délai borné, nouvelle requête malgré le transport suspendu, réponse tardive sans changer le carnet (3.2s)
+  ✓   8 tests/halle-blender-browser.spec.ts:6:324 › Halle Blender 42 › vrai état Cité, relief et toits montés sans modifier carnet (2.7s)
+  ✓   9 tests/halle-blender-browser.spec.ts:6:324 › Halle Blender 118 › vrai état Cité, relief et toits montés sans modifier carnet (2.8s)
+  ✓  10 tests/halle-blender-browser.spec.ts:6:324 › Halle Blender 317 › vrai état Cité, relief et toits montés sans modifier carnet (2.2s)
+  ✓  11 tests/halle-blender-browser.spec.ts:12:143 › Halle chargement suspendu › retry distinct avant livraison tardive sans changer vrai caisson ni carnet (3.0s)
+
+  11 passed (50.0s)

@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {mountCalcaire,detachCalcaire,lameCalcaireName} from './calcaire-visual.ts';
+import type {CalcairePart} from './calcaire-blender.ts';
 import {clochesDrift} from './cloches.ts';
 
 type LocalPoint={x:number;z:number};
@@ -14,16 +16,14 @@ type Site={
 export function makeClochesVisual(site:Site,detail:'distant'|'near'){
   const group=new T.Group();group.name='Cloches distinctes · lames calcaires';
   const position=new T.Object3D();
-  const fins=new T.InstancedMesh(
-    new T.CylinderGeometry(.52,1,1,5,1,false),
-    new T.MeshStandardMaterial({color:0xffffff,roughness:.98,flatShading:true}),site.fins.length);
-  const chalk=['#e5d7ac','#d3c497','#f4e3b4'].map(x=>new T.Color(x));
-  site.fins.forEach(({at,height,width,yaw},i)=>{
+  const matrices=site.fins.map(({at,height,width,yaw})=>{
     position.position.set(at.x,site.ground(at.x,at.z)+height*.46,at.z);
-    position.rotation.set(0,yaw,0);position.scale.set(width,height,width*.46);
-    position.updateMatrix();fins.setMatrixAt(i,position.matrix);fins.setColorAt(i,chalk[i%chalk.length]);
+    position.rotation.set(0,yaw,0);position.scale.set(width,height,width*.46);position.updateMatrix();return position.matrix.clone();
   });
-  fins.computeBoundingSphere();fins.raycast=()=>{};group.add(fins);
+  // Atlas already supplies the limestone tint; preserving the original color as a
+  // second multiplier would darken authored pigments. Keep silhouette/pose exactly.
+  function useCalcaire(part:CalcairePart){return mountCalcaire(group,part,lameCalcaireName,matrices);}
+  const detach=()=>detachCalcaire(group,lameCalcaireName);
   const dust=detail==='near'?new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
     new T.MeshBasicMaterial({color:0xffe6a3}),site.vents.length*4):undefined;
   if(dust){dust.raycast=()=>{};dust.frustumCulled=false;group.add(dust);}
@@ -45,11 +45,11 @@ export function makeClochesVisual(site:Site,detail:'distant'|'near'){
   }
   update(0,true);
   function dispose(){
-    fins.dispose();fins.geometry.dispose();fins.material.dispose();
+    detach();
     if(dust){dust.dispose();dust.geometry.dispose();dust.material.dispose();}
     group.removeFromParent();
   }
-  return {group,update,dispose};
+  return {group,update,dispose,useCalcaire,detachCalcaire:detach};
 }
 
 /** One relief shared by both views, sampled from the candidate's actual collision surface. */

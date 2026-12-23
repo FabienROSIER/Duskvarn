@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/ef9dd331e0cf/duskvarn-calcaire-da-23dec/art/da-public-2212/calcaire-detache/verifier.py", line 6, in <module>
+    assert p.exists(),'RED: no exported Blender model yet'
+           ^^^^^^^^^^
+AssertionError: RED: no exported Blender model yet

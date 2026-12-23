@@ -1,12 +1,39 @@
 # Duskvarn | Feuille de route
 
-> Actualisation CI 22/12/2026 : .108 publique et vérifiée (588/450, 58 fichiers exacts). Shadow de promotion réussi sans publication (442/57) ; adaptation au pipeline réel en laboratoire, recette intégrale encore requise. .109 publiée et vérifiée le 22/12/2026 (604/460, 61 fichiers exacts, 2 smoke publics). .110 publique et vérifiée (db25a0ba, run #51176798862, 614 moteur, 471 parcours, 49 garde-fous, 64/64 fichiers Pages, 2/2 smoke publics). .111 reparentée sur cet arbre exact ; revue, recette GitHub complète et preuve Pages propres à .111 encore requises. PR113 échouée sur six parcours historiques : [synchronisation test avec garde atelier/casier](docs/QA-ATELIERS-ATTENTE-111.md), nouvelle recette exhaustive nécessaire.
+## État synthétique au 23/12/2026 — préparation 0.1.112
+
+Dernière version **publique et vérifiée** à la rédaction : .110 (db25a0ba, [jeu](https://fabienrosier.github.io/Duskvarn/?v=db25a0ba), 614 moteur, 471 parcours, 49 garde-fous CI, 64/64 fichiers Pages exacts). .111 corrigée est fusionnée : PR114 478/478 parcours, main b3269acf tree fb024a12 identique au candidat ; [production #212](https://github.com/FabienROSIER/Duskvarn/actions/runs/51275268968) en cours, publication non attestée. Cette .112 reste **laboratoire** : reparent préparé sur cet arbre exact, attendre .111 publique vérifiée et qualifier .112 avant tout lien Pages.
+
+### Fait et vérifié
+
+- Socle public .110 : premières nuits et choix toit/treuil, camp et fabrication, canot, Goulet/Cité/Cloches, vestiges et ouvrages natifs, Mur II/porte et Aulnaie Blender. La publication .110 a été vérifiée sur l'artefact réel ; aucun téléphone physique vérifié.
+- Cumul .111 corrigé et fusionné après recette PR114 (publication en cours) : repères Goulet/Aiguilles, vrais Établis I/II, casier et caillebotis ; synchronisation des six parcours historiques sur les modèles chargés, sans retirer d'assertions. Production et octets publics encore à vérifier.
+- Cumul .112 laboratoire : Halle, toits et jardins, quai de Cloches, aiguilles et lame calcaire authentiques Blender ; pictogrammes complets plans/recettes/cartes du camp. Source 05fb944d, preuve 6bcbe04c : 643 moteur, 491 parcours recensés (478 historiques conservés), 19/19 ciblés Chromium, dont les six historiques .111 réparés. Les captures montrent les objets et libellés à leurs vrais emplacements, sans modifier carnet/stock/relief. [Preuves](docs/QA-CUMUL-DA-UI-112-LAB.md).
+
+### À améliorer
+
+- Qualité artistique : éviter absolument tout modèle procédural final. Les surfaces du relief/placement déterministe par graine et les effets physiques/visuels restent natifs ; chaque objet détaché futur passe par une **planche originale antérieure** puis un vrai Blender, .blend, atlas et GLB. Auditer et remplacer les modèles restants et les secours durables qui trompent le joueur, en gardant récupération de sauvegarde et signal de chargement explicite. [Pipeline et audit historique](docs/PIPELINE-ASSETS.md) (branche d’audit indépendante dot/audit-blender-110-111-23dec).
+- Interface : vérifier confort, contrastes et lisibilité sur appareil réel ; le recouvrement historique de certaines notices et boutons paysage aux Cloches reste à traiter séparément. Pictogrammes testés dans Chromium, pas preuve de confort de tous les joueurs.
+- Longévité : comparer les choix libres et les destinations qui motivent un retour spontané. Les pistes Massif/Moulin sont en laboratoires séparés, non incluses en .112. Ne pas déduire d'heures de jeu des tests par agents ; garder carnets, progression et chemins facultatifs.
+
+### Reste à faire
+
+| Palier | État au 23/12 (sans revendiquer une clôture intégrale) |
+|---|---|
+| 0 · Socle cloud | Public .110 et builds reproductibles validés ; conserver lockfile, CI et preuves Pages. |
+| 1 · Première nuit | Boucles publiques récolte, camp, choix et reprise ; poursuivre QA appareil réel et feedback lisible. |
+| 2 · Autre rivage | Retours et explorations historiques Goulet/Cité/Cloches publiés ; rendre destinations et navigation naturellement lisibles, sans itinéraire imposé. |
+| 3 · Le vent travaille | Câble natif public et coûts contrôlés ; Moulin des relais séparé, tester retour et intégration sûre des anciens carnets avant publication. |
+| 4 · Archipel qui répond | Laboratoires Dent/Massif et arcs facultatifs distincts ; améliorer découverte, motivations et vrai retour. Ligne rouge finale avec effet réel, partie libre ensuite, encore à concevoir/qualifier ; pas .112. |
+| 5 · Version présentable | Reparent .112 exact préparé → revue indépendante et recette GitHub exhaustive 491 ou inventaire actualisé (PR de qualification parallèle possible, sans déploiement) → .111 publique vérifiée et base exacte avant fusion .112 → vérification réelle Pages. Appareils physiques, performance et DA exhaustive restent ouverts. |
+
+Détails, mesures et traces historiques conservés ci-dessous ; les anciennes dates de statut décrivent leur jalon, et ne remplacent pas cette synthèse d'état.
 
 **Priorité : faire du rivage un lieu qu’on apprend à connaître.** Après la première nuit, la carte rend les sorties plus lisibles sans dévoiler d’avance les sites ; la veille raccourcit les temps morts au camp sans supprimer le risque. Le Goulet noir met cette lecture à l’épreuve : traversée, versant abrité et chemin de la réserve au quai. Voir le [cadrage du jeu](docs/GDD.md) et les [références de conception](docs/RECHERCHE.md).
 
 ## Qualification artistique des modèles
 
-Mur II et porte : planche préalable et deux variantes Blender lisibles, progression visuelle réelle et battant articulé au pivot natif. Sécurité au chargement sans modifier la construction ; vrai Mur I temporaire et explicite si besoin. Lot candidat cumul .110 après .109, [recette ciblée](experiments/da-construction-integration/VERDICT.md), cumul/CI/Pages à qualifier. Caillebotis et distinction Établi II restent à traiter.
+Mur II et porte : planche préalable et deux variantes Blender lisibles, progression visuelle réelle et battant articulé au pivot natif. Sécurité au chargement sans modifier la construction ; vrai Mur I temporaire et explicite si besoin. Lot public .110 vérifié Pages ; [recette ciblée](experiments/da-construction-integration/VERDICT.md). Caillebotis et distinction Établi II intégrés dans la .111 candidate/cumul .112 laboratoire, publication distincte à qualifier.
 
 Bête de lisière : planche originale puis Blender, morphs de l’alerte et de la pince pilotés par le monde, sans ajouter de combat, de cadence ou de récompense. Lot indépendant de la version 0.1.108, 5 parcours navigateur ciblés et revue DA (320×480 et 844×390), [preuve et limites](experiments/da-lisiere-integration/VERDICT.md). Intégration cumulative et recette complète encore à mener. Aucun secours procédural final, courte pause de présentation locale si GLB absent et reprise consciente.
 
