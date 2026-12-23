@@ -34,7 +34,7 @@ async function boot(browser:Browser,s:State){
     await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await p.clock.runFor(190);
   };
-  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});
   return {c,p,input,tap,errors,read:async()=>restore((await p.evaluate(k=>localStorage.getItem(k)!,SAVE)))!};
 }
 async function layout(p:Page){

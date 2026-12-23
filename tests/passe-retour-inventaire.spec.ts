@@ -104,6 +104,7 @@ for(const mobile of [false,true]){
         }
         await run(130);await expect(p.locator(compactor)).toBeVisible();
       }
+      await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});
       if(mobile)await destinationTactile(p,'#gather');else await p.keyboard.press('e');
       await run(145);
       const last=restore(await p.evaluate(key=>localStorage.getItem(key)!,saveKey))!;

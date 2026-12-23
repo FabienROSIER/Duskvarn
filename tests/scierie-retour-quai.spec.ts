@@ -61,7 +61,7 @@ async function jouer(browser:Browser,s:State,viewport=portrait){
   };
   const read=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
   const cap=p.locator('#objective'),gather=p.locator('#gather'),hint=p.locator('#hint');
-  await hit('#continue');if(s.enemy)await waitFendReady(p,true);await expect(cap).toContainText('En mer');
+  await hit('#continue');if(s.enemy)await waitFendReady(p,true);await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});await expect(cap).toContainText('En mer');
   await expect(gather).toHaveAccessibleName('Accoster');await hit('#gather');
   const landed=await read();
   expect(landed.nav).toMatchObject({mode:'moored',dock:'home'});expect(landed.region).toBe('home');

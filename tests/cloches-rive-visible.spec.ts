@@ -7,12 +7,20 @@ for(const [width,height] of [[320,480],[844,390]])test.describe(`vrai retour dep
  test('reprise en mer : Goulet et ancien quai réellement présents, même pose et carnet',async({page},info)=>{
    const s=readClochesSession(raw)!;const before=presentationCloches(s)!;expect(saveClochesSession(s)).toBe(raw);
    await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
+   let asked=false,release=()=>{};const pending=new Promise<void>(r=>{release=r;});
+   await page.route('**/ponton-goulet-*.glb',async route=>{asked=true;await pending;await route.continue();});
    const now=new Date('2026-12-22T06:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
    await page.goto('/');await page.locator('#continue').tap();expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(raw);await page.clock.runFor(250);
-   const canvas=page.locator('#scene');await expect(canvas).toHaveAttribute('data-geste-cloches','ramer');
-   // Capture first, including the RED water-only result on the old renderer.
-   await page.screenshot({path:info.outputPath('reprise-goulet.png')});
+   const canvas=page.locator('#scene');
+   try{await expect(canvas).toHaveAttribute('data-geste-cloches','ramer');
+     await expect.poll(()=>asked).toBe(true);await expect(canvas).toHaveAttribute('data-ponton','chargement');
+     await expect(canvas).toHaveAttribute('data-goulet-excursion','absent');
+   }finally{release();}
+   // Le transport est asynchrone indépendamment de l’horloge gelée :
+   // attendre le vrai ponton monté puis la preuve du rendu, sans avancer le monde.
+   await expect(canvas).toHaveAttribute('data-ponton','blender',{timeout:14000});
    await expect(canvas).toHaveAttribute('data-goulet-excursion','visite');
+   await page.screenshot({path:info.outputPath('reprise-goulet.png')});
    const save=await page.evaluate(k=>localStorage.getItem(k)!,key);const restored=readClochesSession(save)!;
    expect(presentationCloches(restored)?.player).toEqual(before.player);expect(serialize(restored.world)).toBe(serialize(s.world));
    await page.locator('#pause').tap();await expect(page.locator('#return-title')).toBeVisible();
@@ -35,11 +43,14 @@ test.describe('transition réelle tactile',()=>{
  await expect(page.locator('#gather')).toHaveAccessibleName('Prendre la passe');
  await page.locator('#gather').tap();await page.clock.runFor(200);
  const canvas=page.locator('#scene');await expect(canvas).toHaveAttribute('data-geste-cloches','ramer');
+ await expect(canvas).toHaveAttribute('data-ponton','blender',{timeout:14000});
+ await expect(canvas).toHaveAttribute('data-goulet-excursion',/^(visite|silhouette)$/);
  const initial=await canvas.getAttribute('data-goulet-excursion');await page.screenshot({path:info.outputPath('entree-passe-goulet.png')});
  expect(['visite','silhouette']).toContain(initial);
  await page.locator('#pause').tap();await expect(page.locator('#resume')).toBeVisible();
  const saved=await page.evaluate(k=>localStorage.getItem(k)!,key);
  await page.reload();await page.locator('#continue').tap();await page.clock.runFor(200);
+ await expect(canvas).toHaveAttribute('data-ponton','blender',{timeout:14000});
  await expect(canvas).toHaveAttribute('data-goulet-excursion',initial!);
  await page.screenshot({path:info.outputPath('reprise-passe-goulet.png')});
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(saved);

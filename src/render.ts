@@ -39,7 +39,7 @@ import {waterExposure,type NavigationMap} from './navigation.ts';
 import {makeReefFoamField,REEF_FOAM_SIZE} from './embruns-visuels.ts';
 import type {makeCanot} from './canot-blender.ts';
 import {makeShoalVisual} from './shoal-visual.ts';
-import {excursionShoalDetail} from './cloches-shore-visual.ts';
+import {excursionShoalDetail,presentLatePierFrame,type GouletExcursionDetail} from './cloches-shore-visual.ts';
 import {tileShoreDebris} from './shore-debris.ts';
 import {makeCableRig,basketGeometry} from './cable-visual.ts';
 import type {makeCableBasket} from './bac-cable-blender.ts';
@@ -67,7 +67,6 @@ import type {makeWall} from './mur-blender.ts';
 import type {makeCableStations} from './stations-blender.ts';
 import type {makeVestiges} from './vestiges-blender.ts';
 import {mergeVestiges,vestigePlacements} from './vestiges-modele.ts';
-import {boardTilt,pierLayout,types as pierSizes} from './ponton-modele.ts';
 import type {makeBlenderHero} from './heros-blender.ts';
 import type { State } from './world';
 
@@ -726,30 +725,36 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
 
   let pier: T.Mesh|undefined;
+  let pierState:State|undefined;
   let pierAsset:Awaited<ReturnType<typeof makePier>>|undefined;
   let buildPier:typeof pierGeometry|undefined;
-  let pierAttempted=false,pierLoading=false;
-  canvas.dataset.ponton='secours';
+  let pierAttempted=false,pierLoading=false,pierFailed=false,pierAttempts=0;
+  const pierStatus=(status:string)=>{if(canvas.dataset.ponton!==status){canvas.dataset.ponton=status;queueMicrotask(()=>canvas.dispatchEvent(new Event('ponton-status')));}};
+  pierStatus('chargement');
   function preloadPier(retry=false){
     if(dead||pierAsset||pierLoading||(pierAttempted&&!retry))return;
-    pierAttempted=pierLoading=true;
-    void import('./ponton-blender.ts').then(async({makePier,pierGeometry})=>{
-      const asset=await makePier(new URL('./assets/ponton-goulet.glb',import.meta.url).href);
+    pierAttempted=pierLoading=true;pierFailed=false;pierStatus('chargement');
+    const attempt=++pierAttempts;
+    void constructionDeadline(async()=>{
+      const {makePier,pierGeometry}=await import('./ponton-blender.ts');
+      const asset=await makePier(constructionRetryUrl(new URL('./assets/ponton-goulet.glb',import.meta.url).href,attempt));
+      return {...asset,build:pierGeometry};
+    }).then(asset=>{
       if(dead){asset.dispose();return;}
-      pierAsset=asset;buildPier=pierGeometry;
-    }).catch(()=>{/* Le ponton de secours et la navigation restent disponibles. */})
+      pierAsset=asset;buildPier=asset.build;if(pierState)applyPier(pierState);
+    }).catch(()=>{if(!dead){pierFailed=true;pierStatus('indisponible');}})
       .finally(()=>{pierLoading=false;});
   }
   function applyPier(s:State){
-    if(!pier||!pierAsset||!buildPier||pier.material===pierAsset.model.PlankA.material)return;
+    if(pier||!seaScenery||!pierAsset||!buildPier)return;
     try{
       const dock=s.chart.docks.shoal,g=buildPier(pierAsset.model,dock);
-      pier.geometry.dispose();pier.geometry=g;pier.material=pierAsset.model.PlankA.material;
-      pier.position.set(dock.land.x,0,dock.land.z);
-      canvas.dataset.ponton='blender';
+      pier=new T.Mesh(g,pierAsset.model.PlankA.material);pier.name='Ponton historique · Blender';pier.receiveShadow=true;
+      pier.position.set(dock.land.x,0,dock.land.z);seaScenery.add(pier);
+      canvas.dataset.pontonSeed=String(s.seed);pierStatus('blender');
     }catch(error){
-      pierAsset.dispose();pierAsset=undefined;buildPier=undefined;
-      console.warn('Ponton de secours conservé',error);
+      pierAsset.dispose();pierAsset=undefined;buildPier=undefined;pierFailed=true;pierStatus('indisponible');
+      console.warn('Ponton Blender indisponible',error);
     }
   }
   let reserveAsset:Awaited<ReturnType<typeof makeReserveBasalte>>|undefined;
@@ -786,7 +791,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     delete canvas.dataset.calcaireAiguilles;syncCalcaireStatus();canvas.dataset.optiqueAmersVisibles='0';
     citeScene=undefined;gouletOuvrages=undefined;gouletGestes=undefined;delete canvas.dataset.aiguillesLevier;delete canvas.dataset.aiguillesTablier;delete canvas.dataset.veillemerCordage;delete canvas.dataset.citeCaisson;delete canvas.dataset.aulnaieDigue;delete canvas.dataset.veillemerOuvrage;shoalDetail=null;
   }
-  function cleanSeaScenery(){delete canvas.dataset.amersRivage;cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='rivage';}}
+  function cleanSeaScenery(){delete canvas.dataset.amersRivage;cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;pierState=undefined;delete canvas.dataset.pontonSeed;pierStatus(pierFailed?'indisponible':'chargement');canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='rivage';}}
   function seaMarks(s:State){
     const c=new Clay(), glints=new Clay();
     const stone=s.chart.reef;
@@ -809,12 +814,6 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(i%4===0)glints.tri(surf(center+.015,1.01),surf(center+.091,1.014),surf(center+.022,1.035),0x6b9898);
     }
     const dock=s.chart.docks.shoal,tow=v3(dock.berth.x,.18,dock.berth.z),landing=dock.land;
-    const legacyPier=new Clay(),layout=pierLayout(dock);
-    for(const l of layout.stringers)legacyPier.beam(v3(...l.from),v3(...l.to),.08,0x7d694b,cube);
-    for(const l of layout.piles)legacyPier.beam(v3(...l.from),v3(...l.to),.12,0x735640,cube);
-    for(const [i,b] of layout.boards.entries())
-      legacyPier.shape(cube,i%3?0x9e7954:0xb69267,...b.at,...pierSizes[b.part],...boardTilt);
-    pier=sculpt(legacyPier);
     const bearing=dock.departHeading,sn=Math.sin(bearing),cs=Math.cos(bearing);
     // The amber pair sits to seaward, within the real berth envelope. Leave a visible opening for the skiff.
     for(const sign of [-1,1]){
@@ -837,7 +836,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         glints.shape(acorn,0xd4ae7b,b.x,2.07,b.z,.30,.335,.30,0,.785,.02,0);
       }
     }
-    seaScenery=new T.Group();seaScenery.add(mesh(c.geometry()),mesh(glints.geometry(),lampMat),pier);
+    seaScenery=new T.Group();seaScenery.add(mesh(c.geometry()),mesh(glints.geometry(),lampMat));
     shoreFox=mesh(foliage.rocks);seaScenery.add(shoreFox);
     shoreFox.position.set(s.shoal.reserve.x,worldHeight(s.seed,s.shoal.reserve.x,s.shoal.reserve.z),s.shoal.reserve.z);
     stage.add(seaScenery);
@@ -891,7 +890,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const amerAulnaie=gouletOuvrages?.group.getObjectByName('AmerAulnaie'),amerCite=citeScene?.root.getObjectByName('AmerCite');
     canvas.dataset.optiqueAmersVisibles=String(Number(!!(amerAulnaie?.visible&&amerAulnaie.getObjectByName('OptiqueAmers')))+Number(!!(citeScene?.root.visible&&amerCite?.visible&&amerCite.getObjectByName('OptiqueAmers'))));
     if(!seaScenery)seaMarks(s);
-    if(detail==='visite')preloadPier();
+    pierState=s;preloadPier();
     applyPier(s);
     if(local&&s.shoal.reserve.left>0)preloadReserve();
     if(shoreFox){
@@ -1954,7 +1953,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     entity.model.visible=false;
     syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
     setChalk([],()=>0,"title");setFerrures([],[],false,"title");
-    cleanCloches();delete canvas.dataset.foursModele;delete canvas.dataset.ferrureModele;
+    cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.gouletExcursion;delete canvas.dataset.foursModele;delete canvas.dataset.ferrureModele;
     if(dead||!sizeCanvas())return false;
     const canvasBox=canvas.getBoundingClientRect();
     const x=clamp(Math.round(box.left-canvasBox.left),0,viewWidth),y=clamp(Math.round(canvasBox.bottom-box.bottom),0,viewHeight);
@@ -1990,19 +1989,32 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     titleFrame=next;
     return true;
   }
+  let clochesFrameOwner:State|undefined;
   function cleanCloches(){
+    clochesFrameOwner=undefined;
     if(!clochesRender)return;
     const relief=clochesRender.relief;relief.removeFromParent();relief.geometry.dispose();(relief.material as T.Material).dispose();
     clochesRender.dock.dispose();delete canvas.dataset.quaiCloches;delete canvas.dataset.quaiClochesPose;delete canvas.dataset.quaiClochesScreen;delete canvas.dataset.quaiClochesCount;
     clochesRender.visual.dispose();clochesRender.fours?.dispose();clochesRender=undefined;delete canvas.dataset.calcaireLame;syncCalcaireStatus();
   }
+  function mountedGouletDetail():GouletExcursionDetail{
+    return shoalScene?.parent===stage&&shoalScene.visible&&seaScenery?.parent===stage&&seaScenery.visible&&pier?.parent===seaScenery&&pier?.visible?shoalDetail??'absent':'absent';
+  }
+  /** A late model can arrive with the simulation/frame clock stopped. Present
+   * the same already framed excursion once, not a new simulation or camera step. */
+  function presentMountedPier(s:State){
+    const current=!dead&&hasFrame&&clochesFrameOwner===s&&pierState===s&&stateSeed===s.seed&&clochesRender?.seed===s.seed&&canvas.dataset.gesteCloches!==undefined&&canvas.dataset.pontonSeed===String(s.seed)&&canvas.dataset.ponton==='blender';
+    return presentLatePierFrame(current,mountedGouletDetail(),canvas.dataset.gouletExcursion,()=>renderer.render(stage,lens),detail=>{canvas.dataset.gouletExcursion=detail;});
+  }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
     if(dead)return;
+    if(titleFrame)titleFrame='';
     syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
     if(stateSeed!==s.seed)loadLand(s);
     if(!canotAttempted)preloadCanot();
-    const enteringExcursion=clochesRender?.seed!==s.seed||clochesRender?.wind!==v.wind;
-    if(enteringExcursion){
+    const rebuildExcursion=clochesRender?.seed!==s.seed||clochesRender?.wind!==v.wind;
+    const enteringExcursion=rebuildExcursion||clochesFrameOwner!==s;
+    if(rebuildExcursion){
       cleanCloches();
       const visual=makeClochesVisual({fins:[{at:v.site.center,height:2.1,width:1.75,yaw:.3}],
         vents:[{at:{x:v.site.center.x-2,z:v.site.center.z+1},bearing:v.wind==='east'?Math.PI/2:-Math.PI/2}],ground:v.height},'near');
@@ -2031,14 +2043,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     // Direct resume does not pass through draw(), so it needs the same real meshes.
     // Do not keep full historical scenery when the actual camera is far away.
     const reach=Math.hypot(lens.right,lens.top/Math.sin(p));
-    // Le premier cadre de l’excursion doit correspondre à une reprise du même carnet.
-    // Ne pas importer l’hystérésis de la rive historique dessinée durant le chargement du canot.
-    const detail=excursionShoalDetail(pose,s.chart.centers.shoal,reach,enteringExcursion?null:shoalDetail);
+    // Un nouveau contexte Cloches n’hérite pas de la LOD de la rive précédente.
+    const detail=excursionShoalDetail(pose,s.chart.centers.shoal,reach,shoalDetail,enteringExcursion);
     if(detail==='absent'){
       if(shoalScene)cleanShoal();if(seaScenery)cleanSeaScenery();
       seaMat.uniforms.uShoalEnabled.value=0;
     }else showShoal(s,elapsed,detail);
-    canvas.dataset.gouletExcursion=shoalScene?.parent===stage&&seaScenery?.parent===stage&&pier?shoalDetail??'absent':'absent';
     lens.position.set(focus.x+Math.sin(azimuth)*horizontal,focus.y+Math.sin(p)*62,focus.z+Math.cos(azimuth)*horizontal);
     lens.lookAt(focus);lens.updateMatrixWorld(true);
     skiff.group.visible=!!canotModel;
@@ -2059,6 +2069,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     canvas.dataset.gesteCloches=v.atSea?'ramer':'marcher';
     const quayScreen=dock.model()?screenOfPoint(v3(v.site.dock.berth.x,.56,v.site.dock.berth.z+2.1)):null;if(quayScreen)canvas.dataset.quaiClochesScreen=JSON.stringify(quayScreen);else delete canvas.dataset.quaiClochesScreen;
     renderer.render(stage,lens);
+    clochesFrameOwner=s;canvas.dataset.gouletExcursion=mountedGouletDetail();
   }
   function draw(s:State,dt:number,presentation?:MotionPose){
     if(dead)return;
@@ -2182,7 +2193,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,
+    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},

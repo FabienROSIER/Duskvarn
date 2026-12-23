@@ -32,7 +32,7 @@ async function boot(browser:Browser,s:State,fallback=false){
     await p.clock.runFor(ms);await release();await p.clock.runFor(145);
   };
   const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
-  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});
   return {c,p,tap,walk,read,refused:()=>refused};
 }
 
