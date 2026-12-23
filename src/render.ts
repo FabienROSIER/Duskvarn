@@ -1,3 +1,5 @@
+import {createCalcaireAssetSlot,calcaireRetryUrl} from './calcaire-asset-slot.ts';
+import {mountAiguilles,detachCalcaire,aiguillesCalcaireName} from './calcaire-visual.ts';
 import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
 import {makeFoursScene,type FoursView} from './fours-visual.ts';
@@ -989,6 +991,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let gouletOuvrages:ReturnType<typeof makeGouletOuvrages>|undefined;
   canvas.dataset.aulnaieOuvrages='attente';
   const aulnaieAsset=createAulnaieAssetSlot(async attempt=>{const {makeAulnaieBlender}=await import('./aulnaie-blender.ts');return makeAulnaieBlender(aulnaieRetryUrl(new URL('./assets/ouvrages-aulnaie.glb',import.meta.url).href,attempt));},status=>{canvas.dataset.aulnaieOuvrages=status==='blender'?'chargement':status;});
+  const calcaireAsset=createCalcaireAssetSlot(async attempt=>{const {makeCalcaireBlender}=await import('./calcaire-blender.ts');return makeCalcaireBlender(calcaireRetryUrl(new URL('./assets/calcaire-detache.glb',import.meta.url).href,attempt));});
+  function syncCalcaireStatus(){if(canvas.dataset.calcaireAiguilles!==undefined||canvas.dataset.calcaireLame!==undefined)canvas.dataset.calcaireModele=calcaireAsset.status();else delete canvas.dataset.calcaireModele;}
   let groundState:State|undefined;
   let cableRig:ReturnType<typeof makeCableRig>|undefined;
   let cableBasketAsset:Awaited<ReturnType<typeof makeCableBasket>>|undefined;
@@ -1073,12 +1077,14 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(gouletOuvrages&&aulnaieAsset.model())canvas.dataset.aulnaieOuvrages='attente';
     gouletOuvrages?.detachBlender();
     if(shoalScene){
+      detachCalcaire(shoalScene,aiguillesCalcaireName);
       stage.remove(shoalScene);disposeTree(shoalScene);
       const mats=new Set<T.Material>();
       shoalScene.traverse(o=>{if(o instanceof T.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m);});
       for(const m of mats)m.dispose();
       shoalScene=undefined;
     }
+    delete canvas.dataset.calcaireAiguilles;syncCalcaireStatus();
     citeScene=undefined;gouletOuvrages=undefined;delete canvas.dataset.citeCaisson;delete canvas.dataset.aulnaieDigue;delete canvas.dataset.veillemerOuvrage;shoalDetail=null;
   }
   function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='secours';}}
@@ -1186,6 +1192,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
       shoalScene.position.set(x,0,z);stage.add(shoalScene);shoalDetail=detail;
     }
+    if(detail==='visite'&&shoalScene){void calcaireAsset.request();const part=calcaireAsset.model()?.AiguilleCalcaire;canvas.dataset.calcaireAiguilles=part?String(mountAiguilles(shoalScene,part,s.seed).count):'0';syncCalcaireStatus();}
     if(gouletOuvrages){const model=aulnaieAsset.model();if(model)gouletOuvrages.useBlender(model);const shown=gouletOuvrages.sync(s,loadedParts?.lantern);if(model){canvas.dataset.aulnaieOuvrages='blender';canvas.dataset.aulnaieDigue=shown.digue;canvas.dataset.veillemerOuvrage=shown.veillemer;}}
     const banc=shoalScene?.getObjectByName('banc-veillemer');
     if(banc)banc.visible=!s.veillemerPassage&&!s.veillemerPonton;
@@ -1637,6 +1644,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(pierAttempted)preloadPier(true);
     if(citeAsset.status()==='erreur')void citeAsset.request(true);
     if(aulnaieAsset.status()==='erreur')void aulnaieAsset.request(true);
+    if(calcaireAsset.status()==='erreur')void calcaireAsset.request(true);
     if(reserveAttempted)preloadReserve(true);
     if(stationLoadAttempted)preloadCableStations(true);
     if(basketAttempted)preloadCableBasket(true);
@@ -2297,7 +2305,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     for(const obj of [clochesRender.relief,clochesRender.dock]){
       obj.removeFromParent();obj.geometry.dispose();(obj.material as T.Material).dispose();
     }
-    clochesRender.visual.dispose();clochesRender.fours?.dispose();clochesRender=undefined;
+    clochesRender.visual.dispose();clochesRender.fours?.dispose();clochesRender=undefined;delete canvas.dataset.calcaireLame;syncCalcaireStatus();
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
     if(dead)return;
@@ -2317,6 +2325,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       clochesRender={seed:s.seed,wind:v.wind,relief,visual,dock,fours};
     }
     dt=clamp(Number.isFinite(dt)?dt:0,0,.08);elapsed+=dt;
+    void calcaireAsset.request();const calcaireLame=calcaireAsset.model()?.LameCalcaire;canvas.dataset.calcaireLame=calcaireLame?String(clochesRender!.visual.useCalcaire(calcaireLame).count):'0';syncCalcaireStatus();
     clochesRender!.visual.update(elapsed,reduced);
     if(forge&&clochesRender!.fours){clochesRender!.fours.sync(forge.view);canvas.dataset.foursModele=clochesRender!.fours.status();}
     action=undefined;pending=undefined;owner=undefined;preview.visible=false;fireShadow.visible=false;
@@ -2508,7 +2517,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       cableBasketAsset?.dispose();
       vestigesAsset?.dispose();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
-      cleanCloches();disposeTree(stage);
+      cleanCloches();calcaireAsset.dispose();disposeTree(stage);
       quayModel?.dispose();
       if(canotModel){
         for(const part of Object.values(canotModel.parts))shared.delete(part.geometry);

@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs';import {resolve} from 'node:path';import {pathToFileURL} from 'node:url';import assert from 'node:assert/strict';
 const base=resolve(process.argv[2]);const source=p=>import(pathToFileURL(resolve(base,p)).href);
 const Three=await source('node_modules/three/build/three.module.js');
-const {makeShoalVisual}=await source('src/shoal-visual.ts'),{shoalHeight}=await source('src/shoal.ts'),{makeClochesVisual}=await source('src/cloches-visual.ts'),{clochesApproaches}=await source('src/cloches-approaches-trial.ts'),{newWorld,worldHeight}=await source('src/world.ts');
+const {makeShoalVisual}=await source('src/shoal-visual.ts'),{shoalWorldHeight:shoalHeight}=await source('src/shoal.ts'),{makeClochesVisual}=await source('src/cloches-visual.ts'),{clochesApproaches}=await source('src/cloches-approaches-trial.ts'),{newWorld,worldHeight}=await source('src/world.ts');
 const bytes=readFileSync(new URL('./CalcaireDetache.glb',import.meta.url));let n=bytes.readUInt32LE(12);const gltf=JSON.parse(bytes.subarray(20,20+n)),raw=28+n;
 function points(name){const node=gltf.nodes.find(x=>x.name===name),p=gltf.meshes[node.mesh].primitives[0],a=gltf.accessors[p.attributes.POSITION],v=gltf.bufferViews[a.bufferView],off=raw+(v.byteOffset??0)+(a.byteOffset??0),stride=v.byteStride??12;return Array.from({length:a.count},(_,i)=>new Three.Vector3(...[0,4,8].map(k=>bytes.readFloatLE(off+stride*i+k))));}
 const needle=points('AiguilleCalcaire'),blade=points('LameCalcaire');

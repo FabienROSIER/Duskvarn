@@ -1,5 +1,7 @@
 # Duskvarn | Liste d’exécution avant publication
 
+> **Laboratoire calcaire (non publié, base .110)** : aiguilles et lame Blender, budget conservé, 620 natifs et 474 parcours recensés ; navigateur à vérifier, reparent sur version publique ultérieure et recette complète avant publication. [Preuves](docs/QA-CALCAIRE-BLENDER-LAB.md).
+
 Base Pages vérifiée à cette qualification : .107 (`0cfb616`). La .108 (`182b8f91`) est fusionnée et en validation de production, publication non encore vérifiée. Les preuves historiques .106 (`7e1c24de`, 576 moteur/442 Chromium/58 fichiers Pages) et .105 (`c65e1060`) restent ci-dessous. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
 ## Publication et reprise cloud

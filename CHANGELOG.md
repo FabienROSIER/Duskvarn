@@ -1,5 +1,7 @@
 # Historique
 
+> **Laboratoire calcaire (non publié, base .110)** : aiguilles et lame Blender, budget conservé, 620 natifs et 474 parcours recensés ; navigateur à vérifier, reparent sur version publique ultérieure et recette complète avant publication. [Preuves](docs/QA-CALCAIRE-BLENDER-LAB.md).
+
 ## 0.1.110 · Aulnaie, construction et politique CI (candidat non publié)
 
 - Mur II : vrai modèle Blender renforcé en X et ligature, dérivé du Mur I original, même pose et appuis natifs ; le Mur I Blender historique reste intact. Porte : vrais jambages et battant à pivot de charnière local, ouverture/fermeture 0/90° synchronisées exactement avec le moteur, sans animation trompeuse. Aperçu porte avec le véritable maillage, coûts, stock, collisions, protection du vent et carnets inchangés. [Preuves et limites](experiments/da-construction-integration/VERDICT.md).

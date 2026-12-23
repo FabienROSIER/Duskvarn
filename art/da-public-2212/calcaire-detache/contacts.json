@@ -30,10 +30,10 @@
               -5.08
             ]
           ],
-          "oldMinVertexGap": 0.16111,
-          "newMinVertexGap": 0.16111,
-          "bottomContactVertices": 0,
-          "visibleVertices": 132
+          "oldMinVertexGap": -0.25169,
+          "newMinVertexGap": -0.25169,
+          "bottomContactVertices": 18,
+          "visibleVertices": 90
         },
         {
           "index": 1,
@@ -61,10 +61,10 @@
               -6.58
             ]
           ],
-          "oldMinVertexGap": 0.72593,
-          "newMinVertexGap": 0.72593,
-          "bottomContactVertices": 0,
-          "visibleVertices": 132
+          "oldMinVertexGap": -0.52407,
+          "newMinVertexGap": -0.52407,
+          "bottomContactVertices": 9,
+          "visibleVertices": 99
         },
         {
           "index": 2,
@@ -92,10 +92,10 @@
               -6.58
             ]
           ],
-          "oldMinVertexGap": 0.67559,
-          "newMinVertexGap": 0.67559,
-          "bottomContactVertices": 0,
-          "visibleVertices": 132
+          "oldMinVertexGap": -0.55437,
+          "newMinVertexGap": -0.55437,
+          "bottomContactVertices": 9,
+          "visibleVertices": 91
         }
       ],
       "lame": {
@@ -162,7 +162,7 @@
           "oldMinVertexGap": -0.6469,
           "newMinVertexGap": -0.6469,
           "bottomContactVertices": 9,
-          "visibleVertices": 116
+          "visibleVertices": 92
         },
         {
           "index": 1,
@@ -190,10 +190,10 @@
               7.82
             ]
           ],
-          "oldMinVertexGap": 0.72593,
-          "newMinVertexGap": 0.72593,
-          "bottomContactVertices": 0,
-          "visibleVertices": 132
+          "oldMinVertexGap": -0.52407,
+          "newMinVertexGap": -0.52407,
+          "bottomContactVertices": 9,
+          "visibleVertices": 99
         },
         {
           "index": 2,
@@ -221,10 +221,10 @@
               7.82
             ]
           ],
-          "oldMinVertexGap": 0.67559,
-          "newMinVertexGap": 0.67559,
-          "bottomContactVertices": 0,
-          "visibleVertices": 132
+          "oldMinVertexGap": -0.55437,
+          "newMinVertexGap": -0.55437,
+          "bottomContactVertices": 9,
+          "visibleVertices": 99
         }
       ],
       "lame": {
@@ -288,10 +288,10 @@
               -5.08
             ]
           ],
-          "oldMinVertexGap": 0.11354,
-          "newMinVertexGap": 0.11354,
-          "bottomContactVertices": 0,
-          "visibleVertices": 132
+          "oldMinVertexGap": -0.25169,
+          "newMinVertexGap": -0.25169,
+          "bottomContactVertices": 18,
+          "visibleVertices": 90
         },
         {
           "index": 1,
@@ -319,10 +319,10 @@
               -6.58
             ]
           ],
-          "oldMinVertexGap": 0.72593,
-          "newMinVertexGap": 0.72593,
-          "bottomContactVertices": 0,
-          "visibleVertices": 132
+          "oldMinVertexGap": -0.52407,
+          "newMinVertexGap": -0.52407,
+          "bottomContactVertices": 9,
+          "visibleVertices": 99
         },
         {
           "index": 2,
@@ -350,10 +350,10 @@
               -6.58
             ]
           ],
-          "oldMinVertexGap": 0.67559,
-          "newMinVertexGap": 0.67559,
-          "bottomContactVertices": 0,
-          "visibleVertices": 132
+          "oldMinVertexGap": -0.55437,
+          "newMinVertexGap": -0.55437,
+          "bottomContactVertices": 9,
+          "visibleVertices": 91
         }
       ],
       "lame": {
@@ -420,7 +420,7 @@
           "oldMinVertexGap": -0.65155,
           "newMinVertexGap": -0.65155,
           "bottomContactVertices": 9,
-          "visibleVertices": 116
+          "visibleVertices": 92
         },
         {
           "index": 1,
@@ -448,10 +448,10 @@
               7.82
             ]
           ],
-          "oldMinVertexGap": 0.72593,
-          "newMinVertexGap": 0.72593,
-          "bottomContactVertices": 0,
-          "visibleVertices": 132
+          "oldMinVertexGap": -0.52407,
+          "newMinVertexGap": -0.52407,
+          "bottomContactVertices": 9,
+          "visibleVertices": 99
         },
         {
           "index": 2,
@@ -479,10 +479,10 @@
               7.82
             ]
           ],
-          "oldMinVertexGap": 0.67559,
-          "newMinVertexGap": 0.67559,
-          "bottomContactVertices": 0,
-          "visibleVertices": 132
+          "oldMinVertexGap": -0.55437,
+          "newMinVertexGap": -0.55437,
+          "bottomContactVertices": 9,
+          "visibleVertices": 99
         }
       ],
       "lame": {

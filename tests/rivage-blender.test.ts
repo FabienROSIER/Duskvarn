@@ -1,3 +1,5 @@
+import {loadCalcaire} from './calcaire-fixture.ts';
+const calcaire=await loadCalcaire();
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -54,7 +56,7 @@ test('canot : encombrement de la coque et avirons symétriques autour de leurs t
 test('Goulet : le basalte et les touffes Blender respectent le budget de visite',()=>{
   const models={basalt:geometry('basalt'),bent:geometry('bent')};
   for(let seed=0;seed<32;seed++){
-    const group=makeShoalVisual(seed,'visite',models);
+    const group=makeShoalVisual(seed,'visite',models,calcaire.model.AiguilleCalcaire);
     let total=0;
     for(const obj of group.children){
       assert.ok(obj instanceof Mesh);
