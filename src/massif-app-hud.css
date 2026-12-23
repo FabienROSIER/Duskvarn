@@ -23,3 +23,17 @@ body.massif-excursion #gauge-temp[data-massif-cold=recovery] :is(small,b){color:
 #massif-chantier-dialog :is(h2,h3,button)>svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 #massif-chantier-dialog button{width:100%;min-height:44px;display:flex;align-items:center;gap:8px;white-space:normal;text-align:left;margin:5px 0}
 #massif-chantier-dialog p{margin:5px 0;overflow-wrap:anywhere}
+
+/* Progressive portrait-only land layout. If anchor positioning is absent, the native messages layout is unchanged. */
+@media(max-width:589px) and (min-height:451px) and (orientation:portrait){
+ @supports (anchor-name: --massif-hud) and (position-anchor: --massif-hud) and (top: anchor(bottom)) and (max-height: anchor-size(height)){
+  body.in-game.massif-excursion:not(.aboard) #hud{anchor-name:--massif-hud}
+  body.in-game.massif-excursion:not(.aboard) .messages > #notice:not([hidden]):not(:empty){
+   position:fixed;position-anchor:--massif-hud;top:calc(anchor(bottom) + 6px);bottom:auto;
+   left:var(--edge-x);right:var(--edge-right);width:auto;max-width:none;box-sizing:border-box;margin:0;
+   /* Cap the notice above the central player view. Long notices remain readable by scrolling. */
+   max-height:min(10rem, max(0px, calc(42dvh - var(--edge-top) - anchor-size(height) - 6px)));
+   overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;scrollbar-width:thin;text-align:left;
+  }
+ }
+}
