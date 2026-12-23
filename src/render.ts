@@ -469,14 +469,7 @@ function makeWalkingPose(){
     return {phase,speed};
   };
 }
-function makePlayer(){
-  const model=new T.Group();
-  // Hache provisoire historique, traitée séparément de la silhouette du Naufragé.
-  const tool=new Clay().beam(v3(0,-.38,.05),v3(0,.27,.12),.043,0x6b4c37)
-    .shape(peb,0xb0bec0,.060,.265,.143,.205,.135,.087,.15,0,-.3)
-    .shape(post,0xc1ac8d,0,.17,.109,.126,.062,.133,.05,.1,0);
-  return {model,axe:sculpt(tool)};
-}
+function makePlayer(){return {model:new T.Group()};}
 function makeIntruder() {
   const group=new T.Group(), body=new T.Group(), halves:T.Group[]=[], ankles:T.Group[]=[];
   group.add(body);
@@ -1489,13 +1482,17 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   let hero:Awaited<ReturnType<typeof makeBlenderHero>>|undefined;
   const loadedHeroes=new WeakMap<T.Object3D,Awaited<ReturnType<typeof makeBlenderHero>>>();
-  canvas.dataset.hero='attente';
+  canvas.dataset.hero='attente';canvas.dataset.axeModel='attente';
+  function publishAxeStatus(status:string){canvas.dataset.axeModel=status;canvas.dispatchEvent(new Event('axe-model-status'));}
   const heroDisplay=createStrictHeroSlot(entity.model,async attempt=>{
     const {makeBlenderHero}=await import('./heros-blender.ts');
     const asset=heroRetryUrl(new URL('./assets/naufrage.glb',import.meta.url).href,attempt);
-    const model=await makeBlenderHero(asset,(x,z)=>worldHeight(liveSeed,x,z),entity.axe);
+    const model=await makeBlenderHero(asset,(x,z)=>worldHeight(liveSeed,x,z),status=>{if(heroDisplay.model()===model.scene)publishAxeStatus(status);});
     loadedHeroes.set(model.scene,model);return model.scene;
-  },model=>{loadedHeroes.get(model)?.disposeTools();releaseStaticModel(model);},12000,status=>{canvas.dataset.hero=status;canvas.dispatchEvent(new Event('hero-model-status'));});
+  },model=>{loadedHeroes.get(model)?.disposeTools();releaseStaticModel(model);},12000,status=>{
+    if(status==='blender'){const model=heroDisplay.model();hero=model?loadedHeroes.get(model):undefined;hero?.requestAxe();}
+    canvas.dataset.hero=status;canvas.dispatchEvent(new Event('hero-model-status'));
+  });
   function retryModels(){
     void loadDecor();
     if(canvas.dataset.lisiere==='indisponible')preloadLisiere(true);

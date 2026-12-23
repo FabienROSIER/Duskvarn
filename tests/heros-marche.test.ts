@@ -3,7 +3,7 @@ import {actionPose,harvestGesture,type Gesture} from '../src/hero-action.ts';
 import {makeSkiff,animateSkiff} from '../src/skiff-visual.ts';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Group,Vector3} from 'three';
+import {Vector3} from 'three';
 import {makeBlenderHero} from '../src/heros-blender.ts';
 
 async function loadHero(t:TestContext){
@@ -11,7 +11,7 @@ async function loadHero(t:TestContext){
   Object.assign(globalThis,{ProgressEvent:Event,self:globalThis,createImageBitmap:async()=>({width:1,height:1})});
   t.after(()=>{Reflect.deleteProperty(globalThis,'ProgressEvent');Reflect.deleteProperty(globalThis,'self');Reflect.deleteProperty(globalThis,'createImageBitmap');});
   const data=readFileSync(new URL('../src/assets/naufrage.glb',import.meta.url));
-  return makeBlenderHero('data:model/gltf-binary;base64,'+data.toString('base64'),()=>0,new Group());
+  return makeBlenderHero('data:model/gltf-binary;base64,'+data.toString('base64'),()=>0);
 }
 
 test('le Naufragé balance les bras à contre-pied et retrouve une pose détendue',async t=>{
