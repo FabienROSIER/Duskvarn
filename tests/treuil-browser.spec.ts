@@ -21,8 +21,8 @@ test('PC : vrai treuil, retour à la même traction après rechargement et une s
   await page.locator('#continue').click();
   const view=page.locator('canvas');
   await expect(view).toHaveAttribute('data-quai-rivage','blender',{timeout:14000});
-  await expect(view).toHaveAttribute('data-treuil-rivage','secours');
-  await expect.poll(()=>attempts).toBe(1);
+  await expect(view).toHaveAttribute('data-treuil-rivage','rivage');
+  await expect.poll(()=>attempts).toBe(1);await expect(view).toHaveAttribute('data-treuil-transport','indisponible');
   await page.locator('#camera-right').click();
   await page.keyboard.press('e');
   await page.locator('[data-choice="treuil"]').click();
@@ -102,4 +102,38 @@ test('aucune requête au titre ou pendant l’ouverture de la graine loin du qua
   await page.locator('#continue').click();
   await expect(page.locator('canvas')).toHaveAttribute('data-rivage','blender');
   expect(downloads).toBe(0);
+});
+
+test('double transport treuil : vrai Rivage synchrone, choix et traction au carnet, retard dédié puis une seule caisse',async({page},info)=>{
+ test.setTimeout(110000);await page.setViewportSize({width:844,height:390});
+ const now=new Date('2026-12-23T09:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
+ let parked:import('@playwright/test').Route|undefined;const retries:string[]=[],errors:string[]=[];let refused=0;
+ page.on('pageerror',err=>errors.push(err.message));
+ await page.route(/\/rivage-[^/]+\.glb$/,r=>{refused++;return r.abort();});
+ await page.route(/\/treuil-rivage-[^?]+\.glb/,r=>{if(new URL(r.request().url()).searchParams.has('retry')){retries.push(r.request().url());return r.continue();}parked=r;return;});
+ await page.addInitScript(()=>{
+  const w=window as Window&{__treuilDraws:number[]};w.__treuilDraws=[];
+  const proto=WebGL2RenderingContext.prototype,previous=proto.drawElements;
+  proto.drawElements=function(mode,n,type,offset){if(mode===4&&[4014,3984,1464].includes(n)&&!w.__treuilDraws.includes(n))w.__treuilDraws.push(n);return previous.call(this,mode,n,type,offset);};
+ });
+ await prepared(page,215);await page.locator('#continue').click();await page.clock.runFor(150);
+ const view=page.locator('#scene');await expect.poll(()=>!!parked).toBe(true);await expect.poll(()=>refused).toBe(1);
+ await expect(view).toHaveAttribute('data-rivage','secours');await expect(view).toHaveAttribute('data-treuil-rivage','rivage');
+ await expect(view).toHaveAttribute('data-treuil-transport','chargement');
+ await page.evaluate(()=>{(window as Window&{__treuilDraws:number[]}).__treuilDraws=[];});await page.clock.runFor(100);
+ await expect.poll(()=>page.evaluate(()=>(window as Window&{__treuilDraws:number[]}).__treuilDraws)).toEqual(expect.arrayContaining([4014,3984]));
+ await page.locator('#gather').click();await page.locator('[data-choice="treuil"]').click();const launched=await read(page);expect(launched.cargo).toBe('enRoute');
+ await page.clock.runFor(150);await expect(view).toHaveAttribute('data-treuil-caisse','en-route');
+ await expect.poll(()=>page.evaluate(()=>(window as Window&{__treuilDraws:number[]}).__treuilDraws)).toContain(1464);
+ await page.locator('#pause').click();const bytes=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);const before=await bytes();
+ await page.clock.fastForward(12500);await page.clock.runFor(150);await expect(view).toHaveAttribute('data-treuil-rivage','rivage');await expect(view).toHaveAttribute('data-treuil-transport','indisponible');
+ await expect(page.locator('#models-status')).toContainText('Treuil · Blender Rivage provisoire');expect(await bytes()).toEqual(before);
+ await page.screenshot({path:info.outputPath('treuil-rivage-synchrone.png')});
+ await page.locator('#retry-models').click();await expect(view).toHaveAttribute('data-treuil-transport','blender',{timeout:20000});await page.clock.runFor(150);await expect(view).toHaveAttribute('data-treuil-rivage','blender');
+ expect(retries).toHaveLength(1);expect(new URL(retries[0]).searchParams.get('retry')).toBe('2');
+ const original=parked!.request().url(),responded=page.waitForResponse(r=>r.url()===original);await parked!.continue();await responded;await page.clock.runFor(150);
+ expect(await bytes()).toEqual(before);expect(errors).toEqual([]);await page.locator('#resume').click();
+ const arrived=await stationWinchArrival(page,launched);expect(arrived.delivered.cargo).toBe('livre');
+ await page.keyboard.press('e');expect((await read(page)).bag).toEqual({bois:5,pierre:3,fibre:2,baies:0});
+ await page.keyboard.press('e');expect((await read(page)).bag).toEqual({bois:5,pierre:3,fibre:2,baies:0});
 });

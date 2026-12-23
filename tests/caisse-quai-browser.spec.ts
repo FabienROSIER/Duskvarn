@@ -1,3 +1,5 @@
+import {waitFendReady} from './fend-ready.ts';
+import {waitVestigesReady} from './vestiges-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {choose,dist,newWorld,restore,serialize,step} from '../src/world.ts';
 
@@ -61,6 +63,7 @@ test('portrait à l’aube : viser et ouvrir la caisse qui était masquée par l
     await expect(view).toHaveAttribute('data-quai-rivage-seed','42');
     await expect(view).toHaveAttribute('data-hero','blender',{timeout:14000});
     await expect(view).toHaveAttribute('data-treuil-caisse','livree');
+    await waitFendReady(p);
     await p.locator('#camera-right').tap();await p.locator('#camera-right').tap();
     await expect(p.locator('#objective')).toHaveText('Au quai · caisse à ouvrir');
     await expect.soft(p.locator('#hint')).toHaveText('Ouvrir la caisse du quai',{timeout:2500});
@@ -123,7 +126,7 @@ test('PC : hors rayon le quai reste un repère sans permettre d’ouvrir la cais
 
 test('PC : la stèle se lit à l’aube sans prendre la caisse non ouverte au quai',async({page},info)=>{
   test.setTimeout(65000);
-  await prepare(page,'ruines');await page.locator('#continue').click();
+  await prepare(page,'ruines');await page.locator('#continue').click();await waitVestigesReady(page);
   await expect(page.locator('#objective')).toHaveText('Ruines · stèle brisée');
   await expect(page.locator('#hint')).toHaveText('Lire la stèle brisée');
   await expect(page.locator('#gather')).toHaveAccessibleName('Lire la stèle brisée');
@@ -135,14 +138,16 @@ test('PC : la stèle se lit à l’aube sans prendre la caisse non ouverte au qu
   await page.screenshot({path:info.outputPath('aube-stele-prioritaire.png')});
 });
 
-test('la caisse reste guidée en secours avant la relève par la vraie voile Blender',async({page},info)=>{
+test('la caisse reste guidée avec le vrai Blender Rivage provisoire avant la relève par la voile dédiée',async({page},info)=>{
   test.setTimeout(80000);
   const model='**/treuil-rivage-*.glb';
   let requests=0;await page.route(model,r=>{requests++;return r.abort();});
   await prepare(page,'quai');await page.locator('#continue').click();
   const view=page.locator('canvas');await expect.poll(()=>requests).toBe(1);
-  await expect(view).toHaveAttribute('data-treuil-rivage','secours');
+  await expect(view).toHaveAttribute('data-treuil-rivage','rivage');
   await expect(view).toHaveAttribute('data-quai-rivage-seed','42');
+  await expect(view).toHaveAttribute('data-fend-sel','blender',{timeout:14000});
+  if(await page.locator('#pause-panel').isVisible()){await expect(page.locator('#resume')).toBeEnabled();await page.locator('#resume').click();}
   await page.locator('#camera-right').click();await page.locator('#camera-right').click();
   await expect(page.locator('#gather')).toHaveAttribute('aria-label','Ouvrir la caisse du quai');
   await expect(page.locator('.world-marker')).toHaveText('Caisse');

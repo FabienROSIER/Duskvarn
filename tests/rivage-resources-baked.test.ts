@@ -78,9 +78,9 @@ test('cumul Rivage/Canot : résiduel 18 maillages exacts, Mur I valide et aucun 
  const render=readFileSync(new URL('../src/render.ts',import.meta.url),'utf8');
  assert.match(render,/const \{reef,lantern:lanternGeometry,fork,diamond,\.\.\.networkParts\}=parts/);
  const targets=render.match(/const models=\{([\s\S]*?)\};/)?.[1]??'';
- assert.match(targets,/\.\.\.networkParts,\.\.\.dock,basket:shoalModels\.basket/);
+ assert.match(targets,/\.\.\.networkParts,basket:shoalModels\.basket/);
  assert.match(targets,/frame:covers\[0\],canvas:covers\[1\],wall:fencing,hearth:base,flame/);
- assert.doesNotMatch(targets,/\b(hull|port|starboard):/);
+ assert.doesNotMatch(targets,/\.\.\.dock|\b(hull|port|starboard|ledge|stele|winch|sail|cargo):/);
  assert.match(render,/gouletOuvrages\.sync\(s,parts\.lantern,optiqueAsset\.model\(\)\)/);
  assert.match(render,/citeScene\.sync\(s,parts\.lantern,optiqueAsset\.model\(\)\)/);
 });

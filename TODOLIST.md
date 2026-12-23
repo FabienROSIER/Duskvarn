@@ -1,5 +1,11 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .118 danger/refuge — laboratoire
+
+- [x] Source corrigée 25/25, fusion CPU uniquement.
+- [ ] Chromium cumul exact : 25 source et voisins héros/hache, quai, chaleur, toit, carrelet, réel retour marin, Cloches.
+- [ ] .117 publique vérifiée, reparent .118, revue exhaustive avant promotion et preuve Pages.
+
 ## .117 Fours, ferrures et quai Rivage — laboratoire
 
 - [x] Cumul de sources Fours/ferrures et quai Rivage qualifiées séparément (4/4 et 4/4).

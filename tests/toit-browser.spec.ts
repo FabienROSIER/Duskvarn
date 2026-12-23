@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,restore,serialize,place,choose,warmth,type State} from '../src/world.ts';
 const key='duskvarn-v1-1',asset='**/abri-*.glb';
@@ -138,13 +139,13 @@ test('un ancien carnet au refuge conserve la voile gratuite même à côté d’
   delete keyOnly.buildings[1].roofPaid;
   const legacy=JSON.stringify(keyOnly);
   expect(keyOnly.buildings.map((item:any)=>Object.keys(item))).toEqual(Array(3).fill(['id','kind','x','z','a']));
-  await resume(page,legacy);
+  await resume(page,legacy);await waitRefugeReady(page);
   const v=page.locator('canvas');
   await expect(v).toHaveAttribute('data-toit-rendus','1|1',{timeout:14000});
   await expect(v).toHaveAttribute('data-toit-premier','rivage');
   await expect(v).toHaveAttribute('data-foyer-flamme','allumee');
   await page.screenshot({path:info.outputPath('toit-libere-et-construit-ancien-carnet.png')});
-  await page.reload();await page.locator('#continue').click();
+  await page.reload();await page.locator('#continue').click();await waitRefugeReady(page);
   await expect(v).toHaveAttribute('data-toit-rendus','1|1',{timeout:14000});
   await expect(v).toHaveAttribute('data-toit-premier','rivage');
   expect((await read(page)).buildings).toEqual(keyOnly.buildings);
