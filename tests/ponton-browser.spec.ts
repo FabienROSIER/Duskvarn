@@ -66,10 +66,15 @@ test('la cale ancienne ne permet pas de rembarquer invisible ; recharger depuis 
   const action=page.locator('#gather'),canvas=page.locator('canvas');
   await expect(canvas).toHaveAttribute('data-ponton','indisponible');await expect(action).toBeDisabled();
   const before=await read(page);await page.keyboard.press('e');const landed=await read(page);expect(landed.region).toBe('shoal');expect(serialize(landed)).toBe(serialize(before));expect(landed.nav).toEqual(near.nav);
-  await page.locator('#pause').click();await expect(page.locator('#models-status')).toContainText('Ponton du Goulet · indisponible');
+  await page.locator('#pause').click();await expect(page.locator('#pause-panel')).toBeVisible();
+  // Le statut doit être rempli au geste Pause, sans avancer l’horloge gelée.
+  await expect(page.locator('#models-status')).toContainText('Ponton du Goulet · indisponible');
   await page.locator('#retry-models').click();await expect(canvas).toHaveAttribute('data-ponton','blender',{timeout:14000});
   expect(urls).toHaveLength(2);expect(urls[0]).not.toBe(urls[1]);
   await expect(page.locator('#models-status')).toContainText('Ponton du Goulet · Blender');
+  // Une vraie trame sous Pause pour la capture ; aucun pas du monde. Le statut
+  // Blender ci-dessus a déjà été vérifié avant cette trame.
+  await page.clock.runFor(60);expect(serialize(await read(page))).toBe(serialize(landed));
   await page.locator('#resume').click();await page.screenshot({path:info.outputPath('03-ponton-goulet-blender-pc.png')});
   expect((await read(page)).chart.docks.shoal).toEqual(near.chart.docks.shoal);
   expect((await read(page)).player.x).toEqual(landed.player.x);

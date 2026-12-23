@@ -314,7 +314,7 @@ function pause(){
   if(!menu.hidden&&guardLisiere())return;
   watching=null;
   closeSurvey();menu.hidden=!menu.hidden;lockControls();
-  if(!menu.hidden){save();$('resume').focus();}
+  if(!menu.hidden){modelStatus();save();$('resume').focus();}
   else $('pause').focus();
 }
 function trapDialog(el:HTMLElement){
@@ -1493,7 +1493,7 @@ try{scene=makeRenderer(canvas);}catch{
 showSave();
 if(seedBox.value==='')seedBox.value=String(seedDefault);
 hud();
-canvas.addEventListener('ponton-status',()=>{if(started){hintStamp=-1;hud();if(!menu.hidden)modelStatus();}});
+canvas.addEventListener('ponton-status',()=>{if(started){if(session.excursion&&canvas.dataset.ponton==='blender')scene.presentMountedPier(s);hintStamp=-1;hud();if(!menu.hidden)modelStatus();}});
 let last=0;
 function frame(now:number){
   const dt=last?Math.min(.075,(now-last)/1000):0;last=now;
