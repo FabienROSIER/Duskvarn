@@ -2,12 +2,12 @@
 
 ## État synthétique au 23/12/2026 — préparation 0.1.112
 
-Dernière version **publique et vérifiée** à la rédaction : .110 (db25a0ba, [jeu](https://fabienrosier.github.io/Duskvarn/?v=db25a0ba), 614 moteur, 471 parcours, 49 garde-fous CI, 64/64 fichiers Pages exacts). .111 corrigée est fusionnée : PR114 478/478 parcours, main b3269acf tree fb024a12 identique au candidat ; [production #212](https://github.com/FabienROSIER/Duskvarn/actions/runs/51275268968) en cours, publication non attestée. Cette .112 reste **laboratoire** : reparent préparé sur cet arbre exact, attendre .111 publique vérifiée et qualifier .112 avant tout lien Pages.
+Dernière version **publique et vérifiée** : .111 (b3269acf, [jeu](https://fabienrosier.github.io/Duskvarn/?v=b3269acf), 478/478 parcours, 49 garde-fous CI, 68/68 fichiers Pages SHA exacts, manifest `2eff15eab3e7ea373c2e7c036697aa495f558c295811b34b50fc6f5c1f7d1a21`; [production #212](https://github.com/FabienROSIER/Duskvarn/actions/runs/51275268968) et deux smokes publics sur les vrais gestes, 2/2 en 39,4 s). Cette .112 reste **candidate non publiée**, reparent préparé sur cet arbre exact ; PR115 a révélé deux attentes historiques de statut Cloches à actualiser, nouvelle recette exhaustive nécessaire avant fusion. .110 demeure un jalon public historique (db25a0ba).
 
 ### Fait et vérifié
 
 - Socle public .110 : premières nuits et choix toit/treuil, camp et fabrication, canot, Goulet/Cité/Cloches, vestiges et ouvrages natifs, Mur II/porte et Aulnaie Blender. La publication .110 a été vérifiée sur l'artefact réel ; aucun téléphone physique vérifié.
-- Cumul .111 corrigé et fusionné après recette PR114 (publication en cours) : repères Goulet/Aiguilles, vrais Établis I/II, casier et caillebotis ; synchronisation des six parcours historiques sur les modèles chargés, sans retirer d'assertions. Production et octets publics encore à vérifier.
+- Cumul .111 corrigé, fusionné, publié et vérifié après recette PR114 : repères Goulet/Aiguilles, vrais Établis I/II, casier et caillebotis ; synchronisation des six parcours historiques sur les modèles chargés, sans retirer d'assertions. Production et octets publics vérifiés 68/68.
 - Cumul .112 laboratoire : Halle, toits et jardins, quai de Cloches, aiguilles et lame calcaire authentiques Blender ; pictogrammes complets plans/recettes/cartes du camp. Source 05fb944d, preuve 6bcbe04c : 643 moteur, 491 parcours recensés (478 historiques conservés), 19/19 ciblés Chromium, dont les six historiques .111 réparés. Les captures montrent les objets et libellés à leurs vrais emplacements, sans modifier carnet/stock/relief. [Preuves](docs/QA-CUMUL-DA-UI-112-LAB.md).
 
 ### À améliorer
@@ -25,7 +25,7 @@ Dernière version **publique et vérifiée** à la rédaction : .110 (db25a0ba, 
 | 2 · Autre rivage | Retours et explorations historiques Goulet/Cité/Cloches publiés ; rendre destinations et navigation naturellement lisibles, sans itinéraire imposé. |
 | 3 · Le vent travaille | Câble natif public et coûts contrôlés ; Moulin des relais séparé, tester retour et intégration sûre des anciens carnets avant publication. |
 | 4 · Archipel qui répond | Laboratoires Dent/Massif et arcs facultatifs distincts ; améliorer découverte, motivations et vrai retour. Ligne rouge finale avec effet réel, partie libre ensuite, encore à concevoir/qualifier ; pas .112. |
-| 5 · Version présentable | Reparent .112 exact préparé → revue indépendante et recette GitHub exhaustive 491 ou inventaire actualisé (PR de qualification parallèle possible, sans déploiement) → .111 publique vérifiée et base exacte avant fusion .112 → vérification réelle Pages. Appareils physiques, performance et DA exhaustive restent ouverts. |
+| 5 · Version présentable | Reparent .112 exact préparé → revue indépendante et recette GitHub exhaustive 491 ou inventaire actualisé (PR de qualification parallèle possible, sans déploiement) → base .111 désormais publique vérifiée et exacte avant fusion .112 → vérification réelle Pages. Appareils physiques, performance et DA exhaustive restent ouverts. |
 
 Détails, mesures et traces historiques conservés ci-dessous ; les anciennes dates de statut décrivent leur jalon, et ne remplacent pas cette synthèse d'état.
 

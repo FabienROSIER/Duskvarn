@@ -14,10 +14,10 @@
 
 ### Reste à faire / portes de publication
 - [x] .111 : recette PR114 478/478 verte et main fusionnée b3269acf (tree fb024a12 identique au candidat).
-- [ ] .111 : vérifier la publication réelle, [production #212](https://github.com/FabienROSIER/Duskvarn/actions/runs/51275268968) en cours (dernière .110 Pages vérifiée à cette préparation).
+- [x] .111 : publication réelle vérifiée, [production #212](https://github.com/FabienROSIER/Duskvarn/actions/runs/51275268968) succès, 68/68 fichiers Pages SHA CI exacts (manifest `2eff15eab3e7ea373c2e7c036697aa495f558c295811b34b50fc6f5c1f7d1a21`), smokes 2/2 en 39,4 s. [Version publique .111](https://fabienrosier.github.io/Duskvarn/?v=b3269acf).
 - [x] Reparent .112 sur main .111 fusionnée, tree qualifié exact fb024a12 : comparaison source/arbres, corrections historiques conservées.
-- [ ] Revue indépendante puis recette GitHub intégrale .112 (491 + nouveaux scénarios éventuels), garde-fous CI, zéro échec/skip/flaky. Une PR de qualification en brouillon peut tourner en parallèle de la production .111 si le coordinateur la lance (aucun déploiement depuis une PR).
-- [ ] Ne fusionner .112 qu’après confirmation .111 publique et contrôle de la base exacte. Pas de fusion depuis ce lot préparatoire.
+- [ ] Revue indépendante puis recette GitHub intégrale .112 (491 + nouveaux scénarios éventuels), garde-fous CI, zéro échec/skip/flaky. PR115 a détecté deux attentes historiques incorrectes du statut enrichi Cloches (shards 1/3 verts) ; recette intégrale corrigée à relancer, aucun déploiement depuis une PR.
+- [ ] Ne fusionner .112 qu’après revue et recette intégrale corrigée ; .111 désormais publique vérifiée, conserver le contrôle de base exacte. Pas de fusion depuis ce lot préparatoire.
 - [ ] Après autorisation et critères satisfaits uniquement : publication et preuve des fichiers réellement en ligne + smoke public, alors transmettre lien jouable et geste concret.
 
 Les tâches historiques ci-dessous conservent leurs décisions et références ; cet état récent prévaut sur les jalons anciens.
