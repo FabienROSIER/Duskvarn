@@ -88,7 +88,9 @@ for(const mode of ['normal','volontaire','delai'] as const)test(`refuge ancien :
  const s=seed(true),date=new Date('2026-12-23T09:00:00Z');await p.clock.install({time:date});await p.clock.pauseAt(new Date(date.getTime()+1000));
  let parked:import('@playwright/test').Route|undefined;const retries:string[]=[],errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));
  await p.route(/\/refuge-roche-[^?]+\.glb/,r=>{if(new URL(r.request().url()).searchParams.has('retry')){retries.push(r.request().url());return r.continue();}parked=r;return;});
- await resume(p,serialize(s));await p.clock.runFor(150);await expect.poll(()=>!!parked).toBe(true);
+ await resume(p,serialize(s));
+ await expect(p.locator('#hint')).toContainText('Refuge sous roche · modèle Blender en chargement');
+ await p.clock.runFor(150);await expect.poll(()=>!!parked).toBe(true);
  const view=p.locator('#scene');await expect(view).toHaveAttribute('data-refuge-roche','chargement');
  await expect(p.locator('#pause-panel')).toBeHidden();await expect(p.locator('#hint')).toContainText('Refuge sous roche · modèle Blender en chargement');
  const bytes=()=>p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key),before=await bytes(),frozen=await read(p);

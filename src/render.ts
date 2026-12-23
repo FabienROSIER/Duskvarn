@@ -1228,16 +1228,16 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let vestigesAsset:Awaited<ReturnType<typeof makeVestiges>>|undefined;
   let vestigesLoading=false,vestigesAttempted=false,vestigesAttempts=0;
   canvas.dataset.creteVestige="attente";
-  canvas.dataset.vestiges='aucun';
+  canvas.dataset.vestiges='aucun';canvas.dataset.vestigesTransport='attente';
   function preloadVestiges(retry=false){
     if(vestigesAsset||vestigesLoading||dead||(vestigesAttempted&&!retry))return;
-    vestigesAttempted=vestigesLoading=true;canvas.dataset.creteVestige="chargement";
+    vestigesAttempted=vestigesLoading=true;canvas.dataset.creteVestige="chargement";canvas.dataset.vestigesTransport="chargement";
     const attempt=++vestigesAttempts;
     void import('./vestiges-blender.ts').then(async({makeVestiges})=>{
       const asset=await lisiereDeadline(()=>makeVestiges(lisiereRetryUrl(new URL('./assets/vestiges-rivage.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
-      vestigesAsset=asset;
-    }).catch(()=>{if(!dead)canvas.dataset.creteVestige="indisponible";})
+      vestigesAsset=asset;canvas.dataset.vestigesTransport="blender";
+    }).catch(()=>{if(!dead)canvas.dataset.creteVestige=canvas.dataset.vestigesTransport="indisponible";})
       .finally(()=>{vestigesLoading=false;});
   }
   function syncVestiges(s:State){

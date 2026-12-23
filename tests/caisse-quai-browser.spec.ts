@@ -1,3 +1,4 @@
+import {waitFendReady} from './fend-ready.ts';
 import {waitVestigesReady} from './vestiges-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {choose,dist,newWorld,restore,serialize,step} from '../src/world.ts';
@@ -61,6 +62,7 @@ test('portrait à l’aube : viser et ouvrir la caisse qui était masquée par l
     await expect(view).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
     await expect(view).toHaveAttribute('data-hero','blender',{timeout:14000});
     await expect(view).toHaveAttribute('data-treuil-caisse','livree');
+    await waitFendReady(p);
     await p.locator('#camera-right').tap();await p.locator('#camera-right').tap();
     await expect(p.locator('#objective')).toHaveText('Au quai · caisse à ouvrir');
     await expect.soft(p.locator('#hint')).toHaveText('Ouvrir la caisse du quai',{timeout:2500});
@@ -141,6 +143,8 @@ test('la caisse reste guidée avec le vrai Blender Rivage provisoire avant la re
   await prepare(page,'quai');await page.locator('#continue').click();
   const view=page.locator('canvas');await expect.poll(()=>requests).toBe(1);
   await expect(view).toHaveAttribute('data-treuil-rivage','rivage');
+  await expect(view).toHaveAttribute('data-fend-sel','blender',{timeout:14000});
+  if(await page.locator('#pause-panel').isVisible()){await expect(page.locator('#resume')).toBeEnabled();await page.locator('#resume').click();}
   await page.locator('#camera-right').click();await page.locator('#camera-right').click();
   await expect(page.locator('#gather')).toHaveAttribute('aria-label','Ouvrir la caisse du quai');
   await expect(page.locator('.world-marker')).toHaveText('Caisse');

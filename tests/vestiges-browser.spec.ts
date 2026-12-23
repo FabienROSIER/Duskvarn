@@ -86,10 +86,12 @@ test('ancien carnet des ruines : transport suspendu, retry distinct et réponse 
  await p.route(/\/vestiges-rivage-[^?]+\.glb/,r=>{if(new URL(r.request().url()).searchParams.has('retry')){retries.push(r.request().url());return r.continue();}parked=r;return;});
  await load(p);await p.clock.runFor(150);await expect.poll(()=>!!parked).toBe(true);await expect(p.locator('#pause-panel')).toBeVisible();await expect(p.locator('#resume')).toBeDisabled();
  const bytes=()=>p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key),before=await bytes();
- await p.clock.fastForward(12500);await p.clock.runFor(150);await expect(p.locator('#scene')).toHaveAttribute('data-vestiges','indisponible');expect(await bytes()).toEqual(before);
- await p.locator('#retry-lisiere').click();await expect(p.locator('#scene')).toHaveAttribute('data-vestiges','blender',{timeout:20000});await p.clock.runFor(150);
+ await p.clock.fastForward(12500);await p.clock.runFor(150);await expect(p.locator('#scene')).toHaveAttribute('data-vestiges','indisponible');await expect(p.locator('#scene')).toHaveAttribute('data-vestiges-transport','indisponible');expect(await bytes()).toEqual(before);
+ await p.locator('#retry-lisiere').click();await expect(p.locator('#scene')).toHaveAttribute('data-vestiges-transport','blender',{timeout:20000});
+ await p.clock.runFor(150);await expect(p.locator('#scene')).toHaveAttribute('data-vestiges','blender');
+ await p.clock.runFor(150);
  expect(retries).toHaveLength(1);expect(new URL(retries[0]).searchParams.get('retry')).toBe('2');
  const original=parked!.request().url(),responded=p.waitForResponse(r=>r.url()===original);await parked!.continue();await responded;await p.clock.runFor(150);
- expect(await bytes()).toEqual(before);expect(errors).toEqual([]);await expect(p.locator('#resume')).toBeEnabled();
+ expect(await bytes()).toEqual(before);expect(errors).toEqual([]);await expect(p.locator('#scene')).toHaveAttribute('data-vestiges-transport','blender');await expect(p.locator('#scene')).toHaveAttribute('data-vestiges','blender');await expect(p.locator('#resume')).toBeEnabled();
  await p.locator('#resume').click();await p.clock.runFor(150);await p.locator('#gather').click();expect((await read(p)).visits.ruins).toBe(true);
 });
