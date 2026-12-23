@@ -1,5 +1,6 @@
 import {massifThermalReading,type MassifColdBand} from './massif-thermal-reading.ts';
 import type {MassifOwner,MassifModelGate} from './expedition-massif-owner.ts';
+import {chantierView} from './massif-chantier-app.ts';
 import {massifFieldControls,massifCampDraft,massifDraftKey} from './massif-app-camp.ts';
 import './massif-app-hud.css';
 import {nativeMassifPassage,presentationNativeMassif} from './expedition-massif.ts';
@@ -57,6 +58,7 @@ import {constructionGround} from './world.ts';
 import {ferrureAssetBarrier,foursAssetBarrier,forgeSites,forgeView,forgeAction,useForge,forgeWarmth,ferrureStock,ferrureWallIds,forgeLearned,ferrureSupports,canPlaceFerrure,placeFerrure,manageClochesSession} from './fours.ts';
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const massifLab=import.meta.env.MODE==='expedition-massif-lab';
+const chantierLab=massifLab&&new URLSearchParams(location.search).get('chantier-lab')==='1';
 const dentLab=import.meta.env.MODE==='expedition-dent-lab'||massifLab;
 const expeditionLab=import.meta.env.MODE==='expedition-v11-lab'||dentLab;
 const expeditionRepo=expeditionLab?makeExpeditionRepository(createExpeditionIndexedDriver()):null;
@@ -71,7 +73,7 @@ function loadDent(){
 let massifOwner:MassifOwner|null=null,massifScene:Awaited<ReturnType<NonNullable<ReturnType<typeof makeRenderer>['prepareMassif']>>>|null=null;
 type MassifRuntime=ReturnType<typeof import('./massif-app-runtime.ts').makeMassifRuntime>;
 let massifApi:Promise<MassifRuntime>|undefined;
-function loadMassif(){if(!massifLab)throw Error('Massif réservé au laboratoire.');return massifApi??=import('./massif-app-runtime.ts').then(({makeMassifRuntime})=>makeMassifRuntime()).catch(e=>{massifApi=undefined;throw e;});}
+function loadMassif(){if(!massifLab)throw Error('Massif réservé au laboratoire.');return massifApi??=import('./massif-app-runtime.ts').then(({makeMassifRuntime})=>makeMassifRuntime(chantierLab)).catch(e=>{massifApi=undefined;throw e;});}
 const activeNativeOwner=()=>massifOwner??dentOwner;
 const activeDentSource=()=>expeditionMount??expeditionStage;
 const massifTrip=()=>massifLab&&massifOwner?presentationNativeMassif(massifOwner.session):null;
@@ -92,6 +94,7 @@ const combatImpact=makeCombatImpact($('combat-impact'),canvas);
 const seedBox=$<HTMLInputElement>('seed');
 const slots=$<HTMLSelectElement>('slots');
 const book=$<HTMLDialogElement>('workshop');
+let chantierDialog:HTMLDialogElement|null=null;
 const intro=$('intro'), openingView=$('opening-view'), menu=$('pause-panel'),choices=$('choice-panel'),construction=$('build-panel');
 const surveyPanel=$('survey-panel'),surveyOpen=$<HTMLButtonElement>('survey-open'),surveyAlign=$<HTMLButtonElement>('survey-align'),chalkDraw=$<HTMLButtonElement>('chalk-draw'),chalkErase=$<HTMLButtonElement>('chalk-erase'),buildTool=$<HTMLButtonElement>('build');
 let surveying=false,explicitAlignment=false,useMetalFeet=false,ferrurePreviewValid=false,lastFerrureKey="";
@@ -849,6 +852,27 @@ function offerDent(){
  };
  dialog.showModal();confirm.focus();
 }
+/** Local inherited worksite dialog. The native owner is the only writer; world stays paused. */
+function openChantier(){
+ const current=massifOwner;if(!chantierLab||!current||blocked()||massifBuilding||!chantierView(current.session,!massifBlocked())?.action||chantierDialog)return;const owner=current;
+ watching=null;lockControls();const dialog=document.createElement('dialog');chantierDialog=dialog;dialog.id='massif-chantier-dialog';dialog.className='glass';dialog.setAttribute('aria-label','Ancien chantier');document.body.append(dialog);
+ let working=false,confirmRemove=false;
+ const close=()=>{if(working)return;dialog.close();dialog.remove();if(chantierDialog===dialog)chantierDialog=null;lockControls();hud();$('gather').focus({preventScroll:true});};
+ const alive=()=>massifOwner===owner&&owner.active()&&!massifBlocked()&&!document.hidden;
+ async function act(run:()=>{ok:boolean;why:string}){if(working||!alive())return;working=true;confirmRemove=false;const result=run();render(result.why);if(result.ok){sounds.play('poser');const ok=await owner.save();working=false;if(!ok){close();feedback('Carnet changé : les copies restent préservées.',false);return;}}else{working=false;sounds.play('erreur');}render(result.why);hud();}
+ function render(message=''){
+  const view=chantierView(owner.session,alive());dialog.replaceChildren();const title=document.createElement('h2');title.append(planIcon('etabli'),'Ancien chantier');dialog.append(title);
+  const note=document.createElement('p');note.textContent=view?.phase==='ruine'?'Deux planches anciennes, trois manquantes. La restauration est facultative.':'Plancher restauré : les trois planches ajoutées restent récupérables.';dialog.append(note);
+  if(view){const reason=document.createElement('p');reason.textContent=view.change.why;dialog.append(reason);const change=document.createElement('button');change.type='button';change.id='chantier-change';change.disabled=working||!view.change.ok;
+    if(view.phase==='ruine'){change.append(planIcon('mur'),'Restaurer · −3 bois');change.onclick=()=>void act(()=>owner.repairChantier());}
+    else{change.append(planIcon('mur'),confirmRemove?'Confirmer le retrait · +3 bois':'Retirer les trois planches ajoutées · +3 bois');change.onclick=()=>{if(confirmRemove)void act(()=>owner.removeChantier(true));else{confirmRemove=true;render();}};}
+    dialog.append(change);const stockNote=document.createElement('p');stockNote.textContent='Sac : '+owner.session.cloches.world.bag.bois+' bois';dialog.append(stockNote);
+    if(view.workbench){const bench=document.createElement('h3');bench.append(planIcon('etabli'),'Établi I à portée');dialog.append(bench);for(const r of view.recipes){const button=document.createElement('button');button.type='button';button.dataset.chantierRecipe=r.id;button.disabled=working||!!r.why;button.textContent=r.name+' · '+r.parts.map(p=>p.have+'/'+p.need+' '+p.key).join(' · ')+(r.why?' · '+r.why:'');button.onclick=()=>void act(()=>owner.assembleChantier(r.id));dialog.append(button);}}
+  }else{const unavailable=document.createElement('p');unavailable.textContent='Appui ou modèles indisponibles.';dialog.append(unavailable);}
+  const status=document.createElement('p');status.setAttribute('role','status');status.textContent=working?'Enregistrement de la copie…':message;dialog.append(status);const cancel=document.createElement('button');cancel.type='button';cancel.id='chantier-close';cancel.textContent='Fermer';cancel.disabled=working;cancel.onclick=close;dialog.append(cancel);
+ }
+ dialog.oncancel=e=>{e.preventDefault();close();};render();dialog.showModal();dialog.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();hud();
+}
 async function offerMassif(){
  const source=dentOwner;if(!massifLab||!source||massifOwner||!atMassifPass()||expeditionLeaving)return;
  expeditionLeaving=true;watching=null;lockControls();closeSurvey();
@@ -880,7 +904,8 @@ function action(){
    if(massifBuilding)return;
    const control=massifFieldControls(massifOwner.session,!massifBlocked());
    if(control.action==='gather'&&control.resource){outcome(massifOwner.gather(control.resource.id),control.resource.kind==='bois'?'bois':control.resource.kind==='pierre'?'silex':'outil');return;}
-   if(control.action==='dock'||control.action==='embark'){const before=massifTrip()?.atSea,r=massifOwner.action();if(before!==massifTrip()?.atSea||!massifTrip())lockControls();outcome(r);}
+   if(control.action==='dock'||control.action==='embark'){const before=massifTrip()?.atSea,r=massifOwner.action();if(before!==massifTrip()?.atSea||!massifTrip())lockControls();outcome(r);return;}
+   if(control.action==='none'&&chantierLab&&chantierView(massifOwner.session,!massifBlocked())?.action)openChantier();
    return;
   }
   if(atMassifPass()){if(massifOwner)void reenterMassif();else void offerMassif();return;}
@@ -937,7 +962,7 @@ function action(){
   const tip=firstCarry&&r.ok?counterweightCarryTip(s):undefined;
   outcome(tip?{...r,why:tip}:r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
-function blocked(){return expeditionLeaving||massifBlocked()||!!(activeNativeOwner()&&(activeNativeOwner()!.conflict()||!heroReady()))||canotBlocked()||carreletHeldBlocked()||lisiereBlocked()||constructionBlocked()||cableTransitBarrier()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function blocked(){return !!chantierDialog?.open||expeditionLeaving||massifBlocked()||!!(activeNativeOwner()&&(activeNativeOwner()!.conflict()||!heroReady()))||canotBlocked()||carreletHeldBlocked()||lisiereBlocked()||constructionBlocked()||cableTransitBarrier()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function openMap(trigger?:HTMLButtonElement){
   if(alpineTrip())return;
   if(session.excursion&&!session.seen)return;
@@ -1108,8 +1133,9 @@ function hud(){
    const gauge=$('gauge-temp');gauge.dataset.massifCold=thermal.band;gauge.title=thermal.hint??'Chaleur';if(thermal.notice)feedback(thermal.notice,thermal.band==='recovery');
    for(const id of ['craft','attack'])$<HTMLButtonElement>(id).disabled=true;mapButton.disabled=true;document.body.classList.toggle('aboard',alpine.atSea);
    const control=massifFieldControls(massifOwner!.session,!massifBlocked()),builder=$<HTMLButtonElement>('build'),buildLabel=control.build==='discover'?'Explorer la Combe':'Construire';builder.querySelector('span')!.textContent=buildLabel;builder.setAttribute('aria-label',buildLabel);builder.disabled=control.build==='none'||blocked();builder.hidden=control.build==='none';
-   const btn=$<HTMLButtonElement>('gather'),resource=control.resource,label=resource?(resource.kind==='bois'?'Récolter du bois':resource.kind==='pierre'?'Récolter la pierre':'Récolter la fibre'):control.action==='dock'?'Accoster':control.action==='embark'?'Rembarquer':alpine.atSea?'À la barre':'Explorer à pied';btn.querySelector('span')!.textContent=label;btn.setAttribute('aria-label',label);btn.removeAttribute('aria-describedby');if(resource)btn.dataset.resourceTarget=resource.id;else btn.removeAttribute('data-resource-target');btn.disabled=control.action==='none'||massifBuilding||blocked();btn.classList.toggle('primary',!btn.disabled);
-   if(massifBuilding)hint.hidden=true;else bearing(hint,thermal.hint??(massifBlocked()?'Massif : modèles indisponibles · Pause pour recharger.':resource?'Ressource à portée · '+resource.left+' restant.':alpine.atSea?'Navigue vers le mouillage, ralentis avant d’accoster.':control.build==='discover'?'La Combe peut être explorée librement ; le canot attend.':'Le canot attend au mouillage. Explore le relief.'),alpine.atSea?screenOctant(alpine.target.x-alpine.player.x,alpine.target.z-alpine.player.z,azimuth):null);return;
+   const yard=chantierLab?chantierView(massifOwner!.session,!massifBlocked()):null,yardAction=control.action==='none'&&!!yard?.action;
+   const btn=$<HTMLButtonElement>('gather'),resource=control.resource,label=yardAction?'Ancien chantier':resource?(resource.kind==='bois'?'Récolter du bois':resource.kind==='pierre'?'Récolter la pierre':'Récolter la fibre'):control.action==='dock'?'Accoster':control.action==='embark'?'Rembarquer':alpine.atSea?'À la barre':'Explorer à pied';btn.querySelector('span')!.textContent=label;btn.setAttribute('aria-label',label);btn.removeAttribute('aria-describedby');if(resource)btn.dataset.resourceTarget=resource.id;else btn.removeAttribute('data-resource-target');btn.disabled=control.action==='none'&&!yardAction||massifBuilding||blocked();btn.classList.toggle('primary',!btn.disabled);
+   if(massifBuilding)hint.hidden=true;else bearing(hint,thermal.hint??(massifBlocked()?'Massif : modèles indisponibles · Pause pour recharger.':resource?'Ressource à portée · '+resource.left+' restant.':yard?.hint??(alpine.atSea?'Navigue vers le mouillage, ralentis avant d’accoster.':control.build==='discover'?'La Combe peut être explorée librement ; le canot attend.':'Le canot attend au mouillage. Explore le relief.')),alpine.atSea?screenOctant(alpine.target.x-alpine.player.x,alpine.target.z-alpine.player.z,azimuth):null);return;
   }
   if(massifLab){const b=$<HTMLButtonElement>('build');b.hidden=false;b.querySelector('span')!.textContent='Construire';b.removeAttribute('aria-label');if(massifHadThermal){massifHadThermal=false;massifColdBand='none';const gauge=$('gauge-temp');delete gauge.dataset.massifCold;gauge.title='Chaleur';const cover=$('sheltered');if(cover.title!=='À couvert'){cover.title='À couvert';cover.querySelector('small')!.textContent='À couvert';cover.querySelector('use')!.setAttribute('href','#act-tent');}}}
   if(dentLab){

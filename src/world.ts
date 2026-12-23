@@ -1993,6 +1993,7 @@ export function assemble(s:State,id:string):Result{return assembleWithBench(s,id
 /** LAB-only physical support adapter. Caller must prove actual local bench access;
  * no invented building, player relocation, alternate inventory or normal branch change.
  * Inherited workbench I offers the three established equipment recipes only. */
+export function localWorkshopRecipeState(s:State,r:Recipe){return recipeStateWithBench(s,r,['pic','cape','lame'].includes(r.id));}
 export function assembleAtVerifiedLocalBench(s:State,id:string):Result{
  if(!['pic','cape','lame'].includes(id))return refused('Recette non proposée à cet établi I.');
  return assembleWithBench(s,id,true);

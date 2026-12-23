@@ -1,0 +1,23 @@
+✔ chantier explicit native v11 capability, 5-token Moulin and old readers preserve (1651.47791ms)
+✔ chantier dedicated sealed CAS, source original/no old format, no downgrade (397.599901ms)
+✔ chantier IDB opens only the separately named database and does not fall back (0.93296ms)
+✔ native route sees inherited effective floor without Combe activation and preserves base terrain (1659.398359ms)
+✔ native paid chantier repair, real ramp walk, saved appui, refund once and no roof overlap (2707.853073ms)
+✔ chantier owner explicitly mounts its own pair and asset status gates every mutation (240.345082ms)
+Massif owner native return {"seed":42,"ticks":11981,"total":464.74999999958663,"checkpoints":4,"revision":5,"moulin":{"status":"source-vide","source":0,"rack":0,"completed":4,"issued":12,"debited":12,"dose":0,"energy":180,"duration":45,"enabled":true,"wind":{"rotorY":3.185421595026037,"terrainClear":1,"clearFraction":1,"screen":false,"wind":0.78,"power":1}},"sha":"7ba1d1b6bdc633d71dcf019ddc358ad2e3d17ca91f690166233e7ea707e806ee"}
+✔ one real Massif owner from exact Dent gate to paid camp, Dent and Goulet 42 (4799.47067ms)
+Massif owner native return {"seed":317,"ticks":12779,"total":647.2166666660884,"checkpoints":4,"revision":5,"moulin":null,"sha":"a92c71f41b5f5a3ce651bdf8f09c20d56f3e223dd0dc167d247272f9c86c38b2"}
+Massif owner explicit second departure {"seed":317,"t":1641.386666665674,"revision":6,"roof":{"x":140,"z":-220,"a":0},"fire":{"x":140,"z":-220}}
+✔ one real Massif owner from exact Dent gate to paid camp, Dent and Goulet 317 (1028.374824ms)
+✔ Massif transfer refused on no consent, missing/wrong model, stale ticket and real transaction rollback; no source write (576.202248ms)
+✔ Dent unsaved progress is not consented; competitor source CAS while held cannot create a Massif target (292.02041ms)
+✔ Massif owner stale concurrent writer freezes native frame and forbids stale resume (405.88556ms)
+✔ last observed target row must be fresh after the final independent source read (329.66979ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7950.439542

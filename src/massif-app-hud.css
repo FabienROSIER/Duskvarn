@@ -15,3 +15,10 @@ body.massif-excursion #build-panel .build-help-text{overflow-wrap:anywhere}
 body.massif-excursion #gauge-temp[data-massif-cold=caution] :is(small,b){color:#ffd196}
 body.massif-excursion #gauge-temp:is([data-massif-cold=danger],[data-massif-cold=critical]) :is(small,b){color:#ffb096}
 body.massif-excursion #gauge-temp[data-massif-cold=recovery] :is(small,b){color:#d9e8bd}
+
+/* LAB inherited worksite, compact native dialog; no permanent marker. */
+#massif-chantier-dialog{max-width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;padding:14px;color:inherit}
+#massif-chantier-dialog :is(h2,h3){display:flex;align-items:center;gap:7px;margin:6px 0}
+#massif-chantier-dialog svg{width:24px;height:24px;flex:none}
+#massif-chantier-dialog button{width:100%;min-height:44px;display:flex;align-items:center;gap:8px;white-space:normal;text-align:left;margin:5px 0}
+#massif-chantier-dialog p{margin:5px 0;overflow-wrap:anywhere}

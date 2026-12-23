@@ -1,0 +1,9 @@
+✔ chantier modal is reachable only from explicit LAB context and delegates to owner, not ordinary recipes (3.072639ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 159.123397

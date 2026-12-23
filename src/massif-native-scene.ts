@@ -14,6 +14,7 @@ import {dentIsland} from './dent-terrain.ts';
 import {presentationNativeMassif} from './expedition-massif.ts';
 import {massifCampDraft,type MassifDraft} from './massif-app-camp.ts';
 import {combeGeometry,nativeCampGeometry,nativeCampFireBurns} from './expedition-massif-camp.ts';
+import {makeChantierNativeView,type ChantierUrls} from './massif-chantier-native-view.ts';
 import {makeAlpineTerrainLayer} from './massif-native-terrain.ts';
 import type {MassifAssetStatus} from './expedition-massif-owner.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
@@ -47,8 +48,8 @@ async function staticAsset(k:keyof typeof names,b:ArrayBuffer):Promise<StaticAss
 const mesh=(unit:Unit,name:string,g=unit.geometry)=>{const m=new T.Mesh(g,unit.material);m.name=name;m.castShadow=m.receiveShadow=true;return m;};
 function markerPoint(site:MassifSite){const dock=site.dock,toward=(dock.berth.z-dock.land.z)*.2;
  for(const dx of [-3,3,-2.5,2.5,-4,4])for(const dz of [toward,.8,0,-.8]){const p={x:dock.land.x+dx,z:dock.land.z+dz},points=[p,...[-.27,.27].flatMap(x=>[-.27,.27].map(z=>({x:p.x+x,z:p.z+z})))];if(!points.every(site.standable))continue;const ys=points.map(site.height);if(Math.max(...ys)-Math.min(...ys)<=.4)return {...p,y:Math.min(...ys)};}return null;}
-type Options={urls?:Partial<Record<Key,string|null>>;timeout?:number};
-export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Options={}){
+type Options={urls?:Partial<Record<Key,string|null>>;timeout?:number;chantierUrls?:ChantierUrls};
+export function makeMassifNativeScene(seed:number,{urls={},timeout=12000,chantierUrls}:Options={}){
  const profile=initialMassifProfile(seed),site=massifIsland(seed,profile),dent=dentIsland(seed),group=new T.Group();group.name='massif-native-lab';group.visible=false;
  const terrain=makeAlpineTerrainLayer(site,'massif'),dentTerrain=makeAlpineTerrainLayer(dent,'dent');group.add(terrain.group,dentTerrain.group);
  const status:MassifAssetStatus={seed,profile,hero:'attente',canot:'attente',refuges:'attente',balise:'attente',combe:'attente',toit:'attente',feu:'attente'};
@@ -58,10 +59,12 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
  const ownedMaterials:T.Material[]=[];
  const combe=new Map<string,T.Mesh>();let fireKey='';
  const root=(k:Key)=>{const g=new T.Group();g.name='massif-'+k+'-actual';roots.set(k,g);group.add(g);return g;};
+ let chantierRequired=false,chantier:ReturnType<typeof makeChantierNativeView>|undefined;
+ let actorGround=(x:number,z:number)=>Math.max(site.height({x,z}),dent.height({x,z}));
  let gearRequired=false,gearReady=true,gearFailed=false,gearTicket=0,frameFault=false;
- const baseReady=()=>!dead&&keys.every(k=>status[k]==='blender');
+ const baseReady=()=>!dead&&keys.every(k=>status[k]==='blender')&&(!chantierRequired||chantier?.ready()===true);
  const ready=()=>baseReady()&&!frameFault&&(!gearRequired||gearReady);
- const snapshotStatus=()=>({...status,hero:frameFault?'indisponible' as const:status.hero==='blender'&&gearRequired&&!gearReady?(gearFailed?'indisponible' as const:'chargement' as const):status.hero});
+ const snapshotStatus=()=>({...status,...(chantierRequired?{chantier:chantier?.ready()?'blender' as const:chantier&&Object.values(chantier.status()).includes('indisponible')?'indisponible' as const:'chargement' as const}:{}),hero:frameFault?'indisponible' as const:status.hero==='blender'&&gearRequired&&!gearReady?(gearFailed?'indisponible' as const:'chargement' as const):status.hero});
  function installStatic(k:keyof typeof names,a:StaticAsset){
   const g=new T.Group();g.name='massif-'+k+'-actual';const localGeometry:T.BufferGeometry[]=[];const localRoofs:T.Mesh[]=[];let localTop:T.Group|undefined,localFeet:T.Mesh[]=[];
   try{
@@ -88,7 +91,7 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
   if(k==='refuges'||k==='balise'||k==='combe'||k==='toit')return {kind:k,value:await staticAsset(k,b)} as const;
   const url=URL.createObjectURL(new Blob([b],{type:'model/gltf-binary'}));
   try{
-   if(k==='hero'){const a=await makeBlenderHero(url,(x,z)=>Math.max(site.height({x,z}),dent.height({x,z})));return {kind:k,value:a} as const;}
+   if(k==='hero'){const a=await makeBlenderHero(url,(x,z)=>actorGround(x,z));return {kind:k,value:a} as const;}
    if(k==='canot')return {kind:k,value:await makeCanot(url)} as const;
    return {kind:'feu',value:await makeHearth(url)} as const;
   }finally{URL.revokeObjectURL(url);}
@@ -103,10 +106,11 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
  function request(retry=false){if(dead)return Promise.resolve();return Promise.all(keys.map(k=>{
   const running=pending.get(k);if(running)return running;if(status[k]==='blender'||status[k]==='indisponible'&&!retry)return Promise.resolve();status[k]='chargement';const n=(attempts.get(k)??0)+1;attempts.set(k,n);
   const p=constructionDeadline(async()=>{const a=await load(k,n);return {a,dispose:()=>release(a)};},timeout).then(w=>{if(dead){w.dispose();return;}try{mount(w.a);status[k]='blender';}catch(e){w.dispose();throw e;}}).catch(()=>{if(!dead)status[k]='indisponible';group.visible=false;}).finally(()=>pending.delete(k));pending.set(k,p);return p;
- })).then(()=>{});}
+ })).then(async()=>{if(chantierRequired&&!dead){if(!chantier){chantier=makeChantierNativeView({urls:chantierUrls,timeout});group.add(chantier.group);}await chantier.request(retry);}});}
  /** Prepare the actual saved cape offstage before the owner can consent to this scene. Does not step the source. */
  async function prepareSession(s:ExpeditionSession,retry=false){
   if(dead||s.cloches.world.seed!==seed||s.massif?.profile!==profile)return false;
+  chantierRequired=!!s.massifChantier;if(!chantierRequired&&chantier){chantier.dispose();chantier=undefined;}const candidate=presentationNativeMassif(s);actorGround=chantierRequired&&candidate?candidate.height:(x,z)=>Math.max(site.height({x,z}),dent.height({x,z}));
   const ticket=++gearTicket,w=s.cloches.world;gearRequired=!!w.atelier?.cape;gearReady=!gearRequired;gearFailed=false;frameFault=false;group.visible=false;
   await request(retry);if(dead||ticket!==gearTicket||!baseReady())return false;
   if(!gearRequired)return true;if(retry)hero!.retryCape();
@@ -123,8 +127,8 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
  let nativeSlices:ReturnType<typeof skiffSlices>|undefined;
  function waterMask(){if(!group.visible||!skiff?.group.visible)return null;nativeSlices??=skiffSlices(skiff.rooflessHull.geometry);skiff.group.updateWorldMatrix(true,false);waterMatrix.copy(skiff.group.matrixWorld).invert();skiffWaterSpans(nativeSlices,skiff.group.matrixWorld,waterSpans);return {matrix:waterMatrix,spans:waterSpans,center:new T.Vector2(skiff.group.position.x,skiff.group.position.z)};}
  function sync(s:ExpeditionSession|null,dt=0,reduced=false,draft:MassifDraft|null=null){
-  group.visible=false;if(dead||!ready()||!s||s.cloches.world.seed!==seed||s.massif?.profile!==profile)return false;
-  const v=presentationNativeMassif(s);if(!v)return false;
+  group.visible=false;if(dead||!ready()||!s||s.cloches.world.seed!==seed||s.massif?.profile!==profile||!!s.massifChantier!==chantierRequired)return false;
+  const v=presentationNativeMassif(s);if(!v)return false;actorGround=chantierRequired?v.height:(x,z)=>Math.max(site.height({x,z}),dent.height({x,z}));if(chantierRequired&&!chantier?.sync(s))return false;
   terrain.sync(v.player,35);dentTerrain.sync(v.player,35);
   for(const [i,r] of roofs.entries()){const sh=site.shelters[i]!;r.visible=v.atSea||Math.abs(v.player.x-sh.center.x)>sh.halfX||Math.abs(v.player.z-sh.center.z)>sh.halfZ;}
   const resources=s.massifCamp?.nodes,base=staticModels.get('combe')!,cr=roots.get('combe')!;cr.visible=!!resources;
@@ -139,7 +143,7 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
     p.needsUpdate=true;hearth.geometry.computeBoundingSphere();hearth.geometry.computeVertexNormals();fireKey=key;}hearthLight!.visible=!!camp?.fire&&nativeCampFireBurns(s);flame!.visible=hearthLight!.visible;flame!.scale.y=1+.09*Math.sin(s.cloches.world.t*4.3);}
   // Actor geometry and boat parts are true validated .126 assets. This stage is not hooked to any app input.
   const w=s.cloches.world,speed=lastPlayer&&w.t>lastPlayer.t?Math.min(4.7,Math.hypot(v.player.x-lastPlayer.x,v.player.z-lastPlayer.z)/(w.t-lastPlayer.t)):0;lastPlayer={x:v.player.x,z:v.player.z,t:w.t};skiff!.group.visible=true;skiff!.group.position.x=v.boat.x;skiff!.group.position.z=v.boat.z;skiff!.group.rotation.y=v.boat.heading;animateSkiff(skiff!,w.t,v.boat.speed,0,reduced);
-  const p=v.player,y=v.atSea?skiff!.group.position.y:site.height(p);hero!.scene.visible=true;hero!.scene.position.set(p.x,y,p.z);hero!.scene.rotation.y=p.a;
+  const p=v.player,y=v.atSea?skiff!.group.position.y:v.height(p.x,p.z);hero!.scene.visible=true;hero!.scene.position.set(p.x,y,p.z);hero!.scene.rotation.y=p.a;
   hero!.update({x:p.x,y,z:p.z,heading:p.a,zone:'massif-'+profile,dt,speed:v.atSea?v.boat.speed:speed,reduced,armed:false,elapsed:w.t,equippedCape:!!w.atelier?.cape,seat:v.atSea?skiff!.group:undefined,oars:v.atSea?skiff!.oars:undefined,stroke:skiff!.stroke});
   // A saved cape is not silently stripped. Until its real host loader has loaded it, the full scene stays hidden.
   if(w.atelier?.cape&&!hero!.capeVisible){gearRequired=true;gearReady=false;gearFailed=true;return false;}
@@ -149,5 +153,5 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
   if(!ready()||!group.visible)return [];
   const marker=roots.get('balise')?.getObjectByName('massif-marker');
   return [...site.shelters.map(s=>({x:s.center.x,z:s.center.z})),...(marker?.visible?[{x:marker.position.x,z:marker.position.z}]:[])];
- },previewStatus(){return roofGroup?.visible&&roofGroup.userData.preview?'toit':roots.get('feu')?.visible&&roots.get('feu')?.userData.preview?'feu':'aucun';},markFrameUnavailable(){frameFault=true;group.visible=false;},dispose(){if(dead)return;dead=true;group.visible=false;for(const k of keys)status[k]='indisponible';terrain.dispose();dentTerrain.dispose();for(const a of staticModels.values())a.dispose();ownedGeometries.forEach(x=>x.dispose());ownedMaterials.forEach(x=>x.dispose());hero?.disposeTools();if(hero)releaseStaticModel(hero.scene);boat?.dispose();fire?.dispose();group.clear();group.removeFromParent();}};
+ },previewStatus(){return roofGroup?.visible&&roofGroup.userData.preview?'toit':roots.get('feu')?.visible&&roots.get('feu')?.userData.preview?'feu':'aucun';},markFrameUnavailable(){frameFault=true;group.visible=false;},dispose(){if(dead)return;dead=true;group.visible=false;for(const k of keys)status[k]='indisponible';terrain.dispose();dentTerrain.dispose();chantier?.dispose();for(const a of staticModels.values())a.dispose();ownedGeometries.forEach(x=>x.dispose());ownedMaterials.forEach(x=>x.dispose());hero?.disposeTools();if(hero)releaseStaticModel(hero.scene);boat?.dispose();fire?.dispose();group.clear();group.removeFromParent();}};
 }

@@ -1,0 +1,31 @@
+✔ chantier explicit native v11 capability, 5-token Moulin and old readers preserve (1226.308749ms)
+✔ chantier dedicated sealed CAS, source original/no old format, no downgrade (332.551416ms)
+✔ chantier IDB opens only the separately named database and does not fall back (1.184607ms)
+✔ native route sees inherited effective floor without Combe activation and preserves base terrain (1169.874736ms)
+✔ native paid chantier repair, real ramp walk, saved appui, refund once and no roof overlap (2653.955725ms)
+✔ chantier owner explicitly mounts its own pair and asset status gates every mutation (257.548677ms)
+✖ chantier view is local only, prices exact and ordinary runtime remains control condition (1.987401ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6064.419684
+
+✖ failing tests:
+
+test at tests/expedition-massif-chantier.test.ts:134:1
+✖ chantier view is local only, prices exact and ordinary runtime remains control condition (1.987401ms)
+  AssertionError [ERR_ASSERTION]: local chantier UX reader required
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/expedition-massif-chantier.test.ts:135:81)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,43 @@
+✖ chantier true authored asset view, 2/5 panels, supports and current bench, no proxy (2.76693ms)
+✖ optional chantier asset barrier independent of ordinary Massif; no invisible collision (530.633227ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1128.603308
+
+✖ failing tests:
+
+test at tests/massif-chantier-native-view.test.ts:70:1
+✖ chantier true authored asset view, 2/5 panels, supports and current bench, no proxy (2.76693ms)
+  AssertionError [ERR_ASSERTION]: authored chantier view required
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/massif-chantier-native-view.test.ts:71:89)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/massif-chantier-native-view.test.ts:75:1
+✖ optional chantier asset barrier independent of ordinary Massif; no invisible collision (530.633227ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/massif-chantier-native-view.test.ts:77:227)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,11 @@
+✔ chantier true authored asset view, 2/5 panels, supports and current bench, no proxy (1778.357645ms)
+✔ optional chantier asset barrier independent of ordinary Massif; no invisible collision (562.234175ms)
+✔ chantier deadline late asset discarded, explicit retry URL independently versioned (677.573459ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3564.288429

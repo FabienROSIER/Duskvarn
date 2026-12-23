@@ -1,0 +1,15 @@
+✔ chantier explicit native v11 capability, 5-token Moulin and old readers preserve (1423.324392ms)
+✔ chantier dedicated sealed CAS, source original/no old format, no downgrade (350.210216ms)
+✔ chantier IDB opens only the separately named database and does not fall back (0.984206ms)
+✔ native route sees inherited effective floor without Combe activation and preserves base terrain (1339.243051ms)
+✔ native paid chantier repair, real ramp walk, saved appui, refund once and no roof overlap (2831.300711ms)
+✔ chantier owner explicitly mounts its own pair and asset status gates every mutation (257.908971ms)
+✔ chantier view is local only, prices exact and ordinary runtime remains control condition (1697.743598ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8330.864286

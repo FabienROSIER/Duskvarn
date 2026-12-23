@@ -1,0 +1,15 @@
+✖ chantier modal is reachable only from explicit LAB context and delegates to owner, not ordinary recipes (6.418979ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 212.685407
+
+✖ failing tests:
+
+test at tests/massif-chantier-app-entry.test.ts:3:1
+✖ chantier modal is reachable only from explicit LAB context and delegates to owner, not ordinary recipes (6.418979ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const chantierLab=massifLab&&new URLSearchParams\(location.search\).get\('chantier-lab'\)==='1'/. Input:
