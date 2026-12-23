@@ -1,5 +1,11 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .113 DA normale — laboratoire
+
+- [x] Cumul poissons corrigés, optique amers et débris Blender sur .112 exacte (non publiée au départ), mêmes gestes/carnets/relief. Planches avant Blender, preuves QA isolées, 654 natifs, 495 parcours recensés, 491 historiques conservés. [Contrat](docs/QA-CUMUL-DA-NORMAL-113-LAB.md).
+- [ ] Après créneau Chromium : quatre nouveaux scénarios jour/nuit, deux tests rive retard/absence renforcés et contrôle voisins cumulatifs, revue indépendante CPU/DA.
+- [ ] Après .112 réellement vérifiée publique : reparent exact .113, recette intégrale, publication et vérification Pages ; ne pas fusionner depuis laboratoire. Gardes des secours finaux restant en branche .114 séparée, ne pas annoncer une DA exhaustive.
+
 ## État d'exécution de la future .112 — 23/12/2026
 
 ### Fait et vérifié (laboratoire, pas publication)

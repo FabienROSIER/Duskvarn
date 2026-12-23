@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="590" viewBox="0 0 1000 590">
+<rect width="1000" height="590" fill="#192d35"/>
+<g fill="#e1dec3" font-family="sans-serif"><text x="35" y="52" font-size="29" font-weight="bold">Veillemer · correctif de gabarit</text><text x="35" y="85" font-size="17">Planche de révision avant Blender · même silhouette, mêmes centres et pigment nocturne natif</text></g>
+<rect x="35" y="112" width="930" height="330" rx="8" fill="#335864"/>
+<g transform="translate(90 160)">
+<rect x="0" y="0" width="474" height="186" fill="none" stroke="#f3d9a0" stroke-dasharray="8 5" stroke-width="2"/>
+<path d="M22 93 L142 28 265 22 397 93 452 28 474 17 450 79 440 93 450 107 474 169 452 158 397 93 265 165 142 154Z" fill="#77b8a7" stroke="#234a4d" stroke-width="3"/>
+<path d="M22 93 L142 28 265 22 397 93 265 62 142 68Z" fill="#3c7779"/>
+<path d="M22 93 L142 120 265 128 397 93 265 165 142 154Z" fill="#d3d9b2"/>
+<circle cx="92" cy="92" r="13" fill="#f3d9a0"/><circle cx="92" cy="92" r="7" fill="#26353a"/>
+<path d="M0 -12 H474" stroke="#e1dec3" stroke-width="2"/><text x="100" y="-19" fill="#e1dec3" font-size="15" font-family="sans-serif">0,476364 m avant échelle</text>
+</g>
+<g fill="#e1dec3" font-family="sans-serif" font-size="16"><text x="619" y="161">Enveloppe historique après scale</text><text x="619" y="195">X : 0,690728 m</text><text x="619" y="229">Y : 0,181018 m</text><text x="619" y="263">Z : 0,342982 m</text><text x="619" y="309">Écart centres : 0,65m X / 0,45m Z</text><text x="619" y="344">Chevauchement projeté non aggravé</text><text x="619" y="377">Pas de déformation runtime</text></g>
+<rect x="35" y="462" width="930" height="92" fill="#15222a"/><rect x="63" y="486" width="65" height="40" fill="#1d665b"/><g fill="#e1dec3" font-family="sans-serif" font-size="16"><text x="149" y="503">Émissif original #1d665b · valeur linéaire Three.js reproduite</text><text x="149" y="528">Signal poisson discret turquoise, jamais nouveau balisage ambre.</text></g>
+</svg>

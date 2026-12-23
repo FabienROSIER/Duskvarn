@@ -4,50 +4,33 @@ import {aiguillesService} from './aiguilles.ts';
 import {shoalWorldHeight} from './shoal.ts';
 import type {State} from './world.ts';
 import type {AulnaieModel} from './aulnaie-blender.ts';
-type V=[number,number,number];
-function meshBuilder(){
- const positions:number[]=[],colors:number[]=[],t=new T.Color();
- function tri(a:V,b:V,c:V,col:number){
-  t.setHex(col);for(const v of [a,b,c]){positions.push(...v);colors.push(t.r,t.g,t.b);}
- }
- function quad(a:V,b:V,c:V,d:V,col:number){tri(a,b,c,col);tri(a,c,d,col);}
- function post(x:number,z:number,low:number,high:number,sx:number,sz:number,col=0x735b42){
-  const a:V=[x-sx/2,high,z-sz/2],b:V=[x-sx/2,high,z+sz/2],c:V=[x+sx/2,high,z+sz/2],d:V=[x+sx/2,high,z-sz/2];
-  const down=([x,,z]:V):V=>[x,low,z];
-  quad(a,b,c,d,col);quad(d,c,down(c),down(d),col);quad(b,a,down(a),down(b),col);
-  quad(a,d,down(d),down(a),col);quad(c,b,down(b),down(c),col);
- }
- function finish(name:string){
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
-  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.98}));mesh.name=name;mesh.receiveShadow=true;return mesh;
- }
- return {post,finish};
-}
 const pierTop=(z:number)=>.958-.19*(z-PONTON_AULNAIE.land.z)/(PONTON_AULNAIE.berth.z-PONTON_AULNAIE.land.z);
 /** Local mooring marker on the actual built deck. Same original Blender lantern
  * already used at the old Goulet quay, scaled to a small dock lamp. No beacon
  * cone, added collision, map waypoint or guide. */
 export function makeDockLantern(name:string,x:number,y:number,z:number){
  const group=new T.Group();group.name=name;group.position.set(x,y,z);
- const b=meshBuilder();
- b.post(0,0,0,1.34,.14,.14,0x765741);b.post(0,0,0,.14,.26,.26,0x554841);
- b.post(0,0,1.12,1.24,.39,.33,0x8e6e4a);
- for(const X of [-.17,.17])for(const Z of [-.13,.13])b.post(X,Z,1.24,1.65,.045,.045,0x70563f);
- b.post(0,0,1.62,1.73,.42,.34,0x506660);b.post(0,0,1.73,1.8,.12,.12,0x9b6b42);
- const frame=b.finish('Cadre de lanterne');
- const glass=new T.Mesh(new T.BoxGeometry(.30,.30,.25),new T.MeshBasicMaterial({color:0xe6b96d}));glass.position.y=1.42;
- group.add(frame,glass);let model:T.BufferGeometry|undefined;
- function useBlender(source?:T.BufferGeometry){
-  if(!source||model===source||!source.hasAttribute('position')||!source.hasAttribute('color'))return;
+ // The frame is borrowed from the authored Rivage model. The satin lens is
+ // a separate authored GLB; neither a false box nor an invisible collider.
+ let sourceFrame:T.BufferGeometry|undefined,sourceOptic:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>|undefined;
+ let frame:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>|undefined,glass:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>|undefined;
+ function detachOptique(){
+  if(frame){frame.removeFromParent();frame.geometry.dispose();frame.material.dispose();frame=undefined;}
+  if(glass){glass.removeFromParent();glass=undefined;}sourceFrame=undefined;sourceOptic=undefined;
+ }
+ function useBlender(source?:T.BufferGeometry,optic?:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>){
+  if(!source||!optic||!source.hasAttribute('position')||!source.hasAttribute('color'))return false;
+  if(sourceFrame===source&&sourceOptic===optic)return true;detachOptique();
   const g=source.clone();g.computeBoundingBox();const min=g.boundingBox!.min.y,scale=.62;
   g.scale(scale,scale,scale);g.translate(0,-min*scale,0);g.computeBoundingBox();g.computeBoundingSphere();
-  frame.geometry.dispose();frame.geometry=g;
-  glass.position.y=(2.23-min)*scale;glass.scale.set(.60*scale/.30,.52*scale/.30,.49*scale/.25);model=source;
+  frame=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.98}));frame.name='Cadre de lanterne';frame.receiveShadow=true;
+  glass=new T.Mesh(optic.geometry,optic.material);glass.name='OptiqueAmers';glass.position.y=(2.23-min)*scale;glass.scale.setScalar(scale);glass.raycast=()=>{};
+  group.add(frame,glass);sourceFrame=source;sourceOptic=optic;return true;
  }
- function dispose(){frame.geometry.dispose();frame.material.dispose();glass.geometry.dispose();glass.material.dispose();group.removeFromParent();}
- return {group,useBlender,dispose};
+ function dispose(){detachOptique();group.removeFromParent();}
+ return {group,useBlender,detachOptique,dispose};
 }
+
 export function makeGouletOuvrages(seed:number){
  const group=new T.Group();group.name='Goulet · ouvrages à emprises natives';
  const os=aulnaieDigue('oseraie'),ma=aulnaieDigue('mare'),v=VEILLEMER_PASSAGE,a=aiguillesService(seed).bridge;
@@ -55,7 +38,7 @@ export function makeGouletOuvrages(seed:number){
  const anchor=(name:string,x=0,y=0,z=0)=>{const g=new T.Group();g.name=name;g.position.set(x,y,z);return g;};
  const oseraie=anchor('digue-oseraie',(os.from+os.to)/2,.956,DIGUE_Z),mare=anchor('digue-mare',(ma.from+ma.to)/2,.956,DIGUE_Z),claie=anchor('claie-couchee',v.x,.978,v.z),relevee=anchor('claie-relevee'),pier=anchor('ponton-veillemer',PONTON_AULNAIE.land.x,.958,PONTON_AULNAIE.land.z);
  let attached:AulnaieModel|undefined;const borrowed:T.Mesh[]=[];
- function detachBlender(){for(const mesh of borrowed){mesh.removeFromParent();if(mesh instanceof T.InstancedMesh)mesh.dispose();}borrowed.length=0;attached=undefined;lamp.group.visible=false;}
+ function detachBlender(){for(const mesh of borrowed){mesh.removeFromParent();if(mesh instanceof T.InstancedMesh)mesh.dispose();}borrowed.length=0;attached=undefined;lamp.group.visible=false;lamp.detachOptique();}
  function useBlender(model:AulnaieModel){
   if(attached===model)return true;detachBlender();
   const part=(key:keyof AulnaieModel,parent:T.Group)=>{const source=model[key],m=new T.Mesh(source.geometry,source.material);m.name=key;m.receiveShadow=true;parent.add(m);borrowed.push(m);};
@@ -80,11 +63,11 @@ export function makeGouletOuvrages(seed:number){
  const lampZ=PONTON_AULNAIE.berth.z-2.17;
  const lamp=makeDockLantern('AmerAulnaie',PONTON_AULNAIE.land.x+.75,pierTop(lampZ),lampZ);
  group.add(oseraie,mare,claie,relevee,pier,aiguilles,lamp.group);
- function sync(s:Pick<State,'aulnaieDigue'|'veillemerPassage'|'veillemerPonton'|'aiguillesServiceOpen'>,lantern?:T.BufferGeometry){
+ function sync(s:Pick<State,'aulnaieDigue'|'veillemerPassage'|'veillemerPonton'|'aiguillesServiceOpen'>,lantern?:T.BufferGeometry,optic?:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>){
   oseraie.visible=s.aulnaieDigue==='oseraie';mare.visible=s.aulnaieDigue==='mare';
   claie.visible=!!s.veillemerPassage&&!s.veillemerPonton;
   relevee.visible=!s.veillemerPassage&&!s.veillemerPonton;
-  pier.visible=!!s.veillemerPonton;lamp.group.visible=pier.visible&&!!attached;if(lamp.group.visible)lamp.useBlender(lantern);aiguilles.visible=!!s.aiguillesServiceOpen;
+  pier.visible=!!s.veillemerPonton;lamp.group.visible=pier.visible&&!!attached;if(lamp.group.visible)lamp.useBlender(lantern,optic);aiguilles.visible=!!s.aiguillesServiceOpen;
   return {digue:oseraie.visible?'oseraie':mare.visible?'mare':'aucune',veillemer:pier.visible?'ponton':claie.visible?'couchee':'relevee'};
  }
  function dispose(){detachBlender();lamp.dispose();group.clear();group.removeFromParent();}

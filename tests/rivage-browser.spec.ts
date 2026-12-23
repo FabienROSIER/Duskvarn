@@ -26,12 +26,14 @@ for(const outcome of ['retard','absence'] as const){
       const canvas=page.locator('canvas[data-hero="blender"]');
       await expect(canvas).toBeVisible({timeout:18000});
       await expect(canvas).toHaveAttribute('data-rivage','secours');
+      await expect(canvas).toHaveAttribute('data-debris-rivage','blender');
       const completion=outcome==='retard'
         ?page.waitForResponse('**/rivage*.glb')
         :page.waitForEvent('requestfailed',r=>r.url().includes('/rivage'));
       release();
       await completion;
       await expect(canvas).toHaveAttribute('data-rivage',outcome==='retard'?'blender':'secours');
+      await expect(canvas).toHaveAttribute('data-debris-rivage','blender');
       await page.locator('#gather').click();
       await expect(page.locator('#choice-panel')).toBeVisible();
       await page.screenshot({path:info.outputPath('treuil-'+outcome+'.png')});
