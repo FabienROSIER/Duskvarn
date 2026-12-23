@@ -3,6 +3,7 @@ import {readClochesSession,saveClochesSession,futureClochesSession} from './cloc
 import {expeditionSession,type ExpeditionSession} from './expedition-session.ts';
 import {installMoulin,validMoulinMachine} from './moulin.ts';
 import {DENT_NATIVE_TOKEN,interactNativeDent,attachNativeDentTrip,encodeNativeDentTrip} from './expedition-dent.ts';
+import {DENT_VOLET_TOKEN,validVoletOrientation,voletReach,voletReady,type DentVoletStatus} from './dent-volet.ts';
 const TOKEN='moulin-relais.v1',MAX=400_000,LEGACY_MAX=170_000;
 const utf8=new TextEncoder();
 const bounded=(raw:unknown,max:number):raw is string=>typeof raw==='string'&&raw.length<=max&&utf8.encode(raw).length<=max;
@@ -21,11 +22,11 @@ function legacy(raw:string){
  const s=expeditionSession(core);originals.set(s,{raw,canonical:saveClochesSession(core)});return {s,version:j.version};
 }
 function pack(prior:string,s:ExpeditionSession){
- const dent=s.dent?{schema:1,data:{seen:s.dent.seen,trip:encodeNativeDentTrip(s)??null}}:undefined,moulin=s.activated?{schema:1,data:s.moulin??null}:undefined;
- return JSON.stringify({version:11,requires:[...(dent?[DENT_NATIVE_TOKEN]:[]),...(moulin?[TOKEN]:[])],prior,modules:{...(dent?{dent}:{}),...(moulin?{moulin}:{})}});
+ const dent=s.dent?{schema:1,data:{seen:s.dent.seen,trip:encodeNativeDentTrip(s)??null}}:undefined,moulin=s.activated?{schema:1,data:s.moulin??null}:undefined,volet=s.dentVolet?{schema:1,data:{orientation:s.dentVolet.orientation}}:undefined;
+ return JSON.stringify({version:11,requires:[...(dent?[DENT_NATIVE_TOKEN]:[]),...(volet?[DENT_VOLET_TOKEN]:[]),...(moulin?[TOKEN]:[])],prior,modules:{...(dent?{dent}:{}),...(volet?{volet}:{}),...(moulin?{moulin}:{})}});
 }
 export type ExpeditionRead={kind:'invalid'|'future'}|{kind:'legacy'|'composite';session:ExpeditionSession};
-function inspect(raw:string,allowDent:boolean):ExpeditionRead{
+function inspect(raw:string,allowDent:boolean,allowVolet=false):ExpeditionRead{
  if(!bounded(raw,MAX))return {kind:'invalid'};
  try{
   const j=JSON.parse(raw);
@@ -34,9 +35,10 @@ function inspect(raw:string,allowDent:boolean):ExpeditionRead{
   // V10 and all private labs remain incompatible. A separately proven explicit bridge may be added later.
   if(j.version!==11)return {kind:'future'};
   if(!exact(j,['version','requires','prior','modules'])||!Array.isArray(j.requires)||!j.requires.length||j.requires.length>3||!j.requires.every(token)||new Set(j.requires).size!==j.requires.length)return {kind:'invalid'};
-  if(j.requires.some(t=>t!==TOKEN&&(!allowDent||t!==DENT_NATIVE_TOKEN)))return {kind:'future'};
-  const hasDent=j.requires.includes(DENT_NATIVE_TOKEN),hasMoulin=j.requires.includes(TOKEN);
-  const names=[...(hasDent?['dent']:[]),...(hasMoulin?['moulin']:[])];
+  if(j.requires.some(t=>t!==TOKEN&&(!allowDent||t!==DENT_NATIVE_TOKEN)&&(!allowVolet||t!==DENT_VOLET_TOKEN)))return {kind:'future'};
+  const hasDent=j.requires.includes(DENT_NATIVE_TOKEN),hasMoulin=j.requires.includes(TOKEN),hasVolet=j.requires.includes(DENT_VOLET_TOKEN);
+  if(hasVolet&&!hasDent)return {kind:'invalid'};
+  const names=[...(hasDent?['dent']:[]),...(hasVolet?['volet']:[]),...(hasMoulin?['moulin']:[])];
   if(!exact(j.modules,names)||!bounded(j.prior,LEGACY_MAX))return {kind:'invalid'};
   const l=legacy(j.prior);
   if(!l||l.version<2||compact(j.prior)!==saveClochesSession(l.s.cloches))return {kind:'invalid'};
@@ -47,6 +49,7 @@ function inspect(raw:string,allowDent:boolean):ExpeditionRead{
    l.s.dent={seen:d.data.seen};
    if(d.data.trip!==null&&!attachNativeDentTrip(l.s,d.data.trip))return {kind:'invalid'};
   }
+  if(hasVolet){const entry=j.modules.volet;if(!l.s.dent?.seen||!exact(entry,['schema','data'])||entry.schema!==1||!exact(entry.data,['orientation'])||!validVoletOrientation(entry.data.orientation))return {kind:'invalid'};l.s.dentVolet={orientation:entry.data.orientation};}
   if(hasMoulin){
    const entry=j.modules.moulin;
    if(!exact(entry,['schema','data'])||entry.schema!==1)return {kind:'invalid'};
@@ -60,13 +63,16 @@ function inspect(raw:string,allowDent:boolean):ExpeditionRead{
 // Existing app/store cannot load invisible Dent excursions. Only the native LAB adapter opts in.
 export const readExpeditionSave=(raw:string)=>inspect(raw,false);
 export const readNativeDentSave=(raw:string)=>inspect(raw,true);
+/** Separate explicit reader; existing readers continue fail-closed on new token. */
+export const readNativeDentVoletSave=(raw:string)=>inspect(raw,true,true);
 export function saveExpedition(s:ExpeditionSession):string{
  const canonical=saveClochesSession(s.cloches),o=originals.get(s),prior=o?.canonical===canonical?o.raw:canonical;
  if(s.moulin&&!s.activated)throw Error('Moulin non activé.');
+ if(s.dentVolet&&(!s.dent?.seen||!exact(s.dentVolet,['orientation'])||!validVoletOrientation(s.dentVolet.orientation)))throw Error('Volet Dent incohérent.');
  if(!s.activated&&!s.dent)return prior;
  if(s.moulin&&!validMoulinMachine(s.cloches.world,s.moulin))throw Error('Moulin incohérent.');
  const raw=pack(prior,s);
- if(readNativeDentSave(raw).kind!=='composite')throw Error('Carnet composite incohérent.');
+ if((s.dentVolet?readNativeDentVoletSave(raw):readNativeDentSave(raw)).kind!=='composite')throw Error('Carnet composite incohérent.');
  return raw;
 }
 /** Prepare a separate copy; the given source string remains byte-for-byte unchanged.
@@ -89,5 +95,13 @@ export function deriveDentCopy(raw:string,explicit:boolean):{ok:false}|{ok:true;
   source.session.dent={seen:false};
   if(!interactNativeDent(source.session).ok)return {ok:false};
   const copy=readNativeDentSave(saveExpedition(source.session));return copy.kind==='composite'?{ok:true,session:copy.session}:{ok:false};
+ }catch{return {ok:false};}
+}
+
+/** Explicit local copy only; callers own consent ticket/CAS, no slot write. */
+export function deriveDentVoletCopy(raw:string,explicit:boolean,status?:DentVoletStatus):{ok:false}|{ok:true;session:ExpeditionSession}{
+ if(explicit!==true)return {ok:false};
+ try{const r=readNativeDentSave(raw);if(r.kind!=='composite'||!r.session.dent?.seen||!voletReach(r.session)||!voletReady(r.session,status))return {ok:false};
+ r.session.dentVolet={orientation:'replie'};const v=readNativeDentVoletSave(saveExpedition(r.session));return v.kind==='composite'?{ok:true,session:v.session}:{ok:false};
  }catch{return {ok:false};}
 }

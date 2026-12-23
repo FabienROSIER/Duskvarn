@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<defs><linearGradient id="rock" x2=".8" y2="1"><stop stop-color="#829499"/><stop offset="1" stop-color="#384f5c"/></linearGradient><linearGradient id="cloth" x2=".3" y2="1"><stop stop-color="#cca66b"/><stop offset="1" stop-color="#9a6b39"/></linearGradient><marker id="arr" markerWidth="9" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0 0 L8 3.5 0 7Z" fill="#95c9d1"/></marker><pattern id="weave" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 0 V14 M7 0 V14 M0 1 H14 M0 8 H14" stroke="#ede5bf" opacity=".23" stroke-width="1.3"/></pattern></defs>
+<rect width="1440" height="900" fill="#142934"/><path d="M0 163 L177 82 280 132 423 62 598 160 706 102 862 185 1010 108 1172 173 1440 90 V215 H0Z" fill="#24414e"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#e5eeea"><text x="45" y="52" font-size="18" letter-spacing="3" fill="#a9c2c6">DUSKVARN / DENT BLANCHE / RÉVISION NATIVE</text><text x="44" y="99" font-size="40" font-weight="bold">Le volet des deux revers</text><text x="45" y="130" font-size="15" fill="#b7cccc">Planche originale prospective · 23 décembre 2026 · avant tout nouveau Blender · LAB non activé</text>
+<rect x="36" y="158" width="854" height="496" rx="13" fill="#192f3a" stroke="#627f86"/><rect x="910" y="158" width="494" height="496" rx="13" fill="#192f3a" stroke="#627f86"/>
+<text x="61" y="194" font-size="23" font-weight="bold">01 / Traverse de toile au flanc du rocher</text><text x="61" y="217" font-size="14" fill="#b7cccc">Un réel volet à deux orientations, pas une nouvelle clôture ni un bâtiment.</text>
+<!-- Axonometric central rock cropped, a narrow cloth panel on existing rock. -->
+<path d="M80 493 L220 365 438 322 657 375 830 528 708 615 405 633 159 574Z" fill="#d2e1df"/><path d="M164 477 L303 346 428 302 554 318 640 384 696 491 653 549 402 592 235 552Z" fill="url(#rock)" stroke="#445f68" stroke-width="3"/>
+<path d="M164 477 L303 346 428 302 365 421 235 552Z M365 421 L554 318 640 384 588 474 402 592Z M588 474 L696 491 653 549 402 592Z" fill="#607a84" opacity=".55"/>
+<path d="M308 349 L428 302 554 318 511 341 410 347 338 408 276 418Z" fill="#dce9e5" opacity=".95"/><path d="M424 507 L529 463 614 468 657 489 598 521 511 546Z" fill="#afc3c7" opacity=".62"/>
+<!-- Native bar and two low handles within rock silhouette, snowline -->
+<path d="M299 469 L536 516" stroke="#253a43" stroke-width="9"/><path d="M299 465 L536 512" stroke="#8b8270" stroke-width="4"/>
+<path d="M291 464 L286 454 276 457 282 472 294 474Z M538 510 L546 502 554 508 550 523 538 523Z" fill="#bdac87" stroke="#304753" stroke-width="3"/>
+<!-- upright deliberate asymmetrical canvas face, narrow thickness -->
+<path d="M384 481 L384 337 495 293 495 441Z" fill="#263b44" stroke="#1b2c36" stroke-width="6"/>
+<path d="M393 471 L393 345 487 307 487 432Z" fill="url(#cloth)" stroke="#e0c08b" stroke-width="2"/>
+<path d="M393 471 L393 345 487 307 487 432Z" fill="url(#weave)"/>
+<path d="M397 351 L483 312 M397 382 L483 344 M397 412 L483 375 M397 441 L483 406 M397 466 L483 428" stroke="#765239" stroke-width="2" opacity=".65"/>
+<path d="M384 481 L371 473 371 332 384 337Z M384 337 L495 293 489 284 371 332Z" fill="#a89576" stroke="#283c43" stroke-width="2"/>
+<path d="M389 468 L489 429" stroke="#d7c69b" stroke-width="3"/>
+<!-- Explanatory arrows only (never game marker). -->
+<path d="M720 283 L525 353" stroke="#95c9d1" stroke-width="4" marker-end="url(#arr)"/><text x="675" y="267" font-size="17" fill="#a9d5d7">VENT D'EST</text>
+<path d="M377 387 L240 433" stroke="#95c9d1" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#arr)"/>
+<rect x="65" y="592" width="793" height="39" rx="7" fill="#172b36"/><text x="78" y="616" font-size="14" fill="#e7c98a">Sous le volet, le revers ouest gagne une vraie poche de vent coupé ; ni feu ni toit ajouté.</text>
+<text x="72" y="264" font-size="14">Poignée basse face accessible</text><path d="M261 268 L290 450" stroke="#b7cccc" stroke-width="1.5" marker-end="url(#arr)"/><rect x="555" y="350" width="167" height="49" rx="5" fill="#192f3a" opacity=".92"/><text x="562" y="369" font-size="14">toile ocre usée</text><text x="562" y="387" font-size="14">cadre bois sombre</text><path d="M551 391 L493 378" stroke="#b7cccc" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="934" y="194" font-size="23" font-weight="bold">02 / Deux revers, trois états</text><text x="934" y="217" font-size="14" fill="#b7cccc">La direction du vent existe déjà dans le moteur.</text>
+<!-- top plan -->
+<circle cx="1157" cy="389" r="139" fill="#425c66" stroke="#89a4a9" stroke-width="2" stroke-dasharray="5 4"/><circle cx="1157" cy="389" r="156" fill="none" stroke="#6e9098" stroke-width="1" stroke-dasharray="2 6"/>
+<rect x="1151" y="473" width="12" height="52" fill="#d4ae68" stroke="#213842" stroke-width="2"/>
+<path d="M1085 499 H1229" stroke="#a29276" stroke-width="4"/><circle cx="1085" cy="499" r="7" fill="#bfaa80"/><circle cx="1229" cy="499" r="7" fill="#bfaa80"/>
+<ellipse cx="1018" cy="499" rx="37" ry="26" fill="#78a89d" fill-opacity=".50" stroke="#a9d9c2" stroke-width="1.5"/><ellipse cx="1296" cy="499" rx="37" ry="26" fill="none" stroke="#8aa7ae" stroke-dasharray="4 3"/>
+<path d="M1329 498 H1182" stroke="#95c9d1" stroke-width="3" marker-end="url(#arr)"/><text x="953" y="548" font-size="14" fill="#b7dfc4">poche ouest</text><text x="1240" y="548" font-size="14">poche est</text>
+<text x="1070" y="372" font-size="14">rocher natif r2,4 m</text><text x="1081" y="393" font-size="13" fill="#b8cdcf">pas un nouvel obstacle</text><text x="1120" y="444" font-size="13" fill="#e7c98a">volet</text>
+<text x="934" y="594" font-size="14">Est aligné → OUEST protégé • Ouest aligné → EST protégé</text><text x="934" y="619" font-size="14" fill="#b7cccc">Replié ou mauvais sens : zéro effet, accès libre.</text>
+<!-- bottom technical contract -->
+<rect x="36" y="670" width="1368" height="186" rx="13" fill="#162a35" stroke="#627f86"/>
+<text x="59" y="700" font-size="14" letter-spacing="1.3" fill="#b5c8c9">03 / UNITÉS GLB · COUPE &amp; PIVOTS NATIFS</text>
+<path d="M76 814 L323 781 485 807" fill="none" stroke="#829ca1" stroke-width="3"/><path d="M243 783 V733 H307 V778" fill="#d3ae72" stroke="#b6a084" stroke-width="3"/><path d="M244 733 H306" stroke="#f3e8c5" stroke-width="3"/>
+<path d="M321 733 V781 M315 733 H327 M315 781 H327" stroke="#b7cccc" stroke-width="1.4"/><text x="332" y="757" font-size="14">+0,80 m</text>
+<text x="72" y="842" font-size="12" fill="#b7cccc">Base = height natif · X±0,10 ; Z±0,45 autour (0,+1,9)</text>
+<text x="540" y="710" font-size="14" fill="#b7cccc">POSES DE TOILE</text><rect x="550" y="731" width="98" height="59" rx="4" fill="#b28a51" stroke="#d8c590"/><path d="M556 744 H642 M556 756 H642 M556 771 H642" stroke="#735236" opacity=".7"/><text x="557" y="813" font-size="13">tendue</text>
+<rect x="681" y="731" width="98" height="59" rx="4" fill="none" stroke="#7c8878"/><path d="M684 787 L694 768 711 781 727 771 743 783 771 773 775 787Z" fill="#b28a51" stroke="#d8c590"/><text x="688" y="813" font-size="13">molle / repliée</text>
+<text x="830" y="710" font-size="14" fill="#b7cccc">CONTRAT</text><text x="830" y="742" font-size="13">Cadre mince, voile et poignée de pivot.</text><text x="830" y="762" font-size="13">Poignées à X±1,25 ; Z+1,9.</text><text x="830" y="782" font-size="13">Aucune collision nouvelle, aucun coût.</text><text x="830" y="802" font-size="13">Pas de chaleur créée ni protection globale.</text><text x="830" y="822" font-size="13">Vrai vent, vrai état, vraie portée.</text>
+<rect x="1246" y="718" width="36" height="32" fill="#b28a51"/><rect x="1287" y="718" width="36" height="32" fill="#a89576"/><rect x="1328" y="718" width="36" height="32" fill="#607a84"/><text x="1246" y="771" font-size="12">atlas original</text><text x="1246" y="792" font-size="12">ocre · bois · pierre</text>
+<text x="44" y="882" font-size="13" fill="#9eb6be">VOLET–DA / 01 · dessin vectoriel d'intention original · flèches explicatives de planche, PAS des repères de jeu.</text></g></svg>

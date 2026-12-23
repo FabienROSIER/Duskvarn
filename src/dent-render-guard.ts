@@ -3,6 +3,7 @@ import {dentIsland} from './dent-terrain.ts';
 import {interactNativeDent} from './expedition-dent.ts';
 import {stepExpeditionSession,type ExpeditionSession} from './expedition-session.ts';
 import type {Helm} from './navigation.ts';
+import type {DentVoletStatus} from './dent-volet.ts';
 import type {P} from './world.ts';
 export type DentAssetStatus={seed:number;model:'attente'|'chargement'|'indisponible'|'blender'};
 /** Native collision extends to ~1.76m from center; the 7m local buffer covers
@@ -19,8 +20,8 @@ export function dentAssetBarrier(s:ExpeditionSession,status:DentAssetStatus){
 /** Future host uses this instead of, never in addition to, the native owner.
  * Block before any native dt (thus no PV, production, or carnet mutation).
  */
-export function guardedDentFrame(s:ExpeditionSession,status:DentAssetStatus,dt:number,helm:Helm,dir:P={x:0,z:0},sprint=false){
- return dentAssetBarrier(s,status)?s:stepExpeditionSession(s,dt,helm,dir,sprint);
+export function guardedDentFrame(s:ExpeditionSession,status:DentAssetStatus,dt:number,helm:Helm,dir:P={x:0,z:0},sprint=false,voletStatus?:DentVoletStatus){
+ return dentAssetBarrier(s,status)?s:stepExpeditionSession(s,dt,helm,dir,sprint,voletStatus);
 }
 export function guardedDentAction(s:ExpeditionSession,status:DentAssetStatus){
  return dentAssetBarrier(s,status)?{ok:false,why:status.model==='indisponible'?'Refuge Dent indisponible · Réessaie les modèles avant de reprendre.':'Refuge Dent en chargement · Attends le vrai modèle.'}:interactNativeDent(s);
