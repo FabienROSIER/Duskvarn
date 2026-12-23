@@ -396,7 +396,10 @@ function guardLisiere(){
   // Transient atelier loads still freeze simulation, but do not steal the menu on every successful restore.
   if(!blocked&&!boisBlocked()&&!failed&&!heldFailed&&!boatPolicy.openPause)return true;
   // Fusion des gardes : une panne ou Pause requise par une autre famille ne doit jamais être masquée.
-  if(reason==='refuge'&&!unavailable&&!constructionBarrier&&!boatBarrier&&!held&&!boatPolicy.openPause){lag=0;previousMotion=undefined;return true;}
+  // Les chargements sains du refuge et d'un casier/atelier/foyer peuvent coïncider
+  // à la reprise. Même gel natif, sans voler Pause à ces transports transitoires.
+  // Une vraie panne, le bois solide, le canot ou le portage gardent leurs règles.
+  if(reason==='refuge'&&!unavailable&&!boisBlocked()&&!failed&&!boatBarrier&&!held&&!boatPolicy.openPause){lag=0;previousMotion=undefined;return true;}
   // Respecter les autres dialogues ouverts ; la simulation et les actions restent bloquées.
   if(menu.hidden&&choices.hidden&&map.hidden&&!book.open&&!forgeDialog.open&&!finaleDialog.open){
     watching=null;closeSurvey();menu.hidden=false;lockControls();
