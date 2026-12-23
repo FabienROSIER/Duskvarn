@@ -1540,7 +1540,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const heroDisplay=createHeroDisplay(entity.model,[entity.limbs,entity.upper]);
   let hero:Awaited<ReturnType<typeof makeBlenderHero>>|undefined;
   canvas.dataset.hero='secours';
+  let carreletScene:ReturnType<typeof createCarreletScene>|undefined;
   function retryModels(){
+    carreletScene?.retry();
     void loadDecor();
     if(canvas.dataset.lisiere==='indisponible')preloadLisiere(true);
     if(canvas.dataset.constructionBois==='indisponible')preloadConstruction(true);
@@ -2096,11 +2098,15 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     canvas.dataset.patellePhase=phase;
   }
-  let carreletScene:ReturnType<typeof createCarreletScene>|undefined;
   function syncCarrelet(s:State, player:Point&{a:number}, dt:number){
-    const near=s.shoalVisited&&Math.hypot(s.chart.centers.shoal.x-player.x,s.chart.centers.shoal.z-player.z)<65;
+    const near=s.shoalVisited&&(s.region==='shoal'&&!atSea(s)&&s.carrelet?.state.block.place==='held'||Math.hypot(s.chart.centers.shoal.x-player.x,s.chart.centers.shoal.z-player.z)<65);
     const data=near?worldCarreletStatus(s):null;
-    if(data&&!carreletScene){carreletScene=createCarreletScene();stage.add(carreletScene.root);}
+    if(data&&!carreletScene){carreletScene=createCarreletScene(()=>{
+      const model=carreletScene;if(!model)return;
+      const {rack,weight}=model.statuses();canvas.dataset.carreletStructure=rack;canvas.dataset.contrepoidsModele=weight;
+      if(model.root.visible)canvas.dataset.carreletModele=rack==='blender'&&weight==='blender'?'blender':rack==='indisponible'||weight==='indisponible'?'indisponible':'chargement';
+      canvas.dispatchEvent(new Event('carrelet-model-status'));
+    });stage.add(carreletScene.root);}
     const status=carreletScene?.sync(data,p=>worldHeight(s.seed,p.x,p.z),player,dt,reduced,s.carrelet?.state.net?.elapsed??0);
     if(!status)return;
     const marks={carreletModele:status.model,contrepoidsPhase:status.phase,carreletFilet:status.filet,carreletBanc:status.banc};

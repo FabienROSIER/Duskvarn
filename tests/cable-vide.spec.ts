@@ -177,7 +177,7 @@ test('le bac sans pierres se réaffiche pour le contrepoids et prend une seule c
     const heavy=p.locator('#cable-heavy'),panel=p.locator('#cable-panel');
     await expect(panel).toBeHidden();
     await expect(p.locator('#gather')).toHaveAccessibleName('Soulever le contrepoids du carrelet');
-    await tap('#gather');await p.clock.runFor(190);
+    await expect(p.locator('#gather')).toBeEnabled();await tap('#gather');await p.clock.runFor(190);
     expect(restore(await raw())!.carrelet?.state.block.place).toBe('held');
     await expect(panel).toBeVisible();
     await expect(heavy).toBeVisible();

@@ -54,7 +54,7 @@ for(const v of cases)test(`premier contrepoids tactile : ${v.name}`,async({brows
     await p.clock.install({time:clock});await p.clock.pauseAt(new Date(clock.getTime()+1000));
     await p.addInitScript(({key,before})=>{if(!localStorage.getItem(key))localStorage.setItem(key,before);},{key,before});
     const run=(ms:number)=>p.clock.runFor(ms);
-    const tap=async(sel:string)=>{const a=await center(p,sel);await p.touchscreen.tap(a.x,a.y);await run(175);};
+    const tap=async(sel:string)=>{if(sel==='#gather'||sel==='#cable-heavy')await expect(p.locator(sel)).toBeEnabled();const a=await center(p,sel);await p.touchscreen.tap(a.x,a.y);await run(175);};
     const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
     const grab=p.locator('#gather'),notice=p.locator('#notice');
     const screen=async(name:string)=>{
