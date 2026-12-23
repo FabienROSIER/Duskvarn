@@ -30,7 +30,7 @@ import {harvestGesture} from "./hero-action.ts";
 import {detailFixationCaisson,siteCite} from './cite.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {aideOuvrageGoulet,annulerFixation,fixerCaisson,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,wallBraceBlocker,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 import {chalkSite,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
 import {constructionGround} from './world.ts';
@@ -406,7 +406,7 @@ function modelStatus(){
   const hasRoof=toitPreview!=='aucun'||s.buildings.some(b=>b.kind==='toit'&&b.id!==chosen);
   const hasGarden=mode==='jardin'||potager==='indisponible'||s.buildings.some(b=>b.kind==='jardin');
   const hasSawmill=mode==='scierie'||scierie==='indisponible'||s.buildings.some(b=>b.kind==='scierie');
-  const hasPier=s.region==='shoal';
+  const hasPier=s.region==='shoal'||pontonModelBlocker(s,false);
   const hasCite=hasPier&&citeOuvrage!==undefined&&citeOuvrage!=='attente';
   const hasAulnaie=hasPier&&aulnaieOuvrages!==undefined&&aulnaieOuvrages!=='attente';
   const hasGestes=hasPier&&gouletGestes!==undefined&&gouletGestes!=='attente';
@@ -416,7 +416,7 @@ function modelStatus(){
   const hasQuay=s.region==='home'&&dist(s.player,s.rack)<38;
   const hasCanot=navigationUnlocked(s);
   const label=(v?:string)=>v==='blender'?'Blender':'secours';
-  const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe?' — Hache · '+label(axe):'')+(hasBench?' — '+benchLabel:'')+(hasDeck?' — Caillebotis · '+atelierLabel(pack):'')+(hasGarden?' — Potager · '+atelierLabel(potager):'')+(hasSawmill?' — Scierie · '+atelierLabel(scierie):'')+(hasCrate?' — Casier · '+atelierLabel(casier):'')+(hasPier?' — Ponton du Goulet · '+label(ponton)+' — Stations du câble · '+label(stationsCable):'')+(hasVestiges?' — Vestiges · '+label(vestiges):'')+(hasCite?' — Cité · '+(citeOuvrage==='blender'?'Blender':citeOuvrage==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasAulnaie?' — Aulnaie · '+(aulnaieOuvrages==='blender'?'Blender':aulnaieOuvrages==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasGestes?' — Repères Goulet · '+(gouletGestes==='blender'?'Blender':gouletGestes==='erreur'?'Indisponible (à recharger)':'Chargement'):'');
+  const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe?' — Hache · '+label(axe):'')+(hasBench?' — '+benchLabel:'')+(hasDeck?' — Caillebotis · '+atelierLabel(pack):'')+(hasGarden?' — Potager · '+atelierLabel(potager):'')+(hasSawmill?' — Scierie · '+atelierLabel(scierie):'')+(hasCrate?' — Casier · '+atelierLabel(casier):'')+(hasPier?' — Ponton du Goulet · '+atelierLabel(ponton)+' — Stations du câble · '+label(stationsCable):'')+(hasVestiges?' — Vestiges · '+label(vestiges):'')+(hasCite?' — Cité · '+(citeOuvrage==='blender'?'Blender':citeOuvrage==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasAulnaie?' — Aulnaie · '+(aulnaieOuvrages==='blender'?'Blender':aulnaieOuvrages==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasGestes?' — Repères Goulet · '+(gouletGestes==='blender'?'Blender':gouletGestes==='erreur'?'Indisponible (à recharger)':'Chargement'):'');
   const models=text+(hasConstruction?' — Mur II et porte · '+(constructionBois==='blender'?'Blender':constructionBois==='indisponible'?'indisponible (à recharger)':'chargement')+(Number(murIITemporaire)>0?' · Mur II affiché provisoirement en Mur I':''):'')+(hasRefuge?' — Refuge sous roche · '+label(refugeRoche):'')+(hasQuay?' — Quai de départ · '+label(quaiRivage)+' — Treuil · '+label(treuilRivage):'')+' — Ressources · '+label(ressources)+(hasCanot?' — Canot · '+label(canot):'')+(hasBasket?' — Bac du câble · '+label(bacCable):'')+(hasHearth?' — Foyer · '+label(foyer):'')+(hasWall?' — Mur · '+(mur==='rivage'?'Blender Rivage provisoire':atelierLabel(mur)):'')+(hasRoof?' — Abri construit · '+label(toit):'')+(hasRecovered?' — Voile récupérée · '+label(voileRefuge):'')+(lisiereBlocked()||lisiereVisible==='true'?' — Bête de lisière · '+(lisiere==='blender'?'Blender':lisiere==='indisponible'?'indisponible':'chargement'):'');
   if($('models-status').textContent!==models)$('models-status').textContent=models;
   $('retry-models').hidden=!lisiereBlocked()&&!constructionBlocked()&&constructionBois==='blender'&&rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||(hasII?pack:bench)==='blender')&&(!hasDeck||pack==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur')&&(!hasAulnaie||aulnaieOuvrages!=='erreur')&&(!hasGestes||gouletGestes!=='erreur');
@@ -489,6 +489,8 @@ function surveyAct(kind:'draw'|'erase'){
   if(!surveying||blocked())return;
   const {p,a}=surveyPose();outcome(kind==='draw'?drawChalk(session,p,a):eraseChalk(session,p));
 }
+function pontonBlocked(){return started&&!session.excursion&&!mode&&pontonModelBlocker(s,canvas.dataset.ponton==='blender'&&canvas.dataset.pontonSeed===String(s.seed));}
+function pontonMessage(){return canvas.dataset.ponton==='indisponible'?'Ponton du Goulet indisponible · Pause → Recharger les modèles 3D.':'Ponton du Goulet en chargement · attends avant la manœuvre.';}
 function action(){
   if(blocked())return;
   if(surveying){surveyAct('draw');return;}
@@ -501,6 +503,7 @@ function action(){
   }
   if(mode){applyBuild();return;}
   if(clochesPassageDisponible(session)){const r=interactClochesSession(session);if(r.ok)lockControls();outcome(r);return;}
+  if(pontonBlocked()){feedback(pontonMessage(),false);return;}
   const sailed=atSea(s),target=sailed?null:footInteraction(s);
   // Après le treuil, dans la lisière du premier quai, expliquer seulement le geste hors de portée.
   if(target?.kind==='none'&&s.region==='home'&&s.cargo==='pris'&&!s.shoalVisited&&s.t>=900&&navigationUnlocked(s)&&
@@ -944,6 +947,7 @@ function hud(){
   // Seul le titre de la charge livrée change ; le repère et les gestes restent natifs.
   const cap=progress==='Goulet noir · récupère la charge'?cableQuayTitle(cable):progress;
   if($('objective').textContent!==cap)$('objective').textContent=cap;
+  if(pontonBlocked()&&!passReady){description=(voyage.atSea?'Accoster':'Rembarquer')+' · '+pontonMessage();direction=null;}
   if(tick!==hintStamp){bearing(hint,passReady?'Une passe s’ouvre au large.':description,passReady?null:direction);hintStamp=tick;}
   const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
   const actionLabel=passReady?'Prendre la passe':voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?(voyage.pontonCite?'Accoster au ponton':'Accoster'):'À la barre'):foot?.label??'Agir';
@@ -952,8 +956,8 @@ function hud(){
   const visibleActionLabel=ouvrage?.label??(namedHarvest?foot.hint.replace(' ','\n'):actionLabel);
   gatherButton.toggleAttribute('data-resource-target',namedHarvest);
   if(gatherLabel.textContent!==visibleActionLabel)gatherLabel.textContent=visibleActionLabel;
-  gatherButton.disabled=voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action);
-  gatherButton.classList.toggle('primary',!blocked()&&(voyage.atSea?!gatherButton.disabled:foot!==null&&footActionReady(s,foot)));
+  gatherButton.disabled=!passReady&&pontonBlocked()||voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action);
+  gatherButton.classList.toggle('primary',!blocked()&&!gatherButton.disabled&&(voyage.atSea||foot!==null&&footActionReady(s,foot)));
   const actionName=mode?'Action : placer la pièce':ouvrage?.actionName??(foot&&foot.label!=='Agir'?foot.hint:actionLabel);
   if(gatherButton.getAttribute('aria-label')!==actionName)gatherButton.setAttribute('aria-label',actionName);
   const describedBy=gatherButton.getAttribute('aria-describedby');
@@ -1489,6 +1493,7 @@ try{scene=makeRenderer(canvas);}catch{
 showSave();
 if(seedBox.value==='')seedBox.value=String(seedDefault);
 hud();
+canvas.addEventListener('ponton-status',()=>{if(started){hintStamp=-1;hud();if(!menu.hidden)modelStatus();}});
 let last=0;
 function frame(now:number){
   const dt=last?Math.min(.075,(now-last)/1000):0;last=now;

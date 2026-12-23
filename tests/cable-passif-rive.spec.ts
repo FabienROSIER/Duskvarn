@@ -34,7 +34,7 @@ async function jouer(browser:Browser,s:State){
     expect(await l.evaluate((el,{x,y})=>el.contains(document.elementFromPoint(x,y)),{x,y}),sel+' au toucher').toBe(true);
     return {x,y};
   };
-  const tap=async(sel:string)=>{const a=await centre(sel);await p.touchscreen.tap(a.x,a.y);await p.clock.runFor(190);};
+  const tap=async(sel:string)=>{if(sel==='#gather')await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});const a=await centre(sel);await p.touchscreen.tap(a.x,a.y);await p.clock.runFor(190);};
   const move=async(x:number,z:number,ms:number)=>{
     const j=await centre('#joystick');
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[j]});

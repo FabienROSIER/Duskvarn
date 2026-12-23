@@ -50,7 +50,7 @@ async function boot(c:BrowserContext,s:State,info:TestInfo) {
   };
   const bytes=()=>p.evaluate(key=>localStorage.getItem(key)!,key);
   const raw=async(name:string)=>{const a=await bytes();await writeFile(info.outputPath(name+'.sav'),a);return restore(a)!;};
-  await tap('#continue');await tick(220);
+  await tap('#continue');await tick(220);await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});
   return {p,tick,tap,move,capture,bytes,raw,errors};
 }
 

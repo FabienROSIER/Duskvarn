@@ -23,7 +23,7 @@ async function ouvre(browser:Browser,raw:string){
   };
   const bytes=()=>p.evaluate(k=>localStorage.getItem(k)!,key);
   const run=(ms:number)=>p.clock.runFor(ms);
-  await tap('#continue');await run(580);
+  await tap('#continue');await run(580);await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});
   return {c,p,cdp,tap,bytes,run,errors};
 }
 async function lisible(p:Page){

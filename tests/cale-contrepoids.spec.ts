@@ -119,7 +119,7 @@ test('le contrepoids déjà posé se reprend sans retirer Rembarquer à la cale'
     await p.locator(action).tap();await p.clock.runFor(155);
     const atQuay=worldCarreletStatus(await save(p))!.blockAt;
     await expect(p.locator(lift)).toBeVisible();await reach();
-    await p.keyboard.press('e');await p.clock.runFor(155);
+    await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});await p.keyboard.press('e');await p.clock.runFor(155);
     const left=await save(p);
     expect(atSea(left)).toBe(true);expect(worldCarreletStatus(left)?.phase).toBe('ground');
     expect(worldCarreletStatus(left)?.blockAt).toEqual(atQuay);

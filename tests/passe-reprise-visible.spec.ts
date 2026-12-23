@@ -33,7 +33,7 @@ for(const config of [
           }else{await button.focus();await p.keyboard.press('Enter');}
           await run(164);
         };
-        await press('#continue');
+        await press('#continue');await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});
         const state=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
         return {p,press,run,state,introRaw,readRaw};
       };

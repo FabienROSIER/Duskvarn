@@ -40,7 +40,7 @@ test('la chute tactile laisse un point consultable, puis la vraie prise le retir
       const shot=async(name:string)=>p.screenshot({path:info.outputPath(name)});
       await tap('#continue');return {p,run,tap,state,walk,shot};
     };
-    let x=await boot();await x.run(630);
+    let x=await boot();await x.run(630);await expect(x.p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});
     const death=await x.state(),block=worldCarreletStatus(death)!;
     expect(death.died).toBe(1);expect(death.player.hp).toBe(85);expect(death.axe).toBe(true);
     expect(death.bag).toEqual({bois:8,pierre:4,fibre:3,baies:3});
@@ -64,7 +64,7 @@ test('la chute tactile laisse un point consultable, puis la vraie prise le retir
       await x.tap('#map-close');
     }
     await checkMap('02-carte-apres-chute.png',true);
-    await x.p.close(); x=await boot();await x.run(210);
+    await x.p.close(); x=await boot();await x.run(210);await expect(x.p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});
     expect((await x.state()).died).toBe(1);expect(worldCarreletStatus(await x.state())?.blockAt).toEqual(block.blockAt);
     await checkMap('03-carte-apres-reouverture.png',true);
     await x.walk({x:132.86,z:.10},.26);

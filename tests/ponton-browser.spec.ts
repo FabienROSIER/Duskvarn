@@ -9,10 +9,11 @@ function ready(seed:number){
 }
 async function fixture(p:Page,s:State){
  await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+ const clock=new Date('2026-12-23T09:00:00Z');await p.clock.install({time:clock});await p.clock.pauseAt(new Date(clock.getTime()+1000));
  await p.goto('/');
- await p.locator('#continue').click();
+ await p.locator('#continue').click();await p.clock.runFor(190);
 }
-const read=async(p:Page)=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
+const read=async(p:Page)=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
 function nearShoal(){
  const s=ready(233);
  act(s);
@@ -33,60 +34,44 @@ test('le vrai débarquement attend le ponton texturé sans déplacer le canot ni
   const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
   try{
     const p=await c.newPage(),error:string[]=[];
-    const near=nearShoal();
-    let asked=false, release=()=>{};
+    const near=nearShoal();let asked=false, release=()=>{};
     const gate=new Promise<void>(r=>{release=r;});
-    await p.route('**/ponton-goulet-*.glb',async route=>{
-      asked=true; await gate;await route.continue();
-    });
+    await p.route('**/ponton-goulet-*.glb',async route=>{asked=true;await gate;await route.continue();});
     try{
-      p.on('pageerror',e=>error.push(e.message));
-      await fixture(p,near);
-      const canvas=p.locator('canvas');
-      await expect(p.locator('#hint')).toContainText('Accoster');
-      await p.locator('#gather').tap();
-      const landed=await read(p);
-      expect(landed.region).toBe('shoal');
+      p.on('pageerror',e=>error.push(e.message));await fixture(p,near);
+      const canvas=p.locator('canvas'),action=p.locator('#gather');
+      await expect.poll(()=>asked).toBe(true);
+      await expect(canvas).toHaveAttribute('data-ponton','chargement');
+      await expect(action).toBeDisabled();await expect(p.locator('#hint')).toContainText('Accoster');
+      // Le raccourci direct ne peut contourner le bouton désactivé.
+      const before=await read(p);await p.keyboard.press('e');const refused=await read(p);expect(atSea(refused)).toBe(true);expect(serialize(refused)).toBe(serialize(before));
+      await p.screenshot({path:info.outputPath('01-ponton-goulet-attente-portrait.png')});
+      release();await expect(canvas).toHaveAttribute('data-ponton','blender',{timeout:14000});
+      await expect(action).toBeEnabled();await action.tap();await p.clock.runFor(190);
+      const landed=await read(p);expect(landed.region).toBe('shoal');
       expect(landed.nav).toEqual({version:1,dock:'shoal',mode:'moored'});
       expect(dist(landed.player,near.chart.docks.shoal.land)).toBeLessThan(2.8);
-      await expect(canvas).toHaveAttribute('data-ponton','secours');
-      await expect.poll(()=>asked).toBe(true);
-      await p.screenshot({path:info.outputPath('01-ponton-goulet-secours-portrait.png')});
-      release();
-      await expect(canvas).toHaveAttribute('data-ponton','blender',{timeout:14000});
-      expect(boatPose(await read(p))).toEqual(boatPose(landed));
       await p.screenshot({path:info.outputPath('02-ponton-goulet-blender-portrait.png')});
-      await p.locator('#gather').tap();
-      expect(atSea(await read(p))).toBe(true);
-      await expect(p.locator('#hint')).toContainText('Manche vers le haut');
-      expect(error).toEqual([]);
+      await action.tap();await p.clock.runFor(190);expect(atSea(await read(p))).toBe(true);
+      await expect(p.locator('#hint')).toContainText('Manche vers le haut');expect(error).toEqual([]);
     }finally{release();}
   }finally{await c.close();}
 });
-test('le ponton absent ne bloque pas la rive ; relancer le modèle depuis Pause conserve les ancrages',async({page},info)=>{
-  test.setTimeout(55000);
-  await page.setViewportSize({width:1280,height:720});
-  const near=nearShoal();
-  let requests=0;
-  await page.route('**/ponton-goulet-*.glb',r=>{requests++;return r.abort();});
+test('la cale ancienne ne permet pas de rembarquer invisible ; recharger depuis Pause conserve les ancrages',async({page},info)=>{
+  test.setTimeout(55000);await page.setViewportSize({width:1280,height:720});
+  const near=nearShoal();expect(act(near)).toMatchObject({ok:true});
+  const urls:string[]=[];
+  await page.route(/ponton-goulet-.*\.glb/,r=>{urls.push(r.request().url());return urls.length===1?r.abort():r.continue();});
   await fixture(page,near);
-  await expect(page.locator('#hint')).toContainText('Accoster');
-  await page.locator('#gather').click();
-  await expect.poll(()=>requests).toBe(1);
-  const landed=await read(page);
-  expect(landed.region).toBe('shoal');
-  const canvas=page.locator('canvas');
-  await expect(canvas).toHaveAttribute('data-ponton','secours');
-  await page.locator('#pause').click();
-  await expect(page.locator('#models-status')).toContainText('Ponton du Goulet · secours');
-  await page.unroute('**/ponton-goulet-*.glb');
-  await page.locator('#retry-models').click();
-  await expect(canvas).toHaveAttribute('data-ponton','blender',{timeout:14000});
+  const action=page.locator('#gather'),canvas=page.locator('canvas');
+  await expect(canvas).toHaveAttribute('data-ponton','indisponible');await expect(action).toBeDisabled();
+  const before=await read(page);await page.keyboard.press('e');const landed=await read(page);expect(landed.region).toBe('shoal');expect(serialize(landed)).toBe(serialize(before));expect(landed.nav).toEqual(near.nav);
+  await page.locator('#pause').click();await expect(page.locator('#models-status')).toContainText('Ponton du Goulet · indisponible');
+  await page.locator('#retry-models').click();await expect(canvas).toHaveAttribute('data-ponton','blender',{timeout:14000});
+  expect(urls).toHaveLength(2);expect(urls[0]).not.toBe(urls[1]);
   await expect(page.locator('#models-status')).toContainText('Ponton du Goulet · Blender');
-  await page.locator('#resume').click();
-  await page.screenshot({path:info.outputPath('03-ponton-goulet-blender-pc.png')});
+  await page.locator('#resume').click();await page.screenshot({path:info.outputPath('03-ponton-goulet-blender-pc.png')});
   expect((await read(page)).chart.docks.shoal).toEqual(near.chart.docks.shoal);
   expect((await read(page)).player.x).toEqual(landed.player.x);
-  await page.locator('#gather').click();
-  expect(atSea(await read(page))).toBeTruthy();
+  await action.click();await page.clock.runFor(190);expect(atSea(await read(page))).toBeTruthy();
 });
