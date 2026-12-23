@@ -1,5 +1,9 @@
 # Duskvarn | Cadrage de lancement (18 déc. 2026)
 
+## Tranche .117 : fours, ferrures et quai Rivage (laboratoire)
+
+Le four et les ferrures deviennent disponibles uniquement au vrai GLB ; l'absence de maillage ne crée ni volume final factice ni fabrication/pose payée invisiblement. La garde de proximité protège aussi la couverture et la chaleur des fours. Le vrai quai du Rivage est distinct de la navigation native : pas de bois fictif à terre ni gestes de départ/choix/caisse avant disponibilité, mais la sortie sûre du marin vers la vraie cale reste possible à son rayon natif. Aucun nom de destination révélé en avance ni nouvelle voie. [Contrat](QA-CUMUL-FOURS-QUAI-117-LAB.md).
+
 ## Tranche .116 : abri et chaleur lisibles (laboratoire)
 
 Foyer, abri construit et voile récupérée au premier choix ne doivent pas apparaître sous une fausse forme. Le véritable Rivage historique est une alternative visuelle provisoire explicitement annoncée et validée ; si celui-ci et le GLB dédié manquent, garde locale avant dépense, chaleur ou couverture directe et indirecte. La vraie option gratuite du quai reste disponible dès maillage valide. Le choix, la chaleur et le modèle de sauvegarde restent natifs ; aucun effet de flammes/particules n'est un modèle d'objet final. [Contrat](QA-CUMUL-FOYER-TOIT-116-LAB.md).

@@ -1,5 +1,11 @@
 # Duskvarn | Feuille de route
 
+## Point laboratoire .117 — Fours, ferrures et quai Rivage (non publié)
+
+- **Fait :** cumul des deux familles déjà qualifiées séparément sur .116 finale. Vrais GLB et gardes locales, vrai retour marin.
+- **À améliorer :** vraie recette cumulative dont reprise Cloches quai/calcaire, ferrures/pose et stock, retour marin sans quai et garde canot/héros.
+- **Reste :** familles restantes distinctes ; .116 publique vérifiée, base exacte, revue/recette exhaustive avant promotion et preuve Pages.
+
 ## Point laboratoire .116 — foyer et abri/voile (non publié)
 
 - **Stage 2 :** carrelet et bloc vrais GLB, halo natif et portage ancien protégé ; QA source 4/4, recette cumulative à faire.

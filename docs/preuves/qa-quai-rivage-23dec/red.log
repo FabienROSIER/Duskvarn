@@ -1,0 +1,75 @@
+
+Running 4 tests using 1 worker
+
+  ✘  1 tests/quai-rivage-browser.spec.ts:16:1 › au quai PC la voile domine toujours le treuil et la vraie caisse est ouverte une seule fois (1.4m)
+  ✓  2 tests/quai-rivage-browser.spec.ts:89:1 › en portrait le quai absent interdit un départ invisible ; retry puis vrai aller-retour du canot (18.1s)
+  ✘  3 tests/quai-rivage-browser.spec.ts:121:1 › ancien carnet en mer : retour de sécurité via le vrai mouillage natif malgré quai absent (12.0s)
+  ✓  4 tests/quai-rivage-browser.spec.ts:132:1 › caisse vraie au quai sans bois : aucun crédit avant retry, une seule ouverture ensuite (16.2s)
+
+
+  1) tests/quai-rivage-browser.spec.ts:16:1 › au quai PC la voile domine toujours le treuil et la vraie caisse est ouverte une seule fois 
+
+    Test timeout of 85000ms exceeded.
+
+    Error: page.evaluate: Target page, context or browser has been closed
+
+       at stationary-clock.ts:31
+
+      29 |   });
+      30 |   try{await p.clock.runFor(ms);}
+    > 31 |   finally{await p.evaluate(()=>(window as StationaryClockWindow).__restoreStationaryFrames?.());}
+         |                   ^
+      32 | }
+      33 |
+        at waitInPlace (/workspace/scratch/ef9dd331e0cf/duskvarn-quai-strict-lab/tests/stationary-clock.ts:31:19)
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-quai-strict-lab/tests/quai-rivage-browser.spec.ts:56:3
+
+    Error Context: test-results/quai-rivage-browser-au-qua-631dc--est-ouverte-une-seule-fois/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/quai-rivage-browser-au-qua-631dc--est-ouverte-une-seule-fois/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/quai-rivage-browser-au-qua-631dc--est-ouverte-une-seule-fois/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/quai-rivage-browser.spec.ts:121:1 › ancien carnet en mer : retour de sécurité via le vrai mouillage natif malgré quai absent 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('#quay-model-local')
+    Expected substring: "mouillage natif utilisable"
+    Received string:    ""
+    Timeout: 8000ms
+
+    Call log:
+      - Expect "toContainText" locator('#quay-model-local') with timeout 8000ms
+      - waiting for locator('#quay-model-local')
+        16 × locator resolved to <p hidden="" role="status" aria-live="polite" id="quay-model-local"></p>
+           - unexpected value ""
+
+
+      123 |  expect(act(s)).toMatchObject({ok:true});expect(atSea(s)).toBe(true);
+      124 |  await page.route(asset,r=>r.abort());await resume(page,s);const canvas=page.locator('canvas');await expect(canvas).toHaveAttribute('data-quai-rivage','indisponible');
+    > 125 |  await expect(page.locator('#quay-model-local')).toContainText('mouillage natif utilisable');
+          |                                                  ^
+      126 |  await expect(page.locator('#gather')).toHaveAccessibleName('Revenir au quai');await expect(page.locator('#gather')).toBeEnabled();await page.locator('#gather').click();
+      127 |  await expect(page.locator('#gather')).toHaveAccessibleName('Embarquer vers l’autre rive');await expect(page.locator('#gather')).toBeDisabled();
+      128 |  const landed=await read(page);expect(atSea(landed)).toBe(false);expect(landed.region).toBe('home');expect(landed.chart.docks.home).toEqual(s.chart.docks.home);expect(landed.bag).toEqual(s.bag);
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-quai-strict-lab/tests/quai-rivage-browser.spec.ts:125:50
+
+    Error Context: test-results/quai-rivage-browser-ancien-78abc-ge-natif-malgré-quai-absent/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/quai-rivage-browser-ancien-78abc-ge-natif-malgré-quai-absent/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/quai-rivage-browser-ancien-78abc-ge-natif-malgré-quai-absent/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/quai-rivage-browser.spec.ts:16:1 › au quai PC la voile domine toujours le treuil et la vraie caisse est ouverte une seule fois 
+    tests/quai-rivage-browser.spec.ts:121:1 › ancien carnet en mer : retour de sécurité via le vrai mouillage natif malgré quai absent 
+  2 passed (2.3m)
