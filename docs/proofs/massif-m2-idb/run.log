@@ -1,0 +1,17 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:34) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:47) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:90) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"seed":42,"sourceRevision":3,"finalRevision":3,"primary":"74c3c54f3612ef0fea2a925a6e360fcd48d66d491603ac3d9a3f206c887b845c","backup":"ced60de351490de7a07003eb241a7d1007f890188f051dd4dba144de1a1fd477","source":"274b1cdec041a39e0dd430ca636ad2b2967d993b88312796c471422a59de4be0"}
+  ✓  1 experiments/expedition-massif-idb/massif-idb.spec.ts:4:28 › Massif 42 real IDB: true pass, source twice, ticket, abort, CAS, exact restore (2.9s)
+{"seed":317,"sourceRevision":3,"finalRevision":3,"primary":"44925b0af619c20f1cb4452a1aa9ebb17de35ed52f5e1c7f833cc20ca9751954","backup":"160d140b0aa14c01fd76bae3a0c5b675b85e1cdc9f792e9472a549868242fd2c","source":"fb39e2bb54de5c1c0c90cac86bd13966fec67e1516f56e86645ade92e4641116"}
+  ✓  2 experiments/expedition-massif-idb/massif-idb.spec.ts:4:28 › Massif 317 real IDB: true pass, source twice, ticket, abort, CAS, exact restore (1.8s)
+
+  2 passed (7.8s)
