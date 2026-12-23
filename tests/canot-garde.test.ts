@@ -26,3 +26,13 @@ test('la région Cloches prend la priorité sur la projection du monde historiqu
  session.excursion={nav:{...site.cap,version:1,mode:'sailing',heading:0,speed:0,lastDock:'home'}};
  assert.equal(guards.canotAssetBarrier(session,false),true);assert.equal(guards.canotEmbarkBarrier(session,false),false);
 });
+
+test('chargement normal gèle sans imposer Pause ; panne et pause volontaire exigent reprise explicite',()=>{
+ assert.equal(typeof guards.canotRestorePolicy,'function');const policy=guards.canotRestorePolicy;
+ assert.deepEqual(policy(true,'chargement',false,false),{owed:false,openPause:false});
+ assert.deepEqual(policy(false,'blender',false,false),{owed:false,openPause:false});
+ assert.deepEqual(policy(true,'indisponible',false,false),{owed:true,openPause:true});
+ assert.deepEqual(policy(false,'blender',true,true),{owed:true,openPause:false});
+ assert.deepEqual(policy(true,'chargement',true,false),{owed:true,openPause:false});
+ assert.deepEqual(policy(false,'blender',false,true),{owed:true,openPause:true});
+});

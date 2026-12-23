@@ -1,4 +1,4 @@
-import {canotAssetBarrier,canotEmbarkBarrier} from './canot-display.ts';
+import {canotAssetBarrier,canotEmbarkBarrier,canotRestorePolicy} from './canot-display.ts';
 import {atelierAssetBarrier} from './ateliers-display.ts';
 import {constructionAssetBarrier,productionAssetBarrier} from './construction-display.ts';
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
@@ -246,13 +246,14 @@ function canLeaveSlot(){
 }
 function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
 function lockControls(){combatImpact.clear();stopOrbit();stopBuildTap();stopMovement();tick=0;lag=0;previousMotion=undefined;}
-let followingColdHalt=false,boatResumeOwed=false;
+let followingColdHalt=false,boatResumeOwed=false,boatSavePending=false;
+function finishBoatRestore(){if(boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden){boatSavePending=false;save();}}
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
   trackSlot(bytes,canRotate);
   recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
   watching=null;routeExpanded=false;followingColdHalt=false;
   s=w;session=qualified??clochesSession(w);lastFerrureKey="";started=true;intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
-  boatResumeOwed=canotAssetBarrier(session,canotReady());
+  boatResumeOwed=false;boatSavePending=canotAssetBarrier(session,canotReady());
   document.body.classList.add('in-game');lockControls();hud();save();
 }
 function lisiereBlocked(){
@@ -303,15 +304,16 @@ function guardLisiere(){
     ?'Construction : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.'
     :'Construction : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.';
   $('retry-construction').hidden=!failed;
-  const boatBarrier=canotBlocked();if(boatBarrier)boatResumeOwed=true;
+  const boatBarrier=canotBlocked(),boatPolicy=canotRestorePolicy(boatBarrier,canvas.dataset.canot,!menu.hidden,boatResumeOwed);boatResumeOwed=boatPolicy.owed;
+  const boatLoading=$('canot-loading-notice');boatLoading.hidden=!boatBarrier||boatPolicy.owed||!menu.hidden;
   const boatWarning=$('canot-model-warning');boatWarning.hidden=!boatBarrier;
   if(boatBarrier)boatWarning.textContent=canvas.dataset.canot==='indisponible'?'Canot : modèle indisponible. Partie en pause pour protéger le carnet. Réessaie ou retourne à l’accueil.':'Canot : chargement du modèle. Partie en pause ; reprends quand il est prêt.';
   $('retry-canot').hidden=!boatBarrier||canvas.dataset.canot!=='indisponible';
   resume.disabled=blocked||constructionBarrier||boatBarrier;
   $('retry-lisiere').hidden=!blocked||canvas.dataset.lisiere!=='indisponible';
-  if(!blocked&&!constructionBarrier&&!boatBarrier)return false;
+  if(!blocked&&!constructionBarrier&&!boatBarrier&&!boatPolicy.openPause)return false;
   // Transient atelier loads still freeze simulation, but do not steal the menu on every successful restore.
-  if(!blocked&&!boisBlocked()&&!failed&&!boatBarrier)return true;
+  if(!blocked&&!boisBlocked()&&!failed&&!boatPolicy.openPause)return true;
   // Respecter les autres dialogues ouverts ; la simulation et les actions restent bloquées.
   if(menu.hidden&&choices.hidden&&map.hidden&&!book.open&&!forgeDialog.open&&!finaleDialog.open){
     watching=null;closeSurvey();menu.hidden=false;lockControls();
@@ -319,14 +321,16 @@ function guardLisiere(){
   }
   return true;
 }
+canvas.addEventListener('canot-model-status',()=>{if(started&&intro.hidden){guardLisiere();finishBoatRestore();hud();if(!menu.hidden)modelStatus();}});
 function pause(){
   if(!started||!choices.hidden||!map.hidden)return;
   if(!menu.hidden&&guardLisiere())return;
   if(!menu.hidden)boatResumeOwed=false;
+  else if(canotBlocked())boatResumeOwed=true;
   watching=null;
   closeSurvey();menu.hidden=!menu.hidden;lockControls();
   if(!menu.hidden){save();$('resume').focus();}
-  else $('pause').focus();
+  else {finishBoatRestore();$('pause').focus();}
 }
 function trapDialog(el:HTMLElement){
   el.addEventListener('keydown',e=>{
@@ -1034,7 +1038,7 @@ $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
 $('return-title').addEventListener('click',()=>{
   if(!started||menu.hidden||!canLeaveSlot())return;
-  started=false;closeSurvey();cancelBuild();lockControls();
+  started=false;boatResumeOwed=false;boatSavePending=false;$('canot-loading-notice').hidden=true;closeSurvey();cancelBuild();lockControls();
   menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game');
   marker.hidden=true;note.hidden=true;pauseNote.hidden=true;introNote.hidden=true;noteTime=0;
   sounds.update({wet:false,night:false,paused:true,shore:0},0);

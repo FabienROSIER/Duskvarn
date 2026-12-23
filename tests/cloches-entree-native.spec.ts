@@ -97,7 +97,8 @@ test('le seul secours v7 s’exporte, se reprend puis se réimporte sans revenir
   expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-2'))).toBe(backup);
   await slot.getByRole('button',{name:'Reprendre'}).tap();
   await expect(page.locator('#objective')).toHaveText('En mer · au large du Goulet');
-  expect(JSON.parse(await page.evaluate(k=>localStorage.getItem(k)!,key)).version).toBe(7);
+  await expect(page.locator('#scene')).toHaveAttribute('data-canot','blender');
+  await expect.poll(async()=>JSON.parse(await page.evaluate(k=>localStorage.getItem(k)!,key)).version).toBe(7);
   expect(await page.evaluate(k=>localStorage.getItem(k+'-backup'),key)).toBe(backup);
 });
 
@@ -110,7 +111,7 @@ for(const seed of [42,233])test('Atlas Cloches : titre et position distincts au 
   await expect(page.locator('#map-open')).toBeDisabled();
   await page.locator('#pause').tap();
   await page.getByText('Modèles 3D',{exact:true}).tap();
-  await expect(page.locator('#models-status')).toHaveText('Relief du large et canot');
+  await expect(page.locator('#models-status')).toHaveText('Relief du large et canot — Canot · Blender');
   await page.locator('#resume').tap();
   await page.locator('#gather').tap();
   await page.locator('#map-open').tap();
@@ -147,7 +148,7 @@ test('l’Agir local engage les Cloches sans changer pose ni l’ancien carnet a
  await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
  await page.goto('/');
  const tap=async(sel:string)=>{const a=(await page.locator(sel).boundingBox())!;expect(a).not.toBeNull();await page.touchscreen.tap(a.x+a.width/2,a.y+a.height/2);};
- await tap('#continue');
+ await tap('#continue');await page.clock.runFor(16);await expect(page.locator('#scene')).toHaveAttribute('data-canot','blender');
  await expect(page.locator('#gather')).toHaveAccessibleName('Prendre la passe');
  await expect(page.locator('#gather')).toHaveClass(/primary/);
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);

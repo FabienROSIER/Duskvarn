@@ -1,0 +1,74 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:126) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:139) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 21 tests using 1 worker
+
+(node:174) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/canot-browser.spec.ts:16:1 › le canot du Chenal conserve les commandes clavier et revient avec la sauvegarde réellement rejouée (20.7s)
+  ✓   2 tests/canot-browser.spec.ts:48:1 › en mer le tactile mouvement réduit protège le carnet puis reprend avec le vrai canot (8.5s)
+  ✓   3 tests/canot-browser.spec.ts:89:1 › le nouveau GLB ne démarre pas tant que la navigation est verrouillée (3.8s)
+  ✓   4 tests/canot-browser.spec.ts:98:1 › départ refusé sans vrai GLB et un Rivage retardé n’écrase pas l’atlas (21.6s)
+  ✓   5 tests/canot-browser.spec.ts:130:1 › ancien carnet en mer : transport suspendu, délai borné, réessai distinct et réponse tardive sans mutation (30.6s)
+  ✓   6 tests/canot-browser.spec.ts:143:38 › chargement sain en mer : reprise automatique après vrai GLB (8.2s)
+  ✓   7 tests/canot-browser.spec.ts:143:38 › chargement sain en mer : reprise volontaire conservée (12.1s)
+  ✓   8 tests/cloches-cap.spec.ts:12:2 › Cap des Cloches tactile 320×480 › choisir le quai de retour au lieu du Goulet, sans changer le carnet et accoster vraiment (6.3s)
+  ✓   9 tests/cloches-cap.spec.ts:12:2 › Cap des Cloches tactile 844×390 › choisir le quai de retour au lieu du Goulet, sans changer le carnet et accoster vraiment (6.5s)
+  ✓  10 tests/cloches-cap.spec.ts:39:1 › les deux caps sont utilisables au clavier en 320, reprise rétablit le cap historique, pas de choix avant découverte (25.8s)
+  ✓  11 tests/cloches-entree-native.spec.ts:33:1 › ancien carnet : départ du Goulet depuis les vrais contrôles (3.8s)
+  ✓  12 tests/cloches-entree-native.spec.ts:46:1 › entrée du jeu : la session de reprise Cloches doit réellement être reconnue (3.0s)
+  ✓  13 tests/cloches-entree-native.spec.ts:63:1 › accoster et rembarquer aux Cloches depuis une approche moteur sauvegardée (12.5s)
+  ✓  14 tests/cloches-entree-native.spec.ts:80:1 › le seul secours v7 s’exporte, se reprend puis se réimporte sans revenir à l’ancien quai (8.0s)
+  ✓  15 tests/cloches-entree-native.spec.ts:105:28 › Atlas Cloches : titre et position distincts au premier débarquement 42 (15.1s)
+  ✓  16 tests/cloches-entree-native.spec.ts:105:28 › Atlas Cloches : titre et position distincts au premier débarquement 233 (16.6s)
+  ✓  17 tests/cloches-entree-native.spec.ts:135:1 › l’Agir local engage les Cloches sans changer pose ni l’ancien carnet avant le geste (2.1s)
+  ✓  18 tests/cloches-rive-visible.spec.ts:7:2 › vrai retour depuis les Cloches 320×480 › reprise en mer : Goulet et ancien quai réellement présents, même pose et carnet (5.0s)
+  ✓  19 tests/cloches-rive-visible.spec.ts:7:2 › vrai retour depuis les Cloches 844×390 › reprise en mer : Goulet et ancien quai réellement présents, même pose et carnet (5.6s)
+  ✘  20 tests/cloches-rive-visible.spec.ts:26:2 › transition réelle tactile › même rive historique après transition de la vraie passe et reprise comparée (14.2s)
+(node:727) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  21 tests/cloches-rive-visible.spec.ts:49:1 › la reprise au cœur des Cloches ne charge pas le Goulet hors de vue (4.1s)
+
+
+  1) tests/cloches-rive-visible.spec.ts:26:2 › transition réelle tactile › même rive historique après transition de la vraie passe et reprise comparée 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('#scene')
+    Expected: "visite"
+    Received: "silhouette"
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('#scene') with timeout 8000ms
+      - waiting for locator('#scene')
+        19 × locator resolved to <canvas id="scene" width="320" tabindex="0" height="480" data-axe="none" data-pic="none" data-cape="none" data-mur="rivage" data-toit="secours" data-hero="blender" data-bac-pierres="0" data-bench="attente" data-foyer="secours" data-canot="blender" data-chalk-marks="0" data-ponton="secours" data-casier="attente" data-vestiges="aucun" data-rivage="blender" data-bac-cable="aucun" data-bac-visible="non" data-potager="attente" data-scierie="attente" data-lisiere="blender" data-ferrure-pieds="0" data-lisier…></canvas>
+           - unexpected value "silhouette"
+
+
+      41 |  const saved=await page.evaluate(k=>localStorage.getItem(k)!,key);
+      42 |  await page.reload();await page.locator('#continue').tap();await page.clock.runFor(200);
+    > 43 |  await expect(canvas).toHaveAttribute('data-goulet-excursion',initial!);
+         |                       ^
+      44 |  await page.screenshot({path:info.outputPath('reprise-passe-goulet.png')});
+      45 |  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(saved);
+      46 |  });
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-canot-ux-lab/tests/cloches-rive-visible.spec.ts:43:23
+
+    Error Context: ../../../../tmp/dusk-canot-ux-proof2/cloches-rive-visible-trans-bf9f6-e-passe-et-reprise-comparée/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/dusk-canot-ux-proof2/cloches-rive-visible-trans-bf9f6-e-passe-et-reprise-comparée/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/dusk-canot-ux-proof2/cloches-rive-visible-trans-bf9f6-e-passe-et-reprise-comparée/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/cloches-rive-visible.spec.ts:26:2 › transition réelle tactile › même rive historique après transition de la vraie passe et reprise comparée 
+  20 passed (4.0m)

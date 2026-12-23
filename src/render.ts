@@ -1505,7 +1505,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
       canvas.dataset.canot='blender';
     }).catch(()=>{if(!dead)canvas.dataset.canot='indisponible';})
-      .finally(()=>{canotLoading=false;});
+      .finally(()=>{canotLoading=false;if(!dead)canvas.dispatchEvent(new Event('canot-model-status'));});
   }
   canvas.dataset.rivage='secours';
   const parts=sceneryParts();
@@ -2242,7 +2242,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
     if(stateSeed!==s.seed)loadLand(s);
     if(!canotAttempted)preloadCanot();
-    if(clochesRender?.seed!==s.seed||clochesRender?.wind!==v.wind){
+    const enteringExcursion=clochesRender?.seed!==s.seed||clochesRender?.wind!==v.wind;
+    if(enteringExcursion){
       cleanCloches();
       const visual=makeClochesVisual({fins:[{at:v.site.center,height:2.1,width:1.75,yaw:.3}],
         vents:[{at:{x:v.site.center.x-2,z:v.site.center.z+1},bearing:v.wind==='east'?Math.PI/2:-Math.PI/2}],ground:v.height},'near');
@@ -2271,7 +2272,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     // Direct resume does not pass through draw(), so it needs the same real meshes.
     // Do not keep full historical scenery when the actual camera is far away.
     const reach=Math.hypot(lens.right,lens.top/Math.sin(p));
-    const detail=excursionShoalDetail(pose,s.chart.centers.shoal,reach,shoalDetail);
+    // Le premier cadre de l’excursion doit correspondre à une reprise du même carnet.
+    // Ne pas importer l’hystérésis de la rive historique dessinée durant le chargement du canot.
+    const detail=excursionShoalDetail(pose,s.chart.centers.shoal,reach,enteringExcursion?null:shoalDetail);
     if(detail==='absent'){
       if(shoalScene)cleanShoal();if(seaScenery)cleanSeaScenery();
       seaMat.uniforms.uShoalEnabled.value=0;
