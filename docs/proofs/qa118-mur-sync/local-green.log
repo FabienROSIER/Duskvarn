@@ -1,0 +1,20 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:80) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/construction-blender-browser.spec.ts:47:2 › Construction Blender 320×480 › Mur I vrai puis renfort II même pose, paiement unique, reprise (7.0s)
+  ✓  2 tests/construction-blender-browser.spec.ts:47:2 › Construction Blender 844×390 › Mur I vrai puis renfort II même pose, paiement unique, reprise (7.0s)
+  ✓  3 tests/construction-blender-browser.spec.ts:123:2 › Aucun paiement sans modèle de construction › renfort neuf : Mur I vrai reste utilisable, paiement refusé sans GLB puis réussi au retour (5.7s)
+  ✓  4 tests/mur-browser.spec.ts:17:1 › pose clavier en mode Lié, repli sur Rivage puis retry du panneau après reprise (32.9s)
+  ✓  5 tests/mur-browser.spec.ts:103:1 › deux vrais panneaux refusés : aucun fantôme ni paiement puis pose après retry (40.7s)
+  ✓  6 tests/mur-browser.spec.ts:123:1 › ancien Mur I et deux transports absents : pause, pas de mouvement, reprise délibérée (14.2s)
+  ✓  7 tests/mur-renfort.spec.ts:5:1 › acheter le renfort depuis le carnet Camp puis reprendre le même mur (18.8s)
+
+  7 passed (2.2m)
