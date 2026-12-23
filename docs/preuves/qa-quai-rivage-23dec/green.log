@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 tests/quai-rivage-browser.spec.ts:16:1 › au quai PC la voile domine toujours le treuil et la vraie caisse est ouverte une seule fois (51.0s)
+  ✓  2 tests/quai-rivage-browser.spec.ts:89:1 › en portrait le quai absent interdit un départ invisible ; retry puis vrai aller-retour du canot (30.7s)
+  ✓  3 tests/quai-rivage-browser.spec.ts:121:1 › ancien carnet en mer : retour de sécurité via le vrai mouillage natif malgré quai absent (9.2s)
+  ✓  4 tests/quai-rivage-browser.spec.ts:132:1 › caisse vraie au quai sans bois : aucun crédit avant retry, une seule ouverture ensuite (19.4s)
+
+  4 passed (1.9m)

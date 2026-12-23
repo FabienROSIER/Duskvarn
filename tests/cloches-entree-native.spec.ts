@@ -98,7 +98,8 @@ test('le seul secours v7 s’exporte, se reprend puis se réimporte sans revenir
   expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-2'))).toBe(backup);
   await slot.getByRole('button',{name:'Reprendre'}).tap();
   await expect(page.locator('#objective')).toHaveText('En mer · au large du Goulet');
-  expect(JSON.parse(await page.evaluate(k=>localStorage.getItem(k)!,key)).version).toBe(7);
+  await expect(page.locator('#scene')).toHaveAttribute('data-canot','blender');
+  await expect.poll(async()=>JSON.parse(await page.evaluate(k=>localStorage.getItem(k)!,key)).version).toBe(7);
   expect(await page.evaluate(k=>localStorage.getItem(k+'-backup'),key)).toBe(backup);
 });
 
@@ -112,7 +113,7 @@ for(const seed of [42,233])test('Atlas Cloches : titre et position distincts au 
   await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
   await page.goto('/');await page.locator('#continue').tap();await waitInPlace(page,220);
   const scene=page.locator('#scene');
-  await expect.poll(async()=>{await waitInPlace(page,80);return [await scene.getAttribute('data-quai-cloches'),await scene.getAttribute('data-calcaire-modele')];},{timeout:12000}).toEqual(['blender','blender']);
+  await expect.poll(async()=>{await waitInPlace(page,80);return [await scene.getAttribute('data-quai-cloches'),await scene.getAttribute('data-calcaire-modele'),await scene.getAttribute('data-canot')];},{timeout:12000}).toEqual(['blender','blender','blender']);
   await expect(scene).toHaveAttribute('data-quai-cloches-count','1');
   await expect(scene).toHaveAttribute('data-calcaire-lame','1');
   await expect(page.locator('#objective')).toHaveText('En mer · au large du Goulet');
@@ -122,7 +123,7 @@ for(const seed of [42,233])test('Atlas Cloches : titre et position distincts au 
   const session=readClochesSession(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
   expect(session.seen).toBeUndefined();
   expect(nomsExcursion(session)).toEqual({marker:'En mer · au large du Goulet',modeles:'Relief du large et canot'});
-  await expect(page.locator('#models-status')).toHaveText('Relief du large et canot — Quai du mouillage · Blender — Décor 3D local · chargé');
+  await expect(page.locator('#models-status')).toHaveText('Relief du large et canot — Canot · Blender — Quai du mouillage · Blender — Décor 3D local · chargé');
   await expect(page.locator('#retry-models')).toBeHidden();
   await page.clock.resume();
   await page.locator('#resume').tap();
@@ -161,7 +162,7 @@ test('l’Agir local engage les Cloches sans changer pose ni l’ancien carnet a
  await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
  await page.goto('/');
  const tap=async(sel:string)=>{const a=(await page.locator(sel).boundingBox())!;expect(a).not.toBeNull();await page.touchscreen.tap(a.x+a.width/2,a.y+a.height/2);};
- await tap('#continue');
+ await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');await page.clock.runFor(16);await expect(page.locator('#scene')).toHaveAttribute('data-canot','blender');
  await expect(page.locator('#gather')).toHaveAccessibleName('Prendre la passe');
  await expect(page.locator('#gather')).toHaveClass(/primary/);
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);

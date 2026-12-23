@@ -1,3 +1,4 @@
+import {waitVestigesReady} from './vestiges-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,restore,serialize} from '../src/world.ts';
 
@@ -9,7 +10,7 @@ test('le cap passe du bois à la pierre sans désactiver la récolte de bois',as
   await page.goto('/');
   await page.locator('#seed').fill('317');
   const now=Date.now();await page.clock.install({time:new Date(now)});await page.clock.pauseAt(new Date(now+2500));
-  await page.locator('#start').tap({force:true});await page.clock.runFor(450);
+  await expect(page.locator('#start')).toBeEnabled();await page.locator('#start').tap({force:true});await page.clock.runFor(450);
   const cdp=await page.context().newCDPSession(page);
   const event=(type:string,touchPoints:{x:number,y:number}[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
   const advance=(ms:number)=>page.clock.runFor(ms);
@@ -59,7 +60,7 @@ test('ni repère trompeur à portée concurrente, ni priorité sur une interacti
   await page.goto('/');await page.locator('#continue').tap();
   await expect(page.getByRole('button',{name:'Cueillir des fibres',exact:true})).toBeEnabled();
   await expect(page.locator('#hint')).toHaveText('Cueillir des fibres');
-  await page.goto('/?stele');await page.locator('#continue').tap();
+  await page.goto('/?stele');await page.locator('#continue').tap();await waitVestigesReady(page);
   await expect(page.getByRole('button',{name:'Lire la stèle brisée',exact:true})).toBeEnabled();
   await expect(page.locator('#hint')).toContainText('Lire la stèle brisée');
 });

@@ -1,0 +1,72 @@
+
+Running 3 tests using 1 worker
+
+  ✘  1 tests/fours-ui.spec.ts:132:1 › ferrures refusées : aucun pied fantôme, aucun débit de la paire, retry puis pose réelle (1.1s)
+  ✘  2 tests/fours-ui.spec.ts:150:1 › mur ferré ancien : pieds réellement absents et carnet gelé près du mur, retry et pose conservée (705ms)
+  ✘  3 tests/mur-renfort.spec.ts:4:1 › acheter le renfort depuis le carnet Camp puis reprendre le même mur (2.0m)
+
+
+  1) tests/fours-ui.spec.ts:132:1 › ferrures refusées : aucun pied fantôme, aucun débit de la paire, retry puis pose réelle 
+
+    Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+
+      134 |   const asset='**/fours-cloches-*.glb*';await page.route(asset,r=>r.abort());
+      135 |   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
+    > 136 |   await page.goto('/');await page.locator('#continue').tap();await page.locator('#build').tap();await page.locator('[data-build="mur"]').tap();
+          |                                                        ^
+      137 |   for(let i=0;i<3;i++)await page.locator('#rotate').tap();await page.locator('#ferrure-toggle').tap();
+      138 |   const scene=page.locator('#scene');await expect(scene).toHaveAttribute('data-ferrure-modele','indisponible');await expect(scene).toHaveAttribute('data-ferrure-preview','0');
+      139 |   await page.locator('#place').tap();const read=async()=>readClochesSession(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+        at /tmp/dusk-ferrures-lab/tests/fours-ui.spec.ts:136:56
+
+    Error Context: test-results/fours-ui-ferrures-refusées-37b58-aire-retry-puis-pose-réelle/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/fours-ui-ferrures-refusées-37b58-aire-retry-puis-pose-réelle/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/fours-ui-ferrures-refusées-37b58-aire-retry-puis-pose-réelle/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/fours-ui.spec.ts:150:1 › mur ferré ancien : pieds réellement absents et carnet gelé près du mur, retry et pose conservée 
+
+    Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+
+      152 |   const raw=saveClochesSession(q.session);const asset='**/fours-cloches-*.glb*';await page.route(asset,r=>r.abort());
+      153 |   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
+    > 154 |   await page.goto('/');await page.locator('#continue').tap();const scene=page.locator('#scene');
+          |                                                        ^
+      155 |   await expect(scene).toHaveAttribute('data-ferrure-modele','indisponible');await expect(scene).toHaveAttribute('data-ferrure-pieds','0');await expect(page.locator('#resume')).toBeDisabled();
+      156 |   const pair=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);const bytes=await pair();await page.waitForTimeout(300);expect(await pair()).toEqual(bytes);
+      157 |   await page.unroute(asset);await page.locator('#retry-construction').tap();await expect(scene).toHaveAttribute('data-ferrure-modele','blender');await expect(scene).toHaveAttribute('data-ferrure-pieds','2');
+        at /tmp/dusk-ferrures-lab/tests/fours-ui.spec.ts:154:56
+
+    Error Context: test-results/fours-ui-mur-ferré-ancien--48fab-mur-retry-et-pose-conservée/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/fours-ui-mur-ferré-ancien--48fab-mur-retry-et-pose-conservée/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/fours-ui-mur-ferré-ancien--48fab-mur-retry-et-pose-conservée/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/mur-renfort.spec.ts:4:1 › acheter le renfort depuis le carnet Camp puis reprendre le même mur 
+
+    Test timeout of 120000ms exceeded.
+
+    Error Context: test-results/mur-renfort-acheter-le-ren-c5552--puis-reprendre-le-même-mur/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/mur-renfort-acheter-le-ren-c5552--puis-reprendre-le-même-mur/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/mur-renfort-acheter-le-ren-c5552--puis-reprendre-le-même-mur/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests/fours-ui.spec.ts:132:1 › ferrures refusées : aucun pied fantôme, aucun débit de la paire, retry puis pose réelle 
+    tests/fours-ui.spec.ts:150:1 › mur ferré ancien : pieds réellement absents et carnet gelé près du mur, retry et pose conservée 
+    tests/mur-renfort.spec.ts:4:1 › acheter le renfort depuis le carnet Camp puis reprendre le même mur 

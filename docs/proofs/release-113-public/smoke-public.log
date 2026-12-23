@@ -1,0 +1,7 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 tests/optique-amers-browser.spec.ts:7:2 › Amer réel nuit › refus sans faux verre, relance en Pause, montage et lumière lisible sans modifier navigation (5.5s)
+  ✓  2 tests/poissons-veillemer-browser.spec.ts:6:1 › Banc Veillemer jour › Poissons Blender : absence lors du refus, reprise sur Pause, carnet et action native inchangés (4.0s)
+
+  2 passed (14.1s)

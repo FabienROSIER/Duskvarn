@@ -1,0 +1,42 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:80) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SAME-SEED {"oldCanvas":{"seed":"42","stones":"2","visible":"oui","payload":"blender","station":"blender","tether":"blender","collect":false},"pending":{"seed":"42","stones":"2","visible":"oui","payload":"blender","station":"blender","tether":"blender","collect":true},"first":{"seed":"42","stones":"0","visible":"oui","payload":"blender","station":"blender","tether":"blender","collect":true}}
+  ✘  1 tests/cable-same-seed-switch.spec.ts:4:1 › deux carnets même graine : charge puis bac vide sans crédit ni cadre hérité (7.8s)
+
+
+  1) tests/cable-same-seed-switch.spec.ts:4:1 › deux carnets même graine : charge puis bac vide sans crédit ni cadre hérité 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      23 |  expect(first.stones).toBe('0');expect(first.collect).toBe(true);expect(await bytes()).toEqual(snapshot);
+      24 |  // Before the first actual frame, the old dataset must not announce a loaded/ready cargo for the new carnet.
+    > 25 |  expect(pending.stones==='0'||pending.payload!=='blender'||pending.seed!=='42').toBe(true);
+         |                                                                                 ^
+      26 | });
+      27 |
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-119-cable-switch-qa/tests/cable-same-seed-switch.spec.ts:25:81
+
+    Error Context: ../../../../tmp/dusk-cable-switch-proof2/cable-same-seed-switch-deu-8e2c2-sans-crédit-ni-cadre-hérité/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/dusk-cable-switch-proof2/cable-same-seed-switch-deu-8e2c2-sans-crédit-ni-cadre-hérité/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/dusk-cable-switch-proof2/cable-same-seed-switch-deu-8e2c2-sans-crédit-ni-cadre-hérité/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/cable-same-seed-switch.spec.ts:4:1 › deux carnets même graine : charge puis bac vide sans crédit ni cadre hérité 

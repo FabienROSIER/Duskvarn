@@ -1,0 +1,4 @@
+a175922a97f29ed9cc83440cf81b01e8fa13cbf2957dacd37ba5591ca2791473  test-results/quai-rivage-browser-ancien-78abc-ge-natif-malgré-quai-absent/retour-natif-quai-absent.png
+7c70a17fc23ef6c96f46b47fa5207158f3ffb4aeb9b7df11ef3317319ee2a2e0  test-results/quai-rivage-browser-au-qua-631dc--est-ouverte-une-seule-fois/01-quai-caisse-pc.png
+998829e8a016ab1d0edecf01d45d9bda66c31b4f555c5f6eb8e60a6877f70072  test-results/quai-rivage-browser-en-por-7e036--vrai-aller-retour-du-canot/01-quai-absent.png
+846078fcc40776a29ebc2e3b4040f62221caba1ffe72c8bf1e74d0719d62b84e  test-results/quai-rivage-browser-en-por-7e036--vrai-aller-retour-du-canot/02-quai-canot-portrait.png

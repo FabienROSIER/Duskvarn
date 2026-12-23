@@ -41,7 +41,7 @@ async function approach(c:Awaited<ReturnType<Browser['newContext']>>,info:TestIn
   };
   const site=worldPatelleSite(opening),gather=p.locator('#gather'),hint=p.locator('#hint'),scene=p.locator('#scene'),
     impact=p.locator('#combat-impact'),vitals=p.locator('#vitals');
-  await p.goto('/');await tap('#continue');await run(500);
+  await p.goto('/');await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(500);
   await expect(hint).toContainText('sur la crête');
   await expect(scene).toHaveAttribute('data-patelle-modele','blender');
   const g=site.guardHeading;
@@ -91,7 +91,7 @@ test('Patelle : une esquive tactile donne accès au pare-vent sans tuer ni perdr
     expect(studied.bag).toEqual(opening.bag);
     expect(studied.shoal.reserve.left).toBe(2);
     expect(studied.patelle?.phase).not.toBe('vaincue');
-    await p.reload();await tap('#continue');await run(480);
+    await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(480);
     await expect(gather).not.toHaveAccessibleName('Étudier le pare-vent de la crête');
     await tap('#pause');expect((await read()).shoalWindKnown).toBe(true);
   });

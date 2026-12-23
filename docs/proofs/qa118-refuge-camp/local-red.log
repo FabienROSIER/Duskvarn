@@ -1,0 +1,145 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/camp-par-rive.spec.ts:5:47 › Camp sur home : pas de distance trompeuse vers l’autre rive (50.0s)
+(node:179) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/carte-atelier-rivage.spec.ts:72:1 › près du premier foyer, le potager ne crée pas de deuxième repère (4.8s)
+(node:278) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests/refuge-casier-conjoint.spec.ts:5:58 › reprise conjointe refuge et casier : sain sans avancer le carnet invisible (12.2s)
+
+
+  1) tests/camp-par-rive.spec.ts:5:47 › Camp sur home : pas de distance trompeuse vers l’autre rive
+
+    Test timeout of 50000ms exceeded.
+
+    Error: locator.tap: Test ended.
+    Browser logs:
+
+    <launching> /tmp/dusk-chromium-npm/native/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,SuppressFullscreenFromUnfocusedView,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --optimization-guide-performance-class=8 --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --enable-unsafe-swiftshader --disable-dev-shm-usage --user-data-dir=/tmp/playwright_chromiumdev_profile-fGMYQW --remote-debugging-pipe --no-startup-window
+    <launched> pid=91
+    [pid=91][err] [1223/112650.084490:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)
+    [pid=91][err] [1223/112650.150401:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+    [pid=91][err] [1223/112651.090159:ERROR:../gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x3d6c02205200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+    [pid=91][err] [1223/112651.482872:INFO:CONSOLE:0] "[.WebGL-0x3d6c02205200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:49637/ (0)
+    [pid=91][err] [1223/112652.743634:ERROR:../gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x3d6c02205200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+    [pid=91][err] [1223/112653.447950:INFO:CONSOLE:0] "[.WebGL-0x3d6c02205200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:49637/ (0)
+    [pid=91][err] [1223/112653.461685:ERROR:../gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x3d6c02205200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+    [pid=91][err] [1223/112653.553203:INFO:CONSOLE:0] "[.WebGL-0x3d6c02205200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:49637/ (0)
+    [pid=91][err] [1223/112653.571513:ERROR:../gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x3d6c02205200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+    [pid=91][err] [1223/112653.679143:INFO:CONSOLE:0] "[.WebGL-0x3d6c02205200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)", source: http://127.0.0.1:49637/ (0)
+    [pid=91] <gracefully close start>
+    Call log:
+      - waiting for locator('#craft')
+        - locator resolved to <button disabled id="craft" class="action">…</button>
+      - attempting tap action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not visible
+        - retrying tap action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not visible
+        - retrying tap action
+          - waiting 100ms
+        65 × waiting for element to be visible, enabled and stable
+           - element is not visible
+         - retrying tap action
+           - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      16 |     expect(restore(raw)?.buildings).toHaveLength(2);
+      17 |     await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
+    > 18 |     const tap=async(l:import('@playwright/test').Locator)=>{await debugHit(l,String(l));try{await l.tap();}catch(e){await debugHit(l,'after failure '+l).catch(()=>{});throw e;}};
+         |                                                                                                     ^
+      19 |     await p.goto('/');await tap(p.locator('#continue'));
+      20 |     await tap(p.locator('#craft'));await tap(p.getByRole('button',{name:'Camp',exact:true}));
+      21 |     const active=p.locator('.camp-card');
+        at tap (/workspace/scratch/ef9dd331e0cf/duskvarn-118-touch-hit-qa/tests/camp-par-rive.spec.ts:18:101)
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-118-touch-hit-qa/tests/camp-par-rive.spec.ts:20:5
+
+    Error Context: ../../../../tmp/qa118-touch-red-results/camp-par-rive-Camp-sur-hom-0d21a-trompeuse-vers-l’autre-rive/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/qa118-touch-red-results/camp-par-rive-Camp-sur-hom-0d21a-trompeuse-vers-l’autre-rive/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/qa118-touch-red-results/camp-par-rive-Camp-sur-hom-0d21a-trompeuse-vers-l’autre-rive/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/carte-atelier-rivage.spec.ts:72:1 › près du premier foyer, le potager ne crée pas de deuxième repère
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      16 |     await debugHit(l,'native tap '+l);
+      17 |     const b=(await l.boundingBox())!,x=b.x+b.width/2,y=b.y+b.height/2;
+    > 18 |     expect(await l.evaluate((el,{x,y})=>el.contains(document.elementFromPoint(x,y)),{x,y})).toBe(true);
+         |                                                                                             ^
+      19 |     await p.touchscreen.tap(x,y);await p.clock.runFor(120);
+      20 |   };
+      21 |   const tap=(q:string)=>press(p.locator(q));
+        at press (/workspace/scratch/ef9dd331e0cf/duskvarn-118-touch-hit-qa/tests/carte-atelier-rivage.spec.ts:18:93)
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-118-touch-hit-qa/tests/carte-atelier-rivage.spec.ts:76:5
+
+    Error Context: ../../../../tmp/qa118-touch-red-results/carte-atelier-rivage-près--afad6-crée-pas-de-deuxième-repère/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/qa118-touch-red-results/carte-atelier-rivage-près--afad6-crée-pas-de-deuxième-repère/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/qa118-touch-red-results/carte-atelier-rivage-près--afad6-crée-pas-de-deuxième-repère/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/refuge-casier-conjoint.spec.ts:5:58 › reprise conjointe refuge et casier : sain sans avancer le carnet invisible
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('#pause-panel')
+    Expected: hidden
+    Received: visible
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('#pause-panel') with timeout 8000ms
+      - waiting for locator('#pause-panel')
+        19 × locator resolved to <section class="veil" role="dialog" id="pause-panel" aria-modal="true" aria-labelledby="pause-title">…</section>
+           - unexpected value "visible"
+
+
+      34 |     await expect(view).toHaveAttribute('data-refuge-roche','chargement');
+      35 |     await expect(view).toHaveAttribute('data-casier','chargement');
+    > 36 |     await expect(p.locator('#pause-panel')).toBeHidden();
+         |                                             ^
+      37 |     const bytes=()=>p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
+      38 |     const before=await bytes(),old=restore(before[0]!)!;
+      39 |     expect(old.t).toBe(s.t);
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-118-touch-hit-qa/tests/refuge-casier-conjoint.spec.ts:36:45
+
+    Error Context: ../../../../tmp/qa118-touch-red-results/refuge-casier-conjoint-rep-262ed-avancer-le-carnet-invisible/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/qa118-touch-red-results/refuge-casier-conjoint-rep-262ed-avancer-le-carnet-invisible/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/qa118-touch-red-results/refuge-casier-conjoint-rep-262ed-avancer-le-carnet-invisible/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests/camp-par-rive.spec.ts:5:47 › Camp sur home : pas de distance trompeuse vers l’autre rive ─
+    tests/carte-atelier-rivage.spec.ts:72:1 › près du premier foyer, le potager ne crée pas de deuxième repère
+    tests/refuge-casier-conjoint.spec.ts:5:58 › reprise conjointe refuge et casier : sain sans avancer le carnet invisible

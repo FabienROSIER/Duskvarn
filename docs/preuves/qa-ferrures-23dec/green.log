@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 tests/fours-ui.spec.ts:112:1 › ancien carnet au four : transport suspendu, garde avant chauffe, retry distinct et consommation unique (6.0s)
+  ✓  2 tests/fours-ui.spec.ts:133:1 › ferrures refusées : aucun pied fantôme, aucun débit de la paire, retry puis pose réelle (11.2s)
+  ✓  3 tests/fours-ui.spec.ts:151:1 › mur ferré ancien : pieds réellement absents et carnet gelé près du mur, retry et pose conservée (5.2s)
+  ✓  4 tests/mur-renfort.spec.ts:4:1 › acheter le renfort depuis le carnet Camp puis reprendre le même mur (10.0s)
+
+  4 passed (34.8s)

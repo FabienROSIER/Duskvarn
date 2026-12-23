@@ -1,7 +1,8 @@
+import {blenderSkiffFixture} from './skiff-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {BoxGeometry,Matrix4,Vector2} from 'three';
-import {animateSkiff,makeSkiff} from '../src/skiff-visual.ts';
+import {animateSkiff} from '../src/skiff-visual.ts';
 import {skiffSlices,skiffWaterCount,skiffWaterSpans} from '../src/skiff-waterline.ts';
 test('masque borné à l’intérieur de la coque : niveau et roulis actualisés',()=>{
  const geometry=new BoxGeometry(1,.4,4);
@@ -12,7 +13,7 @@ test('masque borné à l’intérieur de la coque : niveau et roulis actualisés
  for(const span of spans){assert.ok(Math.abs(span.x+.485)<1e-6);assert.ok(Math.abs(span.y-.485)<1e-6);}
  frame.makeTranslation(3,1,7);skiffWaterSpans(slices,frame,spans);
  assert.ok(spans.every(v=>v.x===0&&v.y===0));
- const skiff=makeSkiff(),realSlices=skiffSlices(skiff.rooflessHull.geometry);
+ const skiff=blenderSkiffFixture(),realSlices=skiffSlices(skiff.rooflessHull.geometry);
  const widths:number[]=[];
  for(const t of [0,1.4,2.4,4.2,6]){
   animateSkiff(skiff,t,4,0);skiff.group.updateMatrixWorld();

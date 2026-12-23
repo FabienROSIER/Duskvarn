@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test} from '@playwright/test';
 import {newWorld,restore,serialize,choose,place,warmth,dist,type P,type State} from '../src/world.ts';
 const key='duskvarn-v1-1',asset='**/voile-refuge-*.glb';
@@ -21,7 +22,7 @@ for(const [seed,t] of [[42,558],[77,647]] as const) test('du quai à la voile du
   const run=(n:number)=>page.clock.runFor(n);
   const read=async()=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
   const checkpoint=async()=>{
-    await press('#pause');const w=await read();await press('#resume');return w;
+    await press('#pause');const w=await read();if(await scene.getAttribute('data-refuge-transport')==='chargement')await waitRefugeReady(page,true);await press('#resume');return w;
   };
   const scene=page.locator('#scene');
   async function walk(w:State,p:P,tolerance:number):Promise<State>{
@@ -38,9 +39,9 @@ for(const [seed,t] of [[42,558],[77,647]] as const) test('du quai à la voile du
     expect(dist(w.player,p)).toBeLessThanOrEqual(tolerance);
     return w;
   }
-  await page.goto('/');await press('#continue');await run(250);
+  await page.goto('/');await expect(page.locator('#continue')).toBeEnabled();await press('#continue');await run(250);
   expect(calls).toBe(0);
-  await press('#gather');await press('[data-choice="toit"]');await run(190);
+  await expect(scene).toHaveAttribute('data-rivage','blender');await expect(page.locator('#gather')).toBeEnabled();await press('#gather');await press('[data-choice="toit"]');await run(190);
   const chosen=await read();
   expect(chosen.choice).toBe('toit');
   expect(chosen.bag).toEqual(s.bag);
@@ -81,7 +82,7 @@ for(const [seed,t] of [[42,558],[77,647]] as const) test('du quai à la voile du
     await expect(scene).toHaveAttribute('data-toit-proche','opaque');
     await press('#cancel-build');await run(125);
     await expect(scene).toHaveAttribute('data-toit-proche','voilee');
-    await press('#pause');await page.reload();await press('#continue');await run(270);
+    await press('#pause');await page.reload();await expect(page.locator('#continue')).toBeEnabled();await press('#continue');await run(270);await waitRefugeReady(page,true);
     for(let i=0;i<14&&await scene.getAttribute('data-voile-refuge')!=='blender';i++){
       await page.waitForTimeout(100);await run(60);
     }
@@ -98,11 +99,11 @@ test('la voile refuse son GLB sans perdre le foyer ni confondre l’abri constru
   expect(place(s,'feu',{x:s.shelter.x,z:s.shelter.z+2.1},0).ok).toBe(true);
   await page.route(asset,r=>r.abort());
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
-  await page.goto('/');await page.locator('#continue').tap();
+  await page.goto('/');await page.locator('#continue').tap();await waitRefugeReady(page);
   const scene=page.locator('#scene');
   await expect(scene).toHaveAttribute('data-rivage','blender');
   await expect(scene).toHaveAttribute('data-toit-rendus','1|1');
-  await expect(scene).toHaveAttribute('data-voile-refuge','secours');
+  await expect(scene).toHaveAttribute('data-voile-refuge','rivage');
   await expect(scene).toHaveAttribute('data-foyer-flamme','allumee');
   await page.screenshot({path:info.outputPath('77-secours-toits-distincts.png')});
   await page.locator('#pause').tap();
@@ -112,4 +113,20 @@ test('la voile refuse son GLB sans perdre le foyer ni confondre l’abri constru
   await expect(scene).toHaveAttribute('data-voile-refuge','blender');
   await expect(scene).toHaveAttribute('data-toit-rendus','1|1');
   expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(state);
+});
+
+
+test('choix gratuit sans voile visible : garde du choix, retry et pose gratuite unique',async({page})=>{
+  const s=newWorld(42);s.t=650;s.axe=true;Object.assign(s.player,s.rack);
+  await page.route(asset,r=>r.abort());await page.route('**/rivage-*.glb',r=>r.abort());
+  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+  await page.goto('/');await page.locator('#continue').tap();await page.locator('#gather').tap();
+  const roof=page.locator('[data-choice="toit"]'),canvas=page.locator('#scene');
+  await expect(canvas).toHaveAttribute('data-voile-refuge','indisponible');await expect(roof).toBeDisabled();
+  const read=async()=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+  expect((await read()).choice).toBeNull();expect((await read()).buildings).toEqual(s.buildings);
+  await page.locator('#cancel-choice').tap();await page.locator('#pause').tap();await page.unroute(asset);
+  await page.locator('#retry-models').tap();await expect(canvas).toHaveAttribute('data-voile-refuge','blender');
+  await page.locator('#resume').tap();await page.locator('#gather').tap();await roof.tap();
+  const chosen=await read();expect(chosen.choice).toBe('toit');expect(chosen.bag).toEqual(s.bag);expect(chosen.buildings).toMatchObject([{kind:'toit',x:s.shelter.x,z:s.shelter.z,a:0}]);
 });

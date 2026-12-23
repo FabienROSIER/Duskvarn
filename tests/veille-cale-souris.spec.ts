@@ -13,7 +13,7 @@ async function boot(browser:Browser,touch:boolean,viewport={width:844,height:390
   await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
   await p.goto('/');
   const press=async(id:string)=>touch?p.locator(id).tap():p.locator(id).click();
-  await press('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await press('#continue');
   await expect(p.locator('#watch')).toBeHidden(); // encore à terre, hors du vrai repli
   await p.clock.runFor(1140);
   await expect(p.locator('#notice')).toContainText('Tu reprends connaissance');
@@ -25,7 +25,7 @@ async function boot(browser:Browser,touch:boolean,viewport={width:844,height:390
   expect(read(bytes).died).toBe(1);
   expect(read(bytes).nav).toMatchObject({mode:'moored',dock:'home'});
   await p.reload();expect(await storage(p)).toEqual(bytes);
-  await press('#continue');await p.clock.runFor(200);
+  await expect(p.locator('#continue')).toBeEnabled();await press('#continue');await p.clock.runFor(200);
   return {c,p,press};
 }
 

@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {test,expect,type Page,type Route} from '@playwright/test';
 import {newWorld,place,serialize,restore,stock,manage} from '../src/world.ts';
 const key='duskvarn-v1-1',asset=/\/assets\/construction-bois-[^?]+\.glb(?:\?.*)?$/;
@@ -23,6 +24,10 @@ function wallWorld(){
 async function start(page:Page,s:ReturnType<typeof newWorld>){
   await setSaves(page,serialize(s));await clock(page);await page.goto('/');
   await expect(scene(page)).toHaveAttribute('data-construction-bois','blender',{timeout:20000});
+  if(s.buildings.some(b=>b.kind==='mur')){
+    // Un Mur I déjà posé exige au moins un vrai panneau avant la reprise.
+    await expect(scene(page)).toHaveAttribute('data-rivage','blender',{timeout:14000});
+  }
   await page.locator('#continue').tap();await page.clock.runFor(120);
 }
 for(const [width,height] of [[320,480],[844,390]])test.describe(`Construction Blender ${width}×${height}`,()=>{
@@ -41,7 +46,9 @@ for(const [width,height] of [[320,480],[844,390]])test.describe(`Construction Bl
  });
  test('Mur I vrai puis renfort II même pose, paiement unique, reprise',async({page},info)=>{
    const s=wallWorld(),canvas=scene(page);await start(page,s);await expect(canvas).toHaveAttribute('data-mur','blender',{timeout:20000});
-   await page.clock.runFor(100);await expect(canvas).toHaveAttribute('data-mur-i-i','0');
+   await waitRefugeReady(page,true);
+   await expect(canvas).toHaveAttribute('data-bench','blender',{timeout:14000});
+   await page.clock.runFor(100);await expect(page.locator('#pause-panel')).toBeHidden();await expect(canvas).toHaveAttribute('data-mur-i-i','0');
    await page.screenshot({path:info.outputPath('mur-i.png')});
    await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();
    await page.getByRole('button',{name:'Renforcer · 2 planches + 1 corde'}).tap();await expect(page.getByText(/^Mur II n°/)).toBeVisible();
@@ -88,6 +95,13 @@ test.describe('Transport construction',()=>{
   await page.clock.runFor(150);await expect(canvas).toHaveAttribute('data-mur-i-i-temporaire','1');
   // Si Mur I a chargé après la première frame, le garde a explicitement mis en pause.
   if(await page.locator('#pause-panel').isHidden())await page.locator('#pause').tap();
+  await expect(page.locator('#pause-panel')).toBeVisible();
+  const beforeFrame=await read(page);
+  // Pause arrête la simulation, pas le rafraîchissement des vrais modèles.
+  // Donner deux frames au statut après le toucher sur cette horloge pilotée.
+  await page.clock.runFor(34);
+  await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+  expect(serialize(await read(page))).toBe(serialize(beforeFrame));
   await expect(page.locator('#resume')).toBeEnabled();await expect(page.locator('#models-status')).toContainText('Mur II affiché provisoirement en Mur I');
   await page.unroute(asset);await page.locator('#retry-models').tap();await expect(canvas).toHaveAttribute('data-construction-bois','blender',{timeout:20000});await page.clock.runFor(130);
   await expect(canvas).toHaveAttribute('data-mur-i-i','1');await expect(canvas).toHaveAttribute('data-mur-i-i-temporaire','0');
@@ -115,9 +129,12 @@ test.describe('Aucun paiement sans modèle de construction',()=>{
  });
  test('renfort neuf : Mur I vrai reste utilisable, paiement refusé sans GLB puis réussi au retour',async({page})=>{
    const s=wallWorld(),canvas=scene(page);await page.route(asset,r=>r.abort());await setSaves(page,serialize(s));await clock(page);await page.goto('/');
-   await expect(canvas).toHaveAttribute('data-construction-bois','indisponible');await page.locator('#continue').tap();await page.clock.runFor(150);await expect(canvas).toHaveAttribute('data-mur','blender');
+   await expect(canvas).toHaveAttribute('data-construction-bois','indisponible');
+   await expect(canvas).toHaveAttribute('data-rivage','blender',{timeout:14000});
+   await page.locator('#continue').tap();await page.clock.runFor(150);await expect(canvas).toHaveAttribute('data-mur','blender');
+   await waitRefugeReady(page,true);
    await expect(canvas).toHaveAttribute('data-bench','blender',{timeout:14000});
-   await page.clock.runFor(160);await expect(page.locator('#craft')).toBeEnabled();
+   await page.clock.runFor(160);await expect(page.locator('#pause-panel')).toBeHidden();await expect(page.locator('#craft')).toBeEnabled();
    const camp=async()=>{await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();};
    await camp();await page.getByRole('button',{name:'Renforcer · 2 planches + 1 corde'}).tap();await expect(page.locator('#book-note')).toContainText('Modèle 3D indisponible');
    expect((await read(page)).buildings).toEqual(s.buildings);expect((await read(page)).atelier).toEqual(s.atelier);

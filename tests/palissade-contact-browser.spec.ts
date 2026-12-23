@@ -1,3 +1,4 @@
+import {waitFendReady} from './fend-ready.ts';
 import {test,expect} from '@playwright/test';
 import {dist,newWorld,place,restore,serialize,step} from '../src/world.ts';
 
@@ -26,14 +27,14 @@ test('le carnet repris après un vrai blocage confirme une seule fois dans le st
     await notice.evaluate(el=>new MutationObserver(()=>{
       (window as unknown as {capturePalissadeStatus:(value:string)=>void}).capturePalissadeStatus(el.textContent??'');
     }).observe(el,{childList:true,subtree:true,characterData:true}));
-    await p.locator('#continue').tap();
+    await p.locator('#continue').tap();await waitFendReady(p);
     await expect(notice).toHaveText(announcement,{timeout:3500});
     await p.screenshot({path:info.outputPath('palissade-annonce-portrait.png')});
     await expect.poll(()=>events.filter(e=>e===announcement).length).toBe(1);
     await p.locator('#pause').tap();
     const finished=restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
     expect(finished.player.hp).toBe(100);expect(finished.enemy?.wallIntercepted).toBeUndefined();
-    await p.reload();await p.locator('#continue').tap();
+    await p.reload();await p.locator('#continue').tap();await waitFendReady(p);
     await expect(notice).toHaveText('Partie reprise, au moment exact de la sauvegarde.');
     expect(error).toEqual([]);
   }finally{await c.close();}
@@ -48,7 +49,7 @@ test('en portrait, la palissade est signalée avant de stopper la charge, sans p
     s.t=720;s.enemySeen=true;
     s.enemy={x:wall.x,z:wall.z+1.55,a:Math.PI,phase:'alerte',hp:42,timer:1.05,spent:false};
     await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
-    await p.goto('/');await p.locator('#continue').tap();
+    await p.goto('/');await p.locator('#continue').tap();await waitFendReady(p);
     const cover=p.locator('#combat-cover[role="status"][aria-live="polite"]');
     await expect(cover).toHaveText('Palissade entre toi et le Fend-Sel.');
     await expect(cover).toBeInViewport({ratio:1});

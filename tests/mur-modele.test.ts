@@ -78,3 +78,18 @@ for(const a of [0,Math.PI/4,Math.PI/2]){
     }
   });
 }
+
+test('la variante Rivage ne valide pas un cube recoloré comme panneau historique',async()=>{
+  const {BufferGeometry,Float32BufferAttribute,BoxGeometry}=await import('three');
+  const contract=await import('../src/rivage-blender.ts') as {validRivageWall?:(g:InstanceType<typeof BufferGeometry>)=>boolean};
+  assert.ok(contract.validRivageWall,'contrat de mur Rivage absent');
+  const old=readGLB('rivage'),n=old.doc.nodes.find((x:any)=>x.name==='wall'),p=old.doc.meshes[n.mesh].primitives[0];
+  const g=new BufferGeometry();
+  for(const [name,a] of [['position',p.attributes.POSITION],['normal',p.attributes.NORMAL],['color',p.attributes.COLOR_0]] as const){
+    g.setAttribute(name,new Float32BufferAttribute(old.array(a).flat(),name==='color'?4:3));
+  }
+  g.setIndex(old.array(p.indices).flat());assert.equal(contract.validRivageWall(g),true);
+  const cube=new BoxGeometry(2.77,2.45,.46);cube.setAttribute('color',new Float32BufferAttribute(new Float32Array(cube.getAttribute('position').count*3).fill(1),3));
+  assert.equal(contract.validRivageWall(cube),false);
+  g.getAttribute('position').setX(0,20);assert.equal(contract.validRivageWall(g),false);
+});

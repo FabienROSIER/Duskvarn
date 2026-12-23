@@ -80,7 +80,7 @@ test('pose tactile et baies, maturation à la reprise puis récolte sans changer
   });
 });
 
-test('la panne du GLB ne masque pas le lin ; la pause permet de réessayer sans planter de nouveau',async({page},info)=>{
+test('panne GLB sur potager ancien : pause sûre sans dépense, retry puis vraie culture du lin',async({page},info)=>{
   test.setTimeout(55000);
   const {s,here}=fixture();
   expect(place(s,'jardin',here.p,0).ok).toBeTruthy();
@@ -90,22 +90,26 @@ test('la panne du GLB ne masque pas le lin ; la pause permet de réessayer sans 
   await resume(page,serialize(s));
   await expect.poll(()=>requests).toBe(1);
   const canvas=page.locator('canvas');
-  await expect(canvas).toHaveAttribute('data-potager','secours');
-  await camp(page);
-  await page.getByRole('button',{name:/1 fibre → 5 fibre/}).click();
-  await expect(page.locator('.camp-card')).toContainText('Lin ·');
-  await page.locator('#close-book').click();
-  await page.screenshot({path:info.outputPath('05-potager-secours-lin-paysage.png')});
-  await page.locator('#pause').click();
-  await expect(page.locator('#models-status')).toContainText('Potager · secours');
-  const before=restore(await current(page))!.buildings[0].batch;
+  await expect(canvas).toHaveAttribute('data-potager','indisponible');
+  await expect(page.locator('#construction-model-warning')).toContainText('indisponible');
+  await expect(page.locator('#resume')).toBeDisabled();
+  const frozen=await current(page);expect(restore(frozen)!.buildings[0].batch).toBeUndefined();
+  expect(restore(frozen)!.bag).toEqual(s.bag);
+  await page.screenshot({path:info.outputPath('05-potager-pause-indisponible-paysage.png')});
+  await expect(page.locator('#models-status')).toContainText('Potager · indisponible');
   await page.unroute(url);
   await page.locator('#retry-models').click();
   await expect(canvas).toHaveAttribute('data-potager','blender',{timeout:14000});
   await expect(page.locator('#models-status')).toContainText('Potager · Blender');
+  await expect(page.locator('#resume')).toBeEnabled();expect(await current(page)).toBe(frozen);
   await page.locator('#resume').click();
+  await camp(page);
+  await page.getByRole('button',{name:/1 fibre → 5 fibre/}).click();
+  await expect(page.locator('.camp-card')).toContainText('Lin ·');
+  await page.locator('#close-book').click();
+  const planted=restore(await current(page))!;expect(planted.buildings[0].batch?.job).toBe('lin');
+  expect(planted.bag.fibre).toBe(s.bag.fibre-1);
   await page.screenshot({path:info.outputPath('06-potager-lin-pousse-paysage.png')});
-  expect(restore(await current(page))!.buildings[0].batch).toEqual(before);
   const save=restore(await current(page))!;
   const bed=save.buildings[0];
   const start=save.t;
