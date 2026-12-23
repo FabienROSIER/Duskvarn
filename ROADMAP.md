@@ -1,10 +1,18 @@
 # Duskvarn | Feuille de route
 
-## Candidat groupé .126 — laboratoire non publié
+## Base publique .126 — vérifiée le 23/12 à 19 h 50 (CET)
 
-- **Fait :** .113 stable publique, .123–.125 jalons de laboratoire cumulés sans publication distincte ; plus UI P2 prix natifs et garde carte pendant reprise du canot.
-- **À améliorer :** attendre tous résultats PR119, retester les corrections causales et vérifier cumul exact.
-- **Reste :** recette ciblée et exhaustive, revue indépendante, nouveau gate PR et production complet, preuve octets Pages et smokes. Aucun raccourci ; autres features hors gel.
+- **Fait :** [jouer à .126](https://fabienrosier.github.io/Duskvarn/?v=a0edd6e4), main `a0edd6e4d46b4ff7773d3cdbf0039c88216a018d`. Cumul modèles Blender, gardes de chargement et interface .114–.125 + P2 et carte/canot publié en une seule version. PR121 #221 et [production #222](https://github.com/FabienROSIER/Duskvarn/actions/runs/51401748168) 546/546, 734 moteur, 60 contrôles CI, 77/77 fichiers SHA exacts, 2/2 smokes publics. [Recette et preuves](docs/QA-126-PUBLIC-23DEC.md).
+- **À améliorer :** retours de joueurs, lisibilité nocturne et performance sur téléphone physique (non mesurées). La pondération CI a donné des lots réels de 182/200/164, la plus longue lane production 39 min ; comparaison de durée indicative, pas de causalité garantie.
+- **Reste :** conserver la base publique jusqu’à une nouvelle qualification ; enrichir exploration et choix libres en laboratoire, sans sacrifier carnets, coûts ou contrôles de publication.
+
+## Dent Blanche / Massif — M3, laboratoire non publié
+
+- **Fait :** propriétaire de session unique, traversées tactiles natives Dent–Massif–Goulet, sauvegardes transactionnelles et retour avec 12 planches du Moulin (E1 2/2). E2 graine 42 : récolte, toit et feu payés, pluie réelle, chaleur/abri, retour et reprise ; graine 317 complète rouge. E3 : retour volontaire au refuge dans la pluie avec alerte de froid et réchauffement sans coût ni décès (317, test distinct vert).
+- **À améliorer :** richesse et lisibilité de l’environnement, notamment nocturne ; parcours E2 complet graine 317 non validé, pas de conclusion de durée humaine ni rétention. Repères réels sans waypoint imposé, préserver le choix libre.
+- **Reste :** reparent et qualification sur la .126 publique ; validation de découverte et d’un retour volontaire récurrent par joueurs/agents neutres, puis éventuel atelier de versant facultatif si intérêt réel démontré. Recette intégrale et publication séparées après preuve. État de laboratoire : [E3 app](https://github.com/FabienROSIER/Duskvarn/tree/fbdd2d3bfd23b43154b51f9cd5d30db00d8f2d25).
+
+Les points .123 et antérieurs ci-dessous sont des archives historiques de préparation ; la .126 est la seule publication de ce cumul.
 
 ## Candidat groupé .123 — restitutions .118 et DA .119–.123 (laboratoire non publié)
 
