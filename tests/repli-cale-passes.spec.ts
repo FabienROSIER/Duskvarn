@@ -53,7 +53,7 @@ test('premier quai : le repli est proposé sans construire, masquer la météo n
     await expect(p.locator('#hint')).toContainText('Toit + feu pour le retour ?');
     await expect(p.locator('#voyage-info')).toContainText('Pluie forte');
     await expect(p.locator('#gather > span')).toHaveText('Embarquer');
-    await expect(p.locator('#gather')).toHaveAccessibleName('Embarquer vers l’autre rive');
+    await expect(p.locator('#gather')).toHaveAccessibleName('Embarquer vers l’autre rive');await expect(p.locator('#gather')).toBeEnabled();
     const before=await read();expect(before.buildings).toEqual([]);expect(before.bag).toEqual(s.bag);
     const d=await layout(p);
     expect(d['#notice'].visible).toBe(true);

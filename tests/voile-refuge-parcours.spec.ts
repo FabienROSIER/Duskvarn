@@ -40,7 +40,7 @@ for(const [seed,t] of [[42,558],[77,647]] as const) test('du quai à la voile du
   }
   await page.goto('/');await press('#continue');await run(250);
   expect(calls).toBe(0);
-  await press('#gather');await press('[data-choice="toit"]');await run(190);
+  await expect(page.locator('#gather')).toBeEnabled();await press('#gather');await press('[data-choice="toit"]');await run(190);
   const chosen=await read();
   expect(chosen.choice).toBe('toit');
   expect(chosen.bag).toEqual(s.bag);

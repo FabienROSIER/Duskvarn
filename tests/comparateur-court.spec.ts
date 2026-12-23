@@ -105,7 +105,7 @@ test('au même quai le comparateur attend la première aube réelle et la voile 
   const {c,p,tap,read}=await boot(browser,s,{width:320,height:480});
   try{
     await expect(p.locator('#voyage-bar')).toBeHidden();await expect(p.locator('#voyage-expand')).toBeHidden();
-    await expect(p.locator('#gather')).toHaveAccessibleName('Choisir quoi faire de la voile');
+    await expect(p.locator('#gather')).toHaveAccessibleName('Choisir quoi faire de la voile');await expect(p.locator('#gather')).toBeEnabled();
     const choice=p.getByRole('dialog',{name:'Le toit ou le treuil'});
     await tap('#gather');await expect(choice).toBeVisible();
     // En 480 px, faire défiler la fiche avant de toucher son dernier bouton.

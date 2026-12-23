@@ -16,7 +16,7 @@ for(const [seed,tactile] of [[42,true],[233,false]] as const){
       const press=async(sel:string)=>{if(tactile)await p.locator(sel).tap();else await p.locator(sel).click();};
       await press('#continue');
       const gather=p.locator('#gather'),second=p.getByRole('button',{name:'Choisir la voile',exact:true});
-      await expect(gather).toHaveAccessibleName('Embarquer vers l’autre rive');
+      await expect(gather).toHaveAccessibleName('Embarquer vers l’autre rive');await expect(gather).toBeEnabled();
       await expect(second).toBeVisible();
       if(tactile){
         const box=(await second.boundingBox())!;expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);

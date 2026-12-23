@@ -12,7 +12,7 @@ async function arriverAuQuai(page:Page,seed:number){
   await page.goto('/');await page.locator('#continue').click();
   const opener=page.getByRole('button',{name:'Choisir la voile',exact:true});
   await expect(page.locator('#gather')).toHaveAccessibleName('Embarquer vers l’autre rive');
-  await opener.focus();await page.keyboard.press('Space');
+  await expect(opener).toBeEnabled();await opener.focus();await page.keyboard.press('Space');
   const dialog=page.getByRole('dialog',{name:'Le toit ou le treuil'});
   await expect(dialog).toBeVisible();
   return {opener,dialog};

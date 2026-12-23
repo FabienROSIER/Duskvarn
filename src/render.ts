@@ -688,23 +688,16 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType
   const homeStone=sculpt(stone);
   out.add(homeStone,sculpt(skerry));
 
-  const quay=new T.Group(), timber=new Clay(), hull=new Clay();
-  const quayL=quayLayout(rack,(x,z)=>heightAt(seed,x,z));
+  const quay=new T.Group(),quayL=quayLayout(rack,(x,z)=>heightAt(seed,x,z));
   quay.position.set(...quayL.origin);quay.rotation.y=quayL.yaw;
-  const boardTint={DeckA:0x875e45,DeckB:0xa27855,DeckC:0xb68b60,DeckD:0x936b52};
-  for(const p of quayL.boards)timber.shape(parts?.plank??cube,boardTint[p.part],...p.at,...p.scale,...p.rotation);
-  for(const p of quayL.piles)timber.beam(v3(...p.from),v3(...p.to),p.radius,0x68513e);
-  for(const p of quayL.heads)timber.shape(post,0xb59669,...p.at,...p.scale);
-  for(const p of quayL.wreck)hull.shape(parts?.wreck??cube,p.part==='BorderB'?0x655b46:0x887252,...p.at,...p.scale,...p.rotation);
-  for(const p of quayL.ribs)hull.beam(v3(...p.from),v3(...p.to),p.radius,0x806950,cube);
-  const quayWood=[sculpt(timber),sculpt(hull)] as const;
-  quay.add(...quayWood);out.add(quay);
+  // Les seuls bois du quai sont les modules Blender montés par syncQuay.
+  out.add(quay);
   const cloth=new T.Group(); cloth.position.set(-.03,2.66,1.37);quay.add(cloth);
   const sail=mesh(dock.sail);cloth.add(sail);
   const cargo=mesh(dock.cargo),winch=mesh(dock.winch);
   quay.add(winch,cargo);
   const rope=new T.Mesh(new T.BoxGeometry(.035,.035,1),new T.MeshStandardMaterial({color:0xbba17d,roughness:1}));quay.add(rope);
-  return {out,homeRoof,homeStone,cloth,sail,cargo,winch,rope,quay,quayL,quayWood,quayFinished:false,ruinStones,stamps};
+  return {out,homeRoof,homeStone,cloth,sail,cargo,winch,rope,quay,quayL,quayFinished:false,ruinStones,stamps};
 }
 
 const tmpTilt=new T.Matrix4();
@@ -1436,28 +1429,33 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   preloadConstruction();
   let quayModel:Awaited<ReturnType<typeof makeQuay>>|undefined;
-  let quayAttempted=false,quayLoading=false;
-  canvas.dataset.quaiRivage='secours';
+  let quayAttempted=false,quayLoading=false,quayAttempt=0;
+  canvas.dataset.quaiRivage='attente';
+  function quayStatus(value:'attente'|'chargement'|'indisponible'|'blender'){
+    if(canvas.dataset.quaiRivage!==value){canvas.dataset.quaiRivage=value;canvas.dispatchEvent(new Event('quay-model-status'));}
+  }
   function preloadQuay(retry=false){
     if(dead||quayModel||quayLoading||(quayAttempted&&!retry))return;
-    quayAttempted=quayLoading=true;
-    void import('./quai-rivage-blender.ts').then(async({makeQuay})=>{
-      const asset=await makeQuay(new URL('./assets/quai-rivage.glb',import.meta.url).href);
-      if(dead){asset.dispose();return;}
-      quayModel=asset;
-    }).catch(()=>{/* Le treuil, la caisse et le canot restent utilisables. */})
-      .finally(()=>{quayLoading=false;});
+    quayAttempted=quayLoading=true;const attempt=++quayAttempt;quayStatus('chargement');
+    void constructionDeadline(async()=>{
+      const {makeQuay}=await import('./quai-rivage-blender.ts');
+      return makeQuay(constructionRetryUrl(new URL('./assets/quai-rivage.glb',import.meta.url).href,attempt));
+    }).then(asset=>{
+      if(dead){asset.dispose();return;}quayModel=asset;syncQuay();titleFrame='';
+    }).catch(()=>{if(!dead)quayStatus('indisponible');}).finally(()=>{quayLoading=false;});
   }
   function syncQuay(){
     if(!quayAttempted)preloadQuay();
     if(!landmarks||!quayModel||landmarks.quayFinished)return;
-    const textured=buildQuay(quayModel.model,landmarks.quayL);
-    landmarks.quay.remove(...landmarks.quayWood);
-    for(const old of landmarks.quayWood)old.geometry.dispose();
-    landmarks.quay.add(...textured);
-    landmarks.quayFinished=true;
-    canvas.dataset.quaiRivage='blender';
+    try{
+      const textured=buildQuay(quayModel.model,landmarks.quayL);
+      landmarks.quay.add(...textured);landmarks.quayFinished=true;
+      const seed=String(stateSeed),replaced=canvas.dataset.quaiRivageSeed!==seed;canvas.dataset.quaiRivageSeed=seed;
+      const already=canvas.dataset.quaiRivage==='blender';quayStatus('blender');
+      if(already&&replaced)canvas.dispatchEvent(new Event('quay-model-status'));
+    }catch{quayModel.dispose();quayModel=undefined;quayStatus('indisponible');}
   }
+  preloadQuay();
   let resourceAsset:Awaited<ReturnType<typeof makeRivageResources>>|undefined;
   let resourceAttempted=false,resourceLoading=false;
   canvas.dataset.ressources='secours';canvas.dataset.reserveHaute='masquee';
@@ -2204,6 +2202,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const next=[s.seed,x,y,w,h,viewWidth,viewHeight,pixel].join(':');
     if(next===titleFrame)return true;
     if(s.seed!==stateSeed)loadLand(s);
+    syncQuay();
     const yaw=.49,pitch=1.09,cos=Math.cos(yaw),sin=Math.sin(yaw),rise=Math.sin(pitch),run=Math.cos(pitch);
     const right=v3(cos,0,-sin), up=v3(-sin*rise,run,-cos*rise);
     let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
