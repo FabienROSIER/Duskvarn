@@ -663,6 +663,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return (dentHost??=makeDentRenderHost(stage)).prepare(seed);
   }
   let massifVisual:ReturnType<typeof makeMassifNativeScene>|undefined,massifPreparation=0;
+  const massifWallSight=new T.Vector3(),massifWallAvatar=new T.Vector3();
   let massifDraft:MassifDraft|null=null,massifBuildView=false,massifGround:((x:number,z:number)=>number)|null=null;
   function setMassifDraft(draft:MassifDraft|null,building=false){massifDraft=draft;massifBuildView=building;}
   let massifWaterMaps:T.DataTexture[]=[],massifWaterSeed:number|undefined,massifOceanScale:T.Vector3|undefined;
@@ -2213,6 +2214,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     pitchNow=mix(pitchNow,massifBuildView?.96:v.atSea?.785:.66,snap||reduced?1:1-Math.exp(-dt*14));
     if(!fit(zoomFactor*(v.atSea?1.39:massifBuildView?1:1.12)))return false;
     const p=pitchNow,horizontal=Math.cos(p)*62;lens.position.set(focus.x+Math.sin(azimuth)*horizontal,focus.y+Math.sin(p)*62,focus.z+Math.cos(azimuth)*horizontal);lens.lookAt(focus);lens.updateMatrixWorld(true);
+    lens.getWorldDirection(massifWallSight).negate();massifVisual.veilRefugeWalls(massifWallSight,v.atSea?null:massifWallAvatar.set(v.player.x,v.height(v.player.x,v.player.z),v.player.z));
     const water=massifVisual.waterMask();seaMat.uniforms.uSkiffOn.value=water?1:0;if(water){seaMat.uniforms.uSkiffCenter.value.copy(water.center);seaMat.uniforms.uSkiffLocal.value.copy(water.matrix);for(let i=0;i<water.spans.length;i++)seaMat.uniforms.uSkiffSpans.value[i].copy(water.spans[i]);}
     const weather=seaWeather(s.t),cycle=s.t%900;syncSky(elapsed,cycle>=694?.8:0,weather.storm,cycle>=560&&cycle<650?.5:0);syncRain(s,cycle>=610&&cycle<873?weather.storm:0,h,pose);
     init=true;hasFrame=true;canvas.dataset.massifPresentation=v.atSea?'mer':'terre';canvas.dataset.massifHero=massifVisual.status().hero;canvas.dataset.massifCanot=massifVisual.status().canot;canvas.dataset.massifModel='blender';canvas.dataset.massifPreview=massifVisual.previewStatus();if(massifDraft&&canvas.dataset.massifPreview===massifDraft.kind)canvas.dataset.massifPreviewKey=massifDraftKey(massifDraft);else delete canvas.dataset.massifPreviewKey;massifGround=v.height;renderer.render(stage,lens);return true;

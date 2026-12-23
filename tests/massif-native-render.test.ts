@@ -30,7 +30,7 @@ test('native stage loads real GLBs offstage and wrong hash gate cannot mount',as
  const wrong=makeMassifNativeScene(317,{urls:{...urls,toit:urls.combe},timeout:5000});await wrong.request();assert.equal(wrong.status().toit,'indisponible');assert.equal(wrong.group.visible,false);wrong.dispose();
 });
 
-import {readExpeditionSave,readNativeDentSave,readNativeMassifSave,saveExpedition,deriveDentCopy,deriveMoulinCopy,deriveMassifCopy} from '../src/expedition-save.ts';
+import {readExpeditionSave,readNativeDentSave,readNativeMassifSave,readNativeMassifCampSave,saveExpedition,deriveDentCopy,deriveMoulinCopy,deriveMassifCopy} from '../src/expedition-save.ts';
 import {stepExpeditionSession,type ExpeditionSession} from '../src/expedition-session.ts';
 import {interactClochesSession,poseClochesSession} from '../src/cloches-session.ts';
 import {nativeDentPassage,interactNativeDent,poseNativeDent,presentationNativeDent,stepNativeDent} from '../src/expedition-dent.ts';
@@ -91,6 +91,33 @@ import {combeGeometry,enableNativeCombe,gatherNativeCombe,placeNativeMassifCamp,
 import {createServer} from 'node:http';
 import {Box3,Vector3} from 'three';
 import {writeFileSync,mkdirSync} from 'node:fs';
+test('only a real intervening refuge wall is translucent for the actual avatar, and rotation restores every original material',async()=>{
+ const nativeFixtures=JSON.parse(readFileSync(new URL('../experiments/massif-native-render/fixtures.json',import.meta.url),'utf8'));
+ const returned317=JSON.parse(readFileSync(new URL('../docs/proofs/m3-e3-thermal-app-126/317-refuge-pair.json',import.meta.url),'utf8')).current.primary;
+ for(const seed of [42,317]){
+  const stage=makeMassifNativeScene(seed,{urls,timeout:5000}),site=massifIsland(seed,initialMassifProfile(seed));
+  try{await stage.request();const opened=readNativeMassifCampSave(seed===317?returned317:nativeFixtures['42-quay']);assert.ok(opened.kind==='composite');const s=opened.session;
+   if(seed===42){for(const q of [site.shelters[2]!.approach,site.shelters[2]!.center]){for(let i=0;i<10000;i++){const p=presentationNativeMassif(s)!.player,L=dist(p,q);if(L<.11)break;stepExpeditionSession(s,1/60,{steer:0,throttle:0},{x:(q.x-p.x)/L,z:(q.z-p.z)/L});}}}
+   const v=presentationNativeMassif(s)!;assert.equal(v.exposure.covered,true);const raw=saveExpedition(s);assert.ok(stage.sync(s,.016,true));const p=new Vector3(v.player.x,site.height(v.player),v.player.z);
+   const walls:Mesh[]=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++){const ob=stage.group.getObjectByName(`massif-refuge-${i}-wall-${j}`);assert.ok(ob instanceof Mesh);walls.push(ob);}
+   const material=walls.map(w=>w.material),geometry=walls.map(w=>w.geometry),roof=stage.group.getObjectByName('massif-refuge-2-roof');assert.ok(roof);assert.equal(roof.visible,false);
+   // Camera looks down toward the player; at angles facing the opening no wall intervenes.
+   for(const [az,expected] of [[0,-1],[Math.PI/2,7],[Math.PI,8],[Math.PI*1.5,6],[0,-1]]){
+    const dir=new Vector3(Math.sin(az!)*Math.cos(.66),Math.sin(.66),Math.cos(az!)*Math.cos(.66));
+    // Optional call intentionally makes the first RED assert on actual material behavior, not missing method.
+    stage.veilRefugeWalls(dir,p);
+    for(const [i,m] of walls.entries()){
+     assert.equal(m.visible,true,'never remove a wall');assert.equal(m.geometry,geometry[i]);assert.equal(m.frustumCulled,true);
+     if(i===expected){assert.notEqual(m.material,material[i],`seed ${seed}, angle ${az}: intervening wall remains opaque`);const mat=m.material as any;assert.ok(mat.transparent&&mat.opacity>=.25&&mat.opacity<=.5&&!mat.depthWrite,'wall remains partly visible without covering avatar');assert.equal(mat.map,(material[i] as any).map,'reuse only the original Blender atlas');}
+     else assert.equal(m.material,material[i],`seed ${seed}, angle ${az}: non-intervening wall modified`);
+    }
+    assert.equal(roof.visible,false);assert.equal(saveExpedition(s),raw,'presentation only');
+   }
+   stage.veilRefugeWalls(new Vector3(1,.75,0),p);stage.veilRefugeWalls(new Vector3(1,.75,0),null);for(let i=0;i<walls.length;i++)assert.equal(walls[i]!.material,material[i]);
+   stage.veilRefugeWalls(new Vector3(-1,.75,0),p.clone().add(new Vector3(30,0,0)));for(let i=0;i<walls.length;i++)assert.equal(walls[i]!.material,material[i]);
+  }finally{stage.dispose();}
+ }
+});
 const snapshots:Record<string,string>={};
 for(const seed of [42,317])test('real native scene, paid camp and exact four Blender contacts '+seed,async()=>{
  const r=reachMassifGate(seed,false),s=r.get,source=saveExpedition(s()),derived=deriveMassifCampCopy(source,true);assert.ok(derived.ok);r.replace(derived.session);
