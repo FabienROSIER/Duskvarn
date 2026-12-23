@@ -15,8 +15,11 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Arp
     await page.goto('/');await page.locator('#continue').tap();
     const action=page.locator('#gather'),build=page.locator('#build'),panel=page.locator('#survey-panel'),scene=page.locator('#scene');
     await expect(action).toHaveAccessibleName('Étudier le calcaire');await expect(action).toHaveClass(/primary/);
+    await expect(page.locator('#pack-axe')).toBeHidden();
     await expect(build).toBeDisabled();await action.tap();await expect(build).toHaveAccessibleName('Arpenter');await expect(build).toBeEnabled();
+    await expect(build.locator('use')).toHaveAttribute('href','#act-chalk');
     await build.tap();await expect(panel).toBeVisible();await expect(page.locator('#chalk-draw')).toBeEnabled();
+    await expect(page.locator('#chalk-draw use')).toHaveAttribute('href','#act-chalk');
     await page.locator('#chalk-draw').tap();await expect(scene).toHaveAttribute('data-chalk-marks','1');
     await expect(page.locator('#hint')).toBeHidden();
     await expect(page.locator('#chalk-draw')).toBeInViewport({ratio:1});
@@ -64,6 +67,8 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Arp
         await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
         await page.goto('/');await page.locator('#continue').tap();await expect(page.locator('#scene')).toHaveAttribute('data-chalk-marks','1');
         await page.locator('#build').tap();await expect(page.locator('#survey-open')).toBeVisible();
+        await expect(page.locator('#survey-open use')).toHaveAttribute('href','#act-chalk');
+        await expect(page.locator('#build use')).toHaveAttribute('href','#act-tent');
         const align=page.locator('#survey-align');await expect(align).toBeVisible();await align.tap();
         const status=page.locator('#build-placement-status');
         if(mode==='empty')await expect(status).toContainText('Il faut');else await expect(status).toHaveAttribute('data-valid','true');

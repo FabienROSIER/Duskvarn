@@ -62,12 +62,23 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Les
   test('mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage',async({page},info)=>{
     test.setTimeout(100000);const q=fixtureMurFerrure(seed,seed===233),raw=q.raw,old=readClochesSession(raw)!;
     await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
-    await page.goto('/');await page.locator('#continue').tap();await page.locator('#build').tap();await page.locator('[data-build="mur"]').tap();
+    await page.goto('/');await page.locator('#continue').tap();
+    await page.locator('#craft').tap();
+    const portable=page.locator('#supplies [data-stock="sabots"]');
+    await expect(portable).toHaveAttribute('data-quantity','1');
+    await expect(portable.locator('use')).toHaveAttribute('href','#plan-sabots');
+    await expect(portable).toContainText(/paire[s]? de sabots/);
+    await expect(portable.locator('svg')).toHaveAttribute('aria-hidden','true');
+    await expect(portable).toBeInViewport({ratio:1});
+    expect(await page.locator('#supplies').evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+    await page.screenshot({path:info.outputPath('sabots-stock-1.png')});
+    await page.locator('#close-book').tap();
+    await page.locator('#build').tap();await page.locator('[data-build="mur"]').tap();
     if(seed===233){await expect(page.locator('#survey-align')).toBeVisible();await page.locator('#survey-align').tap();}
     else for(let i=0;i<3;i++)await page.locator('#rotate').tap();
     const status=page.locator('#build-placement-status'),ferrure=page.locator('#ferrure-toggle'),scene=page.locator('#scene');
     await expect(status).toContainText('Un pied du mur ne touche pas le sol');await expect(status).toHaveAttribute('data-valid','false');
-    await expect(ferrure).toBeVisible();await expect(ferrure).toHaveAttribute('aria-pressed','false');await ferrure.tap();
+    await expect(ferrure).toBeVisible();await expect(ferrure.locator('use')).toHaveAttribute('href','#plan-sabots');await expect(ferrure).toHaveAccessibleName('Sabots · 1');await expect(ferrure).toHaveAttribute('aria-pressed','false');await ferrure.tap();
     await expect(ferrure).toHaveAttribute('aria-pressed','true');await expect(status).toHaveAttribute('data-valid','true');
     await expect(scene).toHaveAttribute('data-ferrure-preview','2');await expect(page.locator('#place')).toBeInViewport({ratio:1});
     await page.screenshot({path:info.outputPath('05-mur-preview.png')});await page.locator('#place').tap();
@@ -80,7 +91,14 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Les
     await page.reload();await expect(page.locator('#continue')).toBeVisible();expect(await page.evaluate(k=>localStorage.getItem(k)!,key)).toBe(rawPlaced);await page.locator('#continue').tap();
     await expect(scene).toHaveAttribute('data-ferrure-pieds','2');await expect(scene).toHaveAttribute('data-ferrure-modele','blender');await page.waitForTimeout(4500);await page.screenshot({path:info.outputPath('06-mur-pose.png')});
     await page.locator('#craft').tap();await page.locator('#workshop button:has-text("Camp")').tap();const card=page.locator('#recipes article').filter({hasText:'Mur n° '+wall.id.slice(5)});
+    await expect(portable).toHaveAttribute('data-quantity','0');
+    await expect(card.locator('.ferrure-badge')).toHaveText('Ferré');
+    await expect(card.locator('.ferrure-badge use')).toHaveAttribute('href','#plan-sabots');
+    await expect(card.locator('strong>svg use')).toHaveAttribute('href','#plan-mur');
+    await card.locator('strong').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('sabots-mur-ferre.png')});
     await card.getByText('Démontage',{exact:true}).tap();const remove=card.getByRole('button',{name:/Démonter/});await expect(remove).toBeVisible();await remove.tap();await card.getByRole('button',{name:/Confirmer/}).tap();
+    await expect(portable).toHaveAttribute('data-quantity','1');
+    await expect(card).toHaveCount(0);
     await page.locator('#close-book').tap();await page.locator('#pause').tap();await expect(page.locator('#resume')).toBeVisible();
     const final=readClochesSession(await page.evaluate(k=>localStorage.getItem(k)!,key))!;expect(ferrureStock(final)).toBe(1);expect(final.ferrage?.walls).not.toContain(wall.id);expect(final.world.buildings.some(b=>b.id===wall.id)).toBe(false);
   });

@@ -59,6 +59,8 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
    await expect(page.locator('.camp-card').filter({hasText:'Établi II'}).locator('strong use')).toHaveAttribute('href','#plan-etabli2');
    const wall=page.locator('.camp-card').filter({hasText:'Mur II'});
    await expect(wall.locator('strong use')).toHaveAttribute('href','#plan-mur2');
+   await expect(wall.locator('.ferrure-badge')).toHaveCount(0);
+   await expect(page.locator('#supplies [data-stock="sabots"]')).toHaveCount(0);
    await wall.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('camp-mur-ii.png')});
    const bench=page.locator('.camp-card').filter({hasText:'Établi II'});
    await bench.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('camp-etabli-ii.png')});

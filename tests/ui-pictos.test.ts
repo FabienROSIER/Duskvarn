@@ -46,3 +46,35 @@ test('the excursion shelter pictogram and its hidden verbal readout share the sa
  assert.match(excursion,/\$\('vitals'\)\.textContent=[^;]*\(shelterLabel\?' · '\+shelterLabel:''\)/);
  assert.ok(excursion.includes("coverMark.querySelector('small')!.textContent=shelterLabel"));
 });
+
+test('HUD hache et nuit sont synchronisés avant toute sortie excursion',()=>{
+ const body=main.slice(main.indexOf('function syncHudInventory(){'),main.indexOf('const citeFailureMessage'));
+ assert.match(body,/\$\('pack-axe'\)\.hidden=!s\.axe/);
+ const hud=main.slice(main.indexOf('function hud(){'),main.indexOf("if(trip){\n    $('carrelet-model-local')"));
+ assert.match(hud,/\$\('hud'\)\.classList\.toggle\('night',isNight\(s\.t\)\)/);
+ assert.equal(main.match(/\$\('pack-axe'\)\.hidden=/g)?.length,1);
+ assert.equal(main.match(/\$\('hud'\)\.classList\.toggle\('night'/g)?.length,1);
+});
+
+test('stock de sabots connu et murs réellement ferrés ont des marques sans recette inventée',()=>{
+ assert.match(html,/<symbol id="plan-sabots"[^>]*>.+?<\/symbol>/);
+ assert.match(html,/<button id="ferrure-toggle"[^>]*>.*?href="#plan-sabots".*?<span>Sabots<\/span><\/button>/);
+ assert.match(main,/ferrureButton\.querySelector\('span'\)!\.textContent='Sabots · '\+ferrureStock\(session\)/);
+ const book=main.slice(main.indexOf('function drawBook('),main.indexOf('function selectTab('));
+ assert.match(book,/if\(forgeLearned\(session\)\)\s*\{/);
+ assert.match(book,/dataset\.stock='sabots'/);
+ assert.match(book,/dataset\.quantity=String\(ferrureStock\(session\)\)/);
+ assert.match(book,/planIcon\('sabots'\)/);
+ const camp=main.slice(main.indexOf('function drawCamp('),main.indexOf('function drawBook('));
+ assert.match(camp,/ferrureWallIds\(session\)\.includes\(b\.id\)/);
+ assert.match(camp,/className='ferrure-badge'/);
+ assert.match(camp,/planIcon\('sabots'\)/);
+ assert.ok(!recipes.some(r=>(r.id as string)==='sabots'));
+});
+
+test('la craie change le pictogramme de l’action Arpenter dans les deux contextes',()=>{
+ assert.match(html,/<symbol id="act-chalk"[^>]*>.+?<\/symbol>/);
+ for(const id of ['survey-open','chalk-draw'])assert.match(html,new RegExp('<button id="'+id+'"[^>]*>.*?href="#act-chalk"'));
+ assert.match(main,/buildTool\.querySelector\('use'\)!\.setAttribute\('href',session\.arpentage\?'#act-chalk':'#act-tent'\)/);
+ assert.match(main,/buildTool\.querySelector\('use'\)!\.setAttribute\('href','#act-tent'\)/);
+});
