@@ -1,3 +1,4 @@
+import {angleAigu,conflit,contour,triangle} from './jonctions.ts';
 import {aulnaieDeck,veillemerDeck,VEILLEMER_CLAIE,VEILLEMER_CORDAGE,PONTON_AULNAIE,DIGUE_MANIVELLE,type DiguePosition} from './aulnaie.ts';
 import {aiguillesDeck,aiguillesService} from './aiguilles.ts';
 import {CONSEQUENCES_CITE,dansChantierCite,dansJardinsCite,heightOuvrageCite,siteCite,
@@ -30,7 +31,7 @@ export const crateResources=['bois','pierre','fibre'] as const;
 export const CRATE_LIMIT=12;
 type CrateResource=typeof crateResources[number];
 type Crate=Record<CrateResource,number>;
-type Building=P&{id:string,kind:Build,a:number;crate?:Crate;roofPaid?:true;doorOpen?:true;improved?:true;braced?:true;batch?:{job:Job;start:number}};
+type Building=P&{angleSol?:number;id:string,kind:Build,a:number;crate?:Crate;roofPaid?:true;doorOpen?:true;improved?:true;braced?:true;batch?:{job:Job;start:number}};
 type Enemy=P&{a:number,phase:'traque'|'alerte'|'charge'|'fuite',hp:number,timer:number,spent:boolean,wallIntercepted?:true};
 type Result={ok:boolean,why:string};
 type Bag=Record<Resource,number>;
@@ -591,7 +592,7 @@ export function ferrureSupports(s:State,p:P,a:number):Result&{feet:FerrureFoot[]
   return {...accepted('Les deux sabots portent sur le sol sec.'),feet};
 }
 
-export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false,metalFeet=false):Result{
+export function canPlace(s:State,kind:Build,p:P&{angleSol?:number},a=0,allowCrate=false,metalFeet=false):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
   if(metalFeet&&kind!=='mur')return refused('Les sabots de cette tranche sont réservés au mur.');
   if(kind!=='jardin'&&kind!=='scierie'&&kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='porte'&&kind!=='toit'&&kind!=='casier'&&kind!=='caillebotis')return refused('Ouvrage inconnu.');
@@ -602,17 +603,16 @@ export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false,metalFeet=f
   if(dansChantierCite(s.seed,local.x,local.z)&&!(s.cite?.ouvrage==='terrasses'&&dansJardinsCite(s.seed,local.x,local.z)))
     return refused('Laisse libres le chantier et le quai haut.');
   const h=constructionGround(s,p.x,p.z);
-  const corners=[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>constructionGround(s,p.x+x,p.z+z));
+  if(p.angleSol!==undefined&&(kind!=='caillebotis'||!Number.isInteger(p.angleSol)||p.angleSol<40||p.angleSol>140))return refused('Angle de sol invalide.');
+  const piece={...p,kind,a:range(a,-100,100)};
+  const corners=kind==='caillebotis'?contour(piece).map(q=>constructionGround(s,q.x,q.z)):[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>constructionGround(s,p.x+x,p.z+z));
   if(Math.min(h,...corners)<.36)return refused('Sol trop près de l’eau');
   if(Math.max(h,...corners)-Math.min(h,...corners)>.67)return refused('Terrain trop incliné');
   if(kind==='caillebotis'){
     if(!s.atelier?.bench2)return refused('Apprends ce plan à l’Établi II.');
-    const foot=frame(p,-range(a,-100,100));
-    const checks=[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>{
-      const r=foot.normal(x,z);return worldHeight(s.seed,p.x+r.x,p.z+r.z);
-    });
+    const checks=corners;
     if(Math.min(...checks)<.36||Math.max(...checks.map(y=>Math.abs(y-h)))>.15)return refused('Le caillebotis demande un sol presque plat.');
-    if(s.buildings.some(b=>b.kind==='caillebotis'&&dist(b,p)<2.13))return refused('Laisse chaque caillebotis dégagé.');
+    if(s.buildings.some(b=>b.kind==='caillebotis'&&conflit(piece,b)))return refused('Laisse chaque caillebotis dégagé.');
   }
   if(kind==='porte'&&!workshopNear(s))return refused('Établi à proximité requis.');
   if(kind==='mur'||kind==='porte'){
@@ -627,8 +627,8 @@ export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false,metalFeet=f
     }
   }
   if(s.buildings.length>=100)return refused('Limite de construction atteinte');
-  if(s.buildings.some(b=>dist(p,b)<(b.kind===kind?1.7:1.04)&&
-    !((b.kind==='feu'&&kind==='toit')||(b.kind==='toit'&&kind==='feu'))))return refused('Emplacement occupé');
+  if(s.buildings.some(b=>conflit(piece,b)??(dist(p,b)<(b.kind===kind?1.7:1.04)&&
+    !((b.kind==='feu'&&kind==='toit')||(b.kind==='toit'&&kind==='feu')))))return refused('Emplacement occupé');
   if(s.veillemerPonton&&s.region==='shoal'&&dist(p,pontoonChart(s).docks.shoal.land)<3.35)
     return refused('Laisse la sortie du ponton de l’Aulnaie dégagée.');
   if((kind==='mur'||kind==='porte')&&dist(p,s.player)<.9)return refused('Tu te tiens sur l’emplacement');
@@ -662,7 +662,7 @@ export function canPlace(s:State,kind:Build,p:P,a=0,allowCrate=false,metalFeet=f
   if(resources.some(k=>s.bag[k]<fromBag[k]))return refused('Il faut '+costText(costs[kind]));
   return accepted('Emplacement valide');
 }
-export function place(s:State,kind:Build,p:P,a:number,allowCrate=false,metalFeet=false):Result{
+export function place(s:State,kind:Build,p:P&{angleSol?:number},a:number,allowCrate=false,metalFeet=false):Result{
   if(!Number.isFinite(a))return refused('Orientation invalide.');
   const ret=canPlace(s,kind,p,a,allowCrate,metalFeet);if(!ret.ok)return ret;
   const {fromCable,fromBag,fromCrate,site}=constructionPayment(s,kind,p,allowCrate),c=s.cable;
@@ -675,7 +675,7 @@ export function place(s:State,kind:Build,p:P,a:number,allowCrate=false,metalFeet
     const load=c.load-fromCable;
     s.cable=load?{phase:'reception',load}:{phase:'retour',elapsed:0,braked:false};
   }
-  s.buildings.push({id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a:range(a,-100,100),...(kind==='toit'?{roofPaid:true as const}:{})});discover(s);
+  s.buildings.push({id:'pose-'+ ++s.serial,kind,...(p.angleSol?{angleSol:p.angleSol}:{}),x:p.x,z:p.z,a:range(a,-100,100),...(kind==='toit'?{roofPaid:true as const}:{})});discover(s);
   const notice=kind==='feu'&&!hearthBurns(s,p)?'Foyer posé. Sous la pluie, abrite-le sous un toit.':
     ({caillebotis:'Caillebotis posé · réduit le froid humide sur les lattes.',casier:'Casier posé · Fabriquer → Camp pour ranger.',jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',porte:'Porte installée. Approche-toi pour l’ouvrir.',toit:'L’abri coupe la pluie.'})[kind];
   return accepted(notice+(fromCable?' Pierres prises dans le bac.':'')+(costText(fromCrate)?' Appoint pris dans le casier.':''));
@@ -1222,6 +1222,10 @@ function stepLandThermalVitals(s:State,dt:number){
   const deck=isWet(s.t)&&!w.covered&&!w.fire&&s.buildings.some(b=>{
     if(b.kind!=='caillebotis'||dist(b,s.player)>1.07)return false;
     const r=frame(b,-b.a).local(s.player);
+    if(b.angleSol){
+      const {demi,largeur}=triangle(b.angleSol);
+      return Math.abs(r.z)<=demi&&Math.abs(r.x)<=largeur*(r.z+demi)/(2*demi);
+    }
     return Math.abs(r.x)<=.75&&Math.abs(r.z)<=.75;
   });
   applyLandThermalVitals(s,dt,{covered:w.covered,fire:w.fire,away:s.region==='shoal',leeward,deck});
@@ -1809,6 +1813,7 @@ export function restore(raw:string):State|null{
       if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!(['mur','feu','toit','etabli','scierie','jardin','casier'].includes(b.kind)||(doorVersion&&(b.kind==='porte'||(b.kind==='caillebotis'&&record(j.atelier)&&j.atelier.bench2===true))))||!finite(b.a,-100,100)||!point(b,extended))return null;
       if(extended&&groundWithCite(j.seed,b.x,b.z,ouvrage)<.36)return null;
       const site=b as Building;
+      if(site.angleSol!==undefined&&(site.kind!=='caillebotis'||!Number.isInteger(site.angleSol)||site.angleSol<40||site.angleSol>140))return null;
       if(site.doorOpen!==undefined&&(site.kind!=='porte'||site.doorOpen!==true))return null;
       if(site.kind==='casier'){
         const shore=legacyBuildingShore(site);
@@ -1990,7 +1995,7 @@ export function joinWall(s:State,p:P,a:number):P{
       const x=b.x+1.3*(i*Math.cos(b.a)+j*Math.cos(a));
       const z=b.z+1.3*(i*Math.sin(b.a)+j*Math.sin(a));
       const gap=dist(p,{x,z});
-      if(gap<limit&&dist(b,{x,z})>=1.7){nearest={x,z};limit=gap;}
+      if(gap<limit&&(dist(b,{x,z})>=1.7||b.kind==='mur'&&angleAigu(b,{x,z,a}))){nearest={x,z};limit=gap;}
     }
   }
   return nearest;

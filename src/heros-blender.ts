@@ -1,3 +1,4 @@
+import type {Equiper} from './renforts.ts';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Bone, Matrix4, Mesh, MeshStandardMaterial, Object3D, Quaternion, Vector3} from 'three';
 import type {ActionPose} from "./hero-action.ts";
@@ -11,6 +12,7 @@ import {inspectAxeModel} from './axe-model.ts';
 
 export type HeroFrame=GaitRoot&{
   dt:number;speed:number;reduced:boolean;armed:boolean;elapsed:number;
+  equiper?:Equiper;lame?:boolean;axe2?:boolean;pick2?:boolean;jacket2?:boolean;
   equippedPic?:boolean;equippedCape?:boolean;carryWeight?:boolean;seat?:Object3D; oars?:readonly Object3D[]; stroke?:number; action?:ActionPose;
 };
 const w=(ob:Object3D)=>ob.getWorldPosition(new Vector3());
@@ -141,6 +143,9 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
     const run=Math.min(1,Math.max(0,(f.speed-4.7)/2.6))*blend;
     const act=f.action;
     turn(bones.Hand_R,act?.wrist);
+    f.equiper?.(axe,f.axe2?'Hache2':f.lame?'Hache1':null);
+    f.equiper?.(pic,f.pick2?'Pic':null);
+    f.equiper?.(cape,f.jacket2?'Veste':null);
     axe.quaternion.setFromAxisAngle(gripAxis,act?.grip??0);
     cape.visible=!!(capeModel&&f.equippedCape);
     if(f.equippedCape&&!capeRequested&&!disposed){

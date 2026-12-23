@@ -1,0 +1,34 @@
+import {test,expect} from '@playwright/test';
+import {newWorld,stock,serialize,restore} from '../src/world.ts';
+
+test.use({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+test('angle lié en portrait, retour libre puis pose et reprise',async({page},info)=>{
+  test.setTimeout(120000);
+  const s=newWorld(118);
+  Object.assign(s.player,{x:-9,z:14.2,a:0});
+  s.bag={bois:8,pierre:2,fibre:0,baies:0};
+  s.axe=true;s.atelier={...stock(s),bench2:true,lame:true,axe2:true};
+  s.serial=2;
+  s.buildings=[
+    {id:'pose-1',kind:'mur',x:-8.2,z:16.5,a:0,braced:true},
+    {id:'pose-2',kind:'mur',x:-9.5,z:17.8,a:Math.PI/2}
+  ];
+  const key='duskvarn-v1-1';
+  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+  const glb=page.waitForResponse(r=>r.url().includes('renforts-')&&r.ok(),{timeout:60000});
+  await page.goto('/');await page.locator('#continue').tap();
+  await expect(page.locator('#scene')).toHaveAttribute('data-mur-i-i','1',{timeout:30000});
+  await page.locator('#build').tap();await page.locator('#build-deck').tap();
+  await expect(page.locator('#build-placement-status')).toContainText('Angle 90°',{timeout:30000});
+  await glb;
+  await page.locator('#snap').tap();
+  await expect(page.locator('#build-placement-status')).toContainText('occupé');
+  await page.locator('#snap').tap();
+  await page.screenshot({path:info.outputPath('angle.png')});
+  await page.locator('#place').tap();
+  await expect(page.locator('#build-panel')).toBeHidden();
+  await page.reload();await page.locator('#continue').tap();
+  await expect(page.locator('#scene')).toHaveAttribute('data-ateliers-rendus','0|0|0|0|1',{timeout:30000});
+  const save=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+  expect(save.buildings[2].angleSol).toBe(90);
+});

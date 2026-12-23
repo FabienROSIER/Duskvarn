@@ -1,3 +1,4 @@
+import {decoupe,renforts} from './renforts.ts';
 import {makeMaritimeOptics} from './amers-optiques-baked.ts';
 import {makeCordeTreuil} from './corde-treuil-baked.ts';
 import {makeWinchRivage} from './treuil-rivage-baked.ts';
@@ -74,7 +75,7 @@ import type { State } from './world';
 
 type Kind = State['buildings'][number]['kind'];
 type Node = State['nodes'][number];
-type Point = { x: number; z: number };
+type Point = { angleSol?:number; x: number; z: number };
 type RGB = number;
 const TAU = Math.PI * 2;
 const PI = Math.PI;
@@ -961,6 +962,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const previewClothMat=previewMat.clone();previewClothMat.side=T.DoubleSide;previewClothMat.forceSinglePass=true;
   ghosts.toit.add(roofGhostFrame,roofGhostCloth);
   for(const g of Object.values(ghosts)) {g.visible=false;g.renderOrder=5;preview.add(g);}
+  const variantes=renforts();
+  const coupes=new Map<number,T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>>();
   const structures=new Map<string,{b:State['buildings'][number],root:T.Group,atelier?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh,door?:ReturnType<typeof doorVisual>}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
@@ -992,7 +995,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     constructionRetryUrl(new URL('../art/da-public-2212/ateliers/Ateliers.glb',import.meta.url).href,n)),v=>canvas.dataset.ateliers=v);
   const atelierGhosts:Partial<Record<AtelierKind,T.Mesh>>={};
   const ownedAtelierGeometries=new Set<T.BufferGeometry>();
-  function bindAtelier(kind:AtelierKind,up:boolean,root:T.Group,m:T.Mesh|undefined,ghost=false){
+  function bindAtelier(kind:AtelierKind,up:boolean,root:T.Group,m:T.Mesh|undefined,ghost=false,angleSol?:number){
     if(kind==='casier')void casierAsset.request();
     else if(kind==='caillebotis')void ateliersAsset.request();
     else{
@@ -1001,7 +1004,16 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     const model=atelierVariant(kind,up,{bench:benchAsset.asset()?.model,casier:casierAsset.asset()?.model,pack:ateliersAsset.asset()?.model});
     if(model.part){shared.add(model.part.geometry);ownedAtelierGeometries.add(model.part.geometry);}
-    return {mesh:mountAtelierPart(root,m,model.part,ghost?previewMat:undefined),...model};
+    let part=model.part;
+    if(part&&kind==='caillebotis'&&angleSol){
+      let coupe=coupes.get(angleSol);
+      if(!coupe){
+        coupe=new T.Mesh(decoupe(part.geometry,angleSol),part.material);
+        coupes.set(angleSol,coupe);shared.add(coupe.geometry);
+      }
+      part=coupe;
+    }
+    return {mesh:mountAtelierPart(root,m,part,ghost?previewMat:undefined),...model};
   }
   const statusOfAtelier=(kind:AtelierKind,up:boolean)=>kind==='casier'?casierAsset.status():
     kind==='caillebotis'||up?ateliersAsset.status():benchAsset.status();
@@ -1588,7 +1600,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         }
       }
       if(b.kind==='casier'||b.kind==='etabli'||b.kind==='caillebotis'){
-        const mounted=bindAtelier(b.kind,!!s.atelier?.bench2,o.root,o.atelier);
+        const mounted=bindAtelier(b.kind,!!s.atelier?.bench2,o.root,o.atelier,false,b.angleSol);
         o.atelier=mounted.mesh;
         if(mounted.part){
           if(b.kind==='etabli')atelierCounts[mounted.label==='II'?'benchII':mounted.label==='I provisoire'?'benchProvisoire':'benchI']++;
@@ -1633,6 +1645,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         if(o.door){o.door.hinge.rotation.y=b.doorOpen?Math.PI/2:0;
           if(b.doorOpen)doorOpen++;else doorClosed++;}
       }
+      variantes.equiper(o.root,b.braced?'Mur':b.kind==='etabli'&&s.atelier?.bench2?'Etabli':
+        b.improved&&b.kind==='scierie'?'Scierie':b.improved&&b.kind==='jardin'?'Jardin':null);
       o.root.position.set(b.x,y,b.z);o.root.rotation.y=b.kind==='mur'||b.kind==='porte'?-b.a:b.a;
       if(o.roof&&o.roofFrame){
         const original=b.id===chosen;
@@ -1748,7 +1762,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(canvas.dataset.foyerPreview!==firePreview)canvas.dataset.foyerPreview=firePreview;
     for(const [kind,key] of [['casier','casierPreview'],['etabli','benchPreview'],['caillebotis','caillebotisPreview']] as const){
       if(g?.kind!==kind){canvas.dataset[key]='aucun';continue;}
-      const up=!!s.atelier?.bench2,mounted=bindAtelier(kind,up,ghosts[kind],atelierGhosts[kind],true);
+      const up=!!s.atelier?.bench2,mounted=bindAtelier(kind,up,ghosts[kind],atelierGhosts[kind],true,g.p.angleSol);
       atelierGhosts[kind]=mounted.mesh;
       canvas.dataset[key]=mounted.part?'blender':statusOfAtelier(kind,up);
       canvas.dataset.atelierPreviewVariant=mounted.label;
@@ -1924,7 +1938,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }else if(cloches)playerShadow.position.set(player.x,y+.035,player.z);
     else alignToGround(s,player.x,player.z,playerShadow);
     if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+(cloches?'cloches':s.region),
-      dt,speed,reduced,action,carryWeight,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,equippedPic:s.atelier?.pic,equippedCape:s.atelier?.cape,elapsed,seat:sailing?skiff.group:undefined});
+      dt,speed,reduced,action,carryWeight,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,equiper:variantes.equiper,lame:s.atelier?.lame,axe2:s.atelier?.axe2,pick2:s.atelier?.pick2,jacket2:s.atelier?.jacket2,equippedPic:s.atelier?.pic,equippedCape:s.atelier?.cape,elapsed,seat:sailing?skiff.group:undefined});
     const capeMode=!s.atelier?.cape?'none':modern&&hero?.capeVisible?'blender':'secours';
     if(canvas.dataset.cape!==capeMode)canvas.dataset.cape=capeMode;
     const picMode=!s.atelier?.pic?'none':hero?.hasPic?'blender':'secours';
@@ -2217,7 +2231,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       tetherAsset?.dispose();
       vestigesAsset?.dispose();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.map?.dispose();landmarks?.rope.material.dispose();}
-      cleanCloches();quaiClochesAsset.dispose();calcaireAsset.dispose();disposeTree(stage);
+      cleanCloches();quaiClochesAsset.dispose();calcaireAsset.dispose();disposeTree(stage);variantes.dispose();
       quayModel?.dispose();
       if(canotModel){
         for(const part of Object.values(canotModel.parts))shared.delete(part.geometry);
