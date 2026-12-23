@@ -585,39 +585,6 @@ function roof() {
   }
   return [c.geometry(),skin.geometry()] as const;
 }
-function farmParts(){
-  const bed=new Clay(),mill=new Clay(),blade=new Clay(),crops=new Clay(),flax=new Clay(),berries=new Clay(),stack=new Clay();
-  bed.shape(cube,0x56392a,0,.13,0,1.9,.34,1.32);
-  for(const side of [-1,1]){
-    bed.shape(cube,0xa46b42,0,.21,.69*side,2.1,.42,.12);
-    bed.shape(cube,0xb47c48,side,.21,0,.12,.42,1.38);
-    for(const z of [-.68,.68]){
-      bed.shape(cube,0x694533,side,.26,z,.18,.6,.18);
-      bed.shape(cube,0x328c84,side,.46,z,.19,.09,.19);
-    }
-    for(const x of [-.65,0,.65]){
-      crops.shape(post,0x63833c,x,.32,.32*side,.045,.66,.045);
-      for(const d of [-1,1])crops.shape(peb,d===1?0x9aba47:0x528845,x+d*.13,.47,.32*side,.4,.14,.23,0,0,d*.68);
-      flax.beam(v3(x,0,.32*side),v3(x+.06,.74,.36*side),.038,0x748e52,post);
-      flax.shape(peb,0x87a162,x-.065,.365,.32*side,.20,.048,.077,0,0,-.55);
-      flax.shape(peb,0xb1a3db,x+.06,.74,.36*side,.16,.09,.16);
-      berries.shape(peb,0xde4843,x,.7,.32*side,.18,.21,.18);
-    }
-    for(const z of [-.39,.39])mill.shape(cube,0x775134,.85*side,.5,z,.19,1.2,.19);
-    mill.shape(cube,0xbd844c,0,.95,.37*side,2.26,.19,.3);
-    mill.shape(cube,0x276d72,.85*side,1.53,0,.17,1.18,.18);
-    for(let i=0;i<3;i++)stack.shape(cube,0xd4a15f,0,.24+i*.14,.16*side,1.92,.124,.28);
-  }
-  mill.shape(cube,0xe3aa56,0,2.07,0,2.1,.17,.24);
-  mill.beam(v3(-1.13,1.18,.17),v3(1.13,1.18,.17),.16,0x956039);
-  blade.shape(post,0x98afb2,0,0,0,.86,.09,.86,Math.PI/2);
-  for(let i=0;i<14;i++){
-    const a=i*Math.PI/7;
-    blade.shape(cube,0xbad1d2,.43*Math.cos(a),.43*Math.sin(a),0,.14,.12,.08,0,0,a+.55);
-  }
-  blade.shape(post,0xc17b35,0,0,0,.24,.25,.24,Math.PI/2);
-  return [bed,mill,blade,crops,flax,berries,stack].map(c=>c.geometry());
-}
 function hearth() {
   const c=new Clay();
   for(let i=0;i<9;i++){
@@ -1214,7 +1181,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     .beam(v3(.10,1.20,-.11),v3(.105,1.28,-.11),.47,0xd3a96c).geometry();
   // Keep the GLB model contract separate from procedural harvest accents.
   const foliage={trunk:knot(),crown:leaf(),stump:stump(),logs:dryWood(),rocks:shalePile(),reeds:fibre(),berry:berry()};
-  const [bed,mill,blade,crops,flax,berries,stack]=farmParts();
+  const farmEmpty=new T.BufferGeometry(),bed=farmEmpty,mill=farmEmpty,blade=farmEmpty,crops=farmEmpty,flax=farmEmpty,berries=farmEmpty,stack=farmEmpty;
   const covers=roof(), fencing=new T.BufferGeometry(), base=hearth(), flame=flameMesh();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
@@ -1287,37 +1254,41 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const statusOfAtelier=(kind:AtelierKind,up:boolean)=>kind==='casier'?casierAsset.status():
     kind==='caillebotis'||up?ateliersAsset.status():benchAsset.status();
   let gardenModel:Awaited<ReturnType<typeof makeGarden>>|undefined;
-  let gardenWanted=false,gardenLoading=false,gardenAttempted=false;
-  canvas.dataset.potager='secours';
+  let gardenWanted=false,gardenLoading=false,gardenAttempted=false,gardenAttempts=0;
+  canvas.dataset.potager='attente';
+  gardenGhost.visible=false;
   function preloadGarden(retry=false){
     gardenWanted=true;
     if(gardenModel||gardenLoading||dead||(gardenAttempted&&!retry))return;
-    gardenAttempted=gardenLoading=true;
+    gardenAttempted=gardenLoading=true;canvas.dataset.potager='chargement';
+    const attempt=++gardenAttempts;
     void import('./potager-blender.ts').then(async({makeGarden})=>{
-      const asset=await makeGarden(new URL('./assets/potager.glb',import.meta.url).href);
+      const asset=await constructionDeadline(()=>makeGarden(constructionRetryUrl(new URL('./assets/potager.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
       gardenModel=asset;
       gardenGhost.geometry=asset.model.bed.geometry;
       for(const part of Object.values(asset.model))shared.add(part.geometry);
-      canvas.dataset.potager='blender';
-    }).catch(()=>{/* Le bac de secours et la production restent utilisables. */})
+      gardenGhost.visible=true;canvas.dataset.potager='blender';
+    }).catch(()=>{if(!dead)canvas.dataset.potager='indisponible';})
       .finally(()=>{gardenLoading=false;});
   }
   let sawmillModel:Awaited<ReturnType<typeof makeSawmill>>|undefined;
-  let sawmillWanted=false,sawmillLoading=false,sawmillAttempted=false;
-  canvas.dataset.scierie='secours';
+  let sawmillWanted=false,sawmillLoading=false,sawmillAttempted=false,sawmillAttempts=0;
+  canvas.dataset.scierie='attente';
+  sawGhost.visible=bladeGhost.visible=false;
   function preloadSawmill(retry=false){
     sawmillWanted=true;
     if(sawmillModel||sawmillLoading||dead||(sawmillAttempted&&!retry))return;
-    sawmillAttempted=sawmillLoading=true;
+    sawmillAttempted=sawmillLoading=true;canvas.dataset.scierie='chargement';
+    const attempt=++sawmillAttempts;
     void import('./scierie-blender.ts').then(async({makeSawmill})=>{
-      const asset=await makeSawmill(new URL('./assets/scierie.glb',import.meta.url).href);
+      const asset=await constructionDeadline(()=>makeSawmill(constructionRetryUrl(new URL('./assets/scierie.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
       sawmillModel=asset;
       sawGhost.geometry=asset.model.base.geometry;bladeGhost.geometry=asset.model.blade.geometry;
       for(const part of Object.values(asset.model))shared.add(part.geometry);
-      canvas.dataset.scierie='blender';
-    }).catch(()=>{/* Le débit reste utilisable avec la scierie de secours. */})
+      sawGhost.visible=bladeGhost.visible=true;canvas.dataset.scierie='blender';
+    }).catch(()=>{if(!dead)canvas.dataset.scierie='indisponible';})
       .finally(()=>{sawmillLoading=false;});
   }
   let vestigesAsset:Awaited<ReturnType<typeof makeVestiges>>|undefined;
@@ -1839,6 +1810,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         if(o.garden&&o.fruit){
           const growingFlax=batch?.recipe.job==='lin',model=gardenModel?.model;
           const plant=growingFlax?model?.flax:model?.berries;
+          o.root.visible=!!model;
           o.garden.geometry=model?.bed.geometry??bed;
           o.garden.material=model?.bed.material??masonry;
           o.produce.geometry=plant?.geometry??(growingFlax?flax:crops);
@@ -1849,13 +1821,14 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         }
         if(o.saw&&o.cutter){
           const {model,stackFloor}=sawmillModel??{};
+          o.root.visible=!!model;
           o.saw.geometry=model?.base.geometry??mill;
           o.saw.material=model?.base.material??masonry;
           o.cutter.geometry=model?.blade.geometry??blade;
           o.cutter.material=model?.blade.material??masonry;
           const pose=sawPose(batch?.recipe.job==='sciage'&&b.batch?{start:b.batch.start,remaining:batch.remaining}:undefined,s.t,reduced);
           o.cutter.rotation.z=pose.angle;
-          bladeMoving ||= pose.moving;
+          bladeMoving ||= !!model&&pose.moving;
           o.produce.geometry=model?.stack.geometry??stack;
           o.produce.material=model?.stack.material??masonry;
           o.produce.position.y=sawStockY(stackFloor??0,o.produce.scale.y);
@@ -1988,10 +1961,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     if(g?.kind!=='casier'&&g?.kind!=='etabli'&&g?.kind!=='caillebotis')canvas.dataset.atelierPreviewVariant='aucun';
     if(g?.kind==='jardin')preloadGarden();
-    const gardenPreview=g?.kind==='jardin'?(gardenModel?'blender':'secours'):'aucun';
+    const gardenPreview=g?.kind==='jardin'?canvas.dataset.potager:'aucun';
     if(canvas.dataset.potagerPreview!==gardenPreview)canvas.dataset.potagerPreview=gardenPreview;
     if(g?.kind==='scierie')preloadSawmill();
-    const sawPreview=g?.kind==='scierie'?(sawmillModel?'blender':'secours'):'aucun';
+    const sawPreview=g?.kind==='scierie'?canvas.dataset.scierie:'aucun';
     if(canvas.dataset.scieriePreview!==sawPreview)canvas.dataset.scieriePreview=sawPreview;
     if(!g)return;
     const {x,z}=g.p;

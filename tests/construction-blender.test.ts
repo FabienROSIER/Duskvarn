@@ -124,3 +124,19 @@ test('Mur I ancien sans vrai modèle : garde la zone et les octets du carnet mê
   assert.equal(serialize(s),old);
   s.player.x=0;assert.equal(constructionAssetBarrier(s,true,false,false),false);
 });
+
+test('potager et scierie anciens : aucun obstacle de production invisible sur la rive active',async()=>{
+  const contract=await import('../src/construction-display.ts') as {productionAssetBarrier?:(s:ReturnType<typeof newWorld>,r:{jardin:boolean;scierie:boolean},e:boolean)=>boolean};
+  assert.ok(contract.productionAssetBarrier,'barrière des postes de production absente');
+  for(const kind of ['jardin','scierie'] as const){
+    const s=newWorld(42);Object.assign(s.bag,{bois:60,pierre:20,fibre:20});
+    const p=Array.from({length:16},(_,i)=>({x:Math.round(s.player.x+Math.sin(i*Math.PI/8)*2.8),z:Math.round(s.player.z+Math.cos(i*Math.PI/8)*2.8)})).find(q=>place(s,kind,q,0).ok);
+    assert.ok(p);const old=serialize(s);
+    const ready={jardin:kind!=='jardin',scierie:kind!=='scierie'};
+    assert.equal(contract.productionAssetBarrier(s,ready,false),true);
+    assert.equal(contract.productionAssetBarrier(s,{jardin:true,scierie:true},false),false);
+    assert.equal(contract.productionAssetBarrier(s,ready,true),false);
+    assert.equal(serialize(s),old);
+    s.player.x=p.x+6.01;assert.equal(contract.productionAssetBarrier(s,ready,false),false);
+  }
+});

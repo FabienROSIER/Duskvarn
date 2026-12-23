@@ -6,3 +6,9 @@ export function constructionAssetBarrier(s:State,ready:boolean,excursion:boolean
   return !excursion&&!atSea(s)&&s.buildings.some(b=>legacyBuildingShore(b)===s.region&&dist(b,s.player)<=6&&
     (b.kind==='porte'&&!ready||b.kind==='mur'&&(b.braced?!ready&&!wallIReady:!wallIReady)));
 }
+
+/** The native production sites keep their footprint; no invisible workstation at hand. */
+export function productionAssetBarrier(s:State,ready:{jardin:boolean;scierie:boolean},excursion:boolean){
+  return !excursion&&!atSea(s)&&s.buildings.some(b=>legacyBuildingShore(b)===s.region&&dist(b,s.player)<=6&&
+    (b.kind==='jardin'&&!ready.jardin||b.kind==='scierie'&&!ready.scierie));
+}
