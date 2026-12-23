@@ -113,3 +113,14 @@ test('Mur II existant : vrai Mur I temporaire sûr; pas de collision invisible s
   assert.equal(constructionAssetBarrier(s,false,false,false),true);
   assert.equal(constructionAssetBarrier(s,true,false,false),false);
 });
+
+test('Mur I ancien sans vrai modèle : garde la zone et les octets du carnet même si le pack porte est prêt',async()=>{
+  const {constructionAssetBarrier}=await import('../src/construction-display.ts');
+  const s=newWorld(118);Object.assign(s.player,{x:-9,z:14.3});s.bag={bois:6,pierre:0,fibre:2,baies:0};
+  assert.ok(place(s,'mur',{x:-9,z:17},0).ok);const old=serialize(s);
+  assert.equal(constructionAssetBarrier(s,true,false,false),true);
+  assert.equal(constructionAssetBarrier(s,true,false,true),false);
+  assert.equal(constructionAssetBarrier(s,true,true,false),false);
+  assert.equal(serialize(s),old);
+  s.player.x=0;assert.equal(constructionAssetBarrier(s,true,false,false),false);
+});

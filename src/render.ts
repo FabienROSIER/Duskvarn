@@ -618,17 +618,6 @@ function farmParts(){
   blade.shape(post,0xc17b35,0,0,0,.24,.25,.24,Math.PI/2);
   return [bed,mill,blade,crops,flax,berries,stack].map(c=>c.geometry());
 }
-function wall() {
-  const c=new Clay();
-  for(let i=0;i<8;i++){
-    const x=-1.15+i*.329,y=.90 + (i*37%7)*.036;
-    c.shape(cube,[0x855b41,0xa47c55,0x795b43,0xb18a5e][i%4],x,y,-.021+.025*(i%3),.302, y*2+.06,.164,.021,(i%3-1)*.063,(i%3-1)*.032);
-  }
-  for(const x of [-1.25,1.25])c.beam(v3(x,-.20,.12),v3(x,2.02,.10),.095,0x68513e);
-  for(const z of [-.135,.135])c.beam(v3(-1.38,.63,z),v3(1.37,.63,z),.082,0xbe9865,cube);
-  c.beam(v3(-1.28,.32,.14),v3(1.205,1.7,.14),.069,0x966948,cube);
-  return c.geometry();
-}
 function hearth() {
   const c=new Clay();
   for(let i=0;i<9;i++){
@@ -1226,7 +1215,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   // Keep the GLB model contract separate from procedural harvest accents.
   const foliage={trunk:knot(),crown:leaf(),stump:stump(),logs:dryWood(),rocks:shalePile(),reeds:fibre(),berry:berry()};
   const [bed,mill,blade,crops,flax,berries,stack]=farmParts();
-  const covers=roof(), fencing=wall(), base=hearth(), flame=flameMesh();
+  const covers=roof(), fencing=new T.BufferGeometry(), base=hearth(), flame=flameMesh();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
   const shoalModels={basalt:basaltSliver(),bent:bentTuft(),basket:basketGeometry()};
@@ -1437,20 +1426,24 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       .finally(()=>{winchLoading=false;});
   }
   let wallModel:Awaited<ReturnType<typeof makeWall>>|undefined;
-  let wallWanted=false,wallLoading=false,wallAttempted=false;
-  canvas.dataset.mur='secours';
+  let wallWanted=false,wallLoading=false,wallAttempted=false,wallFailed=false,wallAttempts=0;
+  canvas.dataset.mur='chargement';
+  const wallSource=()=>wallModel?'blender':loadedParts?'rivage':wallFailed?'indisponible':'chargement';
+  const wallReady=()=>wallSource()==='blender'||wallSource()==='rivage';
+  function updateWallSource(){canvas.dataset.mur=wallSource();wallGhost.visible=wallReady();}
   canvas.dataset.murPreview='aucun';
   function preloadWall(retry=false){
     wallWanted=true;
     if(dead||wallModel||wallLoading||(wallAttempted&&!retry))return;
-    wallAttempted=wallLoading=true;
+    wallAttempted=wallLoading=true;wallFailed=false;updateWallSource();
+    const attempt=++wallAttempts;
     void import('./mur-blender.ts').then(async({makeWall})=>{
-      const asset=await makeWall(new URL('./assets/mur.glb',import.meta.url).href);
+      const asset=await constructionDeadline(()=>makeWall(constructionRetryUrl(new URL('./assets/mur.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
       wallModel=asset;shared.add(asset.panel.geometry);
       wallGhost.geometry=asset.panel.geometry;
-      canvas.dataset.mur='blender';
-    }).catch(()=>{/* Le mur Rivage, ou à défaut le mur initial, reste en service. */})
+      updateWallSource();
+    }).catch(()=>{if(!dead){wallFailed=true;updateWallSource();}})
       .finally(()=>{wallLoading=false;});
   }
   let constructionModel:Awaited<ReturnType<typeof makeConstructionBlender>>|undefined;
@@ -1566,6 +1559,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
       stage.traverse(o=>{if(o instanceof T.InstancedMesh)o.computeBoundingSphere();});
       loadedParts=parts;
+      updateWallSource();
       refreshSites=!!land;
       titleFrame='';
       canvas.dataset.rivage='blender';
@@ -1898,10 +1892,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(o.wall){
         const reinforced=constructionVariant(b)==='WallII';
         const part=reinforced&&constructionModel?constructionModel.parts.WallII:wallModel?.panel;
-        o.wall.visible=!reinforced||!!part;
+        o.wall.visible=!!part||wallReady();
         if(part){o.wall.geometry=part.geometry;o.wall.material=part.material;}
+        else if(wallReady()){o.wall.geometry=fencing;o.wall.material=masonry;}
         if(reinforced&&constructionModel)wallII++;
-        else if(reinforced&&wallModel)wallIITemporary++;
+        else if(reinforced&&wallReady())wallIITemporary++;
       }
       if(o.hearth&&hearthModel&&o.hearth.geometry!==hearthModel.base.geometry){
         o.hearth.geometry=hearthModel.base.geometry;o.hearth.material=hearthModel.base.material;
@@ -1978,7 +1973,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(g?.kind==='mur')preloadWall();
     if(g?.kind==='porte')preloadConstruction();
     canvas.dataset.portePreview=g?.kind==='porte'?(doorGhost?'blender':canvas.dataset.constructionBois??'chargement'):'aucun';
-    const wallPreview=g?.kind==='mur'?(wallModel?'blender':'secours'):'aucun';
+    wallGhost.visible=wallReady();
+    const wallPreview=g?.kind==='mur'?wallSource():'aucun';
     if(canvas.dataset.murPreview!==wallPreview)canvas.dataset.murPreview=wallPreview;
     if(g?.kind==='feu')preloadHearth();
     const firePreview=g?.kind==='feu'?(hearthModel?'blender':'secours'):'aucun';
