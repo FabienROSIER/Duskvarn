@@ -45,7 +45,7 @@ test('le canot du Chenal conserve les commandes clavier et revient avec la sauve
   }finally{await c.close();}
 });
 
-test('en mer le tactile mouvement réduit reprend sur Rivage puis relance le seul habillage sans déplacer le canot',async({browser},info)=>{
+test('en mer le tactile mouvement réduit protège le carnet puis reprend avec le vrai canot',async({browser},info)=>{
   test.setTimeout(55000);
   const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   try{
@@ -58,15 +58,18 @@ test('en mer le tactile mouvement réduit reprend sur Rivage puis relance le seu
     expect(atSea(s)).toBe(true);expect(s.passage).toBe('large');
     await resume(p,s);
     await expect.poll(()=>requests).toBe(1);
-    await expect(canvas).toHaveAttribute('data-canot','secours');
+    await expect(canvas).toHaveAttribute('data-canot','indisponible');
     await expect(canvas).toHaveAttribute('data-rivage','blender');
+    await expect(p.locator('#canot-model-warning')).toBeVisible();
+    await expect(p.locator('#resume')).toBeDisabled();
     await expect(p.locator('#objective')).toContainText('En mer');
     await expect(p.locator('#time')).toContainText('Pluie');
     await p.screenshot({path:info.outputPath('02-canot-rivage-secours-portrait.png')});
-    await p.locator('#pause').tap();
-    const paused=await read(p);expect(atSea(paused)).toBe(true);
-    await expect(p.locator('#models-status')).toContainText('Canot · secours');
-    await p.unroute(asset);await p.locator('#retry-models').tap();
+    const paused=await read(p);expect(atSea(paused)).toBe(true);expect(serialize(paused)).toBe(serialize(s));
+    const frozen=await p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
+    await p.waitForTimeout(500);expect(await p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key)).toEqual(frozen);
+    await expect(p.locator('#models-status')).toContainText('Canot · indisponible');
+    await p.unroute(asset);await p.locator('#retry-canot').tap();
     await expect(p.locator('#models-status')).toContainText('Canot · Blender',{timeout:14000});
     expect(serialize(await read(p))).toBe(serialize(paused));
     await p.locator('#resume').tap();
@@ -92,7 +95,7 @@ test('le nouveau GLB ne démarre pas tant que la navigation est verrouillée',as
   expect(requests).toEqual([]);
 });
 
-test('le canot initial reste navigable sans les deux GLB et un Rivage retardé n’écrase pas l’atlas',async({page},info)=>{
+test('départ refusé sans vrai GLB et un Rivage retardé n’écrase pas l’atlas',async({page},info)=>{
   test.setTimeout(40000);
   const c=page.locator('canvas'),issues:string[]=[];
   page.on('pageerror',e=>issues.push(e.message));
@@ -104,22 +107,35 @@ test('le canot initial reste navigable sans les deux GLB et un Rivage retardé n
     await resume(page,shore());
     await expect.poll(()=>rivageAsked&&canotAsked).toBe(true);
     await expect(c).toHaveAttribute('data-rivage','secours');
-    await expect(c).toHaveAttribute('data-canot','secours');
+    await expect(c).toHaveAttribute('data-canot','indisponible');
     await page.locator('#gather').click();
-    const aboard=await read(page);
-    expect(atSea(aboard)).toBe(true);
-    await page.keyboard.down('w');
-    try{await expect(c).toHaveAttribute('data-gesture','row');await page.waitForTimeout(1000);}
-    finally{await page.keyboard.up('w');}
+    const refused=await read(page);expect(atSea(refused)).toBe(false);expect(refused.nav.mode).toBe('moored');
     await page.screenshot({path:info.outputPath('04-canot-initial-sans-deux-glb.png')});
     await page.locator('#pause').click();
-    const paused=await read(page);expect(dist(boatPose(paused),boatPose(aboard))).toBeGreaterThan(.30);
+    const paused=await read(page);expect(atSea(paused)).toBe(false);
     await page.unroute(asset);await page.locator('#retry-models').click();
     await expect(c).toHaveAttribute('data-canot','blender',{timeout:14000});
     await expect(c).toHaveAttribute('data-rivage','secours');
     release();await expect(c).toHaveAttribute('data-rivage','blender',{timeout:14000});
     await expect(c).toHaveAttribute('data-canot','blender');
     expect(serialize(await read(page))).toBe(serialize(paused));
+    await page.locator('#resume').click();await page.locator('#gather').click();const aboard=await read(page);expect(atSea(aboard)).toBe(true);
+    await page.keyboard.down('w');try{await expect(c).toHaveAttribute('data-gesture','row');await page.waitForTimeout(1000);}finally{await page.keyboard.up('w');}
+    await page.locator('#pause').click();expect(dist(boatPose(await read(page)),boatPose(aboard))).toBeGreaterThan(.30);
     expect(issues).toEqual([]);
   }finally{release();}
+});
+
+
+test('ancien carnet en mer : transport suspendu, délai borné, réessai distinct et réponse tardive sans mutation',async({page})=>{
+ test.setTimeout(45000);const s=shore(1556);act(s);const raw=serialize(s),backup=serialize(shore());
+ let pending:import('@playwright/test').Route|undefined;const requests:string[]=[];
+ await page.route(/\/canot-[^.]+\.glb(?:\?.*)?$/,async r=>{requests.push(r.request().url());if(!pending){pending=r;return;}await r.continue();});
+ await page.addInitScript(({key,raw,backup})=>{localStorage.setItem(key,raw);localStorage.setItem(key+'-backup',backup);},{key,raw,backup});
+ await page.goto('/');await page.locator('#continue').click();
+ const c=page.locator('canvas'),bytes=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
+ await expect(page.locator('#canot-model-warning')).toBeVisible();await expect(page.locator('#resume')).toBeDisabled();
+ await expect(c).toHaveAttribute('data-canot','indisponible',{timeout:15000});expect(await bytes()).toEqual([raw,backup]);
+ await page.locator('#retry-canot').click();await expect(c).toHaveAttribute('data-canot','blender');expect(requests.length).toBe(2);expect(requests[1]).toContain('retry=2');
+ await pending!.continue();expect(await bytes()).toEqual([raw,backup]);await expect(page.locator('#resume')).toBeEnabled();await page.locator('#resume').click();
 });

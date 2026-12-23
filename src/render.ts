@@ -1487,32 +1487,31 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(canvas.dataset.ressources!=='blender')canvas.dataset.ressources='blender';
   }
   let canotModel:Awaited<ReturnType<typeof makeCanot>>|undefined;
-  let canotAttempted=false,canotLoading=false;
-  canvas.dataset.canot='secours';
+  let canotAttempted=false,canotLoading=false,canotAttempts=0;
+  canvas.dataset.canot='chargement';
   function preloadCanot(retry=false){
     if(dead||canotModel||canotLoading||(canotAttempted&&!retry))return;
-    canotAttempted=canotLoading=true;
+    canotAttempted=canotLoading=true;canvas.dataset.canot='chargement';const attempt=++canotAttempts;
     void import('./canot-blender.ts').then(async({makeCanot})=>{
-      const asset=await makeCanot(new URL('./assets/canot.glb',import.meta.url).href);
+      const asset=await constructionDeadline(()=>makeCanot(constructionRetryUrl(new URL('./assets/canot.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
       canotModel=asset;
-      // Le Rivage peut encore arriver en parallèle : garder ses géométries cibles
-      // d'origine, et ne jamais remplacer les trois objets animés auxquels s'accrochent les mains.
+      // Les trois objets animés auxquels s'accrochent les mains restent les mêmes.
+      // Rivage ne cible plus les emplacements du canot : une réponse tardive ne peut pas écraser le GLB.
       for(const k of ['hull','port','starboard'] as const){
         const target=canotMeshes[k],part=asset.parts[k];
-        shared.add(target.geometry);shared.add(part.geometry);
+        target.geometry.dispose();target.material.dispose();shared.add(part.geometry);
         target.geometry=part.geometry;target.material=part.material;
       }
       canvas.dataset.canot='blender';
-    }).catch(()=>{/* Le canot Rivage, ou à défaut le canot initial, reste pilotable. */})
+    }).catch(()=>{if(!dead)canvas.dataset.canot='indisponible';})
       .finally(()=>{canotLoading=false;});
   }
   canvas.dataset.rivage='secours';
   const parts=sceneryParts();
   let loadedParts:typeof parts|undefined,refreshSites=false;
   const models={...parts,...foliage,...ground,...dock,...shoalModels,
-    frame:covers[0],canvas:covers[1],wall:fencing,hearth:base,flame,
-    hull:skiff.rooflessHull.geometry,port:skiff.oars[0].geometry,starboard:skiff.oars[1].geometry};
+    frame:covers[0],canvas:covers[1],wall:fencing,hearth:base,flame};
   let loadingRivage=false;
   async function loadDecor(){
     if(loadingRivage||loadedParts||dead)return;
@@ -2280,13 +2279,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     canvas.dataset.gouletExcursion=shoalScene?.parent===stage&&seaScenery?.parent===stage&&pier?shoalDetail??'absent':'absent';
     lens.position.set(focus.x+Math.sin(azimuth)*horizontal,focus.y+Math.sin(p)*62,focus.z+Math.cos(azimuth)*horizontal);
     lens.lookAt(focus);lens.updateMatrixWorld(true);
-    skiff.group.visible=true;
+    skiff.group.visible=!!canotModel;
     skiff.group.position.x=v.atSea?pose.x:v.boat.x;skiff.group.position.z=v.atSea?pose.z:v.boat.z;
     skiff.group.rotation.y=v.atSea?pose.a:v.boat.heading;
     animateSkiff(skiff,elapsed,v.boat.speed,0,reduced);
     if(waterHull!==skiff.rooflessHull.geometry){waterHull=skiff.rooflessHull.geometry;waterSlices=skiffSlices(waterHull);}
     skiff.group.updateWorldMatrix(true,false);
-    seaMat.uniforms.uSkiffOn.value=1;
+    seaMat.uniforms.uSkiffOn.value=canotModel?1:0;
     seaMat.uniforms.uSkiffCenter.value.set(skiff.group.position.x,skiff.group.position.z);
     seaMat.uniforms.uSkiffLocal.value.copy(skiff.group.matrixWorld).invert();
     skiffWaterSpans(waterSlices,skiff.group.matrixWorld,seaMat.uniforms.uSkiffSpans.value);
@@ -2326,8 +2325,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const gestureName=sailing&&boatPose(s).speed!==0?'row':action?.kind??'none';
     if(canvas.dataset.gesture!==gestureName)canvas.dataset.gesture=gestureName;
     const unlocked=navigationUnlocked(s);
-    skiff.group.visible=unlocked;
-    seaMat.uniforms.uSkiffOn.value=unlocked?1:0;
+    skiff.group.visible=unlocked&&!!canotModel;
+    seaMat.uniforms.uSkiffOn.value=unlocked&&canotModel?1:0;
     if(unlocked){
       if(!canotAttempted)preloadCanot();
       showShoal(s,elapsed);const v=boatPose(s);
