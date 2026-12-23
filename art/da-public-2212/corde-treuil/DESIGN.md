@@ -1,0 +1,3 @@
+# Corde du treuil — planche préalable
+
+La corde est un objet visible en tension entre deux ancrages du treuil, et non un indicateur graphique. L'ancien BoxGeometry `.035,.035,1` définit le gabarit. Choix : segment Blender orig. octogonal à UV, atlas de fibres torsadées, axes Z et pivot neutre, vrai maillage statique. Le moteur conserve sa matrice d'étirement et les deux ancrages, sans collision ni mécanique modifiée. Pas de nouveau réseau critique : le maillage exact et l'atlas devront rester accessibles dès le premier rendu, ou un garde valide ; aucune tige procédurale en secours. La planche SVG originale est scellée avant le modèle.

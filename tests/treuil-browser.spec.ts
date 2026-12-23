@@ -33,6 +33,7 @@ test('PC : vrai treuil, retour à la même traction après rechargement et une s
   await expect(page.locator('.world-marker')).not.toHaveText('Caisse');
   await expect(view).toHaveAttribute('data-treuil-caisse','en-route');
   await expect(view).toHaveAttribute('data-treuil-corde','visible');
+  await expect(view).toHaveAttribute('data-treuil-corde-modele','blender');
   await page.locator('#pause').click();
   const paused=await read(page);
   expect(paused.cargo).toBe('enRoute');
@@ -136,4 +137,31 @@ test('double transport treuil : vrai Rivage synchrone, choix et traction au carn
  const arrived=await stationWinchArrival(page,launched);expect(arrived.delivered.cargo).toBe('livre');
  await page.keyboard.press('e');expect((await read(page)).bag).toEqual({bois:5,pierre:3,fibre:2,baies:0});
  await page.keyboard.press('e');expect((await read(page)).bag).toEqual({bois:5,pierre:3,fibre:2,baies:0});
+});
+
+
+test('la corde Blender reste au vrai treuil lorsque les deux transports sont indisponibles',async({browser},info)=>{
+ const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ try{
+  const p=await c.newPage(),error:string[]=[];p.on('pageerror',e=>error.push(e.message));
+  await p.route('**/rivage-*.glb',r=>r.abort());await p.route(asset,r=>r.abort());
+  await prepared(p,654);await expect(p.locator('#continue')).toBeEnabled();await p.locator('#continue').tap();
+  const view=p.locator('canvas');
+  await expect(view).toHaveAttribute('data-quai-rivage','blender',{timeout:14000});
+  await expect(view).toHaveAttribute('data-treuil-rivage','rivage');
+  await expect(view).toHaveAttribute('data-treuil-transport','indisponible');
+  await expect(view).toHaveAttribute('data-treuil-corde-modele','blender');
+  await p.locator('#gather').tap();await p.locator('[data-choice="treuil"]').tap();
+  const launched=await read(p);expect(launched.cargo).toBe('enRoute');
+  await expect(view).toHaveAttribute('data-treuil-corde','visible');
+  await expect(view).toHaveAttribute('data-treuil-corde-modele','blender');
+  await p.locator('#pause').tap();const paused=await read(p);
+  expect(paused.bag).toEqual(launched.bag);expect(paused.cargo).toBe('enRoute');
+  await p.screenshot({path:info.outputPath('corde-blender-transport-refuse.png')});
+  await p.unroute(asset);await p.locator('#retry-models').tap();
+  await expect(view).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
+  expect(serialize(await read(p))).toBe(serialize(paused));
+  await expect(view).toHaveAttribute('data-treuil-corde-modele','blender');
+  expect(error).toEqual([]);
+ }finally{await c.close();}
 });
