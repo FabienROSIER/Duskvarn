@@ -24,7 +24,8 @@ async function ouvre(browser:Browser,raw:string,blockRivage=false,viewport={widt
   };
   const bytes=()=>p.evaluate(k=>localStorage.getItem(k)!,key);
   const run=(ms:number)=>p.clock.runFor(ms);
-  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(580);
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(16);
+  await expect(p.locator('#scene')).toHaveAttribute('data-canot','blender');await run(580);
   return {c,p,cdp,tap,bytes,run,errors};
 }
 async function lisible(p:Page){
