@@ -1,0 +1,45 @@
+✖ chantier explicit native v11 capability, 5-token Moulin and old readers preserve (1764.487457ms)
+✖ chantier dedicated sealed CAS, source original/no old format, no downgrade (155.135452ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2287.04247
+
+✖ failing tests:
+
+test at tests/expedition-massif-chantier.test.ts:85:1
+✖ chantier explicit native v11 capability, 5-token Moulin and old readers preserve (1764.487457ms)
+  AssertionError [ERR_ASSERTION]: explicit new chantier copy required
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/expedition-massif-chantier.test.ts:86:164)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-massif-chantier.test.ts:91:1
+✖ chantier dedicated sealed CAS, source original/no old format, no downgrade (155.135452ms)
+  AssertionError [ERR_ASSERTION]: dedicated chantier repository required
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/expedition-massif-chantier.test.ts:92:113)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

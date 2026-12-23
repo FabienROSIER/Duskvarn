@@ -181,8 +181,8 @@ const result=<T>(q:IDBRequest<T>)=>new Promise<T>((resolve,reject)=>{
  q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error??Error('Opération de stockage refusée.'));
 });
 export const createDentLabIndexedDriver=(factory?:IDBFactory)=>createLabIndexedDriver(DENT_LAB_DB,factory);
-export function createLabIndexedDriver(database:typeof DENT_LAB_DB|'duskvarn-lab-native-massif-v11'|'duskvarn-lab-native-massif-camp-v11',factory?:IDBFactory):ExpeditionAtomicDriver{
- if(database!==DENT_LAB_DB&&database!=='duskvarn-lab-native-massif-v11'&&database!=='duskvarn-lab-native-massif-camp-v11')throw Error('Base LAB inconnue.');
+export function createLabIndexedDriver(database:typeof DENT_LAB_DB|'duskvarn-lab-native-massif-v11'|'duskvarn-lab-native-massif-camp-v11'|'duskvarn-lab-native-massif-chantier-v11',factory?:IDBFactory):ExpeditionAtomicDriver{
+ if(database!==DENT_LAB_DB&&database!=='duskvarn-lab-native-massif-v11'&&database!=='duskvarn-lab-native-massif-camp-v11'&&database!=='duskvarn-lab-native-massif-chantier-v11')throw Error('Base LAB inconnue.');
  let connection:Promise<IDBDatabase>|undefined;
  function open(){
   if(connection)return connection;

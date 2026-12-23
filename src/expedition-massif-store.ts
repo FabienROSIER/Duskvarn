@@ -1,5 +1,5 @@
 /** Explicit LAB-only isolated Massif pair: never writes the Dent source DB. */
-import {readNativeMassifSave,readNativeMassifCampSave,deriveMassifCopy,deriveMassifCampCopy,saveExpedition} from './expedition-save.ts';
+import {readNativeMassifSave,readNativeMassifCampSave,deriveMassifCopy,deriveMassifCampCopy,readNativeMassifChantierSave,deriveMassifChantierCopy,saveExpedition} from './expedition-save.ts';
 import {readDentLabCopies,readLabPair,makeLabPairRepository,createLabIndexedDriver,validPairId,samePairRecord,
  type PairPolicy,type ExpeditionAtomicDriver,type ExpeditionRecord} from './expedition-dent-store.ts';
 export const MASSIF_LAB_DB='duskvarn-lab-native-massif-v11';
@@ -20,6 +20,15 @@ const campPolicy:PairPolicy={
   (!old.massifCamp.roof||JSON.stringify(old.massifCamp.roof)===JSON.stringify(next.massifCamp.roof))&&
   (!old.massifCamp.fire||JSON.stringify(old.massifCamp.fire)===JSON.stringify(next.massifCamp.fire))&&policy.forward(old,next);}
 };
+const chantierPolicy:PairPolicy={
+ ...campPolicy,domain:'duskvarn-massif-chantier-v11-pair-v1',format:'duskvarn-massif-chantier-pair.v1',
+ stable(raw){const r=readNativeMassifChantierSave(raw);if(r.kind!=='composite'||!r.session.massifChantier)throw Error('Carnet Chantier v11 requis.');return r.session;},
+ forward(old,next){return !!old.massifChantier&&!!next.massifChantier&&campPolicy.forward(old,next);}
+};
+export const MASSIF_CHANTIER_LAB_DB='duskvarn-lab-native-massif-chantier-v11';
+export const readMassifChantierLabCopies=(row:ExpeditionRecord)=>readLabPair(row,chantierPolicy);
+export const createMassifChantierLabIndexedDriver=(factory?:IDBFactory)=>createLabIndexedDriver(MASSIF_CHANTIER_LAB_DB,factory);
+export const makeMassifChantierLabRepository=(driver:ExpeditionAtomicDriver)=>makeRepository(driver,chantierPolicy,deriveMassifChantierCopy);
 export const MASSIF_CAMP_LAB_DB='duskvarn-lab-native-massif-camp-v11';
 export const readMassifCampLabCopies=(row:ExpeditionRecord)=>readLabPair(row,campPolicy);
 export const createMassifCampLabIndexedDriver=(factory?:IDBFactory)=>createLabIndexedDriver(MASSIF_CAMP_LAB_DB,factory);

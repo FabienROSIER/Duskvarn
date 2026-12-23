@@ -6,6 +6,7 @@ import {DENT_NATIVE_TOKEN,interactNativeDent,attachNativeDentTrip,encodeNativeDe
 import {MASSIF_NATIVE_TOKEN,interactNativeMassif,attachNativeMassifTrip,encodeNativeMassifTrip} from './expedition-massif.ts';
 import {MASSIF_CAMP_TOKEN,encodeNativeMassifCamp,attachNativeMassifCamp} from './expedition-massif-camp.ts';
 import {initialMassifProfile} from './massif-terrain.ts';
+export const MASSIF_CHANTIER_TOKEN='massif-chantier.v1';
 const TOKEN='moulin-relais.v1',MAX=400_000,LEGACY_MAX=170_000;
 const utf8=new TextEncoder();
 const bounded=(raw:unknown,max:number):raw is string=>typeof raw==='string'&&raw.length<=max&&utf8.encode(raw).length<=max;
@@ -24,11 +25,11 @@ function legacy(raw:string){
  const s=expeditionSession(core);originals.set(s,{raw,canonical:saveClochesSession(core)});return {s,version:j.version};
 }
 function pack(prior:string,s:ExpeditionSession){
- const dent=s.dent?{schema:1,data:{seen:s.dent.seen,trip:encodeNativeDentTrip(s)??null}}:undefined,massif=s.massif?{schema:1,data:{profile:s.massif.profile,seen:s.massif.seen,trip:encodeNativeMassifTrip(s)??null}}:undefined,massifCamp=s.massifCamp?{schema:1,data:encodeNativeMassifCamp(s.massifCamp)}:undefined,moulin=s.activated?{schema:1,data:s.moulin??null}:undefined;
- return JSON.stringify({version:11,requires:[...(dent?[DENT_NATIVE_TOKEN]:[]),...(massif?[MASSIF_NATIVE_TOKEN]:[]),...(massifCamp?[MASSIF_CAMP_TOKEN]:[]),...(moulin?[TOKEN]:[])],prior,modules:{...(dent?{dent}:{}),...(massif?{massif}:{}),...(massifCamp?{massifCamp}:{}),...(moulin?{moulin}:{})}});
+ const dent=s.dent?{schema:1,data:{seen:s.dent.seen,trip:encodeNativeDentTrip(s)??null}}:undefined,massif=s.massif?{schema:1,data:{profile:s.massif.profile,seen:s.massif.seen,trip:encodeNativeMassifTrip(s)??null}}:undefined,massifCamp=s.massifCamp?{schema:1,data:encodeNativeMassifCamp(s.massifCamp)}:undefined,massifChantier=s.massifChantier?{schema:1,data:s.massifChantier}:undefined,moulin=s.activated?{schema:1,data:s.moulin??null}:undefined;
+ return JSON.stringify({version:11,requires:[...(dent?[DENT_NATIVE_TOKEN]:[]),...(massif?[MASSIF_NATIVE_TOKEN]:[]),...(massifCamp?[MASSIF_CAMP_TOKEN]:[]),...(massifChantier?[MASSIF_CHANTIER_TOKEN]:[]),...(moulin?[TOKEN]:[])],prior,modules:{...(dent?{dent}:{}),...(massif?{massif}:{}),...(massifCamp?{massifCamp}:{}),...(massifChantier?{massifChantier}:{}),...(moulin?{moulin}:{})}});
 }
 export type ExpeditionRead={kind:'invalid'|'future'}|{kind:'legacy'|'composite';session:ExpeditionSession};
-function inspect(raw:string,allowDent:boolean,allowMassif=false,allowCamp=false):ExpeditionRead{
+function inspect(raw:string,allowDent:boolean,allowMassif=false,allowCamp=false,allowChantier=false):ExpeditionRead{
  if(!bounded(raw,MAX))return {kind:'invalid'};
  try{
   const j=JSON.parse(raw);
@@ -36,11 +37,11 @@ function inspect(raw:string,allowDent:boolean,allowMassif=false,allowCamp=false)
   if(j.version<=9){const l=legacy(raw);return l?{kind:'legacy',session:l.s}:{kind:futureClochesSession(raw)?'future':'invalid'};}
   // V10 and all private labs remain incompatible. A separately proven explicit bridge may be added later.
   if(j.version!==11)return {kind:'future'};
-  if(!exact(j,['version','requires','prior','modules'])||!Array.isArray(j.requires)||!j.requires.length||j.requires.length>4||!j.requires.every(token)||new Set(j.requires).size!==j.requires.length)return {kind:'invalid'};
-  if(j.requires.some(t=>t!==TOKEN&&(!allowDent||t!==DENT_NATIVE_TOKEN)&&(!allowMassif||t!==MASSIF_NATIVE_TOKEN)&&(!allowCamp||t!==MASSIF_CAMP_TOKEN)))return {kind:'future'};
-  const hasDent=j.requires.includes(DENT_NATIVE_TOKEN),hasMassif=j.requires.includes(MASSIF_NATIVE_TOKEN),hasMoulin=j.requires.includes(TOKEN),hasCamp=j.requires.includes(MASSIF_CAMP_TOKEN);
-  if(hasCamp&&!hasMassif||hasMassif&&!hasDent)return {kind:'invalid'};
-  const names=[...(hasDent?['dent']:[]),...(hasMassif?['massif']:[]),...(hasCamp?['massifCamp']:[]),...(hasMoulin?['moulin']:[])];
+  if(!exact(j,['version','requires','prior','modules'])||!Array.isArray(j.requires)||!j.requires.length||j.requires.length>5||!j.requires.every(token)||new Set(j.requires).size!==j.requires.length)return {kind:'invalid'};
+  if(j.requires.some(t=>t!==TOKEN&&(!allowDent||t!==DENT_NATIVE_TOKEN)&&(!allowMassif||t!==MASSIF_NATIVE_TOKEN)&&(!allowCamp||t!==MASSIF_CAMP_TOKEN)&&(!allowChantier||t!==MASSIF_CHANTIER_TOKEN)))return {kind:'future'};
+  const hasDent=j.requires.includes(DENT_NATIVE_TOKEN),hasMassif=j.requires.includes(MASSIF_NATIVE_TOKEN),hasMoulin=j.requires.includes(TOKEN),hasCamp=j.requires.includes(MASSIF_CAMP_TOKEN),hasChantier=j.requires.includes(MASSIF_CHANTIER_TOKEN);
+  if(hasChantier&&!hasCamp||hasCamp&&!hasMassif||hasMassif&&!hasDent)return {kind:'invalid'};
+  const names=[...(hasDent?['dent']:[]),...(hasMassif?['massif']:[]),...(hasCamp?['massifCamp']:[]),...(hasChantier?['massifChantier']:[]),...(hasMoulin?['moulin']:[])];
   if(!exact(j.modules,names)||!bounded(j.prior,LEGACY_MAX))return {kind:'invalid'};
   const l=legacy(j.prior);
   if(!l||l.version<2||compact(j.prior)!==saveClochesSession(l.s.cloches))return {kind:'invalid'};
@@ -57,6 +58,7 @@ function inspect(raw:string,allowDent:boolean,allowMassif=false,allowCamp=false)
    if(!exact(m,['schema','data'])||m.schema!==1||!exact(m.data,['profile','seen','trip'])||m.data.profile!==profile||typeof m.data.seen!=='boolean')return {kind:'invalid'};
    l.s.massif={profile,seen:m.data.seen};
    if(hasCamp){const c=j.modules.massifCamp;if(!exact(c,['schema','data'])||c.schema!==1||!attachNativeMassifCamp(l.s,c.data))return {kind:'invalid'};}
+   if(hasChantier){const c=j.modules.massifChantier;if(!exact(c,['schema','data'])||c.schema!==1||!exact(c.data,['phase'])||(c.data.phase!=='ruine'&&c.data.phase!=='restaure')||c.data.phase==='restaure'&&!l.s.massif.seen)return {kind:'invalid'};l.s.massifChantier={phase:c.data.phase};}
    if(m.data.trip!==null&&!attachNativeMassifTrip(l.s,m.data.trip))return {kind:'invalid'};
   }
   if(hasMoulin){
@@ -75,15 +77,17 @@ export const readNativeDentSave=(raw:string)=>inspect(raw,true);
 /** Only the isolated Massif route reader may open this capability. */
 export const readNativeMassifSave=(raw:string)=>inspect(raw,true,true);
 export const readNativeMassifCampSave=(raw:string)=>inspect(raw,true,true,true);
+export const readNativeMassifChantierSave=(raw:string)=>inspect(raw,true,true,true,true);
 export function saveExpedition(s:ExpeditionSession):string{
  const canonical=saveClochesSession(s.cloches),o=originals.get(s),prior=o?.canonical===canonical?o.raw:canonical;
  if(s.moulin&&!s.activated)throw Error('Moulin non activé.');
+ if(s.massifChantier&&!s.massifCamp)throw Error('Ancre Combe requise.');
  if(s.massifCamp&&!s.massif)throw Error('Ancre Massif requise.');
  if(s.massif&&!s.dent?.seen)throw Error('Ancre Dent requise.');
  if(!s.activated&&!s.dent)return prior;
  if(s.moulin&&!validMoulinMachine(s.cloches.world,s.moulin))throw Error('Moulin incohérent.');
  const raw=pack(prior,s);
- if((s.massifCamp?readNativeMassifCampSave(raw):s.massif?readNativeMassifSave(raw):readNativeDentSave(raw)).kind!=='composite')throw Error('Carnet composite incohérent.');
+ if((s.massifChantier?readNativeMassifChantierSave(raw):s.massifCamp?readNativeMassifCampSave(raw):s.massif?readNativeMassifSave(raw):readNativeDentSave(raw)).kind!=='composite')throw Error('Carnet composite incohérent.');
  return raw;
 }
 /** Prepare a separate copy; the given source string remains byte-for-byte unchanged.
@@ -125,4 +129,11 @@ export function deriveMassifCampCopy(raw:string,explicit:boolean):{ok:false}|{ok
  if(explicit!==true)return {ok:false};
  const route=deriveMassifCopy(raw,true);if(!route.ok)return {ok:false};
  try{route.session.massifCamp={};const r=readNativeMassifCampSave(saveExpedition(route.session));return r.kind==='composite'&&r.session.massifCamp?{ok:true,session:r.session}:{ok:false};}catch{return {ok:false};}
+}
+
+/** Separate experimental copy; old Camp pairs are never upgraded and no application mounts this yet. */
+export function deriveMassifChantierCopy(raw:string,explicit:boolean):{ok:false}|{ok:true;session:ExpeditionSession}{
+ if(explicit!==true)return {ok:false};
+ const camp=deriveMassifCampCopy(raw,true);if(!camp.ok)return {ok:false};
+ try{camp.session.massifChantier={phase:'ruine'};const r=readNativeMassifChantierSave(saveExpedition(camp.session));return r.kind==='composite'&&r.session.massifChantier?{ok:true,session:r.session}:{ok:false};}catch{return {ok:false};}
 }

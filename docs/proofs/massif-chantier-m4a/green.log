@@ -1,0 +1,11 @@
+✔ chantier explicit native v11 capability, 5-token Moulin and old readers preserve (1451.885502ms)
+✔ chantier dedicated sealed CAS, source original/no old format, no downgrade (345.421734ms)
+✔ chantier IDB opens only the separately named database and does not fall back (1.194682ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2116.140776

@@ -9,7 +9,7 @@ import type {Helm} from './navigation.ts';
 
 // One reference to the canonical native world. An optional machine owns only
 // equipment/job state; it has no second inventory or clock.
-export type ExpeditionSession=MoulinSession&{dent?:DentModule;massif?:MassifModule;massifCamp?:MassifCampModule};
+export type ExpeditionSession=MoulinSession&{dent?:DentModule;massif?:MassifModule;massifCamp?:MassifCampModule;massifChantier?:{phase:'ruine'|'restaure'}};
 export const expeditionSession=(core:ClochesSession):ExpeditionSession=>moulinSession(core);
 
 export function stepExpeditionSession(s:ExpeditionSession,dt:number,helm:Helm,dir:P={x:0,z:0},sprint=false){
