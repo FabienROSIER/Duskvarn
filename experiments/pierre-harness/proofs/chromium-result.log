@@ -1,0 +1,12 @@
+[WebServer] (node:21) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:56) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 experiments/pierre-harness/pierre.spec.ts:6:86 › Vrai témoin pierre 42 320×480 (19.1s)
+  ✓  2 experiments/pierre-harness/pierre.spec.ts:6:86 › Vrai témoin pierre 317 844×390 (35.0s)
+  ✓  3 experiments/pierre-harness/pierre.spec.ts:29:1 › Panne locale GLB réelle : extraction impossible jusqu’au vrai retry (5.3s)
+
+  3 passed (1.0m)

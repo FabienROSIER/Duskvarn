@@ -1,0 +1,3 @@
+import {defineConfig} from '@playwright/test';import {fileURLToPath} from 'node:url';
+const port=process.env.PIERRE_PORT??'49367',origin='http://127.0.0.1:'+port;
+export default defineConfig({testDir:'.',testMatch:'*.spec.ts',workers:1,retries:0,reporter:'list',timeout:90_000,expect:{timeout:18_000},outputDir:process.env.PIERRE_OUTPUT_DIR??'/tmp/pierre-harness-e2e',use:{baseURL:origin,trace:'off',launchOptions:{executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']}},webServer:{cwd:fileURLToPath(new URL('../..',import.meta.url)),command:'node_modules/.bin/vite --host 127.0.0.1 --port '+port+' --strictPort',url:origin+'/experiments/pierre-harness/index.html',reuseExistingServer:false,timeout:20_000}});

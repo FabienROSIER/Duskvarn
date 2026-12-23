@@ -1,0 +1,32 @@
+[
+  {
+    "x": 0,
+    "z": 0,
+    "handMin": 53,
+    "otherMax": 7,
+    "capeMax": 0,
+    "sledMax": 0,
+    "frames": 1074,
+    "clearFrames": 765
+  },
+  {
+    "x": 0.06,
+    "z": 0,
+    "handMin": 19,
+    "otherMax": 0,
+    "capeMax": 0,
+    "sledMax": 0,
+    "frames": 1074,
+    "clearFrames": 1074
+  },
+  {
+    "x": 0.08,
+    "z": 0,
+    "handMin": 12,
+    "otherMax": 0,
+    "capeMax": 0,
+    "sledMax": 0,
+    "frames": 1074,
+    "clearFrames": 1074
+  }
+]
