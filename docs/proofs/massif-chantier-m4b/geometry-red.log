@@ -1,0 +1,70 @@
+✖ native inherited chantier support, no false floor, no Combe overlap 42 (4.227752ms)
+✖ native inherited chantier support, no false floor, no Combe overlap 317 (1.188613ms)
+✖ native inherited chantier support, no false floor, no Combe overlap 233 (0.684197ms)
+✖ native inherited chantier support, no false floor, no Combe overlap 77 (0.36651ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 429.2105
+
+✖ failing tests:
+
+test at tests/expedition-massif-chantier-geometry.test.ts:5:35
+✖ native inherited chantier support, no false floor, no Combe overlap 42 (4.227752ms)
+  AssertionError [ERR_ASSERTION]: native chantier geometry required
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/expedition-massif-chantier-geometry.test.ts:6:29)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-massif-chantier-geometry.test.ts:5:35
+✖ native inherited chantier support, no false floor, no Combe overlap 317 (1.188613ms)
+  AssertionError [ERR_ASSERTION]: native chantier geometry required
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/expedition-massif-chantier-geometry.test.ts:6:29)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-massif-chantier-geometry.test.ts:5:35
+✖ native inherited chantier support, no false floor, no Combe overlap 233 (0.684197ms)
+  AssertionError [ERR_ASSERTION]: native chantier geometry required
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/expedition-massif-chantier-geometry.test.ts:6:29)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-massif-chantier-geometry.test.ts:5:35
+✖ native inherited chantier support, no false floor, no Combe overlap 77 (0.36651ms)
+  AssertionError [ERR_ASSERTION]: native chantier geometry required
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/expedition-massif-chantier-geometry.test.ts:6:29)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

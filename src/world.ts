@@ -1943,16 +1943,16 @@ export const recipes:Recipe[]=[
 export function workshopNear(s:State){
   return s.buildings.some(b=>b.kind==='etabli'&&dist(b,s.player)<=3.5);
 }
-export function recipeState(s:State,r:Recipe){
+function recipeStateWithBench(s:State,r:Recipe,localBench:boolean){
   const a=stock(s),items={...s.bag,corde:a.corde,planche:a.planche};
   const parts=(Object.keys(r.cost) as Material[]).filter(k=>r.cost[k]).map(k=>({key:k,have:items[k],need:r.cost[k]!}));
   const id=r.id;
   const upgrade=workshopUpgrades.find(key=>key===id);
-  const why=atSea(s)?'Accoste d’abord':
+  const why=!localBench&&atSea(s)?'Accoste d’abord':
     (id==='axe'?s.axe:id==='pic'||id==='cape'||id==='lame'?a[id]:upgrade?a[upgrade]:false)?'Équipé':
     (id==='corde'||id==='planche')&&a[id]>=99?'Stock plein':
     (id==='planche'||id==='lame')&&!s.axe?'Hache requise':
-    r.bench&&!workshopNear(s)?'Établi à proximité requis':
+    r.bench&&!localBench&&!workshopNear(s)?'Établi à proximité requis':
     upgrade&&upgrade!=='bench2'&&!a.bench2?'Établi II requis':
     id==='axe2'&&(!s.axe||!a.lame)?'Hache et tranchant renforcé requis':
     id==='pick2'&&!a.pic?'Pic de carrier requis':
@@ -1963,10 +1963,11 @@ export function recipeState(s:State,r:Recipe){
     parts.some(p=>p.have<p.need)?'Matériaux manquants':'';
   return {why,parts};
 }
-export function assemble(s:State,id:string):Result{
+export function recipeState(s:State,r:Recipe){return recipeStateWithBench(s,r,false);}
+function assembleWithBench(s:State,id:string,localBench:boolean):Result{
   const r=recipes.find(item=>item.id===id);
   if(!r)return refused('Recette inconnue');
-  const {why,parts}=recipeState(s,r);
+  const {why,parts}=recipeStateWithBench(s,r,localBench);
   if(why)return refused(why);
   if(id==='axe')return craft(s);
   if(id==='meal')return eat(s);
@@ -1986,6 +1987,15 @@ export function assemble(s:State,id:string):Result{
     s.atelier=a;
   }
   return accepted(r.name+' · '+r.effect);
+}
+
+export function assemble(s:State,id:string):Result{return assembleWithBench(s,id,false);}
+/** LAB-only physical support adapter. Caller must prove actual local bench access;
+ * no invented building, player relocation, alternate inventory or normal branch change.
+ * Inherited workbench I offers the three established equipment recipes only. */
+export function assembleAtVerifiedLocalBench(s:State,id:string):Result{
+ if(!['pic','cape','lame'].includes(id))return refused('Recette non proposée à cet établi I.');
+ return assembleWithBench(s,id,true);
 }
 
 // Endpoints follow the local X axis of the rendered wall.

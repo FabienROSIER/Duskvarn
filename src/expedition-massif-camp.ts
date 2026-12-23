@@ -2,6 +2,7 @@
 import type {ExpeditionSession} from './expedition-session.ts';
 import {massifIsland,type MassifSite} from './massif-terrain.ts';
 import {costs,dist,isWet,regrowDelay,solidRadius,gatherResourceNode,type Node} from './world.ts';
+import {ancienChantierGeometry,ancienChantierSite,chantierOverlaps} from './ancien-chantier-geometry.ts';
 import {PLAYER_CLEARANCE} from './solides.ts';
 import type {NavPoint} from './navigation.ts';
 export const MASSIF_CAMP_TOKEN='massif-camp-combe.v1';
@@ -61,7 +62,18 @@ function derive(s:ExpeditionSession,f:MassifSite){
  const walkable=(a:NavPoint,b:NavPoint)=>c.walkable(a,b)&&standable(b);
  const site={...c,standable,walkable};const b=geo.fire,fireCovered=!!b&&Array.from({length:16},(_,i)=>({x:b.x+b.radius*Math.cos(i*Math.PI/8),z:b.z+b.radius*Math.sin(i*Math.PI/8)})).every(p=>covered(f,geo.roof,p,.3));const next={base:c,roof:m.roof,fire:m.fire,geo,site,fireCovered};campSites.set(m,next);return next;
 }
-export function nativeCampSite(s:ExpeditionSession,f=base(s)){if(!s.massifCamp?.nodes)return f;const b=base(s);return derive(s,b)?.site??combeSite(s,b);}
+export function nativeChantierGeometry(s:ExpeditionSession){return s.massifChantier&&s.massif?ancienChantierGeometry(base(s)):null;}
+export function nativeChantierConflict(s:ExpeditionSession,p:NavPoint,a:number,hx:number,hz:number){return chantierOverlaps(nativeChantierGeometry(s),p,a,hx,hz);}
+export function validateNativeChantier(s:ExpeditionSession){
+ if(!s.massifChantier)return true;
+ const g=nativeChantierGeometry(s);if(!s.massifCamp||!g)return false;
+ const m=s.massifCamp;
+ return !(m.roof&&chantierOverlaps(g,m.roof,m.roof.a,1.85,1.34)||m.fire&&chantierOverlaps(g,m.fire,0,.48,.48)||[...combeGeometry(base(s)).resources,...combeGeometry(base(s)).decorative].some(n=>chantierOverlaps(g,n,0,1.3,1.3)));
+}
+export function nativeCampSite(s:ExpeditionSession,f=base(s)){
+ const b=s.massifCamp?.nodes?base(s):f,local=s.massifCamp?.nodes?(derive(s,b)?.site??combeSite(s,b)):f;
+ const g=nativeChantierGeometry(s);return g&&s.massifChantier?ancienChantierSite(local,g,s.massifChantier.phase):local;
+}
 export function nativeCampGeometry(s:ExpeditionSession){return s.massifCamp?.nodes?derive(s,base(s))?.geo??null:null;}
 export function nativeCampFireCovered(s:ExpeditionSession){return !!(s.massifCamp?.nodes&&derive(s,base(s))?.fireCovered);}
 export function nativeCampFireBurns(s:ExpeditionSession){return !!nativeCampGeometry(s)?.fire&&(!isWet(s.cloches.world.t)||nativeCampFireCovered(s));}
@@ -89,6 +101,7 @@ export function previewNativeMassifCamp(s:ExpeditionSession,kind:CampKind,p:NavP
  const walker=foot(s),m=s.massifCamp;if(!walker||!m?.nodes)return no('foot','Accoste et active la Combe.');
  if(!finite(p)||!Number.isFinite(a)||!['toit','feu'].includes(kind))return no('invalid','Pose invalide.');
  if(dist(p,walker)>6)return no('reach','Approche le chantier.');
+ if(nativeChantierConflict(s,p,kind==='toit'?a:0,kind==='toit'?1.85:.48,kind==='toit'?1.34:.48))return no('obstacle','Préserve les appuis du chantier ancien.');
  if(kind==='toit'?!!m.roof:!!m.fire)return no('exists','Déjà monté.');
  const f=combeSite(s,base(s)),angle=Math.atan2(Math.sin(a),Math.cos(a)),q={x:p.x,z:p.z},r=kind==='toit'?roofGeometry(f,{...q,a:angle}):fireGeometry(f,q);if(!r.ok)return r;
  const next={...m,...(kind==='toit'?{roof:{...q,a:angle}}:{fire:q})},g=campGeometry(f,next);

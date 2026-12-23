@@ -1,0 +1,17 @@
+✔ native inherited chantier support, no false floor, no Combe overlap 42 (67.199792ms)
+✔ native inherited chantier support, no false floor, no Combe overlap 317 (39.089105ms)
+✔ native inherited chantier support, no false floor, no Combe overlap 233 (16.160842ms)
+✔ native inherited chantier support, no false floor, no Combe overlap 77 (14.390396ms)
+✔ chantier explicit native v11 capability, 5-token Moulin and old readers preserve (3694.480473ms)
+✔ chantier dedicated sealed CAS, source original/no old format, no downgrade (542.372385ms)
+✔ chantier IDB opens only the separately named database and does not fall back (1.198528ms)
+✔ native route sees inherited effective floor without Combe activation and preserves base terrain (1712.48613ms)
+✔ native paid chantier repair, real ramp walk, saved appui, refund once and no roof overlap (3788.174781ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10912.695352

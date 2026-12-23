@@ -1,0 +1,34 @@
+✔ chantier explicit native v11 capability, 5-token Moulin and old readers preserve (1313.693499ms)
+✔ chantier dedicated sealed CAS, source original/no old format, no downgrade (297.554488ms)
+✔ chantier IDB opens only the separately named database and does not fall back (0.929154ms)
+✖ native route sees inherited effective floor without Combe activation and preserves base terrain (1253.130442ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3148.079637
+
+✖ failing tests:
+
+test at tests/expedition-massif-chantier.test.ts:107:1
+✖ native route sees inherited effective floor without Combe activation and preserves base terrain (1253.130442ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 30.149432194664826
+  - 30.893443270398546
+       ^
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/expedition-massif-chantier.test.ts:109:160)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 30.149432194664826,
+    expected: 30.893443270398546,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -4,7 +4,7 @@ import {expeditionSession,type ExpeditionSession} from './expedition-session.ts'
 import {installMoulin,validMoulinMachine} from './moulin.ts';
 import {DENT_NATIVE_TOKEN,interactNativeDent,attachNativeDentTrip,encodeNativeDentTrip} from './expedition-dent.ts';
 import {MASSIF_NATIVE_TOKEN,interactNativeMassif,attachNativeMassifTrip,encodeNativeMassifTrip} from './expedition-massif.ts';
-import {MASSIF_CAMP_TOKEN,encodeNativeMassifCamp,attachNativeMassifCamp} from './expedition-massif-camp.ts';
+import {MASSIF_CAMP_TOKEN,encodeNativeMassifCamp,attachNativeMassifCamp,validateNativeChantier} from './expedition-massif-camp.ts';
 import {initialMassifProfile} from './massif-terrain.ts';
 export const MASSIF_CHANTIER_TOKEN='massif-chantier.v1';
 const TOKEN='moulin-relais.v1',MAX=400_000,LEGACY_MAX=170_000;
@@ -58,7 +58,7 @@ function inspect(raw:string,allowDent:boolean,allowMassif=false,allowCamp=false,
    if(!exact(m,['schema','data'])||m.schema!==1||!exact(m.data,['profile','seen','trip'])||m.data.profile!==profile||typeof m.data.seen!=='boolean')return {kind:'invalid'};
    l.s.massif={profile,seen:m.data.seen};
    if(hasCamp){const c=j.modules.massifCamp;if(!exact(c,['schema','data'])||c.schema!==1||!attachNativeMassifCamp(l.s,c.data))return {kind:'invalid'};}
-   if(hasChantier){const c=j.modules.massifChantier;if(!exact(c,['schema','data'])||c.schema!==1||!exact(c.data,['phase'])||(c.data.phase!=='ruine'&&c.data.phase!=='restaure')||c.data.phase==='restaure'&&!l.s.massif.seen)return {kind:'invalid'};l.s.massifChantier={phase:c.data.phase};}
+   if(hasChantier){const c=j.modules.massifChantier;if(!exact(c,['schema','data'])||c.schema!==1||!exact(c.data,['phase'])||(c.data.phase!=='ruine'&&c.data.phase!=='restaure')||c.data.phase==='restaure'&&!l.s.massif.seen)return {kind:'invalid'};l.s.massifChantier={phase:c.data.phase};if(!validateNativeChantier(l.s))return {kind:'invalid'};}
    if(m.data.trip!==null&&!attachNativeMassifTrip(l.s,m.data.trip))return {kind:'invalid'};
   }
   if(hasMoulin){
