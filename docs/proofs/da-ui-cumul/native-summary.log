@@ -1,0 +1,10 @@
+✔ restaurer valide les données, le temps fermé ne s’écoule pas (44.423736ms)
+✔ un survivant peut atteindre le matin sans tuer le Fend-Sel (11.929216ms)
+ℹ tests 643
+ℹ suites 0
+ℹ pass 643
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14700.413007

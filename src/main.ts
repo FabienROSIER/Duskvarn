@@ -1,3 +1,4 @@
+import {clochesQuayStatusHint} from './quai-cloches-blender.ts';
 import {atelierAssetBarrier} from './ateliers-display.ts';
 import {constructionAssetBarrier} from './construction-display.ts';
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
@@ -382,8 +383,10 @@ $('retry-lisiere').onclick=()=>scene.retryModels();
 $('retry-construction').onclick=()=>scene.retryModels();
 function modelStatus(){
   const excursion=nomsExcursion(session);
-  if(excursion){$('models-status').textContent=excursion.modeles;$('retry-models').hidden=true;return;}
-  const {rivage,hero,axe,bench,casier,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview,voileRefuge,citeOuvrage,lisiere,lisiereVisible,aulnaieOuvrages,gouletGestes,constructionBois,murIITemporaire}=canvas.dataset;
+  const calcaire=canvas.dataset.calcaireModele;
+  const calcaireText=calcaire===undefined?'':(' — Décor 3D local · '+(calcaire==='blender'?'chargé':calcaire==='erreur'?'indisponible (à recharger)':'chargement'));
+  if(excursion){const q=canvas.dataset.quaiCloches??'attente';$('models-status').textContent=excursion.modeles+' — '+(session.seen?'Quai des Cloches':'Quai du mouillage')+' · '+(q==='blender'?'Blender':q==='erreur'?'Indisponible (accostage possible)':'Chargement')+calcaireText;$('retry-models').hidden=q!=='erreur'&&calcaire!=='erreur';return;}
+  const {rivage,hero,axe,bench,casier,potager,scierie,ponton,stationsCable,vestiges,refugeRoche,quaiRivage,ressources,canot,bacCable,foyer,mur,murPreview,treuilRivage,toit,toitPreview,voileRefuge,citeOuvrage,halleCite,lisiere,lisiereVisible,aulnaieOuvrages,gouletGestes,constructionBois,murIITemporaire}=canvas.dataset;
   const hasBench=mode==='etabli'||s.buildings.some(b=>b.kind==='etabli');
   const hasCrate=mode==='casier'||s.buildings.some(b=>b.kind==='casier');
   const hasDeck=mode==='caillebotis'||s.buildings.some(b=>b.kind==='caillebotis');
@@ -401,6 +404,7 @@ function modelStatus(){
   const hasSawmill=s.buildings.some(b=>b.kind==='scierie');
   const hasPier=s.region==='shoal';
   const hasCite=hasPier&&citeOuvrage!==undefined&&citeOuvrage!=='attente';
+  const hasHalle=hasPier&&halleCite!==undefined&&halleCite!=='attente';
   const hasAulnaie=hasPier&&aulnaieOuvrages!==undefined&&aulnaieOuvrages!=='attente';
   const hasGestes=hasPier&&gouletGestes!==undefined&&gouletGestes!=='attente';
   const hasBasket=hasPier&&s.shoalVisited&&!atSea(s);
@@ -409,10 +413,10 @@ function modelStatus(){
   const hasQuay=s.region==='home'&&dist(s.player,s.rack)<38;
   const hasCanot=navigationUnlocked(s);
   const label=(v?:string)=>v==='blender'?'Blender':'secours';
-  const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe?' — Hache · '+label(axe):'')+(hasBench?' — '+benchLabel:'')+(hasDeck?' — Caillebotis · '+atelierLabel(pack):'')+(hasGarden?' — Potager · '+label(potager):'')+(hasSawmill?' — Scierie · '+label(scierie):'')+(hasCrate?' — Casier · '+atelierLabel(casier):'')+(hasPier?' — Ponton du Goulet · '+label(ponton)+' — Stations du câble · '+label(stationsCable):'')+(hasVestiges?' — Vestiges · '+label(vestiges):'')+(hasCite?' — Cité · '+(citeOuvrage==='blender'?'Blender':citeOuvrage==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasAulnaie?' — Aulnaie · '+(aulnaieOuvrages==='blender'?'Blender':aulnaieOuvrages==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasGestes?' — Repères Goulet · '+(gouletGestes==='blender'?'Blender':gouletGestes==='erreur'?'Indisponible (à recharger)':'Chargement'):'');
+  const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe?' — Hache · '+label(axe):'')+(hasBench?' — '+benchLabel:'')+(hasDeck?' — Caillebotis · '+atelierLabel(pack):'')+(hasGarden?' — Potager · '+label(potager):'')+(hasSawmill?' — Scierie · '+label(scierie):'')+(hasCrate?' — Casier · '+atelierLabel(casier):'')+(hasPier?' — Ponton du Goulet · '+label(ponton)+' — Stations du câble · '+label(stationsCable):'')+(hasVestiges?' — Vestiges · '+label(vestiges):'')+(hasCite?' — Cité · '+(citeOuvrage==='blender'?'Blender':citeOuvrage==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasHalle?' — Halle · '+(halleCite==='blender'?'Blender':halleCite==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasAulnaie?' — Aulnaie · '+(aulnaieOuvrages==='blender'?'Blender':aulnaieOuvrages==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasGestes?' — Repères Goulet · '+(gouletGestes==='blender'?'Blender':gouletGestes==='erreur'?'Indisponible (à recharger)':'Chargement'):'');
   const models=text+(hasConstruction?' — Mur II et porte · '+(constructionBois==='blender'?'Blender':constructionBois==='indisponible'?'indisponible (à recharger)':'chargement')+(Number(murIITemporaire)>0?' · Mur II affiché provisoirement en Mur I':''):'')+(hasRefuge?' — Refuge sous roche · '+label(refugeRoche):'')+(hasQuay?' — Quai de départ · '+label(quaiRivage)+' — Treuil · '+label(treuilRivage):'')+' — Ressources · '+label(ressources)+(hasCanot?' — Canot · '+label(canot):'')+(hasBasket?' — Bac du câble · '+label(bacCable):'')+(hasHearth?' — Foyer · '+label(foyer):'')+(hasWall?' — Mur · '+label(mur):'')+(hasRoof?' — Abri construit · '+label(toit):'')+(hasRecovered?' — Voile récupérée · '+label(voileRefuge):'')+(lisiereBlocked()||lisiereVisible==='true'?' — Bête de lisière · '+(lisiere==='blender'?'Blender':lisiere==='indisponible'?'indisponible':'chargement'):'');
-  if($('models-status').textContent!==models)$('models-status').textContent=models;
-  $('retry-models').hidden=!lisiereBlocked()&&!constructionBlocked()&&constructionBois==='blender'&&rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||(hasII?pack:bench)==='blender')&&(!hasDeck||pack==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur')&&(!hasAulnaie||aulnaieOuvrages!=='erreur')&&(!hasGestes||gouletGestes!=='erreur');
+  if($('models-status').textContent!==models+calcaireText)$('models-status').textContent=models+calcaireText;
+  $('retry-models').hidden=!lisiereBlocked()&&!constructionBlocked()&&constructionBois==='blender'&&rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||(hasII?pack:bench)==='blender')&&(!hasDeck||pack==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur')&&(!hasHalle||halleCite!=='erreur')&&(!hasAulnaie||aulnaieOuvrages!=='erreur')&&(!hasGestes||gouletGestes!=='erreur')&&calcaire!=='erreur';
 }
 function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:SoundId='erreur'){
   watching=null;
@@ -645,9 +649,9 @@ let citeFailureNotified=false,aulnaieFailureNotified=false;
 function hud(){
   syncHudInventory();
   const trip=presentationCloches(session);
-  const nearCite=!trip&&!mode&&!surveying&&!blocked()&&surLeChantierCite(s),citeFailed=canvas.dataset.citeOuvrage==='erreur';
+  const nearCite=!trip&&!mode&&!surveying&&!blocked()&&surLeChantierCite(s),citeFailed=canvas.dataset.citeOuvrage==='erreur'||canvas.dataset.halleCite==='erreur';
   if(!citeFailed||s.region!=='shoal')citeFailureNotified=false;
-  if(canvas.dataset.citeOuvrage==='blender'&&!note.hidden&&note.textContent===citeFailureMessage)feedback('Modèles de la Cité rechargés.');
+  if(canvas.dataset.citeOuvrage==='blender'&&canvas.dataset.halleCite==='blender'&&!note.hidden&&note.textContent===citeFailureMessage)feedback('Modèles de la Cité rechargés.');
   // Preserve action hints and any current feedback; offer a local warning once,
   // with the persistent retry state under Pause > Modèles 3D. No save mutation.
   if(nearCite&&citeFailed&&!citeFailureNotified&&(note.hidden||!note.textContent)){citeFailureNotified=true;feedback(citeFailureMessage,false);}
@@ -697,7 +701,9 @@ function hud(){
     actionButton.disabled=trip.atSea&&!trip.action;
     actionButton.classList.toggle('primary',(trip.action||learn||!!work?.ready)&&!blocked());
     const localBar=clochesBarHint(session,matchMedia('(pointer:coarse)').matches,trip);
-    bearing(hint,localBar?.text??(work?work.hint:learn?'Calcaire friable · étudie sa trace':'Au sec à terre · le canot reste au quai'),
+    const fieldText=localBar?.text??(work?work.hint:learn?'Calcaire friable · étudie sa trace':'Au sec à terre · le canot reste au quai');
+    const quaiText=s.player.temp>35&&!work&&!learn?clochesQuayStatusHint(trip,canvas.dataset.quaiCloches):null;
+    bearing(hint,quaiText?(trip.atSea?fieldText:'Canot au mouillage')+' · '+quaiText:fieldText,
       (localBar&&!localBar.bearing)||learn||work?null:screenOctant(trip.target.x-trip.player.x,trip.target.z-trip.player.z,azimuth));
     if(surveying&&s.player.temp>35)hint.hidden=true;
     surveyHud();return;
@@ -1064,6 +1070,15 @@ benchPlan.onclick=()=>{
 };
 type CampAction=Parameters<typeof manage>[2];
 type CampFocus={id:string;action:CampAction};
+function engraving(id:string){return cardIcon('#woodcut-'+id,'0 0 64 64');}
+function planIcon(id:string){return cardIcon('#plan-'+id,'0 0 24 24');}
+function cardIcon(href:string,viewBox:string){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const use=document.createElementNS('http://www.w3.org/2000/svg','use');
+  svg.setAttribute('viewBox',viewBox);
+  svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+  use.setAttribute('href',href);svg.append(use);return svg;
+}
 function drawCamp(list:HTMLElement,focus?:CampFocus){
   let nextFocus:HTMLElement|undefined;
   const nearby=s.buildings.filter(b=>legacyBuildingShore(b)===s.region).sort((a,b)=>dist(a,s.player)-dist(b,s.player));
@@ -1074,7 +1089,8 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const samePost=focus?.id===b.id;
     if(samePost){title.tabIndex=-1;nextFocus=title;}
     const distance=dist(b,s.player),close=distance<=3.5;
-    title.textContent=buildingNames[b.kind]+(b.improved||b.braced?' II':'')+' n° '+b.id.slice(5);
+    title.textContent=buildingNames[b.kind]+(b.improved||b.braced||b.kind==='etabli'&&stock(s).bench2?' II':'')+' n° '+b.id.slice(5);
+    title.prepend(planIcon(b.kind==='mur'&&b.braced?'mur2':b.kind==='etabli'&&stock(s).bench2?'etabli2':b.kind));
     const range=document.createElement('span');
     range.textContent=distance.toFixed(1).replace('.',',')+' m';
     title.append(range);
@@ -1132,7 +1148,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         for(const k of crateResources){
           const label=document.createElement('span');
           const count=b.crate?.[k]??0;
-          label.textContent=count+' '+k;actions.append(label);
+          label.textContent=count+' '+k;label.prepend(engraving(k));actions.append(label);
           for(const direction of ['deposit','withdraw'] as const){
             const btn=document.createElement('button');
             const id=b.id+'-'+k+'-'+direction, other=b.id+'-'+k+'-'+(direction==='deposit'?'withdraw':'deposit');
@@ -1192,15 +1208,6 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
 function drawBook(campFocus?:CampFocus){
   const a=stock(s);
   $('station').textContent=workshopNear(s)?(a.bench2?'Établi II accessible':'Établi accessible'):'Travail à la main';
-  const engraving=(id:string)=>{
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    const use=document.createElementNS(svg.namespaceURI,'use');
-    svg.setAttribute('viewBox','0 0 64 64');
-    svg.setAttribute('aria-hidden','true');
-    use.setAttribute('href','#woodcut-'+(({bench2:'planche',axe2:'axe',pick2:'pic',jacket2:'cape'} as Record<string,string>)[id]??id));
-    svg.append(use);
-    return svg;
-  };
   const supplies=$('supplies');
   supplies.replaceChildren();
   const materials={bois:s.bag.bois,pierre:s.bag.pierre,fibre:s.bag.fibre,baies:s.bag.baies,corde:a.corde,planche:a.planche};

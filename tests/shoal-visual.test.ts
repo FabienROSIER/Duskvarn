@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from 'three';
 import { shoalWorldHeight as shoalHeight, shoalLandmarks, shoalRadius, type ShoalPoint } from '../src/shoal.ts';
-import { makeShoalVisual } from '../src/shoal-visual.ts';
+import { makeShoalVisual as makeNativeShoalVisual } from '../src/shoal-visual.ts';
+import {aiguillesCalcaireName} from '../src/calcaire-visual.ts';
+import {loadCalcaire} from './calcaire-fixture.ts';
+const {model}=await loadCalcaire();
+const makeShoalVisual=(seed:number,detail:'visite'|'silhouette')=>makeNativeShoalVisual(seed,detail,undefined,model.AiguilleCalcaire);
 
 const meshes = (g: T.Group) => g.children.filter(o => o instanceof T.Mesh);
 function counts(g: T.Group) {
@@ -21,7 +25,7 @@ test('la silhouette ne rend que le relief ; la visite ajoute trois lots instanci
   assert.equal(meshes(near).filter(m => m instanceof T.InstancedMesh && m.count > 0).length, 3);
   for (const mesh of [...meshes(far), ...meshes(near)]) {
     assert.ok(!mesh.castShadow && !Array.isArray(mesh.material));
-    assert.ok(!(mesh.material as T.MeshStandardMaterial).map);
+    assert.equal(Boolean((mesh.material as T.MeshStandardMaterial).map),mesh.name===aiguillesCalcaireName,'seul vrai GLB calcaire utilise son atlas');
   }
 });
 

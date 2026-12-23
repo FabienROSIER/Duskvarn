@@ -1,0 +1,32 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 19 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/calcaire-browser.spec.ts:6:216 › Aiguilles Blender 42 320×568 › trois instances natives, reprise et orbite sans perte de carnet (4.8s)
+  ✓   2 tests/calcaire-browser.spec.ts:6:216 › Aiguilles Blender 233 844×390 › trois instances natives, reprise et orbite sans perte de carnet (4.5s)
+  ✓   3 tests/calcaire-browser.spec.ts:7:155 › Cloches : panne réseau calcaire local › délai, Pause et réessai même en excursion, vrai maillage et aucun doublon après réponse tardive (4.9s)
+  ✓   4 tests/calcaire-browser.spec.ts:9:144 › contrôle mobile de la lame › Cloches portrait, lame réelle et gestes natifs avec changement de caméra (3.6s)
+  ✓   5 tests/cape-doublee.spec.ts:6:61 › Cape doublée : chargée (11.3s)
+  ✓   6 tests/cape-doublee.spec.ts:6:61 › Cape doublée : refusée (10.1s)
+  ✓   7 tests/cape-doublee.spec.ts:6:61 › Cape doublée : tardive (27.2s)
+  ✓   8 tests/construction-blender-browser.spec.ts:99:2 › Aucun paiement sans modèle de construction › porte neuve : refus explicite sans débit, vrai fantôme après retry, pose payée une seule fois (6.3s)
+  ✓   9 tests/construction-blender-browser.spec.ts:116:2 › Aucun paiement sans modèle de construction › renfort neuf : Mur I vrai reste utilisable, paiement refusé sans GLB puis réussi au retour (5.3s)
+  ✓  10 tests/halle-blender-browser.spec.ts:6:324 › Halle Blender 42 › vrai état Cité, relief et toits montés sans modifier carnet (2.9s)
+  ✓  11 tests/halle-blender-browser.spec.ts:6:324 › Halle Blender 118 › vrai état Cité, relief et toits montés sans modifier carnet (2.9s)
+  ✓  12 tests/halle-blender-browser.spec.ts:6:324 › Halle Blender 317 › vrai état Cité, relief et toits montés sans modifier carnet (2.5s)
+  ✓  13 tests/halle-blender-browser.spec.ts:12:143 › Halle chargement suspendu › retry distinct avant livraison tardive sans changer vrai caisson ni carnet (3.5s)
+  ✓  14 tests/quai-cloches-visual.spec.ts:9:336 › quai Cloches 320 › vrai GLB, approche native puis accostage, coque et reprise/rembarquement (5.7s)
+  ✓  15 tests/quai-cloches-visual.spec.ts:9:336 › quai Cloches 844 › vrai GLB, approche native puis accostage, coque et reprise/rembarquement (5.6s)
+  ✓  16 tests/quai-cloches-visual.spec.ts:14:151 › quai Cloches erreur locale réseau › deadline vrai GLB sans faux cube, deux gestes natifs, retry distinct et réponse tardive ignorée (4.0s)
+  ✓  17 tests/recette-casier.spec.ts:112:1 › clavier : le lien est atteignable et place le focus sur le bon retrait (14.9s)
+  ✓  18 tests/ui-pictos.spec.ts:6:3 › 320×480 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.1m)
+  ✓  19 tests/ui-pictos.spec.ts:6:3 › 844×390 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (2.0m)
+
+  19 passed (5.1m)

@@ -1,0 +1,28 @@
+{
+  "inventory": [
+    {
+      "name": "dusk111-final-list.log",
+      "count": 478,
+      "unique": 478,
+      "sha256": "38112861ffd10625776221009bf03c477649a5a1ee711fb3ba13c361732a36a6"
+    },
+    {
+      "name": "da-cumul-inventory.log",
+      "count": 489,
+      "unique": 489,
+      "sha256": "2fb16d382e24f6b89edfc8c13443817e9201a2629e99ea3b73041cc11c1826d9"
+    },
+    {
+      "name": "da-ui-cumul-inventory.log",
+      "count": 491,
+      "unique": 491,
+      "sha256": "2d38e325fafa332cb8190984868fdd0c106dad2442e9303c28f96253d1b97f9a"
+    }
+  ],
+  "baseMissing": [],
+  "priorMissing": [],
+  "addedRelativePrior": [
+    "ui-pictos.spec.ts › 320×480 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés",
+    "ui-pictos.spec.ts › 844×390 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés"
+  ]
+}
