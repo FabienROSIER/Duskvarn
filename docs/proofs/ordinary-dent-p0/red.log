@@ -1,0 +1,90 @@
+✖ every actual selected slot can consent to a Dent copy; no original bytes or backup rotation (2.567489ms)
+✖ refuse protected/future/invalid pairs, selected mismatch, unsaved or stale ACK (0.579569ms)
+✖ consent cancel, lock and failed asset request preserve exact original pair; fresh explicit retry (0.591186ms)
+✖ during model await, mutation of primary, backup, live session or selected identity refuses before target creation (0.471236ms)
+✖ readCarnet rejects protected v7 backup and divergent v8/v9 capability copies even at valid gate (0.556675ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 301.436206
+
+✖ failing tests:
+
+test at tests/expedition-ordinary-dent-source.test.ts:29:1
+✖ every actual selected slot can consent to a Dent copy; no original bytes or backup rotation (2.567489ms)
+  AssertionError [ERR_ASSERTION]: ordinary selected slot adapter required
+      at api (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p0-ordinary-dent/tests/expedition-ordinary-dent-source.test.ts:9:228)
+      at async TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p0-ordinary-dent/tests/expedition-ordinary-dent-source.test.ts:30:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-ordinary-dent-source.test.ts:38:1
+✖ refuse protected/future/invalid pairs, selected mismatch, unsaved or stale ACK (0.579569ms)
+  AssertionError [ERR_ASSERTION]: ordinary selected slot adapter required
+      at api (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p0-ordinary-dent/tests/expedition-ordinary-dent-source.test.ts:9:228)
+      at async TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p0-ordinary-dent/tests/expedition-ordinary-dent-source.test.ts:39:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-ordinary-dent-source.test.ts:44:1
+✖ consent cancel, lock and failed asset request preserve exact original pair; fresh explicit retry (0.591186ms)
+  AssertionError [ERR_ASSERTION]: ordinary selected slot adapter required
+      at api (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p0-ordinary-dent/tests/expedition-ordinary-dent-source.test.ts:9:228)
+      at async TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p0-ordinary-dent/tests/expedition-ordinary-dent-source.test.ts:45:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-ordinary-dent-source.test.ts:53:1
+✖ during model await, mutation of primary, backup, live session or selected identity refuses before target creation (0.471236ms)
+  AssertionError [ERR_ASSERTION]: ordinary selected slot adapter required
+      at api (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p0-ordinary-dent/tests/expedition-ordinary-dent-source.test.ts:9:228)
+      at async TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p0-ordinary-dent/tests/expedition-ordinary-dent-source.test.ts:54:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-ordinary-dent-source.test.ts:60:1
+✖ readCarnet rejects protected v7 backup and divergent v8/v9 capability copies even at valid gate (0.556675ms)
+  AssertionError [ERR_ASSERTION]: ordinary selected slot adapter required
+      at api (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p0-ordinary-dent/tests/expedition-ordinary-dent-source.test.ts:9:228)
+      at async TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p0-ordinary-dent/tests/expedition-ordinary-dent-source.test.ts:61:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

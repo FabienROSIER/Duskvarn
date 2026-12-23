@@ -1,0 +1,197 @@
+[
+  {
+    "path": "experiments/expedition-v11-store-e2/fixture.json",
+    "local": "0a9ae72b7a64cae3f918a7377a7a34e149ceacf7",
+    "remote": "0a9ae72b7a64cae3f918a7377a7a34e149ceacf7"
+  },
+  {
+    "path": "src/world.ts",
+    "local": "cccfb31d29703abbe6e1e0a4e61b9dd59e95a30f",
+    "remote": "cccfb31d29703abbe6e1e0a4e61b9dd59e95a30f"
+  },
+  {
+    "path": "src/brise-vent.ts",
+    "local": "a1d9fc2f84961c25147d1ced6a5057b4d1af8e68",
+    "remote": "a1d9fc2f84961c25147d1ced6a5057b4d1af8e68"
+  },
+  {
+    "path": "src/solides.ts",
+    "local": "0a97fb7eac55b8c6ed8b0e2ee3e35bcda30484c3",
+    "remote": "0a97fb7eac55b8c6ed8b0e2ee3e35bcda30484c3"
+  },
+  {
+    "path": "src/patelle.ts",
+    "local": "6f2ac3772c288ec489a061a10056651b75e897ef",
+    "remote": "6f2ac3772c288ec489a061a10056651b75e897ef"
+  },
+  {
+    "path": "src/shoal.ts",
+    "local": "7a0e64691070d9d18614e84f1f0dd6cac5336896",
+    "remote": "7a0e64691070d9d18614e84f1f0dd6cac5336896"
+  },
+  {
+    "path": "src/cite.ts",
+    "local": "c079714e11ee621f3dc987a6d46cb278c3fe8ee2",
+    "remote": "c079714e11ee621f3dc987a6d46cb278c3fe8ee2"
+  },
+  {
+    "path": "src/aiguilles.ts",
+    "local": "506b0ef43e82f027d16d8c1a68c283fb6633582c",
+    "remote": "506b0ef43e82f027d16d8c1a68c283fb6633582c"
+  },
+  {
+    "path": "src/cloches.ts",
+    "local": "3f484d99ca38d45b90221be0674ae92f37b1f88f",
+    "remote": "3f484d99ca38d45b90221be0674ae92f37b1f88f"
+  },
+  {
+    "path": "src/aulnaie.ts",
+    "local": "be608bf3848f5c10261707f91eec41570173a57c",
+    "remote": "be608bf3848f5c10261707f91eec41570173a57c"
+  },
+  {
+    "path": "src/solides-usage.ts",
+    "local": "f3cf0f55dc0ad6616a623e39db36fae497a2c2bb",
+    "remote": "f3cf0f55dc0ad6616a623e39db36fae497a2c2bb"
+  },
+  {
+    "path": "src/contrepoids.ts",
+    "local": "84e0d304e1d6e4fc301d7acb57236f2cd77e5527",
+    "remote": "84e0d304e1d6e4fc301d7acb57236f2cd77e5527"
+  },
+  {
+    "path": "src/cable.ts",
+    "local": "25cfbb790b3c05af56bb81fa6598f14e0cffa29b",
+    "remote": "25cfbb790b3c05af56bb81fa6598f14e0cffa29b"
+  },
+  {
+    "path": "src/navigation.ts",
+    "local": "0fa106781cd9fbe99ebbcb764d455a9ce2db54e8",
+    "remote": "0fa106781cd9fbe99ebbcb764d455a9ce2db54e8"
+  },
+  {
+    "path": "src/terrain.ts",
+    "local": "3cf4542c78c78e662452b74cb2c30720b671c0ec",
+    "remote": "3cf4542c78c78e662452b74cb2c30720b671c0ec"
+  },
+  {
+    "path": "src/rive-ouvrages.ts",
+    "local": "10cb5b5bbe2fcb399451b63f509f1112fc53bf4c",
+    "remote": "10cb5b5bbe2fcb399451b63f509f1112fc53bf4c"
+  },
+  {
+    "path": "src/bete-lisiere.ts",
+    "local": "df85aa308b2bc5323d5d53b6296b301e8565a47e",
+    "remote": "df85aa308b2bc5323d5d53b6296b301e8565a47e"
+  },
+  {
+    "path": "src/expedition-massif-camp.ts",
+    "local": "1c53deb931bf76656d209d784d3bf69a8794aa8e",
+    "remote": "1c53deb931bf76656d209d784d3bf69a8794aa8e"
+  },
+  {
+    "path": "src/ancien-chantier-geometry.ts",
+    "local": "c55f21850ee01f9ea067e8d2e9873849ccb687e2",
+    "remote": "c55f21850ee01f9ea067e8d2e9873849ccb687e2"
+  },
+  {
+    "path": "src/massif-terrain.ts",
+    "local": "cf7b3f71599b3e07dc09006522d6f038b86391eb",
+    "remote": "cf7b3f71599b3e07dc09006522d6f038b86391eb"
+  },
+  {
+    "path": "src/chantier-support-geometry.ts",
+    "local": "a3217a40fd9a2d5a36fc4a486297e31841815eb8",
+    "remote": "a3217a40fd9a2d5a36fc4a486297e31841815eb8"
+  },
+  {
+    "path": "src/expedition-session.ts",
+    "local": "538a9093ed54b5a87254ac75f799f7da4ce010ed",
+    "remote": "538a9093ed54b5a87254ac75f799f7da4ce010ed"
+  },
+  {
+    "path": "src/expedition-massif.ts",
+    "local": "7e308302d700bd4c0a596e03d69108a3ae7ac4ea",
+    "remote": "7e308302d700bd4c0a596e03d69108a3ae7ac4ea"
+  },
+  {
+    "path": "src/expedition-dent.ts",
+    "local": "00480ce206d5cc12ac7524bb4485f69867a66004",
+    "remote": "00480ce206d5cc12ac7524bb4485f69867a66004"
+  },
+  {
+    "path": "src/dent-terrain.ts",
+    "local": "2f7d5826f062fe0ebe13fc87a6aa240e8fc53a96",
+    "remote": "2f7d5826f062fe0ebe13fc87a6aa240e8fc53a96"
+  },
+  {
+    "path": "src/moulin.ts",
+    "local": "704bab2855ab5750c86ca5f63b68eacdbfa0031c",
+    "remote": "704bab2855ab5750c86ca5f63b68eacdbfa0031c"
+  },
+  {
+    "path": "src/cloches-session.ts",
+    "local": "21642d9e2d57e2cbe935c129a8179c69beb5766d",
+    "remote": "21642d9e2d57e2cbe935c129a8179c69beb5766d"
+  },
+  {
+    "path": "src/cloches-approaches-trial.ts",
+    "local": "39c0add5632741b2027e0696a4d09bc19a056a0c",
+    "remote": "39c0add5632741b2027e0696a4d09bc19a056a0c"
+  },
+  {
+    "path": "src/cloches-island-trial.ts",
+    "local": "d99d686cb87659050e8925390803ecf9ef744e3f",
+    "remote": "d99d686cb87659050e8925390803ecf9ef744e3f"
+  },
+  {
+    "path": "src/arpenteur.ts",
+    "local": "2a02a022569301f77c0befbb13ce4496a125e682",
+    "remote": "2a02a022569301f77c0befbb13ce4496a125e682"
+  },
+  {
+    "path": "src/fours.ts",
+    "local": "e013d07e7afc24473fda9443edabd6d7a554d27f",
+    "remote": "e013d07e7afc24473fda9443edabd6d7a554d27f"
+  },
+  {
+    "path": "src/expedition-dent-store.ts",
+    "local": "c3b2061805596fd7ffdec2f5c789496857b9af54",
+    "remote": "c3b2061805596fd7ffdec2f5c789496857b9af54"
+  },
+  {
+    "path": "src/carnets-accueil.ts",
+    "local": "2ecfe4afbfecf6486050ef3b2a16e4b42999340a",
+    "remote": "2ecfe4afbfecf6486050ef3b2a16e4b42999340a"
+  },
+  {
+    "path": "src/carnet-ecriture.ts",
+    "local": "60a522d2f91bbf1d53e9daa533bac7c25baabf00",
+    "remote": "60a522d2f91bbf1d53e9daa533bac7c25baabf00"
+  },
+  {
+    "path": "src/expedition-store.ts",
+    "local": "5f239f40c287f6c14240e78cc2af80e37fd33a6a",
+    "remote": "5f239f40c287f6c14240e78cc2af80e37fd33a6a"
+  },
+  {
+    "path": "src/expedition-save.ts",
+    "local": "c2d104fe3f010a106714e06934c6d0fa94e27885",
+    "remote": "c2d104fe3f010a106714e06934c6d0fa94e27885"
+  },
+  {
+    "path": "src/dent-app-selection.ts",
+    "local": "76ba6f96f274df9a3fd8a8584c059b8185e2e740",
+    "remote": "76ba6f96f274df9a3fd8a8584c059b8185e2e740"
+  },
+  {
+    "path": "src/expedition-dent-handoff.ts",
+    "local": "a3d13ab93962b6e10b29ca2a45d4521a811ae608",
+    "remote": "a3d13ab93962b6e10b29ca2a45d4521a811ae608"
+  },
+  {
+    "path": "src/expedition-app-mount.ts",
+    "local": "e5fa3a395e7afd97cc4a5711bc134a374d967bbf",
+    "remote": "e5fa3a395e7afd97cc4a5711bc134a374d967bbf"
+  }
+]
