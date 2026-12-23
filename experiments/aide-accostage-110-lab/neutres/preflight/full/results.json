@@ -1,0 +1,314 @@
+[
+  {
+    "initial": {
+      "wall": "2026-12-23T06:38:00.897Z",
+      "elapsedMs": 6073,
+      "gestureClockMs": 0,
+      "op": "initial-verify",
+      "tree": "62f747cd3994d56a64002d15a3631907741f5032",
+      "seed": "42",
+      "arm": "A",
+      "viewport": {
+        "width": 320,
+        "height": 480
+      },
+      "touch": true,
+      "fixtureSha256": "68ba3e95bf8ef8d626dce7a0244a8f7cb5f6923dbfd4bd08b5225c1c8b821394",
+      "initialNativeSha256": "68ba3e95bf8ef8d626dce7a0244a8f7cb5f6923dbfd4bd08b5225c1c8b821394",
+      "knownDestination": "shoal",
+      "initialGap": 8.446690530782506,
+      "speed": 5.55,
+      "initialHUD": {
+        "hint": "Mouillage du Goulet · 8 m ",
+        "kind": null,
+        "speedText": "Chenal · Embruns faibles · 5.5 m/s"
+      }
+    },
+    "final": {
+      "wall": "2026-12-23T06:38:01.124Z",
+      "elapsedMs": 6300,
+      "gestureClockMs": 0,
+      "op": "finish",
+      "durationMs": 139,
+      "finalHashes": {
+        "duskvarn-v1-1": "68ba3e95bf8ef8d626dce7a0244a8f7cb5f6923dbfd4bd08b5225c1c8b821394"
+      }
+    },
+    "errors": [],
+    "originalPNG": "1fb8ccef788f7f76974cca57864eadabfc6d57b28857ecbd3fb3655af23a0ee5",
+    "archiveJPEG": "80d91e487eade9753428c4cc7573cb33ca0e576195ce105a9e6134732d982f69"
+  },
+  {
+    "initial": {
+      "wall": "2026-12-23T06:38:10.934Z",
+      "elapsedMs": 9323,
+      "gestureClockMs": 0,
+      "op": "initial-verify",
+      "tree": "62f747cd3994d56a64002d15a3631907741f5032",
+      "seed": "42",
+      "arm": "B",
+      "viewport": {
+        "width": 320,
+        "height": 480
+      },
+      "touch": true,
+      "fixtureSha256": "68ba3e95bf8ef8d626dce7a0244a8f7cb5f6923dbfd4bd08b5225c1c8b821394",
+      "initialNativeSha256": "68ba3e95bf8ef8d626dce7a0244a8f7cb5f6923dbfd4bd08b5225c1c8b821394",
+      "knownDestination": "shoal",
+      "initialGap": 8.446690530782506,
+      "speed": 5.55,
+      "initialHUD": {
+        "hint": "Quai proche · relâche le manche bientôt ",
+        "kind": "prepare",
+        "speedText": "Chenal · Embruns faibles · 5.5 m/s"
+      }
+    },
+    "final": {
+      "wall": "2026-12-23T06:38:11.366Z",
+      "elapsedMs": 9755,
+      "gestureClockMs": 0,
+      "op": "finish",
+      "durationMs": 267,
+      "finalHashes": {
+        "duskvarn-v1-1": "68ba3e95bf8ef8d626dce7a0244a8f7cb5f6923dbfd4bd08b5225c1c8b821394"
+      }
+    },
+    "errors": [],
+    "originalPNG": "4487d4c5acce8eb851ac52bd026d7dc42eada96dd4ecf549a3b7b5ab07687098",
+    "archiveJPEG": "7042e42c6d4f0f593fd9d162689a15077c10bafe9ef71b5d9cd8fe00dadbb243"
+  },
+  {
+    "initial": {
+      "wall": "2026-12-23T06:38:20.157Z",
+      "elapsedMs": 7783,
+      "gestureClockMs": 0,
+      "op": "initial-verify",
+      "tree": "62f747cd3994d56a64002d15a3631907741f5032",
+      "seed": "317",
+      "arm": "A",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "touch": false,
+      "fixtureSha256": "fb60801aa0ec85d7ac69ecfa255b564c28db0f6439bdebee70858c0fe7630ff3",
+      "initialNativeSha256": "fb60801aa0ec85d7ac69ecfa255b564c28db0f6439bdebee70858c0fe7630ff3",
+      "knownDestination": "home",
+      "initialGap": 8.458251942504079,
+      "speed": 5.55,
+      "initialHUD": {
+        "hint": "Mouillage du Rivage · 8 m ",
+        "kind": null,
+        "speedText": "Chenal · Embruns faibles · 5.5 m/s"
+      }
+    },
+    "final": {
+      "wall": "2026-12-23T06:38:20.388Z",
+      "elapsedMs": 8014,
+      "gestureClockMs": 0,
+      "op": "finish",
+      "durationMs": 124,
+      "finalHashes": {
+        "duskvarn-v1-1": "fb60801aa0ec85d7ac69ecfa255b564c28db0f6439bdebee70858c0fe7630ff3"
+      }
+    },
+    "errors": [],
+    "originalPNG": "ab23e682c6d6ba43ae5c914caeb241ebc7788170df8c8d5830a39e0835aa5fa5",
+    "archiveJPEG": "b8971b0076d1fe838ffd64f9ecf32f943c36850553a4426f3e19a7530a03337d"
+  },
+  {
+    "initial": {
+      "wall": "2026-12-23T06:38:25.371Z",
+      "elapsedMs": 4593,
+      "gestureClockMs": 0,
+      "op": "initial-verify",
+      "tree": "62f747cd3994d56a64002d15a3631907741f5032",
+      "seed": "317",
+      "arm": "B",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "touch": false,
+      "fixtureSha256": "fb60801aa0ec85d7ac69ecfa255b564c28db0f6439bdebee70858c0fe7630ff3",
+      "initialNativeSha256": "fb60801aa0ec85d7ac69ecfa255b564c28db0f6439bdebee70858c0fe7630ff3",
+      "knownDestination": "home",
+      "initialGap": 8.458251942504079,
+      "speed": 5.55,
+      "initialHUD": {
+        "hint": "Quai proche · relâche les touches bientôt ",
+        "kind": "prepare",
+        "speedText": "Chenal · Embruns faibles · 5.5 m/s"
+      }
+    },
+    "final": {
+      "wall": "2026-12-23T06:38:25.678Z",
+      "elapsedMs": 4900,
+      "gestureClockMs": 0,
+      "op": "finish",
+      "durationMs": 149,
+      "finalHashes": {
+        "duskvarn-v1-1": "fb60801aa0ec85d7ac69ecfa255b564c28db0f6439bdebee70858c0fe7630ff3"
+      }
+    },
+    "errors": [],
+    "originalPNG": "c43e14b175f199aa1250c537a0b131694453e3f1d276a636e30b6cf511fbb385",
+    "archiveJPEG": "ae83b45d357ce3ff20be46c209d715751e648214af3ca077ce253a7d5cdf78e2"
+  },
+  {
+    "initial": {
+      "wall": "2026-12-23T06:38:29.360Z",
+      "elapsedMs": 3271,
+      "gestureClockMs": 0,
+      "op": "initial-verify",
+      "tree": "62f747cd3994d56a64002d15a3631907741f5032",
+      "seed": "42-night",
+      "arm": "A",
+      "viewport": {
+        "width": 320,
+        "height": 480
+      },
+      "touch": true,
+      "fixtureSha256": "720f19a0c9029fe6225758c786567b45d070bffaf951cc3f16ec5031e9a1976e",
+      "initialNativeSha256": "720f19a0c9029fe6225758c786567b45d070bffaf951cc3f16ec5031e9a1976e",
+      "knownDestination": "shoal",
+      "initialGap": 8.471322301809932,
+      "speed": 5.55,
+      "initialHUD": {
+        "hint": "Mouillage du Goulet · 8 m ",
+        "kind": null,
+        "speedText": "Large · Embruns faibles · 5.5 m/s"
+      }
+    },
+    "final": {
+      "wall": "2026-12-23T06:38:29.516Z",
+      "elapsedMs": 3427,
+      "gestureClockMs": 0,
+      "op": "finish",
+      "durationMs": 95,
+      "finalHashes": {
+        "duskvarn-v1-1": "720f19a0c9029fe6225758c786567b45d070bffaf951cc3f16ec5031e9a1976e"
+      }
+    },
+    "errors": [],
+    "originalPNG": "5043a0c1f8206dbae321a15bd9a42927e50d803371eacd40575f289509fa5549",
+    "archiveJPEG": "1aff9a80df5907fb312bd81fc2ca6e0badbd1903a2c2e43ca73ed7dbe5097eed"
+  },
+  {
+    "initial": {
+      "wall": "2026-12-23T06:38:32.643Z",
+      "elapsedMs": 2737,
+      "gestureClockMs": 0,
+      "op": "initial-verify",
+      "tree": "62f747cd3994d56a64002d15a3631907741f5032",
+      "seed": "42-night",
+      "arm": "B",
+      "viewport": {
+        "width": 320,
+        "height": 480
+      },
+      "touch": true,
+      "fixtureSha256": "720f19a0c9029fe6225758c786567b45d070bffaf951cc3f16ec5031e9a1976e",
+      "initialNativeSha256": "720f19a0c9029fe6225758c786567b45d070bffaf951cc3f16ec5031e9a1976e",
+      "knownDestination": "shoal",
+      "initialGap": 8.471322301809932,
+      "speed": 5.55,
+      "initialHUD": {
+        "hint": "Quai proche · relâche le manche bientôt ",
+        "kind": "prepare",
+        "speedText": "Large · Embruns faibles · 5.5 m/s"
+      }
+    },
+    "final": {
+      "wall": "2026-12-23T06:38:32.798Z",
+      "elapsedMs": 2892,
+      "gestureClockMs": 0,
+      "op": "finish",
+      "durationMs": 95,
+      "finalHashes": {
+        "duskvarn-v1-1": "720f19a0c9029fe6225758c786567b45d070bffaf951cc3f16ec5031e9a1976e"
+      }
+    },
+    "errors": [],
+    "originalPNG": "534ac7984c765481469ef377662a6976f6dee764185bf752f48df09bca0ad780",
+    "archiveJPEG": "49b1cb96299aa8e4e88d2db4db97c98ea2a5d699b9e0e5f1a7916ffe36737075"
+  },
+  {
+    "initial": {
+      "wall": "2026-12-23T06:38:36.561Z",
+      "elapsedMs": 3382,
+      "gestureClockMs": 0,
+      "op": "initial-verify",
+      "tree": "62f747cd3994d56a64002d15a3631907741f5032",
+      "seed": "317-night",
+      "arm": "A",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "touch": false,
+      "fixtureSha256": "bcdf7aa16b0ca2fd3aea8a1e9fbeb73fa80d1d12ee1c992772794ff2cf99523f",
+      "initialNativeSha256": "bcdf7aa16b0ca2fd3aea8a1e9fbeb73fa80d1d12ee1c992772794ff2cf99523f",
+      "knownDestination": "shoal",
+      "initialGap": 8.511886710169597,
+      "speed": 5.55,
+      "initialHUD": {
+        "hint": "Mouillage du Goulet · 9 m ",
+        "kind": null,
+        "speedText": "Large · Embruns faibles · 5.5 m/s"
+      }
+    },
+    "final": {
+      "wall": "2026-12-23T06:38:36.766Z",
+      "elapsedMs": 3587,
+      "gestureClockMs": 0,
+      "op": "finish",
+      "durationMs": 110,
+      "finalHashes": {
+        "duskvarn-v1-1": "bcdf7aa16b0ca2fd3aea8a1e9fbeb73fa80d1d12ee1c992772794ff2cf99523f"
+      }
+    },
+    "errors": [],
+    "originalPNG": "12da766e6e9e3948dd790112fd1aed7a79109da4d02a62ce7f9a8d9373b49ccf",
+    "archiveJPEG": "e4a0b3a46b785c696cef50e62323a9c38d41f7e4ec528b768ec100f92f41cdc7"
+  },
+  {
+    "initial": {
+      "wall": "2026-12-23T06:38:40.194Z",
+      "elapsedMs": 3055,
+      "gestureClockMs": 0,
+      "op": "initial-verify",
+      "tree": "62f747cd3994d56a64002d15a3631907741f5032",
+      "seed": "317-night",
+      "arm": "B",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "touch": false,
+      "fixtureSha256": "bcdf7aa16b0ca2fd3aea8a1e9fbeb73fa80d1d12ee1c992772794ff2cf99523f",
+      "initialNativeSha256": "bcdf7aa16b0ca2fd3aea8a1e9fbeb73fa80d1d12ee1c992772794ff2cf99523f",
+      "knownDestination": "shoal",
+      "initialGap": 8.511886710169597,
+      "speed": 5.55,
+      "initialHUD": {
+        "hint": "Quai proche · relâche les touches bientôt ",
+        "kind": "prepare",
+        "speedText": "Large · Embruns faibles · 5.5 m/s"
+      }
+    },
+    "final": {
+      "wall": "2026-12-23T06:38:40.432Z",
+      "elapsedMs": 3293,
+      "gestureClockMs": 0,
+      "op": "finish",
+      "durationMs": 123,
+      "finalHashes": {
+        "duskvarn-v1-1": "bcdf7aa16b0ca2fd3aea8a1e9fbeb73fa80d1d12ee1c992772794ff2cf99523f"
+      }
+    },
+    "errors": [],
+    "originalPNG": "9ab778970f564f471647e82860b0231c28c2c2a8d935c60060da363b945626b1",
+    "archiveJPEG": "09f99cd373d6584e3b8c669463ca599ecb5a7a6d72ab3f808bf07d0a3bcb4fec"
+  }
+]
