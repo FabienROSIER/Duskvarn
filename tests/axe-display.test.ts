@@ -26,13 +26,39 @@ import {createHash} from 'node:crypto';
 import {Group,Mesh,BoxGeometry,MeshStandardMaterial,Texture} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {inspectAxeModel} from '../src/axe-model.ts';
-test('réel GLB historique texturé, sans changement de gabarit et refuse un autre mesh ou échelle',async t=>{
+test('réel GLB re-author texturé, sans changement de gabarit et refuse un autre mesh ou échelle',async t=>{
  Object.assign(globalThis,{ProgressEvent:Event,self:globalThis,createImageBitmap:async()=>({width:1,height:1})});
  t.after(()=>{Reflect.deleteProperty(globalThis,'ProgressEvent');Reflect.deleteProperty(globalThis,'self');Reflect.deleteProperty(globalThis,'createImageBitmap');});
  const bytes=readFileSync(new URL('../src/assets/hache.glb',import.meta.url));
- assert.equal(createHash('sha256').update(bytes).digest('hex'),'1392de2a6134505296891d2038df5a9e91b09cafe06ad33473d7287d977748f5');
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),'81bb0e425bf894b77e3016e85daf4ae6d6324573d649401ce32ea5c5cd34ac33');
  const buffer=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
  const real=(await new GLTFLoader().parseAsync(buffer,'')).scene;
  assert.equal(inspectAxeModel(real),true);real.scale.multiplyScalar(2);assert.equal(inspectAxeModel(real),false);
  const fake=new Group();fake.add(new Mesh(new BoxGeometry(.2,.8,.2),new MeshStandardMaterial({map:new Texture()})));assert.equal(inspectAxeModel(fake),false);
+});
+
+test('Hache re-author post-planche : modèle visuel compact, un mesh, ancre et encombrement historiques',async t=>{
+ Object.assign(globalThis,{ProgressEvent:Event,self:globalThis,createImageBitmap:async()=>({width:256,height:256})});
+ t.after(()=>{Reflect.deleteProperty(globalThis,'ProgressEvent');Reflect.deleteProperty(globalThis,'self');Reflect.deleteProperty(globalThis,'createImageBitmap');});
+ const bytes=readFileSync(new URL('../src/assets/hache.glb',import.meta.url));
+ const n=bytes.readUInt32LE(12),json=JSON.parse(bytes.subarray(20,20+n).toString('utf8')),view=json.bufferViews[json.images[0].bufferView];
+ assert.deepEqual(bytes.subarray(28+n+(view.byteOffset??0),28+n+(view.byteOffset??0)+view.byteLength),readFileSync(new URL('../art/da-public-2212/hache-reprise/textures/atlas.png',import.meta.url)));
+ const root=(await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer,'')).scene;const meshes:Mesh[]=[];
+ root.traverse(n=>{if(n instanceof Mesh)meshes.push(n);});assert.equal(meshes.length,1);
+ const real=meshes[0],g=real.geometry;assert.equal(real.name,'Hache_de_silex');
+ assert.ok(g.index&&g.index.count/3<1000,'le nouveau modèle stylisé doit être nettement plus léger que 2148 triangles');
+ assert.equal(inspectAxeModel(root),true);
+ g.computeBoundingBox();const bounds=[...g.boundingBox!.min.toArray(),...g.boundingBox!.max.toArray()];
+ assert.ok(bounds.every((x,i)=>Math.abs(x-[-.07385393,-.439,-.092,.144,.415,.192][i])<.0001));
+ assert.deepEqual(real.position.toArray(),[0,0,0]);assert.deepEqual(real.quaternion.toArray(),[0,0,0,1]);assert.deepEqual(real.scale.toArray(),[1,1,1]);
+ const p=g.getAttribute('position'),uv=g.getAttribute('uv');assert.ok(Array.from(uv.array).every(x=>Number.isFinite(x)&&x>=0&&x<=1));
+ const palm=Array.from({length:p.count},(_,i)=>i).filter(i=>Math.abs(p.getY(i))<.035);
+ assert.ok(palm.length>0);assert.ok(palm.every(i=>Math.abs(p.getX(i))<.055&&Math.abs(p.getZ(i))<.055),'le manche reste dans la paume');
+ const heroBytes=readFileSync(new URL('../src/assets/naufrage.glb',import.meta.url));
+ const hero=(await new GLTFLoader().parseAsync(Uint8Array.from(heroBytes).buffer,'')).scene;const grip=hero.getObjectByName('Grip_R');assert.ok(grip);
+ grip.add(root);hero.updateMatrixWorld(true);
+ assert.deepEqual(real.matrixWorld.elements,grip.matrixWorld.elements,'véritable ancre de paume exactement héritée');
+ root.removeFromParent();assert.equal(inspectAxeModel(root),true); // le parent Grip_R ne modifie pas l'objet local validé
+ const prior=uv.getX(0);uv.setX(0,NaN);assert.equal(inspectAxeModel(root),false);uv.setX(0,prior);
+ root.position.x=.03;assert.equal(inspectAxeModel(root),false);root.position.x=0;assert.equal(inspectAxeModel(root),true);
 });

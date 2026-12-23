@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.121 · Hache re-author, provenance artistique originale (laboratoire non publié)
+
+- Nouvelle planche visuelle préalable, vraie source Blender éditable, atlas original, silhouette du silex lisible et poignée à deux accents teal. Nouveau GLB 464 triangles, même enveloppe, pivot et attache Grip_R ; garde de chargement et recettes, y compris Hache II, inchangées. Ancienne source conservée en archive.
+- Qualification CPU du lot; aucune modification de gameplay et aucune affirmation de validation mobile réelle.
+
 ## 0.1.120 · Optiques maritimes Blender (laboratoire non publié)
 
 - Les quatre pièces optiques physiques des amers historiques sont désormais des maillages Blender conçus sur planche originale préalable, avec atlas peint, mêmes matrices, couleurs distinctes et emprises. Buffers GLB et pixels exacts synchrones sans attente ni fausse balise. Écume lumineuse et terrain inchangés.

@@ -1,4 +1,6 @@
-# Hache de silex
+# Hache de silex — archive .1.10
+
+Le lot laboratoire .121 re-authoré depuis une **nouvelle planche originale** utilise désormais `art/da-public-2212/hache-reprise/Hache-Reprise.blend` et le même chemin runtime `src/assets/hache.glb`. Le GLB historique de cet ancien dossier est conservé sur l’arbre .120 `6ad51395`, SHA256 1392de2a6134505296891d2038df5a9e91b09cafe06ad33473d7287d977748f5. Les fichiers historiques de ce dossier ne sont pas retouchés. Ne pas relancer cet ancien export sur le candidat .121.
 
 La planche `references.jpg` montre la hache procédurale de la version 0.1.8 de jour et de nuit (graine 42). Le fil pâle, les éclats bleutés et les liens croisés contrastent avec la manche du Naufragé. `apercu.png` est un rendu Blender du modèle isolé.
 
