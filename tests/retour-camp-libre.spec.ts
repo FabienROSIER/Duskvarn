@@ -2,6 +2,8 @@ import {expect,test,type BrowserContext} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {dist,production,restore,serialize,warmth} from '../src/world.ts';
 import {jusqua} from './premiere-nuit-fixture.ts';
+import {waitCampModelsReady} from './camp-models-ready.ts';
+import {holdNativeTouch} from './native-touch-hold.ts';
 
 const SAVE='duskvarn-v1-1';
 const portrait={viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'} as const;
@@ -9,6 +11,7 @@ const fixture=new URL('./fixtures/retour-camp-resseme-42.v5.json',import.meta.ur
 // Capturé après un vrai aller-retour, puis récolte de 5 fibres et nouveau semis
 // sous le toit choisi par le joueur. Ni hache, ni lecture de la stèle.
 const ready=()=>restore(readFileSync(fixture,'utf8'))!;
+const models=[['foyer',/^(?:blender|rivage)$/],['toit',/^(?:blender|rivage)$/],['potager','blender']] as const;
 
 async function open(c:BrowserContext,source=ready()){
   const p=await c.newPage(),input=await c.newCDPSession(p),errors:string[]=[];
@@ -29,13 +32,14 @@ async function open(c:BrowserContext,source=ready()){
   };
   const move=async(direction:number,time:number)=>{
     const {x,y}=await center('#joystick');
+    expect(await p.evaluate(({x,y})=>!!document.elementFromPoint(x,y)?.closest('#joystick'),{x,y:y+29*direction}),'manche au toucher').toBe(true);
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:y+29*direction}]});
-    await p.clock.runFor(time);
+    await holdNativeTouch(()=>p.clock.runFor(time));
     await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await p.clock.runFor(240);
   };
   const read=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},SAVE))!;
-  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await waitCampModelsReady(p,models);
   return {p,tap,move,read,errors};
 }
 
@@ -77,7 +81,7 @@ test('même camp après la première traversée : le cap revient en sortant et s
     expect(saved.bag).toEqual(initial.bag);
     expect(saved.buildings).toEqual(initial.buildings);
     expect(warmth(saved)).toEqual({covered:true,fire:true});
-    await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
+    await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await waitCampModelsReady(p,models);
     await quiet();await p.screenshot({path:info.outputPath('03-reprise-au-potager.png')});
     expect(errors).toEqual([]);
   }finally{await c.close();}
@@ -94,6 +98,7 @@ test('la priorité du vrai lot mûr dans le camp reste visible et la récolte re
     await expect(p.locator('#objective')).toHaveText('Au Rivage · production prête');
     await expect(p.locator('#hint')).toHaveText('Récolter 5 fibres au potager');
     await expect(p.locator('#gather')).toHaveAccessibleName('Récolter 5 fibres au potager');
+    await expect(p.locator('#gather')).toHaveClass(/\bprimary\b/);
     await p.screenshot({path:info.outputPath('01-lot-mur-au-camp.png')});
     await tap('#gather');
     const got=await read();
