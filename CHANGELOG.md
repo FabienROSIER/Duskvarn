@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.125 · Établi I, lecture des outils de début (laboratoire non publié)
+
+- Planche originale préalable, sculpture réelle maillet/chanvre/vis et mors mobile, atlas original. Outils plus distincts en miniatures de studio, même base/table/planche/pivot, même collision et enveloppe, aucune intersection supplémentaire des outils mesurés. Établi II et caillebotis inchangés.
+- Qualification CPU ; aucune affirmation navigateur/mobile.
+
 ## 0.1.124 · Fend-Sel, lecture des pinces et appuis en ardoise salée (laboratoire non publié)
 
 - Planche originale préalable, vraie sculpture localisée des yeux/pinces, atlas original ardoise/sel mat/ambre, meilleure articulation visible en studio faible lumière. Trois plaques et asymétrie historiques préservées, aucune émission ni signal de combat ajouté.
