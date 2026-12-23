@@ -1,3 +1,4 @@
+import {createOptiqueSlot,makeOptiqueAmers} from './optique-amers.ts';
 import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
 import {makeFoursScene,type FoursView} from './fours-visual.ts';
@@ -989,6 +990,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let gouletOuvrages:ReturnType<typeof makeGouletOuvrages>|undefined;
   canvas.dataset.aulnaieOuvrages='attente';
   const aulnaieAsset=createAulnaieAssetSlot(async attempt=>{const {makeAulnaieBlender}=await import('./aulnaie-blender.ts');return makeAulnaieBlender(aulnaieRetryUrl(new URL('./assets/ouvrages-aulnaie.glb',import.meta.url).href,attempt));},status=>{canvas.dataset.aulnaieOuvrages=status==='blender'?'chargement':status;});
+  canvas.dataset.optiqueAmers='attente';canvas.dataset.optiqueAmersVisibles='0';
+  const optiqueAsset=createOptiqueSlot(attempt=>makeOptiqueAmers(aulnaieRetryUrl(new URL('./assets/optique-amers.glb',import.meta.url).href,attempt)),status=>{canvas.dataset.optiqueAmers=status;});
   let groundState:State|undefined;
   let cableRig:ReturnType<typeof makeCableRig>|undefined;
   let cableBasketAsset:Awaited<ReturnType<typeof makeCableBasket>>|undefined;
@@ -1079,7 +1082,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       for(const m of mats)m.dispose();
       shoalScene=undefined;
     }
-    citeScene=undefined;gouletOuvrages=undefined;delete canvas.dataset.citeCaisson;delete canvas.dataset.aulnaieDigue;delete canvas.dataset.veillemerOuvrage;shoalDetail=null;
+    canvas.dataset.optiqueAmersVisibles='0';citeScene=undefined;gouletOuvrages=undefined;delete canvas.dataset.citeCaisson;delete canvas.dataset.aulnaieDigue;delete canvas.dataset.veillemerOuvrage;shoalDetail=null;
   }
   function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='secours';}}
   function seaMarks(s:State){
@@ -1186,7 +1189,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
       shoalScene.position.set(x,0,z);stage.add(shoalScene);shoalDetail=detail;
     }
-    if(gouletOuvrages){const model=aulnaieAsset.model();if(model)gouletOuvrages.useBlender(model);const shown=gouletOuvrages.sync(s,loadedParts?.lantern);if(model){canvas.dataset.aulnaieOuvrages='blender';canvas.dataset.aulnaieDigue=shown.digue;canvas.dataset.veillemerOuvrage=shown.veillemer;}}
+    if(shoalDetail==='visite'&&(s.veillemerPonton||s.cite?.ouvrage==='ponton'))void optiqueAsset.request();
+    if(gouletOuvrages){const model=aulnaieAsset.model();if(model)gouletOuvrages.useBlender(model);const shown=gouletOuvrages.sync(s,loadedParts?.lantern,optiqueAsset.model());if(model){canvas.dataset.aulnaieOuvrages='blender';canvas.dataset.aulnaieDigue=shown.digue;canvas.dataset.veillemerOuvrage=shown.veillemer;}}
     const banc=shoalScene?.getObjectByName('banc-veillemer');
     if(banc)banc.visible=!s.veillemerPassage&&!s.veillemerPonton;
     const air=shoalScene?.getObjectByName('cloches-courants') as T.InstancedMesh|undefined;
@@ -1203,7 +1207,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       });
       if(air.visible)air.instanceMatrix.needsUpdate=true;
     }
-    if(citeScene){const model=citeAsset.model();if(model){citeScene.useBlender(model);canvas.dataset.citeOuvrage='blender';}const place=citeScene.sync(s,loadedParts?.lantern);if(canvas.dataset.citeCaisson!==place)canvas.dataset.citeCaisson=place;}
+    if(citeScene){const model=citeAsset.model();if(model){citeScene.useBlender(model);canvas.dataset.citeOuvrage='blender';}const place=citeScene.sync(s,loadedParts?.lantern,optiqueAsset.model());if(canvas.dataset.citeCaisson!==place)canvas.dataset.citeCaisson=place;}
+    const amerAulnaie=gouletOuvrages?.group.getObjectByName('AmerAulnaie'),amerCite=citeScene?.root.getObjectByName('AmerCite');
+    canvas.dataset.optiqueAmersVisibles=String(Number(!!(amerAulnaie?.visible&&amerAulnaie.getObjectByName('OptiqueAmers')))+Number(!!(citeScene?.root.visible&&amerCite?.visible&&amerCite.getObjectByName('OptiqueAmers'))));
     if(!seaScenery)seaMarks(s);
     if(detail==='visite')preloadPier();
     applyPier(s);
@@ -1637,6 +1643,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(pierAttempted)preloadPier(true);
     if(citeAsset.status()==='erreur')void citeAsset.request(true);
     if(aulnaieAsset.status()==='erreur')void aulnaieAsset.request(true);
+    if(optiqueAsset.status()==='erreur')void optiqueAsset.request(true);
     if(reserveAttempted)preloadReserve(true);
     if(stationLoadAttempted)preloadCableStations(true);
     if(basketAttempted)preloadCableBasket(true);
@@ -2501,7 +2508,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       crateModel?.dispose();
       benchModel?.dispose();
       cleanShoal();cleanSeaScenery();
-      citeAsset.dispose();aulnaieAsset.dispose();
+      citeAsset.dispose();aulnaieAsset.dispose();optiqueAsset.dispose();
       pierAsset?.dispose();
       if(reserveAsset){shared.delete(reserveAsset.model.geometry);reserveAsset.dispose();}
       cableStationAsset?.dispose();
