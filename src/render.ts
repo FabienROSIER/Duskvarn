@@ -1,3 +1,4 @@
+import {rivageBakedGeometry} from './rivage-resources-baked.ts';
 import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
 import {makeFoursScene,type FoursView} from './fours-visual.ts';
@@ -28,7 +29,7 @@ import {seaHeight,skiffWaterCount,skiffWaterMin,skiffWaterMax,skiffSlices,skiffW
 import {waterExposure,type NavigationMap} from './navigation.ts';
 import {makeReefFoamField,REEF_FOAM_SIZE} from './embruns-visuels.ts';
 import type {makeCanot} from './canot-blender.ts';
-import {makeShoalVisual,basaltSliver,bentTuft} from './shoal-visual.ts';
+import {makeShoalVisual} from './shoal-visual.ts';
 import {excursionShoalDetail} from './cloches-shore-visual.ts';
 import {tileShoreDebris} from './shore-debris.ts';
 import {makeCableRig,basketGeometry} from './cable-visual.ts';
@@ -362,98 +363,6 @@ function makeSea() {
   const sea = mesh(new T.PlaneGeometry(680,460), mat);
   sea.rotation.x = -PI / 2; sea.position.y = seaHeight; return { sea, mat };
 }
-function knot(n = 0) {
-  const c = new Clay();
-  for (let i=0;i<5;i++) {
-    const a=i/5*TAU+n;
-    c.beam(v3(Math.cos(a)*.74,-.08,Math.sin(a)*.65),v3(.13,.63,-.08),.13,i%2?0x524c36:0x66573c);
-  }
-  c.beam(v3(0,-.17,0),v3(.12,1.49,-.13),.42,0x76513a)
-    .beam(v3(.12,1.46,-.13),v3(.43,2.77,-.27),.31,0x845d43)
-    .beam(v3(.43,2.74,-.27),v3(1.05,3.98,-.46),.23,0x967454)
-    .beam(v3(.22,1.99,-.11),v3(-.84,3.25,.25),.22,0x8c654a)
-    .beam(v3(-.83,3.22,.25),v3(-1.22,3.64,.52),.14,0xa37c5a)
-    .beam(v3(.54,3.07,-.32),v3(1.69,3.58,-.34),.125,0x6a4934)
-    .beam(v3(.09,.28,.32),v3(.29,1.05,.34),.09,0xb39363);
-  return c.geometry();
-}
-function leaf() {
-  const c=new Clay();
-  c.shape(peb,0x365840,1.18,3.74,-.42,1.81,.49,1.48,-.10,.44,-.15,.25)
-    .shape(sharp,0x466b4d,1.44,4.17,-.55,1.63,.69,1.22,.24,.52,-.21,.26)
-    .shape(peb,0x60875d,1.52,4.36,-.68,1.24,.56,1.01,.32,.80,-.20,.20)
-    .shape(sharp,0x7d9965,1.82,4.53,-.90,.82,.39,.61,-.23,-.25,-.19,.13)
-    .shape(peb,0x395e47,-1.10,3.42,.51,1.19,.47,.91,.11,.73,.11,.21)
-    .shape(sharp,0x527b55,-1.18,3.71,.56,1.04,.55,.83,.31,-.26,.15,.23)
-    .shape(peb,0x719168,-1.36,3.90,.37,.75,.35,.63,.24,.54,.07);
-  return c.geometry();
-}
-function stump() {
-  const c=new Clay();
-  c.beam(v3(0,-.16,0),v3(.085,.51,-.015),.325,0x725440);
-  c.shape(post,0xc0a37a,.085,.51,-.015,.38,.032,.37,0,.4,-.14);
-  for(let i=0;i<3;i++){const a=i/3*TAU+.3;c.beam(v3(Math.cos(a)*.55,-.03,Math.sin(a)*.59),v3(0,.29,0),.11,0x655343);}
-  return c.geometry();
-}
-function dryWood() {
-  const c=new Clay();
-  for(let i=0;i<2;i++){
-    const a=v3(-.39-i*.19,.14,.12+i*.26), b=v3(.56-i*.09,.24,i*.24-.11);
-    c.beam(a,b,.12,0x836044);
-    for(const [p,o] of [[a,b],[b,a]]) {
-      c.posed(post,0xdfc79a,p.clone().lerp(o,-.016),new T.Quaternion().setFromUnitVectors(pivotY,o.clone().sub(p).normalize()),v3(.17,.023,.17));
-    }
-    c.beam(a.clone().lerp(b,.62),b.clone().add(v3(-.24,.29,-.15)),.065,0x705038);
-  }
-  return c.geometry();
-}
-function shalePile() {
-  return new Clay().shape(peb,0x5c6970,-.28,.22,.11,.48,.42,.49,.43,.67,-.63,.23)
-    .shape(sharp,0x829298,.21,.38,.09,.43,.56,.47,.18,-.34,.46,.24)
-    .shape(peb,0xa8aaa0,-.05,.47,-.25,.45,.18,.32,.39,1.55,-.16,.13)
-    .shape(sharp,0xc9c3aa,.53,.18,.26,.23,.22,.20,.31,.16,-.29).geometry();
-}
-function fibre() {
-  const c=new Clay();
-  for(let i=0;i<8;i++){
-    const a=i*2.3999, r=.28+((i*57)%7)*.043;
-    const p=v3(Math.sin(a)*r,-.025,Math.cos(a)*r), k=p.clone().multiplyScalar(1.26);
-    k.y=.55+(i%3)*.12;
-    const t=p.clone().multiplyScalar(i%2 === 0 ? 2.01 : 1.75);t.y=k.y+.42+(i%2)*.079;
-    c.beam(p,k,.040, i%2?0x767d53:0x627b50);
-    c.beam(k,t,.027,0xbbbc89);
-    c.shape(sharp,i%3?0xf8ebc8:0xe9e5be,t.x,t.y-.025,t.z,.107,.232,.119,Math.sin(a)*-.42,0,Math.cos(a)*.45);
-    const d=v3(Math.cos(a)*.10,0,-Math.sin(a)*.10);
-    c.tri(p,p.clone().add(d),k.clone().add(d),0x6a8255);
-  }
-  return c.geometry();
-}
-function berry() {
-  const c=new Clay();
-  c.shape(sharp,0x476547,0,.24,0,.52,.33,.51,.21,.25,.19);
-  for(let i=0;i<5;i++){
-    const a=i*2.3999,r=.29;
-    const x=Math.cos(a)*r,z=Math.sin(a)*r,y=.43+(i%3)*.07;
-    c.shape(sharp,i%2?0x6b865b:0x456c4b,x,y-.11,z,.34,.27,.25,.4,a,.2);
-    c.shape(acorn,i%3?0xc66f60:0xe98e6f,x*.95,y+.05,z*.92,.096,.11,.098,a,0,.4);
-  }
-  return c.geometry();
-}
-function bladeTuft() {
-  const c=new Clay();
-  for(let i=0;i<6;i++){
-    const a=i*2.39,x=Math.cos(a),z=Math.sin(a),w=.065,h=.15+i*.045;
-    const b=v3(x*.14,-.035,z*.14),l=b.clone().add(v3(z*w,0,-x*w)),r=b.clone().add(v3(-z*w,0,x*w));
-    c.tri(l,r,v3(x*(.38+i*.018),h,z*(.38+i*.018)),i%3===0?0x85905b:i%2?0x697d52:0x60764f);
-  }
-  return c.geometry();
-}
-function beachShard() {
-  return new Clay().shape(peb,0x756f5f,-.2,.085,.07,.29,.12,.19,.3,-.56,.04)
-    .shape(sharp,0xa9a48d,.15,.067,-.12,.17,.12,.13,.8,-.27,.13)
-    .shape(sharp,0x72787a,.37,.045,-.13,.14,.08,.105,.2,.77,.13).geometry();
-}
-
 const hipHeight=.88, legSwing=.43;
 function makeSoleCompensation(geometry:T.BufferGeometry){
   // Bake the lowest point of this exact shoe at a few angles; no allocations or skinning per frame.
@@ -992,7 +901,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   let reserveAsset:Awaited<ReturnType<typeof makeReserveBasalte>>|undefined;
   let reserveAttempted=false,reserveLoading=false;
-  canvas.dataset.reserveHauteModele='secours';
+  canvas.dataset.reserveHauteModele='rivage';
   function preloadReserve(retry=false){
     if(dead||reserveAsset||reserveLoading||(reserveAttempted&&!retry))return;
     reserveAttempted=reserveLoading=true;
@@ -1000,7 +909,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       const asset=await makeReserveBasalte(new URL('./assets/reserve-basalte.glb',import.meta.url).href);
       if(dead){asset.dispose();return;}
       reserveAsset=asset;shared.add(asset.model.geometry);
-    }).catch(()=>{/* Les pierres Blender du Rivage, puis le secours initial, restent utilisables. */})
+    }).catch(()=>{/* Les vraies pierres Blender du Rivage restent utilisables. */})
       .finally(()=>{reserveLoading=false;});
   }
   function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;canvas.dataset.stationsCable='secours';canvas.dataset.stationsMotion='repos';basketStatus('aucun');}}
@@ -1021,7 +930,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     citeScene=undefined;gouletOuvrages=undefined;gouletGestes=undefined;delete canvas.dataset.aiguillesLevier;delete canvas.dataset.aiguillesTablier;delete canvas.dataset.veillemerCordage;delete canvas.dataset.citeCaisson;delete canvas.dataset.aulnaieDigue;delete canvas.dataset.veillemerOuvrage;shoalDetail=null;
   }
-  function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='secours';}}
+  function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='rivage';}}
   function seaMarks(s:State){
     const c=new Clay(), glints=new Clay(), parts=loadedParts;
     const stone=s.chart.reef;
@@ -1180,13 +1089,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const cutMark=new Clay().beam(v3(.08,.98,-.10),v3(.10,1.10,-.10),.49,0xeccd8b)
     .beam(v3(.10,1.20,-.11),v3(.105,1.28,-.11),.47,0xd3a96c).geometry();
   // Keep the GLB model contract separate from procedural harvest accents.
-  const foliage={trunk:knot(),crown:leaf(),stump:stump(),logs:dryWood(),rocks:shalePile(),reeds:fibre(),berry:berry()};
+  const foliage={trunk:rivageBakedGeometry('trunk'),crown:rivageBakedGeometry('crown'),stump:rivageBakedGeometry('stump'),logs:rivageBakedGeometry('logs'),rocks:rivageBakedGeometry('rocks'),reeds:rivageBakedGeometry('reeds'),berry:rivageBakedGeometry('berry')};
   const farmEmpty=new T.BufferGeometry(),bed=farmEmpty,mill=farmEmpty,blade=farmEmpty,crops=farmEmpty,flax=farmEmpty,berries=farmEmpty,stack=farmEmpty;
   const covers=roof(), fencing=new T.BufferGeometry(), base=hearth(), flame=flameMesh();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
-  const shoalModels={basalt:basaltSliver(),bent:bentTuft(),basket:basketGeometry()};
-  const ground={grass:bladeTuft(),shingle:beachShard()};
+  const shoalModels={basalt:rivageBakedGeometry('basalt'),bent:rivageBakedGeometry('bent'),basket:basketGeometry()};
+  const ground={grass:rivageBakedGeometry('grass'),shingle:rivageBakedGeometry('shingle')};
   const shared=new Set([bed,mill,blade,crops,flax,berries,stack,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
   const previewMat=ghostMat.clone(), signalMat=glintMat.clone();
   const preview=new T.Group();stage.add(preview);preview.visible=false;
@@ -1459,17 +1368,17 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     canvas.dataset.quaiRivage='blender';
   }
   let resourceAsset:Awaited<ReturnType<typeof makeRivageResources>>|undefined;
-  let resourceAttempted=false,resourceLoading=false;
-  canvas.dataset.ressources='secours';canvas.dataset.reserveHaute='masquee';
+  let resourceAttempted=false,resourceLoading=false,resourceAttempts=0;
+  canvas.dataset.ressources='rivage';canvas.dataset.reserveHaute='masquee';
   function preloadResources(retry=false){
     if(dead||resourceAsset||resourceLoading||(resourceAttempted&&!retry))return;
-    resourceAttempted=resourceLoading=true;
+    resourceAttempted=resourceLoading=true;const attempt=++resourceAttempts;
     void import('./ressources-rivage-blender.ts').then(async({makeRivageResources})=>{
-      const asset=await makeRivageResources(new URL('./assets/ressources-rivage.glb',import.meta.url).href);
+      const asset=await constructionDeadline(()=>makeRivageResources(constructionRetryUrl(new URL('./assets/ressources-rivage.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
       resourceAsset=asset;
       for(const part of Object.values(asset.model.parts))shared.add(part.geometry);
-    }).catch(()=>{/* Le Rivage aux pigments ou les formes procédurales restent jouables. */})
+    }).catch(()=>{/* Les vrais maillages synchrones Rivage restent jouables. */})
       .finally(()=>{resourceLoading=false;});
   }
   function applyResourceLooks(){
@@ -1510,7 +1419,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   canvas.dataset.rivage='secours';
   const parts=sceneryParts();
   let loadedParts:typeof parts|undefined,refreshSites=false;
-  const models={...parts,...foliage,...ground,...dock,...shoalModels,
+  const models={...parts,...dock,basket:shoalModels.basket,
     frame:covers[0],canvas:covers[1],wall:fencing,hearth:base,flame,
     hull:skiff.rooflessHull.geometry,port:skiff.oars[0].geometry,starboard:skiff.oars[1].geometry};
   let loadingRivage=false;
