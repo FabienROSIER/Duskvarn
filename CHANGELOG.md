@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.122 · Naufragé, reprise sculptée et atlas original (laboratoire non publié)
+
+- Nouvelle planche originale préalable, retouche localisée sur la source Blender skinnée, atlas original. Enveloppe, poids, UV, indices, nœuds et matrices de liaison exactement conservés, aucune modification du gait ou gameplay. Le héros historique est déjà un vrai Blender ; ce lot ne lui attribue pas rétroactivement une planche disparue.
+- Studio CPU de trois vues et deux phases de pose de contrôle. Qualification native ; aucune affirmation de validation navigateur/mobile.
+
 ## 0.1.121 · Hache re-author, provenance artistique originale (laboratoire non publié)
 
 - Nouvelle planche visuelle préalable, vraie source Blender éditable, atlas original, silhouette du silex lisible et poignée à deux accents teal. Nouveau GLB 464 triangles, même enveloppe, pivot et attache Grip_R ; garde de chargement et recettes, y compris Hache II, inchangées. Ancienne source conservée en archive.
