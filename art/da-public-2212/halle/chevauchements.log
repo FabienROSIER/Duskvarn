@@ -1,0 +1,92 @@
+[
+  {
+    seed: 42,
+    phase: 'flottant',
+    aboveDeckInside: [ 68, 0, 0, 0 ],
+    nativeAllHidden: false
+  },
+  {
+    seed: 42,
+    phase: 'essai-ponton',
+    aboveDeckInside: [ 0, 0, 0, 0 ],
+    nativeAllHidden: false
+  },
+  {
+    seed: 42,
+    phase: 'essai-terrasses',
+    aboveDeckInside: [ 0, 0, 0, 0 ],
+    nativeAllHidden: false
+  },
+  {
+    seed: 42,
+    phase: 'ponton',
+    aboveDeckInside: [ 0, 0, 0, 0 ],
+    nativeAllHidden: false
+  },
+  {
+    seed: 42,
+    phase: 'terrasses',
+    aboveDeckInside: [ 0, 0, 0, 0 ],
+    nativeAllHidden: true
+  },
+  {
+    seed: 317,
+    phase: 'flottant',
+    aboveDeckInside: [ 51, 0, 0, 0 ],
+    nativeAllHidden: false
+  },
+  {
+    seed: 317,
+    phase: 'essai-ponton',
+    aboveDeckInside: [ 0, 0, 0, 0 ],
+    nativeAllHidden: false
+  },
+  {
+    seed: 317,
+    phase: 'essai-terrasses',
+    aboveDeckInside: [ 0, 0, 0, 0 ],
+    nativeAllHidden: false
+  },
+  {
+    seed: 317,
+    phase: 'ponton',
+    aboveDeckInside: [ 0, 0, 0, 0 ],
+    nativeAllHidden: false
+  },
+  {
+    seed: 317,
+    phase: 'terrasses',
+    aboveDeckInside: [ 0, 0, 0, 0 ],
+    nativeAllHidden: true
+  },
+  {
+    seed: 118,
+    phase: 'flottant',
+    aboveDeckInside: [ 68, 0, 0, 0 ],
+    nativeAllHidden: false
+  },
+  {
+    seed: 118,
+    phase: 'essai-ponton',
+    aboveDeckInside: [ 0, 0, 0, 0 ],
+    nativeAllHidden: false
+  },
+  {
+    seed: 118,
+    phase: 'essai-terrasses',
+    aboveDeckInside: [ 0, 0, 0, 0 ],
+    nativeAllHidden: false
+  },
+  {
+    seed: 118,
+    phase: 'ponton',
+    aboveDeckInside: [ 0, 0, 0, 0 ],
+    nativeAllHidden: false
+  },
+  {
+    seed: 118,
+    phase: 'terrasses',
+    aboveDeckInside: [ 0, 0, 0, 0 ],
+    nativeAllHidden: true
+  }
+]

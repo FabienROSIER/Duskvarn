@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {newWorld,serialize,restore} from '../src/world.ts';
-import {clochesSession,readClochesSession,saveClochesSession,poseClochesSession,stepClochesSession,interactClochesSession,whereClochesSession} from '../src/cloches-session.ts';
+import {clochesSession,readClochesSession,saveClochesSession,poseClochesSession,stepClochesSession,interactClochesSession,whereClochesSession,nomsExcursion} from '../src/cloches-session.ts';
+import {waitInPlace} from './stationary-clock.ts';
 
 test.use({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
 const key='duskvarn-v1-1';
@@ -105,12 +106,25 @@ for(const seed of [42,233])test('Atlas Cloches : titre et position distincts au 
   test.setTimeout(80000);
   const initial=sailed(true,seed);
   await page.addInitScript(({key,initial})=>{if(!localStorage.getItem(key))localStorage.setItem(key,initial);},{key,initial});
-  await page.goto('/');await page.locator('#continue').tap();
+  // Let the real GLBs mount at a stationary approach, without charging software
+  // renderer wall-clock stalls against the app's transport deadline.
+  const now=new Date('2026-12-22T06:00:00Z');
+  await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
+  await page.goto('/');await page.locator('#continue').tap();await waitInPlace(page,220);
+  const scene=page.locator('#scene');
+  await expect.poll(async()=>{await waitInPlace(page,80);return [await scene.getAttribute('data-quai-cloches'),await scene.getAttribute('data-calcaire-modele')];},{timeout:12000}).toEqual(['blender','blender']);
+  await expect(scene).toHaveAttribute('data-quai-cloches-count','1');
+  await expect(scene).toHaveAttribute('data-calcaire-lame','1');
   await expect(page.locator('#objective')).toHaveText('En mer · au large du Goulet');
   await expect(page.locator('#map-open')).toBeDisabled();
-  await page.locator('#pause').tap();
+  await page.locator('#pause').tap();await waitInPlace(page,150);
   await page.getByText('Modèles 3D',{exact:true}).tap();
-  await expect(page.locator('#models-status')).toHaveText('Relief du large et canot');
+  const session=readClochesSession(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+  expect(session.seen).toBeUndefined();
+  expect(nomsExcursion(session)).toEqual({marker:'En mer · au large du Goulet',modeles:'Relief du large et canot'});
+  await expect(page.locator('#models-status')).toHaveText('Relief du large et canot — Quai du mouillage · Blender — Décor 3D local · chargé');
+  await expect(page.locator('#retry-models')).toBeHidden();
+  await page.clock.resume();
   await page.locator('#resume').tap();
   await page.locator('#gather').tap();
   await page.locator('#map-open').tap();

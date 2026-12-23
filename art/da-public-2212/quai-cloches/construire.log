@@ -1,0 +1,12 @@
+Info: Saved "QuaiCloches.blend"
+TRIS 796
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+22:37:28 | INFO: Starting glTF 2.0 export
+22:37:28 | INFO: Extracting primitive: QuaiCloches_maillage
+22:37:28 | INFO: Primitives created: 1
+22:37:28 | INFO: Finished glTF 2.0 export in 0.011069774627685547 s
+
+Blender 4.3.2
+Read blend: "/workspace/scratch/ef9dd331e0cf/duskvarn-da-public-quai-cloches/art/quai-rivage/Quai.blend"
+
+Blender quit

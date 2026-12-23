@@ -1,0 +1,16 @@
+# Reparent candidat .112 sur main .111 fusionnée — 23/12
+
+Base main distante **b3269acf548d9c6d5ec4973d18b18debc97fa9c3** vérifiée par fetch exact, tree **fb024a12d26829af1287dd257f46822db6a9856a** strictement égal au candidat .111 qualifié `eb0aef3f3e5a3e5a7e51825ba2acac189e3e96c4`. PR114 478/478 verte, prod [#212](https://github.com/FabienROSIER/Duskvarn/actions/runs/51275268968) observée en cours lors de la préparation. La .111 n'est pas déclarée publique ici ; Attendre preuve Pages du coordinateur avant fusion .112.
+
+Source de départ .112 préparation `b62ca6c2433dd6ad27e52a5a70daaa6d1396b91e` tree `ef0727b363970812bec2db826aa3ed0083e60473`. Parent .112 à reconstituer sur main b3269acf. Le tree reparenté ne diffère de cette préparation que de trois docs état `.111 fusionnée mais non attestée publique` et cette note de validation, aucune modification src/tests/package/index/CI. Aucun nouveau runtime ni recette modifiée. Revue comparative CPU, pas une revue indépendante par un autre agent (celle-ci reste attendue). Par rapport au main, diff des sources attendu : deux nouveaux GLB calcaire/Halle, assets Quai sous art, loaders/slots/batches et fonctions scène, `main.ts` statut/retry et UI, CSS et SVG pictogrammes. Le moteur `world.ts`, terrain, navigation, données de sauvegarde et politiques CI `.github`/`scripts` sont inchangés. Les tests historiques modifiés documentent le remplacement des anciens cylindres par vrais GLB dans le budget existant, pas changement de seuil. Les six parcours .111 corrigés existent dans la base.
+
+Vérification fraîche sur clone du reparent :
+- **643/643** natifs, 0 échec/skip.
+- **27/27 + 22/22 = 49/49** garde-fous Python (pilot/promote).
+- TypeScript/Vite build vert ; `dist/index.html` affiche v0.1.112. 72 fichiers dist : chaque nom et SHA256 **strictement identique** au build préparatoire .112, lui-même identique sur 71 fichiers au build source des 19/19 ciblés Chromium (seule version index avait changé).
+- Inventaire **491/170**, 491 identités uniques strictement identiques à préparation .112 ; 478 historiques inclus sans suppression/doublon. Aucun Chrome lancé au reparent. Les 19 ciblés verts antérieurs sont documentés dans [QA-CUMUL-DA-UI-112-LAB.md](QA-CUMUL-DA-UI-112-LAB.md), pas de recette intégrale revendiquée.
+- Aucun PR, merge ou déploiement lancé par le préparateur. Le coordinateur peut ouvrir une PR de qualification en brouillon en parallèle du run de publication .111 (workflow PR build/shards/verify seuls, pas prepare/deploy). La revue indépendante, CI exhaustive verte et preuve .111 publique/base main inchangée sont prérequis à la fusion .112. Ensuite seulement validation de production et fichiers Pages avant annoncer un lien.
+
+## Mise à jour du 23/12 : preuve de publication .111
+
+La production #212 (main b3269acf, gate 478/478) est désormais attestée réussie : 68/68 fichiers Pages SHA CI exacts, manifest `2eff15eab3e7ea373c2e7c036697aa495f558c295811b34b50fc6f5c1f7d1a21` ; deux smokes publics 2/2 en 39,4 s (vrais Établi II provisoire/réessai et levier natif). [Lien public .111](https://fabienrosier.github.io/Duskvarn/?v=b3269acf). Les paragraphes ci-dessus documentent l'état historique à la préparation. La .112 reste candidate ; PR115 a identifié deux attentes historiques de statut Cloches à corriger, aucune promotion avant nouvelle recette intégrale.

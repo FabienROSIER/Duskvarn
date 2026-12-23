@@ -1,0 +1,12 @@
+Info: Saved "CalcaireDetache.blend"
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+07:51:24 | INFO: Starting glTF 2.0 export
+07:51:24 | INFO: Extracting primitive: AiguilleCalcaire · sommets dessinés
+07:51:24 | INFO: Primitives created: 1
+07:51:24 | INFO: Extracting primitive: LameCalcaire · sommets dessinés
+07:51:24 | INFO: Primitives created: 1
+07:51:24 | INFO: Finished glTF 2.0 export in 0.010833501815795898 s
+
+Blender 4.3.2
+
+Blender quit
