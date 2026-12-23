@@ -1,0 +1,19 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:80) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/fend-sel-browser.spec.ts:5:1 › le Fend-Sel Blender annonce vraiment sa charge, en portrait et sans animation continue (9.4s)
+  ✓  2 tests/fend-sel-browser.spec.ts:23:1 › si le modèle du Fend-Sel manque, pause sûre puis défense réelle après relance Blender (13.0s)
+  ✓  3 tests/fend-sel-browser.spec.ts:51:1 › charge Fend-Sel : requête suspendue, délai et retry distinct, réponse tardive sans dégâts avant reprise (11.1s)
+  ✓  4 tests/impact-combat.spec.ts:57:1 › portrait : le coup de hache qui atteint le Fend-Sel est signé à côté de lui (7.2s)
+  ✓  5 tests/impact-combat.spec.ts:76:1 › portrait mouvement réduit : le vrai choc adverse est indiqué près de Vie, sans animation (7.1s)
+  ✓  6 tests/impact-combat.spec.ts:93:1 › une charge reçue par la palissade et un coup dans le mur ne produisent aucun signe de dégâts (10.4s)
+
+  6 passed (1.0m)

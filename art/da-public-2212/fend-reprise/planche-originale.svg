@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="750" viewBox="0 0 1240 750">
+<rect width="1240" height="750" fill="#162b2e"/>
+<g font-family="sans-serif" fill="#f3e8c7">
+<text x="42" y="48" font-size="29" font-weight="bold">DUSKVARN / FEND-SEL — LECTURE DE L’ANIMAL</text>
+<text x="42" y="75" font-size="14" fill="#b5cbc5">Planche prospective .124 · ardoise marine, dépôt de sel mat, deux pinces dissymétriques, quatre appuis</text>
+<path d="M42 90H1198" stroke="#829b91"/>
+<g stroke="#192b33" stroke-width="2.6" stroke-linejoin="round">
+<!-- Front three-quarter ; right claw larger, three plates -->
+<g transform="translate(58 124)">
+<!-- hind and front legs, tonal links -->
+<path d="M103 182L59 184 32 212 39 233 64 228 91 207 130 205Z" fill="#516878"/>
+<path d="M91 196L78 220 49 254 55 270 80 269 105 239 119 218Z" fill="#657f8c"/>
+<path d="M49 254L44 276 57 286 84 281 80 268Z" fill="#a6a594"/>
+<path d="M283 184L326 188 347 213 337 234 316 227 289 206Z" fill="#526675"/>
+<path d="M307 205L323 226 347 253 341 272 321 270 298 241 287 221Z" fill="#657e8d"/>
+<path d="M346 253L353 275 337 285 316 281 321 266Z" fill="#a7a796"/>
+<!-- Dark body and head -->
+<path d="M106 157L276 151 305 205 284 248 196 268 118 250 90 207Z" fill="#293b45"/>
+<path d="M137 202L171 185 227 183 259 203 261 238 237 256 162 257 132 237Z" fill="#41525c"/>
+<path d="M149 209L164 197 180 204 183 223 173 236 154 232 145 220Z" fill="#283c40"/>
+<path d="M152 210L164 202 175 210 176 222 166 230 153 222Z" fill="#c59c5d"/>
+<path d="M162 211L168 209 172 218 166 225 160 221Z" fill="#574936"/>
+<path d="M223 209L239 196 254 206 255 223 244 237 227 232 219 221Z" fill="#283c40"/>
+<path d="M226 210L239 202 250 211 249 223 239 230 228 221Z" fill="#c59c5d"/>
+<path d="M238 210L245 212 246 219 239 226 235 219Z" fill="#574936"/>
+<!-- plates and salting path -->
+<path d="M105 86L173 64 191 125 186 191 132 223 85 203 58 171 75 123Z" fill="#647b8e"/>
+<path d="M105 86L140 82 163 109 155 151 128 183 85 203 74 176Z" fill="#83929a"/>
+<path d="M173 64L214 77 230 122 211 179 186 191 181 132Z" fill="#a09e88"/>
+<path d="M223 75L273 88 313 121 334 171 309 204 260 225 212 180 224 124Z" fill="#63798b"/>
+<path d="M264 92L296 123 307 160 281 194 260 208 243 172 251 124Z" fill="#7a8d98"/>
+<path d="M182 38L225 47 247 75 238 113 211 137 171 123 153 91 159 57Z" fill="#506b7d"/>
+<path d="M182 38L203 45 207 78 196 99 172 109 153 91 159 57Z" fill="#7d8c95"/>
+<path d="M190 43L189 62 201 78 198 95 205 119 197 132 187 122 186 104 192 80 183 66Z" fill="#d6c8a3"/>
+<path d="M199 132L191 147 196 163 181 184 176 186 181 169 186 143Z" fill="#cfc0a0"/>
+<path d="M87 199L112 204 137 201 156 190 M261 212L283 203 306 191" stroke="#9ca9a5" stroke-width="6" fill="none"/>
+<path d="M75 170L101 178 124 172 140 156M256 130L269 147 284 152" stroke="#455a67" fill="none"/>
+<!-- Pincers distinctly braced, big right left of viewer -->
+<path d="M133 239L96 242 64 266 76 289 102 283 145 262Z" fill="#596f7f"/>
+<path d="M96 249L70 263 65 272 78 275 101 259" fill="#a1a99e"/>
+<path d="M75 266L50 273 24 293 13 321 45 328 76 308 102 289 96 276Z" fill="#758995"/>
+<path d="M24 293L45 288 69 280 80 292 60 309 30 319 13 321Z" fill="#a0acaa"/>
+<path d="M87 288L113 288 128 307 116 318 101 306 90 307 71 322 61 316Z" fill="#647b89"/>
+<path d="M87 302L101 296 114 302 120 309 116 318 105 310 94 312Z" fill="#c2b79a"/>
+<path d="M247 243L279 245 307 266 298 285 281 282 250 265Z" fill="#566e7d"/>
+<path d="M280 250L300 265 299 272 289 274 271 258Z" fill="#a1a89d"/>
+<path d="M304 267L324 274 344 291 351 315 325 320 301 303 284 288Z" fill="#748993"/>
+<path d="M327 280L344 291 351 315 338 310 325 295 309 290Z" fill="#a9ae9e"/>
+<path d="M288 281L270 290 261 306 271 316 283 305 296 311 306 305 299 294Z" fill="#667e88"/>
+<path d="M273 290L279 296 271 306 271 316 261 306Z" fill="#c2b79a"/>
+</g>
+<!-- Back silhouette -->
+<g transform="translate(467 146)">
+<path d="M88 115L42 128 16 157 20 174 42 178 77 151 118 141Z M245 115L291 128 322 158 317 178 294 178 257 151 218 142Z" fill="#607b8b"/>
+<path d="M83 152L57 185 46 218 62 225 82 212 113 175Z M258 153L287 184 299 218 284 228 265 214 230 175Z" fill="#697f8c"/>
+<path d="M47 218L40 237 55 245 78 235 80 216Z M299 218L309 238 292 246 269 236 265 215Z" fill="#aca58c"/>
+<path d="M78 123L247 123 264 174 242 203 172 220 104 207 72 177Z" fill="#2c4149"/>
+<path d="M85 70L128 52 170 86 166 175 114 202 70 182 45 145 58 104Z" fill="#647d8e"/>
+<path d="M85 70L118 65 132 98 118 145 88 173 60 140Z" fill="#82949b"/>
+<path d="M207 52L250 68 277 104 290 145 265 182 223 202 173 175 173 84Z" fill="#627b8c"/>
+<path d="M210 64L245 84 267 123 257 155 228 180 197 152 194 95Z" fill="#7b8e97"/>
+<path d="M144 32L181 24 213 38 225 68 210 99 170 119 136 101 122 72Z" fill="#607a8d"/>
+<path d="M169 29L172 49 163 72 171 97 185 111 174 119 162 105 153 76 162 52 158 33Z" fill="#d2c3a0"/>
+<path d="M172 119L176 141 169 169 172 182" fill="none" stroke="#cab89a" stroke-width="7"/>
+<path d="M67 176L99 187 122 183M225 187L248 184 266 173" fill="none" stroke="#9eab9e" stroke-width="5"/>
+<path d="M88 172L110 163 123 175 111 189 85 191Z M236 168L251 169 262 182 247 193 224 186Z" fill="#6a7852"/>
+</g>
+<!-- Detail pincer and eye -->
+<g transform="translate(855 124)">
+<path d="M23 55L45 31 92 28 126 45 151 78 139 111 106 128 61 123 26 101Z" fill="#6d8391"/>
+<path d="M24 55L47 42 82 41 99 55 82 86 46 104 27 100Z" fill="#9daaa7"/>
+<path d="M122 96L160 99 185 122 175 138 155 128 136 133 102 145 91 133Z" fill="#687d88"/>
+<path d="M116 130L142 118 157 120 175 138 162 132 140 137 124 141Z" fill="#d1c19e"/>
+<path d="M210 40L245 26 279 43 287 77 264 104 226 103 201 77Z" fill="#273a41"/>
+<path d="M217 48L245 36 272 51 275 75 255 93 226 92 213 71Z" fill="#c39a5d"/>
+<path d="M239 45L252 43 260 59 258 78 247 87 235 71Z" fill="#5a4934"/>
+<path d="M228 49L235 43 245 45 242 54 233 60Z" fill="#d9b580"/>
+<path d="M18 144L45 154L90 157" stroke="#cfc29c" fill="none"/>
+<path d="M244 104L263 143L292 143" stroke="#cfc29c" fill="none"/>
+</g>
+</g>
+<g text-anchor="middle" font-size="16" font-weight="bold">
+<text x="244" y="489">AVANT · pinces et regard mats</text><text x="634" y="489">ARRIÈRE · quatre vrais appuis</text><text x="1000" y="304">DÉTAIL · SEL / IRIS</text>
+</g>
+<g font-size="13" fill="#c1d3cb"><text x="53" y="511">La grande pince et la petite gardent leurs profils,</text><text x="53" y="531">leurs ouvertures et leur portée d'origine.</text><text x="469" y="511">Même carapace fendue, mêmes trois plaques.</text><text x="469" y="531">Les articulations émergent du rocher.</text><text x="856" y="331">Abrasion claire : assez large à l'échelle du jeu,</text><text x="856" y="350">pas de halo ni d'yeux lumineux.</text><text x="856" y="374">Iris ambre, pupille sombre, relief local</text><text x="856" y="393">sans nouveau signal de phase ou de dégâts.</text>
+</g>
+<path d="M42 555H1198" stroke="#829b91"/>
+<g transform="translate(58 576)">
+<rect width="59" height="39" fill="#647b8e"/><rect x="70" width="59" height="39" fill="#89999f"/><rect x="140" width="59" height="39" fill="#d2c3a0"/><rect x="210" width="59" height="39" fill="#c39a5d"/><rect x="280" width="59" height="39" fill="#6a7852"/>
+<g font-size="12"><text y="55">Ardoise</text><text x="70" y="55">Érosion</text><text x="140" y="55">Sel mat</text><text x="210" y="55">Ambre</text><text x="280" y="55">Lichen</text></g>
+</g>
+<text x="430" y="593" font-size="15" font-weight="bold">Contrat : garder le camouflage minéral sans masquer les membres.</text>
+<text x="430" y="616" font-size="13">Retouche locale des yeux et pinces, même enveloppe et mêmes repères.</text>
+<text x="430" y="638" font-size="13">25 os, weights/contacts, alerte et charge inchangés ; pas de dalles supplémentaires.</text>
+<text x="42" y="711" font-size="13" fill="#9dbcae">Dessin original de reprise avant Blender, non rétroactif. La lumière de studio n'appartient jamais au jeu.</text>
+</g></svg>

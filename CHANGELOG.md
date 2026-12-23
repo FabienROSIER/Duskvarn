@@ -1,5 +1,17 @@
 # Historique
 
+## 0.1.125 · Établi I, lecture des outils de début (laboratoire non publié)
+
+- Planche originale préalable, sculpture réelle maillet/chanvre/vis et mors mobile, atlas original. Outils plus distincts en miniatures de studio, même base/table/planche/pivot, même collision et enveloppe, aucune intersection supplémentaire des outils mesurés. Établi II et caillebotis inchangés.
+- Qualification CPU et preuve Chromium indépendante conservées ; aucune affirmation de recette cumulative ou de téléphone physique.
+
+## 0.1.124 · Fend-Sel, lecture des pinces et appuis en ardoise salée (laboratoire non publié)
+
+- Planche originale préalable, vraie sculpture localisée des yeux/pinces, atlas original ardoise/sel mat/ambre, meilleure articulation visible en studio faible lumière. Trois plaques et asymétrie historiques préservées, aucune émission ni signal de combat ajouté.
+- Ancres, AABB, 25 os, poids, inverse bind, UV et indices bit-identiques ; aucun changement IA, dégâts, collision ou animation. Qualification CPU et preuve Chromium indépendante conservées ; aucune affirmation de recette cumulative ou de téléphone physique.
+
+- Complément interface sabots, craie, HUD hache/nuit : 6 RED authentiques, 8/8 ciblés GREEN sur branche indépendante ; mêmes coûts, états native et carnets. Pré-cumul .125 laboratoire non qualifié sur candidat .123 exact, sans PR, publication ni recette exhaustive.
+
 ## 0.1.123 · Cape doublée, reprise portée sur le Naufragé (laboratoire non publié)
 
 - Planche visuelle originale préalable et sculpture réelle sur la source Blender : relief local pour dégager les éclats ocre qui traversaient la surpièce, palette marine et doublure de lin. Pan long, capuche, sac et corde préservés. Même UV, indices, pivot identité, montage Spine et budget 672 triangles; aucun changement gameplay, froid, animation, hache ou pic.
