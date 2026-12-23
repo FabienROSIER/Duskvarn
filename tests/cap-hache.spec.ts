@@ -1,3 +1,4 @@
+import {waitVestigesReady} from './vestiges-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,restore,serialize} from '../src/world.ts';
 
@@ -59,7 +60,7 @@ test('ni repère trompeur à portée concurrente, ni priorité sur une interacti
   await page.goto('/');await page.locator('#continue').tap();
   await expect(page.getByRole('button',{name:'Cueillir des fibres',exact:true})).toBeEnabled();
   await expect(page.locator('#hint')).toHaveText('Cueillir des fibres');
-  await page.goto('/?stele');await page.locator('#continue').tap();
+  await page.goto('/?stele');await page.locator('#continue').tap();await waitVestigesReady(page);
   await expect(page.getByRole('button',{name:'Lire la stèle brisée',exact:true})).toBeEnabled();
   await expect(page.locator('#hint')).toContainText('Lire la stèle brisée');
 });

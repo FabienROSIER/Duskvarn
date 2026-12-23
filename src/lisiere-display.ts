@@ -14,6 +14,12 @@ export function lisiereAssetBarrier(s:State,ready:boolean,excursion:boolean){
   return !!site&&dist(s.player,site)<=5&&(s.lisiere?.rest??0)<=10.02;
 }
 
+/** Les ruines ont des obstacles jusqu'à 2,7m et une lecture à 3,3m.
+ * Rayon 6m : garde également toute frappe locale pouvant croiser leur emprise. */
+export function vestigesAssetBarrier(s:State,ready:boolean,excursion:boolean):boolean{
+ return !ready&&!excursion&&!atSea(s)&&s.region==='home'&&dist(s.player,s.ruins)<=6;
+}
+
 /** Le Fend-Sel natif avertit à 3,5 m, frappe à moins de 1,23 m ; le héros
  * peut frapper à 2,7m. Garde locale 5m, avant un pas relatif max .254m. */
 export function fendAssetBarrier(s:State,ready:boolean,excursion:boolean):boolean{

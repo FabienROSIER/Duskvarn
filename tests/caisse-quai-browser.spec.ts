@@ -1,3 +1,4 @@
+import {waitVestigesReady} from './vestiges-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {choose,dist,newWorld,restore,serialize,step} from '../src/world.ts';
 
@@ -121,7 +122,7 @@ test('PC : hors rayon le quai reste un repère sans permettre d’ouvrir la cais
 
 test('PC : la stèle se lit à l’aube sans prendre la caisse non ouverte au quai',async({page},info)=>{
   test.setTimeout(65000);
-  await prepare(page,'ruines');await page.locator('#continue').click();
+  await prepare(page,'ruines');await page.locator('#continue').click();await waitVestigesReady(page);
   await expect(page.locator('#objective')).toHaveText('Ruines · stèle brisée');
   await expect(page.locator('#hint')).toHaveText('Lire la stèle brisée');
   await expect(page.locator('#gather')).toHaveAccessibleName('Lire la stèle brisée');

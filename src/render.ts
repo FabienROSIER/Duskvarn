@@ -642,12 +642,8 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType
     stone.shape(peb,0xb1a582,home.x+x,at(home,x,z)+.02,home.z+z,.25,.13,.26,.4,a,.24);
   }
   const stamps=vestigePlacements(seed,ruin,at,hash);
-  const ruined=new Clay();
-  for(const p of stamps){
-    const legacy=p.kind==='SplitRock'?peb:p.kind==='Cap'||p.kind==='Chip'?sharp:(parts?.ashlar??cube);
-    ruined.shape(legacy,p.tint,...p.pos,...p.scale,...p.rotation,p.fleck);
-  }
-  const ruinStones=sculpt(ruined);
+  // À distance, pas de faux volumes. Les 42 matrices s'appliquent seulement au vrai GLB.
+  const ruinStones=mesh(new T.BufferGeometry());
   const stele=mesh(dock.stele);
   stele.position.set(ruin.x,at(ruin),ruin.z);
   out.add(stele,ruinStones);
@@ -1285,13 +1281,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const near=s.region==='home'&&!atSea(s)&&dist(s.player,s.ruins)<20;
     if(near)preloadVestiges();
     const model=vestigesAsset?.model;
-    if(near&&model&&landmarks&&landmarks.ruinStones.material!==model.material){
+    if(model&&landmarks&&landmarks.ruinStones.material!==model.material){
       const shape=mergeVestiges(model,landmarks.stamps);
       landmarks.ruinStones.geometry.dispose();
       landmarks.ruinStones.geometry=shape;
       landmarks.ruinStones.material=model.material;
     }
-    const mode=near?(model?'blender':'secours'):'aucun';
+    const mode=near?(model&&landmarks?.ruinStones.material===model.material?'blender':vestigesAttempted&&!vestigesLoading?'indisponible':'chargement'):'aucun';
     if(canvas.dataset.vestiges!==mode)canvas.dataset.vestiges=mode;
   }
   let refugeModel:Awaited<ReturnType<typeof makeRockRefuge>>|undefined;
@@ -1536,7 +1532,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     for(const slot of [casierAsset,benchAsset,ateliersAsset])if(slot.status()==='indisponible')void slot.request(true);
     if(gardenWanted)preloadGarden(true);
     if(sawmillWanted)preloadSawmill(true);
-    if(canvas.dataset.vestiges==='secours'||canvas.dataset.creteVestige==='indisponible')preloadVestiges(true);
+    if(canvas.dataset.vestiges==='indisponible'||canvas.dataset.creteVestige==='indisponible')preloadVestiges(true);
     if(canvas.dataset.patelleModele==='indisponible')preloadPatelle(true);
     if(canvas.dataset.fendSel==='indisponible')preloadFend(true);
     if(pierAttempted)preloadPier(true);

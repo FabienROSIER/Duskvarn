@@ -1,3 +1,4 @@
+import {waitVestigesReady} from './vestiges-ready.ts';
 import {expect,test} from '@playwright/test';
 import {newWorld,serialize} from '../src/world.ts';
 
@@ -9,7 +10,7 @@ test('après avoir lu la stèle sans hache, la fabrication reste possible sans q
     Object.assign(s.player,s.ruins);
     Object.assign(s.bag,{bois:2,pierre:2,fibre:1});
     await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
-    await page.goto('/');await page.locator('#continue').tap();
+    await page.goto('/');await page.locator('#continue').tap();await waitVestigesReady(page);
     const cap=page.locator('#objective');
     await expect(cap).toHaveText('Ruines · stèle brisée');
     await expect(page.locator('#gather')).toHaveAccessibleName('Lire la stèle brisée');
@@ -21,7 +22,7 @@ test('après avoir lu la stèle sans hache, la fabrication reste possible sans q
     await page.locator('#close-book').tap();
     await expect(cap).toContainText('Première aube · rivage libre');
     expect((await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),key)).axe).toBe(true);
-    await page.reload();await page.locator('#continue').tap();
+    await page.reload();await page.locator('#continue').tap();await waitVestigesReady(page);
     await expect(cap).toContainText('Première aube · rivage libre');
   }finally{await ctx.close();}
 });

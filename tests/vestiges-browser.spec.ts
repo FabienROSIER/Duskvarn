@@ -1,3 +1,4 @@
+import {waitVestigesReady} from './vestiges-ready.ts';
 import {expect, test, type Page} from '@playwright/test';
 import {newWorld,restore,serialize} from '../src/world.ts';
 const key='duskvarn-v1-1',url='**/vestiges-rivage-*.glb';
@@ -33,7 +34,7 @@ test('les vestiges restent absents au départ ; au nord, la stèle originale pas
   p.on('pageerror',e=>errors.push(e.message));
   await load(p);
   const scene=p.locator('canvas');
-  await expect(scene).toHaveAttribute('data-vestiges','blender',{timeout:14000});
+  await waitVestigesReady(p);
   await expect(scene).toHaveAttribute('data-rivage','blender');
   await expect(p.locator('#hint')).toContainText('Lire la stèle brisée');
   await capture(p,info.outputPath('vestiges-pc-jour-apres.png'));
@@ -41,13 +42,13 @@ test('les vestiges restent absents au départ ; au nord, la stèle originale pas
   await expect(p.locator('#notice').and(p.getByText('Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »'))).toBeVisible();
   expect((await read(p)).visits.ruins).toBe(true);
   await p.reload();await p.locator('#continue').click();
-  await expect(scene).toHaveAttribute('data-vestiges','blender',{timeout:14000});
+  await waitVestigesReady(p);
   expect((await read(p)).visits.ruins).toBe(true);
   await expect(p.locator('#hint')).not.toContainText('Lire la stèle brisée');
   expect(errors).toEqual([]);
  }finally{await at.close();}
 });
-test('tactile sous la pluie : stèle inchangée pendant un refus des pierres, puis relance visuelle',async({browser},info)=>{
+test('tactile sous la pluie : refus des pierres, pause sûre puis lecture réelle après relance Blender',async({browser},info)=>{
  test.setTimeout(75000);
  const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  try{
@@ -57,21 +58,38 @@ test('tactile sous la pluie : stèle inchangée pendant un refus des pierres, pu
   await load(p,scenario(true));
   const canvas=p.locator('canvas');
   await expect.poll(()=>attempts).toBe(1);
-  await expect(canvas).toHaveAttribute('data-vestiges','secours');
+  await expect(canvas).toHaveAttribute('data-vestiges','indisponible');
+  await expect(p.locator('#pause-panel')).toBeVisible();await expect(p.locator('#resume')).toBeDisabled();
+  await expect(p.locator('#lisiere-model-warning')).toContainText('Vestiges du Rivage');
   await expect(canvas).toHaveAttribute('data-rivage','blender');
-  await expect(p.locator('#hint')).toContainText('Lire la stèle brisée');
-  await capture(p,info.outputPath('vestiges-portrait-pluie-avant.png'));
-  await p.locator('#gather').tap();
-  expect((await read(p)).visits.ruins).toBe(true);
-  await p.locator('#pause').tap();
-  await expect(p.locator('#models-status')).toContainText('Vestiges · secours');
+  const bytes=()=>p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
+  const before=await bytes();await capture(p,info.outputPath('vestiges-portrait-pluie-avant.png'));
+  expect((await read(p)).visits.ruins).toBe(false);
+  await expect(p.locator('#models-status')).toContainText('Vestiges · indisponible');
   await p.unroute(url);
-  await p.locator('#retry-models').tap();
+  await p.locator('#retry-lisiere').tap();
   await expect(canvas).toHaveAttribute('data-vestiges','blender',{timeout:14000});
   await expect(p.locator('#models-status')).toContainText('Vestiges · Blender');
-  await p.locator('#resume').tap();
+  expect(await bytes()).toEqual(before);await p.locator('#resume').tap();
+  await expect(p.locator('#hint')).toContainText('Lire la stèle brisée');await p.locator('#gather').tap();
   await capture(p,info.outputPath('vestiges-portrait-pluie-apres.png'));
   expect((await read(p)).visits.ruins).toBe(true);
   expect(errors).toEqual([]);
  }finally{await c.close();}
+});
+
+test('ancien carnet des ruines : transport suspendu, retry distinct et réponse tardive sans déplacement avant reprise',async({page:p})=>{
+ test.setTimeout(80000);
+ const at=new Date('2026-12-23T09:00:00Z');await p.clock.install({time:at});await p.clock.pauseAt(new Date(at.getTime()+1000));
+ let parked:import('@playwright/test').Route|undefined;const retries:string[]=[],errors:string[]=[];
+ p.on('pageerror',err=>errors.push(err.message));
+ await p.route(/\/vestiges-rivage-[^?]+\.glb/,r=>{if(new URL(r.request().url()).searchParams.has('retry')){retries.push(r.request().url());return r.continue();}parked=r;return;});
+ await load(p);await p.clock.runFor(150);await expect.poll(()=>!!parked).toBe(true);await expect(p.locator('#pause-panel')).toBeVisible();await expect(p.locator('#resume')).toBeDisabled();
+ const bytes=()=>p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key),before=await bytes();
+ await p.clock.fastForward(12500);await p.clock.runFor(150);await expect(p.locator('#scene')).toHaveAttribute('data-vestiges','indisponible');expect(await bytes()).toEqual(before);
+ await p.locator('#retry-lisiere').click();await expect(p.locator('#scene')).toHaveAttribute('data-vestiges','blender',{timeout:20000});await p.clock.runFor(150);
+ expect(retries).toHaveLength(1);expect(new URL(retries[0]).searchParams.get('retry')).toBe('2');
+ const original=parked!.request().url(),responded=p.waitForResponse(r=>r.url()===original);await parked!.continue();await responded;await p.clock.runFor(150);
+ expect(await bytes()).toEqual(before);expect(errors).toEqual([]);await expect(p.locator('#resume')).toBeEnabled();
+ await p.locator('#resume').click();await p.clock.runFor(150);await p.locator('#gather').click();expect((await read(p)).visits.ruins).toBe(true);
 });
