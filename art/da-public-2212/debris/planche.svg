@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660">
+<rect width="1000" height="660" fill="#eadfc5"/><path d="M25 92H975M25 453H975" stroke="#847763" stroke-width="2"/>
+<g font-family="sans-serif" fill="#354741">
+<text x="35" y="46" font-size="29" font-weight="bold">DUSKVARN • TRACES DU RIVAGE</text><text x="35" y="74" font-size="16">Planche originale | faible polygone | bois clair et schiste salé | 23 décembre</text>
+<text x="42" y="128" font-size="21">01 — Entaille de récolte</text><text x="367" y="128" font-size="21">02 — Pierre érodée</text><text x="695" y="128" font-size="21">03 — Éclat de schiste</text>
+<g stroke="#4f5c53" stroke-width="2">
+<path d="M107 154L248 153L252 389L95 400Z" fill="#785b3e"/><path d="M107 154L135 165L132 384L95 400Z" fill="#564b38"/><path d="M179 155L192 394" stroke="#a57f4f" stroke-width="8"/>
+<path d="M98 248L158 232L247 244L224 268L151 274L99 262Z" fill="#e8c680"/><path d="M100 291L171 279L245 286L222 301L145 313L99 302Z" fill="#cfaa6b"/><path d="M101 250L151 249L224 255" stroke="#b48b52"/><path d="M103 294L159 296L223 292" stroke="#aa8050"/>
+<path d="M376 305L395 226L449 185L528 192L601 242L612 312L569 366L484 384L409 361Z" fill="#85918d"/>
+<path d="M376 305L449 267L484 384L409 361Z" fill="#647475"/><path d="M449 185L449 267L528 192Z" fill="#a5ad9b"/><path d="M449 267L528 192L601 242L575 286Z" fill="#b3b19a"/><path d="M449 267L575 286L569 366L484 384Z" fill="#7b8887"/><path d="M575 286L612 312L569 366Z" fill="#52656b"/>
+<path d="M703 325L743 258L815 232L931 255L960 305L905 352L788 370L728 352Z" fill="#7c8b87"/>
+<path d="M743 258L815 232L931 255L884 285L788 300Z" fill="#c1c0aa"/><path d="M703 325L788 300L788 370L728 352Z" fill="#5c6e71"/><path d="M788 300L884 285L905 352L788 370Z" fill="#8b9991"/><path d="M884 285L931 255L960 305L905 352Z" fill="#6c807e"/>
+</g>
+<text x="42" y="426" font-size="15">Deux stries • arbre vivant récoltable seulement</text><text x="367" y="426" font-size="15">Gabarit sphéroïde • sel et lichen</text><text x="695" y="426" font-size="15">Gabarit anguleux • feuillets brisés</text>
+<text x="42" y="490" font-size="21">Pigments / atlas peint</text>
+<g><rect x="42" y="509" width="106" height="62" fill="#e8c680"/><rect x="148" y="509" width="106" height="62" fill="#cfaa6b"/><rect x="254" y="509" width="106" height="62" fill="#b48b52"/><rect x="360" y="509" width="106" height="62" fill="#a5ad9b"/><rect x="466" y="509" width="106" height="62" fill="#84918c"/><rect x="572" y="509" width="106" height="62" fill="#b3b19a"/><rect x="678" y="509" width="106" height="62" fill="#647475"/><rect x="784" y="509" width="106" height="62" fill="#52656b"/></g>
+<text x="42" y="607" font-size="16">Pivots et placements historiques conservés. Esquisse de forme, non plan de collision.</text><text x="42" y="635" font-size="14">Le modèle de l'entaille garde le signal de récolte. Les pierres décoratives restent non interactives.</text>
+</g></svg>

@@ -1,0 +1,15 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:34) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:47) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:82) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/poissons-veillemer-browser.spec.ts:6:1 › Banc Veillemer jour › Poissons Blender : absence lors du refus, reprise sur Pause, carnet et action native inchangés (3.9s)
+  ✓  2 tests/poissons-veillemer-browser.spec.ts:6:1 › Banc Veillemer nuit › Poissons Blender : absence lors du refus, reprise sur Pause, carnet et action native inchangés (3.3s)
+
+  2 passed (9.3s)

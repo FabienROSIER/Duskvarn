@@ -1,5 +1,11 @@
 # Duskvarn | Feuille de route
 
+## Point laboratoire .113 — DA normale (non publié)
+
+- **Fait et vérifié CPU :** banc de Veillemer (9 instances), optiques des amers et débris/entailles Blender cumulés sur candidat .112 exact. 654 natifs, build, 495 parcours uniques dont 491 conservés, 19/19 ciblés Chromium. Budget Goulet 32 seeds inchangé max 9 980 ; baisse des triangles poissons/débris et optiques toujours deux appels cadre/verre. Source/planches archivées. [Détails](docs/QA-CUMUL-DA-NORMAL-113-LAB.md).
+- **À améliorer :** QA visuelle cumulative réelle jour/nuit/mobile, vérifier les petites silhouettes, les entailles et le retour sur un carnet. Les contrôles isolés archivés ne remplacent pas la recette de cumul. Gardes des secours legacy trompeurs séparées .114 à qualifier, aucune conformité DA exhaustive revendiquée.
+- **Reste à faire :** .112 publique et vérifiée → reparent .113 exact → revue indépendante, recette exhaustive GitHub et preuve Pages. Aucune nouvelle durée de jeu revendiquée ; les projets de longévité et ligne rouge restent séparés. Les détails et états ci-dessous concernent préparation .112 et jalons historiques.
+
 ## État synthétique au 23/12/2026 — préparation 0.1.112
 
 Dernière version **publique et vérifiée** : .111 (b3269acf, [jeu](https://fabienrosier.github.io/Duskvarn/?v=b3269acf), 478/478 parcours, 49 garde-fous CI, 68/68 fichiers Pages SHA exacts, manifest `2eff15eab3e7ea373c2e7c036697aa495f558c295811b34b50fc6f5c1f7d1a21`; [production #212](https://github.com/FabienROSIER/Duskvarn/actions/runs/51275268968) et deux smokes publics sur les vrais gestes, 2/2 en 39,4 s). Cette .112 reste **candidate non publiée**, reparent préparé sur cet arbre exact ; PR115 a révélé deux attentes historiques de statut Cloches à actualiser, nouvelle recette exhaustive nécessaire avant fusion. .110 demeure un jalon public historique (db25a0ba).

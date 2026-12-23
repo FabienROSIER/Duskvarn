@@ -1,5 +1,12 @@
 # Historique
 
+## 0.1.113 · Poissons, optiques d'amers et débris du Rivage (laboratoire non publié)
+
+- Poissons de Veillemer : vrai modèle Blender corrigé au gabarit historique, neuf instances et matériau nocturne lisible, aucun changement de pêche/placement/état natif ni faux icosa de secours. Claie ou ponton masquent le banc comme avant.
+- Amers : verre satiné Blender et cadre de lanterne Rivage existant, formes et pose des deux mouillages natives préservées, absence explicite lors d'un chargement ou refus ; retry borné et libération tardive. Aucune collision, source lumineuse de gameplay ou voie nouvelle.
+- Rivage : traces de coupe et fragments d'ornement Blender chargés synchroniquement depuis les buffers exacts, pas de fausse entaille sur pin décoratif ou souche. Terrain et sauvegardes inchangés. Le résultat est une correction DA, pas une nouvelle mécanique ni une preuve de performance téléphone.
+- Cumul .112 intact (Halle, quai Cloches, calcaire, pictogrammes, Aiguilles et ateliers). 654 tests moteur verts, build, 495 parcours recensés dont 491 historiques conservés, 19/19 ciblés Chromium cumulés sans retry. [Preuves, provenance et limites](docs/QA-CUMUL-DA-NORMAL-113-LAB.md). Recette intégrale à faire, .112 elle-même non publiée au départ de cette branche. Reparent obligatoire sur .112 publique vérifiée et recette complète après revue. Gardes de secours .114 séparées, aucune publication ni fusion.
+
 ## 0.1.112 · Halle, quai des Cloches, calcaire et pictogrammes (candidat non publié)
 
 - Halle de la Cité : portique, fragments de ruines, quatre toits noyés et inlay de jardin sont de vrais maillages Blender dessinés avant modélisation. Les toits suivent les états natifs du caisson, du ponton et des terrasses ; le recouvrement flottant historique est traité sans modifier l'énigme, le relief, les appuis ni la constructibilité. [Preuves Halle](docs/QA-HALLE-BLENDER-LAB.md).

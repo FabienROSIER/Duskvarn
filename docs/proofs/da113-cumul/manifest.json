@@ -1,0 +1,86 @@
+[
+  {
+    "name": "320-poissons",
+    "png_sha256": "6918f6621942b588e4a8f01ade672f4dd42bcc326cd86587a8a3accd5a430bd0",
+    "jpeg_sha256": "6ab8aee42b2d321dae71cb2b34df26d7288dff553741ea24911c7d96d879cb99",
+    "path": "test-results/poissons-veillemer-browser-75b3f--et-action-native-inchangés/blender.png"
+  },
+  {
+    "name": "844-poissons-nuit",
+    "png_sha256": "0a53b5c028b7c0aa4e209c495d059663a3ee305adf84877315298061cca6b05a",
+    "jpeg_sha256": "ddf4a859e6f09b9c8be96b3489f7618fc1ed95fa0893d947e18071c3b14fb961",
+    "path": "test-results/poissons-veillemer-browser-976cd--et-action-native-inchangés/blender.png"
+  },
+  {
+    "name": "320-poissons-absents",
+    "png_sha256": "3d97d20f344ab089ee65fe111ed446c2495ae4b19af0f113f465b1d80dc95d65",
+    "jpeg_sha256": "236c40a44a499d68ef4736bb1f31508ce1819d525f59a4f88e9e1b369645a596",
+    "path": "test-results/poissons-veillemer-browser-75b3f--et-action-native-inchangés/absence-scene.png"
+  },
+  {
+    "name": "844-poissons-absents",
+    "png_sha256": "6827172b74c1ec10ab48b808cb1038e2a80c133a03fafa62bdc29318687a21cc",
+    "jpeg_sha256": "fa647598f09723c19cf8252548b76ca8ff745363d5359e758757fd8e3a4c8414",
+    "path": "test-results/poissons-veillemer-browser-976cd--et-action-native-inchangés/absence-scene.png"
+  },
+  {
+    "name": "320-optique",
+    "png_sha256": "4adca6778d5a7cb51852702f60775b9afa10d1e184ab99f0a890589fa0436870",
+    "jpeg_sha256": "bd4a8100f3bba008540d6d6b4d3ac022341e51533e9c41bf5d02f6218c618b66",
+    "path": "test-results/optique-amers-browser-Amer-643c2-le-sans-modifier-navigation/optique-blender.png"
+  },
+  {
+    "name": "844-optique-nuit",
+    "png_sha256": "cad8dd28cf1fea80838dc647340e6bcd6edd54b25b29c1cbeec753ed6b15f8e1",
+    "jpeg_sha256": "398e4f01296a8d1b8a92d5c58f76f61d52ac004096a62b178a475630cbb14d8d",
+    "path": "test-results/optique-amers-browser-Amer-03ebd-le-sans-modifier-navigation/optique-blender.png"
+  },
+  {
+    "name": "320-optique-absente",
+    "png_sha256": "47d639fa5b8b5f861cb341cafff0a9862a45fc7d213c36a7c50a615443d52266",
+    "jpeg_sha256": "7cc926519ba675d256cbc700a236548fcfc58f56345992dd1803722b5cd9293c",
+    "path": "test-results/optique-amers-browser-Amer-643c2-le-sans-modifier-navigation/optique-absente.png"
+  },
+  {
+    "name": "844-optique-absente",
+    "png_sha256": "a8f0680ed3b0afcc92bfb812334da956431256d59954719fcc1ae5a5cdcb8fd3",
+    "jpeg_sha256": "16925ce3311c3c85cf32a325b28af8bc7c0c6f5ae7dea712f7a05f60a8b80395",
+    "path": "test-results/optique-amers-browser-Amer-03ebd-le-sans-modifier-navigation/optique-absente.png"
+  },
+  {
+    "name": "rive-retard",
+    "png_sha256": "17c44b3dab1cf2dcca21a9db6bf211b6d2d6dc0ac1e37fabf241d648677beb34",
+    "jpeg_sha256": "8bd2aa298f3fca03e312e0f705c7f8fde4d456bc3fce70fe56e358fe506f74d7",
+    "path": "test-results/rivage-browser-le-rivage-r-48278-de-retard-du-modèle-Blender/treuil-retard.png"
+  },
+  {
+    "name": "rive-absence",
+    "png_sha256": "8174a3e70668dd7c29fe988e810cd70381ab879055d0b4918888f415604806e8",
+    "jpeg_sha256": "3a3bce4718b8f054eab69462fb2a8af34c76a4018e06b60e67e0b2b7a85dcdd5",
+    "path": "test-results/rivage-browser-le-rivage-r-5ce58-e-absence-du-modèle-Blender/treuil-absence.png"
+  },
+  {
+    "name": "844-Halle-ponton",
+    "png_sha256": "89fd2e6edd0be29561b7953a01af8efb35a9f18017b43e21cc10cf9a0f2d5274",
+    "jpeg_sha256": "17eed6d508ef812d559163499591ab69edcb588857bf5c7ae72e54158f01e39d",
+    "path": "test-results/halle-blender-browser-Hall-6b1db-montés-sans-modifier-carnet/halle-ponton.png"
+  },
+  {
+    "name": "844-quai-amarrage",
+    "png_sha256": "9827722b315d50c5e5a56da365b1cf9285590faf14d2cd2ecc5097a886eb84c1",
+    "jpeg_sha256": "a7c9477ee57ac3f9679bccb9b369b9ba0ad08264c03df96004b98563789db4db",
+    "path": "test-results/quai-cloches-visual-quai-C-fc1b7-ue-et-reprise-rembarquement/amarrage.png"
+  },
+  {
+    "name": "320-ui-plans",
+    "png_sha256": "35edf9ad761284fe64c7a99469fbb3fd6549a605cfa94357d4689992da0945bb",
+    "jpeg_sha256": "be9ae657ae47fdb41f29c6ab72be9a1a9e84950f82f3627d96869a6b135460f2",
+    "path": "test-results/ui-pictos-320×480-plans-re-f47ac--sans-perdre-leurs-libellés/plans.png"
+  },
+  {
+    "name": "844-ui-plans",
+    "png_sha256": "13bf396938d9f6e8219d334639ea988487190a608a1528ea035db6711e6ef2ef",
+    "jpeg_sha256": "68c64da3b0042599df2da4a77e5e2a43309d912d5df79212613ca8b72c489e4b",
+    "path": "test-results/ui-pictos-844×390-plans-re-c6401--sans-perdre-leurs-libellés/plans.png"
+  }
+]
