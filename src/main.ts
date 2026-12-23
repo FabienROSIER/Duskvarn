@@ -1,3 +1,4 @@
+import type {DentOwner} from './expedition-dent-owner.ts';
 import {createExpeditionStage,openExpeditionStage,activateStageMoulin,type ExpeditionStage} from './expedition-staging.ts';
 import {mountExpeditionForApp,type ExpeditionAppMount} from './expedition-app-mount.ts';
 import {createExpeditionIndexedDriver,makeExpeditionRepository,readExpeditionCopies} from './expedition-store.ts';
@@ -48,9 +49,22 @@ import {chalkSite,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawCha
 import {constructionGround} from './world.ts';
 import {ferrureAssetBarrier,foursAssetBarrier,forgeSites,forgeView,forgeAction,useForge,forgeWarmth,ferrureStock,ferrureWallIds,forgeLearned,ferrureSupports,canPlaceFerrure,placeFerrure,manageClochesSession} from './fours.ts';
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
-const expeditionLab=import.meta.env.MODE==='expedition-v11-lab';
+const dentLab=import.meta.env.MODE==='expedition-dent-lab';
+const expeditionLab=import.meta.env.MODE==='expedition-v11-lab'||dentLab;
 const expeditionRepo=expeditionLab?makeExpeditionRepository(createExpeditionIndexedDriver()):null;
 let expeditionMount:ExpeditionAppMount|null=null,expeditionStage:ExpeditionStage|null=null,expeditionEpoch=0,expeditionLeaving=false;
+let dentOwner:DentOwner|null=null,dentScene:Awaited<ReturnType<NonNullable<ReturnType<typeof makeRenderer>['prepareDent']>>>|null=null;
+type DentRuntime=ReturnType<typeof import('./dent-app-runtime.ts').makeDentRuntime>;
+let dentApi:Promise<DentRuntime>|undefined,dentRuntime:DentRuntime|undefined;
+function loadDent(){
+ if(!dentLab)throw Error('Dent réservé au laboratoire.');
+ return dentApi??=import('./dent-app-runtime.ts').then(({makeDentRuntime})=>dentRuntime=makeDentRuntime()).catch(error=>{dentApi=undefined;throw error;});
+}
+const activeDentSource=()=>expeditionMount??expeditionStage;
+const dentTrip=()=>dentLab&&dentOwner&&dentRuntime?dentRuntime.presentation(dentOwner.session):null;
+const atDentPass=()=>dentLab&&!!(dentOwner??activeDentSource())&&!!dentRuntime?.passage((dentOwner??activeDentSource())!.session);
+function releaseDentScene(){dentScene=null;scene.releaseDent?.();}
+
 const canvas=$<HTMLCanvasElement>('scene');
 const combatImpact=makeCombatImpact($('combat-impact'),canvas);
 const seedBox=$<HTMLInputElement>('seed');
@@ -84,6 +98,7 @@ heavyAction.addEventListener('click',()=>{
   performCarrelet(heavyKind);
 });
 function performCarrelet(action:Parameters<typeof useCarrelet>[1]){
+  if(dentLab&&dentTrip())return;
   if(!allowCarrelet(action))return;
   const r=useCarrelet(s,action);
   if(r.ok)scene.gesture(s,action==='lift'?'pickup':'use');
@@ -203,6 +218,7 @@ let joy={x:0,z:0},joystickID=-1,lag=0;
 const SIM_DT=1/60;
 let previousMotion:MotionPose|undefined;
 const motionPose=():MotionPose=>{
+  if(dentLab){const v=dentTrip();if(v)return {x:v.player.x,z:v.player.z,a:v.player.a,zone:v.atSea?'dent-sea':'dent'};}
   const v=presentationCloches(session),p=v?.player??s.player;
   return {x:p.x,z:p.z,a:p.a,zone:v?(v.atSea?'cloches-sea':'cloches'):atSea(s)?'sea':s.region};
 };
@@ -250,9 +266,9 @@ function save(visible=false){
   if(carreletHeldBlocked()){if(visible)feedback('Contrepoids en attente : le carnet original reste intact.',false);return false;}
   if(expeditionLab){
     if(expeditionStage&&!expeditionLeaving){const ok=expeditionStage.save();if(visible||!ok)feedback(ok?'Copie de travail enregistrée.':'Copie de travail changée ailleurs.',ok);return ok;}
-    const mounted=expeditionMount;if(!mounted||expeditionLeaving)return false;
+    const mounted=(dentLab&&dentOwner)||expeditionMount;if(!mounted||expeditionLeaving)return false;
     void mounted.save().then(ok=>{
-      if(mounted!==expeditionMount||expeditionLeaving)return;
+      if(mounted!==((dentLab&&dentOwner)||expeditionMount)||expeditionLeaving)return;
       if(ok){saveConflict.hidden=true;if(visible)feedback('Copie v11 enregistrée.');}
       else{noteConflict();feedback('Copie v11 non enregistrée. Exporte la progression ouverte.',false);}
     });
@@ -322,6 +338,7 @@ function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|nul
   document.body.classList.add('in-game');lockControls();hud();if(!expeditionLab)save();return true;
 }
 function lisiereBlocked(){
+  if(dentLab&&dentTrip())return false;
   return started&&lisiereAssetBarrier(s,canvas.dataset.lisiere==='blender',!!session.excursion);
 }
 function boisBlocked(){
@@ -342,7 +359,7 @@ function roofsBlocked(onlyFailure=false){
   return started&&roofAssetBarrier(s,{toit:valid(canvas.dataset.toit),voile:valid(canvas.dataset.voileRefuge)||canvas.dataset.rivage==='blender'},!!session.excursion);
 }
 function carreletAssets(){return {rack:canvas.dataset.carreletStructure==='blender',weight:canvas.dataset.contrepoidsModele==='blender'};}
-function carreletHeldBlocked(){return started&&carreletHeldBarrier(s,carreletAssets().weight,!!session.excursion);}
+function carreletHeldBlocked(){if(dentLab&&dentTrip())return false;return started&&carreletHeldBarrier(s,carreletAssets().weight,!!session.excursion);}
 function carreletReason(action:CarreletAction){
   if(!carreletAssetBlocked(s,action,carreletAssets()))return '';
   const rackFailure=canvas.dataset.carreletStructure==='indisponible'&&carreletAssetBlocked(s,action,{rack:false,weight:true});
@@ -365,7 +382,7 @@ function quayReason(gesture:string){
 function allowQuay(gesture:string){const why=quayReason(gesture);if(!why)return true;feedback(why,false);hud();return false;}
 function nearReturnQuay(v=voyageStatus(s)){return !session.excursion&&nearNativeReturnQuay(s,v);}
 canvas.addEventListener('quay-model-status',()=>{if(started){hud();if(!menu.hidden)modelStatus();}});
-function constructionBlocked(){return boisBlocked()||ateliersBlocked()||productionBlocked()||roofsBlocked()||forgeModelBlocked()||metalBlocked();}
+function constructionBlocked(){if(dentLab&&dentTrip())return false;return boisBlocked()||ateliersBlocked()||productionBlocked()||roofsBlocked()||forgeModelBlocked()||metalBlocked();}
 function buildModelStatus(kind:Build){
   const d=canvas.dataset;
   if(kind==='porte')return d.constructionBois;
@@ -465,7 +482,7 @@ if(expeditionLab){
   saveConflict.textContent='Copie v11 non enregistrée. Exporte la progression ouverte avant de quitter ; la paire durable est conservée.';
   const exp=document.createElement('button');exp.id='expedition-pair-export';exp.type='button';exp.textContent='Exporter paire durable';
   $('export').after(exp);
-  exp.onclick=async()=>{const m=expeditionMount;if(!m||!expeditionRepo)return;try{download(await expeditionRepo.exportCopy(m.acknowledged()),'duskvarn-v11-paire');}catch{feedback('Paire non exportable.',false);}};
+  exp.onclick=async()=>{if(dentLab&&dentOwner){const snapshot=dentOwner.acknowledged();try{download(await (await loadDent()).repo.exportCopy(snapshot),'duskvarn-dent-paire');}catch{feedback('Paire Dent non exportable.',false);}return;}const m=expeditionMount;if(!m||!expeditionRepo)return;try{download(await expeditionRepo.exportCopy(m.acknowledged()),'duskvarn-v11-paire');}catch{feedback('Paire non exportable.',false);}};
 }
 async function refreshExpeditionCopies(){
   if(!expeditionRepo||intro.hidden)return;
@@ -485,6 +502,7 @@ async function refreshExpeditionCopies(){
       if(!begin(stage.session.cloches.world,emptySlot(),stage.session.cloches)){expeditionStage=null;void refreshExpeditionCopies();return;}feedback('Copie de travail du laboratoire. Originaux conservés.');
     };
     expeditionList.append(stageChoice);
+    if(dentLab){try{await appendDentCopies(current);}catch{if(current())expeditionList.append('Dépôt Dent indisponible. Les copies Moulin restent séparées.');}}if(!current())return;
     if(!rows.length){expeditionList.append('Aucune copie moulin montée.');return;}
     for(const row of rows){
       const checked=await readExpeditionCopies(row);if(!current())return;
@@ -506,6 +524,35 @@ async function refreshExpeditionCopies(){
       };
     }
   }catch{if(current())expeditionList.textContent='Stockage v11 indisponible. Aucun carnet ordinaire touché.';}
+}
+async function appendDentCopies(current:()=>boolean){
+ const api=await loadDent(),rows=await api.repo.list();if(!current())return;
+ const label=document.createElement('p');label.textContent='Dent Blanche · copies indépendantes du laboratoire';expeditionList.append(label);
+ for(const row of rows){
+  const checked=await api.read(row);if(!current())return;
+  const button=document.createElement('button');button.type='button';button.dataset.dentResume=row.id;
+  button.textContent=checked.kind==='stable'?'Reprendre Dent Blanche · graine '+checked.session.cloches.world.seed:'Paire Dent à préserver';
+  button.disabled=checked.kind!=='stable'||!heroReady();if(checked.kind==='stable')button.dataset.heroResume='true';expeditionList.append(button);
+  button.onclick=async()=>{
+   if(!current()||!heroReady())return;
+   const request=++expeditionEpoch,valid=()=>request===expeditionEpoch&&!started&&!intro.hidden&&heroReady()&&!document.hidden;
+   for(const b of expeditionList.querySelectorAll('button'))b.disabled=true;
+   try{
+    const latest=await api.repo.get(row.id);if(!latest||!valid())throw Error('Paire changée.');
+    const checked=await api.read(latest);if(checked.kind!=='stable'||!valid()||!scene.prepareDent)throw Error('Paire indisponible.');
+    if(checked.session.moulin&&!checked.session.dent?.trip&&!await scene.prepareExpeditionParts())throw Error('Moulin indisponible.');
+    if(!valid())throw Error('Sélection annulée.');
+    const model=await scene.prepareDent(checked.session.cloches.world.seed);
+    if(!valid())throw Error('Sélection annulée.');
+    dentScene=model;
+    const owner=await api.resume(latest,api.repo,true,valid,valid,model);
+    if(!owner||!valid())throw Error('Reprise refusée.');
+    dentOwner=owner;expeditionMount=null;expeditionStage=null;sounds.unlock();
+    if(!begin(owner.session.cloches.world,emptySlot(),owner.session.cloches)){dentOwner=null;throw Error('Naufragé indisponible.');}
+    expeditionEpoch++;feedback('Copie Dent reprise. Originaux séparés.');
+   }catch{if(request===expeditionEpoch){releaseDentScene();feedback('Paire Dent conservée ; reprise indisponible.',false);void refreshExpeditionCopies();}}
+  };
+ }
 }
 function showSave(){
   if(expeditionLab){void refreshExpeditionCopies();return;}
@@ -556,11 +603,16 @@ window.addEventListener('storage',e=>{
     try{if(writer.changed(localStorage))noteConflict();}catch{}
   }
 });
-$('retry-models').onclick=()=>scene.retryModels();
+$('retry-models').onclick=dentLab?()=>{scene.retryModels();if(dentScene?.status().model==='indisponible')void dentScene.request(true)?.then(()=>hud());}:()=>scene.retryModels();
 $('retry-lisiere').onclick=()=>scene.retryModels();
 $('retry-construction').onclick=()=>scene.retryModels();
 $('retry-canot').onclick=()=>scene.retryModels();
 function modelStatus(){
+  if(dentLab&&dentOwner&&dentTrip()){
+   const status=dentScene?.status().model??'indisponible';
+   $('models-status').textContent='Dent Blanche · '+status+' — Naufragé · '+canvas.dataset.hero+' — Canot · '+canvas.dataset.canot;
+   $('retry-models').hidden=status!=='indisponible'&&heroReady()&&canotReady();return;
+  }
   const excursion=nomsExcursion(session);
   const calcaire=canvas.dataset.calcaireModele;
   const calcaireText=calcaire===undefined?'':(' — Décor 3D local · '+(calcaire==='blender'?'chargé':calcaire==='erreur'?'indisponible (à recharger)':'chargement'));
@@ -600,6 +652,7 @@ function modelStatus(){
   const allModels=models+(hasCarrelet?' — Carrelet · '+atelierLabel(canvas.dataset.carreletStructure)+' — Contrepoids · '+atelierLabel(canvas.dataset.contrepoidsModele):'');
   if($('models-status').textContent!==allModels+calcaireText)$('models-status').textContent=allModels+calcaireText;
   $('retry-models').hidden=canvas.dataset.ferrureModele!=='indisponible'&&!carreletHeldBlocked()&&(!hasCarrelet||canvas.dataset.carreletStructure==='blender'&&canvas.dataset.contrepoidsModele==='blender')&&!lisiereBlocked()&&!constructionBlocked()&&constructionBois==='blender'&&rivage==='blender'&&hero==='blender'&&axeStatus()!=='indisponible'&&(!s.axe||axeStatus()==='blender')&&(!hasBench||(hasII?pack:bench)==='blender')&&(!hasDeck||pack==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuayVisual||quayReady())&&(!hasQuay||treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur')&&(!hasHalle||halleCite!=='erreur')&&(!hasAulnaie||aulnaieOuvrages!=='erreur')&&(!hasGestes||gouletGestes!=='erreur')&&calcaire!=='erreur'&&(!hasPoissons||poissonsVeillemer!=='erreur')&&(!hasOptique||optiqueAmers!=='erreur');
+  if(dentLab&&dentOwner&&dentScene?.status().model==='indisponible'){$('models-status').textContent+=' — Dent Blanche · indisponible (à recharger)';$('retry-models').hidden=false;}
 }
 function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:SoundId='erreur'){
   watching=null;
@@ -660,6 +713,7 @@ finaleFix.addEventListener('click',()=>{
 function surveyPose(){const p=presentationCloches(session)?.player??s.player;return {p:{x:p.x,z:p.z},a:((Math.PI/2-p.a)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)};}
 function closeSurvey(){const hadSurvey=surveying;surveying=false;surveyPanel.hidden=true;if(hadSurvey)buildTool.focus({preventScroll:true});}
 function showSurvey(){
+  if(dentLab&&dentTrip())return;
   if(blocked()||!session.arpentage||(presentationCloches(session)?.atSea??atSea(s)))return;
   if(surveying){closeSurvey();hud();return;}
   watching=null;cancelBuild();stopOrbit();surveying=true;surveyPanel.hidden=false;hud();chalkDraw.focus({preventScroll:true});
@@ -675,8 +729,61 @@ function surveyAct(kind:'draw'|'erase'){
   if(!surveying||blocked())return;
   const {p,a}=surveyPose();outcome(kind==='draw'?drawChalk(session,p,a):eraseChalk(session,p));
 }
+function finishDentTitle(){
+ scene.setMoulin(undefined);started=false;boatResumeOwed=false;boatSavePending=false;$('canot-loading-notice').hidden=true;closeSurvey();cancelBuild();lockControls();
+ menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game');
+ marker.hidden=true;note.hidden=true;pauseNote.hidden=true;introNote.hidden=true;noteTime=0;
+ sounds.update({wet:false,night:false,paused:true,shore:0},0);
+ postcard=newWorld(chosenSeed()??seedDefault);s=postcard;setOutline();showSave();
+}
+function offerDent(){
+ const source=activeDentSource();if(!source||dentOwner||expeditionLeaving||!atDentPass())return;
+ const ticket=dentRuntime?.select(source,activeDentSource,()=>started&&heroReady()&&canotReady()&&!document.hidden);
+ if(!ticket)return;
+ expeditionLeaving=true;watching=null;lockControls();closeSurvey();
+ const dialog=document.createElement('dialog');dialog.id='dent-consent';dialog.className='glass';dialog.setAttribute('aria-label','Copie Dent Blanche');
+ const title=document.createElement('h2');title.textContent='Dent Blanche · nouvelle copie consentie';
+ const details=document.createElement('p');details.textContent='Prendre la passe du nord dans une copie indépendante. Les carnets historiques, secours et copie Moulin restent intacts. Le modèle réel doit être chargé avant l’entrée.';
+ const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Confirme pour préparer la copie.';
+ const confirm=document.createElement('button');confirm.id='dent-confirm';confirm.textContent='Confirmer la copie Dent';
+ const cancel=document.createElement('button');cancel.id='dent-cancel';cancel.textContent='Annuler';
+ dialog.append(title,details,status,confirm,cancel);document.body.append(dialog);
+ const close=()=>{ticket.invalidate();dialog.close();dialog.remove();expeditionLeaving=false;lockControls();hud();};
+ cancel.onclick=close;dialog.oncancel=e=>{e.preventDefault();if(!ticket.locked())close();};
+ confirm.onclick=async()=>{
+  if(!ticket.confirm(true))return;
+  confirm.disabled=cancel.disabled=true;status.textContent='Préparation du vrai modèle et de la paire…';
+  let created=false;
+  try{
+   if(!await source.save()||!ticket.current()||!scene.prepareDent)throw Error('Source changée.');
+   const api=await loadDent();if(!ticket.current())throw Error('Sélection annulée.');
+   const model=await scene.prepareDent(source.session.cloches.world.seed);dentScene=model;
+   const spec='acknowledged' in source?{kind:'moulin' as const,mount:source,sourceGet:expeditionRepo!.get}:
+    {kind:'legacy' as const,session:source.session,origin:source.id,source:source.source,observed:source.pair(),selected:'primary' as const,leave:async()=>source.save()};
+   const result=await api.handoff(spec,api.repo,{id:'dent-'+('acknowledged' in source?source.acknowledged().id:'legacy-'+source.id),explicit:true,current:()=>ticket.current()&&dialog.open,locked:()=>ticket.locked()&&expeditionLeaving},model);
+   if(result.kind==='ready'){
+    created=true;dentOwner=result.owner;expeditionMount=null;expeditionStage=null;
+    close();if(!begin(dentOwner.session.cloches.world,emptySlot(),dentOwner.session.cloches))throw Error('Montage annulé.');
+    feedback('Passe du nord · copie Dent enregistrée.');return;
+   }
+   created=result.kind==='created';
+  }catch{}
+  close();releaseDentScene();
+  if(created){dentOwner=null;expeditionMount=null;expeditionStage=null;finishDentTitle();feedback('Copie Dent conservée sans activation. Reprends-la explicitement.',false);}
+  else feedback('Copie Dent refusée. Source intacte ; réessaie depuis la passe.',false);
+ };
+ dialog.showModal();confirm.focus();
+}
 function action(){
   if(blocked())return;
+  if(dentLab){
+   const trip=dentTrip();
+   if(dentOwner&&(trip||atDentPass())){
+    if(!trip&&dentScene?.status().model!=='blender'){feedback('Dent indisponible · recharge les modèles depuis Pause.',false);return;}
+    const wasSea=trip?.atSea,r=dentOwner.action();if(wasSea!==dentTrip()?.atSea)lockControls();outcome(r);return;
+   }
+   if(!dentOwner&&atDentPass()){offerDent();return;}
+  }
   if(surveying){surveyAct('draw');return;}
   if(!mode&&canotEmbarkBarrier(session,canotReady())){feedback(canvas.dataset.canot==='indisponible'?'Canot indisponible · réessaie depuis Pause.':'Canot en chargement · attends avant d’embarquer.',false);return;}
   if(session.excursion){
@@ -719,8 +826,9 @@ function action(){
   const tip=firstCarry&&r.ok?counterweightCarryTip(s):undefined;
   outcome(tip?{...r,why:tip}:r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
-function blocked(){return expeditionLeaving||canotBlocked()||carreletHeldBlocked()||lisiereBlocked()||constructionBlocked()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function blocked(){return expeditionLeaving||(dentLab&&!!dentOwner&&(dentOwner.conflict()||!heroReady()))||canotBlocked()||carreletHeldBlocked()||lisiereBlocked()||constructionBlocked()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function openMap(trigger?:HTMLButtonElement){
+  if(dentLab&&dentTrip())return;
   if(session.excursion&&!session.seen)return;
   if(blocked())return;
   const active=document.activeElement;
@@ -777,6 +885,7 @@ function renderGhost(){
   scene.setGhost?.(mode,p,angle,ferrurePreviewValid);
 }
 function prepareBuild(selected:Build='feu'){
+  if(dentLab&&dentTrip())return;
   if(session.excursion){showSurvey();return;}
   if(blocked()||atSea(s))return;
   if(surveying){closeSurvey();hud();return;}
@@ -842,6 +951,24 @@ let citeFailureNotified=false,aulnaieFailureNotified=false;
 function hud(){
   if(!choices.hidden)updateChoiceRoof();
   syncHudInventory();axeWarning();
+  if(dentLab){
+   const d=dentTrip();if(d){
+    $('carrelet-model-local').hidden=$('quay-model-local').hidden=true;
+    $('watch').hidden=voyageBar.hidden=voyageExpand.hidden=quayLift.hidden=quaySail.hidden=cablePanel.hidden=true;
+    $('aulnaie-model-repere').hidden=true;routeExpanded=false;marker.hidden=true;objectivePoint=null;hint.hidden=false;combatCover.textContent='';
+    bearing($('time'),gameTime(s.t)+' · '+(isNight(s.t)?'Nuit':'Jour'),screenOctant(0,-1,azimuth));
+    $('objective').textContent=d.atSea?'Dent Blanche · à la barre':'Dent Blanche · refuge et amer';
+    $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp);
+    for(const key of ['hp','stamina','temp'] as const){const gauge=$('gauge-'+key),value=Math.round(s.player[key]);gauge.style.setProperty('--level',value+'%');gauge.querySelector('b')!.textContent=String(value);}
+    $('sheltered').hidden=!d.exposure.covered;for(const id of ['craft','build','attack'])$<HTMLButtonElement>(id).disabled=true;mapButton.disabled=true;
+    document.body.classList.toggle('aboard',d.atSea);
+    const btn=$<HTMLButtonElement>('gather'),label=d.atSea?(d.action?'Accoster':'À la barre'):(d.action?'Rembarquer':'Explorer à pied');
+    btn.querySelector('span')!.textContent=label;btn.setAttribute('aria-label',label);btn.removeAttribute('aria-describedby');btn.removeAttribute('data-resource-target');btn.disabled=!d.action;btn.classList.toggle('primary',d.action&&!blocked());
+    const ready=dentScene?.status().model==='blender';
+    const text=!ready&&!d.atSea?'Refuge indisponible · Pause pour recharger. Retour au mouillage possible.':d.atSea?'Navigue vers le mouillage, ralentis avant d’accoster.':'Explore le refuge ; le canot attend au mouillage.';
+    bearing(hint,text,screenOctant(d.target.x-d.player.x,d.target.z-d.player.z,azimuth));return;
+   }
+  }
   const trip=presentationCloches(session);
   const nearCite=!trip&&!mode&&!surveying&&!blocked()&&surLeChantierCite(s),citeFailed=canvas.dataset.citeOuvrage==='erreur'||canvas.dataset.halleCite==='erreur';
   if(!citeFailed||s.region!=='shoal')citeFailureNotified=false;
@@ -1162,6 +1289,12 @@ function hud(){
   const helpId=cargoText?voyageCargo.id:ouvrage?.actionName&&!wallCover&&description===ouvrage.hint?hint.id:null;
   if(helpId&&describedBy!==helpId)gatherButton.setAttribute('aria-describedby',helpId);
   else if(!helpId&&(describedBy===voyageCargo.id||describedBy===hint.id))gatherButton.removeAttribute('aria-describedby');
+  if(dentLab&&atDentPass()){
+   const label=dentOwner?'Prendre la passe Dent':'Dent Blanche · créer une copie';
+   gatherButton.querySelector('span')!.textContent=label;gatherButton.setAttribute('aria-label',label);gatherButton.disabled=false;gatherButton.removeAttribute('aria-describedby');gatherButton.classList.toggle('primary',!blocked());hint.hidden=false;bearing(hint,'Passe du nord · choix explicite',null);
+  }else if(dentLab&&dentRuntime&&s.shoalVisited&&s.region==='shoal'&&s.nav.mode==='sailing'&&s.nav.lastDock==='shoal'&&(dentOwner??activeDentSource())){
+   const site=dentRuntime!.island(s.seed);hint.hidden=false;bearing(hint,'Laboratoire · passe Dent au nord du Goulet',screenOctant(site.center.x-s.nav.x,-30-s.nav.z,azimuth));
+  }
   if(surveying&&!wallCover&&!threat&&!patelleThreat&&s.player.temp>35)hint.hidden=true;
   surveyHud();
 }
@@ -1230,10 +1363,11 @@ $('return-title').addEventListener('click',async()=>{
       if(!expeditionStage.save()){feedback('Copie de travail non enregistrée.',false);return;}
       expeditionStage=null;
     }else{
-      const mount=expeditionMount;if(!mount)return;
+      const mount=(dentLab&&dentOwner)||expeditionMount;if(!mount)return;
       expeditionLeaving=true;lockControls();
       const ok=await mount.leave();expeditionLeaving=false;
-      if(!ok||mount!==expeditionMount){noteConflict();feedback('La copie reste ouverte : exporte la progression.',false);return;}
+      if(!ok||mount!==((dentLab&&dentOwner)||expeditionMount)){noteConflict();feedback('La copie reste ouverte : exporte la progression.',false);return;}
+      if(dentLab&&dentOwner){dentOwner=null;releaseDentScene();}
       expeditionMount=null;scene.setMoulin(undefined);
     }
   }else if(!canLeaveSlot())return;
@@ -1255,6 +1389,7 @@ bindTouchAction(quayLift,()=>{
   performCarrelet('lift');
 });
 function strike(){
+  if(dentLab&&dentTrip())return;
   if(session.excursion)return;
   if(blocked()||!allowAxe({kind:'strike'}))return;
   const enemy=s.enemy,hp=enemy?.hp??0,patelleHp=s.patelle?.hp??54,before=s.fight,r=attack(s);
@@ -1312,9 +1447,9 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     range.textContent=distance.toFixed(1).replace('.',',')+' m';
     title.append(range);
     card.append(title);list.append(card);
-    const activeMill=expeditionMount?.session.moulin;
+    const millOwner=(dentLab&&dentOwner)||expeditionMount;const activeMill=millOwner?.session.moulin;
     if(activeMill&&(b.id===activeMill.sawId||b.id===activeMill.crateId)){
-      const detail=document.createElement('p'),v=moulinView(expeditionMount!.session);
+      const detail=document.createElement('p'),v=moulinView(millOwner!.session);
       detail.textContent='Transmission du moulin liée · '+(v?.rack??0)+' planches prêtes · '+(v?.source??0)+' bois. '+(v?.enabled?'En marche':'Arrêté');
       card.append(detail);
       if(b.id===activeMill.sawId){
@@ -1322,7 +1457,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
           const btn=document.createElement('button');btn.type='button';btn.dataset.moulin=key;btn.textContent=label;btn.disabled=disabled||!close;
           btn.onclick=()=>{if(canotBlocked()||carreletHeldBlocked()||constructionBlocked()||scene.expeditionMoulinStatus()!=='blender'||canvas.dataset.scierie!=='blender'||canvas.dataset.casier!=='blender'){feedback('Modèles en attente, aucun débit.',false);return;}const r=go();outcome(r,'outil');drawBook();$('book-note').textContent=r.why;};card.append(btn);
         };
-        const m=expeditionMount!.session;
+        const m=millOwner!.session;
         const linkedBox=s.buildings.find(k=>k.id===activeMill.crateId);
         action('charge','Déposer 3 bois',()=>chargeMoulin(m,3),s.bag.bois<3||!linkedBox||dist(s.player,linkedBox)>3.5||crateTotal(linkedBox.crate)+3>CRATE_LIMIT);
         action('toggle',v?.enabled?'Arrêter le moulin':'Démarrer le moulin',()=>setMoulinEnabled(m,!m.moulin?.enabled));
@@ -1597,6 +1732,7 @@ function openRecipeCrate(id:string,material:typeof crateResources[number]){
 }
 tabs.forEach((tab,i)=>tab.onclick=()=>selectTab(i));
 function openBook(){
+  if(dentLab&&dentTrip())return;
   if(session.excursion)return;
   if(blocked()||atSea(s))return;
   watching=null;lockControls();closeSurvey();cancelBuild();hud();selectTab(category);book.showModal();
@@ -1606,6 +1742,7 @@ closeBookButton.onclick=()=>book.close();
 book.addEventListener('close',()=>{note.hidden=true;noteTime=0;});
 $('craft').onclick=openBook;
 function toggleWatch(){
+  if(dentLab&&dentTrip())return;
   if(blocked()||mode||atSea(s))return;
   if(watching){const rain=watching==='pluie';watching=null;lag=0;feedback(rain?'Attente interrompue.':'Veille interrompue.');hud();return;}
   const can=watchAvailability(s);
@@ -1615,6 +1752,7 @@ function toggleWatch(){
 }
 watchButton.addEventListener('click',toggleWatch);
 function setPassage(course:'large'|'chenal'){
+  if(dentLab&&dentTrip())return;
   if(blocked()||mode||voyageBar.hidden||atSea(s))return;
   const compact=routeExpanded;
   routeExpanded=false;
@@ -1683,7 +1821,8 @@ slots.addEventListener('change',()=>{
   else {save();slot=selected;trackSlot(emptySlot());if(save(true))feedback('Copie enregistrée dans l’emplacement '+slot+'.');}
 });
 $('export').addEventListener('click',()=>{
-  if(started&&expeditionStage)download(saveExpedition(expeditionStage.session),'duskvarn-travail-'+s.seed);
+  if(dentLab&&started&&dentOwner)download(saveExpedition(dentOwner.session),'duskvarn-dent-progression-'+s.seed);
+  else if(started&&expeditionStage)download(saveExpedition(expeditionStage.session),'duskvarn-travail-'+s.seed);
   else if(started&&expeditionMount)download(saveExpedition(expeditionMount.session),'duskvarn-v11-progression-'+s.seed);
   else if(started&&!expeditionLab)download(saveClochesSession(session),'duskvarn-graine-'+s.seed);
 });
@@ -1729,7 +1868,7 @@ window.addEventListener('keydown',e=>{
   if(k==='e')action();
   else if(k===' ')strike();
   else if(k==='f')openBook();
-  else if(k==='g'){const r=eat(s,presentationCloches(session)?.atSea??atSea(s));if(r.ok)scene.gesture(s,'eat');outcome(r);}
+  else if(k==='g'){if(dentLab&&dentTrip())return;const r=eat(s,presentationCloches(session)?.atSea??atSea(s));if(r.ok)scene.gesture(s,'eat');outcome(r);}
   else if(k==='b')prepareBuild();
   else if(k==='m')openMap();
   else if(k==='t'&&!session.excursion)toggleWatch();
@@ -1780,7 +1919,8 @@ function frame(now:number){
       previousMotion=motionPose();
       const attacker=s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact,lisiereImpact=s.lisiereImpact;
       const move={x:x*cos+z*sin,z:z*cos-x*sin},helm={steer:-x,throttle:-z};
-      if(expeditionMount||expeditionStage)stepExpeditionSession((expeditionMount??expeditionStage)!.session,SIM_DT,helm,move,keys.has('shift'));
+      if(dentLab&&dentOwner)dentOwner.frame(SIM_DT,helm,move,keys.has('shift'));
+      else if(expeditionMount||expeditionStage)stepExpeditionSession((expeditionMount??expeditionStage)!.session,SIM_DT,helm,move,keys.has('shift'));
       else if(session.excursion||s.nav.mode==='sailing')stepClochesSession(session,SIM_DT,helm,move);
       else step(s,SIM_DT,move,keys.has('shift'),helm);
       if(surveying&&s.died!==deaths){closeSurvey();hud();}
@@ -1812,10 +1952,10 @@ function frame(now:number){
     if(tookHit||tookPatelle)hud();
     if(!canotBlocked()&&!carreletHeldBlocked()&&!lisiereBlocked()&&!constructionBlocked()){saveTime+=dt;if(saveTime>4){saveTime=0;save();}}else active=false;
   }
-  const trip=presentationCloches(session),shelterAudio=trip?forgeWarmth(session):warmth(s);
-  const hostile=!trip&&s.enemy&&s.enemy.hp>0&&s.enemy.phase!=='fuite'&&dist(s.enemy,s.player)<15;
+  const dent=dentLab?dentTrip():null,trip=presentationCloches(session),shelterAudio=dent?{covered:dent.exposure.covered,fire:false}:trip?forgeWarmth(session):warmth(s);
+  const hostile=!dent&&!trip&&s.enemy&&s.enemy.hp>0&&s.enemy.phase!=='fuite'&&dist(s.enemy,s.player)<15;
   sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:!active,
-    shore:Math.max(0,1-Math.max(0,trip?trip.height(trip.player.x,trip.player.z):worldHeight(s.seed,s.player.x,s.player.z))/5),
+    shore:Math.max(0,1-Math.max(0,dent?dent.height(dent.player.x,dent.player.z):trip?trip.height(trip.player.x,trip.player.z):worldHeight(s.seed,s.player.x,s.player.z))/5),
     warmShelter:shelterAudio.covered&&shelterAudio.fire,danger:hostile||undefined},dt);
 
   if(!document.hidden){tick++;hudTime+=dt;if(hudTime>.13){hudTime=0;hud();}renderGhost();
@@ -1830,15 +1970,16 @@ function frame(now:number){
       const plan=ferrurePlan?ferrureSupports(s,ferrurePlan.p,ferrurePlan.a):null;
       scene.setFerrures(feet,plan?.ok?plan.feet:[],!!ferrurePlan?.valid,metalKey);
     }
-    const mill=expeditionMount?.session.moulin;scene.setMoulin(mill?{sawId:mill.sawId,rack:mill.rack,energy:mill.completed*mill.duration+(mill.job?.dose??0)}:undefined);
+    const mill=((dentLab&&dentOwner)||expeditionMount)?.session.moulin;scene.setMoulin(mill?{sawId:mill.sawId,rack:mill.rack,energy:mill.completed*mill.duration+(mill.job?.dose??0)}:undefined);
     if(mill)canvas.dataset.moulinModele=scene.expeditionMoulinStatus();else delete canvas.dataset.moulinModele;
-    if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});
+    if(dentLab&&dent&&dentOwner)scene.drawDent?.(s,dent,!!dentOwner.session.dent?.seen,dt,rendered);
+    else if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});
     else scene.draw(s,dt,rendered);
     // Movement and the compass read the angle actually shown, not the end of a button rotation.
     azimuth=scene.viewAngle();
     if(active)combatImpact.draw(scene.screenOf);
     if(!menu.hidden)modelStatus();
-    const showGuide=!trip&&!blocked()&&!mode;
+    const showGuide=!dent&&!trip&&!blocked()&&!mode;
     const cargoGuide=showGuide&&localCargo;
     const p=!showGuide?null:cargoGuide?scene.screenCargo():objectivePoint?scene.screenOf(objectivePoint):null;
     marker.hidden=!p||p.y<innerHeight*.19||p.y>innerHeight*.72;
