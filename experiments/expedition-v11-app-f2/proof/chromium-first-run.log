@@ -1,0 +1,44 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:88) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 experiments/expedition-v11-app-f2/app-f2.spec.ts:13:1 › portrait : staged source, refused model, paid consent, exact original and staging pair (11.8s)
+  ✘  2 experiments/expedition-v11-app-f2/app-f2.spec.ts:45:1 › landscape : charge, actual outward and return navigation, local collection, old copies unchanged (3.7m)
+
+
+  1) experiments/expedition-v11-app-f2/app-f2.spec.ts:45:1 › landscape : charge, actual outward and return navigation, local collection, old copies unchanged 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 12
+    Received: 9
+
+      52 |  const returned=await sail(page,'shoal');expect(moulinView(returned)!.energy).toBeGreaterThan(moulinView(gone)!.energy);
+      53 |  let state=returned;for(let i=0;i<20&&moulinView(state)!.rack<12;i++){await waitInPlace(page,6000);state=await durable(page);}
+    > 54 |  expect(moulinView(state)!.rack).toBe(12);const planche=stock(state.cloches.world).planche;
+         |                                  ^
+      55 |  await camp(page);await page.locator('[data-moulin=take]').click();await page.locator('#close-book').click();state=await durable(page);expect(stock(state.cloches.world).planche-planche).toBe(12);expect(state.moulin!.issued).toBe(12);
+      56 |  expect(await stage(page)).toEqual(snapshot);expect(await originals(page)).toEqual(old);
+      57 | });
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-expedition-app-f2/experiments/expedition-v11-app-f2/app-f2.spec.ts:54:34
+
+    Error Context: test-results/app-f2-landscape-charge-ac-ae1ac-ection-old-copies-unchanged/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/app-f2-landscape-charge-ac-ae1ac-ection-old-copies-unchanged/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/app-f2-landscape-charge-ac-ae1ac-ection-old-copies-unchanged/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    experiments/expedition-v11-app-f2/app-f2.spec.ts:45:1 › landscape : charge, actual outward and return navigation, local collection, old copies unchanged 
+  1 passed (4.0m)

@@ -1,4 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 import {readExpeditionSave} from '../../src/expedition-save.ts';
 import {boatPose,dist,voyageStatus,stock} from '../../src/world.ts';
 import {moulinView} from '../../src/moulin.ts';
@@ -24,10 +25,15 @@ async function durable(p:Page){
  await p.locator('#resume').click();return r.session;
 }
 const turn=(x:number)=>Math.atan2(Math.sin(x),Math.cos(x));
-async function sail(p:Page,target:'home'|'shoal'){
+async function sail(p:Page,target:'home'|'shoal',reloadAtSea=false){
  await expect(p.locator('#gather')).toHaveAccessibleName(/Embarquer|Rembarquer/);await p.locator('#gather').click();
  let s=await durable(p);
  expect(s.cloches.world.nav.mode).toBe('sailing');
+ if(reloadAtSea){
+  await p.locator('#pause').click();await p.locator('#return-title').click();await expect(p.locator('#intro')).toBeVisible();
+  const before=(await row(p))!;await p.reload();await expect(p.locator('[data-expedition-resume="moulin-1"]')).toBeEnabled();expect(await row(p)).toEqual(before);
+  await p.locator('[data-expedition-resume="moulin-1"]').click();await expect(p.locator('#intro')).toBeHidden();s=await durable(p);expect(s.cloches.world.nav.mode).toBe('sailing');
+ }
  for(let i=0;i<38;i++){
   const w=s.cloches.world,v=voyageStatus(w),boat=boatPose(w),gap=dist(boat,v.target);
   if(v.action==='dock'){await expect(p.locator('#gather')).toHaveAccessibleName('Accoster');await p.locator('#gather').click();s=await durable(p);expect(s.cloches.world.region).toBe(target);expect(s.cloches.world.nav.mode).toBe('moored');return s;}
@@ -47,11 +53,18 @@ test('landscape : charge, actual outward and return navigation, local collection
  await camp(page);for(let i=0;i<4;i++)await page.locator('[data-moulin=charge]').click();await page.locator('[data-moulin=toggle]').click();await page.locator('#close-book').click();
  const time=new Date('2026-12-23T08:00:00Z');await page.clock.install({time});await page.clock.pauseAt(new Date(time.getTime()+1000));
  const loaded=await durable(page);expect(moulinView(loaded)?.source).toBeGreaterThan(0);
- const gone=await sail(page,'home');expect(moulinView(gone)!.energy).toBeGreaterThan(0);
+ const gone=await sail(page,'home',true);expect(moulinView(gone)!.energy).toBeGreaterThan(0);
  await camp(page);await expect(page.locator('[data-moulin=take]')).toHaveCount(0);await page.locator('#close-book').click();
  const returned=await sail(page,'shoal');expect(moulinView(returned)!.energy).toBeGreaterThan(moulinView(gone)!.energy);
- let state=returned;for(let i=0;i<20&&moulinView(state)!.rack<12;i++){await waitInPlace(page,6000);state=await durable(page);}
+ // Four real paid 45s lots, not an arbitrary 120s wait. At the observed return
+ // the live ledger had only 46.68 energy; 133.32 remained. Keep the exact 12-plank gate.
+ const v=moulinView(returned)!;const remaining=4*v.duration-v.energy;
+ const samples=Math.ceil(remaining/6)+1; // native work seconds at observed full wind + one read/sample boundary
+ let state=returned;for(let i=0;i<samples&&moulinView(state)!.rack<12;i++){await waitInPlace(page,6000);state=await durable(page);}
  expect(moulinView(state)!.rack).toBe(12);const planche=stock(state.cloches.world).planche;
  await camp(page);await page.locator('[data-moulin=take]').click();await page.locator('#close-book').click();state=await durable(page);expect(stock(state.cloches.world).planche-planche).toBe(12);expect(state.moulin!.issued).toBe(12);
+ await page.locator('#pause').click();await page.locator('#save').click();await expect(page.locator('#pause-feedback')).toContainText('Copie v11 enregistrée');
+ const saved=(await row(page))!,download=page.waitForEvent('download');await page.locator('#expedition-pair-export').click();const file=await (await download).path();
+ expect(JSON.parse(await readFile(file!,'utf8')).record).toEqual(saved);
  expect(await stage(page)).toEqual(snapshot);expect(await originals(page)).toEqual(old);
 });

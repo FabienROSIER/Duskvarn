@@ -1,0 +1,878 @@
+[
+  {
+    "revision": 7,
+    "sha256": "b0f6bd9ff3f4298e8c677da798758906da68950e04f9cd968879ec263d53ba7f",
+    "t": 1123.1999999999973,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 0.33333333333303017
+  },
+  {
+    "revision": 8,
+    "sha256": "0a910e2cfe2c1728e4979615e2a07bc91afb2b6b96645d93bc9ce977e6a2a54b",
+    "t": 1123.1999999999973,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 127.191,
+      "z": -1.435555475912988,
+      "heading": -1.5707963267948966,
+      "speed": 0,
+      "lastDock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 0.33333333333303017
+  },
+  {
+    "revision": 9,
+    "sha256": "98950110cf11311ddc024a4e701a1990b25bda44ac9bce1b6228e17ef28cddcd",
+    "t": 1124.216666666663,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 127.191,
+      "z": -1.435555475912988,
+      "heading": -0.4241296601282496,
+      "speed": 0,
+      "lastDock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 1.3499999999987722
+  },
+  {
+    "revision": 10,
+    "sha256": "099ffa1ebba8e43eaca74a2059fc5d9e2b982a10752598fc0e292ef703c2ea78",
+    "t": 1128.5833333333258,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 119.02241705066538,
+      "z": 16.788745761379037,
+      "heading": -0.4241296601282496,
+      "speed": 3.5950000000000006,
+      "lastDock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 5.716666666661467
+  },
+  {
+    "revision": 11,
+    "sha256": "e3534c67b82f910d3573ab24b0cd06982c0894ab8683c2941547f657a68ec06c",
+    "t": 1129.333333333325,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 118.15944020881065,
+      "z": 17.64476011491437,
+      "heading": -1.0834629934615716,
+      "speed": 0,
+      "lastDock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 6.466666666660785
+  },
+  {
+    "revision": 12,
+    "sha256": "3b975946271c523200d7c116a102d6abd4f9c8c1395b03d07e823ca8e27a55e7",
+    "t": 1132.4833333333222,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 106.52700038642057,
+      "z": 23.83665326962308,
+      "heading": -1.0834629934615716,
+      "speed": 3.6800000000000006,
+      "lastDock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 9.61666666665792
+  },
+  {
+    "revision": 13,
+    "sha256": "2b14807b8ead2b765790c6529073fff67e3ef20d33c55d2d3458a8d75773bca0",
+    "t": 1133.116666666655,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 105.2805847533673,
+      "z": 24.070059723782553,
+      "heading": -1.5134629934615642,
+      "speed": 0.45000000000000195,
+      "lastDock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 10.249999999990678
+  },
+  {
+    "revision": 14,
+    "sha256": "af7361080e917bd37cbe07af523a8ff6c7eba41f079db9a4948268093562c8e7",
+    "t": 1136.5666666666518,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 89.85468525619243,
+      "z": 24.968604694153132,
+      "heading": -1.5134629934615642,
+      "speed": 3.6800000000000006,
+      "lastDock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 13.69999999998754
+  },
+  {
+    "revision": 15,
+    "sha256": "727890512592cfa324fb3b43f254ad8500ffd55dd536068bfa959bcb00c92d43",
+    "t": 1138.3999999999835,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 88.6677207039581,
+      "z": 24.554718422122562,
+      "heading": -2.2587963267948847,
+      "speed": 0,
+      "lastDock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 15.533333333319206
+  },
+  {
+    "revision": 18,
+    "sha256": "30ca0411c2dc2959c0765425e4c316e20336486e43def07c218daf8feeb43db4",
+    "t": 1143.966666666645,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 71.58105773361758,
+      "z": 10.611820599839795,
+      "heading": -2.2587963267948847,
+      "speed": 0,
+      "lastDock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 21.09999999998081
+  },
+  {
+    "revision": 19,
+    "sha256": "8e4b783248ad82b0a39d2cc87859b2f72e7ba5a2a509108363437b96fa1468fd",
+    "t": 1146.0166666666432,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 71.58105773361758,
+      "z": 10.611820599839795,
+      "heading": 2.963722313718053,
+      "speed": 0,
+      "lastDock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 23.149999999978945
+  },
+  {
+    "revision": 21,
+    "sha256": "95daad5fa3cdbdb137c35cdabfbaa09a8a508ab9f8b59594885213fa026d6659",
+    "t": 1148.1666666666413,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 71.90291769575528,
+      "z": 8.825985057666207,
+      "heading": 2.963722313718053,
+      "speed": 0,
+      "lastDock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 25.29999999997699
+  },
+  {
+    "revision": 22,
+    "sha256": "632009e06b582677d365af46e5a24de8ffb396c1b5493882aca07f1975d09ff4",
+    "t": 1148.1666666666413,
+    "region": "home",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "home"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 25.29999999997699
+  },
+  {
+    "revision": 23,
+    "sha256": "d2427fdbf3be9414c36a72602bcfef878a8088fe5c9348f13cb99de2bb76e1db",
+    "t": 1148.1666666666413,
+    "region": "home",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 72.0985144208652,
+      "z": 8.022103807488982,
+      "heading": 1.4599862383494653,
+      "speed": 0,
+      "lastDock": "home"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 25.29999999997699
+  },
+  {
+    "revision": 24,
+    "sha256": "b60d00a54923ac86fef2fd841091d3e316d0ce22e5be3ad3df20ddbb96d1dd0f",
+    "t": 1148.899999999974,
+    "region": "home",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 72.0985144208652,
+      "z": 8.022103807488982,
+      "heading": 0.8579862383494756,
+      "speed": 0,
+      "lastDock": "home"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 26.033333333309656
+  },
+  {
+    "revision": 26,
+    "sha256": "74b3b6082ae74e69b5afebbce6de9f37aac44a393d6ab46f96c60037a183d03b",
+    "t": 1153.3999999999699,
+    "region": "home",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 87.74789798460617,
+      "z": 21.637829000400195,
+      "heading": 0.8579862383494756,
+      "speed": 3.6800000000000006,
+      "lastDock": "home"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 30.533333333305563
+  },
+  {
+    "revision": 27,
+    "sha256": "6a3e98f0218e2161e867f1ac35a27863e4be3249d091b7f3ae8181d823edb168",
+    "t": 1154.0833333333026,
+    "region": "home",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 88.93824397767777,
+      "z": 22.120907147945417,
+      "heading": 1.3739862383494668,
+      "speed": 0.19500000000000203,
+      "lastDock": "home"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 31.216666666638275
+  },
+  {
+    "revision": 29,
+    "sha256": "7a4d5253d860ed13e4d3cb339ee36b0d82e95feb308d99cc79139be0b41669c4",
+    "t": 1157.266666666633,
+    "region": "home",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 102.34060870976855,
+      "z": 24.824131211203213,
+      "heading": 1.3739862383494668,
+      "speed": 3.7650000000000006,
+      "lastDock": "home"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 34.39999999996871
+  },
+  {
+    "revision": 30,
+    "sha256": "12fe195feca3842ce8bfd998705304cdeb94f13fa8f4ba2ea39ed5d2901f19fb",
+    "t": 1158.0166666666323,
+    "region": "home",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 103.64318714059077,
+      "z": 24.57841007092412,
+      "heading": 2.0333195716827888,
+      "speed": 0,
+      "lastDock": "home"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 35.14999999996803
+  },
+  {
+    "revision": 32,
+    "sha256": "012bb8d0ec840170234b006b0f98879c7b529c0607df08b50f3234d5c3f556a3",
+    "t": 1161.333333333296,
+    "region": "home",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 116.23065183064604,
+      "z": 18.31946882475488,
+      "heading": 2.0333195716827888,
+      "speed": 3.5950000000000006,
+      "lastDock": "home"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 38.46666666663168
+  },
+  {
+    "revision": 33,
+    "sha256": "edc1f4bf3f0e22cf71ed7ae6c9edfe6ad5c2bb878fc8c6eaae8e12e2de988352",
+    "t": 1162.049999999962,
+    "region": "home",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 117.43805885512909,
+      "z": 18.205957658299422,
+      "heading": 1.431319571682799,
+      "speed": 0,
+      "lastDock": "home"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 39.183333333297696
+  },
+  {
+    "revision": 35,
+    "sha256": "a1134eff3a50ef6b5d9b7986cd647ed747a39b8c7153c04dad1c7d3c4e13c8ae",
+    "t": 1164.1333333332934,
+    "region": "home",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 117.43805885512909,
+      "z": 18.205957658299422,
+      "heading": 2.6926529050161108,
+      "speed": 0,
+      "lastDock": "home"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 9,
+    "completed": 0,
+    "rack": 0,
+    "issued": 0,
+    "dose": 41.266666666629135
+  },
+  {
+    "revision": 37,
+    "sha256": "567149c8920a59bcccc092baca664d0081bba15c4ea6f12bb924a6a370737716",
+    "t": 1169.5499999999552,
+    "region": "home",
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 126.70796741848056,
+      "z": -0.8762269424313536,
+      "heading": 2.6926529050161108,
+      "speed": 0,
+      "lastDock": "home"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 6,
+    "completed": 1,
+    "rack": 3,
+    "issued": 0,
+    "dose": 1.6833333333318024
+  },
+  {
+    "revision": 38,
+    "sha256": "b93832341471c388fbafb931bb0dfbcdf2128ec6e89a271e620d81e3fc81f450",
+    "t": 1169.5499999999552,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 6,
+    "completed": 1,
+    "rack": 3,
+    "issued": 0,
+    "dose": 1.6833333333318024
+  },
+  {
+    "revision": 40,
+    "sha256": "804b2fee34f016cda8342ffa0b5ac1ca61bdc7f429ab5794a4be4773291ffbbc",
+    "t": 1175.533333333283,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 6,
+    "completed": 1,
+    "rack": 3,
+    "issued": 0,
+    "dose": 7.666666666659694
+  },
+  {
+    "revision": 43,
+    "sha256": "2cf30380824304fb9695c9c37c421ac20adf68f5ef118aabcb169a73e9851a77",
+    "t": 1181.516666666611,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 6,
+    "completed": 1,
+    "rack": 3,
+    "issued": 0,
+    "dose": 13.649999999987585
+  },
+  {
+    "revision": 45,
+    "sha256": "f6272ad8c43242a924ff24099a319b8b8e7369e21a48996b80713611fb0c4dd0",
+    "t": 1187.4999999999388,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 6,
+    "completed": 1,
+    "rack": 3,
+    "issued": 0,
+    "dose": 19.633333333315477
+  },
+  {
+    "revision": 48,
+    "sha256": "0785fdc991ec4fb67a30231286a28c375cf3b86984e9ad9516cfa19ad13abb67",
+    "t": 1193.4833333332667,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 6,
+    "completed": 1,
+    "rack": 3,
+    "issued": 0,
+    "dose": 25.61666666664337
+  },
+  {
+    "revision": 50,
+    "sha256": "e396c50840cf7869b5b702c833fbe2fdc66b8cfae29f7751c21102749c6891e4",
+    "t": 1199.4666666665946,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 6,
+    "completed": 1,
+    "rack": 3,
+    "issued": 0,
+    "dose": 31.59999999997126
+  },
+  {
+    "revision": 53,
+    "sha256": "b0c6d9b58dac88bb496e71101f14dd51d10ced72df32d875ecad88197155186e",
+    "t": 1205.4499999999225,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 6,
+    "completed": 1,
+    "rack": 3,
+    "issued": 0,
+    "dose": 37.58333333329915
+  },
+  {
+    "revision": 55,
+    "sha256": "b567651596c9399abeeec1979ade19e1245e429ad95c45183eb3bc5100add528",
+    "t": 1211.4333333332504,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 6,
+    "completed": 1,
+    "rack": 3,
+    "issued": 0,
+    "dose": 43.56666666662704
+  },
+  {
+    "revision": 58,
+    "sha256": "b18635170c51314694487d1a975d16b6de87103c307279a6ef28191fba2ba654",
+    "t": 1217.4166666665783,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 3,
+    "completed": 2,
+    "rack": 6,
+    "issued": 0,
+    "dose": 4.549999999995862
+  },
+  {
+    "revision": 60,
+    "sha256": "e86c00fdcd043b12578c78d9fe4444ab24b123ff309fa93090f636338bfc54c2",
+    "t": 1223.3999999999062,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 3,
+    "completed": 2,
+    "rack": 6,
+    "issued": 0,
+    "dose": 10.533333333323753
+  },
+  {
+    "revision": 63,
+    "sha256": "818d6fa24c474004aae533f21dddbdad550887a2d635f54e49c33bf28b69fd65",
+    "t": 1229.383333333234,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 3,
+    "completed": 2,
+    "rack": 6,
+    "issued": 0,
+    "dose": 16.516666666651645
+  },
+  {
+    "revision": 65,
+    "sha256": "7979a8c60c543aa90df347653608750b6f4caca3e2a9c6002cd421cf9bc84fd3",
+    "t": 1235.366666666562,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 3,
+    "completed": 2,
+    "rack": 6,
+    "issued": 0,
+    "dose": 22.499999999979536
+  },
+  {
+    "revision": 68,
+    "sha256": "25b3203766f0b115c4e728c23209acaf7e743d60c52a13704b8a2996c0ee7bd7",
+    "t": 1241.3499999998899,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 3,
+    "completed": 2,
+    "rack": 6,
+    "issued": 0,
+    "dose": 28.483333333307428
+  },
+  {
+    "revision": 70,
+    "sha256": "23a0a1b52b4090df68d8c919736f3ac3be704e1fe414d5f3e3e5a287758ededb",
+    "t": 1247.3333333332178,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 3,
+    "completed": 2,
+    "rack": 6,
+    "issued": 0,
+    "dose": 34.46666666663532
+  },
+  {
+    "revision": 73,
+    "sha256": "0d6f728ace419a0eba44dc3816d3be09f1d8107549b7c2d85e0ff731112c0b55",
+    "t": 1253.3166666665456,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 3,
+    "completed": 2,
+    "rack": 6,
+    "issued": 0,
+    "dose": 40.44999999996321
+  },
+  {
+    "revision": 75,
+    "sha256": "c81f3804bcb63260806165ba2271ab29333295d9e214075da88c8e67c4fee074",
+    "t": 1259.2999999998735,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 0,
+    "completed": 3,
+    "rack": 9,
+    "issued": 0,
+    "dose": 1.4333333333320297
+  },
+  {
+    "revision": 78,
+    "sha256": "081568526671fb6a7acdd47ccef5d4146db96bb6426f8fdc0e3cb3d26a1dcc3b",
+    "t": 1265.2833333332014,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 0,
+    "completed": 3,
+    "rack": 9,
+    "issued": 0,
+    "dose": 7.416666666659921
+  },
+  {
+    "revision": 80,
+    "sha256": "80daea312650f43d51560c37caeaf510282fe679fe93efed2d69db8581114024",
+    "t": 1271.2666666665293,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 0,
+    "completed": 3,
+    "rack": 9,
+    "issued": 0,
+    "dose": 13.399999999987813
+  },
+  {
+    "revision": 83,
+    "sha256": "413e845403b000cb7a79c96d01176da466448a7f5154dcb0cbcf7c3a046b382c",
+    "t": 1277.2499999998572,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 0,
+    "completed": 3,
+    "rack": 9,
+    "issued": 0,
+    "dose": 19.383333333315704
+  },
+  {
+    "revision": 85,
+    "sha256": "697f2c5fca8e4ab3f62023520dbd7a20b049acf0957a9e013765f7b3b03f95a7",
+    "t": 1283.233333333185,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 0,
+    "completed": 3,
+    "rack": 9,
+    "issued": 0,
+    "dose": 25.366666666643596
+  },
+  {
+    "revision": 88,
+    "sha256": "8d2d0d70abc8ae11a43d2a95a580493ab861ae55c5d8903be52bdf9316d4d16f",
+    "t": 1289.216666666513,
+    "region": "shoal",
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "hp": 100,
+    "bagWood": 12,
+    "crateWood": 0,
+    "completed": 3,
+    "rack": 9,
+    "issued": 0,
+    "dose": 31.349999999971487
+  }
+]
