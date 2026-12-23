@@ -1,0 +1,5 @@
+# Recette ciblée optique — 23 décembre
+Source produit exacte 6adca0b46226eb47a8c4ccc137af2f6d9984e068 tree84d68466e156b0ba551820169556484069777927.
+Chromium cloud 1 worker zéro retry ; tests/optique-amers-browser.spec.ts.
+Exécution exacte 2/2 (3.4s, 3.0s, total 8.1s), puis renforcement des captures **test uniquement** : attente du vrai ponton Aulnaie et cadre Rivage, notice effacée, même caméra tournée, avant/après sans autres modifications. 2/2 (3.9s, 3.9s, total 9.4s), aucune relance de test échoué.
+Portrait 320×480 jour : ponton existant, aucun faux amer avant succès, véritable cadre coiffé de l'optique ambre après. Paysage 844×390 nuit/pluie : même ponton, point chaud discernable sur la lanterne et non sur l'eau. Le signal est local ; aucun effet de projecteur, aucun changement navigation/ressources. Assertions montage 0→1, URL retry distinct, Pause explicite et carnets invariants réussies. Captures PNG d'origine et JPEG SHA256 dans manifest. Ce n'est pas la recette cumulée, ni preuve sur téléphone physique.

@@ -1,0 +1,5 @@
+# Recette ciblée poissons — 23 décembre
+Source produit exacte e4f9da2654585ea9fda3c87d6cbae2d3fb56ac26 tree19b283e983135653906baa0cdd4e95acd9ca0c34.
+Chromium cloud 1 worker zéro retry ; tests/poissons-veillemer-browser.spec.ts.
+Exécution exacte 2/2 (4.1s, 3.1s, total 10.2s), puis renforcement des assertions de capture **test uniquement**, attente du lot Aulnaie et effacement de la notice initiale, capture comparative absence scène et rechargement. 2/2 (3.9s, 3.3s, total 9.3s), aucune relance de test échoué.
+Captures matched : sur portrait 320×480 jour, banc absent puis neuf poissons turquoise tout en bas à gauche (petites silhouettes distinctes). Paysage 844×390 pluie/nuit, même banc visible sous la claie, turquoise discret sans confondre signal ambre. Zéro instance au refus, neuf après le retry URL distinct, état Pause explicite ; navigation, sac, choix claie/ponton et action native inchangés. Aucun changement de code produit. Les JPEG sont preuves visuelles des PNG d'origine, SHA256 des deux dans manifest. Ce n'est pas preuve de l'intégration cumulée ni performance mobile réelle.

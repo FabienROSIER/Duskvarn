@@ -1,5 +1,13 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .113 DA normale — laboratoire
+
+- [x] Cumul poissons corrigés, optique amers et débris Blender sur .112 exacte (non publiée au départ), mêmes gestes/carnets/relief. Planches avant Blender, preuves QA isolées, 654 natifs, 495 parcours recensés, 491 historiques conservés. [Contrat](docs/QA-CUMUL-DA-NORMAL-113-LAB.md).
+- [x] 19/19 scénarios Chromium ciblés cumulés : quatre nouveaux poisson/optique, deux rive retard/absence, onze voisins DA .112 et deux UI. Un worker, zéro retry.
+- [ ] Revue indépendante CPU/DA avant qualification complète.
+- [x] Reparent exact .113 sur main .112 fusionnée c805e516 ; revue indépendante et PR de qualification en parallèle de la production .112 possibles sans déploiement.
+- [ ] Après .112 réellement vérifiée publique et gate .113 intégral : fusion et vérification Pages ; ne pas fusionner depuis laboratoire. Gardes des secours finaux restant en branche .114 séparée, ne pas annoncer une DA exhaustive.
+
 ## État d'exécution de la future .112 — 23/12/2026
 
 ### Fait et vérifié (laboratoire, pas publication)
@@ -16,13 +24,13 @@
 - [x] .111 : recette PR114 478/478 verte et main fusionnée b3269acf (tree fb024a12 identique au candidat).
 - [x] .111 : publication réelle vérifiée, [production #212](https://github.com/FabienROSIER/Duskvarn/actions/runs/51275268968) succès, 68/68 fichiers Pages SHA CI exacts (manifest `2eff15eab3e7ea373c2e7c036697aa495f558c295811b34b50fc6f5c1f7d1a21`), smokes 2/2 en 39,4 s. [Version publique .111](https://fabienrosier.github.io/Duskvarn/?v=b3269acf).
 - [x] Reparent .112 sur main .111 fusionnée, tree qualifié exact fb024a12 : comparaison source/arbres, corrections historiques conservées.
-- [ ] Revue indépendante puis recette GitHub intégrale .112 (491 + nouveaux scénarios éventuels), garde-fous CI, zéro échec/skip/flaky. PR115 a détecté deux attentes historiques incorrectes du statut enrichi Cloches (shards 1/3 verts) ; recette intégrale corrigée à relancer, aucun déploiement depuis une PR.
-- [ ] Ne fusionner .112 qu’après revue et recette intégrale corrigée ; .111 désormais publique vérifiée, conserver le contrôle de base exacte. Pas de fusion depuis ce lot préparatoire.
+- [x] Revue indépendante et recette GitHub intégrale .112 PR116 : 491/491, zéro échec/skip/flaky après correction des attentes historiques de statut Cloches de PR115.
+- [x] .112 fusionnée c805e516, tree 0c18266c identique au candidat corrigé a5786dad après revue et gate complet. Production [#215](https://github.com/FabienROSIER/Duskvarn/actions/runs/51291250345) en cours à ce contrôle.
 - [ ] Après autorisation et critères satisfaits uniquement : publication et preuve des fichiers réellement en ligne + smoke public, alors transmettre lien jouable et geste concret.
 
 Les tâches historiques ci-dessous conservent leurs décisions et références ; cet état récent prévaut sur les jalons anciens.
 
-Dernière base Pages vérifiée : .110 (db25a0ba, run #51176798862, 614 moteur, 471 parcours, 49 garde-fous, 64/64 fichiers exacts et 2/2 smoke publics). Les preuves historiques .106 (`7e1c24de`, 576 moteur/442 Chromium/58 fichiers Pages) et .105 (`c65e1060`) restent ci-dessous. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
+Base Pages historique vérifiée : .110 (db25a0ba, run #51176798862, 614 moteur, 471 parcours, 49 garde-fous, 64/64 fichiers exacts et 2/2 smoke publics). Les preuves historiques .106 (`7e1c24de`, 576 moteur/442 Chromium/58 fichiers Pages) et .105 (`c65e1060`) restent ci-dessous. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
 ## Publication et reprise cloud
 - [x] Sauvegarder la reconstruction UX .108 et les sept fichiers QA exacts dans les branches autorisées, après tests ciblés.

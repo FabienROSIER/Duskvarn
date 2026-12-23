@@ -43,7 +43,7 @@ export function makeCiteScene(seed:number){
   // The moving anchor exists even during loading; it carries no fake geometry.
   const caisson=new T.Group();caisson.name='CiteCaisson';
   let attached:CiteModel|undefined,lampWanted=false;const models:T.Mesh[]=[];
-  function detachBlender(){for(const mesh of models)mesh.removeFromParent();models.length=0;attached=undefined;lamp.group.visible=false;}
+  function detachBlender(){for(const mesh of models)mesh.removeFromParent();models.length=0;attached=undefined;lamp.group.visible=false;lamp.detachOptique();}
   function useBlender(model:CiteModel){
     if(attached===model)return true;
     detachBlender();
@@ -58,13 +58,13 @@ export function makeCiteScene(seed:number){
   }
   const lamp=makeDockLantern('AmerCite',site.caisson.ponton.x+3.38,1.275,site.caisson.ponton.z+.73*site.sign);
   lamp.group.visible=false;caisson.name='CiteCaisson';root.add(caisson,lamp.group);
-  function sync(s:State,lantern?:T.BufferGeometry){
+  function sync(s:State,lantern?:T.BufferGeometry,optic?:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>){
     root.visible=s.player.x>s.chart.centers.shoal.x+7;
     const fixed=s.cite?.ouvrage, etape=fixed??s.chantierCite?.appui;
     const where=etape?site.caisson[etape]:site.flotte;
     caisson.position.set(where.x,fixed?(fixed==='ponton'?.925:1.55):.05,where.z);
     caisson.rotation.y=etape==='terrasses'?Math.PI/2:0;
-    lampWanted=fixed==='ponton';lamp.group.visible=lampWanted&&!!attached;if(lamp.group.visible)lamp.useBlender(lantern);
+    lampWanted=fixed==='ponton';lamp.group.visible=lampWanted&&!!attached;if(lamp.group.visible)lamp.useBlender(lantern,optic);
     const drained=fixed==='terrasses';if(garden)garden.visible=drained;
     for(const [i,roof] of roofMeshes.entries())roof.visible=!drained&&!(!!attached&&!etape&&roofOverlap[i]);
     return fixed??(etape?'essai-'+etape:'flottant');

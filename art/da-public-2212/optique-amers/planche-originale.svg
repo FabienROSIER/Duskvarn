@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640">
+<rect width="1000" height="640" fill="#243941"/><g fill="#e1dec3" font-family="sans-serif"><text x="34" y="52" font-size="31" font-weight="bold">Veille et passage · optique des amers</text><text x="34" y="83" font-size="17">Planche originale · réemploi du cadre Rivage · verre physique ambre satiné</text></g>
+<rect x="34" y="108" width="552" height="476" rx="8" fill="#36525a"/>
+<g transform="translate(145 145)" stroke-linejoin="round"><path d="M75 354H239L221 324H94Z" fill="#594b3d"/><path d="M139 325H179V196H139Z" fill="#7a5a42"/>
+<path d="M95 209H221V180H95Z" fill="#9c7d54"/><path d="M101 180V61H115V180M206 180V61H220V180" stroke="#674f3e" stroke-width="8"/>
+<path d="M123 72 L195 72 207 84 207 158 195 170 123 170 111 158 111 84Z" fill="#e2aa5e" stroke="#634c39" stroke-width="2"/><path d="M128 81H190L198 91V148L190 161H128L120 148V91Z" fill="#f3cf83"/><path d="M142 91H161V153H142Z" fill="#fff1b1" opacity=".8"/><path d="M173 94H180V150H173Z" fill="#e7ad62"/>
+<path d="M91 59L128 27H189L225 59 213 72H103Z" fill="#51706c"/><path d="M143 28V12H175V28" fill="#8d7048"/>
+</g>
+<g fill="#e1dec3" font-family="sans-serif" font-size="17"><text x="55" y="569">Cadre historique inchangé, nouvelle optique interne</text>
+<text x="620" y="150">Vue du dessus · 8 côtés</text><text x="620" y="303">Lumière nocturne · cœur chaud</text><text x="620" y="478">Vitrage satiné opaque au rendu</text><text x="620" y="503">Évite tri alpha et disparition mobile</text><text x="620" y="528">Signal visuel, pas nouvelle source de lumière</text><text x="620" y="553">Gabarit natif optique inchangé</text></g>
+<g transform="translate(654 167)"><path d="M18 0H142L160 18V82L142 100H18L0 82V18Z" fill="#e9b86c" stroke="#302e2a" stroke-width="4"/><path d="M24 7H136L150 25V75L136 92H24L10 75V25Z" fill="#f7d88e"/><path d="M30 14H43V87H30Z" fill="#fff3ba"/></g>
+<rect x="620" y="322" width="345" height="134" fill="#182632" rx="8"/><g transform="translate(738 335)"><path d="M8 0H96L104 10V94L96 104H8L0 94V10Z" fill="#e9b86c"/><rect x="10" y="10" width="83" height="84" fill="#f6ce80"/><rect x="31" y="12" width="17" height="80" fill="#fff3ba"/></g>
+</svg>

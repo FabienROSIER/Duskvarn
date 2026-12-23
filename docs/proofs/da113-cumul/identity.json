@@ -1,0 +1,12 @@
+{
+  "base112": 491,
+  "cumul113": 495,
+  "unique": 495,
+  "missing": [],
+  "added": [
+    "optique-amers-browser.spec.ts › Amer réel jour › refus sans faux verre, relance en Pause, montage et lumière lisible sans modifier navigation",
+    "optique-amers-browser.spec.ts › Amer réel nuit › refus sans faux verre, relance en Pause, montage et lumière lisible sans modifier navigation",
+    "poissons-veillemer-browser.spec.ts › Banc Veillemer jour › Poissons Blender : absence lors du refus, reprise sur Pause, carnet et action native inchangés",
+    "poissons-veillemer-browser.spec.ts › Banc Veillemer nuit › Poissons Blender : absence lors du refus, reprise sur Pause, carnet et action native inchangés"
+  ]
+}
