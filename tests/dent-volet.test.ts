@@ -23,11 +23,21 @@ function atHandle(seed:number,phase:'quay'|'refugeNight'='quay'){
  assert.equal(s.cloches.world.died,0);assert.ok(voletReach(s));return s;
 }
 test('vrai GLB du volet: units exacts, chaque sommet dans obstacle natif aux deux seeds',async()=>{
- assert.equal(createHash('sha256').update(glb).digest('hex'),'ee19f9618e041af0bd1229998e026d4560a067237947b9be07d8a6bb17602e61');
+ assert.equal(createHash('sha256').update(glb).digest('hex'),'586ca5da0d6f3427c71f64d15c9139a4fae89ea79953883494b6101a99220047');
  const g=globalThis as any,old={self:g.self,createImageBitmap:g.createImageBitmap,ProgressEvent:g.ProgressEvent};g.self=g;g.createImageBitmap=async()=>({width:512,height:256});g.ProgressEvent??=class extends Event{constructor(t:string,i?:object){super(t);Object.assign(this,i);}};
  try{
  const a=await makeDentVoletBlender('data:model/gltf-binary;base64,'+glb.toString('base64'));
  assert.equal(selectDentVolet(a.scene)?.tendu,a.parts.tendu);
+ // Original GLB (ee19f961, proof 4ea87594) expanded index-order POSITION+NORMAL hashes.
+ // The art revision may change UV splits, never physical geometry.
+ const oldGeometry={cadre:'c2c8927e2bbba7d874ec05b62b29e09945b3a07a8b8a83314fb6c17c4b3a6519',tendu:'80664773de1d51254c8b155b8d9bd38fd2691d622cda470b32f3877a013b0bae',replie:'72f49aa29fa18541de8b77ade2b9e9fc807feb4639b67191959ecb88510003bc',liaison:'77b7f67c961fd8e1e9e634f56c0ce02cfff671dba7aa8df4a1e479adcfcc8051',poignee:'f81128350f8624702036deb31f884e79f125f1d51ea58a4d4aa1b89a7d795a33'};
+ for(const key of Object.keys(oldGeometry) as (keyof typeof oldGeometry)[]){
+  const geo=a.parts[key].geometry,p=geo.getAttribute('position'),n=geo.getAttribute('normal'),i=geo.index!;
+  const digest=createHash('sha256'),buf=Buffer.alloc(24);
+  for(let j=0;j<i.count;j++){const k=i.getX(j);[p.getX(k),p.getY(k),p.getZ(k),n.getX(k),n.getY(k),n.getZ(k)].forEach((v,t)=>buf.writeFloatLE(v,t*4));digest.update(buf);}
+  assert.equal(digest.digest('hex'),oldGeometry[key],key);
+ }
+
  for(const seed of [42,317]){
   const d=dentIsland(seed),site=dentVoletSite(d);
   for(const key of ['cadre','tendu','replie','liaison','poignee'] as const){

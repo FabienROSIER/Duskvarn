@@ -1,4 +1,4 @@
-"""Original Dent Volet source after planche SHA 4b77b3f; Blender units only."""
+"""Dent Volet visual revision after sealed board b29e4df2; identical geometry and native envelope."""
 import bpy, math
 from pathlib import Path
 ROOT=Path(__file__).parent.resolve();bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
@@ -58,6 +58,18 @@ L=join('VoletLiaisonUnit',[box('lisse',-1.25,1.25,-.035,.035,0,.045,'wood',.004)
 H=join('VoletPoigneeUnit',[box('ancrage',-.07,.07,-.06,.06,0,.10,'stone',.008),
  box('pied',-.035,.035,-.035,.035,.08,.33,'wood',.003),
  box('levier',-.06,.06,-.055,.055,.31,.40,'rope',.008)])
+# Cloth-only UV remap across the complete canvas, not repeated per polygon.
+# Preserve geometry, seams, indices and canonical bounds exactly.
+for o,fold in [(T,False),(S,True)]:
+ me=o.data;uv=me.uv_layers.active
+ for face in me.polygons:
+  if not all(uv.data[i].uv.x < .25 for i in face.loop_indices): continue
+  for i in face.loop_indices:
+   v=me.vertices[me.loops[i].vertex_index].co
+   u=(v.y+.395)/.79
+   if fold: py=193+54*max(0,min(1,(v.z-.08)/(.25413126-.08)))
+   else: py=4+181*(1-max(0,min(1,(v.z-.09)/.91)))
+   uv.data[i].uv=((3+122*u)/512,1-py/256)
 for o in [F,T,S,L,H]:
  o.location=(0,0,0);o.rotation_euler=(0,0,0);o.scale=(1,1,1)
  print(o.name,len(o.data.vertices),len(o.data.polygons))

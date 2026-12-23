@@ -1,5 +1,7 @@
 # Dent — volet des deux revers, kit Blender prospectif
 
+**Révision du 23 décembre :** voir [planche scellée avant modèle](../dent-volet-revision/planche.svg) et [note de révision](../dent-volet-revision/README.md). Le GLB actuel est 92 768 octets, SHA256 586ca5da0d6f3427c71f64d15c9139a4fae89ea79953883494b6101a99220047 ; les studios ici sont ceux de cette révision. La description ci-dessous conserve la provenance initiale et son ancien hash, pas celui du fichier actuel.
+
 **Art seul, LAB non activé.** Planche visuelle 1440×900 originale [planche.svg](planche.svg) inspectée (annotations contrastées), scellée **seule avant modèle** : commit 4b77b3f2375377c135f508c5b4fdf9a869723a63, SHA256 0d917165ca836e82e3b8583bee45083922fd0293c2a50a2703e6ead8ac0139c4. Parent design bc04e976. Aucune source image externe/achat. Blender 4.3.2 a créé le fichier éditable DentVolet.blend, atlas UV original 512×256 emballé (PNG source et JPEG web), un matériau rugueux sans émission. Générateur peindre.py et modèle.py exclusifs au poste d'auteur Blender, jamais moteur runtime. GLB dent-volet.glb 93172 octets, SHA256 **ee19f9618e041af0bd1229998e026d4560a067237947b9be07d8a6bb17602e61**, reexport depuis .blend byte-identique. 5 nœuds/pivots identité, aucune animation autonome.
 
 | Nœud | Tris | Enveloppe canonique glTF X/Y/Z | usage |
