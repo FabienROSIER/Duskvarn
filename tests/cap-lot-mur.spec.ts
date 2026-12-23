@@ -1,4 +1,5 @@
 import {holdNativeTouch} from './native-touch-hold.ts';
+import {waitInPlace} from './stationary-clock.ts';
 import {expect,test} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {dist,footInteraction,manage,newWorld,place,restore,serialize,stock,warmth} from '../src/world.ts';
@@ -52,6 +53,9 @@ for(const cse of cases)test('un lot mûr accessible passe d’abord : '+cse.kind
       if(cse.bearing){await expect(hint).toContainText(cse.bearing);await expect(cap).toContainText('stèle');}
       else{await expect(hint).not.toContainText(/Canot :|Stèle/);await expect(cap).toContainText('exploration libre');}
     };
+    await expect(p.locator('#scene')).toHaveAttribute(cse.kind==='jardin'?'data-potager':'data-scierie','blender');
+    // Une vraie frame HUD après livraison, sans simuler un modèle prêt.
+    await expect.poll(async()=>{await waitInPlace(p,48);return gather.getAttribute('class');}).toMatch(/\bprimary\b/);
     await expect(gather).toHaveAccessibleName(cse.action);
     await expect.soft(cap).toHaveText('Au Rivage · production prête',{timeout:1000});
     await shot('01-lot-hors-abri');
@@ -82,6 +86,8 @@ for(const cse of cases)test('un lot mûr accessible passe d’abord : '+cse.kind
     expect(harvested.shoalVisited).toBe(false);
     await shot('03-lot-retire');
     await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
+    await expect(p.locator('#scene')).toHaveAttribute(cse.kind==='jardin'?'data-potager':'data-scierie','blender');
+    await waitInPlace(p,160);
     await localBearing();
     const fromReload=await read();
     expect(stock(fromReload)).toEqual(stock(harvested));
