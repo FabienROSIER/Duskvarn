@@ -2,7 +2,7 @@
 
 ## Point laboratoire .113 — DA normale (non publié)
 
-- **Fait et vérifié CPU :** banc de Veillemer (9 instances), optiques des amers et débris/entailles Blender cumulés sur candidat .112 exact. 654 natifs, build, 495 parcours uniques dont 491 conservés. Budget Goulet 32 seeds inchangé max 9 980 ; baisse des triangles poissons/débris et optiques toujours deux appels cadre/verre. Source/planches archivées. [Détails](docs/QA-CUMUL-DA-NORMAL-113-LAB.md).
+- **Fait et vérifié CPU :** banc de Veillemer (9 instances), optiques des amers et débris/entailles Blender cumulés sur candidat .112 exact. 654 natifs, build, 495 parcours uniques dont 491 conservés, 19/19 ciblés Chromium. Budget Goulet 32 seeds inchangé max 9 980 ; baisse des triangles poissons/débris et optiques toujours deux appels cadre/verre. Source/planches archivées. [Détails](docs/QA-CUMUL-DA-NORMAL-113-LAB.md).
 - **À améliorer :** QA visuelle cumulative réelle jour/nuit/mobile, vérifier les petites silhouettes, les entailles et le retour sur un carnet. Les contrôles isolés archivés ne remplacent pas la recette de cumul. Gardes des secours legacy trompeurs séparées .114 à qualifier, aucune conformité DA exhaustive revendiquée.
 - **Reste à faire :** .112 publique et vérifiée → reparent .113 exact → revue indépendante, recette exhaustive GitHub et preuve Pages. Aucune nouvelle durée de jeu revendiquée ; les projets de longévité et ligne rouge restent séparés. Les détails et états ci-dessous concernent préparation .112 et jalons historiques.
 

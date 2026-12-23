@@ -1,0 +1,32 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 19 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/calcaire-browser.spec.ts:6:216 › Aiguilles Blender 42 320×568 › trois instances natives, reprise et orbite sans perte de carnet (5.1s)
+  ✓   2 tests/calcaire-browser.spec.ts:6:216 › Aiguilles Blender 233 844×390 › trois instances natives, reprise et orbite sans perte de carnet (4.6s)
+  ✓   3 tests/calcaire-browser.spec.ts:7:155 › Cloches : panne réseau calcaire local › délai, Pause et réessai même en excursion, vrai maillage et aucun doublon après réponse tardive (5.1s)
+  ✓   4 tests/calcaire-browser.spec.ts:9:144 › contrôle mobile de la lame › Cloches portrait, lame réelle et gestes natifs avec changement de caméra (3.9s)
+  ✓   5 tests/halle-blender-browser.spec.ts:6:324 › Halle Blender 42 › vrai état Cité, relief et toits montés sans modifier carnet (3.0s)
+  ✓   6 tests/halle-blender-browser.spec.ts:6:324 › Halle Blender 118 › vrai état Cité, relief et toits montés sans modifier carnet (3.5s)
+  ✓   7 tests/halle-blender-browser.spec.ts:6:324 › Halle Blender 317 › vrai état Cité, relief et toits montés sans modifier carnet (2.8s)
+  ✓   8 tests/halle-blender-browser.spec.ts:12:143 › Halle chargement suspendu › retry distinct avant livraison tardive sans changer vrai caisson ni carnet (4.2s)
+  ✓   9 tests/optique-amers-browser.spec.ts:7:2 › Amer réel jour › refus sans faux verre, relance en Pause, montage et lumière lisible sans modifier navigation (4.1s)
+  ✓  10 tests/optique-amers-browser.spec.ts:7:2 › Amer réel nuit › refus sans faux verre, relance en Pause, montage et lumière lisible sans modifier navigation (10.1s)
+  ✓  11 tests/poissons-veillemer-browser.spec.ts:6:1 › Banc Veillemer jour › Poissons Blender : absence lors du refus, reprise sur Pause, carnet et action native inchangés (7.6s)
+  ✓  12 tests/poissons-veillemer-browser.spec.ts:6:1 › Banc Veillemer nuit › Poissons Blender : absence lors du refus, reprise sur Pause, carnet et action native inchangés (4.5s)
+  ✓  13 tests/quai-cloches-visual.spec.ts:9:336 › quai Cloches 320 › vrai GLB, approche native puis accostage, coque et reprise/rembarquement (6.5s)
+  ✓  14 tests/quai-cloches-visual.spec.ts:9:336 › quai Cloches 844 › vrai GLB, approche native puis accostage, coque et reprise/rembarquement (5.5s)
+  ✓  15 tests/quai-cloches-visual.spec.ts:14:151 › quai Cloches erreur locale réseau › deadline vrai GLB sans faux cube, deux gestes natifs, retry distinct et réponse tardive ignorée (3.7s)
+  ✓  16 tests/rivage-browser.spec.ts:5:3 › le rivage reste jouable en cas de retard du modèle Blender (5.4s)
+  ✓  17 tests/rivage-browser.spec.ts:5:3 › le rivage reste jouable en cas de absence du modèle Blender (4.8s)
+  ✓  18 tests/ui-pictos.spec.ts:6:3 › 320×480 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.6m)
+  ✓  19 tests/ui-pictos.spec.ts:6:3 › 844×390 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.8m)
+
+  19 passed (4.8m)
