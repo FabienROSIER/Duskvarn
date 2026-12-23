@@ -1,0 +1,23 @@
+# Décision de l'expérience d'aide à l'accostage .110 LAB — NO GO publication
+
+Évaluation selon [protocole préenregistré](PROTOCOLE-AB.md) : arbre gelé `62f747cd3994d56a64002d15a3631907741f5032`, huit pilotes frais, quatre profils appariés, aucune aide verbale, huit préflights identiques avant geste. Les 8 pilotes ont accosté effectivement au bon quai et débarqué (preuves natives, pas seulement bouton activé), PV/souffle100, aucun décès. A 4/4 et B 4/4. Aucun échec B relatif à A. Pas de reload observé, aucune augmentation de collision documentée, mais absence de collision non démontrable par snapshots et captures discontinus. Rien n'autorise une publication.
+
+| Profil | A | B | Gestes A / B et horloge gestuelle | Corrections/dépassement observés | B favorisé ? |
+|---|---|---|---|---|---|
+| 42 jour portrait tactile | [H1](observations/H1/RESULTAT.md) | [H5](observations/H5/RESULTAT.md) | 11 / 10 ; 10.080 / 7.136s | A éloignement jusqu'à10.60m puis pivot, deux freins, axe échantillonné −0.093m ; B éloignement, deux pivots opposés, axe −2.570m. | Non, dépassement échantillonné B plus marqué, moins de gestes totaux ne suffit pas. |
+| 317 jour paysage clavier | [H6](observations/H6/RESULTAT.md) | [H2](observations/H2/RESULTAT.md) | 9 / 12 ; 4.888 / 9.282s | Même instant save : A axe−2.032m, B−2.545m ; A deux reculs sans pivot, B trois rotations dont demi-tour. | Non |
+| 42 nuit portrait | [H7](observations/H7/RESULTAT.md) | [H3](observations/H3/RESULTAT.md) | 9 / 13 ; 7.634 / 11.480s | A change du tactile au clavier ; B tactile seulement, éloignement prouvé 14.666m après rapprochement. Froid masque B après premier écran. | Non, commandes différentes et aucun gain établi |
+| 317 nuit paysage clavier | [H4](observations/H4/RESULTAT.md) | [H8](observations/H8/RESULTAT.md) | 14 / 8 ; 11.628 / 6.296s | B 3 rotations vs 4 A, 1 attente vs 3 ; deux relances avant chacun. B suit un conseil pivot avant froid, puis hints natifs. Aucun franchissement prouvé des deux, échantillons insuffisants. | Oui sur corrections observables au maximum (causalité non établie). |
+
+## Seuils fixés avant test
+
+- Compréhension d'une correction + vrai accostage : les 4 B montrent des corrections intentionnelles et des retours libres compatibles avec compréhension de la manœuvre, soit 4/4 au sens littéral. H2/H5 démontrent compréhension des textes de pivot/ralentissement, H8 voit et suit le pivot puis décrit les commandes et leur relâchement. H3 comprend les indications natives et réussit mais B n'est visible que sur le premier écran : ne pas créditer ce pilote comme preuve de compréhension spécifique à l'ajout. En lecture stricte de l'ajout, 3/4 au plus, dont H8 dont le retour libre ne cite pas explicitement le texte « Pivote ». Le seuil général de compréhension ne démontre pas un effet B.
+- Moins de corrections/dépassements prouvés dans ≥2/4 paires : **au mieux 1/4**, H8 vs H4 (corrections observables et pas de preuve de moindre dépassement) ; H1/H5, H2/H6, H3/H7 sans gain établi. Critère obligatoire échoué, quelle que soit la lecture de la compréhension.
+- Aucun échec B si A réussit : satisfait (4/4).
+- Aucune augmentation de collision prouvée : aucune observée, aucune preuve continue, critère de non-augmentation documentée satisfait seulement au sens littéral ; sécurité collision inconnue.
+
+## Interprétation et limites
+
+L'horloge de simulation n'avance qu'aux gestes, pas aux latences d'analyse. Durée gestuelle/temps monde ne sont pas des temps de réaction humains. Portrait mobile est une émulation navigateur, pas un téléphone physique ; H7 utilise aussi le clavier, H3 ne le fait pas, et la difficulté initiale du joystick relatif est rapportée H1/H3/H5/H7. Pas de promesse de confort mobile. Les profils de nuit étaient tardifs et confrontés au froid : protection native prioritaire préservée, B masqué après le premier écran H3 et après le pivot H8. Pas de généralisation à pleine nuit/tempête. Les distances HUD arrondies/axes aux saves à intervalles ~4s démontrent certains écarts seulement, pas des maxima ni une trajectoire continue ; les absences ne sont pas des zéros. Les pilotes sont des agents frais distincts, non un échantillon humain ; ordre équilibré, pas d'apprentissage intra-individuel ni d'attribution causale isolée.
+
+**Verdict : conserver A en production, laisser B strictement laboratoire non publié.** La robustesse de l'accostage est constatée, l'amélioration UX obligatoire n'est pas démontrée. Aucun changement code/runtime/flag, aucune publication, aucun nouveau test décidé par ce rapport. Les huit résultats, traces, SHA et octets natifs sont conservés sur la branche QA.
