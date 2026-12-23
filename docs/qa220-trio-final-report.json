@@ -1,0 +1,394 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/node_modules/.bin/playwright",
+      "test",
+      "tests/appuis-palissade.spec.ts",
+      "tests/passe-retour-inventaire.spec.ts",
+      "tests/canot-browser.spec.ts",
+      "--grep",
+      "la palissade pivote ou refuse sans payer|passe de retour|départ refusé sans vrai GLB|ancien carnet en mer",
+      "--workers=1",
+      "--retries=0",
+      "--output=.tmp/qa220-trio-final",
+      "--reporter=list,json"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/.tmp/qa220-trio-final",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/.tmp/qa220-trio-final",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/tests",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49178",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/dusk-chromium-npm/native/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49178 --strictPort",
+      "url": "http://127.0.0.1:49178",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "appuis-palissade.spec.ts",
+      "file": "appuis-palissade.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "la palissade pivote ou refuse sans payer · clavier",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 80000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 24796,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T17:01:08.642Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c3f7b1c931a005b526c3-180596bb5f58692fe45c",
+          "file": "appuis-palissade.spec.ts",
+          "line": 7,
+          "column": 39
+        },
+        {
+          "title": "la palissade pivote ou refuse sans payer · tactile 320×480",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 80000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9483,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T17:01:33.572Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c3f7b1c931a005b526c3-27e59bcb902cde483c7e",
+          "file": "appuis-palissade.spec.ts",
+          "line": 7,
+          "column": 39
+        }
+      ]
+    },
+    {
+      "title": "canot-browser.spec.ts",
+      "file": "canot-browser.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "départ refusé sans vrai GLB et un Rivage retardé n’écrase pas l’atlas",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 55000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21780,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Refus du départ, réessai, Rivage tardif et carnet intact",
+                      "duration": 14437
+                    },
+                    {
+                      "title": "Embarquement et déplacement réel",
+                      "duration": 7191
+                    }
+                  ],
+                  "startTime": "2026-12-23T17:01:43.078Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f430b0cfad4a813d2dae-26bf49ea9131bb7dc6c5",
+          "file": "canot-browser.spec.ts",
+          "line": 98,
+          "column": 1
+        },
+        {
+          "title": "ancien carnet en mer : transport suspendu, délai borné, réessai distinct et réponse tardive sans mutation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21019,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T17:02:04.864Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f430b0cfad4a813d2dae-5f3b4f4e28d50e15fe73",
+          "file": "canot-browser.spec.ts",
+          "line": 135,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "passe-retour-inventaire.spec.ts",
+      "file": "passe-retour-inventaire.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "passe de retour au clavier : le bouton ne masque pas le sac",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [
+                {
+                  "type": "slow",
+                  "location": {
+                    "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/tests/passe-retour-inventaire.spec.ts",
+                    "line": 42,
+                    "column": 10
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12070,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T17:02:25.927Z",
+                  "annotations": [
+                    {
+                      "type": "slow",
+                      "location": {
+                        "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/tests/passe-retour-inventaire.spec.ts",
+                        "line": 42,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3d3d9c209ba3adc4ec15-90f22a6d05f325f20314",
+          "file": "passe-retour-inventaire.spec.ts",
+          "line": 41,
+          "column": 3
+        },
+        {
+          "title": "passe de retour tactile : sac et commandes dégagés au quai",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [
+                {
+                  "type": "slow",
+                  "location": {
+                    "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/tests/passe-retour-inventaire.spec.ts",
+                    "line": 42,
+                    "column": 10
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6933,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T17:02:38.004Z",
+                  "annotations": [
+                    {
+                      "type": "slow",
+                      "location": {
+                        "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-126-cumul-cpu-qa/tests/passe-retour-inventaire.spec.ts",
+                        "line": 42,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3d3d9c209ba3adc4ec15-b08c9170f27f8f8667d9",
+          "file": "passe-retour-inventaire.spec.ts",
+          "line": 41,
+          "column": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T17:01:05.423Z",
+    "duration": 99594.14000000001,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

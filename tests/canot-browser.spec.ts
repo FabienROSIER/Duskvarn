@@ -96,7 +96,8 @@ test('le nouveau GLB ne démarre pas tant que la navigation est verrouillée',as
 });
 
 test('départ refusé sans vrai GLB et un Rivage retardé n’écrase pas l’atlas',async({page},info)=>{
-  test.setTimeout(40000);
+  // Deux traces GitHub (#220) épuisent 40 s au dernier geste/read ; pas de délai modèle changé.
+  test.setTimeout(55000);
   const c=page.locator('canvas'),issues:string[]=[];
   page.on('pageerror',e=>issues.push(e.message));
   let release=()=>{},rivageAsked=false,canotAsked=false;
@@ -104,25 +105,29 @@ test('départ refusé sans vrai GLB et un Rivage retardé n’écrase pas l’at
   await page.route('**/rivage-*.glb',async r=>{rivageAsked=true;await gate;await r.continue();});
   await page.route(asset,r=>{canotAsked=true;return r.abort();});
   try{
-    await resume(page,shore());
-    await expect.poll(()=>rivageAsked&&canotAsked).toBe(true);
-    await expect(c).toHaveAttribute('data-rivage','secours');
-    await expect(c).toHaveAttribute('data-canot','indisponible');
-    await page.locator('#gather').click();
-    const refused=await read(page);expect(atSea(refused)).toBe(false);expect(refused.nav.mode).toBe('moored');
-    await page.screenshot({path:info.outputPath('04-canot-initial-sans-deux-glb.png')});
-    await page.locator('#pause').click();
-    const paused=await read(page);expect(atSea(paused)).toBe(false);
-    await page.unroute(asset);await page.locator('#retry-models').click();
-    await expect(c).toHaveAttribute('data-canot','blender',{timeout:14000});
-    await expect(c).toHaveAttribute('data-rivage','secours');
-    release();await expect(c).toHaveAttribute('data-rivage','blender',{timeout:14000});
-    await expect(c).toHaveAttribute('data-canot','blender');
-    expect(serialize(await read(page))).toBe(serialize(paused));
-    await page.locator('#resume').click();await page.locator('#gather').click();const aboard=await read(page);expect(atSea(aboard)).toBe(true);
-    await page.keyboard.down('w');try{await expect(c).toHaveAttribute('data-gesture','row');await page.waitForTimeout(1000);}finally{await page.keyboard.up('w');}
-    await page.locator('#pause').click();expect(dist(boatPose(await read(page)),boatPose(aboard))).toBeGreaterThan(.30);
-    expect(issues).toEqual([]);
+    await test.step('Refus du départ, réessai, Rivage tardif et carnet intact',async()=>{
+      await resume(page,shore());
+      await expect.poll(()=>rivageAsked&&canotAsked).toBe(true);
+      await expect(c).toHaveAttribute('data-rivage','secours');
+      await expect(c).toHaveAttribute('data-canot','indisponible');
+      await page.locator('#gather').click();
+      const refused=await read(page);expect(atSea(refused)).toBe(false);expect(refused.nav.mode).toBe('moored');
+      await page.screenshot({path:info.outputPath('04-canot-initial-sans-deux-glb.png')});
+      await page.locator('#pause').click();
+      const paused=await read(page);expect(atSea(paused)).toBe(false);
+      await page.unroute(asset);await page.locator('#retry-models').click();
+      await expect(c).toHaveAttribute('data-canot','blender',{timeout:14000});
+      await expect(c).toHaveAttribute('data-rivage','secours');
+      release();await expect(c).toHaveAttribute('data-rivage','blender',{timeout:14000});
+      await expect(c).toHaveAttribute('data-canot','blender');
+      expect(serialize(await read(page))).toBe(serialize(paused));
+    },{timeout:33000});
+    await test.step('Embarquement et déplacement réel',async()=>{
+      await page.locator('#resume').click();await page.locator('#gather').click();const aboard=await read(page);expect(atSea(aboard)).toBe(true);
+      await page.keyboard.down('w');try{await expect(c).toHaveAttribute('data-gesture','row');await page.waitForTimeout(1000);}finally{await page.keyboard.up('w');}
+      await page.locator('#pause').click();expect(dist(boatPose(await read(page)),boatPose(aboard))).toBeGreaterThan(.30);
+      expect(issues).toEqual([]);
+    },{timeout:20000});
   }finally{release();}
 });
 
