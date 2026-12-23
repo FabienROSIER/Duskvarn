@@ -6,6 +6,8 @@ import {inspectHeroRig} from './heros-rig.ts';
 import {BLOC_PORTE} from './carrelet-sillage.ts';
 import {aimLimb} from './heros-pose.ts';
 import {releaseStaticModel} from './detruire-maillage.ts';
+import {createStrictHeroSlot,heroRetryUrl,type HeroStatus} from './hero-strict-slot.ts';
+import {inspectAxeModel} from './axe-model.ts';
 
 export type HeroFrame=GaitRoot&{
   dt:number;speed:number;reduced:boolean;armed:boolean;elapsed:number;
@@ -15,7 +17,7 @@ const w=(ob:Object3D)=>ob.getWorldPosition(new Vector3());
 const spinX=new Vector3(1,0,0),spinY=new Vector3(0,1,0),spinZ=new Vector3(0,0,1);
 type Height=(x:number,z:number)=>number;
 
-export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Object3D){
+export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(status:HeroStatus)=>void=()=>{}){
   const scene=(await new GLTFLoader().loadAsync(url)).scene;
   const rig=inspectHeroRig(scene);
   if(!rig.ok){releaseStaticModel(scene);throw Error(rig.reason);}
@@ -57,34 +59,16 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
   const drop=Math.min(.14,Math.max(0,(initial.calibration.hipDrop??0)+.052));
   const adjusted=legs.map(r=>({...r,restHip:{...r.restHip,y:r.restHip.y-drop+.032}})) as [LegRig,LegRig];
   const gait=createHeroGait(adjusted,ground,{stance:.30});
-  const axe=new Object3D();
-  const fallback=axeTemplate.clone();
-  // Un chargement tardif peut être détruit alors qu’un autre héros est actif.
-  fallback.traverse(node=>{if(node instanceof Mesh){node.geometry=node.geometry.clone();node.material=Array.isArray(node.material)?node.material.map(m=>m.clone()):node.material.clone();}});
-  fallback.position.set(0,0,0);
-  fallback.rotation.set(0,0,0);
-  axe.add(fallback);
-  axe.visible=false;
-  let equipped=false;
-  let requested=false,disposed=false,loading=false;
-  let blade:Mesh|undefined;
-  function release(mesh:Mesh){
-    mesh.geometry.dispose();
-    if(mesh.material instanceof MeshStandardMaterial){
-      mesh.material.map?.dispose();
-      mesh.material.dispose();
+  const axe=new Object3D();axe.visible=false;
+  let equipped=false,disposed=false;
+  const axeAsset=createStrictHeroSlot(axe,async attempt=>{
+    const source=heroRetryUrl(new URL('./assets/hache.glb',import.meta.url).href,attempt);
+    const model=(await new GLTFLoader().loadAsync(source)).scene;
+    if(!inspectAxeModel(model)){
+      releaseStaticModel(model);throw Error('Modèle de hache invalide');
     }
-  }
-  async function loadAxe(){
-    const url=new URL('./assets/hache.glb',import.meta.url);
-    const model=(await new GLTFLoader().loadAsync(url.href)).scene;
-    const mesh=model.getObjectByProperty('isMesh',true);
-    if(!(mesh instanceof Mesh))return;
-    if(disposed){release(mesh);return;}
-    blade=mesh;
-    axe.remove(fallback);releaseStaticModel(fallback);
-    axe.add(model);
-  }
+    return model;
+  },releaseStaticModel,12000,onAxeStatus);
   const cape=new Object3D();
   // Le GLB a les coordonnées neutres du Naufragé, pas celles de l’os.
   // Une transformation figée à la pose de référence place la surpièce sur le torse.
@@ -107,7 +91,7 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
     if(capeModel){cape.clear();releaseStaticModel(capeModel);capeModel=undefined;}
 
     disposed=true;
-    if(blade){axe.clear();release(blade);}
+    axeAsset.dispose();
     if(picModel){pic.clear();releaseStaticModel(picModel);picModel=undefined;}
   }
   const pic=new Object3D();
@@ -164,17 +148,12 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
       void loadCape().catch(()=>{/* Le vêtement d’origine reste visible. */}).finally(()=>{capeLoading=false;});
     }
     equipped=f.armed;
-    axe.visible=f.armed&&!f.seat&&!f.carryWeight&&(!act||act.showAxe);
+    axe.visible=axeAsset.ready()&&f.armed&&!f.seat&&!f.carryWeight&&(!act||act.showAxe);
     pic.visible=!!(picModel&&f.equippedPic&&!f.seat&&!f.carryWeight&&act?.kind==='mine');
     pic.quaternion.setFromAxisAngle(gripAxis,act?.kind==='mine'?act.grip:0);
     if(f.equippedPic&&!f.seat&&!picRequested&&!disposed){
       picRequested=picLoading=true;
       void loadPic().catch(()=>{/* Le ramassage d'origine reste disponible. */}).finally(()=>{picLoading=false;});
-    }
-    if(f.armed&&!requested){
-      requested=true;
-      loading=true;
-      void loadAxe().catch(()=>{/* La hache procédurale reste en main. */}).finally(()=>{loading=false;});
     }
     scene.getWorldQuaternion(sceneQ);
     if(f.seat){
@@ -252,9 +231,9 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
       footWorld(i,goalQ.copy(sceneQ).multiply(q.setFromAxisAngle(spinX,roll)).multiply(footPose[i]));
     }
   }
-  return {scene,update,disposeTools,retryAxe(){if(!blade&&!loading)requested=false;},
+  return {scene,update,disposeTools,retryAxe(){void axeAsset.request(true);},requestAxe(){void axeAsset.request();},get axeStatus(){return axeAsset.status();},
     retryCape(){if(!capeModel&&!capeLoading)capeRequested=false;},get capeVisible(){return cape.visible;},
     retryPic(){if(!picModel&&!picLoading)picRequested=false;},get hasPic(){return !!picModel;},get picVisible(){return pic.visible;},get axeMode(){
-    return !equipped?'none':blade?'blender':'secours';
+    return !equipped?'none':axeAsset.status();
   },triangles:rig.triangles};
 }

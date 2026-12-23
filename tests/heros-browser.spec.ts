@@ -123,15 +123,43 @@ test('une partie reprise au large charge directement le héros Blender sans atte
   }finally{await c.close();}
 });
 
-test('le Naufragé conserve sa hache si le GLB manque',async({page})=>{
+test('hache équipée indisponible : pas de faux outil ni coup/coupe, retry rétablit le vrai geste',async({page})=>{
   const s=newWorld(42);s.axe=true;
+  const pin=s.nodes.find(n=>n.id==='wild-10')!;pin.left=1;
+  Object.assign(s.player,{x:pin.x,z:pin.z-1.36,a:0});
   await page.addInitScript(({key,raw})=>localStorage.setItem(key,raw),{key,raw:serialize(s)});
-  await page.route('**/hache*.glb',route=>route.abort());
-  const failed=page.waitForEvent('requestfailed',r=>r.url().includes('/hache'));
-  await page.goto('/');
-  await page.locator('#continue').click();
-  await failed;
-  await expect(page.locator('canvas[data-hero="blender"]')).toHaveAttribute('data-axe','secours');
+  const asset=/\/assets\/hache-[^?]+\.glb(?:\?.*)?$/;
+  await page.route(asset,r=>r.abort());await page.clock.install();await page.goto('/');
+  const canvas=page.locator('#scene');await expect(canvas).toHaveAttribute('data-axe-model','indisponible');
+  await page.locator('#continue').click();await page.clock.runFor(250);
+  await expect(canvas).toHaveAttribute('data-axe','indisponible');await expect(page.locator('#axe-model-warning')).toBeVisible();
+  await expect(page.locator('#attack')).toBeDisabled();await expect(page.locator('#gather')).toBeDisabled();
+  await expect(page.locator('#craft')).toBeEnabled(); // unrelated actions remain available
+  await page.keyboard.press('e');await page.keyboard.press('Space');await page.clock.runFor(150);
+  await page.locator('#pause').click();await page.clock.runFor(150);
+  const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
+  const blocked=await read();expect(blocked.bag).toEqual(s.bag);expect(blocked.delta).toEqual(JSON.parse(serialize(s)).delta);expect(blocked.player.stamina).toBe(100);expect(blocked.axe).toBe(true);
+  await page.unroute(asset);const response=page.waitForResponse(r=>asset.test(r.url())&&new URL(r.url()).searchParams.get('retry')==='2');
+  await page.locator('#retry-models').click();await response;
+  await expect(canvas).toHaveAttribute('data-axe-model','blender');await page.clock.runFor(150);
+  await page.locator('#resume').click();await page.clock.runFor(150);
+  await expect(page.locator('#axe-model-warning')).toBeHidden();await expect(page.locator('#gather')).toBeEnabled();
+  await page.locator('#gather').click();await page.clock.runFor(200);await page.locator('#pause').click();
+  expect((await read()).bag.bois).toBe(s.bag.bois+1);expect((await read()).delta['wild-10']).toBe(0);
+});
+
+test('fabrication hache sans modèle : aucun paiement, puis vrai craft après réessai',async({page})=>{
+  const s=newWorld(42);Object.assign(s.bag,{bois:8,pierre:8,fibre:8});
+  await page.addInitScript(({key,raw})=>localStorage.setItem(key,raw),{key,raw:serialize(s)});
+  const asset=/\/assets\/hache-[^?]+\.glb(?:\?.*)?$/;await page.route(asset,r=>r.abort());
+  await page.goto('/');const canvas=page.locator('#scene');await expect(canvas).toHaveAttribute('data-axe-model','indisponible');
+  await page.locator('#continue').click();await page.locator('#craft').click();const recipe=page.locator('[data-recipe="axe"]');
+  await expect(recipe).toBeDisabled();await expect(recipe).toContainText('Hache 3D indisponible');
+  const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
+  expect((await read()).bag).toEqual(s.bag);expect((await read()).axe).toBe(false);
+  await page.locator('#close-book').click();await page.locator('#pause').click();await page.unroute(asset);await page.locator('#retry-models').click();
+  await expect(canvas).toHaveAttribute('data-axe-model','blender');await page.locator('#resume').click();await page.locator('#craft').click();
+  await expect(recipe).toBeEnabled();await recipe.click();expect((await read()).bag).toEqual({bois:6,pierre:6,fibre:7,baies:0});expect((await read()).axe).toBe(true);
 });
 
 test('le dernier coup de hache anime le pin et la frappe suivante reste disponible',async({page})=>{
