@@ -1,0 +1,25 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> duskvarn@0.1.124 e2e
+> playwright test --workers=1 --retries=0 --reporter=list,json tests/ui-excursion-hud.spec.ts tests/fours-ui.spec.ts tests/arpenteur-ui.spec.ts tests/ui-pictos.spec.ts --grep HUD réel|mur normalement refusé|apprendre à la veine|plans, recettes et camp
+
+[WebServer] (node:37) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:50) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:85) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/arpenteur-ui.spec.ts:10:3 › Arpenteur tactile 320×480 › apprendre à la veine, tracer, reprendre et effacer en mode volontaire (15.7s)
+  ✓  2 tests/arpenteur-ui.spec.ts:10:3 › Arpenteur tactile 844×390 › apprendre à la veine, tracer, reprendre et effacer en mode volontaire (15.2s)
+  ✓  3 tests/fours-ui.spec.ts:62:3 › Les Fours 320×480 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage (23.9s)
+  ✓  4 tests/fours-ui.spec.ts:62:3 › Les Fours 844×390 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage (33.9s)
+  ✓  5 tests/ui-excursion-hud.spec.ts:19:3 › 320×480 › HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour (9.4s)
+  ✓  6 tests/ui-excursion-hud.spec.ts:19:3 › 844×390 › HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour (11.9s)
+  ✓  7 tests/ui-pictos.spec.ts:6:3 › 320×480 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (58.0s)
+  ✓  8 tests/ui-pictos.spec.ts:6:3 › 844×390 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.6m)
+
+  8 passed (4.5m)

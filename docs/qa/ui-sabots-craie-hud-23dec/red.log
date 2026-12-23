@@ -1,0 +1,246 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> duskvarn@0.1.124 e2e
+> playwright test --workers=1 --retries=0 --reporter=list,json tests/ui-excursion-hud.spec.ts tests/fours-ui.spec.ts tests/arpenteur-ui.spec.ts --grep HUD réel|mur normalement refusé|apprendre à la veine
+
+[WebServer] (node:126) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:139) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:174) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/arpenteur-ui.spec.ts:10:3 › Arpenteur tactile 320×480 › apprendre à la veine, tracer, reprendre et effacer en mode volontaire (13.6s)
+(node:281) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/arpenteur-ui.spec.ts:10:3 › Arpenteur tactile 844×390 › apprendre à la veine, tracer, reprendre et effacer en mode volontaire (12.9s)
+(node:381) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests/fours-ui.spec.ts:62:3 › Les Fours 320×480 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage (12.1s)
+(node:486) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 tests/fours-ui.spec.ts:62:3 › Les Fours 844×390 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage (15.0s)
+(node:595) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  5 tests/ui-excursion-hud.spec.ts:19:3 › 320×480 › HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour (15.1s)
+(node:699) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  6 tests/ui-excursion-hud.spec.ts:19:3 › 844×390 › HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour (16.6s)
+
+
+  1) tests/arpenteur-ui.spec.ts:10:3 › Arpenteur tactile 320×480 › apprendre à la veine, tracer, reprendre et effacer en mode volontaire 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('#build').locator('use')
+    Expected: "#act-chalk"
+    Received: "#act-tent"
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('#build').locator('use') with timeout 8000ms
+      - waiting for locator('#build').locator('use')
+        19 × locator resolved to <use href="#act-tent"></use>
+           - unexpected value "#act-tent"
+
+
+      18 |     await expect(page.locator('#pack-axe')).toBeHidden();
+      19 |     await expect(build).toBeDisabled();await action.tap();await expect(build).toHaveAccessibleName('Arpenter');await expect(build).toBeEnabled();
+    > 20 |     await expect(build.locator('use')).toHaveAttribute('href','#act-chalk');
+         |                                        ^
+      21 |     await build.tap();await expect(panel).toBeVisible();await expect(page.locator('#chalk-draw')).toBeEnabled();
+      22 |     await expect(page.locator('#chalk-draw use')).toHaveAttribute('href','#act-chalk');
+      23 |     await page.locator('#chalk-draw').tap();await expect(scene).toHaveAttribute('data-chalk-marks','1');
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/arpenteur-ui.spec.ts:20:40
+
+    Error Context: test-results/arpenteur-ui-Arpenteur-tac-fcfe5--effacer-en-mode-volontaire/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/arpenteur-ui-Arpenteur-tac-fcfe5--effacer-en-mode-volontaire/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/arpenteur-ui-Arpenteur-tac-fcfe5--effacer-en-mode-volontaire/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/arpenteur-ui.spec.ts:10:3 › Arpenteur tactile 844×390 › apprendre à la veine, tracer, reprendre et effacer en mode volontaire 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('#build').locator('use')
+    Expected: "#act-chalk"
+    Received: "#act-tent"
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('#build').locator('use') with timeout 8000ms
+      - waiting for locator('#build').locator('use')
+        18 × locator resolved to <use href="#act-tent"></use>
+           - unexpected value "#act-tent"
+
+
+      18 |     await expect(page.locator('#pack-axe')).toBeHidden();
+      19 |     await expect(build).toBeDisabled();await action.tap();await expect(build).toHaveAccessibleName('Arpenter');await expect(build).toBeEnabled();
+    > 20 |     await expect(build.locator('use')).toHaveAttribute('href','#act-chalk');
+         |                                        ^
+      21 |     await build.tap();await expect(panel).toBeVisible();await expect(page.locator('#chalk-draw')).toBeEnabled();
+      22 |     await expect(page.locator('#chalk-draw use')).toHaveAttribute('href','#act-chalk');
+      23 |     await page.locator('#chalk-draw').tap();await expect(scene).toHaveAttribute('data-chalk-marks','1');
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/arpenteur-ui.spec.ts:20:40
+
+    Error Context: test-results/arpenteur-ui-Arpenteur-tac-a6452--effacer-en-mode-volontaire/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/arpenteur-ui-Arpenteur-tac-a6452--effacer-en-mode-volontaire/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/arpenteur-ui-Arpenteur-tac-a6452--effacer-en-mode-volontaire/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/fours-ui.spec.ts:62:3 › Les Fours 320×480 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: locator('#supplies [data-stock="sabots"]')
+    Expected: "1"
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" locator('#supplies [data-stock="sabots"]') with timeout 8000ms
+      - waiting for locator('#supplies [data-stock="sabots"]')
+
+
+      66 |     await page.locator('#craft').tap();
+      67 |     const portable=page.locator('#supplies [data-stock="sabots"]');
+    > 68 |     await expect(portable).toHaveAttribute('data-quantity','1');
+         |                            ^
+      69 |     await expect(portable.locator('use')).toHaveAttribute('href','#plan-sabots');
+      70 |     await expect(portable).toContainText(/paire[s]? de sabots/);
+      71 |     await expect(portable.locator('svg')).toHaveAttribute('aria-hidden','true');
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/fours-ui.spec.ts:68:28
+
+    Error Context: test-results/fours-ui-Les-Fours-320×480-39f37-et-coût-réel-puis-démontage/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/fours-ui-Les-Fours-320×480-39f37-et-coût-réel-puis-démontage/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/fours-ui-Les-Fours-320×480-39f37-et-coût-réel-puis-démontage/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests/fours-ui.spec.ts:62:3 › Les Fours 844×390 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: locator('#supplies [data-stock="sabots"]')
+    Expected: "1"
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" locator('#supplies [data-stock="sabots"]') with timeout 8000ms
+      - waiting for locator('#supplies [data-stock="sabots"]')
+
+
+      66 |     await page.locator('#craft').tap();
+      67 |     const portable=page.locator('#supplies [data-stock="sabots"]');
+    > 68 |     await expect(portable).toHaveAttribute('data-quantity','1');
+         |                            ^
+      69 |     await expect(portable.locator('use')).toHaveAttribute('href','#plan-sabots');
+      70 |     await expect(portable).toContainText(/paire[s]? de sabots/);
+      71 |     await expect(portable.locator('svg')).toHaveAttribute('aria-hidden','true');
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/fours-ui.spec.ts:68:28
+
+    Error Context: test-results/fours-ui-Les-Fours-844×390-f31cf-et-coût-réel-puis-démontage/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/fours-ui-Les-Fours-844×390-f31cf-et-coût-réel-puis-démontage/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/fours-ui-Les-Fours-844×390-f31cf-et-coût-réel-puis-démontage/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) tests/ui-excursion-hud.spec.ts:19:3 › 320×480 › HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('#pack-axe')
+    Expected: hidden
+    Received: visible
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('#pack-axe') with timeout 8000ms
+      - waiting for locator('#pack-axe')
+        19 × locator resolved to <span id="pack-axe" title="Hache">…</span>
+           - unexpected value "visible"
+
+
+      43 |    await expect(page.locator('#objective')).toContainText('Cloches creuses');await expect(page.locator('#inventory')).not.toContainText('Hache');
+      44 |    await expect(page.locator('#time')).toContainText('Nuit');
+    > 45 |    await expect(page.locator('#pack-axe')).toBeHidden();await expect(page.locator('#hud')).toHaveClass(/\bnight\b/);
+         |                                            ^
+      46 |    await page.screenshot({path:info.outputPath('nuit-sans-hache.png')});
+      47 |    await title();await resumeSlot(1);
+      48 |    await expect(page.locator('#pack-axe')).toBeVisible();await expect(page.locator('#hud')).not.toHaveClass(/\bnight\b/);
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/ui-excursion-hud.spec.ts:45:44
+
+    Error Context: test-results/ui-excursion-hud-320×480-H-03721-n-carnet-avec-hache-de-jour/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/ui-excursion-hud-320×480-H-03721-n-carnet-avec-hache-de-jour/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/ui-excursion-hud-320×480-H-03721-n-carnet-avec-hache-de-jour/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) tests/ui-excursion-hud.spec.ts:19:3 › 844×390 › HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('#pack-axe')
+    Expected: hidden
+    Received: visible
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('#pack-axe') with timeout 8000ms
+      - waiting for locator('#pack-axe')
+        18 × locator resolved to <span id="pack-axe" title="Hache">…</span>
+           - unexpected value "visible"
+
+
+      43 |    await expect(page.locator('#objective')).toContainText('Cloches creuses');await expect(page.locator('#inventory')).not.toContainText('Hache');
+      44 |    await expect(page.locator('#time')).toContainText('Nuit');
+    > 45 |    await expect(page.locator('#pack-axe')).toBeHidden();await expect(page.locator('#hud')).toHaveClass(/\bnight\b/);
+         |                                            ^
+      46 |    await page.screenshot({path:info.outputPath('nuit-sans-hache.png')});
+      47 |    await title();await resumeSlot(1);
+      48 |    await expect(page.locator('#pack-axe')).toBeVisible();await expect(page.locator('#hud')).not.toHaveClass(/\bnight\b/);
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-124-ui-sabots-lab/tests/ui-excursion-hud.spec.ts:45:44
+
+    Error Context: test-results/ui-excursion-hud-844×390-H-7740b-n-carnet-avec-hache-de-jour/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/ui-excursion-hud-844×390-H-7740b-n-carnet-avec-hache-de-jour/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/ui-excursion-hud-844×390-H-7740b-n-carnet-avec-hache-de-jour/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6 failed
+    tests/arpenteur-ui.spec.ts:10:3 › Arpenteur tactile 320×480 › apprendre à la veine, tracer, reprendre et effacer en mode volontaire 
+    tests/arpenteur-ui.spec.ts:10:3 › Arpenteur tactile 844×390 › apprendre à la veine, tracer, reprendre et effacer en mode volontaire 
+    tests/fours-ui.spec.ts:62:3 › Les Fours 320×480 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage 
+    tests/fours-ui.spec.ts:62:3 › Les Fours 844×390 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage 
+    tests/ui-excursion-hud.spec.ts:19:3 › 320×480 › HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour 
+    tests/ui-excursion-hud.spec.ts:19:3 › 844×390 › HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour 
