@@ -33,25 +33,24 @@ test('PC : ne traverse pas le montant tourné à 45° et peut longer la palissad
   expect((slid.x-wall.x)*c+(slid.z-wall.z)*q).toBeGreaterThan(2.4);
 });
 
-test('refuge : le socle de secours bloque le pilier mais la vraie entrée reste accessible',async({browser},info)=>{
+test('refuge : pause sans socle visible, puis vrai pilier Blender et entrée accessible',async({browser},info)=>{
   test.setTimeout(55000);
   const c=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:320,height:568},reducedMotion:'reduce'});
   try{
     const p=await c.newPage(),s=newWorld(42),canvas=p.locator('canvas');
     s.t=655;Object.assign(s.player,{x:s.shelter.x+2.12,z:s.shelter.z+1.0,temp:67});
     await p.route('**/refuge-roche-*.glb',r=>r.abort());
-    await resume(p,s);await expect(canvas).toHaveAttribute('data-refuge-roche','secours');
-    await pressFor(p,['w']);
+    await resume(p,s);await expect(canvas).toHaveAttribute('data-refuge-roche','indisponible');
+    await expect(p.locator('#pause-panel')).toBeVisible();await expect(p.locator('#resume')).toBeDisabled();
+    const bytes=()=>p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key),before=await bytes();
+    await pressFor(p,['w']);expect(await bytes()).toEqual(before);
+    await p.unroute('**/refuge-roche-*.glb');await p.locator('#retry-lisiere').tap();
+    await expect(canvas).toHaveAttribute('data-refuge-roche','blender',{timeout:14000});expect(await bytes()).toEqual(before);
+    await p.locator('#resume').tap();await pressFor(p,['w']);
     await p.screenshot({path:info.outputPath('refuge-refus-pilier-portrait.png')});
-    await p.locator('#pause').tap();
-    const collision=await read(p);
+    await p.locator('#pause').tap();const collision=await read(p);
     expect(collision.player.z-s.shelter.z).toBeGreaterThan(-.75);
     expect(collision.player.z-s.shelter.z).toBeLessThan(-.05);
-    await p.unroute('**/refuge-roche-*.glb');
-    await p.locator('#retry-models').tap();
-    await expect(canvas).toHaveAttribute('data-refuge-roche','blender',{timeout:14000});
-    const oldPosition=await read(p);
-    expect(oldPosition.player).toEqual(collision.player);
     await p.locator('#resume').tap();
     await p.keyboard.down('a');
     try{await expect(p.locator('#vitals')).toContainText('À l’abri de la pluie',{timeout:3500});}

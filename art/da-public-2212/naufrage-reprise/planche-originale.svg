@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="790" viewBox="0 0 1240 790">
+<rect width="1240" height="790" fill="#14292c"/>
+<g font-family="sans-serif" fill="#f5e7c2">
+<text x="42" y="50" font-size="29" font-weight="bold">DUSKVARN / LE NAUFRAGÉ — PLANCHE DE REPRISE</text>
+<text x="42" y="77" font-size="14" fill="#b7cebc">Rivage nordique · silhouette compacte, adulte et usée · intention originale avant sculpture</text>
+<path d="M42 92H1198" stroke="#789087"/>
+<g stroke="#14292c" stroke-width="1.7" stroke-linejoin="round">
+<!-- Face: base and limbs -->
+<g transform="translate(72 123)">
+<path fill="#645e44" d="M74 249L120 245 121 341 112 397 76 397 67 348Z M124 245L168 250 177 350 169 397 133 397 122 345Z"/>
+<path fill="#7b6044" d="M72 380L112 380 116 421 112 431 61 431 62 419Z M130 380L170 380 184 419 182 431 130 431 126 421Z"/>
+<path fill="#353c37" d="M61 423H113V433H60Z M129 423H183V433H128Z"/>
+<path fill="#c0a77e" d="M73 361H112V383H72Z M132 361H170V383H131Z"/>
+<path fill="#27494c" d="M68 129L43 173 29 229 51 244 76 207 88 162 M163 130L191 174 206 229 184 241 160 207 144 160"/>
+<path fill="#b99867" d="M30 225L52 233 49 252 27 245Z M184 232L205 224 209 245 186 251Z"/>
+<path fill="#a87751" d="M28 245L49 250 46 276 36 286 25 283 23 274Z M187 249L208 244 214 272 209 284 198 285 188 275Z"/>
+<path fill="#cfb589" d="M73 233L167 228 173 268 74 270Z"/>
+<path fill="#31575a" d="M85 122L151 122 164 166 165 207 174 246 126 254 109 246 104 259 69 252 73 209 73 168Z"/>
+<path fill="#457075" d="M87 153L128 146 121 236 107 250 79 246 81 191Z"/>
+<path fill="#70533a" d="M68 207L172 211 172 222 69 219Z"/>
+<path fill="#83613c" d="M71 201L92 207 91 239 70 241 57 235 57 213Z"/>
+<path fill="#b28a51" d="M59 208L89 207 93 220 61 222Z"/>
+<path fill="#64513d" d="M154 143L166 158 89 224 77 209Z"/>
+<path fill="#c2a165" d="M92 210L96 214 160 153" stroke="#c2a165" stroke-width="2" fill="none"/>
+<path fill="#bd8845" d="M94 100Q119 89 143 101L177 125 195 154 161 162 131 154 104 165 52 153 69 127Z"/>
+<path fill="#e2b667" d="M94 107L117 112 140 107 164 134 139 145 102 144 73 137Z"/>
+<path fill="#cc994c" d="M145 148L177 143 176 211 183 286 167 305 143 320 145 246Z"/>
+<path fill="#edf0c4" d="M169 155L173 284 148 312" stroke="#e5c68b" stroke-width="3" stroke-dasharray="4 5" fill="none"/>
+<path fill="#9e6537" d="M77 94L78 53 93 24 120 15 145 24 163 54 164 93 151 111 118 122 87 112Z"/>
+<path fill="#dbab55" d="M79 92L81 53 95 27 120 18 143 28 160 54 161 91 148 107 120 117 89 107Z"/>
+<path fill="#3c332a" d="M89 87L91 54 102 39 120 32 140 41 150 57 151 90 137 105 119 112 100 102Z"/>
+<path fill="#b98258" d="M96 66L104 55 120 58 136 54 144 69 142 91 132 103 117 109 102 100 97 90Z"/>
+<path fill="#d4a276" d="M105 73L119 67 128 72 125 89 132 95 117 102 105 96Z"/>
+<path fill="#593f34" d="M96 68L100 55 113 49 128 51 140 54 145 69 134 65 126 60 113 66 105 63Z"/>
+<path d="M103 76L112 73M127 73L136 76" stroke="#4a372c" stroke-width="3"/><path d="M106 80h3M131 80h3" stroke="#1b2829" stroke-width="3"/>
+<path d="M118 78L114 88 121 89M109 96L123 96" stroke="#805838" fill="none"/>
+<path d="M82 89L86 55 98 32 120 24 142 33 155 57 157 90" stroke="#f1cc82" stroke-width="2" fill="none"/>
+</g>
+<!-- Profil -->
+<g transform="translate(337 123)">
+<path fill="#686249" d="M100 248L149 245 158 345 151 397 114 397 105 348Z"/>
+<path fill="#8b6743" d="M111 378L151 378 153 410 176 418 173 432 102 432 102 420Z"/>
+<path fill="#343c34" d="M102 424H174V433H102Z"/>
+<path fill="#c3ad82" d="M109 360H153V383H109Z"/>
+<path fill="#32575a" d="M104 124L144 130 162 173 150 222 165 252 97 263 94 208Z"/>
+<path fill="#aa7740" d="M106 101L147 110 163 130 164 152 125 166 84 153 85 131Z"/>
+<path fill="#cc9952" d="M104 144L135 158 129 221 126 292 111 315 95 304 94 215Z"/>
+<path fill="#315357" d="M126 146L143 153 149 203 143 237 121 235 115 204Z"/>
+<path fill="#a88a5b" d="M123 232L143 233 145 253 122 253Z"/>
+<path fill="#b7835b" d="M123 251L144 251 146 272 137 286 123 282 119 269Z"/>
+<path fill="#93683b" d="M112 111L88 81 90 42 116 20 143 25 165 52 159 92 146 112Z"/>
+<path fill="#dfae61" d="M114 109L93 83 94 44 117 23 141 29 161 53 155 92 143 109Z"/>
+<path fill="#4d372a" d="M146 49L157 57 155 86 146 104 132 108 133 82Z"/>
+<path fill="#bc875e" d="M145 60L158 65 159 76 168 84 163 89 160 98 146 106 139 96Z"/>
+<path d="M151 75L157 76" stroke="#272a28" stroke-width="2.8"/><path d="M157 93L162 94" stroke="#71513b" fill="none"/>
+<path d="M104 37L117 33 142 40 154 58 152 88" fill="none" stroke="#e9c387" stroke-width="2"/>
+</g>
+<!-- Dos -->
+<g transform="translate(563 123)">
+<path fill="#625d43" d="M75 249L121 245 120 344 112 397 76 397 68 348Z M125 245L168 250 177 350 169 397 133 397 123 345Z"/>
+<path fill="#785639" d="M72 380L112 380 116 422 112 433 61 433 62 418Z M130 380L170 380 184 419 183 433 129 433 126 421Z"/>
+<path fill="#b9a47c" d="M72 361H113V384H72Z M131 361H170V384H131Z"/>
+<path fill="#284a4c" d="M68 129L43 173 29 229 51 244 76 207 88 162 M163 130L191 174 206 229 184 241 160 207 144 160"/>
+<path fill="#c2a06b" d="M30 225L52 233 49 252 27 245Z M184 232L205 224 209 245 186 251Z"/>
+<path fill="#a77450" d="M28 245L49 250 46 276 36 286 25 283 23 274Z M187 249L208 244 214 272 209 284 198 285 188 275Z"/>
+<path fill="#355456" d="M80 132L160 130 164 207 175 253 124 258 71 252 75 208Z"/>
+<path fill="#b89866" d="M73 247L170 247 171 269 73 268Z"/>
+<path fill="#5f513a" d="M72 209L172 210 173 224 72 223Z"/>
+<path fill="#ac7742" d="M91 99L149 99 179 124 193 155 160 159 120 166 52 153 69 126Z"/>
+<path fill="#c69550" d="M72 139L110 147 103 215 109 290 83 314 66 301 68 219Z"/>
+<path fill="#dcb36d" d="M72 151L74 216 71 295 85 305" stroke="#e2c290" stroke-width="3" stroke-dasharray="4 5"/>
+<path fill="#8e7047" d="M113 163L149 157 165 177 168 211 156 229 118 231 105 213 104 179Z"/>
+<path fill="#b3925b" d="M106 176L121 165 149 163 164 177 161 192 111 195Z"/>
+<path fill="#a7733b" d="M77 92L80 50 94 26 120 15 145 27 162 51 163 95 149 114 118 121 90 109Z"/>
+<path fill="#d6a75f" d="M83 89L85 51 98 30 119 20 143 32 157 54 157 91 146 110 119 116 93 105Z"/>
+<path d="M120 25L117 61 123 87 119 111" stroke="#986b3b" stroke-width="3" fill="none"/>
+</g>
+<!-- Détail face et matières -->
+<g transform="translate(878 130) scale(1.5)">
+<path fill="#9e6537" d="M14 104L21 39 45 10 80 3 110 17 132 55 137 104 110 131 77 139 38 127Z"/>
+<path fill="#dcad61" d="M19 101L26 43 48 16 79 10 107 23 126 56 131 102 108 125 77 132 41 120Z"/>
+<path fill="#3b3029" d="M34 95L38 49 53 30 79 23 102 35 114 61 116 95 102 116 78 123 55 114Z"/>
+<path fill="#bc865b" d="M42 70L53 47 78 51 101 47 112 71 109 96 98 115 78 121 57 112 45 92Z"/>
+<path fill="#d3a276" d="M56 76L79 66 92 74 88 92 95 101 76 114 56 101Z"/>
+<path fill="#593f34" d="M42 73L47 50 59 38 78 39 104 45 112 65 99 59 93 53 81 62 72 54 59 64 50 62Z"/>
+<path d="M54 78L69 72M90 72L104 78" stroke="#443329" stroke-width="4"/>
+<path d="M60 82H65M95 82H100" stroke="#172427" stroke-width="4"/>
+<path d="M78 77L73 93 83 94M67 105L88 104" stroke="#7e583b" stroke-width="2.5" fill="none"/>
+<path d="M24 98L31 45 52 20 79 14 105 27 122 58 127 100" stroke="#edc891" stroke-width="2" fill="none"/>
+</g>
+</g>
+<g font-size="16" text-anchor="middle" font-weight="bold">
+<text x="190" y="596">FACE</text><text x="445" y="596">PROFIL</text><text x="681" y="596">DOS</text><text x="990" y="360">DÉTAIL COIFFE &amp; VISAGE</text>
+</g>
+<g font-size="13" fill="#c6dbd0">
+<text x="69" y="620">A / visage moins rond, joues creusées</text><text x="69" y="642">B / bord de capuche + épaisseur lisible</text>
+<text x="332" y="620">C / coiffe taillée, nuque propre</text><text x="574" y="620">D / cape gauche et sac préservés</text>
+<text x="878" y="387">Ivoire usé, brun chaud, ombre de visière.</text>
+<text x="878" y="412">La tête reste dans l'enveloppe historique.</text>
+</g>
+<g transform="translate(883 448)">
+<rect width="52" height="36" fill="#335b5d"/><rect x="60" width="52" height="36" fill="#bc884b"/><rect x="120" width="52" height="36" fill="#e0b66d"/><rect x="180" width="52" height="36" fill="#ba8459"/><rect x="240" width="52" height="36" fill="#6d513a"/>
+<text x="0" y="58" font-size="12">Pétrole</text><text x="60" y="58" font-size="12">Ocre</text><text x="120" y="58" font-size="12">Fil lin</text><text x="180" y="58" font-size="12">Peau</text><text x="240" y="58" font-size="12">Cuir</text>
+<text x="0" y="90" font-size="13">Priorité jeu à petite échelle : grandes masses</text><text x="0" y="111" font-size="13">avant patine. Coutures discrètes, non bruitées.</text>
+</g>
+<path d="M42 674H1198" stroke="#789087"/>
+<text x="42" y="704" font-size="16" font-weight="bold">CONTRAT DE SCULPTURE</text>
+<text x="42" y="727" font-size="14">Même stature, même asymétrie anatomique, mêmes bottes/mains/attaches. Pas de retopo ni de modifications de squelette.</text>
+<text x="42" y="749" font-size="14">Volume et texture originaux de reprise ; atlas UV historique conservé pour ne pas dégrader les mélanges de poids.</text>
+<text x="42" y="773" font-size="12" fill="#9db9ac">Planche prospective dessinée pour le LAB .122 — jamais créditée à l'ancien modèle.</text>
+</g>
+</svg>

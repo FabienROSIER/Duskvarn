@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test} from '@playwright/test';
 import {newWorld,restore,serialize} from '../src/world.ts';
 
@@ -15,7 +16,7 @@ for(const plein of [true,false]){
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
   await page.goto('/');
   const now=Date.now();await page.clock.install({time:new Date(now)});await page.clock.pauseAt(new Date(now+2500));
-  await page.locator('#continue').tap({force:true});
+  await expect(page.locator('#continue')).toBeEnabled();await page.locator('#continue').tap({force:true});
   const cdp=await page.context().newCDPSession(page);
   const press=async(id:string)=>{
     const b=(await page.locator(id).boundingBox())!;
@@ -23,7 +24,7 @@ for(const plein of [true,false]){
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   };
   const read=async()=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
-  await page.clock.runFor(4200);
+  await page.clock.runFor(40);await waitRefugeReady(page,true);await page.clock.runFor(4160);
   await expect(page.locator('#notice')).toContainText('ouvre sa carapace');
   await page.clock.runFor(1520);
   const notice=page.locator('#notice');
@@ -40,7 +41,7 @@ for(const plein of [true,false]){
   expect(dead.atelier).toEqual(s.atelier);expect(dead.visits).toEqual(s.visits);
   expect(dead.buildings).toEqual(s.buildings);
   expect(dead.player).toMatchObject(s.shelter);
-  await page.reload();await page.locator('#continue').tap({force:true});
+  await page.reload();await expect(page.locator('#continue')).toBeEnabled();await page.locator('#continue').tap({force:true});await page.clock.runFor(40);await waitRefugeReady(page,true);
   const resumed=await read();
   expect(resumed.died).toBe(1);expect(resumed.bag).toEqual(bag);expect(resumed.axe).toBe(true);
   expect(resumed.atelier).toEqual(s.atelier);expect(resumed.buildings).toEqual(s.buildings);

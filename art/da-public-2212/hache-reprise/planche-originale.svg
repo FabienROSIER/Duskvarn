@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="768" viewBox="0 0 1280 768">
+<defs>
+ <linearGradient id="wood" x2="1"><stop stop-color="#926044"/><stop offset=".5" stop-color="#b78553"/><stop offset="1" stop-color="#784a36"/></linearGradient>
+ <linearGradient id="stone" x2="1" y2="1"><stop stop-color="#34515d"/><stop offset="1" stop-color="#668796"/></linearGradient>
+ <g id="axe-front" stroke-linejoin="round">
+  <!-- hand-drawn silhouette: broad few readable facets, simple grips, no engineering detail -->
+  <path d="M105 11Q119 6 132 12L136 75L129 148L133 229L126 263L110 271L97 263L97 229L101 147L99 74Z" fill="url(#wood)" stroke="#644936" stroke-width="2"/>
+  <path d="M105 29L72 20L59 32L59 59L92 68L115 67L141 81L181 102L200 91L218 65L228 43L220 21L198 5L159 17L126 21Z" fill="url(#stone)" stroke="#294752" stroke-width="2.5"/>
+  <path d="M72 20L92 41L59 59L92 68L115 67L132 49Z" fill="#3a525e"/>
+  <path d="M92 41L159 17L132 49Z" fill="#597b88"/>
+  <path d="M159 17L198 5L220 21L166 44Z" fill="#93adac"/>
+  <path d="M166 44L228 43L218 65L185 67Z" fill="#658e91"/>
+  <path d="M132 49L166 44L185 67L141 81Z" fill="#2d5064"/>
+  <path d="M185 67L200 91L181 102L141 81Z" fill="#486c78"/>
+  <path d="M198 5L220 21L228 43L218 65L200 91L181 102L188 86L212 59L220 43L212 25Z" fill="#dae9d7" stroke="#aabeb6" stroke-width="1"/>
+  <path d="M101 20L132 21L136 45L102 45Z" fill="#3e776f" stroke="#315c58" stroke-width="1.5"/>
+  <path d="M89 19L137 67L147 61L98 13Z M134 13L86 59L95 68L145 20Z" fill="#e5bc81" stroke="#ad8558" stroke-width="2"/>
+  <path d="M98 154L134 151L133 228L97 231Z" fill="#453f38" stroke="#363630" stroke-width="2"/>
+  <path d="M98 167L134 163L133 177L98 181Z M97 207L133 204L133 218L97 221Z" fill="#4c847d" stroke="#315958" stroke-width="1"/>
+  <path d="M104 183L109 200L103 203 M119 183L124 198L118 202" stroke="#7e6b56" stroke-width="2" fill="none"/>
+  <path d="M110 265L102 278L93 298L95 317L109 329L126 328L140 315L141 298L132 278L125 266" fill="none" stroke="#584538" stroke-width="8"/>
+  <path d="M102 281L98 289M139 307L135 314" stroke="#c5a575" stroke-width="6"/>
+ </g>
+</defs>
+<rect width="1280" height="768" fill="#ece7d4"/>
+<rect width="1280" height="82" fill="#29414a"/>
+<g font-family="DejaVu Sans" fill="#f6ecd2"><text x="32" y="37" font-size="28" font-weight="bold">DUSKVARN • LE SILEX DU NAUFRAGÉ</text><text x="33" y="63" font-size="15">Planche visuelle originale — outil de jeu, contraste et lecture à la caméra isométrique</text></g>
+<g fill="#f9f5e5" stroke="#c9bfa8" stroke-width="2"><rect x="24" y="100" width="408" height="510" rx="13"/><rect x="445" y="100" width="363" height="510" rx="13"/><rect x="822" y="100" width="432" height="510" rx="13"/></g>
+<g font-family="DejaVu Sans" font-weight="bold" fill="#314c56" font-size="20"><text x="44" y="132">01 · Silhouette et facettes</text><text x="464" y="132">02 · Lecture latérale</text><text x="840" y="132">03 · Hiérarchie pigment</text></g>
+<g transform="translate(59,146) scale(1.10)"><use xlink:href="#axe-front"/></g>
+<g stroke="#85958f" stroke-width="1" fill="none" stroke-dasharray="5 3"><path d="M43 155L43 506M58 156H373M58 506H373M154 314H327"/></g>
+<g font-family="DejaVu Sans" font-size="15" fill="#3d5056"><text x="47" y="531">Le profil large lit la pierre avant le bois.</text><text x="47" y="554">Deux accents teal, pas un zèbre métallique.</text><text x="47" y="578">Dragonne courte, même encombrement du jeu.</text></g>
+<g transform="translate(468,156)" stroke-linejoin="round" stroke-width="2">
+ <path d="M114 8L149 8L154 72L149 162L151 245L144 265L117 265L110 245L111 165L108 72Z" fill="url(#wood)" stroke="#674b39"/>
+ <path d="M109 2L144 9L167 38L159 83L136 96L108 81L97 37Z" fill="#577781" stroke="#2e4d56"/>
+ <path d="M109 2L144 9L151 26L106 24Z" fill="#b4c6ba"/>
+ <path d="M97 37L106 24L151 26L167 38L143 50L117 50Z" fill="#77989b"/>
+ <path d="M117 50L143 50L136 96L108 81Z" fill="#3c626a"/>
+ <path d="M103 18L155 67M154 18L105 67" stroke="#debc84" stroke-width="10"/>
+ <path d="M107 157L151 157L152 232L109 232Z" fill="#48423a" stroke="#40372f"/>
+ <path d="M109 172H151V185H109Z M109 210H151V222H109Z" fill="#477b72" stroke="#3c5b53"/>
+ <ellipse cx="129" cy="293" rx="18" ry="37" fill="none" stroke="#594737" stroke-width="7"/>
+ <path d="M114 271L111 282M147 312L140 323" stroke="#be9f6f" stroke-width="5"/>
+ <path d="M67 164H178M129 146V180" stroke="#8f9b8b" stroke-dasharray="4 4" fill="none"/>
+</g>
+<g font-family="DejaVu Sans" fill="#3d5056" font-size="15"><text x="468" y="531">Pivot local Grip_R inchangé.</text><text x="468" y="554">Face du silex lisible depuis les deux côtés.</text><text x="468" y="578">Enveloppe du modèle historique conservée.</text></g>
+<g font-family="DejaVu Sans" font-size="16" fill="#3d5056">
+ <rect x="841" y="154" width="64" height="42" fill="#34515d"/><rect x="905" y="154" width="64" height="42" fill="#668796"/><rect x="969" y="154" width="64" height="42" fill="#dae9d7"/><text x="842" y="220">Pierre froide / face / liseré calcaire</text>
+ <rect x="841" y="240" width="64" height="42" fill="#a7754d"/><rect x="905" y="240" width="64" height="42" fill="#e5bc81"/><text x="842" y="307">Bois chaud / cordage d'ocre</text>
+ <rect x="841" y="326" width="64" height="42" fill="#453f38"/><rect x="905" y="326" width="64" height="42" fill="#4c847d"/><text x="842" y="393">Poignée sombre / deux touches teal</text>
+ <rect x="841" y="420" width="178" height="122" rx="7" fill="#829068"/><rect x="1032" y="420" width="198" height="122" rx="7" fill="#2c4d4e"/>
+ <g transform="translate(875,431) scale(.29)"><use xlink:href="#axe-front"/></g><g transform="translate(1078,431) scale(.29)"><use xlink:href="#axe-front"/></g>
+ <text x="848" y="565">Jour · petite silhouette</text><text x="1040" y="565">Nuit · sans faux glow</text>
+</g>
+<rect x="24" y="626" width="1230" height="114" rx="12" fill="#29414a"/>
+<g font-family="DejaVu Sans" fill="#f1e9d4"><text x="44" y="657" font-size="19" font-weight="bold">Contrats visuels retenus</text><text x="44" y="685" font-size="16">Ancre de la paume et échelle de l'outil conservées. Le fil clair doit se distinguer de la manche ocre à distance.</text><text x="44" y="710" font-size="16">Un vrai maillage Blender éditable, un atlas original peint, peu de grandes facettes. Aucun changement de combat, de recette ou de progression.</text></g>
+</svg>

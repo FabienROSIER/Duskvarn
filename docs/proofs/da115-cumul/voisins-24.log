@@ -1,0 +1,37 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 24 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/calcaire-browser.spec.ts:6:216 › Aiguilles Blender 42 320×568 › trois instances natives, reprise et orbite sans perte de carnet (4.9s)
+  ✓   2 tests/calcaire-browser.spec.ts:6:216 › Aiguilles Blender 233 844×390 › trois instances natives, reprise et orbite sans perte de carnet (4.8s)
+  ✓   3 tests/calcaire-browser.spec.ts:7:155 › Cloches : panne réseau calcaire local › délai, Pause et réessai même en excursion, vrai maillage et aucun doublon après réponse tardive (5.4s)
+  ✓   4 tests/calcaire-browser.spec.ts:9:144 › contrôle mobile de la lame › Cloches portrait, lame réelle et gestes natifs avec changement de caméra (4.0s)
+  ✓   5 tests/heros-browser.spec.ts:5:1 › le héros Blender apparaît en jeu et le vrai manche conserve une marche fluide (8.1s)
+  ✓   6 tests/heros-browser.spec.ts:30:1 › sans modèle du Naufragé, aucune partie ne démarre et le retry authentique rétablit le départ (2.9s)
+  ✓   7 tests/heros-browser.spec.ts:49:1 › ancien carnet préservé pendant transport du Naufragé suspendu, retour tardif ignoré (3.4s)
+  ✓   8 tests/heros-browser.spec.ts:64:1 › de nuit en mouvement réduit, le héros reste visible et peut reprendre avec sa hache (4.8s)
+  ✓   9 tests/heros-browser.spec.ts:77:1 › le héros Blender embarque et reste visible pendant une vraie traversée tactile (10.5s)
+  ✓  10 tests/heros-browser.spec.ts:106:1 › une partie reprise au large charge directement le héros Blender sans attendre le quai (5.0s)
+  ✓  11 tests/heros-browser.spec.ts:126:1 › hache équipée indisponible : pas de faux outil ni coup/coupe, retry rétablit le vrai geste (32.7s)
+  ✓  12 tests/heros-browser.spec.ts:151:1 › fabrication hache sans modèle : aucun paiement, puis vrai craft après réessai (23.4s)
+  ✓  13 tests/heros-browser.spec.ts:165:1 › le dernier coup de hache anime le pin et la frappe suivante reste disponible (9.1s)
+  ✓  14 tests/mur-browser.spec.ts:16:1 › pose clavier en mode Lié, repli sur Rivage puis retry du panneau après reprise (44.5s)
+  ✓  15 tests/mur-browser.spec.ts:61:1 › en tactile portrait le vrai fantôme conserve la rotation et l’extension pendant un chargement tardif (28.7s)
+  ✓  16 tests/mur-browser.spec.ts:100:1 › deux vrais panneaux refusés : aucun fantôme ni paiement puis pose après retry (30.8s)
+  ✓  17 tests/mur-browser.spec.ts:117:1 › ancien Mur I et deux transports absents : pause, pas de mouvement, reprise délibérée (41.7s)
+  ✓  18 tests/optique-amers-browser.spec.ts:7:2 › Amer réel jour › refus sans faux verre, relance en Pause, montage et lumière lisible sans modifier navigation (4.5s)
+  ✓  19 tests/optique-amers-browser.spec.ts:7:2 › Amer réel nuit › refus sans faux verre, relance en Pause, montage et lumière lisible sans modifier navigation (4.9s)
+  ✓  20 tests/quai-cloches-visual.spec.ts:9:336 › quai Cloches 320 › vrai GLB, approche native puis accostage, coque et reprise/rembarquement (8.2s)
+  ✓  21 tests/quai-cloches-visual.spec.ts:9:336 › quai Cloches 844 › vrai GLB, approche native puis accostage, coque et reprise/rembarquement (7.2s)
+  ✓  22 tests/quai-cloches-visual.spec.ts:14:151 › quai Cloches erreur locale réseau › deadline vrai GLB sans faux cube, deux gestes natifs, retry distinct et réponse tardive ignorée (4.3s)
+  ✓  23 tests/ui-pictos.spec.ts:6:3 › 320×480 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (55.2s)
+  ✓  24 tests/ui-pictos.spec.ts:6:3 › 844×390 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.5m)
+
+  24 passed (7.3m)

@@ -1,5 +1,5 @@
-import {expect,test,type Page} from '@playwright/test';
-import {assemble,canPlace,newWorld,place,restore,serialize,transferCrate,type State} from '../src/world.ts';
+import {expect,test,type Page} from '@playwright/test';import {waitRefugeReady} from './refuge-ready.ts';
+import {assemble,canPlace,dist,newWorld,place,restore,serialize,transferCrate,type State} from '../src/world.ts';
 
 const key='duskvarn-v1-1';
 function picState(where:'près'|'loin'|'Goulet'='près'){
@@ -41,7 +41,7 @@ function capeState(){
 async function boot(p:Page,s:State){
   await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
   await p.goto('/');
-  await p.locator('#continue').tap();
+  await p.locator('#continue').tap();await waitRecipeModels(p,s);
   await p.locator('#craft').tap();
   await tab(p,'Établi').tap();
 }
@@ -128,3 +128,14 @@ test('clavier : le lien est atteignable et place le focus sur le bon retrait',as
   await p.keyboard.press('Enter');
   expect((await read(p)).bag.pierre).toBe(1);
 });
+
+// Await the authentic local models that gate the native folio. The distant stock is still distant.
+async function waitRecipeModels(p:Page,s:State){
+  const scene=p.locator('#scene');
+  if(dist(s.player,s.shelter)<=7)await waitRefugeReady(p);
+  await expect(scene).toHaveAttribute('data-bench','blender');
+  if(s.buildings.some(b=>b.kind==='casier'&&dist(b,s.player)<=6))await expect(scene).toHaveAttribute('data-casier','blender');
+  if(s.buildings.some(b=>b.kind==='jardin'&&dist(b,s.player)<=6))await expect(scene).toHaveAttribute('data-potager','blender');
+  await expect(p.locator('#pause-panel')).toBeHidden();
+  await expect(p.locator('#craft')).toBeEnabled();
+}

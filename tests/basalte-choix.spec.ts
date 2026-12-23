@@ -34,7 +34,7 @@ for(const halt of [false,true])test('réserve partielle : récolte ou départ li
     };
     const objective=p.locator('#objective'),hint=p.locator('#hint'),gather=p.locator('#gather span');
     const raw=()=>p.evaluate(k=>localStorage.getItem(k)!,key);
-    await tap('#continue');await p.clock.runFor(180);
+    await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await p.clock.runFor(180);
     await expect(objective).toHaveText('Réserve haute · basalte disponible');
     await expect(gather).toHaveText('Ramasser');
     await tap('#gather');await p.clock.runFor(190);
@@ -52,7 +52,7 @@ for(const halt of [false,true])test('réserve partielle : récolte ou départ li
     const paused=await raw();
     expect(restore(paused)!.shoal.nodes[0].left).toBe(3);
     await p.reload();expect(await raw()).toBe(paused);
-    await tap('#continue');await p.clock.runFor(180);
+    await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await p.clock.runFor(180);
     await expect(objective).toContainText('3 pierres restantes');
     const stick=(await p.locator('#joystick').boundingBox())!;
     await touch(stick.x+stick.width/2-29,stick.y+stick.height/2);await p.clock.runFor(1140);await release();

@@ -1,4 +1,5 @@
 import {holdNativeTouch} from './native-touch-hold.ts';
+import {waitRefugeReady} from './refuge-ready.ts';
 import { expect,test } from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import { newWorld,place,serialize,restore,homeColdRefuge,warmth } from '../src/world.ts';
@@ -29,7 +30,13 @@ for(const height of [480,568])for(const kind of ['foyer','novice'] as const){
       const now=new Date('2026-12-20T08:00:00Z');
       await p.clock.install({time:now});await p.clock.pauseAt(new Date(now.getTime()+1000));
       await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
-      await p.goto('/');await p.locator('#continue').tap();await p.clock.runFor(190);
+      await p.goto('/');await p.locator('#continue').tap();
+      // Les gardes gèlent la scène durant un transport sain. Attendre la vraie
+      // géométrie du refuge (et du foyer) avant les 190 ms historiques.
+      await waitRefugeReady(p,true);
+      if(kind==='foyer')await expect(p.locator('#scene')).toHaveAttribute('data-foyer',/^(?:blender|rivage)$/);
+      await p.clock.runFor(190);
+      await expect(p.locator('#pause-panel')).toBeHidden();
       const q=p.locator('#objective'),w=p.locator('#watch'),h=p.locator('#hint');
       const read=async()=>restore(await p.evaluate(key=>{dispatchEvent(new Event('pagehide'));return localStorage.getItem(key)!;},key))!;
       const checkpoints:unknown[]=[];
@@ -57,6 +64,7 @@ for(const height of [480,568])for(const kind of ['foyer','novice'] as const){
       await expect(q).toHaveText(/^Aube dans (?:\d+ min )?\d+ s$/, {timeout:1400});
       if(kind==='foyer'){
         await expect(w).toHaveText('Veiller près du feu');
+        await expect(w).toBeVisible();await expect(w).toBeEnabled();
         await w.tap();await expect(w).toHaveAttribute('aria-pressed','true');
         await p.clock.runFor(810);
         await expect(p.locator('#notice')).toHaveText('Tu as tenu jusqu’à l’aube. La grève te rend le jour.');

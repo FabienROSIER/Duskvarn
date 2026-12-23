@@ -63,3 +63,17 @@ test('un atlas valide laisse ses UV aux deux lots ; pièce décalée, UV absent 
   x=fixture();(x.children[0] as T.Mesh).material=(x.children[0] as T.Mesh<T.BufferGeometry,T.Material>).material.clone();assert.equal(selectQuay(x),null);
   x=fixture();x.add(x.children[0].clone());assert.equal(selectQuay(x),null);
 });
+
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {makeQuay} from '../src/quai-rivage-blender.ts';
+test('vrai GLB quai Rivage : neuf gabarits exacts et agrégation 2660 triangles, aucune substitution',async t=>{
+ Object.assign(globalThis,{ProgressEvent:Event,self:globalThis,createImageBitmap:async()=>({width:1,height:1})});
+ t.after(()=>{Reflect.deleteProperty(globalThis,'ProgressEvent');Reflect.deleteProperty(globalThis,'self');Reflect.deleteProperty(globalThis,'createImageBitmap');});
+ const bytes=readFileSync(new URL('../src/assets/quai-rivage.glb',import.meta.url));
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),'2035ea8f0edea6183fc60f39114638abd0fd9dcf13295402d0fcbd5a8d80a63d');
+ const asset=await makeQuay('data:model/gltf-binary;base64,'+bytes.toString('base64'));
+ const world=newWorld(42),meshes=buildQuay(asset.model,quayLayout(world.rack,(x,z)=>heightAt(42,x,z)));
+ assert.equal(meshes.reduce((n,m)=>n+(m.geometry.index?.count??m.geometry.attributes.position.count)/3,0),2660);
+ for(const m of meshes){assert.ok(m.material.map);m.geometry.dispose();}asset.dispose();
+});

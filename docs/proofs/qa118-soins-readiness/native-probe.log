@@ -1,0 +1,7 @@
+banc hp 100 temp 100 warmth { covered: false, fire: false } guards []
+sainFoyer hp 100 temp 100 warmth { covered: true, fire: true } guards [ 'refuge', 'foyer' ]
+blesseSansFoyer hp 76.71333333333321 temp 15.663333333333345 warmth { covered: false, fire: false } guards []
+blesseFoyer hp 79.27999999999992 temp 0 warmth { covered: true, fire: true } guards [ 'foyer', 'toit' ]
+soinsToit hp 73.16666666666656 temp 0.9333333333333331 warmth { covered: true, fire: false } guards [ 'toit' ]
+soinsFeu hp 69.33333333333371 temp 43.96333333333342 warmth { covered: true, fire: true } guards [ 'refuge', 'foyer' ]
+soinsPleineVie hp 100 temp 100 warmth { covered: true, fire: true } guards [ 'refuge', 'foyer' ]

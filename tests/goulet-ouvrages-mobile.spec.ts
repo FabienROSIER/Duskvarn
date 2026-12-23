@@ -12,7 +12,7 @@ async function tap(page:Page,sel:string){
 async function open(page:Page,s:State){
  await page.addInitScript(({slot,raw})=>{if(!localStorage.getItem(slot))localStorage.setItem(slot,raw);},{slot,raw:serialize(s)});
  const time=new Date('2026-12-22T06:00:00Z');await page.clock.install({time});await page.clock.pauseAt(new Date(time.getTime()+1000));
- await page.goto('/');await tap(page,'#continue');await waitInPlace(page,220);
+ await page.goto('/');await expect(page.locator('#continue')).toBeEnabled();await tap(page,'#continue');await waitInPlace(page,220);
 }
 // The HUD refreshes on its own >130ms accumulator, independently of the action/save.
 // With paused virtual RAFs a 145ms step may contain only two 48ms frames.

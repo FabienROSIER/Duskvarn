@@ -1,0 +1,58 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 18 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/recif-direct.spec.ts:43:1 › hors passe, l’atlas demeure lisible et le vrai détour rétablit le cap avant Accoster (40.7s)
+  ✓   2 tests/recif-direct.spec.ts:124:1 › hors passe sous pluie, le froid reste visible sans flèche traversant le récif (2.9s)
+  ✓   3 tests/recif-direct.spec.ts:140:1 › dans la vraie passe, le cap reste utile et Revenir au quai demeure prioritaire (3.8s)
+  ✘   4 tests/recif-direct.spec.ts:156:1 › à portée de la vraie cale, l’avis de ralentir puis Accoster ne changent pas (13.7s)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) tests/recif-direct.spec.ts:156:1 › à portée de la vraie cale, l’avis de ralentir puis Accoster ne changent pas 
+
+    Error: expect(locator).toHaveAccessibleName(expected) failed
+
+    Locator:  locator('#gather')
+    Expected: "Accoster"
+    Received: "À la barre"
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveAccessibleName" locator('#gather') with timeout 8000ms
+      - waiting for locator('#gather')
+        19 × locator resolved to <button disabled id="gather" class="action" aria-label="À la barre">…</button>
+           - unexpected value "À la barre"
+
+
+      168 |     await expect(p.locator('#gather')).toBeDisabled();
+      169 |     await run(710);
+    > 170 |     await expect(p.locator('#gather')).toHaveAccessibleName('Accoster');
+          |                                        ^
+      171 |     await tap('#gather');await run(145);
+      172 |     expect(restore(await bytes())!.nav).toMatchObject({mode:'moored',dock:'home'});
+      173 |     expect(errors).toEqual([]);
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-release-115-da-lab/tests/recif-direct.spec.ts:170:40
+
+    Error Context: ../../../../tmp/da115-cumul-ressources/recif-direct-à-portée-de-l-b9a6c-is-Accoster-ne-changent-pas/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/da115-cumul-ressources/recif-direct-à-portée-de-l-b9a6c-is-Accoster-ne-changent-pas/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/da115-cumul-ressources/recif-direct-à-portée-de-l-b9a6c-is-Accoster-ne-changent-pas/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/recif-direct.spec.ts:156:1 › à portée de la vraie cale, l’avis de ralentir puis Accoster ne changent pas 
+  14 did not run
+  3 passed (1.1m)
+  1 error was not a part of any test, see above for details

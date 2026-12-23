@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type BrowserContext,type Locator} from '@playwright/test';
 import {readFileSync} from 'node:fs';
@@ -19,7 +20,7 @@ async function open(c:BrowserContext,saved:unknown){
   const tap=(q:string)=>press(p.locator(q));
   const read=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
   const bytes=()=>p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
-  await tap('#continue');await p.clock.runFor(280);
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await p.clock.runFor(280);
   return {p,input,press,tap,read,bytes,errors};
 }
 for(const [seed,width,height,oldDistance,newDistance] of [[42,320,480,'60 m · O','15 m · NO'],[233,844,390,'65 m · SO','15 m · O']] as const){
@@ -71,6 +72,12 @@ test('près du premier foyer, le potager ne crée pas de deuxième repère',asyn
   const c=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:320,height:480},reducedMotion:'reduce'});
   try{
     const {p,tap,read,errors}=await open(c,fixtures[42].proche);
+    // Les modèles authentiques du refuge et du camp proche sont nécessaires au geste.
+    await waitRefugeReady(p,true);
+    await expect(p.locator('#scene')).toHaveAttribute('data-potager','blender',{timeout:14000});
+    await expect(p.locator('#scene')).toHaveAttribute('data-foyer',/^(rivage|blender)$/,{timeout:14000});
+    await p.clock.runFor(150);
+    await expect(p.locator('#pause-panel')).toBeHidden();
     await tap('#map-open');
     const chart=p.locator('#map-panel');
     await expect(chart.locator('[data-repere=camp]')).toHaveCount(1);

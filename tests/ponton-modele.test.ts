@@ -68,3 +68,13 @@ test('le GLB livré comporte un atlas original et chaque pièce tient dans l’a
     assert.equal(j.accessors[p.indices].count/3,node.name.startsWith('Plank')?44:28);
   }
 });
+
+test('charge le vrai GLB du ponton par GLTFLoader et assemble ses seules 19 pièces Blender',async t=>{
+ const {makePier,pierGeometry}=await import('../src/ponton-blender.ts');
+ const bytes=readFileSync(new URL('../src/assets/ponton-goulet.glb',import.meta.url));
+ Object.assign(globalThis,{ProgressEvent:Event,self:globalThis,createImageBitmap:async()=>({width:1,height:1})});
+ t.after(()=>{Reflect.deleteProperty(globalThis,'ProgressEvent');Reflect.deleteProperty(globalThis,'self');Reflect.deleteProperty(globalThis,'createImageBitmap');});
+ const asset=await makePier('data:model/gltf-binary;base64,'+bytes.toString('base64'));
+ try{for(const seed of [0,42,233]){const dock=newWorld(seed).chart.docks.shoal,g=pierGeometry(asset.model,dock);assert.equal(g.getAttribute('position').count/3,708);assert.ok(g.hasAttribute('uv'));assert.ok(g.boundingSphere&&g.boundingSphere.radius>0);g.dispose();}}
+ finally{asset.dispose();}
+});
