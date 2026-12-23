@@ -139,3 +139,9 @@
   #supplies>[data-stock="sabots"] {grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:6px;border-left:none;border-top:1px solid var(--hairline);padding-top:3px}
   #supplies>[data-stock="sabots"] svg {width:22px;height:22px;flex:none}
 }
+
+/* Native have/need and names stay visible; miniature decorative material woodcuts
+   wrap as units, independently of the large product picture and camp cards. */
+#recipes .recipe-price {display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;min-width:0}
+#recipes .recipe-price>span {display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;margin:0;white-space:normal;overflow-wrap:anywhere}
+#recipes .recipe-price>span>svg {width:18px;height:18px;flex:none;align-self:center;grid-row:auto;margin:0;background:none;filter:none}

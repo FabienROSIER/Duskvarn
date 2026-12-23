@@ -1435,13 +1435,16 @@ function drawBook(campFocus?:CampFocus){
     const {why:nativeWhy,parts}=recipeState(s,r);const why=nativeWhy||axeReason({kind:'recipe',id:r.id});
     const card=document.createElement('article');
     const title=document.createElement('strong'),effect=document.createElement('p'),price=document.createElement('div');
+    price.className='recipe-price';
     title.textContent=r.name;
     effect.textContent=r.effect;
     for(const part of parts){
       const label=document.createElement('span');
+      label.dataset.material=part.key;
       label.textContent=part.key+' '+part.have+'/'+part.need;
       label.title=part.key+' · '+part.have+' en réserve, '+part.need+' requis';
       if(part.have<part.need)label.className='short';
+      label.prepend(engraving(part.key));
       price.append(label);
     }
     const button=document.createElement('button');
