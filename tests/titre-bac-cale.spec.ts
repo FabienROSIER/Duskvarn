@@ -35,6 +35,13 @@ async function open(c:BrowserContext,s:State){
     await p.clock.runFor(150);
   };
   await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
+  // Les deux fixtures avec un potager proche bloquent légitimement le bac
+  // tant que son vrai maillage n'est pas disponible. Donner ensuite une frame au HUD.
+  if(s.buildings.some(b=>b.kind==='jardin'&&dist(b,s.player)<=6)){
+    await expect(p.locator('#scene')).toHaveAttribute('data-potager','blender',{timeout:14000});
+    await p.clock.runFor(150);
+    await expect(p.locator('#pause-panel')).toBeHidden();
+  }
   return {p,tap,take,touchDalle,errors};
 }
 async function buttons(p:Page){
