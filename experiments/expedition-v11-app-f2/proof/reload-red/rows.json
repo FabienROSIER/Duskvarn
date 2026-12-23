@@ -1,0 +1,66 @@
+[
+  {
+    "call": "fdip@278",
+    "revision": 7,
+    "sha256": "05958132e3110c3464d6bec94ee1bcd6043c35b9bad8950c60aa3bc207fa3638",
+    "backupSha256": "1f4a2476a08cccd9e39e35e0f13da69b8688918a5fd03d2417e25e2a9287f500",
+    "t": 1123.6666666666636,
+    "nav": {
+      "version": 1,
+      "mode": "moored",
+      "dock": "shoal"
+    },
+    "dose": 0.3499999999996817
+  },
+  {
+    "call": "fdip@293",
+    "revision": 8,
+    "sha256": "441c14bb7f362d6197f6c4022bb32a8e23a48e33ae844eac82be8adba64c4f3c",
+    "backupSha256": "05958132e3110c3464d6bec94ee1bcd6043c35b9bad8950c60aa3bc207fa3638",
+    "t": 1123.6666666666636,
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 127.191,
+      "z": -1.435555475912988,
+      "heading": -1.5707963267948966,
+      "speed": 0,
+      "lastDock": "shoal"
+    },
+    "dose": 0.3499999999996817
+  },
+  {
+    "call": "fdip@304",
+    "revision": 8,
+    "sha256": "441c14bb7f362d6197f6c4022bb32a8e23a48e33ae844eac82be8adba64c4f3c",
+    "backupSha256": "05958132e3110c3464d6bec94ee1bcd6043c35b9bad8950c60aa3bc207fa3638",
+    "t": 1123.6666666666636,
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 127.191,
+      "z": -1.435555475912988,
+      "heading": -1.5707963267948966,
+      "speed": 0,
+      "lastDock": "shoal"
+    },
+    "dose": 0.3499999999996817
+  },
+  {
+    "call": "fdip@310",
+    "revision": 8,
+    "sha256": "441c14bb7f362d6197f6c4022bb32a8e23a48e33ae844eac82be8adba64c4f3c",
+    "backupSha256": "05958132e3110c3464d6bec94ee1bcd6043c35b9bad8950c60aa3bc207fa3638",
+    "t": 1123.6666666666636,
+    "nav": {
+      "version": 1,
+      "mode": "sailing",
+      "x": 127.191,
+      "z": -1.435555475912988,
+      "heading": -1.5707963267948966,
+      "speed": 0,
+      "lastDock": "shoal"
+    },
+    "dose": 0.3499999999996817
+  }
+]

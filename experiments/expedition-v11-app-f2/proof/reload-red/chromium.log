@@ -1,0 +1,54 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 experiments/expedition-v11-app-f2/app-f2.spec.ts:14:1 › portrait : staged source, refused model, paid consent, exact original and staging pair (43.1s)
+  ✘  2 experiments/expedition-v11-app-f2/app-f2.spec.ts:51:1 › landscape : charge, actual outward and return navigation, local collection, old copies unchanged (30.7s)
+
+
+  1) experiments/expedition-v11-app-f2/app-f2.spec.ts:51:1 › landscape : charge, actual outward and return navigation, local collection, old copies unchanged 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('#intro')
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('#intro') with timeout 5000ms
+      - waiting for locator('#intro')
+        13 × locator resolved to <section id="intro" class="veil intro-veil" aria-label="Écran titre">…</section>
+           - unexpected value "visible"
+
+
+      33 |   await p.locator('#pause').click();await p.locator('#return-title').click();await expect(p.locator('#intro')).toBeVisible();
+      34 |   const before=(await row(p))!;await p.reload();await expect(p.locator('[data-expedition-resume="moulin-1"]')).toBeEnabled();expect(await row(p)).toEqual(before);
+    > 35 |   await p.locator('[data-expedition-resume="moulin-1"]').click();await expect(p.locator('#intro')).toBeHidden();s=await durable(p);expect(s.cloches.world.nav.mode).toBe('sailing');
+         |                                                                                                    ^
+      36 |  }
+      37 |  for(let i=0;i<38;i++){
+      38 |   const w=s.cloches.world,v=voyageStatus(w),boat=boatPose(w),gap=dist(boat,v.target);
+        at sail (/workspace/scratch/ef9dd331e0cf/duskvarn-expedition-app-f2/experiments/expedition-v11-app-f2/app-f2.spec.ts:35:100)
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-expedition-app-f2/experiments/expedition-v11-app-f2/app-f2.spec.ts:56:13
+
+    Error Context: test-results/app-f2-landscape-charge-ac-ae1ac-ection-old-copies-unchanged/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/app-f2-landscape-charge-ac-ae1ac-ection-old-copies-unchanged/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/app-f2-landscape-charge-ac-ae1ac-ection-old-copies-unchanged/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    experiments/expedition-v11-app-f2/app-f2.spec.ts:51:1 › landscape : charge, actual outward and return navigation, local collection, old copies unchanged 
+  1 passed (1.3m)

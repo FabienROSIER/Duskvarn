@@ -31,8 +31,16 @@ async function sail(p:Page,target:'home'|'shoal',reloadAtSea=false){
  expect(s.cloches.world.nav.mode).toBe('sailing');
  if(reloadAtSea){
   await p.locator('#pause').click();await p.locator('#return-title').click();await expect(p.locator('#intro')).toBeVisible();
-  const before=(await row(p))!;await p.reload();await expect(p.locator('[data-expedition-resume="moulin-1"]')).toBeEnabled();expect(await row(p)).toEqual(before);
-  await p.locator('[data-expedition-resume="moulin-1"]').click();await expect(p.locator('#intro')).toBeHidden();s=await durable(p);expect(s.cloches.world.nav.mode).toBe('sailing');
+  const before=(await row(p))!;
+  // The title/model gate polls with actual timers. Do not freeze its scheduler during reload.
+  // No live world is mounted here; use ordinary wall-clock until the explicit resume succeeds.
+  await p.clock.resume();await p.reload();await expect(p.locator('[data-expedition-resume="moulin-1"]')).toBeEnabled();expect(await row(p)).toEqual(before);
+  await p.locator('[data-expedition-resume="moulin-1"]').click();await expect(p.locator('#intro')).toBeHidden();
+  await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now())+1000));s=await durable(p);expect(s.cloches.world.nav.mode).toBe('sailing');
+  const previous=readExpeditionSave(before.primary);if(previous.kind!=='composite')throw Error('before reload');
+  const dt=s.cloches.world.t-previous.session.cloches.world.t,de=moulinView(s)!.energy-moulinView(previous.session)!.energy;
+  expect(dt).toBeGreaterThanOrEqual(0);expect(de).toBeGreaterThanOrEqual(0);expect(de).toBeLessThanOrEqual(dt+1e-6);
+  console.log('Reload actual native delta',dt,'energy',de);
  }
  for(let i=0;i<38;i++){
   const w=s.cloches.world,v=voyageStatus(w),boat=boatPose(w),gap=dist(boat,v.target);
