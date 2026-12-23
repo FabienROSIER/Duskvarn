@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.119 · Ponton, stations, bac et cordages Blender authentiques (laboratoire non publié)
+
+- Corde du treuil : vraie pièce Blender synchrone, UV et atlas exacts, mêmes ancrages et traction. Ponton historique : vrai GLB obligatoire pour accoster ou rembarquer, transport borné et retry ; retour natif Rivage et rendu Cloches préservés.
+- Stations, bac et câble Goulet : vrais modèles uniquement, garde locale des gestes et du transit ancien, sauvegardes et copie protégées. Tether de 18 sections Blender, même courbe et budget contrôlé. Le bloc descendant attend aussi son vrai modèle ; retour vide et horloge distante inchangés.
+- Sources indépendantes 4/4, 33/33 et 37/37 qualifiées ; cumul à vérifier avec les parcours réels avant toute publication. [Contrat de convergence](docs/QA-CUMUL-TRANSPORT-119-LAB.md).
+
 ## 0.1.118 · Faune, vestiges, treuil et refuge rocheux authentiques (laboratoire non publié)
 
 - Faune et ruines : garde locale avant danger, collision et lecture. Stèle et trio treuil/voile/caisse synchrones vrais Blender, jamais de proxy. Refuge naturel : transport normal transitoire, pause volontaire/délai conservés.

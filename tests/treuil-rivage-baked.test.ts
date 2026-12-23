@@ -22,6 +22,6 @@ test('treuil, voile suspendue et caisse sont les trois vrais maillages Blender s
 test('les trois vrais volumes ne sont jamais reconstruits par le loader Rivage',()=>{
  const render=readFileSync(new URL('../src/render.ts',import.meta.url),'utf8');
  assert.match(render,/stele:makeStele\(\),\.\.\.makeWinchRivage\(\)/);
- const targets=render.match(/const models=\{([\s\S]*?)\};/)?.[1]??'';assert.match(targets,/\.\.\.networkParts,basket:/);assert.doesNotMatch(targets,/\.\.\.dock|\b(winch|sail|cargo):/);
+ const targets=render.match(/const models=\{([\s\S]*?)\};/)?.[1]??'';assert.match(targets,/\.\.\.networkParts/);assert.doesNotMatch(targets,/\bbasket\s*:/);assert.doesNotMatch(targets,/\.\.\.dock|\b(winch|sail|cargo):/);
  assert.match(render,/canvas\.dataset\.treuilRivage='rivage'/);assert.doesNotMatch(render,/dataset\.treuilRivage='secours'/);
 });

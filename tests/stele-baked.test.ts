@@ -22,5 +22,5 @@ test('la stèle synchrone est le vrai maillage Blender original avant toute requ
 
 test('la stèle n’est pas reconstruite par le loader Rivage',()=>{
  const render=readFileSync(new URL('../src/render.ts',import.meta.url),'utf8');
- assert.match(render,/stele:makeStele\(\)/);assert.doesNotMatch(render,/stele\.shape\(/);const targets=render.match(/const models=\{([\s\S]*?)\};/)?.[1]??'';assert.match(targets,/\.\.\.networkParts,basket:/);assert.doesNotMatch(targets,/\.\.\.dock|\bstele:/);
+ assert.match(render,/stele:makeStele\(\)/);assert.doesNotMatch(render,/stele\.shape\(/);const targets=render.match(/const models=\{([\s\S]*?)\};/)?.[1]??'';assert.match(targets,/\.\.\.networkParts/);assert.doesNotMatch(targets,/\bbasket\s*:/);assert.doesNotMatch(targets,/\.\.\.dock|\bstele:/);
 });

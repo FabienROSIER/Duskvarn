@@ -41,8 +41,9 @@ import type {makeCanot} from './canot-blender.ts';
 import {makeShoalVisual} from './shoal-visual.ts';
 import {excursionShoalDetail,presentLatePierFrame,type GouletExcursionDetail} from './cloches-shore-visual.ts';
 import {tileShoreDebris} from './shore-debris.ts';
-import {makeCableRig,basketGeometry} from './cable-visual.ts';
+import {makeCableRig} from './cable-visual.ts';
 import type {makeCableBasket} from './bac-cable-blender.ts';
+import type {makeCableTether} from './tether-goulet-blender.ts';
 import type {makeRivageResources} from './ressources-rivage-blender.ts';
 import type {ResourceLookKey} from './ressources-rivage-modele.ts';
 import {createHeroDisplay} from './heros-display.ts';
@@ -689,41 +690,59 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   canvas.dataset.optiqueAmers='attente';canvas.dataset.optiqueAmersVisibles='0';
   const optiqueAsset=createOptiqueSlot(attempt=>makeOptiqueAmers(aulnaieRetryUrl(new URL('./assets/optique-amers.glb',import.meta.url).href,attempt)),status=>{canvas.dataset.optiqueAmers=status;});
   let groundState:State|undefined;
-  let cableRig:ReturnType<typeof makeCableRig>|undefined;
+  let cableRig:ReturnType<typeof makeCableRig>|undefined,cableState:State|undefined;
   let cableBasketAsset:Awaited<ReturnType<typeof makeCableBasket>>|undefined;
-  let basketAttempted=false,basketLoading=false;
-  canvas.dataset.bacCable='aucun';
-  canvas.dataset.bacPierres='0';
-  canvas.dataset.bacVisible='non';
-  function preloadCableBasket(retry=false){
-    if(dead||cableBasketAsset||basketLoading||(basketAttempted&&!retry))return;
-    basketAttempted=basketLoading=true;
-    void import('./bac-cable-blender.ts').then(async({makeCableBasket})=>{
-      const asset=await makeCableBasket(new URL('./assets/bac-cable.glb',import.meta.url).href);
-      if(dead){asset.dispose();return;}
-      cableBasketAsset=asset;
-    }).catch(()=>{/* Le bac de Rivage et le secours initial restent indépendants. */})
-      .finally(()=>{basketLoading=false;});
-  }
+  let basketAttempted=false,basketLoading=false,basketFailed=false,basketAttempts=0;
+  let cableStationAsset:Awaited<ReturnType<typeof makeCableStations>>|undefined;
+  let stationLoadAttempted=false,stationLoading=false,stationFailed=false,stationAttempts=0;
+  let tetherAsset:Awaited<ReturnType<typeof makeCableTether>>|undefined,tetherAttempted=false,tetherLoading=false,tetherFailed=false,tetherAttempts=0;
+  canvas.dataset.bacCable='aucun';canvas.dataset.bacPierres='0';canvas.dataset.bacVisible='non';canvas.dataset.stationsCable='aucun';canvas.dataset.tetherCable='aucun';canvas.dataset.tetherVisible='non';
+  const notifyCable=()=>queueMicrotask(()=>canvas.dispatchEvent(new Event('cable-model-status')));
   function basketStatus(mode:string,count='0',visible='non'){
-    if(canvas.dataset.bacCable!==mode)canvas.dataset.bacCable=mode;
+    const changed=canvas.dataset.bacCable!==mode;canvas.dataset.bacCable=mode;
     if(canvas.dataset.bacPierres!==count)canvas.dataset.bacPierres=count;
     if(canvas.dataset.bacVisible!==visible)canvas.dataset.bacVisible=visible;
+    if(changed)notifyCable();
   }
-  let cableStationAsset:Awaited<ReturnType<typeof makeCableStations>>|undefined;
-  let stationLoadAttempted=false,stationLoading=false;
-  canvas.dataset.stationsCable='secours';
+  function stationStatus(mode:string){if(canvas.dataset.stationsCable!==mode){canvas.dataset.stationsCable=mode;notifyCable();}}
+  function preloadCableBasket(retry=false){
+    if(dead||cableBasketAsset||basketLoading||(basketAttempted&&!retry))return;
+    basketAttempted=basketLoading=true;basketFailed=false;basketStatus('chargement');
+    const attempt=++basketAttempts;
+    void constructionDeadline(async()=>{const {makeCableBasket}=await import('./bac-cable-blender.ts');return makeCableBasket(constructionRetryUrl(new URL('./assets/bac-cable.glb',import.meta.url).href,attempt));}).then(asset=>{
+      if(dead){asset.dispose();return;}cableBasketAsset=asset;if(cableState)syncCable(cableState);
+    }).catch(()=>{if(!dead){basketFailed=true;basketStatus('indisponible');}}).finally(()=>{basketLoading=false;});
+  }
   function preloadCableStations(retry=false){
     if(dead||cableStationAsset||stationLoading||(stationLoadAttempted&&!retry))return;
-    stationLoadAttempted=stationLoading=true;
-    void import('./stations-blender.ts').then(async({makeCableStations})=>{
-      const asset=await makeCableStations(new URL('./assets/stations-cable.glb',import.meta.url).href);
-      if(dead){asset.dispose();return;}
-      cableStationAsset=asset;
-    }).catch(()=>{/* Stations de secours ; le câble et les commandes demeurent utilisables. */})
-      .finally(()=>{stationLoading=false;});
+    stationLoadAttempted=stationLoading=true;stationFailed=false;stationStatus('chargement');
+    const attempt=++stationAttempts;
+    void constructionDeadline(async()=>{const {makeCableStations}=await import('./stations-blender.ts');return makeCableStations(constructionRetryUrl(new URL('./assets/stations-cable.glb',import.meta.url).href,attempt));}).then(asset=>{
+      if(dead){asset.dispose();return;}cableStationAsset=asset;if(cableState)syncCable(cableState);
+    }).catch(()=>{if(!dead){stationFailed=true;stationStatus('indisponible');}}).finally(()=>{stationLoading=false;});
   }
-
+  function tetherStatus(mode:string){if(mode!=='blender')canvas.dataset.tetherVisible='non';if(canvas.dataset.tetherCable!==mode){canvas.dataset.tetherCable=mode;notifyCable();}}
+  function preloadCableTether(retry=false){
+    if(dead||tetherAsset||tetherLoading||(tetherAttempted&&!retry))return;
+    tetherAttempted=tetherLoading=true;tetherFailed=false;tetherStatus('chargement');
+    const attempt=++tetherAttempts;
+    void constructionDeadline(async()=>{const {makeCableTether}=await import('./tether-goulet-blender.ts');return makeCableTether(constructionRetryUrl(new URL('./assets/cable-goulet.glb',import.meta.url).href,attempt));}).then(asset=>{
+      if(dead){asset.dispose();return;}tetherAsset=asset;if(cableState)syncCable(cableState);
+    }).catch(()=>{if(!dead){tetherFailed=true;tetherStatus('indisponible');}}).finally(()=>{tetherLoading=false;});
+  }
+  function syncCable(s:State){
+    if(!cableRig||!cableRig.root.visible)return;
+    canvas.dataset.cableSeed=String(s.seed);
+    if(cableStationAsset){if(cableRig.setStations(cableStationAsset.model))stationStatus('blender');else{cableStationAsset.dispose();cableStationAsset=undefined;stationFailed=true;stationStatus('indisponible');}}
+    else stationStatus(stationFailed?'indisponible':'chargement');
+    if(tetherAsset){cableRig.setTether(tetherAsset.model);tetherStatus('blender');}else tetherStatus(tetherFailed?'indisponible':'chargement');
+    if(cableBasketAsset)cableRig.setBasket(cableBasketAsset.model);
+    const c=s.cable,phase=c?.phase,braked=!!c&&(c.phase==='descente'||c.phase==='retour')&&c.braked,pose=worldCablePose(s);
+    const motion=cableRig.update(pose,phase,braked,reduced),shown=!!cableBasketAsset&&!!cableStationAsset&&!!tetherAsset&&pose.visible;
+    const tetherVisible=tetherAsset&&cableStationAsset&&pose.visible?'oui':'non';if(canvas.dataset.tetherVisible!==tetherVisible)canvas.dataset.tetherVisible=tetherVisible;
+    basketStatus(cableBasketAsset?'blender':basketFailed?'indisponible':'chargement',shown?String(pose.load):'0',shown?'oui':'non');
+    if(canvas.dataset.stationsMotion!==motion)canvas.dataset.stationsMotion=motion;
+  }
   let pier: T.Mesh|undefined;
   let pierState:State|undefined;
   let pierAsset:Awaited<ReturnType<typeof makePier>>|undefined;
@@ -770,7 +789,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }).catch(()=>{/* Les vraies pierres Blender du Rivage restent utilisables. */})
       .finally(()=>{reserveLoading=false;});
   }
-  function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;canvas.dataset.stationsCable='secours';canvas.dataset.stationsMotion='repos';basketStatus('aucun');}}
+  function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;cableState=undefined;delete canvas.dataset.cableSeed;stationStatus('aucun');tetherStatus('aucun');canvas.dataset.stationsMotion='repos';basketStatus('aucun');}}
   function cleanShoal(){
     // Detach borrowed meshes before generic LOD cleanup; the loader owns geometry, material and texture.
     if(citeScene&&citeAsset.model())canvas.dataset.citeOuvrage='attente';
@@ -904,22 +923,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const reserve=shoreFox?.visible?'visible':'masquee';
     if(canvas.dataset.reserveHaute!==reserve)canvas.dataset.reserveHaute=reserve;
     if(detail==='visite'){
-      if(!cableRig){cableRig=makeCableRig(worldCableRoute(s),shoalModels.basket);stage.add(cableRig.root);}
-      cableRig.root.visible=true;
-      if(local)preloadCableBasket();
-      if(cableBasketAsset)cableRig.setBasket(cableBasketAsset.model);
-      preloadCableStations();
-      if(cableStationAsset&&canvas.dataset.stationsCable!=='blender'){
-        if(cableRig.setStations(cableStationAsset.model))canvas.dataset.stationsCable='blender';
-        else{cableStationAsset.dispose();cableStationAsset=undefined;}
-      }
-      const c=s.cable,phase=c?.phase,braked=!!c&&(c.phase==='descente'||c.phase==='retour')&&c.braked;
-      const pose=worldCablePose(s);
-      const motion=cableRig.update(pose,phase,braked,reduced);
-      basketStatus(cableBasketAsset?'blender':'secours',pose.visible?String(pose.load):'0',pose.visible?'oui':'non');
-      if(canvas.dataset.stationsMotion!==motion)canvas.dataset.stationsMotion=motion;
+      if(!cableRig){cableRig=makeCableRig(worldCableRoute(s));stage.add(cableRig.root);}
+      cableRig.root.visible=true;cableState=s;
+      if(local)preloadCableBasket();preloadCableStations();preloadCableTether();syncCable(s);
     }else if(cableRig){
-      cableRig.root.visible=false;basketStatus('aucun');
+      cableRig.root.visible=false;cableState=undefined;delete canvas.dataset.cableSeed;basketStatus('aucun');stationStatus('aucun');tetherStatus('aucun');
       if(canvas.dataset.stationsMotion!=='repos')canvas.dataset.stationsMotion='repos';
     }
     seaMat.uniforms.uShoalEnabled.value=1;
@@ -940,7 +948,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
   canvas.dataset.stele="blender";
-  const shoalModels={basalt:rivageBakedGeometry('basalt'),bent:rivageBakedGeometry('bent'),basket:basketGeometry()};
+  const shoalModels={basalt:rivageBakedGeometry('basalt'),bent:rivageBakedGeometry('bent')};
   const ground={grass:rivageBakedGeometry('grass'),shingle:rivageBakedGeometry('shingle')};
   const shared=new Set([...Object.values(debrisParts),bed,mill,blade,crops,flax,berries,stack,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
   const previewMat=ghostMat.clone(), signalMat=glintMat.clone();
@@ -1288,7 +1296,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let loadedParts:typeof parts|undefined,refreshSites=false;
   // Le résiduel réseau garde ses 18 nœuds historiques. La stèle, le trio et la corniche
   // legacy sont délibérément absents des cibles : aucune reconnexion, aucun remplacement.
-  const models={...networkParts,basket:shoalModels.basket,
+  const models={...networkParts,
     frame:covers[0],canvas:covers[1],wall:fencing,hearth:base,flame};
   let loadingRivage=false;
   async function loadDecor(){
@@ -1365,6 +1373,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(reserveAttempted)preloadReserve(true);
     if(stationLoadAttempted)preloadCableStations(true);
     if(basketAttempted)preloadCableBasket(true);
+    if(tetherAttempted)preloadCableTether(true);
     void heroDisplay.request(true);
   }
   retryModels();
@@ -2215,6 +2224,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(reserveAsset){shared.delete(reserveAsset.model.geometry);reserveAsset.dispose();}
       cableStationAsset?.dispose();
       cableBasketAsset?.dispose();
+      tetherAsset?.dispose();
       vestigesAsset?.dispose();
       if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.map?.dispose();landmarks?.rope.material.dispose();}
       cleanCloches();quaiClochesAsset.dispose();calcaireAsset.dispose();disposeTree(stage);
