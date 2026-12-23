@@ -27,7 +27,7 @@ import {makeRenderer} from './render.ts';
 import {lisiereAssetBarrier} from './lisiere-display.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
-import {quayRivageBlocked} from './quai-rivage-display.ts';
+import {quayRivageBlocked,nearReturnQuay as nearNativeReturnQuay} from './quai-rivage-display.ts';
 import {detailFixationCaisson,siteCite} from './cite.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {aideOuvrageGoulet,annulerFixation,fixerCaisson,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
@@ -272,7 +272,7 @@ function quayReason(gesture:string){
   return canvas.dataset.quaiRivage==='indisponible'?'Quai 3D indisponible · Pause pour recharger.':'Quai 3D en chargement.';
 }
 function allowQuay(gesture:string){const why=quayReason(gesture);if(!why)return true;feedback(why,false);hud();return false;}
-function nearReturnQuay(v=voyageStatus(s)){return v.atSea&&['return','dock'].includes(v.action)&&dist(v.target,s.chart.docks.home.berth)<1;}
+function nearReturnQuay(v=voyageStatus(s)){return !session.excursion&&nearNativeReturnQuay(s,v);}
 canvas.addEventListener('quay-model-status',()=>{if(started){hud();if(!menu.hidden)modelStatus();}});
 function constructionBlocked(){return boisBlocked()||ateliersBlocked()||productionBlocked();}
 function buildModelStatus(kind:Build){
