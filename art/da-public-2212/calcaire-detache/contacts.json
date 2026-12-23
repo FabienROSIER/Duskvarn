@@ -1,0 +1,522 @@
+{
+  "base": "db25a0ba0e7dffc4c177a5cc6cb626ad7bbde13a",
+  "nativeGroups": [
+    {
+      "seed": 42,
+      "aiguilles": [
+        {
+          "index": 0,
+          "oldBounds": [
+            [
+              18.33458,
+              0.99831,
+              -6.32
+            ],
+            [
+              19.40196,
+              3.46556,
+              -5.08
+            ]
+          ],
+          "newBounds": [
+            [
+              18.33458,
+              0.99831,
+              -6.32
+            ],
+            [
+              19.40196,
+              3.43967,
+              -5.08
+            ]
+          ],
+          "oldMinVertexGap": 0.16111,
+          "newMinVertexGap": 0.16111,
+          "bottomContactVertices": 0,
+          "visibleVertices": 132
+        },
+        {
+          "index": 1,
+          "oldBounds": [
+            [
+              31.46306,
+              0.72593,
+              -7.82
+            ],
+            [
+              32.53694,
+              4.52593,
+              -6.58
+            ]
+          ],
+          "newBounds": [
+            [
+              31.46306,
+              0.72593,
+              -7.82
+            ],
+            [
+              32.53694,
+              4.52593,
+              -6.58
+            ]
+          ],
+          "oldMinVertexGap": 0.72593,
+          "newMinVertexGap": 0.72593,
+          "bottomContactVertices": 0,
+          "visibleVertices": 132
+        },
+        {
+          "index": 2,
+          "oldBounds": [
+            [
+              35.62274,
+              0.67559,
+              -7.82
+            ],
+            [
+              36.69012,
+              3.59013,
+              -6.58
+            ]
+          ],
+          "newBounds": [
+            [
+              35.62274,
+              0.67559,
+              -7.82
+            ],
+            [
+              36.69012,
+              3.57039,
+              -6.58
+            ]
+          ],
+          "oldMinVertexGap": 0.67559,
+          "newMinVertexGap": 0.67559,
+          "bottomContactVertices": 0,
+          "visibleVertices": 132
+        }
+      ],
+      "lame": {
+        "index": 0,
+        "oldBounds": [
+          [
+            110.4835,
+            5.56095,
+            72.07385
+          ],
+          [
+            113.66353,
+            7.66095,
+            73.76905
+          ]
+        ],
+        "newBounds": [
+          [
+            110.4835,
+            5.56095,
+            72.07385
+          ],
+          [
+            113.66353,
+            7.66095,
+            73.76905
+          ]
+        ],
+        "oldMinVertexGap": -0.72221,
+        "newMinVertexGap": -0.72221,
+        "bottomContactVertices": 14,
+        "visibleVertices": 96
+      }
+    },
+    {
+      "seed": 317,
+      "aiguilles": [
+        {
+          "index": 0,
+          "oldBounds": [
+            [
+              18.33458,
+              2.98781,
+              5.08
+            ],
+            [
+              19.40196,
+              5.45507,
+              6.32
+            ]
+          ],
+          "newBounds": [
+            [
+              18.33458,
+              2.98781,
+              5.08
+            ],
+            [
+              19.40196,
+              5.42918,
+              6.32
+            ]
+          ],
+          "oldMinVertexGap": -0.6469,
+          "newMinVertexGap": -0.6469,
+          "bottomContactVertices": 9,
+          "visibleVertices": 116
+        },
+        {
+          "index": 1,
+          "oldBounds": [
+            [
+              31.46306,
+              0.72593,
+              6.58
+            ],
+            [
+              32.53694,
+              4.52593,
+              7.82
+            ]
+          ],
+          "newBounds": [
+            [
+              31.46306,
+              0.72593,
+              6.58
+            ],
+            [
+              32.53694,
+              4.52593,
+              7.82
+            ]
+          ],
+          "oldMinVertexGap": 0.72593,
+          "newMinVertexGap": 0.72593,
+          "bottomContactVertices": 0,
+          "visibleVertices": 132
+        },
+        {
+          "index": 2,
+          "oldBounds": [
+            [
+              35.62274,
+              0.67559,
+              6.58
+            ],
+            [
+              36.69012,
+              3.59013,
+              7.82
+            ]
+          ],
+          "newBounds": [
+            [
+              35.62274,
+              0.67559,
+              6.58
+            ],
+            [
+              36.69012,
+              3.57039,
+              7.82
+            ]
+          ],
+          "oldMinVertexGap": 0.67559,
+          "newMinVertexGap": 0.67559,
+          "bottomContactVertices": 0,
+          "visibleVertices": 132
+        }
+      ],
+      "lame": {
+        "index": 0,
+        "oldBounds": [
+          [
+            114.4835,
+            5.56095,
+            72.07385
+          ],
+          [
+            117.66353,
+            7.66095,
+            73.76905
+          ]
+        ],
+        "newBounds": [
+          [
+            114.4835,
+            5.56095,
+            72.07385
+          ],
+          [
+            117.66353,
+            7.66095,
+            73.76905
+          ]
+        ],
+        "oldMinVertexGap": -0.72221,
+        "newMinVertexGap": -0.72221,
+        "bottomContactVertices": 14,
+        "visibleVertices": 96
+      }
+    },
+    {
+      "seed": 118,
+      "aiguilles": [
+        {
+          "index": 0,
+          "oldBounds": [
+            [
+              18.33458,
+              0.99831,
+              -6.32
+            ],
+            [
+              19.40196,
+              3.46556,
+              -5.08
+            ]
+          ],
+          "newBounds": [
+            [
+              18.33458,
+              0.99831,
+              -6.32
+            ],
+            [
+              19.40196,
+              3.43967,
+              -5.08
+            ]
+          ],
+          "oldMinVertexGap": 0.11354,
+          "newMinVertexGap": 0.11354,
+          "bottomContactVertices": 0,
+          "visibleVertices": 132
+        },
+        {
+          "index": 1,
+          "oldBounds": [
+            [
+              31.46306,
+              0.72593,
+              -7.82
+            ],
+            [
+              32.53694,
+              4.52593,
+              -6.58
+            ]
+          ],
+          "newBounds": [
+            [
+              31.46306,
+              0.72593,
+              -7.82
+            ],
+            [
+              32.53694,
+              4.52593,
+              -6.58
+            ]
+          ],
+          "oldMinVertexGap": 0.72593,
+          "newMinVertexGap": 0.72593,
+          "bottomContactVertices": 0,
+          "visibleVertices": 132
+        },
+        {
+          "index": 2,
+          "oldBounds": [
+            [
+              35.62274,
+              0.67559,
+              -7.82
+            ],
+            [
+              36.69012,
+              3.59013,
+              -6.58
+            ]
+          ],
+          "newBounds": [
+            [
+              35.62274,
+              0.67559,
+              -7.82
+            ],
+            [
+              36.69012,
+              3.57039,
+              -6.58
+            ]
+          ],
+          "oldMinVertexGap": 0.67559,
+          "newMinVertexGap": 0.67559,
+          "bottomContactVertices": 0,
+          "visibleVertices": 132
+        }
+      ],
+      "lame": {
+        "index": 0,
+        "oldBounds": [
+          [
+            110.4835,
+            5.56095,
+            72.07385
+          ],
+          [
+            113.66353,
+            7.66095,
+            73.76905
+          ]
+        ],
+        "newBounds": [
+          [
+            110.4835,
+            5.56095,
+            72.07385
+          ],
+          [
+            113.66353,
+            7.66095,
+            73.76905
+          ]
+        ],
+        "oldMinVertexGap": -0.72221,
+        "newMinVertexGap": -0.72221,
+        "bottomContactVertices": 14,
+        "visibleVertices": 96
+      }
+    },
+    {
+      "seed": 233,
+      "aiguilles": [
+        {
+          "index": 0,
+          "oldBounds": [
+            [
+              18.33458,
+              2.96126,
+              5.08
+            ],
+            [
+              19.40196,
+              5.42852,
+              6.32
+            ]
+          ],
+          "newBounds": [
+            [
+              18.33458,
+              2.96126,
+              5.08
+            ],
+            [
+              19.40196,
+              5.40263,
+              6.32
+            ]
+          ],
+          "oldMinVertexGap": -0.65155,
+          "newMinVertexGap": -0.65155,
+          "bottomContactVertices": 9,
+          "visibleVertices": 116
+        },
+        {
+          "index": 1,
+          "oldBounds": [
+            [
+              31.46306,
+              0.72593,
+              6.58
+            ],
+            [
+              32.53694,
+              4.52593,
+              7.82
+            ]
+          ],
+          "newBounds": [
+            [
+              31.46306,
+              0.72593,
+              6.58
+            ],
+            [
+              32.53694,
+              4.52593,
+              7.82
+            ]
+          ],
+          "oldMinVertexGap": 0.72593,
+          "newMinVertexGap": 0.72593,
+          "bottomContactVertices": 0,
+          "visibleVertices": 132
+        },
+        {
+          "index": 2,
+          "oldBounds": [
+            [
+              35.62274,
+              0.67559,
+              6.58
+            ],
+            [
+              36.69012,
+              3.59013,
+              7.82
+            ]
+          ],
+          "newBounds": [
+            [
+              35.62274,
+              0.67559,
+              6.58
+            ],
+            [
+              36.69012,
+              3.57039,
+              7.82
+            ]
+          ],
+          "oldMinVertexGap": 0.67559,
+          "newMinVertexGap": 0.67559,
+          "bottomContactVertices": 0,
+          "visibleVertices": 132
+        }
+      ],
+      "lame": {
+        "index": 0,
+        "oldBounds": [
+          [
+            114.4835,
+            5.56095,
+            72.07385
+          ],
+          [
+            117.66353,
+            7.66095,
+            73.76905
+          ]
+        ],
+        "newBounds": [
+          [
+            114.4835,
+            5.56095,
+            72.07385
+          ],
+          [
+            117.66353,
+            7.66095,
+            73.76905
+          ]
+        ],
+        "oldMinVertexGap": -0.72221,
+        "newMinVertexGap": -0.72221,
+        "bottomContactVertices": 14,
+        "visibleVertices": 96
+      }
+    }
+  ],
+  "tests": "16 placements, AABB native, écart min des sommets inchangé et une portion de sommets hors sol ; les écarts positifs historiques ne prouvent pas le contact continu, LOD aiguilles distant absent; aucun code runtime changé"
+}
