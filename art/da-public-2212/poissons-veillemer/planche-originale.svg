@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
+<rect width="960" height="640" fill="#192d35"/>
+<g fill="#e1dec3" font-family="sans-serif"><text x="44" y="58" font-size="32" font-weight="bold">Veillemer · les petits poissons de passe</text><text x="44" y="91" font-size="17">Planche originale · forme lisible sous l'eau · corps aplati, queue fourchue</text></g>
+<rect x="44" y="115" width="872" height="275" rx="8" fill="#335864"/>
+<g transform="translate(95 168)" stroke="#1b4148" stroke-width="2">
+<path d="M66 74 L132 27 238 18 306 37 354 70 401 20 427 18 405 78 429 140 405 138 354 89 295 116 188 130 106 108Z" fill="#77b8a7"/>
+<path d="M66 74 L132 27 238 18 306 37 354 70 265 48 158 54Z" fill="#3c7779"/>
+<path d="M66 74 L158 87 251 91 354 89 295 116 188 130 106 108Z" fill="#d3d9b2"/>
+<path d="M208 22 L252 -22 289 33Z" fill="#4a8f8b"/>
+<path d="M190 82 L242 100 219 113 180 94Z" fill="#496d70"/>
+<path d="M120 45 Q145 64 132 102" fill="none" stroke="#4d8580" stroke-width="5"/><circle cx="102" cy="68" r="13" fill="#f3d9a0"/><circle cx="102" cy="68" r="7" fill="#26353a"/><circle cx="100" cy="65" r="2" fill="#fff5d6"/>
+<path d="M167 63 L180 58 M197 64 L210 59 M227 64 L240 59 M257 63 L270 58" stroke="#a9d8bd" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g fill="#e1dec3" font-family="sans-serif" font-size="17"><text x="575" y="171">Profil · tête à gauche</text><text x="575" y="208">Dos vert ardoise</text><text x="575" y="241">Flanc turquoise argenté</text><text x="575" y="274">Ventre nacré</text><text x="575" y="307">Œil or pâle et pupille sombre</text><text x="575" y="340">Queue basse et fourchue</text></g>
+<rect x="44" y="414" width="520" height="176" rx="8" fill="#335864"/>
+<g transform="translate(78 457)" stroke="#182f35"><path d="M0 35 L65 6 174 0 265 19 307 32 350 12 350 58 307 38 265 51 174 70 65 64 Z" fill="#58968f" stroke-width="2"/><path d="M65 6 174 0 265 19 307 32 265 51 174 70 65 64" fill="none" stroke="#95c5a5" stroke-width="3"/><path d="M153 35 L235 35" stroke="#d8e6bf" stroke-width="4"/></g>
+<g fill="#e1dec3" font-family="sans-serif" font-size="17"><text x="65" y="438">Vue supérieure · silhouette fuselée</text><text x="598" y="438">Palette d'atlas</text><text x="598" y="570">Banc ×9 · gabarit visuel conservé</text></g>
+<g transform="translate(598 455)"><rect width="68" height="75" fill="#3c7779"/><rect x="71" width="68" height="75" fill="#77b8a7"/><rect x="142" width="68" height="75" fill="#d3d9b2"/><rect x="213" width="68" height="75" fill="#f3d9a0"/></g>
+</svg>
