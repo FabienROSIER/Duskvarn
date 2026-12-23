@@ -107,6 +107,8 @@ export function previewNativeMassifCamp(s:ExpeditionSession,kind:CampKind,p:NavP
  const next={...m,...(kind==='toit'?{roof:{...q,a:angle}}:{fire:q})},g=campGeometry(f,next);
  if(!g)return no('obstacle','Garde libres les appuis et le foyer.');
  if(hitsPost(g.roof,walker,playerRadius)||hitsFire(g.fire,walker,playerRadius))return no('occupied','Ne construis pas sur ton appui.');
+ // A nearby inherited ramp needs its full continuous foot clearance, not just the centre point.
+ if(s.massifChantier&&!nativeCampSite({...s,massifCamp:next}).standable(walker))return no('occupied','Préserve tout ton appui actuel.');
  const b=s.cloches.world.bag,price=costs[kind];if(b.bois<price.bois||b.pierre<price.pierre||b.fibre<price.fibre)return no('materials','Matériaux manquants.');
  return {ok:true as const,why:r.why,geometry:r.geometry,next};
 }

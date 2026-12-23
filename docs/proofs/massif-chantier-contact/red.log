@@ -1,0 +1,28 @@
+✖ native stance at ramp boundary rejects fire whose edge invalidates clearance before debit (2237.791398ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2592.554726
+
+✖ failing tests:
+
+test at tests/expedition-massif-chantier-contact.test.ts:85:1
+✖ native stance at ramp boundary rejects fire whose edge invalidates clearance before debit (2237.791398ms)
+  AssertionError [ERR_ASSERTION]: candidate would invalidate the existing standing footprint
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/tests/expedition-massif-chantier-contact.test.ts:88:115)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
