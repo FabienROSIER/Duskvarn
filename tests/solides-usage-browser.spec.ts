@@ -2,7 +2,7 @@ import {expect,test} from '@playwright/test';
 import {assemble,newWorld,place,serialize} from '../src/world.ts';
 
 const SAVE='duskvarn-v1-1';
-test('le meuble bloque même en mode secours et ses commandes restent utilisables au bord',async({page},info)=>{
+test('une panne ne laisse pas un meuble invisible puis le bord de l’établi garde collision et commandes',async({page},info)=>{
   test.setTimeout(75_000);
   const s=newWorld(42),bench={x:1,z:21},saw={x:4,z:21};
   s.t=535;
@@ -17,18 +17,21 @@ test('le meuble bloque même en mode secours et ses commandes restent utilisable
   await page.goto('/');await page.locator('#continue').click();
   await expect.poll(()=>retries).toBeGreaterThan(0);
   const scene=page.locator('canvas');
-  await expect(scene).toHaveAttribute('data-bench','secours');
-  await page.keyboard.down('s');await page.waitForTimeout(1250);await page.keyboard.up('s');
-  await page.screenshot({path:info.outputPath('au-bord-etabli-secours.png')});
-  await page.locator('#pause').click();
+  await expect(scene).toHaveAttribute('data-bench','indisponible');
+  await expect(page.locator('#resume')).toBeDisabled();
   const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),SAVE);
+  const old=await read();
+  await page.keyboard.down('s');await page.waitForTimeout(500);await page.keyboard.up('s');
+  expect((await read()).player.z).toBe(old.player.z);
+  await page.unroute('**/etabli-*.glb');
+  await page.locator('#retry-construction').click();await expect(scene).toHaveAttribute('data-bench','blender');
+  await page.locator('#resume').click();
+  await page.keyboard.down('s');await page.waitForTimeout(1600);await page.keyboard.up('s');
+  await page.locator('#pause').click();
   const blocked=await read();
   expect(blocked.player.z).toBeGreaterThan(bench.z-1.01);
   expect(blocked.player.z).toBeLessThan(bench.z-.69);
-  await page.unroute('**/etabli-*.glb');
-  await page.locator('#retry-models').click();await expect(scene).toHaveAttribute('data-bench','blender');
   await page.locator('#resume').click();
-  await page.keyboard.down('s');await page.waitForTimeout(600);await page.keyboard.up('s');
   await page.locator('#craft').click();
   await page.getByRole('button',{name:'Établi',exact:true}).click();
   await page.locator('[data-recipe=pic]').click();

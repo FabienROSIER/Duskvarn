@@ -101,7 +101,9 @@ test.describe('Aucun paiement sans modèle de construction',()=>{
    expect(place(s,'etabli',{x:s.player.x,z:s.player.z-3},0).ok).toBe(true);
    await page.route(asset,r=>r.abort());await setSaves(page,serialize(s));await clock(page);await page.goto('/');
    const canvas=scene(page);await expect(canvas).toHaveAttribute('data-construction-bois','indisponible');
-   await page.locator('#continue').tap();await page.clock.runFor(100);await page.locator('#build').tap();await page.locator('[data-build=porte]').tap();await page.clock.runFor(150);
+   await page.locator('#continue').tap();await page.clock.runFor(100);
+   await expect(canvas).toHaveAttribute('data-bench','blender',{timeout:14000});
+   await page.clock.runFor(160);await expect(page.locator('#build')).toBeEnabled();await page.locator('#build').tap();await page.locator('[data-build=porte]').tap();await page.clock.runFor(150);
    await expect(page.locator('#build-placement-status')).toContainText('Modèle 3D indisponible');await expect(canvas).toHaveAttribute('data-porte-preview','indisponible');
    // Même si le bouton n'est pas activable, le raccourci de pose ne peut pas débiter.
    await page.keyboard.press('e');await page.clock.runFor(100);expect((await read(page)).buildings).toEqual(s.buildings);expect((await read(page)).bag).toEqual(s.bag);
@@ -114,6 +116,8 @@ test.describe('Aucun paiement sans modèle de construction',()=>{
  test('renfort neuf : Mur I vrai reste utilisable, paiement refusé sans GLB puis réussi au retour',async({page})=>{
    const s=wallWorld(),canvas=scene(page);await page.route(asset,r=>r.abort());await setSaves(page,serialize(s));await clock(page);await page.goto('/');
    await expect(canvas).toHaveAttribute('data-construction-bois','indisponible');await page.locator('#continue').tap();await page.clock.runFor(150);await expect(canvas).toHaveAttribute('data-mur','blender');
+   await expect(canvas).toHaveAttribute('data-bench','blender',{timeout:14000});
+   await page.clock.runFor(160);await expect(page.locator('#craft')).toBeEnabled();
    const camp=async()=>{await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();};
    await camp();await page.getByRole('button',{name:'Renforcer · 2 planches + 1 corde'}).tap();await expect(page.locator('#book-note')).toContainText('Modèle 3D indisponible');
    expect((await read(page)).buildings).toEqual(s.buildings);expect((await read(page)).atelier).toEqual(s.atelier);

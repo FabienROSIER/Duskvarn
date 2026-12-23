@@ -45,6 +45,10 @@ for(const mode of ['chargée','refusée','tardive'] as const) test('Cape doublé
   };
   await page.emulateMedia({reducedMotion:mode==='tardive'?'reduce':'no-preference'});
   await page.goto('/');await tap('#continue');await waitRig();
+  // Le transport de l’établi reste réel même lorsque les frames sont pilotées.
+  // Ne pas injecter le toucher brut dans le bouton encore bloqué par le garde Blender.
+  await expect(scene).toHaveAttribute('data-bench','blender',{timeout:14000});
+  await run(160);await expect(page.locator('#craft')).toBeEnabled();
   expect(requests).toBe(0);
   await expect(scene).toHaveAttribute('data-cape','none');
   await page.screenshot({path:info.outputPath('01-sans-cape.png')});

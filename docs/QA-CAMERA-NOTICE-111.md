@@ -1,0 +1,20 @@
+# Recette caméra : notice éphémère, PR 112
+
+## Incident et périmètre
+
+PR 112, head `f453f2b29a857e8a05519a5a1f7737b3d7639ac3`, checkout fusion de recette `114ca20589c9c073149db8a46c43fb7dbb163066`, arbre `d1065df84c48c0fd869315941eceb6de67a21e7f`, run `51177973298`, shard 1 job `158065378758`, artefact `17600845670`. Échec initial 640×360 : `intersects():6 → placeWall():50 → test:89`, `TypeError` sur la lecture de `x` du deuxième rectangle. La note « Partie reprise, au moment exact de la sauvegarde. » apparaît à 536254,984 ms dans la trace. Playwright compte une ligne visible à 545109,391 ms, obtient encore le handle du paragraphe à 545594,297, puis le snapshot 545665,367 montre `#notice hidden`. Le `boundingBox()` d’un paragraphe alors masqué vaut null. Il s’agit du cycle de vie normal de la notice observé entre plusieurs appels asynchrones du test, pas d’un obstacle au placement ou d’un mauvais chevauchement constaté. Le bon résultat lors du retry ne transforme pas ce rapport en preuve : **157 passés + 1 flaky dans ce shard** ; la gate de vérification a échoué de façon sûre.
+
+Le correctif est **test-only**, depuis le reparent .111 `8d59c0f42136a9fd64ee7726fc5a0ce7ff2c2a05` / arbre `41ac4597025ca7fe3647cefdd159c7018626298a`. Une seule tâche DOM mesure la flèche et tous les paragraphes affichés, avec rectangles positifs et visibilité CSS. Tout chevauchement réel encore visible échoue : le nouveau test CPU le prouve ; le cas de la notice masquée entre l’ancien comptage et la mesure reproduit le `TypeError` et doit désormais conserver les autres paragraphes visibles. Taille minimale, joystick, panneau, 2 rotations, glissé inerte, stocks et égalité de la pose native avec/sans rotation restent contrôlés, sans allonger de délai.
+
+## Promotion
+
+Aucun rerun ou merge de PR 112 dans ce lot. La politique demande un **et un seul** run exact du head, PR et jobs tentative **1**, et le jeu exact d’artefacts tentative **1** ; un rerun devient inéligible, même vert, et un deuxième run au même SHA peut rendre la recette ambiguë. La gate continue de refuser tout flaky, skip ou résultat répété. Qualifier .111 entièrement (fallback prévu) sur la base de production vérifiée. Après .111 publiée et vérifiée, une preuve docs-only devra être un **nouveau vrai changement documentaire** sur cette base exacte, sans changement de test, unique run initial propre et contrôle complet ; à défaut ne pas employer la voie courte.
+
+## Validation ciblée du candidat
+
+- Source testée : `8c9ff83efe052dc3dbb787a3214117daf8a8806e` / arbre `72c21d4fdc173d40453ff99753f1ba2f406e9900` ; Playwright Chromium, un worker, aucun retry, **3/3** (1 min 30 s). Après ce passage, seules les preuves documentaires ont changé.
+- 640×360 (38,6 s) et 844×390 (41,1 s) : deux rotations tactiles puis pose du même mur que dans le parcours sans rotation ; aucune modification de stock avant la pose, coût et pose natifs attendus. Les assertions joystick, panneau, 44 px et chevauchement visible ont toutes été exécutées.
+- 320×568 (9,9 s) : voisin tactile, glisser fait pivoter sans déplacer le personnage ni consommer de ressources.
+- Journal brut SHA-256 `9314ee6286520d735caddd2fcc7623b9e2646ca4efe0d7dcacbddad14333ce0b`. Deux cas CPU déterministes (expiration masquée et chevauchement visible), 625/625 moteur, build vert, 478 parcours recensés et 67 fichiers de build scellés localement, 49/49 garde-fous CI. Ce sceau n'est pas une preuve de promotion GitHub ; .111 n'est pas publiée et aucun téléphone physique n'a été testé.
+
+Base .110 confirmée publique : `db25a0ba0e7dffc4c177a5cc6cb626ad7bbde13a`, arbre `d423b41cca69182040d052cb7cc9524fbcc785d3`, [recette intégrale #51176798862](https://github.com/FabienROSIER/Duskvarn/actions/runs/51176798862) (614 moteur, 471 parcours, 49 garde-fous). 64/64 fichiers réellement publiés revérifiés contre `SHA256SUMS` SHA-256 `b1417afaced80b38013f5c0e4b7b927e35436ea8447986099164908f5bfdd7e8`, 2/2 smoke tactiles sur les fichiers publics. [Version .110](https://fabienrosier.github.io/Duskvarn/?v=db25a0ba).
