@@ -119,3 +119,15 @@ test('validation binds its own immutable row snapshot across async hashing',asyn
  const checked=await pending;assert.ok(checked.kind==='stable');assert.deepEqual(checked.sealed,before);
  assert.equal(saveExpedition(checked.session),before.primary);
 });
+test('explicit pair export/import round trips both exact sealed bytes without replacing existing origins',async()=>{
+ const f=paidFixture(),source=makeExpeditionRepository(sqliteDriver()),genesis=await fcopy(source,f);
+ const row=await source.save(genesis,next(genesis.primary)),bundle=await source.exportCopy(row);
+ const parsed=JSON.parse(bundle);assert.equal(parsed.format,'duskvarn-expedition-pair.v1');assert.deepEqual(parsed.record,row);
+ const target=makeExpeditionRepository(sqliteDriver());await assert.rejects(target.importCopy(bundle,false));assert.equal(await target.get(row.id),null);
+ for(const edit of [(a:any)=>a.record.backup=a.record.primary,(a:any)=>a.record.origin='2',(a:any)=>a.record.primary=JSON.stringify({version:10}),(a:any)=>a.format='other']){
+  const broken=JSON.parse(bundle);edit(broken);await assert.rejects(target.importCopy(JSON.stringify(broken),true));assert.equal(await target.get(row.id),null);
+ }
+ const restored=await target.importCopy(bundle,true);assert.deepEqual(restored,row);assert.equal(await target.exportCopy(restored),bundle);
+ await assert.rejects(target.importCopy(bundle,true));assert.deepEqual(await target.get(row.id),row);
+ const branch=await target.save(restored,next(restored.primary,'tick'));assert.equal(branch.backup,row.primary);assert.deepEqual(await source.get(row.id),row);
+});

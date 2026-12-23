@@ -103,6 +103,31 @@ export function makeExpeditionRepository(driver:ExpeditionAtomicDriver){
     await v.insert(row);return row;
    });
   },
+  /** Export the exact sealed snapshot explicitly selected by the caller, not an implicit re-read. */
+  async exportCopy(mounted:ExpeditionRecord){
+   const checked=await readExpeditionCopies(mounted);
+   if(checked.kind!=='stable')throw Error('Copie non validée à préserver.');
+   return JSON.stringify({format:'duskvarn-expedition-pair.v1',record:checked.sealed});
+  },
+  /** Import the same record and both byte strings; no rewriting, re-signing or replacing occupied IDs. */
+  async importCopy(bundle:string,explicit:boolean){
+   if(explicit!==true||typeof bundle!=='string'||bundle.length>3_000_000||encoder.encode(bundle).length>3_000_000)
+    throw Error('Import explicite d’une paire requis.');
+   let parsed:unknown;try{parsed=JSON.parse(bundle);}catch{throw Error('Paire illisible.');}
+   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||Object.keys(parsed).length!==2||
+      !('format' in parsed)||parsed.format!=='duskvarn-expedition-pair.v1'||!('record' in parsed))
+    throw Error('Format de paire non pris en charge.');
+   const checked=await readExpeditionCopies(parsed.record as ExpeditionRecord);
+   if(checked.kind!=='stable'||JSON.stringify({format:'duskvarn-expedition-pair.v1',record:checked.sealed})!==bundle)
+    throw Error('Paire incohérente à préserver.');
+   const row=checked.sealed;
+   return driver.run(true,async v=>{
+    const rows=await v.all();
+    if(rows.length>=MAX_DERIVES||rows.some(r=>r.id===row.id||r.origin===row.origin))
+     throw Error('Emplacement ou origine déjà occupé.');
+    await v.insert(row);return row;
+   });
+  },
   async save(mounted:ExpeditionRecord,raw:string){
    const expected=structuredClone(mounted),{id,revision}=expected;
    if(!validId(id)||!validRevision(revision)||revision>=Number.MAX_SAFE_INTEGER)
