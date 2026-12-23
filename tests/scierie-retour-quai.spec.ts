@@ -1,3 +1,4 @@
+import {waitFendReady} from './fend-ready.ts';
 import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type Browser} from '@playwright/test';
 import {readFileSync} from 'node:fs';
@@ -60,7 +61,7 @@ async function jouer(browser:Browser,s:State,viewport=portrait){
   };
   const read=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
   const cap=p.locator('#objective'),gather=p.locator('#gather'),hint=p.locator('#hint');
-  await hit('#continue');await expect(cap).toContainText('En mer');
+  await hit('#continue');if(s.enemy)await waitFendReady(p,true);await expect(cap).toContainText('En mer');
   await expect(gather).toHaveAccessibleName('Accoster');await hit('#gather');
   const landed=await read();
   expect(landed.nav).toMatchObject({mode:'moored',dock:'home'});expect(landed.region).toBe('home');
@@ -130,13 +131,13 @@ test('paysage au quai : une caisse réelle reste prioritaire, retrait ensuite da
   try{
     await expect(b.cap).toHaveText(reminder,{timeout:1300});await sansChevauchement(b);
     await b.p.screenshot({path:info.outputPath('01-arrivee.png')});
-    await b.hit('#quay-sail');await b.hit('[data-choice="treuil"]');
+    await expect(b.p.locator('#quay-sail')).toBeEnabled();await b.hit('#quay-sail');await b.hit('[data-choice="treuil"]');
     await expect(b.cap).toHaveText('Au quai · caisse en route');
     await expect(b.hint).toContainText('Treuil · arrivée');
     await waitInPlace(b.p,12200);
     await expect(b.cap).toHaveText('Au quai · caisse à ouvrir');
     await expect(b.gather).toHaveAccessibleName('Ouvrir la caisse du quai');
-    await b.p.screenshot({path:info.outputPath('02-caisse-prioritaire.png')});await b.hit('#gather');
+    await b.p.screenshot({path:info.outputPath('02-caisse-prioritaire.png')});await expect(b.gather).toBeEnabled();await b.hit('#gather');
     expect((await b.read()).cargo).toBe('pris');await expect(b.cap).toHaveText(reminder);
     await b.hit('#craft');await b.hit('#workshop button:has-text("Camp")');
     const take='#recipes article:has-text("Scierie") button:has-text("Débit · Récupérer ×3")';

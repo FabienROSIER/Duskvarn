@@ -33,7 +33,7 @@ for(const course of ['large','chenal'] as const)for(const from of ['home','shoal
         await writeFile(info.outputPath(name),Buffer.from(data,'base64'));
       };
       const raw=()=>p.evaluate(k=>localStorage.getItem(k)!,SAVE);
-      await tap('#continue');await p.clock.runFor(190);
+      await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await p.clock.runFor(190);
       const hint=p.locator('#hint');
       await expect(hint).toContainText(course==='large'?'Bouées claires':'Bouées bleues');
       await shot('01-derniere-bouee.png');
@@ -51,7 +51,7 @@ for(const course of ['large','chenal'] as const)for(const from of ['home','shoal
       expect(snap.passage).toBe(course);
       await p.reload();
       expect(await raw()).toBe(bytes);
-      await tap('#continue');await p.clock.runFor(160);
+      await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await p.clock.runFor(160);
       await expect(hint).toContainText(label);
     }finally{await c.close();}
   });

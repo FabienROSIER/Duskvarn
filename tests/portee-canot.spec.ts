@@ -43,8 +43,8 @@ async function open(browser:Browser,at:string,touch:boolean){
       }
       await step(121);
     };
-    const restart=async()=>{await p.reload();await tap(p.locator('#continue'));};
-    await p.goto('/');await tap(p.locator('#continue'));
+    const restart=async()=>{await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap(p.locator('#continue'));};
+    await p.goto('/');await expect(p.locator('#continue')).toBeEnabled();await tap(p.locator('#continue'));
     return {c,p,action,notice,read,press,tap,use,towards,restart,errors};
   }catch(e){await c.close();throw e;}
 }
@@ -67,7 +67,7 @@ for(const touch of [true,false])test('après la caisse, le pas vers la cale est 
     expect(same.bag).toEqual(start.bag);expect(same.buildings).toEqual(start.buildings);expect(same.nav).toEqual(start.nav);
     await x.p.screenshot({path:info.outputPath('01-cale-hors-de-portee.png')});
     await x.towards(start.chart.docks.home.land,touch?420:480);
-    await expect(x.action).toHaveAccessibleName('Embarquer vers l’autre rive');
+    await expect(x.action).toHaveAccessibleName('Embarquer vers l’autre rive');await expect(x.action).toBeEnabled();
     expect(dist((await x.read()).player,start.chart.docks.home.land)).toBeLessThan(2.8);
     await x.use();const at=await x.read();expect(atSea(at)).toBe(true);
     expect(at.bag).toEqual(start.bag);expect(at.cargo).toBe('pris');expect(x.errors).toEqual([]);

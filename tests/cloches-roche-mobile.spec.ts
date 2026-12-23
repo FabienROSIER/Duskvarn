@@ -11,7 +11,7 @@ test('une rame vraiment bloquée masque le faux cap, puis le rend dès la sortie
  const now=new Date('2026-12-20T08:00:00Z');
  await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
  await page.goto('/');
- const resume=(await page.locator('#continue').boundingBox())!;
+ await expect(page.locator('#continue')).toBeEnabled();const resume=(await page.locator('#continue').boundingBox())!;
  await page.touchscreen.tap(resume.x+resume.width/2,resume.y+resume.height/2);
  await waitInPlace(page,220);
  const hint=page.locator('#hint');

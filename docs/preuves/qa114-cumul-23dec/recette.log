@@ -1,0 +1,51 @@
+
+Running 40 tests using 1 worker
+
+  ✓   1 tests/cap-hache.spec.ts:7:1 › le cap passe du bois à la pierre sans désactiver la récolte de bois (12.5s)
+  ✓   2 tests/cap-hache.spec.ts:36:1 › la fibre requise garde son action, puis la pierre reprend le cap (5.2s)
+  ✓   3 tests/cap-hache.spec.ts:52:1 › ni repère trompeur à portée concurrente, ni priorité sur une interaction avec la stèle (5.0s)
+  ✓   4 tests/cape-doublee.spec.ts:6:61 › Cape doublée : chargée (12.5s)
+  ✓   5 tests/cape-doublee.spec.ts:6:61 › Cape doublée : refusée (10.6s)
+  ✓   6 tests/cape-doublee.spec.ts:6:61 › Cape doublée : tardive (15.9s)
+  ✓   7 tests/cape-doublee.spec.ts:98:1 › cape de nuit : assise et premiers coups d’aviron en vrai canot (12.5s)
+  ✓   8 tests/carnets-accueil.spec.ts:25:1 › trois carnets pleins, suppression ciblée puis nouvelle partie (4.8s)
+  ✓   9 tests/carnets-accueil.spec.ts:53:1 › reprise du troisième carnet et rechargement du décor après une coupure (7.0s)
+  ✓  10 tests/goulet-ouvrages-mobile.spec.ts:65:2 › Ouvrages Goulet 42 320×480 › délie, distingue l’anneau du muret, annule et change réellement l’essai du caisson (8.5s)
+Ouvrage hint "mare" après 193 ms simulées
+Ouvrage hint "saules" après 145 ms simulées
+Ouvrage hint "La claie relie les saules à pied" après 145 ms simulées
+  ✓  11 tests/goulet-ouvrages-mobile.spec.ts:90:2 › Ouvrages Goulet 42 320×480 › distingue la digue réversible de la claie, et ne masque pas les contrôles ni l’issue fixe (13.9s)
+  ✓  12 tests/goulet-ouvrages-mobile.spec.ts:65:2 › Ouvrages Goulet 233 844×390 › délie, distingue l’anneau du muret, annule et change réellement l’essai du caisson (16.8s)
+Ouvrage hint "mare" après 193 ms simulées
+Ouvrage hint "saules" après 145 ms simulées
+Ouvrage hint "Ponton" après 145 ms simulées
+  ✓  13 tests/goulet-ouvrages-mobile.spec.ts:90:2 › Ouvrages Goulet 233 844×390 › distingue la digue réversible de la claie, et ne masque pas les contrôles ni l’issue fixe (6.2s)
+  ✓  14 tests/heros-browser.spec.ts:5:1 › le héros Blender apparaît en jeu et le vrai manche conserve une marche fluide (15.3s)
+  ✓  15 tests/heros-browser.spec.ts:30:1 › sans modèle du Naufragé, aucune partie ne démarre et le retry authentique rétablit le départ (3.6s)
+  ✓  16 tests/heros-browser.spec.ts:49:1 › ancien carnet préservé pendant transport du Naufragé suspendu, retour tardif ignoré (2.7s)
+  ✓  17 tests/heros-browser.spec.ts:64:1 › de nuit en mouvement réduit, le héros reste visible et peut reprendre avec sa hache (5.3s)
+  ✓  18 tests/heros-browser.spec.ts:77:1 › le héros Blender embarque et reste visible pendant une vraie traversée tactile (10.5s)
+  ✓  19 tests/heros-browser.spec.ts:106:1 › une partie reprise au large charge directement le héros Blender sans attendre le quai (4.3s)
+  ✓  20 tests/heros-browser.spec.ts:126:1 › hache équipée indisponible : pas de faux outil ni coup/coupe, retry rétablit le vrai geste (15.8s)
+  ✓  21 tests/heros-browser.spec.ts:151:1 › fabrication hache sans modèle : aucun paiement, puis vrai craft après réessai (21.6s)
+  ✓  22 tests/heros-browser.spec.ts:165:1 › le dernier coup de hache anime le pin et la frappe suivante reste disponible (6.9s)
+  ✓  23 tests/mur-browser.spec.ts:16:1 › pose clavier en mode Lié, repli sur Rivage puis retry du panneau après reprise (25.5s)
+  ✓  24 tests/mur-browser.spec.ts:61:1 › en tactile portrait le vrai fantôme conserve la rotation et l’extension pendant un chargement tardif (11.9s)
+  ✓  25 tests/mur-browser.spec.ts:100:1 › deux vrais panneaux refusés : aucun fantôme ni paiement puis pose après retry (28.7s)
+  ✓  26 tests/mur-browser.spec.ts:117:1 › ancien Mur I et deux transports absents : pause, pas de mouvement, reprise délibérée (11.0s)
+  ✓  27 tests/poissons-veillemer-browser.spec.ts:6:1 › Banc Veillemer jour › Poissons Blender : absence lors du refus, reprise sur Pause, carnet et action native inchangés (3.9s)
+  ✓  28 tests/poissons-veillemer-browser.spec.ts:6:1 › Banc Veillemer nuit › Poissons Blender : absence lors du refus, reprise sur Pause, carnet et action native inchangés (4.4s)
+  ✓  29 tests/potager-browser.spec.ts:37:1 › pose tactile et baies, maturation à la reprise puis récolte sans changer le lot (21.9s)
+  ✓  30 tests/potager-browser.spec.ts:83:1 › panne GLB sur potager ancien : pause sûre sans dépense, retry puis vraie culture du lin (39.4s)
+  ✓  31 tests/quai-cloches-visual.spec.ts:9:336 › quai Cloches 320 › vrai GLB, approche native puis accostage, coque et reprise/rembarquement (6.6s)
+  ✓  32 tests/quai-cloches-visual.spec.ts:9:336 › quai Cloches 844 › vrai GLB, approche native puis accostage, coque et reprise/rembarquement (6.5s)
+  ✓  33 tests/quai-cloches-visual.spec.ts:14:151 › quai Cloches erreur locale réseau › deadline vrai GLB sans faux cube, deux gestes natifs, retry distinct et réponse tardive ignorée (3.6s)
+  ✓  34 tests/quai-paysage.spec.ts:31:33 › Rivage 844×390 clavier/souris : retour froid, voile et départ cliquables sans recouvrement (16.8s)
+  ✓  35 tests/quai-paysage.spec.ts:31:33 › Rivage 844×390 tactile : retour froid, voile et départ cliquables sans recouvrement (7.9s)
+  ✓  36 tests/scierie-browser.spec.ts:37:1 › pose et débit en tactile : lame active, lot mûr immobile puis planches récupérées après reprise (39.0s)
+  ✓  37 tests/scierie-browser.spec.ts:89:1 › GLB refusé : aucune pose ni débit sans modèle, vraie scierie en mouvement réduit après retry (38.9s)
+  ✓  38 tests/scierie-browser.spec.ts:121:1 › scierie active ancienne dont le GLB est suspendu : timeout, carnet gelé, retry et lot intact (7.8s)
+  ✓  39 tests/ui-pictos.spec.ts:6:3 › 320×480 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (53.7s)
+  ✓  40 tests/ui-pictos.spec.ts:6:3 › 844×390 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.4m)
+
+  40 passed (10.5m)

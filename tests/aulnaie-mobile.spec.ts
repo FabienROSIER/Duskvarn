@@ -26,7 +26,7 @@ test('libérer Veillemer puis reprendre sur la claie couchée',async({page,conte
  const now=new Date('2026-12-20T08:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
  await page.goto('/');
  const tap=async(sel:string)=>{const a=(await page.locator(sel).boundingBox())!;expect(a).not.toBeNull();await page.touchscreen.tap(a.x+a.width/2,a.y+a.height/2);};
- await tap('#continue');await page.clock.runFor(250);
+ await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');await page.clock.runFor(250);
  await expect(page.locator('#gather')).toHaveAccessibleName('Baisser la claie en passerelle');
  await tap('#gather');await expect(page.locator('#notice')).toContainText('passage sec');
  const input=await context.newCDPSession(page);
@@ -40,7 +40,7 @@ test('libérer Veillemer puis reprendre sur la claie couchée',async({page,conte
  expect(state.veillemerPassage).toBe(true);
  expect(state.aulnaieDigue).toBe('mare');
  expect(state.player.x).toBeLessThan(islandToWorld(42,'shoal',{x:-4,z:0}).x);
- await page.reload();await tap('#continue');await page.clock.runFor(250);await tap('#pause');
+ await page.reload();await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');await page.clock.runFor(250);await tap('#pause');
  expect(restore(await page.evaluate(k=>localStorage.getItem(k)!,key))?.veillemerPassage).toBe(true);
 });
 

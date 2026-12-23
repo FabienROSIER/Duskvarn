@@ -27,7 +27,7 @@ test('pose clavier en mode Lié, repli sur Rivage puis retry du panneau après r
   expect(requests).toBe(0);
   await page.keyboard.press('b');
   await page.locator('[data-build="mur"]').click();
-  await expect(view).toHaveAttribute('data-mur-preview','secours');
+  await expect(view).toHaveAttribute('data-mur-preview','rivage');
   await expect.poll(()=>requests).toBe(1);
   await page.keyboard.press('r');
   await page.keyboard.press('e');
@@ -43,7 +43,7 @@ test('pose clavier en mode Lié, repli sur Rivage puis retry du panneau après r
   await expect(view).toHaveAttribute('data-mur-preview','aucun');
   await page.screenshot({path:info.outputPath('mur-deux-panneaux-secours-pc.png')});
   await page.locator('#pause').click();
-  await expect(page.locator('#models-status')).toContainText('Mur · secours');
+  await expect(page.locator('#models-status')).toContainText('Mur · Blender Rivage provisoire');
   const paused=await read(page);
   await page.unroute(asset);
   await page.locator('#retry-models').click();
@@ -74,7 +74,7 @@ test('en tactile portrait le vrai fantôme conserve la rotation et l’extension
     await p.locator('#build').tap();
     await p.locator('[data-build="mur"]').tap();
     await p.locator('#rotate').tap();
-    await expect(view).toHaveAttribute('data-mur-preview','secours');
+    await expect(view).toHaveAttribute('data-mur-preview','rivage');
     await expect.poll(()=>arrived).toBe(1);
     await p.locator('#place').tap();
     const first=await read(p);
@@ -95,4 +95,39 @@ test('en tactile portrait le vrai fantôme conserve la rotation et l’extension
     expect(error).toEqual([]);
     await p.screenshot({path:info.outputPath('mur-portrait-deux-panneaux.png')});
   }finally{await c.close();}
+});
+
+test('deux vrais panneaux refusés : aucun fantôme ni paiement puis pose après retry',async({page})=>{
+  const view=page.locator('canvas');
+  await page.route('**/rivage-*.glb',r=>r.abort());await page.route(asset,r=>r.abort());
+  await prepared(page);await page.locator('#continue').click();
+  await page.keyboard.press('b');await page.locator('[data-build="mur"]').click();
+  await expect(view).toHaveAttribute('data-mur-preview','indisponible');
+  const before=await read(page);await page.keyboard.press('e');
+  const refused=await read(page);expect(refused.buildings).toEqual(before.buildings);expect(refused.bag).toEqual(before.bag);
+  await page.keyboard.press('Escape');await page.locator('#pause').click();
+  await page.unroute(asset);await page.locator('#retry-models').click();
+  await expect(view).toHaveAttribute('data-mur','blender');await page.locator('#resume').click();
+  await page.keyboard.press('b');await page.locator('[data-build="mur"]').click();
+  await expect(view).toHaveAttribute('data-mur-preview','blender');await page.keyboard.press('e');
+  expect((await read(page)).buildings).toHaveLength(1);
+  expect((await read(page)).bag).toEqual({bois:5,pierre:0,fibre:1,baies:0});
+});
+
+test('ancien Mur I et deux transports absents : pause, pas de mouvement, reprise délibérée',async({page})=>{
+  const s=newWorld(118);Object.assign(s.player,{x:-9,z:14.3,a:0,temp:95});s.bag={bois:3,pierre:0,fibre:1,baies:0};
+  const {place}=await import('../src/world.ts');expect(place(s,'mur',{x:-9,z:17},0).ok).toBe(true);
+  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+  await page.route('**/rivage-*.glb',r=>r.abort());await page.route(asset,r=>r.abort());
+  await page.goto('/');await page.locator('#continue').click();const view=page.locator('canvas');
+  await expect(view).toHaveAttribute('data-mur','indisponible');
+  await expect(page.locator('#construction-model-warning')).toContainText('indisponible');
+  await expect(page.locator('#resume')).toBeDisabled();
+  const before=await read(page);await page.keyboard.press('w');
+  expect(serialize(await read(page))).toBe(serialize(before));
+  await page.unroute(asset);await page.locator('#retry-construction').click();
+  await expect(view).toHaveAttribute('data-mur','blender');await expect(page.locator('#resume')).toBeEnabled();
+  expect(serialize(await read(page))).toBe(serialize(before));
+  await page.locator('#resume').click();
+  expect((await read(page)).buildings).toEqual(s.buildings);
 });

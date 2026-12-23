@@ -1,0 +1,47 @@
+
+Running 4 tests using 1 worker
+
+  ✘  1 tests/fours-ui.spec.ts:113:2 › Fours et ferrures tactiles (transport) › ancien carnet au four : transport suspendu, garde avant chauffe, retry distinct et consommation unique (18.9s)
+  ✓  2 tests/fours-ui.spec.ts:134:1 › Fours et ferrures tactiles (transport) › ferrures refusées : aucun pied fantôme, aucun débit de la paire, retry puis pose réelle (11.6s)
+  ✓  3 tests/fours-ui.spec.ts:152:1 › Fours et ferrures tactiles (transport) › mur ferré ancien : pieds réellement absents et carnet gelé près du mur, retry et pose conservée (4.7s)
+  ✓  4 tests/mur-renfort.spec.ts:4:1 › acheter le renfort depuis le carnet Camp puis reprendre le même mur (10.2s)
+
+
+  1) tests/fours-ui.spec.ts:113:2 › Fours et ferrures tactiles (transport) › ancien carnet au four : transport suspendu, garde avant chauffe, retry distinct et consommation unique 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('#scene')
+    Expected: "blender"
+    Received: "indisponible"
+    Timeout:  14000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('#scene') with timeout 14000ms
+      - waiting for locator('#scene')
+        31 × locator resolved to <canvas id="scene" width="320" tabindex="0" height="480" data-axe="none" data-pic="none" data-cape="none" data-mur="rivage" data-toit="secours" data-hero="blender" data-bac-pierres="0" data-bench="attente" data-foyer="secours" data-canot="blender" data-chalk-marks="0" data-ponton="secours" data-casier="attente" data-vestiges="aucun" data-rivage="blender" data-bac-cable="aucun" data-bac-visible="non" data-potager="attente" data-scierie="attente" data-lisiere="blender" data-ferrure-pieds="0" data-lisier…></canvas>
+           - unexpected value "indisponible"
+
+
+      126 |   await page.keyboard.press('e');await page.clock.runFor(300);expect(await pair()).toEqual(before);
+      127 |   const retry=page.waitForRequest(r=>/fours-cloches-.*\.glb\?retry=/.test(r.url()));
+    > 128 |   await page.locator('#retry-construction').tap();await retry;await expect(scene).toHaveAttribute('data-fours-modele','blender',{timeout:14000});
+          |                                                                                   ^
+      129 |   await page.clock.runFor(180);release();await expect(page.locator('#resume')).toBeEnabled();expect(await pair()).toEqual(before);
+      130 |   await page.locator('#resume').tap();await page.clock.runFor(180);await expect(page.locator('#gather')).toHaveAccessibleName('Chauffer');await page.locator('#gather').tap();
+      131 |   const after=readClochesSession((await pair())[0]!)!;expect(after.ferrage?.work).toBe('prepared');expect(after.world.bag.bois).toBe(0);
+        at /tmp/qa-ferrures-fix/tests/fours-ui.spec.ts:128:83
+
+    Error Context: test-results/fours-ui-Fours-et-ferrures-896e2-inct-et-consommation-unique/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/fours-ui-Fours-et-ferrures-896e2-inct-et-consommation-unique/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/fours-ui-Fours-et-ferrures-896e2-inct-et-consommation-unique/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/fours-ui.spec.ts:113:2 › Fours et ferrures tactiles (transport) › ancien carnet au four : transport suspendu, garde avant chauffe, retry distinct et consommation unique 
+  3 passed (50.2s)

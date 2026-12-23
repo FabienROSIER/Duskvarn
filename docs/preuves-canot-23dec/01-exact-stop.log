@@ -1,0 +1,20 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 24 tests using 1 worker
+
+(node:80) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/audit-waterline.spec.ts:4:1 › rendu du canot réel en mer : shader valide et coque lisible (5.2s)
+  ✓   2 tests/canot-browser.spec.ts:16:1 › le canot du Chenal conserve les commandes clavier et revient avec la sauvegarde réellement rejouée (41.9s)
+  ✓   3 tests/canot-browser.spec.ts:48:1 › en mer le tactile mouvement réduit protège le carnet puis reprend avec le vrai canot (13.2s)
+  ✓   4 tests/canot-browser.spec.ts:89:1 › le nouveau GLB ne démarre pas tant que la navigation est verrouillée (11.3s)
+  ✓   5 tests/canot-browser.spec.ts:98:1 › départ refusé sans vrai GLB et un Rivage retardé n’écrase pas l’atlas (26.8s)
+  ✓   6 tests/canot-browser.spec.ts:130:1 › ancien carnet en mer : transport suspendu, délai borné, réessai distinct et réponse tardive sans mutation (20.8s)
+  ✘   7 tests/canot-proue.spec.ts:12:3 › proue réelle 320×480 t=1120 : pose à vue, virage et reprise (1.8m)
+(node:327) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

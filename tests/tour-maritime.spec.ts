@@ -101,7 +101,7 @@ async function pilot(page:Page,context:BrowserContext,touch:boolean){
    const before=await readRaw(page),saved=readClochesSession(before)!;
    expect(boatPose(saved.world)).toEqual(boatPose(s.world));
    await page.reload();expect(await readRaw(page)).toEqual(before);
-   await click('#continue');await waitInPlace(page,160);
+   await expect(page.locator('#continue')).toBeEnabled();await click('#continue');await waitInPlace(page,160);
    const after=await snapshot();expect(dist(boatPose(saved.world),boatPose(after.world))).toBeLessThan(.08);
    expect(after.world.nav.mode).toBe(saved.world.nav.mode);
    return after;
