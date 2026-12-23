@@ -1,5 +1,7 @@
 # Duskvarn | Feuille de route
 
+> **Laboratoire DA + pictogrammes (non publié)** : 643 tests moteur, 491 parcours recensés (478 historiques conservés), 19/19 ciblés Chromium cumulés. [Preuves et limites](docs/QA-CUMUL-DA-UI-112-LAB.md).
+
 > **Laboratoire DA .111 candidate non publié** : Halle, quai Cloches, calcaire cumulés, 639 tests moteur verts, 489 parcours recensés et recette ciblée cumulative encore requise. [Preuves et limites](docs/QA-CUMUL-DA-111-23DEC.md).
 
 > Actualisation CI 22/12/2026 : .108 publique et vérifiée (588/450, 58 fichiers exacts). Shadow de promotion réussi sans publication (442/57) ; adaptation au pipeline réel en laboratoire, recette intégrale encore requise. .109 publiée et vérifiée le 22/12/2026 (604/460, 61 fichiers exacts, 2 smoke publics). .110 publique et vérifiée (db25a0ba, run #51176798862, 614 moteur, 471 parcours, 49 garde-fous, 64/64 fichiers Pages, 2/2 smoke publics). .111 reparentée sur cet arbre exact ; revue, recette GitHub complète et preuve Pages propres à .111 encore requises. PR113 échouée sur six parcours historiques : [synchronisation test avec garde atelier/casier](docs/QA-ATELIERS-ATTENTE-111.md), nouvelle recette exhaustive nécessaire.

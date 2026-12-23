@@ -1,5 +1,7 @@
 # Historique
 
+> **Laboratoire DA + pictogrammes (non publié)** : 643 tests moteur, 491 parcours recensés (478 historiques conservés), 19/19 ciblés Chromium cumulés. [Preuves et limites](docs/QA-CUMUL-DA-UI-112-LAB.md).
+
 > **Laboratoire DA .111 candidate non publié** : Halle, quai Cloches, calcaire cumulés, 639 tests moteur verts, 489 parcours recensés et recette ciblée cumulative encore requise. [Preuves et limites](docs/QA-CUMUL-DA-111-23DEC.md).
 
 ## 0.1.111 · Gestes Goulet et ateliers Blender (candidat non publié)

@@ -1,0 +1,68 @@
+[
+  {
+    "name": "320-plans",
+    "png_sha256": "4013d9dd38a2b7eb300ae226a95411d23d4cfa8e3fc0ff3e0f6f943b8b37f2dd",
+    "jpeg_sha256": "29821c06b22d3af7c65763144c3cb3fb3966b06d1315baf6e473f47be70281ab",
+    "path": "test-results/ui-pictos-320×480-plans-re-f47ac--sans-perdre-leurs-libellés/plans.png"
+  },
+  {
+    "name": "320-caillebotis",
+    "png_sha256": "c0ea4def407c7cffa682046305e1ee0c437243f6b91da60a480fe230b94cc2dd",
+    "jpeg_sha256": "0c8b0f3f817cf68a0b8ffb8577a88446e966f9c55c6a45181094cea31c0659fe",
+    "path": "test-results/ui-pictos-320×480-plans-re-f47ac--sans-perdre-leurs-libellés/plans-caillebotis.png"
+  },
+  {
+    "name": "320-etabli-II",
+    "png_sha256": "cc89da4d339fac952b6c4ec0b64ee45027c06197d49333d4e187141740187a2d",
+    "jpeg_sha256": "0daa3fddc7ef14e37b66a2cbf729d0c6352815125ce6e16c4a38d01996c5abae",
+    "path": "test-results/ui-pictos-320×480-plans-re-f47ac--sans-perdre-leurs-libellés/bench2.png"
+  },
+  {
+    "name": "320-camp-casier",
+    "png_sha256": "c7c983539608ff92fe64b32e0b7f858a8c64c7fedba3a39ccd2849078c563473",
+    "jpeg_sha256": "c379990b743986446996fab03d1f05edead19756a3374dbdc5a071a4a20cf8ad",
+    "path": "test-results/ui-pictos-320×480-plans-re-f47ac--sans-perdre-leurs-libellés/camp-casier.png"
+  },
+  {
+    "name": "320-calcaire",
+    "png_sha256": "6796bf53b69d2eff526b9efdca5a8f50cfa86502d2132e7b0306b7d8539a6c8c",
+    "jpeg_sha256": "9716df0216625081c02f1898e4a81f072b5df7d9d0c236b39c98d04ffdf2814c",
+    "path": "test-results/calcaire-browser-Aiguilles-18d41-orbite-sans-perte-de-carnet/aiguilles-original.png"
+  },
+  {
+    "name": "844-halle-ponton",
+    "png_sha256": "8f0e4348f465debb56607ef257bfe1f88e1105d506e56b6ad0652be68e5bc7dd",
+    "jpeg_sha256": "4960ca69c5d74d2d7cec67fc18928f843f0e4c35b770c9b3597deddbba48fb04",
+    "path": "test-results/halle-blender-browser-Hall-6b1db-montés-sans-modifier-carnet/halle-ponton.png"
+  },
+  {
+    "name": "844-quai-amarrage",
+    "png_sha256": "9827722b315d50c5e5a56da365b1cf9285590faf14d2cd2ecc5097a886eb84c1",
+    "jpeg_sha256": "b08042ffabf01b461317ae353573e008c58700d86bdf994d955d82965bb40c08",
+    "path": "test-results/quai-cloches-visual-quai-C-fc1b7-ue-et-reprise-rembarquement/amarrage.png"
+  },
+  {
+    "name": "porte-fantome",
+    "png_sha256": "366f5b2dee897c2a62cb5b87b5699e7636b3f091e3f77e127041c2a0e2f5331a",
+    "jpeg_sha256": "4f138e2fbb8235dedc9ce406ddc8d2ca9d07f5f0bb1aeb5f03eb29fa2c65b24b",
+    "path": "test-results/construction-blender-brows-c89b9-y-pose-payée-une-seule-fois/porte-fantome-blender.png"
+  },
+  {
+    "name": "844-plans",
+    "png_sha256": "ef2dae945f8f900c36975192b2699fa84894d42ac87333decfdae7e25cbd959c",
+    "jpeg_sha256": "333e0bcd4343df5b1521bdbc903bc0deeadc761e71150af0d3f41d7b33723ccc",
+    "path": "test-results/ui-pictos-844×390-plans-re-c6401--sans-perdre-leurs-libellés/plans.png"
+  },
+  {
+    "name": "844-etabli-II",
+    "png_sha256": "d0d13365a8830a5639c5772f2f57f98ce16d269a4c49ac10083d2f2936cfb34d",
+    "jpeg_sha256": "2a6c4ab20ec558137ddb524fb6a103f60601232aac0ca1815d2210f59fb814f0",
+    "path": "test-results/ui-pictos-844×390-plans-re-c6401--sans-perdre-leurs-libellés/bench2.png"
+  },
+  {
+    "name": "844-camp-casier",
+    "png_sha256": "7da7a2e2abd28cd7f23573fae0c26bafd15cd3bacacb03e18eb99f64d29aca23",
+    "jpeg_sha256": "7a88212496b309dfed8d4c8802c51f734dc5a8d31200dead3b83d9a5c5708a5b",
+    "path": "test-results/ui-pictos-844×390-plans-re-c6401--sans-perdre-leurs-libellés/camp-casier.png"
+  }
+]
