@@ -1,0 +1,22 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/camp-par-rive.spec.ts:5:47 › Camp sur home : pas de distance trompeuse vers l’autre rive (15.7s)
+  ✓  2 tests/camp-par-rive.spec.ts:5:47 › Camp sur shoal : pas de distance trompeuse vers l’autre rive (10.0s)
+  ✓  3 tests/camp-par-rive.spec.ts:43:1 › un camp vide au Goulet indique où retrouver le casier du Rivage (7.8s)
+  ✓  4 tests/carte-atelier-rivage.spec.ts:27:3 › le second atelier est retrouvable sur la carte jusqu’aux vraies récoltes, 320×480 (19.0s)
+  ✓  5 tests/carte-atelier-rivage.spec.ts:27:3 › le second atelier est retrouvable sur la carte jusqu’aux vraies récoltes, 844×390 (22.6s)
+  ✓  6 tests/carte-atelier-rivage.spec.ts:71:1 › près du premier foyer, le potager ne crée pas de deuxième repère (6.2s)
+  ✓  7 tests/refuge-casier-conjoint.spec.ts:5:58 › reprise conjointe refuge et casier : sain sans avancer le carnet invisible (10.7s)
+  ✓  8 tests/refuge-casier-conjoint.spec.ts:5:58 › reprise conjointe refuge et casier : volontaire sans avancer le carnet invisible (11.9s)
+  ✓  9 tests/refuge-casier-conjoint.spec.ts:5:58 › reprise conjointe refuge et casier : panne sans avancer le carnet invisible (11.1s)
+
+  9 passed (2.0m)

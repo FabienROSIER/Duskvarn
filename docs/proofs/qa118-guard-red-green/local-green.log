@@ -1,0 +1,19 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:38) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:51) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:86) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/action-ready-android.spec.ts:5:2 › Agir au bon état : nothing (4.2s)
+  ✓  2 tests/action-ready-android.spec.ts:5:2 › Agir au bon état : stone (5.4s)
+  ✓  3 tests/action-ready-android.spec.ts:5:2 › Agir au bon état : wait (3.3s)
+  ✓  4 tests/action-ready-android.spec.ts:5:2 › Agir au bon état : full (5.1s)
+  ✓  5 tests/cap-lot-mur.spec.ts:12:24 › un lot mûr accessible passe d’abord : jardin (18.0s)
+  ✓  6 tests/cap-lot-mur.spec.ts:12:24 › un lot mûr accessible passe d’abord : scierie (17.3s)
+
+  6 passed (55.6s)
