@@ -1,5 +1,9 @@
 # Duskvarn | Cadrage de lancement (18 déc. 2026)
 
+## Tranche .114 : disponibilité des modèles indispensables (laboratoire)
+
+Le personnage authentique doit être disponible avant de jouer ; pas de corps procédural de remplacement. L'hache absente ne permet ni le geste de coupe, ni frappe équipée, ni fabrication concernée ; le reste reste libre et l'écran indique le réessai. Un Mur I peut utiliser provisoirement le véritable panneau Blender Rivage ; sinon, comme pour les lots potager/scierie existants, la pause protège du danger invisible et de la dépense. Les maillages anciens ne reçoivent pas de certificat rétrospectif. La règle des planches préalables est inchangée pour tout nouveau modèle. [Contrat](QA-CUMUL-SECOURS-114-LAB.md).
+
 Cahier de conception de Duskvarn : survie, construction et exploration en 3D isométrique sur navigateur. Suivi principal : [feuille de route](../ROADMAP.md).
 
 ## Axe jouable

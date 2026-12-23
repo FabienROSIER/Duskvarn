@@ -45,7 +45,7 @@ for(const cse of cases)test('un lot mûr accessible passe d’abord : '+cse.kind
     };
     const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
     const shot=async(name:string)=>writeFile(info.outputPath(name+'.png'),Buffer.from((await input.send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-    await tap('#continue');
+    await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
     const hint=p.locator('#hint'),gather=p.locator('#gather');
     const cap=p.locator('#objective');
     const localBearing=async()=>{
@@ -81,7 +81,7 @@ for(const cse of cases)test('un lot mûr accessible passe d’abord : '+cse.kind
     expect(harvested.visits.ruins).toBe(cse.lire);
     expect(harvested.shoalVisited).toBe(false);
     await shot('03-lot-retire');
-    await p.reload();await tap('#continue');
+    await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
     await localBearing();
     const fromReload=await read();
     expect(stock(fromReload)).toEqual(stock(harvested));

@@ -32,7 +32,7 @@ async function boot(browser:Browser,s:State,fallback=false){
     await p.clock.runFor(ms);await release();await p.clock.runFor(145);
   };
   const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
-  await tap('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
   return {c,p,tap,walk,read,refused:()=>refused};
 }
 
@@ -72,7 +72,7 @@ for(const wet of [false,true])test('réserve Blender à son vrai point après Ac
     await tap('#pause');
     const bytes=await p.evaluate(k=>localStorage.getItem(k)!,key);
     await p.reload();expect(await p.evaluate(k=>localStorage.getItem(k)!,key)).toBe(bytes);
-    await tap('#continue');await expect(scene).toHaveAttribute('data-reserve-haute','masquee');
+    await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await expect(scene).toHaveAttribute('data-reserve-haute','masquee');
   }finally{await c.close();}
 });
 

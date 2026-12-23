@@ -31,7 +31,7 @@ test('un vrai foyer au Rivage arrête et sauvegarde au premier instant sec sans 
         const b=await p.locator(sel).boundingBox();expect(b,sel).not.toBeNull();
         await p.touchscreen.tap(b!.x+b!.width/2,b!.y+b!.height/2);
       };
-      await tap('#continue');
+      await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
       return {p,tap};
     };
     const {p,tap}=await open();

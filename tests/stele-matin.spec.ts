@@ -25,7 +25,7 @@ test('matin en portrait court : la stèle se lit après rotation, puis laisse le
     };
     const hint=p.locator('#hint'),objective=p.locator('#objective');
     const bearing=(id:string)=>p.locator(id+' [role=img]').getAttribute('aria-label');
-    await tap('#continue');await run(420);
+    await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(420);
     await expect(hint).toContainText('Stèle : 6 m');
     expect(await bearing('#time')).toBe('en haut');
     await screenshot('01-matin.png');

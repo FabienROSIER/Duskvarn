@@ -1,5 +1,12 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .114 secours authentiques — laboratoire
+
+- [x] Cumul de cinq familles déjà qualifiées séparément sur .113 ; quatre scénarios historiques renforcés et neuf nouveaux/renommés, 500 identités au total.
+- [ ] Chromium ciblé sur le cumul exact, contrôle du préflight et voisins DA/UI.
+- [ ] Autres familles de secours : lots distincts ; aucune fausse représentation finale.
+- [ ] .113 publique vérifiée, reparent .114, revue et recette intégrale ; aucun lien de publication avant preuves Pages.
+
 ## .113 DA normale — laboratoire
 
 - [x] Cumul poissons corrigés, optique amers et débris Blender sur .112 exacte (non publiée au départ), mêmes gestes/carnets/relief. Planches avant Blender, preuves QA isolées, 654 natifs, 495 parcours recensés, 491 historiques conservés. [Contrat](docs/QA-CUMUL-DA-NORMAL-113-LAB.md).

@@ -35,7 +35,7 @@ for(const touch of [false,true])test(`Rivage 844×390 ${touch?'tactile':'clavier
   const page=await context.newPage(),fixture=retourFroidVoileLibre(),now=new Date('2026-12-22T06:00:00Z');
   await page.addInitScript(({slot,raw})=>{if(!localStorage.getItem(slot))localStorage.setItem(slot,raw);},{slot,raw:fixture.avant});
   await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));await page.goto('/');
-  await gesture(page,page.locator('#continue'),touch);await waitInPlace(page,220);
+  await expect(page.locator('#continue')).toBeEnabled();await gesture(page,page.locator('#continue'),touch);await waitInPlace(page,220);
   expect(await page.evaluate(()=>matchMedia('(pointer:coarse)').matches)).toBe(touch);
   const gather=page.locator('#gather'),voile=page.locator('#quay-sail');
   await expect(gather).toHaveAccessibleName('Revenir au quai');await gesture(page,gather,touch);await waitInPlace(page,220);
@@ -45,7 +45,7 @@ for(const touch of [false,true])test(`Rivage 844×390 ${touch?'tactile':'clavier
   await gesture(page,voile,touch);const dialog=page.getByRole('dialog',{name:'Le toit ou le treuil'});
   await expect(dialog).toBeVisible();await gesture(page,page.locator('#cancel-choice'),touch);
   await expect(dialog).toBeHidden();await expect(voile).toBeFocused();expect((await state(page)).choice).toBeNull();
-  await page.reload();await gesture(page,page.locator('#continue'),touch);await waitInPlace(page,220);
+  await page.reload();await expect(page.locator('#continue')).toBeEnabled();await gesture(page,page.locator('#continue'),touch);await waitInPlace(page,220);
   await expect(page.locator('#notice')).toContainText('Partie reprise');await layout(page,info,'02-reprise');
   await gesture(page,gather,touch);await waitInPlace(page,180);
   await expect(page.locator('body')).toHaveClass(/aboard/);

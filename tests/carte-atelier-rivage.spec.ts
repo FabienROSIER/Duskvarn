@@ -19,7 +19,7 @@ async function open(c:BrowserContext,saved:unknown){
   const tap=(q:string)=>press(p.locator(q));
   const read=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
   const bytes=()=>p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
-  await tap('#continue');await p.clock.runFor(280);
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await p.clock.runFor(280);
   return {p,input,press,tap,read,bytes,errors};
 }
 for(const [seed,width,height,oldDistance,newDistance] of [[42,320,480,'60 m · O','15 m · NO'],[233,844,390,'65 m · SO','15 m · O']] as const){

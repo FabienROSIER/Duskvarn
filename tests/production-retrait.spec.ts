@@ -28,12 +28,12 @@ for(const {width,height,kind,job,seconds,button,label} of [
       const run=(ms:number)=>p.clock.runFor(ms);
       const saved=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
       const shot=async(name:string)=>writeFile(info.outputPath(name),Buffer.from((await input.send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-      await tap('#continue');await run(430);
+      await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(430);
       const gather=p.locator('#gather');
       await expect(gather).toHaveAccessibleName('Agir');
       await tap('#pause');
       expect(production((await saved()).buildings[0],(await saved()).t)?.remaining).toBeGreaterThan(0);
-      await p.reload();await tap('#continue');await run(460);
+      await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(460);
       await expect(gather).toHaveAccessibleName('Agir');
       await waitInPlace(p,2700);
       await shot('01-lot-mur-sans-ouvrir-camp.png');
@@ -49,7 +49,7 @@ for(const {width,height,kind,job,seconds,button,label} of [
       await tap('#gather');await run(150);
       expect((await saved()).bag).toEqual(actual.bag);
       expect(stock(await saved())).toEqual(stock(actual));
-      await p.reload();await tap('#continue');await run(460);
+      await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(460);
       await expect(gather).toHaveAccessibleName('Agir');
       await shot('02-apres-reprise-production-recuperee.png');
     }finally{await c.close();}

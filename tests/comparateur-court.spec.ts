@@ -36,7 +36,7 @@ async function boot(browser:Browser,s:State,viewport=compact){
     await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await p.clock.runFor(190);
   };
-  await tap('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
   return {c,p,tap,read:async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,SAVE))!};
 }
 async function layout(p:Page){
