@@ -1,0 +1,19 @@
+measured pilot {"scale":0.2,"pulses":49,"pose":{"x":165.6478742727001,"z":-124.91704513319038,"heading":3.0285941463194987,"speed":0},"t":1057.4308513965973}
+measured pilot {"scale":0.25,"pulses":33,"pose":{"x":166.07174997233685,"z":-127.03098631559047,"heading":-3.002890338152736,"speed":0},"t":1034.714391088091}
+measured pilot {"scale":0.65,"pulses":21,"pose":{"x":165.85461320729843,"z":-125.03873477577224,"heading":0.05928759955398988,"speed":0},"t":1020.139407737113}
+measured pilot {"scale":1,"pulses":20,"pose":{"x":166.13472214134205,"z":-126.86674456992444,"heading":0.006145330133024984,"speed":0},"t":1016.5780523161899}
+measured pilot {"scale":1.4,"pulses":14,"pose":{"x":166.52458811369343,"z":-125.19374067216066,"heading":-2.662139976232238,"speed":0},"t":1009.1205251183642}
+✔ Dent native touch pilot measured timing 0.2 (676.712913ms)
+✔ Dent native touch pilot measured timing 0.25 (367.005107ms)
+✔ Dent native touch pilot measured timing 0.65 (247.579188ms)
+✔ Dent native touch pilot measured timing 1 (307.397606ms)
+✔ Dent native touch pilot measured timing 1.4 (171.793434ms)
+✔ pilot fails closed if repeated real readbacks do not move or turn (0.322945ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2139.853535

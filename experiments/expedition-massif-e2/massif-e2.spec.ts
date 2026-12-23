@@ -1,3 +1,4 @@
+import {makeTouchSailPilot} from './sail-pilot.ts';
 import {test,expect,type Page} from '@playwright/test';import {readFile,writeFile} from 'node:fs/promises';
 import {readNativeDentSave,readNativeMassifCampSave,readExpeditionSave} from '../../src/expedition-save.ts';
 import {nativeMassifPassage,poseNativeMassif,presentationNativeMassif} from '../../src/expedition-massif.ts';
@@ -12,21 +13,32 @@ const row=(p:Page,massif:boolean):Promise<ExpeditionRecord|null>=>p.evaluate(asy
 const originals=(p:Page)=>p.evaluate(()=>[localStorage.getItem('duskvarn-v1-1'),localStorage.getItem('duskvarn-v1-1-backup')]);
 const moulin=(p:Page)=>p.evaluate(async()=>{const {createExpeditionIndexedDriver,makeExpeditionRepository}=await import('/src/expedition-store.ts');return makeExpeditionRepository(createExpeditionIndexedDriver()).get('moulin-a');});
 async function resumeIfNeeded(p:Page){if(await p.locator('#pause-panel').isVisible()){await expect(p.locator('#resume')).toBeEnabled({timeout:60_000});await p.locator('#resume').tap();}}
-const lastMassif=new WeakMap<Page,ExpeditionRecord>();
+const lastMassif=new WeakMap<Page,ExpeditionRecord>(),lastDent=new WeakMap<Page,ExpeditionRecord>();
 async function durable(p:Page,massif:boolean,resume=true){
  await p.locator('#pause').tap();await p.locator('#save').tap();await expect(p.locator('#pause-feedback')).toContainText('Copie v11 enregistrée');
  const actual=(await row(p,massif))!,r=(massif?readNativeMassifCampSave:readNativeDentSave)(actual.primary);if(r.kind!=='composite')throw Error('real sealed row required');
  if(massif){const before=lastMassif.get(p);lastMassif.set(p,actual);if(r.session.cloches.world.died!==0){
   const v=presentationNativeMassif(r.session),w=r.session.cloches.world;await writeFile(test.info().outputPath('native-death-pair.json'),JSON.stringify({before,after:actual,t:w.t,vitals:w.player,died:w.died,bag:w.bag,foot:v?.player},null,2));
   throw Error('Native death: stop the pilot; no repeated rescue loops. '+JSON.stringify({t:w.t,died:w.died,hp:w.player.hp,temp:w.player.temp,foot:v?.player}));
- }}
+ }}else lastDent.set(p,actual);
  if(resume)await p.locator('#resume').tap();return r.session;
 }
 async function touchHold(p:Page,dx:number,dy:number,ms:number){const b=await p.locator('#joystick').boundingBox();if(!b)throw Error('real joystick unavailable');const c=await p.context().newCDPSession(p),x=b.x+b.width/2,y=b.y+b.height/2;try{await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx,y:y+dy,id:1}]});await p.waitForTimeout(ms);}finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}}
 async function sail(p:Page,s:ExpeditionSession,q:{x:number;z:number},massif:boolean,region:'dent'|'massif'){
- for(let i=0;i<60;i++){const v=region==='dent'?poseNativeDent(s):poseNativeMassif(s),dx=q.x-v.x,dz=q.z-v.z,gap=Math.hypot(dx,dz);if(gap<1.35&&Math.abs(v.speed)<.48)return s;
-  const delta=wrap(Math.atan2(dx,dz)-v.heading);if(gap<1.35)await p.waitForTimeout(1200);else if(Math.abs(delta)>.16){await touchHold(p,delta>0?-29:29,0,Math.max(100,Math.min(1700,Math.round(Math.abs(delta)/1.72*1000))));await p.waitForTimeout(250);}else{const d=Math.min(16,Math.max(.6,gap-.65)),sec=d<6.9?Math.sqrt(d/3.377):(d+1.10)/5.55;await touchHold(p,0,-29,Math.floor(sec*1000));await p.waitForTimeout(gap<5?1650:500);}s=await durable(p,massif);
- }throw Error('native berth not reached '+JSON.stringify(q));
+ const pose=()=>region==='dent'?poseNativeDent(s):poseNativeMassif(s),pilot=makeTouchSailPilot(q),trace:unknown[]=[],deadline=Date.now()+300000;
+ const path=test.info().outputPath('native-sail-'+region+'-'+q.x+'-'+q.z+'.json');
+ for(let i=0;i<81;i++){const v=pose(),cmd=pilot.next(v);
+  if(cmd.kind==='done'){await writeFile(path,JSON.stringify({target:q,trace,final:v,status:'reached',diagnostics:pilot.diagnostics()},null,2));return s;}
+  if(cmd.kind==='stalled'||Date.now()>deadline){await writeFile(path,JSON.stringify({target:q,trace,final:v,status:'stalled-or-wall-limit',diagnostics:pilot.diagnostics()},null,2));throw Error('native berth not reached '+JSON.stringify({q,pose:v,diagnostics:pilot.diagnostics()}));}
+  if(cmd.kind==='coast')await p.waitForTimeout(cmd.ms);else{
+   const b=await p.locator('#joystick').boundingBox();if(!b)throw Error('real joystick unavailable');
+   const r=Math.max(22,Math.min(b.width,b.height)*.34),axis=(a:number)=>a===0?0:-Math.sign(a)*r*(.125+.875*Math.abs(a));
+   await touchHold(p,axis(cmd.helm.steer),axis(cmd.helm.throttle),cmd.ms);
+  }
+  if(cmd.settleMs)await p.waitForTimeout(cmd.settleMs);
+  const oldTime=s.cloches.world.t;s=await durable(p,massif);const observed=pose();pilot.observe(v,observed,cmd);trace.push({before:v,observed,cmd,worldElapsed:s.cloches.world.t-oldTime,diagnostics:pilot.diagnostics()});
+  await writeFile(path,JSON.stringify({target:q,trace,final:observed,status:'progress'},null,2));
+ }throw Error('native berth pulse bound reached '+JSON.stringify(q));
 }
 async function walk(p:Page,s:ExpeditionSession,q:{x:number;z:number}){for(let i=0;i<40;i++){const v=s.cloches.world.player,dx=q.x-v.x,dz=q.z-v.z,L=Math.hypot(dx,dz);if(L<2.1)return s;await touchHold(p,29*dx/L,29*dz/L,Math.max(100,Math.min(1500,Math.floor((L-1.6)/4.7*1000))));s=await durable(p,true);}throw Error('local mill not reached');}
 async function open(p:Page,seed:number){await p.goto('/experiments/expedition-massif-e1/index.html');const fixture=await p.evaluate(async seed=>(await import('/experiments/expedition-massif-e1/fixture.ts')).stage(seed),seed);await p.goto('/');await p.locator(`[data-dent-resume="${DID}"]`).tap();await expect(p.locator('#intro')).toBeHidden({timeout:60_000});await expect(p.locator('#scene')).toHaveAttribute('data-dent-presentation','terre');await expect(p.locator('#scene')).toHaveAttribute('data-canot','blender',{timeout:60_000});await resumeIfNeeded(p);
@@ -129,4 +141,5 @@ test('E3 317 voluntary thermal retreat before a forced harvest',async({page},inf
 test.afterEach(async({page},info)=>{if(info.status!==info.expectedStatus){
  await page.screenshot({path:info.outputPath('failure.png')}).catch(()=>{});
  try{const actual=await row(page,true);if(actual)await writeFile(info.outputPath('failure-native-pair.json'),JSON.stringify({lastAcknowledged:lastMassif.get(page),actual},null,2));}catch{}
+ try{const actual=await row(page,false);if(actual)await writeFile(info.outputPath('failure-dent-pair.json'),JSON.stringify({lastAcknowledged:lastDent.get(page),actual},null,2));}catch{}
 }});
