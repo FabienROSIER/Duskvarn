@@ -1,0 +1,98 @@
+[
+  {
+    "run": "exact",
+    "profile": "nuit-paysage",
+    "capture": "optique-absente.png",
+    "resolution": [
+      844,
+      390
+    ],
+    "png_sha256": "4da2305cd53be1621ac554ee6bcbd257b1a3e01ca2e7bf9d206e7de21aabaab9",
+    "jpeg": "exact-nuit-paysage-optique-absente.jpg",
+    "jpeg_sha256": "22984ad57b0fc2bb5517569b8d5a11fae762db77618349df60f9f3c6a36e2a72"
+  },
+  {
+    "run": "exact",
+    "profile": "nuit-paysage",
+    "capture": "optique-blender.png",
+    "resolution": [
+      844,
+      390
+    ],
+    "png_sha256": "64b6d593351945bbd280ffb8ced9f9fc444f805d9732e3080798667b3be34c1c",
+    "jpeg": "exact-nuit-paysage-optique-blender.jpg",
+    "jpeg_sha256": "60cee5ff08d21cd568f3ee411b11d57c0403c26fbad954ddfd89f5d4fcc1761d"
+  },
+  {
+    "run": "exact",
+    "profile": "jour-portrait",
+    "capture": "optique-absente.png",
+    "resolution": [
+      320,
+      480
+    ],
+    "png_sha256": "3218510d270cd248c7c304e65a0ad94ab57d55c0a497b3ca76097c1cb3c87599",
+    "jpeg": "exact-jour-portrait-optique-absente.jpg",
+    "jpeg_sha256": "21b48c216f252ce6bc74570854f4ff0a65b562bd381955837e4b6b29abb90c49"
+  },
+  {
+    "run": "exact",
+    "profile": "jour-portrait",
+    "capture": "optique-blender.png",
+    "resolution": [
+      320,
+      480
+    ],
+    "png_sha256": "95a1fdb9cd9b683d12e4634e06ab43af0f19b0f8f7dc9a9bda047bea1903ad58",
+    "jpeg": "exact-jour-portrait-optique-blender.jpg",
+    "jpeg_sha256": "0fcf75ac669fb542933e8cf632bd010c1985b39b4dab8bf2cde4a47a5745aac8"
+  },
+  {
+    "run": "renforce",
+    "profile": "nuit-paysage",
+    "capture": "optique-absente.png",
+    "resolution": [
+      844,
+      390
+    ],
+    "png_sha256": "64f0b1ca38f936334e5aaff3c86e3396bed7a222d1b254c33d8ef6acbeb26c3e",
+    "jpeg": "renforce-nuit-paysage-optique-absente.jpg",
+    "jpeg_sha256": "8d882f66528fe155cf72723ca23018a41ea4d7406a95d0db7ba8c591d688d2c1"
+  },
+  {
+    "run": "renforce",
+    "profile": "nuit-paysage",
+    "capture": "optique-blender.png",
+    "resolution": [
+      844,
+      390
+    ],
+    "png_sha256": "6bf85ba88fd5b3a695374d33f25b34bd7ad57c9806365a927eec9ce784ccf706",
+    "jpeg": "renforce-nuit-paysage-optique-blender.jpg",
+    "jpeg_sha256": "6c6a5a81c4f174d8323ca151efc8e108cbdb9772d3744e2597625c81d2866254"
+  },
+  {
+    "run": "renforce",
+    "profile": "jour-portrait",
+    "capture": "optique-absente.png",
+    "resolution": [
+      320,
+      480
+    ],
+    "png_sha256": "4c3663bb234023ec830a80ddbd891dd944a197e08b2800fded705c7582a75c8e",
+    "jpeg": "renforce-jour-portrait-optique-absente.jpg",
+    "jpeg_sha256": "e78e839a6b9016cda609471b42088af79ed6d823e59509075843323fdbbd2d4a"
+  },
+  {
+    "run": "renforce",
+    "profile": "jour-portrait",
+    "capture": "optique-blender.png",
+    "resolution": [
+      320,
+      480
+    ],
+    "png_sha256": "695ec5d4cbb66d9cf17c5726fd7a9d01a8ff07281980953e34662ebceaa368be",
+    "jpeg": "renforce-jour-portrait-optique-blender.jpg",
+    "jpeg_sha256": "c634f4b43ae1511012cea7b62da6ce79d3a0b746790f4c7c72634637c48c32a9"
+  }
+]
