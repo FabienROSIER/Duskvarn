@@ -14,6 +14,12 @@ export function lisiereAssetBarrier(s:State,ready:boolean,excursion:boolean){
   return !!site&&dist(s.player,site)<=5&&(s.lisiere?.rest??0)<=10.02;
 }
 
+/** Le refuge rocheux GLB est distinct du relief. Le socle natif est testé
+ * à moins de 5m (+ longueur du pas) et le couvert réel à 1,58m. */
+export function refugeAssetBarrier(s:State,ready:boolean,excursion:boolean):boolean{
+ return !ready&&!excursion&&!atSea(s)&&s.region==='home'&&dist(s.player,s.shelter)<=7;
+}
+
 /** Les ruines ont des obstacles jusqu'à 2,7m et une lecture à 3,3m.
  * Rayon 6m : garde également toute frappe locale pouvant croiser leur emprise. */
 export function vestigesAssetBarrier(s:State,ready:boolean,excursion:boolean):boolean{

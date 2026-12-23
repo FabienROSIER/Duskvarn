@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {waitFendReady} from './fend-ready.ts';
 import {expect,test} from '@playwright/test';
 import {attack,dist,newWorld,restore,serialize,step,warmth} from '../src/world.ts';
@@ -33,7 +34,7 @@ for(const [label,t,covered,shouldSpawn] of [
   await p.touchscreen.tap(box!.x+box!.width/2,box!.y+box!.height/2);
  };
  const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
- await p.goto('/');await tap('#continue');await waitInPlace(p,350);
+ await p.goto('/');await tap('#continue');await waitInPlace(p,350);if(covered)await waitRefugeReady(p,true);
  if(shouldSpawn)await expect(p.locator('#notice')).toContainText('Le Fend-Sel se montre');
  await tap('#pause');
  const state=await read();

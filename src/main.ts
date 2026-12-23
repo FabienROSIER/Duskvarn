@@ -24,7 +24,7 @@ import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
 import {mapSheet} from './carnet.ts';
 import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
-import {lisiereAssetBarrier,patelleAssetBarrier,fendAssetBarrier,vestigesAssetBarrier} from './lisiere-display.ts';
+import {lisiereAssetBarrier,patelleAssetBarrier,fendAssetBarrier,vestigesAssetBarrier,refugeAssetBarrier} from './lisiere-display.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
 import {detailFixationCaisson,siteCite} from './cite.ts';
@@ -253,7 +253,7 @@ function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|nul
 }
 function creatureBlocked(){
   if(!started)return null;
-  return lisiereAssetBarrier(s,canvas.dataset.lisiere==='blender',!!session.excursion)?'lisiere':fendAssetBarrier(s,canvas.dataset.fendSel==='blender',!!session.excursion)?'fend':vestigesAssetBarrier(s,canvas.dataset.vestiges==='blender',!!session.excursion)?'ruines':patelleAssetBarrier(s,canvas.dataset.patelleModele==='blender',canvas.dataset.creteVestige==='blender',!!session.excursion);
+  return lisiereAssetBarrier(s,canvas.dataset.lisiere==='blender',!!session.excursion)?'lisiere':fendAssetBarrier(s,canvas.dataset.fendSel==='blender',!!session.excursion)?'fend':vestigesAssetBarrier(s,canvas.dataset.vestiges==='blender',!!session.excursion)?'ruines':refugeAssetBarrier(s,canvas.dataset.refugeRoche==='blender',!!session.excursion)?'refuge':patelleAssetBarrier(s,canvas.dataset.patelleModele==='blender',canvas.dataset.creteVestige==='blender',!!session.excursion);
 }
 function lisiereBlocked(){return !!creatureBlocked();}
 function boisBlocked(){
@@ -287,8 +287,8 @@ function constructionUnavailable(){
 function guardLisiere(){
   const blocked=lisiereBlocked(),warning=$('lisiere-model-warning');
   const resume=$<HTMLButtonElement>('resume');
-  const reason=creatureBlocked(),name=reason==='ruines'?'Vestiges du Rivage':reason==='fend'?'Fend-Sel':reason==='patelle'?'Patelle':reason==='vestige'?'Pare-vent de la crête':'Bête de lisière';
-  const unavailable=(reason==='ruines'?canvas.dataset.vestiges:reason==='fend'?canvas.dataset.fendSel:reason==='patelle'?canvas.dataset.patelleModele:reason==='vestige'?canvas.dataset.creteVestige:canvas.dataset.lisiere)==='indisponible';
+  const reason=creatureBlocked(),name=reason==='refuge'?'Refuge sous roche':reason==='ruines'?'Vestiges du Rivage':reason==='fend'?'Fend-Sel':reason==='patelle'?'Patelle':reason==='vestige'?'Pare-vent de la crête':'Bête de lisière';
+  const unavailable=(reason==='refuge'?canvas.dataset.refugeRoche:reason==='ruines'?canvas.dataset.vestiges:reason==='fend'?canvas.dataset.fendSel:reason==='patelle'?canvas.dataset.patelleModele:reason==='vestige'?canvas.dataset.creteVestige:canvas.dataset.lisiere)==='indisponible';
   const msg=name+(unavailable?' : modèle indisponible. Partie en pause pour ta sécurité. Réessaie le chargement ou retourne à l’accueil.':' : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.');
   if(warning.hidden===blocked)warning.hidden=!blocked;
   if(blocked&&warning.textContent!==msg)warning.textContent=msg;
@@ -304,6 +304,9 @@ function guardLisiere(){
   if(!blocked&&!constructionBarrier)return false;
   // Transient atelier loads still freeze simulation, but do not steal the menu on every successful restore.
   if(!blocked&&!boisBlocked()&&!failed)return true;
+  // Un chargement normal du refuge gèle chaque pas, sans ouvrir de force Pause.
+  // Ne pas accumuler de temps pendant que le vrai obstacle est indisponible.
+  if(reason==='refuge'&&!unavailable&&!constructionBarrier){lag=0;previousMotion=undefined;return true;}
   // Respecter les autres dialogues ouverts ; la simulation et les actions restent bloquées.
   if(menu.hidden&&choices.hidden&&map.hidden&&!book.open&&!forgeDialog.open&&!finaleDialog.open){
     watching=null;closeSurvey();menu.hidden=false;lockControls();
@@ -419,7 +422,7 @@ function modelStatus(){
   const hasCanot=navigationUnlocked(s);
   const label=(v?:string)=>v==='blender'?'Blender':'secours';
   const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe?' — Hache · '+label(axe):'')+(hasBench?' — '+benchLabel:'')+(hasDeck?' — Caillebotis · '+atelierLabel(pack):'')+(hasGarden?' — Potager · '+atelierLabel(potager):'')+(hasSawmill?' — Scierie · '+atelierLabel(scierie):'')+(hasCrate?' — Casier · '+atelierLabel(casier):'')+(hasPier?' — Ponton du Goulet · '+label(ponton)+' — Stations du câble · '+label(stationsCable):'')+(hasVestiges?' — Vestiges · '+atelierLabel(vestiges):'')+(hasCite?' — Cité · '+(citeOuvrage==='blender'?'Blender':citeOuvrage==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasAulnaie?' — Aulnaie · '+(aulnaieOuvrages==='blender'?'Blender':aulnaieOuvrages==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasGestes?' — Repères Goulet · '+(gouletGestes==='blender'?'Blender':gouletGestes==='erreur'?'Indisponible (à recharger)':'Chargement'):'');
-  const models=text+(s.enemy&&s.region==='home'?' — Fend-Sel · '+atelierLabel(canvas.dataset.fendSel):'')+(s.region==='shoal'&&s.shoalVisited?' — Patelle · '+atelierLabel(canvas.dataset.patelleModele)+' — Pare-vent · '+atelierLabel(canvas.dataset.creteVestige):'')+(hasConstruction?' — Mur II et porte · '+(constructionBois==='blender'?'Blender':constructionBois==='indisponible'?'indisponible (à recharger)':'chargement')+(Number(murIITemporaire)>0?' · Mur II affiché provisoirement en Mur I':''):'')+(hasRefuge?' — Refuge sous roche · '+label(refugeRoche):'')+(hasQuay?' — Quai de départ · '+label(quaiRivage)+' — Treuil · '+(treuilRivage==='rivage'?'Blender Rivage provisoire'+(canvas.dataset.treuilTransport==='indisponible'?' (dédié indisponible, à recharger)':''):label(treuilRivage)):'')+' — Ressources · '+label(ressources)+(hasCanot?' — Canot · '+label(canot):'')+(hasBasket?' — Bac du câble · '+label(bacCable):'')+(hasHearth?' — Foyer · '+label(foyer):'')+(hasWall?' — Mur · '+(mur==='rivage'?'Blender Rivage provisoire':atelierLabel(mur)):'')+(hasRoof?' — Abri construit · '+label(toit):'')+(hasRecovered?' — Voile récupérée · '+label(voileRefuge):'')+(creatureBlocked()==='lisiere'||lisiereVisible==='true'?' — Bête de lisière · '+(lisiere==='blender'?'Blender':lisiere==='indisponible'?'indisponible':'chargement'):'');
+  const models=text+(s.enemy&&s.region==='home'?' — Fend-Sel · '+atelierLabel(canvas.dataset.fendSel):'')+(s.region==='shoal'&&s.shoalVisited?' — Patelle · '+atelierLabel(canvas.dataset.patelleModele)+' — Pare-vent · '+atelierLabel(canvas.dataset.creteVestige):'')+(hasConstruction?' — Mur II et porte · '+(constructionBois==='blender'?'Blender':constructionBois==='indisponible'?'indisponible (à recharger)':'chargement')+(Number(murIITemporaire)>0?' · Mur II affiché provisoirement en Mur I':''):'')+(hasRefuge?' — Refuge sous roche · '+atelierLabel(refugeRoche):'')+(hasQuay?' — Quai de départ · '+label(quaiRivage)+' — Treuil · '+(treuilRivage==='rivage'?'Blender Rivage provisoire'+(canvas.dataset.treuilTransport==='indisponible'?' (dédié indisponible, à recharger)':''):label(treuilRivage)):'')+' — Ressources · '+label(ressources)+(hasCanot?' — Canot · '+label(canot):'')+(hasBasket?' — Bac du câble · '+label(bacCable):'')+(hasHearth?' — Foyer · '+label(foyer):'')+(hasWall?' — Mur · '+(mur==='rivage'?'Blender Rivage provisoire':atelierLabel(mur)):'')+(hasRoof?' — Abri construit · '+label(toit):'')+(hasRecovered?' — Voile récupérée · '+label(voileRefuge):'')+(creatureBlocked()==='lisiere'||lisiereVisible==='true'?' — Bête de lisière · '+(lisiere==='blender'?'Blender':lisiere==='indisponible'?'indisponible':'chargement'):'');
   if($('models-status').textContent!==models)$('models-status').textContent=models;
   $('retry-models').hidden=!lisiereBlocked()&&!constructionBlocked()&&(!s.enemy||canvas.dataset.fendSel==='blender')&&constructionBois==='blender'&&rivage==='blender'&&hero==='blender'&&(!s.axe||axe==='blender')&&(!hasBench||(hasII?pack:bench)==='blender')&&(!hasDeck||pack==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuay||quaiRivage==='blender'&&treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur')&&(!hasAulnaie||aulnaieOuvrages!=='erreur')&&(!hasGestes||gouletGestes!=='erreur');
 }
@@ -946,7 +949,9 @@ function hud(){
   // Seul le titre de la charge livrée change ; le repère et les gestes restent natifs.
   const cap=progress==='Goulet noir · récupère la charge'?cableQuayTitle(cable):progress;
   if($('objective').textContent!==cap)$('objective').textContent=cap;
-  if(tick!==hintStamp){bearing(hint,passReady?'Une passe s’ouvre au large.':description,passReady?null:direction);hintStamp=tick;}
+  const refugeWaiting=creatureBlocked()==='refuge'&&canvas.dataset.refugeRoche!=='indisponible';
+  if(refugeWaiting){description='Refuge sous roche · modèle Blender en chargement';direction=null;objectivePoint=null;hint.hidden=false;}
+  if(tick!==hintStamp){bearing(hint,refugeWaiting?description:passReady?'Une passe s’ouvre au large.':description,refugeWaiting||passReady?null:direction);hintStamp=tick;}
   const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
   const actionLabel=passReady?'Prendre la passe':voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?(voyage.pontonCite?'Accoster au ponton':'Accoster'):'À la barre'):foot?.label??'Agir';
   // L’indication distante aide à s’orienter ; le bouton reste le geste à portée.
@@ -954,7 +959,7 @@ function hud(){
   const visibleActionLabel=ouvrage?.label??(namedHarvest?foot.hint.replace(' ','\n'):actionLabel);
   gatherButton.toggleAttribute('data-resource-target',namedHarvest);
   if(gatherLabel.textContent!==visibleActionLabel)gatherLabel.textContent=visibleActionLabel;
-  gatherButton.disabled=voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action);
+  gatherButton.disabled=refugeWaiting||voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action);
   gatherButton.classList.toggle('primary',!blocked()&&(voyage.atSea?!gatherButton.disabled:foot!==null&&footActionReady(s,foot)));
   const actionName=mode?'Action : placer la pièce':ouvrage?.actionName??(foot&&foot.label!=='Agir'?foot.hint:actionLabel);
   if(gatherButton.getAttribute('aria-label')!==actionName)gatherButton.setAttribute('aria-label',actionName);

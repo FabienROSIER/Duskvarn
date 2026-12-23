@@ -585,11 +585,7 @@ function flameMesh() {
 }
 
 function landmarkModels(){
-  const ledge=new Clay();
-  ledge.shape(peb,0x737d76,-.49,2.36,-.66,2.38,.565,1.72,-.09,.21,.03,.17)
-       .shape(sharp,0xb7b095,-.81,2.65,-.65,2.12,.36,1.37,.13,.3,-.06,.15);
-
-  return {ledge:ledge.geometry(),stele:makeStele(),...makeWinchRivage()};
+  return {stele:makeStele(),...makeWinchRivage()};
 }
 
 function sceneryParts(){
@@ -602,22 +598,12 @@ function sceneryParts(){
 
 function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType<typeof sceneryParts>) {
   const seed=s.seed, home=s.shelter, ruin=s.ruins, rack=s.rack;
-  const out=new T.Group(), stone=new Clay();
+  const out=new T.Group();
   const at=(p:Point, x=0, z=0) => heightAt(seed,p.x+x,p.z+z);
-  // The shallow apron can be stood on; tall faces are behind the actual sheltered spot.
-  for(const [x,z,r,h,angle] of [[-2.25,-1.7,1.48,1.52,.62],[.47,-2.36,1.72,1.75,-.16],[2.28,-2.13,1.03,1.34,.34],[-2.9,-1.48,1.13,.77,-.44]]){
-    const [X,Z]=[home.x+x,home.z+z],Y=at(home,x,z);
-    stone.shape(parts?.cliff??peb,0x697778,X,Y+h*.39-.12,Z,r,h,r*.91,-.24,angle,.24,.20)
-      .shape(peb,0x909a8c,X-.11,Y+h-.13,Z-.13,r*.83,h*.45,r*.69,.28,angle+.14,.12,.17)
-      .shape(sharp,0xa5ad87,X-.16,Y+h*1.22-.08,Z-.12,r*.68,.21,r*.56,.35,angle,-.22,.19);
-  }
-  const homeRoof=mesh(dock.ledge);
-  homeRoof.position.set(home.x,at(home),home.z);
-  out.add(homeRoof);
-  for(let i=0;i<8;i++){
-    const a=PI*.02+i*.37,x=Math.cos(a)*2.34,z=Math.sin(a)*1.80;
-    stone.shape(peb,0xb1a582,home.x+x,at(home,x,z)+.02,home.z+z,.25,.13,.26,.4,a,.24);
-  }
+  // Le refuge est le vrai GLB rocheux, jamais les volumes de secours Clay.
+  const homeRoof=mesh(new T.BufferGeometry()),homeStone=mesh(new T.BufferGeometry());
+  homeRoof.position.set(home.x,at(home),home.z);homeStone.position.copy(homeRoof.position);
+  out.add(homeRoof,homeStone);
   const stamps=vestigePlacements(seed,ruin,at,hash);
   // À distance, pas de faux volumes. Les 42 matrices s'appliquent seulement au vrai GLB.
   const ruinStones=mesh(new T.BufferGeometry());
@@ -634,8 +620,7 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType
     skerry.shape(sharp,0xa3a694,x-.12,h*.68+.21,z-.14,aspect*.64,.21,aspect*.67,.15,.4,-.23,.16);
     skerry.shape(peb,0xcfcebb,x-.44,.035,z+.21,aspect*.84,.074,aspect*.62,0,sway,.01,.16);
   }
-  const homeStone=sculpt(stone);
-  out.add(homeStone,sculpt(skerry));
+  out.add(sculpt(skerry));
 
   const quay=new T.Group(), timber=new Clay(), hull=new Clay();
   const quayL=quayLayout(rack,(x,z)=>heightAt(seed,x,z));
@@ -1269,17 +1254,18 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(canvas.dataset.vestiges!==mode)canvas.dataset.vestiges=mode;
   }
   let refugeModel:Awaited<ReturnType<typeof makeRockRefuge>>|undefined;
-  let refugeAttempted=false,refugeLoading=false;
-  canvas.dataset.refugeRoche='secours';
+  let refugeAttempted=false,refugeLoading=false,refugeFailed=false,refugeAttempts=0;
+  canvas.dataset.refugeRoche='attente';canvas.dataset.refugeTransport='attente';
   function preloadRefuge(retry=false){
     if(dead||refugeModel||refugeLoading||(refugeAttempted&&!retry))return;
-    refugeAttempted=refugeLoading=true;
+    refugeAttempted=refugeLoading=true;refugeFailed=false;canvas.dataset.refugeRoche=canvas.dataset.refugeTransport='chargement';
+    const attempt=++refugeAttempts;
     void import('./refuge-blender.ts').then(async({makeRockRefuge})=>{
-      const asset=await makeRockRefuge(new URL('./assets/refuge-roche.glb',import.meta.url).href);
+      const asset=await constructionDeadline(()=>makeRockRefuge(constructionRetryUrl(new URL('./assets/refuge-roche.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
-      refugeModel=asset;
+      refugeModel=asset;canvas.dataset.refugeTransport='blender';
       shared.add(asset.model.body.geometry);shared.add(asset.model.roof.geometry);
-    }).catch(()=>{/* Le refuge d'origine reste visible ; sa protection est indépendante du modèle. */})
+    }).catch(()=>{if(!dead){refugeFailed=true;canvas.dataset.refugeRoche=canvas.dataset.refugeTransport='indisponible';}})
       .finally(()=>{refugeLoading=false;});
   }
   let hearthModel:Awaited<ReturnType<typeof makeHearth>>|undefined;
@@ -1647,11 +1633,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       landmarks.homeStone.geometry=body.geometry;
       landmarks.homeStone.material=body.material;
       landmarks.homeStone.position.copy(landmarks.homeRoof.position);
-      landmarks.homeRoof.geometry=roof.geometry;
+      landmarks.homeRoof.geometry.dispose();landmarks.homeRoof.geometry=roof.geometry;
       landmarks.homeRoof.material=roof.material;
     }
-    landmarks.homeRoof.visible=naturalLedgeVisible(distance);
-    const refuge=refugeModel?'blender':'secours',ledge=landmarks.homeRoof.visible?'visible':'masque';
+    landmarks.homeRoof.visible=!!refugeModel&&naturalLedgeVisible(distance);
+    const refuge=refugeModel?'blender':refugeFailed?'indisponible':refugeLoading?'chargement':'attente',ledge=!refugeModel?'aucun':landmarks.homeRoof.visible?'visible':'masque';
     if(canvas.dataset.refugeRoche!==refuge)canvas.dataset.refugeRoche=refuge;
     if(canvas.dataset.refugeSurplomb!==ledge)canvas.dataset.refugeSurplomb=ledge;
     if(s.region==='home'&&dist(s.player,s.rack)<38&&!winchAttempted)preloadWinch();

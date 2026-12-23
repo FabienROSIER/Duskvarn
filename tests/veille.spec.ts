@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test} from '@playwright/test';
 import {newWorld,place,serialize} from '../src/world.ts';
 
@@ -14,7 +15,7 @@ test('veille tactile : stop à la première apparition, sans perte de contrôle'
   expect(place(s,'toit',s.shelter,0).ok).toBe(true);
   await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
   await p.goto('/');
-  await p.locator('#continue').tap();
+  await p.locator('#continue').tap();await waitRefugeReady(p);
   const b=p.locator('#watch');
   await b.tap();await expect(b).toHaveAttribute('aria-pressed','true');
   await expect(b).toHaveAttribute('aria-pressed','false',{timeout:14000});
@@ -43,7 +44,7 @@ test('la veille finit à la véritable aube sans avancer de quatre pas suppléme
   expect(place(s,'feu',{x:s.shelter.x+0.9,z:s.shelter.z},0).ok).toBe(true);
   expect(place(s,'toit',s.shelter,0).ok).toBe(true);
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
-  await page.goto('/');await page.locator('#continue').click();
+  await page.goto('/');await page.locator('#continue').click();await waitRefugeReady(page);
   await page.keyboard.press('t');
   await expect(page.locator('#watch')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#objective')).toContainText('Première aube',{timeout:14000});

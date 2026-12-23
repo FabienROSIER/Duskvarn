@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test,type BrowserContext,type TestInfo} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {dist,newWorld,restore,serialize,warmth,type State} from '../src/world.ts';
@@ -29,7 +30,7 @@ async function play(c:BrowserContext,s:State,info:TestInfo){
     const {data}=await input.send('Page.captureScreenshot',{format:'png'});
     await writeFile(info.outputPath(name+'.png'),Buffer.from(data,'base64'));
   };
-  await tap('#continue');
+  await tap('#continue');await waitRefugeReady(p,true);
   return {p,tap,snap,toward,photo};
 }
 function anchor(wet:boolean){
