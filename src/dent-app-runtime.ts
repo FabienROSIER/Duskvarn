@@ -1,3 +1,4 @@
+import './dent-app-hud.css';
 /** Lazy, isolated Dent LAB services. Ordinary builds do not import this module. */
 import {makeDentLabRepository,createDentLabIndexedDriver,readDentLabCopies} from './expedition-dent-store.ts';
 import {handoffDentOwner,resumeDentOwner} from './expedition-dent-owner.ts';

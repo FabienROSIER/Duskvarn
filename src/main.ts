@@ -952,7 +952,7 @@ function hud(){
   if(!choices.hidden)updateChoiceRoof();
   syncHudInventory();axeWarning();
   if(dentLab){
-   const d=dentTrip();if(d){
+   const d=dentTrip();document.body.classList.toggle('dent-excursion',!!d);if(d){
     $('carrelet-model-local').hidden=$('quay-model-local').hidden=true;
     $('watch').hidden=voyageBar.hidden=voyageExpand.hidden=quayLift.hidden=quaySail.hidden=cablePanel.hidden=true;
     $('aulnaie-model-repere').hidden=true;routeExpanded=false;marker.hidden=true;objectivePoint=null;hint.hidden=false;combatCover.textContent='';

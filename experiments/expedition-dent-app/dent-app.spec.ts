@@ -83,6 +83,7 @@ test('actual .117 LAB: native Goulet departure, explicit true passage, sea/land/
  for(const q of [{x:site.center.x,z:-30},{x:dock.berth.x-12,z:-30},{x:dock.berth.x-12,z:dock.berth.z},dock.berth])s=await sailTo(page,s,q,true);
  await expect(page.locator('#gather')).toHaveAccessibleName('Accoster');await page.locator('#gather').click();s=await durable(page,true);
  expect(s.dent?.trip).toBeUndefined();expect(s.cloches.world.region).toBe('shoal');expect(s.cloches.world.nav.mode).toBe('moored');expect(s.cloches.world.died).toBe(0);
+ await expect(page.locator('body')).not.toHaveClass(/dent-excursion/);await expect(page.locator('#craft')).toBeVisible();await expect(page.locator('#build')).toBeVisible();
  await page.locator('#pause').click();await page.locator('#save').click();await expect(page.locator('#pause-feedback')).toContainText('Copie v11 enregistrée');
  const saved=await row(page),download=page.waitForEvent('download');await page.locator('#expedition-pair-export').click();const path=await (await download).path();expect(JSON.parse(await readFile(path!,'utf8')).record).toEqual(saved);
  expect(await stage(page)).toEqual(source);expect(await originals(page)).toEqual(original);
@@ -106,4 +107,39 @@ test('paid Moulin at real native gate: GLB refused/no Dent copy, explicit retry 
  const copy=(await row(page,'dent-moulin-a'))!;expect(copy).toBeTruthy();expect(readExpeditionSave(copy.primary).kind).toBe('future');
  const a=JSON.parse(before!.primary),b=JSON.parse(copy.primary);expect(b.requires).toEqual(['dent-nav.v1','moulin-relais.v1']);expect(b.modules.moulin).toEqual(a.modules.moulin);
  expect(await moulin(page)).toEqual(before);expect(await originals(page)).toEqual([source.old.raw,source.old.backup]);
+});
+test('Dent HUD landscape 844×390: real quay, visible feedback/indices clear of 44px active controls and opaque contrast',async({page})=>{
+ await page.setViewportSize({width:844,height:390});await page.goto('/experiments/expedition-dent-idb/index.html');
+ await page.evaluate(async k=>{
+  const f=(await import('/experiments/dent-render-lab/fixtures.json')).default[0],{makeDentLabRepository,createDentLabIndexedDriver}=await import('/src/expedition-dent-store.ts');
+  localStorage.setItem(k,f.source);localStorage.setItem(k+'-backup',f.backup);
+  // Validated native fixture travelled to the real quay; explicit real store derive and CAS, no live app setter.
+  const r=makeDentLabRepository(createDentLabIndexedDriver()),row=await r.deriveLegacy('dent-layout','1',localStorage,{raw:f.source,backup:f.backup},'primary',true,()=>true);await r.save(row,f.quay);
+ },key);
+ await page.goto('/');await page.locator('[data-dent-resume="dent-layout"]').click();await expect(page.locator('#intro')).toBeHidden();
+ await expect(page.locator('#scene')).toHaveAttribute('data-dent-model','blender',{timeout:30_000});await expect(page.locator('#scene')).toHaveAttribute('data-dent-hero','blender');await expect(page.locator('#scene')).toHaveAttribute('data-dent-canot','blender');await resumeIfNeeded(page);
+ await expect(page.locator('#gather')).toHaveAccessibleName('Rembarquer');
+ // User save creates immediate real feedback without modifying UI state or clock artificially.
+ await page.locator('#pause').click();await page.locator('#save').click();await expect(page.locator('#pause-feedback')).toContainText('Copie v11 enregistrée');await page.locator('#resume').click();
+ await expect(page.locator('#hint')).toBeVisible();await expect(page.locator('#notice')).toBeVisible();
+ const metrics=await page.evaluate(()=>{
+  const rect=(e:Element)=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
+  const visible=(el:Element)=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility==='visible';};
+  const messages=['#notice','#hint'].map(id=>document.querySelector<HTMLElement>(id)!);
+  const controls=[...document.querySelectorAll<HTMLButtonElement>('#tools button,.cameras button')].filter(b=>visible(b));
+  const overlap=(a:ReturnType<typeof rect>,b:ReturnType<typeof rect>)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y));
+  const inViewport=(r:ReturnType<typeof rect>)=>r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;
+  const channels=(color:string)=>color.match(/[\d.]+/g)!.map(Number);
+  const lum=(rgb:number[])=>rgb.slice(0,3).map(c=>c/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0);
+  const ratio=(el:HTMLElement)=>{const css=getComputedStyle(el),fg=channels(css.color),bg=channels(css.backgroundColor),a=lum(fg),b=lum(bg);return {solid:(bg[3]??1)===1&&css.backgroundImage==='none',ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};};
+  return {controls:controls.map(el=>({id:el.id,...rect(el),enabled:!el.disabled})),messages:messages.map(el=>({id:el.id,...rect(el),overflow:el.scrollWidth>el.clientWidth||el.scrollHeight>el.clientHeight,...ratio(el)})),
+   noIntersection:messages.every(el=>controls.every(c=>overlap(rect(el),rect(c))===0))&&overlap(rect(messages[0]),rect(messages[1]))===0,
+   inside:messages.every(el=>inViewport(rect(el)))&&controls.every(el=>inViewport(rect(el))),
+   documentFits:document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight};
+ });
+ expect(metrics.controls.map(c=>c.id).sort()).toEqual(['camera-in','camera-left','camera-out','camera-right','gather','pause'].sort());
+ for(const c of metrics.controls)expect(c.width>=44&&c.height>=44&&c.enabled,c.id).toBe(true);
+ for(const message of metrics.messages){expect(message.overflow,message.id).toBe(false);expect(message.solid,message.id).toBe(true);expect(message.ratio,message.id).toBeGreaterThanOrEqual(4.5);}
+ expect(metrics.noIntersection).toBe(true);expect(metrics.inside).toBe(true);expect(metrics.documentFits).toBe(true);
+ await page.screenshot({path:test.info().outputPath('dent-quay-844x390.png')});console.log('Dent HUD metrics',JSON.stringify(metrics));
 });
