@@ -31,7 +31,7 @@ import type {makeCanot} from './canot-blender.ts';
 import {makeShoalVisual,basaltSliver,bentTuft} from './shoal-visual.ts';
 import {excursionShoalDetail} from './cloches-shore-visual.ts';
 import {tileShoreDebris} from './shore-debris.ts';
-import {makeCableRig,basketGeometry} from './cable-visual.ts';
+import {makeCableRig} from './cable-visual.ts';
 import type {makeCableBasket} from './bac-cable-blender.ts';
 import type {makeRivageResources} from './ressources-rivage-blender.ts';
 import type {ResourceLookKey} from './ressources-rivage-modele.ts';
@@ -928,41 +928,47 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   canvas.dataset.gouletGestes='attente';
   const gestesAsset=createGouletGestesAssetSlot(async attempt=>{const {makeGouletGestesBlender}=await import('./goulet-gestes-blender.ts');return makeGouletGestesBlender(gouletGestesRetryUrl(new URL('./assets/gestes-goulet.glb',import.meta.url).href,attempt));},status=>{canvas.dataset.gouletGestes=status==='blender'?'chargement':status;});
   let groundState:State|undefined;
-  let cableRig:ReturnType<typeof makeCableRig>|undefined;
+  let cableRig:ReturnType<typeof makeCableRig>|undefined,cableState:State|undefined;
   let cableBasketAsset:Awaited<ReturnType<typeof makeCableBasket>>|undefined;
-  let basketAttempted=false,basketLoading=false;
-  canvas.dataset.bacCable='aucun';
-  canvas.dataset.bacPierres='0';
-  canvas.dataset.bacVisible='non';
-  function preloadCableBasket(retry=false){
-    if(dead||cableBasketAsset||basketLoading||(basketAttempted&&!retry))return;
-    basketAttempted=basketLoading=true;
-    void import('./bac-cable-blender.ts').then(async({makeCableBasket})=>{
-      const asset=await makeCableBasket(new URL('./assets/bac-cable.glb',import.meta.url).href);
-      if(dead){asset.dispose();return;}
-      cableBasketAsset=asset;
-    }).catch(()=>{/* Le bac de Rivage et le secours initial restent indépendants. */})
-      .finally(()=>{basketLoading=false;});
-  }
+  let basketAttempted=false,basketLoading=false,basketFailed=false,basketAttempts=0;
+  let cableStationAsset:Awaited<ReturnType<typeof makeCableStations>>|undefined;
+  let stationLoadAttempted=false,stationLoading=false,stationFailed=false,stationAttempts=0;
+  canvas.dataset.bacCable='aucun';canvas.dataset.bacPierres='0';canvas.dataset.bacVisible='non';canvas.dataset.stationsCable='aucun';
+  const notifyCable=()=>queueMicrotask(()=>canvas.dispatchEvent(new Event('cable-model-status')));
   function basketStatus(mode:string,count='0',visible='non'){
-    if(canvas.dataset.bacCable!==mode)canvas.dataset.bacCable=mode;
+    const changed=canvas.dataset.bacCable!==mode;canvas.dataset.bacCable=mode;
     if(canvas.dataset.bacPierres!==count)canvas.dataset.bacPierres=count;
     if(canvas.dataset.bacVisible!==visible)canvas.dataset.bacVisible=visible;
+    if(changed)notifyCable();
   }
-  let cableStationAsset:Awaited<ReturnType<typeof makeCableStations>>|undefined;
-  let stationLoadAttempted=false,stationLoading=false;
-  canvas.dataset.stationsCable='secours';
+  function stationStatus(mode:string){if(canvas.dataset.stationsCable!==mode){canvas.dataset.stationsCable=mode;notifyCable();}}
+  function preloadCableBasket(retry=false){
+    if(dead||cableBasketAsset||basketLoading||(basketAttempted&&!retry))return;
+    basketAttempted=basketLoading=true;basketFailed=false;basketStatus('chargement');
+    const attempt=++basketAttempts;
+    void constructionDeadline(async()=>{const {makeCableBasket}=await import('./bac-cable-blender.ts');return makeCableBasket(constructionRetryUrl(new URL('./assets/bac-cable.glb',import.meta.url).href,attempt));}).then(asset=>{
+      if(dead){asset.dispose();return;}cableBasketAsset=asset;if(cableState)syncCable(cableState);
+    }).catch(()=>{if(!dead){basketFailed=true;basketStatus('indisponible');}}).finally(()=>{basketLoading=false;});
+  }
   function preloadCableStations(retry=false){
     if(dead||cableStationAsset||stationLoading||(stationLoadAttempted&&!retry))return;
-    stationLoadAttempted=stationLoading=true;
-    void import('./stations-blender.ts').then(async({makeCableStations})=>{
-      const asset=await makeCableStations(new URL('./assets/stations-cable.glb',import.meta.url).href);
-      if(dead){asset.dispose();return;}
-      cableStationAsset=asset;
-    }).catch(()=>{/* Stations de secours ; le câble et les commandes demeurent utilisables. */})
-      .finally(()=>{stationLoading=false;});
+    stationLoadAttempted=stationLoading=true;stationFailed=false;stationStatus('chargement');
+    const attempt=++stationAttempts;
+    void constructionDeadline(async()=>{const {makeCableStations}=await import('./stations-blender.ts');return makeCableStations(constructionRetryUrl(new URL('./assets/stations-cable.glb',import.meta.url).href,attempt));}).then(asset=>{
+      if(dead){asset.dispose();return;}cableStationAsset=asset;if(cableState)syncCable(cableState);
+    }).catch(()=>{if(!dead){stationFailed=true;stationStatus('indisponible');}}).finally(()=>{stationLoading=false;});
   }
-
+  function syncCable(s:State){
+    if(!cableRig||!cableRig.root.visible)return;
+    canvas.dataset.cableSeed=String(s.seed);
+    if(cableStationAsset){if(cableRig.setStations(cableStationAsset.model))stationStatus('blender');else{cableStationAsset.dispose();cableStationAsset=undefined;stationFailed=true;stationStatus('indisponible');}}
+    else stationStatus(stationFailed?'indisponible':'chargement');
+    if(cableBasketAsset)cableRig.setBasket(cableBasketAsset.model);
+    const c=s.cable,phase=c?.phase,braked=!!c&&(c.phase==='descente'||c.phase==='retour')&&c.braked,pose=worldCablePose(s);
+    const motion=cableRig.update(pose,phase,braked,reduced),shown=!!cableBasketAsset&&!!cableStationAsset&&pose.visible;
+    basketStatus(cableBasketAsset?'blender':basketFailed?'indisponible':'chargement',shown?String(pose.load):'0',shown?'oui':'non');
+    if(canvas.dataset.stationsMotion!==motion)canvas.dataset.stationsMotion=motion;
+  }
   let pier: T.Mesh|undefined;
   let pierAsset:Awaited<ReturnType<typeof makePier>>|undefined;
   let buildPier:typeof pierGeometry|undefined;
@@ -1003,7 +1009,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }).catch(()=>{/* Les pierres Blender du Rivage, puis le secours initial, restent utilisables. */})
       .finally(()=>{reserveLoading=false;});
   }
-  function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;canvas.dataset.stationsCable='secours';canvas.dataset.stationsMotion='repos';basketStatus('aucun');}}
+  function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;cableState=undefined;delete canvas.dataset.cableSeed;stationStatus('aucun');canvas.dataset.stationsMotion='repos';basketStatus('aucun');}}
   function cleanShoal(){
     // Detach borrowed meshes before generic LOD cleanup; the loader owns geometry, material and texture.
     if(citeScene&&citeAsset.model())canvas.dataset.citeOuvrage='attente';
@@ -1152,22 +1158,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const reserve=shoreFox?.visible?'visible':'masquee';
     if(canvas.dataset.reserveHaute!==reserve)canvas.dataset.reserveHaute=reserve;
     if(detail==='visite'){
-      if(!cableRig){cableRig=makeCableRig(worldCableRoute(s),shoalModels.basket);stage.add(cableRig.root);}
-      cableRig.root.visible=true;
-      if(local)preloadCableBasket();
-      if(cableBasketAsset)cableRig.setBasket(cableBasketAsset.model);
-      preloadCableStations();
-      if(cableStationAsset&&canvas.dataset.stationsCable!=='blender'){
-        if(cableRig.setStations(cableStationAsset.model))canvas.dataset.stationsCable='blender';
-        else{cableStationAsset.dispose();cableStationAsset=undefined;}
-      }
-      const c=s.cable,phase=c?.phase,braked=!!c&&(c.phase==='descente'||c.phase==='retour')&&c.braked;
-      const pose=worldCablePose(s);
-      const motion=cableRig.update(pose,phase,braked,reduced);
-      basketStatus(cableBasketAsset?'blender':'secours',pose.visible?String(pose.load):'0',pose.visible?'oui':'non');
-      if(canvas.dataset.stationsMotion!==motion)canvas.dataset.stationsMotion=motion;
+      if(!cableRig){cableRig=makeCableRig(worldCableRoute(s));stage.add(cableRig.root);}
+      cableRig.root.visible=true;cableState=s;
+      if(local)preloadCableBasket();preloadCableStations();syncCable(s);
     }else if(cableRig){
-      cableRig.root.visible=false;basketStatus('aucun');
+      cableRig.root.visible=false;cableState=undefined;delete canvas.dataset.cableSeed;basketStatus('aucun');stationStatus('aucun');
       if(canvas.dataset.stationsMotion!=='repos')canvas.dataset.stationsMotion='repos';
     }
     seaMat.uniforms.uShoalEnabled.value=1;
@@ -1185,7 +1180,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const covers=roof(), fencing=new T.BufferGeometry(), base=hearth(), flame=flameMesh();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
-  const shoalModels={basalt:basaltSliver(),bent:bentTuft(),basket:basketGeometry()};
+  const shoalModels={basalt:basaltSliver(),bent:bentTuft()};
   const ground={grass:bladeTuft(),shingle:beachShard()};
   const shared=new Set([bed,mill,blade,crops,flax,berries,stack,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
   const previewMat=ghostMat.clone(), signalMat=glintMat.clone();

@@ -52,32 +52,41 @@ test('le bac garde quatre pierres après frein et rechargement puis ne les livre
   }finally{await c.close();}
 });
 
-test('en PC le bac de secours livre une pierre et la relance ne change ni charge ni sauvegarde',async({page},info)=>{
+test('en PC la charge reçue reste intacte sans bac Blender puis est livrée une seule fois après retry',async({page},info)=>{
+  test.setTimeout(65000);await page.setViewportSize({width:1280,height:720});
+  const canvas=page.locator('canvas'),error:string[]=[],requests:string[]=[];
+  page.on('pageerror',e=>error.push(e.message));
+  await page.route(/bac-cable-.*\.glb/,r=>{requests.push(r.request().url());return requests.length===1?r.abort():r.continue();});
+  const initial=shore();expect(useCable(initial,{kind:'dispatch',amount:1}).ok).toBe(true);
+  for(let i=0;i<Math.ceil((worldCableRoute(initial).downSeconds+.1)*60);i++)step(initial,1/60,{x:0,z:0});
+  expect(initial.cable).toEqual({phase:'reception',load:1});
+  await resume(page,initial);await expect(canvas).toHaveAttribute('data-bac-cable','indisponible');
+  await expect(canvas).toHaveAttribute('data-bac-visible','non');await expect(canvas).toHaveAttribute('data-bac-pierres','0');
+  const collect=page.locator('#cable-collect');await expect(collect).toBeDisabled();
+  await collect.evaluate(el=>el.dispatchEvent(new Event('click',{bubbles:true})));expect((await read(page)).bag.pierre).toBe(0);
+  await page.locator('#pause').click();const paused=await read(page);expect(paused.cable).toEqual({phase:'reception',load:1});
+  await expect(page.locator('#models-status')).toContainText('Bac du câble · indisponible');
+  await page.locator('#retry-models').click();await expect(page.locator('#models-status')).toContainText('Bac du câble · Blender',{timeout:14000});
+  expect(requests).toHaveLength(2);expect(requests[0]).not.toBe(requests[1]);expect(serialize(await read(page))).toBe(serialize(paused));
+  await page.locator('#resume').click();await expect(canvas).toHaveAttribute('data-bac-pierres','1');
+  await page.screenshot({path:info.outputPath('02-bac-une-pierre-pc.png')});await collect.click();
+  expect((await read(page)).bag.pierre).toBe(1);await expect(collect).toBeHidden();expect(error).toEqual([]);
+});
+test('ancien transit local non freiné : carnet et charge conservés durant panne avant reprise réelle',async({page})=>{
   test.setTimeout(65000);
-  await page.setViewportSize({width:1280,height:720});
-  const canvas=page.locator('canvas'),error:string[]=[];
-  let requests=0;page.on('pageerror',e=>error.push(e.message));
-  await page.route(asset,r=>{requests++;return r.abort();});
-  const initial=shore();
-  await resume(page,initial);
-  await expect.poll(()=>requests).toBe(1);
-  await expect(canvas).toHaveAttribute('data-bac-cable','secours');
-  await page.locator('#cable-one').click();
-  await expect(canvas).toHaveAttribute('data-bac-pierres','1');
+  const s=shore();expect(useCable(s,{kind:'dispatch',amount:2}).ok).toBe(true);step(s,.1,{x:0,z:0});
+  const original=serialize(s),backup=serialize(shore());
+  await page.addInitScript(({key,original,backup})=>{if(!localStorage.getItem(key)){localStorage.setItem(key,original);localStorage.setItem(key+'-backup',backup);}},{key,original,backup});
+  let requests=0;await page.route(/bac-cable-.*\.glb/,r=>++requests===1?r.abort():r.continue());
+  await page.goto('/');await page.locator('#continue').click();
+  await expect(page.locator('#cable-model-warning')).toBeVisible();await expect(page.locator('#resume')).toBeDisabled();
+  const bytes=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
+  await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));expect(await bytes()).toEqual([original,backup]);
+  await page.locator('#retry-models').click();await expect(page.locator('canvas')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});
+  await expect(page.locator('#resume')).toBeEnabled();expect(await bytes()).toEqual([original,backup]);
+  await page.locator('#resume').click();await expect(page.locator('canvas')).toHaveAttribute('data-bac-pierres','2');
   await expect(page.locator('#cable-collect')).toBeVisible({timeout:38000});
-  await page.locator('#pause').click();
-  const paused=await read(page);
-  expect(paused.cable).toEqual({phase:'reception',load:1});
-  await expect(page.locator('#models-status')).toContainText('Bac du câble · secours');
-  await page.unroute(asset);await page.locator('#retry-models').click();
-  await expect(page.locator('#models-status')).toContainText('Bac du câble · Blender',{timeout:14000});
-  expect(serialize(await read(page))).toBe(serialize(paused));
-  await page.locator('#resume').click();
-  await expect(canvas).toHaveAttribute('data-bac-pierres','1');
-  await page.screenshot({path:info.outputPath('02-bac-une-pierre-pc.png')});
-  await page.locator('#cable-collect').click();
-  expect((await read(page)).bag.pierre).toBe(1);
-  expect(error).toEqual([]);
+  await page.locator('#cable-collect').click();expect((await read(page)).bag.pierre).toBe(2);await expect(page.locator('#cable-collect')).toBeHidden();
 });
 
 test('la ressource du bac attend d’accoster au Goulet et le bac non réparé reste vide',async({page})=>{

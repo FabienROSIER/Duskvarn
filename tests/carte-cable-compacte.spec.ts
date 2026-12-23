@@ -14,7 +14,7 @@ async function boot(browser:Browser,viewport:{width:number;height:number}){
   await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
   await p.goto('/');
   await p.locator('#continue').tap();
-  await p.clock.runFor(270);
+  await p.clock.runFor(270);await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});
   await expect(p.locator('#cable-collect')).toBeVisible();
   return {c,p};
 }

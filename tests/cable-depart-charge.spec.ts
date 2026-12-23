@@ -41,7 +41,7 @@ async function play(c:BrowserContext,source?:string){
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
   }
   const release=()=>input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  const tap=async(sel:string,ms=190)=>{await press(sel);await release();if(ms)await p.clock.runFor(ms);};
+  const tap=async(sel:string,ms=190)=>{if(/^#cable-(rig|one|all|collect|brake|resume|heavy)$/.test(sel)){await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});}await press(sel);await release();if(ms)await p.clock.runFor(ms);};
   const walk=async(dx:number,dy:number,ms:number)=>{
     await press('#joystick',dx,dy);await p.clock.runFor(ms);await release();await p.clock.runFor(190);
   };
@@ -49,7 +49,7 @@ async function play(c:BrowserContext,source?:string){
     window.dispatchEvent(new Event('pagehide'));
     return localStorage.getItem(k)!;
   },key))!;
-  await tap('#continue');
+  await tap('#continue');const current=await read();if(current.region==='shoal'&&current.nav.mode!=='sailing'){await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});}
   return {p,tap,walk,read,snapshot:()=>p.evaluate(k=>localStorage.getItem(k)!,key)};
 }
 const note=(p:Page)=>p.locator('#voyage-cargo');

@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Vector3,Mesh,BoxGeometry,MeshStandardMaterial} from 'three';
-import {makeCableRig,basketGeometry} from '../src/cable-visual.ts';
+import {Vector3,Mesh} from 'three';
+import {makeCableRig} from '../src/cable-visual.ts';
 import {cablePose} from '../src/cable.ts';
 import {newWorld,worldCableRoute} from '../src/world.ts';
 
@@ -46,41 +46,34 @@ test('le vrai export bac tient dans les mêmes gabarits et garde les quatre pier
   }
   assert.ok(tri<=832,tri.toString());
 });
-test('les quantités réelles déterminent exactement les objets visibles sans déplacer le pivot ni les stations',()=>{
-  const route=worldCableRoute(newWorld(42)),rig=makeCableRig(route);
-  const oldYaw=rig.root.getObjectByName('Bac du Goulet')!.rotation.y;
+test('les quantités réelles déterminent exactement les objets Blender visibles sans déplacer le pivot ni les stations',async t=>{
+  const {makeCableBasket}=await import('../src/bac-cable-blender.ts'),{makeCableStations}=await import('../src/stations-blender.ts');
+  Object.assign(globalThis,{ProgressEvent:Event,self:globalThis,createImageBitmap:async()=>({width:1,height:1})});
+  t.after(()=>{Reflect.deleteProperty(globalThis,'ProgressEvent');Reflect.deleteProperty(globalThis,'self');Reflect.deleteProperty(globalThis,'createImageBitmap');});
+  const url=(name:string)=>'data:model/gltf-binary;base64,'+readFileSync(new URL('../src/assets/'+name+'.glb',import.meta.url)).toString('base64');
+  const bac=await makeCableBasket(url('bac-cable')),station=await makeCableStations(url('stations-cable'));
+  const route=worldCableRoute(newWorld(42)),rig=makeCableRig(route),group=rig.root.getObjectByName('Bac du Goulet')!,oldYaw=group.rotation.y;
+  let borrowedDisposed=0;for(const m of [...Object.values(bac.model),...Object.values(station.model)])m.geometry.addEventListener('dispose',()=>borrowedDisposed++);
   try{
+    rig.update(cablePose(route,{phase:'reception',load:4}));assert.equal(group.children.length,0);assert.equal(group.visible,false);
+    assert.ok(rig.setStations(station.model));rig.setBasket(bac.model);
     for(let i=0;i<=4;i++){
-      const c=i?{phase:'reception' as const,load:i}:{phase:'retour' as const,elapsed:.1,braked:false};
-      const p=cablePose(route,c);
-      rig.update(p,c.phase);
-      const group=rig.root.getObjectByName('Bac du Goulet')!;
-      assert.equal(group.rotation.y,oldYaw);
-      assert.deepEqual(group.position,new Vector3(p.x,p.y,p.z));
+      const c=i?{phase:'reception' as const,load:i}:{phase:'retour' as const,elapsed:.1,braked:false};const p=cablePose(route,c);
+      rig.update(p,c.phase);assert.equal(group.rotation.y,oldYaw);assert.deepEqual(group.position,new Vector3(p.x,p.y,p.z));
       assert.equal(group.children.filter(o=>o instanceof Mesh&&o.visible).length,1+i);
+      assert.ok(group.children.every(o=>o instanceof Mesh&&Object.values(bac.model).some(m=>m.geometry===o.geometry)));
     }
-    rig.update(cablePose(route,{phase:'aReparer'}),'aReparer');
-    assert.equal(rig.root.getObjectByName('Bac du Goulet')!.visible,false);
-  }finally{rig.dispose();}
+    rig.update(cablePose(route,{phase:'aReparer'}),'aReparer');assert.equal(group.visible,false);
+    const replacement=makeCableRig(route);replacement.setBasket(bac.model);replacement.setStations(station.model);replacement.dispose();assert.equal(borrowedDisposed,0);
+  }finally{rig.dispose();assert.equal(borrowedDisposed,0);bac.dispose();station.dispose();}
 });
 
-test('un rig reconstruit libère ses pierres de secours mais conserve les géométries partagées',()=>{
-  const r=worldCableRoute(newWorld(42)),shared=basketGeometry();
-  const rig=makeCableRig(r,shared);
-  const old=rig.root.getObjectByName('Bac du Goulet')!.children as Mesh[];
-  const disposed={shared:0,old:0,loaded:0};
-  shared.addEventListener('dispose',()=>disposed.shared++);
-  for(const s of old.slice(1))s.geometry.addEventListener('dispose',()=>disposed.old++);
-  const geo=new BoxGeometry(1,1,1),mat=new MeshStandardMaterial(),p=new Mesh(geo,mat);
-  geo.addEventListener('dispose',()=>disposed.loaded++);
-  const model={Basket:p,Stone1:p,Stone2:p,Stone3:p,Stone4:p};
-  rig.setBasket(model);
-  rig.update(cablePose(r,{phase:'reception',load:3}));
-  assert.deepEqual(old.map(x=>[x.geometry===geo,x.visible]),[[true,true],[true,true],[true,true],[true,true],[true,false]]);
-  rig.dispose();
-  assert.deepEqual(disposed,{shared:0,old:4,loaded:0});
-  const replacement=makeCableRig(r,shared);
-  replacement.setBasket(model);replacement.dispose();
-  assert.deepEqual(disposed,{shared:0,old:4,loaded:0});
-  geo.dispose();mat.dispose();shared.dispose();
+test('la reconstruction du rig libère seulement son bâti assemblé et tether historique, jamais les pièces Blender empruntées',async t=>{
+ const {makeCableBasket}=await import('../src/bac-cable-blender.ts'),{makeCableStations}=await import('../src/stations-blender.ts');
+ Object.assign(globalThis,{ProgressEvent:Event,self:globalThis,createImageBitmap:async()=>({width:1,height:1})});t.after(()=>{Reflect.deleteProperty(globalThis,'ProgressEvent');Reflect.deleteProperty(globalThis,'self');Reflect.deleteProperty(globalThis,'createImageBitmap');});
+ const url=(name:string)=>'data:model/gltf-binary;base64,'+readFileSync(new URL('../src/assets/'+name+'.glb',import.meta.url)).toString('base64');
+ const bac=await makeCableBasket(url('bac-cable')),station=await makeCableStations(url('stations-cable')),route=worldCableRoute(newWorld(42));
+ const borrowed=new Set([...Object.values(bac.model),...Object.values(station.model)].map(p=>p.geometry));let releases=0;for(const g of borrowed)g.addEventListener('dispose',()=>releases++);
+ for(let i=0;i<2;i++){const rig=makeCableRig(route);rig.setStations(station.model);rig.setBasket(bac.model);let owned=0,disposed=0;rig.root.traverse(o=>{if(o instanceof Mesh&&!borrowed.has(o.geometry)){owned++;o.geometry.addEventListener('dispose',()=>disposed++);}});assert.equal(owned,2);rig.dispose();assert.equal(disposed,owned);assert.equal(releases,0);}
+ bac.dispose();station.dispose();assert.equal(releases,borrowed.size);
 });

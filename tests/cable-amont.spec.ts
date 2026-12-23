@@ -42,7 +42,7 @@ async function open(c:BrowserContext,raw:string){
     }
     throw new Error('Station non atteinte : '+JSON.stringify(target));
   };
-  await tap('#continue');
+  await tap('#continue');await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});
   return {p,tap,read,walk};
 }
 const amounts=(s:ReturnType<typeof fixture>)=>{

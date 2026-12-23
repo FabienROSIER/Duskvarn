@@ -34,7 +34,7 @@ async function jouer(browser:Browser,s:State){
     expect(await l.evaluate((el,{x,y})=>el.contains(document.elementFromPoint(x,y)),{x,y}),sel+' au toucher').toBe(true);
     return {x,y};
   };
-  const tap=async(sel:string)=>{const a=await centre(sel);await p.touchscreen.tap(a.x,a.y);await p.clock.runFor(190);};
+  const tap=async(sel:string)=>{if(/^#cable-(rig|one|all|collect|brake|resume|heavy)$/.test(sel)){await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});}const a=await centre(sel);await p.touchscreen.tap(a.x,a.y);await p.clock.runFor(190);};
   const move=async(x:number,z:number,ms:number)=>{
     const j=await centre('#joystick');
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[j]});
@@ -43,7 +43,7 @@ async function jouer(browser:Browser,s:State){
     await p.clock.runFor(190);
   };
   const read=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
-  await tap('#continue');
+  await tap('#continue');if(!atSea(s)){await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});}
   return {c,p,errors,centre,tap,move,read};
 }
 
