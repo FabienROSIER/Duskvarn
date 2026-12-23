@@ -1540,6 +1540,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const heroDisplay=createHeroDisplay(entity.model,[entity.limbs,entity.upper]);
   let hero:Awaited<ReturnType<typeof makeBlenderHero>>|undefined;
   canvas.dataset.hero='secours';
+  let clochesRender:{seed:number;wind:'east'|'west';relief:T.Mesh;visual:ReturnType<typeof makeClochesVisual>;dock:T.Mesh;fours?:ReturnType<typeof makeFoursScene>}|undefined;
   function retryModels(){
     void ferrures.retry();
     void clochesRender?.fours?.retry();
@@ -2232,7 +2233,6 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     titleFrame=next;
     return true;
   }
-  let clochesRender:{seed:number;wind:'east'|'west';relief:T.Mesh;visual:ReturnType<typeof makeClochesVisual>;dock:T.Mesh;fours?:ReturnType<typeof makeFoursScene>}|undefined;
   function cleanCloches(){
     if(!clochesRender)return;
     for(const obj of [clochesRender.relief,clochesRender.dock]){

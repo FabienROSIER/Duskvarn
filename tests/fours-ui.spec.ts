@@ -6,6 +6,7 @@ import {TOUCH_DEAD_ZONE} from '../src/touch-stick.ts';
 import {waitInPlace} from './stationary-clock.ts';
 import {holdNativeTouch} from './native-touch-hold.ts';
 const key='duskvarn-v1-1';
+test.use({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
 for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Les Fours ${width}×${height}`,()=>{
   test.use({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   test('récupérer, chauffer, former les sabots puis choisir ou garder la paire',async({page,context},info)=>{
@@ -123,7 +124,7 @@ test('ancien carnet au four : transport suspendu, garde avant chauffe, retry dis
   const before=await pair(),cold=readClochesSession(before[0]!)!;expect(cold.ferrage?.work).toBe('cold');expect(cold.world.bag.bois).toBe(1);
   await page.keyboard.press('e');await page.clock.runFor(300);expect(await pair()).toEqual(before);
   const retry=page.waitForRequest(r=>/fours-cloches-.*\.glb\?retry=/.test(r.url()));
-  await page.locator('#retry-construction').tap();await retry;await expect(scene).toHaveAttribute('data-fours-modele','blender',{timeout:14000});
+  await page.locator('#retry-construction').tap();await retry;await expect.poll(async()=>{await page.clock.runFor(60);return scene.getAttribute('data-fours-modele');},{timeout:14000}).toBe('blender');
   await page.clock.runFor(180);release();await expect(page.locator('#resume')).toBeEnabled();expect(await pair()).toEqual(before);
   await page.locator('#resume').tap();await page.clock.runFor(180);await expect(page.locator('#gather')).toHaveAccessibleName('Chauffer');await page.locator('#gather').tap();
   const after=readClochesSession((await pair())[0]!)!;expect(after.ferrage?.work).toBe('prepared');expect(after.world.bag.bois).toBe(0);
