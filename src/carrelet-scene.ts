@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {makeCarreletBlender,makeContrepoidsBlender} from './carrelet-blender.ts';
 import {BLOC_PORTE,sillageCarrelet} from './carrelet-sillage.ts';
+import {createCarreletSlot} from './carrelet-slot.ts';
+import {constructionRetryUrl} from './construction-blender.ts';
 
 type Point=Readonly<{x:number;z:number}>;
 type Block='ground'|'held'|'descending'|'received'|'mounted';
@@ -14,26 +16,19 @@ export type CarreletVisualState=Readonly<{
 const atlas=new URL('./assets/carrelet-goulet.glb',import.meta.url).href;
 const weightAtlas=new URL('./assets/contrepoids-goulet.glb',import.meta.url).href;
 
-export function createCarreletScene(){
+export function createCarreletScene(onStatus:()=>void=()=>{}){
   const root=new T.Group(),rack=new T.Group(),weight=new T.Group(),pool=new T.Group();
   root.add(rack,weight,pool);root.visible=false;
-  let arm:Awaited<ReturnType<typeof makeCarreletBlender>>|undefined;
-  let block:Awaited<ReturnType<typeof makeContrepoidsBlender>>|undefined;
   let started=false,dead=false,amount=0,haloAge=0;
   let visibleNet:CarreletVisualState['net']['phase']='unavailable',sceneKey='';
-  // Geometry-only fallback. The authored asset takes over atomically.
-  const rockGeo=new T.DodecahedronGeometry(.35,0),rockMat=new T.MeshStandardMaterial({color:0x52766b,roughness:.93});
-  const rock=new T.Mesh(rockGeo,rockMat);rock.position.y=.23;rock.scale.set(1,.79,.8);weight.add(rock);
+  const armSlot=createCarreletSlot(rack,n=>makeCarreletBlender(constructionRetryUrl(atlas,n),constructionRetryUrl(weightAtlas,n)),()=>onStatus());
+  const blockSlot=createCarreletSlot(weight,n=>makeContrepoidsBlender(constructionRetryUrl(weightAtlas,n)),()=>onStatus());
   // Un repère dans le décor : les objets opaques l’occultent normalement.
   const haloGeo=new T.RingGeometry(.39,.48,32),haloMat=new T.MeshBasicMaterial({
     color:0xffd998,transparent:true,opacity:.58,depthTest:true,depthWrite:false,side:T.DoubleSide});
   const halo=new T.Mesh(haloGeo,haloMat);
   halo.name='repere-contrepoids';halo.rotation.x=-Math.PI/2;halo.position.y=.17;
   halo.visible=false;weight.add(halo);
-  const woodGeo=new T.BoxGeometry(1,1,1),woodMat=new T.MeshStandardMaterial({color:0x786146,roughness:.96});
-  const wood=new T.Mesh(woodGeo,woodMat);wood.position.set(0,.69,1.51);wood.scale.set(.67,1.38,.29);
-  const boom=new T.Mesh(woodGeo,woodMat);boom.position.set(0,1.39,2.38);boom.scale.set(.14,.14,3.8);
-  rack.add(wood,boom);
   // Three fine crests distinguish the shoal of fish from the large navigation buoys.
   const foam=new T.BufferGeometry();
   foam.setAttribute('position',new T.Float32BufferAttribute([-.17,0,-.26, 0,0,.25, .17,0,-.26, 0,0,.09],3));
@@ -43,19 +38,9 @@ export function createCarreletScene(){
     const trail=new T.Mesh(foam,foamMat);trail.position.set(x,0,z);trail.scale.setScalar(k);pool.add(trail);
   }
   pool.visible=false;
-  async function begin(){
-    started=true;
-    const checks=await Promise.allSettled([makeCarreletBlender(atlas,weightAtlas),makeContrepoidsBlender(weightAtlas)]);
-    if(checks[0].status==='fulfilled'){
-      if(dead)checks[0].value.dispose();
-      else{arm=checks[0].value;rack.add(arm.scene);wood.visible=boom.visible=false;}
-    }
-    if(checks[1].status==='fulfilled'){
-      if(dead)checks[1].value.dispose();
-      else{block=checks[1].value;weight.add(block.scene);rock.visible=false;}
-    }
-  }
-  return {root,
+  function begin(){started=true;void armSlot.request();void blockSlot.request();}
+  function statuses(){return {rack:armSlot.status(),weight:blockSlot.status()};}
+  return {root,statuses,retry(){if(started){void armSlot.request(true);void blockSlot.request(true);}},
     sync(data:CarreletVisualState|null,ground:(p:Point)=>number,player:Point&{a:number},dt:number,reduced:boolean,netAge:number){
       root.visible=!!data;
       if(!data)return {model:'masqué',phase:'aucune',filet:'aucun',banc:'aucun'};
@@ -68,8 +53,7 @@ export function createCarreletScene(){
       else if(visibleNet==='unavailable'&&data.net.phase==='raised')amount=0;
       else amount+=Math.max(-dt*3.2,Math.min(dt*3.2,target-amount));
       visibleNet=data.net.phase;
-      arm?.pose(amount,data.phase==='mounted');
-      boom.rotation.x=-.23+.58*amount;
+      armSlot.asset()?.pose(amount,data.phase==='mounted');
       weight.visible=!!data.blockAt&&data.phase!=='mounted';
       halo.visible=weight.visible&&(data.phase==='ground'||data.phase==='received');
       haloAge=(haloAge+Math.max(0,dt))%2.1;
@@ -96,11 +80,12 @@ export function createCarreletScene(){
         pool.scale.setScalar(show.onNet?1.18:1);
         foamMat.opacity=show.onNet?.96:.61;
       }
-      return {model:arm&&block?'blender':'secours',phase:data.phase,filet:data.net.phase,banc:data.net.school??'aucun'};
+      const status=statuses();
+      return {model:status.rack==='blender'&&status.weight==='blender'?'blender':status.rack==='indisponible'||status.weight==='indisponible'?'indisponible':'chargement',phase:data.phase,filet:data.net.phase,banc:data.net.school??'aucun'};
     },
     dispose(){
       if(dead)return;dead=true;
-      arm?.dispose();block?.dispose();rockGeo.dispose();rockMat.dispose();haloGeo.dispose();haloMat.dispose();woodGeo.dispose();woodMat.dispose();foam.dispose();foamMat.dispose();root.clear();
+      armSlot.dispose();blockSlot.dispose();haloGeo.dispose();haloMat.dispose();foam.dispose();foamMat.dispose();root.clear();
     }
   };
 }

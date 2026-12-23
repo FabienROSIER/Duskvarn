@@ -2,6 +2,7 @@
 
 ## .116 foyer et abri — laboratoire
 
+- [x] Stage 2 carrelet et contrepoids (source QA 4/4), aucune géométrie finale de secours ; qualification cumulative à faire.
 - [x] Cumul de foyer/toit/voile réellement qualifiés isolément (25/25) sur .115.
 - [ ] Chromium cumul exact : les 25 source et voisins garde Canot, héros/hache, Mur I, thermique/choix, ressources/optique.
 - [ ] Autres familles de secours : lots distincts non qualifiés.

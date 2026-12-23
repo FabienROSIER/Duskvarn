@@ -15,7 +15,7 @@ test('le contrepoids déjà posé se reprend sans retirer Rembarquer à la cale'
     p.on('pageerror',e=>errors.push(e.message));
     await p.clock.install({time:now});await p.clock.pauseAt(new Date(now.getTime()+1000));
     await p.goto('/');
-    await p.locator('#continue').tap();await p.clock.runFor(180);
+    await p.locator('#continue').tap();await p.clock.runFor(180);await expect(p.locator('#scene')).toHaveAttribute('data-contrepoids-modele','blender');
     return p;
   }
   try{

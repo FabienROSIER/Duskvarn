@@ -2,6 +2,7 @@
 
 ## Point laboratoire .116 — foyer et abri/voile (non publié)
 
+- **Stage 2 :** carrelet et bloc vrais GLB, halo natif et portage ancien protégé ; QA source 4/4, recette cumulative à faire.
 - **Fait :** cumul des sources foyer, abri et voile déjà qualifiées ensemble (25/25) sur .115, placeholders supprimés, vrai Rivage provisoire validé.
 - **À améliorer :** qualification exacte du cumul et des voisins chaleur/couverture, anciens carnets, garde hache/canot et dégradations simultanées ; autres familles distinctes.
 - **Reste :** .115 publique vérifiée, base exacte, revue/recette exhaustive avant promotion et preuve Pages.
