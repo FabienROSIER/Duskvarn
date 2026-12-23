@@ -1,0 +1,78 @@
+[
+  {
+    "file": "001.png",
+    "sha256": "1fb8ccef788f7f76974cca57864eadabfc6d57b28857ecbd3fb3655af23a0ee5",
+    "archive": {
+      "file": "001.jpg",
+      "sha256": "8fd08282863fbff56fce525b4445bfd2d55a4b905f5c367142eb1ca1623797c1"
+    }
+  },
+  {
+    "file": "002.png",
+    "sha256": "ceec4d2ea4cdf00e5138976f2f01262442276263301b76b97699527ab6adf270"
+  },
+  {
+    "file": "003.png",
+    "sha256": "9eeef81ea1ca673d5ebe46d05a2116053ffbd48af36e89836807d6ff311b3aaa",
+    "archive": {
+      "file": "003.jpg",
+      "sha256": "b158ffaa897d3b5975c07618118ab0d2dc1e7f11accedb2ce1e2876179af4a81"
+    }
+  },
+  {
+    "file": "004.png",
+    "sha256": "6f335205661c286aebf6ad5596a4741bdf8f21e07e6bd2777e44cc88aa845af3"
+  },
+  {
+    "file": "005.png",
+    "sha256": "3371b68caecb3a8b078ddfbc7717fc4d8245c9a4368a7a3500be1c25dfe89a00",
+    "archive": {
+      "file": "005.jpg",
+      "sha256": "14cf73ed843a20597d7a382a4ad815dca6ddb49bc86354f73ddaea2a2384fc00"
+    }
+  },
+  {
+    "file": "006.png",
+    "sha256": "a8fc460f645883693c9f56b06a3806661ec7387aacf393e7468f2db38b1a170c"
+  },
+  {
+    "file": "007.png",
+    "sha256": "28f3022e553479cbf7380399f27cb869c6fc640cf6281204aa2bac92d6a9d4a1"
+  },
+  {
+    "file": "008.png",
+    "sha256": "47750543a746ad4bba500294889b7d520295951bc4da5b1a041740ed8f5ed8e9"
+  },
+  {
+    "file": "009.png",
+    "sha256": "826621b80a8dd91d8dad49fd4f13bee6dc312df16caaca92d3a7fb0f8a480029"
+  },
+  {
+    "file": "010.png",
+    "sha256": "e785d8de1778c83f905d162aaf9778ea0f91e6f1f61f9701db6150654271ac20",
+    "archive": {
+      "file": "010.jpg",
+      "sha256": "56be65aff55bb2d066f8c896365bde86a34effb74a83ff469166b239fef755f0"
+    }
+  },
+  {
+    "file": "011.png",
+    "sha256": "26b02e767a4a8177688ad28cd21c4ec533e61b3d7bc9c35b5513b4a9d15853c7",
+    "archive": {
+      "file": "011.jpg",
+      "sha256": "03a3652aa24e711a8907e4966de4957518d43ddf19d5313584294f0867e2d89c"
+    }
+  },
+  {
+    "file": "012.png",
+    "sha256": "d695b0da48093fbe944a88c26a318f10f3eff9c686593b83dc17df0873c3da85",
+    "archive": {
+      "file": "012.jpg",
+      "sha256": "722d56ea17e9196f19df02d411b71426ae2ae94f7097ed24337b1bc2361cc585"
+    }
+  },
+  {
+    "file": "013.png",
+    "sha256": "d695b0da48093fbe944a88c26a318f10f3eff9c686593b83dc17df0873c3da85"
+  }
+]
