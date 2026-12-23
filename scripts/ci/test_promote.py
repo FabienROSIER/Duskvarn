@@ -166,12 +166,18 @@ class Transfer(unittest.TestCase):
             (build/'dist/index.html').write_bytes(b'game')
             report={'suites':[{'title':'a.spec.ts','specs':[{'id':'id','title':'cas','file':'a.spec.ts','line':3,'column':2,'tests':[{'projectId':'','projectName':'','expectedStatus':'passed','results':[],'status':'skipped'}]}]}],
                     'errors':[],'stats':{'expected':0,'skipped':1,'flaky':0,'unexpected':0}}
+            spec=report['suites'][0]['specs'][0]
+            for i,name in enumerate(['action-ready-android.spec.ts','b.spec.ts','c.spec.ts']):
+                if i==0: spec['file']=name
+                else:
+                    another=copy.deepcopy(spec);another.update(id=f'id-{i}',file=name);report['suites'][0]['specs'].append(another)
+            report['stats']['skipped']=3
             p.pilot.write(build/'inventory.json',report);p.pilot.seal(build,candidate)
             f=io.BytesIO()
             with tarfile.open(fileobj=f,mode='w:gz') as t:
                 for name in ('dist','seal.json','inventory.json'):t.add(build/name,arcname=name)
             raw=f.getvalue();bundle=root/'bundle';bundle.mkdir();(bundle/'pilot-build.tgz').write_bytes(raw)
-            proof={'target':src,'candidate':candidate,'bundle_sha':p.digest(raw),'seal_sha':p.pilot.sha(build/'seal.json'),'count':1}
+            proof={'target':src,'candidate':candidate,'bundle_sha':p.digest(raw),'seal_sha':p.pilot.sha(build/'seal.json'),'count':3}
             p.pilot.write(bundle/'proof.json',proof)
             with patch('promote.target_source',return_value=src):
                 out=root/'ok';out.mkdir()

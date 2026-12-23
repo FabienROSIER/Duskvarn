@@ -1,0 +1,61 @@
+import {test,expect,type Page} from '@playwright/test';
+import {act,boatPose,choosePassage,dist,footInteraction,place,restore,serialize,step,voyageStatus} from '../src/world.ts';
+import {hacheEtMateriaux,jusqua,marcher,sousRoche} from './premiere-nuit-fixture.ts';
+
+const saveKey='duskvarn-v1-1',compactor='#voyage-expand',comparator='#voyage-bar',pack='.pack-strip';
+function arriverAuGoulet(){
+  const s=hacheEtMateriaux();
+  sousRoche(s);expect(place(s,'feu',s.shelter,0).ok).toBe(true);jusqua(s,900.2);
+  for(const p of [
+    {x:s.shelter.x,z:s.shelter.z+4.4},{x:s.shelter.x+4,z:s.shelter.z+4.4},
+    {x:s.shelter.x+4,z:s.shelter.z-6}
+  ])marcher(s,p,.66);
+  marcher(s,s.ruins,2.35);
+  const agir=()=>expect(act(s)).toMatchObject({ok:true});
+  expect(footInteraction(s).kind).toBe('stele');agir();
+  marcher(s,{x:22,z:-9},1);marcher(s,s.chart.docks.home.land,1.3);
+  expect(choosePassage(s,'large').ok).toBe(true);agir();
+  for(let i=0;i<4500;i++){
+    const v=voyageStatus(s),b=boatPose(s);
+    if(v.action==='dock'){agir();break;}
+    const rel=Math.atan2(v.target.x-b.x,v.target.z-b.z)-b.heading;
+    const turn=Math.atan2(Math.sin(rel),Math.cos(rel)),gap=dist(b,v.target);
+    step(s,1/60,{x:0,z:0},false,{steer:Math.max(-1,Math.min(1,turn*2.9)),
+      throttle:Math.abs(turn)>.58||v.action==='slow'||v.targetKind==='mouillage'&&gap<1.6?0:gap<6?.42:1});
+  }
+  expect(s.nav).toMatchObject({mode:'moored',dock:'shoal'});
+  expect(footInteraction(s).label).toBe('Rembarquer');
+  return s;
+}
+
+async function held(p:Page,re:RegExp){let release:()=>void=()=>{};let requested=0;const gate=new Promise<void>(r=>release=r);await p.route(re,async r=>{requested++;await gate;await r.continue();});return {release,requests:()=>requested};}
+const time=new Date('2026-12-21T08:00:00Z');
+async function install(p:Page,raw:string){await p.clock.install({time});await p.clock.pauseAt(new Date(time.getTime()+1000));await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key:saveKey,raw});}
+const rawSave=(p:Page)=>p.evaluate(key=>localStorage.getItem(key),saveKey);
+test('TRACE QA220 stale tactile center while axe loading',async({browser})=>{
+ const c=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});const p=await c.newPage();
+ const hold=await held(p,/\/assets\/hache-[^?]+\.glb(?:\?.*)?$/);const raw=serialize(arriverAuGoulet());let released=false;
+ try{
+  await install(p,raw);await p.goto('/');
+  await expect.poll(hold.requests).toBe(1);await expect(p.locator('#scene')).toHaveAttribute('data-hero','blender');
+  await expect(p.locator('#scene')).toHaveAttribute('data-axe-model','chargement');
+  const b=p.locator('#continue');await expect(b).toBeDisabled();await expect(p.locator('#hero-entry-status')).toContainText('Hache : chargement');
+  const old=await b.boundingBox();expect(old).toBeTruthy();const point={x:old!.x+old!.width/2,y:old!.y+old!.height/2};expect(await rawSave(p)).toBe(raw);
+  hold.release();released=true;await expect(b).toBeEnabled();await expect(p.locator('#hero-entry-status')).toBeHidden();
+  const oldHit=await b.evaluate((el,p)=>el.contains(document.elementFromPoint(p.x,p.y)),point);
+  const now=await b.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,width:r.width,height:r.height,hit:el.contains(document.elementFromPoint(x,y))};});
+  console.log('PASSE causal',JSON.stringify({old:point,now,oldHit}));expect(oldHit).toBe(false);expect(now.hit).toBe(true);expect(now.width*now.height).toBeGreaterThan(0);expect(await rawSave(p)).toBe(raw);
+  await p.touchscreen.tap(now.x,now.y);await p.clock.runFor(230);await expect(p.locator('#intro')).toBeHidden();
+ }finally{if(!released)hold.release();await c.close();}
+});
+test('TRACE QA220 premature Enter while hero loading',async({browser})=>{
+ const c=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:'reduce'});const p=await c.newPage();
+ const hold=await held(p,/\/assets\/naufrage-[^?]+\.glb(?:\?.*)?$/);const raw=(await import('node:fs/promises')).readFile(new URL('./fixtures/appuis-palissade/42-plage.json',import.meta.url),'utf8');let released=false;
+ try{
+  const initial=await raw;await install(p,initial);await p.goto('/');await expect.poll(hold.requests).toBe(1);await expect(p.locator('#scene')).toHaveAttribute('data-hero','chargement');
+  const b=p.locator('#continue');await expect(b).toBeDisabled();await b.focus();await p.keyboard.press('Enter');await p.clock.runFor(190);await expect(p.locator('#intro')).toBeVisible();expect(await rawSave(p)).toBe(initial);
+  hold.release();released=true;await expect(b).toBeEnabled();await expect(p.locator('#intro')).toBeVisible();await p.keyboard.press('b');await p.clock.runFor(190);await expect(p.locator('#build-panel')).toBeHidden();
+  console.log('PALISSADE causal: Enter avant vrai GLB ignoré, carnet intact et intro visible; action B ignorée.');
+  await b.focus();await expect(b).toBeFocused();await p.keyboard.press('Enter');await p.clock.runFor(190);await expect(p.locator('#intro')).toBeHidden();await expect(p.locator('#scene')).toHaveAttribute('data-rivage','blender');
+ }finally{if(!released)hold.release();await c.close();}
+});

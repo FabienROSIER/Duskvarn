@@ -224,8 +224,11 @@ def promote(out,github_output):
         for i in range(1,4):
             raw=get(f'duskvarn-result-1-{i}')
             proof=strict_json(zip_member(raw,'proof.json'))
-            require(proof=={'shard':i,'archive_sha256':bundle,'source':source,'seal_sha256':pilot.sha(r/'seal.json')},'shard proof mismatch')
-            results.append(strict_json(zip_member(raw,'results.json')))
+            expected_proof=pilot.shard_proof(r,stamp,i,bundle,zip_member(raw,'listing.json'))
+            require(pilot.planner.canonical(proof)==pilot.planner.canonical(expected_proof),'shard proof mismatch')
+            result=strict_json(zip_member(raw,'results.json'))
+            pilot.check_lane_results(inv,pilot.partition(inv),i,result)
+            results.append(result)
         merged=strict_json(zip_member(get('duskvarn-preuves-1'),'results.json'));pilot.check_results(inv,results,merged)
         require(current()==src['commit'],'main moved during verification')
         require(not {'build.txt','SHA256SUMS'}&set(stamp['dist']),'reserved metadata present')

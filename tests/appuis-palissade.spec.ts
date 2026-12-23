@@ -20,15 +20,17 @@ for(const {seed,touch,point} of cases)test('la palissade pivote ou refuse sans p
         const {x,y,width,height}=(await l.boundingBox())!,mid={x:x+width/2,y:y+height/2};
         expect(await l.evaluate((el,p)=>{const pick=document.elementFromPoint(p.x,p.y);return !!pick&&el.contains(pick);},mid)).toBe(true);
         await p.touchscreen.tap(mid.x,mid.y);
-      }else{await l.focus();await p.keyboard.press('Enter');}
+      }else{await l.focus();await expect(l).toBeFocused();await p.keyboard.press('Enter');}
       await step(190);
     };
+    // La reprise est protégée par le chargement du Naufragé, pas par un délai fixe.
+    const resume=async()=>{const button=p.locator('#continue');await expect(button).toBeVisible();await expect(button).toBeEnabled();await act(button);await expect(p.locator('#intro')).toBeHidden();};
     const read=async()=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
     const press=async(key:string)=>{await p.keyboard.press(key);await step(190);};
     const panel=p.locator('#build-panel'),status=p.locator('#build-placement-status'),canvas=p.locator('#scene');
     const rotate=async()=>{if(touch)await act(p.locator('#rotate'));else await press('r');};
     const place=async()=>{if(touch)await act(p.locator('#place'));else await press('e');};
-    await p.goto('/');await act(p.locator('#continue'));
+    await p.goto('/');await resume();
     await expect(canvas).toHaveAttribute('data-rivage','blender');
     const begin=await read();expect(begin.region).toBe('shoal');expect(begin.player.hp).toBe(100);expect(begin.buildings).toHaveLength(1);
     expect(begin.bag).toEqual({bois:9,pierre:3,fibre:5,baies:0});
@@ -53,7 +55,7 @@ for(const {seed,touch,point} of cases)test('la palissade pivote ou refuse sans p
     if(touch)await act(p.locator('#cancel-build'));else await press('Escape');
     await expect(panel).toBeHidden();
     await p.screenshot({path:info.outputPath('02-mur-appuye-apres-rotation.png')});
-    await p.reload();await act(p.locator('#continue'));const again=await read();
+    await p.reload();await resume();const again=await read();
     expect(again.bag).toEqual(placed.bag);expect(again.buildings).toEqual(placed.buildings);
     expect(again.player.hp).toBe(100);expect(again.died).toBe(0);
     expect(errors).toEqual([]);

@@ -28,11 +28,13 @@ function arriverAuGoulet(){
   return s;
 }
 async function destinationTactile(p:Page,selector:string){
-  const l=p.locator(selector),b=await l.boundingBox();
-  expect(b,selector).toBeTruthy();
-  const x=b!.x+b!.width/2,y=b!.y+b!.height/2;
-  expect(await l.evaluate((el,p)=>el.contains(document.elementFromPoint(p.x,p.y)),{x,y}),selector+' touche le bon bouton').toBe(true);
-  await p.touchscreen.tap(x,y);
+  const l=p.locator(selector);
+  await expect(l).toBeVisible();await expect(l).toBeEnabled();
+  // Le statut du modèle peut déplacer Reprendre avant son activation : une seule mesure réelle.
+  const b=await l.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,width:r.width,height:r.height,hit:el.contains(document.elementFromPoint(x,y))};});
+  expect(b.width>0&&b.height>0,selector).toBe(true);
+  expect(b.hit,selector+' touche le bon bouton').toBe(true);
+  await p.touchscreen.tap(b.x,b.y);
 }
 
 for(const mobile of [false,true]){
@@ -50,8 +52,8 @@ for(const mobile of [false,true]){
       const run=(ms:number)=>p.clock.runFor(ms);
       await p.goto('/');
       if(mobile)await destinationTactile(p,'#continue');
-      else {await expect(p.locator('#continue')).toBeEnabled();await p.locator('#continue').focus();await p.keyboard.press('Enter');}
-      await run(230);
+      else {await expect(p.locator('#continue')).toBeEnabled();await p.locator('#continue').focus();await expect(p.locator('#continue')).toBeFocused();await p.keyboard.press('Enter');}
+      await run(230);await expect(p.locator('#intro')).toBeHidden();
       await p.evaluate(()=>document.fonts.ready.then(()=>true));
 
       const recouvre=async (a:string,b:string)=>{
