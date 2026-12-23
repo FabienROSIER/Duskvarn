@@ -1,3 +1,4 @@
+import {makeWinchRivage} from './treuil-rivage-baked.ts';
 import {makeStele} from './stele-baked.ts';
 import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
@@ -588,28 +589,7 @@ function landmarkModels(){
   ledge.shape(peb,0x737d76,-.49,2.36,-.66,2.38,.565,1.72,-.09,.21,.03,.17)
        .shape(sharp,0xb7b095,-.81,2.65,-.65,2.12,.36,1.37,.13,.3,-.06,.15);
 
-  const timber=new Clay();
-  for(const x of [-1.18,1.18]) {
-    timber.beam(v3(x,-.25,.48),v3(x,2.89,.48),.17,0x79543d,cube);
-    timber.beam(v3(x,-.12,-.71),v3(x,2.84,.48),.12,0xa27855,cube);
-    timber.beam(v3(x,-.18,1.55),v3(x,2.80,.48),.12,0x935e42,cube);
-    timber.shape(sharp,0xb19a71,x,2.86,.48,.293,.156,.23,.27,.12,-.12);
-  }
-  timber.beam(v3(-1.26,2.79,.48),v3(1.26,2.79,.48),.14,0x9f7756);
-  timber.beam(v3(0,2.68,.54),v3(0,1.64,.64),.034,0xc8aa72,cube);
-  timber.shape(post,0xbc9b68,0,1.63,.65,.38,.35,.37,0,.1,PI/2);
-  timber.shape(post,0x876349,0,1.64,.65,.49,.115,.49,0,.1,PI/2);
-  timber.beam(v3(.65,1.60,.65),v3(.65,1.26,.41),.047,0xad8a65,cube);
-  const sail=new Clay();
-  sail.beam(v3(-1.16,0,0),v3(1.17,0,0),.044,0x6f5845);
-  const a=v3(-1.1,-.04,.04),b=v3(1.1,-.04,.04),c=v3(-.75,-1.30,.25),d=v3(.81,-1.43,.22),mid=v3(.09,-.62,.45);
-  sail.tri(a,c,mid,0xd7b978).tri(a,mid,b,0xe7d2a4).tri(b,mid,d,0xcb9e66).tri(c,d,mid,0xc58859)
-      .tri(a,mid,c,0xc2a376).tri(a,b,mid,0xcdb484).tri(b,d,mid,0xbb9664).tri(c,mid,d,0xa66c4e);
-  const cargo=new Clay().shape(cube,0xae804e,0,.26,0,.76,.53,.78,.024,.10,.01)
-    .shape(cube,0xcdab70,0,.57,0,.81,.12,.82,.08,.10,.027)
-    .shape(cube,0xe2c585,-.24,.343,.005,.105,.65,.84,.04,.10,.022)
-    .shape(cube,0xe2c585,.24,.338,.005,.105,.65,.84,.04,.10,.022);
-  return {ledge:ledge.geometry(),stele:makeStele(),winch:timber.geometry(),sail:sail.geometry(),cargo:cargo.geometry()};
+  return {ledge:ledge.geometry(),stele:makeStele(),...makeWinchRivage()};
 }
 
 function sceneryParts(){
@@ -1354,17 +1334,18 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       .finally(()=>{recoveredLoading=false;});
   }
   let winchModel:Awaited<ReturnType<typeof makeWinch>>|undefined;
-  let winchAttempted=false,winchLoading=false;
-  canvas.dataset.treuilRivage='secours';
+  let winchAttempted=false,winchLoading=false,winchAttempts=0;
+  canvas.dataset.treuilRivage='rivage';canvas.dataset.treuilTransport='attente';
   function preloadWinch(retry=false){
     if(dead||winchModel||winchLoading||(winchAttempted&&!retry))return;
-    winchAttempted=winchLoading=true;
+    winchAttempted=winchLoading=true;canvas.dataset.treuilTransport='chargement';
+    const attempt=++winchAttempts;
     void import('./treuil-rivage-blender.ts').then(async({makeWinch})=>{
-      const asset=await makeWinch(new URL('./assets/treuil-rivage.glb',import.meta.url).href);
+      const asset=await constructionDeadline(()=>makeWinch(constructionRetryUrl(new URL('./assets/treuil-rivage.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
-      winchModel=asset;
+      winchModel=asset;canvas.dataset.treuilTransport='blender';
       for(const part of Object.values(asset.parts))shared.add(part.geometry);
-    }).catch(()=>{/* Le treuil, la toile et la caisse Rivage restent affichés. */})
+    }).catch(()=>{if(!dead)canvas.dataset.treuilTransport='indisponible';})
       .finally(()=>{winchLoading=false;});
   }
   let wallModel:Awaited<ReturnType<typeof makeWall>>|undefined;
@@ -1482,7 +1463,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const parts=sceneryParts();
   let loadedParts:typeof parts|undefined,refreshSites=false;
   // La stèle contient déjà les octets exacts du GLB; aucun échange de géométrie à son arrivée.
-  const {stele:steleAlreadyBlender,...dockForLoad}=dock;
+  const {stele:steleAlreadyBlender,winch:winchAlreadyBlender,sail:sailAlreadyBlender,cargo:cargoAlreadyBlender,...dockForLoad}=dock;
   const models={...parts,...foliage,...ground,...dockForLoad,...shoalModels,
     frame:covers[0],canvas:covers[1],wall:fencing,hearth:base,flame,
     hull:skiff.rooflessHull.geometry,port:skiff.oars[0].geometry,starboard:skiff.oars[1].geometry};
@@ -1681,7 +1662,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       landmarks.sail.geometry=parts.Sail.geometry;landmarks.sail.material=parts.Sail.material;
       landmarks.cargo.geometry=parts.Cargo.geometry;landmarks.cargo.material=parts.Cargo.material;
     }
-    const treuil=parts?'blender':'secours';
+    const treuil=parts?'blender':'rivage';
     if(canvas.dataset.treuilRivage!==treuil)canvas.dataset.treuilRivage=treuil;
     landmarks.cloth.visible=s.choice!=='toit';
     const taut=s.choice==='treuil'&&s.cargo==='enRoute';

@@ -134,13 +134,13 @@ test('PC : la stèle se lit à l’aube sans prendre la caisse non ouverte au qu
   await page.screenshot({path:info.outputPath('aube-stele-prioritaire.png')});
 });
 
-test('la caisse reste guidée en secours avant la relève par la vraie voile Blender',async({page},info)=>{
+test('la caisse reste guidée avec le vrai Blender Rivage provisoire avant la relève par la voile dédiée',async({page},info)=>{
   test.setTimeout(80000);
   const model='**/treuil-rivage-*.glb';
   let requests=0;await page.route(model,r=>{requests++;return r.abort();});
   await prepare(page,'quai');await page.locator('#continue').click();
   const view=page.locator('canvas');await expect.poll(()=>requests).toBe(1);
-  await expect(view).toHaveAttribute('data-treuil-rivage','secours');
+  await expect(view).toHaveAttribute('data-treuil-rivage','rivage');
   await page.locator('#camera-right').click();await page.locator('#camera-right').click();
   await expect(page.locator('#gather')).toHaveAttribute('aria-label','Ouvrir la caisse du quai');
   await expect(page.locator('.world-marker')).toHaveText('Caisse');
