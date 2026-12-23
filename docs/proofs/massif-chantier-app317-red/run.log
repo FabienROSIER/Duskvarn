@@ -1,0 +1,58 @@
+[WebServer] (node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] The `runner` config loader is deprecated and will be removed in Vite 9. Use `bundle` or `native` instead.
+
+Running 1 test using 1 worker
+
+(node:41) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 experiments/expedition-massif-chantier/chantier.spec.ts:72:1 › 317 landscape — missing authentic GLB times out, retry distinct, no source changes, freely leave without repair (2.1m)
+
+
+  1) experiments/expedition-massif-chantier/chantier.spec.ts:72:1 › 317 landscape — missing authentic GLB times out, retry distinct, no source changes, freely leave without repair 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 9
+    + Received  + 9
+
+      Object {
+    -   "backup": "{\"version\":11,\"requires\":[\"dent-nav.v1\"],\"prior\":\"{\\\"version\\\":5,\\\"generator\\\":1,\\\"seed\\\":317,\\\"t\\\":1058.5699999995375,\\\"player\\\":{\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"a\\\":2.031088351518303,\\\"hp\\\":100,\\\"stamina\\\":100,\\\"temp\\\":43.87081667338665},\\\"bag\\\":{\\\"bois\\\":0,\\\"pierre\\\":0,\\\"fibre\\\":0,\\\"baies\\\":0},\\\"buildings\\\":[{\\\"id\\\":\\\"pose-1\\\",\\\"kind\\\":\\\"feu\\\",\\\"x\\\":-10.113828623946755,\\\"z\\\":13.280971497017891,\\\"a\\\":0}],\\\"enemy\\\":null,\\\"choice\\\":null,\\\"cargo\\\":\\\"absent\\\",\\\"launchAt\\\":0,\\\"axe\\\":false,\\\"visits\\\":{\\\"ruins\\\":false},\\\"dawn\\\":true,\\\"died\\\":0,\\\"meal\\\":0,\\\"enemySeen\\\":true,\\\"serial\\\":1,\\\"seen\\\":[\\\"refuge\\\",\\\"camp\\\",\\\"treuil\\\"],\\\"delta\\\":{\\\"start-0\\\":1,\\\"start-3\\\":1},\\\"voyage\\\":{\\\"shoalGenerator\\\":1,\\\"region\\\":\\\"shoal\\\",\\\"passage\\\":\\\"chenal\\\",\\\"shoalVisited\\\":true,\\\"nav\\\":{\\\"version\\\":1,\\\"mode\\\":\\\"sailing\\\",\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"heading\\\":2.031088351518303,\\\"speed\\\":0.28269911540758486,\\\"lastDock\\\":\\\"shoal\\\"},\\\"delta\\\":{}}}\",\"modules\":{\"dent\":{\"schema\":1,\"data\":{\"seen\":true,\"trip\":{\"region\":\"sea\",\"lastDock\":\"dent-anse\",\"pose\":{\"x\":165.87188435609616,\"z\":-125.33000219593491,\"heading\":2.918266589527704,\"speed\":0},\"wind\":\"west\"}}}}}",
+    +   "backup": "{\"version\":11,\"requires\":[\"dent-nav.v1\"],\"prior\":\"{\\\"version\\\":5,\\\"generator\\\":1,\\\"seed\\\":317,\\\"t\\\":1058.8533333328705,\\\"player\\\":{\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"a\\\":2.031088351518303,\\\"hp\\\":100,\\\"stamina\\\":100,\\\"temp\\\":43.58762500672},\\\"bag\\\":{\\\"bois\\\":0,\\\"pierre\\\":0,\\\"fibre\\\":0,\\\"baies\\\":0},\\\"buildings\\\":[{\\\"id\\\":\\\"pose-1\\\",\\\"kind\\\":\\\"feu\\\",\\\"x\\\":-10.113828623946755,\\\"z\\\":13.280971497017891,\\\"a\\\":0}],\\\"enemy\\\":null,\\\"choice\\\":null,\\\"cargo\\\":\\\"absent\\\",\\\"launchAt\\\":0,\\\"axe\\\":false,\\\"visits\\\":{\\\"ruins\\\":false},\\\"dawn\\\":true,\\\"died\\\":0,\\\"meal\\\":0,\\\"enemySeen\\\":true,\\\"serial\\\":1,\\\"seen\\\":[\\\"refuge\\\",\\\"camp\\\",\\\"treuil\\\"],\\\"delta\\\":{\\\"start-0\\\":1,\\\"start-3\\\":1},\\\"voyage\\\":{\\\"shoalGenerator\\\":1,\\\"region\\\":\\\"shoal\\\",\\\"passage\\\":\\\"chenal\\\",\\\"shoalVisited\\\":true,\\\"nav\\\":{\\\"version\\\":1,\\\"mode\\\":\\\"sailing\\\",\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"heading\\\":2.031088351518303,\\\"speed\\\":0.28269911540758486,\\\"lastDock\\\":\\\"shoal\\\"},\\\"delta\\\":{}}}\",\"modules\":{\"dent\":{\"schema\":1,\"data\":{\"seen\":true,\"trip\":{\"region\":\"sea\",\"lastDock\":\"dent-anse\",\"pose\":{\"x\":165.87188435609616,\"z\":-125.33000219593491,\"heading\":2.918266589527704,\"speed\":0},\"wind\":\"west\"}}}}}",
+        "backupSeal": Object {
+    -     "digest": "f6001594dd5dc71846a754839c2372643f84ff0a882dcc6ae58658dc14f627e7",
+    -     "parent": "57f363ade24bdb893269036dd7cb5883725109ca2b78ef63fd5dd15a63820607",
+    -     "revision": 39,
+    +     "digest": "d25558b030ea1af2868bedd15ba009a91381f0763cd1461b8c0b0f6fdc7062b0",
+    +     "parent": "f6001594dd5dc71846a754839c2372643f84ff0a882dcc6ae58658dc14f627e7",
+    +     "revision": 40,
+        },
+        "id": "dent-a",
+        "origin": "legacy-1",
+    -   "primary": "{\"version\":11,\"requires\":[\"dent-nav.v1\"],\"prior\":\"{\\\"version\\\":5,\\\"generator\\\":1,\\\"seed\\\":317,\\\"t\\\":1058.8533333328705,\\\"player\\\":{\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"a\\\":2.031088351518303,\\\"hp\\\":100,\\\"stamina\\\":100,\\\"temp\\\":43.58762500672},\\\"bag\\\":{\\\"bois\\\":0,\\\"pierre\\\":0,\\\"fibre\\\":0,\\\"baies\\\":0},\\\"buildings\\\":[{\\\"id\\\":\\\"pose-1\\\",\\\"kind\\\":\\\"feu\\\",\\\"x\\\":-10.113828623946755,\\\"z\\\":13.280971497017891,\\\"a\\\":0}],\\\"enemy\\\":null,\\\"choice\\\":null,\\\"cargo\\\":\\\"absent\\\",\\\"launchAt\\\":0,\\\"axe\\\":false,\\\"visits\\\":{\\\"ruins\\\":false},\\\"dawn\\\":true,\\\"died\\\":0,\\\"meal\\\":0,\\\"enemySeen\\\":true,\\\"serial\\\":1,\\\"seen\\\":[\\\"refuge\\\",\\\"camp\\\",\\\"treuil\\\"],\\\"delta\\\":{\\\"start-0\\\":1,\\\"start-3\\\":1},\\\"voyage\\\":{\\\"shoalGenerator\\\":1,\\\"region\\\":\\\"shoal\\\",\\\"passage\\\":\\\"chenal\\\",\\\"shoalVisited\\\":true,\\\"nav\\\":{\\\"version\\\":1,\\\"mode\\\":\\\"sailing\\\",\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"heading\\\":2.031088351518303,\\\"speed\\\":0.28269911540758486,\\\"lastDock\\\":\\\"shoal\\\"},\\\"delta\\\":{}}}\",\"modules\":{\"dent\":{\"schema\":1,\"data\":{\"seen\":true,\"trip\":{\"region\":\"sea\",\"lastDock\":\"dent-anse\",\"pose\":{\"x\":165.87188435609616,\"z\":-125.33000219593491,\"heading\":2.918266589527704,\"speed\":0},\"wind\":\"west\"}}}}}",
+    +   "primary": "{\"version\":11,\"requires\":[\"dent-nav.v1\"],\"prior\":\"{\\\"version\\\":5,\\\"generator\\\":1,\\\"seed\\\":317,\\\"t\\\":1059.8533333328696,\\\"player\\\":{\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"a\\\":2.031088351518303,\\\"hp\\\":100,\\\"stamina\\\":100,\\\"temp\\\":42.58812500672008},\\\"bag\\\":{\\\"bois\\\":0,\\\"pierre\\\":0,\\\"fibre\\\":0,\\\"baies\\\":0},\\\"buildings\\\":[{\\\"id\\\":\\\"pose-1\\\",\\\"kind\\\":\\\"feu\\\",\\\"x\\\":-10.113828623946755,\\\"z\\\":13.280971497017891,\\\"a\\\":0}],\\\"enemy\\\":null,\\\"choice\\\":null,\\\"cargo\\\":\\\"absent\\\",\\\"launchAt\\\":0,\\\"axe\\\":false,\\\"visits\\\":{\\\"ruins\\\":false},\\\"dawn\\\":true,\\\"died\\\":0,\\\"meal\\\":0,\\\"enemySeen\\\":true,\\\"serial\\\":1,\\\"seen\\\":[\\\"refuge\\\",\\\"camp\\\",\\\"treuil\\\"],\\\"delta\\\":{\\\"start-0\\\":1,\\\"start-3\\\":1},\\\"voyage\\\":{\\\"shoalGenerator\\\":1,\\\"region\\\":\\\"shoal\\\",\\\"passage\\\":\\\"chenal\\\",\\\"shoalVisited\\\":true,\\\"nav\\\":{\\\"version\\\":1,\\\"mode\\\":\\\"sailing\\\",\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"heading\\\":2.031088351518303,\\\"speed\\\":0.28269911540758486,\\\"lastDock\\\":\\\"shoal\\\"},\\\"delta\\\":{}}}\",\"modules\":{\"dent\":{\"schema\":1,\"data\":{\"seen\":true,\"trip\":{\"region\":\"sea\",\"lastDock\":\"dent-anse\",\"pose\":{\"x\":165.87188435609616,\"z\":-125.33000219593491,\"heading\":2.918266589527704,\"speed\":0},\"wind\":\"west\"}}}}}",
+        "primarySeal": Object {
+    -     "digest": "d25558b030ea1af2868bedd15ba009a91381f0763cd1461b8c0b0f6fdc7062b0",
+    -     "parent": "f6001594dd5dc71846a754839c2372643f84ff0a882dcc6ae58658dc14f627e7",
+    -     "revision": 40,
+    +     "digest": "5441555ca6582ebe7aab20f268f43b69434813e1ffcebba35086c173ce800e5e",
+    +     "parent": "d25558b030ea1af2868bedd15ba009a91381f0763cd1461b8c0b0f6fdc7062b0",
+    +     "revision": 41,
+        },
+    -   "revision": 40,
+    +   "revision": 41,
+        "schema": 1,
+      }
+
+      72 | test('317 landscape — missing authentic GLB times out, retry distinct, no source changes, freely leave without repair',async({page},info)=>{
+      73 |  await page.setViewportSize({width:844,height:390});const initial=await open(page,317),source=await row(page,false);let release!:()=>void;const hold=new Promise<void>(r=>release=r),requests:string[]=[];await page.route('**/assises-massif.glb*',async route=>{requests.push(route.request().url());if(!route.request().url().includes('chantierAttempt=')){await hold;await route.continue().catch(()=>{});}else await route.continue();});
+    > 74 |  try{await page.locator('#gather').tap();await expect(page.locator('#massif-consent')).toBeVisible();await page.locator('#massif-confirm').tap();await expect(page.locator('#massif-consent')).toHaveCount(0,{timeout:60000});expect(await row(page,true)).toBeNull();expect(await row(page,false)).toEqual(source);expect(await originals(page)).toEqual([initial.old.raw,initial.old.backup]);await resumeIfNeeded(page);await durable(page,false);await expect(page.locator('#gather')).toHaveAccessibleName('Massif · créer une copie');let s=await enter(page);const retrySource=await row(page,false);release();expect(requests.some(u=>u.includes('chantierAttempt=2'))).toBe(true);s=await quay(page,s,317);const before={...s.cloches.world.bag};await page.screenshot({path:info.outputPath('317-landscape-quai.png')});s=await yard(page,s,317);expect(s.massifChantier!.phase).toBe('ruine');expect(s.cloches.world.bag).toEqual(before);await expect(page.locator('#hint')).toContainText(/trois planches|3 bois/);await page.screenshot({path:info.outputPath('317-landscape-ruine-choice.png')});s=await toDent(page,s,317);expect(s.massifChantier!.phase).toBe('ruine');expect(s.cloches.world.bag).toEqual(before);expect(await row(page,false)).toEqual(retrySource);expect(await originals(page)).toEqual([initial.old.raw,initial.old.backup]);expect(s.cloches.world.died).toBe(0);}finally{release();await page.unrouteAll({behavior:'ignoreErrors'});}
+         |                                                                                                                                                                                                                                                                                                     ^
+      75 | });
+      76 |
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-chantier/chantier.spec.ts:74:293
+
+    Error Context: .tmp/chantier-app317-output/chantier-317-landscape-—-m-6fc6e-freely-leave-without-repair/error-context.md
+
+  1 failed
+    experiments/expedition-massif-chantier/chantier.spec.ts:72:1 › 317 landscape — missing authentic GLB times out, retry distinct, no source changes, freely leave without repair 

@@ -1,0 +1,7 @@
+# M4C — preuve Chromium réelle seed42, portrait 320×480
+
+Source exacte `35597391d81f3d75b76364bde2d69fcd2178b993` arbre `4105f533d9d65a477e2ad2cf7ea4fb242fff2726`, **2181/2181 blobs local/distant vérifiés avant Chrome**. Run unique cloud, port privé 49366, 23 décembre 20:39:11–20:45:22 CET, résultat **1 passed (6.2m)** sans retry. Test technique guidé (pas neutre), gestes tactiles réels de navigation et actions DOM, aucun setter après fixture Dent départ validée.
+
+Vraie passe Dent/Massif, nouveau store chantier distinct, 3 GLB attestés prêts, accostage, marche/refuge, vrai chantier : fenêtre portrait, coût 3 bois visible, sac 12→9, retour sûr sur appui, Pic de carrier payé avec vrais 1 corde+1 planche+3 pierre, refus retrait pendant appui occupé, confirmation explicite retrait et restitution unique +3, restauration à nouveau réelle, retour par canot Dent et reload, copie phase restaurée et Pic conservés, zéro mort, sources Dent/Moulin/originaux comparés byte exact. Les traces de voile native sont en JSON et captures brutes de gameplay dans [preuves](proofs/massif-chantier-app42-real/). Aucun screenshot studio ni injection de position/temps.
+
+Constat visuel portrait authentique : prix et état accessibles, pictos noirs sur fond sombre (contraste à corriger ciblé SVG existants après les deux tests exacts), grand dialogue masque décor derrière en portrait. Ces captures montrent l'action/état, pas une preuve de beauté ou d'intérêt spontané. Seed317 en cours séparément ; aucune conclusion condition entière, longévité ou production. Aucun déploiement.
