@@ -804,13 +804,14 @@ function hud(){
     $('watch').hidden=true;voyageBar.hidden=true;routeExpanded=false;marker.hidden=true;objectivePoint=null;hint.hidden=false;combatCover.textContent='';
     bearing($('time'),gameTime(s.t)+' · '+(isNight(s.t)?'Nuit':'Jour')+(isWet(s.t)?' · Pluie':''),screenOctant(0,-1,azimuth));
     $('objective').textContent=nomsExcursion(session)!.marker;
-    $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp);
+    const local=forgeWarmth(session),shelterLabel=local.covered?(local.fire?'Foyer abrité':'À couvert'):'';
+    $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(shelterLabel?' · '+shelterLabel:'');
     for(const key of ['hp','stamina','temp'] as const){
       const gauge=$('gauge-'+key),value=Math.round(s.player[key]);
       gauge.style.setProperty('--level',value+'%');gauge.querySelector('b')!.textContent=String(value);
     }
-    const local=forgeWarmth(session),coverMark=$('sheltered');coverMark.hidden=!local.covered;
-    if(local.covered){const label=local.fire?'Foyer abrité':'À couvert';coverMark.title=label;coverMark.querySelector('small')!.textContent=label;coverMark.querySelector('use')!.setAttribute('href','#act-tent');}
+    const coverMark=$('sheltered');coverMark.hidden=!local.covered;
+    if(shelterLabel){coverMark.title=shelterLabel;coverMark.querySelector('small')!.textContent=shelterLabel;coverMark.querySelector('use')!.setAttribute('href','#act-tent');}
     for(const id of ['craft','attack'])$<HTMLButtonElement>(id).disabled=true;
     buildTool.disabled=trip.atSea||!session.arpentage;buildTool.querySelector('span')!.textContent=session.arpentage?'Arpenter':'Construire';
     mapButton.disabled=!session.seen;
@@ -1222,7 +1223,8 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     if(samePost){title.tabIndex=-1;nextFocus=title;}
     const distance=dist(b,s.player),close=distance<=3.5;
     title.textContent=buildingNames[b.kind]+(b.improved||b.braced||b.kind==='etabli'&&stock(s).bench2?' II':'')+' n° '+b.id.slice(5);
-    title.prepend(planIcon(b.kind==='mur'&&b.braced?'mur2':b.kind==='etabli'&&stock(s).bench2?'etabli2':b.kind));
+    title.prepend(planIcon(b.kind==='mur'&&b.braced?'mur2':b.kind==='etabli'&&stock(s).bench2?'etabli2':
+      b.kind==='jardin'&&b.improved?'jardin2':b.kind==='scierie'&&b.improved?'scierie2':b.kind));
     const range=document.createElement('span');
     range.textContent=distance.toFixed(1).replace('.',',')+' m';
     title.append(range);
