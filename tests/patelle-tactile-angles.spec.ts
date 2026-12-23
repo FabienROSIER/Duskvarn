@@ -20,6 +20,8 @@ for(const angle of [2.4,-1.2])test(`Patelle au toucher : approche et deux coups,
  };
  const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
  await p.goto('/');await tap('#continue');await p.clock.runFor(250);
+ await expect(p.locator('#scene')).toHaveAttribute('data-patelle-modele','blender',{timeout:14000});await p.clock.runFor(150);
+ if(await p.locator('#pause-panel').isVisible()){await expect(p.locator('#resume')).toBeEnabled();await tap('#resume');await p.clock.runFor(150);}
  const input=await c.newCDPSession(p),box=(await p.locator('#joystick').boundingBox())!;
  const x=box.x+box.width/2,y=box.y+box.height/2,r=Math.min(box.width,box.height)*.48;
  await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
@@ -36,5 +38,7 @@ for(const angle of [2.4,-1.2])test(`Patelle au toucher : approche et deux coups,
  await waitInPlace(p,800);await tap('#attack');await expect(note).toContainText('La Patelle est vaincue.');
  await tap('#pause');expect((await read()).patelle?.hp).toBe(0);
  await p.reload();await tap('#continue');await p.clock.runFor(250);
+ await expect(p.locator('#scene')).toHaveAttribute('data-patelle-modele','blender',{timeout:14000});await p.clock.runFor(150);
+ if(await p.locator('#pause-panel').isVisible()){await expect(p.locator('#resume')).toBeEnabled();await tap('#resume');await p.clock.runFor(150);}
  await tap('#attack');await expect(note).toContainText('La Patelle est déjà vaincue.');
 });

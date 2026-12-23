@@ -1,4 +1,5 @@
-import {activeLisiere,dist,type P,type State} from './world.ts';
+import {PATELLE_TERRITORY} from './patelle.ts';
+import {activeLisiere,atSea,worldPatelleSite,dist,type P,type State} from './world.ts';
 
 const clamp=(v:number,min=0,max=1)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):min;
 const PINCE_SECONDS=.28;
@@ -11,6 +12,16 @@ export function lisiereAssetBarrier(s:State,ready:boolean,excursion:boolean){
   if(ready||excursion)return false;
   const site=activeLisiere(s);
   return !!site&&dist(s.player,site)<=5&&(s.lisiere?.rest??0)<=10.02;
+}
+
+/** Marge avant le pas natif (7,3 m/s, 0,25 s max moteur ; boucle UI 1/60s).
+ * Le pied reste solide même vaincu ; le pare-vent ne doit pas être étudié invisible. */
+export function patelleAssetBarrier(s:State,ready:boolean,relicReady:boolean,excursion:boolean):'patelle'|'vestige'|null{
+  if(excursion||s.region!=='shoal'||!s.shoalVisited||atSea(s))return null;
+  const site=worldPatelleSite(s);
+  if(!ready&&dist(s.player,site.origin)<=PATELLE_TERRITORY+1)return 'patelle';
+  if(!relicReady&&!s.shoalWindKnown&&dist(s.player,site.relic)<=2.5)return 'vestige';
+  return null;
 }
 
 /** Lecture de l'état réel. Ne touche jamais les compteurs ou la cadence native. */

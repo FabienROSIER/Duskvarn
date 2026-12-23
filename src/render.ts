@@ -1292,16 +1292,18 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       .finally(()=>{sawmillLoading=false;});
   }
   let vestigesAsset:Awaited<ReturnType<typeof makeVestiges>>|undefined;
-  let vestigesLoading=false,vestigesAttempted=false;
+  let vestigesLoading=false,vestigesAttempted=false,vestigesAttempts=0;
+  canvas.dataset.creteVestige="attente";
   canvas.dataset.vestiges='aucun';
   function preloadVestiges(retry=false){
     if(vestigesAsset||vestigesLoading||dead||(vestigesAttempted&&!retry))return;
-    vestigesAttempted=vestigesLoading=true;
+    vestigesAttempted=vestigesLoading=true;canvas.dataset.creteVestige="chargement";
+    const attempt=++vestigesAttempts;
     void import('./vestiges-blender.ts').then(async({makeVestiges})=>{
-      const asset=await makeVestiges(new URL('./assets/vestiges-rivage.glb',import.meta.url).href);
+      const asset=await lisiereDeadline(()=>makeVestiges(lisiereRetryUrl(new URL('./assets/vestiges-rivage.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
       vestigesAsset=asset;
-    }).catch(()=>{/* Les pierres existantes et la stèle restent jouables. */})
+    }).catch(()=>{if(!dead)canvas.dataset.creteVestige="indisponible";})
       .finally(()=>{vestigesLoading=false;});
   }
   function syncVestiges(s:State){
@@ -1559,7 +1561,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     for(const slot of [casierAsset,benchAsset,ateliersAsset])if(slot.status()==='indisponible')void slot.request(true);
     if(gardenWanted)preloadGarden(true);
     if(sawmillWanted)preloadSawmill(true);
-    if(canvas.dataset.vestiges==='secours')preloadVestiges(true);
+    if(canvas.dataset.vestiges==='secours'||canvas.dataset.creteVestige==='indisponible')preloadVestiges(true);
+    if(canvas.dataset.patelleModele==='indisponible')preloadPatelle(true);
     if(pierAttempted)preloadPier(true);
     if(citeAsset.status()==='erreur')void citeAsset.request(true);
     if(aulnaieAsset.status()==='erreur')void aulnaieAsset.request(true);
@@ -1999,9 +2002,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     chips.instanceMatrix.needsUpdate=true;
   }
   const walking=makeWalkingPose();
-  let patelleRoot:T.Group|undefined,patelleTilt:T.Group|undefined,patelleFallback:T.Mesh|undefined;
+  let patelleRoot:T.Group|undefined,patelleTilt:T.Group|undefined;
   let patelle:Awaited<ReturnType<typeof makePatelleBlender>>|undefined;
-  let patelleRequested=false;
+  let patelleLoading=false,patelleAttempted=false,patelleAttempts=0;
+  canvas.dataset.patelleModele="attente";
   const creteRockMat=new T.MeshStandardMaterial({color:0x9a9682,roughness:.92});
   let relicMesh:T.Mesh|undefined,relicPlanted=false;
   let lisiere:Awaited<ReturnType<typeof makeLisiereBlender>>|undefined;
@@ -2037,17 +2041,27 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     lisiere.scene.rotation.y=Math.atan2(s.player.x-site.x,s.player.z-site.z);
     return site;
   }
+  function preloadPatelle(retry=false){
+    if(dead||patelle||patelleLoading||(patelleAttempted&&!retry))return;
+    patelleAttempted=patelleLoading=true;canvas.dataset.patelleModele='chargement';
+    const attempt=++patelleAttempts;
+    void lisiereDeadline(()=>makePatelleBlender(lisiereRetryUrl(new URL('./assets/patelle-de-veille.glb',import.meta.url).href,attempt))).then(asset=>{
+      if(dead){asset.dispose();return;}
+      patelle=asset;patelleTilt!.add(asset.scene);
+      canvas.dataset.patelleModele='blender';
+    }).catch(()=>{if(!dead)canvas.dataset.patelleModele='indisponible';}).finally(()=>{patelleLoading=false;});
+  }
   function syncPatelle(s:State){
     const active=s.region==='shoal'&&s.shoalVisited&&!atSea(s);
     if(patelleRoot)patelleRoot.visible=active;
-    if(relicMesh)relicMesh.visible=active;
+    if(relicMesh)relicMesh.visible=active&&relicPlanted;
     if(!active)return;
     const site=worldPatelleSite(s), phase=s.patelle?.phase??'calme';
+    preloadVestiges();
     if(dist(s.player,site.relic)<15){
-      preloadVestiges();
       if(!relicMesh){
-        relicMesh=new T.Mesh(new T.IcosahedronGeometry(.47,0),creteRockMat);
-        relicMesh.scale.set(1.7,.7,.52);
+        relicMesh=new T.Mesh(new T.BufferGeometry(),creteRockMat);
+        relicMesh.visible=false;
         stage.add(relicMesh);
       }
       const model=vestigesAsset?.model;
@@ -2059,16 +2073,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         ]);
         relicMesh.geometry.dispose();relicMesh.geometry=shape;
         relicMesh.material=model.material;relicMesh.scale.setScalar(1);
-        relicPlanted=true;
+        relicPlanted=true;relicMesh.visible=true;canvas.dataset.creteVestige="blender";
       }
       relicMesh.position.set(site.relic.x,worldHeight(s.seed,site.relic.x,site.relic.z)+(relicPlanted?0:.18),site.relic.z);
     }else if(relicMesh)relicMesh.visible=false;
     if(!patelleRoot){
       patelleRoot=new T.Group();patelleTilt=new T.Group();patelleRoot.add(patelleTilt);
-      patelleFallback=new T.Mesh(new T.IcosahedronGeometry(.94,1),new T.MeshStandardMaterial({color:0x54495e,roughness:.86}));
-      patelleFallback.position.y=.36;patelleFallback.scale.set(1,.62,1.21);
-      patelleTilt.add(patelleFallback);stage.add(patelleRoot);
-      canvas.dataset.patelleModele='secours';
+      stage.add(patelleRoot);
     }
     const {x,z}=site.origin,y=worldHeight(s.seed,x,z);
     patelleRoot.position.set(x,y+.015,z);
@@ -2079,21 +2090,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       return T.MathUtils.clamp((worldHeight(s.seed,x+dx,z+dz)-worldHeight(s.seed,x-dx,z-dz))/.9,-.15,.15);
     };
     patelleTilt!.rotation.set(-Math.atan(slope(heading)),0,Math.atan(slope(heading+Math.PI/2)));
-    if(!patelleRequested){
-      patelleRequested=true;
-      makePatelleBlender(new URL('./assets/patelle-de-veille.glb',import.meta.url).href).then(asset=>{
-        if(dead){asset.dispose();return;}
-        patelle=asset;patelleTilt!.add(asset.scene);
-        patelleFallback!.visible=false;
-        canvas.dataset.patelleModele='blender';
-      }).catch(()=>{});
-    }
+    preloadPatelle();
     const remaining=s.patelle&&'remaining' in s.patelle?s.patelle.remaining:0;
     patelle?.pose(phase,remaining,reduced);
-    if(!patelle){
-      patelleFallback!.rotation.x=phase==='redressement'?-.35:0;
-      patelleFallback!.position.y=phase==='redressement'?.52:phase==='vaincue'?.17:.36;
-    }
     canvas.dataset.patellePhase=phase;
   }
   let carreletScene:ReturnType<typeof createCarreletScene>|undefined;
@@ -2436,7 +2435,6 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       lisiere?.dispose();
       carreletScene?.dispose();
       relicMesh?.geometry.dispose();creteRockMat.dispose();
-      if(patelleFallback){patelleFallback.geometry.dispose();(patelleFallback.material as T.Material).dispose();}
       cleanShoal();cleanSeaScenery();
       citeAsset.dispose();aulnaieAsset.dispose();gestesAsset.dispose();
       pierAsset?.dispose();
