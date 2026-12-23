@@ -1,3 +1,4 @@
+import {makeCordeTreuil} from './corde-treuil-baked.ts';
 import {rivageBakedGeometry} from './rivage-resources-baked.ts';
 import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
@@ -612,7 +613,7 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,reef:T.BufferGeom
   const sail=mesh(dock.sail);cloth.add(sail);
   const cargo=mesh(dock.cargo),winch=mesh(dock.winch);
   quay.add(winch,cargo);
-  const rope=new T.Mesh(new T.BoxGeometry(.035,.035,1),new T.MeshStandardMaterial({color:0xbba17d,roughness:1}));quay.add(rope);
+  const corde=makeCordeTreuil(),rope=new T.Mesh(corde.geometry,corde.material);quay.add(rope);
   return {out,homeRoof,homeStone,cloth,sail,cargo,winch,rope,quay,quayL,quayWood,quayFinished:false,ruinStones,stamps};
 }
 
@@ -1503,7 +1504,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     u.uReefRect.value.set(f.alongMin,f.crossMin,1/f.alongSpan,1/f.crossSpan);
   }
   function loadLand(s:State){
-    if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
+    if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.map?.dispose();landmarks?.rope.material.dispose();}
     cleanShoal();cleanSeaScenery();
     for(const b of structures.values())stage.remove(b.root);
     structures.clear();
@@ -1637,6 +1638,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(canvas.dataset.treuilVoile!==voile)canvas.dataset.treuilVoile=voile;
     if(canvas.dataset.treuilCaisse!==caisse)canvas.dataset.treuilCaisse=caisse;
     if(canvas.dataset.treuilCorde!==corde)canvas.dataset.treuilCorde=corde;
+    canvas.dataset.treuilCordeModele='blender';
     if(taut){
       const a=v3(0,1.62,.65),b=landmarks.cargo.position.clone().add(v3(0,.60,0));
       landmarks.rope.position.copy(a).lerp(b,.5);
@@ -2209,7 +2211,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(refreshSites&&land&&landmarks){
       land.remove(landmarks.out);
       disposeTree(landmarks.out);
-      landmarks.rope.material.dispose();
+      landmarks.rope.material.map?.dispose();landmarks.rope.material.dispose();
       landmarks=sites(s,dock,parts.reef,loadedParts);
       land.add(landmarks.out);
       cleanSeaScenery();
@@ -2344,7 +2346,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       cableStationAsset?.dispose();
       cableBasketAsset?.dispose();
       vestigesAsset?.dispose();
-      if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.dispose();}
+      if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.map?.dispose();landmarks?.rope.material.dispose();}
       cleanCloches();disposeTree(stage);
       quayModel?.dispose();
       if(canotModel){

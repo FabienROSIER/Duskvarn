@@ -33,6 +33,7 @@ test('PC : vrai treuil, retour à la même traction après rechargement et une s
   await expect(page.locator('.world-marker')).not.toHaveText('Caisse');
   await expect(view).toHaveAttribute('data-treuil-caisse','en-route');
   await expect(view).toHaveAttribute('data-treuil-corde','visible');
+  await expect(view).toHaveAttribute('data-treuil-corde-modele','blender');
   await page.locator('#pause').click();
   const paused=await read(page);
   expect(paused.cargo).toBe('enRoute');
@@ -102,4 +103,27 @@ test('aucune requête au titre ou pendant l’ouverture de la graine loin du qua
   await page.locator('#continue').click();
   await expect(page.locator('canvas')).toHaveAttribute('data-rivage','blender');
   expect(downloads).toBe(0);
+});
+
+
+test('la corde Blender reste au vrai treuil lorsque les deux transports sont indisponibles',async({browser},info)=>{
+ const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ try{
+  const p=await c.newPage(),error:string[]=[];p.on('pageerror',e=>error.push(e.message));
+  await p.route('**/rivage-*.glb',r=>r.abort());await p.route(asset,r=>r.abort());
+  await prepared(p,654);await p.locator('#continue').tap();
+  const view=p.locator('canvas');await expect(view).toHaveAttribute('data-treuil-corde-modele','blender');
+  await p.locator('#gather').tap();await p.locator('[data-choice="treuil"]').tap();
+  const launched=await read(p);expect(launched.cargo).toBe('enRoute');
+  await expect(view).toHaveAttribute('data-treuil-corde','visible');
+  await expect(view).toHaveAttribute('data-treuil-corde-modele','blender');
+  await p.locator('#pause').tap();const paused=await read(p);
+  expect(paused.bag).toEqual(launched.bag);expect(paused.cargo).toBe('enRoute');
+  await p.screenshot({path:info.outputPath('corde-blender-transport-refuse.png')});
+  await p.unroute(asset);await p.locator('#retry-models').tap();
+  await expect(view).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
+  expect(serialize(await read(p))).toBe(serialize(paused));
+  await expect(view).toHaveAttribute('data-treuil-corde-modele','blender');
+  expect(error).toEqual([]);
+ }finally{await c.close();}
 });
