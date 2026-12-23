@@ -1,0 +1,22 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> duskvarn@0.1.117 e2e
+> playwright test --config experiments/dent-render-lab/playwright.config.ts --workers=1 --retries=0 --reporter=list,json
+
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:89) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 experiments/dent-render-lab/dent-render.spec.ts:42:2 › vrais GLB Dent 42 / 320x480 : jour et nuit, refuge et amer à distance (3.9s)
+  ✓  2 experiments/dent-render-lab/dent-render.spec.ts:42:2 › vrais GLB Dent 317 / 844x390 : jour et nuit, refuge et amer à distance (3.8s)
+  ✓  3 experiments/dent-render-lab/dent-render.spec.ts:58:1 › retard 12s du vrai GLB : garde 7m, carnet exact, retry URL distinct et ancien modèle libéré (13.1s)
+  ✓  4 experiments/dent-render-lab/dent-render.spec.ts:75:1 › GLB refusé : vrai embarquement et navigation retour Goulet sans obstacle fictif; paire historique intacte (835ms)
+  ✓  5 experiments/dent-render-lab/dent-render.spec.ts:83:1 › démontage avant retour du vrai transport : aucun remontage tardif, ressources libérées (1.1s)
+
+  5 passed (27.6s)

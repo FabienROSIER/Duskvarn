@@ -1,0 +1,238 @@
+{
+  "source": "35b367e08d33b3f54019da01fa6384db9b4f20c2",
+  "tree": "6dcf1ab7b8616077e4f02275c70e9a7efb60248c",
+  "chromium": "158.0.8127.0",
+  "glbSHA256": "539c4a2061c7f727e89cc549b755529fdcbd9dc5a2bca1bf1d67411b489aaaa9",
+  "stats": {
+    "startTime": "2026-12-23T09:41:30.506Z",
+    "duration": 27574.849000000002,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "workers": 1,
+  "retries": 0,
+  "cases": [
+    {
+      "title": "vrais GLB Dent 42 / 320x480 : jour et nuit, refuge et amer à distance",
+      "id": "49ef0f9013b29b39f9a0-d96d993bf4ff353bcb23",
+      "status": "passed",
+      "retry": 0,
+      "durationMs": 3933,
+      "measurements": {
+        "Day-refuge-mesures": {
+          "box": {
+            "left": 86,
+            "right": 239,
+            "top": 132,
+            "bottom": 351
+          },
+          "pixels": {
+            "n": 14251,
+            "outside": 0
+          },
+          "same": {
+            "n": 0,
+            "outside": 0
+          },
+          "field": 12.6
+        },
+        "Day-amer-distance-mesures": {
+          "box": {
+            "left": 151,
+            "right": 169,
+            "top": 218,
+            "bottom": 266
+          },
+          "pixels": {
+            "n": 310,
+            "outside": 0
+          },
+          "same": {
+            "n": 0,
+            "outside": 0
+          },
+          "field": 22.15
+        },
+        "Night-refuge-mesures": {
+          "box": {
+            "left": 86,
+            "right": 239,
+            "top": 132,
+            "bottom": 351
+          },
+          "pixels": {
+            "n": 14271,
+            "outside": 0
+          },
+          "same": {
+            "n": 0,
+            "outside": 0
+          },
+          "field": 12.6
+        },
+        "Night-amer-distance-mesures": {
+          "box": {
+            "left": 151,
+            "right": 169,
+            "top": 218,
+            "bottom": 266
+          },
+          "pixels": {
+            "n": 311,
+            "outside": 0
+          },
+          "same": {
+            "n": 0,
+            "outside": 0
+          },
+          "field": 22.15
+        }
+      }
+    },
+    {
+      "title": "vrais GLB Dent 317 / 844x390 : jour et nuit, refuge et amer à distance",
+      "id": "49ef0f9013b29b39f9a0-e9b8ef4439e4c04212f6",
+      "status": "passed",
+      "retry": 0,
+      "durationMs": 3772,
+      "measurements": {
+        "Day-refuge-mesures": {
+          "box": {
+            "left": 358,
+            "right": 482,
+            "top": 107,
+            "bottom": 285
+          },
+          "pixels": {
+            "n": 9383,
+            "outside": 0
+          },
+          "same": {
+            "n": 0,
+            "outside": 0
+          },
+          "field": 12.6
+        },
+        "Day-amer-distance-mesures": {
+          "box": {
+            "left": 415,
+            "right": 429,
+            "top": 177,
+            "bottom": 216
+          },
+          "pixels": {
+            "n": 201,
+            "outside": 0
+          },
+          "same": {
+            "n": 0,
+            "outside": 0
+          },
+          "field": 22.15
+        },
+        "Night-refuge-mesures": {
+          "box": {
+            "left": 358,
+            "right": 482,
+            "top": 107,
+            "bottom": 285
+          },
+          "pixels": {
+            "n": 9345,
+            "outside": 0
+          },
+          "same": {
+            "n": 0,
+            "outside": 0
+          },
+          "field": 12.6
+        },
+        "Night-amer-distance-mesures": {
+          "box": {
+            "left": 415,
+            "right": 429,
+            "top": 177,
+            "bottom": 216
+          },
+          "pixels": {
+            "n": 197,
+            "outside": 0
+          },
+          "same": {
+            "n": 0,
+            "outside": 0
+          },
+          "field": 22.15
+        }
+      }
+    },
+    {
+      "title": "retard 12s du vrai GLB : garde 7m, carnet exact, retry URL distinct et ancien modèle libéré",
+      "id": "49ef0f9013b29b39f9a0-446e74ebbca897c0f325",
+      "status": "passed",
+      "retry": 0,
+      "durationMs": 13121,
+      "measurements": {}
+    },
+    {
+      "title": "GLB refusé : vrai embarquement et navigation retour Goulet sans obstacle fictif; paire historique intacte",
+      "id": "49ef0f9013b29b39f9a0-fb32d116bbeaa3a2a8f6",
+      "status": "passed",
+      "retry": 0,
+      "durationMs": 835,
+      "measurements": {}
+    },
+    {
+      "title": "démontage avant retour du vrai transport : aucun remontage tardif, ressources libérées",
+      "id": "49ef0f9013b29b39f9a0-d3e66b30ad86ca4caafe",
+      "status": "passed",
+      "retry": 0,
+      "durationMs": 1134,
+      "measurements": {}
+    }
+  ],
+  "files": {
+    "317-Day-amer-distance.png": {
+      "sha256": "1f8c98a5c55da2b6eafb00b469f3152c670008279903453d428056d6f4c6d752",
+      "size": 77007
+    },
+    "317-Day-refuge.png": {
+      "sha256": "54abd61854db3ae4ce5626887d15f5d436e594c6a60a7dc6cb37d4cd6770ae86",
+      "size": 99118
+    },
+    "317-Night-amer-distance.png": {
+      "sha256": "2a899c9b82130305d7632098d0ddffaf40409bc80668c279352c25f7a36b2669",
+      "size": 63991
+    },
+    "317-Night-refuge.png": {
+      "sha256": "bc33eb4391ffab0ebe1a32840f83550221d7df74e654f749063005b7475c8429",
+      "size": 93592
+    },
+    "42-Day-amer-distance.png": {
+      "sha256": "3c2fce6341e376f825bc427e8ba41a6364280ced978882ad10fa1f832e4c1d56",
+      "size": 47614
+    },
+    "42-Day-refuge.png": {
+      "sha256": "4fc143944fe6e97e27d128d81bc0f96791dd6f716afe31928e224d5678443b6a",
+      "size": 58469
+    },
+    "42-Night-amer-distance.png": {
+      "sha256": "f7f8c45dd85ad4e3585c3b2c98acb1f0b25b93f1d0f0d56cd2bed6caeb28cd71",
+      "size": 39117
+    },
+    "42-Night-refuge.png": {
+      "sha256": "68cb191b7fa20b42893495a10c49d7eef5253d2e60bc69f5bf2110459bb29898",
+      "size": 55920
+    },
+    "chromium.log": {
+      "sha256": "78ac1ec9165f88c8b6cd9cca7ccc8945e6212e9344fb8d50f433f9ebea426238",
+      "size": 1844
+    },
+    "playwright.json": {
+      "sha256": "0c38974ad1b20eb3a20869b86e783f6f74842f55cb115c2bbf597cda0b683b9a",
+      "size": 11822
+    }
+  }
+}

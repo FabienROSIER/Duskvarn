@@ -1,0 +1,12 @@
+# Dent harness — pilote isolé vert, 23 décembre
+
+SHA source exact 35b367e08d33b3f54019da01fa6384db9b4f20c2 arbre 6dcf1ab7b8616077e4f02275c70e9a7efb60248c, cloud Chromium 158.0.8127.0. Le wrapper système /usr/bin/chromium ne pouvait pas démarrer (0 test exécuté) ; binaire propre déjà installé /tmp/dusk-chromium-npm/native/chromium avec lib/font env. Un seul essai effectif, workers 1 retries 0, 5/5 PASS en 27.6s, zéro fail/skip/flaky/retry, voir [log](chromium.log), [rapport brut](playwright.json) et [manifest](manifest.json). Aucun GLB mocké : transport refusé/suspendu uniquement par route, reprise via vrai GLTFLoader. Aucun acteur/proxy et pas de claim d'APP ni publication.
+
+| seed/format | Refuge jour/nuit pixels modifiés | Amer distant jour/nuit pixels modifiés |
+|---|---:|---:|
+| 42 portrait 320×480 | 14251 / 14271 | 310 / 311 |
+| 317 paysage 844×390 | 9383 / 9345 | 201 / 197 |
+
+Les huit paires diagnostic changent uniquement des pixels dans la vraie boîte projetée ; zéro pixel différent après restauration du même modèle, snapshot exact. Cadrage refuge 12.6m, amer 22.15m. Inspection effective des huit captures source, non retouchées : entrée sud lisible, toiture et soubassement se distinguent nettement aux deux formats et jour/nuit. Les deux vues côtieres présentent l'amer réellement visible, mais **petit et très sombre la nuit**, surtout paysage 844×390 (boîte 14×39 px, 197 pixels à seuil 4). C'est une preuve de silhouette réelle sans masquage, pas une preuve de repérage facile pour le joueur. La DA finale de nuit doit être requalifiée dans la vraie caméra/éclairage/mer de l'APP, pas ajouter de lumière arbitraire, faux waypoint ou agrandir le collider. Si nécessaire une révision artistique originale et compartimentée, sans nouveaux repères de gameplay. Les contours et grades du relief sont encore ceux du diagnostic, non une preuve de couverture graphique de toutes les pentes.
+
+Les trois autres scénarios verts prouvent : garde réelle franchie à 7m avant danger, sauvegarde locale byte-exacte durant retard 12s puis vrai retry query distinct, réponse tardive effectivement disposée ; réel aller-retour Dent vers Goulet en refus sans acteur fictif ni décès ; démontage avant retour du vrai transport sans remontage. Source/backup historiques témoin intactes. Pas de transaction IndexedDB/CAS dans ce harness ; owner composite séparé doit être qualifié par sa propre recette réelle.
