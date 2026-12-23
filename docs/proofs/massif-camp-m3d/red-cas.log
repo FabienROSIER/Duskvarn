@@ -1,0 +1,25 @@
+file:///workspace/scratch/ef9dd331e0cf/duskvarn-dent-120-lab/tests/expedition-massif-camp.test.ts:108
+import {makeMassifLabRepository,makeMassifCampLabRepository,readMassifLabCopies,readMassifCampLabCopies} from '../src/expedition-massif-store.ts';
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module '../src/expedition-massif-store.ts' does not provide an export named 'makeMassifCampLabRepository'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.24.0
+✖ tests/expedition-massif-camp.test.ts (401.053898ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 412.548076
+
+✖ failing tests:
+
+test at tests/expedition-massif-camp.test.ts:1:1
+✖ tests/expedition-massif-camp.test.ts (401.053898ms)
+  'test failed'

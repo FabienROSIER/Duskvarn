@@ -1,6 +1,7 @@
 /** Route-only native Massif LAB. No private LAB reader, inventory, secondary clock, UI or model. */
 import type {ExpeditionSession} from './expedition-session.ts';
 import {massifIsland,initialMassifProfile,type MassifProfile} from './massif-terrain.ts';
+import {nativeCampSite,nativeCampExposure} from './expedition-massif-camp.ts';
 import {dentLeg,interactNativeDent} from './expedition-dent.ts';
 import {worldHeight,stepOffshoreClock,stepSeaThermalVitals,seaWeather,recoverDeathVitals,isWet,isNight,type State} from './world.ts';
 import {decodeNavigation,launch,tryDock,stepNavigation,navigationPose,type NavigationMap,type NavigationPorts,type NavigationState,type Dock,type Helm,type NavPoint} from './navigation.ts';
@@ -35,7 +36,7 @@ export function interactNativeMassif(s:ExpeditionSession){
  if(!projected(s))return no('Passe alpine hors de portée.');
  if(!e){const nav=projected(s)!;m.trip={nav,wind:s.dent!.trip!.wind};return ok('Tu prends la passe alpine.');}
  if(e.nav.mode==='moored'){
-  const launched=e.foot&&f.site.standable(e.foot)?launch(f.chart,f.ports,e.nav,e.foot):null;
+  const launched=e.foot&&nativeCampSite(s,f.site).standable(e.foot)?launch(f.chart,f.ports,e.nav,e.foot):null;
   if(!launched?.ok)return no('Approche le mouillage du Massif.');
   m.trip={nav:launched.state,wind:e.wind};return ok('Tu reprends la mer.');
  }
@@ -53,27 +54,28 @@ export function interactNativeMassif(s:ExpeditionSession){
  catch{s.dent=previous;m.trip=e;return no('Retour Dent impossible.');}
 }
 export function poseNativeMassif(s:ExpeditionSession){const e=s.massif?.trip;if(!e)throw Error('Aucun trajet Massif');return navigationPose(route(s).chart,e.nav);}
-export function massifThermalRate(w:State,e:{covered:boolean;leeward:boolean;snow:boolean}){
- const wet=isWet(w.t),night=isNight(w.t),base=e.covered?2.8:wet?(e.leeward?-.68:-3.6*.4):night?(e.leeward?-.22:-1.6):e.snow?(e.leeward?-.15:-.75):.95;
+export function massifThermalRate(w:State,e:{covered:boolean;leeward:boolean;snow:boolean;fire?:boolean}){
+ const wet=isWet(w.t),night=isNight(w.t),base=e.fire?14:e.covered?2.8:wet?(e.leeward?-.68:-3.6*.4):night?(e.leeward?-.22:-1.6):e.snow?(e.leeward?-.15:-.75):.95;
  return base*(base<0&&w.atelier?.cape?(wet&&w.atelier.jacket2?.3:.5):1);
 }
 export function presentationNativeMassif(s:ExpeditionSession){
  const e=s.massif?.trip;if(!e)return null;const f=route(s),boat=navigationPose(f.chart,e.nav),atSea=e.nav.mode==='sailing';
- const player=atSea?{x:boat.x,z:boat.z,a:boat.heading}:{...e.foot!,a:e.facing??0},exposure=f.site.exposure(player,e.wind);
- return {site:f.site,dent:f.dent,player,boat,atSea,exposure,action:atSea?tryDock(f.chart,f.ports,e.nav).ok:launch(f.chart,f.ports,e.nav,e.foot!).ok,
+ const player=atSea?{x:boat.x,z:boat.z,a:boat.heading}:{...e.foot!,a:e.facing??0},exposure=s.massifCamp?nativeCampExposure(s,f.site,player,e.wind):f.site.exposure(player,e.wind);
+ return {site:nativeCampSite(s,f.site),dent:f.dent,player,boat,atSea,exposure,action:atSea?tryDock(f.chart,f.ports,e.nav).ok:launch(f.chart,f.ports,e.nav,e.foot!).ok,
   thermalRate:atSea?null:massifThermalRate(s.cloches.world,exposure),target:atSea?(e.nav.mode==='sailing'&&e.nav.lastDock==='home'?f.site.dock.berth:f.origin.berth):f.site.dock.land,height:(x:number,z:number)=>f.site.height({x,z})};
 }
 const limit=(v:number)=>Math.max(0,Math.min(100,v));
 /** Active route only. Never delegate or tick the dormant Dent/historical world a second time. */
 export function stepNativeMassif(s:ExpeditionSession,dt:number,helm:Helm,dir:NavPoint={x:0,z:0}){
  const e=s.massif?.trip,w=s.cloches.world;if(!e||!Number.isFinite(dt)||dt<=0||!projected(s))return s;
- const f=route(s),site=f.site;dt=Math.min(.25,dt);const n=Math.ceil(dt*60);
+ const f=route(s),site=nativeCampSite(s,f.site);dt=Math.min(.25,dt);const n=Math.ceil(dt*60);
  for(let i=0;i<n;i++){
   const h=dt/n;stepOffshoreClock(w,h);
   if(e.nav.mode==='sailing'){e.nav=stepNavigation(f.chart,f.ports,e.nav,h,helm,seaWeather(w.t),f.chart.side);stepSeaThermalVitals(w,h,f.chart,navigationPose(f.chart,e.nav));continue;}
   if(!e.foot)break;
+  if(s.massifCamp?.nodes)w.player.stamina=limit(w.player.stamina+h*(w.meal>0?16:9));
   const L=Math.hypot(dir.x,dir.z);if(L>.025){const a=Math.atan2(dir.x,dir.z),len=4.7*h*Math.min(1,L),q={x:e.foot.x+Math.sin(a)*len,z:e.foot.z+Math.cos(a)*len};e.facing=a;if(site.walkable(e.foot,q))e.foot=q;}
-  const exposure=site.exposure(e.foot,e.wind);w.player.temp=limit(w.player.temp+h*massifThermalRate(w,exposure));w.player.hp=limit(w.player.hp+h*(w.player.temp<=14?-2.8:0));
+  const exposure=s.massifCamp?nativeCampExposure(s,f.site,e.foot,e.wind):site.exposure(e.foot,e.wind);w.player.temp=limit(w.player.temp+h*massifThermalRate(w,exposure));w.player.hp=limit(w.player.hp+h*(w.player.temp<=14?-2.8:0));
   if(w.player.hp<=0){e.foot={...site.dock.land};recoverDeathVitals(w);w.condition='Froid intense · '+w.condition;break;}
  }
  return s;
@@ -90,7 +92,7 @@ export function attachNativeMassifTrip(s:ExpeditionSession,e:any){
  if(!s.massif||!s.dent?.seen||!projected(s)||!e||!['east','west'].includes(e.wind))return false;
  const f=route(s);
  if(e.region==='massif'){
-  if(!obj(e,['region','dock','foot','wind','facing'])||!s.massif.seen||e.dock!=='massif-anse'||!point(e.foot)||!f.site.standable(e.foot)||e.facing!==undefined&&(!Number.isFinite(e.facing)||Math.abs(e.facing)>Math.PI))return false;
+  if(!obj(e,['region','dock','foot','wind','facing'])||!s.massif.seen||e.dock!=='massif-anse'||!point(e.foot)||!nativeCampSite(s,f.site).standable(e.foot)||e.facing!==undefined&&(!Number.isFinite(e.facing)||Math.abs(e.facing)>Math.PI))return false;
   s.massif.trip={nav:{version:1,mode:'moored',dock:'shoal'},foot:e.foot,wind:e.wind,...(e.facing!==undefined?{facing:e.facing}:{})};return true;
  }
  if(e.region!=='sea'||!exact(e,['region','lastDock','pose','wind'])||!['dent-anse','massif-anse'].includes(e.lastDock)||e.lastDock==='massif-anse'&&!s.massif.seen||!exact(e.pose,['x','z','heading','speed'])||!Object.values(e.pose).every(Number.isFinite))return false;
