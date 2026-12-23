@@ -3,7 +3,7 @@ from pathlib import Path
 import base64, json, struct, hashlib
 root=Path(__file__).resolve().parents[2]
 b=(root/'src/assets/rivage.glb').read_bytes(); n=struct.unpack_from('<I',b,12)[0];g=json.loads(b[20:20+n]);bin=b[28+n:]
-keys='trunk crown stump logs rocks reeds berry grass shingle basalt bent'.split()
+keys='trunk crown stump logs rocks reeds berry grass shingle basalt bent reef lantern fork diamond'.split()
 result={}
 for name in keys:
  m=next(x for x in g['meshes'] if x['name']==name); p,=m['primitives']; node=next(x for x in g['nodes'] if x['name']==name)

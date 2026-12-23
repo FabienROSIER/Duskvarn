@@ -551,12 +551,12 @@ function landmarkModels(){
 function sceneryParts(){
   return {
     cliff:new T.BufferGeometry(),ashlar:new T.BufferGeometry(),plank:new T.BufferGeometry(),
-    reef:new T.BufferGeometry(),wreck:new T.BufferGeometry(),lantern:new T.BufferGeometry(),
-    fork:new T.BufferGeometry(),diamond:new T.BufferGeometry()
+    reef:rivageBakedGeometry('reef'),wreck:new T.BufferGeometry(),lantern:rivageBakedGeometry('lantern'),
+    fork:rivageBakedGeometry('fork'),diamond:rivageBakedGeometry('diamond')
   };
 }
 
-function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType<typeof sceneryParts>) {
+function sites(s: State,dock:ReturnType<typeof landmarkModels>,reef:T.BufferGeometry,parts?:ReturnType<typeof sceneryParts>) {
   const seed=s.seed, home=s.shelter, ruin=s.ruins, rack=s.rack;
   const out=new T.Group(), stone=new Clay();
   const at=(p:Point, x=0, z=0) => heightAt(seed,p.x+x,p.z+z);
@@ -590,7 +590,7 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType
     const d=coast+9.4+i*.48, h=1.18+Math.sin(PI*i/6)*1.25;
     const x=Math.cos(sway+i*.021)*d,z=Math.sin(sway+i*.021)*d;
     const aspect=.85+hash(i,43,seed)*.35;
-    skerry.shape(parts?.reef??peb,0x596a76,x,.14,z,aspect,h,aspect*.87,.43,-.50+i*.13,-.31,.27);
+    skerry.shape(reef,0x596a76,x,.14,z,aspect,h,aspect*.87,.43,-.50+i*.13,-.31,.27);
     skerry.shape(sharp,0xa3a694,x-.12,h*.68+.21,z-.14,aspect*.64,.21,aspect*.67,.15,.4,-.23,.16);
     skerry.shape(peb,0xcfcebb,x-.44,.035,z+.21,aspect*.84,.074,aspect*.62,0,sway,.01,.16);
   }
@@ -930,14 +930,14 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     citeScene=undefined;gouletOuvrages=undefined;gouletGestes=undefined;delete canvas.dataset.aiguillesLevier;delete canvas.dataset.aiguillesTablier;delete canvas.dataset.veillemerCordage;delete canvas.dataset.citeCaisson;delete canvas.dataset.aulnaieDigue;delete canvas.dataset.veillemerOuvrage;shoalDetail=null;
   }
-  function cleanSeaScenery(){cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='rivage';}}
+  function cleanSeaScenery(){delete canvas.dataset.amersRivage;cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;canvas.dataset.ponton='secours';canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='rivage';}}
   function seaMarks(s:State){
-    const c=new Clay(), glints=new Clay(), parts=loadedParts;
+    const c=new Clay(), glints=new Clay();
     const stone=s.chart.reef;
     for(let i=0;i<8;i++){
       const angle=i*TAU/8, dx=s.chart.forward.x*Math.cos(angle)*stone.alongRadius*.70+s.chart.side.x*Math.sin(angle)*stone.acrossRadius*.58;
       const dz=s.chart.forward.z*Math.cos(angle)*stone.alongRadius*.70+s.chart.side.z*Math.sin(angle)*stone.acrossRadius*.58;
-      c.shape(parts?.reef??peb,i%3?0x515e69:0x626e76,stone.center.x+dx,.23+hash(i,8,s.seed)*.45,stone.center.z+dz,
+      c.shape(parts.reef,i%3?0x515e69:0x626e76,stone.center.x+dx,.23+hash(i,8,s.seed)*.45,stone.center.z+dz,
         1.1+hash(i,15,s.seed)*1.3,1.05+hash(i,11,s.seed)*.55,1.43,.2,angle,.17,.26);
     }
     const surf=(a:number,r:number)=>v3(stone.center.x+r*(s.chart.forward.x*Math.cos(a)*stone.alongRadius+s.chart.side.x*Math.sin(a)*stone.acrossRadius),.034,
@@ -965,31 +965,19 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       // Stagger the pair slightly so it still reads as two posts from the default, nearly side-on camera.
       const seaward=1.53+sign*.56;
       const x=tow.x+sn*seaward+cs*1.29*sign,z=tow.z+cs*seaward-sn*1.29*sign;
-      if(parts)c.shape(parts.lantern,0xffffff,x,0,z,1,1,1,0,bearing,0,0);
-      else {
-        c.shape(post,0x524a43,x,.08,z,.64,.50,.64,0,bearing,0);
-        c.beam(v3(x,-.22,z),v3(x,2.01,z),.15,0x745744,cube);
-        c.shape(cube,0x866447,x,1.73,z,.62,.54,.35,0,bearing,.13*sign);
-        c.shape(peb,0x927c62,x,2.54,z,.40,.12,.34,.12,bearing,.13*sign);
-      }
+      c.shape(parts.lantern,0xffffff,x,0,z,1,1,1,0,bearing,0,0);
       glints.shape(cube,0xe4b972,x,2.23,z,.60,.52,.49,0,bearing,.13*sign,0)
         .shape(cube,0xc58b53,x,1.69,z,.66,.14,.40,0,bearing,.13*sign,0);
     }
     for(const [name,route] of Object.entries(s.chart.routes))for(const b of route){
-      if(parts)c.shape(name==='chenal'?parts.fork:parts.diamond,0xffffff,b.x,0,b.z,1,1,1,0,0,0,0);
-      else {
-        c.shape(post,0x3e555a,b.x,.23,b.z,.79,.51,.79,.08,0,.07);
-        c.beam(v3(b.x,.26,b.z),v3(b.x,1.7,b.z),.105,name==='chenal'?0x567c80:0x957052);
-      }
+      c.shape(name==='chenal'?parts.fork:parts.diamond,0xffffff,b.x,0,b.z,1,1,1,0,0,0,0);
       if(name==='chenal'){
         // Splayed crown readable as a fork from either direction. The large route keeps a single diamond.
         for(let i=0;i<3;i++){
           const a=.27+i*TAU/3,dx=Math.cos(a),dz=Math.sin(a);
-          if(!parts)c.beam(v3(b.x+dx*.13,1.36,b.z+dz*.13),v3(b.x+dx*.77,2.53,b.z+dz*.77),.116,0x5c878a,cube);
           glints.beam(v3(b.x+dx*.44,1.92,b.z+dz*.44),v3(b.x+dx*.80,2.58,b.z+dz*.80),.135,0xa0d4c9,cube);
         }
       }else{
-        if(!parts)c.shape(acorn,0xa48460,b.x,1.8,b.z,.48,.63,.48,0,.785,.02);
         glints.shape(acorn,0xd4ae7b,b.x,2.07,b.z,.30,.335,.30,0,.785,.02,0);
       }
     }
@@ -997,6 +985,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     shoreFox=mesh(foliage.rocks);seaScenery.add(shoreFox);
     shoreFox.position.set(s.shoal.reserve.x,worldHeight(s.seed,s.shoal.reserve.x,s.shoal.reserve.z),s.shoal.reserve.z);
     stage.add(seaScenery);
+    canvas.dataset.amersRivage='blender';
   }
   const clochesGrain=new T.Object3D();
   function showShoal(s:State,elapsed:number,excursionDetail?:'visite'|'silhouette'){
@@ -1418,8 +1407,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   canvas.dataset.rivage='secours';
   const parts=sceneryParts();
+  const {reef,lantern:lanternGeometry,fork,diamond,...networkParts}=parts;
+  for(const geometry of [reef,lanternGeometry,fork,diamond])shared.add(geometry);
   let loadedParts:typeof parts|undefined,refreshSites=false;
-  const models={...parts,...dock,basket:shoalModels.basket,
+  const models={...networkParts,...dock,basket:shoalModels.basket,
     frame:covers[0],canvas:covers[1],wall:fencing,hearth:base,flame,
     hull:skiff.rooflessHull.geometry,port:skiff.oars[0].geometry,starboard:skiff.oars[1].geometry};
   let loadingRivage=false;
@@ -1538,7 +1529,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(n.cutMark)land.add(n.cutMark);
       if(n.crown){n.alive.layers.enable(titleLayer);n.crown.layers.enable(titleLayer);land.add(n.crown);}
     }
-    landmarks=sites(s,dock,loadedParts);land.add(landmarks.out);refreshSites=false;
+    landmarks=sites(s,dock,parts.reef,loadedParts);land.add(landmarks.out);refreshSites=false;
     stage.add(land);
     seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uTide.value=shoreTexture(s.seed);
     seaMat.uniforms.uShoalTide.value?.dispose();seaMat.uniforms.uShoalTide.value=shoreTexture(s.seed,'shoal');
@@ -2219,7 +2210,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       land.remove(landmarks.out);
       disposeTree(landmarks.out);
       landmarks.rope.material.dispose();
-      landmarks=sites(s,dock,loadedParts);
+      landmarks=sites(s,dock,parts.reef,loadedParts);
       land.add(landmarks.out);
       cleanSeaScenery();
       refreshSites=false;
