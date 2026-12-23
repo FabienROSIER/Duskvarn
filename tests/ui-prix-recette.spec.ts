@@ -20,35 +20,46 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
    const priceCheck=async(id:string,state:State)=>{
     const card=visibleCard(page,id),r=recipes.find(x=>x.id===id)!;
     const price=card.locator('.recipe-price'),parts=recipeState(state,r).parts;
-    await expect(card.locator('strong')).toHaveText(r.name);
-    // The product engraving keeps its original tests, even when new ingredient marks exist.
-    await expect(card.locator(':scope > svg use')).toHaveAttribute('href','#woodcut-'+id);
-    if(await price.count()!==1){failures.push(id+': price wrapper absent');return;}
-    await price.scrollIntoViewIfNeeded();await expect(price).toBeInViewport({ratio:1});
-    const rows=price.locator(':scope > span');await expect(rows).toHaveCount(parts.length);
-    for(let i=0;i<parts.length;i++){
-     const p=parts[i],row=rows.nth(i),icon=row.locator('svg');
-     await expect(row).toHaveAttribute('data-material',p.key);
-     await expect(row).toHaveText(p.key+' '+p.have+'/'+p.need);
-     await expect(row).toHaveAttribute('title',p.key+' · '+p.have+' en réserve, '+p.need+' requis');
-     expect(await row.evaluate(el=>el.classList.contains('short'))).toBe(p.have<p.need);
-     await expect(icon).toHaveAttribute('aria-hidden','true');
-     await expect(icon).toHaveAttribute('focusable','false');
-     await expect(icon.locator('use')).toHaveAttribute('href','#woodcut-'+p.key);
-     const box=await icon.evaluate(el=>{const g=el.getBBox(),b=el.getBoundingClientRect();return {area:g.width*g.height,w:b.width,h:b.height};});
-     expect(box.area).toBeGreaterThan(0);expect(box.w).toBe(18);expect(box.h).toBe(18);
-    }
-    const layout=await price.evaluate(el=>{
-     const root=el.getBoundingClientRect(),cards=el.closest('article')!.getBoundingClientRect(),list=el.closest('#recipes')!.getBoundingClientRect(),items=[...el.children] as HTMLElement[];
+    const hasPrice=await price.count()===1;
+    if(hasPrice){await price.scrollIntoViewIfNeeded();await expect(price).toBeInViewport({ratio:1});}
+    // One read-only DOM observation per card, instead of a browser round-trip for
+    // each ingredient property. The same assertions still run in Node.
+    const observed=await card.evaluate(el=>{
+     const title=el.querySelector('strong')?.textContent??'';
+     const product=el.querySelector(':scope > svg use')?.getAttribute('href');
+     const titleCount=el.querySelectorAll('strong').length,productCount=el.querySelectorAll(':scope > svg use').length;
+     const price=el.querySelector(':scope .recipe-price');
+     if(!price)return {title,product,titleCount,productCount,rows:null,layout:null};
+     const root=price.getBoundingClientRect(),cards=el.getBoundingClientRect(),list=el.closest('#recipes')!.getBoundingClientRect(),items=[...price.children] as HTMLElement[];
      const within=(a:DOMRect,b:DOMRect)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
      const boxes=items.map(item=>item.getBoundingClientRect());
+     const rows=items.map(item=>{
+      const icon=item.querySelector<SVGSVGElement>('svg')!,g=icon.getBBox(),b=icon.getBoundingClientRect();
+      return {tag:item.tagName,material:item.getAttribute('data-material'),text:item.textContent?.trim(),title:item.getAttribute('title'),
+       short:item.classList.contains('short'),iconCount:item.querySelectorAll('svg').length,
+       aria:icon.getAttribute('aria-hidden'),focus:icon.getAttribute('focusable'),href:icon.querySelector('use')?.getAttribute('href'),
+       area:g.width*g.height,w:b.width,h:b.height};
+     });
      const own=items.every((item,i)=>{const icon=item.querySelector('svg')!.getBoundingClientRect(),r=document.createRange(),text=item.lastChild!;r.selectNodeContents(text);const t=r.getBoundingClientRect();
       return within(icon,boxes[i])&&within(t,boxes[i])&&icon.right<=t.left+.5&&t.width>0;});
      const separate=boxes.every((a,i)=>boxes.slice(i+1).every(b=>!(a.left<b.right-.5&&a.right>b.left+.5&&a.top<b.bottom-.5&&a.bottom>b.top+.5)));
-     return {within:within(root,cards)&&within(root,list)&&boxes.every(b=>within(b,root)),own,separate,
-      noHorizontal:el.scrollWidth<=el.clientWidth+1&&el.closest('#recipes')!.scrollWidth<=el.closest('#recipes')!.clientWidth+1};
+     const layout={within:within(root,cards)&&within(root,list)&&boxes.every(b=>within(b,root)),own,separate,
+      noHorizontal:price.scrollWidth<=price.clientWidth+1&&el.closest('#recipes')!.scrollWidth<=el.closest('#recipes')!.clientWidth+1};
+     return {title,product,titleCount,productCount,rows,layout};
     });
-    expect(layout, id+' exact geometry').toEqual({within:true,own:true,separate:true,noHorizontal:true});
+    expect(observed.titleCount).toBe(1);expect(observed.productCount).toBe(1);
+    expect(observed.title).toBe(r.name);
+    expect(observed.product).toBe('#woodcut-'+id);
+    if(!hasPrice||!observed.rows){failures.push(id+': price wrapper absent');return;}
+    expect(observed.rows).toHaveLength(parts.length);
+    for(let i=0;i<parts.length;i++){
+     const p=parts[i],row=observed.rows[i];
+     expect(row).toMatchObject({tag:'SPAN',material:p.key,text:p.key+' '+p.have+'/'+p.need,
+      title:p.key+' · '+p.have+' en réserve, '+p.need+' requis',short:p.have<p.need,
+      iconCount:1,aria:'true',focus:'false',href:'#woodcut-'+p.key,w:18,h:18});
+     expect(row.area).toBeGreaterThan(0);
+    }
+    expect(observed.layout, id+' exact geometry').toEqual({within:true,own:true,separate:true,noHorizontal:true});
    };
    const representative=new Set(['axe','bench2','pic','bandage']);
    for(const [tab,rs] of [['Outils',recipes.slice(0,3)],['Établi',[...recipes.slice(3,6),...recipes.slice(9)]],['Survie',recipes.slice(6,9)]] as const){
