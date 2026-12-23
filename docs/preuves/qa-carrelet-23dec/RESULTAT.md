@@ -1,0 +1,2 @@
+# Recette Carrelet/contrepoids
+Arbre exact 1da5eae95de2c622bf3e9f378a965d14c24e9675, commit c9a43ecc924dddd4b824642af568a60c37e1d8a5. Chromium cloud, 1 worker zéro retry ; 4/4 PASS 59.3s, code 0. Trois nouveaux scénarios bloc au sol absent, ancien porteur avec paire intacte, rack seul indisponible puis retry; voisin historique contrepoids-reprise chute/reprise/repère. Aucun delta produit ou test. 12 captures PNG hashées, 3 JPEG réencodés. GO ciblé laboratoire uniquement, pas recette intégrale ni publication.

@@ -404,3 +404,11 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 /* Réessai accessible au-dessus de la grille, même en 320×480. */
 #retry-lisiere { width:100%; margin:0 0 8px; min-height:44px; }
 #resume:disabled { opacity:.52; cursor:default; }
+
+#axe-model-warning {margin:3px 0 0;padding:3px 6px;color:#ffe9bb;background:#253034;border:1px solid #bca77b;border-radius:4px;font-size:.75rem;line-height:1.15;max-width:245px;}
+#carrelet-model-local {margin:3px 0 0;padding:3px 6px;color:#ffe9bb;background:#253034;border:1px solid #bca77b;border-radius:4px;font-size:.75rem;line-height:1.15;max-width:245px;}
+#quay-model-local {margin:3px 0 0;padding:3px 6px;color:#ffe9bb;background:#253034;border:1px solid #bca77b;border-radius:4px;font-size:.75rem;line-height:1.15;max-width:245px;}
+
+/* Signs for the actual optional tools, while the native button text stays present. */
+.builder :is(.survey-icon,.ferrure-icon) {width:18px;height:18px;display:inline-block;vertical-align:middle;margin-right:4px;flex:none}
+.builder .ferrure-icon {fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}

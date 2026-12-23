@@ -11,7 +11,12 @@ for(const {seed,width,height} of [{seed:42,width:320,height:480},{seed:233,width
   const raw=saveClochesSession(fourSansPreparation(seed));await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
   const now=new Date('2026-12-22T13:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
   await page.goto('/');await page.locator('#continue').tap();await waitInPlace(page,220);
-  const a=page.locator('#gather'),hint=page.locator('#hint');
+  const a=page.locator('#gather'),hint=page.locator('#hint'),scene=page.locator('#scene');
+  // The clock is deliberately frozen; the real GLB loads asynchronously and
+  // the renderer publishes its readiness at sync. Keep advancing only until
+  // the authentic model and HUD are ready, not until the recipe becomes valid.
+  await expect.poll(async()=>{await waitInPlace(page,60);return scene.getAttribute('data-fours-modele');}).toBe('blender');
+  await waitInPlace(page,120);await expect(a).toBeEnabled();
   await expect(a).toHaveAccessibleName('Chauffer');await expect(a).not.toHaveClass(/primary/);
   await expect(hint).toHaveText(local);await expect(hint).toBeInViewport({ratio:1});
   async function noOverlap(sel:string){

@@ -116,3 +116,39 @@ test('paysage tactile : le Goulet visité est nommé et la bascule est accessibl
   await expect(page.locator('#map-open')).toBeFocused();
   await ctx.close();
 });
+
+test('carte tactile en mer : bouton réellement indisponible jusqu’au chargement du vrai canot',async({browser},info)=>{
+  const ctx=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+  const page=await ctx.newPage(),s=ready(),backup=serialize(newWorld(42));
+  Object.assign(s.player,s.rack);s.passage='chenal';
+  const departure=act(s);if(departure==='voile'||!departure.ok)throw Error('Canot attendu en mer');
+  const raw=serialize(s);
+  let pending:import('@playwright/test').Route|undefined;
+  await page.route('**/canot-*.glb',r=>{pending=r;});
+  try{
+    await page.addInitScript(({key,backup})=>{localStorage.setItem(key+'-backup',backup);},{key:slot,backup});
+    await load(page,s);
+    const button=page.locator('#map-open'),panel=page.locator('#map-panel');
+    const bytes=()=>page.evaluate(key=>[localStorage.getItem(key),localStorage.getItem(key+'-backup')],slot);
+    await expect.poll(()=>!!pending).toBe(true);
+    await expect(page.locator('#canot-loading-notice')).toBeVisible();
+    await expect(page.locator('#pause-panel')).toBeHidden();
+    expect(await bytes()).toEqual([raw,backup]);
+    await expect(button).toBeDisabled();
+    const box=(await button.boundingBox())!;
+    await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+    await expect(panel).toBeHidden();
+    expect(await bytes()).toEqual([raw,backup]);
+    await page.screenshot({path:info.outputPath('carte-canot-chargement.png')});
+    await pending!.continue();
+    await expect(page.locator('canvas')).toHaveAttribute('data-canot','blender');
+    await expect(button).toBeEnabled();
+    await expect(page.locator('#canot-loading-notice')).toBeHidden();
+    await expect(panel).toBeHidden();
+    await button.tap();
+    await expect(panel).toBeVisible();
+    await expect(page.locator('#map-title')).toHaveText('Carte de l’archipel');
+    await expect(page.locator('#map-svg [data-island]')).toHaveCount(2);
+    await page.screenshot({path:info.outputPath('carte-canot-reprise.png')});
+  }finally{await ctx.close();}
+});

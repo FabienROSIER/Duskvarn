@@ -1,0 +1,13 @@
+# Cumul laboratoire Naufragé + hache (23/12)
+
+Parent exact QA du Naufragé `b6edb4ed39f3ff416e44340898ca022de87069ec`, arbre `59095964cdc0cf1d9ba60b22472796908e7ebf08`. Patch strictement issu de `fc4a367bc72f9aa07525511e9cd73c8af1ee9ddf` par diff depuis son parent `81dd6034`; application sans conflit. Les 12 blobs de code, tests et docs repris sont **identiques** à la branche hache; la Cape corrigée reste blob `64a6f46b6db48605942937acae5e2cbaf7947bbd` exactement. Aucun modèle, asset GLB, scénario historique ou seuil modifié par le reparent.
+
+Vérification fraîche sur cette copie unique : `npm test` **633/633**, `npm run build` vert (warning chunk Vite historique), Playwright liste **483/166**, 483 identités uniques strictement identiques à la branche hache originale (pas de perte/ajout). Les sources `.blend` et GLB préexistantes inchangées. Aucun Chromium lancé à ce stade.
+
+Créneau ciblé après accord : `npx playwright test tests/heros-browser.spec.ts tests/cape-doublee.spec.ts tests/carnets-accueil.spec.ts tests/cap-hache.spec.ts --workers=1 --retries=0`. Suivi des vrais anciens parcours à entrée brute/horloge gelée, transport, hache équipée refusée/retour, craft sans paiement/reprise, sauvegardes. Aucun lancement avant libération du créneau commun. Pas de publication tant que la recette cumulée complète n'est pas produite.
+
+## Recette ciblée réelle — après libération H5
+
+Source exacte `52545b8ddad84eddc6bf6a58304d45e14a080aad`, arbre `da5a29c1ec248a3569c829d2280a1071b4c92d25`; Chromium cloud natif, 1 worker zéro retry. **18/18** : 3 hache prioritaires (28.2, 42.4, 20.5 s ; total 1m36s), 15 voisins (2m36s), aucun échec, skip ou retry. Le refus de hache équipée ne permet ni frappe/coupe ni débit, garde le sac, delta arbre, souffle et équipement; retry restaure la coupe native. La fabrication sans vrai GLB reste bloquée sans paiement, puis forge réelle payée (2 bois, 2 pierre, 1 fibre). Dernier coup, geste et prochaine frappe réels. Cap-hache3, Cape4 (transports chargés/refusés/tardifs, canot nuit), Carnets2, héros6 (marche, transport héros suspendu, retry et sauvegardes préservées, mouvement réduit, traversée et reprise au large). Aucun seuil/logiciel/test modifié entre candidat et recette.
+
+Preuves `docs/preuves/hache-cumul-23dec` : logs exacts, SHA256 d'origine et JPEG recodés sans retouche des captures réellement produites par les parcours voisins. Inspection de la marche portrait et de la reprise hache/paysage de nuit : héros réel visible, hache présente; aucun claim de qualité mobile générale. Les deux nouveaux parcours hache ont des assertions fonctionnelles réelles mais pas de screenshot spécifique. Toujours **NO-GO publication autonome** avant recette intégrale 483/483 et cumul définitif des autres lots.

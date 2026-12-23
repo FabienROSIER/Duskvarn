@@ -51,22 +51,25 @@ test('la manivelle et la poulie suivent un envoi réellement freiné, repris, re
     expect(error).toEqual([]);
   }finally{await c.close();}
 });
-test('la réserve reste utilisable sans GLB ; en mouvement réduit les mécanismes ne tournent pas',async({browser},info)=>{
+test('le montage attend les stations Blender ; le retry rend la commande et le mouvement réduit reste sans rotation',async({browser},info)=>{
   test.setTimeout(65000);
   const c=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:'reduce'});
   try{
-    const p=await c.newPage(),canvas=p.locator('canvas');let requests=0;
-    await p.route(asset,r=>{requests++;return r.abort();});
+    const p=await c.newPage(),canvas=p.locator('canvas');const requests:string[]=[];
+    await p.route(/stations-cable-.*\.glb/,r=>{requests.push(r.request().url());return requests.length===1?r.abort():r.continue();});
     await resume(p,serialize(seed('upper')));
-    await expect.poll(()=>requests).toBe(1);
-    await expect(canvas).toHaveAttribute('data-stations-cable','secours');
-    await p.locator('#cable-rig').click();
-    expect((await read(p)).cable?.phase).toBe('pret');
+    await expect.poll(()=>requests.length).toBe(1);
+    await expect(canvas).toHaveAttribute('data-stations-cable','indisponible');
+    await expect(p.locator('#cable-rig')).toBeDisabled();
+    await p.locator('#cable-rig').evaluate(el=>el.dispatchEvent(new Event('click',{bubbles:true})));
+    expect((await read(p)).cable).toBeUndefined();
     await p.locator('#pause').click();
-    await expect(p.locator('#models-status')).toContainText('Stations du câble · secours');
-    await p.unroute(asset);await p.locator('#retry-models').click();
+    await expect(p.locator('#models-status')).toContainText('Stations du câble · indisponible');
+    await p.locator('#retry-models').click();
     await expect(canvas).toHaveAttribute('data-stations-cable','blender');
-    await p.locator('#resume').click();
+    expect(requests).toHaveLength(2);expect(requests[0]).not.toBe(requests[1]);
+    await p.locator('#resume').click();await p.locator('#cable-rig').click();
+    expect((await read(p)).cable?.phase).toBe('pret');
     await p.locator('#camera-right').click();
     await p.screenshot({path:info.outputPath('04-station-haute-pc.png')});
   }finally{await c.close();}
@@ -77,6 +80,8 @@ test('la réserve reste utilisable sans GLB ; en mouvement réduit les mécanism
     await expect(p.locator('canvas')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});
     await p.locator('#cable-one').tap();
     expect((await read(p)).cable?.phase).toBe('descente');
+    await expect(p.locator('canvas')).toHaveAttribute('data-tether-cable','blender');
+    await expect(p.locator('canvas')).toHaveAttribute('data-tether-visible','oui');
     await expect(p.locator('canvas')).toHaveAttribute('data-stations-motion','repos');
     expect(worldCableStatus(await read(p)).enTrajet).toBe(1);
     await p.screenshot({path:info.outputPath('05-station-basse-paysage-reduit.png')});

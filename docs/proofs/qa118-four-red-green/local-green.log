@@ -1,0 +1,16 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:34) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:47) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:82) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/four-hint.spec.ts:10:2 › Aide four sans préparation 320×480 › lire le geste, bouton grisé et vrai refus sans changer le carnet (4.1s)
+  ✓  2 tests/four-hint.spec.ts:10:2 › Aide four sans préparation 844×390 › lire le geste, bouton grisé et vrai refus sans changer le carnet (4.1s)
+  ✓  3 tests/fours-atlas-piste.spec.ts:28:2 › Piste libre 844×390 › après la Cité, ancien atelier lisible sur l’Atlas et non sur les autres cartes, aucune écriture (3.9s)
+
+  3 passed (16.4s)

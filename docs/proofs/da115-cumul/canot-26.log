@@ -1,0 +1,39 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 26 tests using 1 worker
+
+(node:80) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/audit-waterline.spec.ts:4:1 › rendu du canot réel en mer : shader valide et coque lisible (2.9s)
+  ✓   2 tests/canot-browser.spec.ts:16:1 › le canot du Chenal conserve les commandes clavier et revient avec la sauvegarde réellement rejouée (19.1s)
+  ✓   3 tests/canot-browser.spec.ts:48:1 › en mer le tactile mouvement réduit protège le carnet puis reprend avec le vrai canot (8.7s)
+  ✓   4 tests/canot-browser.spec.ts:89:1 › le nouveau GLB ne démarre pas tant que la navigation est verrouillée (4.2s)
+  ✓   5 tests/canot-browser.spec.ts:98:1 › départ refusé sans vrai GLB et un Rivage retardé n’écrase pas l’atlas (22.5s)
+  ✓   6 tests/canot-browser.spec.ts:130:1 › ancien carnet en mer : transport suspendu, délai borné, réessai distinct et réponse tardive sans mutation (20.9s)
+  ✓   7 tests/canot-browser.spec.ts:143:38 › chargement sain en mer : reprise automatique après vrai GLB (7.6s)
+  ✓   8 tests/canot-browser.spec.ts:143:38 › chargement sain en mer : reprise volontaire conservée (12.0s)
+  ✓   9 tests/canot-proue.spec.ts:12:3 › proue réelle 320×480 t=1120 : pose à vue, virage et reprise (19.1s)
+  ✓  10 tests/canot-proue.spec.ts:12:3 › proue réelle 320×480 t=1610 : pose à vue, virage et reprise (31.0s)
+  ✓  11 tests/canot-proue.spec.ts:12:3 › proue réelle 844×390 t=1120 : pose à vue, virage et reprise (19.9s)
+  ✓  12 tests/carnet-mer-ui.spec.ts:3:1 › carnet de mer : les valeurs ont un nom lisible sans survol, même sur téléphone (6.2s)
+  ✓  13 tests/cloches-cap.spec.ts:12:2 › Cap des Cloches tactile 320×480 › choisir le quai de retour au lieu du Goulet, sans changer le carnet et accoster vraiment (7.0s)
+  ✓  14 tests/cloches-cap.spec.ts:12:2 › Cap des Cloches tactile 844×390 › choisir le quai de retour au lieu du Goulet, sans changer le carnet et accoster vraiment (7.4s)
+  ✓  15 tests/cloches-cap.spec.ts:39:1 › les deux caps sont utilisables au clavier en 320, reprise rétablit le cap historique, pas de choix avant découverte (16.0s)
+  ✓  16 tests/cloches-entree-native.spec.ts:34:1 › ancien carnet : départ du Goulet depuis les vrais contrôles (3.9s)
+  ✓  17 tests/cloches-entree-native.spec.ts:47:1 › entrée du jeu : la session de reprise Cloches doit réellement être reconnue (2.7s)
+  ✓  18 tests/cloches-entree-native.spec.ts:64:1 › accoster et rembarquer aux Cloches depuis une approche moteur sauvegardée (8.9s)
+  ✓  19 tests/cloches-entree-native.spec.ts:81:1 › le seul secours v7 s’exporte, se reprend puis se réimporte sans revenir à l’ancien quai (3.8s)
+  ✓  20 tests/cloches-entree-native.spec.ts:106:28 › Atlas Cloches : titre et position distincts au premier débarquement 42 (8.3s)
+  ✓  21 tests/cloches-entree-native.spec.ts:106:28 › Atlas Cloches : titre et position distincts au premier débarquement 233 (8.3s)
+  ✓  22 tests/cloches-entree-native.spec.ts:149:1 › l’Agir local engage les Cloches sans changer pose ni l’ancien carnet avant le geste (1.6s)
+  ✓  23 tests/cloches-rive-visible.spec.ts:7:2 › vrai retour depuis les Cloches 320×480 › reprise en mer : Goulet et ancien quai réellement présents, même pose et carnet (4.4s)
+  ✓  24 tests/cloches-rive-visible.spec.ts:7:2 › vrai retour depuis les Cloches 844×390 › reprise en mer : Goulet et ancien quai réellement présents, même pose et carnet (5.5s)
+  ✓  25 tests/cloches-rive-visible.spec.ts:26:2 › transition réelle tactile › même rive historique après transition de la vraie passe et reprise comparée (5.2s)
+  ✓  26 tests/cloches-rive-visible.spec.ts:49:1 › la reprise au cœur des Cloches ne charge pas le Goulet hors de vue (4.2s)
+
+  26 passed (4.4m)

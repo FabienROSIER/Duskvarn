@@ -19,7 +19,7 @@ for(const [seed,tactile] of [[42,true],[233,false]] as const){
       await p.goto('/');
       const press=async(sel:string)=>{if(tactile)await p.locator(sel).tap();else await p.locator(sel).click();};
       const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
-      await press('#continue');
+      await expect(p.locator('#continue')).toBeEnabled();await press('#continue');
       await p.clock.runFor(170);
       await press('#pause');
       const saved=await read();
@@ -27,7 +27,7 @@ for(const [seed,tactile] of [[42,true],[233,false]] as const){
       expect(saved.region).toBe('home');
       expect(wallAt(saved,saved.player),'le corps ne doit pas recouvrir une palissade').toBeUndefined();
       expect(dist(saved.player,first)).toBeLessThan(2.45);
-      await p.reload();await press('#continue');
+      await p.reload();await expect(p.locator('#continue')).toBeEnabled();await press('#continue');
       await p.clock.runFor(100);
       await press('#pause');
       const reopened=await read();

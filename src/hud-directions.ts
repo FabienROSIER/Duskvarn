@@ -40,3 +40,9 @@ export function bearing(el:HTMLElement,value:string,octant:number|null){
  path.setAttribute('transform','rotate('+(octant*45)+' 8 8)');
  svg.append(path);symbol.append(svg);el.append(' ',symbol);
 }
+
+/** Une reprise remet le compteur à zéro : ne pas confondre avec l'ancienne frame. */
+export function createHudFrameStamp(){
+ let previous:number|undefined;
+ return {reset(){previous=undefined;},take(tick:number){if(previous===tick)return false;previous=tick;return true;}};
+}

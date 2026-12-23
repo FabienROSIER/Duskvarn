@@ -1,0 +1,17 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:34) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:47) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:82) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/construction-blender-browser.spec.ts:90:2 › Transport construction › Mur II ancien reste jouable avec vrai Mur I temporaire et explicite, puis réessai sans dépense (18.5s)
+FROZEN PAUSE {"status":"","resume":false,"wall":"1","pause":false}
+FRAME STATUS Décor 3D · Blender — Naufragé · Blender — Établi · Blender — Mur II et porte · indisponible (à recharger) · Mur II affiché provisoirement en Mur I — Refuge sous roche · Blender — Ressources · Blender — Mur · Blender frozen native time 498.2999999999997 498.2999999999997
+  ✓  2 tests/construction-blender-pause-diagnostic.spec.ts:90:2 › Transport construction › Mur II ancien reste jouable avec vrai Mur I temporaire et explicite, puis réessai sans dépense (12.2s)
+
+  2 passed (35.4s)

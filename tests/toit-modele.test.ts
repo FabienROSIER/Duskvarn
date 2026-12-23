@@ -76,3 +76,35 @@ test('le rayon supplémentaire est borné au porteur et à sa toile sur le Goule
   assert.equal(carrierRoofInReach(read('pose-bord'),roof,1.97),false);
   assert.equal(serialize(s),before);
 });
+
+test('absence de toit garde le foyer protégé même à distance du toit, en distinguant la voile gratuite',async()=>{
+  const mod=await import('../src/construction-display.ts') as {roofAssetBarrier?:(s:ReturnType<typeof newWorld>,r:{toit:boolean;voile:boolean},e:boolean)=>boolean};
+  assert.ok(mod.roofAssetBarrier,'garde des toits absente');
+  const s=newWorld(42);s.bag={bois:40,pierre:20,fibre:20,baies:0};
+  Object.assign(s.player,{x:-8,z:5.2,a:0});assert.ok(place(s,'toit',{x:-8,z:8},0).ok);assert.ok(place(s,'feu',{x:-8,z:10.4},0).ok);
+  s.player.z=15.5;
+  const before=serialize(s),r={toit:false,voile:true};
+  assert.equal(mod.roofAssetBarrier(s,r,false),true);
+  assert.equal(mod.roofAssetBarrier(s,{...r,toit:true},false),false);
+  assert.equal(mod.roofAssetBarrier(s,r,true),false);assert.equal(serialize(s),before);
+  s.player.z=16.5;assert.equal(mod.roofAssetBarrier(s,r,false),false);
+  Object.assign(s.player,s.rack);assert.ok(choose(s,'toit').ok);Object.assign(s.player,s.shelter);
+  assert.equal(mod.roofAssetBarrier(s,{toit:true,voile:false},false),true);
+  assert.equal(mod.roofAssetBarrier(s,{toit:true,voile:true},false),false);
+  s.region='shoal';assert.equal(mod.roofAssetBarrier(s,{toit:true,voile:false},false),false);
+});
+
+test('les deux maillages Rivage historiques sont acceptés, pas un volume de secours ni une autre échelle',async()=>{
+  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+  const {BoxGeometry,Float32BufferAttribute,Mesh}=await import('three');
+  const {validRivageRoof}=await import('../src/rivage-blender.ts');
+  const raw=readFileSync(new URL('../src/assets/rivage.glb',import.meta.url));
+  const {scene}=await new GLTFLoader().parseAsync(Uint8Array.from(raw).buffer,'');
+  for(const name of ['frame','canvas'] as const){
+    const part=scene.getObjectByName(name);assert.ok(part instanceof Mesh);
+    assert.equal(validRivageRoof(part.geometry,name),true);
+    const copy=part.geometry.clone();copy.scale(2,2,2);assert.equal(validRivageRoof(copy,name),false);copy.dispose();
+  }
+  const fake=new BoxGeometry(3.7,2.4,2.68);fake.setAttribute('color',new Float32BufferAttribute(new Float32Array(fake.getAttribute('position').count*3).fill(1),3));
+  assert.equal(validRivageRoof(fake,'frame'),false);assert.equal(validRivageRoof(fake,'canvas'),false);fake.dispose();
+});

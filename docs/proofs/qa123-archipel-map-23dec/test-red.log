@@ -1,0 +1,51 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:36) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:49) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:84) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/carnet-archipel.spec.ts:120:1 › carte tactile en mer : bouton réellement indisponible jusqu’au chargement du vrai canot (12.8s)
+
+
+  1) tests/carnet-archipel.spec.ts:120:1 › carte tactile en mer : bouton réellement indisponible jusqu’au chargement du vrai canot 
+
+    Error: expect(locator).toBeDisabled() failed
+
+    Locator:  locator('#map-open')
+    Expected: disabled
+    Received: enabled
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toBeDisabled" locator('#map-open') with timeout 8000ms
+      - waiting for locator('#map-open')
+        19 × locator resolved to <button id="map-open" class="icon-button" title="Carte du rivage (M)" aria-label="Ouvrir la carte du rivage">…</button>
+           - unexpected value "enabled"
+
+
+      135 |     await expect(page.locator('#pause-panel')).toBeHidden();
+      136 |     expect(await bytes()).toEqual([raw,backup]);
+    > 137 |     await expect(button).toBeDisabled();
+          |                          ^
+      138 |     const box=(await button.boundingBox())!;
+      139 |     await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+      140 |     await expect(panel).toBeHidden();
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-123-archipel-fix/tests/carnet-archipel.spec.ts:137:26
+
+    Error Context: ../qa123-archipel-red/test-red/carnet-archipel-carte-tact-d2b31-au-chargement-du-vrai-canot/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../qa123-archipel-red/test-red/carnet-archipel-carte-tact-d2b31-au-chargement-du-vrai-canot/trace.zip
+    Usage:
+
+        npx playwright show-trace ../qa123-archipel-red/test-red/carnet-archipel-carte-tact-d2b31-au-chargement-du-vrai-canot/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/carnet-archipel.spec.ts:120:1 › carte tactile en mer : bouton réellement indisponible jusqu’au chargement du vrai canot 

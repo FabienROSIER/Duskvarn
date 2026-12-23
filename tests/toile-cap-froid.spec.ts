@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test,type BrowserContext,type TestInfo} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {dist,newWorld,restore,serialize,warmth,type State} from '../src/world.ts';
@@ -29,7 +30,10 @@ async function play(c:BrowserContext,s:State,info:TestInfo){
     const {data}=await input.send('Page.captureScreenshot',{format:'png'});
     await writeFile(info.outputPath(name+'.png'),Buffer.from(data,'base64'));
   };
-  await tap('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
+  // Le refuge se charge à portée visuelle, pas au rack situé sur l'autre bout du Rivage.
+  if(dist(s.player,s.shelter)<38)await waitRefugeReady(p,true);
+  else await expect(p.locator('#scene')).toHaveAttribute('data-refuge-transport','attente');
   return {p,tap,snap,toward,photo};
 }
 function anchor(wet:boolean){
@@ -91,7 +95,12 @@ test('après la vraie pose de toile, le toit garde son cap même à froid',async
   try{
     const s=anchor(true);Object.assign(s.player,s.rack,{temp:30});
     const {p,tap,snap,photo}=await play(c,s,info);
-    await tap('#gather');await tap('[data-choice="toit"]');const chosen=await snap();
+    await expect(p.locator('#scene')).toHaveAttribute('data-rivage','blender');
+    await expect(p.locator('#scene')).toHaveAttribute('data-quai-rivage','blender',{timeout:14000});
+    await expect(p.locator('#scene')).toHaveAttribute('data-quai-rivage-seed',String(s.seed));
+    await p.clock.runFor(150);
+    await expect(p.locator('#gather')).toBeEnabled();await tap('#gather');
+    await expect(p.locator('[data-choice="toit"]')).toBeEnabled();await tap('[data-choice="toit"]');const chosen=await snap();
     expect(chosen.choice).toBe('toit');expect(chosen.buildings.map(b=>b.kind)).toEqual(['toit']);
     await expect(p.locator('#hint')).toContainText('Ton toit est prêt');
     await expect(p.locator('#hint .direction-mark')).toBeVisible();

@@ -1,0 +1,786 @@
+[
+  {
+    "job": 158478280453,
+    "old": {
+      "file": "action-ready-android.spec.ts",
+      "line": 5,
+      "column": 2,
+      "title": [
+        "action-ready-android.spec.ts",
+        "Agir au bon état : full"
+      ]
+    },
+    "current": {
+      "file": "action-ready-android.spec.ts",
+      "line": 5,
+      "column": 2,
+      "title": [
+        "action-ready-android.spec.ts",
+        "Agir au bon état : full"
+      ]
+    },
+    "id": "d7dc1627f60f96be0c1a-a4244f93681f99038e0b"
+  },
+  {
+    "job": 158478280453,
+    "old": {
+      "file": "camp-par-rive.spec.ts",
+      "line": 4,
+      "column": 47,
+      "title": [
+        "camp-par-rive.spec.ts",
+        "Camp sur home : pas de distance trompeuse vers l’autre rive"
+      ]
+    },
+    "current": {
+      "file": "camp-par-rive.spec.ts",
+      "line": 5,
+      "column": 47,
+      "title": [
+        "camp-par-rive.spec.ts",
+        "Camp sur home : pas de distance trompeuse vers l’autre rive"
+      ]
+    },
+    "id": "90b962d33013e2fe0ba5-22a57171874697e92157"
+  },
+  {
+    "job": 158478280453,
+    "old": {
+      "file": "cap-lot-mur.spec.ts",
+      "line": 11,
+      "column": 24,
+      "title": [
+        "cap-lot-mur.spec.ts",
+        "un lot mûr accessible passe d’abord : scierie"
+      ]
+    },
+    "current": {
+      "file": "cap-lot-mur.spec.ts",
+      "line": 12,
+      "column": 24,
+      "title": [
+        "cap-lot-mur.spec.ts",
+        "un lot mûr accessible passe d’abord : scierie"
+      ]
+    },
+    "id": "7e354b162103cda0886a-30bc85d93a1e25034f84"
+  },
+  {
+    "job": 158478280453,
+    "old": {
+      "file": "carte-atelier-rivage.spec.ts",
+      "line": 70,
+      "column": 1,
+      "title": [
+        "carte-atelier-rivage.spec.ts",
+        "près du premier foyer, le potager ne crée pas de deuxième repère"
+      ]
+    },
+    "current": {
+      "file": "carte-atelier-rivage.spec.ts",
+      "line": 71,
+      "column": 1,
+      "title": [
+        "carte-atelier-rivage.spec.ts",
+        "près du premier foyer, le potager ne crée pas de deuxième repère"
+      ]
+    },
+    "id": "dff35b9035b394c51fe0-5f8357947d9051a3a0d8"
+  },
+  {
+    "job": 158478280476,
+    "old": {
+      "file": "construction-blender-browser.spec.ts",
+      "line": 42,
+      "column": 2,
+      "title": [
+        "construction-blender-browser.spec.ts",
+        "Construction Blender 320×480",
+        "Mur I vrai puis renfort II même pose, paiement unique, reprise"
+      ]
+    },
+    "current": {
+      "file": "construction-blender-browser.spec.ts",
+      "line": 47,
+      "column": 2,
+      "title": [
+        "construction-blender-browser.spec.ts",
+        "Construction Blender 320×480",
+        "Mur I vrai puis renfort II même pose, paiement unique, reprise"
+      ]
+    },
+    "id": "c1b70288544dca116654-b5a8fccec2aba538585d"
+  },
+  {
+    "job": 158478280476,
+    "old": {
+      "file": "construction-blender-browser.spec.ts",
+      "line": 42,
+      "column": 2,
+      "title": [
+        "construction-blender-browser.spec.ts",
+        "Construction Blender 844×390",
+        "Mur I vrai puis renfort II même pose, paiement unique, reprise"
+      ]
+    },
+    "current": {
+      "file": "construction-blender-browser.spec.ts",
+      "line": 47,
+      "column": 2,
+      "title": [
+        "construction-blender-browser.spec.ts",
+        "Construction Blender 844×390",
+        "Mur I vrai puis renfort II même pose, paiement unique, reprise"
+      ]
+    },
+    "id": "c1b70288544dca116654-cc402bb86ccc3437d0b9"
+  },
+  {
+    "job": 158478280476,
+    "old": {
+      "file": "construction-blender-browser.spec.ts",
+      "line": 116,
+      "column": 2,
+      "title": [
+        "construction-blender-browser.spec.ts",
+        "Aucun paiement sans modèle de construction",
+        "renfort neuf : Mur I vrai reste utilisable, paiement refusé sans GLB puis réussi au retour"
+      ]
+    },
+    "current": {
+      "file": "construction-blender-browser.spec.ts",
+      "line": 123,
+      "column": 2,
+      "title": [
+        "construction-blender-browser.spec.ts",
+        "Aucun paiement sans modèle de construction",
+        "renfort neuf : Mur I vrai reste utilisable, paiement refusé sans GLB puis réussi au retour"
+      ]
+    },
+    "id": "c1b70288544dca116654-3700132a54f3d508995e"
+  },
+  {
+    "job": 158478280476,
+    "old": {
+      "file": "four-hint.spec.ts",
+      "line": 10,
+      "column": 2,
+      "title": [
+        "four-hint.spec.ts",
+        "Aide four sans préparation 320×480",
+        "lire le geste, bouton grisé et vrai refus sans changer le carnet"
+      ]
+    },
+    "current": {
+      "file": "four-hint.spec.ts",
+      "line": 10,
+      "column": 2,
+      "title": [
+        "four-hint.spec.ts",
+        "Aide four sans préparation 320×480",
+        "lire le geste, bouton grisé et vrai refus sans changer le carnet"
+      ]
+    },
+    "id": "1942aab1ce4072f448d9-df3f572e732c6feb12e7"
+  },
+  {
+    "job": 158478280476,
+    "old": {
+      "file": "four-hint.spec.ts",
+      "line": 10,
+      "column": 2,
+      "title": [
+        "four-hint.spec.ts",
+        "Aide four sans préparation 844×390",
+        "lire le geste, bouton grisé et vrai refus sans changer le carnet"
+      ]
+    },
+    "current": {
+      "file": "four-hint.spec.ts",
+      "line": 10,
+      "column": 2,
+      "title": [
+        "four-hint.spec.ts",
+        "Aide four sans préparation 844×390",
+        "lire le geste, bouton grisé et vrai refus sans changer le carnet"
+      ]
+    },
+    "id": "1942aab1ce4072f448d9-c1b09a5b3648141afeb7"
+  },
+  {
+    "job": 158478280476,
+    "old": {
+      "file": "fours-atlas-piste.spec.ts",
+      "line": 28,
+      "column": 2,
+      "title": [
+        "fours-atlas-piste.spec.ts",
+        "Piste libre 844×390",
+        "après la Cité, ancien atelier lisible sur l’Atlas et non sur les autres cartes, aucune écriture"
+      ]
+    },
+    "current": {
+      "file": "fours-atlas-piste.spec.ts",
+      "line": 28,
+      "column": 2,
+      "title": [
+        "fours-atlas-piste.spec.ts",
+        "Piste libre 844×390",
+        "après la Cité, ancien atelier lisible sur l’Atlas et non sur les autres cartes, aucune écriture"
+      ]
+    },
+    "id": "65bf8e5eda1610d9cbdb-21cb9e1dcfc610680d41"
+  },
+  {
+    "job": 158478280476,
+    "old": {
+      "file": "horloge-premiere-nuit.spec.ts",
+      "line": 9,
+      "column": 3,
+      "title": [
+        "horloge-premiere-nuit.spec.ts",
+        "horloge de première nuit foyer 320×480"
+      ]
+    },
+    "current": {
+      "file": "horloge-premiere-nuit.spec.ts",
+      "line": 10,
+      "column": 3,
+      "title": [
+        "horloge-premiere-nuit.spec.ts",
+        "horloge de première nuit foyer 320×480"
+      ]
+    },
+    "id": "a04b54b73cefad4170fa-cca1ff73c884b068856c"
+  },
+  {
+    "job": 158478280476,
+    "old": {
+      "file": "horloge-premiere-nuit.spec.ts",
+      "line": 9,
+      "column": 3,
+      "title": [
+        "horloge-premiere-nuit.spec.ts",
+        "horloge de première nuit novice 320×480"
+      ]
+    },
+    "current": {
+      "file": "horloge-premiere-nuit.spec.ts",
+      "line": 10,
+      "column": 3,
+      "title": [
+        "horloge-premiere-nuit.spec.ts",
+        "horloge de première nuit novice 320×480"
+      ]
+    },
+    "id": "a04b54b73cefad4170fa-ecbf14ff5b34d4f7c625"
+  },
+  {
+    "job": 158478280476,
+    "old": {
+      "file": "horloge-premiere-nuit.spec.ts",
+      "line": 9,
+      "column": 3,
+      "title": [
+        "horloge-premiere-nuit.spec.ts",
+        "horloge de première nuit foyer 320×568"
+      ]
+    },
+    "current": {
+      "file": "horloge-premiere-nuit.spec.ts",
+      "line": 10,
+      "column": 3,
+      "title": [
+        "horloge-premiere-nuit.spec.ts",
+        "horloge de première nuit foyer 320×568"
+      ]
+    },
+    "id": "a04b54b73cefad4170fa-a0b3f2acce3c03134c5b"
+  },
+  {
+    "job": 158478280476,
+    "old": {
+      "file": "horloge-premiere-nuit.spec.ts",
+      "line": 9,
+      "column": 3,
+      "title": [
+        "horloge-premiere-nuit.spec.ts",
+        "horloge de première nuit novice 320×568"
+      ]
+    },
+    "current": {
+      "file": "horloge-premiere-nuit.spec.ts",
+      "line": 10,
+      "column": 3,
+      "title": [
+        "horloge-premiere-nuit.spec.ts",
+        "horloge de première nuit novice 320×568"
+      ]
+    },
+    "id": "a04b54b73cefad4170fa-542e5332a070ace427c7"
+  },
+  {
+    "job": 158478280476,
+    "old": {
+      "file": "mur-browser.spec.ts",
+      "line": 16,
+      "column": 1,
+      "title": [
+        "mur-browser.spec.ts",
+        "pose clavier en mode Lié, repli sur Rivage puis retry du panneau après reprise"
+      ]
+    },
+    "current": {
+      "file": "mur-browser.spec.ts",
+      "line": 17,
+      "column": 1,
+      "title": [
+        "mur-browser.spec.ts",
+        "pose clavier en mode Lié, repli sur Rivage puis retry du panneau après reprise"
+      ]
+    },
+    "id": "5c084191d8f1ef7815e3-a2c659456ca31b5d9d2c"
+  },
+  {
+    "job": 158478280476,
+    "old": {
+      "file": "mur-browser.spec.ts",
+      "line": 100,
+      "column": 1,
+      "title": [
+        "mur-browser.spec.ts",
+        "deux vrais panneaux refusés : aucun fantôme ni paiement puis pose après retry"
+      ]
+    },
+    "current": {
+      "file": "mur-browser.spec.ts",
+      "line": 103,
+      "column": 1,
+      "title": [
+        "mur-browser.spec.ts",
+        "deux vrais panneaux refusés : aucun fantôme ni paiement puis pose après retry"
+      ]
+    },
+    "id": "5c084191d8f1ef7815e3-6e17cf2df5f8a77fd46c"
+  },
+  {
+    "job": 158478280476,
+    "old": {
+      "file": "mur-renfort.spec.ts",
+      "line": 4,
+      "column": 1,
+      "title": [
+        "mur-renfort.spec.ts",
+        "acheter le renfort depuis le carnet Camp puis reprendre le même mur"
+      ]
+    },
+    "current": {
+      "file": "mur-renfort.spec.ts",
+      "line": 5,
+      "column": 1,
+      "title": [
+        "mur-renfort.spec.ts",
+        "acheter le renfort depuis le carnet Camp puis reprendre le même mur"
+      ]
+    },
+    "id": "c01d0505a79dc852c170-3155b18e4f74e4de8456"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "premier-poisson.spec.ts",
+      "line": 45,
+      "column": 3,
+      "title": [
+        "premier-poisson.spec.ts",
+        "même pêche, stockage et soin natifs : sainFoyer"
+      ]
+    },
+    "current": {
+      "file": "premier-poisson.spec.ts",
+      "line": 54,
+      "column": 3,
+      "title": [
+        "premier-poisson.spec.ts",
+        "même pêche, stockage et soin natifs : sainFoyer"
+      ]
+    },
+    "id": "43738f0c0c9742615ce3-003a2d010e6b56186a39"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "premiere-nuit-libre.spec.ts",
+      "line": 42,
+      "column": 1,
+      "title": [
+        "premiere-nuit-libre.spec.ts",
+        "320×480 : rentrer au sec sans feu ne relance pas le trajet de la voile"
+      ]
+    },
+    "current": {
+      "file": "premiere-nuit-libre.spec.ts",
+      "line": 46,
+      "column": 1,
+      "title": [
+        "premiere-nuit-libre.spec.ts",
+        "320×480 : rentrer au sec sans feu ne relance pas le trajet de la voile"
+      ]
+    },
+    "id": "4cbf925829788df6fd0b-613f4e35db0707d77ac9"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "premiere-nuit-libre.spec.ts",
+      "line": 86,
+      "column": 1,
+      "title": [
+        "premiere-nuit-libre.spec.ts",
+        "320×480 : sans hache, l’indice de pierre et sa flèche restent associés sous la roche"
+      ]
+    },
+    "current": {
+      "file": "premiere-nuit-libre.spec.ts",
+      "line": 90,
+      "column": 1,
+      "title": [
+        "premiere-nuit-libre.spec.ts",
+        "320×480 : sans hache, l’indice de pierre et sa flèche restent associés sous la roche"
+      ]
+    },
+    "id": "4cbf925829788df6fd0b-94327e85105b75a16efb"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "production-lot-a-portee.spec.ts",
+      "line": 7,
+      "column": 35,
+      "title": [
+        "production-lot-a-portee.spec.ts",
+        "lot retirable à portée avant lot bloqué · tactile 320×480"
+      ]
+    },
+    "current": {
+      "file": "production-lot-a-portee.spec.ts",
+      "line": 9,
+      "column": 35,
+      "title": [
+        "production-lot-a-portee.spec.ts",
+        "lot retirable à portée avant lot bloqué · tactile 320×480"
+      ]
+    },
+    "id": "c8dd311c13a4a33697a1-05b963a37c72a8a1bc60"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "production-lot-a-portee.spec.ts",
+      "line": 7,
+      "column": 35,
+      "title": [
+        "production-lot-a-portee.spec.ts",
+        "lot retirable à portée avant lot bloqué · clavier"
+      ]
+    },
+    "current": {
+      "file": "production-lot-a-portee.spec.ts",
+      "line": 9,
+      "column": 35,
+      "title": [
+        "production-lot-a-portee.spec.ts",
+        "lot retirable à portée avant lot bloqué · clavier"
+      ]
+    },
+    "id": "c8dd311c13a4a33697a1-0f52c5ca7c5ae3dc684e"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "recette-casier.spec.ts",
+      "line": 84,
+      "column": 49,
+      "title": [
+        "recette-casier.spec.ts",
+        "portrait",
+        "aucun raccourci vers le stock loin"
+      ]
+    },
+    "current": {
+      "file": "recette-casier.spec.ts",
+      "line": 84,
+      "column": 49,
+      "title": [
+        "recette-casier.spec.ts",
+        "portrait",
+        "aucun raccourci vers le stock loin"
+      ]
+    },
+    "id": "98fb780a2c2c50c9fe73-1be407eb4232543e7573"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "recolte-clavier.spec.ts",
+      "line": 8,
+      "column": 3,
+      "title": [
+        "recolte-clavier.spec.ts",
+        "après récolte, le clavier reste à la prochaine action du même potager 42"
+      ]
+    },
+    "current": {
+      "file": "recolte-clavier.spec.ts",
+      "line": 8,
+      "column": 3,
+      "title": [
+        "recolte-clavier.spec.ts",
+        "après récolte, le clavier reste à la prochaine action du même potager 42"
+      ]
+    },
+    "id": "1a0a0f6a948ee7183848-5d10d723ea3a5de87674"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "recolte-clavier.spec.ts",
+      "line": 8,
+      "column": 3,
+      "title": [
+        "recolte-clavier.spec.ts",
+        "après récolte, le clavier reste à la prochaine action du même potager 233"
+      ]
+    },
+    "current": {
+      "file": "recolte-clavier.spec.ts",
+      "line": 8,
+      "column": 3,
+      "title": [
+        "recolte-clavier.spec.ts",
+        "après récolte, le clavier reste à la prochaine action du même potager 233"
+      ]
+    },
+    "id": "1a0a0f6a948ee7183848-988619b1df126e1da4e1"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "recolte-clavier.spec.ts",
+      "line": 36,
+      "column": 3,
+      "title": [
+        "recolte-clavier.spec.ts",
+        "un retrait refusé ne bouge ni le lot ni le focus clavier"
+      ]
+    },
+    "current": {
+      "file": "recolte-clavier.spec.ts",
+      "line": 36,
+      "column": 3,
+      "title": [
+        "recolte-clavier.spec.ts",
+        "un retrait refusé ne bouge ni le lot ni le focus clavier"
+      ]
+    },
+    "id": "1a0a0f6a948ee7183848-b25c8a4abc095877bbae"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "recolte-clavier.spec.ts",
+      "line": 36,
+      "column": 3,
+      "title": [
+        "recolte-clavier.spec.ts",
+        "sans bois, le clavier reste sur le titre de la scierie"
+      ]
+    },
+    "current": {
+      "file": "recolte-clavier.spec.ts",
+      "line": 36,
+      "column": 3,
+      "title": [
+        "recolte-clavier.spec.ts",
+        "sans bois, le clavier reste sur le titre de la scierie"
+      ]
+    },
+    "id": "1a0a0f6a948ee7183848-8ad3c595f0b4137aa6fe"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "retour-camp-libre.spec.ts",
+      "line": 42,
+      "column": 1,
+      "title": [
+        "retour-camp-libre.spec.ts",
+        "même camp après la première traversée : le cap revient en sortant et se tait quand on reprend le semis"
+      ]
+    },
+    "current": {
+      "file": "retour-camp-libre.spec.ts",
+      "line": 46,
+      "column": 1,
+      "title": [
+        "retour-camp-libre.spec.ts",
+        "même camp après la première traversée : le cap revient en sortant et se tait quand on reprend le semis"
+      ]
+    },
+    "id": "b4b78b6f899b5433cfcd-3d2cabe054b8e6234c81"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "retour-camp-libre.spec.ts",
+      "line": 86,
+      "column": 1,
+      "title": [
+        "retour-camp-libre.spec.ts",
+        "la priorité du vrai lot mûr dans le camp reste visible et la récolte remet le camp au premier plan"
+      ]
+    },
+    "current": {
+      "file": "retour-camp-libre.spec.ts",
+      "line": 90,
+      "column": 1,
+      "title": [
+        "retour-camp-libre.spec.ts",
+        "la priorité du vrai lot mûr dans le camp reste visible et la récolte remet le camp au premier plan"
+      ]
+    },
+    "id": "b4b78b6f899b5433cfcd-1b09f2185db56a4d91ba"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "soins-contexte.spec.ts",
+      "line": 93,
+      "column": 1,
+      "title": [
+        "soins-contexte.spec.ts",
+        "844×390 : le vrai foyer montre le choix d’attendre ou de braiser"
+      ]
+    },
+    "current": {
+      "file": "soins-contexte.spec.ts",
+      "line": 104,
+      "column": 1,
+      "title": [
+        "soins-contexte.spec.ts",
+        "844×390 : le vrai foyer montre le choix d’attendre ou de braiser"
+      ]
+    },
+    "id": "304c07829383274a4f28-32901dd7f9050c83b9e5"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "soins-contexte.spec.ts",
+      "line": 118,
+      "column": 1,
+      "title": [
+        "soins-contexte.spec.ts",
+        "320×480 : à vie pleine, le foyer ne promet pas un soin en cours"
+      ]
+    },
+    "current": {
+      "file": "soins-contexte.spec.ts",
+      "line": 129,
+      "column": 1,
+      "title": [
+        "soins-contexte.spec.ts",
+        "320×480 : à vie pleine, le foyer ne promet pas un soin en cours"
+      ]
+    },
+    "id": "304c07829383274a4f28-e065e500d941b2affcbd"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "titre-bac-cale.spec.ts",
+      "line": 117,
+      "column": 1,
+      "title": [
+        "titre-bac-cale.spec.ts",
+        "si la dalle témoin est occupée, le titre reste descriptif sans annoncer une pose"
+      ]
+    },
+    "current": {
+      "file": "titre-bac-cale.spec.ts",
+      "line": 124,
+      "column": 1,
+      "title": [
+        "titre-bac-cale.spec.ts",
+        "si la dalle témoin est occupée, le titre reste descriptif sans annoncer une pose"
+      ]
+    },
+    "id": "b0bb27ecd2ddd666b5d4-eab6d4822d6b7fd58179"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "titre-bac-cale.spec.ts",
+      "line": 132,
+      "column": 1,
+      "title": [
+        "titre-bac-cale.spec.ts",
+        "un foyer peut prendre les trois dernières pierres sans retrait et le bac remonte vide"
+      ]
+    },
+    "current": {
+      "file": "titre-bac-cale.spec.ts",
+      "line": 139,
+      "column": 1,
+      "title": [
+        "titre-bac-cale.spec.ts",
+        "un foyer peut prendre les trois dernières pierres sans retrait et le bac remonte vide"
+      ]
+    },
+    "id": "b0bb27ecd2ddd666b5d4-9df2606fb926bfd6a0e5"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "toile-cap-froid.spec.ts",
+      "line": 90,
+      "column": 1,
+      "title": [
+        "toile-cap-froid.spec.ts",
+        "après la vraie pose de toile, le toit garde son cap même à froid"
+      ]
+    },
+    "current": {
+      "file": "toile-cap-froid.spec.ts",
+      "line": 93,
+      "column": 1,
+      "title": [
+        "toile-cap-froid.spec.ts",
+        "après la vraie pose de toile, le toit garde son cap même à froid"
+      ]
+    },
+    "id": "bdbcb2b4c3a5d7164aea-4656e455f155638bae2a"
+  },
+  {
+    "job": 158478280481,
+    "old": {
+      "file": "veille-rivage.spec.ts",
+      "line": 7,
+      "column": 1,
+      "title": [
+        "veille-rivage.spec.ts",
+        "un vrai foyer au Rivage arrête et sauvegarde au premier instant sec sans avoir traversé"
+      ]
+    },
+    "current": {
+      "file": "veille-rivage.spec.ts",
+      "line": 8,
+      "column": 1,
+      "title": [
+        "veille-rivage.spec.ts",
+        "un vrai foyer au Rivage arrête et sauvegarde au premier instant sec sans avoir traversé"
+      ]
+    },
+    "id": "035c4a8f32737d81c7f2-becb7c84de37c8aec286"
+  }
+]

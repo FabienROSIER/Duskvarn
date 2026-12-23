@@ -7,13 +7,14 @@ const fixture=JSON.parse(readFileSync(new URL('./fixtures/recif-detour-v2.json',
   {state:string;marker:P;normal:string};
 const key='duskvarn-v1-1',refusal='Récif sur la route directe',coldWarning='Froid · récif à contourner';
 const arrow='#hint .direction-mark';
-async function ouvre(browser:Browser,raw:string){
-  const c=await browser.newContext({viewport:{width:320,height:480},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+async function ouvre(browser:Browser,raw:string,blockRivage=false,viewport={width:320,height:480}){
+  const c=await browser.newContext({viewport,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   const p=await c.newPage(),cdp=await c.newCDPSession(p),errors:string[]=[];
   p.on('pageerror',e=>errors.push(e.message));
   const t=new Date('2026-12-21T09:10:00Z');
   await p.clock.install({time:t});await p.clock.pauseAt(new Date(t.getTime()+1000));
   await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
+  if(blockRivage)await p.route('**/rivage-*.glb',r=>r.abort());
   await p.goto('/');
   const tap=async (sel:string)=>{
     const l=p.locator(sel),b=await l.boundingBox();expect(b,sel).not.toBeNull();
@@ -23,7 +24,8 @@ async function ouvre(browser:Browser,raw:string){
   };
   const bytes=()=>p.evaluate(k=>localStorage.getItem(k)!,key);
   const run=(ms:number)=>p.clock.runFor(ms);
-  await tap('#continue');await run(580);
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(16);
+  await expect(p.locator('#scene')).toHaveAttribute('data-canot','blender');await run(580);await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});
   return {c,p,cdp,tap,bytes,run,errors};
 }
 async function lisible(p:Page){
@@ -171,4 +173,26 @@ test('à portée de la vraie cale, l’avis de ralentir puis Accoster ne changen
     expect(restore(await bytes())!.nav).toMatchObject({mode:'moored',dock:'home'});
     expect(errors).toEqual([]);
   }finally{await c.close();}
+});
+
+for(const viewport of [{width:320,height:480},{width:844,height:390}])test(`Récif et fenêtres maritimes Blender sans réseau commun ${viewport.width}`,async({browser},info)=>{
+ const {c,p,tap,run,bytes,errors}=await ouvre(browser,fixture.state,true,viewport);
+ try{
+  await expect(p.locator('#scene')).toHaveAttribute('data-rivage','secours');
+  await expect(p.locator('#scene')).toHaveAttribute('data-amers-rivage','blender');
+  await expect(p.locator('#scene')).toHaveAttribute('data-amers-optiques-triangles','380');
+  await expect(p.locator('#hint')).toHaveText(refusal);
+  await expect(p.locator(arrow)).toHaveCount(0);
+  await expect(p.locator('.world-marker')).toBeHidden();
+  await p.screenshot({path:info.outputPath('recif-blender-premier-rendu.png')});
+  await tap('#map-open');await expect(p.locator('#map-svg .chart-reef')).toHaveCount(1);
+  const before=await bytes();await run(250);expect(await bytes()).toBe(before);
+  await tap('#map-close');await run(165);
+  await expect(p.locator('#hint')).toHaveText(refusal);
+  await expect(p.locator(arrow)).toHaveCount(0);
+  await expect(p.locator('#scene')).toHaveAttribute('data-amers-rivage','blender');
+  await expect(p.locator('#scene')).toHaveAttribute('data-amers-optiques-triangles','380');
+  expect(restore(await bytes())!.bag).toEqual(restore(fixture.state)!.bag);
+  expect(errors).toEqual([]);
+ }finally{await c.close();}
 });

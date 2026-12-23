@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="740" viewBox="0 0 1240 740">
+<rect width="1240" height="740" fill="#14292c"/>
+<g font-family="sans-serif" fill="#f4e5c4">
+<text x="40" y="48" font-size="28" font-weight="bold">DUSKVARN / ÉTABLI I — LIRE L’ATELIER À PETITE ÉCHELLE</text>
+<text x="40" y="75" font-size="14" fill="#b7cdc1">Planche de reprise .125 · quatre pieds / plateau / bobine de chanvre / maillet / mors d'étau · aucun nouvel outil</text>
+<path d="M40 90H1200" stroke="#78958b"/>
+<g stroke="#25322e" stroke-width="2.3" stroke-linejoin="round">
+<g transform="translate(42 101)">
+<path d="M120 231L136 230 137 434 118 450 97 437 101 255Z" fill="#765139"/>
+<path d="M154 239L172 227 180 420 158 432 144 419Z" fill="#9c7143"/>
+<path d="M490 225L507 207 521 412 498 431 480 415Z" fill="#79543b"/>
+<path d="M427 270L446 257 452 463 434 480 413 466Z" fill="#91623e"/>
+<path d="M127 367L440 414 439 429 125 382Z" fill="#426962"/>
+<path d="M129 370L438 417 432 421 130 375Z" fill="#73928a"/>
+<path d="M501 337L440 388 440 401 503 350Z" fill="#7a5537"/>
+<path d="M129 324L152 299 154 311 130 341Z" fill="#9f7245"/>
+<path d="M441 367L412 338 410 353 439 383Z" fill="#9e7145"/>
+<path d="M74 218L174 143 546 205 445 282Z" fill="#b18250"/>
+<path d="M74 218L445 282 445 303 74 239Z" fill="#8e603a"/>
+<path d="M445 282L546 205 546 225 445 303Z" fill="#6f4935"/>
+<path d="M174 143L546 205 519 224 148 163Z" fill="#c29360"/>
+<path d="M148 163L519 224 493 244 123 183Z" fill="#b57f49"/>
+<path d="M123 183L493 244 469 263 98 203Z" fill="#c38e55"/>
+<path d="M98 203L469 263 445 282 74 218Z" fill="#ba8652"/>
+<path d="M89 220L445 279M139 185L477 241M166 164L492 219" stroke="#aa7448" fill="none"/>
+<!-- vise -->
+<path d="M467 241L535 191 547 201 479 254 476 282 465 277Z" fill="#c49a63"/>
+<path d="M482 257L548 206 561 211 492 265 491 294 477 285Z" fill="#d4ad77"/>
+<path d="M492 265L561 211 561 236 492 294Z" fill="#976b45"/>
+<path d="M526 255L542 242 561 244 561 255 545 269 526 269Z" fill="#6b7778"/>
+<path d="M542 242L554 239 566 246 566 258 554 266 545 262Z" fill="#a3aaa1"/>
+<path d="M545 246L555 244 561 249 558 258 550 261 545 255Z" fill="#728282"/>
+<!-- spool -->
+<path d="M155 156L155 205Q188 224 221 206L221 156Z" fill="#bd9b62"/>
+<ellipse cx="188" cy="157" rx="33" ry="21" fill="#ddc693"/>
+<ellipse cx="188" cy="157" rx="24" ry="15" fill="#b89b66"/><ellipse cx="188" cy="157" rx="10" ry="6" fill="#806748"/>
+<path d="M155 167Q188 186 221 168 M155 177Q188 196 221 178 M155 187Q188 207 221 188 M155 197Q188 216 221 198" stroke="#e3c68e" stroke-width="4" fill="none"/>
+<!-- mallet -->
+<path d="M230 221L244 226 329 161 322 151Z" fill="#865c3e"/>
+<path d="M237 217L253 222 267 211 254 206Z" fill="#527369"/>
+<path d="M232 219L247 223" stroke="#c3a36d" stroke-width="2"/>
+<path d="M292 147L313 136 342 143 368 163 366 180 346 191 315 178 292 162Z" fill="#6d7f88"/>
+<path d="M292 147L313 136 342 143 354 152 330 164 307 158Z" fill="#97a5aa"/>
+<path d="M330 164L354 152 368 163 366 180 346 191 345 180Z" fill="#50626a"/>
+<path d="M309 143L327 148 325 173 317 168Z M321 143L335 146 334 177 328 174Z" fill="#d4bb83"/>
+<!-- boards -->
+<path d="M357 200L387 182 473 198 447 217 445 231 354 214Z" fill="#b38651"/>
+<path d="M359 189L387 168 477 187 451 207 449 219 357 201Z" fill="#d2ab72"/>
+<path d="M359 189L451 207 449 219 357 201Z" fill="#a1794f"/>
+<path d="M388 177L464 192" stroke="#a37842" fill="none"/>
+</g>
+<!-- top -->
+<g transform="translate(691 124)">
+<rect x="15" y="14" width="450" height="270" rx="5" fill="#8e5f35"/>
+<rect x="21" y="20" width="437" height="61" fill="#bf8c55"/>
+<rect x="21" y="85" width="437" height="61" fill="#c49460"/>
+<rect x="21" y="150" width="437" height="61" fill="#b98249"/>
+<rect x="21" y="215" width="437" height="63" fill="#c49056"/>
+<path d="M35 48H443M35 113H443M36 178H443M36 244H443" stroke="#a17649" fill="none"/>
+<circle cx="103" cy="119" r="38" fill="#d4b77c"/><circle cx="103" cy="119" r="29" fill="none" stroke="#987744" stroke-width="3"/><circle cx="103" cy="119" r="17" fill="none" stroke="#ae8b50"/><circle cx="103" cy="119" r="7" fill="#785c3d"/>
+<path d="M165 211L181 216 256 118 242 108Z" fill="#81563a"/>
+<path d="M167 207L183 210 197 193 182 188Z" fill="#446965"/>
+<path d="M206 79L237 64 291 83 296 112 270 132 215 112Z" fill="#83939a"/>
+<path d="M206 79L237 64 291 83 283 95 237 84 215 94Z" fill="#a4b0ae"/>
+<path d="M237 73L252 76 243 120 230 115Z M251 77L263 81 254 125 241 121Z" fill="#d7bd86"/>
+<path d="M326 129L425 142 420 182 322 165Z" fill="#d9b77b"/>
+<path d="M322 152L423 165 419 190 320 172Z" fill="#bb8b53"/>
+<rect x="440" y="150" width="13" height="85" fill="#b38a5b"/>
+<rect x="461" y="143" width="15" height="99" fill="#d6af74"/>
+<path d="M448 183H490V198H448Z" fill="#758383"/><circle cx="491" cy="191" r="11" fill="#9eaaa6"/>
+</g>
+</g>
+<g font-size="15" font-weight="bold" text-anchor="middle"><text x="338" y="604">TROIS-QUARTS · proportions de la table inchangées</text><text x="935" y="443">VUE DU DESSUS · trois masses lisibles</text></g>
+<g font-size="13" fill="#c9d7cb"><text x="691" y="469">A. Tête de silex plus large, ligatures visibles, manche patiné.</text><text x="691" y="492">B. Bobine claire, diamètre accentué, hauteur inchangée.</text><text x="691" y="515">C. Mors de bois épaissis, vis mat acier : aucun nouvel mécanisme.</text><text x="691" y="541">D. Plateau, appuis et planches de travail inchangés.</text></g>
+<g transform="translate(696 557)">
+<rect width="58" height="35" fill="#b18250"/><rect x="67" width="58" height="35" fill="#81563a"/><rect x="134" width="58" height="35" fill="#527369"/><rect x="201" width="58" height="35" fill="#d4bb83"/><rect x="268" width="58" height="35" fill="#83939a"/>
+<g font-size="12"><text y="52">Bois</text><text x="67" y="52">Pieds</text><text x="134" y="52">Patine</text><text x="201" y="52">Lin</text><text x="268" y="52">Silex</text></g>
+</g>
+<path d="M40 641H1200" stroke="#78958b"/>
+<text x="40" y="671" font-size="16" font-weight="bold">CONTRAT : même établi I, mêmes dimensions, plans et coûts. Aucun palier II ajouté.</text>
+<text x="40" y="696" font-size="14">Relief local des outils existants, couleurs de matière franches : les outils doivent se détacher même en petite vue. Pivot et collision exacts.</text>
+<text x="40" y="721" font-size="12" fill="#a9bfb0">Dessin original prospectif avant sculpture — aucune preuve rétroactive du modèle 0.1.17.</text>
+</g></svg>

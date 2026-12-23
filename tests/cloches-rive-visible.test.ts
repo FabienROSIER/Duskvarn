@@ -21,3 +21,22 @@ test('la rive visible garde une silhouette à distance, le vrai relief de visite
  // Large camera keeps the actual coastline of southern Aulnaie in range, even near Cloches.
  assert.equal(excursionShoalDetail({x:c.x-43,z:c.z+76},c,38),'silhouette');
 });
+
+test('montage tardif du ponton des Cloches : rendre la vraie scène avant le statut, sans répétition ni scène ancienne',async()=>{
+ const {presentLatePierFrame}=await import('../src/cloches-shore-visual.ts');const calls:string[]=[];
+ const draw=()=>calls.push('render'),publish=(d:string)=>calls.push(d);
+ assert.equal(presentLatePierFrame(false,'visite','absent',draw,publish),false);
+ assert.equal(presentLatePierFrame(true,'absent','absent',draw,publish),false);
+ assert.deepEqual(calls,[]);
+ assert.equal(presentLatePierFrame(true,'visite','absent',draw,publish),true);
+ assert.deepEqual(calls,['render','visite']);
+ assert.equal(presentLatePierFrame(true,'visite','visite',draw,publish),false);
+ assert.throws(()=>presentLatePierFrame(true,'silhouette','absent',()=>{throw Error('rendu non effectué');},publish));
+ assert.deepEqual(calls,['render','visite']);
+});
+test('première excursion : pas de mémoire de LOD de la rive historique, hystérésis interne inchangée',()=>{
+ const c={x:160,z:0},p={x:95,z:0};
+ assert.equal(excursionShoalDetail(p,c,25,'visite',true),'silhouette');
+ assert.equal(excursionShoalDetail(p,c,25,null,true),'silhouette');
+ assert.equal(excursionShoalDetail(p,c,25,'visite',false),'visite');
+});

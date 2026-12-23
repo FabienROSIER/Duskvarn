@@ -1,3 +1,4 @@
+import {waitFendReady} from './fend-ready.ts';
 import {expect,test,type Page,type TestInfo} from '@playwright/test';
 import {newWorld,place,serialize,type State} from '../src/world.ts';
 
@@ -44,7 +45,7 @@ async function boot(page:Page,s:State){
   await page.addInitScript(observeAudio);
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key:SAVE,raw:serialize(s)});
   await page.goto('/');
-  await page.locator('#continue').tap();
+  await page.locator('#continue').tap();if(s.enemy)await waitFendReady(page);
 }
 const sound=(p:Page)=>p.evaluate(()=>(window as unknown as TracedWindow).combatOscillators);
 const frequencies=async(p:Page)=> (await sound(p)).map(n=>n.frequency);

@@ -1,0 +1,57 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:34) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:47) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:82) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/action-ready-android.spec.ts:5:2 › Agir au bon état : full (18.2s)
+(node:183) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/cap-lot-mur.spec.ts:11:24 › un lot mûr accessible passe d’abord : scierie (19.9s)
+
+
+  1) tests/action-ready-android.spec.ts:5:2 › Agir au bon état : full ──────────────────────────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('#notice')
+    Expected substring: "Le sac ne peut pas"
+    Received string:    "Partie reprise, au moment exact de la sauvegarde."
+    Timeout: 8000ms
+
+    Call log:
+      - Expect "toContainText" locator('#notice') with timeout 8000ms
+      - waiting for locator('#notice')
+        7 × locator resolved to <p id="notice" role="status" data-tone="ok" aria-live="polite" aria-atomic="true">Partie reprise, au moment exact de la sauvegarde.</p>
+          - unexpected value "Partie reprise, au moment exact de la sauvegarde."
+        6 × locator resolved to <p hidden="" id="notice" role="status" data-tone="ok" aria-live="polite" aria-atomic="true">Partie reprise, au moment exact de la sauvegarde.</p>
+          - unexpected value "Partie reprise, au moment exact de la sauvegarde."
+
+
+      20 |     await expect(action).not.toHaveClass(/\bprimary\b/);
+      21 |     if(touch)await action.tap();else await p.keyboard.press('e');
+    > 22 |     await expect(p.locator('#notice')).toContainText(kind==='nothing'?'Approche une branche':kind==='wait'?'Caisse en route':'Le sac ne peut pas');
+         |                                        ^
+      23 |     await expect(action).not.toHaveClass(/\bprimary\b/);
+      24 |    }
+      25 |   }finally{await ctx.close();}
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-release-118-guard-fix/tests/action-ready-android.spec.ts:22:40
+
+    Error Context: ../../../../tmp/da118-guard-red/action-ready-android-Agir-au-bon-état-full/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/da118-guard-red/action-ready-android-Agir-au-bon-état-full/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/da118-guard-red/action-ready-android-Agir-au-bon-état-full/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/action-ready-android.spec.ts:5:2 › Agir au bon état : full ───────────────────────────────
+  1 passed (43.6s)
