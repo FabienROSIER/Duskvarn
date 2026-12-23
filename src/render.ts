@@ -1,3 +1,4 @@
+import {makeDebris,type DebrisParts} from './debris-blender.ts';
 import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
 import {makeFoursScene,type FoursView} from './fours-visual.ts';
@@ -712,7 +713,7 @@ function sceneryParts(){
   };
 }
 
-function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType<typeof sceneryParts>) {
+function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts:ReturnType<typeof sceneryParts>|undefined,debris:DebrisParts) {
   const seed=s.seed, home=s.shelter, ruin=s.ruins, rack=s.rack;
   const out=new T.Group(), stone=new Clay();
   const at=(p:Point, x=0, z=0) => heightAt(seed,p.x+x,p.z+z);
@@ -720,20 +721,20 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType
   for(const [x,z,r,h,angle] of [[-2.25,-1.7,1.48,1.52,.62],[.47,-2.36,1.72,1.75,-.16],[2.28,-2.13,1.03,1.34,.34],[-2.9,-1.48,1.13,.77,-.44]]){
     const [X,Z]=[home.x+x,home.z+z],Y=at(home,x,z);
     stone.shape(parts?.cliff??peb,0x697778,X,Y+h*.39-.12,Z,r,h,r*.91,-.24,angle,.24,.20)
-      .shape(peb,0x909a8c,X-.11,Y+h-.13,Z-.13,r*.83,h*.45,r*.69,.28,angle+.14,.12,.17)
-      .shape(sharp,0xa5ad87,X-.16,Y+h*1.22-.08,Z-.12,r*.68,.21,r*.56,.35,angle,-.22,.19);
+      .shape(debris.Pebble,0x909a8c,X-.11,Y+h-.13,Z-.13,r*.83,h*.45,r*.69,.28,angle+.14,.12,.17)
+      .shape(debris.Flake,0xa5ad87,X-.16,Y+h*1.22-.08,Z-.12,r*.68,.21,r*.56,.35,angle,-.22,.19);
   }
   const homeRoof=mesh(dock.ledge);
   homeRoof.position.set(home.x,at(home),home.z);
   out.add(homeRoof);
   for(let i=0;i<8;i++){
     const a=PI*.02+i*.37,x=Math.cos(a)*2.34,z=Math.sin(a)*1.80;
-    stone.shape(peb,0xb1a582,home.x+x,at(home,x,z)+.02,home.z+z,.25,.13,.26,.4,a,.24);
+    stone.shape(debris.Pebble,0xb1a582,home.x+x,at(home,x,z)+.02,home.z+z,.25,.13,.26,.4,a,.24);
   }
   const stamps=vestigePlacements(seed,ruin,at,hash);
   const ruined=new Clay();
   for(const p of stamps){
-    const legacy=p.kind==='SplitRock'?peb:p.kind==='Cap'||p.kind==='Chip'?sharp:(parts?.ashlar??cube);
+    const legacy=p.kind==='SplitRock'?(debris.Pebble):p.kind==='Cap'||p.kind==='Chip'?(debris.Flake):(parts?.ashlar??cube);
     ruined.shape(legacy,p.tint,...p.pos,...p.scale,...p.rotation,p.fleck);
   }
   const ruinStones=sculpt(ruined);
@@ -747,8 +748,8 @@ function sites(s: State,dock:ReturnType<typeof landmarkModels>,parts?:ReturnType
     const x=Math.cos(sway+i*.021)*d,z=Math.sin(sway+i*.021)*d;
     const aspect=.85+hash(i,43,seed)*.35;
     skerry.shape(parts?.reef??peb,0x596a76,x,.14,z,aspect,h,aspect*.87,.43,-.50+i*.13,-.31,.27);
-    skerry.shape(sharp,0xa3a694,x-.12,h*.68+.21,z-.14,aspect*.64,.21,aspect*.67,.15,.4,-.23,.16);
-    skerry.shape(peb,0xcfcebb,x-.44,.035,z+.21,aspect*.84,.074,aspect*.62,0,sway,.01,.16);
+    skerry.shape(debris.Flake,0xa3a694,x-.12,h*.68+.21,z-.14,aspect*.64,.21,aspect*.67,.15,.4,-.23,.16);
+    skerry.shape(debris.Pebble,0xcfcebb,x-.44,.035,z+.21,aspect*.84,.074,aspect*.62,0,sway,.01,.16);
   }
   const homeStone=sculpt(stone);
   out.add(homeStone,sculpt(skerry));
@@ -1244,8 +1245,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   playerShadow.scale.set(2.07,1,1.45);enemyShadow.scale.set(3.43,1,2.18);fireShadow.scale.set(2.82,1,2.52);
   stage.add(playerShadow,enemyShadow,fireShadow);
   const rain=rainMesh(), sparks=sparkMesh();stage.add(rain.obj,sparks.obj);
-  const cutMark=new Clay().beam(v3(.08,.98,-.10),v3(.10,1.10,-.10),.49,0xeccd8b)
-    .beam(v3(.10,1.20,-.11),v3(.105,1.28,-.11),.47,0xd3a96c).geometry();
+  // The cut mark and decorative fragments are exact static Blender GLB buffers.
+  // No network wait or primitive stand-in can hide the harvestability cue.
+  const debrisParts=makeDebris(),cutMark=debrisParts.CutMark;
+  canvas.dataset.debrisRivage='blender';
   // Keep the GLB model contract separate from procedural harvest accents.
   const foliage={trunk:knot(),crown:leaf(),stump:stump(),logs:dryWood(),rocks:shalePile(),reeds:fibre(),berry:berry()};
   const [bed,mill,blade,crops,flax,berries,stack]=farmParts();
@@ -1254,7 +1257,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const dock=landmarkModels();
   const shoalModels={basalt:basaltSliver(),bent:bentTuft(),basket:basketGeometry()};
   const ground={grass:bladeTuft(),shingle:beachShard()};
-  const shared=new Set([bed,mill,blade,crops,flax,berries,stack,table,crateBase,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
+  const shared=new Set([...Object.values(debrisParts),bed,mill,blade,crops,flax,berries,stack,table,crateBase,disk,...Object.values(shoalModels),...Object.values(dock),...Object.values(ground),...Object.values(foliage),...covers,fencing,base,flame]);
   const decking=new Clay();
   for(let i=0;i<8;i++)decking.shape(cube,i%2?0xa57a4e:0x977044,0,.065,-.651+i*.186,1.5,.095,.167);
   const deckGeo=decking.geometry();
@@ -1702,7 +1705,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(n.cutMark)land.add(n.cutMark);
       if(n.crown){n.alive.layers.enable(titleLayer);n.crown.layers.enable(titleLayer);land.add(n.crown);}
     }
-    landmarks=sites(s,dock,loadedParts);land.add(landmarks.out);refreshSites=false;
+    landmarks=sites(s,dock,loadedParts,debrisParts);land.add(landmarks.out);refreshSites=false;
     stage.add(land);
     seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uTide.value=shoreTexture(s.seed);
     seaMat.uniforms.uShoalTide.value?.dispose();seaMat.uniforms.uShoalTide.value=shoreTexture(s.seed,'shoal');
@@ -2371,7 +2374,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       land.remove(landmarks.out);
       disposeTree(landmarks.out);
       landmarks.rope.material.dispose();
-      landmarks=sites(s,dock,loadedParts);
+      landmarks=sites(s,dock,loadedParts,debrisParts);
       land.add(landmarks.out);
       cleanSeaScenery();
       refreshSites=false;
