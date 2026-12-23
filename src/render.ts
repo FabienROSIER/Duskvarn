@@ -1,3 +1,4 @@
+import {makeMaritimeOptics} from './amers-optiques-baked.ts';
 import {makeCordeTreuil} from './corde-treuil-baked.ts';
 import {makeWinchRivage} from './treuil-rivage-baked.ts';
 import {makeStele} from './stele-baked.ts';
@@ -135,14 +136,8 @@ const ghostMat = new T.MeshBasicMaterial({ color: 0x70e2ae, transparent: true, o
 const glintMat = new T.MeshBasicMaterial({ color: 0xefd5a2, transparent: true, opacity: .72, depthWrite: false });
 const warnMat = new T.MeshBasicMaterial({ color: 0xfb9870, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide });
 
-// The drawing kit turns each sculpted asset into one vertex-colour mesh. No asset network requests.
-const cube = new T.BoxGeometry(1, 1, 1);
-const peb = new T.DodecahedronGeometry(1, 0);
+// The drawing kit merges authored mesh instances and world effects into vertex-colour batches.
 const sharp = new T.IcosahedronGeometry(1, 0);
-const rounded = new T.IcosahedronGeometry(1, 1);
-const shaft = new T.CylinderGeometry(.40, .52, 1, 6, 1);
-const post = new T.CylinderGeometry(.50, .50, 1, 8, 1);
-const acorn = new T.OctahedronGeometry(1);
 const pivotY = v3(0, 1, 0);
 class Clay {
   private p: number[] = [];
@@ -170,10 +165,6 @@ class Clay {
       else this.c.push(inked.r * m, inked.g * m, inked.b * m);
     }
     return this;
-  }
-  beam(a: T.Vector3, b: T.Vector3, radius: number, tint: RGB, g: T.BufferGeometry = shaft) {
-    const d = b.clone().sub(a);
-    return this.posed(g, tint, a.clone().lerp(b, .5), new T.Quaternion().setFromUnitVectors(pivotY, d.clone().normalize()), v3(radius * 2, d.length(), radius * 2));
   }
   tri(a: T.Vector3, b: T.Vector3, c: T.Vector3, tint: RGB) {
     this.face.subVectors(b, a).cross(this.pt.subVectors(c, a)).normalize();
@@ -818,7 +809,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     delete canvas.dataset.calcaireAiguilles;syncCalcaireStatus();canvas.dataset.optiqueAmersVisibles='0';
     citeScene=undefined;gouletOuvrages=undefined;gouletGestes=undefined;delete canvas.dataset.aiguillesLevier;delete canvas.dataset.aiguillesTablier;delete canvas.dataset.veillemerCordage;delete canvas.dataset.citeCaisson;delete canvas.dataset.aulnaieDigue;delete canvas.dataset.veillemerOuvrage;shoalDetail=null;
   }
-  function cleanSeaScenery(){delete canvas.dataset.amersRivage;cleanCable();if(seaScenery){stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;pierState=undefined;delete canvas.dataset.pontonSeed;pierStatus(pierFailed?'indisponible':'chargement');canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='rivage';}}
+  function cleanSeaScenery(){delete canvas.dataset.amersRivage;delete canvas.dataset.amersOptiquesTriangles;cleanCable();if(seaScenery){const optics=seaScenery.getObjectByName('Optiques maritimes Blender');if(optics instanceof T.Mesh&&optics.material instanceof T.MeshBasicMaterial){optics.material.map?.dispose();optics.material.dispose();}stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;pierState=undefined;delete canvas.dataset.pontonSeed;pierStatus(pierFailed?'indisponible':'chargement');canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='rivage';}}
   function seaMarks(s:State){
     const c=new Clay(), glints=new Clay();
     const stone=s.chart.reef;
@@ -840,7 +831,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         .tri(ridge,curl,right,i%4===0?0x81b0a7:0x487d85);
       if(i%4===0)glints.tri(surf(center+.015,1.01),surf(center+.091,1.014),surf(center+.022,1.035),0x6b9898);
     }
-    const dock=s.chart.docks.shoal,tow=v3(dock.berth.x,.18,dock.berth.z),landing=dock.land;
+    const dock=s.chart.docks.shoal,tow=v3(dock.berth.x,.18,dock.berth.z);
     const bearing=dock.departHeading,sn=Math.sin(bearing),cs=Math.cos(bearing);
     // The amber pair sits to seaward, within the real berth envelope. Leave a visible opening for the skiff.
     for(const sign of [-1,1]){
@@ -848,26 +839,17 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       const seaward=1.53+sign*.56;
       const x=tow.x+sn*seaward+cs*1.29*sign,z=tow.z+cs*seaward-sn*1.29*sign;
       c.shape(parts.lantern,0xffffff,x,0,z,1,1,1,0,bearing,0,0);
-      glints.shape(cube,0xe4b972,x,2.23,z,.60,.52,.49,0,bearing,.13*sign,0)
-        .shape(cube,0xc58b53,x,1.69,z,.66,.14,.40,0,bearing,.13*sign,0);
     }
     for(const [name,route] of Object.entries(s.chart.routes))for(const b of route){
       c.shape(name==='chenal'?parts.fork:parts.diamond,0xffffff,b.x,0,b.z,1,1,1,0,0,0,0);
-      if(name==='chenal'){
-        // Splayed crown readable as a fork from either direction. The large route keeps a single diamond.
-        for(let i=0;i<3;i++){
-          const a=.27+i*TAU/3,dx=Math.cos(a),dz=Math.sin(a);
-          glints.beam(v3(b.x+dx*.44,1.92,b.z+dz*.44),v3(b.x+dx*.80,2.58,b.z+dz*.80),.135,0xa0d4c9,cube);
-        }
-      }else{
-        glints.shape(acorn,0xd4ae7b,b.x,2.07,b.z,.30,.335,.30,0,.785,.02,0);
-      }
     }
-    seaScenery=new T.Group();seaScenery.add(mesh(c.geometry()),mesh(glints.geometry(),lampMat));
+    const optics=makeMaritimeOptics(s.chart);
+    seaScenery=new T.Group();seaScenery.add(mesh(c.geometry()),mesh(glints.geometry(),lampMat),optics);
     shoreFox=mesh(foliage.rocks);seaScenery.add(shoreFox);
     shoreFox.position.set(s.shoal.reserve.x,worldHeight(s.seed,s.shoal.reserve.x,s.shoal.reserve.z),s.shoal.reserve.z);
     stage.add(seaScenery);
     canvas.dataset.amersRivage='blender';
+    canvas.dataset.amersOptiquesTriangles=String(optics.geometry.index!.count/3);
   }
   const clochesGrain=new T.Object3D();
   function showShoal(s:State,elapsed:number,excursionDetail?:'visite'|'silhouette'){
@@ -1327,7 +1309,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       refreshSites=!!land;
       titleFrame='';
       canvas.dataset.rivage='blender';
-    }catch(error){console.warn('Décor procédural conservé',error);}
+    }catch(error){console.warn('Décor Blender dédié indisponible',error);}
     finally{loadingRivage=false;}
   }
   let hero:Awaited<ReturnType<typeof makeBlenderHero>>|undefined;

@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.120 · Optiques maritimes Blender (laboratoire non publié)
+
+- Les quatre pièces optiques physiques des amers historiques sont désormais des maillages Blender conçus sur planche originale préalable, avec atlas peint, mêmes matrices, couleurs distinctes et emprises. Buffers GLB et pixels exacts synchrones sans attente ni fausse balise. Écume lumineuse et terrain inchangés.
+- Qualification CPU et audit de provenance séparé ; aucune affirmation de conformité artistique rétroactive ni de recette tactile cumulative.
+
 ## 0.1.119 · Ponton, stations, bac et cordages Blender authentiques (laboratoire non publié)
 
 - Corde du treuil : vraie pièce Blender synchrone, UV et atlas exacts, mêmes ancrages et traction. Ponton historique : vrai GLB obligatoire pour accoster ou rembarquer, transport borné et retry ; retour natif Rivage et rendu Cloches préservés.
