@@ -2,6 +2,7 @@
 import {readClochesSession,saveClochesSession,futureClochesSession} from './cloches-session.ts';
 import {expeditionSession,type ExpeditionSession} from './expedition-session.ts';
 import {installMoulin,validMoulinMachine} from './moulin.ts';
+import {DENT_NATIVE_TOKEN,interactNativeDent,attachNativeDentTrip,encodeNativeDentTrip} from './expedition-dent.ts';
 const TOKEN='moulin-relais.v1',MAX=400_000,LEGACY_MAX=170_000;
 const utf8=new TextEncoder();
 const bounded=(raw:unknown,max:number):raw is string=>typeof raw==='string'&&raw.length<=max&&utf8.encode(raw).length<=max;
@@ -19,9 +20,12 @@ function legacy(raw:string){
  const core=readClochesSession(raw);if(!core)return null;
  const s=expeditionSession(core);originals.set(s,{raw,canonical:saveClochesSession(core)});return {s,version:j.version};
 }
-function pack(prior:string,data:unknown){return JSON.stringify({version:11,requires:[TOKEN],prior,modules:{moulin:{schema:1,data}}});}
+function pack(prior:string,s:ExpeditionSession){
+ const dent=s.dent?{schema:1,data:{seen:s.dent.seen,trip:encodeNativeDentTrip(s)??null}}:undefined,moulin=s.activated?{schema:1,data:s.moulin??null}:undefined;
+ return JSON.stringify({version:11,requires:[...(dent?[DENT_NATIVE_TOKEN]:[]),...(moulin?[TOKEN]:[])],prior,modules:{...(dent?{dent}:{}),...(moulin?{moulin}:{})}});
+}
 export type ExpeditionRead={kind:'invalid'|'future'}|{kind:'legacy'|'composite';session:ExpeditionSession};
-export function readExpeditionSave(raw:string):ExpeditionRead{
+function inspect(raw:string,allowDent:boolean):ExpeditionRead{
  if(!bounded(raw,MAX))return {kind:'invalid'};
  try{
   const j=JSON.parse(raw);
@@ -30,26 +34,39 @@ export function readExpeditionSave(raw:string):ExpeditionRead{
   // V10 and all private labs remain incompatible. A separately proven explicit bridge may be added later.
   if(j.version!==11)return {kind:'future'};
   if(!exact(j,['version','requires','prior','modules'])||!Array.isArray(j.requires)||!j.requires.length||j.requires.length>3||!j.requires.every(token)||new Set(j.requires).size!==j.requires.length)return {kind:'invalid'};
-  if(j.requires.some(t=>t!==TOKEN))return {kind:'future'};
-  if(j.requires.length!==1||!exact(j.modules,['moulin'])||!exact(j.modules.moulin,['schema','data'])||j.modules.moulin.schema!==1||!bounded(j.prior,LEGACY_MAX))return {kind:'invalid'};
+  if(j.requires.some(t=>t!==TOKEN&&(!allowDent||t!==DENT_NATIVE_TOKEN)))return {kind:'future'};
+  const hasDent=j.requires.includes(DENT_NATIVE_TOKEN),hasMoulin=j.requires.includes(TOKEN);
+  const names=[...(hasDent?['dent']:[]),...(hasMoulin?['moulin']:[])];
+  if(!exact(j.modules,names)||!bounded(j.prior,LEGACY_MAX))return {kind:'invalid'};
   const l=legacy(j.prior);
   if(!l||l.version<2||compact(j.prior)!==saveClochesSession(l.s.cloches))return {kind:'invalid'};
-  const m=j.modules.moulin.data;
-  if(m!==null&&!validMoulinMachine(l.s.cloches.world,m))return {kind:'invalid'};
-  if(pack(j.prior,m)!==raw)return {kind:'invalid'};
-  l.s.activated=true;if(m!==null)l.s.moulin=m;
+  if(hasDent){
+   if(!l.s.cloches.world.shoalVisited)return {kind:'invalid'};
+   const d=j.modules.dent;
+   if(!exact(d,['schema','data'])||d.schema!==1||!exact(d.data,['seen','trip'])||typeof d.data.seen!=='boolean')return {kind:'invalid'};
+   l.s.dent={seen:d.data.seen};
+   if(d.data.trip!==null&&!attachNativeDentTrip(l.s,d.data.trip))return {kind:'invalid'};
+  }
+  if(hasMoulin){
+   const entry=j.modules.moulin;
+   if(!exact(entry,['schema','data'])||entry.schema!==1)return {kind:'invalid'};
+   const m=entry.data;if(m!==null&&!validMoulinMachine(l.s.cloches.world,m))return {kind:'invalid'};
+   l.s.activated=true;if(m!==null)l.s.moulin=m;
+  }
+  if(pack(j.prior,l.s)!==raw)return {kind:'invalid'};
   return {kind:'composite',session:l.s};
  }catch{return {kind:'invalid'};}
 }
+// Existing app/store cannot load invisible Dent excursions. Only the native LAB adapter opts in.
+export const readExpeditionSave=(raw:string)=>inspect(raw,false);
+export const readNativeDentSave=(raw:string)=>inspect(raw,true);
 export function saveExpedition(s:ExpeditionSession):string{
  const canonical=saveClochesSession(s.cloches),o=originals.get(s),prior=o?.canonical===canonical?o.raw:canonical;
- if(!s.activated){
-  if(s.moulin)throw Error('Moulin non activé.');
-  return prior;
- }
+ if(s.moulin&&!s.activated)throw Error('Moulin non activé.');
+ if(!s.activated&&!s.dent)return prior;
  if(s.moulin&&!validMoulinMachine(s.cloches.world,s.moulin))throw Error('Moulin incohérent.');
- const raw=pack(prior,s.moulin??null);
- if(readExpeditionSave(raw).kind!=='composite')throw Error('Carnet composite incohérent.');
+ const raw=pack(prior,s);
+ if(readNativeDentSave(raw).kind!=='composite')throw Error('Carnet composite incohérent.');
  return raw;
 }
 /** Prepare a separate copy; the given source string remains byte-for-byte unchanged.
@@ -61,5 +78,16 @@ export function deriveMoulinCopy(raw:string,saw:string,box:string,explicit:boole
   if(!installMoulin(l.s,saw,box).ok)return {ok:false};
   const verified=readExpeditionSave(saveExpedition(l.s));
   return verified.kind==='composite'?{ok:true,session:verified.session}:{ok:false};
+ }catch{return {ok:false};}
+}
+export function deriveDentCopy(raw:string,explicit:boolean):{ok:false}|{ok:true;session:ExpeditionSession}{
+ if(explicit!==true)return {ok:false};
+ try{
+  const source=readExpeditionSave(raw);
+  if(source.kind!=='legacy'&&source.kind!=='composite')return {ok:false};
+  if(source.kind==='legacy'&&(!legacy(raw)||compact(raw)!==saveClochesSession(source.session.cloches)))return {ok:false};
+  source.session.dent={seen:false};
+  if(!interactNativeDent(source.session).ok)return {ok:false};
+  const copy=readNativeDentSave(saveExpedition(source.session));return copy.kind==='composite'?{ok:true,session:copy.session}:{ok:false};
  }catch{return {ok:false};}
 }
