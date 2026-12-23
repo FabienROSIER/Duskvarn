@@ -123,3 +123,7 @@
 #recipes .crate-controls>button {min-height:44px;padding:.18em .15em;margin:0;font-size:.95em}
 
 #recipes .camp-card .crate-all {min-height:44px;margin:2px 0 6px}
+
+/* Decorative camp illustrations use the same engraving ink and plan silhouettes. */
+#recipes .camp-card strong>svg {width:24px;height:24px;display:inline-block;vertical-align:middle;margin:0 6px 0 0;background:none;filter:none;stroke-width:1.55}
+#recipes .crate-controls>span>svg {width:22px;height:22px;display:inline-block;vertical-align:middle;margin:0 4px 0 0;background:none;filter:none}

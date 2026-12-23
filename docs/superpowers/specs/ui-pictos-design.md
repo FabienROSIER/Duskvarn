@@ -1,0 +1,8 @@
+# Pictogrammes des plans et du carnet
+But : reconnaître une porte, un caillebotis, les spécialisations et les postes du camp sans dépendre uniquement du texte. Deux voies : nouvelles images externes (plus de dépendances et chargements) ou enrichissement des symboles SVG existants (retenu par le coordinateur). Garder le style de gravure et la silhouette claire, un libellé visible sans lecture double par lecteur d'écran, et ne toucher ni coûts, ni sauvegardes, ni modèles 3D.
+
+## Audit exact des révisions
+Comparaison `db25a0ba` publique .110 et `eb0aef3f3e5a3e5a7e51825ba2acac189e3e96c4` candidate .111 : mêmes lacunes pertinentes (aucune évolution des lignes SVG/plans/carte/inventaire entre les deux). 9 plans : 7 silhouettes correctes, Porte et Caillebotis II vides. 13 recettes : 9 gravures adéquates, Établi II affichait une planche, 3 spécialisations II réutilisaient l'illustration I. Les 6 ressources de l'inventaire du carnet, le poisson et les 4 ressources du HUD sont déjà illustrés ; la baie/repas partage légitimement le même objet. Les cartes Camp (9 types de poste, dont Mur II et Établi II) n'avaient aucune illustration ; les rangées de stock de casier étaient seulement textuelles. Aucun changement de coût, interaction, données ou 3D.
+
+## Vérification visuelle à réaliser
+Exécuter `npm run e2e -- tests/ui-pictos.spec.ts` après disponibilité de Chrome cloud. Captures PNG prévues pour 320×480 puis 844×390 : plans (porte et caillebotis visibles), Établi II, Veste II, camp/casier. Vérifier visuellement les silhouettes, l'absence de débordement, la largeur des boutons, les contrastes. Les symboles sont décoratifs et non focusables ; les titres restent textuels. Ne pas confondre cette recette prévue avec une preuve visuelle réalisée.

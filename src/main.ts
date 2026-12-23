@@ -1070,6 +1070,15 @@ benchPlan.onclick=()=>{
 };
 type CampAction=Parameters<typeof manage>[2];
 type CampFocus={id:string;action:CampAction};
+function engraving(id:string){return cardIcon('#woodcut-'+id,'0 0 64 64');}
+function planIcon(id:string){return cardIcon('#plan-'+id,'0 0 24 24');}
+function cardIcon(href:string,viewBox:string){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const use=document.createElementNS('http://www.w3.org/2000/svg','use');
+  svg.setAttribute('viewBox',viewBox);
+  svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+  use.setAttribute('href',href);svg.append(use);return svg;
+}
 function drawCamp(list:HTMLElement,focus?:CampFocus){
   let nextFocus:HTMLElement|undefined;
   const nearby=s.buildings.filter(b=>legacyBuildingShore(b)===s.region).sort((a,b)=>dist(a,s.player)-dist(b,s.player));
@@ -1080,7 +1089,8 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const samePost=focus?.id===b.id;
     if(samePost){title.tabIndex=-1;nextFocus=title;}
     const distance=dist(b,s.player),close=distance<=3.5;
-    title.textContent=buildingNames[b.kind]+(b.improved||b.braced?' II':'')+' n° '+b.id.slice(5);
+    title.textContent=buildingNames[b.kind]+(b.improved||b.braced||b.kind==='etabli'&&stock(s).bench2?' II':'')+' n° '+b.id.slice(5);
+    title.prepend(planIcon(b.kind==='mur'&&b.braced?'mur2':b.kind==='etabli'&&stock(s).bench2?'etabli2':b.kind));
     const range=document.createElement('span');
     range.textContent=distance.toFixed(1).replace('.',',')+' m';
     title.append(range);
@@ -1138,7 +1148,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         for(const k of crateResources){
           const label=document.createElement('span');
           const count=b.crate?.[k]??0;
-          label.textContent=count+' '+k;actions.append(label);
+          label.textContent=count+' '+k;label.prepend(engraving(k));actions.append(label);
           for(const direction of ['deposit','withdraw'] as const){
             const btn=document.createElement('button');
             const id=b.id+'-'+k+'-'+direction, other=b.id+'-'+k+'-'+(direction==='deposit'?'withdraw':'deposit');
@@ -1198,15 +1208,6 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
 function drawBook(campFocus?:CampFocus){
   const a=stock(s);
   $('station').textContent=workshopNear(s)?(a.bench2?'Établi II accessible':'Établi accessible'):'Travail à la main';
-  const engraving=(id:string)=>{
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    const use=document.createElementNS(svg.namespaceURI,'use');
-    svg.setAttribute('viewBox','0 0 64 64');
-    svg.setAttribute('aria-hidden','true');
-    use.setAttribute('href','#woodcut-'+(({bench2:'planche',axe2:'axe',pick2:'pic',jacket2:'cape'} as Record<string,string>)[id]??id));
-    svg.append(use);
-    return svg;
-  };
   const supplies=$('supplies');
   supplies.replaceChildren();
   const materials={bois:s.bag.bois,pierre:s.bag.pierre,fibre:s.bag.fibre,baies:s.bag.baies,corde:a.corde,planche:a.planche};
