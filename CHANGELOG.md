@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.117 · Fours, ferrures et quai Rivage authentiques (laboratoire non publié)
+
+- Fours et ferrures : vrais GLB, aucune structure de secours ni sabots artificiels ; garde locale avant dépense, collision, travail ou bénéfice thermique, réessai volontaire. Labels Fours seulement après découverte.
+- Quai Rivage : vrais modules Blender uniquement, état explicite et gestes terrestres liés au quai suspendus s'il manque. Retour marin et accostage natif restent utilisables au vrai mouillage, sans fausse balise ni nouveau cap ; rayon de retour natif inchangé.
+- Sources indépendantes 4/4 +4/4 ciblés ; cumul .116 et protections des carnets préservées. [Contrat](docs/QA-CUMUL-FOURS-QUAI-117-LAB.md). Qualification cumulative et publication non faites.
+
 ## 0.1.116 · Foyer, abri et voile authentiques (laboratoire non publié)
 
 - Foyer : vrai Blender dédié ou vrai Rivage provisoire, pas de construction ni bénéfice thermique sans maillage disponible à proximité, réessai borné préserve carnets et coûts. Le feu/particules restent des effets.

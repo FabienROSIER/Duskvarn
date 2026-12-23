@@ -1,5 +1,12 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .117 Fours, ferrures et quai Rivage — laboratoire
+
+- [x] Cumul de sources Fours/ferrures et quai Rivage qualifiées séparément (4/4 et 4/4).
+- [ ] Chromium exact : 8 cas source et voisins Cloches/Atlas, choix gratuit, canot, Mur I, thermique et UI.
+- [ ] Autres familles de secours non qualifiées séparément.
+- [ ] .116 publique vérifiée, reparent .117, revue/recette intégrale, publication et preuve Pages.
+
 ## .116 foyer et abri — laboratoire
 
 - [x] Stage 2 carrelet et contrepoids (source QA 4/4), aucune géométrie finale de secours ; qualification cumulative à faire.

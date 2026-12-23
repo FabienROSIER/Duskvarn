@@ -58,6 +58,7 @@ test('portrait à l’aube : viser et ouvrir la caisse qui était masquée par l
     await probe(p);await prepare(p,'quai');await p.locator('#continue').tap();
     const view=p.locator('canvas'),marker=p.locator('.world-marker');
     await expect(view).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
+    await expect(view).toHaveAttribute('data-quai-rivage-seed','42');
     await expect(view).toHaveAttribute('data-hero','blender',{timeout:14000});
     await expect(view).toHaveAttribute('data-treuil-caisse','livree');
     await p.locator('#camera-right').tap();await p.locator('#camera-right').tap();
@@ -105,6 +106,7 @@ test('PC : hors rayon le quai reste un repère sans permettre d’ouvrir la cais
   await prepare(page,'hors');await page.locator('#continue').click();
   const view=page.locator('canvas');
   await expect(view).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
+    await expect(view).toHaveAttribute('data-quai-rivage-seed','42');
   await page.locator('#camera-right').click();await page.locator('#camera-right').click();
   await expect(page.locator('#objective')).toHaveText('Au Rivage · caisse au quai');
   await expect(page.locator('#hint')).toContainText('Treuil :');
@@ -140,6 +142,7 @@ test('la caisse reste guidée en secours avant la relève par la vraie voile Ble
   await prepare(page,'quai');await page.locator('#continue').click();
   const view=page.locator('canvas');await expect.poll(()=>requests).toBe(1);
   await expect(view).toHaveAttribute('data-treuil-rivage','secours');
+  await expect(view).toHaveAttribute('data-quai-rivage-seed','42');
   await page.locator('#camera-right').click();await page.locator('#camera-right').click();
   await expect(page.locator('#gather')).toHaveAttribute('aria-label','Ouvrir la caisse du quai');
   await expect(page.locator('.world-marker')).toHaveText('Caisse');
@@ -148,6 +151,7 @@ test('la caisse reste guidée en secours avant la relève par la vraie voile Ble
   const saved=serialize(await read(page));
   await page.unroute(model);await page.locator('#retry-models').click();
   await expect(view).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
+    await expect(view).toHaveAttribute('data-quai-rivage-seed','42');
   await expect(view).toHaveAttribute('data-treuil-lecture','voilee');
   expect(serialize(await read(page))).toBe(saved);
   await page.locator('#resume').click();await page.keyboard.press('e');

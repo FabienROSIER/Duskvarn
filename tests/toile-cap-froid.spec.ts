@@ -91,7 +91,7 @@ test('après la vraie pose de toile, le toit garde son cap même à froid',async
   try{
     const s=anchor(true);Object.assign(s.player,s.rack,{temp:30});
     const {p,tap,snap,photo}=await play(c,s,info);
-    await expect(p.locator('#scene')).toHaveAttribute('data-rivage','blender');await tap('#gather');await tap('[data-choice="toit"]');const chosen=await snap();
+    await expect(p.locator('#scene')).toHaveAttribute('data-rivage','blender');await expect(p.locator('#gather')).toBeEnabled();await tap('#gather');await tap('[data-choice="toit"]');const chosen=await snap();
     expect(chosen.choice).toBe('toit');expect(chosen.buildings.map(b=>b.kind)).toEqual(['toit']);
     await expect(p.locator('#hint')).toContainText('Ton toit est prêt');
     await expect(p.locator('#hint .direction-mark')).toBeVisible();
