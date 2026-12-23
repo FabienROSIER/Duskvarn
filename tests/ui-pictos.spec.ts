@@ -48,8 +48,8 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
     for(const recipe of ids){
      const card=page.locator('#recipes article').filter({has:page.locator(`[data-recipe="${recipe.id}"]`)});
      await expect(card.locator('strong')).toHaveText(recipe.name);
-     await expect(card.locator('svg use')).toHaveAttribute('href',`#woodcut-${recipe.id}`);
-     expect(await card.locator('svg').evaluate(svg=>{const b=svg.getBBox();return b.width*b.height;})).toBeGreaterThan(0);
+     await expect(card.locator(':scope > svg use')).toHaveAttribute('href',`#woodcut-${recipe.id}`);
+     expect(await card.locator(':scope > svg').evaluate(svg=>{const b=svg.getBBox();return b.width*b.height;})).toBeGreaterThan(0);
      {
       await card.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath(`${recipe.id}.png`)});
      }

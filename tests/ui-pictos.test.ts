@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {costs,recipes} from '../src/world.ts';
+import {costs,recipes,newWorld,recipeState,stock,assemble} from '../src/world.ts';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8');
 test('each building plan has a matching, decorative, distinct SVG symbol',()=>{
@@ -77,4 +77,29 @@ test('la craie change le pictogramme de l’action Arpenter dans les deux contex
  for(const id of ['survey-open','chalk-draw'])assert.match(html,new RegExp('<button id="'+id+'"[^>]*>.*?href="#act-chalk"'));
  assert.match(main,/buildTool\.querySelector\('use'\)!\.setAttribute\('href',session\.arpentage\?'#act-chalk':'#act-tent'\)/);
  assert.match(main,/buildTool\.querySelector\('use'\)!\.setAttribute\('href','#act-tent'\)/);
+});
+
+test('ingredients are the six exact native recipeState quantities, with decorative matching marks',()=>{
+ const s=newWorld(42);s.bag={bois:8,pierre:0,fibre:4,baies:1};s.atelier={...stock(s),corde:1,planche:3};
+ const known=new Set(['bois','pierre','fibre','baies','corde','planche']),seen=new Set<string>();
+ for(const r of recipes){
+  const a=recipeState(s,r).parts;
+  const items={...s.bag,...stock(s)};
+  assert.deepEqual(a,Object.entries(r.cost).filter(([,need])=>need>0).map(([key,need])=>({key,need,have:items[key as keyof typeof items]})));
+  for(const p of a){assert.ok(known.has(p.key));seen.add(p.key);assert.match(html,new RegExp('<symbol id="woodcut-'+p.key+'"')); }
+ }
+ assert.deepEqual(seen,known);
+ assert.equal(assemble(s,'corde').ok,true);
+ assert.deepEqual(recipeState(s,recipes.find(r=>r.id==='corde')!).parts,[{key:'fibre',have:2,need:2}]);
+ assert.equal(stock(s).corde,2);
+ const body=main.slice(main.indexOf('function drawBook('),main.indexOf('function selectTab('));
+ assert.match(body,/price\.className='recipe-price'/);
+ assert.match(body,/label\.dataset\.material=part\.key/);
+ assert.match(body,/label\.textContent=part\.key\+' '\+part\.have\+'\/'\+part\.need/);
+ assert.match(body,/label\.title=part\.key\+' · '\+part\.have\+' en réserve, '\+part\.need\+' requis'/);
+ assert.match(body,/if\(part\.have<part\.need\)label\.className='short'/);
+ assert.match(body,/label\.prepend\(engraving\(part\.key\)\)/);
+ const css=readFileSync(new URL('../src/atelier.css',import.meta.url),'utf8');
+ assert.match(css,/#recipes \.recipe-price\s*\{[^}]*display:flex;[^}]*flex-wrap:wrap/);
+ assert.match(css,/#recipes \.recipe-price>span>svg\s*\{[^}]*width:18px;[^}]*height:18px/);
 });
