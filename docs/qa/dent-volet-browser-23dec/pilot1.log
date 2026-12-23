@@ -1,0 +1,20 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> duskvarn@0.1.117 e2e
+> playwright test --config experiments/dent-volet-lab/playwright.config.ts --workers=1 --retries=0 --reporter=list,json
+
+[WebServer] (node:50) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:63) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:107) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 experiments/dent-volet-lab/volet.spec.ts:19:1 › 42 portrait jour : vraie copie, vraie poignée ouest, toile alignée et repli visibles, aucun débit (1.9s)
+  ✓  2 experiments/dent-volet-lab/volet.spec.ts:32:1 › 317 paysage nuit : vraie poignée est, chaleur mesurée sur vrai déplacement, changement réel de vent puis retournement (2.5s)
+  ✓  3 experiments/dent-volet-lab/volet.spec.ts:47:1 › vrai transport volet suspendu puis refusé, retry distinct tardif dispose, aucun paiement et retour quai possible (13.6s)
+
+  3 passed (22.0s)

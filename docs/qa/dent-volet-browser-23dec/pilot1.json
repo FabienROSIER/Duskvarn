@@ -1,0 +1,239 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-volet-harness-qa/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "experiments/dent-volet-lab/playwright.config.ts",
+      "--workers=1",
+      "--retries=0",
+      "--reporter=list,json"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-volet-harness-qa/experiments/dent-volet-lab/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-volet-harness-qa/experiments/dent-volet-lab",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-volet-harness-qa/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-volet-harness-qa/experiments/dent-volet-lab",
+        "testIgnore": [],
+        "testMatch": [
+          "volet.spec.ts"
+        ],
+        "timeout": 100000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-volet-harness-qa/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-volet-harness-qa/experiments/dent-volet-lab",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-volet-harness-qa/experiments/dent-volet-lab",
+        "testIgnore": [],
+        "testMatch": "volet.spec.ts",
+        "timeout": 100000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49247",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/dusk-chromium-npm/native/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite --host 127.0.0.1 --port 49247 --strictPort",
+      "url": "http://127.0.0.1:49247/experiments/dent-volet-lab/",
+      "reuseExistingServer": false,
+      "timeout": 20000,
+      "cwd": "/workspace/scratch/ef9dd331e0cf/duskvarn-volet-harness-qa"
+    }
+  },
+  "suites": [
+    {
+      "title": "volet.spec.ts",
+      "file": "volet.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "42 portrait jour : vraie copie, vraie poignée ouest, toile alignée et repli visibles, aucun débit",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1884,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T10:49:14.105Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "pixels-toile-jour",
+                      "contentType": "application/json",
+                      "body": "eyJuIjoyNzl9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3156455ff78c942feff4-3afe972aa67d74342f90",
+          "file": "volet.spec.ts",
+          "line": 19,
+          "column": 1
+        },
+        {
+          "title": "317 paysage nuit : vraie poignée est, chaleur mesurée sur vrai déplacement, changement réel de vent puis retournement",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2467,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T10:49:16.075Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "gain-marche-native",
+                      "contentType": "application/json",
+                      "body": "eyJwcm90ZWN0ZWRXYWxrIjp7ImR0IjoxLjI5OTk5OTk5OTk5ODgxNzcsInRlbXBCZWZvcmUiOjY2LjAzOTk5OTk5OTk5ODcxLCJ0ZW1wQWZ0ZXIiOjY1LjE1NTk5OTk5OTk5ODE5fSwidW5wcm90ZWN0ZWRXYWxrIjp7ImR0IjoxLjI5OTk5OTk5OTk5ODgxNzcsInRlbXBCZWZvcmUiOjY2LjAzOTk5OTk5OTk5ODcxLCJ0ZW1wQWZ0ZXIiOjYxLjM1OTk5OTk5OTk5ODUzNn0sInBpeGVscyI6MTcwfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3156455ff78c942feff4-888237795f4dae87d27e",
+          "file": "volet.spec.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "vrai transport volet suspendu puis refusé, retry distinct tardif dispose, aucun paiement et retour quai possible",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13641,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T10:49:18.546Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3156455ff78c942feff4-d67399aafd4f471dea55",
+          "file": "volet.spec.ts",
+          "line": 47,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T10:49:10.264Z",
+    "duration": 22001.189,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
