@@ -585,19 +585,6 @@ function roof() {
   }
   return [c.geometry(),skin.geometry()] as const;
 }
-function hearth() {
-  const c=new Clay();
-  for(let i=0;i<9;i++){
-    const a=i/9*TAU;
-    c.shape(peb,i%2===0?0x64716e:0x9e9a80,Math.cos(a)*.56,.126,Math.sin(a)*.56,.245,.21,.20,.28,a*.73,-.14,.19);
-  }
-  for(let i=0;i<3;i++){
-    const a=i*PI/3+.33;
-    c.beam(v3(-Math.cos(a)*.32,.11,-Math.sin(a)*.36),v3(Math.cos(a)*.35,.20,Math.sin(a)*.36),.075,0x4d3b31);
-  }
-  c.shape(sharp,0x8f4e3f,0,.078,0,.36,.08,.37);
-  return c.geometry();
-}
 function flameMesh() {
   return new Clay().shape(sharp,0xef7537,-.14,.56,.015,.27,.56,.235,.13,.15,.25)
     .shape(sharp,0xe56b32,.16,.62,.006,.225,.61,.215,.05,.24,-.26)
@@ -1182,7 +1169,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   // Keep the GLB model contract separate from procedural harvest accents.
   const foliage={trunk:knot(),crown:leaf(),stump:stump(),logs:dryWood(),rocks:shalePile(),reeds:fibre(),berry:berry()};
   const farmEmpty=new T.BufferGeometry(),bed=farmEmpty,mill=farmEmpty,blade=farmEmpty,crops=farmEmpty,flax=farmEmpty,berries=farmEmpty,stack=farmEmpty;
-  const covers=roof(), fencing=new T.BufferGeometry(), base=hearth(), flame=flameMesh();
+  const covers=roof(), fencing=new T.BufferGeometry(), base=new T.BufferGeometry(), flame=flameMesh();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
   const shoalModels={basalt:basaltSliver(),bent:bentTuft(),basket:basketGeometry()};
@@ -1332,22 +1319,26 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       .finally(()=>{refugeLoading=false;});
   }
   let hearthModel:Awaited<ReturnType<typeof makeHearth>>|undefined;
-  let hearthWanted=false,hearthLoading=false,hearthAttempted=false;
-  canvas.dataset.foyer='secours';
+  let hearthWanted=false,hearthLoading=false,hearthAttempted=false,hearthFailed=false,hearthAttempts=0;
+  const hearthSource=()=>hearthModel?'blender':loadedParts?'rivage':hearthFailed?'indisponible':'chargement';
+  const hearthReady=()=>hearthSource()==='blender'||hearthSource()==='rivage';
+  function updateHearthSource(){canvas.dataset.foyer=hearthSource();}
+  canvas.dataset.foyer='chargement';
   canvas.dataset.foyerPreview='aucun';
   canvas.dataset.foyerFlamme='aucune';
   function preloadHearth(retry=false){
     hearthWanted=true;
     if(dead||hearthModel||hearthLoading||(hearthAttempted&&!retry))return;
-    hearthAttempted=hearthLoading=true;
+    hearthAttempted=hearthLoading=true;hearthFailed=false;updateHearthSource();
+    const attempt=++hearthAttempts;
     void import('./foyer-blender.ts').then(async({makeHearth})=>{
-      const asset=await makeHearth(new URL('./assets/foyer.glb',import.meta.url).href);
+      const asset=await constructionDeadline(()=>makeHearth(constructionRetryUrl(new URL('./assets/foyer.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
       hearthModel=asset;shared.add(asset.base.geometry);
       // Seule la base est concernée : l'aperçu garde son matériau de pose.
       fireGhost.geometry=asset.base.geometry;
-      canvas.dataset.foyer='blender';
-    }).catch(()=>{/* Le foyer, la chaleur et le signal restent indépendants de son atlas. */})
+      updateHearthSource();
+    }).catch(()=>{if(!dead){hearthFailed=true;updateHearthSource();}})
       .finally(()=>{hearthLoading=false;});
   }
   let shelterModel:Awaited<ReturnType<typeof makeShelter>>|undefined;
@@ -1530,7 +1521,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
       stage.traverse(o=>{if(o instanceof T.InstancedMesh)o.computeBoundingSphere();});
       loadedParts=parts;
-      updateWallSource();
+      updateWallSource();updateHearthSource();
       refreshSites=!!land;
       titleFrame='';
       canvas.dataset.rivage='blender';
@@ -1875,8 +1866,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         o.hearth.geometry=hearthModel.base.geometry;o.hearth.material=hearthModel.base.material;
       }
       if(o.fire){
-        hasHearth=true;
-        const burns=hearthBurns(s,b);
+        hasHearth=true;o.root.visible=hearthReady();
+        const burns=hearthReady()&&hearthBurns(s,b);
         o.fire.visible=burns;
         burningHearth ||= burns;
         if(burns){
@@ -1950,7 +1941,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const wallPreview=g?.kind==='mur'?wallSource():'aucun';
     if(canvas.dataset.murPreview!==wallPreview)canvas.dataset.murPreview=wallPreview;
     if(g?.kind==='feu')preloadHearth();
-    const firePreview=g?.kind==='feu'?(hearthModel?'blender':'secours'):'aucun';
+    const firePreview=g?.kind==='feu'?hearthSource():'aucun';
     if(canvas.dataset.foyerPreview!==firePreview)canvas.dataset.foyerPreview=firePreview;
     for(const [kind,key] of [['casier','casierPreview'],['etabli','benchPreview'],['caillebotis','caillebotisPreview']] as const){
       if(g?.kind!==kind){canvas.dataset[key]='aucun';continue;}
@@ -1972,7 +1963,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     previewMat.color.setHex(g.valid?0x58d9a8:0xe37c6c);previewClothMat.color.copy(previewMat.color);signalMat.color.setHex(g.valid?0xa2f9cf:0xffa08b);
     goodLine.visible=g.valid;badLine.visible=!g.valid;
     ghostMark.scale.set((g.kind==='mur'||g.kind==='porte')?1.48:g.kind==='toit'?1.81:.86,1,(g.kind==='mur'||g.kind==='porte')?.53:g.kind==='toit'?1.34:.86);
-    for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind;
+    for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind&&(k!=='feu'||hearthReady());
   }
   let pending:Action|undefined,owner:State|undefined,action:ActionPose;
   function gesture(s:State,kind:Gesture,target?:Point,node?:string){
