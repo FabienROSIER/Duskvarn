@@ -60,6 +60,7 @@
 .cameras button.icon-button {color:inherit}
 .cameras .icon {width:21px;height:21px}
 .cameras #map-open {background:#24515a;color:var(--coin)}
+.cameras #map-open:disabled {background:#314447;color:#b7c1bc}
 .messages {bottom:calc(var(--edge-bottom) + 104px)}
 #combat-cover:empty {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :is(#hint,#combat-cover):not(:empty),#notice:not(:empty) {font-size:15px;line-height:1.2;padding:7px 17px;border-radius:0;clip-path:var(--cut);font-weight:600;box-shadow:none;border:0}

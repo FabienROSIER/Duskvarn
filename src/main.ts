@@ -838,7 +838,7 @@ function hud(){
     if(shelterLabel){coverMark.title=shelterLabel;coverMark.querySelector('small')!.textContent=shelterLabel;coverMark.querySelector('use')!.setAttribute('href','#act-tent');}
     for(const id of ['craft','attack'])$<HTMLButtonElement>(id).disabled=true;
     buildTool.disabled=trip.atSea||!session.arpentage;buildTool.querySelector('span')!.textContent=session.arpentage?'Arpenter':'Construire';
-    mapButton.disabled=!session.seen;
+    mapButton.disabled=!session.seen||canotBlocked();
     document.body.classList.toggle('aboard',trip.atSea);
     quayLift.hidden=true;quaySail.hidden=true;cablePanel.hidden=true;
     const work=!trip.atSea&&!trip.action?forgeAction(session):null,learn=!work&&!trip.atSea&&!trip.action&&chalkAvailable(session);
@@ -856,7 +856,7 @@ function hud(){
     if(surveying&&s.player.temp>35)hint.hidden=true;
     surveyHud();return;
   }
-  mapButton.disabled=false;buildTool.querySelector('span')!.textContent='Construire';
+  mapButton.disabled=canotBlocked();buildTool.querySelector('span')!.textContent='Construire';
   const availability=!blocked()&&!mode?watchAvailability(s):null;
   watchButton.hidden=!availability||(!watching&&!availability.ok);
   const watchText=watching==='pluie'?'Interrompre l’attente (×'+WATCH_MULTIPLIER+')':watching?'Interrompre la veille (×'+WATCH_MULTIPLIER+')':
