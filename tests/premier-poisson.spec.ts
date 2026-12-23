@@ -14,7 +14,16 @@ async function boot(browser:Browser,stade:string,viewport={width:320,height:480}
   await p.addInitScript(({key,save})=>{if(!localStorage.getItem(key))localStorage.setItem(key,save);},{key,save:raw[stade]});
   await p.goto('/');expect((await storage(p))[0]).toBe(raw[stade]);
   const tap=(id:string)=>p.locator(id).tap();await tap('#continue');await p.clock.runFor(180);
-  const survie=async()=>{await tap('#craft');await p.getByRole('button',{name:'Survie',exact:true}).tap();return p.locator('#carrelet-braise');};
+  // The healthy hearth fixture resumes at both the refuge and hearth guards.
+  // A frozen frame clock must publish the authentic models before opening the book.
+  if(stade==='sainFoyer'){
+    const scene=p.locator('#scene');
+    await expect.poll(async()=>{await waitInPlace(p,60);return {
+      refuge:await scene.getAttribute('data-refuge-roche'),foyer:await scene.getAttribute('data-foyer')
+    };}).toEqual({refuge:'blender',foyer:expect.stringMatching(/^(blender|rivage)$/)});
+    await waitInPlace(p,120);await expect(p.locator('#craft')).toBeVisible();await expect(p.locator('#craft')).toBeEnabled();
+  }
+  const survie=async()=>{await tap('#craft');await expect(p.locator('#workshop')).toBeVisible();await p.getByRole('button',{name:'Survie',exact:true}).tap();return p.locator('#carrelet-braise');};
   return {c,p,tap,survie};
 }
 
