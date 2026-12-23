@@ -1,0 +1,185 @@
+name: QA laboratoire transport — deux lots interrompus avant Git
+on:
+  push:
+    branches: [dot/qa-lab-transport-public-23dec]
+    paths:
+      - '.github/workflows/qa-lab-transport-public-23dec.yml'
+permissions: {}
+concurrency:
+  group: qa-lab-transport-public-23dec
+  cancel-in-progress: false
+jobs:
+  recette:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dot/qa-lab-transport-public-23dec'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - lot: stations-bac-cable
+            commit: aa39e59894a0a423d163a04f09071eb939a7d37a
+            tree: 8fdf34771d8012cfcb3f23476e4507bfdb4d3a3d
+            count: 37
+            inventory: 11f2a62b13d8f605b50a4758d475bd78bb738941feb9025addfc9610e35915e1
+            specs: >-
+              tests/tether-browser.spec.ts tests/stations-browser.spec.ts
+              tests/bac-cable-browser.spec.ts tests/construction-bac.spec.ts
+              tests/cable-amont.spec.ts tests/cable-depart-charge.spec.ts
+              tests/cable-play.spec.ts tests/cable-vide.spec.ts
+              tests/cable-passif-rive.spec.ts tests/carrelet-premiere-prise.spec.ts
+              tests/passe-reprise-visible.spec.ts tests/titre-bac-cale.spec.ts
+          - lot: danger-refuge-corrected
+            commit: a788428176d434bddbdf851c6e66706c9b3219a0
+            tree: 32eedc9e57268f504a1c02f93855890af10eb7de
+            count: 25
+            inventory: 38d1a095f37a772f00ba2a58f51796d19b2fc6284dd6bcbb5d483eb6fb4ad789
+            specs: >-
+              tests/patelle-asset-guard.spec.ts tests/fend-sel-browser.spec.ts
+              tests/vestiges-browser.spec.ts tests/stele-baked-browser.spec.ts
+              tests/treuil-browser.spec.ts tests/refuge-browser.spec.ts
+              tests/solides-browser.spec.ts tests/caisse-quai-browser.spec.ts
+    name: QA TRANSPORT / ${{ matrix.lot }}
+    env:
+      LOT: ${{ matrix.lot }}
+      SOURCE_SHA: ${{ matrix.commit }}
+      SOURCE_TREE: ${{ matrix.tree }}
+      EXPECTED_COUNT: ${{ matrix.count }}
+      EXPECTED_INVENTORY: ${{ matrix.inventory }}
+      SPECS: ${{ matrix.specs }}
+      CI: 'true'
+    steps:
+      - name: Vérifier dépôt public et récupérer uniquement la source scellée
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = FabienROSIER/Duskvarn
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/dot/qa-lab-transport-public-23dec
+          python3 - "$GITHUB_EVENT_PATH" <<'PY'
+          import json,sys
+          def require(condition,reason):
+              if not condition: raise SystemExit("LAB PUBLIC EVENT REFUSED: "+reason)
+          def unique(pairs):
+              result={}
+              for key,value in pairs:
+                  require(key not in result,"duplicate JSON key")
+                  result[key]=value
+              return result
+          with open(sys.argv[1],encoding="utf-8") as source:
+              event=json.load(source,object_pairs_hook=unique)
+          require(isinstance(event,dict),"invalid event object")
+          require(event.get("ref")=="refs/heads/dot/qa-lab-transport-public-23dec" and event.get("deleted") is False,"not the exact non-deletion push")
+          repo=event.get("repository")
+          require(isinstance(repo,dict),"repository missing")
+          require(repo.get("full_name")=="FabienROSIER/Duskvarn","repository name mismatch")
+          require(type(repo.get("id")) is int and repo["id"]==1501975422,"repository id mismatch")
+          require(repo.get("private") is False,"public status not explicit")
+          if "visibility" in repo:
+              require(repo["visibility"]=="public","visibility not public")
+          else:
+              owner=repo.get("owner")
+              require(isinstance(owner,dict) and owner.get("type")=="User" and type(owner.get("id")) is int and owner["id"]==194291768,"visibility absent and personal owner not explicit")
+          print("LAB PUBLIC EVENT verified: FabienROSIER/Duskvarn 1501975422")
+          PY
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ && "$SOURCE_TREE" =~ ^[0-9a-f]{40}$ ]]
+          git init source
+          cd source
+          git -c credential.helper= fetch --no-tags --depth=1 https://github.com/FabienROSIER/Duskvarn.git "$SOURCE_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          echo "LAB SOURCE $LOT $SOURCE_SHA $SOURCE_TREE"
+          sha256sum package-lock.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          token: ''
+      - name: Moteur, garde-fous et build du seul commit désigné
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          npm ci --no-audit --no-fund
+          python3 scripts/ci/test_pilot.py
+          python3 scripts/ci/test_promote.py
+          npm test | tee "$RUNNER_TEMP/native.log"
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          s=(Path(os.environ["RUNNER_TEMP"])/"native.log").read_text()
+          def read(k):
+              a=re.findall(r"^ℹ "+k+r" (\d+)$",s,re.M)
+              assert len(a)==1,(k,a)
+              return int(a[0])
+          assert read("tests")==read("pass")>0
+          assert all(read(k)==0 for k in ("fail","cancelled","skipped","todo"))
+          print("LAB NATIVE",read("pass"),"strictly passed")
+          PY
+          npm run build
+          python3 - <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts/ci")
+          from pilot import manifest
+          m=manifest(Path("dist"))
+          raw=json.dumps(m,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()
+          Path("qa-manifest.json").write_bytes(raw)
+          print("LAB DIST",len(m),hashlib.sha256(raw).hexdigest())
+          for path,sha in m.items(): print(sha,path)
+          PY
+      - name: Inventaire exact des cas ciblés (aucun skip accepté)
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r -a specs <<< "$SPECS"
+          for f in "${specs[@]}"; do test -f "$f"; done
+          PLAYWRIGHT_JSON_OUTPUT_FILE=qa-list.json npx playwright test "${specs[@]}" --list --forbid-only --workers=1 --retries=0 --reporter=json
+          python3 - <<'PY'
+          import hashlib,json,os,sys
+          sys.path.insert(0,"scripts/ci")
+          from pilot import inventory
+          m=inventory(json.load(open("qa-list.json")))
+          raw=json.dumps(m,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()
+          assert len(m)==int(os.environ["EXPECTED_COUNT"])
+          assert hashlib.sha256(raw).hexdigest()==os.environ["EXPECTED_INVENTORY"]
+          print("LAB INVENTORY",len(m),hashlib.sha256(raw).hexdigest())
+          for key,value in m.items(): print(key, " / ".join(value["title"]))
+          PY
+      - name: Chromium standard — aucun retry et preuve exhaustive de la cible
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx playwright install --with-deps chromium
+          read -r -a specs <<< "$SPECS"
+          set +e
+          PLAYWRIGHT_JSON_OUTPUT_FILE=qa-result.json npx playwright test "${specs[@]}" --forbid-only --workers=1 --retries=0 --reporter=list,json
+          result=$?
+          set -e
+          # Toujours tenter le contrôle du rapport, même si Playwright a échoué.
+          python3 - <<'PY'
+          import hashlib,json,os,sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts/ci")
+          from pilot import inventory,report_cases,manifest
+          expected=inventory(json.load(open("qa-list.json")))
+          raw=json.dumps(expected,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()
+          assert hashlib.sha256(raw).hexdigest()==os.environ["EXPECTED_INVENTORY"]
+          assert len(expected)==int(os.environ["EXPECTED_COUNT"])
+          report=json.load(open("qa-result.json"))
+          print("LAB STATS",json.dumps(report.get("stats")))
+          actual=report_cases(report,listing=False)
+          assert actual==expected
+          assert manifest(Path("dist"))==json.loads(Path("qa-manifest.json").read_bytes())
+          print("LAB GATE",os.environ["LOT"],os.environ["SOURCE_SHA"],len(actual),"/",len(expected),"0 fail/skip/flaky/retry")
+          PY
+          test "$result" = 0
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+          git diff --exit-code
