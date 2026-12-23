@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import {waitRefugeReady} from './refuge-ready.ts';
 import {matinSansHache} from './cap-camp-fixture.ts';
 import {jusqua} from './premiere-nuit-fixture.ts';
 import {isWet,restore,serialize,warmth} from '../src/world.ts';
@@ -35,7 +36,12 @@ test('un vrai foyer au Rivage arrête et sauvegarde au premier instant sec sans 
       return {p,tap};
     };
     const {p,tap}=await open();
+    // Le foyer et le refuge sont deux gardes de restauration locales.
+    // Attendre les vrais modèles, pas accélérer l'horloge pour les charger.
+    await waitRefugeReady(p,true);
+    await expect(p.locator('#scene')).toHaveAttribute('data-foyer',/^(?:blender|rivage)$/);
     await p.clock.runFor(90);
+    await expect(p.locator('#pause-panel')).toBeHidden();
     const watch=p.locator('#watch');
     await expect(watch).toHaveAccessibleName('Attendre la fin de la pluie');
     expect((await watch.boundingBox())!.height).toBeGreaterThanOrEqual(44);

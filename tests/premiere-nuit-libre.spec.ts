@@ -12,7 +12,11 @@ async function ouvrir(c:BrowserContext,s:State,info:TestInfo){
   const now=new Date('2026-12-20T08:00:00Z');
   await p.clock.install({time:now});await p.clock.pauseAt(new Date(now.getTime()+1000));
   await p.addInitScript(raw=>{if(!localStorage.getItem('duskvarn-v1-1'))localStorage.setItem('duskvarn-v1-1',raw);},serialize(s));
-  await p.goto('/');await p.locator('#continue').tap();await p.clock.runFor(280);if(s.region==='home'&&dist(s.player,s.shelter)<38)await waitRefugeReady(p,true);
+  await p.goto('/');await p.locator('#continue').tap();
+  // La frame du refuge peut être montée après le premier HUD. Garder les
+  // 280 ms historiques après le vrai montage, avant de lire indice ou flèche.
+  if(s.region==='home'&&dist(s.player,s.shelter)<38)await waitRefugeReady(p,true);
+  await p.clock.runFor(280);
   const move=async(x:number,z:number,ms:number)=>{
     const b=(await p.locator('#joystick').boundingBox())!,cx=b.x+b.width/2,cz=b.y+b.height/2;
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz,id:1}]});
