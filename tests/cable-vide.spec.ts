@@ -25,7 +25,7 @@ async function boot(c:BrowserContext,source:string){
   };
   const raw=()=>p.evaluate(k=>localStorage.getItem(k)!,key);
   const capture=async(path:string)=>{const {data}=await input.send('Page.captureScreenshot',{format:'png'});await writeFile(path,Buffer.from(data,'base64'));};
-  await tap('#continue');await p.clock.runFor(190);await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});
+  await tap('#continue');await p.clock.runFor(190);await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-tether-cable','blender',{timeout:14000});
   return {p,touch,release,tap,raw,capture};
 }
 
@@ -60,7 +60,7 @@ test('quatre vraies récoltes : plus de réparation à vide à la réserve ni à
     const before=await raw(),paused=restore(before)!;
     expect(worldCableStatus(paused)).toMatchObject({station:'receiver',reserve:0,installed:false});
     await p.reload();expect(await raw()).toBe(before);
-    await tap('#continue');await p.clock.runFor(190);await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});
+    await tap('#continue');await p.clock.runFor(190);await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-tether-cable','blender',{timeout:14000});
     await expect(p.locator('#cable-panel')).toBeHidden();
     await expect(p.locator('#gather span')).toHaveText('Rembarquer');
   }finally{await c.close();}
@@ -153,7 +153,7 @@ for(const viewport of [{width:320,height:480},{width:640,height:360}]){
       await expect(camera).toBeVisible();
       const last=await raw();
       await p.reload();expect(await raw()).toBe(last);
-      await tap('#continue');await p.clock.runFor(200);await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});
+      await tap('#continue');await p.clock.runFor(200);await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-tether-cable','blender',{timeout:14000});
       await expect(panel).toBeHidden({timeout:1500});
       await expect(controls).toHaveAccessibleName(/Rembarquer/);
       const again=await read();expect(again.bag).toEqual(done.bag);expect(again.cable).toEqual(done.cable);

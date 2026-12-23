@@ -25,7 +25,7 @@ async function boot(browser:Browser,pic:boolean,dark=false,reduce=false,blocked=
   };
   const scene=p.locator('#scene'),run=(ms:number)=>p.clock.runFor(ms);
   const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
-  await tap('#continue');await run(200);await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});
+  await tap('#continue');await run(200);await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-tether-cable','blender',{timeout:14000});
   for(let i=0;i<8;i++){
     if(await scene.getAttribute('data-reserve-haute-modele')==='blender'&&(!pic||(blocked?requests>0:await scene.getAttribute('data-pic')==='blender')))break;
     await p.waitForTimeout(140);await run(90);

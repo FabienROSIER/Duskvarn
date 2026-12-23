@@ -22,7 +22,7 @@ test('le vrai aperçu tactile débite le bac uniquement après une pose confirm�
     expect(angle).toBeDefined();s.player.a=angle!;
     await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
     const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
-    await p.goto('/');await p.locator('#continue').tap();await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});
+    await p.goto('/');await p.locator('#continue').tap();await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-tether-cable','blender',{timeout:14000});
     const status=p.locator('#build-placement-status');
     const passes=p.locator('#voyage-bar'), expand=p.locator('#voyage-expand');
     await expand.tap();

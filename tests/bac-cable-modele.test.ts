@@ -47,33 +47,33 @@ test('le vrai export bac tient dans les mêmes gabarits et garde les quatre pier
   assert.ok(tri<=832,tri.toString());
 });
 test('les quantités réelles déterminent exactement les objets Blender visibles sans déplacer le pivot ni les stations',async t=>{
-  const {makeCableBasket}=await import('../src/bac-cable-blender.ts'),{makeCableStations}=await import('../src/stations-blender.ts');
+  const {makeCableBasket}=await import('../src/bac-cable-blender.ts'),{makeCableStations}=await import('../src/stations-blender.ts'),{makeCableTether}=await import('../src/tether-goulet-blender.ts');
   Object.assign(globalThis,{ProgressEvent:Event,self:globalThis,createImageBitmap:async()=>({width:1,height:1})});
   t.after(()=>{Reflect.deleteProperty(globalThis,'ProgressEvent');Reflect.deleteProperty(globalThis,'self');Reflect.deleteProperty(globalThis,'createImageBitmap');});
   const url=(name:string)=>'data:model/gltf-binary;base64,'+readFileSync(new URL('../src/assets/'+name+'.glb',import.meta.url)).toString('base64');
-  const bac=await makeCableBasket(url('bac-cable')),station=await makeCableStations(url('stations-cable'));
+  const bac=await makeCableBasket(url('bac-cable')),station=await makeCableStations(url('stations-cable')),tether=await makeCableTether(url('cable-goulet'));
   const route=worldCableRoute(newWorld(42)),rig=makeCableRig(route),group=rig.root.getObjectByName('Bac du Goulet')!,oldYaw=group.rotation.y;
-  let borrowedDisposed=0;for(const m of [...Object.values(bac.model),...Object.values(station.model)])m.geometry.addEventListener('dispose',()=>borrowedDisposed++);
+  let borrowedDisposed=0;for(const m of [...Object.values(bac.model),...Object.values(station.model),tether.model])m.geometry.addEventListener('dispose',()=>borrowedDisposed++);
   try{
     rig.update(cablePose(route,{phase:'reception',load:4}));assert.equal(group.children.length,0);assert.equal(group.visible,false);
-    assert.ok(rig.setStations(station.model));rig.setBasket(bac.model);
+    assert.ok(rig.setStations(station.model));rig.setBasket(bac.model);rig.setTether(tether.model);
     for(let i=0;i<=4;i++){
       const c=i?{phase:'reception' as const,load:i}:{phase:'retour' as const,elapsed:.1,braked:false};const p=cablePose(route,c);
-      rig.update(p,c.phase);assert.equal(group.rotation.y,oldYaw);assert.deepEqual(group.position,new Vector3(p.x,p.y,p.z));
+      rig.update(p,c.phase);assert.equal(group.visible,true);assert.equal(group.rotation.y,oldYaw);assert.deepEqual(group.position,new Vector3(p.x,p.y,p.z));
       assert.equal(group.children.filter(o=>o instanceof Mesh&&o.visible).length,1+i);
       assert.ok(group.children.every(o=>o instanceof Mesh&&Object.values(bac.model).some(m=>m.geometry===o.geometry)));
     }
     rig.update(cablePose(route,{phase:'aReparer'}),'aReparer');assert.equal(group.visible,false);
-    const replacement=makeCableRig(route);replacement.setBasket(bac.model);replacement.setStations(station.model);replacement.dispose();assert.equal(borrowedDisposed,0);
-  }finally{rig.dispose();assert.equal(borrowedDisposed,0);bac.dispose();station.dispose();}
+    const replacement=makeCableRig(route);replacement.setBasket(bac.model);replacement.setStations(station.model);replacement.setTether(tether.model);replacement.dispose();assert.equal(borrowedDisposed,0);
+  }finally{rig.dispose();assert.equal(borrowedDisposed,0);bac.dispose();station.dispose();tether.dispose();}
 });
 
-test('la reconstruction du rig libère seulement son bâti assemblé et tether historique, jamais les pièces Blender empruntées',async t=>{
- const {makeCableBasket}=await import('../src/bac-cable-blender.ts'),{makeCableStations}=await import('../src/stations-blender.ts');
+test('la reconstruction libère le bâti assemblé et les buffers d’instances, jamais les 11 pièces Blender empruntées',async t=>{
+ const {makeCableBasket}=await import('../src/bac-cable-blender.ts'),{makeCableStations}=await import('../src/stations-blender.ts'),{makeCableTether}=await import('../src/tether-goulet-blender.ts');
  Object.assign(globalThis,{ProgressEvent:Event,self:globalThis,createImageBitmap:async()=>({width:1,height:1})});t.after(()=>{Reflect.deleteProperty(globalThis,'ProgressEvent');Reflect.deleteProperty(globalThis,'self');Reflect.deleteProperty(globalThis,'createImageBitmap');});
  const url=(name:string)=>'data:model/gltf-binary;base64,'+readFileSync(new URL('../src/assets/'+name+'.glb',import.meta.url)).toString('base64');
- const bac=await makeCableBasket(url('bac-cable')),station=await makeCableStations(url('stations-cable')),route=worldCableRoute(newWorld(42));
- const borrowed=new Set([...Object.values(bac.model),...Object.values(station.model)].map(p=>p.geometry));let releases=0;for(const g of borrowed)g.addEventListener('dispose',()=>releases++);
- for(let i=0;i<2;i++){const rig=makeCableRig(route);rig.setStations(station.model);rig.setBasket(bac.model);let owned=0,disposed=0;rig.root.traverse(o=>{if(o instanceof Mesh&&!borrowed.has(o.geometry)){owned++;o.geometry.addEventListener('dispose',()=>disposed++);}});assert.equal(owned,2);rig.dispose();assert.equal(disposed,owned);assert.equal(releases,0);}
- bac.dispose();station.dispose();assert.equal(releases,borrowed.size);
+ const bac=await makeCableBasket(url('bac-cable')),station=await makeCableStations(url('stations-cable')),tether=await makeCableTether(url('cable-goulet')),route=worldCableRoute(newWorld(42));
+ const borrowed=new Set([...Object.values(bac.model),...Object.values(station.model),tether.model].map(p=>p.geometry));let releases=0;for(const g of borrowed)g.addEventListener('dispose',()=>releases++);
+ for(let i=0;i<2;i++){const rig=makeCableRig(route);rig.setStations(station.model);rig.setBasket(bac.model);rig.setTether(tether.model);let owned=0,disposed=0;rig.root.traverse(o=>{if(o instanceof Mesh&&!borrowed.has(o.geometry)){owned++;o.geometry.addEventListener('dispose',()=>disposed++);}});assert.equal(owned,1);rig.dispose();assert.equal(disposed,owned);assert.equal(releases,0);}
+ bac.dispose();station.dispose();tether.dispose();assert.equal(releases,borrowed.size);
 });

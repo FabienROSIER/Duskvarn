@@ -80,6 +80,8 @@ test('le montage attend les stations Blender ; le retry rend la commande et le m
     await expect(p.locator('canvas')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});
     await p.locator('#cable-one').tap();
     expect((await read(p)).cable?.phase).toBe('descente');
+    await expect(p.locator('canvas')).toHaveAttribute('data-tether-cable','blender');
+    await expect(p.locator('canvas')).toHaveAttribute('data-tether-visible','oui');
     await expect(p.locator('canvas')).toHaveAttribute('data-stations-motion','repos');
     expect(worldCableStatus(await read(p)).enTrajet).toBe(1);
     await p.screenshot({path:info.outputPath('05-station-basse-paysage-reduit.png')});

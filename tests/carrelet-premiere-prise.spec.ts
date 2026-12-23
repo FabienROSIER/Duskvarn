@@ -61,7 +61,7 @@ for(const v of cases)test(`premier contrepoids tactile : ${v.name}`,async({brows
       const {data}=await input.send('Page.captureScreenshot',{format:'png'});
       await writeFile(info.outputPath(name),Buffer.from(data,'base64'));
     };
-    await p.goto('/');await tap('#continue');await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});
+    await p.goto('/');await tap('#continue');await expect(p.locator('#scene')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-bac-cable','blender',{timeout:14000});await expect(p.locator('#scene')).toHaveAttribute('data-tether-cable','blender',{timeout:14000});
     await expect(grab).toHaveAccessibleName('Soulever le contrepoids du carrelet');
     await expect(notice).not.toHaveText(/^(Pour le filet|Filet :)/);
     expect((await read()).carrelet).toBeUndefined();
