@@ -2,17 +2,35 @@ import {test} from 'node:test';import assert from 'node:assert/strict';
 import {makeMassifNativeScene} from '../src/massif-native-scene.ts';
 import {readFileSync} from 'node:fs';
 import {massifIsland,initialMassifProfile} from '../src/massif-terrain.ts';
-import {Mesh} from 'three';
+import {Mesh,Frustum,Matrix4,OrthographicCamera,Raycaster,FrontSide,DoubleSide} from 'three';
 const entries={refuges:'../src/assets/refuge-alpin.glb',balise:'../src/assets/balise-cotiere.glb',combe:'../art/massif-combe/CombeAlpine.glb',toit:'../art/abri-alpin-m3-prospectif/AbriAlpinM3.glb',feu:'../src/assets/foyer.glb',hero:'../src/assets/naufrage.glb',canot:'../src/assets/canot.glb'} as const;
 const urls=Object.fromEntries(Object.entries(entries).map(([k,p])=>[k,'data:model/gltf-binary;base64,'+readFileSync(new URL(p,import.meta.url)).toString('base64')])) as Record<keyof typeof entries,string>;
 const g=globalThis as any;g.self=g;g.createImageBitmap=async()=>({width:512,height:512});g.ProgressEvent??=class extends Event{constructor(t:string,i?:object){super(t);Object.assign(this,i);}};
+test('world-space Blender refuge walls retain valid frustum bounds and real ray contacts on both native profiles',async()=>{
+ for(const seed of [42,317]){
+  const stage=makeMassifNativeScene(seed,{urls,timeout:5000}),site=massifIsland(seed,initialMassifProfile(seed));
+  try{await stage.request();stage.group.updateMatrixWorld(true);
+   for(const [i,shelter] of site.shelters.entries()){
+    const h=site.height(shelter.center),cam=new OrthographicCamera(-12,12,12,-12,.18,176);
+    cam.position.set(shelter.center.x,h+Math.sin(.66)*62,shelter.center.z+Math.cos(.66)*62);cam.lookAt(shelter.center.x,h,shelter.center.z);cam.updateMatrixWorld(true);
+    const frustum=new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+    for(let j=0;j<shelter.walls.length;j++){
+     const m=stage.group.getObjectByName(`massif-refuge-${i}-wall-${j}`);assert.ok(m instanceof Mesh);assert.ok(m.frustumCulled,'retain normal culling');
+     assert.ok(frustum.intersectsObject(m),`seed ${seed}: refuge ${i}, wall ${j} culled despite its world-space position`);
+     const box=m.geometry.boundingBox!;const center=box.getCenter(new Vector3());const ray=new Raycaster(new Vector3(center.x,box.max.y+3,center.z),new Vector3(0,-1,0));
+     assert.ok(ray.intersectObject(m).length>0,`seed ${seed}: wall ${i}/${j} loses physical mesh contact`);
+    }
+   }
+  }finally{stage.dispose();}
+ }
+});
 test('native stage loads real GLBs offstage and wrong hash gate cannot mount',async()=>{
  const stage=makeMassifNativeScene(42,{urls,timeout:5000});assert.equal(stage.group.visible,false);assert.equal(stage.status().hero,'attente');assert.equal(stage.status().seed,42);await stage.request();assert.equal(stage.group.visible,false);for(const k of Object.keys(entries))assert.equal(stage.status()[k as keyof typeof entries],'blender',k);assert.equal(stage.status().profile,initialMassifProfile(42));
  assert.ok(stage.group.getObjectByName('massif-refuge-0-wall-0') instanceof Mesh);assert.ok(stage.group.getObjectByName('massif-marker') instanceof Mesh);stage.dispose();assert.equal(stage.status().hero,'indisponible');assert.equal(stage.group.children.length,0);
  const wrong=makeMassifNativeScene(317,{urls:{...urls,toit:urls.combe},timeout:5000});await wrong.request();assert.equal(wrong.status().toit,'indisponible');assert.equal(wrong.group.visible,false);wrong.dispose();
 });
 
-import {readExpeditionSave,readNativeDentSave,readNativeMassifSave,saveExpedition,deriveDentCopy,deriveMoulinCopy,deriveMassifCopy} from '../src/expedition-save.ts';
+import {readExpeditionSave,readNativeDentSave,readNativeMassifSave,readNativeMassifCampSave,saveExpedition,deriveDentCopy,deriveMoulinCopy,deriveMassifCopy} from '../src/expedition-save.ts';
 import {stepExpeditionSession,type ExpeditionSession} from '../src/expedition-session.ts';
 import {interactClochesSession,poseClochesSession} from '../src/cloches-session.ts';
 import {nativeDentPassage,interactNativeDent,poseNativeDent,presentationNativeDent,stepNativeDent} from '../src/expedition-dent.ts';
@@ -73,6 +91,36 @@ import {combeGeometry,enableNativeCombe,gatherNativeCombe,placeNativeMassifCamp,
 import {createServer} from 'node:http';
 import {Box3,Vector3} from 'three';
 import {writeFileSync,mkdirSync} from 'node:fs';
+test('only a real intervening refuge wall is translucent for the actual avatar, and rotation restores every original material',async()=>{
+ const nativeFixtures=JSON.parse(readFileSync(new URL('../experiments/massif-native-render/fixtures.json',import.meta.url),'utf8'));
+ const returned317=JSON.parse(readFileSync(new URL('../docs/proofs/m3-e3-thermal-app-126/317-refuge-pair.json',import.meta.url),'utf8')).current.primary;
+ for(const seed of [42,317]){
+  const stage=makeMassifNativeScene(seed,{urls,timeout:5000}),site=massifIsland(seed,initialMassifProfile(seed));
+  try{await stage.request();const opened=readNativeMassifCampSave(seed===317?returned317:nativeFixtures['42-quay']);assert.ok(opened.kind==='composite');const s=opened.session;
+   if(seed===42){for(const q of [site.shelters[2]!.approach,site.shelters[2]!.center]){for(let i=0;i<10000;i++){const p=presentationNativeMassif(s)!.player,L=dist(p,q);if(L<.11)break;stepExpeditionSession(s,1/60,{steer:0,throttle:0},{x:(q.x-p.x)/L,z:(q.z-p.z)/L});}}}
+   const v=presentationNativeMassif(s)!;assert.equal(v.exposure.covered,true);const raw=saveExpedition(s);assert.ok(stage.sync(s,.016,true));const p=new Vector3(v.player.x,site.height(v.player),v.player.z);
+   const walls:Mesh[]=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++){const ob=stage.group.getObjectByName(`massif-refuge-${i}-wall-${j}`);assert.ok(ob instanceof Mesh);walls.push(ob);}
+   const material=walls.map(w=>w.material),geometry=walls.map(w=>w.geometry),roof=stage.group.getObjectByName('massif-refuge-2-roof');assert.ok(roof);assert.equal(roof.visible,false);
+   // Camera looks down toward the player; at angles facing the opening no wall intervenes.
+   for(const [az,expected] of [[0,-1],[Math.PI/2,7],[Math.PI,8],[Math.PI*1.5,6],[0,-1]]){
+    const dir=new Vector3(Math.sin(az!)*Math.cos(.66),Math.sin(.66),Math.cos(az!)*Math.cos(.66));
+    // Optional call intentionally makes the first RED assert on actual material behavior, not missing method.
+    stage.veilRefugeWalls(dir,p);
+    for(const [i,m] of walls.entries()){
+     assert.equal(m.visible,true,'never remove a wall');assert.equal(m.geometry,geometry[i]);assert.equal(m.frustumCulled,true);
+     if(i===expected){assert.notEqual(m.material,material[i],`seed ${seed}, angle ${az}: intervening wall remains opaque`);const mat=m.material as any;assert.ok(mat.transparent&&mat.opacity>=.25&&mat.opacity<=.30&&!mat.depthWrite,'wall remains partly visible without excessive multi-face attenuation');assert.equal(mat.side,FrontSide,'veil renders only the authored front faces');assert.equal((material[i] as any).side,DoubleSide,'opaque original untouched');assert.equal(mat.map,(material[i] as any).map,'reuse only the original Blender atlas');
+      // Incoming camera ray through the actual wall: front-only cuts repeated alpha compositing while retaining physical mesh hits.
+      const center=p.clone().add(new Vector3(0,.8,0)),ray=new Raycaster(center.clone().addScaledVector(dir,6),dir.clone().negate(),.01,5.99);const front=ray.intersectObject(m).length;m.material=material[i]!;const both=ray.intersectObject(m).length;m.material=mat;assert.ok(front>0&&front<both,`seed ${seed}, angle ${az}: front=${front}, both=${both}`);
+      stage.veilRefugeWalls(dir,p);assert.equal(m.material,mat,'no flickering when a previously veiled wall is raycast next frame');}
+     else assert.equal(m.material,material[i],`seed ${seed}, angle ${az}: non-intervening wall modified`);
+    }
+    assert.equal(roof.visible,false);assert.equal(saveExpedition(s),raw,'presentation only');
+   }
+   stage.veilRefugeWalls(new Vector3(1,.75,0),p);stage.veilRefugeWalls(new Vector3(1,.75,0),null);for(let i=0;i<walls.length;i++)assert.equal(walls[i]!.material,material[i]);
+   stage.veilRefugeWalls(new Vector3(-1,.75,0),p.clone().add(new Vector3(30,0,0)));for(let i=0;i<walls.length;i++)assert.equal(walls[i]!.material,material[i]);
+  }finally{stage.dispose();}
+ }
+});
 const snapshots:Record<string,string>={};
 for(const seed of [42,317])test('real native scene, paid camp and exact four Blender contacts '+seed,async()=>{
  const r=reachMassifGate(seed,false),s=r.get,source=saveExpedition(s()),derived=deriveMassifCampCopy(source,true);assert.ok(derived.ok);r.replace(derived.session);

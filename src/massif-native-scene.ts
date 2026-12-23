@@ -55,6 +55,8 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000,chantie
  const status:MassifAssetStatus={seed,profile,hero:'attente',canot:'attente',refuges:'attente',balise:'attente',combe:'attente',toit:'attente',feu:'attente'};
  const staticModels=new Map<keyof typeof names,StaticAsset>(),ownedGeometries:T.BufferGeometry[]=[],roots=new Map<Key,T.Group>(),pending=new Map<Key,Promise<void>>(),attempts=new Map<Key,number>();
  let dead=false,hero:Hero|undefined,boat:Boat|undefined,fire:Fire|undefined,skiff:ReturnType<typeof makeSkiff>|undefined;
+ let refugeWalls:Unit[]=[],wallOpaque:T.MeshStandardMaterial|undefined,wallVeil:T.MeshStandardMaterial|undefined;
+ const wallRay=new T.Raycaster(),wallSight=new T.Vector3(),wallHits:T.Intersection[]=[];wallRay.near=.01;wallRay.far=6;
  let roofs:T.Mesh[]=[],roofGroup:T.Group|undefined,roofTop:T.Group|undefined,roofFeet:T.Mesh[]=[],hearth:T.Mesh|undefined,hearthLight:T.PointLight|undefined,flame:T.Mesh|undefined,lastPlayer:{x:number;z:number;t:number}|undefined;
  const ownedMaterials:T.Material[]=[];
  const combe=new Map<string,T.Mesh>();let fireKey='';
@@ -66,13 +68,13 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000,chantie
  const ready=()=>baseReady()&&!frameFault&&(!gearRequired||gearReady);
  const snapshotStatus=()=>({...status,...(chantierRequired?{chantier:chantier?.ready()?'blender' as const:chantier&&Object.values(chantier.status()).includes('indisponible')?'indisponible' as const:'chargement' as const}:{}),hero:frameFault?'indisponible' as const:status.hero==='blender'&&gearRequired&&!gearReady?(gearFailed?'indisponible' as const:'chargement' as const):status.hero});
  function installStatic(k:keyof typeof names,a:StaticAsset){
-  const g=new T.Group();g.name='massif-'+k+'-actual';const localGeometry:T.BufferGeometry[]=[];const localRoofs:T.Mesh[]=[];let localTop:T.Group|undefined,localFeet:T.Mesh[]=[];
+  const g=new T.Group();g.name='massif-'+k+'-actual';const localGeometry:T.BufferGeometry[]=[];const localRoofs:T.Mesh[]=[];const localWalls:Unit[]=[];let localTop:T.Group|undefined,localFeet:T.Mesh[]=[];
   try{
    if(k==='refuges'){
     const unit=a.parts.get('RefugeAlpinWallUnit')!,cap=a.parts.get('RefugeAlpinRoofUnit')!;unit.geometry.computeBoundingBox();const b=unit.geometry.boundingBox!;
     for(const [i,s] of site.shelters.entries()){
      for(const [j,w] of s.walls.entries()){const geo=unit.geometry.clone();localGeometry.push(geo);const p=geo.getAttribute('position'),long=w.hx>=w.hz;
-      for(let n=0;n<p.count;n++){const l=(p.getX(n)-b.min.x)/(b.max.x-b.min.x)*2-1,t=(p.getZ(n)-b.min.z)/(b.max.z-b.min.z)*2-1,x=w.x+(long?l:t)*w.hx,z=w.z+(long?t:-l)*w.hz,y=site.height({x,z});p.setXYZ(n,x,y+(s.roofY-y)*p.getY(n),z);}p.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingBox();g.add(mesh(unit,'massif-refuge-'+i+'-wall-'+j,geo));}
+      for(let n=0;n<p.count;n++){const l=(p.getX(n)-b.min.x)/(b.max.x-b.min.x)*2-1,t=(p.getZ(n)-b.min.z)/(b.max.z-b.min.z)*2-1,x=w.x+(long?l:t)*w.hx,z=w.z+(long?t:-l)*w.hz,y=site.height({x,z});p.setXYZ(n,x,y+(s.roofY-y)*p.getY(n),z);}p.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();const m=mesh(unit,'massif-refuge-'+i+'-wall-'+j,geo);g.add(m);localWalls.push(m);}
      const m=mesh(cap,'massif-refuge-'+i+'-roof');m.position.set(s.center.x,s.roofY,s.center.z);m.scale.set(s.halfX*2,1,s.halfZ*2);g.add(m);localRoofs.push(m);
     }
    }else if(k==='balise'){const p=markerPoint(site);if(!p)throw Error('Balise sans ancrage natif');const m=mesh(a.parts.get('BaliseCotiere')!,'massif-marker');m.position.set(p.x,p.y,p.z);m.rotation.y=site.dock.departHeading;g.add(m);}
@@ -82,7 +84,7 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000,chantie
    }else g.visible=false;
    // Commit complete units only. No fallback or scene child enters on a failed contract.
    staticModels.set(k,a);roots.set(k,g);ownedGeometries.push(...localGeometry);group.add(g);
-   if(k==='refuges')roofs=localRoofs;
+   if(k==='refuges'){roofs=localRoofs;refugeWalls=localWalls;wallOpaque=a.parts.get('RefugeAlpinWallUnit')!.material;wallVeil=wallOpaque.clone();wallVeil.transparent=true;wallVeil.opacity=.28;wallVeil.side=T.FrontSide;wallVeil.depthWrite=false;wallVeil.forceSinglePass=true;ownedMaterials.push(wallVeil);}
    if(k==='toit'){roofGroup=g;roofTop=localTop;roofFeet=localFeet;}
   }catch(e){localGeometry.forEach(x=>x.dispose());g.clear();throw e;}
  }
@@ -149,7 +151,22 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000,chantie
   if(w.atelier?.cape&&!hero!.capeVisible){gearRequired=true;gearReady=false;gearFailed=true;return false;}
   group.visible=true;return true;
  }
- return {group,request,prepareSession,sync,ready,waterMask,status:snapshotStatus,visibleLandmarks(){
+ /** Orthographic view ray from the actual avatar towards the camera. Only intervening authored walls are veiled. */
+ function veilRefugeWalls(towardCamera:T.Vector3,player:T.Vector3|null){
+  if(!wallOpaque||!wallVeil)return;
+  const active=!!player&&group.visible&&Number.isFinite(towardCamera.lengthSq())&&towardCamera.lengthSq()>.0001;
+  if(active)wallSight.copy(towardCamera).normalize();
+  for(const wall of refugeWalls){let hit=false;
+   // Intersections use the original double-sided geometry material, even on the frame after a front-only veil.
+   wall.material=wallOpaque;
+   // Actual static wall geometry uses world-space vertices. The sphere rejects remote refuges before raycasting.
+   if(active&&player&&wall.visible&&wall.geometry.boundingSphere!.center.distanceToSquared(player)<100){
+    for(const height of [.8,1.4]){wallRay.ray.origin.copy(player);wallRay.ray.origin.y+=height;wallRay.ray.direction.copy(wallSight);wallHits.length=0;wallRay.intersectObject(wall,false,wallHits);if(wallHits.length){hit=true;break;}}
+   }
+   wall.material=hit?wallVeil:wallOpaque;
+  }
+ }
+ return {group,request,prepareSession,sync,ready,waterMask,veilRefugeWalls,status:snapshotStatus,visibleLandmarks(){
   if(!ready()||!group.visible)return [];
   const marker=roots.get('balise')?.getObjectByName('massif-marker');
   return [...site.shelters.map(s=>({x:s.center.x,z:s.center.z})),...(marker?.visible?[{x:marker.position.x,z:marker.position.z}]:[])];

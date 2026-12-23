@@ -1,0 +1,23 @@
+import {test,expect} from '@playwright/test';import {readFile,writeFile} from 'node:fs/promises';
+import {readNativeMassifCampSave} from '../../src/expedition-save.ts';import {presentationNativeMassif} from '../../src/expedition-massif.ts';import {dist,isWet,isNight} from '../../src/world.ts';
+import type {ExpeditionRecord} from '../../src/expedition-dent-store.ts';
+const original=JSON.parse(await readFile(new URL('../../docs/proofs/m3-e3-thermal-app-126/317-refuge-pair.json',import.meta.url),'utf8')).current as ExpeditionRecord;
+const warning=JSON.parse(await readFile(new URL('../../docs/proofs/m3-e3-thermal-app-126/317-warning-pair.json',import.meta.url),'utf8')).current as ExpeditionRecord;
+const label=process.env.MASSIF_DA_LABEL??'unlabelled';
+const cases=[...([317,42] as const).flatMap(seed=>[[844,390],[320,480]].map(([width,height])=>({seed,width,height,zone:'refuge' as const}))),{seed:42,width:320,height:480,zone:'terrain' as const},{seed:317,width:844,height:390,zone:'terrain' as const}];
+for(const {seed,width,height,zone} of cases)test(`actual app ${zone} comparison ${seed} ${width}x${height}`,async({page},info)=>{
+ await page.setViewportSize({width,height});await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/experiments/expedition-massif-e1/index.html');
+ const prepared:ExpeditionRecord=seed===317?await page.evaluate(async r=>{
+  const {createMassifCampLabIndexedDriver,makeMassifCampLabRepository,readMassifCampLabCopies}=await import('/src/expedition-massif-store.ts');const checked=await readMassifCampLabCopies(r);if(checked.kind!=='stable')throw Error('exact E3 pair invalid');
+  const repo=makeMassifCampLabRepository(createMassifCampLabIndexedDriver());return repo.importCopy(JSON.stringify({format:'duskvarn-massif-camp-pair.v1',record:checked.sealed}),true);
+ },zone==='refuge'?original:warning):await page.evaluate(async z=>{return (await import('/experiments/expedition-massif-da/refuge-fixture.ts')).native42Refuge(z);},zone);
+ if(seed===317)expect(prepared).toEqual(zone==='refuge'?original:warning);const before=readNativeMassifCampSave(prepared.primary);if(before.kind!=='composite')throw Error('expected sealed Massif');const a=before.session,pose=presentationNativeMassif(a)!;expect(a.cloches.world.seed).toBe(seed);expect(pose.exposure.covered).toBe(zone==='refuge');expect(isNight(a.cloches.world.t)).toBe(seed===317&&zone==='refuge');expect(isWet(a.cloches.world.t)).toBe(seed===317);expect(a.cloches.world.died).toBe(0);
+ await page.goto('/');const card=page.locator(`[data-massif-resume="${prepared.id}"]`);await expect(card).toBeEnabled({timeout:60_000});await card.tap();await expect(page.locator('#intro')).toBeHidden({timeout:60_000});const canvas=page.locator('#scene');await expect(canvas).toHaveAttribute('data-massif-presentation','terre');await expect(canvas).toHaveAttribute('data-massif-model','blender');await expect(canvas).toHaveAttribute('data-massif-hero','blender');if(await page.locator('#pause-panel').isVisible())await page.locator('#resume').tap();
+ for(const angle of zone==='refuge'?[0,90,180,270]:[0]){if(angle){await page.locator('#camera-right').tap();await page.locator('#camera-right').tap();}await page.waitForTimeout(500);await expect(canvas).toHaveAttribute('data-massif-presentation','terre',{timeout:5000});await expect(page.locator('#intro')).toBeHidden({timeout:5000});await page.screenshot({path:info.outputPath(`${label}-${zone}-${seed}-${width}-${angle}.png`)});}
+ await page.locator('#pause').tap({timeout:5000});await page.locator('#save').tap({timeout:5000});await expect(page.locator('#pause-feedback')).toContainText('Copie v11 enregistrée');
+ const afterRecord:ExpeditionRecord=await page.evaluate(async id=>{const {createMassifCampLabIndexedDriver,makeMassifCampLabRepository}=await import('/src/expedition-massif-store.ts');return makeMassifCampLabRepository(createMassifCampLabIndexedDriver()).get(id);},prepared.id);
+ const after=readNativeMassifCampSave(afterRecord.primary);if(after.kind!=='composite')throw Error('expected stable resumed Massif');const b=after.session,v=presentationNativeMassif(b)!;
+ expect(dist(v.player,pose.player)).toBeLessThan(.001);expect(v.exposure.covered).toBe(pose.exposure.covered);expect(b.cloches.world.died).toBe(0);expect(b.cloches.world.bag).toEqual(a.cloches.world.bag);expect(b.massifCamp).toEqual(a.massifCamp);expect(isNight(b.cloches.world.t)).toBe(isNight(a.cloches.world.t));expect(isWet(b.cloches.world.t)).toBe(isWet(a.cloches.world.t));
+ await writeFile(info.outputPath(`${label}-${zone}-${seed}-${width}-pair.json`),JSON.stringify({seed,width,height,prepared,afterRecord,covered:v.exposure.covered,elapsed:b.cloches.world.t-a.cloches.world.t,pose:v.player},null,2));
+});

@@ -1,0 +1,945 @@
+{
+  "status": "18/18",
+  "samePreparedPairAcrossVariants": true,
+  "reducedMotion": true,
+  "records": [
+    {
+      "variant": "baseline",
+      "zone": "refuge",
+      "seed": 317,
+      "viewport": [
+        320,
+        480
+      ],
+      "preparedPrimarySha256": "829044b276b1881b1fa6b0ad866bb8f4f871ba098a03c67e8794755cc54cdfbf",
+      "preparedBackupSha256": "e44c3054f0f70382836e9b50c4836d7cd96a37c30615ae7e903bace418d3356c",
+      "preparedRevision": 234,
+      "afterPrimarySha256": "a1935641731c4c65377e7ce47261a9f9c143b6b67b6c35f9a0f30a6383ebd0c0",
+      "afterRevision": 236,
+      "t0": 1601.403333332377,
+      "t1": 1606.9199999990387,
+      "elapsed": 5.516666666661649,
+      "pose": {
+        "x": 169.04913186853454,
+        "z": -166.34216524794292,
+        "a": 2.9989769000495445
+      },
+      "covered": true,
+      "night": true,
+      "wet": true,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 99.18799999999719,
+      "tempAfter": 100,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "baseline",
+      "zone": "refuge",
+      "seed": 317,
+      "viewport": [
+        844,
+        390
+      ],
+      "preparedPrimarySha256": "829044b276b1881b1fa6b0ad866bb8f4f871ba098a03c67e8794755cc54cdfbf",
+      "preparedBackupSha256": "e44c3054f0f70382836e9b50c4836d7cd96a37c30615ae7e903bace418d3356c",
+      "preparedRevision": 234,
+      "afterPrimarySha256": "a8e1620f7751d8c5f00f45be1dac78eeb70107c6d3a9bce52924bdaff45dbdad",
+      "afterRevision": 236,
+      "t0": 1601.403333332377,
+      "t1": 1608.5533333323706,
+      "elapsed": 7.149999999993497,
+      "pose": {
+        "x": 169.04913186853454,
+        "z": -166.34216524794292,
+        "a": 2.9989769000495445
+      },
+      "covered": true,
+      "night": true,
+      "wet": true,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 99.18799999999719,
+      "tempAfter": 100,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "baseline",
+      "zone": "refuge",
+      "seed": 42,
+      "viewport": [
+        320,
+        480
+      ],
+      "preparedPrimarySha256": "ccf9708069c652c82022d010756b31d04b775f5afafc474f184d226d99a1f06d",
+      "preparedBackupSha256": "e4cb77821872b4856e67749e8657e9caadeafacefcb5111b025eaf706f8fe7bf",
+      "preparedRevision": 2,
+      "afterPrimarySha256": "ee002c56fc98f1059fdbfd94bbe40edb483226fdfa7a56dc49ed0c9201c39c35",
+      "afterRevision": 4,
+      "t0": 1211.7833333332594,
+      "t1": 1218.39999999992,
+      "elapsed": 6.616666666660649,
+      "pose": {
+        "x": 165.00205296325345,
+        "z": -165.9366398503344,
+        "a": -3.10920249546156
+      },
+      "covered": true,
+      "night": false,
+      "wet": false,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 96.4272162941238,
+      "tempAfter": 100,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "baseline",
+      "zone": "refuge",
+      "seed": 42,
+      "viewport": [
+        844,
+        390
+      ],
+      "preparedPrimarySha256": "ccf9708069c652c82022d010756b31d04b775f5afafc474f184d226d99a1f06d",
+      "preparedBackupSha256": "e4cb77821872b4856e67749e8657e9caadeafacefcb5111b025eaf706f8fe7bf",
+      "preparedRevision": 2,
+      "afterPrimarySha256": "5717b6f5ad5d6501005f8cf47073694380560c3a3618df3e659dae1d40e7cd01",
+      "afterRevision": 4,
+      "t0": 1211.7833333332594,
+      "t1": 1219.7999999999188,
+      "elapsed": 8.016666666659376,
+      "pose": {
+        "x": 165.00205296325345,
+        "z": -165.9366398503344,
+        "a": -3.10920249546156
+      },
+      "covered": true,
+      "night": false,
+      "wet": false,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 96.4272162941238,
+      "tempAfter": 100,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "baseline",
+      "zone": "terrain",
+      "seed": 317,
+      "viewport": [
+        844,
+        390
+      ],
+      "preparedPrimarySha256": "305f69774c97041e3f3d417523874a2744e475c6b48738c978e7810066038fb9",
+      "preparedBackupSha256": "610926a5952f3e7683d061fe43973418df8af0200ff98fbf230939641a86fb48",
+      "preparedRevision": 200,
+      "afterPrimarySha256": "9e1161726ca94255ce52010954d34465da24222d71bc288ce18bdcdda3178afd",
+      "afterRevision": 201,
+      "t0": 1543.25333333243,
+      "t1": 1545.169999999095,
+      "elapsed": 1.9166666666649235,
+      "pose": {
+        "x": 139.98348247688406,
+        "z": -220.02709801264618,
+        "a": -2.5942238858085673
+      },
+      "covered": false,
+      "night": false,
+      "wet": true,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 58.47999999999843,
+      "tempAfter": 55.71999999999832,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "baseline",
+      "zone": "terrain",
+      "seed": 42,
+      "viewport": [
+        320,
+        480
+      ],
+      "preparedPrimarySha256": "17ee259dcacb5fe10a010b4634b56f501923ec48dc8b607f94c77e1f5ec60172",
+      "preparedBackupSha256": "e4cb77821872b4856e67749e8657e9caadeafacefcb5111b025eaf706f8fe7bf",
+      "preparedRevision": 2,
+      "afterPrimarySha256": "a661e56de264819af6d399da1f8dd3bda708872b655fdd0994de1f2243eaca9b",
+      "afterRevision": 3,
+      "t0": 1234.7833333332385,
+      "t1": 1236.383333333237,
+      "elapsed": 1.5999999999985448,
+      "pose": {
+        "x": 122.00054313038005,
+        "z": -235.94201120103375,
+        "a": -3.132226801758913
+      },
+      "covered": false,
+      "night": false,
+      "wet": false,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 95.94375000000369,
+      "tempAfter": 95.34375000000423,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "bounds",
+      "zone": "refuge",
+      "seed": 317,
+      "viewport": [
+        320,
+        480
+      ],
+      "preparedPrimarySha256": "829044b276b1881b1fa6b0ad866bb8f4f871ba098a03c67e8794755cc54cdfbf",
+      "preparedBackupSha256": "e44c3054f0f70382836e9b50c4836d7cd96a37c30615ae7e903bace418d3356c",
+      "preparedRevision": 234,
+      "afterPrimarySha256": "c8a5dc3501a7778e3a8e927231b8b4a0c5c06159f37e62f6e3a105a3f5703498",
+      "afterRevision": 236,
+      "t0": 1601.403333332377,
+      "t1": 1608.7033333323704,
+      "elapsed": 7.299999999993361,
+      "pose": {
+        "x": 169.04913186853454,
+        "z": -166.34216524794292,
+        "a": 2.9989769000495445
+      },
+      "covered": true,
+      "night": true,
+      "wet": true,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 99.18799999999719,
+      "tempAfter": 100,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "bounds",
+      "zone": "refuge",
+      "seed": 317,
+      "viewport": [
+        844,
+        390
+      ],
+      "preparedPrimarySha256": "829044b276b1881b1fa6b0ad866bb8f4f871ba098a03c67e8794755cc54cdfbf",
+      "preparedBackupSha256": "e44c3054f0f70382836e9b50c4836d7cd96a37c30615ae7e903bace418d3356c",
+      "preparedRevision": 234,
+      "afterPrimarySha256": "482e592d78abb9461681f932ae8109f3f91cb562557fe59ac7c337536a871fd0",
+      "afterRevision": 236,
+      "t0": 1601.403333332377,
+      "t1": 1609.3366666657032,
+      "elapsed": 7.933333333326118,
+      "pose": {
+        "x": 169.04913186853454,
+        "z": -166.34216524794292,
+        "a": 2.9989769000495445
+      },
+      "covered": true,
+      "night": true,
+      "wet": true,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 99.18799999999719,
+      "tempAfter": 100,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "bounds",
+      "zone": "refuge",
+      "seed": 42,
+      "viewport": [
+        320,
+        480
+      ],
+      "preparedPrimarySha256": "ccf9708069c652c82022d010756b31d04b775f5afafc474f184d226d99a1f06d",
+      "preparedBackupSha256": "e4cb77821872b4856e67749e8657e9caadeafacefcb5111b025eaf706f8fe7bf",
+      "preparedRevision": 2,
+      "afterPrimarySha256": "a00696aa649af8509f0ed25fab2558335114ef0088b5466f0a1f58286c3c4a6c",
+      "afterRevision": 4,
+      "t0": 1211.7833333332594,
+      "t1": 1218.4333333332534,
+      "elapsed": 6.649999999993952,
+      "pose": {
+        "x": 165.00205296325345,
+        "z": -165.9366398503344,
+        "a": -3.10920249546156
+      },
+      "covered": true,
+      "night": false,
+      "wet": false,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 96.4272162941238,
+      "tempAfter": 100,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "bounds",
+      "zone": "refuge",
+      "seed": 42,
+      "viewport": [
+        844,
+        390
+      ],
+      "preparedPrimarySha256": "ccf9708069c652c82022d010756b31d04b775f5afafc474f184d226d99a1f06d",
+      "preparedBackupSha256": "e4cb77821872b4856e67749e8657e9caadeafacefcb5111b025eaf706f8fe7bf",
+      "preparedRevision": 2,
+      "afterPrimarySha256": "6f085516e2bec751e37de179b3d98973aa9e5459c2c45a0b35556c3bc516d6d1",
+      "afterRevision": 5,
+      "t0": 1211.7833333332594,
+      "t1": 1219.9499999999186,
+      "elapsed": 8.16666666665924,
+      "pose": {
+        "x": 165.00205296325345,
+        "z": -165.9366398503344,
+        "a": -3.10920249546156
+      },
+      "covered": true,
+      "night": false,
+      "wet": false,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 96.4272162941238,
+      "tempAfter": 100,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "bounds",
+      "zone": "terrain",
+      "seed": 317,
+      "viewport": [
+        844,
+        390
+      ],
+      "preparedPrimarySha256": "305f69774c97041e3f3d417523874a2744e475c6b48738c978e7810066038fb9",
+      "preparedBackupSha256": "610926a5952f3e7683d061fe43973418df8af0200ff98fbf230939641a86fb48",
+      "preparedRevision": 200,
+      "afterPrimarySha256": "44dcb8a9b88256ef75ed39426cd9d6f23b2c0346435991c1d28deb3cf4639567",
+      "afterRevision": 201,
+      "t0": 1543.25333333243,
+      "t1": 1545.2533333324282,
+      "elapsed": 1.999999999998181,
+      "pose": {
+        "x": 139.98348247688406,
+        "z": -220.02709801264618,
+        "a": -2.5942238858085673
+      },
+      "covered": false,
+      "night": false,
+      "wet": true,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 58.47999999999843,
+      "tempAfter": 55.59999999999832,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "bounds",
+      "zone": "terrain",
+      "seed": 42,
+      "viewport": [
+        320,
+        480
+      ],
+      "preparedPrimarySha256": "17ee259dcacb5fe10a010b4634b56f501923ec48dc8b607f94c77e1f5ec60172",
+      "preparedBackupSha256": "e4cb77821872b4856e67749e8657e9caadeafacefcb5111b025eaf706f8fe7bf",
+      "preparedRevision": 2,
+      "afterPrimarySha256": "bf46ba9ed438506aa98c9da38a226fe71f99338be3daa833603b64ea62dd8c9c",
+      "afterRevision": 3,
+      "t0": 1234.7833333332385,
+      "t1": 1236.1666666665706,
+      "elapsed": 1.3833333333320752,
+      "pose": {
+        "x": 122.00054313038005,
+        "z": -235.94201120103375,
+        "a": -3.132226801758913
+      },
+      "covered": false,
+      "night": false,
+      "wet": false,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 95.94375000000369,
+      "tempAfter": 95.42500000000416,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "terrain",
+      "zone": "refuge",
+      "seed": 317,
+      "viewport": [
+        320,
+        480
+      ],
+      "preparedPrimarySha256": "829044b276b1881b1fa6b0ad866bb8f4f871ba098a03c67e8794755cc54cdfbf",
+      "preparedBackupSha256": "e44c3054f0f70382836e9b50c4836d7cd96a37c30615ae7e903bace418d3356c",
+      "preparedRevision": 234,
+      "afterPrimarySha256": "6e8ee831d9fd9f1a19ddefc6ea73350fb515e01d35ce9eb086b9738aa69ce801",
+      "afterRevision": 236,
+      "t0": 1601.403333332377,
+      "t1": 1607.2033333323718,
+      "elapsed": 5.799999999994725,
+      "pose": {
+        "x": 169.04913186853454,
+        "z": -166.34216524794292,
+        "a": 2.9989769000495445
+      },
+      "covered": true,
+      "night": true,
+      "wet": true,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 99.18799999999719,
+      "tempAfter": 100,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "terrain",
+      "zone": "refuge",
+      "seed": 317,
+      "viewport": [
+        844,
+        390
+      ],
+      "preparedPrimarySha256": "829044b276b1881b1fa6b0ad866bb8f4f871ba098a03c67e8794755cc54cdfbf",
+      "preparedBackupSha256": "e44c3054f0f70382836e9b50c4836d7cd96a37c30615ae7e903bace418d3356c",
+      "preparedRevision": 234,
+      "afterPrimarySha256": "5ddca7a313f5ba5cbbfadad262247fae7c646f70e8eccc15533ed8ad7afe5833",
+      "afterRevision": 237,
+      "t0": 1601.403333332377,
+      "t1": 1609.6199999990363,
+      "elapsed": 8.216666666659194,
+      "pose": {
+        "x": 169.04913186853454,
+        "z": -166.34216524794292,
+        "a": 2.9989769000495445
+      },
+      "covered": true,
+      "night": true,
+      "wet": true,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 99.18799999999719,
+      "tempAfter": 100,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "terrain",
+      "zone": "refuge",
+      "seed": 42,
+      "viewport": [
+        320,
+        480
+      ],
+      "preparedPrimarySha256": "ccf9708069c652c82022d010756b31d04b775f5afafc474f184d226d99a1f06d",
+      "preparedBackupSha256": "e4cb77821872b4856e67749e8657e9caadeafacefcb5111b025eaf706f8fe7bf",
+      "preparedRevision": 2,
+      "afterPrimarySha256": "0c03337c9a35bd90b54028086340879ff50da21854116314c82dbcc0224776b2",
+      "afterRevision": 4,
+      "t0": 1211.7833333332594,
+      "t1": 1217.9999999999204,
+      "elapsed": 6.216666666661013,
+      "pose": {
+        "x": 165.00205296325345,
+        "z": -165.9366398503344,
+        "a": -3.10920249546156
+      },
+      "covered": true,
+      "night": false,
+      "wet": false,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 96.4272162941238,
+      "tempAfter": 100,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "terrain",
+      "zone": "refuge",
+      "seed": 42,
+      "viewport": [
+        844,
+        390
+      ],
+      "preparedPrimarySha256": "ccf9708069c652c82022d010756b31d04b775f5afafc474f184d226d99a1f06d",
+      "preparedBackupSha256": "e4cb77821872b4856e67749e8657e9caadeafacefcb5111b025eaf706f8fe7bf",
+      "preparedRevision": 2,
+      "afterPrimarySha256": "f14e45556a5beb8f85e08d9648dc7cdefd53b1e5fa8c3d92d07557c7e3520125",
+      "afterRevision": 4,
+      "t0": 1211.7833333332594,
+      "t1": 1219.8166666665854,
+      "elapsed": 8.033333333326027,
+      "pose": {
+        "x": 165.00205296325345,
+        "z": -165.9366398503344,
+        "a": -3.10920249546156
+      },
+      "covered": true,
+      "night": false,
+      "wet": false,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 96.4272162941238,
+      "tempAfter": 100,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "terrain",
+      "zone": "terrain",
+      "seed": 317,
+      "viewport": [
+        844,
+        390
+      ],
+      "preparedPrimarySha256": "305f69774c97041e3f3d417523874a2744e475c6b48738c978e7810066038fb9",
+      "preparedBackupSha256": "610926a5952f3e7683d061fe43973418df8af0200ff98fbf230939641a86fb48",
+      "preparedRevision": 200,
+      "afterPrimarySha256": "16cccc1a83551fbce13294f732c9f3d8fecc90d48b2233cfc10f76b69b2de0d6",
+      "afterRevision": 201,
+      "t0": 1543.25333333243,
+      "t1": 1544.9533333324284,
+      "elapsed": 1.6999999999984539,
+      "pose": {
+        "x": 139.98348247688406,
+        "z": -220.02709801264618,
+        "a": -2.5942238858085673
+      },
+      "covered": false,
+      "night": false,
+      "wet": true,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 58.47999999999843,
+      "tempAfter": 56.031999999998334,
+      "died": 0,
+      "bagUnchanged": true
+    },
+    {
+      "variant": "terrain",
+      "zone": "terrain",
+      "seed": 42,
+      "viewport": [
+        320,
+        480
+      ],
+      "preparedPrimarySha256": "17ee259dcacb5fe10a010b4634b56f501923ec48dc8b607f94c77e1f5ec60172",
+      "preparedBackupSha256": "e4cb77821872b4856e67749e8657e9caadeafacefcb5111b025eaf706f8fe7bf",
+      "preparedRevision": 2,
+      "afterPrimarySha256": "20868a27aa8872fe87c15c75fe4c5bffff44890a1e483441e115c926f063bc78",
+      "afterRevision": 3,
+      "t0": 1234.7833333332385,
+      "t1": 1236.0833333332373,
+      "elapsed": 1.2999999999988177,
+      "pose": {
+        "x": 122.00054313038005,
+        "z": -235.94201120103375,
+        "a": -3.132226801758913
+      },
+      "covered": false,
+      "night": false,
+      "wet": false,
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "tempBefore": 95.94375000000369,
+      "tempAfter": 95.45625000000413,
+      "died": 0,
+      "bagUnchanged": true
+    }
+  ],
+  "rawScreenshotManifest": [
+    {
+      "file": "baseline-refuge-317-320-0.png",
+      "sha256": "cf9e2268b94c2c99aecf6c9bbe780b36fd5bdb6daf76e612601738184983365a",
+      "bytes": 81419,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "baseline-refuge-317-320-90.png",
+      "sha256": "9c629911d5ece49254b7216cc2957dc7085ca24feee385b0d88a9a484babf602",
+      "bytes": 82145,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "baseline-refuge-317-320-180.png",
+      "sha256": "8b84d2f27bd49752a2f3449cd3b97195a040ee60ceff285afa91292bbf633610",
+      "bytes": 84239,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "baseline-refuge-317-320-270.png",
+      "sha256": "aa72d47cc071a48441f26973d576b580aa18fa369c75f05c557eb7538f2ab744",
+      "bytes": 82435,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "baseline-refuge-317-844-0.png",
+      "sha256": "c8baf32d8b197d0627730ed9992bf48267d806f40ffbb51b0a0ee5b7d508fc8f",
+      "bytes": 98783,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "baseline-refuge-317-844-90.png",
+      "sha256": "10a121b52de96470cf4011063cfd7ca9e2a1ad083e52ff9ca5b4eb3bb720677e",
+      "bytes": 115482,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "baseline-refuge-317-844-180.png",
+      "sha256": "ebdf068b43552a9a804cae817c9bad1a8db93a09588da79522665da39d2a57b3",
+      "bytes": 110279,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "baseline-refuge-317-844-270.png",
+      "sha256": "6bd3d50d19bf3de6d4f19805ba607d639b4f51bfdf808e1bcf4876ba510116be",
+      "bytes": 119902,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "baseline-refuge-42-320-0.png",
+      "sha256": "f24f77e7c038c1e3796e2a629e2752dc4bc6e6b41ed8cf86cf0de9b4b8c529c2",
+      "bytes": 82063,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "baseline-refuge-42-320-90.png",
+      "sha256": "93a4909da18ca3bc840a32dff85fb22b1444d8df785895200456dcabbae0eb9f",
+      "bytes": 84476,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "baseline-refuge-42-320-180.png",
+      "sha256": "ddd510aab30f7c10cccafe8ad41d9b4c3c2e0943b4bf114b4dc4e2d84b9057a6",
+      "bytes": 86762,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "baseline-refuge-42-320-270.png",
+      "sha256": "3774046d377e19d817ac4629143af9b428370f9b3b89b3fc372d9d2577c5ea60",
+      "bytes": 85164,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "baseline-refuge-42-844-0.png",
+      "sha256": "bd3dab340119352b0b8fd8dc934e9884aa50efbc853f2046ed19a8e3ef1355c3",
+      "bytes": 107086,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "baseline-refuge-42-844-90.png",
+      "sha256": "6e9fb5cc9dce4ee394bd45ff464add094e09bbc8d33d94719ee1b1e9b0d9c4e9",
+      "bytes": 126698,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "baseline-refuge-42-844-180.png",
+      "sha256": "ba0953e615c32e49a81f291c23393f2b5c698719335ac9233d97b916a2a9f6ad",
+      "bytes": 120577,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "baseline-refuge-42-844-270.png",
+      "sha256": "df77b9c2153cc46e009591e68f86f7c98d0c35675264e5cec84f86841d3213b1",
+      "bytes": 127577,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "baseline-terrain-317-844-0.png",
+      "sha256": "b4bccf9b5bbe2859ac101d662e7e4c9721ddefd8352ab701a18b437b1b403651",
+      "bytes": 138693,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "baseline-terrain-42-320-0.png",
+      "sha256": "efb62113583333c9c9114f9aadd3ac9f0fbad2d51779bc12226580962d45aae8",
+      "bytes": 120498,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "bounds-refuge-317-320-0.png",
+      "sha256": "b360c60f9c2998e9984a0aa6a0db273a5d339d6354ebeeb1ac42c498b7ff2012",
+      "bytes": 83679,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "bounds-refuge-317-320-90.png",
+      "sha256": "5e300dac71f524045aa18b56c898a63bdfaac85fefa0a3ce8a986ded9a5e0a26",
+      "bytes": 83953,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "bounds-refuge-317-320-180.png",
+      "sha256": "25f090f710e29856948f07609bff907898200f8c999cb04702e3f3da400313d4",
+      "bytes": 84701,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "bounds-refuge-317-320-270.png",
+      "sha256": "ac7372ba65a4a10da3164c3584949335db636c70fd967e90f8bc42ddea061131",
+      "bytes": 84618,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "bounds-refuge-317-844-0.png",
+      "sha256": "b4af48c39a52aaa3f52961464807d47177154fd3c87fd291a30009c0c4d36ea9",
+      "bytes": 101427,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "bounds-refuge-317-844-90.png",
+      "sha256": "9bb2f8d65f6dff78334d01426f9bb6d039bf8182877b1dac642874a4c045ab27",
+      "bytes": 118699,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "bounds-refuge-317-844-180.png",
+      "sha256": "0f8315c2920380a2c95ae6f2cdf28957c4fadc4c6f60fe178839ac02a38d8659",
+      "bytes": 112179,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "bounds-refuge-317-844-270.png",
+      "sha256": "aca5ce3b82bfa02ab9c70f7722308a2cca02c04464fc3c1df7006a22d9f37915",
+      "bytes": 121502,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "bounds-refuge-42-320-0.png",
+      "sha256": "59ec022471b14c5e70999da944f983c2dec9dea50a128892d1a6ff7e608fdff3",
+      "bytes": 85667,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "bounds-refuge-42-320-90.png",
+      "sha256": "832e519fd0b268ed194ab8ce87beeb73a62622cb1944064701e6f3848b525527",
+      "bytes": 86927,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "bounds-refuge-42-320-180.png",
+      "sha256": "ea236bcef26457072b581697d46417639dff01b9b4c833c535a3a13f0278808c",
+      "bytes": 87293,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "bounds-refuge-42-320-270.png",
+      "sha256": "4acd1fbabf9d5adf160c7fbb22a7bfeb84bb65550ef91a3e6955c89504511c58",
+      "bytes": 87837,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "bounds-refuge-42-844-0.png",
+      "sha256": "413ab5ae05fdc5b07facb41c5bcffb190c578bca0834d5ce260865e74e4a94db",
+      "bytes": 111386,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "bounds-refuge-42-844-90.png",
+      "sha256": "9f769e7e9bac1f03e6eb28375ac523b366e2ea02f3f4edd48d3aa1e51a9f135d",
+      "bytes": 130685,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "bounds-refuge-42-844-180.png",
+      "sha256": "c3592c821b82a0f2c7fb02dcb0275a7755e59bf888a413616b1e346cc16bfad7",
+      "bytes": 122578,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "bounds-refuge-42-844-270.png",
+      "sha256": "49fcbb1b592c7ba2b8cab099cdc3180b99121842681f60cf5d46f30318356450",
+      "bytes": 132465,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "bounds-terrain-317-844-0.png",
+      "sha256": "04d02b50d5e6c0c2ce290f01a1bc9b9c6086215df9bfdb63df44e9a0d88777f7",
+      "bytes": 138764,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "bounds-terrain-42-320-0.png",
+      "sha256": "efb62113583333c9c9114f9aadd3ac9f0fbad2d51779bc12226580962d45aae8",
+      "bytes": 120498,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "terrain-refuge-317-320-0.png",
+      "sha256": "925ea9df2f1dfbc4a8cbffd3693ed4aecb3cb0a6cda6c8fdff56f1a27912c77f",
+      "bytes": 83920,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "terrain-refuge-317-320-90.png",
+      "sha256": "aaebd18e9c2b134ecf3791b33ee461f0271413727a169afd60e27a13daa5eb95",
+      "bytes": 81527,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "terrain-refuge-317-320-180.png",
+      "sha256": "5507f5e071883e718ff32352109ae12dcb972be3d3854591ff3110d05fc6112b",
+      "bytes": 83390,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "terrain-refuge-317-320-270.png",
+      "sha256": "abb66456f1335b23cf506d65044191232f4ef17255fa6835489646680d4024ee",
+      "bytes": 82749,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "terrain-refuge-317-844-0.png",
+      "sha256": "09821fac4c656bff935f7724e0d500fbccaf33ec9a7f8f67b46a6f66394ab5a7",
+      "bytes": 97882,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "terrain-refuge-317-844-90.png",
+      "sha256": "254b6db0df323a5e53b05264944b3b8cd94477fa7f5eb14083d66b67d7d88ca7",
+      "bytes": 114916,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "terrain-refuge-317-844-180.png",
+      "sha256": "ae702a746f35dbf74a484697af4b610b5a1278bca2db85738df14591f38610df",
+      "bytes": 106149,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "terrain-refuge-317-844-270.png",
+      "sha256": "c804366e82c24b1f936856e92951e1a6b00ded1e5be9239a477b87bb7f7e2386",
+      "bytes": 117481,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "terrain-refuge-42-320-0.png",
+      "sha256": "633abcb5c608016324f9ee058942496aa6d7100da7ccc853ace58dd9bb28aee5",
+      "bytes": 85966,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "terrain-refuge-42-320-90.png",
+      "sha256": "1d63f2935f84818e7303c135eb3ee7a7021998faabdffdaf504b903700d55241",
+      "bytes": 82856,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "terrain-refuge-42-320-180.png",
+      "sha256": "9f21dac50806a28524ef7994a64d6977a685842d54e8dd66ad9ed0fd5d9f720e",
+      "bytes": 85865,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "terrain-refuge-42-320-270.png",
+      "sha256": "17afe065e13df518f55cb5e79406ee8856566b7b9ef43f6722d9bc89e82cbdb3",
+      "bytes": 85257,
+      "width": 320,
+      "height": 480
+    },
+    {
+      "file": "terrain-refuge-42-844-0.png",
+      "sha256": "9f76f3b3202b60b9253e36aa7d33c5b1d56cb7c17777734282acc762cea42b01",
+      "bytes": 103240,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "terrain-refuge-42-844-90.png",
+      "sha256": "17c50b8cda4c5220176b38c7b187f8b187ab08db444120b3e2c6e08d44016b10",
+      "bytes": 121834,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "terrain-refuge-42-844-180.png",
+      "sha256": "1d08b7bdf5b93e3b0161257ea658a37ccb7d446560b829fc45fc2063f7192bcc",
+      "bytes": 114261,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "terrain-refuge-42-844-270.png",
+      "sha256": "04d1c68df1f1d3338fa81022e95b752a174eeb0a96daf1085833125e69ecffca",
+      "bytes": 125485,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "terrain-terrain-317-844-0.png",
+      "sha256": "4b6d89924eeb3caf567a5e477a6589e09884fc1377d29b61a8c10779391db2ca",
+      "bytes": 134114,
+      "width": 844,
+      "height": 390
+    },
+    {
+      "file": "terrain-terrain-42-320-0.png",
+      "sha256": "d43daee36ca27ee6d801ce70f720f9d47cf973fdc235aabb9659e896c1292ee5",
+      "bytes": 101936,
+      "width": 320,
+      "height": 480
+    }
+  ]
+}
