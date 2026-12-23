@@ -11,3 +11,7 @@ body.massif-excursion #build-panel .placement button{min-height:44px}
 body.massif-excursion #build-panel .blueprints{grid-template-columns:repeat(2,minmax(0,1fr))}
 body.massif-excursion #build-panel .blueprints button{grid-column:auto}
 body.massif-excursion #build-panel .build-help-text{overflow-wrap:anywhere}
+/* Native heat reading, not a second simulation. Text in the hint/notice carries the same meaning. */
+body.massif-excursion #gauge-temp[data-massif-cold=caution] :is(small,b){color:#ffd196}
+body.massif-excursion #gauge-temp:is([data-massif-cold=danger],[data-massif-cold=critical]) :is(small,b){color:#ffb096}
+body.massif-excursion #gauge-temp[data-massif-cold=recovery] :is(small,b){color:#d9e8bd}

@@ -1,4 +1,4 @@
-import {test,expect,type Page} from '@playwright/test';import {readFile} from 'node:fs/promises';
+import {test,expect,type Page} from '@playwright/test';import {readFile,writeFile} from 'node:fs/promises';
 import {readNativeDentSave,readNativeMassifCampSave,readExpeditionSave} from '../../src/expedition-save.ts';
 import {nativeMassifPassage,poseNativeMassif,presentationNativeMassif} from '../../src/expedition-massif.ts';
 import {poseNativeDent,presentationNativeDent} from '../../src/expedition-dent.ts';
@@ -12,7 +12,16 @@ const row=(p:Page,massif:boolean):Promise<ExpeditionRecord|null>=>p.evaluate(asy
 const originals=(p:Page)=>p.evaluate(()=>[localStorage.getItem('duskvarn-v1-1'),localStorage.getItem('duskvarn-v1-1-backup')]);
 const moulin=(p:Page)=>p.evaluate(async()=>{const {createExpeditionIndexedDriver,makeExpeditionRepository}=await import('/src/expedition-store.ts');return makeExpeditionRepository(createExpeditionIndexedDriver()).get('moulin-a');});
 async function resumeIfNeeded(p:Page){if(await p.locator('#pause-panel').isVisible()){await expect(p.locator('#resume')).toBeEnabled({timeout:60_000});await p.locator('#resume').tap();}}
-async function durable(p:Page,massif:boolean,resume=true){await p.locator('#pause').tap();await p.locator('#save').tap();await expect(p.locator('#pause-feedback')).toContainText('Copie v11 enregistrée');const r=(massif?readNativeMassifCampSave:readNativeDentSave)((await row(p,massif))!.primary);if(r.kind!=='composite')throw Error('real sealed row required');if(resume)await p.locator('#resume').tap();return r.session;}
+const lastMassif=new WeakMap<Page,ExpeditionRecord>();
+async function durable(p:Page,massif:boolean,resume=true){
+ await p.locator('#pause').tap();await p.locator('#save').tap();await expect(p.locator('#pause-feedback')).toContainText('Copie v11 enregistrée');
+ const actual=(await row(p,massif))!,r=(massif?readNativeMassifCampSave:readNativeDentSave)(actual.primary);if(r.kind!=='composite')throw Error('real sealed row required');
+ if(massif){const before=lastMassif.get(p);lastMassif.set(p,actual);if(r.session.cloches.world.died!==0){
+  const v=presentationNativeMassif(r.session),w=r.session.cloches.world;await writeFile(test.info().outputPath('native-death-pair.json'),JSON.stringify({before,after:actual,t:w.t,vitals:w.player,died:w.died,bag:w.bag,foot:v?.player},null,2));
+  throw Error('Native death: stop the pilot; no repeated rescue loops. '+JSON.stringify({t:w.t,died:w.died,hp:w.player.hp,temp:w.player.temp,foot:v?.player}));
+ }}
+ if(resume)await p.locator('#resume').tap();return r.session;
+}
 async function touchHold(p:Page,dx:number,dy:number,ms:number){const b=await p.locator('#joystick').boundingBox();if(!b)throw Error('real joystick unavailable');const c=await p.context().newCDPSession(p),x=b.x+b.width/2,y=b.y+b.height/2;try{await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx,y:y+dy,id:1}]});await p.waitForTimeout(ms);}finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}}
 async function sail(p:Page,s:ExpeditionSession,q:{x:number;z:number},massif:boolean,region:'dent'|'massif'){
  for(let i=0;i<60;i++){const v=region==='dent'?poseNativeDent(s):poseNativeMassif(s),dx=q.x-v.x,dz=q.z-v.z,gap=Math.hypot(dx,dz);if(gap<1.35&&Math.abs(v.speed)<.48)return s;
@@ -25,8 +34,10 @@ async function open(p:Page,seed:number){await p.goto('/experiments/expedition-ma
 async function enter(p:Page){await p.locator('#gather').tap();await expect(p.locator('#massif-consent')).toBeVisible();await p.locator('#massif-confirm').tap();await expect(p.locator('#massif-consent')).toHaveCount(0,{timeout:60_000});await expect(p.locator('#scene')).toHaveAttribute('data-massif-presentation','mer',{timeout:60_000});await expect(p.locator('#scene')).toHaveAttribute('data-massif-hero','blender');await expect(p.locator('#scene')).toHaveAttribute('data-massif-canot','blender');return durable(p,true);}
 
 async function foot(p:Page,s:ExpeditionSession,q:{x:number;z:number},gap=.48){
+ let best=Infinity,stalled=0;
  for(let i=0;i<160;i++){const v=presentationNativeMassif(s)!.player,dx=q.x-v.x,dz=q.z-v.z,L=Math.hypot(dx,dz);if(L<gap)return s;
-  await touchHold(p,29*dx/L,29*dz/L,Math.max(75,Math.min(1900,Math.floor((L-.16)/4.7*1000))));s=await durable(p,true);
+  if(L<best-.03){best=L;stalled=0;}else if(++stalled>=10)throw Error('Native movement has no progress; stop at real obstacle. '+JSON.stringify({target:q,foot:v,t:s.cloches.world.t,temp:s.cloches.world.player.temp}));
+  const analog=Math.max(.35,Math.min(1,L/.75));await touchHold(p,29*analog*dx/L,29*analog*dz/L,Math.max(75,Math.min(1900,Math.floor((L-.16)/4.7*1000))));s=await durable(p,true);
  }throw Error('real Massif foot point not reached '+JSON.stringify(q)+' now '+JSON.stringify(presentationNativeMassif(s)!.player));
 }
 async function walkAroundCamp(p:Page,s:ExpeditionSession,target:{x:number;z:number}){
@@ -88,4 +99,34 @@ for(const seed of [42,317])test('E2 real touch camp '+seed,async({page},info)=>{
  if(seed===42){const saw=s.cloches.world.buildings.find(b=>b.id===s.moulin!.sawId)!;s=await walk(page,s,saw);for(let n=0;moulinView(s)!.rack<12&&n<60;n++){await page.waitForTimeout(4000);s=await durable(page,true);}expect(moulinView(s)!.rack).toBe(12);const before=stock(s.cloches.world).planche;await page.locator('#craft').tap();await page.locator('#workshop').getByRole('button',{name:'Camp',exact:true}).tap();await page.locator('[data-moulin=take]').tap();await page.locator('#close-book').tap();s=await durable(page,true);expect(stock(s.cloches.world).planche-before).toBe(12);expect(s.moulin?.issued).toBe(12);}
  await page.locator('#pause').tap();await page.locator('#return-title').tap();await expect(page.locator('#intro')).toBeVisible();const saved=await row(page,true);await page.reload();await expect(page.locator('[data-massif-resume="'+MID+'"]')).toBeEnabled({timeout:60_000});expect(await row(page,true)).toEqual(saved);await page.locator('[data-massif-resume="'+MID+'"]').tap();await expect(page.locator('#intro')).toBeHidden({timeout:60_000});await resumeIfNeeded(page);s=await durable(page,true);expect(s.massifCamp?.roof).toEqual(paidCamp?.roof);expect(s.massifCamp?.fire).toEqual(paidCamp?.fire);expect(await row(page,false)).toEqual(source);expect(await originals(page)).toEqual([initial.old.raw,initial.old.backup]);expect(await moulin(page)).toEqual(initial.moulinRow);
 });
-test.afterEach(async({page},info)=>{if(info.status!==info.expectedStatus)await page.screenshot({path:info.outputPath('failure.png')}).catch(()=>{});});
+test('E3 317 voluntary thermal retreat before a forced harvest',async({page},info)=>{
+ await page.setViewportSize({width:844,height:390});const initial=await open(page,317);let s=await enter(page);const f=massifIsland(317,initialMassifProfile(317)),g=combeGeometry(f),source=await row(page,false);
+ s=await sail(page,s,f.dock.berth,true,'massif');await page.locator('#gather').tap();s=await durable(page,true);
+ // The option is voluntarily enabled; no task forces the player to collect or place anything.
+ await page.locator('#build').tap();s=await durable(page,true);
+ s=await foot(page,s,f.shelters[2].approach);s=await foot(page,s,f.shelters[2].center);s=await warm(page,s);
+ // Voluntarily wait at the real existing refuge, in wall time, for the real rain. No clock or pose injection.
+ for(let i=0;!isWet(s.cloches.world.t)&&i<115;i++){await page.waitForTimeout(8000);s=await durable(page,true);}
+ expect(isWet(s.cloches.world.t)).toBe(true);const before={...s.cloches.world.bag};
+ s=await foot(page,s,f.shelters[2].approach);const visited:{x:number;z:number}[]=[];let choseRetreat=false;
+ for(const q of [f.at(0,122),...f.west.slice(4).reverse(),g.approaches[0],g.center]){
+  s=await foot(page,s,q);visited.push(q);
+  const band=await page.locator('#gauge-temp').getAttribute('data-massif-cold');
+  if(band==='caution'||band==='danger'||band==='critical'){
+   await expect(page.locator('#hint')).toContainText(/Pluie froide|Froid intense/);
+   await page.screenshot({path:info.outputPath('317-real-warning.png')});
+   await writeFile(info.outputPath('317-warning-pair.json'),JSON.stringify({source,acknowledged:lastMassif.get(page),current:await row(page,true),band,hint:await page.locator('#hint').textContent()},null,2));
+   // The test chooses the return using only known genuine route points already traversed.
+   for(const back of visited.slice(0,-1).reverse())s=await foot(page,s,back);
+   s=await foot(page,s,f.shelters[2].approach);s=await foot(page,s,f.shelters[2].center);choseRetreat=true;break;
+  }
+ }
+ expect(choseRetreat).toBe(true);expect(presentationNativeMassif(s)!.exposure.covered).toBe(true);s=await warm(page,s);expect(s.cloches.world.died).toBe(0);
+ expect(s.cloches.world.bag).toEqual(before);expect(s.massifCamp?.roof).toBeUndefined();expect(s.massifCamp?.fire).toBeUndefined();expect(await row(page,false)).toEqual(source);expect(await originals(page)).toEqual([initial.old.raw,initial.old.backup]);
+ await page.screenshot({path:info.outputPath('317-voluntary-refuge.png')});
+ await writeFile(info.outputPath('317-refuge-pair.json'),JSON.stringify({source,acknowledged:lastMassif.get(page),current:await row(page,true),covered:presentationNativeMassif(s)!.exposure.covered,died:s.cloches.world.died},null,2));
+});
+test.afterEach(async({page},info)=>{if(info.status!==info.expectedStatus){
+ await page.screenshot({path:info.outputPath('failure.png')}).catch(()=>{});
+ try{const actual=await row(page,true);if(actual)await writeFile(info.outputPath('failure-native-pair.json'),JSON.stringify({lastAcknowledged:lastMassif.get(page),actual},null,2));}catch{}
+}});

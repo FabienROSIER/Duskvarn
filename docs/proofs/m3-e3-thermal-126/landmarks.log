@@ -1,0 +1,12 @@
+✔ native stage loads real GLBs offstage and wrong hash gate cannot mount (288.29032ms)
+✔ real native scene, paid camp and exact four Blender contacts 42 (782.16008ms)
+✔ real native scene, paid camp and exact four Blender contacts 317 (648.142473ms)
+✔ real HTTP timeout, late GLB never commits, explicit retry successful with new URL (664.108048ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2871.155307

@@ -145,5 +145,9 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
   if(w.atelier?.cape&&!hero!.capeVisible){gearRequired=true;gearReady=false;gearFailed=true;return false;}
   group.visible=true;return true;
  }
- return {group,request,prepareSession,sync,ready,waterMask,status:snapshotStatus,previewStatus(){return roofGroup?.visible&&roofGroup.userData.preview?'toit':roots.get('feu')?.visible&&roots.get('feu')?.userData.preview?'feu':'aucun';},markFrameUnavailable(){frameFault=true;group.visible=false;},dispose(){if(dead)return;dead=true;group.visible=false;for(const k of keys)status[k]='indisponible';terrain.dispose();dentTerrain.dispose();for(const a of staticModels.values())a.dispose();ownedGeometries.forEach(x=>x.dispose());ownedMaterials.forEach(x=>x.dispose());hero?.disposeTools();if(hero)releaseStaticModel(hero.scene);boat?.dispose();fire?.dispose();group.clear();group.removeFromParent();}};
+ return {group,request,prepareSession,sync,ready,waterMask,status:snapshotStatus,visibleLandmarks(){
+  if(!ready()||!group.visible)return [];
+  const marker=roots.get('balise')?.getObjectByName('massif-marker');
+  return [...site.shelters.map(s=>({x:s.center.x,z:s.center.z})),...(marker?.visible?[{x:marker.position.x,z:marker.position.z}]:[])];
+ },previewStatus(){return roofGroup?.visible&&roofGroup.userData.preview?'toit':roots.get('feu')?.visible&&roots.get('feu')?.userData.preview?'feu':'aucun';},markFrameUnavailable(){frameFault=true;group.visible=false;},dispose(){if(dead)return;dead=true;group.visible=false;for(const k of keys)status[k]='indisponible';terrain.dispose();dentTerrain.dispose();for(const a of staticModels.values())a.dispose();ownedGeometries.forEach(x=>x.dispose());ownedMaterials.forEach(x=>x.dispose());hero?.disposeTools();if(hero)releaseStaticModel(hero.scene);boat?.dispose();fire?.dispose();group.clear();group.removeFromParent();}};
 }

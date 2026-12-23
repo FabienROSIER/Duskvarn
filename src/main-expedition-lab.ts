@@ -1,3 +1,4 @@
+import {massifThermalReading,type MassifColdBand} from './massif-thermal-reading.ts';
 import type {MassifOwner,MassifModelGate} from './expedition-massif-owner.ts';
 import {massifFieldControls,massifCampDraft,massifDraftKey} from './massif-app-camp.ts';
 import './massif-app-hud.css';
@@ -230,7 +231,7 @@ function chosenSeed():number|null{
   return Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff?seed:null;
 }
 let postcard=newWorld(chosenSeed()??seedDefault), previewTimer=0;
-let s=postcard, session=clochesSession(s), started=false, massifBuilding=false, mode:Build|null=null, placement:P|null=null, angle=0, azimuth=0;
+let s=postcard, session=clochesSession(s), started=false, massifBuilding=false, massifColdBand:MassifColdBand='none', massifHadThermal=false, mode:Build|null=null, placement:P|null=null, angle=0, azimuth=0;
 function setOutline(){
   const sheet=mapSheet(postcard,new Set());
   document.getElementById('opening-coast')?.setAttribute('d',sheet.coast);
@@ -1101,12 +1102,16 @@ function hud(){
    $('aulnaie-model-repere').hidden=true;routeExpanded=false;marker.hidden=true;objectivePoint=null;hint.hidden=false;combatCover.textContent='';
    bearing($('time'),gameTime(s.t)+' · '+(isNight(s.t)?'Nuit':'Jour'),screenOctant(0,-1,azimuth));$('objective').textContent=alpine.atSea?'Massif · à la barre':'Massif · refuge et mouillage';
    $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp);for(const key of ['hp','stamina','temp'] as const){const gauge=$('gauge-'+key),value=Math.round(s.player[key]);gauge.style.setProperty('--level',value+'%');gauge.querySelector('b')!.textContent=String(value);}
-   $('sheltered').hidden=!alpine.exposure.covered;for(const id of ['craft','attack'])$<HTMLButtonElement>(id).disabled=true;mapButton.disabled=true;document.body.classList.toggle('aboard',alpine.atSea);
+   const thermal=massifThermalReading({atSea:alpine.atSea,ready:!massifBlocked(),wet:isWet(s.t),covered:alpine.exposure.covered,fire:'fire' in alpine.exposure&&alpine.exposure.fire===true,leeward:alpine.exposure.leeward,rate:alpine.thermalRate,temp:s.player.temp,hp:s.player.hp},massifColdBand);
+   massifColdBand=thermal.band;massifHadThermal=true;const cover=$('sheltered'),shelterText=thermal.shelter;cover.hidden=!shelterText;
+   if(shelterText&&cover.title!==shelterText){cover.title=shelterText;cover.querySelector('small')!.textContent=shelterText;cover.querySelector('use')!.setAttribute('href',shelterText.includes('foyer')||shelterText.includes('Foyer')?'#stat-flame':shelterText==='Sous le vent'?'#stat-wind':'#act-tent');}
+   const gauge=$('gauge-temp');gauge.dataset.massifCold=thermal.band;gauge.title=thermal.hint??'Chaleur';if(thermal.notice)feedback(thermal.notice,thermal.band==='recovery');
+   for(const id of ['craft','attack'])$<HTMLButtonElement>(id).disabled=true;mapButton.disabled=true;document.body.classList.toggle('aboard',alpine.atSea);
    const control=massifFieldControls(massifOwner!.session,!massifBlocked()),builder=$<HTMLButtonElement>('build'),buildLabel=control.build==='discover'?'Explorer la Combe':'Construire';builder.querySelector('span')!.textContent=buildLabel;builder.setAttribute('aria-label',buildLabel);builder.disabled=control.build==='none'||blocked();builder.hidden=control.build==='none';
    const btn=$<HTMLButtonElement>('gather'),resource=control.resource,label=resource?(resource.kind==='bois'?'Récolter du bois':resource.kind==='pierre'?'Récolter la pierre':'Récolter la fibre'):control.action==='dock'?'Accoster':control.action==='embark'?'Rembarquer':alpine.atSea?'À la barre':'Explorer à pied';btn.querySelector('span')!.textContent=label;btn.setAttribute('aria-label',label);btn.removeAttribute('aria-describedby');if(resource)btn.dataset.resourceTarget=resource.id;else btn.removeAttribute('data-resource-target');btn.disabled=control.action==='none'||massifBuilding||blocked();btn.classList.toggle('primary',!btn.disabled);
-   if(massifBuilding)hint.hidden=true;else bearing(hint,massifBlocked()?'Massif : modèles indisponibles · Pause pour recharger.':resource?'Ressource à portée · '+resource.left+' restant.':alpine.atSea?'Navigue vers le mouillage, ralentis avant d’accoster.':control.build==='discover'?'La Combe peut être explorée librement ; le canot attend.':'Le canot attend au mouillage. Explore le relief.',alpine.atSea?screenOctant(alpine.target.x-alpine.player.x,alpine.target.z-alpine.player.z,azimuth):null);return;
+   if(massifBuilding)hint.hidden=true;else bearing(hint,thermal.hint??(massifBlocked()?'Massif : modèles indisponibles · Pause pour recharger.':resource?'Ressource à portée · '+resource.left+' restant.':alpine.atSea?'Navigue vers le mouillage, ralentis avant d’accoster.':control.build==='discover'?'La Combe peut être explorée librement ; le canot attend.':'Le canot attend au mouillage. Explore le relief.'),alpine.atSea?screenOctant(alpine.target.x-alpine.player.x,alpine.target.z-alpine.player.z,azimuth):null);return;
   }
-  if(massifLab){const b=$<HTMLButtonElement>('build');b.hidden=false;b.querySelector('span')!.textContent='Construire';b.removeAttribute('aria-label');}
+  if(massifLab){const b=$<HTMLButtonElement>('build');b.hidden=false;b.querySelector('span')!.textContent='Construire';b.removeAttribute('aria-label');if(massifHadThermal){massifHadThermal=false;massifColdBand='none';const gauge=$('gauge-temp');delete gauge.dataset.massifCold;gauge.title='Chaleur';const cover=$('sheltered');if(cover.title!=='À couvert'){cover.title='À couvert';cover.querySelector('small')!.textContent='À couvert';cover.querySelector('use')!.setAttribute('href','#act-tent');}}}
   if(dentLab){
    const d=dentTrip();document.body.classList.toggle('dent-excursion',!!d);if(d){
     $('carrelet-model-local').hidden=$('quay-model-local').hidden=true;

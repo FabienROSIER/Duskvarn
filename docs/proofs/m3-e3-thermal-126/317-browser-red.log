@@ -1,0 +1,30 @@
+[WebServer] (node:18) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] The `runner` config loader is deprecated and will be removed in Vite 9. Use `bundle` or `native` instead.
+
+Running 1 test using 1 worker
+
+(node:39) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 experiments/expedition-massif-e2/massif-e2.spec.ts:102:1 › E3 317 voluntary thermal retreat before a forced harvest (3.9m)
+
+
+  1) experiments/expedition-massif-e2/massif-e2.spec.ts:102:1 › E3 317 voluntary thermal retreat before a forced harvest 
+
+    Error: native berth not reached {"x":166,"z":-68.8}
+
+      27 |  for(let i=0;i<60;i++){const v=region==='dent'?poseNativeDent(s):poseNativeMassif(s),dx=q.x-v.x,dz=q.z-v.z,gap=Math.hypot(dx,dz);if(gap<1.35&&Math.abs(v.speed)<.48)return s;
+      28 |   const delta=wrap(Math.atan2(dx,dz)-v.heading);if(gap<1.35)await p.waitForTimeout(1200);else if(Math.abs(delta)>.16){await touchHold(p,delta>0?-29:29,0,Math.max(100,Math.min(1700,Math.round(Math.abs(delta)/1.72*1000))));await p.waitForTimeout(250);}else{const d=Math.min(16,Math.max(.6,gap-.65)),sec=d<6.9?Math.sqrt(d/3.377):(d+1.10)/5.55;await touchHold(p,0,-29,Math.floor(sec*1000));await p.waitForTimeout(gap<5?1650:500);}s=await durable(p,massif);
+    > 29 |  }throw Error('native berth not reached '+JSON.stringify(q));
+         |         ^
+      30 | }
+      31 | async function walk(p:Page,s:ExpeditionSession,q:{x:number;z:number}){for(let i=0;i<40;i++){const v=s.cloches.world.player,dx=q.x-v.x,dz=q.z-v.z,L=Math.hypot(dx,dz);if(L<2.1)return s;await touchHold(p,29*dx/L,29*dz/L,Math.max(100,Math.min(1500,Math.floor((L-1.6)/4.7*1000))));s=await durable(p,true);}throw Error('local mill not reached');}
+      32 | async function open(p:Page,seed:number){await p.goto('/experiments/expedition-massif-e1/index.html');const fixture=await p.evaluate(async seed=>(await import('/experiments/expedition-massif-e1/fixture.ts')).stage(seed),seed);await p.goto('/');await p.locator(`[data-dent-resume="${DID}"]`).tap();await expect(p.locator('#intro')).toBeHidden({timeout:60_000});await expect(p.locator('#scene')).toHaveAttribute('data-dent-presentation','terre');await expect(p.locator('#scene')).toHaveAttribute('data-canot','blender',{timeout:60_000});await resumeIfNeeded(p);
+        at sail (/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:29:9)
+        at open (/workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:33:238)
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-m3-e1-126-lab/experiments/expedition-massif-e2/massif-e2.spec.ts:103:67
+
+    Error Context: .tmp/e3-browser-317/massif-e2-E3-317-voluntary-14c4f-eat-before-a-forced-harvest/error-context.md
+
+  1 failed
+    experiments/expedition-massif-e2/massif-e2.spec.ts:102:1 › E3 317 voluntary thermal retreat before a forced harvest 

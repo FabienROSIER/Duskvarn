@@ -80,6 +80,8 @@ for(const seed of [42,317])test('real native scene, paid camp and exact four Ble
  const pose=()=>presentationNativeMassif(s())!.player;
  const check=(name:string)=>{const raw=saveExpedition(s());assert.equal(stage.sync(s(),.016,true),true);assert.equal(saveExpedition(s()),raw);snapshots[seed+'-'+name]=raw;};check('sea');
  r.row(f.dock.berth,()=>poseNativeMassif(s()));assert.ok(interactNativeMassif(s()).ok);assert.ok(enableNativeCombe(s(),true).ok);check('quay');
+ const landmarkRead=saveExpedition(s()),visibleLandmarks=stage.visibleLandmarks(),marker=stage.group.getObjectByName('massif-marker')!;
+ assert.equal(visibleLandmarks.length,f.shelters.length+1);assert.deepEqual(visibleLandmarks.at(-1),{x:marker.position.x,z:marker.position.z});assert.ok(f.shelters.every(sh=>visibleLandmarks.some(q=>q.x===sh.center.x&&q.z===sh.center.z)));assert.equal(saveExpedition(s()),landmarkRead);
  for(let i=0;i<4;i++){const node=s().massifCamp!.nodes![i],m=stage.group.getObjectByName(node.id);assert.ok(m instanceof Mesh);assert.equal(m.position.x,node.x);assert.equal(m.position.z,node.z);assert.equal(m.position.y,f.height(node));assert.ok(m.visible);}
  r.walk(f.shelters[2].approach,pose);r.walk(f.shelters[2].center,pose);r.warm();r.walk(f.shelters[2].approach,pose);
  for(const q of [f.at(0,122),...f.west.slice(4).reverse(),g.approaches[0],g.center])r.walk(q,pose);

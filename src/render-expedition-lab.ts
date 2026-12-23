@@ -1,3 +1,4 @@
+import {localMassifFrame} from './massif-thermal-reading.ts';
 import {massifDraftKey,type MassifDraft} from './massif-app-camp.ts';
 import {presentationNativeMassif} from './expedition-massif.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
@@ -2205,7 +2206,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     lantern.intensity=0;preview.visible=false;fireShadow.visible=false;action=undefined;pending=undefined;owner=undefined;
     seaMat.uniforms.uAlpineMode.value=1;seaMat.uniforms.uAlpineDentTide.value=massifWaterMaps[0];seaMat.uniforms.uAlpineMassifTide.value=massifWaterMaps[1];seaMat.uniforms.uShoalEnabled.value=0;seaMat.uniforms.uSprayRain.value=0;
     const h=Math.max(v.height(pose.x,pose.z),v.dent.height(pose));const snap=!init||Math.hypot(focus.x-pose.x,focus.z-pose.z)>11;
-    focus.lerp(face.set(pose.x,h+.39,pose.z),snap||reduced?1:1-Math.exp(-dt*9));
+    const framing=v.atSea?pose:localMassifFrame(pose,massifVisual.visibleLandmarks(),massifBuildView);
+    focus.lerp(face.set(framing.x,h+.39,framing.z),snap||reduced?1:1-Math.exp(-dt*9));
     const turn=Math.atan2(Math.sin(pose.a-heading),Math.cos(pose.a-heading));heading+=turn*(snap||reduced?1:1-Math.exp(-dt*20));
     azimuth=mix(azimuth,angleTarget,reduced?1:1-Math.exp(-dt*17));zoomFactor=mix(zoomFactor,zoomTarget,reduced?1:1-Math.exp(-dt*17));
     pitchNow=mix(pitchNow,massifBuildView?.96:v.atSea?.785:.66,snap||reduced?1:1-Math.exp(-dt*14));
