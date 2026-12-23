@@ -2,7 +2,7 @@
 
 ## Tranche candidate groupée .118 + UI (non publiée)
 
-La version .112 est publique vérifiée, .113 fusionnée avec gate PR complet mais publication encore à attester. Les tranches .114–.118 ci-dessous sont des jalons laboratoires regroupés dans le même candidat .118 avec complément pictogrammes Potager/Scierie I/II et miroir couverture des Fours. Pas de changements de moteur/sauvegarde/terrain ni de coûts par ce reparent. Le joueur retrouve de vrais modèles, gardes locales et choix libres sans dépenses/protections fictives. Recette complète et preuve réelle Pages avant toute mise en ligne, autres familles .119 et longévité hors périmètre. [Revue](QA-REGROUPEMENT-118-UI-23DEC.md).
+La version .113 est publique vérifiée (495/495, 75/75 fichiers Pages identiques au manifeste CI, deux smokes publics). La première PR118 a confirmé 35 échecs de restauration sous gardes multiples ; qualification du cumul correctif en attente, aucun déploiement .118. Les tranches .114–.118 ci-dessous sont des jalons laboratoires regroupés dans le même candidat .118 avec complément pictogrammes Potager/Scierie I/II et miroir couverture des Fours. Pas de changements de moteur/sauvegarde/terrain ni de coûts par ce reparent. Le joueur retrouve de vrais modèles, gardes locales et choix libres sans dépenses/protections fictives. Recette complète et preuve réelle Pages avant toute mise en ligne, autres familles .119 et longévité hors périmètre. [Revue](QA-REGROUPEMENT-118-UI-23DEC.md).
 
 ## Tranche .118 : menace et obstacles authentiques (laboratoire)
 

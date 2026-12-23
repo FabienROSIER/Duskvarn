@@ -4,7 +4,7 @@
 
 ### Fait
 - [x] 0.1.112 publique vérifiée : main c805e516361c96a7587b58ab0660798ae326dd64, PR116 et [production #215](https://github.com/FabienROSIER/Duskvarn/actions/runs/51291250345) 491/491, 73/73 fichiers Pages SHA exacts (manifest 03ae521831e337c500e6239cfeb200db81fe3970f82951c71fad0182f0a14f68), deux smokes sur Page réelle 2/2 en 1,3 min (lame Cloches et pictogrammes), [lien public](https://fabienrosier.github.io/Duskvarn/?v=c805e516).
-- [x] 0.1.113 : PR117 [#216](https://github.com/FabienROSIER/Duskvarn/actions/runs/51292332675) 495/495 verte, 654 natifs, main fusionné 62bbfaff66c7ad6939853b342275c73653631b29 arbre 7b51dd7822141f73a68331221dde20fecc70a9eb identique au head 8e399612e8be7c2122872d3adafde148faac3eb1 ; [production #217](https://github.com/FabienROSIER/Duskvarn/actions/runs/51300251888) en cours au moment de ce reparent, publication non attestée.
+- [x] 0.1.113 publique vérifiée : PR117 et [production #217](https://github.com/FabienROSIER/Duskvarn/actions/runs/51300251888) 495/495 sans échec, skip ni flake, 654 natifs et 49 CI ; main 62bbfaff66c7ad6939853b342275c73653631b29 arbre 7b51dd7822141f73a68331221dde20fecc70a9eb. 75/75 fichiers Pages identiques au manifeste CI SHA256 95ae11f6a089b2c39c6bc4dec577a176b970707069fc8874a289d70ca0d9cf96, 2/2 smokes publics (amers nuit, poissons jour, 14,1 s, un worker zéro retry), [jouer](https://fabienrosier.github.io/Duskvarn/?v=62bbfaff), [preuves](docs/proofs/release-113-public/verify-public.log).
 - [x] .114 : 40/40 ciblés (héros/hache, Mur I, potager/scierie et voisins), preuves restaurées ; .115 : 68 identités ciblées sur le même produit, correction récif test-only ; .116 : pilote exact 46/46, .117 : 39/39, .118 : 49/49, complément UI : 13/13, aucune de ces recettes n'est exhaustive seule.
 - [x] Reparent .118+UI sur main .113 fusionné exact, produit/tests de c97f préservés. 700/700 natifs, 49 contrôles CI, 531 identités/175 fichiers, 482 historiques exacts +13 contrats remplacés un-à-un +36 nouveaux nets, [revue](docs/QA-REGROUPEMENT-118-UI-23DEC.md) et [preuve](docs/QA-REPARENT-118-MAIN-23DEC.md). Pas de publication distincte .114–.117.
 
@@ -13,13 +13,15 @@
 - [ ] Convergence .119 indépendante : autres familles de secours/objets et preuves. Ne pas mélanger au candidat .118 déjà scellé.
 
 ### Reste à faire / portes de publication
-- [ ] Attester .113 réellement publique et vérifiée Pages + smoke ; aucune fusion .118 avant cette preuve.
-- [ ] PR .118 unique : 531/531 et 700/49, zéro fail/skip/flaky/retry, revue indépendante et arbre exact. Aucun raccourci de promotion.
+- [x] .113 réellement publique et vérifiée Pages + 2 smokes.
+- [x] PR118 initiale : 496/531 verts, 35 échecs confirmés ; NO GO.
+- [ ] Qualifier le cumul correctif, toutes les identités RED et voisines, puis nouvelle PR complète.
+- [ ] Nouvelle PR .118 : inventaire cumul corrigé intégral et 700/49, zéro fail/skip/flaky/retry, revue indépendante et arbre exact. Aucun raccourci de promotion.
 - [ ] Après autorisation et preuve gate : fusion exacte, production intégrale, contrôle SHA des fichiers réellement en ligne et smoke public ; alors seulement présenter le lien .118.
 - [ ] Anciennes étapes .114–.117 restent des jalons de laboratoire inclus dans .118, pas des versions publiées ni des portes successives de publication.
 
 Les sections qui suivent conservent les tâches historiques et preuves ; la synthèse récente prévaut.
-Dernière base publique vérifiée : .112, main c805e516. .113 fusionnée, production en cours à ce reparent. Les jalons publics .110, .111 et antérieurs restent valides historiquement.
+Dernière base publique vérifiée : .113, main 62bbfaff. Les jalons publics .110, .111 et antérieurs restent valides historiquement.
 
 ## Jalon historique .114–.118 (préparation avant décision de regroupement)
 

@@ -1,0 +1,45 @@
+repro trace.zip four-hint-Aide-four-sans-p-356b8-efus-sans-changer-le-carnet SHA256 8180915b965c2e107baaea3fdbb4ff83a5ebcc4cd5411281bb0918e8501e7f63
+  TAP #continue after=complete
+  TAP #gather after=missing
+    locator resolved to <button disabled id="continue" type="button" class="primary">Reprendre</button>
+    locator resolved to visible <button disabled id="gather" class="action" aria-label="Chauffer">…</button>
+    locator resolved to <button disabled id="gather" class="action" aria-label="Chauffer">…</button>
+  MODEL STATES [('data-fours-modele', 'chargement'), ('data-foyer', 'chargement'), ('data-foyer', 'rivage'), ('data-refuge-roche', 'attente')]
+repro trace.zip four-hint-Aide-four-sans-p-8642d-efus-sans-changer-le-carnet SHA256 cd4554d047316059d035ffa1f5944555206ab89a8f9c7dccbc086bf658ca2ad5
+  TAP #continue after=complete
+  TAP #gather after=missing
+    locator resolved to <button disabled id="continue" type="button" class="primary">Reprendre</button>
+    locator resolved to visible <button disabled id="gather" class="action" aria-label="Chauffer">…</button>
+    locator resolved to <button disabled id="gather" class="action" aria-label="Chauffer">…</button>
+  MODEL STATES [('data-fours-modele', 'chargement'), ('data-foyer', 'chargement'), ('data-foyer', 'rivage'), ('data-refuge-roche', 'attente')]
+repro trace.zip fours-atlas-piste-Piste-li-7eda3-tres-cartes-aucune-écriture SHA256 8bd9ef9a80fbed9b2e692c41c741c5e3bfbce1a426c3e19d7980a70819462050
+  TAP #continue after=complete
+  TAP #map-open after=missing
+    locator resolved to <button disabled id="continue" type="button" class="primary">Reprendre</button>
+  CONSOLE ERROR Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:49177/assets/canot-blender-W6jLeynT.js
+  CONSOLE ERROR Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:49177/assets/ressources-rivage-blender-D8GbtVwe.js
+  CONSOLE ERROR Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:49177/assets/refuge-blender-BNUvYjQ4.js
+  CONSOLE ERROR Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:49177/assets/foyer-blender-D6FPGrVy.js
+  MODEL STATES [('data-foyer', 'chargement'), ('data-foyer', 'rivage'), ('data-refuge-roche', 'attente'), ('data-refuge-roche', 'indisponible')]
+green trace.zip four-hint-Aide-four-sans-p-356b8-efus-sans-changer-le-carnet SHA256 885218a18a4b7e2113633e9b713b7bf4577bc356949abbad52129559bdc2f940
+  TAP #continue after=complete
+  TAP #gather after=complete
+  TAP #pause after=complete
+    locator resolved to <button disabled id="continue" type="button" class="primary">Reprendre</button>
+  MODEL STATES [('data-fours-modele', 'blender'), ('data-fours-modele', 'chargement'), ('data-foyer', 'chargement'), ('data-foyer', 'rivage'), ('data-refuge-roche', 'attente')]
+green trace.zip four-hint-Aide-four-sans-p-8642d-efus-sans-changer-le-carnet SHA256 ce1f3d551b2d0bce9fc67fcc45149bbf0bff8ab961d07b65afe4eaea41107e69
+  TAP #continue after=complete
+  TAP #gather after=complete
+  TAP #pause after=complete
+    locator resolved to <button disabled id="continue" type="button" class="primary">Reprendre</button>
+  MODEL STATES [('data-fours-modele', 'blender'), ('data-fours-modele', 'chargement'), ('data-foyer', 'chargement'), ('data-foyer', 'rivage'), ('data-refuge-roche', 'attente')]
+green trace.zip fours-atlas-piste-Piste-li-7eda3-tres-cartes-aucune-écriture SHA256 5b572843af56ccbcc74ecb65d34c88fa820c5ba6f693a24f6158283ef82c952d
+  TAP #continue after=complete
+  TAP #map-open after=complete
+  TAP #map-view after=complete
+  TAP #map-shoal after=complete
+  TAP #map-home after=complete
+  TAP #map-view after=complete
+  TAP #map-close after=complete
+    locator resolved to <button disabled id="continue" type="button" class="primary">Reprendre</button>
+  MODEL STATES [('data-foyer', 'blender'), ('data-foyer', 'chargement'), ('data-foyer', 'rivage'), ('data-refuge-roche', 'attente'), ('data-refuge-roche', 'blender'), ('data-refuge-roche', 'chargement')]

@@ -1,3 +1,4 @@
+import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,restore,serialize,dist} from '../src/world.ts';
 const key='duskvarn-v1-1',asset='**/mur-*.glb';
@@ -24,6 +25,8 @@ test('pose clavier en mode Lié, repli sur Rivage puis retry du panneau après r
   await page.locator('#continue').click();
   const view=page.locator('canvas');
   await expect(view).toHaveAttribute('data-rivage','blender');
+  await waitRefugeReady(page);
+  await expect(page.locator('#pause-panel')).toBeHidden();
   expect(requests).toBe(0);
   await page.keyboard.press('b');
   await page.locator('[data-build="mur"]').click();
@@ -101,6 +104,9 @@ test('deux vrais panneaux refusés : aucun fantôme ni paiement puis pose après
   const view=page.locator('canvas');
   await page.route('**/rivage-*.glb',r=>r.abort());await page.route(asset,r=>r.abort());
   await prepared(page);await page.locator('#continue').click();
+  // Le refuge est un GLB dédié, indépendant des deux panneaux volontairement refusés.
+  await waitRefugeReady(page);
+  await expect(page.locator('#pause-panel')).toBeHidden();
   await page.keyboard.press('b');await page.locator('[data-build="mur"]').click();
   await expect(view).toHaveAttribute('data-mur-preview','indisponible');
   const before=await read(page);await page.keyboard.press('e');
