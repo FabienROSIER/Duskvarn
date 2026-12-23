@@ -44,7 +44,7 @@ for(const mode of ['chargée','refusée','tardive'] as const) test('Cape doublé
     await expect(scene).toHaveAttribute('data-cape','blender');
   };
   await page.emulateMedia({reducedMotion:mode==='tardive'?'reduce':'no-preference'});
-  await page.goto('/');await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');await waitRig();
+  await page.goto('/');await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');await waitRig();await run(60);
   // Le transport de l’établi reste réel même lorsque les frames sont pilotées.
   // Ne pas injecter le toucher brut dans le bouton encore bloqué par le garde Blender.
   await expect(scene).toHaveAttribute('data-bench','blender',{timeout:14000});
@@ -82,7 +82,7 @@ for(const mode of ['chargée','refusée','tardive'] as const) test('Cape doublé
     await expect(scene).toHaveAttribute('data-cape','blender');
     await page.screenshot({path:info.outputPath('02-cape-cueillette.png')});
   }
-  await tap('#pause');await page.reload();await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');await waitRig();await visibleCoat();
+  await tap('#pause');await page.reload();await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');await waitRig();await run(60);await visibleCoat();
   expect((await read()).atelier?.cape).toBe(true);
   await tap('#camera-right');await run(480);
   const joy=(await page.locator('#joystick').boundingBox())!;
