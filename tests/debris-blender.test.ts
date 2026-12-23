@@ -32,7 +32,9 @@ test('les débris remplacent la géométrie des seules coiffes et entailles, pas
  assert.match(source,/skerry\.shape\(debris\.Pebble,0xcfcebb/);
  assert.match(source,/cutMark=debrisParts\.CutMark/);
  assert.match(source,/if\(cutMark&&!n\.decor\)cutMark\.setMatrixAt/);
- assert.match(source,/skerry\.shape\(parts\?\.reef\?\?peb,0x596a76/);
+ assert.match(source,/skerry\.shape\(reef,0x596a76/);
+ assert.match(source,/reef:rivageBakedGeometry\('reef'\)/);
+ assert.match(source,/sites\(s,dock,parts\.reef,loadedParts,debrisParts\)/);
 });
 
 test('chargement synchrone : chaque octet des positions, normales, UV, couleurs et indices est extrait du GLB Blender',()=>{

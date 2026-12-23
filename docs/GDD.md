@@ -1,5 +1,9 @@
 # Duskvarn | Cadrage de lancement (18 déc. 2026)
 
+## Tranche .115 : canot et lecture de la côte (laboratoire)
+
+Le canot strict n'affiche aucun faux bateau ; navigation et mouillage natifs sont conservés, avec garde avant départ ou mouvement si le rendu authentique manque. Une reprise dont le transport est sain ne demande pas une pause manuelle ; un échec impose une reprise explicite après réessai et préserve le carnet. Les ressources et amers historiques réemploient leurs exacts maillages Rivage dès le premier rendu, sans primitives en remplacement. Le relief et les effets lumineux natifs restent distincts des objets. [Contrat](QA-CUMUL-CANOT-RIVAGE-115-LAB.md).
+
 ## Tranche .114 : disponibilité des modèles indispensables (laboratoire)
 
 Le personnage authentique doit être disponible avant de jouer ; pas de corps procédural de remplacement. L'hache absente ne permet ni le geste de coupe, ni frappe équipée, ni fabrication concernée ; le reste reste libre et l'écran indique le réessai. Un Mur I peut utiliser provisoirement le véritable panneau Blender Rivage ; sinon, comme pour les lots potager/scierie existants, la pause protège du danger invisible et de la dépense. Les maillages anciens ne reçoivent pas de certificat rétrospectif. La règle des planches préalables est inchangée pour tout nouveau modèle. [Contrat](QA-CUMUL-SECOURS-114-LAB.md).

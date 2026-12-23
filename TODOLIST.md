@@ -1,5 +1,12 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .115 Canot et Rivage — laboratoire
+
+- [x] Cumul de sources canot et ressources-amers déjà qualifiées séparément sur .114 corrigée.
+- [ ] Chromium cumul exact : 26 cas sources + voisins (Cloches, préflight héros/hache, Mur I, optiques et entailles).
+- [ ] Autres familles strictes en lots distincts, pas de réintroduction de proxy.
+- [ ] .114 publique vérifiée, reparent .115 en release, revue, validation intégrale et Pages.
+
 ## .114 secours authentiques — laboratoire
 
 - [x] Cumul de cinq familles déjà qualifiées séparément sur .113 ; quatre scénarios historiques renforcés et neuf nouveaux/renommés, 500 identités au total.

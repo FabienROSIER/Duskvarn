@@ -31,7 +31,7 @@ test.describe('transition réelle tactile',()=>{
  await page.addInitScript(({key,before})=>{if(!localStorage.getItem(key))localStorage.setItem(key,before);},{key,before});
  await page.setViewportSize({width:320,height:480});
  const now=new Date('2026-12-22T06:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
- await page.goto('/');await page.locator('#continue').tap();
+ await page.goto('/');await page.locator('#continue').tap();await page.clock.runFor(16);await expect(page.locator('#scene')).toHaveAttribute('data-canot','blender');
  await expect(page.locator('#gather')).toHaveAccessibleName('Prendre la passe');
  await page.locator('#gather').tap();await page.clock.runFor(200);
  const canvas=page.locator('#scene');await expect(canvas).toHaveAttribute('data-geste-cloches','ramer');

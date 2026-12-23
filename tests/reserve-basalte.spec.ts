@@ -84,7 +84,7 @@ test('GLB refusé sur une autre graine : la réserve de secours reste récoltabl
   try{
     await expect.poll(refused).toBe(1);
     const scene=p.locator('#scene');
-    await expect(scene).toHaveAttribute('data-reserve-haute-modele','secours');
+    await expect(scene).toHaveAttribute('data-reserve-haute-modele','rivage');
     await expect(scene).toHaveAttribute('data-reserve-haute','visible');
     await expect(p.locator('#gather span')).toHaveText('Ramasser');
     await tap('#gather');expect((await read()).bag.pierre).toBe(1);expect((await read()).shoal.nodes[0].left).toBe(3);

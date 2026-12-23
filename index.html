@@ -110,6 +110,7 @@
   <div class="messages">
     <p id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="hint"></p>
+    <p id="canot-loading-notice" class="glass" role="status" aria-live="polite" hidden>Canot : chargement du modèle Blender. Navigation suspendue.</p>
     <p id="combat-cover" role="status" aria-live="polite" aria-atomic="true"></p>
     <button id="watch" type="button" aria-keyshortcuts="T" aria-pressed="false" hidden>Veiller près du feu</button>
     <button id="quay-sail" class="quay-secondary" type="button" hidden>Choisir la voile</button>
@@ -361,6 +362,8 @@
     <div class="paper pause-sheet"><div class="pause-heading"><div><h2 id="pause-title">En pause</h2></div><button id="resume" class="primary" type="button">Reprendre</button></div>
       <p id="construction-model-warning" class="modal-feedback" data-tone="warn" role="status" hidden></p>
       <button id="retry-construction" type="button" hidden>Réessayer les modèles de construction</button>
+      <p id="canot-model-warning" class="modal-feedback" data-tone="warn" role="status" hidden></p>
+      <button id="retry-canot" type="button" hidden>Réessayer le modèle du canot</button>
       <p id="lisiere-model-warning" class="modal-feedback" data-tone="warn" role="status" hidden></p>
       <button id="retry-lisiere" type="button" hidden>Réessayer le modèle 3D</button>
       <p id="save-conflict" class="modal-feedback" data-tone="warn" role="status" hidden>Ce carnet a changé dans un autre onglet. Pour garder cette partie, exporte-la ou choisis un carnet libre. Pour reprendre la copie enregistrée, recharge la page.</p>

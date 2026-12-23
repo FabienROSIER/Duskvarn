@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.115 · Canot authentique et ressources / amers synchrones Blender (laboratoire non publié)
+
+- Canot : aucun corps ou aviron de secours procédural ; vrai modèle obligatoire avant embarquement et mouvement en mer, reprise saine automatique lorsque le transport réussit, sinon pause sûre, carnet préservé et réessai volontaire. Section locale décors et quai des Cloches conservée.
+- Ressources et amers : quinze maillages exacts Rivage Blender accessibles dès le premier rendu, GLB réseau résiduel de dix-huit pièces conservées ; les trois anciens maillages du canot restent dans l'archive résiduelle mais ne sont pas branchés au bateau strict. Débris, entailles, cadre et verre des petits amers .113 conservés.
+- Qualification séparée canot 8/8 et ressources-amers 18/18 ciblés ; cumul à qualifier, aucune mise en ligne. [Contrat du cumul](docs/QA-CUMUL-CANOT-RIVAGE-115-LAB.md).
+
 ## 0.1.114 · Secours honnêtes du Naufragé, hache, Mur I, potager et scierie (laboratoire non publié)
 
 - Naufragé Blender obligatoire avant démarrage/reprise ; les carnets restent intacts si absent. Hache non remplacée par un faux outil : coupe/frappe/fabrication concernées suspendues, autres actions libres, retry réel.

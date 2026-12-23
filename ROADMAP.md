@@ -1,5 +1,11 @@
 # Duskvarn | Feuille de route
 
+## Point laboratoire .115 — canot et Rivage authentiques (non publié)
+
+- **Fait :** cumul canot UX et ressources/amers synchrones sur .114 corrigée ; garder modèles .112–.114 et gardes de reprise. Deux recettes source ciblées 8/8 et 18/18.
+- **À améliorer :** recette ciblée cumulative (26 cas sources + voisins des gardes et du statut Cloches, axe/héros, murs et optiques), vrai contrôle du rendu et de la disponibilité. Autres familles en lots distincts.
+- **Reste :** .114 publique vérifiée, base exacte, revue et recette exhaustive avant promotion et preuve Pages. Aucune durée nouvelle ou conformité exhaustive revendiquée.
+
 ## Point laboratoire .114 — secours authentiques (non publié)
 
 - **Fait :** cumul des familles Mur I/potager/scierie et Naufragé/hache avec .113 ; contrôles CPU et inventaire 500 parcours. Deux QA source indépendantes (9 et 18 parcours). [Contrat](docs/QA-CUMUL-SECOURS-114-LAB.md).
