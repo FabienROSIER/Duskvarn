@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.123 · Cape doublée, reprise portée sur le Naufragé (laboratoire non publié)
+
+- Planche visuelle originale préalable et sculpture réelle sur la source Blender : relief local pour dégager les éclats ocre qui traversaient la surpièce, palette marine et doublure de lin. Pan long, capuche, sac et corde préservés. Même UV, indices, pivot identité, montage Spine et budget 672 triangles; aucun changement gameplay, froid, animation, hache ou pic.
+- Studio comparatif porté et qualification native ; aucune affirmation navigateur/mobile.
+
 ## 0.1.122 · Naufragé, reprise sculptée et atlas original (laboratoire non publié)
 
 - Nouvelle planche originale préalable, retouche localisée sur la source Blender skinnée, atlas original. Enveloppe, poids, UV, indices, nœuds et matrices de liaison exactement conservés, aucune modification du gait ou gameplay. Le héros historique est déjà un vrai Blender ; ce lot ne lui attribue pas rétroactivement une planche disparue.
