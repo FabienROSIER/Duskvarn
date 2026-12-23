@@ -2,7 +2,7 @@ import {test} from 'node:test';import assert from 'node:assert/strict';
 import {makeMassifNativeScene} from '../src/massif-native-scene.ts';
 import {readFileSync} from 'node:fs';
 import {massifIsland,initialMassifProfile} from '../src/massif-terrain.ts';
-import {Mesh,Frustum,Matrix4,OrthographicCamera,Raycaster} from 'three';
+import {Mesh,Frustum,Matrix4,OrthographicCamera,Raycaster,FrontSide,DoubleSide} from 'three';
 const entries={refuges:'../src/assets/refuge-alpin.glb',balise:'../src/assets/balise-cotiere.glb',combe:'../art/massif-combe/CombeAlpine.glb',toit:'../art/abri-alpin-m3-prospectif/AbriAlpinM3.glb',feu:'../src/assets/foyer.glb',hero:'../src/assets/naufrage.glb',canot:'../src/assets/canot.glb'} as const;
 const urls=Object.fromEntries(Object.entries(entries).map(([k,p])=>[k,'data:model/gltf-binary;base64,'+readFileSync(new URL(p,import.meta.url)).toString('base64')])) as Record<keyof typeof entries,string>;
 const g=globalThis as any;g.self=g;g.createImageBitmap=async()=>({width:512,height:512});g.ProgressEvent??=class extends Event{constructor(t:string,i?:object){super(t);Object.assign(this,i);}};
@@ -108,7 +108,10 @@ test('only a real intervening refuge wall is translucent for the actual avatar, 
     stage.veilRefugeWalls(dir,p);
     for(const [i,m] of walls.entries()){
      assert.equal(m.visible,true,'never remove a wall');assert.equal(m.geometry,geometry[i]);assert.equal(m.frustumCulled,true);
-     if(i===expected){assert.notEqual(m.material,material[i],`seed ${seed}, angle ${az}: intervening wall remains opaque`);const mat=m.material as any;assert.ok(mat.transparent&&mat.opacity>=.25&&mat.opacity<=.5&&!mat.depthWrite,'wall remains partly visible without covering avatar');assert.equal(mat.map,(material[i] as any).map,'reuse only the original Blender atlas');}
+     if(i===expected){assert.notEqual(m.material,material[i],`seed ${seed}, angle ${az}: intervening wall remains opaque`);const mat=m.material as any;assert.ok(mat.transparent&&mat.opacity>=.25&&mat.opacity<=.30&&!mat.depthWrite,'wall remains partly visible without excessive multi-face attenuation');assert.equal(mat.side,FrontSide,'veil renders only the authored front faces');assert.equal((material[i] as any).side,DoubleSide,'opaque original untouched');assert.equal(mat.map,(material[i] as any).map,'reuse only the original Blender atlas');
+      // Incoming camera ray through the actual wall: front-only cuts repeated alpha compositing while retaining physical mesh hits.
+      const center=p.clone().add(new Vector3(0,.8,0)),ray=new Raycaster(center.clone().addScaledVector(dir,6),dir.clone().negate(),.01,5.99);const front=ray.intersectObject(m).length;m.material=material[i]!;const both=ray.intersectObject(m).length;m.material=mat;assert.ok(front>0&&front<both,`seed ${seed}, angle ${az}: front=${front}, both=${both}`);
+      stage.veilRefugeWalls(dir,p);assert.equal(m.material,mat,'no flickering when a previously veiled wall is raycast next frame');}
      else assert.equal(m.material,material[i],`seed ${seed}, angle ${az}: non-intervening wall modified`);
     }
     assert.equal(roof.visible,false);assert.equal(saveExpedition(s),raw,'presentation only');

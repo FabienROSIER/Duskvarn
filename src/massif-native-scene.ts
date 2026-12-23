@@ -81,7 +81,7 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
    }else g.visible=false;
    // Commit complete units only. No fallback or scene child enters on a failed contract.
    staticModels.set(k,a);roots.set(k,g);ownedGeometries.push(...localGeometry);group.add(g);
-   if(k==='refuges'){roofs=localRoofs;refugeWalls=localWalls;wallOpaque=a.parts.get('RefugeAlpinWallUnit')!.material;wallVeil=wallOpaque.clone();wallVeil.transparent=true;wallVeil.opacity=.37;wallVeil.depthWrite=false;wallVeil.forceSinglePass=true;ownedMaterials.push(wallVeil);}
+   if(k==='refuges'){roofs=localRoofs;refugeWalls=localWalls;wallOpaque=a.parts.get('RefugeAlpinWallUnit')!.material;wallVeil=wallOpaque.clone();wallVeil.transparent=true;wallVeil.opacity=.28;wallVeil.side=T.FrontSide;wallVeil.depthWrite=false;wallVeil.forceSinglePass=true;ownedMaterials.push(wallVeil);}
    if(k==='toit'){roofGroup=g;roofTop=localTop;roofFeet=localFeet;}
   }catch(e){localGeometry.forEach(x=>x.dispose());g.clear();throw e;}
  }
@@ -153,6 +153,8 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
   const active=!!player&&group.visible&&Number.isFinite(towardCamera.lengthSq())&&towardCamera.lengthSq()>.0001;
   if(active)wallSight.copy(towardCamera).normalize();
   for(const wall of refugeWalls){let hit=false;
+   // Intersections use the original double-sided geometry material, even on the frame after a front-only veil.
+   wall.material=wallOpaque;
    // Actual static wall geometry uses world-space vertices. The sphere rejects remote refuges before raycasting.
    if(active&&player&&wall.visible&&wall.geometry.boundingSphere!.center.distanceToSquared(player)<100){
     for(const height of [.8,1.4]){wallRay.ray.origin.copy(player);wallRay.ray.origin.y+=height;wallRay.ray.direction.copy(wallSight);wallHits.length=0;wallRay.intersectObject(wall,false,wallHits);if(wallHits.length){hit=true;break;}}
