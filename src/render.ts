@@ -789,6 +789,14 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }).catch(()=>{/* Les vraies pierres Blender du Rivage restent utilisables. */})
       .finally(()=>{reserveLoading=false;});
   }
+  /** Le fret d'un carnet n'est jamais le fret du suivant, même si la seed est identique.
+   * Les assets réutilisables restent chargés ; la première frame rattache le nouveau State. */
+  function invalidateCableSnapshot(s:State){
+    if(!cableState||cableState===s)return;
+    if(cableRig)cableRig.root.visible=false;
+    cableState=undefined;delete canvas.dataset.cableSeed;
+    basketStatus('aucun');stationStatus('aucun');tetherStatus('aucun');canvas.dataset.stationsMotion='repos';
+  }
   function cleanCable(){if(cableRig){stage.remove(cableRig.root);cableRig.dispose();cableRig=undefined;cableState=undefined;delete canvas.dataset.cableSeed;stationStatus('aucun');tetherStatus('aucun');canvas.dataset.stationsMotion='repos';basketStatus('aucun');}}
   function cleanShoal(){
     // Detach borrowed meshes before generic LOD cleanup; the loader owns geometry, material and texture.
@@ -2202,7 +2210,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,
+    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
