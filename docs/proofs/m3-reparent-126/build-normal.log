@@ -1,0 +1,89 @@
+The `runner` config loader is deprecated and will be removed in Vite 9. Use `bundle` or `native` instead.
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 155 modules transformed.
+rendering chunks...
+computing gzip size...
+.tmp/dist-normal/assets/poisson-veillemer-Clht832F.glb                      4.81 kB
+.tmp/dist-normal/assets/optique-amers-7YJ_f0ZQ.glb                          5.79 kB
+.tmp/dist-normal/assets/cable-goulet-8M-A0lK8.glb                          13.60 kB
+.tmp/dist-normal/assets/calcaire-detache-wKRj3OYl.glb                      21.98 kB
+.tmp/dist-normal/assets/cape-doublee-DWe42ttf.glb                          26.36 kB
+.tmp/dist-normal/assets/source-sans-3-latin-wght-normal-Bo_j9asI.woff2     28.87 kB
+.tmp/dist-normal/assets/reserve-basalte-90eq7Cik.glb                       29.07 kB
+.tmp/dist-normal/assets/bitter-latin-wght-normal-C8X_T8j_.woff2            34.07 kB
+.tmp/dist-normal/index.html                                                38.95 kB │ gzip:  11.06 kB
+.tmp/dist-normal/assets/hache-B5iC1FYh.glb                                 39.01 kB
+.tmp/dist-normal/assets/contrepoids-goulet-Bm_Pu81j.glb                    39.36 kB
+.tmp/dist-normal/assets/pic-carrier-DgjaowZF.glb                           46.22 kB
+.tmp/dist-normal/assets/ponton-goulet-DVh-lvd4.glb                         48.92 kB
+.tmp/dist-normal/assets/vestiges-rivage-B9JiONAQ.glb                       54.86 kB
+.tmp/dist-normal/assets/casier-pOxTHgT_.glb                                55.75 kB
+.tmp/dist-normal/assets/patelle-de-veille-CIEwKnS-.glb                     59.54 kB
+.tmp/dist-normal/assets/foyer-z1Ntk6j3.glb                                 76.63 kB
+.tmp/dist-normal/assets/voile-refuge-DYBh_EWb.glb                          80.08 kB
+.tmp/dist-normal/assets/bac-cable-gWYppL_a.glb                             83.83 kB
+.tmp/dist-normal/assets/gestes-goulet-TwN_f_n0.glb                         85.09 kB
+.tmp/dist-normal/assets/quai-rivage-q70JOHs7.glb                           87.74 kB
+.tmp/dist-normal/assets/bete-lisiere-YUtlfAFi.glb                          88.95 kB
+.tmp/dist-normal/assets/carrelet-goulet-BLlphLiX.glb                      109.10 kB
+.tmp/dist-normal/assets/QuaiCloches-DJ3QOGwz.glb                          109.52 kB
+.tmp/dist-normal/assets/ressources-rivage-C7M_1Nlg.glb                    112.06 kB
+.tmp/dist-normal/assets/stations-cable-CthwbI5J.glb                       123.37 kB
+.tmp/dist-normal/assets/abri-DfIib4D_.glb                                 130.24 kB
+.tmp/dist-normal/assets/refuge-roche-888JSqsd.glb                         135.61 kB
+.tmp/dist-normal/assets/canot-CoP77Cvi.glb                                154.72 kB
+.tmp/dist-normal/assets/cite-ouvrage-CgH8p9FV.glb                         158.20 kB
+.tmp/dist-normal/assets/halle-cite-DoV5ifp5.glb                           160.43 kB
+.tmp/dist-normal/assets/etabli-CMIOtelk.glb                               168.08 kB
+.tmp/dist-normal/assets/scierie-B0daiChT.glb                              177.52 kB
+.tmp/dist-normal/assets/ouvrages-aulnaie-BmSvYL9H.glb                     205.16 kB
+.tmp/dist-normal/assets/potager-BttWmAPz.glb                              205.64 kB
+.tmp/dist-normal/assets/mur-Dy_AhTeN.glb                                  213.55 kB
+.tmp/dist-normal/assets/fend-sel-N7ma9Q0O.glb                             216.81 kB
+.tmp/dist-normal/assets/fours-cloches-B6UeYLed.glb                        220.09 kB
+.tmp/dist-normal/assets/Ateliers-mmz5Dbwe.glb                             224.02 kB
+.tmp/dist-normal/assets/construction-bois-Czhi84vS.glb                    279.21 kB
+.tmp/dist-normal/assets/naufrage-DysGHGov.glb                             336.79 kB
+.tmp/dist-normal/assets/treuil-rivage-DVCtnIoC.glb                        345.82 kB
+.tmp/dist-normal/assets/shore-D6i2e05Z.webp                               500.09 kB
+.tmp/dist-normal/assets/engraving-DfPd9I-m.webp                           555.13 kB
+.tmp/dist-normal/assets/rivage-restant-D-FM0xXb.glb                       892.58 kB
+.tmp/dist-normal/assets/index-Ibd-w5HI.css                                 67.70 kB │ gzip:  16.57 kB
+.tmp/dist-normal/assets/quai-rivage-blender--tzwFIAK.js                     0.25 kB │ gzip:   0.21 kB
+.tmp/dist-normal/assets/refuge-blender-pcDYSEB-.js                          0.26 kB │ gzip:   0.22 kB
+.tmp/dist-normal/assets/potager-blender-Cl0FTnmc.js                         0.26 kB │ gzip:   0.22 kB
+.tmp/dist-normal/assets/tether-goulet-blender-D18P_jUK.js                   0.26 kB │ gzip:   0.23 kB
+.tmp/dist-normal/assets/vestiges-blender-D_qkOGzk.js                        0.26 kB │ gzip:   0.22 kB
+.tmp/dist-normal/assets/stations-blender-miovN8Xy.js                        0.27 kB │ gzip:   0.22 kB
+.tmp/dist-normal/assets/scierie-blender-B68MkPjU.js                         0.35 kB │ gzip:   0.26 kB
+.tmp/dist-normal/assets/reserve-basalte-blender-DFn3uLRZ.js                 0.35 kB │ gzip:   0.27 kB
+.tmp/dist-normal/assets/casier-blender-CSbJP-TU.js                          0.67 kB │ gzip:   0.48 kB
+.tmp/dist-normal/assets/etabli-blender-B9eaqTC8.js                          1.09 kB │ gzip:   0.67 kB
+.tmp/dist-normal/assets/mur-blender-Dv0hE-kx.js                             1.12 kB │ gzip:   0.65 kB
+.tmp/dist-normal/assets/foyer-blender-Df8jFDUI.js                           1.21 kB │ gzip:   0.73 kB
+.tmp/dist-normal/assets/canot-blender-DDBPVwQ8.js                           1.29 kB │ gzip:   0.78 kB
+.tmp/dist-normal/assets/ateliers-blender-BmWx0HKC.js                        1.41 kB │ gzip:   0.77 kB
+.tmp/dist-normal/assets/treuil-rivage-blender-1rf6u6CB.js                   1.41 kB │ gzip:   0.82 kB
+.tmp/dist-normal/assets/ressources-rivage-blender-dzwA2aMb.js               1.43 kB │ gzip:   0.90 kB
+.tmp/dist-normal/assets/toit-blender-CQLvj8B7.js                            1.52 kB │ gzip:   0.88 kB
+.tmp/dist-normal/assets/cite-blender-C_YWc80_.js                            1.54 kB │ gzip:   0.87 kB
+.tmp/dist-normal/assets/halle-blender-Ctn6-BXg.js                           1.56 kB │ gzip:   0.89 kB
+.tmp/dist-normal/assets/calcaire-blender-BBG3FN_c.js                        1.60 kB │ gzip:   0.84 kB
+.tmp/dist-normal/assets/bac-cable-blender-DzhxpYoR.js                       1.64 kB │ gzip:   0.95 kB
+.tmp/dist-normal/assets/goulet-gestes-blender-CysCFTIN.js                   1.68 kB │ gzip:   0.94 kB
+.tmp/dist-normal/assets/aulnaie-blender-22MO7k1r.js                         1.71 kB │ gzip:   0.93 kB
+.tmp/dist-normal/assets/fours-blender-BmPwdocM.js                           2.00 kB │ gzip:   1.12 kB
+.tmp/dist-normal/assets/ponton-blender-DL6n-lJv.js                          2.50 kB │ gzip:   1.38 kB
+.tmp/dist-normal/assets/rivage-blender-CIXsu4yA.js                          3.10 kB │ gzip:   1.05 kB
+.tmp/dist-normal/assets/hero-gait-NRQpeCBQ.js                               4.36 kB │ gzip:   2.14 kB
+.tmp/dist-normal/assets/fend-sel-blender-BzIU_HCo.js                        8.80 kB │ gzip:   3.71 kB
+.tmp/dist-normal/assets/heros-blender--_GO26Qy.js                           9.64 kB │ gzip:   4.11 kB
+.tmp/dist-normal/assets/index-ZDoOq-Kg.js                               1,885.14 kB │ gzip: 529.40 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 692ms

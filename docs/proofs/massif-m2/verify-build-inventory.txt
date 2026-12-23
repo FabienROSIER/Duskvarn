@@ -1,0 +1,6 @@
+Normal build 76/76 file-path and SHA256 equality to .120 baseline.
+Default Playwright list 538 cases / 177 specs, no execution.
+CI 49/49.
+> npm run typecheck && vite build
+> duskvarn@0.1.120 typecheck
+✓ built in 962ms

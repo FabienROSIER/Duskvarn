@@ -1,0 +1,30 @@
+✖ only true passage, exact owner and explicit one-shot confirm can mint working ticket (67.139108ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 298.612833
+
+✖ failing tests:
+
+test at tests/dent-app-selection.test.ts:30:1
+✖ only true passage, exact owner and explicit one-shot confirm can mint working ticket (67.139108ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(ticket)
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-expedition-dent-cas/tests/dent-app-selection.test.ts:34:70)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

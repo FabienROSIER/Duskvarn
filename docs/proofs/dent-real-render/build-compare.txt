@@ -1,0 +1,6 @@
+/tmp/dent-render-baseline dist JS keys 29 29 same True differences []
+/tmp/dent-render-baseline-unmin /tmp/dent-real-render-normal-unmin JS keys 29 29 same True differences []
+normal file count 75 75 shared exact 46
+normal Dent runtime/asset excluded True True
+LAB file count 78 ['dent-render-host-D7WHXnn_.js', 'dent-blanche-TSDdGsgB.glb']
+parent tracked 1476 only altered ['src/render.ts']

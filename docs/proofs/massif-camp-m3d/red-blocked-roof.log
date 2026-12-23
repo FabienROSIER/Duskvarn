@@ -1,0 +1,36 @@
+Massif Combe paid route {"seed":42,"ticks":11981,"total":464.74999999958663,"hp":100,"died":0,"bag":{"bois":16,"pierre":29,"fibre":21,"baies":0},"moulin":{"status":"source-vide","source":0,"rack":0,"completed":4,"issued":12,"debited":12,"dose":0,"energy":180,"duration":45,"enabled":true,"wind":{"rotorY":3.185421595026037,"terrainClear":1,"clearFraction":1,"screen":false,"wind":0.78,"power":1}},"sha":"7ba1d1b6bdc633d71dcf019ddc358ad2e3d17ca91f690166233e7ea707e806ee","proofs":[{"revision":2,"primary":"8a0686e36c8b195e55da12b200af3f8b2743260558031d4c3e380284ed80c566","backup":"107fb3863f31b4abc5097c58843b87477bc71106a353bac6bcdec4be95434caa","t":1202.999999999934},{"revision":3,"primary":"84a3a3ea84db2f0d2aa6ab44c46d646fbff04bf4a6b0e92621179e74082ff030","backup":"8a0686e36c8b195e55da12b200af3f8b2743260558031d4c3e380284ed80c566","t":1239.0333333332346},{"revision":4,"primary":"a7ddb8c3b8a06c4a73dbcdb57907ea56c143188ba72e9422cae01f4171130a9a","backup":"84a3a3ea84db2f0d2aa6ab44c46d646fbff04bf4a6b0e92621179e74082ff030","t":1244.5499999998963},{"revision":5,"primary":"64b7b3b179a5bb0693dc04f0102e0ff7b0aa5b0cca5e3a136556ce62692c9295","backup":"a7ddb8c3b8a06c4a73dbcdb57907ea56c143188ba72e9422cae01f4171130a9a","t":1555.4166666662802},{"revision":6,"primary":"7eb50665f1d51b217b756e91e86a9a16b75f9e9bf2a35be191e0cccc3875698f","backup":"64b7b3b179a5bb0693dc04f0102e0ff7b0aa5b0cca5e3a136556ce62692c9295","t":1584.9999999995866}]}
+✔ real Massif heat and Combe camp 42 (6156.611288ms)
+Massif Combe paid route {"seed":317,"ticks":12779,"total":647.2166666660884,"hp":100,"died":0,"bag":{"bois":4,"pierre":2,"fibre":0,"baies":0},"moulin":null,"sha":"a92c71f41b5f5a3ce651bdf8f09c20d56f3e223dd0dc167d247272f9c86c38b2","proofs":[{"revision":2,"primary":"41b5fc6e3d20cca25da22ab7b4cfd0e386b668100b2b690c8fd74fe634bb7b54","backup":"0573776702df4ca3b6da1cdd5e4e31282123910b7f15b91f75a72f5f3808014e","t":1023.5533333329025},{"revision":3,"primary":"af5a3a18d7572210ee475c8d2d30d50022567a02aea7b60c343dae814ea112f0","backup":"41b5fc6e3d20cca25da22ab7b4cfd0e386b668100b2b690c8fd74fe634bb7b54","t":1057.9866666662047},{"revision":4,"primary":"304390218706fba25c23babe293cc9ed6ef98cf722b9c14ae27197c7601e6611","backup":"af5a3a18d7572210ee475c8d2d30d50022567a02aea7b60c343dae814ea112f0","t":1064.3866666661988},{"revision":5,"primary":"20ef1f64e5df86f07bdeb3fb152f1f132c71638880dd19f96b50914d0ac96c90","backup":"304390218706fba25c23babe293cc9ed6ef98cf722b9c14ae27197c7601e6611","t":1552.9699999990878},{"revision":6,"primary":"d60d33344d307ab4c97f4ae27615f29e9097d1dda671269e254523616ffbc717","backup":"20ef1f64e5df86f07bdeb3fb152f1f132c71638880dd19f96b50914d0ac96c90","t":1584.7866666657255}]}
+✔ real Massif heat and Combe camp 317 (1283.458894ms)
+Combe natural regrowth and death {"due":3937.9999999999022,"time":3939.100000023245,"regen":[6,5,5,3],"death":1510.4999999996544,"bagBefore":{"bois":16,"pierre":29,"fibre":21,"baies":0},"bagAfter":{"bois":11,"pierre":20,"fibre":15,"baies":0}}
+✔ explicit camp capability uses same CAS, old route reader refuses even dormant, no source mutation (469.413903ms)
+✔ camp strict codec/geometry and timed regrowth from actually paid seed42, distinct death consequence (5577.355022ms)
+✖ depleted forest cannot regrow through paid camp or player, even at the real elapsed deadline (11.182437ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13888.18961
+
+✖ failing tests:
+
+test at tests/expedition-massif-camp.test.ts:191:1
+✖ depleted forest cannot regrow through paid camp or player, even at the real elapsed deadline (11.182437ms)
+  AssertionError [ERR_ASSERTION]: {"ok":false,"code":"obstacle","why":"La toile rencontre un obstacle réel."}
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-dent-120-lab/tests/expedition-massif-camp.test.ts:195:65)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

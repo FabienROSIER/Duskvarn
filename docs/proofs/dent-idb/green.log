@@ -1,0 +1,17 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:80) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 experiments/expedition-dent-idb/dent-idb.spec.ts:4:1 › legacy actual gate, explicit consent and ticket, abort insert, exact original pair and fail closed (1.1s)
+  ✓  2 experiments/expedition-dent-idb/dent-idb.spec.ts:20:1 › paid Moulin actual gate, two source banks intact, ticket and stale exact source refuse (1.7s)
+  ✓  3 experiments/expedition-dent-idb/dent-idb.spec.ts:45:1 › real IDB rollback after put, valid same-revision substitution before read and CAS; two tabs one winner (1.9s)
+  ✓  4 experiments/expedition-dent-idb/dent-idb.spec.ts:67:1 › explicit export/import exact bundle in new context, abort restoration, reload and old reader blocks (2.1s)
+
+  4 passed (10.4s)

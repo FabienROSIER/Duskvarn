@@ -1,0 +1,7 @@
+normal refactor baseline 76 76 exact True
+manifest SHA256 ddc7329b40e97997fa796540aa67bd70c511169e2c2f663afc9b5bd328ce851c
+normal Massif marker code []
+default e2e inventory 538 test cases/177 files, listing only
+> npm run typecheck && vite build
+> duskvarn@0.1.120 typecheck
+✓ built in 665ms

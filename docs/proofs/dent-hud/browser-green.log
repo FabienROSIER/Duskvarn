@@ -1,0 +1,15 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:80) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Dent HUD metrics {"controls":[{"id":"camera-left","x":107,"y":331,"width":44,"height":44,"right":151,"bottom":375,"enabled":true},{"id":"camera-right","x":151,"y":331,"width":44,"height":44,"right":195,"bottom":375,"enabled":true},{"id":"camera-in","x":195,"y":331,"width":44,"height":44,"right":239,"bottom":375,"enabled":true},{"id":"camera-out","x":239,"y":331,"width":44,"height":44,"right":283,"bottom":375,"enabled":true},{"id":"gather","x":714,"y":307.8125,"width":115,"height":68.1875,"right":829,"bottom":376,"enabled":true},{"id":"pause","x":785,"y":14,"width":44,"height":44,"right":829,"bottom":58,"enabled":true}],"messages":[{"id":"notice","x":428,"y":319.453125,"width":128,"height":24.390625,"right":556,"bottom":343.84375,"overflow":false,"solid":true,"ratio":11.336600471270962},{"id":"hint","x":355.796875,"y":347.84375,"width":272.390625,"height":28.15625,"right":628.1875,"bottom":376,"overflow":false,"solid":true,"ratio":12.278119224938964}],"noIntersection":true,"inside":true,"documentFits":true}
+  ✓  1 experiments/expedition-dent-app/dent-app.spec.ts:111:1 › Dent HUD landscape 844×390: real quay, visible feedback/indices clear of 44px active controls and opaque contrast (8.8s)
+
+  1 passed (12.3s)

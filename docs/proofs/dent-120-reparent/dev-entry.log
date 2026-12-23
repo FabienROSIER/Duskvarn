@@ -1,0 +1,8 @@
+Vite cloud mode expedition-dent-lab, localhost 49229, no Chromium.
+HTTP root / and /?dent=1 both returned:
+  <script type="module" src="/src/main-expedition-lab.ts"></script>
+No query changes activation; mode fixed by server configuration.
+HTTP /experiments/expedition-dent-idb/index.html and /experiments/expedition-v11-store-e2/index.html both returned successfully, original harness entry unchanged (E2 ./ui.ts).
+Transformed /src/main-expedition-lab.ts imports:
+  import { makeRenderer } from "/src/render-expedition-lab.ts";
+Server stopped after HTTP checks. Normal build equality verified separately, no public loader.

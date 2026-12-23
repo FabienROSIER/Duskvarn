@@ -1,0 +1,5 @@
+trace SHA256 36fdb2b595f75bd9bbcd638b1eb78ba9a48e10067f33a82d22b413e5433628a0
+exact snapshots 36 stage 11 Dent 25 original observations 3 unchanged
+source pair exact before/after; reload pair rev4 exact before explicit resume
+consent prior exact c1700efe27f7c06f057c5598004b83070ac8ed2e0c60147813d8be860ff4bc4d stage time 965.0366666662788 first Dent rev 2 t 965.986666666278
+final rev 45 t 1031.603333332885 HP 100 deaths 0 primary a0f624c112ada4f6ea1889a4c3480a4413aff1230504e52e16e04240200a8001 backup f9c76d8c813d3a4ae0e149b24e21a2bb8233a3118e15dc1bae8b81aa6b234049

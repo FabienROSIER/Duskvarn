@@ -1,0 +1,64 @@
+✖ actual scene request/status required for handoff; wrong seed/load refusal and ticket disposal never activate (245.49463ms)
+✖ Dent owner queues exact snapshots, leave blocks further frames/actions and CAS conflict stops clock (27.118482ms)
+✖ explicit prior Dent resume with refused model still allows real quay embark, no new derive and no default reader (80.117362ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 933.693066
+
+✖ failing tests:
+
+test at tests/expedition-dent-owner.test.ts:38:1
+✖ actual scene request/status required for handoff; wrong seed/load refusal and ticket disposal never activate (245.49463ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'refused' !== 'ready'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-expedition-dent-cas/tests/expedition-dent-owner.test.ts:48:9)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'refused',
+    expected: 'ready',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-owner.test.ts:52:1
+✖ Dent owner queues exact snapshots, leave blocks further frames/actions and CAS conflict stops clock (27.118482ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'refused' !== 'ready'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-expedition-dent-cas/tests/expedition-dent-owner.test.ts:54:86)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'refused',
+    expected: 'ready',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-owner.test.ts:65:1
+✖ explicit prior Dent resume with refused model still allows real quay embark, no new derive and no default reader (80.117362ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(owner)
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-expedition-dent-cas/tests/expedition-dent-owner.test.ts:70:73)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
