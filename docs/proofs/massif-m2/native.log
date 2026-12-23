@@ -1,0 +1,10 @@
+c5b50b989a59d72db57e17753c1458bed2a61aa810d5619732e6d0d62380cfbd  ../massif-m2-native-final.log
+✔ un survivant peut atteindre le matin sans tuer le Fend-Sel (7.836304ms)
+ℹ tests 769
+ℹ suites 0
+ℹ pass 769
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26948.533507

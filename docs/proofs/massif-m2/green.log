@@ -1,0 +1,15 @@
+✔ Dent legacy consent exact pair and guard, real SQL rollback, old reader fail closed (421.915046ms)
+✔ paid Moulin source pair exact, new Dent coexists, original E1 remains independently valid (359.6796ms)
+✔ Dent pair same-revision valid substitution refused during first read and transaction CAS (219.287857ms)
+Massif transactional pair {"seed":42,"source":"e6db0ece66b741e5e26f1a7aa3753bc18f4ab7d0a800350697dc30213af59e41","sourcePrimary":"ea56dd26de1dfea648d3062337e1517020c7ae3e69197bc6340338244c328eb5","sourceBackup":"0a811df8dbb18068d1e934a8f4b9157a184ac119e731197128ec44f10ed69ef8","genesis":"7347c6871b85b3c1def3cfe9fb95132dea2d08163121a93f7b3ca58a906aed10","saved":"8564783c12d50429be61b51f84e57628fc3b75ad5dfc4008cf945eaf1e705db0","backup":"7347c6871b85b3c1def3cfe9fb95132dea2d08163121a93f7b3ca58a906aed10"}
+✔ Massif actual Dent source 42 consent, staged rollback, exact sealed CAS and export (2096.337455ms)
+Massif transactional pair {"seed":317,"source":"869e950f3e073e16bc7d39ddafeb14935786e6fe379e7fbad08d4a0b8407f217","sourcePrimary":"d6da0cdc38bfdccaece8f7ad9495928c53fae286959f128383f962de2830dbe1","sourceBackup":"c0fa6a6a544a4ec633c542b2b6a568a8a73c43f6c578f659c47312ba6058e22e","genesis":"8d5e785b6610b5f67310ab1430f2c8889c2c9fca8b49e408a342a68a7bede6c4","saved":"d4bfbeaa755857d50fce6e9a5dfef93e50d352bb070a56f9bc4265ab190fb095","backup":"8d5e785b6610b5f67310ab1430f2c8889c2c9fca8b49e408a342a68a7bede6c4"}
+✔ Massif actual Dent source 317 consent, staged rollback, exact sealed CAS and export (557.403082ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3635.836485

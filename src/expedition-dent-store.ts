@@ -1,3 +1,4 @@
+import {type ExpeditionSession} from './expedition-session.ts';
 import {readExpeditionSave,readNativeDentSave,saveExpedition,deriveDentCopy} from './expedition-save.ts';
 import {readExpeditionCopies} from './expedition-store.ts';
 import {type SlotBytes} from './carnet-ecriture.ts';
@@ -15,7 +16,7 @@ export type ExpeditionAtomicView={
 };
 export type ExpeditionAtomicDriver={run<T>(write:boolean,fn:(v:ExpeditionAtomicView)=>Promise<T>):Promise<T>};
 
-const validId=(id:unknown):id is string=>typeof id==='string'&&/^[a-z0-9-]{1,72}$/.test(id);
+export const validPairId=(id:unknown):id is string=>typeof id==='string'&&/^[a-z0-9-]{1,72}$/.test(id);
 const validRevision=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=1;
 const validDigest=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
 const sealShape=(s?:ExpeditionSeal):s is ExpeditionSeal=>!!s&&Object.keys(s).length===3&&
@@ -33,9 +34,9 @@ function forward(old:ReturnType<typeof stable>,next:ReturnType<typeof stable>){
 }
 const encoder=new TextEncoder();
 // Unkeyed integrity / binding to this ID and parent, not a signature against hostile storage writers.
-async function seal(id:string,origin:string,revision:number,parent:string|null,bytes:string):Promise<ExpeditionSeal>{
+async function seal(domain:string,id:string,origin:string,revision:number,parent:string|null,bytes:string):Promise<ExpeditionSeal>{
  const buffer=await crypto.subtle.digest('SHA-256',encoder.encode(
-  JSON.stringify(['duskvarn-dent-v11-pair-v1',id,origin,revision,parent,bytes])));
+  JSON.stringify([domain,id,origin,revision,parent,bytes])));
  const digest=Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,'0')).join('');
  return {revision,parent,digest};
 }
@@ -48,32 +49,42 @@ function exactObserved(a:unknown,b:unknown,depth=4):boolean{
  return ak.length===bk.length&&ak.every(k=>Object.hasOwn(b,k)&&exactObserved(
   (a as Record<string,unknown>)[k],(b as Record<string,unknown>)[k],depth-1));
 }
-const sameRecord=(a:ExpeditionRecord,b:ExpeditionRecord)=>exactObserved(a,b);
+export const samePairRecord=(a:ExpeditionRecord,b:ExpeditionRecord)=>exactObserved(a,b);
 
-export async function readDentLabCopies(observed:ExpeditionRecord){
+/** Shared LAB sealed-pair mechanics; capability policy stays with each explicit reader. */
+export type PairPolicy={
+ domain:string;format:string;origin:(origin:string)=>boolean;
+ stable:(raw:string)=>ExpeditionSession;
+ forward:(old:ExpeditionSession,next:ExpeditionSession)=>boolean;
+};
+const dentPolicy:PairPolicy={domain:'duskvarn-dent-v11-pair-v1',format:'duskvarn-dent-pair.v1',
+ origin:origin=>/^(?:legacy-[123]|moulin-[a-z0-9-]{1,72})$/.test(origin),stable,forward};
+export const readDentLabCopies=(row:ExpeditionRecord)=>readLabPair(row,dentPolicy);
+export async function readLabPair(observed:ExpeditionRecord,policy:PairPolicy){
  try{
   // Async SHA must verify and return the same immutable observation.
   const row=structuredClone(observed);
-  if(!row||row.schema!==1||!Object.keys(row).every(k=>rowKeys.includes(k))||!validId(row.id)||
-    typeof row.origin!=='string'||!(/^(?:legacy-[123]|moulin-[a-z0-9-]{1,72})$/.test(row.origin))||!validRevision(row.revision)||
+  if(!row||row.schema!==1||!Object.keys(row).every(k=>rowKeys.includes(k))||!validPairId(row.id)||
+    typeof row.origin!=='string'||!policy.origin(row.origin)||!validRevision(row.revision)||
     !sealShape(row.primarySeal)||!sealShape(row.backupSeal))return {kind:'preserve' as const};
   const {primarySeal:p,backupSeal:b,revision:r}=row;
   const genesis=r===1;
   if(p.revision!==r||b.revision!==(genesis?1:r-1)||
     (genesis?row.primary!==row.backup||!sameSeal(p,b):p.parent!==b.digest))return {kind:'preserve' as const};
-  const primary=stable(row.primary),backup=stable(row.backup);
-  if(!forward(backup,primary))return {kind:'preserve' as const};
+  const primary=policy.stable(row.primary),backup=policy.stable(row.backup);
+  if(!policy.forward(backup,primary))return {kind:'preserve' as const};
   const [expectedP,expectedB]=await Promise.all([
-   seal(row.id,row.origin,p.revision,p.parent,row.primary),
-   seal(row.id,row.origin,b.revision,b.parent,row.backup)
+   seal(policy.domain,row.id,row.origin,p.revision,p.parent,row.primary),
+   seal(policy.domain,row.id,row.origin,b.revision,b.parent,row.backup)
   ]);
   if(!sameSeal(p,expectedP)||!sameSeal(b,expectedB))return {kind:'preserve' as const};
   return {kind:'stable' as const,session:primary,sealed:row as SealedExpeditionRecord};
  }catch{return {kind:'preserve' as const};}
 }
-export function makeDentLabRepository(driver:ExpeditionAtomicDriver){
+export function makeLabPairRepository(driver:ExpeditionAtomicDriver,policy:PairPolicy){
  async function create(id:string,origin:string,raw:string,guard:()=>boolean,verifySource?:()=>Promise<boolean>){
-  stable(raw);const proof=await seal(id,origin,1,null,raw);
+  if(!validPairId(id)||!policy.origin(origin))throw Error("Identité de paire invalide.");
+  policy.stable(raw);const proof=await seal(policy.domain,id,origin,1,null,raw);
   if(!guard()||verifySource&&!await verifySource())throw Error('Source modifiée.');
   return driver.run(true,async v=>{
    const rows=await v.all();
@@ -84,35 +95,14 @@ export function makeDentLabRepository(driver:ExpeditionAtomicDriver){
   });
  }
  return {
+  create,
   list:()=>driver.run(false,v=>v.all()),
   get:(id:string)=>driver.run(false,async v=>await v.get(id)??null),
-  async deriveLegacy(id:string,origin:string,source:Pick<Storage,'getItem'>,observed:SlotBytes,selected:'primary'|'backup',explicit:boolean,current:()=>boolean){
-   if(explicit!==true||!current()||!validId(id)||!['1','2','3'].includes(origin)||!['primary','backup'].includes(selected))throw Error('Copie Dent explicite requise.');
-   const expected={...observed},key=saveKey(origin),unchanged=()=>current()&&source.getItem(key)===expected.raw&&source.getItem(key+'-backup')===expected.backup;
-   if(!unchanged())throw Error('Source modifiée.');
-   for(const raw of [expected.raw,expected.backup])if(raw!==null&&readExpeditionSave(raw).kind!=='legacy')throw Error('Source historique à préserver.');
-   const chosen=selected==='primary'?expected.raw:expected.backup;
-   if(chosen===null)throw Error('Source absente.');
-   const candidate=deriveDentCopy(chosen,true);if(!candidate.ok)throw Error('Passe Dent indisponible.');
-   return create(id,'legacy-'+origin,saveExpedition(candidate.session),unchanged);
-  },
-  async deriveMoulin(id:string,mounted:ExpeditionRecord,sourceGet:(id:string)=>Promise<ExpeditionRecord|null>,explicit:boolean,current:()=>boolean){
-   if(explicit!==true||!current()||!validId(id)||!validId(mounted.id))throw Error('Copie Dent explicite requise.');
-   const expected=structuredClone(mounted),observed=await sourceGet(expected.id);
-   if(!observed||!sameRecord(expected,observed)||!current())throw Error('Source Moulin modifiée.');
-   const existing=await readExpeditionCopies(expected);if(existing.kind!=='stable'||!current())throw Error('Paire Moulin à préserver.');
-   const candidate=deriveDentCopy(expected.primary,true);if(!candidate.ok)throw Error('Passe Dent indisponible.');
-   // No fictional transaction across E1 and Dent DB. Bind to the consented exact pair; recheck it
-   // immediately before new DB transaction and never mutate it, even if it evolves afterwards.
-   return create(id,'moulin-'+expected.id,saveExpedition(candidate.session),current,async()=>{
-    const now=await sourceGet(expected.id);return !!now&&sameRecord(now,expected)&&current();
-   });
-  },
   /** Export the exact sealed snapshot explicitly selected by the caller, not an implicit re-read. */
   async exportCopy(mounted:ExpeditionRecord){
-   const checked=await readDentLabCopies(mounted);
+   const checked=await readLabPair(mounted,policy);
    if(checked.kind!=='stable')throw Error('Copie non validée à préserver.');
-   return JSON.stringify({format:'duskvarn-dent-pair.v1',record:checked.sealed});
+   return JSON.stringify({format:policy.format,record:checked.sealed});
   },
   /** Import the same record and both byte strings; no rewriting, re-signing or replacing occupied IDs. */
   async importCopy(bundle:string,explicit:boolean){
@@ -120,10 +110,10 @@ export function makeDentLabRepository(driver:ExpeditionAtomicDriver){
     throw Error('Import explicite d’une paire requis.');
    let parsed:unknown;try{parsed=JSON.parse(bundle);}catch{throw Error('Paire illisible.');}
    if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||Object.keys(parsed).length!==2||
-      !('format' in parsed)||parsed.format!=='duskvarn-dent-pair.v1'||!('record' in parsed))
+      !('format' in parsed)||parsed.format!==policy.format||!('record' in parsed))
     throw Error('Format de paire non pris en charge.');
-   const checked=await readDentLabCopies(parsed.record as ExpeditionRecord);
-   if(checked.kind!=='stable'||JSON.stringify({format:'duskvarn-dent-pair.v1',record:checked.sealed})!==bundle)
+   const checked=await readLabPair(parsed.record as ExpeditionRecord,policy);
+   if(checked.kind!=='stable'||JSON.stringify({format:policy.format,record:checked.sealed})!==bundle)
     throw Error('Paire incohérente à préserver.');
    const row=checked.sealed;
    return driver.run(true,async v=>{
@@ -135,41 +125,71 @@ export function makeDentLabRepository(driver:ExpeditionAtomicDriver){
   },
   async save(mounted:ExpeditionRecord,raw:string){
    const expected=structuredClone(mounted),{id,revision}=expected;
-   if(!validId(id)||!validRevision(revision)||revision>=Number.MAX_SAFE_INTEGER)
+   if(!validPairId(id)||!validRevision(revision)||revision>=Number.MAX_SAFE_INTEGER)
     throw Error('Révision de copie invalide.');
-   const next=stable(raw);
+   const next=policy.stable(raw);
    const observed=await driver.run(false,v=>v.get(id));
    // Bind the new bytes to the exact snapshot the caller mounted, not to whichever
    // valid branch was present when the first async read eventually ran.
-   if(!observed||!sameRecord(expected,observed))throw Error('Carnet changé dans un autre onglet.');
-   const old=await readDentLabCopies(observed);
-   if(old.kind!=='stable'||!forward(old.session,next))throw Error('Copies incompatibles : préserve-les avant de reprendre.');
+   if(!observed||!samePairRecord(expected,observed))throw Error('Carnet changé dans un autre onglet.');
+   const old=await readLabPair(observed,policy);
+   if(old.kind!=='stable'||!policy.forward(old.session,next))throw Error('Copies incompatibles : préserve-les avant de reprendre.');
    const unchanged=observed.primary===raw;
    const candidate:SealedExpeditionRecord=unchanged?old.sealed:{
     ...old.sealed,primary:raw,backup:observed.primary,revision:revision+1,
-    primarySeal:await seal(id,observed.origin,revision+1,old.sealed.primarySeal.digest,raw),
+    primarySeal:await seal(policy.domain,id,observed.origin,revision+1,old.sealed.primarySeal.digest,raw),
     backupSeal:old.sealed.primarySeal
    };
    return driver.run(true,async v=>{
     const current=await v.get(id);
-    if(!current||!sameRecord(expected,current))throw Error('Carnet changé dans un autre onglet.');
+    if(!current||!samePairRecord(expected,current))throw Error('Carnet changé dans un autre onglet.');
     if(!unchanged)await v.put(candidate);
     return candidate;
    });
   }
  };
 }
+export function makeDentLabRepository(driver:ExpeditionAtomicDriver){
+ const pairs=makeLabPairRepository(driver,dentPolicy);
+ const {create:_,...repository}=pairs;
+ return {...repository,
+  async deriveLegacy(id:string,origin:string,source:Pick<Storage,'getItem'>,observed:SlotBytes,selected:'primary'|'backup',explicit:boolean,current:()=>boolean){
+   if(explicit!==true||!current()||!validPairId(id)||!['1','2','3'].includes(origin)||!['primary','backup'].includes(selected))throw Error('Copie Dent explicite requise.');
+   const expected={...observed},key=saveKey(origin),unchanged=()=>current()&&source.getItem(key)===expected.raw&&source.getItem(key+'-backup')===expected.backup;
+   if(!unchanged())throw Error('Source modifiée.');
+   for(const raw of [expected.raw,expected.backup])if(raw!==null&&readExpeditionSave(raw).kind!=='legacy')throw Error('Source historique à préserver.');
+   const chosen=selected==='primary'?expected.raw:expected.backup;
+   if(chosen===null)throw Error('Source absente.');
+   const candidate=deriveDentCopy(chosen,true);if(!candidate.ok)throw Error('Passe Dent indisponible.');
+   return pairs.create(id,'legacy-'+origin,saveExpedition(candidate.session),unchanged);
+  },
+  async deriveMoulin(id:string,mounted:ExpeditionRecord,sourceGet:(id:string)=>Promise<ExpeditionRecord|null>,explicit:boolean,current:()=>boolean){
+   if(explicit!==true||!current()||!validPairId(id)||!validPairId(mounted.id))throw Error('Copie Dent explicite requise.');
+   const expected=structuredClone(mounted),observed=await sourceGet(expected.id);
+   if(!observed||!samePairRecord(expected,observed)||!current())throw Error('Source Moulin modifiée.');
+   const existing=await readExpeditionCopies(expected);if(existing.kind!=='stable'||!current())throw Error('Paire Moulin à préserver.');
+   const candidate=deriveDentCopy(expected.primary,true);if(!candidate.ok)throw Error('Passe Dent indisponible.');
+   // No fictional transaction across E1 and Dent DB. Bind to the consented exact pair; recheck it
+   // immediately before new DB transaction and never mutate it, even if it evolves afterwards.
+   return pairs.create(id,'moulin-'+expected.id,saveExpedition(candidate.session),current,async()=>{
+    const now=await sourceGet(expected.id);return !!now&&samePairRecord(now,expected)&&current();
+   });
+  },
+ };
+}
 const result=<T>(q:IDBRequest<T>)=>new Promise<T>((resolve,reject)=>{
  q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error??Error('Opération de stockage refusée.'));
 });
-export function createDentLabIndexedDriver(factory?:IDBFactory):ExpeditionAtomicDriver{
+export const createDentLabIndexedDriver=(factory?:IDBFactory)=>createLabIndexedDriver(DENT_LAB_DB,factory);
+export function createLabIndexedDriver(database:typeof DENT_LAB_DB|'duskvarn-lab-native-massif-v11',factory?:IDBFactory):ExpeditionAtomicDriver{
+ if(database!==DENT_LAB_DB&&database!=='duskvarn-lab-native-massif-v11')throw Error('Base LAB inconnue.');
  let connection:Promise<IDBDatabase>|undefined;
  function open(){
   if(connection)return connection;
   connection=new Promise<IDBDatabase>((resolve,reject)=>{
    const api=factory??globalThis.indexedDB;
    if(!api){reject(Error('Stockage local des copies inaccessible.'));return;}
-   const q=api.open(DENT_LAB_DB,1);let abandoned=false;
+   const q=api.open(database,1);let abandoned=false;
    q.onupgradeneeded=()=>{
     if(abandoned){q.transaction?.abort();return;}
     const store=q.result.createObjectStore(STORE,{keyPath:'id'});
