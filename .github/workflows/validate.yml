@@ -124,6 +124,7 @@ jobs:
       - run: npm ci
       - run: python3 scripts/ci/test_pilot.py
       - run: python3 scripts/ci/test_promote.py
+      - run: python3 scripts/ci/test_planner.py
       - run: npm test
       - run: npm run build
       - name: Inventaire complet de référence
@@ -183,13 +184,13 @@ jobs:
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: pilot-result/results.json
           PLAYWRIGHT_BLOB_OUTPUT_FILE: pilot-result/report.zip
-        run: npm run e2e -- --workers=1 --shard=${{ matrix.part }}/3 --forbid-only --reporter=list,json,blob
+        run: python3 scripts/ci/pilot.py lane . --shard ${{ matrix.part }} --listing pilot-result/listing.json
       - name: Contrôler que les octets testés n'ont pas changé
         if: always()
         env:
           ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
         run: |
-          python3 scripts/ci/pilot.py verify . --proof pilot-result/proof.json --shard ${{ matrix.part }} --archive-sha "$ARCHIVE_SHA"
+          python3 scripts/ci/pilot.py verify . --proof pilot-result/proof.json --shard ${{ matrix.part }} --archive-sha "$ARCHIVE_SHA" --listing pilot-result/listing.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import planner
 
 
 def require(condition, reason):
@@ -14,7 +15,7 @@ def require(condition, reason):
 
 
 def read(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    return planner.read_strict(path)
 
 
 def write(path, value):
@@ -69,9 +70,10 @@ def report_cases(report, *, listing, merged=False):
                 results = t["results"]
                 require(t["status"] == "expected" and len(results) == 1
                         and results[0]["status"] == "passed"
-                        and results[0]["retry"] == 0,
+                        and type(results[0]["retry"]) is int and results[0]["retry"] == 0,
                         f"test absent, inattendu, ignoré ou flaky : {key}")
     stats = report["stats"]
+    require(all(type(stats[k]) is int for k in ("expected","skipped","unexpected","flaky")), "statistiques non entières")
     require(stats["unexpected"] == 0 and stats["flaky"] == 0,
             "reporter signale échec/flaky")
     if listing:
@@ -93,14 +95,61 @@ def check_results(expected, reports, merged):
     for i, report in enumerate(reports, 1):
         for key, case in report_cases(report, listing=False).items():
             require(key not in union, f"shard {i} : duplicata {key}")
-            require(expected.get(key) == case, f"shard {i} : test inconnu/modifié {key}")
+            require(planner.canonical(expected.get(key)) == planner.canonical(case), f"shard {i} : test inconnu/modifié {key}")
             union[key] = case
-    require(union == expected, f"union incomplète ({len(union)}/{len(expected)})")
-    require(report_cases(merged, listing=False, merged=True) == expected, "rapport fusionné incomplet/différent")
+    require(planner.canonical(union) == planner.canonical(expected), f"union incomplète ({len(union)}/{len(expected)})")
+    require(planner.canonical(report_cases(merged, listing=False, merged=True)) == planner.canonical(expected), "rapport fusionné incomplet/différent")
 
 
 def require_jobs(build, shards):
     require(build == shards == "success", f"jobs build/shards non verts : {build}/{shards}")
+
+
+def partition(expected):
+    return planner.plan(expected, read(Path(__file__).with_name("history.json")))
+
+
+def partition_stamp(expected):
+    p = partition(expected)
+    return {"schema": "lpt-v1", "plan_sha256": planner.digest(p),
+            "history_sha256": p["history_sha256"],
+            "lanes": [{"shard": x["shard"], "cases": x["cases"],
+                       "inventory_sha256": x["inventory_sha256"]} for x in p["lanes"]]}
+
+
+def check_lane_listing(expected, plan, shard, raw):
+    require(type(shard) is int and shard in (1,2,3), "lot invalide")
+    actual = inventory(planner.decode_json(raw))
+    wanted = planner.subset(expected, set(plan["lanes"][shard-1]["files"]))
+    require(planner.canonical(actual) == planner.canonical(wanted), "listing natif du lot différent")
+
+
+def check_lane_results(expected, plan, shard, report):
+    require(type(shard) is int and shard in (1,2,3), "lot invalide")
+    actual = report_cases(report,listing=False)
+    wanted = planner.subset(expected, set(plan["lanes"][shard-1]["files"]))
+    require(planner.canonical(actual) == planner.canonical(wanted), "résultats du lot différents")
+
+
+def shard_proof(root, stamp, shard, bundle_sha, listing_raw):
+    expected = inventory(read(root/"inventory.json"))
+    check_lane_listing(expected, partition(expected), shard, listing_raw)
+    return {"shard":shard,"archive_sha256":bundle_sha,"source":stamp["source"],
+            "seal_sha256":sha(root/"seal.json"),
+            "partition_sha256":stamp["partition"]["plan_sha256"],
+            "listing_sha256":hashlib.sha256(listing_raw).hexdigest()}
+
+
+def run_lane(root, stamp, shard, listing_path):
+    expected=inventory(read(root/"inventory.json"))
+    p=partition(expected)
+    selectors=p["lanes"][shard-1]["selectors"]
+    require(not listing_path.exists() and not listing_path.is_symlink(),"listing déjà présent")
+    env={**os.environ,"PLAYWRIGHT_JSON_OUTPUT_FILE":str(listing_path.resolve())}
+    env.pop("PLAYWRIGHT_BLOB_OUTPUT_FILE",None)
+    subprocess.run(["npm","run","e2e","--","--list","--workers=1","--forbid-only","--reporter=json",*selectors],env=env,check=True)
+    check_lane_listing(expected,p,shard,listing_path.read_bytes())
+    subprocess.run(["npm","run","e2e","--","--workers=1","--forbid-only","--reporter=list,json,blob",*selectors],check=True)
 
 
 def seal(root, source, count=None, files=None):
@@ -110,7 +159,8 @@ def seal(root, source, count=None, files=None):
     require(len(expected) == count, f"inventaire inattendu : {len(expected)} au lieu de {count}")
     require(len({t["file"] for t in expected.values()}) == files, "nombre de fichiers spec différent")
     write(root/"seal.json", {"source":source, "inventory_sha256":sha(root/"inventory.json"),
-                             "dist":manifest(root/"dist"), "count":count, "files":files})
+                             "dist":manifest(root/"dist"), "count":count, "files":files,
+                             "partition":partition_stamp(expected)})
 
 
 def verify(root, source):
@@ -121,6 +171,7 @@ def verify(root, source):
     expected = inventory(read(root/"inventory.json"))
     require(len(expected) == stamp["count"], "inventaire incomplet")
     require(len({t["file"] for t in expected.values()}) == stamp["files"], "fichiers spec incomplets")
+    require(planner.canonical(stamp.get("partition")) == planner.canonical(partition_stamp(expected)), "partition absente ou différente")
     return stamp
 
 
@@ -139,13 +190,16 @@ def source():
 def gate(root, reports, merged, build, shards, bundle_sha):
     require_jobs(build, shards)
     stamp = verify(root,source())
+    expected=inventory(read(root/"inventory.json"))
+    p=partition(expected)
     results = []
     for i in range(1,4):
         d = reports/f"duskvarn-result-{source()['attempt']}-{i}"
         proof = read(d/"proof.json")
-        require(proof == {"shard":i, "archive_sha256":bundle_sha, "source":stamp["source"],
-                        "seal_sha256":sha(root/"seal.json")}, f"preuve shard {i} différente")
-        results.append(read(d/"results.json"))
+        require(planner.canonical(proof) == planner.canonical(shard_proof(root,stamp,i,bundle_sha,(d/"listing.json").read_bytes())), f"preuve shard {i} différente")
+        result=read(d/"results.json")
+        check_lane_results(expected,p,i,result)
+        results.append(result)
     expected=inventory(read(root/"inventory.json"))
     check_results(expected,results,read(merged))
     counts = [len(report_cases(r,listing=False)) for r in results]
@@ -178,6 +232,11 @@ def main():
     v.add_argument("--proof",type=Path)
     v.add_argument("--shard",type=int,choices=(1,2,3))
     v.add_argument("--archive-sha")
+    v.add_argument("--listing",type=Path)
+    l=cmds.add_parser("lane")
+    l.add_argument("root",type=Path)
+    l.add_argument("--shard",type=int,choices=(1,2,3),required=True)
+    l.add_argument("--listing",type=Path,required=True)
     g=cmds.add_parser("gate")
     g.add_argument("root",type=Path)
     g.add_argument("reports",type=Path)
@@ -201,9 +260,10 @@ def main():
         stamp=verify(a.root,source())
         print(f"Dist vérifié : {len(stamp['dist'])} fichiers, {stamp['count']} tests inventoriés")
         if a.proof:
-            require(a.shard and a.archive_sha,"preuve sans numéro de shard / archive")
-            write(a.proof,{"shard":a.shard,"archive_sha256":a.archive_sha,
-                           "source":stamp["source"],"seal_sha256":sha(a.root/"seal.json")})
+            require(a.shard and a.archive_sha and a.listing,"preuve sans numéro de shard / archive / listing")
+            write(a.proof,shard_proof(a.root,stamp,a.shard,a.archive_sha,a.listing.read_bytes()))
+    elif a.action=="lane":
+        run_lane(a.root,verify(a.root,source()),a.shard,a.listing)
     elif a.action=="gate":
         seal_sha=gate(a.root,a.reports,a.merged,a.build,a.shards,a.archive_sha)
         if a.github_output:
@@ -219,6 +279,6 @@ def main():
 if __name__=="__main__":
     try:
         main()
-    except (ValueError, KeyError, TypeError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as exc:
         print(f"Gate CI refusé : {exc}",file=sys.stderr)
         sys.exit(1)
