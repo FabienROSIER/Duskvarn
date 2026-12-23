@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Duskvarn — expérience E2</title>
+<style>body{font:16px system-ui;max-width:48rem;margin:2rem auto;padding:0 1rem;background:#1a2226;color:#f4efe4}section{border:1px solid #5b7874;padding:1rem;margin:1rem 0}button,input,select{font:inherit;margin:.35rem}button{padding:.5rem}output{display:block;color:#a6e2d2}label{display:block}button:disabled{opacity:.5}</style></head>
+<body><h1>Laboratoire E2 : copies v11</h1><p>Uniquement une fixture synthétique sur cet environnement isolé. Pas de migration ni activation publique.</p>
+<section><h2>Source historique</h2><button id="fixture">Créer la fixture de test</button><output id="source">Chargement</output><button id="refresh">Relire les deux copies</button>
+<label>Copie source <select id="selected"><option value="primary">Principale</option><option value="backup">Secours</option></select></label>
+<label><input id="consent" type="checkbox"> Créer une copie indépendante payée ; les deux originaux restent intacts.</label>
+<button id="derive">Installer le moulin dans une copie</button></section>
+<section><h2>Copie montée</h2><output id="mounted">Aucune copie</output><button id="charge">Déposer 3 bois</button><button id="tick">Avancer le temps natif</button><button id="export">Exporter la paire exacte</button></section>
+<section><h2>Importer ailleurs</h2><label><input id="import-consent" type="checkbox"> Importer cette paire intacte dans un emplacement libre.</label><input id="file" type="file" accept="application/json"></section>
+<output role="status" id="status">Prêt</output><script type="module" src="./ui.ts"></script></body></html>

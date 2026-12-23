@@ -5,6 +5,7 @@ import {createCalcaireAssetSlot,calcaireRetryUrl} from './calcaire-asset-slot.ts
 import {mountAiguilles,detachCalcaire,aiguillesCalcaireName} from './calcaire-visual.ts';
 import {makeClochesQuayView,makeQuaiCloches} from './quai-cloches-blender.ts';
 import {rivageBakedGeometry} from './rivage-resources-baked.ts';
+import {createMoulinScene} from './moulin-scene.ts';
 import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
 import {makeFoursScene,type FoursView} from './fours-visual.ts';
@@ -707,6 +708,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   stage.background=sky;stage.fog=fog;
   const chalkBatch=createChalkBatch(stage);
   const ferrures=makeFerrureBatch(stage);
+  // Only the isolated build mounts this asset; ordinary renderer has no added scene.
+  const moulinScene=import.meta.env.MODE==='expedition-v11-lab'?createMoulinScene(stage,canvas):null;
+  let moulinPose:Parameters<ReturnType<typeof createMoulinScene>['sync']>[1];
+  function setMoulin(pose:typeof moulinPose){moulinPose=pose;if(pose)void moulinScene?.request();}
+
   function setFerrures(placed:readonly FerrureVisualFoot[],previewFeet:readonly FerrureVisualFoot[],valid:boolean,key:string){
     ferrures.set(placed,previewFeet,valid,key);
     const count=ferrures.counts();canvas.dataset.ferrurePieds=String(count.placedCount);canvas.dataset.ferrurePreview=String(count.previewCount);
@@ -1677,11 +1683,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
           o.cutter.geometry=model?.blade.geometry??blade;
           o.cutter.material=model?.blade.material??masonry;
           const pose=sawPose(batch?.recipe.job==='sciage'&&b.batch?{start:b.batch.start,remaining:batch.remaining}:undefined,s.t,reduced);
-          o.cutter.rotation.z=pose.angle;
+          o.cutter.rotation.z=moulinScene&&moulinPose?.sawId===b.id&&!reduced?-moulinScene.angle():pose.angle;
           bladeMoving ||= !!model&&pose.moving;
           o.produce.geometry=model?.stack.geometry??stack;
           o.produce.material=model?.stack.material??masonry;
           o.produce.position.y=sawStockY(stackFloor??0,o.produce.scale.y);
+          if(moulinPose?.sawId===b.id)o.produce.visible=false;
         }
       }
       o.b=b;
@@ -2024,6 +2031,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
     entity.model.visible=false;
+    moulinScene?.hide();
     syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
     setChalk([],()=>0,"title");setFerrures([],[],false,"title");
     cleanCloches();delete canvas.dataset.foursModele;delete canvas.dataset.ferrureModele;
@@ -2070,6 +2078,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
     if(dead)return;
+    moulinScene?.hide();
     syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
     if(stateSeed!==s.seed)loadLand(s);
     if(!canotAttempted)preloadCanot();
@@ -2211,7 +2220,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     syncSky(elapsed,dark,storm,twilight);
     const clearedReeds=syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action,visibleLisiere);
     canvas.dataset.lisiereRoseaux=clearedReeds?'bas':'normaux';
-    syncSites(s);syncBuildings(s,storm);
+    syncSites(s);syncBuildings(s,storm);moulinScene?.sync(s,moulinPose,reduced);
     syncPatelle(s);animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     renderer.render(stage,lens);
@@ -2253,8 +2262,20 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function screenCargo(){
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
+  async function prepareExpeditionParts(){
+    if(!moulinScene)return false;
+    void casierAsset.request(true);preloadSawmill(true);void moulinScene.request(true);
+    const until=performance.now()+12000;
+    while(!dead&&performance.now()<until){
+      if(casierAsset.asset()&&sawmillModel&&moulinScene.status()==='blender')return true;
+      if(casierAsset.status()==='indisponible'||(!sawmillLoading&&!sawmillModel)||moulinScene.status()==='erreur')return false;
+      await new Promise<void>(resolve=>setTimeout(resolve,50));
+    }
+    return false;
+  }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,
+    prepareExpeditionParts,draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,setMoulin,
+    prepareExpeditionMoulin:(retry=false)=>moulinScene?.request(retry),expeditionMoulinStatus:()=>moulinScene?.status()??'attente',
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
@@ -2263,7 +2284,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
       if(dead)return;dead=true;
-      chalkBatch.dispose();ferrures.dispose();
+      chalkBatch.dispose();ferrures.dispose();moulinScene?.dispose();
       heroDisplay.dispose();
       fend?.dispose();
       patelle?.dispose();
