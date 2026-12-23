@@ -10,6 +10,7 @@ Dernière base Pages vérifiée : .110 (db25a0ba, run #51176798862, 614 moteur, 
 - [ ] Reprendre les tranches nouvelles à partir des [contrats de récupération](docs/RECUPERATION-LONGEVITE-22-12.md), avec sauvegarde régulière en branche distincte.
 
 ## Intégré, tests ciblés
+- [ ] .111 : six parcours rouges PR113 ; attente explicite du vrai atelier/casier chargé et HUD actualisé, puis recette GitHub exhaustive sans suppression de tests. [Diagnostic](docs/QA-ATELIERS-ATTENTE-111.md).
 - [ ] Atelier/Établis I–II, casier et caillebotis Blender : lot isolé futur .111 ; terminer la recette tactile, la revue DA et le cumul avant publication. [Contrat et preuves](docs/QA-ATELIERS-BLENDER-LAB.md).
 - [ ] Mur II et porte Blender : tranche candidate indépendante sur ba24d753, source et planche versionnées, coûts/empreintes et carnets inchangés, vrais parcours et revue DA. Intégrer au cumul suivant, puis recette GitHub et vérification Pages ; pas de claim téléphone physique. [Preuves](experiments/da-construction-integration/VERDICT.md).
 - [ ] Bête de lisière Blender : lot séparé testé et revu DA (5 parcours Chromium ciblés, 320×480/844×390, vraie panne modèle, repli et reprise volontaire). Fusion cumulative, recette GitHub et téléphone physique à effectuer. [Preuves](experiments/da-lisiere-integration/VERDICT.md).

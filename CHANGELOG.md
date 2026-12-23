@@ -9,6 +9,8 @@
 
 - Recette caméra : supprime la course entre la visibilité d’une notice et la mesure de sa boîte dans Playwright, sans changer le jeu ni retirer d’assertion. 3/3 scénarios ciblés sans retry à 320/640/844 px. [Incident et preuve](docs/QA-CAMERA-NOTICE-111.md).
 
+- PR113 : six parcours rouges par attente de la garde atelier/casier nouvelle. Synchronisation sur le vrai chargement et rafraîchissement contrôlé de l’horloge de test, aucune assertion historique ni logique de jeu changée. [Diagnostic](docs/QA-ATELIERS-ATTENTE-111.md). Nouvelle recette complète obligatoire.
+
 ## 0.1.110 · Aulnaie, construction et politique CI (publiée et vérifiée)
 
 - [Version Pages vérifiée](https://fabienrosier.github.io/Duskvarn/?v=db25a0ba), commit `db25a0ba0e7dffc4c177a5cc6cb626ad7bbde13a`, [recette intégrale #51176798862](https://github.com/FabienROSIER/Duskvarn/actions/runs/51176798862) : 614 moteur, 471 parcours et 49 garde-fous CI. 64/64 fichiers Pages conformes, manifeste SHA-256 `b1417afaced80b38013f5c0e4b7b927e35436ea8447986099164908f5bfdd7e8` ; deux parcours tactiles sur les octets publics, en émulation.

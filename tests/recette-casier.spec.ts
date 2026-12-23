@@ -112,7 +112,11 @@ test.describe('paysage',()=>{
 test('clavier : le lien est atteignable et place le focus sur le bon retrait',async({page:p})=>{
   const s=picState();
   await p.addInitScript(({key,raw})=>localStorage.setItem(key,raw),{key,raw:serialize(s)});
-  await p.goto('/');await p.locator('#continue').click();await p.keyboard.press('f');
+  await p.goto('/');await p.locator('#continue').click();
+  await expect(p.locator('#scene')).toHaveAttribute('data-bench','blender',{timeout:14000});
+  await expect(p.locator('#scene')).toHaveAttribute('data-casier','blender',{timeout:14000});
+  await expect(p.locator('#craft')).toBeEnabled();await p.keyboard.press('f');
+  await expect(p.locator('#workshop')).toBeVisible();
   await p.keyboard.press('Tab');await p.keyboard.press('Tab');await expect(tab(p,'Établi')).toBeFocused();
   await p.keyboard.press('Enter');const link=shortcut(p,'pic');
   for(let i=0;i<12&&!await link.evaluate(el=>document.activeElement===el);i++)await p.keyboard.press('Tab');
