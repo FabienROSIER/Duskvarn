@@ -42,7 +42,7 @@ async function open(c:BrowserContext,raw:string){
     }
     throw new Error('Station non atteinte : '+JSON.stringify(target));
   };
-  await tap('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
   return {p,tap,read,walk};
 }
 const amounts=(s:ReturnType<typeof fixture>)=>{

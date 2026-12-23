@@ -36,6 +36,8 @@ import type {makeCableBasket} from './bac-cable-blender.ts';
 import type {makeRivageResources} from './ressources-rivage-blender.ts';
 import type {ResourceLookKey} from './ressources-rivage-modele.ts';
 import {createHeroDisplay} from './heros-display.ts';
+import {createStrictHeroSlot,heroRetryUrl} from './hero-strict-slot.ts';
+import {releaseStaticModel} from './detruire-maillage.ts';
 import {mountAtelierPart,atelierVariant,createAtelierAssetSlot,type AtelierKind} from './ateliers-display.ts';
 import type {makeGarden} from './potager-blender.ts';
 import {gardenSoil} from './potager-modele.ts';
@@ -454,21 +456,6 @@ function beachShard() {
     .shape(sharp,0x72787a,.37,.045,-.13,.14,.08,.105,.2,.77,.13).geometry();
 }
 
-const hipHeight=.88, legSwing=.43;
-function makeSoleCompensation(geometry:T.BufferGeometry){
-  // Bake the lowest point of this exact shoe at a few angles; no allocations or skinning per frame.
-  const pos=geometry.getAttribute('position'), half=12;
-  const floors=Array.from({length:half*2+1},(_,i)=>{
-    const angle=(i-half)/half*legSwing, cos=Math.cos(angle), sin=Math.sin(angle);
-    let level=Infinity;
-    for(let j=0;j<pos.count;j++)level=Math.min(level,pos.getY(j)*cos-pos.getZ(j)*sin);
-    return level;
-  });
-  return (angle:number)=>{
-    const index=clamp(angle/legSwing,-1,1)*half+half,i=Math.floor(index);
-    return floors[half]-mix(floors[i],floors[Math.min(2*half,i+1)],index-i);
-  };
-}
 function makeWalkingPose(){
   let x=0,z=0,previous=-1,speed=0,phase=0;
   return (p:Point,elapsed:number,aboard:boolean)=>{
@@ -482,50 +469,13 @@ function makeWalkingPose(){
     return {phase,speed};
   };
 }
-function makePlayer() {
-  const model=new T.Group(), limbs=new T.Group(), upper=new T.Group(), mantle=new T.Group();
-  model.add(limbs,upper);upper.add(mantle); mantle.position.set(0,1.77,-.21);
-  const torso=new Clay();
-  torso.shape(peb,0x76513c,0,.92,0,.47,.29,.31,0,0,.04)
-    .shape(peb,0xa18356,0,1.43,0,.56,.58,.34,.11,.08,.04)
-    .shape(sharp,0x9b622f,0,1.78,-.01,.50,.23,.33,.15,-.25,.04)
-    .shape(peb,0x7d5031,0,2.045,-.02,.37,.391,.332,.18,.1,-.04)
-    .shape(peb,0xe0c699,.012,2.05,.14,.26,.282,.235,.12,.17,-.07)
-    .shape(sharp,0xd3984b,.012,2.26,.085,.31,.155,.25,.25,.18,-.045)
-    .shape(cube,0x4e3e32,-.08,2.09,.343,.066,.055,.023,0,.1,0)
-    .shape(cube,0x4e3e32,.10,2.087,.334,.063,.050,.024,0,-.17,0)
-    .shape(peb,0x634638,.56,1.13,-.04,.36,.38,.28,-.19,-.3,-.24)
-    .shape(sharp,0xb18457,.57,1.25,-.145,.32,.23,.19,-.2,0,-.33)
-    .shape(cube,0xe7d59f,.59,1.18,-.30,.096,.088,.034,-.2,.12,-.12)
-    .shape(cube,0x654730,-.10,1.36,-.337,.105,.68,.054,.21,.03,.53)
-    .shape(cube,0xd9ab63,-.11,1.45,.31,.105,.62,.066,-.13,.14,.57)
-    .shape(sharp,0xd88845,-.35,1.70,.037,.24,.14,.20,.16,.28,.20);
-  upper.add(sculpt(torso));
-  const a=v3(-.44, .020, -.11), b=v3(.43,.025,-.10), c=v3(.19,-.74,-.28), d=v3(-.72,-.99,-.48);
-  const fold=v3(-.15,-.62,-.38), top=v3(-.06,.035,-.23);
-  mantle.add(sculpt(new Clay().tri(a,d,fold,0xbe7938).tri(a,fold,top,0xe4a64a).tri(top,fold,c,0xd58d40)
-    .tri(top,c,b,0xf1ba60).tri(fold,d,c,0xc58237).tri(a,top,fold,0xd69a53).tri(b,c,top,0xe4a64a)
-    .tri(fold,d,a,0xae6b36).tri(d,fold,c,0xac6c37)
-    .tri(d,v3(-.696,-.92,-.55),c,0xfbe0a4)));
-  const boots:T.Group[] = [], arms:T.Group[]=[], soles:Array<(angle:number)=>number>=[];
-  for(const sign of [-1,1]){
-    const leg=new T.Group();leg.position.set(.235*sign,hipHeight,0); limbs.add(leg);boots.push(leg);
-    const shoe=sculpt(new Clay().beam(v3(0, .04, 0),v3(.01*sign,-.56,.014),.139,0x4d5650)
-      .shape(peb,0x47473a,0,-.71,.075,.195,.194,.277,0,sign*.08,0)
-      .shape(peb,0x6e5e45,0,-.78,.11,.192,.093,.24,0,sign*.08,0)
-      .shape(cube,0xcaa16b,0,-.622,.19,.195,.069,.086,.16,sign*.08,0));
-    soles.push(makeSoleCompensation(shoe.geometry));leg.add(shoe);
-    const arm=new T.Group();arm.position.set(.45*sign,1.68,0);upper.add(arm);arms.push(arm);
-    arm.rotation.z=sign*.14;
-    arm.add(sculpt(new Clay().beam(v3(0,.01,0),v3(sign*.10,-.43,.017),.16,0xba8d54)
-      .beam(v3(sign*.10,-.41,.016),v3(sign*.108,-.63,.042),.128,0x77614a)
-      .shape(peb,0xd2b083,sign*.108,-.673,.044,.126,.148,.115,0,sign*.44,0)));
-  }
+function makePlayer(){
+  const model=new T.Group();
+  // Hache provisoire historique, traitée séparément de la silhouette du Naufragé.
   const tool=new Clay().beam(v3(0,-.38,.05),v3(0,.27,.12),.043,0x6b4c37)
     .shape(peb,0xb0bec0,.060,.265,.143,.205,.135,.087,.15,0,-.3)
     .shape(post,0xc1ac8d,0,.17,.109,.126,.062,.133,.05,.1,0);
-  const axe=sculpt(tool);axe.position.set(.08,-.676,.073);axe.rotation.z=-.66; arms[1].add(axe);
-  return {model,limbs,upper,mantle,boots,arms,soles,axe};
+  return {model,axe:sculpt(tool)};
 }
 function makeIntruder() {
   const group=new T.Group(), body=new T.Group(), halves:T.Group[]=[], ankles:T.Group[]=[];
@@ -1537,9 +1487,15 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }catch(error){console.warn('Décor procédural conservé',error);}
     finally{loadingRivage=false;}
   }
-  const heroDisplay=createHeroDisplay(entity.model,[entity.limbs,entity.upper]);
   let hero:Awaited<ReturnType<typeof makeBlenderHero>>|undefined;
-  canvas.dataset.hero='secours';
+  const loadedHeroes=new WeakMap<T.Object3D,Awaited<ReturnType<typeof makeBlenderHero>>>();
+  canvas.dataset.hero='attente';
+  const heroDisplay=createStrictHeroSlot(entity.model,async attempt=>{
+    const {makeBlenderHero}=await import('./heros-blender.ts');
+    const asset=heroRetryUrl(new URL('./assets/naufrage.glb',import.meta.url).href,attempt);
+    const model=await makeBlenderHero(asset,(x,z)=>worldHeight(liveSeed,x,z),entity.axe);
+    loadedHeroes.set(model.scene,model);return model.scene;
+  },model=>{loadedHeroes.get(model)?.disposeTools();releaseStaticModel(model);},12000,status=>{canvas.dataset.hero=status;canvas.dispatchEvent(new Event('hero-model-status'));});
   function retryModels(){
     void loadDecor();
     if(canvas.dataset.lisiere==='indisponible')preloadLisiere(true);
@@ -1567,13 +1523,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(reserveAttempted)preloadReserve(true);
     if(stationLoadAttempted)preloadCableStations(true);
     if(basketAttempted)preloadCableBasket(true);
-    void heroDisplay.load(async()=>{
-      const {makeBlenderHero}=await import('./heros-blender.ts');
-      const asset=new URL('./assets/naufrage.glb',import.meta.url).href;
-      hero=await makeBlenderHero(asset,(x,z)=>worldHeight(liveSeed,x,z),entity.axe);
-      if(dead){disposeTree(hero.scene);throw new Error('Rendu fermé');}
-      return hero.scene;
-    });
+    void heroDisplay.request(true);
   }
   retryModels();
   const focus=v3(0,0,0), face=v3(0,0,0), cast=new T.Raycaster(), cursor=new T.Vector2();
@@ -2108,12 +2058,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function animateActors(s:State, player:Point&{a:number}, y:number, dt:number,cloches?:NonNullable<ReturnType<typeof presentationCloches>>){
     const hit=s.hit??0, sailing=cloches?.atSea??atSea(s);
-    const {phase,speed:travelSpeed}=walking(player,elapsed,sailing);
+    const {speed:travelSpeed}=walking(player,elapsed,sailing);
     const speed=travelSpeed*turnStride(heading,player.a);
-    const motion=reduced?0:sat(speed*.22), beat=Math.sin(TAU*phase);
-    const modern=heroDisplay.tick(hit<=0&&(sailing||travelSpeed<.25));
-    const pelvisRise=modern?0:beat*beat*motion*.024;
-    entity.model.position.set(player.x,y+.032+pelvisRise,player.z);
+    entity.model.visible=true;
+    const modern=heroDisplay.model();
+    hero=modern?loadedHeroes.get(modern):undefined;
+    entity.model.position.set(player.x,y+.032,player.z);
     const goal=action?.target;
     const turnTo=goal?Math.atan2(goal.x-player.x,goal.z-player.z)-heading:0;
     const facing=heading+Math.atan2(Math.sin(turnTo),Math.cos(turnTo))*(action?.face??0);
@@ -2121,38 +2071,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     // The seat stays on the same boat transform even when the hull is moving.
     const carryWeight=s.carrelet?.state.block.place==='held'&&!sailing;
     if(!cloches)syncCarrelet(s,{x:player.x,z:player.z,a:facing},dt);
-    const axeMode=modern&&hero?hero.axeMode:s.axe?'secours':'none';
+    const axeMode=hero?hero.axeMode:'none';
     if(canvas.dataset.axe!==axeMode)canvas.dataset.axe=axeMode;
-    if(modern&&canvas.dataset.hero!=='blender')canvas.dataset.hero='blender';
-    if(!modern){
-      entity.upper.rotation.z=beat*.065*motion+(action?.roll??0);
-      entity.upper.rotation.y=-Math.sin(TAU*(phase-.29))*.17*motion+(action?.twist??0);
-      entity.upper.rotation.x=clamp(speed*.033,0,.23)*Number(!reduced)+(action?.lean??0);
-      entity.mantle.rotation.x=.066+(reduced?0:Math.sin(elapsed*2.35)*.045)+motion*.18;
-      entity.mantle.rotation.z=reduced?0:Math.cos(elapsed*1.66)*.044+beat*.035*motion;
-      entity.axe.visible=!!s.axe&&!sailing&&!carryWeight&&(!action||action.showAxe);
-      const gx=Math.cos(heading),gz=Math.sin(heading);
-      for(let i=0;i<2;i++){
-        const k=i?1:-1, t=(phase+i*.5)%1, swing=t>.58, edge=swing?(t-.58)/.42:t/.58;
-        const turn=mix(swing?legSwing:-legSwing,swing?-legSwing:legSwing,fade(0,1,edge))*motion;
-        const lift=swing?Math.sin(edge*PI)**2*.14*motion:0;
-        const toeZ=-.78*Math.sin(turn)+.11*Math.cos(turn), toeX=.235*k;
-        const surface=motion>0?clamp((cloches?cloches.height(player.x+toeX*gx+toeZ*gz,player.z-toeX*gz+toeZ*gx):worldHeight(s.seed,player.x+toeX*gx+toeZ*gz,player.z-toeX*gz+toeZ*gx))-y,-.11,.11):0;
-        entity.boots[i].position.y=hipHeight+entity.soles[i](turn)+lift-pelvisRise+surface;
-        entity.boots[i].rotation.x=turn;
-        entity.arms[i].rotation.x=carryWeight?-1.28:-turn*(i===1&&s.axe ? .52 : .90)+((i===1?action?.right:action?.left)??0);
-        entity.arms[i].rotation.z=k*(.015+motion*.025)+(i===1?action?.spread??0:0);
-      }
-    }
     playerShadow.visible=!sailing;
     if(sailing){
       entity.model.position.y=skiff.group.position.y+.10;
       entity.model.rotation.y=player.a;
-      if(!modern){
-        entity.upper.rotation.x=.24+skiff.stroke*.32;
-        entity.boots.forEach(b=>b.rotation.x=-.58);
-        entity.arms.forEach((a,i)=>{a.rotation.x=-.42-skiff.stroke*.31;a.rotation.z=(i===0?-1:1)*.52;});
-      }
     }else if(cloches)playerShadow.position.set(player.x,y+.035,player.z);
     else alignToGround(s,player.x,player.z,playerShadow);
     if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+(cloches?'cloches':s.region),
@@ -2193,6 +2117,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     alignToGround(s,e.x,e.z,enemyShadow);
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
+    entity.model.visible=false;
     syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
     setChalk([],()=>0,"title");setFerrures([],[],false,"title");
     cleanCloches();delete canvas.dataset.foursModele;delete canvas.dataset.ferrureModele;
@@ -2430,7 +2355,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     dispose(){
       if(dead)return;dead=true;
       chalkBatch.dispose();ferrures.dispose();
-      hero?.disposeTools();
+      heroDisplay.dispose();
       fend?.dispose();
       patelle?.dispose();
       lisiere?.dispose();

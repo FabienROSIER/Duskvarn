@@ -9,7 +9,7 @@ test('le cap passe du bois à la pierre sans désactiver la récolte de bois',as
   await page.goto('/');
   await page.locator('#seed').fill('317');
   const now=Date.now();await page.clock.install({time:new Date(now)});await page.clock.pauseAt(new Date(now+2500));
-  await page.locator('#start').tap({force:true});await page.clock.runFor(450);
+  await expect(page.locator('#start')).toBeEnabled();await page.locator('#start').tap({force:true});await page.clock.runFor(450);
   const cdp=await page.context().newCDPSession(page);
   const event=(type:string,touchPoints:{x:number,y:number}[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
   const advance=(ms:number)=>page.clock.runFor(ms);

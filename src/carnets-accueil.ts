@@ -53,7 +53,7 @@ export function download(raw:string,name:string){
 export type CarnetImport={id:string}|{error:string};
 export function setupCarnets(
   resume:(id:string,s:State)=>void,removed:(id:string)=>void,
-  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false
+  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,resumeReady:()=>boolean=()=>true
 ){
   const dialog=document.querySelector<HTMLDialogElement>('#carnets')!;
   const list=document.getElementById('carnet-list')!;
@@ -130,12 +130,13 @@ export function setupCarnets(
       }
       const actions=document.createElement('div');
       row.append(actions);
-      if(state)actions.append(button('Reprendre',()=>{
+      if(state){const resumeButton=button('Reprendre',()=>{
+        if(!resumeReady()){message.textContent='Attends le modèle du Naufragé ou retourne à l’accueil pour réessayer.';return;}
         const latest=readCarnet(id,withCloches).state;
         if(!latest){render('Ce carnet a changé.');return;}
         dialog.close();
         resume(id,latest);
-      }));
+      });resumeButton.dataset.heroResume='true';resumeButton.disabled=!resumeReady();actions.append(resumeButton);}
       actions.append(button('Exporter',()=>download(selectedRaw??backup??raw!,'duskvarn-carnet-'+id)));
       const erase=button('Supprimer',()=>{
         importAttempt++;

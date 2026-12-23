@@ -27,18 +27,38 @@ test('le héros Blender apparaît en jeu et le vrai manche conserve une marche f
   }finally{await c.close();}
 });
 
-test('la partie démarre même si la ressource Blender est indisponible',async({browser})=>{
+test('sans modèle du Naufragé, aucune partie ne démarre et le retry authentique rétablit le départ',async({browser})=>{
   const c=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
   try{
     const p=await c.newPage(),error:string[]=[];p.on('pageerror',e=>error.push(e.message));
-    let refused=false;
-    await p.route('**/*.glb',route=>{refused=true;return route.abort();});
-    await p.goto('/');await p.locator('#start').tap();
-    await expect.poll(()=>refused,{timeout:10000}).toBe(true);
-    await expect(p.locator('canvas[data-hero="secours"]')).toBeVisible();
-    await expect(p.locator('#objective')).toContainText('hache');
-    expect(error).toEqual([]);
+    const asset=/\/assets\/naufrage-[^?]+\.glb(?:\?.*)?$/;let count=0;
+    await p.route(asset,r=>{count++;return r.abort();});
+    await p.goto('/');
+    await expect(p.locator('#scene')).toHaveAttribute('data-hero','indisponible');
+    await expect(p.locator('#start')).toBeDisabled();
+    await expect(p.locator('#hero-entry-status')).toContainText('indisponible');
+    expect(await p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key)).toEqual([null,null]);
+    await p.unroute(asset);const response=p.waitForResponse(r=>asset.test(r.url())&&new URL(r.url()).searchParams.get('retry')==='2');
+    await p.locator('#hero-entry-retry').tap();await response;
+    await expect(p.locator('#scene')).toHaveAttribute('data-hero','blender');
+    await p.locator('#start').tap();
+    expect(count).toBe(1);await expect(p.locator('#objective')).toContainText('hache');expect(error).toEqual([]);
   }finally{await c.close();}
+});
+
+test('ancien carnet préservé pendant transport du Naufragé suspendu, retour tardif ignoré',async({page})=>{
+  const source=newWorld(42),raw=serialize(source);source.t+=1;const backup=serialize(source);
+  await page.addInitScript(({key,raw,backup})=>{localStorage.setItem(key,raw);localStorage.setItem(key+'-backup',backup);},{key,raw,backup});
+  const asset=/\/assets\/naufrage-[^?]+\.glb(?:\?.*)?$/;let parked:import('@playwright/test').Route|undefined;
+  await page.clock.install();await page.route(asset,r=>{if(new URL(r.request().url()).searchParams.has('retry'))return r.continue();parked=r;});
+  await page.goto('/');await expect.poll(()=>!!parked).toBe(true);
+  await expect(page.locator('#continue')).toBeDisabled();await page.clock.fastForward(12500);
+  await expect(page.locator('#scene')).toHaveAttribute('data-hero','indisponible');
+  expect(await page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key)).toEqual([raw,backup]);
+  await page.locator('#hero-entry-retry').click();await expect(page.locator('#scene')).toHaveAttribute('data-hero','blender');
+  await parked!.continue();await expect(page.locator('#scene')).toHaveAttribute('data-hero','blender');
+  expect(await page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key)).toEqual([raw,backup]);
+  await page.locator('#continue').click();await expect(page.locator('#objective')).toBeVisible();
 });
 
 test('de nuit en mouvement réduit, le héros reste visible et peut reprendre avec sa hache',async({browser},info)=>{

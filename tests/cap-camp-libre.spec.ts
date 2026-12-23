@@ -38,7 +38,7 @@ for(const mode of ['sans-lire','lu','sans-hache'] as const){
         await touch('touchStart',[a]);await touch('touchMove',[{x:a.x,y:a.y+29*direction}]);
         await holdNativeTouch(()=>p.clock.runFor(ms));await touch('touchEnd',[]);await p.clock.runFor(90);
       };
-      await tap('#continue');await p.clock.runFor(250);
+      await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await p.clock.runFor(250);
       await camp();await shot('01-camp.png');
       await move(1,740);
       await expect(hud).toHaveText(lire?'Première aube · rivage libre':'Ruines · stèle brisée');
@@ -56,7 +56,7 @@ for(const mode of ['sans-lire','lu','sans-hache'] as const){
       const saved=restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
       expect(saved.visits.ruins).toBe(lire);
       expect(saved.shoalVisited).toBe(false);expect(saved.axe).toBe(mode!=='sans-hache');expect(warmth(saved)).toEqual({covered:true,fire:true});
-      await p.reload();await tap('#continue');await p.clock.runFor(240);
+      await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await p.clock.runFor(240);
       await camp();await shot('03-carnet-repris.png');
       expect(errors).toEqual([]);
     }finally{await c.close();}

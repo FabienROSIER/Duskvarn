@@ -147,7 +147,7 @@ test('l’Agir local engage les Cloches sans changer pose ni l’ancien carnet a
  await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
  await page.goto('/');
  const tap=async(sel:string)=>{const a=(await page.locator(sel).boundingBox())!;expect(a).not.toBeNull();await page.touchscreen.tap(a.x+a.width/2,a.y+a.height/2);};
- await tap('#continue');
+ await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');
  await expect(page.locator('#gather')).toHaveAccessibleName('Prendre la passe');
  await expect(page.locator('#gather')).toHaveClass(/primary/);
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);

@@ -49,7 +49,7 @@ async function play(c:BrowserContext,source?:string){
     window.dispatchEvent(new Event('pagehide'));
     return localStorage.getItem(k)!;
   },key))!;
-  await tap('#continue');
+  await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
   return {p,tap,walk,read,snapshot:()=>p.evaluate(k=>localStorage.getItem(k)!,key)};
 }
 const note=(p:Page)=>p.locator('#voyage-cargo');

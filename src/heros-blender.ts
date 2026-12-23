@@ -18,7 +18,7 @@ type Height=(x:number,z:number)=>number;
 export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Object3D){
   const scene=(await new GLTFLoader().loadAsync(url)).scene;
   const rig=inspectHeroRig(scene);
-  if(!rig.ok)throw Error(rig.reason);
+  if(!rig.ok){releaseStaticModel(scene);throw Error(rig.reason);}
   const {bones,markers}=rig;
   const axis=(bone:Bone,v:Vector3)=>v.clone().applyQuaternion(bone.getWorldQuaternion(new Quaternion()).invert());
   const head=scene.getObjectByName('Head');
@@ -59,6 +59,8 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
   const gait=createHeroGait(adjusted,ground,{stance:.30});
   const axe=new Object3D();
   const fallback=axeTemplate.clone();
+  // Un chargement tardif peut être détruit alors qu’un autre héros est actif.
+  fallback.traverse(node=>{if(node instanceof Mesh){node.geometry=node.geometry.clone();node.material=Array.isArray(node.material)?node.material.map(m=>m.clone()):node.material.clone();}});
   fallback.position.set(0,0,0);
   fallback.rotation.set(0,0,0);
   axe.add(fallback);
@@ -80,7 +82,7 @@ export async function makeBlenderHero(url:string,ground:Height,axeTemplate:Objec
     if(!(mesh instanceof Mesh))return;
     if(disposed){release(mesh);return;}
     blade=mesh;
-    axe.remove(fallback);
+    axe.remove(fallback);releaseStaticModel(fallback);
     axe.add(model);
   }
   const cape=new Object3D();
