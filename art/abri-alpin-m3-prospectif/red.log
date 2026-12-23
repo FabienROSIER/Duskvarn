@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/ef9dd331e0cf/duskvarn-abri-alpin-reauteur-lab/art/abri-alpin-m3-prospectif/verifier.py", line 34, in <module>
+    if not n.endswith('PostUnit'):assert p!=op,'RED: réelle sculpture absente '+n
+                                         ^^^^^
+AssertionError: RED: réelle sculpture absente MassifRoofCloth

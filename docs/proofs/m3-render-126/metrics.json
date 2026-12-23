@@ -1,0 +1,34 @@
+{
+  "base": "01177d85bb87e557eac4e2b7b6fdd918afa317c4",
+  "baseTree": "9b9c1ba0c402cea7c071f672efbda6f2d207fbd5",
+  "basePaths": 1946,
+  "addedPaths": 58,
+  "baseModified": 0,
+  "nativePassed": 801,
+  "ciPassed": 49,
+  "inventoryCount": 546,
+  "inventoryFiles": 180,
+  "inventorySha": "2716413e9ef7f5394bd28c01d62bf3cd45f888659098f2546a439081ee4a3f60",
+  "inventoryEqualsBase": true,
+  "normalFileCount": 76,
+  "normalByteEqual": 76,
+  "normalSha": "bd40a97c3414288db722f69848c38ee9097b612b2022c2d30c35a627f6f6b6f9",
+  "harnessFileCount": 12,
+  "harnessSha": "182a4a76a5fd032a6985b05338dea67d8fa0bc4545e602339f02a5ca822d64f7",
+  "browserStats": {
+    "startTime": "2026-12-23T16:21:38.526Z",
+    "duration": 6196.0560000000005,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "appActivated": false,
+  "publicActivated": false,
+  "cpuBitmapShimOnly": true,
+  "screenshots": {
+    "317-camp.png": "2e3281daf2117c91a2fb931ccb96dd81f74a7b6eada071ad09a486a1027c953c",
+    "42-camp.png": "c8492a1eec9089d6b1046f35c749c942eaa873180a3fb0726be92cf7b1f6df08",
+    "roof-retry.png": "c8492a1eec9089d6b1046f35c749c942eaa873180a3fb0726be92cf7b1f6df08"
+  }
+}

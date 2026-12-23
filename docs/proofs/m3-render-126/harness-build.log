@@ -1,0 +1,25 @@
+The `runner` config loader is deprecated and will be removed in Vite 9. Use `bundle` or `native` instead.
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 56 modules transformed.
+rendering chunks...
+computing gzip size...
+.tmp/dist-harness/experiments/massif-native-render/index.html    0.56 kB │ gzip:   0.42 kB
+.tmp/dist-harness/assets/balise-cotiere-Ba44pYTf.glb            24.35 kB
+.tmp/dist-harness/assets/cape-doublee-DWe42ttf.glb              26.36 kB
+.tmp/dist-harness/assets/hache-B5iC1FYh.glb                     39.01 kB
+.tmp/dist-harness/assets/pic-carrier-DgjaowZF.glb               46.22 kB
+.tmp/dist-harness/assets/foyer-z1Ntk6j3.glb                     76.63 kB
+.tmp/dist-harness/assets/AbriAlpinM3-DGFT54uI.glb              147.34 kB
+.tmp/dist-harness/assets/canot-CoP77Cvi.glb                    154.72 kB
+.tmp/dist-harness/assets/CombeAlpine-BypLJoas.glb              166.62 kB
+.tmp/dist-harness/assets/refuge-alpin-Bnr--Qzg.glb             204.01 kB
+.tmp/dist-harness/assets/naufrage-DysGHGov.glb                 336.79 kB
+.tmp/dist-harness/assets/index-BW2uUiuc.js                     746.04 kB │ gzip: 199.62 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 413ms
