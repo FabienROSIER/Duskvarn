@@ -1,3 +1,5 @@
+import {mountAiguilles} from './calcaire-visual.ts';
+import type {CalcairePart} from './calcaire-blender.ts';
 import {clochesInset} from './cloches.ts';
 import * as T from 'three';
 import { shoalWorldHeight as shoalHeight, shoalLandmarks, shoalInland, type ShoalLandmarks, type ShoalPoint } from './shoal.ts';
@@ -246,22 +248,13 @@ function batch(name: string, geo: T.BufferGeometry, stamps: Stamp[], leaves = fa
 }
 
 /** Builds scenery at the local origin. Caller supplies sea and lights and owns GPU resource disposal. */
-export function makeShoalVisual(seed: number, detail: Detail, models?:{basalt:T.BufferGeometry,bent:T.BufferGeometry}): T.Group {
+export function makeShoalVisual(seed: number, detail: Detail, models?:{basalt:T.BufferGeometry,bent:T.BufferGeometry},calcaire?:CalcairePart): T.Group {
   seed >>>= 0;
   const group = new T.Group(), l = shoalLandmarks(seed);
   group.name = `${l.name} / ${detail}`;
   group.add(relief(seed, l, detail));
   if (detail === 'visite') {
-    const side=(seed>>>0)%2===0?1:-1;
-    const stone=new T.MeshStandardMaterial({color:0xf2e5bc,roughness:.92,flatShading:true});
-    const pillars=new T.InstancedMesh(new T.CylinderGeometry(.24,.62,1,6),stone,3);
-    const shape=new T.Object3D();
-    for(const [i,[x,z,h]] of [[19,-5.7,2.4],[32,-7.2,3.8],[36,-7.2,2.85]].entries()){
-      shape.position.set(x,shoalHeight(seed,x,z*side)+h/2-.2,z*side);
-      shape.scale.set(1,h,1);shape.rotation.z=(i-1)*.11;shape.updateMatrix();pillars.setMatrixAt(i,shape.matrix);
-    }
-    pillars.name='Aiguilles blanches · bord extérieur de la corniche';
-    pillars.raycast=()=>{};group.add(pillars);
+    if(calcaire)mountAiguilles(group,calcaire,seed);
 
     group.add(batch('Basalte ébréché', models?.basalt??basaltSliver(), stoneStamps(seed, l)),
       batch('Herbes couchées vers le sud', models?.bent??bentTuft(), tuftStamps(seed, l), true));

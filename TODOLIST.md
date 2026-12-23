@@ -1,5 +1,7 @@
 # Duskvarn | Liste d’exécution avant publication
 
+> **Laboratoire DA .111 candidate non publié** : Halle, quai Cloches, calcaire cumulés, 639 tests moteur verts, 489 parcours recensés et recette ciblée cumulative encore requise. [Preuves et limites](docs/QA-CUMUL-DA-111-23DEC.md).
+
 Dernière base Pages vérifiée : .110 (db25a0ba, run #51176798862, 614 moteur, 471 parcours, 49 garde-fous, 64/64 fichiers exacts et 2/2 smoke publics). Les preuves historiques .106 (`7e1c24de`, 576 moteur/442 Chromium/58 fichiers Pages) et .105 (`c65e1060`) restent ci-dessous. Les tâches ci-dessous distinguent développement, vérification et mise en ligne. À chaque lot : ajouter le changement prouvé au changelog, mettre à jour cet état, noter la preuve et sa limite. Ne pas cocher un lot isolé avant son intégration et ses tests.
 
 ## Publication et reprise cloud

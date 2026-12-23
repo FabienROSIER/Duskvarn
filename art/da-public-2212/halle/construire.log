@@ -1,0 +1,20 @@
+HallePortique 320
+HalleFragments 560
+CiteToitNoye 148
+CiteJardinInlay 772
+Info: Saved "HalleCite.blend"
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+22:08:59 | INFO: Starting glTF 2.0 export
+22:08:59 | INFO: Extracting primitive: HallePortique
+22:08:59 | INFO: Primitives created: 1
+22:08:59 | INFO: Extracting primitive: HalleFragments
+22:08:59 | INFO: Primitives created: 1
+22:08:59 | INFO: Extracting primitive: CiteToitNoye
+22:08:59 | INFO: Primitives created: 1
+22:08:59 | INFO: Extracting primitive: CiteJardinInlay
+22:08:59 | INFO: Primitives created: 1
+22:08:59 | INFO: Finished glTF 2.0 export in 0.015944719314575195 s
+
+Blender 4.3.2
+
+Blender quit

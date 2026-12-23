@@ -1,5 +1,7 @@
 # Historique
 
+> **Laboratoire DA .111 candidate non publié** : Halle, quai Cloches, calcaire cumulés, 639 tests moteur verts, 489 parcours recensés et recette ciblée cumulative encore requise. [Preuves et limites](docs/QA-CUMUL-DA-111-23DEC.md).
+
 ## 0.1.111 · Gestes Goulet et ateliers Blender (candidat non publié)
 
 - Établi I et casier : vrai mesh Blender sans proxy Clay ; Établi II distinct selon le palier global, caillebotis et aperçus issus des mêmes maillages. Aucun changement de recette, stock, empreinte, accès ou carnet. Modèle absent : garde ciblée et réessai ; I Blender provisoire explicitement annoncé pour un II existant. [Contrat et preuves](docs/QA-ATELIERS-BLENDER-LAB.md).
