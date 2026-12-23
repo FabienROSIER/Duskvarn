@@ -22,3 +22,21 @@ test('ressources et décor : géométries Rivage Blender synchrones au premier r
   actual.dispose();
  }
 });
+
+test('GLB résiduel runtime : les onze ressources synchrones ne sont plus transférées deux fois et les autres maillages restent identiques',async()=>{
+ const loader=readFileSync(new URL('../src/rivage-blender.ts',import.meta.url),'utf8');
+ assert.ok(loader.includes('rivage-restant.glb'),'le GLB réseau duplique encore les pièces synchrones');
+ const compact=readFileSync(new URL('../src/assets/rivage-restant.glb',import.meta.url));
+ assert.ok(compact.length<raw.length-190000);
+ const res=await new GLTFLoader().parseAsync(Uint8Array.from(compact).buffer,'');
+ for(const a of scene.children){
+  if(keys.includes(a.name as typeof keys[number])){assert.equal(res.scene.getObjectByName(a.name),undefined);continue;}
+  const b=res.scene.getObjectByName(a.name);assert.ok(a instanceof Mesh&&b instanceof Mesh,a.name);
+  assert.deepEqual(b.position.toArray(),a.position.toArray());assert.deepEqual(b.quaternion.toArray(),a.quaternion.toArray());assert.deepEqual(b.scale.toArray(),a.scale.toArray());
+  for(const name of ['position','normal','color']){
+   const x=a.geometry.getAttribute(name),y=b.geometry.getAttribute(name);assert.equal(x.itemSize,y.itemSize);assert.equal(x.normalized,y.normalized);assert.deepEqual(x.array,y.array,a.name+'/'+name);
+  }
+  assert.deepEqual(a.geometry.index!.array,b.geometry.index!.array,a.name+'/index');
+ }
+ assert.equal(res.scene.children.length,scene.children.length-keys.length);
+});

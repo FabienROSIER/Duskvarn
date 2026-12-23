@@ -13,7 +13,7 @@ export function validRivageWall(g:BufferGeometry){
 
 /** Vérifier tout le lot avant de remplacer les géométries partagées du jeu. */
 export async function loadRivage(targets:Record<string,BufferGeometry>,closed:()=>boolean){
-  const url=new URL('./assets/rivage.glb',import.meta.url);
+  const url=new URL('./assets/rivage-restant.glb',import.meta.url);
   const {scene}=await new GLTFLoader().loadAsync(url.href);
   if(closed())return;
   const pairs=Object.entries(targets).map(([name,target])=>{
