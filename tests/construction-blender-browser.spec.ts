@@ -95,6 +95,13 @@ test.describe('Transport construction',()=>{
   await page.clock.runFor(150);await expect(canvas).toHaveAttribute('data-mur-i-i-temporaire','1');
   // Si Mur I a chargé après la première frame, le garde a explicitement mis en pause.
   if(await page.locator('#pause-panel').isHidden())await page.locator('#pause').tap();
+  await expect(page.locator('#pause-panel')).toBeVisible();
+  const beforeFrame=await read(page);
+  // Pause arrête la simulation, pas le rafraîchissement des vrais modèles.
+  // Donner deux frames au statut après le toucher sur cette horloge pilotée.
+  await page.clock.runFor(34);
+  await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+  expect(serialize(await read(page))).toBe(serialize(beforeFrame));
   await expect(page.locator('#resume')).toBeEnabled();await expect(page.locator('#models-status')).toContainText('Mur II affiché provisoirement en Mur I');
   await page.unroute(asset);await page.locator('#retry-models').tap();await expect(canvas).toHaveAttribute('data-construction-bois','blender',{timeout:20000});await page.clock.runFor(130);
   await expect(canvas).toHaveAttribute('data-mur-i-i','1');await expect(canvas).toHaveAttribute('data-mur-i-i-temporaire','0');
