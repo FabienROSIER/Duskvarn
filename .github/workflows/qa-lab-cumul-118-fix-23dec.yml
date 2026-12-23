@@ -1,0 +1,288 @@
+name: QA laboratoire .118 — 35 RED et voisins cumul corrigé
+on:
+  push:
+    branches: [dot/qa-lab-cumul-118-fix-23dec]
+    paths:
+      - '.github/workflows/qa-lab-cumul-118-fix-23dec.yml'
+permissions: {}
+concurrency:
+  group: qa-lab-cumul-118-fix-23dec
+  cancel-in-progress: false
+jobs:
+  recette:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dot/qa-lab-cumul-118-fix-23dec'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - lot: a-recolte-mur-garde
+            count: 22
+            inventory: df86bdc41445b80e14a24e0d74c1f53a4b493d67bfb8e664bc89a458c5064325
+            specs: >-
+              tests/recolte-clavier.spec.ts tests/soins-contexte.spec.ts tests/recette-casier.spec.ts
+              tests/premiere-nuit-libre.spec.ts tests/carte-atelier-rivage.spec.ts
+              tests/cap-lot-mur.spec.ts tests/veille-rivage.spec.ts
+          - lot: b-construction-camp-soins
+            count: 24
+            inventory: 98408ef529209780b88e22dc0d3298b3cd7f755be43285a9b308383a4985dafd
+            specs: >-
+              tests/construction-blender-browser.spec.ts tests/mur-renfort.spec.ts
+              tests/four-hint.spec.ts tests/fours-atlas-piste.spec.ts tests/toile-cap-froid.spec.ts
+              tests/production-lot-a-portee.spec.ts tests/retour-camp-libre.spec.ts
+          - lot: c-nuit-poisson-mur
+            count: 27
+            inventory: 379e5016103651a669162425b003ed686a135a485654b9c7a7a3dc71969a9cd4
+            specs: >-
+              tests/horloge-premiere-nuit.spec.ts tests/mur-browser.spec.ts
+              tests/premier-poisson.spec.ts tests/camp-par-rive.spec.ts
+              tests/refuge-casier-conjoint.spec.ts tests/titre-bac-cale.spec.ts
+              tests/action-ready-android.spec.ts
+    name: QA .118 FIX / ${{ matrix.lot }}
+    env:
+      LOT: ${{ matrix.lot }}
+      SOURCE_SHA: 'fbff70b22e74b698f9e75fd7ebc559ea42eabe0b'
+      SOURCE_TREE: '33655918e7fd500ae098e10275ff20998293c497'
+      EXPECTED_NATIVE: 700
+      EXPECTED_FULL_COUNT: 534
+      EXPECTED_FULL_INVENTORY: 087060c1085ff063f95fb861c1f27740200d7f2db74c4737ce2a5474abd84b3b
+      EXPECTED_COUNT: ${{ matrix.count }}
+      EXPECTED_INVENTORY: ${{ matrix.inventory }}
+      SPECS: ${{ matrix.specs }}
+      EXPECTED_FULL_SPECS: 176
+      EXPECTED_UNION_COUNT: 73
+      EXPECTED_UNION_INVENTORY: 2b9536a034b9919de648b0c58169376ec224e92c4009ba51cbd7318f3119c730
+      EXPECTED_RED_COUNT: 35
+      RED_IDS: '["[\"035c4a8f32737d81c7f2-becb7c84de37c8aec286\", \"\"]","[\"1942aab1ce4072f448d9-c1b09a5b3648141afeb7\", \"\"]","[\"1942aab1ce4072f448d9-df3f572e732c6feb12e7\", \"\"]","[\"1a0a0f6a948ee7183848-5d10d723ea3a5de87674\", \"\"]","[\"1a0a0f6a948ee7183848-8ad3c595f0b4137aa6fe\", \"\"]","[\"1a0a0f6a948ee7183848-988619b1df126e1da4e1\", \"\"]","[\"1a0a0f6a948ee7183848-b25c8a4abc095877bbae\", \"\"]","[\"304c07829383274a4f28-32901dd7f9050c83b9e5\", \"\"]","[\"304c07829383274a4f28-e065e500d941b2affcbd\", \"\"]","[\"43738f0c0c9742615ce3-003a2d010e6b56186a39\", \"\"]","[\"4cbf925829788df6fd0b-613f4e35db0707d77ac9\", \"\"]","[\"4cbf925829788df6fd0b-94327e85105b75a16efb\", \"\"]","[\"5c084191d8f1ef7815e3-6e17cf2df5f8a77fd46c\", \"\"]","[\"5c084191d8f1ef7815e3-a2c659456ca31b5d9d2c\", \"\"]","[\"65bf8e5eda1610d9cbdb-21cb9e1dcfc610680d41\", \"\"]","[\"7e354b162103cda0886a-30bc85d93a1e25034f84\", \"\"]","[\"90b962d33013e2fe0ba5-22a57171874697e92157\", \"\"]","[\"98fb780a2c2c50c9fe73-1be407eb4232543e7573\", \"\"]","[\"a04b54b73cefad4170fa-542e5332a070ace427c7\", \"\"]","[\"a04b54b73cefad4170fa-a0b3f2acce3c03134c5b\", \"\"]","[\"a04b54b73cefad4170fa-cca1ff73c884b068856c\", \"\"]","[\"a04b54b73cefad4170fa-ecbf14ff5b34d4f7c625\", \"\"]","[\"b0bb27ecd2ddd666b5d4-9df2606fb926bfd6a0e5\", \"\"]","[\"b0bb27ecd2ddd666b5d4-eab6d4822d6b7fd58179\", \"\"]","[\"b4b78b6f899b5433cfcd-1b09f2185db56a4d91ba\", \"\"]","[\"b4b78b6f899b5433cfcd-3d2cabe054b8e6234c81\", \"\"]","[\"bdbcb2b4c3a5d7164aea-4656e455f155638bae2a\", \"\"]","[\"c01d0505a79dc852c170-3155b18e4f74e4de8456\", \"\"]","[\"c1b70288544dca116654-3700132a54f3d508995e\", \"\"]","[\"c1b70288544dca116654-b5a8fccec2aba538585d\", \"\"]","[\"c1b70288544dca116654-cc402bb86ccc3437d0b9\", \"\"]","[\"c8dd311c13a4a33697a1-05b963a37c72a8a1bc60\", \"\"]","[\"c8dd311c13a4a33697a1-0f52c5ca7c5ae3dc684e\", \"\"]","[\"d7dc1627f60f96be0c1a-a4244f93681f99038e0b\", \"\"]","[\"dff35b9035b394c51fe0-5f8357947d9051a3a0d8\", \"\"]"]'
+      EXPECTED_DIST_FILES: 74
+      EXPECTED_DIST_MANIFEST: 1fa76bfb17390c11486bb136099db3ae22d12442f8ac313fd750d0e027b194c3
+      PARTITION: '{"a-recolte-mur-garde":{"count":22,"files":["recolte-clavier.spec.ts","soins-contexte.spec.ts","recette-casier.spec.ts","premiere-nuit-libre.spec.ts","carte-atelier-rivage.spec.ts","cap-lot-mur.spec.ts","veille-rivage.spec.ts"],"inventory":"df86bdc41445b80e14a24e0d74c1f53a4b493d67bfb8e664bc89a458c5064325","red_count":12},"b-construction-camp-soins":{"count":24,"files":["construction-blender-browser.spec.ts","mur-renfort.spec.ts","four-hint.spec.ts","fours-atlas-piste.spec.ts","toile-cap-froid.spec.ts","production-lot-a-portee.spec.ts","retour-camp-libre.spec.ts"],"inventory":"98408ef529209780b88e22dc0d3298b3cd7f755be43285a9b308383a4985dafd","red_count":12},"c-nuit-poisson-mur":{"count":27,"files":["horloge-premiere-nuit.spec.ts","mur-browser.spec.ts","premier-poisson.spec.ts","camp-par-rive.spec.ts","refuge-casier-conjoint.spec.ts","titre-bac-cale.spec.ts","action-ready-android.spec.ts"],"inventory":"379e5016103651a669162425b003ed686a135a485654b9c7a7a3dc71969a9cd4","red_count":11}}'
+      CI: 'true'
+    steps:
+      - name: Vérifier dépôt public et récupérer uniquement la source scellée
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = FabienROSIER/Duskvarn
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/dot/qa-lab-cumul-118-fix-23dec
+          python3 - "$GITHUB_EVENT_PATH" <<'PY'
+          import json,sys
+          def require(condition,reason):
+              if not condition: raise SystemExit("LAB PUBLIC EVENT REFUSED: "+reason)
+          def unique(pairs):
+              result={}
+              for key,value in pairs:
+                  require(key not in result,"duplicate JSON key")
+                  result[key]=value
+              return result
+          with open(sys.argv[1],encoding="utf-8") as source:
+              event=json.load(source,object_pairs_hook=unique)
+          require(isinstance(event,dict),"invalid event object")
+          require(event.get("ref")=="refs/heads/dot/qa-lab-cumul-118-fix-23dec" and event.get("deleted") is False,"not the exact non-deletion push")
+          repo=event.get("repository")
+          require(isinstance(repo,dict),"repository missing")
+          require(repo.get("full_name")=="FabienROSIER/Duskvarn","repository name mismatch")
+          require(type(repo.get("id")) is int and repo["id"]==1501975422,"repository id mismatch")
+          require(repo.get("private") is False,"public status not explicit")
+          if "visibility" in repo:
+              require(repo["visibility"]=="public","visibility not public")
+          else:
+              owner=repo.get("owner")
+              require(isinstance(owner,dict) and owner.get("type")=="User" and type(owner.get("id")) is int and owner["id"]==194291768,"visibility absent and personal owner not explicit")
+          print("LAB PUBLIC EVENT verified: FabienROSIER/Duskvarn 1501975422")
+          PY
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ && "$SOURCE_TREE" =~ ^[0-9a-f]{40}$ ]]
+          git init source
+          cd source
+          GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c http.extraheader= fetch --no-tags --depth=1 https://github.com/FabienROSIER/Duskvarn.git "$SOURCE_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+          echo "LAB SOURCE $LOT $SOURCE_SHA $SOURCE_TREE"
+          sha256sum package-lock.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          token: ''
+      - name: Moteur, garde-fous et build du seul commit désigné
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          npm ci --no-audit --no-fund
+          python3 -B -m unittest discover -s scripts/ci 2>&1 | tee "$RUNNER_TEMP/guards.log"
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          s=(Path(os.environ["RUNNER_TEMP"])/"guards.log").read_text()
+          assert len(re.findall(r"^Ran 49 tests in ",s,re.M))==1 and re.search(r"^OK$",s,re.M)
+          PY
+          npm test | tee "$RUNNER_TEMP/native.log"
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          s=(Path(os.environ["RUNNER_TEMP"])/"native.log").read_text()
+          def read(k):
+              a=re.findall(r"^ℹ "+k+r" (\d+)$",s,re.M)
+              assert len(a)==1,(k,a)
+              return int(a[0])
+          assert read("tests")==read("pass")==int(os.environ["EXPECTED_NATIVE"])>0
+          assert all(read(k)==0 for k in ("fail","cancelled","skipped","todo"))
+          print("LAB NATIVE",read("pass"),"strictly passed")
+          PY
+          npm run build
+          python3 - <<'PY'
+          import hashlib,json,os,sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts/ci")
+          from pilot import manifest
+          m=manifest(Path("dist"))
+          raw=json.dumps(m,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()
+          assert len(m)==int(os.environ["EXPECTED_DIST_FILES"])
+          assert hashlib.sha256(raw).hexdigest()==os.environ["EXPECTED_DIST_MANIFEST"]
+          Path("qa-manifest.json").write_bytes(raw)
+          print("LAB DIST",len(m),hashlib.sha256(raw).hexdigest())
+          for path,sha in m.items(): print(sha,path)
+          PY
+      - name: Inventaire exact des cas ciblés (aucun skip accepté)
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r -a specs <<< "$SPECS"
+          for f in "${specs[@]}"; do test -f "$f"; done
+          PLAYWRIGHT_JSON_OUTPUT_FILE=qa-full.json npx playwright test --list --forbid-only --workers=1 --retries=0 --reporter=json
+          PLAYWRIGHT_JSON_OUTPUT_FILE=qa-list.json npx playwright test "${specs[@]}" --list --forbid-only --workers=1 --retries=0 --reporter=json
+          python3 - <<'PY'
+          import hashlib,json,os,sys
+          sys.path.insert(0,"scripts/ci")
+          from pilot import inventory
+          full=inventory(json.load(open("qa-full.json")))
+          full_raw=json.dumps(full,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()
+          assert len(full)==int(os.environ["EXPECTED_FULL_COUNT"])
+          assert hashlib.sha256(full_raw).hexdigest()==os.environ["EXPECTED_FULL_INVENTORY"]
+          print("LAB FULL INVENTORY",len(full),hashlib.sha256(full_raw).hexdigest())
+          m=inventory(json.load(open("qa-list.json")))
+          assert len({v["file"] for v in full.values()})==int(os.environ["EXPECTED_FULL_SPECS"])
+          plan=json.loads(os.environ["PARTITION"])
+          assert set(plan)=={"a-recolte-mur-garde","b-construction-camp-soins","c-nuit-poisson-mur"}
+          digest=lambda d:hashlib.sha256(json.dumps(d,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+          union={};files=set();own=None
+          for label,p in plan.items():
+              names=p["files"]
+              assert len(names)==len(set(names))==7 and not files.intersection(names)
+              files.update(names)
+              part={k:v for k,v in full.items() if v["file"] in names}
+              assert {v["file"] for v in part.values()}==set(names)
+              assert len(part)==p["count"] and digest(part)==p["inventory"]
+              assert not set(union).intersection(part)
+              union.update(part)
+              if label==os.environ["LOT"]:
+                  assert set(os.environ["SPECS"].split())=={"tests/"+n for n in names}
+                  own=part
+          assert len(files)==21 and len(union)==int(os.environ["EXPECTED_UNION_COUNT"])
+          assert digest(union)==os.environ["EXPECTED_UNION_INVENTORY"]
+          repairs=json.loads(os.environ["RED_IDS"])
+          assert len(repairs)==len(set(repairs))==int(os.environ["EXPECTED_RED_COUNT"])
+          assert set(repairs)<=set(union)
+          assert sum(p["red_count"] for p in plan.values())==len(repairs)
+          for p in plan.values():
+              ids={k for k,v in union.items() if v["file"] in p["files"]}
+              assert len(ids.intersection(repairs))==p["red_count"]
+          assert own is not None and m==own
+          print("LAB PARTITION 3 disjoint",len(files),"files",len(union),"cases",digest(union))
+          raw=json.dumps(m,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()
+          assert len(m)==int(os.environ["EXPECTED_COUNT"])
+          assert hashlib.sha256(raw).hexdigest()==os.environ["EXPECTED_INVENTORY"]
+          print("LAB INVENTORY",len(m),hashlib.sha256(raw).hexdigest())
+          for key,value in m.items(): print(key, " / ".join(value["title"]))
+          PY
+      - name: Chromium standard — aucun retry et preuve exhaustive de la cible
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx playwright install --with-deps chromium
+          read -r -a specs <<< "$SPECS"
+          set +e
+          PLAYWRIGHT_JSON_OUTPUT_FILE=qa-result.json npx playwright test "${specs[@]}" --forbid-only --workers=1 --retries=0 --reporter=list,json
+          result=$?
+          set -e
+          # Toujours tenter le contrôle du rapport, même si Playwright a échoué.
+          python3 - <<'PY'
+          import hashlib,json,os,sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts/ci")
+          from pilot import inventory,report_cases,manifest
+          expected=inventory(json.load(open("qa-list.json")))
+          raw=json.dumps(expected,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()
+          assert hashlib.sha256(raw).hexdigest()==os.environ["EXPECTED_INVENTORY"]
+          assert len(expected)==int(os.environ["EXPECTED_COUNT"])
+          report=json.load(open("qa-result.json"))
+          print("LAB STATS",json.dumps(report.get("stats")))
+          actual=report_cases(report,listing=False)
+          assert actual==expected
+          post=manifest(Path("dist"))
+          assert post==json.loads(Path("qa-manifest.json").read_bytes())
+          assert len(post)==int(os.environ["EXPECTED_DIST_FILES"])
+          assert hashlib.sha256(json.dumps(post,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()==os.environ["EXPECTED_DIST_MANIFEST"]
+          print("LAB GATE",os.environ["LOT"],os.environ["SOURCE_SHA"],len(actual),"/",len(expected),"0 fail/skip/flaky/retry")
+          PY
+          test "$result" = 0
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+          git diff --exit-code
+          git diff --cached --exit-code
+          test -z "$(git status --porcelain --untracked-files=no)"
+
+  union:
+    name: QA .118 FIX — gate union exacte
+    needs: recette
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      MATRIX_RESULT: ${{ needs.recette.result }}
+    steps:
+      - name: Refuser tout résultat incomplet ou événement non public
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = FabienROSIER/Duskvarn
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/dot/qa-lab-cumul-118-fix-23dec
+          python3 - "$GITHUB_EVENT_PATH" <<'PY'
+          import json,sys
+          def require(condition,reason):
+              if not condition: raise SystemExit("LAB PUBLIC EVENT REFUSED: "+reason)
+          def unique(pairs):
+              result={}
+              for key,value in pairs:
+                  require(key not in result,"duplicate JSON key")
+                  result[key]=value
+              return result
+          with open(sys.argv[1],encoding="utf-8") as source:
+              event=json.load(source,object_pairs_hook=unique)
+          require(isinstance(event,dict),"invalid event object")
+          require(event.get("ref")=="refs/heads/dot/qa-lab-cumul-118-fix-23dec" and event.get("deleted") is False,"not the exact non-deletion push")
+          repo=event.get("repository")
+          require(isinstance(repo,dict),"repository missing")
+          require(repo.get("full_name")=="FabienROSIER/Duskvarn","repository name mismatch")
+          require(type(repo.get("id")) is int and repo["id"]==1501975422,"repository id mismatch")
+          require(repo.get("private") is False,"public status not explicit")
+          if "visibility" in repo:
+              require(repo["visibility"]=="public","visibility not public")
+          else:
+              owner=repo.get("owner")
+              require(isinstance(owner,dict) and owner.get("type")=="User" and type(owner.get("id")) is int and owner["id"]==194291768,"visibility absent and personal owner not explicit")
+          print("LAB PUBLIC EVENT verified: FabienROSIER/Duskvarn 1501975422")
+          PY
+          test "$MATRIX_RESULT" = success
+          echo "LAB UNION fbff70b22e74b698f9e75fd7ebc559ea42eabe0b 33655918e7fd500ae098e10275ff20998293c497 73/73 2b9536a034b9919de648b0c58169376ec224e92c4009ba51cbd7318f3119c730 — trois lots disjoints, tous verts; pas la suite exhaustive"
