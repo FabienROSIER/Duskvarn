@@ -1,0 +1,19 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:80) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/cape-doublee.spec.ts:6:61 › Cape doublée : chargée (14.0s)
+  ✓  2 tests/cape-doublee.spec.ts:6:61 › Cape doublée : refusée (11.4s)
+  ✓  3 tests/cape-doublee.spec.ts:6:61 › Cape doublée : tardive (17.5s)
+  ✓  4 tests/cape-doublee.spec.ts:98:1 › cape de nuit : assise et premiers coups d’aviron en vrai canot (13.3s)
+  ✓  5 tests/heros-browser.spec.ts:5:1 › le héros Blender apparaît en jeu et le vrai manche conserve une marche fluide (8.0s)
+  ✓  6 tests/heros-browser.spec.ts:106:1 › une partie reprise au large charge directement le héros Blender sans attendre le quai (3.9s)
+
+  6 passed (1.2m)
