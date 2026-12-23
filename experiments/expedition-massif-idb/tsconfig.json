@@ -1,0 +1,1 @@
+{"extends": "../../tsconfig.json", "compilerOptions": {"resolveJsonModule": true}, "include": ["probe.ts", "massif-idb.spec.ts", "../../src/**/*.ts"]}
