@@ -1,5 +1,13 @@
 # Historique
 
+## 0.1.116 · Foyer, abri et voile authentiques (laboratoire non publié)
+
+- Foyer : vrai Blender dédié ou vrai Rivage provisoire, pas de construction ni bénéfice thermique sans maillage disponible à proximité, réessai borné préserve carnets et coûts. Le feu/particules restent des effets.
+- Abri et voile de choix historique : vraie armature et toile dédiées ou Rivage provisoires, garde couverture directe et indirecte du foyer ; choix gratuit et autres branches préservés (aucune dépense ou protection fictive), réessai.
+- Source évaluée 25/25 en QA GitHub indépendante ; cumul .115 et gardes/UI historiques conservés. [Contrat](docs/QA-CUMUL-FOYER-TOIT-116-LAB.md). Pas de qualification cumulative navigateur ou publication.
+
+- Stage 2 : carrelet/contrepoids sans secours procédural, disponibilité des deux GLB distincte et bloc porté préservé en attente ; gardes canot/héros/thermie intactes. Source seule 4/4 ciblés, [contrat cumul](docs/QA-CUMUL-CARRELET-116-LAB.md), recette cumul nécessaire.
+
 ## 0.1.115 · Canot authentique et ressources / amers synchrones Blender (laboratoire non publié)
 
 - Canot : aucun corps ou aviron de secours procédural ; vrai modèle obligatoire avant embarquement et mouvement en mer, reprise saine automatique lorsque le transport réussit, sinon pause sûre, carnet préservé et réessai volontaire. Section locale décors et quai des Cloches conservée.

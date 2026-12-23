@@ -38,7 +38,7 @@ test('la chute tactile laisse un point consultable, puis la vraie prise le retir
         throw new Error('Dalle non atteinte '+JSON.stringify({goal,position:(await state()).player}));
       };
       const shot=async(name:string)=>p.screenshot({path:info.outputPath(name)});
-      await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');return {p,run,tap,state,walk,shot};
+      await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(66);await expect(p.locator('#scene')).toHaveAttribute('data-contrepoids-modele','blender');return {p,run,tap,state,walk,shot};
     };
     let x=await boot();await x.run(630);
     const death=await x.state(),block=worldCarreletStatus(death)!;

@@ -70,6 +70,11 @@ test('cumul Rivage/Canot : résiduel 18 maillages exacts, Mur I valide et aucun 
  const wall=res.getObjectByName('wall');assert.ok(wall instanceof Mesh);
  const {validRivageWall}=await import('../src/rivage-blender.ts');
  assert.equal(validRivageWall(wall.geometry),true);
+ const {validRivageHearth,validRivageRoof}=await import('../src/rivage-blender.ts');
+ const hearth=res.getObjectByName('hearth');assert.ok(hearth instanceof Mesh);
+ assert.equal(validRivageHearth(hearth.geometry),true);
+ for(const name of ['frame','canvas'] as const){const piece=res.getObjectByName(name);assert.ok(piece instanceof Mesh);assert.equal(validRivageRoof(piece.geometry,name),true);}
+
  const render=readFileSync(new URL('../src/render.ts',import.meta.url),'utf8');
  assert.match(render,/const \{reef,lantern:lanternGeometry,fork,diamond,\.\.\.networkParts\}=parts/);
  const targets=render.match(/const models=\{([\s\S]*?)\};/)?.[1]??'';

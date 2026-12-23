@@ -1,5 +1,11 @@
 # Duskvarn | Cadrage de lancement (18 déc. 2026)
 
+## Tranche .116 : abri et chaleur lisibles (laboratoire)
+
+Foyer, abri construit et voile récupérée au premier choix ne doivent pas apparaître sous une fausse forme. Le véritable Rivage historique est une alternative visuelle provisoire explicitement annoncée et validée ; si celui-ci et le GLB dédié manquent, garde locale avant dépense, chaleur ou couverture directe et indirecte. La vraie option gratuite du quai reste disponible dès maillage valide. Le choix, la chaleur et le modèle de sauvegarde restent natifs ; aucun effet de flammes/particules n'est un modèle d'objet final. [Contrat](QA-CUMUL-FOYER-TOIT-116-LAB.md).
+
+Le carrelet et son bloc portable nécessitent les vrais GLB nécessaires à chaque geste ; le halo reste un repère de position, jamais une substitution de volume. Le carnet d'ancien porteur est gelé jusqu'au vrai bloc sans changer son contenu. [Contrat](QA-CUMUL-CARRELET-116-LAB.md).
+
 ## Tranche .115 : canot et lecture de la côte (laboratoire)
 
 Le canot strict n'affiche aucun faux bateau ; navigation et mouillage natifs sont conservés, avec garde avant départ ou mouvement si le rendu authentique manque. Une reprise dont le transport est sain ne demande pas une pause manuelle ; un échec impose une reprise explicite après réessai et préserve le carnet. Les ressources et amers historiques réemploient leurs exacts maillages Rivage dès le premier rendu, sans primitives en remplacement. Le relief et les effets lumineux natifs restent distincts des objets. [Contrat](QA-CUMUL-CANOT-RIVAGE-115-LAB.md).
