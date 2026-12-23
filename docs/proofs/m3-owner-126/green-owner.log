@@ -1,0 +1,20 @@
+✔ actual scene request/status required for handoff; wrong seed/load refusal and ticket disposal never activate (393.130263ms)
+✔ Dent owner queues exact snapshots, leave blocks further frames/actions and CAS conflict stops clock (333.931465ms)
+✔ explicit prior Dent resume with refused model still allows real quay embark, no new derive and no default reader (112.32045ms)
+✔ post-commit real scene disposal yields created without owner; failed save/leave retains pair and freezes frame (169.747119ms)
+Massif owner native return {"seed":42,"ticks":11981,"total":464.74999999958663,"checkpoints":4,"revision":5,"moulin":{"status":"source-vide","source":0,"rack":0,"completed":4,"issued":12,"debited":12,"dose":0,"energy":180,"duration":45,"enabled":true,"wind":{"rotorY":3.185421595026037,"terrainClear":1,"clearFraction":1,"screen":false,"wind":0.78,"power":1}},"sha":"7ba1d1b6bdc633d71dcf019ddc358ad2e3d17ca91f690166233e7ea707e806ee"}
+✔ one real Massif owner from exact Dent gate to paid camp, Dent and Goulet 42 (3722.665391ms)
+Massif owner native return {"seed":317,"ticks":12779,"total":647.2166666660884,"checkpoints":4,"revision":5,"moulin":null,"sha":"a92c71f41b5f5a3ce651bdf8f09c20d56f3e223dd0dc167d247272f9c86c38b2"}
+Massif owner explicit second departure {"seed":317,"t":1641.386666665674,"revision":6,"roof":{"x":140,"z":-220,"a":0},"fire":{"x":140,"z":-220}}
+✔ one real Massif owner from exact Dent gate to paid camp, Dent and Goulet 317 (1233.148516ms)
+✔ Massif transfer refused on no consent, missing/wrong model, stale ticket and real transaction rollback; no source write (600.017624ms)
+✔ Dent unsaved progress is not consented; competitor source CAS while held cannot create a Massif target (235.082721ms)
+✔ Massif owner stale concurrent writer freezes native frame and forbids stale resume (392.932512ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6538.914969

@@ -1,0 +1,28 @@
+{
+  "base": "7d369c963d19c0335072b8300dda6692ffc5c1af",
+  "baseTree": "9e608af3a66960546b10c80116fc9d5ea34655b9",
+  "basePaths": 1931,
+  "modified": [
+    "src/expedition-massif.ts",
+    "src/expedition-dent-owner.ts"
+  ],
+  "added": [
+    "src/expedition-massif-owner.ts",
+    "src/expedition-native-owner-core.ts",
+    "tests/expedition-massif-owner.test.ts"
+  ],
+  "nativePassed": 797,
+  "ciPassed": 49,
+  "inventoryCount": 546,
+  "inventoryFiles": 180,
+  "inventorySha": "2716413e9ef7f5394bd28c01d62bf3cd45f888659098f2546a439081ee4a3f60",
+  "inventoryEqualsBase": true,
+  "normalFileCount": 76,
+  "normalByteEqual": 76,
+  "normalSha": "bd40a97c3414288db722f69848c38ee9097b612b2022c2d30c35a627f6f6b6f9",
+  "dentLabFileCount": 82,
+  "dentLabSha": "91460bb3722869b79582d858eafece07b9ddf306eb96c0598bd2097c7f6bc2c0",
+  "browserExecuted": false,
+  "publicActivated": false,
+  "gateStatusDoubleOnlyInTests": true
+}

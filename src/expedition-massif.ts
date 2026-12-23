@@ -29,6 +29,11 @@ function projected(s:ExpeditionSession){
  return decodeNavigation(f.chart,f.ports,{...n,lastDock:'home'});
 }
 export const nativeMassifPassage=(s:ExpeditionSession)=>!s.massif?.trip&&projected(s)!==null;
+/** Actual selected berth, used only by the future asset gate before the native docking transaction. */
+export function nativeMassifDockTarget(s:ExpeditionSession):'dent'|'massif'|null{
+ const e=s.massif?.trip;if(!e||e.nav.mode!=='sailing'||!projected(s))return null;
+ const f=route(s),docked=tryDock(f.chart,f.ports,e.nav);return docked.ok?(docked.dock.island==='home'?'dent':'massif'):null;
+}
 const ok=(why:string)=>({ok:true,why}),no=(why:string)=>({ok:false,why});
 export function interactNativeMassif(s:ExpeditionSession){
  const m=s.massif,e=m?.trip,w=s.cloches.world,f=route(s);

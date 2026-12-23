@@ -1,0 +1,95 @@
+The `runner` config loader is deprecated and will be removed in Vite 9. Use `bundle` or `native` instead.
+vite v8.4.4 building client environment for expedition-dent-lab...
+transforming...
+✓ 180 modules transformed.
+rendering chunks...
+computing gzip size...
+.tmp/dist-dent/assets/poisson-veillemer-Clht832F.glb                      4.81 kB
+.tmp/dist-dent/assets/optique-amers-7YJ_f0ZQ.glb                          5.79 kB
+.tmp/dist-dent/assets/cable-goulet-8M-A0lK8.glb                          13.60 kB
+.tmp/dist-dent/assets/calcaire-detache-wKRj3OYl.glb                      21.98 kB
+.tmp/dist-dent/assets/cape-doublee-DWe42ttf.glb                          26.36 kB
+.tmp/dist-dent/assets/source-sans-3-latin-wght-normal-Bo_j9asI.woff2     28.87 kB
+.tmp/dist-dent/assets/reserve-basalte-90eq7Cik.glb                       29.07 kB
+.tmp/dist-dent/assets/bitter-latin-wght-normal-C8X_T8j_.woff2            34.07 kB
+.tmp/dist-dent/index.html                                                38.95 kB │ gzip:  11.06 kB
+.tmp/dist-dent/assets/hache-B5iC1FYh.glb                                 39.01 kB
+.tmp/dist-dent/assets/contrepoids-goulet-Bm_Pu81j.glb                    39.36 kB
+.tmp/dist-dent/assets/pic-carrier-DgjaowZF.glb                           46.22 kB
+.tmp/dist-dent/assets/ponton-goulet-DVh-lvd4.glb                         48.92 kB
+.tmp/dist-dent/assets/vestiges-rivage-B9JiONAQ.glb                       54.86 kB
+.tmp/dist-dent/assets/casier-pOxTHgT_.glb                                55.75 kB
+.tmp/dist-dent/assets/patelle-de-veille-CIEwKnS-.glb                     59.54 kB
+.tmp/dist-dent/assets/foyer-z1Ntk6j3.glb                                 76.63 kB
+.tmp/dist-dent/assets/voile-refuge-DYBh_EWb.glb                          80.08 kB
+.tmp/dist-dent/assets/bac-cable-gWYppL_a.glb                             83.83 kB
+.tmp/dist-dent/assets/gestes-goulet-TwN_f_n0.glb                         85.09 kB
+.tmp/dist-dent/assets/quai-rivage-q70JOHs7.glb                           87.74 kB
+.tmp/dist-dent/assets/bete-lisiere-YUtlfAFi.glb                          88.95 kB
+.tmp/dist-dent/assets/carrelet-goulet-BLlphLiX.glb                      109.10 kB
+.tmp/dist-dent/assets/QuaiCloches-DJ3QOGwz.glb                          109.52 kB
+.tmp/dist-dent/assets/ressources-rivage-C7M_1Nlg.glb                    112.06 kB
+.tmp/dist-dent/assets/stations-cable-CthwbI5J.glb                       123.37 kB
+.tmp/dist-dent/assets/abri-DfIib4D_.glb                                 130.24 kB
+.tmp/dist-dent/assets/refuge-roche-888JSqsd.glb                         135.61 kB
+.tmp/dist-dent/assets/canot-CoP77Cvi.glb                                154.72 kB
+.tmp/dist-dent/assets/cite-ouvrage-CgH8p9FV.glb                         158.20 kB
+.tmp/dist-dent/assets/halle-cite-DoV5ifp5.glb                           160.43 kB
+.tmp/dist-dent/assets/dent-blanche-TSDdGsgB.glb                         161.83 kB
+.tmp/dist-dent/assets/etabli-CMIOtelk.glb                               168.08 kB
+.tmp/dist-dent/assets/scierie-B0daiChT.glb                              177.52 kB
+.tmp/dist-dent/assets/moulin-relais-BzBuwKKn.glb                        201.71 kB
+.tmp/dist-dent/assets/ouvrages-aulnaie-BmSvYL9H.glb                     205.16 kB
+.tmp/dist-dent/assets/potager-BttWmAPz.glb                              205.64 kB
+.tmp/dist-dent/assets/mur-Dy_AhTeN.glb                                  213.55 kB
+.tmp/dist-dent/assets/fend-sel-N7ma9Q0O.glb                             216.81 kB
+.tmp/dist-dent/assets/fours-cloches-B6UeYLed.glb                        220.09 kB
+.tmp/dist-dent/assets/Ateliers-mmz5Dbwe.glb                             224.02 kB
+.tmp/dist-dent/assets/construction-bois-Czhi84vS.glb                    279.21 kB
+.tmp/dist-dent/assets/naufrage-DysGHGov.glb                             336.79 kB
+.tmp/dist-dent/assets/treuil-rivage-DVCtnIoC.glb                        345.82 kB
+.tmp/dist-dent/assets/shore-D6i2e05Z.webp                               500.09 kB
+.tmp/dist-dent/assets/engraving-DfPd9I-m.webp                           555.13 kB
+.tmp/dist-dent/assets/rivage-restant-D-FM0xXb.glb                       892.58 kB
+.tmp/dist-dent/assets/dent-app-runtime-cgVFSd0k.css                       0.85 kB │ gzip:   0.39 kB
+.tmp/dist-dent/assets/index-Ibd-w5HI.css                                 67.70 kB │ gzip:  16.57 kB
+.tmp/dist-dent/assets/quai-rivage-blender-7byCtumg.js                     0.25 kB │ gzip:   0.21 kB
+.tmp/dist-dent/assets/refuge-blender-CRyploDe.js                          0.26 kB │ gzip:   0.21 kB
+.tmp/dist-dent/assets/potager-blender-BgpWu7Cg.js                         0.26 kB │ gzip:   0.22 kB
+.tmp/dist-dent/assets/tether-goulet-blender-BQJHoZ1H.js                   0.26 kB │ gzip:   0.22 kB
+.tmp/dist-dent/assets/vestiges-blender-BAr0hiF5.js                        0.26 kB │ gzip:   0.22 kB
+.tmp/dist-dent/assets/stations-blender-ByLk154q.js                        0.27 kB │ gzip:   0.22 kB
+.tmp/dist-dent/assets/scierie-blender-CYeN2Wen.js                         0.35 kB │ gzip:   0.26 kB
+.tmp/dist-dent/assets/reserve-basalte-blender-49iitP1a.js                 0.35 kB │ gzip:   0.27 kB
+.tmp/dist-dent/assets/casier-blender-CNjVIIgk.js                          0.67 kB │ gzip:   0.48 kB
+.tmp/dist-dent/assets/moulin-blender-Xg8FbBGS.js                          1.02 kB │ gzip:   0.64 kB
+.tmp/dist-dent/assets/etabli-blender-DYdLaK5x.js                          1.09 kB │ gzip:   0.67 kB
+.tmp/dist-dent/assets/mur-blender-DAOHIzH-.js                             1.12 kB │ gzip:   0.65 kB
+.tmp/dist-dent/assets/foyer-blender-HyPDFLT7.js                           1.21 kB │ gzip:   0.73 kB
+.tmp/dist-dent/assets/canot-blender-BFHrji11.js                           1.29 kB │ gzip:   0.78 kB
+.tmp/dist-dent/assets/ateliers-blender-DwvNJAJW.js                        1.41 kB │ gzip:   0.77 kB
+.tmp/dist-dent/assets/treuil-rivage-blender-DNEY9dMq.js                   1.41 kB │ gzip:   0.82 kB
+.tmp/dist-dent/assets/ressources-rivage-blender-BR3XTJ8q.js               1.43 kB │ gzip:   0.89 kB
+.tmp/dist-dent/assets/toit-blender-B4OeADK5.js                            1.52 kB │ gzip:   0.88 kB
+.tmp/dist-dent/assets/cite-blender-eGgdXKtW.js                            1.54 kB │ gzip:   0.86 kB
+.tmp/dist-dent/assets/halle-blender-CyG2IZxd.js                           1.56 kB │ gzip:   0.89 kB
+.tmp/dist-dent/assets/calcaire-blender-6NeW6bqG.js                        1.60 kB │ gzip:   0.84 kB
+.tmp/dist-dent/assets/bac-cable-blender-DzdKVOVV.js                       1.64 kB │ gzip:   0.95 kB
+.tmp/dist-dent/assets/goulet-gestes-blender-BtO68CdM.js                   1.68 kB │ gzip:   0.94 kB
+.tmp/dist-dent/assets/aulnaie-blender-Czn9G7Hp.js                         1.71 kB │ gzip:   0.93 kB
+.tmp/dist-dent/assets/fours-blender-DUQrAppU.js                           2.00 kB │ gzip:   1.12 kB
+.tmp/dist-dent/assets/ponton-blender-D0OxuvCv.js                          2.50 kB │ gzip:   1.38 kB
+.tmp/dist-dent/assets/rivage-blender-BMy9X2yn.js                          3.10 kB │ gzip:   1.05 kB
+.tmp/dist-dent/assets/hero-gait-NRQpeCBQ.js                               4.36 kB │ gzip:   2.14 kB
+.tmp/dist-dent/assets/dent-render-host-2d_AQWHZ.js                        5.43 kB │ gzip:   2.64 kB
+.tmp/dist-dent/assets/fend-sel-blender-BxCr4p5u.js                        8.80 kB │ gzip:   3.70 kB
+.tmp/dist-dent/assets/heros-blender-BA9inb8z.js                           9.64 kB │ gzip:   4.12 kB
+.tmp/dist-dent/assets/dent-app-runtime-660jDJpt.js                       12.10 kB │ gzip:   4.66 kB
+.tmp/dist-dent/assets/index-CorCEAmE.js                               1,937.59 kB │ gzip: 545.55 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 614ms

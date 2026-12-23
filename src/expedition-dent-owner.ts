@@ -1,7 +1,7 @@
 /** LAB-only native owner composition. Unused by main, normal renderer and E1. */
 import {handoffDent} from './expedition-dent-handoff.ts';
 import {makeDentLabRepository,readDentLabCopies,type ExpeditionRecord} from './expedition-dent-store.ts';
-import {saveExpedition} from './expedition-save.ts';
+import {makeNativeLabOwnerCore} from './expedition-native-owner-core.ts';
 import {type ExpeditionSession} from './expedition-session.ts';
 import {guardedDentFrame,guardedDentAction,dentGouletPontonBlocked} from './dent-render-guard.ts';
 import type {makeDentScene} from './dent-render-lab.ts';
@@ -14,24 +14,10 @@ type Options=Omit<Parameters<typeof handoffDent>[2],'ensureModels'>;
 const equal=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 const modelReady=(scene:Scene,seed:number)=>{const status=scene.status();return status.seed===seed&&status.model==='blender';};
 function owner(session:ExpeditionSession,row:ExpeditionRecord,repo:Repo,scene:Scene){
- let acknowledged=structuredClone(row),blocked=false,closing=false,closed=false;
- let tail=Promise.resolve(true),departing:Promise<boolean>|undefined;
- const active=()=>!blocked&&!closing&&!closed;
- function enqueue(){
-  if(blocked||closed)return Promise.resolve(false);
-  let raw:string;try{raw=saveExpedition(session);}catch{blocked=true;return Promise.resolve(false);}
-  const job=tail.then(async ok=>{
-   if(!ok||blocked||closed)return false;
-   try{
-    const next=await repo.save(structuredClone(acknowledged),raw),verified=await readDentLabCopies(next);
-    if(verified.kind!=='stable'||verified.sealed.id!==acknowledged.id||verified.sealed.origin!==acknowledged.origin||verified.sealed.primary!==raw)throw Error('Acquittement incohérent.');
-    acknowledged=verified.sealed;return true;
-   }catch{blocked=true;return false;}
-  });
-  tail=job;return job;
- }
+ const core=makeNativeLabOwnerCore(session,row,repo,readDentLabCopies);
+ const {active}=core;
  return {
-  session,conflict:()=>blocked,acknowledged:()=>structuredClone(acknowledged),
+  ...core,
   /** Sole frame path: guarded native step, never an additional clock. */
   frame(dt:number,helm:Helm,dir:P={x:0,z:0},sprint=false){if(active())guardedDentFrame(session,scene.status(),dt,helm,dir,sprint);},
   action(pontonReady=false){
@@ -39,13 +25,7 @@ function owner(session:ExpeditionSession,row:ExpeditionRecord,repo:Repo,scene:Sc
    if(dentGouletPontonBlocked(session,pontonReady))return {ok:false,why:'Ponton du Goulet indisponible · attends le vrai modèle.'};
    return guardedDentAction(session,scene.status());
   },
-  save:()=>active()?enqueue():Promise.resolve(false),
-  /** Freeze before capturing the last snapshot; an unacknowledged leave never closes successfully. */
-  leave(){
-   if(departing)return departing;if(blocked||closed)return Promise.resolve(false);
-   closing=true;departing=enqueue().then(ok=>{closed=ok;closing=false;departing=undefined;return ok;});
-   return departing;
-  }
+
  };
 }
 export type DentOwner=ReturnType<typeof owner>;

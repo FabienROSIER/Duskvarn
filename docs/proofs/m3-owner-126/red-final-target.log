@@ -1,0 +1,28 @@
+✖ last observed target row must be fresh after the final independent source read (505.187814ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 861.164603
+
+✖ failing tests:
+
+test at tests/expedition-massif-owner.test.ts:163:1
+✖ last observed target row must be fresh after the final independent source read (505.187814ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'ready' !== 'created'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-m3-owner-126-lab/tests/expedition-massif-owner.test.ts:166:92)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ready',
+    expected: 'created',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
