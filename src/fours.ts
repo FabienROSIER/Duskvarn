@@ -2,6 +2,7 @@ import {clochesIsland} from './cloches-island-trial.ts';
 import {atSea,canPlace,dist,ferrureSupports,manage,place,type P,type State} from './world.ts';
 import type {ClochesSession} from './cloches-session.ts';
 import {frame,rectangle,sweep,PLAYER_CLEARANCE} from './solides.ts';
+import {legacyBuildingShore} from './rive-ouvrages.ts';
 export {ferrureSupports};
 export const METAL_CAPABILITY='metal-feet.v1';
 export const FOURS_RAW_COUNT=3;
@@ -78,6 +79,11 @@ export function forgeWarmth(s:ClochesSession):{covered:boolean;fire:boolean}{
   const p=foot(s);if(!p||!s.ferrage?.shelterInstalled)return {covered:false,fire:false};
   const c=forgeSites(s.world.seed).abri,covered=Math.abs(p.x-c.x)<=FOURS_SHELTER.halfX&&Math.abs(p.z-c.z)<=FOURS_SHELTER.halfZ;
   return {covered,fire:covered&&s.ferrage.hearthLit&&dist(p,c)<=FOURS_SHELTER.fireReach};
+}
+/** Le mur natif reste solide : protéger les assises invisibles seulement à proximité. */
+export function ferrureAssetBarrier(s:ClochesSession,ready:boolean){
+  if(ready||s.excursion||atSea(s.world))return false;
+  const w=s.world;return w.buildings.some(b=>b.kind==='mur'&&ferrureWallIds(s).includes(b.id)&&legacyBuildingShore(b)===w.region&&dist(w.player,b)<=6);
 }
 export function canPlaceFerrure(s:ClochesSession,p:P,a=0,allowCrate=false):Result{
   if(s.excursion||atSea(s.world))return refuse('Les sabots servent aux murs des autres rives constructibles.');

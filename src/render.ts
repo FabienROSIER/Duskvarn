@@ -1541,6 +1541,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let hero:Awaited<ReturnType<typeof makeBlenderHero>>|undefined;
   canvas.dataset.hero='secours';
   function retryModels(){
+    void ferrures.retry();
     void clochesRender?.fours?.retry();
     void loadDecor();
     if(canvas.dataset.lisiere==='indisponible')preloadLisiere(true);
@@ -2302,7 +2303,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function draw(s:State,dt:number,presentation?:MotionPose){
     if(dead)return;
     cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;delete canvas.dataset.gouletExcursion;
-    const metal=ferrures.counts();if(metal.placedCount||metal.previewCount)canvas.dataset.ferrureModele=ferrures.status();else delete canvas.dataset.ferrureModele;
+    const metal=ferrures.counts();canvas.dataset.ferrurePieds=String(metal.placedCount);canvas.dataset.ferrurePreview=String(metal.previewCount);if(ferrures.wanted())canvas.dataset.ferrureModele=ferrures.status();else delete canvas.dataset.ferrureModele;
     groundState=s;
     if(titleFrame)titleFrame='';
     if(stateSeed!==s.seed)loadLand(s);

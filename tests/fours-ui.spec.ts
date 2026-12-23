@@ -128,3 +128,33 @@ test('ancien carnet au four : transport suspendu, garde avant chauffe, retry dis
   await page.locator('#resume').tap();await page.clock.runFor(180);await expect(page.locator('#gather')).toHaveAccessibleName('Chauffer');await page.locator('#gather').tap();
   const after=readClochesSession((await pair())[0]!)!;expect(after.ferrage?.work).toBe('prepared');expect(after.world.bag.bois).toBe(0);
 });
+
+test('ferrures refusées : aucun pied fantôme, aucun débit de la paire, retry puis pose réelle',async({page})=>{
+  test.setTimeout(80000);const q=fixtureMurFerrure(42),raw=q.raw,old=readClochesSession(raw)!;
+  const asset='**/fours-cloches-*.glb*';await page.route(asset,r=>r.abort());
+  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
+  await page.goto('/');await page.locator('#continue').tap();await page.locator('#build').tap();await page.locator('[data-build="mur"]').tap();
+  for(let i=0;i<3;i++)await page.locator('#rotate').tap();await page.locator('#ferrure-toggle').tap();
+  const scene=page.locator('#scene');await expect(scene).toHaveAttribute('data-ferrure-modele','indisponible');await expect(scene).toHaveAttribute('data-ferrure-preview','0');
+  await page.locator('#place').tap();const read=async()=>readClochesSession(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+  const refused=await read();expect(refused.world.bag).toEqual(old.world.bag);expect(ferrureStock(refused)).toBe(ferrureStock(old));expect(refused.world.buildings).toEqual(old.world.buildings);
+  await page.locator('#cancel-build').tap();await page.locator('#pause').tap();await page.unroute(asset);
+  const retry=page.waitForRequest(r=>/fours-cloches-.*\.glb\?retry=/.test(r.url()));await page.locator('#retry-models').tap();await retry;
+  await expect(scene).toHaveAttribute('data-ferrure-modele','blender');await page.locator('#resume').tap();await page.locator('#build').tap();await page.locator('[data-build="mur"]').tap();
+  for(let i=0;i<3;i++)await page.locator('#rotate').tap();await page.locator('#ferrure-toggle').tap();
+  await expect(scene).toHaveAttribute('data-ferrure-preview','2');await page.locator('#place').tap();
+  const placed=await read();expect(placed.world.bag.bois).toBe(old.world.bag.bois-3);expect(placed.world.bag.fibre).toBe(old.world.bag.fibre-1);expect(ferrureStock(placed)).toBe(0);
+  expect(placed.world.buildings.at(-1)).toMatchObject({kind:'mur',x:q.point.x,z:q.point.z,a:q.orientation});
+});
+
+test('mur ferré ancien : pieds réellement absents et carnet gelé près du mur, retry et pose conservée',async({page})=>{
+  const q=fixtureMurFerrure(42);const {placeFerrure}=await import('../src/fours.ts');expect(placeFerrure(q.session,q.point,q.orientation).ok).toBe(true);
+  const raw=saveClochesSession(q.session);const asset='**/fours-cloches-*.glb*';await page.route(asset,r=>r.abort());
+  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
+  await page.goto('/');await page.locator('#continue').tap();const scene=page.locator('#scene');
+  await expect(scene).toHaveAttribute('data-ferrure-modele','indisponible');await expect(scene).toHaveAttribute('data-ferrure-pieds','0');await expect(page.locator('#resume')).toBeDisabled();
+  const pair=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);const bytes=await pair();await page.waitForTimeout(300);expect(await pair()).toEqual(bytes);
+  await page.unroute(asset);await page.locator('#retry-construction').tap();await expect(scene).toHaveAttribute('data-ferrure-modele','blender');await expect(scene).toHaveAttribute('data-ferrure-pieds','2');
+  await expect(page.locator('#resume')).toBeEnabled();expect(await pair()).toEqual(bytes);await page.locator('#resume').tap();
+  expect(readClochesSession((await pair())[0]!)!.world.buildings).toEqual(q.session.world.buildings);
+});
