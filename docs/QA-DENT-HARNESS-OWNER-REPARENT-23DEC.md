@@ -1,0 +1,10 @@
+# Dent — reparent du harness qualifié sur owner CAS, laboratoire
+
+Parent exact e1eafa2134aaa14efd81ee4de5b7661d71f21a16 arbre 91177f615338cb07a47d0b2a0ac6d1634fef089d. Source harness 35b367e08d33b3f54019da01fa6384db9b4f20c2 tree 6dcf1ab7b8616077e4f02275c70e9a7efb60248c, preuve c90b371741618e4c0fa0d42333fbb528c032c0ff tree 4a7967b6bc7bb7d176488cc8f8a655e1f7198728. Add-only : 10 fichiers harness originaux exacts + 12 preuves source exactes + ce document. Aucun runtime/asset/planche/owner/savestore/main/render modifié.
+
+Source seule : Chromium cloud 158.0.8127.0, 5/5 au premier essai, 0 fail/skip/flaky/retry, durée 27.6s, [rapport, captures et mesures](proofs/dent-harness-23dec/RESULTAT.md). Refuge reconnaissable 42/317 jour/nuit, amer présent à distance mais petit et sombre la nuit; limite artistique à réévaluer dans la vraie caméra sans faux waypoint ni émission artificielle. Les tests de retour maritime sont de vrais inputs helm au natif, non une preuve d'avatar/canot affiché. Aucun nouveau Chromium exécuté au reparent.
+
+- Recette exacte du cumul : 727/727 natifs (owner 726 + fixture), 49/49 CI, typecheck application et harness. Inventaire ordinaire 519/173 inchangé, harness 5/1 identique.
+- Build normal baseline owner et après ajout : **75/75 fichiers byte-identiques par SHA256 et chemins**, ni marqueur/asset Dent ajouté à dist normal.
+- Build diagnostic isolate comparé à la source harness : **3/3 fichiers byte-identiques par SHA256 et chemins** (HTML, index JS, GLB), même hash GLB 539c4a2061c7f727e89cc549b755529fdcbd9dc5a2bca1bf1d67411b489aaaa9. Ce fait qualifie l'identité du bundle diagnostic, pas les interactions du propriétaire CAS, qui n'est pas appelé par ce harness indépendant. Aucune prétention de nouvelle recette Chrome cumul ni preuve de sauvegarde indexée réelle de l'APP.
+- Suivant : véritable renderer/host Dent (acteurs, bateau, caméra native, garde du propriétaire et transaction CAS) en LAB séparé, retour réel, restore, tests appareil portrait/paysage et lisibilité amer dans la lumière native, avant toute activation/migration. Le présent commit ne fait aucune activation.
