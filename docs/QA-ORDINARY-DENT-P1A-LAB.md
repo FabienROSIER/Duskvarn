@@ -1,0 +1,7 @@
+# P1a — observation ACK du writer ordinaire, sans activation
+
+Base LAB P0 exacte `51d438eecb212e7c72be8d052b3636759a9e486b`, arbre `9ad3aa9ee3ea99ac499c6f55ac8d2619d45dee34`. Trois fichiers de départ extraits du connecteur autorisé et vérifiés SHA Git local vs distant: writer `60a522d2f91bbf1d53e9daa533bac7c25baabf00`, tests `a00dad7e39ffd408dfee594c3efd6b1052eff0ff`, package `029efd6bc5bff7a3bcabbde4f15231dc3d6a8f53`. Snapshot minuscule indépendant, cloud Dot uniquement.
+
+TDD RED 2 anciens passent/4 nouveaux échouent (getter absent), GREEN 6/6 en 0.30s, typecheck ciblé strict status0. `acknowledged(store)` retourne une copie détachée des deux octets exacts uniquement après `write` réussi (y compris no-op), si le writer n'est pas stale et la paire au stockage correspond encore; sinon null (lecture inaccessible comprise). Un échec d'écriture ne peut pas être annoncé comme un ACK. Aucune écriture, rotation ou changement de marqueur stale par le getter. La politique historique de `write` et sa valeur de retour sont inchangées; un secours protégé conservé reste protégé même après l'ACK exact, qui n'autorise jamais à lui seul une dérivation. P0 devra continuer d'appliquer `readCarnet` et ses protections avant tout handoff.
+
+Aucun montage de main, accueil, route, renderer, horloge ni owner. Aucun full build/suite/Chromium. P1b futur doit figer la sélection avant checkpoint, capturer cet ACK plutôt que relire naïvement le stockage, et empêcher toute autosave pendant le ticket. **NO-GO activation/public.**

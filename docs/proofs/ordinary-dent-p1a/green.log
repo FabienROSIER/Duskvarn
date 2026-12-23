@@ -1,0 +1,14 @@
+✔ écriture conditionnée aux deux copies lues : reprise du secours et alternance normale (2.112279ms)
+✔ un carnet supprimé ou rempli ailleurs ne peut pas être recréé par une sauvegarde tardive (0.570847ms)
+✔ ack explicite, copies exactes détachées et aucun accès en écriture du getter (0.623866ms)
+✔ ACK absent avant première écriture, puis refusé si paire changée ou lecture inaccessible (0.318929ms)
+✔ aucun nouvel ACK après écriture échouée, même si ancien snapshot est encore présent (0.916324ms)
+✔ secours protégé: le getter ne prétend pas avoir tourné ou validé les octets anciens (0.241041ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 295.014764

@@ -1,0 +1,108 @@
+✔ écriture conditionnée aux deux copies lues : reprise du secours et alternance normale (1.796205ms)
+✔ un carnet supprimé ou rempli ailleurs ne peut pas être recréé par une sauvegarde tardive (0.237286ms)
+✖ ack explicite, copies exactes détachées et aucun accès en écriture du getter (1.307832ms)
+✖ ACK absent avant première écriture, puis refusé si paire changée ou lecture inaccessible (0.375223ms)
+✖ aucun nouvel ACK après écriture échouée, même si ancien snapshot est encore présent (0.369815ms)
+✖ secours protégé: le getter ne prétend pas avoir tourné ou validé les octets anciens (0.358668ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278.86956
+
+✖ failing tests:
+
+test at tests/carnet-ecriture.test.ts:24:1
+✖ ack explicite, copies exactes détachées et aucun accès en écriture du getter (1.307832ms)
+  AssertionError [ERR_ASSERTION]: getter ACK requis
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p1a-writer-ack/tests/carnet-ecriture.test.ts:27:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/carnet-ecriture.test.ts:37:1
+✖ ACK absent avant première écriture, puis refusé si paire changée ou lecture inaccessible (0.375223ms)
+  AssertionError [ERR_ASSERTION]: getter ACK requis
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p1a-writer-ack/tests/carnet-ecriture.test.ts:39:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/carnet-ecriture.test.ts:48:1
+✖ aucun nouvel ACK après écriture échouée, même si ancien snapshot est encore présent (0.369815ms)
+  AssertionError [ERR_ASSERTION]: getter ACK requis
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p1a-writer-ack/tests/carnet-ecriture.test.ts:50:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/carnet-ecriture.test.ts:58:1
+✖ secours protégé: le getter ne prétend pas avoir tourné ou validé les octets anciens (0.358668ms)
+  AssertionError [ERR_ASSERTION]: getter ACK requis
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-p1a-writer-ack/tests/carnet-ecriture.test.ts:62:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
