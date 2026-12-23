@@ -69,7 +69,7 @@ export function makeMassifNativeScene(seed:number,{urls={},timeout=12000}:Option
     const unit=a.parts.get('RefugeAlpinWallUnit')!,cap=a.parts.get('RefugeAlpinRoofUnit')!;unit.geometry.computeBoundingBox();const b=unit.geometry.boundingBox!;
     for(const [i,s] of site.shelters.entries()){
      for(const [j,w] of s.walls.entries()){const geo=unit.geometry.clone();localGeometry.push(geo);const p=geo.getAttribute('position'),long=w.hx>=w.hz;
-      for(let n=0;n<p.count;n++){const l=(p.getX(n)-b.min.x)/(b.max.x-b.min.x)*2-1,t=(p.getZ(n)-b.min.z)/(b.max.z-b.min.z)*2-1,x=w.x+(long?l:t)*w.hx,z=w.z+(long?t:-l)*w.hz,y=site.height({x,z});p.setXYZ(n,x,y+(s.roofY-y)*p.getY(n),z);}p.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingBox();g.add(mesh(unit,'massif-refuge-'+i+'-wall-'+j,geo));}
+      for(let n=0;n<p.count;n++){const l=(p.getX(n)-b.min.x)/(b.max.x-b.min.x)*2-1,t=(p.getZ(n)-b.min.z)/(b.max.z-b.min.z)*2-1,x=w.x+(long?l:t)*w.hx,z=w.z+(long?t:-l)*w.hz,y=site.height({x,z});p.setXYZ(n,x,y+(s.roofY-y)*p.getY(n),z);}p.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();g.add(mesh(unit,'massif-refuge-'+i+'-wall-'+j,geo));}
      const m=mesh(cap,'massif-refuge-'+i+'-roof');m.position.set(s.center.x,s.roofY,s.center.z);m.scale.set(s.halfX*2,1,s.halfZ*2);g.add(m);localRoofs.push(m);
     }
    }else if(k==='balise'){const p=markerPoint(site);if(!p)throw Error('Balise sans ancrage natif');const m=mesh(a.parts.get('BaliseCotiere')!,'massif-marker');m.position.set(p.x,p.y,p.z);m.rotation.y=site.dock.departHeading;g.add(m);}

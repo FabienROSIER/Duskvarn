@@ -2,10 +2,28 @@ import {test} from 'node:test';import assert from 'node:assert/strict';
 import {makeMassifNativeScene} from '../src/massif-native-scene.ts';
 import {readFileSync} from 'node:fs';
 import {massifIsland,initialMassifProfile} from '../src/massif-terrain.ts';
-import {Mesh} from 'three';
+import {Mesh,Frustum,Matrix4,OrthographicCamera,Raycaster} from 'three';
 const entries={refuges:'../src/assets/refuge-alpin.glb',balise:'../src/assets/balise-cotiere.glb',combe:'../art/massif-combe/CombeAlpine.glb',toit:'../art/abri-alpin-m3-prospectif/AbriAlpinM3.glb',feu:'../src/assets/foyer.glb',hero:'../src/assets/naufrage.glb',canot:'../src/assets/canot.glb'} as const;
 const urls=Object.fromEntries(Object.entries(entries).map(([k,p])=>[k,'data:model/gltf-binary;base64,'+readFileSync(new URL(p,import.meta.url)).toString('base64')])) as Record<keyof typeof entries,string>;
 const g=globalThis as any;g.self=g;g.createImageBitmap=async()=>({width:512,height:512});g.ProgressEvent??=class extends Event{constructor(t:string,i?:object){super(t);Object.assign(this,i);}};
+test('world-space Blender refuge walls retain valid frustum bounds and real ray contacts on both native profiles',async()=>{
+ for(const seed of [42,317]){
+  const stage=makeMassifNativeScene(seed,{urls,timeout:5000}),site=massifIsland(seed,initialMassifProfile(seed));
+  try{await stage.request();stage.group.updateMatrixWorld(true);
+   for(const [i,shelter] of site.shelters.entries()){
+    const h=site.height(shelter.center),cam=new OrthographicCamera(-12,12,12,-12,.18,176);
+    cam.position.set(shelter.center.x,h+Math.sin(.66)*62,shelter.center.z+Math.cos(.66)*62);cam.lookAt(shelter.center.x,h,shelter.center.z);cam.updateMatrixWorld(true);
+    const frustum=new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+    for(let j=0;j<shelter.walls.length;j++){
+     const m=stage.group.getObjectByName(`massif-refuge-${i}-wall-${j}`);assert.ok(m instanceof Mesh);assert.ok(m.frustumCulled,'retain normal culling');
+     assert.ok(frustum.intersectsObject(m),`seed ${seed}: refuge ${i}, wall ${j} culled despite its world-space position`);
+     const box=m.geometry.boundingBox!;const center=box.getCenter(new Vector3());const ray=new Raycaster(new Vector3(center.x,box.max.y+3,center.z),new Vector3(0,-1,0));
+     assert.ok(ray.intersectObject(m).length>0,`seed ${seed}: wall ${i}/${j} loses physical mesh contact`);
+    }
+   }
+  }finally{stage.dispose();}
+ }
+});
 test('native stage loads real GLBs offstage and wrong hash gate cannot mount',async()=>{
  const stage=makeMassifNativeScene(42,{urls,timeout:5000});assert.equal(stage.group.visible,false);assert.equal(stage.status().hero,'attente');assert.equal(stage.status().seed,42);await stage.request();assert.equal(stage.group.visible,false);for(const k of Object.keys(entries))assert.equal(stage.status()[k as keyof typeof entries],'blender',k);assert.equal(stage.status().profile,initialMassifProfile(42));
  assert.ok(stage.group.getObjectByName('massif-refuge-0-wall-0') instanceof Mesh);assert.ok(stage.group.getObjectByName('massif-marker') instanceof Mesh);stage.dispose();assert.equal(stage.status().hero,'indisponible');assert.equal(stage.group.children.length,0);
