@@ -1,0 +1,12 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+Listing tests:
+  construction-window-ii-browser.spec.ts:45:2 › Fenêtre II 320×480 › vrai aperçu II, refus sans débit, amélioration unique, volets réversibles, reprise et remboursement
+  construction-window-ii-browser.spec.ts:45:2 › Fenêtre II 844×390 › vrai aperçu II, refus sans débit, amélioration unique, volets réversibles, reprise et remboursement
+  construction-window-ii-browser.spec.ts:45:2 › Fenêtre II 1280×720 › vrai aperçu II, refus sans débit, amélioration unique, volets réversibles, reprise et remboursement
+  construction-window-ii-browser.spec.ts:93:1 › II carnet absent : deux ordres de copies et import direct protégés, retry puis montage réel avant reprise/export
+  construction-window-ii-browser.spec.ts:111:1 › II vrai secours sélectionné et import prêt : octets originaux jusqu’au montage et export exact
+  construction-window-ii-browser.spec.ts:130:53 › II seul reste jouable quand I est refusé · primary
+  construction-window-ii-browser.spec.ts:130:53 › II seul reste jouable quand I est refusé · backup
+  construction-window-ii-browser.spec.ts:158:1 › vraie I dans la copie de secours bloque encore II seul puis reprend le vrai modèle après retry
+  construction-window-ii-browser.spec.ts:175:1 › II seul refusé malgré I prêt : aucune reprise ou écriture de substitution
+Total: 9 tests in 1 file

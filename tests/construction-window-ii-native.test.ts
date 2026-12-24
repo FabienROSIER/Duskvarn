@@ -377,3 +377,56 @@ test('II : retrait dernière II laisse la capacité I si une autre fenêtre pay�
  const raw=g.serialize(s);assert.deepEqual(JSON.parse(raw).requires,[CAP_I]);assert.ok(g.restore(raw));
  assert.equal(owner(s,second.id).windowShutters,undefined);
 });
+
+test('II : modèle I absent, II seul authentique avec clé exacte ou dormant, aucune substitution',()=>{
+ const {s,id}=windowCamp();upgrade(s,id);toggle(s,id,CLOSE);
+ const raw=g.serialize(s),key=windowMountKey(s);
+ assert.deepEqual(JSON.parse(raw).requires,[CAP_I,CAP_II]);
+ assert.equal(windowAssetBarrier(s,false,key,false,true),false);
+ assert.equal(windowAssetBarrier(s,false,undefined,false,true),true);
+ assert.equal(windowAssetBarrier(s,false,key,false,false),true);
+ assert.equal(windowAssetBarrier(s,false,undefined,true,true),false);
+ assert.equal(windowAssetBarrier(s,true,undefined,true,false),true);
+ assert.equal(g.serialize(s),raw);
+});
+
+test('II : lecteur intégré II seul indépendant, deux copies et lecteur historique conservés',()=>{
+ const {s,id}=windowCamp(),rawI=g.serialize(s);upgrade(s,id);const rawII=g.serialize(s);
+ const key='duskvarn-v1-1',options={guardedEntry:true,modelReady:false,shuttersReady:true};
+ for(const [primary,backup,selected] of [[rawII,rawII,rawII],['{"broken":true}',rawII,rawII],[rawII,null,rawII]] as const){
+  const mem=new Map<string,string|null>([[key,primary],[key+'-backup',backup]]);
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:(k:string)=>mem.get(k)??null}});
+  try{
+   const integrated=readCarnet('1',true,options);assert.equal(integrated.future,false);assert.equal(integrated.windowModelBlocked,false);
+   assert.equal(integrated.selectedRaw,selected);assert.equal(integrated.canRotate(rawII),true);assert.equal(integrated.canRotate(rawI),false);
+   for(const reader of [{},{guardedEntry:true,modelReady:true,shuttersReady:false}]){
+    const old=readCarnet('1',true,reader);assert.equal(old.future,true);assert.equal(old.selectedRaw,null);assert.equal(old.canRotate(rawII),false);
+   }
+   assert.equal(mem.get(key),primary);assert.equal(mem.get(key+'-backup'),backup);
+  }finally{Reflect.deleteProperty(globalThis,'localStorage');}
+ }
+});
+
+test('II : vraie I dans une copie ou dans le monde, futur et malformé restent protégés',()=>{
+ const {s,id,p}=windowCamp(),rawI=g.serialize(s);upgrade(s,id);const rawII=g.serialize(s);
+ let second:g.Building|undefined;
+ outer:for(let x=-3;x<=3;x+=.5)for(let z=-3;z<=3;z+=.5){
+  const q={x:p.x+x,z:p.z+z};
+  if(g.dist(p,q)<2||!g.canPlace(s,'fenetre',q,0).ok)continue;
+  assert.ok(g.place(s,'fenetre',q,0).ok);second=s.buildings.at(-1)!;break outer;
+ }
+ assert.ok(second);const mixed=g.serialize(s),mount=windowMountKey(s);
+ assert.equal(windowAssetBarrier(s,false,mount,false,true),true);
+ assert.equal(windowAssetBarrier(s,true,mount,false,true),false);
+ const malformed=JSON.stringify({...JSON.parse(rawII),buildings:null});
+ const future=JSON.stringify({...JSON.parse(rawII),requires:[CAP_I,CAP_II,'unknown.future.v1']});
+ const key='duskvarn-v1-1',options={guardedEntry:true,modelReady:false,shuttersReady:true};
+ for(const [primary,backup] of [[rawII,rawI],[rawI,rawII],[mixed,rawII],[rawII,mixed],[rawII,malformed],[future,rawII]]){
+  const mem=new Map([[key,primary],[key+'-backup',backup]]);
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:(k:string)=>mem.get(k)??null}});
+  try{
+   const entry=readCarnet('1',true,options);assert.equal(entry.future,true);assert.equal(entry.selectedRaw,null);assert.equal(entry.canRotate(rawII),false);
+   assert.equal(mem.get(key),primary);assert.equal(mem.get(key+'-backup'),backup);
+  }finally{Reflect.deleteProperty(globalThis,'localStorage');}
+ }
+});

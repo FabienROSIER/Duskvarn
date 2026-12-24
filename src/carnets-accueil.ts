@@ -1,5 +1,6 @@
 import {readClochesSession,nomsExcursion} from './cloches-session.ts';
 import {slotBytes} from './carnet-ecriture.ts';
+import {hasWindowI} from './fenetre-display.ts';
 import {CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,futureCarnet,restore,type State} from './world.ts';
 
 export const ids=['1','2','3'];
@@ -13,6 +14,14 @@ export function windowWallModelUnavailable(raw:string|null):boolean{
   try{const j=JSON.parse(raw);return Array.isArray(j?.requires)&&j.requires.includes(CONSTRUCTION_WINDOW_CAPABILITY);}
   catch{return false;}
 }
+/** Only an integrated reader with a fully decoded copy may distinguish I
+ * geometry from the hereditary I codec token. Invalid/future copies still
+ * require the old guard; never infer geometry from unchecked JSON fields. */
+export function windowIModelRequired(raw:string|null,decoded?:State|null):boolean{
+  if(!windowWallModelUnavailable(raw))return false;
+  const state=decoded===undefined?(raw?readClochesSession(raw)?.world??null:null):decoded;
+  return !state||hasWindowI(state);
+}
 // II capability is independent of I readiness; both original copies must be preserved.
 export function windowShuttersModelUnavailable(raw:string|null):boolean{
   if(raw===null)return false;
@@ -25,7 +34,9 @@ export function readCarnet(id:string,withCloches=false,windowEntry:WindowEntry={
   const {raw,backup}=bytes;
   const qualified=(value:string|null)=>withCloches&&value?readClochesSession(value):null;
   const current=qualified(raw),secondary=qualified(backup);
-  const windowModelBlocked=!(windowEntry.guardedEntry&&windowEntry.modelReady)&&(windowWallModelUnavailable(raw)||windowWallModelUnavailable(backup));
+  const windowModelBlocked=windowEntry.guardedEntry
+    ?!windowEntry.modelReady&&(windowIModelRequired(raw,current?.world??null)||windowIModelRequired(backup,secondary?.world??null))
+    :windowWallModelUnavailable(raw)||windowWallModelUnavailable(backup);
   const shuttersModelBlocked=!(windowEntry.guardedEntry&&windowEntry.shuttersReady)&&(windowShuttersModelUnavailable(raw)||windowShuttersModelUnavailable(backup));
   const future=shuttersModelBlocked||windowModelBlocked||(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
   const progressed=(s:ReturnType<typeof readClochesSession>)=>!!(s?.seen||s?.excursion);
@@ -50,7 +61,7 @@ export function readCarnet(id:string,withCloches=false,windowEntry:WindowEntry={
   const state=blocked?null:withCloches?session?.world??null:(raw&&restore(raw))||(backup&&restore(backup))||null;
   const selectedRaw=blocked?null:withCloches?(session===current&&session?raw:session?backup:null):raw&&restore(raw)?raw:state?backup:null;
   // Do not rotate either branch of a conflict, or a readable obsolete primary over its only successor.
-  const canRotate=(value:string)=>!blocked&&!protectBackup&&(!windowShuttersModelUnavailable(value)||!!windowEntry.guardedEntry&&!!windowEntry.shuttersReady)&&(!windowWallModelUnavailable(value)||!!windowEntry.guardedEntry&&!!windowEntry.modelReady)&&!!readClochesSession(value);
+  const canRotate=(value:string)=>!blocked&&!protectBackup&&(!windowShuttersModelUnavailable(value)||!!windowEntry.guardedEntry&&!!windowEntry.shuttersReady)&&(!windowWallModelUnavailable(value)||!!windowEntry.guardedEntry&&(!!windowEntry.modelReady||!windowIModelRequired(value)))&&!!readClochesSession(value);
   return {bytes,state,future,divergent,candidates,session,selectedRaw,canRotate,windowModelBlocked,shuttersModelBlocked};
 }
 export function gameTime(t:number){

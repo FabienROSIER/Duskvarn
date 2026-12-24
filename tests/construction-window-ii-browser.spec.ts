@@ -125,3 +125,63 @@ test('II vrai secours sélectionné et import prêt : octets originaux jusqu’a
  expect(await copies('2')).toEqual([rawII,null]);await exportRaw(page,rawII);expect(await copies('2')).toEqual([rawII,null]);
  await page.screenshot({path:info.outputPath('fenetre-ii-import.png')});
 });
+
+const assetI=/\/assets\/mur-fenetre-i-[^?]+\.glb(?:\?.*)?$/;
+for(const selected of ['primary','backup'] as const)test('II seul reste jouable quand I est refusé · '+selected,async({page})=>{
+ test.setTimeout(120000);
+ const {s,id,rawI,rawII}=upgraded(true),canvas=page.locator('#scene'),bad='{"broken":true}';
+ const primary=selected==='primary'?rawII:bad,backup=rawII;
+ let deniedI=0;
+ await page.route(assetI,r=>{deniedI++;return r.abort();});
+ await page.route(asset,r=>r.continue());
+ await saves(page,primary,backup);
+ // A distinct valid I-only slot really requests I. It is independently blocked;
+ // neither of the chosen slot's copies owns I geometry.
+ await page.addInitScript(rawI=>{if(!localStorage.getItem('duskvarn-v1-2'))localStorage.setItem('duskvarn-v1-2',rawI);},rawI);
+ await page.goto('/');
+ await expect(canvas).toHaveAttribute('data-fenetre','indisponible',{timeout:20000});
+ expect(deniedI).toBeGreaterThan(0);
+ await expect(canvas).toHaveAttribute('data-fenetre-i-i','blender',{timeout:20000});
+ const copies=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup'),localStorage.getItem('duskvarn-v1-2')],key);
+ expect(await copies()).toEqual([primary,backup,rawI]);
+ await expect(page.locator('#continue')).toBeEnabled();await page.locator('#continue').click();
+ await expect(page.locator('#pause-panel')).toBeVisible();await modelPose(page,s,id);await expect(page.locator('#resume')).toBeEnabled();
+ expect(await copies()).toEqual([primary,backup,rawI]);await exportRaw(page,rawII);expect(await copies()).toEqual([primary,backup,rawI]);
+ await expect(page.locator('#models-status')).toContainText('Mur à fenêtre II · Blender');
+ await expect(page.locator('#models-status')).not.toContainText('Mur à fenêtre I ·');
+ await page.locator('#resume').click();await page.locator('#craft').click();await page.getByRole('button',{name:'Camp',exact:true}).click();
+ const card=owner(page,id);await card.getByRole('button',{name:'Ouvrir les volets',exact:true}).click();
+ const now=await read(page);expect(now.buildings.find(o=>o.id===id)?.windowShutters).toBe('open');expect(stock(now)).toEqual(stock(s));await modelPose(page,now,id);
+ expect((await copies())[2]).toBe(rawI);
+});
+
+test('vraie I dans la copie de secours bloque encore II seul puis reprend le vrai modèle après retry',async({page})=>{
+ test.setTimeout(120000);
+ const {s,id,rawI,rawII}=upgraded(true),canvas=page.locator('#scene');let failI=true;const requests:string[]=[];
+ await page.route(assetI,r=>{requests.push(r.request().url());return failI?r.abort():r.continue();});
+ await page.route(asset,r=>r.continue());await saves(page,rawII,rawI);await page.goto('/');
+ const copies=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
+ await expect(canvas).toHaveAttribute('data-fenetre','indisponible',{timeout:20000});await expect(canvas).toHaveAttribute('data-fenetre-i-i','blender',{timeout:20000});
+ await expect(page.locator('#continue')).toBeHidden();await expect(page.locator('#hero-entry-status')).toContainText('Mur à fenêtre I');
+ expect(await copies()).toEqual([rawII,rawI]);await page.locator('#manage-saves').click();
+ await expect(page.locator('#carnet-list').getByRole('button',{name:'Reprendre'})).toHaveCount(0);
+ await expect(page.locator('#carnet-list').getByRole('button',{name:'Réessayer le Mur à fenêtre I',exact:true})).toBeVisible();
+ await page.locator('#close-carnets').click();failI=false;await page.locator('#hero-entry-retry').click();
+ await expect(canvas).toHaveAttribute('data-fenetre','blender',{timeout:20000});expect(requests.some(url=>new URL(url).searchParams.get('retry')==='2')).toBe(true);
+ await expect(page.locator('#continue')).toBeEnabled();await page.locator('#continue').click();await expect(page.locator('#pause-panel')).toBeVisible();await modelPose(page,s,id);await expect(page.locator('#resume')).toBeEnabled();
+ await exportRaw(page,rawII);expect(await copies()).toEqual([rawII,rawI]);
+});
+
+test('II seul refusé malgré I prêt : aucune reprise ou écriture de substitution',async({page})=>{
+ test.setTimeout(120000);
+ const {rawI,rawII}=upgraded(false),canvas=page.locator('#scene');
+ await page.route(assetI,r=>r.continue());await page.route(asset,r=>r.abort());await saves(page,rawII,rawII);
+ await page.addInitScript(rawI=>{if(!localStorage.getItem('duskvarn-v1-2'))localStorage.setItem('duskvarn-v1-2',rawI);},rawI);await page.goto('/');
+ await expect(canvas).toHaveAttribute('data-fenetre','blender',{timeout:20000});
+ await expect(canvas).toHaveAttribute('data-fenetre-i-i','indisponible',{timeout:20000});
+ await page.locator('#manage-saves').click();
+ const row=page.locator('#carnet-list section').filter({hasText:'Carnet 1'});
+ await expect(row.getByRole('button',{name:'Reprendre',exact:true})).toHaveCount(0);await expect(row).toContainText('Mur à fenêtre II');
+ await expect(row.getByRole('button',{name:'Réessayer le Mur à fenêtre II',exact:true})).toBeVisible();
+ expect(await page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key)).toEqual([rawII,rawII]);
+});

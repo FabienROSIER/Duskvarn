@@ -1764,7 +1764,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const windows=s.buildings.filter(b=>b.kind==='fenetre'),upgraded=windows.filter(b=>b.windowShutters!==undefined);
     const active=new Set(windows.map(b=>b.id));
     for(const [id,o] of structures)if(o.b.kind==='fenetre'&&!active.has(id)){stage.remove(o.root);structures.delete(id);}
-    if(windows.length)void fenetreAsset.request();
+    if(windows.some(b=>b.windowShutters===undefined))void fenetreAsset.request();
     if(upgraded.length)void fenetreIIAsset.request();
     const part=fenetreAsset.asset()?.panel,rig=fenetreIIAsset.asset()?.rig,poses:unknown[]=[],posesII:unknown[]=[];
     for(const b of windows){

@@ -23,8 +23,9 @@ import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
 import {emptySlot,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
 import {reefBlocksDirectRoute,reefShelter} from './navigation.ts';
-import {download,gameTime,ids,newerCarnetMessage,readCarnet,saveKey,setupCarnets,windowWallModelUnavailable,windowShuttersModelUnavailable,type CarnetImport} from './carnets-accueil.ts';
-import {windowAssetBarrier,windowModelNotice,obsoleteWindowModelNotice} from './fenetre-display.ts';
+import {download,gameTime,ids,newerCarnetMessage,readCarnet,saveKey,setupCarnets,windowWallModelUnavailable,windowIModelRequired,windowShuttersModelUnavailable,type CarnetImport} from './carnets-accueil.ts';
+import {windowIIMountKey} from './fenetre-ii-blender.ts';
+import {hasWindowI,hasWindowII,windowAssetBarrier,windowModelNotice,obsoleteWindowModelNotice} from './fenetre-display.ts';
 import './style.css';
 import './marine.css';
 import './hud.css';
@@ -343,7 +344,10 @@ function noteConflict(){
     if(menu.hidden)feedback('Ce carnet a changé ailleurs. Ta partie reste ici : ouvre Pause pour la conserver.',false);
   }
 }
-const validSnapshot=(raw:string)=>(!windowShuttersModelUnavailable(raw)||windowEntryOptions().shuttersReady)&&(!windowWallModelUnavailable(raw)||windowEntryOptions().modelReady)&&!!readClochesSession(raw);
+const validSnapshot=(raw:string)=>{
+  const decoded=readClochesSession(raw);
+  return !!decoded&&(!windowShuttersModelUnavailable(raw)||windowEntryOptions().shuttersReady)&&(!windowIModelRequired(raw,decoded.world)||windowEntryOptions().modelReady);
+};
 let rotateSnapshot=validSnapshot;
 function trackSlot(bytes:SlotBytes,canRotate=validSnapshot){
   writer=slotWriter(storageKey(),bytes);rotateSnapshot=canRotate;saveConflict.hidden=true;
@@ -442,7 +446,7 @@ function finishBoatRestore(){if(boatSavePending&&!canotBlocked()&&!boatResumeOwe
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
   if(!heroReady()){feedback('Attends le vrai modèle du Naufragé avant de reprendre.',false);return false;}
   if(w.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined)&&!windowEntryOptions().shuttersReady){scene.requestFenetreII();feedback('Mur à fenêtre II : attends le vrai modèle. Carnet intact.',false);return false;}
-  if(w.buildings.some(b=>b.kind==='fenetre')&&!windowEntryOptions().modelReady){scene.requestFenetre();feedback('Mur à fenêtre I : attends le vrai modèle. Carnet intact.',false);return false;}
+  if(hasWindowI(w)&&!windowEntryOptions().modelReady){scene.requestFenetre();feedback('Mur à fenêtre I : attends le vrai modèle. Carnet intact.',false);return false;}
   const entry=getEntry();windowPreserveRaw=(windowWallModelUnavailable(bytes.raw)||windowWallModelUnavailable(bytes.backup)||w.buildings.some(b=>b.kind==='fenetre'))&&entry?.bytes.raw===bytes.raw&&entry?.bytes.backup===bytes.backup?entry.selectedRaw:null;
   localSupplyUI.clear();trackSlot(bytes,canRotate);
   recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
@@ -501,7 +505,14 @@ function canopyBlocked(onlyFailure=false){return started&&canopyAssetBarrier(s,o
 function j2Blocked(){return started&&j2AssetBarrier(s,canvas.dataset.j2Model==='blender'&&canvas.dataset.j2Mounted===j2MountKey(s),!!session.excursion);}
 function j3Blocked(){return started&&j3AssetBarrier(s,canvas.dataset.j2Model==='blender'&&canvas.dataset.j3Model==='blender'&&canvas.dataset.j3MountState==='blender'&&canvas.dataset.j3Mounted===j3MountKey(s),!!session.excursion);}
 function j3Failed(){return canvas.dataset.j2Model==='indisponible'||canvas.dataset.j3Model==='indisponible'||canvas.dataset.j3MountState==='indisponible';}
-function windowGuardName(){return s.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined)?'Mur à fenêtre II':'Mur à fenêtre I';}
+function windowGuardFailure(){return hasWindowI(s)&&canvas.dataset.fenetre==='indisponible'||hasWindowII(s)&&canvas.dataset.fenetreII==='indisponible';}
+function windowGuardName(){
+  const I=hasWindowI(s),II=hasWindowII(s);
+  if(I&&canvas.dataset.fenetre==='indisponible')return 'Mur à fenêtre I';
+  if(II&&canvas.dataset.fenetreII==='indisponible')return 'Mur à fenêtre II';
+  if(I&&canvas.dataset.fenetre!=='blender')return 'Mur à fenêtre I';
+  return II&&(!I||canvas.dataset.fenetreII!=='blender'||canvas.dataset.fenetreIIMounted!==windowIIMountKey(s))?'Mur à fenêtre II':'Mur à fenêtre I';
+}
 function fenetreBlocked(){return started&&windowAssetBarrier(s,windowEntryOptions().modelReady,canvas.dataset.fenetreMounted,!!session.excursion,windowEntryOptions().shuttersReady);}
 function constructionBlocked(){return fenetreBlocked()||j3Blocked()||j2Blocked()||boisBlocked()||ateliersBlocked()||productionBlocked()||roofsBlocked()||canopyBlocked()||forgeModelBlocked()||metalBlocked();}
 function buildModelStatus(kind:Build,p?:Pose|P){
@@ -536,8 +547,8 @@ function guardLisiere(){
   const constructionBarrier=constructionBlocked(),constructionWarning=$('construction-model-warning');
   if(j3Blocked()&&buildActive())cancelBuild();
   constructionWarning.hidden=!constructionBarrier;
-  const failed=fenetreBlocked()&&(canvas.dataset.fenetre==='indisponible'||windowGuardName()==='Mur à fenêtre II'&&canvas.dataset.fenetreII==='indisponible')||j3Blocked()&&j3Failed()||j2Blocked()&&canvas.dataset.j2Model==='indisponible'||boisBlocked()&&(canvas.dataset.constructionBois==='indisponible'||canvas.dataset.mur==='indisponible')||ateliersBlocked(true)||productionBlocked(true)||roofsBlocked(true)||canopyBlocked(true)||(forgeModelBlocked()&&canvas.dataset.foursModele==='indisponible')||(metalBlocked()&&canvas.dataset.ferrureModele==='indisponible');
-    if(constructionBarrier)constructionWarning.textContent=fenetreBlocked()?((canvas.dataset.fenetre==='indisponible'||windowGuardName()==='Mur à fenêtre II'&&canvas.dataset.fenetreII==='indisponible')?windowGuardName()+' : modèle indisponible. Partie en pause pour éviter un ouvrage invisible. Carnet conservé. Réessaie.':windowGuardName()+' : attends le montage réel. Partie en pause. Carnet conservé.'):j3Blocked()?(j3Failed()?'Terrasse J3 : modèle ou assemblage indisponible. Partie en pause pour éviter un ouvrage invisible. Carnet conservé. Réessaie ou retourne à l’accueil.':'Terrasse J3 : chargement des deux dalles et huit pilotis. Partie en pause. Carnet conservé.') :j2Blocked()?(canvas.dataset.j2Model==='indisponible'?'Palier J2 : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Palier J2 : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):canopyBlocked()?(canopyBlocked(true)?'Auvent de travail : modèle indisponible. Partie en pause pour éviter des pieds invisibles. Réessaie ou retourne à l’accueil.':'Auvent de travail : chargement du modèle. Partie en pause avant les pieds de l’auvent.') : forgeModelBlocked()?(failed?'Fours : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Fours : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):failed
+  const failed=fenetreBlocked()&&windowGuardFailure()||j3Blocked()&&j3Failed()||j2Blocked()&&canvas.dataset.j2Model==='indisponible'||boisBlocked()&&(canvas.dataset.constructionBois==='indisponible'||canvas.dataset.mur==='indisponible')||ateliersBlocked(true)||productionBlocked(true)||roofsBlocked(true)||canopyBlocked(true)||(forgeModelBlocked()&&canvas.dataset.foursModele==='indisponible')||(metalBlocked()&&canvas.dataset.ferrureModele==='indisponible');
+    if(constructionBarrier)constructionWarning.textContent=fenetreBlocked()?(windowGuardFailure()?windowGuardName()+' : modèle indisponible. Partie en pause pour éviter un ouvrage invisible. Carnet conservé. Réessaie.':windowGuardName()+' : attends le montage réel. Partie en pause. Carnet conservé.'):j3Blocked()?(j3Failed()?'Terrasse J3 : modèle ou assemblage indisponible. Partie en pause pour éviter un ouvrage invisible. Carnet conservé. Réessaie ou retourne à l’accueil.':'Terrasse J3 : chargement des deux dalles et huit pilotis. Partie en pause. Carnet conservé.') :j2Blocked()?(canvas.dataset.j2Model==='indisponible'?'Palier J2 : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Palier J2 : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):canopyBlocked()?(canopyBlocked(true)?'Auvent de travail : modèle indisponible. Partie en pause pour éviter des pieds invisibles. Réessaie ou retourne à l’accueil.':'Auvent de travail : chargement du modèle. Partie en pause avant les pieds de l’auvent.') : forgeModelBlocked()?(failed?'Fours : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Fours : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):failed
     ?'Construction : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.'
     :'Construction : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.';
   $('retry-construction').hidden=!failed;
@@ -626,8 +637,8 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
   const source=await file.text().catch(()=>'');
   if(!stillOpen())return null;
   if(windowShuttersModelUnavailable(source)&&!windowEntryOptions().shuttersReady){if(canvas.dataset.fenetreII==='attente')scene.requestFenetreII();return {error:'Mur à fenêtre II : attends le vrai modèle (ou réessaie son chargement), puis importe de nouveau. Aucun carnet n’a été écrit.'};}
-  if(windowWallModelUnavailable(source)&&!windowEntryOptions().modelReady){if(canvas.dataset.fenetre==='attente')scene.requestFenetre();return {error:'Mur à fenêtre I : attends le vrai modèle (ou réessaie son chargement), puis importe de nouveau. Aucun carnet n’a été écrit.'};}
   const next=readClochesSession(source);
+  if(windowIModelRequired(source,next?.world??null)&&!windowEntryOptions().modelReady){if(canvas.dataset.fenetre==='attente')scene.requestFenetre();return {error:'Mur à fenêtre I : attends le vrai modèle (ou réessaie son chargement), puis importe de nouveau. Aucun carnet n’a été écrit.'};}
   if(!next)return {error:futureCarnet(source)?newerCarnetMessage:'Sauvegarde invalide ou incompatible.'};
   const free=ids.find(id=>!occupied(id));
   if(!free)return {error:'Aucun emplacement libre ; aucun carnet n’a été écrasé.'};
@@ -690,7 +701,7 @@ function modelStatus(){
   const benchLabel=hasII?'Établi II · '+atelierLabel(pack)+(pack!=='blender'&&bench==='blender'?' · Établi I Blender provisoire':''):'Établi · '+atelierLabel(bench);
   const hasHearth=mode==='feu'||foyer==='indisponible'||s.buildings.some(b=>b.kind==='feu');
   const hasConstruction=mode==='porte'||s.buildings.some(b=>b.kind==='porte'||b.kind==='mur'&&b.braced);
-  const hasFenetre=mode==='fenetre'||s.buildings.some(b=>b.kind==='fenetre'),hasFenetreII=!!windowUpgradeId||s.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined);
+  const hasFenetre=mode==='fenetre'||hasWindowI(s),hasFenetreII=!!windowUpgradeId||s.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined);
   const hasWall=murPreview!=='aucun'||s.buildings.some(b=>b.kind==='mur');
   const chosen=firstChoiceShelterId(s);
   const hasRecovered=voileRefuge==='indisponible'||!!chosen&&s.region==='home'&&dist(s.player,s.shelter)<38;
