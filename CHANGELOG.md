@@ -5,6 +5,7 @@
 - Liaison de murs, meubles et sols ; caillebotis triangulaires Blender 45°, 90°, 135° et placement dans les angles 40–140° sans découpe de sommets à l'exécution. Carnets angulaires identifiés par capacité explicite.
 - Modèles Blender complets du héros équipé et des bâtis II (mur, établi, scierie, potager), planches préalables et sources éditables, remplacement sans ancienne superposition de renforts ; vrais anciens modèles provisoires en cas de panne selon priorité de la garde.
 - Raccords sol-sol sans chevauchement, choix Lié/Libre et géométrie des angles non entiers conservés. Restitution du Mur II : matériaux de base, deux planches et une corde, une seule fois ; sabots indépendants.
+- Protection explicite de la sortie du ponton de l’Aulnaie : l’amarrage refuse si tous les accostages natifs sont obstrués ; une construction ne peut fermer le dernier passage utilisable. Démontage volontaire et alternative passerelle conservés. [Preuve moteur](docs/QA-AULNAIE-EGRESS-24DEC.md).
 - Nouvelle [vision construction](docs/CONSTRUCTION_PILIER.md) prospective. Aucun plancher porteur, étage, déplacement d'ouvrage ou Massif ajouté dans ce candidat. Recette exhaustive et autorisation avant publication ; .126 reste la base publique.
 
 ## 0.1.126 · Cumul Blender et interface, recette pondérée (publiée et vérifiée)
