@@ -1,6 +1,6 @@
 /** J6 offset U analytic study, independent from the straight baseline.
  * All XZ boxes local; heights absolute. No visible geometry or gameplay integration. */
-import {J6,worldPoint,localPoint,type Pose,type Bounds,type Terrain,type Surface,type Volume,type Foot,type Walker} from './construction-mezzanine.ts';
+import {J6,sweepLevelVolumes,worldPoint,localPoint,type Pose,type Bounds,type Terrain,type Surface,type Volume,type Foot,type Walker} from './construction-mezzanine.ts';
 export const J6U=Object.freeze({height:3.15,lowCount:10,highCount:11,landingHeight:1.50,lowCenter:-1.02,highCenter:.60,lowEntry:-2.22,lowEnd:-5.42,highStart:-5.02,deckFront:-1.50,landingBack:-6.92,requiredHeadroom:J6.bodyHeight+.05});
 export type UPortal={id:string;from:string;to:string;axis:'x'|'z';direction:1|-1;at:number;spanMin:number;spanMax:number;fromY:number;toY:number};
 export type USeat={id:string;dependent:string;support:string;z:number;xMin:number;xMax:number;yMin:number;yMax:number};
@@ -101,5 +101,101 @@ export function surfaceHeightU(p:UPlan,w:Walker,terrain:Terrain):number|undefine
  if(w.surfaceId==='ground'){const t=terrain(w.x,w.z);return t.dry&&finite(t.y)?t.y:undefined;}
  const q=localPoint(p.pose,w.x,w.z),s=p.surfaces.find(t=>t.id===w.surfaceId);if(!s)return undefined;
  const b=s.bounds;return q.x>=b.xMin-eps&&q.x<=b.xMax+eps&&q.z>=b.zMin-eps&&q.z<=b.zMax+eps?s.y:undefined;
+}
+
+
+export type UCrossing={id:string;from:string;to:string;axis:'x'|'z';x:number;z:number;fromY:number;toY:number};
+export type USample=Walker&{y:number};
+export type UWalkResult={walker:Walker;blocked:boolean;why?:string;samples:USample[];crossings:UCrossing[]};
+type Point={x:number;z:number};
+const other=(axis:'x'|'z')=>axis==='x'?'z':'x';
+const tread=(id:string)=>id.startsWith('low:')||id.startsWith('high:');
+const span=(p:UPortal,v:Point)=>v[other(p.axis)]>=p.spanMin+J6.radius-eps&&v[other(p.axis)]<=p.spanMax-J6.radius+eps;
+function diskOverlaps(p:Point,b:Bounds){return Math.hypot(Math.max(b.xMin-p.x,0,p.x-b.xMax),Math.max(b.zMin-p.z,0,p.z-b.zMax))<=J6.radius+eps;}
+/** Separate U study walker. All transitions are explicit oriented seams, including the transverse landing seam. */
+export function advanceMezzanineU(p:UPlan,w:Walker,dx:number,dz:number,terrain:Terrain,obstacles:readonly Volume[]=[]):UWalkResult{
+ let walker:Walker={x:w.x,z:w.z,surfaceId:w.surfaceId};const samples:USample[]=[],crossings:UCrossing[]=[];
+ const stop=(why:string):UWalkResult=>({walker,blocked:true,why,samples,crossings});
+ if('y' in w||!finite(w.x,w.z,dx,dz)||!validateMezzanineU(p,terrain))return stop('état/plan invalide');
+ if(obstacles.some(v=>!finite(v.bounds.xMin,v.bounds.xMax,v.bounds.zMin,v.bounds.zMax,v.yMin,v.yMax)||v.bounds.xMin>=v.bounds.xMax||v.bounds.zMin>=v.bounds.zMax||v.yMin>=v.yMax||p.volumes.some(q=>q.id===v.id)))return stop('obstacle invalide');
+ let local=localPoint(p.pose,w.x,w.z),y=surfaceHeightU(p,w,terrain);
+ if(y===undefined)return stop('surface invalide');
+ const solids=[...p.volumes,...obstacles];
+ function contacts(id:string,a:Point,b:Point,y0:number,y1:number){
+  const allow=new Set<string>(),q=p.portals.find(q=>q.from===id);
+  if(q&&tread(q.to)&&span(q,a)&&span(q,b)&&q.direction*(a[q.axis]-q.at)<=eps&&q.direction*(b[q.axis]-q.at)<=eps&&q.toY-y0<=J6.maxStep+eps&&q.toY-y1<=J6.maxStep+eps&&q.toY>=Math.max(y0,y1)-eps)allow.add(q.to);
+  return allow;
+ }
+ const hit=sweepLevelVolumes(local,local,y,y,solids,contacts(walker.surfaceId,local,local,y,y));if(hit)return stop('départ obstrué '+hit.id);
+ const push=(v:Point,h:number,id:string)=>{walker={...worldPoint(p.pose,v.x,v.z),surfaceId:id};local=v;y=h;samples.push({...walker,y:h});};
+ const heightAt=(v:Point,id:string)=>surfaceHeightU(p,{...worldPoint(p.pose,v.x,v.z),surfaceId:id},terrain);
+ function segment(end:Point):string|undefined{
+  const h=heightAt(end,walker.surfaceId);if(h===undefined||y===undefined)return 'hors surface';
+  if(Math.abs(h-y)>J6.maxStep+eps)return 'marche terrain';
+  const e=sweepLevelVolumes(local,end,y,h,solids,contacts(walker.surfaceId,local,end,y,h));if(e)return 'contact '+e.id;
+  push(end,h,walker.surfaceId);return undefined;
+ }
+ function probe(end:Point,depth=0):string|undefined{
+  if(depth>3)return 'portails multiples hors borne';
+  const id=walker.surfaceId;
+  let chosen:{q:UPortal;f:number;seam:Point;to:string}|undefined;
+  for(const q of p.portals){
+   const dir=q.from===id?q.direction:q.to===id?-q.direction:0;if(!dir)continue;
+   const d=end[q.axis]-local[q.axis];
+   if(dir*d<=eps||dir*(local[q.axis]-q.at)>eps||dir*(end[q.axis]-q.at)<-eps)continue;
+   const f=Math.max(0,Math.min(1,(q.at-local[q.axis])/d)),seam={x:local.x+(end.x-local.x)*f,z:local.z+(end.z-local.z)*f};seam[q.axis]=q.at;
+   if(!span(q,seam))continue;
+   if(!chosen||f<chosen.f)chosen={q,f,seam,to:q.from===id?q.to:q.from};
+  }
+  if(!chosen)return segment(end);
+  const {q,seam,to}=chosen,err=segment(seam);if(err)return err;
+  const h=heightAt(seam,to);if(h===undefined||y===undefined||Math.abs(h-y)>J6.maxStep+eps)return 'portail vertical';
+  const fromY=y,exempt=new Set<string>();if(tread(id))exempt.add(id);if(tread(to))exempt.add(to);
+  const e=sweepLevelVolumes(seam,seam,fromY,h,solids,exempt);if(e)return 'contact portail '+e.id;
+  crossings.push({id:q.id,from:id,to,axis:q.axis,x:seam.x,z:seam.z,fromY,toY:h});push(seam,h,to);
+  if(Math.hypot(end.x-seam.x,end.z-seam.z)<=eps)return undefined;
+  return probe(end,depth+1);
+ }
+ const target=localPoint(p.pose,w.x+dx,w.z+dz),origin={...local},distance=Math.hypot(target.x-origin.x,target.z-origin.z);
+ if(distance>100)return stop('déplacement hors borne étude');
+ const count=Math.ceil(distance/(4.7/60));
+ for(let i=1;i<=count;i++){const err=probe({x:origin.x+(target.x-origin.x)*i/count,z:origin.z+(target.z-origin.z)*i/count});if(err)return stop(err);}
+ return {walker,blocked:false,samples,crossings};
+}
+/** Probe footprint clearance for ground-only routes; no waiver at stair seam.
+ * Use only genuinely walked ground probes up to approach (not a synthetic elevated walker).
+ * Terrain sampling <=.10 grid plus circumference, no guarantee between samples. */
+export function groundRouteClearanceU(p:UPlan,points:readonly Walker[],terrain:Terrain){
+ let minHeadroom=Infinity,groundMin=Infinity,groundMax=-Infinity;
+ const fail=()=>({ok:false,minHeadroom,groundMin,groundMax});
+ if(!points.length)return fail();
+ for(const w of points){
+  if(w.surfaceId!=='ground'||!finite(w.x,w.z))return fail();
+  const q=localPoint(p.pose,w.x,w.z);let highest=-Infinity;
+  const check=(x:number,z:number)=>{
+   if(Math.hypot(x-q.x,z-q.z)>J6.radius+eps)return true;
+   const v=worldPoint(p.pose,x,z),t=terrain(v.x,v.z);if(t.dry!==true||!finite(t.y))return false;
+   highest=Math.max(highest,t.y);groundMin=Math.min(groundMin,t.y);groundMax=Math.max(groundMax,t.y);return true;
+  };
+  if(!sample(box(q.x-J6.radius,q.x+J6.radius,q.z-J6.radius,q.z+J6.radius),check))return fail();
+  const n=Math.ceil(2*Math.PI*J6.radius/J6.sample);
+  for(let i=0;i<n;i++)if(!check(q.x+J6.radius*Math.cos(2*Math.PI*i/n),q.z+J6.radius*Math.sin(2*Math.PI*i/n)))return fail();
+  for(const v of p.volumes){
+   if(!diskOverlaps(q,v.bounds)||v.yMax<=highest+eps)continue;
+   minHeadroom=Math.min(minHeadroom,v.yMin-highest);
+  }
+ }
+ return {ok:minHeadroom>=J6U.requiredHeadroom-eps,minHeadroom,groundMin,groundMax};
+}
+export function canRemoveMezzanineUPart(p:UPlan,part:string,w:Walker,terrain:Terrain):{ok:boolean;why?:string}{
+ const fail=(why:string)=>({ok:false,why});
+ if(advanceMezzanineU(p,w,0,0,terrain).blocked)return fail('état/plan invalide');
+ if(p.feet.some(f=>f.id===part))return fail('appui dépendant');
+ if(part==='deck'||part==='landing')return fail('assise dépendante');
+ if(part!=='stair')return fail('pièce invalide');
+ if(w.surfaceId!=='ground')return fail('dernier accès / occupation');
+ const a=localPoint(p.pose,w.x,w.z);
+ if(p.volumes.some(v=>!v.id.startsWith('deck-')&&diskOverlaps(a,v.bounds)))return fail('occupation dessous escalier/palier');
+ return {ok:true};
 }
 
