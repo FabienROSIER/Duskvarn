@@ -1,0 +1,139 @@
+{
+  "source": "c3ea1890adba3c5bd9b5f960db8879bed58b22af",
+  "public": "https://fabienrosier.github.io/Duskvarn/",
+  "workflow_run": 51582317330,
+  "ci_gate_job": 159458481338,
+  "pages_deploy_job": 159458823530,
+  "artifact": {
+    "id": 17770317262,
+    "bytes": 5043355,
+    "sha256": "1b0a70c25d914651800a19d5b9450aa8ce8e87a37e920617b9672b96590d8816"
+  },
+  "manifest": {
+    "files": 81,
+    "bytes_of_files": 10309161,
+    "sha256": "30dd1f92884f7d15a2357fdf8998ccbae616573307b3733af6fde69969d844e8",
+    "post_verified": 81
+  },
+  "workers": 1,
+  "retry": 0,
+  "stats": {
+    "startTime": "2026-12-24T13:12:34.409Z",
+    "duration": 111537.022,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "file": "auvent-render.spec.ts",
+      "title": "tactile : auvent puis ancrage réel du second, passage et scierie active",
+      "line": 11,
+      "column": 50,
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 24073,
+          "retry": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "file": "canot-browser.spec.ts",
+      "title": "le nouveau GLB ne démarre pas tant que la navigation est verrouillée",
+      "line": 89,
+      "column": 1,
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 3466,
+          "retry": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "file": "construction-catalogue-lecture.spec.ts",
+      "title": "portrait court : une vraie carte entière avant tout défilement, sur le carnet acquis seed42",
+      "line": 8,
+      "column": 1,
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 19531,
+          "retry": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "file": "deplacement-etabli.spec.ts",
+      "title": "tactile : la première visée et les suivantes respectent le choix Libre ou Lié du déplacement",
+      "line": 82,
+      "column": 1,
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 41345,
+          "retry": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "file": "plancher-porteur.spec.ts",
+      "title": "P1a support explicite, vrai GLB et carnet · 320×480",
+      "line": 17,
+      "column": 2,
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 19948,
+          "retry": 0,
+          "errors": 0
+        }
+      ]
+    }
+  ],
+  "original_hashes": {
+    "smoke.json": "eb27a44eeafe3b88f668d50b76c7e61d72b0d953ca0ca07facae5831925f0f16",
+    "smoke.log": "a11c328a515df23321f994497ac69af1bb5e38e8664fa524439f79b4b304a28f"
+  },
+  "captures": {
+    "auvent-apercu.png": {
+      "bytes": 125907,
+      "sha256": "f37c284f6bb72a222a0d40e3df10459876eb1b31a4d9b6e53a0a8077625ea4d9"
+    },
+    "auvent-pose.png": {
+      "bytes": 163583,
+      "sha256": "b42fbd67d7a9450e24b493e592f63a55dd5188800f9c762f5c35efff91609abc"
+    },
+    "auvent-debit.png": {
+      "bytes": 176414,
+      "sha256": "9ee9308a9ca485d144f004c1aa81d85b3f5858b5dbb432d92ba0161e1e1f24ed"
+    },
+    "catalogue-320-initial.png": {
+      "bytes": 126911,
+      "sha256": "99ab5ccffb77b0fe6f61910fe01fe0dfcc5e7d4e15614b7c72bd31d5913f41cf"
+    },
+    "catalogue-320-selected.png": {
+      "bytes": 137239,
+      "sha256": "03d4c7818e1269cf4e122fb8ca75f5308ba9520af481bdfa999bfb59355d7f48"
+    },
+    "p1-avant.png": {
+      "bytes": 95906,
+      "sha256": "dbb34748b24f854adb88fb62156ed09b1560cad5b0a4275fc9e635ac8e48dc82"
+    },
+    "p1-apres.png": {
+      "bytes": 123660,
+      "sha256": "6437b3dccef2cb04bb9b2263aa4497b6a387b4916712d17fdd1e90b73b5772ff"
+    }
+  }
+}
