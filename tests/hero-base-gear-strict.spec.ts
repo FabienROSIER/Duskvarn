@@ -15,7 +15,7 @@ for(const mode of ['abort','held'] as const)test('Pic/Cape I '+mode+' : statut P
  // Real harvest with the authored asset absent; output/gesture remain historical.
  await expect(page.locator('#gather')).toBeEnabled();await expect(page.locator('#gather span')).toHaveText('Miner');
  await expect(scene).toHaveAttribute('data-pic','secours');await expect(scene).toHaveAttribute('data-cape','secours');
- await page.locator('#gather').tap();await expect(scene).toHaveAttribute('data-gesture','mine');await expect(scene).toHaveAttribute('data-pic-visible','non');
+ await page.locator('#gather').tap();await expect(scene).toHaveAttribute('data-gesture','pickup');await expect(scene).toHaveAttribute('data-pic-visible','non');
  await page.locator('#pause').tap();const before=await page.evaluate(k=>localStorage.getItem(k)!,key);expect((await read()).bag.pierre).toBe(3);expect((await read()).atelier).toMatchObject({pic:true,cape:true});
  // While Pause is open, standard transport deadline still elapses; no game clock manipulation.
  await expect(scene).toHaveAttribute('data-pic-model-status','indisponible',{timeout:15000});
