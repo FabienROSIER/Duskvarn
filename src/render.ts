@@ -1,4 +1,5 @@
 import {makeStationUpgrades,stationVariant,replaceStationMesh,type StationUpgradeName} from './station-upgrades.ts';
+import {makeCanopy,canopyVisual} from './auvent-display.ts';
 import {makeMaritimeOptics} from './amers-optiques-baked.ts';
 import {makeCordeTreuil} from './corde-treuil-baked.ts';
 import {makeWinchRivage} from './treuil-rivage-baked.ts';
@@ -950,7 +951,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const goodLine=mesh(ringGeo,signalMat),badLine=mesh(crossGeo,signalMat);
   goodLine.position.y=.075;badLine.position.y=.076;badLine.rotation.y=PI/4;
   const ghostMark=new T.Group();ghostMark.add(goodLine,badLine);preview.add(ghostMark);
-  const ghosts:Record<Kind,T.Group>={caillebotis:new T.Group(),casier:new T.Group(),jardin:new T.Group(),scierie:new T.Group(),etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),porte:new T.Group(),toit:new T.Group()};
+  const ghosts:Record<Kind,T.Group>={auvent:new T.Group(),caillebotis:new T.Group(),casier:new T.Group(),jardin:new T.Group(),scierie:new T.Group(),etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),porte:new T.Group(),toit:new T.Group()};
   const fireGhost=mesh(base,previewMat);
   ghosts.feu.add(fireGhost,mesh(flame,previewMat));
   const gardenGhost=mesh(bed,previewMat);
@@ -958,12 +959,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   bladeGhost.position.y=bladeHeight;
   ghosts.jardin.add(gardenGhost);ghosts.scierie.add(sawGhost,bladeGhost);
   let doorGhost:ReturnType<typeof doorVisual>|undefined;
+  let canopyGhost:ReturnType<typeof canopyVisual>|undefined,canopyVeil:T.MeshStandardMaterial|undefined;
   const wallGhost=mesh(fencing,previewMat);ghosts.mur.add(wallGhost);
   const roofGhostFrame=mesh(covers[0],previewMat),roofGhostCloth=mesh(covers[1],previewMat);
   const previewClothMat=previewMat.clone();previewClothMat.side=T.DoubleSide;previewClothMat.forceSinglePass=true;
   ghosts.toit.add(roofGhostFrame,roofGhostCloth);
   for(const g of Object.values(ghosts)) {g.visible=false;g.renderOrder=5;preview.add(g);}
-  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,atelier?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh,door?:ReturnType<typeof doorVisual>}>();
+  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,atelier?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh,door?:ReturnType<typeof doorVisual>,canopy?:ReturnType<typeof canopyVisual>}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
@@ -1223,6 +1225,16 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       .finally(()=>{constructionLoading=false;});
   }
   preloadConstruction();
+  canvas.dataset.auvent='attente';canvas.dataset.auventPreview='aucun';
+  const canopyAsset=createAtelierAssetSlot(async n=>makeCanopy(constructionRetryUrl(new URL('./assets/auvent-travail.glb',import.meta.url).href,n)),status=>{
+    const parts=canopyAsset.asset()?.parts;
+    if(status==='blender'&&parts){
+      for(const part of Object.values(parts))shared.add(part.geometry);
+      canopyGhost=canopyVisual(ghosts.auvent,parts,previewMat,previewClothMat);
+      canopyVeil=parts.CanopyCloth.material.clone();canopyVeil.transparent=true;canopyVeil.opacity=.32;canopyVeil.depthWrite=false;canopyVeil.forceSinglePass=true;
+    }
+    canvas.dataset.auvent=status;canvas.dispatchEvent(new Event('auvent-model-status'));
+  });
   let quayModel:Awaited<ReturnType<typeof makeQuay>>|undefined;
   let quayAttempted=false,quayLoading=false,quayAttempt=0;
   canvas.dataset.quaiRivage='attente';
@@ -1355,6 +1367,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     void loadDecor();
     if(canvas.dataset.lisiere==='indisponible')preloadLisiere(true);
     if(canvas.dataset.constructionBois==='indisponible')preloadConstruction(true);
+    if(canopyAsset.status()==='indisponible')void canopyAsset.request(true);
     if(refugeAttempted)preloadRefuge(true);
     if(hearthWanted)preloadHearth(true);
     if(shelterAttempted)preloadShelter(true);
@@ -1576,6 +1589,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const chosen=firstChoiceShelterId(s);
     let roofsBlender=0,roofsRivage=0,chosenRoof=false,nearRoof='aucun';
     let wallII=0,wallIITemporary=0,doorOpen=0,doorClosed=0;
+    let canopyCount=0,canopyVeiled=0;
     const atelierCounts={benchI:0,benchII:0,benchProvisoire:0,casier:0,caillebotis:0};
     const trianglesRendus: string[]=[];
     const upgradeCounts={Mur:[0,0,0],Etabli:[0,0,0],Scierie:[0,0,0],Jardin:[0,0,0]};
@@ -1666,6 +1680,18 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
           if(b.doorOpen)doorOpen++;else doorClosed++;}
       }
       o.root.position.set(b.x,y,b.z);o.root.rotation.y=b.kind==='mur'||b.kind==='porte'?-b.a:b.a;
+      if(b.kind==='auvent'){
+        void canopyAsset.request();const parts=canopyAsset.asset()?.parts;
+        if(!o.canopy&&parts)o.canopy=canopyVisual(o.root,parts);
+        o.root.visible=!!o.canopy;
+        if(o.canopy&&parts){
+          canopyCount++;
+          const distance=dist(s.player,b),nearGhost=s.cameraMode==='construction'&&!!ghost&&(ghost.kind==='scierie'||ghost.kind==='auvent')&&dist(ghost.p,b)<3;
+          const veil=nearGhost||distance<7&&roofInFrontOfCarrier(o.canopy.cloth,s,o.canopy.cloth.material===canopyVeil);
+          o.canopy.cloth.material=veil?canopyVeil!:parts.CanopyCloth.material;if(veil)canopyVeiled++;
+        }
+      }
+
       if(o.roof&&o.roofFrame){
         const original=b.id===chosen;
         if(!original&&!shelterAttempted)preloadShelter();
@@ -1715,6 +1741,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         }
       }
     }
+    canvas.dataset.auventRendus=String(canopyCount);canvas.dataset.auventVoiles=String(canopyVeiled);
     const renderedTriangles=trianglesRendus.join('|');
     if(canvas.dataset.caillebotisTrianglesRendus!==renderedTriangles)canvas.dataset.caillebotisTrianglesRendus=renderedTriangles;
     for(const [name,count] of Object.entries(upgradeCounts)){
@@ -1777,6 +1804,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(canvas.dataset.toitPose!==roofPlacement)canvas.dataset.toitPose=roofPlacement;
     if(g?.kind==='mur')preloadWall();
     if(g?.kind==='porte')preloadConstruction();
+    if(g?.kind==='auvent')void canopyAsset.request();
+    canvas.dataset.auventPreview=g?.kind==='auvent'?(canopyGhost?'blender':canopyAsset.status()):'aucun';
+    canvas.dataset.auventPose=g?.kind==='auvent'?(g.valid&&canopyGhost?'valide':'refuse'):'aucun';
     canvas.dataset.portePreview=g?.kind==='porte'?(doorGhost?'blender':canvas.dataset.constructionBois??'chargement'):'aucun';
     wallGhost.visible=wallReady();
     const wallPreview=g?.kind==='mur'?wallSource():'aucun';
@@ -1803,8 +1833,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     preview.position.set(x,Math.max(.06,constructionGround(s,x,z))+.028,z);preview.rotation.y=g.kind==='mur'||g.kind==='porte'?-g.a:g.a;
     previewMat.color.setHex(g.valid?0x58d9a8:0xe37c6c);previewClothMat.color.copy(previewMat.color);signalMat.color.setHex(g.valid?0xa2f9cf:0xffa08b);
     goodLine.visible=g.valid;badLine.visible=!g.valid;
-    ghostMark.scale.set((g.kind==='mur'||g.kind==='porte')?1.48:g.kind==='toit'?1.81:.86,1,(g.kind==='mur'||g.kind==='porte')?.53:g.kind==='toit'?1.34:.86);
-    for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind&&(k!=='feu'||hearthReady())&&(k!=='toit'||roofReady());
+    ghostMark.scale.set((g.kind==='mur'||g.kind==='porte')?1.48:g.kind==='toit'?1.81:g.kind==='auvent'?2.1:.86,1,(g.kind==='mur'||g.kind==='porte')?.53:g.kind==='toit'?1.34:g.kind==='auvent'?1.9:.86);
+    for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind&&(k!=='feu'||hearthReady())&&(k!=='toit'||roofReady())&&(k!=='auvent'||!!canopyGhost);
   }
   let pending:Action|undefined,owner:State|undefined,action:ActionPose;
   function gesture(s:State,kind:Gesture,target?:Point,node?:string){
@@ -2282,6 +2312,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         for(const part of Object.values(winchModel.parts))shared.delete(part.geometry);
         winchModel.dispose();
       }
+      const canopyParts=canopyAsset.asset()?.parts;
+      if(canopyParts)for(const part of Object.values(canopyParts))shared.delete(part.geometry);
+      canopyAsset.dispose();canopyVeil?.dispose();
       if(constructionModel){
         for(const part of Object.values(constructionModel.parts))shared.delete(part.geometry);
         constructionModel.dispose();

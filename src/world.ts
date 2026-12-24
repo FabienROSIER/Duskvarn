@@ -1,4 +1,4 @@
-import {CANOPY_POSTS,CANOPY_POST_RADIUS,CANOPY_POST_CENTRES,canopyPoint,canopyAreas,canopyConflict,canopyGroundValid,polygonsOverlap} from './construction-auvent.ts';
+import {CANOPY_POSTS,CANOPY_POST_RADIUS,CANOPY_POST_CENTRES,canopyPoint,canopyAreas,canopyConflict,canopyGroundValid,canopySocketFits,polygonsOverlap} from './construction-auvent.ts';
 import {angleAigu,conflit,contour,triangle} from './jonctions.ts';
 import {aulnaieDeck,veillemerDeck,VEILLEMER_CLAIE,VEILLEMER_CORDAGE,PONTON_AULNAIE,DIGUE_MANIVELLE,type DiguePosition} from './aulnaie.ts';
 import {aiguillesDeck,aiguillesService} from './aiguilles.ts';
@@ -706,8 +706,10 @@ export function place(s:State,kind:Build,p:P&{angleSol?:number},a:number,allowCr
     s.cable=load?{phase:'reception',load}:{phase:'retour',elapsed:0,braked:false};
   }
   s.buildings.push({id:'pose-'+ ++s.serial,kind,...(p.angleSol?{angleSol:p.angleSol}:{}),x:p.x,z:p.z,a:range(a,-100,100),...(kind==='toit'?{roofPaid:true as const}:{})});discover(s);
+  const installed={...p,a},ground=(x:number,z:number)=>constructionGround(s,x,z);
+  const linked=kind==='auvent'||kind==='scierie'?s.buildings.some(b=>kind==='auvent'?b.kind==='scierie'&&canopySocketFits(installed,b,ground):b.kind==='auvent'&&canopySocketFits(b,installed,ground)):false;
   const notice=kind==='feu'&&!hearthBurns(s,p)?'Foyer posé. Sous la pluie, abrite-le sous un toit.':
-    ({auvent:'Auvent de travail posé · scierie alignée à son emplacement.',caillebotis:'Caillebotis posé · réduit le froid humide sur les lattes.',casier:'Casier posé · Fabriquer → Camp pour ranger.',jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',porte:'Porte installée. Approche-toi pour l’ouvrir.',toit:'L’abri coupe la pluie.'})[kind];
+    ({auvent:linked?'Auvent de travail posé · scierie alignée à son emplacement.':'Auvent de travail posé · emplacement de scierie disponible.',caillebotis:'Caillebotis posé · réduit le froid humide sur les lattes.',casier:'Casier posé · Fabriquer → Camp pour ranger.',jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:linked?'Scierie alignée sous l’auvent · Fabriquer → Camp pour débiter.':'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',porte:'Porte installée. Approche-toi pour l’ouvrir.',toit:'L’abri coupe la pluie.'})[kind];
   return accepted(notice+(fromCable?' Pierres prises dans le bac.':'')+(costText(fromCrate)?' Appoint pris dans le casier.':''));
 }
 // The sail itself is free; distinguish an existing fire sheltered by that roof from the next build.

@@ -356,6 +356,7 @@ body.aboard .field-tools{display:flex;width:auto}body.aboard .field-tools :is(#a
  .builder .blueprints button:nth-child(n+5) {grid-column:span 3}
  /* Le neuvième plan porte un nom long : deux colonnes conservent sa lisibilité. */
  .builder .blueprints #build-deck {grid-column:span 6}
+ .builder .blueprints #build-auvent {grid-column:span 6}
  body:has(#build-panel:not([hidden])) .messages {bottom:max(calc(var(--edge-bottom) + 243px),52dvh)}
  body:has(#build-panel:not([hidden])) .cameras {display:none}
 }
