@@ -7,9 +7,12 @@ export type LegRig=Readonly<{
   ankleFromSole:Readonly<V3>;
   /** Preferred direction of the bend, in actor space, not an Euler axis. */
   kneePole:Readonly<V3>;
+  /** Conservative contact hull recovered from the authored low boot vertices. */
+  soleHull?:readonly Readonly<V3>[];
 }>;
 export type LegSolution={knee:V3;ankle:V3;limited:boolean};
-type GaitLeg=LegSolution&{sole:V3;target:V3;planted:boolean;lift:number};
+type GaitLeg=LegSolution&{sole:V3;target:V3;planted:boolean;lift:number;supportNormal?:V3};
+type SupportPlane=Readonly<{height:number;slopeX:number;slopeZ:number}>;
 type GaitFrame={phase:number;stride:number;hasPose:boolean;legs:[GaitLeg,GaitLeg]};
 type GaitMode='walk'|'reduced'|'seated';
 type Terrain=(x:number,z:number)=>number;
@@ -56,7 +59,7 @@ export function solveTwoSegments(hip:Readonly<V3>,target:Readonly<V3>,pole:Reado
 
 /** Keep one solver per visible actor. Outputs are reused and must be read before the next sample. */
 export function createHeroGait(rigs:readonly [LegRig,LegRig],terrain:Terrain,
-  options:Readonly<{stance?:number;stride?:number;minimumStride?:number;clearance?:number;maxSlopeOffset?:number}>={}){
+  options:Readonly<{stance?:number;stride?:number;minimumStride?:number;clearance?:number;maxSlopeOffset?:number;supportPlane?:(x:number,z:number)=>SupportPlane|undefined;rampActive?:()=>boolean;rawTerrain?:Terrain}>={}){
   // Faster gaits spend less of each cycle on the ground.
   const STANCE=options.stance??.58, REST=STANCE*.5;
   if(!(STANCE>0&&STANCE<1))throw new RangeError('Durée d’appui invalide');
@@ -103,8 +106,54 @@ export function createHeroGait(rigs:readonly [LegRig,LegRig],terrain:Terrain,
     }
   }
   function solve(i:number,rootY:number,tx:number,tz:number,lift:number,
-    contact:boolean,hip:Readonly<V3>,c:number,q:number){
+    contact:boolean,hip:Readonly<V3>,c:number,q:number,rx:number,rz:number){
     const out=frame.legs[i],rig=rigs[i],ankle=rig.ankleFromSole;
+    delete out.supportNormal;
+    const support=options.supportPlane,ramp=options.rampActive?.(),hull=rig.soleHull??[],rawTerrain=options.rawTerrain??terrain;
+    const yaw=(v:Readonly<V3>)=>({x:v.x*c+v.z*q,y:v.y,z:-v.x*q+v.z*c});
+    const slopeAt=(x:number,z:number)=>{
+      const p=support?.(x,z);if(p)return p;
+      if(!ramp)return;
+      // A low boot can straddle the real toe while its centre is still on
+      // terrain. Discover the actual ramp through the authored contact hull.
+      for(const v of hull){const w=yaw(v),side=support?.(x+w.x,z+w.z);if(side&&(side.slopeX||side.slopeZ))return {...side,height:rawTerrain(x,z)};}
+    };
+    const surface=slopeAt(tx,tz);
+    // A verified, finite authored plane may use its actual height rather than
+    // the historical terrain grade clamp. If reach is insufficient, retract
+    // the foot target towards the neutral sole within that same paid support.
+    // Ordinary terrain and flat-deck targets retain the exact historical path.
+    if(surface&&hull.length>=3&&(surface.slopeX!==0||surface.slopeZ!==0||ramp)){
+      const min=Math.abs(rig.thigh-rig.shin)+Math.min(rig.thigh,rig.shin)*1e-5,max=rig.thigh+rig.shin-Math.min(rig.thigh,rig.shin)*1e-5;
+      const offset=yaw(ankle);
+      const candidate=(tx:number,tz:number)=>{
+        const plane=slopeAt(tx,tz);if(!plane)return;
+        const norm=Math.hypot(plane.slopeX,1,plane.slopeZ),nx=-plane.slopeX/norm,ny=1/norm,nz=-plane.slopeZ/norm;
+        const tilt=(v:Readonly<V3>)=>{const parallel=(nx*v.x+nz*v.z)/(1+ny);return {x:v.x+nx*(v.y-parallel),y:ny*v.y-nx*v.x-nz*v.z,z:v.z+nz*(v.y-parallel)};};
+        const o=tilt(offset);let sy=plane.height;
+        // Bounded precomputed hull, not a per-frame skin scan. On a continuous
+        // plane the same authored height suffices; at the toe/portal sample
+        // actual support under each contact corner (ordinary terrain outside).
+        for(const v of hull){const w=tilt(yaw(v)),x=tx+w.x,z=tz+w.z,other=support?.(x,z);
+          const height=other?.height??rawTerrain(x,z);if(Number.isFinite(height))sy=Math.max(sy,height-w.y);
+        }
+        sy+=clearance+lift;
+        const txa=tx+o.x,tya=sy+o.y,tza=tz+o.z,d=Math.hypot(txa-hip.x,tya-hip.y,tza-hip.z);
+        return {tx,tz,sy,ax:o.x,ay:o.y,az:o.z,txa,tya,tza,nx,ny,nz,reachable:d>=min&&d<=max};
+      };
+      let best=candidate(tx,tz),retracted=false;
+      if(!best?.reachable){
+        for(let j=1;j<=8;j++){const u=j/8,next=candidate(mix(tx,rx,u),mix(tz,rz,u));if(next?.reachable){best=next;retracted=true;break;}}
+      }
+      if(best){
+        const {tx,tz,sy,ax,ay,az,txa,tya,tza,nx,ny,nz}=best;
+        out.target.x=tx;out.target.y=sy;out.target.z=tz;targetAnkle.x=txa;targetAnkle.y=tya;targetAnkle.z=tza;
+        pole.x=rig.kneePole.x*c+rig.kneePole.z*q;pole.y=rig.kneePole.y;pole.z=-rig.kneePole.x*q+rig.kneePole.z*c;
+        solveTwoSegments(hip,targetAnkle,pole,rig.thigh,rig.shin,out);
+        out.sole.x=out.ankle.x-ax;out.sole.y=out.ankle.y-ay;out.sole.z=out.ankle.z-az;
+        out.supportNormal={x:nx,y:ny,z:nz};out.limited||=retracted;out.planted=contact&&!out.limited;out.lift=lastLift[i]=lift;return;
+      }
+    }
     const h=terrain(tx,tz),valid=Number.isFinite(h);
     const floor=clamp(valid?h:rootY,rootY-slope,rootY+slope);
     const ox=ankle.x*c+ankle.z*q,oz=-ankle.x*q+ankle.z*c;
@@ -187,7 +236,7 @@ export function createHeroGait(rigs:readonly [LegRig,LegRig],terrain:Terrain,
         tx=mix(settleFrom[i].x,rx,b);tz=mix(settleFrom[i].z,rz,b);
         lift=settleLift[i]*(1-b);contact=lift<1e-4;
       }
-      solve(i,p.y,tx,tz,lift,contact,hips[i],c,q);
+      solve(i,p.y,tx,tz,lift,contact,hips[i],c,q,rx,rz);
     }
     x=p.x;z=p.z;heading=p.heading;frame.phase=cycles%1;
     return frame;

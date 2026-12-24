@@ -1,4 +1,5 @@
 import {mountAiguilles} from './calcaire-visual.ts';
+import {rivageBakedGeometry} from './rivage-resources-baked.ts';
 import type {CalcairePart} from './calcaire-blender.ts';
 import {clochesInset} from './cloches.ts';
 import * as T from 'three';
@@ -144,50 +145,30 @@ function relief(seed: number, l: ShoalLandmarks, detail: Detail) {
   return mesh;
 }
 
-export function basaltSliver() {
-  const geo = new T.CylinderGeometry(0.60, 0.83, 1, 7, 2);
-  const pos = geo.attributes.position, ink = new T.Color(), colors: number[] = [];
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), a = Math.atan2(z, x);
-    const chipped = 0.94 + Math.sin(a * 3 + 0.64) * 0.13 + Math.cos(a * 5 + 0.37) * 0.07;
-    const top = y + 0.5;
-    pos.setXYZ(i, x * chipped + top * 0.20, y * 0.76 + 0.27 + top * (x * 0.18 - z * 0.18), z * chipped - top * 0.10);
-    ink.copy(pigment.basalt).lerp(pigment.cleave, 0.25 + top * 0.37 + Math.cos(a * 2) * 0.13);
-    if (top > 0.35 && top < 0.75) ink.lerp(pigment.seam, 0.23);
-    colors.push(ink.r, ink.g, ink.b);
-  }
-  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
-  geo.clearGroups();
-  geo.computeVertexNormals();
-  return geo;
+type DecorModels={basalt:T.BufferGeometry;bent:T.BufferGeometry};
+
+/** A supplied mesh is accepted only if its visible buffers are exactly the authored bake. */
+function sameAttribute(a:T.BufferAttribute|T.InterleavedBufferAttribute|null|undefined,b:T.BufferAttribute|T.InterleavedBufferAttribute|null|undefined){
+  if(!(a instanceof T.BufferAttribute)||!(b instanceof T.BufferAttribute)||a.itemSize!==b.itemSize||a.count!==b.count||
+     a.normalized!==b.normalized||a.array.constructor!==b.array.constructor||a.array.byteLength!==b.array.byteLength)return false;
+  const x=new Uint8Array(a.array.buffer,a.array.byteOffset,a.array.byteLength),y=new Uint8Array(b.array.buffer,b.array.byteOffset,b.array.byteLength);
+  return x.every((v,i)=>v===y[i]);
+}
+function sameDecor(a:T.BufferGeometry|undefined,b:T.BufferGeometry){
+  return a instanceof T.BufferGeometry&&sameAttribute(a.index,b.index)&&
+    ['position','normal','color'].every(key=>sameAttribute(a.getAttribute(key),b.getAttribute(key)));
 }
 
-export function bentTuft() {
-  const points: number[] = [], colors: number[] = [], index: number[] = [];
-  const tint = new T.Color();
-  for (let blade = 0; blade < 7; blade++) {
-    const a = blade * 2.399963, ca = Math.cos(a), sa = Math.sin(a), base = points.length / 3;
-    const height = 0.42 + 0.30 * Math.cos(blade * 1.16) ** 2;
-    for (let row = 0; row <= 3; row++) {
-      const t = row / 3;
-      const tipward = t * t;
-      const x = (0.095 + 0.28 * t) * ca + 0.12 * tipward, z = (0.095 + 0.21 * t) * sa + 0.49 * tipward;
-      const half = [0.038, 0.081, 0.048, 0.005][row];
-      tint.copy(pigment.twig).lerp(pigment.leaf, fade(t, 0, 0.68)).lerp(pigment.tip, fade(t, 0.55, 1) * 0.72);
-      for (const sign of [-1, 1]) {
-        points.push(x + sa * half * sign, t * height, z - ca * half * sign);
-        colors.push(tint.r, tint.g, tint.b);
-      }
-      const i = base + row * 2;
-      if (row < 3) index.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
-    }
-  }
-  const geo = new T.BufferGeometry();
-  geo.setAttribute('position', new T.Float32BufferAttribute(points, 3));
-  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
-  geo.setIndex(index);
-  geo.computeVertexNormals();
-  return geo;
+// Private CPU-only reference, never mounted or exposed; no GPU allocation.
+// Decode once on first visit rather than allocating comparison meshes per rebuild.
+let authoredDecor:DecorModels|undefined;
+/** The omitted argument receives per-view clones of the authentic bake.
+ * An explicit invalid pair is fail-closed: the real relief remains without either batch. */
+function selectDecor(models?:DecorModels):DecorModels|undefined{
+  const baked=authoredDecor??={basalt:rivageBakedGeometry('basalt'),bent:rivageBakedGeometry('bent')};
+  if(models===undefined)return {basalt:baked.basalt.clone(),bent:baked.bent.clone()};
+  // Preserve the exact caller-owned pair; no duplicate or per-instance geometry.
+  return sameDecor(models?.basalt,baked.basalt)&&sameDecor(models?.bent,baked.bent)?models:undefined;
 }
 
 function canDress(x: number, z: number, l: ShoalLandmarks) {
@@ -248,7 +229,7 @@ function batch(name: string, geo: T.BufferGeometry, stamps: Stamp[], leaves = fa
 }
 
 /** Builds scenery at the local origin. Caller supplies sea and lights and owns GPU resource disposal. */
-export function makeShoalVisual(seed: number, detail: Detail, models?:{basalt:T.BufferGeometry,bent:T.BufferGeometry},calcaire?:CalcairePart): T.Group {
+export function makeShoalVisual(seed: number, detail: Detail, models?:DecorModels,calcaire?:CalcairePart): T.Group {
   seed >>>= 0;
   const group = new T.Group(), l = shoalLandmarks(seed);
   group.name = `${l.name} / ${detail}`;
@@ -256,8 +237,9 @@ export function makeShoalVisual(seed: number, detail: Detail, models?:{basalt:T.
   if (detail === 'visite') {
     if(calcaire)mountAiguilles(group,calcaire,seed);
 
-    group.add(batch('Basalte ébréché', models?.basalt??basaltSliver(), stoneStamps(seed, l)),
-      batch('Herbes couchées vers le sud', models?.bent??bentTuft(), tuftStamps(seed, l), true));
+    const decor=selectDecor(models);
+    if(decor)group.add(batch('Basalte ébréché', decor.basalt, stoneStamps(seed, l)),
+      batch('Herbes couchées vers le sud', decor.bent, tuftStamps(seed, l), true));
   }
   return group;
 }
