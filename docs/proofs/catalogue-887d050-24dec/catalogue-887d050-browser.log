@@ -1,0 +1,55 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:43) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:56) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:91) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"rect":{"x":94,"y":284,"width":218,"height":276},"atPlacementPoint":"scene"}
+  ✓  1 tests/construction-aide.spec.ts:32:1 › portrait : la fiche présente la fonction de l’établi, puis le pic se fabrique vraiment (27.3s)
+  ✓  2 tests/construction-aide.spec.ts:100:1 › paysage : les aides de production désignent le bon onglet et la récupération (16.4s)
+  ✓  3 tests/construction-aide.spec.ts:121:1 › bureau : le foyer, le mur et le toit décrivent leur usage sans toucher au stock (16.1s)
+  ✓  4 tests/construction-catalogue-familles.spec.ts:13:2 › 320×480 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée (33.7s)
+  ✓  5 tests/construction-catalogue-familles.spec.ts:13:2 › 844×390 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée (47.6s)
+  ✘  6 tests/construction-catalogue-familles.spec.ts:13:2 › 1280×720 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée (1.1m)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) tests/construction-catalogue-familles.spec.ts:13:2 › 1280×720 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+    Call Log:
+    - Timeout 8000ms exceeded while waiting on the predicate
+
+      25 |   const old=await panel.boundingBox();const scrollable=await options.evaluate(el=>el.scrollHeight>el.clientHeight);
+      26 |   if(touch)await jump.selectOption('camp');else{await jump.focus();await jump.press('End');}
+    > 27 |   await expect(jump).toHaveValue('camp');if(scrollable)await expect.poll(()=>options.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+         |                                                                                                                  ^
+      28 |   const newBox=await panel.boundingBox();expect(newBox!.y).toBeCloseTo(old!.y,0);expect(newBox!.height).toBeCloseTo(old!.height,0);
+      29 |   if(touch)await separate(panel,page.locator('#joystick'));
+      30 |   const aim=viewport.width===320?{x:160,y:200}:{x:viewport.width/2,y:viewport.height/2};expect(await target(page,aim.x,aim.y)).toBe('scene');
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-catalogue-ux-24dec/tests/construction-catalogue-familles.spec.ts:27:114
+
+    Error Context: test-results/construction-catalogue-fam-6eddc-ation-sans-couvrir-la-visée/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/construction-catalogue-fam-6eddc-ation-sans-couvrir-la-visée/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/construction-catalogue-fam-6eddc-ation-sans-couvrir-la-visée/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/construction-catalogue-familles.spec.ts:13:2 › 1280×720 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée 
+  1 did not run
+  5 passed (3.6m)
+  1 error was not a part of any test, see above for details
