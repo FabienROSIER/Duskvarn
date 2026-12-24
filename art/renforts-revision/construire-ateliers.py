@@ -79,6 +79,7 @@ def bar(name,p,q,w,d,tile=0,rope=False):
  m.materials.append(mat);o=bpy.data.objects.new(name,m);bpy.context.collection.objects.link(o);parts.append(o)
 def finish(name):
  base=bases[name];base.data.materials.clear();base.data.materials.append(mat)
+ for ca in list(base.data.color_attributes):base.data.color_attributes.remove(ca)
  for p in base.data.polygons:p.material_index=0
  items=[base]+parts[:]
  col=bpy.data.collections.new('Sources editables - '+name);bpy.context.scene.collection.children.link(col)
@@ -119,7 +120,7 @@ for z in (-.35,.35):
  bar('Bandeau charpentier',(-1.04,2.075,z),(1.04,2.075,z),.174,.19,0)
  for sign in (-1,1):
   bar('Joue inclinee',(sign*.985,1.93,z),(sign*.60,1.55,z),.156,.12,0)
-  bar('Renfort de montant',(sign*.96,1.36,z),(sign*.96,1.99,z),.105,.12,1)
+  bar('Renfort de montant',(sign*.96,.82,z),(sign*.96,1.99,z),.105,.12,1)
   for y in (1.91,2.0):bar('Ligature de joue',(sign*.96-.08,y,z+.064),(sign*.96+.08,y+.03,z+.064),.024,.023,2)
 finish('Scierie')
 # Potager: real empty trellis at back; no additional crop geometry or growth effect.

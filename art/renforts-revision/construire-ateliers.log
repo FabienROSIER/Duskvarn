@@ -1,0 +1,16 @@
+Info: Saved "AteliersAmeliorations.blend"
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+08:11:39 | INFO: Starting glTF 2.0 export
+08:11:39 | INFO: Extracting primitive: Palissade de bois récupéré.001
+08:11:39 | INFO: Primitives created: 1
+08:11:39 | INFO: Extracting primitive: Etabli — maillage du rivage.001
+08:11:39 | INFO: Primitives created: 1
+08:11:39 | INFO: Extracting primitive: Sawmill.001
+08:11:39 | INFO: Primitives created: 1
+08:11:39 | INFO: Extracting primitive: Bed • maillage.001
+08:11:39 | INFO: Primitives created: 1
+08:11:39 | INFO: Finished glTF 2.0 export in 0.04184246063232422 s
+
+Blender 4.3.2
+
+Blender quit
