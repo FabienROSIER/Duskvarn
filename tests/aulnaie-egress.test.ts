@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {act,atSea,boatPose,footInteraction,islandToWorld,manage,newWorld,place,restore,serialize,step,voyageStatus,type State} from '../src/world.ts';
+import {act,aideOuvrageGoulet,atSea,boatPose,footActionReady,footInteraction,islandToWorld,manage,newWorld,place,restore,serialize,step,voyageStatus,type State} from '../src/world.ts';
 
 type Point={x:number,z:number};
 function fixture(){
@@ -38,12 +38,17 @@ function realDock(f:ReturnType<typeof fixture>){
 test('Aulnaie : refuser le choix définitif tant que les constructions antérieures ferment toutes les descentes',()=>{
  const f=fixture(),{s,world,west,cordage}=f;
  assert.equal(place(s,'scierie',world(-14.75,32.75),Math.PI/4).ok,true);
- cordage();const before=serialize(s),result=act(s) as {ok:boolean;why:string};
+ cordage();const before=serialize(s);
+ const blocked=footInteraction(s);assert.equal(footActionReady(s,blocked),false);
+ assert.match(blocked.hint,/dégage|passerelle/i);assert.equal(aideOuvrageGoulet(s,blocked)?.hint,blocked.hint);
+ assert.equal(serialize(s),before);
+ const result=act(s) as {ok:boolean;why:string};
  assert.equal(result.ok,false);assert.match(result.why,/dégage|passerelle/i);
  assert.equal(s.veillemerPonton,undefined);assert.equal(s.veillemerPassage,undefined);assert.equal(serialize(s),before);
  // The existing digue remains usable. Dismantle only our sawmill, then commit the same choice.
  west();const mill=s.buildings.find(b=>b.kind==='scierie')!;
  assert.equal(manage(s,mill.id,'remove').ok,true);cordage();
+ assert.equal(footActionReady(s,footInteraction(s)),true);assert.match(footInteraction(s).hint,/amarrant/);
  assert.equal((act(s) as {ok:boolean}).ok,true);assert.equal(s.veillemerPonton,true);
  realDock(f);
 });
@@ -63,6 +68,7 @@ test('Aulnaie : la passerelle reste un vrai choix malgré le refus du ponton',()
  assert.equal(place(s,'scierie',world(-14.75,32.75),Math.PI/4).ok,true);
  cordage();assert.equal((act(s) as {ok:boolean}).ok,false);
  walk(world(0,36.4));assert.equal(footInteraction(s).kind,'veillemer');
+ assert.equal(footActionReady(s,footInteraction(s)),true);
  assert.match((act(s) as {why:string}).why,/passage sec/);
  assert.equal(s.veillemerPassage,true);assert.equal(s.veillemerPonton,undefined);
  assert.equal(serialize(restore(serialize(s))!),serialize(s));

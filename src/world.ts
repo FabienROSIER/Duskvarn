@@ -828,6 +828,9 @@ function pontoonChart(s:State):NavigationMap{
   const chart=sailingChart(s);
   return {...chart,docks:{...chart.docks,shoal:dock}};
 }
+function pontonChoiceBlocker(s:State):string|null{
+  return landingFoot(s,pontoonChart(s).docks.shoal)?null:'Dégage la sortie du futur ponton (démonte un obstacle) ou choisis la passerelle.';
+}
 /** La prise au sol reste possible quand le geste principal de la cale est Rembarquer. */
 export function canLiftQuayCounterweight(s:State):boolean{
   const block=s.carrelet?.state.block;
@@ -1437,7 +1440,7 @@ export function footInteraction(s:State):FootInteraction{
       return {kind:'cite-caisson',label:'Déplacer',hint:actionCite==='ponton'?'Ponton · accoster en canot':'Terrasses · bâtir à pied'};
     }
     if(!s.veillemerPassage&&!s.veillemerPonton&&dist(s.player,islandToWorld(s.seed,'shoal',VEILLEMER_CORDAGE))<.8)
-      return {kind:'veillemer-ponton',label:'Amarrer',hint:'Libérer les Veillemer en amarrant la claie au ponton'};
+      return {kind:'veillemer-ponton',label:'Amarrer',hint:pontonChoiceBlocker(s)??'Libérer les Veillemer en amarrant la claie au ponton'};
     if(!s.veillemerPassage&&!s.veillemerPonton&&dist(s.player,islandToWorld(s.seed,'shoal',VEILLEMER_CLAIE))<1.1)
       return {kind:'veillemer',label:'Libérer',hint:'Libérer le banc de Veillemer en abaissant la claie'};
     if(dist(s.player,islandToWorld(s.seed,'shoal',DIGUE_MANIVELLE))<1.6)
@@ -1495,6 +1498,7 @@ export function footActionReady(s:State,target:FootInteraction):boolean{
     case 'gather':return 'n' in gatherPlan(s);
     case 'porte':return doorCanMove(s,target.building);
     case 'production':return target.canCollect;
+    case 'veillemer-ponton':return !pontonChoiceBlocker(s);
     case 'boat':return s.nav.mode==='moored'&&!(s.carrelet&&!counterweightCanEmbark(s.carrelet.state))&&s.nav.dock===s.region&&
       launch(mooringChart(s),sailingPorts(s),s.nav,s.player).ok;
     case 'carrelet':{
@@ -1556,7 +1560,7 @@ export function aideOuvrageGoulet(s:State,foot=footInteraction(s)):AideOuvrage|n
     case 'veillemer':return {label:'Baisser',actionName:'Baisser la claie en passerelle',
       hint:'À pied vers les saules. Pas de ponton. Choix définitif, sans matériaux.'};
     case 'veillemer-ponton':return {label:'Amarrer',actionName:'Amarrer la claie au ponton',
-      hint:'Ponton sud pour le canot. Pas de passerelle. Choix définitif, sans matériaux.'};
+      hint:pontonChoiceBlocker(s)??'Ponton sud pour le canot. Pas de passerelle. Choix définitif, sans matériaux.'};
     case 'none':
       // Do not steal a warning from the carrelet or name props from outside their immediate sites.
       if(foot.hint!=='Explore le littoral et les sous-bois.')return null;
@@ -1580,7 +1584,7 @@ export function act(s:State):Result|'voile'|'fixer-caisson'{
   if(atSea(s))return sailAction(s);
   const target=footInteraction(s);
   if(target.kind==='veillemer-ponton'){
-    if(!landingFoot(s,pontoonChart(s).docks.shoal))return refused('Dégage la sortie du futur ponton (démonte un obstacle) ou choisis la passerelle.');
+    const blocked=pontonChoiceBlocker(s);if(blocked)return refused(blocked);
     s.veillemerPonton=true;
     return accepted('Les Veillemer gagnent le large. La claie est amarrée au ponton sud de l’oseraie : tu peux y accoster en canot.');
   }
