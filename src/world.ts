@@ -2025,11 +2025,15 @@ export function production(b:Building,time:number){
 export function salvage(s:State,b:Building){
   // Historic saves did not distinguish the roof made from the free sail from a paid roof.
   const possibleSail=b.kind==='toit'&&!b.roofPaid&&s.choice==='toit'&&b.a===0&&dist(b,s.shelter)<1e-6;
-  return {materials:possibleSail?empty():{...costs[b.kind]},planche:b.improved?2:0,corde:b.improved?1:0};
+  // Mur II stores the paid reinforcement as braced, independently of ferrage
+  // and of the improved flag used by production buildings.
+  const parts=b.kind==='mur'&&b.braced?BRACE_COST:b.improved?{planche:2,corde:1}:{planche:0,corde:0};
+  return {materials:possibleSail?empty():{...costs[b.kind]},...parts};
 }
 export function salvageText(s:State,b:Building){
   const r=salvage(s,b);
-  return [costText(r.materials),r.planche?'2 planches':'',r.corde?'1 corde':''].filter(Boolean).join(' · ');
+  const part=(n:number,name:string)=>n?n+' '+name+(n>1?'s':''):'';
+  return [costText(r.materials),part(r.planche,'planche'),part(r.corde,'corde')].filter(Boolean).join(' · ');
 }
 export function crateTotal(c?:Crate){
   return c?crateResources.reduce((sum,k)=>sum+c[k],0):0;
