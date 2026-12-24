@@ -1,3 +1,4 @@
+import {makeLocalSupplyUI} from './approvisionnement-ui.ts';
 import {selectedSquare,selectFloorPose,floorPreview} from './construction-floor-display.ts';
 import {floorContains,supportDependents} from './construction-support.ts';
 import {ajustable,resolveJoint,type Pose,type JointResolution,type JointAnchor} from './jonctions.ts';
@@ -248,6 +249,16 @@ const sounds=createSoundscape();
 const hintStamp=createHudFrameStamp();
 let slot='1',tick=0, hudTime=0, saveTime=0, noteTime=0, soundMuted=false;
 let scene:ReturnType<typeof makeRenderer>;
+const localSupplyUI=makeLocalSupplyUI({session:()=>session,assets:(benchId,crateId)=>scene?.localSupplyAssets(s,benchId,crateId)??{bench:false,crate:false,floor:false},
+ guard:id=>!started||!book.open||!menu.hidden||!choices.hidden||!map.hidden||finaleDialog.open||forgeDialog.open||session.world!==s||session.excursion||atSea(s)?'Reprends le carnet de fabrication sur cette rive.':
+   axeReason({kind:'recipe',id})||(constructionBlocked()||lisiereBlocked()||cableTransitBarrier()||canotBlocked()||carreletHeldBlocked()?'Modèles du camp en attente · réessaie en Pause.':''),
+ completed:(r,id)=>{scene.gesture(s,'craft');outcome(r,'silex');drawBook();$('book-note').textContent=r.why;
+   const next=book.querySelector<HTMLButtonElement>('[data-local-supply="'+id+'"]');(next??tabs[category]).focus({preventScroll:true});}
+});
+// Capture before every historical retry handler; no new model-loading path.
+for(const id of ['hero-entry-retry','retry-models','retry-lisiere','retry-construction','retry-canot'])
+  $(id).addEventListener('click',()=>localSupplyUI.invalidate('Réessai des modèles · reprends l’aperçu.'),true);
+
 const keys=new Set<string>();
 let joy={x:0,z:0},joystickID=-1,lag=0;
 const SIM_DT=1/60;
@@ -361,7 +372,7 @@ canvas.addEventListener('ateliers-model-status',()=>{if(started){refreshAxeBook(
 function finishBoatRestore(){if(boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden&&!(cablePreserveEntry&&cableTransitBarrier())){boatSavePending=false;save();}}
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
   if(!heroReady()){feedback('Attends le vrai modèle du Naufragé avant de reprendre.',false);return false;}
-  trackSlot(bytes,canRotate);
+  localSupplyUI.clear();trackSlot(bytes,canRotate);
   recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
   watching=null;routeExpanded=false;followingColdHalt=false;
   s=w;session=qualified??clochesSession(w);lastFerrureKey="";started=true;scene.invalidateCableSnapshot(s);cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
@@ -478,6 +489,7 @@ function guardLisiere(){
 canvas.addEventListener('canot-model-status',()=>{if(started&&intro.hidden){guardLisiere();finishBoatRestore();hud();if(!menu.hidden)modelStatus();}});
 canvas.addEventListener('auvent-model-status',()=>{if(started){guardLisiere();renderGhost();hud();if(!menu.hidden)modelStatus();}});
 function pause(){
+  localSupplyUI.clear();
   if(!started||!choices.hidden||!map.hidden)return;
   if(!menu.hidden&&guardLisiere())return;
   if(!menu.hidden)boatResumeOwed=false;
@@ -556,7 +568,7 @@ const openCarnets=setupCarnets(id=>{
 window.addEventListener('storage',e=>{
   if(!intro.hidden){showSave();return;}
   if(started&&(e.key===null||e.key===storageKey()||e.key===storageKey()+'-backup')){
-    try{if(writer.changed(localStorage))noteConflict();}catch{}
+    try{if(writer.changed(localStorage)){localSupplyUI.invalidate('Le carnet a changé. Reprends l’aperçu.');noteConflict();}}catch{}
   }
 });
 $('retry-models').onclick=()=>scene.retryModels();
@@ -1331,7 +1343,7 @@ $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
 $('return-title').addEventListener('click',()=>{
   if(!started||menu.hidden||!canLeaveSlot())return;
-  started=false;boatResumeOwed=false;boatSavePending=false;$('canot-loading-notice').hidden=true;closeSurvey();cancelBuild();lockControls();
+  localSupplyUI.clear();started=false;boatResumeOwed=false;boatSavePending=false;$('canot-loading-notice').hidden=true;closeSurvey();cancelBuild();lockControls();
   menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game');
   marker.hidden=true;note.hidden=true;pauseNote.hidden=true;introNote.hidden=true;noteTime=0;
   sounds.update({wet:false,night:false,paused:true,shore:0},0);
@@ -1552,7 +1564,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
   nextFocus?.focus();
 }
 function drawBook(campFocus?:CampFocus){
-  const a=stock(s);
+  localSupplyUI.clear();const a=stock(s);
   if(category===1&&!a.bench2&&!atSea(s)&&workshopNear(s))scene.requestBenchUpgrade();
   $('station').textContent=workshopNear(s)?(a.bench2?'Établi II accessible':'Établi accessible'):'Travail à la main';
   const supplies=$('supplies');
@@ -1630,7 +1642,7 @@ function drawBook(campFocus?:CampFocus){
     button.textContent=why||(category===2?(r.id==='meal'?'Manger':r.id==='soup'?'Boire':'Soigner'):'Fabriquer');
     if(why==='Équipé')button.className='equipped';
     button.onclick=()=>{
-      if(!allowAxe({kind:'recipe',id:r.id}))return;
+      localSupplyUI.clear();if(!allowAxe({kind:'recipe',id:r.id}))return;
       const result=assemble(s,r.id);
       if(result.ok)scene.gesture(s,r.id==='meal'||r.id==='soup'?'eat':'craft');
       outcome(result,'silex');
@@ -1665,7 +1677,7 @@ function drawBook(campFocus?:CampFocus){
       link.onclick=()=>openRecipeCrate(box.id,first);
       actions.append(button,link);card.append(actions);
     }else card.append(button);
-    list.append(card);
+    localSupplyUI.attach(card,r.id,s);list.append(card);
   }
 }
 function selectTab(i:number){
@@ -1700,11 +1712,12 @@ tabs.forEach((tab,i)=>tab.onclick=()=>selectTab(i));
 function openBook(){
   if(session.excursion)return;
   if(blocked()||atSea(s))return;
-  watching=null;lockControls();closeSurvey();cancelBuild();hud();selectTab(category);book.showModal();
+  localSupplyUI.clear();watching=null;lockControls();closeSurvey();cancelBuild();hud();selectTab(category);book.showModal();
 }
 const closeBookButton=$('close-book');
 closeBookButton.onclick=()=>book.close();
-book.addEventListener('close',()=>{note.hidden=true;noteTime=0;});
+book.addEventListener('cancel',()=>localSupplyUI.clear());
+book.addEventListener('close',()=>{localSupplyUI.clear();note.hidden=true;noteTime=0;});
 $('craft').onclick=openBook;
 function toggleWatch(){
   if(blocked()||mode||atSea(s))return;
@@ -1788,7 +1801,7 @@ $('mute').addEventListener('click',e=>{
   (e.currentTarget as HTMLElement).textContent=soundMuted?'Son coupé':'Son activé';
 });
 slots.addEventListener('change',()=>{
-  const selected=slots.value;
+  localSupplyUI.clear();const selected=slots.value;
   if((canotBlocked()||boatResumeOwed||carreletHeldBlocked()||cablePreserveEntry&&cableTransitBarrier())&&!occupied(selected)){slots.value=slot;feedback(cablePreserveEntry&&cableTransitBarrier()?'Transit conservé : réessaie le modèle ou exporte le carnet avant de copier.':carreletHeldBlocked()?'Contrepoids en attente : réessaie son chargement ou exporte le carnet avant de copier.':'Canot indisponible : réessaie son chargement ou exporte le carnet avant de copier.',false);return;}
   if(selected===slot||!['1','2','3'].includes(selected))return;
   const existing=getEntry(selected);
@@ -1854,9 +1867,9 @@ window.addEventListener('keyup',e=>{
   if(k==='enter')closingBookWithEnter=false;
   keys.delete(k);
 });
-window.addEventListener('blur',()=>{if(movingId)cancelBuild();stopOrbit();stopBuildTap();stopMovement();});
-window.addEventListener('pagehide',()=>save());
-document.addEventListener('visibilitychange',()=>{watching=null;if(document.hidden&&movingId)cancelBuild();lockControls();if(document.hidden)save();});
+window.addEventListener('blur',()=>{localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');if(movingId)cancelBuild();stopOrbit();stopBuildTap();stopMovement();});
+window.addEventListener('pagehide',()=>{localSupplyUI.clear();save();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');watching=null;if(document.hidden&&movingId)cancelBuild();lockControls();if(document.hidden)save();});
 
 setOutline();
 try{scene=makeRenderer(canvas);}catch{
@@ -1947,6 +1960,7 @@ function frame(now:number){
     }
     if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});
     else scene.draw(s,dt,rendered);
+    localSupplyUI.check(); // only checks an existing ticket, never prepares one on a frame
     // Movement and the compass read the angle actually shown, not the end of a button rotation.
     azimuth=scene.viewAngle();
     if(active)combatImpact.draw(scene.screenOf);
