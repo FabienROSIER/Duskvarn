@@ -1,0 +1,197 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/node_modules/.bin/playwright",
+      "test",
+      "tests/approvisionnement-ui.spec.ts",
+      "--grep",
+      "porte réellement fermée refuse",
+      "--workers=1",
+      "--retries=0",
+      "--forbid-only",
+      "--reporter=list,json",
+      "--output=/tmp/dusk-j5-f93-door"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/dusk-j5-f93-door",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/dusk-j5-f93-door",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49301",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49301 --strictPort",
+      "url": "http://127.0.0.1:49301",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "approvisionnement-ui.spec.ts",
+      "file": "approvisionnement-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "appoint réel gardé",
+          "file": "approvisionnement-ui.spec.ts",
+          "line": 35,
+          "column": 6,
+          "specs": [
+            {
+              "title": "porte réellement fermée refuse, vraie ouverture puis nouvel aperçu et paiement",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 50000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "timedOut",
+                      "duration": 51431,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 50000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 50000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 50000ms exceeded.\u001b[39m"
+                        },
+                        {
+                          "location": {
+                            "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests/approvisionnement-ui.spec.ts",
+                            "column": 333,
+                            "line": 39
+                          },
+                          "message": "Error: locator.tap: Test timeout of 50000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#local-supply-planche-confirm')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" id=\"local-supply-planche-confirm\" aria-describedby=\"local-supply-planche-status\">Confirmer</button>\u001b[22m\n\u001b[2m  - attempting tap action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\n\n  37 |  test('porte réellement fermée refuse, vraie ouverture puis nouvel aperçu et paiement',async({page},info)=>{\n  38 |   const s=camp('porte');await boot(page,s);await open(page,s);const before=await raw(page),a=await choose(page,'planche');await a.preview.tap();await expect(a.status).toContainText('Aucun accès court libre au casier');await expect(a.confirm).toBeDisabled();expect(await raw(page)).toBe(before);await page.screenshot({path:info.outputPath('porte-appoint-refus.png')});\n> 39 |   await page.locator('#close-book').tap();await expect(page.locator('#gather')).toContainText('Ouvrir');await page.locator('#gather').tap();expect((await read(page)).buildings[2].doorOpen).toBe(true);await open(page,s);const b=await choose(page,'planche');await b.preview.tap();await expect(b.confirm).toBeEnabled();await b.confirm.tap();expect(stock(await read(page)).planche).toBe(1);\n     |                                                                                                                                                                                                                                                                                                                                             ^\n  40 |  });\n  41 |  test('stock préparé plein refuse, sans débit',async({page},info)=>{\n  42 |   const s=camp();s.atelier={...stock(s),planche:99};await boot(page,s);await open(page,s);const before=await raw(page),a=await choose(page,'planche');await a.preview.tap();await expect(a.status).toContainText('Stock plein');await expect(a.confirm).toBeDisabled();expect(await raw(page)).toBe(before);await page.screenshot({path:info.outputPath('appoint-plein.png')});\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests/approvisionnement-ui.spec.ts:39:333"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T10:14:18.834Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/tmp/dusk-j5-f93-door/approvisionnement-ui-appoi-bc5c7-s-nouvel-aperçu-et-paiement/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/tmp/dusk-j5-f93-door/approvisionnement-ui-appoi-bc5c7-s-nouvel-aperçu-et-paiement/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "0421b3b6d7f45c617ee0-5096fcccb7c52c9925f1",
+              "file": "approvisionnement-ui.spec.ts",
+              "line": 37,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-24T10:14:17.331Z",
+    "duration": 54659.702,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

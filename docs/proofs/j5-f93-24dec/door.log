@@ -1,0 +1,49 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:210) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:223) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:258) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/approvisionnement-ui.spec.ts:37:2 › appoint réel gardé › porte réellement fermée refuse, vraie ouverture puis nouvel aperçu et paiement (51.4s)
+
+
+  1) tests/approvisionnement-ui.spec.ts:37:2 › appoint réel gardé › porte réellement fermée refuse, vraie ouverture puis nouvel aperçu et paiement 
+
+    Test timeout of 50000ms exceeded.
+
+    Error: locator.tap: Test timeout of 50000ms exceeded.
+    Call log:
+      - waiting for locator('#local-supply-planche-confirm')
+        - locator resolved to <button type="button" id="local-supply-planche-confirm" aria-describedby="local-supply-planche-status">Confirmer</button>
+      - attempting tap action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+
+
+      37 |  test('porte réellement fermée refuse, vraie ouverture puis nouvel aperçu et paiement',async({page},info)=>{
+      38 |   const s=camp('porte');await boot(page,s);await open(page,s);const before=await raw(page),a=await choose(page,'planche');await a.preview.tap();await expect(a.status).toContainText('Aucun accès court libre au casier');await expect(a.confirm).toBeDisabled();expect(await raw(page)).toBe(before);await page.screenshot({path:info.outputPath('porte-appoint-refus.png')});
+    > 39 |   await page.locator('#close-book').tap();await expect(page.locator('#gather')).toContainText('Ouvrir');await page.locator('#gather').tap();expect((await read(page)).buildings[2].doorOpen).toBe(true);await open(page,s);const b=await choose(page,'planche');await b.preview.tap();await expect(b.confirm).toBeEnabled();await b.confirm.tap();expect(stock(await read(page)).planche).toBe(1);
+         |                                                                                                                                                                                                                                                                                                                                             ^
+      40 |  });
+      41 |  test('stock préparé plein refuse, sans débit',async({page},info)=>{
+      42 |   const s=camp();s.atelier={...stock(s),planche:99};await boot(page,s);await open(page,s);const before=await raw(page),a=await choose(page,'planche');await a.preview.tap();await expect(a.status).toContainText('Stock plein');await expect(a.confirm).toBeDisabled();expect(await raw(page)).toBe(before);await page.screenshot({path:info.outputPath('appoint-plein.png')});
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests/approvisionnement-ui.spec.ts:39:333
+
+    Error Context: ../../../../tmp/dusk-j5-f93-door/approvisionnement-ui-appoi-bc5c7-s-nouvel-aperçu-et-paiement/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/dusk-j5-f93-door/approvisionnement-ui-appoi-bc5c7-s-nouvel-aperçu-et-paiement/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/dusk-j5-f93-door/approvisionnement-ui-appoi-bc5c7-s-nouvel-aperçu-et-paiement/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/approvisionnement-ui.spec.ts:37:2 › appoint réel gardé › porte réellement fermée refuse, vraie ouverture puis nouvel aperçu et paiement 

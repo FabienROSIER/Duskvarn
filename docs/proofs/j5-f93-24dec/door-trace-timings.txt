@@ -1,0 +1,35 @@
+Source trace.zip SHA256: 07ee15d15522a47ecb2161d9609467af6d803a4d30e975223e98a5d55f32ec65
+Trace not published (contains synthetic initial state). Actions extracted from test.trace, times ms monotonic. Only action names, no raw state.
+2070.934 -> 2188.711 (117.777 ms) Before Hooks  OK
+11254.144 -> 11492.686 (238.542 ms) Expect "toBeVisible" locator('#local-supply-planche') OK
+11493.318 -> 11770.558 (277.240 ms) Expect "toHaveValue" locator('#local-supply-planche-bench') OK
+11771.359 -> 12106.722 (335.363 ms) Expect "toHaveValue" locator('#local-supply-planche-crate') OK
+12107.531 -> 12392.371 (284.840 ms) Expect "toBeDisabled" locator('#local-supply-planche-preview') OK
+12393.300 -> 12649.087 (255.787 ms) Expect "toBeDisabled" locator('#local-supply-planche-confirm') OK
+12650.479 -> 13233.953 (583.474 ms) Select option locator('#local-supply-planche-bench') OK
+13234.772 -> 13950.412 (715.640 ms) Select option locator('#local-supply-planche-crate') OK
+13951.255 -> 14287.162 (335.907 ms) Expect "toHaveValue" locator('#local-supply-planche-bench') OK
+14287.948 -> 14608.535 (320.587 ms) Expect "toHaveValue" locator('#local-supply-planche-crate') OK
+14609.232 -> 14876.402 (267.170 ms) Expect "toBeEnabled" locator('#local-supply-planche-preview') OK
+14877.099 -> 15943.256 (1066.157 ms) Expect "toBeDisabled" locator('#local-supply-planche-confirm') OK
+15944.672 -> 24311.890 (8367.218 ms) Tap locator('#local-supply-planche-preview') OK
+24312.927 -> 25816.661 (1503.734 ms) Expect "toContainText" locator('#local-supply-planche-status') OK
+25832.534 -> 27236.878 (1404.344 ms) Expect "toBeDisabled" locator('#local-supply-planche-confirm') OK
+32878.486 -> 38773.183 (5894.697 ms) Tap locator('#close-book') OK
+38778.001 -> 39076.207 (298.206 ms) Expect "toContainText" locator('#gather') OK
+39076.927 -> 40781.827 (1704.900 ms) Tap locator('#gather') OK
+46615.288 -> 47342.575 (727.287 ms) Expect "toBeVisible" locator('#local-supply-planche') OK
+47363.479 -> 47613.317 (249.838 ms) Expect "toHaveValue" locator('#local-supply-planche-bench') OK
+47614.188 -> 47924.559 (310.371 ms) Expect "toHaveValue" locator('#local-supply-planche-crate') OK
+47925.272 -> 48254.963 (329.691 ms) Expect "toBeDisabled" locator('#local-supply-planche-preview') OK
+48255.834 -> 48524.966 (269.132 ms) Expect "toBeDisabled" locator('#local-supply-planche-confirm') OK
+48525.974 -> 49178.752 (652.778 ms) Select option locator('#local-supply-planche-bench') OK
+49179.970 -> 49992.675 (812.705 ms) Select option locator('#local-supply-planche-crate') OK
+49993.411 -> 50287.263 (293.852 ms) Expect "toHaveValue" locator('#local-supply-planche-bench') OK
+50287.893 -> 50617.716 (329.823 ms) Expect "toHaveValue" locator('#local-supply-planche-crate') OK
+50618.476 -> 50915.917 (297.441 ms) Expect "toBeEnabled" locator('#local-supply-planche-preview') OK
+50916.513 -> 51265.747 (349.234 ms) Expect "toBeDisabled" locator('#local-supply-planche-confirm') OK
+51266.696 -> 52902.226 (1635.530 ms) Tap locator('#local-supply-planche-preview') OK
+52903.085 -> 53000.150 (97.065 ms) Expect "toBeEnabled" locator('#local-supply-planche-confirm') OK
+53001.300 -> 53554.691 (553.391 ms) Tap locator('#local-supply-planche-confirm') TIMEOUT
+52124.222 -> 53558.621 (1434.399 ms) After Hooks  OK
