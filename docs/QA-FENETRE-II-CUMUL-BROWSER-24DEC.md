@@ -1,8 +1,8 @@
-# Fenêtre II cumul — recette Chromium réelle, état intermédiaire
+# Fenêtre II cumul — recette Chromium réelle complète des neuf identités II
 
 Source test `d2f038c249ff7e28dc02fb4cd61d0666b30ba54d`; parent audité runtime `b2cf205902be98283c4f6e107bf9195bc23888e0`, proof parent `169929eec903c5aafdfb6591e6e92e3bb60856f8`. Les 86 fichiers du dist compilé à nouveau sont strictement identiques au manifeste audité `4a027fae15aed07796ca5aa268fc191453b983a6c63970e2cb9cf7014514e7bd`. CPU cloud 5–8, exécutions exclusives une par une, 1 worker 0 retry max-failure1. Aucun changement de runtime/de version/PR/déploiement.
 
-**5/9 identités II sur vrai cumul, 5 GREEN, 4 historiques non encore rejouées sur ce cumul.** Toutes les exécutions listées : sortie 0, un résultat attendu, 0 skip/échec/flaky/retry. Les quatre historiques pré-correctif réussies ne sont pas comptées ici ; leur preuve est [séparée](QA-FENETRE-II-BUDGET-BUREAU-24DEC.md).
+**9/9 identités II sur vrai cumul, toutes GREEN dans 6 exécutions distinctes.** Toutes les exécutions listées : sortie 0, résultat attendu pour chaque identité, 0 skip/échec/flaky/retry. Les quatre historiques pré-correctif réussies ne sont pas comptées ici ; leur preuve est [séparée](QA-FENETRE-II-BUDGET-BUREAU-24DEC.md).
 
 | Identité réelle | Durée test | SHA-256 JSON |
 |---|---:|---|
@@ -12,8 +12,17 @@ Source test `d2f038c249ff7e28dc02fb4cd61d0666b30ba54d`; parent audité runtime `
 | II primaire + véritable I en secours : blocage réel si I manque, retry I puis montage/export II | 12459 ms | `82b88a3fb25b938259c5903142c5ceaef97b48e8bc4e35f493a19bd9f77e6c5d` |
 | II réellement refusé alors que I prêt : aucune reprise/substitution/écriture du carnet II | 2461 ms | `788220191f781e2742572749d3767b3eaf873c8234338bf65bab30891006d94c` |
 
+Régression des quatre identités II historiques sur le cumul, run unique 4/4, total 174849.883 ms, JSON SHA-256 `da3141a415db943d45185ee8b9135d409e262dd4688ae4052eb359aecdfa36a8` :
+
+| Identité réelle | Durée test |
+|---|---:|
+| 320×480 : refus du vrai asset, retry, aperçu strict, paiement, ouverture/fermeture, reprise, remboursement | 49519 ms |
+| 844×390 : vrai aperçu strict, paiement, ouverture/fermeture, reprise, remboursement | 79413 ms |
+| Vrai asset II absent : les deux ordres de copies, import direct refusé, retry, montage avant reprise/export | 14923 ms |
+| Vrai secours choisi puis import prêt : montage avant reprise, export exact et octets intacts | 27847 ms |
+
 Bureau : durée réelle >120 s, confirmant le délai global observé auparavant. Budget total bureau mesuré 180 s, mobile120s, expect local8s et transport20s inchangés. Tous gestes réels, ratio1, 44px et cinq points de cible, mêmes quatre témoins de montage pose/clé/état, vrais octets primaires/secours avant reprise, coûts et remboursement. Pas de forced click ni de changement de gameplay. Captures réelles PC, SHA-256 : aperçu Camp `3e05bcaabf3cfcd7c410950bf157cda502f12c52bcb87354290a73a0aa83af75`, ouvrage ouvert `ddb3da7de04996ee250616cf8fbda862df224ee4c3d20c24e20b247da17c1250`, ouvrage fermé `1df387fadea27d3f15dd3bc68252569d76d5482938c2677eb72a2cc9f47165de`.
 
 Les quatre nouveaux gardes indépendance ont tous été réellement exécutés ici. Dans les deux choix II-only, l'ancien slot distinct I reste intact, le jeu reprend le vrai II, statut Pause uniquement II Blender et action gratuite de volet avec pose réelle. Le cas mixte ne contourne jamais le besoin de I dans la copie de secours. Le dernier cas absout uniquement le vrai I, jamais un faux II.
 
-Restent à rejouer sur cumul : 320×480, 844×390 et les deux cas carnet historiques II ; puis régression I séparée selon autorisation Chrome. Les 629 identités complètes ne sont pas déclarées jouées ni qualifiées pour publication.
+Les neuf identités II sont toutes réellement exécutées sur le cumul. Régression I séparée en cours selon autorisation Chrome. Les 629 identités complètes ne sont pas déclarées jouées ni qualifiées pour publication.
