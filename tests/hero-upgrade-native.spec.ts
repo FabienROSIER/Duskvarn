@@ -1,23 +1,23 @@
 import {expect,test} from '@playwright/test';
 import {newWorld,stock,serialize,restore} from '../src/world.ts';
 const key='duskvarn-v1-1';
-const asset=/\/assets\/heros-ameliorations-[^?]+\.glb(?:\?.*)?$/;
+const asset=/\/assets\/heros-lisibilite-[^?]+\.glb(?:\?.*)?$/;
 test.use({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
 function state(){const s=newWorld(42);s.axe=true;s.atelier={...stock(s),planche:20,corde:20,pic:true,lame:false,cape:true,bench2:true};s.bag={bois:8,pierre:20,fibre:20,baies:0};s.buildings.push({id:'pose-1',kind:'etabli',x:s.player.x+1,z:s.player.z,a:0});return s;}
 test('carnet natif : base, tranchant, puis modèles complets II persistants',async({page},info)=>{
- test.setTimeout(80000);const s=state();await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
- const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));const scene=page.locator('#scene');
+ test.setTimeout(100000);const s=state();s.t=450;await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+ const errors:string[]=[],packs:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/\/assets\/heros-(?:ameliorations|lisibilite)-[^?]+\.glb/.test(r.url()))packs.push(r.url());});const scene=page.locator('#scene');
  await page.goto('/');await page.locator('#continue').tap();await expect(scene).toHaveAttribute('data-hero-upgrades','blender');
  await expect(scene).toHaveAttribute('data-axe-version','base');await expect(scene).toHaveAttribute('data-pic-version','base');await expect(scene).toHaveAttribute('data-cape-version','base');
- await page.screenshot({path:info.outputPath('equipement-base-mobile.png')});
+ await expect(scene).toHaveAttribute('data-gesture','none');await page.screenshot({path:info.outputPath('equipement-base-mobile.png')});
  const book=async()=>{await page.locator('#craft').tap();await page.getByRole('button',{name:'Établi',exact:true}).tap();};
  await book();await page.locator('[data-recipe="lame"]').tap();await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-axe-version','Hache1');
- await page.screenshot({path:info.outputPath('tranchant-renforce-mobile.png')});
+ await expect(scene).toHaveAttribute('data-gesture','none');await page.screenshot({path:info.outputPath('tranchant-renforce-mobile.png')});
  await book();for(const id of ['axe2','pick2','jacket2']){const card=page.locator('[data-recipe="'+id+'"]');await expect(card).toBeEnabled();await card.tap();await expect(card).toHaveText('Équipé');}
  await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-axe-version','Hache2');await expect(scene).toHaveAttribute('data-pic-version','Pic');await expect(scene).toHaveAttribute('data-cape-version','Veste');
- await expect(scene).toHaveAttribute('data-pic-visible','non');await page.screenshot({path:info.outputPath('equipement-II-mobile.png')});
+ await expect(scene).toHaveAttribute('data-pic-visible','non');await expect(scene).toHaveAttribute('data-gesture','none');await page.screenshot({path:info.outputPath('equipement-II-mobile.png')});
  await page.reload();await page.locator('#continue').tap();await expect(scene).toHaveAttribute('data-axe-version','Hache2');await expect(scene).toHaveAttribute('data-pic-version','Pic');await expect(scene).toHaveAttribute('data-cape-version','Veste');
- expect(restore(await page.evaluate(k=>localStorage.getItem(k)!,key))?.atelier).toMatchObject({lame:true,axe2:true,pick2:true,jacket2:true});expect(errors).toEqual([]);
+ expect(restore(await page.evaluate(k=>localStorage.getItem(k)!,key))?.atelier).toMatchObject({lame:true,axe2:true,pick2:true,jacket2:true});expect(errors).toEqual([]);expect(packs.length).toBeGreaterThan(0);expect(packs.every(u=>asset.test(u))).toBe(true);
 });
 test('panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique',async({page})=>{
  test.setTimeout(80000);const s=state();Object.assign(s.atelier!,{lame:true,pick2:true,jacket2:true});

@@ -1,0 +1,127 @@
+[
+  {
+    "state": "axe-base",
+    "bodySHA256": "e2031cea5665747af12470000baad596c3f0adf77fce48b26c9a0cd06c6e0d41",
+    "bodyMaxDelta": 0.0,
+    "oldMeshes": [
+      [
+        "Naufrage",
+        4844
+      ],
+      [
+        "Hache_de_silex",
+        464
+      ]
+    ],
+    "newMeshes": [
+      [
+        "Naufrage",
+        4844
+      ],
+      [
+        "Hache_de_silex",
+        464
+      ]
+    ]
+  },
+  {
+    "state": "axe-I",
+    "bodySHA256": "e2031cea5665747af12470000baad596c3f0adf77fce48b26c9a0cd06c6e0d41",
+    "bodyMaxDelta": 0.0,
+    "oldMeshes": [
+      [
+        "Naufrage",
+        4844
+      ],
+      [
+        "Hache1",
+        268
+      ]
+    ],
+    "newMeshes": [
+      [
+        "Naufrage",
+        4844
+      ],
+      [
+        "Hache1",
+        278
+      ]
+    ]
+  },
+  {
+    "state": "axe-II",
+    "bodySHA256": "e2031cea5665747af12470000baad596c3f0adf77fce48b26c9a0cd06c6e0d41",
+    "bodyMaxDelta": 0.0,
+    "oldMeshes": [
+      [
+        "Naufrage",
+        4844
+      ],
+      [
+        "Hache2",
+        320
+      ]
+    ],
+    "newMeshes": [
+      [
+        "Naufrage",
+        4844
+      ],
+      [
+        "Hache2",
+        324
+      ]
+    ]
+  },
+  {
+    "state": "pic-II-mine",
+    "bodySHA256": "d00ad9d354b4da7acb1885634e3d6407a68db26b450b72f1fd8d159650a8c290",
+    "bodyMaxDelta": 0.0,
+    "oldMeshes": [
+      [
+        "Naufrage",
+        4844
+      ],
+      [
+        "Pic",
+        232
+      ]
+    ],
+    "newMeshes": [
+      [
+        "Naufrage",
+        4844
+      ],
+      [
+        "Pic",
+        232
+      ]
+    ]
+  },
+  {
+    "state": "veste-II",
+    "bodySHA256": "80a3dfd3b893b8e8515c98711e3b640f875c35e4f1bb614eb68201ee3568578c",
+    "bodyMaxDelta": 0.0,
+    "oldMeshes": [
+      [
+        "Naufrage",
+        4844
+      ],
+      [
+        "Veste",
+        1008
+      ]
+    ],
+    "newMeshes": [
+      [
+        "Naufrage",
+        4844
+      ],
+      [
+        "Veste",
+        1008
+      ]
+    ]
+  }
+]
