@@ -25,7 +25,7 @@ export function polygonsOverlap(A:FootPoint[],B:FootPoint[]){
  });
  return !separe(A)&&!separe(B);
 }
-function envelope(p:Piece):FootPoint[][]{
+export function constructionEnvelope(p:Piece):FootPoint[][]{
  if(p.kind==='auvent')return canopyAreas(p);
  if(p.kind==='toit')return [rectWorld(p,[-1.85,1.85,-1.34,1.34])]; // measured cloth
  if(p.kind==='feu')return [rectWorld(p,[-.809,.809,-.796,.796])]; // authored hearth envelope
@@ -57,5 +57,5 @@ export function canopyConflict(a:Piece,b:Piece,ground:Ground):boolean|undefined{
  if(a.kind!=='auvent'&&b.kind!=='auvent')return undefined;
  const cover=a.kind==='auvent'?a:b,other=cover===a?b:a;
  if(other.kind==='scierie'&&canopySocketFits(cover,other,ground))return false;
- return envelope(cover).some(p=>envelope(other).some(q=>polygonsOverlap(p,q)));
+ return constructionEnvelope(cover).some(p=>constructionEnvelope(other).some(q=>polygonsOverlap(p,q)));
 }

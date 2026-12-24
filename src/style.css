@@ -453,6 +453,9 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
  #build-panel[data-catalogue=ouvert]:not([data-moving=true]) #build-compact-bar {margin-bottom:0}
  #build-panel[data-catalogue=ouvert]:not([data-moving=true]) .build-family-nav {margin:0 0 3px}
  #build-panel[data-catalogue=ouvert]:not([data-moving=true]) .build-family-nav>span::after {content:' ↓'}
+ /* With three real structure plans, keep Caillebotis II fully readable at
+    the initial opening rather than narrowing it to half a card. */
+ #build-panel .build-family[data-build-family=structure] .build-card:first-child {grid-column:1/-1}
  /* Le panneau replié doit libérer réellement de la place, même avec une
     ligne d’ancrage supplémentaire ; garder toutes les cibles de 44px. */
  #build-panel[data-catalogue=compact]:not([data-moving=true]) {max-height:calc(49dvh - var(--edge-bottom))}
@@ -466,4 +469,17 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
    stacking overlay that would obscure the builder's Fermer button. */
 @media (orientation:landscape) {
  #build-panel {max-height:calc(100dvh - var(--edge-top) - var(--edge-bottom) - 50px)}
+}
+
+/* Same compact catalogue for the J2 mode in short landscape; ordinary
+   landscape/menu layout remains the qualified cumulative presentation. */
+@media(max-width:900px) and (max-height:520px){
+ #build-panel[data-j2-active=true] #build-compact-bar {display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:4px}
+ #build-panel[data-j2-active=true][data-catalogue=compact] #build-catalogue {display:none}
+ #build-panel[data-j2-active=true][data-catalogue=compact] #build-help-name {display:none}
+ #build-panel[data-j2-active=true] #build-compact-bar .build-selected {display:flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere;font-size:.84rem}
+ #build-panel[data-j2-active=true] #build-compact-bar .icon {width:22px;height:22px;flex:none;color:var(--coin)}
+ #build-panel[data-j2-active=true] #change-build-plan {flex-shrink:0;min-width:44px;min-height:44px;padding:3px 6px;white-space:normal;max-width:120px}
+ #build-panel[data-j2-active=true] #build-options {overflow-anchor:none}
+ #build-panel[data-j2-active=true][data-catalogue=ouvert] :is(.build-status-row,.placement,#build-help,#floor-placement,#survey-open,#j2-placement) {display:none}
 }

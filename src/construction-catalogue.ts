@@ -1,4 +1,4 @@
-import {costText,costs,type Build} from './world.ts';
+import {costText,costs,j2CostText,type Build} from './world.ts';
 
 /** Only presentation state. The responsive stylesheet decides where it is used. */
 export function createConstructionCatalogue(){
@@ -13,19 +13,22 @@ export function createConstructionCatalogue(){
 
 
 const families=[
- {id:'structure',label:'Structure et planchers',kinds:['caillebotis']},
+ {id:'structure',label:'Structure et planchers',kinds:['caillebotis','j2-kit','j2-ramp']},
  {id:'parois',label:'Parois et ouvertures',kinds:['mur','porte']},
  {id:'couverture',label:'Couvertures',kinds:['toit','auvent']},
  {id:'ateliers',label:'Ateliers',kinds:['etabli','scierie','jardin']},
  {id:'camp',label:'Réserves et confort',kinds:['casier','feu']},
-] as const satisfies readonly {id:string;label:string;kinds:readonly Build[]}[];
+] as const satisfies readonly {id:string;label:string;kinds:readonly CatalogueKind[]}[];
+export type CatalogueKind=Build|'j2-kit'|'j2-ramp';
 type FamilyId=typeof families[number]['id'];
 const detail:Record<Build,string>={caillebotis:'Plan Établi II',mur:'I · II au Camp',porte:'Établi à proximité',toit:'',auvent:'Plan Établi II',etabli:'I · II au carnet',scierie:'I · II au Camp',jardin:'I · II au Camp',casier:'Sol / plancher',feu:''};
 /** Information de catalogue uniquement : ni contrôle d'éligibilité ni nouveau coût. */
-export function planCard(kind:Build,bench2:boolean){
- const family=families.find(g=>(g.kinds as readonly Build[]).includes(kind))!;
+export function planCard(kind:CatalogueKind,bench2:boolean,j2Available=false){
+ const family=families.find(g=>(g.kinds as readonly CatalogueKind[]).includes(kind))!;
+ if(kind==='j2-kit'||kind==='j2-ramp')return {kind,family:family.id as FamilyId,cost:j2CostText(kind==='j2-kit'?'kit':'ramp'),
+   detail:kind==='j2-kit'?'Palier +72 cm · 4 pilotis 60 cm':'Palier sans rampe à ≤3,5 m',unlocked:bench2&&j2Available};
  return {kind,family:family.id as FamilyId,cost:costText(costs[kind]),detail:kind==='etabli'&&bench2?'II':kind==='casier'&&!bench2?'Sol':detail[kind],unlocked:bench2||kind!=='caillebotis'&&kind!=='auvent'};
 }
-export function catalogueFamilies(bench2:boolean){
- return families.map(g=>({id:g.id,label:g.label,plans:g.kinds.map(kind=>planCard(kind,bench2)).filter(plan=>plan.unlocked)})).filter(g=>g.plans.length);
+export function catalogueFamilies(bench2:boolean,j2Available=false){
+ return families.map(g=>({id:g.id,label:g.label,plans:g.kinds.map(kind=>planCard(kind,bench2,j2Available)).filter(plan=>plan.unlocked)})).filter(g=>g.plans.length);
 }

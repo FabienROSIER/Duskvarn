@@ -1,3 +1,5 @@
+import {makeJ2Pack,mountJ2,j2MountKey,clearJ2,j2PreviewKey,projectJ2Bounds,j2FrameCorrection,j2BoundsExposed} from './construction-j2-render.ts';
+import {planPlatform,type Platform} from './construction-elevation.ts';
 import {makeStationUpgrades,stationVariant,replaceStationMesh,type StationUpgradeName} from './station-upgrades.ts';
 import {floorContains,SQUARE_WALK_SURFACE} from './construction-support.ts';
 import {floorRayHit,floorPreview,selectedSquare} from './construction-floor-display.ts';
@@ -36,7 +38,7 @@ import {makeLisiereBlender,lisiereDeadline,lisiereRetryUrl} from './lisiere-blen
 import {createLisierePose,lisiereReedHeight} from './lisiere-display.ts';
 import {makePatelleBlender} from './patelle-blender.ts';
 import type {MotionPose} from './presentation.ts';
-import { activeLisiere,hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,walkingHeight,constructionGround,buildingBaseHeight,seaWeather,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
+import { activeLisiere,hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,walkingHeight,playerFootHeight,constructionGround,buildingBaseHeight,seaWeather,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
 import {turnStride} from './turn-stride.ts';
 import {seaHeight,skiffWaterCount,skiffWaterMin,skiffWaterMax,skiffSlices,skiffWaterSpans} from './skiff-waterline.ts';
@@ -1006,6 +1008,60 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     });
   const trianglesAsset=createAtelierAssetSlot(n=>makeTrianglePack(
     constructionRetryUrl(new URL('./assets/caillebotis-triangles.glb',import.meta.url).href,n)),v=>canvas.dataset.caillebotisTriangles=v);
+  canvas.dataset.j2Model='attente';
+  const j2Asset=createAtelierAssetSlot(n=>makeJ2Pack(
+    constructionRetryUrl(new URL('./assets/construction-j2-060.glb',import.meta.url).href,n)),status=>{canvas.dataset.j2Model=status;});
+  const j2Root=new T.Group(),j2GhostRoot=new T.Group(),j2GhostMat=previewMat.clone();
+  stage.add(j2Root,j2GhostRoot);
+  let j2Mounted='',j2GhostMounted='',j2Ghost:{platform:Platform,ramp:boolean,rampOnly:boolean,valid:boolean}|null=null;
+  const j2InstancePoses=(g:T.Group)=>g.children.map(m=>({name:m.name,pose:[...m.position.toArray(),m.rotation.y]}));
+  function syncJ2(s:State){
+    const visible=s.region==='home'&&!atSea(s);j2Root.visible=visible;
+    if(!s.j2?.kits.length||!visible){
+      j2Root.clear();j2Mounted='';delete canvas.dataset.j2Mounted;delete canvas.dataset.j2Rendus;delete canvas.dataset.j2Poses;
+    }else{
+      void j2Asset.request();const pack=j2Asset.asset()?.model,key=j2MountKey(s);
+      if(pack&&key!==j2Mounted){
+        j2Root.clear();let ok=true,posts=0,decks=0,ramps=0;
+        for(const k of s.j2.kits){
+          const plan=planPlatform(k,(x,z)=>constructionGround(s,x,z)),g=new T.Group();g.name=k.id;
+          if(!plan.ok||!mountJ2(g,pack,plan.platform,!!k.ramp)){ok=false;break;}
+          j2Root.add(g);posts+=4;decks++;ramps+=Number(!!k.ramp);
+        }
+        if(ok){j2Mounted=key;canvas.dataset.j2Mounted=key;canvas.dataset.j2Rendus=[posts,decks,ramps].join('|');canvas.dataset.j2Poses=JSON.stringify(j2Root.children.map(g=>({id:g.name,parts:j2InstancePoses(g as T.Group)})));}
+        else{j2Root.clear();j2Mounted='';delete canvas.dataset.j2Mounted;delete canvas.dataset.j2Rendus;delete canvas.dataset.j2Poses;}
+      }
+    }
+    j2GhostRoot.visible=visible&&!!j2Ghost;
+    if(!visible||!j2Ghost){clearJ2(j2GhostRoot);j2GhostMounted='';delete canvas.dataset.j2Preview;delete canvas.dataset.j2PreviewPoses;delete canvas.dataset.j2PreviewKey;delete canvas.dataset.j2PreviewBounds;delete canvas.dataset.j2PreviewFrame;}
+    else{
+      void j2Asset.request();const pack=j2Asset.asset()?.model;
+      // Only genuine authored components, same sockets and exact pivot as placed.
+      j2GhostMat.color.setHex(j2Ghost.valid?0x58d9a8:0xe37c6c);
+      const key=j2PreviewKey(j2Ghost.platform,j2Ghost.ramp,j2Ghost.rampOnly);
+      if(key!==j2GhostMounted){if(mountJ2(j2GhostRoot,pack,j2Ghost.platform,j2Ghost.ramp,j2GhostMat,j2Ghost.rampOnly))j2GhostMounted=key;else j2GhostMounted='';}
+      canvas.dataset.j2Preview=j2GhostMounted===key?(j2Ghost.valid?'valide':'refuse'):j2Asset.status();
+      if(j2GhostMounted===key){canvas.dataset.j2PreviewPoses=JSON.stringify(j2InstancePoses(j2GhostRoot));canvas.dataset.j2PreviewKey=key;}else{delete canvas.dataset.j2PreviewPoses;delete canvas.dataset.j2PreviewKey;delete canvas.dataset.j2PreviewBounds;delete canvas.dataset.j2PreviewFrame;}
+    }
+  }
+  function frameJ2Preview(){
+    if(!j2GhostRoot.visible||!j2GhostMounted){delete canvas.dataset.j2PreviewBounds;delete canvas.dataset.j2PreviewFrame;return;}
+    const viewport=canvas.getBoundingClientRect(),hud=document.getElementById('hud')?.getBoundingClientRect(),panel=document.getElementById('build-panel')?.getBoundingClientRect();
+    let bounds=projectJ2Bounds(j2GhostRoot,lens,viewport);
+    if(!bounds||!hud||!panel){canvas.dataset.j2PreviewFrame='obscured';return;}
+    if(viewport.width<=380&&viewport.height<=520&&viewport.height>viewport.width){
+      const correction=j2FrameCorrection(bounds,viewport,hud,panel);
+      if(correction){
+        const cx=(lens.left+lens.right)/2,cy=(lens.top+lens.bottom)/2;
+        const w=(lens.right-lens.left)*correction.scale,h=(lens.top-lens.bottom)*correction.scale;
+        const x=cx-correction.dx*w/viewport.width,y=cy+correction.dy*h/viewport.height;
+        lens.left=x-w/2;lens.right=x+w/2;lens.bottom=y-h/2;lens.top=y+h/2;lens.updateProjectionMatrix();
+        bounds=projectJ2Bounds(j2GhostRoot,lens,viewport)??bounds;
+      }
+    }
+    canvas.dataset.j2PreviewBounds=JSON.stringify(bounds);
+    canvas.dataset.j2PreviewFrame=j2BoundsExposed(bounds,viewport,hud,panel)?'visible':'obscured';
+  }
   canvas.dataset.stationUpgrades='attente';
   const stationUpgradeAsset=createAtelierAssetSlot(async n=>makeStationUpgrades(
     constructionRetryUrl(new URL('./assets/ateliers-ameliorations.glb',import.meta.url).href,n)),status=>{
@@ -1389,7 +1445,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     hero?.retryUpgrades();
     hero?.retryPic();
     hero?.retryCape();
-    for(const slot of [casierAsset,benchAsset,ateliersAsset,trianglesAsset])if(slot.status()==='indisponible')void slot.request(true);
+    for(const slot of [casierAsset,benchAsset,ateliersAsset,trianglesAsset,j2Asset])if(slot.status()==='indisponible')void slot.request(true);
     void stationUpgradeAsset.request(true);
     if(gardenWanted)preloadGarden(true);
     if(sawmillWanted)preloadSawmill(true);
@@ -1441,7 +1497,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.map?.dispose();landmarks?.rope.material.dispose();}
     cleanShoal();cleanSeaScenery();
     for(const b of structures.values())stage.remove(b.root);
-    structures.clear();
+    structures.clear();j2Root.clear();j2Mounted='';delete canvas.dataset.j2Mounted;
     const paths=pathways(s);
     land=new T.Group();
     const terrain=coastline(s,paths);
@@ -2010,10 +2066,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       entity.model.position.y=skiff.group.position.y+.10;
       entity.model.rotation.y=player.a;
     }else if(cloches)playerShadow.position.set(player.x,y+.035,player.z);
-    else if(s.buildings.some(b=>b.floorBearing&&floorContains(b,player))){playerShadow.position.set(player.x,y+.035,player.z);playerShadow.rotation.set(0,0,0);}
+    else if(s.j2?.on||s.buildings.some(b=>b.floorBearing&&floorContains(b,player))){playerShadow.position.set(player.x,y+.035,player.z);playerShadow.rotation.set(0,0,0);}
     else alignToGround(s,player.x,player.z,playerShadow);
     if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+(cloches?'cloches':s.region),
       dt,speed,reduced,action,carryWeight,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,lame:s.atelier?.lame,axe2:s.atelier?.axe2,pick2:s.atelier?.pick2,jacket2:s.atelier?.jacket2,equippedPic:s.atelier?.pic,equippedCape:s.atelier?.cape,elapsed,seat:sailing?skiff.group:undefined});
+    if(s.j2?.on&&!cloches&&hero)canvas.dataset.j2ActorRenderY=String(hero.scene.getWorldPosition(new T.Vector3()).y);else delete canvas.dataset.j2ActorRenderY;
     const axeMode=hero?hero.axeMode:'none';
     if(canvas.dataset.axe!==axeMode)canvas.dataset.axe=axeMode;
     for(const [key,value] of Object.entries({axeVersion:s.axe?hero?.actualGear.axe??'none':'none',picVersion:s.atelier?.pic?hero?.actualGear.pic??'none':'none',capeVersion:s.atelier?.cape?hero?.actualGear.cape??'none':'none'}))if(canvas.dataset[key]!==value)canvas.dataset[key]=value;
@@ -2053,6 +2110,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const next=[s.seed,x,y,w,h,viewWidth,viewHeight,pixel].join(':');
     if(next===titleFrame)return true;
     if(s.seed!==stateSeed)loadLand(s);
+    j2Root.visible=j2GhostRoot.visible=false;
     syncQuay();
     const yaw=.49,pitch=1.09,cos=Math.cos(yaw),sin=Math.sin(yaw),rise=Math.sin(pitch),run=Math.cos(pitch);
     const right=v3(cos,0,-sin), up=v3(-sin*rise,run,-cos*rise);
@@ -2100,6 +2158,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
     if(dead)return;
     if(titleFrame)titleFrame='';
+    j2Root.visible=j2GhostRoot.visible=false;delete canvas.dataset.j2Actor;
     syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
     if(stateSeed!==s.seed)loadLand(s);
     if(!canotAttempted)preloadCanot();
@@ -2182,7 +2241,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     syncQuay();
     syncVestiges(s);
     dt=Number.isFinite(dt)?clamp(dt,0,.08):0;elapsed+=dt;
-    const p=presentation??s.player,h=walkingHeight(s,p.x,p.z),sailing=atSea(s);
+    const p=s.j2?.on?{...(presentation??s.player),x:s.player.x,z:s.player.z}:presentation??s.player,
+      h=s.j2?.on?playerFootHeight(s):walkingHeight(s,p.x,p.z),sailing=atSea(s);
+    if(s.j2?.on)canvas.dataset.j2Actor=JSON.stringify({id:s.j2.on.id,part:s.j2.on.part,y:h});else delete canvas.dataset.j2Actor;
     if(s!==owner||sailing)pending=undefined;
     action=pending&&actionPose(pending,s.t,reduced);
     if(!action){pending=undefined;owner=undefined;}
@@ -2237,6 +2298,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(!seaMat.uniforms.uReefFoam.value)setReefFoam(s.chart);
       seaMat.uniforms.uSprayRain.value=waterExposure(s.chart,s.chart.reef.center,seaWeather(s.t));
     }else seaMat.uniforms.uSprayRain.value=0;
+    syncJ2(s);frameJ2Preview();
     const visibleLisiere=syncLisiere(s,dt);
     syncSky(elapsed,dark,storm,twilight);
     const clearedReeds=syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action,visibleLisiere);
@@ -2293,7 +2355,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   function screenOf(p:Point){
     if(!Number.isFinite(p.x+p.z))return null;
     const b=groundState?.buildings.find(b=>b.support&&b.x===p.x&&b.z===p.z);
-    const y=groundState&&b?buildingBaseHeight(groundState,b):groundState&&p===groundState.player?walkingHeight(groundState,p.x,p.z):worldHeight(liveSeed,p.x,p.z);
+    const y=groundState&&b?buildingBaseHeight(groundState,b):groundState&&p===groundState.player?playerFootHeight(groundState):worldHeight(liveSeed,p.x,p.z);
     return screenOfPoint(face.set(p.x,y+1.62,p.z));
   }
   function floorCandidates():Point[]{
@@ -2314,6 +2376,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
     zoom(delta:number){if(Number.isFinite(delta))zoomTarget=clamp(zoomTarget*Math.exp(clamp(delta,-2,2)*.145),.42,1.29);},
+    requestJ2(){void j2Asset.request();},
+    presentJ2:syncJ2,
+    invalidateJ2(){j2Root.clear();j2Mounted='';delete canvas.dataset.j2Mounted;delete canvas.dataset.j2Rendus;delete canvas.dataset.j2Poses;},
+    setJ2Ghost(platform:Platform|null,ramp:boolean,rampOnly:boolean,valid:boolean){j2Ghost=platform?{platform,ramp,rampOnly,valid}:null;if(!j2Ghost){clearJ2(j2GhostRoot);j2GhostMounted='';delete canvas.dataset.j2Preview;delete canvas.dataset.j2PreviewKey;delete canvas.dataset.j2PreviewPoses;delete canvas.dataset.j2PreviewBounds;delete canvas.dataset.j2PreviewFrame;}},
     requestFloorModels(){void ateliersAsset.request();void casierAsset.request();},
     setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean,floorId?:string|null){ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid,...(floorId?{floorId}:{})}:null;},
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
@@ -2389,7 +2455,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         refugeModel.dispose();
       }
       for(const g of ownedAtelierGeometries)shared.delete(g);
-      casierAsset.dispose();benchAsset.dispose();ateliersAsset.dispose();trianglesAsset.dispose();
+      casierAsset.dispose();benchAsset.dispose();ateliersAsset.dispose();trianglesAsset.dispose();j2Root.clear();j2GhostRoot.clear();j2Asset.dispose();j2GhostMat.dispose();
       for(const g of shared)g.dispose();
       groundShadows.dispose();shadowMat.dispose();roofVeil.dispose();previewMat.dispose();previewClothMat.dispose();signalMat.dispose();windGrass.material.dispose();windCrown.material.dispose();
       seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uShoalTide.value?.dispose();seaMat.uniforms.uReefFoam.value?.dispose();seaMat.dispose();

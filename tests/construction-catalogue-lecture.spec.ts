@@ -12,7 +12,7 @@ test('portrait court : une vraie carte entière avant tout défilement, sur le c
  await page.goto('/');await page.locator('#continue').tap();await waitRefugeReady(page);
  await expect(page.locator('#pause-panel')).toBeHidden();await page.locator('#build').tap();
  const panel=page.locator('#build-panel'),options=page.locator('#build-options'),catalogue=page.locator('#build-catalogue'),select=page.locator('#build-family-jump');
- await expect(catalogue).toBeVisible();await expect(select).toHaveValue('parois');await expect(catalogue.locator('[data-build]')).toHaveCount(10);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(8);
+ await expect(catalogue).toBeVisible();await expect(select).toHaveValue('parois');await expect(catalogue.locator('[data-build]')).toHaveCount(12);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(8);await expect(catalogue.locator('#build-j2-kit')).toBeHidden();await expect(catalogue.locator('#build-j2-ramp')).toBeHidden();
  const measure=()=>page.evaluate(()=>{
   const bbox=(el:Element)=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
   const clip=document.querySelector('#build-options')!,c=bbox(clip),panel=bbox(document.querySelector('#build-panel')!),joystick=bbox(document.querySelector('#joystick')!),jump=bbox(document.querySelector('#build-family-jump')!);
