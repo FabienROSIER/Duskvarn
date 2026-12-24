@@ -1,0 +1,49 @@
+J6_D_Dalle 83 composants éditables 996 triangles
+J6_L_Palier 89 composants éditables 1068 triangles
+J6_D_CapAvant 8 composants éditables 96 triangles
+J6_L_CapBas 8 composants éditables 96 triangles
+J6_L_CapHaut 8 composants éditables 96 triangles
+P28_Base_006 2 composants éditables 24 triangles
+P28_Coiffe_004 2 composants éditables 24 triangles
+Warning: No mesh data to join
+P28_Segment_005 1 composants éditables 12 triangles
+Warning: No mesh data to join
+P28_Segment_010 1 composants éditables 12 triangles
+P28_Segment_020 3 composants éditables 36 triangles
+P28_Segment_040 3 composants éditables 36 triangles
+P28_Segment_080 3 composants éditables 36 triangles
+P28_Segment_160 3 composants éditables 36 triangles
+Info: Saved "ConstructionJ6_DL.blend"
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+17:03:20 | INFO: Starting glTF 2.0 export
+17:03:20 | INFO: Extracting primitive: J6_D_Dalle
+17:03:20 | INFO: Primitives created: 1
+17:03:20 | INFO: Extracting primitive: J6_L_Palier
+17:03:20 | INFO: Primitives created: 1
+17:03:20 | INFO: Extracting primitive: J6_D_CapAvant
+17:03:20 | INFO: Primitives created: 1
+17:03:20 | INFO: Extracting primitive: J6_L_CapBas
+17:03:20 | INFO: Primitives created: 1
+17:03:20 | INFO: Extracting primitive: J6_L_CapHaut
+17:03:20 | INFO: Primitives created: 1
+17:03:20 | INFO: Extracting primitive: P28_Base_006
+17:03:20 | INFO: Primitives created: 1
+17:03:20 | INFO: Extracting primitive: P28_Coiffe_004
+17:03:20 | INFO: Primitives created: 1
+17:03:20 | INFO: Extracting primitive: P28_Segment_005
+17:03:20 | INFO: Primitives created: 1
+17:03:20 | INFO: Extracting primitive: P28_Segment_010
+17:03:20 | INFO: Primitives created: 1
+17:03:20 | INFO: Extracting primitive: P28_Segment_020
+17:03:20 | INFO: Primitives created: 1
+17:03:20 | INFO: Extracting primitive: P28_Segment_040
+17:03:20 | INFO: Primitives created: 1
+17:03:20 | INFO: Extracting primitive: P28_Segment_080
+17:03:20 | INFO: Primitives created: 1
+17:03:20 | INFO: Extracting primitive: P28_Segment_160
+17:03:20 | INFO: Primitives created: 1
+17:03:20 | INFO: Finished glTF 2.0 export in 0.029773473739624023 s
+
+Blender 4.3.2
+
+Blender quit

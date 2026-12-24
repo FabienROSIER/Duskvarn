@@ -44,10 +44,14 @@ def photo(name,center,offset,scale):
 begin();show('J6_D_Dalle');show('J6_D_CapAvant')
 for x in (-1.5,1.5):
  for z in (-1.2,1.2):stack(x,z,[160,80,40,10,5],2.97)
-photo('studio-d-ferme.jpg',(0,0,2.1),(6,7,4.8),6.8)
+photo('studio-d-ferme.jpg',(0,0,2.1),(6,7,4.8),10.3)
+if '--seul-d' in sys.argv:
+ raise SystemExit(0)
 begin();show('J6_L_Palier');show('J6_L_CapBas');show('J6_L_CapHaut')
 for x,z in [(-2.33,-7.58),(-2.33,-5.66),(1.61,-7.58),(1.61,-5.26)]:stack(x,z,[80,40,10],1.32)
-photo('studio-l-ferme.jpg',(-.36,6.42,1.3),(6,-6,4.6),6.5)
+photo('studio-l-ferme.jpg',(-.36,6.42,1.3),(6,-6,4.6),8.1)
+if '--seuls-dl' in sys.argv:
+ raise SystemExit(0)
 begin()
 names=['P28_Base_006','P28_Coiffe_004']+[f'P28_Segment_{n:03d}' for n in (5,10,20,40,80,160)]
 for i,name in enumerate(names):show(name,((i-3.5)*.45,0,0))
