@@ -2,6 +2,7 @@ import {selectedSquare,selectFloorPose,floorPreview} from './construction-floor-
 import {floorContains,supportDependents} from './construction-support.ts';
 import {ajustable,resolveJoint,type Pose,type JointResolution,type JointAnchor} from './jonctions.ts';
 import {anchorFeedback} from './construction-ancrage.ts';
+import {createConstructionCatalogue} from './construction-catalogue.ts';
 import {toggleLiaison} from './construction-liaison.ts';
 import {createMovePreview} from './deplacement-interface.ts';
 import {clochesQuayStatusHint} from './quai-cloches-blender.ts';
@@ -196,7 +197,18 @@ function chosenSeed():number|null{
 let postcard=newWorld(chosenSeed()??seedDefault), previewTimer=0;
 let s=postcard, session=clochesSession(s), started=false, mode:Build|null=null, placement:P|null=null, angle=0, azimuth=0;
 let movingId:string|null=null;
-const movePreview=createMovePreview();
+const movePreview=createMovePreview(),buildCatalogue=createConstructionCatalogue();
+const compactPortrait=matchMedia('(orientation:portrait) and (max-width:380px) and (max-height:520px)');
+function reflectCatalogue(){
+ const expanded=buildCatalogue.expanded();construction.dataset.catalogue=expanded?'ouvert':'compact';construction.dataset.moving=String(!!movingId);
+ const toggle=$('change-build-plan');toggle.textContent=expanded?'Réduire':'Changer de plan';toggle.setAttribute('aria-expanded',String(expanded));
+ if(mode){$('build-selected-name').textContent=buildHelp[mode][0];$('build-selected-icon').setAttribute('href','#plan-'+mode);}
+}
+function measureBuilder(){
+ const h=construction.getBoundingClientRect().height;document.body.style.setProperty('--builder-measured-height',Math.ceil(h)+'px');
+}
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(measureBuilder).observe(construction);
+compactPortrait.addEventListener('change',()=>{reflectCatalogue();measureBuilder();});
 function setOutline(){
   const sheet=mapSheet(postcard,new Set());
   document.getElementById('opening-coast')?.setAttribute('d',sheet.coast);
@@ -465,7 +477,7 @@ trapDialog(menu);trapDialog(choices);trapDialog(map);
 function cancelBuild(){
   $<HTMLButtonElement>('place').disabled=false;
   const restoreFocus=construction.contains(document.activeElement);
-  movePreview.clear();movingId=null;updateAnchorStatus(undefined,false,false);$('place').classList.add('primary');
+  movePreview.clear();movingId=null;buildCatalogue.reset();reflectCatalogue();updateAnchorStatus(undefined,false,false);$('place').classList.add('primary');
   construction.querySelector<HTMLElement>('.blueprints')!.hidden=false;$('build-title').textContent='Bâtir au sol';$('place').textContent='Poser ici';
   stopBuildTap();resetFloorMode();allowCrate=false;useMetalFeet=false;explicitAlignment=false;mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
   if(restoreFocus)$('build').focus({preventScroll:true});
@@ -811,17 +823,18 @@ function prepareBuild(selected:Build='feu'){
   if(surveying){closeSurvey();hud();return;}
   watching=null;stopOrbit();
   if(mode){cancelBuild();hud();return;}
-  resetFloorMode();mode=selected;placement=null;angle=0;useMetalFeet=false;explicitAlignment=false;construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
+  resetFloorMode();buildCatalogue.reset();mode=selected;placement=null;angle=0;useMetalFeet=false;explicitAlignment=false;construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
 }
 function prepareMove(id:string){
   if(session.excursion||blocked()||!buildingMoveEligibility(s,id).ok||buildModelStatus('etabli')!=='blender')return;
   const b=s.buildings.find(x=>x.id===id);if(!b)return;
-  lockControls();watching=null;movePreview.clear();resetFloorMode();
+  lockControls();watching=null;movePreview.clear();resetFloorMode();buildCatalogue.reset();
   movingId=id;mode='etabli';placement={x:b.x,z:b.z};angle=b.a;allowCrate=false;useMetalFeet=false;explicitAlignment=true;
   construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
   $('build-title').tabIndex=-1;$('build-title').focus({preventScroll:true});
 }
 function highlightBuild(){
+  reflectCatalogue();
   $('floor-placement').hidden=mode!=='casier';$('floor-next').hidden=!isFloorMode();$('build-ground').setAttribute('aria-pressed',String(!floorMode));$('build-floor').setAttribute('aria-pressed',String(floorMode));
   construction.querySelector<HTMLElement>('.blueprints')!.hidden=!!movingId;
   $('build-title').textContent=movingId?'Déplacer l’établi':'Bâtir au sol';$('place').textContent=movingId?'Déplacer ici':'Poser ici';
@@ -1706,10 +1719,11 @@ document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>b.addEv
   if(kind==='toit'&&canvas.dataset.rivage!=='blender'&&canvas.dataset.voileRefuge!=='blender'){scene.requestRecovered();updateChoiceRoof();return;}
   const r=choose(s,kind);if(r.ok)scene.gesture(s,'use',s.rack);closeSailcloth(r);
 }));
+$('change-build-plan').addEventListener('click',()=>{if(!mode||movingId||blocked())return;buildCatalogue.toggle();reflectCatalogue();$('build-options').scrollTop=0;measureBuilder();});
 document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.addEventListener('click',()=>{
   if(construction.hidden||movingId)return;
   const item=b.dataset.build;
-  if(item==='caillebotis'||item==='feu'||item==='mur'||item==='porte'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){if(item!==mode){resetFloorMode();allowCrate=false;explicitAlignment=false;useMetalFeet=false;}mode=item;highlightBuild();renderGhost();hud();}
+  if(item==='caillebotis'||item==='feu'||item==='mur'||item==='porte'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){if(item!==mode){resetFloorMode();allowCrate=false;explicitAlignment=false;useMetalFeet=false;}mode=item;buildCatalogue.select();highlightBuild();renderGhost();hud();if(compactPortrait.matches){$('build-options').scrollTop=0;$('change-build-plan').focus({preventScroll:true});}}
 }));
 $('camera-left').addEventListener('click',()=>rotateCamera(-Math.PI/4));
 $('camera-right').addEventListener('click',()=>rotateCamera(Math.PI/4));
