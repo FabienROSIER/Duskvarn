@@ -6,9 +6,24 @@ type Gear='axe'|'pic'|'cape';
 const gears=['axe','pic','cape'] as const;
 type GearMap<T>=Record<Gear,T>;
 export type HeroGearFrame={armed:boolean;lame?:boolean;axe2?:boolean;pick2?:boolean;jacket2?:boolean;equippedPic?:boolean;equippedCape?:boolean;seated?:boolean;carryWeight?:boolean;action?:{kind:string;showAxe:boolean}};
+/** La propriété, pas une ressource chargée seule, autorise la variante. */
+export function desiredAxeUpgrade(armed:boolean,lame?:boolean,axe2?:boolean):'Hache1'|'Hache2'|null{
+ return armed?(axe2?'Hache2':lame?'Hache1':null):null;
+}
+function asHeroStatus(value:string|undefined):HeroStatus{return value==='blender'||value==='indisponible'||value==='chargement'?value:'attente';}
+/** Une hache complète possédée et validée remplit exactement le contrat de présence.
+ * Le téléchargement du pack ne fabrique jamais une hache de base pour un nouveau joueur. */
+export function effectiveAxeStatus(baseValue:string|undefined,packValue:string|undefined,desired:ReturnType<typeof desiredAxeUpgrade>):HeroStatus{
+ const base=asHeroStatus(baseValue),pack=asHeroStatus(packValue);
+ if(!desired||base==='blender')return base;
+ if(pack==='blender')return pack;
+ if(base==='chargement'||pack==='chargement')return 'chargement';
+ if(base==='attente'||pack==='attente')return 'attente';
+ return 'indisponible';
+}
 export function heroGearSelection(f:HeroGearFrame){
  const handsFree=!f.seated&&!f.carryWeight;
- return {axe:(f.armed?(f.axe2?'Hache2':f.lame?'Hache1':null):null) as 'Hache1'|'Hache2'|null,
+ return {axe:desiredAxeUpgrade(f.armed,f.lame,f.axe2),
  pic:(f.equippedPic&&f.pick2?'Pic':null) as 'Pic'|null,cape:(f.equippedCape&&f.jacket2?'Veste':null) as 'Veste'|null,
  showAxe:!!(f.armed&&handsFree&&(!f.action||f.action.showAxe)&&f.action?.kind!=='mine'),showPic:!!(f.equippedPic&&handsFree&&f.action?.kind==='mine'),showCape:!!f.equippedCape};
 }

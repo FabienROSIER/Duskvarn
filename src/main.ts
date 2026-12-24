@@ -32,7 +32,7 @@ import {lisiereAssetBarrier,patelleAssetBarrier,fendAssetBarrier,vestigesAssetBa
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
 import {axeUnavailable,type AxeUse} from './axe-display.ts';
-import {isHeroUpgradeRecipe} from './hero-upgrade-native.ts';
+import {isHeroUpgradeRecipe,desiredAxeUpgrade,effectiveAxeStatus} from './hero-upgrade-native.ts';
 import {stationUpgradeReason} from './station-upgrades.ts';
 import type {HeroStatus} from './hero-strict-slot.ts';
 import {carreletAssetBlocked,carreletHeldBarrier,type CarreletAction} from './carrelet-display.ts';
@@ -277,9 +277,8 @@ function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.tran
 function lockControls(){combatImpact.clear();stopOrbit();stopBuildTap();stopMovement();tick=0;hintStamp.reset();lag=0;previousMotion=undefined;}
 let followingColdHalt=false,boatResumeOwed=false,boatSavePending=false;
 function heroReady(){return canvas.dataset.hero==='blender';}
-function axeStatus():HeroStatus{
-  const value=canvas.dataset.axeModel;
-  return value==='blender'||value==='indisponible'||value==='chargement'?value:'attente';
+function axeStatus(state:State=s):HeroStatus{
+  return effectiveAxeStatus(canvas.dataset.axeModel,canvas.dataset.heroUpgrades,desiredAxeUpgrade(state.axe,state.atelier?.lame,state.atelier?.axe2));
 }
 function heroUpgradeReason(id:string){return isHeroUpgradeRecipe(id)&&canvas.dataset.heroUpgrades!=='blender'?(canvas.dataset.heroUpgrades==='indisponible'?'Équipement 3D indisponible · Pause pour recharger.':'Équipement 3D en chargement.'):'';}
 function axeReason(use:AxeUse){return axeUnavailable(s,use,axeStatus())?(axeStatus()==='indisponible'?'Hache 3D indisponible · Pause pour recharger.':'Hache 3D en chargement.'):use.kind==='recipe'?heroUpgradeReason(use.id)||stationUpgradeReason(use.id,canvas.dataset.stationUpgrades):'';}
@@ -301,7 +300,8 @@ function refreshAxeBook(){
 function heroEntry(){
   const ready=heroReady(),failed=canvas.dataset.hero==='indisponible';
   const old=getEntry(),needsAxe=ready&&!!old?.state?.axe&&!old.session?.excursion&&!atSea(old.state);
-  const waitAxe=needsAxe&&['attente','chargement'].includes(axeStatus()),failedAxe=needsAxe&&axeStatus()==='indisponible';
+  const entryAxe=old?.state?axeStatus(old.state):axeStatus();
+  const waitAxe=needsAxe&&['attente','chargement'].includes(entryAxe),failedAxe=needsAxe&&entryAxe==='indisponible';
   ($<HTMLButtonElement>('start')).disabled=!ready;($<HTMLButtonElement>('continue')).disabled=!ready||waitAxe;
   const status=$('hero-entry-status');status.hidden=ready&&!waitAxe&&!failedAxe;
   const message=waitAxe?'Hache : chargement du modèle avant la reprise.':failedAxe?'Hache indisponible : réessaie ou reprends sans coupe ni frappe.':failed?'Naufragé : modèle indisponible. Réessaie le chargement ; les carnets restent intacts.':'Naufragé : chargement du modèle avant de jouer.';
@@ -312,7 +312,7 @@ function heroEntry(){
 $('hero-entry-retry').onclick=()=>scene.retryModels();
 canvas.addEventListener('hero-model-status',heroEntry);
 canvas.addEventListener('axe-model-status',()=>{if(!intro.hidden)heroEntry();else if(started){axeWarning();refreshAxeBook();hud();if(!menu.hidden)modelStatus();}});
-canvas.addEventListener('hero-upgrades-status',()=>{if(started){refreshAxeBook();if(!menu.hidden)modelStatus();}});
+canvas.addEventListener('hero-upgrades-status',()=>{if(!intro.hidden)heroEntry();else if(started){axeWarning();refreshAxeBook();hud();if(!menu.hidden)modelStatus();}});
 canvas.addEventListener('station-upgrades-status',()=>{if(started){refreshAxeBook();refreshStationBook();if(!menu.hidden)modelStatus();}});
 function finishBoatRestore(){if(boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden&&!(cablePreserveEntry&&cableTransitBarrier())){boatSavePending=false;save();}}
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){

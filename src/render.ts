@@ -1947,8 +1947,6 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     // The seat stays on the same boat transform even when the hull is moving.
     const carryWeight=s.carrelet?.state.block.place==='held'&&!sailing;
     if(!cloches)syncCarrelet(s,{x:player.x,z:player.z,a:facing},dt);
-    const axeMode=hero?hero.axeMode:'none';
-    if(canvas.dataset.axe!==axeMode)canvas.dataset.axe=axeMode;
     playerShadow.visible=!sailing;
     if(sailing){
       entity.model.position.y=skiff.group.position.y+.10;
@@ -1957,6 +1955,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     else alignToGround(s,player.x,player.z,playerShadow);
     if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+(cloches?'cloches':s.region),
       dt,speed,reduced,action,carryWeight,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,lame:s.atelier?.lame,axe2:s.atelier?.axe2,pick2:s.atelier?.pick2,jacket2:s.atelier?.jacket2,equippedPic:s.atelier?.pic,equippedCape:s.atelier?.cape,elapsed,seat:sailing?skiff.group:undefined});
+    const axeMode=hero?hero.axeMode:'none';
+    if(canvas.dataset.axe!==axeMode)canvas.dataset.axe=axeMode;
     for(const [key,value] of Object.entries({axeVersion:s.axe?hero?.actualGear.axe??'none':'none',picVersion:s.atelier?.pic?hero?.actualGear.pic??'none':'none',capeVersion:s.atelier?.cape?hero?.actualGear.cape??'none':'none'}))if(canvas.dataset[key]!==value)canvas.dataset[key]=value;
     const capeMode=!s.atelier?.cape?'none':modern&&hero?.capeVisible?'blender':'secours';
     if(canvas.dataset.cape!==capeMode)canvas.dataset.cape=capeMode;
