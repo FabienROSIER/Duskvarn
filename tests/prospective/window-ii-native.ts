@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
 import * as g from '../../src/world.ts';
 import {readClochesSession,saveClochesSession,futureClochesSession} from '../../src/cloches-session.ts';
 import {arriverAuGoulet} from '../cale-contrepoids-fixture.ts';
@@ -9,6 +10,9 @@ import {arriverAuGoulet} from '../cale-contrepoids-fixture.ts';
 // Only the future Camp action names and field/token expectations are prospective.
 // Native I, wall, bench, travel, attack, payments and save codecs are existing APIs.
 const CAP_I='construction-window-wall.v1', CAP_II='construction-window-shutters.v1';
+// Explicit proof output only after coordinator GO and successful native checks;
+// pre-create a fresh directory. Never replace a previous proof file.
+const proofFile=(name:string,raw:string)=>{if(process.env.II_PROOF_OUTPUT)writeFileSync(join(process.env.II_PROOF_OUTPUT,name),raw,{flag:'wx'});};
 const UPGRADE='upgrade-window',OPEN='open-window',CLOSE='close-window';
 type Action=typeof UPGRADE|typeof OPEN|typeof CLOSE;
 type WindowII=g.Building&{windowShutters?:'open'|'closed'};
@@ -176,6 +180,7 @@ test('II : carnet v6 strict, I et absence de II inchangés, ouverture/fermeture 
   const raw=g.serialize(s);assert.equal(JSON.parse(raw).version,6);checkTokens(raw,id);
   assert.equal(g.futureCarnet(raw),false);const resumed=g.restore(raw);assert.ok(resumed);
   assert.equal(owner(resumed,id).windowShutters,mode);assert.equal(g.serialize(resumed),raw);
+  if(mode==='closed'){proofFile('v6-ii.json',raw);proofFile('v6-old.json',old);}
  }
 });
 function historicalII(file:string){
@@ -207,6 +212,7 @@ test('II : carnet annexe v'+version+' strict, capacité additive et vraie II ach
  assert.equal(futureClochesSession(raw),false);const resumed=readClochesSession(raw);assert.ok(resumed);
  assert.equal(owner(resumed.world,id).windowShutters,'closed');assert.equal(saveClochesSession(resumed),raw);
  if(version===9)malformed(raw,j=>j.cloches.ferrage.walls.push(id));
+ proofFile('v'+version+'-ii.json',raw);proofFile('v'+version+'-old.json',historical);
 });
 
 test('II : refuge et vraie voile toit/treuil restent indépendants de la fermeture des volets',()=>{
