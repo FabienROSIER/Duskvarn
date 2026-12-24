@@ -1,0 +1,339 @@
+{
+  "source": "84ddbb32919d241eccbe41f8c3045fbec1632405",
+  "mode": "toe",
+  "seed": 42,
+  "startChunk": 32,
+  "endChunk": 63,
+  "nativeWallMs": 171452.998676,
+  "outerWallSeconds": 190.891,
+  "n": 4096,
+  "accepted": 531,
+  "cumulative": {
+    "n": 8192,
+    "accepted": 642,
+    "complete": false,
+    "missing": 99,
+    "minHeadroom": 2.782257648693497,
+    "reasons": {
+      "approche basse": 377,
+      "appui palier: longueur indisponible": 520,
+      "réserve protection": 987,
+      "appui dalle: intervalle vide": 3250,
+      "appui dalle: longueur indisponible": 2166,
+      "trajet Z contact deck-slab": 33,
+      "trajet X contact deck-slab": 17,
+      "appui palier: intervalle vide": 171,
+      "terrain palier": 5,
+      "clair sous corps": 23,
+      "volée haute/appui: longueur indisponible": 1
+    },
+    "details": {
+      "écart portail": 377,
+      "appui palier: longueur indisponible": 520,
+      "réserve protection": 987,
+      "appui dalle: intervalle vide": 3250,
+      "appui dalle: longueur indisponible": 2166,
+      "trajet Z contact deck-slab": 33,
+      "trajet X contact deck-slab": 17,
+      "appui palier: intervalle vide": 171,
+      "terrain pénètre volume": 5,
+      "clair sous corps": 23,
+      "volée haute/appui: longueur indisponible": 1
+    }
+  },
+  "archive": {
+    "file": "toe-42-032-063.tar.gz",
+    "bytes": 97276,
+    "sha256": "888137a02e004344c95475f82c24893b7b6dade5128c5db11fbe3580d5e5dde8"
+  },
+  "receipts": [
+    {
+      "file": "toe-42-032.json",
+      "bytes": 22677,
+      "rawSha256": "d5c19a8ddafa475d5bcf100c02a348ab162ed853a3172436f70767bfab4bd458",
+      "payloadSha256": "f499d5d6ad185497c66bf8ffd73699ebb6033c1610633ad25b1288b1dd92b57a",
+      "wallMs": 1071.099694,
+      "n": 128,
+      "accepted": 0
+    },
+    {
+      "file": "toe-42-033.json",
+      "bytes": 37369,
+      "rawSha256": "396145d5d5c9658aa86166c7bbbe62308e6cca01666abe9a3c5815da3ea9acf6",
+      "payloadSha256": "beec2da0e3d89785afa0bf2ee80ce9c6305f5dbab6558dcc709416571705058d",
+      "wallMs": 5482.850994,
+      "n": 128,
+      "accepted": 22
+    },
+    {
+      "file": "toe-42-034.json",
+      "bytes": 25885,
+      "rawSha256": "88a0441e34f9e8813bd15c766a468c9d95d65ee42eff4f7634df225d966a67e7",
+      "payloadSha256": "56b2a562b15530211752b89917c4907476593b45a269ef9d7ab17d656bfc5afe",
+      "wallMs": 4422.419247,
+      "n": 128,
+      "accepted": 5
+    },
+    {
+      "file": "toe-42-035.json",
+      "bytes": 22780,
+      "rawSha256": "2da3cb2921667ec0a767847e201b579139875aaf8b8fff5c91c4a914685a920e",
+      "payloadSha256": "c6d2ce78613598c5ecac983f9462a4d5e9ef75cb7f8c06abdfe7e550524c50e6",
+      "wallMs": 560.964651,
+      "n": 128,
+      "accepted": 0
+    },
+    {
+      "file": "toe-42-036.json",
+      "bytes": 32835,
+      "rawSha256": "d8f67e8c9a34c737e54fefa34629d4ca1d98c57e0a7c1c09a512ce2cfa826259",
+      "payloadSha256": "2434e77d26c10f2b11b212ca73ab264bd07070f0a96a113172bc1d6eeda0e875",
+      "wallMs": 3219.228072,
+      "n": 128,
+      "accepted": 15
+    },
+    {
+      "file": "toe-42-037.json",
+      "bytes": 31040,
+      "rawSha256": "b9757871d0c8a5a0fe4aab4bdf33d47892015c73e0bed34b716c854057060ef4",
+      "payloadSha256": "0c4960c981a6f4332f527898710c8f54893a23ae8480a6e6d66ac854a43a5eef",
+      "wallMs": 4923.1520980000005,
+      "n": 128,
+      "accepted": 14
+    },
+    {
+      "file": "toe-42-038.json",
+      "bytes": 22837,
+      "rawSha256": "38c6511c635c1d527b0de45523b00d92b01e1749aaae30119dab03e1e217c840",
+      "payloadSha256": "0aceecf6068f74a734a6121cda4364e23483452dabf8f2aaef7e86675bb5eb3b",
+      "wallMs": 1212.434475,
+      "n": 128,
+      "accepted": 0
+    },
+    {
+      "file": "toe-42-039.json",
+      "bytes": 27555,
+      "rawSha256": "5c5fcbc63be6a846ca8302740acf633ffee157a25f5da1df4b54c7f46cd4eb53",
+      "payloadSha256": "d543f3adf2a2ff3c0d9d1a87917ffcaeac0542e4e9aae1912e174fd6884a3758",
+      "wallMs": 1992.4306950000002,
+      "n": 128,
+      "accepted": 7
+    },
+    {
+      "file": "toe-42-040.json",
+      "bytes": 33456,
+      "rawSha256": "b7f2c6b276ad7b4e6b9b126088270d50211ce511665f8ef8ee1a5cd4038d239e",
+      "payloadSha256": "5aa04db82b0a2512047448d6e659c4848e06d1eff76f814849c2e10db9fe8e5e",
+      "wallMs": 7597.356355999999,
+      "n": 128,
+      "accepted": 18
+    },
+    {
+      "file": "toe-42-041.json",
+      "bytes": 26455,
+      "rawSha256": "df9379835b0da1e539cf952f7e44974a6c4d5fd635de422ab4dee3a3a5136d37",
+      "payloadSha256": "23f86be235cb1c3efde903ce462e69207bdcfae06558824762f12a034b6c3d9c",
+      "wallMs": 1946.0539899999999,
+      "n": 128,
+      "accepted": 6
+    },
+    {
+      "file": "toe-42-042.json",
+      "bytes": 23014,
+      "rawSha256": "514c9db2aba441d25126578fbbab6f3922428bddd8338d0f130acd1a0f4f68b6",
+      "payloadSha256": "eec3f045cff358837fba051a668153e1e3928e736fc008ef700a1fcf5926cada",
+      "wallMs": 1080.160609,
+      "n": 128,
+      "accepted": 0
+    },
+    {
+      "file": "toe-42-043.json",
+      "bytes": 38837,
+      "rawSha256": "eae643faa869d7931fb47315eae3af75fdb8900dc9f6e90a2e1109917d33d625",
+      "payloadSha256": "f827886f0a35329315d29562fcbb2aa66287d017e0475c64f3695b7dcc71f0fd",
+      "wallMs": 6390.80832,
+      "n": 128,
+      "accepted": 26
+    },
+    {
+      "file": "toe-42-044.json",
+      "bytes": 34899,
+      "rawSha256": "d37b1fbf58a84e7d8b4032d3730b5e95977bd4aaccbf91453500185c433d73d3",
+      "payloadSha256": "6914b5e34a93c0f1741a6582a7ba1750243f6bd240a219ff87624daa64e829af",
+      "wallMs": 3055.795838,
+      "n": 128,
+      "accepted": 19
+    },
+    {
+      "file": "toe-42-045.json",
+      "bytes": 23009,
+      "rawSha256": "0c772fea447b9b618839ce7dd0f2bc6ca5f504c4321778474ff91798d9b51b56",
+      "payloadSha256": "f18b726e930cc4e864c0603d6d4e53069fa7ff66106806ea8520ad2085bd9257",
+      "wallMs": 584.2109909999999,
+      "n": 128,
+      "accepted": 0
+    },
+    {
+      "file": "toe-42-046.json",
+      "bytes": 42402,
+      "rawSha256": "4e9a390fccb18dec50d0a73aec3e87cd6f8da85c53c62cf329dcf9c82782bd6a",
+      "payloadSha256": "023376ff0ae2dd406e44cfc1e8e0f7c29ba3ca9d7bd9d924d5a5afe91fed9ff4",
+      "wallMs": 6085.296654000001,
+      "n": 128,
+      "accepted": 31
+    },
+    {
+      "file": "toe-42-047.json",
+      "bytes": 34712,
+      "rawSha256": "cac36ebc0444031cfd5c7e5535ab4e036c0904acbda9f6a41f06dd847ecb9789",
+      "payloadSha256": "9c695be3b39ed49b755f1378fc2a86f309e4e8e305546ca6e9155f1d6aeb1b33",
+      "wallMs": 4632.287477,
+      "n": 128,
+      "accepted": 19
+    },
+    {
+      "file": "toe-42-048.json",
+      "bytes": 22951,
+      "rawSha256": "7b03c5a2eab5efcf940c387c148ef37f081daf483293e0de6bb1469e9dea5b0c",
+      "payloadSha256": "2795eb7fb9c7550d039bb8be713ea09c67418f39a311f61ee9051b722f86d8f7",
+      "wallMs": 832.7000999999999,
+      "n": 128,
+      "accepted": 0
+    },
+    {
+      "file": "toe-42-049.json",
+      "bytes": 43285,
+      "rawSha256": "5ffbfe19f49943bd56a7aa9977916b1dd466e66cc1b5af9407a66cb17b0e6679",
+      "payloadSha256": "e2b2f07164fb5950ec5cf9f9942ca079b1a9509993a128cda989c9b1c59b2aab",
+      "wallMs": 7194.496333,
+      "n": 128,
+      "accepted": 32
+    },
+    {
+      "file": "toe-42-050.json",
+      "bytes": 35545,
+      "rawSha256": "7f0a982ecd5390b945fbc0bb87a46173eafb098f111c9049e390957c040f7c71",
+      "payloadSha256": "e752ab2ae9f4256b415d043b837b26da974e7883cc009f563db04bc7318d059a",
+      "wallMs": 9775.685136,
+      "n": 128,
+      "accepted": 21
+    },
+    {
+      "file": "toe-42-051.json",
+      "bytes": 22876,
+      "rawSha256": "7853d935c99659e48a71a374053de2fd28248ea376c7d5fbafd083e0287f20e7",
+      "payloadSha256": "9c8dac2b700257580268503d5d6d987f662295de95d07bb09f2d54814d375679",
+      "wallMs": 918.237875,
+      "n": 128,
+      "accepted": 0
+    },
+    {
+      "file": "toe-42-052.json",
+      "bytes": 44276,
+      "rawSha256": "3dfc5eba12daec68064d86f81e75df05a0da24447a769ad95fdbc510eba28bea",
+      "payloadSha256": "96cbca98f915f471b2d0f5d15a6e4975ac656539a0a1032e60e4b533b7ad630e",
+      "wallMs": 4713.396057,
+      "n": 128,
+      "accepted": 33
+    },
+    {
+      "file": "toe-42-053.json",
+      "bytes": 24659,
+      "rawSha256": "79f5ba7166392dbc2c3549871ed588e252afa5291f7821b8b86a588579ddc5f5",
+      "payloadSha256": "ce70f6e46301789377e25841f7a306f1f2d6b333e7209acb98e287e5d209b855",
+      "wallMs": 8286.87471,
+      "n": 128,
+      "accepted": 6
+    },
+    {
+      "file": "toe-42-054.json",
+      "bytes": 32871,
+      "rawSha256": "da700e54f891d21db2fc44fcb1bc34f512b0569ab2d451e7bba3539fea94062f",
+      "payloadSha256": "28443875c04997b39445c2b093f7c5bc5b0e99d1c60717de013bcc323593b5c0",
+      "wallMs": 3178.179102,
+      "n": 128,
+      "accepted": 15
+    },
+    {
+      "file": "toe-42-055.json",
+      "bytes": 41165,
+      "rawSha256": "abda30823b72b4f774cd2d81234cebffc542b99dbd9f82b5a1a05dfb2248b740",
+      "payloadSha256": "4e2cceaae07d0c4c5a55df0435314a4ccd47c0f9b844bccfe197fad77cd7d09e",
+      "wallMs": 5469.436523,
+      "n": 128,
+      "accepted": 28
+    },
+    {
+      "file": "toe-42-056.json",
+      "bytes": 29127,
+      "rawSha256": "65e0a65e504b90374b0abe3e7756da3c1e9bc570da8e43b4b85e754d5920cb00",
+      "payloadSha256": "6e378a300800001d2df8e4a1f0dcec2bc60925a663d31d6ea8611491cc6ab5a0",
+      "wallMs": 11793.542737,
+      "n": 128,
+      "accepted": 13
+    },
+    {
+      "file": "toe-42-057.json",
+      "bytes": 38904,
+      "rawSha256": "8d7d2a6600f46d147d22aac291251455b2a0f6a66281a03381e9ef53cc4d840c",
+      "payloadSha256": "c64e998b9faec3a4f56baffa7b4b120cb1fa2754556582878f5b2b3ef438bbc4",
+      "wallMs": 5111.062709,
+      "n": 128,
+      "accepted": 25
+    },
+    {
+      "file": "toe-42-058.json",
+      "bytes": 43423,
+      "rawSha256": "fa93fb4a277532229f19f04e46b9fab3295784ca25b2cb0984988b1be7cfc3a2",
+      "payloadSha256": "43871ee8f2ce120985678a3ba05e73f178737c9d1b19a75f480783a23a384f7a",
+      "wallMs": 5044.88907,
+      "n": 128,
+      "accepted": 31
+    },
+    {
+      "file": "toe-42-059.json",
+      "bytes": 37995,
+      "rawSha256": "c53b2dbc694833bdfa0b2824056f435e8bed3f3307cbe248762dfe28cd8375f5",
+      "payloadSha256": "7ceadd6217b4cc2678909ac4c1062ac4caf1eef7ec8bb6d6c9f46a24fec5897c",
+      "wallMs": 12524.984284999999,
+      "n": 128,
+      "accepted": 26
+    },
+    {
+      "file": "toe-42-060.json",
+      "bytes": 38215,
+      "rawSha256": "e0d047d4886e7dd21f0748d949d031e9d00d4c5934f43109083189829eccaeb1",
+      "payloadSha256": "cc9b112a5586f9aac500f92dd734b94734f90bcb07660c0890bd82d845b5082e",
+      "wallMs": 9106.897914000001,
+      "n": 128,
+      "accepted": 24
+    },
+    {
+      "file": "toe-42-061.json",
+      "bytes": 41830,
+      "rawSha256": "2b25614ed1822ad903b0013d89de9d3ecc1395061bd215f4e160af44ba145b0f",
+      "payloadSha256": "b842cdf185d1b8f1acd8145993083842bd04d0a39a0231a01b16d79d87a9cf28",
+      "wallMs": 6731.715910000001,
+      "n": 128,
+      "accepted": 28
+    },
+    {
+      "file": "toe-42-062.json",
+      "bytes": 45381,
+      "rawSha256": "0d2f064ab61fc0b9f2d3b1d9388394a5326b3ff5a13f570d3b91f54c7644bb48",
+      "payloadSha256": "bbaccaba6e1f966582f8a847183ee49668301b68ae8dac4c367244d4b00e714b",
+      "wallMs": 14286.267439,
+      "n": 128,
+      "accepted": 37
+    },
+    {
+      "file": "toe-42-063.json",
+      "bytes": 41370,
+      "rawSha256": "4c961d64d3c2889bf1506c81f9f6b806838fa4e9c72e72d2c4f29d6a83ec909c",
+      "payloadSha256": "907de80fc9853b40d71abbb07af15e64d15b87b520c2c974f668dab73b339715",
+      "wallMs": 12228.082615,
+      "n": 128,
+      "accepted": 30
+    }
+  ]
+}
