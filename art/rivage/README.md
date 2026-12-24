@@ -2,7 +2,7 @@
 
 ![Pin maritime, campement, treuil et canot](apercu.jpg)
 
-La [planche de référence](references.jpg) réunit quatre captures de la version 0.1.9. La planche ci-dessus montre des rendus de présentation Blender. Le jeu éclaire les mêmes couleurs de sommets avec sa propre lumière.
+La [planche de référence historique](references.jpg) réunit quatre captures de la version 0.1.9. La planche ci-dessus montre des rendus de présentation Blender. Ces documents établissent les références du lot historique, mais pas une preuve indépendante d’une planche prospective originale scellée avant modélisation : ne pas attribuer rétroactivement cette provenance aux 33 pièces. Les nouvelles planches prospectives des lots d’art ultérieurs se trouvent dans leurs dossiers respectifs. Le jeu éclaire les mêmes couleurs de sommets avec sa propre lumière.
 
 ## Reprendre la modélisation
 
@@ -36,7 +36,7 @@ montage pin.png camp.png treuil.png canot.png -tile 2x2 -background '#f2e7ca' -g
 
 Le lot `src/assets/rivage.glb` contient 20 540 triangles avant répétition des pièces. Les positions d’atelier sont retirées à l’export. Le moteur applique les transformations de la partie et conserve les matériaux du jeu, notamment le vent et les signaux lumineux. Le relief des îles, le tracé des routes et du câble, les effets de météo et les repères lumineux restent calculés par le jeu.
 
-`src/rivage-blender.ts` valide les pièces avant de remplacer les géométries partagées. En cas d’indisponibilité du fichier, les modèles procéduraux restent utilisables. Aucune migration de sauvegarde n’est nécessaire.
+`src/rivage-blender.ts` valide les pièces avant de remplacer les géométries partagées. Les objets physiques concernés sont rendus à partir des vrais accessors Blender, y compris le bake local synchrone (tronc, cime, ressources, herbes, basalte, touffes couchées, récif, lanternes); le secours réseau 'rivage-restant.glb' reprend à l’identique les éléments historiques du même GLB. Si un vrai modèle manque, les parties non chargées restent vides/masquées plutôt qu’un substitut physique procédural. Au Goulet, le défaut utilise aussi les deux vraies géométries locales; une paire explicite non authentique ou incomplète ne monte aucun des deux décors, sans masquer le vrai relief. Aucun changement de placement, de collision ou de sauvegarde. Le relief, les positions de seed, les feux/écumes/effets et les signaux peuvent rester calculés par le moteur.
 
 Depuis la racine du dépôt avec Node 24 et Chromium disponible pour Playwright, lancer les vérifications suivantes.
 

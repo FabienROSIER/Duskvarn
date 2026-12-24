@@ -1,0 +1,65 @@
+{
+  "source": "133d31da1b962f2c2c57a52fe5ffdb605be435dc",
+  "workers": 1,
+  "retries": 0,
+  "stats": {
+    "startTime": "2026-12-24T13:27:36.599Z",
+    "duration": 207111.84399999998,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "title": "J2 actual 060 placement, linked ramp, ascent and reload 1280×720",
+      "file": "construction-j2-browser.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 81902,
+          "retry": 0,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "J2 actual 060 placement, linked ramp, ascent and reload 844×390",
+      "file": "construction-j2-browser.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 62797,
+          "retry": 0,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "J3 actual UI extension paid, true seam ascent/reload and removal 320×480",
+      "file": "construction-j3-ui.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 60182,
+          "retry": 0,
+          "errors": []
+        }
+      ]
+    }
+  ],
+  "sha256": {
+    ".130-hero-ramp-browser.json": "7a69081006ce384288ae8a2f5c7e2a5f3c39116c6cc726b9767dbff612262187",
+    ".130-hero-ramp-browser.log": "3f076a0ffee857503eaede5483ec617c97954c9a73e9a36b8e5822bb5e1b1195",
+    ".130-hero-ramp-browser-build.log": "b81f5284b90be3a859cd2d112254fa3715732dcf4d43608f24ba63a311179082",
+    "j2-haut-1280.png": "aec64286d9d01b7167c4ef7e06cc0b078da06c690de50fdf188f7197ad497994",
+    "j2-haut-844.png": "8748eb5c1fa2ab1277c3fb3b30ab6bfcd24a9485c3c39f53a4684752c3a56a3b",
+    "j2-sol-1280.png": "bdafb59671ab9277175241d81f86903066f49b5025584c19cc5fe8b761a8ee31",
+    "j2-sol-844.png": "4da051b142c980d11457c65afb3e8c3c895798d8457073b73a3cdd7ddb8be156",
+    "j3-haut-320.png": "bb37cfb51e513a5acee1a70eb5de0c2021fb4ceca63327b7cf6bb69b1306f17e",
+    "j3-remboursement-320.png": "82d159158390a0fed967e3a17afb20330f35ebd4763b455f642eb4cdeb0522d3"
+  }
+}
