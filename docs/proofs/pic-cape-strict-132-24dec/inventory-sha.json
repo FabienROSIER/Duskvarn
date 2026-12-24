@@ -1,0 +1,42 @@
+{
+  "old": 629,
+  "new": 632,
+  "files": 201,
+  "oldIdentical": true,
+  "newIdentities": [
+    {
+      "annotations": [],
+      "expectedStatus": "passed",
+      "file": "hero-base-gear-strict.spec.ts",
+      "parents": [
+        "hero-base-gear-strict.spec.ts"
+      ],
+      "project": "",
+      "testId": "75d343d5920ef33c94cb-42998bbca0035eea59a3",
+      "title": "Pic/Cape I abort : statut Pause scoped, retry distinct et acquis intacts"
+    },
+    {
+      "annotations": [],
+      "expectedStatus": "passed",
+      "file": "hero-base-gear-strict.spec.ts",
+      "parents": [
+        "hero-base-gear-strict.spec.ts"
+      ],
+      "project": "",
+      "testId": "75d343d5920ef33c94cb-6ba78a5eb16de25d0de8",
+      "title": "Pic/Veste II r\u00e9ellement mont\u00e9s ne requi\u00e8rent pas les deux GLB I et le statut Pause est exact"
+    },
+    {
+      "annotations": [],
+      "expectedStatus": "passed",
+      "file": "hero-base-gear-strict.spec.ts",
+      "parents": [
+        "hero-base-gear-strict.spec.ts"
+      ],
+      "project": "",
+      "testId": "75d343d5920ef33c94cb-94ab0ef811c25781333c",
+      "title": "Pic/Cape I held : statut Pause scoped, retry distinct et acquis intacts"
+    }
+  ],
+  "canonicalSHA256": "93fc9ebc10acb599f86b2586e79a918244bbbc93a95c64cabe622e9a00595515"
+}
