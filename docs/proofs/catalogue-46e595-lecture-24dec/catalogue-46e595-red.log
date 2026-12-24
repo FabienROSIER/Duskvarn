@@ -1,0 +1,45 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:126) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:139) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:174) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"opened":{"clip":{"x":100,"y":290,"w":206,"h":109.953125,"right":306,"bottom":399.953125},"panel":{"x":94,"y":240,"w":218,"h":232,"right":312,"bottom":472},"joystick":{"x":8,"y":388,"w":84,"h":84,"right":92,"bottom":472},"jump":{"x":147,"y":338,"w":159,"h":44,"right":306,"bottom":382},"scrollTop":0,"scrollHeight":549,"clientHeight":110,"scene":"scene","cards":[{"kind":"mur","b":{"x":100,"y":404.609375,"w":101,"h":59.1875,"right":201,"bottom":463.796875},"inner":[{"x":104,"y":409.609375,"w":20,"h":20,"right":124,"bottom":429.609375},{"x":104,"y":432.609375,"w":93,"h":12.09375,"right":197,"bottom":444.703125}],"visible":false},{"kind":"porte","b":{"x":205,"y":404.609375,"w":101,"h":59.1875,"right":306,"bottom":463.796875},"inner":[{"x":209,"y":409.609375,"w":20,"h":20,"right":229,"bottom":429.609375},{"x":209,"y":432.609375,"w":93,"h":12.09375,"right":302,"bottom":444.703125}],"visible":false},{"kind":"toit","b":{"x":100,"y":487.40625,"w":206,"h":45.09375,"right":306,"bottom":532.5},"inner":[{"x":104,"y":492.40625,"w":20,"h":20,"right":124,"bottom":512.40625},{"x":104,"y":515.40625,"w":198,"h":12.09375,"right":302,"bottom":527.5}],"visible":false},{"kind":"etabli","b":{"x":100,"y":556.109375,"w":101,"h":71.28125,"right":201,"bottom":627.390625},"inner":[{"x":104,"y":561.109375,"w":20,"h":20,"right":124,"bottom":581.109375},{"x":104,"y":584.109375,"w":93,"h":24.1875,"right":197,"bottom":608.296875}],"visible":false},{"kind":"scierie","b":{"x":205,"y":556.109375,"w":101,"h":71.28125,"right":306,"bottom":627.390625},"inner":[{"x":209,"y":561.109375,"w":20,"h":20,"right":229,"bottom":581.109375},{"x":209,"y":584.109375,"w":93,"h":24.1875,"right":302,"bottom":608.296875}],"visible":false},{"kind":"jardin","b":{"x":100,"y":631.390625,"w":101,"h":71.28125,"right":201,"bottom":702.671875},"inner":[{"x":104,"y":636.390625,"w":20,"h":20,"right":124,"bottom":656.390625},{"x":104,"y":659.390625,"w":93,"h":24.1875,"right":197,"bottom":683.578125}],"visible":false},{"kind":"casier","b":{"x":100,"y":726.28125,"w":101,"h":59.1875,"right":201,"bottom":785.46875},"inner":[{"x":104,"y":731.28125,"w":20,"h":20,"right":124,"bottom":751.28125},{"x":104,"y":754.28125,"w":93,"h":12.09375,"right":197,"bottom":766.375}],"visible":false},{"kind":"feu","b":{"x":205,"y":726.28125,"w":101,"h":59.1875,"right":306,"bottom":785.46875},"inner":[{"x":209,"y":738.328125,"w":20,"h":20,"right":229,"bottom":758.328125},{"x":209,"y":761.328125,"w":93,"h":12.09375,"right":302,"bottom":773.421875}],"visible":false}]}}
+  ✘  1 tests/construction-catalogue-lecture.spec.ts:8:1 › portrait court : une vraie carte entière avant tout défilement, sur le carnet acquis seed42 (6.6s)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) tests/construction-catalogue-lecture.spec.ts:8:1 › portrait court : une vraie carte entière avant tout défilement, sur le carnet acquis seed42 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      21 |  });
+      22 |  const opened=await measure();console.log(JSON.stringify({opened}));await page.screenshot({path:info.outputPath('catalogue-320-initial.png')});
+    > 23 |  expect(opened.scrollTop).toBe(0);expect(opened.cards.some(card=>card.visible)).toBe(true);
+         |                                                                                 ^
+      24 |  expect(opened.jump.h).toBeGreaterThanOrEqual(44);expect(opened.jump.y).toBeGreaterThanOrEqual(opened.clip.y-1);expect(opened.jump.bottom).toBeLessThanOrEqual(opened.clip.bottom+1);
+      25 |  expect(opened.scene).toBe('scene');expect(opened.panel.x).toBeGreaterThanOrEqual(opened.joystick.right);
+      26 |  const mur=catalogue.locator('[data-build=mur]');await expect(mur.locator('[data-build-cost]')).toHaveText(costText(costs.mur));await mur.tap();
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-catalogue-128-lecture-24dec/tests/construction-catalogue-lecture.spec.ts:23:81
+
+    Error Context: test-results/construction-catalogue-lec-fa7fa-sur-le-carnet-acquis-seed42/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/construction-catalogue-lec-fa7fa-sur-le-carnet-acquis-seed42/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/construction-catalogue-lec-fa7fa-sur-le-carnet-acquis-seed42/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/construction-catalogue-lecture.spec.ts:8:1 › portrait court : une vraie carte entière avant tout défilement, sur le carnet acquis seed42 
+  1 error was not a part of any test, see above for details
