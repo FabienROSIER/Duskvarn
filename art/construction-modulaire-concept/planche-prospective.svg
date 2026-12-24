@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1120" viewBox="0 0 1440 1120">
+<defs>
+ <pattern id="wood" width="44" height="15" patternUnits="userSpaceOnUse"><rect width="44" height="15" fill="#9e6843"/><path d="M0 4 Q12 1 25 4T44 4 M2 12Q18 7 42 11" fill="none" stroke="#67472f" stroke-width="1"/><path d="M7 8H25" stroke="#d3a573" stroke-width=".8"/></pattern>
+ <pattern id="light" width="30" height="12" patternUnits="userSpaceOnUse"><rect width="30" height="12" fill="#c49a68"/><path d="M0 3Q10 1 20 3T30 3 M1 9L29 7" fill="none" stroke="#8f623e" stroke-width="1"/></pattern>
+ <pattern id="dark" width="24" height="10" patternUnits="userSpaceOnUse"><rect width="24" height="10" fill="#42625b"/><path d="M0 2Q8 4 24 2M0 8H24" stroke="#2d4845" stroke-width="1"/></pattern>
+ <pattern id="rope" width="10" height="8" patternUnits="userSpaceOnUse"><rect width="10" height="8" fill="#c6a575"/><path d="M0 7L5 1M5 7L10 1" stroke="#8c704a" stroke-width="1"/></pattern>
+ <style>text{font-family:Georgia,serif;fill:#d7c6a5}.head{font-size:35px;font-weight:bold}.label{font-size:22px;font-weight:bold}.n{font-size:16px;fill:#c0cfbd}.dim{font-size:15px;fill:#e2c47e}.card{fill:#233338;stroke:#50686b;stroke-width:1.6}.b{fill:url(#wood);stroke:#463426;stroke-width:2.5;stroke-linejoin:round}.c{fill:url(#light);stroke:#62462d;stroke-width:2.2;stroke-linejoin:round}.s{fill:url(#dark);stroke:#233c36;stroke-width:2.2;stroke-linejoin:round}.stone{fill:#7b8c81;stroke:#354c49;stroke-width:2.5}.sock{fill:#203a39;stroke:#e2b96e;stroke-width:2;stroke-dasharray:4 2}.guide{stroke:#d6bd78;stroke-width:1.6;stroke-dasharray:5 5;fill:none}.rope{fill:url(#rope);stroke:#704d2e;stroke-width:1.5}.seam{fill:none;stroke:#795237;stroke-width:2}.edge{fill:#5e412d;stroke:#382a22;stroke-width:2}.arr{stroke:#e2bd73;stroke-width:1.8;fill:none;marker-end:url(#ar)}.ground{fill:#374b48;stroke:#65746b;stroke-width:1.4}</style>
+ <marker id="ar" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0L6 3L0 6Z" fill="#e2bd73"/></marker>
+ <g id="post"><path class="b" d="M0 0L16 -7L16 -104L0 -97Z"/><path class="c" d="M0 -97L16 -104L29 -98L13 -91Z"/><path class="s" d="M13 -91L29 -98L29 -1L13 6Z"/><path class="rope" d="M0 -20L13 -14L29 -21L29 -11L13 -4L0 -10Z"/><path class="stone" d="M-9 4L11 -5L40 8L19 19L-9 8Z"/><path class="stone" d="M-9 8L19 19L40 8L40 13L19 24L-9 13Z"/><path class="sock" d="M4 -98L16 -103L25 -99L13 -94Z"/></g>
+ <g id="square"><path class="edge" d="M0 0L150 -64L300 0L300 17L150 81L0 17Z"/><path class="b" d="M0 0L150 -64L300 0L150 64Z"/><path class="seam" d="M25 -11L175 53M50 -21L200 43M75 -32L225 32M100 -43L250 21M125 -53L275 11"/><path class="c" d="M0 0L150 -64L162 -59L12 5Z M0 0L150 64L150 73L0 9Z M150 64L300 0L300 9L150 73Z"/><path class="sock" d="M12 1L25 -5L37 1L24 7Z M138 -52L150 -58L162 -52L150 -46Z M263 1L276 -5L288 1L275 7Z M138 51L150 45L162 51L150 57Z"/></g>
+ <g id="triangle"><path class="edge" d="M0 0L110 -95L230 25L230 35L0 10Z"/><path class="b" d="M0 0L110 -95L230 25Z"/><path class="seam" d="M32 -27L202 -3M53 -45L179 -25M76 -65L155 -48M96 -83L134 -71"/><path class="c" d="M0 0L110 -95L118 -87L17 2Z M110 -95L230 25L216 23L103 -88Z M0 0L230 25L230 35L0 10Z"/><path class="sock" d="M9 0L20 -8L32 2L20 9Z M100 -83L110 -92L120 -82L110 -73Z M203 20L215 11L225 22L215 30Z"/></g>
+</defs>
+<rect width="1440" height="1120" fill="#172427"/>
+<text x="32" y="46" class="head">DUSKVARN — charpente modulaire du naufragé</text>
+<text x="32" y="80" class="n">Planche originale d'intention prospective • 24 décembre • langage constructif : frêne patiné, rives blondes, bois goudronné, chanvre et schiste.</text>
+<text x="32" y="104" class="dim">CONCEPT — aucune fabrication Blender ni règle de jeu validée. Caillebotis carré nominal actuel 1,50 m ; toutes autres cotes, hauteurs et points d'ancrage à confirmer.</text>
+<!-- ground family -->
+<g transform="translate(30 132)"><rect class="card" width="680" height="355" rx="8"/><text x="18" y="30" class="label">A · Caillebotis posé et appuis au sol</text>
+ <path class="ground" d="M35 220L280 123L590 222L360 315Z"/>
+ <g transform="translate(92 196) scale(.96)"><use href="#square"/></g>
+ <!-- furniture footprint and base legs demonstrate furniture support without new model -->
+ <g transform="translate(180 140)"><path class="b" d="M0 56L13 50L13 96L0 102Z M75 24L88 18L88 64L75 70Z M128 50L142 44L142 89L128 96Z M52 83L66 77L66 122L52 128Z"/><path class="c" d="M-10 48L78 11L154 42L66 79Z"/><path class="b" d="M-10 48L66 79L66 91L-10 60Z M66 79L154 42L154 54L66 91Z"/></g>
+ <path class="arr" d="M442 106L327 170"/><text class="n" x="423" y="89">Pieds du meuble</text><text class="n" x="423" y="109">sur les lattes</text>
+ <path class="arr" d="M525 267L387 238"/><text class="n" x="470" y="282">Rive et appuis</text><text class="n" x="470" y="303">déjà modélisés</text>
+ <text class="n" x="18" y="334">Étape 1 : réemployer le vrai caillebotis existant. Aucun nouveau modèle pour cette étape.</text>
+</g>
+<g transform="translate(730 132)"><rect class="card" width="680" height="355" rx="8"/><text x="18" y="30" class="label">B · Assemblage en hauteur — anatomie d'un module</text>
+ <path class="ground" d="M61 272L310 171L615 267L361 340Z"/>
+ <g transform="translate(120 252)"><use href="#post"/></g><g transform="translate(285 183)"><use href="#post"/></g><g transform="translate(452 252)"><use href="#post"/></g><g transform="translate(285 322)"><use href="#post"/></g>
+ <!-- beams under deck -->
+ <path class="s" d="M134 147L300 78L466 147L466 162L300 231L134 162Z"/>
+ <path class="s" d="M134 147L300 78L317 86L150 155Z M150 155L300 215L450 155L466 162L300 231L134 162Z"/>
+ <path class="c" d="M145 164L228 282L214 285L132 173Z M454 164L371 282L384 286L467 173Z"/>
+ <path class="guide" d="M134 147V95M300 78V26M466 147V95M300 215V163"/>
+ <g transform="translate(134 94) scale(1.1)"><use href="#square"/></g>
+ <path class="arr" d="M560 65L482 92"/><text class="dim" x="470" y="56">Platelage</text>
+ <path class="arr" d="M590 179L467 159"/><text class="dim" x="510" y="199">Lambourdes</text>
+ <path class="arr" d="M575 246L465 241"/><text class="dim" x="508" y="239">Poteaux</text>
+ <text class="n" x="18" y="334">Vue éclatée conceptuelle : appui pierre, poteau, contreventement, poutre, sol.</text>
+</g>
+<g transform="translate(30 507)"><rect class="card" width="680" height="355" rx="8"/><text x="18" y="30" class="label">C · Modules assemblables — carré et triangle</text>
+ <g transform="translate(76 126) scale(.85)"><use href="#square"/></g>
+ <g transform="translate(328 126) scale(.85)"><use href="#triangle"/></g>
+ <path class="guide" d="M329 126L455 181M329 126L455 71"/>
+ <path class="arr" d="M499 221L418 161"/><text class="dim" x="430" y="245">Rive de jonction</text>
+ <g transform="translate(73 252)"><path class="b" d="M0 0L47 -20L94 0L47 20Z"/><path class="sock" d="M8 0L47 -16L86 0L47 16Z"/><path class="c" d="M35 -5L47 -10L59 -5L47 0Z"/><path class="guide" d="M47 -15V-44"/><path class="c" d="M35 -44L47 -49L59 -44L47 -39Z M35 -44V-19L47 -14V-39Z M47 -39L59 -44V-19L47 -14Z"/></g>
+ <path class="arr" d="M336 272L166 252"/><text class="dim" x="205" y="294">Mortaises / tenons visuels réels</text>
+ <text class="n" x="18" y="334">Dimensions, angle des variantes et centres d'appui : à valider avant tout maillage.</text>
+</g>
+<g transform="translate(730 507)"><rect class="card" width="680" height="355" rx="8"/><text x="18" y="30" class="label">D · Accès — escalier, variante rampe à étudier</text>
+ <!-- stair rising right back in oblique elevation -->
+ <path class="ground" d="M44 277L284 182L605 290L360 339Z"/>
+ <path class="b" d="M72 257L236 189L236 211L72 279Z M149 290L313 222L313 244L149 312Z"/>
+ <path class="s" d="M72 257L236 189L236 107L72 239Z M149 290L313 222L313 140L149 272Z"/>
+ <g class="c">
+ <path d="M72 239L149 272L183 258L106 225Z M106 207L183 240L217 226L140 193Z M140 175L217 208L251 194L174 161Z M174 143L251 176L285 162L208 129Z M208 111L285 144L318 130L241 97Z"/>
+ </g>
+ <g class="b"><path d="M72 239L149 272V283L72 250Z M106 207L183 240V251L106 218Z M140 175L217 208V219L140 186Z M174 143L251 176V187L174 154Z M208 111L285 144V155L208 122Z"/></g>
+ <path class="sock" d="M238 103L250 98L262 103L250 109Z"/>
+ <path class="arr" d="M322 60L261 106"/><text class="dim" x="315" y="52">Palier supérieur</text>
+ <!-- optional ramp profile -->
+ <path class="s" d="M414 269L561 143L591 156L444 282Z"/><path class="c" d="M405 254L551 130L591 147L445 272Z"/>
+ <path class="seam" d="M432 232L471 248M460 207L499 225M489 182L528 199M518 157L557 175"/>
+ <path class="guide" d="M429 274L579 148"/>
+ <text class="dim" x="441" y="304">Rampe : option non arbitrée</text>
+ <text class="n" x="18" y="334">Vraies marches taillées, limons distincts, prise au sol et palier relié ; pas de rampe implicite.</text>
+</g>
+<g transform="translate(30 884)"><rect class="card" width="1380" height="206" rx="8"/><text x="18" y="32" class="label">E · Détails matière et repères de conception</text>
+ <rect x="22" y="52" width="210" height="62" rx="4" fill="url(#wood)"/><rect x="262" y="52" width="210" height="62" rx="4" fill="url(#light)"/><rect x="502" y="52" width="210" height="62" rx="4" fill="url(#dark)"/><rect x="742" y="52" width="210" height="62" rx="4" fill="url(#rope)"/><rect x="982" y="52" width="150" height="62" rx="4" fill="#7b8c81" stroke="#354c49"/><rect x="1162" y="52" width="190" height="62" rx="4" fill="#233338" stroke="#d6bd78" stroke-dasharray="5 5"/>
+ <text class="n" x="22" y="137">Bois huilé, fibres</text><text class="n" x="262" y="137">Rive blonde, coupe</text><text class="n" x="502" y="137">Charpente goudronnée</text><text class="n" x="742" y="137">Ligature chanvre</text><text class="n" x="982" y="137">Schiste</text><text class="n" x="1162" y="137">Repère d'étude</text>
+ <text class="n" x="22" y="170">Les repères pointillés dorés indiquent seulement où une vraie connexion pourra être définie dans le modèle après validation technique.</text>
+ <text class="dim" x="22" y="194">Pas de promesse de portée, charge, pente ni collision. Pas de métal fictif. Niveaux I/II à dessiner et qualifier ultérieurement.</text>
+</g>
+</svg>
