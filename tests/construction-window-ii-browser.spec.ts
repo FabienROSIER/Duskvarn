@@ -24,9 +24,15 @@ async function saves(page:Page,raw:string,backup?:string){
  await page.addInitScript(({key,raw,backup})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);if(backup&&!localStorage.getItem(key+'-backup'))localStorage.setItem(key+'-backup',backup);},{key,raw,backup});
 }
 async function hit(e:Locator){
- await e.scrollIntoViewIfNeeded();await expect(e).toBeInViewport({ratio:1});
- const r=await e.evaluate(node=>{const b=node.getBoundingClientRect();return {w:b.width,h:b.height,ok:[[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]].every(([x,y])=>node.contains(document.elementFromPoint(b.left+x*b.width,b.top+y*b.height)))};});
- expect(r.w).toBeGreaterThanOrEqual(44);expect(r.h).toBeGreaterThanOrEqual(44);expect(r.ok).toBe(true);
+ await e.scrollIntoViewIfNeeded();
+ // One actual IntersectionObserver sample (including ancestor clipping), bounds and five
+ // hit points in the same callback. No force-click, no weaker ratio or target size.
+ await expect.poll(()=>e.evaluate(node=>new Promise(resolve=>{
+  const observer=new IntersectionObserver(([entry])=>{
+   observer.disconnect();const b=node.getBoundingClientRect();
+   resolve({ratio:entry.intersectionRatio,wide:b.width>=44,tall:b.height>=44,hits:[[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]].map(([x,y])=>node.contains(document.elementFromPoint(b.left+x*b.width,b.top+y*b.height)))});
+  },{threshold:[0,1]});observer.observe(node);
+ }))).toEqual({ratio:1,wide:true,tall:true,hits:[true,true,true,true,true]});
 }
 async function exportRaw(page:Page,raw:string){
  const waiting=page.waitForEvent('download');await page.locator('#export').click();const d=await waiting;expect(readFileSync((await d.path())!,'utf8')).toBe(raw);
@@ -34,16 +40,17 @@ async function exportRaw(page:Page,raw:string){
 const owner=(page:Page,id:string)=>page.locator('.camp-card[data-camp-owner="'+id+'"]');
 async function modelPose(page:Page,s:ReturnType<typeof newWorld>,id:string){
  const b=s.buildings.find(o=>o.id===id)!;const canvas=page.locator('#scene'),v=b.windowShutters;
- await expect(canvas).toHaveAttribute('data-fenetre-i-i-rendus','1');
- await expect(canvas).toHaveAttribute('data-fenetre-i-i-mounted',windowIIMountKey(s));
- await expect(canvas).toHaveAttribute('data-fenetre-mounted',windowMountKey(s));
- const actual=JSON.parse((await canvas.getAttribute('data-fenetre-i-i-poses'))!);
- expect(actual).toEqual([{id,x:b.x,y:buildingBaseHeight(s,b),z:b.z,a:b.a,windowShutters:v,leafX:v==='closed'?[.55,-.55]:[0,0]}]);
+ // Same four exact mounted witnesses, read atomically from the live canvas.
+ await expect.poll(()=>canvas.evaluate(node=>({
+  count:node.getAttribute('data-fenetre-i-i-rendus'),ii:node.getAttribute('data-fenetre-i-i-mounted'),
+  all:node.getAttribute('data-fenetre-mounted'),poses:JSON.parse(node.getAttribute('data-fenetre-i-i-poses')??'[]')
+ }))).toEqual({count:'1',ii:windowIIMountKey(s),all:windowMountKey(s),poses:[{id,x:b.x,y:buildingBaseHeight(s,b),z:b.z,a:b.a,windowShutters:v,leafX:v==='closed'?[.55,-.55]:[0,0]}]});
 }
 for(const [width,height,touch] of [[320,480,true],[844,390,true],[1280,720,false]] as const)test.describe(`Fenêtre II ${width}×${height}`,()=>{
  test.use({viewport:{width,height},hasTouch:touch,isMobile:touch,deviceScaleFactor:1,reducedMotion:'reduce'});
  test('vrai aperçu II, refus sans débit, amélioration unique, volets réversibles, reprise et remboursement',async({page},info)=>{
-  test.setTimeout(120000);
+  // Desktop software-rendered full flow measured >120s twice; keep all local waits, mobile still 120s.
+  test.setTimeout(width===1280?180000:120000);
   const {s,id,b}=camp(),originalStock={...stock(s)},canvas=page.locator('#scene'),act=(l:Locator)=>touch?l.tap():l.click();
   let fail=width===320;const requests:string[]=[];
   await page.route(asset,r=>{requests.push(r.request().url());return fail?r.abort():r.continue();});
@@ -61,11 +68,12 @@ for(const [width,height,touch] of [[320,480,true],[844,390,true],[1280,720,false
    fail=false;const retry=panel.locator('[data-window-upgrade-retry]');await hit(retry);await act(retry);
   }
   await expect(canvas).toHaveAttribute('data-fenetre-i-i','blender',{timeout:20000});
-  await expect(canvas).toHaveAttribute('data-fenetre-i-i-preview',id);
-  await expect(panel).toHaveAttribute('data-state','valide');
-  await expect(panel.locator('img')).toHaveCount(2);
-  for(const img of await panel.locator('img').all())await expect.poll(()=>img.evaluate(n=>(n as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  await expect(canvas).toHaveAttribute('data-fenetre-mounted',windowMountKey(s));await expect(canvas).toHaveAttribute('data-fenetre-i-i-rendus','0');
+  await expect.poll(()=>panel.evaluate((node,owner)=>{
+   const canvas=document.getElementById('scene')!;
+   return {owner:canvas.getAttribute('data-fenetre-i-i-preview'),selected:node.getAttribute('data-window-upgrade-panel')===owner,
+    state:node.getAttribute('data-state'),images:[...node.querySelectorAll('img')].map(img=>img.naturalWidth>0),
+    old:canvas.getAttribute('data-fenetre-mounted'),count:canvas.getAttribute('data-fenetre-i-i-rendus')};
+  },id)).toEqual({owner:id,selected:true,state:'valide',images:[true,true],old:windowMountKey(s),count:'0'});
   if(width===320)expect(requests.some(u=>new URL(u).searchParams.get('retry')==='2')).toBe(true);
   await page.screenshot({path:info.outputPath('fenetre-ii-preview.png')});
   await hit(confirm);await act(confirm);await expect(card.locator('strong')).toContainText('Mur à fenêtre II');
@@ -74,7 +82,7 @@ for(const [width,height,touch] of [[320,480,true],[844,390,true],[1280,720,false
   expect(stock(now)).toEqual({...originalStock,planche:originalStock.planche-2,corde:originalStock.corde-1});expect(now.bag).toEqual(s.bag);expect(now.buildings.length).toBe(s.buildings.length);
   await modelPose(page,now,id);await expect(card.locator('[data-window-upgrade-preview]')).toHaveCount(0);
   await act(page.locator('#close-book'));await page.screenshot({path:info.outputPath('fenetre-ii-open.png')});
-  await act(page.locator('#craft'));await act(page.getByRole('button',{name:'Camp',exact:true}));const close=card.getByRole('button',{name:'Fermer les volets',exact:true});await hit(close);await act(close);
+  await act(page.locator('#craft'));await expect(page.getByRole('button',{name:'Camp',exact:true})).toHaveAttribute('aria-pressed','true');const close=card.getByRole('button',{name:'Fermer les volets',exact:true});await hit(close);await act(close);
   now=await read(page);expect(now.buildings.find(o=>o.id===id)?.windowShutters).toBe('closed');expect(stock(now)).toEqual({...originalStock,planche:originalStock.planche-2,corde:originalStock.corde-1});
   await modelPose(page,now,id);await expect(card).toContainText('Volets fermés · coupe-vent du Goulet selon la position, sans protection de combat.');
   await act(page.locator('#close-book'));await page.screenshot({path:info.outputPath('fenetre-ii-closed.png')});
