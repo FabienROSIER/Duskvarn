@@ -100,7 +100,9 @@ def octbeam(name,r0,r1,y0,y1,tile,wood=False):
 
 # Rear lisses: both outside the 1.00 x .90 m clear opening.
 box('Lisse / basse',-1.320,1.320,.400,.520,-.195,-.125,14,'horizontal')
-box('Lisse / haute',-1.320,1.320,1.790,1.910,-.195,-.125,13,'horizontal')
+# Le linteau forme la partie centrale de la lisse haute : aucun doublon coplanaire.
+box('Lisse / haute-gauche',-1.320,-.500,1.790,1.910,-.195,-.125,13,'horizontal')
+box('Lisse / haute-droite',.500,1.320,1.790,1.910,-.195,-.125,13,'horizontal')
 # Eight slats of uneven crowns. Only middle strips are subdivided above and below the window.
 # Explicit independent dimensions and chipped crown corners, not a rescaled stock mesh.
 edges=[-1.157,-.868,-.579,-.290,0,.290,.579,.868,1.145]
@@ -113,10 +115,16 @@ for i in range(8):
     for j,(lo,hi) in enumerate(zip(cuts,cuts[1:])):
         center=(lo+hi)*.5
         inside=abs(center)<.5
-        # The bottom is closed across the full width; no transparency between lames.
+        # The jamb defines the visible edge. Set its neighbouring plank end .008 m inside
+        # the timber instead of putting a coplanar face on the visible inner jamb. The
+        # matching centre fragments extend to this shared join, so the bottom stays closed.
+        if lo in (-.5,.5):lo=lo+(-.008 if lo<0 else .008)
+        if hi in (-.5,.5):hi=hi+(-.008 if hi<0 else .008)
+        # The cut fragments terminate within the sill/header, with a genuine overlap
+        # but no coplanar face on either visible horizontal aperture boundary.
         if inside:
-            prism(f'Lame / {i+1:02d}-{j}-bas',[(lo,0),(hi,0),(hi,.86),(lo,.86)],-.125,z1,i,'vert',top)
-        base=1.76 if inside else 0
+            prism(f'Lame / {i+1:02d}-{j}-bas',[(lo,0),(hi,0),(hi,.84),(lo,.84)],-.125,z1,i,'vert',top)
+        base=1.78 if inside else 0
         # Outer crown chips face inwards in their own plank; cut fragments at bay keep exact boundary x.
         c0,c1=chips[i];c0=min(c0,(hi-lo)*.15);c1=min(c1,(hi-lo)*.15)
         outline=[(lo,base),(hi,base),(hi,top-c1),(hi-c1,top),(lo+c0,top),(lo,top-c0)]
