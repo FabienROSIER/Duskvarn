@@ -14,3 +14,20 @@ Aucune exécution Chromium ni test CPU complet ici : cloud de l'auteur en lectur
 Le contrôleur seul est modifié : réutilisation du slot précédent à largeur actuelle, puis taille historique, puis au plus deux colonnes de largeur bornée par les projections. Les essais utilisent largeur inline réversible, hauteur DOM et scrollWidth/scrollHeight, sans changer font-size/aria/focus. Aucun enveloppement si une autre indication/commande est visible dans `.messages`; dans la paire notice puis hint d'un flex ancré en bas, seul le premier texte change de hauteur, jamais le second. En cas d'échec, rétablir exactement le style historique. Le cache des recherches d'échec utilise uniquement des coordonnées arrondies pour éviter de répéter inutilement des mesures stables ; l'acceptation du slot utilise toujours les rectangles exacts. Le diagnostic slot-wrap distingue une colonne retenue. Les bornes projetées, la marge et le sélecteur pur sont strictement inchangés.
 
 Tests et produit restent non exécutés par l'auteur ; attendre vérification indépendante dans le cloud.
+## Recette indépendante GREEN sur source exacte 64da5600
+
+Source 64da5600b6d1f31b09e231395ef5c7a3c5873912, arbre 46cded85225513589446119c5f5d824d0ef02698. Parent tests-first 0a63d85414f0932b8ff2ca5235b1a03843be8062. Typecheck/build et **983/983 natifs** réussis, zéro skip/fail/TODO. Inventaire 615 scénarios /198 fichiers (612 antérieurs plus trois). Le RED antérieur a été reproduit et scellé dans la [preuve exacte précédente](LAB-PASSIVE-NOTICE-PLACEMENT-130-24DEC.md). Le nouveau tests-first renforcé n'a pas été rejoué séparément dans ce créneau; aucun nouveau claim RED. L'assertion de séparation originelle reste inchangée.
+
+Chromium cloud, session unique, 1 worker, zéro retry, stop premier échec : **3/3 tests PASS en 65,045 secondes**. Mesures DOM instrumentées réellement par les tests :
+
+| Format | Avis (x gauche/droite; y haut/bas) | Mode | Résultat |
+|---|---|---|---|
+| 320×480 | 6,160 – 130,160 ; 213,031 – 269,813 | slot-wrap, largeur124 | 10,2 s ; vrai héros/J3, deux textes distincts |
+| 1280×720 | 558,5 – 721,5 ; 503,399 – 535,399 | slot, largeur163 | 32,2 s ; vrai refus de coût et aperçu mur |
+| 844×390 | 272 – 388 ; 301,609 – 326 | slot, largeur116 | 20,8 s ; vrai refus de coût et aperçu mur |
+
+320 : mêmes bornes héro estimée [136,160,185,712→183,840,265,405] et J3 [143,348,168,506→175,857,262,890] qu'au RED. Indication [7,276,219→216,319,406], mode slot. Les deux messages sont complets, aucune intersection protégée/commandes ni entre eux. Tests renforcés passés : corps 13px identique au hint, aucun débordement horizontal/vertical, stabilité des rectangles à ≤2px sur 300ms, focus inchangé, aria role/status et polite inchangés, Pause restaure les styles et conserve octets métier J2 et sac. [Capture originale 320](preuves/passive-notice-wrap-130-green-24dec/notice-j3-reprise-live-320.png).
+
+PC/paysage : refus réel « Il faut 3 bois · 1 fibre », montage mur/ghost authentique, enveloppes réelles mesurées, focus place conservé, boutons accessibles et 44px, Pause et sauvegarde sans débit ni nouvelle construction. Zéro modelHits/controlHits et texte entier dans les mesures. [Capture PC initiale avant expiration](preuves/passive-notice-wrap-130-green-24dec/notice-ghost-initial-1280.png), [capture paysage pendant avis](preuves/passive-notice-wrap-130-green-24dec/notice-ghost-live-844.png). La capture PC tardive après la série de contrôles n'a plus l'avis : elle n'est pas utilisée comme preuve de présence. Aucune durée jusqu'à expiration précisément mesurée par ces tests, ni garantie de toutes postures/caméras/urgences. Les mesures portent sur les enveloppes telles que définies, pas sur une silhouette skin dynamique exacte.
+
+[JSON compact et SHA256 des journaux bruts/captures](preuves/passive-notice-wrap-130-green-24dec/verification.json). Pas de QA des 615 scénarios intégrale, pas de PR, version ou déploiement. Aucun code ni assertion modifiés par la recette indépendante.
