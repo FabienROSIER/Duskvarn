@@ -1,0 +1,12 @@
+✔ Goulet : l’appel de visite sans injection monte exclusivement les vrais accessors Blender (204.551128ms)
+✔ Goulet : une paire authentique explicite garde exactement les placements du défaut (282.092403ms)
+✔ Goulet : une paire manquante ou géométrie fausse ne rend aucun décor physique, le relief reste (257.041239ms)
+✔ Goulet : les géométries du défaut ont un propriétaire par vue et ne peuvent pas corrompre une future visite (218.125533ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1274.46638

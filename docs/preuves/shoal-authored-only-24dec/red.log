@@ -1,0 +1,54 @@
+✖ Goulet : l’appel de visite sans injection monte exclusivement les vrais accessors Blender (147.003162ms)
+✔ Goulet : une paire authentique explicite garde exactement les placements du défaut (203.427777ms)
+✖ Goulet : une paire manquante ou géométrie fausse ne rend aucun décor physique, le relief reste (77.118998ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 712.185639
+
+✖ failing tests:
+
+test at tests/shoal-authored-only.test.ts:36:1
+✖ Goulet : l’appel de visite sans injection monte exclusivement les vrais accessors Blender (147.003162ms)
+  AssertionError [ERR_ASSERTION]: position exact Blender count
+  
+  54 !== 84
+  
+      at exactGeometry (file://repo/tests/shoal-authored-only.test.ts:31:11)
+      at TestContext.<anonymous> (file://repo/tests/shoal-authored-only.test.ts:40:32)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 54,
+    expected: 84,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/shoal-authored-only.test.ts:47:1
+✖ Goulet : une paire manquante ou géométrie fausse ne rend aucun décor physique, le relief reste (77.118998ms)
+  AssertionError [ERR_ASSERTION]: Basalte ébréché
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://repo/tests/shoal-authored-only.test.ts:54:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

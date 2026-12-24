@@ -1,0 +1,6 @@
+a972662616051f4762893e2992c736b6a38a068c4513bf44abf30f5c43f643d1  docs/preuves/shoal-authored-only-24dec/build.log
+90eabb8a14f2ec10b126faa86047680d455a845b39629a45574885d63f88e6cd  docs/preuves/shoal-authored-only-24dec/green.log
+2af9b04679fdcfd675508e837a100ceb04b71bdb26db869896bb360fd0ef4d60  docs/preuves/shoal-authored-only-24dec/historic.log
+53677a975dd52156315990812a38ac476bdb45e26a5954c45e859dbd391c991f  docs/preuves/shoal-authored-only-24dec/native.log
+49b471aad21a6c089d96348e77592b7d1ad1a3fc52a83fb76788ae5c292dd689  docs/preuves/shoal-authored-only-24dec/red.log
+e372a6572bbb9708ff25051c92dd43aa9c64bb6f12a4a766eeb491cc969d0ab2  docs/preuves/shoal-authored-only-24dec/typecheck.log
