@@ -31,7 +31,7 @@ const elements=new Map(),element=()=>({hidden:false,dataset:{},focus(){},classLi
 const $=key=>{if(!elements.has(key))elements.set(key,element());return elements.get(key)};
 const construction={contains:()=>false,querySelector:()=>element(),hidden:true,dataset:{}},document={activeElement:null};
 const events={},canvas={addEventListener:(name,fn)=>events[name]=fn};
-const scene={aim:()=>ports.target,setJ2Ghost:()=>{ports.clearedJ2=(ports.clearedJ2??0)+1;}} ,blocked=()=>false,buildModelStatus=()=>'blender',atSea=()=>false,isFloorMode=()=>false;
+const scene={aim:()=>ports.target,setJ2Ghost:()=>{ports.clearedJ2=(ports.clearedJ2??0)+1;},setJ3Ghost:()=>{ports.clearedJ3=(ports.clearedJ3??0)+1;}} ,blocked=()=>false,buildModelStatus=()=>'blender',atSea=()=>false,isFloorMode=()=>false;
 const lockControls=()=>{},resetFloorMode=()=>{},reflectCatalogue=()=>{},updateAnchorStatus=()=>{},stopBuildTap=()=>{},stopOrbit=()=>{},resetCatalogueNavigation=()=>{},hud=()=>{};
 const highlightBuild=()=>{$('snap').textContent=liaisonActive()?'Lié':'Libre'};
 function renderGhost(){if(movingId)movePreview.show(s,movingId,placement,angle,!!liaisonActive());}
@@ -39,7 +39,7 @@ function getPlace(){return movePreview.current()?.pose??{...placement,a:angle};}
 function applyBuild(){ports.applied++;}
 ${pieces}
 return {prepareMove,prepareBuild,cancelBuild,aimBuild,pivoter,browsing:()=>catalogueBrowsing(),mode:()=>liaisonActive(),toggle:()=>$('snap').onclick(),status:()=>$('snap').textContent,
- primeJ2:()=>{j2Mode='kit';j2Target='pose-test';j2CacheKey='old';j2Cached={old:true};},j2State:()=>({j2Mode,j2Target,j2CacheKey,j2Cached}),
+ primeJ2:(kind='kit')=>{j2Mode=kind;j2Target='pose-test';j2CacheKey='old';j2Cached={old:true};},j2State:()=>({j2Mode,j2Target,j2CacheKey,j2Cached}),
  preview:()=>movePreview.current(),mouseMove:()=>events.pointermove({pointerType:'mouse',clientX:1,clientY:1}),
  mouseUp:()=>events.pointerup({pointerType:'mouse',button:0,clientX:1,clientY:1})};
 })`);
@@ -71,6 +71,10 @@ test('Le déplacement et son pivot n’altèrent jamais le dernier choix Lié/Li
 test('Ouvrir le déplacement depuis un plan J2 efface réellement le choix, le cache et le fantôme J2',()=>{
  const {s,ports,ui}=setup(),raw=g.serialize(s);ui.primeJ2();assert.equal(ui.browsing(),true);
  ui.prepareMove('pose-2');assert.deepEqual(ui.j2State(),{j2Mode:null,j2Target:null,j2CacheKey:'',j2Cached:undefined});
- assert.equal(ports.clearedJ2,1);assert.equal(ui.browsing(),false);assert.equal(ui.status(),'Libre');
+ assert.equal(ports.clearedJ2,1);assert.equal(ports.clearedJ3,1);assert.equal(ui.browsing(),false);assert.equal(ui.status(),'Libre');
+ ui.mouseMove();assert.deepEqual(ui.preview().pose,{...ports.target,a:0});assert.equal(g.serialize(s),raw);
+ ui.cancelBuild();ui.primeJ2('extension');const clears=ports.clearedJ3;assert.equal(ui.browsing(),true);
+ ui.prepareMove('pose-2');assert.deepEqual(ui.j2State(),{j2Mode:null,j2Target:null,j2CacheKey:'',j2Cached:undefined});
+ assert.equal(ports.clearedJ3,clears+1);assert.equal(ui.browsing(),false);assert.equal(ui.status(),'Libre');
  ui.mouseMove();assert.deepEqual(ui.preview().pose,{...ports.target,a:0});assert.equal(g.serialize(s),raw);
 });

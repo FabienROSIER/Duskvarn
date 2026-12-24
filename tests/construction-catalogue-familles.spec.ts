@@ -17,7 +17,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390},{width:1280
   // separate remote locator calls while software WebGL is rendering a PC frame.
   const rendered=await catalogue.evaluate(root=>Array.from(root.querySelectorAll<HTMLElement>('[data-build-family]:not([hidden])')).map(section=>{
    const title=section.querySelector('h3')!,heading=title.getBoundingClientRect();
-   return {id:section.dataset.buildFamily,label:title.textContent,headingBottom:heading.bottom,cards:Array.from(section.querySelectorAll<HTMLElement>('[data-build-card]')).map(card=>{
+   return {id:section.dataset.buildFamily,label:title.textContent,headingBottom:heading.bottom,cards:Array.from(section.querySelectorAll<HTMLElement>('[data-build-card]:not([hidden])')).map(card=>{
     const button=card.querySelector<HTMLButtonElement>('[data-build]')!,detail=button.querySelector<HTMLElement>('[data-build-detail]')!,box=button.getBoundingClientRect(),style=getComputedStyle(button),d=detail.getBoundingClientRect();
     return {kind:card.dataset.buildCard,buttonKind:button.dataset.build,visible:box.width>0&&box.height>0&&style.visibility!=='hidden',description:button.getAttribute('aria-describedby'),icon:button.querySelector('use')!.getAttribute('href'),cost:button.querySelector('[data-build-cost]')!.textContent,detail:detail.textContent,detailHidden:d.width===0||d.height===0||getComputedStyle(detail).visibility==='hidden',width:box.width,height:box.height,y:box.y};
    })};
@@ -26,11 +26,11 @@ for(const viewport of [{width:320,height:480},{width:844,height:390},{width:1280
   for(const family of expected){
    const section=rendered.find(f=>f.id===family.id)!;expect(section.label).toBe(family.label);expect(section.cards.map(c=>c.kind)).toEqual(family.plans.map(p=>p.kind));
    for(const plan of family.plans){
-    const card=section.cards.find(c=>c.kind===plan.kind)!;expect(card.buttonKind).toBe(plan.kind);expect(card.visible).toBe(true);expect(card.description).toBe('build-card-meta-'+plan.kind);expect(card.icon).toBe('#plan-'+plan.kind);expect(card.cost).toBe(plan.cost);if(plan.kind!=='j2-kit'&&plan.kind!=='j2-ramp')expect(plan.cost).toBe(costText(costs[plan.kind]));expect(card.width).toBeGreaterThanOrEqual(44);expect(card.height).toBeGreaterThanOrEqual(44);expect(section.headingBottom).toBeLessThan(card.y);
+    const card=section.cards.find(c=>c.kind===plan.kind)!;expect(card.buttonKind).toBe(plan.kind);expect(card.visible).toBe(true);expect(card.description).toBe('build-card-meta-'+plan.kind);expect(card.icon).toBe('#plan-'+plan.kind);expect(card.cost).toBe(plan.cost);if(plan.kind!=='j2-kit'&&plan.kind!=='j2-ramp'&&plan.kind!=='j2-extension')expect(plan.cost).toBe(costText(costs[plan.kind]));expect(card.width).toBeGreaterThanOrEqual(44);expect(card.height).toBeGreaterThanOrEqual(44);expect(section.headingBottom).toBeLessThan(card.y);
     if(plan.detail)expect(card.detail).toBe(plan.kind==='j2-ramp'?'Approche un palier sans rampe (≤3,5 m)':plan.detail);else expect(card.detailHidden).toBe(true);
    }
   }
-  await expect(catalogue.locator('[data-build]')).toHaveCount(12);await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp')).toHaveCount(2);await expect(page.locator('#build-j2-ramp')).toBeDisabled();await expect(catalogue.locator('#j2-next')).toHaveCount(0);await size(jump);
+  await expect(catalogue.locator('[data-build]')).toHaveCount(13);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(12);await expect(page.locator('#build-j2-extension')).toBeHidden();await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp')).toHaveCount(2);await expect(page.locator('#build-j2-ramp')).toBeDisabled();await expect(catalogue.locator('#j2-next')).toHaveCount(0);await size(jump);
   const old=await panel.boundingBox();const scrollable=await options.evaluate(el=>el.scrollHeight>el.clientHeight);
   if(touch)await jump.selectOption('camp');else{await jump.focus();await jump.press('End');}
   await expect(jump).toHaveValue('camp');if(scrollable)await expect.poll(()=>options.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
@@ -56,5 +56,5 @@ test('avant Établi II : huit vrais plans, pas de section ni option vide, pas de
  test.setTimeout(90000);await page.setViewportSize({width:844,height:390});await start(page,false);const catalogue=page.locator('#build-catalogue');
  await expect(catalogue.locator('[data-build-family]:not([hidden])')).toHaveCount(4);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(8);
  await expect(catalogue.locator('[data-build-family=structure]')).toBeHidden();await expect(page.locator('#build-family-jump option')).toHaveCount(4);await expect(page.locator('#build-family-jump')).toHaveValue('parois');await expect(page.locator('#build-family-jump option[value=structure]')).toHaveCount(0);
- await expect(page.locator('#build-deck')).toBeHidden();await expect(page.locator('#build-auvent')).toBeHidden();await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp')).toHaveCount(2);await expect(page.locator('#build-j2-kit')).toBeHidden();await expect(page.locator('#build-j2-ramp')).toBeHidden();await expect(catalogue.locator('[data-build=etabli] [data-build-detail]')).toHaveText('I · II au carnet');await expect(catalogue.locator('[data-build=casier] [data-build-detail]')).toHaveText('Sol');
+ await expect(page.locator('#build-deck')).toBeHidden();await expect(page.locator('#build-auvent')).toBeHidden();await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp')).toHaveCount(2);await expect(page.locator('#build-j2-kit')).toBeHidden();await expect(page.locator('#build-j2-ramp')).toBeHidden();await expect(page.locator('#build-j2-extension')).toBeHidden();await expect(catalogue.locator('[data-build=etabli] [data-build-detail]')).toHaveText('I · II au carnet');await expect(catalogue.locator('[data-build=casier] [data-build-detail]')).toHaveText('Sol');
 });

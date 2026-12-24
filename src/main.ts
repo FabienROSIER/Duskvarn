@@ -1,4 +1,6 @@
-import {previewJ2Kit,previewJ2Ramp,placeJ2Kit,attachJ2Ramp,removeJ2,canRemoveJ2,j2CostText} from './world.ts';
+import {j3Candidates,j3ConfirmationReady} from './construction-j3-ui.ts';
+import {j3AssetBarrier,j3MountKey} from './construction-j3-render.ts';
+import {previewJ3Extension,attachJ3Extension,canRemoveJ3Extension,removeJ3Extension,previewJ2Kit,previewJ2Ramp,placeJ2Kit,attachJ2Ramp,removeJ2,canRemoveJ2,j2CostText} from './world.ts';
 import {j2AssetBarrier,j2MountKey,j2PreviewKey} from './construction-j2-render.ts';
 import {selectedSquare,selectFloorPose,floorPreview} from './construction-floor-display.ts';
 import {floorContains,supportDependents} from './construction-support.ts';
@@ -199,7 +201,7 @@ function chosenSeed():number|null{
 }
 let postcard=newWorld(chosenSeed()??seedDefault), previewTimer=0;
 let s=postcard, session=clochesSession(s), started=false, mode:Build|null=null, placement:P|null=null, angle=0, azimuth=0;
-let j2Mode:'kit'|'ramp'|null=null,j2Target:string|null=null;
+let j2Mode:'kit'|'ramp'|'extension'|null=null,j2Target:string|null=null;
 const buildActive=()=>!!mode||!!j2Mode;
 const compactJ2Query=matchMedia('(max-width:900px) and (max-height:520px)');
 const compactJ2Menu=()=>compactJ2Query.matches;
@@ -214,13 +216,13 @@ const catalogueBrowsing=()=>!movingId&&(!!mode&&compactPortrait.matches&&buildCa
 /** Le catalogue n'invente aucune disponibilité ; il reflète seulement les plans
  * que le moteur sait déjà placer. Les refus et paiements restent natifs. */
 function reflectPlanFamilies(){
- const up=!!s.atelier?.bench2,available=j2Available(),tier=String(up)+'|'+String(available),jump=$<HTMLSelectElement>('build-family-jump');
+ const up=!!s.atelier?.bench2,available=j2Available(),extensionAvailable=j3Candidates(s,!!session.excursion).length>0,tier=String(up)+'|'+String(available)+'|'+String(extensionAvailable),jump=$<HTMLSelectElement>('build-family-jump');
  if(catalogueTier!==tier){
    catalogueTier=tier;
-   const groups=catalogueFamilies(up,available);
+   const groups=catalogueFamilies(up,available,extensionAvailable);
    for(const section of construction.querySelectorAll<HTMLElement>('[data-build-family]')){const group=groups.find(g=>g.id===section.dataset.buildFamily);section.hidden=!group;section.dataset.planCount=String(group?.plans.length??0);}
    for(const card of construction.querySelectorAll<HTMLElement>('[data-build-card]')){
-     const kind=card.dataset.buildCard as CatalogueKind,plan=planCard(kind,up,available),button=card.querySelector<HTMLButtonElement>('[data-build]')!;
+     const kind=card.dataset.buildCard as CatalogueKind,plan=planCard(kind,up,available,extensionAvailable),button=card.querySelector<HTMLButtonElement>('[data-build]')!;
      card.hidden=button.hidden=!plan.unlocked;card.querySelector<HTMLElement>('[data-build-cost]')!.textContent=plan.cost;
      const detail=card.querySelector<HTMLElement>('[data-build-detail]')!;detail.textContent=plan.detail;detail.hidden=!plan.detail;
    }
@@ -241,9 +243,9 @@ function resetCatalogueNavigation(){
 function reflectCatalogue(){
  const expanded=buildCatalogue.expanded();construction.dataset.catalogue=expanded?'ouvert':'compact';construction.dataset.moving=String(!!movingId);construction.dataset.j2Active=String(!!j2Mode);
  const toggle=$('change-build-plan');toggle.textContent=expanded?'Réduire':'Changer de plan';toggle.setAttribute('aria-expanded',String(expanded));
- $('build-title').textContent=movingId?'Déplacer l’établi':catalogueBrowsing()?'Choisir un plan':j2Mode==='kit'?'Bâtir sur pilotis':j2Mode==='ramp'?'Relier une rampe':'Bâtir au sol';
+ $('build-title').textContent=movingId?'Déplacer l’établi':catalogueBrowsing()?'Choisir un plan':j2Mode==='kit'?'Bâtir sur pilotis':j2Mode==='ramp'?'Relier une rampe':j2Mode==='extension'?'Prolonger le palier':'Bâtir au sol';
  $('build-options').setAttribute('aria-label',catalogueBrowsing()?'Plans de construction · défile pour parcourir les familles':'Plans et aide de construction');
- if(j2Mode){$('build-selected-name').textContent=j2Mode==='kit'?'Palier + pilotis':'Rampe liée';$('build-selected-icon').setAttribute('href','#plan-j2-'+j2Mode);}
+ if(j2Mode){$('build-selected-name').textContent=j2Mode==='kit'?'Palier + pilotis':j2Mode==='ramp'?'Rampe liée':'Extension +1,50 m';$('build-selected-icon').setAttribute('href','#plan-j2-'+j2Mode);}
  else if(mode){$('build-selected-name').textContent=buildHelp[mode][0];$('build-selected-icon').setAttribute('href','#plan-'+mode);}
 }
 function measureBuilder(){
@@ -318,6 +320,7 @@ function save(visible=false){
   if(canotBlocked()||boatResumeOwed){if(visible)feedback('Canot indisponible : carnet original conservé.',false);return false;}
   if(carreletHeldBlocked()){if(visible)feedback('Contrepoids en attente : le carnet original reste intact.',false);return false;}
   if(cablePreserveEntry&&cableTransitBarrier()){if(visible)feedback('Carnet original conservé · attends le modèle avant la sauvegarde.',false);return false;}
+  if(j3Blocked()){if(visible)feedback('Terrasse J3 en attente : carnet original conservé.',false);return false;}
   if(j2PreserveEntry&&j2Blocked()){if(visible)feedback('Palier J2 en attente : carnet original conservé.',false);return false;}
   cablePreserveEntry=false;j2PreserveEntry=false;
   try {
@@ -331,7 +334,7 @@ function canLeaveSlot(){
   if(canotBlocked()||boatResumeOwed)return true; // reprise gelée : aucun changement de simulation à enregistrer
   // Ce gel ne peut survenir qu’à la reprise d’une charge déjà portée : aucun geste ni pas du monde n'a eu lieu.
   if(carreletHeldBlocked())return true;
-  if(cablePreserveEntry&&cableTransitBarrier()||j2PreserveEntry&&j2Blocked())return true;
+  if(cablePreserveEntry&&cableTransitBarrier()||j2PreserveEntry&&j2Blocked()||j3Blocked())return true;
   if(save())return true;
   feedback('Ta partie reste ouverte. Exporte-la ou copie-la dans un carnet libre avant de quitter cet emplacement.',false);
   return false;
@@ -436,7 +439,9 @@ function nearReturnQuay(v=voyageStatus(s)){return !session.excursion&&nearNative
 canvas.addEventListener('quay-model-status',()=>{if(started){hud();if(!menu.hidden)modelStatus();}});
 function canopyBlocked(onlyFailure=false){return started&&canopyAssetBarrier(s,onlyFailure?canvas.dataset.auvent!=='indisponible':canvas.dataset.auvent==='blender',!!session.excursion);}
 function j2Blocked(){return started&&j2AssetBarrier(s,canvas.dataset.j2Model==='blender'&&canvas.dataset.j2Mounted===j2MountKey(s),!!session.excursion);}
-function constructionBlocked(){return j2Blocked()||boisBlocked()||ateliersBlocked()||productionBlocked()||roofsBlocked()||canopyBlocked()||forgeModelBlocked()||metalBlocked();}
+function j3Blocked(){return started&&j3AssetBarrier(s,canvas.dataset.j2Model==='blender'&&canvas.dataset.j3Model==='blender'&&canvas.dataset.j3MountState==='blender'&&canvas.dataset.j3Mounted===j3MountKey(s),!!session.excursion);}
+function j3Failed(){return canvas.dataset.j2Model==='indisponible'||canvas.dataset.j3Model==='indisponible'||canvas.dataset.j3MountState==='indisponible';}
+function constructionBlocked(){return j3Blocked()||j2Blocked()||boisBlocked()||ateliersBlocked()||productionBlocked()||roofsBlocked()||canopyBlocked()||forgeModelBlocked()||metalBlocked();}
 function buildModelStatus(kind:Build,p?:Pose|P){
   const d=canvas.dataset;
   if(kind==='porte')return d.constructionBois;
@@ -466,9 +471,10 @@ function guardLisiere(){
   if(warning.hidden===blocked)warning.hidden=!blocked;
   if(blocked&&warning.textContent!==msg)warning.textContent=msg;
   const constructionBarrier=constructionBlocked(),constructionWarning=$('construction-model-warning');
+  if(j3Blocked()&&buildActive())cancelBuild();
   constructionWarning.hidden=!constructionBarrier;
-  const failed=j2Blocked()&&canvas.dataset.j2Model==='indisponible'||boisBlocked()&&(canvas.dataset.constructionBois==='indisponible'||canvas.dataset.mur==='indisponible')||ateliersBlocked(true)||productionBlocked(true)||roofsBlocked(true)||canopyBlocked(true)||(forgeModelBlocked()&&canvas.dataset.foursModele==='indisponible')||(metalBlocked()&&canvas.dataset.ferrureModele==='indisponible');
-    if(constructionBarrier)constructionWarning.textContent=j2Blocked()?(canvas.dataset.j2Model==='indisponible'?'Palier J2 : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Palier J2 : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):canopyBlocked()?(canopyBlocked(true)?'Auvent de travail : modèle indisponible. Partie en pause pour éviter des pieds invisibles. Réessaie ou retourne à l’accueil.':'Auvent de travail : chargement du modèle. Partie en pause avant les pieds de l’auvent.') : forgeModelBlocked()?(failed?'Fours : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Fours : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):failed
+  const failed=j3Blocked()&&j3Failed()||j2Blocked()&&canvas.dataset.j2Model==='indisponible'||boisBlocked()&&(canvas.dataset.constructionBois==='indisponible'||canvas.dataset.mur==='indisponible')||ateliersBlocked(true)||productionBlocked(true)||roofsBlocked(true)||canopyBlocked(true)||(forgeModelBlocked()&&canvas.dataset.foursModele==='indisponible')||(metalBlocked()&&canvas.dataset.ferrureModele==='indisponible');
+    if(constructionBarrier)constructionWarning.textContent=j3Blocked()?(j3Failed()?'Terrasse J3 : modèle ou assemblage indisponible. Partie en pause pour éviter un ouvrage invisible. Carnet conservé. Réessaie ou retourne à l’accueil.':'Terrasse J3 : chargement des deux dalles et huit pilotis. Partie en pause. Carnet conservé.') :j2Blocked()?(canvas.dataset.j2Model==='indisponible'?'Palier J2 : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Palier J2 : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):canopyBlocked()?(canopyBlocked(true)?'Auvent de travail : modèle indisponible. Partie en pause pour éviter des pieds invisibles. Réessaie ou retourne à l’accueil.':'Auvent de travail : chargement du modèle. Partie en pause avant les pieds de l’auvent.') : forgeModelBlocked()?(failed?'Fours : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Fours : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):failed
     ?'Construction : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.'
     :'Construction : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.';
   $('retry-construction').hidden=!failed;
@@ -488,7 +494,7 @@ function guardLisiere(){
   // Transient atelier loads still freeze simulation, but do not steal the menu on every successful restore.
   if(!blocked&&!boisBlocked()&&!failed&&!heldFailed&&!boatPolicy.openPause&&!cableFailed)return true;
   // Fusion des gardes : une panne ou Pause requise par une autre famille ne doit jamais être masquée.
-  if(reason==='refuge'&&!unavailable&&!boisBlocked()&&!j2Blocked()&&!failed&&!boatBarrier&&!held&&!boatPolicy.openPause&&!cableBarrier){lag=0;previousMotion=undefined;return true;}
+  if(reason==='refuge'&&!unavailable&&!boisBlocked()&&!j2Blocked()&&!j3Blocked()&&!failed&&!boatBarrier&&!held&&!boatPolicy.openPause&&!cableBarrier){lag=0;previousMotion=undefined;return true;}
   // Respecter les autres dialogues ouverts ; la simulation et les actions restent bloquées.
   if(menu.hidden&&choices.hidden&&map.hidden&&!book.open&&!forgeDialog.open&&!finaleDialog.open){
     watching=null;closeSurvey();menu.hidden=false;lockControls();
@@ -630,9 +636,9 @@ function modelStatus(){
   const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+(s.axe||axeStatus()==='indisponible'?' — Hache · '+atelierLabel(axeStatus()):'')+(hasBench?' — '+benchLabel:'')+(!hasII&&!hasDeck&&pack==='indisponible'?' — Établi II et caillebotis · '+atelierLabel(pack):'')+(hasDeck?' — Caillebotis · '+atelierLabel(pack):'')+(hasTriangles?' — Caillebotis triangulaires · '+atelierLabel(triangles):'')+(hasGarden?' — Potager · '+atelierLabel(potager):'')+(hasSawmill?' — Scierie · '+atelierLabel(scierie):'')+(hasCrate?' — Casier · '+atelierLabel(casier):'')+(hasPier?' — Ponton du Goulet · '+atelierLabel(ponton)+' — Stations du câble · '+atelierLabel(stationsCable)+' — Câble physique · '+atelierLabel(tetherCable):'')+(hasVestiges?' — Vestiges · '+atelierLabel(vestiges):'')+(hasCite?' — Cité · '+(citeOuvrage==='blender'?'Blender':citeOuvrage==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasHalle?' — Halle · '+(halleCite==='blender'?'Blender':halleCite==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasAulnaie?' — Aulnaie · '+(aulnaieOuvrages==='blender'?'Blender':aulnaieOuvrages==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasGestes?' — Repères Goulet · '+(gouletGestes==='blender'?'Blender':gouletGestes==='erreur'?'Indisponible (à recharger)':'Chargement'):'');
   const models=text+(s.enemy&&s.region==='home'?' — Fend-Sel · '+atelierLabel(canvas.dataset.fendSel):'')+(s.region==='shoal'&&s.shoalVisited?' — Patelle · '+atelierLabel(canvas.dataset.patelleModele)+' — Pare-vent · '+atelierLabel(canvas.dataset.creteVestige):'')+(canvas.dataset.ferrureModele?' — Ferrures · '+atelierLabel(canvas.dataset.ferrureModele):'')+(hasPoissons?' — Poissons de Veillemer · '+(poissonsVeillemer==='blender'?'Blender':poissonsVeillemer==='erreur'?'Indisponibles (à recharger)':'Chargement'):'')+(hasOptique?' — Optique des amers · '+(optiqueAmers==='blender'?'Blender':optiqueAmers==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasConstruction?' — Mur II et porte · '+(constructionBois==='blender'?'Blender':constructionBois==='indisponible'?'indisponible (à recharger)':'chargement')+(Number(murIITemporaire)>0?' · Mur II affiché provisoirement en Mur I':''):'')+(hasRefuge?' — Refuge sous roche · '+atelierLabel(refugeRoche):'')+(hasQuayVisual?' — Quai de départ · '+atelierLabel(quayReady()?'blender':quaiRivage==='indisponible'?'indisponible':'chargement'):'')+(hasQuay?' — Treuil · '+(treuilRivage==='rivage'?'Blender Rivage provisoire'+(canvas.dataset.treuilTransport==='indisponible'?' (dédié indisponible, à recharger)':''):label(treuilRivage)):'')+' — Ressources · '+(ressources==='rivage'?'Blender Rivage provisoire':label(ressources))+(hasCanot?' — Canot · '+atelierLabel(canot):'')+(hasBasket?' — Bac du câble · '+atelierLabel(bacCable):'')+(hasHearth?' — Foyer · '+(foyer==='rivage'?'Blender Rivage provisoire':atelierLabel(foyer)):'')+(hasWall?' — Mur · '+(mur==='rivage'?'Blender Rivage provisoire':atelierLabel(mur)):'')+(hasRoof?' — Abri construit · '+(toit==='rivage'?'Blender Rivage provisoire':atelierLabel(toit)):'')+(hasRecovered?' — Voile récupérée · '+(voileRefuge==='rivage'?'Blender Rivage provisoire':atelierLabel(voileRefuge)):'')+(creatureBlocked()==='lisiere'||lisiereVisible==='true'?' — Bête de lisière · '+(lisiere==='blender'?'Blender':lisiere==='indisponible'?'indisponible':'chargement'):'');
   const hasCarrelet=s.region==='shoal'&&s.shoalVisited&&!!canvas.dataset.carreletStructure;
-  const allModels=models+(s.j2?.kits.length||j2Mode||canvas.dataset.j2Model==='indisponible'?' — Palier J2 · '+atelierLabel(canvas.dataset.j2Model):'')+(hasCarrelet?' — Carrelet · '+atelierLabel(canvas.dataset.carreletStructure)+' — Contrepoids · '+atelierLabel(canvas.dataset.contrepoidsModele):'');
+  const allModels=models+(s.j2?.kits.length||j2Mode||canvas.dataset.j2Model==='indisponible'?' — Palier J2 · '+atelierLabel(canvas.dataset.j2Model):'')+(s.j2?.kits.some(k=>k.extension)||j2Mode==='extension'||canvas.dataset.j3Model==='indisponible'?' — Terrasse J3 · '+atelierLabel(j3Failed()?'indisponible':canvas.dataset.j3Model==='blender'&&(!s.j2?.kits.some(k=>k.extension)||canvas.dataset.j3Mounted===j3MountKey(s))?'blender':'chargement'):'')+(hasCarrelet?' — Carrelet · '+atelierLabel(canvas.dataset.carreletStructure)+' — Contrepoids · '+atelierLabel(canvas.dataset.contrepoidsModele):'');
   if($('models-status').textContent!==allModels+calcaireText+upgradeText+stationText+canopyText)$('models-status').textContent=allModels+calcaireText+upgradeText+stationText+canopyText;
-  $('retry-models').hidden=canvas.dataset.j2Model!=='indisponible'&&canopyStatus!=='indisponible'&&pack!=='indisponible'&&stationStatus!=='indisponible'&&upgradeStatus!=='indisponible'&&canvas.dataset.ferrureModele!=='indisponible'&&!carreletHeldBlocked()&&(!hasCarrelet||canvas.dataset.carreletStructure==='blender'&&canvas.dataset.contrepoidsModele==='blender')&&(!s.enemy||canvas.dataset.fendSel==='blender')&&!lisiereBlocked()&&!constructionBlocked()&&!cableTransitBarrier()&&constructionBois==='blender'&&rivage==='blender'&&hero==='blender'&&axeStatus()!=='indisponible'&&(!s.axe||axeStatus()==='blender')&&(!hasBench||(hasII?pack:bench)==='blender')&&(!hasDeck||pack==='blender')&&(!hasTriangles||triangles==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender'&&tetherCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuayVisual||quayReady())&&(!hasQuay||treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur')&&(!hasHalle||halleCite!=='erreur')&&(!hasAulnaie||aulnaieOuvrages!=='erreur')&&(!hasGestes||gouletGestes!=='erreur')&&calcaire!=='erreur'&&(!hasPoissons||poissonsVeillemer!=='erreur')&&(!hasOptique||optiqueAmers!=='erreur');
+  $('retry-models').hidden=canvas.dataset.j3Model!=='indisponible'&&canvas.dataset.j3MountState!=='indisponible'&&canvas.dataset.j2Model!=='indisponible'&&canopyStatus!=='indisponible'&&pack!=='indisponible'&&stationStatus!=='indisponible'&&upgradeStatus!=='indisponible'&&canvas.dataset.ferrureModele!=='indisponible'&&!carreletHeldBlocked()&&(!hasCarrelet||canvas.dataset.carreletStructure==='blender'&&canvas.dataset.contrepoidsModele==='blender')&&(!s.enemy||canvas.dataset.fendSel==='blender')&&!lisiereBlocked()&&!constructionBlocked()&&!cableTransitBarrier()&&constructionBois==='blender'&&rivage==='blender'&&hero==='blender'&&axeStatus()!=='indisponible'&&(!s.axe||axeStatus()==='blender')&&(!hasBench||(hasII?pack:bench)==='blender')&&(!hasDeck||pack==='blender')&&(!hasTriangles||triangles==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender'&&tetherCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuayVisual||quayReady())&&(!hasQuay||treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur')&&(!hasHalle||halleCite!=='erreur')&&(!hasAulnaie||aulnaieOuvrages!=='erreur')&&(!hasGestes||gouletGestes!=='erreur')&&calcaire!=='erreur'&&(!hasPoissons||poissonsVeillemer!=='erreur')&&(!hasOptique||optiqueAmers!=='erreur');
 }
 function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:SoundId='erreur'){
   watching=null;
@@ -853,34 +859,49 @@ surveyAlign.onclick=()=>{
   placement=match.point;angle=match.angle;explicitAlignment=true;highlightBuild();renderGhost();hud();
 };
 let j2CacheKey='',j2Cached:ReturnType<typeof previewJ2Kit>|undefined;
-function resetJ2Mode(){j2Mode=null;j2Target=null;construction.dataset.j2Active='false';j2CacheKey='';j2Cached=undefined;scene?.setJ2Ghost(null,false,false,false);}
+function resetJ2Mode(){j2Mode=null;j2Target=null;construction.dataset.j2Active='false';j2CacheKey='';j2Cached=undefined;scene?.setJ2Ghost(null,false,false,false);scene?.setJ3Ghost(null,null,false);}
 function j2Candidates(){
  return (s.j2?.kits??[]).filter(k=>!k.ramp&&dist(k,s.player)<=3.5).sort((a,b)=>dist(a,s.player)-dist(b,s.player)||a.id.localeCompare(b.id));
 }
+function j2TargetCandidates(){return j2Mode==='extension'?j3Candidates(s,!!session.excursion):j2Candidates();}
 function j2Pose(){const p=placement??getFront();return {...p,a:angle};}
 function currentJ2Preview(){
- const pose=j2Pose(),key=JSON.stringify([s.seed,s.player.x,s.player.z,s.region,s.nav.mode,s.j2,s.buildings.map(b=>[b.id,b.x,b.z,b.a,b.kind,b.angleSol,b.floorBearing,b.support,b.doorOpen]),s.bag,s.atelier,j2Mode,j2Target,pose]);
+ const pose=j2Pose(),key=JSON.stringify([s.seed,s.serial,s.player.x,s.player.z,s.region,s.nav.mode,s.j2,s.buildings.map(b=>[b.id,b.x,b.z,b.a,b.kind,b.angleSol,b.floorBearing,b.support,b.doorOpen]),s.bag,s.atelier,j2Mode,j2Target,pose]);
  if(key!==j2CacheKey||!j2Cached){
-   j2Cached=j2Mode==='kit'?previewJ2Kit(s,pose):previewJ2Ramp(s,j2Target??'');j2CacheKey=key;
+   j2Cached=j2Mode==='kit'?previewJ2Kit(s,pose):j2Mode==='extension'?previewJ3Extension(s,j2Target??''):previewJ2Ramp(s,j2Target??'');j2CacheKey=key;
  }
  return j2Cached;
 }
-function prepareJ2(kind:'kit'|'ramp'){
- if(construction.hidden||movingId||blocked()||!j2Available()||kind==='ramp'&&(!j2Candidates().length||s.j2?.on))return;
+function prepareJ2(kind:'kit'|'ramp'|'extension',preferred?:string){
+ if(construction.hidden||movingId||blocked()||!j2Available()||kind==='ramp'&&(!j2Candidates().length||s.j2?.on)||kind==='extension'&&!j3Candidates(s,!!session.excursion).length)return;
  mode=null;resetFloorMode();resetJ2Mode();j2Mode=kind;allowCrate=false;useMetalFeet=false;explicitAlignment=true;
  placement=kind==='kit'?getFront():null;angle=0;
- if(kind==='ramp')j2Target=j2Candidates()[0]?.id??null;
- scene.requestJ2();buildCatalogue.select();highlightBuild();resetCatalogueNavigation();renderGhost();hud();
+ if(kind!=='kit'){
+   const candidates=j2TargetCandidates();
+   j2Target=candidates.find(k=>k.id===preferred)?.id??(kind==='extension'?candidates.find(k=>previewJ3Extension(s,k.id).ok)?.id:undefined)??candidates[0]?.id??null;
+ }
+ if(kind==='extension')scene.requestJ3();else scene.requestJ2();buildCatalogue.select();highlightBuild();resetCatalogueNavigation();renderGhost();hud();
  if(compactJ2Menu())$('change-build-plan').focus({preventScroll:true});
 }
 $('j2-next').onclick=()=>{
- if(j2Mode!=='ramp'||blocked())return;
- const candidates=j2Candidates();if(!candidates.length){feedback('Approche un palier sans rampe.',false);return;}
+ if((j2Mode!=='ramp'&&j2Mode!=='extension')||blocked()||catalogueBrowsing())return;
+ const candidates=j2TargetCandidates();if(!candidates.length){feedback(j2Mode==='extension'?'Approche un palier avec rampe et sans extension.':'Approche un palier sans rampe.',false);return;}
  const i=candidates.findIndex(k=>k.id===j2Target);j2Target=candidates[(i+1)%candidates.length].id;j2CacheKey='';
  renderGhost();hud();
 };
 function renderJ2Ghost(){
  reflectPlanFamilies();
+ if(j2Mode==='extension'){
+   const id=j2Target??'',check=currentJ2Preview(),d=canvas.dataset,loaded=d.j2Model==='blender'&&d.j3Model==='blender';
+   const valid=check.ok&&loaded&&!blocked(),shown=j3ConfirmationReady(s,id,check,d,j2ChooserOpen());
+   const prefix=(id?'Palier n° '+id.slice(5)+' · ':'')+j2CostText('kit')+' · ';
+   const label=prefix+(!loaded?(d.j2Model==='indisponible'||d.j3Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement des deux modèles Blender'):check.ok&&d.j3PreviewFrame==='obscured'?'Cadrage à dégager · vérifie l’aperçu visible.':check.ok&&!shown?'Attends l’aperçu exact des deux paliers.':check.why);
+   const status=$('build-placement-status');if(status.textContent!==label)status.textContent=label;status.dataset.valid=String(valid&&shown);
+   $<HTMLButtonElement>('place').disabled=!valid||!shown;updatePlaceAppearance(valid&&shown);updateAnchorStatus(undefined,false,false);status.dataset.canopySocket='';
+   scene.setGhost(null,null,angle,false);scene.setJ2Ghost(null,false,false,false);scene.setJ3Ghost(id,check.platform??null,valid);
+   ferrurePreviewValid=false;return;
+ }
+ scene.setJ3Ghost(null,null,false);
  const check=currentJ2Preview(),loaded=canvas.dataset.j2Model==='blender',valid=check.ok&&loaded&&!blocked();
  const ramp=j2Mode==='ramp',shown=!!check.platform&&canvas.dataset.j2PreviewKey===j2PreviewKey(check.platform,ramp,ramp)&&canvas.dataset.j2PreviewFrame==='visible'&&!j2ChooserOpen();
  const cost=j2CostText(j2Mode!),prefix=(j2Mode==='ramp'&&j2Target?'Palier n° '+j2Target.slice(5)+' · ':'')+cost+' · ';
@@ -892,6 +913,11 @@ function renderJ2Ghost(){
 }
 function applyJ2(){
  if(!j2Mode||blocked()||session.excursion||atSea(s)||s.region!=='home')return;
+ if(j2Mode==='extension'){
+   const id=j2Target??'',check=previewJ3Extension(s,id);
+   if(!j3ConfirmationReady(s,id,check,canvas.dataset,catalogueBrowsing())){feedback(check.ok?'Attends l’aperçu exact des deux paliers.':check.why,false);return;}
+   const r=attachJ3Extension(s,id);if(r.ok){cancelBuild();scene.presentJ3(s);}outcome(r,'poser');renderGhost();hud();return;
+ }
  const check=currentJ2Preview(),ramp=j2Mode==='ramp';
  if(canvas.dataset.j2Model!=='blender'||!check.platform||canvas.dataset.j2PreviewKey!==j2PreviewKey(check.platform,ramp,ramp)||canvas.dataset.j2Preview!=='valide'||canvas.dataset.j2PreviewFrame!=='visible'||j2ChooserOpen()){feedback(check.ok?'Attends l’aperçu exact du kit J2 060.':check.why,false);return;}
  const r=j2Mode==='kit'?placeJ2Kit(s,j2Pose()):attachJ2Ramp(s,j2Target??'');
@@ -902,12 +928,12 @@ function renderGhost(){
   if(!scene)return;
   if(!construction.hidden)reflectPlanFamilies();
   if(catalogueBrowsing()){
-    ferrurePreviewValid=false;scene.setGhost(null,null,angle,false);scene.setJ2Ghost(null,false,false,false);
+    ferrurePreviewValid=false;scene.setGhost(null,null,angle,false);scene.setJ2Ghost(null,false,false,false);scene.setJ3Ghost(null,null,false);
     if(j2Mode){$('build-placement-status').dataset.valid='false';$<HTMLButtonElement>('place').disabled=true;updatePlaceAppearance(false);}
     return;
   }
   if(j2Mode){renderJ2Ghost();return;}
-  scene.setJ2Ghost(null,false,false,false);
+  scene.setJ2Ghost(null,false,false,false);scene.setJ3Ghost(null,null,false);
   if(movingId){
     if(blocked()||session.excursion||atSea(s)){cancelBuild();return;}
     const raw=placement??getFront();
@@ -952,12 +978,13 @@ function highlightBuild(){
   $('build-deck').hidden=$('build-auvent').hidden=!s.atelier?.bench2;surveyOpen.hidden=!!movingId||!!j2Mode||!session.arpentage;
   /* J2 visibility is governed by the same family catalogue. */
   $('build-j2-kit').setAttribute('aria-pressed',String(j2Mode==='kit'));$('build-j2-ramp').setAttribute('aria-pressed',String(j2Mode==='ramp'));
-  $('j2-placement').hidden=j2Mode!=='ramp';$('rotate').hidden=j2Mode==='ramp';
+  $('build-j2-extension').setAttribute('aria-pressed',String(j2Mode==='extension'));
+  $('j2-placement').hidden=j2Mode!=='ramp'&&j2Mode!=='extension';$('rotate').hidden=j2Mode==='ramp'||j2Mode==='extension';
   construction.dataset.j2Active=String(!!j2Mode);
   if(j2Mode){
-    $('place').textContent=j2Mode==='kit'?'Poser le palier':'Relier la rampe';
-    $('build-help-name').textContent=j2Mode==='kit'?'Palier +72 cm':'Rampe 150 cm';
-    $('build-help-text').textContent=j2Mode==='kit'?'Quatre appuis réels de 60 cm. Pose libre, pas de 10 cm; garde l’approche dégagée. Rampe à relier ensuite.':'Sélectionne un palier proche. La rampe rejoint son niveau sans téléportation.';
+    $('place').textContent=j2Mode==='kit'?'Poser le palier':j2Mode==='ramp'?'Relier la rampe':'Relier l’extension';
+    $('build-help-name').textContent=j2Mode==='kit'?'Palier +72 cm':j2Mode==='ramp'?'Rampe 150 cm':'Terrasse 1,50 × 3 m';
+    $('build-help-text').textContent=j2Mode==='kit'?'Quatre appuis réels de 60 cm. Pose libre, pas de 10 cm; garde l’approche dégagée. Rampe à relier ensuite.':j2Mode==='ramp'?'Sélectionne un palier proche. La rampe rejoint son niveau sans téléportation.':'Quatre appuis réels supplémentaires, au même niveau. Une extension par palier avec rampe. Sélectionne le parent proche.';
     useCrateButton.hidden=true;surveyAlign.hidden=true;
   }
   if(mode){
@@ -1385,7 +1412,7 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])joystick.a
 function aimBuild(x:number,y:number){
   if(catalogueBrowsing())return false;
   const p=scene.aim(x,y,isFloorMode());
-  if(j2Mode==='ramp'){if(!p)return false;const target=j2Candidates().sort((a,b)=>dist(p,a)-dist(p,b))[0];if(target&&dist(p,target)<2){j2Target=target.id;j2CacheKey='';renderGhost();hud();return true;}return false;}
+  if(j2Mode==='ramp'||j2Mode==='extension'){if(!p)return false;const target=j2TargetCandidates().sort((a,b)=>dist(p,a)-dist(p,b))[0];if(target&&dist(p,target)<2){j2Target=target.id;j2CacheKey='';renderGhost();hud();return true;}return false;}
   if(j2Mode==='kit'){if(!p)return false;placement={x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10};renderGhost();hud();return true;}
   if(!p){if(isFloorMode()){selectedFloor=null;placement=null;renderGhost();hud();}return false;}
   if(isFloorMode())selectedFloor=p.floorId??null;
@@ -1394,7 +1421,7 @@ function aimBuild(x:number,y:number){
 }
 const stopBuildTap=bindBuildTap(canvas,()=>buildActive()&&!blocked()&&!catalogueBrowsing(),aimBuild);
 canvas.addEventListener('pointermove',e=>{
-  if(!buildActive()||blocked()||e.pointerType==='touch'||isFloorMode())return;
+  if(!buildActive()||blocked()||e.pointerType==='touch'||isFloorMode()||j2Mode==='extension')return;
   aimBuild(e.clientX,e.clientY);
 });
 canvas.addEventListener('pointerup',e=>{
@@ -1649,17 +1676,32 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const card=document.createElement('article'),title=document.createElement('strong'),info=document.createElement('p'),distance=dist(k,s.player);
     card.className='camp-card';title.append(planIcon('j2-kit'),'Palier n° '+k.id.slice(5)+' · +72 cm');
     const range=document.createElement('span');range.textContent=distance.toFixed(1).replace('.',',')+' m';title.append(range);
-    info.textContent=k.ramp?'Quatre pilotis · Rampe reliée':'Quatre pilotis · Rampe à relier';card.append(title,info);list.append(card);
+    info.textContent=k.extension?'Huit pilotis · Terrasse 1,50 × 3 m · Rampe reliée':k.ramp?'Quatre pilotis · Rampe reliée':'Quatre pilotis · Rampe à relier';card.append(title,info);list.append(card);
     if(distance>3.5)continue;
     if(!k.ramp){
       const ramp=document.createElement('button');ramp.type='button';ramp.textContent='Relier une rampe · '+j2CostText('ramp');
-      ramp.onclick=()=>{if(!book.open||session.excursion)return;book.close();prepareBuild();prepareJ2('ramp');j2Target=k.id;j2CacheKey='';renderGhost();hud();};
+      ramp.onclick=()=>{if(!book.open||session.excursion)return;book.close();prepareBuild();prepareJ2('ramp',k.id);};
       card.append(ramp);
     }
+    if(k.ramp&&!k.extension){
+      if(j3Candidates(s,!!session.excursion).some(o=>o.id===k.id)){
+        const ext=document.createElement('button');ext.type='button';ext.textContent='Prolonger le palier · '+j2CostText('kit');ext.dataset.extendJ3=k.id;
+        ext.onclick=()=>{if(!book.open||session.excursion||!j3Candidates(s).some(o=>o.id===k.id))return;book.close();prepareBuild();prepareJ2('extension',k.id);};card.append(ext);
+      }else{const hint=document.createElement('p');hint.textContent='Pour prolonger, redescends et approche aussi l’arrière du palier (≤3,5 m).';card.append(hint);}
+    }
     const recycle=document.createElement('details'),label=document.createElement('summary');label.textContent='Démontage';recycle.append(label);card.append(recycle);
+    if(k.extension){
+      const check=canRemoveJ3Extension(s,k.id),btn=document.createElement('button'),why=document.createElement('p');btn.type='button';btn.dataset.removeJ3=k.id;
+      btn.disabled=!check.ok||j3Blocked()||j2Blocked();btn.title=check.why;btn.textContent='Démonter l’extension · récupérer '+j2CostText('kit');
+      why.textContent=btn.disabled?(check.ok?'Attends les modèles Blender.':check.why):'Le garde-corps du parent se referme. Retire l’extension avant la rampe ou le palier.';
+      btn.onclick=()=>{if(!book.open||session.excursion||j3Blocked()||j2Blocked()||!canRemoveJ3Extension(s,k.id).ok)return;
+        if(!btn.dataset.confirm){btn.dataset.confirm='yes';btn.textContent='Confirmer · '+j2CostText('kit')+' rendus';return;}
+        const r=removeJ3Extension(s,k.id);if(r.ok)scene.presentJ3(s);outcome(r,'outil');drawBook();$('book-note').textContent=r.why;};
+      recycle.append(btn,why);
+    }
     for(const part of (k.ramp?['ramp']:['kit']) as ('ramp'|'kit')[]){
-      const check=canRemoveJ2(s,k.id,part),btn=document.createElement('button');btn.type='button';btn.disabled=!check.ok||j2Blocked();btn.title=check.why;
-      const text='Démonter '+(part==='ramp'?'la rampe':'le palier')+' · récupérer '+j2CostText(part);btn.textContent=text;
+      const check=canRemoveJ2(s,k.id,part),btn=document.createElement('button');btn.type='button';btn.disabled=!check.ok||j2Blocked();btn.title=k.extension?'Retire d’abord l’extension.':check.why;
+      const text='Démonter '+(part==='ramp'?'la rampe':'le palier')+' · récupérer '+j2CostText(part);btn.textContent=text+(k.extension?' · extension dépendante':'');
       btn.onclick=()=>{if(!btn.dataset.confirm){btn.dataset.confirm='yes';btn.textContent='Confirmer · '+j2CostText(part)+' rendus';return;}
         if(!book.open||session.excursion||j2Blocked())return;const r=removeJ2(s,k.id,part);if(r.ok)scene.presentJ2(s);outcome(r,'outil');drawBook();$('book-note').textContent=r.why;};
       recycle.append(btn);
@@ -1846,7 +1888,7 @@ surveyOpen.addEventListener('click',showSurvey);
 $('survey-close').addEventListener('click',()=>{closeSurvey();hud();buildTool.focus({preventScroll:true});});
 chalkDraw.addEventListener('click',()=>surveyAct('draw'));chalkErase.addEventListener('click',()=>surveyAct('erase'));
 function pivoter(){
-  if(catalogueBrowsing()||j2Mode==='ramp')return;
+  if(catalogueBrowsing()||j2Mode==='ramp'||j2Mode==='extension')return;
   if(mode&&furnitureLiaison(mode)&&liaisonActive()){
     const cible=getPlace();
     placement={x:cible.x,z:cible.z};
@@ -1877,7 +1919,7 @@ $('build-family-jump').addEventListener('change',()=>{
 document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.addEventListener('click',()=>{
   if(construction.hidden||movingId)return;
   const item=b.dataset.build;
-  if(item==='j2-kit'||item==='j2-ramp'){prepareJ2(item==='j2-kit'?'kit':'ramp');return;}
+  if(item==='j2-kit'||item==='j2-ramp'||item==='j2-extension'){prepareJ2(item==='j2-kit'?'kit':item==='j2-ramp'?'ramp':'extension');return;}
   if(item==='auvent'||item==='caillebotis'||item==='feu'||item==='mur'||item==='porte'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){if(item!==mode||j2Mode){resetJ2Mode();resetFloorMode();allowCrate=false;explicitAlignment=false;useMetalFeet=false;}mode=item;buildCatalogue.select();highlightBuild();renderGhost();hud();if(compactPortrait.matches){$('build-options').scrollTop=0;$('change-build-plan').focus({preventScroll:true});}else{const options=$('build-options'),help=$('build-help');const bounds=options.getBoundingClientRect(),card=help.getBoundingClientRect();if(card.bottom>bounds.bottom)options.scrollTop+=card.bottom-bounds.bottom;}}
 }));
 $('camera-left').addEventListener('click',()=>rotateCamera(-Math.PI/4));
@@ -1908,7 +1950,7 @@ $('mute').addEventListener('click',e=>{
 });
 slots.addEventListener('change',()=>{
   const selected=slots.value;
-  if((canotBlocked()||boatResumeOwed||carreletHeldBlocked()||cablePreserveEntry&&cableTransitBarrier()||j2PreserveEntry&&j2Blocked())&&!occupied(selected)){slots.value=slot;feedback(j2PreserveEntry&&j2Blocked()?'Palier J2 en attente : réessaie le modèle ou exporte le carnet avant de copier.':cablePreserveEntry&&cableTransitBarrier()?'Transit conservé : réessaie le modèle ou exporte le carnet avant de copier.':carreletHeldBlocked()?'Contrepoids en attente : réessaie son chargement ou exporte le carnet avant de copier.':'Canot indisponible : réessaie son chargement ou exporte le carnet avant de copier.',false);return;}
+  if((canotBlocked()||boatResumeOwed||carreletHeldBlocked()||cablePreserveEntry&&cableTransitBarrier()||j2PreserveEntry&&j2Blocked()||j3Blocked())&&!occupied(selected)){slots.value=slot;feedback(j3Blocked()?'Terrasse J3 en attente : réessaie le modèle ou exporte le carnet avant de copier.':j2PreserveEntry&&j2Blocked()?'Palier J2 en attente : réessaie le modèle ou exporte le carnet avant de copier.':cablePreserveEntry&&cableTransitBarrier()?'Transit conservé : réessaie le modèle ou exporte le carnet avant de copier.':carreletHeldBlocked()?'Contrepoids en attente : réessaie son chargement ou exporte le carnet avant de copier.':'Canot indisponible : réessaie son chargement ou exporte le carnet avant de copier.',false);return;}
   if(selected===slot||!['1','2','3'].includes(selected))return;
   const existing=getEntry(selected);
   if(existing?.state){if(!canLeaveSlot()){slots.value=slot;return;}slot=selected;begin(existing.state,existing.bytes,existing.session,existing.canRotate);feedback('Emplacement '+slot+' repris.');}

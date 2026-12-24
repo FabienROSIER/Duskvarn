@@ -1,5 +1,6 @@
+import {J3,planExtension,advanceTerrace,terraceHeight,type ExtensionPlatform} from './construction-extension.ts';
 import {CANOPY_POSTS,CANOPY_POST_RADIUS,CANOPY_POST_CENTRES,canopyPoint,canopyAreas,canopyConflict,canopyGroundValid,canopySocketFits,polygonsOverlap,rectWorld,constructionEnvelope} from './construction-auvent.ts';
-import {J2,planPlatform,advancePlatform,footHeight,type Platform} from './construction-elevation.ts';
+import {J2,planPlatform,advancePlatform,footHeight,worldPoint,type Platform} from './construction-elevation.ts';
 import {floorContains,floorSurface,supportFor,supportDependents,validateSupportGraph,SQUARE_WALK_SURFACE} from './construction-support.ts';
 import {angleAigu,conflit,contour,resolveJoint,triangle,type JointAnchor,type JointResolution} from './jonctions.ts';
 import {aulnaieDeck,veillemerDeck,VEILLEMER_CLAIE,VEILLEMER_CORDAGE,PONTON_AULNAIE,DIGUE_MANIVELLE,type DiguePosition} from './aulnaie.ts';
@@ -47,8 +48,8 @@ export type WorldCableStatus=ReturnType<typeof cableStock>&{
   message:string;braked:boolean;maxDispatch:number;
 };
 type WorldShoal=ShoalLandmarks&{nodes:Node[]};
-type J2Kit=P&{id:string,a:number,ramp?:true};
-type J2State={kits:J2Kit[],on?:{id:string,part:"ramp"|"deck"}};
+type J2Kit=P&{id:string,a:number,ramp?:true,extension?:{id:string}};
+type J2State={kits:J2Kit[],on?:{id:string,part:"ramp"|"deck"|"extension"}};
 export type State={
   j2?:J2State;
   seed:number,t:number,player:P&{a:number,hp:number,stamina:number,temp:number},nodes:Node[],
@@ -176,6 +177,7 @@ const sailingChart=(s:State)=>s.cite?.ouvrage==='ponton'?chartsCite(s).eastern:c
 export const COASTAL_NAV_CAPABILITY='coastal-nav.v1';
 export const HOME_COASTAL_CAPABILITY='coastal-home.v1';
 export const CONSTRUCTION_J2_CAPABILITY='construction-j2-060.v1';
+export const CONSTRUCTION_J3_CAPABILITY='construction-j3-extension-060.v1';
 export const CONSTRUCTION_FLOOR_CAPABILITY='construction-floor-support.v1';
 export const CONSTRUCTION_ANGLE_CAPABILITY='construction-angle.v1';
 export const CONSTRUCTION_CANOPY_CAPABILITY='construction-work-canopy.v1';
@@ -639,6 +641,8 @@ function bearingPairConflicts(s:State,a:Building,b:Building){
 }
 // J2 native LAB: one grounded 060 kit and one optional matching ramp.
 const J2_DECK=rectangle(-J2.half,J2.half,-J2.half,J2.half);
+const J3_DECK=rectangle(-J2.half,J2.half,-J2.half,J3.offset+J2.half);
+const j2Deck=(k:J2Kit)=>k.extension?J3_DECK:J2_DECK;
 const J2_RAMP=rectangle(-J2.rampHalf,J2.rampHalf,J2.toe,J2.portal);
 const J2_ACCESS=rectangle(-J2.rampHalf,J2.rampHalf,J2.toe-.40,J2.portal);
 const j2Ground=(s:State)=>(x:number,z:number)=>constructionGround(s,x,z);
@@ -648,20 +652,27 @@ function j2Plan(s:State,k:J2Kit){
   if(!p){const r=planPlatform(k,j2Ground(s));if(!r.ok)return;p=r.platform;j2Cache.set(k,p);}
   return p;
 }
-function j2Parts(s:State){return s.j2?.kits.reduce((n,k)=>n+1+Number(!!k.ramp),0)??0;}
+const j3Cache=new WeakMap<J2Kit,ExtensionPlatform>();
+function j3Plan(s:State,k:J2Kit){
+  if(!k.extension)return;
+  let e=j3Cache.get(k);
+  if(!e){const p=j2Plan(s,k);if(!p)return;const r=planExtension(p,j2Ground(s));if(!r.ok)return;e=r.platform;j3Cache.set(k,e);}
+  return e;
+}
+function j2Parts(s:State){return s.j2?.kits.reduce((n,k)=>n+1+Number(!!k.ramp)+Number(!!k.extension),0)??0;}
 function j2Reserved(k:J2Kit,p:P,r:number){
   const q=frame(k,-k.a).local(p);
-  return occupied(J2_DECK,q,r)||occupied(J2_ACCESS,q,r);
+  return occupied(j2Deck(k),q,r)||occupied(J2_ACCESS,q,r);
 }
 /** Both creation orders share the same authored envelopes. The low deck,
  * future ramp and dry toe approach reserve standing clearance; no circle
  * guessed from an unrelated piece's center. */
-function j2Envelope(k:P&{a:number}){
+function j2Envelope(k:P&{a:number,extension?:{id:string}}){
   const r=PLAYER_CLEARANCE;
-  return [rectWorld(k,[-J2.half-r,J2.half+r,-J2.half-r,J2.half+r]),
+  return [rectWorld(k,[-J2.half-r,J2.half+r,-J2.half-r,J2.half+r+(k.extension?J3.offset:0)]),
     rectWorld(k,[-J2.rampHalf-r,J2.rampHalf+r,J2.toe-.40-r,J2.portal+r])];
 }
-function j2BuildingConflict(k:P&{a:number},b:Pick<Building,'kind'|'x'|'z'|'a'|'angleSol'>){
+function j2BuildingConflict(k:P&{a:number,extension?:{id:string}},b:Pick<Building,'kind'|'x'|'z'|'a'|'angleSol'>){
   return j2Envelope(k).some(p=>constructionEnvelope(b).some(q=>polygonsOverlap(p,q)));
 }
 function j2Protected(s:State,p:P,ignore?:J2Kit){
@@ -672,7 +683,13 @@ function j2Protected(s:State,p:P,ignore?:J2Kit){
 }
 function j2ValidPlan(s:State,k:J2Kit){
   if(s.buildings.some(b=>j2BuildingConflict(k,b)))return {ok:false as const,why:'Laisse le palier et son accès dégagés.'};
-  return planPlatform(k,j2Ground(s),{protectedArea:(x,z)=>j2Protected(s,{x,z},k)});
+  const ground=j2Ground(s),protectedArea=(x:number,z:number)=>j2Protected(s,{x,z},k);
+  const r=planPlatform(k,ground,{protectedArea});
+  if(r.ok&&k.extension){
+    if(!k.ramp)return {ok:false as const,why:'Rampe mère requise.'};
+    const child=planExtension(r.platform,ground,{protectedArea});if(!child.ok)return child;
+  }
+  return r;
 }
 const J2_COST={kit:{bois:7,pierre:3,planche:2,corde:1},ramp:{bois:3,pierre:0,planche:0,corde:1}} as const;
 type J2Part=keyof typeof J2_COST;
@@ -730,7 +747,7 @@ export function attachJ2Ramp(s:State,id:string):Result{
 }
 export function canRemoveJ2(s:State,id:string,part:J2Part):Result{
   const k=s.j2?.kits.find(k=>k.id===id);
-  if(!k||s.region!=='home'||atSea(s)||dist(s.player,k)>3.5||s.j2?.on?.id===id||
+  if(!k||k.extension||s.region!=='home'||atSea(s)||dist(s.player,k)>3.5||s.j2?.on?.id===id||
     (part==='kit'?!!k.ramp:part!=='ramp'||!k.ramp))return refused('Ouvrage occupé ou dépendant.');
   return j2CanPay(s,part,true)?accepted('Démontage possible.'):refused('Stock plein.');
 }
@@ -742,10 +759,51 @@ export function removeJ2(s:State,id:string,part:J2Part):Result{
   else {s.j2!.kits=s.j2!.kits.filter(o=>o!==k);if(!s.j2!.kits.length)delete s.j2;}
   return accepted('Ouvrage démonté.');
 }
+/** Native isolated LAB only: no catalogue action or render binding yet. */
+export function previewJ3Extension(s:State,id:string):J2Preview{
+  const k=s.j2?.kits.find(k=>k.id===id);
+  if(!k||!k.ramp||k.extension||s.region!=='home'||atSea(s)||s.j2?.on||
+    dist(s.player,k)>3.5||s.buildings.length+j2Parts(s)>=100)return refused('Extension indisponible.');
+  const parent=j2Plan(s,k);if(!parent)return refused('Palier parent invalide.');
+  const physical=planExtension(parent,j2Ground(s));if(!physical.ok)return refused(physical.why);
+  const platform=physical.platform,fail=(why:string)=>({...refused(why),platform});
+  if(dist(s.player,platform.pose)>3.5)return fail('Approche du prolongement.');
+  const extended={...k,extension:{id:'pose-'+(s.serial+1)}};
+  const probe:State={...s,j2:{kits:s.j2!.kits.map(o=>o===k?extended:o)}};
+  const valid=j2ValidPlan(probe,extended);if(!valid.ok)return fail(valid.why);
+  if(probe.j2!.kits.some(o=>o!==extended&&!j2ValidPlan(probe,o).ok))return fail('Laisse chaque accès dégagé.');
+  if(lastCrateApproachLost(s,probe,platform.pose,6))return fail('Laisse un accès praticable au casier.');
+  if(occupied(j2Deck(extended),frame(k,-k.a).local(s.player),PLAYER_CLEARANCE))return fail('Quitte le palier.');
+  if(!j2CanPay(s,'kit'))return fail('Établi II et matériaux requis.');
+  return {...accepted('Extension sur quatre pilotis.'),platform};
+}
+export function attachJ3Extension(s:State,id:string):Result{
+  const check=previewJ3Extension(s,id);if(!check.ok||!check.platform)return check;
+  const k=s.j2!.kits.find(k=>k.id===id)!;
+  if(!j2Payment(s,'kit'))return refused('Matériaux requis.');
+  k.extension={id:'pose-'+ ++s.serial};j3Cache.set(k,check.platform as ExtensionPlatform);
+  return accepted('Extension reliée au palier.');
+}
+export function canRemoveJ3Extension(s:State,id:string):Result{
+  const k=s.j2?.kits.find(k=>k.id===id);
+  if(!k?.extension||s.region!=='home'||atSea(s)||s.j2?.on||dist(s.player,k)>3.5||
+    dist(s.player,worldPoint(k,0,J3.offset))>3.5||
+    occupied(j2Deck(k),frame(k,-k.a).local(s.player),PLAYER_CLEARANCE))return refused('Ouvrage occupé ou inaccessible.');
+  return j2CanPay(s,'kit',true)?accepted('Démontage possible.'):refused('Stock plein.');
+}
+export function removeJ3Extension(s:State,id:string):Result{
+  const check=canRemoveJ3Extension(s,id);if(!check.ok)return check;
+  const k=s.j2!.kits.find(k=>k.id===id)!;
+  if(!j2Payment(s,'kit',true))return refused('Stock plein.');
+  delete k.extension;j3Cache.delete(k);
+  return accepted('Extension démontée.');
+}
 export function playerFootHeight(s:State){
   const on=s.j2?.on,k=s.j2?.kits.find(k=>k.id===on?.id);
   const p=k&&j2Plan(s,k);
-  return (on&&p?footHeight(p,{...s.player,surface:on.part},j2Ground(s)):undefined)??walkingHeight(s,s.player.x,s.player.z);
+  const e=k&&j3Plan(s,k);
+  return (on&&p?(e?terraceHeight(p,e,{...s.player,surface:on.part},j2Ground(s)):
+    on.part!=='extension'?footHeight(p,{...s.player,surface:on.part},j2Ground(s)):undefined):undefined)??walkingHeight(s,s.player.x,s.player.z);
 }
 function j2PlayerMove(s:State,target:P):boolean{
   const state=s.j2!,on=state.on;
@@ -754,16 +812,18 @@ function j2PlayerMove(s:State,target:P):boolean{
   for(const k of state.kits){
     if(on&&on.id!==k.id)continue;
     if(!on&&dist(k,from)>3.5&&dist(k,target)>3.5)continue;
-    const q=frame(k,-k.a),a=q.local(from),b=q.local(target);
-    if(!on&&!occupied(J2_DECK,a,PLAYER_CLEARANCE)&&!occupied(J2_DECK,b,PLAYER_CLEARANCE)&&
-      !sweep(J2_DECK,a,b,PLAYER_CLEARANCE)&&(!k.ramp||(!occupied(J2_RAMP,a,PLAYER_CLEARANCE)&&
+    const q=frame(k,-k.a),a=q.local(from),b=q.local(target),deck=j2Deck(k);
+    if(!on&&!occupied(deck,a,PLAYER_CLEARANCE)&&!occupied(deck,b,PLAYER_CLEARANCE)&&
+      !sweep(deck,a,b,PLAYER_CLEARANCE)&&(!k.ramp||(!occupied(J2_RAMP,a,PLAYER_CLEARANCE)&&
       !occupied(J2_RAMP,b,PLAYER_CLEARANCE)&&!sweep(J2_RAMP,a,b,PLAYER_CLEARANCE))))continue;
     if(!k.ramp){
-      if(occupied(J2_DECK,b,PLAYER_CLEARANCE)||sweep(J2_DECK,a,b,PLAYER_CLEARANCE))return false;
+      if(occupied(deck,b,PLAYER_CLEARANCE)||sweep(deck,a,b,PLAYER_CLEARANCE))return false;
       continue;
     }
     const p=j2Plan(s,k);if(!p)return false;
-    const r=advancePlatform(p,{...from,surface:on?.part??'ground'},dx,dz,ground);
+    const surface=on?.part??'ground',e=j3Plan(s,k);
+    if(k.extension&&!e||!e&&surface==='extension')return false;
+    const r=e?advanceTerrace(p,e,{...from,surface},dx,dz,ground):advancePlatform(p,{...from,surface:surface as 'ground'|'deck'|'ramp'},dx,dz,ground);
     if(r.blocked)return false;
     if(r.walker.surface!=='ground')selected={id:k.id,part:r.walker.surface};
     else if(on)selected=undefined;
@@ -1037,7 +1097,7 @@ function insideSolid(s:State,p:P,r:number):boolean{
     if(dist(b,p)<(b.kind==='auvent'?CANOPY_POST_RADIUS:b.kind==='porte'?3:2)&&buildingBodies(b).some(body=>occupied(body,buildingFrame(b,b.kind,b.a).local(p),r)))return true;
   }
   if(s.region!=='home')return false;
-  if(s.j2?.kits.some(k=>{const q=frame(k,-k.a).local(p);return occupied(J2_DECK,q,r)||!!k.ramp&&occupied(J2_RAMP,q,r);}))return true;
+  if(s.j2?.kits.some(k=>{const q=frame(k,-k.a).local(p);return occupied(j2Deck(k),q,r)||!!k.ramp&&occupied(J2_RAMP,q,r);}))return true;
   return (dist(s.shelter,p)<5&&REFUGE.some(h=>occupied(h,frame(s.shelter).local(p),r)))||
     (dist(s.ruins,p)<2.7&&VESTIGES_BODIES.some(h=>occupied(h,frame(s.ruins).local(p),r)));
 }
@@ -1362,7 +1422,7 @@ function solidHit(s:State,from:P,to:P,r:number,raised=true):Hit|undefined{
   }
   if(raised&&s.region==='home')for(const k of s.j2?.kits??[]){
     const f=frame(k,-k.a);
-    for(const body of k.ramp?[J2_DECK,J2_RAMP]:[J2_DECK]){
+    for(const body of k.ramp?[j2Deck(k),J2_RAMP]:[j2Deck(k)]){
       const hit=sweep(body,f.local(from),f.local(to),r);
       if(hit&&earlier(hit)){const n=f.normal(hit.nx,hit.nz);next={fraction:hit.fraction,nx:n.x,nz:n.z};}
     }
@@ -2101,7 +2161,7 @@ export function serialize(s:State):string{
   const coastal=offshoreExtension(s);
   const campaign=s.aiguillesServiceOpen||s.aiguillesCitySeen,extendedEnvelope=coastal||door||campaign||!!s.atelier?.bench2||!!s.aulnaieDigue||!!s.veillemerPassage||!!s.veillemerPonton||!!s.cite;
   // A square-only reader cannot safely open a triangular floor. Preserve old ordinary bytes.
-  const requires=[...(coastal?[coastal]:[]),...(s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined)?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(s.buildings.some(b=>b.floorBearing||b.support)?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(s.buildings.some(b=>b.kind==='auvent')?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(s.j2?.kits.length?[CONSTRUCTION_J2_CAPABILITY]:[])];
+  const requires=[...(coastal?[coastal]:[]),...(s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined)?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(s.buildings.some(b=>b.floorBearing||b.support)?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(s.buildings.some(b=>b.kind==='auvent')?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(s.j2?.kits.length?[CONSTRUCTION_J2_CAPABILITY]:[]),...(s.j2?.kits.some(k=>k.extension)?[CONSTRUCTION_J3_CAPABILITY]:[])];
   const core={...(s.atelier?{atelier:s.atelier}:{}),version:extendedEnvelope?DOOR_VERSION:baseVersion,...(extendedEnvelope?{baseVersion}:{}),...(requires.length?{requires}:{}),
     ...(s.veillemerPonton?{veillemerPonton:true}:{}),...(s.aulnaieDocked?{aulnaieDocked:true}:{}),
     ...(s.veillemerPassage?{veillemerPassage:true}:{}),
@@ -2124,7 +2184,7 @@ const point=(p:unknown,extended=false,ponton=false):p is P=>!!p&&typeof p==='obj
 const record=(o:unknown):o is Record<string,unknown>=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const readableV6Bases:readonly unknown[]=[VERSION,VOYAGE_VERSION,CABLE_VERSION,CARRELET_VERSION,OPEN_SEA_VERSION];
 // A token can only be added here alongside lossless reading and writing of its state.
-const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY,CONSTRUCTION_J2_CAPABILITY]);
+const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY,CONSTRUCTION_J2_CAPABILITY,CONSTRUCTION_J3_CAPABILITY]);
 function capabilityStatus(requires:unknown):'readable'|'future'|'invalid'{
   if(requires===undefined)return 'readable';
   if(!Array.isArray(requires)||requires.length>32)return 'invalid';
@@ -2169,28 +2229,37 @@ function j2CapValid(s:State){
   return !!sail&&sail.kind==='toit'&&sail.roofPaid===undefined&&sail.x===s.shelter.x&&sail.z===s.shelter.z&&sail.a===0&&
     Object.keys(sail).every(k=>['id','kind','x','z','a'].includes(k))&&
     s.buildings.every(b=>b===sail||Number(b.id.slice(5))<s.serial)&&
-    !!s.j2?.kits.every(k=>Number(k.id.slice(5))<s.serial);
+    !!s.j2?.kits.every(k=>Number(k.id.slice(5))<s.serial&&(!k.extension||Number(k.extension.id.slice(5))<s.serial));
 }
-function readJ2(s:State,j:unknown,ids:Set<string>){
+function readJ2(s:State,j:unknown,ids:Set<string>,j3Cap:boolean){
   if(!s.atelier?.bench2||!record(j)||Object.keys(j).some(k=>k!=='kits'&&k!=='on')||!Array.isArray(j.kits)||!j.kits.length||j.kits.length>100)return false;
   s.j2={kits:[]};
   for(const k of j.kits){
-    if(!record(k)||Object.keys(k).some(key=>!['id','x','z','a','ramp'].includes(key))||
+    if(!record(k)||Object.keys(k).some(key=>!['id','x','z','a','ramp','extension'].includes(key))||
       typeof k.id!=='string'||!/^pose-[1-9]\d{0,6}$/.test(k.id)||ids.has(k.id)||Number(k.id.slice(5))>s.serial||
       !finite(k.a,-100,100)||(k.ramp!==undefined&&k.ramp!==true)||!point(k))return false;
-    const kit=k as J2Kit;ids.add(kit.id);s.j2.kits.push(kit);
+    const kit=k as J2Kit;ids.add(kit.id);
+    if(kit.extension!==undefined){
+      const e=kit.extension;
+      if(!j3Cap||kit.ramp!==true||!record(e)||Object.keys(e).length!==1||typeof e.id!=='string'||!/^pose-[1-9]\d{0,6}$/.test(e.id)||ids.has(e.id)||
+        Number(e.id.slice(5))<=Number(kit.id.slice(5))||Number(e.id.slice(5))>s.serial)return false;
+      ids.add(e.id);
+    }
+    s.j2.kits.push(kit);
   }
-  if(!j2CapValid(s)||s.j2.kits.some(k=>!j2ValidPlan(s,k).ok))return false;
+  if(j3Cap!==s.j2.kits.some(k=>!!k.extension)||!j2CapValid(s)||s.j2.kits.some(k=>!j2ValidPlan(s,k).ok))return false;
   if(j.on!==undefined){
     if(!record(j.on)||Object.keys(j.on).length!==2||s.region!=='home'||atSea(s)||
-      (j.on.part!=='ramp'&&j.on.part!=='deck'))return false;
+      (j.on.part!=='ramp'&&j.on.part!=='deck'&&j.on.part!=='extension'))return false;
     const id=j.on.id;const k=s.j2.kits.find(k=>k.id===id&&k.ramp),p=k&&j2Plan(s,k);
-    if(!p||footHeight(p,{...s.player,surface:j.on.part},j2Ground(s))===undefined)return false;
+    const e=k&&j3Plan(s,k);
+    if(!p||(e?terraceHeight(p,e,{...s.player,surface:j.on.part},j2Ground(s)):
+      j.on.part==='extension'?undefined:footHeight(p,{...s.player,surface:j.on.part},j2Ground(s)))===undefined)return false;
     s.j2.on=j.on as J2State['on'];
   }else if(s.region==='home'&&!atSea(s)&&s.j2.kits.some(k=>{
     const q=frame(k,-k.a).local(s.player);
-    if(!k.ramp)return occupied(J2_DECK,q,PLAYER_CLEARANCE);
-    const p=j2Plan(s,k);return dist(s.player,k)<3.5&&(!p||footHeight(p,{...s.player,surface:'ground'},j2Ground(s))===undefined);
+    if(!k.ramp)return occupied(j2Deck(k),q,PLAYER_CLEARANCE);
+    const p=j2Plan(s,k),e=j3Plan(s,k);return dist(s.player,k)<3.5&&(!p||(e?terraceHeight(p,e,{...s.player,surface:'ground'},j2Ground(s)):footHeight(p,{...s.player,surface:'ground'},j2Ground(s)))===undefined);
   }))return false;
   return true;
 }
@@ -2205,6 +2274,8 @@ export function restore(raw:string):State|null{
     const constructionAngle=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_ANGLE_CAPABILITY);
     const j2Cap=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_J2_CAPABILITY);
     if(j2Cap!==(j.j2!==undefined)||(!doorVersion&&j.requires?.includes(CONSTRUCTION_J2_CAPABILITY)))return null;
+    const j3Cap=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_J3_CAPABILITY);
+    if(j3Cap&&!j2Cap||!doorVersion&&j.requires?.includes(CONSTRUCTION_J3_CAPABILITY))return null;
     const floorCap=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_FLOOR_CAPABILITY);
     if(!doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_FLOOR_CAPABILITY))return null;
     if(floorCap!==Boolean(Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b&&(b.floorBearing!==undefined||b.support!==undefined))))return null;
@@ -2213,9 +2284,9 @@ export function restore(raw:string):State|null{
     if(canopy!==Boolean(Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.kind==='auvent')))return null;
     // Only the original, pre-capability angle save may omit its angle token.
     if((floorCap||canopy||j2Cap)&&!constructionAngle&&Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined))return null;
-    if(floorCap||canopy||j2Cap){const expected=[...(coastal?[coastal]:[]),...(constructionAngle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floorCap?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(canopy?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(j2Cap?[CONSTRUCTION_J2_CAPABILITY]:[])];if(j.requires.length!==expected.length||expected.some((v,i)=>v!==j.requires[i]))return null;}
-    if(coastal&&(j.requires.length!==1+Number(constructionAngle)+Number(floorCap)+Number(canopy)+Number(j2Cap)||j.voyage?.nav?.mode!=='sailing'))return null;
-    if(constructionAngle&&(!Array.isArray(j.buildings)||!j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined)||j.requires.length!==1+Number(!!coastal)+Number(floorCap)+Number(canopy)+Number(j2Cap)))return null;
+    if(floorCap||canopy||j2Cap){const expected=[...(coastal?[coastal]:[]),...(constructionAngle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floorCap?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(canopy?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(j2Cap?[CONSTRUCTION_J2_CAPABILITY]:[]),...(j3Cap?[CONSTRUCTION_J3_CAPABILITY]:[])];if(j.requires.length!==expected.length||expected.some((v,i)=>v!==j.requires[i]))return null;}
+    if(coastal&&(j.requires.length!==1+Number(constructionAngle)+Number(floorCap)+Number(canopy)+Number(j2Cap)+Number(j3Cap)||j.voyage?.nav?.mode!=='sailing'))return null;
+    if(constructionAngle&&(!Array.isArray(j.buildings)||!j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined)||j.requires.length!==1+Number(!!coastal)+Number(floorCap)+Number(canopy)+Number(j2Cap)+Number(j3Cap)))return null;
     if(canopy&&(!record(j.atelier)||j.atelier.bench2!==true))return null;
     const data=j?.aiguilles;
     const digue=j?.aulnaieDigue;
@@ -2358,7 +2429,7 @@ export function restore(raw:string):State|null{
       if(!state||(c.caught&&state.block.place!=='mounted'))return null;
       next.carrelet={state,caught:c.caught};
     }
-    if(j2Cap&&!readJ2(next,j.j2,ids))return null;
+    if(j2Cap&&!readJ2(next,j.j2,ids,j3Cap))return null;
     discover(next);return next;
   }catch{return null;}
 }
