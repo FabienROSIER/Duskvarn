@@ -447,4 +447,10 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 }
 @media (max-width:380px) and (orientation:portrait) and (max-height:520px){
  #build-panel[data-catalogue=ouvert]:not([data-moving=true]) {max-height:calc(50dvh - var(--edge-bottom))}
+ /* Le panneau replié doit libérer réellement de la place, même avec une
+    ligne d’ancrage supplémentaire ; garder toutes les cibles de 44px. */
+ #build-panel[data-catalogue=compact]:not([data-moving=true]) {max-height:calc(49dvh - var(--edge-bottom))}
+ #build-panel[data-catalogue=compact]:not([data-moving=true]) #build-compact-bar {margin-bottom:2px}
+ #build-panel[data-catalogue=compact]:not([data-moving=true]) #build-options {margin-bottom:2px}
+ #build-panel[data-catalogue=compact]:not([data-moving=true]) .build-help {margin-block:0}
 }
