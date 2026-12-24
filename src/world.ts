@@ -149,6 +149,7 @@ function coastalChart(s:State):NavigationMap{
 const sailingChart=(s:State)=>s.cite?.ouvrage==='ponton'?chartsCite(s).eastern:coastalChart(s);
 export const COASTAL_NAV_CAPABILITY='coastal-nav.v1';
 export const HOME_COASTAL_CAPABILITY='coastal-home.v1';
+export const CONSTRUCTION_ANGLE_CAPABILITY='construction-angle.v1';
 export const isCoastalCapability=(v:unknown)=>v===COASTAL_NAV_CAPABILITY||v===HOME_COASTAL_CAPABILITY;
 const offshoreExtension=(s:State)=>{
   if(s.nav.mode!=='sailing')return undefined;
@@ -1714,7 +1715,9 @@ export function serialize(s:State):string{
   const door=s.buildings.some(b=>b.kind==='porte');
   const coastal=offshoreExtension(s);
   const campaign=s.aiguillesServiceOpen||s.aiguillesCitySeen,extendedEnvelope=coastal||door||campaign||!!s.atelier?.bench2||!!s.aulnaieDigue||!!s.veillemerPassage||!!s.veillemerPonton||!!s.cite;
-  const core={...(s.atelier?{atelier:s.atelier}:{}),version:extendedEnvelope?DOOR_VERSION:baseVersion,...(extendedEnvelope?{baseVersion}:{}),...(coastal?{requires:[coastal]}:{}),
+  // A square-only reader cannot safely open a triangular floor. Preserve old ordinary bytes.
+  const requires=[...(coastal?[coastal]:[]),...(s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined)?[CONSTRUCTION_ANGLE_CAPABILITY]:[])];
+  const core={...(s.atelier?{atelier:s.atelier}:{}),version:extendedEnvelope?DOOR_VERSION:baseVersion,...(extendedEnvelope?{baseVersion}:{}),...(requires.length?{requires}:{}),
     ...(s.veillemerPonton?{veillemerPonton:true}:{}),...(s.aulnaieDocked?{aulnaieDocked:true}:{}),
     ...(s.veillemerPassage?{veillemerPassage:true}:{}),
     ...(s.aulnaieDigue?{aulnaieDigue:s.aulnaieDigue}:{}),
@@ -1736,7 +1739,7 @@ const point=(p:unknown,extended=false,ponton=false):p is P=>!!p&&typeof p==='obj
 const record=(o:unknown):o is Record<string,unknown>=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const readableV6Bases:readonly unknown[]=[VERSION,VOYAGE_VERSION,CABLE_VERSION,CARRELET_VERSION,OPEN_SEA_VERSION];
 // A token can only be added here alongside lossless reading and writing of its state.
-const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY]);
+const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY]);
 function capabilityStatus(requires:unknown):'readable'|'future'|'invalid'{
   if(requires===undefined)return 'readable';
   if(!Array.isArray(requires)||requires.length>32)return 'invalid';
@@ -1777,7 +1780,9 @@ export function restore(raw:string):State|null{
     if(doorVersion&&(!readableV6Bases.includes(j.baseVersion)||capabilityStatus(j.requires)!=='readable'))return null;
     const version=doorVersion?j.baseVersion:j?.version;
     const coastal=doorVersion&&Array.isArray(j.requires)?j.requires.find(isCoastalCapability):undefined;
-    if(coastal&&(j.requires.length!==1||j.voyage?.nav?.mode!=='sailing'))return null;
+    const constructionAngle=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_ANGLE_CAPABILITY);
+    if(coastal&&(j.requires.length!==1+Number(constructionAngle)||j.voyage?.nav?.mode!=='sailing'))return null;
+    if(constructionAngle&&(!Array.isArray(j.buildings)||!j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined)||j.requires.length!==1+Number(!!coastal)))return null;
     const data=j?.aiguilles;
     const digue=j?.aulnaieDigue;
     const veillemer=j?.veillemerPassage;
