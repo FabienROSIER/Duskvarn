@@ -5,6 +5,7 @@ import {Group,Mesh,MeshStandardMaterial,Texture} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {makeBlenderHero} from '../src/heros-blender.ts';
 import {actionPose} from '../src/hero-action.ts';
+import {gearPauseStatus,gearVisualStatus,inspectBaseGearModel} from '../src/hero-base-gear.ts';
 const root=new URL('../src/assets/',import.meta.url);
 const frame={x:0,y:2,z:0,heading:0,zone:'base-gear-strict',dt:1/60,speed:0,reduced:true,elapsed:0,armed:true};
 const owned={...frame,equippedPic:true,equippedCape:true,action:actionPose({kind:'mine',start:0},.34,true)};
@@ -17,7 +18,7 @@ async function real(name:string){
 type Hero=Awaited<ReturnType<typeof makeBlenderHero>>;
 async function boot(t:TestContext,load:(name:string,url:string)=>Promise<Group>){
  const prev=GLTFLoader.prototype.loadAsync,requests:string[]=[];
- GLTFLoader.prototype.loadAsync=async function(url:string){const u=new URL(url),name=u.pathname.split('/').at(-1)!;requests.push(u.href);return {scene:await load(name,url)} as Awaited<ReturnType<GLTFLoader['loadAsync']>>;};
+ GLTFLoader.prototype.loadAsync=async function(url:string){const u=new URL(url),name=u.pathname.split('/').at(-1)!;requests.push(u.href);return {scene:await load(name,url),animations:[]} as Awaited<ReturnType<GLTFLoader['loadAsync']>>;};
  t.after(()=>{GLTFLoader.prototype.loadAsync=prev;});
  const h=await makeBlenderHero(new URL('naufrage.glb',root).href,()=>2);t.after(()=>h.disposeTools());h.requestAxe();h.requestUpgrades();
  for(let i=0;i<200;i++){h.update(frame);if(h.axeStatus==='blender'&&h.upgradeStatus==='blender')break;await new Promise(r=>setTimeout(r,5));}
@@ -40,11 +41,11 @@ test('Pic I/Cape I, timeout réel 12s, retry URL distincte, réponse tardive lib
  });
  t.mock.timers.enable({apis:['setTimeout']});
  h.update(owned);await flush();
- const urls=()=>requests.filter(x=>/pic-carrier|cape-doublee/.test(x));assert.equal(urls().length,2);assert.deepEqual(visible(h),['Naufrage']);
+ const urls=()=>requests.filter(x=>/pic-carrier|cape-doublee/.test(x));assert.equal(urls().length,2);assert.deepEqual(visible(h),['Naufrage']);assert.equal(h.picStatus,'chargement');assert.equal(h.capeStatus,'chargement');
  t.mock.timers.tick(11999);await flush();h.retryPic();h.retryCape();h.update(owned);await flush();assert.equal(urls().length,2);
- t.mock.timers.tick(1);await flush();h.retryPic();h.retryCape();h.update(owned);await flush();assert.equal(urls().length,4,'timeout borné : relance indépendante des requêtes initiales');
+ t.mock.timers.tick(1);await flush();assert.equal(h.picStatus,'indisponible');assert.equal(h.capeStatus,'indisponible');h.retryPic();h.retryCape();h.update(owned);await flush();assert.equal(urls().length,4,'timeout borné : relance indépendante des requêtes initiales');
  assert.deepEqual(urls().slice(2).map(u=>new URL(u).search),['?retry=2','?retry=2']);
- h.update(owned);assert.deepEqual(visible(h),['CapeDoublee','Naufrage','PicCarrier']);assert.deepEqual(h.actualGear,{axe:'base',pic:'base',cape:'base'});
+ h.update(owned);assert.deepEqual(visible(h),['CapeDoublee','Naufrage','PicCarrier']);assert.deepEqual(h.actualGear,{axe:'base',pic:'base',cape:'base'});assert.equal(h.picStatus,'blender');assert.equal(h.capeStatus,'blender');
  resolve['pic-carrier.glb'](oldPic);resolve['cape-doublee.glb'](oldCape);await flush();h.update(owned);
  assert.deepEqual(disposed.map(fn=>fn()),[1,1,0,0]);assert.equal(oldPic.parent,null);assert.equal(oldCape.parent,null);
  assert.equal(h.scene.getObjectByName('PicCarrier')?.parent,newPic);assert.equal(h.scene.getObjectByName('CapeDoublee')?.parent,newCape);
@@ -63,4 +64,26 @@ test('modèles réels Pic I ou Cape I altérés : refus strict, aucun proxy, II 
  const before=requests.length;h.update({...owned,pick2:true,jacket2:true,lame:true,axe2:true});assert.deepEqual(visible(h),['Naufrage','Pic','Veste']);
  h.retryPic();h.retryCape();h.update({...owned,pick2:true,jacket2:true,lame:true,axe2:true});await flush();assert.equal(requests.length,before);
  assert.deepEqual(h.actualGear,{axe:'Hache2',pic:'Pic',cape:'Veste'});
+});
+
+test('contrats exacts Pic/Cape, UV/atlas/pivot et propriétaire unique de chaque vraie primitive',async()=>{
+ for(const [kind,file,name] of [['pic','pic-carrier.glb','PicCarrier'],['cape','cape-doublee.glb','CapeDoublee']] as const){
+  const model=await real(file),m=model.getObjectByName(name) as Mesh;assert.equal(inspectBaseGearModel(model,kind),true);
+  const g=m.geometry,uv=g.getAttribute('uv'),u=uv.getX(0);uv.setX(0,NaN);assert.equal(inspectBaseGearModel(model,kind),false);uv.setX(0,u);
+  const n=m.name;m.name='faux';assert.equal(inspectBaseGearModel(model,kind),false);m.name=n;
+  const index=g.index!;index.setX(0,g.getAttribute('position').count);assert.equal(inspectBaseGearModel(model,kind),false);
+  const shifted=await real(file);shifted.position.x=.05;assert.equal(inspectBaseGearModel(shifted,kind),false);
+  const duplicate=await real(file);duplicate.add(new Group());assert.equal(inspectBaseGearModel(duplicate,kind),false);
+ }
+});
+
+test('II réellement chargé ne demande ni Pic I ni Cape I, statut Pause ne ment pas sur une absence',async t=>{
+ const {h,requests}=await boot(t,async name=>{assert.ok(!['pic-carrier.glb','cape-doublee.glb'].includes(name),'II disponible : aucun asset I nécessaire');return real(name);});
+ h.update({...owned,pick2:true,jacket2:true,lame:true,axe2:true});h.retryPic();h.retryCape();await flush();assert.deepEqual(visible(h),['Naufrage','Pic','Veste']);assert.equal(h.picStatus,'attente');assert.equal(h.capeStatus,'attente');
+ assert.ok(!requests.some(s=>/pic-carrier|cape-doublee/.test(s)));
+ const visual=gearVisualStatus(true,true,'Pic','indisponible','blender');assert.equal(visual,'blender');assert.deepEqual(gearPauseStatus('pic',true,true,'Pic',visual),{text:' — Pic II · Blender',retry:false});
+ assert.deepEqual(gearPauseStatus('cape',true,true,'base','blender'),{text:' — Veste II · Cape I Blender provisoire',retry:false});
+ assert.deepEqual(gearPauseStatus('pic',true,false,'none','indisponible'),{text:' — Pic de carrier · indisponible (à recharger)',retry:true});
+ assert.deepEqual(gearPauseStatus('cape',false,false,'none','indisponible'),{text:'',retry:false});
+ assert.equal(gearVisualStatus(true,true,'none','indisponible','chargement'),'chargement');assert.equal(gearVisualStatus(true,true,'none','indisponible','indisponible'),'indisponible');
 });

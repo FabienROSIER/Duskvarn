@@ -113,7 +113,7 @@ test('le renderer natif refuse un ancien pack servi sous la nouvelle URL, modèl
   const file=new URL(url),name=file.pathname.split('/').at(-1)!;requests.push(file.href);
   const isNew=name==='heros-lisibilite.glb';assert.ok(['naufrage.glb','hache.glb','pic-carrier.glb','cape-doublee.glb','heros-lisibilite.glb'].includes(name),`asset runtime inattendu : ${name}`);
   file.search='';const bytes=await readFile(isNew&&!correct?new URL('heros-ameliorations.glb',root):file);
-  this.register(()=>({name:'CPU_GEOMETRY_ONLY',loadTexture(){return Promise.resolve(new Texture());}}));
+  this.register(()=>({name:'CPU_GEOMETRY_ONLY',loadTexture(){return Promise.resolve(new Texture({width:256,height:128}));}}));
   return this.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),new URL('.',file).pathname);
  };
  let h:Awaited<ReturnType<typeof makeBlenderHero>>|undefined;
