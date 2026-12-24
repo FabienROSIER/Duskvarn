@@ -1,0 +1,211 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import * as g from '../../src/world.ts';
+import {readClochesSession,saveClochesSession,futureClochesSession} from '../../src/cloches-session.ts';
+import {arriverAuGoulet} from '../cale-contrepoids-fixture.ts';
+
+// OUTSIDE the default tests/*.test.ts inventory until the coordinator authorizes RED.
+// Only the future Camp action names and field/token expectations are prospective.
+// Native I, wall, bench, travel, attack, payments and save codecs are existing APIs.
+const CAP_I='construction-window-wall.v1', CAP_II='construction-window-shutters.v1';
+const UPGRADE='upgrade-window',OPEN='open-window',CLOSE='close-window';
+type Action=typeof UPGRADE|typeof OPEN|typeof CLOSE;
+type WindowII=g.Building&{windowShutters?:'open'|'closed'};
+const actII=(s:g.State,id:string,action:Action)=>g.manage(s,id,action as Parameters<typeof g.manage>[2]);
+const owner=(s:g.State,id:string)=>s.buildings.find(b=>b.id===id) as WindowII;
+const stand=(s:g.State,p:g.P,a=0)=>{Object.assign(s.player,p,{a});g.discover(s);};
+const materials=(s:g.State)=>{s.bag={bois:60,pierre:60,fibre:60,baies:0};s.atelier={...g.stock(s),planche:8,corde:5};};
+const tick=(s:g.State,n:number)=>{for(let i=0;i<Math.round(n*60);i++)g.step(s,1/60,{x:0,z:0});};
+const pose=(b:g.Building)=>({id:b.id,kind:b.kind,x:b.x,z:b.z,a:b.a});
+function nearbyBench(s:g.State,p:g.P){
+ if(s.buildings.some(b=>b.kind==='etabli'&&g.dist(b,p)<=3.5&&g.dist(b,s.player)<=3.5))return true;
+ // Bounded search on generated ground. No planted fixture masquerading as a paid bench.
+ for(const dx of [-2.8,-2.4,2.4,2.8])for(const dz of [-1,-.5,.5,1]){
+  const q={x:p.x+dx,z:p.z+dz};
+  if(g.dist(q,p)>3.5||g.dist(q,s.player)>3.5)continue;
+  if(g.canPlace(s,'etabli',q,0).ok){assert.ok(g.place(s,'etabli',q,0).ok);return true;}
+ }
+ return false;
+}
+function windowCamp(){
+ const s=g.newWorld(42);materials(s);
+ const p={x:s.spawn.x,z:s.spawn.z+2.2};
+ assert.ok(nearbyBench(s,p),'fixture: paid bench close to player and window');
+ assert.ok(g.canPlace(s,'fenetre',p,0).ok);
+ assert.ok(g.place(s,'fenetre',p,0).ok);
+ return {s,p,id:s.buildings.at(-1)!.id};
+}
+function unchanged(s:g.State,id:string,action:Action){
+ const bytes=g.serialize(s),result=actII(s,id,action);
+ assert.equal(result.ok,false,result.why);assert.equal(g.serialize(s),bytes,'refusal may not consume materials, move or change state');
+}
+function upgrade(s:g.State,id:string){
+ const b=owner(s,id),before=pose(b),bag={...s.bag},stock={...g.stock(s)},serial=s.serial,count=s.buildings.length;
+ const result=actII(s,id,UPGRADE);assert.ok(result.ok,result.why);
+ assert.equal(owner(s,id).windowShutters,'open');assert.deepEqual(pose(owner(s,id)),before);
+ assert.deepEqual(s.bag,bag);assert.deepEqual(g.stock(s),{...stock,planche:stock.planche-2,corde:stock.corde-1});
+ assert.equal(s.serial,serial);assert.equal(s.buildings.length,count);
+ assert.equal(owner(s,id).braced,undefined);assert.equal(owner(s,id).improved,undefined);assert.equal(owner(s,id).doorOpen,undefined);
+ return owner(s,id);
+}
+function toggle(s:g.State,id:string,action:typeof OPEN|typeof CLOSE){
+ const before=pose(owner(s,id)),bag={...s.bag},stock={...g.stock(s)},serial=s.serial,mission=g.objective(s),foot=g.footInteraction(s);
+ const result=actII(s,id,action);assert.ok(result.ok,result.why);
+ assert.equal(owner(s,id).windowShutters,action===OPEN?'open':'closed');assert.deepEqual(pose(owner(s,id)),before);
+ assert.deepEqual(s.bag,bag);assert.deepEqual(g.stock(s),stock);assert.equal(s.serial,serial);
+ assert.equal(g.objective(s),mission);assert.deepEqual(g.footInteraction(s),foot);
+}
+test('II : upgrade unique et payant, sans nouvel ouvrage, gestes Camp explicites et gratuits',()=>{
+ const {s,id}=windowCamp();
+ unchanged(s,id,OPEN);unchanged(s,id,CLOSE);
+ upgrade(s,id);unchanged(s,id,UPGRADE);
+ toggle(s,id,CLOSE);unchanged(s,id,CLOSE);
+ toggle(s,id,OPEN);unchanged(s,id,OPEN);
+ assert.equal(g.manage(s,id,'brace').ok,false);
+ assert.equal(g.manage(s,id,'improve').ok,false);
+ assert.equal(g.manage(s,id,'collect').ok,false);
+});
+test('II : garde portée joueur/atelier, stock exact, ouvrage propriétaire et rive',()=>{
+ const {s,p,id}=windowCamp();
+ const wood=s.buildings.find(b=>b.kind==='etabli')!;
+ unchanged(s,wood.id,UPGRADE);unchanged(s,'pose-999999',UPGRADE);
+ const absent=structuredClone(s);absent.buildings=absent.buildings.filter(b=>b.kind!=='etabli');
+ unchanged(absent,id,UPGRADE);
+ const far=structuredClone(s);stand(far,{x:p.x,z:p.z-4});
+ unchanged(far,id,UPGRADE);
+ const short=structuredClone(s);short.atelier={...g.stock(short),planche:1,corde:5};unchanged(short,id,UPGRADE);
+ short.atelier={...g.stock(short),planche:8,corde:0};unchanged(short,id,UPGRADE);
+ // Same geometry deliberately tested on an invalid context, not a claim of native travel.
+ const wrong=structuredClone(s);wrong.region='shoal';unchanged(wrong,id,UPGRADE);
+ upgrade(s,id);const farII=structuredClone(s);stand(farII,{x:p.x,z:p.z-4});unchanged(farII,id,CLOSE);
+ const other=structuredClone(s);other.region='shoal';unchanged(other,id,CLOSE);
+ // Toggle does not require bench (unlike the paid upgrade).
+ s.buildings=s.buildings.filter(b=>b.kind!=='etabli');toggle(s,id,CLOSE);toggle(s,id,OPEN);
+});
+test('II : remboursement exact ouvert ou fermé, sac/stock saturés, token du dernier II',()=>{
+ for(const close of [false,true]){
+  const {s,id}=windowCamp(),bagPaid={...s.bag},stockBefore={...g.stock(s)};
+  upgrade(s,id);if(close)toggle(s,id,CLOSE);
+  const b=owner(s,id);assert.deepEqual(g.salvage(s,b),{materials:g.costs.fenetre,planche:2,corde:1});
+  for(const part of ['bag','atelier'] as const){
+   const full=structuredClone(s);if(part==='bag')full.bag.bois=1_000_000;else full.atelier={...g.stock(full),planche:99};
+   const bytes=g.serialize(full);assert.equal(g.manage(full,id,'remove').ok,false);assert.equal(g.serialize(full),bytes);
+  }
+  assert.ok(g.manage(s,id,'remove').ok);
+  assert.deepEqual(s.bag,{...bagPaid,bois:bagPaid.bois+4,fibre:bagPaid.fibre+1});assert.deepEqual(g.stock(s),stockBefore);
+  assert.equal((JSON.parse(g.serialize(s)).requires??[]).includes(CAP_II),false);
+  const bytes=g.serialize(s);assert.equal(g.manage(s,id,'remove').ok,false);assert.equal(g.serialize(s),bytes);
+ }
+});
+function windSite(phase:number,parallel=false){
+ const base=arriverAuGoulet();materials(base);base.t=Math.floor(base.t/900)*900+phase;
+ const centre=base.shoal.lee,origin=g.worldPatelleSite(base).origin,a=parallel?Math.PI/2:0;
+ for(let dx=-5;dx<=5;dx++)for(let dz=-5;dz<=5;dz++){
+  const none=structuredClone(base),p={x:centre.x+dx,z:centre.z+dz};stand(none,{x:p.x,z:p.z+1.9});
+  if(g.dist(none.player,origin)<=8||!nearbyBench(none,p))continue;
+  if(g.warmth(none).covered||g.warmth(none).fire||g.shoalWindShelter(none)!==null||!g.canPlace(none,'fenetre',p,a).ok)continue;
+  const mur=structuredClone(none);
+  if(!g.place(mur,'mur',p,a).ok||g.shoalWindShelter(mur)!==(parallel?null:'mur'))continue;
+  // Positive directional control on same site for non-parallel orientation.
+  if(parallel){const cross=structuredClone(none);if(!g.place(cross,'mur',p,0).ok||g.shoalWindShelter(cross)!=='mur')continue;}
+  const I=structuredClone(none);assert.ok(g.place(I,'fenetre',p,a).ok);
+  return {none,mur,I,p,id:I.buildings.at(-1)!.id};
+ }
+ assert.fail('fixture à mesurer : actual terrain/bench/paid wall and native wind oracle');
+}
+for(const phase of [650,880])test('II : vent réel '+(phase===650?'pluie':'nuit sèche')+' — fermé égale mur, ouvert égale I et sol nu',()=>{
+ const {none,mur,I,id,p}=windSite(phase),open=structuredClone(I);upgrade(open,id);
+ const closed=structuredClone(open);toggle(closed,id,CLOSE);
+ const visits=[none,mur,I,open,closed];for(const s of visits)Object.assign(s.player,{temp:15,hp:80});
+ for(const s of [none,I,open])assert.equal(g.shoalWindShelter(s),null);
+ assert.equal(g.shoalWindShelter(closed),'mur');assert.equal(g.shoalWindShelter(mur),'mur');
+ for(const s of visits){assert.deepEqual(g.warmth(s),{covered:false,fire:false});tick(s,5);}
+ for(const s of [I,open]){assert.equal(s.player.temp,none.player.temp);assert.equal(s.player.hp,none.player.hp);}
+ assert.equal(closed.player.temp,mur.player.temp);assert.equal(closed.player.hp,mur.player.hp);
+ assert.ok(closed.player.temp>open.player.temp);assert.ok(closed.player.hp>open.player.hp);
+ assert.deepEqual(g.worldCableGuidance(closed),g.worldCableGuidance(open));
+ // Reopening removes benefit, not a persistent shelter status.
+ toggle(closed,id,OPEN);assert.equal(g.shoalWindShelter(closed),null);
+ // Day dry and outside range never acquire wind benefit, even closed.
+ toggle(closed,id,CLOSE);closed.t=Math.floor(closed.t/900)*900+300;assert.equal(g.shoalWindShelter(closed),null);
+ closed.t=Math.floor(closed.t/900)*900+phase;stand(closed,{x:p.x,z:p.z+4.6});assert.equal(g.shoalWindShelter(closed),null);
+});
+test('II : écran fermé parallèle au vent, vrai témoin mur transversal positif',()=>{
+ const {none,mur,I,id}=windSite(650,true);upgrade(I,id);toggle(I,id,CLOSE);
+ for(const s of [none,mur,I]){assert.equal(g.shoalWindShelter(s),null);Object.assign(s.player,{temp:15,hp:80});tick(s,5);}
+ assert.equal(I.player.temp,none.player.temp);assert.equal(I.player.hp,none.player.hp);
+});
+test('II : collision et attaque Fend-Sel restent celles de I dans les deux positions',()=>{
+ const {s,p,id}=windowCamp();s.t=736;s.axe=true;s.enemySeen=true;
+ upgrade(s,id);const open=structuredClone(s),closed=structuredClone(s);toggle(closed,id,CLOSE);
+ const I=structuredClone(s);delete owner(I,id).windowShutters; // I comparison only, not a game downgrade.
+ // Existing qualified I geometry witness: both directions, collision before the sill.
+ for(const base of [I,open,closed])for(const side of [-1,1]){
+  const trial=structuredClone(base);stand(trial,{x:p.x,z:p.z+side*1.65});
+  for(let n=0;n<35;n++)g.step(trial,1/60,{x:0,z:-side},true);
+  assert.ok((trial.player.z-p.z)*side>.4,'same full WALL collider, never traverse aperture');
+ }
+ for(const trial of [I,open,closed]){
+  stand(trial,{x:p.x,z:p.z-.7},0);
+  trial.enemy={x:p.x,z:p.z+1.55,a:Math.PI,hp:42,phase:'charge',timer:.67,spent:false};
+  assert.equal(g.chargeWallCover(trial),false);
+  assert.ok(g.attack(trial).ok);assert.equal(trial.enemy.hp,19);assert.equal(trial.enemy.phase,'fuite');
+ }
+});
+function malformed(raw:string,f:(j:any)=>void){
+ const j=JSON.parse(raw);f(j);assert.equal(readClochesSession(JSON.stringify(j)),null);
+}
+function checkTokens(raw:string,id:string){
+ const j=JSON.parse(raw);
+ assert.ok(j.requires.includes(CAP_I));assert.equal(j.requires.at(-1),CAP_II);
+ const without=(j:any)=>j.requires=j.requires.filter((v:string)=>v!==CAP_II);
+ malformed(raw,without);malformed(raw,j=>j.requires.push(CAP_II));malformed(raw,j=>j.requires.reverse());
+ malformed(raw,j=>delete j.buildings.find((b:g.Building)=>b.id===id).windowShutters);
+ for(const value of [true,false,'ajouré',0,null])malformed(raw,j=>j.buildings.find((b:g.Building)=>b.id===id).windowShutters=value);
+ malformed(raw,j=>j.buildings.find((b:g.Building)=>b.id===id).doorOpen=true);
+ malformed(raw,j=>j.buildings.find((b:g.Building)=>b.id===id).braced=true);
+ malformed(raw,j=>j.buildings.find((b:g.Building)=>b.id===id).support={floors:['pose-1']});
+}
+test('II : carnet v6 strict, I et absence de II inchangés, ouverture/fermeture persistantes',()=>{
+ const {s,id}=windowCamp(),old= g.serialize(s);
+ assert.equal(g.serialize(g.restore(old)!),old);
+ assert.equal((JSON.parse(old).requires??[]).includes(CAP_II),false);
+ upgrade(s,id);
+ for(const mode of ['open','closed'] as const){
+  if(mode==='closed')toggle(s,id,CLOSE);
+  const raw=g.serialize(s);assert.equal(JSON.parse(raw).version,6);checkTokens(raw,id);
+  assert.equal(g.futureCarnet(raw),false);const resumed=g.restore(raw);assert.ok(resumed);
+  assert.equal(owner(resumed,id).windowShutters,mode);assert.equal(g.serialize(resumed),raw);
+ }
+});
+function historicalII(file:string){
+ const historical=readFileSync(new URL('../fixtures/'+file,import.meta.url),'utf8'),session=readClochesSession(historical);assert.ok(session);
+ assert.equal(saveClochesSession(session),historical);
+ // Codec fixture: temporarily use dry Rivage context explicitly, purchase
+ // the real I and II via native APIs, then restore the archived excursion pose.
+ // This is not a claim of gameplay sailing/placement during an excursion.
+ const w=session.world,oldPlayer={...w.player},region=w.region,nav=structuredClone(w.nav);
+ w.region='home';w.nav={mode:'moored',version:1,dock:'home'};materials(w);
+ let found:{trial:g.State,id:string}|undefined;
+ outer:for(let dx=-5;dx<=5;dx++)for(let dz=-5;dz<=5;dz++){
+  const trial=structuredClone(w),p={x:w.spawn.x+dx,z:w.spawn.z+dz};stand(trial,{x:p.x,z:p.z-2});
+  if(!nearbyBench(trial,p)||!g.canPlace(trial,'fenetre',p,0).ok)continue;
+  assert.ok(g.place(trial,'fenetre',p,0).ok);const id=trial.buildings.at(-1)!.id;
+  found={trial,id};break outer;
+ }
+ assert.ok(found,'fixture: legal native Rivage purchase on archived seed');
+ const {trial,id}=found;upgrade(trial,id);toggle(trial,id,CLOSE);
+ trial.region=region;trial.nav=nav;trial.player=oldPlayer;
+ const composite={...session,world:trial};
+ return {historical,raw:saveClochesSession(composite),id};
+}
+for(const [version,file] of [[7,'fours-ancien-dans-four.v7.json'],[8,'cloches-retour-neutre.v8.json'],[9,'fours-abri-neutre.v9.json']] as const)
+test('II : carnet annexe v'+version+' strict, capacité additive et vraie II achetée avant archivage',()=>{
+ const {historical,raw,id}=historicalII(file),j=JSON.parse(raw);
+ assert.equal(j.version,version);assert.equal(j.cloches.prior,6);checkTokens(raw,id);
+ assert.deepEqual({...j.cloches,prior:JSON.parse(historical).cloches.prior},JSON.parse(historical).cloches);
+ assert.equal(futureClochesSession(raw),false);const resumed=readClochesSession(raw);assert.ok(resumed);
+ assert.equal(owner(resumed.world,id).windowShutters,'closed');assert.equal(saveClochesSession(resumed),raw);
+ if(version===9)malformed(raw,j=>j.cloches.ferrage.walls.push(id));
+});
