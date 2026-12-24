@@ -18,3 +18,8 @@ Base exacte .128 : `7beb01362ae2311dd6353bb05602e03bf9d6cde0`, arbre `62b904bb77
 - Compiler, lister les tests puis exécuter `tests/construction-hud-pocket.spec.ts` sur le commit tests-seulement, conserver le RED exact.
 - Réexécuter sur le commit correctif, captures 1280/844. Vérifier également `construction-catalogue-familles.spec.ts` (320,844,1280), `construction-catalogue-lecture.spec.ts`, `construction-portrait-compact.spec.ts`, `arpenteur-ui.spec.ts` et les parcours historiques mission sur cumul exact.
 - Aucun changement des tests historiques ; aucun test ou Chromium démarré par cette branche de préparation.
+
+## Préparation du correctif (non exécuté)
+`src/main.ts` étend l'observateur existant aux deux blocs HUD et à Pause. Une marge de 6px est calculée uniquement sur les rectangles qui croisent horizontalement le panneau ; le passage sous un voile conserve les dimensions. Le CSS nouveau, limité au paysage >=761×360, conserve le plafond historique de Pause. Il réserve le HUD mesuré sauf si ce dernier laisse moins de 200px ou moins que le cadre fixe + 96px de défilement, auquel cas les commandes priment. Aucun changement de styles des cartes/commandes ou de logique du jeu. Rotation/resize et variation du HUD déclenchent la même mesure ; aucun polling. Le portrait reste intact.
+
+Le test de recette est le commit précédent ; aucun run, build, typecheck ou preuve de réussite dans cette tranche.
