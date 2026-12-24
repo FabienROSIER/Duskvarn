@@ -483,3 +483,17 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
  #build-panel[data-j2-active=true] #build-options {overflow-anchor:none}
  #build-panel[data-j2-active=true][data-catalogue=ouvert] :is(.build-status-row,.placement,#build-help,#floor-placement,#survey-open,#j2-placement) {display:none}
 }
+
+/* On roomy landscape only, account for the HUD that actually intersects this
+   panel. Keep the Pause pocket, and let the existing options scrollport shrink;
+   the lower bound is measured fixed chrome plus readable scrolling room.
+   Exceptional heights cannot expand past the historic landscape budget. */
+@media (orientation:landscape) and (min-width:761px) and (min-height:360px) {
+ #build-panel {
+  max-height:min(
+   calc(100dvh - var(--edge-top) - var(--edge-bottom) - 50px),
+   max(var(--builder-pocket-min,200px),
+       calc(100dvh - var(--edge-bottom) - var(--builder-pocket-top,0px)))
+  );
+ }
+}

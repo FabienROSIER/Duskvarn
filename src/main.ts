@@ -248,10 +248,40 @@ function reflectCatalogue(){
  if(j2Mode){$('build-selected-name').textContent=j2Mode==='kit'?'Palier + pilotis':j2Mode==='ramp'?'Rampe liée':'Extension +1,50 m';$('build-selected-icon').setAttribute('href','#plan-j2-'+j2Mode);}
  else if(mode){$('build-selected-name').textContent=buildHelp[mode][0];$('build-selected-icon').setAttribute('href','#plan-'+mode);}
 }
+const builderPocketMedia=matchMedia('(orientation:landscape) and (min-width:761px) and (min-height:360px)');
+const builderPocketSources=[
+ document.querySelector<HTMLElement>('#hud .quest-panel')!,
+ document.querySelector<HTMLElement>('#hud .readouts')!,
+ $('pause')
+];
 function measureBuilder(){
- const h=construction.getBoundingClientRect().height;document.body.style.setProperty('--builder-measured-height',Math.ceil(h)+'px');
+ const panel=construction.getBoundingClientRect(),style=document.body.style;
+ const set=(name:string,value:number)=>{
+  const pixels=Math.ceil(value)+'px';
+  if(style.getPropertyValue(name)!==pixels)style.setProperty(name,pixels);
+ };
+ set('--builder-measured-height',panel.height);
+ if(!builderPocketMedia.matches||construction.hidden||!panel.width){
+  style.removeProperty('--builder-pocket-top');
+  style.removeProperty('--builder-pocket-min');
+  return;
+ }
+ // Only HUD blocks crossing this panel's horizontal interval need a pocket.
+ // The geometry remains valid while the veil temporarily hides the HUD.
+ const occupied=builderPocketSources.map(el=>el.getBoundingClientRect())
+  .filter(r=>r.width>0&&r.height>0&&r.right>panel.left&&r.left<panel.right);
+ set('--builder-pocket-top',Math.max(0,...occupied.map(r=>r.bottom+6)));
+ // Retain fixed title/status/placement and a usable scrollport even if an
+ // exceptional HUD fills a short landscape (or text wraps at large zoom).
+ const options=$('build-options').getBoundingClientRect();
+ set('--builder-pocket-min',Math.max(200,panel.height-options.height+96));
 }
-if(typeof ResizeObserver!=='undefined')new ResizeObserver(measureBuilder).observe(construction);
+if(typeof ResizeObserver!=='undefined'){
+ const observer=new ResizeObserver(measureBuilder);
+ for(const el of [construction,...builderPocketSources])observer.observe(el);
+}
+window.addEventListener('resize',measureBuilder);
+builderPocketMedia.addEventListener('change',measureBuilder);
 compactPortrait.addEventListener('change',()=>{reflectCatalogue();measureBuilder();});
 compactJ2Query.addEventListener('change',()=>{if(j2Mode){reflectCatalogue();measureBuilder();renderGhost();}});
 function setOutline(){
