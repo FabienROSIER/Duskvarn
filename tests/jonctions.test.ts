@@ -2,10 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {BoxGeometry,Mesh} from 'three';
+import {Mesh} from 'three';
 import {newWorld,stock,serialize,restore,place,canPlace,joinWall} from '../src/world.ts';
 import {joindre,conflit,contour} from '../src/jonctions.ts';
-import {decoupe} from '../src/renforts.ts';
 import {frame,WALL} from '../src/solides.ts';
 
 function camp(){
@@ -27,9 +26,6 @@ for(const angle of [45,90,135])test('caillebotis ajusté à '+angle+'°',()=>{
   const piece={kind:'caillebotis' as const,...p};
   for(const m of s.buildings)assert.equal(conflit(piece,m),false);
   assert.equal(contour(piece).length,3);
-  const source=new BoxGeometry(1.5,.1,1.5);
-  const coupe=decoupe(source,angle),points=coupe.getAttribute('position');
-  assert.equal(new Set(Array.from({length:points.count},(_,i)=>[points.getX(i),points.getZ(i)].join())).size,3);
   if(angle===90){
     assert.ok(place(s,'caillebotis',p,p.a).ok);
     assert.equal(s.bag.bois,9);

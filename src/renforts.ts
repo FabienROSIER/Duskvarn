@@ -1,7 +1,6 @@
-import {BufferGeometry,Mesh,Object3D} from 'three';
+import {Mesh,Object3D} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {releaseStaticModel} from './detruire-maillage.ts';
-import {triangle} from './jonctions.ts';
 
 type Nom='Hache1'|'Hache2'|'Pic'|'Veste'|'Mur'|'Etabli'|'Jardin'|'Scierie';
 export type Equiper=(parent:Object3D,nom:Nom|null)=>void;
@@ -36,17 +35,4 @@ export function renforts(){
     parent.add(copie);poses.set(parent,copie);
   };
   return {equiper,dispose(){ferme=true;if(pack)releaseStaticModel(pack);}};
-}
-
-// Le même maillage texturé est recoupé pour la prévisualisation et la pose.
-export function decoupe(source:BufferGeometry,angle:number){
-  const g=source.clone(),p=g.getAttribute('position'),{demi,largeur}=triangle(angle);
-  g.computeBoundingBox();
-  const {min,max}=g.boundingBox!;
-  for(let i=0;i<p.count;i++){
-    const t=(p.getZ(i)-min.z)/(max.z-min.z);
-    p.setXYZ(i,p.getX(i)*largeur*t/.75,p.getY(i),demi*(2*t-1));
-  }
-  g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
-  return g;
 }

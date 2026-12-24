@@ -21,6 +21,7 @@ test('angle lié en portrait, retour libre puis pose et reprise',async({page},in
   await page.locator('#build').tap();await page.locator('#build-deck').tap();
   await expect(page.locator('#build-placement-status')).toContainText('Angle 90°',{timeout:30000});
   await glb;
+  await expect(page.locator('#scene')).toHaveAttribute('data-atelier-preview-variant','Caillebotis90');
   await page.locator('#snap').tap();
   await expect(page.locator('#build-placement-status')).toContainText('occupé');
   await page.locator('#snap').tap();
@@ -29,6 +30,7 @@ test('angle lié en portrait, retour libre puis pose et reprise',async({page},in
   await expect(page.locator('#build-panel')).toBeHidden();
   await page.reload();await page.locator('#continue').tap();
   await expect(page.locator('#scene')).toHaveAttribute('data-ateliers-rendus','0|0|0|0|1',{timeout:30000});
+  await expect(page.locator('#scene')).toHaveAttribute('data-caillebotis-triangles-rendus','90:Caillebotis90');
   const save=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
   expect(save.buildings[2].angleSol).toBe(90);
 });

@@ -1,4 +1,4 @@
-import {decoupe,renforts} from './renforts.ts';
+import {renforts} from './renforts.ts';
 import {makeMaritimeOptics} from './amers-optiques-baked.ts';
 import {makeCordeTreuil} from './corde-treuil-baked.ts';
 import {makeWinchRivage} from './treuil-rivage-baked.ts';
@@ -51,6 +51,7 @@ import type {ResourceLookKey} from './ressources-rivage-modele.ts';
 import {createHeroDisplay} from './heros-display.ts';
 import {createStrictHeroSlot,heroRetryUrl} from './hero-strict-slot.ts';
 import {releaseStaticModel} from './detruire-maillage.ts';
+import {makeTrianglePack,mountTriangle,triangleVariant} from './caillebotis-triangles.ts';
 import {mountAtelierPart,atelierVariant,createAtelierAssetSlot,type AtelierKind} from './ateliers-display.ts';
 import type {makeGarden} from './potager-blender.ts';
 import {gardenSoil} from './potager-modele.ts';
@@ -963,7 +964,6 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   ghosts.toit.add(roofGhostFrame,roofGhostCloth);
   for(const g of Object.values(ghosts)) {g.visible=false;g.renderOrder=5;preview.add(g);}
   const variantes=renforts();
-  const coupes=new Map<number,T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>>();
   const structures=new Map<string,{b:State['buildings'][number],root:T.Group,atelier?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh,door?:ReturnType<typeof doorVisual>}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
@@ -986,16 +986,25 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       fend=asset;beast.group.add(asset.scene);canvas.dataset.fendSel='blender';
     }).catch(()=>{if(!dead)canvas.dataset.fendSel='indisponible';}).finally(()=>{fendLoading=false;});
   }
-  canvas.dataset.casier=canvas.dataset.bench=canvas.dataset.ateliers='attente';
+  canvas.dataset.casier=canvas.dataset.bench=canvas.dataset.ateliers=canvas.dataset.caillebotisTriangles='attente';
   const casierAsset=createAtelierAssetSlot(async n=>(await import('./casier-blender.ts')).makeCrate(
     constructionRetryUrl(new URL('./assets/casier.glb',import.meta.url).href,n)),v=>canvas.dataset.casier=v);
   const benchAsset=createAtelierAssetSlot(async n=>(await import('./etabli-blender.ts')).makeWorkbench(
     constructionRetryUrl(new URL('./assets/etabli.glb',import.meta.url).href,n)),v=>canvas.dataset.bench=v);
   const ateliersAsset=createAtelierAssetSlot(async n=>(await import('./ateliers-blender.ts')).makeAteliers(
     constructionRetryUrl(new URL('../art/da-public-2212/ateliers/Ateliers.glb',import.meta.url).href,n)),v=>canvas.dataset.ateliers=v);
+  const trianglesAsset=createAtelierAssetSlot(n=>makeTrianglePack(
+    constructionRetryUrl(new URL('./assets/caillebotis-triangles.glb',import.meta.url).href,n)),v=>canvas.dataset.caillebotisTriangles=v);
   const atelierGhosts:Partial<Record<AtelierKind,T.Mesh>>={};
   const ownedAtelierGeometries=new Set<T.BufferGeometry>();
   function bindAtelier(kind:AtelierKind,up:boolean,root:T.Group,m:T.Mesh|undefined,ghost=false,angleSol?:number){
+    if(kind==='caillebotis'&&angleSol!==undefined){
+      void trianglesAsset.request();
+      const variant=triangleVariant(trianglesAsset.asset()?.model,angleSol);
+      if(variant){shared.add(variant.part.geometry);ownedAtelierGeometries.add(variant.part.geometry);}
+      return {mesh:mountTriangle(root,m,variant,ghost?previewMat:undefined),part:variant?.part,label:variant?variant.part.name:'aucun'};
+    }
+    if(m&&m.name.startsWith('Caillebotis')){root.remove(m);m=undefined;}
     if(kind==='casier')void casierAsset.request();
     else if(kind==='caillebotis')void ateliersAsset.request();
     else{
@@ -1004,19 +1013,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     const model=atelierVariant(kind,up,{bench:benchAsset.asset()?.model,casier:casierAsset.asset()?.model,pack:ateliersAsset.asset()?.model});
     if(model.part){shared.add(model.part.geometry);ownedAtelierGeometries.add(model.part.geometry);}
-    let part=model.part;
-    if(part&&kind==='caillebotis'&&angleSol){
-      let coupe=coupes.get(angleSol);
-      if(!coupe){
-        coupe=new T.Mesh(decoupe(part.geometry,angleSol),part.material);
-        coupes.set(angleSol,coupe);shared.add(coupe.geometry);
-      }
-      part=coupe;
-    }
-    return {mesh:mountAtelierPart(root,m,part,ghost?previewMat:undefined),...model};
+    return {mesh:mountAtelierPart(root,m,model.part,ghost?previewMat:undefined),...model};
   }
-  const statusOfAtelier=(kind:AtelierKind,up:boolean)=>kind==='casier'?casierAsset.status():
-    kind==='caillebotis'||up?ateliersAsset.status():benchAsset.status();
+  const statusOfAtelier=(kind:AtelierKind,up:boolean,angleSol?:number)=>kind==='casier'?casierAsset.status():
+    kind==='caillebotis'&&angleSol!==undefined?trianglesAsset.status():kind==='caillebotis'||up?ateliersAsset.status():benchAsset.status();
   let gardenModel:Awaited<ReturnType<typeof makeGarden>>|undefined;
   let gardenWanted=false,gardenLoading=false,gardenAttempted=false,gardenAttempts=0;
   canvas.dataset.potager='attente';
@@ -1358,7 +1358,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     hero?.retryAxe();
     hero?.retryPic();
     hero?.retryCape();
-    for(const slot of [casierAsset,benchAsset,ateliersAsset])if(slot.status()==='indisponible')void slot.request(true);
+    for(const slot of [casierAsset,benchAsset,ateliersAsset,trianglesAsset])if(slot.status()==='indisponible')void slot.request(true);
     if(gardenWanted)preloadGarden(true);
     if(sawmillWanted)preloadSawmill(true);
     if(canvas.dataset.vestiges==='indisponible'||canvas.dataset.creteVestige==='indisponible')preloadVestiges(true);
@@ -1566,6 +1566,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     let roofsBlender=0,roofsRivage=0,chosenRoof=false,nearRoof='aucun';
     let wallII=0,wallIITemporary=0,doorOpen=0,doorClosed=0;
     const atelierCounts={benchI:0,benchII:0,benchProvisoire:0,casier:0,caillebotis:0};
+    const trianglesRendus: string[]=[];
     for(const b of s.buildings){
       active.add(b.id);
       let o=structures.get(b.id);
@@ -1605,6 +1606,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         if(mounted.part){
           if(b.kind==='etabli')atelierCounts[mounted.label==='II'?'benchII':mounted.label==='I provisoire'?'benchProvisoire':'benchI']++;
           else atelierCounts[b.kind]++;
+          if(b.kind==='caillebotis'&&b.angleSol!==undefined)trianglesRendus.push(`${b.angleSol}:${mounted.label}`);
         }
       }
       if(o.produce){
@@ -1696,6 +1698,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         }
       }
     }
+    const renderedTriangles=trianglesRendus.join('|');
+    if(canvas.dataset.caillebotisTrianglesRendus!==renderedTriangles)canvas.dataset.caillebotisTrianglesRendus=renderedTriangles;
     const renderedAteliers=Object.values(atelierCounts).join('|');
     if(canvas.dataset.ateliersRendus!==renderedAteliers)canvas.dataset.ateliersRendus=renderedAteliers;
     for(const [id,b] of structures)if(!active.has(id)){stage.remove(b.root);structures.delete(id);}
@@ -1764,7 +1768,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(g?.kind!==kind){canvas.dataset[key]='aucun';continue;}
       const up=!!s.atelier?.bench2,mounted=bindAtelier(kind,up,ghosts[kind],atelierGhosts[kind],true,g.p.angleSol);
       atelierGhosts[kind]=mounted.mesh;
-      canvas.dataset[key]=mounted.part?'blender':statusOfAtelier(kind,up);
+      canvas.dataset[key]=mounted.part?'blender':statusOfAtelier(kind,up,g.p.angleSol);
       canvas.dataset.atelierPreviewVariant=mounted.label;
     }
     if(g?.kind!=='casier'&&g?.kind!=='etabli'&&g?.kind!=='caillebotis')canvas.dataset.atelierPreviewVariant='aucun';
@@ -2279,7 +2283,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         refugeModel.dispose();
       }
       for(const g of ownedAtelierGeometries)shared.delete(g);
-      casierAsset.dispose();benchAsset.dispose();ateliersAsset.dispose();
+      casierAsset.dispose();benchAsset.dispose();ateliersAsset.dispose();trianglesAsset.dispose();
       for(const g of shared)g.dispose();
       groundShadows.dispose();shadowMat.dispose();roofVeil.dispose();previewMat.dispose();previewClothMat.dispose();signalMat.dispose();windGrass.material.dispose();windCrown.material.dispose();
       seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uShoalTide.value?.dispose();seaMat.uniforms.uReefFoam.value?.dispose();seaMat.dispose();

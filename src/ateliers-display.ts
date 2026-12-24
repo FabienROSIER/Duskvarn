@@ -14,10 +14,10 @@ export function atelierVariant(kind:AtelierKind,up:boolean,models:Models):{part:
   return {part:models.bench,label:models.bench?(up?'I provisoire':'I'):'aucun'};
 }
 
-export function atelierAssetBarrier(s:State,ready:{bench:boolean;pack:boolean;casier:boolean},excursion:boolean){
+export function atelierAssetBarrier(s:State,ready:{bench:boolean;pack:boolean;casier:boolean;triangles?:boolean},excursion:boolean){
   if(excursion||atSea(s))return false;
   return s.buildings.some(b=>legacyBuildingShore(b)===s.region&&dist(b,s.player)<=6&&
-    (b.kind==='casier'?!ready.casier:b.kind==='etabli'&&!(ready.bench||s.atelier?.bench2&&ready.pack)));
+    (b.kind==='casier'?!ready.casier:b.kind==='caillebotis'&&b.angleSol!==undefined?!ready.triangles:b.kind==='etabli'&&!(ready.bench||s.atelier?.bench2&&ready.pack)));
 }
 
 /** Retry is manual; a late completion has no renderer owner. */
