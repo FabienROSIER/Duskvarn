@@ -132,7 +132,7 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
   }
   markers.Grip_R.add(axe,pic);
   const upgrades=createHeroUpgradePack({axe,pic,cape},async attempt=>{
-    const url=heroRetryUrl(new URL('./assets/heros-ameliorations.glb',import.meta.url).href,attempt);
+    const url=heroRetryUrl(new URL('./assets/heros-lisibilite.glb',import.meta.url).href,attempt);
     const model=(await new GLTFLoader().loadAsync(url)).scene;
     if(!inspectHeroUpgradePack(model)){releaseStaticModel(model);throw Error('Équipement amélioré invalide');}
     return model;
