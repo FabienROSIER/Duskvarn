@@ -1,0 +1,1700 @@
+{
+  "traceMember": "1-trace.trace",
+  "parent": {
+    "x": -18.5,
+    "z": 7.5,
+    "a": 0
+  },
+  "targetZ": -2.75,
+  "events": [
+    {
+      "traceLine": 311,
+      "event": "savedRead",
+      "t": 505.7999999999929,
+      "player": {
+        "x": -17.15,
+        "z": 8.25,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": 0.75,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true
+        }
+      ],
+      "bag": {
+        "bois": 90,
+        "pierre": 97,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 18,
+        "planche": 18
+      }
+    },
+    {
+      "traceLine": 506,
+      "event": "savedRead",
+      "t": 511.6499999999876,
+      "player": {
+        "x": -17.15,
+        "z": 8.25,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": 0.75,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 531,
+      "event": "savedRead",
+      "t": 512.3166666666536,
+      "player": {
+        "x": -17.15,
+        "z": 8.25,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": 0.75,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 534,
+      "event": "keyboardDown",
+      "wallTimeMs": 30960.172,
+      "key": "w"
+    },
+    {
+      "traceLine": 547,
+      "event": "savedRead",
+      "t": 512.7666666666532,
+      "player": {
+        "x": -17.15,
+        "z": 7.231666666666669,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -0.26833333333333087,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 553,
+      "event": "savedRead",
+      "t": 512.9999999999864,
+      "player": {
+        "x": -17.15,
+        "z": 6.135000000000005,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -1.3649999999999949,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 561,
+      "event": "savedRead",
+      "t": 513.2999999999861,
+      "player": {
+        "x": -17.15,
+        "z": 4.7250000000000085,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.7749999999999915,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 564,
+      "event": "keyboardUp",
+      "wallTimeMs": 32561.545,
+      "key": "w"
+    },
+    {
+      "traceLine": 576,
+      "event": "savedRead",
+      "t": 513.7499999999857,
+      "player": {
+        "x": -17.15,
+        "z": 3.7066666666666777,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -3.7933333333333223,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 579,
+      "event": "keyboardDown",
+      "wallTimeMs": 33196.736,
+      "key": "s"
+    },
+    {
+      "traceLine": 591,
+      "event": "savedRead",
+      "t": 514.1999999999853,
+      "player": {
+        "x": -17.15,
+        "z": 4.803333333333342,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.6966666666666583,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 594,
+      "event": "keyboardUp",
+      "wallTimeMs": 33858.769,
+      "key": "s"
+    },
+    {
+      "traceLine": 606,
+      "event": "savedRead",
+      "t": 514.6499999999849,
+      "player": {
+        "x": -17.15,
+        "z": 5.8216666666666725,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -1.6783333333333275,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 609,
+      "event": "keyboardDown",
+      "wallTimeMs": 34587.638,
+      "key": "w"
+    },
+    {
+      "traceLine": 621,
+      "event": "savedRead",
+      "t": 515.0999999999844,
+      "player": {
+        "x": -17.15,
+        "z": 4.7250000000000085,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.7749999999999915,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 624,
+      "event": "keyboardUp",
+      "wallTimeMs": 35278.664,
+      "key": "w"
+    },
+    {
+      "traceLine": 636,
+      "event": "savedRead",
+      "t": 515.549999999984,
+      "player": {
+        "x": -17.15,
+        "z": 3.7066666666666777,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -3.7933333333333223,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 639,
+      "event": "keyboardDown",
+      "wallTimeMs": 35854.906,
+      "key": "s"
+    },
+    {
+      "traceLine": 651,
+      "event": "savedRead",
+      "t": 515.9999999999836,
+      "player": {
+        "x": -17.15,
+        "z": 4.803333333333342,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.6966666666666583,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 654,
+      "event": "keyboardUp",
+      "wallTimeMs": 36642.824,
+      "key": "s"
+    },
+    {
+      "traceLine": 666,
+      "event": "savedRead",
+      "t": 516.4499999999832,
+      "player": {
+        "x": -17.15,
+        "z": 5.8216666666666725,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -1.6783333333333275,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 669,
+      "event": "keyboardDown",
+      "wallTimeMs": 37404.173,
+      "key": "w"
+    },
+    {
+      "traceLine": 681,
+      "event": "savedRead",
+      "t": 516.8999999999828,
+      "player": {
+        "x": -17.15,
+        "z": 4.7250000000000085,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.7749999999999915,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 684,
+      "event": "keyboardUp",
+      "wallTimeMs": 38117.888,
+      "key": "w"
+    },
+    {
+      "traceLine": 696,
+      "event": "savedRead",
+      "t": 517.3499999999824,
+      "player": {
+        "x": -17.15,
+        "z": 3.7066666666666777,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -3.7933333333333223,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 699,
+      "event": "keyboardDown",
+      "wallTimeMs": 38913.912,
+      "key": "s"
+    },
+    {
+      "traceLine": 711,
+      "event": "savedRead",
+      "t": 517.799999999982,
+      "player": {
+        "x": -17.15,
+        "z": 4.803333333333342,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.6966666666666583,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 714,
+      "event": "keyboardUp",
+      "wallTimeMs": 39619.555,
+      "key": "s"
+    },
+    {
+      "traceLine": 726,
+      "event": "savedRead",
+      "t": 518.2499999999816,
+      "player": {
+        "x": -17.15,
+        "z": 5.8216666666666725,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -1.6783333333333275,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 729,
+      "event": "keyboardDown",
+      "wallTimeMs": 40316.947,
+      "key": "w"
+    },
+    {
+      "traceLine": 741,
+      "event": "savedRead",
+      "t": 518.6999999999812,
+      "player": {
+        "x": -17.15,
+        "z": 4.7250000000000085,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.7749999999999915,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 744,
+      "event": "keyboardUp",
+      "wallTimeMs": 41025.814,
+      "key": "w"
+    },
+    {
+      "traceLine": 756,
+      "event": "savedRead",
+      "t": 519.1499999999808,
+      "player": {
+        "x": -17.15,
+        "z": 3.7066666666666777,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -3.7933333333333223,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 759,
+      "event": "keyboardDown",
+      "wallTimeMs": 41724.602,
+      "key": "s"
+    },
+    {
+      "traceLine": 771,
+      "event": "savedRead",
+      "t": 519.5999999999804,
+      "player": {
+        "x": -17.15,
+        "z": 4.803333333333342,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.6966666666666583,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 774,
+      "event": "keyboardUp",
+      "wallTimeMs": 42434.164,
+      "key": "s"
+    },
+    {
+      "traceLine": 787,
+      "event": "savedRead",
+      "t": 520.04999999998,
+      "player": {
+        "x": -17.15,
+        "z": 5.8216666666666725,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -1.6783333333333275,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 789,
+      "event": "keyboardDown",
+      "wallTimeMs": 43296.779,
+      "key": "w"
+    },
+    {
+      "traceLine": 801,
+      "event": "savedRead",
+      "t": 520.4999999999795,
+      "player": {
+        "x": -17.15,
+        "z": 4.7250000000000085,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.7749999999999915,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 804,
+      "event": "keyboardUp",
+      "wallTimeMs": 44073.47,
+      "key": "w"
+    },
+    {
+      "traceLine": 816,
+      "event": "savedRead",
+      "t": 520.9499999999791,
+      "player": {
+        "x": -17.15,
+        "z": 3.7066666666666777,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -3.7933333333333223,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 819,
+      "event": "keyboardDown",
+      "wallTimeMs": 44788.893,
+      "key": "s"
+    },
+    {
+      "traceLine": 831,
+      "event": "savedRead",
+      "t": 521.3999999999787,
+      "player": {
+        "x": -17.15,
+        "z": 4.803333333333342,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.6966666666666583,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 834,
+      "event": "keyboardUp",
+      "wallTimeMs": 45659.628,
+      "key": "s"
+    },
+    {
+      "traceLine": 847,
+      "event": "savedRead",
+      "t": 521.8499999999783,
+      "player": {
+        "x": -17.15,
+        "z": 5.8216666666666725,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -1.6783333333333275,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 849,
+      "event": "keyboardDown",
+      "wallTimeMs": 46516.714,
+      "key": "w"
+    },
+    {
+      "traceLine": 861,
+      "event": "savedRead",
+      "t": 522.2999999999779,
+      "player": {
+        "x": -17.15,
+        "z": 4.7250000000000085,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.7749999999999915,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 864,
+      "event": "keyboardUp",
+      "wallTimeMs": 47268.745,
+      "key": "w"
+    },
+    {
+      "traceLine": 876,
+      "event": "savedRead",
+      "t": 522.7499999999775,
+      "player": {
+        "x": -17.15,
+        "z": 3.7066666666666777,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -3.7933333333333223,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 879,
+      "event": "keyboardDown",
+      "wallTimeMs": 48022.488,
+      "key": "s"
+    },
+    {
+      "traceLine": 891,
+      "event": "savedRead",
+      "t": 523.1999999999771,
+      "player": {
+        "x": -17.15,
+        "z": 4.803333333333342,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.6966666666666583,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 894,
+      "event": "keyboardUp",
+      "wallTimeMs": 48739.597,
+      "key": "s"
+    },
+    {
+      "traceLine": 906,
+      "event": "savedRead",
+      "t": 523.6499999999767,
+      "player": {
+        "x": -17.15,
+        "z": 5.8216666666666725,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -1.6783333333333275,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 909,
+      "event": "keyboardDown",
+      "wallTimeMs": 49496.671,
+      "key": "w"
+    },
+    {
+      "traceLine": 921,
+      "event": "savedRead",
+      "t": 524.0999999999763,
+      "player": {
+        "x": -17.15,
+        "z": 4.7250000000000085,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.7749999999999915,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 924,
+      "event": "keyboardUp",
+      "wallTimeMs": 50202.873,
+      "key": "w"
+    },
+    {
+      "traceLine": 936,
+      "event": "savedRead",
+      "t": 524.5499999999759,
+      "player": {
+        "x": -17.15,
+        "z": 3.7066666666666777,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -3.7933333333333223,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 939,
+      "event": "keyboardDown",
+      "wallTimeMs": 50893.759,
+      "key": "s"
+    },
+    {
+      "traceLine": 951,
+      "event": "savedRead",
+      "t": 524.9999999999754,
+      "player": {
+        "x": -17.15,
+        "z": 4.803333333333342,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.6966666666666583,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 954,
+      "event": "keyboardUp",
+      "wallTimeMs": 51646.661,
+      "key": "s"
+    },
+    {
+      "traceLine": 967,
+      "event": "savedRead",
+      "t": 525.449999999975,
+      "player": {
+        "x": -17.15,
+        "z": 5.8216666666666725,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -1.6783333333333275,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 969,
+      "event": "keyboardDown",
+      "wallTimeMs": 52387.811,
+      "key": "w"
+    },
+    {
+      "traceLine": 981,
+      "event": "savedRead",
+      "t": 525.8999999999746,
+      "player": {
+        "x": -17.15,
+        "z": 4.7250000000000085,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.7749999999999915,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 984,
+      "event": "keyboardUp",
+      "wallTimeMs": 53118.099,
+      "key": "w"
+    },
+    {
+      "traceLine": 996,
+      "event": "savedRead",
+      "t": 526.3499999999742,
+      "player": {
+        "x": -17.15,
+        "z": 3.7066666666666777,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -3.7933333333333223,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 999,
+      "event": "keyboardDown",
+      "wallTimeMs": 53828.421,
+      "key": "s"
+    },
+    {
+      "traceLine": 1011,
+      "event": "savedRead",
+      "t": 526.7999999999738,
+      "player": {
+        "x": -17.15,
+        "z": 4.803333333333342,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.6966666666666583,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 1014,
+      "event": "keyboardUp",
+      "wallTimeMs": 54563.904,
+      "key": "s"
+    },
+    {
+      "traceLine": 1026,
+      "event": "savedRead",
+      "t": 527.2499999999734,
+      "player": {
+        "x": -17.15,
+        "z": 5.8216666666666725,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -1.6783333333333275,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 1029,
+      "event": "keyboardDown",
+      "wallTimeMs": 55349.638,
+      "key": "w"
+    },
+    {
+      "traceLine": 1041,
+      "event": "savedRead",
+      "t": 527.699999999973,
+      "player": {
+        "x": -17.15,
+        "z": 4.7250000000000085,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.7749999999999915,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 1044,
+      "event": "keyboardUp",
+      "wallTimeMs": 56215.303,
+      "key": "w"
+    },
+    {
+      "traceLine": 1056,
+      "event": "savedRead",
+      "t": 528.1499999999726,
+      "player": {
+        "x": -17.15,
+        "z": 3.7066666666666777,
+        "a": 3.141592653589793,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -3.7933333333333223,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 1059,
+      "event": "keyboardDown",
+      "wallTimeMs": 57031.269,
+      "key": "s"
+    },
+    {
+      "traceLine": 1071,
+      "event": "savedRead",
+      "t": 528.5999999999722,
+      "player": {
+        "x": -17.15,
+        "z": 4.803333333333342,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -2.6966666666666583,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    },
+    {
+      "traceLine": 1074,
+      "event": "keyboardUp",
+      "wallTimeMs": 58029.644,
+      "key": "s"
+    },
+    {
+      "traceLine": 1086,
+      "event": "savedRead",
+      "t": 529.0499999999718,
+      "player": {
+        "x": -17.15,
+        "z": 5.8216666666666725,
+        "a": 0,
+        "hp": 100
+      },
+      "localX": 1.3500000000000014,
+      "localZ": -1.6783333333333275,
+      "on": null,
+      "kit": [
+        {
+          "id": "pose-1",
+          "x": -18.5,
+          "z": 7.5,
+          "a": 0,
+          "ramp": true,
+          "extension": {
+            "id": "pose-2"
+          }
+        }
+      ],
+      "bag": {
+        "bois": 83,
+        "pierre": 94,
+        "fibre": 20,
+        "baies": 0
+      },
+      "atelier": {
+        "corde": 17,
+        "planche": 16
+      }
+    }
+  ]
+}

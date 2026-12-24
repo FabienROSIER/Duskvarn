@@ -1,0 +1,46 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:80) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/construction-j3-ui.spec.ts:51:93 › J3 actual UI extension paid, true seam ascent/reload and removal 1280×720 (56.8s)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) tests/construction-j3-ui.spec.ts:51:93 › J3 actual UI extension paid, true seam ascent/reload and removal 1280×720 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 0.22
+    Received:   1.0716666666666725
+
+      45 |    await drive(x,z,async()=>{if(Math.abs(d)>.4)await expect.poll(async()=>sign*(target-(await rel())[k]),{timeout:14000,intervals:[80,100,150]}).toBeLessThan(.22);else await p.waitForTimeout(110);});
+      46 |   }
+    > 47 |   expect(Math.abs((await rel())[k]-target)).toBeLessThan(.22);
+         |                                             ^
+      48 |  };
+      49 |  return {drive,axis,rel};
+      50 | }
+        at Object.axis (<clone>/tests/construction-j3-ui.spec.ts:47:45)
+        at <clone>/tests/construction-j3-ui.spec.ts:73:50
+
+    Error Context: test-results/construction-j3-ui-J3-actu-4d70e-reload-and-removal-1280×720/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/construction-j3-ui-J3-actu-4d70e-reload-and-removal-1280×720/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/construction-j3-ui-J3-actu-4d70e-reload-and-removal-1280×720/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/construction-j3-ui.spec.ts:51:93 › J3 actual UI extension paid, true seam ascent/reload and removal 1280×720 
+  4 did not run
+  1 error was not a part of any test, see above for details
