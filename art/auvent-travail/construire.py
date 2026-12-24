@@ -50,9 +50,13 @@ def beam(name,p,q,w,h,tile=0,group=FRAME,cls='upper'):
  # 8 chamfered section points, carefully shaped ends, real closed timber
  section=[(-.8*w,-h),(.8*w,-h),(w,-.8*h),(w,.8*h),(.8*w,h),(-.8*w,h),(-w,.8*h),(-w,-.8*h)]
  V=[]
- for t,s in [(0,.97),(.035,1),(.965,1),(1,.96)]:
+ simple=group is CLOTH or name.startswith('Ligature')
+ if simple:section=[(-w,-h),(w,-h),(w,h),(-w,h)]
+ rings=[(0,1),(1,1)] if simple else [(0,.97),(.035,1),(.965,1),(1,.96)]
+ n=len(section)
+ for t,s in rings:
   center=a.lerp(b,t);V.extend([tuple(center+u*x*s+v*y*s) for x,y in section])
- F=[tuple(range(7,-1,-1))]+[(j*8+i,j*8+(i+1)%8,(j+1)*8+(i+1)%8,(j+1)*8+i) for j in range(3) for i in range(8)]+[tuple(range(24,32))]
+ F=[tuple(range(n-1,-1,-1))]+[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(len(rings)-1) for i in range(n)]+[tuple(range((len(rings)-1)*n,len(rings)*n))]
  o=mesh(name,V,F,[tile]*len(F),group);o['type_enveloppe']=cls;return o
 # Feet and four uprights. Every geometry below 2.60 strictly inside its post's .32 square.
 for x in (-1.85,1.85):
@@ -68,11 +72,11 @@ for z in (-1.6,1.6):
  beam('Sabliere longitudinale',(-1.97,2.645,z),(1.97,2.645,z),.13,.09,1)
  # long diagonal visual gussets high from edge beam to upper purlin plane
  for sign in (-1,1):
-  beam('Jambe haute de charpente',(sign*1.85,2.635,z),(sign*1.48,2.78,z*.66),.071,.065,0)
+  beam('Jambe haute de charpente',(sign*1.85,2.635,z),(sign*1.48,2.746,z*.66),.071,.065,0)
 # Gable rafters along Z, pitched below cloth with clear underside.
 for x in (-1.86,-.62,.62,1.86):
  for sign in (-1,1):
-  beam('Chevron taille',(x,2.912,0),(x,2.673,sign*1.84),.078,.055,0)
+  beam('Chevron taille',(x,2.912,0),(x,2.632,sign*1.84),.078,.055,0)
 # Continuous ridge and purlins, all above plane 2.60.
 for z,y in [(0,2.93),(-.87,2.782),(.87,2.782)]:
  beam('Panne de toile',(-2.01,y,z),(2.01,y,z),.073,.049,1)
@@ -101,7 +105,7 @@ for side in (-1,1):
 for x in (-1.575,-.525,.525,1.575):
  for side in (-1,1):
   for za,zb in zip(Z,Z[1:]):
-   a,b=side*za,side*zb
+   a,b=side*max(.04,za),side*min(1.88,zb)
    beam('Couture double chanvre',(x,underside(x,a)+.024,a),(x,underside(x,b)+.024,b),.022,.012,7,CLOTH,'cloth')
 # Edge hem sewn as thin strip just inside footprint, no geometry beyond ±1.9.
 for side in (-1,1):
