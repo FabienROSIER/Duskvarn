@@ -1,0 +1,415 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:131) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:179) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+J3 pulse clavier z { target: -2.75, now: 0.75, input: 100, after: 0.4366666666666674 }
+J3 pulse clavier z {
+  target: -2.75,
+  now: 0.4366666666666674,
+  input: 100,
+  after: 0.12333333333333485
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: 0.12333333333333485,
+  input: 100,
+  after: -0.18999999999999773
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -0.18999999999999773,
+  input: 100,
+  after: -0.5033333333333303
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -0.5033333333333303,
+  input: 100,
+  after: -0.8166666666666629
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -0.8166666666666629,
+  input: 100,
+  after: -1.1299999999999955
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -1.1299999999999955,
+  input: 100,
+  after: -1.443333333333328
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -1.443333333333328,
+  input: 100,
+  after: -1.7566666666666606
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -1.7566666666666606,
+  input: 100,
+  after: -2.069999999999993
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -2.069999999999993,
+  input: 100,
+  after: -2.3833333333333258
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -2.3833333333333258,
+  input: 82,
+  after: -2.6966666666666583
+}
+J3 pulse clavier x {
+  target: 0,
+  now: 1.3500000000000014,
+  input: 100,
+  after: 1.0366666666666688
+}
+J3 pulse clavier x {
+  target: 0,
+  now: 1.0366666666666688,
+  input: 100,
+  after: 0.7233333333333363
+}
+J3 pulse clavier x {
+  target: 0,
+  now: 0.7233333333333363,
+  input: 100,
+  after: 0.4100000000000037
+}
+J3 pulse clavier x {
+  target: 0,
+  now: 0.4100000000000037,
+  input: 91,
+  after: 0.09666666666667112
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -4.184999999999988,
+  input: 100,
+  after: -3.7933333333333223
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -3.7933333333333223,
+  input: 100,
+  after: -3.4016666666666566
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -3.4016666666666566,
+  input: 100,
+  after: -3.009999999999991
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -3.009999999999991,
+  input: 47,
+  after: -2.618333333333325
+}
+J3 pulse clavier x {
+  target: 1.35,
+  now: 0.09666666666667112,
+  input: 79,
+  after: 0.48833333333333684
+}
+J3 pulse clavier x {
+  target: 1.35,
+  now: 0.48833333333333684,
+  input: 90,
+  after: 0.8800000000000026
+}
+J3 pulse clavier x {
+  target: 1.35,
+  now: 0.8800000000000026,
+  input: 67,
+  after: 1.2716666666666683
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -2.618333333333325,
+  input: 92,
+  after: -2.2266666666666595
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -2.2266666666666595,
+  input: 100,
+  after: -1.8349999999999937
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -1.8349999999999937,
+  input: 100,
+  after: -1.443333333333328
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -1.443333333333328,
+  input: 100,
+  after: -1.0516666666666623
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -1.0516666666666623,
+  input: 100,
+  after: -0.6599999999999966
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -0.6599999999999966,
+  input: 100,
+  after: -0.26833333333333087
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -0.26833333333333087,
+  input: 100,
+  after: 0.12333333333333485
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.12333333333333485,
+  input: 100,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 42,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.5150000000000006,
+  input: 16,
+  after: 0.9066666666666663
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: 0.9066666666666663,
+  input: 16,
+  after: 0.5150000000000006
+}
+  ✘  1 tests/construction-j3-ui.spec.ts:79:93 › J3 actual UI extension paid, true seam ascent/reload and removal 1280×720 (2.2m)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) tests/construction-j3-ui.spec.ts:79:93 › J3 actual UI extension paid, true seam ascent/reload and removal 1280×720 
+
+    Error: distance après libération des vrais inputs
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 0.22
+    Received:   0.23499999999999943
+
+      73 |    }
+      74 |   }
+    > 75 |   expect(Math.abs((await rel())[k]-target),'distance après libération des vrais inputs').toBeLessThan(.22);
+         |                                                                                          ^
+      76 |  };
+      77 |  return {drive,axis,rel};
+      78 | }
+        at Object.axis (<clone>/tests/construction-j3-ui.spec.ts:75:90)
+        at <clone>/tests/construction-j3-ui.spec.ts:112:54
+
+    Error Context: test-results/construction-j3-ui-J3-actu-4d70e-reload-and-removal-1280×720/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/construction-j3-ui-J3-actu-4d70e-reload-and-removal-1280×720/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/construction-j3-ui-J3-actu-4d70e-reload-and-removal-1280×720/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/construction-j3-ui.spec.ts:79:93 › J3 actual UI extension paid, true seam ascent/reload and removal 1280×720 
+  1 did not run
+  1 error was not a part of any test, see above for details
