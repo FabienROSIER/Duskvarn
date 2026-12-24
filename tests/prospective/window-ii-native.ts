@@ -102,9 +102,9 @@ test('II : remboursement exact ouvert ou fermé, sac/stock saturés, token du de
   const bytes=g.serialize(s);assert.equal(g.manage(s,id,'remove').ok,false);assert.equal(g.serialize(s),bytes);
  }
 });
-function windSite(phase:number,parallel=false){
+function windSite(phase:number,parallel=false,angle=parallel?Math.PI/2:0){
  const base=arriverAuGoulet();materials(base);base.t=Math.floor(base.t/900)*900+phase;
- const centre=base.shoal.lee,origin=g.worldPatelleSite(base).origin,a=parallel?Math.PI/2:0;
+ const centre=base.shoal.lee,origin=g.worldPatelleSite(base).origin,a=angle;
  for(let dx=-5;dx<=5;dx++)for(let dz=-5;dz<=5;dz++){
   const none=structuredClone(base),p={x:centre.x+dx,z:centre.z+dz};stand(none,{x:p.x,z:p.z+1.9});
   if(g.dist(none.player,origin)<=8||!nearbyBench(none,p))continue;
@@ -288,4 +288,40 @@ test('II : le Goulet reste accessible, vrai Rembarquer avant/après fermeture sa
   const depart=g.act(item);assert.ok(depart!=='voile'&&depart.ok);assert.ok(g.atSea(item));
   if(item!==I){const bytes=g.serialize(item);assert.equal(actII(item,id,OPEN).ok,false);assert.equal(actII(item,id,CLOSE).ok,false);assert.equal(g.serialize(item),bytes);}
  }
+});
+
+test('II : seuil incidence natif 0,58, vrais murs payés des deux côtés de la limite angulaire',()=>{
+ const threshold=Math.acos(.58),sites=[-1,1].flatMap(sign=>[
+  {blocked:false,site:windSite(650,false,sign*(threshold-.02))},
+  {blocked:true,site:windSite(650,true,sign*(threshold+.02))}
+ ]);
+ // Resolve ALL four positive/negative native control fixtures before future upgrade.
+ for(const {blocked,site:{none,mur,I,id}} of sites){
+  assert.equal(g.shoalWindShelter(none),null);
+  assert.equal(g.shoalWindShelter(mur),blocked?null:'mur');
+  assert.equal(g.shoalWindShelter(I),null);
+  upgrade(I,id);toggle(I,id,CLOSE);
+  assert.equal(g.shoalWindShelter(I),g.shoalWindShelter(mur));
+ }
+});
+test('II : relief existant et vrai feu/toit prioritaires, fermé ne fabrique pas un abri',()=>{
+ const {none,mur,I,id}=windSite(650);
+ // Derive a real fire+roof fixture near player on generated terrain before any II action.
+ let sheltered:g.State|undefined;
+ outer:for(const dx of [-1.6,-1,.8,1.6])for(const dz of [.8,1.3,1.8]){
+  const trial=structuredClone(I),p={x:trial.player.x+dx,z:trial.player.z+dz};
+  if(!g.canPlace(trial,'feu',p,0).ok||!g.place(trial,'feu',p,0).ok)continue;
+  if(!g.canPlace(trial,'toit',p,0).ok||!g.place(trial,'toit',p,0).ok)continue;
+  if(g.warmth(trial).fire&&g.warmth(trial).covered){sheltered=trial;break outer;}
+ }
+ assert.ok(sheltered,'fixture: real paid fire and roof on generated Goulet');
+ const relief=structuredClone(none);stand(relief,relief.shoal.lee);
+ assert.equal(g.shoalWindShelter(relief),'relief');assert.equal(g.shoalWindShelter(mur),'mur');
+ assert.deepEqual(g.warmth(sheltered),{covered:true,fire:true});
+ assert.equal(g.shoalWindShelter(sheltered),null);
+ upgrade(sheltered,id);toggle(sheltered,id,CLOSE);
+ assert.deepEqual(g.warmth(sheltered),{covered:true,fire:true});assert.equal(g.shoalWindShelter(sheltered),null);
+ // Route to actual relief with same owned II; geometry not changed.
+ stand(sheltered,sheltered.shoal.lee);
+ assert.equal(g.shoalWindShelter(sheltered),g.warmth(sheltered).covered||g.warmth(sheltered).fire?null:'relief');
 });
