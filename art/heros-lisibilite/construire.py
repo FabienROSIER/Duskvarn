@@ -72,6 +72,8 @@ for name,c in src.items():
  o['Planche prospective']='06d1303cf612c9b8f3d833ed611e8f160b8eab68'
  o['Modele complet']='Substitution au modele de base, ne pas rendre les deux'
  c.hide_render=True;c.hide_viewport=True
+for m in list(bpy.data.meshes):
+ if not m.users:bpy.data.meshes.remove(m)
 for m in list(bpy.data.materials):
  if not m.users:bpy.data.materials.remove(m)
 for im in list(bpy.data.images):
