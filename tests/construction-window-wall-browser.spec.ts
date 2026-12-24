@@ -53,9 +53,11 @@ for(const [width,height,touch] of [[320,480,true],[844,390,true],[1280,720,false
   expect(JSON.parse((await canvas.getAttribute('data-fenetre-poses'))!)).toEqual([expect.objectContaining({id:owned!.id,...p,a:0})]);
   await page.screenshot({path:info.outputPath('fenetre-posée.png')});
   await activate(page.locator('#craft'));await activate(page.getByRole('button',{name:'Camp',exact:true}));
-  const campCard=page.locator('.camp-card').filter({hasText:'Mur à fenêtre I'});
-  await expect(campCard.locator('use')).toHaveAttribute('href','#plan-fenetre');
-  await activate(campCard.getByRole('button',{name:/Démonter/}));await activate(campCard.getByRole('button',{name:/Confirmer/}));
+  const campCard=page.locator('.camp-card').filter({hasText:'Mur à fenêtre I n° '+owned!.id.slice(5)});
+  await expect(campCard).toHaveCount(1);await expect(campCard.locator('use')).toHaveAttribute('href','#plan-fenetre');
+  await activate(campCard.locator('summary').filter({hasText:'Démontage'}));
+  const remove=campCard.getByRole('button',{name:/Démonter/});await expect(remove).toContainText(costText(costs.fenetre));await activate(remove);
+  const confirm=campCard.getByRole('button',{name:/Confirmer/});await expect(confirm).toContainText(costText(costs.fenetre));await activate(confirm);
   await expect(canvas).toHaveAttribute('data-fenetre-rendus','0');const refunded=await read(page);expect(refunded.bag).toEqual(s.bag);expect(refunded.buildings).toEqual(s.buildings);
  });
 });
