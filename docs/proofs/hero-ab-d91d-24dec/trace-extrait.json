@@ -1,0 +1,118 @@
+{
+  "commit": "d91d2307d41bec1fedc5dc9f5fde2fc04982987c",
+  "calls": [
+    {
+      "callId": "nrke@55",
+      "startTime": 4058.748,
+      "method": "clockPauseAt",
+      "params": {
+        "timeNumber": 1798090201000
+      }
+    },
+    {
+      "callId": "nrke@61",
+      "startTime": 4516.877,
+      "method": "tap",
+      "params": {
+        "selector": "#continue",
+        "strict": true
+      }
+    },
+    {
+      "callId": "nrke@63",
+      "startTime": 4897.715,
+      "method": "clockRunFor",
+      "params": {
+        "ticksNumber": 200
+      }
+    },
+    {
+      "callId": "nrke@65",
+      "startTime": 6852.346,
+      "method": "expect",
+      "params": {
+        "expression": "to.have.attribute.value",
+        "isNot": false,
+        "selector": "#scene",
+        "expressionArg": "data-hero-upgrades",
+        "expectedText": [
+          {
+            "string": "blender"
+          }
+        ],
+        "expectedValue": {
+          "value": {
+            "v": "undefined"
+          },
+          "handles": []
+        },
+        "timeout": 14000
+      }
+    },
+    {
+      "callId": "nrke@67",
+      "startTime": 6934.392,
+      "method": "expect",
+      "params": {
+        "expression": "to.have.attribute.value",
+        "isNot": false,
+        "selector": "#scene",
+        "expressionArg": "data-ateliers",
+        "expectedText": [
+          {
+            "string": "blender"
+          }
+        ],
+        "expectedValue": {
+          "value": {
+            "v": "undefined"
+          },
+          "handles": []
+        },
+        "timeout": 14000
+      }
+    },
+    {
+      "callId": "nrke@69",
+      "startTime": 6943.47,
+      "method": "clockRunFor",
+      "params": {
+        "ticksNumber": 100
+      }
+    },
+    {
+      "callId": "nrke@71",
+      "startTime": 7628.385,
+      "method": "tap",
+      "params": {
+        "selector": "#craft",
+        "strict": true
+      }
+    }
+  ],
+  "sceneBeforeCraft": {
+    "data-ateliers": "blender",
+    "data-bench": "blender",
+    "data-ateliers-rendus": "0|1|0|0|0",
+    "data-hero-upgrades": "blender",
+    "data-refuge-roche": "blender",
+    "data-refuge-transport": "blender",
+    "data-axe-model": "blender",
+    "data-axe-version": "base",
+    "data-ponton": "chargement",
+    "data-canot": "chargement"
+  },
+  "firstDisabled": {
+    "type": "log",
+    "callId": "nrke@71",
+    "time": 7797.8,
+    "message": "  element is not enabled"
+  },
+  "lastDisabled": {
+    "type": "log",
+    "callId": "nrke@71",
+    "time": 99029.818,
+    "message": "  element is not enabled"
+  },
+  "result": "interrupted exit 130; no PNG or measurements; baseline not run"
+}
