@@ -22,3 +22,13 @@ Empreintes SHA256 des journaux bruts conservés dans le workspace cloud (provena
 - ci: `849ac1c6b02c204c151a5ab5dc3c7885da363b71be22fc0d3317ae993b9d7529`
 - build: `aa4ac8f1163a3ae85d0c07ac0ed906577639112acda4fa182a02330ab436c4bf`
 - list: `436b4458a61148138499b550428e1e49bbd997df61d09df93f441c35e2ce40cf`
+
+## Régression navigateur ciblée ultérieure (source exacte 4df2ddd5)
+
+Le runtime et les tests restent octet-identiques à `4df2ddd57f7aee4a2d8e2e1bbc4113c6dce5db4f`. Chromium cloud, 1 worker, zéro retry, stop au premier échec, build vérifié précédemment. Aucun scénario modifié; les fixtures et horloges historiques des tests sont conservées. **3/3 en 34,6 s**, sans flaky, skip ou échec :
+
+- `goulet-libre.spec.ts:57` (12,6 s) : reprise au ponton, déplacement réel au pouce jusqu'au plateau, retour et embarquement volontaire, carte libre, réserve et sac inchangés, pas de pageerror. [Ponton](preuves/goulet-authored-only-130-browser-24dec/01-ponton.png), [plateau](preuves/goulet-authored-only-130-browser-24dec/03-plateau-sans-ordre.png).
+- `goulet-ouvrages-captures.spec.ts:78` (4,6 s) : mouillage historique, vrai rembarquement, vues terre et mer. [Terre](preuves/goulet-authored-only-130-browser-24dec/goulet-quai-large.png), [mer](preuves/goulet-authored-only-130-browser-24dec/goulet-lanternes-mer.png).
+- `ressources-rivage-browser.spec.ts:72` (15,2 s) : rendu ressources Blender, réserve partielle après reprise, épuisement et absence du modèle épuisé, crédit exact puis lot câble de un en trajet et réserve de trois. [Réserve pleine portrait](preuves/goulet-authored-only-130-browser-24dec/reserve-pleine-portrait.png), [câble paysage](preuves/goulet-authored-only-130-browser-24dec/cable-reserve-partielle-paysage.png).
+
+Inspection des captures originales : relief, basalte décoratif et petites touffes présents dans les vues normales (notamment basalte côté rive sur la vue paysage et touffe au-dessous du message plateau). Aucune absence anormale observée; les tests natifs d'identité GLB et le fournisseur synchrone exact établissent l'absence de substitut de ces deux lots, pas une identification WebGL pixel-par-pixel. Le trajet historique et les stocks valident le comportement sans obstruction nouvelle sur le parcours testé, pas une preuve exhaustive de collision de chaque décor. Aucun nouveau résultat visuel revendiqué. [Rapport compact et SHA256](preuves/goulet-authored-only-130-browser-24dec/verification.json). Ce sont trois régressions ciblées, non les 612 scénarios complets.

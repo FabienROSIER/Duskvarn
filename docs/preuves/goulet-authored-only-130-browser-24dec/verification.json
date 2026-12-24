@@ -1,0 +1,65 @@
+{
+  "source": "4df2ddd57f7aee4a2d8e2e1bbc4113c6dce5db4f",
+  "workers": 1,
+  "retries": 0,
+  "stats": {
+    "startTime": "2026-12-24T12:29:26.741Z",
+    "duration": 34647.662,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "file": "goulet-libre.spec.ts",
+      "title": "ponton et plateau : ni carrière imposée ni flèche vers le canot, carte vraie et départ volontaire",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 12632,
+          "retry": 0,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "file": "goulet-ouvrages-captures.spec.ts",
+      "title": "lanternes du vrai mouillage historique, depuis terre puis canot",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 4644,
+          "retry": 0,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "file": "ressources-rivage-browser.spec.ts",
+      "title": "la réserve reste visible tant que partielle et le câble prélève le vrai stock",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 15234,
+          "retry": 0,
+          "errors": []
+        }
+      ]
+    }
+  ],
+  "sha256": {
+    ".130-shoal-browser.json": "435570a6163b33134407b75928309856cdbbae0713289171b75e24f89518f795",
+    ".130-shoal-browser.log": "94eec3837ff021c85dd5c83f090a7aaecc0e9893615855526a542bef2761c8d7",
+    ".130-shoal-build.log": "aa4ac8f1163a3ae85d0c07ac0ed906577639112acda4fa182a02330ab436c4bf",
+    "01-ponton.png": "046758fb8dacc95ef726d307f30a8bbc32a1aa1ed30e1a541f045d1660b48a9d",
+    "03-plateau-sans-ordre.png": "b4148a36c240d47926c37d5e9c5949c7207f4fc1976cbdf17ae300cf5a5d503d",
+    "cable-reserve-partielle-paysage.png": "0bd490139910603002c46a0b6e6dc2cf8be737e6f0d85280e5dd1d933a976ca6",
+    "goulet-lanternes-mer.png": "a79d6e99910a4bad98f3b7cf04bfe15e8d6c07c02294206ffd1ae7bbc616885f",
+    "goulet-quai-large.png": "16580c4cb3ac651a7ce43ea922982ed2f3fcc769c08e88361e63753d6e14ff39",
+    "reserve-pleine-portrait.png": "8d0766e094411b486dacee6df62e8eaa60a8280ac7c8400705f9dd18f02df18d"
+  }
+}
