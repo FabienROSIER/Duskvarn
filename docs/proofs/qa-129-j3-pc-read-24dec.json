@@ -1,0 +1,168 @@
+{
+  "base": "770347086cb5279ba61ccead99b871efb752a9dc",
+  "base_tree": "95dcfa9bcf91431ca6890a7f18bab598cb69e305",
+  "runtime_manifest": "bff5448ce7763b13c80463ae741c6cbf9e374b8bfa6ff91f029abf85521b8eaa",
+  "ci_red": {
+    "artifact_id": 17783305863,
+    "artifact_sha256": "08a3586b8992cd6986f0de33a61e323e2f125ee252d44d4861d674fe97106c7f",
+    "traces": [
+      {
+        "sha256": "54945c6702b4101ea2b853f8cd9b01efe3f7e84c7b723ca2b603e9dfd02e2da3",
+        "identical_adjacent_reads": 29,
+        "seconds_duplicate_reads": 20.581
+      },
+      {
+        "sha256": "63cf41ca21d8e75a53a5a822ec6ba66b0a6c8f8a84bb45efab0097fd4af909c4",
+        "identical_adjacent_reads": 29,
+        "seconds_duplicate_reads": 20.663
+      }
+    ]
+  },
+  "pc_stress": {
+    "raw_sha256": "92402647877beebffc4be4bffdb1411be4db6ad3600834dba63462388805ca0d",
+    "stats": {
+      "startTime": "2026-12-24T16:17:27.762Z",
+      "duration": 186628.261,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "id": "730d22537575eeecd41e-0c506efc9a5a6c97cc6c",
+        "title": "J3 actual UI extension paid, true seam ascent/reload and removal 1280×720",
+        "status": "unexpected",
+        "results": [
+          {
+            "status": "timedOut",
+            "retry": 0,
+            "duration": 180002
+          }
+        ]
+      }
+    ]
+  },
+  "pc_green": {
+    "raw_sha256": "7260cb4bb63c04e59779255d772f27965b2248d7f74a414c890f423be7e40ff4",
+    "stats": {
+      "startTime": "2026-12-24T16:21:36.436Z",
+      "duration": 153032.58000000002,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "id": "730d22537575eeecd41e-0c506efc9a5a6c97cc6c",
+        "title": "J3 actual UI extension paid, true seam ascent/reload and removal 1280×720",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "retry": 0,
+            "duration": 150894
+          }
+        ]
+      }
+    ]
+  },
+  "touch_green": {
+    "raw_sha256": "ccae7b44a91edec7b683ec7b8f65c1521a07c37eff72263c3cb4d13a57613799",
+    "stats": {
+      "startTime": "2026-12-24T16:24:31.685Z",
+      "duration": 206806.71099999998,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "id": "730d22537575eeecd41e-4718444efa3d9a8951ab",
+        "title": "J3 actual UI extension paid, true seam ascent/reload and removal 320×480",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "retry": 0,
+            "duration": 80150
+          }
+        ]
+      },
+      {
+        "id": "730d22537575eeecd41e-6e90fda0ed0633c0bd5d",
+        "title": "J3 actual UI extension paid, true seam ascent/reload and removal 844×390",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "retry": 0,
+            "duration": 124872
+          }
+        ]
+      }
+    ]
+  },
+  "stress_trace": "0dc6a5806fb074e46552be4a969f9336fdd37b0017dcccceceaf3f69d7b269fb",
+  "captures": [
+    {
+      "scenario": "construction-j3-ui-J3-actu-4d70e-reload-and-removal-1280×720",
+      "filename": "j3-actor-high-real.png",
+      "sha256": "36d3274d7b683abdae2b0529d07874459625c7748242a39d111ce21ff8755525"
+    },
+    {
+      "scenario": "construction-j3-ui-J3-actu-4d70e-reload-and-removal-1280×720",
+      "filename": "j3-ghost-real.png",
+      "sha256": "6000d504f13b09ab18f1d9bc9f0e358a4c18801369f1b6cb4883c261aeefd205"
+    },
+    {
+      "scenario": "construction-j3-ui-J3-actu-4d70e-reload-and-removal-1280×720",
+      "filename": "j3-refunded-closed.png",
+      "sha256": "2855abd22bd42ec4d099f8d029eca9869e4f5e331570c532d78fec8880ca58fe"
+    },
+    {
+      "scenario": "construction-j3-ui-J3-actu-14e50--reload-and-removal-844×390",
+      "filename": "j3-actor-high-real.png",
+      "sha256": "f6e9660a0f385dc8d22c49656d9770c0779ecf5c3f1e65d349bc8322523a8ff7"
+    },
+    {
+      "scenario": "construction-j3-ui-J3-actu-14e50--reload-and-removal-844×390",
+      "filename": "j3-ghost-real.png",
+      "sha256": "4fa132d10b48cca1836f4a92bee982daddba8a0323a5f541a74b0b39e8bd9bcf"
+    },
+    {
+      "scenario": "construction-j3-ui-J3-actu-14e50--reload-and-removal-844×390",
+      "filename": "j3-refunded-closed.png",
+      "sha256": "ba0667ab2cba15cdc02cac60df628d1e43d88861dcebea2973b7200f1a294d86"
+    },
+    {
+      "scenario": "construction-j3-ui-J3-actu-5ac07--reload-and-removal-320×480",
+      "filename": "j3-actor-high-real.png",
+      "sha256": "20b4c9892e0c67ef182bbbaf6ae2a6d21aa7a455ecbee038d8ef125809db0679"
+    },
+    {
+      "scenario": "construction-j3-ui-J3-actu-5ac07--reload-and-removal-320×480",
+      "filename": "j3-ghost-real.png",
+      "sha256": "e5d809f1c454fe1e4802e0601ebd3c8a6a28f523611b2d6614f384f5f76f1c6d"
+    },
+    {
+      "scenario": "construction-j3-ui-J3-actu-5ac07--reload-and-removal-320×480",
+      "filename": "j3-refunded-closed.png",
+      "sha256": "7b54ca6fdcf2bd9decdc8c96402a03b2fdc5eb56e9ed903fab90b6ea87d940a7"
+    }
+  ],
+  "inventory": {
+    "base_raw_sha256": "28bf15f6a6ef2f31a118f3d3930bae7e37d64be266779e54c08e1d311e63f6cd",
+    "patched_raw_sha256": "ac922378e6f024a8897256d028459e601edd7537a42661c0cab722cfce2fc2ed",
+    "ids": 612,
+    "files": 197,
+    "canon_base": "33e2750c8db7ac6f5af7950f1af2adee8f663257a12d1b722a3df18384ec4462",
+    "canon_patched": "e43862de283a9a329065d3915f46f96b242564e5bc980bd0ffa1375450addd6e",
+    "metadata_changed": 5
+  },
+  "patch_sha256": "5563df6df18e73ac263bdb05954ce4bd5285cdd408d57aa6be8a752cac85cec3",
+  "pc_pulses": 32,
+  "touch_pulses": 44
+}

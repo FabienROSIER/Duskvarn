@@ -47,8 +47,9 @@ async function navigation(p:Page,c:BrowserContext,touch:boolean){
  // released position must not trigger another minimum keyboard tick.
  const arrivalTolerance=.22;
  const axis=async(k:'x'|'z',target:number)=>{
+  let released:number|undefined;
   for(let n=0;n<40;n++){
-   const now=(await rel())[k],d=target-now;if(Math.abs(d)<arrivalTolerance)return;
+   const now=(!touch&&released!==undefined)?released:(await rel())[k],d=target-now;if(Math.abs(d)<arrivalTolerance)return;
    const sign=Math.sign(d),x=k==='x'?sign:0,z=k==='z'?sign:0;
    const wanted=Math.min(.50,Math.max(.075,Math.abs(d)*.70));
    let input:number;
@@ -73,6 +74,9 @@ async function navigation(p:Page,c:BrowserContext,touch:boolean){
     else if(moved>=0)keyGain=clamp(keyGain*.70,.0007,.04);
     console.log('J3 pulse clavier',k,{target,now,input,after});
     if(Math.abs(after-target)<arrivalTolerance)return;
+    // The post-release read is the next PC observation within this axis.
+    // Both CI RED traces had identical x/z in 29 consecutive duplicate reads.
+    released=after;
    }
   }
   expect(Math.abs((await rel())[k]-target),'distance après libération des vrais inputs').toBeLessThan(arrivalTolerance);
