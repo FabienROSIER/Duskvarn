@@ -17,7 +17,7 @@ function route(p:TerrainPlan){
 test('partition exact complete C: ownership, seats, canonical full composition and real trace',()=>{
  const p=oracle(),r=partitionReference(p,'ref-a',flat);assert.ok(r.ok,r.why);
  const by=r.reference.units;assert.deepEqual(by.map(u=>[u.kind,u.stacks.length,u.surfaces.length,u.portals.length,u.seats.length]),[['D',4,1,0,0],['L',4,2,1,0],['B',4,10,11,1],['H',6,11,12,1]]);
- const c=composeFullReference(r.reference);assert.ok(c.ok,c.why);assert.deepEqual(c.plan,p);assert.notEqual(c.plan,p);assert.ok(validateMezzanineTerrain(c.plan,flat));
+ const c=composeFullReference(r.reference,flat);assert.ok(c.ok,c.why);assert.deepEqual(c.plan,p);assert.notEqual(c.plan,p);assert.ok(validateMezzanineTerrain(c.plan,flat));
  const a=route(p),b=route(c.plan);assert.deepEqual(b,a);assert.equal(b.probes,637);assert.equal(b.up.crossings.length,24);assert.equal(b.down.crossings.length,24);assert.deepEqual(c.plan.certificate,p.certificate);
 });
 test('exactly eight legal reference subsets; partial view owns only present geometry, no full certificate/reserve/phantom',()=>{
@@ -36,10 +36,18 @@ test('exactly eight legal reference subsets; partial view owns only present geom
 });
 test('namespaces stable, no alias between refs, rotations and explicit modes preserve exact source record',()=>{
  for(const mode of ['fixed','toe'] as const){const p=oracle({x:8,z:-6,a:Math.PI/4},mode),a=partitionReference(p,'alpha',flat),b=partitionReference(p,'beta',flat);assert.ok(a.ok&&b.ok);const sa=selectReference(a.reference,['D','L','B','H']),sb=selectReference(b.reference,['D','L','B','H']),only=selectReference(a.reference,['D']);assert.ok(sa.ok&&sb.ok&&only.ok);
- const ids=new Set([...sa.selection.surfaces,...sa.selection.volumes,...sa.selection.portals,...sa.selection.seats,...sa.selection.stacks].map(x=>x.id));assert.ok([...sb.selection.surfaces,...sb.selection.volumes,...sb.selection.portals,...sb.selection.seats,...sb.selection.stacks].every(x=>!ids.has(x.id)));assert.deepEqual(only.selection.surfaces,sa.selection.surfaces.filter(x=>x.kind==='D'));assert.deepEqual(only.selection.volumes,sa.selection.volumes.filter(x=>x.kind==='D'));const c=composeFullReference(a.reference);assert.ok(c.ok);assert.deepEqual(c.plan,p);assert.ok(validateMezzanineTerrain(c.plan,flat));}
+ const ids=new Set([...sa.selection.surfaces,...sa.selection.volumes,...sa.selection.portals,...sa.selection.seats,...sa.selection.stacks].map(x=>x.id));assert.ok([...sb.selection.surfaces,...sb.selection.volumes,...sb.selection.portals,...sb.selection.seats,...sb.selection.stacks].every(x=>!ids.has(x.id)));assert.deepEqual(only.selection.surfaces,sa.selection.surfaces.filter(x=>x.kind==='D'));assert.deepEqual(only.selection.volumes,sa.selection.volumes.filter(x=>x.kind==='D'));const c=composeFullReference(a.reference,flat);assert.ok(c.ok);assert.deepEqual(c.plan,p);assert.ok(validateMezzanineTerrain(c.plan,flat));}
 });
 test('partition rejects forged oracle and invalid namespace; projection is immutable, not a partial placement validator',()=>{
  const p=oracle();assert.equal(partitionReference({...p,portals:p.portals.slice(1)},'ref-a',flat).ok,false);assert.equal(partitionReference({...p,stacks:p.stacks.slice(1)},'ref-a',flat).ok,false);assert.equal(partitionReference(p,'alpha/D',flat).ok,false);assert.equal(partitionReference(p,'',flat).ok,false);
  const r=partitionReference(p,'ref-a',flat);assert.ok(r.ok);const s=selectReference(r.reference,['D']);assert.ok(s.ok);assert.ok(Object.isFrozen(s.selection));assert.ok(Object.isFrozen(s.selection.volumes[0].value));
  const wet:Terrain=(x,z)=>({y:2,dry:!(z< -6&&x<0)});assert.equal(partitionReference(p,'ref-a',wet).ok,false); // Only full reference validation; this must not be used to reject partially placed D in P0b.
+});
+
+test('full re-composition independently rejects altered complete geometry and certificate; subset rejects cross-links',()=>{
+ const p=oracle(),r=partitionReference(p,'alpha',flat);assert.ok(r.ok);
+ const wrong=structuredClone(r.reference);wrong.meta.certificate.minHeadroom=9;assert.equal(composeFullReference(wrong,flat).ok,false);
+ const geometry=structuredClone(r.reference);geometry.units[0].surfaces[0].value.y+=1;assert.equal(composeFullReference(geometry,flat).ok,false);
+ const cross=structuredClone(r.reference);cross.units[2].portals[0].to='beta/B/surface/low:1';assert.equal(selectReference(cross,['L','B']).ok,false);
+ const duplicate=structuredClone(r.reference);duplicate.units[0].volumes.push(duplicate.units[0].volumes[0]);assert.equal(composeFullReference(duplicate,flat).ok,false);
 });
