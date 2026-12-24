@@ -1,0 +1,70 @@
+{
+  "source": "84ddbb32919d241eccbe41f8c3045fbec1632405",
+  "mode": "fixed",
+  "seed": 233,
+  "startChunk": 160,
+  "endChunk": 162,
+  "nativeWallMs": 5092.785188,
+  "outerWallSeconds": 6.606,
+  "n": 328,
+  "accepted": 16,
+  "cumulative": {
+    "n": 20808,
+    "accepted": 1949,
+    "complete": true,
+    "missing": 0,
+    "minHeadroom": 2.7820226269056305,
+    "reasons": {
+      "approche basse": 6927,
+      "appui dalle: longueur indisponible": 3437,
+      "appui palier: longueur indisponible": 1426,
+      "appui dalle: intervalle vide": 5961,
+      "appui palier: intervalle vide": 547,
+      "réserve protection": 444,
+      "terrain palier": 117
+    },
+    "details": {
+      "écart portail": 6927,
+      "appui dalle: longueur indisponible": 3437,
+      "appui palier: longueur indisponible": 1426,
+      "appui dalle: intervalle vide": 5961,
+      "appui palier: intervalle vide": 547,
+      "réserve protection": 444,
+      "terrain pénètre volume": 117
+    }
+  },
+  "archive": {
+    "file": "fixed-233-160-162.tar.gz",
+    "bytes": 5099,
+    "sha256": "034f140542936144fe7ddcc3d02dbc0b18623043f0b15e89e59cafbb7594d92f"
+  },
+  "receipts": [
+    {
+      "file": "fixed-233-160.json",
+      "bytes": 23086,
+      "rawSha256": "6372b61c229dad91f0cec7e972e0192260233cf245fe2f5ea96d0500795fd12e",
+      "payloadSha256": "a4fd91cb7cda6acbcdc63f6e725e1e03594c648d19d63c076e674cedeaf77f43",
+      "wallMs": 522.949429,
+      "n": 128,
+      "accepted": 0
+    },
+    {
+      "file": "fixed-233-161.json",
+      "bytes": 30447,
+      "rawSha256": "c4991e3357354d1626e8c817dd003233aacbbaef2b2a3800910abdd258d650d5",
+      "payloadSha256": "80bb130b48eea2745a11fffb5d4bd0880257761c1821ba89767771c5b09415e1",
+      "wallMs": 3265.0415550000002,
+      "n": 128,
+      "accepted": 14
+    },
+    {
+      "file": "fixed-233-162.json",
+      "bytes": 12795,
+      "rawSha256": "078af9c7b7cf330573e7a59eac666769df74df4b840da7326c47a25d9a512e7c",
+      "payloadSha256": "a76ace1d11be652f4b05b76cac9e76e3137ab69ed5d5c8a779c8c28483aeea51",
+      "wallMs": 1304.794204,
+      "n": 72,
+      "accepted": 2
+    }
+  ]
+}
