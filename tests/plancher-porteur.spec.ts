@@ -54,6 +54,10 @@ for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true
    await p.reload();await p.locator('#continue').click();
    await expect(canvas).toHaveAttribute('data-floor-crates',/pose-2/);
    expect((await read()).buildings).toEqual(v.buildings);
+   // On the software-rendered large PC viewport, retain the original 80 s
+   // through placement, GLB and reload. Only the extra stock/dismantle phase
+   // gets a bounded 30 s reserve after the persisted construction is verified.
+   if(width===1280&&height===720&&!touch)test.setTimeout(110000);
    await p.locator('#craft').click();await p.getByRole('button',{name:'Camp',exact:true}).click();
    const floorCard=p.locator('.camp-card').filter({hasText:'Plancher porteur'}),crateCard=p.locator('.camp-card').filter({hasText:'Sur caillebotis n° 1'});
    await expect(floorCard).toContainText('Casier n° 2 repose ici');
