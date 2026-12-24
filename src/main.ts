@@ -1,4 +1,5 @@
-import {j2AssetBarrier,j2MountKey} from './construction-j2-render.ts';
+import {previewJ2Kit,previewJ2Ramp,placeJ2Kit,attachJ2Ramp,removeJ2,canRemoveJ2,j2CostText} from './world.ts';
+import {j2AssetBarrier,j2MountKey,j2PreviewKey} from './construction-j2-render.ts';
 import {selectedSquare,selectFloorPose,floorPreview} from './construction-floor-display.ts';
 import {floorContains,supportDependents} from './construction-support.ts';
 import {ajustable,joindre,type Pose} from './jonctions.ts';
@@ -70,7 +71,7 @@ const drawMap=setupChart(map);
 const voyageBar=$('voyage-bar'), voyageInfo=$('voyage-info'), voyageExpand=$('voyage-expand');
 const routePicks=$('route-picks'),voyageEstimate=$('voyage-estimate'),voyageCargo=$('voyage-cargo');
 let routeExpanded=false;
-voyageExpand.addEventListener('click',()=>{if(!blocked()&&!mode&&!voyageExpand.hidden){routeExpanded=true;hud();$('sail-wide').focus({preventScroll:true});}});
+voyageExpand.addEventListener('click',()=>{if(!blocked()&&!buildActive()&&!voyageExpand.hidden){routeExpanded=true;hud();$('sail-wide').focus({preventScroll:true});}});
 const cablePanel=$('cable-panel'),cableStatusLabel=$('cable-status');
 const cableButtons=[...cablePanel.querySelectorAll<HTMLButtonElement>('[data-cable]')];
 const cableAll=$<HTMLButtonElement>('cable-all');
@@ -80,7 +81,7 @@ cablePanel.querySelector('.cable-actions')!.append(heavyAction);
 type CarreletStatus=ReturnType<typeof worldCarreletStatus>;
 let heavyKind:Parameters<typeof useCarrelet>[1]|null=null;
 heavyAction.addEventListener('click',()=>{
-  if(heavyAction.hidden||heavyAction.disabled||!heavyKind||blocked()||mode)return;
+  if(heavyAction.hidden||heavyAction.disabled||!heavyKind||blocked()||buildActive())return;
   performCarrelet(heavyKind);
 });
 function cableAssetsReady(){const d=canvas.dataset;return d.cableSeed===String(s.seed)&&d.stationsCable==='blender'&&d.bacCable==='blender'&&d.tetherCable==='blender';}
@@ -105,7 +106,7 @@ function untouchedCableReceiver(controls:ReturnType<typeof worldCableStatus>|nul
   return idleCableReceiver(controls)&&!s.shoalReserveSeen&&controls?.reserve===s.shoal.reserve.max;
 }
 function drawCablePanel(carrelet:CarreletStatus,atEmbarkation:boolean){
-  const controls=!blocked()&&!mode?worldCableStatus(s):null;
+  const controls=!blocked()&&!buildActive()?worldCableStatus(s):null;
   const haul=controls?.station?carrelet?.haul:null;
   const pointlessRepair=!!controls&&!controls.installed&&controls.reserve===0&&!controls.actions.includes('rig');
   // Un récepteur inerte ne suggère pas la réserve tant qu’elle n’a été ni repérée ni entamée.
@@ -145,7 +146,7 @@ function drawCablePanel(carrelet:CarreletStatus,atEmbarkation:boolean){
 }
 cablePanel.addEventListener('click',event=>{
   const button=(event.target as HTMLElement|null)?.closest<HTMLButtonElement>('[data-cable]');
-  if(!button||button.hidden||blocked()||mode)return;
+  if(!button||button.hidden||blocked()||buildActive())return;
   const kind=button.dataset.cable as CableControl;
   if(cableCommandBlocked(s,cableAssetsReady(),kind)){feedback(cableModelMessage(),false);return;}
   const r=useCable(s,kind==='dispatch'?{kind,amount:button===cableAll?worldCableStatus(s).maxDispatch:1}:{kind});
@@ -195,6 +196,8 @@ function chosenSeed():number|null{
 }
 let postcard=newWorld(chosenSeed()??seedDefault), previewTimer=0;
 let s=postcard, session=clochesSession(s), started=false, mode:Build|null=null, placement:P|null=null, angle=0, azimuth=0;
+let j2Mode:'kit'|'ramp'|null=null,j2Target:string|null=null;
+const buildActive=()=>!!mode||!!j2Mode;
 let movingId:string|null=null;
 const movePreview=createMovePreview();
 function setOutline(){
@@ -469,7 +472,7 @@ function cancelBuild(){
   const restoreFocus=construction.contains(document.activeElement);
   movePreview.clear();movingId=null;
   construction.querySelector<HTMLElement>('.blueprints')!.hidden=false;$('build-title').textContent='Bâtir au sol';$('place').textContent='Poser ici';
-  stopBuildTap();resetFloorMode();allowCrate=false;useMetalFeet=false;explicitAlignment=false;mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
+  stopBuildTap();resetFloorMode();resetJ2Mode();allowCrate=false;useMetalFeet=false;explicitAlignment=false;mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
   if(restoreFocus)$('build').focus({preventScroll:true});
 }
 function occupied(id:string){
@@ -648,12 +651,12 @@ function surveyAct(kind:'draw'|'erase'){
   if(!surveying||blocked())return;
   const {p,a}=surveyPose();outcome(kind==='draw'?drawChalk(session,p,a):eraseChalk(session,p));
 }
-function pontonBlocked(){return started&&!session.excursion&&!mode&&pontonModelBlocker(s,canvas.dataset.ponton==='blender'&&canvas.dataset.pontonSeed===String(s.seed));}
+function pontonBlocked(){return started&&!session.excursion&&!buildActive()&&pontonModelBlocker(s,canvas.dataset.ponton==='blender'&&canvas.dataset.pontonSeed===String(s.seed));}
 function pontonMessage(){return canvas.dataset.ponton==='indisponible'?'Ponton du Goulet indisponible · Pause → Recharger les modèles 3D.':'Ponton du Goulet en chargement · attends avant la manœuvre.';}
 function action(){
   if(blocked())return;
   if(surveying){surveyAct('draw');return;}
-  if(!mode&&canotEmbarkBarrier(session,canotReady())){feedback(canvas.dataset.canot==='indisponible'?'Canot indisponible · réessaie depuis Pause.':'Canot en chargement · attends avant d’embarquer.',false);return;}
+  if(!buildActive()&&canotEmbarkBarrier(session,canotReady())){feedback(canvas.dataset.canot==='indisponible'?'Canot indisponible · réessaie depuis Pause.':'Canot en chargement · attends avant d’embarquer.',false);return;}
   if(session.excursion){
     const trip=presentationCloches(session)!,work=forgeAction(session);
     if(!trip.atSea&&!trip.action&&work?.kind==='shelter'&&work.ready){watching=null;lockControls();forgeDialog.showModal();forgeCancel.focus({preventScroll:true});hud();return;}
@@ -661,7 +664,7 @@ function action(){
     if(wasSea!==(session.excursion?.nav.mode==='sailing'))lockControls();
     outcome(r);return;
   }
-  if(mode){applyBuild();return;}
+  if(buildActive()){applyBuild();return;}
   if(clochesPassageDisponible(session)){const r=interactClochesSession(session);if(r.ok)lockControls();outcome(r);return;}
   if(pontonBlocked()){feedback(pontonMessage(),false);return;}
   const sailed=atSea(s),target=sailed?null:footInteraction(s);
@@ -703,7 +706,7 @@ function openMap(trigger?:HTMLButtonElement){
   const active=document.activeElement;
   mapReturn=trigger??(active instanceof HTMLButtonElement&&cablePanel.contains(active)?active:mapButton);
   watching=null;
-  if(mode)cancelBuild();closeSurvey();
+  if(buildActive())cancelBuild();closeSurvey();
   drawMap(session);
   map.hidden=false;lockControls();save();mapClose.focus();hud();
 }
@@ -777,8 +780,56 @@ surveyAlign.onclick=()=>{
   if(blocked()||!mode||isFloorMode()||movingId)return;const match=alignChalk(session,mode,getPlace(),allowCrate);if(!match)return;
   placement=match.point;angle=match.angle;explicitAlignment=true;highlightBuild();renderGhost();hud();
 };
+let j2CacheKey='',j2Cached:ReturnType<typeof previewJ2Kit>|undefined;
+function resetJ2Mode(){j2Mode=null;j2Target=null;j2CacheKey='';j2Cached=undefined;scene?.setJ2Ghost(null,false,false,false);}
+function j2Candidates(){
+ return (s.j2?.kits??[]).filter(k=>!k.ramp&&dist(k,s.player)<=3.5).sort((a,b)=>dist(a,s.player)-dist(b,s.player)||a.id.localeCompare(b.id));
+}
+function j2Pose(){const p=placement??getFront();return {...p,a:angle};}
+function currentJ2Preview(){
+ const pose=j2Pose(),key=JSON.stringify([s.seed,s.player.x,s.player.z,s.region,s.nav.mode,s.j2,s.buildings.map(b=>[b.id,b.x,b.z,b.a,b.kind]),s.bag,s.atelier,j2Mode,j2Target,pose]);
+ if(key!==j2CacheKey||!j2Cached){
+   j2Cached=j2Mode==='kit'?previewJ2Kit(s,pose):previewJ2Ramp(s,j2Target??'');j2CacheKey=key;
+ }
+ return j2Cached;
+}
+function prepareJ2(kind:'kit'|'ramp'){
+ if(construction.hidden||movingId||blocked()||session.excursion||atSea(s)||s.region!=='home'||!s.atelier?.bench2)return;
+ mode=null;resetFloorMode();resetJ2Mode();j2Mode=kind;allowCrate=false;useMetalFeet=false;explicitAlignment=true;
+ placement=kind==='kit'?getFront():null;angle=0;
+ if(kind==='ramp')j2Target=j2Candidates()[0]?.id??null;
+ scene.requestJ2();highlightBuild();renderGhost();hud();
+}
+$('build-j2-kit').onclick=()=>prepareJ2('kit');
+$('build-j2-ramp').onclick=()=>prepareJ2('ramp');
+$('j2-next').onclick=()=>{
+ if(j2Mode!=='ramp'||blocked())return;
+ const candidates=j2Candidates();if(!candidates.length){feedback('Approche un palier sans rampe.',false);return;}
+ const i=candidates.findIndex(k=>k.id===j2Target);j2Target=candidates[(i+1)%candidates.length].id;j2CacheKey='';
+ renderGhost();hud();
+};
+function renderJ2Ghost(){
+ const check=currentJ2Preview(),loaded=canvas.dataset.j2Model==='blender',valid=check.ok&&loaded&&!blocked();
+ const ramp=j2Mode==='ramp',shown=!!check.platform&&canvas.dataset.j2PreviewKey===j2PreviewKey(check.platform,ramp,ramp);
+ const cost=j2CostText(j2Mode!),prefix=(j2Mode==='ramp'&&j2Target?'Palier n° '+j2Target.slice(5)+' · ':'')+cost+' · ';
+ const label=prefix+(!loaded?(canvas.dataset.j2Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement du modèle Blender'):check.why);
+ const status=$('build-placement-status');if(status.textContent!==label)status.textContent=label;status.dataset.valid=String(valid&&shown);
+ $<HTMLButtonElement>('place').disabled=!valid||!shown;
+ scene.setGhost(null,null,angle,false);scene.setJ2Ghost(check.platform??null,j2Mode==='ramp',j2Mode==='ramp',valid);
+ ferrurePreviewValid=false;
+}
+function applyJ2(){
+ if(!j2Mode||blocked()||session.excursion||atSea(s)||s.region!=='home')return;
+ const check=currentJ2Preview(),ramp=j2Mode==='ramp';
+ if(canvas.dataset.j2Model!=='blender'||!check.platform||canvas.dataset.j2PreviewKey!==j2PreviewKey(check.platform,ramp,ramp)||canvas.dataset.j2Preview!=='valide'){feedback(check.ok?'Attends l’aperçu exact du kit J2 060.':check.why,false);return;}
+ const r=j2Mode==='kit'?placeJ2Kit(s,j2Pose()):attachJ2Ramp(s,j2Target??'');
+ if(r.ok){cancelBuild();scene.presentJ2(s);}
+ outcome(r,'poser');renderGhost();hud();
+}
 function renderGhost(){
   if(!scene)return;
+  if(j2Mode){renderJ2Ghost();return;}
+  scene.setJ2Ghost(null,false,false,false);
   if(movingId){
     if(blocked()||session.excursion||atSea(s)){cancelBuild();return;}
     const raw=placement??getFront();
@@ -802,13 +853,13 @@ function prepareBuild(selected:Build='feu'){
   if(blocked()||atSea(s))return;
   if(surveying){closeSurvey();hud();return;}
   watching=null;stopOrbit();
-  if(mode){cancelBuild();hud();return;}
+  if(buildActive()){cancelBuild();hud();return;}
   resetFloorMode();mode=selected;placement=null;angle=0;useMetalFeet=false;explicitAlignment=false;construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
 }
 function prepareMove(id:string){
   if(session.excursion||blocked()||!buildingMoveEligibility(s,id).ok||buildModelStatus('etabli')!=='blender')return;
   const b=s.buildings.find(x=>x.id===id);if(!b)return;
-  lockControls();watching=null;movePreview.clear();resetFloorMode();
+  lockControls();watching=null;movePreview.clear();resetFloorMode();resetJ2Mode();
   movingId=id;mode='etabli';placement={x:b.x,z:b.z};angle=b.a;allowCrate=false;useMetalFeet=false;explicitAlignment=true;
   construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
   $('build-title').tabIndex=-1;$('build-title').focus({preventScroll:true});
@@ -817,7 +868,19 @@ function highlightBuild(){
   $('floor-placement').hidden=mode!=='casier';$('floor-next').hidden=!isFloorMode();$('build-ground').setAttribute('aria-pressed',String(!floorMode));$('build-floor').setAttribute('aria-pressed',String(floorMode));
   construction.querySelector<HTMLElement>('.blueprints')!.hidden=!!movingId;
   $('build-title').textContent=movingId?'Déplacer l’établi':'Bâtir au sol';$('place').textContent=movingId?'Déplacer ici':'Poser ici';
-  $('build-deck').hidden=!s.atelier?.bench2;surveyOpen.hidden=!!movingId||!session.arpentage;
+  $('build-deck').hidden=!s.atelier?.bench2;surveyOpen.hidden=!!movingId||!!j2Mode||!session.arpentage;
+  const j2Available=!!s.atelier?.bench2&&s.region==='home'&&!session.excursion&&!atSea(s);
+  $('build-j2-kit').hidden=$('build-j2-ramp').hidden=!j2Available;
+  $<HTMLButtonElement>('build-j2-ramp').disabled=!j2Candidates().length;
+  $('build-j2-kit').setAttribute('aria-pressed',String(j2Mode==='kit'));$('build-j2-ramp').setAttribute('aria-pressed',String(j2Mode==='ramp'));
+  $('j2-placement').hidden=j2Mode!=='ramp';$('rotate').hidden=j2Mode==='ramp';
+  if(j2Mode){
+    $('build-title').textContent=j2Mode==='kit'?'Bâtir sur pilotis':'Relier une rampe';
+    $('place').textContent=j2Mode==='kit'?'Poser le palier':'Relier la rampe';
+    $('build-help-name').textContent=j2Mode==='kit'?'Palier +72 cm':'Rampe 150 cm';
+    $('build-help-text').textContent=j2Mode==='kit'?'Quatre appuis réels de 60 cm. Pose libre, pas de 10 cm; garde l’approche dégagée. Rampe à relier ensuite.':'Sélectionne un palier proche. La rampe rejoint son niveau sans téléportation.';
+    useCrateButton.hidden=true;surveyAlign.hidden=true;
+  }
   if(mode){
     const [name,copy]=movingId?['Établi · déplacement','Vise un sol à moins de 3,5 m, pivote ou lie au mur. L’original reste en place jusqu’à confirmation. Aucun matériau consommé.']:buildHelp[mode];
     if($('build-help-name').textContent!==name){
@@ -833,6 +896,7 @@ function highlightBuild(){
   document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.build===mode)));
 }
 function applyBuild(){
+  if(j2Mode){applyJ2();return;}
   if(!mode||blocked())return;
   if(movingId){
     const shown=movePreview.current(),point=shown?.plan?.pose;
@@ -887,19 +951,19 @@ function hud(){
   syncHudInventory();axeWarning();
   $('hud').classList.toggle('night',isNight(s.t));
   const trip=presentationCloches(session);
-  const nearCite=!trip&&!mode&&!surveying&&!blocked()&&surLeChantierCite(s),citeFailed=canvas.dataset.citeOuvrage==='erreur'||canvas.dataset.halleCite==='erreur';
+  const nearCite=!trip&&!buildActive()&&!surveying&&!blocked()&&surLeChantierCite(s),citeFailed=canvas.dataset.citeOuvrage==='erreur'||canvas.dataset.halleCite==='erreur';
   if(!citeFailed||s.region!=='shoal')citeFailureNotified=false;
   if(canvas.dataset.citeOuvrage==='blender'&&canvas.dataset.halleCite==='blender'&&!note.hidden&&note.textContent===citeFailureMessage)feedback('Modèles de la Cité rechargés.');
   // Preserve action hints and any current feedback; offer a local warning once,
   // with the persistent retry state under Pause > Modèles 3D. No save mutation.
   if(nearCite&&citeFailed&&!citeFailureNotified&&(note.hidden||!note.textContent)){citeFailureNotified=true;feedback(citeFailureMessage,false);}
   const localAulnaie=s.region==='shoal'&&s.shoalVisited?islandToLocal(s.seed,'shoal',s.player):null;
-  const nearAulnaie=!trip&&!mode&&!surveying&&!blocked()&&!!localAulnaie&&Math.abs(localAulnaie.x)<=20&&localAulnaie.z>=26&&localAulnaie.z<=44;
+  const nearAulnaie=!trip&&!buildActive()&&!surveying&&!blocked()&&!!localAulnaie&&Math.abs(localAulnaie.x)<=20&&localAulnaie.z>=26&&localAulnaie.z<=44;
   const aulnaieFailed=canvas.dataset.aulnaieOuvrages==='erreur';
   // The models can be absent while the native passage/quay remains real.
   // Local persistent status is distinct from the short action/result notice.
   const aulnaieRepere=$('aulnaie-model-repere');
-  const service=aiguillesService(s.seed),nearAiguilles=!trip&&!mode&&!surveying&&!blocked()&&!!localAulnaie&&
+  const service=aiguillesService(s.seed),nearAiguilles=!trip&&!buildActive()&&!surveying&&!blocked()&&!!localAulnaie&&
     (dist(localAulnaie,service.lever)<3.5||!!s.aiguillesServiceOpen&&Math.abs(localAulnaie.x-service.bridge.x)<=service.bridge.width/2+2&&Math.abs(localAulnaie.z-service.bridge.z)<=service.bridge.depth/2+2);
   const ouvrageMissing=(nearAulnaie||nearAiguilles&&!!s.aiguillesServiceOpen)&&canvas.dataset.aulnaieOuvrages!=='blender';
   const repereMissing=(nearAulnaie||nearAiguilles)&&canvas.dataset.gouletGestes!=='blender';
@@ -914,7 +978,7 @@ function hud(){
   if(!aulnaieFailed||s.region!=='shoal')aulnaieFailureNotified=false;
   if(canvas.dataset.aulnaieOuvrages==='blender'&&!note.hidden&&note.textContent===aulnaieFailureMessage)feedback('Modèles de l’Aulnaie rechargés.');
   if(nearAulnaie&&aulnaieFailed&&!aulnaieFailureNotified&&(note.hidden||!note.textContent)){aulnaieFailureNotified=true;feedback(aulnaieFailureMessage,false);}
-  setHalleNotice(!trip&&!mode&&!surveying&&!blocked()&&!s.cite&&surLeChantierCite(s));
+  setHalleNotice(!trip&&!buildActive()&&!surveying&&!blocked()&&!s.cite&&surLeChantierCite(s));
   if(trip){
     $('carrelet-model-local').hidden=true;
     $('quay-model-local').hidden=true;
@@ -952,7 +1016,7 @@ function hud(){
   }
   mapButton.disabled=canotBlocked();buildTool.querySelector('span')!.textContent='Construire';
   buildTool.querySelector('use')!.setAttribute('href','#act-tent');
-  const availability=!blocked()&&!mode?watchAvailability(s):null;
+  const availability=!blocked()&&!buildActive()?watchAvailability(s):null;
   watchButton.hidden=!availability||(!watching&&!availability.ok);
   const watchText=watching==='pluie'?'Interrompre l’attente (×'+WATCH_MULTIPLIER+')':watching?'Interrompre la veille (×'+WATCH_MULTIPLIER+')':
     availability?.ok&&availability.mode==='pluie'?RAIN_WATCH_LABEL:'Veiller près du feu';
@@ -974,18 +1038,18 @@ function hud(){
     sheltered.querySelector('use')!.setAttribute('href',lee?'#stat-wind':'#act-tent');
   }
   const voyage=voyageStatus(s);
-  const passReady=!mode&&!blocked()&&clochesPassageDisponible(session);
+  const passReady=!buildActive()&&!blocked()&&clochesPassageDisponible(session);
   const reefOnDirectRoute=voyage.atSea&&voyage.action==='none'&&reefBlocksDirectRoute(s.chart,s.player,voyage.target);
   const carrelet=worldCarreletStatus(s),cable=drawCablePanel(carrelet,voyage.action==='embark');
   const canChooseRoute=started&&!blocked()&&voyage.unlocked&&!s.cite?.auPonton&&(voyage.action!=='none'||voyage.atSea);
-  const shelterAdvice=canChooseRoute&&!mode&&!voyage.atSea?quayShelterAdvice(s):null;
+  const shelterAdvice=canChooseRoute&&!buildActive()&&!voyage.atSea?quayShelterAdvice(s):null;
   // À la cale, ne pas déplier la passe parce que le panneau inerte a été retiré.
   const quietReceiverQuay=voyage.action==='embark'&&untouchedCableReceiver(cable);
   const compactRoute=canChooseRoute&&(!cablePanel.hidden||quietReceiverQuay);
   // Le mode pose masque les commandes de cale sans fermer la sélection ouverte.
-  if(!mode&&!compactRoute)routeExpanded=false;
-  voyageExpand.hidden=!!mode||!compactRoute||routeExpanded;
-  voyageBar.hidden=!!mode||!canChooseRoute||(compactRoute&&!routeExpanded);
+  if(!buildActive()&&!compactRoute)routeExpanded=false;
+  voyageExpand.hidden=buildActive()||!compactRoute||routeExpanded;
+  voyageBar.hidden=buildActive()||!canChooseRoute||(compactRoute&&!routeExpanded);
   voyageExpand.setAttribute('aria-expanded',String(routeExpanded&&!voyageBar.hidden));
   if(!voyageExpand.hidden){
     const chosen=voyage.passage==='large'?'Large':'Chenal', label='Passe · '+chosen;
@@ -1029,7 +1093,7 @@ function hud(){
   document.body.classList.toggle('aboard',voyage.atSea);
   for(const id of ['craft','build','attack'])($<HTMLButtonElement>(id)).disabled=voyage.atSea||ateliersBlocked()||(id==='attack'&&!!axeReason({kind:'strike'}));
   objectivePoint=null;localSchool=false;
-  const foot=!mode&&!voyage.atSea?footInteraction(s):null;
+  const foot=!buildActive()&&!voyage.atSea?footInteraction(s):null;
   const liftAtQuay=!blocked()&&foot?.kind==='boat'&&canLiftQuayCounterweight(s);
   const sailAtQuay=!blocked()&&foot?.kind==='boat'&&sailclothNearby(s);
   const leavingQuayAction=(!liftAtQuay&&document.activeElement===quayLift)||(!sailAtQuay&&document.activeElement===quaySail);
@@ -1040,16 +1104,16 @@ function hud(){
   // Un retour marin garde son repère natif et la vraie cale au sol, même si les bois sont indisponibles.
   const modelHint=(foot?quayReason(foot.kind):'')||(sailAtQuay?quayReason('sailcloth'):'')||(nearReturnQuay(voyage)&&!quayReady()?(canvas.dataset.quaiRivage==='indisponible'?'Quai 3D indisponible · mouillage natif utilisable.':'Quai 3D en chargement · mouillage natif utilisable.'):'');
   localQuay.hidden=!modelHint;if(modelHint&&localQuay.textContent!==modelHint)localQuay.textContent=modelHint;
-  if(leavingQuayAction&&!blocked()&&!mode)$('gather').focus({preventScroll:true});
+  if(leavingQuayAction&&!blocked()&&!buildActive())$('gather').focus({preventScroll:true});
   localCargo=!blocked()&&foot?.kind==='cargo';
   const ouvrage=foot&&!blocked()&&!surveying?aideOuvrageGoulet(s,foot):null;
   const site=mode?getPlace():null;
   const check=movingId?movePreview.current():mode&&site&&checkBuild(mode,site,site.a,allowCrate);
   const match=!movingId&&mode&&site&&!isFloorMode()?alignChalk(session,mode,site,allowCrate):null;surveyAlign.hidden=!match;
   const aligned=!!match&&explicitAlignment&&match.angle===angle&&match.point.x===site?.x&&match.point.z===site?.z;surveyAlign.textContent=aligned?'Aligné':'Aligner';surveyAlign.setAttribute('aria-pressed',String(aligned));
-  const campContext=!mode&&settledCampContext(s);
+  const campContext=!buildActive()&&settledCampContext(s);
   const localHarvest=s.region==='home'&&s.dawn&&foot?.kind==='production'&&foot.canCollect;
-  let description=mode?'':foot?.hint??context(s);
+  let description=buildActive()?'':foot?.hint??context(s);
   if(s.region==='shoal'&&foot?.kind==='none'&&description==='Explore le littoral et les sous-bois.')
     description=surLeChantierCite(s)?(s.cite?'Retour à pied par le quai haut':'Le treuil de la halle est au bout du quai'):
       bifurcationHalle(s)?'Halle · par la corniche ou le pont de service':underLee(s)?'Plateau sous le vent':'À pied sur le Goulet';
@@ -1084,7 +1148,7 @@ function hud(){
     description=label+d.text;
     direction=d.octant;
   }
-  const fireDetersEnemy=!mode&&s.enemy?.phase==='traque'&&dist(s.enemy,s.player)<7&&cover.fire&&isNight(s.t);
+  const fireDetersEnemy=!buildActive()&&s.enemy?.phase==='traque'&&dist(s.enemy,s.player)<7&&cover.fire&&isNight(s.t);
   if(!s.axe&&!s.dawn&&s.region==='home'&&!campContext&&foot&&description===foot.hint&&!fireDetersEnemy){
     const harvest=foot.kind==='gather'?reach(s):null;
     const surplus=harvest&&s.bag[harvest.kind]>=toolsCost[harvest.kind];
@@ -1099,7 +1163,7 @@ function hud(){
     }
   }
   if(fireDetersEnemy)description='Le feu tient le Fend-Sel à distance.';
-  const cableGuide=mode?null:worldCableGuidance(s);
+  const cableGuide=buildActive()?null:worldCableGuidance(s);
   if(localCargo)description=openCargoLabel;
   else if(foot?.kind==='carrelet'&&foot.action==='raise-net'&&carrelet){
     const bank=carrelet.net.school;
@@ -1111,7 +1175,7 @@ function hud(){
   else if((carrelet?.atLever&&foot?.kind==='none')||(foot?.kind==='carrelet'&&foot.action!=='set-down'))
     description=foot?.hint??description;
   else if(cableGuide)direct(cableGuide.target,cableGuide.label+' · ',cableGuide.reach);
-  else if(!mode&&!voyage.atSea&&s.region==='shoal'&&s.player.temp>35&&foot?.kind==='none'&&dist(s.player,s.shoal.plateau)<4){
+  else if(!buildActive()&&!voyage.atSea&&s.region==='shoal'&&s.player.temp>35&&foot?.kind==='none'&&dist(s.player,s.shoal.plateau)<4){
     // Name the low passage separately from the vestige on the northern crest.
     const bordNord=s.player.z<s.shoal.plateau.z-1.35;
     const lisiereBasse=!bordNord&&s.player.x<s.shoal.plateau.x-.8;
@@ -1120,7 +1184,7 @@ function hud(){
     else if(lisiereBasse&&!s.aiguillesCitySeen&&!s.aiguillesServiceOpen&&!s.cite)
       description='Le défilé continue entre les falaises, vers l’est.';
   }
-  else if(voyage.unlocked&&!mode&&voyage.atSea){
+  else if(voyage.unlocked&&!buildActive()&&voyage.atSea){
       if(voyage.rockAhead){description='Roche · recule puis longe le bord';direction=null;objectivePoint=null;}
       else if(reefOnDirectRoute)description='Récif sur la route directe';
       else if(voyage.action==='return'||voyage.action==='none'){
@@ -1131,7 +1195,7 @@ function hud(){
         direct(voyage.target,tip+targetLabel+' · ',2);
       }
       else objectivePoint=voyage.target;
-  }else if(morningSteleNearby(s)&&!mode&&!campContext&&!localHarvest&&dist(s.ruins,s.player)>3.3){
+  }else if(morningSteleNearby(s)&&!buildActive()&&!campContext&&!localHarvest&&dist(s.ruins,s.player)>3.3){
     const d=labelPoint(s.ruins,3.3);
     if(s.region==='home'&&foot&&d.octant!==null&&steleBehindRefuge(s.player,s.shelter,s.ruins,d.octant,azimuth)){
       description=(foot.kind==='none'?'':foot.hint+' · ')+'Stèle derrière le refuge';
@@ -1140,19 +1204,19 @@ function hud(){
       objectivePoint=s.ruins;direction=d.octant;description+=' · Stèle : '+d.text;
     }
   }
-  else if(!mode&&s.region==='home'&&voyage.unlocked&&voyage.action==='none'&&!campContext&&!localHarvest&&
+  else if(!buildActive()&&s.region==='home'&&voyage.unlocked&&voyage.action==='none'&&!campContext&&!localHarvest&&
     foot?.kind==='none'&&dist(s.player,s.rack)<13){
     const waiting=s.cargo==='livre'||s.cargo==='enRoute';
     direct(waiting?s.rack:voyage.target,description+(waiting?' · Treuil : ':' · Canot : '),waiting?4.4:2.8);
   }
   // Le treuil reste accessible en s’en approchant, sans détour imposé à un camp déjà prêt.
-  else if(!mode&&firstNightPreparation(s)==='voile'&&dist(s.rack,s.player)>4.4)
+  else if(!buildActive()&&firstNightPreparation(s)==='voile'&&dist(s.rack,s.player)>4.4)
     direct(s.rack,description+' · Treuil : ',4.4);
-  else if(!mode&&!s.dawn&&s.region==='home'&&s.choice==='toit'&&dist(s.shelter,s.player)>2.45&&
+  else if(!buildActive()&&!s.dawn&&s.region==='home'&&s.choice==='toit'&&dist(s.shelter,s.player)>2.45&&
     !s.buildings.some(b=>b.kind==='feu'))direct(s.shelter,'Ton toit est prêt · ',2.45);
-  const halt=mode?null:shoalColdHalt(s,followingColdHalt);
+  const halt=buildActive()?null:shoalColdHalt(s,followingColdHalt);
   followingColdHalt=!!halt;
-  const refuge=!mode&&!blocked()&&!localCargo?homeColdRefuge(s):null;
+  const refuge=!buildActive()&&!blocked()&&!localCargo?homeColdRefuge(s):null;
   const underFirstStormCover=!s.dawn&&s.region==='home'&&cover.covered&&isWet(s.t);
   if(halt){localSchool=false;direct(halt,'Froid : halte sous toit · ',.65);}
   else if(refuge)direct(refuge,'Froid : refuge sous roche · ',REFUGE_COVER_RADIUS);
@@ -1162,20 +1226,20 @@ function hud(){
     // After landing, put the real weather risk before any suggestion to sail again.
     description='Froid : mets-toi à l’abri de la pluie';
     direction=null;objectivePoint=null;
-  }else if(!mode&&s.player.temp<=35&&!underFirstStormCover&&!(cover.covered&&cover.fire)){
+  }else if(!buildActive()&&s.player.temp<=35&&!underFirstStormCover&&!(cover.covered&&cover.fire)){
     const cold=voyage.atSea?'Froid : vise le mouillage':'Froid : cherche un abri et un feu';
     description=voyage.rockAhead?'Froid · recule de la roche':reefOnDirectRoute?'Froid · récif à contourner':cold+' · '+description;
   }
-  const wallCover=!blocked()&&!mode&&chargeWallCover(s);
+  const wallCover=!blocked()&&!buildActive()&&chargeWallCover(s);
   const coverText=wallCover?'Palissade entre toi et le Fend-Sel.':'';
   if(combatCover.textContent!==coverText)combatCover.textContent=coverText;
   hint.hidden=wallCover;
-  const threat=!wallCover&&!blocked()&&!mode?nearbyCharge(s):null;
+  const threat=!wallCover&&!blocked()&&!buildActive()?nearbyCharge(s):null;
   if(threat){
     description='Fend-Sel en attaque';
     direction=dist(threat,s.player)>.7?screenOctant(threat.x-s.player.x,threat.z-s.player.z,azimuth):null;
   }
-  const patelleThreat=!blocked()&&!mode&&patelleNear(s)&&(s.patelle?.phase==='redressement'||s.patelle?.phase==='souffle');
+  const patelleThreat=!blocked()&&!buildActive()&&patelleNear(s)&&(s.patelle?.phase==='redressement'||s.patelle?.phase==='souffle');
   if(patelleThreat){
     description=s.patelle?.phase==='redressement'?'Patelle : écarte-toi sur le côté':'Souffle de la Patelle';
     // La flèche de cap serait lue comme une direction d’esquive.
@@ -1185,7 +1249,7 @@ function hud(){
   // No destination diamond on an enemy; keep the once-only attack announcement unchanged.
   if(wallCover||threat)objectivePoint=null;
   const normalCap=objective(s), calm=!threat&&!wallCover&&!patelleThreat&&s.player.temp>35;
-  const atQuietQuay=normalCap===OPEN_QUAY_CAP&&calm&&!mode&&!blocked()&&foot?.kind==='boat'&&voyage.action==='embark'&&
+  const atQuietQuay=normalCap===OPEN_QUAY_CAP&&calm&&!buildActive()&&!blocked()&&foot?.kind==='boat'&&voyage.action==='embark'&&
     s.region==='home'&&s.shoalVisited&&s.nav.mode==='moored'&&s.nav.dock==='home'&&
     !(s.enemy?.phase==='traque'&&dist(s.enemy,s.player)<7);
   const planks=atQuietQuay?readyPlanksNearby(s):0;
@@ -1209,9 +1273,9 @@ function hud(){
   if(gatherLabel.textContent!==visibleActionLabel)gatherLabel.textContent=visibleActionLabel;
   const axeNode=foot?.kind==='gather'?reach(s):undefined;
   const invisibleCable=!!mode&&cableBuildBlocked(s,cableAssetsReady(),mode,getPlace())||foot?.kind==='carrelet'&&heavyCableCommandBlocked(s,cableAssetsReady(),foot.action);
-  gatherButton.disabled=!!invisibleCable||cableTransitBarrier()||!passReady&&pontonBlocked()||refugeWaiting||voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action)||!!axeNode&&!!axeReason({kind:'gather',resource:axeNode.kind})||foot?.kind==='carrelet'&&!!carreletReason(foot.action)||!!foot&&!!quayReason(foot.kind);
+  gatherButton.disabled=!!j2Mode&&$<HTMLButtonElement>('place').disabled||!!invisibleCable||cableTransitBarrier()||!passReady&&pontonBlocked()||refugeWaiting||voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action)||!!axeNode&&!!axeReason({kind:'gather',resource:axeNode.kind})||foot?.kind==='carrelet'&&!!carreletReason(foot.action)||!!foot&&!!quayReason(foot.kind);
   gatherButton.classList.toggle('primary',!gatherButton.disabled&&!blocked()&&(voyage.atSea?!gatherButton.disabled:foot!==null&&footActionReady(s,foot))&&!canotEmbarkBarrier(session,canotReady()));
-  const actionName=mode?'Action : placer la pièce':ouvrage?.actionName??(foot&&foot.label!=='Agir'?foot.hint:actionLabel);
+  const actionName=buildActive()?'Action : placer la pièce':ouvrage?.actionName??(foot&&foot.label!=='Agir'?foot.hint:actionLabel);
   if(gatherButton.getAttribute('aria-label')!==actionName)gatherButton.setAttribute('aria-label',actionName);
   const describedBy=gatherButton.getAttribute('aria-describedby');
   const helpId=cargoText?voyageCargo.id:ouvrage?.actionName&&!wallCover&&description===ouvrage.hint?hint.id:null;
@@ -1221,7 +1285,7 @@ function hud(){
   surveyHud();
 }
 
-const stopOrbit=bindOrbitDrag(canvas,()=>!blocked()&&!mode,delta=>scene.dragTurn(delta));
+const stopOrbit=bindOrbitDrag(canvas,()=>!blocked()&&!buildActive(),delta=>scene.dragTurn(delta));
 const joystick=$('joystick'),knob=$('knob');
 function joymove(e:PointerEvent){
   const b=joystick.getBoundingClientRect(),r=Math.max(22,Math.min(b.width,b.height)*.34);
@@ -1239,19 +1303,21 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])joystick.a
 });
 function aimBuild(x:number,y:number){
   const p=scene.aim(x,y,isFloorMode());
+  if(j2Mode==='ramp'){if(!p)return false;const target=j2Candidates().sort((a,b)=>dist(p,a)-dist(p,b))[0];if(target&&dist(p,target)<2){j2Target=target.id;j2CacheKey='';renderGhost();hud();return true;}return false;}
+  if(j2Mode==='kit'){if(!p)return false;placement={x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10};renderGhost();hud();return true;}
   if(!p){if(isFloorMode()){selectedFloor=null;placement=null;renderGhost();hud();}return false;}
   if(isFloorMode())selectedFloor=p.floorId??null;
   explicitAlignment=false;placement=mode&&ajustable(mode)?{x:p.x,z:p.z}:{x:Math.round(p.x),z:Math.round(p.z)};highlightBuild();renderGhost();hud();
   return true;
 }
-const stopBuildTap=bindBuildTap(canvas,()=>!!mode&&!blocked(),aimBuild);
+const stopBuildTap=bindBuildTap(canvas,()=>!!buildActive()&&!blocked(),aimBuild);
 canvas.addEventListener('pointermove',e=>{
-  if(!mode||blocked()||e.pointerType==='touch'||isFloorMode())return;
+  if(!buildActive()||blocked()||e.pointerType==='touch'||isFloorMode())return;
   aimBuild(e.clientX,e.clientY);
 });
 canvas.addEventListener('pointerup',e=>{
-  if(!mode||blocked()||e.pointerType==='touch')return;
-  if(aimBuild(e.clientX,e.clientY)&&e.pointerType==='mouse'&&e.button===0&&!isFloorMode()&&!movingId)applyBuild();
+  if(!buildActive()||blocked()||e.pointerType==='touch')return;
+  if(aimBuild(e.clientX,e.clientY)&&e.pointerType==='mouse'&&e.button===0&&!isFloorMode()&&!movingId&&!j2Mode)applyBuild();
 });
 canvas.addEventListener('wheel',e=>{if(!blocked()){scene.zoom(e.deltaY>0?1:-1);e.preventDefault();}},{passive:false});
 
@@ -1289,11 +1355,11 @@ $('return-title').addEventListener('click',()=>{
 $('save').addEventListener('click',()=>save(true));
 bindTouchAction($<HTMLButtonElement>('gather'),action);
 bindTouchAction(quaySail,()=>{
-  if(quaySail.hidden||blocked()||mode||!sailclothNearby(s)||footInteraction(s).kind!=='boat')return;
+  if(quaySail.hidden||blocked()||buildActive()||!sailclothNearby(s)||footInteraction(s).kind!=='boat')return;
   openSailcloth(quaySail);
 });
 bindTouchAction(quayLift,()=>{
-  if(quayLift.hidden||blocked()||mode||!canLiftQuayCounterweight(s))return;
+  if(quayLift.hidden||blocked()||buildActive()||!canLiftQuayCounterweight(s))return;
   performCarrelet('lift');
 });
 function strike(){
@@ -1349,7 +1415,7 @@ function refreshStationBook(){
 function drawCamp(list:HTMLElement,focus?:CampFocus){
   let nextFocus:HTMLElement|undefined;
   const nearby=s.buildings.filter(b=>legacyBuildingShore(b)===s.region).sort((a,b)=>dist(a,s.player)-dist(b,s.player));
-  if(!nearby.length)list.textContent='Rien de construit sur cette rive. Construis un potager pour cultiver des baies ou du lin, ou une scierie pour débiter du bois.';
+  if(!nearby.length&&!(s.region==='home'&&s.j2?.kits.length))list.textContent='Rien de construit sur cette rive. Construis un potager pour cultiver des baies ou du lin, ou une scierie pour débiter du bois.';
   for(const b of nearby){
     const card=document.createElement('article'),title=document.createElement('strong');
     card.className='camp-card';
@@ -1496,6 +1562,27 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       button(materials?'Démonter · récupérer '+materials:'Démonter · aucun matériau rendu','remove',!!dependents.length||occupiedFloor);
       recycle.append(card.lastElementChild!);
     }
+  }
+  if(s.region==='home')for(const k of s.j2?.kits??[]){
+    const card=document.createElement('article'),title=document.createElement('strong'),info=document.createElement('p'),distance=dist(k,s.player);
+    card.className='camp-card';title.append(planIcon('j2-kit'),'Palier n° '+k.id.slice(5)+' · +72 cm');
+    const range=document.createElement('span');range.textContent=distance.toFixed(1).replace('.',',')+' m';title.append(range);
+    info.textContent=k.ramp?'Quatre pilotis · Rampe reliée':'Quatre pilotis · Rampe à relier';card.append(title,info);list.append(card);
+    if(distance>3.5)continue;
+    if(!k.ramp){
+      const ramp=document.createElement('button');ramp.type='button';ramp.textContent='Relier une rampe · '+j2CostText('ramp');
+      ramp.onclick=()=>{if(!book.open||session.excursion)return;book.close();prepareBuild();prepareJ2('ramp');j2Target=k.id;j2CacheKey='';renderGhost();hud();};
+      card.append(ramp);
+    }
+    const recycle=document.createElement('details'),label=document.createElement('summary');label.textContent='Démontage';recycle.append(label);card.append(recycle);
+    for(const part of (k.ramp?['ramp']:['kit']) as ('ramp'|'kit')[]){
+      const check=canRemoveJ2(s,k.id,part),btn=document.createElement('button');btn.type='button';btn.disabled=!check.ok||j2Blocked();btn.title=check.why;
+      const text='Démonter '+(part==='ramp'?'la rampe':'le palier')+' · récupérer '+j2CostText(part);btn.textContent=text;
+      btn.onclick=()=>{if(!btn.dataset.confirm){btn.dataset.confirm='yes';btn.textContent='Confirmer · '+j2CostText(part)+' rendus';return;}
+        if(!book.open||session.excursion||j2Blocked())return;const r=removeJ2(s,k.id,part);if(r.ok)scene.presentJ2(s);outcome(r,'outil');drawBook();$('book-note').textContent=r.why;};
+      recycle.append(btn);
+    }
+    if(s.j2?.on?.id===k.id){const warn=document.createElement('p');warn.textContent='Redescends avant le démontage.';card.append(warn);}
   }
   nextFocus?.focus();
 }
@@ -1655,7 +1742,7 @@ closeBookButton.onclick=()=>book.close();
 book.addEventListener('close',()=>{note.hidden=true;noteTime=0;});
 $('craft').onclick=openBook;
 function toggleWatch(){
-  if(blocked()||mode||atSea(s))return;
+  if(blocked()||buildActive()||atSea(s))return;
   if(watching){const rain=watching==='pluie';watching=null;lag=0;feedback(rain?'Attente interrompue.':'Veille interrompue.');hud();return;}
   const can=watchAvailability(s);
   if(!can.ok){feedback(can.why,false);return;}
@@ -1664,7 +1751,7 @@ function toggleWatch(){
 }
 watchButton.addEventListener('click',toggleWatch);
 function setPassage(course:'large'|'chenal'){
-  if(blocked()||mode||voyageBar.hidden||atSea(s))return;
+  if(blocked()||buildActive()||voyageBar.hidden||atSea(s))return;
   const compact=routeExpanded;
   routeExpanded=false;
   outcome(choosePassage(s,course));
@@ -1677,6 +1764,7 @@ surveyOpen.addEventListener('click',showSurvey);
 $('survey-close').addEventListener('click',()=>{closeSurvey();hud();buildTool.focus({preventScroll:true});});
 chalkDraw.addEventListener('click',()=>surveyAct('draw'));chalkErase.addEventListener('click',()=>surveyAct('erase'));
 function pivoter(){
+  if(j2Mode==='ramp')return;
   if(mode&&ajustable(mode)&&liaisonActive()){
     const cible=getPlace();
     placement={x:cible.x,z:cible.z};
@@ -1700,7 +1788,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>b.addEv
 document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.addEventListener('click',()=>{
   if(construction.hidden||movingId)return;
   const item=b.dataset.build;
-  if(item==='caillebotis'||item==='feu'||item==='mur'||item==='porte'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){if(item!==mode){resetFloorMode();allowCrate=false;explicitAlignment=false;useMetalFeet=false;}mode=item;highlightBuild();renderGhost();hud();}
+  if(item==='caillebotis'||item==='feu'||item==='mur'||item==='porte'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){if(item!==mode||j2Mode){resetJ2Mode();resetFloorMode();allowCrate=false;explicitAlignment=false;useMetalFeet=false;}mode=item;highlightBuild();renderGhost();hud();}
 }));
 $('camera-left').addEventListener('click',()=>rotateCamera(-Math.PI/4));
 $('camera-right').addEventListener('click',()=>rotateCamera(Math.PI/4));
@@ -1770,7 +1858,7 @@ window.addEventListener('keydown',e=>{
     if(!map.hidden)closeMap();
     else if(!choices.hidden)closeSailcloth();
     else if(surveying){closeSurvey();hud();}
-    else if(mode){cancelBuild();hud();}
+    else if(buildActive()){cancelBuild();hud();}
     else pause();
     return;
   }
@@ -1778,7 +1866,7 @@ window.addEventListener('keydown',e=>{
   if(blocked())return;
   // Ces commandes au clavier doivent activer le bouton, sans lancer un coup.
   if(k===' '&&(e.target===quayLift||e.target===quaySail||e.target===mapButton||e.target===surveyOpen||e.target===surveyAlign||e.target===ferrureButton||
-    (e.target instanceof HTMLButtonElement&&(cablePanel.contains(e.target)||surveyPanel.contains(e.target)||(!!movingId&&construction.contains(e.target))))))return;
+    (e.target instanceof HTMLButtonElement&&(cablePanel.contains(e.target)||surveyPanel.contains(e.target)||((!!movingId||!!j2Mode)&&construction.contains(e.target))))))return;
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   keys.add(k);
   if(k==='e')action();
@@ -1788,7 +1876,7 @@ window.addEventListener('keydown',e=>{
   else if(k==='b')prepareBuild();
   else if(k==='m')openMap();
   else if(k==='t'&&!session.excursion)toggleWatch();
-  else if(k==='r'&&mode)pivoter();
+  else if(k==='r'&&buildActive())pivoter();
 });
 window.addEventListener('keyup',e=>{
   const k=e.key.toLowerCase();
@@ -1892,7 +1980,7 @@ function frame(now:number){
     azimuth=scene.viewAngle();
     if(active)combatImpact.draw(scene.screenOf);
     if(!menu.hidden)modelStatus();
-    const showGuide=!trip&&!blocked()&&!mode;
+    const showGuide=!trip&&!blocked()&&!buildActive();
     const cargoGuide=showGuide&&localCargo;
     const p=!showGuide?null:cargoGuide?scene.screenCargo():objectivePoint?scene.screenOf(objectivePoint):null;
     marker.hidden=!p||p.y<innerHeight*.19||p.y>innerHeight*.72;

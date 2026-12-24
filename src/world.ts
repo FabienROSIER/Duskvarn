@@ -641,36 +641,65 @@ function j2ValidPlan(s:State,k:J2Kit){
   return planPlatform(k,j2Ground(s),{protectedArea:(x,z)=>j2Protected(s,{x,z},k)});
 }
 const J2_COST={kit:{bois:7,pierre:3,planche:2,corde:1},ramp:{bois:3,pierre:0,planche:0,corde:1}} as const;
-function j2Payment(s:State,kind:keyof typeof J2_COST,refund=false){
+type J2Part=keyof typeof J2_COST;
+type J2Preview=Result&{platform?:Platform};
+export function j2CostText(kind:J2Part){
+  const c=J2_COST[kind];return [c.bois&&c.bois+' bois',c.pierre&&c.pierre+' pierre',c.planche&&c.planche+' planches',c.corde&&c.corde+' corde'].filter(Boolean).join(', ');
+}
+function j2CanPay(s:State,kind:J2Part,refund=false){
   if(!s.atelier?.bench2)return false;
   const c=J2_COST[kind],a=s.atelier,b=s.bag;
-  if(refund?(b.bois+c.bois>MATERIAL_LIMIT||b.pierre+c.pierre>MATERIAL_LIMIT||a.planche+c.planche>99||a.corde+c.corde>99):
-    (b.bois<c.bois||b.pierre<c.pierre||a.planche<c.planche||a.corde<c.corde))return false;
-  const d=refund?1:-1;b.bois+=d*c.bois;b.pierre+=d*c.pierre;a.planche+=d*c.planche;a.corde+=d*c.corde;return true;
+  return refund?(b.bois+c.bois<=MATERIAL_LIMIT&&b.pierre+c.pierre<=MATERIAL_LIMIT&&a.planche+c.planche<=99&&a.corde+c.corde<=99):
+    (b.bois>=c.bois&&b.pierre>=c.pierre&&a.planche>=c.planche&&a.corde>=c.corde);
+}
+function j2Payment(s:State,kind:J2Part,refund=false){
+  if(!j2CanPay(s,kind,refund))return false;
+  const c=J2_COST[kind],a=s.atelier!,b=s.bag,d=refund?1:-1;
+  b.bois+=d*c.bois;b.pierre+=d*c.pierre;a.planche+=d*c.planche;a.corde+=d*c.corde;return true;
+}
+export function previewJ2Kit(s:State,pose:P&{a:number}):J2Preview{
+  if(atSea(s)||s.region!=='home'||s.j2?.on||dist(s.player,pose)>9||!Number.isFinite(pose.x+pose.z+pose.a)||Math.abs(pose.a)>100)return refused('Assise J2 sur le Rivage requise.');
+  const k:J2Kit={id:'pose-'+(s.serial+1),x:pose.x,z:pose.z,a:pose.a};
+  const physical=planPlatform(k,j2Ground(s));if(!physical.ok)return refused(physical.why);
+  const platform=physical.platform,fail=(why:string)=>({...refused(why),platform});
+  if(s.buildings.length+j2Parts(s)>=100)return fail('Limite de construction atteinte');
+  const plan=j2ValidPlan(s,k);if(!plan.ok)return fail(plan.why);
+  const probe:State={...s,j2:{kits:[...(s.j2?.kits??[]),k]}};
+  if(probe.j2!.kits.some(o=>o!==k&&!j2ValidPlan(probe,o).ok))return fail('Laisse chaque accès dégagé.');
+  if(occupied(J2_DECK,frame(k,-k.a).local(s.player),PLAYER_CLEARANCE))return fail('Quitte le palier.');
+  if(!j2CanPay(s,'kit'))return fail('Établi II et matériaux requis.');
+  return {...accepted('Assise sur quatre pilotis.'),platform};
 }
 export function placeJ2Kit(s:State,pose:P&{a:number}):Result{
-  if(atSea(s)||s.region!=='home'||s.j2?.on||dist(s.player,pose)>9||!Number.isFinite(pose.x+pose.z+pose.a)||Math.abs(pose.a)>100)return refused('Assise J2 sur le Rivage requise.');
-  if(s.buildings.length+j2Parts(s)>=100)return refused('Limite de construction atteinte');
-  const k:J2Kit={id:'pose-'+(s.serial+1),x:pose.x,z:pose.z,a:pose.a};
-  const plan=j2ValidPlan(s,k);if(!plan.ok)return refused(plan.why);
-  const probe:State={...s,j2:{kits:[...(s.j2?.kits??[]),k]}};
-  if(probe.j2!.kits.some(o=>o!==k&&!j2ValidPlan(probe,o).ok))return refused('Laisse chaque accès dégagé.');
-  if(occupied(J2_DECK,frame(k,-k.a).local(s.player),PLAYER_CLEARANCE))return refused('Quitte le palier.');
+  const check=previewJ2Kit(s,pose);if(!check.ok||!check.platform)return check;
   if(!j2Payment(s,'kit'))return refused('Établi II et matériaux requis.');
-  ++s.serial;(s.j2??={kits:[]}).kits.push(k);j2Cache.set(k,plan.platform);return accepted('Palier et quatre pilotis posés.');
+  const k:J2Kit={id:'pose-'+ ++s.serial,x:pose.x,z:pose.z,a:pose.a};
+  (s.j2??={kits:[]}).kits.push(k);j2Cache.set(k,check.platform);return accepted('Palier et quatre pilotis posés.');
 }
-export function attachJ2Ramp(s:State,id:string):Result{
+export function previewJ2Ramp(s:State,id:string):J2Preview{
   const k=s.j2?.kits.find(k=>k.id===id);
   if(!k||k.ramp||s.region!=='home'||atSea(s)||s.j2?.on||dist(s.player,k)>3.5||s.buildings.length+j2Parts(s)>=100)return refused('Rampe indisponible.');
-  if(occupied(J2_RAMP,frame(k,-k.a).local(s.player),PLAYER_CLEARANCE))return refused('Quitte la rampe.');
   const plan=j2ValidPlan(s,k);if(!plan.ok)return refused(plan.why);
+  const platform=plan.platform,fail=(why:string)=>({...refused(why),platform});
+  if(occupied(J2_RAMP,frame(k,-k.a).local(s.player),PLAYER_CLEARANCE))return fail('Quitte la rampe.');
+  if(!j2CanPay(s,'ramp'))return fail('Matériaux requis.');
+  return {...accepted('Rampe prête à relier.'),platform};
+}
+export function attachJ2Ramp(s:State,id:string):Result{
+  const check=previewJ2Ramp(s,id);if(!check.ok)return check;
+  const k=s.j2!.kits.find(k=>k.id===id)!;
   if(!j2Payment(s,'ramp'))return refused('Matériaux requis.');
   k.ramp=true;return accepted('Rampe reliée au palier.');
 }
-export function removeJ2(s:State,id:string,part:'kit'|'ramp'):Result{
+export function canRemoveJ2(s:State,id:string,part:J2Part):Result{
   const k=s.j2?.kits.find(k=>k.id===id);
   if(!k||s.region!=='home'||atSea(s)||dist(s.player,k)>3.5||s.j2?.on?.id===id||
     (part==='kit'?!!k.ramp:part!=='ramp'||!k.ramp))return refused('Ouvrage occupé ou dépendant.');
+  return j2CanPay(s,part,true)?accepted('Démontage possible.'):refused('Stock plein.');
+}
+export function removeJ2(s:State,id:string,part:J2Part):Result{
+  const check=canRemoveJ2(s,id,part);if(!check.ok)return check;
+  const k=s.j2!.kits.find(k=>k.id===id)!;
   if(!j2Payment(s,part,true))return refused('Stock plein.');
   if(part==='ramp')delete k.ramp;
   else {s.j2!.kits=s.j2!.kits.filter(o=>o!==k);if(!s.j2!.kits.length)delete s.j2;}

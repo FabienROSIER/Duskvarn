@@ -57,3 +57,7 @@ export function j2AssetBarrier(s:State,ready:boolean,excursion:boolean){
 export function j2MountKey(s:State){
  return JSON.stringify([s.seed,...(s.j2?.kits.map(k=>[k.id,k.x,k.z,k.a,!!k.ramp])??[])]);
 }
+
+export function j2PreviewKey(p:Platform,ramp:boolean,rampOnly:boolean){
+ return JSON.stringify([p.pose,p.datum,ramp,rampOnly]);
+}

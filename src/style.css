@@ -414,3 +414,6 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 .builder .ferrure-icon {fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 
 .floor-placement:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-block:4px}#floor-next{flex-basis:100%}.floor-placement button{flex:1;min-width:0}.floor-placement button[aria-pressed=true]{border-color:#f6dfa3;box-shadow:inset 0 0 0 1px #f6dfa3}
+/* J2 LAB: dedicated readable plans; keep the ordinary catalogue's grid unchanged. */
+.blueprints #build-j2-kit,.blueprints #build-j2-ramp{grid-column:span 6}
+#j2-placement button{min-height:36px}
