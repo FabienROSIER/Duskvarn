@@ -157,6 +157,10 @@ for(const a of [0,Math.PI/4,Math.PI/2])test('fenêtre I : balayage du joueur, d�
 test('fenêtre I : garde du joueur sur un bout, absence de surface porteuse et de ferrage',()=>{
  const {s,p}=camp(),a=Math.PI/4;
  stand(s,axis(p,a,1.31,.10));
+ // The reference door and future window need an atelier near this displaced
+ // player, beyond the initial bench's reach; keep it outside the wall footprint.
+ addFixture(s,'etabli',axis(p,a,3.8,.10));
+ assert.equal(g.canPlace(s,'porte',p,a).why,'Tu te tiens sur l’emplacement');
  assert.equal(g.canPlace(s,'mur',p,a).why,'Tu te tiens sur l’emplacement');
  rejects(s,p,a,'Tu te tiens sur l’emplacement');
  stand(s,axis(p,a,0,1.3));
