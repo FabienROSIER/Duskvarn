@@ -30,10 +30,18 @@ test('la variante remplace atomiquement le bâti permanent seulement; lame/stock
  }
 });
 test('achats seulement : gardes spécifiques, panne tardive libérée et reprise distincte',async()=>{
- for(const action of ['bench2','brace','improve']){assert.match(stationUpgradeReason(action,'attente'),/chargement/);assert.match(stationUpgradeReason(action,'indisponible'),/indisponible/);assert.equal(stationUpgradeReason(action,'blender'),'');}
- for(const action of ['collect','sciage','lin','remove','axe2'])assert.equal(stationUpgradeReason(action,'indisponible'),'');
+ for(const action of ['bench2','brace','improve']){assert.match(stationUpgradeReason(action,'attente','blender'),/chargement/);assert.match(stationUpgradeReason(action,'indisponible','blender'),/indisponible/);assert.equal(stationUpgradeReason(action,'blender','blender'),'');}
+ for(const action of ['collect','sciage','lin','remove','axe2'])assert.equal(stationUpgradeReason(action,'indisponible','blender'),'');
  let finish!:(v:{dispose():void})=>void;const gone:number[]=[],attempts:number[]=[];
  const slot=createAtelierAssetSlot(n=>{attempts.push(n);return n===1?new Promise(r=>finish=r):Promise.resolve({dispose(){gone.push(2);}});},()=>{},5);
  await slot.request();assert.equal(slot.status(),'indisponible');await slot.request();assert.deepEqual(attempts,[1]);await slot.request(true);assert.equal(slot.status(),'blender');
  finish({dispose(){gone.push(1);}});await new Promise(r=>setTimeout(r,0));assert.deepEqual(gone,[1]);slot.dispose();assert.deepEqual(gone,[1,2]);
+});
+
+test('Établi II neuf exige aussi le pack historique, pas les autres achats ni opérations possédées',()=>{
+ assert.match(stationUpgradeReason('bench2','blender','attente'),/Établi II 3D en chargement/);
+ assert.match(stationUpgradeReason('bench2','blender','indisponible'),/Établi II 3D indisponible/);
+ assert.equal(stationUpgradeReason('bench2','blender','blender'),'');
+ assert.match(stationUpgradeReason('bench2','indisponible','blender'),/Bâti amélioré 3D indisponible/);
+ for(const a of ['brace','improve','collect','remove','sciage'])assert.equal(stationUpgradeReason(a,'blender','indisponible'),'');
 });

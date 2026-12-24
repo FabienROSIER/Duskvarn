@@ -29,3 +29,23 @@ test('pack indisponible : vrai bâti ancien, achat neuf bloqué puis rétabli sa
  await page.locator('#craft').tap();await page.getByRole('button',{name:'Établi',exact:true}).tap();await expect(buy).toBeEnabled();await buy.tap();await expect(buy).toHaveText('Équipé');await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-station-upgrade-etabli','1|0|0');
  expect((await read()).atelier).toMatchObject({planche:16,corde:18,bench2:true});
 });
+
+test('achat Établi II attend aussi le pack historique réellement validé',async({page})=>{
+ test.setTimeout(90000);const s=camp(false);s.serial=4;
+ await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+ let attempts=0,retry='',reject!:()=>void;const held=new Promise<void>(r=>reject=r);
+ await page.route(/\/assets\/Ateliers-[^?]+\.glb(?:\?.*)?$/,async r=>{if(++attempts===1){await held;return r.abort();}retry=r.request().url();return r.continue();});
+ const scene=page.locator('#scene');await page.goto('/');await page.locator('#continue').tap();await waitRefugeReady(page);
+ await expect(scene).toHaveAttribute('data-bench','blender',{timeout:30000});await expect(scene).toHaveAttribute('data-station-upgrades','blender');
+ await page.locator('#craft').tap();await page.getByRole('button',{name:'Établi',exact:true}).tap();const buy=page.locator('[data-recipe="bench2"]');
+ try{
+   await expect(buy).toBeDisabled();await expect(scene).toHaveAttribute('data-ateliers','chargement');await expect(buy).toContainText('Établi II 3D en chargement');
+ }finally{reject();}
+ await expect(scene).toHaveAttribute('data-ateliers','indisponible');await expect(buy).toBeDisabled();await expect(buy).toContainText('Établi II 3D indisponible');
+ await page.locator('#close-book').tap();await page.locator('#pause').tap();await expect(page.locator('#models-status')).toContainText('Établi II et caillebotis · indisponible');
+ const read=async()=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;expect((await read()).atelier).toMatchObject({planche:20,corde:20});expect((await read()).atelier?.bench2).not.toBe(true);expect((await read()).bag).toEqual(s.bag);
+ await page.locator('#retry-models').tap();await expect(scene).toHaveAttribute('data-ateliers','blender',{timeout:30000});expect(new URL(retry).searchParams.get('retry')).toBe('2');expect(attempts).toBe(2);
+ await page.locator('#resume').tap();await page.locator('#craft').tap();await page.getByRole('button',{name:'Établi',exact:true}).tap();await expect(buy).toBeEnabled();await buy.tap();await expect(buy).toHaveText('Équipé');await page.locator('#close-book').tap();
+ await expect(scene).toHaveAttribute('data-station-upgrade-etabli','1|0|0');await expect(scene).toHaveAttribute('data-ateliers-rendus','0|1|0|0|0');
+ expect((await read()).atelier).toMatchObject({planche:16,corde:18,bench2:true});expect((await read()).bag.pierre).toBe(s.bag.pierre-5);
+});

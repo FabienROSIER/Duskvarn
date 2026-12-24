@@ -991,7 +991,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const benchAsset=createAtelierAssetSlot(async n=>(await import('./etabli-blender.ts')).makeWorkbench(
     constructionRetryUrl(new URL('./assets/etabli.glb',import.meta.url).href,n)),v=>canvas.dataset.bench=v);
   const ateliersAsset=createAtelierAssetSlot(async n=>(await import('./ateliers-blender.ts')).makeAteliers(
-    constructionRetryUrl(new URL('../art/da-public-2212/ateliers/Ateliers.glb',import.meta.url).href,n)),v=>canvas.dataset.ateliers=v);
+    constructionRetryUrl(new URL('../art/da-public-2212/ateliers/Ateliers.glb',import.meta.url).href,n)),v=>{
+      canvas.dataset.ateliers=v;canvas.dispatchEvent(new Event('ateliers-model-status'));
+    });
   const trianglesAsset=createAtelierAssetSlot(n=>makeTrianglePack(
     constructionRetryUrl(new URL('./assets/caillebotis-triangles.glb',import.meta.url).href,n)),v=>canvas.dataset.caillebotisTriangles=v);
   canvas.dataset.stationUpgrades='attente';
@@ -2229,7 +2231,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
+    draw,drawCloches,drawTitle,gesture,aim,screenOf,screenCargo,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},

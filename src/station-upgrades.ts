@@ -41,7 +41,11 @@ export function replaceStationMesh(current:Mesh,part:Part){
  if(current.material!==part.material)current.material=part.material;
 }
 /** Seulement l'achat neuf du niveau visuel : jamais la production, la reprise ou le retrait. */
-export function stationUpgradeReason(action:string,status:AtelierStatus|string|undefined){
- if(!['bench2','brace','improve'].includes(action)||status==='blender')return '';
- return status==='indisponible'?'Bâti amélioré 3D indisponible · Pause pour recharger.':'Bâti amélioré 3D en chargement.';
+export function stationUpgradeReason(action:string,status:AtelierStatus|string|undefined,benchPack?:AtelierStatus|string){
+ if(!['bench2','brace','improve'].includes(action))return '';
+ if(status!=='blender')return status==='indisponible'?'Bâti amélioré 3D indisponible · Pause pour recharger.':'Bâti amélioré 3D en chargement.';
+ // A new workbench II needs the validated historic model too: the renderer selects
+ // the complete replacement only over a known II base, not an unavailable pack.
+ if(action==='bench2'&&benchPack!=='blender')return benchPack==='indisponible'?'Établi II 3D indisponible · Pause pour recharger.':'Établi II 3D en chargement.';
+ return '';
 }
