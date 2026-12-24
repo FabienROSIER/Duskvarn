@@ -1,3 +1,6 @@
+import {createAuthority,previewAuthority,type AuthorityContext,type AuthorityGeometry,type AuthorityInit,type LegacySummary,type Funds,type Cost} from './construction-mezzanine-authority.ts';
+import {worldPoint as j6WorldPoint,localPoint as j6LocalPoint,sweepLevelVolumes as j6Sweep,type Pose as J6Pose,type Volume as J6Volume} from './construction-mezzanine.ts';
+import type {FoundationMode as J6Mode} from './construction-mezzanine-terrain.ts';
 import {J3,planExtension,advanceTerrace,terraceHeight,type ExtensionPlatform} from './construction-extension.ts';
 import {CANOPY_POSTS,CANOPY_POST_RADIUS,CANOPY_POST_CENTRES,canopyPoint,canopyAreas,canopyConflict,canopyGroundValid,canopySocketFits,polygonsOverlap,rectWorld,constructionEnvelope} from './construction-auvent.ts';
 import {J2,planPlatform,advancePlatform,footHeight,worldPoint,type Platform} from './construction-elevation.ts';
@@ -1240,7 +1243,7 @@ function floorActivationBlocker(s:State,f:Building):string|null{
   for(const x of [-.70,0,.70])for(const z of [-.67,0,.67]){const n=axis.normal(x,z);if(insideSolid(s,{x:f.x+n.x,z:f.z+n.z},PLAYER_CLEARANCE))return 'Le plancher doit rester dégagé.';}
   return null;
 }
-function crateAccess(s:State,b:Building,fromPlayer:boolean,floor?:Building,reversibleDoors=false):boolean{
+function crateAccess(s:State,b:Building,fromPlayer:boolean,floor?:Building,reversibleDoors=false,extraRouteBlocked?:(from:P,to:P,height:(p:P)=>number)=>boolean):boolean{
   if(legacyBuildingShore(b)!==s.region||fromPlayer&&(atSea(s)||dist(s.player,b)>3.5))return false;
   const axis=frame(b,-b.a);
   const point=(x:number,z:number)=>{const d=axis.normal(x,z);return {x:b.x+d.x,z:b.z+d.z};};
@@ -1258,6 +1261,7 @@ function crateAccess(s:State,b:Building,fromPlayer:boolean,floor?:Building,rever
   function route(from:P,to:P){
     if(insideSolid(fixed,to,PLAYER_CLEARANCE)||solidHit(fixed,from,to,PLAYER_CLEARANCE)||
       reversibleDoors&&(insideSolid(fixed,from,PLAYER_CLEARANCE)||doors.some(d=>!doorPassable(d,from,to))))return false;
+    if(extraRouteBlocked?.(from,to,h))return false;
     const steps=Math.max(1,Math.ceil(dist(from,to)/TERRAIN_PROBE));
     let before=from;
     for(let i=1;i<=steps;i++){const p={x:from.x+(to.x-from.x)*i/steps,z:from.z+(to.z-from.z)*i/steps};
@@ -2866,4 +2870,88 @@ export function manage(s:State,id:string,action:Job|'collect'|'improve'|'brace'|
   s.bag[job.input]-=job.cost;
   b.batch=batch;
   return accepted((batch.covered?'Débit sous auvent · durée −10% verrouillée':job.name+' en cours')+' · Ferme le carnet pour laisser passer le temps.');
+}
+
+/** J6 P1b LAB only: native read-only adapter, never called by gameplay/UI.
+ * No State fields, paid command, J6 capability, epoch or ticket exported here.
+ * Legacy heights are not all qualified for 3D coexistence. Exact historical
+ * polygons/reservations are explicit conservative NO-GO for projected overlap,
+ * NOT fabricated vertical colliders or a promise of passage under old roofs. */
+export type J6LegacyObstruction={owner:string;family:string;source:'construction-envelope'|'movement-hull'|'J2/J3-envelope'|'future-sail';policy:'native-projection-unqualified-height';polygon:P[]};
+export type J6NativeAudit=Result&{legacy?:LegacySummary;stock?:Funds;obstructions?:J6LegacyObstruction[]};
+function j6LegacySummary(s:State):LegacySummary|undefined{
+  const count=s.buildings.length+j2Parts(s),ids=[...s.buildings.map(b=>b.id),...(s.j2?.kits.flatMap(k=>k.extension?[k.id,k.extension.id]:[k.id])??[])];
+  if(!Number.isSafeInteger(s.serial)||s.serial<0||ids.some(id=>!/^pose-[1-9][0-9]*$/.test(id)||!Number.isSafeInteger(Number(id.slice(5)))||Number(id.slice(5))>s.serial)||new Set(ids).size!==ids.length||!j2CapValid(s))return;
+  const last=s.buildings.find(b=>b.id==='pose-'+s.serial),free=last&&s.choice==='toit'&&last.kind==='toit'&&last.roofPaid===undefined&&last.x===s.shelter.x&&last.z===s.shelter.z&&last.a===0&&Object.keys(last).every(k=>['id','kind','x','z','a'].includes(k))&&ids.every(id=>id===last.id||Number(id.slice(5))<s.serial);
+  return {count,ids,...(free?{freeSailLastId:last!.id}:{})};
+}
+function j6HullPoints(body:ReturnType<typeof rectangle>,origin:P,angle=0){const f=frame(origin,angle);return body.edges.map(e=>{const q=f.normal(e.a[0],e.a[1]);return {x:origin.x+q.x,z:origin.z+q.z};});}
+function j6NativeObstructions(s:State):J6LegacyObstruction[]|undefined{
+  const out:J6LegacyObstruction[]=[];
+  const add=(owner:string,family:string,source:J6LegacyObstruction['source'],p:P[])=>{if(p.length<3||p.some(q=>!Number.isFinite(q.x+q.z)))return false;out.push({owner,family,source,policy:'native-projection-unqualified-height',polygon:p});return true;};
+  for(const b of s.buildings){
+    // A future/unknown build cannot silently be treated as a point or air.
+    if(!Object.hasOwn(costs,b.kind)||!Number.isFinite(b.x+b.z+b.a))return;
+    if(legacyBuildingShore(b)!=='home')continue;
+    for(const p of constructionEnvelope(b))if(!add(b.id,b.kind,'construction-envelope',p))return;
+    for(const body of buildingBodies(b))if(!add(b.id,b.kind,'movement-hull',j6HullPoints(body,b,paroi(b.kind)?b.a:-b.a)))return;
+  }
+  for(const k of s.j2?.kits??[]){
+    if(!Number.isFinite(k.x+k.z+k.a)||!j2ValidPlan(s,k).ok)return;
+    for(const p of j2Envelope(k))if(!add(k.id,'J2/J3','J2/J3-envelope',p))return;
+    for(const body of k.ramp?[j2Deck(k),J2_RAMP]:[j2Deck(k)])if(!add(k.id,'J2/J3','movement-hull',j6HullPoints(body,k,-k.a)))return;
+  }
+  for(const h of REFUGE)if(!add('refuge','refuge','movement-hull',j6HullPoints(h,s.shelter)))return;
+  for(const h of VESTIGES_BODIES)if(!add('vestiges','vestiges','movement-hull',j6HullPoints(h,s.ruins)))return;
+  if(!s.choice)for(const p of constructionEnvelope({...s.shelter,a:0,kind:'toit'}))if(!add('voile-future','toit','future-sail',p))return;
+  return out;
+}
+/** Audit uses the actual native bag and atelier, no player inventory proxy or
+ * free-sail boolean supplied by callers. Snapshot is newly copied data. */
+export function auditJ6NativeReadOnly(s:State):J6NativeAudit{
+  try{const legacy=j6LegacySummary(s),obstructions=j6NativeObstructions(s);if(!legacy||!obstructions)return refused('État ou géométrie historique non qualifiés.');
+    const a=stock(s),funds:Funds={bag:{bois:s.bag.bois,pierre:s.bag.pierre},atelier:{planche:a.planche,corde:a.corde}};
+    if(![funds.bag.bois,funds.bag.pierre].every(n=>Number.isInteger(n)&&n>=0&&n<=MATERIAL_LIMIT)||![funds.atelier.planche,funds.atelier.corde].every(n=>Number.isInteger(n)&&n>=0&&n<=99))return refused('Stock historique invalide.');
+    return {...accepted('Audit J6 LAB : projection historique uniquement.'),legacy,stock:funds,obstructions};
+  }catch{return refused('État ou géométrie historique non qualifiés.');}
+}
+function j6VolumePolygon(p:J6Pose,v:J6Volume){const b=v.bounds;return [j6WorldPoint(p,b.xMin,b.zMin),j6WorldPoint(p,b.xMax,b.zMin),j6WorldPoint(p,b.xMax,b.zMax),j6WorldPoint(p,b.xMin,b.zMax)];}
+function j6NativeGuard(s:State,geometry:AuthorityGeometry,obstructions:J6LegacyObstruction[]):string|null{
+  // Polygons are exact native projections, not arbitrary AABB approximations.
+  // Refuse intersecting unqualified height, even a hypothetical vertical fit.
+  for(const o of obstructions){
+    const p=o.polygon,area=p.reduce((n,q,i)=>{const next=p[(i+1)%p.length];return n+q.x*next.z-next.x*q.z;},0);
+    if(!Number.isFinite(area)||Math.abs(area)<1e-7)return 'Géométrie historique non qualifiée : '+o.family;
+    const hull=polygon((area>0?p:[...p].reverse()).map(q=>[q.x,q.z] as const));
+    for(const {plan} of geometry.plans){
+      if(plan.volumes.some(v=>polygonsOverlap(j6VolumePolygon(plan.pose,v),p)))return 'Coexistence historique non qualifiée : '+o.family;
+      for(const route of plan.routes)if(route.sweeps.some(v=>occupied(hull,v.from,PLAYER_CLEARANCE)||occupied(hull,v.to,PLAYER_CLEARANCE)||sweep(hull,v.from,v.to,PLAYER_CLEARANCE)))return 'Accès historique non qualifié : '+o.family;
+    }
+  }
+  // Preserve the actual native crate access criterion (including native door
+  // alternatives, support floor height, terrain and solid collisions). The
+  // candidate adds only its actual XZ×Y sweep; never inserts fake Buildings.
+  const blocks=(from:P,to:P,h:(p:P)=>number)=>{
+    const steps=Math.max(1,Math.ceil(dist(from,to)/TERRAIN_PROBE));let prev=from,y=h(prev);if(!Number.isFinite(y))return true;
+    for(let i=1;i<=steps;i++){const q={x:from.x+(to.x-from.x)*i/steps,z:from.z+(to.z-from.z)*i/steps},ny=h(q);if(!Number.isFinite(ny))return true;
+      for(const {plan} of geometry.plans){const a=j6LocalPoint(plan.pose,prev.x,prev.z),b=j6LocalPoint(plan.pose,q.x,q.z);if(j6Sweep(a,b,y,ny,plan.volumes)||j6Sweep(a,b,y+.05,ny+.05,plan.volumes))return true;}prev=q;y=ny;
+    }return false;
+  };
+  if(s.buildings.some(b=>b.kind==='casier'&&legacyBuildingShore(b)==='home'&&crateAccess(s,b,false,undefined,true)&&!crateAccess(s,b,false,undefined,true,blocks)))return 'Laisse un accès praticable au casier.';
+  return null;
+}
+export type J6NativeReadOnlyPreview=Result&{quote?:{cost:Cost;memberId:string;refId:string;datum:number};legacy?:LegacySummary};
+/** D/L first placement only. No ticket or mutable authority returned: no paid
+ * native entrypoint until separate State/CAS/legacy-save integration approval. */
+export function previewJ6NativeReadOnly(s:State,intent:{kind:'D'|'L';pose:J6Pose;mode:J6Mode;perimeter?:'left'|'right'}):J6NativeReadOnlyPreview{
+  if(!intent||!['D','L'].includes(intent.kind)||Object.keys(intent).some(k=>!['kind','pose','mode','perimeter'].includes(k)))return refused('Plan J6 LAB non qualifié.');
+  if(s.region!=='home'||atSea(s)||s.j2?.on||heldCounterweight(s)||!s.atelier?.bench2||!s.buildings.some(b=>b.kind==='etabli')||Math.abs(playerFootHeight(s)-constructionGround(s,s.player.x,s.player.z))>1e-8||insideSolid(s,s.player,PLAYER_CLEARANCE))return refused('Assise J6 sur le sol du Rivage, Établi II acquis et joueur à terre requis.');
+  const a=auditJ6NativeReadOnly(s);if(!a.ok||!a.legacy||!a.stock||!a.obstructions)return refused(a.why);
+  const init:AuthorityInit={epoch:0,serial:s.serial,stock:a.stock,legacy:a.legacy,player:{owner:'player',x:s.player.x,z:s.player.z,region:s.region,atSea:atSea(s),bench2:!!s.atelier?.bench2,occupation:null}};
+  const snap=createAuthority(init);if(!snap.ok)return refused(snap.why);let reason:string|null=null;
+  const context:AuthorityContext={revision:0,terrain:(x,z)=>{const y=constructionGround(s,x,z);return {y,dry:Number.isFinite(y)&&y>=.36};},options:()=>({obstacles:[],permitted:(x,z)=>!j2Protected(s,{x,z})}),guard:(_before,_after,geometry)=>{reason=j6NativeGuard(s,geometry,a.obstructions!);return reason===null;}};
+  const q=previewAuthority(snap.state,{action:'new',kind:intent.kind,pose:intent.pose,mode:intent.mode,...(intent.perimeter?{perimeter:intent.perimeter}:{})},context);
+  if(!q.ok)return refused(reason??q.why);
+  const ticket=q.ticket,datum=ticket.preview.plans[0].plan.datum;
+  return {...accepted('Plan J6 LAB : devis en lecture seule, pose indisponible.'),legacy:a.legacy,quote:{cost:{...ticket.cost},memberId:ticket.memberId,refId:ticket.refId,datum}};
 }
