@@ -18,6 +18,8 @@
     <symbol id="plan-etabli" viewBox="0 0 24 24"><path d="M2 9H22V12H2ZM5 12V21M19 12V21M5 17H19M6 9V4H10V9M13 6H21M17 3V9"/></symbol>
     <symbol id="plan-jardin" viewBox="0 0 24 24"><path d="M2 15H22V21H2ZM12 15V8Q12 1 4 2Q4 9 12 9M12 12Q13 4 21 5Q21 12 12 12M4 18H20"/></symbol>
     <symbol id="plan-scierie" viewBox="0 0 24 24"><path d="M2 21V15H22V21M3 15V6H7M21 15V6H17M7 15A7 7 0 1 1 17 15M10 10A2 2 0 1 0 14 10A2 2 0 1 0 10 10M12 3V5M5 10H7M17 10H19"/></symbol>
+    <symbol id="plan-j2-kit" viewBox="0 0 24 24"><path d="M3 8 12 3 21 8 12 13 3 8ZM3 8V11L12 16 21 11V8M5 12V21M19 12V21M12 16V23M5 5V2M19 5V2"/></symbol>
+    <symbol id="plan-j2-ramp" viewBox="0 0 24 24"><path d="M2 18 15 7 22 11 9 22 2 18ZM15 7V3L22 7V11M2 18V13L15 2M9 22V17L22 6M6 15 13 19M10 11 17 15"/></symbol>
     <symbol id="plan-caillebotis" viewBox="0 0 24 24"><path d="M2 9 15 3 22 11 9 17ZM2 9V12L9 20 22 14V11M5 8 12 16M8 6 15 14M12 4 19 12M6 13 19 7"/></symbol>
     <symbol id="plan-sabots" viewBox="0 0 24 24"><path d="M2 19 7 16 10 19 6 22 2 21ZM14 15 19 12 22 15 18 18 14 17ZM6 18V5H9V17M18 14V2H21V13M5 9H10M17 6H22"/><circle cx="6" cy="19.5" r=".65" fill="currentColor" stroke="none"/><circle cx="18" cy="15.5" r=".65" fill="currentColor" stroke="none"/></symbol>
     <symbol id="plan-mur2" viewBox="0 0 24 24"><use href="#plan-mur"/><path d="M2 20 22 8M2 8 22 20"/></symbol>
@@ -283,6 +285,8 @@
           <h3 id="build-family-structure">Structure et planchers</h3>
           <div class="build-family-grid">
           <div class="build-card" data-build-card="caillebotis" hidden><button id="build-deck" hidden data-build="caillebotis" type="button" aria-label="Caillebotis II" aria-describedby="build-card-meta-caillebotis"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-caillebotis"/></svg><span class="build-card-meta" id="build-card-meta-caillebotis"><span data-build-cost></span><small data-build-detail hidden></small></span>Caillebotis II</button></div>
+          <div class="build-card" data-build-card="j2-kit" hidden><button id="build-j2-kit" hidden data-build="j2-kit" type="button" aria-label="Palier + pilotis" aria-describedby="build-card-meta-j2-kit"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-j2-kit"/></svg><span class="build-card-meta" id="build-card-meta-j2-kit"><span data-build-cost></span><small data-build-detail hidden></small></span>Palier + pilotis</button></div>
+          <div class="build-card" data-build-card="j2-ramp" hidden><button id="build-j2-ramp" hidden data-build="j2-ramp" type="button" aria-label="Rampe liée" aria-describedby="build-card-meta-j2-ramp"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-j2-ramp"/></svg><span class="build-card-meta" id="build-card-meta-j2-ramp"><span data-build-cost></span><small data-build-detail hidden></small></span>Rampe liée</button></div>
           </div>
         </section>
         <section class="build-family" data-build-family="parois" aria-labelledby="build-family-parois">
@@ -315,6 +319,7 @@
           </div>
         </section>
       </div>
+      <div id="j2-placement" class="floor-placement" role="group" aria-label="Accès du palier" hidden><button type="button" id="j2-next">Palier suivant</button></div>
       <div id="floor-placement" class="floor-placement" role="group" aria-label="Surface du casier" hidden><button type="button" id="build-ground" aria-pressed="true">Sol</button><button type="button" id="build-floor" aria-pressed="false">Sur plancher</button><button type="button" id="floor-next" hidden>Plancher suivant</button></div>
       <p id="build-help" class="build-help" aria-live="polite" aria-atomic="true"><strong id="build-help-name"></strong> <span id="build-help-text"></span></p>
     </div>

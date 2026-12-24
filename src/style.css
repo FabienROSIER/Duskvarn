@@ -454,3 +454,15 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
  #build-panel[data-catalogue=compact]:not([data-moving=true]) #build-options {margin-bottom:2px}
  #build-panel[data-catalogue=compact]:not([data-moving=true]) .build-help {margin-block:0}
 }
+
+/* Same compact catalogue for the J2 mode in short landscape; ordinary
+   landscape/menu layout remains the qualified cumulative presentation. */
+@media(max-width:900px) and (max-height:520px){
+ #build-panel[data-j2-active=true] #build-compact-bar {display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:4px}
+ #build-panel[data-j2-active=true][data-catalogue=compact] #build-catalogue {display:none}
+ #build-panel[data-j2-active=true][data-catalogue=compact] #build-help-name {display:none}
+ #build-panel[data-j2-active=true] #build-compact-bar .build-selected {display:flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere;font-size:.84rem}
+ #build-panel[data-j2-active=true] #build-compact-bar .icon {width:22px;height:22px;flex:none;color:var(--coin)}
+ #build-panel[data-j2-active=true] #change-build-plan {flex-shrink:0;min-width:44px;min-height:44px;padding:3px 6px;white-space:normal;max-width:120px}
+ #build-panel[data-j2-active=true] #build-options {overflow-anchor:none}
+}
