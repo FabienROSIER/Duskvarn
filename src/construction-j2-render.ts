@@ -52,10 +52,10 @@ export function mountJ2(root:T.Group,pack:J2Pack|undefined,p:Platform|undefined,
  return root.children.length>0;
 }
 export function j2AssetBarrier(s:State,ready:boolean,excursion:boolean){
- return !ready&&!excursion&&!atSea(s)&&s.region==='home'&&!!s.j2?.kits.some(k=>dist(k,s.player)<=6||s.j2?.on?.id===k.id);
+ return !ready&&!excursion&&!atSea(s)&&s.region==='home'&&!!s.j2?.kits.some(k=>!k.extension&&(dist(k,s.player)<=6||s.j2?.on?.id===k.id));
 }
 export function j2MountKey(s:State){
- return JSON.stringify([s.seed,...(s.j2?.kits.map(k=>[k.id,k.x,k.z,k.a,!!k.ramp])??[])]);
+ return JSON.stringify([s.seed,...(s.j2?.kits.filter(k=>!k.extension).map(k=>[k.id,k.x,k.z,k.a,!!k.ramp])??[])]);
 }
 
 export function j2PreviewKey(p:Platform,ramp:boolean,rampOnly:boolean){
