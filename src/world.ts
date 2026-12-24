@@ -658,6 +658,11 @@ export function canPlace(s:State,kind:Build,p:P&{angleSol?:number},a=0,allowCrat
     // Only veto a placement that removes the last usable landing, not an entire waterfront.
     if(landingFoot(s,dock)&&!landingFoot(s,dock,blocks))return refused('Laisse un passage libre à la cale.');
   }
+  if(body&&footprint&&s.veillemerPonton&&s.region==='shoal'){
+    const ponton=pontoonChart(s).docks.shoal;
+    const blocks=(q:P)=>dist(p,q)<2&&occupied(body,footprint.local(q),PLAYER_CLEARANCE);
+    if(landingFoot(s,ponton)&&!landingFoot(s,ponton,blocks))return refused('Laisse un passage libre au ponton de l’Aulnaie.');
+  }
   if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&dist(n,p)<1.17))return refused('Tronc sur l’emplacement');
   const {fromBag}=constructionPayment(s,kind,p,allowCrate);
   if(resources.some(k=>s.bag[k]<fromBag[k]))return refused('Il faut '+costText(costs[kind]));
@@ -1575,6 +1580,7 @@ export function act(s:State):Result|'voile'|'fixer-caisson'{
   if(atSea(s))return sailAction(s);
   const target=footInteraction(s);
   if(target.kind==='veillemer-ponton'){
+    if(!landingFoot(s,pontoonChart(s).docks.shoal))return refused('Dégage la sortie du futur ponton (démonte un obstacle) ou choisis la passerelle.');
     s.veillemerPonton=true;
     return accepted('Les Veillemer gagnent le large. La claie est amarrée au ponton sud de l’oseraie : tu peux y accoster en canot.');
   }
