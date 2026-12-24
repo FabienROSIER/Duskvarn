@@ -47,3 +47,31 @@ for(const [width,height] of [[390,844],[844,390]])test('déplacement établi san
   expect((await saved(page)).buildings).toEqual(check.buildings);
  }finally{await context.close();}
 });
+
+test('souris: le clic terrain déplace seulement le fantôme, confirmer reste distinct',async({page})=>{
+ test.setTimeout(120000);
+ const s=fixture();await page.setViewportSize({width:1366,height:768});
+ await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+ await page.goto('/');await page.locator('#continue').click();
+ await expect(page.locator('#scene')).toHaveAttribute('data-ateliers-rendus','0|1|0|0|0',{timeout:30000});
+ await page.locator('#craft').click();await page.getByRole('button',{name:'Camp',exact:true}).click();
+ await page.locator('[data-move-building="pose-2"]').click();
+ await expect(page.locator('#build-panel')).toBeVisible();
+ let point:{x:number;y:number}|undefined;
+ // Find an actual visible, valid native aim; no test-only API overrides the model.
+ outer:for(let y=325;y<=625;y+=35)for(let x=400;x<=965;x+=35){
+   if(!await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='scene',{x,y}))continue;
+   await page.mouse.move(x,y);
+   if(await page.locator('#place').isEnabled()){point={x,y};break outer;}
+ }
+ expect(point,'vrai point terrain valide').toBeDefined();
+ await page.mouse.click(point!.x,point!.y);
+ await expect(page.locator('#build-panel')).toBeVisible();
+ expect((await saved(page)).buildings).toEqual(s.buildings);
+ await expect(page.locator('#place')).toBeEnabled();await page.locator('#place').click();
+ await expect(page.locator('#build-panel')).toBeHidden();
+ const after=await saved(page);
+ expect(after.buildings[1]).not.toEqual(s.buildings[1]);
+ expect(after.buildings[1].id).toBe(s.buildings[1].id);
+ expect(after.bag).toEqual(s.bag);expect(after.serial).toBe(s.serial);
+});
