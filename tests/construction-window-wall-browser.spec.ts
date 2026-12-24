@@ -39,13 +39,21 @@ for(const [width,height,touch] of [[320,480,true],[844,390,true],[1280,720,false
   await activate(card);await expect(page.locator('#snap')).toBeVisible();
   if(fail){
    await expect(canvas).toHaveAttribute('data-fenetre','indisponible');await expect(page.locator('#place')).toBeDisabled();
-   await page.keyboard.press('e');const denied=await read(page);expect(denied.bag).toEqual(s.bag);expect(denied.buildings).toEqual(s.buildings);
+   await page.keyboard.press('e');
+   await expect(page.locator('#notice')).toBeVisible();
+   await expect(page.locator('#notice')).toHaveText(/^(Modèle 3D|Mur à fenêtre I : modèle) indisponible · réessaie depuis Pause\.$/i);
+   const denied=await read(page);expect(denied.bag).toEqual(s.bag);expect(denied.buildings).toEqual(s.buildings);
    fail=false;await activate(page.locator('#pause'));await expect(page.locator('#retry-models')).toBeVisible();await activate(page.locator('#retry-models'));
    await expect(canvas).toHaveAttribute('data-fenetre','blender',{timeout:20000});await activate(page.locator('#resume'));
    expect(requests.some(url=>new URL(url).searchParams.get('retry')==='2')).toBe(true);
   }
   await expect(canvas).toHaveAttribute('data-fenetre-preview','blender');
   await expect(page.locator('#build-placement-status')).toHaveAttribute('data-valid','true');
+  if(width===320){
+   // Observe at the first valid preview, not after the passive notice TTL.
+   const current=await page.locator('#notice').evaluate(e=>({hidden:(e as HTMLElement).hidden,text:e.textContent??''}));
+   expect(current.hidden||!(/^(Modèle 3D|Mur à fenêtre I : modèle) indisponible · réessaie depuis Pause\.$/i).test(current.text),JSON.stringify(current)).toBe(true);
+  }
   await page.screenshot({path:info.outputPath('fenetre-aperçu.png')});
   await activate(page.locator('#place'));await expect(canvas).toHaveAttribute('data-fenetre-rendus','1');
   const owned=(await read(page)).buildings.find(b=>b.kind==='fenetre');expect(owned).toMatchObject({...p,a:0});
