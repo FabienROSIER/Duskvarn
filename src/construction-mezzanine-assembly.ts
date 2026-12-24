@@ -3,7 +3,7 @@
 import {J6,sweepLevelVolumes,worldPoint,localPoint,type Pose,type Bounds,type Terrain,type Surface,type Volume,type Foot,type Walker} from './construction-mezzanine.ts';
 import {J6Wide} from './construction-mezzanine-u-wide.ts';
 import {planFoundationStack,type FoundationStack} from './construction-foundation-stack.ts';
-import {surfaceHeightTerrain,groundRouteClearanceTerrain,type RawTerrainPlan,type UPortal,type USeat,type TerrainWalkResult,type TerrainSample,type TerrainCrossing,type TerrainCertificate} from './construction-mezzanine-terrain.ts';
+import {surfaceHeightTerrain,groundRouteClearanceTerrain,measureRailClearanceTerrain,type RawTerrainPlan,type UPortal,type USeat,type TerrainWalkResult,type TerrainSample,type TerrainCrossing,type TerrainCertificate} from './construction-mezzanine-terrain.ts';
 import {createAutonomousDatum,deriveAutonomousGeometry,type AutonomousDatum,type AutonomousOptions,type RouteSweep} from './construction-mezzanine-autonomous.ts';
 export type Member='D'|'L'|'B'|'H';
 export type AssemblyOptions=AutonomousOptions;
@@ -24,7 +24,7 @@ const adapt=(p:Base):RawTerrainPlan=>({mode:p.mode,pose:p.pose,datum:p.datum,top
 function derive(reference:AutonomousDatum,requested:readonly Member[],terrain:Terrain,options:AssemblyOptions):Result<{base:Base}>{
  if(!reference||!Array.isArray(requested)||requested.length>4||requested.some(k=>!ORDER.includes(k))||new Set(requested).size!==requested.length)return fail('membres invalides');
  const r=createAutonomousDatum(reference.id,reference.pose,reference.mode,terrain);if(!r.ok||!same(r.reference,reference))return fail('datum invalide');
- const members=ORDER.filter(k=>requested.includes(k)),has=(k:Member)=>members.includes(k);if(has('B')&&!has('L')||has('H'))return fail('dépendance absente / haute non étudiée');
+ const members=ORDER.filter(k=>requested.includes(k)),has=(k:Member)=>members.includes(k);if(has('B')&&!has('L')||has('H')&&(!has('D')||!has('L')))return fail('dépendance absente');
  if((has('L')||options.perimeter!==undefined)&&options.perimeter!=='left'&&options.perimeter!=='right')return fail('périmètre explicite');
  const {pose,datum,mode}=reference,obstacles=options.obstacles??[];if(!validObstacles(obstacles))return fail('obstacle invalide');
  const feet:Foot[]=[],stacks:FoundationStack[]=[],surfaces:Surface[]=[],volumes:Volume[]=[],portals:UPortal[]=[],seats:USeat[]=[],landingPortals:UPortal[]=[];
@@ -35,7 +35,7 @@ function derive(reference:AutonomousDatum,requested:readonly Member[],terrain:Te
  const terrainBelow=(b:Bounds,ceiling:number)=>sample(b,(x,z)=>{const t=g(x,z);return dry(t)&&t.y<ceiling-eps&&permitted(x,z);},.025);
  for(const kind of ['D','L'] as const)if(has(kind)){
   const d=deriveAutonomousGeometry(reference,kind,terrain,{perimeter:kind==='L'?options.perimeter:undefined,permitted:options.permitted});if(!d.ok)return d;const p=d.raw;
-  feet.push(...p.feet);stacks.push(...p.stacks);surfaces.push(...p.surfaces);volumes.push(...p.volumes.filter(v=>!(has('B')&&v.id==='landing-low-cap')));landingPortals.push(...p.portals);
+  feet.push(...p.feet);stacks.push(...p.stacks);surfaces.push(...p.surfaces);volumes.push(...p.volumes.filter(v=>!(has('B')&&v.id==='landing-low-cap')&&!(has('H')&&(v.id==='landing-high-cap'||v.id==='deck-front-cap'))));landingPortals.push(...p.portals);
  }
  let footWhy='';const foot=(id:string,owner:string,x:number,z:number,socketY:number)=>{const r=planFoundationStack({id,owner,pose,x,z,socketY,family:'P18'},terrain,obstacles);if(!r.ok){footWhy=r.why;return false;}const f=r.stack;feet.push({id,owner,x,z,bounds:f.bounds,socketY,tipY:f.tipY,embedMin:f.embedMin,embedMax:f.embedMax});stacks.push(f);volumes.push(...f.parts);return true;};
  const portal=(from:string,to:string,axis:'x'|'z',direction:1|-1,at:number,spanMin:number,spanMax:number,fromY:number,toY:number)=>portals.push({id:'seam:'+from+'/'+to,from,to,axis,direction,at,spanMin,spanMax,fromY,toY});
@@ -50,6 +50,7 @@ function derive(reference:AutonomousDatum,requested:readonly Member[],terrain:Te
  }
  if(has('B')){const toe=box(-2.27,-.47,-2.22,-1.82);if(!sample(toe,(x,z)=>{const t=g(x,z);return dry(t)&&Math.abs(t.y-datum)<=J6.maxStep-J6.rise+eps&&permitted(x,z);}))return fail('approche basse');if(!flight('low',10,J6Wide.lowCenter,J6Wide.lowEntry,-1,datum,'ground','landing:low'))return fail('volée basse '+footWhy);if(!seat('low:10','landing:low-slab'))return fail('assise basse');}
  portals.push(...landingPortals);
+ if(has('H')){if(!flight('high',11,J6Wide.highCenter,J6Wide.highStart,1,datum+1.50,'landing:high','deck'))return fail('volée haute '+footWhy);if(!seat('high:11','deck-slab'))return fail('assise haute');}
  for(let i=0;i<volumes.length;i++)for(let j=i+1;j<volumes.length;j++)if(overlap(volumes[i],volumes[j]))return fail('interpénétration '+volumes[i].id+'/'+volumes[j].id);
  if(obstacles.some(o=>volumes.some(v=>v.id===o.id||overlap(v,o))))return fail('obstacle réel');
  const ids=new Set(surfaces.map(v=>v.id));if(ids.size!==surfaces.length||portals.some(v=>v.from!=='ground'&&!ids.has(v.from)||!ids.has(v.to)))return fail('portail incohérent');
@@ -126,15 +127,45 @@ function certify(p:Base,terrain:Terrain,options:AssemblyOptions):Result<{routes:
  }
  if(p.members.includes('D')){const x=chain('x',ground(-2.5,0),[[2.5,0]],true);if(!x.ok)return x;const z=chain('z',ground(-3,-1.7),[[0,-1.7],[0,2.2]],true);if(!z.ok)return z;}
  if(p.members.includes('L')){const l=p.perimeter==='left'?chain('perimeter-left',ground(-2.99,-8.24),[[-2.99,-5.0]],true):chain('perimeter-right',ground(2.27,-8.24),[[2.27,-4.60]],true);if(!l.ok)return l;}
- if(p.members.includes('B')){const a=chain('approach',ground(-3,-1.82),[[-1.37,-1.82]],true);if(!a.ok)return a;const up=chain('up',a.end,[[-1.37,-6.62],[.65,-6.62]]);if(!up.ok)return up;const down=chain('down',up.end,[[-1.37,-6.62],[-1.37,-1.82],[-3,-1.82]]);if(!down.ok)return down;if(up.end.surfaceId!=='landing:high'||down.end.surfaceId!=='ground'||up.route.crossings.length!==12||down.route.crossings.length!==12||up.route.crossings.some((q,i)=>q.to!==p.portals[i].to)||down.route.crossings.some((q,i)=>q.to!==p.portals[11-i].from))return fail('portails B incohérents');}
+ const hasB=p.members.includes('B'),hasH=p.members.includes('H');
+ if(hasB){
+  const a=chain('approach',ground(-3,-1.82),[[-1.37,-1.82]],true);if(!a.ok)return a;
+  const up=chain('up',a.end,hasH?[[-1.37,-6.62],[.65,-6.62],[.65,.1]]:[[-1.37,-6.62],[.65,-6.62]]);if(!up.ok)return up;
+  const down=chain('down',up.end,hasH?[[.65,-6.62],[-1.37,-6.62],[-1.37,-1.82],[-3,-1.82]]:[[-1.37,-6.62],[-1.37,-1.82],[-3,-1.82]]);if(!down.ok)return down;
+  const count=hasH?24:12;if(up.end.surfaceId!==(hasH?'deck':'landing:high')||down.end.surfaceId!=='ground'||up.route.crossings.length!==count||down.route.crossings.length!==count||up.route.crossings.some((q,i)=>q.to!==p.portals[i].to)||down.route.crossings.some((q,i)=>q.to!==p.portals[count-1-i].from))return fail('portails assemblage incohérents');
+  if(hasH){
+   if(!measureRailClearanceTerrain(raw).ok)return fail('marge rails');
+   const x=routes.find(r=>r.id==='x')!,z=routes.find(r=>r.id==='z')!,cx=x.clearance!,cz=z.clearance!,cl=a.route.clearance!;
+   // Preserve original C 637 probes excluding initial endpoints. Perimeter is an additional
+   // actual route of L, never silently counted as a C certificate or a broad reserve.
+   const fullCertificate:TerrainCertificate={upCrossings:24,downCrossings:24,probeCount:[x,z,a.route,up.route,down.route].reduce((n,r)=>n+r.samples.length-1,0),minHeadroom:Math.min(cx.minHeadroom,cz.minHeadroom,cl.minHeadroom),clearance:{x:cx,z:cz,approach:cl}};
+   return {ok:true,routes,fullCertificate};
+  }
+ }else if(hasH){
+  // An isolated elevated geometry probe is not an accessible player occupancy.
+  // Public movement/transition requires graph reachability from ground.
+  const start:Walker={...worldPoint(p.pose,J6Wide.highCenter,J6Wide.turnZ),surfaceId:'landing:high'};
+  const up=chain('isolated-high-up',start,[[.65,.1]]);if(!up.ok)return up;const down=chain('isolated-high-down',up.end,[[.65,-6.62]]);if(!down.ok)return down;
+  if(up.end.surfaceId!=='deck'||down.end.surfaceId!==start.surfaceId||up.route.crossings.length!==12||down.route.crossings.length!==12||up.route.crossings.some((q,i)=>q.to!==p.portals[i+1].to)||down.route.crossings.some((q,i)=>q.to!==p.portals[12-i].from))return fail('portails haute isolée');
+ }
  return {ok:true,routes};
 }
-export function planAssembly(reference:AutonomousDatum,members:readonly Member[],terrain:Terrain,options:AssemblyOptions={}):Result<{plan:AssemblyPlan}>{const r=derive(reference,members,terrain,options);if(!r.ok)return r;const c=certify(r.base,terrain,options);if(!c.ok)return c;return {ok:true,plan:freeze({...r.base,routes:c.routes})};}
+export function planAssembly(reference:AutonomousDatum,members:readonly Member[],terrain:Terrain,options:AssemblyOptions={}):Result<{plan:AssemblyPlan}>{const r=derive(reference,members,terrain,options);if(!r.ok)return r;const c=certify(r.base,terrain,options);if(!c.ok)return c;return {ok:true,plan:freeze({...r.base,routes:c.routes,...(c.fullCertificate?{fullCertificate:c.fullCertificate}:{})})};}
 export function validateAssembly(p:AssemblyPlan,terrain:Terrain,options:AssemblyOptions={}){if(!p)return false;const r=planAssembly(p.reference,p.members,terrain,options);return r.ok&&same(r.plan,p);}
 function reachable(p:Base,id:string){const seen=new Set(['ground']);let grow=true;while(grow){grow=false;for(const q of p.portals){if(seen.has(q.from)&&!seen.has(q.to)){seen.add(q.to);grow=true;}if(seen.has(q.to)&&!seen.has(q.from)){seen.add(q.from);grow=true;}}}return seen.has(id);}
 function checkedWalk(p:Base,w:Walker,dx:number,dz:number,terrain:Terrain,options:AssemblyOptions){if(!reachable(p,w.surfaceId))return {walker:{x:w.x,z:w.z,surfaceId:w.surfaceId},blocked:true,why:'surface inaccessible',samples:[],crossings:[]};return walk(adapt(p),w,dx,dz,terrain,options.obstacles??[]);}
 export function advanceAssembly(p:AssemblyPlan,w:Walker,dx:number,dz:number,terrain:Terrain,options:AssemblyOptions={}):TerrainWalkResult{if(!validateAssembly(p,terrain,options))return {walker:{x:w.x,z:w.z,surfaceId:w.surfaceId},blocked:true,why:'plan invalide',samples:[],crossings:[]};return checkedWalk(p,w,dx,dz,terrain,options);}
 const owner=(id:string):Member|undefined=>id==='deck'||id.startsWith('deck-')?'D':id.startsWith('landing:')||id.startsWith('landing-')?'L':id.startsWith('low:')?'B':id.startsWith('high:')?'H':undefined;
+/** A connected owner graph alone cannot certify the occupied point. Require
+ * a real, non-teleported sweep on its current surface to a certified descent
+ * sample. This is deliberately conservative, not general navigation/pathfinding. */
+function occupiedExit(p:AssemblyPlan,w:Walker,terrain:Terrain,options:AssemblyOptions){
+ if(w.surfaceId==='ground')return true;
+ const descent=p.routes.find(r=>r.id==='down');if(!descent)return false;
+ const candidates=descent.samples.filter(s=>s.surfaceId===w.surfaceId).sort((a,b)=>Math.hypot(a.x-w.x,a.z-w.z)-Math.hypot(b.x-w.x,b.z-w.z));
+ for(const q of candidates){const r=walk(adapt(p),w,q.x-w.x,q.z-w.z,terrain,options.obstacles??[],true);if(!r.blocked&&r.crossings.length===0&&r.walker.surfaceId===w.surfaceId&&Math.hypot(r.walker.x-q.x,r.walker.z-q.z)<eps)return true;}
+ return false;
+}
 /** Pure candidate transition. No mutation or teleport; never apply an intermediate closure state. */
 export function transitionAssembly(current:AssemblyPlan,intent:{kind:Member;action:'add'|'remove'},w:Walker,terrain:Terrain,options:AssemblyOptions={}):Result<{plan:AssemblyPlan;walker:Walker}>{
  if(!validateAssembly(current,terrain,options)||!intent||!ORDER.includes(intent.kind)||intent.action!=='add'&&intent.action!=='remove')return fail('transition invalide');
@@ -142,6 +173,6 @@ export function transitionAssembly(current:AssemblyPlan,intent:{kind:Member;acti
  if(checkedWalk(current,w,0,0,terrain,options).blocked)return fail('occupation invalide');
  if(intent.action==='remove'){const q=localPoint(current.pose,w.x,w.z);if(owner(w.surfaceId)===intent.kind||current.volumes.some(v=>owner(v.id)===intent.kind&&diskOverlaps(q,v.bounds)))return fail('occupation chantier');}
  const members=intent.action==='add'?[...current.members,intent.kind]:current.members.filter(k=>k!==intent.kind),candidate=planAssembly(current.reference,members,terrain,options);if(!candidate.ok)return candidate;
- if(checkedWalk(candidate.plan,w,0,0,terrain,options).blocked)return fail('occupation / dernière issue / fermeture');
+ if(checkedWalk(candidate.plan,w,0,0,terrain,options).blocked||!occupiedExit(candidate.plan,w,terrain,options))return fail('occupation / dernière issue / fermeture');
  return {ok:true,plan:candidate.plan,walker:freeze({x:w.x,z:w.z,surfaceId:w.surfaceId})};
 }
