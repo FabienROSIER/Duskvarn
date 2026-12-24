@@ -1,0 +1,48 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:35) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:48) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:83) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/construction-catalogue-familles.spec.ts:13:2 › 320×480 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée (36.7s)
+  ✓  2 tests/construction-catalogue-familles.spec.ts:13:2 › 844×390 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée (44.0s)
+  ✘  3 tests/construction-portrait-compact.spec.ts:11:1 › portrait court : choix compact, trois commandes tactiles, ancrage et refus non masqués (8.0s)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) tests/construction-portrait-compact.spec.ts:11:1 › portrait court : choix compact, trois commandes tactiles, ancrage et refus non masqués 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 232
+    Received:   233.765625
+
+      28 |  await expect(page.locator('#build-placement-status')).toContainText('Il faut');
+      29 |  const compact=await panel.boundingBox();expect(compact).not.toBeNull();
+    > 30 |  expect(compact!.height).toBeLessThan(opened!.height);
+         |                          ^
+      31 |  for(const id of ['snap','rotate','place','change-build-plan']){
+      32 |    const b=await page.locator('#'+id).boundingBox();expect(b,id+' accessible').not.toBeNull();
+      33 |    expect(b!.height).toBeGreaterThanOrEqual(44);expect(b!.width).toBeGreaterThanOrEqual(44);
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-catalogue-ux-24dec/tests/construction-portrait-compact.spec.ts:30:26
+
+    Error Context: test-results/construction-portrait-comp-9fdc0-ncrage-et-refus-non-masqués/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/construction-portrait-comp-9fdc0-ncrage-et-refus-non-masqués/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/construction-portrait-comp-9fdc0-ncrage-et-refus-non-masqués/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/construction-portrait-compact.spec.ts:11:1 › portrait court : choix compact, trois commandes tactiles, ancrage et refus non masqués 
+  1 did not run
+  2 passed (1.5m)
+  1 error was not a part of any test, see above for details
