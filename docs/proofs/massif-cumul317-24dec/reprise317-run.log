@@ -1,0 +1,13 @@
+[WebServer] (node:19) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] The `runner` config loader is deprecated and will be removed in Vite 9. Use `bundle` or `native` instead.
+
+Running 1 test using 1 worker
+
+(node:40) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 experiments/expedition-massif-chantier/cumul-da-ui.spec.ts:74:1 › 317 landscape — missing authentic GLB times out, retry distinct, no source changes, freely leave without repair (10.1m)
+
+  Slow test file: experiments/expedition-massif-chantier/cumul-da-ui.spec.ts (10.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (10.2m)

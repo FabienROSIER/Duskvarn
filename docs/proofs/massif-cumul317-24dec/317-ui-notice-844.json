@@ -1,0 +1,53 @@
+{
+  "supports": true,
+  "portrait": false,
+  "land": true,
+  "enhanced": false,
+  "before": {
+    "position": "static",
+    "anchor": "normal",
+    "pointerEvents": "none",
+    "overflow": "visible",
+    "notice": {
+      "top": 312.828125,
+      "bottom": 337.21875,
+      "width": 128,
+      "height": 24.390625
+    },
+    "hudBottom": 62,
+    "cap": 163.79999999999998,
+    "hintPosition": "static",
+    "clientHeight": 24,
+    "scrollHeight": 24,
+    "controls": [
+      {
+        "name": "cameras glass",
+        "occluded": false,
+        "hitNotice": false
+      },
+      {
+        "name": "joystick",
+        "occluded": false,
+        "hitNotice": false
+      },
+      {
+        "name": "gather",
+        "occluded": false,
+        "hitNotice": false
+      },
+      {
+        "name": "build",
+        "occluded": false,
+        "hitNotice": false
+      },
+      {
+        "name": "pause",
+        "occluded": false,
+        "hitNotice": false
+      }
+    ],
+    "focusUnchanged": true
+  },
+  "scrolled": false,
+  "focusUnchanged": true
+}

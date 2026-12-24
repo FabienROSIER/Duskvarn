@@ -1,0 +1,60 @@
+{
+  "pre": {
+    "id": "dent-a",
+    "origin": "legacy-1",
+    "schema": 1,
+    "primary": "{\"version\":11,\"requires\":[\"dent-nav.v1\"],\"prior\":\"{\\\"version\\\":5,\\\"generator\\\":1,\\\"seed\\\":317,\\\"t\\\":1055.9033333328732,\\\"player\\\":{\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"a\\\":2.031088351518303,\\\"hp\\\":100,\\\"stamina\\\":100,\\\"temp\\\":49.3327745124303},\\\"bag\\\":{\\\"bois\\\":0,\\\"pierre\\\":0,\\\"fibre\\\":0,\\\"baies\\\":0},\\\"buildings\\\":[{\\\"id\\\":\\\"pose-1\\\",\\\"kind\\\":\\\"feu\\\",\\\"x\\\":-10.113828623946755,\\\"z\\\":13.280971497017891,\\\"a\\\":0}],\\\"enemy\\\":null,\\\"choice\\\":null,\\\"cargo\\\":\\\"absent\\\",\\\"launchAt\\\":0,\\\"axe\\\":false,\\\"visits\\\":{\\\"ruins\\\":false},\\\"dawn\\\":true,\\\"died\\\":0,\\\"meal\\\":0,\\\"enemySeen\\\":true,\\\"serial\\\":1,\\\"seen\\\":[\\\"refuge\\\",\\\"camp\\\",\\\"treuil\\\"],\\\"delta\\\":{\\\"start-0\\\":1,\\\"start-3\\\":1},\\\"voyage\\\":{\\\"shoalGenerator\\\":1,\\\"region\\\":\\\"shoal\\\",\\\"passage\\\":\\\"chenal\\\",\\\"shoalVisited\\\":true,\\\"nav\\\":{\\\"version\\\":1,\\\"mode\\\":\\\"sailing\\\",\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"heading\\\":2.031088351518303,\\\"speed\\\":0.28269911540758486,\\\"lastDock\\\":\\\"shoal\\\"},\\\"delta\\\":{}}}\",\"modules\":{\"dent\":{\"schema\":1,\"data\":{\"seen\":true,\"trip\":{\"region\":\"sea\",\"lastDock\":\"dent-anse\",\"pose\":{\"x\":166.02325638597375,\"z\":-125.1242581622689,\"heading\":3.055866608746854,\"speed\":0},\"wind\":\"west\"}}}}}",
+    "backup": "{\"version\":11,\"requires\":[\"dent-nav.v1\"],\"prior\":\"{\\\"version\\\":5,\\\"generator\\\":1,\\\"seed\\\":317,\\\"t\\\":1054.4866666662078,\\\"player\\\":{\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"a\\\":2.031088351518303,\\\"hp\\\":100,\\\"stamina\\\":100,\\\"temp\\\":50.74873284576353},\\\"bag\\\":{\\\"bois\\\":0,\\\"pierre\\\":0,\\\"fibre\\\":0,\\\"baies\\\":0},\\\"buildings\\\":[{\\\"id\\\":\\\"pose-1\\\",\\\"kind\\\":\\\"feu\\\",\\\"x\\\":-10.113828623946755,\\\"z\\\":13.280971497017891,\\\"a\\\":0}],\\\"enemy\\\":null,\\\"choice\\\":null,\\\"cargo\\\":\\\"absent\\\",\\\"launchAt\\\":0,\\\"axe\\\":false,\\\"visits\\\":{\\\"ruins\\\":false},\\\"dawn\\\":true,\\\"died\\\":0,\\\"meal\\\":0,\\\"enemySeen\\\":true,\\\"serial\\\":1,\\\"seen\\\":[\\\"refuge\\\",\\\"camp\\\",\\\"treuil\\\"],\\\"delta\\\":{\\\"start-0\\\":1,\\\"start-3\\\":1},\\\"voyage\\\":{\\\"shoalGenerator\\\":1,\\\"region\\\":\\\"shoal\\\",\\\"passage\\\":\\\"chenal\\\",\\\"shoalVisited\\\":true,\\\"nav\\\":{\\\"version\\\":1,\\\"mode\\\":\\\"sailing\\\",\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"heading\\\":2.031088351518303,\\\"speed\\\":0.28269911540758486,\\\"lastDock\\\":\\\"shoal\\\"},\\\"delta\\\":{}}}\",\"modules\":{\"dent\":{\"schema\":1,\"data\":{\"seen\":true,\"trip\":{\"region\":\"sea\",\"lastDock\":\"dent-anse\",\"pose\":{\"x\":165.87609144997566,\"z\":-123.49733837820192,\"heading\":3.055866608746854,\"speed\":1.9250000000000007},\"wind\":\"west\"}}}}}",
+    "revision": 37,
+    "primarySeal": {
+      "revision": 37,
+      "parent": "a15ce0d1b4063a465ae65330398e5aac4da170387e01c3146976f4d09c0a946e",
+      "digest": "c433d8aead0ec126e13537681370f2031f087bb386efc44200d9ee2e96c02a78"
+    },
+    "backupSeal": {
+      "revision": 36,
+      "parent": "b982d60ef0b1cdec9cf556583ebb34ec09782492b697e47f9e5b2b9dea6ea608",
+      "digest": "a15ce0d1b4063a465ae65330398e5aac4da170387e01c3146976f4d09c0a946e"
+    }
+  },
+  "locked": {
+    "id": "dent-a",
+    "origin": "legacy-1",
+    "schema": 1,
+    "primary": "{\"version\":11,\"requires\":[\"dent-nav.v1\"],\"prior\":\"{\\\"version\\\":5,\\\"generator\\\":1,\\\"seed\\\":317,\\\"t\\\":1057.3199999995386,\\\"player\\\":{\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"a\\\":2.031088351518303,\\\"hp\\\":100,\\\"stamina\\\":100,\\\"temp\\\":47.91681617909707},\\\"bag\\\":{\\\"bois\\\":0,\\\"pierre\\\":0,\\\"fibre\\\":0,\\\"baies\\\":0},\\\"buildings\\\":[{\\\"id\\\":\\\"pose-1\\\",\\\"kind\\\":\\\"feu\\\",\\\"x\\\":-10.113828623946755,\\\"z\\\":13.280971497017891,\\\"a\\\":0}],\\\"enemy\\\":null,\\\"choice\\\":null,\\\"cargo\\\":\\\"absent\\\",\\\"launchAt\\\":0,\\\"axe\\\":false,\\\"visits\\\":{\\\"ruins\\\":false},\\\"dawn\\\":true,\\\"died\\\":0,\\\"meal\\\":0,\\\"enemySeen\\\":true,\\\"serial\\\":1,\\\"seen\\\":[\\\"refuge\\\",\\\"camp\\\",\\\"treuil\\\"],\\\"delta\\\":{\\\"start-0\\\":1,\\\"start-3\\\":1},\\\"voyage\\\":{\\\"shoalGenerator\\\":1,\\\"region\\\":\\\"shoal\\\",\\\"passage\\\":\\\"chenal\\\",\\\"shoalVisited\\\":true,\\\"nav\\\":{\\\"version\\\":1,\\\"mode\\\":\\\"sailing\\\",\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"heading\\\":2.031088351518303,\\\"speed\\\":0.28269911540758486,\\\"lastDock\\\":\\\"shoal\\\"},\\\"delta\\\":{}}}\",\"modules\":{\"dent\":{\"schema\":1,\"data\":{\"seen\":true,\"trip\":{\"region\":\"sea\",\"lastDock\":\"dent-anse\",\"pose\":{\"x\":166.02325638597375,\"z\":-125.1242581622689,\"heading\":3.055866608746854,\"speed\":0},\"wind\":\"west\"}}}}}",
+    "backup": "{\"version\":11,\"requires\":[\"dent-nav.v1\"],\"prior\":\"{\\\"version\\\":5,\\\"generator\\\":1,\\\"seed\\\":317,\\\"t\\\":1055.9033333328732,\\\"player\\\":{\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"a\\\":2.031088351518303,\\\"hp\\\":100,\\\"stamina\\\":100,\\\"temp\\\":49.3327745124303},\\\"bag\\\":{\\\"bois\\\":0,\\\"pierre\\\":0,\\\"fibre\\\":0,\\\"baies\\\":0},\\\"buildings\\\":[{\\\"id\\\":\\\"pose-1\\\",\\\"kind\\\":\\\"feu\\\",\\\"x\\\":-10.113828623946755,\\\"z\\\":13.280971497017891,\\\"a\\\":0}],\\\"enemy\\\":null,\\\"choice\\\":null,\\\"cargo\\\":\\\"absent\\\",\\\"launchAt\\\":0,\\\"axe\\\":false,\\\"visits\\\":{\\\"ruins\\\":false},\\\"dawn\\\":true,\\\"died\\\":0,\\\"meal\\\":0,\\\"enemySeen\\\":true,\\\"serial\\\":1,\\\"seen\\\":[\\\"refuge\\\",\\\"camp\\\",\\\"treuil\\\"],\\\"delta\\\":{\\\"start-0\\\":1,\\\"start-3\\\":1},\\\"voyage\\\":{\\\"shoalGenerator\\\":1,\\\"region\\\":\\\"shoal\\\",\\\"passage\\\":\\\"chenal\\\",\\\"shoalVisited\\\":true,\\\"nav\\\":{\\\"version\\\":1,\\\"mode\\\":\\\"sailing\\\",\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"heading\\\":2.031088351518303,\\\"speed\\\":0.28269911540758486,\\\"lastDock\\\":\\\"shoal\\\"},\\\"delta\\\":{}}}\",\"modules\":{\"dent\":{\"schema\":1,\"data\":{\"seen\":true,\"trip\":{\"region\":\"sea\",\"lastDock\":\"dent-anse\",\"pose\":{\"x\":166.02325638597375,\"z\":-125.1242581622689,\"heading\":3.055866608746854,\"speed\":0},\"wind\":\"west\"}}}}}",
+    "revision": 38,
+    "primarySeal": {
+      "revision": 38,
+      "parent": "c433d8aead0ec126e13537681370f2031f087bb386efc44200d9ee2e96c02a78",
+      "digest": "a6eb60766867a5d621f5b5ed80fcb561c586c8552c761d85fc6940b81878786c"
+    },
+    "backupSeal": {
+      "revision": 37,
+      "parent": "a15ce0d1b4063a465ae65330398e5aac4da170387e01c3146976f4d09c0a946e",
+      "digest": "c433d8aead0ec126e13537681370f2031f087bb386efc44200d9ee2e96c02a78"
+    }
+  },
+  "afterTimeout": {
+    "id": "dent-a",
+    "origin": "legacy-1",
+    "schema": 1,
+    "primary": "{\"version\":11,\"requires\":[\"dent-nav.v1\"],\"prior\":\"{\\\"version\\\":5,\\\"generator\\\":1,\\\"seed\\\":317,\\\"t\\\":1057.3199999995386,\\\"player\\\":{\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"a\\\":2.031088351518303,\\\"hp\\\":100,\\\"stamina\\\":100,\\\"temp\\\":47.91681617909707},\\\"bag\\\":{\\\"bois\\\":0,\\\"pierre\\\":0,\\\"fibre\\\":0,\\\"baies\\\":0},\\\"buildings\\\":[{\\\"id\\\":\\\"pose-1\\\",\\\"kind\\\":\\\"feu\\\",\\\"x\\\":-10.113828623946755,\\\"z\\\":13.280971497017891,\\\"a\\\":0}],\\\"enemy\\\":null,\\\"choice\\\":null,\\\"cargo\\\":\\\"absent\\\",\\\"launchAt\\\":0,\\\"axe\\\":false,\\\"visits\\\":{\\\"ruins\\\":false},\\\"dawn\\\":true,\\\"died\\\":0,\\\"meal\\\":0,\\\"enemySeen\\\":true,\\\"serial\\\":1,\\\"seen\\\":[\\\"refuge\\\",\\\"camp\\\",\\\"treuil\\\"],\\\"delta\\\":{\\\"start-0\\\":1,\\\"start-3\\\":1},\\\"voyage\\\":{\\\"shoalGenerator\\\":1,\\\"region\\\":\\\"shoal\\\",\\\"passage\\\":\\\"chenal\\\",\\\"shoalVisited\\\":true,\\\"nav\\\":{\\\"version\\\":1,\\\"mode\\\":\\\"sailing\\\",\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"heading\\\":2.031088351518303,\\\"speed\\\":0.28269911540758486,\\\"lastDock\\\":\\\"shoal\\\"},\\\"delta\\\":{}}}\",\"modules\":{\"dent\":{\"schema\":1,\"data\":{\"seen\":true,\"trip\":{\"region\":\"sea\",\"lastDock\":\"dent-anse\",\"pose\":{\"x\":166.02325638597375,\"z\":-125.1242581622689,\"heading\":3.055866608746854,\"speed\":0},\"wind\":\"west\"}}}}}",
+    "backup": "{\"version\":11,\"requires\":[\"dent-nav.v1\"],\"prior\":\"{\\\"version\\\":5,\\\"generator\\\":1,\\\"seed\\\":317,\\\"t\\\":1055.9033333328732,\\\"player\\\":{\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"a\\\":2.031088351518303,\\\"hp\\\":100,\\\"stamina\\\":100,\\\"temp\\\":49.3327745124303},\\\"bag\\\":{\\\"bois\\\":0,\\\"pierre\\\":0,\\\"fibre\\\":0,\\\"baies\\\":0},\\\"buildings\\\":[{\\\"id\\\":\\\"pose-1\\\",\\\"kind\\\":\\\"feu\\\",\\\"x\\\":-10.113828623946755,\\\"z\\\":13.280971497017891,\\\"a\\\":0}],\\\"enemy\\\":null,\\\"choice\\\":null,\\\"cargo\\\":\\\"absent\\\",\\\"launchAt\\\":0,\\\"axe\\\":false,\\\"visits\\\":{\\\"ruins\\\":false},\\\"dawn\\\":true,\\\"died\\\":0,\\\"meal\\\":0,\\\"enemySeen\\\":true,\\\"serial\\\":1,\\\"seen\\\":[\\\"refuge\\\",\\\"camp\\\",\\\"treuil\\\"],\\\"delta\\\":{\\\"start-0\\\":1,\\\"start-3\\\":1},\\\"voyage\\\":{\\\"shoalGenerator\\\":1,\\\"region\\\":\\\"shoal\\\",\\\"passage\\\":\\\"chenal\\\",\\\"shoalVisited\\\":true,\\\"nav\\\":{\\\"version\\\":1,\\\"mode\\\":\\\"sailing\\\",\\\"x\\\":140.13868948916243,\\\"z\\\":-30.02463680161271,\\\"heading\\\":2.031088351518303,\\\"speed\\\":0.28269911540758486,\\\"lastDock\\\":\\\"shoal\\\"},\\\"delta\\\":{}}}\",\"modules\":{\"dent\":{\"schema\":1,\"data\":{\"seen\":true,\"trip\":{\"region\":\"sea\",\"lastDock\":\"dent-anse\",\"pose\":{\"x\":166.02325638597375,\"z\":-125.1242581622689,\"heading\":3.055866608746854,\"speed\":0},\"wind\":\"west\"}}}}}",
+    "revision": 38,
+    "primarySeal": {
+      "revision": 38,
+      "parent": "c433d8aead0ec126e13537681370f2031f087bb386efc44200d9ee2e96c02a78",
+      "digest": "a6eb60766867a5d621f5b5ed80fcb561c586c8552c761d85fc6940b81878786c"
+    },
+    "backupSeal": {
+      "revision": 37,
+      "parent": "a15ce0d1b4063a465ae65330398e5aac4da170387e01c3146976f4d09c0a946e",
+      "digest": "c433d8aead0ec126e13537681370f2031f087bb386efc44200d9ee2e96c02a78"
+    }
+  },
+  "elapsed": 1.4166666666653782,
+  "requests": [
+    "http://127.0.0.1:49366/src/assets/assises-massif.glb"
+  ]
+}
