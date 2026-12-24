@@ -1,0 +1,205 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/node_modules/.bin/playwright",
+      "test",
+      "tests/approvisionnement-ui.spec.ts",
+      "--grep",
+      "appoint 1280×720.*choix explicites",
+      "--workers=1",
+      "--retries=0",
+      "--forbid-only",
+      "--reporter=list,json",
+      "--output=/tmp/dusk-j5-913-desktop1280"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/dusk-j5-913-desktop1280",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/dusk-j5-913-desktop1280",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49311",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49311 --strictPort",
+      "url": "http://127.0.0.1:49311",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "approvisionnement-ui.spec.ts",
+      "file": "approvisionnement-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "appoint 1280×720",
+          "file": "approvisionnement-ui.spec.ts",
+          "line": 20,
+          "column": 77,
+          "specs": [
+            {
+              "title": "choix explicites, aperçu pur, annuler/recette/fermeture brûlent le ticket, paiement unique natif",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 44328,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeInViewport\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#local-supply-planche-confirm')\nExpected: in viewport\nReceived: viewport ratio 0.99609375\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeInViewport\" locator('#local-supply-planche-confirm') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#local-supply-planche-confirm')\u001b[22m\n\u001b[2m    12 × locator resolved to <button type=\"button\" id=\"local-supply-planche-confirm\" aria-describedby=\"local-supply-planche-status\">Confirmer</button>\u001b[22m\n\u001b[2m       - unexpected value \"viewport ratio 0.99609375\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeInViewport\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#local-supply-planche-confirm')\nExpected: in viewport\nReceived: viewport ratio 0.99609375\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeInViewport\" locator('#local-supply-planche-confirm') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#local-supply-planche-confirm')\u001b[22m\n\u001b[2m    12 × locator resolved to <button type=\"button\" id=\"local-supply-planche-confirm\" aria-describedby=\"local-supply-planche-status\">Confirmer</button>\u001b[22m\n\u001b[2m       - unexpected value \"viewport ratio 0.99609375\"\u001b[22m\n\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests/approvisionnement-ui.spec.ts:27:68",
+                        "location": {
+                          "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests/approvisionnement-ui.spec.ts",
+                          "column": 68,
+                          "line": 27
+                        },
+                        "snippet": " \u001b[90m 25 |\u001b[39m   \u001b[36mlet\u001b[39m a\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m choose(page\u001b[33m,\u001b[39m\u001b[32m'planche'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'pose-2'\u001b[39m\u001b[33m,\u001b[39mkeyboard)\u001b[33m;\u001b[39m\u001b[36mfor\u001b[39m(\u001b[36mconst\u001b[39m el \u001b[36mof\u001b[39m [a\u001b[33m.\u001b[39mtoggle\u001b[33m,\u001b[39ma\u001b[33m.\u001b[39mbench\u001b[33m,\u001b[39ma\u001b[33m.\u001b[39mcrate\u001b[33m,\u001b[39ma\u001b[33m.\u001b[39mpreview\u001b[33m,\u001b[39ma\u001b[33m.\u001b[39mconfirm\u001b[33m,\u001b[39ma\u001b[33m.\u001b[39mcancel])\u001b[36mawait\u001b[39m size(el)\u001b[33m;\u001b[39m\n \u001b[90m 26 |\u001b[39m   \u001b[36mif\u001b[39m(keyboard){\u001b[36mawait\u001b[39m a\u001b[33m.\u001b[39mpreview\u001b[33m.\u001b[39mfocus()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m a\u001b[33m.\u001b[39mpreview\u001b[33m.\u001b[39mpress(\u001b[32m'Enter'\u001b[39m)\u001b[33m;\u001b[39m}\u001b[36melse\u001b[39m \u001b[36mawait\u001b[39m a\u001b[33m.\u001b[39mpreview\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(a\u001b[33m.\u001b[39mstatus)\u001b[33m.\u001b[39mtoContainText(\u001b[32m'1 bois du sac + 1 bois du Casier n°2 → 1 planche · Établi n°1'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(a\u001b[33m.\u001b[39mconfirm)\u001b[33m.\u001b[39mtoBeEnabled()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(a\u001b[33m.\u001b[39mconfirm)\u001b[33m.\u001b[39mtoBeFocused()\u001b[33m;\u001b[39mexpect(\u001b[36mawait\u001b[39m raw(page))\u001b[33m.\u001b[39mtoBe(before)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 27 |\u001b[39m   \u001b[36mawait\u001b[39m a\u001b[33m.\u001b[39mconfirm\u001b[33m.\u001b[39mscrollIntoViewIfNeeded()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(a\u001b[33m.\u001b[39mconfirm)\u001b[33m.\u001b[39mtoBeInViewport({ratio\u001b[33m:\u001b[39m\u001b[35m1\u001b[39m})\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(a\u001b[33m.\u001b[39mcancel)\u001b[33m.\u001b[39mtoBeInViewport({ratio\u001b[33m:\u001b[39m\u001b[35m1\u001b[39m})\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mscreenshot({path\u001b[33m:\u001b[39minfo\u001b[33m.\u001b[39moutputPath(\u001b[32m'appoint-planche-'\u001b[39m\u001b[33m+\u001b[39mviewport\u001b[33m.\u001b[39mwidth\u001b[33m+\u001b[39m\u001b[32m'.png'\u001b[39m)})\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m a\u001b[33m.\u001b[39mcancel\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(a\u001b[33m.\u001b[39mpanel)\u001b[33m.\u001b[39mtoBeHidden()\u001b[33m;\u001b[39mexpect(\u001b[36mawait\u001b[39m raw(page))\u001b[33m.\u001b[39mtoBe(before)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                    \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 28 |\u001b[39m   a\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m choose(page\u001b[33m,\u001b[39m\u001b[32m'planche'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'pose-2'\u001b[39m\u001b[33m,\u001b[39mkeyboard)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m a\u001b[33m.\u001b[39mpreview\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m tab(page\u001b[33m,\u001b[39m\u001b[32m'Camp'\u001b[39m)\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m tab(page\u001b[33m,\u001b[39m\u001b[32m'Outils'\u001b[39m)\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(a\u001b[33m.\u001b[39mpanel)\u001b[33m.\u001b[39mtoBeHidden()\u001b[33m;\u001b[39mexpect(\u001b[36mawait\u001b[39m raw(page))\u001b[33m.\u001b[39mtoBe(before)\u001b[33m;\u001b[39m\n \u001b[90m 29 |\u001b[39m   a\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m choose(page\u001b[33m,\u001b[39m\u001b[32m'planche'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'pose-2'\u001b[39m\u001b[33m,\u001b[39mkeyboard)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m a\u001b[33m.\u001b[39mpreview\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mkeyboard\u001b[33m.\u001b[39mpress(\u001b[32m'Escape'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'#workshop'\u001b[39m))\u001b[33m.\u001b[39mtoBeHidden()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m open(page\u001b[33m,\u001b[39ms)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(a\u001b[33m.\u001b[39mpanel)\u001b[33m.\u001b[39mtoBeHidden()\u001b[33m;\u001b[39m\n \u001b[90m 30 |\u001b[39m   a\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m choose(page\u001b[33m,\u001b[39m\u001b[32m'planche'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'pose-2'\u001b[39m\u001b[33m,\u001b[39mkeyboard)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m a\u001b[33m.\u001b[39mpreview\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mif\u001b[39m(keyboard)\u001b[36mawait\u001b[39m a\u001b[33m.\u001b[39mconfirm\u001b[33m.\u001b[39mpress(\u001b[32m'Enter'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36melse\u001b[39m \u001b[36mawait\u001b[39m a\u001b[33m.\u001b[39mconfirm\u001b[33m.\u001b[39mtap()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(a\u001b[33m.\u001b[39mpanel)\u001b[33m.\u001b[39mtoBeHidden()\u001b[33m;\u001b[39m\u001b[36mconst\u001b[39m paid\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m read(page)\u001b[33m;\u001b[39mexpect(paid\u001b[33m.\u001b[39mbag\u001b[33m.\u001b[39mbois)\u001b[33m.\u001b[39mtoBe(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39mexpect(paid\u001b[33m.\u001b[39mbuildings[\u001b[35m1\u001b[39m]\u001b[33m.\u001b[39mcrate)\u001b[33m.\u001b[39mtoEqual({bois\u001b[33m:\u001b[39m\u001b[35m2\u001b[39m\u001b[33m,\u001b[39mpierre\u001b[33m:\u001b[39m\u001b[35m1\u001b[39m\u001b[33m,\u001b[39mfibre\u001b[33m:\u001b[39m\u001b[35m2\u001b[39m})\u001b[33m;\u001b[39mexpect(stock(paid)\u001b[33m.\u001b[39mplanche)\u001b[33m.\u001b[39mtoBe(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests/approvisionnement-ui.spec.ts",
+                            "column": 68,
+                            "line": 27
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeInViewport\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#local-supply-planche-confirm')\nExpected: in viewport\nReceived: viewport ratio 0.99609375\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeInViewport\" locator('#local-supply-planche-confirm') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('#local-supply-planche-confirm')\u001b[22m\n\u001b[2m    12 × locator resolved to <button type=\"button\" id=\"local-supply-planche-confirm\" aria-describedby=\"local-supply-planche-status\">Confirmer</button>\u001b[22m\n\u001b[2m       - unexpected value \"viewport ratio 0.99609375\"\u001b[22m\n\n\n  25 |   let a=await choose(page,'planche','pose-2',keyboard);for(const el of [a.toggle,a.bench,a.crate,a.preview,a.confirm,a.cancel])await size(el);\n  26 |   if(keyboard){await a.preview.focus();await a.preview.press('Enter');}else await a.preview.tap();await expect(a.status).toContainText('1 bois du sac + 1 bois du Casier n°2 → 1 planche · Établi n°1');await expect(a.confirm).toBeEnabled();await expect(a.confirm).toBeFocused();expect(await raw(page)).toBe(before);\n> 27 |   await a.confirm.scrollIntoViewIfNeeded();await expect(a.confirm).toBeInViewport({ratio:1});await expect(a.cancel).toBeInViewport({ratio:1});await page.screenshot({path:info.outputPath('appoint-planche-'+viewport.width+'.png')});await a.cancel.tap();await expect(a.panel).toBeHidden();expect(await raw(page)).toBe(before);\n     |                                                                    ^\n  28 |   a=await choose(page,'planche','pose-2',keyboard);await a.preview.tap();await tab(page,'Camp').tap();await tab(page,'Outils').tap();await expect(a.panel).toBeHidden();expect(await raw(page)).toBe(before);\n  29 |   a=await choose(page,'planche','pose-2',keyboard);await a.preview.tap();await page.keyboard.press('Escape');await expect(page.locator('#workshop')).toBeHidden();await open(page,s);await expect(a.panel).toBeHidden();\n  30 |   a=await choose(page,'planche','pose-2',keyboard);await a.preview.tap();if(keyboard)await a.confirm.press('Enter');else await a.confirm.tap();await expect(a.panel).toBeHidden();const paid=await read(page);expect(paid.bag.bois).toBe(0);expect(paid.buildings[1].crate).toEqual({bois:2,pierre:1,fibre:2});expect(stock(paid).planche).toBe(1);\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests/approvisionnement-ui.spec.ts:27:68"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T10:20:33.287Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/tmp/dusk-j5-913-desktop1280/approvisionnement-ui-appoi-aaa7f-icket-paiement-unique-natif/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/tmp/dusk-j5-913-desktop1280/approvisionnement-ui-appoi-aaa7f-icket-paiement-unique-natif/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests/approvisionnement-ui.spec.ts",
+                        "column": 68,
+                        "line": 27
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "0421b3b6d7f45c617ee0-73698aa546f48842e4f0",
+              "file": "approvisionnement-ui.spec.ts",
+              "line": 22,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-24T10:20:31.733Z",
+    "duration": 47259.083999999995,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

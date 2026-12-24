@@ -1,0 +1,28 @@
+Source trace.zip SHA256: 0f758c8583be5815f9290aba4266d786e91f86265ef8a5fb2158e8dbf437885f
+Trace not published; only action names, timings and scrollTop from recorded snapshots.
+
+test.trace
+aqtm@155 32322.945 -> 33776.252 Press "Enter" locator('#local-supply-planche-preview') OK
+aqtm@159 34179.019 -> 34576.271 Expect "toBeEnabled" locator('#local-supply-planche-confirm') OK
+aqtm@161 34576.908 -> 35085.819 Expect "toBeFocused" locator('#local-supply-planche-confirm') OK
+aqtm@166 35490.907 -> 37080.115 Scroll into view locator('#local-supply-planche-confirm') OK
+aqtm@170 37080.861 -> 45361.613 Expect "toBeInViewport" locator('#local-supply-planche-confirm') ERROR
+
+1-trace.trace
+snapshot aqtm@153 after t=32321.655: recipes scrollTop=362
+snapshot aqtm@155 before t=32451.291: recipes scrollTop=362
+snapshot aqtm@155 action t=33087.158: recipes scrollTop=362
+aqtm@155 32323.226 -> 33634.603 press #local-supply-planche-preview OK
+snapshot aqtm@155 after t=33775.318: recipes scrollTop=391
+snapshot aqtm@157 before t=33905.031: recipes scrollTop=391
+snapshot aqtm@157 after t=34177.810: recipes scrollTop=391
+snapshot aqtm@159 before t=34311.190: recipes scrollTop=391
+aqtm@159 34179.918 -> 34440.296 Expect "toBeEnabled" #local-supply-planche-confirm OK
+snapshot aqtm@159 after t=34575.762: recipes scrollTop=391
+snapshot aqtm@161 before t=34805.602: recipes scrollTop=391
+aqtm@161 34578.034 -> 34946.000 Expect "toBeFocused" #local-supply-planche-confirm OK
+snapshot aqtm@161 after t=35085.099: recipes scrollTop=391
+snapshot aqtm@163 before t=35215.823: recipes scrollTop=391
+aqtm@166 35491.476 -> 36276.952 Scroll into view #local-supply-planche-confirm OK
+aqtm@170 37082.079 -> 45278.810 Expect "toBeInViewport" #local-supply-planche-confirm ERROR
+snapshot aqtm@170 after t=45356.330: recipes scrollTop=391

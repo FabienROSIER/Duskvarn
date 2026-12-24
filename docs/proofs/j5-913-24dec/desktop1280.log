@@ -1,0 +1,51 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:317) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:330) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:365) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/approvisionnement-ui.spec.ts:22:2 › appoint 1280×720 › choix explicites, aperçu pur, annuler/recette/fermeture brûlent le ticket, paiement unique natif (44.3s)
+
+
+  1) tests/approvisionnement-ui.spec.ts:22:2 › appoint 1280×720 › choix explicites, aperçu pur, annuler/recette/fermeture brûlent le ticket, paiement unique natif 
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator:  locator('#local-supply-planche-confirm')
+    Expected: in viewport
+    Received: viewport ratio 0.99609375
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toBeInViewport" locator('#local-supply-planche-confirm') with timeout 8000ms
+      - waiting for locator('#local-supply-planche-confirm')
+        12 × locator resolved to <button type="button" id="local-supply-planche-confirm" aria-describedby="local-supply-planche-status">Confirmer</button>
+           - unexpected value "viewport ratio 0.99609375"
+
+
+      25 |   let a=await choose(page,'planche','pose-2',keyboard);for(const el of [a.toggle,a.bench,a.crate,a.preview,a.confirm,a.cancel])await size(el);
+      26 |   if(keyboard){await a.preview.focus();await a.preview.press('Enter');}else await a.preview.tap();await expect(a.status).toContainText('1 bois du sac + 1 bois du Casier n°2 → 1 planche · Établi n°1');await expect(a.confirm).toBeEnabled();await expect(a.confirm).toBeFocused();expect(await raw(page)).toBe(before);
+    > 27 |   await a.confirm.scrollIntoViewIfNeeded();await expect(a.confirm).toBeInViewport({ratio:1});await expect(a.cancel).toBeInViewport({ratio:1});await page.screenshot({path:info.outputPath('appoint-planche-'+viewport.width+'.png')});await a.cancel.tap();await expect(a.panel).toBeHidden();expect(await raw(page)).toBe(before);
+         |                                                                    ^
+      28 |   a=await choose(page,'planche','pose-2',keyboard);await a.preview.tap();await tab(page,'Camp').tap();await tab(page,'Outils').tap();await expect(a.panel).toBeHidden();expect(await raw(page)).toBe(before);
+      29 |   a=await choose(page,'planche','pose-2',keyboard);await a.preview.tap();await page.keyboard.press('Escape');await expect(page.locator('#workshop')).toBeHidden();await open(page,s);await expect(a.panel).toBeHidden();
+      30 |   a=await choose(page,'planche','pose-2',keyboard);await a.preview.tap();if(keyboard)await a.confirm.press('Enter');else await a.confirm.tap();await expect(a.panel).toBeHidden();const paid=await read(page);expect(paid.bag.bois).toBe(0);expect(paid.buildings[1].crate).toEqual({bois:2,pierre:1,fibre:2});expect(stock(paid).planche).toBe(1);
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests/approvisionnement-ui.spec.ts:27:68
+
+    Error Context: ../../../../tmp/dusk-j5-913-desktop1280/approvisionnement-ui-appoi-aaa7f-icket-paiement-unique-natif/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/dusk-j5-913-desktop1280/approvisionnement-ui-appoi-aaa7f-icket-paiement-unique-natif/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/dusk-j5-913-desktop1280/approvisionnement-ui-appoi-aaa7f-icket-paiement-unique-natif/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/approvisionnement-ui.spec.ts:22:2 › appoint 1280×720 › choix explicites, aperçu pur, annuler/recette/fermeture brûlent le ticket, paiement unique natif 
