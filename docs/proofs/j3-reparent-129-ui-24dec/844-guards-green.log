@@ -1,0 +1,148 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:80) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+J3 pulse tactile z {
+  target: -2.75,
+  now: 0.75,
+  input: 0.6421394799054373,
+  after: -0.3611114504395543
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -0.3611114504395543,
+  input: 0.43425277609701873,
+  after: -0.9978771317283393
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -0.9978771317283393,
+  input: 0.3938120818351011,
+  after: -1.551374793081301
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -1.551374793081301,
+  input: 0.3788723472868635,
+  after: -2.119564729781904
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -2.119564729781904,
+  input: 0.33343558437278764,
+  after: -2.5487434089847145
+}
+J3 pulse tactile x {
+  target: 0,
+  now: 1.3500000000000014,
+  input: 0.3647821164580219,
+  after: 0.7918784715016969
+}
+J3 pulse tactile x {
+  target: 0,
+  now: 0.7918784715016969,
+  input: 0.3503731794205334,
+  after: 0.28747193822797
+}
+J3 pulse tactile x {
+  target: 0,
+  now: 0.28747193822797,
+  input: 0.21526631293507953,
+  after: 0.0854472906308601
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -4.507076550998034,
+  input: 0.3488001654485783,
+  after: -4.006190604985514
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -4.006190604985514,
+  input: 0.3485822754406418,
+  after: -3.505792525017847
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -3.505792525017847,
+  input: 0.34848441430537885,
+  after: -3.025619289708091
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -3.025619289708091,
+  input: 0.21315793708594663,
+  after: -2.851989555099413
+}
+J3 pulse tactile x {
+  target: 1.35,
+  now: 0.0854472906308601,
+  input: 0.36677178366303753,
+  after: 0.6049112483330745
+}
+J3 pulse tactile x {
+  target: 1.35,
+  now: 0.6049112483330745,
+  input: 0.3617038701351504,
+  after: 1.1134863228941683
+}
+J3 pulse tactile x {
+  target: 1.35,
+  now: 1.1134863228941683,
+  input: 0.21250000000000002,
+  after: 1.293653007162277
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -2.851989555099413,
+  input: 0.3640060460341921,
+  after: -2.3384669448834483
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -2.3384669448834483,
+  input: 0.36050296968407813,
+  after: -1.8746386072332868
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -1.8746386072332868,
+  input: 0.37026164316229454,
+  after: -1.3476761484216269
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -1.3476761484216269,
+  input: 0.3631970278544505,
+  after: -0.8358937850856591
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -0.8358937850856591,
+  input: 0.3601493512503371,
+  after: -0.3096077152378003
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -0.3096077152378003,
+  input: 0.3535411575371906,
+  after: 0.14050967335174303
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: 0.14050967335174303,
+  input: 0.3313327316875068,
+  after: 0.5653583979164374
+}
+  ✓  1 tests/construction-j3-ui.spec.ts:82:93 › J3 actual UI extension paid, true seam ascent/reload and removal 844×390 (1.4m)
+  ✓  2 tests/construction-j3-ui.spec.ts:124:1 › J3 first purchase true GLB abort refuses debit and preserves closed rail; distinct retry exact purchase (27.4s)
+  ✓  3 tests/construction-j3-ui.spec.ts:135:1 › J3 keyboard real plan selection and native stock refusal, Escape restores old parent, no debit (16.5s)
+
+  3 passed (2.3m)

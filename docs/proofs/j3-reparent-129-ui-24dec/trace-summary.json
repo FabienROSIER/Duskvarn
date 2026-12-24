@@ -1,0 +1,1818 @@
+[
+  {
+    "scenario": "construction-j3-ui-J3-actu-14e50--reload-and-removal-844×390",
+    "archiveSha256": "710be357f7b352ce02a4f05646de00fe78b343906c9d2e238f3140afb5c3f246",
+    "archiveBytes": 67328175,
+    "zipValid": true,
+    "assertions": [
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 3046.799,
+        "toMs": 3047.282,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 3050.961,
+        "toMs": 3051.021,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 5430.919,
+        "toMs": 6388.818,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 6389.782,
+        "toMs": 6716.121,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 6717.234,
+        "toMs": 6911.765,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeVisible\"",
+        "subtitle": "locator('#build-j2-extension')",
+        "fromMs": 8059.644,
+        "toMs": 8250.669,
+        "error": null
+      },
+      {
+        "title": "Expect \"toContainText\"",
+        "subtitle": "locator('#build-placement-status')",
+        "fromMs": 9336.605,
+        "toMs": 9566.88,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#rotate')",
+        "fromMs": 9567.873,
+        "toMs": 9760.802,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#snap')",
+        "fromMs": 9761.75,
+        "toMs": 10004.703,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 10012.443,
+        "toMs": 10012.565,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 10013.393,
+        "toMs": 10212.625,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 10213.456,
+        "toMs": 10494.657,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 10495.522,
+        "toMs": 10703.903,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 10704.729,
+        "toMs": 10884.279,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeEnabled\"",
+        "subtitle": "locator('#place')",
+        "fromMs": 10885.12,
+        "toMs": 11074.772,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 11315.274,
+        "toMs": 11315.418,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeGreaterThanOrEqual\"",
+        "subtitle": null,
+        "fromMs": 11315.76,
+        "toMs": 11316.073,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeGreaterThanOrEqual\"",
+        "subtitle": null,
+        "fromMs": 11316.403,
+        "toMs": 11316.443,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#build-catalogue')",
+        "fromMs": 11317.118,
+        "toMs": 11561.047,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeGreaterThanOrEqual\"",
+        "subtitle": null,
+        "fromMs": 11563.379,
+        "toMs": 11563.463,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeVisible\"",
+        "subtitle": "locator('#build-catalogue')",
+        "fromMs": 13398.88,
+        "toMs": 13706.188,
+        "error": null
+      },
+      {
+        "title": "Expect \"not toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 13708.19,
+        "toMs": 13893.961,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeDisabled\"",
+        "subtitle": "locator('#place')",
+        "fromMs": 13894.937,
+        "toMs": 14086.622,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 15171.762,
+        "toMs": 15171.923,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 15172.615,
+        "toMs": 15364.179,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 15364.92,
+        "toMs": 15554.207,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 15555.142,
+        "toMs": 15733.66,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 15734.501,
+        "toMs": 15928.207,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeEnabled\"",
+        "subtitle": "locator('#place')",
+        "fromMs": 15928.905,
+        "toMs": 16114.425,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 16291.032,
+        "toMs": 16291.095,
+        "error": null
+      },
+      {
+        "title": "Expect \"not toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 17369.679,
+        "toMs": 17673.115,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 17675.395,
+        "toMs": 17885.123,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 18173.671,
+        "toMs": 18178.987,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 18179.637,
+        "toMs": 18179.889,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 18180.376,
+        "toMs": 18180.504,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeVisible\"",
+        "subtitle": "locator('#build-j2-extension')",
+        "fromMs": 19209.66,
+        "toMs": 19398.786,
+        "error": null
+      },
+      {
+        "title": "Expect \"toContainText\"",
+        "subtitle": "locator('#build-placement-status')",
+        "fromMs": 20541.061,
+        "toMs": 20761.389,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#rotate')",
+        "fromMs": 20762.449,
+        "toMs": 20989.492,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#snap')",
+        "fromMs": 20990.245,
+        "toMs": 21215.159,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 21227.275,
+        "toMs": 21227.377,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 21227.95,
+        "toMs": 21398.8,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 21399.612,
+        "toMs": 21591.872,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 21592.539,
+        "toMs": 21824.879,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 21826.645,
+        "toMs": 22023.663,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeEnabled\"",
+        "subtitle": "locator('#place')",
+        "fromMs": 22024.588,
+        "toMs": 22211.88,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 23676.035,
+        "toMs": 23902.908,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 24342.559,
+        "toMs": 24342.962,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 24343.319,
+        "toMs": 24343.382,
+        "error": null
+      },
+      {
+        "title": "Expect \"toMatchObject\"",
+        "subtitle": null,
+        "fromMs": 24343.778,
+        "toMs": 24344.246,
+        "error": null
+      },
+      {
+        "title": "Expect \"toMatchObject\"",
+        "subtitle": null,
+        "fromMs": 24344.808,
+        "toMs": 24354.981,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 24357.963,
+        "toMs": 24570.97,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 40535.209,
+        "toMs": 40749.163,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 40749.949,
+        "toMs": 41024.865,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 41025.94,
+        "toMs": 41438.547,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 41901.942,
+        "toMs": 41902.366,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeCloseTo\"",
+        "subtitle": null,
+        "fromMs": 42080.906,
+        "toMs": 42081.322,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 44849.594,
+        "toMs": 45682.051,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 45682.826,
+        "toMs": 46134.699,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeDisabled\"",
+        "subtitle": "locator('.camp-card').filter({ hasText: 'Palier n° 1' }).locator('[data-remove-j3]')",
+        "fromMs": 49674.163,
+        "toMs": 49874.978,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeDisabled\"",
+        "subtitle": "locator('.camp-card').filter({ hasText: 'Palier n° 1' }).getByRole('button', { name: /Démonter la rampe/ })",
+        "fromMs": 49876.413,
+        "toMs": 50092.941,
+        "error": null
+      },
+      {
+        "title": "Expect \"toContainText\"",
+        "subtitle": "locator('.camp-card').filter({ hasText: 'Palier n° 1' })",
+        "fromMs": 50093.785,
+        "toMs": 50306.165,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 52406.064,
+        "toMs": 52724.548,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 52725.361,
+        "toMs": 53106.243,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeNull\"",
+        "subtitle": null,
+        "fromMs": 53314.385,
+        "toMs": 53315.734,
+        "error": {
+          "name": "",
+          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeNull\u001b[2m()\u001b[22m\n\nReceived: \u001b[31m\"{\\\"id\\\":\\\"pose-1\\\",\\\"part\\\":\\\"ramp\\\",\\\"y\\\":3.2729053967655934}\"\u001b[39m",
+          "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeNull\u001b[2m()\u001b[22m\n\nReceived: \u001b[31m\"{\\\"id\\\":\\\"pose-1\\\",\\\"part\\\":\\\"ramp\\\",\\\"y\\\":3.2729053967655934}\"\u001b[39m\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-j3-reparent-129-24dec/tests/construction-j3-ui.spec.ts:114:204\n    at holdNativeTouch (/workspace/scratch/ef9dd331e0cf/duskvarn-j3-reparent-129-24dec/tests/native-touch-hold.ts:11:3)\n    at Object.drive (/workspace/scratch/ef9dd331e0cf/duskvarn-j3-reparent-129-24dec/tests/construction-j3-ui.spec.ts:37:7)\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-j3-reparent-129-24dec/tests/construction-j3-ui.spec.ts:114:3"
+        }
+      },
+      {
+        "title": "Expect \"toBeNull\"",
+        "subtitle": null,
+        "fromMs": 53595.688,
+        "toMs": 53595.759,
+        "error": null
+      },
+      {
+        "title": "Expect \"poll toBeNull\"",
+        "subtitle": null,
+        "fromMs": 53107.284,
+        "toMs": 53595.872,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeDisabled\"",
+        "subtitle": "locator('.camp-card').filter({ hasText: 'Palier n° 1' }).getByRole('button', { name: /Démonter la rampe/ })",
+        "fromMs": 82074.671,
+        "toMs": 82287.125,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 84436.322,
+        "toMs": 84613.136,
+        "error": null
+      },
+      {
+        "title": "Expect \"not toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 84614.059,
+        "toMs": 84812.308,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeUndefined\"",
+        "subtitle": null,
+        "fromMs": 85027.213,
+        "toMs": 85027.456,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 85028.041,
+        "toMs": 85028.247,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 85028.587,
+        "toMs": 85028.638,
+        "error": null
+      }
+    ]
+  },
+  {
+    "scenario": "construction-j3-ui-J3-firs-8f61b-stinct-retry-exact-purchase",
+    "archiveSha256": "513371761c3d88fb794a0905071018fe4c5af4fa0f8b22c882011893812030cd",
+    "archiveBytes": 16004510,
+    "zipValid": true,
+    "assertions": [
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 93033.589,
+        "toMs": 93033.777,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 93036.203,
+        "toMs": 93036.242,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 95153.347,
+        "toMs": 96801.264,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 96802.154,
+        "toMs": 97137.58,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 97138.398,
+        "toMs": 97470.652,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeVisible\"",
+        "subtitle": "locator('#build-j2-extension')",
+        "fromMs": 99002.311,
+        "toMs": 99127.702,
+        "error": null
+      },
+      {
+        "title": "Expect \"toContainText\"",
+        "subtitle": "locator('#build-placement-status')",
+        "fromMs": 100664.267,
+        "toMs": 100991.685,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#rotate')",
+        "fromMs": 100992.537,
+        "toMs": 101266.142,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#snap')",
+        "fromMs": 101266.901,
+        "toMs": 101555.902,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 101556.521,
+        "toMs": 101848.443,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeDisabled\"",
+        "subtitle": "locator('#place')",
+        "fromMs": 101849.212,
+        "toMs": 102155.369,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 103066.148,
+        "toMs": 103066.462,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 103066.799,
+        "toMs": 103066.881,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 103067.131,
+        "toMs": 103067.211,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 103068.058,
+        "toMs": 103370.015,
+        "error": null
+      },
+      {
+        "title": "Expect \"not toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 103370.599,
+        "toMs": 103686.221,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 109216.062,
+        "toMs": 109977.55,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 109978.34,
+        "toMs": 109978.527,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeVisible\"",
+        "subtitle": "locator('#build-j2-extension')",
+        "fromMs": 112986.77,
+        "toMs": 113336.279,
+        "error": null
+      },
+      {
+        "title": "Expect \"toContainText\"",
+        "subtitle": "locator('#build-placement-status')",
+        "fromMs": 114721.993,
+        "toMs": 114836.061,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#rotate')",
+        "fromMs": 114836.563,
+        "toMs": 115065.889,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#snap')",
+        "fromMs": 115066.588,
+        "toMs": 115377.98,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 115390.089,
+        "toMs": 115390.177,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 115390.632,
+        "toMs": 115681.206,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 115681.861,
+        "toMs": 115981.966,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 115982.715,
+        "toMs": 116291.899,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 116293.067,
+        "toMs": 116603.033,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeEnabled\"",
+        "subtitle": "locator('#place')",
+        "fromMs": 116603.631,
+        "toMs": 116929.319,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 118523.957,
+        "toMs": 118849.488,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 119303.952,
+        "toMs": 119304.035,
+        "error": null
+      }
+    ]
+  },
+  {
+    "scenario": "construction-j3-ui-J3-keyb-40736-estores-old-parent-no-debit",
+    "archiveSha256": "36ca0a3c4f348098111e689ac84f4c72a1016098a4877307723e175b38aadbd7",
+    "archiveBytes": 12573447,
+    "zipValid": true,
+    "assertions": [
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 121296.242,
+        "toMs": 121296.454,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 121299.587,
+        "toMs": 121299.628,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 123396.668,
+        "toMs": 124979.481,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 124980.178,
+        "toMs": 125316.407,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 125317.112,
+        "toMs": 125636.6,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#build-j2-extension')",
+        "fromMs": 128747.312,
+        "toMs": 129045.346,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 129045.982,
+        "toMs": 129504.33,
+        "error": null
+      },
+      {
+        "title": "Expect \"toContainText\"",
+        "subtitle": "locator('#build-placement-status')",
+        "fromMs": 129505.072,
+        "toMs": 129809.064,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeDisabled\"",
+        "subtitle": "locator('#place')",
+        "fromMs": 129809.864,
+        "toMs": 130163.095,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#build-panel')",
+        "fromMs": 130610.555,
+        "toMs": 130940.988,
+        "error": null
+      },
+      {
+        "title": "Expect \"not toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 130941.794,
+        "toMs": 131266.347,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 131738.603,
+        "toMs": 131738.975,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 131739.475,
+        "toMs": 131739.676,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 131740.19,
+        "toMs": 131740.29,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeVisible\"",
+        "subtitle": "locator('#floor-placement')",
+        "fromMs": 134764.689,
+        "toMs": 134875.516,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeVisible\"",
+        "subtitle": "locator('#snap')",
+        "fromMs": 136204.569,
+        "toMs": 136453.741,
+        "error": null
+      }
+    ]
+  },
+  {
+    "scenario": "construction-j3-ui-J3-actu-4d70e-reload-and-removal-1280×720",
+    "archiveSha256": "bf1261094f1e80237e1919ef77f265bcbc04a1068265229a6ef67a1c01ccc65a",
+    "archiveBytes": 40470838,
+    "zipValid": true,
+    "assertions": [
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 2963.999,
+        "toMs": 2964.456,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 2967.377,
+        "toMs": 2967.43,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 5646.212,
+        "toMs": 7266.863,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 7267.898,
+        "toMs": 7613.609,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 7614.374,
+        "toMs": 8067.957,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeVisible\"",
+        "subtitle": "locator('#build-j2-extension')",
+        "fromMs": 9810.919,
+        "toMs": 10190.117,
+        "error": null
+      },
+      {
+        "title": "Expect \"toContainText\"",
+        "subtitle": "locator('#build-placement-status')",
+        "fromMs": 11829.586,
+        "toMs": 12166.225,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#rotate')",
+        "fromMs": 12166.981,
+        "toMs": 12485.018,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#snap')",
+        "fromMs": 12485.852,
+        "toMs": 12801.073,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 12808.468,
+        "toMs": 12808.556,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 12809.323,
+        "toMs": 13122.32,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 13122.994,
+        "toMs": 13469.586,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 13470.409,
+        "toMs": 13806.66,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 13807.305,
+        "toMs": 14282.475,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeEnabled\"",
+        "subtitle": "locator('#place')",
+        "fromMs": 14285.927,
+        "toMs": 14678.005,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 15125.014,
+        "toMs": 15125.116,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeGreaterThanOrEqual\"",
+        "subtitle": null,
+        "fromMs": 15125.474,
+        "toMs": 15125.717,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeGreaterThanOrEqual\"",
+        "subtitle": null,
+        "fromMs": 15126.345,
+        "toMs": 15126.392,
+        "error": null
+      },
+      {
+        "title": "Expect \"not toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 18102.643,
+        "toMs": 18535.428,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 18537.313,
+        "toMs": 18919.165,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 19320.508,
+        "toMs": 19325.909,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 19326.47,
+        "toMs": 19326.643,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 19327.137,
+        "toMs": 19327.228,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeVisible\"",
+        "subtitle": "locator('#build-j2-extension')",
+        "fromMs": 20988.502,
+        "toMs": 21320.326,
+        "error": null
+      },
+      {
+        "title": "Expect \"toContainText\"",
+        "subtitle": "locator('#build-placement-status')",
+        "fromMs": 23013.039,
+        "toMs": 23387.911,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#rotate')",
+        "fromMs": 23389.031,
+        "toMs": 23739.925,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#snap')",
+        "fromMs": 23740.617,
+        "toMs": 24061.459,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 24069.546,
+        "toMs": 24069.65,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 24070.36,
+        "toMs": 24395.857,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 24396.547,
+        "toMs": 24764.303,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 24765.187,
+        "toMs": 25115.846,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 25116.609,
+        "toMs": 25464.401,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeEnabled\"",
+        "subtitle": "locator('#place')",
+        "fromMs": 25465.074,
+        "toMs": 25822.613,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 27803.616,
+        "toMs": 28160.073,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 28938.503,
+        "toMs": 28939.137,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 28939.662,
+        "toMs": 28939.773,
+        "error": null
+      },
+      {
+        "title": "Expect \"toMatchObject\"",
+        "subtitle": null,
+        "fromMs": 28940.122,
+        "toMs": 28940.583,
+        "error": null
+      },
+      {
+        "title": "Expect \"toMatchObject\"",
+        "subtitle": null,
+        "fromMs": 28941.094,
+        "toMs": 28941.165,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 28941.989,
+        "toMs": 29308.236,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 43874.902,
+        "toMs": 44203.883,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 44204.719,
+        "toMs": 44545.003,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 44545.852,
+        "toMs": 45101.848,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 45840.419,
+        "toMs": 45840.586,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeCloseTo\"",
+        "subtitle": null,
+        "fromMs": 46193.235,
+        "toMs": 46193.612,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 49830.784,
+        "toMs": 51463.721,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 51464.544,
+        "toMs": 51825.924,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeDisabled\"",
+        "subtitle": "locator('.camp-card').filter({ hasText: 'Palier n° 1' }).locator('[data-remove-j3]')",
+        "fromMs": 57136.141,
+        "toMs": 57476.26,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeDisabled\"",
+        "subtitle": "locator('.camp-card').filter({ hasText: 'Palier n° 1' }).getByRole('button', { name: /Démonter la rampe/ })",
+        "fromMs": 57477.518,
+        "toMs": 57796.304,
+        "error": null
+      },
+      {
+        "title": "Expect \"toContainText\"",
+        "subtitle": "locator('.camp-card').filter({ hasText: 'Palier n° 1' })",
+        "fromMs": 57797.179,
+        "toMs": 58130.429,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 60126.307,
+        "toMs": 60472.243,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 60473.144,
+        "toMs": 61040.799,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeNull\"",
+        "subtitle": null,
+        "fromMs": 61383.553,
+        "toMs": 61385.985,
+        "error": {
+          "name": "",
+          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeNull\u001b[2m()\u001b[22m\n\nReceived: \u001b[31m\"{\\\"id\\\":\\\"pose-1\\\",\\\"part\\\":\\\"ramp\\\",\\\"y\\\":3.2019022624650137}\"\u001b[39m",
+          "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeNull\u001b[2m()\u001b[22m\n\nReceived: \u001b[31m\"{\\\"id\\\":\\\"pose-1\\\",\\\"part\\\":\\\"ramp\\\",\\\"y\\\":3.2019022624650137}\"\u001b[39m\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-j3-reparent-129-24dec/tests/construction-j3-ui.spec.ts:114:204\n    at Object.drive (/workspace/scratch/ef9dd331e0cf/duskvarn-j3-reparent-129-24dec/tests/construction-j3-ui.spec.ts:34:79)\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-j3-reparent-129-24dec/tests/construction-j3-ui.spec.ts:114:3"
+        }
+      },
+      {
+        "title": "Expect \"toBeNull\"",
+        "subtitle": null,
+        "fromMs": 61719.87,
+        "toMs": 61719.924,
+        "error": null
+      },
+      {
+        "title": "Expect \"poll toBeNull\"",
+        "subtitle": null,
+        "fromMs": 61041.604,
+        "toMs": 61719.978,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeDisabled\"",
+        "subtitle": "locator('.camp-card').filter({ hasText: 'Palier n° 1' }).getByRole('button', { name: /Démonter la rampe/ })",
+        "fromMs": 85928.856,
+        "toMs": 86275.875,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 89546.26,
+        "toMs": 89893.363,
+        "error": null
+      },
+      {
+        "title": "Expect \"not toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 89894.021,
+        "toMs": 90236.805,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeUndefined\"",
+        "subtitle": null,
+        "fromMs": 90608.331,
+        "toMs": 90608.645,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 90609.194,
+        "toMs": 90609.41,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 90609.984,
+        "toMs": 90610.076,
+        "error": null
+      }
+    ]
+  },
+  {
+    "scenario": "construction-j3-ui-J3-actu-5ac07--reload-and-removal-320×480",
+    "archiveSha256": "572482478d95362646ccbd9642c1e35eb99d00ca7d820cb8e223e7d29c3521dc",
+    "archiveBytes": 53415942,
+    "zipValid": true,
+    "assertions": [
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 96451.873,
+        "toMs": 96452.056,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 96455.133,
+        "toMs": 96455.18,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 98137.921,
+        "toMs": 98961.184,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 98961.785,
+        "toMs": 99082.526,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 99083.27,
+        "toMs": 99201.839,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeVisible\"",
+        "subtitle": "locator('#build-j2-extension')",
+        "fromMs": 100222.007,
+        "toMs": 100381.667,
+        "error": null
+      },
+      {
+        "title": "Expect \"toContainText\"",
+        "subtitle": "locator('#build-placement-status')",
+        "fromMs": 101139.564,
+        "toMs": 101342.79,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#rotate')",
+        "fromMs": 101343.756,
+        "toMs": 101490.24,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#snap')",
+        "fromMs": 101491.379,
+        "toMs": 101664.451,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 101671.49,
+        "toMs": 101671.557,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 101671.994,
+        "toMs": 101842.875,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 101847.574,
+        "toMs": 101984.94,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 101986.477,
+        "toMs": 102122.596,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 102123.465,
+        "toMs": 106775.854,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeEnabled\"",
+        "subtitle": "locator('#place')",
+        "fromMs": 106777.764,
+        "toMs": 106903.273,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 107069.392,
+        "toMs": 107069.485,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeGreaterThanOrEqual\"",
+        "subtitle": null,
+        "fromMs": 107069.786,
+        "toMs": 107070.067,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeGreaterThanOrEqual\"",
+        "subtitle": null,
+        "fromMs": 107070.351,
+        "toMs": 107070.38,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#build-catalogue')",
+        "fromMs": 107071.009,
+        "toMs": 107181.659,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeGreaterThanOrEqual\"",
+        "subtitle": null,
+        "fromMs": 107182.345,
+        "toMs": 107182.414,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeGreaterThanOrEqual\"",
+        "subtitle": null,
+        "fromMs": 107182.852,
+        "toMs": 107182.901,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeLessThanOrEqual\"",
+        "subtitle": null,
+        "fromMs": 107183.349,
+        "toMs": 107183.89,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeVisible\"",
+        "subtitle": "locator('#build-catalogue')",
+        "fromMs": 108431.662,
+        "toMs": 108576.45,
+        "error": null
+      },
+      {
+        "title": "Expect \"not toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 108577.281,
+        "toMs": 108727.286,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeDisabled\"",
+        "subtitle": "locator('#place')",
+        "fromMs": 108728.036,
+        "toMs": 108883.514,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 109635.972,
+        "toMs": 109636.076,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 109637.698,
+        "toMs": 109749.181,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 109750.005,
+        "toMs": 109867.358,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 109868.158,
+        "toMs": 110002.356,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 110003.189,
+        "toMs": 110240.327,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeEnabled\"",
+        "subtitle": "locator('#place')",
+        "fromMs": 110243.159,
+        "toMs": 110368.547,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 110497.275,
+        "toMs": 110497.331,
+        "error": null
+      },
+      {
+        "title": "Expect \"not toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 111208.043,
+        "toMs": 111344.617,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 111345.487,
+        "toMs": 111459.766,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 111629.776,
+        "toMs": 111630.115,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 111630.473,
+        "toMs": 111630.526,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 111630.887,
+        "toMs": 111630.987,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeVisible\"",
+        "subtitle": "locator('#build-j2-extension')",
+        "fromMs": 112310.433,
+        "toMs": 112429.366,
+        "error": null
+      },
+      {
+        "title": "Expect \"toContainText\"",
+        "subtitle": "locator('#build-placement-status')",
+        "fromMs": 113091.016,
+        "toMs": 113230.879,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#rotate')",
+        "fromMs": 113231.462,
+        "toMs": 113354.297,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeHidden\"",
+        "subtitle": "locator('#snap')",
+        "fromMs": 113355.105,
+        "toMs": 113481.089,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBe\"",
+        "subtitle": null,
+        "fromMs": 113486.955,
+        "toMs": 113487.119,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 113487.614,
+        "toMs": 113610.415,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 113611.124,
+        "toMs": 113731.296,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 113731.95,
+        "toMs": 113854.292,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 113854.953,
+        "toMs": 113985.367,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeEnabled\"",
+        "subtitle": "locator('#place')",
+        "fromMs": 113986.306,
+        "toMs": 114135.122,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 115072.619,
+        "toMs": 115221.439,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 115506.51,
+        "toMs": 115507.899,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 115508.411,
+        "toMs": 115508.467,
+        "error": null
+      },
+      {
+        "title": "Expect \"toMatchObject\"",
+        "subtitle": null,
+        "fromMs": 115512.666,
+        "toMs": 115514.444,
+        "error": null
+      },
+      {
+        "title": "Expect \"toMatchObject\"",
+        "subtitle": null,
+        "fromMs": 115514.896,
+        "toMs": 115514.971,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 115515.753,
+        "toMs": 115625.777,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 127031.53,
+        "toMs": 127154.951,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 127155.609,
+        "toMs": 127561.772,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 127562.472,
+        "toMs": 127844.754,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 128153.883,
+        "toMs": 128154.274,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeCloseTo\"",
+        "subtitle": null,
+        "fromMs": 128261.167,
+        "toMs": 128261.617,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 130656.877,
+        "toMs": 131242.947,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 131244.204,
+        "toMs": 131573.764,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeDisabled\"",
+        "subtitle": "locator('.camp-card').filter({ hasText: 'Palier n° 1' }).locator('[data-remove-j3]')",
+        "fromMs": 133938.031,
+        "toMs": 134067.607,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeDisabled\"",
+        "subtitle": "locator('.camp-card').filter({ hasText: 'Palier n° 1' }).getByRole('button', { name: /Démonter la rampe/ })",
+        "fromMs": 134068.99,
+        "toMs": 134212.654,
+        "error": null
+      },
+      {
+        "title": "Expect \"toContainText\"",
+        "subtitle": "locator('.camp-card').filter({ hasText: 'Palier n° 1' })",
+        "fromMs": 134213.615,
+        "toMs": 134346.187,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 135646.729,
+        "toMs": 136121.705,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 136122.401,
+        "toMs": 136321.17,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeNull\"",
+        "subtitle": null,
+        "fromMs": 136461.513,
+        "toMs": 136463.781,
+        "error": {
+          "name": "",
+          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeNull\u001b[2m()\u001b[22m\n\nReceived: \u001b[31m\"{\\\"id\\\":\\\"pose-1\\\",\\\"part\\\":\\\"ramp\\\",\\\"y\\\":3.3917188487870362}\"\u001b[39m",
+          "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeNull\u001b[2m()\u001b[22m\n\nReceived: \u001b[31m\"{\\\"id\\\":\\\"pose-1\\\",\\\"part\\\":\\\"ramp\\\",\\\"y\\\":3.3917188487870362}\"\u001b[39m\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-j3-reparent-129-24dec/tests/construction-j3-ui.spec.ts:114:204\n    at holdNativeTouch (/workspace/scratch/ef9dd331e0cf/duskvarn-j3-reparent-129-24dec/tests/native-touch-hold.ts:11:3)\n    at Object.drive (/workspace/scratch/ef9dd331e0cf/duskvarn-j3-reparent-129-24dec/tests/construction-j3-ui.spec.ts:37:7)\n    at /workspace/scratch/ef9dd331e0cf/duskvarn-j3-reparent-129-24dec/tests/construction-j3-ui.spec.ts:114:3"
+        }
+      },
+      {
+        "title": "Expect \"toBeNull\"",
+        "subtitle": null,
+        "fromMs": 136675.782,
+        "toMs": 136675.93,
+        "error": null
+      },
+      {
+        "title": "Expect \"poll toBeNull\"",
+        "subtitle": null,
+        "fromMs": 136322.044,
+        "toMs": 136675.997,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeDisabled\"",
+        "subtitle": "locator('.camp-card').filter({ hasText: 'Palier n° 1' }).getByRole('button', { name: /Démonter la rampe/ })",
+        "fromMs": 151916.042,
+        "toMs": 152032.343,
+        "error": null
+      },
+      {
+        "title": "Expect \"toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 153303.098,
+        "toMs": 153424.318,
+        "error": null
+      },
+      {
+        "title": "Expect \"not toHaveAttribute\"",
+        "subtitle": "locator('#scene')",
+        "fromMs": 153425.025,
+        "toMs": 153546.542,
+        "error": null
+      },
+      {
+        "title": "Expect \"toBeUndefined\"",
+        "subtitle": null,
+        "fromMs": 153673.293,
+        "toMs": 153673.569,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 153674.17,
+        "toMs": 153674.379,
+        "error": null
+      },
+      {
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "fromMs": 153674.901,
+        "toMs": 153674.991,
+        "error": null
+      }
+    ]
+  }
+]
