@@ -3,6 +3,7 @@ import {makeJ3Pack,mountJ3,mountJ3Preview,clearJ3Preview,j3MountKey,j3PreviewKey
 import {planExtension,validateExtension} from './construction-extension.ts';
 import {makeJ2Pack,mountJ2,j2MountKey,clearJ2,j2PreviewKey,projectJ2Bounds,j2FrameCorrection,j2BoundsExposed} from './construction-j2-render.ts';
 import {planPlatform,type Platform} from './construction-elevation.ts';
+import {mountedSupplyPart} from './approvisionnement-visual.ts';
 import {makeStationUpgrades,stationVariant,replaceStationMesh,type StationUpgradeName} from './station-upgrades.ts';
 import {floorContains,SQUARE_WALK_SURFACE} from './construction-support.ts';
 import {floorRayHit,floorPreview,selectedSquare} from './construction-floor-display.ts';
@@ -2427,11 +2428,26 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       const hit=aim(center.x,center.y,true);return hit?.floorId===b.id?[hit]:[];
     });
   }
+  /** J5 only: verify the exact genuine mounted parts at the chosen immutable IDs. */
+  function localSupplyAssets(s:State,benchId:string,crateId:string){
+    const unavailable={bench:false,crate:false,floor:false};
+    if(dead||!hasFrame||groundState!==s||clochesFrameOwner===s)return unavailable;
+    const bench=s.buildings.find(b=>b.id===benchId&&b.kind==='etabli'),crate=s.buildings.find(b=>b.id===crateId&&b.kind==='casier');
+    if(!bench||!crate)return unavailable;
+    const up=!!s.atelier?.bench2,base=atelierVariant('etabli',up,{bench:benchAsset.asset()?.model,pack:ateliersAsset.asset()?.model}),
+      expected=stationVariant('Etabli',up,base.part,stationUpgradeAsset.asset()?.parts,base.label==='II').part;
+    const benchReady=statusOfAtelier('etabli',up)==='blender'&&mountedSupplyPart(stage,structures.get(benchId),bench,buildingBaseHeight(s,bench),expected);
+    const ids=crate.support?.floors;if(crate.support&&(!Array.isArray(ids)||ids.length!==1))return unavailable;
+    const floor=ids?.length===1?s.buildings.find(b=>b.id===ids[0]&&b.kind==='caillebotis'&&b.floorBearing&&b.angleSol===undefined):undefined;
+    const crateReady=casierAsset.status()==='blender'&&mountedSupplyPart(stage,structures.get(crateId),crate,buildingBaseHeight(s,crate),casierAsset.asset()?.model);
+    const floorReady=!crate.support||!!floor&&ateliersAsset.status()==='blender'&&mountedSupplyPart(stage,structures.get(floor.id),floor,buildingBaseHeight(s,floor),ateliersAsset.asset()?.model.Caillebotis);
+    return {bench:benchReady,crate:crateReady,floor:floorReady};
+  }
   function screenCargo(){
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
+    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,localSupplyAssets,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
