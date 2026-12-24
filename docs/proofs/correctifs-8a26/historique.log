@@ -1,0 +1,15 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/arpenteur-ui.spec.ts:61:3 › Arpenteur tactile 320×480 › aligner un vrai projet prévu, coût normal et angle exact : refus puis pose après récolte (18.1s)
+  ✓  2 tests/cite-finale.spec.ts:46:1 › la halle : annuler une fixation, bouger le caisson vers un autre appui puis bâtir dans les terrasses après la fin et la reprise (26.9s)
+
+  2 passed (47.2s)

@@ -1,0 +1,17 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/construction-catalogue-familles.spec.ts:13:2 › 320×480 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée (36.4s)
+  ✓  2 tests/construction-portrait-compact.spec.ts:11:1 › portrait court : choix compact, trois commandes tactiles, ancrage et refus non masqués (16.1s)
+  ✓  3 tests/construction-portrait-compact.spec.ts:45:1 › paysage : catalogue et contrôles historiques restent visibles après sélection (7.1s)
+  ✓  4 tests/plan-etabli.spec.ts:71:1 › portrait court : le vrai raccourci Établi ouvre directement la pose compacte sans paiement (7.5s)
+
+  4 passed (1.1m)
