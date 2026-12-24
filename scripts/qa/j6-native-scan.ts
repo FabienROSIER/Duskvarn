@@ -44,7 +44,7 @@ function clearance(p:Plan,points:Walker[],terrain:Terrain){
  }
  return {ok:minHeadroom>=J6.bodyHeight-1e-8,minHeadroom,groundMin,groundMax};
 }
-function evaluate(s:State,pose:Pose){
+export function evaluate(s:State,pose:Pose){
  const terrain:Terrain=(x,z)=>{const y=constructionGround(s,x,z);return {y,dry:Number.isFinite(y)&&y>=.36};};
  const r=planMezzanine(pose,terrain);if(!r.ok)return {ok:false,why:r.why,stage:'plan'};
  const p=r.plan;
@@ -61,6 +61,7 @@ function evaluate(s:State,pose:Pose){
  const down=run(up.walker,-.15,-8.5);if(down.blocked||down.crossings.length!==21||down.walker.surfaceId!=='ground')return {ok:false,why:'descente '+down.why,stage:'walk'};
  return {ok:true,pose,datum:p.datum,clearance:c,upCrossings:up.crossings.length,downCrossings:down.crossings.length,probeCount:x.samples.length+side.samples.length+z.samples.length+up.samples.length+down.samples.length};
 }
+if(import.meta.main){
 const started=performance.now(),results=[];
 for(const [seed,old] of [[42,{x:-20,z:9,a:3*Math.PI/2}],[233,{x:-25,z:18,a:Math.PI}]] as const){
  const s=newWorld(seed);assert.equal(s.buildings.length,0);assert.equal(s.j2,undefined);const before=serialize(s);
@@ -75,3 +76,4 @@ for(const [seed,old] of [[42,{x:-20,z:9,a:3*Math.PI/2}],[233,{x:-25,z:18,a:Math.
 }
 console.log(JSON.stringify({method:'full -25..25 inclusive, step1, rotation8; all native newWorld; no mutation',results,wallSeconds:(performance.now()-started)/1000},null,2));
 
+}
