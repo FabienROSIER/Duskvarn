@@ -44,3 +44,27 @@ test('export Blender réel : quatre modèles complets distincts et budget atlas 
   scene.getObjectByName('Hache1')!.name='Hache2';assert.equal(inspectHeroUpgradePack(scene),false);
  }finally{delete env.createImageBitmap;delete env.self;}
 });
+
+test('la hache effectivement possédée peut être le GLB complet même si le transport de base échoue',async()=>{
+ const {desiredAxeUpgrade,effectiveAxeStatus}=await import('../src/hero-upgrade-native.ts');
+ assert.equal(desiredAxeUpgrade(false,true,true),null);assert.equal(desiredAxeUpgrade(true,false,false),null);
+ assert.equal(desiredAxeUpgrade(true,true,false),'Hache1');assert.equal(desiredAxeUpgrade(true,true,true),'Hache2');
+ for(const name of ['Hache1','Hache2'] as const){
+  assert.equal(effectiveAxeStatus('indisponible','blender',name),'blender');
+  assert.equal(effectiveAxeStatus('chargement','blender',name),'blender');
+  assert.equal(effectiveAxeStatus('blender','indisponible',name),'blender');
+  assert.equal(effectiveAxeStatus('indisponible','chargement',name),'chargement');
+  assert.equal(effectiveAxeStatus('chargement','indisponible',name),'chargement');
+  assert.equal(effectiveAxeStatus('indisponible','attente',name),'attente');
+  assert.equal(effectiveAxeStatus('indisponible','indisponible',name),'indisponible');
+ }
+ assert.equal(effectiveAxeStatus('indisponible','blender',null),'indisponible');
+ assert.equal(effectiveAxeStatus('chargement','blender',null),'chargement');
+ const {newWorld,serialize,gather,attack}=await import('../src/world.ts');const {axeUnavailable}=await import('../src/axe-display.ts');
+ const s=newWorld(42);s.axe=true;const wood=s.nodes.find(n=>n.id==='wild-10')!;wood.left=1;Object.assign(s.player,{x:wood.x,z:wood.z-1.36,a:0});
+ const before=serialize(s);if(!axeUnavailable(s,{kind:'gather',resource:'bois'},effectiveAxeStatus('indisponible','indisponible','Hache1')))gather(s);assert.equal(serialize(s),before);
+ const ready=effectiveAxeStatus('indisponible','blender','Hache1');assert.equal(axeUnavailable(s,{kind:'strike'},ready),false);assert.equal(axeUnavailable(s,{kind:'recipe',id:'planche'},ready),false);assert.equal(axeUnavailable(s,{kind:'recipe',id:'axe2'},ready),false);
+ if(!axeUnavailable(s,{kind:'gather',resource:'bois'},ready))gather(s);assert.equal(s.bag.bois,1);assert.equal(wood.left,0);assert.notEqual(serialize(s),before);
+ const stamina=s.player.stamina;if(!axeUnavailable(s,{kind:'strike'},ready))attack(s);assert.equal(s.player.stamina,stamina-12);assert.equal(s.fight,.60);
+ s.axe=false;assert.equal(axeUnavailable(s,{kind:'recipe',id:'axe'},effectiveAxeStatus('indisponible','blender',desiredAxeUpgrade(false,true,true))),true);
+});

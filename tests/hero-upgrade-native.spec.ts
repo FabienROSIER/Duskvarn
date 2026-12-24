@@ -33,3 +33,25 @@ test('panne du pack : carnet et gestes intacts, seuls achats visuels attendent, 
  await page.locator('#resume').tap();await expect(scene).toHaveAttribute('data-axe-version','Hache1');await expect(scene).toHaveAttribute('data-pic-version','Pic');await expect(scene).toHaveAttribute('data-cape-version','Veste');
  expect((await read()).atelier).toMatchObject({lame:true,pick2:true,jacket2:true,planche:20,corde:20});
 });
+
+for(const transport of ['abort','held'] as const)test('hache améliorée possédée : transport de base '+transport+' ne bloque ni reprise ni geste réel',async({page},info)=>{
+ test.setTimeout(80000);const s=newWorld(42);s.axe=true;s.atelier={...stock(s),lame:true,...(transport==='held'?{bench2:true as const,axe2:true as const}:{})};
+ const pin=s.nodes.find(n=>n.id==='wild-10')!;pin.left=1;Object.assign(s.player,{x:pin.x,z:pin.z-1.36,a:0});
+ const base=/\/assets\/hache-[^?]+\.glb(?:\?.*)?$/;let parked:import('@playwright/test').Route|undefined;
+ await page.route(base,r=>{if(transport==='abort')return r.abort();parked=r;});
+ await page.addInitScript(({key,raw})=>{localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+ await page.clock.install();await page.goto('/');const scene=page.locator('#scene');
+ await expect(scene).toHaveAttribute('data-hero-upgrades','blender');
+ await expect(scene).toHaveAttribute('data-axe-model',transport==='abort'?'indisponible':'chargement');
+ await expect(page.locator('#continue')).toBeEnabled();await expect(page.locator('#hero-entry-status')).toBeHidden();
+ await page.locator('#continue').tap();await page.clock.runFor(250);
+ await expect(scene).toHaveAttribute('data-axe','blender');await expect(scene).toHaveAttribute('data-axe-version',transport==='held'?'Hache2':'Hache1');
+ await expect(page.locator('#axe-model-warning')).toBeHidden();await expect(page.locator('#attack')).toBeEnabled();await expect(page.locator('#gather')).toBeEnabled();
+ await page.screenshot({path:info.outputPath('hache-amelioree-'+transport+'.png')});
+ await page.locator('#gather').tap();await page.clock.runFor(200);await page.locator('#pause').tap();
+ const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
+ const result=await read();expect(result.bag.bois).toBe(s.bag.bois+1);expect(result.delta['wild-10']).toBe(0);expect(result.axe).toBe(true);expect(result.atelier.lame).toBe(true);
+ if(parked){await parked.abort();await expect(scene).toHaveAttribute('data-axe-model','indisponible');await expect(scene).toHaveAttribute('data-axe','blender');}
+ await page.locator('#resume').tap();await page.clock.runFor(200);await expect(scene).toHaveAttribute('data-axe-version',transport==='held'?'Hache2':'Hache1');
+ await expect(page.locator('#attack')).toBeEnabled();await page.locator('#attack').tap();await page.clock.runFor(120);await expect(scene).toHaveAttribute('data-gesture','slash');
+});

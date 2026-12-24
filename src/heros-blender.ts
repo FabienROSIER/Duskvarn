@@ -8,7 +8,7 @@ import {aimLimb} from './heros-pose.ts';
 import {releaseStaticModel} from './detruire-maillage.ts';
 import {createStrictHeroSlot,heroRetryUrl,type HeroStatus} from './hero-strict-slot.ts';
 import {inspectAxeModel} from './axe-model.ts';
-import {createHeroUpgradePack,heroGearSelection,inspectHeroUpgradePack} from './hero-upgrade-native.ts';
+import {createHeroUpgradePack,heroGearSelection,inspectHeroUpgradePack,effectiveAxeStatus,desiredAxeUpgrade} from './hero-upgrade-native.ts';
 
 export type HeroFrame=GaitRoot&{
   dt:number;speed:number;reduced:boolean;armed:boolean;elapsed:number;
@@ -62,7 +62,7 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
   const adjusted=legs.map(r=>({...r,restHip:{...r.restHip,y:r.restHip.y-drop+.032}})) as [LegRig,LegRig];
   const gait=createHeroGait(adjusted,ground,{stance:.30});
   const axe=new Object3D();axe.visible=false;
-  let equipped=false,disposed=false;
+  let equipped=false,disposed=false,desiredAxe:ReturnType<typeof desiredAxeUpgrade>=null;
   const axeAsset=createStrictHeroSlot(axe,async attempt=>{
     const source=heroRetryUrl(new URL('./assets/hache.glb',import.meta.url).href,attempt);
     const model=(await new GLTFLoader().loadAsync(source)).scene;
@@ -158,7 +158,7 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
       capeRequested=capeLoading=true;
       void loadCape().catch(()=>{/* Le vêtement d’origine reste visible. */}).finally(()=>{capeLoading=false;});
     }
-    equipped=f.armed;
+    equipped=f.armed;desiredAxe=gear.axe;
     if(f.equippedPic&&!f.seat&&!picRequested&&!disposed&&!(gear.pic&&upgrades.status()==='blender')){
       picRequested=picLoading=true;
       void loadPic().catch(()=>{/* Le ramassage d'origine reste disponible. */}).finally(()=>{picLoading=false;});
@@ -243,6 +243,10 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
   return {scene,update,disposeTools,requestUpgrades(){void upgrades.request();},retryUpgrades(){void upgrades.request(true);},get upgradeStatus(){return upgrades.status();},get actualGear(){return actualGear;},retryAxe(){void axeAsset.request(true);},requestAxe(){void axeAsset.request();},get axeStatus(){return axeAsset.status();},
     retryCape(){if(!capeModel&&!capeLoading)capeRequested=false;},get capeVisible(){return cape.visible;},
     retryPic(){if(!picModel&&!picLoading)picRequested=false;},get hasPic(){return actualGear.pic!=='none';},get picVisible(){return pic.visible;},get axeMode(){
-    return !equipped?'none':axeAsset.status();
+    if(!equipped)return 'none';
+    if(actualGear.axe!=='none')return 'blender';
+    const effective=effectiveAxeStatus(axeAsset.status(),upgrades.status(),desiredAxe);
+    // La donnée de rendu reste stricte : aucun modèle annoncé avant son montage réel.
+    return effective==='blender'?'indisponible':effective;
   },triangles:rig.triangles};
 }
