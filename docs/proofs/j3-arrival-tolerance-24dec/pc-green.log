@@ -1,0 +1,172 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:135) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:183) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+J3 pulse clavier z { target: -2.75, now: 0.75, input: 100, after: 0.4366666666666674 }
+J3 pulse clavier z {
+  target: -2.75,
+  now: 0.4366666666666674,
+  input: 100,
+  after: 0.12333333333333485
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: 0.12333333333333485,
+  input: 100,
+  after: -0.18999999999999773
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -0.18999999999999773,
+  input: 100,
+  after: -0.5033333333333303
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -0.5033333333333303,
+  input: 100,
+  after: -0.8166666666666629
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -0.8166666666666629,
+  input: 100,
+  after: -1.1299999999999955
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -1.1299999999999955,
+  input: 100,
+  after: -1.443333333333328
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -1.443333333333328,
+  input: 100,
+  after: -2.1483333333333263
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -2.1483333333333263,
+  input: 80,
+  after: -2.539999999999992
+}
+J3 pulse clavier x {
+  target: 0,
+  now: 1.3500000000000014,
+  input: 99,
+  after: 0.9583333333333357
+}
+J3 pulse clavier x {
+  target: 0,
+  now: 0.9583333333333357,
+  input: 100,
+  after: 0.56666666666667
+}
+J3 pulse clavier x {
+  target: 0,
+  now: 0.56666666666667,
+  input: 95,
+  after: 0.17500000000000426
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -4.184999999999988,
+  input: 100,
+  after: -3.7933333333333223
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -3.7933333333333223,
+  input: 100,
+  after: -3.088333333333324
+}
+J3 pulse clavier z {
+  target: -2.75,
+  now: -3.088333333333324,
+  input: 42,
+  after: -2.7749999999999915
+}
+J3 pulse clavier x {
+  target: 1.35,
+  now: 0.17500000000000426,
+  input: 75,
+  after: 0.48833333333333684
+}
+J3 pulse clavier x {
+  target: 1.35,
+  now: 0.48833333333333684,
+  input: 94,
+  after: 0.8016666666666694
+}
+J3 pulse clavier x {
+  target: 1.35,
+  now: 0.8016666666666694,
+  input: 91,
+  after: 1.115000000000002
+}
+J3 pulse clavier x {
+  target: 1.35,
+  now: 1.115000000000002,
+  input: 43,
+  after: 1.4283333333333346
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -2.7749999999999915,
+  input: 88,
+  after: -2.461666666666659
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -2.461666666666659,
+  input: 100,
+  after: -2.1483333333333263
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -2.1483333333333263,
+  input: 100,
+  after: -1.8349999999999937
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -1.8349999999999937,
+  input: 100,
+  after: -1.5216666666666612
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -1.5216666666666612,
+  input: 100,
+  after: -0.8166666666666629
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -0.8166666666666629,
+  input: 94,
+  after: -0.42499999999999716
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -0.42499999999999716,
+  input: 100,
+  after: -0.03333333333333144
+}
+J3 pulse clavier z {
+  target: 0.75,
+  now: -0.03333333333333144,
+  input: 100,
+  after: 0.3583333333333343
+}
+J3 pulse clavier z { target: 0.75, now: 0.3583333333333343, input: 67, after: 0.75 }
+  ✓  1 tests/construction-j3-ui.spec.ts:82:93 › J3 actual UI extension paid, true seam ascent/reload and removal 1280×720 (1.6m)
+
+  1 passed (1.7m)

@@ -1,0 +1,134 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:80) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+J3 pulse tactile z {
+  target: -2.75,
+  now: 0.75,
+  input: 0.6421394799054373,
+  after: -0.0833335878296646
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -0.0833335878296646,
+  input: 0.5033946638844231,
+  after: -0.7947156562820448
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -0.7947156562820448,
+  input: 0.4320088756090049,
+  after: -1.2619534888336839
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -1.2619534888336839,
+  input: 0.4434866187353829,
+  after: -1.7466601782314468
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -1.7466601782314468,
+  input: 0.4489360793193142,
+  after: -2.2686606146364854
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -2.2686606146364854,
+  input: 0.33813451311169945,
+  after: -2.6693543757835183
+}
+J3 pulse tactile x {
+  target: 0,
+  now: 1.3500000000000014,
+  input: 0.4114684437423948,
+  after: 0.9396681294588021
+}
+J3 pulse tactile x {
+  target: 0,
+  now: 0.9396681294588021,
+  input: 0.44281622920533587,
+  after: 0.42752997689552785
+}
+J3 pulse tactile x {
+  target: 0,
+  now: 0.42752997689552785,
+  input: 0.3127199208387167,
+  after: 0.15864348251915317
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -3.296020981227783,
+  input: 0.3789263661138165,
+  after: -2.8641039347868116
+}
+J3 pulse tactile x {
+  target: 1.35,
+  now: 0.15864348251915317,
+  input: 0.4350058059238504,
+  after: 0.6304428625902219
+}
+J3 pulse tactile x {
+  target: 1.35,
+  now: 0.6304428625902219,
+  input: 0.4449302607806947,
+  after: 1.1173461688549438
+}
+J3 pulse tactile x {
+  target: 1.35,
+  now: 1.1173461688549438,
+  input: 0.2307293770143483,
+  after: 1.259325576584839
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -2.8641039347868116,
+  input: 0.47423083304146696,
+  after: -2.23881417532834
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -2.23881417532834,
+  input: 0.4319301130090544,
+  after: -1.6617846760286152
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -1.6617846760286152,
+  input: 0.4079546707365629,
+  after: -1.1804923334079778
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -1.1804923334079778,
+  input: 0.41389977249342386,
+  after: -0.6890871972975363
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -0.6890871972975363,
+  input: 0.41665720184087884,
+  after: -0.24521326963403034
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -0.24521326963403034,
+  input: 0.4358485828950708,
+  after: 0.3391827199629809
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: 0.3391827199629809,
+  input: 0.28859529185515986,
+  after: 0.5881590413672004
+}
+  ✓  1 tests/construction-j3-ui.spec.ts:82:93 › J3 actual UI extension paid, true seam ascent/reload and removal 320×480 (1.0m)
+
+  1 passed (1.1m)
