@@ -138,8 +138,7 @@ test('II : écran fermé parallèle au vent, vrai témoin mur transversal positi
 });
 test('II : collision et attaque Fend-Sel restent celles de I dans les deux positions',()=>{
  const {s,p,id}=windowCamp();s.t=736;s.axe=true;s.enemySeen=true;
- upgrade(s,id);const open=structuredClone(s),closed=structuredClone(s);toggle(closed,id,CLOSE);
- const I=structuredClone(s);delete owner(I,id).windowShutters; // I comparison only, not a game downgrade.
+ const I=structuredClone(s);upgrade(s,id);const open=structuredClone(s),closed=structuredClone(s);toggle(closed,id,CLOSE);
  // Existing qualified I geometry witness: both directions, collision before the sill.
  for(const base of [I,open,closed])for(const side of [-1,1]){
   const trial=structuredClone(base);stand(trial,{x:p.x,z:p.z+side*1.65});
@@ -208,4 +207,79 @@ test('II : carnet annexe v'+version+' strict, capacité additive et vraie II ach
  assert.equal(futureClochesSession(raw),false);const resumed=readClochesSession(raw);assert.ok(resumed);
  assert.equal(owner(resumed.world,id).windowShutters,'closed');assert.equal(saveClochesSession(resumed),raw);
  if(version===9)malformed(raw,j=>j.cloches.ferrage.walls.push(id));
+});
+
+test('II : refuge et vraie voile toit/treuil restent indépendants de la fermeture des volets',()=>{
+ const s=g.newWorld(42),h=s.shelter;materials(s);s.axe=true;s.t=550;
+ // Exact paid I refuge side from qualified construction-window-wall-carnet.
+ stand(s,{x:h.x,z:h.z+3});assert.ok(g.place(s,'etabli',{x:h.x+2.7,z:h.z+3.1},0).ok);
+ const p={x:h.x-1.65,z:h.z+.3},a=Math.PI/2;assert.ok(g.place(s,'fenetre',p,a).ok);
+ const id=s.buildings.at(-1)!.id;stand(s,{x:h.x,z:h.z+2.4});
+ assert.ok(nearbyBench(s,p),'fixture: paid upgrade bench near refuge side');
+ const I=structuredClone(s),II=structuredClone(s);upgrade(II,id);const shut=structuredClone(II);toggle(shut,id,CLOSE);
+ for(const trial of [I,II,shut]){
+  stand(trial,{x:h.x,z:h.z+2.4});
+  for(let n=0;n<18;n++)g.step(trial,1/60,{x:0,z:-1});
+  assert.equal(g.warmth(trial).covered,true);
+  stand(trial,{x:h.x,z:h.z+2.4});assert.ok(g.place(trial,'feu',h,0).ok);
+  stand(trial,trial.rack);assert.equal(g.footInteraction(trial).kind,'sailcloth');
+ }
+ for(const kind of ['toit','treuil'] as const){
+  const reference=structuredClone(I),open=structuredClone(II),closed=structuredClone(shut);
+  const bag={...closed.bag},result=g.choose(reference,kind);assert.ok(result.ok,result.why);
+  for(const trial of [open,closed]){
+   assert.deepEqual(g.choose(trial,kind),result);assert.deepEqual(trial.bag,bag);
+   assert.equal(g.objective(trial),g.objective(reference));
+   assert.deepEqual(g.sailRoofPreparation(trial),g.sailRoofPreparation(reference));
+   assert.equal(g.firstNightPreparation(trial),g.firstNightPreparation(reference));
+   assert.equal(trial.cargo,reference.cargo);
+  }
+ }
+});
+test('II : vrai casier porté, une fenêtre latérale acquise reste non franchissable, dernière approche préservée',()=>{
+ const s=g.newWorld(42),p={x:-21,z:6.5};materials(s);s.atelier={...g.stock(s),bench2:true};
+ stand(s,{x:p.x+2.4,z:p.z+2.4});
+ assert.ok(g.place(s,'caillebotis',p,0).ok);
+ assert.ok(g.place(s,'casier',p,0,false,false,{kind:'floor',ids:['pose-1']}).ok);
+ assert.ok(g.transferCrate(s,'pose-2','bois','deposit').ok);
+ // Same real protected east approach as the qualified native I test.
+ const first={x:p.x,z:p.z+1.3},a=0;
+ assert.ok(nearbyBench(s,first),'fixture: legal paid bench in range of south window');
+ assert.ok(g.place(s,'fenetre',first,a).ok);
+ const id=s.buildings.at(-1)!.id;upgrade(s,id);
+ for(const other of [{x:p.x,z:p.z-1.3,a:0},{x:p.x-1.3,z:p.z,a:Math.PI/2}])
+  assert.ok(g.place(s,'mur',other,other.a).ok);
+ const east={x:p.x+1.3,z:p.z};
+ for(const mode of [OPEN,CLOSE] as const){
+  const trial=structuredClone(s);if(mode===CLOSE)toggle(trial,id,CLOSE);
+  const bytes=g.serialize(trial);
+  assert.deepEqual(g.canPlace(trial,'mur',east,Math.PI/2),{ok:false,why:'Laisse un accès praticable au casier.'});
+  assert.equal(g.place(trial,'mur',east,Math.PI/2).ok,false);assert.equal(g.serialize(trial),bytes);
+  stand(trial,{x:p.x+2,z:p.z});assert.ok(g.withdrawCrate(trial,'pose-2').ok);
+ }
+});
+test('II : le Goulet reste accessible, vrai Rembarquer avant/après fermeture sans ajout de commande mission',()=>{
+ const s=arriverAuGoulet();materials(s);const dock=s.chart.docks.shoal.land;
+ // Seek a legal paid window near the native landing, outside exclusion; do not guess a safe coordinate.
+ let found:{trial:g.State,id:string}|undefined;
+ outer:for(let dx=-6;dx<=6;dx+=.5)for(let dz=-6;dz<=6;dz+=.5){
+  const trial=structuredClone(s),p={x:dock.x+dx,z:dock.z+dz};
+  if(g.dist(p,dock)<3.36||g.dist(p,dock)>6)continue;
+  stand(trial,{x:p.x,z:p.z+1.9});
+  if(!nearbyBench(trial,p)||!g.canPlace(trial,'fenetre',p,0).ok)continue;
+  assert.ok(g.place(trial,'fenetre',p,0).ok);
+  const id=trial.buildings.at(-1)!.id;
+  const probe=structuredClone(trial);stand(probe,dock);
+  if(g.footInteraction(probe).label!=='Rembarquer')continue;
+  const depart=g.act(probe);if(depart==='voile'||!depart.ok||!g.atSea(probe))continue;
+  found={trial,id};break outer;
+ }
+ assert.ok(found,'fixture: paid window and actual alternative landing still usable');
+ const {trial,id}=found,I=structuredClone(trial);upgrade(trial,id);
+ const open=structuredClone(trial),closed=structuredClone(trial);toggle(closed,id,CLOSE);
+ for(const item of [I,open,closed]){
+  stand(item,dock);assert.equal(g.footInteraction(item).label,'Rembarquer');
+  const depart=g.act(item);assert.ok(depart!=='voile'&&depart.ok);assert.ok(g.atSea(item));
+  if(item!==I){const bytes=g.serialize(item);assert.equal(actII(item,id,OPEN).ok,false);assert.equal(actII(item,id,CLOSE).ok,false);assert.equal(g.serialize(item),bytes);}
+ }
 });
