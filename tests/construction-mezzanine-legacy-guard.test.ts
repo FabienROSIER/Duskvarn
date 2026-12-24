@@ -23,3 +23,10 @@ test('distant real J2 kit, ramp and J3 extension remain purchasable in both orde
  const s=loaded(),p={x:-18.5,z:7.5,a:0};stand(s,j2Point(p,0,-2.65));assert.ok(g.placeJ2Kit(s,p).ok);const id=s.j2!.kits[0].id;assert.ok(g.attachJ2Ramp(s,id).ok);stand(s,j2Point(p,1.35,.75));assert.ok(g.attachJ3Extension(s,id).ok);
  assert.equal(s.serial,4);assert.ok(g.restore(g.serialize(s),LAB));
 });
+test('real supported casier cannot withdraw through L slab from a valid ground location; walk around and withdraw normally',()=>{
+ const s=campJ6(),x=-21,z=6.5,p={x:x+.65,z:z+1.42-5.02,a:Math.PI};
+ stand(s,{x:x+2.4,z:z+2.4});assert.ok(g.place(s,'caillebotis',{x,z},0).ok);const floor=s.buildings.at(-1)!;assert.ok(g.place(s,'casier',{x,z},0,false,false,{kind:'floor',ids:[floor.id]}).ok);const box=s.buildings.at(-1)!;assert.ok(g.transferCrate(s,box.id,'bois','deposit').ok);
+ addFixtureJ6(s,'L',p,false,'fixed');stand(s,{x:-23,z:9.1});const live=g.restore(g.serialize(s),LAB)!;assert.ok(g.transferCrate({...structuredClone(live),j6:undefined},box.id,'bois','withdraw').ok);
+ const before=bytes(live);assert.equal(g.transferCrate(live,box.id,'bois','withdraw').ok,false);assert.equal(g.withdrawCrate(live,box.id).ok,false);assert.equal(g.transferCrate(live,box.id,'bois','deposit').ok,false);assert.equal(bytes(live),before);
+ stand(live,{x:x-2.4,z:z-1.6});assert.ok(g.transferCrate(live,box.id,'bois','withdraw').ok);assert.ok(g.restore(g.serialize(live),LAB));
+});
