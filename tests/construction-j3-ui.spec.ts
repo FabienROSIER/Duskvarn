@@ -38,13 +38,41 @@ async function navigation(p:Page,c:BrowserContext,touch:boolean){
  };
  // Actual input and observed persisted player coordinates, never modify live state.
  const rel=async()=>{const s=await read(p);return {x:s.player.x-pose.x,z:s.player.z-pose.z};};
+ // The prior live poll kept the input down during the costly save/read
+ // transport. On SwiftShader that added ~1 m after observing the threshold,
+ // causing an actual 18-cycle oscillation. Release first, then read.
+ let keyGain=4.7/1000,touchGain=4.7*.18;
+ const clamp=(value:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,value));
  const axis=async(k:'x'|'z',target:number)=>{
-  for(let n=0;n<18;n++){
+  for(let n=0;n<40;n++){
    const now=(await rel())[k],d=target-now;if(Math.abs(d)<.14)return;
    const sign=Math.sign(d),x=k==='x'?sign:0,z=k==='z'?sign:0;
-   await drive(x,z,async()=>{if(Math.abs(d)>.4)await expect.poll(async()=>sign*(target-(await rel())[k]),{timeout:14000,intervals:[80,100,150]}).toBeLessThan(.22);else await p.waitForTimeout(110);});
+   const wanted=Math.min(.50,Math.max(.075,Math.abs(d)*.70));
+   let input:number;
+   if(touch){
+    // The real joystick remaps its .125 dead-zone; small genuine analog
+    // pulses remain controllable despite the >=180ms native hold.
+    const amplitude=clamp(wanted/touchGain,.10,1);
+    input=.125+.875*amplitude;
+    await drive(x*input,z*input,()=>p.waitForTimeout(100));
+    const after=(await rel())[k],moved=sign*(after-now);
+    if(moved>.02)touchGain=clamp(.45*touchGain+.55*moved/amplitude,.18,3);
+    else if(moved>=0)touchGain=clamp(touchGain*.70,.18,3);
+    console.log('J3 pulse tactile',k,{target,now,input,after});
+    if(Math.abs(after-target)<.14)return;
+   }else{
+    // A single native press RPC supplies both keydown and keyup. No DOM
+    // or save read occurs while the key is held, and the pulse is bounded.
+    input=Math.round(clamp(wanted/keyGain,16,100));
+    const key=x<0?'a':x>0?'d':z<0?'w':'s';await p.keyboard.press(key,{delay:input});
+    const after=(await rel())[k],moved=sign*(after-now);
+    if(moved>.02)keyGain=clamp(.45*keyGain+.55*moved/input,.0007,.04);
+    else if(moved>=0)keyGain=clamp(keyGain*.70,.0007,.04);
+    console.log('J3 pulse clavier',k,{target,now,input,after});
+    if(Math.abs(after-target)<.14)return;
+   }
   }
-  expect(Math.abs((await rel())[k]-target)).toBeLessThan(.22);
+  expect(Math.abs((await rel())[k]-target),'distance après libération des vrais inputs').toBeLessThan(.22);
  };
  return {drive,axis,rel};
 }
