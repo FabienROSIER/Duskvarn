@@ -2405,6 +2405,70 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     return null;
   }
+  /** Small, read-only protection sample for an active passive notice. The
+   * hero box is deliberately conservative relative to the bind GLB (2.347m,
+   * x ±.633, z -.489…+.344), with walking/equipment margin. It is not a
+   * measured animated skin silhouette. The other boxes come from the actual
+   * mounted visible meshes, with the final camera used for this frame. */
+  function passiveNoticeBounds(s:State):Array<{kind:string;rect:{left:number;right:number;top:number;bottom:number}}>|null{
+    if(!hasFrame||dead||!heroDisplay.model()||!entity.model.visible)return null;
+    const viewport=canvas.getBoundingClientRect();
+    if(viewport.width<1||viewport.height<1)return null;
+    type Rect={left:number;right:number;top:number;bottom:number};
+    const projected=new T.Vector3();
+    function projectBox(box:T.Box3,matrix:T.Matrix4):Rect|null{
+      if(box.isEmpty())return null;
+      let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+      for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
+        projected.set(x,y,z).applyMatrix4(matrix).project(lens);
+        if(!Number.isFinite(projected.x+projected.y+projected.z)||Math.abs(projected.z)>1)return null;
+        const sx=viewport.left+(1+projected.x)*viewport.width*.5,sy=viewport.top+(1-projected.y)*viewport.height*.5;
+        left=Math.min(left,sx);right=Math.max(right,sx);top=Math.min(top,sy);bottom=Math.max(bottom,sy);
+      }
+      return right>left&&bottom>top?{left,right,top,bottom}:null;
+    }
+    const join=(a:Rect,b:Rect)=>({left:Math.min(a.left,b.left),right:Math.max(a.right,b.right),top:Math.min(a.top,b.top),bottom:Math.max(a.bottom,b.bottom)});
+    function meshTree(root:T.Object3D):Rect|null{
+      if(!root.visible)return null;let bounds:Rect|null=null,invalid=false;
+      // Traverse only the chosen small ghost subtree, never the whole world.
+      root.traverseVisible(node=>{
+        if(!(node instanceof T.Mesh||node instanceof T.LineLoop))return;
+        const geometry=node.geometry,positions=geometry.getAttribute('position');
+        if(!positions?.count)return;
+        if(!geometry.boundingBox)geometry.computeBoundingBox();
+        const box=geometry.boundingBox,r=box&&projectBox(box,node.matrixWorld);
+        if(!r){invalid=true;return;}bounds=bounds?join(bounds,r):r;
+      });
+      return invalid?null:bounds;
+    }
+    const heroRect=projectBox(new T.Box3(v3(-1.10,-.20,-1.10),v3(1.10,2.80,1.10)),entity.model.matrixWorld);
+    if(!heroRect)return null;
+    const result=[{kind:'hero-root-estimate',rect:heroRect}];
+    if(ghost){
+      // A ring alone is not a model: require a real visible ghost group first.
+      const authored=meshTree(ghosts[ghost.kind]),all=meshTree(preview);
+      if(!preview.visible||!authored||!all)return null;
+      let bounds=join(authored,all);
+      if(floorOutline.visible){const floor=meshTree(floorOutline);if(!floor)return null;bounds=join(bounds,floor);}
+      result.push({kind:'ordinary-ghost',rect:bounds});
+    }
+    if(j2Ghost){
+      const bounds=j2GhostRoot.visible&&j2GhostMounted?projectJ2Bounds(j2GhostRoot,lens,viewport):undefined;
+      if(!bounds)return null;result.push({kind:'j2-ghost',rect:bounds});
+    }
+    if(j3Ghost){
+      const bounds=j3GhostRoot.visible&&j3GhostMounted?projectJ2Bounds(j3GhostRoot,lens,viewport):undefined;
+      if(!bounds)return null;result.push({kind:'j3-ghost',rect:bounds});
+    }
+    if(s.j2?.on){
+      const owner=s.j2.kits.find(k=>k.id===s.j2!.on!.id);if(!owner)return null;
+      const parent=owner.extension?j3Root:j2Root;
+      const root=parent.visible?parent.children.find(g=>g.name===owner.id&&g.visible):undefined;
+      const bounds=root instanceof T.Group?projectJ2Bounds(root,lens,viewport):undefined;
+      if(!bounds)return null;result.push({kind:owner.extension?'j3-owned':'j2-owned',rect:bounds});
+    }
+    return result;
+  }
   function screenOfPoint(point:T.Vector3):{x:number,y:number}|null{
     if(!hasFrame||dead)return null;
     const bounds=canvas.getBoundingClientRect();
@@ -2447,7 +2511,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,localSupplyAssets,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
+    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
