@@ -1,0 +1,315 @@
+{
+  "commit": "b0e475ff94584a5b3d9b7a927a3dbe3af11e7467",
+  "tree": "aee0cd403edfd25ee1facf2352edfcea41a32758",
+  "test_git_blobs": {
+    "tests/construction-hud-pocket.spec.ts": "a7b6614ba2620d7a4f0f487dd637fa4359d11ab9",
+    "tests/construction-j2-browser.spec.ts": "0cf4ba08fe8ea50d156d4ba3f06fd187da3ab9a4",
+    "tests/construction-j3-render.spec.ts": "7cbb5783afd8c7280ff111b16ba0e32fba1db19e"
+  },
+  "tool": "Playwright 1.66.1",
+  "workers": 1,
+  "retries": 0,
+  "stats": {
+    "duration": 237171.888,
+    "expected": 10,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "results": [
+    {
+      "title": "construction-hud-pocket.spec.ts › poche HUD 1280×720 › stocks lisibles, commandes réelles et refus sans débit",
+      "status": "passed",
+      "duration_ms": 78686,
+      "retry": 0,
+      "opened": {
+        "panel": {
+          "left": 955,
+          "top": 109,
+          "right": 1265,
+          "bottom": 706,
+          "width": 310,
+          "height": 597
+        },
+        "items": [
+          {
+            "selector": "#hud .quest-panel",
+            "box": {
+              "left": 15,
+              "top": 14,
+              "right": 334,
+              "bottom": 76,
+              "width": 319,
+              "height": 62
+            }
+          },
+          {
+            "selector": "#hud .readouts",
+            "box": {
+              "left": 884,
+              "top": 14,
+              "right": 1213,
+              "bottom": 103,
+              "width": 329,
+              "height": 89
+            }
+          },
+          {
+            "selector": "#pause",
+            "box": {
+              "left": 1221,
+              "top": 14,
+              "right": 1265,
+              "bottom": 58,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "selector": ".cameras",
+            "box": {
+              "left": 15,
+              "top": 660,
+              "right": 237,
+              "bottom": 706,
+              "width": 222,
+              "height": 46
+            }
+          }
+        ],
+        "overlap": [],
+        "stats": [
+          {
+            "id": "gauge-hp",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "gauge-stamina",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "gauge-temp",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-axe",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-bois",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-pierre",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-fibre",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-baies",
+            "inViewport": true,
+            "panelHit": false
+          }
+        ],
+        "scrollHeight": 677,
+        "clientHeight": 467,
+        "scene": "scene"
+      }
+    },
+    {
+      "title": "construction-hud-pocket.spec.ts › poche HUD 844×390 › stocks lisibles, commandes réelles et refus sans débit",
+      "status": "passed",
+      "duration_ms": 46847,
+      "retry": 0,
+      "opened": {
+        "panel": {
+          "left": 566,
+          "top": 57,
+          "right": 836,
+          "bottom": 382,
+          "width": 270,
+          "height": 325
+        },
+        "items": [
+          {
+            "selector": "#hud .quest-panel",
+            "box": {
+              "left": 8,
+              "top": 7,
+              "right": 253,
+              "bottom": 58,
+              "width": 245,
+              "height": 51
+            }
+          },
+          {
+            "selector": "#hud .readouts",
+            "box": {
+              "left": 257,
+              "top": 7,
+              "right": 524,
+              "bottom": 79,
+              "width": 267,
+              "height": 72
+            }
+          },
+          {
+            "selector": "#pause",
+            "box": {
+              "left": 792,
+              "top": 7,
+              "right": 836,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "selector": ".cameras",
+            "box": {
+              "left": 111,
+              "top": 336,
+              "right": 201,
+              "bottom": 382,
+              "width": 90,
+              "height": 46
+            }
+          },
+          {
+            "selector": "#joystick",
+            "box": {
+              "left": 8,
+              "top": 298,
+              "right": 92,
+              "bottom": 382,
+              "width": 84,
+              "height": 84
+            }
+          }
+        ],
+        "overlap": [],
+        "stats": [
+          {
+            "id": "gauge-hp",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "gauge-stamina",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "gauge-temp",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-axe",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-bois",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-pierre",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-fibre",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-baies",
+            "inViewport": true,
+            "panelHit": false
+          }
+        ],
+        "scrollHeight": 689,
+        "clientHeight": 203,
+        "scene": "scene"
+      }
+    },
+    {
+      "title": "construction-j2-browser.spec.ts › J2 restored near missing real GLB preserves original, distinct retry mounts exact saved parts",
+      "status": "passed",
+      "duration_ms": 7114,
+      "retry": 0
+    },
+    {
+      "title": "construction-j2-browser.spec.ts › J2 first purchase with failed GLB cannot debit or leave invisible obstacle, retry then exact paid kit",
+      "status": "passed",
+      "duration_ms": 23157,
+      "retry": 0
+    },
+    {
+      "title": "construction-j2-browser.spec.ts › J2 famille structure unique : passage clavier vers casier P1 et mur, annulation sans paiement",
+      "status": "passed",
+      "duration_ms": 18370,
+      "retry": 0
+    },
+    {
+      "title": "construction-j3-render.spec.ts › J3 sauvegardé : vrais 8 appuis et 2 dalles, reprise haute et retour sol 320×480",
+      "status": "passed",
+      "duration_ms": 8291,
+      "retry": 0
+    },
+    {
+      "title": "construction-j3-render.spec.ts › J3 sauvegardé : vrais 8 appuis et 2 dalles, reprise haute et retour sol 1280×720",
+      "status": "passed",
+      "duration_ms": 16806,
+      "retry": 0
+    },
+    {
+      "title": "construction-j3-render.spec.ts › J3 owned true child transport abort: no rail fallback, no write, distinct retry mounts exact pair",
+      "status": "passed",
+      "duration_ms": 18931,
+      "retry": 0
+    },
+    {
+      "title": "construction-j3-render.spec.ts › ancien J2 fermé : vrais 4 appuis/1 rampe, aucun téléchargement J3",
+      "status": "passed",
+      "duration_ms": 6525,
+      "retry": 0
+    },
+    {
+      "title": "construction-j3-render.spec.ts › J3 distant en panne ne bloque pas le vrai J2 local, aucune géométrie de remplacement",
+      "status": "passed",
+      "duration_ms": 10008,
+      "retry": 0
+    }
+  ],
+  "original_artifacts_sha256": {
+    ".j3hud-qa-result.json": "6881bd7743720ffec6bf9c1db1f8155a18a1338718a9f9bd1239405544ed4cb8",
+    ".j3hud-qa-run.log": "a85aabc1ad85c606b338fffd4ace3548e0b30305152e06806706ef2064efeb24",
+    ".j3hud-qa-build.log": "ecf1cc18f22484ddc0a5618dfeb5975f667801a5e88ab47d0f747fb35d650ea6"
+  },
+  "published_png_sha256": {
+    "hud-pocket-open-1280.png": "251fcc53e06305de2b01a365d65ac0688315a64cd444cc373979585c1449d180",
+    "hud-pocket-open-844.png": "c9032e7578956c78ab4cdf980bee2243f848291be1f765a198fdbf62f0068797",
+    "hud-pocket-refusal-1280.png": "b0cfb6b34f9a22d43171b4bf3ad1b08e15fac35ff2537f57350a4e82580f8a80",
+    "hud-pocket-refusal-844.png": "9767a90c95f86047df76ca339ea271b37e02288fa36f83d725ad89064d1c200c",
+    "j3-abort-original-conserve.png": "1ca1e361863dd1bf34e56307f2bfd17d0321130db322a8c328b0e4d973dfb3a2",
+    "j3-distant-j2-local.png": "370b68c2e3f3d6160c25a3bdbe134e3dc1321c2f1580803c396ccab7bdd83161",
+    "j3-ground-1280.png": "7f0e2c8a9894e82abb93cd3478194b90a350d422c03a0ca54a625960e88d69cb",
+    "j3-ground-320.png": "6bab428da9953ee6275870a71b95fe2af1b9c5373bc710193d889f1eb2d1160a",
+    "j3-owned-1280.png": "df3461b78792f422962d6e3ab74ea6d3d96eb4f77ac8492c3c636cca08f0a38d",
+    "j3-owned-320.png": "794ec00bc7b40f99ae227bd38234901e64349385078060259593649576d6f02d",
+    "j3-retry-real-pair.png": "e58d6562f5ff3333e1c6e4cb6df9f1d24402c5a26be43b4b1ed1e37a8a714284",
+    "old-j2-closed.png": "b1a61f9a7c47fae02a23ca455958db399be8f59249ed6ee856b07bb037bbed9a"
+  }
+}
