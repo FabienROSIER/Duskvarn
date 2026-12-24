@@ -1,0 +1,18 @@
+# LAB — Sélection pure d'une poche pour avis passif
+
+Base exacte `12e482610833180fdc2dccb860776ef14bcd1574`, arbre `1d71734fe785a38f455a82361bbc9eaf17ac1452`. Aucun changement UI, rendu, caméra, timer, focus, aria ou sauvegarde ; le module n'est pas importé par le runtime. Cette tranche précède une nouvelle décision d'intégration, après qualification J3/HUD.
+
+## Contrat minimal
+- `selectPassiveNoticeSlot({viewport, obstacles, protectedRects, size, preferred?, previous?})`
+- Toutes les coordonnées sont dans le même référentiel **CSS px client**. `viewport` est le rectangle sûr fourni par l'appelant (inclut déjà les insets si nécessaire). `obstacles` : rectangles des zones de HUD/commandes/panneaux réellement présentes. `protectedRects` : projections conservatrices du personnage/ouvrage/aperçu déjà obtenues par le futur appelant. Le résolveur ne peut pas vérifier leur provenance ou fraîcheur : c'est la responsabilité de l'intégration.
+- `protectedRects:null` signifie projection inconnue. Liste vide signifie « connu, rien à protéger ». Ni projection fictive, ni remplacement d'une valeur inconnue par un centre supposé.
+- Taille **fixe**, demandée par l'appelant sur le texte entier, et au moins 44px sur les deux axes. Les dimensions positives <44 sont portées à 44 ; jamais de réduction du texte ni de slot plus petit. Si le rectangle entier ne tient pas, statut explicite `no-safe` et raison, pas de masquer/écrêter un avis. Un futur contrôleur pourra décider comment afficher le texte intégral autrement.
+- Marge exacte de 6px du bord sûr et de chaque obstacle/projection. L'espace partiellement hors viewport est correctement borné. Toutes les coordonnées de protection doivent être finies et non dégénérées ; un rectangle impossible/NaN échoue en sécurité. Seuls les rectangles visibles/valides sont transmis ; les éléments cachés sont omis par l'appelant.
+- Préférence stable : garder l'ancre du slot précédent si la nouvelle taille y tient, sinon l'ancre habituelle si sûre, sinon le candidat sûr le plus proche de l'ancre habituelle en distance de Manhattan. En cas d'égalité : y le plus bas, puis x le plus à gauche. Sans ancre habituelle : bas-centre du viewport sûr. Les ancres optionnelles non finies sont ignorées (pas des données de sécurité). Pas de résultat dépendant de l'ordre des obstacles.
+- Recherche discrète des lignes de séparation : bords du rectangle sûr, bords d'obstacles augmentés de leur marge, ancre souhaitée clampée. Combinaisons X×Y, rejet de tout recouvrement ; aucun balayage pixel par pixel. Budget maximal 32 rectangles fournis (au-delà : `no-safe`, sans troncature silencieuse).
+- Aucun accès DOM/Three/WebGL, aucun état mutable interne, aucune horloge. Le futur runtime fournit sa propre cadence et classe urgence/modèles bloquants/modal **hors** de cette fonction (elle ne doit jamais recevoir un message urgent). Aucun déplacement caméra.
+
+## Recette synthétique (RED attendu puis GREEN)
+Les rectangles des trois formats s'inspirent des captures d'audit, mais sont volontairement synthétiques et ne constituent PAS une preuve de visibilité réelle. Tests natifs des marges, taille, recouvrement, stabilité, rotation/réduction, rectangles partiels, NaN/projection inconnue et espace saturé. Exécuter le commit tests-seulement d'abord ; import absent attendu. Puis : `node --experimental-strip-types --test tests/passive-notice-slot.test.ts`.
+
+Aucun test n'est exécuté dans cette tranche de préparation : cloud attaché en lecture seule. Pas de Chromium, pas de conclusion GREEN, pas de branche main/PR. Un futur test navigateur sur cumulé exact devra vérifier la véritable projection J3 et le texte encore présent pendant le toast.
