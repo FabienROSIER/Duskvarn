@@ -86,15 +86,18 @@ for x in (-.56,.56):
 for z in (-.56,.56):
  prism('Traverse sous plancher',-.67,.67,z-.067,z+.067,-.145,-.06,0,cls='support')
 # edge rives under floor, no upper lip.
-for x in (-.71,.71):prism('Rive longitudinale',x-.035,x+.035,-.75,.75,-.14,-.074,0,cls='support')
-for z in (-.71,.71):prism('Rive transversale',-.64,.64,z-.035,z+.035,-.14,-.074,0,cls='support')
+for x in (-.71,.71):prism('Rive longitudinale',x-.035,x+.035,-.75,.75,-.14,-.075,0,cls='support')
+for z in (-.71,.71):prism('Rive transversale',-.64,.64,z-.035,z+.035,-.14,-.075,0,cls='support')
 # Visible protective sides: exact inner X ±.66; outer ±.75; rear inner Z+.66.
 for sign in (-1,1):
  x=sign*.705;xlo=x-.045;xhi=x+.045
- for z in (-.705,-.235,.235,.705):post('Montant garde corps lateral',x,z,0,.95,.09,.09,3)
+ zs=(-.705,-.235,.235,.705)
+ for z in zs:post('Montant garde corps lateral',x,z,0,.87,.09,.09,3)
  prism('Main courante laterale',xlo,xhi,-.75,.75,.87,.96,1,cls='rail')
- prism('Lisse mediane laterale',xlo,xhi,-.75,.75,.38,.46,0,cls='rail')
- for z in (-.49,0,.49):post('Balustre lateral',x,z,.06,.89,.065,.05,0)
+ for za,zb in zip(zs,zs[1:]):prism('Lisse mediane laterale',xlo,xhi,za+.045,zb-.045,.38,.46,0,cls='rail')
+ for z in (-.49,0,.49):
+  post('Balustre lateral bas',x,z,.06,.38,.065,.05,0)
+  post('Balustre lateral haut',x,z,.46,.87,.065,.05,0)
  # Small front wing, never intrudes in X±.55.
  lo,hi=(.55,.66) if sign==1 else (-.66,-.55)
  prism('Retour de rail avant',lo,hi,-.75,-.66,.87,.96,1,cls='rail')
@@ -102,21 +105,26 @@ for sign in (-1,1):
 # Back rail and real infill, upright exactly behind inner +.66.
 prism('Main courante arriere',-.66,.66,.66,.75,.87,.96,1,cls='rail')
 prism('Lisse mediane arriere',-.66,.66,.66,.75,.38,.46,0,cls='rail')
-for x in (-.44,0,.44):post('Balustre arriere',x,.705,.06,.92,.06,.09,3)
+for x in (-.44,0,.44):
+ post('Balustre arriere bas',x,.705,.06,.38,.06,.09,3)
+ post('Balustre arriere haut',x,.705,.46,.87,.06,.09,3)
 export('Palier150','Top Y0, 4 supports (±.56,-.18,±.56), X/Z ±.75, entree -Z et X±.55, rail inner ±.66/+Z.66')
 # Ramp: real solid slats meeting exactly along .48 Z slope, not stairs.
 for i in range(10):
  z0=i*.15;z1=(i+1)*.15
- prism('Planche rampe continue %02d'%i,-.55,.55,z0,z1,-.10,0,[1,2,1,7,2,1,7,2,1,2][i],.48,'walk')
+ prism('Planche rampe continue %02d'%i,-.51,.51,z0,z1,-.10,0,[1,2,1,7,2,1,7,2,1,2][i],.48,'walk')
 # dark real fascia below surface, within original thickness, rails in .04 strip.
 for sign in (-1,1):
  x=sign*.53;lo=x-.02;hi=x+.02
- prism('Limon de rampe',lo,hi,0,1.50,-.10,-.035,3,.48,'support')
- for z in (.03,.51,.99,1.47):
-  post('Montant de rampe',x,z,0,.95,.04,.06,3,.48,'rail')
+ prism('Limon de rampe',lo,hi,0,1.50,-.10,0,3,.48,'support')
+ zs=(.03,.51,.99,1.47)
+ for z in zs:
+  post('Montant de rampe',x,z,0,.875,.04,.06,3,.48,'rail')
  prism('Main courante rampe',lo,hi,0,1.50,.875,.96,1,.48,'rail')
- prism('Lisse mediane rampe',lo,hi,0,1.50,.39,.46,0,.48,'rail')
- for z in (.27,.75,1.23):post('Balustre rampe',x,z,.055,.89,.04,.055,0,.48,'rail')
+ for za,zb in zip(zs,zs[1:]):prism('Lisse mediane rampe',lo,hi,za+.03,zb-.03,.39,.46,0,.48,'rail')
+ for z in (.27,.75,1.23):
+  post('Balustre rampe bas',x,z,.055,.39,.04,.055,0,.48,'rail')
+  post('Balustre rampe haut',x,z,.46,.875,.04,.055,0,.48,'rail')
 export('Rampe150_072','Pivot bas 0, haut (0,.72,1.50), X±.55, rail inner±.51, top continu .48Z, pose kit (0,G,-2.25)')
 bpy.ops.object.select_all(action='DESELECT')
 for o in bpy.data.collections['EXPORT'].objects:o.select_set(True)

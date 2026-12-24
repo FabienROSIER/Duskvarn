@@ -1,0 +1,21 @@
+ConstructionJ2_060.blend ac63afc3f0d56194ca55ed93de3f2a26de6ca0794535660699bcda39c1f8a12f
+construction-j2-060.glb 71e7c2aa4e3f9adf5f0b58c73dd220306f3434d6bac5fe0aa72e8e50566786d6
+j2-pigments.png 8da1e7fc1e381a16f7974420dce377db40032f6957a214cdbbd0cf47b8003208
+3 meshes/3 primitives identité, 1 UV et matériau partagé, PNG original bit-identique.
+Palier150 8 planches physiques contiguës et vrais rails strictement hors voies admises.
+Rampe150_072 10 planches physiques contiguës et vrais rails strictement hors voies admises.
+09:03:36 | INFO: Data are loaded, start creating Blender stuff
+09:03:36 | INFO: Blender create Mesh node Pad schiste taille.001
+09:03:36 | INFO: Blender create Mesh node Latte porteuse 00.001
+09:03:36 | INFO: Blender create Mesh node Planche rampe continue 00.001
+09:03:36 | INFO: glTF import finished in 0.01s
+Pilotis060 76 triangles AABB (-0.10999999940395355, 0.10999999940395355, -0.6000000238418579, 0.0, -0.10999999940395355, 0.10999999940395355)
+Palier150 672 triangles AABB (-0.75, 0.75, -0.18000000715255737, 0.9599999785423279, -0.75, 0.75)
+Rampe150_072 480 triangles AABB (-0.550000011920929, 0.550000011920929, -0.10000000149011612, 1.6799999475479126, -0.0, 1.5)
+Pilotis contact cap0 et bas−.60, 4 surfaces portantes du palier−.18 vérifiées par raycast.
+6862 rayons sur faces de marche et joints de planches : Y=0 et Y=.48Z exacts, raccord haut commun H=.72 sans marche ni jour.
+Art uniquement. Aucun test de déplacement, collisions natives, terrain ou sauvegarde en jeu.
+Blender 4.3.2
+Read blend: "/workspace/scratch/ef9dd331e0cf/duskvarn-art-renforts-isolated/art/construction-j2-060/ConstructionJ2_060.blend"
+
+Blender quit
