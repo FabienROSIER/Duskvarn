@@ -93,9 +93,12 @@ const alterations:[string,Alter][]=[
  ['objet caché supplémentaire',g=>{const o=new T.Group();o.visible=false;g.scene.add(o);}],
  ['volet invisible',g=>{meshes(g)[2].visible=false;}],
  ['matériau transparent',g=>{meshes(g)[0].material.transparent=true;}],
+ ['couleur non écrite',g=>{meshes(g)[0].material.colorWrite=false;}],
+ ['matière invisible',g=>{meshes(g)[0].material.visible=false;}],
  ['alpha',g=>{meshes(g)[0].material.alphaTest=.01;}],
  ['atlas absent',g=>{meshes(g)[0].material.map=null;}],
  ['atlas mauvaise taille',g=>{meshes(g)[0].material.map!.image=new Bitmap(512,512);}],
+ ['atlas décalé',g=>{meshes(g)[0].material.map!.offset.x=.1;}],
  ['UV invalide',g=>{meshes(g)[1].geometry.getAttribute('uv').setX(0,-.2);}],
  ['normal invalide',g=>{meshes(g)[2].geometry.getAttribute('normal').setXYZ(0,0,0,0);}],
  ['index invalide',g=>{meshes(g)[2].geometry.index!.setX(0,216);}],
@@ -123,29 +126,40 @@ for(const [name,pts] of [
 ] as const)test('refus géométrique : '+name,async()=>{
  const {selectFenetreIIRig}=await contract(),g=await parsed();moveInteriorTriangle(g,pts.map(p=>[...p]));assert.equal(selectFenetreIIRig(g.scene),null);
 });
+test('rejette un volet troué au joint fermé sans changer AABB, nombre de triangles ni pivot',async()=>{
+ const {selectFenetreIIRig}=await contract(),g=await parsed(),geo=meshes(g)[1].geometry,p=geo.getAttribute('position'),ix=geo.index!;
+ let altered=0;
+ for(let i=0;i<ix.count;i+=3){
+  const a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2);
+  if([a,b,c].every(id=>p.getX(id)>-.666)){ix.setX(i+1,a);ix.setX(i+2,a);altered++;}
+ }
+ assert.ok(altered>0);assert.equal(ix.count,324);
+ assert.equal(selectFenetreIIRig(g.scene),null);
+});
 test('montage strict et clé de pose II : état, identité réellement montée, aucun substitut',async()=>{
  const {acceptFenetreIIModel,createWindowIIMount,applyWindowIIState,mountedWindowIIRig,windowIIMountKey}=await contract(),a=acceptFenetreIIModel(await parsed());
- const stage=new T.Group(),root=createWindowIIMount(a.rig,'open');stage.add(root);root.position.set(3,1,4);root.rotation.y=-.4;
+ const stage=new T.Group(),root=createWindowIIMount(a.rig,'open','pose-1');stage.add(root);root.position.set(3,1,4);root.rotation.y=-.4;
  const pose={id:'pose-1',x:3,y:1,z:4,a:.4,windowShutters:'open' as 'open'|'closed'};
  const s={seed:42,region:'home',buildings:[{...pose,kind:'fenetre'}]};
  const key=windowIIMountKey(s);assert.ok(key);assert.equal(mountedWindowIIRig(stage,root,a.rig,pose),true);
+ assert.equal(mountedWindowIIRig(stage,root,a.rig,{...pose,id:'pose-2'}),false);
  pose.windowShutters='closed';s.buildings[0].windowShutters='closed';assert.notEqual(windowIIMountKey(s),key);
  assert.equal(mountedWindowIIRig(stage,root,a.rig,pose),false);applyWindowIIState(root,'closed');
  assert.equal(mountedWindowIIRig(stage,root,a.rig,pose),true);
  root.children[1].position.x=.35;assert.equal(mountedWindowIIRig(stage,root,a.rig,pose),false);
- applyWindowIIState(root,'closed');root.children[2].visible=false;assert.equal(mountedWindowIIRig(stage,root,a.rig,pose),false);
+ applyWindowIIState(root,'closed');root.children[1].matrixAutoUpdate=false;root.children[1].matrix.makeTranslation(.21,0,0);assert.equal(mountedWindowIIRig(stage,root,a.rig,pose),false);root.children[1].matrixAutoUpdate=true;applyWindowIIState(root,'closed');root.children[2].visible=false;assert.equal(mountedWindowIIRig(stage,root,a.rig,pose),false);
  root.children[2].visible=true;const right=root.children[2] as T.Mesh;right.material=new T.MeshStandardMaterial();assert.equal(mountedWindowIIRig(stage,root,a.rig,pose),false);
  a.dispose();
 });
 test('refus libère toutes les géométries, matière et atlas partagé une fois ; dispose valide idempotent',async()=>{
  const {acceptFenetreIIModel}=await contract();
- for(const invalid of [true,false]){
+ await withImageDecoder(async()=>{for(const invalid of [true,false]){
   const g=await parsed(),parts=meshes(g),material=parts[0].material,t=material.map!,bitmap=t.image as Bitmap;
   let disposed=0;for(const x of [...parts.map(m=>m.geometry),material,t])x.addEventListener('dispose',()=>disposed++);
   if(invalid){parts[1].position.x=.1;assert.throws(()=>acceptFenetreIIModel(g),/Fenêtre II/);}
   else{const a=acceptFenetreIIModel(g);a.dispose();a.dispose();}
   assert.equal(disposed,5);assert.equal(bitmap.closed,true);
- }
+ }});
 });
 test('makeFenetreII charge le vrai GLB via data URL ; refuse une autre scène ou animation',async()=>{
  const {acceptFenetreIIModel,makeFenetreII}=await contract();
