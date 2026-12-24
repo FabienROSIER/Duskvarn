@@ -1,5 +1,5 @@
 import {makeStationUpgrades,stationVariant,replaceStationMesh,type StationUpgradeName} from './station-upgrades.ts';
-import {makeCanopy,canopyVisual} from './auvent-display.ts';
+import {makeCanopy,canopyVisual,canopyWorkingSaw,makeCanopySightTest} from './auvent-display.ts';
 import {makeMaritimeOptics} from './amers-optiques-baked.ts';
 import {makeCordeTreuil} from './corde-treuil-baked.ts';
 import {makeWinchRivage} from './treuil-rivage-baked.ts';
@@ -960,6 +960,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   ghosts.jardin.add(gardenGhost);ghosts.scierie.add(sawGhost,bladeGhost);
   let doorGhost:ReturnType<typeof doorVisual>|undefined;
   let canopyGhost:ReturnType<typeof canopyVisual>|undefined,canopyVeil:T.MeshStandardMaterial|undefined;
+  const canopySight=makeCanopySightTest(),canopyTarget=new T.Vector3();
   const wallGhost=mesh(fencing,previewMat);ghosts.mur.add(wallGhost);
   const roofGhostFrame=mesh(covers[0],previewMat),roofGhostCloth=mesh(covers[1],previewMat);
   const previewClothMat=previewMat.clone();previewClothMat.side=T.DoubleSide;previewClothMat.forceSinglePass=true;
@@ -1589,7 +1590,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const chosen=firstChoiceShelterId(s);
     let roofsBlender=0,roofsRivage=0,chosenRoof=false,nearRoof='aucun';
     let wallII=0,wallIITemporary=0,doorOpen=0,doorClosed=0;
-    let canopyCount=0,canopyVeiled=0;
+    let canopyCount=0,canopyVeiled=0,canopySawVeiled=0;
     const atelierCounts={benchI:0,benchII:0,benchProvisoire:0,casier:0,caillebotis:0};
     const trianglesRendus: string[]=[];
     const upgradeCounts={Mur:[0,0,0],Etabli:[0,0,0],Scierie:[0,0,0],Jardin:[0,0,0]};
@@ -1687,8 +1688,15 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         if(o.canopy&&parts){
           canopyCount++;
           const distance=dist(s.player,b),nearGhost=s.cameraMode==='construction'&&!!ghost&&(ghost.kind==='scierie'||ghost.kind==='auvent')&&dist(ghost.p,b)<3;
-          const veil=nearGhost||distance<7&&roofInFrontOfCarrier(o.canopy.cloth,s,o.canopy.cloth.material===canopyVeil);
-          o.canopy.cloth.material=veil?canopyVeil!:parts.CanopyCloth.material;if(veil)canopyVeiled++;
+          const saw=sawmillModel&&canopyWorkingSaw(s,b);
+          let sawOccluded=false;
+          if(saw){
+            lens.getWorldDirection(sailSight);const sawY=constructionGround(s,saw.x,saw.z);
+            sawOccluded=canopySight(o.canopy.cloth,sailSight,canopyTarget.set(saw.x,sawY+bladeHeight,saw.z))||
+              canopySight(o.canopy.cloth,sailSight,canopyTarget.set(saw.x,sawY+.85,saw.z));
+          }
+          const veil=nearGhost||sawOccluded||distance<7&&roofInFrontOfCarrier(o.canopy.cloth,s,o.canopy.cloth.material===canopyVeil);
+          o.canopy.cloth.material=veil?canopyVeil!:parts.CanopyCloth.material;if(veil)canopyVeiled++;if(sawOccluded)canopySawVeiled++;
         }
       }
 
@@ -1741,7 +1749,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         }
       }
     }
-    canvas.dataset.auventRendus=String(canopyCount);canvas.dataset.auventVoiles=String(canopyVeiled);
+    canvas.dataset.auventRendus=String(canopyCount);canvas.dataset.auventVoiles=String(canopyVeiled);canvas.dataset.auventScierieVoiles=String(canopySawVeiled);
     const renderedTriangles=trianglesRendus.join('|');
     if(canvas.dataset.caillebotisTrianglesRendus!==renderedTriangles)canvas.dataset.caillebotisTrianglesRendus=renderedTriangles;
     for(const [name,count] of Object.entries(upgradeCounts)){

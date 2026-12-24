@@ -39,3 +39,20 @@ test('garde auvent : portée locale seulement et transport late timeout/retry sa
  await slot.request();assert.equal(slot.status(),'indisponible');await slot.request();assert.deepEqual(attempts,[1]);await slot.request(true);assert.equal(slot.status(),'blender');
  finish({dispose(){gone.push(1);}});await new Promise(r=>setTimeout(r,0));assert.deepEqual(gone,[1]);slot.dispose();assert.deepEqual(gone,[1,2]);
 });
+
+test('la lecture du poste ne voile que la toile qui masque une scierie alignée à portée',async()=>{
+ const {canopyWorkingSaw,makeCanopySightTest}=await import('../src/auvent-display.ts');
+ const s=fixture();assert.equal(place(s,'auvent',{x:-9,z:17},0).ok,true);const cover=s.buildings[0];assert.equal(canopyWorkingSaw(s,cover),undefined);
+ const saw={...canopyPoint(cover,0,-.45)};assert.equal(place(s,'scierie',saw,0).ok,true);assert.equal(canopyWorkingSaw(s,cover)?.kind,'scierie');
+ const env=globalThis as any;env.self=globalThis;env.createImageBitmap=async()=>({width:512,height:192,close(){}});
+ try{
+  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');const parts=selectCanopy(scene)!;
+  const root=new Group(),view=canopyVisual(root,parts);root.position.set(cover.x,constructionGround(s,cover.x,cover.z),cover.z);root.rotation.y=cover.a;
+  const cast=makeCanopySightTest(),target=new Vector3(saw.x,constructionGround(s,saw.x,saw.z)+1.55,saw.z);
+  assert.equal(cast(view.cloth,new Vector3(0,-1,-1).normalize(),target),true);
+  assert.equal(cast(view.cloth,new Vector3(-1,-1,0).normalize(),target),true);
+  assert.equal(cast(view.cloth,new Vector3(1,0,0),target),false,'vue latérale sous la toile : aucun voile artificiel');
+  assert.equal(view.frame.material,parts.CanopyFrame.material);assert.equal(view.frame.visible,true);
+  s.player.z+=10;assert.equal(canopyWorkingSaw(s,cover),undefined,'toile opaque loin du poste');
+ }finally{delete env.self;delete env.createImageBitmap;}
+});

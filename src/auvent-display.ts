@@ -1,10 +1,10 @@
-import {Box3,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,SkinnedMesh,type Material,type Object3D} from 'three';
+import {Box3,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,Raycaster,SkinnedMesh,Vector3,type Intersection,type Material,type Object3D} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {releaseStaticModel} from './detruire-maillage.ts';
 import type {AtelierPart} from './ateliers-blender.ts';
-import {CANOPY_POST_CENTRES,CANOPY_SOCKET,canopyPoint} from './construction-auvent.ts';
+import {CANOPY_POST_CENTRES,CANOPY_SOCKET,canopyPoint,canopySocketFits} from './construction-auvent.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
-import {atSea,dist,type Build,type P,type State} from './world.ts';
+import {atSea,constructionGround,dist,type Build,type P,type State} from './world.ts';
 const contract={CanopyFrame:{tri:1644,bounds:[-2.01,-.28,-1.843972,2.01,2.9545,1.843972]},CanopyCloth:{tri:928,bounds:[-2.1,2.65,-1.9,2.1,2.974,1.9]}} as const;
 type Name=keyof typeof contract;
 type Parts=Record<Name,AtelierPart>;
@@ -56,4 +56,21 @@ export function snapCanopySocket(s:State,kind:Build,p:P,_a:number){
   if(d<best){best=d;result={...target,a:b.a,canopySocket:b.id};}
  }
  return result;
+}
+
+/** Portée native de l'atelier : uniquement une vraie scierie alignée, près du joueur. */
+export function canopyWorkingSaw(s:State,cover:P&{a:number}){
+ if(atSea(s)||legacyBuildingShore(cover)!==s.region||dist(s.player,cover)>4)return undefined;
+ return s.buildings.find(b=>b.kind==='scierie'&&dist(b,cover)<.5&&dist(b,s.player)<=3.5&&
+   legacyBuildingShore(b)===s.region&&canopySocketFits(cover,b,(x,z)=>constructionGround(s,x,z)));
+}
+/** Rayon orthographique du point réellement masqué vers la caméra. Le cadre et ses
+ * quatre pieds sont exclus du test et gardent leur matériau Blender opaque. */
+export function makeCanopySightTest(){
+ const ray=new Raycaster(undefined,undefined,0,6),origin=new Vector3(),hits:Intersection[]=[];
+ return (cloth:Mesh,direction:Vector3,target:Vector3)=>{
+  cloth.updateWorldMatrix(true,false);origin.copy(target).addScaledVector(direction,-6);
+  ray.set(origin,direction);hits.length=0;cloth.raycast(ray,hits);
+  return hits.some(hit=>hit.distance<5.99);
+ };
 }

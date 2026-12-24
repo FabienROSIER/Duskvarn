@@ -2,6 +2,7 @@ import {expect,test,type Page,type Route} from '@playwright/test';
 import {newWorld,stock,serialize,restore,place,constructionGround,production} from '../src/world.ts';
 import {canopySocketFits} from '../src/construction-auvent.ts';
 import {waitRefugeReady} from './refuge-ready.ts';
+test.use({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
 const key='duskvarn-v1-1',asset=/\/assets\/auvent-travail-[^?]+\.glb(?:\?.*)?$/;
 function fixture(){const s=newWorld(118);s.t=450;s.axe=true;s.bag={bois:100,pierre:100,fibre:100,baies:30};s.atelier={...stock(s),planche:20,corde:20,bench2:true};Object.assign(s.player,{x:-9,z:19.8,a:Math.PI});return s;}
 async function boot(page:Page,raw:string,paused=false){await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});if(paused){const now=new Date('2026-12-24T05:30:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));}await page.goto('/');await page.locator('#continue').tap();if(paused)await page.clock.runFor(150);}
@@ -21,9 +22,18 @@ for(const first of ['auvent','scierie'] as const)test('tactile : '+first+' puis 
   await page.screenshot({path:info.outputPath('pose-auvent-'+first+'.png')});
   // Vrai joystick : remonter le couloir avant, sans déplacer l'ouvrage ni éditer le carnet.
   const box=(await page.locator('#joystick').boundingBox())!,input=await c.newCDPSession(page);await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2-24,id:1}]});await page.waitForTimeout(430);await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();await page.getByRole('button',{name:/3 bois → 3 planche/}).tap();await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-scierie-lame','active');
+  await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();await page.getByRole('button',{name:/3 bois → 3 planche/}).tap();await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-scierie-lame','active');await expect(scene).toHaveAttribute('data-auvent-scierie-voiles','1');
   const working=await read(page);expect(working.player.z).toBeLessThan(placed.player.z-.25);expect(Math.abs(working.player.x-cover.x)).toBeLessThan(.65);expect(working.bag.bois).toBe(85);expect(working.buildings.find(b=>b.kind==='scierie')?.batch?.job).toBe('sciage');expect(production(working.buildings.find(b=>b.kind==='scierie')!,working.t)!.remaining).toBeLessThanOrEqual(45);
-  await page.screenshot({path:info.outputPath('debit-sous-auvent-'+first+'.png')});await page.reload();await page.locator('#continue').tap();await expect(scene).toHaveAttribute('data-auvent-rendus','1');expect((await read(page)).buildings.find(b=>b.kind==='auvent')).toEqual(cover);expect(errors).toEqual([]);
+  await page.screenshot({path:info.outputPath('debit-sous-auvent-'+first+'.png')});
+  if(first==='scierie'){
+   await page.locator('#camera-right').tap();await page.locator('#camera-right').tap();await page.waitForTimeout(500);
+   await expect(scene).toHaveAttribute('data-auvent-rendus','1');await expect(scene).toHaveAttribute('data-auvent-scierie-voiles','1');await page.screenshot({path:info.outputPath('debit-sous-auvent-vue-laterale.png')});
+   await page.locator('#camera-left').tap();await page.locator('#camera-left').tap();await page.waitForTimeout(500);
+   const away=(await page.locator('#joystick').boundingBox())!;await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:away.x+away.width/2+10,y:away.y+away.height/2+24,id:2}]});
+   try{await expect(scene).toHaveAttribute('data-auvent-scierie-voiles','0',{timeout:10000});}finally{await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+   await expect(scene).toHaveAttribute('data-auvent-scierie-voiles','0');await expect(scene).toHaveAttribute('data-auvent-voiles','0');await page.screenshot({path:info.outputPath('auvent-opaque-hors-portee.png')});
+  }
+  await page.reload();await page.locator('#continue').tap();await expect(scene).toHaveAttribute('data-auvent-rendus','1');expect((await read(page)).buildings.find(b=>b.kind==='auvent')).toEqual(cover);expect(errors).toEqual([]);
  }finally{await c.close();}
 });
 test('GLB auvent refusé : construction neuve sans dépense, retry distinct',async({page})=>{
