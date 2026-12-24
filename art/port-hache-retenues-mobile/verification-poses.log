@@ -1,0 +1,6 @@
+offset False samples 485
+RetenueHaute {'skinPairs': 1940, 'intendedZonePairs': 1940, 'otherPairs': 0, 'axePairs': 0, 'vestPairs': 0, 'packNearFrames': 485, 'packDeepFrames': 0, 'packLooseFrames': 0, 'probeMissing': 0, 'crossingVertexDeepFrames': 0} depth 0.0004486160130958705 shaft 0.0022802431772104103 rail 0
+RetenueBasse {'skinPairs': 39285, 'intendedZonePairs': 39285, 'otherPairs': 0, 'axePairs': 0, 'vestPairs': 0, 'packNearFrames': 485, 'packDeepFrames': 0, 'packLooseFrames': 0, 'probeMissing': 0, 'crossingVertexDeepFrames': 0} depth 0.0014150173797580212 shaft 0.0013439101127309754 rail 0
+offset True samples 94
+RetenueHaute {'skinPairs': 376, 'intendedZonePairs': 376, 'otherPairs': 0, 'axePairs': 0, 'vestPairs': 0, 'packNearFrames': 94, 'packDeepFrames': 0, 'packLooseFrames': 0, 'probeMissing': 0, 'crossingVertexDeepFrames': 0} depth 0.0004486160130947603 shaft 0.0022802431771110775 rail 0
+RetenueBasse {'skinPairs': 7614, 'intendedZonePairs': 7614, 'otherPairs': 0, 'axePairs': 0, 'vestPairs': 0, 'packNearFrames': 94, 'packDeepFrames': 0, 'packLooseFrames': 0, 'probeMissing': 0, 'crossingVertexDeepFrames': 0} depth 0.001415017379757355 shaft 0.001343910121097373 rail 0

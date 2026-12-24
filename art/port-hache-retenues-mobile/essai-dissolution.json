@@ -1,0 +1,20 @@
+{
+  "RetenueBasse": {
+    "sourceTriangles": 1782,
+    "candidateTriangles": 1766,
+    "sourceToCandidateMax": 2.9383802029769868e-05,
+    "candidateToSourceMax": 2.330664028704632e-05,
+    "maxProbeDistSource": 0.0,
+    "maxProbeDistCandidate": 0.0,
+    "maxProbeDistanceIncrease": 0.0
+  },
+  "RetenueHaute": {
+    "sourceTriangles": 1704,
+    "candidateTriangles": 1700,
+    "sourceToCandidateMax": 3.8839614717289805e-05,
+    "candidateToSourceMax": 2.6788851755554788e-05,
+    "maxProbeDistSource": 0.0,
+    "maxProbeDistCandidate": 0.0,
+    "maxProbeDistanceIncrease": 0.0
+  }
+}
