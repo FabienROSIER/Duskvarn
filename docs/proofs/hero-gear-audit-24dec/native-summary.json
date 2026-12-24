@@ -1,0 +1,2340 @@
+{
+  "source": "63eb7edec0d8e29abb77ce9571fc19f0d6626073",
+  "assets": {
+    "naufrage.glb": {
+      "sha256": "89af1be18f078441acbfab88f2aad7cb42e09ae6d3a73249a36970ec61af5590",
+      "bytes": 336792
+    },
+    "hache.glb": {
+      "sha256": "81bb0e425bf894b77e3016e85daf4ae6d6324573d649401ce32ea5c5cd34ac33",
+      "bytes": 39016
+    },
+    "heros-ameliorations.glb": {
+      "sha256": "0443b41d0e9592dfb153cbada1c74e71ad6b07b1b4bfa8d1e6684a755ff1b914",
+      "bytes": 193248
+    },
+    "pic-carrier.glb": {
+      "sha256": "3076783315d7371383d467b7c9b7fefce9daa8d99f326355dc2337e3e17d32fe",
+      "bytes": 46224
+    },
+    "cape-doublee.glb": {
+      "sha256": "6df3061befa26dc129203ff2c8c6511ef87500a5dd0b8f9f9a62e5e733aaa37a",
+      "bytes": 26364
+    }
+  },
+  "normal": [
+    {
+      "label": "initial",
+      "actual": {
+        "axe": "base",
+        "pic": "none",
+        "cape": "none"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "none",
+      "hasPic": false,
+      "picVisible": false,
+      "capeVisible": false,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": false,
+          "parent": "Scene",
+          "source": "hache.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.5062435519468742,
+              0.5062440317055517
+            ],
+            [
+              -0.012000090302482835,
+              2.2698694804012867
+            ],
+            [
+              -0.4889999863493376,
+              0.3439998779552393
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "axe-base",
+      "actual": {
+        "axe": "base",
+        "pic": "none",
+        "cape": "none"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "blender",
+      "hasPic": false,
+      "picVisible": false,
+      "capeVisible": false,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": true,
+          "parent": "Scene",
+          "source": "hache.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.5891732113963568,
+              0.5062440317055517
+            ],
+            [
+              -0.012000090302482835,
+              2.2698694804012867
+            ],
+            [
+              -0.4889999863493376,
+              0.3439998779552393
+            ]
+          ]
+        },
+        {
+          "name": "Hache_de_silex",
+          "source": "hache.glb",
+          "triangles": 464,
+          "box": [
+            [
+              -0.6817042297123743,
+              -0.4561340045922972
+            ],
+            [
+              0.868883839836728,
+              1.2108192864447873
+            ],
+            [
+              -0.2793903067687926,
+              0.5599327541095014
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "axe-I",
+      "actual": {
+        "axe": "Hache1",
+        "pic": "none",
+        "cape": "none"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "blender",
+      "hasPic": false,
+      "picVisible": false,
+      "capeVisible": false,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": false,
+          "parent": "Scene",
+          "source": "hache.glb"
+        },
+        {
+          "name": "Hache1",
+          "visible": true,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.5891732113963568,
+              0.5062440317055517
+            ],
+            [
+              -0.012000090302482835,
+              2.2698694804012867
+            ],
+            [
+              -0.4889999863493376,
+              0.3439998779552393
+            ]
+          ]
+        },
+        {
+          "name": "Hache1",
+          "source": "heros-ameliorations.glb",
+          "triangles": 268,
+          "box": [
+            [
+              -0.7457556041801991,
+              -0.4454534132050807
+            ],
+            [
+              0.8798234609141402,
+              1.2772270234550418
+            ],
+            [
+              -0.28255244052251705,
+              0.5736391424769366
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "axe-II",
+      "actual": {
+        "axe": "Hache2",
+        "pic": "none",
+        "cape": "none"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "blender",
+      "hasPic": false,
+      "picVisible": false,
+      "capeVisible": false,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": false,
+          "parent": "Scene",
+          "source": "hache.glb"
+        },
+        {
+          "name": "Hache2",
+          "visible": true,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.5891732113963568,
+              0.5062440317055517
+            ],
+            [
+              -0.012000090302482835,
+              2.2698694804012867
+            ],
+            [
+              -0.4889999863493376,
+              0.3439998779552393
+            ]
+          ]
+        },
+        {
+          "name": "Hache2",
+          "source": "heros-ameliorations.glb",
+          "triangles": 320,
+          "box": [
+            [
+              -0.7537032739047249,
+              -0.32165281154249203
+            ],
+            [
+              0.7903522007546702,
+              1.2835932127027343
+            ],
+            [
+              -0.2839498577180854,
+              0.668124180676219
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "pic-I-idle",
+      "actual": {
+        "axe": "base",
+        "pic": "base",
+        "cape": "none"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "blender",
+      "hasPic": true,
+      "picVisible": false,
+      "capeVisible": false,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": true,
+          "parent": "Scene",
+          "source": "hache.glb"
+        },
+        {
+          "name": "PicCarrier",
+          "visible": false,
+          "parent": "Scene",
+          "source": "pic-carrier.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.5891732113963568,
+              0.5062440317055517
+            ],
+            [
+              -0.012000090302482835,
+              2.2698694804012867
+            ],
+            [
+              -0.4889999863493376,
+              0.3439998779552393
+            ]
+          ]
+        },
+        {
+          "name": "Hache_de_silex",
+          "source": "hache.glb",
+          "triangles": 464,
+          "box": [
+            [
+              -0.6817042297123743,
+              -0.4561340045922972
+            ],
+            [
+              0.868883839836728,
+              1.2108192864447873
+            ],
+            [
+              -0.2793903067687926,
+              0.5599327541095014
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "pic-carrier.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "pic-I-mine",
+      "actual": {
+        "axe": "base",
+        "pic": "base",
+        "cape": "none"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "blender",
+      "hasPic": true,
+      "picVisible": true,
+      "capeVisible": false,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": false,
+          "parent": "Scene",
+          "source": "hache.glb"
+        },
+        {
+          "name": "PicCarrier",
+          "visible": true,
+          "parent": "Scene",
+          "source": "pic-carrier.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.41065425191148097,
+              0.5277853291833391
+            ],
+            [
+              -0.012000089382560919,
+              1.8344494437419474
+            ],
+            [
+              -0.5520955730517603,
+              1.0827829063312209
+            ]
+          ]
+        },
+        {
+          "name": "PicCarrier",
+          "source": "pic-carrier.glb",
+          "triangles": 584,
+          "box": [
+            [
+              -0.40812328868878517,
+              0.20442374525795495
+            ],
+            [
+              1.124473293717973,
+              1.3379355687170817
+            ],
+            [
+              0.8053873718031438,
+              1.546237327141355
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "pic-carrier.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "pic-II-mine",
+      "actual": {
+        "axe": "base",
+        "pic": "Pic",
+        "cape": "none"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "blender",
+      "hasPic": true,
+      "picVisible": true,
+      "capeVisible": false,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": false,
+          "parent": "Scene",
+          "source": "hache.glb"
+        },
+        {
+          "name": "PicCarrier",
+          "visible": false,
+          "parent": "Scene",
+          "source": "pic-carrier.glb"
+        },
+        {
+          "name": "Pic",
+          "visible": true,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.41065425191148097,
+              0.5277853291833391
+            ],
+            [
+              -0.012000089382560919,
+              1.8344494437419474
+            ],
+            [
+              -0.5520955730517603,
+              1.0827829063312209
+            ]
+          ]
+        },
+        {
+          "name": "Pic",
+          "source": "heros-ameliorations.glb",
+          "triangles": 232,
+          "box": [
+            [
+              -0.47546717798023286,
+              0.27154400920248234
+            ],
+            [
+              1.1224750587710859,
+              1.3728080236500304
+            ],
+            [
+              0.8053873718031438,
+              1.55808990892747
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "pic-carrier.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "cape-I",
+      "actual": {
+        "axe": "base",
+        "pic": "none",
+        "cape": "base"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "none",
+      "hasPic": false,
+      "picVisible": false,
+      "capeVisible": true,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": false,
+          "parent": "Scene",
+          "source": "hache.glb"
+        },
+        {
+          "name": "CapeDoublee",
+          "visible": true,
+          "parent": "Scene",
+          "source": "cape-doublee.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.5062435519468742,
+              0.5062440317055517
+            ],
+            [
+              -0.012000090302482835,
+              2.2698694804012867
+            ],
+            [
+              -0.4889999863493376,
+              0.3439998779552393
+            ]
+          ]
+        },
+        {
+          "name": "CapeDoublee",
+          "source": "cape-doublee.glb",
+          "triangles": 672,
+          "box": [
+            [
+              -0.5009999871253967,
+              0.5009999871253967
+            ],
+            [
+              1.3761558661743472,
+              1.8018696437164614
+            ],
+            [
+              -0.2443500012159348,
+              0.32400003075599676
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "cape-doublee.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "veste-II",
+      "actual": {
+        "axe": "base",
+        "pic": "none",
+        "cape": "Veste"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "none",
+      "hasPic": false,
+      "picVisible": false,
+      "capeVisible": true,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": false,
+          "parent": "Scene",
+          "source": "hache.glb"
+        },
+        {
+          "name": "CapeDoublee",
+          "visible": false,
+          "parent": "Scene",
+          "source": "cape-doublee.glb"
+        },
+        {
+          "name": "Veste",
+          "visible": true,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.5062435519468742,
+              0.5062440317055517
+            ],
+            [
+              -0.012000090302482835,
+              2.2698694804012867
+            ],
+            [
+              -0.4889999863493376,
+              0.3439998779552393
+            ]
+          ]
+        },
+        {
+          "name": "Veste",
+          "source": "heros-ameliorations.glb",
+          "triangles": 1008,
+          "box": [
+            [
+              -0.5189999938011169,
+              0.5189999938011169
+            ],
+            [
+              1.2589367757126162,
+              1.807909024743683
+            ],
+            [
+              -0.2443500012159348,
+              0.3617891669273377
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "cape-doublee.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "all-II-idle",
+      "actual": {
+        "axe": "Hache2",
+        "pic": "Pic",
+        "cape": "Veste"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "blender",
+      "hasPic": true,
+      "picVisible": false,
+      "capeVisible": true,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": false,
+          "parent": "Scene",
+          "source": "hache.glb"
+        },
+        {
+          "name": "Hache2",
+          "visible": true,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        },
+        {
+          "name": "PicCarrier",
+          "visible": false,
+          "parent": "Scene",
+          "source": "pic-carrier.glb"
+        },
+        {
+          "name": "Pic",
+          "visible": false,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        },
+        {
+          "name": "CapeDoublee",
+          "visible": false,
+          "parent": "Scene",
+          "source": "cape-doublee.glb"
+        },
+        {
+          "name": "Veste",
+          "visible": true,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.5891732113963568,
+              0.5062440317055517
+            ],
+            [
+              -0.012000090302482835,
+              2.2698694804012867
+            ],
+            [
+              -0.4889999863493376,
+              0.3439998779552393
+            ]
+          ]
+        },
+        {
+          "name": "Hache2",
+          "source": "heros-ameliorations.glb",
+          "triangles": 320,
+          "box": [
+            [
+              -0.7537032739047249,
+              -0.32165281154249203
+            ],
+            [
+              0.7903522007546702,
+              1.2835932127027343
+            ],
+            [
+              -0.2839498577180854,
+              0.668124180676219
+            ]
+          ]
+        },
+        {
+          "name": "Veste",
+          "source": "heros-ameliorations.glb",
+          "triangles": 1008,
+          "box": [
+            [
+              -0.5189999938011169,
+              0.5189999938011169
+            ],
+            [
+              1.2589367757126162,
+              1.807909024743683
+            ],
+            [
+              -0.2443500012159348,
+              0.3617891669273377
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "cape-doublee.glb",
+          "search": ""
+        },
+        {
+          "name": "pic-carrier.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "all-II-chop",
+      "actual": {
+        "axe": "Hache2",
+        "pic": "Pic",
+        "cape": "Veste"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "blender",
+      "hasPic": true,
+      "picVisible": false,
+      "capeVisible": true,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": false,
+          "parent": "Scene",
+          "source": "hache.glb"
+        },
+        {
+          "name": "Hache2",
+          "visible": true,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        },
+        {
+          "name": "PicCarrier",
+          "visible": false,
+          "parent": "Scene",
+          "source": "pic-carrier.glb"
+        },
+        {
+          "name": "Pic",
+          "visible": false,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        },
+        {
+          "name": "CapeDoublee",
+          "visible": false,
+          "parent": "Scene",
+          "source": "cape-doublee.glb"
+        },
+        {
+          "name": "Veste",
+          "visible": true,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.4268105704363333,
+              0.5589177344134562
+            ],
+            [
+              -0.012000085111911751,
+              1.9438653790780376
+            ],
+            [
+              -0.5425995027369934,
+              1.0783571598478412
+            ]
+          ]
+        },
+        {
+          "name": "Hache2",
+          "source": "heros-ameliorations.glb",
+          "triangles": 320,
+          "box": [
+            [
+              -0.26674857060897217,
+              0.3390211084537119
+            ],
+            [
+              0.892059754412649,
+              1.4260355278080752
+            ],
+            [
+              0.6295477523015124,
+              1.4937331355699053
+            ]
+          ]
+        },
+        {
+          "name": "Veste",
+          "source": "heros-ameliorations.glb",
+          "triangles": 1008,
+          "box": [
+            [
+              -0.3861991713932776,
+              0.6124209367784154
+            ],
+            [
+              0.9114319121034176,
+              1.615128749048865
+            ],
+            [
+              -0.16822766540072556,
+              0.6234365093291531
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "cape-doublee.glb",
+          "search": ""
+        },
+        {
+          "name": "pic-carrier.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "all-II-mine",
+      "actual": {
+        "axe": "Hache2",
+        "pic": "Pic",
+        "cape": "Veste"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "blender",
+      "hasPic": true,
+      "picVisible": true,
+      "capeVisible": true,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": false,
+          "parent": "Scene",
+          "source": "hache.glb"
+        },
+        {
+          "name": "Hache2",
+          "visible": false,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        },
+        {
+          "name": "PicCarrier",
+          "visible": false,
+          "parent": "Scene",
+          "source": "pic-carrier.glb"
+        },
+        {
+          "name": "Pic",
+          "visible": true,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        },
+        {
+          "name": "CapeDoublee",
+          "visible": false,
+          "parent": "Scene",
+          "source": "cape-doublee.glb"
+        },
+        {
+          "name": "Veste",
+          "visible": true,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.41065425191148097,
+              0.5277853291833391
+            ],
+            [
+              -0.012000089382560919,
+              1.8344494437419474
+            ],
+            [
+              -0.5520955730517603,
+              1.0827829063312209
+            ]
+          ]
+        },
+        {
+          "name": "Pic",
+          "source": "heros-ameliorations.glb",
+          "triangles": 232,
+          "box": [
+            [
+              -0.47546717798023286,
+              0.27154400920248234
+            ],
+            [
+              1.1224750587710859,
+              1.3728080236500304
+            ],
+            [
+              0.8053873718031438,
+              1.55808990892747
+            ]
+          ]
+        },
+        {
+          "name": "Veste",
+          "source": "heros-ameliorations.glb",
+          "triangles": 1008,
+          "box": [
+            [
+              -0.4546067117977648,
+              0.5681314300282133
+            ],
+            [
+              0.820460691660664,
+              1.5025757077805535
+            ],
+            [
+              -0.04432814549156062,
+              0.6588527765107424
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "cape-doublee.glb",
+          "search": ""
+        },
+        {
+          "name": "pic-carrier.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "all-II-craft",
+      "actual": {
+        "axe": "Hache2",
+        "pic": "Pic",
+        "cape": "Veste"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "blender",
+      "hasPic": true,
+      "picVisible": false,
+      "capeVisible": true,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": false,
+          "parent": "Scene",
+          "source": "hache.glb"
+        },
+        {
+          "name": "Hache2",
+          "visible": false,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        },
+        {
+          "name": "PicCarrier",
+          "visible": false,
+          "parent": "Scene",
+          "source": "pic-carrier.glb"
+        },
+        {
+          "name": "Pic",
+          "visible": false,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        },
+        {
+          "name": "CapeDoublee",
+          "visible": false,
+          "parent": "Scene",
+          "source": "cape-doublee.glb"
+        },
+        {
+          "name": "Veste",
+          "visible": true,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.44416876281696316,
+              0.560712628639211
+            ],
+            [
+              -0.012000083450598886,
+              2.0626913973917276
+            ],
+            [
+              -0.4792531138386023,
+              0.9127893378570873
+            ]
+          ]
+        },
+        {
+          "name": "Veste",
+          "source": "heros-ameliorations.glb",
+          "triangles": 1008,
+          "box": [
+            [
+              -0.5160127341088445,
+              0.521710245276824
+            ],
+            [
+              1.0462862803728736,
+              1.6929716801976573
+            ],
+            [
+              -0.05281086530396663,
+              0.5631515777903862
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "cape-doublee.glb",
+          "search": ""
+        },
+        {
+          "name": "pic-carrier.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "all-II-carry",
+      "actual": {
+        "axe": "Hache2",
+        "pic": "Pic",
+        "cape": "Veste"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "blender",
+      "hasPic": true,
+      "picVisible": false,
+      "capeVisible": true,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": false,
+          "parent": "Scene",
+          "source": "hache.glb"
+        },
+        {
+          "name": "Hache2",
+          "visible": false,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        },
+        {
+          "name": "PicCarrier",
+          "visible": false,
+          "parent": "Scene",
+          "source": "pic-carrier.glb"
+        },
+        {
+          "name": "Pic",
+          "visible": false,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        },
+        {
+          "name": "CapeDoublee",
+          "visible": false,
+          "parent": "Scene",
+          "source": "cape-doublee.glb"
+        },
+        {
+          "name": "Veste",
+          "visible": true,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.44699992008334566,
+              0.4610000071866303
+            ],
+            [
+              -0.012000090302482835,
+              2.2698694804012867
+            ],
+            [
+              -0.4889999863493376,
+              0.3969259262250883
+            ]
+          ]
+        },
+        {
+          "name": "Veste",
+          "source": "heros-ameliorations.glb",
+          "triangles": 1008,
+          "box": [
+            [
+              -0.5189999938011169,
+              0.5189999938011169
+            ],
+            [
+              1.2589367757126162,
+              1.807909024743683
+            ],
+            [
+              -0.2443500012159348,
+              0.3617891669273377
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "cape-doublee.glb",
+          "search": ""
+        },
+        {
+          "name": "pic-carrier.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "label": "all-II-seat",
+      "actual": {
+        "axe": "Hache2",
+        "pic": "Pic",
+        "cape": "Veste"
+      },
+      "axeStatus": "blender",
+      "upgradeStatus": "blender",
+      "axeMode": "blender",
+      "hasPic": true,
+      "picVisible": false,
+      "capeVisible": true,
+      "mounted": [
+        {
+          "name": "Naufrage",
+          "visible": true,
+          "parent": "Naufrage_Rig",
+          "source": "naufrage.glb"
+        },
+        {
+          "name": "Hache_de_silex",
+          "visible": false,
+          "parent": "Scene",
+          "source": "hache.glb"
+        },
+        {
+          "name": "Hache2",
+          "visible": false,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        },
+        {
+          "name": "Pic",
+          "visible": false,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        },
+        {
+          "name": "CapeDoublee",
+          "visible": false,
+          "parent": "Scene",
+          "source": "cape-doublee.glb"
+        },
+        {
+          "name": "Veste",
+          "visible": true,
+          "parent": "",
+          "source": "heros-ameliorations.glb"
+        }
+      ],
+      "parts": [
+        {
+          "name": "Naufrage",
+          "source": "naufrage.glb",
+          "triangles": 4844,
+          "box": [
+            [
+              -0.70683569764564,
+              0.7068362868284244
+            ],
+            [
+              -2.076047915260963,
+              -0.39274336023599843
+            ],
+            [
+              -0.9014893719164505,
+              0.5349603497637827
+            ]
+          ]
+        },
+        {
+          "name": "Veste",
+          "source": "heros-ameliorations.glb",
+          "triangles": 1008,
+          "box": [
+            [
+              -0.5189999938011182,
+              0.5189999938011159
+            ],
+            [
+              -1.4054411051527345,
+              -0.7775721823139568
+            ],
+            [
+              -0.5413551303571841,
+              0.06108177414677597
+            ]
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "cape-doublee.glb",
+          "search": ""
+        }
+      ]
+    }
+  ],
+  "failure": [
+    {
+      "mode": "reject",
+      "before": {
+        "label": "reject-before",
+        "actual": {
+          "axe": "base",
+          "pic": "none",
+          "cape": "none"
+        },
+        "axeStatus": "blender",
+        "upgradeStatus": "blender",
+        "axeMode": "blender",
+        "hasPic": false,
+        "picVisible": false,
+        "capeVisible": false,
+        "mounted": [
+          {
+            "name": "Naufrage",
+            "visible": true,
+            "parent": "Naufrage_Rig",
+            "source": "naufrage.glb"
+          },
+          {
+            "name": "Hache_de_silex",
+            "visible": false,
+            "parent": "Scene",
+            "source": "hache.glb"
+          }
+        ],
+        "parts": [
+          {
+            "name": "Naufrage",
+            "source": "naufrage.glb",
+            "triangles": 4844,
+            "box": [
+              [
+                -0.41065425191148097,
+                0.5277853291833391
+              ],
+              [
+                -0.012000089382560919,
+                1.8344494437419474
+              ],
+              [
+                -0.5520955730517603,
+                1.0621680750483546
+              ]
+            ]
+          }
+        ]
+      },
+      "after": {
+        "label": "reject-retry",
+        "actual": {
+          "axe": "base",
+          "pic": "base",
+          "cape": "base"
+        },
+        "axeStatus": "blender",
+        "upgradeStatus": "blender",
+        "axeMode": "blender",
+        "hasPic": true,
+        "picVisible": true,
+        "capeVisible": true,
+        "mounted": [
+          {
+            "name": "Naufrage",
+            "visible": true,
+            "parent": "Naufrage_Rig",
+            "source": "naufrage.glb"
+          },
+          {
+            "name": "Hache_de_silex",
+            "visible": false,
+            "parent": "Scene",
+            "source": "hache.glb"
+          },
+          {
+            "name": "PicCarrier",
+            "visible": true,
+            "parent": "Scene",
+            "source": "pic-carrier.glb"
+          },
+          {
+            "name": "CapeDoublee",
+            "visible": true,
+            "parent": "Scene",
+            "source": "cape-doublee.glb"
+          }
+        ],
+        "parts": [
+          {
+            "name": "Naufrage",
+            "source": "naufrage.glb",
+            "triangles": 4844,
+            "box": [
+              [
+                -0.41065425191148097,
+                0.5277853291833391
+              ],
+              [
+                -0.012000089382560919,
+                1.8344494437419474
+              ],
+              [
+                -0.5520955730517603,
+                1.0827829063312209
+              ]
+            ]
+          },
+          {
+            "name": "PicCarrier",
+            "source": "pic-carrier.glb",
+            "triangles": 584,
+            "box": [
+              [
+                -0.40812328868878517,
+                0.20442374525795495
+              ],
+              [
+                1.124473293717973,
+                1.3379355687170817
+              ],
+              [
+                0.8053873718031438,
+                1.546237327141355
+              ]
+            ]
+          },
+          {
+            "name": "CapeDoublee",
+            "source": "cape-doublee.glb",
+            "triangles": 672,
+            "box": [
+              [
+                -0.42453351212284113,
+                0.5564230382436719
+              ],
+              [
+                0.9340691654978,
+                1.4961592208319296
+              ],
+              [
+                -0.019797786994139036,
+                0.621469321197015
+              ]
+            ]
+          }
+        ]
+      },
+      "countBefore": 5,
+      "countAfter": 7,
+      "late": {
+        "label": "reject-late",
+        "actual": {
+          "axe": "base",
+          "pic": "base",
+          "cape": "base"
+        },
+        "axeStatus": "blender",
+        "upgradeStatus": "blender",
+        "axeMode": "blender",
+        "hasPic": true,
+        "picVisible": true,
+        "capeVisible": true,
+        "mounted": [
+          {
+            "name": "Naufrage",
+            "visible": true,
+            "parent": "Naufrage_Rig",
+            "source": "naufrage.glb"
+          },
+          {
+            "name": "Hache_de_silex",
+            "visible": false,
+            "parent": "Scene",
+            "source": "hache.glb"
+          },
+          {
+            "name": "PicCarrier",
+            "visible": true,
+            "parent": "Scene",
+            "source": "pic-carrier.glb"
+          },
+          {
+            "name": "CapeDoublee",
+            "visible": true,
+            "parent": "Scene",
+            "source": "cape-doublee.glb"
+          }
+        ],
+        "parts": [
+          {
+            "name": "Naufrage",
+            "source": "naufrage.glb",
+            "triangles": 4844,
+            "box": [
+              [
+                -0.41065425191148097,
+                0.5277853291833391
+              ],
+              [
+                -0.012000089382560919,
+                1.8344494437419474
+              ],
+              [
+                -0.5520955730517603,
+                1.0827829063312209
+              ]
+            ]
+          },
+          {
+            "name": "PicCarrier",
+            "source": "pic-carrier.glb",
+            "triangles": 584,
+            "box": [
+              [
+                -0.40812328868878517,
+                0.20442374525795495
+              ],
+              [
+                1.124473293717973,
+                1.3379355687170817
+              ],
+              [
+                0.8053873718031438,
+                1.546237327141355
+              ]
+            ]
+          },
+          {
+            "name": "CapeDoublee",
+            "source": "cape-doublee.glb",
+            "triangles": 672,
+            "box": [
+              [
+                -0.42453351212284113,
+                0.5564230382436719
+              ],
+              [
+                0.9340691654978,
+                1.4961592208319296
+              ],
+              [
+                -0.019797786994139036,
+                0.621469321197015
+              ]
+            ]
+          }
+        ]
+      },
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "cape-doublee.glb",
+          "search": ""
+        },
+        {
+          "name": "pic-carrier.glb",
+          "search": ""
+        },
+        {
+          "name": "cape-doublee.glb",
+          "search": ""
+        },
+        {
+          "name": "pic-carrier.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "mode": "hold",
+      "before": {
+        "label": "hold-before",
+        "actual": {
+          "axe": "base",
+          "pic": "none",
+          "cape": "none"
+        },
+        "axeStatus": "blender",
+        "upgradeStatus": "blender",
+        "axeMode": "blender",
+        "hasPic": false,
+        "picVisible": false,
+        "capeVisible": false,
+        "mounted": [
+          {
+            "name": "Naufrage",
+            "visible": true,
+            "parent": "Naufrage_Rig",
+            "source": "naufrage.glb"
+          },
+          {
+            "name": "Hache_de_silex",
+            "visible": false,
+            "parent": "Scene",
+            "source": "hache.glb"
+          }
+        ],
+        "parts": [
+          {
+            "name": "Naufrage",
+            "source": "naufrage.glb",
+            "triangles": 4844,
+            "box": [
+              [
+                -0.41065425191148097,
+                0.5277853291833391
+              ],
+              [
+                -0.012000089382560919,
+                1.8344494437419474
+              ],
+              [
+                -0.5520955730517603,
+                1.0621680750483546
+              ]
+            ]
+          }
+        ]
+      },
+      "after": {
+        "label": "hold-retry",
+        "actual": {
+          "axe": "base",
+          "pic": "none",
+          "cape": "none"
+        },
+        "axeStatus": "blender",
+        "upgradeStatus": "blender",
+        "axeMode": "blender",
+        "hasPic": false,
+        "picVisible": false,
+        "capeVisible": false,
+        "mounted": [
+          {
+            "name": "Naufrage",
+            "visible": true,
+            "parent": "Naufrage_Rig",
+            "source": "naufrage.glb"
+          },
+          {
+            "name": "Hache_de_silex",
+            "visible": false,
+            "parent": "Scene",
+            "source": "hache.glb"
+          }
+        ],
+        "parts": [
+          {
+            "name": "Naufrage",
+            "source": "naufrage.glb",
+            "triangles": 4844,
+            "box": [
+              [
+                -0.41065425191148097,
+                0.5277853291833391
+              ],
+              [
+                -0.012000089382560919,
+                1.8344494437419474
+              ],
+              [
+                -0.5520955730517603,
+                1.0621680750483546
+              ]
+            ]
+          }
+        ]
+      },
+      "countBefore": 5,
+      "countAfter": 5,
+      "late": {
+        "label": "hold-late",
+        "actual": {
+          "axe": "base",
+          "pic": "base",
+          "cape": "base"
+        },
+        "axeStatus": "blender",
+        "upgradeStatus": "blender",
+        "axeMode": "blender",
+        "hasPic": true,
+        "picVisible": true,
+        "capeVisible": true,
+        "mounted": [
+          {
+            "name": "Naufrage",
+            "visible": true,
+            "parent": "Naufrage_Rig",
+            "source": "naufrage.glb"
+          },
+          {
+            "name": "Hache_de_silex",
+            "visible": false,
+            "parent": "Scene",
+            "source": "hache.glb"
+          },
+          {
+            "name": "PicCarrier",
+            "visible": true,
+            "parent": "Scene",
+            "source": "pic-carrier.glb"
+          },
+          {
+            "name": "CapeDoublee",
+            "visible": true,
+            "parent": "Scene",
+            "source": "cape-doublee.glb"
+          }
+        ],
+        "parts": [
+          {
+            "name": "Naufrage",
+            "source": "naufrage.glb",
+            "triangles": 4844,
+            "box": [
+              [
+                -0.41065425191148097,
+                0.5277853291833391
+              ],
+              [
+                -0.012000089382560919,
+                1.8344494437419474
+              ],
+              [
+                -0.5520955730517603,
+                1.0827829063312209
+              ]
+            ]
+          },
+          {
+            "name": "PicCarrier",
+            "source": "pic-carrier.glb",
+            "triangles": 584,
+            "box": [
+              [
+                -0.40812328868878517,
+                0.20442374525795495
+              ],
+              [
+                1.124473293717973,
+                1.3379355687170817
+              ],
+              [
+                0.8053873718031438,
+                1.546237327141355
+              ]
+            ]
+          },
+          {
+            "name": "CapeDoublee",
+            "source": "cape-doublee.glb",
+            "triangles": 672,
+            "box": [
+              [
+                -0.42453351212284113,
+                0.5564230382436719
+              ],
+              [
+                0.9340691654978,
+                1.4961592208319296
+              ],
+              [
+                -0.019797786994139036,
+                0.621469321197015
+              ]
+            ]
+          }
+        ]
+      },
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "cape-doublee.glb",
+          "search": ""
+        },
+        {
+          "name": "pic-carrier.glb",
+          "search": ""
+        }
+      ]
+    },
+    {
+      "mode": "pack-refused-owned-II",
+      "before": {
+        "label": "pack-refused-owned-II",
+        "actual": {
+          "axe": "base",
+          "pic": "base",
+          "cape": "base"
+        },
+        "axeStatus": "blender",
+        "upgradeStatus": "indisponible",
+        "axeMode": "blender",
+        "hasPic": true,
+        "picVisible": true,
+        "capeVisible": true,
+        "mounted": [
+          {
+            "name": "Naufrage",
+            "visible": true,
+            "parent": "Naufrage_Rig",
+            "source": "naufrage.glb"
+          },
+          {
+            "name": "Hache_de_silex",
+            "visible": false,
+            "parent": "Scene",
+            "source": "hache.glb"
+          },
+          {
+            "name": "PicCarrier",
+            "visible": true,
+            "parent": "Scene",
+            "source": "pic-carrier.glb"
+          },
+          {
+            "name": "CapeDoublee",
+            "visible": true,
+            "parent": "Scene",
+            "source": "cape-doublee.glb"
+          }
+        ],
+        "parts": [
+          {
+            "name": "Naufrage",
+            "source": "naufrage.glb",
+            "triangles": 4844,
+            "box": [
+              [
+                -0.41065425191148097,
+                0.5277853291833391
+              ],
+              [
+                -0.012000089382560919,
+                1.8344494437419474
+              ],
+              [
+                -0.5520955730517603,
+                1.0827829063312209
+              ]
+            ]
+          },
+          {
+            "name": "PicCarrier",
+            "source": "pic-carrier.glb",
+            "triangles": 584,
+            "box": [
+              [
+                -0.40812328868878517,
+                0.20442374525795495
+              ],
+              [
+                1.124473293717973,
+                1.3379355687170817
+              ],
+              [
+                0.8053873718031438,
+                1.546237327141355
+              ]
+            ]
+          },
+          {
+            "name": "CapeDoublee",
+            "source": "cape-doublee.glb",
+            "triangles": 672,
+            "box": [
+              [
+                -0.42453351212284113,
+                0.5564230382436719
+              ],
+              [
+                0.9340691654978,
+                1.4961592208319296
+              ],
+              [
+                -0.019797786994139036,
+                0.621469321197015
+              ]
+            ]
+          }
+        ]
+      },
+      "after": {
+        "label": "pack-retry",
+        "actual": {
+          "axe": "Hache2",
+          "pic": "Pic",
+          "cape": "Veste"
+        },
+        "axeStatus": "blender",
+        "upgradeStatus": "blender",
+        "axeMode": "blender",
+        "hasPic": true,
+        "picVisible": true,
+        "capeVisible": true,
+        "mounted": [
+          {
+            "name": "Naufrage",
+            "visible": true,
+            "parent": "Naufrage_Rig",
+            "source": "naufrage.glb"
+          },
+          {
+            "name": "Hache_de_silex",
+            "visible": false,
+            "parent": "Scene",
+            "source": "hache.glb"
+          },
+          {
+            "name": "Hache2",
+            "visible": false,
+            "parent": "",
+            "source": "heros-ameliorations.glb"
+          },
+          {
+            "name": "PicCarrier",
+            "visible": false,
+            "parent": "Scene",
+            "source": "pic-carrier.glb"
+          },
+          {
+            "name": "Pic",
+            "visible": true,
+            "parent": "",
+            "source": "heros-ameliorations.glb"
+          },
+          {
+            "name": "CapeDoublee",
+            "visible": false,
+            "parent": "Scene",
+            "source": "cape-doublee.glb"
+          },
+          {
+            "name": "Veste",
+            "visible": true,
+            "parent": "",
+            "source": "heros-ameliorations.glb"
+          }
+        ],
+        "parts": [
+          {
+            "name": "Naufrage",
+            "source": "naufrage.glb",
+            "triangles": 4844,
+            "box": [
+              [
+                -0.41065425191148097,
+                0.5277853291833391
+              ],
+              [
+                -0.012000089382560919,
+                1.8344494437419474
+              ],
+              [
+                -0.5520955730517603,
+                1.0827829063312209
+              ]
+            ]
+          },
+          {
+            "name": "Pic",
+            "source": "heros-ameliorations.glb",
+            "triangles": 232,
+            "box": [
+              [
+                -0.47546717798023286,
+                0.27154400920248234
+              ],
+              [
+                1.1224750587710859,
+                1.3728080236500304
+              ],
+              [
+                0.8053873718031438,
+                1.55808990892747
+              ]
+            ]
+          },
+          {
+            "name": "Veste",
+            "source": "heros-ameliorations.glb",
+            "triangles": 1008,
+            "box": [
+              [
+                -0.4546067117977648,
+                0.5681314300282133
+              ],
+              [
+                0.820460691660664,
+                1.5025757077805535
+              ],
+              [
+                -0.04432814549156062,
+                0.6588527765107424
+              ]
+            ]
+          }
+        ]
+      },
+      "requests": [
+        {
+          "name": "naufrage.glb",
+          "search": ""
+        },
+        {
+          "name": "hache.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": ""
+        },
+        {
+          "name": "cape-doublee.glb",
+          "search": ""
+        },
+        {
+          "name": "pic-carrier.glb",
+          "search": ""
+        },
+        {
+          "name": "heros-ameliorations.glb",
+          "search": "?retry=2"
+        }
+      ]
+    }
+  ]
+}
