@@ -88,3 +88,33 @@ test('carnet fenêtre : vrai modèle absent bloque entrée, retry puis montage e
  await page.locator('#resume').click();await expect(page.locator('#pause-panel')).toBeHidden();
  const after=await read(page);expect(after.buildings).toEqual(s.buildings);expect(after.bag).toEqual(s.bag);
 });
+
+
+test('vrai secours sélectionné et import prêt : montage avant reprise, export original et aucune rotation prématurée',async({page},info)=>{
+ test.setTimeout(120000);
+ const {s}=camp(true),raw=serialize(s),bad='{"version":6,"invalide":true}',canvas=page.locator('#scene');
+ let release!:()=>void;const gate=new Promise<void>(r=>{release=r;});
+ await page.route(asset,async r=>{await gate;await r.continue();});
+ await saves(page,bad,raw);await page.goto('/');
+ await expect(canvas).toHaveAttribute('data-fenetre','chargement');await expect(page.locator('#continue')).toBeHidden();
+ const copies=(id:string)=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],'duskvarn-v1-'+id);
+ expect(await copies('1')).toEqual([bad,raw]);release();
+ await expect(canvas).toHaveAttribute('data-fenetre','blender',{timeout:20000});
+ await expect(page.locator('#continue')).toBeEnabled();await page.locator('#continue').click();
+ await expect(page.locator('#pause-panel')).toBeVisible();await expect(canvas).toHaveAttribute('data-fenetre-mounted',/.+/);await expect(page.locator('#resume')).toBeEnabled();
+ expect(await copies('1')).toEqual([bad,raw]);
+ async function exported(){const download=page.waitForEvent('download');await page.locator('#export').click();const file=await (await download).path();expect(file).toBeTruthy();expect(readFileSync(file!,'utf8')).toBe(raw);}
+ await exported();expect(await copies('1')).toEqual([bad,raw]);
+ await page.screenshot({path:info.outputPath('fenetre-secours-remonté.png')});
+ // Deliberate leave after real mounting; a canonical save may now occur in slot1.
+ await page.locator('#return-title').click();await page.locator('#manage-saves').click();
+ await page.locator('#carnet-import').setInputFiles({name:'fenetre-ready.json',mimeType:'application/json',buffer:Buffer.from(raw)});
+ await expect(page.locator('#carnet-message')).toContainText('Partie importée dans le carnet 2');
+ expect(await copies('2')).toEqual([raw,null]);
+ await page.locator('#carnet-list section').nth(1).getByRole('button',{name:'Reprendre',exact:true}).click();
+ await expect(page.locator('#pause-panel')).toBeVisible();await expect(canvas).toHaveAttribute('data-fenetre-rendus','1');await expect(canvas).toHaveAttribute('data-fenetre-mounted',/.+/);await expect(page.locator('#resume')).toBeEnabled();
+ expect(await copies('2')).toEqual([raw,null]);await exported();expect(await copies('2')).toEqual([raw,null]);
+ await page.screenshot({path:info.outputPath('fenetre-import-remonté.png')});
+ await page.locator('#resume').click();await expect(page.locator('#pause-panel')).toBeHidden();
+ const restored=restore((await copies('2'))[0]!)!;expect(restored.buildings).toEqual(s.buildings);expect(restored.bag).toEqual(s.bag);
+});
