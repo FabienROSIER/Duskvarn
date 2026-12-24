@@ -1,0 +1,13 @@
+✔ J6 D/L bytes source exact, vrai GLTFLoader et 13 meshes/atlas, rejet mutation (251.500494ms)
+✔ J6 vrai transport refuse HTTP ou octets différents, aucun substitut (2.183515ms)
+✔ J6 64 longueurs P28 natives : vrai montage rigide, faces et joints sans trou (195.1054ms)
+✔ J6 projection de 8 états légaux: D/L,caps,P28 exactement, ni B ni H, propriétaire/pose/stacks stricts (1003.097426ms)
+✔ J6 vraies dalles source : sols pleins, joint L ouvert et caps distincts (257.728999ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2078.447746
