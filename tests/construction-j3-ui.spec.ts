@@ -43,9 +43,12 @@ async function navigation(p:Page,c:BrowserContext,touch:boolean){
  // causing an actual 18-cycle oscillation. Release first, then read.
  let keyGain=4.7/1000,touchGain=4.7*.18;
  const clamp=(value:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,value));
+ // Use the existing final post-release tolerance throughout: a valid
+ // released position must not trigger another minimum keyboard tick.
+ const arrivalTolerance=.22;
  const axis=async(k:'x'|'z',target:number)=>{
   for(let n=0;n<40;n++){
-   const now=(await rel())[k],d=target-now;if(Math.abs(d)<.14)return;
+   const now=(await rel())[k],d=target-now;if(Math.abs(d)<arrivalTolerance)return;
    const sign=Math.sign(d),x=k==='x'?sign:0,z=k==='z'?sign:0;
    const wanted=Math.min(.50,Math.max(.075,Math.abs(d)*.70));
    let input:number;
@@ -59,7 +62,7 @@ async function navigation(p:Page,c:BrowserContext,touch:boolean){
     if(moved>.02)touchGain=clamp(.45*touchGain+.55*moved/amplitude,.18,3);
     else if(moved>=0)touchGain=clamp(touchGain*.70,.18,3);
     console.log('J3 pulse tactile',k,{target,now,input,after});
-    if(Math.abs(after-target)<.14)return;
+    if(Math.abs(after-target)<arrivalTolerance)return;
    }else{
     // A single native press RPC supplies both keydown and keyup. No DOM
     // or save read occurs while the key is held, and the pulse is bounded.
@@ -69,10 +72,10 @@ async function navigation(p:Page,c:BrowserContext,touch:boolean){
     if(moved>.02)keyGain=clamp(.45*keyGain+.55*moved/input,.0007,.04);
     else if(moved>=0)keyGain=clamp(keyGain*.70,.0007,.04);
     console.log('J3 pulse clavier',k,{target,now,input,after});
-    if(Math.abs(after-target)<.14)return;
+    if(Math.abs(after-target)<arrivalTolerance)return;
    }
   }
-  expect(Math.abs((await rel())[k]-target),'distance après libération des vrais inputs').toBeLessThan(.22);
+  expect(Math.abs((await rel())[k]-target),'distance après libération des vrais inputs').toBeLessThan(arrivalTolerance);
  };
  return {drive,axis,rel};
 }
