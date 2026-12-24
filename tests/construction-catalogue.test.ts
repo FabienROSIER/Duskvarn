@@ -14,7 +14,7 @@ test('le retour de construction garde la fenêtre de lecture existante 9–18 se
 });
 
 import {catalogueFamilies,planCard} from '../src/construction-catalogue.ts';
-import {costs,costText} from '../src/world.ts';
+import {costs,costText,j2CostText} from '../src/world.ts';
 import {readFileSync} from 'node:fs';
 test('familles de vrais plans : exhaustivité, prix natifs et aucune section vide avant Établi II',()=>{
  const initial=catalogueFamilies(false),late=catalogueFamilies(true);
@@ -29,9 +29,9 @@ test('familles de vrais plans : exhaustivité, prix natifs et aucune section vid
  assert.equal(planCard('auvent',false).unlocked,false);assert.equal(planCard('auvent',true).unlocked,true);
  assert.equal(planCard('casier',true).detail,'Sol / plancher');assert.equal(planCard('casier',false).detail,'Sol');
 });
-test('markup conserve chaque bouton/icône/nom et un coût descriptif ; aucune commande LAB J2 exposée',()=>{
+test('markup conserve chaque bouton/icône/nom et un coût descriptif ; seuls plans J2 réels ajoutés',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- const catalogue=html.slice(html.indexOf('id="build-catalogue"'),html.indexOf('id="floor-placement"'));
+ const catalogue=html.slice(html.indexOf('id="build-catalogue"'),html.indexOf('id="j2-placement"'));
  assert.match(catalogue,/id="build-family-jump"/);
  for(const family of catalogueFamilies(true)){
   assert.match(catalogue,new RegExp(`data-build-family="${family.id}"`));
@@ -42,5 +42,16 @@ test('markup conserve chaque bouton/icône/nom et un coût descriptif ; aucune c
    assert.match(button!,new RegExp(`href="#plan-${plan.kind}"`));assert.match(button!,/data-build-cost/);
   }
  }
- assert.doesNotMatch(catalogue,/build-j2-kit|build-j2-ramp|j2-next|pilotis|Rampe liée/);
+ assert.doesNotMatch(catalogue,/j2-next|j2-plans/);
+ const structure=catalogueFamilies(true,true).find(f=>f.id==='structure')!;
+ assert.deepEqual(structure.plans.map(p=>p.kind),['caillebotis','j2-kit','j2-ramp']);
+ for(const k of ['j2-kit','j2-ramp'] as const){
+  const p=planCard(k,true,true);assert.ok(p.unlocked);assert.equal(p.cost,j2CostText(k==='j2-kit'?'kit':'ramp'));
+  assert.equal(planCard(k,false,true).unlocked,false);assert.equal(planCard(k,true,false).unlocked,false);
+  assert.match(catalogue,new RegExp('data-build-card="'+k+'"'));
+  assert.match(catalogue,new RegExp('href="#plan-'+k+'"'));
+ }
+ assert.equal(catalogueFamilies(true,true).flatMap(f=>f.plans).length,12);
+ assert.equal(catalogueFamilies(false,true).flatMap(f=>f.plans).length,8);
+ assert.equal((html.match(/id="change-build-plan"/g)??[]).length,1);
 });

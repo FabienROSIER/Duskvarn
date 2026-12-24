@@ -1,0 +1,46 @@
+import {expect,test,type Page,type Locator,type BrowserContext} from '@playwright/test';
+import {newWorld,stock,discover,placeJ2Kit,attachJ2Ramp,attachJ3Extension,constructionGround,step,serialize,restore,playerFootHeight,type State} from '../src/world.ts';
+import {worldPoint,J2,planPlatform} from '../src/construction-elevation.ts';
+import {planExtension} from '../src/construction-extension.ts';
+import {j3MountKey} from '../src/construction-j3-render.ts';
+import {waitRefugeReady} from './refuge-ready.ts';
+import {holdNativeTouch} from './native-touch-hold.ts';
+const key='duskvarn-v1-1',pose={x:-18.5,z:7.5,a:0},asset=/\/assets\/construction-j3-terrasse-[^?]+\.glb(?:\?.*)?$/;
+function camp(extended=true,on=false,seed=42){const p=seed===42?pose:{x:-18.5,z:9,a:3*Math.PI/2},s=newWorld(seed);s.atelier={...stock(s),bench2:true,corde:20,planche:20};s.bag={bois:100,pierre:100,fibre:20,baies:0};
+ Object.assign(s.player,worldPoint(p,0,-2.65));discover(s);expect(placeJ2Kit(s,p).ok).toBe(true);const id=s.j2!.kits[0].id;expect(attachJ2Ramp(s,id).ok).toBe(true);Object.assign(s.player,worldPoint(p,1.35,.75));discover(s);
+ if(extended)expect(attachJ3Extension(s,id).ok).toBe(true);
+ if(on){const dir=(x:number,z:number)=>worldPoint({...p,x:0,z:0},x,z);for(let i=0;i<45;i++)step(s,1/60,dir(0,-1));for(let i=0;i<17;i++)step(s,1/60,dir(-1,0));for(let i=0;i<60;i++)step(s,1/60,dir(0,1));expect(s.j2?.on).toEqual({id,part:'extension'});expect(playerFootHeight(s)).toBeCloseTo(constructionGround(s,p.x,p.z)+J2.rise,6);}
+ const raw=serialize(s);expect(serialize(restore(raw)!)).toBe(raw);return s;
+}
+const raw=(p:Page)=>p.evaluate(k=>localStorage.getItem(k)!,key),read=async(p:Page)=>restore(await raw(p))!;
+async function boot(page:Page,s:State,touch=false){await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});await page.goto('/');if(touch)await page.locator('#continue').tap();else await page.locator('#continue').click();await waitRefugeReady(page);}
+async function mounted(page:Page,s:State){const scene=page.locator('#scene');await expect(scene).toHaveAttribute('data-j3-model','blender',{timeout:30000});await expect(scene).toHaveAttribute('data-j3-mounted',j3MountKey(s));await expect(scene).toHaveAttribute('data-j3-mount-state','blender');await expect(scene).toHaveAttribute('data-j3-rendus','8|2|1');await expect(scene).not.toHaveAttribute('data-j2-rendus',/.+/);
+ const instances=JSON.parse((await scene.getAttribute('data-j3-poses'))!)[0],k=s.j2!.kits[0];expect(instances.id).toBe(k.id);expect(instances.extension).toBe(k.extension!.id);expect(instances.parts.map((x:any)=>x.name)).toEqual([...Array(4).fill('Pilotis060'),'Palier150_RaccordArriere','Rampe150_072',...Array(4).fill('Pilotis060'),'Palier150_ExtensionAvant']);
+ const g=(x:number,z:number)=>constructionGround(s,x,z),parent=planPlatform(k,g);expect(parent.ok).toBe(true);if(!parent.ok)throw Error(parent.why);const child=planExtension(parent.platform,g);expect(child.ok).toBe(true);if(!child.ok)throw Error(child.why);
+ const p=parent.platform,e=child.platform,expected=[...p.feet.map(f=>[f.x,f.socketY,f.z,p.pose.a]),[p.pose.x,p.top,p.pose.z,p.pose.a],[...(()=>{const q=worldPoint(p.pose,0,J2.toe);return[q.x,p.datum,q.z]})(),p.pose.a],...e.feet.map(f=>[f.x,f.socketY,f.z,e.pose.a]),[e.pose.x,e.top,e.pose.z,e.pose.a]];
+ expect(instances.parts.map((x:any)=>x.pose)).toEqual(expected);
+}
+for(const [width,height,touch] of [[320,480,true],[1280,720,false]] as const)test(`J3 sauvegardé : vrais 8 appuis et 2 dalles, reprise haute et retour sol ${width}×${height}`,async({browser},info)=>{
+ test.setTimeout(120000);const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
+ try{const page=await context.newPage(),s=camp(true,true),scene=page.locator('#scene'),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));const activate=(l:Locator)=>touch?l.tap():l.click();await boot(page,s,touch);await mounted(page,s);
+  const resume=page.locator('#resume');if(await resume.isVisible()){await expect(resume).toBeEnabled();await activate(resume);}
+  await expect(scene).toHaveAttribute('data-j2-actor',/"part":"extension"/);const actor=JSON.parse((await scene.getAttribute('data-j2-actor'))!);expect(actor.y).toBeCloseTo(playerFootHeight(s),6);await expect.poll(async()=>Math.abs(Number(await scene.getAttribute('data-j2-actor-render-y'))-actor.y)).toBeLessThan(.12);await page.screenshot({path:info.outputPath('j3-owned-extension.png')});
+  // Reprise sur l’enfant ; seule vraie marche vers -Z, zéro setter après boot.
+  const back=async()=>{await expect(scene).toHaveAttribute('data-j2-actor',/"part":"deck"/,{timeout:14000});await expect(scene).toHaveAttribute('data-j2-actor',/"part":"ramp"/,{timeout:14000});await expect.poll(()=>scene.getAttribute('data-j2-actor'),{timeout:14000}).toBeNull();};
+  if(touch){const input=await context.newCDPSession(page),box=(await page.locator('#joystick').boundingBox())!,org={x:box.x+box.width/2,y:box.y+box.height/2},r=Math.max(22,Math.min(box.width,box.height)*.34);await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[org]});await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:org.x,y:org.y-r}]});try{await holdNativeTouch(back);}finally{await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}}
+  else{await page.keyboard.down('w');try{await back();}finally{await page.keyboard.up('w');}}
+  await page.screenshot({path:info.outputPath('j3-native-back-ground.png')});await activate(page.locator('#pause'));const saved=await read(page);expect(saved.j2?.on).toBeUndefined();expect(saved.j2?.kits).toEqual(s.j2?.kits);expect(saved.bag).toEqual(s.bag);expect(saved.atelier).toEqual(s.atelier);expect(errors).toEqual([]);
+ }finally{await context.close();}
+});
+test('J3 owned true child transport abort: no rail fallback, no write, distinct retry mounts exact pair',async({page},info)=>{
+ test.setTimeout(90000);const s=camp(true,true),original=serialize(s),urls:string[]=[];let fail=true;await page.route(asset,r=>{urls.push(r.request().url());return fail?r.abort():r.continue();});await boot(page,s);const scene=page.locator('#scene');
+ await expect(scene).toHaveAttribute('data-j3-model','indisponible',{timeout:30000});await expect(scene).toHaveAttribute('data-j2-model','blender',{timeout:30000});await expect(scene).not.toHaveAttribute('data-j3-mounted',/.+/);await expect(scene).not.toHaveAttribute('data-j2-rendus',/.+/);await expect(page.locator('#construction-model-warning')).toContainText('Terrasse J3');await expect(page.locator('#resume')).toBeDisabled();expect(await raw(page)).toBe(original);
+ await page.locator('#save').click();expect(await raw(page)).toBe(original);await page.screenshot({path:info.outputPath('j3-abort-original-conserve.png')});fail=false;await page.locator('#retry-construction').click();await mounted(page,s);await expect(page.locator('#resume')).toBeEnabled();expect(urls).toHaveLength(2);expect(new URL(urls[1]).searchParams.get('retry')).toBe('2');const saved=await read(page);expect(saved.j2).toEqual(s.j2);expect(saved.player).toEqual(s.player);expect(saved.bag).toEqual(s.bag);expect(saved.atelier).toEqual(s.atelier);await page.locator('#resume').click();await expect(scene).toHaveAttribute('data-j2-actor',/"part":"extension"/);await page.screenshot({path:info.outputPath('j3-retry-real-pair.png')});
+});
+test('ancien J2 fermé : vrais 4 appuis/1 rampe, aucun téléchargement J3',async({page},info)=>{
+ const s=camp(false),requests:string[]=[];page.on('request',r=>{if(asset.test(r.url()))requests.push(r.url());});await boot(page,s);const scene=page.locator('#scene');await expect(scene).toHaveAttribute('data-j2-rendus','4|1|1');await expect(scene).toHaveAttribute('data-j3-model','attente');await expect(scene).not.toHaveAttribute('data-j3-mounted',/.+/);const actual=JSON.parse((await scene.getAttribute('data-j2-poses'))!)[0];expect(actual.parts.map((x:any)=>x.name)).toEqual([...Array(4).fill('Pilotis060'),'Palier150','Rampe150_072']);expect(requests).toEqual([]);await page.screenshot({path:info.outputPath('old-j2-closed.png')});
+});
+test('J3 distant en panne ne bloque pas le vrai J2 local, aucune géométrie de remplacement',async({page},info)=>{
+ const s=camp(true,false,233),q={x:-25,z:18,a:Math.PI};Object.assign(s.player,worldPoint(q,0,-2.65));discover(s);expect(placeJ2Kit(s,q).ok).toBe(true);expect(attachJ2Ramp(s,s.j2!.kits.at(-1)!.id).ok).toBe(true);
+ await page.route(asset,r=>r.abort());await boot(page,s);const scene=page.locator('#scene');await expect(scene).toHaveAttribute('data-j3-model','indisponible');await expect(scene).toHaveAttribute('data-j2-rendus','4|1|1');await expect(scene).not.toHaveAttribute('data-j3-mounted',/.+/);await expect(page.locator('#pause-panel')).toBeHidden();await expect(page.locator('#build')).toBeEnabled();const mounted=JSON.parse((await scene.getAttribute('data-j2-poses'))!);expect(mounted).toHaveLength(1);expect(mounted[0].id).toBe(s.j2!.kits.at(-1)!.id);await page.screenshot({path:info.outputPath('j3-distant-j2-local.png')});await page.locator('#pause').click();const saved=await read(page);expect(saved.j2).toEqual(s.j2);expect(saved.bag).toEqual(s.bag);
+});
