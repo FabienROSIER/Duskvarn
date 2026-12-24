@@ -32,17 +32,52 @@ test('full replacement only, base remains truthful during failure, retries and d
  finish(first);await new Promise(r=>setTimeout(r,0));assert.deepEqual(released,[first]);slot.dispose();assert.deepEqual(released,[first,second]);assert.deepEqual(pa.children,[a]);
 });
 
-test('export Blender réel : quatre modèles complets distincts et budget atlas validé par le chargeur Three',async()=>{
+/** Canonicaliser par triangles/positions plutôt que supposer l'ordre Blender des sommets. */
+function trianglesAvecUV(mesh:Mesh,remap=false){
+ const g=mesh.geometry,p=g.getAttribute('position'),u=g.getAttribute('uv'),ix=g.index!;
+ const facts=new Map<string,number[][]>();
+ for(let k=0;k<ix.count;k+=3){
+  const vertices=[0,1,2].map(j=>{const i=ix.getX(k+j),point=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*1e6)).join(',');return {point,uv:[u.getX(i),remap?2*u.getY(i)-1:u.getY(i)]};});
+  vertices.sort((a,b)=>a.point.localeCompare(b.point)||a.uv[0]-b.uv[0]||a.uv[1]-b.uv[1]);
+  const key=vertices.map(v=>v.point).join('|'),value=vertices.flatMap(v=>v.uv),list=facts.get(key)??[];list.push(value);facts.set(key,list);
+ }
+ for(const list of facts.values())list.sort((a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];return 0;});
+ return facts;
+}
+test('export Blender lisibilité réel : nouveau contrat exact, ancien pack refusé, Pic/Veste préservés',async()=>{
  const {readFileSync}=await import('node:fs');const {createHash}=await import('node:crypto');const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
- const bytes=readFileSync(new URL('../src/assets/heros-ameliorations.glb',import.meta.url));
- assert.equal(createHash('sha256').update(bytes).digest('hex'),'0443b41d0e9592dfb153cbada1c74e71ad6b07b1b4bfa8d1e6684a755ff1b914');assert.ok(bytes.length<200000);
- // Node vérifie le vrai GLB; seul le décodage de l'image (API navigateur) est remplacé.
- const env=globalThis as any;env.self=globalThis;env.createImageBitmap=async()=>({width:512,height:512,close(){}});
+ const root=new URL('../src/assets/',import.meta.url),bytes=readFileSync(new URL('heros-lisibilite.glb',root)),old=readFileSync(new URL('heros-ameliorations.glb',root));
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),'4290d103d8a65c65ec45aa2715087a2899487dac7b84e2ef320f1c4c47de9e07');assert.equal(bytes.length,191344);assert.ok(bytes.length<old.length);
+ assert.equal(createHash('sha256').update(old).digest('hex'),'0443b41d0e9592dfb153cbada1c74e71ad6b07b1b4bfa8d1e6684a755ff1b914');
+ // Node vérifie le vrai GLB; seul le décodage bitmap (API navigateur) est remplacé.
+ const env=globalThis as any;env.self=globalThis;env.createImageBitmap=async()=>({width:512,height:256,close(){}});
  try{
-  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
-  assert.equal(inspectHeroUpgradePack(scene),true);assert.equal(scene.children.length,4);
+  const load=(b:Buffer)=>new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
+  const {scene,animations}=await load(bytes),prior=(await load(old)).scene;
+  assert.equal(animations.length,0);assert.equal(inspectHeroUpgradePack(scene),true);assert.equal(scene.children.length,4);assert.equal(inspectHeroUpgradePack(prior),false);
+  assert.equal(scene.getObjectByName('Hache1') instanceof Mesh,true);assert.equal((scene.getObjectByName('Hache1') as Mesh).geometry.index!.count/3,278);
+  assert.equal((scene.getObjectByName('Hache2') as Mesh).geometry.index!.count/3,324);
+  for(const name of ['Pic','Veste']){
+   const original=trianglesAvecUV(prior.getObjectByName(name) as Mesh),actual=trianglesAvecUV(scene.getObjectByName(name) as Mesh,true);
+   assert.deepEqual([...actual.keys()].sort(),[...original.keys()].sort());
+   for(const [key,expected] of original){const found=actual.get(key)!;assert.equal(found.length,expected.length);for(let i=0;i<found.length;i++)for(let j=0;j<found[i].length;j++)assert.ok(Math.abs(found[i][j]-expected[i][j])<1e-6,`${name} ${key}`);}
+  }
+  const baseBytes=readFileSync(new URL('hache.glb',root));assert.equal(createHash('sha256').update(baseBytes).digest('hex'),'81bb0e425bf894b77e3016e85daf4ae6d6324573d649401ce32ea5c5cd34ac33');
+  const originalAxe=(await load(baseBytes)).scene,originalPic=(await load(readFileSync(new URL('pic-carrier.glb',root)))).scene,originalCape=(await load(readFileSync(new URL('cape-doublee.glb',root)))).scene;
+  const carriers={axe:new Group(),pic:new Group(),cape:new Group()},baseModels={axe:originalAxe,pic:originalPic,cape:originalCape};
+  for(const key of ['axe','pic','cape'] as const)carriers[key].add(baseModels[key]);
+  const slot=createHeroUpgradePack(carriers,async()=>scene,()=>{});const state={armed:true,lame:true,axe2:false,equippedPic:true,pick2:true,equippedCape:true,jacket2:true};
+  const waiting=slot.request();assert.deepEqual(slot.apply(heroGearSelection(state),baseModels),{axe:'base',pic:'base',cape:'base'});await waiting;
+  assert.deepEqual(slot.apply(heroGearSelection(state),baseModels),{axe:'Hache1',pic:'Pic',cape:'Veste'});
+  assert.equal(originalAxe.visible,false);assert.equal((carriers.axe.getObjectByName('Hache1') as Mesh).geometry,(scene.getObjectByName('Hache1') as Mesh).geometry);
+  assert.deepEqual(slot.apply(heroGearSelection({...state,axe2:true}),baseModels),{axe:'Hache2',pic:'Pic',cape:'Veste'});
+  assert.equal(carriers.axe.getObjectByName('Hache1'),undefined);assert.equal((carriers.axe.getObjectByName('Hache2') as Mesh).geometry,(scene.getObjectByName('Hache2') as Mesh).geometry);
+  assert.deepEqual(slot.apply(heroGearSelection({...state,armed:false,pick2:false,jacket2:false}),baseModels),{axe:'base',pic:'base',cape:'base'});
+  assert.equal(carriers.axe.visible,false);assert.equal(carriers.axe.children.length,1);slot.dispose();
   scene.getObjectByName('Hache1')!.name='Hache2';assert.equal(inspectHeroUpgradePack(scene),false);
  }finally{delete env.createImageBitmap;delete env.self;}
+ const runtime=readFileSync(new URL('../src/heros-blender.ts',import.meta.url),'utf8');
+ assert.match(runtime,/assets\/heros-lisibilite\.glb/);assert.doesNotMatch(runtime,/assets\/heros-ameliorations\.glb/);
 });
 
 test('la hache effectivement possédée peut être le GLB complet même si le transport de base échoue',async()=>{
