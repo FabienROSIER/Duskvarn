@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {SCAN,scanKernel,chunkBounds,poseAtIndex,receiptFor,validateReceipt,aggregateReceipts} from '../scripts/qa/j6-foundation-c-native-scan.ts';
+import {SCAN,scanKernel,verifyKernel,chunkBounds,poseAtIndex,receiptFor,validateReceipt,aggregateReceipts} from '../scripts/qa/j6-foundation-c-native-scan.ts';
 test('C harness exact grid identity and separable bounded chunks',()=>{
  assert.equal(SCAN.perSeed,20808);assert.equal(SCAN.chunks,163);
  assert.deepEqual(poseAtIndex(0),{x:-25,z:-25,a:0});
@@ -26,4 +26,8 @@ test('C harness incomplete aggregation stays partial, duplicated/hash/identity/s
  assert.throws(()=>aggregateReceipts([a,a],'fixed',42));
  const all=aggregateReceipts(Array.from({length:SCAN.chunks},(_,i)=>fixture(i)),'fixed',42);
  assert.equal(all.n,20808);assert.equal(all.complete,true);assert.equal(all.accepted.length,0);assert.equal(all.reasons['synthetic receipt test only'],20808);
+});
+
+test('C scan preflight hashes actual canonical source files before any native pose',()=>{
+ assert.doesNotThrow(()=>verifyKernel());
 });

@@ -19,13 +19,13 @@ const HASHES=Object.freeze({
  'src/construction-mezzanine-u-wide.ts':'af109474912d2749432d95f114d1003ab182715654f62068e9ba5f4d929c9a8e',
  'src/construction-mezzanine.ts':'06368cd41cf377e35bc07fd0507b5e51513e12feea237a8aa453e8b98812b347',
  'src/world.ts':'00aaff3e31b071ec49b8721e675825970fac754f8c67c9c8d3377591352e0d44',
- 'src/terrain.ts':'e2cbc7e9e08602753166219cfddfa2a0ac76a5a66422fb66d10844f4b8a41',
+ 'src/terrain.ts':'e2cbc7e9e08602753166219cfddfa2a0ac76a5a66422fb66d10844e84f4b8a41',
  'src/rive-ouvrages.ts':'c22d62bd6518560aeec74c2a2fea1b57de0c64eb80ad68a32e086e77fcaa68d2'
 });
 const sha=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex');
 export const scanKernel=sha(JSON.stringify(HASHES));
 const kernel=scanKernel;
-function verifyKernel(){for(const [p,h] of Object.entries(HASHES))assert.equal(sha(readFileSync(p)),h,'source mismatch '+p);}
+export function verifyKernel(){for(const [p,h] of Object.entries(HASHES))assert.equal(sha(readFileSync(p)),h,'source mismatch '+p);}
 export function chunkBounds(chunk:number){assert.ok(Number.isInteger(chunk)&&chunk>=0&&chunk<SCAN.chunks,'chunk hors borne');return {start:chunk*SCAN.chunkSize,end:Math.min(SCAN.perSeed,(chunk+1)*SCAN.chunkSize)};}
 export function poseAtIndex(index:number):Pose{
  assert.ok(Number.isInteger(index)&&index>=0&&index<SCAN.perSeed,'index hors borne');
