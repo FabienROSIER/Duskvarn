@@ -8,7 +8,10 @@ function camp(){
  Object.assign(s.player,worldPoint(pose,0,-2.65),{a:Math.PI});discover(s);return s;
 }
 for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true]] as const)test('J2 actual 060 placement, linked ramp, ascent and reload '+width+'×'+height,async({browser},info)=>{
- test.setTimeout(120000);
+ // GitHub SwiftShader desktop traces exhausted 120s during the final deck confirmation
+ // (30 completed native clicks alone took >76s). Keep the existing individual action and assertion
+ // deadlines; allow the full desktop lifecycle enough time for its refund assertions.
+ test.setTimeout(touch?120000:180000);
  const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
  try{
   const page=await context.newPage(),input=await context.newCDPSession(page),s=camp(),canvas=page.locator('#scene'),errors:string[]=[];
@@ -48,22 +51,22 @@ for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true
     await activate(page.locator('#change-build-plan'));await expect(page.locator('#build-catalogue')).toBeVisible();await expect(page.locator('#place')).toBeDisabled();await expect(page.locator('#place')).toBeHidden();
     await expect(page.locator('#build-title')).toHaveText('Choisir un plan');await expect(canvas).not.toHaveAttribute('data-j2-preview-bounds',/.+/);
     await page.touchscreen.tap(width/2,height===480?200:height/2);await page.keyboard.press('r');await page.keyboard.press('e');
-    await expect(canvas).not.toHaveAttribute('data-j2-preview-bounds',/.+/);expect((await read()).j2).toBeUndefined();expect((await read()).bag).toEqual(s.bag);
+    await expect(canvas).not.toHaveAttribute('data-j2-preview-bounds',/.+/);const unopened=await read();expect(unopened.j2).toBeUndefined();expect(unopened.bag).toEqual(s.bag);
     await activate(page.locator('#change-build-plan'));await expect(page.locator('#build-catalogue')).toBeHidden();await expect(page.locator('#place')).toBeEnabled();
     expect(await canvas.getAttribute('data-j2-preview-poses')).toBe(before);
   }
-  await activate(page.locator('#cancel-build'));await expect(canvas).not.toHaveAttribute('data-j2-preview-bounds',/.+/);expect((await read()).j2).toBeUndefined();expect((await read()).bag).toEqual(s.bag);
+  await activate(page.locator('#cancel-build'));await expect(canvas).not.toHaveAttribute('data-j2-preview-bounds',/.+/);const cancelled=await read();expect(cancelled.j2).toBeUndefined();expect(cancelled.bag).toEqual(s.bag);
   await kitMode();const preview=JSON.parse((await canvas.getAttribute('data-j2-preview-poses'))!);await activate(page.locator('#place'));
   await expect(canvas).toHaveAttribute('data-j2-rendus','4|1|0');
-  const kit=(await read()).j2!.kits[0];
+  const paidKit=await read(),kit=paidKit.j2!.kits[0];
   expect(JSON.parse((await canvas.getAttribute('data-j2-poses'))!)[0].parts).toEqual(preview);
-  expect(kit).toEqual({id:'pose-1',...pose});expect((await read()).bag).toMatchObject({bois:43,pierre:47});
+  expect(kit).toEqual({id:'pose-1',...pose});expect(paidKit.bag).toMatchObject({bois:43,pierre:47});
   await activate(page.locator('#build'));await activate(page.locator('#build-j2-ramp'));
   await expect(page.locator('#build-placement-status')).toContainText('Palier n° 1 · 3 bois, 1 corde');
   await expect(canvas).toHaveAttribute('data-j2-preview','valide');
   const rampPreview=JSON.parse((await canvas.getAttribute('data-j2-preview-poses'))!);await activate(page.locator('#place'));await expect(canvas).toHaveAttribute('data-j2-rendus','4|1|1');
   expect(JSON.parse((await canvas.getAttribute('data-j2-poses'))!)[0].parts.slice(5)).toEqual(rampPreview);
-  expect((await read()).j2!.kits[0].ramp).toBe(true);expect((await read()).bag.bois).toBe(40);
+  const paidRamp=await read();expect(paidRamp.j2!.kits[0].ramp).toBe(true);expect(paidRamp.bag.bois).toBe(40);
   await page.screenshot({path:info.outputPath('j2-reel.png')});
   // Native touch control: no state editing, no teleport. Stop when the real actor reaches the deck.
   if(touch){
@@ -113,8 +116,8 @@ for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true
   await activate(card.locator('summary'));await activate(card.getByRole('button',{name:/Démonter la rampe/}));await activate(card.getByRole('button',{name:/Confirmer/}));
   await expect(canvas).toHaveAttribute('data-j2-rendus','4|1|0');
   await activate(card.locator('summary'));await activate(card.getByRole('button',{name:/Démonter le palier/}));await activate(card.getByRole('button',{name:/Confirmer/}));
-  expect((await read()).j2).toBeUndefined();expect((await read()).bag).toEqual(s.bag);
-  expect((await read()).atelier).toEqual(s.atelier);
+  const refunded=await read();expect(refunded.j2).toBeUndefined();expect(refunded.bag).toEqual(s.bag);
+  expect(refunded.atelier).toEqual(s.atelier);
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });

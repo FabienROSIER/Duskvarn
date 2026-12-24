@@ -14,23 +14,25 @@ const controls=(page:Page,recipe:'planche'|'corde')=>({toggle:page.locator(`[dat
 const tab=(page:Page,label:string)=>page.locator('#workshop').getByRole('button',{name:label,exact:true});
 async function boot(page:Page,s:State){await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});await page.goto('/');await page.locator('#continue').tap();await waitRefugeReady(page);}
 async function open(page:Page,s:State){const scene=page.locator('#scene');if(s.buildings.some(b=>b.kind==='etabli'))await expect(scene).toHaveAttribute(s.atelier?.bench2?'data-ateliers':'data-bench','blender',{timeout:14000});if(s.buildings.some(b=>b.kind==='casier'))await expect(scene).toHaveAttribute('data-casier','blender',{timeout:14000});await expect(page.locator('#craft')).toBeEnabled({timeout:14000});await page.locator('#craft').tap();await tab(page,'Outils').tap();}
-async function choose(page:Page,id:'planche'|'corde',crate='pose-2',keyboard=false){const a=controls(page,id);if(keyboard){await a.toggle.focus();await a.toggle.press('Enter');}else await a.toggle.tap();await expect(a.panel).toBeVisible();await expect(a.bench).toHaveValue('');await expect(a.crate).toHaveValue('');await expect(a.preview).toBeDisabled();await expect(a.confirm).toBeDisabled();
- if(keyboard){await a.bench.focus();await a.bench.press('ArrowDown');await a.crate.focus();await a.crate.press('ArrowDown');}else{await a.bench.selectOption('pose-1');await a.crate.selectOption(crate);}await expect(a.bench).toHaveValue('pose-1');await expect(a.crate).toHaveValue(crate);await expect(a.preview).toBeEnabled();await expect(a.confirm).toBeDisabled();return a;}
+// Each locator.press focuses its target before delivering the real browser key event.
+// Independent read-only checks share an observation phase instead of serial renderer round trips.
+async function choose(page:Page,id:'planche'|'corde',crate='pose-2',keyboard=false){const a=controls(page,id);if(keyboard)await a.toggle.press('Enter');else await a.toggle.tap();await expect(a.panel).toBeVisible();await Promise.all([expect(a.bench).toHaveValue(''),expect(a.crate).toHaveValue(''),expect(a.preview).toBeDisabled(),expect(a.confirm).toBeDisabled()]);
+ if(keyboard){await a.bench.press('ArrowDown');await a.crate.press('ArrowDown');}else{await a.bench.selectOption('pose-1');await a.crate.selectOption(crate);}await Promise.all([expect(a.bench).toHaveValue('pose-1'),expect(a.crate).toHaveValue(crate),expect(a.preview).toBeEnabled(),expect(a.confirm).toBeDisabled()]);return a;}
 async function footer(page:Page,a:ReturnType<typeof controls>,message:string){
- const note=page.locator('#book-note');await expect(note).toContainText(message);await expect(note).toBeInViewport({ratio:1});
- await expect(page.locator('#workshop [role=status],#workshop [aria-live]')).toHaveCount(1);await expect(note).toHaveAttribute('role','status');
- await expect(a.status).not.toHaveAttribute('aria-live',/.+/);await expect(a.status).not.toHaveAttribute('role',/.+/);await expect(a.confirm).toHaveAttribute('aria-describedby',await a.status.getAttribute('id')??'');
+ const note=page.locator('#book-note');await Promise.all([expect(note).toContainText(message),expect(note).toBeInViewport({ratio:1}),expect(page.locator('#workshop [role=status],#workshop [aria-live]')).toHaveCount(1),expect(note).toHaveAttribute('role','status'),expect(a.status).not.toHaveAttribute('aria-live',/.+/),expect(a.status).not.toHaveAttribute('role',/.+/),(async()=>expect(a.confirm).toHaveAttribute('aria-describedby',await a.status.getAttribute('id')??''))()]);
  expect(await note.evaluate(el=>{const b=el.getBoundingClientRect(),scroll=document.querySelector('#recipes')!.getBoundingClientRect();return b.top>=scroll.bottom-.5&&document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===el;})).toBe(true);
 }
-async function size(e:Locator){const b=await e.boundingBox();expect(b).not.toBeNull();expect(b!.width).toBeGreaterThanOrEqual(44);expect(b!.height).toBeGreaterThanOrEqual(44);}
+async function sizes(...elements:Locator[]){const boxes=await Promise.all(elements.map(el=>el.boundingBox()));for(const b of boxes){expect(b).not.toBeNull();expect(b!.width).toBeGreaterThanOrEqual(44);expect(b!.height).toBeGreaterThanOrEqual(44);}}
 for(const viewport of [{width:320,height:480},{width:1280,height:720}])test.describe(`appoint ${viewport.width}×${viewport.height}`,()=>{
  test.use({viewport,hasTouch:true,isMobile:viewport.width===320,deviceScaleFactor:1,reducedMotion:'reduce'});
  test('choix explicites, aperçu pur, annuler/recette/fermeture brûlent le ticket, paiement unique natif',async({page},info)=>{
-  test.setTimeout(120000);const s=camp();await boot(page,s);await open(page,s);const before=await raw(page),keyboard=viewport.width>380;
+  // Desktop CI traces spent ~102 s on the first keyboard/preview/cancel cycle alone.
+  // Retain all three aborts in the same camp, with a bounded desktop-only budget.
+  const keyboard=viewport.width>380;test.setTimeout(keyboard?210000:120000);const s=camp();await boot(page,s);await open(page,s);const before=await raw(page);
   await expect(page.locator('[data-recipe=planche]')).toBeDisabled();await expect(page.locator('[data-local-supply]')).toHaveCount(2);
-  const historical=await page.locator('#book-note').textContent();let a=await choose(page,'planche','pose-2',keyboard);await footer(page,a,'Choisis les deux sources');for(const el of [a.toggle,a.bench,a.crate,a.preview,a.confirm,a.cancel])await size(el);
-  if(keyboard){await a.preview.focus();await a.preview.press('Enter');}else await a.preview.tap();await expect(a.status).toContainText('1 bois du sac + 1 bois du Casier n°2 → 1 planche · Établi n°1');await expect(a.confirm).toBeEnabled();await expect(a.confirm).toBeFocused();await footer(page,a,'Aperçu prêt');expect(await raw(page)).toBe(before);
-  if(keyboard)await a.confirm.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));else await a.confirm.scrollIntoViewIfNeeded();await expect(a.confirm).toBeInViewport({ratio:1});await expect(a.cancel).toBeInViewport({ratio:1});await page.screenshot({path:info.outputPath('appoint-planche-'+viewport.width+'.png')});await a.cancel.tap();await expect(a.panel).toBeHidden();await expect(page.locator('#book-note')).toHaveText(historical??'');expect(await raw(page)).toBe(before);
+  const historical=await page.locator('#book-note').textContent();let a=await choose(page,'planche','pose-2',keyboard);await footer(page,a,'Choisis les deux sources');await sizes(a.toggle,a.bench,a.crate,a.preview,a.confirm,a.cancel);
+  if(keyboard)await a.preview.press('Enter');else await a.preview.tap();await Promise.all([expect(a.status).toContainText('1 bois du sac + 1 bois du Casier n°2 → 1 planche · Établi n°1'),expect(a.confirm).toBeEnabled(),expect(a.confirm).toBeFocused()]);await footer(page,a,'Aperçu prêt');expect(await raw(page)).toBe(before);
+  if(keyboard)await a.confirm.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));else await a.confirm.scrollIntoViewIfNeeded();await Promise.all([expect(a.confirm).toBeInViewport({ratio:1}),expect(a.cancel).toBeInViewport({ratio:1})]);await page.screenshot({path:info.outputPath('appoint-planche-'+viewport.width+'.png')});await a.cancel.tap();await expect(a.panel).toBeHidden();await expect(page.locator('#book-note')).toHaveText(historical??'');expect(await raw(page)).toBe(before);
   a=await choose(page,'planche','pose-2',keyboard);await a.preview.tap();await tab(page,'Camp').tap();await tab(page,'Outils').tap();await expect(a.panel).toBeHidden();expect(await raw(page)).toBe(before);
   a=await choose(page,'planche','pose-2',keyboard);await a.preview.tap();await page.keyboard.press('Escape');await expect(page.locator('#workshop')).toBeHidden();await open(page,s);await expect(a.panel).toBeHidden();
   // PC: navigation/abort is independently checked; payment/reload is its own fresh-fixture test below.
@@ -40,7 +42,9 @@ for(const viewport of [{width:320,height:480},{width:1280,height:720}])test.desc
   await page.locator('#close-book').tap();await page.locator('#pause').tap();await page.reload();await page.locator('#continue').tap();await open(page,s);await expect(b.panel).toBeHidden();expect(stock(await read(page)).corde).toBe(1);
  });
  if(viewport.width>380)test('confirmer planche puis corde, paiement exact et recharge réelle',async({page})=>{
-  test.setTimeout(120000);const s=camp();await boot(page,s);await open(page,s);const before=await raw(page),keyboard=true;
+  // CI passed in 116.005 s; cloud replay reported 121.623 s including teardown.
+  // Give this complete desktop payment/reload cycle a bounded margin.
+  test.setTimeout(180000);const s=camp();await boot(page,s);await open(page,s);const before=await raw(page),keyboard=true;
   // Same initial native camp as the navigation test, no shared context or transition setter.
   await expect(page.locator('[data-recipe=planche]')).toBeDisabled();await expect(page.locator('[data-local-supply]')).toHaveCount(2);
   const a=await choose(page,'planche','pose-2',keyboard);await a.preview.tap();await expect(a.status).toContainText('1 bois du sac + 1 bois du Casier n°2 → 1 planche · Établi n°1');await expect(a.confirm).toBeEnabled();expect(await raw(page)).toBe(before);
