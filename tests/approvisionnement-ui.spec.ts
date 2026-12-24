@@ -27,9 +27,20 @@ for(const viewport of [{width:320,height:480},{width:1280,height:720}])test.desc
   if(keyboard)await a.confirm.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));else await a.confirm.scrollIntoViewIfNeeded();await expect(a.confirm).toBeInViewport({ratio:1});await expect(a.cancel).toBeInViewport({ratio:1});await page.screenshot({path:info.outputPath('appoint-planche-'+viewport.width+'.png')});await a.cancel.tap();await expect(a.panel).toBeHidden();expect(await raw(page)).toBe(before);
   a=await choose(page,'planche','pose-2',keyboard);await a.preview.tap();await tab(page,'Camp').tap();await tab(page,'Outils').tap();await expect(a.panel).toBeHidden();expect(await raw(page)).toBe(before);
   a=await choose(page,'planche','pose-2',keyboard);await a.preview.tap();await page.keyboard.press('Escape');await expect(page.locator('#workshop')).toBeHidden();await open(page,s);await expect(a.panel).toBeHidden();
+  // PC: navigation/abort is independently checked; payment/reload is its own fresh-fixture test below.
+  if(keyboard){const unchanged=await read(page);expect(unchanged.bag).toEqual(s.bag);expect(unchanged.buildings).toEqual(s.buildings);expect(stock(unchanged)).toEqual(stock(s));return;}
   a=await choose(page,'planche','pose-2',keyboard);await a.preview.tap();if(keyboard)await a.confirm.press('Enter');else await a.confirm.tap();await expect(a.panel).toBeHidden();const paid=await read(page);expect(paid.bag.bois).toBe(0);expect(paid.buildings[1].crate).toEqual({bois:2,pierre:1,fibre:2});expect(stock(paid).planche).toBe(1);
   const b=await choose(page,'corde','pose-2',keyboard);await b.preview.tap();await expect(b.status).toContainText('0 fibre du sac + 2 fibre du Casier n°2 → 1 corde');await b.confirm.tap();const after=await read(page);expect(after.buildings[1].crate).toEqual({bois:2,pierre:1,fibre:0});expect(stock(after).corde).toBe(1);expect(stock(after).planche).toBe(1);expect(after.bag.pierre).toBe(s.bag.pierre);
   await page.locator('#close-book').tap();await page.locator('#pause').tap();await page.reload();await page.locator('#continue').tap();await open(page,s);await expect(b.panel).toBeHidden();expect(stock(await read(page)).corde).toBe(1);
+ });
+ if(viewport.width>380)test('confirmer planche puis corde, paiement exact et recharge réelle',async({page})=>{
+  test.setTimeout(120000);const s=camp();await boot(page,s);await open(page,s);const before=await raw(page),keyboard=true;
+  // Same initial native camp as the navigation test, no shared context or transition setter.
+  await expect(page.locator('[data-recipe=planche]')).toBeDisabled();await expect(page.locator('[data-local-supply]')).toHaveCount(2);
+  const a=await choose(page,'planche','pose-2',keyboard);await a.preview.tap();await expect(a.status).toContainText('1 bois du sac + 1 bois du Casier n°2 → 1 planche · Établi n°1');await expect(a.confirm).toBeEnabled();expect(await raw(page)).toBe(before);
+  await a.confirm.press('Enter');await expect(a.panel).toBeHidden();const paid=await read(page);expect(paid.bag.bois).toBe(0);expect(paid.buildings[1].crate).toEqual({bois:2,pierre:1,fibre:2});expect(stock(paid).planche).toBe(1);
+  const b=await choose(page,'corde','pose-2',keyboard);await b.preview.tap();await expect(b.status).toContainText('0 fibre du sac + 2 fibre du Casier n°2 → 1 corde');await b.confirm.tap();const after=await read(page);expect(after.buildings[1].crate).toEqual({bois:2,pierre:1,fibre:0});expect(stock(after).corde).toBe(1);expect(stock(after).planche).toBe(1);expect(after.bag.pierre).toBe(s.bag.pierre);
+  await page.locator('#close-book').tap();await page.locator('#pause').tap();await page.reload();await page.locator('#continue').tap();await open(page,s);await expect(b.panel).toBeHidden();const resumed=await read(page);expect(stock(resumed).corde).toBe(1);expect(stock(resumed).planche).toBe(1);expect(resumed.bag).toEqual(after.bag);expect(resumed.buildings).toEqual(after.buildings);
  });
 });
 test.describe('appoint réel gardé',()=>{
