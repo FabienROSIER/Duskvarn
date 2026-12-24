@@ -1,0 +1,10 @@
+✔ P1a exact real native quote + candidate caps, independent members, paid cards and exact removal (1883.922314ms)
+✔ P1b real State 42/233 native D/L quote, unchanged save/serial, exact rejection with no quote (463.191392ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2813.199409

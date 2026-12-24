@@ -1,0 +1,42 @@
+✔ quatre cartes séparées et pictos de plan sans promesse de pose ni prix statique (1.832419ms)
+✔ devis lecture seule P1b exact, sac/atelier distincts, pas de ticket ni ID payé (0.572008ms)
+✔ refus natif exact sans montant fabriqué, inconnu ou quantités invalides échoue fermé (0.204286ms)
+✔ caps et issue issus du plan réel, aucune promesse de franchissement (0.458017ms)
+✔ P1a ticket synthétique ne devient jamais une autorisation; lecture caps candidat et remboursement exact (0.547542ms)
+✔ Camp seulement membres réellement enregistrés du propriétaire, facture v1, pas de carte fantôme (0.365829ms)
+✔ contrat maquette actif portrait/paysage explicite et min 44 hors scène centrale (0.223525ms)
+✖ stock courant insuffisant : comparaison visible sans recalcul prix et confirmation toujours interdite (1.203776ms)
+✔ absence de géométrie Camp : facture enregistrée visible, caps et accès inconnus (0.189635ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 237.552017
+
+✖ failing tests:
+
+test at tests/construction-j6-ui.test.ts:56:1
+✖ stock courant insuffisant : comparaison visible sans recalcul prix et confirmation toujours interdite (1.203776ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-j6-ui-helpers-24dec/tests/construction-j6-ui.test.ts:58:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
