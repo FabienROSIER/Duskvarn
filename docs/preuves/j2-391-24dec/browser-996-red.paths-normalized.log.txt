@@ -1,0 +1,120 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/construction-j2-browser.spec.ts:10:93 › J2 actual 060 placement, linked ramp, ascent and reload 1280×720 (2.0m)
+(node:194) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/construction-j2-browser.spec.ts:10:93 › J2 actual 060 placement, linked ramp, ascent and reload 320×480 (2.0m)
+(node:303) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests/construction-j2-browser.spec.ts:10:93 › J2 actual 060 placement, linked ramp, ascent and reload 844×390 (2.0m)
+(node:410) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 tests/construction-j2-browser.spec.ts:81:1 › J2 restored near missing real GLB preserves original, distinct retry mounts exact saved parts (12.0s)
+  ✓  5 tests/construction-j2-browser.spec.ts:96:1 › J2 first purchase with failed GLB cannot debit or leave invisible obstacle, retry then exact paid kit (32.9s)
+
+
+  1) tests/construction-j2-browser.spec.ts:10:93 › J2 actual 060 placement, linked ramp, ascent and reload 1280×720 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: browserContext.close: Test ended.
+    Browser logs:
+
+    <launching> /tmp/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,SuppressFullscreenFromUnfocusedView,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --optimization-guide-performance-class=8 --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --enable-unsafe-swiftshader --disable-dev-shm-usage --user-data-dir=/tmp/playwright_chromiumdev_profile-AM7c1C --remote-debugging-pipe --no-startup-window
+    <launched> pid=91
+    [pid=91][err] [1224/092804.950677:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)
+    [pid=91][err] [1224/092804.988536:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+    [pid=91][err] [1224/092805.748628:ERROR:../gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x1a74003bdc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+    [pid=91][err] [1224/092806.409410:INFO:CONSOLE:0] "[.WebGL-0x1a74003bdc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:49273/ (0)
+    [pid=91][err] [1224/092807.027789:ERROR:../gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x1a74003bdc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+    [pid=91][err] [1224/092807.509822:INFO:CONSOLE:0] "[.WebGL-0x1a74003bdc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:49273/ (0)
+    [pid=91][err] [1224/092807.518649:ERROR:../gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x1a74003bdc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+    [pid=91][err] [1224/092807.645301:INFO:CONSOLE:0] "[.WebGL-0x1a74003bdc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:49273/ (0)
+    [pid=91][err] [1224/092807.665456:ERROR:../gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x1a74003bdc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+    [pid=91][err] [1224/092807.781336:INFO:CONSOLE:0] "[.WebGL-0x1a74003bdc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)", source: http://127.0.0.1:49273/ (0)
+    [pid=91][err] [1224/092813.096112:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=10
+    [pid=91] <gracefully close start>
+
+      77 |   expect((await read()).atelier).toEqual(s.atelier);
+      78 |   expect(errors).toEqual([]);
+    > 79 |  }finally{await context.close();}
+         |           ^
+      80 | });
+      81 | test('J2 restored near missing real GLB preserves original, distinct retry mounts exact saved parts',async({page})=>{
+      82 |  test.setTimeout(80000);
+        at <REPO>/tests/construction-j2-browser.spec.ts:79:11
+
+    Error Context: ../../../..<ARTIFACTS-996>/construction-j2-browser-J2-dc062--ascent-and-reload-1280×720/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../..<ARTIFACTS-996>/construction-j2-browser-J2-dc062--ascent-and-reload-1280×720/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../..<ARTIFACTS-996>/construction-j2-browser-J2-dc062--ascent-and-reload-1280×720/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/construction-j2-browser.spec.ts:10:93 › J2 actual 060 placement, linked ramp, ascent and reload 320×480 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: browserContext.close: Target page, context or browser has been closed
+
+      77 |   expect((await read()).atelier).toEqual(s.atelier);
+      78 |   expect(errors).toEqual([]);
+    > 79 |  }finally{await context.close();}
+         |           ^
+      80 | });
+      81 | test('J2 restored near missing real GLB preserves original, distinct retry mounts exact saved parts',async({page})=>{
+      82 |  test.setTimeout(80000);
+        at <REPO>/tests/construction-j2-browser.spec.ts:79:11
+
+    Error Context: ../../../..<ARTIFACTS-996>/construction-j2-browser-J2-ef311-p-ascent-and-reload-320×480/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../..<ARTIFACTS-996>/construction-j2-browser-J2-ef311-p-ascent-and-reload-320×480/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../..<ARTIFACTS-996>/construction-j2-browser-J2-ef311-p-ascent-and-reload-320×480/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/construction-j2-browser.spec.ts:10:93 › J2 actual 060 placement, linked ramp, ascent and reload 844×390 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: browserContext.close: Target page, context or browser has been closed
+
+      77 |   expect((await read()).atelier).toEqual(s.atelier);
+      78 |   expect(errors).toEqual([]);
+    > 79 |  }finally{await context.close();}
+         |           ^
+      80 | });
+      81 | test('J2 restored near missing real GLB preserves original, distinct retry mounts exact saved parts',async({page})=>{
+      82 |  test.setTimeout(80000);
+        at <REPO>/tests/construction-j2-browser.spec.ts:79:11
+
+    Error Context: ../../../..<ARTIFACTS-996>/construction-j2-browser-J2-51c87-p-ascent-and-reload-844×390/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../..<ARTIFACTS-996>/construction-j2-browser-J2-51c87-p-ascent-and-reload-844×390/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../..<ARTIFACTS-996>/construction-j2-browser-J2-51c87-p-ascent-and-reload-844×390/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests/construction-j2-browser.spec.ts:10:93 › J2 actual 060 placement, linked ramp, ascent and reload 1280×720 
+    tests/construction-j2-browser.spec.ts:10:93 › J2 actual 060 placement, linked ramp, ascent and reload 320×480 
+    tests/construction-j2-browser.spec.ts:10:93 › J2 actual 060 placement, linked ramp, ascent and reload 844×390 
+  2 passed (7.2m)
