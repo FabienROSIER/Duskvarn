@@ -1,0 +1,18 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:138) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:151) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:186) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/appuis-palissade.spec.ts:7:39 › la palissade pivote ou refuse sans payer · tactile 320×480 (12.2s)
+  ✓  2 tests/arpenteur-ui.spec.ts:61:3 › Arpenteur tactile 844×390 › aligner un vrai projet prévu, coût normal et angle exact : refus puis pose après récolte (48.7s)
+  ✓  3 tests/construction-catalogue-familles.spec.ts:13:2 › 1280×720 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée (40.8s)
+  ✓  4 tests/ui-pictos.spec.ts:6:3 › 320×480 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.0m)
+  ✓  5 tests/ui-pictos.spec.ts:6:3 › 844×390 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.5m)
+
+  5 passed (4.2m)
