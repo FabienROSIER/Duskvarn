@@ -21,8 +21,9 @@ test('A/B haches à la caméra normale : base/I/II acquis, même marche vers une
  // vers l'est, aucun nœud de ressource à moins de 3 m à l'arrivée.
  for(let i=0;i<60;i++)step(walk,1/60,{x:1,z:0});
  expect(walk.player.x-source.player.x).toBeCloseTo(4.7,4);expect(walk.player.z).toBeCloseTo(source.player.z,4);
- expect(walk.nodes.filter(n=>dist(n,walk.player)<3)).toHaveLength(0);
- const measures:{tier:string;x:number;z:number;a:number;t:number;packRequests:string[];pulses:number[]}[]=[];
+ expect(walk.nodes.filter(n=>dist(n,walk.player)<3.3)).toHaveLength(0);
+ type Pulse={ms:number;amplitude:number;dir:number;before:number;after:number;a:number;t:number};
+ const measures:{tier:string;x:number;z:number;a:number;t:number;packRequests:string[];pulses:Pulse[]}[]=[];
  for(const tier of ['base','I','II'] as const){
   const context=await browser.newContext({viewport:view,deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   try{
@@ -43,22 +44,31 @@ test('A/B haches à la caméra normale : base/I/II acquis, même marche vers une
    await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-gesture','none');
    await expect(scene).toHaveAttribute('data-axe-version',tier==='base'?'base':tier==='I'?'Hache1':'Hache2');
    const input=await context.newCDPSession(page),box=(await page.locator('#joystick').boundingBox())!;
-   const reach=Math.max(22,Math.min(box.width,box.height)*.34)+2;
-   // Vraies impulsions tactiles vers l'est, puis Pause native pour lire la position
-   // sauvée. La durée réelle est adaptée à la distance restante, jamais à une
-   // écriture de position, ni à une horloge virtuellement accélérée.
-   const pulses:number[]=[],targetX=source.player.x+4.7;
-   let x=source.player.x;
-   for(let i=0;i<12&&targetX-x>.1;i++){
-    const ms=Math.max(40,Math.min(850,Math.floor((targetX-x-.04)/4.7*1000)));pulses.push(ms);
-    await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2+reach,y:box.y+box.height/2,id:1}]});
+   const radius=Math.max(22,Math.min(box.width,box.height)*.34);
+   // Vraies impulsions tactiles bornées ; la latence CDP et les frames ont
+   // déjà fait dépasser la cible avec une seule impulsion 850ms. Le joueur
+   // ralentit près du point, peut reculer, puis finit réellement vers l'est.
+   const pulses:Pulse[]=[],targetX=source.player.x+4.7,deadline=Date.now()+90000;
+   let x=source.player.x,a=source.player.a;
+   const east=()=>Math.abs(a-Math.PI/2)<.01;
+   for(let i=0;i<30&&Date.now()<deadline&&!(Math.abs(x-targetX)<.14&&east());i++){
+    const dir=x>targetX+.08||(!east()&&x>=targetX-.08)?-1:1;
+    const goal=dir===-1?targetX-.14:targetX,remaining=Math.abs(goal-x);
+    // Stick natif : zone morte .125, puis amplitude continue. La durée réelle
+    // (350/150ms) n'est pas le temps de simulation ; les retours du vrai carnet
+    // mesurent le résultat et la prochaine impulsion s'adapte.
+    const amplitude=Math.max(.055,Math.min(.6,remaining/(4.7*1.6))),ms=remaining>.7?350:150;
+    const reach=radius*(.125+.875*amplitude);
+    await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2+dir*reach,y:box.y+box.height/2,id:1}]});
     try{await page.waitForTimeout(ms);}finally{await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
     await page.locator('#pause').tap();await expect(page.locator('#pause-panel')).toBeVisible();
     const measured=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
-    expect(measured.player.x).toBeGreaterThan(x);x=measured.player.x;
+    const pulse={ms,amplitude,dir,before:x,after:measured.player.x,a:measured.player.a,t:measured.t};pulses.push(pulse);console.log(JSON.stringify({tier,pulse}));
+    expect(Math.abs(measured.player.z-source.player.z)).toBeLessThan(.12);expect((pulse.after-pulse.before)*dir).toBeGreaterThanOrEqual(-.001);
+    x=measured.player.x;a=measured.player.a;
     await page.locator('#resume').tap();await expect(page.locator('#pause-panel')).toBeHidden();
    }
-   expect(Math.abs(x-targetX)).toBeLessThan(.18);
+   expect(Math.abs(x-targetX)).toBeLessThan(.18);expect(east()).toBe(true);
    await page.waitForTimeout(1200);await expect(scene).toHaveAttribute('data-gesture','none');
    // Caméra normale, aucun clic de zoom, image 1:1 native 844×390.
    await page.screenshot({path:info.outputPath(pack+'-'+tier+'-normal-est.png')});

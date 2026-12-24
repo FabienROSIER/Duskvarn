@@ -1,0 +1,127 @@
+{
+  "commit": "7d23a27130bed8e63972d614e38745923d04a73e",
+  "calls": [
+    {
+      "callId": "kajg@57",
+      "startTime": 3381.877,
+      "method": "tap",
+      "params": {
+        "selector": "#continue",
+        "strict": true
+      }
+    },
+    {
+      "callId": "kajg@61",
+      "startTime": 4945.039,
+      "method": "tap",
+      "params": {
+        "selector": "#pause",
+        "strict": true,
+        "timeout": 8000
+      }
+    },
+    {
+      "callId": "kajg@79",
+      "startTime": 9040.059,
+      "method": "tap",
+      "params": {
+        "selector": "#resume",
+        "strict": true,
+        "timeout": 8000
+      }
+    },
+    {
+      "callId": "kajg@85",
+      "startTime": 10834.677,
+      "method": "tap",
+      "params": {
+        "selector": "#craft",
+        "strict": true,
+        "timeout": 8000
+      }
+    },
+    {
+      "callId": "kajg@89",
+      "startTime": 12563.641,
+      "method": "tap",
+      "params": {
+        "selector": "internal:role=button[name=\"Établi\"s]",
+        "strict": true
+      }
+    },
+    {
+      "callId": "kajg@91",
+      "startTime": 13867.514,
+      "method": "tap",
+      "params": {
+        "selector": "#close-book",
+        "strict": true
+      }
+    },
+    {
+      "callId": "kajg@105",
+      "startTime": 16522.211,
+      "method": "waitForTimeout",
+      "params": {
+        "waitTimeout": 850
+      }
+    },
+    {
+      "callId": "kajg@109",
+      "startTime": 17836.737,
+      "method": "tap",
+      "params": {
+        "selector": "#pause",
+        "strict": true
+      }
+    },
+    {
+      "callId": "kajg@113",
+      "startTime": 19299.943,
+      "method": "evaluateExpression",
+      "params": {
+        "expression": "k => localStorage.getItem(k)",
+        "arg": {
+          "value": {
+            "s": "duskvarn-v1-1"
+          },
+          "handles": []
+        },
+        "isFunction": true
+      }
+    },
+    {
+      "callId": "kajg@116",
+      "startTime": 19557.996,
+      "method": "tap",
+      "params": {
+        "selector": "#resume",
+        "strict": true
+      }
+    }
+  ],
+  "waitEnd": 17519.922,
+  "saved": [
+    {
+      "callId": "kajg@113",
+      "t": 455.61666666666156,
+      "player": {
+        "x": 6.550516181681295,
+        "z": 18.669827257236467,
+        "a": 1.5707963267948966,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 80.33583333333327
+      },
+      "bench": {
+        "id": "pose-1",
+        "kind": "etabli",
+        "x": -1.0894838183186948,
+        "z": 18.669827257236467,
+        "a": 0
+      },
+      "deltaXFromStart": 5.63999999999999
+    }
+  ],
+  "result": "RED target tolerance: overshot +0.94m after a single real east pulse; no PNG or final measures, old baseline not run"
+}

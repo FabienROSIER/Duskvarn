@@ -1,0 +1,44 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:46) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:59) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:94) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/hero-lisibilite-ab.spec.ts:17:1 › A/B haches à la caméra normale : base/I/II acquis, même marche vers une vraie clairière (19.9s)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) tests/hero-lisibilite-ab.spec.ts:17:1 › A/B haches à la caméra normale : base/I/II acquis, même marche vers une vraie clairière 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 0.18
+    Received:   0.9399999999999897
+
+      59 |     await page.locator('#resume').tap();await expect(page.locator('#pause-panel')).toBeHidden();
+      60 |    }
+    > 61 |    expect(Math.abs(x-targetX)).toBeLessThan(.18);
+         |                                ^
+      62 |    await page.waitForTimeout(1200);await expect(scene).toHaveAttribute('data-gesture','none');
+      63 |    // Caméra normale, aucun clic de zoom, image 1:1 native 844×390.
+      64 |    await page.screenshot({path:info.outputPath(pack+'-'+tier+'-normal-est.png')});
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-hero-lisibilite-render-24dec/tests/hero-lisibilite-ab.spec.ts:61:32
+
+    Error Context: test-results/hero-lisibilite-ab-A-B-hac-897b7-he-vers-une-vraie-clairière/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/hero-lisibilite-ab-A-B-hac-897b7-he-vers-une-vraie-clairière/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/hero-lisibilite-ab-A-B-hac-897b7-he-vers-une-vraie-clairière/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/hero-lisibilite-ab.spec.ts:17:1 › A/B haches à la caméra normale : base/I/II acquis, même marche vers une vraie clairière 
+  1 error was not a part of any test, see above for details
