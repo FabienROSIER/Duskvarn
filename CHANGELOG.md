@@ -1,5 +1,13 @@
 # Historique
 
+## 0.1.130 · Appuis héros, avis lisibles et décor authentique (staging LAB, non publié)
+
+**État de préparation :** .128 est la dernière publication vérifiée (main `c3ea1890`, production 51582317330, 583/583). La .129 corrigée (`ec2c4b1e`, PR125) reste en qualification intégrale : [CI 51600128833](https://github.com/FabienROSIER/Duskvarn/actions/runs/51600128833). Aucun résultat public .129/.130 revendiqué. Cette tranche .130 est un staging LAB distinct, à rattacher à la véritable .129 fusionnée seulement après décision et preuve appropriées.
+
+**Fait et vérifié en laboratoire :** les appuis visuels du vrai héros sur J2/J3 suivent les dessus plats et la rampe réellement payés ; correction de semelles/IK sur géométrie Blender existante, sans modifier déplacement, collisions, sauvegardes ni coûts. Avis passifs ajustés à la place réellement disponible (texte conservé, largeur adaptative portrait étroit), HUD et commandes protégés ; pas de promesse de silhouette exacte ou d'absence de chevauchement à tous les angles. Décor Goulet : retrait préventif des fallbacks procéduraux, seules pièces auteurs existantes ; décor non solide omis si invalide, aucune nouvelle géométrie ni différence visuelle observable revendiquée sur le chemin normal.
+
+**Preuves :** [994/994 natifs, 60/60 CI, build/type et inventaire 615/198](docs/QA-130-CUMUL-NATIVE-24DEC.md), 612 identités .129 conservées +3 nouvelles. [Neuf parcours ciblés](docs/QA-130-CUMUL-BROWSER-GREEN-24DEC.md) réussis sur runtime identique, après un RED dû à expiration réelle de l'avis pendant le harnais, corrigé uniquement dans le test ; pas 615/615 exécutés. **À améliorer :** vérifier rendu sur appareil physique, visibilité en conditions extrêmes, transparence et naturel du mouvement ; pas de mesure FPS universelle. **Reste à faire :** reparent sur commit .129 effectivement fusionné, revue/gate intégral 615 puis autorisation explicite avant production/manifeste/smokes. J6 mezzanine, fenêtre/ouverture, Massif et autres nouveaux lots exclus.
+
 ## 0.1.129 · Construction en hauteur, débit couvert et approvisionnement local (candidat LAB, non publié)
 
 ### État vérifié au 24 décembre · 14 h 39 CET

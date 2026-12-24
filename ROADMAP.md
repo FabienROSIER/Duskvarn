@@ -1,5 +1,14 @@
 # Duskvarn | Feuille de route
 
+## Staging .130 — confort visuel et authenticité (LAB, NO GO publication)
+
+**État de préparation :** .128 est la dernière publication vérifiée (main `c3ea1890`, production 51582317330, 583/583). La .129 corrigée (`ec2c4b1e`, PR125) reste en qualification intégrale : [CI 51600128833](https://github.com/FabienROSIER/Duskvarn/actions/runs/51600128833). Aucun résultat public .129/.130 revendiqué. Cette tranche .130 est un staging LAB distinct, à rattacher à la véritable .129 fusionnée seulement après décision et preuve appropriées.
+
+- **Fait et vérifié en laboratoire :** appui exact J2/J3 du vrai héros sur dessus/rampe avec semelles et portée conservées ; avis passif placé selon les rectangles réellement projetés, adaptation de largeur portrait sans masquer le texte ; suppression préventive des fallbacks Goulet, modèles auteurs existants uniquement. Pas de nouveau gameplay, mission, coût, sauvegarde ni géométrie.
+- **Preuves :** [994 natifs, 60 CI, type/build, 615 identités/198 fichiers](docs/QA-130-CUMUL-NATIVE-24DEC.md), [9 ciblés verts sur runtime identique, RED harnais conservé](docs/QA-130-CUMUL-BROWSER-GREEN-24DEC.md), 0 identité historique perdue. Inventaire ≠ gate navigateur intégral.
+- **À améliorer :** lecture de silhouette, avis en cas sans place sûre, qualité à toutes les caméras et performance réelle sur matériel. Aucun nouvel escalier J6 ni fenêtre dans le lot.
+- **Reste à faire :** .129 qualification/publication séparée, rattacher le staging à sa fusion exacte, requalifier 615 identités sans échec/skip/flaky ; décision explicite avant production, octets publics et smokes. Pas de PR ni publication .130 anticipée.
+
 ## État vérifié au 24 décembre · 14 h 39 CET
 
 [.128 publiée et vérifiée le 24/12 à 14 h 14 CET](https://fabienrosier.github.io/Duskvarn/?v=c3ea1890) : main `c3ea1890adba3c5bd9b5f960db8879bed58b22af`, [production 51582317330](https://github.com/FabienROSIER/Duskvarn/actions/runs/51582317330) 583/583 parcours, 863 natifs, 60 CI, 81/81 fichiers HTTP contrôlés, 5/5 smokes. [Preuve publique](https://github.com/FabienROSIER/Duskvarn/blob/95f6d134fbf25eb03913b86ba4852f6de6e78d45/docs/QA-PUBLIC-128-24DEC.md).

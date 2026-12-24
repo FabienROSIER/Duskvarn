@@ -1,0 +1,142 @@
+{
+  "tests-first": {
+    "commit": "b1996eff0bf0846ca06e11559884052889ebba86",
+    "stats": {
+      "startTime": "2026-12-24T12:33:54.429Z",
+      "duration": 10946.18,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "before": {
+      "before": {
+        "data": [],
+        "msgs": [
+          {
+            "id": "notice",
+            "text": "Partie reprise, au moment exact de la sauvegarde.",
+            "mode": "",
+            "rect": {
+              "left": 8,
+              "top": 230.625,
+              "right": 217,
+              "bottom": 271.8125
+            },
+            "full": true,
+            "modelHits": [],
+            "controlHits": 0
+          },
+          {
+            "id": "hint",
+            "text": "Explore le littoral et les sous-bois.",
+            "mode": "",
+            "rect": {
+              "left": 8,
+              "top": 275.8125,
+              "right": 217,
+              "bottom": 319
+            },
+            "full": true,
+            "modelHits": [],
+            "controlHits": 0
+          }
+        ],
+        "focus": ""
+      }
+    },
+    "hashes": {
+      ".130-passive-red.json": "3281b5619a4013c13fd04c9b348ef0c54e39011572517b5223aa3420b2c3bf53",
+      ".130-passive-red.log": "0246e13f9609acff074490263a441ae43f2c17cf70d9dc32f44589d435aebd43",
+      "tests-first-320.png": "86da2af518e27643d9d6c662c2edd2c613ff184ed635e85771bf786894523708"
+    }
+  },
+  "candidate": {
+    "commit": "c69571c292c9bf4123ec57eee6cf5426ff4dd330",
+    "stats": {
+      "startTime": "2026-12-24T12:34:21.670Z",
+      "duration": 11192.934,
+      "expected": 0,
+      "skipped": 2,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "before": {
+      "before": {
+        "data": [
+          {
+            "kind": "hero-root-estimate",
+            "rect": {
+              "left": 136.16037565468662,
+              "right": 183.83962434531338,
+              "top": 185.71176046547507,
+              "bottom": 265.40502842863356
+            }
+          },
+          {
+            "kind": "j3-owned",
+            "rect": {
+              "left": 143.348383601228,
+              "right": 175.85696225392803,
+              "top": 168.50630085064924,
+              "bottom": 262.8900364802712
+            }
+          }
+        ],
+        "msgs": [
+          {
+            "id": "notice",
+            "text": "Partie reprise, au moment exact de la sauvegarde.",
+            "mode": "no-safe-no-space",
+            "rect": {
+              "left": 8,
+              "top": 230.625,
+              "right": 217,
+              "bottom": 271.8125
+            },
+            "full": true,
+            "modelHits": [
+              "hero-root-estimate",
+              "j3-owned"
+            ],
+            "controlHits": 0
+          },
+          {
+            "id": "hint",
+            "text": "Explore le littoral et les sous-bois.",
+            "mode": "slot",
+            "rect": {
+              "left": 7,
+              "top": 278.21875,
+              "right": 216,
+              "bottom": 321.40625
+            },
+            "full": true,
+            "modelHits": [],
+            "controlHits": 0
+          }
+        ],
+        "focus": ""
+      }
+    },
+    "hashes": {
+      ".130-passive-green.json": "c61c6020b09ac7b2fa8a11f7711c6edea9bcbf1b5a028b96dc28d91da2344584",
+      ".130-passive-green.log": "b7124779585aceb8b9f279f3db26412fad2e44016ceaaa12b773e630d14c6f43",
+      "candidate-no-safe-320.png": "5f7290a0eac6714e86cc4093ba4b503a52f723bb517170edc50537a2a842b1f8"
+    }
+  },
+  "cpu": {
+    "candidateNative": 983,
+    "fail": 0,
+    "typecheck": "pass",
+    "build": "pass",
+    "nativeLogSha256": "685b4adf1d55568b8721a61f962bb91a7aac0062b4b9be2727060db314b98c17",
+    "buildLogSha256": "d880b3aae3ba599b4a51ff72dda72fe1e75cebcf19ea09d373232d78e6cd1976"
+  },
+  "browser": {
+    "workers": 1,
+    "retries": 0,
+    "maxFailures": 1,
+    "candidateDesktopLandscape": "not run (first failure stopped suite)"
+  }
+}

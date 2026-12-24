@@ -1,0 +1,199 @@
+{
+  "source": "64da5600b6d1f31b09e231395ef5c7a3c5873912",
+  "workers": 1,
+  "retries": 0,
+  "stats": {
+    "startTime": "2026-12-24T12:43:20.664Z",
+    "duration": 65045.212,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "title": "plateau et héros réellement montés, reprise et indication calme dégagées",
+      "file": "passive-notice-placement.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 10215,
+          "retry": 0,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "avis lisible sans masquer le mur, le HUD ni les commandes",
+      "file": "passive-notice-placement.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 32222,
+          "retry": 0,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "avis lisible sans masquer le mur, le HUD ni les commandes",
+      "file": "passive-notice-placement.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 20832,
+          "retry": 0,
+          "errors": []
+        }
+      ]
+    }
+  ],
+  "layouts": [
+    {
+      "data": [
+        {
+          "kind": "hero-root-estimate",
+          "rect": {
+            "left": 136.16037565468662,
+            "right": 183.83962434531338,
+            "top": 185.71176046547507,
+            "bottom": 265.40502842863356
+          }
+        },
+        {
+          "kind": "j3-owned",
+          "rect": {
+            "left": 143.348383601228,
+            "right": 175.85696225392803,
+            "top": 168.50630085064924,
+            "bottom": 262.8900364802712
+          }
+        }
+      ],
+      "msgs": [
+        {
+          "id": "notice",
+          "text": "Partie reprise, au moment exact de la sauvegarde.",
+          "mode": "slot-wrap",
+          "rect": {
+            "left": 6.160375595092773,
+            "top": 213.03125,
+            "right": 130.16036796569824,
+            "bottom": 269.8125
+          },
+          "full": true,
+          "modelHits": [],
+          "controlHits": 0
+        },
+        {
+          "id": "hint",
+          "text": "Explore le littoral et les sous-bois.",
+          "mode": "slot",
+          "rect": {
+            "left": 7,
+            "top": 276.21875,
+            "right": 216,
+            "bottom": 319.40625
+          },
+          "full": true,
+          "modelHits": [],
+          "controlHits": 0
+        }
+      ],
+      "focus": ""
+    },
+    {
+      "data": [
+        {
+          "kind": "hero-root-estimate",
+          "rect": {
+            "left": 591.022952425477,
+            "right": 688.977047574523,
+            "top": 257.5201348596343,
+            "bottom": 414.37052816667887
+          }
+        },
+        {
+          "kind": "ordinary-ghost",
+          "rect": {
+            "left": 556.1275889855476,
+            "right": 723.8724110144524,
+            "top": 404.67791116588984,
+            "bottom": 491.39909985201865
+          }
+        }
+      ],
+      "msgs": [
+        {
+          "id": "notice",
+          "text": "Il faut 3 bois · 1 fibre",
+          "mode": "slot",
+          "rect": {
+            "left": 558.5,
+            "top": 503.39910888671875,
+            "right": 721.5,
+            "bottom": 535.3991088867188
+          },
+          "full": true,
+          "modelHits": [],
+          "controlHits": 0
+        }
+      ],
+      "focus": "place"
+    },
+    {
+      "data": [
+        {
+          "kind": "hero-root-estimate",
+          "rect": {
+            "left": 395.4707658971334,
+            "right": 448.5292341028666,
+            "top": 139.49007304896858,
+            "bottom": 224.45070275695105
+          }
+        },
+        {
+          "kind": "ordinary-ghost",
+          "rect": {
+            "left": 376.56911070050495,
+            "right": 467.43088929949505,
+            "top": 219.20053521485698,
+            "bottom": 266.17451241984344
+          }
+        }
+      ],
+      "msgs": [
+        {
+          "id": "notice",
+          "text": "Il faut 3 bois · 1 fibre",
+          "mode": "slot",
+          "rect": {
+            "left": 272,
+            "top": 301.609375,
+            "right": 388,
+            "bottom": 326
+          },
+          "full": true,
+          "modelHits": [],
+          "controlHits": 0
+        }
+      ],
+      "focus": "place"
+    }
+  ],
+  "native": 983,
+  "inventory": "615/198",
+  "sha256": {
+    ".130-passive-wrap-browser.json": "2b6e9ff14fa1c8c215459b2e4c122a3cbcae85d06b61e6514483186a5a296496",
+    ".130-passive-wrap-browser.log": "bc1522bfe16cbadda9ae44c25d8b0ca5c77fdd5dbe19ec0eef549e8a4de42a0d",
+    ".130-passive-wrap-native.log": "5e8047f39051a98358bea5d0a0ad30f09d327af147e834065e861103ee19d3a8",
+    ".130-passive-wrap-build.log": "24177eccbff7a24928bd9c639db9db72f5d7d99af2d5a0a9704b9c82fa4fb0dc",
+    ".130-passive-wrap-list": "4f9ff02913dc51d9a0e34d4c0d7d5278e0eba33fe97a60b8f4e3525248bf8e55",
+    "notice-ghost-initial-1280.png": "42c02afa4dde88fd0cefe1d9f4f8653c37140cbcdee383b5fb343850b1ba65eb",
+    "notice-ghost-live-844.png": "a0c43f605e13461a3bcc2ecd1098c6c592b94cc79dace849b7424e9c86af21fc",
+    "notice-j3-reprise-live-320.png": "c62ae36fb88a2712f85ec131f4d8b622bbc006ebde5ddf5fd0da3bada2a76051"
+  }
+}
