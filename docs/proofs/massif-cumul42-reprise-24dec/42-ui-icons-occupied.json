@@ -1,0 +1,78 @@
+{
+  "occupiedPortrait": [
+    {
+      "fill": "none",
+      "stroke": "rgb(240, 238, 223)",
+      "color": "rgb(240, 238, 223)",
+      "width": 24,
+      "height": 24,
+      "contrast": 9.878066017926722,
+      "aria": "true",
+      "focus": "false",
+      "button": false,
+      "buttonHeight": 28.34375
+    },
+    {
+      "fill": "none",
+      "stroke": "rgb(183, 193, 188)",
+      "color": "rgb(183, 193, 188)",
+      "width": 24,
+      "height": 24,
+      "contrast": 5.549428462257035,
+      "aria": "true",
+      "focus": "false",
+      "button": true,
+      "buttonHeight": 47.34375
+    },
+    {
+      "fill": "none",
+      "stroke": "rgb(240, 238, 223)",
+      "color": "rgb(240, 238, 223)",
+      "width": 24,
+      "height": 24,
+      "contrast": 9.878066017926722,
+      "aria": "true",
+      "focus": "false",
+      "button": false,
+      "buttonHeight": 24
+    }
+  ],
+  "occupiedLandscape": [
+    {
+      "fill": "none",
+      "stroke": "rgb(240, 238, 223)",
+      "color": "rgb(240, 238, 223)",
+      "width": 24,
+      "height": 24,
+      "contrast": 9.878066017926722,
+      "aria": "true",
+      "focus": "false",
+      "button": false,
+      "buttonHeight": 28.34375
+    },
+    {
+      "fill": "none",
+      "stroke": "rgb(183, 193, 188)",
+      "color": "rgb(183, 193, 188)",
+      "width": 24,
+      "height": 24,
+      "contrast": 5.549428462257035,
+      "aria": "true",
+      "focus": "false",
+      "button": true,
+      "buttonHeight": 44
+    },
+    {
+      "fill": "none",
+      "stroke": "rgb(240, 238, 223)",
+      "color": "rgb(240, 238, 223)",
+      "width": 24,
+      "height": 24,
+      "contrast": 9.878066017926722,
+      "aria": "true",
+      "focus": "false",
+      "button": false,
+      "buttonHeight": 24
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "iconsPortrait": [
+    {
+      "fill": "none",
+      "stroke": "rgb(240, 238, 223)",
+      "color": "rgb(240, 238, 223)",
+      "width": 24,
+      "height": 24,
+      "contrast": 9.878066017926722,
+      "aria": "true",
+      "focus": "false",
+      "button": false,
+      "buttonHeight": 28.34375
+    },
+    {
+      "fill": "none",
+      "stroke": "rgb(240, 238, 223)",
+      "color": "rgb(240, 238, 223)",
+      "width": 24,
+      "height": 24,
+      "contrast": 9.619186165179746,
+      "aria": "true",
+      "focus": "false",
+      "button": true,
+      "buttonHeight": 44
+    }
+  ],
+  "iconsLandscape": [
+    {
+      "fill": "none",
+      "stroke": "rgb(240, 238, 223)",
+      "color": "rgb(240, 238, 223)",
+      "width": 24,
+      "height": 24,
+      "contrast": 9.878066017926722,
+      "aria": "true",
+      "focus": "false",
+      "button": false,
+      "buttonHeight": 28.34375
+    },
+    {
+      "fill": "none",
+      "stroke": "rgb(240, 238, 223)",
+      "color": "rgb(240, 238, 223)",
+      "width": 24,
+      "height": 24,
+      "contrast": 9.619186165179746,
+      "aria": "true",
+      "focus": "false",
+      "button": true,
+      "buttonHeight": 44
+    }
+  ]
+}
