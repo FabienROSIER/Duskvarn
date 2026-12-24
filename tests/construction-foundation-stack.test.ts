@@ -61,3 +61,9 @@ test('foundation B forged length, missing/duplicate/reversed modules, incompatib
  assert.ok(validateFoundationStack(s,req,flat));
 });
 
+
+test('foundation B forged scale or parent support cannot be admitted as a request',()=>{
+ for(const bad of [{...req,scale:1.2},{...req,parent:'another-foot'},{...req,pose:{...req.pose,scale:1.2}}]){
+  assert.equal(planFoundationStack(bad as FoundationRequest,flat).ok,false);
+ }
+});
