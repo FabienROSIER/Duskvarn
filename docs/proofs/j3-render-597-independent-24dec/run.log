@@ -1,0 +1,18 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:130) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:143) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:178) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/construction-j3-render.spec.ts:23:78 › J3 sauvegardé : vrais 8 appuis et 2 dalles, reprise haute et retour sol 320×480 (8.7s)
+  ✓  2 tests/construction-j3-render.spec.ts:23:78 › J3 sauvegardé : vrais 8 appuis et 2 dalles, reprise haute et retour sol 1280×720 (15.6s)
+  ✓  3 tests/construction-j3-render.spec.ts:35:1 › J3 owned true child transport abort: no rail fallback, no write, distinct retry mounts exact pair (17.3s)
+  ✓  4 tests/construction-j3-render.spec.ts:40:1 › ancien J2 fermé : vrais 4 appuis/1 rampe, aucun téléchargement J3 (6.0s)
+  ✓  5 tests/construction-j3-render.spec.ts:43:1 › J3 distant en panne ne bloque pas le vrai J2 local, aucune géométrie de remplacement (9.2s)
+
+  5 passed (1.0m)
