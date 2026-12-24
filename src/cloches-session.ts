@@ -3,7 +3,7 @@ export {manageClochesSession} from './fours.ts';
 import {chalkAvailable,learnChalk,readArpentage,type Arpentage} from './arpenteur.ts';
 import {clochesApproaches} from './cloches-approaches-trial.ts';
 import {decodeNavigation,launch,navigationPose,tryDock,landBlocksDirectRoute,reefBlocksDirectRoute,type Helm,type NavigationState,type NavPoint} from './navigation.ts';
-import {CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,isCoastalCapability,act,atSea,boatPose,futureCarnet,restore,serialize,setFloorBearing,step,stepOffshoreClock,stepSeaThermalVitals,applyLandThermalVitals,recoverDeathVitals,voyageStatus,worldHeight,gather,place,type Build,type State,type PlacementSurface} from './world.ts';
+import {CONSTRUCTION_J2_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,isCoastalCapability,act,atSea,boatPose,futureCarnet,restore,serialize,setFloorBearing,step,stepOffshoreClock,stepSeaThermalVitals,applyLandThermalVitals,recoverDeathVitals,voyageStatus,worldHeight,gather,place,type Build,type State,type PlacementSurface} from './world.ts';
 
 type ClochesWind='east'|'west';
 type Excursion={nav:NavigationState;foot?:NavPoint;facing?:number;wind?:ClochesWind;rockPress?:number};
@@ -196,10 +196,10 @@ export function saveClochesSession(s:ClochesSession):string{
 export function futureClochesSession(raw:string):boolean{
   try {
     const j=JSON.parse(raw);
-    if(j?.version===FERRAGE_SAVE_VERSION)return Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&token!==METAL_CAPABILITY&&token!==CONSTRUCTION_ANGLE_CAPABILITY&&token!==CONSTRUCTION_FLOOR_CAPABILITY&&!isCoastalCapability(token));
+    if(j?.version===FERRAGE_SAVE_VERSION)return Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&token!==METAL_CAPABILITY&&token!==CONSTRUCTION_ANGLE_CAPABILITY&&token!==CONSTRUCTION_FLOOR_CAPABILITY&&token!==CONSTRUCTION_J2_CAPABILITY&&!isCoastalCapability(token));
     return j?.version===CLOCHES_SAVE_VERSION
-      ?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==CONSTRUCTION_ANGLE_CAPABILITY&&token!==CONSTRUCTION_FLOOR_CAPABILITY&&!isCoastalCapability(token))
-      :j?.version===SURVEY_SAVE_VERSION?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&token!==CONSTRUCTION_ANGLE_CAPABILITY&&token!==CONSTRUCTION_FLOOR_CAPABILITY&&!isCoastalCapability(token)):futureCarnet(raw);
+      ?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==CONSTRUCTION_ANGLE_CAPABILITY&&token!==CONSTRUCTION_FLOOR_CAPABILITY&&token!==CONSTRUCTION_J2_CAPABILITY&&!isCoastalCapability(token))
+      :j?.version===SURVEY_SAVE_VERSION?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&token!==CONSTRUCTION_ANGLE_CAPABILITY&&token!==CONSTRUCTION_FLOOR_CAPABILITY&&token!==CONSTRUCTION_J2_CAPABILITY&&!isCoastalCapability(token)):futureCarnet(raw);
   }catch{return false;}
 }
 const p=(v:unknown):v is NavPoint=>!!v&&typeof v==='object'&&'x'in v&&'z'in v&&Number.isFinite(v.x)&&Number.isFinite(v.z);
@@ -216,7 +216,8 @@ export function readClochesSession(raw:string):ClochesSession|null{
     const coastal=Array.isArray(requires)?requires.find(isCoastalCapability):undefined;
     const angle=Array.isArray(requires)&&requires.includes(CONSTRUCTION_ANGLE_CAPABILITY);
     const floor=Array.isArray(requires)&&requires.includes(CONSTRUCTION_FLOOR_CAPABILITY);
-    const worldRequires=[...(coastal?[coastal]:[]),...(angle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floor?[CONSTRUCTION_FLOOR_CAPABILITY]:[])];
+    const j2=Array.isArray(requires)&&requires.includes(CONSTRUCTION_J2_CAPABILITY);
+    const worldRequires=[...(coastal?[coastal]:[]),...(angle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floor?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(j2?[CONSTRUCTION_J2_CAPABILITY]:[])];
     const expected=[capability,...(survey?[surveyCapability]:[]),...(forge?[METAL_CAPABILITY]:[]),...worldRequires];
     if(!Array.isArray(requires)||requires.length!==expected.length||expected.some((value,i)=>requires[i]!==value)||
       !cloches||typeof cloches!=='object'||![2,3,4,5,6].includes(cloches.prior)||

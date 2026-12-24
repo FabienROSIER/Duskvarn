@@ -1,3 +1,4 @@
+import {J2,planPlatform,advancePlatform,footHeight,type Platform} from './construction-elevation.ts';
 import {floorContains,floorSurface,supportFor,supportDependents,validateSupportGraph,SQUARE_WALK_SURFACE} from './construction-support.ts';
 import {angleAigu,conflit,contour,joindre,triangle} from './jonctions.ts';
 import {aulnaieDeck,veillemerDeck,VEILLEMER_CLAIE,VEILLEMER_CORDAGE,PONTON_AULNAIE,DIGUE_MANIVELLE,type DiguePosition} from './aulnaie.ts';
@@ -45,7 +46,10 @@ export type WorldCableStatus=ReturnType<typeof cableStock>&{
   message:string;braked:boolean;maxDispatch:number;
 };
 type WorldShoal=ShoalLandmarks&{nodes:Node[]};
+type J2Kit=P&{id:string,a:number,ramp?:true};
+type J2State={kits:J2Kit[],on?:{id:string,part:"ramp"|"deck"}};
 export type State={
+  j2?:J2State;
   seed:number,t:number,player:P&{a:number,hp:number,stamina:number,temp:number},nodes:Node[],
   buildings:Building[],enemy:Enemy|null,shelter:P,ruins:P,rack:P,spawn:P,
   choice:null|'toit'|'treuil',cargo:'absent'|'enRoute'|'livre'|'pris', cameraMode?:'joueur'|'construction', hit?:number,
@@ -164,6 +168,7 @@ function coastalChart(s:State):NavigationMap{
 const sailingChart=(s:State)=>s.cite?.ouvrage==='ponton'?chartsCite(s).eastern:coastalChart(s);
 export const COASTAL_NAV_CAPABILITY='coastal-nav.v1';
 export const HOME_COASTAL_CAPABILITY='coastal-home.v1';
+export const CONSTRUCTION_J2_CAPABILITY='construction-j2-060.v1';
 export const CONSTRUCTION_FLOOR_CAPABILITY='construction-floor-support.v1';
 export const CONSTRUCTION_ANGLE_CAPABILITY='construction-angle.v1';
 export const isCoastalCapability=(v:unknown)=>v===COASTAL_NAV_CAPABILITY||v===HOME_COASTAL_CAPABILITY;
@@ -609,6 +614,98 @@ export function ferrureSupports(s:State,p:P,a:number):Result&{feet:FerrureFoot[]
   return {...accepted('Les deux sabots portent sur le sol sec.'),feet};
 }
 
+// J2 native LAB: one grounded 060 kit and one optional matching ramp.
+const J2_DECK=rectangle(-J2.half,J2.half,-J2.half,J2.half);
+const J2_RAMP=rectangle(-J2.rampHalf,J2.rampHalf,J2.toe,J2.portal);
+const J2_ACCESS=rectangle(-J2.rampHalf,J2.rampHalf,J2.toe-.40,J2.portal);
+const j2Ground=(s:State)=>(x:number,z:number)=>constructionGround(s,x,z);
+const j2Cache=new WeakMap<J2Kit,Platform>();
+function j2Plan(s:State,k:J2Kit){
+  let p=j2Cache.get(k);
+  if(!p){const r=planPlatform(k,j2Ground(s));if(!r.ok)return;p=r.platform;j2Cache.set(k,p);}
+  return p;
+}
+function j2Parts(s:State){return s.j2?.kits.reduce((n,k)=>n+1+Number(!!k.ramp),0)??0;}
+function j2Reserved(k:J2Kit,p:P,r:number){
+  const q=frame(k,-k.a).local(p);
+  return occupied(J2_DECK,q,r)||occupied(J2_ACCESS,q,r);
+}
+function j2Protected(s:State,p:P,ignore?:J2Kit){
+  return legacyBuildingShore(p)!=='home'||dist(p,s.chart.docks.home.land)<4.4||dist(p,s.shelter)<4||
+    dist(p,s.ruins)<3||dist(p,s.rack)<3||
+    s.nodes.some(n=>n.max>=5&&(n.kind==='bois'||n.kind==='pierre')&&dist(n,p)<1.17)||
+    s.buildings.some(b=>dist(p,b)<(b.kind==='porte'?2.5:1.65))||
+    !!s.j2?.kits.some(k=>k!==ignore&&j2Reserved(k,p,.4));
+}
+function j2ValidPlan(s:State,k:J2Kit){
+  return planPlatform(k,j2Ground(s),{protectedArea:(x,z)=>j2Protected(s,{x,z},k)});
+}
+const J2_COST={kit:{bois:7,pierre:3,planche:2,corde:1},ramp:{bois:3,pierre:0,planche:0,corde:1}} as const;
+function j2Payment(s:State,kind:keyof typeof J2_COST,refund=false){
+  if(!s.atelier?.bench2)return false;
+  const c=J2_COST[kind],a=s.atelier,b=s.bag;
+  if(refund?(b.bois+c.bois>MATERIAL_LIMIT||b.pierre+c.pierre>MATERIAL_LIMIT||a.planche+c.planche>99||a.corde+c.corde>99):
+    (b.bois<c.bois||b.pierre<c.pierre||a.planche<c.planche||a.corde<c.corde))return false;
+  const d=refund?1:-1;b.bois+=d*c.bois;b.pierre+=d*c.pierre;a.planche+=d*c.planche;a.corde+=d*c.corde;return true;
+}
+export function placeJ2Kit(s:State,pose:P&{a:number}):Result{
+  if(atSea(s)||s.region!=='home'||s.j2?.on||dist(s.player,pose)>9||!Number.isFinite(pose.x+pose.z+pose.a)||Math.abs(pose.a)>100)return refused('Assise J2 sur le Rivage requise.');
+  if(s.buildings.length+j2Parts(s)>=100)return refused('Limite de construction atteinte');
+  const k:J2Kit={id:'pose-'+(s.serial+1),x:pose.x,z:pose.z,a:pose.a};
+  const plan=j2ValidPlan(s,k);if(!plan.ok)return refused(plan.why);
+  const probe:State={...s,j2:{kits:[...(s.j2?.kits??[]),k]}};
+  if(probe.j2!.kits.some(o=>o!==k&&!j2ValidPlan(probe,o).ok))return refused('Laisse chaque accès dégagé.');
+  if(occupied(J2_DECK,frame(k,-k.a).local(s.player),PLAYER_CLEARANCE))return refused('Quitte le palier.');
+  if(!j2Payment(s,'kit'))return refused('Établi II et matériaux requis.');
+  ++s.serial;(s.j2??={kits:[]}).kits.push(k);j2Cache.set(k,plan.platform);return accepted('Palier et quatre pilotis posés.');
+}
+export function attachJ2Ramp(s:State,id:string):Result{
+  const k=s.j2?.kits.find(k=>k.id===id);
+  if(!k||k.ramp||s.region!=='home'||atSea(s)||s.j2?.on||dist(s.player,k)>3.5||s.buildings.length+j2Parts(s)>=100)return refused('Rampe indisponible.');
+  if(occupied(J2_RAMP,frame(k,-k.a).local(s.player),PLAYER_CLEARANCE))return refused('Quitte la rampe.');
+  const plan=j2ValidPlan(s,k);if(!plan.ok)return refused(plan.why);
+  if(!j2Payment(s,'ramp'))return refused('Matériaux requis.');
+  k.ramp=true;return accepted('Rampe reliée au palier.');
+}
+export function removeJ2(s:State,id:string,part:'kit'|'ramp'):Result{
+  const k=s.j2?.kits.find(k=>k.id===id);
+  if(!k||s.region!=='home'||atSea(s)||dist(s.player,k)>3.5||s.j2?.on?.id===id||
+    (part==='kit'?!!k.ramp:part!=='ramp'||!k.ramp))return refused('Ouvrage occupé ou dépendant.');
+  if(!j2Payment(s,part,true))return refused('Stock plein.');
+  if(part==='ramp')delete k.ramp;
+  else {s.j2!.kits=s.j2!.kits.filter(o=>o!==k);if(!s.j2!.kits.length)delete s.j2;}
+  return accepted('Ouvrage démonté.');
+}
+export function playerFootHeight(s:State){
+  const on=s.j2?.on,k=s.j2?.kits.find(k=>k.id===on?.id);
+  const p=k&&j2Plan(s,k);
+  return (on&&p?footHeight(p,{...s.player,surface:on.part},j2Ground(s)):undefined)??walkingHeight(s,s.player.x,s.player.z);
+}
+function j2PlayerMove(s:State,target:P):boolean{
+  const state=s.j2!,on=state.on;
+  const ground=j2Ground(s),from=s.player,dx=target.x-from.x,dz=target.z-from.z;
+  let selected=on;
+  for(const k of state.kits){
+    if(on&&on.id!==k.id)continue;
+    if(!on&&dist(k,from)>3.5&&dist(k,target)>3.5)continue;
+    const q=frame(k,-k.a),a=q.local(from),b=q.local(target);
+    if(!on&&!occupied(J2_DECK,a,PLAYER_CLEARANCE)&&!occupied(J2_DECK,b,PLAYER_CLEARANCE)&&
+      !sweep(J2_DECK,a,b,PLAYER_CLEARANCE)&&(!k.ramp||(!occupied(J2_RAMP,a,PLAYER_CLEARANCE)&&
+      !occupied(J2_RAMP,b,PLAYER_CLEARANCE)&&!sweep(J2_RAMP,a,b,PLAYER_CLEARANCE))))continue;
+    if(!k.ramp){
+      if(occupied(J2_DECK,b,PLAYER_CLEARANCE)||sweep(J2_DECK,a,b,PLAYER_CLEARANCE))return false;
+      continue;
+    }
+    const p=j2Plan(s,k);if(!p)return false;
+    const r=advancePlatform(p,{...from,surface:on?.part??'ground'},dx,dz,ground);
+    if(r.blocked)return false;
+    if(r.walker.surface!=='ground')selected={id:k.id,part:r.walker.surface};
+    else if(on)selected=undefined;
+  }
+  if(!selected&&!on&&!terrainWalkable(s,from,target))return false;
+  if(selected)state.on=selected;else delete state.on;
+  return true;
+}
 function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,metalFeet=false,placementSurface:PlacementSurface={kind:'ground'}):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
   if(!Number.isFinite(a)||!placementSurface||!['ground','floor'].includes(placementSurface.kind))return refused('Surface ou orientation invalide.');
@@ -655,7 +752,8 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
       }
     }
   }
-  if(s.buildings.length>=100)return refused('Limite de construction atteinte');
+  if(s.buildings.length+j2Parts(s)>=100)return refused('Limite de construction atteinte');
+  if(s.j2?.kits.some(k=>j2Reserved(k,p,(kind==='porte'?2.5:1.65)+PLAYER_CLEARANCE+.15)))return refused('Laisse le palier et son accès dégagés.');
   if(s.buildings.some(b=>!(support?.ok&&support.ids.includes(b.id))&&(conflit(piece,b)??(dist(p,b)<(b.kind===kind?1.7:1.04)&&
     !((b.kind==='feu'&&kind==='toit')||(b.kind==='toit'&&kind==='feu'))))))return refused('Emplacement occupé');
   if(s.veillemerPonton&&s.region==='shoal'&&dist(p,pontoonChart(s).docks.shoal.land)<3.35)
@@ -848,6 +946,7 @@ function insideSolid(s:State,p:P,r:number):boolean{
     if(dist(b,p)<(b.kind==='porte'?3:2)&&buildingBodies(b).some(body=>occupied(body,buildingFrame(b,b.kind,b.a).local(p),r)))return true;
   }
   if(s.region!=='home')return false;
+  if(s.j2?.kits.some(k=>{const q=frame(k,-k.a).local(p);return occupied(J2_DECK,q,r)||!!k.ramp&&occupied(J2_RAMP,q,r);}))return true;
   return (dist(s.shelter,p)<5&&REFUGE.some(h=>occupied(h,frame(s.shelter).local(p),r)))||
     (dist(s.ruins,p)<2.7&&VESTIGES_BODIES.some(h=>occupied(h,frame(s.ruins).local(p),r)));
 }
@@ -1107,6 +1206,7 @@ export function voyageStatus(s:State):VoyageStatus{
 
 function sailAction(s:State):Result{
   if(!navigationUnlocked(s))return refused('Le canot sera accessible à la première aube.');
+  if(s.j2?.on)return refused('Redescends du palier avant de rejoindre le canot.');
   if(s.nav.mode==='sailing'){
     const {trip,kind}=dockingAt(s);
     if(!trip.ok)return refused(trip.reason==='too-fast'?'Ralentis pour accoster.':
@@ -1135,10 +1235,11 @@ function sailAction(s:State):Result{
 }
 
 function syncBoatPlayer(s:State){
+  if(s.j2)delete s.j2.on;
   const b=boatPose(s);
   Object.assign(s.player,{x:b.x,z:b.z,a:b.heading});
 }
-function solidHit(s:State,from:P,to:P,r:number):Hit|undefined{
+function solidHit(s:State,from:P,to:P,r:number,raised=true):Hit|undefined{
   let next:Hit|undefined;
   const length=dist(from,to);
   const earlier=(hit:Hit|undefined)=>hit&&(!next||hit.fraction<next.fraction);
@@ -1150,6 +1251,13 @@ function solidHit(s:State,from:P,to:P,r:number):Hit|undefined{
     if(hit&&earlier(hit)){
       const n=f.normal(hit.nx,hit.nz);next={fraction:hit.fraction,nx:n.x,nz:n.z};
     }}
+  }
+  if(raised&&s.region==='home')for(const k of s.j2?.kits??[]){
+    const f=frame(k,-k.a);
+    for(const body of k.ramp?[J2_DECK,J2_RAMP]:[J2_DECK]){
+      const hit=sweep(body,f.local(from),f.local(to),r);
+      if(hit&&earlier(hit)){const n=f.normal(hit.nx,hit.nz);next={fraction:hit.fraction,nx:n.x,nz:n.z};}
+    }
   }
   if(s.region==='shoal'&&s.shoalVisited){
     const {origin}=worldPatelleSite(s);
@@ -1173,9 +1281,10 @@ function move(s:State,entity:P,x:number,z:number){
   x/=n;z/=n;
   const tryMove=(dx:number,dz:number)=>{
     const target={x:entity.x+dx,z:entity.z+dz};
-    const hit=solidHit(s,entity,target,r),t=hit?.fraction??1;
+    const j2=entity===s.player&&s.region==='home'&&!!s.j2;
+    const hit=solidHit(s,entity,target,r,!j2),t=hit?.fraction??1;
     const next=t===1?target:{x:entity.x+dx*t,z:entity.z+dz*t};
-    const pass=terrainWalkable(s,entity,next);
+    const pass=j2?j2PlayerMove(s,next):terrainWalkable(s,entity,next);
     if(pass){entity.x=next.x;entity.z=next.z;}
     return {pass,hit};
   };
@@ -1543,7 +1652,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
     dropCarreletAtDeath(s);
     // Seule une fraction du stock de matériaux est perdue ; les ouvrages et choix persistent.
     const last=wakePoint(s);
-    s.player.x=last.x;s.player.z=last.z;
+    s.player.x=last.x;s.player.z=last.z;if(s.j2)delete s.j2.on;
     recoverDeathVitals(s);
     s.enemy=null;
     if(s.patelle&&s.patelle.phase!=='vaincue')s.patelle={phase:'calme',hp:s.patelle.hp};
@@ -1884,12 +1993,12 @@ export function serialize(s:State):string{
   const coastal=offshoreExtension(s);
   const campaign=s.aiguillesServiceOpen||s.aiguillesCitySeen,extendedEnvelope=coastal||door||campaign||!!s.atelier?.bench2||!!s.aulnaieDigue||!!s.veillemerPassage||!!s.veillemerPonton||!!s.cite;
   // A square-only reader cannot safely open a triangular floor. Preserve old ordinary bytes.
-  const requires=[...(coastal?[coastal]:[]),...(s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined)?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(s.buildings.some(b=>b.floorBearing||b.support)?[CONSTRUCTION_FLOOR_CAPABILITY]:[])];
+  const requires=[...(coastal?[coastal]:[]),...(s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined)?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(s.buildings.some(b=>b.floorBearing||b.support)?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(s.j2?.kits.length?[CONSTRUCTION_J2_CAPABILITY]:[])];
   const core={...(s.atelier?{atelier:s.atelier}:{}),version:extendedEnvelope?DOOR_VERSION:baseVersion,...(extendedEnvelope?{baseVersion}:{}),...(requires.length?{requires}:{}),
     ...(s.veillemerPonton?{veillemerPonton:true}:{}),...(s.aulnaieDocked?{aulnaieDocked:true}:{}),
     ...(s.veillemerPassage?{veillemerPassage:true}:{}),
     ...(s.aulnaieDigue?{aulnaieDigue:s.aulnaieDigue}:{}),
-    ...(s.cite?{cite:s.cite}:{}),...(campaign?{aiguilles:{...(s.aiguillesServiceOpen?{service:true}:{}),...(s.aiguillesCitySeen?{city:true}:{})}}:{}),generator:GENERATOR,seed:s.seed,t:s.t,player:s.player,bag:s.bag,buildings:s.buildings,enemy:s.enemy,
+    ...(s.cite?{cite:s.cite}:{}),...(campaign?{aiguilles:{...(s.aiguillesServiceOpen?{service:true}:{}),...(s.aiguillesCitySeen?{city:true}:{})}}:{}),generator:GENERATOR,seed:s.seed,t:s.t,...(s.j2?.kits.length?{j2:s.j2}:{}),player:s.player,bag:s.bag,buildings:s.buildings,enemy:s.enemy,
     choice:s.choice,cargo:s.cargo,launchAt:s.launchAt,axe:s.axe,visits:s.visits,dawn:s.dawn,died:s.died,meal:s.meal,enemySeen:s.enemySeen,...(s.enemyNight!==undefined?{enemyNight:s.enemyNight}:{}),serial:s.serial,seen:s.seen,delta,...regrowthTimers(s.nodes)};
   if(!voyage)return JSON.stringify(core);
   const traveled={...core,...(carrelet?{carrelet:{version:1,...carrelet}}:{}),voyage:{shoalGenerator:SHOAL_GENERATOR_VERSION,region:s.region,passage:s.passage,
@@ -1907,7 +2016,7 @@ const point=(p:unknown,extended=false,ponton=false):p is P=>!!p&&typeof p==='obj
 const record=(o:unknown):o is Record<string,unknown>=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const readableV6Bases:readonly unknown[]=[VERSION,VOYAGE_VERSION,CABLE_VERSION,CARRELET_VERSION,OPEN_SEA_VERSION];
 // A token can only be added here alongside lossless reading and writing of its state.
-const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY]);
+const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_J2_CAPABILITY]);
 function capabilityStatus(requires:unknown):'readable'|'future'|'invalid'{
   if(requires===undefined)return 'readable';
   if(!Array.isArray(requires)||requires.length>32)return 'invalid';
@@ -1940,6 +2049,29 @@ function applyDelta(nodes:Node[],delta:unknown):boolean{
   }
   return true;
 }
+function readJ2(s:State,j:unknown,ids:Set<string>){
+  if(!s.atelier?.bench2||!record(j)||Object.keys(j).some(k=>k!=='kits'&&k!=='on')||!Array.isArray(j.kits)||!j.kits.length||j.kits.length>100)return false;
+  s.j2={kits:[]};
+  for(const k of j.kits){
+    if(!record(k)||Object.keys(k).some(key=>!['id','x','z','a','ramp'].includes(key))||
+      typeof k.id!=='string'||!/^pose-[1-9]\d{0,6}$/.test(k.id)||ids.has(k.id)||Number(k.id.slice(5))>s.serial||
+      !finite(k.a,-100,100)||(k.ramp!==undefined&&k.ramp!==true)||!point(k))return false;
+    const kit=k as J2Kit;ids.add(kit.id);s.j2.kits.push(kit);
+  }
+  if(s.buildings.length+j2Parts(s)>100||s.j2.kits.some(k=>!j2ValidPlan(s,k).ok))return false;
+  if(j.on!==undefined){
+    if(!record(j.on)||Object.keys(j.on).length!==2||s.region!=='home'||atSea(s)||
+      (j.on.part!=='ramp'&&j.on.part!=='deck'))return false;
+    const id=j.on.id;const k=s.j2.kits.find(k=>k.id===id&&k.ramp),p=k&&j2Plan(s,k);
+    if(!p||footHeight(p,{...s.player,surface:j.on.part},j2Ground(s))===undefined)return false;
+    s.j2.on=j.on as J2State['on'];
+  }else if(s.region==='home'&&!atSea(s)&&s.j2.kits.some(k=>{
+    const q=frame(k,-k.a).local(s.player);
+    if(!k.ramp)return occupied(J2_DECK,q,PLAYER_CLEARANCE);
+    const p=j2Plan(s,k);return dist(s.player,k)<3.5&&(!p||footHeight(p,{...s.player,surface:'ground'},j2Ground(s))===undefined);
+  }))return false;
+  return true;
+}
 export function restore(raw:string):State|null{
   if(typeof raw!=='string'||raw.length>170_000)return null;
   try{
@@ -1949,12 +2081,14 @@ export function restore(raw:string):State|null{
     const version=doorVersion?j.baseVersion:j?.version;
     const coastal=doorVersion&&Array.isArray(j.requires)?j.requires.find(isCoastalCapability):undefined;
     const constructionAngle=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_ANGLE_CAPABILITY);
+    const j2Cap=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_J2_CAPABILITY);
+    if(j2Cap!==(j.j2!==undefined)||(!doorVersion&&j.requires?.includes(CONSTRUCTION_J2_CAPABILITY)))return null;
     const floorCap=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_FLOOR_CAPABILITY);
     if(!doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_FLOOR_CAPABILITY))return null;
     if(floorCap!==Boolean(Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b&&(b.floorBearing!==undefined||b.support!==undefined))))return null;
-    if(floorCap){const expected=[...(coastal?[coastal]:[]),...(constructionAngle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),CONSTRUCTION_FLOOR_CAPABILITY];if(j.requires.length!==expected.length||expected.some((v,i)=>v!==j.requires[i]))return null;}
-    if(coastal&&(j.requires.length!==1+Number(constructionAngle)+Number(floorCap)||j.voyage?.nav?.mode!=='sailing'))return null;
-    if(constructionAngle&&(!Array.isArray(j.buildings)||!j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined)||j.requires.length!==1+Number(!!coastal)+Number(floorCap)))return null;
+    if(floorCap||j2Cap){const expected=[...(coastal?[coastal]:[]),...(constructionAngle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floorCap?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(j2Cap?[CONSTRUCTION_J2_CAPABILITY]:[])];if(j.requires.length!==expected.length||expected.some((v,i)=>v!==j.requires[i]))return null;}
+    if(coastal&&(j.requires.length!==1+Number(constructionAngle)+Number(floorCap)+Number(j2Cap)||j.voyage?.nav?.mode!=='sailing'))return null;
+    if(constructionAngle&&(!Array.isArray(j.buildings)||!j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined)||j.requires.length!==1+Number(!!coastal)+Number(floorCap)+Number(j2Cap)))return null;
     const data=j?.aiguilles;
     const digue=j?.aulnaieDigue;
     const veillemer=j?.veillemerPassage;
@@ -2092,6 +2226,7 @@ export function restore(raw:string):State|null{
       if(!state||(c.caught&&state.block.place!=='mounted'))return null;
       next.carrelet={state,caught:c.caught};
     }
+    if(j2Cap&&!readJ2(next,j.j2,ids))return null;
     discover(next);return next;
   }catch{return null;}
 }
