@@ -1,0 +1,63 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {stripTypeScriptTypes} from 'node:module';
+import * as g from '../src/world.ts';
+import {furnitureLiaison,toggleLiaison} from '../src/construction-liaison.ts';
+import {createMovePreview} from '../src/deplacement-interface.ts';
+
+// Exercise the actual main.ts event bodies, not a reimplementation of its state
+// machine. Only renderer/HTML ports are minimal doubles; the preview and world
+// are the real native implementations. Real pointer/touch UI is tested separately.
+const source=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8');
+const find=(prefix:string)=>{
+ const i=source.indexOf('\n'+prefix);assert.ok(i>=0,prefix);
+ const end=prefix.startsWith('function ')?'\n}':prefix.startsWith('canvas.')?'\n});':prefix.startsWith("$('snap')")?'\n};':'\n';
+ const j=source.indexOf(end,i+1);assert.ok(j>=0,prefix);return source.slice(i+1,j+end.length);
+};
+const pieces=[
+ 'let movingId','let snapWalls','function liaisonActive','function prepareMove','function prepareBuild','function cancelBuild','function aimBuild','function pivoter',
+ "$('snap').onclick=","canvas.addEventListener('pointermove'","canvas.addEventListener('pointerup'"
+].map(find).join('\n');
+const harness=stripTypeScriptTypes(`(function(input){
+const {s,ports,buildingMoveEligibility,furnitureLiaison,toggleLiaison,createMovePreview}=input;
+let mode=null,placement=null,angle=0,watching=null,explicitAlignment=false,useMetalFeet=false,surveying=false;
+const movePreview=createMovePreview(),session={excursion:false},buildCatalogue={reset(){}};
+const elements=new Map(),element=()=>({hidden:false,dataset:{},focus(){},classList:{add(){}},textContent:'',disabled:false});
+const $=key=>{if(!elements.has(key))elements.set(key,element());return elements.get(key)};
+const construction={contains:()=>false,querySelector:()=>element(),hidden:true},document={activeElement:null};
+const events={},canvas={addEventListener:(name,fn)=>events[name]=fn};
+const scene={aim:()=>ports.target},blocked=()=>false,buildModelStatus=()=>'blender',atSea=()=>false,isFloorMode=()=>false;
+const lockControls=()=>{},resetFloorMode=()=>{},reflectCatalogue=()=>{},updateAnchorStatus=()=>{},stopBuildTap=()=>{},stopOrbit=()=>{},resetCatalogueNavigation=()=>{},hud=()=>{};
+const highlightBuild=()=>{$('snap').textContent=liaisonActive()?'Lié':'Libre'};
+function renderGhost(){if(movingId)movePreview.show(s,movingId,placement,angle,!!liaisonActive());}
+function getPlace(){return movePreview.current()?.pose??{...placement,a:angle};}
+function applyBuild(){ports.applied++;}
+${pieces}
+return {prepareMove,prepareBuild,cancelBuild,aimBuild,pivoter,mode:()=>liaisonActive(),toggle:()=>$('snap').onclick(),status:()=>$('snap').textContent,
+ preview:()=>movePreview.current(),mouseMove:()=>events.pointermove({pointerType:'mouse',clientX:1,clientY:1}),
+ mouseUp:()=>events.pointerup({pointerType:'mouse',button:0,clientX:1,clientY:1})};
+})`);
+function setup(){
+ const s=g.newWorld(118);Object.assign(s.player,{x:-9,z:14.3});s.bag={bois:50,pierre:50,fibre:50,baies:0};s.atelier={...g.stock(s),bench2:true};
+ assert.ok(g.place(s,'mur',{x:-9,z:17},Math.PI/4).ok);assert.ok(g.place(s,'etabli',{x:-7.5,z:15},0).ok);
+ s.bag={bois:0,pierre:0,fibre:0,baies:0};const ports={target:{x:-8.6,z:16.55},applied:0};
+ const ui=new Function('return '+harness)()({s,ports,buildingMoveEligibility:g.buildingMoveEligibility,furnitureLiaison,toggleLiaison,createMovePreview});
+ return {s,ports,ui};
+}
+test('Le déplacement démarre Libre et une visée terrain native ne réactive jamais Lié sans le bouton',()=>{
+ const {s,ports,ui}=setup(),raw=g.serialize(s);ui.prepareMove('pose-2');assert.equal(ui.status(),'Libre');
+ ui.mouseMove();assert.equal(ui.status(),'Libre');assert.equal(ui.mode(),false);assert.deepEqual(ui.preview().pose,{...ports.target,a:0});
+ ui.mouseUp();assert.equal(ui.status(),'Libre');assert.equal(ports.applied,0);assert.equal(g.serialize(s),raw);
+ ui.toggle();assert.equal(ui.status(),'Lié');ui.aimBuild(1,1);assert.equal(ui.status(),'Lié');assert.ok(ui.preview().anchor);
+ ui.toggle();ui.aimBuild(1,1);assert.equal(ui.status(),'Libre');assert.deepEqual(ui.preview().pose,{...ports.target,a:0});
+ ports.target={x:-80,z:80};ui.mouseUp();assert.equal(ui.status(),'Libre');assert.equal(ui.preview().ok,false);assert.equal(ui.preview().plan,undefined);assert.equal(ports.applied,0);
+ assert.equal(g.serialize(s),raw);
+});
+test('Le déplacement et son pivot n’altèrent jamais le dernier choix Lié/Libre du catalogue normal',()=>{
+ const {s,ui}=setup(),raw=g.serialize(s);ui.prepareBuild('etabli');assert.equal(ui.status(),'Lié');ui.toggle();assert.equal(ui.status(),'Libre');ui.cancelBuild();
+ ui.prepareMove('pose-2');assert.equal(ui.status(),'Libre');ui.toggle();assert.equal(ui.status(),'Lié');ui.aimBuild(1,1);ui.pivoter();assert.equal(ui.status(),'Libre');ui.cancelBuild();
+ ui.prepareBuild('etabli');assert.equal(ui.status(),'Libre');ui.toggle();assert.equal(ui.status(),'Lié');ui.cancelBuild();
+ ui.prepareMove('pose-2');assert.equal(ui.status(),'Libre');ui.toggle();ui.aimBuild(1,1);ui.pivoter();assert.equal(ui.status(),'Libre');ui.cancelBuild();
+ ui.prepareBuild('etabli');assert.equal(ui.status(),'Lié');assert.equal(g.serialize(s),raw);
+});
