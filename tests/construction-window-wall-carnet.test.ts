@@ -63,7 +63,7 @@ test('fenêtre I seule : nouveau carnet v6 strict sans exiger la porte ni établ
 });
 test('fenêtre I : ancien carnet sans module reste byte à byte identique',()=>{
  for(const seed of [42,118,233]){
-  const s=g.newWorld(seed),raw=g.serialize(s);
+  const s=g.newWorld(seed);g.discover(s);const raw=g.serialize(s);
   assert.equal(g.serialize(g.restore(raw)!),raw);
   assert.equal(JSON.parse(raw).requires,undefined);
  }
