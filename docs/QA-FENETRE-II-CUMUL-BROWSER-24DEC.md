@@ -25,4 +25,16 @@ Bureau : durée réelle >120 s, confirmant le délai global observé auparavant.
 
 Les quatre nouveaux gardes indépendance ont tous été réellement exécutés ici. Dans les deux choix II-only, l'ancien slot distinct I reste intact, le jeu reprend le vrai II, statut Pause uniquement II Blender et action gratuite de volet avec pose réelle. Le cas mixte ne contourne jamais le besoin de I dans la copie de secours. Le dernier cas absout uniquement le vrai I, jamais un faux II.
 
-Les neuf identités II sont toutes réellement exécutées sur le cumul. Régression I séparée en cours selon autorisation Chrome. Les 629 identités complètes ne sont pas déclarées jouées ni qualifiées pour publication.
+## Régression Fenêtre I sur le même cumul exact
+
+Cinq identités I préexistantes, fichier de scénario inchangé, run unique **5/5**, sortie0, 0 retry/fail/skip/flaky, wall 178759.303 ms. JSON SHA-256 `20b57df42f3dcd21ce1ca78ab6f15657e292c2031a5b5b2b4761272373a76d26`.
+
+| Scénario I historique | Durée |
+|---|---:|
+| 320×480 : vrai aperçu, refus sans débit, pose et démontage natifs | 26725 ms |
+| 844×390 : idem | 34785 ms |
+| 1280×720 : idem | 61907 ms |
+| Carnet I absent, retry et montage réel avant reprise, deux originaux intacts | 19868 ms |
+| Vrai secours I choisi, import prêt, vrai montage, export et octets préservés | 33503 ms |
+
+**Bilan navigateur ciblé exact cumul : 14/14 identités distinctes (9 II + 5 I).** Les 629 identités complètes ne sont pas déclarées jouées ni qualifiées pour publication. Aucun test téléphone physique, aucune nouvelle version publiée ici.
