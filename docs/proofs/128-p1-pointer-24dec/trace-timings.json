@@ -1,0 +1,1763 @@
+{
+  "traceSha256": "6b3f82bbcdba59914a6b203a0ff632e863a0e46cf6f168695e2f420bcd449e4e",
+  "lastFrame": "screencast/page@2e7895ae4f05f1868492176da15b1226-1798109717335.jpeg",
+  "browser": [
+    {
+      "method": "newPage",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 4171.318,
+      "endMs": 4251.258,
+      "error": null
+    },
+    {
+      "method": "addInitScript",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 4329.098,
+      "endMs": 4337.901,
+      "error": null
+    },
+    {
+      "method": "goto",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 4340.495,
+      "endMs": 4884.889,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": "#continue",
+      "startMs": 5790.425,
+      "endMs": 6245.077,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 6292.15,
+      "endMs": 6352.104,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": null,
+      "selector": "#scene",
+      "startMs": 7307.506,
+      "endMs": 10532.377,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": "#build",
+      "startMs": 10792.884,
+      "endMs": 12176.602,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 12771.149,
+      "endMs": 13245.135,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": "[data-build=casier]",
+      "startMs": 13558.47,
+      "endMs": 14861.146,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 15276.434,
+      "endMs": 15654.23,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": null,
+      "selector": "#build-ground",
+      "startMs": 15844.407,
+      "endMs": 16264.487,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": "#build-floor",
+      "startMs": 16273.581,
+      "endMs": 17583.315,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 18035.539,
+      "endMs": 18404.539,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBeDisabled\"",
+      "subtitle": null,
+      "selector": "#place",
+      "startMs": 18628.201,
+      "endMs": 18878.155,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": null,
+      "selector": "#scene",
+      "startMs": 18882.573,
+      "endMs": 19099.24,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": null,
+      "selector": "#scene",
+      "startMs": 19332.236,
+      "endMs": 19789.265,
+      "error": null
+    },
+    {
+      "method": "getAttribute",
+      "title": null,
+      "subtitle": null,
+      "selector": "#scene",
+      "startMs": 20050.307,
+      "endMs": 20428.184,
+      "error": null
+    },
+    {
+      "method": "evaluateExpression",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 20634.182,
+      "endMs": 21190.111,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 21394.297,
+      "endMs": 21811.423,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toContainText\"",
+      "subtitle": null,
+      "selector": "#build-placement-status",
+      "startMs": 22090.594,
+      "endMs": 22564.026,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": null,
+      "selector": "#build-placement-status",
+      "startMs": 22570.814,
+      "endMs": 23083.19,
+      "error": null
+    },
+    {
+      "method": "getAttribute",
+      "title": null,
+      "subtitle": null,
+      "selector": "#scene",
+      "startMs": 23305.784,
+      "endMs": 23715.082,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": null,
+      "selector": "#scene",
+      "startMs": 23982.496,
+      "endMs": 24423.935,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": "#cancel-build",
+      "startMs": 24637.206,
+      "endMs": 26046.809,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 26526.313,
+      "endMs": 27069.304,
+      "error": null
+    },
+    {
+      "method": "evaluateExpression",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 27339.348,
+      "endMs": 27835.701,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": "#build",
+      "startMs": 28145.159,
+      "endMs": 29670.658,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 30153.079,
+      "endMs": 30634.578,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": "[data-build=casier]",
+      "startMs": 30874.476,
+      "endMs": 32211.166,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 32692.037,
+      "endMs": 33092.487,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": null,
+      "selector": "#build-ground",
+      "startMs": 33410.351,
+      "endMs": 33899.023,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": "#build-floor",
+      "startMs": 34129.308,
+      "endMs": 35536.298,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 35968.593,
+      "endMs": 36194.587,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBeDisabled\"",
+      "subtitle": null,
+      "selector": "#place",
+      "startMs": 36431.389,
+      "endMs": 36926.407,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": null,
+      "selector": "#scene",
+      "startMs": 36932.195,
+      "endMs": 37326.556,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": null,
+      "selector": "#scene",
+      "startMs": 37622.751,
+      "endMs": 38024.022,
+      "error": null
+    },
+    {
+      "method": "getAttribute",
+      "title": null,
+      "subtitle": null,
+      "selector": "#scene",
+      "startMs": 38252.421,
+      "endMs": 38694.166,
+      "error": null
+    },
+    {
+      "method": "evaluateExpression",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 38941.278,
+      "endMs": 39340.795,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 39605.183,
+      "endMs": 40004.552,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toContainText\"",
+      "subtitle": null,
+      "selector": "#build-placement-status",
+      "startMs": 40197.232,
+      "endMs": 40596.667,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": null,
+      "selector": "#build-placement-status",
+      "startMs": 40812.429,
+      "endMs": 41224.228,
+      "error": null
+    },
+    {
+      "method": "screenshot",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 41411.418,
+      "endMs": 43237.508,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": "#place",
+      "startMs": 43435.011,
+      "endMs": 44680.941,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 45111.168,
+      "endMs": 45535.401,
+      "error": null
+    },
+    {
+      "method": "evaluateExpression",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 45770.21,
+      "endMs": 46196.787,
+      "error": null
+    },
+    {
+      "method": "evaluateExpression",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 46491.419,
+      "endMs": 46952.157,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": null,
+      "selector": "#scene",
+      "startMs": 47237.811,
+      "endMs": 47642.789,
+      "error": null
+    },
+    {
+      "method": "getAttribute",
+      "title": null,
+      "subtitle": null,
+      "selector": "#scene",
+      "startMs": 47871.078,
+      "endMs": 48326.805,
+      "error": null
+    },
+    {
+      "method": "screenshot",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 48548.188,
+      "endMs": 50410.281,
+      "error": null
+    },
+    {
+      "method": "reload",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 50667.467,
+      "endMs": 51499.996,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": "#continue",
+      "startMs": 52278.697,
+      "endMs": 52620.958,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 52723.338,
+      "endMs": 52790.155,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": null,
+      "selector": "#scene",
+      "startMs": 53641.272,
+      "endMs": 56498.46,
+      "error": null
+    },
+    {
+      "method": "evaluateExpression",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 56740.808,
+      "endMs": 57231.307,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": "#craft",
+      "startMs": 57472.759,
+      "endMs": 58706.063,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 59196.336,
+      "endMs": 59653.207,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": "internal:role=button[name=\"Camp\"s]",
+      "startMs": 59900.226,
+      "endMs": 61220.471,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 61709.693,
+      "endMs": 62185.627,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toContainText\"",
+      "subtitle": null,
+      "selector": ".camp-card >> internal:has-text=\"Plancher porteur\"i",
+      "startMs": 62440.194,
+      "endMs": 62675.336,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBeDisabled\"",
+      "subtitle": null,
+      "selector": ".camp-card >> internal:has-text=\"Plancher porteur\"i >> internal:role=button[name=\"Déclasser le plancher\"i]",
+      "startMs": 62901.595,
+      "endMs": 63360.01,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": ".camp-card >> internal:has-text=\"Plancher porteur\"i >> summary",
+      "startMs": 63624.465,
+      "endMs": 64898.289,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 65419.974,
+      "endMs": 65861.663,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBeDisabled\"",
+      "subtitle": null,
+      "selector": ".camp-card >> internal:has-text=\"Plancher porteur\"i >> internal:role=button[name=/Démonter/]",
+      "startMs": 66142.589,
+      "endMs": 66672.306,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": ".camp-card >> internal:has-text=\"Sur caillebotis n° 1\"i >> internal:role=button[name=\"Déposer 1 bois\"s]",
+      "startMs": 66900.458,
+      "endMs": 68451.68,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 68915.538,
+      "endMs": 69322.434,
+      "error": null
+    },
+    {
+      "method": "evaluateExpression",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 69590.032,
+      "endMs": 69858.535,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": ".camp-card >> internal:has-text=\"Sur caillebotis n° 1\"i >> internal:role=button[name=\"Retirer 1 bois\"s]",
+      "startMs": 69888.995,
+      "endMs": 71401.051,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 71926.353,
+      "endMs": 72422.42,
+      "error": null
+    },
+    {
+      "method": "evaluateExpression",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 72668.885,
+      "endMs": 73135.619,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": ".camp-card >> internal:has-text=\"Sur caillebotis n° 1\"i >> summary",
+      "startMs": 73386.737,
+      "endMs": 74884.688,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 75525.898,
+      "endMs": 76029.041,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": ".camp-card >> internal:has-text=\"Sur caillebotis n° 1\"i >> internal:role=button[name=/Démonter/]",
+      "startMs": 76324.186,
+      "endMs": 77819.172,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 78329.576,
+      "endMs": 78855.99,
+      "error": null
+    },
+    {
+      "method": "waitForSelector",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": ".camp-card >> internal:has-text=\"Sur caillebotis n° 1\"i >> internal:role=button[name=/Confirmer/]",
+      "startMs": 78861.705,
+      "endMs": 79984.637,
+      "error": null
+    },
+    {
+      "method": "mouseClick",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 80474.617,
+      "endMs": 81122.035,
+      "error": null
+    },
+    {
+      "method": "evaluateExpression",
+      "title": null,
+      "subtitle": null,
+      "selector": null,
+      "startMs": 81344.088,
+      "endMs": 81742.137,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBeEnabled\"",
+      "subtitle": null,
+      "selector": ".camp-card >> internal:has-text=\"Plancher porteur\"i >> internal:role=button[name=\"Déclasser le plancher\"i]",
+      "startMs": 81998.255,
+      "endMs": 82368.979,
+      "error": null
+    }
+  ],
+  "test": [
+    {
+      "method": "pw:api",
+      "title": "Launch browser",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 4042.515,
+      "endMs": 4122.695,
+      "error": null
+    },
+    {
+      "method": "fixture",
+      "title": "Fixture \"browser\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 4040.218,
+      "endMs": 4122.846,
+      "error": null
+    },
+    {
+      "method": "hook",
+      "title": "Before Hooks",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 4034.3,
+      "endMs": 4122.97,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Create context",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 4135.891,
+      "endMs": 4154.809,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Create page",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 4170.38,
+      "endMs": 4254.144,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Add init script",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 4328.451,
+      "endMs": 4338.359,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Navigate",
+      "subtitle": "/",
+      "selector": null,
+      "startMs": 4339.849,
+      "endMs": 5778.546,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('#continue')",
+      "selector": null,
+      "startMs": 5786.5,
+      "endMs": 6287.209,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 6289.929,
+      "endMs": 6290.821,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 6291.516,
+      "endMs": 7304.078,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": "locator('#scene')",
+      "selector": null,
+      "startMs": 7305.249,
+      "endMs": 10787.922,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('#build')",
+      "selector": null,
+      "startMs": 10789.415,
+      "endMs": 12766.241,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 12769.113,
+      "endMs": 12769.244,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 12770.834,
+      "endMs": 13523.138,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('[data-build=casier]')",
+      "selector": null,
+      "startMs": 13557.849,
+      "endMs": 15272.573,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 15275.29,
+      "endMs": 15275.468,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 15276.246,
+      "endMs": 15839.395,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": "locator('#build-ground')",
+      "selector": null,
+      "startMs": 15840.118,
+      "endMs": 16272.449,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('#build-floor')",
+      "selector": null,
+      "startMs": 16273.223,
+      "endMs": 18033.742,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 18034.499,
+      "endMs": 18034.658,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 18035.302,
+      "endMs": 18605.513,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBeDisabled\"",
+      "subtitle": "locator('#place')",
+      "selector": null,
+      "startMs": 18608.789,
+      "endMs": 18881.206,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": "locator('#scene')",
+      "selector": null,
+      "startMs": 18881.786,
+      "endMs": 19328.041,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": "locator('#scene')",
+      "selector": null,
+      "startMs": 19328.777,
+      "endMs": 20048.754,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Get attribute \"data-floor-targets\"",
+      "subtitle": "locator('#scene')",
+      "selector": null,
+      "startMs": 20049.795,
+      "endMs": 20631.375,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 20633.889,
+      "endMs": 21393.111,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 21393.91,
+      "endMs": 22085.06,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toContainText\"",
+      "subtitle": "locator('#build-placement-status')",
+      "selector": null,
+      "startMs": 22086.485,
+      "endMs": 22568.55,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": "locator('#build-placement-status')",
+      "selector": null,
+      "startMs": 22569.573,
+      "endMs": 23304.82,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Get attribute \"data-floor-preview\"",
+      "subtitle": "locator('#scene')",
+      "selector": null,
+      "startMs": 23305.512,
+      "endMs": 23979.577,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBeCloseTo\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 23980.515,
+      "endMs": 23980.851,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": "locator('#scene')",
+      "selector": null,
+      "startMs": 23981.469,
+      "endMs": 24635.552,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('#cancel-build')",
+      "selector": null,
+      "startMs": 24636.513,
+      "endMs": 26522.579,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 26523.169,
+      "endMs": 26523.269,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 26523.66,
+      "endMs": 27338.271,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 27339.055,
+      "endMs": 28106.511,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 28136.508,
+      "endMs": 28136.754,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('#build')",
+      "selector": null,
+      "startMs": 28137.985,
+      "endMs": 30138.942,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 30139.889,
+      "endMs": 30140.096,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 30152.655,
+      "endMs": 30872.626,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('[data-build=casier]')",
+      "selector": null,
+      "startMs": 30873.758,
+      "endMs": 32689.306,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 32689.848,
+      "endMs": 32689.955,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 32690.342,
+      "endMs": 33399.506,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": "locator('#build-ground')",
+      "selector": null,
+      "startMs": 33400.952,
+      "endMs": 34125.195,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('#build-floor')",
+      "selector": null,
+      "startMs": 34127.78,
+      "endMs": 35967.095,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 35967.787,
+      "endMs": 35967.93,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 35968.405,
+      "endMs": 36428.461,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBeDisabled\"",
+      "subtitle": "locator('#place')",
+      "selector": null,
+      "startMs": 36429.377,
+      "endMs": 36930.518,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": "locator('#scene')",
+      "selector": null,
+      "startMs": 36931.196,
+      "endMs": 37619.615,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": "locator('#scene')",
+      "selector": null,
+      "startMs": 37621.04,
+      "endMs": 38251.225,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Get attribute \"data-floor-targets\"",
+      "subtitle": "locator('#scene')",
+      "selector": null,
+      "startMs": 38252.183,
+      "endMs": 38931.688,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 38939.915,
+      "endMs": 39603.098,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 39604.27,
+      "endMs": 40194.797,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toContainText\"",
+      "subtitle": "locator('#build-placement-status')",
+      "selector": null,
+      "startMs": 40196.202,
+      "endMs": 40807.31,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": "locator('#build-placement-status')",
+      "selector": null,
+      "startMs": 40811.318,
+      "endMs": 41410.006,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Screenshot",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 41411.188,
+      "endMs": 43432.556,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('#place')",
+      "selector": null,
+      "startMs": 43434.484,
+      "endMs": 45109.265,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 45110.218,
+      "endMs": 45110.333,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 45110.972,
+      "endMs": 45768.013,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 45769.988,
+      "endMs": 46469.445,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBe\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 46489.92,
+      "endMs": 46490.29,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"poll toBe\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 45768.762,
+      "endMs": 46490.475,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 46491.094,
+      "endMs": 47202.955,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 47224.491,
+      "endMs": 47224.799,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBe\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 47226.643,
+      "endMs": 47226.737,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 47227.273,
+      "endMs": 47227.362,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": "locator('#scene')",
+      "selector": null,
+      "startMs": 47228.746,
+      "endMs": 47870.116,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Get attribute \"data-floor-crates\"",
+      "subtitle": "locator('#scene')",
+      "selector": null,
+      "startMs": 47870.823,
+      "endMs": 48545.327,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBeCloseTo\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 48546.122,
+      "endMs": 48546.419,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Screenshot",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 48547.775,
+      "endMs": 50665.425,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Reload",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 50667.182,
+      "endMs": 52276.621,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('#continue')",
+      "selector": null,
+      "startMs": 52277.685,
+      "endMs": 52721.759,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 52722.39,
+      "endMs": 52722.463,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 52722.79,
+      "endMs": 53638.029,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toHaveAttribute\"",
+      "subtitle": "locator('#scene')",
+      "selector": null,
+      "startMs": 53638.819,
+      "endMs": 56739.612,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 56740.297,
+      "endMs": 57444.795,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 57469.055,
+      "endMs": 57469.185,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('#craft')",
+      "selector": null,
+      "startMs": 57469.939,
+      "endMs": 59194.133,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 59194.979,
+      "endMs": 59195.072,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 59195.493,
+      "endMs": 59897.941,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "getByRole('button', { name: 'Camp', exact: true })",
+      "selector": null,
+      "startMs": 59899.607,
+      "endMs": 61708.03,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 61708.734,
+      "endMs": 61708.843,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 61709.465,
+      "endMs": 62437.643,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toContainText\"",
+      "subtitle": "locator('.camp-card').filter({ hasText: 'Plancher porteur' })",
+      "selector": null,
+      "startMs": 62439.157,
+      "endMs": 62900.033,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBeDisabled\"",
+      "subtitle": "locator('.camp-card').filter({ hasText: 'Plancher porteur' }).getByRole('button', { name: 'Déclasser le plancher' })",
+      "selector": null,
+      "startMs": 62900.881,
+      "endMs": 63622.961,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('.camp-card').filter({ hasText: 'Plancher porteur' }).locator('summary')",
+      "selector": null,
+      "startMs": 63624.227,
+      "endMs": 65418.504,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 65419.255,
+      "endMs": 65419.339,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 65419.792,
+      "endMs": 66133.47,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBeDisabled\"",
+      "subtitle": "locator('.camp-card').filter({ hasText: 'Plancher porteur' }).getByRole('button', { name: /Démonter/ })",
+      "selector": null,
+      "startMs": 66135.487,
+      "endMs": 66899.403,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('.camp-card').filter({ hasText: 'Sur caillebotis n° 1' }).getByRole('button', { name: 'Déposer 1 bois', exact: true })",
+      "selector": null,
+      "startMs": 66900.263,
+      "endMs": 68914.171,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 68914.804,
+      "endMs": 68915.012,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 68915.373,
+      "endMs": 69588.088,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 69589.628,
+      "endMs": 69865.237,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBe\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 69887.34,
+      "endMs": 69887.422,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"poll toBe\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 69588.699,
+      "endMs": 69887.494,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('.camp-card').filter({ hasText: 'Sur caillebotis n° 1' }).getByRole('button', { name: 'Retirer 1 bois', exact: true })",
+      "selector": null,
+      "startMs": 69888.44,
+      "endMs": 71924.189,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 71925.308,
+      "endMs": 71925.394,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 71926.029,
+      "endMs": 72653.55,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 72655.019,
+      "endMs": 73355.919,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBeUndefined\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 73362.888,
+      "endMs": 73363.114,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"poll toBeUndefined\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 72654.202,
+      "endMs": 73363.148,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('.camp-card').filter({ hasText: 'Sur caillebotis n° 1' }).locator('summary')",
+      "selector": null,
+      "startMs": 73386.385,
+      "endMs": 75475.5,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 75476.189,
+      "endMs": 75476.271,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 75476.72,
+      "endMs": 76320.902,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('.camp-card').filter({ hasText: 'Sur caillebotis n° 1' }).getByRole('button', { name: /Démonter/ })",
+      "selector": null,
+      "startMs": 76321.918,
+      "endMs": 78328.172,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 78328.742,
+      "endMs": 78328.808,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 78329.371,
+      "endMs": 78860.461,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": "locator('.camp-card').filter({ hasText: 'Sur caillebotis n° 1' }).getByRole('button', { name: /Confirmer/ })",
+      "selector": null,
+      "startMs": 78861.508,
+      "endMs": 80472.715,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 80473.6,
+      "endMs": 80473.693,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Click",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 80474.364,
+      "endMs": 81336.672,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Evaluate",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 81343.754,
+      "endMs": 81978.422,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBe\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 81992.764,
+      "endMs": 81992.836,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"poll toBe\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 81337.643,
+      "endMs": 81992.943,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toBeEnabled\"",
+      "subtitle": "locator('.camp-card').filter({ hasText: 'Plancher porteur' }).getByRole('button', { name: 'Déclasser le plancher' })",
+      "selector": null,
+      "startMs": 81993.535,
+      "endMs": 82578.58,
+      "error": null
+    },
+    {
+      "method": "expect",
+      "title": "Expect \"toEqual\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 82579.142,
+      "endMs": 82579.209,
+      "error": null
+    },
+    {
+      "method": "pw:api",
+      "title": "Close context",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 84904.257,
+      "endMs": 84942.746,
+      "error": null
+    },
+    {
+      "method": "fixture",
+      "title": "Fixture \"baseURL\"",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 84944.626,
+      "endMs": 84944.636,
+      "error": null
+    },
+    {
+      "method": "hook",
+      "title": "After Hooks",
+      "subtitle": null,
+      "selector": null,
+      "startMs": 84943.138,
+      "endMs": 84945.345,
+      "error": null
+    }
+  ]
+}
