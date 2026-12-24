@@ -68,7 +68,8 @@ test('débit aligné : transport coupé ne démarre ni ne prélève, retry réel
 });
 
 for(const covered of [true,false])test('vrai chronomètre du débit II '+(covered?'aligné sous auvent':'extérieur historique')+' sans accélération',async({browser},info)=>{
- test.setTimeout(120000);const c=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:'reduce'});
+ // Real SwiftShader time can be several times slower than simulation.
+ test.setTimeout(180000);const c=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:'reduce'});
  try{
   const page=await c.newPage(),s=fixture(),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   if(covered)expect(place(s,'auvent',{x:-9,z:17},0).ok).toBe(true);
@@ -86,11 +87,26 @@ for(const covered of [true,false])test('vrai chronomètre du débit II '+(covere
   expect(initial.bag.bois).toBe(s.bag.bois-3);const start=started.batch!.start;
   expect(production(started,initial.t)?.remaining).toBe(expected);
   await page.locator('#close-book').click();
-  // Normal simulation and its periodic saves; no virtual clock or time
-  // assignments after entry. Wall duration is measured, not assumed.
-  await expect.poll(async()=>{const v=await read(page),saw=v.buildings.find(b=>b.id===beforeSaw.id)!;return production(saw,v.t)?.remaining;},{timeout:90000,intervals:[1000,2000]}).toBe(0);
-  const ready=await read(page),elapsed=ready.t-start;expect(elapsed).toBeGreaterThanOrEqual(expected);
-  info.annotations.push({type:'temps mesuré',description:'simulation '+elapsed.toFixed(2)+' s · temps réel '+((Date.now()-wallStart)/1000).toFixed(2)+' s (inclut lecture autosave)'});
+  // The actual ready-station action is derived from the live native
+  // production remainder, not the periodically persisted copy. Never
+  // accelerate time or edit a state after boot. On slow cloud WebGL the
+  // next four-second simulation autosave can lag the ready action.
+  const readyAction=page.locator('#gather');
+  await expect(readyAction).toHaveAttribute('aria-label','Retirer 3 planches de la scierie',{timeout:130000});
+  await expect(readyAction).toBeEnabled();
+  const wallReady=Date.now();
+  // A confirmed normal save must persist the completed, not-yet-collected lot.
+  await page.locator('#pause').click();
+  await expect(page.locator('#pause-panel')).toBeVisible();
+  await page.locator('#save').click();
+  await expect(page.locator('#pause-feedback')).toContainText('Partie enregistrée');
+  const ready=await read(page),readySaw=ready.buildings.find(b=>b.id===beforeSaw.id)!;
+  const elapsed=ready.t-start;expect(elapsed).toBeGreaterThanOrEqual(expected);
+  expect(readySaw.batch?.start).toBe(start);expect(readySaw.batch?.covered).toBe(covered?true:undefined);
+  expect(production(readySaw,ready.t)?.remaining).toBe(0);
+  expect(ready.bag).toEqual(initial.bag);expect(ready.atelier?.planche).toBe(s.atelier!.planche);
+  info.annotations.push({type:'temps mesuré',description:'simulation enregistrée '+elapsed.toFixed(2)+' s · temps réel jusqu’au vrai geste '+((wallReady-wallStart)/1000).toFixed(2)+' s'});
+  await page.locator('#resume').click();
   await page.locator('#craft').click();await page.getByRole('button',{name:'Camp',exact:true}).click();
   const collect=page.getByRole('button',{name:/Récupérer ×3/});await expect(collect).toBeEnabled();await page.screenshot({path:info.outputPath('debit-mur-'+(covered?'couvert':'exterieur')+'.png')});
   await collect.click();const after=await read(page);expect(after.atelier?.planche).toBe(s.atelier!.planche+3);expect(after.bag).toEqual(initial.bag);
