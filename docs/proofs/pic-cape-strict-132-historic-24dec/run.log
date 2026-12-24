@@ -1,0 +1,11 @@
+Running 9 tests using 1 worker
+  ✓  1 tests/cape-doublee.spec.ts:6:61 › Cape doublée : chargée (15.0s)
+  ✓  2 tests/cape-doublee.spec.ts:6:61 › Cape doublée : refusée (13.2s)
+  ✓  3 tests/cape-doublee.spec.ts:6:61 › Cape doublée : tardive (20.0s)
+  ✓  4 tests/hero-upgrade-native.spec.ts:7:1 › carnet natif : base, tranchant, puis modèles complets II persistants (37.5s)
+  ✓  5 tests/hero-upgrade-native.spec.ts:22:1 › panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique (22.4s)
+  ✓  6 tests/hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base abort ne bloque ni reprise ni geste réel (11.4s)
+  ✓  7 tests/hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base held ne bloque ni reprise ni geste réel (12.0s)
+  ✓  8 tests/pic-carrier.spec.ts:36:1 › pic : deux gestes visibles au vrai basalte, aucun outil porté au repos (11.7s)
+  ✓  9 tests/pic-carrier.spec.ts:91:35 › GLB refusé : le pic équipé reste utilisable avec le geste de secours (4.6s)
+  9 passed (2.5m)
