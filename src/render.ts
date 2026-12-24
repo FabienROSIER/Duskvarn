@@ -72,6 +72,7 @@ import {bladeHeight,sawPose,sawStockY} from './scierie-modele.ts';
 import type {makePier,pierGeometry} from './ponton-blender.ts';
 import type {makeRockRefuge} from './refuge-blender.ts';
 import type {makeReserveBasalte} from './reserve-basalte-blender.ts';
+import {makeReserveBasalteBaked} from './reserve-basalte-baked.ts';
 import type {makeQuay} from './quai-rivage-blender.ts';
 import {buildQuay,quayLayout} from './quai-rivage-modele.ts';
 import {naturalLedgeVisible} from './refuge-modele.ts';
@@ -782,16 +783,17 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
   }
   let reserveAsset:Awaited<ReturnType<typeof makeReserveBasalte>>|undefined;
-  let reserveAttempted=false,reserveLoading=false;
-  canvas.dataset.reserveHauteModele='rivage';
+  let reserveAttempted=false,reserveLoading=false,reserveAttempts=0;
+  canvas.dataset.reserveHauteModele='masquee';
   function preloadReserve(retry=false){
     if(dead||reserveAsset||reserveLoading||(reserveAttempted&&!retry))return;
-    reserveAttempted=reserveLoading=true;
+    reserveAttempted=reserveLoading=true;const attempt=++reserveAttempts;
+    canvas.dataset.reserveHauteTransport='chargement';
     void import('./reserve-basalte-blender.ts').then(async({makeReserveBasalte})=>{
-      const asset=await makeReserveBasalte(new URL('./assets/reserve-basalte.glb',import.meta.url).href);
+      const asset=await constructionDeadline(()=>makeReserveBasalte(constructionRetryUrl(new URL('./assets/reserve-basalte.glb',import.meta.url).href,attempt)));
       if(dead){asset.dispose();return;}
-      reserveAsset=asset;shared.add(asset.model.geometry);
-    }).catch(()=>{/* Les vraies pierres Blender du Rivage restent utilisables. */})
+      reserveAsset=asset;shared.add(asset.model.geometry);canvas.dataset.reserveHauteTransport='blender';
+    }).catch(()=>{if(!dead)canvas.dataset.reserveHauteTransport='indisponible';/* Le même modèle dédié Blender synchrone reste utilisable. */})
       .finally(()=>{reserveLoading=false;});
   }
   /** Le fret d'un carnet n'est jamais le fret du suivant, même si la seed est identique.
@@ -823,7 +825,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     delete canvas.dataset.calcaireAiguilles;syncCalcaireStatus();canvas.dataset.optiqueAmersVisibles='0';
     citeScene=undefined;gouletOuvrages=undefined;gouletGestes=undefined;delete canvas.dataset.aiguillesLevier;delete canvas.dataset.aiguillesTablier;delete canvas.dataset.veillemerCordage;delete canvas.dataset.citeCaisson;delete canvas.dataset.aulnaieDigue;delete canvas.dataset.veillemerOuvrage;shoalDetail=null;
   }
-  function cleanSeaScenery(){delete canvas.dataset.amersRivage;delete canvas.dataset.amersOptiquesTriangles;cleanCable();if(seaScenery){const optics=seaScenery.getObjectByName('Optiques maritimes Blender');if(optics instanceof T.Mesh&&optics.material instanceof T.MeshBasicMaterial){optics.material.map?.dispose();optics.material.dispose();}stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;pierState=undefined;delete canvas.dataset.pontonSeed;pierStatus(pierFailed?'indisponible':'chargement');canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='rivage';}}
+  function disposeReserveBake(m:T.Mesh){
+    if(m.geometry===reserveAsset?.model.geometry)return;
+    const material=m.material;
+    if(material instanceof T.MeshPhysicalMaterial){material.map?.dispose();material.dispose();}
+    m.geometry.dispose();
+  }
+  function cleanSeaScenery(){delete canvas.dataset.amersRivage;delete canvas.dataset.amersOptiquesTriangles;cleanCable();if(seaScenery){const optics=seaScenery.getObjectByName('Optiques maritimes Blender');if(optics instanceof T.Mesh&&optics.material instanceof T.MeshBasicMaterial){optics.material.map?.dispose();optics.material.dispose();}if(shoreFox&&shoreFox.geometry!==reserveAsset?.model.geometry){seaScenery.remove(shoreFox);disposeReserveBake(shoreFox);}stage.remove(seaScenery);disposeTree(seaScenery);seaScenery=undefined;shoreFox=undefined;pier=undefined;pierState=undefined;delete canvas.dataset.pontonSeed;pierStatus(pierFailed?'indisponible':'chargement');canvas.dataset.reserveHaute='masquee';canvas.dataset.reserveHauteModele='masquee';}}
   function seaMarks(s:State){
     const c=new Clay(), glints=new Clay();
     const stone=s.chart.reef;
@@ -859,7 +867,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     const optics=makeMaritimeOptics(s.chart);
     seaScenery=new T.Group();seaScenery.add(mesh(c.geometry()),mesh(glints.geometry(),lampMat),optics);
-    shoreFox=mesh(foliage.rocks);seaScenery.add(shoreFox);
+    shoreFox=makeReserveBasalteBaked();seaScenery.add(shoreFox);
+    canvas.dataset.reserveHauteModele='blender-synchrone';
     shoreFox.position.set(s.shoal.reserve.x,worldHeight(s.seed,s.shoal.reserve.x,s.shoal.reserve.z),s.shoal.reserve.z);
     stage.add(seaScenery);
     canvas.dataset.amersRivage='blender';
@@ -918,6 +927,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(local&&s.shoal.reserve.left>0)preloadReserve();
     if(shoreFox){
       if(reserveAsset&&shoreFox.geometry!==reserveAsset.model.geometry){
+        disposeReserveBake(shoreFox);
         shoreFox.geometry=reserveAsset.model.geometry;
         shoreFox.material=reserveAsset.model.material;
         canvas.dataset.reserveHauteModele='blender';
@@ -1453,10 +1463,6 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(!slot.resource||slot.alive.material===model.material)continue;
       slot.alive.geometry=model.parts[slot.resource].geometry;
       slot.alive.material=model.material;
-    }
-    if(!reserveAsset&&shoreFox&&shoreFox.material!==model.material){
-      shoreFox.geometry=model.parts.rocks.geometry;
-      shoreFox.material=model.material;
     }
     if(canvas.dataset.ressources!=='blender')canvas.dataset.ressources='blender';
   }
