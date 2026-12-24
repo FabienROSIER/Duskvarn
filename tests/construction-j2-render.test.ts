@@ -65,3 +65,13 @@ test('J2 timeout/retry creates distinct request, late asset disposed and no fall
  assert.equal(slot.status(),'blender');assert.equal(urls[1],'https://example.test/construction-j2-060.glb?retry=2');
  slot.dispose();slot.dispose();assert.equal(drops,2);assert.deepEqual(states,['chargement','indisponible','chargement','blender']);
 });
+
+import {j2FrameCorrection} from '../src/construction-j2-render.ts';
+test('J2 compact portrait frame fits real projected bounds in measured HUD/builder band without moving instances',()=>{
+ const before={left:143,right:178,top:72,bottom:129},canvas={left:0,right:320,top:0,bottom:480};
+ const hud={left:10,right:270,top:8,bottom:126},panel={left:94,right:312,top:295,bottom:472};
+ const c=j2FrameCorrection(before,canvas,hud,panel);
+ assert.ok(c);assert.equal(c.scale,1);assert.ok(before.top+c.dy>hud.bottom+4);assert.ok(before.bottom+c.dy<panel.top-4);
+ assert.equal(c.dx,0);assert.deepEqual(before,{left:143,right:178,top:72,bottom:129});
+ assert.equal(j2FrameCorrection(before,canvas,hud,{...panel,top:140}),null);
+});

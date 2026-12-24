@@ -1,4 +1,4 @@
-import {makeJ2Pack,mountJ2,j2MountKey,clearJ2,j2PreviewKey} from './construction-j2-render.ts';
+import {makeJ2Pack,mountJ2,j2MountKey,clearJ2,j2PreviewKey,projectJ2Bounds,j2FrameCorrection,j2BoundsExposed} from './construction-j2-render.ts';
 import {planPlatform,type Platform} from './construction-elevation.ts';
 import {makeStationUpgrades,stationVariant,replaceStationMesh,type StationUpgradeName} from './station-upgrades.ts';
 import {floorContains,SQUARE_WALK_SURFACE} from './construction-support.ts';
@@ -1030,7 +1030,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       }
     }
     j2GhostRoot.visible=visible&&!!j2Ghost;
-    if(!visible||!j2Ghost){clearJ2(j2GhostRoot);j2GhostMounted='';delete canvas.dataset.j2Preview;delete canvas.dataset.j2PreviewPoses;delete canvas.dataset.j2PreviewKey;}
+    if(!visible||!j2Ghost){clearJ2(j2GhostRoot);j2GhostMounted='';delete canvas.dataset.j2Preview;delete canvas.dataset.j2PreviewPoses;delete canvas.dataset.j2PreviewKey;delete canvas.dataset.j2PreviewBounds;delete canvas.dataset.j2PreviewFrame;}
     else{
       void j2Asset.request();const pack=j2Asset.asset()?.model;
       // Only genuine authored components, same sockets and exact pivot as placed.
@@ -1038,8 +1038,26 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       const key=j2PreviewKey(j2Ghost.platform,j2Ghost.ramp,j2Ghost.rampOnly);
       if(key!==j2GhostMounted){if(mountJ2(j2GhostRoot,pack,j2Ghost.platform,j2Ghost.ramp,j2GhostMat,j2Ghost.rampOnly))j2GhostMounted=key;else j2GhostMounted='';}
       canvas.dataset.j2Preview=j2GhostMounted===key?(j2Ghost.valid?'valide':'refuse'):j2Asset.status();
-      if(j2GhostMounted===key){canvas.dataset.j2PreviewPoses=JSON.stringify(j2InstancePoses(j2GhostRoot));canvas.dataset.j2PreviewKey=key;}else{delete canvas.dataset.j2PreviewPoses;delete canvas.dataset.j2PreviewKey;}
+      if(j2GhostMounted===key){canvas.dataset.j2PreviewPoses=JSON.stringify(j2InstancePoses(j2GhostRoot));canvas.dataset.j2PreviewKey=key;}else{delete canvas.dataset.j2PreviewPoses;delete canvas.dataset.j2PreviewKey;delete canvas.dataset.j2PreviewBounds;delete canvas.dataset.j2PreviewFrame;}
     }
+  }
+  function frameJ2Preview(){
+    if(!j2GhostRoot.visible||!j2GhostMounted){delete canvas.dataset.j2PreviewBounds;delete canvas.dataset.j2PreviewFrame;return;}
+    const viewport=canvas.getBoundingClientRect(),hud=document.getElementById('hud')?.getBoundingClientRect(),panel=document.getElementById('build-panel')?.getBoundingClientRect();
+    let bounds=projectJ2Bounds(j2GhostRoot,lens,viewport);
+    if(!bounds||!hud||!panel){canvas.dataset.j2PreviewFrame='obscured';return;}
+    if(viewport.width<=380&&viewport.height<=520&&viewport.height>viewport.width){
+      const correction=j2FrameCorrection(bounds,viewport,hud,panel);
+      if(correction){
+        const cx=(lens.left+lens.right)/2,cy=(lens.top+lens.bottom)/2;
+        const w=(lens.right-lens.left)*correction.scale,h=(lens.top-lens.bottom)*correction.scale;
+        const x=cx-correction.dx*w/viewport.width,y=cy+correction.dy*h/viewport.height;
+        lens.left=x-w/2;lens.right=x+w/2;lens.bottom=y-h/2;lens.top=y+h/2;lens.updateProjectionMatrix();
+        bounds=projectJ2Bounds(j2GhostRoot,lens,viewport)??bounds;
+      }
+    }
+    canvas.dataset.j2PreviewBounds=JSON.stringify(bounds);
+    canvas.dataset.j2PreviewFrame=j2BoundsExposed(bounds,viewport,hud,panel)?'visible':'obscured';
   }
   canvas.dataset.stationUpgrades='attente';
   const stationUpgradeAsset=createAtelierAssetSlot(async n=>makeStationUpgrades(
@@ -2242,11 +2260,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       if(!seaMat.uniforms.uReefFoam.value)setReefFoam(s.chart);
       seaMat.uniforms.uSprayRain.value=waterExposure(s.chart,s.chart.reef.center,seaWeather(s.t));
     }else seaMat.uniforms.uSprayRain.value=0;
+    syncJ2(s);frameJ2Preview();
     const visibleLisiere=syncLisiere(s,dt);
     syncSky(elapsed,dark,storm,twilight);
     const clearedReeds=syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action,visibleLisiere);
     canvas.dataset.lisiereRoseaux=clearedReeds?'bas':'normaux';
-    syncSites(s);syncBuildings(s,storm);syncJ2(s);
+    syncSites(s);syncBuildings(s,storm);
     syncPatelle(s);animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     const floorTargets=s.buildings.filter(b=>b.kind==='caillebotis'&&b.angleSol===undefined&&canvas.dataset.ateliers==='blender'&&dist(b,s.player)<=9).flatMap(b=>{
@@ -2322,7 +2341,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     requestJ2(){void j2Asset.request();},
     presentJ2:syncJ2,
     invalidateJ2(){j2Root.clear();j2Mounted='';delete canvas.dataset.j2Mounted;delete canvas.dataset.j2Rendus;delete canvas.dataset.j2Poses;},
-    setJ2Ghost(platform:Platform|null,ramp:boolean,rampOnly:boolean,valid:boolean){j2Ghost=platform?{platform,ramp,rampOnly,valid}:null;if(!j2Ghost){clearJ2(j2GhostRoot);j2GhostMounted='';delete canvas.dataset.j2Preview;delete canvas.dataset.j2PreviewKey;delete canvas.dataset.j2PreviewPoses;}},
+    setJ2Ghost(platform:Platform|null,ramp:boolean,rampOnly:boolean,valid:boolean){j2Ghost=platform?{platform,ramp,rampOnly,valid}:null;if(!j2Ghost){clearJ2(j2GhostRoot);j2GhostMounted='';delete canvas.dataset.j2Preview;delete canvas.dataset.j2PreviewKey;delete canvas.dataset.j2PreviewPoses;delete canvas.dataset.j2PreviewBounds;delete canvas.dataset.j2PreviewFrame;}},
     requestFloorModels(){void ateliersAsset.request();void casierAsset.request();},
     setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean,floorId?:string|null){ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid,...(floorId?{floorId}:{})}:null;},
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},

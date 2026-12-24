@@ -417,3 +417,13 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 /* J2 LAB: dedicated readable plans; keep the ordinary catalogue's grid unchanged. */
 .blueprints #build-j2-kit,.blueprints #build-j2-ramp{grid-column:span 6}
 #j2-placement button{min-height:36px}
+/* Compact J2 catalogue: only the selected vertical-build mode collapses plans.
+   Existing ordinary construction layout remains untouched. */
+#j2-plans:not([hidden]){display:none}
+.blueprints #build-j2-kit,.blueprints #build-j2-ramp,#j2-next{min-height:44px}
+@media(max-width:900px) and (max-height:520px){
+ .builder[data-j2-active=true] #j2-plans:not([hidden]){display:inline-flex;align-items:center;justify-content:center}
+ .builder[data-j2-active=true][data-j2-plans=false] #build-blueprints{display:none}
+ .builder[data-j2-active=true] :is(#j2-plans,#cancel-build,#j2-next,#rotate,#place){min-height:44px;min-width:44px}
+ .builder[data-j2-active=true] #build-options {overflow-anchor:none}
+}

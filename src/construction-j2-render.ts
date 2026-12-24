@@ -61,3 +61,40 @@ export function j2MountKey(s:State){
 export function j2PreviewKey(p:Platform,ramp:boolean,rampOnly:boolean){
  return JSON.stringify([p.pose,p.datum,ramp,rampOnly]);
 }
+
+type Rect={left:number;right:number;top:number;bottom:number};
+/** Conservative screen envelope of the real authored meshes, not a second visual. */
+export function projectJ2Bounds(root:T.Group,camera:T.Camera,viewport:Rect):Rect|undefined{
+ root.updateWorldMatrix(true,true);
+ let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+ const v=new T.Vector3(),w=viewport.right-viewport.left,h=viewport.bottom-viewport.top;
+ for(const m of root.children){
+  if(!(m instanceof T.Mesh)||!m.visible)continue;
+  const box=m.geometry.boundingBox;if(!box)return;
+  for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
+    v.set(x,y,z).applyMatrix4(m.matrixWorld).project(camera);
+    const sx=viewport.left+(v.x+1)*w/2,sy=viewport.top+(1-v.y)*h/2;
+    if(!Number.isFinite(sx+sy))return;
+    left=Math.min(left,sx);right=Math.max(right,sx);top=Math.min(top,sy);bottom=Math.max(bottom,sy);
+  }
+ }
+ return Number.isFinite(left+right+top+bottom)?{left,right,top,bottom}:undefined;
+}
+/** Orthographic screen compensation in compact portrait only. A narrow band
+ * cannot be solved by shrinking the workpiece into an illegible proxy. */
+export function j2FrameCorrection(bounds:Rect,viewport:Rect,hud:Rect,panel:Rect){
+ const top=Math.max(viewport.top,hud.bottom)+8,bottom=Math.min(viewport.bottom,panel.top)-8;
+ const left=viewport.left+8,right=viewport.right-8,w=right-left,h=bottom-top;
+ if(h<40||w<40)return null;
+ const bw=bounds.right-bounds.left,bh=bounds.bottom-bounds.top;
+ const scale=Math.max(1,bw/w,bh/h);
+ if(!Number.isFinite(scale)||scale>1.25)return null;
+ const vx=(viewport.left+viewport.right)/2,vy=(viewport.top+viewport.bottom)/2;
+ const x=vx+((bounds.left+bounds.right)/2-vx)/scale,y=vy+((bounds.top+bounds.bottom)/2-vy)/scale;
+ const half=bw/(2*scale),targetX=Math.max(left+half,Math.min(right-half,x));
+ return {dx:targetX-x,dy:(top+bottom)/2-y,scale};
+}
+export function j2BoundsExposed(b:Rect,viewport:Rect,...obstacles:Rect[]){
+ return b.left>=viewport.left+4&&b.right<=viewport.right-4&&b.top>=viewport.top+4&&b.bottom<=viewport.bottom-4&&
+  obstacles.every(o=>b.right<=o.left-4||b.left>=o.right+4||b.bottom<=o.top-4||b.top>=o.bottom+4);
+}

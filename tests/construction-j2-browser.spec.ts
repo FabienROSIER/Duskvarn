@@ -1,5 +1,5 @@
 import {expect,test,type Locator} from '@playwright/test';
-import {newWorld,stock,discover,serialize,restore,placeJ2Kit,attachJ2Ramp,constructionGround} from '../src/world.ts';
+import {newWorld,stock,discover,serialize,restore,placeJ2Kit,attachJ2Ramp,constructionGround,dist} from '../src/world.ts';
 import {worldPoint} from '../src/construction-elevation.ts';
 import {holdNativeTouch} from './native-touch-hold.ts';
 const key='duskvarn-v1-1',pose={x:-25,z:18,a:Math.PI};
@@ -13,7 +13,7 @@ for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true
  try{
   const page=await context.newPage(),input=await context.newCDPSession(page),s=camp(),canvas=page.locator('#scene'),errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));
-  const activate=(l:Locator)=>touch?l.tap():l.click();
+  const activate=(l:Locator)=>touch?l.tap({timeout:10000}):l.click({timeout:10000});
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
   await page.goto('/');await activate(page.locator('#continue'));
   await expect(canvas).toHaveAttribute('data-hero','blender',{timeout:30000});
@@ -25,9 +25,29 @@ for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true
     await expect(canvas).toHaveAttribute('data-j2-preview','valide');
     await expect(page.locator('#build-placement-status')).toContainText('7 bois, 3 pierre, 2 planches, 1 corde');
     await expect(page.locator('#place')).toBeEnabled();
+    await expect(canvas).toHaveAttribute('data-j2-preview-frame','visible');
+    // Measured real mesh bounds must lie outside the actual HUD and sheet.
+    const measure=await page.evaluate(()=>{
+      const rect=(id:string)=>{const b=document.getElementById(id)!.getBoundingClientRect();return {top:b.top,bottom:b.bottom,left:b.left,right:b.right,height:b.height,width:b.width};};
+      const ghost=JSON.parse(document.getElementById('scene')!.dataset.j2PreviewBounds!);
+      return {ghost,hud:rect('hud'),panel:rect('build-panel'),place:rect('place'),rotate:rect('rotate'),plans:rect('j2-plans'),
+        exposed:document.elementFromPoint((ghost.left+ghost.right)/2,(ghost.top+ghost.bottom)/2)?.id==='scene'};
+    });
+    expect(measure.exposed).toBe(true);expect(measure.ghost.bottom-measure.ghost.top).toBeGreaterThan(20);
+    if(touch){
+      await expect(page.locator('#build-blueprints')).toBeHidden();
+      expect(measure.place.height).toBeGreaterThanOrEqual(44);expect(measure.rotate.height).toBeGreaterThanOrEqual(44);expect(measure.plans.height).toBeGreaterThanOrEqual(44);
+    }
+    if(width===320){expect(measure.ghost.top).toBeGreaterThanOrEqual(measure.hud.bottom+4);expect(measure.ghost.bottom).toBeLessThanOrEqual(measure.panel.top-4);}
   }
   await kitMode();await page.screenshot({path:info.outputPath('j2-ghost.png')});
-  await activate(page.locator('#cancel-build'));expect((await read()).j2).toBeUndefined();expect((await read()).bag).toEqual(s.bag);
+  if(touch){
+    const before=await canvas.getAttribute('data-j2-preview-poses');
+    await activate(page.locator('#j2-plans'));await expect(page.locator('#build-blueprints')).toBeVisible();await expect(page.locator('#place')).toBeDisabled();
+    await activate(page.locator('#j2-plans'));await expect(page.locator('#build-blueprints')).toBeHidden();await expect(page.locator('#place')).toBeEnabled();
+    expect(await canvas.getAttribute('data-j2-preview-poses')).toBe(before);
+  }
+  await activate(page.locator('#cancel-build'));await expect(canvas).not.toHaveAttribute('data-j2-preview-bounds',/.+/);expect((await read()).j2).toBeUndefined();expect((await read()).bag).toEqual(s.bag);
   await kitMode();const preview=JSON.parse((await canvas.getAttribute('data-j2-preview-poses'))!);await activate(page.locator('#place'));
   await expect(canvas).toHaveAttribute('data-j2-rendus','4|1|0');
   const kit=(await read()).j2!.kits[0];
@@ -59,7 +79,7 @@ for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true
   const resume=page.locator('#resume');if(await resume.isVisible()){await expect(resume).toBeEnabled();await activate(resume);}
   await activate(page.locator('#craft'));await activate(page.getByRole('button',{name:'Camp',exact:true}));
   const card=page.locator('.camp-card').filter({hasText:'Palier n° 1'});
-  await activate(card.locator('summary'));await expect(card.getByRole('button',{name:/Démonter la rampe/})).toBeDisabled();
+  await activate(card.locator('summary'));await expect(card.getByRole('button',{name:/Démonter la rampe/})).toBeDisabled();await expect(card).toContainText('Redescends avant le démontage.');
   await activate(page.locator('#close-book'));
   if(touch){
     const bb=(await page.locator('#joystick').boundingBox())!,back={x:bb.x+bb.width/2,y:bb.y+bb.height/2},br=Math.max(22,Math.min(bb.width,bb.height)*.34);
@@ -68,7 +88,22 @@ for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true
     await holdNativeTouch(async()=>{await expect.poll(()=>canvas.getAttribute('data-j2-actor'),{timeout:10000}).toBeNull();});
     await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }else{await page.keyboard.down('s');await expect.poll(()=>canvas.getAttribute('data-j2-actor'),{timeout:10000}).toBeNull();await page.keyboard.up('s');}
-  expect((await read()).j2?.on).toBeUndefined();
+  let ground=await read();expect(ground.j2?.on).toBeUndefined();
+  // Real input release on cloud SwiftShader can overshoot the approach.
+  // Walk back in short pulses, never re-enter the ramp, rather than changing
+  // the game's 3.5m interaction reach or editing the player coordinates.
+  for(let n=0;dist(ground.player,pose)>3.45&&n<14;n++){
+    if(touch){
+      const bb=(await page.locator('#joystick').boundingBox())!,org={x:bb.x+bb.width/2,y:bb.y+bb.height/2},r=Math.max(22,Math.min(bb.width,bb.height)*.34);
+      await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[org]});
+      await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:org.x,y:org.y-r*.42}]});
+      await holdNativeTouch(()=>page.waitForTimeout(180));
+      await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    }else await page.keyboard.press('w',{delay:90});
+    ground=await read();expect(ground.j2?.on).toBeUndefined();
+  }
+  expect(dist(ground.player,pose)).toBeLessThanOrEqual(3.45);
+  await page.screenshot({path:info.outputPath('j2-retour-sol.png')});
   await activate(page.locator('#craft'));await activate(page.getByRole('button',{name:'Camp',exact:true}));
   await activate(card.locator('summary'));await activate(card.getByRole('button',{name:/Démonter la rampe/}));await activate(card.getByRole('button',{name:/Confirmer/}));
   await expect(canvas).toHaveAttribute('data-j2-rendus','4|1|0');
