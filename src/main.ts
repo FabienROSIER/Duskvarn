@@ -1,4 +1,5 @@
 import {ajustable,joindre,type Pose} from './jonctions.ts';
+import {toggleLiaison} from './construction-liaison.ts';
 import {clochesQuayStatusHint} from './quai-cloches-blender.ts';
 import {canotAssetBarrier,canotEmbarkBarrier,canotRestorePolicy} from './canot-display.ts';
 import {cableCommandBlocked,heavyCableCommandBlocked,cableBuildBlocked,cableTransitBlocked} from './cable-model-guard.ts';
@@ -723,7 +724,7 @@ function getPlace():Pose{
   }
   return {...p,a:angle};
 }
-$('snap').onclick=()=>{if(explicitAlignment){explicitAlignment=false;snapWalls=true;}else if(mode&&ajustable(mode))snapFurniture=!snapFurniture;else snapWalls=!snapWalls;highlightBuild();renderGhost();hud();};
+$('snap').onclick=()=>{const next=toggleLiaison(mode,explicitAlignment,snapWalls,snapFurniture);explicitAlignment=next.explicit;snapWalls=next.walls;snapFurniture=next.furniture;highlightBuild();renderGhost();hud();};
 surveyAlign.onclick=()=>{
   if(blocked()||!mode)return;const match=alignChalk(session,mode,getPlace(),allowCrate);if(!match)return;
   placement=match.point;angle=match.angle;explicitAlignment=true;highlightBuild();renderGhost();hud();
