@@ -120,7 +120,7 @@ for layer in range(2):
     v.co.y-=front*(.020*f+.032*f*abs(cos(a)))
     if j>=4 and front>.55:v.co.z-=.042*f*abs(cos(3*a))
 # project all cloth faces into textile tiles; UVs remain editable.
-uv=m.uv_layers.active
+uv=m.uv_layers.active;uv.name='Atlas UV'
 for p in m.polygons:
  rows=[(idx%168)//28 for idx in p.vertices]
  tile=4 if min(rows)==0 or max(rows)==5 else 5
@@ -151,6 +151,10 @@ mesh('Pelerine de pluie - piece cousue',V,F,T)
 exported('Veste',parts[:])
 bpy.ops.object.select_all(action='DESELECT')
 for o in bpy.data.collections['EXPORT'].objects:o.select_set(True)
+for m in list(bpy.data.materials):
+ if not m.users:bpy.data.materials.remove(m)
+for i in list(bpy.data.images):
+ if not i.users:bpy.data.images.remove(i)
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(D/'HerosAmeliorations.blend'),compress=True)
 bpy.ops.export_scene.gltf(filepath=str(D/'heros-ameliorations.glb'),use_selection=True,export_yup=True,export_extras=True)
