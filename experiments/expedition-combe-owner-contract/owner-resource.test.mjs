@@ -137,7 +137,7 @@ test('owner harvest: real guarded route, same world, pure preview and single-use
  assert.equal(a.world.previewLocalSupply(w,'planche','pose-1','pose-2').ok,false);
  const t=prepare(o,n.id);assert.equal(a.save.saveExpedition(s),before);
  assert.ok(o.commitGather(t).ok);
- assert.deepEqual(identity(s),refs);assert.equal(w,refs.world);
+ for(const key of ['world','homeNodes','shoalNodes','combe'])assert.equal(identity(s)[key],refs[key]);assert.equal(w,refs.world);
  assert.deepEqual([...w.nodes,...w.shoal.nodes],ordinaryNodes);
  assert.deepEqual({player:{x:w.player.x,z:w.player.z,a:w.player.a},region:w.region,nav:w.nav,t:w.t},dormant);
  const amount=left-n.left;assert.equal(amount,1);assert.equal(w.player.stamina,stamina-4);assert.deepEqual(w.bag,{...bag,[n.kind]:bag[n.kind]+amount});
@@ -185,7 +185,7 @@ test('spoofed foot coordinate cannot authorize harvest on a live owner, even if 
  const site=a.camp.nativeCampSite(s),candidate=[.01,-.01,.02,-.02].map(dx=>({x:original.x+dx,z:original.z})).find(q=>site.standable(q));
  assert.ok(candidate);s.massif.trip.foot=candidate;assert.equal(a.camp.reachNativeCombe(s),n);
  refuseUnchanged(a,o,()=>o.commitGather(ticket));refuseUnchanged(a,o,()=>o.prepareGather(n.id));
- assert.deepEqual(identity(s),seen);
+ for(const key of ['world','homeNodes','shoalNodes','combe'])assert.equal(identity(s)[key],seen[key]);
 });
 test('shared transaction: sealed pre-resume tired/cap controls, upgraded renewable wood and repousse',async()=>{
  const a=await graph();await nearWood(a);
@@ -194,7 +194,7 @@ test('shared transaction: sealed pre-resume tired/cap controls, upgraded renewab
   // Preview may reject immediately, or reserve a valid selection whose native
   // transaction refuses. In both cases the result is refusal and bytes unchanged.
   const before=a.save.saveExpedition(o.session),q=o.prepareGather(n.id),r=q.ok?o.commitGather(q.ticket):q;
-  no(r);assert.equal(a.save.saveExpedition(o.session),before,scenario);
+  no(r);assert.equal(r.why,scenario==='tired'?'Reprends ton souffle.':'Le sac ne peut pas prendre cette récolte.');assert.equal(a.save.saveExpedition(o.session),before,scenario);
   if(q.ok)refuseUnchanged(a,o,()=>o.commitGather(q.ticket));
  }
  const {owner:o}=await resumeCheckpoint(a,routeCheckpoint,w=>{w.axe=true;w.atelier={...a.world.stock(w),bench2:true,lame:true,axe2:true,pic:true,pick2:true};});
