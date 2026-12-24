@@ -1,0 +1,60 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:252) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:265) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"tier":"base","pulse":{"ms":350,"amplitude":0.6,"dir":1,"before":0.9105161816813052,"after":2.602516519169817,"a":1.5707963267948966,"t":455.03333333332876}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.3999999551212085,"dir":1,"before":2.602516519169817,"after":3.9498495933601903,"a":1.5707963267948966,"t":457.33333333332666}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.22083332291504187,"dir":1,"before":3.9498495933601903,"after":4.7282868178593755,"a":1.5707963267948966,"t":459.7333333333245}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.1173177345507885,"dir":1,"before":4.7282868178593755,"after":5.086692476509546,"a":1.5707963267948966,"t":462.0666666666557}}
+{"tier":"base","pulse":{"ms":150,"amplitude":0.06965740760262756,"dir":1,"before":5.086692476509546,"after":5.255843783537083,"a":1.5707963267948966,"t":464.21666666665374}}
+{"tier":"base","pulse":{"ms":150,"amplitude":0.055,"dir":1,"before":5.255843783537083,"after":5.406635491720207,"a":1.5707963267948966,"t":466.38333333331843}}
+{"tier":"base","pulse":{"ms":150,"amplitude":0.055,"dir":1,"before":5.406635491720207,"after":5.522960523747189,"a":1.5707963267948966,"t":468.43333333331657}}
+{"tier":"I","pulse":{"ms":350,"amplitude":0.6,"dir":1,"before":0.9105161816813052,"after":3.119516622291305,"a":1.5707963267948966,"t":455.833333333328}}
+{"tier":"I","pulse":{"ms":350,"amplitude":0.33124994140824465,"dir":1,"before":3.119516622291305,"after":4.235276664640357,"a":1.5707963267948966,"t":458.2833333333258}}
+{"tier":"I","pulse":{"ms":350,"amplitude":0.18287759535118994,"dir":1,"before":4.235276664640357,"after":4.937221667077781,"a":1.5707963267948966,"t":460.7166666666569}}
+{"tier":"I","pulse":{"ms":150,"amplitude":0.08953384502706442,"dir":1,"before":4.937221667077781,"after":5.091518226928933,"a":1.5707963267948966,"t":462.73333333332175}}
+{"tier":"I","pulse":{"ms":150,"amplitude":0.06901568547238988,"dir":1,"before":5.091518226928933,"after":5.210455164619049,"a":1.5707963267948966,"t":464.8166666666532}}
+{"tier":"I","pulse":{"ms":150,"amplitude":0.055,"dir":1,"before":5.210455164619049,"after":5.344013534724102,"a":1.5707963267948966,"t":466.93333333331793}}
+{"tier":"I","pulse":{"ms":150,"amplitude":0.055,"dir":1,"before":5.344013534724102,"after":5.477571904829155,"a":1.5707963267948966,"t":469.0499999999827}}
+{"tier":"II","pulse":{"ms":350,"amplitude":0.6,"dir":1,"before":0.9105161816813052,"after":2.602516519169817,"a":1.5707963267948966,"t":455.9166666666613}}
+{"tier":"II","pulse":{"ms":350,"amplitude":0.3999999551212085,"dir":1,"before":2.602516519169817,"after":3.73051630221292,"a":1.5707963267948966,"t":458.23333333332585}}
+{"tier":"II","pulse":{"ms":350,"amplitude":0.24999998397185969,"dir":1,"before":3.73051630221292,"after":4.337599739337366,"a":1.5707963267948966,"t":460.46666666665715}}
+{"tier":"II","pulse":{"ms":350,"amplitude":0.16927080350318333,"dir":1,"before":4.337599739337366,"after":4.81494319661775,"a":1.5707963267948966,"t":462.7166666666551}}
+{"tier":"II","pulse":{"ms":350,"amplitude":0.10579427992866423,"dir":1,"before":4.81494319661775,"after":5.038698053602052,"a":1.5707963267948966,"t":464.8166666666532}}
+  ✘  1 tests/hero-lisibilite-ab.spec.ts:17:1 › A/B haches à la caméra normale : base/I/II acquis, même marche vers une vraie clairière (4.0m)
+
+
+  1) tests/hero-lisibilite-ab.spec.ts:17:1 › A/B haches à la caméra normale : base/I/II acquis, même marche vers une vraie clairière 
+
+    Test timeout of 240000ms exceeded.
+
+    Error: browserContext.close: Target page, context or browser has been closed
+
+      81 |    const pos={tier,x:saved.player.x,z:saved.player.z,a:saved.player.a,t:saved.t,packRequests:requests,pulses};measures.push(pos);
+      82 |    if(measures.length>1){const ref=measures[0];expect(Math.hypot(pos.x-ref.x,pos.z-ref.z)).toBeLessThan(.25);expect(Math.abs(pos.a-ref.a)).toBeLessThan(.01);expect(Math.abs(pos.t-ref.t)).toBeLessThan(8);}
+    > 83 |   }finally{await context.close();}
+         |            ^
+      84 |  }
+      85 |  await info.attach(pack+'-mesures-position-temps',{body:JSON.stringify(measures,null,2),contentType:'application/json'});
+      86 | });
+        at <clone-new>/tests/hero-lisibilite-ab.spec.ts:83:12
+
+    Error Context: test-results/hero-lisibilite-ab-A-B-hac-897b7-he-vers-une-vraie-clairière/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/hero-lisibilite-ab-A-B-hac-897b7-he-vers-une-vraie-clairière/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/hero-lisibilite-ab-A-B-hac-897b7-he-vers-une-vraie-clairière/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/hero-lisibilite-ab.spec.ts:17:1 › A/B haches à la caméra normale : base/I/II acquis, même marche vers une vraie clairière 
