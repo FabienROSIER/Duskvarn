@@ -1,0 +1,19 @@
+[WebServer] (node:23) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:36) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:61) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/station-upgrade-native.spec.ts:8:1 › bâtis complets II : quatre remplacements simultanés, reprise et productions (17.2s)
+  ✓  2 tests/station-upgrade-native.spec.ts:18:1 › pack indisponible : vrai bâti ancien, achat neuf bloqué puis rétabli sans dépense ni perte (36.1s)
+  ✓  3 tests/station-upgrade-native.spec.ts:33:1 › achat Établi II attend aussi le pack historique réellement validé (35.1s)
+  ✓  4 tests/station-upgrade-native.spec.ts:53:1 › cartes : vrai niveau acquis vs ancien modèle, retry de la carte sans débit ni freeze du pack optionnel (18.6s)
+  ✓  5 tests/station-upgrade-native.spec.ts:74:1 › achat neuf local : pack absent refuser brace/improve, retry de carte puis seul ID choisi débité (17.8s)
+
+  5 passed (2.2m)
+
+EXIT=0

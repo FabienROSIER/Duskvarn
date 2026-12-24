@@ -1,0 +1,51 @@
+✖ achat neuf : seuls le vrai bâti courant, sa pose et sa cible acceptée autorisent (146.956298ms)
+✔ carte : niveau acquis indépendant du modèle affiché, aucun explicite (4.185588ms)
+✖ les deux niveaux de secours sont explicitement distincts (0.768593ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 942.932765
+
+✖ failing tests:
+
+test at tests/station-mounted-upgrade.test.ts:9:1
+✖ achat neuf : seuls le vrai bâti courant, sa pose et sa cible acceptée autorisent (146.956298ms)
+  AssertionError [ERR_ASSERTION]: unaccepted pack
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://./tests/station-mounted-upgrade.test.ts:30:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/station-mounted-upgrade.test.ts:51:1
+✖ les deux niveaux de secours sont explicitement distincts (0.768593ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /II.*I provisoire/. Input:
+  
+  'Niveau acquis II · modèle I Blender monté'
+  
+      at TestContext.<anonymous> (file://./tests/station-mounted-upgrade.test.ts:52:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Niveau acquis II · modèle I Blender monté',
+    expected: /II.*I provisoire/,
+    operator: 'match',
+    diff: 'simple'
+  }
