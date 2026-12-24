@@ -2078,6 +2078,20 @@ function applyDelta(nodes:Node[],delta:unknown):boolean{
   }
   return true;
 }
+/** Paid placement still stops at 100 parts. The historical opening choice
+ * may append one free quest sail even at that cap. At 101 this must be the
+ * exact, last-issued unpaid refuge roof, not a paid or anonymous extra part.
+ * Ordinary historical saves without J2 retain their own existing reader. */
+function j2CapValid(s:State){
+  const total=s.buildings.length+j2Parts(s);
+  if(total<=100)return true;
+  if(total!==101||s.choice!=='toit'||!Number.isSafeInteger(s.serial))return false;
+  const sail=s.buildings.find(b=>b.id==='pose-'+s.serial);
+  return !!sail&&sail.kind==='toit'&&sail.roofPaid===undefined&&sail.x===s.shelter.x&&sail.z===s.shelter.z&&sail.a===0&&
+    Object.keys(sail).every(k=>['id','kind','x','z','a'].includes(k))&&
+    s.buildings.every(b=>b===sail||Number(b.id.slice(5))<s.serial)&&
+    !!s.j2?.kits.every(k=>Number(k.id.slice(5))<s.serial);
+}
 function readJ2(s:State,j:unknown,ids:Set<string>){
   if(!s.atelier?.bench2||!record(j)||Object.keys(j).some(k=>k!=='kits'&&k!=='on')||!Array.isArray(j.kits)||!j.kits.length||j.kits.length>100)return false;
   s.j2={kits:[]};
@@ -2087,7 +2101,7 @@ function readJ2(s:State,j:unknown,ids:Set<string>){
       !finite(k.a,-100,100)||(k.ramp!==undefined&&k.ramp!==true)||!point(k))return false;
     const kit=k as J2Kit;ids.add(kit.id);s.j2.kits.push(kit);
   }
-  if(s.buildings.length+j2Parts(s)>100||s.j2.kits.some(k=>!j2ValidPlan(s,k).ok))return false;
+  if(!j2CapValid(s)||s.j2.kits.some(k=>!j2ValidPlan(s,k).ok))return false;
   if(j.on!==undefined){
     if(!record(j.on)||Object.keys(j.on).length!==2||s.region!=='home'||atSea(s)||
       (j.on.part!=='ramp'&&j.on.part!=='deck'))return false;
