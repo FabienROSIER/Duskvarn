@@ -354,9 +354,6 @@ body.aboard .field-tools{display:flex;width:auto}body.aboard .field-tools :is(#a
  .builder .blueprints button {font-size:clamp(.79rem,3.8vw,.94rem)}
  /* Huit plans tiennent sur deux rangées sans enlever la place de l’aide. */
  .builder .blueprints button:nth-child(n+5) {grid-column:span 3}
- /* Le neuvième plan porte un nom long : deux colonnes conservent sa lisibilité. */
- .builder .blueprints #build-deck {grid-column:span 6}
- .builder .blueprints #build-auvent {grid-column:span 6}
  body:has(#build-panel:not([hidden])) .messages {bottom:max(calc(var(--edge-bottom) + 243px),52dvh)}
  body:has(#build-panel:not([hidden])) .cameras {display:none}
 }
@@ -420,3 +417,34 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 #build-anchor-status[data-anchor=confirme] {color:#d3ebcc}
 #build-anchor-status[data-anchor=refuse] {color:#f2b49e}
 .build-status-row:has(#build-anchor-status:not([hidden])) {flex-wrap:wrap}
+
+/* Inventaire des plans réels : la région de défilement existante garde la
+   hauteur du panneau. Les commandes de pose restent hors de ce catalogue. */
+#build-catalogue.blueprints { display:block; margin-bottom:5px }
+.build-family-nav {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px;margin:2px 0 6px;font-size:.81rem;color:var(--foam)}
+.build-family-nav select {width:100%;min-width:44px;min-height:44px;padding:4px 5px;background:#273f40;color:var(--foam);border:1px solid var(--line);border-radius:6px;text-overflow:ellipsis}
+.build-family {margin:5px 0 7px;min-width:0}
+.build-family h3 {margin:0 0 3px;padding:0 1px;color:#ffdda0;font-size:.81rem;font-weight:650;line-height:1.2}
+.build-family-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.build-card {display:flex;min-width:0}
+.build-family[data-plan-count="1"] .build-card {grid-column:1/-1}
+.builder .blueprints .build-card button {width:100%;min-width:44px;min-height:44px;display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:auto auto;gap:3px 4px;align-content:center;align-items:center;text-align:left;padding:5px;font-size:.79rem;line-height:1.15;overflow-wrap:anywhere;white-space:normal}
+.builder .blueprints .build-card button .icon {grid-row:1;grid-column:1;width:20px;height:20px;align-self:center;justify-self:center}
+.build-card-meta {grid-row:2;grid-column:1/-1;display:grid;gap:2px;color:#d9e3da;font-size:.72rem;line-height:1.2;font-weight:500;overflow-wrap:anywhere}
+.build-card-meta small {font-size:1em;color:#ffdda0}
+.builder .blueprints .build-card button[aria-pressed=true] .build-card-meta {color:#f3ecdc}
+.builder .blueprints .build-card button[aria-pressed=true] .build-card-meta small {color:#fff3cc}
+#build-panel .placement button,#build-panel .builder-title button,#build-panel .floor-placement button,#build-panel .build-status-row button {min-width:44px;min-height:44px}
+@media (max-width:380px) and (orientation:portrait){
+ .builder .blueprints .build-card button {font-size:.77rem;grid-template-columns:20px minmax(0,1fr);padding:4px 3px;gap:3px}
+}
+
+/* Une liste plus longue défile sans élargir le masque de visée. Le portrait
+   compact garde son budget existant pour les commandes de surface. */
+@media (max-width:600px) and (orientation:portrait) and (min-height:521px){
+ #build-panel {max-height:calc(50dvh - var(--edge-bottom))}
+ body:has(#build-panel:not([hidden])) .messages {bottom:calc(var(--edge-bottom) + var(--builder-measured-height,50dvh) + 6px)}
+}
+@media (max-width:380px) and (orientation:portrait) and (max-height:520px){
+ #build-panel[data-catalogue=ouvert]:not([data-moving=true]) {max-height:calc(50dvh - var(--edge-bottom))}
+}

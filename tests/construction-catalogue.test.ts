@@ -12,3 +12,35 @@ test('le retour de construction garde la fenêtre de lecture existante 9–18 se
  assert.equal(feedbackDuration('Emplacement occupé.'),9000);
  assert.equal(feedbackDuration(Array(100).fill('mot').join(' ')),18000);
 });
+
+import {catalogueFamilies,planCard} from '../src/construction-catalogue.ts';
+import {costs,costText} from '../src/world.ts';
+import {readFileSync} from 'node:fs';
+test('familles de vrais plans : exhaustivité, prix natifs et aucune section vide avant Établi II',()=>{
+ const initial=catalogueFamilies(false),late=catalogueFamilies(true);
+ assert.equal(initial.length,4);assert.equal(late.length,5);
+ const ids=(groups:ReturnType<typeof catalogueFamilies>)=>groups.flatMap(g=>g.plans.map(p=>p.kind));
+ assert.equal(ids(initial).length,8);assert.equal(new Set(ids(initial)).size,8);assert(!ids(initial).includes('auvent'));assert(!ids(initial).includes('caillebotis'));
+ assert.deepEqual([...ids(late)].sort(),Object.keys(costs).sort());assert.equal(new Set(ids(late)).size,10);
+ assert(initial.every(g=>g.plans.length>0));assert(late.every(g=>g.plans.length>0));
+ for(const family of late)for(const card of family.plans)assert.equal(card.cost,costText(costs[card.kind]));
+ assert.equal(planCard('etabli',false).detail,'I · II au carnet');assert.equal(planCard('etabli',true).detail,'II');
+ assert.equal(planCard('porte',true).detail,'Établi à proximité');assert.equal(planCard('caillebotis',true).detail,'Plan Établi II');
+ assert.equal(planCard('auvent',false).unlocked,false);assert.equal(planCard('auvent',true).unlocked,true);
+ assert.equal(planCard('casier',true).detail,'Sol / plancher');assert.equal(planCard('casier',false).detail,'Sol');
+});
+test('markup conserve chaque bouton/icône/nom et un coût descriptif ; aucune commande LAB J2 exposée',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const catalogue=html.slice(html.indexOf('id="build-catalogue"'),html.indexOf('id="floor-placement"'));
+ assert.match(catalogue,/id="build-family-jump"/);
+ for(const family of catalogueFamilies(true)){
+  assert.match(catalogue,new RegExp(`data-build-family="${family.id}"`));
+  for(const plan of family.plans){
+   assert.match(catalogue,new RegExp(`data-build-card="${plan.kind}"`));
+   const button=catalogue.match(new RegExp(`<button[^>]*data-build="${plan.kind}"[^>]*>.*?</button>`))?.[0];assert(button,plan.kind);
+   assert.match(button!,new RegExp(`aria-describedby="build-card-meta-${plan.kind}"`));
+   assert.match(button!,new RegExp(`href="#plan-${plan.kind}"`));assert.match(button!,/data-build-cost/);
+  }
+ }
+ assert.doesNotMatch(catalogue,/build-j2-kit|build-j2-ramp|j2-next|pilotis|Rampe liée/);
+});

@@ -2,8 +2,8 @@ import type { Build } from './world.ts';
 
 /** What the placed object actually does, and how the player uses it. */
 export const buildHelp = {
-  auvent: ["Auvent de travail", "Plan Établi II · 6 bois, 4 fibres. En mode Lié, vise la scierie ou son emplacement sous l’auvent. Garde le passage avant libre. Pas de bonus thermique ni de vitesse."],
-  caillebotis: ['Caillebotis', 'En mode Lié, vise le coin de deux murs pour tailler les lattes. 25 % de froid humide en moins. N’abrite pas le feu.'],
+  auvent: ["Auvent de travail", "En mode Lié, vise la scierie ou son emplacement sous l’auvent. Garde le passage avant libre. Pas de bonus thermique ni de vitesse."],
+  caillebotis: ['Caillebotis', 'Plan Établi II. En mode Lié, vise le coin de deux murs pour tailler les lattes. 25 % de froid humide en moins. N’abrite pas le feu ; peut porter un casier sur appuis valides.'],
   feu: ['Foyer', 'Réchauffe à proximité. Pose-le sous un toit pour le garder allumé sous la pluie.'],
   porte: ['Porte', 'Requiert un établi à proximité. Ouvre-la ou ferme-la depuis chaque côté.'],
   mur: ['Mur', 'Bloque une charge. Reste derrière, loin des extrémités.'],
