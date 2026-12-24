@@ -18,8 +18,8 @@ test('portrait court : choix compact, trois commandes tactiles, ancrage et refus
  const panel=page.locator('#build-panel'),catalogue=page.locator('#build-catalogue'),toggle=page.locator('#change-build-plan');
  await expect(catalogue).toBeVisible();await expect(toggle).toHaveAttribute('aria-expanded','true');
  const opened=await panel.boundingBox();expect(opened).not.toBeNull();
- // Keep an exact inventory: the three new elevated plans coexist with the ten historical plans.
- const expected=['caillebotis','j2-kit','j2-ramp','j2-extension','mur','porte','toit','auvent','etabli','scierie','jardin','casier','feu'];
+ // Keep an exact inventory: the three elevated plans, the new window and the ten historical plans coexist.
+ const expected=['caillebotis','j2-kit','j2-ramp','j2-extension','mur','porte','fenetre','toit','auvent','etabli','scierie','jardin','casier','feu'];
  await expect(catalogue.locator('[data-build]')).toHaveCount(expected.length);
  expect(await catalogue.locator('[data-build]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-build')))).toEqual(expected);
  for(const kind of expected.filter(kind=>kind!=='j2-extension'))await expect(catalogue.locator(`[data-build="${kind}"]`)).toBeVisible();

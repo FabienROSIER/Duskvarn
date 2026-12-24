@@ -20,8 +20,8 @@ test('familles de vrais plans : exhaustivité, prix natifs et aucune section vid
  const initial=catalogueFamilies(false),late=catalogueFamilies(true);
  assert.equal(initial.length,4);assert.equal(late.length,5);
  const ids=(groups:ReturnType<typeof catalogueFamilies>)=>groups.flatMap(g=>g.plans.map(p=>p.kind));
- assert.equal(ids(initial).length,8);assert.equal(new Set(ids(initial)).size,8);assert(!ids(initial).includes('auvent'));assert(!ids(initial).includes('caillebotis'));
- assert.deepEqual([...ids(late)].sort(),Object.keys(costs).sort());assert.equal(new Set(ids(late)).size,10);
+ assert.equal(ids(initial).length,9);assert.equal(new Set(ids(initial)).size,9);assert(!ids(initial).includes('auvent'));assert(!ids(initial).includes('caillebotis'));
+ assert.deepEqual([...ids(late)].sort(),Object.keys(costs).sort());assert.equal(new Set(ids(late)).size,11);
  assert(initial.every(g=>g.plans.length>0));assert(late.every(g=>g.plans.length>0));
  for(const family of late)for(const card of family.plans)assert.equal(card.cost,costText(costs[card.kind]));
  assert.equal(planCard('etabli',false).detail,'I · II au carnet');assert.equal(planCard('etabli',true).detail,'II');
@@ -51,7 +51,7 @@ test('markup conserve chaque bouton/icône/nom et un coût descriptif ; seuls pl
   assert.match(catalogue,new RegExp('data-build-card="'+k+'"'));
   assert.match(catalogue,new RegExp('href="#plan-'+k+'"'));
  }
- assert.equal(catalogueFamilies(true,true).flatMap(f=>f.plans).length,12);
- assert.equal(catalogueFamilies(false,true).flatMap(f=>f.plans).length,8);
+ assert.equal(catalogueFamilies(true,true).flatMap(f=>f.plans).length,13);
+ assert.equal(catalogueFamilies(false,true).flatMap(f=>f.plans).length,9);
  assert.equal((html.match(/id="change-build-plan"/g)??[]).length,1);
 });
