@@ -1,0 +1,6 @@
+Running 4 tests using 1 worker
+  ✓  1 tests/hero-upgrade-native.spec.ts:7:1 › carnet natif : base, tranchant, puis modèles complets II persistants (51.4s)
+  ✓  2 tests/hero-upgrade-native.spec.ts:22:1 › panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique (26.2s)
+  ✓  3 tests/hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base abort ne bloque ni reprise ni geste réel (14.6s)
+  ✓  4 tests/hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base held ne bloque ni reprise ni geste réel (15.1s)
+  4 passed (1.8m)
