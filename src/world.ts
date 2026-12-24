@@ -1,4 +1,4 @@
-import {angleAigu,conflit,contour,triangle} from './jonctions.ts';
+import {angleAigu,conflit,contour,joindre,triangle} from './jonctions.ts';
 import {aulnaieDeck,veillemerDeck,VEILLEMER_CLAIE,VEILLEMER_CORDAGE,PONTON_AULNAIE,DIGUE_MANIVELLE,type DiguePosition} from './aulnaie.ts';
 import {aiguillesDeck,aiguillesService} from './aiguilles.ts';
 import {CONSEQUENCES_CITE,dansChantierCite,dansJardinsCite,heightOuvrageCite,siteCite,
@@ -593,7 +593,7 @@ export function ferrureSupports(s:State,p:P,a:number):Result&{feet:FerrureFoot[]
   return {...accepted('Les deux sabots portent sur le sol sec.'),feet};
 }
 
-export function canPlace(s:State,kind:Build,p:P&{angleSol?:number},a=0,allowCrate=false,metalFeet=false):Result{
+function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,metalFeet=false):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
   if(metalFeet&&kind!=='mur')return refused('Les sabots de cette tranche sont réservés au mur.');
   if(kind!=='jardin'&&kind!=='scierie'&&kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='porte'&&kind!=='toit'&&kind!=='casier'&&kind!=='caillebotis')return refused('Ouvrage inconnu.');
@@ -659,9 +659,13 @@ export function canPlace(s:State,kind:Build,p:P&{angleSol?:number},a=0,allowCrat
     if(landingFoot(s,dock)&&!landingFoot(s,dock,blocks))return refused('Laisse un passage libre à la cale.');
   }
   if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&dist(n,p)<1.17))return refused('Tronc sur l’emplacement');
+  return accepted('Emplacement valide');
+}
+export function canPlace(s:State,kind:Build,p:P&{angleSol?:number},a=0,allowCrate=false,metalFeet=false):Result{
+  const check=canPlaceGeometry(s,kind,p,a,metalFeet);if(!check.ok)return check;
   const {fromBag}=constructionPayment(s,kind,p,allowCrate);
   if(resources.some(k=>s.bag[k]<fromBag[k]))return refused('Il faut '+costText(costs[kind]));
-  return accepted('Emplacement valide');
+  return check;
 }
 export function place(s:State,kind:Build,p:P&{angleSol?:number},a:number,allowCrate=false,metalFeet=false):Result{
   if(!Number.isFinite(a))return refused('Orientation invalide.');
@@ -680,6 +684,72 @@ export function place(s:State,kind:Build,p:P&{angleSol?:number},a:number,allowCr
   const notice=kind==='feu'&&!hearthBurns(s,p)?'Foyer posé. Sous la pluie, abrite-le sous un toit.':
     ({caillebotis:'Caillebotis posé · réduit le froid humide sur les lattes.',casier:'Casier posé · Fabriquer → Camp pour ranger.',jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',porte:'Porte installée. Approche-toi pour l’ouvrir.',toit:'L’abri coupe la pluie.'})[kind];
   return accepted(notice+(fromCable?' Pierres prises dans le bac.':'')+(costText(fromCrate)?' Appoint pris dans le casier.':''));
+}
+/** First relocation tranche: a paid, ordinary workbench, carried a short distance. */
+type MovePose=P&{a:number};
+export type BuildingMovePlan=Readonly<{id:string;origin:Readonly<MovePose>;pose:Readonly<MovePose>;epoch:object}>;
+export type BuildingMovePreview=Result&{pose?:MovePose;plan?:BuildingMovePlan};
+const MOVE_REACH=3.5;
+// Ephemeral owner token, never serialized: an A→B→A move or a fresh loaded
+// world must not revive an old confirmation, even when coordinates match.
+const moveEpochs=new WeakMap<Building,object>();
+function moveEpoch(b:Building){
+  let epoch=moveEpochs.get(b);
+  if(!epoch){epoch=Object.freeze({});moveEpochs.set(b,epoch);}
+  return epoch;
+}
+const movePose=(p:MovePose):MovePose=>({x:p.x,z:p.z,a:p.a});
+function movableWorkshop(s:State,id:string):{check:Result;building?:Building}{
+  if(atSea(s)||s.player.hp<=0)return {check:refused('Accoste ou reprends des forces avant de déplacer.')};
+  const b=s.buildings.find(o=>o.id===id);
+  if(!b||!/^pose-\d{1,7}$/.test(id)||Number(id.slice(5))<1||Number(id.slice(5))>s.serial||b.kind!=='etabli')
+    return {check:refused('Seul un établi construit peut être déplacé.')};
+  if(b.angleSol!==undefined||b.crate||b.batch||b.improved||b.braced||b.roofPaid||b.doorOpen)
+    return {check:refused('Cet ouvrage reste lié à son installation.')};
+  if(legacyBuildingShore(b)!==s.region||dist(s.player,b)>MOVE_REACH)
+    return {check:refused('Approche-toi de ton établi à moins de 3,5 m.')};
+  // A built counterweight anchor depends on nearby building positions. Do not
+  // relocate a workshop on the Goulet while this linked system is present.
+  if(s.region==='shoal'&&s.carrelet)return {check:refused('Laisse les ouvrages du carrelet en place.')};
+  return {check:accepted('Établi déplaçable'),building:b};
+}
+export function buildingMoveEligibility(s:State,id:string):Result{return movableWorkshop(s,id).check;}
+function moveView(s:State,b:Building):State{return {...s,buildings:s.buildings.filter(other=>other!==b)};}
+function validMovePose(s:State,b:Building,q:MovePose):Result{
+  if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.z)||!Number.isFinite(q.a)||q.a < -100||q.a > 100)
+    return refused('Pose invalide.');
+  if(legacyBuildingShore(q)!==s.region||dist(s.player,q)>MOVE_REACH||dist(b,q)>MOVE_REACH)
+    return refused('Déplace l’établi sur cette rive, à moins de 3,5 m.');
+  return accepted('Dans la zone de déplacement');
+}
+function checkBuildingMove(s:State,b:Building,view:State,q:MovePose):Result{
+  const valid=validMovePose(s,b,q);if(!valid.ok)return valid;
+  const delta=q.a-b.a;
+  if(dist(b,q)<1e-8&&Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))<1e-8)return refused('La pose reste inchangée.');
+  // The very same ground, collision, player and landing guards as paid placement.
+  // Exclude only the source, with no transient mutation and no artificial budget.
+  return canPlaceGeometry(view,'etabli',q,q.a);
+}
+export function previewBuildingMove(s:State,id:string,p:P,a:number,linked=true):BuildingMovePreview{
+  const {check,building:b}=movableWorkshop(s,id);if(!b)return check;
+  const requested={x:p?.x,z:p?.z,a};
+  const valid=validMovePose(s,b,requested);if(!valid.ok)return valid;
+  const view=moveView(s,b);
+  const pose=movePose(linked?joindre(view,'etabli',p,a):requested);
+  const result=checkBuildingMove(s,b,view,pose);
+  return {...result,pose,...(result.ok?{plan:Object.freeze({id,origin:Object.freeze(movePose(b)),pose:Object.freeze(movePose(pose)),epoch:moveEpoch(b)})}:{})};
+}
+export function commitBuildingMove(s:State,plan:BuildingMovePlan):Result{
+  if(!plan||!plan.origin||!plan.pose)return refused('Aucun déplacement préparé.');
+  const {check,building:b}=movableWorkshop(s,plan.id);if(!b)return check;
+  if(!plan.epoch||moveEpochs.get(b)!==plan.epoch||b.x!==plan.origin.x||b.z!==plan.origin.z||b.a!==plan.origin.a)return refused('L’établi a déjà bougé ou le carnet a changé. Reprends l’aperçu.');
+  const result=checkBuildingMove(s,b,moveView(s,b),plan.pose);if(!result.ok)return result;
+  // Only the confirmed transform changes: same object and id, no refund,
+  // no purchase, no serial increment, no player relocation and no new save fields.
+  Object.assign(b,movePose(plan.pose));
+  moveEpochs.set(b,Object.freeze({}));
+  carreletSites.delete(s);
+  return accepted('Établi déplacé · aucun matériau consommé.');
 }
 // The sail itself is free; distinguish an existing fire sheltered by that roof from the next build.
 export function sailRoofPreparation(s:State){
