@@ -964,7 +964,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     v3(-.749,0,-.71535),v3(.749,0,-.71535),v3(.749,0,.717),v3(-.749,0,.717)]);
   const floorOutline=new T.LineLoop(floorOutlineGeo,new T.LineBasicMaterial({color:0xffe6a3,depthWrite:false}));
   stage.add(floorOutline);floorOutline.visible=false;
-  const ghosts:Record<Kind,T.Group>={auvent:new T.Group(),caillebotis:new T.Group(),casier:new T.Group(),jardin:new T.Group(),scierie:new T.Group(),etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),porte:new T.Group(),toit:new T.Group()};
+  const ghosts:Record<Exclude<Kind,'fenetre'>,T.Group>={auvent:new T.Group(),caillebotis:new T.Group(),casier:new T.Group(),jardin:new T.Group(),scierie:new T.Group(),etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),porte:new T.Group(),toit:new T.Group()};
   const fireGhost=mesh(base,previewMat);
   ghosts.feu.add(fireGhost,mesh(flame,previewMat));
   const gardenGhost=mesh(bed,previewMat);
@@ -1720,6 +1720,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const upgradeCounts={Mur:[0,0,0],Etabli:[0,0,0],Scierie:[0,0,0],Jardin:[0,0,0]};
     const countUpgrade=(name:StationUpgradeName,up:boolean,label:string)=>{if(up)upgradeCounts[name][label==='nouveau'?0:label==='provisoire'?1:2]++;};
     for(const b of s.buildings){
+      // Native-only I cannot be resumed by the storage/UI barrier. No fake geometry.
+      if(b.kind==='fenetre')continue;
       active.add(b.id);
       let o=structures.get(b.id);
       if(!o||o.b.kind!==b.kind){
@@ -1928,7 +1930,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     rain.obj.geometry.attributes.position.needsUpdate=true;
   }
   function syncGhost(s:State){
-    const g=ghost;preview.visible=!!g;floorOutline.visible=false;
+    const g=ghost?.kind==='fenetre'?undefined:ghost;preview.visible=!!g;floorOutline.visible=false;
     if(g?.kind==='toit'&&!shelterAttempted)preloadShelter();
     const roofPreview=g?.kind==='toit'?roofSource():'aucun';
     const roofPlacement=g?.kind==='toit'?(g.valid?'valide':'refuse'):'aucun';
@@ -1973,7 +1975,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     previewMat.color.setHex(g.valid?0x58d9a8:0xe37c6c);previewClothMat.color.copy(previewMat.color);signalMat.color.setHex(g.valid?0xa2f9cf:0xffa08b);
     goodLine.visible=g.valid;badLine.visible=!g.valid;
     ghostMark.scale.set((g.kind==='mur'||g.kind==='porte')?1.48:g.kind==='toit'?1.81:g.kind==='auvent'?2.1:.86,1,(g.kind==='mur'||g.kind==='porte')?.53:g.kind==='toit'?1.34:g.kind==='auvent'?1.9:.86);
-    for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind&&(k!=='feu'||hearthReady())&&(k!=='toit'||roofReady())&&(k!=='auvent'||!!canopyGhost);
+    for(const k of Object.keys(ghosts) as Exclude<Kind,'fenetre'>[])ghosts[k].visible=k===g.kind&&(k!=='feu'||hearthReady())&&(k!=='toit'||roofReady())&&(k!=='auvent'||!!canopyGhost);
   }
   let pending:Action|undefined,owner:State|undefined,action:ActionPose;
   function gesture(s:State,kind:Gesture,target?:Point,node?:string){

@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as g from '../src/world.ts';
 import {worldPoint} from '../src/construction-elevation.ts';
+import {PONTON_AULNAIE,VEILLEMER_CORDAGE} from '../src/aulnaie.ts';
 import {futureClochesSession,readClochesSession,saveClochesSession} from '../src/cloches-session.ts';
 import {arriverAuGoulet} from './cale-contrepoids-fixture.ts';
+import {readCarnet} from '../src/carnets-accueil.ts';
 
 const WINDOW='fenetre' as g.Build, CAP='construction-window-wall.v1';
 function stand(s:g.State,p:g.P){Object.assign(s.player,p);g.discover(s);}
@@ -209,4 +211,74 @@ test('fenêtre I : angle, casier porteur, auvent et lot natifs gardent leurs cap
  bad(raw,d=>d.requires.reverse());
  stand(restored,{x:b.x,z:b.z-1.6});assert.ok(g.manage(restored,b.id,'remove').ok);
  assert.deepEqual(JSON.parse(g.serialize(restored)).requires,oldTokens);
+});
+
+test('LAB natif sans modèle : les deux copies de carnet fenêtre restent intègres, jeu et rotation interdits',()=>{
+ const {s,p}=camp(),old=g.serialize(s);paid(s,p);const raw=g.serialize(s);
+ assert.ok(g.restore(raw)); // Native codec knows I, the playable application cannot yet represent it.
+ const key='duskvarn-v1-1';
+ for(const [primary,backup] of [[raw,old],[old,raw]]){
+  const bytes=new Map([[key,primary],[key+'-backup',backup]]);
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:(k:string)=>bytes.get(k)??null}});
+  try{
+   for(const withCloches of [false,true]){
+    const entry=readCarnet('1',withCloches);
+    assert.equal(entry.future,true);assert.equal(entry.state,null);assert.equal(entry.selectedRaw,null);
+    assert.equal(entry.canRotate(old),false);assert.equal(entry.canRotate(raw),false);
+    assert.equal(bytes.get(key),primary);assert.equal(bytes.get(key+'-backup'),backup);
+   }
+  }finally{Reflect.deleteProperty(globalThis,'localStorage');}
+ }
+});
+test('fenêtre I : le codec refuse un ouvrage aux pieds noyés et un identifiant non attribué',()=>{
+ const {s,p}=camp();paid(s,p);const raw=g.serialize(s);
+ const wet={x:64.2095393460013,z:10.921798409555969}; // measured native rack rejection on seed42
+ bad(raw,d=>Object.assign(d.buildings.at(-1),wet));
+ bad(raw,d=>{d.buildings.at(-1).id='pose-999';});
+ bad(raw,d=>{d.buildings.at(-1).id='pose-0';});
+});
+
+function shoalFixture(seed:number){
+ const s=g.newWorld(seed);s.t=1100;s.dawn=s.axe=s.visits.ruins=s.shoalVisited=true;s.region='shoal';
+ s.nav={mode:'moored',version:1,dock:'shoal'};materials(s);return s;
+}
+test('fenêtre I : chantier Cité et ponton Aulnaie natifs demeurent réservés, choix sans altération',()=>{
+ const s=shoalFixture(42),w=(x:number,z:number)=>g.islandToWorld(42,'shoal',{x,z});
+ stand(s,w(41,8.5));rejectLike(s,w(37,13.4),0,'Laisse libres le chantier et le quai haut.');
+ stand(s,w(VEILLEMER_CORDAGE.x,VEILLEMER_CORDAGE.z));
+ assert.equal(g.footInteraction(s).kind,'veillemer-ponton');const decision=g.act(s);assert.ok(decision!=='voile'&&decision.ok);assert.equal(s.veillemerPonton,true);
+ const land=w(PONTON_AULNAIE.land.x,PONTON_AULNAIE.land.z);
+ stand(s,{x:land.x,z:land.z-2.6});addFixture(s,'etabli',{x:s.player.x-2.8,z:s.player.z});
+ const why='Laisse la sortie du ponton de l’Aulnaie dégagée.',{p,a}=boundedSite(s,land,why);
+ rejectLike(s,p,a,why);assert.equal(s.veillemerPonton,true);
+});
+test('fenêtre I : contrepoids réellement soulevé et reposé, levier et bloc restent dégagés',()=>{
+ const s=shoalFixture(233),site=g.worldCarreletStatus(s)!.site;
+ stand(s,site.block);assert.ok(g.useCarrelet(s,'lift').ok);assert.ok(g.useCarrelet(s,'set-down').ok);
+ const status=g.worldCarreletStatus(s)!;assert.equal(status.phase,'ground');assert.ok(status.blockAt);
+ for(const [q,why] of [[status.site.lever,'Laisse l’accès au levier du carrelet.'],[status.blockAt,'Laisse l’accès au contrepoids.']] as const){
+  const trial=structuredClone(s);
+  stand(trial,{x:q.x,z:q.z+2.6});addFixture(trial,'etabli',{x:trial.player.x-2.8,z:trial.player.z});
+  const found=boundedSite(trial,q,why);rejectLike(trial,found.p,found.a,why);assert.equal(g.worldCarreletStatus(trial)?.phase,'ground');
+ }
+});
+test('fenêtre I : vrai tronc debout, refus natif de pose au travers',()=>{
+ const s=g.newWorld(42);materials(s);const trunk=s.nodes.find(n=>n.id==='wild-0')!;
+ assert.ok(trunk&&trunk.kind==='bois'&&trunk.max>=5&&trunk.left>0);
+ stand(s,{x:trunk.x,z:trunk.z-2.6});addFixture(s,'etabli',{x:s.player.x-2.8,z:s.player.z});
+ rejectLike(s,trunk,0,'Tronc sur l’emplacement');
+});
+test('fenêtre I : extension J3 réellement liée, emplacement libre avant J3 mais emprise condamnée après',()=>{
+ const s=g.newWorld(233),pose={x:-18.5,z:9,a:3*Math.PI/2};materials(s);
+ s.atelier={...g.stock(s),bench2:true,planche:20,corde:20};
+ stand(s,worldPoint(pose,0,-2.65));assert.ok(g.placeJ2Kit(s,pose).ok);
+ const id=s.j2!.kits[0].id;assert.ok(g.attachJ2Ramp(s,id).ok);
+ stand(s,worldPoint(pose,1.35,.75));const before=structuredClone(s);
+ assert.ok(g.attachJ3Extension(s,id).ok);
+ for(const t of [s,before]){
+  stand(t,worldPoint(pose,2.9,1.75));addFixture(t,'etabli',{x:t.player.x-2.8,z:t.player.z});
+ }
+ const p={x:-20.75,z:7},a=Math.PI/4;assert.ok(g.canPlace(before,'porte',p,a).ok);
+ assert.ok(g.canPlace(before,WINDOW,p,a).ok);
+ rejectLike(s,p,a,'Laisse le palier et son accès dégagés.');
 });

@@ -19,9 +19,10 @@ const families=[
  {id:'ateliers',label:'Ateliers',kinds:['etabli','scierie','jardin']},
  {id:'camp',label:'Réserves et confort',kinds:['casier','feu']},
 ] as const satisfies readonly {id:string;label:string;kinds:readonly CatalogueKind[]}[];
-export type CatalogueKind=Build|'j2-kit'|'j2-ramp'|'j2-extension';
+// Native LAB I is not selectable until its real model/loader has been integrated.
+export type CatalogueKind=Exclude<Build,'fenetre'>|'j2-kit'|'j2-ramp'|'j2-extension';
 type FamilyId=typeof families[number]['id'];
-const detail:Record<Build,string>={caillebotis:'Plan Établi II',mur:'I · II au Camp',porte:'Établi à proximité',toit:'',auvent:'Plan Établi II',etabli:'I · II au carnet',scierie:'I · II au Camp',jardin:'I · II au Camp',casier:'Sol / plancher',feu:''};
+const detail:Record<Exclude<Build,'fenetre'>,string>={caillebotis:'Plan Établi II',mur:'I · II au Camp',porte:'Établi à proximité',toit:'',auvent:'Plan Établi II',etabli:'I · II au carnet',scierie:'I · II au Camp',jardin:'I · II au Camp',casier:'Sol / plancher',feu:''};
 /** Information de catalogue uniquement : ni contrôle d'éligibilité ni nouveau coût. */
 export function planCard(kind:CatalogueKind,bench2:boolean,j2Available=false,j3Available=false){
  const family=families.find(g=>(g.kinds as readonly CatalogueKind[]).includes(kind))!;

@@ -22,7 +22,7 @@ import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
 import {emptySlot,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
 import {reefBlocksDirectRoute,reefShelter} from './navigation.ts';
-import {download,gameTime,ids,newerCarnetMessage,readCarnet,saveKey,setupCarnets,type CarnetImport} from './carnets-accueil.ts';
+import {download,gameTime,ids,newerCarnetMessage,readCarnet,saveKey,setupCarnets,windowWallModelUnavailable,type CarnetImport} from './carnets-accueil.ts';
 import './style.css';
 import './marine.css';
 import './hud.css';
@@ -333,7 +333,7 @@ function noteConflict(){
     if(menu.hidden)feedback('Ce carnet a changé ailleurs. Ta partie reste ici : ouvre Pause pour la conserver.',false);
   }
 }
-const validSnapshot=(raw:string)=>!!readClochesSession(raw);
+const validSnapshot=(raw:string)=>!windowWallModelUnavailable(raw)&&!!readClochesSession(raw);
 let rotateSnapshot=validSnapshot;
 function trackSlot(bytes:SlotBytes,canRotate=validSnapshot){
   writer=slotWriter(storageKey(),bytes);rotateSnapshot=canRotate;saveConflict.hidden=true;
@@ -486,6 +486,7 @@ function j3Failed(){return canvas.dataset.j2Model==='indisponible'||canvas.datas
 function constructionBlocked(){return j3Blocked()||j2Blocked()||boisBlocked()||ateliersBlocked()||productionBlocked()||roofsBlocked()||canopyBlocked()||forgeModelBlocked()||metalBlocked();}
 function buildModelStatus(kind:Build,p?:Pose|P){
   const d=canvas.dataset;
+  if(kind==='fenetre')return 'indisponible'; // No procedural fallback in the native-only LAB.
   if(kind==='porte')return d.constructionBois;
   if(kind==='auvent')return d.auvent;
   if(kind==='mur'){const wall=d.mur==='rivage'?'blender':d.mur;return wall==='blender'&&useMetalFeet?d.ferrureModele:wall;}
@@ -594,6 +595,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
   if(file.size>170_000)return {error:'Sauvegarde trop volumineuse.'};
   const source=await file.text().catch(()=>'');
   if(!stillOpen())return null;
+  if(windowWallModelUnavailable(source))return {error:'Modèle du Mur à fenêtre I indisponible. Le carnet original reste intact.'};
   const next=readClochesSession(source);
   if(!next)return {error:futureCarnet(source)?newerCarnetMessage:'Sauvegarde invalide ou incompatible.'};
   const free=ids.find(id=>!occupied(id));

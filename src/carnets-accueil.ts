@@ -1,17 +1,24 @@
 import {readClochesSession,nomsExcursion} from './cloches-session.ts';
 import {slotBytes} from './carnet-ecriture.ts';
-import {futureCarnet,restore,type State} from './world.ts';
+import {CONSTRUCTION_WINDOW_CAPABILITY,futureCarnet,restore,type State} from './world.ts';
 
 export const ids=['1','2','3'];
 export const saveKey=(id:string)=>'duskvarn-v1-'+id;
 export type CarnetConflictCandidate={source:'primary'|'backup';raw:string;label:string;capabilities:('forge'|'craie')[]};
 export const newerCarnetMessage='Rouvre ce carnet avec une version plus récente du jeu.';
+// Native codec support is not permission to load an invisible construction.
+// Preserve both originals until the strict WindowWallI asset phase enables it.
+export function windowWallModelUnavailable(raw:string|null):boolean{
+  if(raw===null)return false;
+  try{const j=JSON.parse(raw);return Array.isArray(j?.requires)&&j.requires.includes(CONSTRUCTION_WINDOW_CAPABILITY);}
+  catch{return false;}
+}
 export function readCarnet(id:string,withCloches=false){
   const bytes=slotBytes(localStorage,saveKey(id));
   const {raw,backup}=bytes;
   const qualified=(value:string|null)=>withCloches&&value?readClochesSession(value):null;
   const current=qualified(raw),secondary=qualified(backup);
-  const future=(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
+  const future=windowWallModelUnavailable(raw)||windowWallModelUnavailable(backup)||(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
   const progressed=(s:ReturnType<typeof readClochesSession>)=>!!(s?.seen||s?.excursion);
   // The acquired capabilities are monotone in a single playthrough. If the two readable copies
   // each own a capability that the other lacks, they cannot be ordered as older/newer. Refusing
@@ -34,7 +41,7 @@ export function readCarnet(id:string,withCloches=false){
   const state=blocked?null:withCloches?session?.world??null:(raw&&restore(raw))||(backup&&restore(backup))||null;
   const selectedRaw=blocked?null:withCloches?(session===current&&session?raw:session?backup:null):raw&&restore(raw)?raw:state?backup:null;
   // Do not rotate either branch of a conflict, or a readable obsolete primary over its only successor.
-  const canRotate=(value:string)=>!blocked&&!protectBackup&&!!readClochesSession(value);
+  const canRotate=(value:string)=>!blocked&&!protectBackup&&!windowWallModelUnavailable(value)&&!!readClochesSession(value);
   return {bytes,state,future,divergent,candidates,session,selectedRaw,canRotate};
 }
 export function gameTime(t:number){

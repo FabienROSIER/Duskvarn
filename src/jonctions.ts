@@ -22,7 +22,16 @@ const tailles:Partial<Record<Build,[number,number]>>={
   etabli:[1.145,.51],scierie:[1.125,.49],casier:[.56,.37],jardin:[1.09,.775],caillebotis:[.75,.75]
 };
 export const ajustable=(k:Build)=>!!tailles[k];
-const paroi=(k:Build)=>k==='mur'||k==='porte';
+// Physical categories only: no defensive or wind-break effects follow from them.
+export const paroiFixe=(k:Build)=>k==='mur'||k==='fenetre';
+export const paroi=(k:Build)=>paroiFixe(k)||k==='porte';
+function sameEndpoint(a:Pose,b:Pose){
+  for(const i of [-1,1])for(const j of [-1,1]){
+    const p=point(a,a.a,i*1.3,0),q=point(b,b.a,j*1.3,0);
+    if(Math.hypot(p.x-q.x,p.z-q.z)<.001)return true;
+  }
+  return false;
+}
 function point(p:P,a:number,x:number,z:number){
   const r=frame(p,a).normal(x,z);
   return {x:p.x+r.x,z:p.z+r.z};
@@ -42,8 +51,13 @@ export function contour(b:Piece){
 }
 // Axes séparateurs des deux polygones. Une arête commune est autorisée.
 export function conflit(a:Piece,b:Piece):boolean|undefined{
+  // The legacy mur/mur exception and distance fallback stay unchanged. For a
+  // window pair, only the authored endpoints may overlap. Acute fixed walls and
+  // collinear wall/door joints are intentional; other overlap uses their hulls.
   if(a.kind==='mur'&&b.kind==='mur'&&Math.hypot(a.x-b.x,a.z-b.z)<1.7&&angleAigu(a,b))return false;
-  if(!ajustable(a.kind)&&!ajustable(b.kind))return;
+  const windowPair=(a.kind==='fenetre'||b.kind==='fenetre')&&paroi(a.kind)&&paroi(b.kind);
+  if(windowPair&&sameEndpoint(a,b)&&(Math.abs(Math.sin(a.a-b.a))<1e-6&&Math.hypot(a.x-b.x,a.z-b.z)>2.59||paroiFixe(a.kind)&&paroiFixe(b.kind)&&angleAigu(a,b)))return false;
+  if(!windowPair&&!ajustable(a.kind)&&!ajustable(b.kind))return;
   if(!ajustable(a.kind)&&!paroi(a.kind)||!ajustable(b.kind)&&!paroi(b.kind))return;
   if(Math.hypot(a.x-b.x,a.z-b.z)>3)return false;
   // Deux meubles peuvent partager le débord de leur plateau. Les pieds
@@ -66,7 +80,7 @@ export function conflit(a:Piece,b:Piece):boolean|undefined{
 export function resolveJoint(s:State,kind:Build,p:P,a:number):JointResolution{
   const taille=tailles[kind],libre={x:p.x,z:p.z,a};
   if(!taille)return {pose:libre};
-  const murs=s.buildings.filter(b=>b.kind==='mur'&&Math.hypot(p.x-b.x,p.z-b.z)<3);
+  const murs=s.buildings.filter(b=>paroiFixe(b.kind)&&Math.hypot(p.x-b.x,p.z-b.z)<3);
   const sol=kind==='caillebotis';
   let best:Pose=libre,score=.94,anchor:JointAnchor|undefined;
   function propose(q:Pose,source:JointAnchor,priorite=0){

@@ -212,3 +212,34 @@ test('fenêtre I : porte voisine réellement posée, se ferme et se traverse seu
  assert.ok(local(door,a,s.player).v>1);
  assert.equal(w.kind,WINDOW);assert.equal(w.doorOpen,undefined);
 });
+
+test('fenêtre I : vraie dalle à 90° adossée à mur + fenêtre, atelier adossé de l’autre face',()=>{
+ const s=g.newWorld(118);s.bag={bois:60,pierre:30,fibre:20,baies:0};s.atelier={...g.stock(s),bench2:true};
+ stand(s,{x:-9,z:14.2});
+ const wall=addFixture(s,'mur',{x:-8.7,z:16});addFixture(s,'etabli',{x:-11,z:15});
+ const a=Math.PI/2,w={x:-10,z:17.3};assert.ok(g.canPlace(s,'mur',w,a).ok);
+ assert.ok(g.place(s,WINDOW,w,a).ok);const window=s.buildings.at(-1)!;
+ const triangle=joindre(s,'caillebotis',{x:-10+.88*Math.cos(a/2),z:16+.88*Math.sin(a/2)},0);
+ assert.equal(triangle.angleSol,90);
+ for(const b of [wall,window])assert.equal(conflit({...triangle,kind:'caillebotis'},b),false);
+ assert.ok(g.place(s,'caillebotis',triangle,triangle.a).ok);
+ const raw=g.serialize(s);assert.equal(g.serialize(g.restore(raw)!),raw);
+ // Native furniture pose on the exposed outer face of the other fixture.
+ const {s:other,p}=camp(),angled=paid(other,p,Math.PI/4);
+ const q=axis(p,angled.a,0,1.3);
+ const bench=joindre(other,'etabli',q,0);
+ assert.equal(conflit({...bench,kind:'etabli'},angled),false);
+ assert.ok(g.place(other,'etabli',bench,bench.a).ok);
+});
+test('fenêtre I : deux parois superposées ou partiellement chevauchées sont refusées sans débit',()=>{
+ const {s,p}=camp();paid(s,p);
+ for(const k of ['mur','porte',WINDOW] as const)for(const d of [0,1.9,2.4]){
+  const other={x:p.x+d,z:p.z},before=g.serialize(s);
+  assert.equal(g.canPlace(s,k,other,0).ok,false);
+  assert.equal(g.place(s,k,other,0).ok,false);assert.equal(g.serialize(s),before);
+ }
+ // Exact collinear endpoint remains attachable (the historical two posts).
+ const adjacent={x:p.x+2.6,z:p.z};
+ assert.ok(g.canPlace(s,'porte',adjacent,0).ok);
+ assert.ok(g.place(s,'porte',adjacent,0).ok);
+});
