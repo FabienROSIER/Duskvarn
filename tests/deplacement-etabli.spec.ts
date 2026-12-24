@@ -1,0 +1,49 @@
+import {test,expect,type Page} from '@playwright/test';
+import {newWorld,stock,place,serialize,restore} from '../src/world.ts';
+const key='duskvarn-v1-1';
+function fixture(){
+ const s=newWorld(118);Object.assign(s.player,{x:-9,z:14.3,a:0});
+ s.bag={bois:50,pierre:50,fibre:50,baies:0};s.atelier={...stock(s),bench2:true,planche:3,corde:2};
+ if(!place(s,'mur',{x:-9,z:17},Math.PI/4).ok||!place(s,'etabli',{x:-7.5,z:15},0).ok)throw Error('fixture invalid');
+ s.bag={bois:0,pierre:0,fibre:0,baies:0};return s;
+}
+const saved=async(p:Page)=>restore((await p.evaluate(k=>localStorage.getItem(k),key))!)!;
+async function openMove(p:Page){
+ await p.locator('#craft').tap();await p.getByRole('button',{name:'Camp',exact:true}).tap();
+ const action=p.locator('[data-move-building="pose-2"]');await expect(action).toBeEnabled();
+ await action.tap();await expect(p.locator('#build-title')).toHaveText('Déplacer l’établi');
+ await expect(p.locator('#build-panel .blueprints')).toBeHidden();
+ await expect(p.locator('#use-build-crate')).toBeHidden();
+ await expect(p.locator('#survey-align')).toBeHidden();
+ await expect(p.locator('#place')).toBeDisabled();
+}
+for(const [width,height] of [[390,844],[844,390]])test('déplacement établi sans frais et reprise '+width+'×'+height,async({browser},info)=>{
+ test.setTimeout(120000);
+ const context=await browser.newContext({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ const page=await context.newPage();
+ try{
+  const s=fixture();await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+  await page.goto('/');await page.locator('#continue').tap();
+  await expect(page.locator('#scene')).toHaveAttribute('data-ateliers-rendus','0|1|0|0|0',{timeout:30000});
+  await openMove(page);
+  await expect(page.locator('#snap')).toHaveText('Libre');
+  await page.locator('#snap').tap();await expect(page.locator('#snap')).toHaveText('Lié');
+  await page.locator('#snap').tap();await expect(page.locator('#snap')).toHaveText('Libre');
+  await page.locator('#rotate').tap();await expect(page.locator('#place')).toBeEnabled();
+  await expect(page.locator('#build-placement-status')).toContainText('0 matériaux');
+  await expect(page.locator('#scene')).toHaveAttribute('data-ateliers-rendus','0|1|0|0|0');
+  await page.locator('#cancel-build').tap();await expect(page.locator('#build-panel')).toBeHidden();
+  expect((await saved(page)).buildings).toEqual(s.buildings);
+  await openMove(page);
+  // The explicit Libre initial pose, followed by R, rotates exactly 45 degrees.
+  if(width>height)await page.keyboard.press('r');else await page.locator('#rotate').tap();
+  await expect(page.locator('#place')).toBeEnabled();
+  await page.screenshot({path:info.outputPath('deplacement-apercu.png')});
+  await page.locator('#place').tap();await expect(page.locator('#build-panel')).toBeHidden();
+  const check=await saved(page);expect(check.buildings).toEqual([s.buildings[0],{...s.buildings[1],a:Math.PI/4}]);
+  expect(check.serial).toBe(s.serial);expect(check.bag).toEqual(s.bag);expect(check.atelier).toEqual(s.atelier);
+  await page.reload();await page.locator('#continue').tap();
+  await expect(page.locator('#scene')).toHaveAttribute('data-ateliers-rendus','0|1|0|0|0',{timeout:30000});
+  expect((await saved(page)).buildings).toEqual(check.buildings);
+ }finally{await context.close();}
+});
