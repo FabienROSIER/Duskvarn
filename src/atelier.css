@@ -145,3 +145,16 @@
 #recipes .recipe-price {display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;min-width:0}
 #recipes .recipe-price>span {display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;margin:0;white-space:normal;overflow-wrap:anywhere}
 #recipes .recipe-price>span>svg {width:18px;height:18px;flex:none;align-self:center;grid-row:auto;margin:0;background:none;filter:none}
+
+/* J5 LAB: optional explicit sources, within the existing recipe scrollport. */
+#recipes .local-supply {grid-column:1/-1;min-width:0;display:grid;gap:6px;border-top:1px dashed var(--hairline);padding-top:6px}
+#recipes .local-supply :is(button,select) {min-height:44px;min-width:44px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+#recipes .local-supply>button {width:100%;text-align:left}
+#recipes .local-supply section:not([hidden]) {display:grid;gap:6px;padding:8px;border:1px solid var(--hairline);background:#f1dfb7;min-width:0}
+#recipes .local-supply label {display:grid;gap:2px;min-width:0}
+#recipes .local-supply label span {margin:0;color:var(--night)}
+#recipes .local-supply select {width:100%;font:inherit;color:var(--night);background:#fff4d6;border:1px solid #786041;border-radius:2px;padding:4px}
+#recipes .local-supply select:focus-visible {outline:3px solid #bc6e24;outline-offset:-3px}
+#recipes .local-supply-actions {display:grid;grid-template-columns:repeat(2,minmax(44px,1fr));gap:6px}
+#recipes .local-supply .local-supply-status {overflow-wrap:anywhere;color:var(--night);min-height:1.2em}
+#recipes .local-supply button:disabled {border:1px dashed var(--hairline);min-height:44px}

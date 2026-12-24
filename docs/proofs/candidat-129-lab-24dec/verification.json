@@ -1,0 +1,19 @@
+{
+  "source_stage": "2cbc78463e968a38fae0f5d6d4c866ad31d522e5",
+  "source_tree": "b2745f4c2c1d47dfa56d975f2b28e29c1b3757b7",
+  "direct_parent": "c3ea1890adba3c5bd9b5f960db8879bed58b22af",
+  "baseline_128_ids": 583,
+  "candidate_ids": 612,
+  "candidate_files": 197,
+  "lost_ids": 0,
+  "added_ids": 29,
+  "baseline_identity_sha256": "9a356aeb90eccf56d50cd30ecdd8ffa60ab445e7078c23764437d499b8f46465",
+  "candidate_identity_sha256": "c35bc067b9fa2f364b627d533e8a3643dadc85b6480d07a0d020d93b9aeeef78",
+  "dist_file_count": 82,
+  "only_changed_dist_vs_source": [
+    "index.html"
+  ],
+  "source_version_index_sha256": "5008c3bbad4ef6d8e1421cafcc3f7e815c1846ced1ff4bdcb38be60265cb5543",
+  "candidate_version_index_sha256": "6b45dec65fffac3cf05b27ca4253cbfded9aaaa5da69759df35016909c2ed406",
+  "dist_manifest_sha256": "8e809609a7588d2e82f8494b2922a089ef94936ac09292ce76a7eec75842a3d5"
+}

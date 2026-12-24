@@ -1,5 +1,5 @@
 import {expect,test,type Page,type Route} from '@playwright/test';
-import {newWorld,stock,serialize,restore,place,constructionGround,production} from '../src/world.ts';
+import {newWorld,stock,serialize,restore,place,manage,constructionGround,production} from '../src/world.ts';
 import {canopySocketFits} from '../src/construction-auvent.ts';
 import {waitRefugeReady} from './refuge-ready.ts';
 test.use({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
@@ -22,8 +22,8 @@ for(const first of ['auvent','scierie'] as const)test('tactile : '+first+' puis 
   await page.screenshot({path:info.outputPath('pose-auvent-'+first+'.png')});
   // Vrai joystick : remonter le couloir avant, sans déplacer l'ouvrage ni éditer le carnet.
   const box=(await page.locator('#joystick').boundingBox())!,input=await c.newCDPSession(page);await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2-24,id:1}]});await page.waitForTimeout(430);await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();await page.getByRole('button',{name:/3 bois → 3 planche/}).tap();await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-scierie-lame','active');await expect(scene).toHaveAttribute('data-auvent-scierie-voiles','1');
-  const working=await read(page);expect(working.player.z).toBeLessThan(placed.player.z-.25);expect(Math.abs(working.player.x-cover.x)).toBeLessThan(.65);expect(working.bag.bois).toBe(85);expect(working.buildings.find(b=>b.kind==='scierie')?.batch?.job).toBe('sciage');expect(production(working.buildings.find(b=>b.kind==='scierie')!,working.t)!.remaining).toBeLessThanOrEqual(45);
+  await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();await expect(page.getByRole('button',{name:/3 bois → 3 planche/})).toContainText('40,5 s · sous auvent (−10%)');await page.getByRole('button',{name:/3 bois → 3 planche/}).tap();await expect(page.getByText(/Lot commencé sous auvent · durée −10% verrouillée/)).toBeVisible();await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-scierie-lame','active');await expect(scene).toHaveAttribute('data-auvent-scierie-voiles','1');
+  const working=await read(page);expect(working.player.z).toBeLessThan(placed.player.z-.25);expect(Math.abs(working.player.x-cover.x)).toBeLessThan(.65);expect(working.bag.bois).toBe(85);expect(working.buildings.find(b=>b.kind==='scierie')?.batch?.job).toBe('sciage');expect(working.buildings.find(b=>b.kind==='scierie')?.batch?.covered).toBe(true);expect(production(working.buildings.find(b=>b.kind==='scierie')!,working.t)!.remaining).toBeLessThanOrEqual(40.5);
   await page.screenshot({path:info.outputPath('debit-sous-auvent-'+first+'.png')});
   if(first==='scierie'){
    await page.locator('#camera-right').tap();await page.locator('#camera-right').tap();await page.waitForTimeout(500);
@@ -52,4 +52,64 @@ test('auvent possédé : pieds jamais invisibles en jeu, timeout et reprise du m
  await page.locator('#retry-construction').tap();await expect(scene).toHaveAttribute('data-auvent','blender');await page.clock.runFor(150);await expect(scene).toHaveAttribute('data-auvent-rendus','1');await expect(page.locator('#resume')).toBeEnabled();expect(new URL(retries[0]).searchParams.get('retry')).toBe('2');
  await parked!.continue();await page.clock.runFor(120);await expect(scene).toHaveAttribute('data-auvent-rendus','1');expect((await read(page)).buildings).toEqual(s.buildings);expect((await read(page)).bag).toEqual(s.bag);
  await page.locator('#resume').tap();await page.clock.runFor(120);await expect(page.locator('#pause-panel')).toBeHidden();
+});
+
+test('débit aligné : transport coupé ne démarre ni ne prélève, retry réel puis durée annoncée',async({page},info)=>{
+ test.setTimeout(80000);const s=fixture();expect(place(s,'auvent',{x:-9,z:17},0).ok).toBe(true);expect(place(s,'scierie',{x:-9,z:16.55},0).ok).toBe(true);
+ let attempt=0,retry='';await page.route(asset,r=>{if(++attempt===1)return r.abort();retry=r.request().url();return r.continue();});
+ await boot(page,serialize(s));const scene=page.locator('#scene');await expect(scene).toHaveAttribute('data-auvent','indisponible');
+ await expect(page.locator('#resume')).toBeDisabled();const before=await read(page);expect(before.bag).toEqual(s.bag);expect(before.buildings).toEqual(s.buildings);
+ await page.locator('#retry-construction').tap();await expect(scene).toHaveAttribute('data-auvent','blender');await expect(scene).toHaveAttribute('data-auvent-rendus','1');
+ expect(new URL(retry).searchParams.get('retry')).toBe('2');await expect(page.locator('#resume')).toBeEnabled();await page.locator('#resume').tap();
+ await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();
+ const button=page.getByRole('button',{name:/3 bois → 3 planche/});await expect(button).toContainText('40,5 s · sous auvent (−10%)');await page.screenshot({path:info.outputPath('debit-40-5.png')});
+ await button.tap();const after=await read(page);expect(after.bag.bois).toBe(s.bag.bois-3);expect(after.buildings[1].batch?.covered).toBe(true);
+ await expect(page.getByText(/Lot commencé sous auvent · durée −10% verrouillée/)).toBeVisible();
+});
+
+for(const covered of [true,false])test('vrai chronomètre du débit II '+(covered?'aligné sous auvent':'extérieur historique')+' sans accélération',async({browser},info)=>{
+ // Real SwiftShader time can be several times slower than simulation.
+ test.setTimeout(180000);const c=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:'reduce'});
+ try{
+  const page=await c.newPage(),s=fixture(),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  if(covered)expect(place(s,'auvent',{x:-9,z:17},0).ok).toBe(true);
+  expect(place(s,'scierie',{x:-9,z:16.55},0).ok).toBe(true);
+  const beforeSaw=s.buildings.find(b=>b.kind==='scierie')!;expect(manage(s,beforeSaw.id,'improve').ok).toBe(true);
+  await boot(page,serialize(s));await waitRefugeReady(page);
+  const scene=page.locator('#scene');if(covered)await expect(scene).toHaveAttribute('data-auvent-rendus','1');
+  await page.locator('#craft').click();await page.getByRole('button',{name:'Camp',exact:true}).click();
+  const button=page.getByRole('button',{name:/3 bois → 3 planche/});
+  const expected=covered?20.25:22.5;
+  await expect(button).toContainText(covered?'20,25 s · sous auvent (−10%)':'23 s');
+  const wallStart=Date.now();await button.click();
+  const initial=await read(page),started=initial.buildings.find(b=>b.id===beforeSaw.id)!;
+  expect(started.batch?.covered).toBe(covered?true:undefined);
+  expect(initial.bag.bois).toBe(s.bag.bois-3);const start=started.batch!.start;
+  expect(production(started,initial.t)?.remaining).toBe(expected);
+  await page.locator('#close-book').click();
+  // The actual ready-station action is derived from the live native
+  // production remainder, not the periodically persisted copy. Never
+  // accelerate time or edit a state after boot. On slow cloud WebGL the
+  // next four-second simulation autosave can lag the ready action.
+  const readyAction=page.locator('#gather');
+  await expect(readyAction).toHaveAttribute('aria-label','Retirer 3 planches de la scierie',{timeout:130000});
+  await expect(readyAction).toBeEnabled();
+  const wallReady=Date.now();
+  // A confirmed normal save must persist the completed, not-yet-collected lot.
+  await page.locator('#pause').click();
+  await expect(page.locator('#pause-panel')).toBeVisible();
+  await page.locator('#save').click();
+  await expect(page.locator('#pause-feedback')).toContainText('Partie enregistrée');
+  const ready=await read(page),readySaw=ready.buildings.find(b=>b.id===beforeSaw.id)!;
+  const elapsed=ready.t-start;expect(elapsed).toBeGreaterThanOrEqual(expected);
+  expect(readySaw.batch?.start).toBe(start);expect(readySaw.batch?.covered).toBe(covered?true:undefined);
+  expect(production(readySaw,ready.t)?.remaining).toBe(0);
+  expect(ready.bag).toEqual(initial.bag);expect(ready.atelier?.planche).toBe(s.atelier!.planche);
+  info.annotations.push({type:'temps mesuré',description:'simulation enregistrée '+elapsed.toFixed(2)+' s · temps réel jusqu’au vrai geste '+((wallReady-wallStart)/1000).toFixed(2)+' s'});
+  await page.locator('#resume').click();
+  await page.locator('#craft').click();await page.getByRole('button',{name:'Camp',exact:true}).click();
+  const collect=page.getByRole('button',{name:/Récupérer ×3/});await expect(collect).toBeEnabled();await page.screenshot({path:info.outputPath('debit-mur-'+(covered?'couvert':'exterieur')+'.png')});
+  await collect.click();const after=await read(page);expect(after.atelier?.planche).toBe(s.atelier!.planche+3);expect(after.bag).toEqual(initial.bag);
+  expect(after.buildings.find(b=>b.id===beforeSaw.id)?.batch).toBeUndefined();await expect(collect).toHaveCount(0);expect(errors).toEqual([]);
+ }finally{await c.close();}
 });

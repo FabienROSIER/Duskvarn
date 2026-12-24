@@ -1,0 +1,15 @@
+Palier150_RaccordArriere source parts 48 omitted author rail parts 8
+Palier150_ExtensionAvant source parts 52 omitted author rail parts 4
+Info: Saved "ConstructionJ3_Terrasse.blend"
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+11:07:46 | INFO: Starting glTF 2.0 export
+11:07:47 | INFO: Extracting primitive: Palier150_RaccordArriere
+11:07:47 | INFO: Primitives created: 1
+11:07:47 | INFO: Extracting primitive: Palier150_ExtensionAvant
+11:07:47 | INFO: Primitives created: 1
+11:07:47 | INFO: Finished glTF 2.0 export in 0.06719803810119629 s
+
+Blender 4.3.2
+Read blend: "[source J2 cloud]/art/construction-j2-060/ConstructionJ2_060.blend"
+
+Blender quit

@@ -1,5 +1,21 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .129 — construction J2/J3/HUD/J4/J5, candidat LAB uniquement
+
+### Fait et vérifié en laboratoire
+- [x] Reparent source J2–J5 sur `.128` fusionnée, arbre source exact ; seules version package/lock et documentation de candidat changées ensuite. Modèles Blender, politique CI et tests historiques préservés.
+- [x] J2 palier quatre pilotis et rampe, vraie montée/reprise ; J3 extension même niveau à huit appuis, garde du joint, démontage protégé ; J4 bonus de durée uniquement au lot commencé sous vrai auvent ; J5 appoint explicite planche/corde et anti-ABA ticket, motif dans unique footer, anciennes actions intactes.
+- [x] Qualification native 971/971 et 60 CI, build/type, inventaire 612/197 (583 anciens .128 conservés +29 nouveaux). Preuves de lecteurs exacts antérieurs, marqueurs J2/J3/J4 et voile gratuite conservés, aucun marqueur J5. Preuves navigateurs ciblées séparées : [provenance](docs/QA-129-CANDIDAT-LAB-24DEC.md).
+
+### À améliorer
+- [ ] Lisibilité réelle joint/pilotis/rampe et menus sur divers zooms, notification temporaire, lecture des matériaux et retours joueurs ; tests matériels de performance non couverts.
+- [ ] Éprouver l'intérêt des choix facultatifs d'aménagement et de débit, pas de rendement supplémentaire, pas d'objectif forcé.
+
+### Reste à faire
+- [ ] .128 fusionnée sur main, production distincte en cours à l'instant du reparent ; attendre contrôle public exact. .129 non publiée.
+- [ ] Revue indépendante, éventuellement draft PR de qualification sur décision explicite du responsable, zéro fail/skip/flaky sur toutes les 612 identités. Aucun résultat de gate final revendiqué.
+- [ ] Après autorisation, fusion exacte puis production intégrale, vérification manifeste des octets Pages et smokes. J6, notice pure, Massif et nouvelles tranches DA restent séparés.
+
 ## .127 — construction, modèles II, laboratoire uniquement
 
 - [x] Cumul de code des vraies variantes Blender, contacts Lié/Libre, sauvegardes angulaires et restitution Mur II. Sources et planches originales conservées.

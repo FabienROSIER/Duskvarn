@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.129 · Construction en hauteur, débit couvert et approvisionnement local (candidat LAB, non publié)
+
+**Fait et vérifié en laboratoire :** la construction devient une activité de camp facultative, sans nouvelle obligation de mission. Palier +72 cm sur quatre vrais pilotis (7 bois, 3 pierres, 2 planches, 1 corde), rampe liée (3 bois, 1 corde), ascension et descente natives, reprise en hauteur. Extension fixe +1,50 m, 4 appuis supplémentaires et vraies variantes Blender de raccord, même niveau ; démontage avec dépendances, remboursement exact. Catalogue commun familles, recherche/pose distinctes, stock/HUD dégagé, aucune nouvelle dépense si le vrai modèle/aperçu manque. Scierie alignée sous auvent : durée d'un **nouveau lot** verrouillée −10 %, I 40,5 s / II 20,25 s contre 45 / 22,5 s dehors ; 3 bois → 3 planches inchangé, collecte manuelle. « Appoint du casier local » facultatif uniquement planche/corde, poste et casier choisis à portée et accès réel, sac prioritaire, aperçu puis confirmation unique, aucune téléportation/logistique globale. Refus lisible au pied du carnet, un seul canal d’annonce. Sauvegardes J2/J3/lot couvert explicites, aucun nouveau champ J5 ; limite 100 pièces payées et seule voile gratuite historique 101 préservées.
+
+**À améliorer :** lisibilité en situation réelle des grandes structures et délais de notifications, zooms extrêmes, qualité sur téléphone physique et intérêt de l'équilibre/productivité à l'usage ; aucune mesure de rétention, gain de temps réel garanti ni loft/étage libre. **Reste à faire :** revue indépendante et recette intégrale, puis décision explicite de qualification/PR. 971 natifs, 60 CI, 612 identités E2E inventoriées, preuves ciblées sur commits antérieurs exacts ; la vérification publique n'a pas été exécutée pour .129. Parent main .128 fusionné `c3ea1890adba3c5bd9b5f960db8879bed58b22af`, production .128 encore distincte à l'instant de préparation. La .127 est alors la dernière publication vérifiée ; aucune affirmation de publication .128/.129 anticipée. [Provenance du candidat](docs/QA-129-CANDIDAT-LAB-24DEC.md).
+
 ## 0.1.128 · Construction portante et auvent (candidat LAB, non publié)
 
 - Déplacement volontaire/pivotement de l’établi existant, contrôle de portée, aperçu pur et confirmation distincte ; identité, stock, coûts et ancien carnet conservés.
