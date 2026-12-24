@@ -1,0 +1,121 @@
+[
+  {
+    "test": "arpenteur-ui-Arpenteur-tac-466d0-fus-puis-pose-après-récolte",
+    "bytes": 21520899,
+    "sha256": "d0d683d6961733b3cf44a84d807ce4b36562430f9ddc1cbf5b3a700a1a6a65e7",
+    "zipValid": true
+  },
+  {
+    "test": "foyer-allumage-la-notice-d-48322-le-vrai-foyer-foyer-d’abord",
+    "bytes": 7092163,
+    "sha256": "33e38254d07cef3f07b156a711b5017248c98c7ca7688784b567fd244be6159a",
+    "zipValid": true
+  },
+  {
+    "test": "titre-bac-cale-la-cale-ann-aed83-upérer-sans-sas-obligatoire",
+    "bytes": 6216676,
+    "sha256": "bed8194b6d00a044c9aee460c7f8bfdbabd4ab08b64189e5178acbe9b7437747",
+    "zipValid": true
+  },
+  {
+    "test": "titre-bac-cale-un-foyer-pe-1953c-rait-et-le-bac-remonte-vide",
+    "bytes": 6155819,
+    "sha256": "3c5c77945eb59fbff57fa859b1aeeae1fe886c156d36dd2e5cae3b16c1db3ff0",
+    "zipValid": true
+  },
+  {
+    "test": "ui-pictos-320×480-plans-re-f47ac--sans-perdre-leurs-libellés",
+    "bytes": 50138135,
+    "sha256": "b8ee20007f20c95761d14946ba2635560fafad8cdb6015fcfb10116d6ed07111",
+    "zipValid": true
+  },
+  {
+    "test": "plancher-porteur-P1a-suppo-91b0e-ai-GLB-et-carnet-·-1280×720",
+    "bytes": 22576922,
+    "sha256": "14fc9a80e62c3c5f7007676b235fc82a5cf42ca0cbbbcb873184cc36ee054aa7",
+    "zipValid": true,
+    "lastFrame": "screencast/page@529bfac90fb08520bbfa8a08b83a0a9b-1798110537821.jpeg",
+    "finalAssertions": [
+      {
+        "type": "before",
+        "title": "Expect \"toBeEnabled\"",
+        "subtitle": "locator('.camp-card').filter({ hasText: 'Plancher porteur' }).getByRole('button', { name: 'Déclasser le plancher' })",
+        "startMs": 84200.407,
+        "endMs": null,
+        "error": null
+      },
+      {
+        "type": "after",
+        "title": null,
+        "subtitle": null,
+        "startMs": null,
+        "endMs": 84911.874,
+        "error": null
+      },
+      {
+        "type": "before",
+        "title": "Expect \"toEqual\"",
+        "subtitle": null,
+        "startMs": 84912.437,
+        "endMs": null,
+        "error": null
+      },
+      {
+        "type": "after",
+        "title": null,
+        "subtitle": null,
+        "startMs": null,
+        "endMs": 84912.498,
+        "error": null
+      },
+      {
+        "type": "before",
+        "title": "Close context",
+        "subtitle": null,
+        "startMs": 87549.475,
+        "endMs": null,
+        "error": null
+      },
+      {
+        "type": "after",
+        "title": null,
+        "subtitle": null,
+        "startMs": null,
+        "endMs": 87560.931,
+        "error": null
+      },
+      {
+        "type": "before",
+        "title": "After Hooks",
+        "subtitle": null,
+        "startMs": 87561.337,
+        "endMs": null,
+        "error": null
+      },
+      {
+        "type": "before",
+        "title": "Fixture \"baseURL\"",
+        "subtitle": null,
+        "startMs": 87562.519,
+        "endMs": null,
+        "error": null
+      },
+      {
+        "type": "after",
+        "title": null,
+        "subtitle": null,
+        "startMs": null,
+        "endMs": 87562.53,
+        "error": null
+      },
+      {
+        "type": "after",
+        "title": null,
+        "subtitle": null,
+        "startMs": null,
+        "endMs": 87563.178,
+        "error": null
+      }
+    ]
+  }
+]

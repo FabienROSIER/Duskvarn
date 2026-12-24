@@ -1,0 +1,18 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:79) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/arpenteur-ui.spec.ts:61:3 › Arpenteur tactile 844×390 › aligner un vrai projet prévu, coût normal et angle exact : refus puis pose après récolte (26.3s)
+  ✓  2 tests/foyer-allumage.spec.ts:7:3 › la notice de pose décrit le vrai foyer : foyer-d’abord (5.9s)
+  ✓  3 tests/titre-bac-cale.spec.ts:78:1 › la cale annonce une pose à partir du bac puis laisse poser ou récupérer, sans sas obligatoire (6.1s)
+  ✓  4 tests/titre-bac-cale.spec.ts:161:1 › un foyer peut prendre les trois dernières pierres sans retrait et le bac remonte vide (6.1s)
+  ✓  5 tests/ui-pictos.spec.ts:6:3 › 320×480 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.0m)
+
+  5 passed (1.9m)
