@@ -186,7 +186,7 @@ test('II : carnet v6 strict, I et absence de II inchangés, ouverture/fermeture 
  }
 });
 function historicalII(file:string){
- const historical=readFileSync(new URL('../fixtures/'+file,import.meta.url),'utf8'),session=readClochesSession(historical);assert.ok(session);
+ const historical=readFileSync(new URL('./fixtures/'+file,import.meta.url),'utf8'),session=readClochesSession(historical);assert.ok(session);
  assert.equal(saveClochesSession(session),historical);
  // Codec fixture: temporarily use dry Rivage context explicitly, purchase
  // the real I and II via native APIs, then restore the archived excursion pose.

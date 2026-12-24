@@ -9,15 +9,15 @@ export function windowMountKey(s:State){
   const poses=s.buildings.filter(b=>b.kind==='fenetre').map(b=>b.windowShutters===undefined?[b.id,b.x,b.z,b.a]:[b.id,b.x,b.z,b.a,b.windowShutters]);
   return poses.length?JSON.stringify([s.seed,s.region,s.cite?.ouvrage??null,poses]):'';
 }
-export function windowAssetBarrier(s:State,ready:boolean,mounted:string|undefined,excursion:boolean){
-  // Native-only II: never resume or save an unmounted shutter state.
-  if(s.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined))return true;
+export function windowAssetBarrier(s:State,ready:boolean,mounted:string|undefined,excursion:boolean,shuttersReady=false){
+  // A missing II model must not be satisfied by I readiness, even during an excursion.
+  if(!shuttersReady&&s.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined))return true;
   if(excursion||atSea(s))return false;
   const key=windowMountKey(s);
   return !!key&&(!ready||mounted!==key);
 }
 export function mountedFenetrePart(stage:Object3D,mounted:Mounted|undefined,b:Building,y:number,part:Part|undefined){
-  if(!mounted||!part||b.kind!=='fenetre'||!Number.isFinite(y))return false;
+  if(!mounted||!part||b.kind!=='fenetre'||b.windowShutters!==undefined||!Number.isFinite(y))return false;
   const {root,fenetre:mesh}=mounted,eps=1e-5;
   const neutral=(o:Object3D)=>o.rotation.x===0&&o.rotation.z===0&&o.scale.x===1&&o.scale.y===1&&o.scale.z===1;
   return mounted.b===b&&root.parent===stage&&stage.visible&&root.visible&&!!mesh&&mesh.parent===root&&mesh.visible&&
