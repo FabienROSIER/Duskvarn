@@ -25,9 +25,9 @@ test('camp cards and crate rows render decorative icons alongside their text',()
  assert.match(main,/b\.kind==='mur'&&b\.braced\?'mur2'/);
  assert.match(main,/b\.kind==='etabli'&&stock\(s\)\.bench2\?'etabli2'/);
 });
-test('the ninth plan uses two portrait columns instead of breaking Caillebotis',()=>{
+test('the sole structure plan uses the full family row instead of breaking Caillebotis',()=>{
  const css=readFileSync(new URL('../src/style.css',import.meta.url),'utf8');
- assert.ok(css.includes('.builder .blueprints #build-deck {grid-column:span 6}'));
+ assert.ok(css.includes('.build-family[data-plan-count="1"] .build-card {grid-column:1/-1}'));assert.match(html,/data-build-family="structure"[\s\S]*?data-build-card="caillebotis"/);
 });
 
 test('the two production buildings have distinct tier II camp pictograms, only when improved',()=>{

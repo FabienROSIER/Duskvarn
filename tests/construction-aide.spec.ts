@@ -62,9 +62,14 @@ test('portrait : la fiche présente la fonction de l’établi, puis le pic se f
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
-    const buttons=await options.getByRole('button').all();
-    const rows=new Set(await Promise.all(buttons.map(b=>b.evaluate(el=>Math.round(el.getBoundingClientRect().top)))));
-    expect(rows.size).toBe(2);
+    // Le catalogue groupé remplace intentionnellement les deux rangées plates.
+    const groups=p.locator('#build-catalogue [data-build-family]:not([hidden])');
+    await expect(groups).toHaveCount(4);expect(await groups.locator('[data-build]:not([hidden])').count()).toBe(8);
+    for(const group of await groups.all()){
+      const heading=group.locator('h3'),first=group.locator('[data-build]:not([hidden])').first();
+      await expect(heading).toBeVisible();const h=await heading.boundingBox(),b=await first.boundingBox();expect(h!.y+h!.height).toBeLessThanOrEqual(b!.y);
+    }
+    await expect(p.locator('#build-family-jump')).toBeVisible();
     await options.focus();await p.keyboard.press('ArrowDown');
     await expect.poll(()=>options.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
     await p.keyboard.press('End');

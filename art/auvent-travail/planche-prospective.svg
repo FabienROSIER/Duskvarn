@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="920" viewBox="0 0 1320 920">
+<defs>
+<pattern id="timber" width="30" height="13" patternUnits="userSpaceOnUse"><rect width="30" height="13" fill="#946744"/><path d="M0 3Q10 1 22 3T30 3M0 9Q15 5 30 10" fill="none" stroke="#634b35" stroke-width="1"/><path d="M4 6H21" stroke="#bc9161" stroke-width=".7"/></pattern>
+<pattern id="clear" width="24" height="10" patternUnits="userSpaceOnUse"><rect width="24" height="10" fill="#c49867"/><path d="M0 2Q14 4 24 2M0 8H24" stroke="#815e3d" stroke-width="1"/></pattern>
+<pattern id="cloth" width="16" height="15" patternUnits="userSpaceOnUse"><rect width="16" height="15" fill="#416b67"/><path d="M0 2H16M4 0V15M10 0V15" stroke="#31504f" stroke-width=".8"/><path d="M0 9H16" stroke="#5f8278" stroke-width=".6"/></pattern>
+<pattern id="cloth2" width="16" height="15" patternUnits="userSpaceOnUse"><rect width="16" height="15" fill="#617f71"/><path d="M0 3H16M3 0V15M9 0V15" stroke="#49675f" stroke-width=".8"/></pattern>
+<style>text{font-family:Georgia,serif;fill:#d7c6a5}.head{font-size:32px;font-weight:bold}.label{font-size:21px;font-weight:bold}.n{font-size:15px;fill:#c9d0b6}.dim{font-size:16px;fill:#e4c481}.card{fill:#25353a;stroke:#536b6b;stroke-width:1.5}.w{fill:url(#timber);stroke:#473527;stroke-width:2.4;stroke-linejoin:round}.light{fill:url(#clear);stroke:#62492f;stroke-width:2.2}.cloth{fill:url(#cloth);stroke:#254844;stroke-width:2.5;stroke-linejoin:round}.cloth2{fill:url(#cloth2);stroke:#35534e;stroke-width:2.5;stroke-linejoin:round}.rope{fill:none;stroke:#d7ba80;stroke-width:4}.stone{fill:#879b8b;stroke:#485e56;stroke-width:2}.ground{fill:#3c514c;stroke:#63776c;stroke-width:1.5}.guide{fill:none;stroke:#e3c382;stroke-width:1.8;stroke-dasharray:6 4}.arrow{fill:none;stroke:#e3c382;stroke-width:1.8;marker-end:url(#arrow)}.safe{fill:#547c5a;fill-opacity:.35;stroke:#a7c59d;stroke-width:2;stroke-dasharray:5 4}.blocked{fill:#9e623f;fill-opacity:.27;stroke:#cda178;stroke-width:2;stroke-dasharray:4 3}</style>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8Z" fill="#e3c382"/></marker>
+</defs>
+<rect width="1320" height="920" fill="#172427"/>
+<text class="head" x="32" y="45">DUSKVARN — auvent haut de travail</text>
+<text class="n" x="32" y="76">Planche prospective originale • scierie I et II à abriter sans empiéter sur le disque, les planches ni la circulation • chantier forestier maritime</text>
+<text class="dim" x="32" y="101">INTENTION AVANT MODÉLISATION : toutes les nouvelles cotes et ancrages sont à confirmer ; ancienne toiture basse non réutilisée.</text>
+<g transform="translate(28 122)"><rect class="card" width="755" height="433" rx="8"/>
+<text class="label" x="18" y="32">01 · Vue de trois-quarts : quatre poteaux, façade libre</text>
+<!-- ground -->
+<path class="ground" d="M45 310L278 209L690 320L454 420Z"/>
+<!-- rear legs -->
+<path class="w" d="M201 271L219 264L219 75L201 82Z M219 264L233 270L233 81L219 75Z M500 345L518 338L518 149L500 156Z M518 338L532 344L532 155L518 149Z"/>
+<!-- rear beam -->
+<path class="w" d="M199 82L510 159L510 176L199 99Z M199 82L221 74L532 151L510 159Z"/>
+<path class="light" d="M216 116L280 100L294 108L229 133Z M515 179L449 142L438 153L505 197Z"/>
+<!-- saw body -->
+<g transform="translate(315 263)"><path class="w" d="M-80 -2L53 -59L147 -26L14 31Z M-80 -2L14 31L14 46L-80 13Z M14 31L147 -26V-11L14 46Z M-65 13L-49 19V64L-65 57Z M5 33L20 38V84L5 79Z M124 -9L139 -16V37L124 44Z"/><path class="w" d="M-51 -9L-36 -16V-104L-51 -97Z M115 -34L131 -40V-128L115 -122Z"/><path class="light" d="M-51 -97L115 -122L137 -114L-32 -89Z"/><circle class="stone" cx="38" cy="-55" r="39"/><path class="stone" d="M38 -101L46 -89L58 -96L61 -82L76 -84L74 -70L87 -63L77 -54L87 -45L75 -36L77 -23L62 -25L58 -12L46 -19L38 -7L30 -19L18 -12L15 -25L0 -23L2 -36L-11 -45L-1 -54L-11 -63L2 -70L0 -84L15 -82L18 -96L30 -89Z"/><circle class="w" cx="38" cy="-55" r="10"/></g>
+<!-- front pillars tall, open middle -->
+<path class="w" d="M70 321L89 313L89 126L70 133Z M89 313L104 319L104 132L89 126Z M373 399L392 391L392 204L373 211Z M392 391L407 398L407 210L392 204Z"/>
+<path class="stone" d="M62 319L89 308L113 320L87 332Z M364 397L390 386L416 398L390 410Z"/>
+<!-- side and front beam -->
+<path class="w" d="M70 133L201 82L219 89L88 142Z M70 133L88 142V158L70 150Z M88 142L219 89V106L88 158Z M70 133L392 211L392 229L70 151Z M392 211L510 159L529 166L411 219Z M392 211L411 219V236L392 229Z"/>
+<!-- side braces high -->
+<path class="light" d="M89 176L147 118L158 126L101 191Z M207 120L164 126L153 136L211 135Z M393 247L450 188L461 196L406 261Z M510 198L467 201L457 211L510 212Z"/>
+<!-- roof gable ridge -->
+<path class="cloth" d="M56 127L165 31L488 108L392 205Z"/>
+<path class="cloth2" d="M165 31L235 69L565 148L488 108Z"/>
+<path class="rope" d="M56 127L392 205 M165 31L488 108 M235 69L565 148"/>
+<path class="rope" d="M129 66L456 144 M94 97L420 176 M199 49L530 128"/>
+<path class="light" d="M165 31L173 26L496 104L488 108Z"/>
+<!-- worker route -->
+<path class="safe" d="M157 331L276 285L348 306L228 353Z"/>
+<path class="arrow" d="M210 358L295 323"/>
+<text class="dim" x="140" y="377">Façade sans traverse basse</text>
+<path class="arrow" d="M668 74L497 108"/><text class="n" x="530" y="59">Toile goudronnée</text><text class="n" x="530" y="79">tendue, couture claire</text>
+<path class="arrow" d="M651 205L505 200"/><text class="n" x="560" y="224">Braces hautes</text><text class="n" x="18" y="414">Le poste de sciage n'est pas inclus dans le futur GLB de l'auvent : il reste indépendant.</text>
+</g>
+<g transform="translate(802 122)"><rect class="card" width="490" height="433" rx="8"/><text class="label" x="18" y="32">02 · Élévation : hauteur utile</text>
+ <path class="ground" d="M30 351H455V369H30Z"/>
+ <path class="w" d="M62 349V125H79V349Z M409 349V125H426V349Z M62 125H426V144H62Z"/>
+ <path class="light" d="M67 171L104 132L115 132L78 188Z M420 171L383 132L372 132L409 188Z"/>
+ <path class="cloth" d="M37 123L244 50L454 123L452 131L244 61L39 131Z"/>
+ <path class="rope" d="M37 125L244 53L454 125"/>
+ <!-- saw 2.174 shown -->
+ <path class="w" d="M127 268H361V283H127Z M139 283H153V349H139Z M334 283H348V349H334Z M146 191H164V268H146Z M324 191H342V268H324Z M141 189H348V204H141Z"/>
+ <circle class="stone" cx="244" cy="237" r="36"/><circle class="w" cx="244" cy="237" r="8"/>
+ <path class="blocked" d="M120 189H366V351H120Z"/>
+ <path class="guide" d="M104 189H380M104 145H380"/>
+ <path class="arrow" d="M103 181V151"/>
+ <text class="dim" x="123" y="171">Marge libre à confirmer</text>
+ <path class="arrow" d="M376 349V190"/>
+ <text class="n" x="65" y="386">Scierie I/II : maximum contrôlé 2,174 m.</text>
+ <text class="n" x="65" y="408">Débord, sous-face de toile et charpente à mesurer.</text>
+</g>
+<g transform="translate(28 574)"><rect class="card" width="755" height="315" rx="8"/><text class="label" x="18" y="32">03 · Dessus : points d'ancrage et cheminement</text>
+ <!-- roof footprint conceptual -->
+ <rect x="55" y="65" width="470" height="200" rx="3" fill="#47746b" fill-opacity=".19" stroke="#c1a86c" stroke-width="2" stroke-dasharray="7 5"/>
+ <rect class="w" x="96" y="92" width="29" height="29"/><rect class="w" x="457" y="92" width="29" height="29"/><rect class="w" x="96" y="211" width="29" height="29"/><rect class="w" x="457" y="211" width="29" height="29"/>
+ <rect class="blocked" x="175" y="108" width="230" height="87" rx="4"/>
+ <rect class="safe" x="141" y="198" width="301" height="60"/>
+ <path class="arrow" d="M288 277L288 217"/>
+ <text class="n" x="243" y="147">Scierie</text><text class="n" x="235" y="167">et production</text><text class="n" x="192" y="229">Reste de passage à mesurer</text>
+ <path class="arrow" d="M555 88L486 108"/><text class="n" x="548" y="73">Ancrages</text><text class="n" x="548" y="93">4 centres</text>
+ <path class="arrow" d="M557 188L409 166"/><text class="n" x="549" y="208">Volume machine</text><text class="n" x="549" y="228">et accessoires réels</text>
+ <text class="n" x="18" y="298">Pointillés = enveloppes d'étude, non règles de placement ni volumes collision.</text>
+</g>
+<g transform="translate(802 574)"><rect class="card" width="490" height="315" rx="8"/><text class="label" x="18" y="32">04 · Famille de matières et assemblages</text>
+ <rect x="18" y="54" width="130" height="62" class="w"/><rect x="172" y="54" width="130" height="62" class="cloth"/><rect x="326" y="54" width="146" height="62" class="light"/>
+ <text class="n" x="18" y="138">Frêne patiné</text><text class="n" x="172" y="138">Toile huilée</text><text class="n" x="326" y="138">Tenons clairs</text>
+ <path class="w" d="M65 166L93 154V269L65 281Z M93 154L114 163V279L93 269Z"/><path class="light" d="M41 167L163 202L163 216L41 181Z"/><path class="rope" d="M68 184L93 192L113 184 M68 191L93 199L113 191 M68 198L93 206L113 198"/>
+ <text class="n" x="187" y="183">Assemblage visible</text><text class="n" x="187" y="205">avec bois chevillé,</text><text class="n" x="187" y="227">chanvre et pieds schiste.</text>
+ <text class="dim" x="18" y="296">Silhouette de chantier, pas une copie du toit de camp.</text>
+</g>
+</svg>

@@ -135,3 +135,30 @@ test('la destination de fin est retrouvable sur la carte, sans renommer ni recal
   assert.deepEqual(achevee.alternative,original.alternative);
   assert.match(jeu.objective(s),/Duskvarn.*ponton/);
 });
+
+for(const seed of [42,233])test('P1a : jardin définitif seulement, plancher porteur facultatif et sortie du quai préservée '+seed,()=>{
+ const {s,w}=partie(seed);s.atelier={...jeu.stock(s),bench2:true};s.bag={bois:12,pierre:8,fibre:4,baies:0};
+ s.aiguillesServiceOpen=true;
+ const garden=w(37,13.7),quai=w(41,8.5);
+ marche(s,quai);assert.equal(jeu.canPlace(s,'caillebotis',garden,0).ok,false);
+ marche(s,w(34,8.5));assert.equal((jeu.act(s) as {ok:boolean}).ok,true);
+ marche(s,w(42,8.5));assert.equal((jeu.act(s) as {ok:boolean}).ok,true);assert.equal(jeu.act(s),'fixer-caisson');
+ assert.equal(jeu.fixerCaisson(s,'terrasses').ok,true);marche(s,w(39,8.5));marche(s,w(39,13.7));
+ // Old cosmetic board still legal by its historic center test, but cannot
+ // turn into a walk-support crossing the garden's protected boundary.
+ const edge=w(39.9,13.7);marche(s,w(38,13.7));
+ assert.equal(jeu.place(s,'caillebotis',edge,0).ok,true);
+ const edgeId=s.buildings.at(-1)!.id,edgeRaw=serialize(s);
+ assert.equal(jeu.setFloorBearing(s,edgeId,true).ok,false);assert.equal(serialize(s),edgeRaw);
+ const forged=JSON.parse(edgeRaw);forged.requires=['construction-floor-support.v1'];forged.buildings.at(-1).floorBearing=true;
+ assert.equal(restore(JSON.stringify(forged)),null);
+ assert.equal(jeu.manage(s,edgeId,'remove').ok,true);marche(s,w(39,13.7));
+ const initial={...s.bag};assert.equal(jeu.place(s,'caillebotis',garden,0).ok,true);
+ const f=s.buildings.at(-1)!;
+ assert.equal(jeu.setFloorBearing(s,f.id,true).ok,true,'une dalle sur le jardin achevé doit être activable');
+ assert.equal(jeu.place(s,'casier',garden,0,false,false,{kind:'floor',ids:[f.id]}).ok,true);
+ assert.deepEqual(s.bag,{...initial,bois:initial.bois-6,pierre:initial.pierre-1,fibre:initial.fibre-1});
+ assert.equal(jeu.canPlace(s,'caillebotis',quai,0).ok,false);
+ const revived=restore(serialize(s))!;assert.ok(revived);
+ marche(revived,w(39,8.5));marche(revived,quai);marche(revived,w(41,0));
+});

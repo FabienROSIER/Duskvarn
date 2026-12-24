@@ -1,5 +1,13 @@
 # Historique
 
+## 0.1.128 · Construction portante et auvent (candidat LAB, non publié)
+
+- Déplacement volontaire/pivotement de l’établi existant, contrôle de portée, aperçu pur et confirmation distincte ; identité, stock, coûts et ancien carnet conservés.
+- Support porteur explicite du casier sur caillebotis carré, marche native, accès protégé et démontage cohérent. Pas d’élévation J2 ni étage.
+- Auvent de travail réellement modelé Blender, quatre pieds physiques, liaison scierie I/II, contrôle de sol et dégagement, canal de travail visible ; ancien choix de voile et dernier accès du casier préservés. Aucun multiplicateur de production.
+- Retour d’ancrage réellement résolu, distinction Lié/Libre ; catalogue de plans en familles avec coûts/prérequis et mode portrait compact. Les gardes chargement visibles restent bloquantes quand le modèle est absent.
+- Sauvegardes angle/plancher/auvent avec capacités explicites et anciennes versions intactes. Correctif harnais prix .127 conservé. Candidat à reparent après publication .127 ; recette exhaustive et autorisation avant tout déploiement.
+
 ## 0.1.127 · Construction et modèles II (candidat LAB, non publié)
 
 - Liaison de murs, meubles et sols ; caillebotis triangulaires Blender 45°, 90°, 135° et placement dans les angles 40–140° sans découpe de sommets à l'exécution. Carnets angulaires identifiés par capacité explicite.

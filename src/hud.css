@@ -73,7 +73,7 @@
 .builder,.cable-panel,.voyage-bar {padding:9px}
 .builder h2 {font-family:var(--display,Georgia);color:var(--coin)}
 :is(.builder,.cable-panel,.voyage-bar) button {background:#24404e;color:#ffe9bc;border-radius:2px;border:1px solid #ac92647d;font-size:14px}
-:is(.builder,.voyage-bar) button[aria-pressed=true],.builder #place,.cable-panel button:enabled {color:#122531;background:#efbe72;border-color:#ffe4a6}
+:is(.builder,.voyage-bar) button[aria-pressed=true],.builder #place.primary,.cable-panel button:enabled {color:#122531;background:#efbe72;border-color:#ffe4a6}
 .builder .quiet {color:#c6dfdd;background:transparent}
 .cable-panel .overline {color:var(--coin)}
 #cable-status,.voyage-bar p {font-size:13px}
@@ -284,5 +284,27 @@
     max-width:none;max-height:var(--halle-notice-space,none);
     overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
     pointer-events:auto;text-align:left;
+  }
+}
+
+/* Small portrait only: keep selected plan and controls visible instead of the full catalogue.
+   The measured panel moves feedback above its actual edge, not a guessed fixed offset. */
+#build-compact-bar {display:none}
+@media(orientation:portrait) and (max-width:380px) and (max-height:520px){
+  #build-panel:not([data-moving=true]) #build-compact-bar {display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:4px}
+  #build-panel[data-catalogue=compact]:not([data-moving=true]) #build-catalogue {display:none}
+  #build-panel[data-catalogue=compact]:not([data-moving=true]) #build-help-name {display:none}
+  #build-compact-bar .build-selected {display:flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere;font-size:.84rem}
+  #build-compact-bar .icon {width:22px;height:22px;flex:none;color:var(--coin)}
+  #change-build-plan {flex-shrink:0;min-height:44px;min-width:44px;padding:3px 6px;white-space:normal;max-width:120px}
+  #build-panel .placement {flex-wrap:wrap;gap:4px}
+  #build-panel .placement button {min-height:44px;min-width:44px;white-space:normal}
+  #build-panel .builder-title button {min-height:44px;min-width:44px}
+  #build-panel .build-help {font-size:.78rem;line-height:1.17;padding:3px 5px;margin:2px 0}
+  body:has(#build-panel:not([hidden])) .messages,
+  body:has(#build-panel:not([hidden]) #survey-align:not([hidden])) .messages,
+  body:has(#build-panel:not([hidden]) #ferrure-toggle:not([hidden])) .messages {
+    bottom:calc(var(--edge-bottom) + var(--builder-measured-height,52dvh) + 6px);
+    left:var(--edge-x);right:var(--edge-right);align-items:center;text-align:center;
   }
 }

@@ -12,6 +12,7 @@
     <symbol id="plan-feu" viewBox="0 0 24 24"><path d="M3 19 21 22M3 22 21 19M11 2C13 8 7 9 7 12L4 10Q3 18 12 18Q21 18 19 7L16 10Q16 5 11 2ZM12 12Q8 16 12 18Q16 16 12 12Z"/></symbol>
     <symbol id="plan-mur" viewBox="0 0 24 24"><path d="M2 21V6L5 2 8 6V21ZM9 21V6L12 2 15 6V21ZM16 21V6L19 2 22 6V21ZM2 9H22M2 17H22"/></symbol>
     <symbol id="plan-porte" viewBox="0 0 24 24"><path d="M3 22V2H21V22M7 22V5H17V22M10 5V22M14 5V22M7 8H17M7 19H17"/><circle cx="15" cy="13" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="plan-auvent" viewBox="0 0 24 24"><path d="M2 8 12 3 22 8 12 12ZM2 8V21M22 8V21M12 12V21M4 10 8 12M20 10 16 12M3 21H5M19 21H21M11 21H13M6 17H10"/></symbol>
     <symbol id="plan-toit" viewBox="0 0 24 24"><path d="M2 19 12 3 22 19ZM7 19 12 10 17 19M9 2 12 4 15 2"/></symbol>
     <symbol id="plan-casier" viewBox="0 0 24 24"><path d="M3 9H21V20H3ZM2 9L5 5H19L22 9M9 13H15M6 17H18"/></symbol>
     <symbol id="plan-etabli" viewBox="0 0 24 24"><path d="M2 9H22V12H2ZM5 12V21M19 12V21M5 17H19M6 9V4H10V9M13 6H21M17 3V9"/></symbol>
@@ -275,13 +276,50 @@
   <section id="build-panel"  class="builder glass" aria-labelledby="build-title" hidden>
     <div class="builder-title"><h2 id="build-title">Bâtir au sol</h2><button id="survey-open" class="quiet" type="button" aria-label="Arpenter" hidden><svg class="survey-icon" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><use href="#act-chalk"/></svg>Arpenter</button><button id="cancel-build" class="quiet" type="button">Fermer</button></div>
     <div id="build-options" class="builder-options" role="region" aria-label="Plans et aide de construction" tabindex="0">
-      <div class="blueprints" role="group" aria-label="Élément à construire">
-      <button data-build="feu" type="button"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-feu"/></svg>Feu</button><button data-build="mur" type="button"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-mur"/></svg>Mur</button><button data-build="porte" type="button"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-porte"/></svg>Porte</button><button data-build="toit" type="button"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-toit"/></svg>Toit</button><button data-build="casier" type="button"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-casier"/></svg>Casier</button><button data-build="etabli"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-etabli"/></svg>Établi</button><button data-build="jardin"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-jardin"/></svg>Potager</button><button data-build="scierie"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-scierie"/></svg>Scierie</button><button id="build-deck" hidden data-build="caillebotis" type="button"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-caillebotis"/></svg>Caillebotis II</button>
+      <div id="build-compact-bar"><span class="build-selected"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use id="build-selected-icon" href="#plan-feu"/></svg><strong id="build-selected-name">Foyer</strong></span><button id="change-build-plan" type="button" aria-expanded="true" aria-controls="build-catalogue">Réduire</button></div>
+      <div id="build-catalogue" class="blueprints" role="group" aria-label="Élément à construire">
+        <label class="build-family-nav" for="build-family-jump"><span>Familles</span><select id="build-family-jump" aria-label="Aller à une famille de plans"></select></label>
+        <section class="build-family" data-build-family="structure" aria-labelledby="build-family-structure" hidden>
+          <h3 id="build-family-structure">Structure et planchers</h3>
+          <div class="build-family-grid">
+          <div class="build-card" data-build-card="caillebotis" hidden><button id="build-deck" hidden data-build="caillebotis" type="button" aria-label="Caillebotis II" aria-describedby="build-card-meta-caillebotis"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-caillebotis"/></svg><span class="build-card-meta" id="build-card-meta-caillebotis"><span data-build-cost></span><small data-build-detail hidden></small></span>Caillebotis II</button></div>
+          </div>
+        </section>
+        <section class="build-family" data-build-family="parois" aria-labelledby="build-family-parois">
+          <h3 id="build-family-parois">Parois et ouvertures</h3>
+          <div class="build-family-grid">
+          <div class="build-card" data-build-card="mur"><button data-build="mur" type="button" aria-label="Mur" aria-describedby="build-card-meta-mur"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-mur"/></svg><span class="build-card-meta" id="build-card-meta-mur"><span data-build-cost></span><small data-build-detail hidden></small></span>Mur</button></div>
+          <div class="build-card" data-build-card="porte"><button data-build="porte" type="button" aria-label="Porte" aria-describedby="build-card-meta-porte"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-porte"/></svg><span class="build-card-meta" id="build-card-meta-porte"><span data-build-cost></span><small data-build-detail hidden></small></span>Porte</button></div>
+          </div>
+        </section>
+        <section class="build-family" data-build-family="couverture" aria-labelledby="build-family-couverture">
+          <h3 id="build-family-couverture">Couvertures</h3>
+          <div class="build-family-grid">
+          <div class="build-card" data-build-card="toit"><button data-build="toit" type="button" aria-label="Toit" aria-describedby="build-card-meta-toit"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-toit"/></svg><span class="build-card-meta" id="build-card-meta-toit"><span data-build-cost></span><small data-build-detail hidden></small></span>Toit</button></div>
+          <div class="build-card" data-build-card="auvent" hidden><button id="build-auvent" hidden data-build="auvent" type="button" aria-label="Auvent de travail" aria-describedby="build-card-meta-auvent"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-auvent"/></svg><span class="build-card-meta" id="build-card-meta-auvent"><span data-build-cost></span><small data-build-detail hidden></small></span>Auvent de travail</button></div>
+          </div>
+        </section>
+        <section class="build-family" data-build-family="ateliers" aria-labelledby="build-family-ateliers">
+          <h3 id="build-family-ateliers">Ateliers</h3>
+          <div class="build-family-grid">
+          <div class="build-card" data-build-card="etabli"><button data-build="etabli" type="button" aria-label="Établi" aria-describedby="build-card-meta-etabli"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-etabli"/></svg><span class="build-card-meta" id="build-card-meta-etabli"><span data-build-cost></span><small data-build-detail hidden></small></span>Établi</button></div>
+          <div class="build-card" data-build-card="scierie"><button data-build="scierie" type="button" aria-label="Scierie" aria-describedby="build-card-meta-scierie"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-scierie"/></svg><span class="build-card-meta" id="build-card-meta-scierie"><span data-build-cost></span><small data-build-detail hidden></small></span>Scierie</button></div>
+          <div class="build-card" data-build-card="jardin"><button data-build="jardin" type="button" aria-label="Potager" aria-describedby="build-card-meta-jardin"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-jardin"/></svg><span class="build-card-meta" id="build-card-meta-jardin"><span data-build-cost></span><small data-build-detail hidden></small></span>Potager</button></div>
+          </div>
+        </section>
+        <section class="build-family" data-build-family="camp" aria-labelledby="build-family-camp">
+          <h3 id="build-family-camp">Réserves et confort</h3>
+          <div class="build-family-grid">
+          <div class="build-card" data-build-card="casier"><button data-build="casier" type="button" aria-label="Casier" aria-describedby="build-card-meta-casier"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-casier"/></svg><span class="build-card-meta" id="build-card-meta-casier"><span data-build-cost></span><small data-build-detail hidden></small></span>Casier</button></div>
+          <div class="build-card" data-build-card="feu"><button data-build="feu" type="button" aria-label="Feu" aria-describedby="build-card-meta-feu"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#plan-feu"/></svg><span class="build-card-meta" id="build-card-meta-feu"><span data-build-cost></span><small data-build-detail hidden></small></span>Feu</button></div>
+          </div>
+        </section>
       </div>
+      <div id="floor-placement" class="floor-placement" role="group" aria-label="Surface du casier" hidden><button type="button" id="build-ground" aria-pressed="true">Sol</button><button type="button" id="build-floor" aria-pressed="false">Sur plancher</button><button type="button" id="floor-next" hidden>Plancher suivant</button></div>
       <p id="build-help" class="build-help" aria-live="polite" aria-atomic="true"><strong id="build-help-name"></strong> <span id="build-help-text"></span></p>
     </div>
-    <div class="build-status-row"><p id="build-placement-status" class="build-placement-status"></p><button id="survey-align" type="button" aria-label="Aligner au trait" hidden>Aligner</button><button id="ferrure-toggle" type="button" aria-pressed="false" hidden><svg class="ferrure-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#plan-sabots"/></svg><span>Sabots</span></button></div>
-    <div class="placement"><button id="snap" hidden>Joindre</button><button id="rotate" type="button">Pivoter <kbd aria-hidden="true">R</kbd></button><button id="use-build-crate" type="button" aria-pressed="false" aria-describedby="build-placement-status" hidden>Utiliser le casier</button><button id="place" class="primary" type="button" aria-describedby="build-placement-status">Poser ici</button></div>
+    <div class="build-status-row"><p id="build-placement-status" class="build-placement-status"></p><button id="survey-align" type="button" aria-label="Aligner au trait" hidden>Aligner</button><button id="ferrure-toggle" type="button" aria-pressed="false" hidden><svg class="ferrure-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#plan-sabots"/></svg><span>Sabots</span></button><span id="build-anchor-status" role="status" aria-live="polite" data-anchor="libre" hidden></span></div>
+    <div class="placement"><button id="snap" aria-describedby="build-anchor-status" hidden>Joindre</button><button id="rotate" type="button">Pivoter <kbd aria-hidden="true">R</kbd></button><button id="use-build-crate" type="button" aria-pressed="false" aria-describedby="build-placement-status" hidden>Utiliser le casier</button><button id="place" class="primary" type="button" aria-describedby="build-placement-status">Poser ici</button></div>
   </section>
 
   <section id="survey-panel" class="builder glass survey-tools" aria-labelledby="survey-title" hidden>

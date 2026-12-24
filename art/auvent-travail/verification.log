@@ -1,0 +1,31 @@
+AuventTravail.blend 4a48b9f50c57828a1a70264dd48b0220015dfa9982addc17f2e035868d06fb2f
+auvent-travail.glb 764e193e0494f9b6cf9ecbf28c713f81768374e72c93dd0419f0233cc436ec8e
+auvent-pigments.png 7767cdeb2289c59bfb8b55614094f27b2f5aa1fdeb8a2392f33090d7356586a0
+GLB: 2 primitives identites, 1 materiau, UV, PNG integre exactement identique au fichier source.
+Sources editables: 4 ancrages reels -0.28, toutes pieces basses dans carre .32, autres bois mini 2.60.
+08:41:37 | INFO: Data are loaded, start creating Blender stuff
+08:41:37 | INFO: Blender create Mesh node Poteau frene ancre.004
+08:41:37 | INFO: Blender create Mesh node Pan toile - cote -1.001
+08:41:37 | INFO: glTF import finished in 0.01s
+CanopyCloth tris 928 AABB [-2.0999999046325684, 2.6500000953674316, -1.899999976158142] [2.0999999046325684, 2.9739999771118164, 1.899999976158142]
+CanopyFrame tris 1644 AABB [-2.009999990463257, -0.2800000011920929, -1.8439717292785645] [2.009999990463257, 2.9544999599456787, 1.8439717292785645]
+Aucun sommet du bois traverse la face haute de toile : marge >3mm.
+Couloir X ±.65 / +Z .04→2.1 / Y[-.15,2.55] : 0 intersection de triangles.
+08:41:37 | INFO: Data are loaded, start creating Blender stuff
+08:41:37 | INFO: Blender create Mesh node Sawmill
+08:41:37 | INFO: Blender create Mesh node Cutter
+08:41:37 | INFO: Blender create Mesh node Lumber
+08:41:37 | INFO: glTF import finished in 0.01s
+08:41:37 | INFO: Data are loaded, start creating Blender stuff
+08:41:37 | INFO: Blender create Mesh node Palissade de bois récupéré.001
+08:41:37 | INFO: Blender create Mesh node Etabli — maillage du rivage.001
+08:41:37 | INFO: Blender create Mesh node Sawmill.001
+08:41:37 | INFO: Blender create Mesh node Bed • maillage.001
+08:41:37 | INFO: glTF import finished in 0.03s
+Scierie I / II / Lumber : zero intersection réelle pour deltas -0.15,0,+0.15. Cutter : 216 orientations, zero intersections.
+Enveloppe conservative continue machine (incl disque/stock) : 0 intersection; marge min verticale 2.60-2.325=.275m.
+Vérification art/repère uniquement. Pas de test physique, terrain, déplacement joueur ou protection météo en jeu.
+Blender 4.3.2
+Read blend: "/workspace/scratch/ef9dd331e0cf/duskvarn-art-renforts-isolated/art/auvent-travail/AuventTravail.blend"
+
+Blender quit

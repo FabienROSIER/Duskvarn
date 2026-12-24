@@ -21,7 +21,7 @@ export function coteCite(seed:number,x:number,z:number){
 export const ASSISE_PONTON:AssiseCite=[35,43,9.2,11.8];
 export const ASSISE_TERRASSES:AssiseCite=[31.5,43.2,9.1,17.9];
 const JARDINS:AssiseCite=[33.8,40.25,12.25,15.2];
-const CHANTIER:AssiseCite=[31,44,5.4,19.5];
+export const CHANTIER:AssiseCite=[31,44,5.4,19.5];
 export const dansChantierCite=(seed:number,x:number,z:number)=>retrait(x,z*signe(seed),CHANTIER)>=0;
 export const dansJardinsCite=(seed:number,x:number,z:number)=>retrait(x,z*signe(seed),JARDINS)>=0;
 export function heightOuvrageCite(seed:number,x:number,z:number,mode:OuvrageCite|undefined){
