@@ -1,0 +1,5 @@
+Running 3 tests using 1 worker
+  ✓  1 tests/approvisionnement-ui.spec.ts:54:2 › appoint réel gardé › porte réellement fermée refuse, vraie ouverture puis nouvel aperçu et paiement (33.0s)
+  ✓  2 tests/approvisionnement-ui.spec.ts:59:2 › appoint réel gardé › stock préparé plein refuse, sans débit (17.6s)
+  ✓  3 tests/approvisionnement-ui.spec.ts:62:2 › appoint réel gardé › mur permanent : refus explicite et aucun débit (16.5s)
+  3 passed (1.2m)

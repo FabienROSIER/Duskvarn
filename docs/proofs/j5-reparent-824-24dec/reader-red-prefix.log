@@ -1,0 +1,7 @@
+v1: old reader exact, old manual withdrawal + craft identical, no new capability
+v7: old reader exact, old manual withdrawal + craft identical, no new capability
+v8: old reader exact, old manual withdrawal + craft identical, no new capability
+v9: old reader exact, old manual withdrawal + craft identical, no new capability
+mixed v6: exact dd600 old reader/manual-equivalent, unchanged six tokens/sail/lot, exact 46e still future
+
+AssertionError: assert.ok(previous), actual null at script line45 (v7)

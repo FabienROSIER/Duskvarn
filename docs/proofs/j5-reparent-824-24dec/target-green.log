@@ -1,0 +1,11 @@
+✔ J5 : véritable rampe payée/remboursée ABA brise le ticket même si les octets sont identiques (65.730889ms)
+✔ J5 : vrai acteur en rampe, palier et extension doit redescendre, sans aucune mutation (42.111795ms)
+✔ UI : un seul pied de carnet, texte historique préservé et annonces sans doublon (2.416425ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 612.782681

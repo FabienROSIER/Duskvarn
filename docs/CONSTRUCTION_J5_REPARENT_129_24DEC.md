@@ -19,3 +19,26 @@ Ciblé initial 2 RED (ABA et motif acteur élevé), ensuite 3 PASS (ABA/acteur/o
 ### Lecteur indépendant : correction de la fixture uniquement
 
 Premier run source `1d060568147261d0237f57d102b64d856127036b` : 46e v1/7/8/9 et dd600 mixte v6 verts, puis v7 RED `assert.ok(previous)` ; la fixture remplaçait l'ancien `session.world` entier et perdait `shoalVisited`, navigation et historique de mission, que le vrai lecteur refuse à juste titre. Correction dans le script de recette **uniquement** : conserver le monde historique et ses invariants/temps/visites, y copier uniquement le camp réellement payé ainsi que les champs nécessaires de stock/choix/acteur, checkpoint de retour au Rivage amarré, excursion fermée. Même historique de carnet Cloches, arpentage, ferrage, voyage, aube et visite après appoint, comparés explicitement et au vrai lecteur dd600. Nouveau run réel **8/8** (46e quatre formats, dd600 mixte quatre formats), comparaison byte-stable retrait explicite + fabrication ordinaire et J5, six capacités inchangées, lot couvert/voile/structure identiques. Dans chaque cas mixte, deux vrais lecteurs refusent les forgeries de marqueur absent, doublon, ordre inversé et `covered:false` (16 combinaisons par lecteur) ; 46e classifie toujours les nouvelles capacités futures avant/après J5. Aucun code historique de lecteur modifié, aucun format J5 ajouté. Les deux sources exactes ont été exportées indépendamment via `git archive <SHA> src package.json`; aucun octet de carnet publié. Le runtime et tous les tests sont identiques au parent `1d060568` de cette correction script/doc.
+
+## Validation complète de ce candidat
+
+Commit distant exact **`82402739b1c56f3191dd713dc2ea38760b60e5cf`** arbre `b2745f4c2c1d47dfa56d975f2b28e29c1b3757b7`, parent `1d060568147261d0237f57d102b64d856127036b` (runtime/tests identiques). **971/971 tests natifs**, soit 949 parent +18 J5 historiques +4 nouveaux ciblés ; CI Python 31+22+7=60/60, typecheck et build Vite verts. Inventaire 612/197, 604 anciennes identités conservées, 8 nouveaux scénarios J5. [RED causal ABA + acteur](proofs/j5-reparent-824-24dec/target-red.log), [GREEN ciblé](proofs/j5-reparent-824-24dec/target-green.log), [4 nouvelles assertions dans le run complet](proofs/j5-reparent-824-24dec/new-targets-native.log), [résumé natif](proofs/j5-reparent-824-24dec/full-native-summary.log), [build](proofs/j5-reparent-824-24dec/build-summary.log). Lecteur [ancien RED fixture v7](proofs/j5-reparent-824-24dec/reader-red-prefix.log), [8 cas GREEN exacts](proofs/j5-reparent-824-24dec/reader-green.log). Aucun changement du runtime entre ces deux dernières recettes de lecteur, seulement la fixture du script corrigée.
+
+### Navigateur réel 8/8
+
+Deux exécutions Chromium cloud sans retry, un worker, stop au premier RED, sur l'arbre exact construit ci-dessus : **3/3** refus paysage en 1,2 min, puis **5/5** autres parcours en 3,9 min, exit 0 dans les deux. [Résumé JSON filtré et SHA256 des originaux](proofs/j5-reparent-824-24dec/playwright-summary.json), [journal refus](proofs/j5-reparent-824-24dec/playwright-footer-filtered.log), [journal autres](proofs/j5-reparent-824-24dec/playwright-rest-filtered.log).
+
+| Scénario réel | Résultat |
+|---|---|
+| 844×390 porte vraiment fermée : refus footer, vraie ouverture, nouvel aperçu et paiement | PASS 33,0s |
+| 844×390 stock préparé plein : refus footer, absence de débit | PASS 17,6s |
+| 844×390 mur permanent : refus footer, absence de débit | PASS 16,5s |
+| 320×480 choix explicites, annulations et recettes, aperçu planche/corde, paiement et vraie recharge | PASS 52,7s |
+| 1280×720 vrai clavier/select/Enter, précision de l'aperçu, annulation/onglets/fermeture, pied historique restauré | PASS 1,5 min |
+| 1280×720 confirmation planche puis corde, paiement exact et recharge réelle | PASS 58,0s |
+| 844×390 vrai casier porté, transport du plancher arrêté, retry distinct et retour du vrai modèle, appoint réel | PASS 19,7s |
+| Fabrication historique sans établi ni casier reste disponible, sans J5 obligatoire | PASS 10,2s |
+
+Captures originales non recadrées : [refus de porte, pied fixe 844](proofs/j5-reparent-824-24dec/porte-appoint-refus.png), [refus stock plein](proofs/j5-reparent-824-24dec/appoint-plein.png), [aperçu 320 et deux boutons](proofs/j5-reparent-824-24dec/appoint-planche-320.png), [aperçu PC](proofs/j5-reparent-824-24dec/appoint-planche-1280.png), [casier porté après retry](proofs/j5-reparent-824-24dec/appoint-plancher-apres-retry.png). Inspection visuelle : en paysage refus de porte lisible dans le pied même si la carte détaillée est sous la zone défilante ; en portrait et PC les coûts et les deux actions sont visibles à l'instant de l'image, message bref de confirmation dans le pied. Les assertions portent aussi sur ratio viewport intégral, tailles ≥44px, seule région live dans le carnet, confirmation liée par `aria-describedby`, restitution de note ancienne et octets inchangés quand refus/annulation. La preuve ABA et acteur haut est native, non un faux geste browser.
+
+Aucune assertion historique affaiblie, aucun nouvel auto-transfert/stock global, pas de nouveau format. Les 612 E2E complets ne sont **pas** déclarés verts ; seules les huit recettes J5 ciblées sur 8240273 sont réexécutées ici. Lot documentaire uniquement, ni code supplémentaire, ni PR/main/version bump, ni livraison production.

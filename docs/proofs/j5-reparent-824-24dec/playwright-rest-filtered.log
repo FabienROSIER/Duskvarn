@@ -1,0 +1,7 @@
+Running 5 tests using 1 worker
+  ✓  1 tests/approvisionnement-ui.spec.ts:28:2 › appoint 320×480 › choix explicites, aperçu pur, annuler/recette/fermeture brûlent le ticket, paiement unique natif (52.7s)
+  ✓  2 tests/approvisionnement-ui.spec.ts:28:2 › appoint 1280×720 › choix explicites, aperçu pur, annuler/recette/fermeture brûlent le ticket, paiement unique natif (1.5m)
+  ✓  3 tests/approvisionnement-ui.spec.ts:42:24 › appoint 1280×720 › confirmer planche puis corde, paiement exact et recharge réelle (58.0s)
+  ✓  4 tests/approvisionnement-ui.spec.ts:65:2 › appoint réel gardé › vrai casier porté : transport du plancher arrêté, reprise réelle obligatoire, puis appoint (19.7s)
+  ✓  5 tests/approvisionnement-ui.spec.ts:70:2 › appoint réel gardé › fabrication ordinaire sans poste ni casier reste la voie par défaut (10.2s)
+  5 passed (3.9m)
