@@ -24,8 +24,13 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
    await page.screenshot({path:info.outputPath('plans.png')});
    const door=page.getByRole('button',{name:'Porte',exact:true});
    await door.focus();await door.press('Enter');await expect(door).toHaveAttribute('aria-pressed','true');
+   // On portrait court, open the compact catalogue to choose the next plan.
+   const change=page.locator('#change-build-plan');
+   if(await change.isVisible())await change.tap();
    const deck=page.getByRole('button',{name:'Caillebotis II',exact:true});
-   await deck.scrollIntoViewIfNeeded();await deck.tap();await expect(deck).toHaveAttribute('aria-pressed','true');
+   await deck.scrollIntoViewIfNeeded();await deck.tap();
+   if(await change.isVisible())await change.tap(); // Preserve the original full catalogue geometry/contrast checks.
+   await expect(deck).toHaveAttribute('aria-pressed','true');
    const layout=await deck.evaluate(button=>{
     const text=button.lastChild!;const word=document.createRange();word.setStart(text,0);word.setEnd(text,'Caillebotis'.length);
     const {width,height}=button.getBoundingClientRect();
