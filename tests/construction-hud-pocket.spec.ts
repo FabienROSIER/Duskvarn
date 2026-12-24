@@ -11,15 +11,39 @@ function fixture(){
  return s;
 }
 async function activate(el:Locator,touch:boolean){if(touch)await el.tap();else await el.click();}
-async function hitTarget(el:Locator){
- await expect(el).toBeInViewport({ratio:1});
- const hit=await el.evaluate(node=>{
-  const r=node.getBoundingClientRect();
-  const inside=[[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]]
-    .every(([x,y])=>node.contains(document.elementFromPoint(r.left+r.width*x,r.top+r.height*y)));
-  return {width:r.width,height:r.height,inside};
- });
- expect(hit.width).toBeGreaterThanOrEqual(44);expect(hit.height).toBeGreaterThanOrEqual(44);expect(hit.inside).toBe(true);
+async function hitTargets(page:Page,selectors:string[]){
+ // Read one frame for the whole pocket: on software WebGL each separate
+ // viewport assertion and locator evaluation waits on a costly render frame.
+ const sample=()=>page.evaluate(async selectors=>{
+  const nodes=selectors.map(selector=>[...document.querySelectorAll(selector)]);
+  const targets=nodes.filter(matches=>matches.length===1).map(matches=>matches[0]);
+  const ratios=new Map<Element,number>();
+  if(targets.length)await new Promise<void>(resolve=>{
+   const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries)ratios.set(entry.target,entry.intersectionRatio);
+    if(ratios.size===targets.length){observer.disconnect();resolve();}
+   },{threshold:1});
+   for(const node of targets)observer.observe(node);
+  });
+  return selectors.map((selector,i)=>{
+   const matches=nodes[i],node=matches[0];
+   if(matches.length!==1)return {selector,count:matches.length,ratio:0,width:0,height:0,inside:false};
+   const r=node.getBoundingClientRect();
+   const inside=[[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]]
+     .every(([x,y])=>node.contains(document.elementFromPoint(r.left+r.width*x,r.top+r.height*y)));
+   return {selector,count:matches.length,ratio:ratios.get(node)??0,width:r.width,height:r.height,inside};
+  });
+ },selectors);
+ let hits:Awaited<ReturnType<typeof sample>>=[];
+ await expect.poll(async()=>{
+  hits=await sample();
+  return hits.map(({selector,count,ratio})=>({selector,count,fullyInViewport:ratio>0&&ratio>1-1e-9}));
+ }).toEqual(selectors.map(selector=>({selector,count:1,fullyInViewport:true})));
+ for(const hit of hits){
+  expect(hit.width,hit.selector).toBeGreaterThanOrEqual(44);
+  expect(hit.height,hit.selector).toBeGreaterThanOrEqual(44);
+  expect(hit.inside,hit.selector).toBe(true);
+ }
 }
 async function measure(page:Page){
  return page.evaluate(()=>{
@@ -44,7 +68,7 @@ async function assertPocket(page:Page){
  expect(m.stats.every(x=>x.inViewport&&!x.panelHit)).toBe(true);
  expect(m.clientHeight).toBeGreaterThanOrEqual(44);
  expect(m.scene).toBe('scene');
- for(const id of ['pause','cancel-build','rotate','place','camera-left','camera-right'])await hitTarget(page.locator('#'+id));
+ await hitTargets(page,['#pause','#cancel-build','#rotate','#place','#camera-left','#camera-right']);
 }
 
 for(const viewport of [{width:1280,height:720},{width:844,height:390}]){
@@ -67,17 +91,17 @@ for(const viewport of [{width:1280,height:720},{width:844,height:390}]){
    await expect(jump).toHaveValue('structure');
    await page.screenshot({path:info.outputPath('hud-pocket-open-'+viewport.width+'.png')});
    console.log(JSON.stringify({opened:await measure(page)}));
-   await assertPocket(page);await hitTarget(jump);
+   await assertPocket(page);await hitTargets(page,['#build-family-jump']);
    const options=page.locator('#build-options');
    const startScroll=await options.evaluate(el=>el.scrollHeight>el.clientHeight);
    expect(startScroll).toBe(true);
    await jump.selectOption('parois');
    const mur=page.locator('[data-build=mur]');
    await expect.poll(async()=>options.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
-   await hitTarget(mur);await activate(mur,touch);
+   await hitTargets(page,['[data-build=mur]']);await activate(mur,touch);
    await expect(mur).toHaveAttribute('aria-pressed','true');
    await expect(page.locator('#build-placement-status')).toContainText('Il faut');
-   await assertPocket(page);await hitTarget(page.locator('#snap'));
+   await assertPocket(page);await hitTargets(page,['#snap']);
    await activate(page.locator('#camera-left'),touch);
    await activate(page.locator('#place'),touch);
    await expect(page.locator('#notice')).toContainText('Il faut');

@@ -1,0 +1,15 @@
+BLEND source triangles 1064 AABB (-1.3849999904632568, -0.2199999988079071, -0.19499999284744263) (1.3849999904632568, 2.2300000190734863, 0.26499998569488525) clear rays 170 solid rays 70 feet [(-1.2660000324249268, -0.2200000286102295, 0.1340000033378601), (1.253999948501587, -0.2200000286102295, 0.1340000033378601)]
+BLEND source zero projected triangle area across the free aperture; source groups 51
+15:02:18 | INFO: Data are loaded, start creating Blender stuff
+15:02:18 | INFO: Blender create Mesh node Mur à fenêtre I | pièces assemblées éditables
+15:02:18 | INFO: glTF import finished in 0.01s
+GLB reimport triangles 1064 AABB (-1.3849999904632568, -0.2199999988079071, -0.19499999284744263) (1.3849999904632568, 2.2300000190734863, 0.26499998569488525) clear rays 170 solid rays 70 feet [(-1.2660000324249268, -0.2200000286102295, 0.1340000033378601), (1.253999948501587, -0.2200000286102295, 0.1340000033378601)]
+GLB reimport GLB reimport zero projected triangle area across the free aperture 
+SHA256 BLEND 2208a8cfbcef1db1d9053e176b30f16f74fc57c59f1fbf6214701af853ccb69e bytes 197145
+SHA256 GLB 2f19a8213053f99e72ac38d6b34413bcfcdaaecd6375eaa0ab301c8f40640252 bytes 162384
+SHA256 atlas existing Mur bc1f284eeb1e08c1a11949e953d024b2760791a4493782255df9b0dd2366c99a
+PASS: ART CONTRACT ONLY – no runtime, player, combat, shelter or mission proof
+Blender 4.3.2
+Read blend: "art/paroi-fenetre/MurFenetreI.blend"
+
+Blender quit

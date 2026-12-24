@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" role="img" aria-labelledby="titre">
+  <title id="titre">Mur à fenêtre I — pictogramme de plan</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 22V5L3.5 2 5 5V22M19 22V5L20.5 2 22 5V22"/>
+    <path d="M5 5.5H19M5 21.5H19M5 16H19"/>
+    <path d="M8 16V7H16V16M7 7H17M7 16H17"/>
+    <path d="M8 16.2V21.5M12 16.2V21.5M16 16.2V21.5M6.5 5.5V10M17.5 5.5V10"/>
+  </g>
+</svg>
