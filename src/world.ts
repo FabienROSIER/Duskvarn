@@ -829,7 +829,8 @@ export function playerFootHeight(s:State){
  * Uses the authored top/ramp footprint, not the narrower actor-centre domain.
  * Outside that footprint the caller keeps its historical terrain callback.
  * Never a gameplay height, and never raises a player or any other entity. */
-export type VisualFootSupport=((x:number,z:number)=>number|undefined)&Readonly<{part:'ramp'|'deck'|'extension'}>;
+export type VisualFootPlane=Readonly<{height:number;slopeX:number;slopeZ:number}>;
+export type VisualFootSupport=((x:number,z:number)=>number|undefined)&Readonly<{part:'ramp'|'deck'|'extension';planeAt:(x:number,z:number)=>VisualFootPlane|undefined}>;
 export function visualFootSupport(s:State):VisualFootSupport|undefined{
   const on=s.j2?.on;if(!on||s.region!=='home'||atSea(s))return;
   const k=s.j2!.kits.find(k=>k.id===on.id&&k.ramp);if(!k)return;
@@ -838,14 +839,16 @@ export function visualFootSupport(s:State):VisualFootSupport|undefined{
   const height=e?terraceHeight(p,e,{...s.player,surface:part},ground):part==='extension'?undefined:footHeight(p,{...s.player,surface:part},ground);
   if(height===undefined)return;
   const axis=frame(p.pose,-p.pose.a),extension=k.extension?.id,last=e?J3.offset+J2.half:J2.half;
-  return Object.assign((x:number,z:number)=>{
+  const uphill=axis.normal(0,1),slope=J2.rise/J2.rampLength;
+  const planeAt=(x:number,z:number):VisualFootPlane|undefined=>{
     // An obsolete frame/owner must not lift a sole after leaving the support.
     if(!Number.isFinite(x+z)||s.j2?.on!==on||on.part!==part||s.region!=='home'||atSea(s)||
        !s.j2.kits.includes(k)||!k.ramp||k.extension?.id!==extension)return;
     const q=axis.local({x,z});
-    if(Math.abs(q.x)<=J2.half&&q.z>=-J2.half&&q.z<=last)return p.top;
-    if(Math.abs(q.x)<=J2.rampHalf&&q.z>=J2.toe&&q.z<=J2.portal)return p.datum+(q.z-J2.toe)*J2.rise/J2.rampLength;
-  },{part});
+    if(Math.abs(q.x)<=J2.half&&q.z>=-J2.half&&q.z<=last)return {height:p.top,slopeX:0,slopeZ:0};
+    if(Math.abs(q.x)<=J2.rampHalf&&q.z>=J2.toe&&q.z<=J2.portal)return {height:p.datum+(q.z-J2.toe)*slope,slopeX:uphill.x*slope,slopeZ:uphill.z*slope};
+  };
+  return Object.assign((x:number,z:number)=>planeAt(x,z)?.height,{part,planeAt});
 }
 function j2PlayerMove(s:State,target:P):boolean{
   const state=s.j2!,on=state.on;
