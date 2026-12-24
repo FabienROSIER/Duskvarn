@@ -24,8 +24,8 @@ async function boot(page:Page,s:State,touch:boolean){
  await page.addInitScript(({raw,key})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{raw:serialize(s),key});
  await page.goto('/');await activate(page.locator('#continue'),touch);await waitRefugeReady(page);
 }
-async function readLayout(page:Page){
- return page.evaluate(()=>{
+async function readLayout(page:Page,measureControls=false){
+ return page.evaluate(async(measureControls)=>{
   type R={left:number;top:number;right:number;bottom:number};
   const bbox=(el:Element):R=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom};};
   const visible=(el:Element)=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none';};
@@ -38,8 +38,23 @@ async function readLayout(page:Page){
     full:r.left>=0&&r.top>=0&&r.right<=innerWidth+.1&&r.bottom<=innerHeight+.1&&el.clientHeight+1>=el.scrollHeight&&el.clientWidth+1>=el.scrollWidth,
     modelHits:data.filter(d=>collides(r,d.rect)).map(x=>x.kind),controlHits:obstacles.filter(b=>collides(r,b)).length}];
   });
-  return {data,msgs,focus:document.activeElement?.id};
- });
+  const n=document.getElementById('notice')!,h=document.getElementById('hint')!;
+  const typography={noticeFont:getComputedStyle(n).fontSize,hintFont:getComputedStyle(h).fontSize,
+    width:n.getBoundingClientRect().width,horizontal:n.scrollWidth<=n.clientWidth+1,vertical:n.scrollHeight<=n.clientHeight+1,
+    focus:document.activeElement?.id};
+  const controls=measureControls?await new Promise<{id:string;ratio:number;w:number;h:number;hit:boolean}[]>((resolve)=>{
+   const nodes=['pause','camera-left','camera-right'].map(id=>document.getElementById(id)!);
+   const ratios=new Map<Element,number>();
+   const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries)ratios.set(entry.target,entry.intersectionRatio);
+    if(ratios.size!==nodes.length)return;
+    observer.disconnect();resolve(nodes.map(node=>{const r=node.getBoundingClientRect();return {id:node.id,ratio:ratios.get(node)!,w:r.width,h:r.height,
+     hit:[[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]].every(([x,y])=>node.contains(document.elementFromPoint(r.left+x*r.width,r.top+y*r.height)))};}));
+   },{threshold:[1]});for(const node of nodes)observer.observe(node);
+  }):[];
+  // Read notice again after the observer, so controls cannot be credited after expiry.
+  return {data,msgs,focus:document.activeElement?.id,typography,controls,liveNotice:visible(n)?n.textContent:null};
+ },measureControls);
 }
 async function hit(el:Locator){
  await expect(el).toBeInViewport({ratio:1});
@@ -68,23 +83,21 @@ test.describe('J3 reprise, 320×480, avis toujours vivant',()=>{
   await expect(page.locator('#hint')).toContainText('Explore le littoral');
   await page.screenshot({path:info.outputPath('notice-j3-reprise-initial-320.png')});
   console.log(JSON.stringify({before:await readLayout(page)}));
-  await exposed(page,['hero-root-estimate','j3-owned'],reprise);await hit(page.locator('#pause'));await hit(page.locator('#camera-left'));await hit(page.locator('#camera-right'));
-  // The correction must use the actual wrapped DOM box, not a smaller font
-  // or a clipped text. Keep the existing model/command rectangle checks above.
-  await expect(page.locator('#notice')).toHaveText(reprise);
-  const typography=await page.evaluate(()=>{
-   const n=document.getElementById('notice')!,h=document.getElementById('hint')!;
-   return {noticeFont:getComputedStyle(n).fontSize,hintFont:getComputedStyle(h).fontSize,
-    width:n.getBoundingClientRect().width,horizontal:n.scrollWidth<=n.clientWidth+1,vertical:n.scrollHeight<=n.clientHeight+1,
-    focus:document.activeElement?.id};
-  });
+  await exposed(page,['hero-root-estimate','j3-owned'],reprise);
+  // One browser-side observation for the three controls, preserving the exact
+  // viewport ratio, 44px and five hit points while the actual notice is live.
+  const stable=await readLayout(page,true),typography=stable.typography;
+  expect(stable.liveNotice).toBe(reprise);
+  expect(stable.controls.map(x=>x.id)).toEqual(['pause','camera-left','camera-right']);
+  for(const b of stable.controls){expect(b.ratio).toBeGreaterThan(0);expect(b.ratio).toBeGreaterThan(1-1e-9);expect(b.w).toBeGreaterThanOrEqual(44);expect(b.h).toBeGreaterThanOrEqual(44);expect(b.hit).toBe(true);}
+  // The actual wrapped DOM box, not a smaller font or clipped text.
   expect(typography.noticeFont).toBe(typography.hintFont);
   expect(typography.noticeFont).toBe('13px');
   expect(typography.horizontal&&typography.vertical).toBe(true);
-  const stable=await readLayout(page);
   await page.waitForTimeout(300);
   await exposed(page,['hero-root-estimate','j3-owned'],reprise);
   const later=await readLayout(page);
+  expect(later.liveNotice).toBe(reprise);
   expect(later.focus).toBe(typography.focus);
   for(const first of stable.msgs){const next=later.msgs.find(x=>x.id===first.id)!;
    for(const k of ['left','right','top','bottom'] as const)expect(Math.abs(next.rect[k]-first.rect[k])).toBeLessThanOrEqual(2);
