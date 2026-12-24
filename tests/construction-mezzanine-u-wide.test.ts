@@ -25,7 +25,7 @@ test('J6 revised U actual rail volumes certify centered tool width and continuou
  assert.equal(measureRailClearanceWide(p,.031).ok,true);
  assert.equal(measureRailClearanceWide(p,.04).ok,false);
  assert.equal(J6.radius,.29);assert.equal(J6Wide.requiredHeadroom,2.782);
- const intruder:Volume={id:'rail-intruder',bounds:{xMin:-.40,xMax:-.32,zMin:-6.57,zMax:-6.47},yMin:3.5,yMax:4.46};
+ const intruder:Volume={id:'rail-intruder',bounds:{xMin:-.40,xMax:-.32,zMin:-6.67,zMax:-6.57},yMin:3.5,yMax:4.46};
  const altered={...p,volumes:[...p.volumes,intruder]};assert.equal(measureRailClearanceWide(altered).ok,false);
 });
 test('J6 revised U support contacts, no solid overlap, real deck exit and lower/ground approach clearance',()=>{
@@ -43,7 +43,7 @@ test('J6 revised U support contacts, no solid overlap, real deck exit and lower/
 test('J6 revised U new footprint rejects missing/forged joints and bad ground at new outer landing and deck pad',()=>{
  const p=make();assert.equal(validateMezzanineWide({...p,seats:p.seats.slice(1)},flat),false);assert.equal(validateMezzanineWide({...p,feet:p.feet.slice(1)},flat),false);assert.equal(validateMezzanineWide({...p,portals:p.portals.slice(1)},flat),false);
  const pose={x:0,z:0,a:0};
- assert.equal(planMezzanineWide(pose,(x,z)=>({y:Math.abs(x+2.33)<.16&&Math.abs(z+7.48)<.16?2.10:2,dry:true})).ok,false);
+ assert.equal(planMezzanineWide(pose,(x,z)=>({y:Math.abs(x+2.33)<.16&&Math.abs(z+7.58)<.16?2.10:2,dry:true})).ok,false);
  assert.equal(planMezzanineWide(pose,(x,z)=>({y:Math.abs(x-1.5)<.16&&Math.abs(z-1.2)<.16?2.10:2,dry:true})).ok,false);
  assert.equal(planMezzanineWide(pose,flat,[{id:'blocked approach',bounds:{xMin:-2.9,xMax:-2.8,zMin:-1.9,zMax:-1.8},yMin:2,yMax:3}]).ok,false);
  assert.ok(Object.isFrozen(p));assert.deepEqual(make(),p);
