@@ -6,10 +6,12 @@ type Mounted={b:Building;root:Group;fenetre?:Mesh};
 
 /** Exact snapshot of owned window poses. No status-only bypass or stale slot reuse. */
 export function windowMountKey(s:State){
-  const poses=s.buildings.filter(b=>b.kind==='fenetre').map(b=>[b.id,b.x,b.z,b.a]);
+  const poses=s.buildings.filter(b=>b.kind==='fenetre').map(b=>b.windowShutters===undefined?[b.id,b.x,b.z,b.a]:[b.id,b.x,b.z,b.a,b.windowShutters]);
   return poses.length?JSON.stringify([s.seed,s.region,s.cite?.ouvrage??null,poses]):'';
 }
 export function windowAssetBarrier(s:State,ready:boolean,mounted:string|undefined,excursion:boolean){
+  // Native-only II: never resume or save an unmounted shutter state.
+  if(s.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined))return true;
   if(excursion||atSea(s))return false;
   const key=windowMountKey(s);
   return !!key&&(!ready||mounted!==key);

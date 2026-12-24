@@ -1728,7 +1728,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(windows.length)void fenetreAsset.request();
     const part=fenetreAsset.asset()?.panel,poses:unknown[]=[];
     for(const b of windows){
-      if(!part)continue;
+      if(!part||b.windowShutters!==undefined)continue; // No I visual substitute for native-only II.
       let o=structures.get(b.id);
       if(!o||o.b.kind!=='fenetre'){
         if(o)stage.remove(o.root);

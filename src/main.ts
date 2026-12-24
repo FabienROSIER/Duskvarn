@@ -23,7 +23,7 @@ import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
 import {emptySlot,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
 import {reefBlocksDirectRoute,reefShelter} from './navigation.ts';
-import {download,gameTime,ids,newerCarnetMessage,readCarnet,saveKey,setupCarnets,windowWallModelUnavailable,type CarnetImport} from './carnets-accueil.ts';
+import {download,gameTime,ids,newerCarnetMessage,readCarnet,saveKey,setupCarnets,windowWallModelUnavailable,windowShuttersModelUnavailable,type CarnetImport} from './carnets-accueil.ts';
 import {windowAssetBarrier,windowModelNotice,obsoleteWindowModelNotice} from './fenetre-display.ts';
 import './style.css';
 import './marine.css';
@@ -342,7 +342,7 @@ function noteConflict(){
     if(menu.hidden)feedback('Ce carnet a changé ailleurs. Ta partie reste ici : ouvre Pause pour la conserver.',false);
   }
 }
-const validSnapshot=(raw:string)=>(!windowWallModelUnavailable(raw)||windowEntryOptions().modelReady)&&!!readClochesSession(raw);
+const validSnapshot=(raw:string)=>!windowShuttersModelUnavailable(raw)&&(!windowWallModelUnavailable(raw)||windowEntryOptions().modelReady)&&!!readClochesSession(raw);
 let rotateSnapshot=validSnapshot;
 function trackSlot(bytes:SlotBytes,canRotate=validSnapshot){
   writer=slotWriter(storageKey(),bytes);rotateSnapshot=canRotate;saveConflict.hidden=true;
@@ -372,6 +372,7 @@ let cablePreserveEntry=false,j2PreserveEntry=false;
 let windowPreserveRaw:string|null=null;
 function save(visible=false){
   if(!started)return false;
+  if(s.buildings.some(b=>b.windowShutters!==undefined)){if(visible)feedback('Mur à fenêtre II : modèle indisponible, carnet original conservé.',false);return false;}
   if(fenetreBlocked()){if(visible)feedback('Mur à fenêtre I : montage en attente, carnet original conservé.',false);return false;}
   if(canotBlocked()||boatResumeOwed){if(visible)feedback('Canot indisponible : carnet original conservé.',false);return false;}
   if(carreletHeldBlocked()){if(visible)feedback('Contrepoids en attente : le carnet original reste intact.',false);return false;}
@@ -440,6 +441,7 @@ canvas.addEventListener('ateliers-model-status',()=>{if(started){refreshAxeBook(
 function finishBoatRestore(){if(boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden&&!(cablePreserveEntry&&cableTransitBarrier())){boatSavePending=false;save();}}
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
   if(!heroReady()){feedback('Attends le vrai modèle du Naufragé avant de reprendre.',false);return false;}
+  if(w.buildings.some(b=>b.windowShutters!==undefined)){feedback('Mur à fenêtre II : modèle indisponible. Carnet intact.',false);return false;}
   if(w.buildings.some(b=>b.kind==='fenetre')&&!windowEntryOptions().modelReady){scene.requestFenetre();feedback('Mur à fenêtre I : attends le vrai modèle. Carnet intact.',false);return false;}
   const entry=getEntry();windowPreserveRaw=w.buildings.some(b=>b.kind==='fenetre')&&entry?.bytes.raw===bytes.raw&&entry?.bytes.backup===bytes.backup?entry.selectedRaw:null;
   localSupplyUI.clear();trackSlot(bytes,canRotate);
@@ -617,6 +619,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
   if(file.size>170_000)return {error:'Sauvegarde trop volumineuse.'};
   const source=await file.text().catch(()=>'');
   if(!stillOpen())return null;
+  if(windowShuttersModelUnavailable(source))return {error:'Mur à fenêtre II : modèle indisponible. Aucun carnet n’a été écrit.'};
   if(windowWallModelUnavailable(source)&&!windowEntryOptions().modelReady){if(canvas.dataset.fenetre==='attente')scene.requestFenetre();return {error:'Mur à fenêtre I : attends le vrai modèle (ou réessaie son chargement), puis importe de nouveau. Aucun carnet n’a été écrit.'};}
   const next=readClochesSession(source);
   if(!next)return {error:futureCarnet(source)?newerCarnetMessage:'Sauvegarde invalide ou incompatible.'};

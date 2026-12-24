@@ -5,6 +5,8 @@ import {join} from 'node:path';
 import * as g from '../../src/world.ts';
 import {readClochesSession,saveClochesSession,futureClochesSession} from '../../src/cloches-session.ts';
 import {arriverAuGoulet} from '../cale-contrepoids-fixture.ts';
+import {readCarnet} from '../../src/carnets-accueil.ts';
+import {windowAssetBarrier,windowMountKey} from '../../src/fenetre-display.ts';
 
 // OUTSIDE the default tests/*.test.ts inventory until the coordinator authorizes RED.
 // Only the future Camp action names and field/token expectations are prospective.
@@ -221,8 +223,17 @@ test('II : refuge et vraie voile toit/treuil restent indépendants de la fermetu
  stand(s,{x:h.x,z:h.z+3});assert.ok(g.place(s,'etabli',{x:h.x+2.7,z:h.z+3.1},0).ok);
  const p={x:h.x-1.65,z:h.z+.3},a=Math.PI/2;assert.ok(g.place(s,'fenetre',p,a).ok);
  const id=s.buildings.at(-1)!.id;stand(s,{x:h.x,z:h.z+2.4});
- assert.ok(nearbyBench(s,p),'fixture: paid upgrade bench near refuge side');
- const I=structuredClone(s),II=structuredClone(s);upgrade(II,id);const shut=structuredClone(II);toggle(shut,id,CLOSE);
+ // A second bench must not obstruct the known native hearth or opening.
+ let found:g.State|undefined;
+ for(const dx of [-2.8,-2.4,2.4,2.8])for(const dz of [-1,-.5,.5,1]){
+  const test=structuredClone(s),q={x:p.x+dx,z:p.z+dz};
+  if(g.dist(q,p)>3.5||g.dist(q,test.player)>3.5||!g.canPlace(test,'etabli',q,0).ok)continue;
+  assert.ok(g.place(test,'etabli',q,0).ok);
+  const control=structuredClone(test);if(!g.place(control,'feu',h,0).ok)continue;
+  found=test;break;
+ }
+ assert.ok(found,'fixture: native paid upgrade bench preserves native hearth placement');
+ const I=structuredClone(found),II=structuredClone(found);upgrade(II,id);const shut=structuredClone(II);toggle(shut,id,CLOSE);
  for(const trial of [I,II,shut]){
   stand(trial,{x:h.x,z:h.z+2.4});
   for(let n=0;n<18;n++)g.step(trial,1/60,{x:0,z:-1});
@@ -248,17 +259,27 @@ test('II : vrai casier porté, une fenêtre latérale acquise reste non franchis
  assert.ok(g.place(s,'caillebotis',p,0).ok);
  assert.ok(g.place(s,'casier',p,0,false,false,{kind:'floor',ids:['pose-1']}).ok);
  assert.ok(g.transferCrate(s,'pose-2','bois','deposit').ok);
- // Same real protected east approach as the qualified native I test.
- const first={x:p.x,z:p.z+1.3},a=0;
- assert.ok(nearbyBench(s,first),'fixture: legal paid bench in range of south window');
- assert.ok(g.place(s,'fenetre',first,a).ok);
- const id=s.buildings.at(-1)!.id;upgrade(s,id);
- for(const other of [{x:p.x,z:p.z-1.3,a:0},{x:p.x-1.3,z:p.z,a:Math.PI/2}])
-  assert.ok(g.place(s,'mur',other,other.a).ok);
- const east={x:p.x+1.3,z:p.z};
+ // Same generated casier geometry. Select whichever side admits a real
+ // mixed window/wall enclosure (I has stricter corner overlap than mur/mur).
+ const east={x:p.x+1.3,z:p.z};let found:{s:g.State,id:string,actor:g.P}|undefined;
+ outer:for(const side of [0,1,2])for(const d1 of [1.3,1.4,1.5,1.6,1.7,1.8])for(const d2 of [1.3,1.4,1.5,1.6,1.7,1.8])for(const d3 of [1.3,1.4,1.5,1.6,1.7,1.8]){
+  const trial=structuredClone(s),walls=[{x:p.x,z:p.z+d1,a:0},{x:p.x,z:p.z-d2,a:0},{x:p.x-d3,z:p.z,a:Math.PI/2}];
+  const first=walls[side],others=walls.filter((_,i)=>i!==side);
+  if(others.some(other=>!g.place(trial,'mur',other,other.a).ok))continue;
+  const actor=side===0?{x:p.x+1.8,z:p.z+2.6}:side===1?{x:p.x+1.8,z:p.z-2.6}:{x:p.x-2.6,z:p.z+1.8};
+  stand(trial,actor);
+  if(!nearbyBench(trial,first)||!g.place(trial,'fenetre',first,first.a).ok)continue;
+  const id=trial.buildings.at(-1)!.id,control=structuredClone(trial);
+  stand(control,{x:p.x+2.4,z:p.z+2.4});
+  if(g.canPlace(control,'mur',east,Math.PI/2).why!=='Laisse un accès praticable au casier.')continue;
+  stand(control,{x:p.x+2,z:p.z});if(!g.withdrawCrate(control,'pose-2').ok)continue;
+  found={s:trial,id,actor};break outer;
+ }
+ assert.ok(found,'fixture: actual legal mixed wall/window preserves one approach and rejects closure');
+ const {s:arranged,id,actor}=found;upgrade(arranged,id);
  for(const mode of [OPEN,CLOSE] as const){
-  const trial=structuredClone(s);if(mode===CLOSE)toggle(trial,id,CLOSE);
-  const bytes=g.serialize(trial);
+  const trial=structuredClone(arranged);stand(trial,actor);if(mode===CLOSE)toggle(trial,id,CLOSE);
+  stand(trial,{x:p.x+2.4,z:p.z+2.4});const bytes=g.serialize(trial);
   assert.deepEqual(g.canPlace(trial,'mur',east,Math.PI/2),{ok:false,why:'Laisse un accès praticable au casier.'});
   assert.equal(g.place(trial,'mur',east,Math.PI/2).ok,false);assert.equal(g.serialize(trial),bytes);
   stand(trial,{x:p.x+2,z:p.z});assert.ok(g.withdrawCrate(trial,'pose-2').ok);
@@ -324,4 +345,35 @@ test('II : relief existant et vrai feu/toit prioritaires, fermé ne fabrique pas
  // Route to actual relief with same owned II; geometry not changed.
  stand(sheltered,sheltered.shoal.lee);
  assert.equal(g.shoalWindShelter(sheltered),g.warmth(sheltered).covered||g.warmth(sheltered).fire?null:'relief');
+});
+
+test('II LAB : garde modèle temporaire, I jouable mais II jamais reprise avec un modèle I',()=>{
+ const {s,id}=windowCamp(),old=g.serialize(s);upgrade(s,id);const openKey=windowMountKey(s);toggle(s,id,CLOSE);
+ const raw=g.serialize(s),closedKey=windowMountKey(s);assert.notEqual(closedKey,openKey);
+ assert.equal(windowAssetBarrier(s,true,closedKey,false),true);
+ assert.equal(windowAssetBarrier(s,true,closedKey,true),true);
+ const I=g.restore(old)!;assert.equal(windowAssetBarrier(I,true,windowMountKey(I),false),false);
+ const key='duskvarn-v1-1';
+ for(const [primary,backup] of [[raw,old],[old,raw]]){
+  const mem=new Map([[key,primary],[key+'-backup',backup]]);
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:(k:string)=>mem.get(k)??null}});
+  try{
+   for(const options of [{},{guardedEntry:true,modelReady:true}]){
+    const entry=readCarnet('1',true,options);assert.equal(entry.future,true);assert.equal(entry.state,null);assert.equal(entry.session,null);assert.equal(entry.selectedRaw,null);
+    assert.equal(entry.canRotate(old),false);assert.equal(entry.canRotate(raw),false);
+    assert.equal(mem.get(key),primary);assert.equal(mem.get(key+'-backup'),backup);
+   }
+  }finally{Reflect.deleteProperty(globalThis,'localStorage');}
+ }
+});
+test('II : retrait dernière II laisse la capacité I si une autre fenêtre payée existe',()=>{
+ const {s,id,p}=windowCamp();let second:g.Building|undefined;
+ outer:for(let x=-3;x<=3;x+=.5)for(let z=-3;z<=3;z+=.5){
+  const q={x:p.x+x,z:p.z+z};
+  if(g.dist(p,q)<2||!g.canPlace(s,'fenetre',q,0).ok)continue;
+  assert.ok(g.place(s,'fenetre',q,0).ok);second=s.buildings.at(-1)!;break outer;
+ }
+ assert.ok(second,'native second I paid separately');upgrade(s,id);assert.ok(g.manage(s,id,'remove').ok);
+ const raw=g.serialize(s);assert.deepEqual(JSON.parse(raw).requires,[CAP_I]);assert.ok(g.restore(raw));
+ assert.equal(owner(s,second.id).windowShutters,undefined);
 });
