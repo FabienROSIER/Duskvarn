@@ -1,10 +1,21 @@
 # Historique
 
-## 0.1.126 · Candidat groupé Blender et interface — laboratoire non publié
+## 0.1.127 · Construction et modèles II (candidat LAB, non publié)
 
-- Reparent du cumul .123, .124 Fend-Sel, .125 Établi I et UI sabots/craie/HUD, puis prix illustrés P2 sur main .113 publique exacte. Ces jalons .123–.125 ne sont pas des versions publiques séparées.
-- P2 : pictogrammes des prix natifs, stocks, refus et coûts préservés ; 4/4 ciblés après RED sur source indépendante. Correctif causal carte Archipel : contrôle carte réellement indisponible pendant restauration du vrai canot ; 7/7 ciblés et scénario de protection ajouté sur source .123. Le premier shard PR119 a confirmé un flaky, aucun raccourci de promotion.
-- Préparation laboratoire, recette ciblée et intégrale du nouvel arbre obligatoire ; aucune PR, fusion ou publication de ce candidat. Autres résultats #219 en attente lors de ce regroupement.
+- Liaison de murs, meubles et sols ; caillebotis triangulaires Blender 45°, 90°, 135° et placement dans les angles 40–140° sans découpe de sommets à l'exécution. Carnets angulaires identifiés par capacité explicite.
+- Modèles Blender complets du héros équipé et des bâtis II (mur, établi, scierie, potager), planches préalables et sources éditables, remplacement sans ancienne superposition de renforts ; vrais anciens modèles provisoires en cas de panne selon priorité de la garde.
+- Raccords sol-sol sans chevauchement, choix Lié/Libre et géométrie des angles non entiers conservés. Restitution du Mur II : matériaux de base, deux planches et une corde, une seule fois ; sabots indépendants.
+- Nouvelle [vision construction](docs/CONSTRUCTION_PILIER.md) prospective. Aucun plancher porteur, étage, déplacement d'ouvrage ou Massif ajouté dans ce candidat. Recette exhaustive et autorisation avant publication ; .126 reste la base publique.
+
+## 0.1.126 · Cumul Blender et interface, recette pondérée (publiée et vérifiée)
+
+**Jouer :** [Version .126 en ligne](https://fabienrosier.github.io/Duskvarn/?v=a0edd6e4). Publication vérifiée le 23/12/2026 à 19 h 50 (CET). Main `a0edd6e4d46b4ff7773d3cdbf0039c88216a018d`, arbre `3c6f9ce8303334398688328b82c2fac9ce2d563d`. PR121 et [recette #221](https://github.com/FabienROSIER/Duskvarn/actions/runs/51390640849) : 546/546 parcours, 734 moteur et 60 contrôles CI. [Production #222](https://github.com/FabienROSIER/Duskvarn/actions/runs/51401748168) : 546/546 sans échec, skip ni flake ; 77/77 fichiers Pages conformes au manifeste SHA-256 `8b67e23e2c15bd59e84600f87446ff0e749bd5c9979a01c8d3e386243a6c857e` ; deux smokes Chromium publics 2/2 (carte tactile et pictogrammes, 60,309 s, un worker zéro retry). [Preuves de publication](docs/QA-126-PUBLIC-23DEC.md).
+
+- Cumul .114–.125 intégré sur .113 ; ces jalons de laboratoire ne constituent pas des versions publiques distinctes. Vrais Blender pour modèles et secours, protections de chargement, sources et planches visuelles ; retouches du héros, de la hache, de la cape, du Fend-Sel et de l’établi.
+- Interface : ferrures, craie d’arpentage, HUD hache/jour/nuit, prix illustrés P2 (stocks, refus et coûts natifs préservés). Correctif causal carte Archipel : contrôle carte réellement indisponible pendant restauration du vrai canot.
+- Corrections de recette après PR119/120 : attendre disponibilité réelle à la reprise tactile/clavier ; budgets de parcours scierie/canot adaptés aux traces réelles, mêmes gestes et assertions. Aucun changement de produit pour ces synchronisations.
+- Première politique CI à répartition pondérée effectivement qualifiée, trois runners standard et un worker chacun, 546 identités historiques exactes. Promotion raccourcie refusée pour changement de politique/tests : production complète obligatoire.
+- Dent Blanche et Massif restent en laboratoire distinct ; aucune extension de longévité ou qualité paysagère finale revendiquée pour cette version.
 
 ## 0.1.125 · Établi I, lecture des outils de début (laboratoire non publié)
 
