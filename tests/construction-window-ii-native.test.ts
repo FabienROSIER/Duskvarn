@@ -2,13 +2,13 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import * as g from '../../src/world.ts';
-import {readClochesSession,saveClochesSession,futureClochesSession} from '../../src/cloches-session.ts';
-import {arriverAuGoulet} from '../cale-contrepoids-fixture.ts';
-import {readCarnet} from '../../src/carnets-accueil.ts';
-import {windowAssetBarrier,windowMountKey} from '../../src/fenetre-display.ts';
+import * as g from '../src/world.ts';
+import {readClochesSession,saveClochesSession,futureClochesSession} from '../src/cloches-session.ts';
+import {arriverAuGoulet} from './cale-contrepoids-fixture.ts';
+import {readCarnet} from '../src/carnets-accueil.ts';
+import {windowAssetBarrier,windowMountKey} from '../src/fenetre-display.ts';
 
-// OUTSIDE the default tests/*.test.ts inventory until the coordinator authorizes RED.
+// Promoted intact into default tests by the coordinator for art integration.
 // Only the future Camp action names and field/token expectations are prospective.
 // Native I, wall, bench, travel, attack, payments and save codecs are existing APIs.
 const CAP_I='construction-window-wall.v1', CAP_II='construction-window-shutters.v1';
