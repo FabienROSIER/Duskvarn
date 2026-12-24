@@ -92,7 +92,7 @@ test('carnet fenêtre : vrai modèle absent bloque entrée, retry puis montage e
 
 test('vrai secours sélectionné et import prêt : montage avant reprise, export original et aucune rotation prématurée',async({page},info)=>{
  test.setTimeout(120000);
- const {s}=camp(true),raw=serialize(s),bad='{"version":6,"invalide":true}',canvas=page.locator('#scene');
+ const {s}=camp(true),raw=serialize(s),bad='{"broken":true}',canvas=page.locator('#scene');
  let release!:()=>void;const gate=new Promise<void>(r=>{release=r;});
  await page.route(asset,async r=>{await gate;await r.continue();});
  await saves(page,bad,raw);await page.goto('/');
