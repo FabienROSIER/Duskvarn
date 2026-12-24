@@ -1,0 +1,22 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:127) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:175) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/auvent-render.spec.ts:11:50 › tactile : auvent puis ancrage réel du second, passage et scierie active (47.8s)
+  ✓  2 tests/auvent-render.spec.ts:11:50 › tactile : scierie puis ancrage réel du second, passage et scierie active (1.2m)
+  ✓  3 tests/auvent-render.spec.ts:39:1 › GLB auvent refusé : construction neuve sans dépense, retry distinct (22.3s)
+  ✓  4 tests/auvent-render.spec.ts:46:1 › auvent possédé : pieds jamais invisibles en jeu, timeout et reprise du même carnet (6.4s)
+  ✓  5 tests/construction-cumul.spec.ts:38:78 › Auvent, dernier pied et casier porté : refus réel sans paiement 1280×720 (22.5s)
+  ✓  6 tests/construction-cumul.spec.ts:38:78 › Auvent, dernier pied et casier porté : refus réel sans paiement 320×480 (12.0s)
+  ✓  7 tests/construction-cumul.spec.ts:69:1 › Voile : refus de l’auvent avant décision, vrai treuil puis marche et même emplacement payé (1.1m)
+  ✓  8 tests/construction-portrait-compact.spec.ts:11:1 › portrait court : choix compact, trois commandes tactiles, ancrage et refus non masqués (17.6s)
+  ✓  9 tests/construction-portrait-compact.spec.ts:45:1 › paysage : catalogue et contrôles historiques restent visibles après sélection (6.8s)
+
+  9 passed (4.7m)

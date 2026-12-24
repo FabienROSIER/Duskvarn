@@ -31,3 +31,33 @@ de3ceeebd60a13c7c3f25f263f80b3d01c05989dbe9ede73dab7adece6a4f3c4  docs/proofs/cu
 90cf7c6f2fcf75c6a1ad0713d80d73ad4fb55822484da7a24eb6d4acc594e931  docs/proofs/cumul-98978-24dec/voile-reserve-refus.png
 ee74e1730abc478d99033273b7ec011eae3378de76d9bd7b0b915a133d12f655  docs/proofs/cumul-98978-24dec/voile-treuil-auvent-paye.png
 ```
+
+## Seconde tranche, même source exacte
+
+Commande : `FONTCONFIG_PATH=/etc/fonts LD_LIBRARY_PATH=/tmp CHROMIUM_PATH=/tmp/chromium DUSK_TEST_PORT=49287 npm exec -- playwright test tests/deplacement-etabli.spec.ts tests/plancher-porteur.spec.ts tests/plancher-porteur-acces.spec.ts --workers=1 --retries=0 --max-failures=1`.
+
+**9/9 en 4,3 min**, aucun retry/échec/skip. La seule différence par rapport à 98978 est ce dossier documentaire, le code et le build n'ont pas changé.
+
+| Cas réel | Durée |
+| --- | ---: |
+| Déplacement établi et reprise 390×844 | 35,0 s |
+| Déplacement établi et reprise 844×390 | 36,6 s |
+| Souris : clic terrain aperçu, confirmation distincte | 31,2 s |
+| Dernier accès casier porté par mur, PC 1280×720 | 18,2 s |
+| Dernier accès casier porté par mur, tactile 320×480 | 7,4 s |
+| P1 support explicite, GLB, carnet PC 1280×720 | 49,3 s |
+| P1 support explicite, GLB, carnet tactile 320×480 | 26,3 s |
+| P1 support explicite, GLB, carnet paysage 844×390 | 36,5 s |
+| Modèle plancher manquant : marche bloquée, rechargement réel | 11,1 s |
+
+**18/18 ciblés**, deux tranches, sans retry. Journaux originaux complets `run-01-auvent-cumul-compact.log`, `run-02-move-p1-acces.log`. Chrome libéré après la seconde tranche. Pas de qualification exhaustive 576 ni publication.
+
+SHA-256 des preuves complémentaires :
+```
+b7bbbac873fc380649b4d3150ed478cdf67e68943c7710e253b639ad4baa5c59  docs/proofs/cumul-98978-24dec/deplacement-apercu-390.png
+1b3bd153840125d44f53bea7568dce1b83abe8a4ac37f03be68b350083b8a30d  docs/proofs/cumul-98978-24dec/plancher-avant-320.png
+6e7915e888a259e193e09dda01594f3f37cdfd5dcf363f36829bac05b13f73b3  docs/proofs/cumul-98978-24dec/plancher-apres-320.png
+88b23bd5c988f0a5d6dc64a3eac96b35b3063546dfb0dfc5818490f2c6c9401f  docs/proofs/cumul-98978-24dec/mur-dernier-acces-320.png
+582043aa502e5a5eb2f9f8439c4d3d0fc9777fe598d523b1a4f2f381119c3156  docs/proofs/cumul-98978-24dec/run-01-auvent-cumul-compact.log
+866d4eca6fdaf77b40cac74924e312d21a43d42b0ce8a1947228461832ca426c  docs/proofs/cumul-98978-24dec/run-02-move-p1-acces.log
+```
