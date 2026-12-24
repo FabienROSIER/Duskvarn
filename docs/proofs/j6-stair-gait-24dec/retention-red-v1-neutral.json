@@ -1,0 +1,415 @@
+{
+  "geometry": "84ddbb32919d241eccbe41f8c3045fbec1632405",
+  "hero": "133d31da1b962f2c2c57a52fe5ffdb605be435dc",
+  "source": "c21bdc6c9cc3aac984b29dd73d613a3f796efddf",
+  "assets": {
+    "naufrage.glb": {
+      "sha256": "89af1be18f078441acbfab88f2aad7cb42e09ae6d3a73249a36970ec61af5590",
+      "bytes": 336792
+    },
+    "hache.glb": {
+      "sha256": "81bb0e425bf894b77e3016e85daf4ae6d6324573d649401ce32ea5c5cd34ac33",
+      "bytes": 39016
+    },
+    "heros-ameliorations.glb": {
+      "sha256": "0443b41d0e9592dfb153cbada1c74e71ad6b07b1b4bfa8d1e6684a755ff1b914",
+      "bytes": 193248
+    },
+    "pic-carrier.glb": {
+      "sha256": "3076783315d7371383d467b7c9b7fefce9daa8d99f326355dc2337e3e17d32fe",
+      "bytes": 46224
+    },
+    "cape-doublee.glb": {
+      "sha256": "6df3061befa26dc129203ff2c8c6511ef87500a5dd0b8f9f9a62e5e733aaa37a",
+      "bytes": 26364
+    },
+    "RetenuesHache.glb": {
+      "sha256": "b6a50179764cfb5b8a31a7b1c605639f1dd002c027f0bf054ceae340e47b6638",
+      "bytes": 115724
+    }
+  },
+  "routeSamples": 485,
+  "offsetSamples": 93,
+  "edgeSamples": 95,
+  "edgeAttempts": [
+    {
+      "requested": 0.5,
+      "admitted": false,
+      "refusal": "contact low:1-foot:-0.5200000000000001:0",
+      "end": {
+        "x": -0.8700000000000001,
+        "z": -2.128936170212766,
+        "surfaceId": "ground"
+      },
+      "samples": 32
+    },
+    {
+      "requested": 0.4,
+      "admitted": true,
+      "refusal": null,
+      "end": {
+        "x": -0.9700000000000001,
+        "z": -5.45,
+        "surfaceId": "landing:low"
+      },
+      "samples": 95
+    }
+  ],
+  "crossings": 48,
+  "trials": [
+    {
+      "mode": "stow",
+      "off": false,
+      "samples": 1,
+      "sourcePathSamples": 1,
+      "visibleCounts": {
+        "Naufrage": 1,
+        "Veste": 1,
+        "Hache2": 1,
+        "RetenueHaute": 1,
+        "RetenueBasse": 1
+      },
+      "markers": {
+        "gripMaxDistance": 1.137363878351971
+      },
+      "mountMatrix": [
+        0.9781476002007052,
+        0.20789420899584216,
+        0.002700129425481756,
+        0,
+        -0.20791169332570597,
+        0.9780653552280686,
+        0.012702160547928524,
+        0,
+        -1.9742596761918717e-7,
+        -0.012985977112395481,
+        0.9999158574810791,
+        0,
+        -0.049999896954239405,
+        0.549954214706355,
+        -0.5219024056548158,
+        0.9999999999999999
+      ],
+      "bodyHash": "43824c50bd398db9585d5b489a7ae6844769edf4a10b492e9b84aef574a03f88",
+      "rootsHash": "53a46655a7d1e5e3cde3404ea54ee0cc478b1d6dc4632158080a07099049de7f",
+      "results": {
+        "up/ground": {
+          "samples": 1,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueHaute": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueBasse": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.33885327869816173,
+              "maxX": 0.3388533195913226,
+              "maxAbsX": 0.3388533195913226
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Hache2": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueHaute": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueBasse": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          },
+          "retention": {
+            "RetenueHaute": {
+              "samples": 1,
+              "skinContactFrames": 1,
+              "skinPairs": 51,
+              "intendedZonePairs": 51,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 4,
+              "axeFrames": 1,
+              "packGapMin": 0.0009999092937044152,
+              "packGapMax": 0.0010001135819113216,
+              "packNearFrames": 1,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0011793095480779954,
+              "axeExamples": [
+                {
+                  "pair": [
+                    423,
+                    146
+                  ],
+                  "point": [
+                    0.008402891884878638,
+                    1.5311719316367487,
+                    -0.5016953501085379
+                  ]
+                },
+                {
+                  "pair": [
+                    423,
+                    161
+                  ],
+                  "point": [
+                    0.009672954036195058,
+                    1.531441877695015,
+                    -0.5028698527998934
+                  ]
+                },
+                {
+                  "pair": [
+                    470,
+                    146
+                  ],
+                  "point": [
+                    0.008402891884878638,
+                    1.5311719316367487,
+                    -0.5016953501085379
+                  ]
+                },
+                {
+                  "pair": [
+                    470,
+                    161
+                  ],
+                  "point": [
+                    0.009672954036195058,
+                    1.531441877695015,
+                    -0.5028698527998934
+                  ]
+                }
+              ]
+            },
+            "RetenueBasse": {
+              "samples": 1,
+              "skinContactFrames": 1,
+              "skinPairs": 79,
+              "intendedZonePairs": 72,
+              "otherPairs": 7,
+              "otherFrames": 1,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 12,
+              "axeFrames": 1,
+              "packGapMin": 0.0009998622055540363,
+              "packGapMax": 0.0010000102006120226,
+              "packNearFrames": 1,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "example": {
+                "frame": 0,
+                "surface": "ground",
+                "root": [
+                  -3,
+                  2,
+                  -1.82
+                ],
+                "heading": 1.5707963267948966,
+                "retainerTriangle": 1,
+                "skinTriangle": 4162,
+                "actorNeutral": [
+                  -0.07962649315595649,
+                  1.3860369928971359,
+                  -0.46046702392162997
+                ]
+              },
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.00071561323221352,
+              "axeExamples": [
+                {
+                  "pair": [
+                    412,
+                    25
+                  ],
+                  "point": [
+                    0.0012090993656355131,
+                    1.394182739938313,
+                    -0.5060006765953724
+                  ]
+                },
+                {
+                  "pair": [
+                    412,
+                    26
+                  ],
+                  "point": [
+                    -0.0015877902266967503,
+                    1.3935882491759135,
+                    -0.5119611354830242
+                  ]
+                },
+                {
+                  "pair": [
+                    413,
+                    25
+                  ],
+                  "point": [
+                    0.0024644498076198396,
+                    1.3891736823917435,
+                    -0.5056119573003253
+                  ]
+                },
+                {
+                  "pair": [
+                    413,
+                    26
+                  ],
+                  "point": [
+                    0.000911012601287231,
+                    1.3811408446009326,
+                    -0.5122608070525771
+                  ]
+                },
+                {
+                  "pair": [
+                    424,
+                    25
+                  ],
+                  "point": [
+                    -0.0030479034865076304,
+                    1.4111687650113116,
+                    -0.5073188681732756
+                  ]
+                },
+                {
+                  "pair": [
+                    424,
+                    26
+                  ],
+                  "point": [
+                    -0.005032347626278355,
+                    1.4107469629806464,
+                    -0.5115479223849158
+                  ]
+                },
+                {
+                  "pair": [
+                    425,
+                    25
+                  ],
+                  "point": [
+                    -0.0014577660018897376,
+                    1.4048238984182255,
+                    -0.5068264781249869
+                  ]
+                },
+                {
+                  "pair": [
+                    425,
+                    26
+                  ],
+                  "point": [
+                    -0.0026282663394319172,
+                    1.3987712755470958,
+                    -0.5118363187625645
+                  ]
+                },
+                {
+                  "pair": [
+                    460,
+                    25
+                  ],
+                  "point": [
+                    0.005466096690467381,
+                    1.3771965942953255,
+                    -0.5046824986600589
+                  ]
+                },
+                {
+                  "pair": [
+                    460,
+                    26
+                  ],
+                  "point": [
+                    0.0018568259455147285,
+                    1.3764294280740383,
+                    -0.5123742291480458
+                  ]
+                },
+                {
+                  "pair": [
+                    486,
+                    25
+                  ],
+                  "point": [
+                    -0.0030479034865076304,
+                    1.4111687650113116,
+                    -0.5073188681732756
+                  ]
+                },
+                {
+                  "pair": [
+                    486,
+                    26
+                  ],
+                  "point": [
+                    -0.005032347626278355,
+                    1.4107469629806464,
+                    -0.5115479223849158
+                  ]
+                }
+              ]
+            }
+          },
+          "skinVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null,
+            "insideCandidates": 0,
+            "insideFrames": 0
+          },
+          "vestVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null
+          }
+        }
+      }
+    }
+  ]
+}

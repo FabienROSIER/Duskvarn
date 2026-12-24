@@ -1,0 +1,2129 @@
+{
+  "geometry": "84ddbb32919d241eccbe41f8c3045fbec1632405",
+  "hero": "133d31da1b962f2c2c57a52fe5ffdb605be435dc",
+  "source": "c21bdc6c9cc3aac984b29dd73d613a3f796efddf",
+  "assets": {
+    "naufrage.glb": {
+      "sha256": "89af1be18f078441acbfab88f2aad7cb42e09ae6d3a73249a36970ec61af5590",
+      "bytes": 336792
+    },
+    "hache.glb": {
+      "sha256": "81bb0e425bf894b77e3016e85daf4ae6d6324573d649401ce32ea5c5cd34ac33",
+      "bytes": 39016
+    },
+    "heros-ameliorations.glb": {
+      "sha256": "0443b41d0e9592dfb153cbada1c74e71ad6b07b1b4bfa8d1e6684a755ff1b914",
+      "bytes": 193248
+    },
+    "pic-carrier.glb": {
+      "sha256": "3076783315d7371383d467b7c9b7fefce9daa8d99f326355dc2337e3e17d32fe",
+      "bytes": 46224
+    },
+    "cape-doublee.glb": {
+      "sha256": "6df3061befa26dc129203ff2c8c6511ef87500a5dd0b8f9f9a62e5e733aaa37a",
+      "bytes": 26364
+    },
+    "RetenuesHache.glb": {
+      "sha256": "ddf3663994a57544dacf5f0d18a88384a33d6e3d5f63539fd322bbfee1644c51",
+      "bytes": 290748
+    }
+  },
+  "routeSamples": 485,
+  "offsetSamples": 93,
+  "edgeSamples": 95,
+  "edgeAttempts": [
+    {
+      "requested": 0.5,
+      "admitted": false,
+      "refusal": "contact low:1-foot:-0.5200000000000001:0",
+      "end": {
+        "x": -0.8700000000000001,
+        "z": -2.128936170212766,
+        "surfaceId": "ground"
+      },
+      "samples": 32
+    },
+    {
+      "requested": 0.4,
+      "admitted": true,
+      "refusal": null,
+      "end": {
+        "x": -0.9700000000000001,
+        "z": -5.45,
+        "surfaceId": "landing:low"
+      },
+      "samples": 95
+    }
+  ],
+  "crossings": 48,
+  "trials": [
+    {
+      "mode": "stow",
+      "off": false,
+      "samples": 485,
+      "sourcePathSamples": 485,
+      "visibleCounts": {
+        "Naufrage": 485,
+        "Veste": 485,
+        "Hache2": 485,
+        "RetenueHaute": 485,
+        "RetenueBasse": 485
+      },
+      "markers": {
+        "gripMaxDistance": 1.2624435049268552
+      },
+      "mountMatrix": [
+        0.9781476002007052,
+        0.20789420899584216,
+        0.002700129425481756,
+        0,
+        -0.20791169332570597,
+        0.9780653552280686,
+        0.012702160547928524,
+        0,
+        -1.9742596761918717e-7,
+        -0.012985977112395481,
+        0.9999158574810791,
+        0,
+        -0.049999896954239405,
+        0.549954214706355,
+        -0.5219024056548158,
+        0.9999999999999999
+      ],
+      "bodyHash": "081638785328cc2b298aa2ceca273a4b1c29665220ddfe7f2e9214746e357508",
+      "rootsHash": "0f07871a244c0283ce1b2ebe7a55210c89dbbd7f93926dd3ffa7ee06916106bf",
+      "results": {
+        "up/ground": {
+          "samples": 28,
+          "anyFrames": 6,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 28,
+              "clipFrames": 6,
+              "clipTriangles": 198
+            },
+            "Veste": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueHaute": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueBasse": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:1-rail-l": {
+              "frames": 6,
+              "triangles": 198
+            }
+          },
+          "examples": {
+            "Naufrage": {
+              "frame": 5,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1915,
+              "root": [
+                -2.611904761904762,
+                2,
+                -1.82
+              ],
+              "heading": 1.5707963267948966,
+              "point": [
+                -2.369,
+                3.0702292395797013,
+                -2.221
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.6698170425747554,
+              "maxX": 0.757734191775274,
+              "maxAbsX": 0.757734191775274
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Hache2": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueHaute": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueBasse": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          },
+          "retention": {
+            "RetenueHaute": {
+              "samples": 28,
+              "skinContactFrames": 28,
+              "skinPairs": 140,
+              "intendedZonePairs": 140,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.002999901309557629,
+              "packGapMax": 0.0030001176350271663,
+              "packNearFrames": 28,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.00044861601309409416,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 4,
+                "surface": "ground",
+                "root": [
+                  -2.6895238095238096,
+                  2,
+                  -1.82
+                ],
+                "heading": 1.5707963267948966,
+                "vertex": 1546,
+                "depth": 0.00044861601309409416,
+                "actorNeutral": [
+                  -0.08617264032363892,
+                  1.527082443237304,
+                  -0.4593552947044368
+                ],
+                "packZ": -0.4598039107175309
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0022451944049063275
+            },
+            "RetenueBasse": {
+              "samples": 28,
+              "skinContactFrames": 28,
+              "skinPairs": 2268,
+              "intendedZonePairs": 2268,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029998662586681046,
+              "packGapMax": 0.003000105685908694,
+              "packNearFrames": 28,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.001415017379756911,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 13,
+                "surface": "ground",
+                "root": [
+                  -1.990952380952381,
+                  2,
+                  -1.82
+                ],
+                "heading": 1.5707963267948966,
+                "vertex": 1888,
+                "depth": 0.001415017379756911,
+                "actorNeutral": [
+                  0.08461925387382507,
+                  1.4113237857818601,
+                  -0.47890681028366
+                ],
+                "packZ": -0.4803218276634169
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0013439101257075447
+            }
+          },
+          "skinVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null,
+            "insideCandidates": 0,
+            "insideFrames": 0
+          },
+          "vestVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null
+          }
+        },
+        "up/flight": {
+          "samples": 128,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueHaute": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueBasse": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.6081450825225866,
+              "maxX": 0.6066869850275498,
+              "maxAbsX": 0.6081450825225866
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Hache2": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueHaute": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueBasse": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          },
+          "retention": {
+            "RetenueHaute": {
+              "samples": 128,
+              "skinContactFrames": 128,
+              "skinPairs": 640,
+              "intendedZonePairs": 640,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029999013095565186,
+              "packGapMax": 0.0030001176350281655,
+              "packNearFrames": 128,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.0004486160130957595,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 158,
+                "surface": "high:1",
+                "root": [
+                  0.6499999999999999,
+                  3.65,
+                  -4.7446511627906975
+                ],
+                "heading": 0.0002705751825287595,
+                "vertex": 1546,
+                "depth": 0.0004486160130957595,
+                "actorNeutral": [
+                  -0.08617264032363897,
+                  1.5270824432373047,
+                  -0.45935529470443637
+                ],
+                "packZ": -0.4598039107175321
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.002245194385214146
+            },
+            "RetenueBasse": {
+              "samples": 128,
+              "skinContactFrames": 128,
+              "skinPairs": 10368,
+              "intendedZonePairs": 10368,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029998662586679936,
+              "packGapMax": 0.003000105685908583,
+              "packNearFrames": 128,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.0014150173797574661,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 156,
+                "surface": "high:1",
+                "root": [
+                  0.6499999999999999,
+                  3.65,
+                  -4.90093023255814
+                ],
+                "heading": 0.0005270084936758472,
+                "vertex": 1888,
+                "depth": 0.0014150173797574661,
+                "actorNeutral": [
+                  0.08461925387382498,
+                  1.4113237857818604,
+                  -0.4789068102836609
+                ],
+                "packZ": -0.48032182766341835
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0013439101141200943
+            }
+          },
+          "skinVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null,
+            "insideCandidates": 0,
+            "insideFrames": 0
+          },
+          "vestVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null
+          }
+        },
+        "up/landing": {
+          "samples": 65,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueHaute": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueBasse": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.7611740783511969,
+              "maxX": 0.8267112169385051,
+              "maxAbsX": 0.8267112169385051
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Hache2": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueHaute": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueBasse": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          },
+          "retention": {
+            "RetenueHaute": {
+              "samples": 65,
+              "skinContactFrames": 65,
+              "skinPairs": 325,
+              "intendedZonePairs": 325,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029999013095564075,
+              "packGapMax": 0.0030001176350276104,
+              "packNearFrames": 65,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.0004486160130958705,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 94,
+                "surface": "landing:low",
+                "root": [
+                  -1.37,
+                  3.5,
+                  -5.768387096774194
+                ],
+                "heading": 3.141592653547303,
+                "vertex": 1546,
+                "depth": 0.0004486160130958705,
+                "actorNeutral": [
+                  -0.08617264032363892,
+                  1.5270824432373056,
+                  -0.45935529470443637
+                ],
+                "packZ": -0.45980391071753224
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0022451944331602497
+            },
+            "RetenueBasse": {
+              "samples": 65,
+              "skinContactFrames": 65,
+              "skinPairs": 5265,
+              "intendedZonePairs": 5265,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029998662586672165,
+              "packGapMax": 0.0030001056859118025,
+              "packNearFrames": 65,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.0014150173797580212,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 144,
+                "surface": "landing:high",
+                "root": [
+                  0.6499999999999999,
+                  3.5,
+                  -5.682325581395349
+                ],
+                "heading": 0.028773688806455245,
+                "vertex": 1888,
+                "depth": 0.0014150173797580212,
+                "actorNeutral": [
+                  0.08461925387382496,
+                  1.4113237857818617,
+                  -0.4789068102836609
+                ],
+                "packZ": -0.4803218276634189
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0013439101424880483
+            }
+          },
+          "skinVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null,
+            "insideCandidates": 0,
+            "insideFrames": 0
+          },
+          "vestVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null
+          }
+        },
+        "up/deck": {
+          "samples": 22,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 22,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 22,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 22,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueHaute": {
+              "visibleSamples": 22,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueBasse": {
+              "visibleSamples": 22,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.6087792676100824,
+              "maxX": 0.5280842557807016,
+              "maxAbsX": 0.6087792676100824
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Hache2": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueHaute": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueBasse": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          },
+          "retention": {
+            "RetenueHaute": {
+              "samples": 22,
+              "skinContactFrames": 22,
+              "skinPairs": 110,
+              "intendedZonePairs": 110,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029999013095574067,
+              "packGapMax": 0.0030001176350266112,
+              "packNearFrames": 22,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.00044861601309409416,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 227,
+                "surface": "deck",
+                "root": [
+                  0.65,
+                  5.15,
+                  -1.072093023255814
+                ],
+                "heading": 2.7766100454725477e-14,
+                "vertex": 1546,
+                "depth": 0.00044861601309409416,
+                "actorNeutral": [
+                  -0.08617264032363899,
+                  1.5270824432373034,
+                  -0.4593552947044369
+                ],
+                "packZ": -0.459803910717531
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.002245194382941777
+            },
+            "RetenueBasse": {
+              "samples": 22,
+              "skinContactFrames": 22,
+              "skinPairs": 1782,
+              "intendedZonePairs": 1782,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.002999866258668993,
+              "packGapMax": 0.0030001056859076947,
+              "packNearFrames": 22,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.001415017379757022,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 221,
+                "surface": "deck",
+                "root": [
+                  0.65,
+                  5.15,
+                  -1.4999999999999996
+                ],
+                "heading": 2.0516527390851036e-13,
+                "vertex": 1888,
+                "depth": 0.001415017379757022,
+                "actorNeutral": [
+                  0.08461925387382507,
+                  1.4113237857818604,
+                  -0.47890681028366044
+                ],
+                "packZ": -0.48032182766341747
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0013439101127309754
+            }
+          },
+          "skinVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null,
+            "insideCandidates": 0,
+            "insideFrames": 0
+          },
+          "vestVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null
+          }
+        },
+        "down/deck": {
+          "samples": 21,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 21,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 21,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 21,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueHaute": {
+              "visibleSamples": 21,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueBasse": {
+              "visibleSamples": 21,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.6239481040645461,
+              "maxX": 0.6874666097504852,
+              "maxAbsX": 0.6874666097504852
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Hache2": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueHaute": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueBasse": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          },
+          "retention": {
+            "RetenueHaute": {
+              "samples": 21,
+              "skinContactFrames": 21,
+              "skinPairs": 105,
+              "intendedZonePairs": 105,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029999013095574067,
+              "packGapMax": 0.0030001176350267222,
+              "packNearFrames": 21,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.00044861601309398313,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 249,
+                "surface": "deck",
+                "root": [
+                  0.65,
+                  5.15,
+                  -0.4469767441860468
+                ],
+                "heading": 2.8369462317428327,
+                "vertex": 1546,
+                "depth": 0.00044861601309398313,
+                "actorNeutral": [
+                  -0.08617264032363897,
+                  1.5270824432373047,
+                  -0.45935529470443726
+                ],
+                "packZ": -0.45980391071753124
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0022451944033484257
+            },
+            "RetenueBasse": {
+              "samples": 21,
+              "skinContactFrames": 21,
+              "skinPairs": 1701,
+              "intendedZonePairs": 1701,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029998662586687708,
+              "packGapMax": 0.0030001056859072506,
+              "packNearFrames": 21,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.0014150173797565224,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 258,
+                "surface": "deck",
+                "root": [
+                  0.65,
+                  5.15,
+                  -1.1502325581395352
+                ],
+                "heading": 3.1264252013572733,
+                "vertex": 1888,
+                "depth": 0.0014150173797565224,
+                "actorNeutral": [
+                  0.08461925387382509,
+                  1.4113237857818606,
+                  -0.47890681028366094
+                ],
+                "packZ": -0.48032182766341747
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.001343910124710179
+            }
+          },
+          "skinVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null,
+            "insideCandidates": 0,
+            "insideFrames": 0
+          },
+          "vestVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null
+          }
+        },
+        "down/flight": {
+          "samples": 128,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueHaute": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueBasse": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.6069138390061011,
+              "maxX": 0.6079701641124834,
+              "maxAbsX": 0.6079701641124834
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Hache2": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueHaute": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueBasse": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          },
+          "retention": {
+            "RetenueHaute": {
+              "samples": 128,
+              "skinContactFrames": 128,
+              "skinPairs": 640,
+              "intendedZonePairs": 640,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029999013095566296,
+              "packGapMax": 0.0030001176350283876,
+              "packNearFrames": 128,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.00044861601309509336,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 325,
+                "surface": "high:1",
+                "root": [
+                  0.65,
+                  3.65,
+                  -4.699999999999999
+                ],
+                "heading": 3.1415926535867613,
+                "vertex": 1546,
+                "depth": 0.00044861601309509336,
+                "actorNeutral": [
+                  -0.08617264032363903,
+                  1.5270824432373047,
+                  -0.4593552947044377
+                ],
+                "packZ": -0.4598039107175328
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0022451944357299684
+            },
+            "RetenueBasse": {
+              "samples": 128,
+              "skinContactFrames": 128,
+              "skinPairs": 10368,
+              "intendedZonePairs": 10368,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029998662586678826,
+              "packGapMax": 0.003000105685909138,
+              "packNearFrames": 128,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.0014150173797575771,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 426,
+                "surface": "low:6",
+                "root": [
+                  -1.37,
+                  2.9,
+                  -3.8200000000000003
+                ],
+                "heading": 6.283185060446957,
+                "vertex": 1888,
+                "depth": 0.0014150173797575771,
+                "actorNeutral": [
+                  0.08461925387382507,
+                  1.4113237857818604,
+                  -0.4789068102836609
+                ],
+                "packZ": -0.48032182766341847
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0013439101441032387
+            }
+          },
+          "skinVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null,
+            "insideCandidates": 0,
+            "insideFrames": 0
+          },
+          "vestVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null
+          }
+        },
+        "down/landing": {
+          "samples": 65,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueHaute": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueBasse": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.8702070804036689,
+              "maxX": 0.80580579715535,
+              "maxAbsX": 0.8702070804036689
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Hache2": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueHaute": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueBasse": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          },
+          "retention": {
+            "RetenueHaute": {
+              "samples": 65,
+              "skinContactFrames": 65,
+              "skinPairs": 325,
+              "intendedZonePairs": 325,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029999013095564075,
+              "packGapMax": 0.0030001176350281655,
+              "packNearFrames": 65,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.0004486160130954264,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 388,
+                "surface": "landing:low",
+                "root": [
+                  -1.37,
+                  3.5,
+                  -5.9232258064516135
+                ],
+                "heading": 6.204970311759264,
+                "vertex": 1546,
+                "depth": 0.0004486160130954264,
+                "actorNeutral": [
+                  -0.08617264032363893,
+                  1.5270824432373042,
+                  -0.4593552947044365
+                ],
+                "packZ": -0.4598039107175319
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0022451943846494593
+            },
+            "RetenueBasse": {
+              "samples": 65,
+              "skinContactFrames": 65,
+              "skinPairs": 5265,
+              "intendedZonePairs": 5265,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029998662586678826,
+              "packGapMax": 0.0030001056859105812,
+              "packNearFrames": 65,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.0014150173797576882,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 345,
+                "surface": "landing:high",
+                "root": [
+                  0.65,
+                  3.5,
+                  -6.073023255813954
+                ],
+                "heading": 3.141592653589789,
+                "vertex": 1888,
+                "depth": 0.0014150173797576882,
+                "actorNeutral": [
+                  0.0846192538738251,
+                  1.4113237857818604,
+                  -0.4789068102836591
+                ],
+                "packZ": -0.4803218276634168
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0013439101136726512
+            }
+          },
+          "skinVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null,
+            "insideCandidates": 0,
+            "insideFrames": 0
+          },
+          "vestVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null
+          }
+        },
+        "down/ground": {
+          "samples": 28,
+          "anyFrames": 4,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 28,
+              "clipFrames": 4,
+              "clipTriangles": 240
+            },
+            "Veste": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueHaute": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueBasse": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:1-rail-l": {
+              "frames": 4,
+              "triangles": 240
+            }
+          },
+          "examples": {
+            "Naufrage": {
+              "frame": 472,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 2190,
+              "root": [
+                -2.0685714285714285,
+                2,
+                -1.8200000000000003
+              ],
+              "heading": 4.790594324498763,
+              "point": [
+                -2.271,
+                3.0819914855901285,
+                -2.36606363119572
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.8613206818232575,
+              "maxX": 0.6541039714635064,
+              "maxAbsX": 0.8613206818232575
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Hache2": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueHaute": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueBasse": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          },
+          "retention": {
+            "RetenueHaute": {
+              "samples": 28,
+              "skinContactFrames": 28,
+              "skinPairs": 140,
+              "intendedZonePairs": 140,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029999013095575178,
+              "packGapMax": 0.0030001176350270553,
+              "packNearFrames": 28,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.0004486160130947603,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 475,
+                "surface": "ground",
+                "root": [
+                  -2.3014285714285716,
+                  2,
+                  -1.82
+                ],
+                "heading": 4.7411591186739965,
+                "vertex": 1546,
+                "depth": 0.0004486160130947603,
+                "actorNeutral": [
+                  -0.08617264032363936,
+                  1.5270824432373051,
+                  -0.45935529470443726
+                ],
+                "packZ": -0.459803910717532
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0022451944208794435
+            },
+            "RetenueBasse": {
+              "samples": 28,
+              "skinContactFrames": 28,
+              "skinPairs": 2268,
+              "intendedZonePairs": 2268,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029998662586682157,
+              "packGapMax": 0.003000105685908472,
+              "packNearFrames": 28,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.001415017379756911,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 482,
+                "surface": "ground",
+                "root": [
+                  -2.8447619047619046,
+                  2,
+                  -1.82
+                ],
+                "heading": 4.7151788773103345,
+                "vertex": 1888,
+                "depth": 0.001415017379756911,
+                "actorNeutral": [
+                  0.08461925387382507,
+                  1.4113237857818604,
+                  -0.4789068102836611
+                ],
+                "packZ": -0.480321827663418
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0013439101353242074
+            }
+          },
+          "skinVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null,
+            "insideCandidates": 0,
+            "insideFrames": 0
+          },
+          "vestVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null
+          }
+        }
+      }
+    },
+    {
+      "mode": "stow",
+      "off": true,
+      "samples": 94,
+      "sourcePathSamples": 94,
+      "visibleCounts": {
+        "Naufrage": 94,
+        "Veste": 94,
+        "Hache2": 94,
+        "RetenueHaute": 94,
+        "RetenueBasse": 94
+      },
+      "markers": {
+        "gripMaxDistance": 1.2621849229103452
+      },
+      "mountMatrix": [
+        0.9781476002007052,
+        0.20789420899584216,
+        0.002700129425481756,
+        0,
+        -0.20791169332570597,
+        0.9780653552280686,
+        0.012702160547928524,
+        0,
+        -1.9742596761918717e-7,
+        -0.012985977112395481,
+        0.9999158574810791,
+        0,
+        -0.049999896954239405,
+        0.549954214706355,
+        -0.5219024056548158,
+        0.9999999999999999
+      ],
+      "bodyHash": "378461927752852d911efc190bedc15bf738aad74b9c937b2503f5daf03a1817",
+      "rootsHash": "c8fad5343573337935352089bc9e34c34a8fc42190f030fea79a492436bf1553",
+      "results": {
+        "up/ground": {
+          "samples": 1,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueHaute": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueBasse": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.33885327869816173,
+              "maxX": 0.3388533195913226,
+              "maxAbsX": 0.3388533195913226
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Hache2": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueHaute": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueBasse": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          },
+          "retention": {
+            "RetenueHaute": {
+              "samples": 1,
+              "skinContactFrames": 1,
+              "skinPairs": 5,
+              "intendedZonePairs": 5,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.002999901309558961,
+              "packGapMax": 0.0030001176350271663,
+              "packNearFrames": 1,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.000448616013093206,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 0,
+                "surface": "ground",
+                "root": [
+                  -3,
+                  2,
+                  -1.82
+                ],
+                "heading": 1.5707963267948966,
+                "vertex": 1546,
+                "depth": 0.000448616013093206,
+                "actorNeutral": [
+                  -0.08617264032363892,
+                  1.5270824432373047,
+                  -0.4593552947044368
+                ],
+                "packZ": -0.45980391071753
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0022451944049063275
+            },
+            "RetenueBasse": {
+              "samples": 1,
+              "skinContactFrames": 1,
+              "skinPairs": 81,
+              "intendedZonePairs": 81,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.002999866258669881,
+              "packGapMax": 0.0030001056859072506,
+              "packNearFrames": 1,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.0014150173797560228,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 0,
+                "surface": "ground",
+                "root": [
+                  -3,
+                  2,
+                  -1.82
+                ],
+                "heading": 1.5707963267948966,
+                "vertex": 1888,
+                "depth": 0.0014150173797560228,
+                "actorNeutral": [
+                  0.08461925387382507,
+                  1.4113237857818608,
+                  -0.47890681028366044
+                ],
+                "packZ": -0.48032182766341647
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0013439101257075447
+            }
+          },
+          "skinVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null,
+            "insideCandidates": 0,
+            "insideFrames": 0
+          },
+          "vestVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null
+          }
+        },
+        "off/ground": {
+          "samples": 30,
+          "anyFrames": 6,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 30,
+              "clipFrames": 6,
+              "clipTriangles": 203
+            },
+            "Veste": {
+              "visibleSamples": 30,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 30,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueHaute": {
+              "visibleSamples": 30,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueBasse": {
+              "visibleSamples": 30,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:1-rail-l": {
+              "frames": 6,
+              "triangles": 203
+            }
+          },
+          "examples": {
+            "Naufrage": {
+              "frame": 5,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1915,
+              "root": [
+                -2.61875,
+                2,
+                -1.82
+              ],
+              "heading": 1.5707963267948966,
+              "point": [
+                -2.369,
+                3.097660031694912,
+                -2.221
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.7158218428050329,
+              "maxX": 0.7615972458883536,
+              "maxAbsX": 0.7615972458883536
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Hache2": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueHaute": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueBasse": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          },
+          "retention": {
+            "RetenueHaute": {
+              "samples": 30,
+              "skinContactFrames": 30,
+              "skinPairs": 150,
+              "intendedZonePairs": 150,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.00299990130955774,
+              "packGapMax": 0.0030001176350272774,
+              "packNearFrames": 30,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.0004486160130942052,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 11,
+                "surface": "ground",
+                "root": [
+                  -2.16125,
+                  2,
+                  -1.82
+                ],
+                "heading": 1.5707963267948966,
+                "vertex": 1546,
+                "depth": 0.0004486160130942052,
+                "actorNeutral": [
+                  -0.08617264032363892,
+                  1.5270824432373045,
+                  -0.4593552947044368
+                ],
+                "packZ": -0.459803910717531
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.002245194406852729
+            },
+            "RetenueBasse": {
+              "samples": 30,
+              "skinContactFrames": 30,
+              "skinPairs": 2430,
+              "intendedZonePairs": 2430,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029998662586684377,
+              "packGapMax": 0.0030001056859080277,
+              "packNearFrames": 30,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.001415017379756911,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 12,
+                "surface": "ground",
+                "root": [
+                  -2.085,
+                  2,
+                  -1.82
+                ],
+                "heading": 1.5707963267948966,
+                "vertex": 1888,
+                "depth": 0.001415017379756911,
+                "actorNeutral": [
+                  0.08461925387382552,
+                  1.4113237857818608,
+                  -0.47890681028366044
+                ],
+                "packZ": -0.48032182766341736
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0013439101269014384
+            }
+          },
+          "skinVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null,
+            "insideCandidates": 0,
+            "insideFrames": 0
+          },
+          "vestVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null
+          }
+        },
+        "off/flight": {
+          "samples": 61,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 61,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 61,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 61,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueHaute": {
+              "visibleSamples": 61,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueBasse": {
+              "visibleSamples": 61,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.531762682035267,
+              "maxX": 0.6075679053185782,
+              "maxAbsX": 0.6075679053185782
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Hache2": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueHaute": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueBasse": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          },
+          "retention": {
+            "RetenueHaute": {
+              "samples": 61,
+              "skinContactFrames": 61,
+              "skinPairs": 305,
+              "intendedZonePairs": 305,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029999013095568516,
+              "packGapMax": 0.0030001176350277214,
+              "packNearFrames": 61,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.0004486160130947603,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 72,
+                "surface": "low:7",
+                "root": [
+                  -1.17,
+                  3.05,
+                  -4.445957446808511
+                ],
+                "heading": 3.141592476819954,
+                "vertex": 1546,
+                "depth": 0.0004486160130947603,
+                "actorNeutral": [
+                  -0.08617264032363914,
+                  1.527082443237306,
+                  -0.45935529470443726
+                ],
+                "packZ": -0.459803910717532
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.00224519439691327
+            },
+            "RetenueBasse": {
+              "samples": 61,
+              "skinContactFrames": 61,
+              "skinPairs": 4941,
+              "intendedZonePairs": 4941,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.0029998662586676605,
+              "packGapMax": 0.003000105685909138,
+              "packNearFrames": 61,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.001415017379757355,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 79,
+                "surface": "low:8",
+                "root": [
+                  -1.17,
+                  3.2,
+                  -4.78
+                ],
+                "heading": 3.141592636448074,
+                "vertex": 1888,
+                "depth": 0.001415017379757355,
+                "actorNeutral": [
+                  0.08461925387382485,
+                  1.4113237857818612,
+                  -0.4789068102836609
+                ],
+                "packZ": -0.48032182766341824
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.001343910121097373
+            }
+          },
+          "skinVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null,
+            "insideCandidates": 0,
+            "insideFrames": 0
+          },
+          "vestVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null
+          }
+        },
+        "off/landing": {
+          "samples": 2,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 2,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 2,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 2,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueHaute": {
+              "visibleSamples": 2,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "RetenueBasse": {
+              "visibleSamples": 2,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.47898333039399366,
+              "maxX": 0.5828342227229566,
+              "maxAbsX": 0.5828342227229566
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Hache2": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueHaute": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "RetenueBasse": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          },
+          "retention": {
+            "RetenueHaute": {
+              "samples": 2,
+              "skinContactFrames": 2,
+              "skinPairs": 10,
+              "intendedZonePairs": 10,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.002999901309558406,
+              "packGapMax": 0.0030001176350274994,
+              "packNearFrames": 2,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.00044861601309365007,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 93,
+                "surface": "landing:low",
+                "root": [
+                  -1.17,
+                  3.5,
+                  -5.45
+                ],
+                "heading": 3.1415926534286,
+                "vertex": 1546,
+                "depth": 0.00044861601309365007,
+                "actorNeutral": [
+                  -0.0861726403236387,
+                  1.5270824432373042,
+                  -0.45935529470443726
+                ],
+                "packZ": -0.4598039107175309
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.002245194430428754
+            },
+            "RetenueBasse": {
+              "samples": 2,
+              "skinContactFrames": 2,
+              "skinPairs": 162,
+              "intendedZonePairs": 162,
+              "otherPairs": 0,
+              "otherFrames": 0,
+              "vestPairs": 0,
+              "vestFrames": 0,
+              "axePairs": 0,
+              "axeFrames": 0,
+              "packGapMin": 0.002999866258669659,
+              "packGapMax": 0.0030001056859078057,
+              "packNearFrames": 2,
+              "packDeepFrames": 0,
+              "packLooseFrames": 0,
+              "probeMissing": 0,
+              "crossingVertexMaxDepth": 0.0014150173797568,
+              "crossingVertexDeepFrames": 0,
+              "crossingVertexDepthAt": {
+                "frame": 92,
+                "surface": "landing:low",
+                "root": [
+                  -1.17,
+                  3.5,
+                  -5.42
+                ],
+                "heading": 3.1415926533648295,
+                "vertex": 1888,
+                "depth": 0.0014150173797568,
+                "actorNeutral": [
+                  0.08461925387382507,
+                  1.4113237857818595,
+                  -0.47890681028366
+                ],
+                "packZ": -0.4803218276634168
+              },
+              "example": null,
+              "deepAt": null,
+              "looseAt": null,
+              "shaftClearanceMin": 0.0013439101407810555
+            }
+          },
+          "skinVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null,
+            "insideCandidates": 0,
+            "insideFrames": 0
+          },
+          "vestVsAxe": {
+            "frames": 0,
+            "pairs": 0,
+            "awayGripPairs": 0,
+            "example": null
+          }
+        }
+      }
+    }
+  ]
+}

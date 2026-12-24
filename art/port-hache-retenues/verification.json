@@ -1,0 +1,100 @@
+{
+  "source": {
+    "RetenueHaute": {
+      "triangles": 1704,
+      "boundsBlender": [
+        [
+          -0.10381324589252472,
+          0.4482276737689972,
+          1.5149835348129272
+        ],
+        [
+          0.06618675589561462,
+          0.5739930272102356,
+          1.5723851919174194
+        ]
+      ],
+      "uv": 3424,
+      "vertices": 868,
+      "nonmanifoldAfterWeld": 0,
+      "atlas": [
+        256,
+        128
+      ],
+      "packed": true
+    },
+    "RetenueBasse": {
+      "triangles": 1782,
+      "boundsBlender": [
+        [
+          -0.072626493871212,
+          0.4433547556400299,
+          1.3681888580322266
+        ],
+        [
+          0.09737350791692734,
+          0.5578423738479614,
+          1.4256232976913452
+        ]
+      ],
+      "uv": 3576,
+      "vertices": 905,
+      "nonmanifoldAfterWeld": 0,
+      "atlas": [
+        256,
+        128
+      ],
+      "packed": true
+    }
+  },
+  "reimport": {
+    "RetenueHaute": {
+      "triangles": 1704,
+      "boundsBlender": [
+        [
+          -0.10381324589252472,
+          0.4482276737689972,
+          1.5149835348129272
+        ],
+        [
+          0.06618675589561462,
+          0.5739930272102356,
+          1.5723851919174194
+        ]
+      ],
+      "uv": 5112,
+      "vertices": 3388,
+      "nonmanifoldAfterWeld": 0,
+      "atlas": [
+        256,
+        128
+      ],
+      "packed": true
+    },
+    "RetenueBasse": {
+      "triangles": 1782,
+      "boundsBlender": [
+        [
+          -0.072626493871212,
+          0.4433547556400299,
+          1.3681888580322266
+        ],
+        [
+          0.09737350791692734,
+          0.5578423738479614,
+          1.4256232976913452
+        ]
+      ],
+      "uv": 5346,
+      "vertices": 3542,
+      "nonmanifoldAfterWeld": 0,
+      "atlas": [
+        256,
+        128
+      ],
+      "packed": true
+    }
+  },
+  "canonicalTriangleEquality": true,
+  "glbSha256": "ddf3663994a57544dacf5f0d18a88384a33d6e3d5f63539fd322bbfee1644c51"
+}
