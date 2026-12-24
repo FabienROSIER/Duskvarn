@@ -460,3 +460,10 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
  #build-panel[data-catalogue=compact]:not([data-moving=true]) #build-options {margin-bottom:2px}
  #build-panel[data-catalogue=compact]:not([data-moving=true]) .build-help {margin-block:0}
 }
+
+/* The field Pause remains an unobstructed 44px action even when the catalogue
+   fills its scroll budget. Reserve its physical top-right pocket, not a higher
+   stacking overlay that would obscure the builder's Fermer button. */
+@media (orientation:landscape) {
+ #build-panel {max-height:calc(100dvh - var(--edge-top) - var(--edge-bottom) - 50px)}
+}

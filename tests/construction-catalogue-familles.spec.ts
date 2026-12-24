@@ -13,12 +13,21 @@ for(const viewport of [{width:320,height:480},{width:844,height:390},{width:1280
  test('plans appris, coûts natifs et navigation sans couvrir la visée',async({page},info)=>{
   test.setTimeout(120000);const before=await start(page,true,touch),panel=page.locator('#build-panel'),options=page.locator('#build-options'),catalogue=page.locator('#build-catalogue'),jump=page.locator('#build-family-jump');
   await expect(catalogue).toBeVisible();const expected=catalogueFamilies(true);await expect(catalogue.locator('[data-build-family]:not([hidden])')).toHaveCount(5);await expect(jump.locator('option')).toHaveCount(5);await expect(jump).toHaveValue('structure');await expect(catalogue.locator('[data-build=feu]')).toHaveAttribute('aria-pressed','true');
+  // One read of the rendered DOM: all ten cards are checked, avoiding dozens of
+  // separate remote locator calls while software WebGL is rendering a PC frame.
+  const rendered=await catalogue.evaluate(root=>Array.from(root.querySelectorAll<HTMLElement>('[data-build-family]:not([hidden])')).map(section=>{
+   const title=section.querySelector('h3')!,heading=title.getBoundingClientRect();
+   return {id:section.dataset.buildFamily,label:title.textContent,headingBottom:heading.bottom,cards:Array.from(section.querySelectorAll<HTMLElement>('[data-build-card]')).map(card=>{
+    const button=card.querySelector<HTMLButtonElement>('[data-build]')!,detail=button.querySelector<HTMLElement>('[data-build-detail]')!,box=button.getBoundingClientRect(),style=getComputedStyle(button),d=detail.getBoundingClientRect();
+    return {kind:card.dataset.buildCard,buttonKind:button.dataset.build,visible:box.width>0&&box.height>0&&style.visibility!=='hidden',description:button.getAttribute('aria-describedby'),icon:button.querySelector('use')!.getAttribute('href'),cost:button.querySelector('[data-build-cost]')!.textContent,detail:detail.textContent,detailHidden:d.width===0||d.height===0||getComputedStyle(detail).visibility==='hidden',width:box.width,height:box.height,y:box.y};
+   })};
+  }));
+  expect(rendered.map(f=>f.id)).toEqual(expected.map(f=>f.id));
   for(const family of expected){
-   const section=catalogue.locator('[data-build-family="'+family.id+'"]');await expect(section.locator('h3')).toHaveText(family.label);const h=await section.locator('h3').boundingBox();
+   const section=rendered.find(f=>f.id===family.id)!;expect(section.label).toBe(family.label);expect(section.cards.map(c=>c.kind)).toEqual(family.plans.map(p=>p.kind));
    for(const plan of family.plans){
-    const card=section.locator('[data-build-card="'+plan.kind+'"]'),button=card.locator('[data-build="'+plan.kind+'"]');await expect(button).toBeVisible();await expect(button).toHaveAttribute('aria-describedby','build-card-meta-'+plan.kind);await expect(button.locator('use')).toHaveAttribute('href','#plan-'+plan.kind);
-    await expect(button.locator('[data-build-cost]')).toHaveText(costText(costs[plan.kind]));const box=await size(button);expect(h!.y+h!.height).toBeLessThan(box.y);
-    if(plan.detail)await expect(button.locator('[data-build-detail]')).toHaveText(plan.detail);else await expect(button.locator('[data-build-detail]')).toBeHidden();
+    const card=section.cards.find(c=>c.kind===plan.kind)!;expect(card.buttonKind).toBe(plan.kind);expect(card.visible).toBe(true);expect(card.description).toBe('build-card-meta-'+plan.kind);expect(card.icon).toBe('#plan-'+plan.kind);expect(card.cost).toBe(costText(costs[plan.kind]));expect(card.width).toBeGreaterThanOrEqual(44);expect(card.height).toBeGreaterThanOrEqual(44);expect(section.headingBottom).toBeLessThan(card.y);
+    if(plan.detail)expect(card.detail).toBe(plan.detail);else expect(card.detailHidden).toBe(true);
    }
   }
   await expect(catalogue.locator('[data-build]')).toHaveCount(10);await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp,#j2-next')).toHaveCount(0);await size(jump);

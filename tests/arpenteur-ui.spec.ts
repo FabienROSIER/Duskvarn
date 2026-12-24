@@ -74,8 +74,12 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Arp
         if(mode==='empty')await expect(status).toContainText('Il faut');else await expect(status).toHaveAttribute('data-valid','true');
         await expect(page.locator('#place')).toBeInViewport({ratio:1});
         expect(await page.evaluate(()=>{const a=document.querySelector('#build-panel')!.getBoundingClientRect(),n=document.querySelector('#notice') as HTMLElement;if(n.hidden)return true;const b=n.getBoundingClientRect();return !(a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top);})).toBe(true);
+        const pause=page.locator('#pause');
+        const pauseAccessible=()=>pause.evaluate(button=>{const r=button.getBoundingClientRect(),b=document.querySelector('#build-panel')!.getBoundingClientRect();return {size:r.width>=44&&r.height>=44,separate:b.top>=r.bottom||b.right<=r.left||b.left>=r.right||b.bottom<=r.top,hit:button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};});
+        await expect.poll(pauseAccessible).toEqual({size:true,separate:true,hit:true});
         await page.screenshot({path:info.outputPath('align-'+mode+'.png')});await page.locator('#place').tap();
-        await page.locator('#pause').tap();await expect(page.locator('#resume')).toBeVisible();
+        await expect.poll(pauseAccessible).toEqual({size:true,separate:true,hit:true});
+        await pause.tap();await expect(page.locator('#resume')).toBeVisible();
         const saved=readClochesSession(await page.evaluate(key=>localStorage.getItem(key)!,key))!;
         expect(saved.arpentage?.traits).toEqual(initial.arpentage?.traits);
         if(mode==='empty'){expect(saved.world.buildings).toEqual(initial.world.buildings);expect(saved.world.bag).toEqual(before);}
