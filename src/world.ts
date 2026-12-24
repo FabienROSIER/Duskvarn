@@ -544,6 +544,11 @@ function gatherPlan(s:State){
   if(atSea(s))return refused('Il faut être à terre pour récolter.');
   const n=reach(s);
   if(!n)return refused('Approche une branche, un amas de pierre ou une touffe de fibres.');
+  return planSelectedResourceGather(s,n);
+}
+// Private shared transaction plan: selection/ownership is checked by its caller.
+// Not a public action or authorization to harvest an arbitrary resource node.
+function planSelectedResourceGather(s:State,n:Node){
   const staminaCost=n.kind==='bois'&&s.axe?7:4;
   if(s.player.stamina<staminaCost)return refused('Reprends ton souffle.');
   const renewable=n.id!==s.shoal.reserve.id&&regrowDelay(n)>0;
@@ -551,15 +556,17 @@ function gatherPlan(s:State){
   if(s.bag[n.kind]+amount>MATERIAL_LIMIT)return refused('Le sac ne peut pas prendre cette récolte.');
   return {ok:true as const,n,amount,staminaCost};
 }
-export function gather(s:State):Result{
-  invalidateLocalSupply(s);
-  const plan=gatherPlan(s);
+function applySelectedResourceGather(s:State,plan:ReturnType<typeof gatherPlan>):Result{
   if(!('n' in plan))return plan;
   const {n,amount,staminaCost}=plan;
   s.player.stamina-=staminaCost;
   n.left-=amount;s.bag[n.kind]+=amount;
   const delay=regrowDelay(n);if(!n.left&&delay&&n.id!==s.shoal.reserve.id)n.regrowAt=s.t+delay;
   return accepted('+'+amount+' '+names[n.kind]);
+}
+export function gather(s:State):Result{
+  invalidateLocalSupply(s);
+  return applySelectedResourceGather(s,gatherPlan(s));
 }
 export function craft(s:State):Result{
   invalidateLocalSupply(s);
