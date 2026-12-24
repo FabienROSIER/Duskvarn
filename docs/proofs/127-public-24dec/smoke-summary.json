@@ -1,0 +1,83 @@
+{
+  "sourceSha": "ddda6493707a36151892bd7137e66332d7bf50a3",
+  "sourceTree": "ad249e63348fe61aa5942d26dfaa9235f395a6e6",
+  "publicUrl": "https://fabienrosier.github.io/Duskvarn/",
+  "workers": 1,
+  "retries": 0,
+  "rawReporterSha256": "1a6acf773dc8eaacd1130b93f8014fd2d2e852368cca5d6afcc0fa5b4a87af99",
+  "rawLogSha256": "2ef9d4aa7359314e8cda4dad791a8803622e8acda3e5e3866b5ed70e0f1c2f8f",
+  "stats": {
+    "startTime": "2026-12-24T11:14:08.852Z",
+    "duration": 84470.15299999999,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "cases": [
+    {
+      "suite": [
+        "carnet-archipel.spec.ts"
+      ],
+      "file": "carnet-archipel.spec.ts",
+      "line": 120,
+      "title": "carte tactile en mer : bouton réellement indisponible jusqu’au chargement du vrai canot",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 7567,
+              "retry": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": [
+        "jonctions.spec.ts"
+      ],
+      "file": "jonctions.spec.ts",
+      "line": 5,
+      "title": "angle lié en portrait, retour libre puis pose et reprise",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 17039,
+              "retry": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "suite": [
+        "ui-pictos.spec.ts",
+        "320×480"
+      ],
+      "file": "ui-pictos.spec.ts",
+      "line": 6,
+      "title": "plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "durationMs": 55473,
+              "retry": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

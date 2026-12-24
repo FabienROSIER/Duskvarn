@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 tests/carnet-archipel.spec.ts:120:1 › carte tactile en mer : bouton réellement indisponible jusqu’au chargement du vrai canot (7.6s)
+  ✓  2 tests/jonctions.spec.ts:5:1 › angle lié en portrait, retour libre puis pose et reprise (17.0s)
+  ✓  3 tests/ui-pictos.spec.ts:6:3 › 320×480 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (55.5s)
+
+  3 passed (1.4m)
