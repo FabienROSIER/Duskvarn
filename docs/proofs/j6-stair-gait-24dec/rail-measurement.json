@@ -1,0 +1,2595 @@
+{
+  "geometry": "84ddbb32919d241eccbe41f8c3045fbec1632405",
+  "hero": "133d31da1b962f2c2c57a52fe5ffdb605be435dc",
+  "source": "c21bdc6c9cc3aac984b29dd73d613a3f796efddf",
+  "assets": {
+    "naufrage.glb": {
+      "sha256": "89af1be18f078441acbfab88f2aad7cb42e09ae6d3a73249a36970ec61af5590",
+      "bytes": 336792
+    },
+    "hache.glb": {
+      "sha256": "81bb0e425bf894b77e3016e85daf4ae6d6324573d649401ce32ea5c5cd34ac33",
+      "bytes": 39016
+    },
+    "heros-ameliorations.glb": {
+      "sha256": "0443b41d0e9592dfb153cbada1c74e71ad6b07b1b4bfa8d1e6684a755ff1b914",
+      "bytes": 193248
+    },
+    "pic-carrier.glb": {
+      "sha256": "3076783315d7371383d467b7c9b7fefce9daa8d99f326355dc2337e3e17d32fe",
+      "bytes": 46224
+    },
+    "cape-doublee.glb": {
+      "sha256": "6df3061befa26dc129203ff2c8c6511ef87500a5dd0b8f9f9a62e5e733aaa37a",
+      "bytes": 26364
+    }
+  },
+  "routeSamples": 485,
+  "offsetSamples": 93,
+  "edgeSamples": 95,
+  "edgeAttempts": [
+    {
+      "requested": 0.5,
+      "admitted": false,
+      "refusal": "contact low:1-foot:-0.5200000000000001:0",
+      "end": {
+        "x": -0.8700000000000001,
+        "z": -2.128936170212766,
+        "surfaceId": "ground"
+      },
+      "samples": 32
+    },
+    {
+      "requested": 0.4,
+      "admitted": true,
+      "refusal": null,
+      "end": {
+        "x": -0.9700000000000001,
+        "z": -5.45,
+        "surfaceId": "landing:low"
+      },
+      "samples": 95
+    }
+  ],
+  "crossings": 48,
+  "trials": [
+    {
+      "mode": "normal",
+      "off": false,
+      "samples": 485,
+      "sourcePathSamples": 485,
+      "visibleCounts": {
+        "Naufrage": 485,
+        "Hache2": 485,
+        "Veste": 485
+      },
+      "markers": {
+        "gripMaxDistance": 1.2624435049268552
+      },
+      "results": {
+        "up/ground": {
+          "samples": 28,
+          "anyFrames": 6,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 28,
+              "clipFrames": 6,
+              "clipTriangles": 198
+            },
+            "Hache2": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:1-rail-l": {
+              "frames": 6,
+              "triangles": 198
+            }
+          },
+          "examples": {
+            "Naufrage": {
+              "frame": 5,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1915,
+              "root": [
+                -2.611904761904762,
+                2,
+                -1.82
+              ],
+              "heading": 1.5707963267948966,
+              "point": [
+                -2.369,
+                3.0702292395797013,
+                -2.221
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.6698170425747554,
+              "maxX": 0.757734191775274,
+              "maxAbsX": 0.757734191775274
+            },
+            "Hache2": {
+              "minX": -0.5192015647245105,
+              "maxX": 0.8155866189460443,
+              "maxAbsX": 0.8155866189460443
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "up/flight": {
+          "samples": 128,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.6081450825225866,
+              "maxX": 0.6066869850275498,
+              "maxAbsX": 0.6081450825225866
+            },
+            "Hache2": {
+              "minX": -0.8041833460625706,
+              "maxX": 0.8000253205544561,
+              "maxAbsX": 0.8041833460625706
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "up/landing": {
+          "samples": 65,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.7611740783511969,
+              "maxX": 0.8267112169385051,
+              "maxAbsX": 0.8267112169385051
+            },
+            "Hache2": {
+              "minX": -0.7910185757336388,
+              "maxX": 0.809965647940923,
+              "maxAbsX": 0.809965647940923
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "up/deck": {
+          "samples": 22,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 22,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 22,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 22,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.6087792676100824,
+              "maxX": 0.5280842557807016,
+              "maxAbsX": 0.6087792676100824
+            },
+            "Hache2": {
+              "minX": -0.8088437005709275,
+              "maxX": -0.26396850912874925,
+              "maxAbsX": 0.8088437005709275
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "down/deck": {
+          "samples": 21,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 21,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 21,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 21,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.6239481040645461,
+              "maxX": 0.6874666097504852,
+              "maxAbsX": 0.6874666097504852
+            },
+            "Hache2": {
+              "minX": -0.579706615163281,
+              "maxX": 0.8651904203830444,
+              "maxAbsX": 0.8651904203830444
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "down/flight": {
+          "samples": 128,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.6069138390061011,
+              "maxX": 0.6079701641124834,
+              "maxAbsX": 0.6079701641124834
+            },
+            "Hache2": {
+              "minX": -0.8013791569372413,
+              "maxX": 0.8039149467232382,
+              "maxAbsX": 0.8039149467232382
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "down/landing": {
+          "samples": 65,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.8702070804036689,
+              "maxX": 0.80580579715535,
+              "maxAbsX": 0.8702070804036689
+            },
+            "Hache2": {
+              "minX": -0.8457953782539374,
+              "maxX": 0.8008768116942598,
+              "maxAbsX": 0.8457953782539374
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "down/ground": {
+          "samples": 28,
+          "anyFrames": 9,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 28,
+              "clipFrames": 4,
+              "clipTriangles": 240
+            },
+            "Hache2": {
+              "visibleSamples": 28,
+              "clipFrames": 9,
+              "clipTriangles": 410
+            },
+            "Veste": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:1-rail-l": {
+              "frames": 9,
+              "triangles": 626
+            },
+            "low:2-rail-l": {
+              "frames": 3,
+              "triangles": 24
+            }
+          },
+          "examples": {
+            "Hache2": {
+              "frame": 467,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Hache2",
+              "triangle": 258,
+              "root": [
+                -1.6804761904761905,
+                2,
+                -1.8200000000000003
+              ],
+              "heading": 5.126446396690234,
+              "point": [
+                -2.271,
+                2.967874890557222,
+                -2.38453462237517
+              ]
+            },
+            "Naufrage": {
+              "frame": 472,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 2190,
+              "root": [
+                -2.0685714285714285,
+                2,
+                -1.8200000000000003
+              ],
+              "heading": 4.790594324498763,
+              "point": [
+                -2.271,
+                3.0819914855901285,
+                -2.36606363119572
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.8613206818232575,
+              "maxX": 0.6541039714635064,
+              "maxAbsX": 0.8613206818232575
+            },
+            "Hache2": {
+              "minX": -0.8340034497384927,
+              "maxX": 0.3607788329156658,
+              "maxAbsX": 0.8340034497384927
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "mode": "normal",
+      "off": true,
+      "samples": 94,
+      "sourcePathSamples": 94,
+      "visibleCounts": {
+        "Naufrage": 94,
+        "Hache2": 94,
+        "Veste": 94
+      },
+      "markers": {
+        "gripMaxDistance": 1.2621849229103452
+      },
+      "results": {
+        "up/ground": {
+          "samples": 1,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.33885327869816173,
+              "maxX": 0.3388533195913226,
+              "maxAbsX": 0.3388533195913226
+            },
+            "Hache2": {
+              "minX": -0.2839498577180857,
+              "maxX": 0.668124180676219,
+              "maxAbsX": 0.668124180676219
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "off/ground": {
+          "samples": 30,
+          "anyFrames": 10,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 30,
+              "clipFrames": 6,
+              "clipTriangles": 203
+            },
+            "Hache2": {
+              "visibleSamples": 30,
+              "clipFrames": 4,
+              "clipTriangles": 37
+            },
+            "Veste": {
+              "visibleSamples": 30,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:1-rail-l": {
+              "frames": 6,
+              "triangles": 203
+            },
+            "low:1-rail-r": {
+              "frames": 2,
+              "triangles": 15
+            },
+            "low:2-rail-r": {
+              "frames": 3,
+              "triangles": 22
+            }
+          },
+          "examples": {
+            "Naufrage": {
+              "frame": 5,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1915,
+              "root": [
+                -2.61875,
+                2,
+                -1.82
+              ],
+              "heading": 1.5707963267948966,
+              "point": [
+                -2.369,
+                3.097660031694912,
+                -2.221
+              ]
+            },
+            "Hache2": {
+              "frame": 26,
+              "surface": "ground",
+              "rail": "low:1-rail-r",
+              "mesh": "Hache2",
+              "triangle": 242,
+              "root": [
+                -1.17,
+                2,
+                -1.974468085106383
+              ],
+              "heading": 2.3351189288997793,
+              "point": [
+                -0.4220468740647257,
+                3.0723120351114668,
+                -2.221
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.7158218428050329,
+              "maxX": 0.7615972458883536,
+              "maxAbsX": 0.7615972458883536
+            },
+            "Hache2": {
+              "minX": -0.5209395998648239,
+              "maxX": 0.8222620801560862,
+              "maxAbsX": 0.8222620801560862
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "off/flight": {
+          "samples": 61,
+          "anyFrames": 36,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 61,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 61,
+              "clipFrames": 36,
+              "clipTriangles": 543
+            },
+            "Veste": {
+              "visibleSamples": 61,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:3-rail-r": {
+              "frames": 13,
+              "triangles": 142
+            },
+            "low:2-rail-r": {
+              "frames": 2,
+              "triangles": 7
+            },
+            "low:4-rail-r": {
+              "frames": 7,
+              "triangles": 127
+            },
+            "low:5-rail-r": {
+              "frames": 7,
+              "triangles": 81
+            },
+            "low:6-rail-r": {
+              "frames": 4,
+              "triangles": 53
+            },
+            "low:7-rail-r": {
+              "frames": 4,
+              "triangles": 37
+            },
+            "low:8-rail-r": {
+              "frames": 1,
+              "triangles": 4
+            },
+            "low:10-rail-r": {
+              "frames": 9,
+              "triangles": 92
+            }
+          },
+          "examples": {
+            "Hache2": {
+              "frame": 34,
+              "surface": "low:1",
+              "rail": "low:3-rail-r",
+              "mesh": "Hache2",
+              "triangle": 247,
+              "root": [
+                -1.17,
+                2.15,
+                -2.437872340425532
+              ],
+              "heading": 3.0855560758778235,
+              "point": [
+                -0.4404673963031179,
+                3.3556370093070362,
+                -2.861
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.531762682035267,
+              "maxX": 0.6075679053185782,
+              "maxAbsX": 0.6075679053185782
+            },
+            "Hache2": {
+              "minX": 0.25938275731894034,
+              "maxX": 0.8013939452656925,
+              "maxAbsX": 0.8013939452656925
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "off/landing": {
+          "samples": 2,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 2,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 2,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 2,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.47898333039399366,
+              "maxX": 0.5828342227229566,
+              "maxAbsX": 0.5828342227229566
+            },
+            "Hache2": {
+              "minX": 0.34949698788688277,
+              "maxX": 0.7867081832499159,
+              "maxAbsX": 0.7867081832499159
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "mode": "reduced",
+      "off": false,
+      "samples": 485,
+      "sourcePathSamples": 485,
+      "visibleCounts": {
+        "Naufrage": 485,
+        "Hache2": 485,
+        "Veste": 485
+      },
+      "markers": {
+        "gripMaxDistance": 1.137363878351973
+      },
+      "results": {
+        "up/ground": {
+          "samples": 28,
+          "anyFrames": 7,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 28,
+              "clipFrames": 7,
+              "clipTriangles": 283
+            },
+            "Hache2": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:1-rail-l": {
+              "frames": 7,
+              "triangles": 283
+            }
+          },
+          "examples": {
+            "Naufrage": {
+              "frame": 5,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1924,
+              "root": [
+                -2.611904761904762,
+                2,
+                -1.82
+              ],
+              "heading": 1.5707963267948966,
+              "point": [
+                -2.309806769051305,
+                2.9849512530129454,
+                -2.221
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5127713205903071,
+              "maxX": 0.6020315613324476,
+              "maxAbsX": 0.6020315613324476
+            },
+            "Hache2": {
+              "minX": -0.2839498577180859,
+              "maxX": 0.7794484634693092,
+              "maxAbsX": 0.7794484634693092
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "up/flight": {
+          "samples": 128,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5891732113963214,
+              "maxX": 0.6011368883023935,
+              "maxAbsX": 0.6011368883023935
+            },
+            "Hache2": {
+              "minX": -0.5612642161382233,
+              "maxX": 0.6243133969133285,
+              "maxAbsX": 0.6243133969133285
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "up/landing": {
+          "samples": 65,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5889952487021612,
+              "maxX": 0.5891732114242089,
+              "maxAbsX": 0.5891732114242089
+            },
+            "Hache2": {
+              "minX": -0.6107278751888823,
+              "maxX": 0.7834493028019693,
+              "maxAbsX": 0.7834493028019693
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "up/deck": {
+          "samples": 22,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 22,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 22,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 22,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5891732113963569,
+              "maxX": 0.5062440317055622,
+              "maxAbsX": 0.5891732113963569
+            },
+            "Hache2": {
+              "minX": -0.5612642161383519,
+              "maxX": -0.3216528115423871,
+              "maxAbsX": 0.5612642161383519
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "down/deck": {
+          "samples": 21,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 21,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 21,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 21,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5130365021266133,
+              "maxX": 0.602003001656155,
+              "maxAbsX": 0.602003001656155
+            },
+            "Hache2": {
+              "minX": -0.5601166796865182,
+              "maxX": 0.7766163612162794,
+              "maxAbsX": 0.7766163612162794
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "down/flight": {
+          "samples": 128,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 128,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5898373454751695,
+              "maxX": 0.589426104006792,
+              "maxAbsX": 0.5898373454751695
+            },
+            "Hache2": {
+              "minX": -0.5636964125851209,
+              "maxX": 0.562184819970634,
+              "maxAbsX": 0.5636964125851209
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "down/landing": {
+          "samples": 65,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 65,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.6020314748291415,
+              "maxX": 0.5891732113964075,
+              "maxAbsX": 0.6020314748291415
+            },
+            "Hache2": {
+              "minX": -0.7794370643036825,
+              "maxX": 0.6116136395533457,
+              "maxAbsX": 0.7794370643036825
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "down/ground": {
+          "samples": 28,
+          "anyFrames": 13,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 28,
+              "clipFrames": 5,
+              "clipTriangles": 333
+            },
+            "Hache2": {
+              "visibleSamples": 28,
+              "clipFrames": 13,
+              "clipTriangles": 542
+            },
+            "Veste": {
+              "visibleSamples": 28,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:1-rail-l": {
+              "frames": 13,
+              "triangles": 875
+            }
+          },
+          "examples": {
+            "Hache2": {
+              "frame": 467,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Hache2",
+              "triangle": 245,
+              "root": [
+                -1.6804761904761905,
+                2,
+                -1.8200000000000003
+              ],
+              "heading": 5.126446396690234,
+              "point": [
+                -2.3294984943763346,
+                3.109,
+                -2.237670276162891
+              ]
+            },
+            "Naufrage": {
+              "frame": 472,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 2366,
+              "root": [
+                -2.0685714285714285,
+                2,
+                -1.8200000000000003
+              ],
+              "heading": 4.790594324498763,
+              "point": [
+                -2.271,
+                2.885715538515806,
+                -2.370037919960258
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5891732113973505,
+              "maxX": 0.5077907646015112,
+              "maxAbsX": 0.5891732113973505
+            },
+            "Hache2": {
+              "minX": -0.7834493028019696,
+              "maxX": 0.2832153581185257,
+              "maxAbsX": 0.7834493028019696
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "mode": "reduced",
+      "off": true,
+      "samples": 94,
+      "sourcePathSamples": 94,
+      "visibleCounts": {
+        "Naufrage": 94,
+        "Hache2": 94,
+        "Veste": 94
+      },
+      "markers": {
+        "gripMaxDistance": 1.1373638783519728
+      },
+      "results": {
+        "up/ground": {
+          "samples": 1,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.33885327869816173,
+              "maxX": 0.3388533195913226,
+              "maxAbsX": 0.3388533195913226
+            },
+            "Hache2": {
+              "minX": -0.2839498577180857,
+              "maxX": 0.668124180676219,
+              "maxAbsX": 0.668124180676219
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "off/ground": {
+          "samples": 30,
+          "anyFrames": 11,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 30,
+              "clipFrames": 7,
+              "clipTriangles": 274
+            },
+            "Hache2": {
+              "visibleSamples": 30,
+              "clipFrames": 4,
+              "clipTriangles": 126
+            },
+            "Veste": {
+              "visibleSamples": 30,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:1-rail-l": {
+              "frames": 7,
+              "triangles": 274
+            },
+            "low:1-rail-r": {
+              "frames": 4,
+              "triangles": 111
+            },
+            "low:2-rail-r": {
+              "frames": 2,
+              "triangles": 15
+            }
+          },
+          "examples": {
+            "Naufrage": {
+              "frame": 5,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1924,
+              "root": [
+                -2.61875,
+                2,
+                -1.82
+              ],
+              "heading": 1.5707963267948966,
+              "point": [
+                -2.316652007146543,
+                2.9849512530129454,
+                -2.221
+              ]
+            },
+            "Hache2": {
+              "frame": 27,
+              "surface": "ground",
+              "rail": "low:1-rail-r",
+              "mesh": "Hache2",
+              "triangle": 102,
+              "root": [
+                -1.17,
+                2,
+                -2.0517021276595746
+              ],
+              "heading": 2.563728978694332,
+              "point": [
+                -0.4040677967476214,
+                3.0934509149430705,
+                -2.221
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5127713205903071,
+              "maxX": 0.6020315613324474,
+              "maxAbsX": 0.6020315613324474
+            },
+            "Hache2": {
+              "minX": -0.2839498577180857,
+              "maxX": 0.779448463469309,
+              "maxAbsX": 0.779448463469309
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "off/flight": {
+          "samples": 61,
+          "anyFrames": 34,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 61,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 61,
+              "clipFrames": 34,
+              "clipTriangles": 336
+            },
+            "Veste": {
+              "visibleSamples": 61,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:2-rail-r": {
+              "frames": 1,
+              "triangles": 4
+            },
+            "low:3-rail-r": {
+              "frames": 4,
+              "triangles": 38
+            },
+            "low:4-rail-r": {
+              "frames": 4,
+              "triangles": 41
+            },
+            "low:5-rail-r": {
+              "frames": 4,
+              "triangles": 40
+            },
+            "low:6-rail-r": {
+              "frames": 4,
+              "triangles": 38
+            },
+            "low:7-rail-r": {
+              "frames": 4,
+              "triangles": 36
+            },
+            "low:8-rail-r": {
+              "frames": 5,
+              "triangles": 49
+            },
+            "low:9-rail-r": {
+              "frames": 4,
+              "triangles": 46
+            },
+            "low:10-rail-r": {
+              "frames": 4,
+              "triangles": 44
+            }
+          },
+          "examples": {
+            "Hache2": {
+              "frame": 31,
+              "surface": "low:1",
+              "rail": "low:2-rail-r",
+              "mesh": "Hache2",
+              "triangle": 247,
+              "root": [
+                -1.17,
+                2.15,
+                -2.22
+              ],
+              "heading": 2.9892694426663127,
+              "point": [
+                -0.4690000000000001,
+                3.257165702294277,
+                -2.585830794157292
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5062440316893584,
+              "maxX": 0.6011368883023939,
+              "maxAbsX": 0.6011368883023939
+            },
+            "Hache2": {
+              "minX": 0.3216528117031676,
+              "maxX": 0.6243133969133285,
+              "maxAbsX": 0.6243133969133285
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "off/landing": {
+          "samples": 2,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 2,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 2,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 2,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5062440316972379,
+              "maxX": 0.5891732114242089,
+              "maxAbsX": 0.5891732114242089
+            },
+            "Hache2": {
+              "minX": 0.3216528116249857,
+              "maxX": 0.5612642162393748,
+              "maxAbsX": 0.5612642162393748
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "mode": "idle",
+      "off": true,
+      "samples": 32,
+      "sourcePathSamples": 94,
+      "visibleCounts": {
+        "Naufrage": 32,
+        "Hache2": 32,
+        "Veste": 32
+      },
+      "markers": {
+        "gripMaxDistance": 1.1373638783519728
+      },
+      "results": {
+        "up/ground": {
+          "samples": 1,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.3750623769607673,
+              "maxX": 0.31221186786979427,
+              "maxAbsX": 0.3750623769607673
+            },
+            "Hache2": {
+              "minX": -0.2839498577180857,
+              "maxX": 0.668124180676219,
+              "maxAbsX": 0.668124180676219
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "off/ground": {
+          "samples": 10,
+          "anyFrames": 4,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 10,
+              "clipFrames": 2,
+              "clipTriangles": 95
+            },
+            "Hache2": {
+              "visibleSamples": 10,
+              "clipFrames": 2,
+              "clipTriangles": 52
+            },
+            "Veste": {
+              "visibleSamples": 10,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:1-rail-l": {
+              "frames": 2,
+              "triangles": 95
+            },
+            "low:1-rail-r": {
+              "frames": 2,
+              "triangles": 39
+            },
+            "low:2-rail-r": {
+              "frames": 1,
+              "triangles": 13
+            }
+          },
+          "examples": {
+            "Naufrage": {
+              "frame": 6,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1934,
+              "root": [
+                -2.5425,
+                2,
+                -1.82
+              ],
+              "heading": 1.5707963267948966,
+              "point": [
+                -2.2751615731924937,
+                2.8257373422895733,
+                -2.221
+              ]
+            },
+            "Hache2": {
+              "frame": 27,
+              "surface": "ground",
+              "rail": "low:1-rail-r",
+              "mesh": "Hache2",
+              "triangle": 102,
+              "root": [
+                -1.17,
+                2,
+                -2.0517021276595746
+              ],
+              "heading": 2.563728978694332,
+              "point": [
+                -0.4040677967476214,
+                3.0934509149430705,
+                -2.221
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.531627821728244,
+              "maxX": 0.6020315613324474,
+              "maxAbsX": 0.6020315613324474
+            },
+            "Hache2": {
+              "minX": -0.2839498577180857,
+              "maxX": 0.7306451486253438,
+              "maxAbsX": 0.7306451486253438
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "off/flight": {
+          "samples": 20,
+          "anyFrames": 14,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 20,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 20,
+              "clipFrames": 14,
+              "clipTriangles": 136
+            },
+            "Veste": {
+              "visibleSamples": 20,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:3-rail-r": {
+              "frames": 2,
+              "triangles": 17
+            },
+            "low:4-rail-r": {
+              "frames": 2,
+              "triangles": 19
+            },
+            "low:5-rail-r": {
+              "frames": 2,
+              "triangles": 20
+            },
+            "low:6-rail-r": {
+              "frames": 2,
+              "triangles": 20
+            },
+            "low:7-rail-r": {
+              "frames": 2,
+              "triangles": 18
+            },
+            "low:8-rail-r": {
+              "frames": 2,
+              "triangles": 16
+            },
+            "low:9-rail-r": {
+              "frames": 1,
+              "triangles": 13
+            },
+            "low:10-rail-r": {
+              "frames": 1,
+              "triangles": 13
+            }
+          },
+          "examples": {
+            "Hache2": {
+              "frame": 33,
+              "surface": "low:1",
+              "rail": "low:3-rail-r",
+              "mesh": "Hache2",
+              "triangle": 258,
+              "root": [
+                -1.17,
+                2.15,
+                -2.3606382978723404
+              ],
+              "heading": 3.063387309475666,
+              "point": [
+                -0.4687985313409661,
+                3.3802941620135956,
+                -2.861
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5062440316829524,
+              "maxX": 0.5970447835648689,
+              "maxAbsX": 0.5970447835648689
+            },
+            "Hache2": {
+              "minX": 0.3216528117667322,
+              "maxX": 0.5946320302358254,
+              "maxAbsX": 0.5946320302358254
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "off/landing": {
+          "samples": 1,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5062440316972379,
+              "maxX": 0.5891732114163137,
+              "maxAbsX": 0.5891732114163137
+            },
+            "Hache2": {
+              "minX": 0.3216528116249857,
+              "maxX": 0.561264216210738,
+              "maxAbsX": 0.561264216210738
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "mode": "mine",
+      "off": true,
+      "samples": 32,
+      "sourcePathSamples": 94,
+      "visibleCounts": {
+        "Naufrage": 32,
+        "Pic": 32,
+        "Veste": 32
+      },
+      "markers": {
+        "gripMaxDistance": 1.5701741257237416
+      },
+      "results": {
+        "up/ground": {
+          "samples": 1,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Pic": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5762809959278314,
+              "maxX": 0.43424331443442377,
+              "maxAbsX": 0.5762809959278314
+            },
+            "Pic": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Veste": {
+              "minX": 0.17470878435223058,
+              "maxX": 0.5403105119952825,
+              "maxAbsX": 0.5403105119952825
+            }
+          }
+        },
+        "off/ground": {
+          "samples": 10,
+          "anyFrames": 5,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 10,
+              "clipFrames": 4,
+              "clipTriangles": 238
+            },
+            "Pic": {
+              "visibleSamples": 10,
+              "clipFrames": 2,
+              "clipTriangles": 168
+            },
+            "Veste": {
+              "visibleSamples": 10,
+              "clipFrames": 2,
+              "clipTriangles": 47
+            }
+          },
+          "byRail": {
+            "low:1-rail-l": {
+              "frames": 3,
+              "triangles": 225
+            },
+            "low:2-rail-r": {
+              "frames": 1,
+              "triangles": 117
+            },
+            "low:3-rail-r": {
+              "frames": 1,
+              "triangles": 29
+            },
+            "low:4-rail-r": {
+              "frames": 1,
+              "triangles": 68
+            },
+            "low:5-rail-r": {
+              "frames": 1,
+              "triangles": 14
+            }
+          },
+          "examples": {
+            "Naufrage": {
+              "frame": 3,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1883,
+              "root": [
+                -2.77125,
+                2,
+                -1.82
+              ],
+              "heading": 1.5707963267948966,
+              "point": [
+                -2.363884266474776,
+                3.0354303508336153,
+                -2.221
+              ]
+            },
+            "Veste": {
+              "frame": 3,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Veste",
+              "triangle": 158,
+              "root": [
+                -2.77125,
+                2,
+                -1.82
+              ],
+              "heading": 1.5707963267948966,
+              "point": [
+                -2.304684470690749,
+                3.1025214011288207,
+                -2.221
+              ]
+            },
+            "Pic": {
+              "frame": 27,
+              "surface": "ground",
+              "rail": "low:2-rail-r",
+              "mesh": "Pic",
+              "triangle": 6,
+              "root": [
+                -1.17,
+                2,
+                -2.0517021276595746
+              ],
+              "heading": 2.563728978694332,
+              "point": [
+                -0.4690000000000001,
+                3.193027824938426,
+                -2.590016570722613
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.581861544111465,
+              "maxX": 0.4415725148752673,
+              "maxAbsX": 0.581861544111465
+            },
+            "Pic": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Veste": {
+              "minX": -0.4671109167316905,
+              "maxX": 0.5403105119952829,
+              "maxAbsX": 0.5403105119952829
+            }
+          }
+        },
+        "off/flight": {
+          "samples": 20,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 20,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Pic": {
+              "visibleSamples": 20,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 20,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5277937586727239,
+              "maxX": 0.4211723288368121,
+              "maxAbsX": 0.5277937586727239
+            },
+            "Pic": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Veste": {
+              "minX": -0.5177423059364827,
+              "maxX": 0.3184080175468975,
+              "maxAbsX": 0.5177423059364827
+            }
+          }
+        },
+        "off/landing": {
+          "samples": 1,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Pic": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5277853291838537,
+              "maxX": 0.4106542519357723,
+              "maxAbsX": 0.5277853291838537
+            },
+            "Pic": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            },
+            "Veste": {
+              "minX": -0.5177423059876496,
+              "maxX": 0.281208753289814,
+              "maxAbsX": 0.5177423059876496
+            }
+          }
+        }
+      }
+    },
+    {
+      "mode": "normal-sampled",
+      "off": true,
+      "samples": 32,
+      "sourcePathSamples": 94,
+      "visibleCounts": {
+        "Naufrage": 32,
+        "Hache2": 32,
+        "Veste": 32
+      },
+      "markers": {
+        "gripMaxDistance": 1.2565312497738241
+      },
+      "results": {
+        "up/ground": {
+          "samples": 1,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.33885327869816173,
+              "maxX": 0.3388533195913226,
+              "maxAbsX": 0.3388533195913226
+            },
+            "Hache2": {
+              "minX": -0.2839498577180857,
+              "maxX": 0.668124180676219,
+              "maxAbsX": 0.668124180676219
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "off/ground": {
+          "samples": 10,
+          "anyFrames": 3,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 10,
+              "clipFrames": 2,
+              "clipTriangles": 64
+            },
+            "Hache2": {
+              "visibleSamples": 10,
+              "clipFrames": 1,
+              "clipTriangles": 14
+            },
+            "Veste": {
+              "visibleSamples": 10,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:1-rail-l": {
+              "frames": 2,
+              "triangles": 64
+            },
+            "low:2-rail-r": {
+              "frames": 1,
+              "triangles": 11
+            },
+            "low:1-rail-r": {
+              "frames": 1,
+              "triangles": 3
+            }
+          },
+          "examples": {
+            "Naufrage": {
+              "frame": 6,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1914,
+              "root": [
+                -2.5425,
+                2,
+                -1.82
+              ],
+              "heading": 1.5707963267948966,
+              "point": [
+                -2.320357630628283,
+                2.990382385697069,
+                -2.221
+              ]
+            },
+            "Hache2": {
+              "frame": 27,
+              "surface": "ground",
+              "rail": "low:2-rail-r",
+              "mesh": "Hache2",
+              "triangle": 240,
+              "root": [
+                -1.17,
+                2,
+                -2.0517021276595746
+              ],
+              "heading": 2.563728978694332,
+              "point": [
+                -0.4690000000000001,
+                3.1003621194180195,
+                -2.560953038953596
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.6674168523270327,
+              "maxX": 0.7474547511964668,
+              "maxAbsX": 0.7474547511964668
+            },
+            "Hache2": {
+              "minX": -0.5059887154688183,
+              "maxX": 0.7895092220489548,
+              "maxAbsX": 0.7895092220489548
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "off/flight": {
+          "samples": 20,
+          "anyFrames": 12,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 20,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 20,
+              "clipFrames": 12,
+              "clipTriangles": 209
+            },
+            "Veste": {
+              "visibleSamples": 20,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:3-rail-r": {
+              "frames": 4,
+              "triangles": 58
+            },
+            "low:2-rail-r": {
+              "frames": 1,
+              "triangles": 3
+            },
+            "low:4-rail-r": {
+              "frames": 2,
+              "triangles": 49
+            },
+            "low:5-rail-r": {
+              "frames": 3,
+              "triangles": 26
+            },
+            "low:6-rail-r": {
+              "frames": 1,
+              "triangles": 24
+            },
+            "low:7-rail-r": {
+              "frames": 2,
+              "triangles": 15
+            },
+            "low:8-rail-r": {
+              "frames": 1,
+              "triangles": 4
+            },
+            "low:10-rail-r": {
+              "frames": 3,
+              "triangles": 30
+            }
+          },
+          "examples": {
+            "Hache2": {
+              "frame": 36,
+              "surface": "low:1",
+              "rail": "low:3-rail-r",
+              "mesh": "Hache2",
+              "triangle": 247,
+              "root": [
+                -1.17,
+                2.15,
+                -2.54
+              ],
+              "heading": 3.1128225153004676,
+              "point": [
+                -0.4690000000000001,
+                3.235875397103311,
+                -2.8864932344804677
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.525337542529781,
+              "maxX": 0.6075679053185782,
+              "maxAbsX": 0.6075679053185782
+            },
+            "Hache2": {
+              "minX": 0.26343486994348453,
+              "maxX": 0.8013939452656925,
+              "maxAbsX": 0.8013939452656925
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "off/landing": {
+          "samples": 1,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.47898333039399366,
+              "maxX": 0.5828342227229566,
+              "maxAbsX": 0.5828342227229566
+            },
+            "Hache2": {
+              "minX": 0.35036946825248816,
+              "maxX": 0.775993241495837,
+              "maxAbsX": 0.775993241495837
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "mode": "normal",
+      "off": 0.4,
+      "samples": 96,
+      "sourcePathSamples": 96,
+      "visibleCounts": {
+        "Naufrage": 96,
+        "Hache2": 96,
+        "Veste": 96
+      },
+      "markers": {
+        "gripMaxDistance": 1.262410892078118
+      },
+      "results": {
+        "up/ground": {
+          "samples": 1,
+          "anyFrames": 0,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Hache2": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            },
+            "Veste": {
+              "visibleSamples": 1,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {},
+          "examples": {},
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.33885327869816173,
+              "maxX": 0.3388533195913226,
+              "maxAbsX": 0.3388533195913226
+            },
+            "Hache2": {
+              "minX": -0.2839498577180857,
+              "maxX": 0.668124180676219,
+              "maxAbsX": 0.668124180676219
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "edge/ground": {
+          "samples": 32,
+          "anyFrames": 10,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 32,
+              "clipFrames": 7,
+              "clipTriangles": 213
+            },
+            "Hache2": {
+              "visibleSamples": 32,
+              "clipFrames": 4,
+              "clipTriangles": 323
+            },
+            "Veste": {
+              "visibleSamples": 32,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:1-rail-l": {
+              "frames": 6,
+              "triangles": 195
+            },
+            "low:1-rail-r": {
+              "frames": 4,
+              "triangles": 265
+            },
+            "low:2-rail-r": {
+              "frames": 3,
+              "triangles": 76
+            }
+          },
+          "examples": {
+            "Naufrage": {
+              "frame": 5,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1915,
+              "root": [
+                -2.6096153846153847,
+                2,
+                -1.82
+              ],
+              "heading": 1.5707963267948966,
+              "point": [
+                -2.369,
+                3.0613058162210747,
+                -2.221
+              ]
+            },
+            "Hache2": {
+              "frame": 29,
+              "surface": "ground",
+              "rail": "low:1-rail-r",
+              "mesh": "Hache2",
+              "triangle": 272,
+              "root": [
+                -0.9700000000000002,
+                2,
+                -2.0517021276595746
+              ],
+              "heading": 2.563728978694332,
+              "point": [
+                -0.3710000000000001,
+                3.020669081853863,
+                -2.2567077042759984
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.7111072978224269,
+              "maxX": 0.76083513564066,
+              "maxAbsX": 0.76083513564066
+            },
+            "Hache2": {
+              "minX": -0.5231910324873854,
+              "maxX": 0.8139648570479283,
+              "maxAbsX": 0.8139648570479283
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "edge/flight": {
+          "samples": 61,
+          "anyFrames": 61,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 61,
+              "clipFrames": 52,
+              "clipTriangles": 2350
+            },
+            "Hache2": {
+              "visibleSamples": 61,
+              "clipFrames": 61,
+              "clipTriangles": 10276
+            },
+            "Veste": {
+              "visibleSamples": 61,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:1-rail-r": {
+              "frames": 6,
+              "triangles": 317
+            },
+            "low:2-rail-r": {
+              "frames": 12,
+              "triangles": 1173
+            },
+            "low:3-rail-r": {
+              "frames": 12,
+              "triangles": 1077
+            },
+            "low:4-rail-r": {
+              "frames": 11,
+              "triangles": 1074
+            },
+            "low:5-rail-r": {
+              "frames": 15,
+              "triangles": 1397
+            },
+            "low:6-rail-r": {
+              "frames": 15,
+              "triangles": 1338
+            },
+            "low:7-rail-r": {
+              "frames": 20,
+              "triangles": 1318
+            },
+            "high:3-rail-l": {
+              "frames": 9,
+              "triangles": 175
+            },
+            "low:8-rail-r": {
+              "frames": 21,
+              "triangles": 1121
+            },
+            "high:2-rail-l": {
+              "frames": 13,
+              "triangles": 227
+            },
+            "high:1-rail-l": {
+              "frames": 19,
+              "triangles": 400
+            },
+            "low:9-rail-r": {
+              "frames": 20,
+              "triangles": 1475
+            },
+            "low:10-rail-r": {
+              "frames": 16,
+              "triangles": 1287
+            },
+            "landing-notch-rail": {
+              "frames": 14,
+              "triangles": 247
+            }
+          },
+          "examples": {
+            "Naufrage": {
+              "frame": 33,
+              "surface": "low:1",
+              "rail": "low:1-rail-r",
+              "mesh": "Naufrage",
+              "triangle": 2364,
+              "root": [
+                -0.9700000000000002,
+                2.15,
+                -2.22
+              ],
+              "heading": 2.9892694426663127,
+              "point": [
+                -0.3834734222515211,
+                3.052512842141764,
+                -2.221
+              ]
+            },
+            "Hache2": {
+              "frame": 33,
+              "surface": "low:1",
+              "rail": "low:2-rail-r",
+              "mesh": "Hache2",
+              "triangle": 86,
+              "root": [
+                -0.9700000000000002,
+                2.15,
+                -2.22
+              ],
+              "heading": 2.9892694426663127,
+              "point": [
+                -0.3710000000000001,
+                3.2536536936576783,
+                -2.541
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.5226359860913253,
+              "maxX": 0.6051376086531676,
+              "maxAbsX": 0.6051376086531676
+            },
+            "Hache2": {
+              "minX": 0.25907463902367167,
+              "maxX": 0.8000593663992317,
+              "maxAbsX": 0.8000593663992317
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        },
+        "edge/landing": {
+          "samples": 2,
+          "anyFrames": 2,
+          "byMesh": {
+            "Naufrage": {
+              "visibleSamples": 2,
+              "clipFrames": 2,
+              "clipTriangles": 98
+            },
+            "Hache2": {
+              "visibleSamples": 2,
+              "clipFrames": 2,
+              "clipTriangles": 119
+            },
+            "Veste": {
+              "visibleSamples": 2,
+              "clipFrames": 0,
+              "clipTriangles": 0
+            }
+          },
+          "byRail": {
+            "low:10-rail-r": {
+              "frames": 2,
+              "triangles": 217
+            }
+          },
+          "examples": {
+            "Naufrage": {
+              "frame": 94,
+              "surface": "landing:low",
+              "rail": "low:10-rail-r",
+              "mesh": "Naufrage",
+              "triangle": 2360,
+              "root": [
+                -0.9700000000000001,
+                3.5,
+                -5.42
+              ],
+              "heading": 3.1415926533648295,
+              "point": [
+                -0.426180506728144,
+                4.334546480400641,
+                -5.299673726506329
+              ]
+            },
+            "Hache2": {
+              "frame": 94,
+              "surface": "landing:low",
+              "rail": "low:10-rail-r",
+              "mesh": "Hache2",
+              "triangle": 30,
+              "root": [
+                -0.9700000000000001,
+                3.5,
+                -5.42
+              ],
+              "heading": 3.1415926533648295,
+              "point": [
+                -0.4690000000000001,
+                4.447779837138895,
+                -5.139769959103958
+              ]
+            }
+          },
+          "lateral": {
+            "Naufrage": {
+              "minX": -0.4923855132317755,
+              "maxX": 0.5968412279655405,
+              "maxAbsX": 0.5968412279655405
+            },
+            "Hache2": {
+              "minX": 0.3513333794406813,
+              "maxX": 0.7399516020655184,
+              "maxAbsX": 0.7399516020655184
+            },
+            "Veste": {
+              "minX": null,
+              "maxX": null,
+              "maxAbsX": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}
