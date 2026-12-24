@@ -42,7 +42,7 @@ import {quayRivageBlocked,nearReturnQuay as nearNativeReturnQuay} from './quai-r
 import {detailFixationCaisson,siteCite} from './cite.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {aideOuvrageGoulet,annulerFixation,fixerCaisson,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,scierieCrateWood,jobs,production,coveredSawing,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 import {chalkSite,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
 import {constructionGround} from './world.ts';
@@ -1327,7 +1327,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         if(action==='brace'&&canvas.dataset.constructionBois!=='blender'){
           $('book-note').textContent=constructionUnavailable();return;
         }
-        const result=manageClochesSession(session,b.id,action);
+        const result=manageClochesSession(session,b.id,action,canvas.dataset.auvent==='blender');
         if(result.ok)scene.gesture(s,action==='collect'?'pickup':'build',b);
         outcome(result,'outil');
         const following=result.ok?current?.recipe.job:action;
@@ -1392,6 +1392,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const current=production(b,s.t);
     if(current){
       const {remaining,progress,recipe}=current;
+      if(b.batch?.covered===true){const info=document.createElement('p');info.textContent='Lot commencé sous auvent · durée −10% verrouillée, même si l’auvent est retiré.';card.append(info);}
       const meter=document.createElement('progress');
       meter.value=progress;meter.max=1;card.append(meter);
       button(recipe.name+' · '+(remaining?Math.ceil(remaining)+' s':close?'Récupérer ×'+recipe.amount:'Prêt à récupérer'), 'collect',!close||remaining>0);
@@ -1406,7 +1407,11 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       const options=jobs.filter(j=>j.kind===b.kind);
       for(const j of options){
         const fromCrate=j.job==='sciage'?scierieCrateWood(s,b.id):0;
-        const batchLabel=j.cost+' '+(j.input==='baies'?'baie':j.input)+' → '+j.amount+' '+(j.output==='planche'?'planches':j.output)+' · '+Math.ceil(j.seconds/(b.improved?2:1))+' s';
+        const covered=j.job==='sciage'&&coveredSawing(s,b);
+        const duration=nextProductionDuration(s,b,j.job)??j.seconds/(b.improved?2:1);
+        const timing=covered?String(duration).replace('.',',')+' s · sous auvent (−10%)':Math.ceil(duration)+' s';
+        if(covered&&canvas.dataset.auvent!=='blender'){const info=document.createElement('p');info.textContent='Auvent : attends le vrai modèle avant de débiter sous l’auvent.';card.append(info);}
+        const batchLabel=j.cost+' '+(j.input==='baies'?'baie':j.input)+' → '+j.amount+' '+(j.output==='planche'?'planches':j.output)+' · '+timing;
         button(batchLabel+(fromCrate?' · dont '+fromCrate+' du casier':''),fromCrate?'sciage-casier':j.job,!fromCrate&&s.bag[j.input]<j.cost);
       }
       if(options.length&&!b.improved)button('Vitesse ×2 · 2 planches + 1 corde','improve',stock(s).planche<2||stock(s).corde<1);

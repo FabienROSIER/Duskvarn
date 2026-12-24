@@ -26,10 +26,10 @@ for(const a of [0,Math.PI/4])for(const canopyFirst of [true,false])test('Auvent 
  assert.deepEqual(s.bag,{bois:before.bois-12,pierre:before.pierre-4,fibre:before.fibre-6,baies:before.baies});
  // Actual movement down the front corridor; no teleport.
  walk(s,local(a,0,.39));const b=s.buildings.find(o=>o.kind==='scierie')!;
- assert.equal(manage(s,b.id,'sciage').ok,true);assert.equal(production(b,s.t)?.remaining,45);
+ assert.equal(manage(s,b.id,'sciage').ok,true);assert.equal(production(b,s.t)?.remaining,40.5);
  s.t+=45;assert.equal(manage(s,b.id,'collect').ok,true);
  assert.equal(manage(s,b.id,'improve').ok,true);
- assert.equal(manage(s,b.id,'sciage').ok,true);assert.equal(production(b,s.t)?.remaining,22.5);
+ assert.equal(manage(s,b.id,'sciage').ok,true);assert.equal(production(b,s.t)?.remaining,20.25);
  const raw=serialize(s);assert.ok(JSON.parse(raw).requires.includes(token));assert.equal(serialize(restore(raw)!),raw);
  const bad=JSON.parse(raw);delete bad.requires;assert.equal(restore(JSON.stringify(bad)),null);
 });
