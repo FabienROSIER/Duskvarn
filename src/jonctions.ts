@@ -88,9 +88,13 @@ export function joindre(s:State,kind:Build,p:P,a:number):Pose{
       const coin=point(m,m.a,1.3*u,0),autre=point(n,n.a,1.3*v,0);
       if(Math.hypot(coin.x-autre.x,coin.z-autre.z)>.035)continue;
       const dx=m.x+n.x-2*coin.x,dz=m.z+n.z-2*coin.z;
-      const angleSol=Math.round(360/Math.PI*Math.acos(Math.min(1,Math.hypot(dx,dz)/2.6)));
-      if(angleSol<40||angleSol>140)continue;
-      const yaw=Math.atan2(dx,dz),h=angleSol*Math.PI/360;
+      const actual=360/Math.PI*Math.acos(Math.min(1,Math.hypot(dx,dz)/2.6));
+      if(actual<40-1e-6||actual>140+1e-6)continue;
+      // Old survey alignments can use non-integer wall bearings. Never round the
+      // new triangle wider than the corner; locate its tip using the real walls.
+      // The persisted whole-degree shape and the actual model stay equivalent.
+      const angleSol=Math.floor(actual+1e-6);
+      const yaw=Math.atan2(dx,dz),h=actual*Math.PI/360;
       const cote=(b:Pose)=>frame(b,b.a).local(point(coin,-yaw,0,1)).z>0?WALL.maxZ:-WALL.minZ;
       const left=frame(coin,-yaw).local(m).x<0;
       const l=cote(left?m:n),r=cote(left?n:m);
