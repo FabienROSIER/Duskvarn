@@ -1,0 +1,1872 @@
+{
+  "geometry": "84ddbb32919d241eccbe41f8c3045fbec1632405",
+  "hero": "133d31da1b962f2c2c57a52fe5ffdb605be435dc",
+  "assets": {
+    "naufrage.glb": {
+      "sha256": "89af1be18f078441acbfab88f2aad7cb42e09ae6d3a73249a36970ec61af5590",
+      "bytes": 336792
+    },
+    "hache.glb": {
+      "sha256": "81bb0e425bf894b77e3016e85daf4ae6d6324573d649401ce32ea5c5cd34ac33",
+      "bytes": 39016
+    },
+    "heros-ameliorations.glb": {
+      "sha256": "0443b41d0e9592dfb153cbada1c74e71ad6b07b1b4bfa8d1e6684a755ff1b914",
+      "bytes": 193248
+    },
+    "pic-carrier.glb": {
+      "sha256": "3076783315d7371383d467b7c9b7fefce9daa8d99f326355dc2337e3e17d32fe",
+      "bytes": 46224
+    },
+    "cape-doublee.glb": {
+      "sha256": "6df3061befa26dc129203ff2c8c6511ef87500a5dd0b8f9f9a62e5e733aaa37a",
+      "bytes": 26364
+    }
+  },
+  "certificate": {
+    "upCrossings": 24,
+    "downCrossings": 24,
+    "probeCount": 637,
+    "minHeadroom": 2.9000000000000004,
+    "clearance": {
+      "x": {
+        "ok": true,
+        "minHeadroom": 2.9700000000000006,
+        "groundMin": 2,
+        "groundMax": 2
+      },
+      "z": {
+        "ok": true,
+        "minHeadroom": 2.9000000000000004,
+        "groundMin": 2,
+        "groundMax": 2
+      },
+      "approach": {
+        "ok": true,
+        "minHeadroom": null,
+        "groundMin": 2,
+        "groundMax": 2
+      }
+    }
+  },
+  "routeFrames": 485,
+  "crossings": 48,
+  "results": [
+    {
+      "reduced": false,
+      "aware": false,
+      "offsetOnly": false,
+      "frames": 485,
+      "metrics": {
+        "up/ground": {
+          "frames": 28,
+          "triangles": 2541,
+          "intersectFrames": 6,
+          "intersectTriangles": 581,
+          "railFrames": 6,
+          "railTriangles": 198,
+          "minAbove": -0.2740064613622262,
+          "minAt": {
+            "frame": 24,
+            "surface": "ground",
+            "tread": "low:2",
+            "point": [
+              -1.4636947976670909,
+              2.0259935386377736,
+              -2.54
+            ],
+            "root": [
+              -1.37,
+              2,
+              -2.052258064516129
+            ],
+            "heading": 2.563728978694332,
+            "triangle": 3500
+          },
+          "soleMarkerMin": -0.2799999648269713,
+          "soleMarkerMax": -0.22812997795491974,
+          "partialFootFrames": 6,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 6,
+          "toeNearFrames": 0,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436082345464,
+          "examples": {
+            "rail": {
+              "frame": 5,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1915,
+              "root": [
+                -2.611904761904762,
+                2,
+                -1.82
+              ]
+            },
+            "tread": {
+              "frame": 22,
+              "surface": "ground",
+              "tread": "low:2",
+              "triangle": 3288,
+              "root": [
+                -1.37,
+                2,
+                -1.8974193548387097
+              ]
+            }
+          }
+        },
+        "up/flight": {
+          "frames": 128,
+          "triangles": 69299,
+          "intersectFrames": 128,
+          "intersectTriangles": 14224,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.29933048606464396,
+          "minAt": {
+            "frame": 176,
+            "surface": "high:4",
+            "tread": "high:6",
+            "point": [
+              0.7071331791805252,
+              4.100669513935356,
+              -3.4199999999999995
+            ],
+            "root": [
+              0.6499999999999999,
+              4.1,
+              -3.8069767441860467
+            ],
+            "heading": 6.706888226450602e-7,
+            "triangle": 3574
+          },
+          "soleMarkerMin": -0.39210085626790026,
+          "soleMarkerMax": 0.09862312434245446,
+          "partialFootFrames": 128,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 128,
+          "toeNearFrames": 15,
+          "heelNearFrames": 1,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436771495418,
+          "examples": {
+            "tread": {
+              "frame": 28,
+              "surface": "low:1",
+              "tread": "low:1",
+              "triangle": 2692,
+              "root": [
+                -1.37,
+                2.15,
+                -2.22
+              ]
+            }
+          }
+        },
+        "up/landing": {
+          "frames": 65,
+          "triangles": 3504,
+          "intersectFrames": 14,
+          "intersectTriangles": 932,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.3030526305540584,
+          "minAt": {
+            "frame": 149,
+            "surface": "landing:high",
+            "tread": "high:2",
+            "point": [
+              0.34259381690540364,
+              3.4969473694459414,
+              -4.699999999999999
+            ],
+            "root": [
+              0.6499999999999999,
+              3.5,
+              -5.2916279069767445
+            ],
+            "heading": 0.005434647819179641,
+            "triangle": 2734
+          },
+          "soleMarkerMin": -0.3719210768651706,
+          "soleMarkerMax": -0.05385765256425179,
+          "partialFootFrames": 10,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 10,
+          "toeNearFrames": 1,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436789890531,
+          "examples": {
+            "tread": {
+              "frame": 89,
+              "surface": "landing:low",
+              "tread": "low:10",
+              "triangle": 3484,
+              "root": [
+                -1.37,
+                3.5,
+                -5.42
+              ]
+            }
+          }
+        },
+        "up/deck": {
+          "frames": 22,
+          "triangles": 1197,
+          "intersectFrames": 5,
+          "intersectTriangles": 229,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.10003655293608649,
+          "minAt": {
+            "frame": 221,
+            "surface": "deck",
+            "tread": "high:11",
+            "point": [
+              0.46910493723151436,
+              5.049963447063914,
+              -1.6128868479082705
+            ],
+            "root": [
+              0.65,
+              5.15,
+              -1.4999999999999996
+            ],
+            "heading": 2.0516527390851036e-13,
+            "triangle": 2692
+          },
+          "soleMarkerMin": -0.08734814239117394,
+          "soleMarkerMax": 0.06940051020414284,
+          "partialFootFrames": 4,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 4,
+          "toeNearFrames": 0,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436703733636,
+          "examples": {
+            "tread": {
+              "frame": 221,
+              "surface": "deck",
+              "tread": "high:11",
+              "triangle": 2692,
+              "root": [
+                0.65,
+                5.15,
+                -1.4999999999999996
+              ]
+            }
+          }
+        },
+        "down/deck": {
+          "frames": 21,
+          "triangles": 1081,
+          "intersectFrames": 5,
+          "intersectTriangles": 179,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.12408383447508786,
+          "minAt": {
+            "frame": 263,
+            "surface": "deck",
+            "tread": "high:11",
+            "point": [
+              0.7642750719739362,
+              5.0259161655249125,
+              -1.727114091252993
+            ],
+            "root": [
+              0.65,
+              5.15,
+              -1.4999999999999996
+            ],
+            "heading": 3.138727891905866,
+            "triangle": 2702
+          },
+          "soleMarkerMin": -0.05357747736737917,
+          "soleMarkerMax": 0.08279369247001345,
+          "partialFootFrames": 3,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 3,
+          "toeNearFrames": 1,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436703054961,
+          "examples": {
+            "tread": {
+              "frame": 259,
+              "surface": "deck",
+              "tread": "high:11",
+              "triangle": 2692,
+              "root": [
+                0.65,
+                5.15,
+                -1.228372093023256
+              ]
+            }
+          }
+        },
+        "down/flight": {
+          "frames": 128,
+          "triangles": 83145,
+          "intersectFrames": 127,
+          "intersectTriangles": 15186,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.2976518193067217,
+          "minAt": {
+            "frame": 415,
+            "surface": "low:7",
+            "tread": "low:9",
+            "point": [
+              -1.2883472550707946,
+              3.052348180693278,
+              -4.78584485346933
+            ],
+            "root": [
+              -1.37,
+              3.05,
+              -4.452258064516129
+            ],
+            "heading": 6.283175654682324,
+            "triangle": 3572
+          },
+          "soleMarkerMin": -0.38166995329480624,
+          "soleMarkerMax": 0.23859423254891032,
+          "partialFootFrames": 128,
+          "nearContactFrames": 4,
+          "toeHeelSplitFrames": 128,
+          "toeNearFrames": 15,
+          "heelNearFrames": 8,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436702419293,
+          "examples": {
+            "tread": {
+              "frame": 264,
+              "surface": "high:11",
+              "tread": "high:11",
+              "triangle": 2698,
+              "root": [
+                0.65,
+                5.15,
+                -1.4999999999999996
+              ]
+            }
+          }
+        },
+        "down/landing": {
+          "frames": 65,
+          "triangles": 3998,
+          "intersectFrames": 14,
+          "intersectTriangles": 702,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.2885534411988111,
+          "minAt": {
+            "frame": 331,
+            "surface": "landing:high",
+            "tread": "high:2",
+            "point": [
+              0.8356191617484905,
+              3.5114465588011887,
+              -4.574044750019982
+            ],
+            "root": [
+              0.65,
+              3.5,
+              -5.02
+            ],
+            "heading": 3.1415926535893828,
+            "triangle": 2774
+          },
+          "soleMarkerMin": -0.2404219752096033,
+          "soleMarkerMax": 0.13459893516312116,
+          "partialFootFrames": 10,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 10,
+          "toeNearFrames": 2,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436840745878,
+          "examples": {
+            "tread": {
+              "frame": 331,
+              "surface": "landing:high",
+              "tread": "high:2",
+              "triangle": 2496,
+              "root": [
+                0.65,
+                3.5,
+                -5.02
+              ]
+            }
+          }
+        },
+        "down/ground": {
+          "frames": 28,
+          "triangles": 2695,
+          "intersectFrames": 12,
+          "intersectTriangles": 492,
+          "railFrames": 9,
+          "railTriangles": 650,
+          "minAbove": -0.25491094907886325,
+          "minAt": {
+            "frame": 459,
+            "surface": "ground",
+            "tread": "low:2",
+            "point": [
+              -1.2653316297463806,
+              2.0450890509211366,
+              -2.54
+            ],
+            "root": [
+              -1.37,
+              2,
+              -2.129677419354839
+            ],
+            "heading": 6.283185307175466,
+            "triangle": 3522
+          },
+          "soleMarkerMin": -0.12994206463132452,
+          "soleMarkerMax": -0.07761965529334214,
+          "partialFootFrames": 5,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 5,
+          "toeNearFrames": 6,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037435877717449,
+          "examples": {
+            "tread": {
+              "frame": 457,
+              "surface": "ground",
+              "tread": "low:1",
+              "triangle": 3512,
+              "root": [
+                -1.37,
+                2,
+                -2.22
+              ]
+            },
+            "rail": {
+              "frame": 467,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Hache2",
+              "triangle": 258,
+              "root": [
+                -1.6804761904761905,
+                2,
+                -1.8200000000000003
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "reduced": false,
+      "aware": true,
+      "offsetOnly": false,
+      "frames": 485,
+      "metrics": {
+        "up/ground": {
+          "frames": 28,
+          "triangles": 2541,
+          "intersectFrames": 6,
+          "intersectTriangles": 581,
+          "railFrames": 6,
+          "railTriangles": 198,
+          "minAbove": -0.2740064613622262,
+          "minAt": {
+            "frame": 24,
+            "surface": "ground",
+            "tread": "low:2",
+            "point": [
+              -1.4636947976670909,
+              2.0259935386377736,
+              -2.54
+            ],
+            "root": [
+              -1.37,
+              2,
+              -2.052258064516129
+            ],
+            "heading": 2.563728978694332,
+            "triangle": 3500
+          },
+          "soleMarkerMin": -0.2799999648269713,
+          "soleMarkerMax": -0.22812997795491974,
+          "partialFootFrames": 6,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 6,
+          "toeNearFrames": 0,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436082345464,
+          "examples": {
+            "rail": {
+              "frame": 5,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1915,
+              "root": [
+                -2.611904761904762,
+                2,
+                -1.82
+              ]
+            },
+            "tread": {
+              "frame": 22,
+              "surface": "ground",
+              "tread": "low:2",
+              "triangle": 3288,
+              "root": [
+                -1.37,
+                2,
+                -1.8974193548387097
+              ]
+            }
+          }
+        },
+        "up/flight": {
+          "frames": 128,
+          "triangles": 46561,
+          "intersectFrames": 115,
+          "intersectTriangles": 6154,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.298622800877252,
+          "minAt": {
+            "frame": 63,
+            "surface": "low:6",
+            "tread": "low:8",
+            "point": [
+              -1.4330402299613125,
+              2.901377199122748,
+              -4.460000000000001
+            ],
+            "root": [
+              -1.37,
+              2.9,
+              -4.140000000000001
+            ],
+            "heading": 3.1415913474275357,
+            "triangle": 3572
+          },
+          "soleMarkerMin": -0.4007986284842655,
+          "soleMarkerMax": 0.24400319610225907,
+          "partialFootFrames": 128,
+          "nearContactFrames": 28,
+          "toeHeelSplitFrames": 128,
+          "toeNearFrames": 60,
+          "heelNearFrames": 71,
+          "stationaryContactFrames": 15,
+          "reachMax": 0.8037436771495418,
+          "examples": {
+            "tread": {
+              "frame": 28,
+              "surface": "low:1",
+              "tread": "low:1",
+              "triangle": 2692,
+              "root": [
+                -1.37,
+                2.15,
+                -2.22
+              ]
+            }
+          }
+        },
+        "up/landing": {
+          "frames": 65,
+          "triangles": 3000,
+          "intersectFrames": 8,
+          "intersectTriangles": 549,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.29578545383465027,
+          "minAt": {
+            "frame": 150,
+            "surface": "landing:high",
+            "tread": "high:2",
+            "point": [
+              0.3464178376306703,
+              3.5042145461653496,
+              -4.515425345692801
+            ],
+            "root": [
+              0.6499999999999999,
+              3.5,
+              -5.213488372093023
+            ],
+            "heading": 0.0038940953243837735,
+            "triangle": 2736
+          },
+          "soleMarkerMin": -0.3719210768651706,
+          "soleMarkerMax": 0.12701351574060737,
+          "partialFootFrames": 11,
+          "nearContactFrames": 5,
+          "toeHeelSplitFrames": 11,
+          "toeNearFrames": 5,
+          "heelNearFrames": 1,
+          "stationaryContactFrames": 1,
+          "reachMax": 0.803743669257803,
+          "examples": {
+            "tread": {
+              "frame": 89,
+              "surface": "landing:low",
+              "tread": "low:10",
+              "triangle": 3484,
+              "root": [
+                -1.37,
+                3.5,
+                -5.42
+              ]
+            }
+          }
+        },
+        "up/deck": {
+          "frames": 22,
+          "triangles": 856,
+          "intersectFrames": 1,
+          "intersectTriangles": 43,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.0949092344758169,
+          "minAt": {
+            "frame": 221,
+            "surface": "deck",
+            "tread": "high:11",
+            "point": [
+              0.4692622454061397,
+              5.0550907655241835,
+              -1.623251864084207
+            ],
+            "root": [
+              0.65,
+              5.15,
+              -1.4999999999999996
+            ],
+            "heading": 2.0516527390851036e-13,
+            "triangle": 2692
+          },
+          "soleMarkerMin": 0.050343995424856125,
+          "soleMarkerMax": 0.19602467760314113,
+          "partialFootFrames": 4,
+          "nearContactFrames": 2,
+          "toeHeelSplitFrames": 4,
+          "toeNearFrames": 2,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436690422727,
+          "examples": {
+            "tread": {
+              "frame": 221,
+              "surface": "deck",
+              "tread": "high:11",
+              "triangle": 2692,
+              "root": [
+                0.65,
+                5.15,
+                -1.4999999999999996
+              ]
+            }
+          }
+        },
+        "down/deck": {
+          "frames": 21,
+          "triangles": 877,
+          "intersectFrames": 2,
+          "intersectTriangles": 96,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.12408383447508786,
+          "minAt": {
+            "frame": 263,
+            "surface": "deck",
+            "tread": "high:11",
+            "point": [
+              0.7642750719739362,
+              5.0259161655249125,
+              -1.727114091252993
+            ],
+            "root": [
+              0.65,
+              5.15,
+              -1.4999999999999996
+            ],
+            "heading": 3.138727891905866,
+            "triangle": 2702
+          },
+          "soleMarkerMin": 0.07423545418175159,
+          "soleMarkerMax": 0.1329921905952247,
+          "partialFootFrames": 3,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 2,
+          "toeNearFrames": 0,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436686989904,
+          "examples": {
+            "tread": {
+              "frame": 262,
+              "surface": "deck",
+              "tread": "high:11",
+              "triangle": 2698,
+              "root": [
+                0.65,
+                5.15,
+                -1.462790697674419
+              ]
+            }
+          }
+        },
+        "down/flight": {
+          "frames": 128,
+          "triangles": 60993,
+          "intersectFrames": 110,
+          "intersectTriangles": 6198,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.3016294488876796,
+          "minAt": {
+            "frame": 445,
+            "surface": "low:2",
+            "tread": "low:4",
+            "point": [
+              -1.422716486087996,
+              2.2983705511123205,
+              -3.20674906554332
+            ],
+            "root": [
+              -1.37,
+              2.3,
+              -2.8600000000000003
+            ],
+            "heading": 6.283185306741363,
+            "triangle": 2746
+          },
+          "soleMarkerMin": -0.3689903001895498,
+          "soleMarkerMax": 0.2727333381038175,
+          "partialFootFrames": 128,
+          "nearContactFrames": 31,
+          "toeHeelSplitFrames": 128,
+          "toeNearFrames": 44,
+          "heelNearFrames": 63,
+          "stationaryContactFrames": 21,
+          "reachMax": 0.8037436702690997,
+          "examples": {
+            "tread": {
+              "frame": 264,
+              "surface": "high:11",
+              "tread": "high:11",
+              "triangle": 2698,
+              "root": [
+                0.65,
+                5.15,
+                -1.4999999999999996
+              ]
+            }
+          }
+        },
+        "down/landing": {
+          "frames": 65,
+          "triangles": 3351,
+          "intersectFrames": 9,
+          "intersectTriangles": 325,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.1297841245975162,
+          "minAt": {
+            "frame": 331,
+            "surface": "landing:high",
+            "tread": "high:2",
+            "point": [
+              0.7095526235982423,
+              3.6702158754024836,
+              -4.699999999999999
+            ],
+            "root": [
+              0.65,
+              3.5,
+              -5.02
+            ],
+            "heading": 3.1415926535893828,
+            "triangle": 2698
+          },
+          "soleMarkerMin": 0.020197279182760042,
+          "soleMarkerMax": 0.13459893516312116,
+          "partialFootFrames": 11,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 9,
+          "toeNearFrames": 5,
+          "heelNearFrames": 4,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.80374368906616,
+          "examples": {
+            "tread": {
+              "frame": 331,
+              "surface": "landing:high",
+              "tread": "high:2",
+              "triangle": 2722,
+              "root": [
+                0.65,
+                3.5,
+                -5.02
+              ]
+            }
+          }
+        },
+        "down/ground": {
+          "frames": 28,
+          "triangles": 2702,
+          "intersectFrames": 12,
+          "intersectTriangles": 494,
+          "railFrames": 9,
+          "railTriangles": 650,
+          "minAbove": -0.25491160709346206,
+          "minAt": {
+            "frame": 459,
+            "surface": "ground",
+            "tread": "low:2",
+            "point": [
+              -1.27046538919943,
+              2.0450883929065378,
+              -2.54
+            ],
+            "root": [
+              -1.37,
+              2,
+              -2.129677419354839
+            ],
+            "heading": 6.283185307175466,
+            "triangle": 3522
+          },
+          "soleMarkerMin": -0.12994206490541016,
+          "soleMarkerMax": -0.07761965529334214,
+          "partialFootFrames": 5,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 5,
+          "toeNearFrames": 6,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037435877717449,
+          "examples": {
+            "tread": {
+              "frame": 457,
+              "surface": "ground",
+              "tread": "low:1",
+              "triangle": 3512,
+              "root": [
+                -1.37,
+                2,
+                -2.22
+              ]
+            },
+            "rail": {
+              "frame": 467,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Hache2",
+              "triangle": 258,
+              "root": [
+                -1.6804761904761905,
+                2,
+                -1.8200000000000003
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "reduced": true,
+      "aware": false,
+      "offsetOnly": false,
+      "frames": 485,
+      "metrics": {
+        "up/ground": {
+          "frames": 28,
+          "triangles": 1500,
+          "intersectFrames": 6,
+          "intersectTriangles": 348,
+          "railFrames": 7,
+          "railTriangles": 283,
+          "minAbove": -0.2550000935037806,
+          "minAt": {
+            "frame": 27,
+            "surface": "ground",
+            "tread": "low:2",
+            "point": [
+              -1.4855283564934627,
+              2.044999906496219,
+              -2.5426379203281577
+            ],
+            "root": [
+              -1.37,
+              2,
+              -2.22
+            ],
+            "heading": 2.929008487795975,
+            "triangle": 3508
+          },
+          "soleMarkerMin": -0.1299999705092123,
+          "soleMarkerMax": -0.12999996078506726,
+          "partialFootFrames": 2,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 2,
+          "toeNearFrames": 0,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.6739483250361314,
+          "examples": {
+            "rail": {
+              "frame": 5,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1924,
+              "root": [
+                -2.611904761904762,
+                2,
+                -1.82
+              ]
+            },
+            "tread": {
+              "frame": 22,
+              "surface": "ground",
+              "tread": "low:1",
+              "triangle": 3508,
+              "root": [
+                -1.37,
+                2,
+                -1.8974193548387097
+              ]
+            }
+          }
+        },
+        "up/flight": {
+          "frames": 128,
+          "triangles": 82953,
+          "intersectFrames": 128,
+          "intersectTriangles": 16982,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.2598155731252647,
+          "minAt": {
+            "frame": 159,
+            "surface": "high:1",
+            "tread": "high:2",
+            "point": [
+              0.5840565719019041,
+              3.540184426874735,
+              -4.699999999999999
+            ],
+            "root": [
+              0.6499999999999999,
+              3.65,
+              -4.699999999999999
+            ],
+            "heading": 0.0001938755901460743,
+            "triangle": 2698
+          },
+          "soleMarkerMin": -0.25981554334478574,
+          "soleMarkerMax": -0.10981114237984135,
+          "partialFootFrames": 120,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 120,
+          "toeNearFrames": 13,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436698266335,
+          "examples": {
+            "tread": {
+              "frame": 28,
+              "surface": "low:1",
+              "tread": "low:1",
+              "triangle": 2692,
+              "root": [
+                -1.37,
+                2.15,
+                -2.22
+              ]
+            }
+          }
+        },
+        "up/landing": {
+          "frames": 65,
+          "triangles": 2078,
+          "intersectFrames": 7,
+          "intersectTriangles": 401,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.25981557312747405,
+          "minAt": {
+            "frame": 153,
+            "surface": "landing:high",
+            "tread": "high:1",
+            "point": [
+              0.5840446140986775,
+              3.390184426872526,
+              -5.02
+            ],
+            "root": [
+              0.6499999999999999,
+              3.5,
+              -5.02
+            ],
+            "heading": 0.001432557611802629,
+            "triangle": 2698
+          },
+          "soleMarkerMin": -0.2598155433446294,
+          "soleMarkerMax": -0.2598154739593541,
+          "partialFootFrames": 0,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 0,
+          "toeNearFrames": 0,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436698262358,
+          "examples": {
+            "tread": {
+              "frame": 89,
+              "surface": "landing:low",
+              "tread": "low:10",
+              "triangle": 2698,
+              "root": [
+                -1.37,
+                3.5,
+                -5.42
+              ]
+            }
+          }
+        },
+        "up/deck": {
+          "frames": 22,
+          "triangles": 1138,
+          "intersectFrames": 3,
+          "intersectTriangles": 248,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.10981557565795086,
+          "minAt": {
+            "frame": 221,
+            "surface": "deck",
+            "tread": "high:11",
+            "point": [
+              0.5322550685052956,
+              5.0401844243420495,
+              -1.6369228644969622
+            ],
+            "root": [
+              0.65,
+              5.15,
+              -1.4999999999999996
+            ],
+            "heading": 2.0516527390851036e-13,
+            "triangle": 2700
+          },
+          "soleMarkerMin": null,
+          "soleMarkerMax": null,
+          "partialFootFrames": 0,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 0,
+          "toeNearFrames": 0,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436698262352,
+          "examples": {
+            "tread": {
+              "frame": 221,
+              "surface": "deck",
+              "tread": "high:11",
+              "triangle": 2698,
+              "root": [
+                0.65,
+                5.15,
+                -1.4999999999999996
+              ]
+            }
+          }
+        },
+        "down/deck": {
+          "frames": 21,
+          "triangles": 965,
+          "intersectFrames": 5,
+          "intersectTriangles": 478,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.10981557311981138,
+          "minAt": {
+            "frame": 263,
+            "surface": "deck",
+            "tread": "high:11",
+            "point": [
+              0.7159143526781171,
+              5.040184426880189,
+              -1.4999999999999996
+            ],
+            "root": [
+              0.65,
+              5.15,
+              -1.4999999999999996
+            ],
+            "heading": 3.138727891905866,
+            "triangle": 2698
+          },
+          "soleMarkerMin": -0.10981554334475341,
+          "soleMarkerMax": -0.10981547395921609,
+          "partialFootFrames": 0,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 0,
+          "toeNearFrames": 0,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436698262354,
+          "examples": {
+            "tread": {
+              "frame": 259,
+              "surface": "deck",
+              "tread": "high:11",
+              "triangle": 2692,
+              "root": [
+                0.65,
+                5.15,
+                -1.228372093023256
+              ]
+            }
+          }
+        },
+        "down/flight": {
+          "frames": 128,
+          "triangles": 92746,
+          "intersectFrames": 128,
+          "intersectTriangles": 16809,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.2598155756579521,
+          "minAt": {
+            "frame": 288,
+            "surface": "high:7",
+            "tread": "high:8",
+            "point": [
+              0.7677448372093909,
+              4.440184424342048,
+              -2.6430770544237374
+            ],
+            "root": [
+              0.65,
+              4.55,
+              -2.7799999999999994
+            ],
+            "heading": 3.1415919649885273,
+            "triangle": 2700
+          },
+          "soleMarkerMin": -0.10981554334478538,
+          "soleMarkerMax": 0.04018452604071898,
+          "partialFootFrames": 120,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 120,
+          "toeNearFrames": 13,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436698266335,
+          "examples": {
+            "tread": {
+              "frame": 264,
+              "surface": "high:11",
+              "tread": "high:11",
+              "triangle": 2692,
+              "root": [
+                0.65,
+                5.15,
+                -1.4999999999999996
+              ]
+            }
+          }
+        },
+        "down/landing": {
+          "frames": 65,
+          "triangles": 2177,
+          "intersectFrames": 8,
+          "intersectTriangles": 627,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.25981557565795077,
+          "minAt": {
+            "frame": 332,
+            "surface": "landing:high",
+            "tread": "high:1",
+            "point": [
+              0.7677449314946362,
+              3.390184424342049,
+              -4.920286437828562
+            ],
+            "root": [
+              0.65,
+              3.5,
+              -5.057209302325582
+            ],
+            "heading": 3.141592653589499,
+            "triangle": 2700
+          },
+          "soleMarkerMin": -0.10981554334490307,
+          "soleMarkerMax": -0.10981547395904956,
+          "partialFootFrames": 0,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 0,
+          "toeNearFrames": 0,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436698262358,
+          "examples": {
+            "tread": {
+              "frame": 331,
+              "surface": "landing:high",
+              "tread": "high:1",
+              "triangle": 2496,
+              "root": [
+                0.65,
+                3.5,
+                -5.02
+              ]
+            }
+          }
+        },
+        "down/ground": {
+          "frames": 28,
+          "triangles": 908,
+          "intersectFrames": 3,
+          "intersectTriangles": 212,
+          "railFrames": 13,
+          "railTriangles": 875,
+          "minAbove": -0.13000005436301665,
+          "minAt": {
+            "frame": 457,
+            "surface": "ground",
+            "tread": "low:1",
+            "point": [
+              -1.3055902604654335,
+              2.0199999456369833,
+              -2.22
+            ],
+            "root": [
+              -1.37,
+              2,
+              -2.22
+            ],
+            "heading": 6.28318530717156,
+            "triangle": 3500
+          },
+          "soleMarkerMin": null,
+          "soleMarkerMax": null,
+          "partialFootFrames": 0,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 0,
+          "toeNearFrames": 0,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.6739483250361314,
+          "examples": {
+            "tread": {
+              "frame": 457,
+              "surface": "ground",
+              "tread": "low:1",
+              "triangle": 2722,
+              "root": [
+                -1.37,
+                2,
+                -2.22
+              ]
+            },
+            "rail": {
+              "frame": 467,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Hache2",
+              "triangle": 245,
+              "root": [
+                -1.6804761904761905,
+                2,
+                -1.8200000000000003
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "reduced": true,
+      "aware": true,
+      "offsetOnly": false,
+      "frames": 485,
+      "metrics": {
+        "up/ground": {
+          "frames": 28,
+          "triangles": 1500,
+          "intersectFrames": 6,
+          "intersectTriangles": 348,
+          "railFrames": 7,
+          "railTriangles": 283,
+          "minAbove": -0.2550000935037806,
+          "minAt": {
+            "frame": 27,
+            "surface": "ground",
+            "tread": "low:2",
+            "point": [
+              -1.4855283564934627,
+              2.044999906496219,
+              -2.5426379203281577
+            ],
+            "root": [
+              -1.37,
+              2,
+              -2.22
+            ],
+            "heading": 2.929008487795975,
+            "triangle": 3508
+          },
+          "soleMarkerMin": -0.1299999705092123,
+          "soleMarkerMax": -0.12999996078506726,
+          "partialFootFrames": 2,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 2,
+          "toeNearFrames": 0,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.6739483250361314,
+          "examples": {
+            "rail": {
+              "frame": 5,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 1924,
+              "root": [
+                -2.611904761904762,
+                2,
+                -1.82
+              ]
+            },
+            "tread": {
+              "frame": 22,
+              "surface": "ground",
+              "tread": "low:1",
+              "triangle": 3508,
+              "root": [
+                -1.37,
+                2,
+                -1.8974193548387097
+              ]
+            }
+          }
+        },
+        "up/flight": {
+          "frames": 128,
+          "triangles": 55377,
+          "intersectFrames": 54,
+          "intersectTriangles": 3233,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.13000009049547456,
+          "minAt": {
+            "frame": 29,
+            "surface": "low:1",
+            "tread": "low:2",
+            "point": [
+              -1.5192076050632843,
+              2.1699999095045253,
+              -2.5845332415288427
+            ],
+            "root": [
+              -1.37,
+              2.15,
+              -2.284516129032258
+            ],
+            "heading": 3.032448303635984,
+            "triangle": 3484
+          },
+          "soleMarkerMin": 0.020000029473469016,
+          "soleMarkerMax": 0.020000058988643765,
+          "partialFootFrames": 120,
+          "nearContactFrames": 74,
+          "toeHeelSplitFrames": 120,
+          "toeNearFrames": 82,
+          "heelNearFrames": 126,
+          "stationaryContactFrames": 27,
+          "reachMax": 0.6739483250361322,
+          "examples": {
+            "tread": {
+              "frame": 29,
+              "surface": "low:1",
+              "tread": "low:2",
+              "triangle": 2716,
+              "root": [
+                -1.37,
+                2.15,
+                -2.284516129032258
+              ]
+            }
+          }
+        },
+        "up/landing": {
+          "frames": 65,
+          "triangles": 1578,
+          "intersectFrames": 3,
+          "intersectTriangles": 175,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.13000009029768922,
+          "minAt": {
+            "frame": 151,
+            "surface": "landing:high",
+            "tread": "high:1",
+            "point": [
+              0.831786053136351,
+              3.5199999097023107,
+              -4.853875910569512
+            ],
+            "root": [
+              0.6499999999999999,
+              3.5,
+              -5.135348837209302
+            ],
+            "heading": 0.00279024122627997,
+            "triangle": 3484
+          },
+          "soleMarkerMin": 0.020000039379246548,
+          "soleMarkerMax": 0.020000058989175784,
+          "partialFootFrames": 0,
+          "nearContactFrames": 5,
+          "toeHeelSplitFrames": 0,
+          "toeNearFrames": 2,
+          "heelNearFrames": 5,
+          "stationaryContactFrames": 1,
+          "reachMax": 0.6739483250361319,
+          "examples": {
+            "tread": {
+              "frame": 149,
+              "surface": "landing:high",
+              "tread": "high:1",
+              "triangle": 2716,
+              "root": [
+                0.6499999999999999,
+                3.5,
+                -5.2916279069767445
+              ]
+            }
+          }
+        },
+        "up/deck": {
+          "frames": 22,
+          "triangles": 444,
+          "intersectFrames": 0,
+          "intersectTriangles": 0,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": 0.019999945636983263,
+          "minAt": {
+            "frame": 221,
+            "surface": "deck",
+            "tread": "high:11",
+            "point": [
+              0.7144097395344984,
+              5.169999945636984,
+              -1.4999999999999996
+            ],
+            "root": [
+              0.65,
+              5.15,
+              -1.4999999999999996
+            ],
+            "heading": 2.0516527390851036e-13,
+            "triangle": 3500
+          },
+          "soleMarkerMin": null,
+          "soleMarkerMax": null,
+          "partialFootFrames": 0,
+          "nearContactFrames": 3,
+          "toeHeelSplitFrames": 0,
+          "toeNearFrames": 0,
+          "heelNearFrames": 3,
+          "stationaryContactFrames": 1,
+          "reachMax": 0.6739483250361319,
+          "examples": {}
+        },
+        "down/deck": {
+          "frames": 21,
+          "triangles": 885,
+          "intersectFrames": 0,
+          "intersectTriangles": 0,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": 0.019999909678779737,
+          "minAt": {
+            "frame": 259,
+            "surface": "deck",
+            "tread": "high:11",
+            "point": [
+              0.47207519519758456,
+              5.16999990967878,
+              -1.5123015584587447
+            ],
+            "root": [
+              0.65,
+              5.15,
+              -1.228372093023256
+            ],
+            "heading": 3.13072469916356,
+            "triangle": 3484
+          },
+          "soleMarkerMin": 0.02000002947884827,
+          "soleMarkerMax": 0.02000003900517111,
+          "partialFootFrames": 0,
+          "nearContactFrames": 5,
+          "toeHeelSplitFrames": 0,
+          "toeNearFrames": 5,
+          "heelNearFrames": 2,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.6739483250361318,
+          "examples": {}
+        },
+        "down/flight": {
+          "frames": 128,
+          "triangles": 69452,
+          "intersectFrames": 96,
+          "intersectTriangles": 7446,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.13000005436301798,
+          "minAt": {
+            "frame": 319,
+            "surface": "high:2",
+            "tread": "high:3",
+            "point": [
+              0.5855902604653139,
+              3.819999945636982,
+              -4.38
+            ],
+            "root": [
+              0.65,
+              3.8,
+              -4.38
+            ],
+            "heading": 3.141592653567393,
+            "triangle": 3500
+          },
+          "soleMarkerMin": 0.0200000294786431,
+          "soleMarkerMax": 0.04018885761618263,
+          "partialFootFrames": 120,
+          "nearContactFrames": 32,
+          "toeHeelSplitFrames": 120,
+          "toeNearFrames": 45,
+          "heelNearFrames": 87,
+          "stationaryContactFrames": 2,
+          "reachMax": 0.8037436698266338,
+          "examples": {
+            "tread": {
+              "frame": 268,
+              "surface": "high:11",
+              "tread": "high:11",
+              "triangle": 2698,
+              "root": [
+                0.65,
+                5.15,
+                -1.7753488372093027
+              ]
+            }
+          }
+        },
+        "down/landing": {
+          "frames": 65,
+          "triangles": 1647,
+          "intersectFrames": 3,
+          "intersectTriangles": 188,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.1300000543630171,
+          "minAt": {
+            "frame": 331,
+            "surface": "landing:high",
+            "tread": "high:1",
+            "point": [
+              0.5855902604654969,
+              3.519999945636983,
+              -5.02
+            ],
+            "root": [
+              0.65,
+              3.5,
+              -5.02
+            ],
+            "heading": 3.1415926535893828,
+            "triangle": 3500
+          },
+          "soleMarkerMin": 0.020000029477941883,
+          "soleMarkerMax": 0.020000039007808557,
+          "partialFootFrames": 0,
+          "nearContactFrames": 5,
+          "toeHeelSplitFrames": 0,
+          "toeNearFrames": 5,
+          "heelNearFrames": 2,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.6739483250361319,
+          "examples": {
+            "tread": {
+              "frame": 331,
+              "surface": "landing:high",
+              "tread": "high:1",
+              "triangle": 2722,
+              "root": [
+                0.65,
+                3.5,
+                -5.02
+              ]
+            }
+          }
+        },
+        "down/ground": {
+          "frames": 28,
+          "triangles": 908,
+          "intersectFrames": 3,
+          "intersectTriangles": 212,
+          "railFrames": 13,
+          "railTriangles": 875,
+          "minAbove": -0.13000005436301665,
+          "minAt": {
+            "frame": 457,
+            "surface": "ground",
+            "tread": "low:1",
+            "point": [
+              -1.3055902604654335,
+              2.0199999456369833,
+              -2.22
+            ],
+            "root": [
+              -1.37,
+              2,
+              -2.22
+            ],
+            "heading": 6.28318530717156,
+            "triangle": 3500
+          },
+          "soleMarkerMin": null,
+          "soleMarkerMax": null,
+          "partialFootFrames": 0,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 0,
+          "toeNearFrames": 0,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.6739483250361314,
+          "examples": {
+            "tread": {
+              "frame": 457,
+              "surface": "ground",
+              "tread": "low:1",
+              "triangle": 2722,
+              "root": [
+                -1.37,
+                2,
+                -2.22
+              ]
+            },
+            "rail": {
+              "frame": 467,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Hache2",
+              "triangle": 245,
+              "root": [
+                -1.6804761904761905,
+                2,
+                -1.8200000000000003
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "reduced": false,
+      "aware": true,
+      "offsetOnly": true,
+      "frames": 93,
+      "metrics": {
+        "off/ground": {
+          "frames": 30,
+          "triangles": 2798,
+          "intersectFrames": 6,
+          "intersectTriangles": 558,
+          "railFrames": 10,
+          "railTriangles": 234,
+          "minAbove": -0.27578309243209764,
+          "minAt": {
+            "frame": 25,
+            "surface": "ground",
+            "tread": "low:2",
+            "point": [
+              -1.1260182766386324,
+              2.024216907567902,
+              -2.54
+            ],
+            "root": [
+              -1.17,
+              2,
+              -1.974468085106383
+            ],
+            "heading": 2.3351189288997793,
+            "triangle": 3502
+          },
+          "soleMarkerMin": -0.27999996408544137,
+          "soleMarkerMax": -0.05019181028524544,
+          "partialFootFrames": 6,
+          "nearContactFrames": 0,
+          "toeHeelSplitFrames": 6,
+          "toeNearFrames": 1,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037436707984255,
+          "examples": {
+            "rail": {
+              "frame": 4,
+              "surface": "ground",
+              "rail": "low:1-rail-l",
+              "mesh": "Naufrage",
+              "triangle": 3154,
+              "root": [
+                -2.61875,
+                2,
+                -1.82
+              ]
+            },
+            "tread": {
+              "frame": 24,
+              "surface": "ground",
+              "tread": "low:1",
+              "triangle": 3498,
+              "root": [
+                -1.17,
+                2,
+                -1.8972340425531915
+              ]
+            }
+          }
+        },
+        "off/flight": {
+          "frames": 61,
+          "triangles": 22704,
+          "intersectFrames": 47,
+          "intersectTriangles": 2439,
+          "railFrames": 33,
+          "railTriangles": 483,
+          "minAbove": -0.3013115951460912,
+          "minAt": {
+            "frame": 40,
+            "surface": "low:2",
+            "tread": "low:4",
+            "point": [
+              -0.9977732444088828,
+              2.298688404853909,
+              -3.2486285280024987
+            ],
+            "root": [
+              -1.17,
+              2.3,
+              -2.8240425531914894
+            ],
+            "heading": 3.136158676376677,
+            "triangle": 2758
+          },
+          "soleMarkerMin": -0.39198404635507744,
+          "soleMarkerMax": 0.25223172111278114,
+          "partialFootFrames": 61,
+          "nearContactFrames": 28,
+          "toeHeelSplitFrames": 61,
+          "toeNearFrames": 39,
+          "heelNearFrames": 36,
+          "stationaryContactFrames": 22,
+          "reachMax": 0.8037436696400111,
+          "examples": {
+            "tread": {
+              "frame": 32,
+              "surface": "low:1",
+              "tread": "low:2",
+              "triangle": 2692,
+              "root": [
+                -1.17,
+                2.15,
+                -2.3606382978723404
+              ]
+            },
+            "rail": {
+              "frame": 33,
+              "surface": "low:1",
+              "rail": "low:3-rail-r",
+              "mesh": "Hache2",
+              "triangle": 247,
+              "root": [
+                -1.17,
+                2.15,
+                -2.437872340425532
+              ]
+            }
+          }
+        },
+        "off/landing": {
+          "frames": 2,
+          "triangles": 416,
+          "intersectFrames": 1,
+          "intersectTriangles": 43,
+          "railFrames": 0,
+          "railTriangles": 0,
+          "minAbove": -0.09380147410791739,
+          "minAt": {
+            "frame": 91,
+            "surface": "landing:low",
+            "tread": "low:10",
+            "point": [
+              -1.3508942925549376,
+              3.4061985258920826,
+              -5.29709736139328
+            ],
+            "root": [
+              -1.17,
+              3.5,
+              -5.42
+            ],
+            "heading": 3.1415926533648295,
+            "triangle": 3484
+          },
+          "soleMarkerMin": 0.07432095310853004,
+          "soleMarkerMax": 0.19361324625548582,
+          "partialFootFrames": 2,
+          "nearContactFrames": 1,
+          "toeHeelSplitFrames": 2,
+          "toeNearFrames": 1,
+          "heelNearFrames": 0,
+          "stationaryContactFrames": 0,
+          "reachMax": 0.8037435870205495,
+          "examples": {
+            "tread": {
+              "frame": 91,
+              "surface": "landing:low",
+              "tread": "low:10",
+              "triangle": 3484,
+              "root": [
+                -1.17,
+                3.5,
+                -5.42
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
