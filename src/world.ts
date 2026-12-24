@@ -695,6 +695,10 @@ function j3Plan(s:State,k:J2Kit){
   return e;
 }
 function j2Parts(s:State){return s.j2?.kits.reduce((n,k)=>n+1+Number(!!k.ramp)+Number(!!k.extension),0)??0;}
+/** Paid cap includes each persisted logical J6 member, not its physical segments. */
+function paidConstructionCount(s:State){return s.buildings.length+j2Parts(s)+(s.j6?.references.reduce((n,r)=>n+r.members.length,0)??0);}
+/** LAB-only reverse guard. Re-use the codec validation, never invent old heights. */
+function j6ProspectiveValid(s:State){return s.j6===undefined||!!validateJ6NativeRecord(s,s.j6);}
 function j2Reserved(k:J2Kit,p:P,r:number){
   const q=frame(k,-k.a).local(p);
   return occupied(j2Deck(k),q,r)||occupied(J2_ACCESS,q,r);
@@ -748,10 +752,11 @@ export function previewJ2Kit(s:State,pose:P&{a:number}):J2Preview{
   const k:J2Kit={id:'pose-'+(s.serial+1),x:pose.x,z:pose.z,a:pose.a};
   const physical=planPlatform(k,j2Ground(s));if(!physical.ok)return refused(physical.why);
   const platform=physical.platform,fail=(why:string)=>({...refused(why),platform});
-  if(s.buildings.length+j2Parts(s)>=100)return fail('Limite de construction atteinte');
+  if(paidConstructionCount(s)>=100)return fail('Limite de construction atteinte');
   const plan=j2ValidPlan(s,k);if(!plan.ok)return fail(plan.why);
   const probe:State={...s,j2:{kits:[...(s.j2?.kits??[]),k]}};
   if(probe.j2!.kits.some(o=>o!==k&&!j2ValidPlan(probe,o).ok))return fail('Laisse chaque accès dégagé.');
+  if(!j6ProspectiveValid({...probe,serial:s.serial+1}))return fail('Laisse les ouvrages J6 et leurs accès dégagés.');
   if(lastCrateApproachLost(s,probe,k,6))return fail('Laisse un accès praticable au casier.');
   if(occupied(J2_DECK,frame(k,-k.a).local(s.player),PLAYER_CLEARANCE))return fail('Quitte le palier.');
   if(!j2CanPay(s,'kit'))return fail('Établi II et matériaux requis.');
@@ -766,11 +771,12 @@ export function placeJ2Kit(s:State,pose:P&{a:number}):Result{
 }
 export function previewJ2Ramp(s:State,id:string):J2Preview{
   const k=s.j2?.kits.find(k=>k.id===id);
-  if(!k||k.ramp||s.region!=='home'||atSea(s)||s.j2?.on||dist(s.player,k)>3.5||s.buildings.length+j2Parts(s)>=100)return refused('Rampe indisponible.');
+  if(!k||k.ramp||s.region!=='home'||atSea(s)||s.j2?.on||dist(s.player,k)>3.5||paidConstructionCount(s)>=100)return refused('Rampe indisponible.');
   const plan=j2ValidPlan(s,k);if(!plan.ok)return refused(plan.why);
   const platform=plan.platform,fail=(why:string)=>({...refused(why),platform});
   if(occupied(J2_RAMP,frame(k,-k.a).local(s.player),PLAYER_CLEARANCE))return fail('Quitte la rampe.');
   const prospective:State={...s,j2:{kits:s.j2!.kits.map(o=>o===k?{...o,ramp:true}:o)}};
+  if(!j6ProspectiveValid(prospective))return fail('Laisse les ouvrages J6 et leurs accès dégagés.');
   if(lastCrateApproachLost(s,prospective,k,6))return fail('Laisse un accès praticable au casier.');
   if(!j2CanPay(s,'ramp'))return fail('Matériaux requis.');
   return {...accepted('Rampe prête à relier.'),platform};
@@ -801,7 +807,7 @@ export function removeJ2(s:State,id:string,part:J2Part):Result{
 export function previewJ3Extension(s:State,id:string):J2Preview{
   const k=s.j2?.kits.find(k=>k.id===id);
   if(!k||!k.ramp||k.extension||s.region!=='home'||atSea(s)||s.j2?.on||
-    dist(s.player,k)>3.5||s.buildings.length+j2Parts(s)>=100)return refused('Extension indisponible.');
+    dist(s.player,k)>3.5||paidConstructionCount(s)>=100)return refused('Extension indisponible.');
   const parent=j2Plan(s,k);if(!parent)return refused('Palier parent invalide.');
   const physical=planExtension(parent,j2Ground(s));if(!physical.ok)return refused(physical.why);
   const platform=physical.platform,fail=(why:string)=>({...refused(why),platform});
@@ -810,6 +816,7 @@ export function previewJ3Extension(s:State,id:string):J2Preview{
   const probe:State={...s,j2:{kits:s.j2!.kits.map(o=>o===k?extended:o)}};
   const valid=j2ValidPlan(probe,extended);if(!valid.ok)return fail(valid.why);
   if(probe.j2!.kits.some(o=>o!==extended&&!j2ValidPlan(probe,o).ok))return fail('Laisse chaque accès dégagé.');
+  if(!j6ProspectiveValid({...probe,serial:s.serial+1}))return fail('Laisse les ouvrages J6 et leurs accès dégagés.');
   if(lastCrateApproachLost(s,probe,platform.pose,6))return fail('Laisse un accès praticable au casier.');
   if(occupied(j2Deck(extended),frame(k,-k.a).local(s.player),PLAYER_CLEARANCE))return fail('Quitte le palier.');
   if(!j2CanPay(s,'kit'))return fail('Établi II et matériaux requis.');
@@ -955,7 +962,7 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
     if(metalFeet){const supported=ferrureSupports(s,p,a);if(!supported.ok)return refused(supported.why);}
     else if(!wallPostsContact(s,p,a,h))return refused('Un pied du mur ne touche pas le sol');
   }
-  if(s.buildings.length+j2Parts(s)>=100)return refused('Limite de construction atteinte');
+  if(paidConstructionCount(s)>=100)return refused('Limite de construction atteinte');
   if(s.j2?.kits.some(k=>j2BuildingConflict(k,piece)))return refused('Laisse le palier et son accès dégagés.');
   if(s.buildings.some(b=>!(support?.ok&&(support.ids.includes(b.id)||isQuestSailRoof(s,b)))&&(canopyConflict(piece,b,ground)??conflit(piece,b)??(dist(p,b)<(b.kind===kind?1.7:1.04)&&
     !((b.kind==='feu'&&kind==='toit')||(b.kind==='toit'&&kind==='feu'))))))return refused('Emplacement occupé');
@@ -999,6 +1006,12 @@ export function canPlace(s:State,kind:Build,p:P&{angleSol?:number},a=0,allowCrat
   if((kind==='auvent'||buildingFootprint(kind))&&kind!=='casier'){
     const proposed:Building={id:'pose-'+(s.serial+1),kind,x:p.x,z:p.z,a:range(a,-100,100)};
     if(lastCrateApproachLost(s,{...s,buildings:[...s.buildings,proposed]},p,kind==='auvent'?6:5))return refused('Laisse un accès praticable au casier.');
+  }
+  if(s.j6!==undefined){
+    const support=placementSurface.kind==='floor'?{floors:[...placementSurface.ids]}:undefined;
+    const proposed:Building={id:'pose-'+(s.serial+1),kind,x:p.x,z:p.z,a:range(a,-100,100),...(p.angleSol?{angleSol:p.angleSol}:{}),...(support?{support}:{}),...(kind==='toit'?{roofPaid:true as const}:{})};
+    const buildings=s.buildings.map(b=>support?.floors[0]===b.id?{...b,floorBearing:true as const}:b);
+    if(!j6ProspectiveValid({...s,serial:s.serial+1,buildings:[...buildings,proposed]}))return refused('Laisse les ouvrages J6 et leurs accès dégagés.');
   }
   const {fromBag}=constructionPayment(s,kind,p,allowCrate);
   if(resources.some(k=>s.bag[k]<fromBag[k]))return refused('Il faut '+costText(costs[kind]));
@@ -1075,6 +1088,7 @@ function checkBuildingMove(s:State,b:Building,view:State,q:MovePose):Result{
   // P1 supported storage must keep at least one native approach. Do not
   // worsen a legacy inaccessible site; check only the finished arrangement.
   const placed:State={...view,buildings:[...view.buildings,{...b,...q}]};
+  if(!j6ProspectiveValid(placed))return refused('Laisse les ouvrages J6 et leurs accès dégagés.');
   if(lastCrateApproachLost(s,placed,q))return refused('Laisse un accès praticable au casier.');
   return geometry;
 }
@@ -1114,6 +1128,10 @@ export function choose(s:State,c:'toit'|'treuil'):Result{
   if(atSea(s)||s.region!=='home'||(c!=='toit'&&c!=='treuil'))return refused('La voile reste au treuil du premier rivage.');
   if(dist(s.player,s.rack)>4.4)return refused('Approche le vieux treuil sur la grève.');
   if(s.choice)return refused('La voile est déjà en service.');
+  if(s.j6!==undefined){
+    const buildings=c==='toit'?[...s.buildings,{id:'pose-'+(s.serial+1),kind:'toit' as const,x:s.shelter.x,z:s.shelter.z,a:0}]:s.buildings;
+    if(!j6ProspectiveValid({...s,choice:c,serial:s.serial+Number(c==='toit'),buildings}))return refused('Laisse les ouvrages J6 et leurs accès dégagés.');
+  }
   s.choice=c;discover(s);
   if(c==='treuil'){s.cargo='enRoute';s.launchAt=s.t;return accepted('Le vent tire sur la voile. La caisse sera là dans douze secondes.');}
   const p={x:s.shelter.x,z:s.shelter.z};
