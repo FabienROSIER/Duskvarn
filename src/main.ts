@@ -1,6 +1,7 @@
 import {selectedSquare,selectFloorPose,floorPreview} from './construction-floor-display.ts';
 import {floorContains,supportDependents} from './construction-support.ts';
-import {ajustable,joindre,type Pose} from './jonctions.ts';
+import {ajustable,resolveJoint,type Pose,type JointResolution,type JointAnchor} from './jonctions.ts';
+import {anchorFeedback} from './construction-ancrage.ts';
 import {toggleLiaison} from './construction-liaison.ts';
 import {createMovePreview} from './deplacement-interface.ts';
 import {clochesQuayStatusHint} from './quai-cloches-blender.ts';
@@ -44,10 +45,10 @@ import {quayRivageBlocked,nearReturnQuay as nearNativeReturnQuay} from './quai-r
 import {detailFixationCaisson,siteCite} from './cite.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {aideOuvrageGoulet,annulerFixation,fixerCaisson,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,joinWall,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,scierieCrateWood,jobs,production,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 import {chalkSite,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
-import {buildingMoveEligibility,constructionGround} from './world.ts';
+import {buildingMoveEligibility,constructionGround,resolveWallJoint} from './world.ts';
 import {ferrureAssetBarrier,foursAssetBarrier,forgeSites,forgeView,forgeAction,useForge,forgeWarmth,ferrureStock,ferrureWallIds,forgeLearned,ferrureSupports,canPlaceFerrure,placeFerrure,manageClochesSession} from './fours.ts';
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
 const canvas=$<HTMLCanvasElement>('scene');
@@ -464,7 +465,7 @@ trapDialog(menu);trapDialog(choices);trapDialog(map);
 function cancelBuild(){
   $<HTMLButtonElement>('place').disabled=false;
   const restoreFocus=construction.contains(document.activeElement);
-  movePreview.clear();movingId=null;
+  movePreview.clear();movingId=null;updateAnchorStatus(undefined,false,false);$('place').classList.add('primary');
   construction.querySelector<HTMLElement>('.blueprints')!.hidden=false;$('build-title').textContent='Bâtir au sol';$('place').textContent='Poser ici';
   stopBuildTap();resetFloorMode();allowCrate=false;useMetalFeet=false;explicitAlignment=false;mode=null;placement=null;construction.hidden=true;s.cameraMode='joueur';renderGhost();
   if(restoreFocus)$('build').focus({preventScroll:true});
@@ -759,16 +760,24 @@ useCrateButton.onclick=()=>{
   }
   renderGhost();hud();
 };
-function getPlace():Pose{
+function resolvePlace():JointResolution{
   const p=placement??getFront();
-  if(movingId)return movePreview.current()?.pose??{...p,a:angle};
-  if(isFloorMode())return selectFloorPose(s,selectedFloor,{...p,a:angle},!!liaisonActive())??{...p,a:angle};
+  if(movingId){const preview=movePreview.current();return {pose:preview?.pose??{...p,a:angle},anchor:preview?.anchor};}
+  if(isFloorMode())return {pose:selectFloorPose(s,selectedFloor,{...p,a:angle},!!liaisonActive())??{...p,a:angle}};
   if(mode&&liaisonActive()){
-    if(ajustable(mode))return joindre(s,mode,p,angle);
-    if(mode==='mur'||mode==='porte')return {...joinWall(s,p,angle),a:angle};
+    if(ajustable(mode))return resolveJoint(s,mode,p,angle);
+    if(mode==='mur'||mode==='porte')return resolveWallJoint(s,p,angle);
   }
-  return {...p,a:angle};
+  return {pose:{...p,a:angle}};
 }
+function getPlace():Pose{return resolvePlace().pose;}
+function updateAnchorStatus(anchor:JointAnchor|undefined,valid:boolean,linked=!!mode&&!isFloorMode()&&!!liaisonActive()&&(ajustable(mode)||mode==='mur'||mode==='porte')){
+  const badge=$('build-anchor-status'),{state,label}=anchorFeedback(linked,anchor,valid);
+  badge.hidden=!label;badge.dataset.anchor=state;
+  if(badge.textContent!==label)badge.textContent=label;
+}
+function updatePlaceAppearance(valid:boolean){$('place').classList.toggle('primary',valid);}
+
 $('snap').onclick=()=>{const next=toggleLiaison(mode,explicitAlignment,snapWalls,snapFurniture);explicitAlignment=next.explicit;snapWalls=next.walls;snapFurniture=next.furniture;highlightBuild();renderGhost();hud();};
 surveyAlign.onclick=()=>{
   if(blocked()||!mode||isFloorMode()||movingId)return;const match=alignChalk(session,mode,getPlace(),allowCrate);if(!match)return;
@@ -787,11 +796,13 @@ function renderGhost(){
     ferrurePreviewValid=false;scene.setGhost?.('etabli',p,p.a,shown.ok);
     const status=$('build-placement-status'),label=shown.ok?'0 matériaux · Déplacement possible':shown.why;
     if(status.textContent!==label)status.textContent=label;status.dataset.valid=String(shown.ok);
+    updateAnchorStatus(shown.anchor,shown.ok);updatePlaceAppearance(shown.ok);
     $<HTMLButtonElement>('place').disabled=!shown.plan;
     return;
   }
-  const p=mode?getPlace():null;
+  const resolved=mode?resolvePlace():null,p=resolved?.pose??null;
   ferrurePreviewValid=!!mode&&!!p&&checkBuild(mode,p,p.a,allowCrate).ok&&!cableBuildBlocked(s,cableAssetsReady(),mode,p);
+  updateAnchorStatus(resolved?.anchor,ferrurePreviewValid);if(mode)updatePlaceAppearance(ferrurePreviewValid);
   scene.setGhost?.(isFloorMode()&&!selectedFloor?null:mode,p,p?.a??angle,ferrurePreviewValid,isFloorMode()?selectedFloor:undefined);
 }
 function prepareBuild(selected:Build='feu'){
@@ -1040,7 +1051,7 @@ function hud(){
   if(leavingQuayAction&&!blocked()&&!mode)$('gather').focus({preventScroll:true});
   localCargo=!blocked()&&foot?.kind==='cargo';
   const ouvrage=foot&&!blocked()&&!surveying?aideOuvrageGoulet(s,foot):null;
-  const site=mode?getPlace():null;
+  const resolvedSite=mode?resolvePlace():null,site=resolvedSite?.pose??null;
   const check=movingId?movePreview.current():mode&&site&&checkBuild(mode,site,site.a,allowCrate);
   const match=!movingId&&mode&&site&&!isFloorMode()?alignChalk(session,mode,site,allowCrate):null;surveyAlign.hidden=!match;
   const aligned=!!match&&explicitAlignment&&match.angle===angle&&match.point.x===site?.x&&match.point.z===site?.z;surveyAlign.textContent=aligned?'Aligné':'Aligner';surveyAlign.setAttribute('aria-pressed',String(aligned));
@@ -1063,7 +1074,7 @@ function hud(){
     useCrateButton.setAttribute('aria-pressed',String(allowCrate));
     const sources=[fromCable?'dont '+fromCable+' du bac':'',allowCrate&&fromCrate?'casier : '+fromCrate:''].filter(Boolean).join(' · ');
     const manque=mode==='etabli'&&!check.ok&&check.why==='Il faut '+costText(costs.etabli)?benchBagShortfall():'';
-    const label=check.ok?costText(costs[mode])+(mode==='mur'&&useMetalFeet?' + 1 paire':'')+' · '+(sources||(site.angleSol?'Angle '+site.angleSol+'°':mode==='mur'&&snapWalls&&!explicitAlignment?'Jonction auto':'Pose possible')):
+    const label=check.ok?costText(costs[mode])+(mode==='mur'&&useMetalFeet?' + 1 paire':'')+' · '+(sources||(site.angleSol?'Angle '+site.angleSol+'°':'Pose possible')):
       check.why+(manque?' · Manque au sac : '+manque:'');
     const status=$('build-placement-status');
     const onFloor=isFloorMode()&&selectedFloor?floorPreview(s,selectedFloor,site):null;
@@ -1071,6 +1082,7 @@ function hud(){
     const floorLabel=onFloor?'Caillebotis n° '+onFloor.id.slice(5)+' · +11,24 cm · ':'';
     if(status.textContent!==floorLabel+visibleLabel)status.textContent=floorLabel+visibleLabel;
     status.dataset.valid=String(check.ok&&!cableUnavailable);
+    updateAnchorStatus(resolvedSite?.anchor,check.ok&&!cableUnavailable);updatePlaceAppearance(check.ok&&!cableUnavailable);
     $<HTMLButtonElement>('place').disabled=cableUnavailable||isFloorMode()&&!check.ok||mode==='caillebotis'&&site.angleSol!==undefined&&buildModelStatus(mode,site)!=='blender';
   }
   let direction:number|null=null;

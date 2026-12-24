@@ -414,3 +414,8 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 .builder .ferrure-icon {fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 
 .floor-placement:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-block:4px}#floor-next{flex-basis:100%}.floor-placement button{flex:1;min-width:0}.floor-placement button[aria-pressed=true]{border-color:#f6dfa3;box-shadow:inset 0 0 0 1px #f6dfa3}
+
+#build-anchor-status {display:block;flex:0 0 100%;font-size:.78rem;color:var(--foam);line-height:1.2}
+#build-anchor-status[data-anchor=confirme] {color:#d3ebcc}
+#build-anchor-status[data-anchor=refuse] {color:#f2b49e}
+.build-status-row:has(#build-anchor-status:not([hidden])) {flex-wrap:wrap}

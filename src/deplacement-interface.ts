@@ -5,7 +5,7 @@ export function createMovePreview(){
  let shown:BuildingMovePreview|undefined;
  function show(world:State,id:string,point:P,a:number,linked:boolean,blockedReason=''){
    const preview=previewBuildingMove(world,id,point,a,linked);
-   shown=blockedReason?{ok:false,why:blockedReason,pose:preview.pose}:preview;
+   shown=blockedReason?{ok:false,why:blockedReason,pose:preview.pose,anchor:preview.anchor}:preview;
    return shown;
  }
  return {

@@ -3,6 +3,8 @@ import {furnitureBody} from './solides-usage.ts';
 import {frame,WALL} from './solides.ts';
 
 export type Pose=P&{a:number;angleSol?:number};
+export type JointAnchor={kind:'extrémité'|'paroi'|'angle'|'caillebotis';ids:string[];point:P};
+export type JointResolution={pose:Pose;anchor?:JointAnchor};
 type Piece=Pose&{kind:Build};
 
 // Deux murs en angle aigu ont leurs centres très proches. Seule la
@@ -61,17 +63,17 @@ export function conflit(a:Piece,b:Piece):boolean|undefined{
   }
   return !separe(A)&&!separe(B);
 }
-export function joindre(s:State,kind:Build,p:P,a:number):Pose{
+export function resolveJoint(s:State,kind:Build,p:P,a:number):JointResolution{
   const taille=tailles[kind],libre={x:p.x,z:p.z,a};
-  if(!taille)return libre;
+  if(!taille)return {pose:libre};
   const murs=s.buildings.filter(b=>b.kind==='mur'&&Math.hypot(p.x-b.x,p.z-b.z)<3);
   const sol=kind==='caillebotis';
-  let best:Pose=libre,score=.94;
-  function propose(q:Pose,priorite=0){
+  let best:Pose=libre,score=.94,anchor:JointAnchor|undefined;
+  function propose(q:Pose,source:JointAnchor,priorite=0){
     const ecart=Math.hypot(p.x-q.x,p.z-q.z)-priorite;
     if(ecart>=score)return;
     const piece={...q,kind};
-    if(!s.buildings.some(b=>conflit(piece,b))){best=q;score=ecart;}
+    if(!s.buildings.some(b=>conflit(piece,b))){best=q;score=ecart;anchor=source;}
   }
   for(const [i,m] of murs.entries()){
     const axe=frame(m,m.a),local=axe.local(p);
@@ -79,10 +81,11 @@ export function joindre(s:State,kind:Build,p:P,a:number):Pose{
     const limite=1.3-taille[0];
     const x=Math.max(-limite,Math.min(limite,local.x));
     const adosse=(u:number)=>({...point(m,m.a,u,sens*(taille[1]+(sens>0?WALL.maxZ:-WALL.minZ))),a:-m.a+(sens<0?Math.PI:0)});
-    propose(adosse(x));
+    const face=(u:number):JointAnchor=>({kind:'paroi',ids:[m.id],point:point(m,m.a,u,sens*(sens>0?WALL.maxZ:-WALL.minZ))});
+    propose(adosse(x),face(x));
     // À un retour de mur, glisser juste assez pour dégager le poteau.
     if(!sol&&murs.length>1)for(const d of [-1,1])for(const jeu of [.195,.265])
-      propose(adosse(d*(limite-jeu)));
+      propose(adosse(d*(limite-jeu)),face(d*(limite-jeu)));
     if(!sol)continue;
     for(const n of murs.slice(i+1))for(const u of [-1,1])for(const v of [-1,1]){
       const coin=point(m,m.a,1.3*u,0),autre=point(n,n.a,1.3*v,0);
@@ -99,7 +102,7 @@ export function joindre(s:State,kind:Build,p:P,a:number):Pose{
       const left=frame(coin,-yaw).local(m).x<0;
       const l=cote(left?m:n),r=cote(left?n:m);
       const q=point(coin,-yaw,(l-r)/(2*Math.cos(h)),(l+r+.004)/(2*Math.sin(h))+triangle(angleSol).demi);
-      propose({...q,a:yaw,angleSol},.32);
+      propose({...q,a:yaw,angleSol},{kind:'angle',ids:[m.id,n.id],point:coin},.32);
     }
   }
   if(sol)for(const b of s.buildings)if(b.kind===kind&&Math.hypot(p.x-b.x,p.z-b.z)<2.6){
@@ -107,11 +110,12 @@ export function joindre(s:State,kind:Build,p:P,a:number):Pose{
       // Only the free base (+Z) has a centred, straight square continuation.
       // The usual polygon checks reject overhang into either wall or other floor.
       const {demi}=triangle(b.angleSol);
-      if(frame(b,-b.a).local(p).z>=demi-.15)propose({...point(b,-b.a,0,demi+.75),a:b.a},.1);
+      if(frame(b,-b.a).local(p).z>=demi-.15)propose({...point(b,-b.a,0,demi+.75),a:b.a},{kind:'caillebotis',ids:[b.id],point:point(b,-b.a,0,demi)},.1);
       continue;
     }
     for(const [x,z] of [[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]])
-      propose({...point(b,-b.a,x,z),a:b.a},.1);
+      propose({...point(b,-b.a,x,z),a:b.a},{kind:'caillebotis',ids:[b.id],point:point(b,-b.a,x/2,z/2)},.1);
   }
-  return best;
+  return {pose:best,...(anchor?{anchor}:{})};
 }
+export function joindre(s:State,kind:Build,p:P,a:number):Pose{return resolveJoint(s,kind,p,a).pose;}

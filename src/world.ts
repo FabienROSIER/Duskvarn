@@ -1,5 +1,5 @@
 import {floorContains,floorSurface,supportFor,supportDependents,validateSupportGraph,SQUARE_WALK_SURFACE} from './construction-support.ts';
-import {angleAigu,conflit,contour,joindre,triangle} from './jonctions.ts';
+import {angleAigu,conflit,contour,resolveJoint,triangle,type JointAnchor,type JointResolution} from './jonctions.ts';
 import {aulnaieDeck,veillemerDeck,VEILLEMER_CLAIE,VEILLEMER_CORDAGE,PONTON_AULNAIE,DIGUE_MANIVELLE,type DiguePosition} from './aulnaie.ts';
 import {aiguillesDeck,aiguillesService} from './aiguilles.ts';
 import {CONSEQUENCES_CITE,CHANTIER,dansChantierCite,dansJardinsCite,heightOuvrageCite,siteCite,
@@ -723,7 +723,7 @@ export function place(s:State,kind:Build,p:P&{angleSol?:number},a:number,allowCr
 /** First relocation tranche: a paid, ordinary workbench, carried a short distance. */
 type MovePose=P&{a:number};
 export type BuildingMovePlan=Readonly<{id:string;origin:Readonly<MovePose>;pose:Readonly<MovePose>;epoch:object}>;
-export type BuildingMovePreview=Result&{pose?:MovePose;plan?:BuildingMovePlan};
+export type BuildingMovePreview=Result&{pose?:MovePose;plan?:BuildingMovePlan;anchor?:JointAnchor};
 const MOVE_REACH=3.5;
 // Ephemeral owner token, never serialized: an A→B→A move or a fresh loaded
 // world must not revive an old confirmation, even when coordinates match.
@@ -776,9 +776,10 @@ export function previewBuildingMove(s:State,id:string,p:P,a:number,linked=true):
   const requested={x:p?.x,z:p?.z,a};
   const valid=validMovePose(s,b,requested);if(!valid.ok)return valid;
   const view=moveView(s,b);
-  const pose=movePose(linked?joindre(view,'etabli',p,a):requested);
+  const resolved:JointResolution=linked?resolveJoint(view,'etabli',p,a):{pose:requested};
+  const pose=movePose(resolved.pose);
   const result=checkBuildingMove(s,b,view,pose);
-  return {...result,pose,...(result.ok?{plan:Object.freeze({id,origin:Object.freeze(movePose(b)),pose:Object.freeze(movePose(pose)),epoch:moveEpoch(b)})}:{})};
+  return {...result,pose,anchor:resolved.anchor,...(result.ok?{plan:Object.freeze({id,origin:Object.freeze(movePose(b)),pose:Object.freeze(movePose(pose)),epoch:moveEpoch(b)})}:{})};
 }
 export function commitBuildingMove(s:State,plan:BuildingMovePlan):Result{
   if(!plan||!plan.origin||!plan.pose)return refused('Aucun déplacement préparé.');
@@ -2169,19 +2170,19 @@ export function assemble(s:State,id:string):Result{
 }
 
 // Endpoints follow the local X axis of the rendered wall.
-export function joinWall(s:State,p:P,a:number):P{
-  let nearest=p,limit=.94;
+export function resolveWallJoint(s:State,p:P,a:number):JointResolution{
+  let nearest=p,limit=.94,anchor:JointAnchor|undefined;
   for(const b of s.buildings)if(b.kind==='mur'||b.kind==='porte'){
     for(const i of [-1,1])for(const j of [-1,1]){
       const x=b.x+1.3*(i*Math.cos(b.a)+j*Math.cos(a));
       const z=b.z+1.3*(i*Math.sin(b.a)+j*Math.sin(a));
       const gap=dist(p,{x,z});
-      if(gap<limit&&(dist(b,{x,z})>=1.7||b.kind==='mur'&&angleAigu(b,{x,z,a}))){nearest={x,z};limit=gap;}
+      if(gap<limit&&(dist(b,{x,z})>=1.7||b.kind==='mur'&&angleAigu(b,{x,z,a}))){nearest={x,z};limit=gap;anchor={kind:'extrémité',ids:[b.id],point:{x:b.x+1.3*i*Math.cos(b.a),z:b.z+1.3*i*Math.sin(b.a)}};}
     }
   }
-  return nearest;
+  return {pose:{...nearest,a},...(anchor?{anchor}:{})};
 }
-
+export function joinWall(s:State,p:P,a:number):P{const {pose}=resolveWallJoint(s,p,a);return {x:pose.x,z:pose.z};}
 
 export const jobs=[
   {kind:'jardin',job:'fruit',name:'Baies',input:'baies',cost:1,output:'baies',amount:4,seconds:90},
