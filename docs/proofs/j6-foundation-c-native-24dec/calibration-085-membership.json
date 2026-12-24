@@ -1,0 +1,1582 @@
+{
+  "referenceA": "14289860c98e32788bc85ef685e993075776f5a2236b0991e8a35687fbb0a3f3",
+  "selection": "max A-accepted per chunk over both seeds, tie seed then chunk ascending; selected before C",
+  "top3": [
+    {
+      "seed": 233,
+      "chunk": 85,
+      "n": 40
+    },
+    {
+      "seed": 233,
+      "chunk": 82,
+      "n": 39
+    },
+    {
+      "seed": 233,
+      "chunk": 92,
+      "n": 34
+    }
+  ],
+  "payloadHash": "51f55c5738e4543bbd47675ed877e9129dc03e9f154482f985921e5c378a4b4e",
+  "rows": [
+    {
+      "index": 10880,
+      "pose": {
+        "x": 1,
+        "z": 9,
+        "a": 0
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10881,
+      "pose": {
+        "x": 1,
+        "z": 9,
+        "a": 0.7853981633974483
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10882,
+      "pose": {
+        "x": 1,
+        "z": 9,
+        "a": 1.5707963267948966
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10883,
+      "pose": {
+        "x": 1,
+        "z": 9,
+        "a": 2.356194490192345
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10884,
+      "pose": {
+        "x": 1,
+        "z": 9,
+        "a": 3.141592653589793
+      },
+      "A": false,
+      "C": true,
+      "headroom": 2.8688240253315964,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10885,
+      "pose": {
+        "x": 1,
+        "z": 9,
+        "a": 3.9269908169872414
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10886,
+      "pose": {
+        "x": 1,
+        "z": 9,
+        "a": 4.71238898038469
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10887,
+      "pose": {
+        "x": 1,
+        "z": 9,
+        "a": 5.497787143782138
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10888,
+      "pose": {
+        "x": 1,
+        "z": 10,
+        "a": 0
+      },
+      "A": false,
+      "C": true,
+      "headroom": 2.9052525661086217,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10889,
+      "pose": {
+        "x": 1,
+        "z": 10,
+        "a": 0.7853981633974483
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10890,
+      "pose": {
+        "x": 1,
+        "z": 10,
+        "a": 1.5707963267948966
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10891,
+      "pose": {
+        "x": 1,
+        "z": 10,
+        "a": 2.356194490192345
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10892,
+      "pose": {
+        "x": 1,
+        "z": 10,
+        "a": 3.141592653589793
+      },
+      "A": false,
+      "C": true,
+      "headroom": 2.8675755507668024,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10893,
+      "pose": {
+        "x": 1,
+        "z": 10,
+        "a": 3.9269908169872414
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10894,
+      "pose": {
+        "x": 1,
+        "z": 10,
+        "a": 4.71238898038469
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10895,
+      "pose": {
+        "x": 1,
+        "z": 10,
+        "a": 5.497787143782138
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10896,
+      "pose": {
+        "x": 1,
+        "z": 11,
+        "a": 0
+      },
+      "A": false,
+      "C": true,
+      "headroom": 2.90726876754507,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10897,
+      "pose": {
+        "x": 1,
+        "z": 11,
+        "a": 0.7853981633974483
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10898,
+      "pose": {
+        "x": 1,
+        "z": 11,
+        "a": 1.5707963267948966
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10899,
+      "pose": {
+        "x": 1,
+        "z": 11,
+        "a": 2.356194490192345
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10900,
+      "pose": {
+        "x": 1,
+        "z": 11,
+        "a": 3.141592653589793
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10901,
+      "pose": {
+        "x": 1,
+        "z": 11,
+        "a": 3.9269908169872414
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10902,
+      "pose": {
+        "x": 1,
+        "z": 11,
+        "a": 4.71238898038469
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10903,
+      "pose": {
+        "x": 1,
+        "z": 11,
+        "a": 5.497787143782138
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10904,
+      "pose": {
+        "x": 1,
+        "z": 12,
+        "a": 0
+      },
+      "A": false,
+      "C": true,
+      "headroom": 2.9090905338359367,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10905,
+      "pose": {
+        "x": 1,
+        "z": 12,
+        "a": 0.7853981633974483
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10906,
+      "pose": {
+        "x": 1,
+        "z": 12,
+        "a": 1.5707963267948966
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10907,
+      "pose": {
+        "x": 1,
+        "z": 12,
+        "a": 2.356194490192345
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10908,
+      "pose": {
+        "x": 1,
+        "z": 12,
+        "a": 3.141592653589793
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10909,
+      "pose": {
+        "x": 1,
+        "z": 12,
+        "a": 3.9269908169872414
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10910,
+      "pose": {
+        "x": 1,
+        "z": 12,
+        "a": 4.71238898038469
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10911,
+      "pose": {
+        "x": 1,
+        "z": 12,
+        "a": 5.497787143782138
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10912,
+      "pose": {
+        "x": 1,
+        "z": 13,
+        "a": 0
+      },
+      "A": false,
+      "C": true,
+      "headroom": 2.910613005463828,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10913,
+      "pose": {
+        "x": 1,
+        "z": 13,
+        "a": 0.7853981633974483
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10914,
+      "pose": {
+        "x": 1,
+        "z": 13,
+        "a": 1.5707963267948966
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10915,
+      "pose": {
+        "x": 1,
+        "z": 13,
+        "a": 2.356194490192345
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10916,
+      "pose": {
+        "x": 1,
+        "z": 13,
+        "a": 3.141592653589793
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10917,
+      "pose": {
+        "x": 1,
+        "z": 13,
+        "a": 3.9269908169872414
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10918,
+      "pose": {
+        "x": 1,
+        "z": 13,
+        "a": 4.71238898038469
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10919,
+      "pose": {
+        "x": 1,
+        "z": 13,
+        "a": 5.497787143782138
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10920,
+      "pose": {
+        "x": 1,
+        "z": 14,
+        "a": 0
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.911815947318657,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10921,
+      "pose": {
+        "x": 1,
+        "z": 14,
+        "a": 0.7853981633974483
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10922,
+      "pose": {
+        "x": 1,
+        "z": 14,
+        "a": 1.5707963267948966
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10923,
+      "pose": {
+        "x": 1,
+        "z": 14,
+        "a": 2.356194490192345
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10924,
+      "pose": {
+        "x": 1,
+        "z": 14,
+        "a": 3.141592653589793
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10925,
+      "pose": {
+        "x": 1,
+        "z": 14,
+        "a": 3.9269908169872414
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10926,
+      "pose": {
+        "x": 1,
+        "z": 14,
+        "a": 4.71238898038469
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10927,
+      "pose": {
+        "x": 1,
+        "z": 14,
+        "a": 5.497787143782138
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10928,
+      "pose": {
+        "x": 1,
+        "z": 15,
+        "a": 0
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10929,
+      "pose": {
+        "x": 1,
+        "z": 15,
+        "a": 0.7853981633974483
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10930,
+      "pose": {
+        "x": 1,
+        "z": 15,
+        "a": 1.5707963267948966
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10931,
+      "pose": {
+        "x": 1,
+        "z": 15,
+        "a": 2.356194490192345
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10932,
+      "pose": {
+        "x": 1,
+        "z": 15,
+        "a": 3.141592653589793
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10933,
+      "pose": {
+        "x": 1,
+        "z": 15,
+        "a": 3.9269908169872414
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10934,
+      "pose": {
+        "x": 1,
+        "z": 15,
+        "a": 4.71238898038469
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10935,
+      "pose": {
+        "x": 1,
+        "z": 15,
+        "a": 5.497787143782138
+      },
+      "A": false,
+      "C": false,
+      "reason": "réserve protection"
+    },
+    {
+      "index": 10936,
+      "pose": {
+        "x": 1,
+        "z": 16,
+        "a": 0
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.913325664456041,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10937,
+      "pose": {
+        "x": 1,
+        "z": 16,
+        "a": 0.7853981633974483
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10938,
+      "pose": {
+        "x": 1,
+        "z": 16,
+        "a": 1.5707963267948966
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10939,
+      "pose": {
+        "x": 1,
+        "z": 16,
+        "a": 2.356194490192345
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10940,
+      "pose": {
+        "x": 1,
+        "z": 16,
+        "a": 3.141592653589793
+      },
+      "A": false,
+      "C": true,
+      "headroom": 2.875202183608147,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10941,
+      "pose": {
+        "x": 1,
+        "z": 16,
+        "a": 3.9269908169872414
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10942,
+      "pose": {
+        "x": 1,
+        "z": 16,
+        "a": 4.71238898038469
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8834715320722806,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10943,
+      "pose": {
+        "x": 1,
+        "z": 16,
+        "a": 5.497787143782138
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8951029871942993,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10944,
+      "pose": {
+        "x": 1,
+        "z": 17,
+        "a": 0
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.9135689726727,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10945,
+      "pose": {
+        "x": 1,
+        "z": 17,
+        "a": 0.7853981633974483
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10946,
+      "pose": {
+        "x": 1,
+        "z": 17,
+        "a": 1.5707963267948966
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10947,
+      "pose": {
+        "x": 1,
+        "z": 17,
+        "a": 2.356194490192345
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10948,
+      "pose": {
+        "x": 1,
+        "z": 17,
+        "a": 3.141592653589793
+      },
+      "A": false,
+      "C": true,
+      "headroom": 2.878547722431914,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10949,
+      "pose": {
+        "x": 1,
+        "z": 17,
+        "a": 3.9269908169872414
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10950,
+      "pose": {
+        "x": 1,
+        "z": 17,
+        "a": 4.71238898038469
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.889866196362503,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10951,
+      "pose": {
+        "x": 1,
+        "z": 17,
+        "a": 5.497787143782138
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.899518044172737,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10952,
+      "pose": {
+        "x": 1,
+        "z": 18,
+        "a": 0
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.9133519120818545,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10953,
+      "pose": {
+        "x": 1,
+        "z": 18,
+        "a": 0.7853981633974483
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10954,
+      "pose": {
+        "x": 1,
+        "z": 18,
+        "a": 1.5707963267948966
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10955,
+      "pose": {
+        "x": 1,
+        "z": 18,
+        "a": 2.356194490192345
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10956,
+      "pose": {
+        "x": 1,
+        "z": 18,
+        "a": 3.141592653589793
+      },
+      "A": false,
+      "C": true,
+      "headroom": 2.8814543164602524,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10957,
+      "pose": {
+        "x": 1,
+        "z": 18,
+        "a": 3.9269908169872414
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.885931420407753,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10958,
+      "pose": {
+        "x": 1,
+        "z": 18,
+        "a": 4.71238898038469
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8959916398199304,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10959,
+      "pose": {
+        "x": 1,
+        "z": 18,
+        "a": 5.497787143782138
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.903656009968801,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10960,
+      "pose": {
+        "x": 1,
+        "z": 19,
+        "a": 0
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.9125553056774853,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10961,
+      "pose": {
+        "x": 1,
+        "z": 19,
+        "a": 0.7853981633974483
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10962,
+      "pose": {
+        "x": 1,
+        "z": 19,
+        "a": 1.5707963267948966
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10963,
+      "pose": {
+        "x": 1,
+        "z": 19,
+        "a": 2.356194490192345
+      },
+      "A": false,
+      "C": true,
+      "headroom": 2.887313399307281,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10964,
+      "pose": {
+        "x": 1,
+        "z": 19,
+        "a": 3.141592653589793
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8839314843178667,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10965,
+      "pose": {
+        "x": 1,
+        "z": 19,
+        "a": 3.9269908169872414
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8912878027941935,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10966,
+      "pose": {
+        "x": 1,
+        "z": 19,
+        "a": 4.71238898038469
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.9018116410678965,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10967,
+      "pose": {
+        "x": 1,
+        "z": 19,
+        "a": 5.497787143782138
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.907220425830862,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10968,
+      "pose": {
+        "x": 1,
+        "z": 20,
+        "a": 0
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.9102196934565585,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10969,
+      "pose": {
+        "x": 1,
+        "z": 20,
+        "a": 0.7853981633974483
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10970,
+      "pose": {
+        "x": 1,
+        "z": 20,
+        "a": 1.5707963267948966
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10971,
+      "pose": {
+        "x": 1,
+        "z": 20,
+        "a": 2.356194490192345
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8873603975615008,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10972,
+      "pose": {
+        "x": 1,
+        "z": 20,
+        "a": 3.141592653589793
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8863969487935672,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10973,
+      "pose": {
+        "x": 1,
+        "z": 20,
+        "a": 3.9269908169872414
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.896484525618508,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10974,
+      "pose": {
+        "x": 1,
+        "z": 20,
+        "a": 4.71238898038469
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.906977137878252,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10975,
+      "pose": {
+        "x": 1,
+        "z": 20,
+        "a": 5.497787143782138
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10976,
+      "pose": {
+        "x": 1,
+        "z": 21,
+        "a": 0
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.907462103434794,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10977,
+      "pose": {
+        "x": 1,
+        "z": 21,
+        "a": 0.7853981633974483
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.9034645265432246,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10978,
+      "pose": {
+        "x": 1,
+        "z": 21,
+        "a": 1.5707963267948966
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10979,
+      "pose": {
+        "x": 1,
+        "z": 21,
+        "a": 2.356194490192345
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8873754709943364,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10980,
+      "pose": {
+        "x": 1,
+        "z": 21,
+        "a": 3.141592653589793
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.888739224304415,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10981,
+      "pose": {
+        "x": 1,
+        "z": 21,
+        "a": 3.9269908169872414
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.9015584752996815,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10982,
+      "pose": {
+        "x": 1,
+        "z": 21,
+        "a": 4.71238898038469
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10983,
+      "pose": {
+        "x": 1,
+        "z": 21,
+        "a": 5.497787143782138
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10984,
+      "pose": {
+        "x": 1,
+        "z": 22,
+        "a": 0
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10985,
+      "pose": {
+        "x": 1,
+        "z": 22,
+        "a": 0.7853981633974483
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.898649999059554,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10986,
+      "pose": {
+        "x": 1,
+        "z": 22,
+        "a": 1.5707963267948966
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.890981267609129,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10987,
+      "pose": {
+        "x": 1,
+        "z": 22,
+        "a": 2.356194490192345
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8869441230964887,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10988,
+      "pose": {
+        "x": 1,
+        "z": 22,
+        "a": 3.141592653589793
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8909074887481316,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10989,
+      "pose": {
+        "x": 1,
+        "z": 22,
+        "a": 3.9269908169872414
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.9065467225095674,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10990,
+      "pose": {
+        "x": 1,
+        "z": 22,
+        "a": 4.71238898038469
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10991,
+      "pose": {
+        "x": 1,
+        "z": 22,
+        "a": 5.497787143782138
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10992,
+      "pose": {
+        "x": 1,
+        "z": 23,
+        "a": 0
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10993,
+      "pose": {
+        "x": 1,
+        "z": 23,
+        "a": 0.7853981633974483
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8935895989315843,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10994,
+      "pose": {
+        "x": 1,
+        "z": 23,
+        "a": 1.5707963267948966
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.887094432189363,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10995,
+      "pose": {
+        "x": 1,
+        "z": 23,
+        "a": 2.356194490192345
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8851153564143464,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10996,
+      "pose": {
+        "x": 1,
+        "z": 23,
+        "a": 3.141592653589793
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8930832711134316,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10997,
+      "pose": {
+        "x": 1,
+        "z": 23,
+        "a": 3.9269908169872414
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.9112538795577643,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 10998,
+      "pose": {
+        "x": 1,
+        "z": 23,
+        "a": 4.71238898038469
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 10999,
+      "pose": {
+        "x": 1,
+        "z": 23,
+        "a": 5.497787143782138
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 11000,
+      "pose": {
+        "x": 1,
+        "z": 24,
+        "a": 0
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 11001,
+      "pose": {
+        "x": 1,
+        "z": 24,
+        "a": 0.7853981633974483
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.8881009477022297,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 11002,
+      "pose": {
+        "x": 1,
+        "z": 24,
+        "a": 1.5707963267948966
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.882952370802958,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 11003,
+      "pose": {
+        "x": 1,
+        "z": 24,
+        "a": 2.356194490192345
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.882965934058541,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 11004,
+      "pose": {
+        "x": 1,
+        "z": 24,
+        "a": 3.141592653589793
+      },
+      "A": true,
+      "C": true,
+      "headroom": 2.895322823808737,
+      "probes": 637,
+      "up": 24,
+      "down": 24
+    },
+    {
+      "index": 11005,
+      "pose": {
+        "x": 1,
+        "z": 24,
+        "a": 3.9269908169872414
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 11006,
+      "pose": {
+        "x": 1,
+        "z": 24,
+        "a": 4.71238898038469
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    },
+    {
+      "index": 11007,
+      "pose": {
+        "x": 1,
+        "z": 24,
+        "a": 5.497787143782138
+      },
+      "A": false,
+      "C": false,
+      "reason": "approche basse"
+    }
+  ]
+}
