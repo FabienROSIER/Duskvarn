@@ -1326,15 +1326,15 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   let hero:Awaited<ReturnType<typeof makeBlenderHero>>|undefined;
   const loadedHeroes=new WeakMap<T.Object3D,Awaited<ReturnType<typeof makeBlenderHero>>>();
-  canvas.dataset.hero='attente';canvas.dataset.axeModel='attente';
+  canvas.dataset.hero='attente';canvas.dataset.axeModel='attente';canvas.dataset.heroUpgrades='attente';
   function publishAxeStatus(status:string){canvas.dataset.axeModel=status;canvas.dispatchEvent(new Event('axe-model-status'));}
   const heroDisplay=createStrictHeroSlot(entity.model,async attempt=>{
     const {makeBlenderHero}=await import('./heros-blender.ts');
     const asset=heroRetryUrl(new URL('./assets/naufrage.glb',import.meta.url).href,attempt);
-    const model=await makeBlenderHero(asset,(x,z)=>worldHeight(liveSeed,x,z),status=>{if(heroDisplay.model()===model.scene)publishAxeStatus(status);});
+    const model=await makeBlenderHero(asset,(x,z)=>worldHeight(liveSeed,x,z),status=>{if(heroDisplay.model()===model.scene)publishAxeStatus(status);},status=>{if(heroDisplay.model()===model.scene){canvas.dataset.heroUpgrades=status;canvas.dispatchEvent(new Event('hero-upgrades-status'));}});
     loadedHeroes.set(model.scene,model);return model.scene;
   },model=>{loadedHeroes.get(model)?.disposeTools();releaseStaticModel(model);},12000,status=>{
-    if(status==='blender'){const model=heroDisplay.model();hero=model?loadedHeroes.get(model):undefined;hero?.requestAxe();}
+    if(status==='blender'){const model=heroDisplay.model();hero=model?loadedHeroes.get(model):undefined;hero?.requestAxe();hero?.requestUpgrades();}
     canvas.dataset.hero=status;canvas.dispatchEvent(new Event('hero-model-status'));
   });
   let carreletScene:ReturnType<typeof createCarreletScene>|undefined;
@@ -1356,6 +1356,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(canotAttempted)preloadCanot(true);
     if(resourceAttempted)preloadResources(true);
     hero?.retryAxe();
+    hero?.retryUpgrades();
     hero?.retryPic();
     hero?.retryCape();
     for(const slot of [casierAsset,benchAsset,ateliersAsset])if(slot.status()==='indisponible')void slot.request(true);
@@ -1938,7 +1939,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }else if(cloches)playerShadow.position.set(player.x,y+.035,player.z);
     else alignToGround(s,player.x,player.z,playerShadow);
     if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+(cloches?'cloches':s.region),
-      dt,speed,reduced,action,carryWeight,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,equiper:variantes.equiper,lame:s.atelier?.lame,axe2:s.atelier?.axe2,pick2:s.atelier?.pick2,jacket2:s.atelier?.jacket2,equippedPic:s.atelier?.pic,equippedCape:s.atelier?.cape,elapsed,seat:sailing?skiff.group:undefined});
+      dt,speed,reduced,action,carryWeight,oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,lame:s.atelier?.lame,axe2:s.atelier?.axe2,pick2:s.atelier?.pick2,jacket2:s.atelier?.jacket2,equippedPic:s.atelier?.pic,equippedCape:s.atelier?.cape,elapsed,seat:sailing?skiff.group:undefined});
+    for(const [key,value] of Object.entries({axeVersion:s.axe?hero?.actualGear.axe??'none':'none',picVersion:s.atelier?.pic?hero?.actualGear.pic??'none':'none',capeVersion:s.atelier?.cape?hero?.actualGear.cape??'none':'none'}))if(canvas.dataset[key]!==value)canvas.dataset[key]=value;
     const capeMode=!s.atelier?.cape?'none':modern&&hero?.capeVisible?'blender':'secours';
     if(canvas.dataset.cape!==capeMode)canvas.dataset.cape=capeMode;
     const picMode=!s.atelier?.pic?'none':hero?.hasPic?'blender':'secours';
