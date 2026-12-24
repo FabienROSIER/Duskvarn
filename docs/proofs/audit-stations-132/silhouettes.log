@@ -1,0 +1,37 @@
+src/assets/mur.glb Wall tris 1654 aabb [-1.385, 1.385, -0.22, 2.23, -0.195, 0.265] sha256 06d9e28afca32d7d2a1309b64466a69db5924798af35b015deace74f1a3ff08a
+src/assets/ateliers-ameliorations.glb Mur tris 2674 aabb [-1.385, 1.385, -0.22, 2.23, -0.195, 0.265] sha256 c5b0e5998a7a715f6efb0c439d5fed6c4a504ec79b1e9570f998c5408b903726
+Mur I > révision II shared geometric triangles at 1e-5 1654
+front silhouette xor/union 1.57 % mask 99445
+side silhouette xor/union 21.29 % mask 21874
+oblique silhouette xor/union 1.67 % mask 94935
+src/assets/construction-bois.glb WallII tris 1714 aabb [-1.385, 1.385, -0.22, 2.23, -0.195, 0.265] sha256 52abb5fab7e00f175024513ce79f71463c926d8af4d9e043fdebbf56fa203b79
+src/assets/ateliers-ameliorations.glb Mur tris 2674 aabb [-1.385, 1.385, -0.22, 2.23, -0.195, 0.265] sha256 c5b0e5998a7a715f6efb0c439d5fed6c4a504ec79b1e9570f998c5408b903726
+Mur II historique > révision II shared geometric triangles at 1e-5 1714
+front silhouette xor/union 1.44 % mask 99445
+side silhouette xor/union 9.92 % mask 21874
+oblique silhouette xor/union 1.66 % mask 94935
+src/assets/etabli.glb Workbench tris 1620 aabb [-1.053066, 1.142, -0.117949, 1.321, -0.500286, 0.506778] sha256 591b625ffbddbd1634c01c5aa5d55f2fd845bb0226c03a2edf83fc0d803c4f9d
+src/assets/ateliers-ameliorations.glb Etabli tris 2892 aabb [-1.053066, 1.142, -0.117949, 1.595, -0.500286, 0.506778] sha256 c5b0e5998a7a715f6efb0c439d5fed6c4a504ec79b1e9570f998c5408b903726
+Établi I > révision II shared geometric triangles at 1e-5 860
+front silhouette xor/union 38.47 % mask 58117
+side silhouette xor/union 14.17 % mask 38660
+oblique silhouette xor/union 25.49 % mask 75084
+art/da-public-2212/ateliers/Ateliers.glb WorkbenchII tris 1932 aabb [-1.053066, 1.142, -0.117949, 1.321, -0.500286, 0.506778] sha256 68adc7da43c2aac0cc16fb097237d7770719d3abbb81f28f8a12aa66c45e7738
+src/assets/ateliers-ameliorations.glb Etabli tris 2892 aabb [-1.053066, 1.142, -0.117949, 1.595, -0.500286, 0.506778] sha256 c5b0e5998a7a715f6efb0c439d5fed6c4a504ec79b1e9570f998c5408b903726
+Établi II historique > révision II shared geometric triangles at 1e-5 1932
+front silhouette xor/union 25.19 % mask 57513
+side silhouette xor/union 8.42 % mask 37588
+oblique silhouette xor/union 19.44 % mask 74902
+src/assets/scierie.glb Sawmill tris 1304 aabb [-1.122389, 1.122467, -0.048435, 2.17417, -0.489126, 0.490174] sha256 af5d4c5c04183fd3b4768ad797c60611c30bf118a814cbc890d7127a552d3781
+src/assets/ateliers-ameliorations.glb Scierie tris 2384 aabb [-1.122389, 1.122467, -0.048435, 2.17417, -0.489126, 0.490174] sha256 c5b0e5998a7a715f6efb0c439d5fed6c4a504ec79b1e9570f998c5408b903726
+Scierie I > révision II shared geometric triangles at 1e-5 1304
+front silhouette xor/union 9.66 % mask 69029
+side silhouette xor/union 23.11 % mask 32759
+oblique silhouette xor/union 19.25 % mask 79337
+src/assets/potager.glb Bed tris 640 aabb [-1.089936, 1.09017, -0.052954, 0.555624, -0.770473, 0.770564] sha256 1bd9e9a9f1b07ef17a62d9365f0dda8d053aeb10f21945137d04d6548d69a6cd
+src/assets/ateliers-ameliorations.glb Jardin tris 1420 aabb [-1.089936, 1.09017, -0.052954, 1.365, -0.770473, 0.770564] sha256 c5b0e5998a7a715f6efb0c439d5fed6c4a504ec79b1e9570f998c5408b903726
+Jardin I > révision II shared geometric triangles at 1e-5 640
+front silhouette xor/union 45.26 % mask 50042
+side silhouette xor/union 11.74 % mask 45297
+oblique silhouette xor/union 26.46 % mask 63605
+PASS: six distinct true GLB pairs, same pivot + shared projection scale. Silhouette only, not visibility in gameplay.
