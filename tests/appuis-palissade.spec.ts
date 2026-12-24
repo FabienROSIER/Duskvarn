@@ -35,7 +35,10 @@ for(const {seed,touch,point} of cases)test('la palissade pivote ou refuse sans p
     const begin=await read();expect(begin.region).toBe('shoal');expect(begin.player.hp).toBe(100);expect(begin.buildings).toHaveLength(1);
     expect(begin.bag).toEqual({bois:9,pierre:3,fibre:5,baies:0});
     if(touch)await act(p.locator('#build'));else await press('b');
-    await act(p.locator('[data-build=mur]'));
+    const mur=p.locator('[data-build=mur]');
+    if(touch){await expect(mur).toBeInViewport({ratio:1});await expect(p.locator('#build-options')).toHaveJSProperty('scrollTop',0);}
+    await act(mur);
+    if(touch){await expect(p.locator('#build-catalogue')).toBeHidden();await expect(p.locator('#build-selected-name')).toHaveText('Mur');}
     await expect(panel).toBeVisible();
     await expect(status).toHaveAttribute('data-valid','true');
     await step(800);await expect(canvas).toHaveAttribute('data-mur-preview','blender');

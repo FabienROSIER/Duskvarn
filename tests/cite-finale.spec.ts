@@ -82,7 +82,7 @@ test('la halle : annuler une fixation, bouger le caisson vers un autre appui pui
   expect((await etat(page)).cite).toEqual({ouvrage:'terrasses'});
   const repris=(await marcheTactile(page,context)).atteindre;
   await repris(37,8.5);await repris(37,10.6);
-  await page.locator('#build').tap();
+  await page.locator('#build').tap();await page.locator('#change-build-plan').tap();
   await expect(page.locator('#build-placement-status')).toHaveAttribute('data-valid','true');
   await page.locator('#place').tap();
   expect((await etat(page)).buildings.some(b=>b.kind==='feu'&&b.x>world(35,0).x)).toBeTruthy();

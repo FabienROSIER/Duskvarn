@@ -30,7 +30,16 @@ for(const scenario of ['foyer-d’abord','toit-d’abord','sec','roche'] as cons
         await writeFile(info.outputPath(name+'.png'),Buffer.from(data,'base64'));
       };
       const build=async(kind:string)=>{
-        await tap('#build');await tap('[data-build="'+kind+'"]');
+        await tap('#build');
+        const selector='[data-build="'+kind+'"]',card=p.locator(selector);
+        // The grouped catalogue can put the real card below its scroll clip.
+        // Scroll to the visible card before the genuine CDP touch, never tap a hidden centre.
+        await card.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));await p.clock.runFor(130);
+        await expect(card).toBeInViewport({ratio:1});
+        const b=(await card.boundingBox())!,point={x:b.x+b.width/2,y:b.y+b.height/2};
+        expect(await card.evaluate((el,{x,y})=>el.contains(document.elementFromPoint(x,y)),point),'vrai plan visible au point de toucher').toBe(true);
+        await tap(selector);await expect(card).toHaveAttribute('aria-pressed','true');
+        await expect(p.locator('#build-selected-name')).toHaveText(kind==='feu'?'Foyer':'Toit');
         await expect(p.locator('#build-placement-status')).toHaveAttribute('data-valid','true');
         await tap('#place');await expect(p.locator('#build-panel')).toBeHidden();
       };
