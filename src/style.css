@@ -447,6 +447,12 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 }
 @media (max-width:380px) and (orientation:portrait) and (max-height:520px){
  #build-panel[data-catalogue=ouvert]:not([data-moving=true]) {max-height:calc(50dvh - var(--edge-bottom))}
+ /* En recherche, le même panneau donne son espace aux cartes, pas aux
+    actions de pose. La visée et les coûts reviendront sur le plan choisi. */
+ #build-panel[data-catalogue=ouvert]:not([data-moving=true]) :is(.build-status-row,.placement,#build-help,#floor-placement,#survey-open) {display:none}
+ #build-panel[data-catalogue=ouvert]:not([data-moving=true]) #build-compact-bar {margin-bottom:0}
+ #build-panel[data-catalogue=ouvert]:not([data-moving=true]) .build-family-nav {margin:0 0 3px}
+ #build-panel[data-catalogue=ouvert]:not([data-moving=true]) .build-family-nav>span::after {content:' ↓'}
  /* Le panneau replié doit libérer réellement de la place, même avec une
     ligne d’ancrage supplémentaire ; garder toutes les cibles de 44px. */
  #build-panel[data-catalogue=compact]:not([data-moving=true]) {max-height:calc(49dvh - var(--edge-bottom))}

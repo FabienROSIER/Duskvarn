@@ -66,7 +66,7 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Arp
         const page=await context.newPage(),raw=pair[mode],initial=readClochesSession(raw)!;const before={...initial.world.bag};
         await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
         await page.goto('/');await page.locator('#continue').tap();await expect(page.locator('#scene')).toHaveAttribute('data-chalk-marks','1');
-        await page.locator('#build').tap();await expect(page.locator('#survey-open')).toBeVisible();
+        await page.locator('#build').tap();if(width===320&&height===480)await page.locator('#change-build-plan').tap();await expect(page.locator('#survey-open')).toBeVisible();
         await expect(page.locator('#survey-open use')).toHaveAttribute('href','#act-chalk');
         await expect(page.locator('#build use')).toHaveAttribute('href','#act-tent');
         const align=page.locator('#survey-align');await expect(align).toBeVisible();await align.tap();
