@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="1100" viewBox="0 0 1420 1100">
+<defs>
+<pattern id="wood" width="32" height="13" patternUnits="userSpaceOnUse"><rect width="32" height="13" fill="#9a6942"/><path d="M0 4Q10 1 22 4T32 4M0 10L31 8" stroke="#604533" stroke-width="1" fill="none"/><path d="M5 6H20" stroke="#c89a67" stroke-width=".7"/></pattern>
+<pattern id="pale" width="28" height="11" patternUnits="userSpaceOnUse"><rect width="28" height="11" fill="#c39764"/><path d="M0 3Q14 1 28 3M0 9H28" stroke="#79593b" stroke-width="1" fill="none"/></pattern>
+<pattern id="dark" width="21" height="12" patternUnits="userSpaceOnUse"><rect width="21" height="12" fill="#47665c"/><path d="M0 3H21M0 8Q10 6 21 8" stroke="#2c4941" stroke-width=".8" fill="none"/></pattern>
+<pattern id="rope" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#c4a371"/><path d="M0 9L5 1M5 9L11 1" stroke="#886a44" stroke-width="1"/></pattern>
+<style>text{font-family:Georgia,serif;fill:#d7c6a5}.head{font-size:34px;font-weight:bold}.lab{font-size:20px;font-weight:bold}.n{font-size:15px;fill:#c4cfb7}.dim{font-size:15px;fill:#e3c485}.card{fill:#25353a;stroke:#526c69;stroke-width:1.5}.w{fill:url(#wood);stroke:#493727;stroke-width:2.2;stroke-linejoin:round}.p{fill:url(#pale);stroke:#63462e;stroke-width:2;stroke-linejoin:round}.s{fill:url(#dark);stroke:#263f39;stroke-width:2.1;stroke-linejoin:round}.stone{fill:#89988a;stroke:#40564e;stroke-width:2}.rope{fill:url(#rope);stroke:#735733;stroke-width:1.5}.line{stroke:#e3c485;stroke-width:1.4;fill:none;stroke-dasharray:5 3}.foot{fill:#213e37;stroke:#e3c485;stroke-width:2}.safe{fill:#507b5a;fill-opacity:.35;stroke:#a6c492;stroke-width:1.5;stroke-dasharray:4 3}.seam{fill:none;stroke:#805c3c;stroke-width:1.4}.ground{fill:#3b5046;stroke:#657469;stroke-width:1.5}.arrow{fill:none;stroke:#e3c485;stroke-width:1.6;marker-end:url(#ar)}</style>
+<marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#e3c485"/></marker>
+</defs>
+<rect width="1420" height="1100" fill="#172427"/>
+<text x="28" y="45" class="head">DUSKVARN — terrasse basse et rampe 060</text>
+<text x="28" y="76" class="n">Planche d'intention originale et cotée AVANT fabrication • J2 natif LAB 0a864ca76b60dbb4e9f35786e21ffdfeb44908cd • seuls pilotis 060 admis.</text>
+<text x="28" y="102" class="dim">Repère jeu : Y haut, Z vers intérieur/entrée, X latéral. Trois objets rigides, transformations identité. Aucune variante 050/070 ni niveau élevé dans cette tranche.</text>
+<!-- assembly -->
+<g transform="translate(26 122)"><rect class="card" width="770" height="468" rx="7"/><text class="lab" x="17" y="31">01 · Ensemble construit : quatre pilotis, palier et rampe continue</text>
+<path class="ground" d="M30 361L330 227L715 366L418 456Z"/>
+<!-- level legs -->
+<path class="s" d="M436 325L452 317V253L436 261Z M452 317L464 322V258L452 253Z M580 268L596 260V198L580 206Z M596 260L608 266V204L596 198Z M370 269L386 261V198L370 206Z M386 261L398 267V204L386 198Z M516 212L532 204V141L516 149Z"/>
+<path class="stone" d="M430 326L450 318L471 327L450 337Z M574 269L594 261L616 270L596 280Z M364 270L384 262L406 271L386 281Z M510 213L530 205L552 214L532 224Z"/>
+<!-- deck -->
+<path class="w" d="M334 202L499 135L671 202L506 269Z M334 202L506 269V286L334 219Z M506 269L671 202V219L506 286Z"/>
+<path class="seam" d="M357 193L529 260M380 183L552 250M404 174L575 240M428 164L598 231M451 155L622 221M475 145L645 212"/>
+<!-- ramp joins deck along front left edge -->
+<path class="p" d="M349 215L488 269L311 395L172 341Z M172 341L311 395V408L172 354Z M311 395L488 269V282L311 408Z"/>
+<path class="seam" d="M196 324L335 378M220 307L359 361M244 290L383 344M268 273L407 327M292 256L431 310M316 239L455 293"/>
+<!-- deck and ramp rails, all side and rear, narrow unobstructed opening -->
+<g class="s"><path d="M334 198L344 194V102L334 106Z M499 131L509 127V35L499 39Z M671 198L681 194V102L671 106Z M506 265L516 261V169L506 173Z M334 106L499 39L509 43L344 110Z M334 149L499 82L509 86L344 153Z M499 39L671 106L681 110L509 43Z M499 82L671 149L681 153L509 86Z M671 106L506 173L516 177L681 110Z M671 149L506 216L516 220L681 153Z"/></g>
+<g class="w"><path d="M389 176L397 173V81L389 84Z M446 153L454 150V58L446 61Z M550 151L558 148V56L550 59Z M610 174L618 171V79L610 82Z M616 222L624 219V127L616 130Z M558 245L566 242V150L558 153Z"/></g>
+<!-- ramp edge rails -->
+<g class="s"><path d="M172 341L180 338V246L172 249Z M231 299L239 296V204L231 207Z M290 257L298 254V162L290 165Z M349 215L357 212V120L349 123Z M172 249L349 123L357 127L180 253Z M172 293L349 167L357 171L180 297Z M311 395L319 392V300L311 303Z M370 353L378 350V258L370 261Z M429 311L437 308V216L429 219Z M488 269L496 266V174L488 177Z M311 303L488 177L496 181L319 307Z M311 347L488 221L496 225L319 351Z"/></g>
+<path class="arrow" d="M86 234L254 309"/><text class="n" x="31" y="211">Rampe</text><text class="n" x="31" y="232">sans marche</text><path class="arrow" d="M653 325L580 271"/><text class="n" x="579" y="349">Pilotis 060</text><text class="n" x="579" y="369">sous palier</text><text class="dim" x="20" y="435">Assemblage illustratif : dessus H=G+.72 et rampe raccordée sans jour, garde-corps réels.</text>
+</g>
+<!-- pilotis -->
+<g transform="translate(814 122)"><rect class="card" width="580" height="468" rx="7"/><text class="lab" x="17" y="31">02 · Pilotis060 — profil réel et socket haut</text>
+<g transform="translate(215 72) scale(440)"><path class="s" d="M-.08 0H.08V.54H-.08Z"/><path class="p" d="M-.08 0H.08V.038H-.08Z"/><path class="rope" d="M-.084 .06H.084V.087H-.084Z"/><path class="stone" d="M-.11 .51H.11V.60H-.11Z"/><path class="line" d="M-.17 0H.17M-.17 .60H.17M-.15 0V.60"/><path class="foot" d="M-.022 0L0 -.022L.022 0L0 .022Z"/></g>
+<text class="dim" x="51" y="76">Y=0</text><text class="dim" x="39" y="336">−.60</text><text class="dim" x="282" y="220">.60 m</text>
+<g transform="translate(430 160) scale(520)"><rect class="stone" x="-.11" y="-.11" width=".22" height=".22"/><rect class="s" x="-.08" y="-.08" width=".16" height=".16"/><path class="line" d="M-.11 -.135H.11M-.135 -.11V.11"/><circle class="foot" r=".014"/></g>
+<text class="n" x="329" y="243">dessus/pad</text><text class="dim" x="329" y="264">X/Z ±.11</text><text class="n" x="17" y="386">Pivot haut (0,0,0), pointe physique −.60 ; section bois .16.</text><text class="n" x="17" y="408">4 centres kit X/Z±.56, haut monde G+.54 ; enfouissement natif .02–.09.</text><text class="dim" x="17" y="433">Aucune rallonge ni 050/070 : non qualifiés en terrain réel.</text>
+</g>
+<!-- plan -->
+<g transform="translate(26 610)"><rect class="card" width="680" height="464" rx="7"/><text class="lab" x="17" y="31">03 · Palier150 — vue supérieure, accès et rails</text>
+<g transform="translate(305 219) scale(206)"><rect class="p" x="-.75" y="-.75" width="1.5" height="1.5"/><path class="seam" d="M-.55 -.75V.75M-.35 -.75V.75M-.15 -.75V.75M.05 -.75V.75M.25 -.75V.75M.45 -.75V.75"/>
+<!-- front is bottom negativeZ, coordinate representation back up -->
+<rect class="s" x="-.75" y="-.75" width=".09" height="1.50"/><rect class="s" x=".66" y="-.75" width=".09" height="1.50"/><rect class="s" x="-.66" y="-.75" width="1.32" height=".09"/>
+<rect class="s" x="-.66" y=".66" width=".11" height=".09"/><rect class="s" x=".55" y=".66" width=".11" height=".09"/>
+<g class="foot"><circle cx="-.56" cy="-.56" r=".055"/><circle cx=".56" cy="-.56" r=".055"/><circle cx="-.56" cy=".56" r=".055"/><circle cx=".56" cy=".56" r=".055"/></g>
+<path class="safe" d="M-.37 -.37H.37V.42H.22V.75H-.22V.42H-.37Z"/><path class="line" d="M-.55 .80H.55M-.75 -.81H.75"/><path class="line" d="M-.66 -.66H.66M-.66 -.66V.66M.66 -.66V.66"/>
+</g>
+<text class="dim" x="269" y="53">1,50 m</text><text class="dim" x="263" y="405">entrée −Z</text><text class="n" x="499" y="103">Rail arrière</text><text class="n" x="499" y="124">intérieur +Z .66</text><path class="arrow" d="M490 123L446 83"/><text class="n" x="498" y="203">Centre joueur</text><text class="n" x="498" y="224">X±.37</text><path class="arrow" d="M488 221L383 219"/>
+<text class="n" x="18" y="427">Top Y=0 / sous-face Y−.18, sockets exacts ±.56. Rails haut .90–1.00.</text><text class="n" x="18" y="448">Ouverture avant X±.55, largeur intérieure latérale ±.66. Centre X±.22 à l'entrée.</text>
+</g>
+<g transform="translate(724 610)"><rect class="card" width="670" height="464" rx="7"/><text class="lab" x="17" y="31">04 · Rampe150_072 — profil coté et vraie surface</text>
+<!-- side elevation .48 slope -->
+<g transform="translate(62 310) scale(300 -300)"><path class="p" d="M0 0L1.5 .72L1.5 .62L0 -.10Z"/><path class="s" d="M0 .91L1.50 1.63L1.50 1.68L0 .96Z M0 .40L1.5 1.12L1.50 1.17L0 .45Z"/><path class="w" d="M0 0H.04V.95H0Z M.48 .2304H.52V1.18H.48Z M.98 .4704H1.02V1.42H.98Z M1.46 .70H1.5V1.67H1.46Z"/>
+<path class="line" d="M0 -.17H1.5M1.55 0V.72 M0 0H1.63M1.5 .72H1.63"/><path class="foot" d="M-.025 0L0 -.025L.025 0L0 .025Z M1.475 .72L1.5 .695L1.525 .72L1.5 .745Z"/>
+</g><text class="dim" x="267" y="383">run +Z : 1,50 m</text><text class="dim" x="532" y="185">+.72</text><text class="n" x="89" y="330">G / pivot bas</text><text class="n" x="455" y="92">rail .95</text><text class="n" x="455" y="111">au-dessus pente</text>
+<text class="n" x="17" y="401">Plan continu Y=.48Z, X±.55, intérieur ±.51, corps épais .10.</text><text class="n" x="17" y="423">Mêmes niveaux aux deux portails : kit Z−2.25→−.75, G→H=G+.72.</text><text class="dim" x="17" y="446">Centre joueur X±.22 ; aucun rail en travers, aucun escalier caché.</text>
+</g>
+</svg>
