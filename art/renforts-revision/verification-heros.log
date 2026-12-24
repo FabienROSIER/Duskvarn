@@ -1,0 +1,17 @@
+HerosAmeliorations.blend e59c6d676efa528c1ebc8ec16a2b3693d7706902034384c9d2c6f59ac463ff33
+heros-ameliorations.glb 0443b41d0e9592dfb153cbada1c74e71ad6b07b1b4bfa8d1e6684a755ff1b914
+heros-pigments.png 065fac82950bc2ef5ce2ddf328b7531147676900a959cb134f9c481b650b6162
+comparatif-outils.jpg 3d684f0f115810a6a2fa8e280f258d1fefdea385169f38513babde19eab93739
+comparatif-surcape.jpg 287a63601aac6b8680bec6e6e5f0ed848644eafcfb337a4eae439756d89b3adb
+images [{'bufferView': 4, 'mimeType': 'image/png', 'name': 'heros-pigments'}] materials [{'doubleSided': True, 'name': 'Pigments equipement - frene, silex, toile et lin', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': 0.7900000214576721}}]
+Hache1 [-0.0835999995470047, -0.4390000104904175, -0.08959999680519104] [0.20600000023841858, 0.4560000002384186, 0.25440001487731934] 268 {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2}
+Hache2 [-0.20360000431537628, -0.4390000104904175, -0.25040000677108765] [0.21439999341964722, 0.4860000014305115, 0.2680000066757202] 320 {'POSITION': 4, 'NORMAL': 5, 'TEXCOORD_0': 6}
+Pic [-0.3255000114440918, -0.18000000715255737, -0.15490800142288208] [0.41850000619888306, 0.6050000190734863, 0.18872351944446564] 232 {'POSITION': 8, 'NORMAL': 9, 'TEXCOORD_0': 10}
+Veste [-0.5189999938011169, 1.3360670804977417, -0.24435000121593475] [0.5189999938011169, 1.8850393295288086, 0.36178916692733765] 1008 {'POSITION': 12, 'NORMAL': 13, 'TEXCOORD_0': 14}
+[('EXPORT', 4), ('Sources editables - Hache1', 4), ('Sources editables - Hache2', 5), ('Sources editables - Pic', 4), ('Sources editables - Veste', 2)]
+[('Pigments equipement originaux', True)]
+[('Hache1', 136), ('Hache2', 162), ('Pic', 120), ('Veste', 504)]
+Blender 4.3.2
+Read blend: "/workspace/scratch/ef9dd331e0cf/duskvarn-art-renforts-isolated/art/renforts-revision/HerosAmeliorations.blend"
+
+Blender quit

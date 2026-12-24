@@ -1,0 +1,17 @@
+CaillebotisTriangles.blend 1fba3c2c9eb82cb7a1970062234b2bf4898110f07c4f1d0e66e9b8c6b100638d
+caillebotis-triangles.glb cb54791961951ada20e00904dcd5ffec2c2e3320bbbba176665a5f56faf6104f
+caillebotis-pigments.png b61b821107a046fbf4c74c5b8b4081072704dada129a3df204e1df1a12758d57
+image [{'bufferView': 4, 'mimeType': 'image/png', 'name': 'caillebotis-pigments'}] material [{'doubleSided': True, 'name': 'Pigments propres - chene, frene et schiste', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': 0.8500000238418579}}]
+Caillebotis45 [-0.621320366859436, -0.15000000596046448, -0.75] [0.621320366859436, 0.11240000277757645, 0.75] 216 {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2}
+Tous sommets dans le contour exact ; pivot et enveloppe conformes.
+Caillebotis90 [-0.75, -0.15000000596046448, -0.375] [0.75, 0.11240000277757645, 0.375] 180 {'POSITION': 4, 'NORMAL': 5, 'TEXCOORD_0': 6}
+Tous sommets dans le contour exact ; pivot et enveloppe conformes.
+Caillebotis135 [-0.75, -0.15000000596046448, -0.155330091714859] [0.75, 0.11240000277757645, 0.155330091714859] 156 {'POSITION': 8, 'NORMAL': 9, 'TEXCOORD_0': 10}
+Tous sommets dans le contour exact ; pivot et enveloppe conformes.
+[('EXPORT', 3), ('Sources editables - 135', 11), ('Sources editables - 45', 16), ('Sources editables - 90', 13)]
+[('Patine du sel - atlas original', True)]
+[('Caillebotis45', 102), ('Caillebotis90', 84), ('Caillebotis135', 72)]
+Blender 4.3.2
+Read blend: "/workspace/scratch/ef9dd331e0cf/duskvarn-art-renforts-isolated/art/renforts-revision/CaillebotisTriangles.blend"
+
+Blender quit

@@ -1,0 +1,32 @@
+{
+  "source": "rapport Chromium des octets Pages vérifiés; extrait sans chemins ni configuration locaux",
+  "rawReportSha256": "a14e37978522193eaf73d22916e44f91beca5dae05c435c6ab0d56ae9512624b",
+  "startTime": "2026-12-23T18:48:48.856Z",
+  "durationMs": 60309.109,
+  "workers": 1,
+  "retries": 0,
+  "expected": 2,
+  "unexpected": 0,
+  "skipped": 0,
+  "flaky": 0,
+  "tests": [
+    {
+      "id": "0ecf1ceaa5cb12eb6a1a-32530881f0b442ed8e0a",
+      "file": "carnet-archipel.spec.ts",
+      "line": 120,
+      "title": "carte tactile en mer : bouton réellement indisponible jusqu’au chargement du vrai canot",
+      "status": "passed",
+      "retry": 0,
+      "durationMs": 7109
+    },
+    {
+      "id": "0f3947cc94cfa068492d-205eaaf3bf7ba6e35365",
+      "file": "ui-pictos.spec.ts",
+      "line": 6,
+      "title": "plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés",
+      "status": "passed",
+      "retry": 0,
+      "durationMs": 52085
+    }
+  ]
+}

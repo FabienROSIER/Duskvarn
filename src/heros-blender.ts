@@ -8,16 +8,18 @@ import {aimLimb} from './heros-pose.ts';
 import {releaseStaticModel} from './detruire-maillage.ts';
 import {createStrictHeroSlot,heroRetryUrl,type HeroStatus} from './hero-strict-slot.ts';
 import {inspectAxeModel} from './axe-model.ts';
+import {createHeroUpgradePack,heroGearSelection,inspectHeroUpgradePack,effectiveAxeStatus,desiredAxeUpgrade} from './hero-upgrade-native.ts';
 
 export type HeroFrame=GaitRoot&{
   dt:number;speed:number;reduced:boolean;armed:boolean;elapsed:number;
+  lame?:boolean;axe2?:boolean;pick2?:boolean;jacket2?:boolean;
   equippedPic?:boolean;equippedCape?:boolean;carryWeight?:boolean;seat?:Object3D; oars?:readonly Object3D[]; stroke?:number; action?:ActionPose;
 };
 const w=(ob:Object3D)=>ob.getWorldPosition(new Vector3());
 const spinX=new Vector3(1,0,0),spinY=new Vector3(0,1,0),spinZ=new Vector3(0,0,1);
 type Height=(x:number,z:number)=>number;
 
-export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(status:HeroStatus)=>void=()=>{}){
+export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(status:HeroStatus)=>void=()=>{},onUpgradeStatus:(status:HeroStatus)=>void=()=>{}){
   const scene=(await new GLTFLoader().loadAsync(url)).scene;
   const rig=inspectHeroRig(scene);
   if(!rig.ok){releaseStaticModel(scene);throw Error(rig.reason);}
@@ -60,7 +62,7 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
   const adjusted=legs.map(r=>({...r,restHip:{...r.restHip,y:r.restHip.y-drop+.032}})) as [LegRig,LegRig];
   const gait=createHeroGait(adjusted,ground,{stance:.30});
   const axe=new Object3D();axe.visible=false;
-  let equipped=false,disposed=false;
+  let equipped=false,disposed=false,desiredAxe:ReturnType<typeof desiredAxeUpgrade>=null;
   const axeAsset=createStrictHeroSlot(axe,async attempt=>{
     const source=heroRetryUrl(new URL('./assets/hache.glb',import.meta.url).href,attempt);
     const model=(await new GLTFLoader().loadAsync(source)).scene;
@@ -91,6 +93,7 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
     if(capeModel){cape.clear();releaseStaticModel(capeModel);capeModel=undefined;}
 
     disposed=true;
+    upgrades.dispose();
     axeAsset.dispose();
     if(picModel){pic.clear();releaseStaticModel(picModel);picModel=undefined;}
   }
@@ -108,6 +111,13 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
     picModel=model;pic.add(model);
   }
   markers.Grip_R.add(axe,pic);
+  const upgrades=createHeroUpgradePack({axe,pic,cape},async attempt=>{
+    const url=heroRetryUrl(new URL('./assets/heros-ameliorations.glb',import.meta.url).href,attempt);
+    const model=(await new GLTFLoader().loadAsync(url)).scene;
+    if(!inspectHeroUpgradePack(model)){releaseStaticModel(model);throw Error('Équipement amélioré invalide');}
+    return model;
+  },releaseStaticModel,12000,onUpgradeStatus);
+  let actualGear:ReturnType<typeof upgrades.apply>={axe:'none',pic:'none',cape:'none'};
   const target=new Vector3(),seatFoot=new Vector3(),seatKnee=new Vector3();
   const feet=[bones.Foot_L,bones.Foot_R] as const;
   function footWorld(i:number,qWorld:Quaternion){
@@ -141,20 +151,19 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
     const run=Math.min(1,Math.max(0,(f.speed-4.7)/2.6))*blend;
     const act=f.action;
     turn(bones.Hand_R,act?.wrist);
+    const gear=heroGearSelection({...f,seated:!!f.seat});
     axe.quaternion.setFromAxisAngle(gripAxis,act?.grip??0);
-    cape.visible=!!(capeModel&&f.equippedCape);
-    if(f.equippedCape&&!capeRequested&&!disposed){
+    pic.quaternion.setFromAxisAngle(gripAxis,act?.kind==='mine'?act.grip:0);
+    if(f.equippedCape&&!capeRequested&&!disposed&&!(gear.cape&&upgrades.status()==='blender')){
       capeRequested=capeLoading=true;
       void loadCape().catch(()=>{/* Le vêtement d’origine reste visible. */}).finally(()=>{capeLoading=false;});
     }
-    equipped=f.armed;
-    axe.visible=axeAsset.ready()&&f.armed&&!f.seat&&!f.carryWeight&&(!act||act.showAxe);
-    pic.visible=!!(picModel&&f.equippedPic&&!f.seat&&!f.carryWeight&&act?.kind==='mine');
-    pic.quaternion.setFromAxisAngle(gripAxis,act?.kind==='mine'?act.grip:0);
-    if(f.equippedPic&&!f.seat&&!picRequested&&!disposed){
+    equipped=f.armed;desiredAxe=gear.axe;
+    if(f.equippedPic&&!f.seat&&!picRequested&&!disposed&&!(gear.pic&&upgrades.status()==='blender')){
       picRequested=picLoading=true;
       void loadPic().catch(()=>{/* Le ramassage d'origine reste disponible. */}).finally(()=>{picLoading=false;});
     }
+    actualGear=upgrades.apply(gear,{axe:axeAsset.model(),pic:picModel,cape:capeModel});
     scene.getWorldQuaternion(sceneQ);
     if(f.seat){
       gait.sample(f,hips,f.dt,'seated');
@@ -231,9 +240,13 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
       footWorld(i,goalQ.copy(sceneQ).multiply(q.setFromAxisAngle(spinX,roll)).multiply(footPose[i]));
     }
   }
-  return {scene,update,disposeTools,retryAxe(){void axeAsset.request(true);},requestAxe(){void axeAsset.request();},get axeStatus(){return axeAsset.status();},
+  return {scene,update,disposeTools,requestUpgrades(){void upgrades.request();},retryUpgrades(){void upgrades.request(true);},get upgradeStatus(){return upgrades.status();},get actualGear(){return actualGear;},retryAxe(){void axeAsset.request(true);},requestAxe(){void axeAsset.request();},get axeStatus(){return axeAsset.status();},
     retryCape(){if(!capeModel&&!capeLoading)capeRequested=false;},get capeVisible(){return cape.visible;},
-    retryPic(){if(!picModel&&!picLoading)picRequested=false;},get hasPic(){return !!picModel;},get picVisible(){return pic.visible;},get axeMode(){
-    return !equipped?'none':axeAsset.status();
+    retryPic(){if(!picModel&&!picLoading)picRequested=false;},get hasPic(){return actualGear.pic!=='none';},get picVisible(){return pic.visible;},get axeMode(){
+    if(!equipped)return 'none';
+    if(actualGear.axe!=='none')return 'blender';
+    const effective=effectiveAxeStatus(axeAsset.status(),upgrades.status(),desiredAxe);
+    // La donnée de rendu reste stricte : aucun modèle annoncé avant son montage réel.
+    return effective==='blender'?'indisponible':effective;
   },triangles:rig.triangles};
 }

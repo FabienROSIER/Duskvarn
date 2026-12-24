@@ -1,0 +1,24 @@
+AteliersAmeliorations.blend ea79fc0f5ec2367245f36021a7a2c509587f0a35cfa1ea4abec4f947ceead3c6
+ateliers-ameliorations.glb c5b0e5998a7a715f6efb0c439d5fed6c4a504ec79b1e9570f998c5408b903726
+ateliers-pigments.png b4e0c4ee256f956cbd5d617211f3d42e47fdcdb120afe35fc797e37f2087a992
+ateliers-web.jpg 060255862e46c7febf91129897f7917360be5d801cd94dba4fe509f981ee276b
+comparatif-mur.jpg 51471d74c262f6d97cab8b7f4fe46fd6f562db38a59c043aa961550112c1237b
+comparatif-etabli.jpg a5562608f3710060c393222a53fdb5a3b1883212d3b6e9e7e688935b2eb546de
+comparatif-scierie.jpg 7dab4dac9a9e516e00f34a92085b671f04f13149ed82f771af8d6d51a9648718
+comparatif-jardin.jpg ff09a86462563ec40fb52fd1933ee184116bb6bdfa4419ac34dba105a9d5e4ff
+images [{'bufferView': 4, 'mimeType': 'image/jpeg', 'name': 'ateliers-web'}] materials [{'doubleSided': True, 'name': 'Ateliers complets - bois, corde et pigments originaux', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': 0.8600000143051147}}]
+Mur [-1.3849999904632568, -0.2199999988079071, -0.19500000774860382] [1.3849999904632568, 2.2300000190734863, 0.26499998569488525] 2674 {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2}
+Pivot identite, empreinte X/Z et base Y historiques; hauteur intentionnelle verifiee.
+Etabli [-1.0530661344528198, -0.1179492175579071, -0.5002858638763428] [1.1419999599456787, 1.5950000286102295, 0.5067784190177917] 2892 {'POSITION': 4, 'NORMAL': 5, 'TEXCOORD_0': 6}
+Pivot identite, empreinte X/Z et base Y historiques; hauteur intentionnelle verifiee.
+Scierie [-1.1223891973495483, -0.04843540117144585, -0.48912590742111206] [1.1224673986434937, 2.1741697788238525, 0.49017414450645447] 2384 {'POSITION': 8, 'NORMAL': 9, 'TEXCOORD_0': 10}
+Pivot identite, empreinte X/Z et base Y historiques; hauteur intentionnelle verifiee.
+Jardin [-1.0899357795715332, -0.052954137325286865, -0.7704727053642273] [1.090169906616211, 1.3649998903274536, 0.7705643177032471] 1420 {'POSITION': 12, 'NORMAL': 13, 'TEXCOORD_0': 14}
+Pivot identite, empreinte X/Z et base Y historiques; hauteur intentionnelle verifiee.
+[('EXPORT', 4), ('Sources editables - Etabli', 17), ('Sources editables - Jardin', 14), ('Sources editables - Mur', 17), ('Sources editables - Scierie', 19)]
+[('ateliers-web.jpg', True)]
+[('Mur', 1320), ('Etabli', 1209), ('Scierie', 956), ('Jardin', 730)]
+Blender 4.3.2
+Read blend: "/workspace/scratch/ef9dd331e0cf/duskvarn-art-renforts-isolated/art/renforts-revision/AteliersAmeliorations.blend"
+
+Blender quit

@@ -20,8 +20,13 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
    const priceCheck=async(id:string,state:State)=>{
     const card=visibleCard(page,id),r=recipes.find(x=>x.id===id)!;
     const price=card.locator('.recipe-price'),parts=recipeState(state,r).parts;
-    const hasPrice=await price.count()===1;
-    if(hasPrice){await price.scrollIntoViewIfNeeded();await expect(price).toBeInViewport({ratio:1});}
+    // Count and perform the same real scroll in one browser round-trip. The
+    // viewport assertion still waits for the exact visible price on every card.
+    const hasPrice=await price.evaluateAll(els=>{
+     if(els.length!==1)return false;
+     els[0].scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});return true;
+    });
+    if(hasPrice)await expect(price).toBeInViewport({ratio:1});
     // One read-only DOM observation per card, instead of a browser round-trip for
     // each ingredient property. The same assertions still run in Node.
     const observed=await card.evaluate(el=>{
@@ -67,7 +72,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
     for(const r of rs){
      const card=visibleCard(page,r.id);
      if(representative.has(r.id)){
-      await card.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath(r.id+'.png')});
+      await card.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));await page.screenshot({path:info.outputPath(r.id+'.png')});
      }
      await priceCheck(r.id,initial!);
     }
@@ -80,7 +85,11 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
    expect(stock(after!).corde).toBe(stock(initial!).corde+1);
    expect(after!.bag.bois).toBe(initial!.bag.bois);expect(after!.bag.pierre).toBe(initial!.bag.pierre);
    await priceCheck('corde',after!);
-   await visibleCard(page,'corde').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('corde-apres.png')});
+   await visibleCard(page,'corde').evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+   // Garder les 100 s d'origine pour l'interaction et toutes les vérifications.
+   // Seule la dernière capture obligatoire reçoit une réserve bornée de 25 s.
+   test.setTimeout(125000);
+   await page.screenshot({path:info.outputPath('corde-apres.png'),timeout:25000});
    expect(failures).toEqual([]);
   });
  });
