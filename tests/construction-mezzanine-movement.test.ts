@@ -69,3 +69,39 @@ test('J6 separated Y volumes, real swept intermediate obstruction even if endpoi
  assert.ok(raised.blocked);assert.notEqual(raised.walker.surfaceId,'deck');
 });
 
+
+test('J6 true upper seat replaces only two supports, no floating final tread or forged seat',()=>{
+ const p=make(),s=p.seat;
+ assert.equal(p.feet.filter(f=>f.owner!=='deck').length,8);
+ assert.equal(s.dependent,'tread:20');assert.equal(s.support,'deck-slab');
+ const tread=p.volumes.find(v=>v.id===s.dependent)!,deck=p.volumes.find(v=>v.id===s.support)!;
+ near(tread.bounds.zMax,s.z);near(deck.bounds.zMin,s.z);near(s.xMax-s.xMin,1.6);near(s.yMax-s.yMin,.10);
+ assert.ok(s.yMin>=deck.yMin&&s.yMax<=deck.yMax);
+ assert.ok(move({...p,seat:{...s,yMin:s.yMin+.01}},walker(p,0,0),0,.1).blocked);
+ // Below the third-last tread, headroom is insufficient; removing the high feet must not remove this collision.
+ assert.ok(move(p,walker(p,-2.2,-2.3),0,-2.3).blocked);
+});
+
+test('J6 upper seat dependency and last access fail closed on hypothetical removal',async()=>{
+ const {canRemoveMezzaninePart}=await import('../src/construction-mezzanine.ts');
+ const p=make(),outside=walker(p,2.3,0);
+ assert.equal(canRemoveMezzaninePart(p,'deck',outside,flat).ok,false);
+ assert.equal(canRemoveMezzaninePart(p,p.feet[0].id,outside,flat).ok,false);
+ assert.equal(canRemoveMezzaninePart(p,'stair',walker(p,0,0,'deck'),flat).ok,false);
+ assert.equal(canRemoveMezzaninePart(p,'stair',walker(p,0,-1.7),flat).ok,false);
+ assert.equal(canRemoveMezzaninePart(p,'stair',walker(p,0,-7.7,'tread:1'),flat).ok,false);
+ assert.equal(canRemoveMezzaninePart(p,'stair',outside,flat).ok,true);
+ assert.equal(canRemoveMezzaninePart(p,'unknown',outside,flat).ok,false);
+});
+
+test('J6 first contact order is geometric, true rounded corner, Y and XZ must coincide',()=>{
+ const a={x:-1,z:0},b={x:1,z:0},early=box('early',-.1,.1,-.1,.1,2.1,3),late=box('late',.6,.7,-.1,.1,2.1,3);
+ const hit=sweepLevelVolumes(a,b,2,2,[late,early])!;
+ assert.equal(hit.id,'early');near(hit.t,(1-.1-J6.radius)/2);
+ const corner=box('corner',0,.1,0,.1,2.1,3);
+ assert.equal(sweepLevelVolumes({x:-.25,z:-.25},{x:-.25,z:-.25},2,2,[corner]),undefined);
+ assert.equal(sweepLevelVolumes({x:-.2,z:-.2},{x:-.2,z:-.2},2,2,[corner])?.id,'corner');
+ // At the beginning the Y overlaps, but XZ meets late, after vertical separation.
+ const distal=box('distal',.7,.9,-.1,.1,1.9,2.05);
+ assert.equal(sweepLevelVolumes(a,b,2,5,[distal]),undefined);
+});
