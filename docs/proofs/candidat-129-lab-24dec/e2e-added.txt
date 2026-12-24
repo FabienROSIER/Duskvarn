@@ -1,0 +1,29 @@
+approvisionnement-ui.spec.ts › appoint 1280×720 › choix explicites, aperçu pur, annuler/recette/fermeture brûlent le ticket, paiement unique natif
+approvisionnement-ui.spec.ts › appoint 1280×720 › confirmer planche puis corde, paiement exact et recharge réelle
+approvisionnement-ui.spec.ts › appoint 320×480 › choix explicites, aperçu pur, annuler/recette/fermeture brûlent le ticket, paiement unique natif
+approvisionnement-ui.spec.ts › appoint réel gardé › fabrication ordinaire sans poste ni casier reste la voie par défaut
+approvisionnement-ui.spec.ts › appoint réel gardé › mur permanent : refus explicite et aucun débit
+approvisionnement-ui.spec.ts › appoint réel gardé › porte réellement fermée refuse, vraie ouverture puis nouvel aperçu et paiement
+approvisionnement-ui.spec.ts › appoint réel gardé › stock préparé plein refuse, sans débit
+approvisionnement-ui.spec.ts › appoint réel gardé › vrai casier porté : transport du plancher arrêté, reprise réelle obligatoire, puis appoint
+auvent-render.spec.ts › débit aligné : transport coupé ne démarre ni ne prélève, retry réel puis durée annoncée
+auvent-render.spec.ts › vrai chronomètre du débit II aligné sous auvent sans accélération
+auvent-render.spec.ts › vrai chronomètre du débit II extérieur historique sans accélération
+construction-hud-pocket.spec.ts › poche HUD 1280×720 › stocks lisibles, commandes réelles et refus sans débit
+construction-hud-pocket.spec.ts › poche HUD 844×390 › stocks lisibles, commandes réelles et refus sans débit
+construction-j2-browser.spec.ts › J2 actual 060 placement, linked ramp, ascent and reload 1280×720
+construction-j2-browser.spec.ts › J2 actual 060 placement, linked ramp, ascent and reload 320×480
+construction-j2-browser.spec.ts › J2 actual 060 placement, linked ramp, ascent and reload 844×390
+construction-j2-browser.spec.ts › J2 famille structure unique : passage clavier vers casier P1 et mur, annulation sans paiement
+construction-j2-browser.spec.ts › J2 first purchase with failed GLB cannot debit or leave invisible obstacle, retry then exact paid kit
+construction-j2-browser.spec.ts › J2 restored near missing real GLB preserves original, distinct retry mounts exact saved parts
+construction-j3-render.spec.ts › J3 distant en panne ne bloque pas le vrai J2 local, aucune géométrie de remplacement
+construction-j3-render.spec.ts › J3 owned true child transport abort: no rail fallback, no write, distinct retry mounts exact pair
+construction-j3-render.spec.ts › J3 sauvegardé : vrais 8 appuis et 2 dalles, reprise haute et retour sol 1280×720
+construction-j3-render.spec.ts › J3 sauvegardé : vrais 8 appuis et 2 dalles, reprise haute et retour sol 320×480
+construction-j3-render.spec.ts › ancien J2 fermé : vrais 4 appuis/1 rampe, aucun téléchargement J3
+construction-j3-ui.spec.ts › J3 actual UI extension paid, true seam ascent/reload and removal 1280×720
+construction-j3-ui.spec.ts › J3 actual UI extension paid, true seam ascent/reload and removal 320×480
+construction-j3-ui.spec.ts › J3 actual UI extension paid, true seam ascent/reload and removal 844×390
+construction-j3-ui.spec.ts › J3 first purchase true GLB abort refuses debit and preserves closed rail; distinct retry exact purchase
+construction-j3-ui.spec.ts › J3 keyboard real plan selection and native stock refusal, Escape restores old parent, no debit

@@ -1,5 +1,25 @@
 # Duskvarn | Feuille de route
 
+## État vérifié au 24 décembre · 14 h 39 CET
+
+[.128 publiée et vérifiée le 24/12 à 14 h 14 CET](https://fabienrosier.github.io/Duskvarn/?v=c3ea1890) : main `c3ea1890adba3c5bd9b5f960db8879bed58b22af`, [production 51582317330](https://github.com/FabienROSIER/Duskvarn/actions/runs/51582317330) 583/583 parcours, 863 natifs, 60 CI, 81/81 fichiers HTTP contrôlés, 5/5 smokes. [Preuve publique](https://github.com/FabienROSIER/Duskvarn/blob/95f6d134fbf25eb03913b86ba4852f6de6e78d45/docs/QA-PUBLIC-128-24DEC.md).
+
+[.127 publiée et vérifiée le 24/12 à 12 h 15 CET](https://fabienrosier.github.io/Duskvarn/?v=ddda6493) : `ddda6493707a36151892bd7137e66332d7bf50a3`, [recette production 51563948370](https://github.com/FabienROSIER/Duskvarn/actions/runs/51563948370) 555/555, 794 natifs, 60 CI, 80/80 fichiers HTTP, 3/3 smokes. [Preuve publique](https://github.com/FabienROSIER/Duskvarn/blob/9410837f4db09bbc9e49e3b6e1674dfc5fa8b05a/docs/QA-127-PUBLIC-24DEC.md).
+
+La [première recette intégrale PR125](https://github.com/FabienROSIER/Duskvarn/actions/runs/51584388648) du candidat `64acf66a` a obtenu **608/612** : quatre échecs (inventaire statique du catalogue historique obsolète, trois délais PC atteints). Aucune publication .129 ; les quatre diagnostics, corrections ciblées et nouvelle recette exhaustive sont nécessaires, sans supprimer ni assouplir les invariants de jeu.
+
+Mise à jour 14 h 59 : les quatre échecs reproduits ont chacun un rejeu ciblé réussi, 18 identités ciblées contrôlées et 971/60 moteur/CI locaux. [Diagnostic et preuves](docs/QA-129-CI-125-CORRECTIFS-24DEC.md). La recette intégrale de 612 identités reste obligatoire.
+
+Les descriptions de préparation et de préqualification ci-dessous sont historiques ; elles ne sauraient remplacer cet état vérifié. Les tranches futures (J6, Massif, rendu des semelles et notifications passives) restent hors .129.
+
+
+## Candidat .129 — camp vertical utile et approvisionnement local (LAB, NO GO publication)
+
+- **Fait et vérifié en laboratoire :** palier J2 +72 cm sur 4 pilotis Blender, rampe indépendante, marche/reprise et remboursement ; J3 terrasse +1,50 m à même niveau, vrai joint sans rail fermé et 8 appuis, appuis/accès natifs ; HUD et stock protégés en paysage, catalogue lisible et volontaire ; J4 débit sous vrai auvent (−10 % durée simulée, rendement inchangé) ; J5 planche/corde locales uniquement avec poste/casier choisis, devis natif, sac en priorité, coût atomique et ticket périmé refusé même après ABA. Toutes ces activités sont facultatives, aucune modification de mission/voile gratuite, aucun transfert global ni toit simulé.
+- **Preuves distinctes :** [J2 reparent](https://github.com/FabienROSIER/Duskvarn/blob/bdf06f48b58b24a0dbb6730cdc3965c6dbde975a/docs/CONSTRUCTION_J2_REPARENT_129_24DEC.md), [J3 UI](https://github.com/FabienROSIER/Duskvarn/blob/bc831caaa190c5a887270fb5f549babb94756756/docs/QA-J3-REPARENT-129-UI-GREEN-24DEC.md), [J2/J3/HUD](https://github.com/FabienROSIER/Duskvarn/blob/d9f9c621d9c6f2f034821810cadd378ecd62794f/docs/LAB-CONSTRUCTION-HUD-POCKET-24DEC.md), [J4](https://github.com/FabienROSIER/Duskvarn/blob/835d9219ec5c1b87bfae8e5c99f1a9dc7400d0a9/docs/QA-J4-REPARENT-129-GREEN-24DEC.md), [J5](https://github.com/FabienROSIER/Duskvarn/blob/857a063e83d4d5b2ff2234a0ec19c4a301e4c33f/docs/CONSTRUCTION_J5_REPARENT_129_24DEC.md). Ces recettes ciblées sont sur commits exacts différents, pas une recette exhaustive du candidat final.
+- **À améliorer :** menus en conditions étroites et zoom extrême, retour HUD/toasts et lecture de silhouette à la caméra normale, intérêt joueur des aménagements facultatifs et visée en jeu, appareil physique non testé. Les nouveaux ouvrages J6, notice pure, Massif, autres décors/DA restent hors lot.
+- **Reste à faire :** .128 main fusionnée `c3ea189`, lancement production distinct ; au moment de ce reparent .127 reste la dernière publication vérifiée. Après preuve publique .128, revue indépendante du candidat .129, préqualification/draft éventuel décidé par le responsable, gate complet 612 identités sans échec, skip ni flake, autorisation explicite de fusion et production intégrale puis manifeste SHA des octets publics et smokes. [Provenance LAB](docs/QA-129-CANDIDAT-LAB-24DEC.md). Aucun GO publication .129 ici.
+
 ## Candidat .128 — construction portante et auvent (LAB, NO GO publication)
 
 - **Fait en laboratoire :** déplacement/pivotement de l’établi payé sans coût ni duplication ; plancher porteur carré (+11,24 cm) et casier porté (pose, marche, démontage protégé) ; auvent de travail Blender et socket scierie I/II, passage et mission voile protégés. Ancrage confirmé ou absent explicitement, catalogue par familles, coûts/prérequis et portrait compact ; aucun bonus de production introduit.

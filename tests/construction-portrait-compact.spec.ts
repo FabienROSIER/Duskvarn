@@ -18,8 +18,13 @@ test('portrait court : choix compact, trois commandes tactiles, ancrage et refus
  const panel=page.locator('#build-panel'),catalogue=page.locator('#build-catalogue'),toggle=page.locator('#change-build-plan');
  await expect(catalogue).toBeVisible();await expect(toggle).toHaveAttribute('aria-expanded','true');
  const opened=await panel.boundingBox();expect(opened).not.toBeNull();
- expect(await catalogue.locator('[data-build]').count()).toBe(10);
- await expect(catalogue.locator('[data-build=auvent]')).toBeVisible();
+ // Keep an exact inventory: the three new elevated plans coexist with the ten historical plans.
+ const expected=['caillebotis','j2-kit','j2-ramp','j2-extension','mur','porte','toit','auvent','etabli','scierie','jardin','casier','feu'];
+ await expect(catalogue.locator('[data-build]')).toHaveCount(expected.length);
+ expect(await catalogue.locator('[data-build]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-build')))).toEqual(expected);
+ for(const kind of expected.filter(kind=>kind!=='j2-extension'))await expect(catalogue.locator(`[data-build="${kind}"]`)).toBeVisible();
+ await expect(catalogue.locator('[data-build="j2-ramp"]')).toBeDisabled();
+ await expect(catalogue.locator('[data-build="j2-extension"]')).toBeHidden();
  await catalogue.locator('[data-build="mur"]').tap();
  await expect(catalogue).toBeHidden();await expect(toggle).toHaveText('Changer de plan');
  await expect(toggle).toHaveAttribute('aria-expanded','false');

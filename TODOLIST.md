@@ -1,5 +1,34 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## État vérifié au 24 décembre · 14 h 39 CET
+
+[.128 publiée et vérifiée le 24/12 à 14 h 14 CET](https://fabienrosier.github.io/Duskvarn/?v=c3ea1890) : main `c3ea1890adba3c5bd9b5f960db8879bed58b22af`, [production 51582317330](https://github.com/FabienROSIER/Duskvarn/actions/runs/51582317330) 583/583 parcours, 863 natifs, 60 CI, 81/81 fichiers HTTP contrôlés, 5/5 smokes. [Preuve publique](https://github.com/FabienROSIER/Duskvarn/blob/95f6d134fbf25eb03913b86ba4852f6de6e78d45/docs/QA-PUBLIC-128-24DEC.md).
+
+[.127 publiée et vérifiée le 24/12 à 12 h 15 CET](https://fabienrosier.github.io/Duskvarn/?v=ddda6493) : `ddda6493707a36151892bd7137e66332d7bf50a3`, [recette production 51563948370](https://github.com/FabienROSIER/Duskvarn/actions/runs/51563948370) 555/555, 794 natifs, 60 CI, 80/80 fichiers HTTP, 3/3 smokes. [Preuve publique](https://github.com/FabienROSIER/Duskvarn/blob/9410837f4db09bbc9e49e3b6e1674dfc5fa8b05a/docs/QA-127-PUBLIC-24DEC.md).
+
+La [première recette intégrale PR125](https://github.com/FabienROSIER/Duskvarn/actions/runs/51584388648) du candidat `64acf66a` a obtenu **608/612** : quatre échecs (inventaire statique du catalogue historique obsolète, trois délais PC atteints). Aucune publication .129 ; les quatre diagnostics, corrections ciblées et nouvelle recette exhaustive sont nécessaires, sans supprimer ni assouplir les invariants de jeu.
+
+Mise à jour 14 h 59 : les quatre échecs reproduits ont chacun un rejeu ciblé réussi, 18 identités ciblées contrôlées et 971/60 moteur/CI locaux. [Diagnostic et preuves](docs/QA-129-CI-125-CORRECTIFS-24DEC.md). La recette intégrale de 612 identités reste obligatoire.
+
+Les descriptions de préparation et de préqualification ci-dessous sont historiques ; elles ne sauraient remplacer cet état vérifié. Les tranches futures (J6, Massif, rendu des semelles et notifications passives) restent hors .129.
+
+
+## .129 — construction J2/J3/HUD/J4/J5, candidat LAB uniquement
+
+### Fait et vérifié en laboratoire
+- [x] Reparent source J2–J5 sur `.128` fusionnée, arbre source exact ; seules version package/lock et documentation de candidat changées ensuite. Modèles Blender, politique CI et tests historiques préservés.
+- [x] J2 palier quatre pilotis et rampe, vraie montée/reprise ; J3 extension même niveau à huit appuis, garde du joint, démontage protégé ; J4 bonus de durée uniquement au lot commencé sous vrai auvent ; J5 appoint explicite planche/corde et anti-ABA ticket, motif dans unique footer, anciennes actions intactes.
+- [x] Qualification native 971/971 et 60 CI, build/type, inventaire 612/197 (583 anciens .128 conservés +29 nouveaux). Preuves de lecteurs exacts antérieurs, marqueurs J2/J3/J4 et voile gratuite conservés, aucun marqueur J5. Preuves navigateurs ciblées séparées : [provenance](docs/QA-129-CANDIDAT-LAB-24DEC.md).
+
+### À améliorer
+- [ ] Lisibilité réelle joint/pilotis/rampe et menus sur divers zooms, notification temporaire, lecture des matériaux et retours joueurs ; tests matériels de performance non couverts.
+- [ ] Éprouver l'intérêt des choix facultatifs d'aménagement et de débit, pas de rendement supplémentaire, pas d'objectif forcé.
+
+### Reste à faire
+- [ ] .128 fusionnée sur main, production distincte en cours à l'instant du reparent ; attendre contrôle public exact. .129 non publiée.
+- [ ] Revue indépendante, éventuellement draft PR de qualification sur décision explicite du responsable, zéro fail/skip/flaky sur toutes les 612 identités. Aucun résultat de gate final revendiqué.
+- [ ] Après autorisation, fusion exacte puis production intégrale, vérification manifeste des octets Pages et smokes. J6, notice pure, Massif et nouvelles tranches DA restent séparés.
+
 ## .127 — construction, modèles II, laboratoire uniquement
 
 - [x] Cumul de code des vraies variantes Blender, contacts Lié/Libre, sauvegardes angulaires et restitution Mur II. Sources et planches originales conservées.

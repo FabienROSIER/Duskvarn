@@ -1,0 +1,26 @@
+Palier150_RaccordArriere 576 triangles, positions/normales/UV bit-identiques sous-ensemble du vrai Palier150
+Palier150_ExtensionAvant 624 triangles, positions/normales/UV bit-identiques sous-ensemble du vrai Palier150
+ConstructionJ3_Terrasse.blend a90368c728f1e205aae6629ec88acbc73b841735b2efeb3b581e95fa971a3483
+construction-j3-terrasse.glb be4dc4f9b48359797adf00367c7575ed8152f319c1200902ad890e2cc9471fa5
+PNG original intégré bit-identique, 2 objets/2 primitives identité, 1 UV / matériau partagé.
+Palier150_RaccordArriere 8 lattes affleurantes, 48 composants éditables. Rails et ouvertures conformes.
+Palier150_ExtensionAvant 8 lattes affleurantes, 52 composants éditables. Rails et ouvertures conformes.
+11:11:36 | INFO: Data are loaded, start creating Blender stuff
+11:11:36 | INFO: Blender create Mesh node Palier150_RaccordArriere
+11:11:36 | INFO: Blender create Mesh node Palier150_ExtensionAvant
+11:11:36 | INFO: glTF import finished in 0.01s
+Palier150_RaccordArriere AABB réelle (-0.75, 0.75, -0.18000000715255737, 0.9599999785423279, -0.75, 0.75)
+Palier150_ExtensionAvant AABB réelle (-0.75, 0.75, -0.18000000715255737, 0.9599999785423279, -0.75, 0.75)
+Assemblage sans recouvrement volumique : limite arrière .75, limite avant enfant .75. Les seules faces de contact internes sont les abouts verticaux.
+Auteurs : 10117 rayons tablier, 1834 rayons raccord, 496 rayons dégagement/absence rail, 886 rayons garde-corps, 72 rayons sockets.
+11:11:36 | INFO: Data are loaded, start creating Blender stuff
+11:11:36 | INFO: Blender create Mesh node Pad schiste taille.001
+11:11:36 | INFO: Blender create Mesh node Latte porteuse 00.001
+11:11:36 | INFO: Blender create Mesh node Planche rampe continue 00.001
+11:11:36 | INFO: glTF import finished in 0.01s
+Original Pilotis060 et Rampe150_072 vérifiés à leur datum J2, aucun nouvel asset ni changement de coordonnées.
+PASS rayons Blender: aucun claim de validation native, terrain, collision gameplay ou sauvegarde.
+Blender 4.3.2
+Read blend: "[atelier J3 cloud]/ConstructionJ3_Terrasse.blend"
+
+Blender quit
