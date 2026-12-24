@@ -12,7 +12,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390},{width:1280
  const touch=viewport.width<1000;test.use({viewport,hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
  test('plans appris, coûts natifs et navigation sans couvrir la visée',async({page},info)=>{
   test.setTimeout(120000);const before=await start(page,true,touch),panel=page.locator('#build-panel'),options=page.locator('#build-options'),catalogue=page.locator('#build-catalogue'),jump=page.locator('#build-family-jump');
-  await expect(catalogue).toBeVisible();const expected=catalogueFamilies(true);await expect(catalogue.locator('[data-build-family]:not([hidden])')).toHaveCount(5);await expect(jump.locator('option')).toHaveCount(5);
+  await expect(catalogue).toBeVisible();const expected=catalogueFamilies(true);await expect(catalogue.locator('[data-build-family]:not([hidden])')).toHaveCount(5);await expect(jump.locator('option')).toHaveCount(5);await expect(jump).toHaveValue('structure');await expect(catalogue.locator('[data-build=feu]')).toHaveAttribute('aria-pressed','true');
   for(const family of expected){
    const section=catalogue.locator('[data-build-family="'+family.id+'"]');await expect(section.locator('h3')).toHaveText(family.label);const h=await section.locator('h3').boundingBox();
    for(const plan of family.plans){
@@ -39,12 +39,13 @@ for(const viewport of [{width:320,height:480},{width:844,height:390},{width:1280
   if(viewport.width===320)await expect.poll(async()=>{const p=await panel.boundingBox(),n=await page.locator('#notice').boundingBox();return p&&n?Math.round(p.y-n.y-n.height):-100;}).toBeGreaterThanOrEqual(2);
   expect(await target(page,aim.x,aim.y)).toBe('scene');await page.screenshot({path:info.outputPath('familles-refus-'+viewport.width+'.png')});
   const saved=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;expect(saved.bag).toEqual(before.bag);expect(saved.buildings).toEqual(before.buildings);
+  if(viewport.width===320){await page.locator('#change-build-plan').tap();await expect(catalogue).toBeVisible();await expect(jump).toHaveValue('structure');await expect(mur).toHaveAttribute('aria-pressed','true');await expect.poll(()=>options.evaluate(el=>el.scrollTop)).toBe(0);}
   if(touch)await page.locator('#cancel-build').tap();else await page.keyboard.press('Escape');await expect(panel).toBeHidden();
  });
 });
 test('avant Établi II : huit vrais plans, pas de section ni option vide, pas de palier fictif',async({page})=>{
  test.setTimeout(90000);await page.setViewportSize({width:844,height:390});await start(page,false);const catalogue=page.locator('#build-catalogue');
  await expect(catalogue.locator('[data-build-family]:not([hidden])')).toHaveCount(4);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(8);
- await expect(catalogue.locator('[data-build-family=structure]')).toBeHidden();await expect(page.locator('#build-family-jump option')).toHaveCount(4);await expect(page.locator('#build-family-jump option[value=structure]')).toHaveCount(0);
+ await expect(catalogue.locator('[data-build-family=structure]')).toBeHidden();await expect(page.locator('#build-family-jump option')).toHaveCount(4);await expect(page.locator('#build-family-jump')).toHaveValue('parois');await expect(page.locator('#build-family-jump option[value=structure]')).toHaveCount(0);
  await expect(page.locator('#build-deck')).toBeHidden();await expect(page.locator('#build-auvent')).toBeHidden();await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp')).toHaveCount(0);await expect(catalogue.locator('[data-build=etabli] [data-build-detail]')).toHaveText('I · II au carnet');await expect(catalogue.locator('[data-build=casier] [data-build-detail]')).toHaveText('Sol');
 });

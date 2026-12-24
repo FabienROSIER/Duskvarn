@@ -200,7 +200,7 @@ let s=postcard, session=clochesSession(s), started=false, mode:Build|null=null, 
 let movingId:string|null=null;
 const movePreview=createMovePreview(),buildCatalogue=createConstructionCatalogue();
 const compactPortrait=matchMedia('(orientation:portrait) and (max-width:380px) and (max-height:520px)');
-let catalogueTier:boolean|undefined,lastCataloguePlan:Build|null=null;
+let catalogueTier:boolean|undefined;
 /** Le catalogue n'invente aucune disponibilité ; il reflète seulement les plans
  * que le moteur sait déjà placer. Les refus et paiements restent natifs. */
 function reflectPlanFamilies(){
@@ -215,11 +215,14 @@ function reflectPlanFamilies(){
      const detail=card.querySelector<HTMLElement>('[data-build-detail]')!;detail.textContent=plan.detail;detail.hidden=!plan.detail;
    }
    jump.replaceChildren(...groups.map(group=>{const option=document.createElement('option');option.value=group.id;option.textContent=group.label;return option;}));
-   lastCataloguePlan=null;
  }
- if(mode&&lastCataloguePlan!==mode){lastCataloguePlan=mode;jump.value=planCard(mode,up).family;}
 }
 
+/** Le sélecteur indique le point de départ du défilement, jamais le plan actif. */
+function resetCatalogueNavigation(){
+ $('build-options').scrollTop=0;
+ $<HTMLSelectElement>('build-family-jump').selectedIndex=0;
+}
 function reflectCatalogue(){
  const expanded=buildCatalogue.expanded();construction.dataset.catalogue=expanded?'ouvert':'compact';construction.dataset.moving=String(!!movingId);
  const toggle=$('change-build-plan');toggle.textContent=expanded?'Réduire':'Changer de plan';toggle.setAttribute('aria-expanded',String(expanded));
@@ -850,7 +853,7 @@ function prepareBuild(selected:Build='feu'){
   if(surveying){closeSurvey();hud();return;}
   watching=null;stopOrbit();
   if(mode){cancelBuild();hud();return;}
-  resetFloorMode();buildCatalogue.reset();lastCataloguePlan=null;mode=selected;placement=null;angle=0;useMetalFeet=false;explicitAlignment=false;construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
+  resetFloorMode();buildCatalogue.reset();mode=selected;placement=null;angle=0;useMetalFeet=false;explicitAlignment=false;construction.hidden=false;s.cameraMode='construction';highlightBuild();resetCatalogueNavigation();renderGhost();hud();
 }
 function prepareMove(id:string){
   if(session.excursion||blocked()||!buildingMoveEligibility(s,id).ok||buildModelStatus('etabli')!=='blender')return;
@@ -1746,7 +1749,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>b.addEv
   if(kind==='toit'&&canvas.dataset.rivage!=='blender'&&canvas.dataset.voileRefuge!=='blender'){scene.requestRecovered();updateChoiceRoof();return;}
   const r=choose(s,kind);if(r.ok)scene.gesture(s,'use',s.rack);closeSailcloth(r);
 }));
-$('change-build-plan').addEventListener('click',()=>{if(!mode||movingId||blocked())return;buildCatalogue.toggle();reflectCatalogue();$('build-options').scrollTop=0;measureBuilder();});
+$('change-build-plan').addEventListener('click',()=>{if(!mode||movingId||blocked())return;buildCatalogue.toggle();reflectCatalogue();resetCatalogueNavigation();measureBuilder();});
 $('build-family-jump').addEventListener('change',()=>{
  if(!mode||movingId||blocked())return;
  const target=[...construction.querySelectorAll<HTMLElement>('[data-build-family]')].find(section=>!section.hidden&&section.dataset.buildFamily===$<HTMLSelectElement>('build-family-jump').value);
