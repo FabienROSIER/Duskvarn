@@ -30,7 +30,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390},{width:1280
     if(plan.detail)expect(card.detail).toBe(plan.kind==='j2-ramp'?'Approche un palier sans rampe (≤3,5 m)':plan.detail);else expect(card.detailHidden).toBe(true);
    }
   }
-  await expect(catalogue.locator('[data-build]')).toHaveCount(13);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(12);await expect(page.locator('#build-j2-extension')).toBeHidden();await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp')).toHaveCount(2);await expect(page.locator('#build-j2-ramp')).toBeDisabled();await expect(catalogue.locator('#j2-next')).toHaveCount(0);await size(jump);
+  await expect(catalogue.locator('[data-build]')).toHaveCount(14);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(13);await expect(page.locator('#build-j2-extension')).toBeHidden();await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp')).toHaveCount(2);await expect(page.locator('#build-j2-ramp')).toBeDisabled();await expect(catalogue.locator('#j2-next')).toHaveCount(0);await size(jump);
   const old=await panel.boundingBox();const scrollable=await options.evaluate(el=>el.scrollHeight>el.clientHeight);
   if(touch)await jump.selectOption('camp');else{await jump.focus();await jump.press('End');}
   await expect(jump).toHaveValue('camp');if(scrollable)await expect.poll(()=>options.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
@@ -54,7 +54,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390},{width:1280
 });
 test('avant Établi II : huit vrais plans, pas de section ni option vide, pas de palier fictif',async({page})=>{
  test.setTimeout(90000);await page.setViewportSize({width:844,height:390});await start(page,false);const catalogue=page.locator('#build-catalogue');
- await expect(catalogue.locator('[data-build-family]:not([hidden])')).toHaveCount(4);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(8);
+ await expect(catalogue.locator('[data-build-family]:not([hidden])')).toHaveCount(4);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(9);
  await expect(catalogue.locator('[data-build-family=structure]')).toBeHidden();await expect(page.locator('#build-family-jump option')).toHaveCount(4);await expect(page.locator('#build-family-jump')).toHaveValue('parois');await expect(page.locator('#build-family-jump option[value=structure]')).toHaveCount(0);
  await expect(page.locator('#build-deck')).toBeHidden();await expect(page.locator('#build-auvent')).toBeHidden();await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp')).toHaveCount(2);await expect(page.locator('#build-j2-kit')).toBeHidden();await expect(page.locator('#build-j2-ramp')).toBeHidden();await expect(page.locator('#build-j2-extension')).toBeHidden();await expect(catalogue.locator('[data-build=etabli] [data-build-detail]')).toHaveText('I · II au carnet');await expect(catalogue.locator('[data-build=casier] [data-build-detail]')).toHaveText('Sol');
 });

@@ -5,7 +5,7 @@ import {firstChoiceShelterId} from './toit-modele.ts';
  * represents the existing footprint of Mur II while its distinct appearance is unavailable. */
 export function constructionAssetBarrier(s:State,ready:boolean,excursion:boolean,wallIReady=true){
   return !excursion&&!atSea(s)&&s.buildings.some(b=>legacyBuildingShore(b)===s.region&&dist(b,s.player)<=6&&
-    (b.kind==='fenetre'||b.kind==='porte'&&!ready||b.kind==='mur'&&(b.braced?!ready&&!wallIReady:!wallIReady)));
+    (b.kind==='porte'&&!ready||b.kind==='mur'&&(b.braced?!ready&&!wallIReady:!wallIReady)));
 }
 
 /** The native production sites keep their footprint; no invisible workstation at hand. */
