@@ -1,0 +1,25 @@
+# A/B haches dégagées, protocole réel préparé après transport strict
+Parent final proof **ab2c8acd81021adad9118069ec63a8e5d8d06af7** (.132 LAB, runtime f56b4bd8). Candidat nouveau : même source en ajoutant **seulement** tests/hero-lisibilite-ab.spec.ts. Témoin ancien à la demande : parent .132 exact **94526c72f1d3e14de3d673cd40b00cd4ac92438d**, ancien pack SHA0443b41, seulement ce même test greffé dans clone indépendant, HERO_AB_PACK=heros-ameliorations, pas de code rétroporté. Comparaison au nouveau vrai pack SHA4290d103. Aucune exécution navigateur de ce test dans cette préparation. Le lot proof reste distinct, inventaire 632 historiques inchangées +1 expérimental, ne pas intégrer à une CI de release sans décision.
+
+## Vrais achats au même départ
+Un contexte neuf par niveau et par build, même fixture seed42 sans hache, t450. Ressources synthétiques explicites, établi installé à x−2 par vrai place natif et Établi II payé par assemble **avant** lancement du contexte ; pas de niveau d'outil injecté. Le test fait vraiment fabriquer la hache par bouton du carnet dans chaque contexte (Outils), puis I/II via boutons réels de l'Établi selon niveau. Vérifie « Équipé », version modèle monté, aucun geste en cours, vrai carnet sauvegardé après Pause et inventaire exactement le témoin assemble natif calculé séparément avant lancement.
+Témoin CPU local exact (place/assemble/step réellement exécutés) :
+| Niveau | Bois | Pierre | Fibre | Corde | Planche |
+|---|---:|---:|---:|---:|---:|
+| Fixture sans hache prépayée (établi+II) | 35 | 33 | 38 | 18 | 16 |
+| Base après achat | 33 | 31 | 37 | 18 | 16 |
+| I après achat | 33 | 27 | 37 | 17 | 15 |
+| II après achat | 33 | 24 | 37 | 16 | 13 |
+
+Aucune acquisition factice après boot. Vérifie aussi absence de pic/cape, aucune autre opération ne change stock (comparaison bag+atelier complets au départ marche et après capture).
+
+## Clairière véritable et contrôle causal
+CPU : marche native 60 pas 1/60 vers est depuis x0,9105161817 z18,6698272572 donne x5,6105161817 z inchangé et angle π/2, nœud le plus proche 6,09865544m, établi à 6,7m. Même chemin sur chacun des trois niveaux native, jour sec. Tester la clearance visible réelle après le chemin ; la proximité des ressources ne prouve pas absence de toute occlusion.
+- Vraie Pause pendant chargements, attendre vrais états modèle et chantier précédemment qualifiés, Reprendre, vraie ouverture carnet.
+- Vraie Pause avant marche et lecture seule du carnet (position de départ vérifiée). Vrai joystick tactile (CDP touchStart/End sur l'élément public, zone morte native .125, amplitude décroissante, 350/150 ms). Les deux tentatives historiques ont montré délais réels et overshoot ; ici chaque impulsion bornée utilise retour du vrai carnet, plafond 30 pulses/90s murales par contexte, possibilité de courte correction ouest jusqu'à cible−.25m puis dernière impulsion véritable est. Aucun verrouillage/centrage/position setter. Test total borné 240s par build, pas de retry, pas de relâchement ad hoc si échec.
+- Caméra normale initiale native constante (azimut0, zoomFactor.84 par source), viewport844×390 DPR1, reduced-motion identique, aucune commande caméra ni zoom. Orientation demandée par vrai déplacement est (π/2), pas d'orientation forcée. Pas d'horloge forcée ni accélération. Une Pause réelle avant capture vérifie position/angle/absence de nœud et bâtiment <3m ; Reprendre sans input, vraie capture PNG 1:1, Pause et lecture de vérification après PNG (déplacement avant/après <.01m, angle <.01).
+- x final cible ±.18m, z écart<.12m, angle réel π/2 à 2 décimales ; interne aux tiers différence de position <.25m, angle <.01, t diff<8s et t450–480 sans nuit/pluie. Même régime jour sec. Comparaison inter-builds : appliquer **les mêmes seuils** aux 3 pairs et au modèle base ; comparer métriques effectivement jointes, caméra normale, lumière, occlusions et captures. Si seuil ou vraie visibilité non atteints, arrêter honnêtement, pas de verdict de perception ni retouche.
+- Mesures de position, angle, t, bag/atelier réellement sauvegardés et liste des pulses requises par chaque capture ; attachement par niveau après les gardes, et rapport global si tous réussissent. Aucun setter de jeu, inspection DOM ou sauvegarde lecture seule uniquement. Images éventuellement partielles sur échec ne constituent pas comparaison.
+
+## Exécution à venir, allocation Chrome requise
+Un vrai run sur nouveau build exact ; ancien seulement si comparabilité et ressources le permettent. 1worker, 0retry, maxfail1, aucune hausse de délais si refus, aucun test de la production ou user PC. Prouver un vrai cap éclairé à la taille normale ; comparer personnellement les PNG originaux, distinguer géométrie confirmée et perception. Si différence visuelle reste trop faible en vraie clairière, proposer un petit badge niveau réel accessible dans lot change UI séparé ; pas de halo ou zoom artificiel. Si le protocole échoue, on ne présente pas une preuve A/B — l'acquisition et les transports 12 ciblés ont seules été effectivement qualifiés. J6 requal Hache2 nouvelle séparée, pas traité ici.
