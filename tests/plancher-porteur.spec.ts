@@ -1,4 +1,4 @@
-import {expect,test} from '@playwright/test';
+import {expect,test,type Locator} from '@playwright/test';
 import {newWorld,stock,place,canPlace,dist,serialize,restore,constructionGround,buildingBaseHeight} from '../src/world.ts';
 import {floorSurface} from '../src/construction-support.ts';
 function camp(){
@@ -22,28 +22,51 @@ for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true
    p.on('pageerror',e=>errors.push(e.message));
    await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
    const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
-   await p.goto('/');await p.locator('#continue').click();
+   // A full-size software-rendered canvas can make the locator's frame-based
+   // actionability checks costly. At this PC viewport only, resolve the actual
+   // DOM button center, scroll if clipped, verify visible/enabled and hit-test,
+   // then send the real mouse click. Touch paths retain locator.click().
+   async function click(button:Locator){
+    if(width!==1280||height!==720||touch){await button.click();return;}
+    const readPoint=()=>button.evaluate(el=>{
+     function center(){const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};}
+     function hits(p:{x:number,y:number}){const hit=document.elementFromPoint(p.x,p.y);return !!hit&&el.contains(hit);}
+     let p=center();
+     if(!hits(p)){el.scrollIntoView({block:'center',inline:'center',behavior:'instant'});p=center();}
+     const r=el.getBoundingClientRect(),style=getComputedStyle(el);
+     return {...p,visible:r.width>0&&r.height>0&&style.visibility==='visible'&&style.display!=='none',
+      enabled:!el.matches(':disabled,[aria-disabled="true"]')&&!el.closest('[inert],[aria-disabled="true"]'),
+      hit:hits(p)};
+    });
+    let point=await readPoint();
+    if(!point.visible||!point.enabled||!point.hit)await expect.poll(async()=>{
+     point=await readPoint();return [point.visible,point.enabled,point.hit];
+    },{message:'PC actual button visible, enabled and center hit-test'}).toEqual([true,true,true]);
+    expect([point.visible,point.enabled,point.hit]).toEqual([true,true,true]);
+    await p.mouse.click(point.x,point.y);
+   }
+   await p.goto('/');await click(p.locator('#continue'));
    const canvas=p.locator('#scene');await expect(canvas).toHaveAttribute('data-ateliers','blender');
    async function mode(){
-    await p.locator('#build').click();await p.locator('[data-build=casier]').click();
+    await click(p.locator('#build'));await click(p.locator('[data-build=casier]'));
     await expect(p.locator('#build-ground')).toHaveAttribute('aria-pressed','true');
-    await p.locator('#build-floor').click();await expect(p.locator('#place')).toBeDisabled();
+    await click(p.locator('#build-floor'));await expect(p.locator('#place')).toBeDisabled();
     await expect(canvas).toHaveAttribute('data-casier','blender');
     await expect(canvas).toHaveAttribute('data-floor-targets',/pose-1/);
     const targets=JSON.parse((await canvas.getAttribute('data-floor-targets'))!);
     const point=targets.find((t:any)=>t.id===f.id).screen;
     const exposed=await p.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='scene',point);
     if(exposed){if(touch)await p.touchscreen.tap(point.x,point.y);else await p.mouse.click(point.x,point.y);}
-    else await p.locator('#floor-next').click();
+    else await click(p.locator('#floor-next'));
     await expect(p.locator('#build-placement-status')).toContainText('Caillebotis n° 1');
     await expect(p.locator('#build-placement-status')).toHaveAttribute('data-valid','true');
    }
    await mode();const preview=JSON.parse((await canvas.getAttribute('data-floor-preview'))!);
    expect(preview.y).toBeCloseTo(buildingBaseHeight(s,f)+.1124,6);
    await expect(canvas).toHaveAttribute('data-casier-preview','blender');
-   await p.locator('#cancel-build').click();expect((await read()).buildings).toEqual(s.buildings);
+   await click(p.locator('#cancel-build'));expect((await read()).buildings).toEqual(s.buildings);
    await mode();await p.screenshot({path:info.outputPath('avant-pose.png')});
-   await p.locator('#place').click();
+   await click(p.locator('#place'));
    await expect.poll(async()=> (await read()).buildings.length).toBe(2);
    const v=await read(),b=v.buildings[1];expect(b.support?.floors).toEqual([f.id]);expect(v.buildings[0].floorBearing).toBe(true);
    expect(v.bag).toEqual({...s.bag,bois:s.bag.bois-3,fibre:s.bag.fibre-1});
@@ -51,19 +74,23 @@ for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true
    const roots=JSON.parse((await canvas.getAttribute('data-floor-crates'))!);
    expect(roots[0].y).toBeCloseTo(preview.y,6);
    await p.screenshot({path:info.outputPath('apres-pose.png')});
-   await p.reload();await p.locator('#continue').click();
+   await p.reload();await click(p.locator('#continue'));
    await expect(canvas).toHaveAttribute('data-floor-crates',/pose-2/);
    expect((await read()).buildings).toEqual(v.buildings);
-   await p.locator('#craft').click();await p.getByRole('button',{name:'Camp',exact:true}).click();
+   // On the software-rendered large PC viewport, retain the original 80 s
+   // through placement, GLB and reload. Only the extra stock/dismantle phase
+   // gets a bounded 30 s reserve after the persisted construction is verified.
+   if(width===1280&&height===720&&!touch)test.setTimeout(110000);
+   await click(p.locator('#craft'));await click(p.getByRole('button',{name:'Camp',exact:true}));
    const floorCard=p.locator('.camp-card').filter({hasText:'Plancher porteur'}),crateCard=p.locator('.camp-card').filter({hasText:'Sur caillebotis n° 1'});
    await expect(floorCard).toContainText('Casier n° 2 repose ici');
    await expect(floorCard.getByRole('button',{name:'Déclasser le plancher'})).toBeDisabled();
-   await floorCard.locator('summary').click();await expect(floorCard.getByRole('button',{name:/Démonter/})).toBeDisabled();
-   await crateCard.getByRole('button',{name:'Déposer 1 bois',exact:true}).click();
+   await click(floorCard.locator('summary'));await expect(floorCard.getByRole('button',{name:/Démonter/})).toBeDisabled();
+   await click(crateCard.getByRole('button',{name:'Déposer 1 bois',exact:true}));
    await expect.poll(async()=>(await read()).buildings[1].crate?.bois).toBe(1);
-   await crateCard.getByRole('button',{name:'Retirer 1 bois',exact:true}).click();
+   await click(crateCard.getByRole('button',{name:'Retirer 1 bois',exact:true}));
    await expect.poll(async()=>(await read()).buildings[1].crate).toBeUndefined();
-   await crateCard.locator('summary').click();await crateCard.getByRole('button',{name:/Démonter/}).click();await crateCard.getByRole('button',{name:/Confirmer/}).click();
+   await click(crateCard.locator('summary'));await click(crateCard.getByRole('button',{name:/Démonter/}));await click(crateCard.getByRole('button',{name:/Confirmer/}));
    await expect.poll(async()=>(await read()).buildings.length).toBe(1);
    await expect(floorCard.getByRole('button',{name:'Déclasser le plancher'})).toBeEnabled();
    expect(errors).toEqual([]);

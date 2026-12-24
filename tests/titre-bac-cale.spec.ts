@@ -44,6 +44,27 @@ async function open(c:BrowserContext,s:State){
   }
   return {p,tap,take,touchDalle,errors};
 }
+// Le catalogue .128 en petit portrait sépare la recherche du plan de la visée.
+// Conserver le Foyer par défaut, puis toucher son véritable bouton Réduire :
+// aucune position ni coût n'est injecté et les deux dalles restent les mêmes.
+async function prepareFoyer(p:Page,tap:(selector:string)=>Promise<void>){
+  await tap('#build');
+  const panel=p.locator('#build-panel'),toggle=p.locator('#change-build-plan');
+  await expect(panel).toHaveAttribute('data-catalogue','ouvert');
+  await expect(p.locator('#build-title')).toHaveText('Choisir un plan');
+  await expect(p.locator('#build-selected-name')).toHaveText('Foyer');
+  await expect(toggle).toHaveText('Réduire');await expect(toggle).toHaveAttribute('aria-expanded','true');
+  await expect(p.locator('#place')).toBeHidden();
+  await expect(p.locator('#scene')).toHaveAttribute('data-foyer-preview','aucun');
+  await tap('#change-build-plan');
+  await expect(panel).toHaveAttribute('data-catalogue','compact');
+  await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(toggle).toHaveText('Changer de plan');
+  await expect(p.locator('#build-title')).toHaveText('Bâtir au sol');
+  await expect(p.locator('#build-selected-name')).toHaveText('Foyer');
+  await expect(p.locator('[data-build="feu"]')).toHaveAttribute('aria-pressed','true');
+  await expect(p.locator('#build-catalogue')).toBeHidden();
+  await expect(p.locator('#build-placement-status')).toBeVisible();await expect(p.locator('#place')).toBeVisible();
+}
 async function buttons(p:Page){
   return p.evaluate(()=>{
     const box=(q:string)=>{const a=document.querySelector<HTMLElement>(q)!,r=a.getBoundingClientRect();return {
@@ -74,13 +95,14 @@ test('la cale annonce une pose à partir du bac puis laisse poser ou récupérer
     expect(before['#objective'].right).toBeLessThan(before['#pause'].left);
     expect(before['#objective'].height).toBeLessThan(23);
     await p.screenshot({path:info.outputPath('avant-construire-portrait.png')});
-    await tap('#build');
+    await prepareFoyer(p,tap);
     // Deux vraies dalles de la grille, l'une juste au-delà du rayon du bac, l'autre dedans.
     await touchDalle(215,196);
     await expect(p.locator('#build-placement-status')).toContainText('Il faut 3 bois');
     await expect(p.locator('#build-placement-status')).not.toContainText('du bac');
     await touchDalle(192,198);
     await expect(p.locator('#build-placement-status')).toContainText('dont 3 du bac');
+    await expect(p.locator('#scene')).toHaveAttribute('data-foyer-preview',/^(blender|rivage)$/);
     await tap('#place');
     const built=await take();
     expect(built.buildings.filter(b=>b.kind==='feu').map(b=>[b.x,b.z])).toContainEqual([136,6]);
@@ -146,9 +168,10 @@ test('un foyer peut prendre les trois dernières pierres sans retrait et le bac 
     const {p,tap,take,touchDalle,errors}=await open(c,s);
     await expect(p.locator('#objective')).toHaveText(available);
     await expect(p.locator('#cable-collect')).toBeVisible();
-    await tap('#build');
+    await prepareFoyer(p,tap);
     await touchDalle(192,198);
     await expect(p.locator('#build-placement-status')).toContainText('dont 3 du bac');
+    await expect(p.locator('#scene')).toHaveAttribute('data-foyer-preview',/^(blender|rivage)$/);
     await tap('#place');
     const built=await take();
     expect(built.buildings.filter(b=>b.kind==='feu').map(b=>[b.x,b.z])).toContainEqual([136,6]);
