@@ -102,7 +102,14 @@ export function joindre(s:State,kind:Build,p:P,a:number):Pose{
       propose({...q,a:yaw,angleSol},.32);
     }
   }
-  if(sol)for(const b of s.buildings)if(b.kind===kind&&!b.angleSol&&Math.hypot(p.x-b.x,p.z-b.z)<2.6){
+  if(sol)for(const b of s.buildings)if(b.kind===kind&&Math.hypot(p.x-b.x,p.z-b.z)<2.6){
+    if(b.angleSol){
+      // Only the free base (+Z) has a centred, straight square continuation.
+      // The usual polygon checks reject overhang into either wall or other floor.
+      const {demi}=triangle(b.angleSol);
+      if(frame(b,-b.a).local(p).z>=demi-.15)propose({...point(b,-b.a,0,demi+.75),a:b.a},.1);
+      continue;
+    }
     for(const [x,z] of [[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]])
       propose({...point(b,-b.a,x,z),a:b.a},.1);
   }
