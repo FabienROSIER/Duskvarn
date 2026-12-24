@@ -1,5 +1,5 @@
 import {test,expect,type Page,type Locator} from '@playwright/test';
-import {newWorld,place,canPlace,serialize,restore} from '../src/world.ts';
+import {newWorld,place,canPlace,serialize,restore,costText,costs} from '../src/world.ts';
 import {readFileSync} from 'node:fs';
 import {waitRefugeReady} from './refuge-ready.ts';
 const key='duskvarn-v1-1',asset=/\/assets\/mur-fenetre-i-[^?]+\.glb(?:\?.*)?$/;
@@ -35,7 +35,7 @@ for(const [width,height,touch] of [[320,480,true],[844,390,true],[1280,720,false
   await activate(page.locator('#build'));
   const catalogue=page.locator('#build-catalogue'),card=page.getByRole('button',{name:'Mur à fenêtre I',exact:true});
   await expect(catalogue).toBeVisible();await page.locator('#build-family-jump').selectOption('parois');
-  await hitTarget(card);await expect(card.locator('[data-build-cost]')).toHaveText('4 bois, 1 fibre');await expect(card.locator('use')).toHaveAttribute('href','#plan-fenetre');
+  await hitTarget(card);expect(costs.fenetre).toEqual({bois:4,pierre:0,fibre:1,baies:0});expect(costText(costs.fenetre)).toBe('4 bois · 1 fibre');await expect(card.locator('[data-build-cost]')).toHaveText(costText(costs.fenetre));await expect(card.locator('use')).toHaveAttribute('href','#plan-fenetre');
   await activate(card);await expect(page.locator('#snap')).toBeVisible();
   if(fail){
    await expect(canvas).toHaveAttribute('data-fenetre','indisponible');await expect(page.locator('#place')).toBeDisabled();
