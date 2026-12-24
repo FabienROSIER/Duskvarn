@@ -1,0 +1,12 @@
+exact old aligned lot -> new reader: byte-stable, 45 s
+exact old b0e reader future/refuse v6, canopy present
+exact old b0e reader future/refuse v6, canopy removed
+new lot collected -> exact old reader byte-stable
+exact old b0e reader future/refuse v7, canopy removed
+exact old b0e reader future/refuse v8, canopy removed
+exact old b0e reader future/refuse v9, canopy removed
+exact b0e mixed angle/floor/auvent/J2/J3 + 100 paid + free sail byte-stable; J4 marked last/refuse old and forged
+mixed after canopy removal still marked/refused; collected restores exact b0e readability
+exact mixed old/new wrapper v7 byte-stable/unmarked and old refuses marked + forged new
+exact mixed old/new wrapper v8 byte-stable/unmarked and old refuses marked + forged new
+exact mixed old/new wrapper v9 byte-stable/unmarked and old refuses marked + forged new

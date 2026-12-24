@@ -1,0 +1,219 @@
+[
+  {
+    "kind": "critical",
+    "rawReporterSha256": "a1d0f0a163b055d4694a1756d25c8fc0b7a7f59f76d00e3fbad904edec2109f7",
+    "stats": {
+      "startTime": "2026-12-24T11:58:53.202Z",
+      "duration": 184834.523,
+      "expected": 3,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "file": "auvent-render.spec.ts",
+        "line": 57,
+        "title": "débit aligné : transport coupé ne démarre ni ne prélève, retry réel puis durée annoncée",
+        "ok": true,
+        "tests": [
+          {
+            "status": "expected",
+            "annotations": [],
+            "results": [
+              {
+                "status": "passed",
+                "durationMs": 14410,
+                "retry": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "file": "auvent-render.spec.ts",
+        "line": 70,
+        "title": "vrai chronomètre du débit II aligné sous auvent sans accélération",
+        "ok": true,
+        "tests": [
+          {
+            "status": "expected",
+            "annotations": [
+              {
+                "type": "temps mesuré",
+                "description": "simulation enregistrée 21.45 s · temps réel jusqu’au vrai geste 49.29 s"
+              }
+            ],
+            "results": [
+              {
+                "status": "passed",
+                "durationMs": 81965,
+                "retry": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "file": "auvent-render.spec.ts",
+        "line": 70,
+        "title": "vrai chronomètre du débit II extérieur historique sans accélération",
+        "ok": true,
+        "tests": [
+          {
+            "status": "expected",
+            "annotations": [
+              {
+                "type": "temps mesuré",
+                "description": "simulation enregistrée 23.85 s · temps réel jusqu’au vrai geste 50.05 s"
+              }
+            ],
+            "results": [
+              {
+                "status": "passed",
+                "durationMs": 81337,
+                "retry": 0
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "traces": [
+      {
+        "scenario": "auvent-render-débit-aligné-0acc8-ry-réel-puis-durée-annoncée",
+        "sha256": "7056d702d50bdd134a571d5b1753dbc522d66396b3c088eeb8552936300f9f6b",
+        "bytes": 10697377,
+        "validZip": true
+      },
+      {
+        "scenario": "auvent-render-vrai-chronom-12f51-istorique-sans-accélération",
+        "sha256": "2641d3fd6925adbf762e3b3082248390c3e025ba727ff1a1bb1b47bd71e20de7",
+        "bytes": 25549081,
+        "validZip": true
+      },
+      {
+        "scenario": "auvent-render-vrai-chronom-89265-us-auvent-sans-accélération",
+        "sha256": "3c0e39b4e8bfcb43a7aa24ca303fd511ff87521d832dfdf4dfc8b609c89de702",
+        "bytes": 25820640,
+        "validZip": true
+      }
+    ]
+  },
+  {
+    "kind": "historical",
+    "rawReporterSha256": "1a1b93c94b2188a36b29c40e22095f88ee0eb7f3987f811448f3966342f50179",
+    "stats": {
+      "startTime": "2026-12-24T12:02:31.328Z",
+      "duration": 105393.946,
+      "expected": 4,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "file": "auvent-render.spec.ts",
+        "line": 11,
+        "title": "tactile : auvent puis ancrage réel du second, passage et scierie active",
+        "ok": true,
+        "tests": [
+          {
+            "status": "expected",
+            "annotations": [],
+            "results": [
+              {
+                "status": "passed",
+                "durationMs": 27373,
+                "retry": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "file": "auvent-render.spec.ts",
+        "line": 11,
+        "title": "tactile : scierie puis ancrage réel du second, passage et scierie active",
+        "ok": true,
+        "tests": [
+          {
+            "status": "expected",
+            "annotations": [],
+            "results": [
+              {
+                "status": "passed",
+                "durationMs": 45559,
+                "retry": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "file": "auvent-render.spec.ts",
+        "line": 39,
+        "title": "GLB auvent refusé : construction neuve sans dépense, retry distinct",
+        "ok": true,
+        "tests": [
+          {
+            "status": "expected",
+            "annotations": [],
+            "results": [
+              {
+                "status": "passed",
+                "durationMs": 18398,
+                "retry": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "file": "auvent-render.spec.ts",
+        "line": 46,
+        "title": "auvent possédé : pieds jamais invisibles en jeu, timeout et reprise du même carnet",
+        "ok": true,
+        "tests": [
+          {
+            "status": "expected",
+            "annotations": [],
+            "results": [
+              {
+                "status": "passed",
+                "durationMs": 6229,
+                "retry": 0
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "traces": [
+      {
+        "scenario": "auvent-render-GLB-auvent-r-94b3e-sans-dépense-retry-distinct",
+        "sha256": "255e68bd2d8da30264ab2fe11c54c1405be2aa1c9755d22006a900dbc1a28062",
+        "bytes": 16562520,
+        "validZip": true
+      },
+      {
+        "scenario": "auvent-render-auvent-possé-03e93-t-et-reprise-du-même-carnet",
+        "sha256": "c57d3879baafaefd72191f7bc03967255b0fa92eb9bf8693f978aa46231b5561",
+        "bytes": 5611610,
+        "validZip": true
+      },
+      {
+        "scenario": "auvent-render-tactile-auve-c5956-d-passage-et-scierie-active",
+        "sha256": "d785d01541843e1ec28fb65566f91f90fd9497a0d27552f6797aacbbd6e7f8c7",
+        "bytes": 20809289,
+        "validZip": true
+      },
+      {
+        "scenario": "auvent-render-tactile-scie-5372c-d-passage-et-scierie-active",
+        "sha256": "a600001a819b787196226cc9af9457b986a5acf4717d4d1d4e90af2846a2d51c",
+        "bytes": 36328024,
+        "validZip": true
+      }
+    ]
+  }
+]
