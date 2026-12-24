@@ -2,8 +2,8 @@ import type {Build,P,State} from './world.ts';
 import {furnitureBody} from './solides-usage.ts';
 import {frame,WALL} from './solides.ts';
 
-export type Pose=P&{a:number;angleSol?:number};
-export type JointAnchor={kind:'extrémité'|'paroi'|'angle'|'caillebotis';ids:string[];point:P};
+export type Pose=P&{a:number;angleSol?:number;canopySocket?:string};
+export type JointAnchor={kind:'extrémité'|'paroi'|'angle'|'caillebotis'|'auvent';ids:string[];point:P};
 export type JointResolution={pose:Pose;anchor?:JointAnchor};
 type Piece=Pose&{kind:Build};
 

@@ -1,3 +1,4 @@
+import {CANOPY_POSTS,CANOPY_POST_RADIUS,CANOPY_POST_CENTRES,canopyPoint,canopyAreas,canopyConflict,canopyGroundValid,canopySocketFits,polygonsOverlap} from './construction-auvent.ts';
 import {floorContains,floorSurface,supportFor,supportDependents,validateSupportGraph,SQUARE_WALK_SURFACE} from './construction-support.ts';
 import {angleAigu,conflit,contour,resolveJoint,triangle,type JointAnchor,type JointResolution} from './jonctions.ts';
 import {aulnaieDeck,veillemerDeck,VEILLEMER_CLAIE,VEILLEMER_CORDAGE,PONTON_AULNAIE,DIGUE_MANIVELLE,type DiguePosition} from './aulnaie.ts';
@@ -25,7 +26,7 @@ export type { CableAction,Helm,IslandId,Passage };
 export type P={x:number,z:number};
 export type Resource='bois'|'pierre'|'fibre'|'baies';
 export type Node=P&{id:string,kind:Resource,left:number,max:number,regrowAt?:number};
-export type Build='jardin'|'scierie'|'etabli'|'feu'|'mur'|'porte'|'toit'|'casier'|'caillebotis';
+export type Build='jardin'|'scierie'|'etabli'|'feu'|'mur'|'porte'|'toit'|'casier'|'caillebotis'|'auvent';
 export type Repere='refuge'|'treuil'|'stèle'|'camp';
 const reperes:Repere[]=['refuge','treuil','stèle','camp'];
 export const crateResources=['bois','pierre','fibre'] as const;
@@ -60,7 +61,7 @@ export const INITIAL_TIME=498;
 export const WINCH_SECONDS=12;
 export const WINCH_HAUL={bois:5,pierre:3,fibre:2} as const;
 export const WALL_CHARGE_CONFIRMED='La palissade arrête la charge.';
-export const costs:Record<Build,Bag>={caillebotis:{bois:3,pierre:1,fibre:0,baies:0},casier:{bois:3,pierre:0,fibre:1,baies:0},jardin:{bois:3,pierre:1,fibre:2,baies:0},scierie:{bois:6,pierre:4,fibre:2,baies:0},etabli:{bois:5,pierre:2,fibre:2,baies:0},feu:{bois:3,pierre:3,fibre:0,baies:0},mur:{bois:3,pierre:0,fibre:1,baies:0},porte:{bois:4,pierre:0,fibre:1,baies:0},toit:{bois:4,pierre:0,fibre:3,baies:0}};
+export const costs:Record<Build,Bag>={auvent:{bois:6,pierre:0,fibre:4,baies:0},caillebotis:{bois:3,pierre:1,fibre:0,baies:0},casier:{bois:3,pierre:0,fibre:1,baies:0},jardin:{bois:3,pierre:1,fibre:2,baies:0},scierie:{bois:6,pierre:4,fibre:2,baies:0},etabli:{bois:5,pierre:2,fibre:2,baies:0},feu:{bois:3,pierre:3,fibre:0,baies:0},mur:{bois:3,pierre:0,fibre:1,baies:0},porte:{bois:4,pierre:0,fibre:1,baies:0},toit:{bois:4,pierre:0,fibre:3,baies:0}};
 export const toolsCost:Bag={bois:2,pierre:2,fibre:1,baies:0};
 const resources=['bois','pierre','fibre','baies'] as const;
 const names:Record<Resource,string>={bois:'bois',pierre:'pierre',fibre:'fibre',baies:'baie'};
@@ -109,6 +110,12 @@ function bearingFloors(s:State){
  const floors=s.buildings.filter(b=>b.floorBearing);
  floorIndexes.set(s,{serial:s.serial,count:s.buildings.length,floors});return floors;
 }
+function canopyCiteAllowed(seed:number,p:P&{a:number},ouvrage?:OuvrageCite){
+  const [x0,x1,z0,z1]=CHANTIER,sign=(seed>>>0)%2===0?1:-1;
+  const chantier=[{x:x0,z:z0},{x:x1,z:z0},{x:x1,z:z1},{x:x0,z:z1}].map(q=>islandToWorld(seed,'shoal',{x:q.x,z:q.z*sign}));
+  return !canopyAreas(p).some(poly=>polygonsOverlap(poly,chantier)&&!poly.every(q=>{const l=islandToLocal(seed,'shoal',q);return ouvrage==='terrasses'&&dansJardinsCite(seed,l.x,l.z);}));
+}
+
 export function walkingHeight(s:State,x:number,z:number){
   const p=islandToLocal(s.seed,'shoal',{x,z});
   let floorY=0;
@@ -166,6 +173,7 @@ export const COASTAL_NAV_CAPABILITY='coastal-nav.v1';
 export const HOME_COASTAL_CAPABILITY='coastal-home.v1';
 export const CONSTRUCTION_FLOOR_CAPABILITY='construction-floor-support.v1';
 export const CONSTRUCTION_ANGLE_CAPABILITY='construction-angle.v1';
+export const CONSTRUCTION_CANOPY_CAPABILITY='construction-work-canopy.v1';
 export const isCoastalCapability=(v:unknown)=>v===COASTAL_NAV_CAPABILITY||v===HOME_COASTAL_CAPABILITY;
 const offshoreExtension=(s:State)=>{
   if(s.nav.mode!=='sailing')return undefined;
@@ -622,7 +630,7 @@ function bearingPairConflicts(s:State,a:Building,b:Building){
   // A quest sail is overhead, has no native horizontal obstacle and cannot
   // be blocked by a player's earlier construction. Other roofs are unchanged.
   if(isQuestSailRoof(s,a)||isQuestSailRoof(s,b))return false;
-  return conflit(a,b)??dist(a,b)<(a.kind===b.kind?1.7:1.04);
+  return canopyConflict(a,b,(x,z)=>constructionGround(s,x,z))??conflit(a,b)??dist(a,b)<(a.kind===b.kind?1.7:1.04);
 }
 function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,metalFeet=false,placementSurface:PlacementSurface={kind:'ground'}):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
@@ -639,7 +647,7 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
     if(!crateAccess(s,proposed,false,floor))return refused('Laisse un accès praticable au casier.');
   }
   if(metalFeet&&kind!=='mur')return refused('Les sabots de cette tranche sont réservés au mur.');
-  if(kind!=='jardin'&&kind!=='scierie'&&kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='porte'&&kind!=='toit'&&kind!=='casier'&&kind!=='caillebotis')return refused('Ouvrage inconnu.');
+  if(kind!=='jardin'&&kind!=='scierie'&&kind!=='etabli'&&kind!=='feu'&&kind!=='mur'&&kind!=='porte'&&kind!=='toit'&&kind!=='casier'&&kind!=='caillebotis'&&kind!=='auvent')return refused('Ouvrage inconnu.');
   if(!Number.isFinite(p.x+p.z)||dist(s.player,p)>9)return refused('Terrain hors de portée');
   if(kind==='casier'&&s.buildings.some(b=>b.kind==='casier'&&legacyBuildingShore(b)===legacyBuildingShore(p)))
     return refused('Tu as déjà un casier sur cette rive.');
@@ -647,6 +655,25 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
   if(dansChantierCite(s.seed,local.x,local.z)&&!(s.cite?.ouvrage==='terrasses'&&dansJardinsCite(s.seed,local.x,local.z)))
     return refused('Laisse libres le chantier et le quai haut.');
   const h=constructionGround(s,p.x,p.z);
+  const ground=(x:number,z:number)=>constructionGround(s,x,z);
+  if(kind==='auvent'){
+    if(!s.atelier?.bench2)return refused('Apprends ce plan à l’Établi II.');
+    if(!canopyGroundValid({...p,a},ground))return refused('Les quatre pieds, le socle et le passage de travail demandent un sol sec et presque plat.');
+    if(!canopyCiteAllowed(s.seed,{...p,a},s.cite?.ouvrage))return refused('Laisse libres le chantier et le quai haut.');
+    const pose={...p,a};
+    if(!s.choice&&legacyBuildingShore(p)==='home'&&canopyConflict({...pose,kind:'auvent'},{...s.shelter,a:0,kind:'toit'},ground))
+      return refused('Laisse libre la future voile du refuge.');
+    if(CANOPY_POST_CENTRES.some(q=>insideSolid(s,canopyPoint(pose,q.x,q.z),Math.SQRT2*.16)))
+      return refused('Un pied de l’auvent rencontre un obstacle.');
+    const from=canopyPoint(pose,0,2.1),target=canopyPoint(pose,0,.39);
+    if(insideSolid(s,target,PLAYER_CLEARANCE)||solidHit(s,from,target,PLAYER_CLEARANCE))
+      return refused('Laisse libre le passage de travail.');
+    let last=from;
+    for(let i=1,n=Math.ceil(dist(from,target)/TERRAIN_PROBE);i<=n;i++){
+      const q=canopyPoint(pose,0,2.1+( .39-2.1)*i/n);
+      if(!terrainWalkable(s,last,q))return refused('Le passage de travail doit rester praticable.');last=q;
+    }
+  }
   if(p.angleSol!==undefined&&(kind!=='caillebotis'||!Number.isInteger(p.angleSol)||p.angleSol<40||p.angleSol>140))return refused('Angle de sol invalide.');
   const piece={...p,kind,a:range(a,-100,100)};
   const corners=kind==='caillebotis'?contour(piece).map(q=>constructionGround(s,q.x,q.z)):[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>constructionGround(s,p.x+x,p.z+z));
@@ -671,49 +698,48 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
     }
   }
   if(s.buildings.length>=100)return refused('Limite de construction atteinte');
-  if(s.buildings.some(b=>!(support?.ok&&(support.ids.includes(b.id)||isQuestSailRoof(s,b)))&&(conflit(piece,b)??(dist(p,b)<(b.kind===kind?1.7:1.04)&&
+  if(s.buildings.some(b=>!(support?.ok&&(support.ids.includes(b.id)||isQuestSailRoof(s,b)))&&(canopyConflict(piece,b,ground)??conflit(piece,b)??(dist(p,b)<(b.kind===kind?1.7:1.04)&&
     !((b.kind==='feu'&&kind==='toit')||(b.kind==='toit'&&kind==='feu'))))))return refused('Emplacement occupé');
   if(s.veillemerPonton&&s.region==='shoal'&&dist(p,pontoonChart(s).docks.shoal.land)<3.35)
     return refused('Laisse la sortie du ponton de l’Aulnaie dégagée.');
   if((kind==='mur'||kind==='porte')&&dist(p,s.player)<.9)return refused('Tu te tiens sur l’emplacement');
-  const body=buildingFootprint(kind);
-  const footprint=body?buildingFrame(p,kind,range(a,-100,100)):null;
-  if(body&&footprint&&occupied(body,footprint.local(s.player),PLAYER_CLEARANCE))
+  const bodies=kind==='auvent'?CANOPY_POSTS:buildingFootprint(kind)?[buildingFootprint(kind)!]:[];
+  const footprint=bodies.length?buildingFrame(p,kind,range(a,-100,100)):null;
+  const blocks=(q:P,r=PLAYER_CLEARANCE)=>!!footprint&&bodies.some(body=>occupied(body,footprint.local(q),r));
+  if(blocks(s.player))
     return refused('Tu te tiens sur l’emplacement');
   if((kind==='mur'||kind==='porte')&&(s.region==='shoal'||navigationUnlocked(s))&&dist(p,s.chart.docks[s.region].land)<3.35)
     return refused('Garde la cale dégagée.');
   if(s.region==='shoal'&&s.shoalVisited){
     const site=worldPatelleSite(s);
-    if(dist(p,site.origin)<2.1||dist(p,site.relic)<1.9)return refused('Laisse la crête et son vestige dégagés.');
+    if(dist(p,site.origin)<2.1||dist(p,site.relic)<1.9||kind==='auvent'&&CANOPY_POST_CENTRES.some(q=>{const v=canopyPoint({...p,a},q.x,q.z);return dist(v,site.origin)<2.1+.23||dist(v,site.relic)<1.9+.23;}))return refused('Laisse la crête et son vestige dégagés.');
   }
   const linkedCounterweight=s.carrelet?.state;
-  if(body&&footprint&&linkedCounterweight&&s.region==='shoal'){
+  if(footprint&&linkedCounterweight&&s.region==='shoal'){
     const site=counterweightSite(s);
-    if(site&&occupied(body,footprint.local(worldP(s,site.lever)),PLAYER_CLEARANCE))
+    if(site&&blocks(worldP(s,site.lever)))
       return refused('Laisse l’accès au levier du carrelet.');
     if(linkedCounterweight.block.place==='ground'&&
-      occupied(body,footprint.local(worldP(s,linkedCounterweight.block.at)),.4))
+      blocks(worldP(s,linkedCounterweight.block.at),.4))
       return refused('Laisse l’accès au contrepoids.');
   }
   const dock=s.chart.docks[s.region];
-  if(body&&footprint&&dist(p,dock.land)<4.4){
-    const blocks=(q:P)=>dist(p,q)<2&&occupied(body,footprint.local(q),PLAYER_CLEARANCE);
+  if(footprint&&dist(p,dock.land)<(kind==='auvent'?5.6:4.4)){
     // Only veto a placement that removes the last usable landing, not an entire waterfront.
-    if(landingFoot(s,dock)&&!landingFoot(s,dock,blocks))return refused('Laisse un passage libre à la cale.');
+    if(landingFoot(s,dock)&&!landingFoot(s,dock,q=>dist(p,q)<(kind==='auvent'?CANOPY_POST_RADIUS:2)&&blocks(q)))return refused('Laisse un passage libre à la cale.');
   }
-  if(body&&footprint&&s.veillemerPonton&&s.region==='shoal'){
+  if(footprint&&s.veillemerPonton&&s.region==='shoal'){
     const ponton=pontoonChart(s).docks.shoal;
-    const blocks=(q:P)=>dist(p,q)<2&&occupied(body,footprint.local(q),PLAYER_CLEARANCE);
-    if(landingFoot(s,ponton)&&!landingFoot(s,ponton,blocks))return refused('Laisse un passage libre au ponton de l’Aulnaie.');
+    if(landingFoot(s,ponton)&&!landingFoot(s,ponton,q=>dist(p,q)<(kind==='auvent'?CANOPY_POST_RADIUS:2)&&blocks(q)))return refused('Laisse un passage libre au ponton de l’Aulnaie.');
   }
-  if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&dist(n,p)<1.17))return refused('Tronc sur l’emplacement');
+  if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&(dist(n,p)<1.17||kind==='auvent'&&(()=>{const q=frame(p,-a).local(n);return Math.abs(q.x)<2.10+.64&&q.z>-1.90-.64&&q.z<2.10+.64;})())))return refused('Tronc sur l’emplacement');
   return accepted('Emplacement valide');
 }
 export function canPlace(s:State,kind:Build,p:P&{angleSol?:number},a=0,allowCrate=false,metalFeet=false,placementSurface:PlacementSurface={kind:'ground'}):Result{
   const check=canPlaceGeometry(s,kind,p,a,metalFeet,placementSurface);if(!check.ok)return check;
-  if(buildingFootprint(kind)&&kind!=='casier'){
+  if((kind==='auvent'||buildingFootprint(kind))&&kind!=='casier'){
     const proposed:Building={id:'pose-'+(s.serial+1),kind,x:p.x,z:p.z,a:range(a,-100,100)};
-    if(lastCrateApproachLost(s,{...s,buildings:[...s.buildings,proposed]},p))return refused('Laisse un accès praticable au casier.');
+    if(lastCrateApproachLost(s,{...s,buildings:[...s.buildings,proposed]},p,kind==='auvent'?6:5))return refused('Laisse un accès praticable au casier.');
   }
   const {fromBag}=constructionPayment(s,kind,p,allowCrate);
   if(resources.some(k=>s.bag[k]<fromBag[k]))return refused('Il faut '+costText(costs[kind]));
@@ -735,8 +761,11 @@ export function place(s:State,kind:Build,p:P&{angleSol?:number},a:number,allowCr
   const support=placementSurface.kind==='floor'?{floors:[...placementSurface.ids]}:undefined;
   if(support){s.buildings.find(b=>b.id===support.floors[0])!.floorBearing=true;floorIndexes.delete(s);}
   s.buildings.push({id:'pose-'+ ++s.serial,kind,...(support?{support}:{}),...(p.angleSol?{angleSol:p.angleSol}:{}),x:p.x,z:p.z,a:range(a,-100,100),...(kind==='toit'?{roofPaid:true as const}:{})});discover(s);
+
+  const installed={...p,a},ground=(x:number,z:number)=>constructionGround(s,x,z);
+  const linked=kind==='auvent'||kind==='scierie'?s.buildings.some(b=>kind==='auvent'?b.kind==='scierie'&&canopySocketFits(installed,b,ground):b.kind==='auvent'&&canopySocketFits(b,installed,ground)):false;
   const notice=kind==='feu'&&!hearthBurns(s,p)?'Foyer posé. Sous la pluie, abrite-le sous un toit.':
-    ({caillebotis:'Caillebotis posé · réduit le froid humide sur les lattes.',casier:'Casier posé · Fabriquer → Camp pour ranger.',jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',porte:'Porte installée. Approche-toi pour l’ouvrir.',toit:'L’abri coupe la pluie.'})[kind];
+    ({auvent:linked?'Auvent de travail posé · scierie alignée à son emplacement.':'Auvent de travail posé · emplacement de scierie disponible.',caillebotis:'Caillebotis posé · réduit le froid humide sur les lattes.',casier:'Casier posé · Fabriquer → Camp pour ranger.',jardin:'Potager installé · Fabriquer → Camp pour semer.',scierie:linked?'Scierie alignée sous l’auvent · Fabriquer → Camp pour débiter.':'Scierie installée · Fabriquer → Camp pour débiter.',etabli:'Établi installé. Ouvre Fabriquer à proximité.',feu:'Le foyer est allumé.',mur:'Paroi de bois posée.',porte:'Porte installée. Approche-toi pour l’ouvrir.',toit:'L’abri coupe la pluie.'})[kind];
   return accepted(notice+(fromCable?' Pierres prises dans le bac.':'')+(costText(fromCrate)?' Appoint pris dans le casier.':''));
 }
 /** First relocation tranche: a paid, ordinary workbench, carried a short distance. */
@@ -860,11 +889,11 @@ export function warmth(s:State){
 }
 const OPEN_DOOR=[rectangle(-1.385,-1.11,-.195,.265),rectangle(1.11,1.385,-.195,.265),rectangle(-1.22,-1.03,-2.14,.12)];
 function buildingFootprint(kind:Build){return kind==='mur'||kind==='porte'?WALL:furnitureBody(kind);}
-function buildingBodies(b:Building){const body=buildingFootprint(b.kind);return b.kind==='porte'&&b.doorOpen?OPEN_DOOR:body?[body]:[];}
+function buildingBodies(b:Building){const body=buildingFootprint(b.kind);return b.kind==='auvent'?CANOPY_POSTS:b.kind==='porte'&&b.doorOpen?OPEN_DOOR:body?[body]:[];}
 function buildingFrame(p:P,kind:Build,a:number){return frame(p,kind==='mur'||kind==='porte'?a:-a);}
 function insideSolid(s:State,p:P,r:number):boolean{
   for(const b of s.buildings){
-    if(dist(b,p)<(b.kind==='porte'?3:2)&&buildingBodies(b).some(body=>occupied(body,buildingFrame(b,b.kind,b.a).local(p),r)))return true;
+    if(dist(b,p)<(b.kind==='auvent'?CANOPY_POST_RADIUS:b.kind==='porte'?3:2)&&buildingBodies(b).some(body=>occupied(body,buildingFrame(b,b.kind,b.a).local(p),r)))return true;
   }
   if(s.region!=='home')return false;
   return (dist(s.shelter,p)<5&&REFUGE.some(h=>occupied(h,frame(s.shelter).local(p),r)))||
@@ -986,8 +1015,8 @@ function crateAccess(s:State,b:Building,fromPlayer:boolean,floor?:Building,rever
 }
 /** Do not worsen a previously inaccessible legacy arrangement. Existing
  * bytes remain readable and dismantling still restores access normally. */
-function lastCrateApproachLost(before:State,after:State,p:P){
-  return before.buildings.some(crate=>crate.kind==='casier'&&crate.support&&legacyBuildingShore(crate)===before.region&&dist(crate,p)<5&&
+function lastCrateApproachLost(before:State,after:State,p:P,radius=5){
+  return before.buildings.some(crate=>crate.kind==='casier'&&crate.support&&legacyBuildingShore(crate)===before.region&&dist(crate,p)<radius&&
     crateAccess(before,crate,false,undefined,true)&&!crateAccess(after,crate,false,undefined,true));
 }
 export function setFloorBearing(s:State,id:string,active:boolean):Result{
@@ -1179,7 +1208,7 @@ function solidHit(s:State,from:P,to:P,r:number):Hit|undefined{
   const length=dist(from,to);
   const earlier=(hit:Hit|undefined)=>hit&&(!next||hit.fraction<next.fraction);
   for(const b of s.buildings){
-    if(dist(b,from)>(b.kind==='porte'?3:2)+length)continue;
+    if(dist(b,from)>(b.kind==='auvent'?CANOPY_POST_RADIUS:b.kind==='porte'?3:2)+length)continue;
     const f=buildingFrame(b,b.kind,b.a);
     for(const body of buildingBodies(b)){
     const hit=sweep(body,f.local(from),f.local(to),r);
@@ -1920,7 +1949,7 @@ export function serialize(s:State):string{
   const coastal=offshoreExtension(s);
   const campaign=s.aiguillesServiceOpen||s.aiguillesCitySeen,extendedEnvelope=coastal||door||campaign||!!s.atelier?.bench2||!!s.aulnaieDigue||!!s.veillemerPassage||!!s.veillemerPonton||!!s.cite;
   // A square-only reader cannot safely open a triangular floor. Preserve old ordinary bytes.
-  const requires=[...(coastal?[coastal]:[]),...(s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined)?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(s.buildings.some(b=>b.floorBearing||b.support)?[CONSTRUCTION_FLOOR_CAPABILITY]:[])];
+  const requires=[...(coastal?[coastal]:[]),...(s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined)?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(s.buildings.some(b=>b.floorBearing||b.support)?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(s.buildings.some(b=>b.kind==='auvent')?[CONSTRUCTION_CANOPY_CAPABILITY]:[])];
   const core={...(s.atelier?{atelier:s.atelier}:{}),version:extendedEnvelope?DOOR_VERSION:baseVersion,...(extendedEnvelope?{baseVersion}:{}),...(requires.length?{requires}:{}),
     ...(s.veillemerPonton?{veillemerPonton:true}:{}),...(s.aulnaieDocked?{aulnaieDocked:true}:{}),
     ...(s.veillemerPassage?{veillemerPassage:true}:{}),
@@ -1943,7 +1972,7 @@ const point=(p:unknown,extended=false,ponton=false):p is P=>!!p&&typeof p==='obj
 const record=(o:unknown):o is Record<string,unknown>=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const readableV6Bases:readonly unknown[]=[VERSION,VOYAGE_VERSION,CABLE_VERSION,CARRELET_VERSION,OPEN_SEA_VERSION];
 // A token can only be added here alongside lossless reading and writing of its state.
-const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY]);
+const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY]);
 function capabilityStatus(requires:unknown):'readable'|'future'|'invalid'{
   if(requires===undefined)return 'readable';
   if(!Array.isArray(requires)||requires.length>32)return 'invalid';
@@ -1988,9 +2017,15 @@ export function restore(raw:string):State|null{
     const floorCap=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_FLOOR_CAPABILITY);
     if(!doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_FLOOR_CAPABILITY))return null;
     if(floorCap!==Boolean(Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b&&(b.floorBearing!==undefined||b.support!==undefined))))return null;
-    if(floorCap){const expected=[...(coastal?[coastal]:[]),...(constructionAngle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),CONSTRUCTION_FLOOR_CAPABILITY];if(j.requires.length!==expected.length||expected.some((v,i)=>v!==j.requires[i]))return null;}
-    if(coastal&&(j.requires.length!==1+Number(constructionAngle)+Number(floorCap)||j.voyage?.nav?.mode!=='sailing'))return null;
-    if(constructionAngle&&(!Array.isArray(j.buildings)||!j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined)||j.requires.length!==1+Number(!!coastal)+Number(floorCap)))return null;
+    const canopy=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_CANOPY_CAPABILITY);
+    if(!doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_CANOPY_CAPABILITY))return null;
+    if(canopy!==Boolean(Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.kind==='auvent')))return null;
+    // Only the original, pre-capability angle save may omit its angle token.
+    if((floorCap||canopy)&&!constructionAngle&&Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined))return null;
+    if(floorCap||canopy){const expected=[...(coastal?[coastal]:[]),...(constructionAngle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floorCap?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(canopy?[CONSTRUCTION_CANOPY_CAPABILITY]:[])];if(j.requires.length!==expected.length||expected.some((v,i)=>v!==j.requires[i]))return null;}
+    if(coastal&&(j.requires.length!==1+Number(constructionAngle)+Number(floorCap)+Number(canopy)||j.voyage?.nav?.mode!=='sailing'))return null;
+    if(constructionAngle&&(!Array.isArray(j.buildings)||!j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined)||j.requires.length!==1+Number(!!coastal)+Number(floorCap)+Number(canopy)))return null;
+    if(canopy&&(!record(j.atelier)||j.atelier.bench2!==true))return null;
     const data=j?.aiguilles;
     const digue=j?.aulnaieDigue;
     const veillemer=j?.veillemerPassage;
@@ -2023,7 +2058,7 @@ export function restore(raw:string):State|null{
     const ids=new Set<string>(), crateShores=new Set<IslandId>();
     for(const b of j.buildings){
       const id=b?.id;
-      if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!(['mur','feu','toit','etabli','scierie','jardin','casier'].includes(b.kind)||(doorVersion&&(b.kind==='porte'||(b.kind==='caillebotis'&&record(j.atelier)&&j.atelier.bench2===true))))||!finite(b.a,-100,100)||!point(b,extended))return null;
+      if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!(['mur','feu','toit','etabli','scierie','jardin','casier'].includes(b.kind)||(doorVersion&&(b.kind==='porte'||(b.kind==='auvent'&&canopy)||(b.kind==='caillebotis'&&record(j.atelier)&&j.atelier.bench2===true))))||!finite(b.a,-100,100)||!point(b,extended))return null;
       if(extended&&groundWithCite(j.seed,b.x,b.z,ouvrage)<.36)return null;
       const site=b as Building;
       if(site.angleSol!==undefined&&(site.kind!=='caillebotis'||!Number.isInteger(site.angleSol)||site.angleSol<40||site.angleSol>140))return null;
@@ -2070,6 +2105,10 @@ export function restore(raw:string):State|null{
         !['corde','planche'].every(k=>Number.isInteger(a[k])&&finite(a[k],0,99))||
         !['pic','cape','lame'].every(k=>typeof a[k]==='boolean'))return null;
       next.atelier=a as Workshop;
+    }
+    if(canopy){
+      const g=(x:number,z:number)=>groundWithCite(j.seed,x,z,ouvrage);
+      if(next.buildings.some(b=>b.kind==='auvent'&&(!canopyGroundValid(b,g)||!canopyCiteAllowed(j.seed,b,ouvrage)||next.buildings.some(other=>other!==b&&!(isQuestSailRoof(next,other)&&Number(other.id.slice(5))>Number(b.id.slice(5)))&&canopyConflict(b,other,g)))))return null;
     }
     if(digue)next.aulnaieDigue=digue;
     if(veillemer)next.veillemerPassage=true;
@@ -2225,7 +2264,7 @@ export const jobs=[
   {kind:'scierie',job:'sciage',name:'Débit',input:'bois',cost:3,output:'planche',amount:3,seconds:45}
 ] as const;
 type Job=typeof jobs[number]['job'];
-export const buildingNames:Record<Build,string>={caillebotis:'Caillebotis',casier:'Casier de repli',jardin:'Potager',scierie:'Scierie',feu:'Foyer',toit:'Abri',mur:'Mur',porte:'Porte',etabli:'Établi'};
+export const buildingNames:Record<Build,string>={auvent:'Auvent de travail',caillebotis:'Caillebotis',casier:'Casier de repli',jardin:'Potager',scierie:'Scierie',feu:'Foyer',toit:'Abri',mur:'Mur',porte:'Porte',etabli:'Établi'};
 export function production(b:Building,time:number){
   const batch=b.batch;
   if(!batch)return;
