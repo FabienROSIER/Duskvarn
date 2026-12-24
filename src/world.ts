@@ -2,7 +2,7 @@ import {floorContains,floorSurface,supportFor,supportDependents,validateSupportG
 import {angleAigu,conflit,contour,triangle} from './jonctions.ts';
 import {aulnaieDeck,veillemerDeck,VEILLEMER_CLAIE,VEILLEMER_CORDAGE,PONTON_AULNAIE,DIGUE_MANIVELLE,type DiguePosition} from './aulnaie.ts';
 import {aiguillesDeck,aiguillesService} from './aiguilles.ts';
-import {CONSEQUENCES_CITE,dansChantierCite,dansJardinsCite,heightOuvrageCite,siteCite,
+import {CONSEQUENCES_CITE,CHANTIER,dansChantierCite,dansJardinsCite,heightOuvrageCite,siteCite,
   type ChantierCite,type CiteAchevee,type OuvrageCite} from './cite.ts';
 import {lisiereSite,stepLisiere,type Lisiere} from './bete-lisiere.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
@@ -829,16 +829,28 @@ function terrainWalkable(s:State,from:P,p:P){
   }
   return true;
 }
+function floorCiteAllowed(s:State,f:Building){
+  const local=islandToLocal(s.seed,'shoal',f);
+  const axis=frame(f,-f.a);
+  // Toute l'emprise et son rayon de dégagement doivent rester dans les jardins
+  // asséchés après la finale ; jamais sur le quai, la halle ou les ponts mobiles.
+  const corners=[-.749-PLAYER_CLEARANCE,.749+PLAYER_CLEARANCE].flatMap(x=>[-.7335-PLAYER_CLEARANCE,.7335+PLAYER_CLEARANCE].map(z=>{
+    const q=axis.normal(x,z);return {x:local.x+q.x,z:local.z+q.z};
+  }));
+  const [x0,x1,z0,z1]=CHANTIER,sign=s.seed%2===0?1:-1;
+  const xs=corners.map(p=>p.x),zs=corners.map(p=>p.z*sign);
+  const touches=Math.max(...xs)>=x0&&Math.min(...xs)<=x1&&Math.max(...zs)>=z0&&Math.min(...zs)<=z1;
+  return !touches||s.cite?.ouvrage==='terrasses'&&corners.every(p=>dansJardinsCite(s.seed,p.x,p.z));
+}
 function floorActivationBlocker(s:State,f:Building):string|null{
   if(atSea(s)||legacyBuildingShore(f)!==s.region||!floorSurface(f,(x,z)=>constructionGround(s,x,z)))return 'Sol sec presque plat requis sur cette rive.';
   if(dist(f,s.chart.docks[s.region].land)<3.35)return 'Garde la cale dégagée.';
-  const local=islandToLocal(s.seed,'shoal',f);
-  if(dansChantierCite(s.seed,local.x,local.z))return 'Laisse libres le chantier et le quai haut.';
+  if(!floorCiteAllowed(s,f))return 'Laisse libres le chantier et le quai haut.';
+  const axis=frame(f,-f.a);
   if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&dist(f,n)<1.17))return 'Tronc sur le plancher.';
   if(s.region==='shoal'&&s.shoalVisited){const site=worldPatelleSite(s);if(dist(f,site.origin)<2.1||dist(f,site.relic)<1.9)return 'Laisse la crête et son vestige dégagés.';}
   if(s.buildings.some(b=>b!==f&&!b.support?.floors.includes(f.id)&&conflit(f,b)))return 'Le plancher doit rester dégagé.';
   // Occupied scenery and approaches use the existing native collision hulls.
-  const axis=frame(f,-f.a);
   for(const x of [-.70,0,.70])for(const z of [-.67,0,.67]){const n=axis.normal(x,z);if(insideSolid(s,{x:f.x+n.x,z:f.z+n.z},PLAYER_CLEARANCE))return 'Le plancher doit rester dégagé.';}
   return null;
 }
@@ -1943,6 +1955,7 @@ export function restore(raw:string):State|null{
     if(data){if(data.service===true)next.aiguillesServiceOpen=true;if(data.city===true)next.aiguillesCitySeen=true;}
     if(cite!==undefined)next.cite=cite as CiteAchevee;
     if(floorCap&&(!validateSupportGraph(next.buildings,(x,z)=>constructionGround(next,x,z))||
+      next.buildings.some(b=>b.floorBearing&&(!floorCiteAllowed(next,b)||dist(b,next.chart.docks[legacyBuildingShore(b)].land)<3.35))||
       next.buildings.some(b=>(b.floorBearing||b.support)&&next.buildings.some(o=>o!==b&&!b.support?.floors.includes(o.id)&&!o.support?.floors.includes(b.id)&&(conflit(b,o)??(dist(b,o)<(b.kind===o.kind?1.7:1.04)))))))return null;
     if(extended){
       const v:unknown=j.voyage;
