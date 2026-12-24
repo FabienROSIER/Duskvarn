@@ -57,6 +57,12 @@ export type State={
 };
 const VERSION=1, VOYAGE_VERSION=2, CABLE_VERSION=3, CARRELET_VERSION=4, OPEN_SEA_VERSION=5, DOOR_VERSION=6, GENERATOR=WORLD_GENERATOR_VERSION;
 const MATERIAL_LIMIT=1_000_000;
+// J5 transient, never part of State/save. Invalidate confirmed-intent epochs
+// on gameplay commands, including a stock or pose ABA with identical bytes.
+const localSupplyEpochs=new WeakMap<State,object>();
+function invalidateLocalSupply(s:State){localSupplyEpochs.delete(s);}
+function localSupplyEpoch(s:State){let e=localSupplyEpochs.get(s);if(!e){e=Object.freeze({});localSupplyEpochs.set(s,e);}return e;}
+
 export const INITIAL_TIME=498;
 export const WINCH_SECONDS=12;
 export const WINCH_HAUL={bois:5,pierre:3,fibre:2} as const;
@@ -293,6 +299,7 @@ function heldFishHint(s:State):string{
     'Poisson dans le sac · braise-le au foyer dans Fabrication → Survie.';
 }
 export function useCarrelet(s:State,action:CounterweightAction):Result{
+  invalidateLocalSupply(s);
   if(!canHandleCable(s))return refused('Approche le carrelet à pied, au Goulet noir.');
   const site=counterweightSite(s);
   if(!site)return refused('Le carrelet est inaccessible depuis les ouvrages de cette rive.');
@@ -316,6 +323,7 @@ export function carreletFishBlocker(s:State):string{
   return '';
 }
 export function releaseCarreletFish(s:State):Result{
+  invalidateLocalSupply(s);
   const c=s.carrelet;
   if(!c?.caught)return refused('Pas de poisson');
   if(!worldCarreletStatus(s)?.atLever)return refused('Approche le levier pour relâcher le poisson.');
@@ -323,6 +331,7 @@ export function releaseCarreletFish(s:State):Result{
   return accepted('Poisson relâché. Le filet est prêt.');
 }
 export function eatCarreletFish(s:State):Result{
+  invalidateLocalSupply(s);
   const blocked=carreletFishBlocker(s);
   const c=s.carrelet;
   if(blocked||!c)return refused(blocked||'Pas de poisson');
@@ -441,6 +450,7 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
 
 /** An explicit station action; never replaces ordinary harvest, boarding or landing. */
 export function useCable(s:State,action:CableAction):Result{
+  invalidateLocalSupply(s);
   if(!action||!['rig','dispatch','collect','brake','resume'].includes(action.kind))return refused('Manœuvre inconnue.');
   if(heavyCable(s))return refused('Le contrepoids utilise le bac. Les pierres n’ont pas bougé.');
   const route=worldCableRoute(s),reserve=cableReserve(s,route);
@@ -484,6 +494,7 @@ export function discover(s:State){
 }
 function costText(cost:Bag):string{return resources.filter(k=>cost[k]).map(k=>cost[k]+' '+names[k]).join(' · ');}
 function pay(s:State,c:Bag):boolean{
+  invalidateLocalSupply(s);
   if(resources.some(k=>s.bag[k]<c[k]))return false;
   for(const k of resources)s.bag[k]-=c[k];
   return true;
@@ -533,6 +544,7 @@ function gatherPlan(s:State){
   return {ok:true as const,n,amount,staminaCost};
 }
 export function gather(s:State):Result{
+  invalidateLocalSupply(s);
   const plan=gatherPlan(s);
   if(!('n' in plan))return plan;
   const {n,amount,staminaCost}=plan;
@@ -542,12 +554,14 @@ export function gather(s:State):Result{
   return accepted('+'+amount+' '+names[n.kind]);
 }
 export function craft(s:State):Result{
+  invalidateLocalSupply(s);
   if(atSea(s))return refused('Il faut être à terre pour fabriquer.');
   if(s.axe)return refused('Tu possèdes déjà une hache de silex.');
   if(!pay(s,toolsCost))return refused('Hache : '+costText(toolsCost));
   s.axe=true;return accepted('Hache de silex fabriquée. Les branches cèdent plus vite.');
 }
 export function eat(s:State,aboard=atSea(s)):Result{
+  invalidateLocalSupply(s);
   if(aboard)return refused('Rejoins une grève pour te restaurer.');
   if(!s.bag.baies)return refused('Aucune baie dans le sac.');
   s.bag.baies--;s.meal=55;s.player.stamina=Math.min(100,s.player.stamina+22);
@@ -746,6 +760,7 @@ export function canPlace(s:State,kind:Build,p:P&{angleSol?:number},a=0,allowCrat
   return check;
 }
 export function place(s:State,kind:Build,p:P&{angleSol?:number},a:number,allowCrate=false,metalFeet=false,placementSurface:PlacementSurface={kind:'ground'}):Result{
+  invalidateLocalSupply(s);
   if(!Number.isFinite(a))return refused('Orientation invalide.');
   const ret=canPlace(s,kind,p,a,allowCrate,metalFeet,placementSurface);if(!ret.ok)return ret;
   const {fromCable,fromBag,fromCrate,site}=constructionPayment(s,kind,p,allowCrate),c=s.cable;
@@ -829,6 +844,7 @@ export function previewBuildingMove(s:State,id:string,p:P,a:number,linked=true):
   return {...result,pose,anchor:resolved.anchor,...(result.ok?{plan:Object.freeze({id,origin:Object.freeze(movePose(b)),pose:Object.freeze(movePose(pose)),epoch:moveEpoch(b)})}:{})};
 }
 export function commitBuildingMove(s:State,plan:BuildingMovePlan):Result{
+  invalidateLocalSupply(s);
   if(!plan||!plan.origin||!plan.pose)return refused('Aucun déplacement préparé.');
   const {check,building:b}=movableWorkshop(s,plan.id);if(!b)return check;
   if(!plan.epoch||moveEpochs.get(b)!==plan.epoch||b.x!==plan.origin.x||b.z!==plan.origin.z||b.a!==plan.origin.a)return refused('L’établi a déjà bougé ou le carnet a changé. Reprends l’aperçu.');
@@ -849,6 +865,7 @@ export function sailRoofPreparation(s:State){
   }};
 }
 export function choose(s:State,c:'toit'|'treuil'):Result{
+  invalidateLocalSupply(s);
   if(atSea(s)||s.region!=='home'||(c!=='toit'&&c!=='treuil'))return refused('La voile reste au treuil du premier rivage.');
   if(dist(s.player,s.rack)>4.4)return refused('Approche le vieux treuil sur la grève.');
   if(s.choice)return refused('La voile est déjà en service.');
@@ -861,6 +878,7 @@ export function choose(s:State,c:'toit'|'treuil'):Result{
     :'Toile tendue au refuge. Installe ton foyer dessous pour le garder au sec.');
 }
 export function useCargo(s:State):Result{
+  invalidateLocalSupply(s);
   if(atSea(s)||s.region!=='home')return refused('La caisse est au quai du premier rivage.');
   if(s.cargo!=='livre'||dist(s.player,s.rack)>4.4)return refused('Aucune caisse à ouvrir ici.');
   s.cargo='pris';
@@ -1020,6 +1038,7 @@ function lastCrateApproachLost(before:State,after:State,p:P,radius=5){
     crateAccess(before,crate,false,undefined,true)&&!crateAccess(after,crate,false,undefined,true));
 }
 export function setFloorBearing(s:State,id:string,active:boolean):Result{
+  invalidateLocalSupply(s);
  const b=s.buildings.find(o=>o.id===id);
  if(!b||b.kind!=='caillebotis'||b.angleSol!==undefined||atSea(s)||legacyBuildingShore(b)!==s.region||dist(s.player,b)>3.5)return refused('Approche du caillebotis carré.');
  if(active){if(b.floorBearing)return accepted('Plancher déjà porteur.');const why=floorActivationBlocker(s,b);if(why)return refused(why);if(floorContains(b,s.player))return refused('Quitte le plancher.');b.floorBearing=true;}
@@ -1125,6 +1144,7 @@ export function passagePreview(s:State){
 }
 
 export function choosePassage(s:State,passage:Passage):Result{
+  invalidateLocalSupply(s);
   if(passage!=='large'&&passage!=='chenal')return refused('Passe inconnue.');
   if(!navigationUnlocked(s))return refused('Le canot sera accessible à la première aube.');
   if(atSea(s))return refused('Choisis la passe à la cale. Suis les bouées à la rame.');
@@ -1349,6 +1369,7 @@ function attackPatelle(s:State):Result{
   return accepted(s.patelle.phase==='vaincue'?'La Patelle est vaincue.':'Ton coup heurte la Patelle.');
 }
 export function attack(s:State):Result{
+  invalidateLocalSupply(s);
   if(!atSea(s)&&s.region==='shoal')return attackPatelle(s);
   if(atSea(s)||s.region!=='home')return refused('Il n’y a pas de combat ici.');
   if(s.fight>0||s.player.stamina<12)return refused('Reprends ton souffle avant de frapper.');
@@ -1539,6 +1560,7 @@ function advanceWorldClock(s:State,dt:number){
 }
 /** The expedition owns the player/boat; old shores keep clocks and persistent stations only. */
 export function stepOffshoreClock(s:State,dt:number){
+  invalidateLocalSupply(s);
   if(!Number.isFinite(dt)||dt<=0)return;
   dt=Math.min(.25,dt);
   advanceWorldClock(s,dt);
@@ -1546,6 +1568,7 @@ export function stepOffshoreClock(s:State,dt:number){
 }
 /** Common consequences, independent of the region that chooses the safe return point. */
 export function recoverDeathVitals(s:State){
+  invalidateLocalSupply(s);
   s.player.hp=85;s.player.temp=62;s.player.stamina=90;
   let lost=0;
   for(const k of resources){
@@ -1558,6 +1581,7 @@ export function recoverDeathVitals(s:State){
     :'Tu reprends connaissance. Sac et outils intacts.';
 }
 export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
+  invalidateLocalSupply(s);
   if(!Number.isFinite(dt)||dt<=0)return;
   dt=Math.min(.25,dt);
   advanceWorldClock(s,dt);
@@ -1804,6 +1828,7 @@ export function fixerCaisson(s:State,appui:OuvrageCite):Result{
   return accepted('Quête principale terminée · '+CONSEQUENCES_CITE[appui]);
 }
 export function act(s:State):Result|'voile'|'fixer-caisson'{
+  invalidateLocalSupply(s);
   if(atSea(s))return sailAction(s);
   const target=footInteraction(s);
   if(target.kind==='veillemer-ponton'){
@@ -2219,6 +2244,7 @@ export function recipeState(s:State,r:Recipe){
   return {why,parts};
 }
 export function assemble(s:State,id:string):Result{
+  invalidateLocalSupply(s);
   const r=recipes.find(item=>item.id===id);
   if(!r)return refused('Recette inconnue');
   const {why,parts}=recipeState(s,r);
@@ -2241,6 +2267,99 @@ export function assemble(s:State,id:string):Result{
     s.atelier=a;
   }
   return accepted(r.name+' · '+r.effect);
+}
+
+/** J5: optional, explicit, short and physically reachable local supply.
+ * No change to assemble(), historical storage gestures or saved fields. */
+type LocalSupplyRecipe='planche'|'corde';
+type LocalSupplyResource='bois'|'fibre';
+export type LocalSupplyPlan=Readonly<{recipe:LocalSupplyRecipe;benchId:string;crateId:string;
+  fromBag:Readonly<Partial<Record<LocalSupplyResource,number>>>;fromCrate:Readonly<Partial<Record<LocalSupplyResource,number>>>;
+  output:Readonly<Partial<Record<LocalSupplyRecipe,number>>>}>;
+export type LocalSupplyPreview=Result&{plan?:LocalSupplyPlan};
+type LocalSupplyQuote={bench:Building;box:Building;recipe:LocalSupplyRecipe;resource:LocalSupplyResource;fromBag:number;fromCrate:number};
+type LocalSupplyRecord={state:State;epoch:object;raw:string;quote:LocalSupplyQuote};
+const localSupplyPlans=new WeakMap<LocalSupplyPlan,LocalSupplyRecord>();
+const SUPPLY_REACH=3.5;
+function localSupplyRoute(s:State,from:P,to:P){
+  if(legacyBuildingShore(from)!==s.region||legacyBuildingShore(to)!==s.region||dist(from,to)>SUPPLY_REACH||
+    insideSolid(s,from,PLAYER_CLEARANCE)||insideSolid(s,to,PLAYER_CLEARANCE)||solidHit(s,from,to,PLAYER_CLEARANCE)||solidHit(s,to,from,PLAYER_CLEARANCE))return false;
+  const steps=Math.max(1,Math.ceil(dist(from,to)/TERRAIN_PROBE)),nodes=nodesOn(s,s.region);
+  let previous=from;
+  const dryClear=(p:P)=>walkingHeight(s,p.x,p.z)>=.30&&legacyBuildingShore(p)===s.region&&
+    !nodes.some(n=>solidRadius(n)>0&&dist(n,p)<solidRadius(n)+PLAYER_CLEARANCE);
+  if(!dryClear(from))return false;
+  for(let i=1;i<=steps;i++){
+    const p={x:from.x+(to.x-from.x)*i/steps,z:from.z+(to.z-from.z)*i/steps};
+    if(!dryClear(p)||Math.abs(walkingHeight(s,p.x,p.z)-walkingHeight(s,previous.x,previous.z))>TERRAIN_RISE||
+      !terrainWalkable(s,previous,p)||!terrainWalkable(s,p,previous))return false;
+    previous=p;
+  }
+  return true;
+}
+function localSupplyApproach(s:State,b:Building,points:readonly (readonly [number,number])[]){
+  const axis=frame(b,-b.a);return points.some(([x,z])=>{const q=axis.normal(x,z);return localSupplyRoute(s,s.player,{x:b.x+q.x,z:b.z+q.z});});
+}
+function quoteLocalSupply(s:State,id:string,benchId:string,crateId:string):Result&{quote?:LocalSupplyQuote}{
+  if(id!=='planche'&&id!=='corde')return refused('L’appoint local est réservé aux planches et cordes.');
+  if(atSea(s)||s.player.hp<=0||!Number.isFinite(s.player.x+s.player.z)||legacyBuildingShore(s.player)!==s.region)return refused('Accoste et approche du poste de cette rive.');
+  const find=(key:string,kind:Build)=>{
+    if(typeof key!=='string'||!/^pose-\d{1,7}$/.test(key)||Number(key.slice(5))<1||Number(key.slice(5))>s.serial)return;
+    const matches=s.buildings.filter(b=>b.id===key);return matches.length===1&&matches[0].kind===kind?matches[0]:undefined;
+  };
+  const bench=find(benchId,'etabli'),box=find(crateId,'casier');
+  if(!bench||!box)return refused('Choisis un établi construit et un casier précis.');
+  if([bench,box].some(b=>!Number.isFinite(b.x+b.z+b.a)||Math.abs(b.a)>100||constructionGround(s,b.x,b.z)<.36)||bench.support)
+    return refused('Le poste et le casier doivent reposer sur cette rive.');
+  if(box.support){
+    const ids=box.support.floors;
+    if(!Array.isArray(ids)||ids.length!==1||!s.buildings.some(f=>f.id===ids[0]&&f.floorBearing===true)||
+      !supportFor('casier',box,s.buildings,(x,z)=>constructionGround(s,x,z),ids).ok)return refused('Appui du casier indisponible.');
+  }
+  if(legacyBuildingShore(bench)!==s.region||legacyBuildingShore(box)!==s.region||dist(s.player,bench)>SUPPLY_REACH||
+    dist(s.player,box)>SUPPLY_REACH||dist(bench,box)>SUPPLY_REACH)return refused('Le poste et le casier doivent être sur cette rive, chacun à moins de 3,5 m.');
+  // Strictly use the *current* door collision. No hypothetical open gate, no global pathfinding.
+  if(!localSupplyApproach(s,bench,[[0,.80],[-.70,.80],[.70,.80]]))return refused('Approche la face de travail de l’établi par un passage libre.');
+  if(!localSupplyApproach(s,box,[[.9,0],[-.9,0],[0,.70],[0,-.70]])||box.support&&!crateAccess(s,box,true))
+    return refused('Aucun accès court libre au casier : ouvre la porte ou approche-toi.');
+  const r=recipes.find(r=>r.id===id)!,resource:LocalSupplyResource=id==='planche'?'bois':'fibre';
+  const need=r.cost[resource];
+  if(need!==2||Object.values(r.cost).filter(n=>n).length!==1)return refused('Recette locale non disponible.');
+  const have=s.bag[resource],c=box.crate,output=stock(s)[id];
+  if(!Number.isInteger(have)||have<0||have>MATERIAL_LIMIT||!Number.isInteger(output)||output<0||output>99||
+    c&&(!crateResources.every(k=>Number.isInteger(c[k])&&c[k]>=0&&c[k]<=CRATE_LIMIT)||crateTotal(c)>CRATE_LIMIT))return refused('Stock invalide.');
+  const state=recipeState(s,r);if(state.why&&state.why!=='Matériaux manquants')return refused(state.why);
+  const fromBag=Math.min(have,need),fromCrate=need-fromBag;
+  if(fromCrate>(c?.[resource]??0))return refused('Le casier choisi ne contient pas l’appoint manquant.');
+  return {...accepted('Appoint local prêt à confirmer.'),quote:{bench,box,recipe:id,resource,fromBag,fromCrate}};
+}
+export function previewLocalSupply(s:State,id:string,benchId:string,crateId:string):LocalSupplyPreview{
+  const r=quoteLocalSupply(s,id,benchId,crateId),q=r.quote;if(!q)return {ok:r.ok,why:r.why};
+  let raw:string;try{raw=serialize(s);}catch{return refused('Carnet incohérent. Reprends l’aperçu.');}
+  const plan:LocalSupplyPlan=Object.freeze({recipe:q.recipe,benchId:q.bench.id,crateId:q.box.id,
+    fromBag:Object.freeze({[q.resource]:q.fromBag}),fromCrate:Object.freeze({[q.resource]:q.fromCrate}),output:Object.freeze({[q.recipe]:1})});
+  localSupplyPlans.set(plan,{state:s,epoch:localSupplyEpoch(s),raw,quote:q});
+  return {...accepted('Appoint local prêt à confirmer.'),plan};
+}
+export function cancelLocalSupply(s:State,plan:LocalSupplyPlan){if(localSupplyPlans.get(plan)?.state===s)localSupplyPlans.delete(plan);}
+export function commitLocalSupply(s:State,plan:LocalSupplyPlan):Result{
+  const saved=localSupplyPlans.get(plan);if(!saved)return refused('Aucun appoint préparé. Reprends l’aperçu.');
+  localSupplyPlans.delete(plan); // A confirmation is single-use, including failed/replayed ones.
+  if(saved.state!==s||localSupplyEpochs.get(s)!==saved.epoch)return refused('Le camp ou le carnet a changé. Reprends l’aperçu.');
+  const r=quoteLocalSupply(s,plan.recipe,plan.benchId,plan.crateId),q=r.quote;if(!q)return {ok:r.ok,why:r.why};
+  let raw:string;try{raw=serialize(s);}catch{return refused('Carnet incohérent. Reprends l’aperçu.');}
+  const old=saved.quote;
+  if(raw!==saved.raw||q.bench!==old.bench||q.box!==old.box||q.recipe!==old.recipe||q.resource!==old.resource||q.fromBag!==old.fromBag||q.fromCrate!==old.fromCrate)
+    return refused('Le camp ou le stock a changé. Reprends l’aperçu.');
+  // Run the unchanged recipe against a private draft of both inventories.
+  // No temporary deposit into the live bag, no partial live debit or output.
+  const draft:State={...s,bag:{...s.bag,[q.resource]:s.bag[q.resource]+q.fromCrate},atelier:{...stock(s)}};
+  const result=assemble(draft,q.recipe);if(!result.ok)return result;
+  const nextCrate=q.fromCrate?{...q.box.crate!,[q.resource]:q.box.crate![q.resource]-q.fromCrate}:undefined;
+  invalidateLocalSupply(s);
+  s.bag[q.resource]=draft.bag[q.resource];s.atelier=draft.atelier;
+  if(nextCrate){if(crateTotal(nextCrate))q.box.crate=nextCrate;else delete q.box.crate;}
+  return accepted(result.why+(q.fromCrate?' · '+q.fromCrate+' '+names[q.resource]+' du casier choisi.':''));
 }
 
 // Endpoints follow the local X axis of the rendered wall.
@@ -2290,6 +2409,7 @@ export function crateTotal(c?:Crate){
   return c?crateResources.reduce((sum,k)=>sum+c[k],0):0;
 }
 export function transferCrate(s:State,id:string,resource:CrateResource,direction:'deposit'|'withdraw'):Result{
+  invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id&&o.kind==='casier');
   if(!b||atSea(s)||dist(s.player,b)>3.5||b.support&&!crateAccess(s,b,true))return refused('Approche du casier par un accès libre à moins de 3,5 m.');
   if(!crateResources.includes(resource))return refused('Ce matériau ne se range pas ici.');
@@ -2307,6 +2427,7 @@ export function transferCrate(s:State,id:string,resource:CrateResource,direction
   return accepted(direction==='deposit'?'Déposé : 1 '+names[resource]+'.':'Retiré : 1 '+names[resource]+'.');
 }
 export function withdrawCrate(s:State,id:string):Result{
+  invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id&&o.kind==='casier');
   if(!b||atSea(s)||dist(s.player,b)>3.5||b.support&&!crateAccess(s,b,true))return refused('Approche du casier par un accès libre à moins de 3,5 m.');
   const c=b.crate;
@@ -2354,6 +2475,7 @@ export function wallBraceBlocker(s:State,id:string):string|null{
   return a.planche<BRACE_COST.planche||a.corde<BRACE_COST.corde?'Il faut 2 planches et 1 corde.':null;
 }
 export function manage(s:State,id:string,action:Job|'collect'|'improve'|'brace'|'remove'|'sciage-casier'):Result{
+  invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id);
   if(!b||atSea(s)||dist(s.player,b)>CAMP_REACH)return refused('Approche-toi à moins de 3,5 m.');
   if(action==='brace'){
