@@ -13,23 +13,25 @@ import {createConstructionCatalogue} from '../src/construction-catalogue.ts';
 const source=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8');
 const find=(prefix:string)=>{
  const i=source.indexOf('\n'+prefix);assert.ok(i>=0,prefix);
+ const first=source.slice(i+1,source.indexOf('\n',i+1));
+ if(prefix.startsWith('function ')&&first.endsWith('}'))return first;
  const end=prefix.startsWith('function ')?'\n}':prefix.startsWith('canvas.')?'\n});':prefix.startsWith("$('snap')")?'\n};':'\n';
  const j=source.indexOf(end,i+1);assert.ok(j>=0,prefix);return source.slice(i+1,j+end.length);
 };
 const pieces=[
- 'let movingId','let snapWalls','const catalogueBrowsing=','function liaisonActive','function prepareMove','function prepareBuild','function cancelBuild','function aimBuild','function pivoter',
+ 'let j2Mode','const buildActive=','const compactJ2Menu=','let j2CacheKey','function resetJ2Mode','let movingId','let snapWalls','const catalogueBrowsing=','function liaisonActive','function prepareMove','function prepareBuild','function cancelBuild','function aimBuild','function pivoter',
  "$('snap').onclick=","canvas.addEventListener('pointermove'","canvas.addEventListener('pointerup'"
 ].map(find).join('\n');
 const harness=stripTypeScriptTypes(`(function(input){
 const {s,ports,buildingMoveEligibility,furnitureLiaison,toggleLiaison,createMovePreview,createConstructionCatalogue}=input;
 let mode=null,placement=null,angle=0,watching=null,explicitAlignment=false,useMetalFeet=false,surveying=false;
 const movePreview=createMovePreview(),session={excursion:false},buildCatalogue=createConstructionCatalogue();
-const compactPortrait={matches:true}; // Actual guard still returns false while movingId exists.
+const compactPortrait={matches:true},compactJ2Query={matches:true}; // Actual guard still returns false while movingId exists.
 const elements=new Map(),element=()=>({hidden:false,dataset:{},focus(){},classList:{add(){}},textContent:'',disabled:false});
 const $=key=>{if(!elements.has(key))elements.set(key,element());return elements.get(key)};
-const construction={contains:()=>false,querySelector:()=>element(),hidden:true},document={activeElement:null};
+const construction={dataset:{},contains:()=>false,querySelector:()=>element(),hidden:true},document={activeElement:null};
 const events={},canvas={addEventListener:(name,fn)=>events[name]=fn};
-const scene={aim:()=>ports.target},blocked=()=>false,buildModelStatus=()=>'blender',atSea=()=>false,isFloorMode=()=>false;
+const scene={aim:()=>ports.target,setJ2Ghost(){},setJ3Ghost(){}},blocked=()=>false,buildModelStatus=()=>'blender',atSea=()=>false,isFloorMode=()=>false;
 const lockControls=()=>{},resetFloorMode=()=>{},reflectCatalogue=()=>{},updateAnchorStatus=()=>{},stopBuildTap=()=>{},stopOrbit=()=>{},resetCatalogueNavigation=()=>{},hud=()=>{};
 const highlightBuild=()=>{$('snap').textContent=liaisonActive()?'Lié':'Libre'};
 function renderGhost(){if(movingId)movePreview.show(s,movingId,placement,angle,!!liaisonActive());}

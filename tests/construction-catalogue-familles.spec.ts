@@ -12,16 +12,16 @@ for(const viewport of [{width:320,height:480},{width:844,height:390},{width:1280
  const touch=viewport.width<1000;test.use({viewport,hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
  test('plans appris, coûts natifs et navigation sans couvrir la visée',async({page},info)=>{
   test.setTimeout(120000);const before=await start(page,true,touch),panel=page.locator('#build-panel'),options=page.locator('#build-options'),catalogue=page.locator('#build-catalogue'),jump=page.locator('#build-family-jump');
-  await expect(catalogue).toBeVisible();const expected=catalogueFamilies(true);await expect(catalogue.locator('[data-build-family]:not([hidden])')).toHaveCount(5);await expect(jump.locator('option')).toHaveCount(5);await expect(jump).toHaveValue('structure');await expect(catalogue.locator('[data-build=feu]')).toHaveAttribute('aria-pressed','true');
+  await expect(catalogue).toBeVisible();const expected=catalogueFamilies(true,true);await expect(catalogue.locator('[data-build-family]:not([hidden])')).toHaveCount(5);await expect(jump.locator('option')).toHaveCount(5);await expect(jump).toHaveValue('structure');await expect(catalogue.locator('[data-build=feu]')).toHaveAttribute('aria-pressed','true');
   for(const family of expected){
    const section=catalogue.locator('[data-build-family="'+family.id+'"]');await expect(section.locator('h3')).toHaveText(family.label);const h=await section.locator('h3').boundingBox();
    for(const plan of family.plans){
     const card=section.locator('[data-build-card="'+plan.kind+'"]'),button=card.locator('[data-build="'+plan.kind+'"]');await expect(button).toBeVisible();await expect(button).toHaveAttribute('aria-describedby','build-card-meta-'+plan.kind);await expect(button.locator('use')).toHaveAttribute('href','#plan-'+plan.kind);
-    await expect(button.locator('[data-build-cost]')).toHaveText(costText(costs[plan.kind]));const box=await size(button);expect(h!.y+h!.height).toBeLessThan(box.y);
-    if(plan.detail)await expect(button.locator('[data-build-detail]')).toHaveText(plan.detail);else await expect(button.locator('[data-build-detail]')).toBeHidden();
+    await expect(button.locator('[data-build-cost]')).toHaveText(plan.cost);if(plan.kind!=='j2-kit'&&plan.kind!=='j2-ramp')expect(plan.cost).toBe(costText(costs[plan.kind]));const box=await size(button);expect(h!.y+h!.height).toBeLessThan(box.y);
+    if(plan.detail)await expect(button.locator('[data-build-detail]')).toHaveText(plan.kind==='j2-ramp'?'Approche un palier sans rampe (≤3,5 m)':plan.detail);else await expect(button.locator('[data-build-detail]')).toBeHidden();
    }
   }
-  await expect(catalogue.locator('[data-build]')).toHaveCount(10);await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp,#j2-next')).toHaveCount(0);await size(jump);
+  await expect(catalogue.locator('[data-build]:visible')).toHaveCount(12);await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp')).toHaveCount(2);await expect(page.locator('#build-j2-ramp')).toBeDisabled();await expect(page.locator('#build-j2-extension')).toBeHidden();await expect(catalogue.locator('#j2-next')).toHaveCount(0);await size(jump);
   const old=await panel.boundingBox();const scrollable=await options.evaluate(el=>el.scrollHeight>el.clientHeight);
   if(touch)await jump.selectOption('camp');else{await jump.focus();await jump.press('End');}
   await expect(jump).toHaveValue('camp');if(scrollable)await expect.poll(()=>options.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
@@ -47,5 +47,5 @@ test('avant Établi II : huit vrais plans, pas de section ni option vide, pas de
  test.setTimeout(90000);await page.setViewportSize({width:844,height:390});await start(page,false);const catalogue=page.locator('#build-catalogue');
  await expect(catalogue.locator('[data-build-family]:not([hidden])')).toHaveCount(4);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(8);
  await expect(catalogue.locator('[data-build-family=structure]')).toBeHidden();await expect(page.locator('#build-family-jump option')).toHaveCount(4);await expect(page.locator('#build-family-jump')).toHaveValue('parois');await expect(page.locator('#build-family-jump option[value=structure]')).toHaveCount(0);
- await expect(page.locator('#build-deck')).toBeHidden();await expect(page.locator('#build-auvent')).toBeHidden();await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp')).toHaveCount(0);await expect(catalogue.locator('[data-build=etabli] [data-build-detail]')).toHaveText('I · II au carnet');await expect(catalogue.locator('[data-build=casier] [data-build-detail]')).toHaveText('Sol');
+ await expect(page.locator('#build-deck')).toBeHidden();await expect(page.locator('#build-auvent')).toBeHidden();await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp')).toHaveCount(2);await expect(page.locator('#build-j2-kit')).toBeHidden();await expect(page.locator('#build-j2-ramp')).toBeHidden();await expect(page.locator('#build-j2-extension')).toBeHidden();await expect(catalogue.locator('[data-build=etabli] [data-build-detail]')).toHaveText('I · II au carnet');await expect(catalogue.locator('[data-build=casier] [data-build-detail]')).toHaveText('Sol');
 });
