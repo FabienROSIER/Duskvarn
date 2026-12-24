@@ -70,6 +70,12 @@ function derive(ref:AutonomousDatum,kind:'D'|'L',terrain:Terrain,options:Autonom
  if(obstacles.some(o=>volumes.some(v=>o.id===v.id||overlap(v,o))))return fail('obstacle réel');
  return {ok:true,raw:{reference:structuredClone(ref),kind,perimeter:options.perimeter??null,feet,stacks,surfaces,volumes,portals}};
 }
+/** LAB assembly input only: real owned D/L geometry with inactive caps.
+ * No routes, external obstacle validation or assembled placement authority.
+ * A caller must validate all actual volumes after resolved physical joins. */
+export function deriveAutonomousGeometry(ref:AutonomousDatum,kind:'D'|'L',terrain:Terrain,options:Pick<AutonomousOptions,'perimeter'|'permitted'>={}){
+ return derive(ref,kind,terrain,{perimeter:options.perimeter,permitted:options.permitted});
+}
 function height(p:Raw,w:Walker,terrain:Terrain){
  if(!finite(w.x,w.z))return undefined;if(w.surfaceId==='ground'){const g=terrain(w.x,w.z);return dry(g)?g.y:undefined;}
  const q=localPoint(p.reference.pose,w.x,w.z),s=p.surfaces.find(v=>v.id===w.surfaceId);if(!s)return undefined;const b=s.bounds;
