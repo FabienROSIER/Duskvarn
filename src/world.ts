@@ -609,6 +609,21 @@ export function ferrureSupports(s:State,p:P,a:number):Result&{feet:FerrureFoot[]
   return {...accepted('Les deux sabots portent sur le sol sec.'),feet};
 }
 
+/** The opening choice puts a free, non-solid sail over the exact refuge
+ * anchor without using paid placement (even if a deck was built first).
+ * Only this quest-owned, most recent exact roof may coexist with supported floors.
+ */
+function isQuestSailRoof(s:State,b:Building){
+  return s.choice==='toit'&&b.kind==='toit'&&!b.roofPaid&&b.x===s.shelter.x&&b.z===s.shelter.z&&b.a===0&&
+    !s.buildings.some(o=>o.kind==='toit'&&o.x===b.x&&o.z===b.z&&o.a===0&&Number(o.id.slice(5))>Number(b.id.slice(5)));
+}
+function bearingPairConflicts(s:State,a:Building,b:Building){
+  if(a===b||a.support?.floors.includes(b.id)||b.support?.floors.includes(a.id))return false;
+  // A quest sail is overhead, has no native horizontal obstacle and cannot
+  // be blocked by a player's earlier construction. Other roofs are unchanged.
+  if(isQuestSailRoof(s,a)||isQuestSailRoof(s,b))return false;
+  return conflit(a,b)??dist(a,b)<(a.kind===b.kind?1.7:1.04);
+}
 function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,metalFeet=false,placementSurface:PlacementSurface={kind:'ground'}):Result{
   if(atSea(s))return refused('Accoste avant de construire.');
   if(!Number.isFinite(a)||!placementSurface||!['ground','floor'].includes(placementSurface.kind))return refused('Surface ou orientation invalide.');
@@ -656,7 +671,7 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
     }
   }
   if(s.buildings.length>=100)return refused('Limite de construction atteinte');
-  if(s.buildings.some(b=>!(support?.ok&&support.ids.includes(b.id))&&(conflit(piece,b)??(dist(p,b)<(b.kind===kind?1.7:1.04)&&
+  if(s.buildings.some(b=>!(support?.ok&&(support.ids.includes(b.id)||isQuestSailRoof(s,b)))&&(conflit(piece,b)??(dist(p,b)<(b.kind===kind?1.7:1.04)&&
     !((b.kind==='feu'&&kind==='toit')||(b.kind==='toit'&&kind==='feu'))))))return refused('Emplacement occupé');
   if(s.veillemerPonton&&s.region==='shoal'&&dist(p,pontoonChart(s).docks.shoal.land)<3.35)
     return refused('Laisse la sortie du ponton de l’Aulnaie dégagée.');
@@ -696,6 +711,10 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
 }
 export function canPlace(s:State,kind:Build,p:P&{angleSol?:number},a=0,allowCrate=false,metalFeet=false,placementSurface:PlacementSurface={kind:'ground'}):Result{
   const check=canPlaceGeometry(s,kind,p,a,metalFeet,placementSurface);if(!check.ok)return check;
+  if(buildingFootprint(kind)&&kind!=='casier'){
+    const proposed:Building={id:'pose-'+(s.serial+1),kind,x:p.x,z:p.z,a:range(a,-100,100)};
+    if(lastCrateApproachLost(s,{...s,buildings:[...s.buildings,proposed]},p))return refused('Laisse un accès praticable au casier.');
+  }
   const {fromBag}=constructionPayment(s,kind,p,allowCrate);
   if(resources.some(k=>s.bag[k]<fromBag[k]))return refused('Il faut '+costText(costs[kind]));
   return check;
@@ -767,8 +786,7 @@ function checkBuildingMove(s:State,b:Building,view:State,q:MovePose):Result{
   // P1 supported storage must keep at least one native approach. Do not
   // worsen a legacy inaccessible site; check only the finished arrangement.
   const placed:State={...view,buildings:[...view.buildings,{...b,...q}]};
-  for(const crate of s.buildings.filter(o=>o.kind==='casier'&&o.support&&legacyBuildingShore(o)===s.region&&dist(o,q)<5))
-    if(crateAccess(s,crate,false)&&!crateAccess(placed,crate,false))return refused('Laisse un accès praticable au casier.');
+  if(lastCrateApproachLost(s,placed,q))return refused('Laisse un accès praticable au casier.');
   return geometry;
 }
 export function previewBuildingMove(s:State,id:string,p:P,a:number,linked=true):BuildingMovePreview{
@@ -931,18 +949,29 @@ function floorActivationBlocker(s:State,f:Building):string|null{
   const axis=frame(f,-f.a);
   if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&dist(f,n)<1.17))return 'Tronc sur le plancher.';
   if(s.region==='shoal'&&s.shoalVisited){const site=worldPatelleSite(s);if(dist(f,site.origin)<2.1||dist(f,site.relic)<1.9)return 'Laisse la crête et son vestige dégagés.';}
-  if(s.buildings.some(b=>b!==f&&!b.support?.floors.includes(f.id)&&conflit(f,b)))return 'Le plancher doit rester dégagé.';
+  if(s.buildings.some(b=>bearingPairConflicts(s,f,b)))return 'Le plancher doit rester dégagé.';
   // Occupied scenery and approaches use the existing native collision hulls.
   for(const x of [-.70,0,.70])for(const z of [-.67,0,.67]){const n=axis.normal(x,z);if(insideSolid(s,{x:f.x+n.x,z:f.z+n.z},PLAYER_CLEARANCE))return 'Le plancher doit rester dégagé.';}
   return null;
 }
-function crateAccess(s:State,b:Building,fromPlayer:boolean,floor?:Building):boolean{
+function crateAccess(s:State,b:Building,fromPlayer:boolean,floor?:Building,reversibleDoors=false):boolean{
   if(legacyBuildingShore(b)!==s.region||fromPlayer&&(atSea(s)||dist(s.player,b)>3.5))return false;
   const axis=frame(b,-b.a);
   const point=(x:number,z:number)=>{const d=axis.normal(x,z);return {x:b.x+d.x,z:b.z+d.z};};
   const h=(p:P)=>floor&&floorContains(floor,p)?constructionGround(s,floor.x,floor.z)+SQUARE_WALK_SURFACE.y:walkingHeight(s,p.x,p.z);
+  // For irreversible construction validation only, a native door may be in
+  // either of its actual states. Check each door independently along THIS
+  // straight approach; avoid an exponential search or treating doors as air.
+  const doors=reversibleDoors?s.buildings.filter(o=>o.kind==='porte'&&dist(o,b)<5):[];
+  const fixed=doors.length?{...s,buildings:s.buildings.filter(o=>!doors.includes(o))}:s;
+  function doorPassable(door:Building,from:P,to:P){
+    const axis=buildingFrame(door,door.kind,door.a),a=axis.local(from),z=axis.local(to);
+    return [[WALL],OPEN_DOOR].some(bodies=>bodies.every(body=>
+      !occupied(body,a,PLAYER_CLEARANCE)&&!occupied(body,z,PLAYER_CLEARANCE)&&!sweep(body,a,z,PLAYER_CLEARANCE)));
+  }
   function route(from:P,to:P){
-    if(insideSolid(s,to,PLAYER_CLEARANCE)||solidHit(s,from,to,PLAYER_CLEARANCE))return false;
+    if(insideSolid(fixed,to,PLAYER_CLEARANCE)||solidHit(fixed,from,to,PLAYER_CLEARANCE)||
+      reversibleDoors&&(insideSolid(fixed,from,PLAYER_CLEARANCE)||doors.some(d=>!doorPassable(d,from,to))))return false;
     const steps=Math.max(1,Math.ceil(dist(from,to)/TERRAIN_PROBE));
     let before=from;
     for(let i=1;i<=steps;i++){const p={x:from.x+(to.x-from.x)*i/steps,z:from.z+(to.z-from.z)*i/steps};
@@ -954,6 +983,12 @@ function crateAccess(s:State,b:Building,fromPlayer:boolean,floor?:Building):bool
     const target=point(x,z),from=fromPlayer?s.player:point(x+dx*.7,z+dz*.7);
     if(route(from,target))return true;
   }return false;
+}
+/** Do not worsen a previously inaccessible legacy arrangement. Existing
+ * bytes remain readable and dismantling still restores access normally. */
+function lastCrateApproachLost(before:State,after:State,p:P){
+  return before.buildings.some(crate=>crate.kind==='casier'&&crate.support&&legacyBuildingShore(crate)===before.region&&dist(crate,p)<5&&
+    crateAccess(before,crate,false,undefined,true)&&!crateAccess(after,crate,false,undefined,true));
 }
 export function setFloorBearing(s:State,id:string,active:boolean):Result{
  const b=s.buildings.find(o=>o.id===id);
@@ -2043,7 +2078,7 @@ export function restore(raw:string):State|null{
     if(cite!==undefined)next.cite=cite as CiteAchevee;
     if(floorCap&&(!validateSupportGraph(next.buildings,(x,z)=>constructionGround(next,x,z))||
       next.buildings.some(b=>b.floorBearing&&(!floorCiteAllowed(next,b)||dist(b,next.chart.docks[legacyBuildingShore(b)].land)<3.35))||
-      next.buildings.some(b=>(b.floorBearing||b.support)&&next.buildings.some(o=>o!==b&&!b.support?.floors.includes(o.id)&&!o.support?.floors.includes(b.id)&&(conflit(b,o)??(dist(b,o)<(b.kind===o.kind?1.7:1.04)))))))return null;
+      next.buildings.some(b=>(b.floorBearing||b.support)&&next.buildings.some(o=>bearingPairConflicts(next,b,o)))))return null;
     if(extended){
       const v:unknown=j.voyage;
       if(!record(v)||v.shoalGenerator!==SHOAL_GENERATOR_VERSION||pl.hp<=0||
