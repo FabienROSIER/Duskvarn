@@ -1,0 +1,67 @@
+{
+  "source": "f56b4bd8d833bdc53363720d0477dc9ccaa48def",
+  "testOnlyVisibility": "86b354141ee11fda176de25ac0745fc4e890bb41",
+  "stats": {
+    "startTime": "2026-12-24T16:51:09.562Z",
+    "duration": 72789.882,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "workers": 1,
+  "maxFailures": 1,
+  "retries": 0,
+  "tests": [
+    {
+      "title": "Pic/Cape I abort : statut Pause scoped, retry distinct et acquis intacts",
+      "file": "hero-base-gear-strict.spec.ts",
+      "line": 15,
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 26373,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "Pic/Cape I held : statut Pause scoped, retry distinct et acquis intacts",
+      "file": "hero-base-gear-strict.spec.ts",
+      "line": 15,
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 31144,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "Pic/Veste II r\u00e9ellement mont\u00e9s ne requi\u00e8rent pas les deux GLB I et le statut Pause est exact",
+      "file": "hero-base-gear-strict.spec.ts",
+      "line": 42,
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 11975,
+          "retry": 0
+        }
+      ]
+    }
+  ],
+  "rawJsonSHA256": "f68ba63d21f377fb0fd1b78fe245c088ca54212a918e3a300e06c92e60e5fca6",
+  "rawLogSHA256": "89f27088cf50e3d5cb07dc8d554e2057d1fc40e98826c4774551521d37683ed3",
+  "originalPngSHA256": {
+    "II-detail.png": "bd2d7bcdc23a57ae33be2eeaaa6581b7e50a67c3283e1e702f2b5fd88b259ee1",
+    "abort-detail-monte.png": "d7b8c56ac9a7d601b309342cf01c7da67bc545b31ab22f02a96d1dbb82965293",
+    "abort-detail-panne.png": "cd5fdf49871161f7b5dd5f3389c17efc1bed63619bbd2be11ae91be3f62b4105",
+    "abort-retry-visible.png": "ba76664e0dd79efc3d6ae13c7c4e122e7e2fb6b46620017b143bcbaf99f5f179",
+    "held-detail-monte.png": "d7b8c56ac9a7d601b309342cf01c7da67bc545b31ab22f02a96d1dbb82965293",
+    "held-detail-panne.png": "cd5fdf49871161f7b5dd5f3389c17efc1bed63619bbd2be11ae91be3f62b4105",
+    "held-retry-visible.png": "ba76664e0dd79efc3d6ae13c7c4e122e7e2fb6b46620017b143bcbaf99f5f179"
+  }
+}
