@@ -1,0 +1,369 @@
+{
+  "source": "84ddbb32919d241eccbe41f8c3045fbec1632405",
+  "tree": "b7941fe27caa439fffb64e308c5876c6e463676f",
+  "kernel": "f2a3d290edf5020e9f587259374efc5c9f60c0a2b4cf97616410e0381ba29cd7",
+  "mode": "toe",
+  "seed": 42,
+  "n": 20808,
+  "complete": true,
+  "missing": [],
+  "wallMs": 766829.5114059997,
+  "chunkHashes": {
+    "0": "ed25d744662bbe37bf0e9d424e41535ea2b35a873264bee19c04b809fcb3d094",
+    "1": "3fea87601506656a809f23f2fde94d39ca2dd5cff36c26c6f62edf6012d6fed8",
+    "2": "f4f687b0e98b4ff1ce6d6b5bfb7100cdca804d87946dc7b0c7ffb38f75365310",
+    "3": "bee502bad0abed861ceca6c512b4804c034d6345e758ad1bbb291b506f402f81",
+    "4": "fb1cb963e25fc3483da2d2dc404ee2ef570c9a76344bb85d9cff6c2d10ab922d",
+    "5": "116ae51e14eb29dc8b928f54c7c39d6f6aed314db590dcb5760b84ed1fe23ec1",
+    "6": "54da7216af24291046ca10a94b342092f95c3139e46cf55dc1000068671c6cdb",
+    "7": "c78f86d97667743b538c3bee41b9de38762531fa7d617e3ba37be39bedd65090",
+    "8": "637c1f8c2b6c69d349d815e4b7fcd60d6c0d299fc32da39fe51802b4f4e57928",
+    "9": "32cfbcf92ee3dda5089f1d0a92890c72fde4356feeb2efba6a10e7398ff7abb6",
+    "10": "fe7ba8d699b139777ccd0d07782c97d2ebd0e911994ad8bce0bfbd4ffbd80318",
+    "11": "c1f3cc2beb6d85cd85770bef18b64eb592e6a8dec52901f825eb0aa2a4d3ef2f",
+    "12": "857733857d2897284592d44e30e86f55ebe43c1e9dcc01c1a875cdf37a4d78a3",
+    "13": "b726716c764fa7c008c621a302ac94b7ce7106d1aa3f347d2d0d386b554f5a26",
+    "14": "56d0a56b747b07169a61af207a00218a5fbd082fd4dbb59444bf854f76eace64",
+    "15": "d13201472cbf1c4c7130a69bb765ee275ccf9c0ca003f08a5529e04cfd9a0737",
+    "16": "e70b2ac9da2d71060e8c50fc77f7fc2bfae990c48d85d51e9ce0cdcef72f96d6",
+    "17": "e0392b6e17c69e24e3e8310b06322ebb6000e1abee8d9190ca926d60a9ed6935",
+    "18": "c3339f1c39f827523eb01990753d90ff8d8cfe8cb292cff168b1636c554408e0",
+    "19": "3ab5c21ef546eac12d7b0aa70d3aa9863775e0959aa5bda9967b82d108773b91",
+    "20": "b26cedad6d0111ce724e8b265ae4ba76ad00ae47d5350125f0779228d969463b",
+    "21": "0ba5392167a2e82a3d77f1e3daa2b9568931394eb2496b9fd896b75a4b9480bb",
+    "22": "e02db31f1ba28c86dec4cd3e003b9e54d0b1fa9af6acc560d10efd4c7541637c",
+    "23": "971b56bf010f617b62972636913d61785a9175285c31afe19e0db8d7786f8d3b",
+    "24": "5513cbfd2538292d15342a6cf3c2a9e3bd813cabbf6c6964f89a2a57c4b36dd0",
+    "25": "89cb08355240f48590e1d766d7ce20280b780bd681057211afbf755e944c0177",
+    "26": "8c91c0fb981e03e93d9d6c5ec3a21076e442e47a38d86173be6e699a5984d439",
+    "27": "e7580dcdc4ab8a96e7767a0a49d94ee29b404de2bf7e816246241acf42ad954a",
+    "28": "f8f5b962eb7c24964e317b4663101a26b21a1af4b03c17fc6df29f3b303075a9",
+    "29": "583525d9e4b02030ce47cdbfc8e1c656ea9287d1941909265e06492f7d9da000",
+    "30": "a6c959bb8247db6bd4463bd811881da23a7c566e9450213c176648107434858c",
+    "31": "4938c71e46252f3cdcb5c4f0725104ec873a97ed4c0b3fcc9f84b537a7c406b9",
+    "32": "f499d5d6ad185497c66bf8ffd73699ebb6033c1610633ad25b1288b1dd92b57a",
+    "33": "beec2da0e3d89785afa0bf2ee80ce9c6305f5dbab6558dcc709416571705058d",
+    "34": "56b2a562b15530211752b89917c4907476593b45a269ef9d7ab17d656bfc5afe",
+    "35": "c6d2ce78613598c5ecac983f9462a4d5e9ef75cb7f8c06abdfe7e550524c50e6",
+    "36": "2434e77d26c10f2b11b212ca73ab264bd07070f0a96a113172bc1d6eeda0e875",
+    "37": "0c4960c981a6f4332f527898710c8f54893a23ae8480a6e6d66ac854a43a5eef",
+    "38": "0aceecf6068f74a734a6121cda4364e23483452dabf8f2aaef7e86675bb5eb3b",
+    "39": "d543f3adf2a2ff3c0d9d1a87917ffcaeac0542e4e9aae1912e174fd6884a3758",
+    "40": "5aa04db82b0a2512047448d6e659c4848e06d1eff76f814849c2e10db9fe8e5e",
+    "41": "23f86be235cb1c3efde903ce462e69207bdcfae06558824762f12a034b6c3d9c",
+    "42": "eec3f045cff358837fba051a668153e1e3928e736fc008ef700a1fcf5926cada",
+    "43": "f827886f0a35329315d29562fcbb2aa66287d017e0475c64f3695b7dcc71f0fd",
+    "44": "6914b5e34a93c0f1741a6582a7ba1750243f6bd240a219ff87624daa64e829af",
+    "45": "f18b726e930cc4e864c0603d6d4e53069fa7ff66106806ea8520ad2085bd9257",
+    "46": "023376ff0ae2dd406e44cfc1e8e0f7c29ba3ca9d7bd9d924d5a5afe91fed9ff4",
+    "47": "9c695be3b39ed49b755f1378fc2a86f309e4e8e305546ca6e9155f1d6aeb1b33",
+    "48": "2795eb7fb9c7550d039bb8be713ea09c67418f39a311f61ee9051b722f86d8f7",
+    "49": "e2b2f07164fb5950ec5cf9f9942ca079b1a9509993a128cda989c9b1c59b2aab",
+    "50": "e752ab2ae9f4256b415d043b837b26da974e7883cc009f563db04bc7318d059a",
+    "51": "9c8dac2b700257580268503d5d6d987f662295de95d07bb09f2d54814d375679",
+    "52": "96cbca98f915f471b2d0f5d15a6e4975ac656539a0a1032e60e4b533b7ad630e",
+    "53": "ce70f6e46301789377e25841f7a306f1f2d6b333e7209acb98e287e5d209b855",
+    "54": "28443875c04997b39445c2b093f7c5bc5b0e99d1c60717de013bcc323593b5c0",
+    "55": "4e2cceaae07d0c4c5a55df0435314a4ccd47c0f9b844bccfe197fad77cd7d09e",
+    "56": "6e378a300800001d2df8e4a1f0dcec2bc60925a663d31d6ea8611491cc6ab5a0",
+    "57": "c64e998b9faec3a4f56baffa7b4b120cb1fa2754556582878f5b2b3ef438bbc4",
+    "58": "43871ee8f2ce120985678a3ba05e73f178737c9d1b19a75f480783a23a384f7a",
+    "59": "7ceadd6217b4cc2678909ac4c1062ac4caf1eef7ec8bb6d6c9f46a24fec5897c",
+    "60": "cc9b112a5586f9aac500f92dd734b94734f90bcb07660c0890bd82d845b5082e",
+    "61": "b842cdf185d1b8f1acd8145993083842bd04d0a39a0231a01b16d79d87a9cf28",
+    "62": "bbaccaba6e1f966582f8a847183ee49668301b68ae8dac4c367244d4b00e714b",
+    "63": "907de80fc9853b40d71abbb07af15e64d15b87b520c2c974f668dab73b339715",
+    "64": "834b0af3636466ae0ed90c77366f4ea8857981732984cb0742f8f0717f4d25fb",
+    "65": "1ef013a7a963fd8980e796b54a7eaef2c06588dafd3ad30026fdec55184c1c86",
+    "66": "e9e83ea76b5f0cb6d103eb1a8d718c3677106c38b795525da63b4a5e15a0df1f",
+    "67": "f077f1aec6cdd7bc65355ad229f6163b91c935fc2403c42054f663537cd1dc83",
+    "68": "bd90c65a4803b371ba05e8405e14c9ce8d6c988020a5ef697cc0b05bc10d158f",
+    "69": "38084856fc42a44815141ee00ac198f0db9e42e817780ac90df582b2642d47c8",
+    "70": "729845c336148887f0bc340885b6c7e7b64109417e9a43e65e7d280d975f6e7b",
+    "71": "7a4fc55ed34c1ef1dafcbafdfade28567762ed313ba633dc2c02b542e6f9b8e5",
+    "72": "381c8259b6eef5c6b4851ea318d0993e17bb725c12607df423e398d8746887a2",
+    "73": "8c258b9bdebc4f05769344f26c47cb4886e4ad39bf96c59f33d7e461c8dc7865",
+    "74": "d76ac03ee22b99a65a863b19b6342886f1cfea28cc8b4da24849bacc9f8bc5a2",
+    "75": "10c66ec6c37a5b26118b0810a511840f696bda7d5b6d3fdde445f06d7ad96140",
+    "76": "912e67704f234e015f376f7fbbd36ebcaa909054d42f4d36da74aca450ad6a5c",
+    "77": "a7bc4d7d81f863b922bf468da6e6bb37ca7c9278a5845bd565877103207b3e2f",
+    "78": "982d632019dd237f470d96f9c75c00f2199af19687b443a3f820a2c5d1c25a74",
+    "79": "bdb3712d66c5a8298e4fc03b44ec0dbec5b33e2e810ef031638bf0f2c9aefb70",
+    "80": "835ea5ad08929799307bd4f37b00c69f37a64963395824b32a7e2f4b163626e2",
+    "81": "4af4f484397be17486f04e5c83de2acd48f2ead7e85944fa011705dbe7b45f0a",
+    "82": "10003babd0ffdb5af28cd5943b0e1e179245bb5441cd45ba84fa0dba78b56430",
+    "83": "b62742cbcbe6c3fa35ba5843ee771749324b67d87c0d312dbb9248cd7cb35b20",
+    "84": "d97df70367681e36b38b4809bfe91f76a4022ad2ba7f5fba9eaaec6410c69cfc",
+    "85": "326463eb0fb68ac4cffdfad4ce221c131d973651cf61759bb6ed5138c41ba541",
+    "86": "2466170c113ac48ec44ed3fa6dc4fe2abfc8c8310aebf36f79716c40aea620b4",
+    "87": "ae64c999257b643986181b0f0bfaf7673356d60b107db926ad65687fb8ecc24d",
+    "88": "78f62b803c60185df596438a90fa64115ac5b3b73fc8867f472022f38dc661a0",
+    "89": "f18845875568a5047b9fce70644f628a40e77aeb6850185a90302ecd5d897b08",
+    "90": "51a1f2e99a864369be6744eef16db5b6a90a6a293c174d11d56a141c172bf5b3",
+    "91": "461960f573d3d52ab387ef07f37d20b8ac3a80c7a7a3afe696af44a10565f17b",
+    "92": "8c40d85454e31619b6a0fc4ac66adcfb011478857447becdfc458e1ff9b94926",
+    "93": "d79d57320b4297886c2e1ee9cabcea5b9823ded9a96e57c19585f8007ac05ed5",
+    "94": "76fce70a12486bcb48fcf653e9709de754ed6765ce9531c624cddf2e4606a3d3",
+    "95": "323ab5e851dc116f702f250d8c75b8e19a7f006fae49441f1969a5af183b078d",
+    "96": "a2ec7de8c2d6b19a42d4fa982ef65df374c9b9611bc473539680f6ad2edd23a8",
+    "97": "aa574db1cbef124e9633fcf6b1504f115b0ab2c65d49c5d5497ab5a4f5c455df",
+    "98": "79718cbaacbcfaf0bbb84497c256002e10ffef9f7925ea5f1f631e9dbc1caad8",
+    "99": "0f81a916e056f5eca5832572bb04dce9ccc155570373112718762305d89b68e7",
+    "100": "2da00c0f0e66f792cd28a6eec3c6817735d357ebfb6b622cd4badaef14450671",
+    "101": "a4214fef55f5a60f55f5dff1bd94b7727066bc26f9f9ede9a9fb666bf3a27741",
+    "102": "d326b7514883423b4c58525ce73ef87bcf99d8e6191c75c64234e1177b230d25",
+    "103": "a45498da0d9078faf3cc6f96255b434dcc3396735ea8c8f6696955d05b59ff5c",
+    "104": "fba964dfdc1fd2993d5a818b19137be21f0d4858f2a738d4c0be93bc2b354b11",
+    "105": "1eb04e132d5b0d19cdc43f794d71a63d3e9285623b081877dfe9b5a82a6fe44c",
+    "106": "5b57619aaea55397b5b6d58eca94d0b29c63e4b8f26192494e9f3a0abe7a4edd",
+    "107": "cf4403b7d6ad60b69e0ddbdd6c2c9ffde33649cde85bb226198ca3e7b0d69d57",
+    "108": "f86c5fbc4364a778feaeabb9212c98ee8a11a3b5f0d7f9df5dc794ccac61ab54",
+    "109": "1844cceabcf55ac3be4680823bfabb0020c5b69ba174cdeed14587caa7b9de64",
+    "110": "7f369d2d4fd394042c60cf8f1d928a5a18d805e6572e9c3cd7acc94639d475cc",
+    "111": "c749b86b4c6f56caea3f78d8b91d84bd5e7d18591c4d90d9792f4297927cdb51",
+    "112": "3c2447c3d42641b9317cf71d4f4c59c292f2809ad72cb39f38a29d17b3da5548",
+    "113": "cc185d8aadbca316e64abccb4ffb331a5d3756a3ab7a805842f99bf2a798a493",
+    "114": "bba9e075646fa95cd0e69f4b3a74de5b5f1f3807a3dd49fcb5b4b8cb3323f1eb",
+    "115": "2396031751eee710932eda9c553c5e624871fa12f895507e112cb467dcc59312",
+    "116": "2452412fee373fa400132d48f02e98fe1990fa25bef9f058765320b600a7e4ad",
+    "117": "28bc0f3aafdbbc745a299062130d196cda51dcbe14f7a84367c1d3769929fcb2",
+    "118": "c213e92eca54a55f10a08a5cf327c22341f7729a949dc04f8874b5c9a79547d9",
+    "119": "fc3b0ecca40d30dd2fad459c5e225d2a003400c5c53736e688c2063f4249465e",
+    "120": "47fbfe810fc7791ab472a77c4fc05a228850a949706c318c0ab0573bea8466c7",
+    "121": "cc09f139a836920a3775cd5d2ea02d28527d038aadf72c547a36011831689925",
+    "122": "1dc323057c43d3714a254ee97e7a8598aa4167eef5004a33239e3c79089cf26e",
+    "123": "044a96719e041c482e794387443e1fdec8ec8980864ce086c723f3adc80d618a",
+    "124": "1ee0b6e52ec47c50ea86f2e6b4fcd1ca94015e1eccd5fec06f36dc82b0d0dd2d",
+    "125": "1ccc1b15b5dc9f902239c045266132aa674832c6fa51dbf73feefd1c5853e9f7",
+    "126": "4f48907dc0641c455da3c29626c586f38e70b524e7a6ea102c54aea76a5e6623",
+    "127": "db06e7833d68244a30d397f6d5cf17a677c64a695960f86456d3d79a10960a97",
+    "128": "44bd5bb4f9bb5449ba9e25b1e33895bf93a59096d52161b28926372407307728",
+    "129": "cc70e670d3f740b535d8055ebc5c72cd43f67f354064bf7e5f74c0a1374187d2",
+    "130": "5095b89acfb5999e9a21f88ef8c111fc34c2176240bed8aed38b2a7f8ae77549",
+    "131": "dc26b046e3e2352d03cab9daea0b99efbe33c1821e628786381e87f69ab632fd",
+    "132": "ef5ef124167578a7e6be8b76d335175532e42d37de09b693918e0e5f13bc01c3",
+    "133": "71df23552631186b4536f3229aef6bb7bf606568313b3c0de681ec0ed144f235",
+    "134": "d7f01a87229ce0aee236bab00fc149c1419802bc32989abd540f984102a8c270",
+    "135": "377ba51960e82949e6a5a91cbea3e797d33fd162edd6ae0191eaacaa13f6c665",
+    "136": "7df4f8083fd1262eb444241788d23aa6ecd9c7bf4089922db7cecf37dbc3deef",
+    "137": "f0623bc9ad7060de3942abd2466153ed434ad9fc3c6de5d61fd4c28c365d6c32",
+    "138": "05be2477f1f3f199928fea30698ede3a983fdcd8833e36cdfc485068f22c57c1",
+    "139": "41e172af478a45ce78d1607b3a2eb96e6a6edfe89fc3b60675f18fadaf34d5b9",
+    "140": "2c761ead762b21b1a66470113fcb0080fc3006777cb3bd943b1514d2ff40ef91",
+    "141": "eb23744b8dc53782855b65317e8475f79ca56b228a923f6002ad2672527fb5af",
+    "142": "83e2c3dd5ba4103cb945e1d5eb1928a08b0ea554f74b698b4d9a70690b416589",
+    "143": "95206eb983d6274ef3f77c1c39eddc190f2f89e3e56ad59a595ee7e81bf0a96a",
+    "144": "c87579eda9c5a4977649ed1254fdc7679c1289bec896975051a0dae502b2315a",
+    "145": "e49e898d02b1b43c23f1f245cae07ccac9390a7e9b661c6cfeeb7e2ff72e8a05",
+    "146": "9eb11a0883142514d5defbfdc3082e821a9ea85f3511c64268227e0e0308e04c",
+    "147": "de0d70c5c34f9f9ccc58506a41d34f2bd61ebdd4e58d7145de16e3896b350afb",
+    "148": "97c06803ce2265f2effbb5feb2544b3c5f6d625ea48d1e0de69c810843472cbb",
+    "149": "acfbf2d11219bb649dee533cb61eb5b1b3ad4a9fa92deef3bac7bac91816eac7",
+    "150": "37efd267412e8cb915b8c1fa1dfad7ce7e116b4aa2b77c0c97a62752a95adfa7",
+    "151": "9f618c851beb6a576c31243247d5b2436ef0fe3e72944e177cd84385f8c9bc5d",
+    "152": "dd142f80dc574c46cfad087dfbaa6ead3060fd51ce2383ec85f50c1423090c0b",
+    "153": "fd57a856bb69821825334d9afd92d9efd2c279e61e048d7393b345a25ff2e645",
+    "154": "ff59d14e672ae0d53756bc6c2f32059a1d01e451b490908e722ad51aa8ee0ba0",
+    "155": "d01ea89b585c188cf6d4ebf5f2e09c691fcc5512f8259fd239482f75dae3be78",
+    "156": "7ab6167bedf1a636dc99e3d3782035bc4d77b952bfa3573fe6472da5954bfc25",
+    "157": "8c843341b3d27da1919a4a610210aafba52d47a114855927eab6361fd553d267",
+    "158": "b0b07c40ec0392d8ed6dc6f0e4efaeb54749ee8f4435d32e2ab5fcc1a4235c55",
+    "159": "0cf95c27dec7413d51b2a963c9e91dcc3faedb1bee02aeea073a4a27f21408d4",
+    "160": "f23d5e17e1251f0643034b1d102858db1cd80307957022684b72ca8ac8810b9f",
+    "161": "a1fec3efa11ece0ecaee5a6732609397e9771f437aa7a15acf35f19bd6d63257",
+    "162": "c4f9e5ea20e48f6fc79ebaaa5607fa43664e5b57d7351f0b30c398895f835f5c"
+  },
+  "reasons": {
+    "appui dalle: intervalle vide": 5480,
+    "appui dalle: longueur indisponible": 4022,
+    "appui palier: longueur indisponible": 1190,
+    "appui palier: intervalle vide": 471,
+    "approche basse": 947,
+    "terrain palier": 24,
+    "trajet X contact deck-slab": 30,
+    "clair sous corps": 48,
+    "r\u00e9serve protection": 1942,
+    "trajet Z contact deck-slab": 93,
+    "vol\u00e9e haute/appui: longueur indisponible": 2
+  },
+  "details": {
+    "appui dalle: intervalle vide": 5480,
+    "appui dalle: longueur indisponible": 4022,
+    "appui palier: longueur indisponible": 1190,
+    "appui palier: intervalle vide": 471,
+    "\u00e9cart portail": 947,
+    "terrain p\u00e9n\u00e8tre volume": 24,
+    "trajet X contact deck-slab": 30,
+    "clair sous corps": 48,
+    "r\u00e9serve protection": 1942,
+    "trajet Z contact deck-slab": 93,
+    "vol\u00e9e haute/appui: longueur indisponible": 2
+  },
+  "stages": {
+    "plan": 12136,
+    "walk": 123,
+    "clearance": 48,
+    "reserve": 1942
+  },
+  "comparison": [
+    {
+      "name": "baseline",
+      "reference": 88,
+      "common": 88,
+      "new": 6471,
+      "lost": 0
+    },
+    {
+      "name": "A",
+      "reference": 552,
+      "common": 549,
+      "new": 6010,
+      "lost": 3
+    },
+    {
+      "name": "B",
+      "reference": 1052,
+      "common": 1052,
+      "new": 5507,
+      "lost": 0
+    }
+  ],
+  "accepted": 6559,
+  "best": {
+    "index": 10651,
+    "pose": {
+      "x": 1,
+      "z": -20,
+      "a": 2.356194490192345
+    },
+    "result": {
+      "ok": true,
+      "pose": {
+        "x": 1,
+        "z": -20,
+        "a": 2.356194490192345
+      },
+      "datum": 3.1852020319658236,
+      "modules": 91,
+      "maxSupportLength": 3.15,
+      "visual": {
+        "ok": true,
+        "flightMinHalfClearance": 0.8999999999999999,
+        "flightMargin": 0.08194999999999986,
+        "centerOffsetAllowance": 0.031949999999999854,
+        "turnMinRadius": 1.0999999999999996,
+        "turnMargin": 0.08972399999999969
+      },
+      "certificate": {
+        "upCrossings": 24,
+        "downCrossings": 24,
+        "probeCount": 637,
+        "minHeadroom": 2.9198622415340396,
+        "clearance": {
+          "x": {
+            "ok": true,
+            "minHeadroom": 3.0296634811758216,
+            "groundMin": 3.0811226195846984,
+            "groundMax": 3.125538550790002
+          },
+          "z": {
+            "ok": true,
+            "minHeadroom": 2.9198622415340396,
+            "groundMin": 3.0810249172555055,
+            "groundMax": 3.195164847092177
+          },
+          "approach": {
+            "ok": true,
+            "minHeadroom": null,
+            "groundMin": 3.158773504649228,
+            "groundMax": 3.202043683362817
+          }
+        }
+      }
+    }
+  },
+  "worst": {
+    "index": 8587,
+    "pose": {
+      "x": -4,
+      "z": -23,
+      "a": 2.356194490192345
+    },
+    "result": {
+      "ok": true,
+      "pose": {
+        "x": -4,
+        "z": -23,
+        "a": 2.356194490192345
+      },
+      "datum": 3.0688671931100395,
+      "modules": 89,
+      "maxSupportLength": 3.05,
+      "visual": {
+        "ok": true,
+        "flightMinHalfClearance": 0.8999999999999999,
+        "flightMargin": 0.08194999999999986,
+        "centerOffsetAllowance": 0.031949999999999854,
+        "turnMinRadius": 1.0999999999999996,
+        "turnMargin": 0.08972399999999969
+      },
+      "certificate": {
+        "upCrossings": 24,
+        "downCrossings": 24,
+        "probeCount": 637,
+        "minHeadroom": 2.782186045226703,
+        "clearance": {
+          "x": {
+            "ok": true,
+            "minHeadroom": 2.782186045226703,
+            "groundMin": 3.054893017605279,
+            "groundMax": 3.2972277075791676
+          },
+          "z": {
+            "ok": true,
+            "minHeadroom": 2.7863624643752867,
+            "groundMin": 3.0629612220058293,
+            "groundMax": 3.298142912923028
+          },
+          "approach": {
+            "ok": true,
+            "minHeadroom": null,
+            "groundMin": 3.0634456684378497,
+            "groundMax": 3.0720789900398864
+          }
+        }
+      }
+    }
+  },
+  "modulesMin": 84,
+  "modulesMax": 102,
+  "raw": {
+    "bytes": 5493359,
+    "sha256": "3672fdf079fe81b6bd805febefd3dbd7a7863222924680ac2af53cc3b84cf86e"
+  },
+  "gzip": {
+    "bytes": 716951,
+    "sha256": "3b9b23e77a65dfe295d1d1f5ada0f33ba2f32b99a192763fcab0d1cd717de73c"
+  },
+  "sensitivity": [
+    {
+      "threshold": 2.782,
+      "accepted": 6559
+    },
+    {
+      "threshold": 2.792,
+      "accepted": 6543
+    },
+    {
+      "threshold": 2.802,
+      "accepted": 6511
+    }
+  ],
+  "fixedToeComparison": {
+    "common": 2035,
+    "fixedOnly": 51,
+    "toeOnly": 4524,
+    "union": 6610
+  },
+  "allValid": true
+}

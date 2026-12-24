@@ -1,0 +1,78 @@
+{
+  "source": "84ddbb32919d241eccbe41f8c3045fbec1632405",
+  "mode": "toe",
+  "seed": 42,
+  "startChunk": 160,
+  "endChunk": 162,
+  "nativeWallMs": 11264.522144,
+  "outerWallSeconds": 12.816,
+  "n": 328,
+  "accepted": 71,
+  "cumulative": {
+    "n": 20808,
+    "accepted": 6559,
+    "complete": true,
+    "missing": 0,
+    "minHeadroom": 2.782186045226703,
+    "reasons": {
+      "approche basse": 947,
+      "appui palier: longueur indisponible": 1190,
+      "réserve protection": 1942,
+      "appui palier: intervalle vide": 471,
+      "appui dalle: longueur indisponible": 4022,
+      "trajet X contact deck-slab": 30,
+      "trajet Z contact deck-slab": 93,
+      "terrain palier": 24,
+      "clair sous corps": 48,
+      "appui dalle: intervalle vide": 5480,
+      "volée haute/appui: longueur indisponible": 2
+    },
+    "details": {
+      "écart portail": 947,
+      "appui palier: longueur indisponible": 1190,
+      "réserve protection": 1942,
+      "appui palier: intervalle vide": 471,
+      "appui dalle: longueur indisponible": 4022,
+      "trajet X contact deck-slab": 30,
+      "trajet Z contact deck-slab": 93,
+      "terrain pénètre volume": 24,
+      "clair sous corps": 48,
+      "appui dalle: intervalle vide": 5480,
+      "volée haute/appui: longueur indisponible": 2
+    }
+  },
+  "archive": {
+    "file": "toe-42-160-162.tar.gz",
+    "bytes": 11297,
+    "sha256": "9225ff527606218a1793ca67026b982a111cf44027bca8691fe5004b67af83f1"
+  },
+  "receipts": [
+    {
+      "file": "toe-42-160.json",
+      "bytes": 23003,
+      "rawSha256": "4b2ed139e4e29b15ec631d326b344a3656b6e876e4025c37a3426c091c43c97d",
+      "payloadSha256": "f23d5e17e1251f0643034b1d102858db1cd80307957022684b72ca8ac8810b9f",
+      "wallMs": 559.192993,
+      "n": 128,
+      "accepted": 0
+    },
+    {
+      "file": "toe-42-161.json",
+      "bytes": 61150,
+      "rawSha256": "05a1ece8c2d45643258eb67e09ed656947a8357e2edd226ed11f0f435ddf9f97",
+      "payloadSha256": "a1fec3efa11ece0ecaee5a6732609397e9771f437aa7a15acf35f19bd6d63257",
+      "wallMs": 7148.278917000001,
+      "n": 128,
+      "accepted": 59
+    },
+    {
+      "file": "toe-42-162.json",
+      "bytes": 19939,
+      "rawSha256": "36708e4b0043a01185b252078ad7ddb513764c0447ffc3e4c7a8eb81d4dad074",
+      "payloadSha256": "c4f9e5ea20e48f6fc79ebaaa5607fa43664e5b57d7351f0b30c398895f835f5c",
+      "wallMs": 3557.050234,
+      "n": 72,
+      "accepted": 12
+    }
+  ]
+}
