@@ -229,6 +229,20 @@ test('LAB natif sans modèle : les deux copies de carnet fenêtre restent intèg
    }
   }finally{Reflect.deleteProperty(globalThis,'localStorage');}
  }
+ for(const file of ['fours-ancien-dans-four.v7.json','cloches-retour-neutre.v8.json','fours-abri-neutre.v9.json']){
+  const legacy=readFileSync(new URL('./fixtures/'+file,import.meta.url),'utf8'),session=readClochesSession(legacy)!;
+  assert.ok(session);addFixture(session.world,WINDOW,{x:session.world.spawn.x,z:session.world.spawn.z+2.2});
+  const future=saveClochesSession(session);assert.equal(saveClochesSession(readClochesSession(future)!),future);
+  for(const [primary,backup] of [[future,legacy],[legacy,future]]){
+   const bytes=new Map([[key,primary],[key+'-backup',backup]]);
+   Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:(k:string)=>bytes.get(k)??null}});
+   try{
+    const entry=readCarnet('1',true);assert.equal(entry.future,true);assert.equal(entry.state,null);
+    assert.equal(entry.selectedRaw,null);assert.equal(entry.canRotate(legacy),false);assert.equal(entry.canRotate(future),false);
+    assert.equal(bytes.get(key),primary);assert.equal(bytes.get(key+'-backup'),backup);
+   }finally{Reflect.deleteProperty(globalThis,'localStorage');}
+  }
+ }
 });
 test('fenêtre I : le codec refuse un ouvrage aux pieds noyés et un identifiant non attribué',()=>{
  const {s,p}=camp();paid(s,p);const raw=g.serialize(s);
@@ -281,4 +295,54 @@ test('fenêtre I : extension J3 réellement liée, emplacement libre avant J3 ma
  const p={x:-20.75,z:7},a=Math.PI/4;assert.ok(g.canPlace(before,'porte',p,a).ok);
  assert.ok(g.canPlace(before,WINDOW,p,a).ok);
  rejectLike(s,p,a,'Laisse le palier et son accès dégagés.');
+});
+
+test('fenêtre I : dernier débarcadère du Goulet à 3,75 m, vraie sortie et autre approche possible',()=>{
+ const s=shoalFixture(233),dock=s.chart.docks.shoal.land,q=(x:number,z:number)=>({x:dock.x+x,z:dock.z+z});
+ const actor=q(5.5,0);stand(s,actor);
+ assert.ok(g.place(s,'etabli',q(5.5,2.5),0).ok);
+ for(const [kind,x,z,a] of [['scierie',-.25,-1.25,3*Math.PI/4],['scierie',-.5,0,3*Math.PI/4],['etabli',1.25,-1.25,Math.PI/2],['scierie',.75,1,Math.PI/4],['etabli',2.25,-1.25,Math.PI/2]] as const)
+  assert.ok(g.place(s,kind,q(x,z),a).ok);
+ const p=q(0,-3.75),a=Math.PI/2;
+ assert.equal(g.dist(p,dock),3.75); // beyond simple 3.35m exclusion, inside the actual last-foot radius
+ rejectLike(s,p,a,'Laisse un passage libre à la cale.');
+ const alternate=g.restore(g.serialize(s));assert.ok(alternate);
+ const removed=alternate.buildings[1];stand(alternate,{x:removed.x,z:removed.z+1});
+ assert.ok(g.manage(alternate,removed.id,'remove').ok);stand(alternate,actor);
+ assert.ok(g.canPlace(alternate,'porte',p,a).ok);
+ assert.ok(g.place(alternate,WINDOW,p,a).ok,'another actual opening permits the window');
+ for(const trial of [s,alternate]){
+  stand(trial,dock);assert.equal(g.footInteraction(trial).label,'Rembarquer');
+  const depart=g.act(trial);assert.ok(depart!=='voile'&&depart.ok);assert.ok(g.atSea(trial));
+ }
+});
+test('fenêtre I proche du refuge : les deux choix historiques de voile restent gratuits et la vraie entrée praticable',()=>{
+ const s=g.newWorld(42),h=s.shelter;materials(s);s.axe=true;s.t=550;
+ stand(s,{x:h.x,z:h.z+3});assert.ok(g.place(s,'etabli',{x:h.x+2.7,z:h.z+3.1},0).ok);
+ const p={x:h.x-1.65,z:h.z+.3},a=Math.PI/2,w=paid(s,p,a);
+ const control=structuredClone(s);control.buildings=control.buildings.filter(b=>b.id!==w.id);
+ for(const trial of [s,control]){
+  stand(trial,{x:h.x,z:h.z+2.4});
+  for(let n=0;n<18;n++)g.step(trial,1/60,{x:0,z:-1});
+  assert.equal(g.warmth(trial).covered,true,'native refuge opening remains accessible');
+ }
+ assert.deepEqual(g.sailRoofPreparation(s),g.sailRoofPreparation(control));assert.equal(g.firstNightPreparation(s),g.firstNightPreparation(control));assert.equal(g.objective(s),g.objective(control));
+ for(const trial of [s,control]){
+  stand(trial,{x:h.x,z:h.z+2.4});assert.ok(g.place(trial,'feu',h,0).ok);stand(trial,trial.rack);
+ }
+ assert.deepEqual(g.sailRoofPreparation(s),{fireAtRefuge:true,missing:{bois:0,pierre:0}});
+ assert.equal(g.firstNightPreparation(s),'camp');assert.equal(g.firstNightPreparation(s),g.firstNightPreparation(control));assert.equal(g.objective(s),g.objective(control));
+ for(const kind of ['toit','treuil'] as const){
+  const window=structuredClone(s),without=structuredClone(control),bag={...window.bag};
+  const real=g.choose(window,kind),reference=g.choose(without,kind);
+  assert.deepEqual(real,reference);assert.ok(real.ok);assert.deepEqual(window.bag,bag);
+  assert.equal(g.firstNightPreparation(window),g.firstNightPreparation(without));
+  assert.deepEqual(g.sailRoofPreparation(window),g.sailRoofPreparation(without));
+  assert.equal(g.objective(window),g.objective(without));
+  if(kind==='toit'){const roof=window.buildings.at(-1)!;assert.deepEqual(roof,{id:'pose-'+window.serial,kind:'toit',x:h.x,z:h.z,a:0});}
+  else {assert.equal(window.cargo,'enRoute');assert.equal(window.buildings.some(b=>b.kind==='toit'),false);}
+  const raw=g.serialize(window);assert.equal(g.serialize(g.restore(raw)!),raw);
+  stand(window,{x:h.x,z:h.z+2.4});for(let n=0;n<18;n++)g.step(window,1/60,{x:0,z:-1});
+  assert.equal(g.warmth(window).covered,true);
+ }
 });

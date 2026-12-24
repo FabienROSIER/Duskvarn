@@ -359,6 +359,7 @@ function feedback(why:string,ok=true){
 let cablePreserveEntry=false,j2PreserveEntry=false;
 function save(visible=false){
   if(!started)return false;
+  if(s.buildings.some(b=>b.kind==='fenetre')){if(visible)feedback('Modèle du Mur à fenêtre I indisponible : carnet original conservé.',false);return false;}
   if(canotBlocked()||boatResumeOwed){if(visible)feedback('Canot indisponible : carnet original conservé.',false);return false;}
   if(carreletHeldBlocked()){if(visible)feedback('Contrepoids en attente : le carnet original reste intact.',false);return false;}
   if(cablePreserveEntry&&cableTransitBarrier()){if(visible)feedback('Carnet original conservé · attends le modèle avant la sauvegarde.',false);return false;}
@@ -425,6 +426,7 @@ canvas.addEventListener('station-upgrades-status',()=>{if(started){refreshAxeBoo
 canvas.addEventListener('ateliers-model-status',()=>{if(started){refreshAxeBook();if(!menu.hidden)modelStatus();}});
 function finishBoatRestore(){if(boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden&&!(cablePreserveEntry&&cableTransitBarrier())){boatSavePending=false;save();}}
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
+  if(w.buildings.some(b=>b.kind==='fenetre')){feedback('Modèle du Mur à fenêtre I indisponible : carnet original conservé.',false);return false;}
   if(!heroReady()){feedback('Attends le vrai modèle du Naufragé avant de reprendre.',false);return false;}
   localSupplyUI.clear();trackSlot(bytes,canRotate);
   recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
