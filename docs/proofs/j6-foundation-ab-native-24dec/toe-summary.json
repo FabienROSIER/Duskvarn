@@ -1,0 +1,278 @@
+{
+  "source": "46177b436ce8917a59c96085b260210b5d3bf831",
+  "mode": "toe",
+  "method": "full -25..25 inclusive, step1, rotation8; all native newWorld; no mutation",
+  "wallSeconds": 167.28735748799997,
+  "raw": {
+    "bytes": 1603883,
+    "sha256": "1c71249bb15234b8019e1204306bcfa2644b8d9d9f643426a133ec96e1e191ad"
+  },
+  "gzip": {
+    "bytes": 219389,
+    "sha256": "25f959648fa56addd6384f95b3b3b8ed00596c156dac90f14071b72269489b2d"
+  },
+  "results": [
+    {
+      "seed": 42,
+      "n": 20808,
+      "accepted": 1052,
+      "baseline": 88,
+      "baselineBoth": 74,
+      "baselineNew": 978,
+      "baselineLost": 14,
+      "fixed": 552,
+      "fixedBoth": 438,
+      "fixedNew": 614,
+      "fixedLost": 114,
+      "union": 1166,
+      "stage": {
+        "plan": 19350,
+        "reserve": 406
+      },
+      "reasons": {
+        "terrain sous dalle": 12928,
+        "appui dalle: intervalle vide": 1270,
+        "appui dalle: longueur indisponible": 966,
+        "terrain palier": 4064,
+        "appui palier: intervalle vide": 3,
+        "réserve sèche/protection": 406,
+        "approche basse": 96,
+        "appui palier: longueur indisponible": 13,
+        "volée haute/appui": 10
+      },
+      "details": {
+        "garde conservative +.04": 16986,
+        "appui dalle: intervalle vide": 1270,
+        "appui dalle: longueur indisponible": 966,
+        "appui palier: intervalle vide": 3,
+        "terrain pénètre volume": 16,
+        "réserve sèche/protection": 406,
+        "écart portail": 96,
+        "appui palier: longueur indisponible": 13
+      },
+      "wallSeconds": 83.95537762599999,
+      "modulesMin": 90,
+      "modulesMax": 102,
+      "maxLengthMin": 3,
+      "maxLengthMax": 3.15,
+      "best": {
+        "ok": true,
+        "pose": {
+          "x": -20,
+          "z": 6,
+          "a": 2.356194490192345
+        },
+        "datum": 3.145343849009491,
+        "modules": 96,
+        "maxSupportLength": 3.15,
+        "visual": {
+          "ok": true,
+          "flightMinHalfClearance": 0.8999999999999999,
+          "flightMargin": 0.08194999999999986,
+          "centerOffsetAllowance": 0.031949999999999854,
+          "turnMinRadius": 1.0999999999999996,
+          "turnMargin": 0.08972399999999969
+        },
+        "clearance": {
+          "x": {
+            "ok": true,
+            "minHeadroom": 2.9690478613119935,
+            "groundMin": 3.0400826370241694,
+            "groundMax": 3.1618167374179293
+          },
+          "z": {
+            "ok": true,
+            "minHeadroom": 2.9190341258373027,
+            "groundMin": 3.0475644199382432,
+            "groundMax": 3.1818452774475374
+          },
+          "approach": {
+            "ok": true,
+            "minHeadroom": null,
+            "groundMin": 3.131200404348785,
+            "groundMax": 3.183171389110501
+          },
+          "minHeadroom": 2.9190341258373027
+        },
+        "upCrossings": 24,
+        "downCrossings": 24,
+        "probeCount": 637
+      },
+      "worst": {
+        "ok": true,
+        "pose": {
+          "x": 6,
+          "z": 24,
+          "a": 2.356194490192345
+        },
+        "datum": 3.1135468995967184,
+        "modules": 93,
+        "maxSupportLength": 3.05,
+        "visual": {
+          "ok": true,
+          "flightMinHalfClearance": 0.8999999999999999,
+          "flightMargin": 0.08194999999999986,
+          "centerOffsetAllowance": 0.031949999999999854,
+          "turnMinRadius": 1.0999999999999996,
+          "turnMargin": 0.08972399999999969
+        },
+        "clearance": {
+          "x": {
+            "ok": true,
+            "minHeadroom": 2.933985736232776,
+            "groundMin": 3.084230705600327,
+            "groundMax": 3.149561163363943
+          },
+          "z": {
+            "ok": true,
+            "minHeadroom": 2.8728100408393207,
+            "groundMin": 3.068873530343304,
+            "groundMax": 3.141034545781751
+          },
+          "approach": {
+            "ok": true,
+            "minHeadroom": null,
+            "groundMin": 3.0686332076336025,
+            "groundMax": 3.1198897841773836
+          },
+          "minHeadroom": 2.8728100408393207
+        },
+        "upCrossings": 24,
+        "downCrossings": 24,
+        "probeCount": 637
+      },
+      "allValid": true
+    },
+    {
+      "seed": 233,
+      "n": 20808,
+      "accepted": 1074,
+      "baseline": 103,
+      "baselineBoth": 88,
+      "baselineNew": 986,
+      "baselineLost": 15,
+      "fixed": 581,
+      "fixedBoth": 489,
+      "fixedNew": 585,
+      "fixedLost": 92,
+      "union": 1166,
+      "stage": {
+        "plan": 19379,
+        "reserve": 355
+      },
+      "reasons": {
+        "terrain sous dalle": 13007,
+        "appui dalle: intervalle vide": 1402,
+        "appui dalle: longueur indisponible": 897,
+        "terrain palier": 3890,
+        "appui palier: longueur indisponible": 86,
+        "appui palier: intervalle vide": 9,
+        "approche basse": 86,
+        "réserve sèche/protection": 355,
+        "volée haute/appui": 2
+      },
+      "details": {
+        "garde conservative +.04": 16883,
+        "appui dalle: intervalle vide": 1402,
+        "appui dalle: longueur indisponible": 897,
+        "terrain pénètre volume": 16,
+        "appui palier: longueur indisponible": 86,
+        "appui palier: intervalle vide": 9,
+        "écart portail": 86,
+        "réserve sèche/protection": 355
+      },
+      "wallSeconds": 83.05641054600001,
+      "modulesMin": 88,
+      "modulesMax": 102,
+      "maxLengthMin": 3,
+      "maxLengthMax": 3.25,
+      "best": {
+        "ok": true,
+        "pose": {
+          "x": -21,
+          "z": 17,
+          "a": 4.71238898038469
+        },
+        "datum": 3.606423113270981,
+        "modules": 96,
+        "maxSupportLength": 3.25,
+        "visual": {
+          "ok": true,
+          "flightMinHalfClearance": 0.8999999999999999,
+          "flightMargin": 0.08194999999999986,
+          "centerOffsetAllowance": 0.031949999999999854,
+          "turnMinRadius": 1.0999999999999996,
+          "turnMargin": 0.08972399999999969
+        },
+        "clearance": {
+          "x": {
+            "ok": true,
+            "minHeadroom": 3.030770069410421,
+            "groundMin": 3.3933123850970155,
+            "groundMax": 3.545727549575936
+          },
+          "z": {
+            "ok": true,
+            "minHeadroom": 2.9183890216904445,
+            "groundMin": 3.357990148740795,
+            "groundMax": 3.605881494841748
+          },
+          "approach": {
+            "ok": true,
+            "minHeadroom": null,
+            "groundMin": 3.5852186270652306,
+            "groundMax": 3.608988779031068
+          },
+          "minHeadroom": 2.9183890216904445
+        },
+        "upCrossings": 24,
+        "downCrossings": 24,
+        "probeCount": 637
+      },
+      "worst": {
+        "ok": true,
+        "pose": {
+          "x": 5,
+          "z": 25,
+          "a": 1.5707963267948966
+        },
+        "datum": 3.0988802715950534,
+        "modules": 93,
+        "maxSupportLength": 3,
+        "visual": {
+          "ok": true,
+          "flightMinHalfClearance": 0.8999999999999999,
+          "flightMargin": 0.08194999999999986,
+          "centerOffsetAllowance": 0.031949999999999854,
+          "turnMinRadius": 1.0999999999999996,
+          "turnMargin": 0.08972399999999969
+        },
+        "clearance": {
+          "x": {
+            "ok": true,
+            "minHeadroom": 2.9336518282972093,
+            "groundMin": 3.1068063803487624,
+            "groundMax": 3.135228443297845
+          },
+          "z": {
+            "ok": true,
+            "minHeadroom": 2.8733279940066496,
+            "groundMin": 3.076078935383699,
+            "groundMax": 3.132629001313916
+          },
+          "approach": {
+            "ok": true,
+            "minHeadroom": null,
+            "groundMin": 3.074026623802599,
+            "groundMax": 3.1093888712585804
+          },
+          "minHeadroom": 2.8733279940066496
+        },
+        "upCrossings": 24,
+        "downCrossings": 24,
+        "probeCount": 637
+      },
+      "allValid": true
+    }
+  ]
+}
