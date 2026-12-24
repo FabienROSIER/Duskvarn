@@ -44,3 +44,18 @@ test('foundation C actual penetration/water/pads/approach/obstacle still fail, n
  const p=make();const bad=advanceMezzanineTerrain(p,{x:0,z:0,surfaceId:'ground',y:5.15} as Walker,.1,0,flat);assert.ok(bad.blocked);assert.equal(bad.samples.length,0);
 });
 
+
+test('foundation C certificate open sky exact, nonfinite/nullable forged values cannot alias',()=>{
+ const p=make();assert.equal(p.certificate.clearance.approach.minHeadroom,Infinity);
+ for(const value of [null,NaN]){
+  const f={...p,certificate:{...p.certificate,clearance:{...p.certificate.clearance,approach:{...p.certificate.clearance.approach,minHeadroom:value}}}};
+  assert.equal(validateMezzanineTerrain(f as TerrainPlan,flat),false);
+ }
+});
+
+test('foundation C true disk terrain margin also applies to external overhead volumes above flat reservation',()=>{
+ const g:Terrain=(x,z)=>({y:2+mound(x,z,.8,.20,.16,.16),dry:true});
+ const p=planMezzanineTerrain(pose,g,'fixed');assert.ok(p.ok,p.why);
+ const o:Volume={id:'external high ledge',bounds:{xMin:.72,xMax:.88,zMin:.14,zMax:.26},yMin:4.85,yMax:4.89};
+ const r=planMezzanineTerrain(pose,g,'fixed',[o]);assert.equal(r.ok,false);assert.match(r.why??'',/clair|trajet/);
+});
