@@ -72,3 +72,18 @@ test('carnet fenêtre : copies et rotation bloquées avant vrai modèle, entrée
   }finally{Reflect.deleteProperty(globalThis,'localStorage');}
  }
 });
+
+test('avis fenêtre : identité de source, ton et vraie prévision valide nécessaires ; aucun autre message effacé',async()=>{
+ const {windowModelNotice,obsoleteWindowModelNotice}=await contract();
+ for(const unavailable of [true,false]){
+  const msg=windowModelNotice(unavailable);
+  assert.match(msg,/^Mur à fenêtre I : modèle /);
+  assert.equal(obsoleteWindowModelNotice(true,msg,'warn',true),true);
+  assert.equal(obsoleteWindowModelNotice(true,msg,'warn',false),false);
+  assert.equal(obsoleteWindowModelNotice(false,msg,'warn',true),false);
+  assert.equal(obsoleteWindowModelNotice(true,msg,'ok',true),false);
+ }
+ for(const msg of ['Modèle 3D indisponible · réessaie depuis Pause.','Mur à fenêtre I : montage en attente, carnet original conservé.','Partie enregistrée dans l’emplacement 1.','Il faut 4 bois · 1 fibre',null]){
+  assert.equal(obsoleteWindowModelNotice(true,msg,'warn',true),false);
+ }
+});

@@ -23,7 +23,7 @@ import {bindTouchAction} from './action-tactile.ts';
 import {emptySlot,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
 import {reefBlocksDirectRoute,reefShelter} from './navigation.ts';
 import {download,gameTime,ids,newerCarnetMessage,readCarnet,saveKey,setupCarnets,windowWallModelUnavailable,type CarnetImport} from './carnets-accueil.ts';
-import {windowAssetBarrier} from './fenetre-display.ts';
+import {windowAssetBarrier,windowModelNotice,obsoleteWindowModelNotice} from './fenetre-display.ts';
 import './style.css';
 import './marine.css';
 import './hud.css';
@@ -352,7 +352,9 @@ function drawRecentFeedback(){
     row.dataset.tone=entry.ok?'ok':'warn';return row;
   }));
 }
-function feedback(why:string,ok=true){
+let noticeFromWindowModel=false;
+function feedback(why:string,ok=true,source?:'fenetre-model'){
+  noticeFromWindowModel=source==='fenetre-model';
   note.textContent=why;note.hidden=false;note.dataset.tone=ok?'ok':'warn';noteTime=performance.now()+feedbackDuration(why);
   if(started&&intro.hidden){
     recentFeedback=rememberFeedback(recentFeedback,why,ok);
@@ -510,7 +512,7 @@ function buildModelStatus(kind:Build,p?:Pose|P){
   if(kind==='caillebotis')return p&&'angleSol' in p&&p.angleSol!==undefined?d.caillebotisTriangles:d.ateliers;
   return 'blender';
 }
-const buildModelMessage=(kind:Build,p?:Pose|P)=>buildModelStatus(kind,p)==='indisponible'?
+const buildModelMessage=(kind:Build,p?:Pose|P)=>kind==='fenetre'?windowModelNotice(buildModelStatus(kind,p)==='indisponible'):buildModelStatus(kind,p)==='indisponible'?
   'Modèle 3D indisponible · réessaie depuis Pause.':'Modèle 3D en chargement · attends avant de construire.';
 function constructionUnavailable(){
   return canvas.dataset.constructionBois==='indisponible'?'Modèle 3D indisponible · réessaie depuis Pause.':'Modèle 3D en chargement · attends avant de construire.';
@@ -1074,7 +1076,7 @@ function applyBuild(){
   }
   const point=getPlace();
   if(isFloorMode()){const checked=checkBuild(mode,point,point.a);if(!checked.ok){feedback(checked.why,false);return;}}
-  if(buildModelStatus(mode,point)!=='blender'){feedback(buildModelMessage(mode,point),false);return;}
+  if(buildModelStatus(mode,point)!=='blender'){feedback(buildModelMessage(mode,point),false,mode==='fenetre'?'fenetre-model':undefined);return;}
   if(cableBuildBlocked(s,cableAssetsReady(),mode,point)){feedback(cableModelMessage(),false);return;}
   const metal=mode==='mur'&&useMetalFeet,r=metal?placeFerrure(session,point,angle,allowCrate):place(s,mode,point,point.a,allowCrate,false,floorSurfaceMode());
   if(r.ok){allowCrate=false;useMetalFeet=false;}
@@ -1305,6 +1307,11 @@ function hud(){
     const floorLabel=onFloor?'Caillebotis n° '+onFloor.id.slice(5)+' · +11,24 cm · ':'';
     if(status.textContent!==floorLabel+visibleLabel)status.textContent=floorLabel+visibleLabel;
     status.dataset.valid=String(check.ok&&!cableUnavailable);
+    // La vraie prévision choisie est valide : seul son ancien refus de modèle devient caduc.
+    if(mode==='fenetre'&&!catalogueBrowsing()&&menu.hidden&&!note.hidden&&
+      obsoleteWindowModelNotice(noticeFromWindowModel,note.textContent,note.dataset.tone,check.ok&&!cableUnavailable&&buildModelStatus(mode,site)==='blender')){
+      note.hidden=true;noteTime=0;noticeFromWindowModel=false;
+    }
     updateAnchorStatus(resolvedSite?.anchor,check.ok&&!cableUnavailable);updatePlaceAppearance(check.ok&&!cableUnavailable);
     status.dataset.canopySocket=check.ok&&!cableUnavailable?site.canopySocket??'':'';
     $<HTMLButtonElement>('place').disabled=cableUnavailable||isFloorMode()&&!check.ok||((mode==='caillebotis'&&site.angleSol!==undefined)||mode==='auvent'||mode==='fenetre')&&buildModelStatus(mode,site)!=='blender';

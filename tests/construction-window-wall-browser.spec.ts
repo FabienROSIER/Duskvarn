@@ -41,7 +41,7 @@ for(const [width,height,touch] of [[320,480,true],[844,390,true],[1280,720,false
    await expect(canvas).toHaveAttribute('data-fenetre','indisponible');await expect(page.locator('#place')).toBeDisabled();
    await page.keyboard.press('e');
    await expect(page.locator('#notice')).toBeVisible();
-   await expect(page.locator('#notice')).toHaveText(/^(Modèle 3D|Mur à fenêtre I : modèle) indisponible · réessaie depuis Pause\.$/i);
+   await expect(page.locator('#notice')).toHaveText('Mur à fenêtre I : modèle indisponible · réessaie depuis Pause.');
    const denied=await read(page);expect(denied.bag).toEqual(s.bag);expect(denied.buildings).toEqual(s.buildings);
    fail=false;await activate(page.locator('#pause'));await expect(page.locator('#retry-models')).toBeVisible();await activate(page.locator('#retry-models'));
    await expect(canvas).toHaveAttribute('data-fenetre','blender',{timeout:20000});await activate(page.locator('#resume'));

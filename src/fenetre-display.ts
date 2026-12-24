@@ -22,3 +22,11 @@ export function mountedFenetrePart(stage:Object3D,mounted:Mounted|undefined,b:Bu
     mesh.geometry===part.geometry&&mesh.material===part.material&&neutral(root)&&neutral(mesh)&&mesh.rotation.y===0&&mesh.position.lengthSq()===0&&
     Math.abs(root.position.x-b.x)<eps&&Math.abs(root.position.y-y)<eps&&Math.abs(root.position.z-b.z)<eps&&Math.abs(root.rotation.y+b.a)<eps;
 }
+
+/** Notice type distincte des autres modèles et des autres messages de fenêtre. */
+export const windowModelNotice=(unavailable:boolean)=>unavailable?
+  'Mur à fenêtre I : modèle indisponible · réessaie depuis Pause.':
+  'Mur à fenêtre I : modèle en chargement · attends avant de construire.';
+export function obsoleteWindowModelNotice(source:boolean,text:string|null,tone:string|undefined,previewValid:boolean){
+  return source&&previewValid&&tone==='warn'&&(text===windowModelNotice(true)||text===windowModelNotice(false));
+}
