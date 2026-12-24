@@ -1,5 +1,5 @@
 import {clochesIsland} from './cloches-island-trial.ts';
-import {atSea,canPlace,dist,ferrureSupports,manage,place,type P,type State} from './world.ts';
+import {atSea,canPlace,coveredSawing,dist,ferrureSupports,manage,place,type P,type State} from './world.ts';
 import type {ClochesSession} from './cloches-session.ts';
 import {frame,rectangle,sweep,PLAYER_CLEARANCE} from './solides.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
@@ -96,8 +96,12 @@ export function placeFerrure(s:ClochesSession,p:P,a=0,allowCrate=false):Result{
   s.ferrage.kits--;s.ferrage.walls.push(s.world.buildings.at(-1)!.id);
   return ok(placed.why+' Paire de sabots fixée aux assises.');
 }
-export function manageClochesSession(s:ClochesSession,id:string,action:Parameters<typeof manage>[2]):Result{
+export function manageClochesSession(s:ClochesSession,id:string,action:Parameters<typeof manage>[2],canopyReady=true):Result{
   if(s.excursion)return refuse('Aucun ouvrage de ce camp ici.');
+  if(!canopyReady&&(action==='sciage'||action==='sciage-casier')){
+    const b=s.world.buildings.find(o=>o.id===id);
+    if(b&&!b.batch&&!atSea(s.world)&&legacyBuildingShore(b)===s.world.region&&dist(s.world.player,b)<=3.5&&coveredSawing(s.world,b))return refuse('Auvent de travail : attends le vrai modèle avant de débiter sous l’auvent.');
+  }
   const attached=action==='remove'&&s.ferrage?.walls.includes(id);
   const r=manage(s.world,id,action);if(!r.ok||!attached||!s.ferrage)return r;
   s.ferrage.walls.splice(s.ferrage.walls.indexOf(id),1);s.ferrage.kits++;
