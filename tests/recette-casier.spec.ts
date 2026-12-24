@@ -21,7 +21,8 @@ function picState(where:'près'|'loin'|'Goulet'='près'){
   }else expect(place(s,'casier',{x:-.5,z:12},0).ok).toBe(true);
   for(const k of ['pierre','pierre','pierre','bois','bois','fibre'] as const)expect(transferCrate(s,'pose-2',k,'deposit').ok).toBe(true);
   s.region='home';s.nav={version:1,dock:'home',mode:'moored'};Object.assign(s.player,home);
-  if(where==='près')expect(place(s,'jardin',{x:s.player.x,z:s.player.z+1.6},0).ok).toBe(true);
+  // Le potager reste proche (1,61 m), mais dégage le casier de 3,27 cm avec les empreintes réelles.
+  if(where==='près')expect(place(s,'jardin',{x:s.player.x-.15,z:s.player.z+1.6},0).ok).toBe(true);
   if(where==='loin')Object.assign(s.player,{x:-4.3,z:14});
   s.atelier={planche:3,corde:1,pic:false,cape:false,lame:false};
   s.bag={bois:3,pierre:0,fibre:1,baies:0};
