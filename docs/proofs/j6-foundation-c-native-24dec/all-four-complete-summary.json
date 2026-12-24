@@ -1,0 +1,838 @@
+{
+  "source": "84ddbb32919d241eccbe41f8c3045fbec1632405",
+  "tree": "b7941fe27caa439fffb64e308c5876c6e463676f",
+  "kernel": "f2a3d290edf5020e9f587259374efc5c9f60c0a2b4cf97616410e0381ba29cd7",
+  "poseModeEvaluations": 83232,
+  "distinctPoseSeedIdentities": 41616,
+  "receipts": 652,
+  "totalModeAccepted": 16742,
+  "nativeWallMs": 2305874.7714949995,
+  "rows": [
+    {
+      "mode": "fixed",
+      "seed": 42,
+      "n": 20808,
+      "accepted": 2086,
+      "wallMs": 420834.3744440001,
+      "comparison": [
+        {
+          "name": "baseline",
+          "reference": 88,
+          "common": 88,
+          "new": 1998,
+          "lost": 0
+        },
+        {
+          "name": "A",
+          "reference": 552,
+          "common": 552,
+          "new": 1534,
+          "lost": 0
+        },
+        {
+          "name": "B",
+          "reference": 1052,
+          "common": 493,
+          "new": 1593,
+          "lost": 559
+        }
+      ],
+      "stages": {
+        "plan": 18315,
+        "walk": 1,
+        "reserve": 406
+      },
+      "reasons": {
+        "appui dalle: intervalle vide": 5404,
+        "appui dalle: longueur indisponible": 3926,
+        "terrain palier": 111,
+        "approche basse": 7082,
+        "appui palier: longueur indisponible": 1297,
+        "appui palier: intervalle vide": 494,
+        "trajet X contact deck-slab": 1,
+        "r\u00e9serve protection": 406,
+        "vol\u00e9e haute/appui: longueur indisponible": 1
+      },
+      "sensitivity": [
+        {
+          "threshold": 2.782,
+          "count": 2086
+        },
+        {
+          "threshold": 2.792,
+          "count": 2084
+        },
+        {
+          "threshold": 2.802,
+          "count": 2081
+        }
+      ],
+      "worst": {
+        "index": 7876,
+        "pose": {
+          "x": -6,
+          "z": -10,
+          "a": 3.141592653589793
+        },
+        "result": {
+          "ok": true,
+          "pose": {
+            "x": -6,
+            "z": -10,
+            "a": 3.141592653589793
+          },
+          "datum": 2.989598620283121,
+          "modules": 91,
+          "maxSupportLength": 3.05,
+          "visual": {
+            "ok": true,
+            "flightMinHalfClearance": 0.8999999999999999,
+            "flightMargin": 0.08194999999999986,
+            "centerOffsetAllowance": 0.031949999999999854,
+            "turnMinRadius": 1.0999999999999996,
+            "turnMargin": 0.08972399999999969
+          },
+          "certificate": {
+            "upCrossings": 24,
+            "downCrossings": 24,
+            "probeCount": 637,
+            "minHeadroom": 2.7862149141308152,
+            "clearance": {
+              "x": {
+                "ok": true,
+                "minHeadroom": 2.7862149141308152,
+                "groundMin": 2.964413056269803,
+                "groundMax": 3.2354204916223
+              },
+              "z": {
+                "ok": true,
+                "minHeadroom": 2.9049664390563965,
+                "groundMin": 2.963360266340804,
+                "groundMax": 3.0520932409528165
+              },
+              "approach": {
+                "ok": true,
+                "minHeadroom": null,
+                "groundMin": 2.9636129469749553,
+                "groundMax": 2.9807740216694136
+              }
+            }
+          }
+        }
+      },
+      "best": {
+        "index": 14117,
+        "pose": {
+          "x": 9,
+          "z": 5,
+          "a": 3.9269908169872414
+        },
+        "result": {
+          "ok": true,
+          "pose": {
+            "x": 9,
+            "z": 5,
+            "a": 3.9269908169872414
+          },
+          "datum": 2.8966492233643426,
+          "modules": 102,
+          "maxSupportLength": 3.05,
+          "visual": {
+            "ok": true,
+            "flightMinHalfClearance": 0.8999999999999999,
+            "flightMargin": 0.08194999999999986,
+            "centerOffsetAllowance": 0.031949999999999854,
+            "turnMinRadius": 1.0999999999999996,
+            "turnMargin": 0.08972399999999969
+          },
+          "certificate": {
+            "upCrossings": 24,
+            "downCrossings": 24,
+            "probeCount": 637,
+            "minHeadroom": 2.9187642475326703,
+            "clearance": {
+              "x": {
+                "ok": true,
+                "minHeadroom": 2.9573902174551776,
+                "groundMin": 2.8863209668721743,
+                "groundMax": 2.910905802521445
+              },
+              "z": {
+                "ok": true,
+                "minHeadroom": 2.9187642475326703,
+                "groundMin": 2.870793011541227,
+                "groundMax": 2.9545903031782585
+              },
+              "approach": {
+                "ok": true,
+                "minHeadroom": null,
+                "groundMin": 2.8741760178353117,
+                "groundMax": 2.8852734783480067
+              }
+            }
+          }
+        }
+      },
+      "modulesMin": 86,
+      "modulesMax": 105
+    },
+    {
+      "mode": "fixed",
+      "seed": 233,
+      "n": 20808,
+      "accepted": 1949,
+      "wallMs": 359391.2885189999,
+      "comparison": [
+        {
+          "name": "baseline",
+          "reference": 103,
+          "common": 103,
+          "new": 1846,
+          "lost": 0
+        },
+        {
+          "name": "A",
+          "reference": 581,
+          "common": 581,
+          "new": 1368,
+          "lost": 0
+        },
+        {
+          "name": "B",
+          "reference": 1074,
+          "common": 536,
+          "new": 1413,
+          "lost": 538
+        }
+      ],
+      "stages": {
+        "plan": 18415,
+        "reserve": 444
+      },
+      "reasons": {
+        "appui dalle: intervalle vide": 5961,
+        "appui dalle: longueur indisponible": 3437,
+        "terrain palier": 117,
+        "appui palier: intervalle vide": 547,
+        "approche basse": 6927,
+        "appui palier: longueur indisponible": 1426,
+        "r\u00e9serve protection": 444
+      },
+      "sensitivity": [
+        {
+          "threshold": 2.782,
+          "count": 1949
+        },
+        {
+          "threshold": 2.792,
+          "count": 1948
+        },
+        {
+          "threshold": 2.802,
+          "count": 1946
+        }
+      ],
+      "worst": {
+        "index": 5509,
+        "pose": {
+          "x": -12,
+          "z": 0,
+          "a": 3.9269908169872414
+        },
+        "result": {
+          "ok": true,
+          "pose": {
+            "x": -12,
+            "z": 0,
+            "a": 3.9269908169872414
+          },
+          "datum": 3.2152357290300886,
+          "modules": 87,
+          "maxSupportLength": 3.1,
+          "visual": {
+            "ok": true,
+            "flightMinHalfClearance": 0.8999999999999999,
+            "flightMargin": 0.08194999999999986,
+            "centerOffsetAllowance": 0.031949999999999854,
+            "turnMinRadius": 1.0999999999999996,
+            "turnMargin": 0.08972399999999969
+          },
+          "certificate": {
+            "upCrossings": 24,
+            "downCrossings": 24,
+            "probeCount": 637,
+            "minHeadroom": 2.7820226269056305,
+            "clearance": {
+              "x": {
+                "ok": true,
+                "minHeadroom": 2.7820226269056305,
+                "groundMin": 3.1626619453962865,
+                "groundMax": 3.465114181430708
+              },
+              "z": {
+                "ok": true,
+                "minHeadroom": 2.8655104091320616,
+                "groundMin": 3.144995188638977,
+                "groundMax": 3.2497253198980274
+              },
+              "approach": {
+                "ok": true,
+                "minHeadroom": null,
+                "groundMin": 3.194653544511293,
+                "groundMax": 3.210671518179133
+              }
+            }
+          }
+        }
+      },
+      "best": {
+        "index": 8337,
+        "pose": {
+          "x": -5,
+          "z": -3,
+          "a": 0.7853981633974483
+        },
+        "result": {
+          "ok": true,
+          "pose": {
+            "x": -5,
+            "z": -3,
+            "a": 0.7853981633974483
+          },
+          "datum": 2.986234975323022,
+          "modules": 101,
+          "maxSupportLength": 3.05,
+          "visual": {
+            "ok": true,
+            "flightMinHalfClearance": 0.8999999999999999,
+            "flightMargin": 0.08194999999999986,
+            "centerOffsetAllowance": 0.031949999999999854,
+            "turnMinRadius": 1.0999999999999996,
+            "turnMargin": 0.08972399999999969
+          },
+          "certificate": {
+            "upCrossings": 24,
+            "downCrossings": 24,
+            "probeCount": 637,
+            "minHeadroom": 2.9184948124548735,
+            "clearance": {
+              "x": {
+                "ok": true,
+                "minHeadroom": 2.9566071203603967,
+                "groundMin": 2.9631210724557357,
+                "groundMax": 3.0068463143691035
+              },
+              "z": {
+                "ok": true,
+                "minHeadroom": 2.9184948124548735,
+                "groundMin": 2.960785222328799,
+                "groundMax": 3.0444613049181064
+              },
+              "approach": {
+                "ok": true,
+                "minHeadroom": null,
+                "groundMin": 2.96085123210143,
+                "groundMax": 2.975831992075926
+              }
+            }
+          }
+        }
+      },
+      "modulesMin": 87,
+      "modulesMax": 105
+    },
+    {
+      "mode": "toe",
+      "seed": 42,
+      "n": 20808,
+      "accepted": 6559,
+      "wallMs": 766829.5114059997,
+      "comparison": [
+        {
+          "name": "baseline",
+          "reference": 88,
+          "common": 88,
+          "new": 6471,
+          "lost": 0
+        },
+        {
+          "name": "A",
+          "reference": 552,
+          "common": 549,
+          "new": 6010,
+          "lost": 3
+        },
+        {
+          "name": "B",
+          "reference": 1052,
+          "common": 1052,
+          "new": 5507,
+          "lost": 0
+        }
+      ],
+      "stages": {
+        "plan": 12136,
+        "walk": 123,
+        "clearance": 48,
+        "reserve": 1942
+      },
+      "reasons": {
+        "appui dalle: intervalle vide": 5480,
+        "appui dalle: longueur indisponible": 4022,
+        "appui palier: longueur indisponible": 1190,
+        "appui palier: intervalle vide": 471,
+        "approche basse": 947,
+        "terrain palier": 24,
+        "trajet X contact deck-slab": 30,
+        "clair sous corps": 48,
+        "r\u00e9serve protection": 1942,
+        "trajet Z contact deck-slab": 93,
+        "vol\u00e9e haute/appui: longueur indisponible": 2
+      },
+      "sensitivity": [
+        {
+          "threshold": 2.782,
+          "count": 6559
+        },
+        {
+          "threshold": 2.792,
+          "count": 6543
+        },
+        {
+          "threshold": 2.802,
+          "count": 6511
+        }
+      ],
+      "worst": {
+        "index": 8587,
+        "pose": {
+          "x": -4,
+          "z": -23,
+          "a": 2.356194490192345
+        },
+        "result": {
+          "ok": true,
+          "pose": {
+            "x": -4,
+            "z": -23,
+            "a": 2.356194490192345
+          },
+          "datum": 3.0688671931100395,
+          "modules": 89,
+          "maxSupportLength": 3.05,
+          "visual": {
+            "ok": true,
+            "flightMinHalfClearance": 0.8999999999999999,
+            "flightMargin": 0.08194999999999986,
+            "centerOffsetAllowance": 0.031949999999999854,
+            "turnMinRadius": 1.0999999999999996,
+            "turnMargin": 0.08972399999999969
+          },
+          "certificate": {
+            "upCrossings": 24,
+            "downCrossings": 24,
+            "probeCount": 637,
+            "minHeadroom": 2.782186045226703,
+            "clearance": {
+              "x": {
+                "ok": true,
+                "minHeadroom": 2.782186045226703,
+                "groundMin": 3.054893017605279,
+                "groundMax": 3.2972277075791676
+              },
+              "z": {
+                "ok": true,
+                "minHeadroom": 2.7863624643752867,
+                "groundMin": 3.0629612220058293,
+                "groundMax": 3.298142912923028
+              },
+              "approach": {
+                "ok": true,
+                "minHeadroom": null,
+                "groundMin": 3.0634456684378497,
+                "groundMax": 3.0720789900398864
+              }
+            }
+          }
+        }
+      },
+      "best": {
+        "index": 10651,
+        "pose": {
+          "x": 1,
+          "z": -20,
+          "a": 2.356194490192345
+        },
+        "result": {
+          "ok": true,
+          "pose": {
+            "x": 1,
+            "z": -20,
+            "a": 2.356194490192345
+          },
+          "datum": 3.1852020319658236,
+          "modules": 91,
+          "maxSupportLength": 3.15,
+          "visual": {
+            "ok": true,
+            "flightMinHalfClearance": 0.8999999999999999,
+            "flightMargin": 0.08194999999999986,
+            "centerOffsetAllowance": 0.031949999999999854,
+            "turnMinRadius": 1.0999999999999996,
+            "turnMargin": 0.08972399999999969
+          },
+          "certificate": {
+            "upCrossings": 24,
+            "downCrossings": 24,
+            "probeCount": 637,
+            "minHeadroom": 2.9198622415340396,
+            "clearance": {
+              "x": {
+                "ok": true,
+                "minHeadroom": 3.0296634811758216,
+                "groundMin": 3.0811226195846984,
+                "groundMax": 3.125538550790002
+              },
+              "z": {
+                "ok": true,
+                "minHeadroom": 2.9198622415340396,
+                "groundMin": 3.0810249172555055,
+                "groundMax": 3.195164847092177
+              },
+              "approach": {
+                "ok": true,
+                "minHeadroom": null,
+                "groundMin": 3.158773504649228,
+                "groundMax": 3.202043683362817
+              }
+            }
+          }
+        }
+      },
+      "modulesMin": 84,
+      "modulesMax": 102
+    },
+    {
+      "mode": "toe",
+      "seed": 233,
+      "n": 20808,
+      "accepted": 6148,
+      "wallMs": 758819.5971259997,
+      "comparison": [
+        {
+          "name": "baseline",
+          "reference": 103,
+          "common": 103,
+          "new": 6045,
+          "lost": 0
+        },
+        {
+          "name": "A",
+          "reference": 581,
+          "common": 580,
+          "new": 5568,
+          "lost": 1
+        },
+        {
+          "name": "B",
+          "reference": 1074,
+          "common": 1074,
+          "new": 5074,
+          "lost": 0
+        }
+      ],
+      "stages": {
+        "plan": 12812,
+        "walk": 155,
+        "reserve": 1644,
+        "clearance": 49
+      },
+      "reasons": {
+        "appui dalle: intervalle vide": 6020,
+        "appui dalle: longueur indisponible": 3589,
+        "trajet Z contact deck-slab": 103,
+        "appui palier: longueur indisponible": 1344,
+        "appui palier: intervalle vide": 537,
+        "terrain palier": 25,
+        "r\u00e9serve protection": 1644,
+        "approche basse": 1294,
+        "vol\u00e9e haute/appui: longueur indisponible": 3,
+        "clair sous corps": 49,
+        "trajet X contact deck-slab": 52
+      },
+      "sensitivity": [
+        {
+          "threshold": 2.782,
+          "count": 6148
+        },
+        {
+          "threshold": 2.792,
+          "count": 6125
+        },
+        {
+          "threshold": 2.802,
+          "count": 6099
+        }
+      ],
+      "worst": {
+        "index": 11088,
+        "pose": {
+          "x": 2,
+          "z": -16,
+          "a": 0
+        },
+        "result": {
+          "ok": true,
+          "pose": {
+            "x": 2,
+            "z": -16,
+            "a": 0
+          },
+          "datum": 3.114458222573284,
+          "modules": 89,
+          "maxSupportLength": 3.05,
+          "visual": {
+            "ok": true,
+            "flightMinHalfClearance": 0.8999999999999999,
+            "flightMargin": 0.08194999999999986,
+            "centerOffsetAllowance": 0.031949999999999854,
+            "turnMinRadius": 1.0999999999999996,
+            "turnMargin": 0.08972399999999969
+          },
+          "certificate": {
+            "upCrossings": 24,
+            "downCrossings": 24,
+            "probeCount": 637,
+            "minHeadroom": 2.7822938591151543,
+            "clearance": {
+              "x": {
+                "ok": true,
+                "minHeadroom": 2.7822938591151543,
+                "groundMin": 3.077146805338079,
+                "groundMax": 3.34424657919453
+              },
+              "z": {
+                "ok": true,
+                "minHeadroom": 2.8525410450300983,
+                "groundMin": 3.075408774517135,
+                "groundMax": 3.170718221179937
+              },
+              "approach": {
+                "ok": true,
+                "minHeadroom": null,
+                "groundMin": 3.0759838411096507,
+                "groundMax": 3.120831769864678
+              }
+            }
+          }
+        }
+      },
+      "best": {
+        "index": 9914,
+        "pose": {
+          "x": -1,
+          "z": -10,
+          "a": 1.5707963267948966
+        },
+        "result": {
+          "ok": true,
+          "pose": {
+            "x": -1,
+            "z": -10,
+            "a": 1.5707963267948966
+          },
+          "datum": 3.0817607969618956,
+          "modules": 90,
+          "maxSupportLength": 3.15,
+          "visual": {
+            "ok": true,
+            "flightMinHalfClearance": 0.8999999999999999,
+            "flightMargin": 0.08194999999999986,
+            "centerOffsetAllowance": 0.031949999999999854,
+            "turnMinRadius": 1.0999999999999996,
+            "turnMargin": 0.08972399999999969
+          },
+          "certificate": {
+            "upCrossings": 24,
+            "downCrossings": 24,
+            "probeCount": 637,
+            "minHeadroom": 2.9197092858355758,
+            "clearance": {
+              "x": {
+                "ok": true,
+                "minHeadroom": 3.009489888261059,
+                "groundMin": 2.977725913466374,
+                "groundMax": 3.047597812029325
+              },
+              "z": {
+                "ok": true,
+                "minHeadroom": 2.9197092858355758,
+                "groundMin": 2.9673679807492115,
+                "groundMax": 3.0983788836947337
+              },
+              "approach": {
+                "ok": true,
+                "minHeadroom": null,
+                "groundMin": 3.0604863112021365,
+                "groundMax": 3.1024587266784134
+              }
+            }
+          }
+        }
+      },
+      "modulesMin": 85,
+      "modulesMax": 103
+    }
+  ],
+  "modes": {
+    "fixed": {
+      "n": 41616,
+      "accepted": 4035,
+      "wallMs": 780225.6629629999,
+      "sensitivity": [
+        {
+          "threshold": 2.782,
+          "count": 4035
+        },
+        {
+          "threshold": 2.792,
+          "count": 4032
+        },
+        {
+          "threshold": 2.802,
+          "count": 4027
+        }
+      ],
+      "comparison": [
+        {
+          "name": "baseline",
+          "reference": 191,
+          "common": 191,
+          "new": 3844,
+          "lost": 0
+        },
+        {
+          "name": "A",
+          "reference": 1133,
+          "common": 1133,
+          "new": 2902,
+          "lost": 0
+        },
+        {
+          "name": "B",
+          "reference": 2126,
+          "common": 1029,
+          "new": 3006,
+          "lost": 1097
+        }
+      ]
+    },
+    "toe": {
+      "n": 41616,
+      "accepted": 12707,
+      "wallMs": 1525649.1085319994,
+      "sensitivity": [
+        {
+          "threshold": 2.782,
+          "count": 12707
+        },
+        {
+          "threshold": 2.792,
+          "count": 12668
+        },
+        {
+          "threshold": 2.802,
+          "count": 12610
+        }
+      ],
+      "comparison": [
+        {
+          "name": "baseline",
+          "reference": 191,
+          "common": 191,
+          "new": 12516,
+          "lost": 0
+        },
+        {
+          "name": "A",
+          "reference": 1133,
+          "common": 1129,
+          "new": 11578,
+          "lost": 4
+        },
+        {
+          "name": "B",
+          "reference": 2126,
+          "common": 2126,
+          "new": 10581,
+          "lost": 0
+        }
+      ]
+    }
+  },
+  "unionBySeed": [
+    {
+      "seed": 42,
+      "common": 2035,
+      "fixedOnly": 51,
+      "toeOnly": 4524,
+      "union": 6610,
+      "sensitivity": [
+        {
+          "threshold": 2.782,
+          "count": 6610
+        },
+        {
+          "threshold": 2.792,
+          "count": 6593
+        },
+        {
+          "threshold": 2.802,
+          "count": 6563
+        }
+      ]
+    },
+    {
+      "seed": 233,
+      "common": 1914,
+      "fixedOnly": 35,
+      "toeOnly": 4234,
+      "union": 6183,
+      "sensitivity": [
+        {
+          "threshold": 2.782,
+          "count": 6183
+        },
+        {
+          "threshold": 2.792,
+          "count": 6159
+        },
+        {
+          "threshold": 2.802,
+          "count": 6131
+        }
+      ]
+    }
+  ],
+  "union": {
+    "common": 3949,
+    "fixedOnly": 86,
+    "toeOnly": 8758,
+    "union": 12793,
+    "sensitivity": [
+      {
+        "threshold": 2.782,
+        "count": 12793
+      },
+      {
+        "threshold": 2.792,
+        "count": 12752
+      },
+      {
+        "threshold": 2.802,
+        "count": 12694
+      }
+    ]
+  },
+  "allValid": true
+}
