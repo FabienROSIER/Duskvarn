@@ -1,5 +1,14 @@
 # Duskvarn | Feuille de route
 
+## Staging .131 — mur à fenêtre I authentique (LAB, NO GO publication)
+
+**État de préparation :** .128 demeure la dernière publication publique vérifiée (main `c3ea1890`, production 51582317330, 583/583). .129 est en qualification de production et .130 en qualification PR parallèle ; aucune publication .129/.130/.131 n'est revendiquée ici. Le staging .131 reste un lot de développement à rattacher à la véritable .130 fusionnée et qualifiée avant décision de publication. Les mentions précédentes de statut sont historiques.
+
+- **Fait et vérifié en laboratoire :** vraie fenêtre Blender fixe, visible mais non traversable, pose/remboursement coût natif, catalogue 14 plans, liaison aux parois, guard modèle/aperçu/montage et sauvegarde avant reprise, retry, avis obsolète strictement ciblé. Conservation des appuis et avis .130.
+- **Preuves :** [1066 natifs, 60 CI, type/build, 620 identités](docs/QA-131-CUMUL-FENETRE-NATIVE-24DEC.md), [10 parcours distincts verts](docs/QA-131-CUMUL-FENETRE-BROWSER-24DEC.md), [lecteur .130 réel](docs/QA-131-LECTEUR-130-EXACT-24DEC.md), 615/615 anciens titres et aucun retrait. Inventaire ≠ gate complet.
+- **À améliorer :** retours visuels réels sur appareils et angles, comportement de camp, avis et lisibilité ; fenêtre II, J6, Massif restent prospective, non intégrés.
+- **Reste à faire :** .129 production et .130 qualification séparées, rattachement à la fusion .130, requalifier 620 identités, autorisation explicite avant production, vérification des octets publics et smokes.
+
 ## Staging .130 — confort visuel et authenticité (LAB, NO GO publication)
 
 **État de préparation :** .128 est la dernière publication vérifiée (main `c3ea1890`, production 51582317330, 583/583). La .129 corrigée (`ec2c4b1e`, PR125) reste en qualification intégrale : [CI 51600128833](https://github.com/FabienROSIER/Duskvarn/actions/runs/51600128833). Aucun résultat public .129/.130 revendiqué. Cette tranche .130 est un staging LAB distinct, à rattacher à la véritable .129 fusionnée seulement après décision et preuve appropriées.

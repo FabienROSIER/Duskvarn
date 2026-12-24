@@ -1,5 +1,20 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .131 — staging LAB uniquement
+
+**État de préparation :** .128 demeure la dernière publication publique vérifiée (main `c3ea1890`, production 51582317330, 583/583). .129 est en qualification de production et .130 en qualification PR parallèle ; aucune publication .129/.130/.131 n'est revendiquée ici. Le staging .131 reste un lot de développement à rattacher à la véritable .130 fusionnée et qualifiée avant décision de publication. Les mentions précédentes de statut sont historiques.
+
+### Fait et vérifié en laboratoire
+- [x] Fenêtre I Blender authentique, plan et ancrage natifs, vrai support et coût, aperçu/pose/carnet protégés, retry et montage avant save, avis ciblé ; .130 complet conservé.
+- [x] [1066/60/type/build/620](docs/QA-131-CUMUL-FENETRE-NATIVE-24DEC.md), [10 ciblés réels verts](docs/QA-131-CUMUL-FENETRE-BROWSER-24DEC.md), [vrai ancien lecteur .130 v6–9 et 8 permutations](docs/QA-131-LECTEUR-130-EXACT-24DEC.md), 0 titre historique supprimé.
+
+### À améliorer
+- [ ] Lisibilité à la caméra normale et différents supports physiques, satisfaction en jeu ; pas de garantie visuelle universelle.
+
+### Reste à faire
+- [ ] Attendre .130 véritablement fusionnée et qualifiée, rattacher le staging, revue et gate intégral 620 sans fail/skip/flaky.
+- [ ] Autorisation production puis manifeste/smokes réels ; fenêtre II, J6, Massif et autres lots restent hors staging.
+
 ## .130 — staging LAB uniquement
 
 **État de préparation :** .128 est la dernière publication vérifiée (main `c3ea1890`, production 51582317330, 583/583). La .129 corrigée (`ec2c4b1e`, PR125) reste en qualification intégrale : [CI 51600128833](https://github.com/FabienROSIER/Duskvarn/actions/runs/51600128833). Aucun résultat public .129/.130 revendiqué. Cette tranche .130 est un staging LAB distinct, à rattacher à la véritable .129 fusionnée seulement après décision et preuve appropriées.
