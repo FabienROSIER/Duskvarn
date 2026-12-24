@@ -1,0 +1,50 @@
+✔ le câble se sert du nœud de récolte vivant, même si les métadonnées de la réserve sont copiées (13.331411ms)
+✔ boucle marchée : frein, reprise sans avance et récolte manuelle sans recréer la charge (75.249249ms)
+✔ le câble termine sa descente et son retour sans joueur à la station, même la nuit et en mer (18.108308ms)
+✔ le slot v3 rejette un sac, une réserve, un temps ou une charge incompatibles (61.756564ms)
+✔ un foyer à la cale peut prendre ses pierres dans le bac, sans récolte préalable ni gain en sac (26.842916ms)
+✔ un bac épuisé par la pose repart à vide et ne peut pas être retiré deux fois (14.684337ms)
+✔ un ancien slot reste v1 et conserve exactement ses données et son relief (57.914466ms)
+✔ au quai : première aube requise mais ni hache ni stèle, caisse initiale prioritaire, aucune seconde toile (43.685461ms)
+✔ 32 aller-retours : navigation, reprise en mer, réserve, toit utile, retour sans budget (1927.147085ms)
+✔ à graine et météo identiques : le large est plus court, le chenal refroidit moins (14.236565ms)
+✔ le choix au quai prévient d’une perte estimée qui correspond aux deux traversées réelles (141.52713ms)
+✔ un slot voyage corrompu ne déplace ni le joueur ni le canot sur un sol impossible (38.957128ms)
+✔ récolte, outil et coûts de construction sont réels (18.731949ms)
+✔ choisir la toile puis changer de camp ne duplique pas la cargaison (13.404638ms)
+✔ le toit coupe la pluie, le foyer réchauffe même sous un temps froid (5.422324ms)
+✔ l’alerte précède la charge et la hache modifie vraiment le combat (9.119759ms)
+✔ restaurer valide les données, le temps fermé ne s’écoule pas (18.002776ms)
+✔ un survivant peut atteindre le matin sans tuer le Fend-Sel (5.333079ms)
+ℹ tests 905
+ℹ suites 0
+ℹ pass 903
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22683.530168
+
+✖ failing tests:
+
+test at tests/deplacement-liaison.test.ts:50:1
+✖ Le déplacement démarre Libre et une visée terrain native ne réactive jamais Lié sans le bouton (36.06581ms)
+  ReferenceError [Error]: resetJ2Mode is not defined
+      at Object.prepareMove (eval at setup (file:///workspace/scratch/ef9dd331e0cf/duskvarn-j2-reparent-129-24dec/tests/deplacement-liaison.test.ts:47:11), <anonymous>:32:69)
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-j2-reparent-129-24dec/tests/deplacement-liaison.test.ts:51:51)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at tests/deplacement-liaison.test.ts:59:1
+✖ Le déplacement et son pivot n’altèrent jamais le dernier choix Lié/Libre du catalogue normal (22.958715ms)
+  ReferenceError [Error]: buildActive is not defined
+      at Object.prepareBuild (eval at setup (file:///workspace/scratch/ef9dd331e0cf/duskvarn-j2-reparent-129-24dec/tests/deplacement-liaison.test.ts:47:11), <anonymous>:42:3)
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-j2-reparent-129-24dec/tests/deplacement-liaison.test.ts:60:51)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
