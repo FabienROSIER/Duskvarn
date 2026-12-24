@@ -18,7 +18,8 @@ test('portrait court : choix compact, trois commandes tactiles, ancrage et refus
  const panel=page.locator('#build-panel'),catalogue=page.locator('#build-catalogue'),toggle=page.locator('#change-build-plan');
  await expect(catalogue).toBeVisible();await expect(toggle).toHaveAttribute('aria-expanded','true');
  const opened=await panel.boundingBox();expect(opened).not.toBeNull();
- expect(await catalogue.locator('[data-build]').count()).toBe(9);
+ expect(await catalogue.locator('[data-build]').count()).toBe(10);
+ await expect(catalogue.locator('[data-build=auvent]')).toBeVisible();
  await catalogue.locator('[data-build="mur"]').tap();
  await expect(catalogue).toBeHidden();await expect(toggle).toHaveText('Changer de plan');
  await expect(toggle).toHaveAttribute('aria-expanded','false');
