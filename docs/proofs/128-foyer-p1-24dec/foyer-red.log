@@ -1,0 +1,58 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:130) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:143) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:178) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/foyer-allumage.spec.ts:7:3 › la notice de pose décrit le vrai foyer : foyer-d’abord (13.1s)
+(node:279) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/foyer-allumage.spec.ts:7:3 › la notice de pose décrit le vrai foyer : toit-d’abord (7.4s)
+  ✓  3 tests/foyer-allumage.spec.ts:7:3 › la notice de pose décrit le vrai foyer : sec (6.4s)
+  ✓  4 tests/foyer-allumage.spec.ts:7:3 › la notice de pose décrit le vrai foyer : roche (4.8s)
+
+
+  1) tests/foyer-allumage.spec.ts:7:3 › la notice de pose décrit le vrai foyer : foyer-d’abord ─────
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('#build-placement-status')
+    Expected: "true"
+    Received: "false"
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('#build-placement-status') with timeout 8000ms
+      - waiting for locator('#build-placement-status')
+        20 × locator resolved to <p data-valid="false" data-canopy-socket="" id="build-placement-status" class="build-placement-status">Emplacement occupé</p>
+           - unexpected value "false"
+
+
+      32 |       const build=async(kind:string)=>{
+      33 |         await tap('#build');await tap('[data-build="'+kind+'"]');
+    > 34 |         await expect(p.locator('#build-placement-status')).toHaveAttribute('data-valid','true');
+         |                                                            ^
+      35 |         await tap('#place');await expect(p.locator('#build-panel')).toBeHidden();
+      36 |       };
+      37 |       const scene=p.locator('#scene'),notice=p.locator('#notice');
+        at build (/workspace/scratch/ef9dd331e0cf/duskvarn-jonctions-audit-24dec/tests/foyer-allumage.spec.ts:34:60)
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-jonctions-audit-24dec/tests/foyer-allumage.spec.ts:50:9
+
+    Error Context: ../../../../tmp/dusk-foyer-8a26-baseline/foyer-allumage-la-notice-d-48322-le-vrai-foyer-foyer-d’abord/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/dusk-foyer-8a26-baseline/foyer-allumage-la-notice-d-48322-le-vrai-foyer-foyer-d’abord/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/dusk-foyer-8a26-baseline/foyer-allumage-la-notice-d-48322-le-vrai-foyer-foyer-d’abord/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/foyer-allumage.spec.ts:7:3 › la notice de pose décrit le vrai foyer : foyer-d’abord ──────
+  3 passed (35.7s)

@@ -1,0 +1,41 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:44) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:67) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/plancher-porteur.spec.ts:17:2 › P1a support explicite, vrai GLB et carnet · 1280×720 (1.3m)
+
+
+  1) tests/plancher-porteur.spec.ts:17:2 › P1a support explicite, vrai GLB et carnet · 1280×720 ────
+
+    Test timeout of 80000ms exceeded.
+
+    Error: browserContext.close: Target page, context or browser has been closed
+
+      68 |    await expect(floorCard.getByRole('button',{name:'Déclasser le plancher'})).toBeEnabled();
+      69 |    expect(errors).toEqual([]);
+    > 70 |   }finally{await c.close();}
+         |            ^
+      71 |  });
+      72 | }
+      73 | test('P1a modèle de plancher manquant : marche bloquée puis vrai pack rechargé',async({browser})=>{
+        at /workspace/scratch/ef9dd331e0cf/duskvarn-jonctions-audit-24dec/tests/plancher-porteur.spec.ts:70:12
+
+    Error Context: ../../../../tmp/dusk-p1-8a26-3cpu/plancher-porteur-P1a-suppo-91b0e-ai-GLB-et-carnet-·-1280×720/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/dusk-p1-8a26-3cpu/plancher-porteur-P1a-suppo-91b0e-ai-GLB-et-carnet-·-1280×720/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../tmp/dusk-p1-8a26-3cpu/plancher-porteur-P1a-suppo-91b0e-ai-GLB-et-carnet-·-1280×720/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/plancher-porteur.spec.ts:17:2 › P1a support explicite, vrai GLB et carnet · 1280×720 ─────
