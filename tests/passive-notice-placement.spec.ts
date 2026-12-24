@@ -35,7 +35,7 @@ async function readLayout(page:Page){
   const obstacles=[...document.querySelectorAll('#hud .quest-panel,#hud .readouts,#pause,.cameras,#joystick,#build-panel,#survey-panel,.field-tools button')].filter(visible).map(bbox);
   const msgs=['notice','hint'].flatMap(id=>{const el=document.getElementById(id)!;if(!visible(el)||!el.textContent?.trim())return [];
    const r=bbox(el);return [{id,text:el.textContent,mode:el.dataset.passiveNoticePlacement??'',rect:r,
-    full:r.left>=0&&r.top>=0&&r.right<=innerWidth+.1&&r.bottom<=innerHeight+.1&&el.clientHeight+1>=el.scrollHeight,
+    full:r.left>=0&&r.top>=0&&r.right<=innerWidth+.1&&r.bottom<=innerHeight+.1&&el.clientHeight+1>=el.scrollHeight&&el.clientWidth+1>=el.scrollWidth,
     modelHits:data.filter(d=>collides(r,d.rect)).map(x=>x.kind),controlHits:obstacles.filter(b=>collides(r,b)).length}];
   });
   return {data,msgs,focus:document.activeElement?.id};
@@ -69,9 +69,32 @@ test.describe('J3 reprise, 320×480, avis toujours vivant',()=>{
   await page.screenshot({path:info.outputPath('notice-j3-reprise-initial-320.png')});
   console.log(JSON.stringify({before:await readLayout(page)}));
   await exposed(page,['hero-root-estimate','j3-owned'],reprise);await hit(page.locator('#pause'));await hit(page.locator('#camera-left'));await hit(page.locator('#camera-right'));
+  // The correction must use the actual wrapped DOM box, not a smaller font
+  // or a clipped text. Keep the existing model/command rectangle checks above.
+  await expect(page.locator('#notice')).toHaveText(reprise);
+  const typography=await page.evaluate(()=>{
+   const n=document.getElementById('notice')!,h=document.getElementById('hint')!;
+   return {noticeFont:getComputedStyle(n).fontSize,hintFont:getComputedStyle(h).fontSize,
+    width:n.getBoundingClientRect().width,horizontal:n.scrollWidth<=n.clientWidth+1,vertical:n.scrollHeight<=n.clientHeight+1,
+    focus:document.activeElement?.id};
+  });
+  expect(typography.noticeFont).toBe(typography.hintFont);
+  expect(typography.noticeFont).toBe('13px');
+  expect(typography.horizontal&&typography.vertical).toBe(true);
+  const stable=await readLayout(page);
+  await page.waitForTimeout(300);
+  await exposed(page,['hero-root-estimate','j3-owned'],reprise);
+  const later=await readLayout(page);
+  expect(later.focus).toBe(typography.focus);
+  for(const first of stable.msgs){const next=later.msgs.find(x=>x.id===first.id)!;
+   for(const k of ['left','right','top','bottom'] as const)expect(Math.abs(next.rect[k]-first.rect[k])).toBeLessThanOrEqual(2);
+  }
   await page.screenshot({path:info.outputPath('notice-j3-reprise-live-320.png')});
   await expect(page.locator('#notice')).toHaveAttribute('aria-live','polite');await expect(page.locator('#notice')).toHaveAttribute('role','status');
-  await page.locator('#pause').tap();const saved=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+  await page.locator('#pause').tap();
+  await expect.poll(()=>page.locator('#notice').evaluate(el=>({width:el.style.width,translate:el.style.getPropertyValue('translate')}))).toEqual({width:'',translate:''});
+  await expect.poll(()=>page.locator('#hint').evaluate(el=>el.style.getPropertyValue('translate'))).toBe('');
+  const saved=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
   expect(saved.j2).toEqual(s.j2);expect(saved.bag).toEqual(s.bag);
  });
 });
