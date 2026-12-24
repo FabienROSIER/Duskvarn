@@ -1,0 +1,281 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1860" height="1470" viewBox="0 0 1860 1470" role="img"><title>J6 D/L - contrat auteur et modules P28</title><desc>Plan d'intention vectoriel coté exact P0c. Aucun modèle créé.</desc><defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b37f43"/></marker></defs><rect width="1860" height="1470" fill="#ece8dc"/><rect width="1860" height="113" fill="#243d3a"/>
+<text x="37" y="36" fill="#e4c38b" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">DUSKVARN   /   ATELIER BOIS • J6</text>
+<text x="37" y="79" fill="#fff4dc" font-family="DejaVu Sans,sans-serif" font-size="35" font-weight="700" text-anchor="start">J6  ·  EMPREINTES, CAPS ET FONDATIONS</text>
+<text x="1824" y="35" fill="#e4c38b" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="end">PLANCHE DA 02  ·  CONTRAT AUTEUR</text>
+<text x="1824" y="73" fill="#d4ddc5" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="500" text-anchor="end">P0c fd77ae8  |  COTES EN MÈTRES</text>
+<rect x="30" y="132" width="550" height="680" fill="#f8f4e9" stroke="#c0c2ad" stroke-width="1" rx="12"/>
+<text x="49" y="164" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="700" text-anchor="start">01</text>
+<text x="92" y="165" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="700" text-anchor="start">Plan D fermé</text>
+<text x="92" y="189" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">Local X/Z ; avant en Z négatif, top G+3,15.</text>
+<rect x="596" y="132" width="692" height="680" fill="#f8f4e9" stroke="#c0c2ad" stroke-width="1" rx="12"/>
+<text x="615" y="164" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="700" text-anchor="start">02</text>
+<text x="658" y="165" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="700" text-anchor="start">Plan L fermé</text>
+<text x="658" y="189" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">Deux dalles adjacentes, un membre L, top G+1,50.</text>
+<rect x="1304" y="132" width="526" height="680" fill="#f8f4e9" stroke="#c0c2ad" stroke-width="1" rx="12"/>
+<text x="1323" y="164" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="700" text-anchor="start">03</text>
+<text x="1366" y="165" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="700" text-anchor="start">Catalogue P28 rigide</text>
+<text x="1366" y="189" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">8 pièces auteur requises, aucun scale ni série 64 meshes.</text>
+<rect x="111.2" y="269" width="381.6" height="318" fill="#d0ac75" stroke="#8b6943" stroke-width="1" rx="0"/>
+<line x1="135.05" y1="269" x2="135.05" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="158.9" y1="269" x2="158.9" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="182.75" y1="269" x2="182.75" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="206.6" y1="269" x2="206.6" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="230.45" y1="269" x2="230.45" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="254.3" y1="269" x2="254.3" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="278.15" y1="269" x2="278.15" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="302" y1="269" x2="302" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="325.85" y1="269" x2="325.85" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="349.7" y1="269" x2="349.7" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="373.55" y1="269" x2="373.55" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="397.4" y1="269" x2="397.4" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="421.25" y1="269" x2="421.25" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="445.1" y1="269" x2="445.1" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="468.95" y1="269" x2="468.95" y2="587" stroke="#ae8655" stroke-width="0.8"  />
+<rect x="111.2" y="269" width="10.6" height="318" fill="#53756a" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="482.2" y="269" width="10.6" height="318" fill="#53756a" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="121.8" y="269" width="153.7" height="10.6" fill="#53756a" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="466.3" y="269" width="15.9" height="10.6" fill="#53756a" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="121.8" y="576.4" width="360.4" height="10.6" fill="#53756a" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="275.5" y="269" width="190.8" height="10.6" fill="#daba6c" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="128.16" y="285.96" width="29.68" height="29.68" fill="#f5f4e8" stroke="#53756a" stroke-width="2" rx="0"/>
+<circle cx="143" cy="300.8" r="3.4" fill="#53756a" stroke="none" stroke-width="1"/>
+<line x1="137" y1="300.8" x2="149" y2="300.8" stroke="#53756a" stroke-width="1"  />
+<line x1="143" y1="294.8" x2="143" y2="306.8" stroke="#53756a" stroke-width="1"  />
+<rect x="128.16" y="540.36" width="29.68" height="29.68" fill="#f5f4e8" stroke="#53756a" stroke-width="2" rx="0"/>
+<circle cx="143" cy="555.2" r="3.4" fill="#53756a" stroke="none" stroke-width="1"/>
+<line x1="137" y1="555.2" x2="149" y2="555.2" stroke="#53756a" stroke-width="1"  />
+<line x1="143" y1="549.2" x2="143" y2="561.2" stroke="#53756a" stroke-width="1"  />
+<rect x="446.16" y="285.96" width="29.68" height="29.68" fill="#f5f4e8" stroke="#53756a" stroke-width="2" rx="0"/>
+<circle cx="461" cy="300.8" r="3.4" fill="#53756a" stroke="none" stroke-width="1"/>
+<line x1="455" y1="300.8" x2="467" y2="300.8" stroke="#53756a" stroke-width="1"  />
+<line x1="461" y1="294.8" x2="461" y2="306.8" stroke="#53756a" stroke-width="1"  />
+<rect x="446.16" y="540.36" width="29.68" height="29.68" fill="#f5f4e8" stroke="#53756a" stroke-width="2" rx="0"/>
+<circle cx="461" cy="555.2" r="3.4" fill="#53756a" stroke="none" stroke-width="1"/>
+<line x1="455" y1="555.2" x2="467" y2="555.2" stroke="#53756a" stroke-width="1"  />
+<line x1="461" y1="549.2" x2="461" y2="561.2" stroke="#53756a" stroke-width="1"  />
+<line x1="111.2" y1="247" x2="492.8" y2="247" stroke="#b37f43" stroke-width="1.2"  marker-start='url(#arr)' marker-end='url(#arr)'/>
+<text x="302" y="239" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="middle">3,60</text>
+<line x1="93" y1="269" x2="93" y2="587" stroke="#b37f43" stroke-width="1.2"  marker-start='url(#arr)' marker-end='url(#arr)'/>
+<text x="70" y="428" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="middle">3,00</text>
+<line x1="275.5" y1="254" x2="466.3" y2="254" stroke="#b37f43" stroke-width="1.2"  marker-start='url(#arr)' marker-end='url(#arr)'/>
+<text x="370.9" y="246" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="middle">cap D 1,80</text>
+<line x1="302" y1="247.8" x2="302" y2="602.9" stroke="#5b83a2" stroke-width="1.6" stroke-dasharray="6 5" />
+<line x1="86.82" y1="428" x2="517.18" y2="428" stroke="#5b83a2" stroke-width="1.6" stroke-dasharray="6 5" />
+<text x="52" y="630" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">D slab : X [−1,80 ; +1,80] / Z [−1,50 ; +1,50]</text>
+<text x="52" y="654" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" text-anchor="start">Appuis P28 : X ±1,50 / Z ±1,20 ; pad .28².</text>
+<text x="52" y="678" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" text-anchor="start">Rail gauche/droite .10 × 3,00 ; arrière .10 × 3,40.</text>
+<text x="52" y="702" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" text-anchor="start">Avant G 1,45 / cap1,80 / D 0,15 ; bande .10.</text>
+<text x="52" y="726" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" text-anchor="start">Sous-face G+2,97, top G+3,15, rail à G+4,11.</text>
+<text x="52" y="756" fill="#5b83a2" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="700" text-anchor="start">- - bleu : routes rez uniquement, aucun solide.</text>
+<text x="52" y="780" fill="#53756a" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="700" text-anchor="start">□ blanc : empreinte réelle P28, pas réservation.</text>
+<rect x="708.32" y="269.8" width="238.68" height="259.2" fill="#d0ac75" stroke="#8b6943" stroke-width="1" rx="0"/>
+<line x1="732.188" y1="269.8" x2="732.188" y2="529" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="756.056" y1="269.8" x2="756.056" y2="529" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="779.924" y1="269.8" x2="779.924" y2="529" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="803.792" y1="269.8" x2="803.792" y2="529" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="827.66" y1="269.8" x2="827.66" y2="529" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="851.528" y1="269.8" x2="851.528" y2="529" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="875.396" y1="269.8" x2="875.396" y2="529" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="899.264" y1="269.8" x2="899.264" y2="529" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="923.132" y1="269.8" x2="923.132" y2="529" stroke="#ae8655" stroke-width="0.8"  />
+<rect x="947" y="269.8" width="238.68" height="302.4" fill="#d0ac75" stroke="#8b6943" stroke-width="1" rx="0"/>
+<line x1="970.868" y1="269.8" x2="970.868" y2="572.2" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="994.736" y1="269.8" x2="994.736" y2="572.2" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="1018.604" y1="269.8" x2="1018.604" y2="572.2" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="1042.472" y1="269.8" x2="1042.472" y2="572.2" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="1066.34" y1="269.8" x2="1066.34" y2="572.2" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="1090.208" y1="269.8" x2="1090.208" y2="572.2" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="1114.076" y1="269.8" x2="1114.076" y2="572.2" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="1137.944" y1="269.8" x2="1137.944" y2="572.2" stroke="#ae8655" stroke-width="0.8"  />
+<line x1="1161.812" y1="269.8" x2="1161.812" y2="572.2" stroke="#ae8655" stroke-width="0.8"  />
+<rect x="708.32" y="280.6" width="10.8" height="248.4" fill="#53756a" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="1174.88" y="280.6" width="10.8" height="291.6" fill="#53756a" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="708.32" y="269.8" width="477.36" height="10.8" fill="#53756a" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="935.12" y="518.2" width="11.88" height="10.8" fill="#53756a" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="719.12" y="518.2" width="21.6" height="10.8" fill="#53756a" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="947" y="561.4" width="11.88" height="10.8" fill="#53756a" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="1153.28" y="561.4" width="21.6" height="10.8" fill="#53756a" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="947" y="529" width="10.8" height="32.4" fill="#53756a" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="740.72" y="518.2" width="194.4" height="10.8" fill="#daba6c" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="958.88" y="561.4" width="194.4" height="10.8" fill="#daba6c" stroke="#466c60" stroke-width="1.2" rx="0"/>
+<rect x="719.12" y="280.6" width="30.24" height="30.24" fill="#f5f4e8" stroke="#53756a" stroke-width="2" rx="0"/>
+<circle cx="734.24" cy="295.72" r="3.4" fill="#53756a" stroke="none" stroke-width="1"/>
+<line x1="728.24" y1="295.72" x2="740.24" y2="295.72" stroke="#53756a" stroke-width="1"  />
+<line x1="734.24" y1="289.72" x2="734.24" y2="301.72" stroke="#53756a" stroke-width="1"  />
+<rect x="719.12" y="487.96" width="30.24" height="30.24" fill="#f5f4e8" stroke="#53756a" stroke-width="2" rx="0"/>
+<circle cx="734.24" cy="503.08" r="3.4" fill="#53756a" stroke="none" stroke-width="1"/>
+<line x1="728.24" y1="503.08" x2="740.24" y2="503.08" stroke="#53756a" stroke-width="1"  />
+<line x1="734.24" y1="497.08" x2="734.24" y2="509.08" stroke="#53756a" stroke-width="1"  />
+<rect x="1144.64" y="280.6" width="30.24" height="30.24" fill="#f5f4e8" stroke="#53756a" stroke-width="2" rx="0"/>
+<circle cx="1159.76" cy="295.72" r="3.4" fill="#53756a" stroke="none" stroke-width="1"/>
+<line x1="1153.76" y1="295.72" x2="1165.76" y2="295.72" stroke="#53756a" stroke-width="1"  />
+<line x1="1159.76" y1="289.72" x2="1159.76" y2="301.72" stroke="#53756a" stroke-width="1"  />
+<rect x="1144.64" y="531.16" width="30.24" height="30.24" fill="#f5f4e8" stroke="#53756a" stroke-width="2" rx="0"/>
+<circle cx="1159.76" cy="546.28" r="3.4" fill="#53756a" stroke="none" stroke-width="1"/>
+<line x1="1153.76" y1="546.28" x2="1165.76" y2="546.28" stroke="#53756a" stroke-width="1"  />
+<line x1="1159.76" y1="540.28" x2="1159.76" y2="552.28" stroke="#53756a" stroke-width="1"  />
+<line x1="708.32" y1="245" x2="947" y2="245" stroke="#b37f43" stroke-width="1.2"  marker-start='url(#arr)' marker-end='url(#arr)'/>
+<text x="827.66" y="237" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="middle">2,21</text>
+<line x1="947" y1="245" x2="1185.68" y2="245" stroke="#b37f43" stroke-width="1.2"  marker-start='url(#arr)' marker-end='url(#arr)'/>
+<text x="1066.34" y="237" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="middle">2,21</text>
+<line x1="686" y1="269.8" x2="686" y2="529" stroke="#b37f43" stroke-width="1.2"  marker-start='url(#arr)' marker-end='url(#arr)'/>
+<text x="665" y="399.4" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="middle">2,40</text>
+<line x1="1217" y1="269.8" x2="1217" y2="572.2" stroke="#b37f43" stroke-width="1.2"  marker-start='url(#arr)' marker-end='url(#arr)'/>
+<text x="1240" y="421" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="middle">2,80</text>
+<line x1="947" y1="280.6" x2="947" y2="518.2" stroke="#b37f43" stroke-width="1.5" stroke-dasharray="5 3" />
+<line x1="837.92" y1="399.4" x2="1056.08" y2="399.4" stroke="#5b83a2" stroke-width="2" stroke-dasharray="6 3" />
+<line x1="740.72" y1="548" x2="935.12" y2="548" stroke="#b37f43" stroke-width="1.2"  marker-start='url(#arr)' marker-end='url(#arr)'/>
+<text x="837.92" y="564" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="middle">1,80</text>
+<line x1="958.88" y1="591.2" x2="1153.28" y2="591.2" stroke="#b37f43" stroke-width="1.2"  marker-start='url(#arr)' marker-end='url(#arr)'/>
+<text x="1056.08" y="607.2" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="middle">1,80</text>
+<text x="627" y="627" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">L bas : X[−2,57;−.36] Z[−7,82;−5,42]</text>
+<text x="627" y="650" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">L haut : X[−.36;1,85] Z[−7,82;−5,02]</text>
+<text x="627" y="676" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" text-anchor="start">P28 : bas X−2,33 Z−7,58/−5,66 ; haut X1,61 Z−7,58/−5,26.</text>
+<text x="627" y="701" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" text-anchor="start">L seam X−.36 ; clair Z[−7,72;−5,52] = 2,20 ; top identique.</text>
+<text x="627" y="726" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" text-anchor="start">Ressaut .40 ; rail notch X[−.36;−.26] Z[−5,42;−5,12].</text>
+<text x="627" y="751" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">Caps L bas / haut : chacun 1,80 × .10 × .96.</text>
+<text x="627" y="777" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="700" text-anchor="start">Deux côtés périmètre possibles en sol ; pas de passage dessous L.</text>
+<rect x="1336" y="572.7" width="57.4" height="12.3" fill="#879488" stroke="#466c60" stroke-width="1" rx="0"/>
+<line x1="1336" y1="585" x2="1393.4" y2="585" stroke="#243d3a" stroke-width="1.2"  />
+<line x1="1336" y1="572.7" x2="1393.4" y2="572.7" stroke="#243d3a" stroke-width="1.2"  />
+<text x="1364.7" y="602" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">B .06</text>
+<rect x="1430" y="576.8" width="57.4" height="8.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<line x1="1430" y1="585" x2="1487.4" y2="585" stroke="#243d3a" stroke-width="1.2"  />
+<line x1="1430" y1="576.8" x2="1487.4" y2="576.8" stroke="#243d3a" stroke-width="1.2"  />
+<text x="1458.7" y="602" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">C .04</text>
+<rect x="1523" y="574.75" width="57.4" height="10.25" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<line x1="1523" y1="585" x2="1580.4" y2="585" stroke="#243d3a" stroke-width="1.2"  />
+<line x1="1523" y1="574.75" x2="1580.4" y2="574.75" stroke="#243d3a" stroke-width="1.2"  />
+<text x="1551.7" y="602" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">.05</text>
+<rect x="1616" y="564.5" width="57.4" height="20.5" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<line x1="1616" y1="585" x2="1673.4" y2="585" stroke="#243d3a" stroke-width="1.2"  />
+<line x1="1616" y1="564.5" x2="1673.4" y2="564.5" stroke="#243d3a" stroke-width="1.2"  />
+<text x="1644.7" y="602" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">.10</text>
+<rect x="1709" y="544" width="57.4" height="41" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="1709" y="553.84" width="57.4" height="5.125" fill="#b49a6d" stroke="#795c3f" stroke-width="0.5" rx="0"/>
+<line x1="1709" y1="585" x2="1766.4" y2="585" stroke="#243d3a" stroke-width="1.2"  />
+<line x1="1709" y1="544" x2="1766.4" y2="544" stroke="#243d3a" stroke-width="1.2"  />
+<text x="1737.7" y="602" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">.20</text>
+<rect x="1360" y="360" width="57.4" height="82" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="1360" y="379.68" width="57.4" height="5.125" fill="#b49a6d" stroke="#795c3f" stroke-width="0.5" rx="0"/>
+<line x1="1360" y1="442" x2="1417.4" y2="442" stroke="#243d3a" stroke-width="1.2"  />
+<line x1="1360" y1="360" x2="1417.4" y2="360" stroke="#243d3a" stroke-width="1.2"  />
+<text x="1388.7" y="459" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">.40</text>
+<rect x="1460" y="278" width="57.4" height="164" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="1460" y="317.36" width="57.4" height="5.125" fill="#b49a6d" stroke="#795c3f" stroke-width="0.5" rx="0"/>
+<line x1="1460" y1="442" x2="1517.4" y2="442" stroke="#243d3a" stroke-width="1.2"  />
+<line x1="1460" y1="278" x2="1517.4" y2="278" stroke="#243d3a" stroke-width="1.2"  />
+<text x="1488.7" y="459" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">.80</text>
+<rect x="1560" y="277.2" width="28.84" height="164.8" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="1560" y="316.752" width="28.84" height="2.575" fill="#b49a6d" stroke="#795c3f" stroke-width="0.5" rx="0"/>
+<line x1="1560" y1="442" x2="1588.84" y2="442" stroke="#243d3a" stroke-width="1.2"  />
+<line x1="1560" y1="277.2" x2="1588.84" y2="277.2" stroke="#243d3a" stroke-width="1.2"  />
+<text x="1574.42" y="459" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">1,60</text>
+<text x="1618" y="294" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="12" font-weight="700" text-anchor="start">1:2</text>
+<text x="1325" y="230" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">Tous les pieds : .28 × .28 ; faces Y planes.</text>
+<text x="1325" y="253" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">Segments ordonnés décroissants, chacun ≤1 fois.</text>
+<text x="1325" y="645" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">Base .06 + coiffe .04 + sous-ensemble des six</text>
+<text x="1325" y="669" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">segments : 64 longueurs .10–3,25 m, pas .05.</text>
+<text x="1325" y="696" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">B : terrain-anchor → joint:P28</text>
+<text x="1325" y="721" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">Segments : joint:P28 → joint:P28</text>
+<text x="1325" y="746" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">C : joint:P28 → bearing:P28</text>
+<text x="1325" y="777" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="700" text-anchor="start">Bois/ferrures dans l'enveloppe, aucun appendice.</text>
+<rect x="30" y="830" width="1104" height="606" fill="#f8f4e9" stroke="#c0c2ad" stroke-width="1" rx="12"/>
+<text x="49" y="862" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="700" text-anchor="start">04</text>
+<text x="92" y="863" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="700" text-anchor="start">Trois bouchons visibles et assises futures</text>
+<text x="92" y="887" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">Règle atomique P0c : cap absent seulement si le membre raccordé est réel.</text>
+<rect x="54" y="940" width="306" height="163.2" fill="#daba6c" stroke="#b37f43" stroke-width="1" rx="0"/>
+<rect x="54" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="126.25" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="198.5" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="270.75" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="343" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="54" y="940" width="306" height="15.3" fill="#daba6c" stroke="#b37f43" stroke-width="1" rx="0"/>
+<rect x="54" y="1025" width="306" height="11.9" fill="#daba6c" stroke="#b37f43" stroke-width="1" rx="0"/>
+<text x="54" y="927" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="700" text-anchor="start">D avant</text>
+<text x="54" y="1124.2" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="400" text-anchor="start">X[-0.25;1.55]</text>
+<text x="54" y="1145.2" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="400" text-anchor="start">Z[-1.5;-1.4]</text>
+<rect x="420" y="940" width="306" height="163.2" fill="#daba6c" stroke="#b37f43" stroke-width="1" rx="0"/>
+<rect x="420" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="492.25" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="564.5" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="636.75" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="709" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="420" y="940" width="306" height="15.3" fill="#daba6c" stroke="#b37f43" stroke-width="1" rx="0"/>
+<rect x="420" y="1025" width="306" height="11.9" fill="#daba6c" stroke="#b37f43" stroke-width="1" rx="0"/>
+<text x="420" y="927" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="700" text-anchor="start">L bas</text>
+<text x="420" y="1124.2" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="400" text-anchor="start">X[-2.27;-0.47]</text>
+<text x="420" y="1145.2" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="400" text-anchor="start">Z[-5.52;-5.42]</text>
+<rect x="786" y="940" width="306" height="163.2" fill="#daba6c" stroke="#b37f43" stroke-width="1" rx="0"/>
+<rect x="786" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="858.25" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="930.5" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="1002.75" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="1075" y="940" width="17" height="163.2" fill="#53756a" stroke="#466c60" stroke-width="1" rx="0"/>
+<rect x="786" y="940" width="306" height="15.3" fill="#daba6c" stroke="#b37f43" stroke-width="1" rx="0"/>
+<rect x="786" y="1025" width="306" height="11.9" fill="#daba6c" stroke="#b37f43" stroke-width="1" rx="0"/>
+<text x="786" y="927" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="700" text-anchor="start">L haut</text>
+<text x="786" y="1124.2" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="400" text-anchor="start">X[-0.25;1.55]</text>
+<text x="786" y="1145.2" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="400" text-anchor="start">Z[-5.12;-5.02]</text>
+<text x="54" y="1157" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">Cap D à G+3,15 ; deux caps L à G+1,50. Dimensions locales 1,80 × .10 × .96.</text>
+<text x="54" y="1184" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" text-anchor="start">Les 3 géométries doivent être préfabriquées, séparées et montées seulement si présentes.</text>
+<line x1="54" y1="1202" x2="1110" y2="1202" stroke="#88907f" stroke-width="1.2"  />
+<text x="54" y="1230" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">B10 → L bas : assise Z−5,42 ; recouvrement X2,00 et Y.10</text>
+<text x="54" y="1254" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">B10 Y[G+1,40;1,50] / L Y[G+1,32;1,50].</text>
+<text x="54" y="1290" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">H11 → D : assise Z−1,50 ; recouvrement X2,00 et Y.10</text>
+<text x="54" y="1314" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">H11 Y[G+3,05;3,15] / D Y[G+2,97;3,15].</text>
+<text x="54" y="1350" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">L haut → H1 : portail à Z−5,02, PAS une assise ; H1 sous-face G+1,55 (&gt; top L G+1,50).</text>
+<text x="54" y="1383" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">Pas de contremarche .05 ajoutée, ni volume invisible de B/H non acquis. Ne rien fabriquer côté B/H ici.</text>
+<rect x="1150" y="830" width="680" height="606" fill="#f8f4e9" stroke="#c0c2ad" stroke-width="1" rx="12"/>
+<text x="1169" y="862" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="700" text-anchor="start">05</text>
+<text x="1212" y="863" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="700" text-anchor="start">Assemblage P28 &amp; échelle</text>
+<text x="1212" y="887" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">Exemple théorique plat G constant, pas la pente réellement acquise.</text>
+<line x1="1170" y1="1342.92" x2="1788" y2="1342.92" stroke="#466c60" stroke-width="1.4" stroke-dasharray="5 4" />
+<text x="1788" y="1334.92" fill="#466c60" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="700" text-anchor="end">sol G</text>
+<rect x="1238" y="1345.44" width="35.28" height="7.56" fill="#879488" stroke="#466c60" stroke-width="0.8" rx="0"/>
+<line x1="1273.28" y1="1349.22" x2="1285.28" y2="1349.22" stroke="#88907f" stroke-width="0.8"  />
+<rect x="1238" y="1143.84" width="35.28" height="201.6" fill="#53756a" stroke="#466c60" stroke-width="0.8" rx="0"/>
+<line x1="1273.28" y1="1244.64" x2="1285.28" y2="1244.64" stroke="#88907f" stroke-width="0.8"  />
+<text x="1289.28" y="1248.64" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="400" text-anchor="start">1.60</text>
+<rect x="1238" y="1043.04" width="35.28" height="100.8" fill="#53756a" stroke="#466c60" stroke-width="0.8" rx="0"/>
+<line x1="1273.28" y1="1093.44" x2="1285.28" y2="1093.44" stroke="#88907f" stroke-width="0.8"  />
+<text x="1289.28" y="1097.44" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="400" text-anchor="start">0.80</text>
+<rect x="1238" y="992.64" width="35.28" height="50.4" fill="#53756a" stroke="#466c60" stroke-width="0.8" rx="0"/>
+<line x1="1273.28" y1="1017.84" x2="1285.28" y2="1017.84" stroke="#88907f" stroke-width="0.8"  />
+<text x="1289.28" y="1021.84" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="400" text-anchor="start">0.40</text>
+<rect x="1238" y="980.04" width="35.28" height="12.6" fill="#53756a" stroke="#466c60" stroke-width="0.8" rx="0"/>
+<line x1="1273.28" y1="986.34" x2="1285.28" y2="986.34" stroke="#88907f" stroke-width="0.8"  />
+<rect x="1238" y="973.74" width="35.28" height="6.3" fill="#53756a" stroke="#466c60" stroke-width="0.8" rx="0"/>
+<line x1="1273.28" y1="976.89" x2="1285.28" y2="976.89" stroke="#88907f" stroke-width="0.8"  />
+<rect x="1238" y="968.7" width="35.28" height="5.04" fill="#daba6c" stroke="#466c60" stroke-width="0.8" rx="0"/>
+<line x1="1273.28" y1="971.22" x2="1285.28" y2="971.22" stroke="#88907f" stroke-width="0.8"  />
+<text x="1218" y="954.7" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="700" text-anchor="start">D : 3,05</text>
+<rect x="1375" y="1345.44" width="35.28" height="7.56" fill="#879488" stroke="#466c60" stroke-width="0.8" rx="0"/>
+<line x1="1410.28" y1="1349.22" x2="1422.28" y2="1349.22" stroke="#88907f" stroke-width="0.8"  />
+<rect x="1375" y="1244.64" width="35.28" height="100.8" fill="#53756a" stroke="#466c60" stroke-width="0.8" rx="0"/>
+<line x1="1410.28" y1="1295.04" x2="1422.28" y2="1295.04" stroke="#88907f" stroke-width="0.8"  />
+<text x="1426.28" y="1299.04" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="400" text-anchor="start">0.80</text>
+<rect x="1375" y="1194.24" width="35.28" height="50.4" fill="#53756a" stroke="#466c60" stroke-width="0.8" rx="0"/>
+<line x1="1410.28" y1="1219.44" x2="1422.28" y2="1219.44" stroke="#88907f" stroke-width="0.8"  />
+<text x="1426.28" y="1223.44" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="13" font-weight="400" text-anchor="start">0.40</text>
+<rect x="1375" y="1181.64" width="35.28" height="12.6" fill="#53756a" stroke="#466c60" stroke-width="0.8" rx="0"/>
+<line x1="1410.28" y1="1187.94" x2="1422.28" y2="1187.94" stroke="#88907f" stroke-width="0.8"  />
+<rect x="1375" y="1176.6" width="35.28" height="5.04" fill="#daba6c" stroke="#466c60" stroke-width="0.8" rx="0"/>
+<line x1="1410.28" y1="1179.12" x2="1422.28" y2="1179.12" stroke="#88907f" stroke-width="0.8"  />
+<text x="1355" y="1162.6" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="700" text-anchor="start">L : 1,40</text>
+<rect x="1205" y="946.02" width="100" height="22.68" fill="#d0ac75" stroke="#b37f43" stroke-width="1" rx="0"/>
+<rect x="1342" y="1153.92" width="100" height="22.68" fill="#d0ac75" stroke="#b37f43" stroke-width="1" rx="0"/>
+<text x="1448" y="981" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">D : socket G+2,97</text>
+<text x="1448" y="1006" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">L : socket G+1,32</text>
+<text x="1448" y="1034" fill="#b37f43" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">Tip G−.08, embed .08</text>
+<text x="1448" y="1058" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">bande admissible [.02;.09]</text>
+<text x="1448" y="1104" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="700" text-anchor="start">Surface ± .18</text>
+<text x="1448" y="1128" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">garde-corps .96</text>
+<text x="1448" y="1171" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">Clair rez D certifié</text>
+<text x="1448" y="1195" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">marge native≥2,782</text>
+<text x="1448" y="1238" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">L dessous bloqué,</text>
+<text x="1448" y="1262" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">route périmètre seulement</text>
+<text x="1448" y="1310" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="700" text-anchor="start">Player analytique : R .29</text>
+<text x="1448" y="1332" fill="#536f65" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="400" text-anchor="start">hauteur 2,732 ; pas IK</text>
+<text x="1168" y="1406" fill="#243d3a" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="700" text-anchor="start">Programme auteur : 8 pièces P28 ; 64 longueurs = assemblages, pas 64 GLB.</text>
+</svg>
