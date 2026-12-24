@@ -1,6 +1,7 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Bone, Matrix4, Mesh, MeshStandardMaterial, Object3D, Quaternion, Vector3} from 'three';
 import type {ActionPose} from "./hero-action.ts";
+import type {VisualFootSupport} from './world.ts';
 import {createHeroGait,solveTwoSegments, type GaitRoot, type LegRig} from './hero-gait.ts';
 import {inspectHeroRig} from './heros-rig.ts';
 import {BLOC_PORTE} from './carrelet-sillage.ts';
@@ -12,6 +13,7 @@ import {createHeroUpgradePack,heroGearSelection,inspectHeroUpgradePack,effective
 
 export type HeroFrame=GaitRoot&{
   dt:number;speed:number;reduced:boolean;armed:boolean;elapsed:number;
+  supportHeight?:VisualFootSupport;
   lame?:boolean;axe2?:boolean;pick2?:boolean;jacket2?:boolean;
   equippedPic?:boolean;equippedCape?:boolean;carryWeight?:boolean;seat?:Object3D; oars?:readonly Object3D[]; stroke?:number; action?:ActionPose;
 };
@@ -60,7 +62,8 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
   // Only the visible hips are lowered; collision, boat positions and camera stay unchanged.
   const drop=Math.min(.14,Math.max(0,(initial.calibration.hipDrop??0)+.052));
   const adjusted=legs.map(r=>({...r,restHip:{...r.restHip,y:r.restHip.y-drop+.032}})) as [LegRig,LegRig];
-  const gait=createHeroGait(adjusted,ground,{stance:.30});
+  let supportHeight:HeroFrame['supportHeight'];
+  const gait=createHeroGait(adjusted,(x,z)=>supportHeight?.(x,z)??ground(x,z),{stance:.30});
   const axe=new Object3D();axe.visible=false;
   let equipped=false,disposed=false,desiredAxe:ReturnType<typeof desiredAxeUpgrade>=null;
   const axeAsset=createStrictHeroSlot(axe,async attempt=>{
@@ -147,6 +150,7 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
       arm.elbow(armSolution.ankle);
   }
   function update(f:HeroFrame){
+    supportHeight=f.seat?undefined:f.supportHeight;
     const blend=f.reduced||f.seat?0:Math.min(1,f.speed/4.2);
     const run=Math.min(1,Math.max(0,(f.speed-4.7)/2.6))*blend;
     const act=f.action;
@@ -236,7 +240,12 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
       target.set(leg.knee.x,leg.knee.y,leg.knee.z);knees[i](target);
       target.set(leg.ankle.x,leg.ankle.y,leg.ankle.z);ankles[i](target);
       // Roll only the free boot and return it flat before contact.
-      const roll=(i?-1:1)*toePitch*leg.lift/.105;
+      const soleSupport=supportHeight?.(leg.sole.x,leg.sole.z);
+      // From a flat paid top, do not roll the free boot across the portal: its neutral
+      // sole alignment must survive the ramp/plate junction. Unchanged on
+      // level support, on the ramp itself, and all historical terrain.
+      const levelChange=supportHeight?.part!=='ramp'&&soleSupport!==undefined&&Math.abs(soleSupport-f.y)>1e-7;
+      const roll=levelChange?0:(i?-1:1)*toePitch*leg.lift/.105;
       footWorld(i,goalQ.copy(sceneQ).multiply(q.setFromAxisAngle(spinX,roll)).multiply(footPose[i]));
     }
   }

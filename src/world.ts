@@ -825,6 +825,28 @@ export function playerFootHeight(s:State){
   return (on&&p?(e?terraceHeight(p,e,{...s.player,surface:on.part},j2Ground(s)):
     on.part!=='extension'?footHeight(p,{...s.player,surface:on.part},j2Ground(s)):undefined):undefined)??walkingHeight(s,s.player.x,s.player.z);
 }
+/** Read-only visual sole support for the exact occupied native J2/J3 kit.
+ * Uses the authored top/ramp footprint, not the narrower actor-centre domain.
+ * Outside that footprint the caller keeps its historical terrain callback.
+ * Never a gameplay height, and never raises a player or any other entity. */
+export type VisualFootSupport=((x:number,z:number)=>number|undefined)&Readonly<{part:'ramp'|'deck'|'extension'}>;
+export function visualFootSupport(s:State):VisualFootSupport|undefined{
+  const on=s.j2?.on;if(!on||s.region!=='home'||atSea(s))return;
+  const k=s.j2!.kits.find(k=>k.id===on.id&&k.ramp);if(!k)return;
+  const p=j2Plan(s,k),e=j3Plan(s,k);if(!p||k.extension&&!e)return;
+  const ground=j2Ground(s),part=on.part;
+  const height=e?terraceHeight(p,e,{...s.player,surface:part},ground):part==='extension'?undefined:footHeight(p,{...s.player,surface:part},ground);
+  if(height===undefined)return;
+  const axis=frame(p.pose,-p.pose.a),extension=k.extension?.id,last=e?J3.offset+J2.half:J2.half;
+  return Object.assign((x:number,z:number)=>{
+    // An obsolete frame/owner must not lift a sole after leaving the support.
+    if(!Number.isFinite(x+z)||s.j2?.on!==on||on.part!==part||s.region!=='home'||atSea(s)||
+       !s.j2.kits.includes(k)||!k.ramp||k.extension?.id!==extension)return;
+    const q=axis.local({x,z});
+    if(Math.abs(q.x)<=J2.half&&q.z>=-J2.half&&q.z<=last)return p.top;
+    if(Math.abs(q.x)<=J2.rampHalf&&q.z>=J2.toe&&q.z<=J2.portal)return p.datum+(q.z-J2.toe)*J2.rise/J2.rampLength;
+  },{part});
+}
 function j2PlayerMove(s:State,target:P):boolean{
   const state=s.j2!,on=state.on;
   const ground=j2Ground(s),from=s.player,dx=target.x-from.x,dz=target.z-from.z;
