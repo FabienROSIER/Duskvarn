@@ -1,0 +1,189 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/node_modules/.bin/playwright",
+      "test",
+      "tests/approvisionnement-ui.spec.ts",
+      "--grep",
+      "appoint 1280×720.*choix explicites",
+      "--workers=1",
+      "--retries=0",
+      "--forbid-only",
+      "--reporter=list,json",
+      "--output=/tmp/dusk-j5-24e-desktop1280"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/dusk-j5-24e-desktop1280",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/dusk-j5-24e-desktop1280",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/duskvarn-j5-reserves-locales-24dec/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49320",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49320 --strictPort",
+      "url": "http://127.0.0.1:49320",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "approvisionnement-ui.spec.ts",
+      "file": "approvisionnement-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "appoint 1280×720",
+          "file": "approvisionnement-ui.spec.ts",
+          "line": 20,
+          "column": 77,
+          "specs": [
+            {
+              "title": "choix explicites, aperçu pur, annuler/recette/fermeture brûlent le ticket, paiement unique natif",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "timedOut",
+                      "duration": 123626,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 120000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 120000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 120000ms exceeded.\u001b[39m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-24T10:28:24.281Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/tmp/dusk-j5-24e-desktop1280/approvisionnement-ui-appoi-aaa7f-icket-paiement-unique-natif/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/tmp/dusk-j5-24e-desktop1280/approvisionnement-ui-appoi-aaa7f-icket-paiement-unique-natif/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "0421b3b6d7f45c617ee0-73698aa546f48842e4f0",
+              "file": "approvisionnement-ui.spec.ts",
+              "line": 22,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-24T10:28:22.420Z",
+    "duration": 128362.42700000001,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

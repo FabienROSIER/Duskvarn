@@ -1,0 +1,201 @@
+Source trace.zip SHA256: b079b5b9d0c5e20318e851a9eb457c31f247e0c1419ae129ac2fc5a5f4bbfb39
+Trace not published; only action names, timings, locators and success statuses. No game state/values.
+2875.094 -> 2934.947 (59.853 ms) Launch browser  OK
+2872.874 -> 2935.077 (62.203 ms) Fixture "browser"  OK
+2936.917 -> 2951.518 (14.601 ms) Create context  OK
+2935.509 -> 2961.356 (25.847 ms) Fixture "context"  OK
+2962.551 -> 3001.086 (38.535 ms) Create page  OK
+2961.475 -> 3001.137 (39.662 ms) Fixture "page"  OK
+2867.988 -> 3001.188 (133.200 ms) Before Hooks  OK
+3022.738 -> 3023.436 (0.698 ms) Expect "toBe"  OK
+3027.241 -> 3027.407 (0.166 ms) Expect "toBe"  OK
+3029.280 -> 3029.372 (0.092 ms) Expect "toBe"  OK
+3031.126 -> 3031.193 (0.067 ms) Expect "toBe"  OK
+3032.723 -> 3032.790 (0.067 ms) Expect "toBe"  OK
+3034.469 -> 3034.541 (0.072 ms) Expect "toBe"  OK
+3036.094 -> 3036.154 (0.060 ms) Expect "toBe"  OK
+3037.870 -> 3037.926 (0.056 ms) Expect "toBe"  OK
+3040.411 -> 3045.272 (4.861 ms) Add init script  OK
+3047.314 -> 4122.487 (1075.173 ms) Navigate  OK
+4128.071 -> 5657.652 (1529.581 ms) Tap locator('#continue') OK
+5659.385 -> 7470.060 (1810.675 ms) Expect "toHaveAttribute" locator('#scene') OK
+7472.259 -> 7964.785 (492.526 ms) Expect "toHaveAttribute" locator('#scene') OK
+7967.272 -> 8405.440 (438.168 ms) Expect "toHaveAttribute" locator('#scene') OK
+8407.735 -> 8826.202 (418.467 ms) Expect "toHaveAttribute" locator('#scene') OK
+8827.243 -> 9269.630 (442.387 ms) Expect "toBeEnabled" locator('#craft') OK
+9271.407 -> 11513.867 (2242.460 ms) Tap locator('#craft') OK
+11519.059 -> 13961.253 (2442.194 ms) Tap locator('#workshop').getByRole('button', { name: 'Outils', exact: true }) OK
+13962.911 -> 14504.089 (541.178 ms) Evaluate  OK
+14505.621 -> 14898.971 (393.350 ms) Expect "toBeDisabled" locator('[data-recipe=planche]') OK
+14899.680 -> 15321.904 (422.224 ms) Expect "toHaveCount" locator('[data-local-supply]') OK
+15323.359 -> 16118.934 (795.575 ms) Focus locator('[data-local-supply="planche"]') OK
+16120.321 -> 17506.093 (1385.772 ms) Press "Enter" locator('[data-local-supply="planche"]') OK
+17506.795 -> 17921.954 (415.159 ms) Expect "toBeVisible" locator('#local-supply-planche') OK
+17922.800 -> 18319.134 (396.334 ms) Expect "toHaveValue" locator('#local-supply-planche-bench') OK
+18319.773 -> 18734.817 (415.044 ms) Expect "toHaveValue" locator('#local-supply-planche-crate') OK
+18735.480 -> 19161.640 (426.160 ms) Expect "toBeDisabled" locator('#local-supply-planche-preview') OK
+19162.308 -> 19557.766 (395.458 ms) Expect "toBeDisabled" locator('#local-supply-planche-confirm') OK
+19558.505 -> 20351.968 (793.463 ms) Focus locator('#local-supply-planche-bench') OK
+20352.839 -> 21641.626 (1288.787 ms) Press "ArrowDown" locator('#local-supply-planche-bench') OK
+21642.754 -> 22547.626 (904.872 ms) Focus locator('#local-supply-planche-crate') OK
+22548.390 -> 23943.924 (1395.534 ms) Press "ArrowDown" locator('#local-supply-planche-crate') OK
+23944.625 -> 24400.919 (456.294 ms) Expect "toHaveValue" locator('#local-supply-planche-bench') OK
+24401.820 -> 24847.898 (446.078 ms) Expect "toHaveValue" locator('#local-supply-planche-crate') OK
+24848.475 -> 25302.004 (453.529 ms) Expect "toBeEnabled" locator('#local-supply-planche-preview') OK
+25302.873 -> 25732.056 (429.183 ms) Expect "toBeDisabled" locator('#local-supply-planche-confirm') OK
+25733.148 -> 26862.884 (1129.736 ms) Bounding box locator('[data-local-supply="planche"]') OK
+26863.355 -> 26863.515 (0.160 ms) Expect "not toBeNull"  OK
+26863.837 -> 26864.003 (0.166 ms) Expect "toBeGreaterThanOrEqual"  OK
+26864.312 -> 26864.338 (0.026 ms) Expect "toBeGreaterThanOrEqual"  OK
+26865.004 -> 27968.530 (1103.526 ms) Bounding box locator('#local-supply-planche-bench') OK
+27969.125 -> 27969.176 (0.051 ms) Expect "not toBeNull"  OK
+27969.420 -> 27969.452 (0.032 ms) Expect "toBeGreaterThanOrEqual"  OK
+27969.712 -> 27969.734 (0.022 ms) Expect "toBeGreaterThanOrEqual"  OK
+27970.246 -> 29066.008 (1095.762 ms) Bounding box locator('#local-supply-planche-crate') OK
+29066.832 -> 29066.916 (0.084 ms) Expect "not toBeNull"  OK
+29067.346 -> 29067.420 (0.074 ms) Expect "toBeGreaterThanOrEqual"  OK
+29067.885 -> 29067.954 (0.069 ms) Expect "toBeGreaterThanOrEqual"  OK
+29068.649 -> 30163.249 (1094.600 ms) Bounding box locator('#local-supply-planche-preview') OK
+30165.551 -> 30165.837 (0.286 ms) Expect "not toBeNull"  OK
+30167.721 -> 30167.813 (0.092 ms) Expect "toBeGreaterThanOrEqual"  OK
+30169.227 -> 30169.297 (0.070 ms) Expect "toBeGreaterThanOrEqual"  OK
+30172.902 -> 31293.385 (1120.483 ms) Bounding box locator('#local-supply-planche-confirm') OK
+31294.002 -> 31294.080 (0.078 ms) Expect "not toBeNull"  OK
+31294.402 -> 31294.589 (0.187 ms) Expect "toBeGreaterThanOrEqual"  OK
+31294.962 -> 31295.055 (0.093 ms) Expect "toBeGreaterThanOrEqual"  OK
+31295.713 -> 32343.590 (1047.877 ms) Bounding box locator('#local-supply-planche-cancel') OK
+32344.161 -> 32344.198 (0.037 ms) Expect "not toBeNull"  OK
+32344.861 -> 32344.898 (0.037 ms) Expect "toBeGreaterThanOrEqual"  OK
+32345.401 -> 32345.424 (0.023 ms) Expect "toBeGreaterThanOrEqual"  OK
+32346.094 -> 33171.789 (825.695 ms) Focus locator('#local-supply-planche-preview') OK
+33172.741 -> 34535.199 (1362.458 ms) Press "Enter" locator('#local-supply-planche-preview') OK
+34535.905 -> 34944.608 (408.703 ms) Expect "toContainText" locator('#local-supply-planche-status') OK
+34945.161 -> 35350.699 (405.538 ms) Expect "toBeEnabled" locator('#local-supply-planche-confirm') OK
+35351.271 -> 35760.772 (409.501 ms) Expect "toBeFocused" locator('#local-supply-planche-confirm') OK
+35763.020 -> 36169.429 (406.409 ms) Evaluate  OK
+36169.976 -> 36170.056 (0.080 ms) Expect "toBe"  OK
+36170.783 -> 37400.888 (1230.105 ms) Evaluate locator('#local-supply-planche-confirm') OK
+37401.843 -> 38126.662 (724.819 ms) Expect "toBeInViewport" locator('#local-supply-planche-confirm') OK
+38127.207 -> 38912.985 (785.778 ms) Expect "toBeInViewport" locator('#local-supply-planche-cancel') OK
+38914.083 -> 40167.506 (1253.423 ms) Screenshot  OK
+40168.681 -> 42415.205 (2246.524 ms) Tap locator('#local-supply-planche-cancel') OK
+42415.815 -> 42860.499 (444.684 ms) Expect "toBeHidden" locator('#local-supply-planche') OK
+42861.169 -> 43330.708 (469.539 ms) Evaluate  OK
+43331.425 -> 43331.528 (0.103 ms) Expect "toBe"  OK
+43332.374 -> 44212.478 (880.104 ms) Focus locator('[data-local-supply="planche"]') OK
+44213.442 -> 45664.724 (1451.282 ms) Press "Enter" locator('[data-local-supply="planche"]') OK
+45665.312 -> 46042.624 (377.312 ms) Expect "toBeVisible" locator('#local-supply-planche') OK
+46043.197 -> 46422.119 (378.922 ms) Expect "toHaveValue" locator('#local-supply-planche-bench') OK
+46422.747 -> 46793.800 (371.053 ms) Expect "toHaveValue" locator('#local-supply-planche-crate') OK
+46794.594 -> 47164.709 (370.115 ms) Expect "toBeDisabled" locator('#local-supply-planche-preview') OK
+47165.629 -> 47567.387 (401.758 ms) Expect "toBeDisabled" locator('#local-supply-planche-confirm') OK
+47568.413 -> 48347.118 (778.705 ms) Focus locator('#local-supply-planche-bench') OK
+48347.861 -> 49706.853 (1358.992 ms) Press "ArrowDown" locator('#local-supply-planche-bench') OK
+49707.714 -> 50488.623 (780.909 ms) Focus locator('#local-supply-planche-crate') OK
+50489.738 -> 51842.715 (1352.977 ms) Press "ArrowDown" locator('#local-supply-planche-crate') OK
+51843.518 -> 52255.213 (411.695 ms) Expect "toHaveValue" locator('#local-supply-planche-bench') OK
+52255.828 -> 52674.054 (418.226 ms) Expect "toHaveValue" locator('#local-supply-planche-crate') OK
+52674.703 -> 53125.822 (451.119 ms) Expect "toBeEnabled" locator('#local-supply-planche-preview') OK
+53126.604 -> 53566.853 (440.249 ms) Expect "toBeDisabled" locator('#local-supply-planche-confirm') OK
+53567.607 -> 55755.062 (2187.455 ms) Tap locator('#local-supply-planche-preview') OK
+55756.447 -> 57934.846 (2178.399 ms) Tap locator('#workshop').getByRole('button', { name: 'Camp', exact: true }) OK
+57935.867 -> 60123.880 (2188.013 ms) Tap locator('#workshop').getByRole('button', { name: 'Outils', exact: true }) OK
+60124.530 -> 60530.992 (406.462 ms) Expect "toBeHidden" locator('#local-supply-planche') OK
+60531.798 -> 60925.652 (393.854 ms) Evaluate  OK
+60926.285 -> 60926.354 (0.069 ms) Expect "toBe"  OK
+60927.003 -> 61685.228 (758.225 ms) Focus locator('[data-local-supply="planche"]') OK
+61686.501 -> 63012.721 (1326.220 ms) Press "Enter" locator('[data-local-supply="planche"]') OK
+63013.343 -> 63467.589 (454.246 ms) Expect "toBeVisible" locator('#local-supply-planche') OK
+63468.295 -> 63903.153 (434.858 ms) Expect "toHaveValue" locator('#local-supply-planche-bench') OK
+63904.019 -> 64285.657 (381.638 ms) Expect "toHaveValue" locator('#local-supply-planche-crate') OK
+64286.628 -> 64693.160 (406.532 ms) Expect "toBeDisabled" locator('#local-supply-planche-preview') OK
+64694.157 -> 65125.608 (431.451 ms) Expect "toBeDisabled" locator('#local-supply-planche-confirm') OK
+65126.319 -> 65972.847 (846.528 ms) Focus locator('#local-supply-planche-bench') OK
+65973.578 -> 67553.207 (1579.629 ms) Press "ArrowDown" locator('#local-supply-planche-bench') OK
+67554.210 -> 68493.121 (938.911 ms) Focus locator('#local-supply-planche-crate') OK
+68494.112 -> 69923.153 (1429.041 ms) Press "ArrowDown" locator('#local-supply-planche-crate') OK
+69923.791 -> 70337.740 (413.949 ms) Expect "toHaveValue" locator('#local-supply-planche-bench') OK
+70338.469 -> 70761.457 (422.988 ms) Expect "toHaveValue" locator('#local-supply-planche-crate') OK
+70762.103 -> 71193.413 (431.310 ms) Expect "toBeEnabled" locator('#local-supply-planche-preview') OK
+71194.065 -> 71599.413 (405.348 ms) Expect "toBeDisabled" locator('#local-supply-planche-confirm') OK
+71600.227 -> 73793.120 (2192.893 ms) Tap locator('#local-supply-planche-preview') OK
+73793.849 -> 74426.921 (633.072 ms) Press "Escape"  OK
+74427.491 -> 74822.965 (395.474 ms) Expect "toBeHidden" locator('#workshop') OK
+74823.673 -> 75221.786 (398.113 ms) Expect "toHaveAttribute" locator('#scene') OK
+75223.145 -> 75602.529 (379.384 ms) Expect "toHaveAttribute" locator('#scene') OK
+75603.496 -> 75997.151 (393.655 ms) Expect "toBeEnabled" locator('#craft') OK
+75997.993 -> 77988.595 (1990.602 ms) Tap locator('#craft') OK
+77989.542 -> 80291.584 (2302.042 ms) Tap locator('#workshop').getByRole('button', { name: 'Outils', exact: true }) OK
+80292.216 -> 80707.921 (415.705 ms) Expect "toBeHidden" locator('#local-supply-planche') OK
+80708.747 -> 81479.264 (770.517 ms) Focus locator('[data-local-supply="planche"]') OK
+81480.301 -> 82803.156 (1322.855 ms) Press "Enter" locator('[data-local-supply="planche"]') OK
+82803.970 -> 83198.959 (394.989 ms) Expect "toBeVisible" locator('#local-supply-planche') OK
+83199.761 -> 83655.070 (455.309 ms) Expect "toHaveValue" locator('#local-supply-planche-bench') OK
+83655.829 -> 84040.162 (384.333 ms) Expect "toHaveValue" locator('#local-supply-planche-crate') OK
+84040.802 -> 84453.487 (412.685 ms) Expect "toBeDisabled" locator('#local-supply-planche-preview') OK
+84454.277 -> 84836.944 (382.667 ms) Expect "toBeDisabled" locator('#local-supply-planche-confirm') OK
+84837.646 -> 85668.364 (830.718 ms) Focus locator('#local-supply-planche-bench') OK
+85669.127 -> 86938.023 (1268.896 ms) Press "ArrowDown" locator('#local-supply-planche-bench') OK
+86938.750 -> 87659.407 (720.657 ms) Focus locator('#local-supply-planche-crate') OK
+87660.119 -> 88968.330 (1308.211 ms) Press "ArrowDown" locator('#local-supply-planche-crate') OK
+88969.509 -> 89354.515 (385.006 ms) Expect "toHaveValue" locator('#local-supply-planche-bench') OK
+89355.267 -> 89722.981 (367.714 ms) Expect "toHaveValue" locator('#local-supply-planche-crate') OK
+89723.723 -> 90099.626 (375.903 ms) Expect "toBeEnabled" locator('#local-supply-planche-preview') OK
+90100.200 -> 90493.502 (393.302 ms) Expect "toBeDisabled" locator('#local-supply-planche-confirm') OK
+90494.229 -> 92558.232 (2064.003 ms) Tap locator('#local-supply-planche-preview') OK
+92559.053 -> 93985.188 (1426.135 ms) Press "Enter" locator('#local-supply-planche-confirm') OK
+93985.901 -> 94373.917 (388.016 ms) Expect "toBeHidden" locator('#local-supply-planche') OK
+94375.627 -> 94783.668 (408.041 ms) Evaluate  OK
+94793.815 -> 94793.860 (0.045 ms) Expect "toBe"  OK
+94794.116 -> 94796.349 (2.233 ms) Expect "toEqual"  OK
+94796.718 -> 94796.746 (0.028 ms) Expect "toBe"  OK
+94797.507 -> 95558.835 (761.328 ms) Focus locator('[data-local-supply="corde"]') OK
+95559.606 -> 96915.345 (1355.739 ms) Press "Enter" locator('[data-local-supply="corde"]') OK
+96916.087 -> 97326.398 (410.311 ms) Expect "toBeVisible" locator('#local-supply-corde') OK
+97327.114 -> 97709.860 (382.746 ms) Expect "toHaveValue" locator('#local-supply-corde-bench') OK
+97710.469 -> 98129.854 (419.385 ms) Expect "toHaveValue" locator('#local-supply-corde-crate') OK
+98131.379 -> 98517.533 (386.154 ms) Expect "toBeDisabled" locator('#local-supply-corde-preview') OK
+98518.141 -> 98915.382 (397.241 ms) Expect "toBeDisabled" locator('#local-supply-corde-confirm') OK
+98916.101 -> 99706.459 (790.358 ms) Focus locator('#local-supply-corde-bench') OK
+99707.198 -> 101041.775 (1334.577 ms) Press "ArrowDown" locator('#local-supply-corde-bench') OK
+101042.674 -> 101533.853 (491.179 ms) Focus locator('#local-supply-corde-crate') OK
+101534.868 -> 102953.793 (1418.925 ms) Press "ArrowDown" locator('#local-supply-corde-crate') OK
+102954.686 -> 103350.398 (395.712 ms) Expect "toHaveValue" locator('#local-supply-corde-bench') OK
+103351.109 -> 103762.835 (411.726 ms) Expect "toHaveValue" locator('#local-supply-corde-crate') OK
+103764.343 -> 104198.956 (434.613 ms) Expect "toBeEnabled" locator('#local-supply-corde-preview') OK
+104199.791 -> 104613.463 (413.672 ms) Expect "toBeDisabled" locator('#local-supply-corde-confirm') OK
+104614.298 -> 106550.323 (1936.025 ms) Tap locator('#local-supply-corde-preview') OK
+106555.171 -> 106796.242 (241.071 ms) Expect "toContainText" locator('#local-supply-corde-status') OK
+106797.031 -> 108746.523 (1949.492 ms) Tap locator('#local-supply-corde-confirm') OK
+108747.702 -> 109173.394 (425.692 ms) Evaluate  OK
+109181.053 -> 109181.162 (0.109 ms) Expect "toEqual"  OK
+109181.422 -> 109181.441 (0.019 ms) Expect "toBe"  OK
+109181.681 -> 109181.696 (0.015 ms) Expect "toBe"  OK
+109181.896 -> 109181.909 (0.013 ms) Expect "toBe"  OK
+109183.078 -> 111233.874 (2050.796 ms) Tap locator('#close-book') OK
+111234.609 -> 113505.375 (2270.766 ms) Tap locator('#pause') OK
+113506.646 -> 114666.453 (1159.807 ms) Reload  OK
+114667.370 -> 116137.808 (1470.438 ms) Tap locator('#continue') OK
+116138.734 -> 118095.115 (1956.381 ms) Expect "toHaveAttribute" locator('#scene') OK
+118095.953 -> 118564.257 (468.304 ms) Expect "toHaveAttribute" locator('#scene') OK
+118565.108 -> 118984.231 (419.123 ms) Expect "toBeEnabled" locator('#craft') OK
+118984.981 -> 121239.112 (2254.131 ms) Tap locator('#craft') OK
+122940.146 -> 122940.273 (0.127 ms) Fixture "page"  OK
+121240.295 -> 123596.533 (2356.238 ms) Tap locator('#workshop').getByRole('button', { name: 'Outils', exact: true }) OK
+123597.187 -> 123761.594 (164.407 ms) Expect "toBeHidden" locator('#local-supply-corde') OK
+123762.407 -> 124103.107 (340.700 ms) Evaluate  OK
+124111.599 -> 124111.671 (0.072 ms) Expect "toBe"  OK
+126544.835 -> 126562.357 (17.522 ms) Close context  OK
+122940.301 -> 126562.530 (3622.229 ms) Fixture "context"  OK
+126569.842 -> 126569.851 (0.009 ms) Attach "error-context"  OK
+126570.062 -> 126570.073 (0.011 ms) Fixture "baseURL"  OK
+126570.166 -> 126570.182 (0.016 ms) Fixture "viewport"  OK
+126570.219 -> 126570.229 (0.010 ms) Fixture "reducedMotion"  OK
+126570.298 -> 126570.306 (0.008 ms) Fixture "isMobile"  OK
+126570.383 -> 126570.392 (0.009 ms) Fixture "hasTouch"  OK
+126570.461 -> 126570.471 (0.010 ms) Fixture "deviceScaleFactor"  OK
+122939.160 -> 126570.737 (3631.577 ms) After Hooks  OK
+126571.236 -> 126616.871 (45.635 ms) Fixture "browser"  OK
+126617.101 -> 126617.110 (0.009 ms) Fixture "launchOptions"  OK
+126571.027 -> 126617.223 (46.196 ms) Worker Cleanup  OK
+Expectation action count 107; action errors 0. Official runner still timeout globally.
