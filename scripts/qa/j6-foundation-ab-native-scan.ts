@@ -15,7 +15,7 @@ function protectedArea(s:State,x:number,z:number){
  const p={x,z};return legacyBuildingShore(p)!=='home'||dist(p,s.chart.docks.home.land)<4.4||dist(p,s.shelter)<4||dist(p,s.ruins)<3||dist(p,s.rack)<3||
  s.nodes.some(n=>n.max>=5&&(n.kind==='bois'||n.kind==='pierre')&&dist(n,p)<1.17);
 }
-function evaluateFoundation(s:State,pose:Pose,mode:FoundationMode){
+export function evaluateFoundation(s:State,pose:Pose,mode:FoundationMode){
  const terrain:Terrain=(x,z)=>{const y=constructionGround(s,x,z);return {y,dry:Number.isFinite(y)&&y>=.36};};
  const r=planMezzanineFoundation(pose,terrain,mode);if(!r.ok)return {ok:false,why:r.why,detail:detailPlanFailure(pose,terrain,mode,r.why),stage:'plan'};
  const p=r.plan;

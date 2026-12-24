@@ -1,0 +1,258 @@
+{
+  "source": "46177b436ce8917a59c96085b260210b5d3bf831",
+  "mode": "fixed",
+  "method": "full -25..25 inclusive, step1, rotation8; all native newWorld; no mutation",
+  "wallSeconds": 93.49320699799999,
+  "raw": {
+    "bytes": 857355,
+    "sha256": "14289860c98e32788bc85ef685e993075776f5a2236b0991e8a35687fbb0a3f3"
+  },
+  "gzip": {
+    "bytes": 112822,
+    "sha256": "4a57361906e29e1e5269c19232f1b0043e489e09cde45a77a88c290529f778aa"
+  },
+  "results": [
+    {
+      "seed": 42,
+      "n": 20808,
+      "accepted": 552,
+      "baseline": 88,
+      "both": 88,
+      "new": 464,
+      "lost": 0,
+      "stage": {
+        "plan": 20104,
+        "reserve": 152
+      },
+      "reasons": {
+        "terrain sous dalle": 16750,
+        "terrain palier": 2327,
+        "approche basse": 1012,
+        "réserve sèche/protection": 152,
+        "appui palier: longueur indisponible": 11,
+        "volée haute/appui": 4
+      },
+      "details": {
+        "garde conservative +.04": 19081,
+        "écart portail": 1012,
+        "réserve sèche/protection": 152,
+        "appui palier: longueur indisponible": 11
+      },
+      "wallSeconds": 44.479193044,
+      "modulesMin": 90,
+      "modulesMax": 105,
+      "maxLengthMin": 3,
+      "maxLengthMax": 3.05,
+      "best": {
+        "ok": true,
+        "pose": {
+          "x": 9,
+          "z": 5,
+          "a": 3.9269908169872414
+        },
+        "datum": 2.8966492233643426,
+        "modules": 102,
+        "maxSupportLength": 3.05,
+        "visual": {
+          "ok": true,
+          "flightMinHalfClearance": 0.8999999999999999,
+          "flightMargin": 0.08194999999999986,
+          "centerOffsetAllowance": 0.031949999999999854,
+          "turnMinRadius": 1.0999999999999996,
+          "turnMargin": 0.08972399999999969
+        },
+        "clearance": {
+          "x": {
+            "ok": true,
+            "minHeadroom": 2.9573902174551776,
+            "groundMin": 2.8863209668721743,
+            "groundMax": 2.910905802521445
+          },
+          "z": {
+            "ok": true,
+            "minHeadroom": 2.9187642475326703,
+            "groundMin": 2.870793011541227,
+            "groundMax": 2.9545903031782585
+          },
+          "approach": {
+            "ok": true,
+            "minHeadroom": null,
+            "groundMin": 2.8741760178353117,
+            "groundMax": 2.8852734783480067
+          },
+          "minHeadroom": 2.9187642475326703
+        },
+        "upCrossings": 24,
+        "downCrossings": 24,
+        "probeCount": 637
+      },
+      "worst": {
+        "ok": true,
+        "pose": {
+          "x": 21,
+          "z": 9,
+          "a": 0.7853981633974483
+        },
+        "datum": 3.052257819385814,
+        "modules": 92,
+        "maxSupportLength": 3.05,
+        "visual": {
+          "ok": true,
+          "flightMinHalfClearance": 0.8999999999999999,
+          "flightMargin": 0.08194999999999986,
+          "centerOffsetAllowance": 0.031949999999999854,
+          "turnMinRadius": 1.0999999999999996,
+          "turnMargin": 0.08972399999999969
+        },
+        "clearance": {
+          "x": {
+            "ok": true,
+            "minHeadroom": 2.9519084480341653,
+            "groundMin": 3.0401078586237875,
+            "groundMax": 3.0744675185155343
+          },
+          "z": {
+            "ok": true,
+            "minHeadroom": 2.874257856053452,
+            "groundMin": 2.9993511036309717,
+            "groundMax": 3.0779999633323616
+          },
+          "approach": {
+            "ok": true,
+            "minHeadroom": null,
+            "groundMin": 3.0687114985261554,
+            "groundMax": 3.0750651604131267
+          },
+          "minHeadroom": 2.874257856053452
+        },
+        "upCrossings": 24,
+        "downCrossings": 24,
+        "probeCount": 637
+      },
+      "allValid": true
+    },
+    {
+      "seed": 233,
+      "n": 20808,
+      "accepted": 581,
+      "baseline": 103,
+      "both": 103,
+      "new": 478,
+      "lost": 0,
+      "stage": {
+        "plan": 20061,
+        "reserve": 166
+      },
+      "reasons": {
+        "terrain sous dalle": 16722,
+        "approche basse": 975,
+        "appui palier: intervalle vide": 29,
+        "appui palier: longueur indisponible": 49,
+        "appui dalle: longueur indisponible": 16,
+        "terrain palier": 2268,
+        "réserve sèche/protection": 166,
+        "volée haute/appui": 2
+      },
+      "details": {
+        "garde conservative +.04": 18992,
+        "écart portail": 975,
+        "appui palier: intervalle vide": 29,
+        "appui palier: longueur indisponible": 49,
+        "appui dalle: longueur indisponible": 16,
+        "réserve sèche/protection": 166
+      },
+      "wallSeconds": 48.990287806,
+      "modulesMin": 90,
+      "modulesMax": 105,
+      "maxLengthMin": 3,
+      "maxLengthMax": 3.15,
+      "best": {
+        "ok": true,
+        "pose": {
+          "x": 3,
+          "z": 8,
+          "a": 0.7853981633974483
+        },
+        "datum": 2.9072220068917396,
+        "modules": 100,
+        "maxSupportLength": 3.05,
+        "visual": {
+          "ok": true,
+          "flightMinHalfClearance": 0.8999999999999999,
+          "flightMargin": 0.08194999999999986,
+          "centerOffsetAllowance": 0.031949999999999854,
+          "turnMinRadius": 1.0999999999999996,
+          "turnMargin": 0.08972399999999969
+        },
+        "clearance": {
+          "x": {
+            "ok": true,
+            "minHeadroom": 2.9565164904583363,
+            "groundMin": 2.8998667268205884,
+            "groundMax": 2.923666039640064
+          },
+          "z": {
+            "ok": true,
+            "minHeadroom": 2.917363311157147,
+            "groundMin": 2.883391883890401,
+            "groundMax": 2.9589654456710615
+          },
+          "approach": {
+            "ok": true,
+            "minHeadroom": null,
+            "groundMin": 2.8855403088831673,
+            "groundMax": 2.898596016659748
+          },
+          "minHeadroom": 2.917363311157147
+        },
+        "upCrossings": 24,
+        "downCrossings": 24,
+        "probeCount": 637
+      },
+      "worst": {
+        "ok": true,
+        "pose": {
+          "x": 0,
+          "z": 25,
+          "a": 0.7853981633974483
+        },
+        "datum": 3.0888932504181694,
+        "modules": 92,
+        "maxSupportLength": 3.05,
+        "visual": {
+          "ok": true,
+          "flightMinHalfClearance": 0.8999999999999999,
+          "flightMargin": 0.08194999999999986,
+          "centerOffsetAllowance": 0.031949999999999854,
+          "turnMinRadius": 1.0999999999999996,
+          "turnMargin": 0.08972399999999969
+        },
+        "clearance": {
+          "x": {
+            "ok": true,
+            "minHeadroom": 2.950081124332398,
+            "groundMin": 3.055930497248193,
+            "groundMax": 3.111278691360011
+          },
+          "z": {
+            "ok": true,
+            "minHeadroom": 2.873023347612512,
+            "groundMin": 3.0330441722007673,
+            "groundMax": 3.115869902805658
+          },
+          "approach": {
+            "ok": true,
+            "minHeadroom": null,
+            "groundMin": 3.083113790861054,
+            "groundMax": 3.1066251151194098
+          },
+          "minHeadroom": 2.873023347612512
+        },
+        "upCrossings": 24,
+        "downCrossings": 24,
+        "probeCount": 637
+      },
+      "allValid": true
+    }
+  ]
+}
