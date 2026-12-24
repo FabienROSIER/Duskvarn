@@ -1,0 +1,255 @@
+{
+  "commit": "a649cd738e00e30597b048d59475dd73ee0d6143",
+  "tree": "0b29ad62b009b55d3139df0d18d94ddcb8eca195",
+  "test_git_blob": "a7b6614ba2620d7a4f0f487dd637fa4359d11ab9",
+  "tool": "Playwright 1.66.1",
+  "workers": 1,
+  "retries": 0,
+  "stats": {
+    "duration": 122691.8,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "results": [
+    {
+      "title": "construction-hud-pocket.spec.ts › poche HUD 1280×720 › stocks lisibles, commandes réelles et refus sans débit",
+      "status": "passed",
+      "duration_ms": 74533,
+      "retry": 0,
+      "opened": {
+        "panel": {
+          "left": 955,
+          "top": 109,
+          "right": 1265,
+          "bottom": 706,
+          "width": 310,
+          "height": 597
+        },
+        "items": [
+          {
+            "selector": "#hud .quest-panel",
+            "box": {
+              "left": 15,
+              "top": 14,
+              "right": 334,
+              "bottom": 76,
+              "width": 319,
+              "height": 62
+            }
+          },
+          {
+            "selector": "#hud .readouts",
+            "box": {
+              "left": 884,
+              "top": 14,
+              "right": 1213,
+              "bottom": 103,
+              "width": 329,
+              "height": 89
+            }
+          },
+          {
+            "selector": "#pause",
+            "box": {
+              "left": 1221,
+              "top": 14,
+              "right": 1265,
+              "bottom": 58,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "selector": ".cameras",
+            "box": {
+              "left": 15,
+              "top": 660,
+              "right": 237,
+              "bottom": 706,
+              "width": 222,
+              "height": 46
+            }
+          }
+        ],
+        "overlap": [],
+        "stats": [
+          {
+            "id": "gauge-hp",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "gauge-stamina",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "gauge-temp",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-axe",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-bois",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-pierre",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-fibre",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-baies",
+            "inViewport": true,
+            "panelHit": false
+          }
+        ],
+        "scrollHeight": 587,
+        "clientHeight": 467,
+        "scene": "scene"
+      }
+    },
+    {
+      "title": "construction-hud-pocket.spec.ts › poche HUD 844×390 › stocks lisibles, commandes réelles et refus sans débit",
+      "status": "passed",
+      "duration_ms": 45146,
+      "retry": 0,
+      "opened": {
+        "panel": {
+          "left": 566,
+          "top": 57,
+          "right": 836,
+          "bottom": 382,
+          "width": 270,
+          "height": 325
+        },
+        "items": [
+          {
+            "selector": "#hud .quest-panel",
+            "box": {
+              "left": 8,
+              "top": 7,
+              "right": 253,
+              "bottom": 58,
+              "width": 245,
+              "height": 51
+            }
+          },
+          {
+            "selector": "#hud .readouts",
+            "box": {
+              "left": 257,
+              "top": 7,
+              "right": 524,
+              "bottom": 79,
+              "width": 267,
+              "height": 72
+            }
+          },
+          {
+            "selector": "#pause",
+            "box": {
+              "left": 792,
+              "top": 7,
+              "right": 836,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "selector": ".cameras",
+            "box": {
+              "left": 111,
+              "top": 336,
+              "right": 201,
+              "bottom": 382,
+              "width": 90,
+              "height": 46
+            }
+          },
+          {
+            "selector": "#joystick",
+            "box": {
+              "left": 8,
+              "top": 298,
+              "right": 92,
+              "bottom": 382,
+              "width": 84,
+              "height": 84
+            }
+          }
+        ],
+        "overlap": [],
+        "stats": [
+          {
+            "id": "gauge-hp",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "gauge-stamina",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "gauge-temp",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-axe",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-bois",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-pierre",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-fibre",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-baies",
+            "inViewport": true,
+            "panelHit": false
+          }
+        ],
+        "scrollHeight": 587,
+        "clientHeight": 203,
+        "scene": "scene"
+      }
+    }
+  ],
+  "original_artifacts_sha256": {
+    "green-result.json": "967721e591ae2156635220b55a189cc5c72846906687fe0202ea23e736f1a6f5",
+    "green-run.log": "f2f849b3dda9fa8e19c1a52293ec1ce3f767b32aee393a650656c7b75b65da52",
+    "green-build.log": "ac593b4c1a0b9a785be6a90a1354ad193ccd0f46caa758f856b4419f39855cfa"
+  },
+  "published_png_sha256": {
+    "green-open-1280.png": "9099f893aaf18c37abffc541198dd6ef3eb1d99a8707a949a1a4f12da620b2b0",
+    "green-open-844.png": "fbe4481cbe6d84b30717b70b994dd7c2a0e656c5b02c16d73d2c42fdad00988a",
+    "green-refusal-1280.png": "b336de9667613eca2c43ab8368eda6efdb984e2ed2b933da02b6f528c9b635cf",
+    "green-refusal-844.png": "676d9a90874d703034d10d41a31e8f29216d6fb4a0a687b2e210a94d7309dec3"
+  }
+}

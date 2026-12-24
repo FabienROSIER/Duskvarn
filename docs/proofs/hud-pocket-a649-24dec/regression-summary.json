@@ -1,0 +1,393 @@
+{
+  "commit": "a649cd738e00e30597b048d59475dd73ee0d6143",
+  "tree": "0b29ad62b009b55d3139df0d18d94ddcb8eca195",
+  "test_git_blobs": {
+    "tests/arpenteur-ui.spec.ts": "6445f32846eff7e46b353f6ab7270a437a58344b",
+    "tests/construction-catalogue-familles.spec.ts": "6261912f34383f6cf4527f9d4e1881387cb962a1",
+    "tests/construction-catalogue-lecture.spec.ts": "23eb8b1e7437ab73a233fdaa18ababc078a39222"
+  },
+  "tool": "Playwright 1.66.1",
+  "workers": 1,
+  "retries": 0,
+  "stats": {
+    "duration": 72531.34700000001,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "results": [
+    {
+      "title": "arpenteur-ui.spec.ts › Arpenteur tactile 844×390 › apprendre à la veine, tracer, reprendre et effacer en mode volontaire",
+      "status": "passed",
+      "duration_ms": 15724,
+      "retry": 0
+    },
+    {
+      "title": "construction-catalogue-familles.spec.ts › 1280×720 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée",
+      "status": "passed",
+      "duration_ms": 35940,
+      "retry": 0
+    },
+    {
+      "title": "construction-catalogue-lecture.spec.ts › portrait court : une vraie carte entière avant tout défilement, sur le carnet acquis seed42",
+      "status": "passed",
+      "duration_ms": 18773,
+      "retry": 0,
+      "opened": {
+        "clip": {
+          "x": 100,
+          "y": 290,
+          "w": 206,
+          "h": 172,
+          "right": 306,
+          "bottom": 462
+        },
+        "panel": {
+          "x": 94,
+          "y": 240,
+          "w": 218,
+          "h": 232,
+          "right": 312,
+          "bottom": 472
+        },
+        "joystick": {
+          "x": 8,
+          "y": 388,
+          "w": 84,
+          "h": 84,
+          "right": 92,
+          "bottom": 472
+        },
+        "jump": {
+          "x": 156,
+          "y": 334,
+          "w": 150,
+          "h": 44,
+          "right": 306,
+          "bottom": 378
+        },
+        "scrollTop": 0,
+        "scrollHeight": 497,
+        "clientHeight": 172,
+        "scene": "scene",
+        "cards": [
+          {
+            "kind": "mur",
+            "b": {
+              "x": 100,
+              "y": 399.609375,
+              "w": 101,
+              "h": 59.1875,
+              "right": 201,
+              "bottom": 458.796875
+            },
+            "inner": [
+              {
+                "x": 104,
+                "y": 404.609375,
+                "w": 20,
+                "h": 20,
+                "right": 124,
+                "bottom": 424.609375
+              },
+              {
+                "x": 104,
+                "y": 427.609375,
+                "w": 93,
+                "h": 12.09375,
+                "right": 197,
+                "bottom": 439.703125
+              },
+              {
+                "x": 127,
+                "y": 406.40625,
+                "w": 18,
+                "h": 15,
+                "right": 145,
+                "bottom": 421.40625
+              }
+            ],
+            "visible": true
+          },
+          {
+            "kind": "porte",
+            "b": {
+              "x": 205,
+              "y": 399.609375,
+              "w": 101,
+              "h": 59.1875,
+              "right": 306,
+              "bottom": 458.796875
+            },
+            "inner": [
+              {
+                "x": 209,
+                "y": 404.609375,
+                "w": 20,
+                "h": 20,
+                "right": 229,
+                "bottom": 424.609375
+              },
+              {
+                "x": 209,
+                "y": 427.609375,
+                "w": 93,
+                "h": 12.09375,
+                "right": 302,
+                "bottom": 439.703125
+              },
+              {
+                "x": 232,
+                "y": 406.40625,
+                "w": 26,
+                "h": 15,
+                "right": 258,
+                "bottom": 421.40625
+              }
+            ],
+            "visible": true
+          },
+          {
+            "kind": "toit",
+            "b": {
+              "x": 100,
+              "y": 482.40625,
+              "w": 206,
+              "h": 45.09375,
+              "right": 306,
+              "bottom": 527.5
+            },
+            "inner": [
+              {
+                "x": 104,
+                "y": 487.40625,
+                "w": 20,
+                "h": 20,
+                "right": 124,
+                "bottom": 507.40625
+              },
+              {
+                "x": 104,
+                "y": 510.40625,
+                "w": 198,
+                "h": 12.09375,
+                "right": 302,
+                "bottom": 522.5
+              },
+              {
+                "x": 127,
+                "y": 489.203125,
+                "w": 18,
+                "h": 15,
+                "right": 145,
+                "bottom": 504.203125
+              }
+            ],
+            "visible": false
+          },
+          {
+            "kind": "etabli",
+            "b": {
+              "x": 100,
+              "y": 551.109375,
+              "w": 101,
+              "h": 71.28125,
+              "right": 201,
+              "bottom": 622.390625
+            },
+            "inner": [
+              {
+                "x": 104,
+                "y": 556.109375,
+                "w": 20,
+                "h": 20,
+                "right": 124,
+                "bottom": 576.109375
+              },
+              {
+                "x": 104,
+                "y": 579.109375,
+                "w": 93,
+                "h": 24.1875,
+                "right": 197,
+                "bottom": 603.296875
+              },
+              {
+                "x": 127,
+                "y": 557.90625,
+                "w": 28,
+                "h": 15,
+                "right": 155,
+                "bottom": 572.90625
+              }
+            ],
+            "visible": false
+          },
+          {
+            "kind": "scierie",
+            "b": {
+              "x": 205,
+              "y": 551.109375,
+              "w": 101,
+              "h": 71.28125,
+              "right": 306,
+              "bottom": 622.390625
+            },
+            "inner": [
+              {
+                "x": 209,
+                "y": 556.109375,
+                "w": 20,
+                "h": 20,
+                "right": 229,
+                "bottom": 576.109375
+              },
+              {
+                "x": 209,
+                "y": 579.109375,
+                "w": 93,
+                "h": 24.1875,
+                "right": 302,
+                "bottom": 603.296875
+              },
+              {
+                "x": 232,
+                "y": 557.90625,
+                "w": 33,
+                "h": 15,
+                "right": 265,
+                "bottom": 572.90625
+              }
+            ],
+            "visible": false
+          },
+          {
+            "kind": "jardin",
+            "b": {
+              "x": 100,
+              "y": 626.390625,
+              "w": 101,
+              "h": 71.28125,
+              "right": 201,
+              "bottom": 697.671875
+            },
+            "inner": [
+              {
+                "x": 104,
+                "y": 631.390625,
+                "w": 20,
+                "h": 20,
+                "right": 124,
+                "bottom": 651.390625
+              },
+              {
+                "x": 104,
+                "y": 654.390625,
+                "w": 93,
+                "h": 24.1875,
+                "right": 197,
+                "bottom": 678.578125
+              },
+              {
+                "x": 127,
+                "y": 633.1875,
+                "w": 38,
+                "h": 15,
+                "right": 165,
+                "bottom": 648.1875
+              }
+            ],
+            "visible": false
+          },
+          {
+            "kind": "casier",
+            "b": {
+              "x": 100,
+              "y": 721.28125,
+              "w": 101,
+              "h": 59.1875,
+              "right": 201,
+              "bottom": 780.46875
+            },
+            "inner": [
+              {
+                "x": 104,
+                "y": 726.28125,
+                "w": 20,
+                "h": 20,
+                "right": 124,
+                "bottom": 746.28125
+              },
+              {
+                "x": 104,
+                "y": 749.28125,
+                "w": 93,
+                "h": 12.09375,
+                "right": 197,
+                "bottom": 761.375
+              },
+              {
+                "x": 127,
+                "y": 728.078125,
+                "w": 30,
+                "h": 15,
+                "right": 157,
+                "bottom": 743.078125
+              }
+            ],
+            "visible": false
+          },
+          {
+            "kind": "feu",
+            "b": {
+              "x": 205,
+              "y": 721.28125,
+              "w": 101,
+              "h": 59.1875,
+              "right": 306,
+              "bottom": 780.46875
+            },
+            "inner": [
+              {
+                "x": 209,
+                "y": 733.328125,
+                "w": 20,
+                "h": 20,
+                "right": 229,
+                "bottom": 753.328125
+              },
+              {
+                "x": 209,
+                "y": 756.328125,
+                "w": 93,
+                "h": 12.09375,
+                "right": 302,
+                "bottom": 768.421875
+              },
+              {
+                "x": 232,
+                "y": 735.125,
+                "w": 18,
+                "h": 15,
+                "right": 250,
+                "bottom": 750.125
+              }
+            ],
+            "visible": false
+          }
+        ]
+      }
+    }
+  ],
+  "original_artifacts_sha256": {
+    "regression-result.json": "6a36d68a3b8ecfb48e23255fadf23f0f3ee6665dc83ad00ec89eea36449cb183",
+    "regression-run.log": "1e094ed9a4432792766b28f214c305e0a22383414299390b7b6df4438d6fad59"
+  },
+  "published_png_sha256": {
+    "regression-arpenteur-844.png": "cc75186f64ab8615512ada928fc47c3461a8313239125b0d5eddcf921fbdba60",
+    "regression-catalogue-1280.png": "434d1aa6fdc9c686e8be789b7151e525c139261ecfd94471586588950aac0794",
+    "regression-lecture-320.png": "cdb0f462845a428f811b733447282d1ee1edd6977ae169e1e19513627ddbc7cb",
+    "regression-selection-320.png": "34f03873ebedd0a52e95965e01bbd4f9da4a5383d7b8bed29709892a4dfbafd9"
+  }
+}

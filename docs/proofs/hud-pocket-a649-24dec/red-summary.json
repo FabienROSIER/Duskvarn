@@ -1,0 +1,141 @@
+{
+  "commit": "8d5571384324cf52d1341cbadc1e79656ef463c9",
+  "tree": "691234bedca85afc8d9875d3025653697384d0b9",
+  "test_git_blob": "a7b6614ba2620d7a4f0f487dd637fa4359d11ab9",
+  "tool": "Playwright 1.66.1",
+  "workers": 1,
+  "retries": 0,
+  "stats": {
+    "duration": 22721.596999999998,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "results": [
+    {
+      "title": "construction-hud-pocket.spec.ts › poche HUD 1280×720 › stocks lisibles, commandes réelles et refus sans débit",
+      "status": "failed",
+      "duration_ms": 19725,
+      "retry": 0,
+      "opened": {
+        "panel": {
+          "left": 955,
+          "top": 64,
+          "right": 1265,
+          "bottom": 706,
+          "width": 310,
+          "height": 642
+        },
+        "items": [
+          {
+            "selector": "#hud .quest-panel",
+            "box": {
+              "left": 15,
+              "top": 14,
+              "right": 334,
+              "bottom": 76,
+              "width": 319,
+              "height": 62
+            }
+          },
+          {
+            "selector": "#hud .readouts",
+            "box": {
+              "left": 884,
+              "top": 14,
+              "right": 1213,
+              "bottom": 103,
+              "width": 329,
+              "height": 89
+            }
+          },
+          {
+            "selector": "#pause",
+            "box": {
+              "left": 1221,
+              "top": 14,
+              "right": 1265,
+              "bottom": 58,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "selector": ".cameras",
+            "box": {
+              "left": 15,
+              "top": 660,
+              "right": 237,
+              "bottom": 706,
+              "width": 222,
+              "height": 46
+            }
+          }
+        ],
+        "overlap": [
+          "#hud .readouts"
+        ],
+        "stats": [
+          {
+            "id": "gauge-hp",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "gauge-stamina",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "gauge-temp",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-axe",
+            "inViewport": true,
+            "panelHit": false
+          },
+          {
+            "id": "pack-bois",
+            "inViewport": true,
+            "panelHit": true
+          },
+          {
+            "id": "pack-pierre",
+            "inViewport": true,
+            "panelHit": true
+          },
+          {
+            "id": "pack-fibre",
+            "inViewport": true,
+            "panelHit": true
+          },
+          {
+            "id": "pack-baies",
+            "inViewport": true,
+            "panelHit": true
+          }
+        ],
+        "scrollHeight": 587,
+        "clientHeight": 512,
+        "scene": "scene"
+      },
+      "failure": {
+        "message": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"#hud .readouts\",\n+ ]\n\nCall Log:\n- Timeout 8000ms exceeded while waiting on the predicate",
+        "line": 41,
+        "column": 78
+      }
+    }
+  ],
+  "original_artifacts_sha256": {
+    "red-result.json": "ea651fe74dcacddd63e2ea5f6cdf0c0ab99229877554ea4c0938b77db54137ef",
+    "red-run.log": "d277446151c25e54f5cbd0853a08843146f517cf3d2f028ba80db46c0ec9a505",
+    "red-build.log": "bc2704d46a80673c35c0f544cd730598ec6bd75485d0f21e0a7fc47ccf89d1ac",
+    "red-results/construction-hud-pocket-po-b9c31-réelles-et-refus-sans-débit/trace.zip": "2459cecc026d9ca4b553d63983da9ff8a69b575220c4f10d9d8b3aa197b2c58c"
+  },
+  "published_png_sha256": {
+    "red-open-1280.png": "c766c0991b5b47cf2458aeaa29dcf689d6588156424e777c4359c7185fb20964"
+  }
+}

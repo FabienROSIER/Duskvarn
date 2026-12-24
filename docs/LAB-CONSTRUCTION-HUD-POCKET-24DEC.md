@@ -23,3 +23,29 @@ Base exacte .128 : `7beb01362ae2311dd6353bb05602e03bf9d6cde0`, arbre `62b904bb77
 `src/main.ts` étend l'observateur existant aux deux blocs HUD et à Pause. Une marge de 6px est calculée uniquement sur les rectangles qui croisent horizontalement le panneau ; le passage sous un voile conserve les dimensions. Le CSS nouveau, limité au paysage >=761×360, conserve le plafond historique de Pause. Il réserve le HUD mesuré sauf si ce dernier laisse moins de 200px ou moins que le cadre fixe + 96px de défilement, auquel cas les commandes priment. Aucun changement de styles des cartes/commandes ou de logique du jeu. Rotation/resize et variation du HUD déclenchent la même mesure ; aucun polling. Le portrait reste intact.
 
 Le test de recette est le commit précédent ; aucun run, build, typecheck ou preuve de réussite dans cette tranche.
+## Exécution RED → GREEN et régressions mesurées
+
+Recette réellement exécutée par l'agent principal sur Chromium cloud, 1 worker et zéro retry. Le test `tests/construction-hud-pocket.spec.ts` est **strictement identique dans les deux copies exécutées et dans les deux commits** (blob Git `a7b6614ba2620d7a4f0f487dd637fa4359d11ab9`). Le correctif ne change que `src/main.ts`, `src/style.css` et ce document ; le test lui-même ne change pas.
+
+- RED exact `8d5571384324cf52d1341cbadc1e79656ef463c9`, arbre `691234bedca85afc8d9875d3025653697384d0b9`, parent `7beb01362ae2311dd6353bb05602e03bf9d6cde0`. Un scénario 1280×720 échoue comme attendu en 19,725s à la vérification d'intersection DOM ligne41. Le panneau x955–1265, y64–706 recouvre le bloc des stocks x884–1213, y14–103. Les quatre indicateurs (bois, pierre, fibre, baies) sont occultés; la vie/énergie/température restent visibles. [Capture RED originale](proofs/hud-pocket-a649-24dec/red-open-1280.png), [résumé RED extrait du JSON Playwright](proofs/hud-pocket-a649-24dec/red-summary.json).
+- GREEN exact `a649cd738e00e30597b048d59475dd73ee0d6143`, arbre `0b29ad62b009b55d3139df0d18d94ddcb8eca195`, parent RED : **2/2 nouveaux tests**, PC 74,533s et tactile 844×390 45,146s ; total 122,692s. Build Vite effectué avant le run. Même fixture synthétique seed118, bois2/pierre7/fibre0/baies4. Les huit indicateurs mesurés sont dans le viewport et aucun n'est recouvert. Le test utilise de vrais clics/taps et vérifie dimensions ≥44px, ratio viewport1 et hit-tests en cinq points pour Pause, Fermer, Pivoter, Poser ici, caméras, sélecteur, vrai choix Mur et Lié/Libre. Vrai pivot caméra, tentative de pose refusée (« Il faut »), stock et bâtiments inchangés, Pause, reprise avec panneau encore accessible puis fermeture. **Ce scénario ne teste pas une construction payée** ; il teste le refus par le véritable bouton.
+
+| Mesure d'ouverture | RED 1280×720 | GREEN 1280×720 | GREEN 844×390 |
+|---|---:|---:|---:|
+| Haut panneau | 64 | 109 | 57 |
+| Bas du bloc stocks | 103 | 103 | 79 |
+| Panneau x gauche | 955 | 955 | 566 |
+| Bloc stocks x droite | 1213 | 1213 | 524 |
+| Intersection avec stocks | oui | non (6px verticaux) | non (42px horizontaux) |
+| Intersection Pause/objectif/caméra/joystick visible | aucune | aucune | aucune |
+| Indicateurs stocks occultés | 4 | 0 | 0 |
+| Options scrollHeight / clientHeight | 587 / 512 | 587 / 467 | 587 / 203 |
+| Centre de scène hit-testable | oui | oui | oui |
+
+[Résumé GREEN extrait du JSON Playwright](proofs/hud-pocket-a649-24dec/green-summary.json) · [PC ouvert](proofs/hud-pocket-a649-24dec/green-open-1280.png) · [PC refus](proofs/hud-pocket-a649-24dec/green-refusal-1280.png) · [844 ouvert](proofs/hud-pocket-a649-24dec/green-open-844.png) · [844 refus](proofs/hud-pocket-a649-24dec/green-refusal-844.png). Inspection des PNG originaux : la ligne complète des quatre stocks, auparavant derrière Fermer/panneau, est désormais lisible en PC ; Pause séparée, scène, avatar et commandes de base visibles; le catalogue défile davantage au lieu de recouvrir le sac. En paysage tactile, le bloc stocks reste à gauche du panneau.
+
+### Régressions sur ce même GREEN
+
+Seconde exécution réelle sur `a649cd7`, 1 worker, zéro retry : **3/3 tests historiques**, 72s environ : Arpenteur tactile 844×390 apprendre à la veine, tracer, reprendre et effacer (15,7s) ; catalogue familles PC 1280×720 navigation et refus sans couvrir la visée (35,9s) ; lecture portrait court 320×480 earned seed42 (18,8s). Les trois blobs de tests exécutés sont contrôlés identiques aux blobs du commit dans le [résumé régressions](proofs/hud-pocket-a649-24dec/regression-summary.json). En 320 : Mur et Porte entièrement dans le scrollport avant défilement, y399,609–458,797 dans y290–462, largeur101 hauteur59,188 ; joystick intact, centre scène accessible, choix/réduction sans débit. Les tests d'apprentissage et de navigation gardent leurs assertions natives/chiffres. [Arpenteur](proofs/hud-pocket-a649-24dec/regression-arpenteur-844.png), [catalogue PC](proofs/hud-pocket-a649-24dec/regression-catalogue-1280.png), [portrait ouvert](proofs/hud-pocket-a649-24dec/regression-lecture-320.png), [portrait sélectionné](proofs/hud-pocket-a649-24dec/regression-selection-320.png).
+
+Total exact GREEN : **5/5 navigateur ciblés** sur deux exécutions, distinct du RED antérieur (1 échec attendu). Résumés JSON filtrés en lecture seule depuis les journaux Playwright originaux : statuts, durées, mesures DOM, SHA256 des fichiers JSON/log/build et du ZIP trace RED original. Aucun chemin absolu ni contenu de trace/sauvegarde utilisateur diffusé ; les PNG sont les originaux inchangés, non recadrés. Tous les scénarios restants, les viewports/zooms extrêmes et le cumul .128 complet ne sont pas déclarés validés ici. Branche LAB documentaire uniquement, ni code supplémentaire, ni PR, ni publication.
