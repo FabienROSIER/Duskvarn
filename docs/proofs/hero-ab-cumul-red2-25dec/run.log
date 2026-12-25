@@ -1,0 +1,44 @@
+[WebServer] (node:22) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:35) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:60) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"tier":"base","pulse":{"ms":350,"amplitude":0.6,"dir":1,"before":0.9105161816813052,"after":1.7565163504255623,"a":1.5707963267948966,"t":455.2499999999952}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.5124999775606041,"dir":1,"before":1.7565163504255623,"after":2.479141223006431,"a":1.5707963267948966,"t":456.8999999999937}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.41640624450463753,"dir":1,"before":2.479141223006431,"after":3.0662739287498577,"a":1.5707963267948966,"t":458.5499999999922}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.3383300868259903,"dir":1,"before":3.0662739287498577,"after":3.543319302746625,"a":1.5707963267948966,"t":460.1999999999907}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.2748932019859947,"dir":1,"before":3.543319302746625,"after":3.9309188138645514,"a":1.5707963267948966,"t":461.76666666665596}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.22335071380541938,"dir":1,"before":3.9309188138645514,"after":4.245843359610587,"a":1.5707963267948966,"t":463.3333333333212}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.1814724497434465,"dir":1,"before":4.245843359610587,"after":4.572796166164519,"a":1.5707963267948966,"t":465.0499999999863}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.13799468291446626,"dir":1,"before":4.572796166164519,"after":4.76736860683512,"a":1.5707963267948966,"t":466.61666666665155}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.11212068814443948,"dir":1,"before":4.76736860683512,"after":4.92545871165146,"a":1.5707963267948966,"t":468.26666666665005}}
+  ✘  1 tests/hero-lisibilite-ab.spec.ts:17:1 › A/B haches à la caméra normale : base/I/II acquis, même marche vers une vraie clairière (2.2m)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) tests/hero-lisibilite-ab.spec.ts:17:1 › A/B haches à la caméra normale : base/I/II acquis, même marche vers une vraie clairière 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 0.18
+    Received:   0.6850574700298449
+
+      77 |     await page.locator('#resume').tap();await expect(page.locator('#pause-panel')).toBeHidden();
+      78 |    }
+    > 79 |    expect(Math.abs(x-targetX)).toBeLessThan(.18);expect(east()).toBe(true);
+         |                                ^
+      80 |    await page.waitForTimeout(1200);await expect(scene).toHaveAttribute('data-gesture','none');
+      81 |    // Freeze no motion with the actual Pause and compare the true save both sides of the capture.
+      82 |    await page.locator('#pause').tap();await expect(page.locator('#pause-panel')).toBeVisible();const before=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+        at <source>/tests/hero-lisibilite-ab.spec.ts:79:32
+
+    Error Context: ../qa-new-workspace/test-results/hero-lisibilite-ab-A-B-hac-897b7-he-vers-une-vraie-clairière/error-context.md
+
+  1 failed
+    tests/hero-lisibilite-ab.spec.ts:17:1 › A/B haches à la caméra normale : base/I/II acquis, même marche vers une vraie clairière 
+  1 error was not a part of any test, see above for details
