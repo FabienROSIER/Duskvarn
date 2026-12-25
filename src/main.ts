@@ -36,6 +36,7 @@ import {shapeTouchStick} from './touch-stick.ts';
 import {RAIN_WATCH_LABEL,WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop,type WatchMode} from './veille.ts';
 import {firstChoiceShelterId} from './toit-modele.ts';
 import {buildHelp} from './construction-aide.ts';
+import {activeDeckIdentity,deckIdentity,j2CampIdentity} from './construction-formes-ui.ts';
 import {impactLabel,makeCombatImpact} from './combat-impact.ts';
 import {bindOrbitDrag} from './camera-glisse.ts';
 import {bindBuildTap} from './construction-tap.ts';
@@ -255,6 +256,23 @@ function reflectCatalogue(){
  $('build-options').setAttribute('aria-label',catalogueBrowsing()?'Plans de construction · défile pour parcourir les familles':'Plans et aide de construction');
  if(j2Mode){$('build-selected-name').textContent=j2Mode==='kit'?'Palier + pilotis':j2Mode==='ramp'?'Rampe liée':'Extension +1,50 m';$('build-selected-icon').setAttribute('href','#plan-j2-'+j2Mode);}
  else if(mode){$('build-selected-name').textContent=buildHelp[mode][0];$('build-selected-icon').setAttribute('href','#plan-'+mode);}
+}
+/** Mirror only the native resolved shape in the existing plan. The catalogue
+ * label resets when its preview is hidden; leave the direct button text node
+ * (and all existing cost/detail nodes) in place. */
+function reflectDeckPresentation(angleSol?:number){
+ const form=activeDeckIdentity(mode,angleSol,catalogueBrowsing());
+ const button=$<HTMLButtonElement>('build-deck'),icon=button.querySelector('use')!,label=button.lastChild;
+ if(label?.nodeType===Node.TEXT_NODE&&label.nodeValue!==form.catalogueName)label.nodeValue=form.catalogueName;
+ if(button.getAttribute('aria-label')!==form.catalogueName)button.setAttribute('aria-label',form.catalogueName);
+ const href='#plan-'+form.icon;
+ if(icon.getAttribute('href')!==href)icon.setAttribute('href',href);
+ if(mode==='caillebotis'){
+   const name=$('build-selected-name'),selected=$('build-selected-icon'),help=$('build-help-name');
+   if(name.textContent!==form.name)name.textContent=form.name;
+   if(selected.getAttribute('href')!==href)selected.setAttribute('href',href);
+   if(help.textContent!==form.name)help.textContent=form.name;
+ }
 }
 const builderPocketMedia=matchMedia('(orientation:landscape) and (min-width:761px) and (min-height:360px)');
 const builderPocketSources=[
@@ -1028,13 +1046,15 @@ function renderGhost(){
   if(!scene)return;
   if(!construction.hidden)reflectPlanFamilies();
   if(catalogueBrowsing()){
+    reflectDeckPresentation();
     ferrurePreviewValid=false;scene.setGhost(null,null,angle,false);scene.setJ2Ghost(null,false,false,false);scene.setJ3Ghost(null,null,false);
     if(j2Mode){$('build-placement-status').dataset.valid='false';$<HTMLButtonElement>('place').disabled=true;updatePlaceAppearance(false);}
     return;
   }
-  if(j2Mode){renderJ2Ghost();return;}
+  if(j2Mode){reflectDeckPresentation();renderJ2Ghost();return;}
   scene.setJ2Ghost(null,false,false,false);scene.setJ3Ghost(null,null,false);
   if(movingId){
+    reflectDeckPresentation();
     if(blocked()||session.excursion||atSea(s)){cancelBuild();return;}
     const raw=placement??getFront();
     const unavailable=buildModelStatus('etabli')!=='blender'?buildModelMessage('etabli'):'';
@@ -1050,6 +1070,7 @@ function renderGhost(){
     return;
   }
   const resolved=mode?resolvePlace():null,p=resolved?.pose??null;
+  reflectDeckPresentation(construction.hidden?undefined:p?.angleSol);
   ferrurePreviewValid=!!mode&&!!p&&checkBuild(mode,p,p.a,allowCrate).ok&&!cableBuildBlocked(s,cableAssetsReady(),mode,p);
   updateAnchorStatus(resolved?.anchor,ferrurePreviewValid);if(mode)updatePlaceAppearance(ferrurePreviewValid);
   scene.setGhost?.(isFloorMode()&&!selectedFloor?null:mode,p,p?.a??angle,ferrurePreviewValid,isFloorMode()?selectedFloor:undefined);
@@ -1660,9 +1681,10 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const samePost=focus?.id===b.id;
     if(samePost){title.tabIndex=-1;nextFocus=title;}
     const distance=dist(b,s.player),close=distance<=3.5;
-    title.textContent=(b.kind==='fenetre'&&b.windowShutters!==undefined?'Mur à fenêtre II':buildingNames[b.kind]+(b.improved||b.braced||b.kind==='etabli'&&stock(s).bench2?' II':''))+' n° '+b.id.slice(5);
-    title.prepend(planIcon(b.kind==='fenetre'&&b.windowShutters!==undefined?'fenetre2':b.kind==='mur'&&b.braced?'mur2':b.kind==='etabli'&&stock(s).bench2?'etabli2':
-      b.kind==='jardin'&&b.improved?'jardin2':b.kind==='scierie'&&b.improved?'scierie2':b.kind));
+    const deck=b.kind==='caillebotis'&&b.angleSol!==undefined?deckIdentity(b.angleSol):null;
+    title.textContent=(deck?.name??(b.kind==='fenetre'&&b.windowShutters!==undefined?'Mur à fenêtre II':buildingNames[b.kind]+(b.improved||b.braced||b.kind==='etabli'&&stock(s).bench2?' II':'')))+' n° '+b.id.slice(5);
+    title.prepend(planIcon(deck?.icon??(b.kind==='fenetre'&&b.windowShutters!==undefined?'fenetre2':b.kind==='mur'&&b.braced?'mur2':b.kind==='etabli'&&stock(s).bench2?'etabli2':
+      b.kind==='jardin'&&b.improved?'jardin2':b.kind==='scierie'&&b.improved?'scierie2':b.kind)));
     const range=document.createElement('span');
     range.textContent=distance.toFixed(1).replace('.',',')+' m';
     title.append(range);
@@ -1858,9 +1880,10 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
   }
   if(s.region==='home')for(const k of s.j2?.kits??[]){
     const card=document.createElement('article'),title=document.createElement('strong'),info=document.createElement('p'),distance=dist(k,s.player);
-    card.className='camp-card';title.append(planIcon('j2-kit'),'Palier n° '+k.id.slice(5)+' · +72 cm');
+    const identity=j2CampIdentity(k);
+    card.className='camp-card';title.append(planIcon(identity.icon),identity.title);
     const range=document.createElement('span');range.textContent=distance.toFixed(1).replace('.',',')+' m';title.append(range);
-    info.textContent=k.extension?'Huit pilotis · Terrasse 1,50 × 3 m · Rampe reliée':k.ramp?'Quatre pilotis · Rampe reliée':'Quatre pilotis · Rampe à relier';card.append(title,info);list.append(card);
+    info.textContent=identity.detail;card.append(title,info);list.append(card);
     if(distance>3.5)continue;
     if(!k.ramp){
       const ramp=document.createElement('button');ramp.type='button';ramp.textContent='Relier une rampe · '+j2CostText('ramp');
