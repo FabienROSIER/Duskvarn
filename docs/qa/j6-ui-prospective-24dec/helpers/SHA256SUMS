@@ -1,0 +1,10 @@
+64755edd7c4d14300bc12ad9dad41057ae38a235b779fb0d0621d509d48eec3f  src/construction-j6-ui.ts
+ac426f348c8396847c67c56ee9a8aa2ea6e3412854bcf9e6828f40572903c92b  tests/construction-j6-ui.test.ts
+56ab2944d2106d192bdcc82ed817b5f6952033db6a41524653730183f87bd151  docs/qa/j6-ui-prospective-24dec/helpers/README.md
+a8ab403879d5978b87400b7bd05d44b0243ae0d3839046c3d1749f7f56fc4aea  docs/qa/j6-ui-prospective-24dec/helpers/green.log
+ec140cc0f3f3967e2e6bc817bc0e7a492889da9225edd46414877842b4dd8f01  docs/qa/j6-ui-prospective-24dec/helpers/interop.log
+e3d1100348b5c2d982f976aa721a340edcd9f193b973529432fd94d574ed245b  docs/qa/j6-ui-prospective-24dec/helpers/native-interop.test.ts
+a7b61105f34ea7d5a19a9712f163aa2587d491012e596f7c5f4707f5e155c91b  docs/qa/j6-ui-prospective-24dec/helpers/red-short.log
+2fde4753eaabb26212ea4f367771c451b152ae3dfc633cdd503c3b0d6040f3a9  docs/qa/j6-ui-prospective-24dec/helpers/red-stale.log
+ad41ff082bb825f642d79932395ae4df26bb4717a7d9d532cd864247e1519db5  docs/qa/j6-ui-prospective-24dec/helpers/red.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  docs/qa/j6-ui-prospective-24dec/helpers/typecheck.log

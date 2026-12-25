@@ -1,0 +1,18 @@
+✔ quatre cartes séparées et pictos de plan sans promesse de pose ni prix statique (2.909675ms)
+✔ devis lecture seule P1b exact, sac/atelier distincts, pas de ticket ni ID payé (0.996936ms)
+✔ refus natif exact sans montant fabriqué, inconnu ou quantités invalides échoue fermé (0.463565ms)
+✔ caps et issue issus du plan réel, aucune promesse de franchissement (0.676515ms)
+✔ P1a ticket synthétique ne devient jamais une autorisation; lecture caps candidat et remboursement exact (0.846169ms)
+✔ Camp seulement membres réellement enregistrés du propriétaire, facture v1, pas de carte fantôme (0.571918ms)
+✔ contrat maquette actif portrait/paysage explicite et min 44 hors scène centrale (0.370476ms)
+✔ stock courant insuffisant : comparaison visible sans recalcul prix et confirmation toujours interdite (0.371077ms)
+✔ absence de géométrie Camp : facture enregistrée visible, caps et accès inconnus (0.292479ms)
+✔ Camp refuse les caps d’un plan d’une pose/datum périmée malgré ID identique (0.331677ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 287.339044
