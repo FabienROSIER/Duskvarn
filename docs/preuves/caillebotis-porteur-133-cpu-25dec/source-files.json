@@ -1,0 +1,58 @@
+{
+  "index.html": {
+    "blob": "b9ec31cd97aeaf224cb498e8c99c235bb78f8c5a",
+    "sha256": "1ff9b2157355774bc2706e6058cb0f781c627c17f0dad4af1d1ba97d776418d9"
+  },
+  "src/main.ts": {
+    "blob": "c4e8a759db15069e95cfb007ae20ff2488bc09fa",
+    "sha256": "a8ed148311209e2478f26b9bb8e33cbe59080431ebc79df978aedb15c3c3bf10"
+  },
+  "src/render.ts": {
+    "blob": "7299298d25a985654ed093ca4d5dccbda9ef4474",
+    "sha256": "9b1573a61d8e3cbfb2b72c2919043734e7a4943463ea8e7eda08ab587f6347f3"
+  },
+  "src/ateliers-blender.ts": {
+    "blob": "81169ae42e8c938b39b533a7113b7aa86711e859",
+    "sha256": "6671cc9d0e53a0721d9474f4d439a52b8b3621670f26fcb6282e06ff9892f22f"
+  },
+  "src/floor-bearing-visual.ts": {
+    "blob": "61a160632c6647cb8f218db0e460d917dee5df23",
+    "sha256": "64bab8ff6417f5dd0ac11f117bc4285f189eac866e7a470dfd3aaa1547ca4609"
+  },
+  "tests/floor-bearing-visual.test.ts": {
+    "blob": "72696a198c0cb00343d63f6861ea8df3c6787adf",
+    "sha256": "672fddc63d3dc7c779c3283619a70e0313e28362836b67546a04cb6c3ef6f49b"
+  },
+  "tests/floor-bearing-visual.spec.ts": {
+    "blob": "7391ed81c412943f3bb3ea36a92020df41e3b91e",
+    "sha256": "f197f7872aac62620e4c296f739d803ac6146bf90969546bb54ce14d73e505d1"
+  },
+  "src/world.ts": {
+    "blob": "d86d4ad5090686f55226976c4458d67b7722f4ee",
+    "sha256": "a8ba9f7b4c152c21e2e0f10ba2a9a57b7a1409c29408c360ba69454d970b84d9"
+  },
+  "src/carnets-accueil.ts": {
+    "blob": "bdcd77d029c01d30922380575ced23915959ae30",
+    "sha256": "632e9b73daa4e11bbe5a2541fe658854f52c0c8a8ecbe26cb10509dd5db59527"
+  },
+  "src/cloches-session.ts": {
+    "blob": "3b942f42d4843191344da2709b5d70da90d0f3f6",
+    "sha256": "e42b23f400fed7d2cb00be56bdb4b966a33136ce8844a3ce7024f36a83401953"
+  },
+  "package.json": {
+    "blob": "2629adf63d80ccf947988f13a0b5aa982777911f",
+    "sha256": "68f28008025dfc09c98354b1522888f0ee5a7bb33726f6be1c1fafa171d9c44b"
+  },
+  "package-lock.json": {
+    "blob": "543662c84bfe332a583d99c7f046a3163e8a5dd1",
+    "sha256": "3dc36c4ac6ea83e7d967ee67e4ebbc90095b7bbd5af740106fbd3a81513892dd"
+  },
+  "src/assets/caillebotis-porteur.glb": {
+    "blob": "9dbdfd26e936385a16ffd52d7d7aaa6405c00060",
+    "sha256": "43634d55c2d05f49181253b7c930d9b99e24e3c749ce650401d292a923223cc5"
+  },
+  "art/da-public-2212/ateliers/Ateliers.glb": {
+    "blob": "e360525ac6e7ecf59ad1e2db71783f9eff11a462",
+    "sha256": "68adc7da43c2aac0cc16fb097237d7770719d3abbb81f28f8a12aa66c45e7738"
+  }
+}

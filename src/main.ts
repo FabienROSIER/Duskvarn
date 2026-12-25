@@ -6,6 +6,7 @@ import {j2AssetBarrier,j2MountKey,j2PreviewKey} from './construction-j2-render.t
 import {makeLocalSupplyUI,createLocalSupplyFooter} from './approvisionnement-ui.ts';
 import {selectedSquare,selectFloorPose,floorPreview} from './construction-floor-display.ts';
 import {floorContains,supportDependents} from './construction-support.ts';
+import {floorCampTitle,floorCampIcon,floorVisualLabel} from './floor-bearing-visual.ts';
 import {ajustable,resolveJoint,type Pose,type JointResolution,type JointAnchor} from './jonctions.ts';
 import {anchorFeedback} from './construction-ancrage.ts';
 import {createConstructionCatalogue,catalogueFamilies,planCard,type CatalogueKind} from './construction-catalogue.ts';
@@ -36,6 +37,7 @@ import {shapeTouchStick} from './touch-stick.ts';
 import {RAIN_WATCH_LABEL,WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop,type WatchMode} from './veille.ts';
 import {firstChoiceShelterId} from './toit-modele.ts';
 import {buildHelp} from './construction-aide.ts';
+import {activeDeckIdentity,deckIdentity,j2CampIdentity} from './construction-formes-ui.ts';
 import {impactLabel,makeCombatImpact} from './combat-impact.ts';
 import {bindOrbitDrag} from './camera-glisse.ts';
 import {bindBuildTap} from './construction-tap.ts';
@@ -256,6 +258,23 @@ function reflectCatalogue(){
  if(j2Mode){$('build-selected-name').textContent=j2Mode==='kit'?'Palier + pilotis':j2Mode==='ramp'?'Rampe liée':'Extension +1,50 m';$('build-selected-icon').setAttribute('href','#plan-j2-'+j2Mode);}
  else if(mode){$('build-selected-name').textContent=buildHelp[mode][0];$('build-selected-icon').setAttribute('href','#plan-'+mode);}
 }
+/** Mirror only the native resolved shape in the existing plan. The catalogue
+ * label resets when its preview is hidden; leave the direct button text node
+ * (and all existing cost/detail nodes) in place. */
+function reflectDeckPresentation(angleSol?:number){
+ const form=activeDeckIdentity(mode,angleSol,catalogueBrowsing());
+ const button=$<HTMLButtonElement>('build-deck'),icon=button.querySelector('use')!,label=button.lastChild;
+ if(label?.nodeType===Node.TEXT_NODE&&label.nodeValue!==form.catalogueName)label.nodeValue=form.catalogueName;
+ if(button.getAttribute('aria-label')!==form.catalogueName)button.setAttribute('aria-label',form.catalogueName);
+ const href='#plan-'+form.icon;
+ if(icon.getAttribute('href')!==href)icon.setAttribute('href',href);
+ if(mode==='caillebotis'){
+   const name=$('build-selected-name'),selected=$('build-selected-icon'),help=$('build-help-name');
+   if(name.textContent!==form.name)name.textContent=form.name;
+   if(selected.getAttribute('href')!==href)selected.setAttribute('href',href);
+   if(help.textContent!==form.name)help.textContent=form.name;
+ }
+}
 const builderPocketMedia=matchMedia('(orientation:landscape) and (min-width:761px) and (min-height:360px)');
 const builderPocketSources=[
  document.querySelector<HTMLElement>('#hud .quest-panel')!,
@@ -450,6 +469,9 @@ canvas.addEventListener('hero-upgrades-status',()=>{if(!intro.hidden)heroEntry()
 canvas.addEventListener('station-upgrades-status',()=>{if(started){refreshAxeBook();refreshStationBook();if(!menu.hidden)modelStatus();}});
 canvas.addEventListener('ateliers-model-status',()=>{if(started){refreshAxeBook();refreshStationBook();if(!menu.hidden)modelStatus();}});
 canvas.addEventListener('station-mounted-status',()=>{if(started){refreshAxeBook();refreshStationBook();if(!menu.hidden)modelStatus();}});
+const refreshFloorUI=()=>{if(started){refreshFloorBook();if(!menu.hidden)modelStatus();}};
+canvas.addEventListener('floor-bearing-status',refreshFloorUI);
+canvas.addEventListener('floor-bearing-mounted-status',refreshFloorUI);
 function finishBoatRestore(){if(boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden&&!(cablePreserveEntry&&cableTransitBarrier())){boatSavePending=false;save();}}
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
   if(!heroReady()){feedback('Attends le vrai modèle du Naufragé avant de reprendre.',false);return false;}
@@ -737,8 +759,12 @@ function modelStatus(){
   const models=text+(hasFenetre?' — Mur à fenêtre I · '+atelierLabel(canvas.dataset.fenetre):'')+(hasFenetreII?' — Mur à fenêtre II · '+atelierLabel(canvas.dataset.fenetreII):'')+(s.enemy&&s.region==='home'?' — Fend-Sel · '+atelierLabel(canvas.dataset.fendSel):'')+(s.region==='shoal'&&s.shoalVisited?' — Patelle · '+atelierLabel(canvas.dataset.patelleModele)+' — Pare-vent · '+atelierLabel(canvas.dataset.creteVestige):'')+(canvas.dataset.ferrureModele?' — Ferrures · '+atelierLabel(canvas.dataset.ferrureModele):'')+(hasPoissons?' — Poissons de Veillemer · '+(poissonsVeillemer==='blender'?'Blender':poissonsVeillemer==='erreur'?'Indisponibles (à recharger)':'Chargement'):'')+(hasOptique?' — Optique des amers · '+(optiqueAmers==='blender'?'Blender':optiqueAmers==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasConstruction?' — Mur II et porte · '+(constructionBois==='blender'?'Blender':constructionBois==='indisponible'?'indisponible (à recharger)':'chargement')+(Number(murIITemporaire)>0?' · Mur II affiché provisoirement en Mur I':''):'')+(hasRefuge?' — Refuge sous roche · '+atelierLabel(refugeRoche):'')+(hasQuayVisual?' — Quai de départ · '+atelierLabel(quayReady()?'blender':quaiRivage==='indisponible'?'indisponible':'chargement'):'')+(hasQuay?' — Treuil · '+(treuilRivage==='rivage'?'Blender Rivage provisoire'+(canvas.dataset.treuilTransport==='indisponible'?' (dédié indisponible, à recharger)':''):label(treuilRivage)):'')+' — Ressources · '+(ressources==='rivage'?'Blender Rivage provisoire':label(ressources))+(hasCanot?' — Canot · '+atelierLabel(canot):'')+(hasBasket?' — Bac du câble · '+atelierLabel(bacCable):'')+(hasHearth?' — Foyer · '+(foyer==='rivage'?'Blender Rivage provisoire':atelierLabel(foyer)):'')+(hasWall?' — Mur · '+(mur==='rivage'?'Blender Rivage provisoire':atelierLabel(mur)):'')+(hasRoof?' — Abri construit · '+(toit==='rivage'?'Blender Rivage provisoire':atelierLabel(toit)):'')+(hasRecovered?' — Voile récupérée · '+(voileRefuge==='rivage'?'Blender Rivage provisoire':atelierLabel(voileRefuge)):'')+(creatureBlocked()==='lisiere'||lisiereVisible==='true'?' — Bête de lisière · '+(lisiere==='blender'?'Blender':lisiere==='indisponible'?'indisponible':'chargement'):'');
   const hasCarrelet=s.region==='shoal'&&s.shoalVisited&&!!canvas.dataset.carreletStructure;
   const allModels=models+(s.j2?.kits.length||j2Mode||canvas.dataset.j2Model==='indisponible'?' — Palier J2 · '+atelierLabel(canvas.dataset.j2Model):'')+(s.j2?.kits.some(k=>k.extension)||j2Mode==='extension'||canvas.dataset.j3Model==='indisponible'?' — Terrasse J3 · '+atelierLabel(j3Failed()?'indisponible':canvas.dataset.j3Model==='blender'&&(!s.j2?.kits.some(k=>k.extension)||canvas.dataset.j3Mounted===j3MountKey(s))?'blender':'chargement'):'')+(hasCarrelet?' — Carrelet · '+atelierLabel(canvas.dataset.carreletStructure)+' — Contrepoids · '+atelierLabel(canvas.dataset.contrepoidsModele):'');
-  if($('models-status').textContent!==allModels+calcaireText+upgradeText+baseGearText+stationText+canopyText)$('models-status').textContent=allModels+calcaireText+upgradeText+baseGearText+stationText+canopyText;
-  $('retry-models').hidden=!baseGearRetry&&canvas.dataset.fenetre!=='indisponible'&&canvas.dataset.fenetreII!=='indisponible'&&canvas.dataset.j3Model!=='indisponible'&&canvas.dataset.j3MountState!=='indisponible'&&canvas.dataset.j2Model!=='indisponible'&&canopyStatus!=='indisponible'&&pack!=='indisponible'&&stationStatus!=='indisponible'&&upgradeStatus!=='indisponible'&&canvas.dataset.ferrureModele!=='indisponible'&&!carreletHeldBlocked()&&(!hasCarrelet||canvas.dataset.carreletStructure==='blender'&&canvas.dataset.contrepoidsModele==='blender')&&(!s.enemy||canvas.dataset.fendSel==='blender')&&!lisiereBlocked()&&!constructionBlocked()&&!cableTransitBarrier()&&constructionBois==='blender'&&rivage==='blender'&&hero==='blender'&&axeStatus()!=='indisponible'&&(!s.axe||axeStatus()==='blender')&&(!hasBench||(hasII?pack:bench)==='blender')&&(!hasDeck||pack==='blender')&&(!hasTriangles||triangles==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender'&&tetherCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuayVisual||quayReady())&&(!hasQuay||treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur')&&(!hasHalle||halleCite!=='erreur')&&(!hasAulnaie||aulnaieOuvrages!=='erreur')&&(!hasGestes||gouletGestes!=='erreur')&&calcaire!=='erreur'&&(!hasPoissons||poissonsVeillemer!=='erreur')&&(!hasOptique||optiqueAmers!=='erreur');
+  const floorStates=s.buildings.filter(b=>b.kind==='caillebotis'&&b.floorBearing&&b.angleSol===undefined&&legacyBuildingShore(b)===s.region).map(b=>scene.floorVisual(s,b.id));
+  const mountedFloors=floorStates.filter(v=>v==='porteur').length,provisionalFloors=floorStates.filter(v=>v==='provisoire').length;
+  const floorText=floorStates.length?' — Planchers porteurs · '+mountedFloors+' Blender'+(provisionalFloors?' · '+provisionalFloors+' ancien modèle Blender provisoire':'')+(floorStates.length>mountedFloors+provisionalFloors?' · '+(floorStates.length-mountedFloors-provisionalFloors)+' non monté':''):'';
+  const displayModels=allModels+calcaireText+upgradeText+baseGearText+stationText+canopyText+floorText;
+  if($('models-status').textContent!==displayModels)$('models-status').textContent=displayModels;
+  $('retry-models').hidden=!(floorStates.some(v=>v==='provisoire'||v==='aucun')&&canvas.dataset.floorBearingModel==='indisponible')&&!baseGearRetry&&canvas.dataset.fenetre!=='indisponible'&&canvas.dataset.fenetreII!=='indisponible'&&canvas.dataset.j3Model!=='indisponible'&&canvas.dataset.j3MountState!=='indisponible'&&canvas.dataset.j2Model!=='indisponible'&&canopyStatus!=='indisponible'&&pack!=='indisponible'&&stationStatus!=='indisponible'&&upgradeStatus!=='indisponible'&&canvas.dataset.ferrureModele!=='indisponible'&&!carreletHeldBlocked()&&(!hasCarrelet||canvas.dataset.carreletStructure==='blender'&&canvas.dataset.contrepoidsModele==='blender')&&(!s.enemy||canvas.dataset.fendSel==='blender')&&!lisiereBlocked()&&!constructionBlocked()&&!cableTransitBarrier()&&constructionBois==='blender'&&rivage==='blender'&&hero==='blender'&&axeStatus()!=='indisponible'&&(!s.axe||axeStatus()==='blender')&&(!hasBench||(hasII?pack:bench)==='blender')&&(!hasDeck||pack==='blender')&&(!hasTriangles||triangles==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender'&&tetherCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuayVisual||quayReady())&&(!hasQuay||treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur')&&(!hasHalle||halleCite!=='erreur')&&(!hasAulnaie||aulnaieOuvrages!=='erreur')&&(!hasGestes||gouletGestes!=='erreur')&&calcaire!=='erreur'&&(!hasPoissons||poissonsVeillemer!=='erreur')&&(!hasOptique||optiqueAmers!=='erreur');
 }
 function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:SoundId='erreur',passive=false){
   watching=null;
@@ -1028,13 +1054,15 @@ function renderGhost(){
   if(!scene)return;
   if(!construction.hidden)reflectPlanFamilies();
   if(catalogueBrowsing()){
+    reflectDeckPresentation();
     ferrurePreviewValid=false;scene.setGhost(null,null,angle,false);scene.setJ2Ghost(null,false,false,false);scene.setJ3Ghost(null,null,false);
     if(j2Mode){$('build-placement-status').dataset.valid='false';$<HTMLButtonElement>('place').disabled=true;updatePlaceAppearance(false);}
     return;
   }
-  if(j2Mode){renderJ2Ghost();return;}
+  if(j2Mode){reflectDeckPresentation();renderJ2Ghost();return;}
   scene.setJ2Ghost(null,false,false,false);scene.setJ3Ghost(null,null,false);
   if(movingId){
+    reflectDeckPresentation();
     if(blocked()||session.excursion||atSea(s)){cancelBuild();return;}
     const raw=placement??getFront();
     const unavailable=buildModelStatus('etabli')!=='blender'?buildModelMessage('etabli'):'';
@@ -1050,6 +1078,7 @@ function renderGhost(){
     return;
   }
   const resolved=mode?resolvePlace():null,p=resolved?.pose??null;
+  reflectDeckPresentation(construction.hidden?undefined:p?.angleSol);
   ferrurePreviewValid=!!mode&&!!p&&checkBuild(mode,p,p.a,allowCrate).ok&&!cableBuildBlocked(s,cableAssetsReady(),mode,p);
   updateAnchorStatus(resolved?.anchor,ferrurePreviewValid);if(mode)updatePlaceAppearance(ferrurePreviewValid);
   scene.setGhost?.(isFloorMode()&&!selectedFloor?null:mode,p,p?.a??angle,ferrurePreviewValid,isFloorMode()?selectedFloor:undefined);
@@ -1618,6 +1647,17 @@ function cardIcon(href:string,viewBox:string){
   svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
   use.setAttribute('href',href);svg.append(use);return svg;
 }
+function refreshFloorBook(){
+  if(!book.open||category!==3)return;
+  for(const label of book.querySelectorAll<HTMLElement>('[data-floor-bearing-visual]')){
+    const id=label.dataset.floorBearingVisual!,b=s.buildings.find(o=>o.id===id&&o.kind==='caillebotis'&&o.angleSol===undefined);
+    if(!b)continue;
+    const visual=scene.floorVisual(s,id);
+    label.dataset.visual=visual;label.textContent=floorVisualLabel(!!b.floorBearing,visual);
+    const retry=label.parentElement?.querySelector<HTMLButtonElement>('[data-floor-bearing-retry]');
+    if(retry)retry.hidden=visual!=='aucun'&&visual!=='provisoire';
+  }
+}
 function refreshStationBook(){
   if(!book.open)return;
   for(const button of book.querySelectorAll<HTMLButtonElement>('[data-station-upgrade-action]')){
@@ -1660,9 +1700,11 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const samePost=focus?.id===b.id;
     if(samePost){title.tabIndex=-1;nextFocus=title;}
     const distance=dist(b,s.player),close=distance<=3.5;
-    title.textContent=(b.kind==='fenetre'&&b.windowShutters!==undefined?'Mur à fenêtre II':buildingNames[b.kind]+(b.improved||b.braced||b.kind==='etabli'&&stock(s).bench2?' II':''))+' n° '+b.id.slice(5);
-    title.prepend(planIcon(b.kind==='fenetre'&&b.windowShutters!==undefined?'fenetre2':b.kind==='mur'&&b.braced?'mur2':b.kind==='etabli'&&stock(s).bench2?'etabli2':
-      b.kind==='jardin'&&b.improved?'jardin2':b.kind==='scierie'&&b.improved?'scierie2':b.kind));
+    const square=b.kind==='caillebotis'&&b.angleSol===undefined;
+    const deck=b.kind==='caillebotis'&&b.angleSol!==undefined?deckIdentity(b.angleSol):null;
+    title.textContent=(square?floorCampTitle(!!b.floorBearing):deck?.name??(b.kind==='fenetre'&&b.windowShutters!==undefined?'Mur à fenêtre II':buildingNames[b.kind]+(b.improved||b.braced||b.kind==='etabli'&&stock(s).bench2?' II':'')))+' n° '+b.id.slice(5);
+    title.prepend(planIcon(square?floorCampIcon(!!b.floorBearing):deck?.icon??(b.kind==='fenetre'&&b.windowShutters!==undefined?'fenetre2':b.kind==='mur'&&b.braced?'mur2':b.kind==='etabli'&&stock(s).bench2?'etabli2':
+      b.kind==='jardin'&&b.improved?'jardin2':b.kind==='scierie'&&b.improved?'scierie2':b.kind)));
     const range=document.createElement('span');
     range.textContent=distance.toFixed(1).replace('.',',')+' m';
     title.append(range);
@@ -1677,6 +1719,11 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const dependents=b.floorBearing?supportDependents(b.id,s.buildings):[];
     const occupiedFloor=!!b.floorBearing&&floorContains(b,s.player);
     if(b.kind==='caillebotis'&&b.angleSol===undefined){
+      const visual=scene.floorVisual(s,b.id),label=document.createElement('p');
+      label.dataset.floorBearingVisual=b.id;label.dataset.visual=visual;label.textContent=floorVisualLabel(!!b.floorBearing,visual);card.append(label);
+      const retry=document.createElement('button');retry.type='button';retry.dataset.floorBearingRetry=b.id;
+      retry.textContent=b.floorBearing?'Recharger le porteur 3D':'Recharger ce caillebotis 3D';retry.hidden=visual!=='aucun'&&visual!=='provisoire';
+      retry.onclick=()=>{if(book.open&&!session.excursion&&s.buildings.includes(b)){scene.retryFloorModel(s,b.id);refreshFloorBook();}};card.append(retry);
       const info=document.createElement('p');info.textContent=b.floorBearing?'Plancher porteur'+(dependents.length?' · Casier n° '+dependents.map(id=>id.slice(5)).join(', ')+' repose ici.':''):'Caillebotis au sol · activation facultative.';card.append(info);
       if(occupiedFloor){const hint=document.createElement('p');hint.textContent='Quitte le plancher avant de le démonter ou le déclasser.';card.append(hint);}
       if(close){const toggle=document.createElement('button');toggle.type='button';toggle.textContent=b.floorBearing?'Déclasser le plancher':'Activer comme plancher porteur';toggle.disabled=!!dependents.length||occupiedFloor||canvas.dataset.ateliers!=='blender';toggle.onclick=()=>{if(!b.floorBearing&&cableBuildBlocked(s,cableAssetsReady(),'caillebotis',b)){$('book-note').textContent=cableModelMessage();return;}const r=setFloorBearing(s,b.id,!b.floorBearing);outcome(r,'outil');drawBook();$('book-note').textContent=r.why;};card.append(toggle);}
@@ -1858,9 +1905,10 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
   }
   if(s.region==='home')for(const k of s.j2?.kits??[]){
     const card=document.createElement('article'),title=document.createElement('strong'),info=document.createElement('p'),distance=dist(k,s.player);
-    card.className='camp-card';title.append(planIcon('j2-kit'),'Palier n° '+k.id.slice(5)+' · +72 cm');
+    const identity=j2CampIdentity(k);
+    card.className='camp-card';title.append(planIcon(identity.icon),identity.title);
     const range=document.createElement('span');range.textContent=distance.toFixed(1).replace('.',',')+' m';title.append(range);
-    info.textContent=k.extension?'Huit pilotis · Terrasse 1,50 × 3 m · Rampe reliée':k.ramp?'Quatre pilotis · Rampe reliée':'Quatre pilotis · Rampe à relier';card.append(title,info);list.append(card);
+    info.textContent=identity.detail;card.append(title,info);list.append(card);
     if(distance>3.5)continue;
     if(!k.ramp){
       const ramp=document.createElement('button');ramp.type='button';ramp.textContent='Relier une rampe · '+j2CostText('ramp');

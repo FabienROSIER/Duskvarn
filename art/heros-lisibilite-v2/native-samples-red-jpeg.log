@@ -1,0 +1,10 @@
+THREE.GLTFLoader: Couldn't load texture blob:nodedata:e7c6770c-b8c1-4860-a5a2-8dd1cb4db906
+file://<source .132>/src/heros-blender.ts:28
+  if(!rig.ok){releaseStaticModel(scene);throw Error(rig.reason);}
+                                              ^
+
+Error: Texture absente ou budget graphique dépassé.
+    at makeBlenderHero (file://<source .132>/src/heros-blender.ts:28:47)
+    at async file://<art>/pose-samples.mjs:16:9
+
+Node.js v24.24.0

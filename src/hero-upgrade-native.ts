@@ -1,6 +1,6 @@
 import {Box3,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,Object3D,SkinnedMesh} from 'three';
 import {createStrictHeroSlot,type HeroStatus} from './hero-strict-slot.ts';
-const authored={Hache1:{tri:278,bounds:[-.086,-.439,-.0896,.2342,.468,.2872]},Hache2:{tri:324,bounds:[-.2048,-.439,-.2504,.2318,.486,.292]},Pic:{tri:232,bounds:[-.3255,-.180,-.154908,.4185,.605,.188724]},Veste:{tri:1008,bounds:[-.519,1.336067,-.24435,.519,1.885039,.361789]}} as const;
+const authored={Hache1:{tri:278,vertices:598,bounds:[-.086,-.439,-.0896,.22508,.468,.2872]},Hache2:{tri:324,vertices:700,bounds:[-.19736,-.439,-.2504,.22244,.486,.292]},Pic:{tri:232,vertices:472,bounds:[-.3255,-.180,-.154908,.4185,.605,.188724]},Veste:{tri:1008,vertices:1252,bounds:[-.519,1.336067,-.24435,.519,1.885039,.361789]}} as const;
 type Name=keyof typeof authored;
 type Gear='axe'|'pic'|'cape';
 const gears=['axe','pic','cape'] as const;
@@ -36,8 +36,10 @@ export function inspectHeroUpgradePack(root:Object3D){
   const matches=root.children.filter(n=>n.name===name);if(matches.length!==1)return false;
   const mesh=matches[0];if(!(mesh instanceof Mesh)||mesh instanceof SkinnedMesh||mesh instanceof InstancedMesh||mesh.children.length||mesh.morphTargetInfluences?.length)return false;
   const {geometry:g,material:m}=mesh,p=g.getAttribute('position'),n=g.getAttribute('normal'),u=g.getAttribute('uv');
-  if(!(m instanceof MeshStandardMaterial)||!m.map||m.transparent||m.opacity!==1||m.emissiveMap||m.emissive.r||m.emissive.g||m.emissive.b||
-    g.index?.count!==authored[name].tri*3||!p||!n||!u||p.itemSize!==3||n.itemSize!==3||u.itemSize!==2||n.count!==p.count||u.count!==p.count||
+  const image=m instanceof MeshStandardMaterial?m.map?.image:undefined;
+  const atlas=typeof image==='object'&&image!==null&&'width' in image&&'height' in image&&image.width===512&&image.height===256;
+  if(!(m instanceof MeshStandardMaterial)||!m.map||!atlas||m.transparent||m.opacity!==1||m.emissiveMap||m.emissive.r||m.emissive.g||m.emissive.b||
+    g.index?.count!==authored[name].tri*3||!p||!n||!u||p.count!==authored[name].vertices||p.itemSize!==3||n.itemSize!==3||u.itemSize!==2||n.count!==p.count||u.count!==p.count||
     ![p,n,u].every(a=>Array.from(a.array).every(Number.isFinite))||Array.from(g.index.array as ArrayLike<number>).some(v=>!Number.isInteger(v)||v<0||v>=p.count)||
     Array.from(u.array as ArrayLike<number>).some(v=>v<-.00001||v>1.00001))return false;
   if([root,mesh].some(o=>o.matrixWorld.elements.some((v,i)=>!Number.isFinite(v)||Math.abs(v-identity[i])>1e-5)))return false;
@@ -45,6 +47,20 @@ export function inspectHeroUpgradePack(root:Object3D){
   materials.add(m);
  }
  return materials.size===1;
+}
+/** Art B10: open the native upper-arm roll only for a mounted, visible I/II.
+ * Walking speed is already continuously filtered by the renderer. The action
+ * lead-in/recovery blend is independent of reduced animation strength and is
+ * exactly zero throughout the existing strike/contact phase. No tool offset. */
+export function heroAxeCarryOpening(mounted:string,visible:boolean,speed:number,ready:number,action?:{kind:string;t:number}){
+ if((mounted!=='Hache1'&&mounted!=='Hache2')||!visible||!Number.isFinite(speed)||speed<0||!Number.isFinite(ready))return 0;
+ const clamp=(n:number)=>Math.max(0,Math.min(1,n)),smooth=(n:number)=>{const u=clamp(n);return u*u*(3-2*u);};
+ let gesture=1;
+ if(action){
+  if(!['chop','slash'].includes(action.kind)||!Number.isFinite(action.t)||action.t<0||action.t>1)return 0;
+  const t=action.t;gesture=t<1/12?1-smooth(t*12):t>11/12?smooth((t-11/12)*12):0;
+ }
+ return Math.PI/18*clamp(1-speed/2)*smooth(ready)*gesture;
 }
 export function isHeroUpgradeRecipe(id:string){return ['lame','axe2','pick2','jacket2'].includes(id);}
 /** Le pack reste hors scène. Les clones partagent son atlas; un seul modèle par ancrage. */

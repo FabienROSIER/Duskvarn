@@ -1,0 +1,10 @@
+file://<art>/pose-samples.mjs:28
+ for(const a of angles){const effective=a*weight;arm.quaternion.copy(original).multiply(new T.Quaternion().setFromAxisAngle(axis,-effective*Math.PI/180));parent.updateMatrixWorld(true);for(const mesh of body)mesh.skeleton.update();const rel=grip.matrixWorld.clone().invert().multiply(gear.matrixWorld),handRel=hand.matrixWorld.clone().invert().multiply(grip.matrixWorld);const gripError=md(grip0,rel),handError=md(hand0,handRel),lengthError=Math.abs(length0-world(arm).distanceTo(world(hand)));maxGrip=Math.max(maxGrip,gripError);maxHand=Math.max(maxHand,handError);maxLength=Math.max(maxLength,lengthError);if(Math.max(gripError,handError,lengthError)>1e-8)throw Error(JSON.stringify({msg:'Floating tool or changed hand contact',tier,cape,reduced,phase,a,effective,gripError,handError,lengthError}));
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ^
+
+Error: {"msg":"Floating tool or changed hand contact","tier":1,"cape":"none","reduced":false,"phase":"idle","a":10,"effective":10,"gripError":2.220446049250313e-16,"handError":4.440892098500626e-16,"lengthError":1.1486506190649948e-8}
+    at snapshot (file://<art>/pose-samples.mjs:28:665)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file://<art>/pose-samples.mjs:38:2
+
+Node.js v24.24.0
