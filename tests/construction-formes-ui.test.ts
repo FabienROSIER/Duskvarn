@@ -57,5 +57,6 @@ test('formes : quatre SVG propres 24 px, aucun nouveau plan/recette, symboles ex
  assert.equal((html.match(/data-build="caillebotis"/g)??[]).length,1);
  assert.equal((html.match(/data-build="j2-extension"/g)??[]).length,1);
  assert.ok(!html.includes('data-build="caillebotis45"'));assert.ok(!html.includes('data-build="j3-terrasse"'));
- assert.match(html,/<span id="build-deck-label">Caillebotis II<\/span>/);
+ const deck=html.match(/<button[^>]*id="build-deck"[^>]*>(.*?)<\/button>/)?.[1];
+ assert.ok(deck?.endsWith('</span>Caillebotis II'),'le dernier enfant doit rester le texte direct du plan historique');
 });
