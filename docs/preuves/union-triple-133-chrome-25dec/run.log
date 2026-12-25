@@ -1,0 +1,20 @@
+[WebServer] (node:19) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:57) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/approvisionnement-ui.spec.ts:69:2 › appoint réel gardé › vrai casier porté : transport du plancher arrêté, reprise réelle obligatoire, puis appoint (33.0s)
+  ✓  2 tests/construction-formes-ui.spec.ts:18:2 › formes actives 320×480 › angle réel choisi, pictogramme actif, retour Libre et cibles historiques intactes (24.4s)
+  ✓  3 tests/construction-formes-ui.spec.ts:18:2 › formes actives 844×390 › angle réel choisi, pictogramme actif, retour Libre et cibles historiques intactes (24.1s)
+  ✓  4 tests/construction-formes-ui.spec.ts:67:2 › formes possédées Camp 320×480 › angles possédés exacts et terrasse composée puis palier après remboursement natif (10.7s)
+  ✓  5 tests/floor-bearing-visual.spec.ts:19:1 › porteur 320×480 : activation gratuite, auto-casier même en panne optionnelle, vrai reçu et retry local (14.3s)
+  ✓  6 tests/floor-bearing-visual.spec.ts:33:1 › porteur 844×390 : ancien vrai carnet, J5 sur base provisoire et nouveau vrai porteur, paiement exact sans global freeze (32.7s)
+  ✓  7 tests/hero-upgrade-native.spec.ts:7:1 › carnet natif : base, tranchant, puis modèles complets II persistants (28.4s)
+  ✓  8 tests/hero-upgrade-native.spec.ts:22:1 › panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique (15.7s)
+
+  8 passed (3.1m)

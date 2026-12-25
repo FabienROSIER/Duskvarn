@@ -1,0 +1,10 @@
+Listing tests:
+  approvisionnement-ui.spec.ts:69:2 › appoint réel gardé › vrai casier porté : transport du plancher arrêté, reprise réelle obligatoire, puis appoint
+  construction-formes-ui.spec.ts:18:2 › formes actives 320×480 › angle réel choisi, pictogramme actif, retour Libre et cibles historiques intactes
+  construction-formes-ui.spec.ts:18:2 › formes actives 844×390 › angle réel choisi, pictogramme actif, retour Libre et cibles historiques intactes
+  construction-formes-ui.spec.ts:67:2 › formes possédées Camp 320×480 › angles possédés exacts et terrasse composée puis palier après remboursement natif
+  floor-bearing-visual.spec.ts:19:1 › porteur 320×480 : activation gratuite, auto-casier même en panne optionnelle, vrai reçu et retry local
+  floor-bearing-visual.spec.ts:33:1 › porteur 844×390 : ancien vrai carnet, J5 sur base provisoire et nouveau vrai porteur, paiement exact sans global freeze
+  hero-upgrade-native.spec.ts:7:1 › carnet natif : base, tranchant, puis modèles complets II persistants
+  hero-upgrade-native.spec.ts:22:1 › panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique
+Total: 8 tests in 4 files
