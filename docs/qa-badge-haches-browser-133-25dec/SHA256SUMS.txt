@@ -1,0 +1,15 @@
+0de413db93d0ce5bc76a669626f443a74daec0c2ad09fcefb40f701e232dc4b4  qa-ui-badge-browser/result.json
+1daa1515f24ddb3f8f251c0d80386bb925c9fcbf25573a14a308571f4d1978c0  qa-ui-badge-browser/run.log
+91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903  qa-ui-badge-browser/test-results/.last-run.json
+6128a1a2f97731a9c71810abc0238a1e2a728399f654d53d5ad24c3b37e457d1  qa-ui-badge-browser/test-results/axe-ui-320×480-badge-Hache-3a79b--réel-et-Frapper-utilisable/base.png
+ef8db4c7935e89579c2f55024f3546557b89391f5d4f1e43b3babe00853f7a62  qa-ui-badge-browser/test-results/axe-ui-320×480-badge-Hache-3a79b--réel-et-Frapper-utilisable/hache-I.png
+62ce0a4d950450361ebac904db46cdd0056bdaacda91add6d979b0c2e1b03107  qa-ui-badge-browser/test-results/axe-ui-320×480-badge-Hache-3a79b--réel-et-Frapper-utilisable/hache-II.png
+08e2c5f09f756bddb6e62d3affd91a4214da85f8da3cad728b235f48b9649904  qa-ui-badge-browser/test-results/axe-ui-320×480-badge-Hache-3a79b--réel-et-Frapper-utilisable/pause-II.png
+ad4a912fc1162f662d88b6f6b7c38e94e5fa15e5b70181c3243f95597b71229d  qa-ui-badge-browser/test-results/axe-ui-844×390-badge-Hache-17ad7--réel-et-Frapper-utilisable/base.png
+31f94a522db49dcf2d6e27b79bba07b1a55fb45374b28d0431707f3018163d06  qa-ui-badge-browser/test-results/axe-ui-844×390-badge-Hache-17ad7--réel-et-Frapper-utilisable/hache-I.png
+bdf18781150b5805da023d32cc33949a8778f880fee8d78097b41d478174123c  qa-ui-badge-browser/test-results/axe-ui-844×390-badge-Hache-17ad7--réel-et-Frapper-utilisable/hache-II.png
+771098641301fa618f4d083d843dd5c7375fd0e2bd7e6b7c0616144e8d2cd082  qa-ui-badge-browser/test-results/axe-ui-844×390-badge-Hache-17ad7--réel-et-Frapper-utilisable/pause-II.png
+9ee26749eb61c298a06cd7b7c30ba240120d01532f68e246c4681bc0c643274c  qa-ui-badge-browser/test-results/axe-ui-fallback-844×390-Ha-96810-laration-fictive-aucun-coût/base-provisoire.png
+a8ae1c5fd4a0b741a698d8163c567b35aa7263d93dfac68b7ed725affba5368e  qa-ui-badge-browser/test-results/axe-ui-fallback-844×390-Ha-96810-laration-fictive-aucun-coût/pause-absent.png
+1f5e6c6a817c27d3057e22cd7bd5940eb5356f31d83c1311e1510bc784ce788c  qa-ui-badge-browser/test-results/axe-ui-fallback-844×390-Ha-96810-laration-fictive-aucun-coût/pause-provisoire.png
+575561804820e5f6271d85adaaf5a00e935ae7b4ce0019edec814eb221b3aa44  qa-ui-badge-browser/test-results/axe-ui-fallback-844×390-Ha-96810-laration-fictive-aucun-coût/pause-retry-II.png
