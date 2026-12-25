@@ -77,7 +77,7 @@ text{font-family:"Source Sans 3","DejaVu Sans",Arial,sans-serif;fill:#132834}
 <rect x="250" y="253" rx="5" width="58" height="44" class="button"/>
 <text x="279" y="280" text-anchor="middle" class="gaming" font-size="12">Fermer</text>
 <use href="#plan-caillebotis90" x="104" y="307" width="22" height="22" class="icon" style="color:#edba67"/>
-<text x="132" y="322" class="gaming" font-weight="700" font-size="13">Caillebotis 73°</text>
+<text x="132" y="315" class="gaming" font-weight="700" font-size="12">Caillebotis</text><text x="132" y="330" class="gaming" font-weight="700" font-size="12">73°</text>
 <rect x="232" y="300" width="76" height="44" rx="5" class="button"/>
 <text x="270" y="319" text-anchor="middle" class="gaming" font-size="12">Changer</text><text x="270" y="333" text-anchor="middle" class="gaming" font-size="12">de plan</text>
 <text x="105" y="361" class="gaming small">Aide du plan existante</text>
@@ -104,7 +104,7 @@ text{font-family:"Source Sans 3","DejaVu Sans",Arial,sans-serif;fill:#132834}
 <use href="#plan-j2-kit" x="692" y="143" width="20" height="20" class="icon" style="color:#edba67"/>
 <text x="716" y="157" font-size="12" class="gaming">Palier + pilotis</text><text x="692" y="181" font-size="11" class="gaming">Prix existant</text>
 <rect x="536" y="196" width="143" height="42" rx="5" class="button"/><text x="544" y="222" font-size="12" class="gaming">Rampe liée</text>
-<rect x="685" y="196" width="145" height="42" rx="5" class="button"/><use href="#plan-j2-extension" x="692" y="204" width="20" height="20" class="icon" style="color:#edba67"/><text x="716" y="221" font-size="12" class="gaming">Extension +1,50 m</text>
+<rect x="685" y="196" width="145" height="42" rx="5" class="button"/><use href="#plan-j2-extension" x="692" y="204" width="20" height="20" class="icon" style="color:#edba67"/><text x="716" y="214" font-size="12" class="gaming">Extension</text><text x="716" y="229" font-size="12" class="gaming">+1,50 m</text>
 <rect x="536" y="244" width="294" height="39" fill="#294243" stroke="#ad975b"/><text x="544" y="259" font-size="12" class="gold" font-weight="700">Caillebotis 135°</text><text x="544" y="275" font-size="11.5" class="gaming">Aide du plan existante, ancrage identique.</text>
 <text x="540" y="300" class="gaming small">Il faut 3 bois, 1 pierre</text><text x="540" y="316" class="gold small">Le titre garde l’angle, même en refus.</text>
 <rect x="536" y="330" width="92" height="44" rx="5" class="button" /><text x="582" y="357" text-anchor="middle" font-size="12" class="gaming">Lié</text><rect x="632" y="330" width="94" height="44" rx="5" class="button" /><text x="679" y="357" text-anchor="middle" font-size="12" class="gaming">Pivoter</text><rect x="730" y="330" width="100" height="44" rx="5" fill="#344747" stroke="#af9b77" /><text x="780" y="357" text-anchor="middle" font-size="12" class="gaming">Poser ici</text>
@@ -116,7 +116,7 @@ text{font-family:"Source Sans 3","DejaVu Sans",Arial,sans-serif;fill:#132834}
 <rect width="320" height="148" rx="6" fill="#f5e6bf" stroke="#ad975b"/>
 <use href="#plan-caillebotis90" x="8" y="16" width="24" height="24" class="icon" style="color:#132834"/>
 <text x="40" y="33" font-size="15" class="h">Caillebotis 73° n° 8</text><text x="311" y="33" text-anchor="end" fill="#195c54" font-size="13">1,4 m</text>
-<text x="12" y="57" font-size="12" class="sub">Forme possédée, angle enregistré : 73°.</text><text x="12" y="78" fill="#893f28" font-size="13">▸ Démontage</text>
+<text x="12" y="58" fill="#893f28" font-size="13">▸ Démontage</text><text x="12" y="87" font-size="12" class="sub">Angle enregistré dans le titre ; pas de ligne ajoutée.</text>
 <text x="12" y="125" class="sub">Même carte, mêmes commandes natives.</text>
 </g>
 <g transform="translate(365 766)">
