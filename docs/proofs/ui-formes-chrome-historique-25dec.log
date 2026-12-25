@@ -1,0 +1,283 @@
+[WebServer] (node:25) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:38) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:63) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/caillebotis.spec.ts:28:1 › construire un caillebotis II en tactile et le reprendre (15.2s)
+  ✓   2 tests/caillebotis.spec.ts:31:2 › 844×390 › construire un caillebotis II en tactile et le reprendre (19.5s)
+  ✓   3 tests/construction-catalogue-familles.spec.ts:13:2 › 320×480 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée (23.9s)
+  ✓   4 tests/construction-catalogue-familles.spec.ts:13:2 › 844×390 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée (27.5s)
+{"opened":{"clip":{"x":100,"y":290,"w":206,"h":172,"right":306,"bottom":462},"panel":{"x":94,"y":240,"w":218,"h":232,"right":312,"bottom":472},"joystick":{"x":8,"y":388,"w":84,"h":84,"right":92,"bottom":472},"jump":{"x":156,"y":334,"w":150,"h":44,"right":306,"bottom":378},"scrollTop":0,"scrollHeight":585,"clientHeight":172,"scene":"scene","cards":[{"kind":"mur","b":{"x":100,"y":399.609375,"w":101,"h":59.1875,"right":201,"bottom":458.796875},"inner":[{"x":104,"y":404.609375,"w":20,"h":20,"right":124,"bottom":424.609375},{"x":104,"y":427.609375,"w":93,"h":12.09375,"right":197,"bottom":439.703125},{"x":127,"y":406.40625,"w":18,"h":15,"right":145,"bottom":421.40625}],"visible":true},{"kind":"porte","b":{"x":205,"y":399.609375,"w":101,"h":59.1875,"right":306,"bottom":458.796875},"inner":[{"x":209,"y":404.609375,"w":20,"h":20,"right":229,"bottom":424.609375},{"x":209,"y":427.609375,"w":93,"h":12.09375,"right":302,"bottom":439.703125},{"x":232,"y":406.40625,"w":26,"h":15,"right":258,"bottom":421.40625}],"visible":true},{"kind":"fenetre","b":{"x":100,"y":462.796875,"w":101,"h":83.375,"right":201,"bottom":546.171875},"inner":[{"x":104,"y":467.796875,"w":20,"h":20,"right":124,"bottom":487.796875},{"x":104,"y":490.796875,"w":93,"h":12.09375,"right":197,"bottom":502.890625},{"x":127,"y":469.59375,"w":69,"h":15,"right":196,"bottom":484.59375}],"visible":false},{"kind":"toit","b":{"x":100,"y":569.78125,"w":206,"h":45.09375,"right":306,"bottom":614.875},"inner":[{"x":104,"y":574.78125,"w":20,"h":20,"right":124,"bottom":594.78125},{"x":104,"y":597.78125,"w":198,"h":12.09375,"right":302,"bottom":609.875},{"x":127,"y":576.578125,"w":18,"h":15,"right":145,"bottom":591.578125}],"visible":false},{"kind":"etabli","b":{"x":100,"y":638.484375,"w":101,"h":71.28125,"right":201,"bottom":709.765625},"inner":[{"x":104,"y":643.484375,"w":20,"h":20,"right":124,"bottom":663.484375},{"x":104,"y":666.484375,"w":93,"h":24.1875,"right":197,"bottom":690.671875},{"x":127,"y":645.28125,"w":28,"h":15,"right":155,"bottom":660.28125}],"visible":false},{"kind":"scierie","b":{"x":205,"y":638.484375,"w":101,"h":71.28125,"right":306,"bottom":709.765625},"inner":[{"x":209,"y":643.484375,"w":20,"h":20,"right":229,"bottom":663.484375},{"x":209,"y":666.484375,"w":93,"h":24.1875,"right":302,"bottom":690.671875},{"x":232,"y":645.28125,"w":33,"h":15,"right":265,"bottom":660.28125}],"visible":false},{"kind":"jardin","b":{"x":100,"y":713.765625,"w":101,"h":71.28125,"right":201,"bottom":785.046875},"inner":[{"x":104,"y":718.765625,"w":20,"h":20,"right":124,"bottom":738.765625},{"x":104,"y":741.765625,"w":93,"h":24.1875,"right":197,"bottom":765.953125},{"x":127,"y":720.5625,"w":38,"h":15,"right":165,"bottom":735.5625}],"visible":false},{"kind":"casier","b":{"x":100,"y":808.65625,"w":101,"h":59.1875,"right":201,"bottom":867.84375},"inner":[{"x":104,"y":813.65625,"w":20,"h":20,"right":124,"bottom":833.65625},{"x":104,"y":836.65625,"w":93,"h":12.09375,"right":197,"bottom":848.75},{"x":127,"y":815.453125,"w":30,"h":15,"right":157,"bottom":830.453125}],"visible":false},{"kind":"feu","b":{"x":205,"y":808.65625,"w":101,"h":59.1875,"right":306,"bottom":867.84375},"inner":[{"x":209,"y":820.703125,"w":20,"h":20,"right":229,"bottom":840.703125},{"x":209,"y":843.703125,"w":93,"h":12.09375,"right":302,"bottom":855.796875},{"x":232,"y":822.5,"w":18,"h":15,"right":250,"bottom":837.5}],"visible":false}]}}
+  ✓   5 tests/construction-catalogue-lecture.spec.ts:8:1 › portrait court : une vraie carte entière avant tout défilement, sur le carnet acquis seed42 (18.6s)
+  ✓   6 tests/construction-j3-render.spec.ts:23:78 › J3 sauvegardé : vrais 8 appuis et 2 dalles, reprise haute et retour sol 320×480 (7.8s)
+J3 pulse tactile z {
+  target: -2.75,
+  now: 0.75,
+  input: 0.6421394799054373,
+  after: -0.0833335878296646
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -0.0833335878296646,
+  input: 0.5033946638844231,
+  after: -0.7269649830961038
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -0.7269649830961038,
+  input: 0.4517672277503768,
+  after: -1.3120335352565542
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -1.3120335352565542,
+  input: 0.4238063059449156,
+  after: -1.7935387940983771
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -1.7935387940983771,
+  input: 0.43001152609279714,
+  after: -2.3123488008484765
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -2.3123488008484765,
+  input: 0.30809568992953096,
+  after: -2.5910036399813885
+}
+J3 pulse tactile x {
+  target: 0,
+  now: 1.3500000000000014,
+  input: 0.43946741550986435,
+  after: 0.7869535776143479
+}
+J3 pulse tactile x {
+  target: 0,
+  now: 0.7869535776143479,
+  input: 0.4190731308107609,
+  after: 0.3394023596377522
+}
+J3 pulse tactile x {
+  target: 0,
+  now: 0.3394023596377522,
+  input: 0.2732880401059408,
+  after: 0.12699736085438218
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -4.079336827911512,
+  input: 0.45639288978556486,
+  after: -3.57498865154787
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -3.57498865154787,
+  input: 0.45481538477905686,
+  after: -3.0139880848986893
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -3.0139880848986893,
+  input: 0.23922940054009056,
+  after: -2.8196889697448224
+}
+J3 pulse tactile x {
+  target: 1.35,
+  now: 0.12699736085438218,
+  input: 0.42557084418927044,
+  after: 0.6651623758023888
+}
+J3 pulse tactile x {
+  target: 1.35,
+  now: 0.6651623758023888,
+  input: 0.40156835310910066,
+  after: 1.1108325104944683
+}
+J3 pulse tactile x {
+  target: 1.35,
+  now: 1.1108325104944683,
+  input: 0.22547319539260385,
+  after: 1.272737871271616
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -2.8196889697448224,
+  input: 0.4306019797774584,
+  after: -2.299873863282313
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -2.299873863282313,
+  input: 0.42408298252364446,
+  after: -1.7911475693793415
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -1.7911475693793415,
+  input: 0.4212394032157329,
+  after: -1.2607372330442894
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -1.2607372330442894,
+  input: 0.41165054962842224,
+  after: -0.7731580189856251
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -0.7731580189856251,
+  input: 0.4156212686531565,
+  after: -0.25280728917547446
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -0.25280728917547446,
+  input: 0.40925792676281847,
+  after: 0.23070245244903376
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: 0.23070245244903376,
+  input: 0.33547814482541716,
+  after: 0.6264021871769074
+}
+  ✓   7 tests/construction-j3-ui.spec.ts:82:93 › J3 actual UI extension paid, true seam ascent/reload and removal 320×480 (56.5s)
+J3 pulse tactile z {
+  target: -2.75,
+  now: 0.75,
+  input: 0.6421394799054373,
+  after: -0.0833335878296646
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -0.0833335878296646,
+  input: 0.5033946638844231,
+  after: -0.6930896465031333
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -0.6930896465031333,
+  input: 0.4626318130883348,
+  after: -1.2371594208972665
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -1.2371594208972665,
+  input: 0.4470212679946349,
+  after: -1.8713886540944609
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -1.8713886540944609,
+  input: 0.40559135005850433,
+  after: -2.449138901817247
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -2.449138901817247,
+  input: 0.23387506113533924,
+  after: -2.624583406279185
+}
+J3 pulse tactile x {
+  target: 0,
+  now: 1.3500000000000014,
+  input: 0.40961728324970337,
+  after: 0.7639594732749551
+}
+J3 pulse tactile x {
+  target: 0,
+  now: 0.7639594732749551,
+  input: 0.38500885456934836,
+  after: 0.25186580644216505
+}
+J3 pulse tactile x {
+  target: 0,
+  now: 0.25186580644216505,
+  input: 0.2154786354535705,
+  after: 0.10606605172585049
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -4.191249919889842,
+  input: 0.40858302508989275,
+  after: -3.7342762876635134
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -3.7342762876635134,
+  input: 0.4226715219048417,
+  after: -3.2545996655498266
+}
+J3 pulse tactile z {
+  target: -2.75,
+  now: -3.2545996655498266,
+  input: 0.3400955454118212,
+  after: -2.90798822019043
+}
+J3 pulse tactile x {
+  target: 1.35,
+  now: 0.10606605172585049,
+  input: 0.4326439617772157,
+  after: 0.6018123356520242
+}
+J3 pulse tactile x {
+  target: 1.35,
+  now: 0.6018123356520242,
+  input: 0.4340902220274866,
+  after: 1.2105729285325673
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -2.90798822019043,
+  input: 0.4010629722408757,
+  after: -2.4631331805183097
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -2.4631331805183097,
+  input: 0.41889019148615864,
+  after: -1.9895502922848882
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -1.9895502922848882,
+  input: 0.42768588708641936,
+  after: -1.5017928865882384
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -1.5017928865882384,
+  input: 0.4318177569420553,
+  after: -1.0073786921995405
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -1.0073786921995405,
+  input: 0.4337146187768958,
+  after: -0.3717197015524967
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: -0.3717197015524967,
+  input: 0.3936285526363151,
+  after: 0.061156217858234996
+}
+J3 pulse tactile z {
+  target: 0.75,
+  now: 0.061156217858234996,
+  input: 0.40471340728685856,
+  after: 0.6371001176349349
+}
+  ✓   8 tests/construction-j3-ui.spec.ts:82:93 › J3 actual UI extension paid, true seam ascent/reload and removal 844×390 (1.4m)
+  ✓   9 tests/ui-pictos.spec.ts:6:3 › 320×480 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.0m)
+  ✓  10 tests/ui-pictos.spec.ts:79:3 › 320×480 › Potager et Scierie II ont une gravure distincte sans modifier les commandes du camp (24.3s)
+  ✓  11 tests/ui-pictos.spec.ts:6:3 › 844×390 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés (1.8m)
+  ✓  12 tests/ui-pictos.spec.ts:79:3 › 844×390 › Potager et Scierie II ont une gravure distincte sans modifier les commandes du camp (41.5s)
+
+  12 passed (8.1m)
