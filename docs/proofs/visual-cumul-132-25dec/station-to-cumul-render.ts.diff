@@ -1,0 +1,18 @@
+--- station/src/render.ts	2026-12-24 17:43:40.970048448 +0100
++++ cumul/src/render.ts	2026-12-24 18:04:55.783485332 +0100
+@@ -1,3 +1,4 @@
++import {gearVisualStatus} from './hero-base-gear.ts';
+ import {previewJ3Extension} from './world.ts';
+ import {makeJ3Pack,mountJ3,mountJ3Preview,clearJ3Preview,j3MountKey,j3PreviewKey} from './construction-j3-render.ts';
+ import {planExtension,validateExtension} from './construction-extension.ts';
+@@ -2234,6 +2235,10 @@
+     const picVisible=modern&&hero?.picVisible?'oui':'non';
+     if(canvas.dataset.pic!==picMode)canvas.dataset.pic=picMode;
+     if(canvas.dataset.picVisible!==picVisible)canvas.dataset.picVisible=picVisible;
++    const picModelStatus=gearVisualStatus(!!s.atelier?.pic,!!s.atelier?.pick2,hero?.actualGear.pic,hero?.picStatus,hero?.upgradeStatus);
++    const capeModelStatus=gearVisualStatus(!!s.atelier?.cape,!!s.atelier?.jacket2,hero?.actualGear.cape,hero?.capeStatus,hero?.upgradeStatus);
++    if(canvas.dataset.picModelStatus!==picModelStatus)canvas.dataset.picModelStatus=picModelStatus;
++    if(canvas.dataset.capeModelStatus!==capeModelStatus)canvas.dataset.capeModelStatus=capeModelStatus;
+     const e=cloches?null:s.enemy;beast.group.visible=enemyShadow.visible=!!(fend&&e&&e.hp>0);
+     if(!fend||!e||e.hp<=0){fendWorld=undefined;beast.warning.visible=false;return;}
+     const pose=sampleFendSelPose(e.phase,elapsed,reduced);
