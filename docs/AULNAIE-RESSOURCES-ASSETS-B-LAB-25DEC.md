@@ -1,0 +1,77 @@
+# Aulnaie — tranche B : preuve modèle/terrain/accès, laboratoire du 25 décembre
+
+Base : tranche A `49579cd4b603414685552dca09e0175b66b67655`, runtime public .129 inchangé. Voir [contrat codec A](AULNAIE-RESSOURCES-CODEC-A-LAB-25DEC.md) et [l'audit des anciens lots](AUDIT-ANCIENS-LOTS-25DEC.md). **Aucun code de jeu/rendu/interaction/générateur/stock/carnet réel modifié.** Toute prévisualisation est CPU, hors scène, et porte `ready:false` / `canHarvest:false`. Aucun téléphone/Chrome ni publication. Le prototype Aulnaie n'est pas jugé une nouvelle destination de longévité.
+
+## 1. Réemploi exact d'un vrai Blender, pas de nouveau modèle
+
+- Source éditable réellement rouverte dans Blender 4.3.2 : `art/ressources-rivage/Ressources-Rivage.blend`, SHA256 `31f573e82e495e6eeb78ea4e154572a600cfa53803bf2512f7408a0ebb79375d`. Objet reeds : 476 triangles, une UV map, origine/rotation nulles et échelle unité, atlas JPEG 768×384 emballé.
+- `src/assets/ressources-rivage.glb`, **112060 octets**, SHA256 `46e467661a171811ac69c1b437867306c41c0856c6a9a5d25b651489dd8443b1`. Re-importé réellement en Blender, mêmes 476 triangles de position à 5 décimales, UV max différence absolue **2,9802322387695312e-8**, mipmaps/affichage navigateur non mesurés. Les UV arrondies strictement à 5d avaient 4 triangles aux limites d'arrondi ; comparaison par appariement des coordonnées et tolérance 1e-6 prouve la différence flottante, sans modifier le modèle. JPEG embarqué source vs GLB **byte-à-byte** SHA256 `63c3d794d399a58371a5c60f3f41e2757d9880731b1ae001799b1860e8fd63f1`. Transformations re-import neutres. Commande reproductible (en racine) :
+
+```sh
+blender -b art/ressources-rivage/Ressources-Rivage.blend -t 1 --python-exit-code 1 -P docs/proofs/aulnaie-reeds-compare-25dec.py
+```
+
+Pas de sauvegarde Blender ni génération procédurale. Ce modèle est déjà présent et fabriqué ; aucune revendication nouvelle sur une planche historique prospective absente/non retrouvée. Toute nouvelle forme différente devra respecter planche → Blender, mais ici il s'agit d'un réemploi byte-exact. Dans le banc Three.js, vrai parse GLTFLoader sur les octets, 435 sommets, 476 triangles, véritable atlas validé à part par Blender ; `createImageBitmap` est un shim CPU de dimensions, pas une preuve de décodage GPU/JPEG navigateur. Aucun proxy ou maillage procédural fourni à la place du modèle.
+
+## 2. Candidat original refusé, choix prospectif de site alternatif
+
+32 graines fixes 42, 233 et 0..29. Cinq positions échantillonnées sur **chacun** des 435 sommets du vrai maillage et grille complète 17×17 (289 points) sous son enveloppe rectangulaire, vrai `constructionGround` à la position mondiale correspondant au local. Chaque site : 13920 sommets + 9248 points d'enveloppe sur les 32 graines. Mesures invariantes à 9 décimales sur ce lot (forme des îlots naturels fixe). Critères prudents : min enveloppe/sol/sommets ≥.36 m, min racine ≥−.08 m, max sommet bas (y<.02 m en local) ≤.05 m, distance à digue et claie ≥.29 m (rayon joueur), distance de l'enveloppe au ponton ≥3.35+.29 m. Aucun seuil n'est une validation de placement native active.
+
+| Site local (x,z) | min enveloppe | min sommet sous relief | min/max racine | marge digue/claie | marge ponton | Verdict 32 graines |
+|---|---:|---:|---:|---:|---:|---|
+| −15,32 | .827035796 | .887653966 | −.061727393 / .020000000 | 0 | 3.684047246 | **0/32** : l'enveloppe z max32.71595 traverse le tablier qui commence z32.6. |
+| −16.05,32 | .339528781 | .590221143 | −.061727393 / .028957251 | .341303277 | 3.699823244 | **0/32** : des coins de l'enveloppe sont trop bas même si tous sommets droits paraissent secs. |
+| +16.05,32 | .298395714 | .543931923 | −.061727393 / .047589222 | .344250309 | 30.567069388 | **0/32** : idem miroir est. |
+| **−15,31.55** | **.524771553** | **.616406045** | −.061727393 / .044965592 | **.334047246** | **4.134047246** | **32/32** : candidat ouest retenu pour banc uniquement. Pivot Y .930000000. |
+| +15,31.55 | .465098683 | .556404740 | −.062457053 / .065837955 | .334047246 | 29.584513649 | **0/32** : racines trop en surplomb. Pas de second node à la mare. |
+
+Le site alternatif n’est PAS le déplacement d'un node existant : aucun n'a été activé. Si la zone est déjà occupée, refuser de la présenter (voir ci-dessous), pas déplacer une construction ou la touffe. Les bords de tablier, ponton, passage et sortie restent suffisamment éloignés de l'enveloppe entière.
+
+## 3. Accès réel et constructions anciennes
+
+- **32/32** parcours guidés : vraie première aube et départ en canot, vraie arrivée Goulet, marche depuis quai vers manivelle, action native digue ouest, traversée vers les saules, marche à portée du candidat, puis retour à manivelle, 100 PV/0 décès. L'ancien itinéraire de fixture de la graine2 échouait AVANT le Goulet dans la forêt (direct vers quai depuis 22,−9), pas sur la route Aulnaie. Variante réellement marchée et passée : (22,−5),(30,−5),(42,0) puis vieux quai, vrai canot et route identique ensuite. Pas d'assignation de position, temps, inventaire dans ce test. Chaque sauvegarde de ces états de laboratoire relue et réémise octet exacte ; le banc ne les écrit sur aucun support.
+- **4/4** supplémentaires 42/233 : vraie claie et vrai ponton, accès au candidat, retour par voie piétonne ou mer jusqu'au quai Goulet originel, 100 PV/0 décès. Miroir chemin est +15,31.55 réellement marchable après orientation mare sur 42/233, mais refus géométrique de l'asset à ce site maintenu ; aucune création est.
+- `prepareAulnaiePreview` valide la région/visite/voie déjà choisie, la famille A canonique, le relief réellement sec, l'enveloppe des constructions historiques, et la vraie portée ≤2.65m. Son test d'approche est conservateur : sol sec tout le segment et déplacement court par les pas du moteur dans une copie mémoire reconstruite par vrai codec, sans effet sur le State original. Une route autour d'un obstacle hors de ce segment n'autorise pas de prélever à travers le mur ; approche par un autre côté possible.
+- Le test d'un ancien camp qui contient une vraie scierie légalement payée en (−14.75,32.75) sur la digue bloque visuellement le candidat. Financement de ce seul fixture synthétique autorisé, action native `place`, vrai carnet restauré, octets intacts, scierie toujours présente.
+- Sonde supplémentaire : 9/9 familles existantes légalement posées dans la copie historique (`place`, mêmes types, stocks de fixture, 20 planches/cordes) qui recouvrent le candidat aboutissent à **Emprise d’un ouvrage existant**, carnet préservé. Feu, toit, mur, porte (avec établi requis), établi, scierie, jardin, casier à (−15,31.55), a=0, caillebotis à (−15,32). Auvent : 24 poses échantillonnées près du site refusées par moteur, aucun cas payé revendiqué. La garde réemploie néanmoins `constructionEnvelope`, donc prend en compte l'enveloppe auvent et couloir, débords/toit, portes tous états, triangles/caillebotis. Pas de suppression du camp, réorientation, ni nouvelle interdiction de construire.
+
+## 4. Aperçu CPU en lecture seule
+
+Le vrai modèle est chargé à partir du buffer exact vérifié SHA256 (copie privée avant validation), `selectRivageResources` et formes originales ; type Mesh, géométrie/index/attributs capturés et vérifiés, matériau et image de la texture acceptés par identité. Le module crée uniquement un **Mesh hors scène avec géométrie Blender partagée**, aucune primitive générée. Source neutralité; handle privé WeakMap, transfert de handle inconnu refusé, élimination après dispose. Preview lié au State exact, seed/région/voie, son raw canonique, famille stock/délai, pivot exact, échelle unité/rotation zéro, identité de modèle/geometry/material/image, aucun parent dans la scène. L'asset absent ou altéré, image substituée même dimensions, vertex modifié, autre owner/stock, pose décalée, chemin noyé, bateau, historique construction qui recouvre, refusent ; quantité zéro rend empty sans mesh. Si état change, aperçu doit être recalculé. Aucun reçu de paiement, aucune autorité de récolte. L'aperçu ne confère **absolument aucune readiness runtime**.
+
+## 5. Recette et provenance
+
+RED [23a66d73](https://github.com/FabienROSIER/Duskvarn/tree/23a66d73b56f1977a211224b1e9973c1576228c6) : 0/6, assertions « banc B absent ». Premier GREEN 6/6 + TS. Ajout du témoin de substitution image de mêmes dimensions : 5/6 (rouge exact true vs false), [tests renforcés 8b5035d0](https://github.com/FabienROSIER/Duskvarn/tree/8b5035d03c798a088efc06658cd269524610435f). Correction guard d'identité/dimensions, première compilation signale un type image unknown ; correction de narrowing typé sans changer comportement. Source finale [f5cdc426](https://github.com/FabienROSIER/Duskvarn/tree/f5cdc42634b2eb015aa7df8c23279e4a6ca845c9) : 6/6 + TypeScript strict.
+
+```sh
+node --experimental-strip-types --test --test-concurrency=1 tests/*.test.ts
+# tests 983, pass 983, fail 0, skip 0, cancelled 0, todo 0, ms 165831.574868, exit 0
+python3 scripts/ci/test_pilot.py
+python3 scripts/ci/test_promote.py
+python3 scripts/ci/test_planner.py
+# 31 + 22 + 7, tous OK
+npm run build
+# TS strict et Vite 8.4.4, exit 0
+node node_modules/@playwright/test/cli.js test --list
+# Total: 612 tests in 197 files
+```
+
+- [Log natif complet](proofs/aulnaie-preview-b-native-25dec.log), 101035 octets, SHA256 `0210f88004ce8b530a5e2b7c046cb42c0d1a0c88633db44c473c05b2cab8e44e`. 971 historiques +6 A +6 B. Les 612 tests navigateur ne sont **pas exécutés** ni requis pour un banc hors runtime ; inventaire byte exact à .129 `78c9645daf5bf2909889b9046fa103328071444229e04fe92780cd8f6dcf4219`.
+- **82/82 fichiers dist SHA256 exacts à la vraie .129** hors build.txt/SHA256SUMS ; digest manifeste local des 82 `e22250115d7e683e1ec2a8272adf290160b27fbb0f808048f4157ae094093722`. Le nouveau module n'est pas inclus dans le bundle de jeu. Avertissements npm config et taille de chunk historiques.
+- SHA256 source B `efc651faaf0aa270ba269f95c3153c7027b43b3c4c7c355b1c365640cc1da397`, test B `72a98689095c48ee3218aacf3a39a181d5fdbaff524bf708355c9a99b3498c42`. Source/tests/log/script Blender re-téléchargés et comparés exacts.
+
+## 6. Valeur en jeu : petit confort local, pas destination de rejouabilité
+
+Mesures réellement jouées moteur, pas temps réel ni humain. Camp de première aube sans hache : au Rivage, le meilleur nœud proche identifié donne déjà 3 fibres effectivement collectées, en **3,733 s** graine42 et **1,5 s** graine233 (simulation, 100PV). Nœud start-5 à 18,206m ou start-6 à 7,556m du camp. Au Goulet, vraie marche jusqu'au centre du candidat depuis quai : 13,767 / 14 s simulation ; retour à manivelle 17,667 / 17,9 s depuis départ quai. Si le joueur a DÉJÀ choisi de joindre les saules, détour depuis arrivée digue : seulement 0,5 s à pied ; cela pourrait dépanner en fibres sans une traversée retour. Stock Goulet reste **0 fibre** dans ces sondes ; aucune récolte de l'objet inventée. Ce confort ne justifie ni une destination ni une boucle de grind. Le Rivage reste meilleur si l'on anticipe ses besoins. Le Marais (travail autonome/zone sèche), le Massif (survie et mobilité) et la véritable fin multi-îles ont davantage de potentiel de longévité.
+
+## 7. Suite C proposée — PARK après B jusqu'à GO explicite
+
+Scope : **une seule** touffe ouest, réemploi intact des roseaux, au plus 3 fibres comme ressource ordinaire, aucune activité de mare, nouvelle DA ou quête. Aucun appel de mutation runtime ne doit être effectué dans cette branche.
+
+1. Partir de la véritable base cumulée après qualification ordinaire des fenêtres/équipements, choisir l'architecture commune de codec et owner avec J6/Massif. Le code .129 prouvé A/B ne doit pas être greffé aveuglément. `readAulnaieCarnet` A appelle déjà le vieux codec : ne pas l'importer circulairement dans ce dernier. Intégrer plutôt un petit validateur de record isolé dans le vrai codec world + enveloppes Cloches et autres capacités de la base réelle. Une seule entrée construite/canonique, présence du jeton dès la première action d'acquisition et ensuite monotone même à repousse complète. Si le modèle prospectif est visible avant premier geste, cela ne change aucun carnet : il s'agit d'une possibilité, le premier vrai « Cueillir » est activation atomique. Conserver anciens bytes sans action, empêcher la rotation d'un backup contenant un acquis plus récent ou divergent. La lecture par défaut actuelle A est conservatrice et n'autorise aucune rotation; une vraie révision/owner cohérente devra l'autoriser dans C, pas comparer naïvement les quantités renouvelables.
+2. Autorité native unique : pas de formule inventée de collecte. Le vrai `gather` .129 utilise `gatherPlan` et `invalidateLocalSupply` privés au début (protection tickets J5) ; un débit de sac Aulnaie séparé pourrait contourner la garde et les futurs epochs. Attendre la refactor commune utilisée pour Massif ou prévoir une petite extension revue par root du même contrat de récolte. Geste à portée sèche, +1 fibre / −4 endurance comme la fibre ordinaire, plafond de sac existant, un seul prélèvement, dernier restant -> `regrowAt=monde.t+900`; marqueur + consommation + sac + endurance dans **une** validation, pas une sauvegarde séparée. Test absence/mouvement/ABA/stock plein/endurance insuffisante/refus mer/ancien camp/mission et échec asset : état exact, zéro mutation.
+3. Rendu et UI : vraie réception/montage GLB du modèle existant, même owner et seed, slot/pose/stock actuels, génération de transport et réception exacte avant de rendre « Cueillir » possible ; l'aperçu hors scène B n'est qu'une preuve de géométrie. Si manque, état local explicite et retry (pas de mesh de secours procédural ni collecte invisible, pas de gel global). Garder joystick et bouton Agir lisibles en portrait/paysage/PC. Ne pas imposer nouvel aller-retour ni coûts. 
+4. Repousse par vraie horloge du monde, en réemployant le délai ordinaire 900 et refus si joueur proche ou construction empiète, y compris si autre excursion active selon une seule horloge nationale. Aucun temps mural ou bonus de voyage. Si un futur ouvrage recouvre la plante, conserver son ID/état et masquer/refuser la récolte, ne déplacer rien ni interdire un projet de construction déjà permis. Revenir après démontage avec le même node et même état. Aucun obstacle ajouté sur la voie d'egress. 
+5. Test-first d'intégration : vieux v6..9 + fenêtres et construction réelle de la dernière base, anciennes copies non activées byte exactes, acquis marqué futur pour lecteurs anciens, primaire/secours divergents/protégés, Cité deux issues/choix Veillemer/digue, câble et basalte seuls inchangés. Tester vraie route depuis quai/digue/claie/ponton, vrai rendu monté et geste utilisateur payé par endurance, reprise avant/après, annulation et repousse. Comparer à collecte existante au Rivage ; test neutre facultatif, pas d'heures de jeu nouvelles promises. Recette exhaustive seulement après GO sur branche correcte puis publication au terme de qualification.
+
+**Décision proposée : NO GO mutation aujourd’hui**. Intégration touche nécessairement la vraie autorité stock/epoch, codec et wrappers/lecteur de slot, modèle supérieur véritablement monté et l'horloge de repousse. C'est disproportionné par rapport au petit gain tant que raccord Massif/J6 et .130/.131/.132 sont prioritaires. Garder les preuves A/B réutilisables et reprendre C étroit une fois le contrat commun disponible, avec décision explicite root. Aucun runtime activé dans cette branche.
