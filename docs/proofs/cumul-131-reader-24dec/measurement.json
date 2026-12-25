@@ -1,0 +1,162 @@
+{
+  "oldCommit": "cf2d10e850db57497551c800455f5f65a84f080f",
+  "source": "0fb99cbb5e15a0ac5c21abc16776a955c223ed0b",
+  "paid": {
+    "target": {
+      "x": -2.089483818318695,
+      "z": 17.869827257236466,
+      "a": 0
+    },
+    "cost": {
+      "bois": 4,
+      "fibre": 1
+    },
+    "record": {
+      "id": "pose-3",
+      "kind": "fenetre",
+      "x": -2.089483818318695,
+      "z": 17.869827257236466,
+      "a": 0
+    }
+  },
+  "results": [
+    {
+      "version": 6,
+      "mode": "native paid",
+      "ordinarySha256": "e1661acd382904bda5c1cb0c98207ec44841652ea87d15a03538f4c922b53f1b",
+      "windowSha256": "93eb76e3762159e78995ac76874a063e8af638343efcdabf09d0299f5261c0b7",
+      "requires": [
+        "construction-window-wall.v1"
+      ],
+      "oldOrdinaryByteExact": true,
+      "currentOrdinaryByteExact": true,
+      "currentWindowByteExact": true,
+      "oldWindowRefused": true,
+      "permutations": [
+        {
+          "primary": "window",
+          "oldFuture": true,
+          "oldState": null,
+          "oldSelected": null,
+          "rotation": false,
+          "currentModelBlocked": true,
+          "writes": 0
+        },
+        {
+          "primary": "ordinary",
+          "oldFuture": true,
+          "oldState": null,
+          "oldSelected": null,
+          "rotation": false,
+          "currentModelBlocked": true,
+          "writes": 0
+        }
+      ]
+    },
+    {
+      "version": 7,
+      "mode": "paid record grafted for annex codec only",
+      "ordinarySha256": "7d4f21d4d47e63ebdd3e756bd73a5a4cc4fd9c65ef592842c168d4d6f6e50b53",
+      "windowSha256": "1e01de02d52526ce918befa09149bc7278c9fd3b6644e61ad452cccbcc528954",
+      "requires": [
+        "cloches-nav.v1",
+        "construction-window-wall.v1"
+      ],
+      "oldOrdinaryByteExact": true,
+      "currentOrdinaryByteExact": true,
+      "currentWindowByteExact": true,
+      "oldWindowRefused": true,
+      "permutations": [
+        {
+          "primary": "window",
+          "oldFuture": true,
+          "oldState": null,
+          "oldSelected": null,
+          "rotation": false,
+          "currentModelBlocked": true,
+          "writes": 0
+        },
+        {
+          "primary": "ordinary",
+          "oldFuture": true,
+          "oldState": null,
+          "oldSelected": null,
+          "rotation": false,
+          "currentModelBlocked": true,
+          "writes": 0
+        }
+      ]
+    },
+    {
+      "version": 8,
+      "mode": "paid record grafted for annex codec only",
+      "ordinarySha256": "c0b7f1e0d30747983f6490297e541405f5b43dfbe3281acb7f8687f23aef3fa9",
+      "windowSha256": "6adf3652d61f44df66bee3e07f9d6934599f672d888445d60ce2b1d72243ef1a",
+      "requires": [
+        "cloches-nav.v1",
+        "chalk-survey.v1",
+        "construction-window-wall.v1"
+      ],
+      "oldOrdinaryByteExact": true,
+      "currentOrdinaryByteExact": true,
+      "currentWindowByteExact": true,
+      "oldWindowRefused": true,
+      "permutations": [
+        {
+          "primary": "window",
+          "oldFuture": true,
+          "oldState": null,
+          "oldSelected": null,
+          "rotation": false,
+          "currentModelBlocked": true,
+          "writes": 0
+        },
+        {
+          "primary": "ordinary",
+          "oldFuture": true,
+          "oldState": null,
+          "oldSelected": null,
+          "rotation": false,
+          "currentModelBlocked": true,
+          "writes": 0
+        }
+      ]
+    },
+    {
+      "version": 9,
+      "mode": "paid record grafted for annex codec only",
+      "ordinarySha256": "29e7a09b5c4188f014833e8a4aa77110d39fcfdc4bbda05c8a17f6f3f7af8562",
+      "windowSha256": "7722579e9da41a54999922b9ff7ba2bdca203b356695626716234db396bf872c",
+      "requires": [
+        "cloches-nav.v1",
+        "chalk-survey.v1",
+        "metal-feet.v1",
+        "construction-window-wall.v1"
+      ],
+      "oldOrdinaryByteExact": true,
+      "currentOrdinaryByteExact": true,
+      "currentWindowByteExact": true,
+      "oldWindowRefused": true,
+      "permutations": [
+        {
+          "primary": "window",
+          "oldFuture": true,
+          "oldState": null,
+          "oldSelected": null,
+          "rotation": false,
+          "currentModelBlocked": true,
+          "writes": 0
+        },
+        {
+          "primary": "ordinary",
+          "oldFuture": true,
+          "oldState": null,
+          "oldSelected": null,
+          "rotation": false,
+          "currentModelBlocked": true,
+          "writes": 0
+        }
+      ]
+    }
+  ]
+}

@@ -12,8 +12,10 @@ function camp(){
 }
 test('J3 card contextual exact native price, no dummy plan or multiple families',()=>{
  const names=(...args:Parameters<typeof catalogueFamilies>)=>catalogueFamilies(...args).flatMap(f=>f.plans.map(x=>x.kind));
- assert.equal(names(false,true,true).length,8);assert.equal(names(true,false,true).length,10);assert.equal(names(true,true,false).length,12);
- assert.equal(names(true,true,true).length,13);assert.equal(names(true,true,true).filter(x=>x==='j2-extension').length,1);
+ assert.equal(names(false,true,true).length,9);assert.equal(names(true,false,true).length,11);assert.equal(names(true,true,false).length,13);
+ assert.equal(names(true,true,true).length,14);
+ for(const args of [[false,true,true],[true,false,true],[true,true,false],[true,true,true]] as const)assert.equal(names(...args).filter(x=>x==='fenetre').length,1);
+ assert.equal(names(true,true,true).filter(x=>x==='j2-extension').length,1);
  assert.equal(planCard('j2-extension',true,true,true).cost,j2CostText('kit'));
  assert.equal(planCard('j2-extension',true,true,false).unlocked,false);
 });
