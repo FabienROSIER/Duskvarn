@@ -1,0 +1,4 @@
+Listing tests:
+  foyer-browser.spec.ts:17:1 › le vrai foyer à ciel ouvert s’éteint sous la pluie puis le toit le rallume, avec vrai foyer Rivage provisoire après refus du GLB
+  foyer-browser.spec.ts:109:1 › double refus du foyer : pas de dépense sans vrai modèle, retry puis pose unique
+Total: 2 tests in 1 file

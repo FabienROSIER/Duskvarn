@@ -1,0 +1,38 @@
+{
+  "hashes": {
+    "position": "3f38b38bb0bdfced877626e22e962780c8be14806490087111c823d34c2e763c",
+    "color": "71c12b79b5feedfc86a2bf8f0920ebc7ca98bc3c64128bbac1751ce9079556d9",
+    "index": "c7ea430f7778e0431027bf8f32cf8ab30cf28d0259b8ab68eab10ad8408e2b39"
+  },
+  "failed": {
+    "uploads": {
+      "position": 1,
+      "color": 1,
+      "index": 1
+    },
+    "draws": 7,
+    "matchingIndexDraws": 7,
+    "drawsWithExactAttributes": 7
+  },
+  "nominal": {
+    "uploads": {
+      "position": 1,
+      "color": 1,
+      "index": 1
+    },
+    "draws": 64,
+    "matchingIndexDraws": 64,
+    "drawsWithExactAttributes": 64
+  },
+  "extinguished": {
+    "uploads": {
+      "position": 0,
+      "color": 0,
+      "index": 0
+    },
+    "draws": 0,
+    "matchingIndexDraws": 0,
+    "drawsWithExactAttributes": 0
+  },
+  "requests": 2
+}

@@ -1,0 +1,19 @@
+✔ la vraie base UV du foyer conserve ses neuf pierres, trois bûches et cendres, sans lumière intégrée (24.449592ms)
+✔ la même base reçoit un feu sec, noyé puis protégé sans déplacer la cellule (47.195449ms)
+✔ un foyer peut être construit allumé au-delà de son rayon de chauffe (16.118106ms)
+✔ ancien foyer sans base visible : garde avant rayon de chauffe, sans mutation du carnet (18.200038ms)
+✔ flamme FX : bytes du vrai noeud Blender des deux GLB, pivot/bounds/couleurs et absence UV/texture (165.535898ms)
+✔ renderer utilise un seul bake partagé, aucun fallback primitif de flamme ni remplacement réseau, garde de feu historique (1.212359ms)
+✔ vraie géométrie sync intacte durant panne Rivage et retry réussi, modèle dédié foyer et économie native indépendants (125.111944ms)
+✔ ressources et décor : géométries Rivage Blender synchrones au premier rendu, octets identiques au GLB (75.557539ms)
+✔ GLB résiduel runtime : les quinze ressources et amers synchrones ne sont plus transférés deux fois et les autres maillages restent identiques (5.491327ms)
+✔ récif et cadres des amers réels dès la première frame, sans remplacement Clay avant le GLB réseau (6.631657ms)
+✔ cumul Rivage/Canot : résiduel 18 maillages exacts, Mur I valide et aucun ancien canot raccordé (22.627298ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1310.5133
