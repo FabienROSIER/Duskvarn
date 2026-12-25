@@ -8,6 +8,9 @@ from collections import Counter
 from pathlib import Path
 import sys
 
+SHARD_COUNT = 5
+SHARDS = tuple(range(1, SHARD_COUNT + 1))
+
 FILE = re.compile(r"[a-z0-9][a-z0-9-]*\.spec\.ts\Z")
 
 def require(condition, reason):
@@ -54,7 +57,7 @@ def costs(expected, history):
         name=case.get("file")
         require(isinstance(name,str) and FILE.fullmatch(name),"spec hors format")
         counts[name]+=1
-    require(len(counts)>=3,"trois fichiers entiers minimum")
+    require(len(counts)>=SHARD_COUNT,f"{SHARD_COUNT} fichiers entiers minimum")
     require(isinstance(history,dict) and type(history.get("schema")) is int and history.get("schema")==1 and
             isinstance(history.get("runs"),list) and bool(history["runs"]),"historique invalide")
     rates = {name:[] for name in counts}
@@ -80,7 +83,7 @@ def subset(expected, names):
 
 def plan(expected, history):
     weights,fallback=costs(expected,history)
-    lanes=[{"shard":i,"files":[],"estimated_ms":0} for i in range(1,4)]
+    lanes=[{"shard":i,"files":[],"estimated_ms":0} for i in SHARDS]
     for name in sorted(weights,key=lambda f:(-weights[f],f)):
         lane=min(lanes,key=lambda x:(x["estimated_ms"],x["shard"]))
         lane["files"].append(name)
@@ -102,7 +105,7 @@ def plan(expected, history):
 
 def validate_lists(expected,history,proposed,listed):
     require(canonical(proposed)==canonical(plan(expected,history)),"plan différent du recalcul exact")
-    require(isinstance(listed,list) and len(listed)==3,"trois listes requises")
+    require(isinstance(listed,list) and len(listed)==SHARD_COUNT,f"{SHARD_COUNT} listes requises")
     union={}
     for lane,actual in zip(proposed["lanes"],listed):
         selected=subset(expected,set(lane["files"]))
@@ -120,13 +123,13 @@ def main():
     parser.add_argument("inventory",type=Path)
     parser.add_argument("history",type=Path)
     parser.add_argument("--check-plan",type=Path)
-    parser.add_argument("--actual-lists",type=Path,nargs=3)
+    parser.add_argument("--actual-lists",type=Path,nargs=SHARD_COUNT)
     args=parser.parse_args()
     expected=inventory(read_strict(args.inventory))
     history=read_strict(args.history)
     if args.check_plan is not None or args.actual_lists is not None:
         require(args.check_plan is not None and args.actual_lists is not None,
-                "plan et 3 listes exactes requis")
+                f"plan et {SHARD_COUNT} listes exactes requis")
         validate_lists(expected,history,read_strict(args.check_plan),
                        [inventory(read_strict(p)) for p in args.actual_lists])
         print(f"Union réelle exacte : {len(expected)} cas ; {len({x['file'] for x in expected.values()})} fichiers")

@@ -90,7 +90,7 @@ def inventory(report):
 
 
 def check_results(expected, reports, merged):
-    require(len(reports) == 3, "trois rapports requis")
+    require(len(reports) == planner.SHARD_COUNT, f"{planner.SHARD_COUNT} rapports requis")
     union = {}
     for i, report in enumerate(reports, 1):
         for key, case in report_cases(report, listing=False).items():
@@ -118,14 +118,14 @@ def partition_stamp(expected):
 
 
 def check_lane_listing(expected, plan, shard, raw):
-    require(type(shard) is int and shard in (1,2,3), "lot invalide")
+    require(type(shard) is int and shard in planner.SHARDS, "lot invalide")
     actual = inventory(planner.decode_json(raw))
     wanted = planner.subset(expected, set(plan["lanes"][shard-1]["files"]))
     require(planner.canonical(actual) == planner.canonical(wanted), "listing natif du lot différent")
 
 
 def check_lane_results(expected, plan, shard, report):
-    require(type(shard) is int and shard in (1,2,3), "lot invalide")
+    require(type(shard) is int and shard in planner.SHARDS, "lot invalide")
     actual = report_cases(report,listing=False)
     wanted = planner.subset(expected, set(plan["lanes"][shard-1]["files"]))
     require(planner.canonical(actual) == planner.canonical(wanted), "résultats du lot différents")
@@ -189,12 +189,19 @@ def source():
 
 def gate(root, reports, merged, build, shards, bundle_sha):
     require_jobs(build, shards)
-    stamp = verify(root,source())
+    src = source()
+    stamp = verify(root,src)
     expected=inventory(read(root/"inventory.json"))
     p=partition(expected)
+    names = {f"duskvarn-result-{src['attempt']}-{i}" for i in planner.SHARDS}
+    require(reports.is_dir() and not reports.is_symlink(), "répertoire rapports absent/symbolique")
+    entries = list(reports.iterdir())
+    require({d.name for d in entries} == names and
+            all(d.is_dir() and not d.is_symlink() for d in entries),
+            "ensemble des rapports de cette tentative différent")
     results = []
-    for i in range(1,4):
-        d = reports/f"duskvarn-result-{source()['attempt']}-{i}"
+    for i in planner.SHARDS:
+        d = reports/f"duskvarn-result-{src['attempt']}-{i}"
         proof = read(d/"proof.json")
         require(planner.canonical(proof) == planner.canonical(shard_proof(root,stamp,i,bundle_sha,(d/"listing.json").read_bytes())), f"preuve shard {i} différente")
         result=read(d/"results.json")
@@ -230,12 +237,12 @@ def main():
     v=cmds.add_parser("verify")
     v.add_argument("root",type=Path)
     v.add_argument("--proof",type=Path)
-    v.add_argument("--shard",type=int,choices=(1,2,3))
+    v.add_argument("--shard",type=int,choices=planner.SHARDS)
     v.add_argument("--archive-sha")
     v.add_argument("--listing",type=Path)
     l=cmds.add_parser("lane")
     l.add_argument("root",type=Path)
-    l.add_argument("--shard",type=int,choices=(1,2,3),required=True)
+    l.add_argument("--shard",type=int,choices=planner.SHARDS,required=True)
     l.add_argument("--listing",type=Path,required=True)
     g=cmds.add_parser("gate")
     g.add_argument("root",type=Path)

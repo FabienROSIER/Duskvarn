@@ -156,7 +156,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -181,7 +181,7 @@ jobs:
           python3 scripts/ci/pilot.py verify .
           mkdir pilot-result
       - run: npx playwright install --with-deps chromium
-      - name: Recette navigateur (${{ matrix.part }}/3)
+      - name: Recette navigateur (${{ matrix.part }}/5)
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: pilot-result/results.json
           PLAYWRIGHT_BLOB_OUTPUT_FILE: pilot-result/report.zip
@@ -239,14 +239,14 @@ jobs:
           pattern: duskvarn-result-${{ github.run_attempt }}-*
           path: pilot-results
           merge-multiple: false
-      - name: Fusion des trois blobs Playwright
+      - name: Fusion des cinq blobs Playwright
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: merged-evidence/results.json
           PLAYWRIGHT_HTML_OUTPUT_DIR: merged-evidence/html
           PLAYWRIGHT_HTML_OPEN: never
         run: |
           mkdir merged-evidence merged-blobs
-          for i in 1 2 3; do
+          for i in 1 2 3 4 5; do
             test -s "pilot-results/duskvarn-result-$GITHUB_RUN_ATTEMPT-$i/report.zip"
             cp "pilot-results/duskvarn-result-$GITHUB_RUN_ATTEMPT-$i/report.zip" "merged-blobs/shard-$i.zip"
           done

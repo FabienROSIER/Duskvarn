@@ -54,6 +54,13 @@ class Provenance(unittest.TestCase):
             with self.subTest(mutate=mutate):
                 e=fixture();mutate(e)
                 with self.assertRaises((ValueError,KeyError)):p.validate_checkout(e,checkout())
+    def test_old_three_and_extra_shard_job_sets_refused(self):
+        self.assertEqual({n for n in p.PASS if n.startswith("shard (")},{f"shard ({i})" for i in range(1,6)})
+        self.assertEqual({n for n in p.NAMES if n.startswith("duskvarn-result-1-")},{f"duskvarn-result-1-{i}" for i in range(1,6)})
+        e=fixture();e["jobs"]=[j for j in e["jobs"] if j["name"] not in ("shard (4)","shard (5)")]
+        with self.assertRaises(ValueError):p.validate_checkout(e,checkout())
+        e=fixture();e["jobs"].append({**e["jobs"][0],"name":"shard (6)"})
+        with self.assertRaises(ValueError):p.validate_checkout(e,checkout())
     def test_nonempty_run_cannot_conflict(self):
         for mutate in [lambda a:a[0].update(number=999),lambda a:a.append(copy.deepcopy(a[0])),lambda a:a[0]['head'].update(sha='9'*40)]:
             e=fixture();mutate(e['run']['pull_requests']);e['recipe_runs'][0]['pull_requests']=copy.deepcopy(e['run']['pull_requests'])
@@ -124,6 +131,19 @@ class Policy(unittest.TestCase):
         with self.assertRaises(ValueError):p.validate_policy([a,b,(b[0],b[1],'9'*40),b])
 
 class Artifacts(unittest.TestCase):
+    def test_artifact_set_rejects_three_missing_extra_duplicate_before_download(self):
+        e=fixture()
+        old=['duskvarn-build-1','duskvarn-preuves-1']+[f'duskvarn-result-1-{i}' for i in range(1,4)]
+        exact=sorted(p.NAMES)
+        for names in (old,exact[:-1],exact+['duskvarn-result-1-6'],exact+[exact[0]],exact+['duskvarn-result-2-1']):
+            with self.subTest(names=names), patch('promote.collect_meta',return_value=({},e,[],[],BRANCH)), patch('promote.list_all',return_value=[{'name':n} for n in names]), patch('promote.artifact') as artifact:
+                with self.assertRaisesRegex(ValueError,'artifact set differs'):
+                    p.promote(None,None)
+                artifact.assert_not_called()
+        with patch('promote.collect_meta',return_value=({},e,[],[],BRANCH)), patch('promote.list_all',return_value=[{'name':n} for n in exact]), patch('promote.artifact',side_effect=RuntimeError('download sentinel')) as artifact:
+            with self.assertRaisesRegex(RuntimeError,'download sentinel'):
+                p.promote(None,None)
+            artifact.assert_called_once()
     def test_provenance(self):
         run=fixture()['run'];raw=b'archive not executed'
         row={'name':'duskvarn-build-1','expired':False,'id':100,'digest':'sha256:'+p.digest(raw),
@@ -167,17 +187,17 @@ class Transfer(unittest.TestCase):
             report={'suites':[{'title':'a.spec.ts','specs':[{'id':'id','title':'cas','file':'a.spec.ts','line':3,'column':2,'tests':[{'projectId':'','projectName':'','expectedStatus':'passed','results':[],'status':'skipped'}]}]}],
                     'errors':[],'stats':{'expected':0,'skipped':1,'flaky':0,'unexpected':0}}
             spec=report['suites'][0]['specs'][0]
-            for i,name in enumerate(['action-ready-android.spec.ts','b.spec.ts','c.spec.ts']):
+            for i,name in enumerate(['action-ready-android.spec.ts','b.spec.ts','c.spec.ts','d.spec.ts','e.spec.ts']):
                 if i==0: spec['file']=name
                 else:
                     another=copy.deepcopy(spec);another.update(id=f'id-{i}',file=name);report['suites'][0]['specs'].append(another)
-            report['stats']['skipped']=3
+            report['stats']['skipped']=5
             p.pilot.write(build/'inventory.json',report);p.pilot.seal(build,candidate)
             f=io.BytesIO()
             with tarfile.open(fileobj=f,mode='w:gz') as t:
                 for name in ('dist','seal.json','inventory.json'):t.add(build/name,arcname=name)
             raw=f.getvalue();bundle=root/'bundle';bundle.mkdir();(bundle/'pilot-build.tgz').write_bytes(raw)
-            proof={'target':src,'candidate':candidate,'bundle_sha':p.digest(raw),'seal_sha':p.pilot.sha(build/'seal.json'),'count':3}
+            proof={'target':src,'candidate':candidate,'bundle_sha':p.digest(raw),'seal_sha':p.pilot.sha(build/'seal.json'),'count':5}
             p.pilot.write(bundle/'proof.json',proof)
             with patch('promote.target_source',return_value=src):
                 out=root/'ok';out.mkdir()
@@ -250,7 +270,10 @@ class Workflow(unittest.TestCase):
                 self.assertIn('always()',condition(y,name))
                 self.assertIn('!cancelled()',condition(y,name))
         self.assertNotIn('    needs:',job_body(y,'promotion'))
-        self.assertIn('part: [1, 2, 3]',job_body(y,'shard'))
+        self.assertIn('part: [1, 2, 3, 4, 5]',job_body(y,'shard'))
+        self.assertIn('for i in 1 2 3 4 5; do',job_body(y,'verify'))
+        self.assertIn('timeout-minutes: 75',job_body(y,'shard'))
+        self.assertIn('fail-fast: false',job_body(y,'shard'))
         self.assertIn('require-jobs --build "$BUILD" --shards "$SHARDS"',job_body(y,'verify'))
         # Real skip ancestors in the two valid routes; direct predecessor must
         # still have succeeded. These conditions must not admit failed jobs.

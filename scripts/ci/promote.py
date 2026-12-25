@@ -9,9 +9,9 @@ HEX = re.compile(r'[a-f0-9]{40}\Z')
 DIGEST = re.compile(r'[a-f0-9]{64}\Z')
 VERSION = re.compile(r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\Z')
 MAX = 200*1024*1024
-PASS = {'build','shard (1)','shard (2)','shard (3)','verify'}
+PASS = {'build','verify'} | {f'shard ({i})' for i in pilot.planner.SHARDS}
 SKIP = {'promotion','prepare-pages','deploy'}
-NAMES = {'duskvarn-build-1','duskvarn-preuves-1','duskvarn-result-1-1','duskvarn-result-1-2','duskvarn-result-1-3'}
+NAMES = {'duskvarn-build-1','duskvarn-preuves-1'} | {f'duskvarn-result-1-{i}' for i in pilot.planner.SHARDS}
 CONTENT = {'src','art','docs','experiments','index.html','README.md','CHANGELOG.md','ROADMAP.md','TODOLIST.md'}
 PACKAGES = {'package.json','package-lock.json'}
 REQUIRED = {'.github','scripts','tests','playwright.config.ts','tsconfig.json','vite.config.ts'} | PACKAGES
@@ -221,7 +221,7 @@ def promote(out,github_output):
         inv=pilot.inventory(strict_json((r/'inventory.json').read_bytes()))
         require(inv==pilot.inventory(pilot.read(Path('promotion-inventory.json'))),'independent inventory differs')
         results=[]
-        for i in range(1,4):
+        for i in pilot.planner.SHARDS:
             raw=get(f'duskvarn-result-1-{i}')
             proof=strict_json(zip_member(raw,'proof.json'))
             expected_proof=pilot.shard_proof(r,stamp,i,bundle,zip_member(raw,'listing.json'))
