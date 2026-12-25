@@ -122,8 +122,8 @@ text{font-family:"Source Sans 3","DejaVu Sans",Arial,sans-serif;fill:#132834}
 <g transform="translate(365 766)">
 <rect width="320" height="148" rx="6" fill="#f5e6bf" stroke="#ad975b"/>
 <use href="#plan-j3-terrasse" x="8" y="16" width="24" height="24" class="icon" style="color:#132834"/>
-<text x="40" y="33" font-size="15" class="h">Terrasse n° 12 · +72 cm</text><text x="311" y="33" text-anchor="end" fill="#195c54" font-size="13">1,4 m</text>
-<text x="12" y="57" font-size="12">Huit pilotis · Terrasse 1,50 × 3 m</text><text x="12" y="74" font-size="12">Rampe reliée</text><text x="12" y="98" fill="#893f28" font-size="13">▸ Démontage</text>
+<text x="40" y="33" font-size="15" class="h">Terrasse · Palier n° 12</text><text x="311" y="33" text-anchor="end" fill="#195c54" font-size="13">1,4 m</text>
+<text x="12" y="57" font-size="12">Huit pilotis · Terrasse 1,50 × 3 m</text><text x="12" y="74" font-size="12">+72 cm · Rampe reliée</text><text x="12" y="98" fill="#893f28" font-size="13">▸ Démontage</text>
 <text x="12" y="125" class="sub">Titre remplacé, détail natif inchangé.</text>
 </g>
 <g transform="translate(708 766)">
