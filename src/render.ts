@@ -86,6 +86,7 @@ import {createCanonicalLabReader} from './canonical-lab-assets.ts';
 import type {CanonicalAlpineHost,CanonicalAlpineProjection} from './canonical-alpine-host.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
 import type {createCanonicalAlpineSea} from './canonical-alpine-sea.ts';
+import {mountainRequestedY,fitMountainSilhouette,applyMountainProjection,projectNaufrageBody,pickMountainTerrain,MOUNTAIN_MIN_ACTOR_PX} from './massif-camera-overview.ts';
 import type { State } from './world';
 
 type Kind = State['buildings'][number]['kind'];
@@ -992,6 +993,28 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   let alpineActorGround:((x:number,z:number)=>number)|null=null;
   let labHost:CanonicalAlpineHost|undefined,labHostPromise:Promise<CanonicalAlpineHost|null>|undefined,alpineSea:ReturnType<typeof createCanonicalAlpineSea>|undefined,alpineShown:T.Object3D|null=null;
   const alpineHidden=new Map<T.Object3D,boolean>();let alpineShoreBefore=0,alpineSprayBefore=0;
+  let mountainEligible=false,mountainWanted=false,mountainOffset=-.65,mountainMode:'close'|'overview'|'refused'='close';
+  function resetMountain(){mountainEligible=false;mountainWanted=false;mountainMode='close';mountainOffset=-.65;}
+  function applyAlpineMountain(){
+    // This branch is explicitly DEV-only. The usual lens is already fitted/posed.
+    if(!mountainWanted){if(mountainMode!=='refused')mountainMode='close';return;}
+    const nearY=(lens.top-lens.bottom)/2,near={left:lens.left,right:lens.right,top:lens.top,bottom:lens.bottom,position:lens.position.clone(),quaternion:lens.quaternion.clone()};
+    const restore=()=>{lens.left=near.left;lens.right=near.right;lens.top=near.top;lens.bottom=near.bottom;lens.position.copy(near.position);lens.quaternion.copy(near.quaternion);lens.updateProjectionMatrix();lens.updateMatrixWorld(true);mountainWanted=false;mountainMode='refused';};
+    const {width,height}=canvas.getBoundingClientRect(),y=mountainRequestedY(width,height,nearY),model=heroDisplay.model();if(!y||!model||!applyMountainProjection(lens,focus,y,width,height,azimuth+mountainOffset)){restore();return;}
+    const initial=projectNaufrageBody(model,lens,width,height);if(!initial?.inside){restore();return;}
+    const chosen=fitMountainSilhouette(nearY,y,initial.height);if(!chosen){restore();return;}
+    if(chosen!==y&&!applyMountainProjection(lens,focus,chosen,width,height,azimuth+mountainOffset)){restore();return;}
+    const final=chosen===y?initial:projectNaufrageBody(model,lens,width,height);
+    if(!final?.inside||final.height<MOUNTAIN_MIN_ACTOR_PX){restore();return;}mountainMode='overview';
+  }
+  function labMountainView(){
+    const active=()=>!dead&&mountainEligible&&!!alpineShown&&alpineShown.visible;
+    return Object.freeze({
+      select(want:boolean,side:-1|1=-1){if(!active()||(side!==-1&&side!==1))return false;mountainWanted=want;mountainMode='close';mountainOffset=side*.65;return true;},
+      snapshot(){if(!active())return null;const model=heroDisplay.model(),bounds=canvas.getBoundingClientRect();return {mode:mountainMode,cameraId:lens.uuid,projection:lens.projectionMatrix.toArray(),inverse:lens.matrixWorldInverse.toArray(),halfY:(lens.top-lens.bottom)/2,width:bounds.width,height:bounds.height,body:model?projectNaufrageBody(model,lens,bounds.width,bounds.height):null};},
+      pick(clientX:number,clientY:number){if(!active())return null;const terrain=alpineShown?.getObjectByName('massif-terrain-layer');return terrain?pickMountainTerrain(terrain,lens,canvas.getBoundingClientRect(),clientX,clientY):null;}
+    });
+  }
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
   let elapsed=0,heading=0,init=false,hasFrame=false,dead=false,anchorWasBuild=false, pitchNow=.76;
   let fendGroundSeed=0,fendClock=0,fendWorld:State|undefined;
@@ -2298,6 +2321,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   /** Scoped alpine display on the existing renderer/actor/skiff. The scene
    * owns the stage through the admitted runtime, never through this draw. */
   function clearAlpineDisplay(){
+    if(import.meta.env.DEV&&alpineLab)resetMountain();
     if(!alpineShown)return;
     for(const [o,was] of alpineHidden)if(o.parent===stage)o.visible=was;
     alpineHidden.clear();if(alpineShown.parent===stage)alpineShown.visible=false;alpineShown=null;alpineActorGround=null;alpineSea?.clear();
@@ -2307,6 +2331,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   function drawAlpine(session:ExpeditionSession,v:CanonicalAlpineProjection,dt:number,group:T.Object3D):HeroFrame|null{
     if(dead||renderer.getContext().isContextLost()||!labReader||!alpineSea||group.parent!==stage||!group.visible||alpineShown&&alpineShown!==group)return null;
     const s=session.cloches.world,p=v.player,zone=session.massif?.trip?'massif':'dent';
+    if(import.meta.env.DEV&&alpineLab){mountainEligible=zone==='massif'&&!v.atSea;if(!mountainEligible)resetMountain();}
     if(stateSeed!==s.seed)loadLand(s);cleanCloches();if(titleFrame)titleFrame='';
     const entering=!alpineShown;if(entering){alpineShown=group;alpineShoreBefore=seaMat.uniforms.uShoalEnabled.value;alpineSprayBefore=seaMat.uniforms.uSprayRain.value;}
     if(!alpineSea.sync(session,v))return null;alpineActorGround=v.height;
@@ -2329,6 +2354,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const cycle=((s.t%900)+900)%900,weather=seaWeather(s.t);seaMat.uniforms.uSprayRain.value=0;
     syncSky(elapsed,cycle>=694?.8:0,weather.storm,cycle>=560&&cycle<650?.5:0);syncRain(s,cycle>=610&&cycle<873?weather.storm:0,h,p);
     const applied=animateActors(s,p,h,dt,{atSea:v.atSea,alpineZone:zone});if(!applied)return null;
+    if(import.meta.env.DEV&&alpineLab&&mountainEligible)applyAlpineMountain();
     init=true;hasFrame=true;renderer.render(stage,lens);if(renderer.getContext().isContextLost()||renderer.info.render.calls<1)return null;
     canvas.dataset.alpineFrame=zone;canvas.dataset.alpinePose=JSON.stringify({x:p.x,z:p.z,y:h,actorY:entity.model.position.y,atSea:v.atSea,boatX:skiff.group.position.x,boatZ:skiff.group.position.z});canvas.dataset.alpineGear=JSON.stringify(hero?.actualGear??{});
     return applied;
@@ -2571,7 +2597,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    ...(labReader?{labAlpineHost}:{}),
+    ...(labReader?{labAlpineHost}:{}),...(import.meta.env.DEV&&labReader?{labMountainView}:{}),
     draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
