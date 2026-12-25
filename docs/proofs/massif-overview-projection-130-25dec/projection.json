@@ -1,0 +1,3946 @@
+[
+  {
+    "id": "317-quay",
+    "profile": "bifurque",
+    "player": {
+      "x": 174,
+      "z": -160,
+      "y": 0.6001378012429677
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        6
+      ],
+      [
+        "combe-bois-2",
+        5
+      ],
+      [
+        "combe-pierre-4",
+        5
+      ],
+      [
+        "combe-fibre-5",
+        3
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 34,
+    "w": 1100,
+    "hh": 704,
+    "mode": "current",
+    "y": 8.694,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 270,
+    "total": 289,
+    "height": [
+      0.027,
+      2.5
+    ],
+    "slope": [
+      0.027,
+      0.281
+    ],
+    "depth": [
+      56.159,
+      68.061
+    ],
+    "snow": 0,
+    "actorApproxVerticalPx": 73.32,
+    "marks": [
+      {
+        "id": "authored refuge 2",
+        "groundOccluded": false,
+        "px": [
+          347.562,
+          81.011
+        ]
+      },
+      {
+        "id": "authored balise",
+        "groundOccluded": false,
+        "px": [
+          428.537,
+          429.467
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-quay",
+    "profile": "bifurque",
+    "player": {
+      "x": 174,
+      "z": -160,
+      "y": 0.6001378012429677
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        6
+      ],
+      [
+        "combe-bois-2",
+        5
+      ],
+      [
+        "combe-pierre-4",
+        5
+      ],
+      [
+        "combe-fibre-5",
+        3
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 34,
+    "w": 1100,
+    "hh": 704,
+    "mode": "overview0",
+    "y": 24,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 177,
+    "total": 289,
+    "height": [
+      0.032,
+      6.583
+    ],
+    "slope": [
+      0.03,
+      0.382
+    ],
+    "depth": [
+      57.542,
+      76.81
+    ],
+    "snow": 0,
+    "actorApproxVerticalPx": 26.56,
+    "marks": [
+      {
+        "id": "authored refuge 2",
+        "groundOccluded": false,
+        "px": [
+          476.667,
+          253.834
+        ]
+      },
+      {
+        "id": "authored balise",
+        "groundOccluded": false,
+        "px": [
+          506,
+          380.062
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-quay",
+    "profile": "bifurque",
+    "player": {
+      "x": 174,
+      "z": -160,
+      "y": 0.6001378012429677
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        6
+      ],
+      [
+        "combe-bois-2",
+        5
+      ],
+      [
+        "combe-pierre-4",
+        5
+      ],
+      [
+        "combe-fibre-5",
+        3
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 34,
+    "w": 1100,
+    "hh": 704,
+    "mode": "overviewW",
+    "y": 24,
+    "pitch": 0.69,
+    "az": -0.65,
+    "hit": 172,
+    "total": 289,
+    "height": [
+      0.027,
+      9.928
+    ],
+    "slope": [
+      0.026,
+      0.408
+    ],
+    "depth": [
+      46.204,
+      90.01
+    ],
+    "snow": 0,
+    "actorApproxVerticalPx": 28.958,
+    "marks": [
+      {
+        "id": "authored refuge 2",
+        "groundOccluded": false,
+        "px": [
+          438.364,
+          296.445
+        ]
+      },
+      {
+        "id": "authored balise",
+        "groundOccluded": false,
+        "px": [
+          541.601,
+          387.934
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-quay",
+    "profile": "bifurque",
+    "player": {
+      "x": 174,
+      "z": -160,
+      "y": 0.6001378012429677
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        6
+      ],
+      [
+        "combe-bois-2",
+        5
+      ],
+      [
+        "combe-pierre-4",
+        5
+      ],
+      [
+        "combe-fibre-5",
+        3
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 34,
+    "w": 1100,
+    "hh": 704,
+    "mode": "overviewE",
+    "y": 24,
+    "pitch": 0.69,
+    "az": 0.65,
+    "hit": 172,
+    "total": 289,
+    "height": [
+      0.027,
+      10.078
+    ],
+    "slope": [
+      0.026,
+      0.405
+    ],
+    "depth": [
+      46.205,
+      90.012
+    ],
+    "snow": 0,
+    "actorApproxVerticalPx": 28.958,
+    "marks": [
+      {
+        "id": "authored refuge 2",
+        "groundOccluded": false,
+        "px": [
+          544.877,
+          239.945
+        ]
+      },
+      {
+        "id": "authored balise",
+        "groundOccluded": false,
+        "px": [
+          488.344,
+          354.034
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-quay",
+    "profile": "bifurque",
+    "player": {
+      "x": 174,
+      "z": -160,
+      "y": 0.6001378012429677
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        6
+      ],
+      [
+        "combe-bois-2",
+        5
+      ],
+      [
+        "combe-pierre-4",
+        5
+      ],
+      [
+        "combe-fibre-5",
+        3
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 34,
+    "w": 320,
+    "hh": 560,
+    "mode": "current",
+    "y": 11.37,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 238,
+    "total": 289,
+    "height": [
+      0.069,
+      3.205
+    ],
+    "slope": [
+      0.04,
+      0.273
+    ],
+    "depth": [
+      56.595,
+      69.58
+    ],
+    "snow": 0,
+    "actorApproxVerticalPx": 44.596,
+    "marks": [
+      {
+        "id": "authored refuge 2",
+        "groundOccluded": false,
+        "px": [
+          36.869,
+          115.174
+        ]
+      },
+      {
+        "id": "authored balise",
+        "groundOccluded": false,
+        "px": [
+          86.121,
+          327.119
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-quay",
+    "profile": "bifurque",
+    "player": {
+      "x": 174,
+      "z": -160,
+      "y": 0.6001378012429677
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        6
+      ],
+      [
+        "combe-bois-2",
+        5
+      ],
+      [
+        "combe-pierre-4",
+        5
+      ],
+      [
+        "combe-fibre-5",
+        3
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 34,
+    "w": 320,
+    "hh": 560,
+    "mode": "overview0",
+    "y": 17,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 204,
+    "total": 289,
+    "height": [
+      0.095,
+      4.695
+    ],
+    "slope": [
+      0.046,
+      0.272
+    ],
+    "depth": [
+      57.223,
+      72.783
+    ],
+    "snow": 0,
+    "actorApproxVerticalPx": 29.827,
+    "marks": [
+      {
+        "id": "authored refuge 2",
+        "groundOccluded": false,
+        "px": [
+          77.647,
+          169.76
+        ]
+      },
+      {
+        "id": "authored balise",
+        "groundOccluded": false,
+        "px": [
+          110.588,
+          311.514
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-quay",
+    "profile": "bifurque",
+    "player": {
+      "x": 174,
+      "z": -160,
+      "y": 0.6001378012429677
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        6
+      ],
+      [
+        "combe-bois-2",
+        5
+      ],
+      [
+        "combe-pierre-4",
+        5
+      ],
+      [
+        "combe-fibre-5",
+        3
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 34,
+    "w": 320,
+    "hh": 560,
+    "mode": "overviewW",
+    "y": 17,
+    "pitch": 0.69,
+    "az": -0.65,
+    "hit": 216,
+    "total": 289,
+    "height": [
+      0.027,
+      5.297
+    ],
+    "slope": [
+      0.026,
+      0.285
+    ],
+    "depth": [
+      51.274,
+      78.072
+    ],
+    "snow": 0,
+    "actorApproxVerticalPx": 32.519,
+    "marks": [
+      {
+        "id": "authored refuge 2",
+        "groundOccluded": false,
+        "px": [
+          34.634,
+          217.612
+        ]
+      },
+      {
+        "id": "authored balise",
+        "groundOccluded": false,
+        "px": [
+          150.567,
+          320.354
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-quay",
+    "profile": "bifurque",
+    "player": {
+      "x": 174,
+      "z": -160,
+      "y": 0.6001378012429677
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        6
+      ],
+      [
+        "combe-bois-2",
+        5
+      ],
+      [
+        "combe-pierre-4",
+        5
+      ],
+      [
+        "combe-fibre-5",
+        3
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 34,
+    "w": 320,
+    "hh": 560,
+    "mode": "overviewE",
+    "y": 17,
+    "pitch": 0.69,
+    "az": 0.65,
+    "hit": 216,
+    "total": 289,
+    "height": [
+      0.027,
+      5.29
+    ],
+    "slope": [
+      0.026,
+      0.284
+    ],
+    "depth": [
+      51.275,
+      78.086
+    ],
+    "snow": 0,
+    "actorApproxVerticalPx": 32.519,
+    "marks": [
+      {
+        "id": "authored refuge 2",
+        "groundOccluded": false,
+        "px": [
+          154.247,
+          154.163
+        ]
+      },
+      {
+        "id": "authored balise",
+        "groundOccluded": false,
+        "px": [
+          90.761,
+          282.285
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-quay",
+    "profile": "bifurque",
+    "player": {
+      "x": 174,
+      "z": -160,
+      "y": 0.6001378012429677
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        6
+      ],
+      [
+        "combe-bois-2",
+        5
+      ],
+      [
+        "combe-pierre-4",
+        5
+      ],
+      [
+        "combe-fibre-5",
+        3
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 34,
+    "w": 844,
+    "hh": 390,
+    "mode": "current",
+    "y": 8.694,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 266,
+    "total": 289,
+    "height": [
+      0.028,
+      2.504
+    ],
+    "slope": [
+      0.027,
+      0.292
+    ],
+    "depth": [
+      56.159,
+      68.061
+    ],
+    "snow": 0,
+    "actorApproxVerticalPx": 40.617,
+    "marks": [
+      {
+        "id": "authored refuge 2",
+        "groundOccluded": false,
+        "px": [
+          309.854,
+          44.878
+        ]
+      },
+      {
+        "id": "authored balise",
+        "groundOccluded": false,
+        "px": [
+          354.712,
+          237.915
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-quay",
+    "profile": "bifurque",
+    "player": {
+      "x": 174,
+      "z": -160,
+      "y": 0.6001378012429677
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        6
+      ],
+      [
+        "combe-bois-2",
+        5
+      ],
+      [
+        "combe-pierre-4",
+        5
+      ],
+      [
+        "combe-fibre-5",
+        3
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 34,
+    "w": 844,
+    "hh": 390,
+    "mode": "overview0",
+    "y": 24,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 165,
+    "total": 289,
+    "height": [
+      0.037,
+      6.587
+    ],
+    "slope": [
+      0.031,
+      0.554
+    ],
+    "depth": [
+      57.542,
+      76.836
+    ],
+    "snow": 0,
+    "actorApproxVerticalPx": 14.714,
+    "marks": [
+      {
+        "id": "authored refuge 2",
+        "groundOccluded": false,
+        "px": [
+          381.375,
+          140.618
+        ]
+      },
+      {
+        "id": "authored balise",
+        "groundOccluded": false,
+        "px": [
+          397.625,
+          210.546
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-quay",
+    "profile": "bifurque",
+    "player": {
+      "x": 174,
+      "z": -160,
+      "y": 0.6001378012429677
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        6
+      ],
+      [
+        "combe-bois-2",
+        5
+      ],
+      [
+        "combe-pierre-4",
+        5
+      ],
+      [
+        "combe-fibre-5",
+        3
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 34,
+    "w": 844,
+    "hh": 390,
+    "mode": "overviewW",
+    "y": 24,
+    "pitch": 0.69,
+    "az": -0.65,
+    "hit": 157,
+    "total": 289,
+    "height": [
+      0.027,
+      11.277
+    ],
+    "slope": [
+      0.026,
+      0.518
+    ],
+    "depth": [
+      45.702,
+      89.903
+    ],
+    "snow": 0,
+    "actorApproxVerticalPx": 16.042,
+    "marks": [
+      {
+        "id": "authored refuge 2",
+        "groundOccluded": false,
+        "px": [
+          360.156,
+          164.224
+        ]
+      },
+      {
+        "id": "authored balise",
+        "groundOccluded": false,
+        "px": [
+          417.347,
+          214.907
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-quay",
+    "profile": "bifurque",
+    "player": {
+      "x": 174,
+      "z": -160,
+      "y": 0.6001378012429677
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        6
+      ],
+      [
+        "combe-bois-2",
+        5
+      ],
+      [
+        "combe-pierre-4",
+        5
+      ],
+      [
+        "combe-fibre-5",
+        3
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 34,
+    "w": 844,
+    "hh": 390,
+    "mode": "overviewE",
+    "y": 24,
+    "pitch": 0.69,
+    "az": 0.65,
+    "hit": 157,
+    "total": 289,
+    "height": [
+      0.027,
+      11.781
+    ],
+    "slope": [
+      0.026,
+      0.523
+    ],
+    "depth": [
+      45.81,
+      89.906
+    ],
+    "snow": 0,
+    "actorApproxVerticalPx": 16.042,
+    "marks": [
+      {
+        "id": "authored refuge 2",
+        "groundOccluded": false,
+        "px": [
+          419.162,
+          132.924
+        ]
+      },
+      {
+        "id": "authored balise",
+        "groundOccluded": false,
+        "px": [
+          387.844,
+          196.127
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-harvest",
+    "profile": "bifurque",
+    "player": {
+      "x": 126.02727109019051,
+      "z": -232.58229049904472,
+      "y": 15.598313126116345
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 52,
+    "w": 1100,
+    "hh": 704,
+    "mode": "current",
+    "y": 8.694,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      13.784,
+      18.73
+    ],
+    "slope": [
+      0.038,
+      0.859
+    ],
+    "depth": [
+      56.072,
+      67.923
+    ],
+    "snow": 275,
+    "actorApproxVerticalPx": 73.32,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          346.457,
+          276.671
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          589.384,
+          298.512
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          386.945,
+          392.4
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          467.92,
+          190.614
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-harvest",
+    "profile": "bifurque",
+    "player": {
+      "x": 126.02727109019051,
+      "z": -232.58229049904472,
+      "y": 15.598313126116345
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 52,
+    "w": 1100,
+    "hh": 704,
+    "mode": "overview0",
+    "y": 24,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      1.293,
+      23.839
+    ],
+    "slope": [
+      0.09,
+      1.875
+    ],
+    "depth": [
+      46.498,
+      76.039
+    ],
+    "snow": 194,
+    "actorApproxVerticalPx": 26.56,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          476.267,
+          324.712
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          564.267,
+          332.624
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          490.933,
+          366.635
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          520.267,
+          293.538
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-harvest",
+    "profile": "bifurque",
+    "player": {
+      "x": 126.02727109019051,
+      "z": -232.58229049904472,
+      "y": 15.598313126116345
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 52,
+    "w": 1100,
+    "hh": 704,
+    "mode": "overviewW",
+    "y": 24,
+    "pitch": 0.69,
+    "az": -0.65,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      4.552,
+      27.204
+    ],
+    "slope": [
+      0.144,
+      2.201
+    ],
+    "depth": [
+      41.035,
+      86.314
+    ],
+    "snow": 191,
+    "actorApproxVerticalPx": 28.958,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          478.718,
+          356.14
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          548.774,
+          330.866
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          517.023,
+          384.586
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          487.118,
+          316.813
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-harvest",
+    "profile": "bifurque",
+    "player": {
+      "x": 126.02727109019051,
+      "z": -232.58229049904472,
+      "y": 15.598313126116345
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 52,
+    "w": 1100,
+    "hh": 704,
+    "mode": "overviewE",
+    "y": 24,
+    "pitch": 0.69,
+    "az": 0.65,
+    "hit": 276,
+    "total": 289,
+    "height": [
+      0.027,
+      26.622
+    ],
+    "slope": [
+      0.054,
+      1.964
+    ],
+    "depth": [
+      35.241,
+      107.422
+    ],
+    "snow": 187,
+    "actorApproxVerticalPx": 28.958,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          503.886,
+          299.332
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          573.941,
+          341.858
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          488.933,
+          339.078
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          565.542,
+          293.905
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-harvest",
+    "profile": "bifurque",
+    "player": {
+      "x": 126.02727109019051,
+      "z": -232.58229049904472,
+      "y": 15.598313126116345
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 52,
+    "w": 320,
+    "hh": 560,
+    "mode": "current",
+    "y": 11.37,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      13.281,
+      18.768
+    ],
+    "slope": [
+      0.166,
+      0.72
+    ],
+    "depth": [
+      54.744,
+      69.402
+    ],
+    "snow": 243,
+    "actorApproxVerticalPx": 44.596,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          36.197,
+          234.182
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          183.955,
+          247.466
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          60.824,
+          304.573
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          110.076,
+          181.839
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-harvest",
+    "profile": "bifurque",
+    "player": {
+      "x": 126.02727109019051,
+      "z": -232.58229049904472,
+      "y": 15.598313126116345
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 52,
+    "w": 320,
+    "hh": 560,
+    "mode": "overview0",
+    "y": 17,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      12.191,
+      20.559
+    ],
+    "slope": [
+      0.119,
+      0.847
+    ],
+    "depth": [
+      50.978,
+      72.402
+    ],
+    "snow": 210,
+    "actorApproxVerticalPx": 29.827,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          77.198,
+          249.356
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          176.021,
+          258.241
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          93.668,
+          296.435
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          126.61,
+          214.347
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-harvest",
+    "profile": "bifurque",
+    "player": {
+      "x": 126.02727109019051,
+      "z": -232.58229049904472,
+      "y": 15.598313126116345
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 52,
+    "w": 320,
+    "hh": 560,
+    "mode": "overviewW",
+    "y": 17,
+    "pitch": 0.69,
+    "az": -0.65,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      11.868,
+      20.716
+    ],
+    "slope": [
+      0.169,
+      0.853
+    ],
+    "depth": [
+      45.362,
+      77.558
+    ],
+    "snow": 231,
+    "actorApproxVerticalPx": 32.519,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          79.951,
+          284.649
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          158.623,
+          256.267
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          122.966,
+          316.594
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          89.384,
+          240.485
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-harvest",
+    "profile": "bifurque",
+    "player": {
+      "x": 126.02727109019051,
+      "z": -232.58229049904472,
+      "y": 15.598313126116345
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 52,
+    "w": 320,
+    "hh": 560,
+    "mode": "overviewE",
+    "y": 17,
+    "pitch": 0.69,
+    "az": 0.65,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      11.738,
+      21.002
+    ],
+    "slope": [
+      0.08,
+      0.873
+    ],
+    "depth": [
+      46.423,
+      75.773
+    ],
+    "snow": 216,
+    "actorApproxVerticalPx": 32.519,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          108.214,
+          220.854
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          186.886,
+          268.61
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          91.423,
+          265.489
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          177.453,
+          214.76
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-harvest",
+    "profile": "bifurque",
+    "player": {
+      "x": 126.02727109019051,
+      "z": -232.58229049904472,
+      "y": 15.598313126116345
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 52,
+    "w": 844,
+    "hh": 390,
+    "mode": "current",
+    "y": 8.694,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      13.786,
+      18.815
+    ],
+    "slope": [
+      0.039,
+      0.854
+    ],
+    "depth": [
+      55.754,
+      67.923
+    ],
+    "snow": 277,
+    "actorApproxVerticalPx": 40.617,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          309.242,
+          153.27
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          443.818,
+          165.369
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          331.671,
+          217.381
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          376.53,
+          105.596
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-harvest",
+    "profile": "bifurque",
+    "player": {
+      "x": 126.02727109019051,
+      "z": -232.58229049904472,
+      "y": 15.598313126116345
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 52,
+    "w": 844,
+    "hh": 390,
+    "mode": "overview0",
+    "y": 24,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 277,
+    "total": 289,
+    "height": [
+      0.045,
+      23.817
+    ],
+    "slope": [
+      0.157,
+      2.83
+    ],
+    "depth": [
+      46.345,
+      101.326
+    ],
+    "snow": 175,
+    "actorApproxVerticalPx": 14.714,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          381.153,
+          179.883
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          429.903,
+          184.266
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          389.278,
+          203.107
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          405.528,
+          162.613
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-harvest",
+    "profile": "bifurque",
+    "player": {
+      "x": 126.02727109019051,
+      "z": -232.58229049904472,
+      "y": 15.598313126116345
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 52,
+    "w": 844,
+    "hh": 390,
+    "mode": "overviewW",
+    "y": 24,
+    "pitch": 0.69,
+    "az": -0.65,
+    "hit": 288,
+    "total": 289,
+    "height": [
+      1.382,
+      29.282
+    ],
+    "slope": [
+      0.025,
+      2.747
+    ],
+    "depth": [
+      41.179,
+      87.929
+    ],
+    "snow": 176,
+    "actorApproxVerticalPx": 16.042,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          382.512,
+          197.293
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          421.321,
+          183.292
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          403.731,
+          213.052
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          387.165,
+          175.507
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-harvest",
+    "profile": "bifurque",
+    "player": {
+      "x": 126.02727109019051,
+      "z": -232.58229049904472,
+      "y": 15.598313126116345
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 52,
+    "w": 844,
+    "hh": 390,
+    "mode": "overviewE",
+    "y": 24,
+    "pitch": 0.69,
+    "az": 0.65,
+    "hit": 245,
+    "total": 289,
+    "height": [
+      0.052,
+      28.913
+    ],
+    "slope": [
+      0.064,
+      1.884
+    ],
+    "depth": [
+      32.325,
+      100.403
+    ],
+    "snow": 176,
+    "actorApproxVerticalPx": 16.042,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          396.454,
+          165.823
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          435.263,
+          189.381
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          388.171,
+          187.842
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          430.61,
+          162.817
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-camp",
+    "profile": "bifurque",
+    "player": {
+      "x": 142.63239042308422,
+      "z": -220.00029003213075,
+      "y": 13.36849286814895
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 54,
+    "w": 1100,
+    "hh": 704,
+    "mode": "current",
+    "y": 8.694,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      11.624,
+      15.622
+    ],
+    "slope": [
+      0.166,
+      0.205
+    ],
+    "depth": [
+      56.482,
+      68.415
+    ],
+    "snow": 101,
+    "actorApproxVerticalPx": 73.32,
+    "marks": [
+      {
+        "id": "authored paid camp",
+        "groundOccluded": false,
+        "px": [
+          443.421,
+          307.56
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-camp",
+    "profile": "bifurque",
+    "player": {
+      "x": 142.63239042308422,
+      "z": -220.00029003213075,
+      "y": 13.36849286814895
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 54,
+    "w": 1100,
+    "hh": 704,
+    "mode": "overview0",
+    "y": 24,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      5.232,
+      20.001
+    ],
+    "slope": [
+      0.166,
+      0.986
+    ],
+    "depth": [
+      47.172,
+      77.562
+    ],
+    "snow": 137,
+    "actorApproxVerticalPx": 26.56,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          232.725,
+          171.143
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          320.725,
+          179.055
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          247.392,
+          213.066
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          276.725,
+          139.969
+        ]
+      },
+      {
+        "id": "authored paid camp",
+        "groundOccluded": false,
+        "px": [
+          511.392,
+          335.902
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-camp",
+    "profile": "bifurque",
+    "player": {
+      "x": 142.63239042308422,
+      "z": -220.00029003213075,
+      "y": 13.36849286814895
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 54,
+    "w": 1100,
+    "hh": 704,
+    "mode": "overviewW",
+    "y": 24,
+    "pitch": 0.69,
+    "az": -0.65,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      4.729,
+      23.041
+    ],
+    "slope": [
+      0.13,
+      1.48
+    ],
+    "depth": [
+      38.929,
+      86.112
+    ],
+    "snow": 140,
+    "actorApproxVerticalPx": 28.958,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          173.16,
+          331.224
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          243.215,
+          305.95
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          211.464,
+          359.67
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          181.56,
+          291.897
+        ]
+      },
+      {
+        "id": "authored paid camp",
+        "groundOccluded": false,
+        "px": [
+          519.267,
+          349.32
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-camp",
+    "profile": "bifurque",
+    "player": {
+      "x": 142.63239042308422,
+      "z": -220.00029003213075,
+      "y": 13.36849286814895
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 54,
+    "w": 1100,
+    "hh": 704,
+    "mode": "overviewE",
+    "y": 24,
+    "pitch": 0.69,
+    "az": 0.65,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      4.434,
+      22.778
+    ],
+    "slope": [
+      0.1,
+      1.884
+    ],
+    "depth": [
+      35.502,
+      94.582
+    ],
+    "snow": 135,
+    "actorApproxVerticalPx": 28.958,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          421.685,
+          86.78
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          491.74,
+          129.306
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          406.733,
+          126.526
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          483.341,
+          81.353
+        ]
+      },
+      {
+        "id": "authored paid camp",
+        "groundOccluded": false,
+        "px": [
+          519.262,
+          319.574
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-camp",
+    "profile": "bifurque",
+    "player": {
+      "x": 142.63239042308422,
+      "z": -220.00029003213075,
+      "y": 13.36849286814895
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 54,
+    "w": 320,
+    "hh": 560,
+    "mode": "current",
+    "y": 11.37,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      11.071,
+      15.938
+    ],
+    "slope": [
+      0.167,
+      0.202
+    ],
+    "depth": [
+      54.94,
+      70.123
+    ],
+    "snow": 109,
+    "actorApproxVerticalPx": 44.596,
+    "marks": [
+      {
+        "id": "authored paid camp",
+        "groundOccluded": false,
+        "px": [
+          95.174,
+          252.97
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-camp",
+    "profile": "bifurque",
+    "player": {
+      "x": 142.63239042308422,
+      "z": -220.00029003213075,
+      "y": 13.36849286814895
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 54,
+    "w": 320,
+    "hh": 560,
+    "mode": "overview0",
+    "y": 17,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      9.826,
+      17.342
+    ],
+    "slope": [
+      0.166,
+      0.227
+    ],
+    "depth": [
+      51.433,
+      73.606
+    ],
+    "snow": 123,
+    "actorApproxVerticalPx": 29.827,
+    "marks": [
+      {
+        "id": "authored paid camp",
+        "groundOccluded": false,
+        "px": [
+          116.643,
+          261.921
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-camp",
+    "profile": "bifurque",
+    "player": {
+      "x": 142.63239042308422,
+      "z": -220.00029003213075,
+      "y": 13.36849286814895
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 54,
+    "w": 320,
+    "hh": 560,
+    "mode": "overviewW",
+    "y": 17,
+    "pitch": 0.69,
+    "az": -0.65,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      9.297,
+      17.744
+    ],
+    "slope": [
+      0.166,
+      0.235
+    ],
+    "depth": [
+      46.549,
+      77.264
+    ],
+    "snow": 122,
+    "actorApproxVerticalPx": 32.519,
+    "marks": [
+      {
+        "id": "authored paid camp",
+        "groundOccluded": false,
+        "px": [
+          125.487,
+          276.99
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-camp",
+    "profile": "bifurque",
+    "player": {
+      "x": 142.63239042308422,
+      "z": -220.00029003213075,
+      "y": 13.36849286814895
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 54,
+    "w": 320,
+    "hh": 560,
+    "mode": "overviewE",
+    "y": 17,
+    "pitch": 0.69,
+    "az": 0.65,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      9.333,
+      17.468
+    ],
+    "slope": [
+      0.166,
+      0.346
+    ],
+    "depth": [
+      46.242,
+      77.948
+    ],
+    "snow": 119,
+    "actorApproxVerticalPx": 32.519,
+    "marks": [
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          94.575,
+          29.915
+        ]
+      },
+      {
+        "id": "authored paid camp",
+        "groundOccluded": false,
+        "px": [
+          125.481,
+          243.586
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-camp",
+    "profile": "bifurque",
+    "player": {
+      "x": 142.63239042308422,
+      "z": -220.00029003213075,
+      "y": 13.36849286814895
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 54,
+    "w": 844,
+    "hh": 390,
+    "mode": "current",
+    "y": 8.694,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      11.624,
+      15.795
+    ],
+    "slope": [
+      0.166,
+      0.211
+    ],
+    "depth": [
+      56.384,
+      68.417
+    ],
+    "snow": 106,
+    "actorApproxVerticalPx": 40.617,
+    "marks": [
+      {
+        "id": "authored paid camp",
+        "groundOccluded": false,
+        "px": [
+          362.957,
+          170.381
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-camp",
+    "profile": "bifurque",
+    "player": {
+      "x": 142.63239042308422,
+      "z": -220.00029003213075,
+      "y": 13.36849286814895
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 54,
+    "w": 844,
+    "hh": 390,
+    "mode": "overview0",
+    "y": 24,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 288,
+    "total": 289,
+    "height": [
+      0.347,
+      20.712
+    ],
+    "slope": [
+      0.167,
+      1.645
+    ],
+    "depth": [
+      47.101,
+      77.557
+    ],
+    "snow": 138,
+    "actorApproxVerticalPx": 14.714,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          246.237,
+          94.809
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          294.987,
+          99.192
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          254.362,
+          118.034
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          270.612,
+          77.539
+        ]
+      },
+      {
+        "id": "authored paid camp",
+        "groundOccluded": false,
+        "px": [
+          400.612,
+          186.082
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-camp",
+    "profile": "bifurque",
+    "player": {
+      "x": 142.63239042308422,
+      "z": -220.00029003213075,
+      "y": 13.36849286814895
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 54,
+    "w": 844,
+    "hh": 390,
+    "mode": "overviewW",
+    "y": 24,
+    "pitch": 0.69,
+    "az": -0.65,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      3.087,
+      25.475
+    ],
+    "slope": [
+      0.155,
+      1.937
+    ],
+    "depth": [
+      39.057,
+      88.335
+    ],
+    "snow": 137,
+    "actorApproxVerticalPx": 16.042,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          213.239,
+          183.49
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          252.048,
+          169.489
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          234.459,
+          199.249
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          217.892,
+          161.704
+        ]
+      },
+      {
+        "id": "authored paid camp",
+        "groundOccluded": false,
+        "px": [
+          404.975,
+          193.515
+        ]
+      }
+    ]
+  },
+  {
+    "id": "317-camp",
+    "profile": "bifurque",
+    "player": {
+      "x": 142.63239042308422,
+      "z": -220.00029003213075,
+      "y": 13.36849286814895
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 54,
+    "w": 844,
+    "hh": 390,
+    "mode": "overviewE",
+    "y": 24,
+    "pitch": 0.69,
+    "az": 0.65,
+    "hit": 277,
+    "total": 289,
+    "height": [
+      0.031,
+      23.921
+    ],
+    "slope": [
+      0.074,
+      1.814
+    ],
+    "depth": [
+      32.744,
+      105.44
+    ],
+    "snow": 139,
+    "actorApproxVerticalPx": 16.042,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          350.916,
+          48.074
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          389.725,
+          71.632
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          342.633,
+          70.092
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          385.072,
+          45.068
+        ]
+      },
+      {
+        "id": "authored paid camp",
+        "groundOccluded": false,
+        "px": [
+          404.972,
+          177.037
+        ]
+      }
+    ]
+  },
+  {
+    "id": "42-harvest",
+    "profile": "legacy",
+    "player": {
+      "x": 124.0275572756287,
+      "z": -234.58209101035456,
+      "y": 19.372785420061874
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 55,
+    "w": 1100,
+    "hh": 704,
+    "mode": "current",
+    "y": 8.694,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      17.544,
+      23.404
+    ],
+    "slope": [
+      0.124,
+      0.713
+    ],
+    "depth": [
+      56.029,
+      67.393
+    ],
+    "snow": 289,
+    "actorApproxVerticalPx": 73.32,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          346.446,
+          291.124
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          589.372,
+          295.729
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          386.933,
+          401.61
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          467.909,
+          179.234
+        ]
+      }
+    ]
+  },
+  {
+    "id": "42-harvest",
+    "profile": "legacy",
+    "player": {
+      "x": 124.0275572756287,
+      "z": -234.58209101035456,
+      "y": 19.372785420061874
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 55,
+    "w": 1100,
+    "hh": 704,
+    "mode": "overview0",
+    "y": 24,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      5.282,
+      30.579
+    ],
+    "slope": [
+      0.111,
+      2.075
+    ],
+    "depth": [
+      46.187,
+      74.679
+    ],
+    "snow": 275,
+    "actorApproxVerticalPx": 26.56,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          476.262,
+          329.948
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          564.262,
+          331.616
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          490.929,
+          369.971
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          520.262,
+          289.415
+        ]
+      }
+    ]
+  },
+  {
+    "id": "42-harvest",
+    "profile": "legacy",
+    "player": {
+      "x": 124.0275572756287,
+      "z": -234.58209101035456,
+      "y": 19.372785420061874
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 55,
+    "w": 1100,
+    "hh": 704,
+    "mode": "overviewW",
+    "y": 24,
+    "pitch": 0.69,
+    "az": -0.65,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      9.276,
+      32.436
+    ],
+    "slope": [
+      0.055,
+      2.645
+    ],
+    "depth": [
+      40.653,
+      80.943
+    ],
+    "snow": 261,
+    "actorApproxVerticalPx": 28.958,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          478.713,
+          361.85
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          548.769,
+          329.77
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          517.017,
+          388.226
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          487.113,
+          312.321
+        ]
+      }
+    ]
+  },
+  {
+    "id": "42-harvest",
+    "profile": "legacy",
+    "player": {
+      "x": 124.0275572756287,
+      "z": -234.58209101035456,
+      "y": 19.372785420061874
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 55,
+    "w": 1100,
+    "hh": 704,
+    "mode": "overviewE",
+    "y": 24,
+    "pitch": 0.69,
+    "az": 0.65,
+    "hit": 277,
+    "total": 289,
+    "height": [
+      0.109,
+      34.287
+    ],
+    "slope": [
+      0.146,
+      2.05
+    ],
+    "depth": [
+      31.931,
+      105.863
+    ],
+    "snow": 247,
+    "actorApproxVerticalPx": 28.958,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          503.884,
+          305.04
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          573.94,
+          340.758
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          488.932,
+          342.715
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          565.54,
+          289.409
+        ]
+      }
+    ]
+  },
+  {
+    "id": "42-harvest",
+    "profile": "legacy",
+    "player": {
+      "x": 124.0275572756287,
+      "z": -234.58209101035456,
+      "y": 19.372785420061874
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 55,
+    "w": 320,
+    "hh": 560,
+    "mode": "current",
+    "y": 11.37,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      16.976,
+      23.405
+    ],
+    "slope": [
+      0.092,
+      0.709
+    ],
+    "depth": [
+      54.932,
+      68.908
+    ],
+    "snow": 289,
+    "actorApproxVerticalPx": 44.596,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          36.19,
+          242.973
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          183.948,
+          245.774
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          60.817,
+          310.175
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          110.069,
+          174.917
+        ]
+      }
+    ]
+  },
+  {
+    "id": "42-harvest",
+    "profile": "legacy",
+    "player": {
+      "x": 124.0275572756287,
+      "z": -234.58209101035456,
+      "y": 19.372785420061874
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 55,
+    "w": 320,
+    "hh": 560,
+    "mode": "overview0",
+    "y": 17,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      15.711,
+      24.982
+    ],
+    "slope": [
+      0.138,
+      0.71
+    ],
+    "depth": [
+      51.403,
+      71.766
+    ],
+    "snow": 289,
+    "actorApproxVerticalPx": 29.827,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          77.193,
+          255.235
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          176.017,
+          257.109
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          93.664,
+          300.182
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          126.605,
+          209.718
+        ]
+      }
+    ]
+  },
+  {
+    "id": "42-harvest",
+    "profile": "legacy",
+    "player": {
+      "x": 124.0275572756287,
+      "z": -234.58209101035456,
+      "y": 19.372785420061874
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 55,
+    "w": 320,
+    "hh": 560,
+    "mode": "overviewW",
+    "y": 17,
+    "pitch": 0.69,
+    "az": -0.65,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      15.159,
+      25.322
+    ],
+    "slope": [
+      0.185,
+      0.722
+    ],
+    "depth": [
+      45.839,
+      74.364
+    ],
+    "snow": 289,
+    "actorApproxVerticalPx": 32.519,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          79.945,
+          291.062
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          158.617,
+          255.035
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          122.961,
+          320.681
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          89.378,
+          235.44
+        ]
+      }
+    ]
+  },
+  {
+    "id": "42-harvest",
+    "profile": "legacy",
+    "player": {
+      "x": 124.0275572756287,
+      "z": -234.58209101035456,
+      "y": 19.372785420061874
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 55,
+    "w": 320,
+    "hh": 560,
+    "mode": "overviewE",
+    "y": 17,
+    "pitch": 0.69,
+    "az": 0.65,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      15.235,
+      25.006
+    ],
+    "slope": [
+      0.083,
+      0.722
+    ],
+    "depth": [
+      45.162,
+      75.677
+    ],
+    "snow": 289,
+    "actorApproxVerticalPx": 32.519,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          108.212,
+          227.264
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          186.884,
+          267.375
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          91.421,
+          269.573
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          177.451,
+          209.711
+        ]
+      }
+    ]
+  },
+  {
+    "id": "42-harvest",
+    "profile": "legacy",
+    "player": {
+      "x": 124.0275572756287,
+      "z": -234.58209101035456,
+      "y": 19.372785420061874
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 55,
+    "w": 844,
+    "hh": 390,
+    "mode": "current",
+    "y": 8.694,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      17.547,
+      23.384
+    ],
+    "slope": [
+      0.161,
+      0.709
+    ],
+    "depth": [
+      55.567,
+      67.373
+    ],
+    "snow": 289,
+    "actorApproxVerticalPx": 40.617,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          309.236,
+          161.276
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          443.811,
+          163.827
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          331.665,
+          222.483
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          376.523,
+          99.291
+        ]
+      }
+    ]
+  },
+  {
+    "id": "42-harvest",
+    "profile": "legacy",
+    "player": {
+      "x": 124.0275572756287,
+      "z": -234.58209101035456,
+      "y": 19.372785420061874
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 55,
+    "w": 844,
+    "hh": 390,
+    "mode": "overview0",
+    "y": 24,
+    "pitch": 0.785,
+    "az": 0,
+    "hit": 282,
+    "total": 289,
+    "height": [
+      0.437,
+      31.261
+    ],
+    "slope": [
+      0.026,
+      3.739
+    ],
+    "depth": [
+      45.75,
+      97.028
+    ],
+    "snow": 250,
+    "actorApproxVerticalPx": 14.714,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          381.151,
+          182.784
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          429.901,
+          183.708
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          389.276,
+          204.956
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          405.526,
+          160.33
+        ]
+      }
+    ]
+  },
+  {
+    "id": "42-harvest",
+    "profile": "legacy",
+    "player": {
+      "x": 124.0275572756287,
+      "z": -234.58209101035456,
+      "y": 19.372785420061874
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 55,
+    "w": 844,
+    "hh": 390,
+    "mode": "overviewW",
+    "y": 24,
+    "pitch": 0.69,
+    "az": -0.65,
+    "hit": 289,
+    "total": 289,
+    "height": [
+      3.196,
+      35.018
+    ],
+    "slope": [
+      0.152,
+      3.281
+    ],
+    "depth": [
+      40.947,
+      85.549
+    ],
+    "snow": 244,
+    "actorApproxVerticalPx": 16.042,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          382.509,
+          200.457
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          421.318,
+          182.685
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          403.728,
+          215.068
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          387.162,
+          173.019
+        ]
+      }
+    ]
+  },
+  {
+    "id": "42-harvest",
+    "profile": "legacy",
+    "player": {
+      "x": 124.0275572756287,
+      "z": -234.58209101035456,
+      "y": 19.372785420061874
+    },
+    "resources": [
+      [
+        "combe-bois-1",
+        0
+      ],
+      [
+        "combe-bois-2",
+        0
+      ],
+      [
+        "combe-pierre-4",
+        0
+      ],
+      [
+        "combe-fibre-5",
+        0
+      ]
+    ],
+    "weather": {
+      "storm": 0.16,
+      "wind": 0.41
+    },
+    "tiles": 55,
+    "w": 844,
+    "hh": 390,
+    "mode": "overviewE",
+    "y": 24,
+    "pitch": 0.69,
+    "az": 0.65,
+    "hit": 250,
+    "total": 289,
+    "height": [
+      0.061,
+      36.879
+    ],
+    "slope": [
+      0.146,
+      1.964
+    ],
+    "depth": [
+      30.437,
+      104.889
+    ],
+    "snow": 219,
+    "actorApproxVerticalPx": 16.042,
+    "marks": [
+      {
+        "id": "combe-bois-1 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          396.453,
+          168.985
+        ]
+      },
+      {
+        "id": "combe-bois-2 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          435.262,
+          188.772
+        ]
+      },
+      {
+        "id": "combe-pierre-4 (0 restant)",
+        "groundOccluded": false,
+        "px": [
+          388.17,
+          189.856
+        ]
+      },
+      {
+        "id": "combe-pin-tordu",
+        "groundOccluded": false,
+        "px": [
+          430.609,
+          160.326
+        ]
+      }
+    ]
+  }
+]
