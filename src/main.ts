@@ -42,6 +42,7 @@ import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
 import {mapSheet} from './carnet.ts';
 import {setupChart} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
+import type {J6LabPanel} from './construction-j6-scene-ui-lab.ts';
 import {lisiereAssetBarrier,patelleAssetBarrier,fendAssetBarrier,vestigesAssetBarrier,refugeAssetBarrier} from './lisiere-display.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
@@ -208,7 +209,9 @@ function chosenSeed():number|null{
 let postcard=newWorld(chosenSeed()??seedDefault), previewTimer=0;
 let s=postcard, session=clochesSession(s), started=false, mode:Build|null=null, placement:P|null=null, angle=0, azimuth=0;
 let j2Mode:'kit'|'ramp'|'extension'|null=null,j2Target:string|null=null;
-const buildActive=()=>!!mode||!!j2Mode;
+const J6_LAB=import.meta.env.DEV&&import.meta.env.MODE==='j6-lab';
+let j6Lab:J6LabPanel|undefined;
+const buildActive=()=>!!mode||!!j2Mode||J6_LAB&&!!j6Lab?.active();
 const compactJ2Query=matchMedia('(max-width:900px) and (max-height:520px)');
 const compactJ2Menu=()=>compactJ2Query.matches;
 let movingId:string|null=null,moveLinked=false;
@@ -218,7 +221,7 @@ let catalogueTier='';
 const j2Available=()=>!!s.atelier?.bench2&&s.region==='home'&&!session.excursion&&!atSea(s);
 const j2ChooserOpen=()=>!!j2Mode&&compactJ2Menu()&&buildCatalogue.expanded();
 /** Recherche du plan distincte de la pose, aussi pour le catalogue J2 compact. */
-const catalogueBrowsing=()=>!movingId&&(!!mode&&compactPortrait.matches&&buildCatalogue.expanded()||j2ChooserOpen());
+const catalogueBrowsing=()=>!movingId&&(!!mode&&compactPortrait.matches&&buildCatalogue.expanded()||j2ChooserOpen()||J6_LAB&&!!j6Lab?.active()&&compactJ2Menu()&&buildCatalogue.expanded());
 /** Le catalogue n'invente aucune disponibilité ; il reflète seulement les plans
  * que le moteur sait déjà placer. Les refus et paiements restent natifs. */
 function reflectPlanFamilies(){
@@ -253,6 +256,7 @@ function reflectCatalogue(){
  $('build-options').setAttribute('aria-label',catalogueBrowsing()?'Plans de construction · défile pour parcourir les familles':'Plans et aide de construction');
  if(j2Mode){$('build-selected-name').textContent=j2Mode==='kit'?'Palier + pilotis':j2Mode==='ramp'?'Rampe liée':'Extension +1,50 m';$('build-selected-icon').setAttribute('href','#plan-j2-'+j2Mode);}
  else if(mode){$('build-selected-name').textContent=buildHelp[mode][0];$('build-selected-icon').setAttribute('href','#plan-'+mode);}
+ if(J6_LAB&&j6Lab?.active())j6Lab.reflect(!!catalogueBrowsing());
 }
 const builderPocketMedia=matchMedia('(orientation:landscape) and (min-width:761px) and (min-height:360px)');
 const builderPocketSources=[
@@ -289,7 +293,7 @@ if(typeof ResizeObserver!=='undefined'){
 window.addEventListener('resize',measureBuilder);
 builderPocketMedia.addEventListener('change',measureBuilder);
 compactPortrait.addEventListener('change',()=>{reflectCatalogue();measureBuilder();});
-compactJ2Query.addEventListener('change',()=>{if(j2Mode){reflectCatalogue();measureBuilder();renderGhost();}});
+compactJ2Query.addEventListener('change',()=>{if(j2Mode||J6_LAB&&j6Lab?.active()){reflectCatalogue();measureBuilder();renderGhost();}});
 function setOutline(){
   const sheet=mapSheet(postcard,new Set());
   document.getElementById('opening-coast')?.setAttribute('d',sheet.coast);
@@ -927,7 +931,7 @@ surveyAlign.onclick=()=>{
   placement=match.point;angle=match.angle;explicitAlignment=true;highlightBuild();renderGhost();hud();
 };
 let j2CacheKey='',j2Cached:ReturnType<typeof previewJ2Kit>|undefined;
-function resetJ2Mode(){j2Mode=null;j2Target=null;construction.dataset.j2Active='false';j2CacheKey='';j2Cached=undefined;scene?.setJ2Ghost(null,false,false,false);scene?.setJ3Ghost(null,null,false);}
+function resetJ2Mode(){if(J6_LAB&&j6Lab?.active())j6Lab.leave();j2Mode=null;j2Target=null;construction.dataset.j2Active='false';j2CacheKey='';j2Cached=undefined;scene?.setJ2Ghost(null,false,false,false);scene?.setJ3Ghost(null,null,false);}
 function j2Candidates(){
  return (s.j2?.kits??[]).filter(k=>!k.ramp&&dist(k,s.player)<=3.5).sort((a,b)=>dist(a,s.player)-dist(b,s.player)||a.id.localeCompare(b.id));
 }
@@ -995,6 +999,10 @@ function applyJ2(){
 function renderGhost(){
   if(!scene)return;
   if(!construction.hidden)reflectPlanFamilies();
+  if(J6_LAB&&j6Lab?.active()){
+    ferrurePreviewValid=false;scene.setGhost(null,null,angle,false);scene.setJ2Ghost(null,false,false,false);scene.setJ3Ghost(null,null,false);
+    j6Lab.update(s,{...(placement??getFront()),a:angle},!construction.hidden&&!blocked()&&!document.hidden&&j2Available()&&!catalogueBrowsing(),performance.now());return;
+  }
   if(catalogueBrowsing()){
     ferrurePreviewValid=false;scene.setGhost(null,null,angle,false);scene.setJ2Ghost(null,false,false,false);scene.setJ3Ghost(null,null,false);
     if(j2Mode){$('build-placement-status').dataset.valid='false';$<HTMLButtonElement>('place').disabled=true;updatePlaceAppearance(false);}
@@ -1067,8 +1075,10 @@ function highlightBuild(){
   $('snap').textContent=liaisonActive()?'Lié':'Libre';
   $('snap').setAttribute('aria-pressed',String(liaisonActive()));
   document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.build===(j2Mode?'j2-'+j2Mode:mode))));
+  if(J6_LAB&&j6Lab?.active())j6Lab.decorate();
 }
 function applyBuild(){
+  if(J6_LAB&&j6Lab?.active())return;
   if(blocked()||catalogueBrowsing())return;
   if(j2Mode){applyJ2();return;}
   if(!mode)return;
@@ -1454,9 +1464,9 @@ function hud(){
   if(gatherLabel.textContent!==visibleActionLabel)gatherLabel.textContent=visibleActionLabel;
   const axeNode=foot?.kind==='gather'?reach(s):undefined;
   const invisibleCable=!!mode&&cableBuildBlocked(s,cableAssetsReady(),mode,getPlace())||foot?.kind==='carrelet'&&heavyCableCommandBlocked(s,cableAssetsReady(),foot.action);
-  gatherButton.disabled=!!j2Mode&&$<HTMLButtonElement>('place').disabled||!!invisibleCable||cableTransitBarrier()||!passReady&&pontonBlocked()||refugeWaiting||voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action)||!!axeNode&&!!axeReason({kind:'gather',resource:axeNode.kind})||foot?.kind==='carrelet'&&!!carreletReason(foot.action)||!!foot&&!!quayReason(foot.kind);
+  gatherButton.disabled=J6_LAB&&!!j6Lab?.active()||!!j2Mode&&$<HTMLButtonElement>('place').disabled||!!invisibleCable||cableTransitBarrier()||!passReady&&pontonBlocked()||refugeWaiting||voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action)||!!axeNode&&!!axeReason({kind:'gather',resource:axeNode.kind})||foot?.kind==='carrelet'&&!!carreletReason(foot.action)||!!foot&&!!quayReason(foot.kind);
   gatherButton.classList.toggle('primary',!gatherButton.disabled&&!blocked()&&(voyage.atSea?!gatherButton.disabled:foot!==null&&footActionReady(s,foot))&&!canotEmbarkBarrier(session,canotReady()));
-  const actionName=buildActive()?'Action : placer la pièce':ouvrage?.actionName??(foot&&foot.label!=='Agir'?foot.hint:actionLabel);
+  const actionName=J6_LAB&&j6Lab?.active()?'Aperçu LAB uniquement':buildActive()?'Action : placer la pièce':ouvrage?.actionName??(foot&&foot.label!=='Agir'?foot.hint:actionLabel);
   if(gatherButton.getAttribute('aria-label')!==actionName)gatherButton.setAttribute('aria-label',actionName);
   const describedBy=gatherButton.getAttribute('aria-describedby');
   const helpId=cargoText?voyageCargo.id:ouvrage?.actionName&&!wallCover&&description===ouvrage.hint?hint.id:null;
@@ -1486,6 +1496,7 @@ function aimBuild(x:number,y:number){
   if(catalogueBrowsing())return false;
   const p=scene.aim(x,y,isFloorMode());
   if(j2Mode==='ramp'||j2Mode==='extension'){if(!p)return false;const target=j2TargetCandidates().sort((a,b)=>dist(p,a)-dist(p,b))[0];if(target&&dist(p,target)<2){j2Target=target.id;j2CacheKey='';renderGhost();hud();return true;}return false;}
+  if(J6_LAB&&j6Lab?.active()){if(!p)return false;placement={x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10};renderGhost();hud();return true;}
   if(j2Mode==='kit'){if(!p)return false;placement={x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10};renderGhost();hud();return true;}
   if(!p){if(isFloorMode()){selectedFloor=null;placement=null;renderGhost();hud();}return false;}
   if(isFloorMode())selectedFloor=p.floorId??null;
@@ -1999,7 +2010,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.addEve
   if(construction.hidden||movingId)return;
   const item=b.dataset.build;
   if(item==='j2-kit'||item==='j2-ramp'||item==='j2-extension'){prepareJ2(item==='j2-kit'?'kit':item==='j2-ramp'?'ramp':'extension');return;}
-  if(item==='auvent'||item==='caillebotis'||item==='feu'||item==='mur'||item==='porte'||item==='fenetre'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){if(item!==mode||j2Mode){resetJ2Mode();resetFloorMode();allowCrate=false;explicitAlignment=false;useMetalFeet=false;}mode=item;buildCatalogue.select();highlightBuild();renderGhost();hud();if(compactPortrait.matches){$('build-options').scrollTop=0;$('change-build-plan').focus({preventScroll:true});}else{const options=$('build-options'),help=$('build-help');const bounds=options.getBoundingClientRect(),card=help.getBoundingClientRect();if(card.bottom>bounds.bottom)options.scrollTop+=card.bottom-bounds.bottom;}}
+  if(item==='auvent'||item==='caillebotis'||item==='feu'||item==='mur'||item==='porte'||item==='fenetre'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){if(item!==mode||j2Mode||J6_LAB&&j6Lab?.active()){resetJ2Mode();resetFloorMode();allowCrate=false;explicitAlignment=false;useMetalFeet=false;}mode=item;buildCatalogue.select();highlightBuild();renderGhost();hud();if(compactPortrait.matches){$('build-options').scrollTop=0;$('change-build-plan').focus({preventScroll:true});}else{const options=$('build-options'),help=$('build-help');const bounds=options.getBoundingClientRect(),card=help.getBoundingClientRect();if(card.bottom>bounds.bottom)options.scrollTop+=card.bottom-bounds.bottom;}}
 }));
 $('camera-left').addEventListener('click',()=>rotateCamera(-Math.PI/4));
 $('camera-right').addEventListener('click',()=>rotateCamera(Math.PI/4));
@@ -2095,8 +2106,8 @@ window.addEventListener('keyup',e=>{
   keys.delete(k);
 });
 window.addEventListener('blur',()=>{localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');if(movingId)cancelBuild();stopOrbit();stopBuildTap();stopMovement();});
-window.addEventListener('pagehide',()=>{localSupplyUI.clear();save();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');watching=null;if(document.hidden&&movingId)cancelBuild();lockControls();if(document.hidden)save();});
+window.addEventListener('pagehide',()=>{if(J6_LAB)j6Lab?.suspend();localSupplyUI.clear();save();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(J6_LAB)j6Lab?.suspend();localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');}watching=null;if(document.hidden&&movingId)cancelBuild();lockControls();if(document.hidden)save();});
 
 setOutline();
 try{scene=makeRenderer(canvas);}catch{
@@ -2104,6 +2115,13 @@ try{scene=makeRenderer(canvas);}catch{
   $('start').setAttribute('disabled','');feedback('Ce navigateur n’arrive pas à ouvrir le rendu 3D WebGL. Essaie un navigateur récent.',false);
   throw new Error('Duskvarn ne dispose pas de WebGL.');
 }
+if(J6_LAB&&scene.j6LabContext){const ctx=scene.j6LabContext;void import('./construction-j6-scene-ui-lab.ts').then(({installJ6LabPanel})=>{
+ j6Lab=installJ6LabPanel(ctx,canvas,kind=>{
+  if(construction.hidden||movingId||blocked()||!j2Available())return;
+  stopBuildTap();mode=null;resetFloorMode();resetJ2Mode();allowCrate=false;useMetalFeet=false;explicitAlignment=true;placement=getFront();angle=0;
+  j6Lab!.select(kind);buildCatalogue.select();highlightBuild();resetCatalogueNavigation();renderGhost();hud();measureBuilder();
+ },()=>{renderGhost();hud();measureBuilder();});
+});}
 showSave();heroEntry();
 if(seedBox.value==='')seedBox.value=String(seedDefault);
 hud();
@@ -2187,6 +2205,7 @@ function frame(now:number){
     }
     if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});
     else scene.draw(s,dt,rendered);
+    if(J6_LAB&&j6Lab?.active())j6Lab.afterFrame();
     // The passive sample runs only on the existing HUD cadence or a changed
     // notice/pose/viewport. Survival, blocked/loading states and other
     // islands keep their historical presentation and every command in place.

@@ -83,7 +83,20 @@ export function createJ6NativeDLReadOnlyLab(stage:Object3D){
    return root;
   }catch{root?.removeFromParent();return null;}
  }
+ /** Observe fresh native geometry/stock of the actually mounted root. This is
+  * not a CAS refresh: the selection epoch, held token and State remain untouched. */
+ function observe(owner:State,intent:AuthorityIntent){
+  const s=selection,refuse=(why:string)=>({ok:false as const,why});
+  if(closed||!s||s.invalid||owner!==bound||s.owner!==owner||s.pack!==pack||s.generation!==generation||key(intent)!==s.intent||!contentSeal?.verify()||!mountedJ6DLProjection(stage,s.root,s.pack.model,owner,s.plan))return refuse('Aperçu Blender LAB non monté.');
+  try{
+   const epoch=readJ6NativeLabEpoch(owner),input=readJ6NativeLabSnapshot(owner,0,0);
+   if(!input)return refuse('Position native indisponible.');
+   const q=previewAuthority(input.authority,structuredClone(intent),input.context);if(!q.ok)return refuse(q.why);
+   const t=q.ticket;if(selection!==s||generation!==s.generation||readJ6NativeLabEpoch(owner)!==epoch||JSON.stringify(t.preview)!==s.geometry||JSON.stringify(t.cost)!==s.cost||t.memberId!==s.required.id||t.refId!==s.refId)return refuse('Aperçu natif à renouveler.');
+   return {ok:true as const,why:'Aperçu LAB · pose indisponible.',root:s.root,plan:s.plan,quote:{cost:{...t.cost},refId:t.refId,memberId:t.memberId,datum:s.plan.datum},stock:input.authority.stock};
+  }catch{return refuse('Aperçu natif indisponible.');}
+ }
  function confirm(owner:State,token:object){const result=cas.confirm(owner,token);if(bound===owner)clear();return result;}
  function dispose(){if(closed)return;closed=true;pending=undefined;clear();pack?.dispose();pack=undefined;contentSeal=undefined;bound=undefined;}
- return Object.freeze({load,bind,present,preview:cas.preview,confirm,clear,dispose});
+ return Object.freeze({load,bind,present,observe,preview:cas.preview,confirm,clear,dispose});
 }

@@ -2552,6 +2552,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
+    ...(import.meta.env.DEV&&import.meta.env.MODE==='j6-lab'?{j6LabContext:{stage,owns:(s:State)=>!dead&&hasFrame&&groundState===s&&clochesFrameOwner!==s,bounds:(root:T.Group)=>projectJ2Bounds(root,lens,canvas.getBoundingClientRect())}}:{}),
     draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
