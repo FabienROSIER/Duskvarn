@@ -1,0 +1,27 @@
+{
+  "stats": {
+    "startTime": "2026-12-25T07:40:04.903Z",
+    "duration": 244408.294,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "test": [
+    {
+      "title": "A/B haches à la caméra normale : base/I/II acquis, même marche vers une vraie clairière",
+      "file": "hero-lisibilite-ab.spec.ts",
+      "verdict": "unexpected",
+      "results": [
+        {
+          "status": "timedOut",
+          "retry": 0,
+          "duration": 240001
+        }
+      ]
+    }
+  ],
+  "errors": [
+    "{'message': '\\x1b[31mTesting stopped early after 1 maximum allowed failures.\\x1b[39m'}"
+  ]
+}

@@ -1,0 +1,54 @@
+[WebServer] (node:21) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:34) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:59) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"tier":"base","pulse":{"ms":350,"amplitude":0.6,"dir":1,"before":0.9105161816813052,"after":2.79051655666854,"a":1.5707963267948966,"t":457.54999999999313}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.3749999501346762,"dir":1,"before":2.79051655666854,"after":3.848016539449735,"a":1.5707963267948966,"t":459.8666666666577}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.23437495242441092,"dir":1,"before":3.848016539449735,"after":4.508953746730101,"a":1.5707963267948966,"t":462.11666666665565}}
+{"tier":"base","pulse":{"ms":350,"amplitude":0.14648436634989417,"dir":1,"before":4.508953746730101,"after":4.922039649792496,"a":1.5707963267948966,"t":464.3666666666536}}
+{"tier":"base","pulse":{"ms":150,"amplitude":0.09155273030436291,"dir":1,"before":4.922039649792496,"after":5.1156736571674175,"a":1.5707963267948966,"t":466.4666666666517}}
+{"tier":"base","pulse":{"ms":150,"amplitude":0.06580352719599569,"dir":1,"before":5.1156736571674175,"after":5.254848254130232,"a":1.5707963267948966,"t":468.5666666666498}}
+{"tier":"base","pulse":{"ms":150,"amplitude":0.055,"dir":1,"before":5.254848254130232,"after":5.371173286157214,"a":1.5707963267948966,"t":470.66666666664787}}
+{"tier":"base","pulse":{"ms":150,"amplitude":0.055,"dir":1,"before":5.371173286157214,"after":5.465956645586607,"a":1.5707963267948966,"t":472.76666666664596}}
+{"tier":"base","pulse":{"ms":150,"amplitude":0.055,"dir":1,"before":5.465956645586607,"after":5.582281677613588,"a":1.5707963267948966,"t":474.86666666664405}}
+{"capture":"heros-lisibilite","tier":"base","x":5.582281677613588,"z":18.669827257236467,"a":1.5707963267948966,"t":479.43333333330656,"packRequests":["http://127.0.0.1:49658/assets/heros-lisibilite-DG1XEDOF.glb"],"pulses":[{"ms":350,"amplitude":0.6,"dir":1,"before":0.9105161816813052,"after":2.79051655666854,"a":1.5707963267948966,"t":457.54999999999313},{"ms":350,"amplitude":0.3749999501346762,"dir":1,"before":2.79051655666854,"after":3.848016539449735,"a":1.5707963267948966,"t":459.8666666666577},{"ms":350,"amplitude":0.23437495242441092,"dir":1,"before":3.848016539449735,"after":4.508953746730101,"a":1.5707963267948966,"t":462.11666666665565},{"ms":350,"amplitude":0.14648436634989417,"dir":1,"before":4.508953746730101,"after":4.922039649792496,"a":1.5707963267948966,"t":464.3666666666536},{"ms":150,"amplitude":0.09155273030436291,"dir":1,"before":4.922039649792496,"after":5.1156736571674175,"a":1.5707963267948966,"t":466.4666666666517},{"ms":150,"amplitude":0.06580352719599569,"dir":1,"before":5.1156736571674175,"after":5.254848254130232,"a":1.5707963267948966,"t":468.5666666666498},{"ms":150,"amplitude":0.055,"dir":1,"before":5.254848254130232,"after":5.371173286157214,"a":1.5707963267948966,"t":470.66666666664787},{"ms":150,"amplitude":0.055,"dir":1,"before":5.371173286157214,"after":5.465956645586607,"a":1.5707963267948966,"t":472.76666666664596},{"ms":150,"amplitude":0.055,"dir":1,"before":5.465956645586607,"after":5.582281677613588,"a":1.5707963267948966,"t":474.86666666664405}],"bag":{"bois":33,"pierre":31,"fibre":37,"baies":0},"atelier":{"corde":18,"planche":16,"pic":false,"cape":false,"lame":false,"bench2":true}}
+{"tier":"I","pulse":{"ms":350,"amplitude":0.6,"dir":1,"before":0.9105161816813052,"after":2.602516519169817,"a":1.5707963267948966,"t":457.54999999999313}}
+{"tier":"I","pulse":{"ms":350,"amplitude":0.3999999551212085,"dir":1,"before":2.602516519169817,"after":3.73051630221292,"a":1.5707963267948966,"t":459.8666666666577}}
+{"tier":"I","pulse":{"ms":350,"amplitude":0.24999998397185969,"dir":1,"before":3.73051630221292,"after":4.435516422744535,"a":1.5707963267948966,"t":462.18333333332225}}
+{"tier":"I","pulse":{"ms":350,"amplitude":0.1562499679437194,"dir":1,"before":4.435516422744535,"after":4.814943328150257,"a":1.5707963267948966,"t":464.4333333333202}}
+{"tier":"I","pulse":{"ms":350,"amplitude":0.10579426243763941,"dir":1,"before":4.814943328150257,"after":5.113283137462659,"a":1.5707963267948966,"t":466.68333333331816}}
+{"tier":"I","pulse":{"ms":150,"amplitude":0.06612141545460719,"dir":1,"before":5.113283137462659,"after":5.2738479542707255,"a":1.5707963267948966,"t":468.9333333333161}}
+{"tier":"I","pulse":{"ms":150,"amplitude":0.055,"dir":1,"before":5.2738479542707255,"after":5.368631313700118,"a":1.5707963267948966,"t":471.0333333333142}}
+{"tier":"I","pulse":{"ms":150,"amplitude":0.055,"dir":1,"before":5.368631313700118,"after":5.4849563457271,"a":1.5707963267948966,"t":473.1333333333123}}
+  ✘  1 tests/hero-lisibilite-ab.spec.ts:17:1 › A/B haches à la caméra normale : base/I/II acquis, même marche vers une vraie clairière (4.0m)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) tests/hero-lisibilite-ab.spec.ts:17:1 › A/B haches à la caméra normale : base/I/II acquis, même marche vers une vraie clairière 
+
+    Test timeout of 240000ms exceeded.
+
+    Error: browserContext._wrapApiCall: ENOSPC: no space left on device, write
+
+    Error: browserContext.close: Target page, context or browser has been closed
+
+       96 |    if(measures.length>1){const ref=measures[0];expect(Math.hypot(pos.x-ref.x,pos.z-ref.z)).toBeLessThan(.25);expect(Math.abs(pos.a-ref.a)).toBeLessThan(.01);expect(Math.abs(pos.t-ref.t)).toBeLessThan(8);}
+       97 |    await info.attach(pack+'-'+tier+'-mesure-effective',{body:JSON.stringify(pos,null,2),contentType:'application/json'});
+    >  98 |   }finally{await context.close();}
+          |            ^
+       99 |  }
+      100 |  await info.attach(pack+'-mesures-position-temps',{body:JSON.stringify(measures,null,2),contentType:'application/json'});
+      101 | });
+        at <source>/tests/hero-lisibilite-ab.spec.ts:98:12
+
+    Error: End of central directory record signature not found. Either not a zip file, or file is truncated.
+
+  1 failed
+    tests/hero-lisibilite-ab.spec.ts:17:1 › A/B haches à la caméra normale : base/I/II acquis, même marche vers une vraie clairière 
+  1 error was not a part of any test, see above for details
