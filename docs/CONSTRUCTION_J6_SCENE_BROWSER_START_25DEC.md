@@ -1,0 +1,16 @@
+# J6 scène LAB — premier RED navigateur, causalité démarrage et correction test-only
+
+Source du premier essai `a54973bc63580309205cdad28f3d6ee284d361d4`, preuve CPU/DCE `8e7a32ff9222bba938290645f85447f34ffeff9a`. Chromium réel cloud, Vite DEV mode j6-lab, 320×480, CPU5–8, worker1/retry0/maxfail1, trace OFF pour stockage, TMPDIR workspace. Premier test timeout150000ms, 1 échec/3 non exécutés. Snapshot Pause, `Retour à l’accueil` actif, `Reprendre` enabled. Aucun screenshot D/L, aucun claim visuel. Raw log SHA256 `49448073371b211b4f2c557c520e4cecc3f6e3a96f4699f47646c35fa89e299a`, snapshot `9232451f8d3477619694c6d4cd74a892271f00b4e5e74d9a72e4c9e408274c5a`.
+
+## Diagnostic causal réel sans J6 (GO séparé)
+
+Même fixture, vrai Chromium 320×480, même Vite dev et même instrumentation passive renderer/RAF, aucun changement source ou setter gameplay. Observer passif DOM statuses/warnings lors de l'entrée réelle via `Reprendre` accueil ; ne touche jamais J6. À 2300ms la protection historique `guardLisiere()` (source `main.ts` lignes 529–566) met Pause et focus retour-title, `resumeDisabled=true`, warning visible explicite « Vestiges du Rivage : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt. ». Vestiges = chargement, ateliers/bench/refuge = chargement. À 3942ms ateliers et bench sont Blender, mais vestiges/refuge encore chargement et resume disabled. À 3968ms vestiges/refuge deviennent Blender, warning disparaît, resume enabled ; Pause reste ouverte et focus retour-title. Le vrai clic unique `#resume` cache Pause ; Construire visible/enabled, warning absent, aucun pageerror/requestfailed, un contexte WebGL #scene/une identité RAF frame. Captures inspectées : panneau Pause prêt puis scène 3D de jeu normale. Il s'agit du garde historique légitime, pas d'une panne du GLB J6, ni d'une preuve D/L.
+
+- Diagnostic timeline JSON exact SHA256 `c283f1fb90d1011a5393c9177b7e3ed0484d8c86f8c61a9641821aff1d4a591c`.
+- Capture vraie Pause ready `657c243434e9c7e292c736019d42e4b8f78f13dc3f9887be9c5b224b9e6c6a6c`, capture vraie reprise `ac2a13d5da3cbed23743d752ec56b495b51ef32299b5b09bffb9722d70e1b781`.
+
+## Correction test-only et relance autorisée
+
+Commit `73fcab1543458bd6325f95c285927f48b65b677e` arbre `0dd0ad241370e9d075720b9cdddcc4de058d38c4` modifie **uniquement** `tests/lab/j6-scene-preview.lab.ts` blob avant `7ce5fad0cf2f5a18ffc34f99a0ac6182ccb18798`, après `9d30fe81e34e2de9faa0ff4b54f0f8321fd5533c`. Aucun changement runtime (`main` ad2057…, `render` e662cb… identiques) ou règle native, aucune suppression d'assertion ni augmentation du timeout test original. Le setup attend intro cachée, statuts Blender réels vestiges/refuge/ateliers/bench/bois, atelier II visuellement monté `0|1|0|0|0`, disparition des warnings. Si Pause visible, vérifie focus historique retour-title, attend vrai bouton Reprendre enabled, clique une fois, exige Pause cachée. Attend ensuite Construire visible et garde l'assertion enabled historique. Aucun setter de statut ou suppression/forçage du garde. Les quatre cas J6, seuils 80%/80%, 44px, prix, input, 1 renderer/RAF et no paiement sont inchangés.
+
+Relance complète unique autorisée root, même config/exact setup test-only ; stop au premier nouveau RED. Aucune activation, production ou paiement.

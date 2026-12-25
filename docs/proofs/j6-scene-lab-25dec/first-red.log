@@ -1,0 +1,24 @@
+[WebServer] (node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:62) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/lab/j6-scene-preview.lab.ts:24:2 › 320×480 › canonical menu and loaded D/L scene, strictly disabled confirmation (2.5m)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) tests/lab/j6-scene-preview.lab.ts:24:2 › 320×480 › canonical menu and loaded D/L scene, strictly disabled confirmation 
+
+    Test timeout of 150000ms exceeded.
+
+    Error Context: .qualification/j6-browser-results/j6-scene-preview.lab.ts-32-4adc5-ictly-disabled-confirmation/error-context.md
+
+  1 failed
+    tests/lab/j6-scene-preview.lab.ts:24:2 › 320×480 › canonical menu and loaded D/L scene, strictly disabled confirmation 
+  3 did not run
+  1 error was not a part of any test, see above for details
