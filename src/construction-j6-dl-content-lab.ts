@@ -19,7 +19,7 @@ const MATERIAL='visible roughness metalness emissiveIntensity opacity transparen
 const MAPS='map lightMap aoMap emissiveMap bumpMap normalMap displacementMap roughnessMap metalnessMap alphaMap envMap'.split(' ');
 function materialValues(m:MeshStandardMaterial){return [...values(m,MATERIAL),...values(m,MAPS),...m.color.toArray(),...m.emissive.toArray(),...m.blendColor.toArray(),...m.normalScale.toArray(),...m.envMapRotation.toArray(),m.clippingPlanes,...(m.clippingPlanes??[]).flatMap(p=>[p,...p.normal.toArray(),p.constant]),m.onBeforeCompile,m.customProgramCacheKey,JSON.stringify(Object.entries(m.defines??{}).sort(([a],[b])=>a.localeCompare(b)))];}
 const TEXTURE='mapping channel wrapS wrapT magFilter minFilter anisotropy format internalFormat type rotation matrixAutoUpdate generateMipmaps mipmapsAutoUpdate premultiplyAlpha flipY unpackAlignment colorSpace normalized'.split(' ');
-function textureValues(t:Texture){return [...values(t,TEXTURE),t.source,t.image,t.source.data,t.image?.width,t.image?.height,...t.offset.toArray(),...t.repeat.toArray(),...t.center.toArray(),...t.matrix.elements,t.mipmaps.length,...t.mipmaps];}
+function textureValues(t:Texture){return [...values(t,TEXTURE),t.source,t.image,t.source.data,(t.image as ImageBitmap|undefined)?.width,(t.image as ImageBitmap|undefined)?.height,...t.offset.toArray(),...t.repeat.toArray(),...t.center.toArray(),...t.matrix.elements,t.mipmaps.length,...t.mipmaps];}
 export function createJ6DLContentSeal(pack:J6DLPack){
  try{
   const meshes=Object.values(pack);if(meshes.length!==13)return null;
