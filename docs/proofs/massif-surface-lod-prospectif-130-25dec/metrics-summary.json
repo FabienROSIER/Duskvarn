@@ -1,0 +1,128 @@
+{
+  "edge-recon.json": {
+    "rawSha256": "7140c5c5f3d88f492de0debf6ce5d0e8dc3a6f48442c2fa492c14cfed1e68090",
+    "bytes": 1179933,
+    "metrics": {
+      "sharedEdge": {
+        "x": 102,
+        "minZ": -237,
+        "maxZ": -213,
+        "vertexCounts": [
+          25,
+          25,
+          25
+        ],
+        "distantNearExact": true,
+        "nearNearExact": true,
+        "includes": [
+          "position",
+          "normal",
+          "color"
+        ]
+      },
+      "sourceRuntime": "970ef3cb360c14f38376c0125fd852e3c28d6f37",
+      "browserProof": "03e3f6eabc1c8e444c82de18536d4878081fd82c",
+      "camera": {
+        "width": 1100,
+        "height": 718,
+        "canvasTop": 42,
+        "halfY": 24,
+        "policy": "same receipt matrices"
+      },
+      "screenshotSha": "8b832d4f0ee690e0b05a2c5b9b3eef2b44e63012183f94453e39185d206fc7e9",
+      "tiles": 54,
+      "edgeRegion": {
+        "x": [
+          2,
+          120
+        ],
+        "y": [
+          605,
+          705
+        ],
+        "n": 3060,
+        "hits": 3060,
+        "tileCounts": {
+          "massif-alpine-terrain-78:-237-distant": 2225,
+          "massif-alpine-terrain-102:-237-near": 835
+        }
+      },
+      "sameTileNearHypothesis": {
+        "distantVertices": 136,
+        "nearVertices": 514,
+        "distantTriangles": 188,
+        "nearTriangles": 901,
+        "oldError": {
+          "n": 2225,
+          "max": 0.469899,
+          "p95": 0.374317,
+          "median": 0.122588
+        },
+        "hypotheticalNearError": {
+          "n": 2225,
+          "max": 0.085254,
+          "p95": 0.062755,
+          "median": 0.02941
+        },
+        "maxSlope": 1.426819,
+        "bbox": [
+          80.62466430664062,
+          0.024000462144613266,
+          -237,
+          102,
+          18.68076515197754,
+          -213
+        ]
+      }
+    }
+  },
+  "surface-preview-v2.json": {
+    "rawSha256": "e97dc2ffc43b047a9927a9599b2f53929f2a4b7c2d87554e5649f2b85fba2016",
+    "bytes": 1825396,
+    "metrics": {
+      "campWide": {
+        "nx": 176,
+        "ny": 115,
+        "hits": 20240,
+        "factor": {
+          "min": 0.8408687076935822,
+          "max": 1.1633770761705322,
+          "mean": 0.9950003709027537
+        }
+      },
+      "combePortrait": {
+        "nx": 104,
+        "ny": 189,
+        "hits": 19656,
+        "factor": {
+          "min": 0.8831191069505037,
+          "max": 1.1600991497498716,
+          "mean": 0.9958983759188095
+        }
+      },
+      "policy": {
+        "notRenderer": true,
+        "geometryUnchanged": true,
+        "source": "970ef3cb360c14f38376c0125fd852e3c28d6f37",
+        "receipt": "03e3f6eabc1c8e444c82de18536d4878081fd82c",
+        "grid": "same native ray geometry, directionally shaded approximate linear pigment, prospective multiplicative material patterns tile16m (not authored assets yet)"
+      }
+    },
+    "swatches": {
+      "snow": {
+        "w": 160,
+        "h": 160,
+        "min": 0.8982203038901732,
+        "max": 1.094985682101076,
+        "mean": 0.9944490888039661
+      },
+      "rock": {
+        "w": 160,
+        "h": 160,
+        "min": 0.8394517050120825,
+        "max": 1.1629524226799797,
+        "mean": 0.9937734280346507
+      }
+    }
+  }
+}
