@@ -47,6 +47,10 @@
 #tools #gather.primary span {color:var(--coin)}
 #tools #gather[data-resource-target] span {white-space:pre-line;padding-block:1px}
 #tools .action kbd {position:absolute;top:0;right:5px;font:700 12px var(--body,system-ui);background:#10222f;border:1px solid var(--coin);color:var(--linen);padding:2px 5px;min-width:22px;border-radius:2px}
+/* Niveau 3D réellement monté, accessoire du bouton existant : jamais une cible tactile. */
+#axe-level-badge {position:absolute;top:0;left:5px;min-width:20px;height:17px;padding:0 3px;box-sizing:border-box;display:grid;place-items:center;pointer-events:none;border:1px solid #f1c47b;border-radius:4px;background:#1a303d;color:#fff0bd;font:700 11px/1 var(--body,system-ui);letter-spacing:.03em}
+#axe-level-badge[data-level="II"] {border-color:#9cded6;color:#c0f1e7;background:#193d42}
+@media (pointer:coarse),(max-width:900px),(max-height:450px){#axe-level-badge {left:auto;right:5px}}
 #tools .action:disabled {filter:saturate(.6)}
 #tools .action:not(:disabled):hover .icon {border-color:#fff1bc;background-color:#305265;filter:brightness(1.19)}
 #tools .action:not(:disabled):active .icon {transform:scale(.91)}
