@@ -1,0 +1,248 @@
+{
+  "source": "97d7f9a6a1e7de523cb8d81e43f58d8938e53d2b",
+  "sourceTree": "81941dc44dba795334f839eb987f264f36e1e459",
+  "parentBrowser": "531dfdc44658ba9e5a9c68e5eb4a026ed4b303bc",
+  "rawJSONsha256": "1114c8abb00d490b8f7f476593748198add295d81811ebac6c06516b16c3f642",
+  "stats": {
+    "startTime": "2026-12-25T11:12:57.162Z",
+    "duration": 11678.186,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "id": "a0200fbf9500c478c05a-f957c61c51fe7403906a",
+      "title": "actual canonical renderer with real P1b refuses required boat HTTP503, retries real GLB then admits Dent and renders native actor/canot before step/save",
+      "status": "passed",
+      "durationMs": 5389,
+      "retry": 0,
+      "receipt": {
+        "refused": {
+          "mode": "admission",
+          "canvas": 1,
+          "frame": null,
+          "pose": null,
+          "gear": null,
+          "hero": "blender",
+          "canot": "indisponible",
+          "stats": {
+            "drawCalls": 7,
+            "triangles": 12858,
+            "width": 540,
+            "height": 791
+          },
+          "ready": false,
+          "ack": 1,
+          "locked": false,
+          "quarantined": false,
+          "sourceExact": true,
+          "othersExact": true,
+          "sourceTime": 1139.0166666666494,
+          "rows": []
+        },
+        "r": {
+          "mode": "admission",
+          "canvas": 1,
+          "frame": "dent",
+          "pose": {
+            "x": 136.14922605699363,
+            "z": -30.02623075911589,
+            "y": 0,
+            "actorY": 0.22,
+            "atSea": true,
+            "boatX": 136.14922605699363,
+            "boatZ": -30.02623075911589
+          },
+          "gear": {
+            "axe": "base",
+            "pic": "none",
+            "cape": "base"
+          },
+          "hero": "blender",
+          "canot": "blender",
+          "stats": {
+            "drawCalls": 11,
+            "triangles": 19515,
+            "width": 540,
+            "height": 716
+          },
+          "ready": true,
+          "ack": 2,
+          "locked": true,
+          "quarantined": false,
+          "sourceExact": true,
+          "othersExact": true,
+          "sourceTime": 1139.0166666666494,
+          "rows": [
+            {
+              "id": "dent-1",
+              "origin": "legacy-1",
+              "revision": 1
+            }
+          ]
+        },
+        "saved": {
+          "mode": "admission",
+          "canvas": 1,
+          "frame": "dent",
+          "pose": {
+            "x": 136.15529630198094,
+            "z": -30.028883543918752,
+            "y": 0,
+            "actorY": 0.22162733290556313,
+            "atSea": true,
+            "boatX": 136.15529630198094,
+            "boatZ": -30.028883543918752
+          },
+          "gear": {
+            "axe": "base",
+            "pic": "none",
+            "cape": "base"
+          },
+          "hero": "blender",
+          "canot": "blender",
+          "stats": {
+            "drawCalls": 11,
+            "triangles": 19515,
+            "width": 540,
+            "height": 698
+          },
+          "ready": true,
+          "ack": 2,
+          "locked": true,
+          "quarantined": false,
+          "sourceExact": true,
+          "othersExact": true,
+          "sourceTime": 1139.0166666666494,
+          "rows": [
+            {
+              "id": "dent-1",
+              "origin": "legacy-1",
+              "revision": 2
+            }
+          ]
+        },
+        "hits": [
+          "/src/assets/canot.glb",
+          "/src/assets/canot.glb?retry=2"
+        ]
+      },
+      "receiptExactParent": true
+    },
+    {
+      "id": "a0200fbf9500c478c05a-e80259f22e71bf7cb7d1",
+      "title": "actual one canonical renderer Massif paid historical fixture with explicit synthetic II gear witness, real actor feet height/camera/sea and true stage",
+      "status": "passed",
+      "durationMs": 3241,
+      "retry": 0,
+      "receipt": {
+        "mode": "massif",
+        "canvas": 1,
+        "frame": "massif",
+        "pose": {
+          "x": 142.63239042308422,
+          "z": -220.00029003213075,
+          "y": 13.36849286814895,
+          "actorY": 13.40049286814895,
+          "atSea": false,
+          "boatX": 174,
+          "boatZ": -145
+        },
+        "gear": {
+          "axe": "Hache2",
+          "pic": "Pic",
+          "cape": "Veste"
+        },
+        "hero": "blender",
+        "canot": "blender",
+        "stats": {
+          "drawCalls": 21,
+          "triangles": 18796,
+          "width": 1100,
+          "height": 704
+        },
+        "ready": true,
+        "unchanged": true,
+        "stageMeshes": 83
+      },
+      "receiptExactParent": true
+    }
+  ],
+  "png": {
+    "canonical-massif-actor-ii.png": {
+      "sha256": [
+        "bcc49812a8189888f6c8b2639b81f015631b673449accadedd196c07d6dce7df",
+        "b6571ad1a291ad20595274362730f4cb481f8eb441b1ccaa72260ca1d4987f4f"
+      ],
+      "shape": [
+        760,
+        1100,
+        3
+      ],
+      "pixelExact": false,
+      "meanAbsRGBDiff": 22.013037480063797,
+      "fractionPixelsChanged": 0.8825777511961722,
+      "sharedMask": {
+        "n": 621334,
+        "headerCropPx": 74,
+        "exclusionInCroppedImage": "300<x<700;100<y<435; chroma <42 both"
+      },
+      "metrics": [
+        {
+          "L_p5_p50_p95": [
+            101.76859999999999,
+            132.7806,
+            169.22699999999998
+          ],
+          "chromaMedian": 12.0,
+          "gradient16px_p95_xy": [
+            2.000000000000014,
+            4.072199999999981
+          ],
+          "rgbMedian": [
+            132.0,
+            134.0,
+            123.0
+          ],
+          "topLMedian": 167.227,
+          "bottomLMedian": 108.62819999999999
+        },
+        {
+          "L_p5_p50_p95": [
+            77.3594,
+            87.1468,
+            190.2872
+          ],
+          "chromaMedian": 9.0,
+          "gradient16px_p95_xy": [
+            2.0,
+            10.0
+          ],
+          "rgbMedian": [
+            84.0,
+            89.0,
+            80.0
+          ],
+          "topLMedian": 188.28719999999996,
+          "bottomLMedian": 80.3594
+        }
+      ]
+    },
+    "canonical-dent-source-copy.png": {
+      "sha256": [
+        "e02d0f6d6d9f709e5a535fa06fafff0a9437f51e4cefb6d23482b9df6ff50905",
+        "e02d0f6d6d9f709e5a535fa06fafff0a9437f51e4cefb6d23482b9df6ff50905"
+      ],
+      "shape": [
+        900,
+        540,
+        3
+      ],
+      "pixelExact": true,
+      "meanAbsRGBDiff": 0.0,
+      "fractionPixelsChanged": 0.0
+    }
+  }
+}

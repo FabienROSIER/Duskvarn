@@ -1,0 +1,15 @@
+[WebServer] (node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:62) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 experiments/alpine-canonical-130/canonical.spec.ts:4:1 › actual canonical renderer with real P1b refuses required boat HTTP503, retries real GLB then admits Dent and renders native actor/canot before step/save (5.4s)
+  ✓  2 experiments/alpine-canonical-130/canonical.spec.ts:8:1 › actual one canonical renderer Massif paid historical fixture with explicit synthetic II gear witness, real actor feet height/camera/sea and true stage (3.2s)
+
+  2 passed (11.7s)
+EXIT=0
