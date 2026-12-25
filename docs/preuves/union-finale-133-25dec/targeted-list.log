@@ -1,0 +1,11 @@
+Listing tests:
+  approvisionnement-ui.spec.ts:69:2 › appoint réel gardé › vrai casier porté : transport du plancher arrêté, reprise réelle obligatoire, puis appoint
+  axe-ui.spec.ts:28:2 › 320×480 › badge Hache I/II réellement montée, prérequis Acquis, achat carnet réel et Frapper utilisable
+  axe-ui.spec.ts:28:2 › 844×390 › badge Hache I/II réellement montée, prérequis Acquis, achat carnet réel et Frapper utilisable
+  axe-ui.spec.ts:37:2 › fallback 844×390 › Hache II acquise mais modèles absents, base provisoire et réessai : aucune déclaration fictive, aucun coût
+  construction-formes-ui.spec.ts:18:2 › formes actives 320×480 › angle réel choisi, pictogramme actif, retour Libre et cibles historiques intactes
+  construction-formes-ui.spec.ts:18:2 › formes actives 844×390 › angle réel choisi, pictogramme actif, retour Libre et cibles historiques intactes
+  construction-formes-ui.spec.ts:67:2 › formes possédées Camp 320×480 › angles possédés exacts et terrasse composée puis palier après remboursement natif
+  floor-bearing-visual.spec.ts:19:1 › porteur 320×480 : activation gratuite, auto-casier même en panne optionnelle, vrai reçu et retry local
+  floor-bearing-visual.spec.ts:33:1 › porteur 844×390 : ancien vrai carnet, J5 sur base provisoire et nouveau vrai porteur, paiement exact sans global freeze
+Total: 9 tests in 4 files

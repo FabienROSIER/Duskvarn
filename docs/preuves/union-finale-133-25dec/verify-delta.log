@@ -1,0 +1,15 @@
+square?floorCampTitle(!!b.floorBearing):deck?.name?? 1 preserved exactly
+square?floorCampIcon(!!b.floorBearing):deck?.icon?? 1 preserved exactly
+floorVisualLabel(!!b.floorBearing,visual) 2 preserved exactly
+const identity=j2CampIdentity(k) 1 preserved exactly
+floorText= 1 preserved exactly
+const copy=deckHelpText(browsing?undefined:angleSol) one actual
+syncMountedAxeUi(); // actual mounted gear one actual
+const shownWhy=axeUiRecipeLabel one actual
+plan-caillebotis-porteur unique
+plan-caillebotis45 unique
+plan-caillebotis90 unique
+plan-caillebotis135 unique
+plan-j3-terrasse unique
+axe-level-badge unique
+All verified rows 93 (includes separate provenance for main)
