@@ -35,7 +35,7 @@ import {sampleMotion,type MotionPose} from './presentation.ts';
 import {shapeTouchStick} from './touch-stick.ts';
 import {RAIN_WATCH_LABEL,WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop,type WatchMode} from './veille.ts';
 import {firstChoiceShelterId} from './toit-modele.ts';
-import {buildHelp} from './construction-aide.ts';
+import {buildHelp,deckHelpText} from './construction-aide.ts';
 import {activeDeckIdentity,deckIdentity,j2CampIdentity} from './construction-formes-ui.ts';
 import {impactLabel,makeCombatImpact} from './combat-impact.ts';
 import {bindOrbitDrag} from './camera-glisse.ts';
@@ -261,7 +261,7 @@ function reflectCatalogue(){
  * label resets when its preview is hidden; leave the direct button text node
  * (and all existing cost/detail nodes) in place. */
 function reflectDeckPresentation(angleSol?:number){
- const form=activeDeckIdentity(mode,angleSol,catalogueBrowsing());
+ const browsing=catalogueBrowsing(),form=activeDeckIdentity(mode,angleSol,browsing);
  const button=$<HTMLButtonElement>('build-deck'),icon=button.querySelector('use')!,label=button.lastChild;
  if(label?.nodeType===Node.TEXT_NODE&&label.nodeValue!==form.catalogueName)label.nodeValue=form.catalogueName;
  if(button.getAttribute('aria-label')!==form.catalogueName)button.setAttribute('aria-label',form.catalogueName);
@@ -272,6 +272,8 @@ function reflectDeckPresentation(angleSol?:number){
    if(name.textContent!==form.name)name.textContent=form.name;
    if(selected.getAttribute('href')!==href)selected.setAttribute('href',href);
    if(help.textContent!==form.name)help.textContent=form.name;
+   const copy=deckHelpText(browsing?undefined:angleSol),text=$('build-help-text');
+   if(text.textContent!==copy)text.textContent=copy;
  }
 }
 const builderPocketMedia=matchMedia('(orientation:landscape) and (min-width:761px) and (min-height:360px)');
