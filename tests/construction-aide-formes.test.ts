@@ -6,11 +6,11 @@ import * as aide from '../src/construction-aide.ts';
 import {activeDeckIdentity} from '../src/construction-formes-ui.ts';
 
 const generic='Plan Établi II. En mode Lié, vise le coin de deux murs pour tailler les lattes. 25 % de froid humide en moins. N’abrite pas le feu ; peut porter un casier sur appuis valides.';
-const triangle='Plan Établi II. En mode Lié, vise le coin de deux murs. 25 % de froid humide en moins. N’abrite pas le feu. Ne porte pas de casier : carré seulement.';
+const triangle='Ne porte pas de casier : carré seulement. Plan Établi II. En mode Lié, vise le coin de deux murs. 25 % de froid humide en moins. N’abrite pas le feu.';
 const helper=(aide as unknown as {deckHelpText?:(angle?:unknown)=>string}).deckHelpText;
 test('l’aide distingue toutes les formes triangulaires résolues sans promettre un casier',()=>{
  assert.equal(typeof helper,'function','aide contextuelle absente');
- for(let angle=40;angle<=140;angle++)assert.equal(helper!(angle),triangle);
+ for(let angle=40;angle<=140;angle++){assert.equal(helper!(angle),triangle);assert.ok(helper!(angle).startsWith('Ne porte pas de casier : carré seulement.'));}
  assert.ok(triangle.length<generic.length,'ne pas allonger la carte d’aide portrait');
 });
 test('l’aide générique du carré reste byte-exact, même pour angle absent ou invalide',()=>{
