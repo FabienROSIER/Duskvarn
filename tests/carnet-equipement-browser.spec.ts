@@ -11,8 +11,8 @@ function fixture(ii:boolean){
 }
 async function openBook(page:Page){await page.locator('#craft').tap();await page.getByRole('button',{name:'Établi',exact:true}).tap();}
 const button=(page:Page,id:string)=>page.locator('[data-recipe="'+id+'"]');
-async function labels(page:Page,want:readonly string[]){
- for(const [i,id] of ids.entries()){
+async function labels(page:Page,want:readonly string[],order:readonly number[]=[0,1,2,3]){
+ for(const i of order){const id=ids[i];
   const b=button(page,id);await b.scrollIntoViewIfNeeded();await expect(b).toHaveText(want[i]);await expect(b).toBeInViewport({ratio:1});
   if(want[i].startsWith('Acquis')||want[i]==='Équipé'){
    await expect(b).toBeDisabled();
@@ -52,12 +52,12 @@ test.describe('Carnet 844×390 tactile',()=>{
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
   const scene=page.locator('#scene');await page.goto('/');await page.locator('#continue').tap();
   await expect(scene).toHaveAttribute('data-hero-upgrades','blender');await expect(scene).toHaveAttribute('data-pic-model-status','indisponible',{timeout:15000});await expect(scene).toHaveAttribute('data-cape-model-status','indisponible',{timeout:15000});
-  await openBook(page);await labels(page,['Acquis · indisponible','Fabriquer','Acquis · indisponible','Fabriquer']);await page.screenshot({path:info.outputPath('I-acquis-sans-modele.png')});
+  await openBook(page);await labels(page,['Acquis · indisponible','Fabriquer','Acquis · indisponible','Fabriquer'],[0,2,1,3]);await page.screenshot({path:info.outputPath('I-acquis-sans-modele.png')});
   await resume(page);const paused=await read(page);await retry(page);await expect(scene).toHaveAttribute('data-pic-version','base');await expect(scene).toHaveAttribute('data-cape-version','base');expect(await read(page)).toBe(paused);
   expect(urls.length).toBe(4);expect(urls.filter(u=>u.searchParams.get('retry')==='2')).toHaveLength(2);
-  await page.locator('#resume').tap();await openBook(page);await labels(page,['Équipé','Fabriquer','Équipé','Fabriquer']);
+  await page.locator('#resume').tap();await openBook(page);await labels(page,['Équipé','Fabriquer','Équipé','Fabriquer'],[0,2,1,3]);
   for(const id of ['pick2','jacket2']){const b=button(page,id);await b.scrollIntoViewIfNeeded();await expect(b).toBeEnabled();await b.tap();await expect(b).toHaveText('Équipé');}
-  await labels(page,['Acquis','Équipé','Acquis','Équipé']);await page.screenshot({path:info.outputPath('II-paye-et-monte-carnet.png')});
+  await labels(page,['Acquis','Équipé','Acquis','Équipé'],[0,2,1,3]);await page.screenshot({path:info.outputPath('II-paye-et-monte-carnet.png')});
   await page.locator('#close-book').tap();await page.locator('#pause').tap();
   const expected=restore(raw)!;expect(assemble(expected,'pick2').ok).toBe(true);expect(assemble(expected,'jacket2').ok).toBe(true);
   const saved=restore(await read(page))!;expect(saved.atelier).toEqual(expected.atelier);expect(saved.bag).toEqual(expected.bag);expect(saved.buildings).toEqual(expected.buildings);
