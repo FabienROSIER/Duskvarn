@@ -1,0 +1,43 @@
+✖ V2 : vrai nouveau pack accepté exactement, ancien pack refusé et atlas/longueurs contrôlés (21.646588ms)
+✖ V2 : ouverture vraie épaule seulement clone I/II monté, retour exact au contact attaque et autres gestes (137.382737ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 674.64912
+
+✖ failing tests:
+
+test at tests/hero-v2-native.test.ts:16:1
+✖ V2 : vrai nouveau pack accepté exactement, ancien pack refusé et atlas/longueurs contrôlés (21.646588ms)
+  AssertionError [ERR_ASSERTION]: vrai V2 authentique, pas ancien secours
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file://<source .133 V2>/tests/hero-v2-native.test.ts:18:40)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/hero-v2-native.test.ts:30:1
+✖ V2 : ouverture vraie épaule seulement clone I/II monté, retour exact au contact attaque et autres gestes (137.382737ms)
+  AssertionError [ERR_ASSERTION]: ouverture progressive montage 0
+      at TestContext.<anonymous> (file://<source .133 V2>/tests/hero-v2-native.test.ts:40:108)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
