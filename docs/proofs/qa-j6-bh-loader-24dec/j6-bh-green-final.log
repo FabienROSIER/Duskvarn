@@ -1,0 +1,17 @@
+✔ J6 B/H authentique SHA, dix vrais meshes et atlas, pas de fallback transport ou mutant (1496.477748ms)
+✔ J6 P18 64 longueurs natives, chaines rigides et véritables faces/joints (542.472335ms)
+✔ B/H : 21 girons pleins, garde-corps, jours natifs et deux vraies assises ; L/H1 non porteur (1502.28244ms)
+✔ J6 complet pur sur huit subsets : packs requis, trois caps, exact owner/pose/stack, aucun membre fantôme (2702.902635ms)
+✔ J6 D/L bytes source exact, vrai GLTFLoader et 13 meshes/atlas, rejet mutation (261.297335ms)
+✔ J6 vrai transport refuse HTTP ou octets différents, aucun substitut (6.633148ms)
+✔ J6 64 longueurs P28 natives : vrai montage rigide, faces et joints sans trou (291.449616ms)
+✔ J6 projection de 8 états légaux: D/L,caps,P28 exactement, ni B ni H, propriétaire/pose/stacks stricts (1094.442987ms)
+✔ J6 vraies dalles source : sols pleins, joint L ouvert et caps distincts (288.508855ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8982.348643
