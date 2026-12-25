@@ -1,0 +1,29 @@
+✔ II : upgrade unique et payant, sans nouvel ouvrage, gestes Camp explicites et gratuits (25.553087ms)
+✔ II : garde portée joueur/atelier, stock exact, ouvrage propriétaire et rive (7.754784ms)
+✔ II : remboursement exact ouvert ou fermé, sac/stock saturés, token du dernier II (14.90994ms)
+✔ II : vent réel pluie — fermé égale mur, ouvert égale I et sol nu (211.893772ms)
+✔ II : vent réel nuit sèche — fermé égale mur, ouvert égale I et sol nu (195.146206ms)
+✔ II : écran fermé parallèle au vent, vrai témoin mur transversal positif (129.774068ms)
+✔ II : collision et attaque Fend-Sel restent celles de I dans les deux positions (15.061627ms)
+✔ II : carnet v6 strict, I et absence de II inchangés, ouverture/fermeture persistantes (29.381401ms)
+✔ II : carnet annexe v7 strict, capacité additive et vraie II achetée avant archivage (14.067375ms)
+✔ II : carnet annexe v8 strict, capacité additive et vraie II achetée avant archivage (14.03728ms)
+✔ II : carnet annexe v9 strict, capacité additive et vraie II achetée avant archivage (18.397411ms)
+✔ II : refuge et vraie voile toit/treuil restent indépendants de la fermeture des volets (11.754606ms)
+✔ II : vrai casier porté, une fenêtre latérale acquise reste non franchissable, dernière approche préservée (618.423981ms)
+✔ II : le Goulet reste accessible, vrai Rembarquer avant/après fermeture sans ajout de commande mission (545.637029ms)
+✔ II : seuil incidence natif 0,58, vrais murs payés des deux côtés de la limite angulaire (285.196998ms)
+✔ II : relief existant et vrai feu/toit prioritaires, fermé ne fabrique pas un abri (63.679588ms)
+✔ II LAB : garde modèle temporaire, I jouable mais II jamais reprise avec un modèle I (45.726293ms)
+✔ II : retrait dernière II laisse la capacité I si une autre fenêtre payée existe (9.516807ms)
+✔ II : modèle I absent, II seul authentique avec clé exacte ou dormant, aucune substitution (4.758259ms)
+✔ II : lecteur intégré II seul indépendant, deux copies et lecteur historique conservés (104.485969ms)
+✔ II : vraie I dans une copie ou dans le monde, futur et malformé restent protégés (52.634356ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2639.06431
