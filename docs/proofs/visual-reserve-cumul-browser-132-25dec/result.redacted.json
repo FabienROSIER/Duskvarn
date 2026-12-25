@@ -1,0 +1,1080 @@
+{
+  "config": {
+    "argv": [
+      "<node>",
+      "<checkout>/node_modules/@playwright/test/cli.js",
+      "test",
+      "tests/hero-upgrade-native.spec.ts",
+      "tests/hero-base-gear-strict.spec.ts",
+      "tests/station-upgrade-native.spec.ts",
+      "tests/pic-carrier.spec.ts",
+      "tests/reserve-basalte.spec.ts",
+      "tests/cape-doublee.spec.ts:6",
+      "tests/ressources-rivage-browser.spec.ts:72",
+      "tests/cable-same-seed-switch.spec.ts:4",
+      "tests/recif-direct.spec.ts:44",
+      "--workers=1",
+      "--retries=0",
+      "--max-failures=1",
+      "--forbid-only",
+      "--reporter=list,json",
+      "--output=<proof>/browser/output"
+    ],
+    "configFile": "<checkout>/playwright.config.ts",
+    "rootDir": "<checkout>/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "<proof>/browser/output",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "<checkout>/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "<proof>/browser/output",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "<checkout>/tests",
+        "snapshotDir": "<checkout>/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49289",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49289 --strictPort",
+      "url": "http://127.0.0.1:49289",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "cable-same-seed-switch.spec.ts",
+      "file": "cable-same-seed-switch.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "deux carnets même graine : charge puis bac vide sans crédit ni cadre hérité",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8175,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "SAME-SEED {\"oldCanvas\":{\"seed\":\"42\",\"stones\":\"2\",\"visible\":\"oui\",\"payload\":\"blender\",\"station\":\"blender\",\"tether\":\"blender\",\"collect\":false},\"pending\":{\"stones\":\"0\",\"visible\":\"non\",\"payload\":\"aucun\",\"station\":\"aucun\",\"tether\":\"aucun\",\"collect\":true},\"first\":{\"seed\":\"42\",\"stones\":\"0\",\"visible\":\"oui\",\"payload\":\"blender\",\"station\":\"blender\",\"tether\":\"blender\",\"collect\":true}}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:50:40.455Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bbca73b813021a4c0936-e2fb10f97b7074b25e5b",
+          "file": "cable-same-seed-switch.spec.ts",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "cape-doublee.spec.ts",
+      "file": "cape-doublee.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Cape doublée : chargée",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17868,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:50:48.802Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e3eaf1680228c996fcd8-5ce51b87b53ea2aaa54d",
+          "file": "cape-doublee.spec.ts",
+          "line": 6,
+          "column": 61
+        },
+        {
+          "title": "Cape doublée : refusée",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13234,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:51:06.673Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e3eaf1680228c996fcd8-6b893dfea51051e6d8b0",
+          "file": "cape-doublee.spec.ts",
+          "line": 6,
+          "column": 61
+        },
+        {
+          "title": "Cape doublée : tardive",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 22054,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:51:19.911Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e3eaf1680228c996fcd8-d4a73cb595b8566a5f30",
+          "file": "cape-doublee.spec.ts",
+          "line": 6,
+          "column": 61
+        }
+      ]
+    },
+    {
+      "title": "hero-base-gear-strict.spec.ts",
+      "file": "hero-base-gear-strict.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Pic/Cape I abort : statut Pause scoped, retry distinct et acquis intacts",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 80000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 28410,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:51:41.991Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "75d343d5920ef33c94cb-42998bbca0035eea59a3",
+          "file": "hero-base-gear-strict.spec.ts",
+          "line": 15,
+          "column": 45
+        },
+        {
+          "title": "Pic/Cape I held : statut Pause scoped, retry distinct et acquis intacts",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 80000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 34299,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:52:10.406Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "75d343d5920ef33c94cb-94ab0ef811c25781333c",
+          "file": "hero-base-gear-strict.spec.ts",
+          "line": 15,
+          "column": 45
+        },
+        {
+          "title": "Pic/Veste II réellement montés ne requièrent pas les deux GLB I et le statut Pause est exact",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13119,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:52:44.712Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "75d343d5920ef33c94cb-6ba78a5eb16de25d0de8",
+          "file": "hero-base-gear-strict.spec.ts",
+          "line": 42,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "hero-upgrade-native.spec.ts",
+      "file": "hero-upgrade-native.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "carnet natif : base, tranchant, puis modèles complets II persistants",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 62367,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:52:57.854Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1952377c3b13fa7272d0-a7f2c825b15c3f5f1d6e",
+          "file": "hero-upgrade-native.spec.ts",
+          "line": 7,
+          "column": 1
+        },
+        {
+          "title": "panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 80000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 23554,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:54:00.227Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1952377c3b13fa7272d0-9938eb7b7f744f16b1c7",
+          "file": "hero-upgrade-native.spec.ts",
+          "line": 22,
+          "column": 1
+        },
+        {
+          "title": "hache améliorée possédée : transport de base abort ne bloque ni reprise ni geste réel",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 80000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13070,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:54:23.785Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1952377c3b13fa7272d0-63f79cee8e8737bd618b",
+          "file": "hero-upgrade-native.spec.ts",
+          "line": 37,
+          "column": 50
+        },
+        {
+          "title": "hache améliorée possédée : transport de base held ne bloque ni reprise ni geste réel",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 80000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13850,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:54:36.866Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1952377c3b13fa7272d0-7ede33dc7996d370b91b",
+          "file": "hero-upgrade-native.spec.ts",
+          "line": 37,
+          "column": 50
+        }
+      ]
+    },
+    {
+      "title": "pic-carrier.spec.ts",
+      "file": "pic-carrier.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "pic : deux gestes visibles au vrai basalte, aucun outil porté au repos",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12724,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:54:50.741Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cd340375e774ada335e6-6dc6583da8d5a863b519",
+          "file": "pic-carrier.spec.ts",
+          "line": 36,
+          "column": 1
+        },
+        {
+          "title": "sombre : mouvement réduit conserve le pic sans modifier le rendement",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6543,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "{\"hint\":{\"x\":85,\"y\":236.40625,\"bottom\":262,\"right\":235,\"width\":150,\"height\":25.59375},\"camera\":{\"x\":53,\"y\":142,\"bottom\":186,\"right\":97,\"width\":44,\"height\":44},\"cable\":{\"x\":16,\"y\":293,\"bottom\":337,\"right\":304,\"width\":288,\"height\":44},\"gather\":{\"x\":150,\"y\":351.625,\"bottom\":409.8125,\"right\":229,\"width\":79,\"height\":58.1875},\"joystick\":{\"x\":8,\"y\":388,\"bottom\":472,\"right\":92,\"width\":84,\"height\":84},\"targets\":[true,true,true,true]}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:55:03.470Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "mesure-320x480",
+                      "contentType": "application/json",
+                      "body": "eyJoaW50Ijp7IngiOjg1LCJ5IjoyMzYuNDA2MjUsImJvdHRvbSI6MjYyLCJyaWdodCI6MjM1LCJ3aWR0aCI6MTUwLCJoZWlnaHQiOjI1LjU5Mzc1fSwiY2FtZXJhIjp7IngiOjUzLCJ5IjoxNDIsImJvdHRvbSI6MTg2LCJyaWdodCI6OTcsIndpZHRoIjo0NCwiaGVpZ2h0Ijo0NH0sImNhYmxlIjp7IngiOjE2LCJ5IjoyOTMsImJvdHRvbSI6MzM3LCJyaWdodCI6MzA0LCJ3aWR0aCI6Mjg4LCJoZWlnaHQiOjQ0fSwiZ2F0aGVyIjp7IngiOjE1MCwieSI6MzUxLjYyNSwiYm90dG9tIjo0MDkuODEyNSwicmlnaHQiOjIyOSwid2lkdGgiOjc5LCJoZWlnaHQiOjU4LjE4NzV9LCJqb3lzdGljayI6eyJ4Ijo4LCJ5IjozODgsImJvdHRvbSI6NDcyLCJyaWdodCI6OTIsIndpZHRoIjo4NCwiaGVpZ2h0Ijo4NH0sInRhcmdldHMiOlt0cnVlLHRydWUsdHJ1ZSx0cnVlXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cd340375e774ada335e6-85d28549b1ab7dad0995",
+          "file": "pic-carrier.spec.ts",
+          "line": 66,
+          "column": 1
+        },
+        {
+          "title": "sans pic : ramassage et hache conservés, aucune requête de pic",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5179,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:55:10.019Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cd340375e774ada335e6-1a8c06a62867f809c50d",
+          "file": "pic-carrier.spec.ts",
+          "line": 91,
+          "column": 35
+        },
+        {
+          "title": "GLB refusé : le pic équipé reste utilisable avec le geste de secours",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5157,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:55:15.206Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cd340375e774ada335e6-cc36f6653281c69a8e5d",
+          "file": "pic-carrier.spec.ts",
+          "line": 91,
+          "column": 35
+        }
+      ]
+    },
+    {
+      "title": "recif-direct.spec.ts",
+      "file": "recif-direct.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "hors passe, l’atlas demeure lisible et le vrai détour rétablit le cap avant Accoster",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [
+                {
+                  "type": "slow",
+                  "location": {
+                    "file": "<checkout>/tests/recif-direct.spec.ts",
+                    "line": 45,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 60486,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:55:20.386Z",
+                  "annotations": [
+                    {
+                      "type": "slow",
+                      "location": {
+                        "file": "<checkout>/tests/recif-direct.spec.ts",
+                        "line": 45,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d3be28faad0fabbec914-a4d58afa10c5001d08d0",
+          "file": "recif-direct.spec.ts",
+          "line": 44,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "reserve-basalte.spec.ts",
+      "file": "reserve-basalte.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "réserve Blender à son vrai point après Accoster : sec",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 80000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 39272,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:56:20.889Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7b7ceb78e5dbf0c884c8-50886a2fd7177364c124",
+          "file": "reserve-basalte.spec.ts",
+          "line": 47,
+          "column": 31
+        },
+        {
+          "title": "réserve Blender à son vrai point après Accoster : pluie",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 80000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 38247,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:57:00.166Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7b7ceb78e5dbf0c884c8-c8ce541308b29d40a274",
+          "file": "reserve-basalte.spec.ts",
+          "line": 47,
+          "column": 31
+        },
+        {
+          "title": "GLB refusé sur une autre graine : la réserve de secours reste récoltable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6303,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:57:38.430Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7b7ceb78e5dbf0c884c8-b62164c70b144794b059",
+          "file": "reserve-basalte.spec.ts",
+          "line": 88,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "ressources-rivage-browser.spec.ts",
+      "file": "ressources-rivage-browser.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "la réserve reste visible tant que partielle et le câble prélève le vrai stock",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 75000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 20401,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:57:44.750Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "43fcc21389bc0caf592e-37dabbe6e25dc24dff31",
+          "file": "ressources-rivage-browser.spec.ts",
+          "line": 72,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "station-upgrade-native.spec.ts",
+      "file": "station-upgrade-native.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "bâtis complets II : quatre remplacements simultanés, reprise et productions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16032,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:58:05.178Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "654fab5d8c80f04da048-fdaf2459c01be934bb3c",
+          "file": "station-upgrade-native.spec.ts",
+          "line": 8,
+          "column": 1
+        },
+        {
+          "title": "pack indisponible : vrai bâti ancien, achat neuf bloqué puis rétabli sans dépense ni perte",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 34004,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:58:21.214Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "654fab5d8c80f04da048-cf7abdd5d6be8f3b1729",
+          "file": "station-upgrade-native.spec.ts",
+          "line": 18,
+          "column": 1
+        },
+        {
+          "title": "achat Établi II attend aussi le pack historique réellement validé",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 32910,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:58:55.223Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "654fab5d8c80f04da048-c28a9949eb231a82075c",
+          "file": "station-upgrade-native.spec.ts",
+          "line": 33,
+          "column": 1
+        },
+        {
+          "title": "cartes : vrai niveau acquis vs ancien modèle, retry de la carte sans débit ni freeze du pack optionnel",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16938,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:59:28.137Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "654fab5d8c80f04da048-6d65a3625bd1ce61f309",
+          "file": "station-upgrade-native.spec.ts",
+          "line": 53,
+          "column": 1
+        },
+        {
+          "title": "achat neuf local : pack absent refuser brace/improve, retry de carte puis seul ID choisi débité",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16125,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:59:45.083Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "654fab5d8c80f04da048-d360c188959b7dbd48d8",
+          "file": "station-upgrade-native.spec.ts",
+          "line": 74,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-25T07:50:38.966Z",
+    "duration": 562373.356,
+    "expected": 25,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
