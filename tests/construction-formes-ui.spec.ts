@@ -24,7 +24,7 @@ for(const [width,height,stocked] of [[320,480,true],[844,390,false]] as const)te
   await expect(page.locator('#build-selected-name')).toHaveText('Caillebotis 90°');await expect(page.locator('#build-selected-icon')).toHaveAttribute('href','#plan-caillebotis90');
   await expect(deck).toHaveAttribute('aria-label','Caillebotis 90°');await expect(deck.locator('use')).toHaveAttribute('href','#plan-caillebotis90');
   await expect(deck.locator('svg')).toHaveAttribute('aria-hidden','true');await expect(deck).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('#build-help-name')).toHaveText('Caillebotis 90°');
+  await expect(page.locator('#build-help-name')).toHaveText('Caillebotis 90°');await expect(page.locator('#build-help-text')).toHaveText(triangleHelp);
   const status=page.locator('#build-placement-status');
   if(stocked)await expect(status).toContainText('Angle 90°');else {await expect(status).toHaveText('Il faut 3 bois · 1 pierre');await expect(status).toHaveAttribute('data-valid','false');}
   await visible44(page.locator('#snap'));await visible44(page.locator('#rotate'));await visible44(page.locator('#place'));await visible44(page.locator('#pause'));
@@ -36,8 +36,8 @@ for(const [width,height,stocked] of [[320,480,true],[844,390,false]] as const)te
     return {overlap:wr.right>br.left+.5&&wr.bottom>br.top&&wr.top<br.bottom,wordOverflow:word.scrollWidth>word.clientWidth+1,barHeight:bar.height,panelTop:panel.top};
    });
    expect(layout.overlap).toBe(false);expect(layout.wordOverflow).toBe(false);expect(layout.barHeight).toBeLessThanOrEqual(46);expect(layout.panelTop).toBeGreaterThanOrEqual(240);
-   await page.locator('#change-build-plan').tap();await expect(deck).toHaveAttribute('aria-label','Caillebotis II');await expect(deck.locator('use')).toHaveAttribute('href','#plan-caillebotis');
-   await page.locator('#change-build-plan').tap();await expect(page.locator('#build-selected-name')).toHaveText('Caillebotis 90°');
+   await page.locator('#change-build-plan').tap();await expect(deck).toHaveAttribute('aria-label','Caillebotis II');await expect(deck.locator('use')).toHaveAttribute('href','#plan-caillebotis');await expect(page.locator('#build-help-text')).toHaveText(genericHelp);
+   await page.locator('#change-build-plan').tap();await expect(page.locator('#build-selected-name')).toHaveText('Caillebotis 90°');await expect(page.locator('#build-help-text')).toHaveText(triangleHelp);
   }else{
    await expect(deck).toBeVisible();
    expect(await deck.evaluate(b=>b.scrollWidth<=b.clientWidth+1)).toBe(true);
@@ -47,8 +47,8 @@ for(const [width,height,stocked] of [[320,480,true],[844,390,false]] as const)te
   await page.screenshot({path:info.outputPath('angle-identite.png')});
   await page.locator('#snap').tap();
   await expect(page.locator('#build-selected-name')).toHaveText('Caillebotis');await expect(page.locator('#build-selected-icon')).toHaveAttribute('href','#plan-caillebotis');
-  await expect(deck).toHaveAttribute('aria-label','Caillebotis II');await expect(deck.locator('use')).toHaveAttribute('href','#plan-caillebotis');
-  await page.locator('#snap').tap();await expect(page.locator('#build-selected-name')).toHaveText('Caillebotis 90°');
+  await expect(deck).toHaveAttribute('aria-label','Caillebotis II');await expect(deck.locator('use')).toHaveAttribute('href','#plan-caillebotis');await expect(page.locator('#build-help-text')).toHaveText(genericHelp);
+  await page.locator('#snap').tap();await expect(page.locator('#build-selected-name')).toHaveText('Caillebotis 90°');await expect(page.locator('#build-help-text')).toHaveText(triangleHelp);
   if(stocked){await page.locator('#place').tap();await expect(page.locator('#build-panel')).toBeHidden();await expect.poll(async()=>{const p=await read(page);return [p.bag.bois,p.bag.pierre,p.buildings.at(-1)?.angleSol]}).toEqual([5,1,90]);}
   else {await page.locator('#place').tap();const p=await read(page);expect(p.bag).toEqual(s.bag);expect(p.buildings).toEqual(s.buildings);}
  });
@@ -82,3 +82,6 @@ test.describe('formes possédées Camp 320×480',()=>{
   expect(after.buildings).toEqual(s.buildings);await page.screenshot({path:info.outputPath('palier-camp.png')});
  });
 });
+
+const genericHelp='Plan Établi II. En mode Lié, vise le coin de deux murs pour tailler les lattes. 25 % de froid humide en moins. N’abrite pas le feu ; peut porter un casier sur appuis valides.';
+const triangleHelp='Plan Établi II. En mode Lié, vise le coin de deux murs. 25 % de froid humide en moins. N’abrite pas le feu. Ne porte pas de casier : carré seulement.';
