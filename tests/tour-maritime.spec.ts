@@ -152,3 +152,29 @@ test('Rivage 233 : première demi-boucle moteur réelle, reprise ouest paysage c
  await page.screenshot({path:info.outputPath('03-rivage-quai.png')});
  }finally{await context.close();}
 });
+
+
+for(const touch of [true,false])test(`Repères facultatifs à la rame ${touch?'320 portrait':'844 paysage'}`,async({browser},info)=>{
+ test.setTimeout(180_000);
+ const context=await browser.newContext({viewport:touch?{width:320,height:480}:{width:844,height:390},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
+ try{
+  const page=await context.newPage(),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  const w=matinSansHache(42),s=clochesSession(w),b=w.chart.docks.home.berth;
+  marcher(w,bouche(w),.52);marcher(w,{x:w.shelter.x+10,z:w.shelter.z+12},1);marcher(w,{x:22,z:-9},1);marcher(w,w.chart.docks.home.land,1.3);
+  await open(page,saveClochesSession(s),touch);const p=await pilot(page,context,touch);
+  for(const [choice,route] of [['wide','large'],['lee','chenal']] as const){
+   if(await page.locator('#voyage-expand').isVisible())await p.click('#voyage-expand');
+   const pick=page.locator('#sail-'+choice);await expect(page.locator('#route-picks')).toHaveAccessibleName('Itinéraires conseillés');
+   const bounds=(await pick.boundingBox())!;expect(bounds.height).toBeGreaterThanOrEqual(44);expect(bounds.width).toBeGreaterThanOrEqual(44);
+   expect(await pick.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);
+   await p.click('#sail-'+choice);const state=await p.snapshot();expect(state.world.passage).toBe(route);expect(atSea(state.world)).toBe(false);
+  }
+  await p.click('#gather');await expect(page.locator('#voyage-info')).toContainText('Repères vers le Goulet');
+  // Away from the advised Chenal: genuine outward/northward motion and back, without unlocking a mission.
+  const moved=await p.go({x:b.x+8,z:b.z-12});expect(atSea(moved.world)).toBe(true);expect(boatPose(moved.world).z).toBeLessThan(b.z-8);
+  await p.click('#map-open');await expect(page.locator('.chart-note')).toContainText('Navigation libre près des côtes');await expect(page.locator('.chart-heading')).toContainText('Cap');await expect(page.locator('#map-cloches-cap')).toBeHidden();
+  await page.screenshot({path:info.outputPath('navigation-libre.png')});await p.click('#map-close');
+  await p.go(b,1.1);await expect(page.locator('#gather')).toHaveAccessibleName('Revenir au quai');await p.click('#gather');
+  const end=await p.snapshot();expect(atSea(end.world)).toBe(false);expect(end.world.region).toBe('home');expect(end.world.shoalVisited).toBe(false);expect(end.world.died).toBe(0);expect(end.seen).toBeUndefined();expect(end.world.cite).toBeUndefined();expect(errors).toEqual([]);
+ }finally{await context.close();}
+});

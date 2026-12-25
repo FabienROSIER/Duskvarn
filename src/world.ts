@@ -517,13 +517,15 @@ function regrowDelay(n:Node):number{
   if(n.max<5||n.id.includes('basalte')||Number(n.id.split('-').at(-1))%3===0)return 0;
   return n.kind==='bois'?1800:2700;
 }
+const regenerates=(s:State,n:Node)=>n.id!==s.shoal.reserve.id&&regrowDelay(n)>0;
+const playerBlocksRegrowth=(s:State,shore:IslandId,n:Node)=>!atSea(s)&&s.region===shore&&dist(s.player,n)<2;
+const buildingBlocksRegrowth=(s:State,shore:IslandId,n:Node)=>s.buildings.some(b=>legacyBuildingShore(b)===shore&&dist(b,n)<4);
 function stepRegrowth(s:State){
   for(const shore of ['home','shoal'] as const)for(const n of nodesOn(s,shore)){
     if(n.left!==0||n.id===s.shoal.reserve.id)continue;
     const delay=regrowDelay(n);if(!delay)continue;
     n.regrowAt??=s.t+delay; // Historical saves start the clock on their next world tick.
-    if(n.regrowAt>s.t||(!atSea(s)&&s.region===shore&&dist(s.player,n)<2)||
-      s.buildings.some(b=>legacyBuildingShore(b)===shore&&dist(b,n)<4))continue;
+    if(n.regrowAt>s.t||playerBlocksRegrowth(s,shore,n)||buildingBlocksRegrowth(s,shore,n))continue;
     n.left=n.max;delete n.regrowAt;
   }
 }
@@ -548,7 +550,7 @@ function gatherPlan(s:State){
   if(!n)return refused('Approche une branche, un amas de pierre ou une touffe de fibres.');
   const staminaCost=n.kind==='bois'&&s.axe?7:4;
   if(s.player.stamina<staminaCost)return refused('Reprends ton souffle.');
-  const renewable=n.id!==s.shoal.reserve.id&&regrowDelay(n)>0;
+  const renewable=regenerates(s,n);
   const amount=Math.min(n.left,n.kind==='bois'&&s.axe?(renewable&&s.atelier?.axe2?4:3):usesPick(s,n)?(renewable&&s.atelier?.pick2?4:3):1);
   if(s.bag[n.kind]+amount>MATERIAL_LIMIT)return refused('Le sac ne peut pas prendre cette récolte.');
   return {ok:true as const,n,amount,staminaCost};
@@ -1805,6 +1807,11 @@ function advanceWorldClock(s:State,dt:number){
   if(cable&&(cable.phase==='descente'||cable.phase==='retour'))
     s.cable=stepCable(worldCableRoute(s),cable,dt,true);
   if(Math.floor(s.t/900)>wasDay){s.dawn=true;s.condition='Tu as tenu jusqu’à l’aube. La grève te rend le jour.';}
+  // The Rivage encounter ends at dawn even while the player is on another
+  // shore or expedition. A legacy recurrent encounter from an earlier
+  // explicitly recorded night is expired too; never guess a missing marker.
+  // Keep enemySeen/enemyNight as the encounter history.
+  if(s.dawn&&s.enemy&&(!isNight(s.t)||(s.enemyNight!==undefined&&s.enemyNight<Math.floor(s.t/900))))s.enemy=null;
   if(s.cargo==='enRoute'&&s.t-s.launchAt>=WINCH_SECONDS){s.cargo='livre';s.condition='La caisse du treuil a touché le quai.';}
   s.hit=Math.max(0,(s.hit??0)-dt);s.fight=Math.max(0,s.fight-dt);s.meal=Math.max(0,s.meal-dt);
 }
@@ -1981,6 +1988,44 @@ export function footInteraction(s:State):FootInteraction{
     pierre:usesPick(s,n)?['Miner','Miner la pierre']:['Ramasser','Ramasser des pierres'],fibre:['Cueillir','Cueillir des fibres'],baies:['Cueillir','Cueillir des baies'],
   })[n.kind];
   return {kind:'gather',label,hint};
+}
+/** Local read-only resource observation. The same native target, yield,
+ * regrowth rule and blockers as harvesting/ticking, not a new action. */
+type ResourceCycleInfo={id:string;resource:Resource;remaining:number;renewable:boolean;amount:number|null;
+  regrowth:null|'none'|'unstarted'|'waiting'|'due';seconds:number|null;blockedBy:null|'player'|'building'|'both';label:string};
+const neutralFootHint='Explore le littoral et les sous-bois.';
+function resourceCycleFor(s:State,foot:FootInteraction):ResourceCycleInfo|null{
+  if(atSea(s))return null;
+  const active=foot.kind==='gather';
+  if(!active&&(foot.kind!=='none'||foot.hint!==neutralFootHint))return null;
+  const n=active?reach(s):nodesOn(s,s.region).filter(n=>n.left===0&&dist(n,s.player)<=HARVEST_RANGE)
+    .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
+  if(!n)return null;
+  const renewable=regenerates(s,n),base={id:n.id,resource:n.kind,remaining:n.left,renewable,amount:null,regrowth:null,seconds:null,blockedBy:null} satisfies Omit<ResourceCycleInfo,'label'>;
+  if(active){
+    const plan=gatherPlan(s),amount='n' in plan&&plan.n===n?plan.amount:null;
+    const label=(renewable?'repousse':'stock fini')+(amount===null?'':' · +'+amount+'/geste');
+    return {...base,amount,label};
+  }
+  const name=names[n.kind][0].toUpperCase()+names[n.kind].slice(1);
+  if(!renewable)return {...base,regrowth:'none',label:name+(n.kind==='bois'?' épuisé définitivement':' épuisée définitivement')};
+  if(n.regrowAt===undefined)return {...base,regrowth:'unstarted',label:name+' · repousse à venir'};
+  const seconds=Math.max(0,Math.ceil(n.regrowAt-s.t));
+  if(seconds>0)return {...base,regrowth:'waiting',seconds,label:name+' · repousse : '+Math.ceil(seconds/60)+' min jeu'};
+  const player=playerBlocksRegrowth(s,s.region,n),building=buildingBlocksRegrowth(s,s.region,n);
+  return {...base,regrowth:'due',seconds,blockedBy:building?(player?'both':'building'):player?'player':null,
+    label:name+(building?' · ouvrage bloque la repousse':player?' · repousse : éloigne-toi':' · repousse à venir')};
+}
+export function resourceCycleInfo(s:State):ResourceCycleInfo|null{return resourceCycleFor(s,footInteraction(s));}
+/** Existing HUD strip only, when its caller has no competing priority hint.
+ * Keep every action label and the tutorial unchanged. */
+export function resourceCycleHud(s:State,description:string,allowed:boolean):string{
+  if(!allowed||!s.dawn||atSea(s))return description;
+  const foot=footInteraction(s),info=resourceCycleFor(s,foot);
+  if(!info)return description;
+  if(foot.kind==='gather')return description===foot.hint?description+' · '+info.label:description;
+  if(description===foot.hint)return info.label;
+  return s.region==='shoal'&&description==='À pied sur le Goulet'?description+' · '+info.label:description;
 }
 // Keep the refusal/help behavior available; only describe executable gestures as ready.
 function doorCanMove(s:State,b:Building){

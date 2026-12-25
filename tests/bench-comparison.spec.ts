@@ -1,0 +1,40 @@
+import {expect,test} from '@playwright/test';
+import {createHash} from 'node:crypto';
+import {newWorld,stock,serialize,restore} from '../src/world.ts';
+import {waitRefugeReady} from './refuge-ready.ts';
+const key='duskvarn-v1-1',photo=/\/assets\/comparatif-etabli-[^?]+\.jpg(?:\?.*)?$/;
+for(const [width,height] of [[320,480],[844,390]])test.describe(`${width}×${height}`,()=>{
+ test.use({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ test('Établi II : studio optionnel recette native, vraie panne puis seul achat exact',async({page},info)=>{
+  test.setTimeout(90000);
+  const s=newWorld(118);Object.assign(s.player,{x:-9,z:14.3});s.axe=true;s.atelier={...stock(s),planche:20,corde:20};s.bag={bois:12,pierre:20,fibre:20,baies:6};
+  s.buildings.push({id:'pose-1',kind:'mur',x:-9,z:17,a:0},{id:'pose-2',kind:'etabli',x:-11,z:15,a:0},{id:'pose-3',kind:'scierie',x:-7,z:15,a:0},{id:'pose-4',kind:'jardin',x:-9,z:12,a:0});s.serial=4;
+  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+  const historical=width===844, asset=historical?/\/assets\/Ateliers-[^?]+\.glb(?:\?.*)?$/:/\/assets\/ateliers-ameliorations-[^?]+\.glb(?:\?.*)?$/;
+  let attempts=0,photos=0,retry='';await page.route(asset,r=>{if(++attempts===1)return r.abort();retry=r.request().url();return r.continue();});page.on('request',r=>{if(photo.test(r.url()))photos++;});
+  await page.goto('/');await page.locator('#continue').tap();await waitRefugeReady(page);const scene=page.locator('#scene');
+  await expect(scene).toHaveAttribute('data-bench','blender',{timeout:30000});
+  await page.locator('#craft').tap();await page.getByRole('button',{name:'Établi',exact:true}).tap();
+  const status=historical?'data-ateliers':'data-station-upgrades';
+  await expect(scene).toHaveAttribute(status,'indisponible');const buy=page.locator('[data-recipe="bench2"]'),recipe=page.locator('#recipes article').filter({has:buy}),toggle=recipe.locator('[data-bench-compare]'),panel=recipe.locator('.bench-compare-panel');
+  await expect(buy).toBeDisabled();await expect(buy).toContainText(historical?'Établi II 3D indisponible':'Bâti amélioré 3D indisponible');
+  for(const [k,amount] of [['planche','20/4'],['corde','20/2'],['pierre','20/5']])await expect(recipe.locator('[data-material="'+k+'"]')).toHaveText(k+' '+amount);
+  const read=async()=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!,before=await read();
+  await expect(toggle).toBeEnabled();await expect(panel).toBeHidden();await expect(panel.locator('img')).toHaveCount(0);expect(photos).toBe(0);
+  await toggle.scrollIntoViewIfNeeded();const box=(await toggle.boundingBox())!;expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(await toggle.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);
+  const response=page.waitForResponse(r=>photo.test(r.url())&&r.ok());await toggle.tap();expect(createHash('sha256').update(await (await response).body()).digest('hex')).toBe('a5562608f3710060c393222a53fdb5a3b1883212d3b6e9e7e688935b2eb546de');
+  await expect(toggle).toHaveAttribute('aria-expanded','true');const fig=panel.locator('figure'),img=fig.locator('img');
+  await expect.poll(()=>img.evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth===1040&&e.naturalHeight===540)).toBe(true);
+  await expect(img).toHaveAttribute('alt',/Établi I.*Établi II/);await expect(fig.locator('.mur-compare-names')).toHaveText('Établi IÉtabli II');await expect(fig.locator('figcaption')).toContainText('pas un ouvrage posé');
+  if(historical)await fig.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest'}));else await fig.scrollIntoViewIfNeeded();if(historical){const r=await fig.evaluate(e=>{const clip=e.closest('#recipes')!.getBoundingClientRect(),b=e.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(e.querySelector('figcaption')!);return {top:clip.top,bottom:clip.bottom,y:b.top,end:b.bottom,width:b.width,lines:Array.from(range.getClientRects()).map(r=>({top:r.top,bottom:r.bottom}))};});console.log('MESURE LISTE CENTRÉE',JSON.stringify(r));expect(r.width).toBeLessThanOrEqual(360);expect(r.y).toBeGreaterThanOrEqual(r.top);expect(r.end).toBeLessThanOrEqual(r.bottom);for(const l of r.lines){expect(l.top).toBeGreaterThanOrEqual(r.top);expect(l.bottom).toBeLessThanOrEqual(r.bottom);}}
+  await page.screenshot({path:info.outputPath('etabli-compare.png')});expect(photos).toBe(1);expect(attempts).toBe(1);await expect(buy).toBeDisabled();expect(serialize(await read())).toBe(serialize(before));
+  await toggle.scrollIntoViewIfNeeded();await toggle.focus();await toggle.press('Enter');await expect(toggle).toBeFocused();await expect(panel).toBeHidden();await toggle.press('Enter');await expect(panel).toBeVisible();expect(photos).toBe(1);expect(attempts).toBe(1);
+  await page.locator('#close-book').tap();await page.locator('#pause').tap();await page.locator('#retry-models').tap();await expect(scene).toHaveAttribute(status,'blender',{timeout:30000});expect(new URL(retry).searchParams.get('retry')).toBe('2');expect(attempts).toBe(2);
+  await page.locator('#resume').tap();await page.locator('#craft').tap();await page.getByRole('button',{name:'Établi',exact:true}).tap();await expect(panel).toBeHidden();await expect(buy).toBeEnabled();
+  const prior=await read();expect(prior.atelier).toMatchObject({planche:20,corde:20});expect(prior.bag).toEqual(before.bag);expect(prior.buildings).toEqual(before.buildings);
+  await buy.scrollIntoViewIfNeeded();await buy.tap();await expect(buy).toHaveText('Équipé');await expect(toggle).toHaveCount(0);await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-station-upgrade-etabli','1|0|0');await expect(scene).toHaveAttribute('data-ateliers-rendus','0|1|0|0|0');
+  const after=await read();expect(after.atelier).toMatchObject({planche:16,corde:18,bench2:true});expect(after.bag).toEqual({...prior.bag,pierre:prior.bag.pierre-5});expect(after.buildings).toEqual(prior.buildings);expect(after.serial).toBe(prior.serial);
+  await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();const card=page.locator('[data-camp-owner="pose-2"]');await card.scrollIntoViewIfNeeded();await expect(card.locator('[data-station-visual]')).toHaveText('Niveau acquis II · modèle II Blender monté');await expect(card.locator('[data-bench-compare]')).toHaveCount(0);await page.screenshot({path:info.outputPath('etabli-II-monte.png')});
+ });
+});

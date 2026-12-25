@@ -1,7 +1,17 @@
 import {atlasCloches,clochesLabelY,positionAtlasCloches} from './cloches-atlas.ts';
 import {nomsExcursion,presentationCloches,chooseClochesCap,type ClochesCap,type ClochesSession} from './cloches-session.ts';
-import {homeMapScale,inkRelief,mapAzimuth,mapHeading,mapRange,mapSheet,shoreRelays,shoalSheet} from './carnet.ts';
-import {atSea,islandHeight,navigationUnlocked,passagePreview,surLeChantierCite,voyageStatus,type IslandId,type State} from './world.ts';
+import {homeMapScale,inkRelief,mapAzimuth,mapHeading,mapRange,mapSheet,relayLotText,shoreRelays,shoalSheet} from './carnet.ts';
+import {atSea,islandHeight,navigationUnlocked,passagePreview,surLeChantierCite,voyageStatus,type IslandId,type State,type VoyageStatus} from './world.ts';
+
+/** Only advisory text; neither the chart nor this label changes the helm. */
+export function maritimePassageDirection(v:VoyageStatus){
+  return v.pontonCite?'Repère vers Duskvarn':v.destination==='shoal'?'Repères vers le Goulet':'Repères vers le Rivage';
+}
+export function maritimeChartCopy(s:ClochesSession,sea:boolean){
+  if(s.excursion)return {aria:s.seen?'Archipel et quai des Cloches.':'Archipel · au large du Goulet.',note:'La passe historique du Rivage et du Goulet ne guide pas ce trajet.'};
+  return sea?{aria:'Archipel : repères conseillés, navigation libre près des côtes.',note:'Navigation libre près des côtes. Le pointillé indique des repères conseillés, pas un trajet obligatoire.'}:
+    {aria:'Archipel : Large et Chenal contournent le récif, repères pas obligatoires.',note:'Repères conseillés, choix à la cale. Chaleur perdue en points à allure régulière.'};
+}
 
 type View='rivage'|'archipelago'|'shoal';
 type Pin={x:number;y:number};
@@ -59,12 +69,13 @@ export function setupChart(panel:HTMLElement){
     paper.classList.toggle('chart-archipelago',!!atlas);
     el('#map-title').textContent=atlas?'Carte de l’archipel':goulet?'Le Goulet noir':'Carte du rivage';
     svg.setAttribute('viewBox',`${atlas?.left??0} 0 ${w} ${h}`);svg.dataset.view=view;
-    svg.setAttribute('aria-label',atlas?(excursion?(active.seen?'Archipel et quai des Cloches.':'Archipel · au large du Goulet.'):sea?'Archipel et passe à suivre.':'Archipel : le large et le chenal contournent le récif de part et d’autre.'):"Relief et repères découverts. La légende donne leurs noms.");
+    const maritimeCopy=maritimeChartCopy(active,sea);
+    svg.setAttribute('aria-label',atlas?maritimeCopy.aria:"Relief et repères découverts. La légende donne leurs noms.");
     svg.replaceChildren();legend.replaceChildren();
-    const shores=atlas&&!excursion&&!sea?shoreRelays(s):null;
+    const shores=atlas&&!sea?shoreRelays(s,excursion):null;
     relays.hidden=!shores;
     relayRows.replaceChildren();
-    if(shores)for(const {id,shelter,stock,basalt,dockStones,defile} of shores){
+    if(shores)for(const {id,shelter,stock,basalt,dockStones,defile,lots} of shores){
       const row=document.createElement('div'),title=document.createElement('strong');
       row.className='chart-relay-row';row.dataset.relay=id;
       title.textContent=id==='home'?'Le Rivage':'Goulet noir';
@@ -88,6 +99,12 @@ export function setupChart(panel:HTMLElement){
         const path=document.createElement('div');
         path.textContent='Depuis la cale, le défilé bas continue vers l’est.';
         row.append(path);
+      }
+      for(const lot of lots??[]){
+        const line=document.createElement('div');
+        line.dataset.relayLot=lot.job;
+        line.textContent=relayLotText(lot);
+        row.append(line);
       }
       relayRows.append(row);
     }
@@ -157,14 +174,14 @@ export function setupChart(panel:HTMLElement){
     if(atlas){
       if(excursion){
         legend.textContent=active.seen?'Cloches creuses · quai repéré.':nomsExcursion(active)!.marker;
-        note.textContent='La passe historique du Rivage et du Goulet ne guide pas ce trajet.';
+        note.textContent=maritimeCopy.note;
       }else if(sea){
         legend.textContent=atlas.route.label+(s.passage==='large'?' · bouées claires.':' · bouées bleues.');
         const v=voyageStatus(s),next={x:82+v.target.x,y:88+v.target.z};
         const berth=s.chart.docks[v.destination].berth,atDock=Math.hypot(v.target.x-berth.x,v.target.z-berth.z)<.01;
         draw('circle',{cx:next.x,cy:next.y,r:3.1,class:'chart-buoy'});
         const line=document.createElement('div');line.className='chart-next';line.textContent=(v.pontonCite?'Ponton de Duskvarn':atDock?'Mouillage':'Prochaine balise')+' : '+mapRange(me!,next,1);legend.append(line);
-        note.textContent='Le pointillé indique la passe, pas un trajet automatique.';
+        note.textContent=maritimeCopy.note;
       }else{
         const forecast=passagePreview(s),hint=document.createElement('p');
         hint.className='chart-passage-advice';
@@ -178,7 +195,7 @@ export function setupChart(panel:HTMLElement){
           readout.textContent=Math.round(distance)+' m · ≈ −'+Math.round(cooling);
           row.append(name,readout);legend.append(row);
         }
-        note.textContent='Chaleur perdue en points, à allure régulière. Choix à la cale.';
+        note.textContent=maritimeCopy.note;
       }
     }else{
       if(!legend.childElementCount)legend.textContent='Pas encore de repère. Approche-toi d’un lieu remarquable pour le noter.';

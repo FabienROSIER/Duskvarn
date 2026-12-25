@@ -1,5 +1,11 @@
 # Duskvarn | Feuille de route
 
+## Candidat .136 — survie, relais, comparatifs et navigation (non publié)
+
+- **Lot cumulatif :** les améliorations de l'étape LAB .135 (Fend-Sel à l'aube et information native des ressources) et les lots qualifiés suivants (relais de productions, portes, comparatifs des quatre ouvrages, navigation libre) sont proposés ensemble. Aucun abandon de l'historique .134 ni activation de J6/Massif.
+- **État :** .134 fusionnée, commit 3e45c5b70834ea0d7ba2faf5f76fbfd69c655389, production #249 en attente de vérification publique au moment de la préparation. .135 jamais publiée séparément. [Preuves et limites](docs/QA-136-CANDIDAT-25DEC.md).
+- **Suite :** qualifier le vrai candidat .136, vérifier .134 publique, gate navigateur intégral sur l'artefact exact puis contrôle de production. Aucun chiffre d'inventaire ne vaut exécution et aucune amélioration de durée de vie mesurée n'est revendiquée.
+
 ## Staging .134 — porteur Blender, formes et haches V2 (LAB, NO GO publication)
 
 **État laboratoire au 25 décembre 2026 :** candidat version-only après la recette ciblée de l’union .133. Attendre la vraie .133 fusionnée et vérifiée publiquement ; rattacher exactement le candidat à ce main, puis revue/gate 642 et décision distincte. Aucune PR, publication ou version publique .134 anticipée.

@@ -166,3 +166,31 @@
 .window-upgrade-images img{display:block;width:100%;height:auto;border-radius:4px}
 .window-upgrade-images figcaption{font-size:.85em}
 #recipes .camp-card [data-window-upgrade-preview],#recipes .camp-card [data-window-upgrade-confirm],#recipes .camp-card [data-window-upgrade-retry]{min-height:44px}
+
+/* Existing authentic studio paired photo, optional and in the Camp scroll. */
+#recipes .camp-card [data-mur-compare]{min-height:44px}
+#recipes .camp-card [data-mur-compare]:enabled{background:none;color:var(--night);border:1px solid #786041;clip-path:none;outline-offset:-3px}
+.mur-compare-panel[hidden]{display:none}
+.mur-compare-panel{max-width:440px;margin:0 auto 8px;min-width:0}
+.mur-compare-panel figure{margin:0}
+.mur-compare-panel img{display:block;width:100%;height:auto;border-radius:4px}
+.mur-compare-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}
+#recipes .mur-compare-names span{margin:3px 0}
+.mur-compare-panel figcaption{font-size:.85em;overflow-wrap:anywhere}
+
+/* Short landscape: keep the full studio image, both labels and caption within
+   the existing Camp list when the figure is scrolled into view. */
+@media (orientation: landscape) and (max-height: 420px) {
+  .mur-compare-panel { max-width: 360px; }
+  .mur-compare-panel figure { padding-bottom: 4px; }
+}
+
+/* Production comparisons use the unchanged Mur figure/short landscape layout. */
+#recipes .camp-card [data-production-compare]{min-height:44px}
+#recipes .camp-card [data-production-compare]:enabled{background:none;color:var(--night);border:1px solid #786041;clip-path:none;outline-offset:-3px}
+
+/* Only the bench2 recipe disclosure spans its existing grid, no change to the
+   recipe price, button, or shared Mur/production responsive figure rules. */
+#recipes article>.bench-compare {grid-column:1/-1;min-width:0}
+#recipes .bench-compare [data-bench-compare]{width:100%;min-height:44px;margin:5px 0}
+#recipes .bench-compare [data-bench-compare]:enabled{background:none;color:var(--night);border:1px solid #786041;clip-path:none;outline-offset:-3px}

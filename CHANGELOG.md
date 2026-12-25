@@ -1,5 +1,15 @@
 # Historique
 
+## 0.1.136 · Retour aux rives, équipements lisibles et repères libres (candidat cumulatif, non publié)
+
+**État de préparation au 25 décembre 2026 :** parent .134 fusionné, commit 3e45c5b70834ea0d7ba2faf5f76fbfd69c655389, arbre 40ae1ab796c65aa7859f4f0d39fa5a6a06cd7fcc. La qualification .134 est verte, sa production #249 est en cours de vérification ; aucune .134 publique nouvelle n'est revendiquée dans cette note. .135 a été une étape de laboratoire, jamais une publication intermédiaire. Les registres historiques ci-dessous restent inchangés.
+
+- **Survie :** le Fend-Sel nocturne expire au vrai tick de l'aube, y compris hors du Rivage. Un ancien carnet avec marqueur explicite de nuit périmé est corrigé uniquement au tick, sans mutation à la lecture ni changement de cadence. Les ressources indiquent à portée le rendement réel, la repousse, le délai ou ses obstacles, et l'épuisement définitif des stocks finis.
+- **Relais des deux rives :** suivre les seuls lots déjà payés, en cours ou mûrs, sur les rives connues. L'estimation utilise le vrai temps de production ; le retrait reste local, selon la place disponible. Aucune collecte distante ni nouvelle action.
+- **Construction :** pictogrammes des portes fermées/ouvertes et de leur vrai geste ; comparatifs facultatifs Mur, Potager, Scierie et Établi I/II, avec les photos studio des vrais modèles Blender existants et l'avertissement distinct de la pose/disponibilité. Les achats, prix, modèles requis, gardes, missions et carnets restent natifs et inchangés.
+- **Navigation :** Large et Chenal sont clairement des repères conseillés, non une route obligatoire. Le carnet et le HUD distinguent le cap indicatif sans modifier le gouvernail, les découvertes ni les trajets.
+- **Qualification :** [bilan et limites du candidat](docs/QA-136-CANDIDAT-25DEC.md). Aucune activation J6, Massif ou autre laboratoire non qualifié. Publication seulement après parent .134 vérifié publiquement, gate propre à .136, revue et contrôle de l'artefact public.
+
 ## 0.1.134 · Construction lisible, plancher porteur Blender et haches V2 (staging LAB, non publié)
 
 **État vérifié en laboratoire au 25 décembre 2026 :** ce lot est prêt en branche LAB seulement. Il devra être rattaché à la véritable .133 fusionnée et publiquement vérifiée avant toute PR ou décision de publication .134. Aucun état public nouveau n’est revendiqué ici. Les sections précédentes demeurent historiques et inchangées.
