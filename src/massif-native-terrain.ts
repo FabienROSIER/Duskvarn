@@ -3,6 +3,7 @@ import * as T from 'three';
 import {seaHeight} from './skiff-waterline.ts';
 import type {MassifSite} from './massif-terrain.ts';
 import type {dentIsland} from './dent-terrain.ts';
+import {massifSurfacePigment} from './massif-surface-pigment.ts';
 export type AlpineSite=MassifSite|ReturnType<typeof dentIsland>;
 type Pt={x:number;z:number};type Sample=Pt&{y:number};type Detail='near'|'distant';
 export const MASSIF_TILE_SIZE=24;
@@ -14,28 +15,9 @@ const colors={
 function slopeAt(site:AlpineSite,p:Pt){return {dx:(site.height({x:p.x+.3,z:p.z})-site.height({x:p.x-.3,z:p.z}))/.6,dz:(site.height({x:p.x,z:p.z+.3})-site.height({x:p.x,z:p.z-.3}))/.6};}
 const gradePigment=(slope:number)=>1-.34*T.MathUtils.smoothstep(slope,.23,.8);
 export function massifReliefContrast(site:AlpineSite,p:Pt){const {dx,dz}=slopeAt(site,p);return gradePigment(Math.hypot(dx,dz));}
-// World-space pigments only; deterministic coarse/fine patches rather than a repeating diagonal sine.
-// This is evaluated only when native tiles are built (no geometry, texture, shader or per-frame sampling).
-function pigmentHash(x:number,z:number){const h=Math.imul(x,374761393)+Math.imul(z,668265263)|0,n=Math.imul(h^(h>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;}
-function pigmentNoise(x:number,z:number){
- const ix=Math.floor(x),iz=Math.floor(z),u=T.MathUtils.smoothstep(x-ix,0,1),v=T.MathUtils.smoothstep(z-iz,0,1);
- return T.MathUtils.lerp(T.MathUtils.lerp(pigmentHash(ix,iz),pigmentHash(ix+1,iz),u),T.MathUtils.lerp(pigmentHash(ix,iz+1),pigmentHash(ix+1,iz+1),u),v);
-}
-const exposedSlate=new T.Color(0x666d68);
-function massifPigment(site:MassifSite,p:Sample,slope:number){
- const x=p.x-site.center.x,z=p.z-site.center.z;
- const coarse=pigmentNoise(x*.105+19,z*.105-31),fine=pigmentNoise(x*.27-53,z*.27+47),patch=.65*coarse+.35*fine;
- // A rock face follows the actual gradient; the visual snow threshold is softened, not the thermal snowline.
- const exposed=T.MathUtils.smoothstep(slope,.36,1.08);
- const cover=T.MathUtils.smoothstep(p.y-site.snowline+(patch-.5)*3.2,-2.5,2.5)*(1-exposed*.97);
- const rock=colors.stone.clone().lerp(colors.lichen,coarse*.18).lerp(exposedSlate,exposed*.86);
- const snow=colors.snow.clone().lerp(colors.packed,.08+T.MathUtils.smoothstep(patch,.18,.84)*.34+exposed*.11);
- const c=rock.lerp(snow,cover);if(p.y<.6)c.lerp(colors.shore,.45);
- return c.multiplyScalar(.94+fine*.12);
-}
 function tone(site:AlpineSite,p:Sample,slope:number){
  // The adjacent Dent preserves its original exact palette and boundaries.
- if('profile' in site)return massifPigment(site,p,slope);
+ if('profile' in site)return massifSurfacePigment(site,p,slope);
  const grain=.5+.5*Math.sin((p.x-site.center.x)*.91+p.y*.46)*Math.cos((p.z-site.center.z)*.71);
  const x=p.x-site.center.x,z=p.z-site.center.z;
  const coarse=.5+.5*Math.sin(x*.17+z*.13)*Math.cos(z*.18-x*.21);
