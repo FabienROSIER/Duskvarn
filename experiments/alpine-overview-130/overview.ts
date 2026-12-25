@@ -41,12 +41,21 @@ window.addEventListener('resize',()=>{pick=null;if(host!.draw(view,0))display();
 const digest=async(text:string)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 Object.defineProperty(window,'mountainDiagnostic',{value:{snapshot:async()=>{
  const c=camera!.snapshot();if(!c)throw Error('Caméra LAB indisponible');const root=stage.group()!,v=presentationNativeMassif(session)!;root.updateWorldMatrix(true,true);
+ const skin=host!.scene.getObjectByName('Naufrage'),heroRoot=skin?.parent?.parent;
+ if(!(skin instanceof T.SkinnedMesh)||!heroRoot||heroRoot.parent?.parent!==host!.scene)throw Error('Vrai Naufragé absent de la scène');
+ const gearRegistry=JSON.parse(canvas.dataset.alpineGear!) as {axe:string;pic:string;cape:string};
+ const owned={axe:!!world.axe,pic:!!world.atelier?.pic,cape:!!world.atelier?.cape};
+ const gear={axe:owned.axe?gearRegistry.axe:'none',pic:owned.pic?gearRegistry.pic:'none',cape:owned.cape?gearRegistry.cape:'none'};
+ const visibleHeroMeshes:{name:string;mesh:string;geometry:string;material:string}[]=[],axeNodes:{name:string;mesh:string;geometry:string;material:string;triangles:number;chain:{name:string;visible:boolean}[];visible:boolean}[]=[];
+ const identity=(o:T.Mesh)=>({name:o.name,mesh:o.uuid,geometry:o.geometry.uuid,material:(o.material as T.Material).uuid});
+ heroRoot.traverseVisible(o=>{if(o instanceof T.Mesh)visibleHeroMeshes.push(identity(o));});
+ heroRoot.traverse(o=>{if(o instanceof T.Mesh&&['Hache_de_silex','Hache1','Hache2'].includes(o.name)){const chain:{name:string;visible:boolean}[]=[];for(let n:T.Object3D|null=o;n;n=n.parent)chain.push({name:n.name||n.type,visible:n.visible});axeNodes.push({...identity(o),triangles:(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3,chain,visible:chain.every(n=>n.visible)});}});
  const modelIds:{name:string;unit:string;mesh:string;geometry:string;material:string}[]=[],landmarks:{name:string;unit:string;inFrame:boolean;ndc:number[]}[]=[];let stageMeshes=0;
  const proj=new T.Matrix4().fromArray(c.projection),inv=new T.Matrix4().fromArray(c.inverse);
  root.traverseVisible(o=>{if(!(o instanceof T.Mesh))return;stageMeshes++;const unit=o.userData.assetUnit;if(typeof unit!=='string')return;modelIds.push({name:o.name,unit,mesh:o.uuid,geometry:o.geometry.uuid,material:(o.material as T.Material).uuid});if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const box=o.geometry.boundingBox;if(!box)return;const q=box.getCenter(new T.Vector3()).applyMatrix4(o.matrixWorld).applyMatrix4(inv).applyMatrix4(proj);landmarks.push({name:o.name,unit,inFrame:Math.abs(q.x)<=1&&Math.abs(q.y)<=1&&Math.abs(q.z)<=1,ndc:q.toArray()});});
  const rect=canvas.getBoundingClientRect(),heights:number[]=[];
  for(let i=0;i<17;i++)for(let j=0;j<17;j++){const hit=camera!.pick(rect.left+(j+.5)*rect.width/17,rect.top+(i+.5)*rect.height/17);if(hit)heights.push(hit.y);}
- return {fixture,walk,ready:claim!.actionReady(),unchanged:saveExpedition(session)===raw&&saveClochesSession(source)===sourceRaw,stateSha:await digest(saveExpedition(session)),sourceSha:await digest(sourceRaw),resources:session.massifCamp?.nodes?.map(n=>n.left),paidCamp:!!session.massifCamp?.roof,pose:JSON.parse(canvas.dataset.alpinePose!),gear:JSON.parse(canvas.dataset.alpineGear!),canvas:document.querySelectorAll('canvas').length,contexts:(window as any).mountainContexts??null,view:c,stageMeshes,modelIds,landmarks,survey:{hits:heights.length,min:heights.length?Math.min(...heights):null,max:heights.length?Math.max(...heights):null},pick,pickError:pick?Math.abs(v.height(pick.x,pick.z)-pick.y):null};
+ return {fixture,walk,ready:claim!.actionReady(),unchanged:saveExpedition(session)===raw&&saveClochesSession(source)===sourceRaw,stateSha:await digest(saveExpedition(session)),sourceSha:await digest(sourceRaw),resources:session.massifCamp?.nodes?.map(n=>n.left),paidCamp:!!session.massifCamp?.roof,pose:JSON.parse(canvas.dataset.alpinePose!),gear,gearRegistry,owned,axeMode:canvas.dataset.axe,visibleHeroMeshes,axeNodes,canvas:document.querySelectorAll('canvas').length,contexts:(window as any).mountainContexts??null,view:c,stageMeshes,modelIds,landmarks,survey:{hits:heights.length,min:heights.length?Math.min(...heights):null,max:heights.length?Math.max(...heights):null},pick,pickError:pick?Math.abs(v.height(pick.x,pick.z)-pick.y):null};
 }}});
 display();
 window.addEventListener('pagehide',()=>{lease.dispose();claim.retire();renderer.dispose();},{once:true});

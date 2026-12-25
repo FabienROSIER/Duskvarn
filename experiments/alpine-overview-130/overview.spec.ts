@@ -9,7 +9,14 @@ async function controls(p:Page,wide=false){
   if(wide)await visible(role);else await expect(b).toBeHidden();
  }
 }
-function same(a:any,b:any){expect(b.ready).toBe(true);expect(b.unchanged).toBe(true);expect(b.pose).toEqual(a.pose);expect(b.gear).toEqual(a.gear);expect(b.stateSha).toBe(a.stateSha);expect(b.stageMeshes).toBe(a.stageMeshes);expect(b.modelIds).toEqual(a.modelIds);expect(b.view.cameraId).toBe(a.view.cameraId);expect(b.canvas).toBe(1);expect(b.contexts).toBe(1);}
+function unownedGear(a:any){
+ expect(a.owned).toEqual({axe:false,pic:false,cape:false});expect(a.gear).toEqual({axe:'none',pic:'none',cape:'none'});expect(a.axeMode).toBe('none');
+ expect(['none','base']).toContain(a.gearRegistry.axe);expect(a.gearRegistry.pic).toBe('none');expect(a.gearRegistry.cape).toBe('none');
+ expect(a.visibleHeroMeshes.map((m:any)=>m.name)).toEqual(['Naufrage']);
+ expect(a.axeNodes.every((m:any)=>!m.visible&&m.chain.some((n:any)=>!n.visible))).toBe(true);
+ if(a.gearRegistry.axe==='base'){expect(a.axeNodes).toHaveLength(1);expect(a.axeNodes[0]).toMatchObject({name:'Hache_de_silex',triangles:464,visible:false});}
+}
+function same(a:any,b:any){expect(b.ready).toBe(true);expect(b.unchanged).toBe(true);expect(b.pose).toEqual(a.pose);expect(b.gear).toEqual(a.gear);expect(b.owned).toEqual(a.owned);unownedGear(a);unownedGear(b);expect(b.visibleHeroMeshes).toEqual(a.visibleHeroMeshes);expect(b.stateSha).toBe(a.stateSha);expect(b.stageMeshes).toBe(a.stageMeshes);expect(b.modelIds).toEqual(a.modelIds);expect(b.view.cameraId).toBe(a.view.cameraId);expect(b.canvas).toBe(1);expect(b.contexts).toBe(1);}
 function closeSame(a:any,b:any){same(a,b);expect(b.view.mode).toBe('close');expect(b.view.projection).toEqual(a.view.projection);expect(b.view.inverse).toEqual(a.view.inverse);}
 test('camp historique : vrai relief dans la même caméra, garde silhouette puis retour exact',async({page},info)=>{
  await instrument(page);await page.setViewportSize({width:1100,height:760});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
