@@ -1,0 +1,170 @@
+[
+  {
+    "path": "screens/appoint-plancher-apres-retry.png",
+    "rawPath": "approvisionnement-ui-appoi-5ae36-le-obligatoire-puis-appoint/appoint-plancher-apres-retry.png",
+    "bytes": 91706,
+    "sha256": "16372463ded2e24e440ed214f2e4351bac2d5ce66e7a816face7fa98bad25a43",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/base-320x480.png",
+    "rawPath": "axe-ui-320×480-badge-Hache-3a79b--réel-et-Frapper-utilisable/base.png",
+    "bytes": 165858,
+    "sha256": "b7f6efb4a61e5f153ff63547e61342aec8cd33babf1fb757e7e2ea3892fc3d83",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/hache-I-320x480.png",
+    "rawPath": "axe-ui-320×480-badge-Hache-3a79b--réel-et-Frapper-utilisable/hache-I.png",
+    "bytes": 165904,
+    "sha256": "7c188ba4cc7d182f73fd1372c6466b287825c5208e2c69f8fc12696dea9ae1f5",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/hache-II-320x480.png",
+    "rawPath": "axe-ui-320×480-badge-Hache-3a79b--réel-et-Frapper-utilisable/hache-II.png",
+    "bytes": 165925,
+    "sha256": "64fe3b84d34e9e5040619521b230b1ab05f6b9cd57bf01a7b08f5a0dc5f02fb3",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/pause-II-320x480.png",
+    "rawPath": "axe-ui-320×480-badge-Hache-3a79b--réel-et-Frapper-utilisable/pause-II.png",
+    "bytes": 70812,
+    "sha256": "db57967bffbb84d99879663551e5b00f3a4f2536beae92cb37a11f420e16482e",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/base-844x390.png",
+    "rawPath": "axe-ui-844×390-badge-Hache-17ad7--réel-et-Frapper-utilisable/base.png",
+    "bytes": 351059,
+    "sha256": "ad4a912fc1162f662d88b6f6b7c38e94e5fa15e5b70181c3243f95597b71229d",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/hache-I-844x390.png",
+    "rawPath": "axe-ui-844×390-badge-Hache-17ad7--réel-et-Frapper-utilisable/hache-I.png",
+    "bytes": 350914,
+    "sha256": "31f94a522db49dcf2d6e27b79bba07b1a55fb45374b28d0431707f3018163d06",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/hache-II-844x390.png",
+    "rawPath": "axe-ui-844×390-badge-Hache-17ad7--réel-et-Frapper-utilisable/hache-II.png",
+    "bytes": 351136,
+    "sha256": "bdf18781150b5805da023d32cc33949a8778f880fee8d78097b41d478174123c",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/pause-II-844x390.png",
+    "rawPath": "axe-ui-844×390-badge-Hache-17ad7--réel-et-Frapper-utilisable/pause-II.png",
+    "bytes": 92567,
+    "sha256": "77b810cfcf083e9a0d44e4488534559d3f9980d3dd0cdd68fbce002caa1d37e1",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/fallback-base-provisoire.png",
+    "rawPath": "axe-ui-fallback-844×390-Ha-96810-laration-fictive-aucun-coût/base-provisoire.png",
+    "bytes": 351059,
+    "sha256": "b8d1866561ac2d9cc82f792293af850ae9ce55b89915ee9b30e8ecbc83a8b108",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/fallback-pause-absent.png",
+    "rawPath": "axe-ui-fallback-844×390-Ha-96810-laration-fictive-aucun-coût/pause-absent.png",
+    "bytes": 93362,
+    "sha256": "a8ae1c5fd4a0b741a698d8163c567b35aa7263d93dfac68b7ed725affba5368e",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/fallback-pause-provisoire.png",
+    "rawPath": "axe-ui-fallback-844×390-Ha-96810-laration-fictive-aucun-coût/pause-provisoire.png",
+    "bytes": 103756,
+    "sha256": "1f5e6c6a817c27d3057e22cd7bd5940eb5356f31d83c1311e1510bc784ce788c",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/fallback-pause-retry-II.png",
+    "rawPath": "axe-ui-fallback-844×390-Ha-96810-laration-fictive-aucun-coût/pause-retry-II.png",
+    "bytes": 92555,
+    "sha256": "575561804820e5f6271d85adaaf5a00e935ae7b4ce0019edec814eb221b3aa44",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/palier-camp.png",
+    "rawPath": "construction-formes-ui-for-216e4-r-après-remboursement-natif/palier-camp.png",
+    "bytes": 62483,
+    "sha256": "ec034262897c0a11259716152bed69e5e5174ea7b304eab4aadce697941dd51d",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/terrasse-camp.png",
+    "rawPath": "construction-formes-ui-for-216e4-r-après-remboursement-natif/terrasse-camp.png",
+    "bytes": 69573,
+    "sha256": "5afe7559df075e40227d568e14f592cba2fbddbfcface44e9864aa80e82b317b",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/terrasse-demontage-visible.png",
+    "rawPath": "construction-formes-ui-for-216e4-r-après-remboursement-natif/terrasse-demontage-visible.png",
+    "bytes": 65833,
+    "sha256": "05e35e81639efae0f49dca45c1a421cd7ea9d6395b7a82670e65130843dd0540",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/angle-identite-844x390.png",
+    "rawPath": "construction-formes-ui-for-53059-cibles-historiques-intactes/angle-identite.png",
+    "bytes": 257214,
+    "sha256": "da7416cd0093423d18007f404815304fb1dba2905183fcf7452365086d96e712",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/angle-identite-320x480.png",
+    "rawPath": "construction-formes-ui-for-dfc9c-cibles-historiques-intactes/angle-identite.png",
+    "bytes": 134141,
+    "sha256": "d2f827cf5c96e8012d38cde09ea455887e2678af82ad2f0f86d15501d5f35511",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/porteur-authentique.png",
+    "rawPath": "floor-bearing-visual-porte-4fbd4-le-vrai-reçu-et-retry-local/porteur-authentique.png",
+    "bytes": 61922,
+    "sha256": "18a2f3943332f7d3e881c87941a4f3df7b3a6f55e950497b7f1a690e9c7a594f",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/porteur-provisoire.png",
+    "rawPath": "floor-bearing-visual-porte-4fbd4-le-vrai-reçu-et-retry-local/porteur-provisoire.png",
+    "bytes": 60110,
+    "sha256": "7dbaccbfc35c4dbb944e370901163fa7c5016f4563ff0a5e64c4e1d02e333a0b",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/porteur-casier-j5-paysage.png",
+    "rawPath": "floor-bearing-visual-porte-97523-nt-exact-sans-global-freeze/porteur-casier-j5-paysage.png",
+    "bytes": 256792,
+    "sha256": "a53b77038f4c6167ca69e82219829effb4005e427c928612eeeac2b5f3eae01f",
+    "width": 844,
+    "height": 390
+  }
+]

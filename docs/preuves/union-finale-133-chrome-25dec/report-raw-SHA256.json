@@ -1,0 +1,8 @@
+{
+  "raw_bytes": 16165,
+  "raw_sha256": "76f6ca6fd28cd62585111628eccd801723dbd7b6dd2fc1d78a1ef707ba025eb2",
+  "expurge_bytes": 15985,
+  "expurge_sha256": "072573012a637e7d2e5ce0a4909245ffab948624f60567b2dfe88c3709f6af5c",
+  "path_redactions": 9,
+  "method": "Replace only absolute workspace root by <WORKSPACE>; report stats and other bytes unchanged."
+}
