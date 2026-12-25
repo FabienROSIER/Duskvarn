@@ -1,0 +1,42 @@
+{
+  "stats": {
+    "startTime": "2026-12-25T08:02:12.302Z",
+    "duration": 87991.791,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "workers": 1,
+  "retries": 0,
+  "tests": [
+    {
+      "file": "hero-ab-native-capture.spec.ts",
+      "line": 14,
+      "title": "A/B natif base : vrai import, monté, face et est, caméra normale",
+      "id": "78d38e9fb33344786128-366a02ad90173e0209ff",
+      "status": "expected",
+      "duration_ms": 22930,
+      "retry": 0
+    },
+    {
+      "file": "hero-ab-native-capture.spec.ts",
+      "line": 14,
+      "title": "A/B natif I : vrai import, monté, face et est, caméra normale",
+      "id": "78d38e9fb33344786128-22431c968528186f52ba",
+      "status": "expected",
+      "duration_ms": 27546,
+      "retry": 0
+    },
+    {
+      "file": "hero-ab-native-capture.spec.ts",
+      "line": 14,
+      "title": "A/B natif II : vrai import, monté, face et est, caméra normale",
+      "id": "78d38e9fb33344786128-53d1225e5d27d40134b9",
+      "status": "expected",
+      "duration_ms": 33201,
+      "retry": 0
+    }
+  ]
+}

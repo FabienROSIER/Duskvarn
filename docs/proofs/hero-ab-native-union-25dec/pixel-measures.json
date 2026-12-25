@@ -1,0 +1,425 @@
+{
+  "view": [
+    844,
+    390
+  ],
+  "crop_xyxy": [
+    382,
+    130,
+    462,
+    230
+  ],
+  "records": [
+    {
+      "pose": "est",
+      "comparison": "heros-ameliorations repeat base",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "heros-lisibilite repeat base",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "old/new base",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "heros-ameliorations repeat I",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "heros-lisibilite repeat I",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "old/new I",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 51,
+        "channel_difference_gt8": 43,
+        "mean_abs_rgb": 0.14158333333333334,
+        "changed_bbox": [
+          33,
+          60,
+          53,
+          65
+        ]
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "heros-ameliorations repeat II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "heros-lisibilite repeat II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "old/new II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 57,
+        "channel_difference_gt8": 47,
+        "mean_abs_rgb": 0.121125,
+        "changed_bbox": [
+          33,
+          60,
+          55,
+          65
+        ]
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "heros-ameliorations base/I",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 45,
+        "channel_difference_gt8": 42,
+        "mean_abs_rgb": 0.09283333333333334,
+        "changed_bbox": [
+          33,
+          61,
+          53,
+          65
+        ]
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "heros-ameliorations base/II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 55,
+        "channel_difference_gt8": 53,
+        "mean_abs_rgb": 0.12633333333333333,
+        "changed_bbox": [
+          33,
+          61,
+          55,
+          65
+        ]
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "heros-ameliorations I/II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 36,
+        "channel_difference_gt8": 26,
+        "mean_abs_rgb": 0.0565,
+        "changed_bbox": [
+          33,
+          61,
+          55,
+          65
+        ]
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "heros-lisibilite base/I",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 51,
+        "channel_difference_gt8": 43,
+        "mean_abs_rgb": 0.12258333333333334,
+        "changed_bbox": [
+          33,
+          60,
+          53,
+          65
+        ]
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "heros-lisibilite base/II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 57,
+        "channel_difference_gt8": 48,
+        "mean_abs_rgb": 0.131375,
+        "changed_bbox": [
+          33,
+          60,
+          55,
+          65
+        ]
+      }
+    },
+    {
+      "pose": "est",
+      "comparison": "heros-lisibilite I/II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 41,
+        "channel_difference_gt8": 40,
+        "mean_abs_rgb": 0.11070833333333334,
+        "changed_bbox": [
+          33,
+          60,
+          55,
+          65
+        ]
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "heros-ameliorations repeat base",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "heros-lisibilite repeat base",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "old/new base",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "heros-ameliorations repeat I",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "heros-lisibilite repeat I",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "old/new I",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 48,
+        "channel_difference_gt8": 43,
+        "mean_abs_rgb": 0.15420833333333334,
+        "changed_bbox": [
+          22,
+          55,
+          30,
+          64
+        ]
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "heros-ameliorations repeat II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "heros-lisibilite repeat II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 0,
+        "channel_difference_gt8": 0,
+        "mean_abs_rgb": 0.0,
+        "changed_bbox": null
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "old/new II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 68,
+        "channel_difference_gt8": 59,
+        "mean_abs_rgb": 0.17370833333333333,
+        "changed_bbox": [
+          22,
+          52,
+          33,
+          68
+        ]
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "heros-ameliorations base/I",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 42,
+        "channel_difference_gt8": 38,
+        "mean_abs_rgb": 0.1075,
+        "changed_bbox": [
+          23,
+          52,
+          30,
+          64
+        ]
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "heros-ameliorations base/II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 62,
+        "channel_difference_gt8": 57,
+        "mean_abs_rgb": 0.17104166666666668,
+        "changed_bbox": [
+          23,
+          52,
+          33,
+          68
+        ]
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "heros-ameliorations I/II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 55,
+        "channel_difference_gt8": 47,
+        "mean_abs_rgb": 0.13570833333333332,
+        "changed_bbox": [
+          23,
+          52,
+          33,
+          68
+        ]
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "heros-lisibilite base/I",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 49,
+        "channel_difference_gt8": 43,
+        "mean_abs_rgb": 0.130875,
+        "changed_bbox": [
+          22,
+          52,
+          30,
+          64
+        ]
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "heros-lisibilite base/II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 68,
+        "channel_difference_gt8": 62,
+        "mean_abs_rgb": 0.23266666666666666,
+        "changed_bbox": [
+          22,
+          52,
+          33,
+          68
+        ]
+      }
+    },
+    {
+      "pose": "face",
+      "comparison": "heros-lisibilite I/II",
+      "metric": {
+        "pixels": 8000,
+        "any_changed": 64,
+        "channel_difference_gt8": 59,
+        "mean_abs_rgb": 0.23329166666666667,
+        "changed_bbox": [
+          22,
+          52,
+          33,
+          68
+        ]
+      }
+    }
+  ],
+  "conclusion": "Pixel differences are not tool segmentation or perceptual validation. Inspect unscaled full shots and crops, compare repeat noise and occlusions. No verdict automated."
+}
