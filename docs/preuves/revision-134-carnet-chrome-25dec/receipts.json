@@ -1,0 +1,269 @@
+{
+  "source": "80ae3657114ab186a39cd71ffcdeabe5ee4eba9b",
+  "tree": "9bac88f148428cffa40b39c673600dcde0ed1a2f",
+  "cpuProof": "a828ff887c22cee4351ae28b83802bdfd80e1003",
+  "rawJsonSha256": "a3692f11e0f115b62365ab3c8c3ff8ee8b82ebef3a4ca910cc758f9261975a9e",
+  "rawLogSha256": "dc3d230166180cd7ea9f28571091a0821eaffa37ea5b9aef0741f8441cf35a17",
+  "stats": {
+    "startTime": "2026-12-25T11:26:55.479Z",
+    "duration": 326148.05199999997,
+    "expected": 10,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "id": "0421b3b6d7f45c617ee0-a8755d49f08863b09b66",
+      "file": "approvisionnement-ui.spec.ts",
+      "title": "vrai casier porté : transport du plancher arrêté, reprise réelle obligatoire, puis appoint",
+      "durationMs": 24119,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "id": "22b6baeb21b8140d38a1-0000157202edbc01a789",
+      "file": "carnet-equipement-browser.spec.ts",
+      "title": "II payé, vraies versions I provisoires jusqu’au retry du pack complet",
+      "durationMs": 36013,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "id": "22b6baeb21b8140d38a1-e0a9e4ffa70fde47e5b0",
+      "file": "carnet-equipement-browser.spec.ts",
+      "title": "Pic/Cape I acquis sans modèle, vraies reprises I et carnet préservé",
+      "durationMs": 44737,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "id": "22b6baeb21b8140d38a1-efd84f9561cbdf831bbd",
+      "file": "carnet-equipement-browser.spec.ts",
+      "title": "mêmes octets fixture I : vrais achats Pic/Veste II, anciens Acquis et carnet exact",
+      "durationMs": 40757,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "id": "dd31d1b622617ee0b17d-b158ab7c87aed25ed7da",
+      "file": "floor-bearing-visual.spec.ts",
+      "title": "porteur 320×480 : activation gratuite, auto-casier même en panne optionnelle, vrai reçu et retry local",
+      "durationMs": 16700,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "id": "dd31d1b622617ee0b17d-76c9b76016fcfe51e89a",
+      "file": "floor-bearing-visual.spec.ts",
+      "title": "porteur 844×390 : ancien vrai carnet, J5 sur base provisoire et nouveau vrai porteur, paiement exact sans global freeze",
+      "durationMs": 35016,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "id": "15524382dc3f31a5fee9-3d1030edda7662671fda",
+      "file": "foyer-browser.spec.ts",
+      "title": "le vrai foyer à ciel ouvert s’éteint sous la pluie puis le toit le rallume, avec vrai foyer Rivage provisoire après refus du GLB",
+      "durationMs": 44891,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "id": "15524382dc3f31a5fee9-fad1a0f19f22b81ac6a9",
+      "file": "foyer-browser.spec.ts",
+      "title": "double refus du foyer : pas de dépense sans vrai modèle, retry puis pose unique",
+      "durationMs": 24522,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "id": "3705306e15977922bd19-a7c4a22cdb15b73b1866",
+      "file": "jonctions-parois-contigues-browser.spec.ts",
+      "title": "couture Lié native : vraie visée tactile, pose payée, Libre rouge et vrai atelier 320×480",
+      "durationMs": 24323,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "id": "3705306e15977922bd19-23bded3af73eda8388ed",
+      "file": "jonctions-parois-contigues-browser.spec.ts",
+      "title": "couture Lié native : souris 844×390, déplacer établi payé, Libre refuse et reprise sans frais",
+      "durationMs": 30298,
+      "status": "passed",
+      "retry": 0
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "approvisionnement-ui-appoi-5ae36-le-obligatoire-puis-appoint/appoint-plancher-apres-retry.png",
+      "sha256": "16372463ded2e24e440ed214f2e4351bac2d5ce66e7a816face7fa98bad25a43",
+      "bytes": 91706,
+      "dimensions": [
+        844,
+        390
+      ],
+      "originalIncluded": true
+    },
+    {
+      "path": "carnet-equipement-browser--104e4-prises-I-et-carnet-préservé/I-acquis-sans-modele.png",
+      "sha256": "495251ca2c56f8ea5ab045a518c89bba2a1eece3dbaf479a7487026ce0f8ac36",
+      "bytes": 160917,
+      "dimensions": [
+        844,
+        390
+      ],
+      "originalIncluded": false
+    },
+    {
+      "path": "carnet-equipement-browser--104e4-prises-I-et-carnet-préservé/I-reessaye-et-monte.png",
+      "sha256": "e751b8649e56f3e0501cb4db801131e7f3a8018f79f9ad4edcc4f08987826528",
+      "bytes": 160923,
+      "dimensions": [
+        844,
+        390
+      ],
+      "originalIncluded": false
+    },
+    {
+      "path": "carnet-equipement-browser--402e6-iens-Acquis-et-carnet-exact/II-paye-et-monte-carnet.png",
+      "sha256": "1be56ef41c5d73649c333982782f6e06d31f25c3fa65ee15cd65bbbeb9530453",
+      "bytes": 164105,
+      "dimensions": [
+        844,
+        390
+      ],
+      "originalIncluded": true
+    },
+    {
+      "path": "carnet-equipement-browser--4d922-qu’au-retry-du-pack-complet/veste-I-provisoire-carnet.png",
+      "sha256": "9fa5118effca3b9874fcf7baf2ef67d1cc02c08c9cdd21224099f84895c402bc",
+      "bytes": 73570,
+      "dimensions": [
+        320,
+        480
+      ],
+      "originalIncluded": true
+    },
+    {
+      "path": "carnet-equipement-browser--4d922-qu’au-retry-du-pack-complet/veste-II-montee-carnet.png",
+      "sha256": "6b33ef8cd6f9d3fbb9731c959b62ad3362ff259cdbf49c8f26648ad6db64fc58",
+      "bytes": 71930,
+      "dimensions": [
+        320,
+        480
+      ],
+      "originalIncluded": true
+    },
+    {
+      "path": "floor-bearing-visual-porte-4fbd4-le-vrai-reçu-et-retry-local/porteur-authentique.png",
+      "sha256": "5fd105c7d2046386c55af5138ae211f4419b290218041f45cf81585cfb14f1be",
+      "bytes": 61932,
+      "dimensions": [
+        320,
+        480
+      ],
+      "originalIncluded": true
+    },
+    {
+      "path": "floor-bearing-visual-porte-4fbd4-le-vrai-reçu-et-retry-local/porteur-provisoire.png",
+      "sha256": "7dbaccbfc35c4dbb944e370901163fa7c5016f4563ff0a5e64c4e1d02e333a0b",
+      "bytes": 60110,
+      "dimensions": [
+        320,
+        480
+      ],
+      "originalIncluded": false
+    },
+    {
+      "path": "floor-bearing-visual-porte-97523-nt-exact-sans-global-freeze/porteur-casier-j5-paysage.png",
+      "sha256": "a53b77038f4c6167ca69e82219829effb4005e427c928612eeeac2b5f3eae01f",
+      "bytes": 256792,
+      "dimensions": [
+        844,
+        390
+      ],
+      "originalIncluded": true
+    },
+    {
+      "path": "foyer-browser-le-vrai-foye-74604-ovisoire-après-refus-du-GLB/01-foyer-pluie-eteint-pc.png",
+      "sha256": "17f1841c50cf3cf604b8c382c28ca9145be9d2efaee2b4de078b1aca11ba7e07",
+      "bytes": 439951,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "originalIncluded": true
+    },
+    {
+      "path": "foyer-browser-le-vrai-foye-74604-ovisoire-après-refus-du-GLB/02-foyer-sous-toit-retry-pc.png",
+      "sha256": "810c1e43200dfb91ce86bd8459d79c1f319c8422bfcbc4cafc7b2dc158f355d8",
+      "bytes": 450749,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "originalIncluded": true
+    },
+    {
+      "path": "jonctions-parois-contigues-0dfe1-efuse-et-reprise-sans-frais/pc-atelier-accessible.png",
+      "sha256": "3f292366b0728ef6e51bf35602eaae6a71612a178ae3d779d127a04967c11e5d",
+      "bytes": 149399,
+      "dimensions": [
+        844,
+        390
+      ],
+      "originalIncluded": false
+    },
+    {
+      "path": "jonctions-parois-contigues-0dfe1-efuse-et-reprise-sans-frais/pc-deplacement-couture.png",
+      "sha256": "40bde48be7538cca13074fddc86cc1a3a61e335cc437019c9728a47e500a3bab",
+      "bytes": 191265,
+      "dimensions": [
+        844,
+        390
+      ],
+      "originalIncluded": true
+    },
+    {
+      "path": "jonctions-parois-contigues-0dfe1-efuse-et-reprise-sans-frais/pc-libre-rouge.png",
+      "sha256": "3d794226311f49080903c114fdaa901fcdc235b2cdbdecbe027e0b24790702e4",
+      "bytes": 189176,
+      "dimensions": [
+        844,
+        390
+      ],
+      "originalIncluded": false
+    },
+    {
+      "path": "jonctions-parois-contigues-7efd3-uge-et-vrai-atelier-320×480/atelier-reel-pic.png",
+      "sha256": "59bbb2b2756b4f7188c926a4fd744644aecf88798e7c919b7aaca440da3d49bf",
+      "bytes": 76549,
+      "dimensions": [
+        320,
+        480
+      ],
+      "originalIncluded": false
+    },
+    {
+      "path": "jonctions-parois-contigues-7efd3-uge-et-vrai-atelier-320×480/libre-rouge.png",
+      "sha256": "4463feaa1b17fe6c3094c23579adf88c82a543b8788e39fc4c0afabfe62afed3",
+      "bytes": 93737,
+      "dimensions": [
+        320,
+        480
+      ],
+      "originalIncluded": true
+    },
+    {
+      "path": "jonctions-parois-contigues-7efd3-uge-et-vrai-atelier-320×480/lie-couture.png",
+      "sha256": "a3ce868c8f9f05c42ac80d48af74ba90411fd2ea168db3db7c99a8282adbbd21",
+      "bytes": 96011,
+      "dimensions": [
+        320,
+        480
+      ],
+      "originalIncluded": true
+    }
+  ]
+}
