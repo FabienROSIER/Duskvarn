@@ -137,7 +137,7 @@ test('C0 : marqueur/metadata mal formés, ancien A isolé, champ réservé et JS
  const a=api(),p=await first(base42);
  const oldA=encodeAulnaieCarnet(base42,f(3))!;
  const escapedTrace='{"\\u0061ulnaieLineage":';
- const cases=[escapedTrace,escapedTrace+' '.repeat(170001),oldA,mutate(p,j=>delete j.requires),mutate(p,j=>j.requires.push(CAP)),mutate(p,j=>delete j.aulnaieLineage),mutate(p,j=>j.aulnaieLineage.revision=-1),mutate(p,j=>j.aulnaieLineage.extra=true),mutate(p,j=>j.aulnaieLineage.owner.nonce='x'),mutate(p,j=>j.aulnaieResources.left=4),mutate(base42,j=>j.aulnaieLineage={}),p.slice(0,-1)+',"aulnaieLineage":'+JSON.stringify(JSON.parse(p).aulnaieLineage)+'}',mutate(p,j=>j.requires[j.requires.length-1]='aulnaie-ressources.v999')];
+ const cases=[escapedTrace,escapedTrace+' '.repeat(170001),'[\"\\u0061ulnaieLineage\"]',oldA,mutate(p,j=>delete j.requires),mutate(p,j=>j.requires.push(CAP)),mutate(p,j=>delete j.aulnaieLineage),mutate(p,j=>j.aulnaieLineage.revision=-1),mutate(p,j=>j.aulnaieLineage.extra=true),mutate(p,j=>j.aulnaieLineage.owner.nonce='x'),mutate(p,j=>j.aulnaieResources.left=4),mutate(base42,j=>j.aulnaieLineage={}),p.slice(0,-1)+',"aulnaieLineage":'+JSON.stringify(JSON.parse(p).aulnaieLineage)+'}',mutate(p,j=>j.requires[j.requires.length-1]='aulnaie-ressources.v999')];
  for(const raw of cases){
   const v=await a.inspectAulnaieLineagePair({raw,backup:base42},opt);assert.equal(v.status,'protected',raw.slice(0,80));assert.equal(v.canRotate,false);assert.equal(v.selectedRaw,null);
  }
