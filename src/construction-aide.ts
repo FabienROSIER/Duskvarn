@@ -20,5 +20,5 @@ export const buildHelp = {
  * can be a valid load-bearing floor. Keep the catalogue copy unchanged. */
 export function deckHelpText(angle?:unknown){
   return triangleBaseAngle(angle)===undefined?buildHelp.caillebotis[1]:
-    'Plan Établi II. En mode Lié, vise le coin de deux murs. 25 % de froid humide en moins. N’abrite pas le feu. Ne porte pas de casier : carré seulement.';
+    'Ne porte pas de casier : carré seulement. Plan Établi II. En mode Lié, vise le coin de deux murs. 25 % de froid humide en moins. N’abrite pas le feu.';
 }
