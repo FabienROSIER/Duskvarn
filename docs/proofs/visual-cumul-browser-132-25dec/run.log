@@ -1,0 +1,29 @@
+[WebServer] (node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 17 tests using 1 worker
+
+(node:58) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/cape-doublee.spec.ts:6:61 › Cape doublée : chargée (17.4s)
+  ✓   2 tests/cape-doublee.spec.ts:6:61 › Cape doublée : refusée (18.0s)
+  ✓   3 tests/cape-doublee.spec.ts:6:61 › Cape doublée : tardive (27.5s)
+  ✓   4 tests/hero-base-gear-strict.spec.ts:15:45 › Pic/Cape I abort : statut Pause scoped, retry distinct et acquis intacts (48.6s)
+  ✓   5 tests/hero-base-gear-strict.spec.ts:15:45 › Pic/Cape I held : statut Pause scoped, retry distinct et acquis intacts (55.2s)
+  ✓   6 tests/hero-base-gear-strict.spec.ts:42:1 › Pic/Veste II réellement montés ne requièrent pas les deux GLB I et le statut Pause est exact (18.0s)
+  ✓   7 tests/hero-upgrade-native.spec.ts:7:1 › carnet natif : base, tranchant, puis modèles complets II persistants (44.9s)
+  ✓   8 tests/hero-upgrade-native.spec.ts:22:1 › panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique (25.6s)
+  ✓   9 tests/hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base abort ne bloque ni reprise ni geste réel (13.2s)
+  ✓  10 tests/hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base held ne bloque ni reprise ni geste réel (14.3s)
+  ✓  11 tests/pic-carrier.spec.ts:36:1 › pic : deux gestes visibles au vrai basalte, aucun outil porté au repos (13.7s)
+  ✓  12 tests/pic-carrier.spec.ts:91:35 › GLB refusé : le pic équipé reste utilisable avec le geste de secours (6.0s)
+  ✓  13 tests/station-upgrade-native.spec.ts:8:1 › bâtis complets II : quatre remplacements simultanés, reprise et productions (19.3s)
+  ✓  14 tests/station-upgrade-native.spec.ts:18:1 › pack indisponible : vrai bâti ancien, achat neuf bloqué puis rétabli sans dépense ni perte (45.5s)
+  ✓  15 tests/station-upgrade-native.spec.ts:33:1 › achat Établi II attend aussi le pack historique réellement validé (50.6s)
+  ✓  16 tests/station-upgrade-native.spec.ts:53:1 › cartes : vrai niveau acquis vs ancien modèle, retry de la carte sans débit ni freeze du pack optionnel (25.8s)
+  ✓  17 tests/station-upgrade-native.spec.ts:74:1 › achat neuf local : pack absent refuser brace/improve, retry de carte puis seul ID choisi débité (26.1s)
+
+  17 passed (7.9m)
