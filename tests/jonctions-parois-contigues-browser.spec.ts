@@ -114,6 +114,6 @@ test('couture Lié native : souris 844×390, déplacer établi payé, Libre refu
   await p.screenshot({path:info.outputPath('pc-libre-rouge.png')});await p.locator('#snap').click();await confirmed(p);await expect(p.locator('#build-placement-status')).toContainText('0 matériaux');
   await p.locator('#place').click();await expect(p.locator('#build-panel')).toBeHidden();const after=await saved(p),b=contact(s,after);expect(b.id).toBe('pose-3');expect(after.bag).toEqual(s.bag);expect(after.serial).toBe(s.serial);expect(after.atelier).toEqual(s.atelier);expect(after.buildings.length).toBe(3);
   await p.reload();await p.locator('#continue').click();await expect(p.locator('#scene')).toHaveAttribute('data-ateliers-rendus','1|0|0|0|0',{timeout:30000});expect((await saved(p)).buildings).toEqual(after.buildings);
-  await p.locator('#craft').click();await p.getByRole('button',{name:'Établi',exact:true}).click();await expect(p.locator('#station')).toContainText('Établi I accessible');await p.screenshot({path:info.outputPath('pc-atelier-accessible.png')});
+  await p.locator('#craft').click();await p.getByRole('button',{name:'Établi',exact:true}).click();await expect(p.locator('#station')).toHaveText('Établi accessible');await expect(p.locator('button[data-recipe=pic]')).toBeVisible();await p.screenshot({path:info.outputPath('pc-atelier-accessible.png')});
  }finally{await c.close();}
 });
