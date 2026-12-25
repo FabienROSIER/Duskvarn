@@ -97,6 +97,19 @@ export function resolveJoint(s:State,kind:Build,p:P,a:number):JointResolution{
     const adosse=(u:number)=>({...point(m,m.a,u,sens*(taille[1]+(sens>0?WALL.maxZ:-WALL.minZ))),a:-m.a+(sens<0?Math.PI:0)});
     const face=(u:number):JointAnchor=>({kind:'paroi',ids:[m.id],point:point(m,m.a,u,sens*(sens>0?WALL.maxZ:-WALL.minZ))});
     propose(adosse(x),face(x));
+    // Sur une rangée de parois fixes, l'atelier peut chevaucher la couture
+    // du poteau commun, mais pas un vide, une porte ou deux faces différentes.
+    // Tous ces meubles font moins de 2,60 m : une seule couture par pose,
+    // y compris sur une rangée plus longue (paire locale, jamais une chaîne magique).
+    if(!sol)for(const n of murs.slice(i+1)){
+      const q=axe.local(n),delta=n.a-m.a;
+      if(Math.cos(delta)<=0||Math.abs(Math.sin(delta))>1e-6||!sameEndpoint(m,n)||
+         Math.abs(q.z)>=.001||Math.abs(Math.abs(q.x)-2.6)>=.001)continue;
+      const lo=Math.min(-1.3,q.x-1.3)+taille[0],hi=Math.max(1.3,q.x+1.3)-taille[0];
+      const u=Math.max(lo,Math.min(hi,local.x)),seam=Math.sign(q.x)*1.3;
+      if(u-taille[0]>=seam-.001||u+taille[0]<=seam+.001)continue;
+      propose(adosse(u),{...face(u),ids:[m.id,n.id]});
+    }
     // À un retour de mur, glisser juste assez pour dégager le poteau.
     if(!sol&&murs.length>1)for(const d of [-1,1])for(const jeu of [.195,.265])
       propose(adosse(d*(limite-jeu)),face(d*(limite-jeu)));
