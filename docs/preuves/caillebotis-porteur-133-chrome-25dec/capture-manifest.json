@@ -1,0 +1,98 @@
+[
+  {
+    "path": "screens/appoint-plancher-apres-retry.png",
+    "rawPath": "approvisionnement-ui-appoi-5ae36-le-obligatoire-puis-appoint/appoint-plancher-apres-retry.png",
+    "bytes": 91738,
+    "sha256": "6018761a20c0ebbc20c66a81c33ff870b13d194e5f37d70bf90722d5600f315b",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/porteur-authentique.png",
+    "rawPath": "floor-bearing-visual-porte-4fbd4-le-vrai-reçu-et-retry-local/porteur-authentique.png",
+    "bytes": 61922,
+    "sha256": "18a2f3943332f7d3e881c87941a4f3df7b3a6f55e950497b7f1a690e9c7a594f",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/porteur-provisoire.png",
+    "rawPath": "floor-bearing-visual-porte-4fbd4-le-vrai-reçu-et-retry-local/porteur-provisoire.png",
+    "bytes": 60110,
+    "sha256": "7dbaccbfc35c4dbb944e370901163fa7c5016f4563ff0a5e64c4e1d02e333a0b",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/porteur-casier-j5-paysage.png",
+    "rawPath": "floor-bearing-visual-porte-97523-nt-exact-sans-global-freeze/porteur-casier-j5-paysage.png",
+    "bytes": 256792,
+    "sha256": "a53b77038f4c6167ca69e82219829effb4005e427c928612eeeac2b5f3eae01f",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/apres-pose-844x390.png",
+    "rawPath": "plancher-porteur-P1a-suppo-16a55-rai-GLB-et-carnet-·-844×390/apres-pose.png",
+    "bytes": 260271,
+    "sha256": "6605f7d7725e5757b6cb9fc1079368d93fc119f1e239266809156892d55c1c3a",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/avant-pose-844x390.png",
+    "rawPath": "plancher-porteur-P1a-suppo-16a55-rai-GLB-et-carnet-·-844×390/avant-pose.png",
+    "bytes": 179918,
+    "sha256": "61cd350b9da0d170a2af34c61575e0c82b907f502114cfc53cb49dc2b8f8f886",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/apres-pose-320x480.png",
+    "rawPath": "plancher-porteur-P1a-suppo-5609e-rai-GLB-et-carnet-·-320×480/apres-pose.png",
+    "bytes": 126057,
+    "sha256": "665bed7b92471b12bc6feb7ff90bf206e963a24786b991f852cbd2452ac0bc03",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/avant-pose-320x480.png",
+    "rawPath": "plancher-porteur-P1a-suppo-5609e-rai-GLB-et-carnet-·-320×480/avant-pose.png",
+    "bytes": 95841,
+    "sha256": "b30617bbe36c5a8958c9c0835161fbe5b71c3d60a84c104c0a50df82158f19be",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/apres-pose-1280x720.png",
+    "rawPath": "plancher-porteur-P1a-suppo-91b0e-ai-GLB-et-carnet-·-1280×720/apres-pose.png",
+    "bytes": 440617,
+    "sha256": "7eb9525bae3c4589acfc8b54bbaaac2b53bb645893cddd0d1072293bdba62666",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "screens/avant-pose-1280x720.png",
+    "rawPath": "plancher-porteur-P1a-suppo-91b0e-ai-GLB-et-carnet-·-1280×720/avant-pose.png",
+    "bytes": 305456,
+    "sha256": "64ecbe28b2ed8f732af1d4e0deb679d964c6e643da6def68640f4100278f8a85",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "screens/dernier-acces-refus-320x480.png",
+    "rawPath": "plancher-porteur-acces-der-7c895--aperçu-et-paiement-320×480/dernier-acces-refus.png",
+    "bytes": 98119,
+    "sha256": "d9b8e5cb95f97541aacade04cab1c4d28a675da811d4e0de660c072745adfd3c",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/dernier-acces-refus-1280x720.png",
+    "rawPath": "plancher-porteur-acces-der-7d5c9-aperçu-et-paiement-1280×720/dernier-acces-refus.png",
+    "bytes": 347571,
+    "sha256": "20ebb2a34d214936660099261957e531c5bb240119828e62d38b94dadc2167fd",
+    "width": 1280,
+    "height": 720
+  }
+]

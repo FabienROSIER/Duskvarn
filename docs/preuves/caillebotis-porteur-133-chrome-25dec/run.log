@@ -1,0 +1,21 @@
+[WebServer] (node:19) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:57) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/approvisionnement-ui.spec.ts:69:2 › appoint réel gardé › vrai casier porté : transport du plancher arrêté, reprise réelle obligatoire, puis appoint (22.4s)
+  ✓  2 tests/floor-bearing-visual.spec.ts:19:1 › porteur 320×480 : activation gratuite, auto-casier même en panne optionnelle, vrai reçu et retry local (17.4s)
+  ✓  3 tests/floor-bearing-visual.spec.ts:33:1 › porteur 844×390 : ancien vrai carnet, J5 sur base provisoire et nouveau vrai porteur, paiement exact sans global freeze (36.5s)
+  ✓  4 tests/plancher-porteur-acces.spec.ts:14:78 › dernier accès casier porté : même refus aperçu et paiement 1280×720 (18.6s)
+  ✓  5 tests/plancher-porteur-acces.spec.ts:14:78 › dernier accès casier porté : même refus aperçu et paiement 320×480 (7.7s)
+  ✓  6 tests/plancher-porteur.spec.ts:17:2 › P1a support explicite, vrai GLB et carnet · 1280×720 (35.4s)
+  ✓  7 tests/plancher-porteur.spec.ts:17:2 › P1a support explicite, vrai GLB et carnet · 320×480 (19.2s)
+  ✓  8 tests/plancher-porteur.spec.ts:17:2 › P1a support explicite, vrai GLB et carnet · 844×390 (30.8s)
+  ✓  9 tests/plancher-porteur.spec.ts:100:1 › P1a modèle de plancher manquant : marche bloquée puis vrai pack rechargé (7.9s)
+
+  9 passed (3.3m)
