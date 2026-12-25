@@ -1,4 +1,5 @@
 import {expect,test,type Browser} from '@playwright/test';
+import {readFileSync} from 'node:fs';
 import {dist,newWorld,restore,serialize,voyageStatus,type State} from '../src/world.ts';
 const key='duskvarn-v1-1';
 
@@ -13,6 +14,13 @@ function atBerth(seed:number,time:number){
 async function boot(browser:Browser,s:State,fallback=false){
   const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:'reduce'}),p=await c.newPage();
   const clock=new Date('2026-12-20T01:39:00Z');
+  // Unique indexed draw of the 272-triangle authored dedicated reserve across tracked GLBs.
+  await p.addInitScript(()=>{
+    const w=window as Window&{__reserveDraws:number};w.__reserveDraws=0;
+    const proto=WebGL2RenderingContext.prototype,previous=proto.drawElements;
+    proto.drawElements=function(mode,n,type,offset){if(mode===4&&n===816)w.__reserveDraws++;return previous.call(this,mode,n,type,offset);};
+  });
+  const drawn=async()=>{await p.evaluate(()=>{(window as Window&{__reserveDraws:number}).__reserveDraws=0;});await p.clock.runFor(95);await expect.poll(()=>p.evaluate(()=>(window as Window&{__reserveDraws:number}).__reserveDraws)).toBeGreaterThan(0);};
   let refused=0;
   if(fallback)await p.route('**/reserve-basalte-*.glb',async route=>{refused++;await route.abort();});
   await p.clock.install({time:clock});await p.clock.pauseAt(new Date(clock.getTime()+1000));
@@ -33,13 +41,13 @@ async function boot(browser:Browser,s:State,fallback=false){
   };
   const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
   await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});
-  return {c,p,tap,walk,read,refused:()=>refused};
+  return {c,p,tap,walk,read,drawn,refused:()=>refused};
 }
 
 for(const wet of [false,true])test('réserve Blender à son vrai point après Accoster : '+(wet?'pluie':'sec'),async({browser},info)=>{
   test.setTimeout(80000);
   const init=atBerth(233,wet?1537:1492);
-  const {c,p,tap,walk,read}=await boot(browser,init);
+  const {c,p,tap,walk,read,drawn}=await boot(browser,init);
   try{
     await expect(p.locator('#gather span')).toHaveText('Accoster');await tap('#gather');
     expect((await read()).region).toBe('shoal');
@@ -51,6 +59,7 @@ for(const wet of [false,true])test('réserve Blender à son vrai point après Ac
     await walk(2500);await walk(4900);
     await expect(p.locator('#gather span')).toHaveText('Ramasser');
     await expect(scene).toHaveAttribute('data-reserve-haute','visible');
+    await drawn();
     await p.screenshot({path:info.outputPath(wet?'apres-pluie.png':'apres-sec.png')});
     await tap('#gather');
     const after=await read();
@@ -80,13 +89,27 @@ test('GLB refusé sur une autre graine : la réserve de secours reste récoltabl
   const s=newWorld(317);
   s.t=1537;s.dawn=s.axe=s.visits.ruins=s.shoalVisited=true;s.region='shoal';
   s.nav={version:1,mode:'moored',dock:'shoal'};Object.assign(s.player,{x:s.shoal.reserve.x-1.6,z:s.shoal.reserve.z,a:Math.PI/2});
-  const {c,p,tap,read,refused}=await boot(browser,s,true);
+  const {c,p,tap,read,drawn,refused}=await boot(browser,s,true);
   try{
     await expect.poll(refused).toBe(1);
     const scene=p.locator('#scene');
-    await expect(scene).toHaveAttribute('data-reserve-haute-modele','rivage');
+    await expect(scene).toHaveAttribute('data-reserve-haute-transport','indisponible');
+    await expect(scene).toHaveAttribute('data-reserve-haute-modele','blender-synchrone');
+    const jpeg=readFileSync(new URL('../art/reserve-basalte/textures/basalte-web.jpg',import.meta.url)).toString('base64');
+    // Vérifie le décodage JPEG réel dans Chromium, pas le shim CPU.
+    const pixels=await p.evaluate(async jpeg=>{
+      const blob=new Blob([Uint8Array.from(atob(jpeg),c=>c.charCodeAt(0))],{type:'image/jpeg'});
+      const bitmap=await createImageBitmap(blob,{premultiplyAlpha:'none',colorSpaceConversion:'none'});
+      const c=new OffscreenCanvas(bitmap.width,bitmap.height),ctx=c.getContext('2d')!;
+      ctx.drawImage(bitmap,0,0);
+      const data=ctx.getImageData(0,0,c.width,c.height).data;
+      const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
+      bitmap.close();return {width:c.width,height:c.height,digest};
+    },jpeg);
+    expect(pixels).toEqual({width:288,height:192,digest:'2ef8262ab5870ad33eb5dd8387c2b844832cccc60d8e498f139a630fe8ebbf94'});
     await expect(scene).toHaveAttribute('data-reserve-haute','visible');
     await expect(p.locator('#gather span')).toHaveText('Ramasser');
+    await drawn();
     await tap('#gather');expect((await read()).bag.pierre).toBe(1);expect((await read()).shoal.nodes[0].left).toBe(3);
     for(let i=0;i<3;i++)await tap('#gather');
     await expect(scene).toHaveAttribute('data-reserve-haute','masquee');

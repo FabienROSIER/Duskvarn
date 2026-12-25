@@ -1,0 +1,69 @@
+{
+  "canonical": "1878ae964c0b180508e7d1f01634f43a78f5c39f5b0c532c927a136c679c8906",
+  "cases": 629,
+  "legacyIdentitiesPreserved": 629,
+  "metadataChangedFromStage": [
+    {
+      "new": {
+        "column": 31,
+        "file": "reserve-basalte.spec.ts",
+        "line": 47,
+        "title": [
+          "reserve-basalte.spec.ts",
+          "réserve Blender à son vrai point après Accoster : sec"
+        ]
+      },
+      "old": {
+        "column": 31,
+        "file": "reserve-basalte.spec.ts",
+        "line": 39,
+        "title": [
+          "reserve-basalte.spec.ts",
+          "réserve Blender à son vrai point après Accoster : sec"
+        ]
+      }
+    },
+    {
+      "new": {
+        "column": 31,
+        "file": "reserve-basalte.spec.ts",
+        "line": 47,
+        "title": [
+          "reserve-basalte.spec.ts",
+          "réserve Blender à son vrai point après Accoster : pluie"
+        ]
+      },
+      "old": {
+        "column": 31,
+        "file": "reserve-basalte.spec.ts",
+        "line": 39,
+        "title": [
+          "reserve-basalte.spec.ts",
+          "réserve Blender à son vrai point après Accoster : pluie"
+        ]
+      }
+    },
+    {
+      "new": {
+        "column": 1,
+        "file": "reserve-basalte.spec.ts",
+        "line": 88,
+        "title": [
+          "reserve-basalte.spec.ts",
+          "GLB refusé sur une autre graine : la réserve de secours reste récoltable"
+        ]
+      },
+      "old": {
+        "column": 1,
+        "file": "reserve-basalte.spec.ts",
+        "line": 79,
+        "title": [
+          "reserve-basalte.spec.ts",
+          "GLB refusé sur une autre graine : la réserve de secours reste récoltable"
+        ]
+      }
+    }
+  ],
+  "roots": 200,
+  "stageCanonical": "fafe2ae57f69c8f3bd19b79fd770e986aab1e23de6c7034633459988cd610ae9"
+}
