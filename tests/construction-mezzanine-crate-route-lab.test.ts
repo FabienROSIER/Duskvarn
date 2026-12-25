@@ -14,8 +14,12 @@ test('isolated J6 route verdict sees four real blocked casier rays and real alte
  const before=g.serialize(live),height=(q:g.P)=>g.walkingHeight(live,q.x,q.z),targets=[[.9,0],[-.9,0],[0,.7],[0,-.7]].map(([a,b])=>({x:x+a,z:z+b}));
  const rays=targets.map(to=>checkJ6Route(plans,live.player,to,height,4.7/60));assert.ok(rays.every(r=>!r.clear&&r.hit),JSON.stringify(rays));assert.equal(g.serialize(live),before);
  const alternate={x:x-2.4,z:z-1.6};const clear=targets.map(to=>checkJ6Route(plans,alternate,to,height,4.7/60));assert.ok(clear.some(r=>r.clear),JSON.stringify(clear));assert.equal(g.serialize(live),before);
- // Test the unchanged native old action on an isolated clone, not on the fixture.
- const old=structuredClone(live);assert.ok(g.transferCrate(old,box.id,'bois','withdraw').ok);
+ // The original LAB proof recorded the pre-fix bug on its immutable parent.
+ // Keep the genuine legacy/no-J6 control positive; the integrated guard must
+ // now refuse the same blocked route with J6, without changing its bytes.
+ const old=structuredClone(live);delete old.j6;assert.ok(g.transferCrate(old,box.id,'bois','withdraw').ok);
+ const blocked=structuredClone(live),blockedBefore=g.serialize(blocked);
+ assert.equal(g.transferCrate(blocked,box.id,'bois','withdraw').ok,false);assert.equal(g.serialize(blocked),blockedBefore);assert.deepEqual(blocked,live);
  const around=structuredClone(live);stand(around,alternate);assert.ok(g.transferCrate(around,box.id,'bois','withdraw').ok);
  const sha=(raw:string)=>createHash('sha256').update(raw).digest('hex');
  console.log('J6-LAB-TRACE '+JSON.stringify({seed:live.seed,from:{x:live.player.x,z:live.player.z},targets,rays,alternate,clear,before:{sha256:sha(before),bytes:Buffer.byteLength(before),crate:live.buildings.find(b=>b.id===box.id)?.crate,bag:live.bag},oldWithdrawal:{sha256:sha(g.serialize(old)),crate:old.buildings.find(b=>b.id===box.id)?.crate,bag:old.bag}}));

@@ -1,4 +1,5 @@
 import {createAuthority,previewAuthority,authorityGeometry,type AuthorityReference,type AuthorityState,type AuthorityContext,type AuthorityGeometry,type AuthorityInit,type LegacySummary,type Funds,type Cost} from './construction-mezzanine-authority.ts';
+import {checkJ6Route} from './construction-mezzanine-crate-route-lab.ts';
 import {worldPoint as j6WorldPoint,localPoint as j6LocalPoint,sweepLevelVolumes as j6Sweep,type Pose as J6Pose,type Volume as J6Volume} from './construction-mezzanine.ts';
 import type {FoundationMode as J6Mode} from './construction-mezzanine-terrain.ts';
 import {J3,planExtension,advanceTerrace,terraceHeight,type ExtensionPlatform} from './construction-extension.ts';
@@ -1270,6 +1271,11 @@ function crateAccess(s:State,b:Building,fromPlayer:boolean,floor?:Building,rever
   const axis=frame(b,-b.a);
   const point=(x:number,z:number)=>{const d=axis.normal(x,z);return {x:b.x+d.x,z:b.z+d.z};};
   const h=(p:P)=>floor&&floorContains(floor,p)?constructionGround(s,floor.x,floor.z)+SQUARE_WALK_SURFACE.y:walkingHeight(s,p.x,p.z);
+  let j6Plans:AuthorityGeometry['plans']|undefined;
+  if(fromPlayer&&s.region==='home'&&s.j6!==undefined){
+    const valid=validateJ6NativeRecord(s,s.j6,g=>{j6Plans=g.plans;});
+    if(!valid||!j6Plans)return false;
+  }
   // For irreversible construction validation only, a native door may be in
   // either of its actual states. Check each door independently along THIS
   // straight approach; avoid an exponential search or treating doors as air.
@@ -1281,6 +1287,7 @@ function crateAccess(s:State,b:Building,fromPlayer:boolean,floor?:Building,rever
       !occupied(body,a,PLAYER_CLEARANCE)&&!occupied(body,z,PLAYER_CLEARANCE)&&!sweep(body,a,z,PLAYER_CLEARANCE)));
   }
   function route(from:P,to:P){
+    if(j6Plans&&!checkJ6Route(j6Plans.map(p=>p.plan),from,to,h,TERRAIN_PROBE).clear)return false;
     if(insideSolid(fixed,to,PLAYER_CLEARANCE)||solidHit(fixed,from,to,PLAYER_CLEARANCE)||
       reversibleDoors&&(insideSolid(fixed,from,PLAYER_CLEARANCE)||doors.some(d=>!doorPassable(d,from,to))))return false;
     if(extraRouteBlocked?.(from,to,h))return false;
@@ -2988,7 +2995,7 @@ export function previewJ6NativeReadOnly(s:State,intent:{kind:'D'|'L';pose:J6Pose
 /** Codec-LAB opt-in only. A valid record is *not* a playable J6 state: default
  * restore/future readers, including title and import, block this capability.
  * Re-derive every real D/L support/price/route from immutable reference records. */
-function validateJ6NativeRecord(s:State,j:unknown):J6NativeRecord|undefined{
+function validateJ6NativeRecord(s:State,j:unknown,onGeometry?:(g:AuthorityGeometry)=>void):J6NativeRecord|undefined{
   if(!record(j)||Object.keys(j).length!==2||j.version!==1||!Array.isArray(j.references)||!j.references.length||j.references.length>100||!s.atelier?.bench2||!Number.isSafeInteger(s.serial)||s.serial<0||s.serial>1e6)return;
   let previous=0;
   for(const r of j.references){
@@ -3009,5 +3016,6 @@ function validateJ6NativeRecord(s:State,j:unknown):J6NativeRecord|undefined{
   }
   const copy=structuredClone(j) as J6NativeRecord;
   function freeze<T>(v:T):T{if(v&&typeof v==='object'){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;}
+  onGeometry?.({plans:geometry.plans,units:geometry.units});
   return freeze(copy);
 }
