@@ -2781,7 +2781,7 @@ export function salvageText(s:State,b:Building){
 export function crateTotal(c?:Crate){
   return c?crateResources.reduce((sum,k)=>sum+c[k],0):0;
 }
-// Direct transfers only: preserve the historical grounded crate path unless
+// Direct crate operations only: preserve the historical grounded crate path unless
 // an actual J6 record on the Rivage requires the qualified approach guard.
 function directCrateAccess(s:State,b:Building){
   return !(b.support||s.j6!==undefined&&s.region==='home'&&legacyBuildingShore(b)==='home')||crateAccess(s,b,true);
@@ -2877,7 +2877,7 @@ export function manage(s:State,id:string,action:Job|'collect'|'improve'|'brace'|
   }
   if(action==='remove'){
     if(b.floorBearing){const dependents=supportDependents(b.id,s.buildings);if(dependents.length)return refused('Casier '+dependents.join(', ')+' repose ici · démonte-le d’abord.');if(floorContains(b,s.player))return refused('Quitte le plancher avant de le démonter.');}
-    if(b.support&&!crateAccess(s,b,true))return refused('Approche du casier par un accès libre.');
+    if((b.support||b.kind==='casier')&&!directCrateAccess(s,b))return refused('Approche du casier par un accès libre.');
     if(crateTotal(b.crate))return refused('Vide le casier avant de le démonter.');
     const refund=salvage(s,b),a=stock(s),description=salvageText(s,b);
     if(resources.some(k=>s.bag[k]+refund.materials[k]>MATERIAL_LIMIT)||
