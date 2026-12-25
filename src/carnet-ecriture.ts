@@ -5,7 +5,7 @@ export type SlotBytes={raw:string|null,backup:string|null};
 export const emptySlot=():SlotBytes=>({raw:null,backup:null});
 export const slotBytes=(store:Store,key:string):SlotBytes=>({raw:store.getItem(key),backup:store.getItem(key+'-backup')});
 export function slotWriter(key:string,initial:SlotBytes){
-  let remembered={...initial},stale=false,ack=false;
+  let remembered={...initial},stale=false,ack=false,generation=0;
   function changed(store:Store){
     if(!stale){
       const current=slotBytes(store,key);
@@ -14,6 +14,9 @@ export function slotWriter(key:string,initial:SlotBytes){
     return stale;
   }
   return {changed,
+  /** Transient checkpoint receipt generation, including successful no-ops.
+   * Never advances on reads, stale writers or partially failed writes. */
+  ackGeneration:()=>generation,
   /** Snapshot only after a successful write/no-op, still matching both real copies.
    * This does not grant permission to rotate a protected backup or derive another capability. */
   acknowledged(store:Pick<Storage,'getItem'>):SlotBytes|null{
@@ -25,11 +28,11 @@ export function slotWriter(key:string,initial:SlotBytes){
   write(store:Store,next:string,valid:(raw:string)=>boolean){
     ack=false;
     if(changed(store))return false;
-    if(remembered.raw===next){ack=true;return true;}
+    if(remembered.raw===next){ack=true;generation++;return true;}
     if(remembered.raw&&remembered.backup!==remembered.raw&&valid(remembered.raw)){
       store.setItem(key+'-backup',remembered.raw);
       remembered.backup=remembered.raw;
     }
-    store.setItem(key,next);remembered.raw=next;ack=true;return true;
+    store.setItem(key,next);remembered.raw=next;ack=true;generation++;return true;
   }};
 }
