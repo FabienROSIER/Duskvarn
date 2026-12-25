@@ -1,4 +1,5 @@
 import type { Build } from './world.ts';
+import {triangleBaseAngle} from './construction-formes-ui.ts';
 
 /** What the placed object actually does, and how the player uses it. */
 export const buildHelp = {
@@ -14,3 +15,10 @@ export const buildHelp = {
   casier: ['Casier de repli', 'Garde jusqu’à 12 bois, pierres ou fibres à l’abri des pertes du sac. À côté, ouvre Fabriquer → Camp.'],
   scierie: ['Scierie', 'Débite le bois en planches. À côté, ouvre Fabriquer → Camp pour lancer puis récupérer le lot.'],
 } as const satisfies Record<Build, readonly [string,string]>;
+
+/** A resolved triangular deck has the same shelter utility, but only a square
+ * can be a valid load-bearing floor. Keep the catalogue copy unchanged. */
+export function deckHelpText(angle?:unknown){
+  return triangleBaseAngle(angle)===undefined?buildHelp.caillebotis[1]:
+    'Plan Établi II. En mode Lié, vise le coin de deux murs. 25 % de froid humide en moins. N’abrite pas le feu. Ne porte pas de casier : carré seulement.';
+}
