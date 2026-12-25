@@ -51,7 +51,7 @@ import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
 import {harvestGesture} from "./hero-action.ts";
 import {axeUnavailable,type AxeUse} from './axe-display.ts';
 import {isHeroUpgradeRecipe,desiredAxeUpgrade,effectiveAxeStatus} from './hero-upgrade-native.ts';
-import {axeUiPresentation,axeUiRecipeLabel} from './axe-ui.ts';
+import {axeUiPresentation,axeUiRecipeLabel,type GearUiContext} from './axe-ui.ts';
 import {stationUpgradeReason,stationVisualLabel} from './station-upgrades.ts';
 import type {HeroStatus} from './hero-strict-slot.ts';
 import {carreletAssetBlocked,carreletHeldBarrier,type CarreletAction} from './carrelet-display.ts';
@@ -446,9 +446,14 @@ function axeWarning(){
   el.hidden=!visible;
 }
 function currentAxeUi(){return axeUiPresentation({armed:s.axe,lame:s.atelier?.lame,axe2:s.atelier?.axe2,actual:canvas.dataset.axeVersion,baseStatus:canvas.dataset.axeModel,packStatus:canvas.dataset.heroUpgrades,inactive:!!session.excursion||atSea(s)});}
+function currentGearUi():GearUiContext{
+ return {pic:{owned:!!s.atelier?.pic,improved:!!s.atelier?.pick2,actual:canvas.dataset.picVersion,status:canvas.dataset.picModelStatus},
+   cape:{owned:!!s.atelier?.cape,improved:!!s.atelier?.jacket2,actual:canvas.dataset.capeVersion,status:canvas.dataset.capeModelStatus},
+   inactive:!!session.excursion||atSea(s)};
+}
 let lastAxeUi='';
 function syncMountedAxeUi(){
-  const view=currentAxeUi(),stamp=JSON.stringify(view);
+  const view=currentAxeUi(),stamp=JSON.stringify([view,currentGearUi()]);
   if(stamp===lastAxeUi)return;
   lastAxeUi=stamp;
   const badge=$('axe-level-badge'),attackButton=$('attack');
@@ -457,10 +462,10 @@ function syncMountedAxeUi(){
   refreshAxeBook();
 }
 function refreshAxeBook(){
-  if(!book.open)return;const view=currentAxeUi();
+  if(!book.open)return;const view=currentAxeUi(),gear=currentGearUi();
   for(const item of recipes){const button=book.querySelector<HTMLButtonElement>('[data-recipe="'+item.id+'"]');if(!button)continue;
-    if(!['axe','planche','bench2'].includes(item.id)&&!isHeroUpgradeRecipe(item.id))continue;
-    const why=recipeState(s,item).why||axeReason({kind:'recipe',id:item.id});button.disabled=!!why;const label=axeUiRecipeLabel(item.id,why,view);if(button.textContent!==(label||'Fabriquer'))button.textContent=label||'Fabriquer';if(['axe','lame','axe2'].includes(item.id))button.classList.toggle('equipped',label==='Équipé');
+    if(!['axe','planche','bench2','pic','cape'].includes(item.id)&&!isHeroUpgradeRecipe(item.id))continue;
+    const why=recipeState(s,item).why||axeReason({kind:'recipe',id:item.id});button.disabled=!!why;const label=axeUiRecipeLabel(item.id,why,view,gear);if(button.textContent!==(label||'Fabriquer'))button.textContent=label||'Fabriquer';if(['axe','lame','axe2','pic','pick2','cape','jacket2'].includes(item.id))button.classList.toggle('equipped',label==='Équipé');
   }
 }
 
@@ -2032,7 +2037,7 @@ function drawBook(campFocus?:CampFocus){
     const button=document.createElement('button');
     button.dataset.recipe=r.id;
     button.disabled=!!why;
-    const shownWhy=axeUiRecipeLabel(r.id,why,currentAxeUi());
+    const shownWhy=axeUiRecipeLabel(r.id,why,currentAxeUi(),currentGearUi());
     button.textContent=shownWhy||(category===2?(r.id==='meal'?'Manger':r.id==='soup'?'Boire':'Soigner'):'Fabriquer');
     if(shownWhy==='Équipé')button.className='equipped';
     button.onclick=()=>{
