@@ -1,0 +1,42 @@
+[
+  {
+    "path": "screens/flamme-blender-panne.png",
+    "rawPath": "probe-results/flame-flamme-Blender-exact-8135c-et-retry-éteinte-sous-pluie/flamme-blender-panne.png",
+    "bytes": 249502,
+    "sha256": "d1d4db66a9d8072b48762615b65436289d37b13961bd04020ead8f9b4e3fdedb",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/flamme-blender-retry.png",
+    "rawPath": "probe-results/flame-flamme-Blender-exact-8135c-et-retry-éteinte-sous-pluie/flamme-blender-retry.png",
+    "bytes": 252611,
+    "sha256": "bdf045de3dec25fa3674922804a9a442e24dcaefa0e8f70cbd11e0882c423070",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/flamme-eteinte.png",
+    "rawPath": "probe-results/flame-flamme-Blender-exact-8135c-et-retry-éteinte-sous-pluie/flamme-eteinte.png",
+    "bytes": 229718,
+    "sha256": "73fef7e6af9461601d364463a5ab8ea114f3a4d534689c611732c9dafbcb4887",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/01-foyer-pluie-eteint-pc.png",
+    "rawPath": "results/history1/foyer-browser-le-vrai-foye-74604-ovisoire-après-refus-du-GLB/01-foyer-pluie-eteint-pc.png",
+    "bytes": 439202,
+    "sha256": "c4ddb1967d5b0690995f0aa096530139103fdd388659569e37f0555855267fd3",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "screens/02-foyer-sous-toit-retry-pc.png",
+    "rawPath": "results/history1/foyer-browser-le-vrai-foye-74604-ovisoire-après-refus-du-GLB/02-foyer-sous-toit-retry-pc.png",
+    "bytes": 450760,
+    "sha256": "cd384aaeb928e6b0af562e01e0c8949fb2f43a2b0f76d6d1807aaf7cf85cfd03",
+    "width": 1280,
+    "height": 720
+  }
+]

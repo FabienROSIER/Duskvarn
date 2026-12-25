@@ -1,0 +1,41 @@
+{
+  "probe": {
+    "raw_sha256": "8380538600dab034f23d98b3982fca04953e6fabd779cae223c89d02524fa77b",
+    "expurge_sha256": "aeda3a07aac9a92860b5aa938a67bc881ba3e6880d87738bf6a9586a4879d393",
+    "path_redactions": 10,
+    "stats": {
+      "startTime": "2026-12-25T10:13:31.082Z",
+      "duration": 29044.506,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "history1": {
+    "raw_sha256": "02af7d15ee30c316e6b67a3f5d2ece303358f57e767248b607c47c9a48840e62",
+    "expurge_sha256": "aec0d89075ac73c0d161f9b9d6b856e5d9057c72a39d8d7f8609bd32a4cf6269",
+    "path_redactions": 9,
+    "stats": {
+      "startTime": "2026-12-25T10:14:35.673Z",
+      "duration": 46883.960999999996,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "history2": {
+    "raw_sha256": "28440460fa336dcf23bb7e1140aee9803680dcd4e0da5ddfe022283eda121b51",
+    "expurge_sha256": "66f10f3c52dfeeaff28dcb3ea7f2398fcfa1749eac988eb81f0750d673e0c7fa",
+    "path_redactions": 9,
+    "stats": {
+      "startTime": "2026-12-25T10:15:34.084Z",
+      "duration": 28774.508,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  }
+}

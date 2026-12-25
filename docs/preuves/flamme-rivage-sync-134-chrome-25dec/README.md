@@ -1,0 +1,14 @@
+# LAB .134 flamme Rivage — preuve Chrome réelle et WebGL observable
+Source **61c367a7eec14f84fcd2356dcb5585c88ec87d5c**, arbre **0ffe2d95cd767a8cb58cb9347ba231916c56b37f** (2504 blobs identiques avant/après). Preuve CPU **68966fb38e1fa0a00ecc150406d0a325b51712a2**. Dist complet86 fichiers/49 GLB exact au manifeste CPU avant/après. Aucun nouveau modèle, version, modification du staging/main/PR.
+## 3/3 PASS réellement exécutés
+Trois runs séquentiels, exit0 chacun, zéro fail/retry/skip/flaky, un worker, CPU5–8, Chromium SwiftShader cloud, maxfail1, trace off, TMPDIR workspace. Durées reporters 29044,506 +46883,961 +28774,508 ms (~105 s). Chrome libéré après le dernier. Rapport JSON expurgé de la seule racine technique; SHA bruts et expurgés. 
+- Probe externe **1/1** (27,1s test, 29s total), code source observation-only fourni comme texte de preuve, hors corpus 642. Analyse des appels réels WebGL2 bufferData/drawElements, comparant octet par octet position/couleur/index au vrai noeud flame du GLB, avec bindings effectifs du dessin. Aucune mutation de buffer, argument, nœud ni état du jeu ; appels d'origine transmis tels quels.
+  - Panne du GLB résiduel : vrai foyer dédié Blender, flamme allumée ; uploads position/couleur/index **1 chacun**, **7 draws** index count2400 ET bindings position/couleur exacts. Pas une étiquette de DOM seule.
+  - Réessai réel (2 requêtes au total) : résiduel Blender nominal, **64 draws cumulés** avec mêmes buffers, toujours 1 upload de chacun (aucun remplacement). Carnet sauvegardé strictement identique durant le retry, stock et bâtiments identiques après reprise.
+  - Fixture native pluie éteinte (seed42, temps634, vrai foyer, pose/prix historiques): **0 upload** et **0 draw** de cette flamme, la base du foyer reste visible et chaleur false. Fixture sèche temps219.
+  - Données constatées dans draw-proof.json, SHA des accessors réels ; la preuve CPU compare aussi normal/absence UV-texture/bounds/pivot et les deux GLB. Aucun FPS/benchmark revendiqué.
+- Historique foyer pluie puis toit, modèle dédié refusé/retry, chaleur et prix/carnet : **1/1**, 45,1s.
+- Historique double refus, pas de dépense sans vrai modèle, retour retry et pose unique : **1/1**, 27,0s.
+## Inspection
+Cinq PNG originaux issus de ces runs, SHA et dimensions. Les trois captures du probe 844×390 ont été examinées : même flamme jaune/orange au même foyer sous panne puis après retry, éteinte sous vraie pluie avec pierres encore visibles. Historique PC 1280×720 inspecté : foyer sans flamme sous pluie, flamme visible sous toit après retry dédié. Capture normale, pas reconstruction ni zoom artificiel. Position exacte vérifiée par vrai état natif et preuve GPU, pas inférence seule de la couleur.
+Cette preuve LAB isolée ne décide pas d'intégration à .134 : coordonnateur seul. Aucune autre géométrie FX/ouvrage modifiée, staging .134 conservé.
