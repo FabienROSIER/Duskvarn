@@ -1,0 +1,11 @@
+✔ Massif/Dent : vrais tiles near/distant et littoral gardent position/index/normal/physique stricts, couleur Dent byte-exact (404.788407ms)
+✔ pigment Massif séparé : vrai terrain legacy/bifurqué, neige froide et roche plus distinctes sans prop, déterministe et fini (95.521422ms)
+✔ vrai camp317, raycast canonique et vue montagne : contraste prospectif mesuré sans modifier caméra ni aucun triangle (1037.088392ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2151.629826

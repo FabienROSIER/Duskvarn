@@ -1,0 +1,12 @@
+{
+  "green-initial-oracle.log": {
+    "raw_sha256": "16917493ed14a6f04dcb5674d46d4d0c90554c120964cdf2067eb4bbfdf26a76",
+    "expurge_sha256": "c4bdcfce05bdab51ec036612e33b3ab24a21ae73042c8c8abb30715233f70e93",
+    "replacements": 1
+  },
+  "red.log": {
+    "raw_sha256": "a1dcbfd12b9546d85c8bd82ff83fb98b0993991d5b44e06eb2c8b427b1e2dc75",
+    "expurge_sha256": "346ebf2cb30094dc2352ab10aa1b113ee872f0cf2a7b14f3ae56e611ba113c1c",
+    "replacements": 2
+  }
+}

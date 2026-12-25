@@ -1,0 +1,14 @@
+{
+  "native_old": 1099,
+  "native_new": 1102,
+  "new": [
+    "Massif/Dent : vrais tiles near/distant et littoral gardent position/index/normal/physique stricts, couleur Dent byte-exact",
+    "pigment Massif séparé : vrai terrain legacy/bifurqué, neige froide et roche plus distinctes sans prop, déterministe et fini",
+    "vrai camp317, raycast canonique et vue montagne : contraste prospectif mesuré sans modifier caméra ni aucun triangle"
+  ],
+  "missing": [],
+  "inventory_exact": 615,
+  "files": 198,
+  "parent_native_sha": "21088038bf740e5b7cc55241bff12445bd15970d9850586fd8b7de1e8a62d5f4",
+  "parent_inventory_sha": "9e33b9d2f0fc0e16d4269b612b88b93535288703939f4655f7a5d76c4e5f5f3d"
+}
