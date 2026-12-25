@@ -31,8 +31,20 @@ export function axeUiPresentation(input:AxeUiInput){
  }
  return {owned,mounted,badge,equippedRecipe:equipped?recipes[owned]:null,actionLabel:action,pauseText:' — '+title+' · acquise · '+state};
 }
-/** Le moteur reste seul responsable du blocage et du coût. Seulement le libellé
- * historique de propriété des trois recettes de hache est précisé. */
-export function axeUiRecipeLabel(id:string,why:string,view:ReturnType<typeof axeUiPresentation>){
- return why==='Équipé'&&['axe','lame','axe2'].includes(id)&&view.equippedRecipe!==id?'Acquis':why;
+type GearUiState={owned:boolean;improved:boolean;actual?:string;status?:string};
+export type GearUiContext={pic:GearUiState;cape:GearUiState;inactive:boolean};
+/** Le moteur reste seul responsable du blocage et du coût. Les outils et vêtements
+ * acquis sont distingués de leur modèle complet effectivement monté. */
+export function axeUiRecipeLabel(id:string,why:string,view:ReturnType<typeof axeUiPresentation>,gear?:GearUiContext){
+ if(why!=='Équipé')return why;
+ if(['axe','lame','axe2'].includes(id))return view.equippedRecipe===id?why:'Acquis';
+ if(!gear)return why;
+ const kind=id==='pic'||id==='pick2'?'pic':id==='cape'||id==='jacket2'?'cape':null;
+ if(!kind)return why;
+ const state=gear[kind],tierII=id==='pick2'||id==='jacket2';
+ if(!state.owned||tierII!==state.improved||gear.inactive)return 'Acquis';
+ const desired=state.improved?(kind==='pic'?'Pic':'Veste'):'base';
+ if(state.status==='blender'&&state.actual===desired)return why;
+ if(state.improved&&state.status==='blender'&&state.actual==='base')return 'Acquis · I provisoire';
+ return state.status==='indisponible'?'Acquis · indisponible':'Acquis · chargement';
 }
