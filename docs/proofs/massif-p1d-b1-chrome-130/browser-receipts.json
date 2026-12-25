@@ -1,0 +1,175 @@
+{
+  "source": "bef73c5e222966d7882468e7e63131283de85fa8",
+  "tree": "0a4ddfd5313eded4fde803f81e06bac3a5b8eefd",
+  "rawLogSha256": "a6649333fd889d4cff1a50ea8bccc8d79cea2eb23f606181f12bb92d47a7873f",
+  "stats": {
+    "startTime": "2026-12-25T10:46:42.739Z",
+    "duration": 11811.913999999999,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "sourceTests": [
+    {
+      "title": "actual canonical renderer with real P1b refuses required boat HTTP503, retries real GLB then admits Dent and renders native actor/canot before step/save",
+      "id": "a0200fbf9500c478c05a-f957c61c51fe7403906a",
+      "status": "passed",
+      "durationMs": 5510,
+      "retry": 0,
+      "worker": 0,
+      "errors": [],
+      "receipt": {
+        "refused": {
+          "mode": "admission",
+          "canvas": 1,
+          "frame": null,
+          "pose": null,
+          "gear": null,
+          "hero": "blender",
+          "canot": "indisponible",
+          "stats": {
+            "drawCalls": 7,
+            "triangles": 12858,
+            "width": 540,
+            "height": 791
+          },
+          "ready": false,
+          "ack": 1,
+          "locked": false,
+          "quarantined": false,
+          "sourceExact": true,
+          "othersExact": true,
+          "sourceTime": 1139.0166666666494,
+          "rows": []
+        },
+        "r": {
+          "mode": "admission",
+          "canvas": 1,
+          "frame": "dent",
+          "pose": {
+            "x": 136.14922605699363,
+            "z": -30.02623075911589,
+            "y": 0,
+            "actorY": 0.22,
+            "atSea": true,
+            "boatX": 136.14922605699363,
+            "boatZ": -30.02623075911589
+          },
+          "gear": {
+            "axe": "base",
+            "pic": "none",
+            "cape": "base"
+          },
+          "hero": "blender",
+          "canot": "blender",
+          "stats": {
+            "drawCalls": 11,
+            "triangles": 19515,
+            "width": 540,
+            "height": 716
+          },
+          "ready": true,
+          "ack": 2,
+          "locked": true,
+          "quarantined": false,
+          "sourceExact": true,
+          "othersExact": true,
+          "sourceTime": 1139.0166666666494,
+          "rows": [
+            {
+              "id": "dent-1",
+              "origin": "legacy-1",
+              "revision": 1
+            }
+          ]
+        },
+        "saved": {
+          "mode": "admission",
+          "canvas": 1,
+          "frame": "dent",
+          "pose": {
+            "x": 136.15529630198094,
+            "z": -30.028883543918752,
+            "y": 0,
+            "actorY": 0.22162733290556313,
+            "atSea": true,
+            "boatX": 136.15529630198094,
+            "boatZ": -30.028883543918752
+          },
+          "gear": {
+            "axe": "base",
+            "pic": "none",
+            "cape": "base"
+          },
+          "hero": "blender",
+          "canot": "blender",
+          "stats": {
+            "drawCalls": 11,
+            "triangles": 19515,
+            "width": 540,
+            "height": 698
+          },
+          "ready": true,
+          "ack": 2,
+          "locked": true,
+          "quarantined": false,
+          "sourceExact": true,
+          "othersExact": true,
+          "sourceTime": 1139.0166666666494,
+          "rows": [
+            {
+              "id": "dent-1",
+              "origin": "legacy-1",
+              "revision": 2
+            }
+          ]
+        },
+        "hits": [
+          "/src/assets/canot.glb",
+          "/src/assets/canot.glb?retry=2"
+        ]
+      }
+    },
+    {
+      "title": "actual one canonical renderer Massif paid historical fixture with explicit synthetic II gear witness, real actor feet height/camera/sea and true stage",
+      "id": "a0200fbf9500c478c05a-e80259f22e71bf7cb7d1",
+      "status": "passed",
+      "durationMs": 3262,
+      "retry": 0,
+      "worker": 0,
+      "errors": [],
+      "receipt": {
+        "mode": "massif",
+        "canvas": 1,
+        "frame": "massif",
+        "pose": {
+          "x": 142.63239042308422,
+          "z": -220.00029003213075,
+          "y": 13.36849286814895,
+          "actorY": 13.40049286814895,
+          "atSea": false,
+          "boatX": 174,
+          "boatZ": -145
+        },
+        "gear": {
+          "axe": "Hache2",
+          "pic": "Pic",
+          "cape": "Veste"
+        },
+        "hero": "blender",
+        "canot": "blender",
+        "stats": {
+          "drawCalls": 21,
+          "triangles": 18796,
+          "width": 1100,
+          "height": 704
+        },
+        "ready": true,
+        "unchanged": true,
+        "stageMeshes": 83
+      }
+    }
+  ],
+  "runnerLog": "[WebServer] (node:19) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 2 tests using 1 worker\n\n(node:61) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  ✓  1 experiments/alpine-canonical-130/canonical.spec.ts:4:1 › actual canonical renderer with real P1b refuses required boat HTTP503, retries real GLB then admits Dent and renders native actor/canot before step/save (5.5s)\n  ✓  2 experiments/alpine-canonical-130/canonical.spec.ts:8:1 › actual one canonical renderer Massif paid historical fixture with explicit synthetic II gear witness, real actor feet height/camera/sea and true stage (3.3s)\n\n  2 passed (11.8s)"
+}
