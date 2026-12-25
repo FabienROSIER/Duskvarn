@@ -5,6 +5,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Mesh,Vector3} from 'three';
 import * as W from '../src/world.ts';
 import {frame,WALL} from '../src/solides.ts';
+import {anchorFeedback} from '../src/construction-ancrage.ts';
 import {conflit,contour,resolveJoint,type Pose} from '../src/jonctions.ts';
 import {hacheEtMateriaux,marcher,avancer} from './premiere-nuit-fixture.ts';
 
@@ -45,6 +46,7 @@ function linked(s:W.State,kind:Furniture,x=-1.3,d=-1,ids=['pose-1','pose-2']){
  assert.equal(W.serialize(s),raw,'aperçu en lecture seule');
  assert.equal(out.anchor?.kind,'paroi','couture de deux parois doit réellement accrocher');
  assert.deepEqual(out.anchor?.ids.slice().sort(),ids.slice().sort());
+ assert.equal(anchorFeedback(true,out.anchor,true).state,'confirme');assert.equal(anchorFeedback(false,out.anchor,true).state,'libre');
  assert.ok(W.dist(out.pose,exact)<1e-8,'centre de visée, pas déplacement forcé');
  assert.ok(Math.abs(out.pose.a-exact.a)<1e-8,'face du meuble tournée au dehors');
  const walls=ids.map(id=>s.buildings.find(b=>b.id===id)!);
@@ -157,4 +159,14 @@ test('maillages Blender réels I/II : couture affleurante ≤1cm et sans pénét
    const gap=rear-face;assert.ok(gap>=-1e-6&&gap<=.0101,JSON.stringify({kind,d,gap}));
   }
  }
+});
+
+
+test('déplacement réel de l’établi payé : la couture Lié ne refait ni ne débite le meuble, Libre reste rouge',()=>{
+ const s=pair(),original=P(0,-1.5),a=-p1.a+Math.PI;valid(W.place(s,'etabli',original,a));
+ const id=s.buildings.at(-1)!.id,desired=target('etabli'),before=W.serialize(s),bag={...s.bag},stock={...W.stock(s)},serial=s.serial,player={...s.player};
+ const free=W.previewBuildingMove(s,id,desired,0,false);assert.equal(free.ok,false);assert.equal(free.anchor,undefined);assert.equal(free.why,'Emplacement occupé');assert.equal(W.serialize(s),before);
+ const joined=W.previewBuildingMove(s,id,desired,0,true);assert.ok(joined.ok&&joined.plan,joined.why);assert.equal(joined.anchor?.kind,'paroi');assert.deepEqual(joined.anchor?.ids,['pose-1','pose-2']);assert.ok(W.dist(joined.plan.pose,desired)<1e-8);assert.ok(Math.abs(joined.plan.pose.a-desired.a)<1e-8);assert.equal(W.serialize(s),before);
+ valid(W.commitBuildingMove(s,joined.plan));assert.equal(s.buildings.length,3);assert.equal(s.buildings.at(-1)!.id,id);assert.deepEqual(s.bag,bag);assert.deepEqual(W.stock(s),stock);assert.equal(s.serial,serial);assert.deepEqual(s.player,player);
+ const restored=copy(W.serialize(s));assert.equal(restored.buildings.at(-1)!.id,id);assert.ok(W.workshopNear(restored));assert.equal(W.commitBuildingMove(s,joined.plan).ok,false);
 });
