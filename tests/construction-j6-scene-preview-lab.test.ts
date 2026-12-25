@@ -54,13 +54,14 @@ test('late transport after owner leave has no scene root; manual retry after fai
 // the mounted root and leave are the genuine tested core above.
 test('canonical active LAB applyBuild never reaches native branches; reset removes the real selected root',async()=>{
  const s=site(),before=capture(s),{root,sentinel}=stage(),core=createJ6ScenePreviewLab({stage:root,owns:w=>w===s},async()=>bytes());
- let selected=true,leaves=0,clears=0;try{
+ let selected=true,leaves=0,clears=0,aimed=0,applied=0,actionCheck=true;try{
   core.refresh(s,D,true,0);await core.settled();assert.equal(core.refresh(s,D,true,200).status,'readonly');assert.equal(root.children.length,2);
   const src=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8');
   const line=(start:string)=>{const a=src.indexOf('\n'+start);assert.ok(a>=0,start);return src.slice(a+1,src.indexOf('\n',a+1));};
   const block=(start:string)=>{const a=src.indexOf('\n'+start);assert.ok(a>=0,start);return src.slice(a+1,src.indexOf('\n}',a+1)+2);};
-  const ports={active:()=>selected,leave:()=>{leaves++;selected=false;core.leave();},clear:()=>{clears++;}};
-  const fn=new Function('return '+stripTypeScriptTypes(`(function(ports){const J6_LAB=true,j6Lab=ports;let mode=null,j2Mode=null,j2Target=null,j2CacheKey='',j2Cached;const construction={dataset:{}},scene={setJ2Ghost:ports.clear,setJ3Ghost:ports.clear},blocked=()=>{throw Error('LAB reached historical action body')};${line('const buildActive=')}\n${line('function resetJ2Mode')}\n${block('function applyBuild')}\nreturn {buildActive,resetJ2Mode,applyBuild};})`))()(ports);
-  assert.equal(fn.buildActive(),true);fn.applyBuild();assert.deepEqual(capture(s),before);assert.equal(root.children.length,2);fn.resetJ2Mode();assert.equal(leaves,1);assert.equal(clears,2);assert.equal(fn.buildActive(),false);assert.deepEqual(root.children,[sentinel]);assert.deepEqual(capture(s),before);
+  const pointer=()=>{const a=src.indexOf("\ncanvas.addEventListener('pointerup',e=>{\n  if(!buildActive()");assert.ok(a>=0);return src.slice(a+1,src.indexOf('\n});',a+1)+4);};
+  const ports={active:()=>selected,leave:()=>{leaves++;selected=false;core.leave();},clear:()=>{clears++;},blocked:()=>{if(actionCheck)throw Error('LAB reached historical action body');return false;},aim:()=>{aimed++;return true;},applied:()=>{applied++;}};
+  const fn=new Function('return '+stripTypeScriptTypes(`(function(ports){const J6_LAB=true,j6Lab=ports;let mode=null,j2Mode=null,j2Target=null,j2CacheKey='',j2Cached;const construction={dataset:{}},scene={setJ2Ghost:ports.clear,setJ3Ghost:ports.clear},blocked=ports.blocked,aimBuild=ports.aim,isFloorMode=()=>false,movingId=null;let pointerup;const canvas={addEventListener:(name,fn)=>{if(name==='pointerup')pointerup=fn;}};${line('const buildActive=')}\n${line('function resetJ2Mode')}\n${block('function applyBuild').replace('function applyBuild','function actualApplyBuild')}\nfunction applyBuild(){ports.applied();actualApplyBuild();}\n${block('function action')}\n${pointer()}\nreturn {buildActive,resetJ2Mode,actualApplyBuild,action,pointerup};})`))()(ports);
+  assert.equal(fn.buildActive(),true);fn.actualApplyBuild();fn.action();actionCheck=false;fn.pointerup({pointerType:'mouse',button:0,clientX:1,clientY:1});assert.equal(aimed,1);assert.equal(applied,0);assert.deepEqual(capture(s),before);assert.equal(root.children.length,2);fn.resetJ2Mode();assert.equal(leaves,1);assert.equal(clears,2);assert.equal(fn.buildActive(),false);assert.deepEqual(root.children,[sentinel]);assert.deepEqual(capture(s),before);
  }finally{core.dispose();}
 });

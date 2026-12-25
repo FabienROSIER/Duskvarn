@@ -789,6 +789,7 @@ function surveyAct(kind:'draw'|'erase'){
 function pontonBlocked(){return started&&!session.excursion&&!buildActive()&&pontonModelBlocker(s,canvas.dataset.ponton==='blender'&&canvas.dataset.pontonSeed===String(s.seed));}
 function pontonMessage(){return canvas.dataset.ponton==='indisponible'?'Ponton du Goulet indisponible · Pause → Recharger les modèles 3D.':'Ponton du Goulet en chargement · attends avant la manœuvre.';}
 function action(){
+  if(J6_LAB&&j6Lab?.active())return;
   if(blocked())return;
   if(surveying){surveyAct('draw');return;}
   if(!buildActive()&&canotEmbarkBarrier(session,canotReady())){feedback(canvas.dataset.canot==='indisponible'?'Canot indisponible · réessaie depuis Pause.':'Canot en chargement · attends avant d’embarquer.',false);return;}
@@ -1510,6 +1511,7 @@ canvas.addEventListener('pointermove',e=>{
 });
 canvas.addEventListener('pointerup',e=>{
   if(!buildActive()||blocked()||e.pointerType==='touch')return;
+  if(J6_LAB&&j6Lab?.active()){aimBuild(e.clientX,e.clientY);return;}
   if(aimBuild(e.clientX,e.clientY)&&e.pointerType==='mouse'&&e.button===0&&!isFloorMode()&&!movingId&&!j2Mode)applyBuild();
 });
 canvas.addEventListener('wheel',e=>{if(!blocked()){scene.zoom(e.deltaY>0?1:-1);e.preventDefault();}},{passive:false});
