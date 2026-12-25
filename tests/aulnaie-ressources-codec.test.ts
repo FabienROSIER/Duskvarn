@@ -76,6 +76,9 @@ test('Aulnaie A : marqueur manquant, dossier manquant, double jeton, données in
  const change=(modify)=>{const j=JSON.parse(marked);modify(j);return JSON.stringify(j);};
  const variants=[
   change(j=>{delete j.requires}),change(j=>{delete j.aulnaieResources}),
+  change(j=>{delete j.aulnaieResources;j.requires=CAP}),
+  change(j=>{delete j.aulnaieResources;j.requires={malformed:CAP}}),
+  change(j=>{delete j.aulnaieResources;delete j.requires;j.delta[ID]=1}),
   change(j=>{j.requires.push(CAP)}),change(j=>{j.requires=[CAP,'construction-angle.v1']}),
   change(j=>{j.requires=['aulnaie-ressources.v2']}),change(j=>{j.aulnaieResources.left=4}),
   change(j=>{j.aulnaieResources.regrowAt=999}),change(j=>{j.aulnaieResources={id:ID,left:3,max:3}}),
