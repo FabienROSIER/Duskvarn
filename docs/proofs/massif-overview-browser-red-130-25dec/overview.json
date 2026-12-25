@@ -1,0 +1,238 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "<workspace>/dusk-massif-overview-lab-25dec/node_modules/@playwright/test/cli.js",
+      "test",
+      "-c",
+      "experiments/alpine-overview-130/playwright.config.ts",
+      "--workers=1",
+      "--retries=0",
+      "--max-failures=1",
+      "--trace=off",
+      "--reporter=list,json",
+      "--output=<workspace>/dusk-massif-overview-proof-25dec/browser/overview-results"
+    ],
+    "configFile": "<workspace>/dusk-massif-overview-lab-25dec/experiments/alpine-overview-130/playwright.config.ts",
+    "rootDir": "<workspace>/dusk-massif-overview-lab-25dec/experiments/alpine-overview-130",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "<workspace>/dusk-massif-overview-proof-25dec/browser/overview-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "<workspace>/dusk-massif-overview-lab-25dec/experiments/alpine-overview-130",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "<workspace>/dusk-massif-overview-proof-25dec/browser/overview-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "<workspace>/dusk-massif-overview-lab-25dec/experiments/alpine-overview-130",
+        "snapshotDir": "<workspace>/dusk-massif-overview-lab-25dec/experiments/alpine-overview-130",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 120000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49498",
+          "trace": "off",
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite --mode alpine-lab --config experiments/alpine-overview-130/vite.config.ts --host 127.0.0.1 --port 49498 --strictPort",
+      "cwd": "<workspace>/dusk-massif-overview-lab-25dec/",
+      "url": "http://127.0.0.1:49498",
+      "reuseExistingServer": false,
+      "timeout": 40000
+    }
+  },
+  "suites": [
+    {
+      "title": "overview.spec.ts",
+      "file": "overview.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "camp historique : vrai relief dans la même caméra, garde silhouette puis retour exact",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 120065,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 120000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 120000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 120000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "<workspace>/dusk-massif-overview-lab-25dec/experiments/alpine-overview-130/overview.spec.ts",
+                        "column": 193,
+                        "line": 4
+                      },
+                      "message": "Error: locator.boundingBox: Test timeout of 120000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Revenir près', exact: true })\u001b[22m\n\n\n  2 | const read=(p:Page)=>p.evaluate(()=>(window as any).mountainDiagnostic.snapshot());\n  3 | async function instrument(p:Page){await p.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext,ctx=new Set<any>();HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,...args:any[]){const result=(original as any).apply(this,args);if((args[0]==='webgl'||args[0]==='webgl2')&&result)ctx.add(result);return result;};Object.defineProperty(window,'mountainContexts',{get:()=>ctx.size});});}\n> 4 | async function controls(p:Page){for(const role of ['Vue montagne','Revenir près','Orienter à gauche','Orienter à droite']){const b=p.getByRole('button',{name:role,exact:true});const q=await b.boundingBox();if(q){expect(q.width).toBeGreaterThanOrEqual(44);expect(q.height).toBeGreaterThanOrEqual(44);}}}\n    |                                                                                                                                                                                                 ^\n  5 | function same(a:any,b:any){expect(b.ready).toBe(true);expect(b.unchanged).toBe(true);expect(b.pose).toEqual(a.pose);expect(b.gear).toEqual(a.gear);expect(b.stateSha).toBe(a.stateSha);expect(b.stageMeshes).toBe(a.stageMeshes);expect(b.modelIds).toEqual(a.modelIds);expect(b.view.cameraId).toBe(a.view.cameraId);expect(b.canvas).toBe(1);expect(b.contexts).toBe(1);}\n  6 | function closeSame(a:any,b:any){same(a,b);expect(b.view.mode).toBe('close');expect(b.view.projection).toEqual(a.view.projection);expect(b.view.inverse).toEqual(a.view.inverse);}\n  7 | test('camp historique : vrai relief dans la même caméra, garde silhouette puis retour exact',async({page},info)=>{\n    at controls (<workspace>/dusk-massif-overview-lab-25dec/experiments/alpine-overview-130/overview.spec.ts:4:193)\n    at <workspace>/dusk-massif-overview-lab-25dec/experiments/alpine-overview-130/overview.spec.ts:9:148"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T11:52:22.673Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "<workspace>/dusk-massif-overview-proof-25dec/browser/overview-results/overview-camp-historique-v-f3a57-ilhouette-puis-retour-exact/error-context.md"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "6e2f4ad74dab265ac116-122632efe7310ce8b904",
+          "file": "overview.spec.ts",
+          "line": 7,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "Vue montagne tactile",
+          "file": "overview.spec.ts",
+          "line": 14,
+          "column": 6,
+          "specs": [
+            {
+              "title": "317 avant récolte native : modèles vivants, vue portrait, tap retour sans geste puis vrai pick",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-70fea3c5936e7204dc96",
+              "file": "overview.spec.ts",
+              "line": 15,
+              "column": 2
+            },
+            {
+              "title": "42 avant récolte paysage 844×390 : silhouette validée ou refus explicite, exactement même vue au retour",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "6e2f4ad74dab265ac116-e40013b8caa4ed8003dd",
+              "file": "overview.spec.ts",
+              "line": 22,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "\u001b[31mTesting stopped early after 1 maximum allowed failures.\u001b[39m"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-12-25T11:52:21.007Z",
+    "duration": 121937.144,
+    "expected": 0,
+    "skipped": 2,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

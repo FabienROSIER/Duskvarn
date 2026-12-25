@@ -1,0 +1,40 @@
+{
+  "source": "970ef3cb360c14f38376c0125fd852e3c28d6f37",
+  "tree": "2e445c63c734a99c1309bb548ed96dcefb4d99ad",
+  "cpuProof": "59cbf8e369043d1583fd5bba5420460d2a79e07f",
+  "canonicalStats": {
+    "startTime": "2026-12-25T11:52:08.416Z",
+    "duration": 11784.57,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "canonicalReceiptsExactParent": true,
+  "canonicalImages": [
+    {
+      "name": "canonical-dent-source-copy.png",
+      "sha256": "e02d0f6d6d9f709e5a535fa06fafff0a9437f51e4cefb6d23482b9df6ff50905",
+      "identicalParent": true
+    },
+    {
+      "name": "canonical-massif-actor-ii.png",
+      "sha256": "b6571ad1a291ad20595274362730f4cb481f8eb441b1ccaa72260ca1d4987f4f",
+      "identicalParent": true
+    }
+  ],
+  "overviewStats": {
+    "startTime": "2026-12-25T11:52:21.007Z",
+    "duration": 121937.144,
+    "expected": 0,
+    "skipped": 2,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "rawSha256": {
+    "canonical.json": "f5fe9bf9e7af09e67a5e900afaff9ad9fccc6157346195f22a92c2256bbb3226",
+    "canonical.log": "8e93d264cc34813917ac8b214c000d8e6ce906bac46a04cf799555d56e01842a",
+    "overview.json": "9df7984905940b27cdec0268af760c5c3e840b8b7e638e1baed03c971417299d",
+    "overview.log": "a3f0dbc8b2fb46572861b899c605cb49a817f2a5b195ba97ea8763900545d018"
+  }
+}

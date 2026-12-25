@@ -1,0 +1,40 @@
+[WebServer] (node:188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:201) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 experiments/alpine-overview-130/overview.spec.ts:7:1 › camp historique : vrai relief dans la même caméra, garde silhouette puis retour exact (2.0m)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) experiments/alpine-overview-130/overview.spec.ts:7:1 › camp historique : vrai relief dans la même caméra, garde silhouette puis retour exact 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: locator.boundingBox: Test timeout of 120000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Revenir près', exact: true })
+
+
+      2 | const read=(p:Page)=>p.evaluate(()=>(window as any).mountainDiagnostic.snapshot());
+      3 | async function instrument(p:Page){await p.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext,ctx=new Set<any>();HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,...args:any[]){const result=(original as any).apply(this,args);if((args[0]==='webgl'||args[0]==='webgl2')&&result)ctx.add(result);return result;};Object.defineProperty(window,'mountainContexts',{get:()=>ctx.size});});}
+    > 4 | async function controls(p:Page){for(const role of ['Vue montagne','Revenir près','Orienter à gauche','Orienter à droite']){const b=p.getByRole('button',{name:role,exact:true});const q=await b.boundingBox();if(q){expect(q.width).toBeGreaterThanOrEqual(44);expect(q.height).toBeGreaterThanOrEqual(44);}}}
+        |                                                                                                                                                                                                 ^
+      5 | function same(a:any,b:any){expect(b.ready).toBe(true);expect(b.unchanged).toBe(true);expect(b.pose).toEqual(a.pose);expect(b.gear).toEqual(a.gear);expect(b.stateSha).toBe(a.stateSha);expect(b.stageMeshes).toBe(a.stageMeshes);expect(b.modelIds).toEqual(a.modelIds);expect(b.view.cameraId).toBe(a.view.cameraId);expect(b.canvas).toBe(1);expect(b.contexts).toBe(1);}
+      6 | function closeSame(a:any,b:any){same(a,b);expect(b.view.mode).toBe('close');expect(b.view.projection).toEqual(a.view.projection);expect(b.view.inverse).toEqual(a.view.inverse);}
+      7 | test('camp historique : vrai relief dans la même caméra, garde silhouette puis retour exact',async({page},info)=>{
+        at controls (<workspace>/dusk-massif-overview-lab-25dec/experiments/alpine-overview-130/overview.spec.ts:4:193)
+        at <workspace>/dusk-massif-overview-lab-25dec/experiments/alpine-overview-130/overview.spec.ts:9:148
+
+    Error Context: ../dusk-massif-overview-proof-25dec/browser/overview-results/overview-camp-historique-v-f3a57-ilhouette-puis-retour-exact/error-context.md
+
+  1 failed
+    experiments/alpine-overview-130/overview.spec.ts:7:1 › camp historique : vrai relief dans la même caméra, garde silhouette puis retour exact 
+  2 did not run
+  1 error was not a part of any test, see above for details
+EXIT=1
