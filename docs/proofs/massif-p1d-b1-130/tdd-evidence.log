@@ -1,0 +1,687 @@
+
+=== p1d-b1a-red.log original sha256 6c29e2f4e5f9f6525cef417d300637191bc98f40911482be78c07ef67a4116f7 ===
+✖ real canonical reader verifies all six exact GLBs, real embedded images, rejects wrong bytes and mutated source mesh, retires only owned resources (2.745168ms)
+✖ actual canonical GLTF late parse is bounded and closes only its decoded image on expiry (0.623946ms)
+✖ actual hero canonical loader preloads all owned base gear while seated without moving bones, exact II proof and genuine mounted gear identity (1.045098ms)
+✖ canonical II proof refuses real HTTP failure of upgrade pack despite owned base gear; scoped actual retry gives true II source and no fallback receipt (0.47339ms)
+✖ actual canonical canot GLTF reader authenticates three real hull/oar parts and rejects foreign replacement (0.731367ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 488.204477
+
+✖ failing tests:
+
+test at tests/canonical-lab-assets.test.ts:8:1
+✖ real canonical reader verifies all six exact GLBs, real embedded images, rejects wrong bytes and mutated source mesh, retires only owned resources (2.745168ms)
+  AssertionError [ERR_ASSERTION]: actual canonical GLTF reader required
+      at api (file://<source-lab>/tests/canonical-lab-assets.test.ts:3:206)
+      at async TestContext.<anonymous> (file://<source-lab>/tests/canonical-lab-assets.test.ts:8:173)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/canonical-lab-assets.test.ts:12:1
+✖ actual canonical GLTF late parse is bounded and closes only its decoded image on expiry (0.623946ms)
+  AssertionError [ERR_ASSERTION]: actual canonical GLTF reader required
+      at api (file://<source-lab>/tests/canonical-lab-assets.test.ts:3:206)
+      at async TestContext.<anonymous> (file://<source-lab>/tests/canonical-lab-assets.test.ts:12:114)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/canonical-lab-assets.test.ts:13:1
+✖ actual hero canonical loader preloads all owned base gear while seated without moving bones, exact II proof and genuine mounted gear identity (1.045098ms)
+  AssertionError [ERR_ASSERTION]: actual canonical GLTF reader required
+      at api (file://<source-lab>/tests/canonical-lab-assets.test.ts:3:206)
+      at async TestContext.<anonymous> (file://<source-lab>/tests/canonical-lab-assets.test.ts:13:168)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/canonical-lab-assets.test.ts:19:1
+✖ canonical II proof refuses real HTTP failure of upgrade pack despite owned base gear; scoped actual retry gives true II source and no fallback receipt (0.47339ms)
+  AssertionError [ERR_ASSERTION]: actual canonical GLTF reader required
+      at api (file://<source-lab>/tests/canonical-lab-assets.test.ts:3:206)
+      at async TestContext.<anonymous> (file://<source-lab>/tests/canonical-lab-assets.test.ts:19:177)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/canonical-lab-assets.test.ts:20:1
+✖ actual canonical canot GLTF reader authenticates three real hull/oar parts and rejects foreign replacement (0.731367ms)
+  AssertionError [ERR_ASSERTION]: actual canonical GLTF reader required
+      at api (file://<source-lab>/tests/canonical-lab-assets.test.ts:3:206)
+      at async TestContext.<anonymous> (file://<source-lab>/tests/canonical-lab-assets.test.ts:20:133)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+=== p1d-b1a-first.log original sha256 8ef6b6b74304fe33dcab59e2610fbd1707440abe88019dc66bf4c18c74fa1dc1 ===
+✖ real canonical reader verifies all six exact GLBs, real embedded images, rejects wrong bytes and mutated source mesh, retires only owned resources (201.120653ms)
+✔ actual canonical GLTF late parse is bounded and closes only its decoded image on expiry (93.534662ms)
+✖ actual hero canonical loader preloads all owned base gear while seated without moving bones, exact II proof and genuine mounted gear identity (140.860314ms)
+✖ canonical II proof refuses real HTTP failure of upgrade pack despite owned base gear; scoped actual retry gives true II source and no fallback receipt (72.907324ms)
+✔ actual canonical canot GLTF reader authenticates three real hull/oar parts and rejects foreign replacement (43.051971ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 974.899486
+
+✖ failing tests:
+
+test at tests/canonical-lab-assets.test.ts:8:1
+✖ real canonical reader verifies all six exact GLBs, real embedded images, rejects wrong bytes and mutated source mesh, retires only owned resources (201.120653ms)
+  Error: Octets GLB canoniques non attestés.
+      at file://<source-lab>/src/canonical-lab-assets.ts:59:282
+
+test at tests/canonical-lab-assets.test.ts:13:1
+✖ actual hero canonical loader preloads all owned base gear while seated without moving bones, exact II proof and genuine mounted gear identity (140.860314ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(base)
+  
+      at TestContext.<anonymous> (file://<source-lab>/tests/canonical-lab-assets.test.ts:15:55)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/canonical-lab-assets.test.ts:19:1
+✖ canonical II proof refuses real HTTP failure of upgrade pack despite owned base gear; scoped actual retry gives true II source and no fallback receipt (72.907324ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(base)
+  
+      at TestContext.<anonymous> (file://<source-lab>/tests/canonical-lab-assets.test.ts:19:833)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+=== p1d-b1a-second.log original sha256 a94e7a85d58176e8e0cbd60a9029289ba325bac4e88a00f692f5389ab3c0f0ef ===
+✔ real canonical reader verifies all six exact GLBs, real embedded images, rejects wrong bytes and mutated source mesh, retires only owned resources (147.451293ms)
+✔ actual canonical GLTF late parse is bounded and closes only its decoded image on expiry (86.721215ms)
+✔ actual hero canonical loader preloads all owned base gear while seated without moving bones, exact II proof and genuine mounted gear identity (174.375441ms)
+✔ canonical II proof refuses real HTTP failure of upgrade pack despite owned base gear; scoped actual retry gives true II source and no fallback receipt (114.445382ms)
+✔ actual canonical canot GLTF reader authenticates three real hull/oar parts and rejects foreign replacement (24.510347ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 842.978662
+
+=== p1d-b1a-model-regression.log original sha256 4daf44a10a5c4c84584e23b96b0cea2486d685cc5dce3939393108b78a37ff88 ===
+✔ fabrication : aucun paiement ni équipement sans mesh, hache authentique rétablit le vrai craft (34.925796ms)
+✔ hache équipée : ni débit de souffle, ni coup, ni récolte bois invisibles ; autres gestes non bloqués (13.28743ms)
+✔ réel GLB re-author texturé, sans changement de gabarit et refuse un autre mesh ou échelle (56.5029ms)
+✔ Hache re-author post-planche : modèle visuel compact, un mesh, ancre et encombrement historiques (41.900407ms)
+✔ real canonical reader verifies all six exact GLBs, real embedded images, rejects wrong bytes and mutated source mesh, retires only owned resources (190.114439ms)
+✔ actual canonical GLTF late parse is bounded and closes only its decoded image on expiry (90.549566ms)
+✔ actual hero canonical loader preloads all owned base gear while seated without moving bones, exact II proof and genuine mounted gear identity (210.22587ms)
+✔ canonical II proof refuses real HTTP failure of upgrade pack despite owned base gear; scoped actual retry gives true II source and no fallback receipt (162.647206ms)
+✔ actual canonical canot GLTF reader authenticates three real hull/oar parts and rejects foreign replacement (35.303733ms)
+✔ les emplacements animés du canot ne contiennent aucun triangle avant Blender (3.38696ms)
+✔ canot : garde de départ seulement au vrai mouillage et garde de simulation en mer, sans mutation (43.970271ms)
+✔ la région Cloches prend la priorité sur la projection du monde historique (37.487257ms)
+✔ chargement normal gèle sans imposer Pause ; panne et pause volontaire exigent reprise explicite (0.723385ms)
+✔ le vrai GLB UV du canot préserve chaque triangle orienté et chaque normale du Rivage (128.122252ms)
+✔ les avirons gardent ensemble leur cadence et leurs tolets, aussi au repos réduit (2.494261ms)
+✔ le pigment clair réservé à la proue est visible sur les faces hautes vers +Z, jamais à la poupe ou sur les avirons (9.159107ms)
+✔ appui visuel exact : seulement ouvrage réellement occupé, vrai dessus et rampe, pas terrain voisin ni état périmé (111.011638ms)
+{"extension":false,"reduced":false,"old":{"ramp/ramp":{"meshMin":-0.385854175580429,"soleMin":-0.2891069636571397,"meshCount":152322,"soleCount":57,"meshAt":{"frame":9,"vertex":2711,"position":[-18.729714846023292,3.200255206244416,8.797101637338374],"root":[-18.055,3.2622462557336647,9,4.634183636270563],"soles":[[-17.76522115839366,3.17881802811343,8.961042215132336],[-18.51942224030611,3.1960619674234576,8.813581267552758]]}},"ramp/deck":{"meshMin":-0.25990253560516496,"soleMin":-0.258011584879799,"meshCount":18366,"soleCount":10,"meshAt":{"frame":19,"vertex":3316,"position":[-19.298766009338195,3.5759437201284996,8.999613573505671],"root":[-18.83833333333333,3.6382462557336637,9,4.709599083459043],"soles":[[-19.30690260966146,3.5778346708538655,9.124303350405093],[-18.606043999257693,3.540072207075524,8.81318164511022]]}},"deck/ramp":{"meshMin":-0.13034247740857907,"soleMin":-0.09694749018040083,"meshCount":14418,"soleCount":8,"meshAt":{"frame":26,"vertex":2732,"position":[-19.23346896495217,3.6975688815021273,8.698437929168458],"root":[-19.386666666666663,3.8358462557336646,9,4.712118438589671],"soles":[[-19.742053587030565,3.7370615777752088,9.184152088239522],[-19.081226636338545,3.7346113177627838,8.816527112463946]]}},"deck/deck":{"meshMin":-0.15110365519802071,"soleMin":-0.11806360976918295,"meshCount":280397,"soleCount":112,"meshAt":{"frame":26,"vertex":2711,"position":[-19.286227227273415,3.684742600535644,8.816471671974398],"root":[-19.386666666666663,3.8358462557336646,9,4.712118438589671],"soles":[[-19.742053587030565,3.7370615777752088,9.184152088239522],[-19.081226636338545,3.7346113177627838,8.816527112463946]]}}},"current":{"ramp/ramp":{"meshMin":0.019999954197511105,"soleMin":0.020000014108020103,"meshCount":151991,"soleCount":58,"meshAt":{"frame":90,"vertex":2714,"position":[-18.417751528014282,3.4563669433780313,9.088820561267097],"root":[-18.83833333333333,3.6382462557336637,9,1.6120257365824282],"soles":[[-19.03173643951437,3.847315250112385,9.049068578182071],[-18.597106816019597,3.5424575415310913,9.173252437956362]]}},"ramp/deck":{"meshMin":0.02469787253016298,"soleMin":0.024697991553327192,"meshCount":18380,"soleCount":10,"meshAt":{"frame":24,"vertex":3300,"position":[-19.936607053716646,3.8605441282638275,9.253694295990503],"root":[-19.229999999999997,3.8262462557336634,9,4.711862036921003],"soles":[[-19.734308914783448,3.8605442472869917,9.17764087009748],[-19.03137835092227,3.792881929276427,8.81720658361338]]}},"deck/ramp":{"meshMin":0.04595171613206306,"soleMin":0.045951768222981304,"meshCount":14513,"soleCount":8,"meshAt":{"frame":84,"vertex":2714,"position":[-18.814277563717713,3.67265120245023,9.005881614896387],"root":[-19.30833333333333,3.8358462557336646,9,1.8754427486407708],"soles":[[-19.805788469817287,3.9085280014937345,9.143911009409114],[-18.967626646694942,3.7462588143702185,9.13920316019266]]}},"deck/deck":{"meshMin":0.01999989845786887,"soleMin":0.01999999837090538,"meshCount":280302,"soleCount":112,"meshAt":{"frame":81,"vertex":3312,"position":[-20.021046074167796,3.8558461541915334,9.378444011702054],"root":[-19.54333333333333,3.8358462557336646,9,2.3989111594036054],"soles":[[-19.927666738332416,3.85584625410457,9.181000011127297],[-19.093942175047765,3.838315416902246,9.01301575091899]]}}}}
+✔ vrai héros GLB, appuis sol témoins et dessus J2 payé : contact du dessus plat (tolérance 2cm) (835.077921ms)
+{"extension":true,"reduced":false,"old":{"ramp/ramp":{"meshMin":-0.33395641559986045,"soleMin":-0.30668103006421354,"meshCount":153738,"soleCount":59,"meshAt":{"frame":72,"vertex":2711,"position":[-18.680752189664965,3.1357933185360403,5.988015565981021],"root":[-18.481666666666662,3.2395022624650136,5.50833333333334,6.226954877800667],"soles":[[-18.361658315571145,3.221658750237773,5.4927322823425015],[-18.668894989508402,3.1357933524380828,5.777370024514331]]}},"ramp/deck":{"meshMin":-0.3318589540358592,"soleMin":-0.2787381376656253,"meshCount":15401,"soleCount":10,"meshAt":{"frame":79,"vertex":3320,"position":[-18.398558389975516,3.5036433084291514,6.755654745643498],"root":[-18.481666666666662,3.502702262465013,6.056666666666672,6.277732531788852],"soles":[[-18.3203907924649,3.456938034835664,6.562275528537335],[-18.67131513065211,3.4092152702900473,5.803647303976611]]}},"deck/ramp":{"meshMin":-0.10896515906146709,"soleMin":-0.03458932044409746,"meshCount":16380,"soleCount":4,"meshAt":{"frame":89,"vertex":3310,"position":[-18.297318323792155,3.7258884523536446,6.748648643646044],"root":[-18.481666666666662,3.8355022624650106,6.840000000000003,6.282990784906573],"soles":[[-18.29736021555379,3.7258885393972063,6.9640295512360115],[-18.666104322549156,3.773918565328842,6.822236414827441]]}},"deck/deck":{"meshMin":-0.15613007915465493,"soleMin":-0.1116207101822404,"meshCount":162970,"soleCount":73,"meshAt":{"frame":192,"vertex":2711,"position":[-18.307303750112776,3.6793721833103556,7.520032801536156],"root":[-18.481666666666662,3.8355022624650106,7.388333333333335,3.1423477965710602],"soles":[[-18.66539105771017,3.7478159560983317,6.967999831986937],[-18.30714830456104,3.725688663680365,7.725865006321043]]}},"deck/extension":{"meshMin":-0.11162075245482983,"soleMin":-0.06396493386521929,"meshCount":17210,"soleCount":3,"meshAt":{"frame":184,"vertex":2722,"position":[-18.36659952469656,3.7238815100101808,8.288030846279405],"root":[-18.481666666666662,3.8355022624650106,8.015,3.152460608016026],"soles":[[-18.534950581120874,3.7889871020970545,7.782219911452014],[-18.305075758099754,3.72388155228277,8.079721034460663]]}},"extension/deck":{"meshMin":-0.10684741309549617,"soleMin":-0.10684738136052285,"meshCount":14643,"soleCount":10,"meshAt":{"frame":180,"vertex":2716,"position":[-18.429084903090427,3.7286548493695144,7.947039729719072],"root":[-18.481666666666662,3.8355022624650106,8.328333333333333,3.1828220633774724],"soles":[[-18.431116312041937,3.76036375807927,8.557655237890224],[-18.304757679274157,3.7286548811044877,8.09681953585874]]}},"extension/extension":{"meshMin":-0.15507454896702466,"soleMin":-0.11699521744413444,"meshCount":343997,"soleCount":136,"meshAt":{"frame":115,"vertex":2711,"position":[-18.66252870720764,3.680427713497986,8.743375051638328],"root":[-18.481666666666662,3.8355022624650106,8.876666666666665,6.283185273676576],"soles":[[-18.29752964214557,3.744579252077367,9.280406601265135],[-18.66252871297072,3.7283897336674636,8.537919991945996]]}}},"current":{"ramp/ramp":{"meshMin":0.019999967815915287,"soleMin":0.020000026218021105,"meshCount":153326,"soleCount":61,"meshAt":{"frame":208,"vertex":2714,"position":[-18.376827717168112,3.348007122847875,5.692718526181144],"root":[-18.481666666666662,3.540302262465013,6.135000000000005,3.141596299382345],"soles":[[-18.662702761626157,3.7515601804594443,6.3802303086745855],[-18.300667002085493,3.435530384735139,5.875058533441891]]}},"ramp/deck":{"meshMin":0.020000019507066202,"soleMin":0.020000128182773302,"meshCount":15552,"soleCount":10,"meshAt":{"frame":201,"vertex":3318,"position":[-18.544671728610346,3.855502281972077,6.776419670752053],"root":[-18.481666666666662,3.8035022624650123,6.683333333333337,3.141630249945029],"soles":[[-18.66271383352939,3.855502390647784,6.933139116120365],[-18.302171241412108,3.718713634615585,6.318959771715386]]}},"deck/ramp":{"meshMin":0.02740618206121992,"soleMin":0.1039458680247698,"meshCount":16412,"soleCount":4,"meshAt":{"frame":192,"vertex":3320,"position":[-18.58532721728793,3.856373104524578,6.736384708329891],"root":[-18.481666666666662,3.8355022624650106,7.388333333333335,3.1423477965710602],"soles":[[-18.662288645030745,3.856054057456154,6.935793644898908],[-18.30703869080439,3.899664890842537,7.728597821176124]]}},"deck/deck":{"meshMin":0.012751459342505544,"soleMin":0.02000001123860251,"meshCount":163089,"soleCount":73,"meshAt":{"frame":98,"vertex":3297,"position":[-18.30071326699937,3.848253721807516,7.351536285481568],"root":[-18.481666666666662,3.8355022624650106,7.545000000000002,6.283175622485881],"soles":[[-18.300711234587045,3.8765968659015706,7.142469791447468],[-18.662856881528455,3.870670061647721,8.076421609517766]]}},"deck/extension":{"meshMin":0.019999992071254802,"soleMin":0.11603509503660359,"meshCount":17059,"soleCount":3,"meshAt":{"frame":186,"vertex":2726,"position":[-18.242515293433797,3.8555022545362654,8.295340281774674],"root":[-18.481666666666662,3.8355022624650106,7.858333333333334,3.147172447441087],"soles":[[-18.58196564326895,3.951854800965098,7.446025554265699],[-18.30841422676267,3.8555022873060323,8.087106856688333]]}},"extension/deck":{"meshMin":0.019999986129342062,"soleMin":0.020000023026321756,"meshCount":14856,"soleCount":12,"meshAt":{"frame":109,"vertex":2724,"position":[-18.662666916934576,3.8555022485943526,7.923219203978471],"root":[-18.481666666666662,3.8355022624650106,8.406666666666666,6.283185059623967],"soles":[[-18.300676891389948,3.9472541326299213,8.868774785520367],[-18.66266696075787,3.8555022854913323,8.138600095290215]]}},"extension/extension":{"meshMin":0.012701535256796959,"soleMin":0.019999998858833745,"meshCount":343782,"soleCount":134,"meshAt":{"frame":113,"vertex":2711,"position":[-18.662666918471153,3.8482037977218075,8.5267854370139],"root":[-18.481666666666662,3.8355022624650106,8.719999999999999,6.283185241924634],"soles":[[-18.30066813133633,3.8700314461512,9.250826639163218],[-18.662666920563822,3.8771184433298407,8.317797200796305]]}}}}
+✔ vrai héros GLB, appuis sol témoins et dessus J3 payé : contact du dessus plat (tolérance 2cm) (1015.719944ms)
+{"extension":true,"reduced":true,"old":{"ramp/ramp":{"meshMin":-0.24849770473837296,"soleMin":-0.14730987963331366,"meshCount":158759,"soleCount":72,"meshAt":{"frame":73,"vertex":3297,"position":[-18.31195239123904,3.167291109027875,5.875596981877578],"root":[-18.481666666666662,3.2771022624650135,5.586666666666673,6.242894443922582],"soles":[[-18.30345416691833,3.1672912040829697,5.664789210940152],[-18.665698655025416,3.1672895434504342,5.650123797183102]]}},"ramp/deck":{"meshMin":-0.2170155696735221,"soleMin":-0.14181554334466906,"meshCount":12390,"soleCount":2,"meshAt":{"frame":85,"vertex":3320,"position":[-18.37744904827377,3.6184866927914885,6.796800785701441],"root":[-18.481666666666662,3.7283022624650126,6.526666666666671,6.2824473542776555],"soles":[[-18.300189963970716,3.6184867885057135,6.597506750434825],[-18.663247721416774,3.6184867191203343,6.597238708528249]]}},"deck/ramp":{"meshMin":-0.10869532359715173,"soleMin":-0.08148109716449925,"meshCount":15383,"soleCount":2,"meshAt":{"frame":89,"vertex":3314,"position":[-18.40483977029595,3.7256866976640595,6.747666164158752],"root":[-18.481666666666662,3.8355022624650106,6.840000000000003,6.282990784906573],"soles":[[-18.300151494097985,3.7256867885056977,6.910741453314162],[-18.6632093435977,3.7256867191203455,6.910670708142982]]}},"deck/deck":{"meshMin":-0.10981557565930977,"soleMin":-0.10981554334466681,"meshCount":164804,"soleCount":76,"meshAt":{"frame":183,"vertex":2722,"position":[-18.3618585872348,3.725686686805701,8.22845462631848],"root":[-18.481666666666662,3.8355022624650106,8.093333333333334,3.156760105822313],"soles":[[-18.66424710740744,3.725686788505308,8.025388548783832],[-18.30123100938066,3.725686719120695,8.019882219539298]]}},"deck/extension":{"meshMin":-0.10981557566059452,"soleMin":-0.1098155433446606,"meshCount":16320,"soleCount":2,"meshAt":{"frame":181,"vertex":2722,"position":[-18.359928702510818,3.725686686804416,8.383385185829178],"root":[-18.481666666666662,3.8355022624650106,8.25,3.171134816619143],"soles":[[-18.66520489721324,3.725686788504944,8.18468668577227],[-18.302305453132693,3.7256867191210254,8.173962853693299]]}},"extension/deck":{"meshMin":-0.10981557565795086,"soleMin":null,"meshCount":11443,"soleCount":0,"meshAt":{"frame":108,"vertex":2722,"position":[-18.599411550855617,3.7256866868070597,8.191410428156463],"root":[-18.481666666666662,3.8355022624650106,8.328333333333333,6.283184961687888],"soles":[[-18.300137761172373,3.7256867885056923,8.399039539282095],[-18.663195617564682,3.72568671912035,8.399039291516473]]}},"extension/extension":{"meshMin":-0.10981557577493106,"soleMin":-0.10981554338881461,"meshCount":347260,"soleCount":146,"meshAt":{"frame":170,"vertex":2722,"position":[-18.3088891240171,3.7256866866900795,9.059134195721125],"root":[-18.481666666666662,3.8355022624650106,9.111666666666665,4.297320003380715],"soles":[[-18.619571140495207,3.72568678847248,9.249269236037012],[-18.4731668402602,3.725686719150025,8.91703921335925]]}}},"current":{"ramp/ramp":{"meshMin":0.02000001697880016,"soleMin":0.020000064549170027,"meshCount":158372,"soleCount":72,"meshAt":{"frame":71,"vertex":2722,"position":[-18.587810806238743,3.161659221062611,5.3044936283725015],"root":[-18.481666666666662,3.2019022624650137,5.430000000000007,6.20470942127044],"soles":[[-18.30678982519508,3.262688515784398,5.514971071859436],[-18.667675638577265,3.249066398366662,5.48659181531767]]}},"ramp/deck":{"meshMin":0.02000002853282723,"soleMin":0.020000081379666135,"meshCount":12220,"soleCount":2,"meshAt":{"frame":87,"vertex":3297,"position":[-18.300773546734952,3.855502290997838,6.9653809567477625],"root":[-18.481666666666662,3.8035022624650123,6.683333333333337,6.282806429526695],"soles":[[-18.30069361247468,3.85550241225122,6.754401970075235],[-18.662693520533644,3.8555023438446767,6.754264689229118]]}},"deck/ramp":{"meshMin":0.02000005430279339,"soleMin":0.0200000999419232,"meshCount":15451,"soleCount":2,"meshAt":{"frame":200,"vertex":2714,"position":[-18.37684102269387,3.739496185688887,6.5083205602522565],"root":[-18.481666666666662,3.8355022624650106,6.76166666666667,3.141645123530298],"soles":[[-18.662670360975813,3.827026975178828,6.690676094401009],[-18.300670423221852,3.827017829477316,6.690657223063297]]}},"deck/deck":{"meshMin":0.019999909697049567,"soleMin":0.0200000294793945,"meshCount":164760,"soleCount":76,"meshAt":{"frame":88,"vertex":3297,"position":[-18.30074325522659,3.85550217216206,7.043694850949969],"root":[-18.481666666666662,3.8355022624650106,6.76166666666667,6.282913829478413],"soles":[[-18.30068598021375,3.855502291944405,6.832715858209113],[-18.662685901994575,3.8555023014687313,6.8326174543239775]]}},"deck/extension":{"meshMin":0.01999990969751453,"soleMin":0.020000029479439352,"meshCount":16296,"soleCount":2,"meshAt":{"frame":105,"vertex":3297,"position":[-18.30066696234917,3.855502172162525,8.375312560538118],"root":[-18.481666666666662,3.8355022624650106,8.093333333333334,6.28318436803578],"soles":[[-18.300666765292075,3.855502291944447,8.164333560022925],[-18.66266670044747,3.8555023014686256,8.164333091075392]]}},"extension/deck":{"meshMin":0.01999990976768906,"soleMin":0.020000038989583135,"meshCount":11427,"soleCount":1,"meshAt":{"frame":180,"vertex":3297,"position":[-18.674135356757393,3.8555021722326996,8.054054313012143],"root":[-18.481666666666662,3.8355022624650106,8.328333333333333,3.1828220633774724],"soles":[[-18.66543927988,3.8555022919523156,8.264854021059378],[-18.30374697117149,3.8555023014545937,8.249933334537284]]}},"extension/extension":{"meshMin":0.01999990172859878,"soleMin":0.02000002947943491,"meshCount":347276,"soleCount":145,"meshAt":{"frame":169,"vertex":3320,"position":[-18.747399870493222,3.8555021641936094,9.30518791540127],"root":[-18.481666666666662,3.8355022624650106,9.189999999999998,4.754540102969821],"soles":[[-18.544976555665524,3.855502295169944,9.37383105011421],[-18.560230621470158,3.8555023061784928,9.01215264867568]]}}}}
+✔ vrai héros GLB, appuis sol témoins et dessus J3 payé : contact du dessus plat (tolérance 2cm) en mouvement réduit (841.786374ms)
+{"rampProof":true,"extension":false,"reduced":false,"contacts":{"ramp/ramp":{"meshMin":0.019999954197511105,"soleMin":0.020000014108020103,"meshCount":151991,"soleCount":58,"meshAt":{"frame":90,"vertex":2714,"position":[-18.417751528014282,3.4563669433780313,9.088820561267097],"root":[-18.83833333333333,3.6382462557336637,9,1.6120257365824282],"soles":[[-19.03173643951437,3.847315250112385,9.049068578182071],[-18.597106816019597,3.5424575415310913,9.173252437956362]]},"triangleCount":18218,"triangleMin":0.019999954197511105,"triangleAt":{"frame":90,"triangle":2692,"point":[0.08882056126709663,3.4563669433780313,-1.582248471985718]}},"ramp/deck":{"meshMin":0.02469787253016298,"soleMin":0.024697991553327192,"meshCount":18380,"soleCount":10,"meshAt":{"frame":24,"vertex":3300,"position":[-19.936607053716646,3.8605441282638275,9.253694295990503],"root":[-19.229999999999997,3.8262462557336634,9,4.711862036921003],"soles":[[-19.734308914783448,3.8605442472869917,9.17764087009748],[-19.03137835092227,3.792881929276427,8.81720658361338]]},"triangleCount":495,"triangleMin":0.02469787253016298,"triangleAt":{"frame":24,"triangle":3484,"point":[0.25369429599050264,3.8605441282638275,-0.06339294628335428]}},"deck/ramp":{"meshMin":0.04595171613206306,"soleMin":0.045951768222981304,"meshCount":14513,"soleCount":8,"meshAt":{"frame":84,"vertex":2714,"position":[-18.814277563717713,3.67265120245023,9.005881614896387],"root":[-19.30833333333333,3.8358462557336646,9,1.8754427486407708],"soles":[[-19.805788469817287,3.9085280014937345,9.143911009409114],[-18.967626646694942,3.7462588143702185,9.13920316019266]]},"triangleCount":674,"triangleMin":0.04595171613206306,"triangleAt":{"frame":84,"triangle":2692,"point":[0.005881614896386504,3.67265120245023,-1.185722436282287]}},"deck/deck":{"meshMin":0.01999989845786887,"soleMin":0.01999999837090538,"meshCount":280302,"soleCount":112,"meshAt":{"frame":81,"vertex":3312,"position":[-20.021046074167796,3.8558461541915334,9.378444011702054],"root":[-19.54333333333333,3.8358462557336646,9,2.3989111594036054],"soles":[[-19.927666738332416,3.85584625410457,9.181000011127297],[-19.093942175047765,3.838315416902246,9.01301575091899]]},"triangleCount":8503,"triangleMin":0.01999989845786887,"triangleAt":{"frame":81,"triangle":3496,"point":[0.37844401170205444,3.8558461541915334,0.02104607416779551]}}}}
+✔ rampe réellement payée J2 : triangles du pied sur pente et raccord (tolérance 2cm) (898.84019ms)
+{"rampProof":true,"extension":true,"reduced":false,"contacts":{"ramp/ramp":{"meshMin":0.019999967815915287,"soleMin":0.020000026218021105,"meshCount":153326,"soleCount":61,"meshAt":{"frame":208,"vertex":2714,"position":[-18.376827717168112,3.348007122847875,5.692718526181144],"root":[-18.481666666666662,3.540302262465013,6.135000000000005,3.141596299382345],"soles":[[-18.662702761626157,3.7515601804594443,6.3802303086745855],[-18.300667002085493,3.435530384735139,5.875058533441891]]},"triangleCount":19178,"triangleMin":0.019999967815915287,"triangleAt":{"frame":208,"triangle":2692,"point":[0.12317228283188797,3.348007122847875,-1.8072814738188558]}},"ramp/deck":{"meshMin":0.020000019507066202,"soleMin":0.020000128182773302,"meshCount":15552,"soleCount":10,"meshAt":{"frame":201,"vertex":3318,"position":[-18.544671728610346,3.855502281972077,6.776419670752053],"root":[-18.481666666666662,3.8035022624650123,6.683333333333337,3.141630249945029],"soles":[[-18.66271383352939,3.855502390647784,6.933139116120365],[-18.302171241412108,3.718713634615585,6.318959771715386]]},"triangleCount":714,"triangleMin":0.020000019507066202,"triangleAt":{"frame":201,"triangle":3502,"point":[-0.044671728610346406,3.855502281972077,-0.7235803292479472]}},"deck/ramp":{"meshMin":0.02740618206121992,"soleMin":0.1039458680247698,"meshCount":16412,"soleCount":4,"meshAt":{"frame":192,"vertex":3320,"position":[-18.58532721728793,3.856373104524578,6.736384708329891],"root":[-18.481666666666662,3.8355022624650106,7.388333333333335,3.1423477965710602],"soles":[[-18.662288645030745,3.856054057456154,6.935793644898908],[-18.30703869080439,3.899664890842537,7.728597821176124]]},"triangleCount":612,"triangleMin":0.019999908548536283,"triangleAt":{"frame":199,"triangle":3504,"point":[-0.0700432421034321,3.855502171013547,-0.75]}},"deck/deck":{"meshMin":0.012751459342505544,"soleMin":0.02000001123860251,"meshCount":163089,"soleCount":73,"meshAt":{"frame":98,"vertex":3297,"position":[-18.30071326699937,3.848253721807516,7.351536285481568],"root":[-18.481666666666662,3.8355022624650106,7.545000000000002,6.283175622485881],"soles":[[-18.300711234587045,3.8765968659015706,7.142469791447468],[-18.662856881528455,3.870670061647721,8.076421609517766]]},"triangleCount":3715,"triangleMin":0.012751459342505544,"triangleAt":{"frame":98,"triangle":3484,"point":[0.19928673300062982,3.848253721807516,-0.14846371451843243]}},"deck/extension":{"meshMin":0.019999992071254802,"soleMin":0.11603509503660359,"meshCount":17059,"soleCount":3,"meshAt":{"frame":186,"vertex":2726,"position":[-18.242515293433797,3.8555022545362654,8.295340281774674],"root":[-18.481666666666662,3.8355022624650106,7.858333333333334,3.147172447441087],"soles":[[-18.58196564326895,3.951854800965098,7.446025554265699],[-18.30841422676267,3.8555022873060323,8.087106856688333]]},"triangleCount":717,"triangleMin":0.019999992071254802,"triangleAt":{"frame":186,"triangle":2704,"point":[0.2574847065662027,3.8555022545362654,0.7953402817746742]}},"extension/deck":{"meshMin":0.019999986129342062,"soleMin":0.020000023026321756,"meshCount":14856,"soleCount":12,"meshAt":{"frame":109,"vertex":2724,"position":[-18.662666916934576,3.8555022485943526,7.923219203978471],"root":[-18.481666666666662,3.8355022624650106,8.406666666666666,6.283185059623967],"soles":[[-18.300676891389948,3.9472541326299213,8.868774785520367],[-18.66266696075787,3.8555022854913323,8.138600095290215]]},"triangleCount":714,"triangleMin":0.019999986129342062,"triangleAt":{"frame":109,"triangle":2702,"point":[-0.16266691693457602,3.8555022485943526,0.423219203978471]}},"extension/extension":{"meshMin":0.012701535256796959,"soleMin":0.019999998858833745,"meshCount":343782,"soleCount":134,"meshAt":{"frame":113,"vertex":2711,"position":[-18.662666918471153,3.8482037977218075,8.5267854370139],"root":[-18.481666666666662,3.8355022624650106,8.719999999999999,6.283185241924634],"soles":[[-18.30066813133633,3.8700314461512,9.250826639163218],[-18.662666920563822,3.8771184433298407,8.317797200796305]]},"triangleCount":9914,"triangleMin":0.012701535256796959,"triangleAt":{"frame":113,"triangle":2692,"point":[-0.1626669184711531,3.8482037977218075,1.0267854370138991]}}}}
+✔ rampe réellement payée J3 : triangles du pied sur pente et raccord (tolérance 2cm) (780.986535ms)
+{"rampProof":true,"extension":true,"reduced":true,"contacts":{"ramp/ramp":{"meshMin":0.02000001697880016,"soleMin":0.020000064549170027,"meshCount":158372,"soleCount":72,"meshAt":{"frame":71,"vertex":2722,"position":[-18.587810806238743,3.161659221062611,5.3044936283725015],"root":[-18.481666666666662,3.2019022624650137,5.430000000000007,6.20470942127044],"soles":[[-18.30678982519508,3.262688515784398,5.514971071859436],[-18.667675638577265,3.249066398366662,5.48659181531767]]},"triangleCount":21288,"triangleMin":0.02000001697880016,"triangleAt":{"frame":71,"triangle":2700,"point":[-0.0878108062387426,3.161659221062611,-2.1955063716274985]}},"ramp/deck":{"meshMin":0.02000002853282723,"soleMin":0.020000081379666135,"meshCount":12220,"soleCount":2,"meshAt":{"frame":87,"vertex":3297,"position":[-18.300773546734952,3.855502290997838,6.9653809567477625],"root":[-18.481666666666662,3.8035022624650123,6.683333333333337,6.282806429526695],"soles":[[-18.30069361247468,3.85550241225122,6.754401970075235],[-18.662693520533644,3.8555023438446767,6.754264689229118]]},"triangleCount":280,"triangleMin":0.02000002853282723,"triangleAt":{"frame":87,"triangle":3484,"point":[0.19922645326504806,3.855502290997838,-0.5346190432522375]}},"deck/ramp":{"meshMin":0.02000005430279339,"soleMin":0.0200000999419232,"meshCount":15451,"soleCount":2,"meshAt":{"frame":200,"vertex":2714,"position":[-18.37684102269387,3.739496185688887,6.5083205602522565],"root":[-18.481666666666662,3.8355022624650106,6.76166666666667,3.141645123530298],"soles":[[-18.662670360975813,3.827026975178828,6.690676094401009],[-18.300670423221852,3.827017829477316,6.690657223063297]]},"triangleCount":568,"triangleMin":0.019999913367142685,"triangleAt":{"frame":197,"triangle":3504,"point":[-0.06286089460936423,3.8555021758321533,-0.75]}},"deck/deck":{"meshMin":0.019999909697049567,"soleMin":0.0200000294793945,"meshCount":164760,"soleCount":76,"meshAt":{"frame":88,"vertex":3297,"position":[-18.30074325522659,3.85550217216206,7.043694850949969],"root":[-18.481666666666662,3.8355022624650106,6.76166666666667,6.282913829478413],"soles":[[-18.30068598021375,3.855502291944405,6.832715858209113],[-18.662685901994575,3.8555023014687313,6.8326174543239775]]},"triangleCount":5915,"triangleMin":0.019999909697049567,"triangleAt":{"frame":88,"triangle":3484,"point":[0.19925674477341104,3.85550217216206,-0.4563051490500314]}},"deck/extension":{"meshMin":0.01999990969751453,"soleMin":0.020000029479439352,"meshCount":16296,"soleCount":2,"meshAt":{"frame":105,"vertex":3297,"position":[-18.30066696234917,3.855502172162525,8.375312560538118],"root":[-18.481666666666662,3.8355022624650106,8.093333333333334,6.28318436803578],"soles":[[-18.300666765292075,3.855502291944447,8.164333560022925],[-18.66266670044747,3.8555023014686256,8.164333091075392]]},"triangleCount":519,"triangleMin":0.01999990969751453,"triangleAt":{"frame":105,"triangle":3484,"point":[0.1993330376508311,3.855502172162525,0.8753125605381182]}},"extension/deck":{"meshMin":0.01999990976768906,"soleMin":0.020000038989583135,"meshCount":11427,"soleCount":1,"meshAt":{"frame":180,"vertex":3297,"position":[-18.674135356757393,3.8555021722326996,8.054054313012143],"root":[-18.481666666666662,3.8355022624650106,8.328333333333333,3.1828220633774724],"soles":[[-18.66543927988,3.8555022919523156,8.264854021059378],[-18.30374697117149,3.8555023014545937,8.249933334537284]]},"triangleCount":328,"triangleMin":0.01999990976768906,"triangleAt":{"frame":180,"triangle":3484,"point":[-0.1741353567573931,3.8555021722326996,0.5540543130121431]}},"extension/extension":{"meshMin":0.01999990172859878,"soleMin":0.02000002947943491,"meshCount":347276,"soleCount":145,"meshAt":{"frame":169,"vertex":3320,"position":[-18.747399870493222,3.8555021641936094,9.30518791540127],"root":[-18.481666666666662,3.8355022624650106,9.189999999999998,4.754540102969821],"soles":[[-18.544976555665524,3.855502295169944,9.37383105011421],[-18.560230621470158,3.8555023061784928,9.01215264867568]]},"triangleCount":11782,"triangleMin":0.01999990172859878,"triangleAt":{"frame":169,"triangle":3504,"point":[-0.2473998704932221,3.8555021641936094,1.8051879154012695]}}}}
+✔ rampe réellement payée J3 : triangles du pied sur pente et raccord (tolérance 2cm) en mouvement réduit (789.626879ms)
+✔ la jambe garde les deux longueurs et prend son plan du côté du genou fourni (1.871427ms)
+✔ cible hors de portée, repli sur la hanche et axe colinéaire restent finis et sans étirement (0.6404ms)
+✔ sur le rivage réellement marché en 0.1.4, la semelle en appui ne glisse plus avec la racine (27.341139ms)
+✔ à parcours interpolé identique, la foulée et les articulations concordent à 60 et 120 Hz (16.189153ms)
+✔ le pied en appui suit un vrai relief borné sans dépasser deux sondes et un rebord n’étire pas la jambe (4.882443ms)
+✔ une morphologie plus courte impose un pas plus court sans changer les mètres de la racine (1.426129ms)
+✔ téléport et changement de zone oublient les anciens appuis, même si les coordonnées se recouvrent (5.866919ms)
+✔ arrêt, mode réduit et assise ne rejouent ni foulée, ni sonde de terrain depuis le bateau (0.581613ms)
+✔ la sortie et ses vecteurs sont réutilisés, pas de dérive si la même pose est relue (2.096645ms)
+✔ un bref lâcher suivi d’une reprise ne saute pas de la pose d’arrêt à l’ancien appui (0.68656ms)
+✔ un rig presque verrouillé signale le fléchissement nécessaire au lieu de trottiner sur place (1.455753ms)
+✔ hero strict : seul le modèle acquis est attaché, transport en attente interdit la reprise (2.664847ms)
+✔ hero strict : panne tardive disposée, retry distinct, aucun proxy ni montage périmé (11.727079ms)
+✔ native gear selection preserves prerequisites and exclusive action visibility (1.838077ms)
+✔ full replacement only, base remains truthful during failure, retries and disposal release once (11.96734ms)
+✔ export Blender réel : quatre modèles complets distincts et budget atlas validé par le chargeur Three (29.429011ms)
+✔ la hache effectivement possédée peut être le GLB complet même si le transport de base échoue (203.820833ms)
+✔ garde le secours en marchant puis monte le modèle une fois à l’arrêt (1.150736ms)
+✔ un échec laisse la géométrie de secours et ne bloque pas la scène (0.451037ms)
+✔ un chargement au titre prépare le modèle pour le premier rendu sûr (0.234192ms)
+✔ le Naufragé balance les bras à contre-pied et retrouve une pose détendue (114.213753ms)
+✔ le geste de récolte distingue un pin, du bois mort et une plante (0.645378ms)
+✔ les gestes déplacent la paume et rendent le squelette à sa pose de repos (51.055359ms)
+✔ en canot, les deux paumes suivent les avirons en marche avant et arrière (131.347482ms)
+✔ vise le repère monde avec des axes Blender inclinés, sans déplacer la racine (3.377466ms)
+✔ refuse une direction nulle au lieu de sauter sur une orientation par défaut (0.434722ms)
+✔ Naufragé repris : vrai volume différent, même enveloppe, planche originale et asset Blender éditable (5.609974ms)
+✔ Naufragé repris : squelette transformé zéro, ancres, matrices inverse bind, poids, UV et indices à l’octet près (6.26695ms)
+✔ accepte un modèle texturé dont les semelles et la prise suivent les vrais os (7.948372ms)
+✔ refuse tout modèle sans véritable squelette texturé (3.71998ms)
+✔ refuse un marqueur absent ou placé hors de son articulation (0.954712ms)
+✔ refuse un asset hors échelle plutôt que remplacer le personnage par un modèle mal calé (0.901693ms)
+✔ compte aussi les matériaux des accessoires non skinnés dans le budget (1.967952ms)
+✔ près de la réserve, le bloc intact ne détourne ni Miner ni Ramasser (86.907375ms)
+✔ à partage égal, la récolte reste stable même après reprise du carnet (15.229784ms)
+✔ vers le bloc, Soulever reste possible au-dessus du basalte et le portage prime jusqu’au levier (19.662682ms)
+ℹ tests 59
+ℹ suites 0
+ℹ pass 59
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11848.425639
+
+=== p1d-b1b-host-red.log original sha256 10db20cec3fc573ec319af4f32e617f19192fad0136c41caa5b596b8c4e1699a ===
+✖ real canonical hero/canot/gear evidence is scoped to actual source slot/epoch, candidate and scene; clone, stale source and target replacement cannot release claim (3.336194ms)
+✖ missing actual canonical boat or owned II gear cannot mint model receipt despite valid stage-independent candidate (0.577176ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 830.083333
+
+✖ failing tests:
+
+test at tests/canonical-alpine-host.test.ts:9:1
+✖ real canonical hero/canot/gear evidence is scoped to actual source slot/epoch, candidate and scene; clone, stale source and target replacement cannot release claim (3.336194ms)
+  AssertionError [ERR_ASSERTION]: actual canonical model host required
+      at api (file://<source-lab>/tests/canonical-alpine-host.test.ts:3:208)
+      at async TestContext.<anonymous> (file://<source-lab>/tests/canonical-alpine-host.test.ts:9:190)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/canonical-alpine-host.test.ts:12:1
+✖ missing actual canonical boat or owned II gear cannot mint model receipt despite valid stage-independent candidate (0.577176ms)
+  AssertionError [ERR_ASSERTION]: actual canonical model host required
+      at api (file://<source-lab>/tests/canonical-alpine-host.test.ts:3:208)
+      at async TestContext.<anonymous> (file://<source-lab>/tests/canonical-alpine-host.test.ts:12:141)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+=== p1d-b1b-host-first.log original sha256 7404fd498a2d8dcedb4868c7e9a6f828f14246fc065f7ea3ffac8c28c9be724c ===
+✔ real canonical hero/canot/gear evidence is scoped to actual source slot/epoch, candidate and scene; clone, stale source and target replacement cannot release claim (532.702736ms)
+✔ missing actual canonical boat or owned II gear cannot mint model receipt despite valid stage-independent candidate (489.277575ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1562.912056
+
+=== p1d-b1b-admission-red.log original sha256 6694241c6025990669047f6742c20ac5d9af6bfa498f1acecf56b6157404d174 ===
+✖ canonical actual model host is mandatory before real release, frame token gates runtime action/save until actual native pose/model witness (33.078215ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 462.044702
+
+✖ failing tests:
+
+test at tests/expedition-dent-admission.test.ts:68:1
+✖ canonical actual model host is mandatory before real release, frame token gates runtime action/save until actual native pose/model witness (33.078215ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<source-lab>/src/canonical-alpine-host.ts' imported from <source-lab>/tests/expedition-dent-admission.test.ts
+      at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+      at moduleResolve (node:internal/modules/esm/resolve:879:10)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+      at #resolve (node:internal/modules/esm/loader:687:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+      at node:internal/modules/esm/loader:636:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:370:14) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file://<source-lab>/src/canonical-alpine-host.ts'
+  }
+
+=== p1d-b1b-admission-first.log original sha256 149795bf09b8e3a1a472e3da0dceb8e4cca3d31c3371e7b670b33c08c0d000ed ===
+✔ real canonical hero/canot/gear evidence is scoped to actual source slot/epoch, candidate and scene; clone, stale source and target replacement cannot release claim (465.949685ms)
+✔ missing actual canonical boat or owned II gear cannot mint model receipt despite valid stage-independent candidate (418.403551ms)
+✔ released authority is actual gate scoped and single-use; no receipt before checkpoint/release or after quarantine (139.071754ms)
+✔ read-only offer/decline/cancel and outside true north gate do not checkpoint or load a real GLB (185.861034ms)
+✔ three genuinely reached origins install exactly one native session each from actual fresh writer ACK + GLTF + sealed row; same-byte saves coalesce and native progress saves target only (2375.905776ms)
+✔ actual missing asset or late real image parse cancelled after checkpoint refuses target and thaws only exact ordinary owner (260.39249ms)
+✔ actual committed row is preserved but transformed parent refuses release, no native mount, old ordinary remains frozen without rollback (248.343064ms)
+✔ actual target changed by another valid sealed writer after handoff but before final install is preserved, no stage/owner (296.719444ms)
+✔ actual competing sealed writer retires mounted save on conflict; export last acknowledged pair remains exact and no close overwrites newer row (448.285232ms)
+✔ actual final target read error after committed/left source reports created and preserves durable row, not refusal without checkpoint (298.503682ms)
+✔ scene attachment event that retires ordinary authority synchronously cannot install claimed candidate (444.451751ms)
+✔ fresh ACK captured before actual GLTF is retired by an unexpected same-byte writer generation change; no target (130.885034ms)
+✔ actual another sealed update during close final row check prevents close; export original ack retained (485.493228ms)
+✔ actual newer target after a successful writer ACK but before ack publication freezes mount instead of acknowledging stale row (561.185326ms)
+✔ structural clone of the actual transfer gate is not the canonical issued authority and cannot prepare any candidate (40.885503ms)
+✔ one live runtime activates native target only after static admission; old ordinary gate retirement cannot revoke target, fresh lease gates real step/save/action and explicit recovery (945.891186ms)
+✔ failed one-shot runtime acquisition cannot fall back to bench writer; explicit abandon preserves exact sealed target and old source (394.246187ms)
+✔ queued game save does not write after actual visual loss while previous real write was already authorized; export durable ACK only (549.527227ms)
+✔ canonical actual model host is mandatory before real release, frame token gates runtime action/save until actual native pose/model witness (1517.739005ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11181.511168
+
+=== p1d-b1b-renderer-red.log original sha256 15704de8ecab0e954c0c783155a08d5b408a494d2c1a556fe228c5696c982802 ===
+✖ the actual renderer source retains one WebGLRenderer, one actor and skiff, adds DEV-only issued host with same Scene and actual alpin camera/actor frame (6.399048ms)
+✖ native shoreline encoded texture scope extends exactly the same sea for Massif, actual native bytes, clears back to exact ordinary shader/uniforms/scale (2.31321ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 741.555671
+
+✖ failing tests:
+
+test at tests/canonical-renderer-seam.test.ts:4:1
+✖ the actual renderer source retains one WebGLRenderer, one actor and skiff, adds DEV-only issued host with same Scene and actual alpin camera/actor frame (6.399048ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /import\.meta\.env\.DEV\s*&&\s*import\.meta\.env\.MODE==='alpine-lab'/. Input:
+  
+  "import {previewJ3Extension} from './world.ts';\n" +
+    "import {makeJ3Pack,mountJ3,mountJ3Preview,clearJ3Preview,j3MountKey,j3PreviewKey} from './construction-j3-render.ts';\n" +
+    "import {planExtension,validateExtension} from './construction-extension.ts';\n" +
+    "import {makeJ2Pack,mountJ2,j2MountKey,clearJ2,j2PreviewKey,projectJ2Bounds,j2FrameCorrection,j2BoundsExposed} from './construction-j2-render.ts';\n" +
+    "import {planPlatform,type Platform} from './construction-elevation.ts';\n" +
+    "import {mountedSupplyPart} from './approvisionnement-visual.ts';\n" +
+    "import {makeStationUpgrades,stationVariant,replaceStationMesh,type StationUpgradeName} from './station-upgrades.ts';\n" +
+    "import {floorContains,SQUARE_WALK_SURFACE} from './construction-support.ts';\n" +
+    "import {floorRayHit,floorPreview,selectedSquare} from './construction-floor-display.ts';\n" +
+    "import {makeCanopy,canopyVisual,canopyWorkingSaw,makeCanopySightTest} from './auvent-display.ts';\n" +
+    "import {makeMaritimeOptics} from './amers-optiques-baked.ts';\n" +
+    "import {makeCordeTreuil} from './corde-treuil-baked.ts';\n" +
+    "import {makeWinchRivage} from './treuil-rivage-baked.ts';\n" +
+    "import {makeStele} from './stele-baked.ts';\n" +
+    "import {createPoissonSlot,makePoissonBlender,makeBancVeillemer} from './poissons-blender.ts';\n" +
+    "import {createOptiqueSlot,makeOptiqueAmers} from './optique-amers.ts';\n" +
+    "import {makeDebris,type DebrisParts} from './debris-blender.ts';\n" +
+    "import {createCalcaireAssetSlot,calcaireRetryUrl} from './calcaire-asset-slot.ts';\n" +
+    "import {mountAiguilles,detachCalcaire,aiguillesCalcaireName} from './calcaire-visual.ts';\n" +
+    "import {makeClochesQuayView,makeQuaiCloches} from './quai-cloches-blender.ts';\n" +
+    "import {rivageBakedGeometry} from './rivage-resources-baked.ts';\n" +
+    "import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';\n" +
+    "import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';\n" +
+    "import {makeFoursScene,type FoursView} from './fours-visual.ts';\n" +
+    "import {makeFerrureBatch,type FerrureVisualFoot} from './ferrures-visual.ts';\n" +
+    "import type {forgeSites} from './fours.ts';\n" +
+    "import {makeClochesRelief,makeClochesVisual} from './cloches-visual.ts';\n" +
+    "import type {presentationCloches} from './cloches-session.ts';\n" +
+    "import {VEILLEMER_PASSAGE} from './aulnaie.ts';\n" +
+    "import {makeGouletGestesVisual} from './goulet-gestes-visual.ts';\n" +
+    "import {createGouletGestesAssetSlot,gouletGestesRetryUrl} from './goulet-gestes-asset-slot.ts';\n" +
+    "import {makeGouletOuvrages} from './goulet-ouvrages-visual.ts';\n" +
+    "import {createAulnaieAssetSlot,aulnaieRetryUrl} from './aulnaie-asset-slot.ts';\n" +
+    "import {clochesVents,clochesDrift} from './cloches.ts';\n" +
+    "import {makeCiteScene} from './cite-scene.ts';\n" +
+    "import {createCiteAssetSlot,citeRetryUrl} from './cite-asset-slot.ts';\n" +
+    "import {createCarreletScene} from './carrelet-scene';\n" +
+    "import {actionPose,type Action,type Gesture,type ActionPose} from './hero-action.ts';\n" +
+    "import {sampleFendSelPose} from './fend-sel-pose.ts';\n" +
+    "import * as T from 'three';\n" +
+    "import {makeLisiereBlender,lisiereDeadline,lisiereRetryUrl} from './lisiere-blender.ts';\n" +
+    "import {createLisierePose,lisiereReedHeight} from './lisiere-display.ts';\n" +
+    "import {makePatelleBlender} from './patelle-blender.ts';\n" +
+    "import type {MotionPose} from './presentation.ts';\n" +
+    "import { activeLisiere,hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,walkingHeight,playerFootHeight,visualFootSupport,constructionGround,buildingBaseHeight,seaWeather,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';\n" +
+    "import {makeSkiff,animateSkiff} from './skiff-visual.ts';\n" +
+    "import {turnStride} from './turn-stride.ts';\n" +
+    "import {seaHeight,skiffWaterCount,skiffWaterMin,skiffWaterMax,skiffSlices,skiffWaterSpans} from './skiff-waterline.ts';\n" +
+    "import {waterExposure,type NavigationMap} from './navigation.ts';\n" +
+    "import {makeReefFoamField,REEF_FOAM_SIZE} from './embruns-visuels.ts';\n" +
+    "import type {makeCanot} from './canot-blender.ts';\n" +
+    "import {makeShoalVisual} from './shoal-visual.ts';\n" +
+    "import {excursionShoalDetail,presentLatePierFrame,type GouletExcursionDetail} from './cloches-shore-visual.ts';\n" +
+    "import {tileShoreDebris} from './shore-debris.ts';\n" +
+    "import {makeCableRig} from './cable-visual.ts';\n" +
+    "import type {makeCableBasket} from './bac-cable-blender.ts';\n" +
+    "import type {makeCableTether} from './tether-goulet-blender.ts';\n" +
+    "import type {makeRivageResources} from './ressources-rivage-blender.ts';\n" +
+    "import type {ResourceLookKey} from './ressources-rivage-modele.ts';\n" +
+    "import {createHeroDisplay} from './heros-display.ts';\n" +
+    "import {createStrictHeroSlot,heroRetryUrl} from './hero-strict-slot.ts';\n" +
+    "import {releaseStaticModel} from './detruire-maillage.ts';\n" +
+    "import {makeTrianglePack,mountTriangle,triangleVariant} from './caillebotis-triangles.ts';\n" +
+    "import {mountAtelierPart,atelierVariant,createAtelierAssetSlot,type AtelierKind} from './ateliers-display.ts';\n" +
+    "import type {makeGarden} from './potager-blender.ts';\n" +
+    "import {gardenSoil} from './potager-modele.ts';\n" +
+    "import type {makeSawmill} from './scierie-blender.ts';\n" +
+    "import {bladeHeight,sawPose,sawStockY} from './scierie-modele.ts';\n" +
+    "import type {makePier,pierGeometry} from './ponton-blender.ts';\n" +
+    "import type {makeRockRefuge} from './refuge-blender.ts';\n" +
+    "import type {makeReserveBasalte} from './reserve-basalte-blender.ts';\n" +
+    "import type {makeQuay} from './quai-rivage-blender.ts';\n" +
+    "import {buildQuay,quayLayout} from './quai-rivage-modele.ts';\n" +
+    "import {naturalLedgeVisible} from './refuge-modele.ts';\n" +
+    "import type {makeHearth} from './foyer-blender.ts';\n" +
+    "import type {makeShelter} from './toit-blender.ts';\n" +
+    "import {carrierRoofInReach,firstChoiceShelterId,roofVeiled} from './toit-modele.ts';\n" +
+    "import type {makeWinch} from './treuil-rivage-blender.ts';\n" +
+    "import type {makeWall} from './mur-blender.ts';\n" +
+    "import type {makeCableStations} from './stations-blender.ts';\n" +
+    "import type {makeVestiges} from './vestiges-blender.ts';\n" +
+    "import {mergeVestiges,vestigePlacements} from './vestiges-modele.ts';\n" +
+    "import type {makeBlenderHero} from './heros-blender.ts';\n" +
+    "import type { State } from './world';\n" +
+    '\n' +
+    "type Kind = State['buildings'][number]['kind'];\n" +
+    "type Node = State['nodes'][number];\n" +
+    'type Point = { floorId?:string;angleSol?:number; x: number; z: number };\n' +
+    'type RGB = number;\n' +
+    'const TAU = Math.PI * 2;\n' +
+    'const PI = Math.PI;\n' +
+    'const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));\n' +
+    'const sat = (x: number) => clamp(x, 0, 1);\n' +
+    'const mix = (a: number, b: number, t: number) => a + (b - a) * t;\n' +
+    'const fade = (a: number, b: number, x: number) => { const t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t); };\n' +
+    'const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);\n' +
+    'const hash = (x: number, y: number, seed: number) => {\n' +
+    '  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1446648771) | 0;\n' +
+    '  h = Math.imul(h ^ h >>> 13, 1274126177);\n' +
+    '  return ((h ^ h >>> 16) >>> 0) / 4294967296;\n' +
+    '};\n' +
+    'const v3 = (x: number, y: number, z: number) => new T.Vector3(x, y, z);\n' +
+    'const color = (n: RGB) => new T.Color(n);\n' +
+    'const swatch = {\n' +
+    '  pine: 0x456b51, lichen: 0x839d70, apron: 0xb19e73,\n' +
+    '  honey: 0xd5af73, sand: 0xcbb48a, salt: 0xe9e5cf, slate: 0x465461,\n' +
+    '  deep: 0x225666, shallows: 0x73a89d, amber: 0xe4a64a, alert: 0xe67965,\n' +
+    '};\n' +
+    'const hex = new Map<number, T.Color>();\n' +
+    'function ink(n: RGB) {\n' +
+    '  let c = hex.get(n); if (!c) { c = color(n); hex.set(n, c); } return c;\n' +
+    '}\n' +
+    'const ground = new T.MeshStandardMaterial({ vertexColors: true, roughness: .97 });\n' +
+    'const masonry = new T.MeshStandardMaterial({ vertexColors: true, roughness: .93 });\n' +
+    'const grassMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, side: T.DoubleSide });\n' +
+    "function brushWind(base: T.MeshStandardMaterial, height: number, swing: number, canopy?: 'samples'|'hash') {\n" +
+    '  const material=base.clone(), clock={ value:0 }, breeze={ value:0 };\n' +
+    "  material.alphaToCoverage=canopy==='samples';\n" +
+    "  material.alphaHash=canopy==='hash';\n" +
+    '  material.onBeforeCompile=shader=>{\n' +
+    '    shader.uniforms.brushClock=clock;shader.uniforms.brushBreeze=breeze;\n' +
+    '    shader.vertexShader=`uniform float brushClock; uniform float brushBreeze;\\n${shader.vertexShader}`;\n' +
+    "    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n" +
+    '      #ifdef USE_INSTANCING\n' +
+    '        vec3 root = instanceMatrix[3].xyz;\n' +
+    '        float phase = brushClock*1.83 + dot(root.xz,vec2(.31,.22));\n' +
+    '        float bend = clamp(position.y / ${height.toFixed(2)},0.,1.);\n' +
+    '        float sway = sin(phase)*.7+sin(phase*.46+1.)*.30;\n' +
+    '        transformed.x += sway * bend * bend * brushBreeze * ${swing.toFixed(3)};\n' +
+    '        transformed.z -= sway * bend * bend * brushBreeze * ${(.37*swing).toFixed(3)};\n' +
+    '      #endif`);\n' +
+    '    if(canopy){\n' +
+    '      shader.vertexShader=`attribute float crownCoverage; varying float vCrownCoverage;\\n${shader.vertexShader}`\n' +
+    "        .replace('#include <project_vertex>', 'vCrownCoverage = crownCoverage;\\n#include <project_vertex>');\n" +
+    '      shader.fragmentShader=`varying float vCrownCoverage;\\n${shader.fragmentShader}`\n' +
+    "        .replace('#include <alphahash_fragment>', `diffuseColor.a *= vCrownCoverage;\n" +
+    '          #ifdef USE_ALPHAHASH\n' +
+    '            if (vCrownCoverage < .999 && diffuseColor.a < getAlphaHashThreshold(vPosition)) discard;\n' +
+    '          #endif`);\n' +
+    '    }\n' +
+    '  };\n' +
+    "  material.customProgramCacheKey=()=>`brush:${height}:${swing}:${canopy??'none'}`;\n" +
+    '  return { material,clock,breeze };\n' +
+    '}\n' +
+    'const lampMat = new T.MeshBasicMaterial({ vertexColors: true });\n' +
+    'const ghostMat = new T.MeshBasicMaterial({ color: 0x70e2ae, transparent: true, opacity: .43, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });\n' +
+    'const glintMat = new T.MeshBasicMaterial({ color: 0xefd5a2, transparent: true, opacity: .72, depthWrite: false });\n' +
+    'const warnMat = new T.MeshBasicMaterial({ color: 0xfb9870, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide });\n' +
+    '\n' +
+    '// The drawing kit merges authored mesh instances and world effects into vertex-colour batches.\n' +
+    'c'... 160271 more characters
+  
+      at TestContext.<anonymous> (file://<source-lab>/tests/canonical-renderer-seam.test.ts:7:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "import {previewJ3Extension} from './world.ts';\nimport {makeJ3Pack,mountJ3,mountJ3Preview,clearJ3Preview,j3MountKey,j3PreviewKey} from './construction-j3-render.ts';\nimport {planExtension,validateExtension} from './construction-extension.ts';\nimport {makeJ2Pack,mountJ2,j2MountKey,clearJ2,j2PreviewKey,projectJ2Bounds,j2FrameCorrection,j2BoundsExposed} from './construction-j2-render.ts';\nimport {planPlatform,type Platform} from './construction-elevation.ts';\nimport {mountedSupplyPart} from './approvisionnement-visual.ts';\nimport {makeStationUpgrades,stationVariant,replaceStationMesh,type StationUpgradeName} from './station-upgrades.ts';\nimport {floorContains,SQUARE_WALK_SURFACE} from './construction-support.ts';\nimport {floorRayHit,floorPreview,selectedSquare} from './construction-floor-display.ts';\nimport {makeCanopy,canopyVisual,canopyWorkingSaw,makeCanopySightTest} from './auvent-display.ts';\nimport {makeMaritimeOptics} from './amers-optiques-baked.ts';\nimport {makeCordeTreuil} from './corde-treuil-baked.ts';\nimport {makeWinchRivage} from './treuil-rivage-baked.ts';\nimport {makeStele} from './stele-baked.ts';\nimport {createPoissonSlot,makePoissonBlender,makeBancVeillemer} from './poissons-blender.ts';\nimport {createOptiqueSlot,makeOptiqueAmers} from './optique-amers.ts';\nimport {makeDebris,type DebrisParts} from './debris-blender.ts';\nimport {createCalcaireAssetSlot,calcaireRetryUrl} from './calcaire-asset-slot.ts';\nimport {mountAiguilles,detachCalcaire,aiguillesCalcaireName} from './calcaire-visual.ts';\nimport {makeClochesQuayView,makeQuaiCloches} from './quai-cloches-blender.ts';\nimport {rivageBakedGeometry} from './rivage-resources-baked.ts';\nimport {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';\nimport {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';\nimport {makeFoursScene,type FoursView} from './fours-visual.ts';\nimport {makeFerrureBatch,type FerrureVisualFoot} from './ferrures-visual.ts';\nimport type {forgeSites} from './fours.ts';\nimport {makeClochesRelief,makeClochesVisual} from './cloches-visual.ts';\nimport type {presentationCloches} from './cloches-session.ts';\nimport {VEILLEMER_PASSAGE} from './aulnaie.ts';\nimport {makeGouletGestesVisual} from './goulet-gestes-visual.ts';\nimport {createGouletGestesAssetSlot,gouletGestesRetryUrl} from './goulet-gestes-asset-slot.ts';\nimport {makeGouletOuvrages} from './goulet-ouvrages-visual.ts';\nimport {createAulnaieAssetSlot,aulnaieRetryUrl} from './aulnaie-asset-slot.ts';\nimport {clochesVents,clochesDrift} from './cloches.ts';\nimport {makeCiteScene} from './cite-scene.ts';\nimport {createCiteAssetSlot,citeRetryUrl} from './cite-asset-slot.ts';\nimport {createCarreletScene} from './carrelet-scene';\nimport {actionPose,type Action,type Gesture,type ActionPose} from './hero-action.ts';\nimport {sampleFendSelPose} from './fend-sel-pose.ts';\nimport * as T from 'three';\nimport {makeLisiereBlender,lisiereDeadline,lisiereRetryUrl} from './lisiere-blender.ts';\nimport {createLisierePose,lisiereReedHeight} from './lisiere-display.ts';\nimport {makePatelleBlender} from './patelle-blender.ts';\nimport type {MotionPose} from './presentation.ts';\nimport { activeLisiere,hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,walkingHeight,playerFootHeight,visualFootSupport,constructionGround,buildingBaseHeight,seaWeather,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';\nimport {makeSkiff,animateSkiff} from './skiff-visual.ts';\nimport {turnStride} from './turn-stride.ts';\nimport {seaHeight,skiffWaterCount,skiffWaterMin,skiffWaterMax,skiffSlices,skiffWaterSpans} from './skiff-waterline.ts';\nimport {waterExposure,type NavigationMap} from './navigation.ts';\nimport {makeReefFoamField,REEF_FOAM_SIZE} from './embruns-visuels.ts';\nimport type {makeCanot} from './canot-blender.ts';\nimport {makeShoalVisual} from './shoal-visual.ts';\nimport {excursionShoalDetail,presentLatePierFrame,type GouletExcursionDetail} from './cloches-shore-visual.ts';\nimport {tileShoreDebris} from './shore-debris.ts';\nimport {makeCableRig} from './cable-visual.ts';\nimport type {makeCableBasket} from './bac-cable-blender.ts';\nimport type {makeCableTether} from './tether-goulet-blender.ts';\nimport type {makeRivageResources} from './ressources-rivage-blender.ts';\nimport type {ResourceLookKey} from './ressources-rivage-modele.ts';\nimport {createHeroDisplay} from './heros-display.ts';\nimport {createStrictHeroSlot,heroRetryUrl} from './hero-strict-slot.ts';\nimport {releaseStaticModel} from './detruire-maillage.ts';\nimport {makeTrianglePack,mountTriangle,triangleVariant} from './caillebotis-triangles.ts';\nimport {mountAtelierPart,atelierVariant,createAtelierAssetSlot,type AtelierKind} from './ateliers-display.ts';\nimport type {makeGarden} from './potager-blender.ts';\nimport {gardenSoil} from './potager-modele.ts';\nimport type {makeSawmill} from './scierie-blender.ts';\nimport {bladeHeight,sawPose,sawStockY} from './scierie-modele.ts';\nimport type {makePier,pierGeometry} from './ponton-blender.ts';\nimport type {makeRockRefuge} from './refuge-blender.ts';\nimport type {makeReserveBasalte} from './reserve-basalte-blender.ts';\nimport type {makeQuay} from './quai-rivage-blender.ts';\nimport {buildQuay,quayLayout} from './quai-rivage-modele.ts';\nimport {naturalLedgeVisible} from './refuge-modele.ts';\nimport type {makeHearth} from './foyer-blender.ts';\nimport type {makeShelter} from './toit-blender.ts';\nimport {carrierRoofInReach,firstChoiceShelterId,roofVeiled} from './toit-modele.ts';\nimport type {makeWinch} from './treuil-rivage-blender.ts';\nimport type {makeWall} from './mur-blender.ts';\nimport type {makeCableStations} from './stations-blender.ts';\nimport type {makeVestiges} from './vestiges-blender.ts';\nimport {mergeVestiges,vestigePlacements} from './vestiges-modele.ts';\nimport type {makeBlenderHero} from './heros-blender.ts';\nimport type { State } from './world';\n\ntype Kind = State['buildings'][number]['kind'];\ntype Node = State['nodes'][number];\ntype Point = { floorId?:string;angleSol?:number; x: number; z: number };\ntype RGB = number;\nconst TAU = Math.PI * 2;\nconst PI = Math.PI;\nconst clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));\nconst sat = (x: number) => clamp(x, 0, 1);\nconst mix = (a: number, b: number, t: number) => a + (b - a) * t;\nconst fade = (a: number, b: number, x: number) => { const t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t); };\nconst dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);\nconst hash = (x: number, y: number, seed: number) => {\n  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1446648771) | 0;\n  h = Math.imul(h ^ h >>> 13, 1274126177);\n  return ((h ^ h >>> 16) >>> 0) / 4294967296;\n};\nconst v3 = (x: number, y: number, z: number) => new T.Vector3(x, y, z);\nconst color = (n: RGB) => new T.Color(n);\nconst swatch = {\n  pine: 0x456b51, lichen: 0x839d70, apron: 0xb19e73,\n  honey: 0xd5af73, sand: 0xcbb48a, salt: 0xe9e5cf, slate: 0x465461,\n  deep: 0x225666, shallows: 0x73a89d, amber: 0xe4a64a, alert: 0xe67965,\n};\nconst hex = new Map<number, T.Color>();\nfunction ink(n: RGB) {\n  let c = hex.get(n); if (!c) { c = color(n); hex.set(n, c); } return c;\n}\nconst ground = new T.MeshStandardMaterial({ vertexColors: true, roughness: .97 });\nconst masonry = new T.MeshStandardMaterial({ vertexColors: true, roughness: .93 });\nconst grassMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, side: T.DoubleSide });\nfunction brushWind(base: T.MeshStandardMaterial, height: number, swing: number, canopy?: 'samples'|'hash') {\n  const material=base.clone(), clock={ value:0 }, breeze={ value:0 };\n  material.alphaToCoverage=canopy==='samples';\n  material.alphaHash=canopy==='hash';\n  material.onBeforeCompile=shader=>{\n    shader.uniforms.brushClock=clock;shader.uniforms.brushBreeze=breeze;\n    shader.vertexShader=`uniform float brushClock; uniform float brushBreeze;\\n${shader.vertexShader}`;\n    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n      #ifdef USE_INSTANCING\n        vec3 root = instanceMatrix[3].xyz;\n        float phase = brushClock*1.83 + dot(root.xz,vec2(.31,.22));\n        float bend = clamp(position.y / ${height.toFixed(2)},0.,1.);\n        float sway = sin(phase)*.7+sin(phase*.46+1.)*.30;\n        transformed.x += sway * bend * bend * brushBreeze * ${swing.toFixed(3)};\n        transformed.z -= sway * bend * bend * brushBreeze * ${(.37*swing).toFixed(3)};\n      #endif`);\n    if(canopy){\n      shader.vertexShader=`attribute float crownCoverage; varying float vCrownCoverage;\\n${shader.vertexShader}`\n        .replace('#include <project_vertex>', 'vCrownCoverage = crownCoverage;\\n#include <project_vertex>');\n      shader.fragmentShader=`varying float vCrownCoverage;\\n${shader.fragmentShader}`\n        .replace('#include <alphahash_fragment>', `diffuseColor.a *= vCrownCoverage;\n          #ifdef USE_ALPHAHASH\n            if (vCrownCoverage < .999 && diffuseColor.a < getAlphaHashThreshold(vPosition)) discard;\n          #endif`);\n    }\n  };\n  material.customProgramCacheKey=()=>`brush:${height}:${swing}:${canopy??'none'}`;\n  return { material,clock,breeze };\n}\nconst lampMat = new T.MeshBasicMaterial({ vertexColors: true });\nconst ghostMat = new T.MeshBasicMaterial({ color: 0x70e2ae, transparent: true, opacity: .43, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });\nconst glintMat = new T.MeshBasicMaterial({ color: 0xefd5a2, transparent: true, opacity: .72, depthWrite: false });\nconst warnMat = new T.MeshBasicMaterial({ color: 0xfb9870, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide });\n\n// The drawing kit merges authored mesh instances and world effects into vertex-colour batches.\nc"... 160271 more characters,
+    expected: /import\.meta\.env\.DEV\s*&&\s*import\.meta\.env\.MODE==='alpine-lab'/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/canonical-renderer-seam.test.ts:11:1
+✖ native shoreline encoded texture scope extends exactly the same sea for Massif, actual native bytes, clears back to exact ordinary shader/uniforms/scale (2.31321ms)
+  AssertionError [ERR_ASSERTION]: canonical native sea scope required
+      at TestContext.<anonymous> (file://<source-lab>/tests/canonical-renderer-seam.test.ts:12:134)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+=== p1d-b1b-renderer-first.log original sha256 34e8155d340279e488a332bbfd13bac2a87021d06c073fa89958a8aeb0cda92f ===
+✔ the actual renderer source retains one WebGLRenderer, one actor and skiff, adds DEV-only issued host with same Scene and actual alpin camera/actor frame (3.46002ms)
+✔ native shoreline encoded texture scope extends exactly the same sea for Massif, actual native bytes, clears back to exact ordinary shader/uniforms/scale (137.825245ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 572.158082
+
+=== p1d-b1b-presentation-red.log original sha256 cc2ebc12590faf817bfd9da29b7a28ef460374f6a43ad550f2c37faec05d305f ===
+✖ failed canonical draw for the same native token invalidates previous presentation; no invisible step, interaction or save until actual new draw (1268.29777ms)
+canonical destination preflight refusal {"seed":42,"steps":630,"target":"goulet","unchanged":true}
+✔ true native steering reaches Goulet return dock, runtime refuses actual zone mutation before destination prepared instead of announcing invisible success (1086.194838ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3130.971133
+
+✖ failing tests:
+
+test at tests/expedition-dent-admission.test.ts:75:1
+✖ failed canonical draw for the same native token invalidates previous presentation; no invisible step, interaction or save until actual new draw (1268.29777ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<source-lab>/tests/expedition-dent-admission.test.ts:77:550)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+=== p1d-b1b-presentation-green.log original sha256 eb68eea901f211f0eeba590fa40aa98dfc5f2d92eba4f6dfffd43f3b7a8ceca9 ===
+✔ canonical actual model host is mandatory before real release, frame token gates runtime action/save until actual native pose/model witness (2058.12424ms)
+✔ failed canonical draw for the same native token invalidates previous presentation; no invisible step, interaction or save until actual new draw (1003.31091ms)
+canonical destination preflight refusal {"seed":42,"steps":630,"target":"goulet","unchanged":true}
+✔ true native steering reaches Goulet return dock, runtime refuses actual zone mutation before destination prepared instead of announcing invisible success (1129.576011ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4726.641909
+
+=== p1d-b1-disposal-red-specific.log original sha256 0bc84c24836bda3680efe9761400cf3d1a9cf615eee88359520a455c8e66eae6 ===
+✖ canonical host disposal detaches only its actual native stage before or after runtime binding without disposing stage-owned geometry (1708.493646ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2423.711037
+
+✖ failing tests:
+
+test at tests/expedition-dent-admission.test.ts:87:1
+✖ canonical host disposal detaches only its actual native stage before or after runtime binding without disposing stage-owned geometry (1708.493646ms)
+  AssertionError [ERR_ASSERTION]: foreign stage must be detached before renderer disposal traverses scene
+      at TestContext.<anonymous> (file://<source-lab>/tests/expedition-dent-admission.test.ts:91:24)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+=== p1d-b1-disposal-green.log original sha256 b119d45ce9568890be783f2d3f9ac74697d17d6b57a7df066698e06937d5767f ===
+✔ canonical host disposal detaches only its actual native stage before or after runtime binding without disposing stage-owned geometry (2155.861169ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2670.476313
+
+=== p1d-b1-targeted-final.log original sha256 7ff1eb92179c43d229e3fd95d82a46ee813bc52cfbc8cd0288d88f063464c796 ===
+✔ real canonical hero/canot/gear evidence is scoped to actual source slot/epoch, candidate and scene; clone, stale source and target replacement cannot release claim (574.223574ms)
+✔ missing actual canonical boat or owned II gear cannot mint model receipt despite valid stage-independent candidate (437.51307ms)
+✔ actual delayed canonical gear image parse loses old source ticket; same renderer may cache asset but only new binding can claim (341.314887ms)
+✔ real canonical reader verifies all six exact GLBs, real embedded images, rejects wrong bytes and mutated source mesh, retires only owned resources (144.39073ms)
+✔ actual canonical GLTF late parse is bounded and closes only its decoded image on expiry (87.253066ms)
+✔ actual hero canonical loader preloads all owned base gear while seated without moving bones, exact II proof and genuine mounted gear identity (155.988156ms)
+✔ canonical II proof refuses real HTTP failure of upgrade pack despite owned base gear; scoped actual retry gives true II source and no fallback receipt (204.987953ms)
+✔ actual canonical canot GLTF reader authenticates three real hull/oar parts and rejects foreign replacement (57.87481ms)
+✔ the actual renderer source retains one WebGLRenderer, one actor and skiff, adds DEV-only issued host with same Scene and actual alpin camera/actor frame (2.971697ms)
+✔ native shoreline encoded texture scope extends exactly the same sea for Massif, actual native bytes, clears back to exact ordinary shader/uniforms/scale (137.700715ms)
+✔ released authority is actual gate scoped and single-use; no receipt before checkpoint/release or after quarantine (124.765704ms)
+✔ read-only offer/decline/cancel and outside true north gate do not checkpoint or load a real GLB (129.887475ms)
+✔ three genuinely reached origins install exactly one native session each from actual fresh writer ACK + GLTF + sealed row; same-byte saves coalesce and native progress saves target only (2547.884637ms)
+✔ actual missing asset or late real image parse cancelled after checkpoint refuses target and thaws only exact ordinary owner (294.400822ms)
+✔ actual committed row is preserved but transformed parent refuses release, no native mount, old ordinary remains frozen without rollback (465.445454ms)
+✔ actual target changed by another valid sealed writer after handoff but before final install is preserved, no stage/owner (316.000474ms)
+✔ actual competing sealed writer retires mounted save on conflict; export last acknowledged pair remains exact and no close overwrites newer row (551.33789ms)
+✔ actual final target read error after committed/left source reports created and preserves durable row, not refusal without checkpoint (285.149985ms)
+✔ scene attachment event that retires ordinary authority synchronously cannot install claimed candidate (498.08332ms)
+✔ fresh ACK captured before actual GLTF is retired by an unexpected same-byte writer generation change; no target (168.826188ms)
+✔ actual another sealed update during close final row check prevents close; export original ack retained (480.716647ms)
+✔ actual newer target after a successful writer ACK but before ack publication freezes mount instead of acknowledging stale row (451.41261ms)
+✔ structural clone of the actual transfer gate is not the canonical issued authority and cannot prepare any candidate (15.133452ms)
+✔ one live runtime activates native target only after static admission; old ordinary gate retirement cannot revoke target, fresh lease gates real step/save/action and explicit recovery (906.008606ms)
+✔ failed one-shot runtime acquisition cannot fall back to bench writer; explicit abandon preserves exact sealed target and old source (568.562222ms)
+✔ queued game save does not write after actual visual loss while previous real write was already authorized; export durable ACK only (670.313881ms)
+✔ canonical actual model host is mandatory before real release, frame token gates runtime action/save until actual native pose/model witness (1485.954212ms)
+✔ failed canonical draw for the same native token invalidates previous presentation; no invisible step, interaction or save until actual new draw (751.802653ms)
+canonical destination preflight refusal {"seed":42,"steps":630,"target":"goulet","unchanged":true}
+✔ true native steering reaches Goulet return dock, runtime refuses actual zone mutation before destination prepared instead of announcing invisible success (931.265915ms)
+✔ canonical host disposal detaches only its actual native stage before or after runtime binding without disposing stage-owned geometry (1329.208363ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16889.634125

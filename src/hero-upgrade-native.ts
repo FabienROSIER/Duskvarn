@@ -63,5 +63,5 @@ export function createHeroUpgradePack(carriers:GearMap<Object3D>,load:(attempt:n
   }
   return actual;
  }
- return {request:slot.request,status:slot.status,apply,dispose(){if(dead)return;dead=true;for(const gear of gears)clear(gear);slot.dispose();}};
+ return {request:slot.request,status:slot.status,source:slot.model,mounted:(gear:Gear)=>clones[gear],apply,dispose(){if(dead)return;dead=true;for(const gear of gears)clear(gear);slot.dispose();}};
 }

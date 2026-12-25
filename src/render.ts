@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import {previewJ3Extension} from './world.ts';
 import {makeJ3Pack,mountJ3,mountJ3Preview,clearJ3Preview,j3MountKey,j3PreviewKey} from './construction-j3-render.ts';
 import {planExtension,validateExtension} from './construction-extension.ts';
@@ -80,7 +81,11 @@ import type {makeWall} from './mur-blender.ts';
 import type {makeCableStations} from './stations-blender.ts';
 import type {makeVestiges} from './vestiges-blender.ts';
 import {mergeVestiges,vestigePlacements} from './vestiges-modele.ts';
-import type {makeBlenderHero} from './heros-blender.ts';
+import type {makeBlenderHero,HeroFrame} from './heros-blender.ts';
+import {createCanonicalLabReader} from './canonical-lab-assets.ts';
+import type {CanonicalAlpineHost,CanonicalAlpineProjection} from './canonical-alpine-host.ts';
+import type {ExpeditionSession} from './expedition-session.ts';
+import type {createCanonicalAlpineSea} from './canonical-alpine-sea.ts';
 import type { State } from './world';
 
 type Kind = State['buildings'][number]['kind'];
@@ -636,7 +641,9 @@ function sparkMesh(){
   return {n,v,obj};
 }
 
-export function makeRenderer(canvas:HTMLCanvasElement) {
+export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolean}={}) {
+  const alpineLab=import.meta.env.DEV && import.meta.env.MODE==='alpine-lab' && options.alpineLab===true;
+  const labReader=alpineLab?createCanonicalLabReader():undefined;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.NeutralToneMapping; renderer.toneMappingExposure=1.07;
@@ -982,6 +989,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const structures=new Map<string,{b:State['buildings'][number],root:T.Group,atelier?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh,door?:ReturnType<typeof doorVisual>,canopy?:ReturnType<typeof canopyVisual>}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
+  let alpineActorGround:((x:number,z:number)=>number)|null=null;
+  let labHost:CanonicalAlpineHost|undefined,labHostPromise:Promise<CanonicalAlpineHost|null>|undefined,alpineSea:ReturnType<typeof createCanonicalAlpineSea>|undefined,alpineShown:T.Object3D|null=null;
+  const alpineHidden=new Map<T.Object3D,boolean>();let alpineShoreBefore=0,alpineSprayBefore=0;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
   let elapsed=0,heading=0,init=false,hasFrame=false,dead=false,anchorWasBuild=false, pitchNow=.76;
   let fendGroundSeed=0,fendClock=0,fendWorld:State|undefined;
@@ -1423,7 +1433,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(dead||canotModel||canotLoading||(canotAttempted&&!retry))return;
     canotAttempted=canotLoading=true;canvas.dataset.canot='chargement';const attempt=++canotAttempts;
     void import('./canot-blender.ts').then(async({makeCanot})=>{
-      const asset=await constructionDeadline(()=>makeCanot(constructionRetryUrl(new URL('./assets/canot.glb',import.meta.url).href,attempt)));
+      const asset=await constructionDeadline(()=>makeCanot(constructionRetryUrl(new URL('./assets/canot.glb',import.meta.url).href,attempt),labReader));
       if(dead){asset.dispose();return;}
       canotModel=asset;
       // Les trois objets animés auxquels s'accrochent les mains restent les mêmes.
@@ -1477,9 +1487,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const heroDisplay=createStrictHeroSlot(entity.model,async attempt=>{
     const {makeBlenderHero}=await import('./heros-blender.ts');
     const asset=heroRetryUrl(new URL('./assets/naufrage.glb',import.meta.url).href,attempt);
-    const model=await makeBlenderHero(asset,(x,z)=>worldHeight(liveSeed,x,z),status=>{if(heroDisplay.model()===model.scene)publishAxeStatus(status);},status=>{if(heroDisplay.model()===model.scene){canvas.dataset.heroUpgrades=status;canvas.dispatchEvent(new Event('hero-upgrades-status'));}});
+    const model=await makeBlenderHero(asset,(x,z)=>alpineActorGround?alpineActorGround(x,z):worldHeight(liveSeed,x,z),status=>{if(heroDisplay.model()===model.scene)publishAxeStatus(status);},status=>{if(heroDisplay.model()===model.scene){canvas.dataset.heroUpgrades=status;canvas.dispatchEvent(new Event('hero-upgrades-status'));}},labReader);
     loadedHeroes.set(model.scene,model);return model.scene;
-  },model=>{loadedHeroes.get(model)?.disposeTools();releaseStaticModel(model);},12000,status=>{
+  },model=>{loadedHeroes.get(model)?.disposeTools();if(labReader)labReader.dispose(model);else releaseStaticModel(model);},12000,status=>{
     if(status==='blender'){const model=heroDisplay.model();hero=model?loadedHeroes.get(model):undefined;hero?.requestAxe();hero?.requestUpgrades();}
     canvas.dataset.hero=status;canvas.dispatchEvent(new Event('hero-model-status'));
   });
@@ -2107,7 +2117,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const marks={carreletModele:status.model,contrepoidsPhase:status.phase,carreletFilet:status.filet,carreletBanc:status.banc};
     for(const [key,value] of Object.entries(marks))if(canvas.dataset[key]!==value)canvas.dataset[key]=value;
   }
-  function animateActors(s:State, player:Point&{a:number}, y:number, dt:number,cloches?:NonNullable<ReturnType<typeof presentationCloches>>){
+  function animateActors(s:State, player:Point&{a:number}, y:number, dt:number,cloches?:{atSea:boolean;alpineZone?:'dent'|'massif'}){
     const hit=s.hit??0, sailing=cloches?.atSea??atSea(s);
     const {speed:travelSpeed}=walking(player,elapsed,sailing);
     const speed=travelSpeed*turnStride(heading,player.a);
@@ -2120,17 +2130,18 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const facing=heading+Math.atan2(Math.sin(turnTo),Math.cos(turnTo))*(action?.face??0);
     entity.model.rotation.y=facing;
     // The seat stays on the same boat transform even when the hull is moving.
-    const carryWeight=s.carrelet?.state.block.place==='held'&&!sailing;
+    const carryWeight=s.carrelet?.state.block.place==='held'&&!sailing&&!cloches?.alpineZone;
     if(!cloches)syncCarrelet(s,{x:player.x,z:player.z,a:facing},dt);
     playerShadow.visible=!sailing;
     if(sailing){
       entity.model.position.y=skiff.group.position.y+.10;
       entity.model.rotation.y=player.a;
-    }else if(cloches)playerShadow.position.set(player.x,y+.035,player.z);
+    }else if(cloches){playerShadow.position.set(player.x,y+.035,player.z);if(cloches.alpineZone)playerShadow.rotation.set(0,0,0);}
     else if(s.j2?.on||s.buildings.some(b=>b.floorBearing&&floorContains(b,player))){playerShadow.position.set(player.x,y+.035,player.z);playerShadow.rotation.set(0,0,0);}
     else alignToGround(s,player.x,player.z,playerShadow);
-    if(modern&&hero)hero.update({x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+(cloches?'cloches':s.region),
-      dt,speed,reduced,action,carryWeight,supportHeight:cloches||sailing?undefined:visualFootSupport(s),oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,lame:s.atelier?.lame,axe2:s.atelier?.axe2,pick2:s.atelier?.pick2,jacket2:s.atelier?.jacket2,equippedPic:s.atelier?.pic,equippedCape:s.atelier?.cape,elapsed,seat:sailing?skiff.group:undefined});
+    const applied:HeroFrame|null=modern&&hero?{x:player.x,y,z:player.z,heading:sailing?player.a:facing,zone:s.seed+'/'+(cloches?.alpineZone??(cloches?'cloches':s.region)),
+      dt,speed,reduced,action,carryWeight,supportHeight:cloches||sailing?undefined:visualFootSupport(s),oars:skiff.oars,stroke:skiff.stroke,armed:!!s.axe,lame:s.atelier?.lame,axe2:s.atelier?.axe2,pick2:s.atelier?.pick2,jacket2:s.atelier?.jacket2,equippedPic:s.atelier?.pic,equippedCape:s.atelier?.cape,elapsed,seat:sailing?skiff.group:undefined}:null;
+    if(applied&&hero)hero.update(applied);
     if(s.j2?.on&&!cloches&&hero)canvas.dataset.j2ActorRenderY=String(hero.scene.getWorldPosition(new T.Vector3()).y);else delete canvas.dataset.j2ActorRenderY;
     const axeMode=hero?hero.axeMode:'none';
     if(canvas.dataset.axe!==axeMode)canvas.dataset.axe=axeMode;
@@ -2142,7 +2153,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(canvas.dataset.pic!==picMode)canvas.dataset.pic=picMode;
     if(canvas.dataset.picVisible!==picVisible)canvas.dataset.picVisible=picVisible;
     const e=cloches?null:s.enemy;beast.group.visible=enemyShadow.visible=!!(fend&&e&&e.hp>0);
-    if(!fend||!e||e.hp<=0){fendWorld=undefined;beast.warning.visible=false;return;}
+    if(!fend||!e||e.hp<=0){fendWorld=undefined;beast.warning.visible=false;return modern&&hero?applied:null;}
     const pose=sampleFendSelPose(e.phase,elapsed,reduced);
     const hy=heightAt(s.seed,e.x,e.z);
     beast.group.position.set(e.x,hy+.026,e.z);beast.group.rotation.y=e.a;
@@ -2156,9 +2167,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     }
     beast.warning.visible=pose.cue;
     beast.warning.position.y=(heightAt(s.seed,e.x+Math.sin(e.a)*2.12,e.z+Math.cos(e.a)*2.12)-hy)*.80;
-    alignToGround(s,e.x,e.z,enemyShadow);
+    alignToGround(s,e.x,e.z,enemyShadow);return modern&&hero?applied:null;
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
+    if(alpineShown)clearAlpineDisplay();
     entity.model.visible=false;
     syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
     setChalk([],()=>0,"title");setFerrures([],[],false,"title");
@@ -2218,6 +2230,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
     if(dead)return;
+    if(alpineShown)clearAlpineDisplay();
     if(titleFrame)titleFrame='';
     j2Root.visible=j2GhostRoot.visible=j3Root.visible=false;j3Ghost=null;clearOwnedJ3();clearGhostJ3();delete canvas.dataset.j2Actor;
     syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
@@ -2282,8 +2295,55 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     renderer.render(stage,lens);
     clochesFrameOwner=s;canvas.dataset.gouletExcursion=mountedGouletDetail();
   }
+  /** Scoped alpine display on the existing renderer/actor/skiff. The scene
+   * owns the stage through the admitted runtime, never through this draw. */
+  function clearAlpineDisplay(){
+    if(!alpineShown)return;
+    for(const [o,was] of alpineHidden)if(o.parent===stage)o.visible=was;
+    alpineHidden.clear();if(alpineShown.parent===stage)alpineShown.visible=false;alpineShown=null;alpineActorGround=null;alpineSea?.clear();
+    seaMat.uniforms.uShoalEnabled.value=alpineShoreBefore;seaMat.uniforms.uSprayRain.value=alpineSprayBefore;
+    delete canvas.dataset.alpinePose;delete canvas.dataset.alpineFrame;delete canvas.dataset.alpineGear;init=false;
+  }
+  function drawAlpine(session:ExpeditionSession,v:CanonicalAlpineProjection,dt:number,group:T.Object3D):HeroFrame|null{
+    if(dead||renderer.getContext().isContextLost()||!labReader||!alpineSea||group.parent!==stage||!group.visible||alpineShown&&alpineShown!==group)return null;
+    const s=session.cloches.world,p=v.player,zone=session.massif?.trip?'massif':'dent';
+    if(stateSeed!==s.seed)loadLand(s);cleanCloches();if(titleFrame)titleFrame='';
+    const entering=!alpineShown;if(entering){alpineShown=group;alpineShoreBefore=seaMat.uniforms.uShoalEnabled.value;alpineSprayBefore=seaMat.uniforms.uSprayRain.value;}
+    if(!alpineSea.sync(session,v))return null;alpineActorGround=v.height;
+    dt=clamp(Number.isFinite(dt)?dt:0,0,.08);elapsed+=dt;
+    action=undefined;pending=undefined;owner=undefined;preview.visible=false;floorOutline.visible=false;
+    const h=v.height(p.x,p.z),snap=entering||!init||Math.hypot(focus.x-p.x,focus.z-p.z)>11;
+    focus.lerp(face.set(p.x,h+.39,p.z),snap||reduced||dt<=0?1:1-Math.exp(-dt*9));heading=p.a;
+    azimuth=mix(azimuth,angleTarget,reduced||snap||dt<=0?1:1-Math.exp(-dt*17));zoomFactor=mix(zoomFactor,zoomTarget,reduced||snap||dt<=0?1:1-Math.exp(-dt*17));
+    if(!fit(zoomFactor*(v.atSea?1.39:1)))return null;const angle=.785,horizontal=Math.cos(angle)*62,reach=Math.hypot(lens.right,lens.top/Math.sin(angle));
+    const detail=zone==='dent'?excursionShoalDetail(p,s.chart.centers.shoal,reach,shoalDetail,entering):'absent';
+    if(detail==='absent'){if(shoalScene)cleanShoal();if(seaScenery)cleanSeaScenery();seaMat.uniforms.uShoalEnabled.value=0;}else showShoal(s,elapsed,detail);
+    // Keep only actual scope components visible. Remember ordinary visibility
+    // and restore it exactly on exit; do not dispose unrelated scene objects.
+    const allowed=new Set<T.Object3D>([group,sea,sun,fill,lantern,entity.model,skiff.group,playerShadow,rain.obj]);if(shoalScene)allowed.add(shoalScene);if(seaScenery)allowed.add(seaScenery);
+    for(const o of stage.children){if(!allowed.has(o)){if(!alpineHidden.has(o))alpineHidden.set(o,o.visible);o.visible=false;}else if(alpineHidden.has(o)){o.visible=alpineHidden.get(o)!;alpineHidden.delete(o);}}
+    lens.position.set(focus.x+Math.sin(azimuth)*horizontal,focus.y+Math.sin(angle)*62,focus.z+Math.cos(azimuth)*horizontal);lens.lookAt(focus);lens.updateMatrixWorld(true);
+    skiff.group.visible=!!canotModel;skiff.group.position.set(v.boat.x,skiff.group.position.y,v.boat.z);skiff.group.rotation.y=v.boat.heading;animateSkiff(skiff,elapsed,v.boat.speed,0,reduced);
+    if(waterHull!==skiff.rooflessHull.geometry){waterHull=skiff.rooflessHull.geometry;waterSlices=skiffSlices(waterHull);}
+    skiff.group.updateWorldMatrix(true,false);seaMat.uniforms.uSkiffOn.value=canotModel?1:0;seaMat.uniforms.uSkiffCenter.value.set(skiff.group.position.x,skiff.group.position.z);seaMat.uniforms.uSkiffLocal.value.copy(skiff.group.matrixWorld).invert();skiffWaterSpans(waterSlices,skiff.group.matrixWorld,seaMat.uniforms.uSkiffSpans.value);
+    const cycle=((s.t%900)+900)%900,weather=seaWeather(s.t);seaMat.uniforms.uSprayRain.value=0;
+    syncSky(elapsed,cycle>=694?.8:0,weather.storm,cycle>=560&&cycle<650?.5:0);syncRain(s,cycle>=610&&cycle<873?weather.storm:0,h,p);
+    const applied=animateActors(s,p,h,dt,{atSea:v.atSea,alpineZone:zone});if(!applied)return null;
+    init=true;hasFrame=true;renderer.render(stage,lens);if(renderer.getContext().isContextLost()||renderer.info.render.calls<1)return null;
+    canvas.dataset.alpineFrame=zone;canvas.dataset.alpinePose=JSON.stringify({x:p.x,z:p.z,y:h,actorY:entity.model.position.y,atSea:v.atSea,boatX:skiff.group.position.x,boatZ:skiff.group.position.z});canvas.dataset.alpineGear=JSON.stringify(hero?.actualGear??{});
+    return applied;
+  }
+  function labAlpineHost():Promise<CanonicalAlpineHost|null>{
+    if(!labReader||dead)return Promise.resolve(null);
+    return labHostPromise??=Promise.all([import('./canonical-alpine-host.ts'),import('./canonical-alpine-sea.ts')]).then(([models,water])=>{
+      if(dead)return null;alpineSea=water.createCanonicalAlpineSea(sea,seaMat);
+      return labHost=models.createCanonicalAlpineHost({reader:labReader,scene:stage,actorCarrier:entity.model,boatGroup:skiff.group,boatMeshes:canotMeshes,
+       hero:()=>{const model=heroDisplay.model();return model?loadedHeroes.get(model):undefined;},boat:()=>canotModel,
+       requestModels(retry){void heroDisplay.request(retry);preloadCanot(retry);},modelsFailed:()=>heroDisplay.status()==='indisponible'||!canotModel&&canotAttempted&&!canotLoading&&canvas.dataset.canot==='indisponible',draw:drawAlpine,disposeDisplay:clearAlpineDisplay});
+    });
+  }
   function draw(s:State,dt:number,presentation?:MotionPose){
-    if(dead)return;
+    if(dead)return;if(alpineShown)clearAlpineDisplay();
     cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;delete canvas.dataset.gouletExcursion;
     const metal=ferrures.counts();canvas.dataset.ferrurePieds=String(metal.placedCount);canvas.dataset.ferrurePreview=String(metal.previewCount);if(ferrures.wanted())canvas.dataset.ferrureModele=ferrures.status();else delete canvas.dataset.ferrureModele;
     groundState=s;
@@ -2511,6 +2571,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
+    ...(labReader?{labAlpineHost}:{}),
     draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
@@ -2526,7 +2587,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean,floorId?:string|null){ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid,...(floorId?{floorId}:{})}:null;},
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
-      if(dead)return;dead=true;
+      if(dead)return;dead=true;labHost?.dispose();clearAlpineDisplay();
       chalkBatch.dispose();ferrures.dispose();
       heroDisplay.dispose();
       fend?.dispose();

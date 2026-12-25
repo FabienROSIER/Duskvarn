@@ -48,7 +48,7 @@ type Snapshot=Context&{raw:string};
 type Projection=NonNullable<ReturnType<typeof presentationNativeMassif>|ReturnType<typeof presentationNativeDent>>;
 type Slot=ReturnType<typeof createAlpineAssetSlot>;
 type Rendered={group:T.Group;release():void;sync(session:ExpeditionSession,v:Projection):boolean};
-export type AlpineLiveLease=Readonly<{current(deep?:boolean):boolean;sync():boolean;dispose():void}>;
+export type AlpineLiveLease=Readonly<{current(deep?:boolean):boolean;sync():boolean;frameToken():object|null;dispose():void}>;
 type Receipt=Readonly<{zone:'dent'|'massif';seed:number}>;
 const sameNumbers=(a:ArrayLike<number>,b:ArrayLike<number>)=>a.length===b.length&&Array.prototype.every.call(a,(v:number,i:number)=>v===b[i]);
 const sameObjects=<K>(a:K[],b:K[])=>a.length===b.length&&a.every((v,i)=>v===b[i]);
@@ -168,7 +168,7 @@ function recordScene(root:T.Group){
  };
 }
 type Admission={receipt:Receipt;snapshot:Snapshot;assets:Map<AlpineAssetKey,AuthenticatedAlpineAsset>;generations:Map<AlpineAssetKey,object>;check:ReturnType<typeof recordScene>};
-type Live={admission:Admission;revision:()=>number;lastRevision:number;lastTime:number;stamp:string;visualKey:string;structure:string;check:ReturnType<typeof recordScene>};
+type Live={admission:Admission;revision:()=>number;lastRevision:number;lastTime:number;stamp:string;visualKey:string;structure:string;frame:object;check:ReturnType<typeof recordScene>};
 export function createExpeditionStaticStage(parent:T.Object3D,current:()=>Subject|null,{urls={},timeout=12000}:{urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number}={}){
  let dead=false,identity:Snapshot|null=null,slots=new Map<AlpineAssetKey,Slot>(),view:Rendered|null=null,admission:Admission|null=null,live:Live|null=null,shown=false,ticket=0;
  function hide(){if(view){view.group.visible=false;view.group.removeFromParent();}shown=false;}
@@ -191,7 +191,7 @@ export function createExpeditionStaticStage(parent:T.Object3D,current:()=>Subjec
   if(live||!admission||admission.receipt!==receipt||!shown||!valid(receipt)||!view)return null;
   const a=admission,initialView=view;
   try{const rev=revision(),c=context(parent,current);if(admission!==a||view!==initialView||live)return null;if(!c||!Number.isSafeInteger(rev)||rev<1||!a||!valid(receipt)){if(admission===a)retire();return null;}
-   const l:Live={admission:a,revision,lastRevision:rev,lastTime:c.identity.session.cloches.world.t,stamp:stamp(c.identity,rev),visualKey:visualKey(c.identity,c.projection),structure:structuralKey(c.identity),check:a.check};live=l;admission=null;
+   const l:Live={admission:a,revision,lastRevision:rev,lastTime:c.identity.session.cloches.world.t,stamp:stamp(c.identity,rev),visualKey:visualKey(c.identity,c.projection),structure:structuralKey(c.identity),frame:Object.freeze({}),check:a.check};live=l;admission=null;
    function fresh(deep=false){const now=inspect(l,deep);if(!now||now.stamp!==l.stamp)return false;if(deep)try{saveExpedition(now.c.identity.session);}catch{retire();return false;}return true;}
    function sync(){const now=inspect(l);if(!now||!view)return false;if(now.stamp===l.stamp)return true;try{
     // An authorized graph update must not bless a previously tampered buffer.
@@ -206,9 +206,9 @@ export function createExpeditionStaticStage(parent:T.Object3D,current:()=>Subjec
     // Geometry attachment is synchronous but may dispatch scene listeners;
     // revalidate actual owner/parent/revision after every visual transition.
     if(visualChanged){const after=inspect(l);if(!after||after.rev!==now.rev||after.stamp!==now.stamp||after.visualKey!==now.visualKey){if(live===l)retire();return false;}}
-    l.stamp=now.stamp;l.visualKey=now.visualKey;l.structure=now.structure;l.lastRevision=now.rev;l.lastTime=now.c.identity.session.cloches.world.t;return true;
+    l.frame=Object.freeze({});l.stamp=now.stamp;l.visualKey=now.visualKey;l.structure=now.structure;l.lastRevision=now.rev;l.lastTime=now.c.identity.session.cloches.world.t;return true;
    }catch{if(live===l)retire();return false;}}
-   return Object.freeze({current:fresh,sync,dispose(){if(live===l)retire();}});
+   return Object.freeze({current:fresh,sync,frameToken:()=>fresh()?l.frame:null,dispose(){if(live===l)retire();}});
   }catch{if(admission===a||live?.admission===a)retire();return null;}
  }
  return {prepare,valid,show,acquireLive,hide,group:()=>view?.group??null,required:()=>identity?.keys.slice()??[],status:()=>Object.fromEntries([...slots].map(([k,x])=>[k,x.status()])),dispose(){if(dead)return;dead=true;++ticket;retire();}};
