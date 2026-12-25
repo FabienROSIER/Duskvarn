@@ -10,7 +10,7 @@ import {releaseStaticModel} from './detruire-maillage.ts';
 import {createStrictHeroSlot,heroRetryUrl,type HeroStatus} from './hero-strict-slot.ts';
 import {inspectAxeModel} from './axe-model.ts';
 import {inspectBaseGearModel,type BaseGear} from './hero-base-gear.ts';
-import {createHeroUpgradePack,heroGearSelection,inspectHeroUpgradePack,effectiveAxeStatus,desiredAxeUpgrade} from './hero-upgrade-native.ts';
+import {createHeroUpgradePack,heroGearSelection,inspectHeroUpgradePack,effectiveAxeStatus,desiredAxeUpgrade,heroAxeCarryOpening} from './hero-upgrade-native.ts';
 
 export type HeroFrame=GaitRoot&{
   dt:number;speed:number;reduced:boolean;armed:boolean;elapsed:number;
@@ -118,12 +118,13 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
   }
   markers.Grip_R.add(axe,pic);
   const upgrades=createHeroUpgradePack({axe,pic,cape},async attempt=>{
-    const url=heroRetryUrl(new URL('./assets/heros-lisibilite.glb',import.meta.url).href,attempt);
+    const url=heroRetryUrl(new URL('./assets/heros-lisibilite-v2.glb',import.meta.url).href,attempt);
     const model=(await new GLTFLoader().loadAsync(url)).scene;
     if(!inspectHeroUpgradePack(model)){releaseStaticModel(model);throw Error('Équipement amélioré invalide');}
     return model;
   },releaseStaticModel,12000,onUpgradeStatus);
   let actualGear:ReturnType<typeof upgrades.apply>={axe:'none',pic:'none',cape:'none'};
+  let axeCarryReady=0;
   const target=new Vector3(),seatFoot=new Vector3(),seatKnee=new Vector3(),supportNormal=new Vector3();
   const surfaceTilt=new Quaternion();
   const feet=[bones.Foot_L,bones.Foot_R] as const;
@@ -168,6 +169,10 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
     equipped=f.armed;desiredAxe=gear.axe;
     if(needPic)void picAsset.request();
     actualGear=upgrades.apply(gear,{axe:axeAsset.model(),pic:picAsset.model(),cape:capeAsset.model()});
+    const carriedUpgrade=axe.visible&&!f.seat&&!f.carryWeight&&(actualGear.axe==='Hache1'||actualGear.axe==='Hache2');
+    // Blend in when a real replacement mounts; no residual pose on a fallback or hidden tool.
+    axeCarryReady=carriedUpgrade?Math.min(1,axeCarryReady+Math.min(.08,Math.max(0,Number.isFinite(f.dt)?f.dt:0))/.15):0;
+    const axeOpening=heroAxeCarryOpening(actualGear.axe,carriedUpgrade,f.speed,axeCarryReady,act);
     scene.getWorldQuaternion(sceneQ);
     if(f.seat){
       gait.sample(f,hips,f.dt,'seated');
@@ -219,7 +224,7 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
         const reach=tool ? .34 : .53+.12*run;
         const bend=.18+.24*blend+.37*run+.24*drive+(tool ? .17 : 0);
         turn(left?bones.UpperArm_L:bones.UpperArm_R,
-          .16+.12*blend-reach*drive+((left?act?.left:act?.right)??0),-side*(tool ? .12 : .235)+(left?0:act?.spread??0));
+          .16+.12*blend-reach*drive+((left?act?.left:act?.right)??0),-side*(tool ? .12 : .235)+(left?0:(act?.spread??0)-axeOpening));
         turn(left?bones.ForeArm_L:bones.ForeArm_R,-bend+((left?act?.other:act?.elbow)??0),side*.075);
       }
     });

@@ -24,6 +24,11 @@
     <symbol id="plan-j2-ramp" viewBox="0 0 24 24"><path d="M2 18 15 7 22 11 9 22 2 18ZM15 7V3L22 7V11M2 18V13L15 2M9 22V17L22 6M6 15 13 19M10 11 17 15"/></symbol>
     <symbol id="plan-j2-extension" viewBox="0 0 24 24"><path d="M2 8 9 4 15 7 22 11 15 15 9 12 2 8ZM9 4V12M15 7V15M2 8V11L15 18 22 14V11M4 12V19M11 16V23M20 15V22M17 7V2M14 4H20"/></symbol>
     <symbol id="plan-caillebotis" viewBox="0 0 24 24"><path d="M2 9 15 3 22 11 9 17ZM2 9V12L9 20 22 14V11M5 8 12 16M8 6 15 14M12 4 19 12M6 13 19 7"/></symbol>
+    <symbol id="plan-caillebotis-porteur" viewBox="0 0 24 24"><path d="M2 9 15 3 22 11 9 17ZM2 9V12L9 20 22 14V11M5 8 12 16M8 6 15 14M12 4 19 12M6 13 19 7M3 12 9 18 21 13"/><path d="M3 9 5 8M9 16 11 15M14 4 16 5M19 10 21 11" stroke-width="2.3"/></symbol>
+    <symbol id="plan-caillebotis45" viewBox="0 0 24 24"><path d="M12 2.5 4.5 20.5 19.5 20.5ZM4.5 20.5V22.3H19.5V20.5M9 9.7H15M7.5 13.3H16.5M6.1 16.7H17.9"/></symbol>
+    <symbol id="plan-caillebotis90" viewBox="0 0 24 24"><path d="M12 6.5 2 16.5 22 16.5ZM2 16.5V19H22V16.5M8 10.5H16M5 13.5H19"/></symbol>
+    <symbol id="plan-caillebotis135" viewBox="0 0 24 24"><path d="M12 8.5 2 12.65 22 12.65ZM2 12.65V15.2H22V12.65M7 10.575V12.65M17 10.575V12.65"/></symbol>
+    <symbol id="plan-j3-terrasse" viewBox="0 0 24 24"><path d="M4 8 10 4 22 10 16 14ZM10 11 16 7M4 8V10L16 16 22 12V10M6 11V15M13 14.5V19M19.5 13.5V20M16 16V22M4 10 1.5 17 7.5 20 10 13M2.7 13.8 8.8 16.8"/></symbol>
     <symbol id="plan-sabots" viewBox="0 0 24 24"><path d="M2 19 7 16 10 19 6 22 2 21ZM14 15 19 12 22 15 18 18 14 17ZM6 18V5H9V17M18 14V2H21V13M5 9H10M17 6H22"/><circle cx="6" cy="19.5" r=".65" fill="currentColor" stroke="none"/><circle cx="18" cy="15.5" r=".65" fill="currentColor" stroke="none"/></symbol>
     <symbol id="plan-mur2" viewBox="0 0 24 24"><use href="#plan-mur"/><path d="M2 20 22 8M2 8 22 20"/></symbol>
     <symbol id="plan-jardin2" viewBox="0 0 24 24"><path d="M2 15H22V21H2ZM9 15V8Q9 1 2 2Q2 9 9 9M9 12Q10 4 15 6Q15 12 9 12M4 18H20M18 3V11M21 3V11"/></symbol>
@@ -148,7 +153,7 @@
   <div id="joystick" role="group" aria-label="Manche de déplacement tactile"><i id="knob"></i></div>
   <nav id="tools" class="field-tools" aria-label="Actions du personnage">
     <button id="gather" class="action"><svg class="icon" aria-hidden="true"><use href="#act-hand"/></svg><span>Agir</span><kbd aria-hidden="true">E</kbd></button>
-    <button id="attack" class="action"><svg class="icon" aria-hidden="true"><use href="#act-axe"/></svg><span>Frapper</span><kbd aria-hidden="true">Esp</kbd></button>
+    <button id="attack" class="action"><svg class="icon" aria-hidden="true"><use href="#act-axe"/></svg><span>Frapper</span><small id="axe-level-badge" aria-hidden="true" hidden></small><kbd aria-hidden="true">Esp</kbd></button>
     <button id="craft" class="action"><svg class="icon" aria-hidden="true"><use href="#act-craft"/></svg><span>Fabriquer</span><kbd aria-hidden="true">F</kbd></button>
     <button id="build" class="action"><svg class="icon" aria-hidden="true"><use href="#act-tent"/></svg><span>Construire</span><kbd aria-hidden="true">B</kbd></button>
     <button id="pause" class="icon-button glass" aria-label="Pause" title="Pause (Échap)"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>

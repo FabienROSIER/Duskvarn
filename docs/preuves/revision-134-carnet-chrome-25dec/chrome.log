@@ -1,0 +1,23 @@
+[WebServer] (node:22) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:35) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:60) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/approvisionnement-ui.spec.ts:69:2 › appoint réel gardé › vrai casier porté : transport du plancher arrêté, reprise réelle obligatoire, puis appoint (24.1s)
+  ✓   2 tests/carnet-equipement-browser.spec.ts:31:2 › Carnet 320×480 tactile › II payé, vraies versions I provisoires jusqu’au retry du pack complet (36.0s)
+  ✓   3 tests/carnet-equipement-browser.spec.ts:57:2 › Carnet 844×390 tactile › Pic/Cape I acquis sans modèle, vraies reprises I et carnet préservé (44.7s)
+  ✓   4 tests/carnet-equipement-browser.spec.ts:71:2 › Carnet 844×390 tactile › mêmes octets fixture I : vrais achats Pic/Veste II, anciens Acquis et carnet exact (40.8s)
+  ✓   5 tests/floor-bearing-visual.spec.ts:19:1 › porteur 320×480 : activation gratuite, auto-casier même en panne optionnelle, vrai reçu et retry local (16.7s)
+  ✓   6 tests/floor-bearing-visual.spec.ts:33:1 › porteur 844×390 : ancien vrai carnet, J5 sur base provisoire et nouveau vrai porteur, paiement exact sans global freeze (35.0s)
+  ✓   7 tests/foyer-browser.spec.ts:17:1 › le vrai foyer à ciel ouvert s’éteint sous la pluie puis le toit le rallume, avec vrai foyer Rivage provisoire après refus du GLB (44.9s)
+  ✓   8 tests/foyer-browser.spec.ts:109:1 › double refus du foyer : pas de dépense sans vrai modèle, retry puis pose unique (24.5s)
+  ✓   9 tests/jonctions-parois-contigues-browser.spec.ts:79:1 › couture Lié native : vraie visée tactile, pose payée, Libre rouge et vrai atelier 320×480 (24.3s)
+  ✓  10 tests/jonctions-parois-contigues-browser.spec.ts:103:1 › couture Lié native : souris 844×390, déplacer établi payé, Libre refuse et reprise sans frais (30.3s)
+
+  10 passed (5.4m)
+EXIT=0

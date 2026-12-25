@@ -1,0 +1,52 @@
+{
+  "browser": {
+    "historical": 636,
+    "union": 639,
+    "missing": [],
+    "added": [
+      [
+        "construction-formes-ui.spec.ts",
+        "angle réel choisi, pictogramme actif, retour Libre et cibles historiques intactes",
+        "",
+        [
+          "construction-formes-ui.spec.ts",
+          "formes actives 320×480"
+        ]
+      ],
+      [
+        "construction-formes-ui.spec.ts",
+        "angle réel choisi, pictogramme actif, retour Libre et cibles historiques intactes",
+        "",
+        [
+          "construction-formes-ui.spec.ts",
+          "formes actives 844×390"
+        ]
+      ],
+      [
+        "construction-formes-ui.spec.ts",
+        "angles possédés exacts et terrasse composée puis palier après remboursement natif",
+        "",
+        [
+          "construction-formes-ui.spec.ts",
+          "formes possédées Camp 320×480"
+        ]
+      ]
+    ],
+    "raw_sha256": "155ae540d67019158d5f2219138dd403a425d5df53c6fb79eda69f0d95700de4"
+  },
+  "native": {
+    "historical": 1138,
+    "union": 1145,
+    "missing": [],
+    "added": [
+      "formes : 101 angles réels avec trois familles exactes, même sélection que le variant Blender",
+      "formes : plan carré/générique et reset de catalogue, titre historique exact",
+      "formes : carte Camp dérivée du vrai achat, angle conservé après relecture et square inchangé",
+      "formes : seule une extension possédée devient terrasse, Palier n° et hauteur restent identifiables",
+      "formes : quatre SVG propres 24 px, aucun nouveau plan/recette, symboles existants préservés",
+      "V2 : vrai nouveau pack accepté exactement, ancien pack refusé et atlas/longueurs contrôlés",
+      "V2 : ouverture vraie épaule seulement clone I/II monté, retour exact au contact attaque et autres gestes"
+    ],
+    "raw_sha256": "37a727aaca3149c675b62e5eaa9fa7f2108895c3cbe847c42e19f21b34c1091f"
+  }
+}

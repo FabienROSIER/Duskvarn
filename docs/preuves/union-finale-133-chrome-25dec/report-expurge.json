@@ -1,0 +1,519 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "<WORKSPACE>/dusk133-final-union-25dec/node_modules/@playwright/test/cli.js",
+      "test",
+      "tests/construction-formes-ui.spec.ts",
+      "tests/axe-ui.spec.ts",
+      "tests/floor-bearing-visual.spec.ts",
+      "tests/approvisionnement-ui.spec.ts:69",
+      "--workers=1",
+      "--retries=0",
+      "--max-failures=1",
+      "--trace=off",
+      "--forbid-only",
+      "--output=<WORKSPACE>/dusk133-final-union-proof-25dec/chrome-final/results",
+      "--reporter=list,json"
+    ],
+    "configFile": "<WORKSPACE>/dusk133-final-union-25dec/playwright.config.ts",
+    "rootDir": "<WORKSPACE>/dusk133-final-union-25dec/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "<WORKSPACE>/dusk133-final-union-proof-25dec/chrome-final/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "<WORKSPACE>/dusk133-final-union-25dec/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "<WORKSPACE>/dusk133-final-union-proof-25dec/chrome-final/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "<WORKSPACE>/dusk133-final-union-25dec/tests",
+        "snapshotDir": "<WORKSPACE>/dusk133-final-union-25dec/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49275",
+          "trace": "off",
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49275 --strictPort",
+      "url": "http://127.0.0.1:49275",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "approvisionnement-ui.spec.ts",
+      "file": "approvisionnement-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "appoint réel gardé",
+          "file": "approvisionnement-ui.spec.ts",
+          "line": 56,
+          "column": 6,
+          "specs": [
+            {
+              "title": "vrai casier porté : transport du plancher arrêté, reprise réelle obligatoire, puis appoint",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 19810,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:45:34.543Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0421b3b6d7f45c617ee0-a8755d49f08863b09b66",
+              "file": "approvisionnement-ui.spec.ts",
+              "line": 69,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "axe-ui.spec.ts",
+      "file": "axe-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "320×480",
+          "file": "axe-ui.spec.ts",
+          "line": 26,
+          "column": 76,
+          "specs": [
+            {
+              "title": "badge Hache I/II réellement montée, prérequis Acquis, achat carnet réel et Frapper utilisable",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 26068,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:45:54.528Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "813964364585eeffdd42-e0cb9e7f3c314786b404",
+              "file": "axe-ui.spec.ts",
+              "line": 28,
+              "column": 2
+            }
+          ]
+        },
+        {
+          "title": "844×390",
+          "file": "axe-ui.spec.ts",
+          "line": 26,
+          "column": 76,
+          "specs": [
+            {
+              "title": "badge Hache I/II réellement montée, prérequis Acquis, achat carnet réel et Frapper utilisable",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 51285,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:46:20.601Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "813964364585eeffdd42-2ab16cb338a8c8a8b411",
+              "file": "axe-ui.spec.ts",
+              "line": 28,
+              "column": 2
+            }
+          ]
+        },
+        {
+          "title": "fallback 844×390",
+          "file": "axe-ui.spec.ts",
+          "line": 36,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Hache II acquise mais modèles absents, base provisoire et réessai : aucune déclaration fictive, aucun coût",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 37982,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:47:11.891Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "813964364585eeffdd42-4dcadf217a4ca58e53ee",
+              "file": "axe-ui.spec.ts",
+              "line": 37,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "construction-formes-ui.spec.ts",
+      "file": "construction-formes-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "formes actives 320×480",
+          "file": "construction-formes-ui.spec.ts",
+          "line": 16,
+          "column": 84,
+          "specs": [
+            {
+              "title": "angle réel choisi, pictogramme actif, retour Libre et cibles historiques intactes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 21891,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:47:49.920Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "31a91a4400c6a334cc7d-b10a12a0577843a3796c",
+              "file": "construction-formes-ui.spec.ts",
+              "line": 18,
+              "column": 2
+            }
+          ]
+        },
+        {
+          "title": "formes actives 844×390",
+          "file": "construction-formes-ui.spec.ts",
+          "line": 16,
+          "column": 84,
+          "specs": [
+            {
+              "title": "angle réel choisi, pictogramme actif, retour Libre et cibles historiques intactes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 28365,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:48:11.815Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "31a91a4400c6a334cc7d-6949e13deb1d4059bae6",
+              "file": "construction-formes-ui.spec.ts",
+              "line": 18,
+              "column": 2
+            }
+          ]
+        },
+        {
+          "title": "formes possédées Camp 320×480",
+          "file": "construction-formes-ui.spec.ts",
+          "line": 65,
+          "column": 6,
+          "specs": [
+            {
+              "title": "angles possédés exacts et terrasse composée puis palier après remboursement natif",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12292,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:48:40.190Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "31a91a4400c6a334cc7d-052aaffe35564b6254b1",
+              "file": "construction-formes-ui.spec.ts",
+              "line": 67,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "floor-bearing-visual.spec.ts",
+      "file": "floor-bearing-visual.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "porteur 320×480 : activation gratuite, auto-casier même en panne optionnelle, vrai reçu et retry local",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16792,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T09:48:52.503Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "dd31d1b622617ee0b17d-b158ab7c87aed25ed7da",
+          "file": "floor-bearing-visual.spec.ts",
+          "line": 19,
+          "column": 1
+        },
+        {
+          "title": "porteur 844×390 : ancien vrai carnet, J5 sur base provisoire et nouveau vrai porteur, paiement exact sans global freeze",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 41881,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T09:49:09.299Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "dd31d1b622617ee0b17d-76c9b76016fcfe51e89a",
+          "file": "floor-bearing-visual.spec.ts",
+          "line": 33,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-25T09:45:32.850Z",
+    "duration": 258409.17500000002,
+    "expected": 9,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

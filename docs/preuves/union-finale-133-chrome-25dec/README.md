@@ -1,0 +1,11 @@
+# Recette réelle finale LAB .133 (avant staging .134)
+Source **26154a32f6e284ff0dfb0a2a23dc3b867f6c7cef**, arbre **bcd9ea363dd05e28b4974601388480c251771272**, 2442 blobs identiques avant/après. Preuve CPU **506a2130a233ffa69595042e1ed099cd5a0b6e46**. Dist complet 86 fichiers / 49 GLB identique au manifeste CPU contrôlé avant/après. Aucun changement des sources, seuils ni tests.
+## Verdict
+**9/9 PASS**, exit0, zéro échec, retry, skip, flaky. Reporter réel 258409,175 ms, un worker, zero retry, maxfail1, trace off (espace) cloud Chromium SwiftShader CPU5–8, port dédié, TMPDIR workspace. Rapport JSON expurgé uniquement de la racine technique absolue ; SHA brut, SHA expurgé, nombre de remplacements et méthode fournis, résultats et réglages intacts. Log réel et 21 PNG originaux avec SHA/dimensions fournis. Aucun autre Chromium exécuté sur l'union après verdict.
+- J5 porté historique 19,8 s : vrai appui, transport et reprise authentique avant appoint.
+- Badge Hache I/II réels 320×480 26,1 s et 844×390 51,3 s : prérequis Acquis, vrai modèle monté, badge I/II visible, vrai achat et stock/carnet et Frapper utilisable. Modèle absent/provisoire/réessai 38,0 s : niveau acquis jamais déclaré équipé avant montage, aucun coût indu.
+- Aide contextuelle angle 320×480 21,9 s et 844×390 28,4 s : première phrase « Ne porte pas de casier : carré seulement » visible au bon format, retour Libre et sélection réelle, coût/pose historiques exacts.
+- Camp angles possédés + terrasse puis remboursement natif 12,3 s ; noms et pictogrammes réels.
+- Porteur 320×480 16,8 s : activation gratuite, auto-casier même panne optionnelle, vrai reçu et retry local ; 844×390 41,9 s : ancien carnet, J5 sur provisoire / nouveau vrai porteur, paiements et stocks exacts, relecture sans freeze global.
+Captures effectivement inspectées : badge II en jeu aux deux formats, Pause provisoire/équipée, aide 90° et carte Camp porteur. La preuve mixte externe 1/1 et anciens cas supplémentaires restent celle du triple adf96a1… ; probe non relancé ici (aucun changement de contenu Camp hors ceux déjà dans les neuf tests). Aucun skip caché dans l'exécution ciblée.
+Version .133 inchangée pendant recette. Staging .134 éventuel sera un enfant version-only distinct, non publié et sans main/PR/reparent avant véritable .133 fusionnée/publiquement validée.

@@ -1,0 +1,9 @@
+All 13 non-head source parts vertex/face/UV/transform exact
+Hache1 before {'volume': 0.008201251855756741, 'selfhit': [], 'connections': {'manche': 37, 'collier chanvre': 30}, 'verts': 35, 'faces': 66} after {'volume': 0.007878616572801915, 'selfhit': [], 'connections': {'manche': 37, 'collier chanvre': 30}, 'verts': 35, 'faces': 66}
+Hache2 before {'volume': 0.010202898440635506, 'selfhit': [], 'connections': {'manche.001': 41, 'collier chanvre.001': 41}, 'verts': 44, 'faces': 84} after {'volume': 0.009427384485312433, 'selfhit': [], 'connections': {'manche.001': 41, 'collier chanvre.001': 42}, 'verts': 44, 'faces': 84}
+Head manifold closed, positive volume, no disjoint-triangle self intersections; real shaft/collar contacts retained.
+Blender 4.3.2
+Read blend: "<source .132>/art/heros-lisibilite/HerosLisibilite.blend"
+Read blend: "<art>/HerosLisibiliteV2.blend"
+
+Blender quit

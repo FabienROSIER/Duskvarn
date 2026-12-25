@@ -1,0 +1,68 @@
+✖ flamme FX : bytes du vrai noeud Blender des deux GLB, pivot/bounds/couleurs et absence UV/texture (58.039026ms)
+✖ renderer utilise un seul bake partagé, aucun fallback primitif de flamme ni remplacement réseau, garde de feu historique (0.878337ms)
+✖ vraie géométrie sync intacte durant panne Rivage et retry réussi, modèle dédié foyer et économie native indépendants (0.711417ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 734.160599
+
+✖ failing tests:
+
+test at tests/rivage-flame-baked.test.ts:36:1
+✖ flamme FX : bytes du vrai noeud Blender des deux GLB, pivot/bounds/couleurs et absence UV/texture (58.039026ms)
+  AssertionError [ERR_ASSERTION]: copie synchrone authentique de la flamme absente
+      at baked (file://<WORKSPACE>/dusk134-flamme-lab-25dec/tests/rivage-flame-baked.test.ts:19:97)
+      at TestContext.<anonymous> (file://<WORKSPACE>/dusk134-flamme-lab-25dec/tests/rivage-flame-baked.test.ts:43:16)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/rivage-flame-baked.test.ts:48:1
+✖ renderer utilise un seul bake partagé, aucun fallback primitif de flamme ni remplacement réseau, garde de feu historique (0.878337ms)
+  AssertionError [ERR_ASSERTION]: une seule géométrie partagée par renderer
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<WORKSPACE>/dusk134-flamme-lab-25dec/tests/rivage-flame-baked.test.ts:49:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/rivage-flame-baked.test.ts:61:1
+✖ vraie géométrie sync intacte durant panne Rivage et retry réussi, modèle dédié foyer et économie native indépendants (0.711417ms)
+  AssertionError [ERR_ASSERTION]: copie synchrone authentique de la flamme absente
+      at baked (file://<WORKSPACE>/dusk134-flamme-lab-25dec/tests/rivage-flame-baked.test.ts:19:97)
+      at TestContext.<anonymous> (file://<WORKSPACE>/dusk134-flamme-lab-25dec/tests/rivage-flame-baked.test.ts:62:16)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

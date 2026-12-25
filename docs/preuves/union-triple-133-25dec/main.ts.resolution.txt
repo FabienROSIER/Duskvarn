@@ -1,0 +1,5 @@
+    const square=b.kind==='caillebotis'&&b.angleSol===undefined;
+    const deck=b.kind==='caillebotis'&&b.angleSol!==undefined?deckIdentity(b.angleSol):null;
+    title.textContent=(square?floorCampTitle(!!b.floorBearing):deck?.name??(b.kind==='fenetre'&&b.windowShutters!==undefined?'Mur à fenêtre II':buildingNames[b.kind]+(b.improved||b.braced||b.kind==='etabli'&&stock(s).bench2?' II':'')))+' n° '+b.id.slice(5);
+    title.prepend(planIcon(square?floorCampIcon(!!b.floorBearing):deck?.icon??(b.kind==='fenetre'&&b.windowShutters!==undefined?'fenetre2':b.kind==='mur'&&b.braced?'mur2':b.kind==='etabli'&&stock(s).bench2?'etabli2':
+      b.kind==='jardin'&&b.improved?'jardin2':b.kind==='scierie'&&b.improved?'scierie2':b.kind)));

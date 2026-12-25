@@ -1,0 +1,7 @@
+actual runtime frames 876 body frames intersecting 0 cape frames intersecting 0 vertexDistanceMin 0.008902756497263908 idle mean 32.318 p<=2 0 faceMean 35.0 estMean 29.0 max grip/hand 3.552713678800501e-15 3.58046925441613e-15
+collision cases []
+Actual V2 runtime, no candidate quaternion modification. PASS sampled head/skin/cape, no exhaustive collision or native camera perception claim.
+Blender 4.3.2
+Read blend: "<art V2>/HerosLisibiliteV2.blend"
+
+Blender quit

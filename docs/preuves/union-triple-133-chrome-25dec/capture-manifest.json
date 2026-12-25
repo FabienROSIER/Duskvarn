@@ -1,0 +1,114 @@
+[
+  {
+    "path": "screens/appoint-plancher-apres-retry.png",
+    "rawPath": "results/approvisionnement-ui-appoi-5ae36-le-obligatoire-puis-appoint/appoint-plancher-apres-retry.png",
+    "bytes": 91706,
+    "sha256": "16372463ded2e24e440ed214f2e4351bac2d5ce66e7a816face7fa98bad25a43",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/palier-camp.png",
+    "rawPath": "results/construction-formes-ui-for-216e4-r-après-remboursement-natif/palier-camp.png",
+    "bytes": 62480,
+    "sha256": "17e04777256d775f3f661abf87e2d9d182bdd0b7273d1bd73f6044f2424060bc",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/terrasse-camp.png",
+    "rawPath": "results/construction-formes-ui-for-216e4-r-après-remboursement-natif/terrasse-camp.png",
+    "bytes": 69569,
+    "sha256": "12afa31f46e9e76bc8c1eaaf98638ee11609949b40e955682efa0f0e1baf4b13",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/terrasse-demontage-visible.png",
+    "rawPath": "results/construction-formes-ui-for-216e4-r-après-remboursement-natif/terrasse-demontage-visible.png",
+    "bytes": 65829,
+    "sha256": "a81d0bb7d254c0019007b95dd4b47e05b0b6a32eb594b6df0e6d94a688a2d2b2",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/angle-identite-844x390.png",
+    "rawPath": "results/construction-formes-ui-for-53059-cibles-historiques-intactes/angle-identite.png",
+    "bytes": 257214,
+    "sha256": "6b1a388f4494ba57c16f833b81c85593f2b8237d8603a48c98121d664548730c",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/angle-identite-320x480.png",
+    "rawPath": "results/construction-formes-ui-for-dfc9c-cibles-historiques-intactes/angle-identite.png",
+    "bytes": 134088,
+    "sha256": "427d4d9d4abfd1098db576c00efd1083db1daea07c3dd29a88d17595d15951d4",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/porteur-authentique.png",
+    "rawPath": "results/floor-bearing-visual-porte-4fbd4-le-vrai-reçu-et-retry-local/porteur-authentique.png",
+    "bytes": 61922,
+    "sha256": "18a2f3943332f7d3e881c87941a4f3df7b3a6f55e950497b7f1a690e9c7a594f",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/porteur-provisoire.png",
+    "rawPath": "results/floor-bearing-visual-porte-4fbd4-le-vrai-reçu-et-retry-local/porteur-provisoire.png",
+    "bytes": 60121,
+    "sha256": "0928b8c4d4233f18e225d78f26768c11c24489f29037d4aaf40e3e84a81f11d6",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/porteur-casier-j5-paysage.png",
+    "rawPath": "results/floor-bearing-visual-porte-97523-nt-exact-sans-global-freeze/porteur-casier-j5-paysage.png",
+    "bytes": 256566,
+    "sha256": "79e68ec8b6609a5478792dadc5beeb3241ae19d4a4568f584a719e05eed6199b",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/equipement-II-mobile.png",
+    "rawPath": "results/hero-upgrade-native-carnet-7e3dc-les-complets-II-persistants/equipement-II-mobile.png",
+    "bytes": 350709,
+    "sha256": "8b526bdeae2da1a6e4a54b98eda4eb726ec4a992f7d0a15ea8d4544f09a9bf62",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/equipement-base-mobile.png",
+    "rawPath": "results/hero-upgrade-native-carnet-7e3dc-les-complets-II-persistants/equipement-base-mobile.png",
+    "bytes": 346755,
+    "sha256": "656fc4887f166f678e64aeab293e31a417634248279221a0dbb76eada7b6939c",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/tranchant-renforce-mobile.png",
+    "rawPath": "results/hero-upgrade-native-carnet-7e3dc-les-complets-II-persistants/tranchant-renforce-mobile.png",
+    "bytes": 350574,
+    "sha256": "4624bf242fed731af16d3d74dd10ae08147b8968c7627f71725fc553cc71bd9d",
+    "width": 844,
+    "height": 390
+  },
+  {
+    "path": "screens/camp-mixte-porteur.png",
+    "rawPath": "probe-results/mixed-union-Camp-quatre-an-8e882-errasse-J3-et-carnet-intact/camp-mixte-porteur.png",
+    "bytes": 69001,
+    "sha256": "d5c04a2f17784bbdc95d480b04df429bc23aea2a920f497ebcc880b49f747f7c",
+    "width": 320,
+    "height": 480
+  },
+  {
+    "path": "screens/camp-mixte-terrasse.png",
+    "rawPath": "probe-results/mixed-union-Camp-quatre-an-8e882-errasse-J3-et-carnet-intact/camp-mixte-terrasse.png",
+    "bytes": 66794,
+    "sha256": "3690fbf1e41ca23a6f0ff1f57a22e651d1b472534f843f58bafe48f9dc5f7dcb",
+    "width": 320,
+    "height": 480
+  }
+]

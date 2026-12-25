@@ -1,0 +1,87 @@
+{
+  "previousBrowser": 644,
+  "currentBrowser": 647,
+  "previousSpecs": 205,
+  "currentSpecs": 206,
+  "browserAllPriorExactAndOrdered": true,
+  "browserAdded": [
+    {
+      "ancestors": [
+        "carnet-equipement-browser.spec.ts",
+        "Carnet 320×480 tactile"
+      ],
+      "title": "II payé, vraies versions I provisoires jusqu’au retry du pack complet",
+      "ok": true,
+      "tags": [],
+      "tests": [
+        {
+          "timeout": 50000,
+          "annotations": [],
+          "expectedStatus": "passed",
+          "projectId": "",
+          "projectName": "",
+          "results": [],
+          "status": "skipped"
+        }
+      ],
+      "id": "22b6baeb21b8140d38a1-0000157202edbc01a789",
+      "file": "carnet-equipement-browser.spec.ts",
+      "line": 31,
+      "column": 2
+    },
+    {
+      "ancestors": [
+        "carnet-equipement-browser.spec.ts",
+        "Carnet 844×390 tactile"
+      ],
+      "title": "Pic/Cape I acquis sans modèle, vraies reprises I et carnet préservé",
+      "ok": true,
+      "tags": [],
+      "tests": [
+        {
+          "timeout": 50000,
+          "annotations": [],
+          "expectedStatus": "passed",
+          "projectId": "",
+          "projectName": "",
+          "results": [],
+          "status": "skipped"
+        }
+      ],
+      "id": "22b6baeb21b8140d38a1-e0a9e4ffa70fde47e5b0",
+      "file": "carnet-equipement-browser.spec.ts",
+      "line": 57,
+      "column": 2
+    },
+    {
+      "ancestors": [
+        "carnet-equipement-browser.spec.ts",
+        "Carnet 844×390 tactile"
+      ],
+      "title": "mêmes octets fixture I : vrais achats Pic/Veste II, anciens Acquis et carnet exact",
+      "ok": true,
+      "tags": [],
+      "tests": [
+        {
+          "timeout": 50000,
+          "annotations": [],
+          "expectedStatus": "passed",
+          "projectId": "",
+          "projectName": "",
+          "results": [],
+          "status": "skipped"
+        }
+      ],
+      "id": "22b6baeb21b8140d38a1-efd84f9561cbdf831bbd",
+      "file": "carnet-equipement-browser.spec.ts",
+      "line": 71,
+      "column": 2
+    }
+  ],
+  "nativeAllPriorTitlesPreserved": true,
+  "nativeAdded": [
+    "✔ deux vrais achats II : seul le modèle actuellement monté est équipé, sinon l’objet reste acquis",
+    "✔ absence, attente et montage valide après retry : jamais équipé fictif",
+    "✔ propriétaire I : modèle II stale, absence et refus historiques"
+  ]
+}

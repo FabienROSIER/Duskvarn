@@ -1,0 +1,46 @@
+{
+  "inventory_parent": 642,
+  "inventory_union": 644,
+  "files": 205,
+  "browser_added": [
+    [
+      "jonctions-parois-contigues-browser.spec.ts",
+      79,
+      1,
+      "couture Lié native : vraie visée tactile, pose payée, Libre rouge et vrai atelier 320×480",
+      "3705306e15977922bd19-a7c4a22cdb15b73b1866",
+      "",
+      "",
+      [
+        "jonctions-parois-contigues-browser.spec.ts"
+      ]
+    ],
+    [
+      "jonctions-parois-contigues-browser.spec.ts",
+      103,
+      1,
+      "couture Lié native : souris 844×390, déplacer établi payé, Libre refuse et reprise sans frais",
+      "3705306e15977922bd19-23bded3af73eda8388ed",
+      "",
+      "",
+      [
+        "jonctions-parois-contigues-browser.spec.ts"
+      ]
+    ]
+  ],
+  "browser_missing": [],
+  "native_parent": 1153,
+  "native_union": 1162,
+  "native_added": [
+    "vraie couture 45° etabli : pose, coût, face d’usage, reprise",
+    "vraie couture 45° scierie : pose, coût, face d’usage, reprise",
+    "vraie couture 45° jardin : pose, coût, face d’usage, reprise",
+    "vraie couture 45° casier : pose, coût, face d’usage, reprise",
+    "vraie marche sur les deux faces et chaîne de trois murs : chaque couture garde sa paire locale",
+    "vrais murs à intervalle, face inversée et angle : pas d’ancre continue inventée",
+    "mur + vraie fenêtre payée alignée : paire possible et refus de stock intact ; une porte ne devient pas paroi fixe",
+    "maillages Blender réels I/II : couture affleurante ≤1cm et sans pénétration, deux faces",
+    "déplacement réel de l’établi payé : la couture Lié ne refait ni ne débite le meuble, Libre reste rouge"
+  ],
+  "native_missing": []
+}

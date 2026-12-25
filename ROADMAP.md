@@ -1,5 +1,13 @@
 # Duskvarn | Feuille de route
 
+## Staging .134 — porteur Blender, formes et haches V2 (LAB, NO GO publication)
+
+**État laboratoire au 25 décembre 2026 :** candidat version-only après la recette ciblée de l’union .133. Attendre la vraie .133 fusionnée et vérifiée publiquement ; rattacher exactement le candidat à ce main, puis revue/gate 642 et décision distincte. Aucune PR, publication ou version publique .134 anticipée.
+
+- **Livré en LAB :** modèle porteur distinct et ancien vrai Blender provisoire local (activation gratuite, reçu J5 authentique), Camp/placement/aide triangulaire exacts, vrais pictogrammes J3 et carré, hache V2 et badge de niveau réellement monté. Aucun coût, mission ou format de sauvegarde modifié.
+- **Preuves :** [CPU 1150/60, inventaire642/204, ancien lecteur4/4](docs/preuves/union-finale-133-25dec/README.md) et [Chrome ciblé 9/9 réel](docs/preuves/union-finale-133-chrome-25dec/README.md) ; [Camp mixte triple](docs/preuves/union-triple-133-chrome-25dec/README.md), A/B V2 indépendant. Ce ne sont pas les 642 scénarios du gate complet.
+- **Suite :** vérifier l’identité dist/runtime du bump, vrai reparent .133, gate intégral sans écart, revue/autorisation et contrôle du déploiement public. Les lots J6, Massif et autres zones restent distincts, sans promesse de livraison ici.
+
 ## Staging .133 — équipements, ouvrages et réserve authentiques (LAB, NO GO publication)
 
 **État vérifié au 25 décembre 2026, 09 h 09 CET :** .129 reste la dernière version publique vérifiée ([main `77034708`](https://fabienrosier.github.io/Duskvarn/?v=77034708), preuve [publique](https://github.com/FabienROSIER/Duskvarn/blob/07b7a9666e0d9a859068d322d57f5ad867bd8b5e/docs/QA-PUBLIC-129-25DEC.md)). .130 est fusionnée (`72de5a8a824fdcac04db37fafde3a6f0d0abb29a`), sa [recette de production 51747614003](https://github.com/FabienROSIER/Duskvarn/actions/runs/51747614003) reste en cours ; .131 [PR127 draft](https://github.com/FabienROSIER/Duskvarn/pull/127) en [qualification 51748479578](https://github.com/FabienROSIER/Duskvarn/actions/runs/51748479578) ; .132 staging `94526c72` non fusionné. .133 est exclusivement un staging LAB à rattacher à la véritable .132 fusionnée ; aucune publication ni PR .133 anticipée. Les états historiques des sections précédentes sont conservés.

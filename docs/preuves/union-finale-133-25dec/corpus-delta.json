@@ -1,0 +1,50 @@
+{
+  "browser": {
+    "historical": 639,
+    "union": 642,
+    "missing": [],
+    "added": [
+      [
+        "axe-ui.spec.ts",
+        "badge Hache I/II réellement montée, prérequis Acquis, achat carnet réel et Frapper utilisable",
+        "",
+        [
+          "axe-ui.spec.ts",
+          "320×480"
+        ]
+      ],
+      [
+        "axe-ui.spec.ts",
+        "badge Hache I/II réellement montée, prérequis Acquis, achat carnet réel et Frapper utilisable",
+        "",
+        [
+          "axe-ui.spec.ts",
+          "844×390"
+        ]
+      ],
+      [
+        "axe-ui.spec.ts",
+        "Hache II acquise mais modèles absents, base provisoire et réessai : aucune déclaration fictive, aucun coût",
+        "",
+        [
+          "axe-ui.spec.ts",
+          "fallback 844×390"
+        ]
+      ]
+    ],
+    "raw_sha256": "3ef625a0de852fe959080389aab0708b4a5cc34c61bec161444b267e30c75ca4"
+  },
+  "native": {
+    "historical": 1145,
+    "union": 1150,
+    "missing": [],
+    "added": [
+      "la vraie acquisition de base/I/II distingue la recette montée des prérequis, sans muter le carnet",
+      "pack absent ou montage en attente : niveau II acquis ne crée ni badge ni recette équipée",
+      "l’aide distingue toutes les formes triangulaires résolues sans promettre un casier",
+      "l’aide générique du carré reste byte-exact, même pour angle absent ou invalide",
+      "DOM reflet réel : angle Lié, catalogue, retour Libre et autre plan ne laissent pas une aide périmée"
+    ],
+    "raw_sha256": "906ad59428cf848e18c5f680f608703fb59ddc56753eeb9a94c5415fc4729a8d"
+  }
+}

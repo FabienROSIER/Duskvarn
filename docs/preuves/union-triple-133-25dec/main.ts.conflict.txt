@@ -1,0 +1,11 @@
+<<<<<<< FLOOR
+    const square=b.kind==='caillebotis'&&b.angleSol===undefined;
+    title.textContent=(square?floorCampTitle(!!b.floorBearing):b.kind==='fenetre'&&b.windowShutters!==undefined?'Mur à fenêtre II':buildingNames[b.kind]+(b.improved||b.braced||b.kind==='etabli'&&stock(s).bench2?' II':''))+' n° '+b.id.slice(5);
+    title.prepend(planIcon(square?floorCampIcon(!!b.floorBearing):b.kind==='fenetre'&&b.windowShutters!==undefined?'fenetre2':b.kind==='mur'&&b.braced?'mur2':b.kind==='etabli'&&stock(s).bench2?'etabli2':
+      b.kind==='jardin'&&b.improved?'jardin2':b.kind==='scierie'&&b.improved?'scierie2':b.kind));
+=======
+    const deck=b.kind==='caillebotis'&&b.angleSol!==undefined?deckIdentity(b.angleSol):null;
+    title.textContent=(deck?.name??(b.kind==='fenetre'&&b.windowShutters!==undefined?'Mur à fenêtre II':buildingNames[b.kind]+(b.improved||b.braced||b.kind==='etabli'&&stock(s).bench2?' II':'')))+' n° '+b.id.slice(5);
+    title.prepend(planIcon(deck?.icon??(b.kind==='fenetre'&&b.windowShutters!==undefined?'fenetre2':b.kind==='mur'&&b.braced?'mur2':b.kind==='etabli'&&stock(s).bench2?'etabli2':
+      b.kind==='jardin'&&b.improved?'jardin2':b.kind==='scierie'&&b.improved?'scierie2':b.kind)));
+>>>>>>> UI

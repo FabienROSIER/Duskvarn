@@ -1,0 +1,17 @@
+{
+  "legacy-assertion.diff": {
+    "raw_sha256": "03f4ab0512db8fdf8cd3fcde5537e548d5ada358201313aff892bf3fbb066aa1",
+    "expurge_sha256": "dddf733bb6a0f4d527697752877d86fc2d789542447bcebba6a866afd524c091",
+    "replacements": 2
+  },
+  "render.diff": {
+    "raw_sha256": "d305dcbb224ad7c6885eacad2cf7489e86861fc46ce509cd850faa8e6d868ebd",
+    "expurge_sha256": "ecaf004fa8e3e44714de0d29cafeeb20c76b37659838d872b425afc8588b9d2d",
+    "replacements": 2
+  },
+  "red.log": {
+    "raw_sha256": "6d09febb217b87661774b26e2910cb9057f3fcfb3dd250730c84970f8fb9daaf",
+    "expurge_sha256": "b1c2dfe61c7d56bb6c34729f52a481b6f4d33c79801f9469f6115d12746a2b6a",
+    "replacements": 5
+  }
+}

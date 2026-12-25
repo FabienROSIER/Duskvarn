@@ -1,0 +1,254 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ui-hache-133-lab/node_modules/.bin/playwright",
+      "test",
+      "tests/axe-ui.spec.ts",
+      "--workers=1",
+      "--retries=0",
+      "--max-failures=1",
+      "--trace",
+      "off",
+      "--reporter=list,json",
+      "--output=/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/qa-ui-badge-browser/test-results"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ui-hache-133-lab/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ui-hache-133-lab/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/qa-ui-badge-browser/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ui-hache-133-lab/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/qa-ui-badge-browser/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ui-hache-133-lab/tests",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ui-hache-133-lab/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49658",
+          "trace": "off",
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49658 --strictPort",
+      "url": "http://127.0.0.1:49658",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "axe-ui.spec.ts",
+      "file": "axe-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "320×480",
+          "file": "axe-ui.spec.ts",
+          "line": 26,
+          "column": 76,
+          "specs": [
+            {
+              "title": "badge Hache I/II réellement montée, prérequis Acquis, achat carnet réel et Frapper utilisable",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 23223,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:25:10.426Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "813964364585eeffdd42-e0cb9e7f3c314786b404",
+              "file": "axe-ui.spec.ts",
+              "line": 28,
+              "column": 2
+            }
+          ]
+        },
+        {
+          "title": "844×390",
+          "file": "axe-ui.spec.ts",
+          "line": 26,
+          "column": 76,
+          "specs": [
+            {
+              "title": "badge Hache I/II réellement montée, prérequis Acquis, achat carnet réel et Frapper utilisable",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 43578,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:25:33.781Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "813964364585eeffdd42-2ab16cb338a8c8a8b411",
+              "file": "axe-ui.spec.ts",
+              "line": 28,
+              "column": 2
+            }
+          ]
+        },
+        {
+          "title": "fallback 844×390",
+          "file": "axe-ui.spec.ts",
+          "line": 36,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Hache II acquise mais modèles absents, base provisoire et réessai : aucune déclaration fictive, aucun coût",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 100000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 33770,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:26:17.364Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "813964364585eeffdd42-4dcadf217a4ca58e53ee",
+              "file": "axe-ui.spec.ts",
+              "line": 37,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-25T09:25:08.657Z",
+    "duration": 102566.605,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,7 @@
+Pic tris 232 enveloppe [-0.3255000114440918, -0.18000000715255737, -0.15490800142288208, 0.41850000619888306, 0.6050000190734863, 0.18872351944446564] unchanged exact
+Veste tris 1008 enveloppe [-0.5189999938011169, 1.3360670804977417, -0.24435000121593475, 0.5189999938011169, 1.8850393295288086, 0.36178916692733765] unchanged exact
+Traceback (most recent call last):
+  File "<art>/verifier-pack-v2.py", line 20, in <module>
+    else:assert p!=p0,(name,'nouvelle tête absente: positions identiques au témoin')
+                ^^^^^
+AssertionError: ('Hache1', 'nouvelle tête absente: positions identiques au témoin')

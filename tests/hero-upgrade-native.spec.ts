@@ -1,7 +1,7 @@
 import {expect,test} from '@playwright/test';
 import {newWorld,stock,serialize,restore} from '../src/world.ts';
 const key='duskvarn-v1-1';
-const asset=/\/assets\/heros-lisibilite-[^?]+\.glb(?:\?.*)?$/;
+const asset=/\/assets\/heros-lisibilite-v2-[^?]+\.glb(?:\?.*)?$/;
 test.use({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
 function state(){const s=newWorld(42);s.axe=true;s.atelier={...stock(s),planche:20,corde:20,pic:true,lame:false,cape:true,bench2:true};s.bag={bois:8,pierre:20,fibre:20,baies:0};s.buildings.push({id:'pose-1',kind:'etabli',x:s.player.x+1,z:s.player.z,a:0});return s;}
 test('carnet natif : base, tranchant, puis modèles complets II persistants',async({page},info)=>{

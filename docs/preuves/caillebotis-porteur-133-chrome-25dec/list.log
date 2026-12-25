@@ -1,0 +1,11 @@
+Listing tests:
+  approvisionnement-ui.spec.ts:69:2 › appoint réel gardé › vrai casier porté : transport du plancher arrêté, reprise réelle obligatoire, puis appoint
+  floor-bearing-visual.spec.ts:19:1 › porteur 320×480 : activation gratuite, auto-casier même en panne optionnelle, vrai reçu et retry local
+  floor-bearing-visual.spec.ts:33:1 › porteur 844×390 : ancien vrai carnet, J5 sur base provisoire et nouveau vrai porteur, paiement exact sans global freeze
+  plancher-porteur-acces.spec.ts:14:78 › dernier accès casier porté : même refus aperçu et paiement 1280×720
+  plancher-porteur-acces.spec.ts:14:78 › dernier accès casier porté : même refus aperçu et paiement 320×480
+  plancher-porteur.spec.ts:17:2 › P1a support explicite, vrai GLB et carnet · 1280×720
+  plancher-porteur.spec.ts:17:2 › P1a support explicite, vrai GLB et carnet · 320×480
+  plancher-porteur.spec.ts:17:2 › P1a support explicite, vrai GLB et carnet · 844×390
+  plancher-porteur.spec.ts:100:1 › P1a modèle de plancher manquant : marche bloquée puis vrai pack rechargé
+Total: 9 tests in 4 files

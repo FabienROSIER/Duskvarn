@@ -5,6 +5,8 @@ import {releaseStaticModel} from './detruire-maillage.ts';
 export type AtelierPart=T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>;
 type PartName='WorkbenchII'|'Caillebotis';
 export type AtelierPack=Record<PartName,AtelierPart>;
+const ATELIERS_SHA256='68adc7da43c2aac0cc16fb097237d7770719d3abbb81f28f8a12aa66c45e7738';
+const authenticatedSquares=new WeakMap<AtelierPack,{root:T.Object3D;part:AtelierPart;geometry:AtelierPart['geometry'];material:AtelierPart['material'];map:AtelierPart['material']['map']}>();
 const measures={
   WorkbenchII:{tris:1932,min:[-1.053066,-.117949,-.500286],max:[1.142,1.321,.506778]},
   Caillebotis:{tris:456,min:[-.749,-.15,-.7335],max:[.749,.1124,.7335]},
@@ -33,9 +35,21 @@ export function selectAtelierPack(scene:T.Object3D):AtelierPack|null{
     {WorkbenchII:parts.WorkbenchII,Caillebotis:parts.Caillebotis}:null;
 }
 
+// The existing validated historical physical square is the only allowed
+// provisional bearing mesh. Authenticate once before the same parse/slot.
 export async function makeAteliers(url:string){
-  const {scene}=await new GLTFLoader().loadAsync(url);
+  const response=await fetch(url);if(!response.ok)throw Error('Ateliers Blender : transport indisponible');
+  const raw=await response.arrayBuffer(),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),b=>b.toString(16).padStart(2,'0')).join('');
+  if(raw.byteLength!==224024||digest!==ATELIERS_SHA256)throw Error('Ateliers Blender : empreinte GLB invalide');
+  const {scene,animations}=await new GLTFLoader().parseAsync(raw,'');
   const model=selectAtelierPack(scene);
-  if(!model){releaseStaticModel(scene);throw Error('Ateliers Blender : pièces, pivots, UV ou enveloppes non conformes');}
-  return {model,dispose:()=>releaseStaticModel(scene)};
+  if(!model||animations.length){releaseStaticModel(scene);throw Error('Ateliers Blender : pièces, pivots, UV ou enveloppes non conformes');}
+  const part=model.Caillebotis;authenticatedSquares.set(model,{root:scene,part,geometry:part.geometry,material:part.material,map:part.material.map});
+  let dead=false;return {model,dispose(){if(!dead){dead=true;authenticatedSquares.delete(model);releaseStaticModel(scene);}}};
+}
+export function authenticatedSquarePart(pack:AtelierPack|undefined){
+  const accepted=pack&&authenticatedSquares.get(pack);if(!pack||!accepted||pack.Caillebotis!==accepted.part||accepted.part.parent!==accepted.root||accepted.part.geometry!==accepted.geometry||accepted.part.material!==accepted.material||accepted.material.map!==accepted.map)return;
+  accepted.part.updateWorldMatrix(true,false);const identity=new T.Matrix4().elements;
+  if([accepted.root,accepted.part].some(o=>o.matrixWorld.elements.some((v,i)=>!Number.isFinite(v)||Math.abs(v-identity[i])>1e-5)))return;
+  return accepted.part;
 }

@@ -1,0 +1,16 @@
+# LAB .133 — caillebotis porteur Blender, preuve CPU (25 décembre)
+Source testée **c5b8f46121d2bea0fadc928eb6eb20f6dea37c80** · tree **2e53c271bb4a4e208c9562ec1863e9fa5b345795** · archive locale exacte 2249 blobs, également relecture remote complète sans troncature ni divergence.
+Parents : .133 staging 16d0f2db983d228ae0ca0777189e85bacba8a181 + art éditable a113897ff1c091cfb2e2eaf70e45d56a37b5d04f. Aucun changement de version.
+## Contrat et tests
+- RED réel 6/6 : module absent + GLB historique altéré non refusé ; GREEN ciblé 14/14 réel (mêmes tests), décodage GLTFLoader des vrais octets, receipt, timeout et libération tardive. Le module strict est utilisé par le renderer réel.
+- Le caillebotis carré garde la géométrie native de pose, empreinte et niveau +11,24 cm. Aucun coût d'activation, aucun changement de world / carnets / sessions / recettes / stock / package / version. La source éditable, atlas, GLB et studio étaient déjà vérifiés dans art/caillebotis-porteur. Les triangles/J3 ne sont pas modifiés.
+- Nouveau GLB optionnel exact : 43634d55c2d05f49181253b7c930d9b99e24e3c749ce650401d292a923223cc5 ; ancien pack Ateliers inchangé 68adc7da43c2aac0cc16fb097237d7770719d3abbb81f28f8a12aa66c45e7738 ; mêmes empreintes dans dist. Hash de contenu avant décodage, association d'identité réelle, géométrie et matériaux d'origine. Le modèle porteur n'est demandé qu'en état actif. Échec de ce modèle optionnel = ancien vrai Blender affiché explicitement provisoire, sans blocage additionnel du jeu ni de l'auto-casier. Retry local Camp, sans changer l'inventaire. J5 accepte seulement un reçu actif effectivement monté, nouveau ou ancien authentifié provisoire ; le propriétaire, la scène et la pose doivent correspondre.
+- UI Camp titre et picto séparés, ancien état / provisoire / authentique monté, retry local, ancien libellé et commandes activation/déclassement/sur caillebotis préservés. Pause expose l'état optionnel ; aucun ajout au guard. La taille tactile et le rendu effectif attendent la vraie recette Chrome.
+## Gates CPU réels sur environnement cloud, CPU1
+- Native : **1138/1138**, 0 skip/cancel/fail, 129,179 s — raw compressé (gzip sans date).
+- Python CI : **60/60** ; typecheck code retour 0, log vide ; build code retour 0, .133 inchangée. Warning gros bundle historique, warning import dynamique rendu statique par le nouveau receipt (non bloquant). Dist manifest et hashes fournis.
+- Playwright **inventaire uniquement** : 636 cas, 202 fichiers, 634 anciens tous présents et 2 nouveaux ; `--list --forbid-only`, pas d'exécution de navigateur. Les compteurs « skipped » du list reporter ne sont pas des tests exécutés.
+- Vrai ancien lecteur de 63eb7ed (hashes contrôlés par test) : **4/4**, 8 permutations primaire/secours, fixtures générées fraîches identiques octet pour octet au lot cumul précédent.
+- Source locale et GitHub tree identiques (seuls 23 art add-only et 7 source/test chemins varient vs staging).
+## Absence de preuve navigateur
+Les 2 nouveaux scénarios `tests/floor-bearing-visual.spec.ts` sont préparés, NON EXÉCUTÉS, en attente de créneau Chrome du coordinateur. Prévoir les 2 nouveaux, 4 P1a historiques, receipt J5 et panne/retry Ateliers. Pas de validation visuelle navigateur, aucune main/PR/publication de production.

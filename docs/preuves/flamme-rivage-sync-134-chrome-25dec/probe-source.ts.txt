@@ -1,0 +1,79 @@
+import {expect,test,type Page} from '@playwright/test';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {newWorld,place,serialize,restore,hearthBurns,warmth,type State} from '../../dusk134-flamme-lab-25dec/src/world.ts';
+import {waitRefugeReady} from '../../dusk134-flamme-lab-25dec/tests/refuge-ready.ts';
+const key='duskvarn-v1-1',route=/\/rivage-restant-[^?]+\.glb(?:\?.*)?$/;
+const raw=readFileSync(new URL('../../dusk134-flamme-lab-25dec/src/assets/rivage-restant.glb',import.meta.url));
+const len=raw.readUInt32LE(12),j=JSON.parse(raw.toString('utf8',20,20+len)),node=j.nodes.find((x:any)=>x.name==='flame'),part=j.meshes[node.mesh].primitives[0];
+function view(i:number){const a=j.accessors[i],v=j.bufferViews[a.bufferView];return raw.subarray(28+len+v.byteOffset,28+len+v.byteOffset+v.byteLength);}
+const expected={position:view(part.attributes.POSITION).toString('base64'),color:view(part.attributes.COLOR_0).toString('base64'),index:view(part.indices).toString('base64')};
+const hashes=Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,createHash('sha256').update(Buffer.from(v,'base64')).digest('hex')]));
+function fixture(t:number){
+ const s=newWorld(42);s.t=t;s.dawn=true;s.bag={bois:12,pierre:8,fibre:4,baies:0};Object.assign(s.player,{x:-8,z:5.2,a:0,temp:55});
+ expect(place(s,'feu',{x:-8,z:8},0).ok).toBe(true);return s;
+}
+async function instrument(p:Page,s:State){
+ await p.addInitScript(({key,raw,expected})=>{
+  if(!localStorage.getItem(key))localStorage.setItem(key,raw);
+  const bytes=Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,Uint8Array.from(atob(v),c=>c.charCodeAt(0))]));
+  const stats={uploads:{position:0,color:0,index:0},draws:0,matchingIndexDraws:0,drawsWithExactAttributes:0};
+  (window as any).__flameProbe=stats;
+  // Observation only: reads WebGL buffer bytes and the actual draw/attribute bindings.
+  // Every original WebGL method is called with its original arguments unchanged.
+  const proto=WebGL2RenderingContext.prototype,known=new WeakMap<object,string>();
+  const upload=proto.bufferData,draw=proto.drawElements;
+  proto.bufferData=function(target:number,data:any,usage:number,...rest:any[]){
+   if(ArrayBuffer.isView(data)&&rest.length===0){
+    const arr=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
+    for(const [name,want] of Object.entries(bytes)){
+     if(arr.length===want.length&&arr.every((v,i)=>v===want[i])){
+      const binding=target===this.ARRAY_BUFFER?this.ARRAY_BUFFER_BINDING:target===this.ELEMENT_ARRAY_BUFFER?this.ELEMENT_ARRAY_BUFFER_BINDING:0;
+      if(binding){const buffer=this.getParameter(binding);if(buffer){known.set(buffer,name);(stats.uploads as any)[name]++;}}
+     }
+    }
+   }
+   return (upload as any).call(this,target,data,usage,...rest);
+  } as any;
+  proto.drawElements=function(mode,count,type,offset){
+   if(count===2400&&type===this.UNSIGNED_SHORT&&known.get(this.getParameter(this.ELEMENT_ARRAY_BUFFER_BINDING))==='index'){
+    stats.matchingIndexDraws++;
+    const program=this.getParameter(this.CURRENT_PROGRAM);
+    if(program){
+     const loc=this.getAttribLocation(program,'position'),col=this.getAttribLocation(program,'color');
+     if(loc>=0&&col>=0&&known.get(this.getVertexAttrib(loc,this.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING))==='position'&&known.get(this.getVertexAttrib(col,this.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING))==='color'){
+      stats.drawsWithExactAttributes++;stats.draws++;
+     }
+    }
+   }
+   return draw.call(this,mode,count,type,offset);
+  };
+ },{key,raw:serialize(s),expected});
+}
+const stats=(p:Page)=>p.evaluate(()=>({...((window as any).__flameProbe)}));
+const read=async(p:Page)=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
+test('flamme Blender exacte réellement dessinée sous panne Rivage et retry, éteinte sous pluie',async({browser},info)=>{
+ test.setTimeout(75000);
+ const c=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'}),p=await c.newPage();let allow=false,requests=0;const errors:string[]=[];
+ try{
+  const s=fixture(219);expect(hearthBurns(s,s.buildings[0])).toBe(true);await instrument(p,s);
+  p.on('pageerror',e=>errors.push(e.message));await p.route(route,r=>{requests++;return allow?r.continue():r.abort();});
+  await p.goto('/');await p.locator('#continue').tap();await waitRefugeReady(p);
+  const scene=p.locator('#scene');await expect(scene).toHaveAttribute('data-foyer','blender',{timeout:14000});await expect(scene).toHaveAttribute('data-rivage','secours');await expect(scene).toHaveAttribute('data-foyer-flamme','allumee');
+  await expect.poll(async()=> (await stats(p)).drawsWithExactAttributes).toBeGreaterThan(0);
+  const failed=await stats(p);expect(failed.uploads.position).toBeGreaterThan(0);expect(failed.uploads.color).toBeGreaterThan(0);expect(failed.uploads.index).toBeGreaterThan(0);expect(requests).toBe(1);
+  await p.screenshot({path:info.outputPath('flamme-blender-panne.png')});
+  await p.locator('#pause').tap();const before=await p.evaluate(k=>localStorage.getItem(k)!,key);expect((await read(p)).bag).toEqual(s.bag);expect((await read(p)).buildings).toEqual(s.buildings);
+  allow=true;await p.locator('#retry-models').tap();await expect(scene).toHaveAttribute('data-rivage','blender',{timeout:15000});expect(requests).toBe(2);expect(await p.evaluate(k=>localStorage.getItem(k)!,key)).toBe(before);
+  await p.locator('#resume').tap();const afterRetry=await stats(p);await expect.poll(async()=> (await stats(p)).drawsWithExactAttributes).toBeGreaterThan(afterRetry.drawsWithExactAttributes);await expect(scene).toHaveAttribute('data-foyer-flamme','allumee');
+  const nominal=await stats(p);expect(nominal.uploads).toEqual(failed.uploads);expect((await read(p)).bag).toEqual(s.bag);expect((await read(p)).buildings).toEqual(s.buildings);
+  await p.screenshot({path:info.outputPath('flamme-blender-retry.png')});expect(errors).toEqual([]);
+  // Separate real native wet fixture, no synthetic visibility toggle, same fire pose/cost.
+  const wet=fixture(634);expect(hearthBurns(wet,wet.buildings[0])).toBe(false);
+  const c2=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'}),q=await c2.newPage();
+  try{await instrument(q,wet);await q.goto('/');await q.locator('#continue').tap();await waitRefugeReady(q);await expect(q.locator('#scene')).toHaveAttribute('data-foyer','blender');await expect(q.locator('#scene')).toHaveAttribute('data-foyer-flamme','eteinte');await expect(q.locator('#time')).toContainText('Pluie');
+   const extinguished=await stats(q);expect(extinguished.drawsWithExactAttributes).toBe(0);expect(warmth(await read(q)).fire).toBe(false);await q.screenshot({path:info.outputPath('flamme-eteinte.png')});
+   writeFileSync(info.outputPath('draw-proof.json'),JSON.stringify({hashes,failed,nominal,extinguished,requests},null,2));
+  }finally{await c2.close();}
+ }finally{await c.close();}
+});

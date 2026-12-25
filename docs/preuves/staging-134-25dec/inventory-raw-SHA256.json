@@ -1,0 +1,7 @@
+{
+  "raw_sha256": "041246bf425986e8bbb97bdcad4c40d385d275890530b35522e5798817ba65d4",
+  "raw_bytes": 459868,
+  "expurge_sha256": "9d4b768f8fe0c0e707e2dbf694de6cf7c5eba02b3507bee3728053166211405f",
+  "path_redactions": 8,
+  "method": "Only absolute workspace root replaced by <WORKSPACE>; list reporter, identity and results unchanged."
+}

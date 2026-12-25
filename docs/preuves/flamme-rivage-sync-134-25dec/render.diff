@@ -1,0 +1,53 @@
+--- <WORKSPACE>/dusk134-staging-25dec/src/render.ts	2026-12-25 09:37:31.776670783 +0100
++++ <WORKSPACE>/dusk134-flamme-lab-25dec/src/render.ts	2026-12-25 11:05:45.912807464 +0100
+@@ -22,6 +22,7 @@
+ import {mountAiguilles,detachCalcaire,aiguillesCalcaireName} from './calcaire-visual.ts';
+ import {makeClochesQuayView,makeQuaiCloches} from './quai-cloches-blender.ts';
+ import {rivageBakedGeometry} from './rivage-resources-baked.ts';
++import {makeRivageFlame} from './rivage-flame-baked.ts';
+ import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
+ import {makeFenetre} from './fenetre-blender.ts';
+ import {makeFenetreII,createWindowIIMount,applyWindowIIState,mountedWindowIIRig,windowIIMountKey} from './fenetre-ii-blender.ts';
+@@ -155,7 +156,6 @@
+ const warnMat = new T.MeshBasicMaterial({ color: 0xfb9870, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide });
+ 
+ // The drawing kit merges authored mesh instances and world effects into vertex-colour batches.
+-const sharp = new T.IcosahedronGeometry(1, 0);
+ const pivotY = v3(0, 1, 0);
+ class Clay {
+   private p: number[] = [];
+@@ -410,14 +410,6 @@
+   const warning=sculpt(marks,warnMat); group.add(warning);
+   return {group,warning};
+ }
+-function flameMesh() {
+-  return new Clay().shape(sharp,0xef7537,-.14,.56,.015,.27,.56,.235,.13,.15,.25)
+-    .shape(sharp,0xe56b32,.16,.62,.006,.225,.61,.215,.05,.24,-.26)
+-    .shape(sharp,0xffa64a,-.06,.58,-.02,.282,.55,.249,.23,.19,-.17)
+-    .shape(sharp,0xffd791,.11,.50,.113,.141,.477,.155,-.10,.26,-.26)
+-    .shape(sharp,0xffe6a3,-.091,.34,.144,.146,.271,.171,.16,.12,.26).geometry();
+-}
+-
+ function landmarkModels(){
+   return {stele:makeStele(),...makeWinchRivage()};
+ }
+@@ -961,7 +953,7 @@
+   // Keep the GLB model contract separate from procedural harvest accents.
+   const foliage={trunk:rivageBakedGeometry('trunk'),crown:rivageBakedGeometry('crown'),stump:rivageBakedGeometry('stump'),logs:rivageBakedGeometry('logs'),rocks:rivageBakedGeometry('rocks'),reeds:rivageBakedGeometry('reeds'),berry:rivageBakedGeometry('berry')};
+   const farmEmpty=new T.BufferGeometry(),bed=farmEmpty,mill=farmEmpty,blade=farmEmpty,crops=farmEmpty,flax=farmEmpty,berries=farmEmpty,stack=farmEmpty;
+-  const covers=[new T.BufferGeometry(),new T.BufferGeometry()] as const, fencing=new T.BufferGeometry(), base=new T.BufferGeometry(), flame=flameMesh();
++  const covers=[new T.BufferGeometry(),new T.BufferGeometry()] as const, fencing=new T.BufferGeometry(), base=new T.BufferGeometry(), flame=makeRivageFlame();
+   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
+   const dock=landmarkModels();
+   canvas.dataset.stele="blender";
+@@ -1508,8 +1500,9 @@
+   let loadedParts:typeof parts|undefined,refreshSites=false;
+   // Le résiduel réseau garde ses 18 nœuds historiques. La stèle, le trio et la corniche
+   // legacy sont délibérément absents des cibles : aucune reconnexion, aucun remplacement.
++  // La flamme est également l’octet Blender synchrone, partagé et jamais écrasé par le réseau.
+   const models={...networkParts,
+-    frame:covers[0],canvas:covers[1],wall:fencing,hearth:base,flame};
++    frame:covers[0],canvas:covers[1],wall:fencing,hearth:base};
+   let loadingRivage=false;
+   async function loadDecor(){
+     if(loadingRivage||loadedParts||dead)return;

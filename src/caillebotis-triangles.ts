@@ -2,6 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {releaseStaticModel} from './detruire-maillage.ts';
 import {triangle} from './jonctions.ts';
+import {triangleBaseAngle} from './construction-formes-ui.ts';
 import type {AtelierPart} from './ateliers-blender.ts';
 
 const contract={Caillebotis45:216,Caillebotis90:180,Caillebotis135:156} as const;
@@ -45,8 +46,8 @@ export async function makeTrianglePack(url:string){
  * échelle X/Z positive pour conserver précisément le contour analytique, Y inchangé.
  * Les lattes, UV, normales et géométries demeurent ceux du fichier Blender. */
 export function triangleVariant(pack:TrianglePack|undefined,angle:number):Variant|undefined{
-  if(!pack||!Number.isInteger(angle)||angle<40||angle>140)return;
-  const base=angle<=67?45:angle<=112?90:135;
+  const base=triangleBaseAngle(angle);
+  if(!pack||base===undefined)return;
   const src=triangle(base),dst=triangle(angle),part=pack[`Caillebotis${base}`];
   return {part,scale:[dst.largeur/src.largeur,1,dst.demi/src.demi]};
 }

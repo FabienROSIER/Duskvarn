@@ -1,0 +1,23 @@
+{
+  "historical": 634,
+  "total": 636,
+  "added": [
+    [
+      "floor-bearing-visual.spec.ts",
+      19,
+      "porteur 320×480 : activation gratuite, auto-casier même en panne optionnelle, vrai reçu et retry local",
+      "",
+      ""
+    ],
+    [
+      "floor-bearing-visual.spec.ts",
+      33,
+      "porteur 844×390 : ancien vrai carnet, J5 sur base provisoire et nouveau vrai porteur, paiement exact sans global freeze",
+      "",
+      ""
+    ]
+  ],
+  "missing": [],
+  "files": 202,
+  "raw_SHA256": "9d84b7262dd594711d3f141761957ff62cb3fc24baf0f5eca41b95d8d1a7ec46"
+}
