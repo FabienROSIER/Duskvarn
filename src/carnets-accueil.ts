@@ -1,17 +1,26 @@
 import {readClochesSession,nomsExcursion} from './cloches-session.ts';
 import {slotBytes} from './carnet-ecriture.ts';
-import {futureCarnet,restore,type State} from './world.ts';
+import {CONSTRUCTION_WINDOW_CAPABILITY,futureCarnet,restore,type State} from './world.ts';
 
 export const ids=['1','2','3'];
 export const saveKey=(id:string)=>'duskvarn-v1-'+id;
 export type CarnetConflictCandidate={source:'primary'|'backup';raw:string;label:string;capabilities:('forge'|'craie')[]};
 export const newerCarnetMessage='Rouvre ce carnet avec une version plus récente du jeu.';
-export function readCarnet(id:string,withCloches=false){
+// Identify a window capability independently of the asset lifecycle.
+// Default readers preserve both copies until the integrated caller proves availability.
+export function windowWallModelUnavailable(raw:string|null):boolean{
+  if(raw===null)return false;
+  try{const j=JSON.parse(raw);return Array.isArray(j?.requires)&&j.requires.includes(CONSTRUCTION_WINDOW_CAPABILITY);}
+  catch{return false;}
+}
+export type WindowEntry={guardedEntry?:boolean;modelReady?:boolean};
+export function readCarnet(id:string,withCloches=false,windowEntry:WindowEntry={}){
   const bytes=slotBytes(localStorage,saveKey(id));
   const {raw,backup}=bytes;
   const qualified=(value:string|null)=>withCloches&&value?readClochesSession(value):null;
   const current=qualified(raw),secondary=qualified(backup);
-  const future=(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
+  const windowModelBlocked=!(windowEntry.guardedEntry&&windowEntry.modelReady)&&(windowWallModelUnavailable(raw)||windowWallModelUnavailable(backup));
+  const future=windowModelBlocked||(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
   const progressed=(s:ReturnType<typeof readClochesSession>)=>!!(s?.seen||s?.excursion);
   // The acquired capabilities are monotone in a single playthrough. If the two readable copies
   // each own a capability that the other lacks, they cannot be ordered as older/newer. Refusing
@@ -34,8 +43,8 @@ export function readCarnet(id:string,withCloches=false){
   const state=blocked?null:withCloches?session?.world??null:(raw&&restore(raw))||(backup&&restore(backup))||null;
   const selectedRaw=blocked?null:withCloches?(session===current&&session?raw:session?backup:null):raw&&restore(raw)?raw:state?backup:null;
   // Do not rotate either branch of a conflict, or a readable obsolete primary over its only successor.
-  const canRotate=(value:string)=>!blocked&&!protectBackup&&!!readClochesSession(value);
-  return {bytes,state,future,divergent,candidates,session,selectedRaw,canRotate};
+  const canRotate=(value:string)=>!blocked&&!protectBackup&&(!windowWallModelUnavailable(value)||!!windowEntry.guardedEntry&&!!windowEntry.modelReady)&&!!readClochesSession(value);
+  return {bytes,state,future,divergent,candidates,session,selectedRaw,canRotate,windowModelBlocked};
 }
 export function gameTime(t:number){
   const local=(6*60+Math.floor((t%900)*1.6))%1440;
@@ -53,7 +62,7 @@ export function download(raw:string,name:string){
 export type CarnetImport={id:string}|{error:string};
 export function setupCarnets(
   resume:(id:string,s:State)=>void,removed:(id:string)=>void,
-  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,resumeReady:()=>boolean=()=>true
+  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,resumeReady:()=>boolean=()=>true,windowOptions:()=>WindowEntry=()=>({}),retryWindow:()=>void=()=>{}
 ){
   const dialog=document.querySelector<HTMLDialogElement>('#carnets')!;
   const list=document.getElementById('carnet-list')!;
@@ -71,12 +80,12 @@ export function setupCarnets(
   }
   function render(text:string,full=false){
     list.replaceChildren();
-    const entries=ids.map(id=>({id,...readCarnet(id,withCloches)}));
+    const entries=ids.map(id=>({id,...readCarnet(id,withCloches,windowOptions())}));
     const hasFree=entries.some(e=>e.bytes.raw===null&&e.bytes.backup===null);
     message.textContent=full&&entries.some(e=>e.divergent)?'Aucun carnet libre. Exporte les versions à préserver ; aucun carnet divergent ne sera écrasé.':
       full&&entries.some(e=>e.future)?'Aucun carnet libre. Les carnets plus récents restent intacts.':text;
     fileButton.hidden=false;
-    for(const {id,state,session,selectedRaw,bytes:{raw,backup},future,divergent,candidates} of entries){
+    for(const {id,state,session,selectedRaw,bytes:{raw,backup},future,divergent,candidates,windowModelBlocked} of entries){
       const row=document.createElement('section');
       list.append(row);
       const title=document.createElement('strong');
@@ -85,8 +94,9 @@ export function setupCarnets(
       row.append(title);
       if(future){
         const detail=document.createElement('p');
-        detail.textContent=newerCarnetMessage;
+        detail.textContent=windowModelBlocked?'Mur à fenêtre I : attends le vrai modèle. Les deux copies restent intactes.':newerCarnetMessage;
         row.append(detail);
+        if(windowModelBlocked)row.append(button('Réessayer le Mur à fenêtre I',retryWindow));
         continue;
       }
       if(divergent){
@@ -132,7 +142,7 @@ export function setupCarnets(
       row.append(actions);
       if(state){const resumeButton=button('Reprendre',()=>{
         if(!resumeReady()){message.textContent='Attends le modèle du Naufragé ou retourne à l’accueil pour réessayer.';return;}
-        const latest=readCarnet(id,withCloches).state;
+        const latest=readCarnet(id,withCloches,windowOptions()).state;
         if(!latest){render('Ce carnet a changé.');return;}
         dialog.close();
         resume(id,latest);
@@ -185,6 +195,7 @@ export function setupCarnets(
     if('error' in result)message.textContent=result.error;
     else render('Partie importée dans le carnet '+result.id+'. Sélectionne Reprendre pour l’ouvrir.');
   });
+  dialog.addEventListener('fenetre-model-status',()=>{if(dialog.open&&!fileButton.hidden)render('État du modèle actualisé ; les carnets restent intacts.');});
   manage.onclick=()=>open();
   document.getElementById('close-carnets')!.onclick=()=>dialog.close();
   return open;

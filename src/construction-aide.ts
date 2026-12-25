@@ -7,6 +7,7 @@ export const buildHelp = {
   feu: ['Foyer', 'Réchauffe à proximité. Pose-le sous un toit pour le garder allumé sous la pluie.'],
   porte: ['Porte', 'Requiert un établi à proximité. Ouvre-la ou ferme-la depuis chaque côté.'],
   mur: ['Mur', 'Bloque une charge. Reste derrière, loin des extrémités.'],
+  fenetre: ['Mur à fenêtre I', 'Établi à proximité · ne se traverse pas. Aucun abri de vent ni protection de combat.'],
   toit: ['Toit', 'Coupe la pluie. Pose-le au-dessus d’un foyer pour protéger aussi le feu.'],
   etabli: ['Établi', 'Permet de fabriquer pic, cape et tranchant. À côté, ouvre Fabriquer → Établi.'],
   jardin: ['Potager', 'Fait pousser baies et lin. À côté, ouvre Fabriquer → Camp pour semer puis récolter.'],

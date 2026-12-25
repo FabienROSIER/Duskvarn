@@ -20,6 +20,8 @@ import {mountAiguilles,detachCalcaire,aiguillesCalcaireName} from './calcaire-vi
 import {makeClochesQuayView,makeQuaiCloches} from './quai-cloches-blender.ts';
 import {rivageBakedGeometry} from './rivage-resources-baked.ts';
 import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
+import {makeFenetre} from './fenetre-blender.ts';
+import {mountedFenetrePart,windowMountKey} from './fenetre-display.ts';
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
 import {makeFoursScene,type FoursView} from './fours-visual.ts';
 import {makeFerrureBatch,type FerrureVisualFoot} from './ferrures-visual.ts';
@@ -964,14 +966,14 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     v3(-.749,0,-.71535),v3(.749,0,-.71535),v3(.749,0,.717),v3(-.749,0,.717)]);
   const floorOutline=new T.LineLoop(floorOutlineGeo,new T.LineBasicMaterial({color:0xffe6a3,depthWrite:false}));
   stage.add(floorOutline);floorOutline.visible=false;
-  const ghosts:Record<Kind,T.Group>={auvent:new T.Group(),caillebotis:new T.Group(),casier:new T.Group(),jardin:new T.Group(),scierie:new T.Group(),etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),porte:new T.Group(),toit:new T.Group()};
+  const ghosts:Record<Kind,T.Group>={auvent:new T.Group(),caillebotis:new T.Group(),casier:new T.Group(),jardin:new T.Group(),scierie:new T.Group(),etabli:new T.Group(),feu:new T.Group(),mur:new T.Group(),porte:new T.Group(),fenetre:new T.Group(),toit:new T.Group()};
   const fireGhost=mesh(base,previewMat);
   ghosts.feu.add(fireGhost,mesh(flame,previewMat));
   const gardenGhost=mesh(bed,previewMat);
   const sawGhost=mesh(mill,previewMat),bladeGhost=mesh(blade,previewMat);
   bladeGhost.position.y=bladeHeight;
   ghosts.jardin.add(gardenGhost);ghosts.scierie.add(sawGhost,bladeGhost);
-  let doorGhost:ReturnType<typeof doorVisual>|undefined;
+  let doorGhost:ReturnType<typeof doorVisual>|undefined,fenetreGhost:T.Mesh|undefined;
   let canopyGhost:ReturnType<typeof canopyVisual>|undefined,canopyVeil:T.MeshStandardMaterial|undefined;
   const canopySight=makeCanopySightTest(),canopyTarget=new T.Vector3();
   const wallGhost=mesh(fencing,previewMat);ghosts.mur.add(wallGhost);
@@ -979,7 +981,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const previewClothMat=previewMat.clone();previewClothMat.side=T.DoubleSide;previewClothMat.forceSinglePass=true;
   ghosts.toit.add(roofGhostFrame,roofGhostCloth);
   for(const g of Object.values(ghosts)) {g.visible=false;g.renderOrder=5;preview.add(g);}
-  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,atelier?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh,door?:ReturnType<typeof doorVisual>,canopy?:ReturnType<typeof canopyVisual>}>();
+  const structures=new Map<string,{b:State['buildings'][number],root:T.Group,atelier?:T.Mesh,garden?:T.Mesh,saw?:T.Mesh,cutter?:T.Mesh,produce?:T.Mesh,fruit?:T.Mesh,roof?:T.Mesh,roofFrame?:T.Mesh,fire?:T.Mesh,hearth?:T.Mesh,wall?:T.Mesh,fenetre?:T.Mesh,door?:ReturnType<typeof doorVisual>,canopy?:ReturnType<typeof canopyVisual>}>();
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let stateSeed=-1, liveSeed=-1, azimuth=0, angleTarget=0, zoomFactor=.84, zoomTarget=.84, viewWidth=-1,viewHeight=-1,pixel=-1;
@@ -1350,6 +1352,12 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       .finally(()=>{constructionLoading=false;});
   }
   preloadConstruction();
+  canvas.dataset.fenetre='attente';canvas.dataset.fenetrePreview='aucun';
+  const fenetreAsset=createAtelierAssetSlot(n=>makeFenetre(constructionRetryUrl(new URL('./assets/mur-fenetre-i.glb',import.meta.url).href,n)),status=>{
+    const part=fenetreAsset.asset()?.panel;
+    if(status==='blender'&&part){shared.add(part.geometry);fenetreGhost=mountAtelierPart(ghosts.fenetre,fenetreGhost,part,previewMat);}
+    canvas.dataset.fenetre=status;canvas.dispatchEvent(new Event('fenetre-model-status'));
+  });
   canvas.dataset.auvent='attente';canvas.dataset.auventPreview='aucun';
   const canopyAsset=createAtelierAssetSlot(async n=>makeCanopy(constructionRetryUrl(new URL('./assets/auvent-travail.glb',import.meta.url).href,n)),status=>{
     const parts=canopyAsset.asset()?.parts;
@@ -1492,6 +1500,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     void loadDecor();
     if(canvas.dataset.lisiere==='indisponible')preloadLisiere(true);
     if(canvas.dataset.constructionBois==='indisponible')preloadConstruction(true);
+    if(fenetreAsset.status()==='indisponible')void fenetreAsset.request(true);
     if(canopyAsset.status()==='indisponible')void canopyAsset.request(true);
     if(refugeAttempted)preloadRefuge(true);
     if(hearthWanted)preloadHearth(true);
@@ -1558,7 +1567,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(land){stage.remove(land);disposeTree(land);landmarks?.rope.material.map?.dispose();landmarks?.rope.material.dispose();}
     cleanShoal();cleanSeaScenery();
     for(const b of structures.values())stage.remove(b.root);
-    structures.clear();j2Root.clear();j2Mounted='';delete canvas.dataset.j2Mounted;clearOwnedJ3();clearGhostJ3();
+    structures.clear();delete canvas.dataset.fenetreMounted;delete canvas.dataset.fenetreRendus; j2Root.clear();j2Mounted='';delete canvas.dataset.j2Mounted;clearOwnedJ3();clearGhostJ3();
     const paths=pathways(s);
     land=new T.Group();
     const terrain=coastline(s,paths);
@@ -1708,7 +1717,34 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     // Les deux rayons de marge ne maintiennent qu'un voile déjà actif, à la lisière de la toile.
     return intersects(.84)||(already&&(intersects(.64)||intersects(1.05)));
   }
+  function invalidateFenetre(){
+    delete canvas.dataset.fenetreMounted;delete canvas.dataset.fenetreRendus;delete canvas.dataset.fenetrePoses;
+    for(const [id,o] of structures)if(o.b.kind==='fenetre'){stage.remove(o.root);structures.delete(id);}
+  }
+  function syncFenetre(s:State){
+    const windows=s.buildings.filter(b=>b.kind==='fenetre');
+    const active=new Set(windows.map(b=>b.id));
+    for(const [id,o] of structures)if(o.b.kind==='fenetre'&&!active.has(id)){stage.remove(o.root);structures.delete(id);}
+    if(windows.length)void fenetreAsset.request();
+    const part=fenetreAsset.asset()?.panel,poses:unknown[]=[];
+    for(const b of windows){
+      if(!part)continue;
+      let o=structures.get(b.id);
+      if(!o||o.b.kind!=='fenetre'){
+        if(o)stage.remove(o.root);
+        const root=new T.Group();stage.add(root);o={b,root};structures.set(b.id,o);
+      }
+      o.b=b;o.fenetre=mountAtelierPart(o.root,o.fenetre,part);
+      o.root.position.set(b.x,buildingBaseHeight(s,b),b.z);o.root.rotation.y=-b.a;o.root.visible=!!o.fenetre;
+      if(mountedFenetrePart(stage,o,b,buildingBaseHeight(s,b),part))poses.push({id:b.id,x:b.x,y:buildingBaseHeight(s,b),z:b.z,a:b.a});
+    }
+    canvas.dataset.fenetreRendus=String(poses.length);
+    canvas.dataset.fenetrePoses=JSON.stringify(poses);
+    if(windows.length&&poses.length===windows.length)canvas.dataset.fenetreMounted=windowMountKey(s);
+    else delete canvas.dataset.fenetreMounted;
+  }
   function syncBuildings(s:State, wind:number){
+    syncFenetre(s);
     const active=new Set<string>();let bladeMoving=false,best=1e9, hot:State['buildings'][number]|undefined;
     let hasHearth=false,burningHearth=false;
     const chosen=firstChoiceShelterId(s);
@@ -1720,6 +1756,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const upgradeCounts={Mur:[0,0,0],Etabli:[0,0,0],Scierie:[0,0,0],Jardin:[0,0,0]};
     const countUpgrade=(name:StationUpgradeName,up:boolean,label:string)=>{if(up)upgradeCounts[name][label==='nouveau'?0:label==='provisoire'?1:2]++;};
     for(const b of s.buildings){
+      // Windows have a strict, independent mounted asset slot.
+      if(b.kind==='fenetre'){active.add(b.id);continue;}
       active.add(b.id);
       let o=structures.get(b.id);
       if(!o||o.b.kind!==b.kind){
@@ -1929,6 +1967,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function syncGhost(s:State){
     const g=ghost;preview.visible=!!g;floorOutline.visible=false;
+    if(g?.kind==='fenetre'){void fenetreAsset.request();if(!fenetreGhost)preview.visible=false;}
+    canvas.dataset.fenetrePreview=g?.kind==='fenetre'?(fenetreGhost?'blender':fenetreAsset.status()):'aucun';
     if(g?.kind==='toit'&&!shelterAttempted)preloadShelter();
     const roofPreview=g?.kind==='toit'?roofSource():'aucun';
     const roofPlacement=g?.kind==='toit'?(g.valid?'valide':'refuse'):'aucun';
@@ -1963,17 +2003,17 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(!g){delete canvas.dataset.floorPreview;return;}
     const {x,z}=g.p;
     const supported=g.floorId?floorPreview(s,g.floorId,{x,z,a:g.a}):null;
-    preview.position.set(x,supported?supported.ghostY:Math.max(.06,constructionGround(s,x,z))+.028,z);
+    preview.position.set(x,supported?supported.ghostY:g.kind==='fenetre'?constructionGround(s,x,z):Math.max(.06,constructionGround(s,x,z))+.028,z);
     if(g.floorId&&(!supported||canvas.dataset.ateliers!=='blender'||canvas.dataset.casier!=='blender'))preview.visible=false;
     if(supported){
       const f=selectedSquare(s,supported.id)!;
       floorOutline.visible=preview.visible;floorOutline.position.set(f.x,supported.level+.018,f.z);floorOutline.rotation.y=f.a;
       if(preview.visible)canvas.dataset.floorPreview=JSON.stringify({id:supported.id,x,z,y:supported.level,a:g.a});else delete canvas.dataset.floorPreview;
-    }else delete canvas.dataset.floorPreview;preview.rotation.y=g.kind==='mur'||g.kind==='porte'?-g.a:g.a;
+    }else delete canvas.dataset.floorPreview;preview.rotation.y=g.kind==='mur'||g.kind==='porte'||g.kind==='fenetre'?-g.a:g.a;
     previewMat.color.setHex(g.valid?0x58d9a8:0xe37c6c);previewClothMat.color.copy(previewMat.color);signalMat.color.setHex(g.valid?0xa2f9cf:0xffa08b);
     goodLine.visible=g.valid;badLine.visible=!g.valid;
-    ghostMark.scale.set((g.kind==='mur'||g.kind==='porte')?1.48:g.kind==='toit'?1.81:g.kind==='auvent'?2.1:.86,1,(g.kind==='mur'||g.kind==='porte')?.53:g.kind==='toit'?1.34:g.kind==='auvent'?1.9:.86);
-    for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind&&(k!=='feu'||hearthReady())&&(k!=='toit'||roofReady())&&(k!=='auvent'||!!canopyGhost);
+    ghostMark.scale.set((g.kind==='mur'||g.kind==='porte'||g.kind==='fenetre')?1.48:g.kind==='toit'?1.81:g.kind==='auvent'?2.1:.86,1,(g.kind==='mur'||g.kind==='porte'||g.kind==='fenetre')?.53:g.kind==='toit'?1.34:g.kind==='auvent'?1.9:.86);
+    for(const k of Object.keys(ghosts) as Kind[])ghosts[k].visible=k===g.kind&&(k!=='feu'||hearthReady())&&(k!=='toit'||roofReady())&&(k!=='auvent'||!!canopyGhost)&&(k!=='fenetre'||!!fenetreGhost);
   }
   let pending:Action|undefined,owner:State|undefined,action:ActionPose;
   function gesture(s:State,kind:Gesture,target?:Point,node?:string){
@@ -2218,6 +2258,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
     if(dead)return;
+    delete canvas.dataset.fenetreMounted;
     if(titleFrame)titleFrame='';
     j2Root.visible=j2GhostRoot.visible=j3Root.visible=false;j3Ghost=null;clearOwnedJ3();clearGhostJ3();delete canvas.dataset.j2Actor;
     syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
@@ -2516,6 +2557,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
     zoom(delta:number){if(Number.isFinite(delta))zoomTarget=clamp(zoomTarget*Math.exp(clamp(delta,-2,2)*.145),.42,1.29);},
+    requestFenetre(retry=false){void fenetreAsset.request(retry);},invalidateFenetre,
+    presentFenetre(s:State){if(!dead&&groundState===s&&clochesFrameOwner!==s)syncFenetre(s);},
     requestJ2(){void j2Asset.request();},
     presentJ2:syncElevated,presentJ3:syncElevated,
     requestJ3(){void j2Asset.request();void j3Asset.request();},
@@ -2572,6 +2615,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       const canopyParts=canopyAsset.asset()?.parts;
       if(canopyParts)for(const part of Object.values(canopyParts))shared.delete(part.geometry);
       canopyAsset.dispose();canopyVeil?.dispose();
+      const fenetrePart=fenetreAsset.asset()?.panel;if(fenetrePart)shared.delete(fenetrePart.geometry);fenetreAsset.dispose();
       if(constructionModel){
         for(const part of Object.values(constructionModel.parts))shared.delete(part.geometry);
         constructionModel.dispose();

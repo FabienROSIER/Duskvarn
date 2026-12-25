@@ -40,7 +40,12 @@ test('portrait : la fiche présente la fonction de l’établi, puis le pic se f
     await p.locator('#build').tap();await p.locator('[data-build=etabli]').tap();
     await expect(p.locator('canvas')).toHaveAttribute('data-bench-preview','blender');
     const options=p.getByRole('region',{name:'Plans et aide de construction'});
-    await expect(options.getByRole('button')).toHaveCount(8);
+    await expect(options.getByRole('button')).toHaveCount(9);
+    expect(await options.getByRole('button').evaluateAll(buttons=>buttons.map(b=>[b.getAttribute('data-build'),b.getAttribute('aria-label')]))).toEqual([
+      ['mur','Mur'],['porte','Porte'],['fenetre','Mur à fenêtre I'],['toit','Toit'],
+      ['etabli','Établi'],['scierie','Scierie'],['jardin','Potager'],['casier','Casier'],['feu','Feu'],
+    ]);
+    await expect(options.getByRole('button',{name:'Mur à fenêtre I',exact:true})).toHaveCount(1);
     await expect(options.getByRole('button',{name:'Porte'})).toHaveCount(1);
     await expect(options.getByRole('button',{name:'Casier'})).toHaveCount(1);
     await p.screenshot({path:info.outputPath('etabli-portrait.png')});
@@ -64,7 +69,12 @@ test('portrait : la fiche présente la fonction de l’établi, puis le pic se f
     }
     // Le catalogue groupé remplace intentionnellement les deux rangées plates.
     const groups=p.locator('#build-catalogue [data-build-family]:not([hidden])');
-    await expect(groups).toHaveCount(4);expect(await groups.locator('[data-build]:not([hidden])').count()).toBe(8);
+    await expect(groups).toHaveCount(4);expect(await groups.locator('[data-build]:not([hidden])').count()).toBe(9);
+    expect(await groups.evaluateAll(sections=>sections.map(g=>[g.getAttribute('data-build-family'),
+      Array.from(g.querySelectorAll('[data-build]:not([hidden])'),b=>b.getAttribute('data-build'))]))).toEqual([
+      ['parois',['mur','porte','fenetre']],['couverture',['toit']],
+      ['ateliers',['etabli','scierie','jardin']],['camp',['casier','feu']],
+    ]);
     for(const group of await groups.all()){
       const heading=group.locator('h3'),first=group.locator('[data-build]:not([hidden])').first();
       await expect(heading).toBeVisible();const h=await heading.boundingBox(),b=await first.boundingBox();expect(h!.y+h!.height).toBeLessThanOrEqual(b!.y);
