@@ -1,5 +1,18 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .134 — staging LAB uniquement
+
+### Fait sur l’union parent .133
+- [x] Caillebotis porteur vrai Blender distinct, coût nul et surface inchangée, vieux vrai modèle provisoire avec retry local et reçu J5 conservé.
+- [x] Camp/placement/aide des triangles exacts, pictogrammes carré/porteur/J3, première phrase sans promesse de casier sur triangle.
+- [x] Hache V2, badge Frapper du vrai niveau monté, prérequis « Acquis » et provisoire honnêtes ; vrais achats et carnet inchangés.
+- [x] Preuves [1150 natifs/60 CI/642 inventaire/ancien lecteur 4/4](docs/preuves/union-finale-133-25dec/README.md) et [9/9 Chrome ciblé](docs/preuves/union-finale-133-chrome-25dec/README.md), [recette triple et probe mixte indépendants](docs/preuves/union-triple-133-chrome-25dec/README.md).
+
+### Reste à faire, pas de publication anticipée
+- [ ] Candidat .134 version-only : vérifier arbre, mêmes tests et runtime, seul marqueur de version du dist différent.
+- [ ] Attendre vraie .133 fusionnée et vérifiée publique, reparent exact, revue et gate intégral 642 sans fail/retry/skip/flaky (inventaire ≠ tests exécutés).
+- [ ] Autorisation production puis vérification manifeste HTTP/artefact/smokes publics. Les changements J6, Massif et autres zones demeurent des lots séparés.
+
 ## .133 — staging LAB uniquement
 
 **État vérifié au 25 décembre 2026, 09 h 09 CET :** .129 reste la dernière version publique vérifiée ([main `77034708`](https://fabienrosier.github.io/Duskvarn/?v=77034708), preuve [publique](https://github.com/FabienROSIER/Duskvarn/blob/07b7a9666e0d9a859068d322d57f5ad867bd8b5e/docs/QA-PUBLIC-129-25DEC.md)). .130 est fusionnée (`72de5a8a824fdcac04db37fafde3a6f0d0abb29a`), sa [recette de production 51747614003](https://github.com/FabienROSIER/Duskvarn/actions/runs/51747614003) reste en cours ; .131 [PR127 draft](https://github.com/FabienROSIER/Duskvarn/pull/127) en [qualification 51748479578](https://github.com/FabienROSIER/Duskvarn/actions/runs/51748479578) ; .132 staging `94526c72` non fusionné. .133 est exclusivement un staging LAB à rattacher à la véritable .132 fusionnée ; aucune publication ni PR .133 anticipée. Les états historiques des sections précédentes sont conservés.
