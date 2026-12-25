@@ -11,7 +11,14 @@ async function start(page:Page){const w=fixture(),other=campJ6(43);await page.ad
  const qa={counts:()=>({contexts:contexts.size,frames:frames.size})};Object.defineProperty(window,'__j6LabQa',{value:qa});
  HTMLCanvasElement.prototype.getContext=function(...args:unknown[]){const result=Reflect.apply(originalContext,this,args);if(this.id==='scene'&&typeof args[0]==='string'&&args[0].startsWith('webgl')&&result)contexts.add(result);return result;} as typeof originalContext;
  window.requestAnimationFrame=function(cb){if(cb.name==='frame')frames.add(cb);return originalRaf.call(this,cb);};
- if(!localStorage.getItem(key))localStorage.setItem(key,raw);if(!localStorage.getItem('duskvarn-v1-2'))localStorage.setItem('duskvarn-v1-2',other);},{key,raw:serialize(w),other:serialize(other)});await page.goto('/');await page.locator('#continue').click();await expect(page.locator('#build')).toBeEnabled({timeout:40000});return w;}
+ if(!localStorage.getItem(key))localStorage.setItem(key,raw);if(!localStorage.getItem('duskvarn-v1-2'))localStorage.setItem('duskvarn-v1-2',other);},{key,raw:serialize(w),other:serialize(other)});await page.goto('/');await page.locator('#continue').click();await expect(page.locator('#intro')).toBeHidden();
+ // The native guard may open Pause while the restored nearby Vestiges load.
+ // Wait for the real authored models and actual mounted II; never bypass the
+ // guard. Only the historical auto-pause is resumed, once, via its UI.
+ const scene=page.locator('#scene');for(const name of ['vestiges','refuge-roche','ateliers','bench','construction-bois'])await expect(scene).toHaveAttribute('data-'+name,'blender',{timeout:40000});
+ await expect(scene).toHaveAttribute('data-ateliers-rendus','0|1|0|0|0',{timeout:40000});await expect(page.locator('#lisiere-model-warning')).toBeHidden();await expect(page.locator('#construction-model-warning')).toBeHidden();
+ const pause=page.locator('#pause-panel');if(await pause.isVisible()){await expect(page.locator('#return-title')).toBeFocused();await expect(page.locator('#resume')).toBeEnabled({timeout:40000});await page.locator('#resume').click();await expect(pause).toBeHidden();}
+ await expect(page.locator('#build')).toBeVisible();await expect(page.locator('#build')).toBeEnabled({timeout:40000});return w;}
 async function openD(page:Page){await page.locator('#build').click();await page.locator('#j6-lab-d').click();}
 async function rotate(page:Page){for(let i=0;i<3;i++)await page.locator('#rotate').click();}
 const asset=/\/construction-j6-dl\.glb(?:\?.*)?$/;
