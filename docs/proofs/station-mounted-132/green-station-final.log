@@ -1,0 +1,15 @@
+✔ achat neuf : seuls le vrai bâti courant, sa pose et sa cible acceptée autorisent (200.089084ms)
+✔ carte : niveau acquis indépendant du modèle affiché, aucun explicite (0.511657ms)
+✔ les deux niveaux de secours sont explicitement distincts (0.196515ms)
+✔ export atelier complet, atlas unique, empreintes et pivots historiques, budget mobile (161.430266ms)
+✔ la variante remplace atomiquement le bâti permanent seulement; lame/stock/cultures gardent position et pose (40.360516ms)
+✔ achats seulement : gardes spécifiques, panne tardive libérée et reprise distincte (10.291229ms)
+✔ Établi II neuf exige aussi le pack historique, pas les autres achats ni opérations possédées (0.362714ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1964.82929

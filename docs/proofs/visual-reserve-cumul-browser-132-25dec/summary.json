@@ -1,0 +1,221 @@
+{
+  "source": "6bbcc56e0b7aa2207afafb20c01903b7c5e5d3df",
+  "tree": "5a89a3be7438dab528ab1f52e4ca91048b23d1bc",
+  "proof_parent": "5e142e6834224d4a5f5c1b108a3364b238ade9f9",
+  "stats": {
+    "startTime": "2026-12-25T07:50:38.966Z",
+    "duration": 562373.356,
+    "expected": 25,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "selection_canonical": "2045924494b038b077ce66d165acb0f0d611eb6574feb92e2696e326c627cd3c",
+  "raw_json_sha256": "b44e12a15d55edec33ef4567b1003c68a99f28dac32b9c540b36f51a581a54f9",
+  "raw_log_sha256": "daf07b811c213f73d133228549bae24492bd44d0516efd4635474663da5fbc8e",
+  "dist_manifest_sha256": "bdb244c219e8cc34f020a55ea074622ee63aaff6a4d28469571711cf7b1723a6",
+  "dist_canonical": "0d3acd6f7a6c051d13a249ba4660fd9c6e46a7c04ef57c2a96ba51af57976292",
+  "all_captures": 37,
+  "tests": [
+    {
+      "file": "cable-same-seed-switch.spec.ts",
+      "line": 4,
+      "title": "deux carnets même graine : charge puis bac vide sans crédit ni cadre hérité",
+      "ms": 8175,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "cape-doublee.spec.ts",
+      "line": 6,
+      "title": "Cape doublée : chargée",
+      "ms": 17868,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "cape-doublee.spec.ts",
+      "line": 6,
+      "title": "Cape doublée : refusée",
+      "ms": 13234,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "cape-doublee.spec.ts",
+      "line": 6,
+      "title": "Cape doublée : tardive",
+      "ms": 22054,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "hero-base-gear-strict.spec.ts",
+      "line": 15,
+      "title": "Pic/Cape I abort : statut Pause scoped, retry distinct et acquis intacts",
+      "ms": 28410,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "hero-base-gear-strict.spec.ts",
+      "line": 15,
+      "title": "Pic/Cape I held : statut Pause scoped, retry distinct et acquis intacts",
+      "ms": 34299,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "hero-base-gear-strict.spec.ts",
+      "line": 42,
+      "title": "Pic/Veste II réellement montés ne requièrent pas les deux GLB I et le statut Pause est exact",
+      "ms": 13119,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 7,
+      "title": "carnet natif : base, tranchant, puis modèles complets II persistants",
+      "ms": 62367,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 22,
+      "title": "panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique",
+      "ms": 23554,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 37,
+      "title": "hache améliorée possédée : transport de base abort ne bloque ni reprise ni geste réel",
+      "ms": 13070,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 37,
+      "title": "hache améliorée possédée : transport de base held ne bloque ni reprise ni geste réel",
+      "ms": 13850,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "pic-carrier.spec.ts",
+      "line": 36,
+      "title": "pic : deux gestes visibles au vrai basalte, aucun outil porté au repos",
+      "ms": 12724,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "pic-carrier.spec.ts",
+      "line": 66,
+      "title": "sombre : mouvement réduit conserve le pic sans modifier le rendement",
+      "ms": 6543,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "pic-carrier.spec.ts",
+      "line": 91,
+      "title": "sans pic : ramassage et hache conservés, aucune requête de pic",
+      "ms": 5179,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "pic-carrier.spec.ts",
+      "line": 91,
+      "title": "GLB refusé : le pic équipé reste utilisable avec le geste de secours",
+      "ms": 5157,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "recif-direct.spec.ts",
+      "line": 44,
+      "title": "hors passe, l’atlas demeure lisible et le vrai détour rétablit le cap avant Accoster",
+      "ms": 60486,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "reserve-basalte.spec.ts",
+      "line": 47,
+      "title": "réserve Blender à son vrai point après Accoster : sec",
+      "ms": 39272,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "reserve-basalte.spec.ts",
+      "line": 47,
+      "title": "réserve Blender à son vrai point après Accoster : pluie",
+      "ms": 38247,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "reserve-basalte.spec.ts",
+      "line": 88,
+      "title": "GLB refusé sur une autre graine : la réserve de secours reste récoltable",
+      "ms": 6303,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "ressources-rivage-browser.spec.ts",
+      "line": 72,
+      "title": "la réserve reste visible tant que partielle et le câble prélève le vrai stock",
+      "ms": 20401,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "station-upgrade-native.spec.ts",
+      "line": 8,
+      "title": "bâtis complets II : quatre remplacements simultanés, reprise et productions",
+      "ms": 16032,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "station-upgrade-native.spec.ts",
+      "line": 18,
+      "title": "pack indisponible : vrai bâti ancien, achat neuf bloqué puis rétabli sans dépense ni perte",
+      "ms": 34004,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "station-upgrade-native.spec.ts",
+      "line": 33,
+      "title": "achat Établi II attend aussi le pack historique réellement validé",
+      "ms": 32910,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "station-upgrade-native.spec.ts",
+      "line": 53,
+      "title": "cartes : vrai niveau acquis vs ancien modèle, retry de la carte sans débit ni freeze du pack optionnel",
+      "ms": 16938,
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "file": "station-upgrade-native.spec.ts",
+      "line": 74,
+      "title": "achat neuf local : pack absent refuser brace/improve, retry de carte puis seul ID choisi débité",
+      "ms": 16125,
+      "status": "passed",
+      "retry": 0
+    }
+  ]
+}

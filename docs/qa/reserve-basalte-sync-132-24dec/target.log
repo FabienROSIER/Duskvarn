@@ -1,0 +1,15 @@
+✔ réserve vraie dédiée synchrone : tous accessors/authored UV, atlas JPEG source, PBR exact au GLTFLoader (70.816636ms)
+✔ aucune ressource générique n’est substituée à la réserve, même en cas de panne GLB (2.188954ms)
+✔ relève réseau : refuse un GLB au même nom mais matière altérée (25.500464ms)
+✔ ressources et décor : géométries Rivage Blender synchrones au premier rendu, octets identiques au GLB (93.628167ms)
+✔ GLB résiduel runtime : les quinze ressources et amers synchrones ne sont plus transférés deux fois et les autres maillages restent identiques (5.180762ms)
+✔ récif et cadres des amers réels dès la première frame, sans remplacement Clay avant le GLB réseau (6.9862ms)
+✔ cumul Rivage/Canot : résiduel 18 maillages exacts, Mur I valide et aucun ancien canot raccordé (28.542368ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 723.33741

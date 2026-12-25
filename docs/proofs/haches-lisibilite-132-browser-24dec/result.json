@@ -1,0 +1,82 @@
+{
+  "source": "75b1b3f272d6ff9f8bed00290eeee21b5109ac0f",
+  "proofParent": "b64e9a7327998a0ca76e2e167567e9f976df7491",
+  "stats": {
+    "startTime": "2026-12-24T16:29:06.533Z",
+    "duration": 109272.25799999999,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "workers": 1,
+  "maxFailures": 1,
+  "retries": 0,
+  "tests": [
+    {
+      "title": "carnet natif : base, tranchant, puis mod\u00e8les complets II persistants",
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 7,
+      "status": "expected",
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 51389,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique",
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 22,
+      "status": "expected",
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 26227,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "hache am\u00e9lior\u00e9e poss\u00e9d\u00e9e : transport de base abort ne bloque ni reprise ni geste r\u00e9el",
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 37,
+      "status": "expected",
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 14579,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "hache am\u00e9lior\u00e9e poss\u00e9d\u00e9e : transport de base held ne bloque ni reprise ni geste r\u00e9el",
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 37,
+      "status": "expected",
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 15109,
+          "retry": 0
+        }
+      ]
+    }
+  ],
+  "originalRawJsonSha256": "48f44d3df0fa8f80e9335add97761f9100aed32a4de57d5b7ede986fcd607b9f",
+  "originalLogSha256": "ceccf25936e4d8033b84a2cc0a4e7466fd660938929391ee94f5c79507c139be",
+  "originalPngSha256": {
+    "equipement-II-mobile.png": "bd102efb7268077f49b4a7ddaa21356ab02b1350298280fed508f5bba2b1f5f5",
+    "equipement-base-mobile.png": "3169c98ed16408d6229a5f79e64672f6b6459070e040ed4298ef653c173e4642",
+    "hache-amelioree-abort.png": "72cf6567cf8d15d80a2c8fe65f0416927428f22432f277f9e843e5969bc583f2",
+    "hache-amelioree-held.png": "24630063ce6ee32f570ad141699c85e2ab1220bc4e64abe314646342f70ec0c4",
+    "tranchant-renforce-mobile.png": "bdb609506b631cab3c6a17c0013f958dbddb14ca9a630db8f61285872794254e"
+  }
+}

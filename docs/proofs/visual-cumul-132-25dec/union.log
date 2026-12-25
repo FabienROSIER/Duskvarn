@@ -1,0 +1,6 @@
+PASS exact union 2131 tracked blobs 110 hero changed paths 31 station changed paths 2 shared
+hero nonshared source/test 9 identical; station nonshared source/test 3 identical; all docs identical
+Shared: {'src/main.ts': 'a0195dce54ec709903f6596ec5890dfefdcccb5e', 'src/render.ts': 'df4e9c01b64269cd8f49175ebceac6d6464a18b4'}
+No world/save/version changes: d86d4ad5090686f55226976c4458d67b7722f4ee 6aaa925f55d9fa704a24d6245bb33f29b5a098b7
+Hero base tree 7d9fb2f8d6efe4f2af5739316ff1dc159b4e6de5
+Station source/QA/browser proof blobs exact via 31 public expected entries.

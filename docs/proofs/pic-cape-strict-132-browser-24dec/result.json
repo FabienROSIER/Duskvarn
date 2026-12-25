@@ -1,0 +1,67 @@
+{
+  "source": "f56b4bd8d833bdc53363720d0477dc9ccaa48def",
+  "testOnlyCorrection": "ad99f6e4a1991d38b2e0c5c10cbc5187281ac9c7",
+  "stats": {
+    "startTime": "2026-12-24T16:46:56.340Z",
+    "duration": 47438.31,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "workers": 1,
+  "maxFailures": 1,
+  "retries": 0,
+  "tests": [
+    {
+      "title": "Pic/Cape I abort : statut Pause scoped, retry distinct et acquis intacts",
+      "file": "hero-base-gear-strict.spec.ts",
+      "line": 9,
+      "status": "expected",
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 17032,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "Pic/Cape I held : statut Pause scoped, retry distinct et acquis intacts",
+      "file": "hero-base-gear-strict.spec.ts",
+      "line": 9,
+      "status": "expected",
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 22330,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "Pic/Veste II r\u00e9ellement mont\u00e9s ne requi\u00e8rent pas les deux GLB I et le statut Pause est exact",
+      "file": "hero-base-gear-strict.spec.ts",
+      "line": 35,
+      "status": "expected",
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 4909,
+          "retry": 0
+        }
+      ]
+    }
+  ],
+  "rawJsonSHA256": "57d8e433dbbaf0679f883edf879a76ad8968c1a89479507df3c80d2fd272dec9",
+  "rawLogSHA256": "656108a3794246a6fbc0f7e7a0595a777ed97fd571de1ccd6a8dea26dc7fc84d",
+  "originalPngSHA256": {
+    "abort-pause-monte.png": "255b0048e0526a0ddeaf9168bed0bfb936210e9181d1dcf569230e69a72987ea",
+    "abort-pause-panne.png": "ca1263621677047e2e96611005ab7a793e77dae61d88c03c1a1921e8d7885f2e",
+    "held-pause-monte.png": "255b0048e0526a0ddeaf9168bed0bfb936210e9181d1dcf569230e69a72987ea",
+    "held-pause-panne.png": "ca1263621677047e2e96611005ab7a793e77dae61d88c03c1a1921e8d7885f2e"
+  }
+}

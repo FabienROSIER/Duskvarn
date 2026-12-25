@@ -1,0 +1,13 @@
+(1, 'manche') positions et topologie bit-identiques ; UV remappées exactement.
+(1, 'poignee cuir') positions et topologie bit-identiques ; UV remappées exactement.
+(1, 'collier chanvre') positions et topologie bit-identiques ; UV remappées exactement.
+(2, 'manche.001') positions et topologie bit-identiques ; UV remappées exactement.
+(2, 'poignee cuir.001') positions et topologie bit-identiques ; UV remappées exactement.
+(2, 'collier chanvre.001') positions et topologie bit-identiques ; UV remappées exactement.
+(2, 'talon gaine') positions et topologie bit-identiques ; UV remappées exactement.
+Authentiques manches, prises, collets, talon et leur géométrie inchangés.
+Blender 4.3.2
+Read blend: "/workspace/scratch/ef9dd331e0cf/duskvarn-art-renforts-isolated/art/renforts-revision/HerosAmeliorations.blend"
+Read blend: "/workspace/scratch/ef9dd331e0cf/duskvarn-art-renforts-isolated/art/heros-lisibilite/HerosLisibilite.blend"
+
+Blender quit

@@ -1,5 +1,5 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {Bone, Matrix4, Mesh, MeshStandardMaterial, Object3D, Quaternion, SkinnedMesh, Vector3} from 'three';
+import {Bone, Matrix4, Object3D, Quaternion, SkinnedMesh, Vector3} from 'three';
 import type {ActionPose} from "./hero-action.ts";
 import type {VisualFootSupport} from './world.ts';
 import {createHeroGait,solveTwoSegments, type GaitRoot, type LegRig} from './hero-gait.ts';
@@ -9,6 +9,7 @@ import {aimLimb} from './heros-pose.ts';
 import {releaseStaticModel} from './detruire-maillage.ts';
 import {createStrictHeroSlot,heroRetryUrl,type HeroStatus} from './hero-strict-slot.ts';
 import {inspectAxeModel} from './axe-model.ts';
+import {inspectBaseGearModel,type BaseGear} from './hero-base-gear.ts';
 import {createHeroUpgradePack,heroGearSelection,inspectHeroUpgradePack,effectiveAxeStatus,desiredAxeUpgrade} from './hero-upgrade-native.ts';
 
 export type HeroFrame=GaitRoot&{
@@ -98,41 +99,26 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
   cape.matrix.copy(new Matrix4().copy(bones.Spine.matrixWorld).invert().multiply(scene.matrixWorld));
   cape.visible=false;
   bones.Spine.add(cape);
-  let capeModel:Object3D|undefined;
-  let capeRequested=false,capeLoading=false;
-  async function loadCape(){
-    const url=new URL('./assets/cape-doublee.glb',import.meta.url);
-    const model=(await new GLTFLoader().loadAsync(url.href)).scene;
-    const mesh=model.getObjectByName('CapeDoublee');
-    if(disposed||!(mesh instanceof Mesh)||!(mesh.material instanceof MeshStandardMaterial)||!mesh.material.map){
-      releaseStaticModel(model);return;
-    }
-    capeModel=model;cape.add(model);
-  }
-  function disposeTools(){
-    if(capeModel){cape.clear();releaseStaticModel(capeModel);capeModel=undefined;}
-
-    disposed=true;
-    upgrades.dispose();
-    axeAsset.dispose();
-    if(picModel){pic.clear();releaseStaticModel(picModel);picModel=undefined;}
-  }
   const pic=new Object3D();
   pic.visible=false;
-  let picModel:Object3D|undefined;
-  let picRequested=false,picLoading=false;
-  async function loadPic(){
-    const url=new URL('./assets/pic-carrier.glb',import.meta.url);
-    const model=(await new GLTFLoader().loadAsync(url.href)).scene;
-    const mesh=model.getObjectByName('PicCarrier');
-    if(disposed||!(mesh instanceof Mesh)||!(mesh.material instanceof MeshStandardMaterial)||!mesh.material.map){
-      releaseStaticModel(model);return;
-    }
-    picModel=model;pic.add(model);
+  function baseSlot(carrier:Object3D,kind:BaseGear,asset:string){
+    return createStrictHeroSlot(carrier,async attempt=>{
+      const url=heroRetryUrl(asset,attempt);
+      const {scene:model,animations}=await new GLTFLoader().loadAsync(url);
+      if(animations.length||!inspectBaseGearModel(model,kind)){releaseStaticModel(model);throw Error('Équipement de base invalide');}
+      return model;
+    },releaseStaticModel,12000);
+  }
+  const capeAsset=baseSlot(cape,'cape',new URL('./assets/cape-doublee.glb',import.meta.url).href);
+  const picAsset=baseSlot(pic,'pic',new URL('./assets/pic-carrier.glb',import.meta.url).href);
+  let needCape=false,needPic=false;
+  function disposeTools(){
+    if(disposed)return;disposed=true;
+    upgrades.dispose();axeAsset.dispose();capeAsset.dispose();picAsset.dispose();
   }
   markers.Grip_R.add(axe,pic);
   const upgrades=createHeroUpgradePack({axe,pic,cape},async attempt=>{
-    const url=heroRetryUrl(new URL('./assets/heros-ameliorations.glb',import.meta.url).href,attempt);
+    const url=heroRetryUrl(new URL('./assets/heros-lisibilite.glb',import.meta.url).href,attempt);
     const model=(await new GLTFLoader().loadAsync(url)).scene;
     if(!inspectHeroUpgradePack(model)){releaseStaticModel(model);throw Error('Équipement amélioré invalide');}
     return model;
@@ -176,16 +162,12 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
     const gear=heroGearSelection({...f,seated:!!f.seat});
     axe.quaternion.setFromAxisAngle(gripAxis,act?.grip??0);
     pic.quaternion.setFromAxisAngle(gripAxis,act?.kind==='mine'?act.grip:0);
-    if(f.equippedCape&&!capeRequested&&!disposed&&!(gear.cape&&upgrades.status()==='blender')){
-      capeRequested=capeLoading=true;
-      void loadCape().catch(()=>{/* Le vêtement d’origine reste visible. */}).finally(()=>{capeLoading=false;});
-    }
+    needCape=!!f.equippedCape&&!(gear.cape&&upgrades.status()==='blender');
+    needPic=!!f.equippedPic&&!f.seat&&!(gear.pic&&upgrades.status()==='blender');
+    if(needCape)void capeAsset.request();
     equipped=f.armed;desiredAxe=gear.axe;
-    if(f.equippedPic&&!f.seat&&!picRequested&&!disposed&&!(gear.pic&&upgrades.status()==='blender')){
-      picRequested=picLoading=true;
-      void loadPic().catch(()=>{/* Le ramassage d'origine reste disponible. */}).finally(()=>{picLoading=false;});
-    }
-    actualGear=upgrades.apply(gear,{axe:axeAsset.model(),pic:picModel,cape:capeModel});
+    if(needPic)void picAsset.request();
+    actualGear=upgrades.apply(gear,{axe:axeAsset.model(),pic:picAsset.model(),cape:capeAsset.model()});
     scene.getWorldQuaternion(sceneQ);
     if(f.seat){
       gait.sample(f,hips,f.dt,'seated');
@@ -273,8 +255,8 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
     }
   }
   return {scene,update,disposeTools,requestUpgrades(){void upgrades.request();},retryUpgrades(){void upgrades.request(true);},get upgradeStatus(){return upgrades.status();},get actualGear(){return actualGear;},retryAxe(){void axeAsset.request(true);},requestAxe(){void axeAsset.request();},get axeStatus(){return axeAsset.status();},
-    retryCape(){if(!capeModel&&!capeLoading)capeRequested=false;},get capeVisible(){return cape.visible;},
-    retryPic(){if(!picModel&&!picLoading)picRequested=false;},get hasPic(){return actualGear.pic!=='none';},get picVisible(){return pic.visible;},get axeMode(){
+    retryCape(){if(needCape)void capeAsset.request(true);},get capeStatus(){return capeAsset.status();},get capeVisible(){return cape.visible;},
+    retryPic(){if(needPic)void picAsset.request(true);},get picStatus(){return picAsset.status();},get hasPic(){return actualGear.pic!=='none';},get picVisible(){return pic.visible;},get axeMode(){
     if(!equipped)return 'none';
     if(actualGear.axe!=='none')return 'blender';
     const effective=effectiveAxeStatus(axeAsset.status(),upgrades.status(),desiredAxe);

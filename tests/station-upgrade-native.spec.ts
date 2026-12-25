@@ -49,3 +49,40 @@ test('achat Établi II attend aussi le pack historique réellement validé',asyn
  await expect(scene).toHaveAttribute('data-station-upgrade-etabli','1|0|0');await expect(scene).toHaveAttribute('data-ateliers-rendus','0|1|0|0|0');
  expect((await read()).atelier).toMatchObject({planche:16,corde:18,bench2:true});expect((await read()).bag.pierre).toBe(s.bag.pierre-5);
 });
+
+test('cartes : vrai niveau acquis vs ancien modèle, retry de la carte sans débit ni freeze du pack optionnel',async({page})=>{
+ test.setTimeout(90000);const s=camp(true);s.serial=4;
+ await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+ let attempts=0,retry='';await page.route(asset,r=>{if(++attempts===1)return r.abort();retry=r.request().url();return r.continue();});
+ await page.goto('/');await page.locator('#continue').tap();await waitRefugeReady(page);const scene=page.locator('#scene');
+ await expect(scene).toHaveAttribute('data-station-upgrades','indisponible');
+ await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();
+ const label=(id:string)=>page.locator('[data-station-visual="'+id+'"]');
+ await expect(label('pose-1')).toContainText('Niveau acquis II · modèle II historique provisoire');
+ await expect(label('pose-2')).toContainText('Niveau acquis II · modèle II historique provisoire');
+ await expect(label('pose-3')).toContainText('Niveau acquis II · modèle I provisoire');
+ await expect(label('pose-4')).toContainText('Niveau acquis II · modèle I provisoire');
+ const read=async()=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+ expect((await read()).atelier).toMatchObject({planche:20,corde:20,bench2:true});
+ await page.locator('[data-station-retry="pose-3"]').tap();
+ await expect(scene).toHaveAttribute('data-station-upgrades','blender');expect(new URL(retry).searchParams.get('retry')).toBe('2');
+ for(const id of ['pose-1','pose-2','pose-3','pose-4'])await expect(label(id)).toHaveText('Niveau acquis II · modèle II Blender monté');
+ await expect(page.locator('[data-station-retry="pose-3"]')).toBeHidden();
+ expect((await read()).atelier).toMatchObject({planche:20,corde:20,bench2:true});expect((await read()).buildings.map(b=>[b.id,b.improved,b.braced])).toEqual(s.buildings.map(b=>[b.id,b.improved,b.braced]));
+});
+
+test('achat neuf local : pack absent refuser brace/improve, retry de carte puis seul ID choisi débité',async({page})=>{
+ test.setTimeout(90000);const s=camp(false);s.serial=4;
+ await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+ let attempts=0;await page.route(asset,r=>++attempts===1?r.abort():r.continue());
+ await page.goto('/');await page.locator('#continue').tap();await waitRefugeReady(page);
+ const scene=page.locator('#scene');await expect(scene).toHaveAttribute('data-station-upgrades','indisponible');
+ await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();
+ const buy=page.locator('[data-station-owner="pose-3"][data-station-upgrade-action="improve"]');
+ await expect(buy).toBeDisabled();await expect(page.locator('[data-station-owner="pose-1"][data-station-upgrade-action="brace"]')).toBeDisabled();
+ const read=async()=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+ expect((await read()).atelier).toMatchObject({planche:20,corde:20});expect((await read()).buildings[2].improved).not.toBe(true);
+ await page.locator('[data-station-retry="pose-3"]').tap();await expect(scene).toHaveAttribute('data-station-upgrades','blender');
+ await expect(buy).toBeEnabled();await buy.tap();await expect(page.locator('[data-station-visual="pose-3"]')).toHaveText('Niveau acquis II · modèle II Blender monté');
+ const after=await read();expect(after.atelier).toMatchObject({planche:18,corde:19});expect(after.buildings[2].improved).toBe(true);expect(after.buildings[3].improved).not.toBe(true);
+});

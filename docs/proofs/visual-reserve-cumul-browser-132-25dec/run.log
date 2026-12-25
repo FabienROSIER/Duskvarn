@@ -1,0 +1,39 @@
+[WebServer] (node:36) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:49) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 25 tests using 1 worker
+
+(node:74) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SAME-SEED {"oldCanvas":{"seed":"42","stones":"2","visible":"oui","payload":"blender","station":"blender","tether":"blender","collect":false},"pending":{"stones":"0","visible":"non","payload":"aucun","station":"aucun","tether":"aucun","collect":true},"first":{"seed":"42","stones":"0","visible":"oui","payload":"blender","station":"blender","tether":"blender","collect":true}}
+  ✓   1 tests/cable-same-seed-switch.spec.ts:4:1 › deux carnets même graine : charge puis bac vide sans crédit ni cadre hérité (8.2s)
+  ✓   2 tests/cape-doublee.spec.ts:6:61 › Cape doublée : chargée (17.9s)
+  ✓   3 tests/cape-doublee.spec.ts:6:61 › Cape doublée : refusée (13.2s)
+  ✓   4 tests/cape-doublee.spec.ts:6:61 › Cape doublée : tardive (22.1s)
+  ✓   5 tests/hero-base-gear-strict.spec.ts:15:45 › Pic/Cape I abort : statut Pause scoped, retry distinct et acquis intacts (28.4s)
+  ✓   6 tests/hero-base-gear-strict.spec.ts:15:45 › Pic/Cape I held : statut Pause scoped, retry distinct et acquis intacts (34.3s)
+  ✓   7 tests/hero-base-gear-strict.spec.ts:42:1 › Pic/Veste II réellement montés ne requièrent pas les deux GLB I et le statut Pause est exact (13.1s)
+  ✓   8 tests/hero-upgrade-native.spec.ts:7:1 › carnet natif : base, tranchant, puis modèles complets II persistants (1.0m)
+  ✓   9 tests/hero-upgrade-native.spec.ts:22:1 › panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique (23.6s)
+  ✓  10 tests/hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base abort ne bloque ni reprise ni geste réel (13.1s)
+  ✓  11 tests/hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base held ne bloque ni reprise ni geste réel (13.8s)
+  ✓  12 tests/pic-carrier.spec.ts:36:1 › pic : deux gestes visibles au vrai basalte, aucun outil porté au repos (12.7s)
+{"hint":{"x":85,"y":236.40625,"bottom":262,"right":235,"width":150,"height":25.59375},"camera":{"x":53,"y":142,"bottom":186,"right":97,"width":44,"height":44},"cable":{"x":16,"y":293,"bottom":337,"right":304,"width":288,"height":44},"gather":{"x":150,"y":351.625,"bottom":409.8125,"right":229,"width":79,"height":58.1875},"joystick":{"x":8,"y":388,"bottom":472,"right":92,"width":84,"height":84},"targets":[true,true,true,true]}
+  ✓  13 tests/pic-carrier.spec.ts:66:1 › sombre : mouvement réduit conserve le pic sans modifier le rendement (6.5s)
+  ✓  14 tests/pic-carrier.spec.ts:91:35 › sans pic : ramassage et hache conservés, aucune requête de pic (5.2s)
+  ✓  15 tests/pic-carrier.spec.ts:91:35 › GLB refusé : le pic équipé reste utilisable avec le geste de secours (5.2s)
+  ✓  16 tests/recif-direct.spec.ts:44:1 › hors passe, l’atlas demeure lisible et le vrai détour rétablit le cap avant Accoster (1.0m)
+  ✓  17 tests/reserve-basalte.spec.ts:47:31 › réserve Blender à son vrai point après Accoster : sec (39.3s)
+  ✓  18 tests/reserve-basalte.spec.ts:47:31 › réserve Blender à son vrai point après Accoster : pluie (38.2s)
+  ✓  19 tests/reserve-basalte.spec.ts:88:1 › GLB refusé sur une autre graine : la réserve de secours reste récoltable (6.3s)
+  ✓  20 tests/ressources-rivage-browser.spec.ts:72:1 › la réserve reste visible tant que partielle et le câble prélève le vrai stock (20.4s)
+  ✓  21 tests/station-upgrade-native.spec.ts:8:1 › bâtis complets II : quatre remplacements simultanés, reprise et productions (16.0s)
+  ✓  22 tests/station-upgrade-native.spec.ts:18:1 › pack indisponible : vrai bâti ancien, achat neuf bloqué puis rétabli sans dépense ni perte (34.0s)
+  ✓  23 tests/station-upgrade-native.spec.ts:33:1 › achat Établi II attend aussi le pack historique réellement validé (32.9s)
+  ✓  24 tests/station-upgrade-native.spec.ts:53:1 › cartes : vrai niveau acquis vs ancien modèle, retry de la carte sans débit ni freeze du pack optionnel (16.9s)
+  ✓  25 tests/station-upgrade-native.spec.ts:74:1 › achat neuf local : pack absent refuser brace/improve, retry de carte puis seul ID choisi débité (16.1s)
+
+  25 passed (9.4m)

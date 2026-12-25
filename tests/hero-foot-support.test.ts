@@ -20,7 +20,7 @@ const gear={armed:true,lame:true,axe2:true,equippedCape:true,jacket2:true,equipp
 const originalLoad=GLTFLoader.prototype.loadAsync;
 // Original binary buffers, scene graphs, exact inverse bind matrices, skin
 // weights and mesh indices; only image decoding is bypassed for CPU geometry.
-GLTFLoader.prototype.loadAsync=async function(url:string){const file=new URL(url);file.search='';assert.ok(['naufrage.glb','hache.glb','heros-ameliorations.glb','pic-carrier.glb','cape-doublee.glb'].includes(file.pathname.split('/').at(-1)!));const b=await readFile(file);this.register(()=>({name:'CPU_GEOMETRY_ONLY',loadTexture(){return Promise.resolve(new T.Texture());}}));return this.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),new URL('.',file).pathname);};
+GLTFLoader.prototype.loadAsync=async function(url:string){const file=new URL(url);file.search='';assert.ok(['naufrage.glb','hache.glb','heros-lisibilite.glb','pic-carrier.glb','cape-doublee.glb'].includes(file.pathname.split('/').at(-1)!));const b=await readFile(file);this.register(()=>({name:'CPU_GEOMETRY_ONLY',loadTexture(){return Promise.resolve(new T.Texture({width:256,height:128}));}}));return this.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),new URL('.',file).pathname);};
 process.on('exit',()=>{GLTFLoader.prototype.loadAsync=originalLoad;});
 function fixture(extension:boolean){
  const pose=extension?{x:-18.5,z:7.5,a:0}:{x:-20,z:9,a:3*Math.PI/2},s=W.newWorld(42);

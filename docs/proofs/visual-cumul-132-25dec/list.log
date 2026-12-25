@@ -1,0 +1,636 @@
+Listing tests:
+  action-ready-android.spec.ts:5:2 › Agir au bon état : nothing
+  action-ready-android.spec.ts:5:2 › Agir au bon état : stone
+  action-ready-android.spec.ts:5:2 › Agir au bon état : wait
+  action-ready-android.spec.ts:5:2 › Agir au bon état : full
+  actions-contextuelles.spec.ts:4:1 › le bouton près des fibres annonce et exécute la cueillette sans gêner le pouce
+  aiguilles-mobile.spec.ts:5:1 › marcher du Goulet à la corniche des Aiguilles puis revenir sur tactile
+  aiguilles-mobile.spec.ts:45:1 › abaisser le pont puis reprendre sur son tablier en tactile
+  ancrage-retour.spec.ts:5:123 › mode Lié ancré : vrai statut, bouton et coût
+  ancrage-retour.spec.ts:5:123 › mode Lié sans ancrage : vrai statut, bouton et coût
+  ancrage-retour.spec.ts:5:123 › mode Lié refusé : vrai statut, bouton et coût
+  approvisionnement-ui.spec.ts:28:2 › appoint 320×480 › choix explicites, aperçu pur, annuler/recette/fermeture brûlent le ticket, paiement unique natif
+  approvisionnement-ui.spec.ts:28:2 › appoint 1280×720 › choix explicites, aperçu pur, annuler/recette/fermeture brûlent le ticket, paiement unique natif
+  approvisionnement-ui.spec.ts:44:24 › appoint 1280×720 › confirmer planche puis corde, paiement exact et recharge réelle
+  approvisionnement-ui.spec.ts:58:2 › appoint réel gardé › porte réellement fermée refuse, vraie ouverture puis nouvel aperçu et paiement
+  approvisionnement-ui.spec.ts:63:2 › appoint réel gardé › stock préparé plein refuse, sans débit
+  approvisionnement-ui.spec.ts:66:2 › appoint réel gardé › mur permanent : refus explicite et aucun débit
+  approvisionnement-ui.spec.ts:69:2 › appoint réel gardé › vrai casier porté : transport du plancher arrêté, reprise réelle obligatoire, puis appoint
+  approvisionnement-ui.spec.ts:74:2 › appoint réel gardé › fabrication ordinaire sans poste ni casier reste la voie par défaut
+  appuis-palissade.spec.ts:7:39 › la palissade pivote ou refuse sans payer · clavier
+  appuis-palissade.spec.ts:7:39 › la palissade pivote ou refuse sans payer · tactile 320×480
+  arpenteur-ui.spec.ts:10:3 › Arpenteur tactile 320×480 › apprendre à la veine, tracer, reprendre et effacer en mode volontaire
+  arpenteur-ui.spec.ts:61:3 › Arpenteur tactile 320×480 › aligner un vrai projet prévu, coût normal et angle exact : refus puis pose après récolte
+  arpenteur-ui.spec.ts:10:3 › Arpenteur tactile 844×390 › apprendre à la veine, tracer, reprendre et effacer en mode volontaire
+  arpenteur-ui.spec.ts:61:3 › Arpenteur tactile 844×390 › aligner un vrai projet prévu, coût normal et angle exact : refus puis pose après récolte
+  arpenteur-ui.spec.ts:92:1 › arpentage natif au Rivage : le clavier active les boutons sans frapper et ferme proprement
+  arpenteur-ui.spec.ts:111:1 › exporter le seul secours v8, importer dans un autre carnet, et garder les traits hors du titre
+  atelier-niveau2.spec.ts:4:1 › acheter le palier II puis spécialiser trois outils depuis le carnet
+  atelier-niveau2.spec.ts:24:1 › un Établi II existant reste utilisable avec le vrai I provisoire puis récupère son modèle
+  audit-halo.spec.ts:4:1 › repère de pierre : deux sites et mouvement réduit
+  audit-waterline.spec.ts:4:1 › rendu du canot réel en mer : shader valide et coque lisible
+  aulnaie-blender-browser.spec.ts:15:145 › Aulnaie modèle indisponible › panne réseau : action native et choix conservés, réessai sans écraser un message de réussite
+  aulnaie-blender-browser.spec.ts:16:144 › Aulnaie transport suspendu › délai borné, réessai distinct et réponse tardive sans changer le carnet
+  aulnaie-mobile.spec.ts:5:1 › la manivelle propose la rive opposée et conserve le dernier choix
+  aulnaie-mobile.spec.ts:21:1 › libérer Veillemer puis reprendre sur la claie couchée
+  aulnaie-mobile.spec.ts:47:1 › ponton accessible depuis une approche en mer, reprise au mouillage puis rembarquement
+  auvent-render.spec.ts:11:50 › tactile : auvent puis ancrage réel du second, passage et scierie active
+  auvent-render.spec.ts:11:50 › tactile : scierie puis ancrage réel du second, passage et scierie active
+  auvent-render.spec.ts:39:1 › GLB auvent refusé : construction neuve sans dépense, retry distinct
+  auvent-render.spec.ts:46:1 › auvent possédé : pieds jamais invisibles en jeu, timeout et reprise du même carnet
+  auvent-render.spec.ts:57:1 › débit aligné : transport coupé ne démarre ni ne prélève, retry réel puis durée annoncée
+  auvent-render.spec.ts:70:35 › vrai chronomètre du débit II aligné sous auvent sans accélération
+  auvent-render.spec.ts:70:35 › vrai chronomètre du débit II extérieur historique sans accélération
+  bac-cable-browser.spec.ts:17:1 › le bac garde quatre pierres après frein et rechargement puis ne les livre qu’une fois
+  bac-cable-browser.spec.ts:55:1 › en PC la charge reçue reste intacte sans bac Blender puis est livrée une seule fois après retry
+  bac-cable-browser.spec.ts:75:1 › ancien transit local non freiné : carnet et charge conservés durant panne avant reprise réelle
+  bac-cable-browser.spec.ts:92:1 › la ressource du bac attend d’accoster au Goulet et le bac non réparé reste vide
+  basalte-choix.spec.ts:6:32 › réserve partielle : récolte ou départ libre sans halte
+  basalte-choix.spec.ts:6:32 › réserve partielle : récolte ou départ libre avec halte connue
+  butee-cote.spec.ts:9:3 › côte du Rivage 320 › butée réelle, relâche, recul et froid prioritaire
+  butee-cote.spec.ts:9:3 › côte du Rivage 844 › butée réelle, relâche, recul et froid prioritaire
+  cable-amont.spec.ts:53:1 › 320×480 : réparer, envoyer depuis le haut, suivre le bac, le vider une fois
+  cable-amont.spec.ts:88:1 › 844×390 : un ancien montage autorise le portage et l’envoi partiel distincts
+  cable-depart-charge.spec.ts:90:1 › 320×480, froid et frein : le départ signale les quatre pierres laissées, sans imposer de retour
+  cable-depart-charge.spec.ts:147:1 › 844×390 : une pierre en trajet ou arrivée est signalée hors de portée, pas le stock resté en haut
+  cable-guidance.spec.ts:4:1 › le portrait laisse aller du ponton à la réserve et la révèle seulement à proximité
+  cable-guidance.spec.ts:36:1 › en portrait, le cap suit l’envoi puis le retrait réel du bac
+  cable-passif-rive.spec.ts:50:1 › quitter la cale dégage le filet en portrait sans déplier la passe ni perdre le retour
+  cable-passif-rive.spec.ts:91:1 › la source et le bac actif restent manœuvrables même hors de la zone de retour
+  cable-play.spec.ts:5:1 › le bac suit le stock réel : frein, reprise et un seul retrait au quai
+  cable-same-seed-switch.spec.ts:4:1 › deux carnets même graine : charge puis bac vide sans crédit ni cadre hérité
+  cable-vide.spec.ts:32:1 › quatre vraies récoltes : plus de réparation à vide à la réserve ni à la cale
+  cable-vide.spec.ts:69:28 › reprise sans indicateur de découverte : 0 pierre(s) à la réserve
+  cable-vide.spec.ts:69:28 › reprise sans indicateur de découverte : 1 pierre(s) à la réserve
+  cable-vide.spec.ts:69:28 › reprise sans indicateur de découverte : 4 pierre(s) à la réserve
+  cable-vide.spec.ts:96:1 › la réserve peut être à zéro et le bac chargé reste manœuvrable à la cale
+  cable-vide.spec.ts:124:3 › après le retour du dernier bac vide, la cale libère la palette à 320×480
+  cable-vide.spec.ts:124:3 › après le retour du dernier bac vide, la cale libère la palette à 640×360
+  cable-vide.spec.ts:164:1 › le bac sans pierres se réaffiche pour le contrepoids et prend une seule corde
+  caillebotis.spec.ts:28:1 › construire un caillebotis II en tactile et le reprendre
+  caillebotis.spec.ts:31:2 › 844×390 › construire un caillebotis II en tactile et le reprendre
+  caisse-quai-browser.spec.ts:54:1 › portrait à l’aube : viser et ouvrir la caisse qui était masquée par la voile
+  caisse-quai-browser.spec.ts:106:1 › PC : hors rayon le quai reste un repère sans permettre d’ouvrir la caisse à distance, et ni la voile ni le stock ne changent
+  caisse-quai-browser.spec.ts:127:1 › PC : la stèle se lit à l’aube sans prendre la caisse non ouverte au quai
+  caisse-quai-browser.spec.ts:141:1 › la caisse reste guidée avec le vrai Blender Rivage provisoire avant la relève par la voile dédiée
+  calcaire-browser.spec.ts:6:216 › Aiguilles Blender 42 320×568 › trois instances natives, reprise et orbite sans perte de carnet
+  calcaire-browser.spec.ts:6:216 › Aiguilles Blender 233 844×390 › trois instances natives, reprise et orbite sans perte de carnet
+  calcaire-browser.spec.ts:7:155 › Cloches : panne réseau calcaire local › délai, Pause et réessai même en excursion, vrai maillage et aucun doublon après réponse tardive
+  calcaire-browser.spec.ts:9:144 › contrôle mobile de la lame › Cloches portrait, lame réelle et gestes natifs avec changement de caméra
+  cale-construction.spec.ts:4:1 › la prévisualisation tactile explique pourquoi le dernier accès à la cale ne peut pas être bloqué
+  cale-contrepoids.spec.ts:7:1 › le contrepoids déjà posé se reprend sans retirer Rembarquer à la cale
+  camera-batir.spec.ts:11:3 › paysage 640×360 : deux rotations de vue permettent de garder puis poser le même plan
+  camera-batir.spec.ts:11:3 › paysage 844×390 : deux rotations de vue permettent de garder puis poser le même plan
+  camera-glisse.spec.ts:14:1 › portrait : glisser le décor fait pivoter la vue sans marcher ni récolter
+  camera-glisse.spec.ts:33:1 › bureau : le glisser droit tourne autour du joueur sans capturer le clic gauche
+  camera-glisse.spec.ts:42:1 › deux pouces : le manche garde la marche et le décor tourne indépendamment
+  camera-glisse.spec.ts:70:1 › paysage mouvement réduit : regarder autour du canot ne touche pas à sa barre
+  camp-par-rive.spec.ts:5:47 › Camp sur home : pas de distance trompeuse vers l’autre rive
+  camp-par-rive.spec.ts:5:47 › Camp sur shoal : pas de distance trompeuse vers l’autre rive
+  camp-par-rive.spec.ts:43:1 › un camp vide au Goulet indique où retrouver le casier du Rivage
+  canot-browser.spec.ts:16:1 › le canot du Chenal conserve les commandes clavier et revient avec la sauvegarde réellement rejouée
+  canot-browser.spec.ts:48:1 › en mer le tactile mouvement réduit protège le carnet puis reprend avec le vrai canot
+  canot-browser.spec.ts:89:1 › le nouveau GLB ne démarre pas tant que la navigation est verrouillée
+  canot-browser.spec.ts:98:1 › départ refusé sans vrai GLB et un Rivage retardé n’écrase pas l’atlas
+  canot-browser.spec.ts:135:1 › ancien carnet en mer : transport suspendu, délai borné, réessai distinct et réponse tardive sans mutation
+  canot-browser.spec.ts:148:38 › chargement sain en mer : reprise automatique après vrai GLB
+  canot-browser.spec.ts:148:38 › chargement sain en mer : reprise volontaire conservée
+  canot-proue.spec.ts:12:3 › proue réelle 320×480 t=1120 : pose à vue, virage et reprise
+  canot-proue.spec.ts:12:3 › proue réelle 320×480 t=1610 : pose à vue, virage et reprise
+  canot-proue.spec.ts:12:3 › proue réelle 844×390 t=1120 : pose à vue, virage et reprise
+  cap-aube.spec.ts:5:1 › après avoir lu la stèle sans hache, la fabrication reste possible sans que le cap impose un outil ou un voyage
+  cap-camp-libre.spec.ts:10:3 › le camp ne dirige plus vers la stèle (sans-lire) : sortir, revenir, fermer, reprendre
+  cap-camp-libre.spec.ts:10:3 › le camp ne dirige plus vers le canot (lu) : sortir, revenir, fermer, reprendre
+  cap-camp-libre.spec.ts:10:3 › le camp ne dirige plus vers la stèle (sans-hache) : sortir, revenir, fermer, reprendre
+  cap-goulet.spec.ts:4:1 › la traversée se propose précisément au quai sans révéler la réserve sur la carte
+  cap-goulet.spec.ts:20:1 › en portrait, les vitaux distinguent le plateau sous le vent d’un vrai toit
+  cap-goulet.spec.ts:40:1 › de retour sur le rivage, la scierie proposée est disponible au catalogue
+  cap-hache.spec.ts:8:1 › le cap passe du bois à la pierre sans désactiver la récolte de bois
+  cap-hache.spec.ts:37:1 › la fibre requise garde son action, puis la pierre reprend le cap
+  cap-hache.spec.ts:53:1 › ni repère trompeur à portée concurrente, ni priorité sur une interaction avec la stèle
+  cap-lot-mur.spec.ts:12:24 › un lot mûr accessible passe d’abord : jardin
+  cap-lot-mur.spec.ts:12:24 › un lot mûr accessible passe d’abord : scierie
+  cap-nuit.spec.ts:27:1 › première nuit au feu : le Fend-Sel existe, le cap du treuil ne détourne plus du refuge
+  cap-nuit.spec.ts:56:1 › la première aube reste annoncée au refuge et le repère des ruines revient à la sortie
+  cap-nuit.spec.ts:72:1 › avant la nuit, un foyer déjà protégé ne renvoie pas vers la voile
+  cap-refuge-naturel.spec.ts:9:1 › repli post-treuil à pied : retour du cap dehors et priorité à la première nuit
+  cape-doublee.spec.ts:6:61 › Cape doublée : chargée
+  cape-doublee.spec.ts:6:61 › Cape doublée : refusée
+  cape-doublee.spec.ts:6:61 › Cape doublée : tardive
+  cape-doublee.spec.ts:98:1 › cape de nuit : assise et premiers coups d’aviron en vrai canot
+  carnet-archipel.spec.ts:18:1 › bureau : la carte détaillée reste seule avant le déverrouillage
+  carnet-archipel.spec.ts:33:1 › portrait tactile : archipel en mer, position réelle, chenal actif et côte encore anonyme
+  carnet-archipel.spec.ts:77:1 › paysage tactile : le Goulet visité est nommé et la bascule est accessible au clavier
+  carnet-archipel.spec.ts:120:1 › carte tactile en mer : bouton réellement indisponible jusqu’au chargement du vrai canot
+  carnet-futur.spec.ts:45:1 › ne reprend pas son secours v4 et ne réécrit pas le principal réellement non pris en charge
+  carnet-futur.spec.ts:64:1 › le secours futur protège aussi un principal lisible et permet de reprendre le carnet suivant
+  carnet-futur.spec.ts:78:1 › un fichier récent reçoit un diagnostic distinct et un fichier compatible va dans le premier carnet libre
+  carnet-futur.spec.ts:99:37 › capacité v6 inconnue protège le principal et laisse le carnet voisin disponible
+  carnet-futur.spec.ts:99:37 › capacité v6 inconnue protège le secours et laisse le carnet voisin disponible
+  carnet-futur.spec.ts:113:1 › l’import refuse le v6 à capacité inconnue sans toucher le premier emplacement libre
+  carnet-mer-ui.spec.ts:3:1 › carnet de mer : les valeurs ont un nom lisible sans survol, même sur téléphone
+  carnets-accueil.spec.ts:25:1 › trois carnets pleins, suppression ciblée puis nouvelle partie
+  carnets-accueil.spec.ts:53:1 › reprise du troisième carnet et rechargement du décor après une coupure
+  carnets-historiques.spec.ts:6:1 › trois vrais exports anciens peuvent être importés, repris et réexportés sans changer leurs octets
+  carnets-import-accueil.spec.ts:54:1 › 320×568 : un vrai export du Goulet se restaure à l’accueil vierge, sans créer de partie provisoire
+  carnets-import-accueil.spec.ts:113:1 › 844×390 : départ et carte restent accessibles ; aucun carnet plein ne peut être remplacé
+  carnets-import-accueil.spec.ts:134:1 › Pause : un import non écrit ne reprend pas une autre partie
+  carnets-onglets.spec.ts:7:1 › un ancien onglet ne révoque pas le choix du toit ni sa construction
+  carnets-onglets.spec.ts:27:1 › après suppression dans un autre onglet, la partie ouverte peut être copiée sans recréer le carnet supprimé
+  carnets-onglets.spec.ts:45:1 › secours valide et import dans un carnet libre sans réécrire le carnet illisible
+  carrelet-premiere-prise.spec.ts:40:22 › premier contrepoids tactile : bac libre
+  carrelet-premiere-prise.spec.ts:40:22 › premier contrepoids tactile : sans corde
+  carrelet-premiere-prise.spec.ts:40:22 › premier contrepoids tactile : bac occupé
+  carrelet-premiere-prise.spec.ts:40:22 › premier contrepoids tactile : câble non monté
+  carrelet-premiere-prise.spec.ts:40:22 › premier contrepoids tactile : froid urgent
+  carrelet-secours-browser.spec.ts:11:1 › bloc au sol indisponible : prise refusée, retry distinct et vraie pierre soulevée
+  carrelet-secours-browser.spec.ts:27:1 › ancien porteur : gel sans réécriture primaire/secours; retry du vrai bloc puis montage
+  carrelet-secours-browser.spec.ts:43:1 › carrelet seul refusé : vrai bloc portable reste utilisable, montage interdit jusqu’au retry
+  carrelet-tactile.spec.ts:7:71 › Carrelet tactile 320×480 : joystick puis prise, une action par appui
+  carrelet-tactile.spec.ts:7:71 › Carrelet tactile 844×390 : joystick puis prise, une action par appui
+  carrelet-tactile.spec.ts:61:1 › le poisson se braise dans le carnet au foyer sans double crédit
+  carte-atelier-rivage.spec.ts:27:3 › le second atelier est retrouvable sur la carte jusqu’aux vraies récoltes, 320×480
+  carte-atelier-rivage.spec.ts:27:3 › le second atelier est retrouvable sur la carte jusqu’aux vraies récoltes, 844×390
+  carte-atelier-rivage.spec.ts:71:1 › près du premier foyer, le potager ne crée pas de deuxième repère
+  carte-cable-compacte.spec.ts:55:3 › la Carte ouvre le relais sans recouvrir le retrait ni le frein à 710×450
+  carte-cable-compacte.spec.ts:55:3 › la Carte ouvre le relais sans recouvrir le retrait ni le frein à 640×360
+  carte-cable-compacte.spec.ts:55:3 › la Carte ouvre le relais sans recouvrir le retrait ni le frein à 568×320
+  carte-cable-compacte.spec.ts:96:1 › la touche M depuis le retrait rend le point à cette action
+  carte-cable-compacte.spec.ts:110:1 › la Carte native reste la seule en dehors du seuil compact
+  carte-cable-compacte.spec.ts:126:3 › Espace ouvre la Carte ciblée sans frapper et active le vrai retrait à 640×360
+  carte-cable-compacte.spec.ts:126:3 › Espace ouvre la Carte ciblée sans frapper et active le vrai retrait à 844×390
+  carte-cable-compacte.spec.ts:145:1 › Espace sur le retrait active le bac même sans consulter la Carte
+  carte-goulet.spec.ts:3:51 › carte du Goulet, position, repères et retour au jeu sur 320
+  carte-goulet.spec.ts:3:51 › carte du Goulet, position, repères et retour au jeu sur 844
+  carte-goulet.spec.ts:21:1 › un trajet au pouce inscrit le basalte dans le carnet, sans récolte et après reprise
+  carte-passes.spec.ts:4:1 › la carte montre les deux passes à quai, mais seulement celle à suivre en mer
+  carte-relais-defilement.spec.ts:6:1 › paysage court : balayer réellement le folio Archipel et ses relais après la Cité
+  casier-browser.spec.ts:4:1 › le casier Blender garde le bois sur la rive après reprise tactile
+  casier-pose-browser.spec.ts:4:1 › le casier finance la pose seulement après accord, et annuler réinitialise cet accord
+  casier-reprise.spec.ts:4:1 › le casier rend un stock mélangé en un geste tactile
+  choix-refuge.spec.ts:5:3 › toile : décider sans surprise et trouver le refuge à 320 × 568
+  choix-refuge.spec.ts:5:3 › toile : décider sans surprise et trouver le refuge à 844 × 390
+  cible-ramassage.spec.ts:87:31 › Cible du ramassage et orientation pour la hache › tactile 320 × 480
+  cible-ramassage.spec.ts:87:31 › Cible du ramassage et orientation pour la hache › tactile 844 × 390
+  cible-ramassage.spec.ts:87:31 › Cible du ramassage et orientation pour la hache › clavier 1024 × 720
+  cible-ramassage.spec.ts:139:3 › Cible du ramassage et orientation pour la hache › un potager plein ne prend pas la place de la pierre
+  cite-anneau-local.spec.ts:33:2 › Anneau de la halle 42 › délier, lire les appuis proches et reconnaître les deux vraies formes
+  cite-anneau-local.spec.ts:33:2 › Anneau de la halle 233 › délier, lire les appuis proches et reconnaître les deux vraies formes
+  cite-assets-browser.spec.ts:5:367 › GLB Cité 320×568 › vrai ouvrage fixé, chargement et rendu, carnet historique préservé
+  cite-assets-browser.spec.ts:5:367 › GLB Cité 844×390 › vrai ouvrage fixé, chargement et rendu, carnet historique préservé
+  cite-assets-browser.spec.ts:5:367 › GLB Cité 1280×720 › vrai ouvrage fixé, chargement et rendu, carnet historique préservé
+  cite-assets-browser.spec.ts:6:143 › GLB absent temporairement › échec lisible, aucun changement de choix, retry et vrai geste
+  cite-assets-browser.spec.ts:10:2 › GLB suspendu sans rejet › délai borné, nouvelle requête malgré le transport suspendu, réponse tardive sans changer le carnet
+  cite-finale.spec.ts:46:1 › la halle : annuler une fixation, bouger le caisson vers un autre appui puis bâtir dans les terrasses après la fin et la reprise
+  cite-finale.spec.ts:93:1 › le quai haut reste libre à pied et le ponton capture un canot piloté au toucher après reprise
+  cite-finale.spec.ts:113:1 › au clavier, annuler puis confirmer le ponton sans activer le mauvais bouton
+  cite-finale.spec.ts:142:1 › à la bifurcation : suggestion locale sans surlignage permanent ni découverte forcée
+  cite-finale.spec.ts:160:28 › le toit aperçu reste hors passage, belvédère tactile 42
+  cite-finale.spec.ts:160:28 › le toit aperçu reste hors passage, belvédère tactile 233
+  cloches-cap.spec.ts:12:2 › Cap des Cloches tactile 320×480 › choisir le quai de retour au lieu du Goulet, sans changer le carnet et accoster vraiment
+  cloches-cap.spec.ts:12:2 › Cap des Cloches tactile 844×390 › choisir le quai de retour au lieu du Goulet, sans changer le carnet et accoster vraiment
+  cloches-cap.spec.ts:39:1 › les deux caps sont utilisables au clavier en 320, reprise rétablit le cap historique, pas de choix avant découverte
+  cloches-entree-native.spec.ts:34:1 › ancien carnet : départ du Goulet depuis les vrais contrôles
+  cloches-entree-native.spec.ts:47:1 › entrée du jeu : la session de reprise Cloches doit réellement être reconnue
+  cloches-entree-native.spec.ts:64:1 › accoster et rembarquer aux Cloches depuis une approche moteur sauvegardée
+  cloches-entree-native.spec.ts:81:1 › le seul secours v7 s’exporte, se reprend puis se réimporte sans revenir à l’ancien quai
+  cloches-entree-native.spec.ts:106:28 › Atlas Cloches : titre et position distincts au premier débarquement 42
+  cloches-entree-native.spec.ts:106:28 › Atlas Cloches : titre et position distincts au premier débarquement 233
+  cloches-entree-native.spec.ts:149:1 › l’Agir local engage les Cloches sans changer pose ni l’ancien carnet avant le geste
+  cloches-mobile.spec.ts:5:1 › les Cloches : montée puis retour par l’autre versant au toucher
+  cloches-rive-visible.spec.ts:7:2 › vrai retour depuis les Cloches 320×480 › reprise en mer : Goulet et ancien quai réellement présents, même pose et carnet
+  cloches-rive-visible.spec.ts:7:2 › vrai retour depuis les Cloches 844×390 › reprise en mer : Goulet et ancien quai réellement présents, même pose et carnet
+  cloches-rive-visible.spec.ts:34:2 › transition réelle tactile › même rive historique après transition de la vraie passe et reprise comparée
+  cloches-rive-visible.spec.ts:60:1 › la reprise au cœur des Cloches ne charge pas le Goulet hors de vue
+  cloches-roche-mobile.spec.ts:7:1 › une rame vraiment bloquée masque le faux cap, puis le rend dès la sortie
+  combat-audio-browser.spec.ts:60:1 › la touche du joueur baisse les PV et programme le timbre de carapace
+  combat-audio-browser.spec.ts:88:1 › la vraie charge reçue donne un choc, pas une nouvelle alerte
+  combat-audio-browser.spec.ts:104:1 › une charge reçue par le mur ne programme aucun oscillateur d’impact
+  combat-audio-browser.spec.ts:120:1 › le vrai coup est bien enregistré sous mute sans nouvel oscillateur
+  comparateur-court.spec.ts:74:1 › quai à 320 × 568 : le comparateur sec libère le centre et le Large embarque
+  comparateur-court.spec.ts:88:1 › quai à 320 × 568 : la pluie conserve le conseil, les deux estimations et le départ du Chenal
+  comparateur-court.spec.ts:100:1 › au même quai le comparateur attend la première aube réelle et la voile reste utilisable
+  comparateur-court.spec.ts:130:1 › à couvert avec des vitaux hauts, le panneau suit leur flux même avec le texte agrandi
+  comparateur-court.spec.ts:149:1 › portrait très court : le panneau n’apparaît pas sur les commandes de caméra
+  comparateur-court.spec.ts:160:71 › format 390×844 : comparaison et commandes inchangées
+  comparateur-court.spec.ts:160:71 › format 844×390 : comparaison et commandes inchangées
+  comparateur-court.spec.ts:171:1 › Goulet : passe de retour et câble restent de vraies commandes, puis accostage
+  construction-aide.spec.ts:32:1 › portrait : la fiche présente la fonction de l’établi, puis le pic se fabrique vraiment
+  construction-aide.spec.ts:100:1 › paysage : les aides de production désignent le bon onglet et la récupération
+  construction-aide.spec.ts:121:1 › bureau : le foyer, le mur et le toit décrivent leur usage sans toucher au stock
+  construction-bac.spec.ts:4:1 › le vrai aperçu tactile débite le bac uniquement après une pose confirmée
+  construction-bac.spec.ts:56:1 › sans bac visible une construction alimentée par sa charge est refusée avant le débit puis réussit au retry
+  construction-blender-browser.spec.ts:35:2 › Construction Blender 320×480 › porte réellement montée, charnière native ouverte et reprise, fermeture
+  construction-blender-browser.spec.ts:47:2 › Construction Blender 320×480 › Mur I vrai puis renfort II même pose, paiement unique, reprise
+  construction-blender-browser.spec.ts:35:2 › Construction Blender 844×390 › porte réellement montée, charnière native ouverte et reprise, fermeture
+  construction-blender-browser.spec.ts:47:2 › Construction Blender 844×390 › Mur I vrai puis renfort II même pose, paiement unique, reprise
+  construction-blender-browser.spec.ts:65:2 › Transport construction › porte ancienne : pause sûre pendant transport suspendu, retry distinct, réponse tardive, reprise délibérée
+  construction-blender-browser.spec.ts:90:2 › Transport construction › Mur II ancien reste jouable avec vrai Mur I temporaire et explicite, puis réessai sans dépense
+  construction-blender-browser.spec.ts:113:2 › Aucun paiement sans modèle de construction › porte neuve : refus explicite sans débit, vrai fantôme après retry, pose payée une seule fois
+  construction-blender-browser.spec.ts:130:2 › Aucun paiement sans modèle de construction › renfort neuf : Mur I vrai reste utilisable, paiement refusé sans GLB puis réussi au retour
+  construction-blender-browser.spec.ts:145:2 › Aucun paiement sans modèle de construction › joueur traverse la porte ouverte puis ferme de l’autre côté ; reprise fermée
+  construction-catalogue-familles.spec.ts:13:2 › 320×480 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée
+  construction-catalogue-familles.spec.ts:13:2 › 844×390 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée
+  construction-catalogue-familles.spec.ts:13:2 › 1280×720 : catalogue par familles › plans appris, coûts natifs et navigation sans couvrir la visée
+  construction-catalogue-familles.spec.ts:55:1 › avant Établi II : huit vrais plans, pas de section ni option vide, pas de palier fictif
+  construction-catalogue-lecture.spec.ts:8:1 › portrait court : une vraie carte entière avant tout défilement, sur le carnet acquis seed42
+  construction-cumul.spec.ts:38:78 › Auvent, dernier pied et casier porté : refus réel sans paiement 1280×720
+  construction-cumul.spec.ts:38:78 › Auvent, dernier pied et casier porté : refus réel sans paiement 320×480
+  construction-cumul.spec.ts:69:1 › Voile : refus de l’auvent avant décision, vrai treuil puis marche et même emplacement payé
+  construction-hud-pocket.spec.ts:78:3 › poche HUD 1280×720 › stocks lisibles, commandes réelles et refus sans débit
+  construction-hud-pocket.spec.ts:78:3 › poche HUD 844×390 › stocks lisibles, commandes réelles et refus sans débit
+  construction-j2-browser.spec.ts:10:93 › J2 actual 060 placement, linked ramp, ascent and reload 1280×720
+  construction-j2-browser.spec.ts:10:93 › J2 actual 060 placement, linked ramp, ascent and reload 320×480
+  construction-j2-browser.spec.ts:10:93 › J2 actual 060 placement, linked ramp, ascent and reload 844×390
+  construction-j2-browser.spec.ts:124:1 › J2 restored near missing real GLB preserves original, distinct retry mounts exact saved parts
+  construction-j2-browser.spec.ts:139:1 › J2 first purchase with failed GLB cannot debit or leave invisible obstacle, retry then exact paid kit
+  construction-j2-browser.spec.ts:156:1 › J2 famille structure unique : passage clavier vers casier P1 et mur, annulation sans paiement
+  construction-j3-render.spec.ts:23:78 › J3 sauvegardé : vrais 8 appuis et 2 dalles, reprise haute et retour sol 320×480
+  construction-j3-render.spec.ts:23:78 › J3 sauvegardé : vrais 8 appuis et 2 dalles, reprise haute et retour sol 1280×720
+  construction-j3-render.spec.ts:35:1 › J3 owned true child transport abort: no rail fallback, no write, distinct retry mounts exact pair
+  construction-j3-render.spec.ts:40:1 › ancien J2 fermé : vrais 4 appuis/1 rampe, aucun téléchargement J3
+  construction-j3-render.spec.ts:43:1 › J3 distant en panne ne bloque pas le vrai J2 local, aucune géométrie de remplacement
+  construction-j3-ui.spec.ts:82:93 › J3 actual UI extension paid, true seam ascent/reload and removal 1280×720
+  construction-j3-ui.spec.ts:82:93 › J3 actual UI extension paid, true seam ascent/reload and removal 320×480
+  construction-j3-ui.spec.ts:82:93 › J3 actual UI extension paid, true seam ascent/reload and removal 844×390
+  construction-j3-ui.spec.ts:124:1 › J3 first purchase true GLB abort refuses debit and preserves closed rail; distinct retry exact purchase
+  construction-j3-ui.spec.ts:135:1 › J3 keyboard real plan selection and native stock refusal, Escape restores old parent, no debit
+  construction-portrait-compact.spec.ts:11:1 › portrait court : choix compact, trois commandes tactiles, ancrage et refus non masqués
+  construction-portrait-compact.spec.ts:50:1 › paysage : catalogue et contrôles historiques restent visibles après sélection
+  construction-tactile-glisse.spec.ts:5:3 › construction tactile 320×568 : un balayage ne déplace ni la caméra ni le foyer visé
+  construction-tactile-glisse.spec.ts:5:3 › construction tactile 844×390 : un balayage ne déplace ni la caméra ni le foyer visé
+  construction-window-ii-browser.spec.ts:51:2 › Fenêtre II 320×480 › vrai aperçu II, refus sans débit, amélioration unique, volets réversibles, reprise et remboursement
+  construction-window-ii-browser.spec.ts:51:2 › Fenêtre II 844×390 › vrai aperçu II, refus sans débit, amélioration unique, volets réversibles, reprise et remboursement
+  construction-window-ii-browser.spec.ts:51:2 › Fenêtre II 1280×720 › vrai aperçu II, refus sans débit, amélioration unique, volets réversibles, reprise et remboursement
+  construction-window-ii-browser.spec.ts:101:1 › II carnet absent : deux ordres de copies et import direct protégés, retry puis montage réel avant reprise/export
+  construction-window-ii-browser.spec.ts:119:1 › II vrai secours sélectionné et import prêt : octets originaux jusqu’au montage et export exact
+  construction-window-ii-browser.spec.ts:138:53 › II seul reste jouable quand I est refusé · primary
+  construction-window-ii-browser.spec.ts:138:53 › II seul reste jouable quand I est refusé · backup
+  construction-window-ii-browser.spec.ts:166:1 › vraie I dans la copie de secours bloque encore II seul puis reprend le vrai modèle après retry
+  construction-window-ii-browser.spec.ts:183:1 › II seul refusé malgré I prêt : aucune reprise ou écriture de substitution
+  construction-window-wall-browser.spec.ts:27:2 › Fenêtre I 320×480 › plan natif, aperçu réel, refus sans débit, pose et démontage exacts
+  construction-window-wall-browser.spec.ts:27:2 › Fenêtre I 844×390 › plan natif, aperçu réel, refus sans débit, pose et démontage exacts
+  construction-window-wall-browser.spec.ts:27:2 › Fenêtre I 1280×720 › plan natif, aperçu réel, refus sans débit, pose et démontage exacts
+  construction-window-wall-browser.spec.ts:72:1 › carnet fenêtre : vrai modèle absent bloque entrée, retry puis montage exact avant reprise, les deux originaux intacts
+  construction-window-wall-browser.spec.ts:103:1 › vrai secours sélectionné et import prêt : montage avant reprise, export original et aucune rotation prématurée
+  contrepoids-reprise.spec.ts:7:1 › la chute tactile laisse un point consultable, puis la vraie prise le retire
+  demontage-browser.spec.ts:5:1 › le carnet tactile distingue la voile gratuite et les matériaux réellement remboursés
+  deplacement-etabli.spec.ts:20:51 › déplacement établi sans frais et reprise 390×844
+  deplacement-etabli.spec.ts:20:51 › déplacement établi sans frais et reprise 844×390
+  deplacement-etabli.spec.ts:51:1 › souris: le clic terrain déplace seulement le fantôme, confirmer reste distinct
+  deplacement-etabli.spec.ts:82:1 › tactile : la première visée et les suivantes respectent le choix Libre ou Lié du déplacement
+  etabli-browser.spec.ts:18:1 › l’aperçu et le vrai établi partagent la silhouette, puis le pic survit à la reprise tactile
+  etabli-browser.spec.ts:46:1 › une panne du GLB protège l’établi existant et le pic reste utilisable après réessai
+  fabrication-entree-fermer.spec.ts:32:1 › fermer Fabrication avec une seule touche maintenue ne prélève aucun lot
+  fabrication-entree-fermer.spec.ts:50:1 › après la fermeture native par Échap, une vraie pression de terrain reste disponible
+  fabrication-entree-fermer.spec.ts:62:1 › 568×320 tactile : fermer et retirer restent deux gestes distincts
+  feedback-lecture.spec.ts:7:2 › Messages 320×480 › une récolte reste lisible et ses messages sont relisibles en pause
+  feedback-lecture.spec.ts:7:2 › Messages 844×390 › une récolte reste lisible et ses messages sont relisibles en pause
+  fend-sel-browser.spec.ts:5:1 › le Fend-Sel Blender annonce vraiment sa charge, en portrait et sans animation continue
+  fend-sel-browser.spec.ts:23:1 › si le modèle du Fend-Sel manque, pause sûre puis défense réelle après relance Blender
+  fend-sel-browser.spec.ts:51:1 › charge Fend-Sel : requête suspendue, délai et retry distinct, réponse tardive sans dégâts avant reprise
+  fend-sel-cadence-mobile.spec.ts:25:12 › Cadence du Fend-Sel : répit
+  fend-sel-cadence-mobile.spec.ts:25:12 › Cadence du Fend-Sel : sous le toit
+  fend-sel-cadence-mobile.spec.ts:25:12 › Cadence du Fend-Sel : avant la fenêtre
+  fend-sel-cadence-mobile.spec.ts:25:12 › Cadence du Fend-Sel : début de fenêtre
+  fend-sel-cadence-mobile.spec.ts:25:12 › Cadence du Fend-Sel : retour
+  fend-sel-cadence-mobile.spec.ts:45:1 › un Fend-Sel réapparu peut être repoussé au toucher
+  fend-sel-cap.spec.ts:5:1 › le côté du Fend-Sel pendant son alerte reste lisible devant les commandes du portrait, même en tournant
+  four-hint.spec.ts:10:2 › Aide four sans préparation 320×480 › lire le geste, bouton grisé et vrai refus sans changer le carnet
+  four-hint.spec.ts:10:2 › Aide four sans préparation 844×390 › lire le geste, bouton grisé et vrai refus sans changer le carnet
+  fours-atlas-piste.spec.ts:28:2 › Piste libre 320×480 › après la Cité, ancien atelier lisible sur l’Atlas et non sur les autres cartes, aucune écriture
+  fours-atlas-piste.spec.ts:28:2 › Piste libre 320×568 › après la Cité, ancien atelier lisible sur l’Atlas et non sur les autres cartes, aucune écriture
+  fours-atlas-piste.spec.ts:28:2 › Piste libre 844×390 › après la Cité, ancien atelier lisible sur l’Atlas et non sur les autres cartes, aucune écriture
+  fours-atlas-piste.spec.ts:55:1 › sans premier débarquement, seule une passe vers d’autres terres est évoquée après la Cité
+  fours-atlas-piste.spec.ts:66:1 › le geste indiqué est réellement disponible au sud du Goulet et le choix ne révèle pas l’île inconnue
+  fours-ui.spec.ts:12:3 › Les Fours 320×480 › récupérer, chauffer, former les sabots puis choisir ou garder la paire
+  fours-ui.spec.ts:62:3 › Les Fours 320×480 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage
+  fours-ui.spec.ts:12:3 › Les Fours 844×390 › récupérer, chauffer, former les sabots puis choisir ou garder la paire
+  fours-ui.spec.ts:62:3 › Les Fours 844×390 › mur normalement refusé, appuis métalliques opt-in et coût réel puis démontage
+  fours-ui.spec.ts:107:34 › deux compétences divergentes protégées : exporter et copier sans écraser forge principal
+  fours-ui.spec.ts:107:34 › deux compétences divergentes protégées : exporter et copier sans écraser forge secours
+  fours-ui.spec.ts:130:1 › ancien carnet au four : transport suspendu, garde avant chauffe, retry distinct et consommation unique
+  fours-ui.spec.ts:151:1 › ferrures refusées : aucun pied fantôme, aucun débit de la paire, retry puis pose réelle
+  fours-ui.spec.ts:169:1 › mur ferré ancien : pieds réellement absents et carnet gelé près du mur, retry et pose conservée
+  foyer-allumage.spec.ts:7:3 › la notice de pose décrit le vrai foyer : foyer-d’abord
+  foyer-allumage.spec.ts:7:3 › la notice de pose décrit le vrai foyer : toit-d’abord
+  foyer-allumage.spec.ts:7:3 › la notice de pose décrit le vrai foyer : sec
+  foyer-allumage.spec.ts:7:3 › la notice de pose décrit le vrai foyer : roche
+  foyer-avant-hache.spec.ts:5:1 › sur petit écran le vrai foyer reconnaît le camp, la hache reste disponible
+  foyer-browser.spec.ts:17:1 › le vrai foyer à ciel ouvert s’éteint sous la pluie puis le toit le rallume, avec vrai foyer Rivage provisoire après refus du GLB
+  foyer-browser.spec.ts:62:1 › la reprise de nuit en portrait garde le foyer allumé sous roche sans prétendre abriter le joueur
+  foyer-browser.spec.ts:84:1 › en paysage l’aperçu demande le vrai maillage et la pose garde le même anneau
+  foyer-browser.spec.ts:109:1 › double refus du foyer : pas de dépense sans vrai modèle, retry puis pose unique
+  foyer-browser.spec.ts:124:1 › ancien foyer sans base : pause proche, deux octets préservés, réponse tardive ignorée
+  goulet-gestes-browser.spec.ts:36:2 › Aiguilles repère réel 42 › levier dégagé, abaissement natif et vrai tablier à même hauteur, carnet repris
+  goulet-gestes-browser.spec.ts:36:2 › Aiguilles repère réel 118 › levier dégagé, abaissement natif et vrai tablier à même hauteur, carnet repris
+  goulet-gestes-browser.spec.ts:36:2 › Aiguilles repère réel 317 › levier dégagé, abaissement natif et vrai tablier à même hauteur, carnet repris
+  goulet-gestes-browser.spec.ts:51:2 › Aulnaie repères natifs › manivelle active, borne passive et cordage disparaît au vrai choix du ponton
+  goulet-gestes-browser.spec.ts:67:2 › Repères Goulet réseau › délai borné, levier natif intact, repère local et réessai distinct sans changer l’ouvrage
+  goulet-libre.spec.ts:57:1 › ponton et plateau : ni carrière imposée ni flèche vers le canot, carte vraie et départ volontaire
+  goulet-libre.spec.ts:102:1 › après le vrai montage suivi de la pêche : pas de nouvelle consigne de carrière
+  goulet-libre.spec.ts:139:1 › la crête se joue sans connaître la réserve : vraie approche, esquive puis étude du vestige
+  goulet-ouvrages-captures.spec.ts:33:2 › Aulnaie comparatif 42 › digue orientée réellement vers les deux rives, pose identique
+  goulet-ouvrages-captures.spec.ts:33:2 › Aulnaie comparatif 233 › digue orientée réellement vers les deux rives, pose identique
+  goulet-ouvrages-captures.spec.ts:48:2 › Goulet autres ouvrages, mêmes vrais états › claie relevée puis couchée par Libérer et réellement traversée
+  goulet-ouvrages-captures.spec.ts:60:2 › Goulet autres ouvrages, mêmes vrais états › ponton Aulnaie absent puis actif, même pose de canot, réel accostage
+  goulet-ouvrages-captures.spec.ts:67:2 › Goulet autres ouvrages, mêmes vrais états › tablier Aiguilles réel abaissé, sol plus haut aux deux rives
+  goulet-ouvrages-captures.spec.ts:72:2 › Goulet autres ouvrages, mêmes vrais états › ponton Cité actif vs absent, même position sur quai haut
+  goulet-ouvrages-captures.spec.ts:78:2 › Goulet autres ouvrages, mêmes vrais états › lanternes du vrai mouillage historique, depuis terre puis canot
+  goulet-ouvrages-mobile.spec.ts:65:2 › Ouvrages Goulet 42 320×480 › délie, distingue l’anneau du muret, annule et change réellement l’essai du caisson
+  goulet-ouvrages-mobile.spec.ts:90:2 › Ouvrages Goulet 42 320×480 › distingue la digue réversible de la claie, et ne masque pas les contrôles ni l’issue fixe
+  goulet-ouvrages-mobile.spec.ts:65:2 › Ouvrages Goulet 233 844×390 › délie, distingue l’anneau du muret, annule et change réellement l’essai du caisson
+  goulet-ouvrages-mobile.spec.ts:90:2 › Ouvrages Goulet 233 844×390 › distingue la digue réversible de la claie, et ne masque pas les contrôles ni l’issue fixe
+  guidage.spec.ts:2:1 › une flèche diagonale lisible et nommée sans police de symboles
+  halle-blender-browser.spec.ts:6:324 › Halle Blender 42 › vrai état Cité, relief et toits montés sans modifier carnet
+  halle-blender-browser.spec.ts:6:324 › Halle Blender 118 › vrai état Cité, relief et toits montés sans modifier carnet
+  halle-blender-browser.spec.ts:6:324 › Halle Blender 317 › vrai état Cité, relief et toits montés sans modifier carnet
+  halle-blender-browser.spec.ts:12:143 › Halle chargement suspendu › retry distinct avant livraison tardive sans changer vrai caisson ni carnet
+  halle-notice-local.spec.ts:48:2 › Halle notice 320×480 › délier, vrai essai muret, encore lisible après 5.5s puis sortir
+  halle-notice-local.spec.ts:48:2 › Halle notice 320×568 › délier, vrai essai muret, encore lisible après 5.5s puis sortir
+  halle-notice-local.spec.ts:48:2 › Halle notice 844×390 › délier, vrai essai muret, encore lisible après 5.5s puis sortir
+  hero-base-gear-strict.spec.ts:15:45 › Pic/Cape I abort : statut Pause scoped, retry distinct et acquis intacts
+  hero-base-gear-strict.spec.ts:15:45 › Pic/Cape I held : statut Pause scoped, retry distinct et acquis intacts
+  hero-base-gear-strict.spec.ts:42:1 › Pic/Veste II réellement montés ne requièrent pas les deux GLB I et le statut Pause est exact
+  hero-upgrade-native.spec.ts:7:1 › carnet natif : base, tranchant, puis modèles complets II persistants
+  hero-upgrade-native.spec.ts:22:1 › panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique
+  hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base abort ne bloque ni reprise ni geste réel
+  hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base held ne bloque ni reprise ni geste réel
+  heros-browser.spec.ts:5:1 › le héros Blender apparaît en jeu et le vrai manche conserve une marche fluide
+  heros-browser.spec.ts:30:1 › sans modèle du Naufragé, aucune partie ne démarre et le retry authentique rétablit le départ
+  heros-browser.spec.ts:49:1 › ancien carnet préservé pendant transport du Naufragé suspendu, retour tardif ignoré
+  heros-browser.spec.ts:64:1 › de nuit en mouvement réduit, le héros reste visible et peut reprendre avec sa hache
+  heros-browser.spec.ts:77:1 › le héros Blender embarque et reste visible pendant une vraie traversée tactile
+  heros-browser.spec.ts:106:1 › une partie reprise au large charge directement le héros Blender sans attendre le quai
+  heros-browser.spec.ts:126:1 › hache équipée indisponible : pas de faux outil ni coup/coupe, retry rétablit le vrai geste
+  heros-browser.spec.ts:151:1 › fabrication hache sans modèle : aucun paiement, puis vrai craft après réessai
+  heros-browser.spec.ts:165:1 › le dernier coup de hache anime le pin et la frappe suivante reste disponible
+  horloge-premiere-nuit.spec.ts:10:3 › horloge de première nuit foyer 320×480
+  horloge-premiere-nuit.spec.ts:10:3 › horloge de première nuit novice 320×480
+  horloge-premiere-nuit.spec.ts:10:3 › horloge de première nuit foyer 320×568
+  horloge-premiere-nuit.spec.ts:10:3 › horloge de première nuit novice 320×568
+  impact-combat.spec.ts:57:1 › portrait : le coup de hache qui atteint le Fend-Sel est signé à côté de lui
+  impact-combat.spec.ts:76:1 › portrait mouvement réduit : le vrai choc adverse est indiqué près de Vie, sans animation
+  impact-combat.spec.ts:93:1 › une charge reçue par la palissade et un coup dans le mur ne produisent aucun signe de dégâts
+  impact-combat.spec.ts:114:1 › en plein jour hors combat, un vrai coup dans le vide ne signale aucun dégât
+  impact-combat.spec.ts:129:1 › sur tactile un dégât reçu produit une secousse et une vibration distinctes
+  indice-defile.spec.ts:11:5 › indice libre 320×480 › le levier casse laisse un indice sans rendre Agir disponible
+  indice-defile.spec.ts:30:5 › indice libre 320×480 › le folio garde le fait facultatif au Rivage, sans marque ni sauvegarde changée
+  indice-defile.spec.ts:11:5 › indice libre 844×390 › le levier casse laisse un indice sans rendre Agir disponible
+  indice-defile.spec.ts:30:5 › indice libre 844×390 › le folio garde le fait facultatif au Rivage, sans marque ni sauvegarde changée
+  indice-defile.spec.ts:56:1 › en portrait court, le froid reste prioritaire et ne cache pas Agir
+  jonctions.spec.ts:5:1 › angle lié en portrait, retour libre puis pose et reprise
+  jonctions.spec.ts:39:1 › triangle Blender indisponible : aperçu et paiement bloqués, reprise distincte sans perte
+  joystick.spec.ts:29:1 › le pouce à +3 px ne marche plus ; la diagonale maximale reste pleine
+  joystick.spec.ts:74:1 › en canot, le pouce au repos ne tourne pas et une petite correction reste possible
+  lisiere-blender-browser.spec.ts:25:3 › Lisière Blender 320×480 › collerette native visible, aucune pince avant contact et retour à l’accueil
+  lisiere-blender-browser.spec.ts:25:3 › Lisière Blender 844×390 › collerette native visible, aucune pince avant contact et retour à l’accueil
+  lisiere-blender-browser.spec.ts:50:3 › transport réel indisponible › échec du GLB près de la Bête : pause sûre, export/ancien quai, retry et reprise volontaire
+  lisiere-blender-browser.spec.ts:102:3 › Pince à l’impact confirmé › morph Pince seulement au vrai impact, revient à zéro et ne rejoue pas au rechargement
+  lisiere-blender-browser.spec.ts:127:2 › Transport Lisière suspendu sans rejet › délai borné, garde de proximité pendant requête suspendue, retry distinct et réponse tardive sans pince
+  lisiere-mobile.spec.ts:5:1 › collerette, contact puis retrait de la Bête de lisière au toucher
+  meteo-depart.spec.ts:4:1 › le camp du quai permet d’attendre la pluie puis de choisir le large sans lancer la traversée seul
+  mix.spec.ts:2:1 › les trois volumes restent indépendants et sont restaurés
+  mouillage-cap.spec.ts:7:3 › large · home : la dernière bouée laisse place au mouillage nommé à sa vraie position
+  mouillage-cap.spec.ts:7:3 › large · shoal : la dernière bouée laisse place au mouillage nommé à sa vraie position
+  mouillage-cap.spec.ts:7:3 › chenal · home : la dernière bouée laisse place au mouillage nommé à sa vraie position
+  mouillage-cap.spec.ts:7:3 › chenal · shoal : la dernière bouée laisse place au mouillage nommé à sa vraie position
+  mur-browser.spec.ts:17:1 › pose clavier en mode Lié, repli sur Rivage puis retry du panneau après reprise
+  mur-browser.spec.ts:64:1 › en tactile portrait le vrai fantôme conserve la rotation et l’extension pendant un chargement tardif
+  mur-browser.spec.ts:103:1 › deux vrais panneaux refusés : aucun fantôme ni paiement puis pose après retry
+  mur-browser.spec.ts:123:1 › ancien Mur I et deux transports absents : pause, pas de mouvement, reprise délibérée
+  mur-renfort.spec.ts:5:1 › acheter le renfort depuis le carnet Camp puis reprendre le même mur
+  optique-amers-browser.spec.ts:7:2 › Amer réel jour › refus sans faux verre, relance en Pause, montage et lumière lisible sans modifier navigation
+  optique-amers-browser.spec.ts:7:2 › Amer réel nuit › refus sans faux verre, relance en Pause, montage et lumière lisible sans modifier navigation
+  ouverture.spec.ts:46:1 › la fenêtre montre le vrai relief bordé par la mer sur les deux formats tactiles
+  ouverture.spec.ts:68:1 › attendre ou changer de graine au titre ne déplace pas le joueur et le premier appui joue aussitôt
+  ouverture.spec.ts:89:1 › la reprise depuis le titre conserve une partie et le repli reste la côte de la graine sans WebGL
+  palissade-contact-browser.spec.ts:7:1 › le carnet repris après un vrai blocage confirme une seule fois dans le statut accessible
+  palissade-contact-browser.spec.ts:43:1 › en portrait, la palissade est signalée avant de stopper la charge, sans promettre le résultat
+  parevent-libre.spec.ts:8:1 › le mur protège réellement au Goulet depuis une vraie pose tactile, avant étude, et après reprise
+  passe-reprise-visible.spec.ts:14:3 › passe visible à la reprise sans ouvrir la comparaison · 320×480
+  passe-reprise-visible.spec.ts:14:3 › passe visible à la reprise sans ouvrir la comparaison · 844×390
+  passe-reprise-visible.spec.ts:14:3 › passe visible à la reprise sans ouvrir la comparaison · 1280×720
+  passe-retour-inventaire.spec.ts:41:3 › passe de retour au clavier : le bouton ne masque pas le sac
+  passe-retour-inventaire.spec.ts:41:3 › passe de retour tactile : sac et commandes dégagés au quai
+  passive-notice-placement.spec.ts:76:2 › J3 reprise, 320×480, avis toujours vivant › plateau et héros réellement montés, reprise et indication calme dégagées
+  passive-notice-placement.spec.ts:118:3 › aperçu réel et refus, 1280×720 › avis lisible sans masquer le mur, le HUD ni les commandes
+  passive-notice-placement.spec.ts:118:3 › aperçu réel et refus, 844×390 › avis lisible sans masquer le mur, le HUD ni les commandes
+  patelle-asset-guard.spec.ts:5:52 › Crête : patelle absent, pause avant geste puis reprise Blender
+  patelle-asset-guard.spec.ts:5:52 › Crête : vestige absent, pause avant geste puis reprise Blender
+  patelle-crete.spec.ts:58:1 › Patelle : rester droit devant affiche uniquement le vrai impact
+  patelle-crete.spec.ts:73:1 › Patelle : une esquive tactile donne accès au pare-vent sans tuer ni perdre de pierres
+  patelle-tactile-angles.spec.ts:7:31 › Patelle au toucher : approche et deux coups, côté 2.4
+  patelle-tactile-angles.spec.ts:7:31 › Patelle au toucher : approche et deux coups, côté -1.2
+  pic-carrier.spec.ts:36:1 › pic : deux gestes visibles au vrai basalte, aucun outil porté au repos
+  pic-carrier.spec.ts:66:1 › sombre : mouvement réduit conserve le pic sans modifier le rendement
+  pic-carrier.spec.ts:91:35 › sans pic : ramassage et hache conservés, aucune requête de pic
+  pic-carrier.spec.ts:91:35 › GLB refusé : le pic équipé reste utilisable avec le geste de secours
+  pic-planche-aide.spec.ts:68:51 › 320×480 : le Pic indique la planche manuelle, puis le vrai trajet la fabrique
+  pic-planche-aide.spec.ts:68:51 › 844×390 : le Pic indique la planche manuelle, puis le vrai trajet la fabrique
+  pic-planche-aide.spec.ts:121:58 › 320×480 : pas de faux accès à la planche si bois épuisé
+  pic-planche-aide.spec.ts:121:58 › 320×480 : pas de faux accès à la planche si établi loin
+  plan-etabli.spec.ts:17:1 › PC : du carnet au plan de l’établi sans dépenser ni placer
+  plan-etabli.spec.ts:54:1 › tactile : ouvre la vraie silhouette et garde le refus rouge si le sac est incomplet
+  plan-etabli.spec.ts:71:1 › portrait court : le vrai raccourci Établi ouvre directement la pose compacte sans paiement
+  plan-etabli.spec.ts:81:1 › ne propose pas de construire un autre établi si un premier existe loin sur cette rive
+  plan-etabli.spec.ts:92:1 › un établi sur l’autre rive ne masque pas le plan local
+  plan-etabli.spec.ts:100:1 › matériaux prêts : la pose exige encore une confirmation distincte
+  plancher-porteur-acces.spec.ts:14:78 › dernier accès casier porté : même refus aperçu et paiement 1280×720
+  plancher-porteur-acces.spec.ts:14:78 › dernier accès casier porté : même refus aperçu et paiement 320×480
+  plancher-porteur.spec.ts:17:2 › P1a support explicite, vrai GLB et carnet · 1280×720
+  plancher-porteur.spec.ts:17:2 › P1a support explicite, vrai GLB et carnet · 320×480
+  plancher-porteur.spec.ts:17:2 › P1a support explicite, vrai GLB et carnet · 844×390
+  plancher-porteur.spec.ts:100:1 › P1a modèle de plancher manquant : marche bloquée puis vrai pack rechargé
+  play.spec.ts:13:1 › vrai départ PC, déplacement au clavier, sauvegarde puis réouverture
+  play.spec.ts:33:1 › tactile portrait : récolte, fabrication et vraie pose sauvegardée
+  play.spec.ts:62:1 › tactile paysage : la caisse arrive réellement et se collecte une fois
+  play.spec.ts:81:1 › bifurcation réelle : le toit existe, la nuit passe sous abri
+  play.spec.ts:102:1 › le Fend-Sel est combattable, les erreurs de l’écran titre sont visibles
+  play.spec.ts:119:1 › carte tactile : repères découverts seulement, pause et reprise conservées
+  poissons-veillemer-browser.spec.ts:6:1 › Banc Veillemer jour › Poissons Blender : absence lors du refus, reprise sur Pause, carnet et action native inchangés
+  poissons-veillemer-browser.spec.ts:6:1 › Banc Veillemer nuit › Poissons Blender : absence lors du refus, reprise sur Pause, carnet et action native inchangés
+  ponton-browser.spec.ts:32:1 › le vrai débarquement attend le ponton texturé sans déplacer le canot ni le joueur
+  ponton-browser.spec.ts:60:1 › la cale ancienne ne permet pas de rembarquer invisible ; recharger depuis Pause conserve les ancrages
+  porte.spec.ts:6:2 › 320×480 › porte ouverte, reprise et fermeture par toucher
+  porte.spec.ts:6:2 › 844×390 › porte ouverte, reprise et fermeture par toucher
+  porte.spec.ts:21:1 › pose depuis le catalogue tactile : 4 bois et 1 fibre débités une fois
+  portee-canot.spec.ts:51:33 › après la caisse, le pas vers la cale est expliqué sans embarquer · tactile 320×480
+  portee-canot.spec.ts:51:33 › après la caisse, le pas vers la cale est expliqué sans embarquer · clavier
+  portee-canot.spec.ts:76:1 › avant la vraie aube, même caisse ouverte au même point, pas de conseil pour embarquer
+  portee-canot.spec.ts:86:1 › loin du quai, le vrai refus de récolte puis Ramasser restent disponibles
+  portee-canot.spec.ts:96:1 › au même point sans cible, E conserve le vrai refus de mur puis la pose du foyer
+  potager-browser.spec.ts:37:1 › pose tactile et baies, maturation à la reprise puis récolte sans changer le lot
+  potager-browser.spec.ts:83:1 › panne GLB sur potager ancien : pause sûre sans dépense, retry puis vraie culture du lin
+  premier-poisson.spec.ts:30:1 › le premier poisson ne renvoie pas vers un foyer à vie pleine
+  premier-poisson.spec.ts:54:3 › même pêche, stockage et soin natifs : sainFoyer
+  premier-poisson.spec.ts:54:3 › même pêche, stockage et soin natifs : blesseSansFoyer
+  premier-poisson.spec.ts:54:3 › même pêche, stockage et soin natifs : blesseFoyer
+  premier-poisson.spec.ts:73:1 › le carrelet permet une deuxième prise sans blessure en relâchant la première
+  premiere-nuit-libre.spec.ts:46:1 › 320×480 : rentrer au sec sans feu ne relance pas le trajet de la voile
+  premiere-nuit-libre.spec.ts:67:31 › 320×480 : le badge de pluie et la vraie alerte ne recouvrent pas la caméra
+  premiere-nuit-libre.spec.ts:67:31 › 320×568 : le badge de pluie et la vraie alerte ne recouvrent pas la caméra
+  premiere-nuit-libre.spec.ts:90:1 › 320×480 : sans hache, l’indice de pierre et sa flèche restent associés sous la roche
+  production-lot-a-portee.spec.ts:9:35 › lot retirable à portée avant lot bloqué · tactile 320×480
+  production-lot-a-portee.spec.ts:9:35 › lot retirable à portée avant lot bloqué · clavier
+  production-retrait.spec.ts:10:3 › lot mûr scierie : retrait tactile direct à 320×480 après reprise
+  production-retrait.spec.ts:10:3 › lot mûr jardin : retrait tactile direct à 844×390 après reprise
+  quai-cloches-visual.spec.ts:9:336 › quai Cloches 320 › vrai GLB, approche native puis accostage, coque et reprise/rembarquement
+  quai-cloches-visual.spec.ts:9:336 › quai Cloches 844 › vrai GLB, approche native puis accostage, coque et reprise/rembarquement
+  quai-cloches-visual.spec.ts:14:151 › quai Cloches erreur locale réseau › deadline vrai GLB sans faux cube, deux gestes natifs, retry distinct et réponse tardive ignorée
+  quai-paysage.spec.ts:31:33 › Rivage 844×390 clavier/souris : retour froid, voile et départ cliquables sans recouvrement
+  quai-paysage.spec.ts:31:33 › Rivage 844×390 tactile : retour froid, voile et départ cliquables sans recouvrement
+  quai-rivage-browser.spec.ts:16:1 › au quai PC la voile domine toujours le treuil et la vraie caisse est ouverte une seule fois
+  quai-rivage-browser.spec.ts:89:1 › en portrait le quai absent interdit un départ invisible ; retry puis vrai aller-retour du canot
+  quai-rivage-browser.spec.ts:121:1 › ancien carnet en mer : retour de sécurité via le vrai mouillage natif malgré quai absent
+  quai-rivage-browser.spec.ts:132:1 › caisse vraie au quai sans bois : aucun crédit avant retry, une seule ouverture ensuite
+  recette-casier.spec.ts:57:3 › portrait › un pic sans pierre gagne le retrait réel du casier masqué plus bas, sans dépense
+  recette-casier.spec.ts:85:49 › portrait › aucun raccourci vers le stock loin
+  recette-casier.spec.ts:85:49 › portrait › aucun raccourci vers le stock Goulet
+  recette-casier.spec.ts:94:3 › paysage › une cape à une fibre du stock trouve le bon geste dans le même carnet
+  recette-casier.spec.ts:113:1 › clavier : le lien est atteignable et place le focus sur le bon retrait
+  recif-direct.spec.ts:44:1 › hors passe, l’atlas demeure lisible et le vrai détour rétablit le cap avant Accoster
+  recif-direct.spec.ts:125:1 › hors passe sous pluie, le froid reste visible sans flèche traversant le récif
+  recif-direct.spec.ts:141:1 › dans la vraie passe, le cap reste utile et Revenir au quai demeure prioritaire
+  recif-direct.spec.ts:157:1 › à portée de la vraie cale, l’avis de ralentir puis Accoster ne changent pas
+  recif-direct.spec.ts:178:71 › Récif et fenêtres maritimes Blender sans réseau commun 320
+  recif-direct.spec.ts:178:71 › Récif et fenêtres maritimes Blender sans réseau commun 844
+  recolte-clavier.spec.ts:8:3 › après récolte, le clavier reste à la prochaine action du même potager 42
+  recolte-clavier.spec.ts:8:3 › après récolte, le clavier reste à la prochaine action du même potager 233
+  recolte-clavier.spec.ts:36:3 › un retrait refusé ne bouge ni le lot ni le focus clavier
+  recolte-clavier.spec.ts:36:3 › sans bois, le clavier reste sur le titre de la scierie
+  recolte-souffle.spec.ts:25:1 › deux coupes tactiles : le refus n’efface pas le premier lot au rechargement
+  recolte-souffle.spec.ts:46:1 › à 7 de souffle exact, la coupe et la reprise conservent le bois et zéro souffle
+  refuge-browser.spec.ts:29:1 › marche réellement sous le surplomb humide et en ressort sans changer la protection naturelle
+  refuge-browser.spec.ts:56:1 › le refuge absent protège le carnet en pause ; le foyer reprend après retry sans créer de protection
+  refuge-browser.spec.ts:86:60 › refuge ancien : chargement normal, reprise automatique sans modifier le monde
+  refuge-browser.spec.ts:86:60 › refuge ancien : pause choisie pendant transport sans modifier le monde
+  refuge-browser.spec.ts:86:60 › refuge ancien : délai, pause et reprise volontaire sans modifier le monde
+  refuge-casier-conjoint.spec.ts:5:58 › reprise conjointe refuge et casier : sain sans avancer le carnet invisible
+  refuge-casier-conjoint.spec.ts:5:58 › reprise conjointe refuge et casier : volontaire sans avancer le carnet invisible
+  refuge-casier-conjoint.spec.ts:5:58 › reprise conjointe refuge et casier : panne sans avancer le carnet invisible
+  relais-carnet-bac.spec.ts:10:50 › relai du bac après reprise 320×480 › les pierres à la cale sont visibles seulement dans le volet Goulet
+  relais-carnet-bac.spec.ts:10:50 › relai du bac après reprise 320×480 › une réserve vide et un bac vide ne promettent pas de charge
+  relais-carnet-bac.spec.ts:10:50 › relai du bac après reprise 844×390 › les pierres à la cale sont visibles seulement dans le volet Goulet
+  relais-carnet-bac.spec.ts:10:50 › relai du bac après reprise 844×390 › une réserve vide et un bac vide ne promettent pas de charge
+  relais-carnet.spec.ts:4:1 › le carnet permet de préparer une traversée avec les vrais stocks des deux rives
+  repli-browser.spec.ts:4:1 › le cap de repli guide sous un vrai toit, sans rétablir un ordre de prospection
+  repli-cale-passes.spec.ts:50:1 › premier quai : le repli est proposé sans construire, masquer la météo ni bloquer Embarquer
+  repli-cale-passes.spec.ts:85:1 › retour pluvieux : vrai foyer abrité annoncé, estimations conservées, le Large reste pilotable
+  repli-cale-passes.spec.ts:119:1 › retour pluvieux : toit et feu séparés ne remplacent pas le conseil météo
+  repli-cale-passes.spec.ts:132:1 › en débarquant du Goulet sous la pluie, le froid conseille le sec sans désactiver le canot
+  repli-rivage.spec.ts:5:1 › au premier orage le refuge sous roche connu indique une vraie entrée, puis réchauffe sans foyer
+  repousse-tactile.spec.ts:5:1 › une fibre redevient réellement récoltable après reprise
+  reprise-mort.spec.ts:8:2 › la vraie charge létale décrit le sac après perte
+  reprise-mort.spec.ts:8:2 › la vraie charge létale décrit le sac sans perte
+  reserve-basalte.spec.ts:39:31 › réserve Blender à son vrai point après Accoster : sec
+  reserve-basalte.spec.ts:39:31 › réserve Blender à son vrai point après Accoster : pluie
+  reserve-basalte.spec.ts:79:1 › GLB refusé sur une autre graine : la réserve de secours reste récoltable
+  ressources-rivage-browser.spec.ts:24:1 › une nouvelle partie utilise les trois ressources texturées sans charger sur l’écran titre
+  ressources-rivage-browser.spec.ts:40:2 › ramasser jusqu’à épuisement puis reprendre : bois
+  ressources-rivage-browser.spec.ts:40:2 › ramasser jusqu’à épuisement puis reprendre : pierre
+  ressources-rivage-browser.spec.ts:40:2 › ramasser jusqu’à épuisement puis reprendre : fibre
+  ressources-rivage-browser.spec.ts:72:1 › la réserve reste visible tant que partielle et le câble prélève le vrai stock
+  ressources-rivage-browser.spec.ts:107:1 › les marques locales des pins ne bloquent pas le lot Blender du Rivage
+  ressources-rivage-browser.spec.ts:129:1 › doubles transports refusés : vraies fibres Rivage dès le premier rendu et récolte conservée
+  retour-accueil.spec.ts:8:2 › format 320x480 › retour accueil tactile 320×480
+  retour-accueil.spec.ts:8:2 › format 844x390 › retour accueil tactile 844×390
+  retour-accueil.spec.ts:24:1 › carnet changé ailleurs : la partie reste ouverte sans écraser la nouvelle copie
+  retour-camp-libre.spec.ts:46:1 › même camp après la première traversée : le cap revient en sortant et se tait quand on reprend le semis
+  retour-camp-libre.spec.ts:90:1 › la priorité du vrai lot mûr dans le camp reste visible et la récolte remet le camp au premier plan
+  reveil-camp.spec.ts:8:3 › une chute près de la palissade ramène au toit sans emprisonner · 42
+  reveil-camp.spec.ts:8:3 › une chute près de la palissade ramène au toit sans emprisonner · 233
+  rivage-browser.spec.ts:5:3 › le rivage reste jouable en cas de retard du modèle Blender
+  rivage-browser.spec.ts:5:3 › le rivage reste jouable en cas de absence du modèle Blender
+  scierie-browser.spec.ts:37:1 › pose et débit en tactile : lame active, lot mûr immobile puis planches récupérées après reprise
+  scierie-browser.spec.ts:89:1 › GLB refusé : aucune pose ni débit sans modèle, vraie scierie en mouvement réduit après retry
+  scierie-browser.spec.ts:131:1 › scierie active ancienne dont le GLB est suspendu : timeout, carnet gelé, retry et lot intact
+  scierie-casier.spec.ts:4:1 › le débit tactile prend seulement le bois manquant au casier du camp, puis livre une fois
+  scierie-retour-quai.spec.ts:85:1 › retour à chaud en portrait : rappel puis vrai retrait à pied, sans embarquer ni doubler
+  scierie-retour-quai.spec.ts:128:1 › paysage au quai : une caisse réelle reste prioritaire, retrait ensuite dans Camp sans quitter la cale
+  scierie-retour-quai.spec.ts:156:1 › aucun rappel quand la priorité est pluie
+  scierie-retour-quai.spec.ts:156:1 › aucun rappel quand la priorité est plein
+  scierie-retour-quai.spec.ts:156:1 › aucun rappel quand la priorité est alerte
+  soins-contexte.spec.ts:69:1 › 320×480 : le froid qui blesse n’est pas soigné par un pansement
+  soins-contexte.spec.ts:104:1 › 844×390 : le vrai foyer montre le choix d’attendre ou de braiser
+  soins-contexte.spec.ts:129:1 › 320×480 : à vie pleine, le foyer ne promet pas un soin en cours
+  solides-browser.spec.ts:14:1 › PC : ne traverse pas le montant tourné à 45° et peut longer la palissade
+  solides-browser.spec.ts:36:1 › refuge : pause sans socle visible, puis vrai pilier Blender et entrée accessible
+  solides-usage-browser.spec.ts:5:1 › une panne ne laisse pas un meuble invisible puis le bord de l’établi garde collision et commandes
+  station-upgrade-native.spec.ts:8:1 › bâtis complets II : quatre remplacements simultanés, reprise et productions
+  station-upgrade-native.spec.ts:18:1 › pack indisponible : vrai bâti ancien, achat neuf bloqué puis rétabli sans dépense ni perte
+  station-upgrade-native.spec.ts:33:1 › achat Établi II attend aussi le pack historique réellement validé
+  station-upgrade-native.spec.ts:53:1 › cartes : vrai niveau acquis vs ancien modèle, retry de la carte sans débit ni freeze du pack optionnel
+  station-upgrade-native.spec.ts:74:1 › achat neuf local : pack absent refuser brace/improve, retry de carte puis seul ID choisi débité
+  stations-browser.spec.ts:17:1 › la manivelle et la poulie suivent un envoi réellement freiné, repris, reçu puis remonté
+  stations-browser.spec.ts:54:1 › le montage attend les stations Blender ; le retry rend la commande et le mouvement réduit reste sans rotation
+  stele-baked-browser.spec.ts:5:71 › Stèle Blender visible et lisible avant le Rivage (320x480)
+  stele-baked-browser.spec.ts:5:71 › Stèle Blender visible et lisible avant le Rivage (844x390)
+  stele-matin.spec.ts:6:1 › matin en portrait court : la stèle se lit après rotation, puis laisse le rivage libre
+  stele-refuge.spec.ts:25:3 › Stèle 42 : l’entrée ne donne plus la roche comme chemin ; le contournement garde son cap
+  stele-refuge.spec.ts:25:3 › Stèle 233 : l’entrée ne donne plus la roche comme chemin ; le contournement garde son cap
+  stele-refuge.spec.ts:25:3 › Stèle 317 : l’entrée ne donne plus la roche comme chemin ; le contournement garde son cap
+  tether-browser.spec.ts:8:1 › la ligne physique absente refuse la vraie manœuvre puis les 18 segments Blender permettent envoi et frein
+  tether-browser.spec.ts:25:1 › ancien transit local non freiné : panne du segment préserve les deux carnets puis reprend le vrai trajet
+  tether-browser.spec.ts:37:1 › ancien contrepoids descendant : les trois modèles du câble prêts ne suffisent pas sans le bloc Blender
+  titre-bac-cale.spec.ts:78:1 › la cale annonce une pose à partir du bac puis laisse poser ou récupérer, sans sas obligatoire
+  titre-bac-cale.spec.ts:123:1 › la même charge n’annonce pas une pose quand ses matériaux ou la manivelle sont hors de portée
+  titre-bac-cale.spec.ts:146:1 › si la dalle témoin est occupée, le titre reste descriptif sans annoncer une pose
+  titre-bac-cale.spec.ts:161:1 › un foyer peut prendre les trois dernières pierres sans retrait et le bac remonte vide
+  toile-cap-froid.spec.ts:45:1 › premier orage : le repli sans toile ne pointe pas vers le treuil en sens inverse
+  toile-cap-froid.spec.ts:81:1 › dans le sec au même point, le cap du treuil guide toujours la voile
+  toile-cap-froid.spec.ts:93:1 › après la vraie pose de toile, le toit garde son cap même à froid
+  toit-browser.spec.ts:15:1 › PC : le vrai toit orienté protège le foyer, refus sans coût, relance et autres lots continuent
+  toit-browser.spec.ts:69:1 › tactile portrait : entrer sous le vrai toit dévoile le joueur sans couper le foyer ni accélérer la pluie
+  toit-browser.spec.ts:102:1 › le premier choix au treuil conserve la voile gratuite historique, distincte du toit posé ensuite
+  toit-browser.spec.ts:129:1 › un ancien carnet au refuge conserve la voile gratuite même à côté d’un toit construit
+  toit-browser.spec.ts:155:1 › double refus abri : refus de pose sans coût ni protection invisible
+  toit-browser.spec.ts:170:1 › ancien toit invisible : garde locale du foyer indirect, carnet gelé et reprise réelle
+  toit-porteur.spec.ts:35:3 › la toile ne masque pas le porteur au bord du toit · 320
+  toit-porteur.spec.ts:35:3 › la toile ne masque pas le porteur au bord du toit · 844
+  toit-porteur.spec.ts:63:1 › le rayon ne s’ajoute pas au loin ni sans contrepoids porté ; le voile très proche existe toujours
+  toit-porteur.spec.ts:80:1 › l’extension visuelle ne change ni l’accès ni le geste de montage au carrelet
+  tour-maritime.spec.ts:112:1 › Goulet 42 : tour continu tactile portrait, nouvelle bande, vraie reprise et retour au même quai
+  tour-maritime.spec.ts:135:1 › Rivage 233 : première demi-boucle moteur réelle, reprise ouest paysage clavier puis seconde demi-boucle et quai
+  treuil-browser.spec.ts:14:1 › PC : vrai treuil, retour à la même traction après rechargement et une seule caisse
+  treuil-browser.spec.ts:66:1 › portrait : le choix toit enlève vraiment la voile, la hune reste sans coffre et sans corde
+  treuil-browser.spec.ts:96:1 › aucune requête au titre ou pendant l’ouverture de la graine loin du quai
+  treuil-browser.spec.ts:108:1 › double transport treuil : vrai Rivage synchrone, choix et traction au carnet, retard dédié puis une seule caisse
+  treuil-browser.spec.ts:143:1 › la corde Blender reste au vrai treuil lorsque les deux transports sont indisponibles
+  ui-excursion-hud.spec.ts:19:3 › 320×480 › HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour
+  ui-excursion-hud.spec.ts:19:3 › 844×390 › HUD réel : reprendre une excursion sans hache de nuit après un carnet avec hache de jour
+  ui-pictos.spec.ts:6:3 › 320×480 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés
+  ui-pictos.spec.ts:79:3 › 320×480 › Potager et Scierie II ont une gravure distincte sans modifier les commandes du camp
+  ui-pictos.spec.ts:6:3 › 844×390 › plans, recettes et camp ont des pictogrammes distincts sans perdre leurs libellés
+  ui-pictos.spec.ts:79:3 › 844×390 › Potager et Scierie II ont une gravure distincte sans modifier les commandes du camp
+  ui-prix-recette.spec.ts:9:3 › 320×480 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde
+  ui-prix-recette.spec.ts:9:3 › 844×390 › prix illustrés : treize recettes exactes, lisibles et transaction native de corde
+  veille-cale-souris.spec.ts:54:1 › au réveil sous la pluie, le bord d’Attendre ne clique pas Embarquer en paysage court à la souris
+  veille-cale-souris.spec.ts:84:1 › en tactile à la même cale, Attendre et Embarquer restent séparés
+  veille-pluie-browser.spec.ts:59:1 › Goulet portrait : le vrai bouton attend jusqu’au premier pas sec et ne couvre aucune action
+  veille-pluie-browser.spec.ts:119:1 › Goulet nu : le bouton et le raccourci n’offrent aucune attente sous la pluie
+  veille-pluie-browser.spec.ts:131:1 › bouger, frapper, faire pause et masquer le document ne relancent jamais l’attente
+  veille-rivage.spec.ts:8:1 › un vrai foyer au Rivage arrête et sauvegarde au premier instant sec sans avoir traversé
+  veille.spec.ts:5:1 › veille tactile : stop à la première apparition, sans perte de contrôle
+  veille.spec.ts:39:1 › la veille finit à la véritable aube sans avancer de quatre pas supplémentaires
+  vestiges-browser.spec.ts:20:1 › les vestiges restent absents au départ ; au nord, la stèle originale passe dans le carnet
+  vestiges-browser.spec.ts:51:1 › tactile sous la pluie : refus des pierres, pause sûre puis lecture réelle après relance Blender
+  vestiges-browser.spec.ts:81:1 › ancien carnet des ruines : transport suspendu, retry distinct et réponse tardive sans déplacement avant reprise
+  voie-du-goulet.spec.ts:7:3 › au quai : voile ou canot sans hache ni stèle, carte inconnue et vraie reprise en mer 42
+  voie-du-goulet.spec.ts:7:3 › au quai : voile ou canot sans hache ni stèle, carte inconnue et vraie reprise en mer 233
+  voile-clavier.spec.ts:24:1 › Tab ne quitte pas les trois choix de la voile
+  voile-clavier.spec.ts:34:1 › quitter le choix rend le focus à la voile, pas au canot
+  voile-clavier.spec.ts:48:1 › au premier jour, le bouton d’action reprend le focus après report puis après le vrai choix
+  voile-foyer.spec.ts:7:3 › après le vrai choix du toit : foyer déjà sous la toile
+  voile-foyer.spec.ts:7:3 › après le vrai choix du toit : aucun foyer
+  voile-foyer.spec.ts:7:3 › après le vrai choix du toit : foyer trop loin pour la toile
+  voile-refuge-parcours.spec.ts:6:53 › du quai à la voile du refuge, graine 42
+  voile-refuge-parcours.spec.ts:6:53 › du quai à la voile du refuge, graine 77
+  voile-refuge-parcours.spec.ts:94:1 › la voile refuse son GLB sans perdre le foyer ni confondre l’abri construit
+  voile-refuge-parcours.spec.ts:119:1 › choix gratuit sans voile visible : garde du choix, retry et pose gratuite unique
+  voile-refuge.spec.ts:5:1 › une voile distincte est visible à l’approche après le choix toit
+  voyage.spec.ts:16:1 › canot visible et pilotable au clavier, reprise exacte en mer
+  voyage.spec.ts:74:1 › sur le canot les bouées bleues mènent dans un vrai abri, pas une promesse du bouton
+  voyage.spec.ts:94:1 › accostage et retour réellement actionnables sur écran tactile
+  voyage.spec.ts:125:1 › portrait étroit : la barre ne déclenche pas le bouton de retour situé à droite
+Total: 634 tests in 201 files
