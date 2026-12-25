@@ -141,6 +141,7 @@ test('Aulnaie B : autre owner, autre stock, pose décalée, autre matériau, mod
   assert.equal(a.prepareAulnaiePreview(s,{...family,left:0,regrowAt:s.t+900},m).status,'empty');
   const x=slot.mesh.position.x;slot.mesh.position.x+=.1;assert.equal(a.validateAulnaiePreview(s,family,slot,m),false);slot.mesh.position.x=x;
   const mat=slot.mesh.material;slot.mesh.material=new MeshStandardMaterial();assert.equal(a.validateAulnaiePreview(s,family,slot,m),false);slot.mesh.material.dispose();slot.mesh.material=mat;
+  const image=mat.map.image;mat.map.image={width:768,height:384};assert.equal(a.validateAulnaiePreview(s,family,slot,m),false);mat.map.image=image;
   const attr=slot.mesh.geometry.getAttribute('position'),oldX=attr.getX(0);attr.setX(0,oldX+.01);assert.equal(a.validateAulnaiePreview(s,family,slot,m),false);attr.setX(0,oldX);
   assert.equal(a.validateAulnaiePreview(s,family,slot,m),true);assert.equal(serialize(s),old);
   const remote=newWorld(42);assert.equal(a.prepareAulnaiePreview(remote,family,m).status,'blocked');
