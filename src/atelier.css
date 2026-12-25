@@ -158,3 +158,11 @@
 #recipes .local-supply-actions {display:grid;grid-template-columns:repeat(2,minmax(44px,1fr));gap:6px}
 #recipes .local-supply .local-supply-status {overflow-wrap:anywhere;color:var(--night);min-height:1.2em}
 #recipes .local-supply button:disabled {border:1px dashed var(--hairline);min-height:44px}
+
+/* II upgrade: actual authored studio thumbnails, bounded inside the existing Camp card. */
+.window-upgrade-panel[hidden]{display:none}
+.window-upgrade-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}
+.window-upgrade-images figure{min-width:0;margin:0}
+.window-upgrade-images img{display:block;width:100%;height:auto;border-radius:4px}
+.window-upgrade-images figcaption{font-size:.85em}
+#recipes .camp-card [data-window-upgrade-preview],#recipes .camp-card [data-window-upgrade-confirm],#recipes .camp-card [data-window-upgrade-retry]{min-height:44px}

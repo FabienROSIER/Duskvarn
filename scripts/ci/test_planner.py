@@ -24,11 +24,21 @@ class Planner(unittest.TestCase):
         cases,h=sample()
         p=plan(cases,h)
         self.assertEqual(p["fallback_ms"],220)
-        self.assertEqual([x["estimated_ms"] for x in p["lanes"]],[440,500,430])
+        self.assertEqual([x["estimated_ms"] for x in p["lanes"]],[440,300,220,210,200])
         self.assertEqual([x["files"] for x in p["lanes"]],
-            [["echo.spec.ts"],["alpha.spec.ts","delta.spec.ts"],["beta.spec.ts","charlie.spec.ts"]])
+            [["echo.spec.ts"],["alpha.spec.ts"],["beta.spec.ts"],["charlie.spec.ts"],["delta.spec.ts"]])
         self.assertEqual(p,plan(dict(reversed(list(cases.items()))),h))
         validate_lists(cases,h,p,lists_for(cases,p))
+
+    def test_exact_five_and_old_three_rejected(self):
+        c,h=sample(); p=plan(c,h); l=lists_for(c,p)
+        self.assertEqual([lane["shard"] for lane in p["lanes"]],[1,2,3,4,5])
+        for bad in (l[:3],l[:4],l+[l[0]],l[:3]+[l[4],l[3]]):
+            with self.assertRaises(ValueError): validate_lists(c,h,p,bad)
+        old=copy.deepcopy(p);old["lanes"]=old["lanes"][:3]
+        with self.assertRaises(ValueError): validate_lists(c,h,old,l[:3])
+        short={k:v for k,v in c.items() if v["file"]!="delta.spec.ts"}
+        with self.assertRaises(ValueError): plan(short,h)
 
     def test_selector_is_anchored(self):
         cases,h=sample()

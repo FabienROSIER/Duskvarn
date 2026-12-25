@@ -1,0 +1,12 @@
+✔ II LAB : garde modèle temporaire, I jouable mais II jamais reprise avec un modèle I (138.374019ms)
+✔ II : modèle I absent, II seul authentique avec clé exacte ou dormant, aucune substitution (5.71898ms)
+✔ II : lecteur intégré II seul indépendant, deux copies et lecteur historique conservés (105.229743ms)
+✔ II : vraie I dans une copie ou dans le monde, futur et malformé restent protégés (53.769459ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1052.927588

@@ -35,7 +35,7 @@ export const crateResources=['bois','pierre','fibre'] as const;
 export const CRATE_LIMIT=12;
 type CrateResource=typeof crateResources[number];
 type Crate=Record<CrateResource,number>;
-export type Building=P&{floorBearing?:true;support?:{floors:string[]};angleSol?:number;id:string,kind:Build,a:number;crate?:Crate;roofPaid?:true;doorOpen?:true;improved?:true;braced?:true;batch?:{job:Job;start:number;covered?:true}};
+export type Building=P&{floorBearing?:true;support?:{floors:string[]};angleSol?:number;id:string,kind:Build,a:number;crate?:Crate;roofPaid?:true;doorOpen?:true;windowShutters?:'open'|'closed';improved?:true;braced?:true;batch?:{job:Job;start:number;covered?:true}};
 type Enemy=P&{a:number,phase:'traque'|'alerte'|'charge'|'fuite',hp:number,timer:number,spent:boolean,wallIntercepted?:true};
 type Result={ok:boolean,why:string};
 type Bag=Record<Resource,number>;
@@ -188,6 +188,7 @@ export const CONSTRUCTION_FLOOR_CAPABILITY='construction-floor-support.v1';
 export const CONSTRUCTION_ANGLE_CAPABILITY='construction-angle.v1';
 export const CONSTRUCTION_CANOPY_CAPABILITY='construction-work-canopy.v1';
 export const CONSTRUCTION_WINDOW_CAPABILITY='construction-window-wall.v1';
+export const CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY='construction-window-shutters.v1';
 export const CANOPY_SAWING_CAPABILITY='construction-canopy-sawing.v1';
 export const isCoastalCapability=(v:unknown)=>v===COASTAL_NAV_CAPABILITY||v===HOME_COASTAL_CAPABILITY;
 const offshoreExtension=(s:State)=>{
@@ -1706,7 +1707,7 @@ function enemyStep(s:State,dt:number){
 export function shoalWindShelter(s:State,w=warmth(s)):'relief'|'mur'|null{
   if(s.region!=='shoal'||atSea(s)||w.covered||w.fire||(!isWet(s.t)&&!isNight(s.t)))return null;
   if(underLee(s))return 'relief';
-  return courantCoupe(s.player,{x:0,z:-1},s.buildings.filter(b=>b.kind==='mur'||(b.kind==='porte'&&!b.doorOpen)),
+  return courantCoupe(s.player,{x:0,z:-1},s.buildings.filter(b=>b.kind==='mur'||(b.kind==='porte'&&!b.doorOpen)||(b.kind==='fenetre'&&b.windowShutters==='closed')),
     p=>constructionGround(s,p.x,p.z))?'mur':null;
 }
 type LandThermalSite={covered:boolean;fire:boolean;away:boolean;leeward:boolean;deck:boolean};
@@ -2222,11 +2223,12 @@ export function serialize(s:State):string{
   const baseVersion=voyage&&!legacyVoyage(s)?OPEN_SEA_VERSION:carrelet?CARRELET_VERSION:active?CABLE_VERSION:voyage?VOYAGE_VERSION:VERSION;
   const door=s.buildings.some(b=>b.kind==='porte');
   const windowWall=s.buildings.some(b=>b.kind==='fenetre');
+  const windowShutters=s.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined);
   const coastal=offshoreExtension(s);
   const coveredLot=s.buildings.some(b=>b.batch?.covered===true);
   const campaign=s.aiguillesServiceOpen||s.aiguillesCitySeen,extendedEnvelope=coveredLot||coastal||door||windowWall||campaign||!!s.atelier?.bench2||!!s.aulnaieDigue||!!s.veillemerPassage||!!s.veillemerPonton||!!s.cite;
   // A square-only reader cannot safely open a triangular floor. Preserve old ordinary bytes.
-  const requires=[...(coastal?[coastal]:[]),...(s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined)?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(s.buildings.some(b=>b.floorBearing||b.support)?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(s.buildings.some(b=>b.kind==='auvent')?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(s.j2?.kits.length?[CONSTRUCTION_J2_CAPABILITY]:[]),...(s.j2?.kits.some(k=>k.extension)?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[])];
+  const requires=[...(coastal?[coastal]:[]),...(s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined)?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(s.buildings.some(b=>b.floorBearing||b.support)?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(s.buildings.some(b=>b.kind==='auvent')?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(s.j2?.kits.length?[CONSTRUCTION_J2_CAPABILITY]:[]),...(s.j2?.kits.some(k=>k.extension)?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[]),...(windowShutters?[CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY]:[])];
   const core={...(s.atelier?{atelier:s.atelier}:{}),version:extendedEnvelope?DOOR_VERSION:baseVersion,...(extendedEnvelope?{baseVersion}:{}),...(requires.length?{requires}:{}),
     ...(s.veillemerPonton?{veillemerPonton:true}:{}),...(s.aulnaieDocked?{aulnaieDocked:true}:{}),
     ...(s.veillemerPassage?{veillemerPassage:true}:{}),
@@ -2249,7 +2251,7 @@ const point=(p:unknown,extended=false,ponton=false):p is P=>!!p&&typeof p==='obj
 const record=(o:unknown):o is Record<string,unknown>=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const readableV6Bases:readonly unknown[]=[VERSION,VOYAGE_VERSION,CABLE_VERSION,CARRELET_VERSION,OPEN_SEA_VERSION];
 // A token can only be added here alongside lossless reading and writing of its state.
-const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY,CONSTRUCTION_J2_CAPABILITY,CONSTRUCTION_J3_CAPABILITY,CANOPY_SAWING_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY]);
+const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY,CONSTRUCTION_J2_CAPABILITY,CONSTRUCTION_J3_CAPABILITY,CANOPY_SAWING_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY]);
 function capabilityStatus(requires:unknown):'readable'|'future'|'invalid'{
   if(requires===undefined)return 'readable';
   if(!Array.isArray(requires)||requires.length>32)return 'invalid';
@@ -2350,14 +2352,17 @@ export function restore(raw:string):State|null{
     const windowWall=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_WINDOW_CAPABILITY);
     if(!doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_WINDOW_CAPABILITY))return null;
     if(windowWall!==Boolean(Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.kind==='fenetre')))return null;
+    const windowShutters=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY);
+    if(!doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY))return null;
+    if(windowShutters&&!windowWall||windowShutters!==Boolean(Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.windowShutters!==undefined)))return null;
     const coveredLot=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CANOPY_SAWING_CAPABILITY);
     if(!doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CANOPY_SAWING_CAPABILITY))return null;
     if(coveredLot!==Boolean(Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.batch&&b.batch.covered!==undefined)))return null;
     // Only the original, pre-capability angle save may omit its angle token.
     if((floorCap||canopy||j2Cap||coveredLot||windowWall)&&!constructionAngle&&Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined))return null;
-    if(floorCap||canopy||j2Cap||coveredLot||windowWall){const expected=[...(coastal?[coastal]:[]),...(constructionAngle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floorCap?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(canopy?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(j2Cap?[CONSTRUCTION_J2_CAPABILITY]:[]),...(j3Cap?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[])];if(j.requires.length!==expected.length||expected.some((v,i)=>v!==j.requires[i]))return null;}
-    if(coastal&&(j.requires.length!==1+Number(constructionAngle)+Number(floorCap)+Number(canopy)+Number(j2Cap)+Number(j3Cap)+Number(coveredLot)+Number(windowWall)||j.voyage?.nav?.mode!=='sailing'))return null;
-    if(constructionAngle&&(!Array.isArray(j.buildings)||!j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined)||j.requires.length!==1+Number(!!coastal)+Number(floorCap)+Number(canopy)+Number(j2Cap)+Number(j3Cap)+Number(coveredLot)+Number(windowWall)))return null;
+    if(floorCap||canopy||j2Cap||coveredLot||windowWall){const expected=[...(coastal?[coastal]:[]),...(constructionAngle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floorCap?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(canopy?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(j2Cap?[CONSTRUCTION_J2_CAPABILITY]:[]),...(j3Cap?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[]),...(windowShutters?[CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY]:[])];if(j.requires.length!==expected.length||expected.some((v,i)=>v!==j.requires[i]))return null;}
+    if(coastal&&(j.requires.length!==1+Number(constructionAngle)+Number(floorCap)+Number(canopy)+Number(j2Cap)+Number(j3Cap)+Number(coveredLot)+Number(windowWall)+Number(windowShutters)||j.voyage?.nav?.mode!=='sailing'))return null;
+    if(constructionAngle&&(!Array.isArray(j.buildings)||!j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined)||j.requires.length!==1+Number(!!coastal)+Number(floorCap)+Number(canopy)+Number(j2Cap)+Number(j3Cap)+Number(coveredLot)+Number(windowWall)+Number(windowShutters)))return null;
     if((canopy||coveredLot)&&(!record(j.atelier)||j.atelier.bench2!==true))return null;
     const data=j?.aiguilles;
     const digue=j?.aulnaieDigue;
@@ -2394,8 +2399,9 @@ export function restore(raw:string):State|null{
       if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!(['mur','feu','toit','etabli','scierie','jardin','casier'].includes(b.kind)||(doorVersion&&(b.kind==='porte'||(b.kind==='fenetre'&&windowWall)||(b.kind==='auvent'&&canopy)||(b.kind==='caillebotis'&&record(j.atelier)&&j.atelier.bench2===true))))||!finite(b.a,-100,100)||!point(b,extended))return null;
       if(extended&&groundWithCite(j.seed,b.x,b.z,ouvrage)<.36)return null;
       const site=b as Building;
-      // I has no door, production, bracing, support or metal-foot state.
-      if(site.kind==='fenetre'&&(!Number.isSafeInteger(j.serial)||Number(id.slice(5))<=0||Number(id.slice(5))>j.serial||Object.keys(site).some(k=>!['id','kind','x','z','a'].includes(k))))return null;
+      // Windows have no door, production, bracing, support or metal-foot state.
+      if(site.windowShutters!==undefined&&(site.kind!=='fenetre'||(site.windowShutters!=='open'&&site.windowShutters!=='closed')||!windowShutters))return null;
+      if(site.kind==='fenetre'&&(!Number.isSafeInteger(j.serial)||Number(id.slice(5))<=0||Number(id.slice(5))>j.serial||Object.keys(site).some(k=>!['id','kind','x','z','a','windowShutters'].includes(k))))return null;
       if(site.angleSol!==undefined&&(site.kind!=='caillebotis'||!Number.isInteger(site.angleSol)||site.angleSol<40||site.angleSol>140))return null;
       if(site.doorOpen!==undefined&&(site.kind!=='porte'||site.doorOpen!==true))return null;
       if(site.kind==='casier'){
@@ -2731,7 +2737,7 @@ export function salvage(s:State,b:Building){
   const possibleSail=b.kind==='toit'&&!b.roofPaid&&s.choice==='toit'&&b.a===0&&dist(b,s.shelter)<1e-6;
   // Mur II stores the paid reinforcement as braced, independently of ferrage
   // and of the improved flag used by production buildings.
-  const parts=b.kind==='mur'&&b.braced?BRACE_COST:b.improved?{planche:2,corde:1}:{planche:0,corde:0};
+  const parts=b.kind==='fenetre'&&b.windowShutters!==undefined?WINDOW_SHUTTERS_COST:b.kind==='mur'&&b.braced?BRACE_COST:b.improved?{planche:2,corde:1}:{planche:0,corde:0};
   return {materials:possibleSail?empty():{...costs[b.kind]},...parts};
 }
 export function salvageText(s:State,b:Building){
@@ -2799,6 +2805,14 @@ export function readyPlanksNearby(s:State):number{
   return 0;
 }
 const BRACE_COST={planche:2,corde:1};
+const WINDOW_SHUTTERS_COST={planche:2,corde:1};
+export function windowShuttersUpgradeBlocker(s:State,id:string):string|null{
+  const b=s.buildings.find(o=>o.id===id);
+  if(!b||b.kind!=='fenetre'||b.windowShutters!==undefined)return 'Cette fenêtre ne peut pas être améliorée.';
+  if(atSea(s)||legacyBuildingShore(b)!==s.region||dist(s.player,b)>CAMP_REACH)return 'Approche-toi de la fenêtre.';
+  if(!s.buildings.some(o=>o.kind==='etabli'&&legacyBuildingShore(o)===s.region&&dist(o,s.player)<=CAMP_REACH&&dist(o,b)<=CAMP_REACH))return 'Il faut un établi à proximité de la fenêtre et du joueur.';
+  const a=stock(s);return a.planche<WINDOW_SHUTTERS_COST.planche||a.corde<WINDOW_SHUTTERS_COST.corde?'Il faut 2 planches et 1 corde.':null;
+}
 export function wallBraceBlocker(s:State,id:string):string|null{
   const wall=s.buildings.find(b=>b.id===id);
   if(!wall||wall.kind!=='mur'||wall.braced)return 'Ce mur ne peut pas être renforcé.';
@@ -2808,10 +2822,21 @@ export function wallBraceBlocker(s:State,id:string):string|null{
   const a=stock(s);
   return a.planche<BRACE_COST.planche||a.corde<BRACE_COST.corde?'Il faut 2 planches et 1 corde.':null;
 }
-export function manage(s:State,id:string,action:Job|'collect'|'improve'|'brace'|'remove'|'sciage-casier'):Result{
+export function manage(s:State,id:string,action:Job|'collect'|'improve'|'brace'|'remove'|'sciage-casier'|'upgrade-window'|'open-window'|'close-window'):Result{
   invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id);
   if(!b||atSea(s)||dist(s.player,b)>CAMP_REACH)return refused('Approche-toi à moins de 3,5 m.');
+  if(action==='upgrade-window'){
+    const why=windowShuttersUpgradeBlocker(s,id);if(why)return refused(why);
+    const a=stock(s);a.planche-=WINDOW_SHUTTERS_COST.planche;a.corde-=WINDOW_SHUTTERS_COST.corde;s.atelier=a;
+    b.windowShutters='open';return accepted('Mur à fenêtre II · Volets ouverts. Fermés, ils coupent le vent du Goulet dans les conditions usuelles.');
+  }
+  if(action==='open-window'||action==='close-window'){
+    if(b.kind!=='fenetre'||b.windowShutters===undefined||legacyBuildingShore(b)!==s.region)return refused('Approche d’un mur à fenêtre II.');
+    const state=action==='open-window'?'open':'closed';
+    if(b.windowShutters===state)return refused('Les volets sont déjà dans cette position.');
+    b.windowShutters=state;return accepted(state==='open'?'Volets ouverts · pas de pare-vent.':'Volets fermés · pare-vent du Goulet selon la position.');
+  }
   if(action==='brace'){
     const why=wallBraceBlocker(s,id);
     if(why)return refused(why);

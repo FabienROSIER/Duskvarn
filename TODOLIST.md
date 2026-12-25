@@ -1,5 +1,21 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .132 — staging LAB uniquement
+
+**État de préparation :** .128 demeure la dernière publication publique vérifiée dans cette preuve ; .129 est en qualification de production, .130 en qualification PR séparée, .131 non publiée. Aucun passage .132 public ni PR anticipée. Version prospective à rattacher à la vraie .131 après fusion et vérification publique.
+
+### Fait et vérifié en laboratoire
+- [x] Vrai Mur à fenêtre II Blender, variante du vrai I par upgrade native unique en Camp (2 planches + 1 corde à Établi proche). Vrais volets ouverts/fermés, même ID/coût natif, coupe-vent du Goulet selon position fermé seulement, aucun effet combat ou passage. Démontage et remboursement exacts, I historique conservé.
+- [x] Vrai II exact requis au préflight avant paiement, aucun substitut I ; pose/état réel avant save, modèle I/II indépendant, deux copies protégées avant entrée/import, retry et ancien lecteur exact .131.
+- [x] [1121/1121 natifs, CI60/60, type/build, 629/200 et ancien lecteur 4/4](docs/QA-FENETRE-II-INDEPENDANCE-I-FULL-24DEC.md), [14/14 ciblés réels](docs/QA-FENETRE-II-CUMUL-BROWSER-24DEC.md) dont II9 et I5, 0 identité historique perdue.
+
+### À améliorer
+- [ ] Confort à différentes caméras/zooms et appareils physiques ; qualité d'aménagement, usage du vent en jeu, pas de garantie universelle.
+
+### Reste à faire
+- [ ] Attendre .131 réellement fusionnée, qualifiée et vérifiée publique, reparent exact, revue et gate intégral 629 sans fail/skip/flaky (inventaire seul ne vaut pas gate).
+- [ ] Autorisation avant production puis manifeste/smokes publics. J6, Massif et lots sans rapport exclus.
+
 ## .131 — staging LAB uniquement
 
 **État de préparation :** .128 demeure la dernière publication publique vérifiée (main `c3ea1890`, production 51582317330, 583/583). .129 est en qualification de production et .130 en qualification PR parallèle ; aucune publication .129/.130/.131 n'est revendiquée ici. Le staging .131 reste un lot de développement à rattacher à la véritable .130 fusionnée et qualifiée avant décision de publication. Les mentions précédentes de statut sont historiques.
