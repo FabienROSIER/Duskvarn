@@ -3,7 +3,9 @@
 import type {OrdinaryDentOwner,OrdinaryDentCheckpointHost} from './expedition-ordinary-checkpoint.ts';
 export type OrdinarySubject=Omit<OrdinaryDentOwner,'epoch'>;
 type Hooks={subject:()=>OrdinarySubject|null;mayFreeze:()=>boolean;pause:()=>void;checkpoint:(permit:symbol)=>boolean;resume:()=>void};
-type Held={owner:OrdinaryDentOwner;invalid:boolean;attempted:boolean;consumed:boolean;checkpointed:boolean;released:boolean;permit?:symbol};
+type Held={owner:OrdinaryDentOwner;invalid:boolean;attempted:boolean;consumed:boolean;checkpointed:boolean;released:boolean;permit?:symbol;claim?:object};
+const issuedLocks=new WeakSet<object>();
+export const isCanonicalTransferLock=(value:unknown):value is ReturnType<typeof createCanonicalTransferLock> => !!value&&typeof value==='object'&&issuedLocks.has(value);
 const sameSubject=(a:OrdinarySubject|null,b:OrdinarySubject|null)=>a===null&&b===null||!!a&&!!b&&a.slotId===b.slotId&&a.session===b.session&&a.writer===b.writer;
 const sameOwner=(a:OrdinaryDentOwner|null,b:OrdinaryDentOwner)=>!!a&&a.epoch===b.epoch&&sameSubject(a,b);
 export function createCanonicalTransferLock(hooks:Hooks){
@@ -47,9 +49,18 @@ export function createCanonicalTransferLock(hooks:Hooks){
   const old=held;held=null;invalidateOperations();
   try{hooks.resume();}catch{held=old;quarantine();}
  }
+ /** Retire the release handoff authority exactly once, after a caller has
+  * verified its actual target row and offstage model. This does not thaw,
+  * install, or write anything; no public ordinary owner can be resumed here. */
+ function claimReleased(owner:OrdinaryDentOwner):object|null{
+  if(!frozen(owner)||!held?.checkpointed||!held.released||held.claim)return null;
+  return held.claim=Object.freeze({});
+ }
+ function releasedClaimCurrent(claim:object):boolean{return !!held?.released&&held.claim===claim&&frozen(held.owner);}
  const host:OrdinaryDentCheckpointHost={current,freeze,frozen,checkpoint,release,thaw};
- return {host,locked:()=>held!==null,quarantined:()=>!!held?.invalid,ownerChanged,quarantine,authorizeSave,
+ const lock={host,claimReleased,releasedClaimCurrent,locked:()=>held!==null,quarantined:()=>!!held?.invalid,ownerChanged,quarantine,authorizeSave,
   captureOperation(){current();return held?null:operation;},
   operationCurrent(ticket:symbol|null){current();return !held&&ticket===operation;}
  };
+ issuedLocks.add(lock);return lock;
 }
