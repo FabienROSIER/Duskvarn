@@ -1,0 +1,112 @@
+{
+  "source": "970ef3cb360c14f38376c0125fd852e3c28d6f37",
+  "glbSha": "81bb0e425bf894b77e3016e85daf4ae6d6324573d649401ce32ea5c5cd34ac33",
+  "before": {
+    "stateSha": "aa44b8792fa2b459e35271e16a4af6b406c0aaa411dd04ef4fa6d654c598def6",
+    "owned": false,
+    "proof": {
+      "axe": null,
+      "pic": null,
+      "cape": null
+    },
+    "receiptValid": true,
+    "gear": {
+      "axe": "none",
+      "pic": "none",
+      "cape": "none"
+    },
+    "mode": "none",
+    "visibleMeshes": [
+      {
+        "id": "0561526f-d712-4591-9fbf-e95142ea34e1",
+        "name": "Naufrage",
+        "geometry": "e9e6973f-739d-4cb1-b3ca-bdf409a7f3c0",
+        "material": "aa5673e5-f3d4-4c7e-a891-672f2c294ec7"
+      }
+    ],
+    "mesh": null
+  },
+  "after": {
+    "stateSha": "aa44b8792fa2b459e35271e16a4af6b406c0aaa411dd04ef4fa6d654c598def6",
+    "owned": false,
+    "proof": {
+      "axe": null,
+      "pic": null,
+      "cape": null
+    },
+    "receiptValid": true,
+    "gear": {
+      "axe": "base",
+      "pic": "none",
+      "cape": "none"
+    },
+    "mode": "none",
+    "visibleMeshes": [
+      {
+        "id": "0561526f-d712-4591-9fbf-e95142ea34e1",
+        "name": "Naufrage",
+        "geometry": "e9e6973f-739d-4cb1-b3ca-bdf409a7f3c0",
+        "material": "aa5673e5-f3d4-4c7e-a891-672f2c294ec7"
+      }
+    ],
+    "mesh": {
+      "name": "Hache_de_silex",
+      "triangles": 464,
+      "chain": [
+        {
+          "name": "Hache_de_silex",
+          "visible": true
+        },
+        {
+          "name": "Scene",
+          "visible": true
+        },
+        {
+          "name": "Object3D",
+          "visible": false
+        },
+        {
+          "name": "Grip_R",
+          "visible": true
+        },
+        {
+          "name": "Hand_R",
+          "visible": true
+        },
+        {
+          "name": "ForeArm_R",
+          "visible": true
+        },
+        {
+          "name": "UpperArm_R",
+          "visible": true
+        },
+        {
+          "name": "Spine",
+          "visible": true
+        },
+        {
+          "name": "Hips",
+          "visible": true
+        },
+        {
+          "name": "Naufrage_Rig",
+          "visible": true
+        },
+        {
+          "name": "Scene",
+          "visible": true
+        },
+        {
+          "name": "Group",
+          "visible": true
+        },
+        {
+          "name": "Scene",
+          "visible": true
+        }
+      ],
+      "sourceValid": true
+    }
+  }
+}
