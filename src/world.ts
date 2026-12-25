@@ -2976,16 +2976,34 @@ function j6NativeGuard(s:State,geometry:AuthorityGeometry,obstructions:J6LegacyO
   return null;
 }
 export type J6NativeReadOnlyPreview=Result&{quote?:{cost:Cost;memberId:string;refId:string;datum:number};legacy?:LegacySummary};
+function j6ReadOnlyActor(s:State){
+  return !(s.region!=='home'||atSea(s)||s.j2?.on||heldCounterweight(s)||!s.atelier?.bench2||!s.buildings.some(b=>b.kind==='etabli')||Math.abs(playerFootHeight(s)-constructionGround(s,s.player.x,s.player.z))>1e-8||insideSolid(s,s.player,PLAYER_CLEARANCE));
+}
+function j6ReadOnlyContext(s:State,obstructions:J6LegacyObstruction[],revision:number,report?:(reason:string|null)=>void):AuthorityContext{
+  return {revision,terrain:(x,z)=>{const y=constructionGround(s,x,z);return {y,dry:Number.isFinite(y)&&y>=.36};},options:()=>({obstacles:[],permitted:(x,z)=>!j2Protected(s,{x,z})}),guard:(_before,_after,geometry)=>{const reason=j6NativeGuard(s,geometry,obstructions);report?.(reason);return reason===null;}};
+}
+/** LAB read-only witness of the existing native J5 invalidation. It proves
+ * only commands already invalidating this epoch, not unhooked direct writes. */
+export function readJ6NativeLabEpoch(s:State){return localSupplyEpoch(s);}
+/** Pure candidate inputs, never a native purchase or an activated J6 record.
+ * No caller-supplied cost, terrain, eligibility or guard. */
+export function readJ6NativeLabSnapshot(s:State,epoch:number,revision:number){
+  if(s.j6!==undefined||!j6ReadOnlyActor(s)||!Number.isSafeInteger(revision)||revision<0)return;
+  const a=auditJ6NativeReadOnly(s);if(!a.ok||!a.legacy||!a.stock||!a.obstructions)return;
+  const snap=createAuthority({epoch,serial:s.serial,stock:a.stock,legacy:a.legacy,player:{owner:'player',x:s.player.x,z:s.player.z,region:s.region,atSea:atSea(s),bench2:!!s.atelier?.bench2,occupation:null}});
+  if(!snap.ok)return;
+  return {bytes:serialize(s),facts:JSON.stringify(s),authority:snap.state,context:j6ReadOnlyContext(s,a.obstructions,revision)};
+}
 /** D/L first placement only. No ticket or mutable authority returned: no paid
  * native entrypoint until separate State/CAS/legacy-save integration approval. */
 export function previewJ6NativeReadOnly(s:State,intent:{kind:'D'|'L';pose:J6Pose;mode:J6Mode;perimeter?:'left'|'right'}):J6NativeReadOnlyPreview{
   if(s.j6!==undefined)return refused('Carnet J6 LAB : aucune pose native activée.');
   if(!intent||!['D','L'].includes(intent.kind)||Object.keys(intent).some(k=>!['kind','pose','mode','perimeter'].includes(k)))return refused('Plan J6 LAB non qualifié.');
-  if(s.region!=='home'||atSea(s)||s.j2?.on||heldCounterweight(s)||!s.atelier?.bench2||!s.buildings.some(b=>b.kind==='etabli')||Math.abs(playerFootHeight(s)-constructionGround(s,s.player.x,s.player.z))>1e-8||insideSolid(s,s.player,PLAYER_CLEARANCE))return refused('Assise J6 sur le sol du Rivage, Établi II acquis et joueur à terre requis.');
+  if(!j6ReadOnlyActor(s))return refused('Assise J6 sur le sol du Rivage, Établi II acquis et joueur à terre requis.');
   const a=auditJ6NativeReadOnly(s);if(!a.ok||!a.legacy||!a.stock||!a.obstructions)return refused(a.why);
   const init:AuthorityInit={epoch:0,serial:s.serial,stock:a.stock,legacy:a.legacy,player:{owner:'player',x:s.player.x,z:s.player.z,region:s.region,atSea:atSea(s),bench2:!!s.atelier?.bench2,occupation:null}};
   const snap=createAuthority(init);if(!snap.ok)return refused(snap.why);let reason:string|null=null;
-  const context:AuthorityContext={revision:0,terrain:(x,z)=>{const y=constructionGround(s,x,z);return {y,dry:Number.isFinite(y)&&y>=.36};},options:()=>({obstacles:[],permitted:(x,z)=>!j2Protected(s,{x,z})}),guard:(_before,_after,geometry)=>{reason=j6NativeGuard(s,geometry,a.obstructions!);return reason===null;}};
+  const context=j6ReadOnlyContext(s,a.obstructions,0,r=>{reason=r;});
   const q=previewAuthority(snap.state,{action:'new',kind:intent.kind,pose:intent.pose,mode:intent.mode,...(intent.perimeter?{perimeter:intent.perimeter}:{})},context);
   if(!q.ok)return refused(reason??q.why);
   const ticket=q.ticket,datum=ticket.preview.plans[0].plan.datum;
