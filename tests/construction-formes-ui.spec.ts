@@ -35,9 +35,9 @@ for(const [width,height,stocked] of [[320,480,true],[844,390,false]] as const)te
     const word=e.querySelector('#build-selected-name')!,button=e.querySelector('#change-build-plan')!,wr=word.getBoundingClientRect(),br=button.getBoundingClientRect(),bar=e.getBoundingClientRect(),panel=document.getElementById('build-panel')!.getBoundingClientRect();
     return {overlap:wr.right>br.left+.5&&wr.bottom>br.top&&wr.top<br.bottom,wordOverflow:word.scrollWidth>word.clientWidth+1,barHeight:bar.height,panelTop:panel.top};
    });
-   expect(layout.overlap).toBe(false);expect(layout.wordOverflow).toBe(false);expect(layout.barHeight).toBeLessThanOrEqual(46);expect(layout.panelTop).toBeGreaterThanOrEqual(240);
+   expect(layout.overlap).toBe(false);expect(layout.wordOverflow).toBe(false);expect(layout.barHeight).toBeLessThanOrEqual(46);expect(layout.panelTop).toBeGreaterThanOrEqual(240);await visibleWarning(page);
    await page.locator('#change-build-plan').tap();await expect(deck).toHaveAttribute('aria-label','Caillebotis II');await expect(deck.locator('use')).toHaveAttribute('href','#plan-caillebotis');await expect(page.locator('#build-help-text')).toHaveText(genericHelp);
-   await page.locator('#change-build-plan').tap();await expect(page.locator('#build-selected-name')).toHaveText('Caillebotis 90°');await expect(page.locator('#build-help-text')).toHaveText(triangleHelp);
+   await page.locator('#change-build-plan').tap();await expect(page.locator('#build-selected-name')).toHaveText('Caillebotis 90°');await expect(page.locator('#build-help-text')).toHaveText(triangleHelp);await visibleWarning(page);
   }else{
    await expect(deck).toBeVisible();
    expect(await deck.evaluate(b=>b.scrollWidth<=b.clientWidth+1)).toBe(true);
@@ -84,4 +84,20 @@ test.describe('formes possédées Camp 320×480',()=>{
 });
 
 const genericHelp='Plan Établi II. En mode Lié, vise le coin de deux murs pour tailler les lattes. 25 % de froid humide en moins. N’abrite pas le feu ; peut porter un casier sur appuis valides.';
-const triangleHelp='Plan Établi II. En mode Lié, vise le coin de deux murs. 25 % de froid humide en moins. N’abrite pas le feu. Ne porte pas de casier : carré seulement.';
+const triangleHelp='Ne porte pas de casier : carré seulement. Plan Établi II. En mode Lié, vise le coin de deux murs. 25 % de froid humide en moins. N’abrite pas le feu.';
+
+// Read the actual glyph rectangles, not merely CSS visibility of an offscreen
+// span. No scroll/setter: the complete first sentence must be in the initial clip.
+async function visibleWarning(page:Page){
+ const warning='Ne porte pas de casier : carré seulement.';
+ const evidence=await page.locator('#build-help-text').evaluate((e,phrase)=>{
+  const text=e.firstChild,clip=e.closest<HTMLElement>('#build-options');
+  if(!text||text.nodeType!==Node.TEXT_NODE||!text.textContent?.startsWith(phrase)||!clip)return {prefix:false,visible:false,scroll:999,overflow:''};
+  const r=document.createRange();r.setStart(text,0);r.setEnd(text,phrase.length);
+  const bounds=clip.getBoundingClientRect(),left=bounds.left+clip.clientLeft,top=bounds.top+clip.clientTop,right=left+clip.clientWidth,bottom=top+clip.clientHeight;
+  const fragments=Array.from(r.getClientRects()).filter(b=>b.width>0&&b.height>0);
+  const visible=fragments.length>0&&fragments.every(b=>b.left>=left-1&&b.right<=right+1&&b.top>=top-1&&b.bottom<=bottom+1&&e.contains(document.elementFromPoint((b.left+b.right)/2,(b.top+b.bottom)/2)));
+  return {prefix:true,visible,scroll:clip.scrollTop,overflow:getComputedStyle(clip).overflowY};
+ },warning);
+ expect(evidence.prefix).toBe(true);expect(evidence.overflow).toBe('auto');expect(evidence.scroll).toBeLessThanOrEqual(1);expect(evidence.visible).toBe(true);
+}
