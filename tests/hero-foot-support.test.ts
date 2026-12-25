@@ -64,6 +64,9 @@ async function trial(extension:boolean,aware:boolean,reduced=false,triangles=fal
  const warm={x:0,y:0,z:0,heading:0,zone:'load',dt,speed:0,reduced,elapsed:0,...gear};h.update(warm);
  for(let i=0;i<200&&(h.axeStatus!=='blender'||h.upgradeStatus!=='blender');i++){await new Promise(r=>setTimeout(r,5));h.update(warm);}
  assert.equal(h.axeStatus,'blender');assert.equal(h.upgradeStatus,'blender');h.update(warm);assert.equal(h.actualGear.axe,'Hache2');assert.equal(h.actualGear.cape,'Veste');
+ // Async readiness may mount Hache II before the base status settles. Compare
+ // the same fully settled visible carry pose, not different loading-frame ages.
+ for(let i=0;i<10;i++)h.update(warm);
  const body=h.scene.getObjectByName('Naufrage');assert.ok(body instanceof T.SkinnedMesh);
  const ids=Array.from(new Set(body.geometry.index?.array??Array.from({length:body.geometry.attributes.position.count},(_,i)=>i))),v=new T.Vector3();
  const axis=localFrame(pose,-pose.a),coords=new Float64Array(body.geometry.getAttribute('position').count*3),idx=body.geometry.index?.array;
