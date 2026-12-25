@@ -1,0 +1,12 @@
+Listing tests:
+  approvisionnement-ui.spec.ts:69:2 › appoint réel gardé › vrai casier porté : transport du plancher arrêté, reprise réelle obligatoire, puis appoint
+  carnet-equipement-browser.spec.ts:31:2 › Carnet 320×480 tactile › II payé, vraies versions I provisoires jusqu’au retry du pack complet
+  carnet-equipement-browser.spec.ts:57:2 › Carnet 844×390 tactile › Pic/Cape I acquis sans modèle, vraies reprises I et carnet préservé
+  carnet-equipement-browser.spec.ts:71:2 › Carnet 844×390 tactile › mêmes octets fixture I : vrais achats Pic/Veste II, anciens Acquis et carnet exact
+  floor-bearing-visual.spec.ts:19:1 › porteur 320×480 : activation gratuite, auto-casier même en panne optionnelle, vrai reçu et retry local
+  floor-bearing-visual.spec.ts:33:1 › porteur 844×390 : ancien vrai carnet, J5 sur base provisoire et nouveau vrai porteur, paiement exact sans global freeze
+  foyer-browser.spec.ts:17:1 › le vrai foyer à ciel ouvert s’éteint sous la pluie puis le toit le rallume, avec vrai foyer Rivage provisoire après refus du GLB
+  foyer-browser.spec.ts:109:1 › double refus du foyer : pas de dépense sans vrai modèle, retry puis pose unique
+  jonctions-parois-contigues-browser.spec.ts:79:1 › couture Lié native : vraie visée tactile, pose payée, Libre rouge et vrai atelier 320×480
+  jonctions-parois-contigues-browser.spec.ts:103:1 › couture Lié native : souris 844×390, déplacer établi payé, Libre refuse et reprise sans frais
+Total: 10 tests in 5 files

@@ -1,0 +1,134 @@
+[
+  {
+    "path": "docs/PLAN-CARNET-EQUIPEMENT-134-25DEC.md",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "b02e8866b259122c49b92576c5eee85907336af5"
+    }
+  },
+  {
+    "path": "docs/PLAN-CARNET-EQUIPEMENT-844-SPLIT-25DEC.md",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "77d6bf6b810737e885491ba580ccbf7f0b52907b"
+    }
+  },
+  {
+    "path": "docs/QA-CARNET-EQUIPEMENT-134-25DEC.md",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "937c6837aad3cc23e711ac01e956dae70f62935c"
+    }
+  },
+  {
+    "path": "docs/QA-CARNET-EQUIPEMENT-844-ORDRE-DOM-25DEC.md",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "4cff695a37dc4fb9932fc8e9408cfaf4cf7df0a5"
+    }
+  },
+  {
+    "path": "docs/QA-CARNET-EQUIPEMENT-844-SPLIT-CHROME-25DEC.md",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "b68f18c104d7424aabd4c0057b87c4dc338df337"
+    }
+  },
+  {
+    "path": "docs/QA-CARNET-EQUIPEMENT-844-SPLIT-PREPARE-25DEC.md",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "8fab2ee83ff977673cd7e8d597e231232f25611f"
+    }
+  },
+  {
+    "path": "docs/QA-CARNET-EQUIPEMENT-BROWSER-RED-25DEC.md",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "f83c1ccac32e44b8c80bfb8f272f72f69dabddf6"
+    }
+  },
+  {
+    "path": "docs/QA-CARNET-EQUIPEMENT-BROWSER-RED2-25DEC.md",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "00f55786ea7d5a7e8b15c59780820f96aaeca893"
+    }
+  },
+  {
+    "path": "docs/QA-CARNET-EQUIPEMENT-BROWSER-RED3-25DEC.md",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "539557a7791af3514654a498d64eeb831773c4d2"
+    }
+  },
+  {
+    "path": "docs/proofs/carnet-equipement-844-split-25dec.log",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "6c1be3559b9fd39d708f260fc1f85296737448b0"
+    }
+  },
+  {
+    "path": "src/axe-ui.ts",
+    "status": "modified",
+    "before": {
+      "mode": "100644",
+      "sha": "7064bab93f8df2b30929e3af9bedc489a19329da"
+    },
+    "after": {
+      "mode": "100644",
+      "sha": "a21ae6525167da3c0b906597a3e0f6050a697db5"
+    }
+  },
+  {
+    "path": "src/main.ts",
+    "status": "modified",
+    "before": {
+      "mode": "100644",
+      "sha": "1e1c8487b1096c5e0a3dbca1f7d98063851fdbe1"
+    },
+    "after": {
+      "mode": "100644",
+      "sha": "9ab27391e40db18b7a89d1df992e24dff43e5c03"
+    }
+  },
+  {
+    "path": "tests/carnet-equipement-browser.spec.ts",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "a1a1bcb8803ad88f5af84bf943eee833e2401952"
+    }
+  },
+  {
+    "path": "tests/carnet-equipement-native.test.ts",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "d5388647b3fc4efe5e77850ac2c2e0de4797b25f"
+    }
+  }
+]
