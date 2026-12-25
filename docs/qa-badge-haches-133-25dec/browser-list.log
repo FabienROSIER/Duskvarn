@@ -1,0 +1,5 @@
+Listing tests:
+  axe-ui.spec.ts:28:2 › 320×480 › badge Hache I/II réellement montée, prérequis Acquis, achat carnet réel et Frapper utilisable
+  axe-ui.spec.ts:28:2 › 844×390 › badge Hache I/II réellement montée, prérequis Acquis, achat carnet réel et Frapper utilisable
+  axe-ui.spec.ts:37:2 › fallback 844×390 › Hache II acquise mais modèles absents, base provisoire et réessai : aucune déclaration fictive, aucun coût
+Total: 3 tests in 1 file

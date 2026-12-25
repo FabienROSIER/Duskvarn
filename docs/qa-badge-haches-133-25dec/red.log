@@ -1,0 +1,42 @@
+✖ la vraie acquisition de base/I/II distingue la recette montée des prérequis, sans muter le carnet (2.472819ms)
+✖ pack absent ou montage en attente : niveau II acquis ne crée ni badge ni recette équipée (0.965078ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 537.823679
+
+✖ failing tests:
+
+test at tests/axe-ui-native.test.ts:10:1
+✖ la vraie acquisition de base/I/II distingue la recette montée des prérequis, sans muter le carnet (2.472819ms)
+  AssertionError [ERR_ASSERTION]: Présentation publique du niveau réel de hache absente
+      at moduleUi (file:///workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ui-hache-133-lab/tests/axe-ui-native.test.ts:5:142)
+      at async TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ui-hache-133-lab/tests/axe-ui-native.test.ts:11:45)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at tests/axe-ui-native.test.ts:18:1
+✖ pack absent ou montage en attente : niveau II acquis ne crée ni badge ni recette équipée (0.965078ms)
+  AssertionError [ERR_ASSERTION]: Présentation publique du niveau réel de hache absente
+      at moduleUi (file:///workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ui-hache-133-lab/tests/axe-ui-native.test.ts:5:142)
+      at async TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ui-hache-133-lab/tests/axe-ui-native.test.ts:19:45)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
