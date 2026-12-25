@@ -1,0 +1,5 @@
+Running 3 tests using 1 worker
+  ✓  1 tests/hero-base-gear-strict.spec.ts:9:45 › Pic/Cape I abort : statut Pause scoped, retry distinct et acquis intacts (17.0s)
+  ✓  2 tests/hero-base-gear-strict.spec.ts:9:45 › Pic/Cape I held : statut Pause scoped, retry distinct et acquis intacts (22.3s)
+  ✓  3 tests/hero-base-gear-strict.spec.ts:35:1 › Pic/Veste II réellement montés ne requièrent pas les deux GLB I et le statut Pause est exact (4.9s)
+  3 passed (47.4s)

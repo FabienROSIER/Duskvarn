@@ -1,0 +1,143 @@
+--- hero-or-baseline/hero-render.ts	2026-12-24 18:04:55.814952583 +0100
++++ cumul/src/render.ts	2026-12-24 18:04:55.783485332 +0100
+@@ -5,7 +5,7 @@
+ import {makeJ2Pack,mountJ2,j2MountKey,clearJ2,j2PreviewKey,projectJ2Bounds,j2FrameCorrection,j2BoundsExposed} from './construction-j2-render.ts';
+ import {planPlatform,type Platform} from './construction-elevation.ts';
+ import {mountedSupplyPart} from './approvisionnement-visual.ts';
+-import {makeStationUpgrades,stationVariant,replaceStationMesh,type StationUpgradeName} from './station-upgrades.ts';
++import {makeStationUpgrades,stationVariant,replaceStationMesh,stationUpgradeMounted,mountedStationPart,type StationUpgradeName,type StationVisual} from './station-upgrades.ts';
+ import {floorContains,SQUARE_WALK_SURFACE} from './construction-support.ts';
+ import {floorRayHit,floorPreview,selectedSquare} from './construction-floor-display.ts';
+ import {makeCanopy,canopyVisual,canopyWorkingSaw,makeCanopySightTest} from './auvent-display.ts';
+@@ -1805,6 +1805,7 @@
+     if(upgraded.length&&posesII.length===upgraded.length)canvas.dataset.fenetreIIMounted=windowIIMountKey(s);else delete canvas.dataset.fenetreIIMounted;
+     if(windows.length&&poses.length===windows.length)canvas.dataset.fenetreMounted=windowMountKey(s);else delete canvas.dataset.fenetreMounted;
+   }
++  let stationMountSnapshot='',stationSnapshotOwner:State|undefined;
+   function syncBuildings(s:State, wind:number){
+     syncFenetre(s);
+     const active=new Set<string>();let bladeMoving=false,best=1e9, hot:State['buildings'][number]|undefined;
+@@ -1815,8 +1816,6 @@
+     let canopyCount=0,canopyVeiled=0,canopySawVeiled=0;
+     const atelierCounts={benchI:0,benchII:0,benchProvisoire:0,casier:0,caillebotis:0};
+     const trianglesRendus: string[]=[];
+-    const upgradeCounts={Mur:[0,0,0],Etabli:[0,0,0],Scierie:[0,0,0],Jardin:[0,0,0]};
+-    const countUpgrade=(name:StationUpgradeName,up:boolean,label:string)=>{if(up)upgradeCounts[name][label==='nouveau'?0:label==='provisoire'?1:2]++;};
+     for(const b of s.buildings){
+       // Windows have a strict, independent mounted asset slot.
+       if(b.kind==='fenetre'){active.add(b.id);continue;}
+@@ -1855,7 +1854,6 @@
+       if(b.kind==='casier'||b.kind==='etabli'||b.kind==='caillebotis'){
+         const mounted=bindAtelier(b.kind,!!s.atelier?.bench2,o.root,o.atelier,false,b.angleSol);
+         o.atelier=mounted.mesh;
+-        if(b.kind==='etabli')countUpgrade('Etabli',!!s.atelier?.bench2,mounted.stationUpgrade??'aucun');
+         if(mounted.part){
+           if(b.kind==='etabli')atelierCounts[mounted.label==='II'?'benchII':mounted.label==='I provisoire'?'benchProvisoire':'benchI']++;
+           else atelierCounts[b.kind]++;
+@@ -1871,7 +1869,6 @@
+           const plant=growingFlax?model?.flax:model?.berries;
+           o.root.visible=!!model;
+           const permanent=stationVariant('Jardin',!!b.improved,model?.bed,stationUpgradeAsset.asset()?.parts);
+-          countUpgrade('Jardin',!!b.improved,permanent.label);
+           if(permanent.part){shared.add(permanent.part.geometry);replaceStationMesh(o.garden,permanent.part);}
+           else replaceStationMesh(o.garden,{geometry:bed,material:masonry});
+           o.produce.geometry=plant?.geometry??(growingFlax?flax:crops);
+@@ -1884,7 +1881,6 @@
+           const {model,stackFloor}=sawmillModel??{};
+           o.root.visible=!!model;
+           const permanent=stationVariant('Scierie',!!b.improved,model?.base,stationUpgradeAsset.asset()?.parts);
+-          countUpgrade('Scierie',!!b.improved,permanent.label);
+           if(permanent.part){shared.add(permanent.part.geometry);replaceStationMesh(o.saw,permanent.part);}
+           else replaceStationMesh(o.saw,{geometry:mill,material:masonry});
+           o.cutter.geometry=model?.blade.geometry??blade;
+@@ -1951,7 +1947,6 @@
+         const part=reinforced&&constructionModel?constructionModel.parts.WallII:wallModel?.panel;
+         o.wall.visible=!!part||wallReady();
+         const permanent=stationVariant('Mur',reinforced,part??(wallReady()?{geometry:fencing,material:masonry}:undefined),stationUpgradeAsset.asset()?.parts,!!constructionModel);
+-        countUpgrade('Mur',reinforced,permanent.label);
+         if(permanent.part){shared.add(permanent.part.geometry);replaceStationMesh(o.wall,permanent.part);}
+         if(reinforced&&constructionModel)wallII++;
+         else if(reinforced&&wallReady())wallIITemporary++;
+@@ -1976,9 +1971,6 @@
+     canvas.dataset.auventRendus=String(canopyCount);canvas.dataset.auventVoiles=String(canopyVeiled);canvas.dataset.auventScierieVoiles=String(canopySawVeiled);
+     const renderedTriangles=trianglesRendus.join('|');
+     if(canvas.dataset.caillebotisTrianglesRendus!==renderedTriangles)canvas.dataset.caillebotisTrianglesRendus=renderedTriangles;
+-    for(const [name,count] of Object.entries(upgradeCounts)){
+-      const key='stationUpgrade'+name,value=count.join('|');if(canvas.dataset[key]!==value)canvas.dataset[key]=value;
+-    }
+     const renderedAteliers=Object.values(atelierCounts).join('|');
+     if(canvas.dataset.ateliersRendus!==renderedAteliers)canvas.dataset.ateliersRendus=renderedAteliers;
+     for(const [id,b] of structures)if(!active.has(id)){stage.remove(b.root);structures.delete(id);}
+@@ -2482,6 +2474,17 @@
+     if(floorTargets.length)canvas.dataset.floorTargets=JSON.stringify(floorTargets);else delete canvas.dataset.floorTargets;
+     if(crateRoots.length)canvas.dataset.floorCrates=JSON.stringify(crateRoots);else delete canvas.dataset.floorCrates;
+     renderer.render(stage,lens);
++    const stationCounts={Mur:[0,0,0],Etabli:[0,0,0],Scierie:[0,0,0],Jardin:[0,0,0]};
++    const entries=s.buildings.flatMap(b=>{
++      const name:StationUpgradeName|undefined=b.kind==='mur'?'Mur':b.kind==='etabli'?'Etabli':b.kind==='scierie'?'Scierie':b.kind==='jardin'?'Jardin':undefined;
++      if(!name)return [];
++      const visual=stationVisual(s,b.id),up=!!(b.braced||b.improved||b.kind==='etabli'&&s.atelier?.bench2);
++      if(up)stationCounts[name][visual==='nouveau'?0:visual.startsWith('provisoire')?1:2]++;
++      return [[b.id,visual,stationPurchaseReady(s,b.kind==='mur'?'brace':b.kind==='etabli'?'bench2':'improve',b.id)]];
++    });
++    for(const [name,count] of Object.entries(stationCounts)){const key='stationUpgrade'+name,value=count.join('|');if(canvas.dataset[key]!==value)canvas.dataset[key]=value;}
++    const stationKey=JSON.stringify(entries);
++    if(stationSnapshotOwner!==s||stationKey!==stationMountSnapshot){stationSnapshotOwner=s;stationMountSnapshot=stationKey;queueMicrotask(()=>{if(!dead)canvas.dispatchEvent(new Event('station-mounted-status'));});}
+   }
+   function aim(clientX:number,clientY:number,onFloor=false):Point|null {
+     if(!hasFrame||dead||!Number.isFinite(clientX+clientY))return null;
+@@ -2600,6 +2603,45 @@
+     });
+   }
+   /** J5 only: verify the exact genuine mounted parts at the chosen immutable IDs. */
++  function stationParts(s:State,id:string){
++    const b=s.buildings.find(o=>o.id===id),o=structures.get(id);
++    if(dead||!hasFrame||groundState!==s||clochesFrameOwner===s||!b||!o)return;
++    const pack=stationUpgradeAsset.asset()?.parts,up=!!(b.braced||b.improved||b.kind==='etabli'&&s.atelier?.bench2);
++    const name:StationUpgradeName|undefined=b.kind==='mur'?'Mur':b.kind==='etabli'?'Etabli':b.kind==='scierie'?'Scierie':b.kind==='jardin'?'Jardin':undefined;
++    if(!name)return;
++    const bench=b.kind==='etabli'?atelierVariant('etabli',up,{bench:benchAsset.asset()?.model,pack:ateliersAsset.asset()?.model}):undefined;
++    const base=b.kind==='mur'?(up&&constructionModel?constructionModel.parts.WallII:wallModel?.panel??(loadedParts?{geometry:fencing,material:masonry}:undefined)):
++      b.kind==='etabli'?bench?.part:b.kind==='scierie'?sawmillModel?.model.base:gardenModel?.model.bed;
++    const mesh=b.kind==='mur'?o.wall:b.kind==='etabli'?o.atelier:b.kind==='scierie'?o.saw:o.garden;
++    const eligible=b.kind==='mur'?!!constructionModel:b.kind==='etabli'?bench?.label==='II':true;
++    const actual=stationVariant(name,up,base,pack,eligible);
++    return {b,name,base,actual,up,pack,mounted:{b:o.b,root:o.root,mesh}};
++  }
++  function stationVisual(s:State,id:string):StationVisual{
++    const p=stationParts(s,id);if(!p)return 'aucun';
++    const visible=(part:typeof p.base)=>mountedStationPart({stage,owner:groundState,state:s,id,mounted:p.mounted,part,y:buildingBaseHeight(s,p.b)});
++    if(p.actual.label==='nouveau'&&visible(p.actual.part))return 'nouveau';
++    if(p.up&&((p.name==='Mur'&&visible(constructionModel?.parts.WallII))||(p.name==='Etabli'&&visible(ateliersAsset.asset()?.model.WorkbenchII))))return 'provisoire-II';
++    const baseI=p.name==='Mur'?wallModel?.panel:p.name==='Etabli'?benchAsset.asset()?.model:p.base;
++    if(visible(baseI)||p.name==='Mur'&&loadedParts&&visible({geometry:fencing,material:masonry}))return p.up?'provisoire-I':'base';
++    return 'aucun';
++  }
++  function stationPurchaseReady(s:State,action:'brace'|'improve'|'bench2',id?:string){
++    const ids=id?[id]:action==='bench2'?s.buildings.filter(b=>b.kind==='etabli').map(b=>b.id):[];
++    return ids.some(id=>{
++      const p=stationParts(s,id);if(!p||stationUpgradeAsset.status()!=='blender')return false;
++      const historic=action==='bench2'?ateliersAsset.status()==='blender'&&!!ateliersAsset.asset()?.model.WorkbenchII:action==='brace'?!!constructionModel:true;
++      return stationUpgradeMounted({stage,owner:groundState,state:s,id,action,mounted:p.mounted,base:p.base,target:p.pack?.[p.name],pack:p.pack,historic});
++    });
++  }
++  function retryStationModels(s:State,id?:string){
++    void stationUpgradeAsset.request(true);
++    const b=id?s.buildings.find(x=>x.id===id):undefined;
++    if(!b||b.kind==='etabli'){void benchAsset.request(true);void ateliersAsset.request(true);}
++    if(b?.kind==='mur'){preloadWall(true);preloadConstruction(true);}
++    if(b?.kind==='scierie')preloadSawmill(true);
++    if(b?.kind==='jardin')preloadGarden(true);
++  }
+   function localSupplyAssets(s:State,benchId:string,crateId:string){
+     const unavailable={bench:false,crate:false,floor:false};
+     if(dead||!hasFrame||groundState!==s||clochesFrameOwner===s)return unavailable;
+@@ -2618,7 +2660,7 @@
+     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
+   }
+   return {
+-    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
++    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,stationPurchaseReady,stationVisual,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
+     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
+     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
+     viewAngle(){return azimuth;},

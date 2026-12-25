@@ -1,0 +1,168 @@
+{
+  "stats": {
+    "startTime": "2026-12-25T07:30:16.573Z",
+    "duration": 471978.21499999997,
+    "expected": 17,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "workers": 1,
+  "retries": 0,
+  "tests": [
+    {
+      "file": "cape-doublee.spec.ts",
+      "line": 6,
+      "title": "Cape doublée : chargée",
+      "id": "e3eaf1680228c996fcd8-5ce51b87b53ea2aaa54d",
+      "status": "expected",
+      "duration_ms": 17446,
+      "retry": 0
+    },
+    {
+      "file": "cape-doublee.spec.ts",
+      "line": 6,
+      "title": "Cape doublée : refusée",
+      "id": "e3eaf1680228c996fcd8-6b893dfea51051e6d8b0",
+      "status": "expected",
+      "duration_ms": 18047,
+      "retry": 0
+    },
+    {
+      "file": "cape-doublee.spec.ts",
+      "line": 6,
+      "title": "Cape doublée : tardive",
+      "id": "e3eaf1680228c996fcd8-d4a73cb595b8566a5f30",
+      "status": "expected",
+      "duration_ms": 27523,
+      "retry": 0
+    },
+    {
+      "file": "hero-base-gear-strict.spec.ts",
+      "line": 15,
+      "title": "Pic/Cape I abort : statut Pause scoped, retry distinct et acquis intacts",
+      "id": "75d343d5920ef33c94cb-42998bbca0035eea59a3",
+      "status": "expected",
+      "duration_ms": 48640,
+      "retry": 0
+    },
+    {
+      "file": "hero-base-gear-strict.spec.ts",
+      "line": 15,
+      "title": "Pic/Cape I held : statut Pause scoped, retry distinct et acquis intacts",
+      "id": "75d343d5920ef33c94cb-94ab0ef811c25781333c",
+      "status": "expected",
+      "duration_ms": 55169,
+      "retry": 0
+    },
+    {
+      "file": "hero-base-gear-strict.spec.ts",
+      "line": 42,
+      "title": "Pic/Veste II réellement montés ne requièrent pas les deux GLB I et le statut Pause est exact",
+      "id": "75d343d5920ef33c94cb-6ba78a5eb16de25d0de8",
+      "status": "expected",
+      "duration_ms": 18045,
+      "retry": 0
+    },
+    {
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 7,
+      "title": "carnet natif : base, tranchant, puis modèles complets II persistants",
+      "id": "1952377c3b13fa7272d0-a7f2c825b15c3f5f1d6e",
+      "status": "expected",
+      "duration_ms": 44886,
+      "retry": 0
+    },
+    {
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 22,
+      "title": "panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique",
+      "id": "1952377c3b13fa7272d0-9938eb7b7f744f16b1c7",
+      "status": "expected",
+      "duration_ms": 25618,
+      "retry": 0
+    },
+    {
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 37,
+      "title": "hache améliorée possédée : transport de base abort ne bloque ni reprise ni geste réel",
+      "id": "1952377c3b13fa7272d0-63f79cee8e8737bd618b",
+      "status": "expected",
+      "duration_ms": 13218,
+      "retry": 0
+    },
+    {
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 37,
+      "title": "hache améliorée possédée : transport de base held ne bloque ni reprise ni geste réel",
+      "id": "1952377c3b13fa7272d0-7ede33dc7996d370b91b",
+      "status": "expected",
+      "duration_ms": 14303,
+      "retry": 0
+    },
+    {
+      "file": "pic-carrier.spec.ts",
+      "line": 36,
+      "title": "pic : deux gestes visibles au vrai basalte, aucun outil porté au repos",
+      "id": "cd340375e774ada335e6-6dc6583da8d5a863b519",
+      "status": "expected",
+      "duration_ms": 13663,
+      "retry": 0
+    },
+    {
+      "file": "pic-carrier.spec.ts",
+      "line": 91,
+      "title": "GLB refusé : le pic équipé reste utilisable avec le geste de secours",
+      "id": "cd340375e774ada335e6-cc36f6653281c69a8e5d",
+      "status": "expected",
+      "duration_ms": 6000,
+      "retry": 0
+    },
+    {
+      "file": "station-upgrade-native.spec.ts",
+      "line": 8,
+      "title": "bâtis complets II : quatre remplacements simultanés, reprise et productions",
+      "id": "654fab5d8c80f04da048-fdaf2459c01be934bb3c",
+      "status": "expected",
+      "duration_ms": 19278,
+      "retry": 0
+    },
+    {
+      "file": "station-upgrade-native.spec.ts",
+      "line": 18,
+      "title": "pack indisponible : vrai bâti ancien, achat neuf bloqué puis rétabli sans dépense ni perte",
+      "id": "654fab5d8c80f04da048-cf7abdd5d6be8f3b1729",
+      "status": "expected",
+      "duration_ms": 45518,
+      "retry": 0
+    },
+    {
+      "file": "station-upgrade-native.spec.ts",
+      "line": 33,
+      "title": "achat Établi II attend aussi le pack historique réellement validé",
+      "id": "654fab5d8c80f04da048-c28a9949eb231a82075c",
+      "status": "expected",
+      "duration_ms": 50648,
+      "retry": 0
+    },
+    {
+      "file": "station-upgrade-native.spec.ts",
+      "line": 53,
+      "title": "cartes : vrai niveau acquis vs ancien modèle, retry de la carte sans débit ni freeze du pack optionnel",
+      "id": "654fab5d8c80f04da048-6d65a3625bd1ce61f309",
+      "status": "expected",
+      "duration_ms": 25819,
+      "retry": 0
+    },
+    {
+      "file": "station-upgrade-native.spec.ts",
+      "line": 74,
+      "title": "achat neuf local : pack absent refuser brace/improve, retry de carte puis seul ID choisi débité",
+      "id": "654fab5d8c80f04da048-d360c188959b7dbd48d8",
+      "status": "expected",
+      "duration_ms": 26122,
+      "retry": 0
+    }
+  ]
+}

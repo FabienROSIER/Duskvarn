@@ -6,6 +6,7 @@ import type {AtelierStatus} from './ateliers-display.ts';
 const authored={Mur:{tri:2674,bounds:[-1.385,-.22,-.195,1.385,2.23,.265]},Etabli:{tri:2892,bounds:[-1.053066,-.117949,-.500286,1.142,1.595,.506778]},Scierie:{tri:2384,bounds:[-1.122389,-.048435,-.489126,1.122467,2.174170,.490174]},Jardin:{tri:1420,bounds:[-1.089936,-.052954,-.770473,1.090170,1.365,.770564]}} as const;
 export type StationUpgradeName=keyof typeof authored;
 type Parts=Record<StationUpgradeName,AtelierPart>;
+const confirmedPacks=new WeakMap<Parts,Map<StationUpgradeName,{mesh:AtelierPart;geometry:Mesh['geometry'];material:Mesh['material']}>>();
 export function selectStationUpgrades(root:Object3D):Parts|null{
  if(root.children.length!==4)return null;
  root.updateMatrixWorld(true);const identity=new Matrix4().elements,parts={} as Parts;
@@ -22,6 +23,7 @@ export function selectStationUpgrades(root:Object3D):Parts|null{
   const box=new Box3().setFromObject(mesh);if([...box.min.toArray(),...box.max.toArray()].some((v,i)=>Math.abs(v-authored[name].bounds[i])>.0001))return null;
   common=m;parts[name]=mesh as AtelierPart;
  }
+ confirmedPacks.set(parts,new Map((Object.keys(parts) as StationUpgradeName[]).map(k=>[k,{mesh:parts[k],geometry:parts[k].geometry,material:parts[k].material}])));
  return parts;
 }
 export async function makeStationUpgrades(url:string){
@@ -48,4 +50,37 @@ export function stationUpgradeReason(action:string,status:AtelierStatus|string|u
  // the complete replacement only over a known II base, not an unavailable pack.
  if(action==='bench2'&&benchPack!=='blender')return benchPack==='indisponible'?'Établi II 3D indisponible · Pause pour recharger.':'Établi II 3D en chargement.';
  return '';
+}
+
+type StationAction='brace'|'improve'|'bench2';
+type OwnedBuilding=import('./world.ts').State['buildings'][number];
+type MountedStation={b:OwnedBuilding;root:Object3D;mesh?:Mesh};
+type StationMountInput={stage:Object3D;owner:State|undefined;state:State;id:string;mounted:MountedStation|undefined;part:Part|undefined;y:number};
+import {atSea,buildingBaseHeight,dist,type State} from './world.ts';
+import {legacyBuildingShore} from './rive-ouvrages.ts';
+export function mountedStationPart({stage,owner,state,id,mounted,part,y}:StationMountInput){
+ if(owner!==state||!mounted||!part||!Number.isFinite(y))return false;
+ const b=state.buildings.find(x=>x.id===id),{root,mesh}=mounted,eps=1e-5;
+ if(!b||mounted.b!==b||!mesh||!stage.visible||!root.visible||!mesh.visible||root.parent!==stage||mesh.parent!==root)return false;
+ const neutral=(o:Object3D)=>o.scale.x===1&&o.scale.y===1&&o.scale.z===1&&o.rotation.x===0&&o.rotation.z===0;
+ return mesh.geometry===part.geometry&&mesh.material===part.material&&!!mesh.geometry.getAttribute('position')?.count&&neutral(root)&&neutral(mesh)&&mesh.position.lengthSq()===0&&mesh.rotation.y===0&&
+  Math.abs(root.position.x-b.x)<eps&&Math.abs(root.position.y-y)<eps&&Math.abs(root.position.z-b.z)<eps&&Math.abs(root.rotation.y-(b.kind==='mur'?-b.a:b.a))<eps;
+}
+export function stationUpgradeMounted(input:Omit<StationMountInput,'part'|'y'>&{action:StationAction;base:Part|undefined;target:AtelierPart|undefined;pack:Parts|undefined;historic:boolean}){
+ const {state,id,action,base,target,historic}=input,b=state.buildings.find(x=>x.id===id);
+ if(!b||!historic||!target||atSea(state)||legacyBuildingShore(b)!==state.region||dist(state.player,b)>3.5)return false;
+ const targetName=action==='brace'&&b.kind==='mur'&&!b.braced?'Mur':action==='bench2'&&b.kind==='etabli'&&!state.atelier?.bench2?'Etabli':
+  action==='improve'&&!b.improved?(b.kind==='scierie'?'Scierie':b.kind==='jardin'?'Jardin':undefined):undefined;
+ if(!targetName||!input.pack||input.pack[targetName]!==target||target.name!==targetName||target.geometry===base?.geometry)return false;
+ const confirmed=confirmedPacks.get(input.pack)?.get(targetName);
+ if(!confirmed||confirmed.mesh!==target||confirmed.geometry!==target.geometry||confirmed.material!==target.material)return false;
+ target.updateWorldMatrix(true,false);
+ const identity=new Matrix4().elements;
+ if(target.matrixWorld.elements.some((v,i)=>Math.abs(v-identity[i])>1e-5||!Number.isFinite(v)))return false;
+ return mountedStationPart({...input,part:base,y:buildingBaseHeight(state,b)});
+}
+export type StationVisual='nouveau'|'provisoire'|'provisoire-I'|'provisoire-II'|'base'|'aucun';
+export function stationVisualLabel(up:boolean,visual:StationVisual){
+ const level='Niveau acquis '+(up?'II':'I')+' · ';
+ return level+(visual==='aucun'?'modèle indisponible ou en chargement':visual==='provisoire'?'ancien modèle Blender provisoire':visual==='provisoire-I'?'modèle I provisoire (Blender)':visual==='provisoire-II'?'modèle II historique provisoire (Blender)':visual==='nouveau'?'modèle II Blender monté':'modèle I Blender monté');
 }

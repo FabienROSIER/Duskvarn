@@ -1,6 +1,6 @@
 import {Box3,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,Object3D,SkinnedMesh} from 'three';
 import {createStrictHeroSlot,type HeroStatus} from './hero-strict-slot.ts';
-const authored={Hache1:{tri:268,bounds:[-.0836,-.439,-.0896,.206,.456,.2544]},Hache2:{tri:320,bounds:[-.2036,-.439,-.2504,.2144,.486,.268]},Pic:{tri:232,bounds:[-.3255,-.180,-.154908,.4185,.605,.188724]},Veste:{tri:1008,bounds:[-.519,1.336067,-.24435,.519,1.885039,.361789]}} as const;
+const authored={Hache1:{tri:278,bounds:[-.086,-.439,-.0896,.2342,.468,.2872]},Hache2:{tri:324,bounds:[-.2048,-.439,-.2504,.2318,.486,.292]},Pic:{tri:232,bounds:[-.3255,-.180,-.154908,.4185,.605,.188724]},Veste:{tri:1008,bounds:[-.519,1.336067,-.24435,.519,1.885039,.361789]}} as const;
 type Name=keyof typeof authored;
 type Gear='axe'|'pic'|'cape';
 const gears=['axe','pic','cape'] as const;

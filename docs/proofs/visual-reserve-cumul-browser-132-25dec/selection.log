@@ -1,0 +1,27 @@
+Listing tests:
+  cable-same-seed-switch.spec.ts:4:1 › deux carnets même graine : charge puis bac vide sans crédit ni cadre hérité
+  cape-doublee.spec.ts:6:61 › Cape doublée : chargée
+  cape-doublee.spec.ts:6:61 › Cape doublée : refusée
+  cape-doublee.spec.ts:6:61 › Cape doublée : tardive
+  hero-base-gear-strict.spec.ts:15:45 › Pic/Cape I abort : statut Pause scoped, retry distinct et acquis intacts
+  hero-base-gear-strict.spec.ts:15:45 › Pic/Cape I held : statut Pause scoped, retry distinct et acquis intacts
+  hero-base-gear-strict.spec.ts:42:1 › Pic/Veste II réellement montés ne requièrent pas les deux GLB I et le statut Pause est exact
+  hero-upgrade-native.spec.ts:7:1 › carnet natif : base, tranchant, puis modèles complets II persistants
+  hero-upgrade-native.spec.ts:22:1 › panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique
+  hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base abort ne bloque ni reprise ni geste réel
+  hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base held ne bloque ni reprise ni geste réel
+  pic-carrier.spec.ts:36:1 › pic : deux gestes visibles au vrai basalte, aucun outil porté au repos
+  pic-carrier.spec.ts:66:1 › sombre : mouvement réduit conserve le pic sans modifier le rendement
+  pic-carrier.spec.ts:91:35 › sans pic : ramassage et hache conservés, aucune requête de pic
+  pic-carrier.spec.ts:91:35 › GLB refusé : le pic équipé reste utilisable avec le geste de secours
+  recif-direct.spec.ts:44:1 › hors passe, l’atlas demeure lisible et le vrai détour rétablit le cap avant Accoster
+  reserve-basalte.spec.ts:47:31 › réserve Blender à son vrai point après Accoster : sec
+  reserve-basalte.spec.ts:47:31 › réserve Blender à son vrai point après Accoster : pluie
+  reserve-basalte.spec.ts:88:1 › GLB refusé sur une autre graine : la réserve de secours reste récoltable
+  ressources-rivage-browser.spec.ts:72:1 › la réserve reste visible tant que partielle et le câble prélève le vrai stock
+  station-upgrade-native.spec.ts:8:1 › bâtis complets II : quatre remplacements simultanés, reprise et productions
+  station-upgrade-native.spec.ts:18:1 › pack indisponible : vrai bâti ancien, achat neuf bloqué puis rétabli sans dépense ni perte
+  station-upgrade-native.spec.ts:33:1 › achat Établi II attend aussi le pack historique réellement validé
+  station-upgrade-native.spec.ts:53:1 › cartes : vrai niveau acquis vs ancien modèle, retry de la carte sans débit ni freeze du pack optionnel
+  station-upgrade-native.spec.ts:74:1 › achat neuf local : pack absent refuser brace/improve, retry de carte puis seul ID choisi débité
+Total: 25 tests in 9 files

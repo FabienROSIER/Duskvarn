@@ -1,0 +1,129 @@
+{
+  "browser_inventory": {
+    "canonical": "7a991b41eeabbb59331ec635b4804327118a782f85469b2323daf028e16c1866",
+    "cases": 634,
+    "reserve_canonical": "1878ae964c0b180508e7d1f01634f43a78f5c39f5b0c532c927a136c679c8906",
+    "reserve_cases_metadata_exact": 629,
+    "roots": 201,
+    "visual_canonical": "e1ed899ba2dbd8ed814234c23078b29f224a08c28c0ddbc2e3a4034b6640e06d",
+    "visual_ids_preserved": 634,
+    "visual_metadata_delta": [
+      {
+        "identity": "[\"7b7ceb78e5dbf0c884c8-50886a2fd7177364c124\", \"\"]",
+        "new": {
+          "column": 31,
+          "file": "reserve-basalte.spec.ts",
+          "line": 47,
+          "title": [
+            "reserve-basalte.spec.ts",
+            "réserve Blender à son vrai point après Accoster : sec"
+          ]
+        },
+        "old": {
+          "column": 31,
+          "file": "reserve-basalte.spec.ts",
+          "line": 39,
+          "title": [
+            "reserve-basalte.spec.ts",
+            "réserve Blender à son vrai point après Accoster : sec"
+          ]
+        }
+      },
+      {
+        "identity": "[\"7b7ceb78e5dbf0c884c8-c8ce541308b29d40a274\", \"\"]",
+        "new": {
+          "column": 31,
+          "file": "reserve-basalte.spec.ts",
+          "line": 47,
+          "title": [
+            "reserve-basalte.spec.ts",
+            "réserve Blender à son vrai point après Accoster : pluie"
+          ]
+        },
+        "old": {
+          "column": 31,
+          "file": "reserve-basalte.spec.ts",
+          "line": 39,
+          "title": [
+            "reserve-basalte.spec.ts",
+            "réserve Blender à son vrai point après Accoster : pluie"
+          ]
+        }
+      },
+      {
+        "identity": "[\"7b7ceb78e5dbf0c884c8-b62164c70b144794b059\", \"\"]",
+        "new": {
+          "column": 1,
+          "file": "reserve-basalte.spec.ts",
+          "line": 88,
+          "title": [
+            "reserve-basalte.spec.ts",
+            "GLB refusé sur une autre graine : la réserve de secours reste récoltable"
+          ]
+        },
+        "old": {
+          "column": 1,
+          "file": "reserve-basalte.spec.ts",
+          "line": 79,
+          "title": [
+            "reserve-basalte.spec.ts",
+            "GLB refusé sur une autre graine : la réserve de secours reste récoltable"
+          ]
+        }
+      }
+    ]
+  },
+  "dist": {
+    "canonical": "0d3acd6f7a6c051d13a249ba4660fd9c6e46a7c04ef57c2a96ba51af57976292",
+    "glb": 48,
+    "paths": 86,
+    "reserve_canonical": "11ee7a8fe805d028377b2122fe32818ac5402b042fb8d968bb570e6b8ee6c151",
+    "reserve_glb_exact": 47,
+    "reserve_old_hero_glb": {
+      "assets/heros-ameliorations-Cq2HYQR4.glb": "0443b41d0e9592dfb153cbada1c74e71ad6b07b1b4bfa8d1e6684a755ff1b914"
+    },
+    "reserve_same_path_and_sha": 55,
+    "union_new_hero_glb": {
+      "assets/heros-lisibilite-DG1XEDOF.glb": "4290d103d8a65c65ec45aa2715087a2899487dac7b84e2ef320f1c4c47de9e07"
+    },
+    "visual_canonical": "6031fc541d9aa10bc9d3d6d07744b44471f8f44784b19b7932e18b8380fea503",
+    "visual_glb_exact": 48,
+    "visual_same_path_and_sha": 56
+  },
+  "native": {
+    "added_vs_reserve": {
+      "II réellement chargé ne demande ni Pic I ni Cape I, statut Pause ne ment pas sur une absence": 1,
+      "Pic I/Cape I, timeout réel 12s, retry URL distincte, réponse tardive libérée sans montage": 1,
+      "achat neuf : seuls le vrai bâti courant, sa pose et sa cible acceptée autorisent": 1,
+      "carte : niveau acquis indépendant du modèle affiché, aucun explicite": 1,
+      "contrats exacts Pic/Cape, UV/atlas/pivot et propriétaire unique de chaque vraie primitive": 1,
+      "le renderer natif refuse un ancien pack servi sous la nouvelle URL, modèle de base vrai puis retry distinct": 1,
+      "les deux niveaux de secours sont explicitement distincts": 1,
+      "modèles réels Pic I ou Cape I altérés : refus strict, aucun proxy, II disponible sans dépendance I": 1
+    },
+    "added_vs_visual": {
+      "aucune ressource générique n’est substituée à la réserve, même en cas de panne GLB": 1,
+      "relève réseau : refuse un GLB au même nom mais matière altérée": 1,
+      "réserve vraie dédiée synchrone : tous accessors/authored UV, atlas JPEG source, PBR exact au GLTFLoader": 1
+    },
+    "lost_vs_reserve": {},
+    "lost_vs_visual": {},
+    "reserve": 1124,
+    "union": 1132,
+    "visual": 1129
+  },
+  "parents": [
+    "2d99707530e0ea761f9a8562802974d38962e9d9",
+    "f34acd9cc8f01244aece4b2b37a68a1e7dd2bae7"
+  ],
+  "raw_sha256": {
+    "inventory_reserve": "cbf3d6b82a02ce71d0a2721c0de2a437102e84d85aba0d539732bdcc5cab6cf5",
+    "inventory_union": "cb7744e2b25fba5f439564c24100a9870f0af52e3f3729c6f07652280aba6e9a",
+    "inventory_visual": "5823345797911e5699eb2e07766559a02aa0ac0e16e42ad6c83d057cc3d86f59",
+    "native": "b8bb931fb153100d47cd0be8a4ccc5efae02f91de3cb7d5387eafcc58cb0ca76"
+  },
+  "remote_tree_exact": true,
+  "source": "6bbcc56e0b7aa2207afafb20c01903b7c5e5d3df",
+  "tracked_blobs": 2189,
+  "tree": "5a89a3be7438dab528ab1f52e4ca91048b23d1bc"
+}

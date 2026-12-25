@@ -1,0 +1,272 @@
+{
+  "config": {
+    "argv": [
+      "<node>",
+      "<checkout>/node_modules/@playwright/test/cli.js",
+      "test",
+      "tests/pic-carrier.spec.ts",
+      "--workers=1",
+      "--retries=0",
+      "--max-failures=1",
+      "--forbid-only",
+      "--reporter=list,json",
+      "--output=.tmp/browser-pic-25dec/output"
+    ],
+    "configFile": "<checkout>/playwright.config.ts",
+    "rootDir": "<checkout>/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "<checkout>/.tmp/browser-pic-25dec/output",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "<checkout>/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "<checkout>/.tmp/browser-pic-25dec/output",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "<checkout>/tests",
+        "snapshotDir": "<checkout>/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49279",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49279 --strictPort",
+      "url": "http://127.0.0.1:49279",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "pic-carrier.spec.ts",
+      "file": "pic-carrier.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "pic : deux gestes visibles au vrai basalte, aucun outil porté au repos",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14227,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:38:53.019Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cd340375e774ada335e6-6dc6583da8d5a863b519",
+          "file": "pic-carrier.spec.ts",
+          "line": 36,
+          "column": 1
+        },
+        {
+          "title": "sombre : mouvement réduit conserve le pic sans modifier le rendement",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6621,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "{\"hint\":{\"x\":85,\"y\":236.40625,\"bottom\":262,\"right\":235,\"width\":150,\"height\":25.59375},\"camera\":{\"x\":53,\"y\":142,\"bottom\":186,\"right\":97,\"width\":44,\"height\":44},\"cable\":{\"x\":16,\"y\":293,\"bottom\":337,\"right\":304,\"width\":288,\"height\":44},\"gather\":{\"x\":150,\"y\":351.625,\"bottom\":409.8125,\"right\":229,\"width\":79,\"height\":58.1875},\"joystick\":{\"x\":8,\"y\":388,\"bottom\":472,\"right\":92,\"width\":84,\"height\":84},\"targets\":[true,true,true,true]}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:39:07.376Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "mesure-320x480",
+                      "contentType": "application/json",
+                      "body": "eyJoaW50Ijp7IngiOjg1LCJ5IjoyMzYuNDA2MjUsImJvdHRvbSI6MjYyLCJyaWdodCI6MjM1LCJ3aWR0aCI6MTUwLCJoZWlnaHQiOjI1LjU5Mzc1fSwiY2FtZXJhIjp7IngiOjUzLCJ5IjoxNDIsImJvdHRvbSI6MTg2LCJyaWdodCI6OTcsIndpZHRoIjo0NCwiaGVpZ2h0Ijo0NH0sImNhYmxlIjp7IngiOjE2LCJ5IjoyOTMsImJvdHRvbSI6MzM3LCJyaWdodCI6MzA0LCJ3aWR0aCI6Mjg4LCJoZWlnaHQiOjQ0fSwiZ2F0aGVyIjp7IngiOjE1MCwieSI6MzUxLjYyNSwiYm90dG9tIjo0MDkuODEyNSwicmlnaHQiOjIyOSwid2lkdGgiOjc5LCJoZWlnaHQiOjU4LjE4NzV9LCJqb3lzdGljayI6eyJ4Ijo4LCJ5IjozODgsImJvdHRvbSI6NDcyLCJyaWdodCI6OTIsIndpZHRoIjo4NCwiaGVpZ2h0Ijo4NH0sInRhcmdldHMiOlt0cnVlLHRydWUsdHJ1ZSx0cnVlXX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cd340375e774ada335e6-85d28549b1ab7dad0995",
+          "file": "pic-carrier.spec.ts",
+          "line": 66,
+          "column": 1
+        },
+        {
+          "title": "sans pic : ramassage et hache conservés, aucune requête de pic",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5003,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:39:14.003Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cd340375e774ada335e6-1a8c06a62867f809c50d",
+          "file": "pic-carrier.spec.ts",
+          "line": 91,
+          "column": 35
+        },
+        {
+          "title": "GLB refusé : le pic équipé reste utilisable avec le geste de secours",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 50000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5122,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T07:39:19.014Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cd340375e774ada335e6-cc36f6653281c69a8e5d",
+          "file": "pic-carrier.spec.ts",
+          "line": 91,
+          "column": 35
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-25T07:38:49.210Z",
+    "duration": 35003.729,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

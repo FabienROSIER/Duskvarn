@@ -1,0 +1,31 @@
+{
+  "source": "f56b4bd8d833bdc53363720d0477dc9ccaa48def",
+  "proof": "e645c3b50f7f5f5ef38efc69ab37edae727e02a0",
+  "stats": {
+    "startTime": "2026-12-24T16:43:51.082Z",
+    "duration": 17926.575,
+    "expected": 0,
+    "skipped": 2,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "traceSHA256": "ec1dbbcbf93013596e93f4086194159b058505709b42a61eba325038645720fb",
+  "rawResultSHA256": "6b7106e8b914d1eca3ff1ee6301fda5fcf4396694f183acd69b69f793a74ab4c",
+  "tapAction": {
+    "locator": "#gather",
+    "startTimeMs": 8355.611,
+    "afterSnapshotMs": 9476.904,
+    "attributes": {
+      "data-gesture": "pickup",
+      "data-pic": "secours",
+      "data-cape": "secours",
+      "data-pic-visible": "non",
+      "data-pic-model-status": "indisponible",
+      "data-cape-model-status": "indisponible"
+    }
+  },
+  "screencastFrameTimestampMs": 9484.064,
+  "imageSHA256": "95324a7846dfa5efb9268c740872cf337858139b824565f20a828aaa895de7fc",
+  "observedHUD": "+3 pierre / Pierre 3",
+  "savedBytesObserved": false
+}

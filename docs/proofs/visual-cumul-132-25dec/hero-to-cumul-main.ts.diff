@@ -1,0 +1,98 @@
+--- hero-or-baseline/hero-main.ts	2026-12-24 18:04:55.790952195 +0100
++++ cumul/src/main.ts	2026-12-24 18:04:55.777526999 +0100
+@@ -49,7 +49,7 @@
+ import {harvestGesture} from "./hero-action.ts";
+ import {axeUnavailable,type AxeUse} from './axe-display.ts';
+ import {isHeroUpgradeRecipe,desiredAxeUpgrade,effectiveAxeStatus} from './hero-upgrade-native.ts';
+-import {stationUpgradeReason} from './station-upgrades.ts';
++import {stationUpgradeReason,stationVisualLabel} from './station-upgrades.ts';
+ import type {HeroStatus} from './hero-strict-slot.ts';
+ import {carreletAssetBlocked,carreletHeldBarrier,type CarreletAction} from './carrelet-display.ts';
+ import {quayRivageBlocked,nearReturnQuay as nearNativeReturnQuay} from './quai-rivage-display.ts';
+@@ -409,7 +409,13 @@
+   return effectiveAxeStatus(canvas.dataset.axeModel,canvas.dataset.heroUpgrades,desiredAxeUpgrade(state.axe,state.atelier?.lame,state.atelier?.axe2));
+ }
+ function heroUpgradeReason(id:string){return isHeroUpgradeRecipe(id)&&canvas.dataset.heroUpgrades!=='blender'?(canvas.dataset.heroUpgrades==='indisponible'?'Équipement 3D indisponible · Pause pour recharger.':'Équipement 3D en chargement.'):'';}
+-function axeReason(use:AxeUse){return axeUnavailable(s,use,axeStatus())?(axeStatus()==='indisponible'?'Hache 3D indisponible · Pause pour recharger.':'Hache 3D en chargement.'):use.kind==='recipe'?heroUpgradeReason(use.id)||stationUpgradeReason(use.id,canvas.dataset.stationUpgrades,canvas.dataset.ateliers):'';}
++function axeReason(use:AxeUse){return axeUnavailable(s,use,axeStatus())?(axeStatus()==='indisponible'?'Hache 3D indisponible · Pause pour recharger.':'Hache 3D en chargement.'):use.kind==='recipe'?heroUpgradeReason(use.id)||stationPurchaseReason(use.id):'';}
++function stationPurchaseReason(action:string,id?:string){
++  const status=stationUpgradeReason(action,canvas.dataset.stationUpgrades,canvas.dataset.ateliers);if(status)return status;
++  if(action!=='brace'&&action!=='improve'&&action!=='bench2')return '';
++  if(action==='brace'&&canvas.dataset.constructionBois!=='blender')return constructionUnavailable();
++  return !session.excursion&&scene.stationPurchaseReady(s,action,id)?'':'Attends le vrai bâti et sa variante 3D à cette pose · Pause pour recharger.';
++}
+ function allowAxe(use:AxeUse){const why=axeReason(use);if(!why)return true;feedback(why,false);hud();return false;}
+ function axeWarning(){
+   const el=$('axe-model-warning'),visible=started&&!session.excursion&&!atSea(s)&&s.axe&&axeStatus()!=='blender';
+@@ -442,7 +448,8 @@
+ canvas.addEventListener('axe-model-status',()=>{if(!intro.hidden)heroEntry();else if(started){axeWarning();refreshAxeBook();hud();if(!menu.hidden)modelStatus();}});
+ canvas.addEventListener('hero-upgrades-status',()=>{if(!intro.hidden)heroEntry();else if(started){axeWarning();refreshAxeBook();hud();if(!menu.hidden)modelStatus();}});
+ canvas.addEventListener('station-upgrades-status',()=>{if(started){refreshAxeBook();refreshStationBook();if(!menu.hidden)modelStatus();}});
+-canvas.addEventListener('ateliers-model-status',()=>{if(started){refreshAxeBook();if(!menu.hidden)modelStatus();}});
++canvas.addEventListener('ateliers-model-status',()=>{if(started){refreshAxeBook();refreshStationBook();if(!menu.hidden)modelStatus();}});
++canvas.addEventListener('station-mounted-status',()=>{if(started){refreshAxeBook();refreshStationBook();if(!menu.hidden)modelStatus();}});
+ function finishBoatRestore(){if(boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden&&!(cablePreserveEntry&&cableTransitBarrier())){boatSavePending=false;save();}}
+ function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
+   if(!heroReady()){feedback('Attends le vrai modèle du Naufragé avant de reprendre.',false);return false;}
+@@ -687,7 +694,8 @@
+   const baseGearText=picGear.text+capeGear.text,baseGearRetry=picGear.retry||capeGear.retry;
+   const stationStatus=canvas.dataset.stationUpgrades,stationOwned=s.buildings.some(b=>b.braced||b.improved||b.kind==='etabli'&&s.atelier?.bench2);
+   const provisional=['Mur','Etabli','Scierie','Jardin'].reduce((n,k)=>n+Number(canvas.dataset['stationUpgrade'+k]?.split('|')[1]??0),0);
+-  const stationText=stationOwned||stationStatus==='indisponible'?' — Bâtis améliorés · '+(stationStatus==='blender'?'pack Blender chargé':(stationStatus==='indisponible'?'indisponibles (à recharger)':'chargement'))+(provisional?' · anciens modèles Blender provisoires : '+provisional:stationOwned&&stationStatus!=='blender'?' · anciens modèles Blender provisoires si disponibles':''):'';
++  const absent=['Mur','Etabli','Scierie','Jardin'].reduce((n,k)=>n+Number(canvas.dataset['stationUpgrade'+k]?.split('|')[2]??0),0);
++  const stationText=stationOwned||stationStatus==='indisponible'?' — Bâtis améliorés · '+(stationStatus==='blender'?'pack Blender chargé':(stationStatus==='indisponible'?'indisponibles (à recharger)':'chargement'))+(provisional?' · anciens modèles Blender provisoires : '+provisional:stationOwned&&stationStatus!=='blender'?' · anciens modèles Blender provisoires si disponibles':'')+(absent?' · modèles absents : '+absent:''):'';
+   const canopyStatus=canvas.dataset.auvent,canopyRelevant=mode==='auvent'||s.buildings.some(b=>b.kind==='auvent')||canopyStatus==='indisponible';
+   const canopyText=canopyRelevant?' — Auvent de travail · '+(canopyStatus==='blender'?'Blender':canopyStatus==='indisponible'?'indisponible (à recharger)':'chargement'):'';
+   const calcaire=canvas.dataset.calcaireModele;
+@@ -1613,10 +1621,17 @@
+ function refreshStationBook(){
+   if(!book.open)return;
+   for(const button of book.querySelectorAll<HTMLButtonElement>('[data-station-upgrade-action]')){
+-    const reason=stationUpgradeReason(button.dataset.stationUpgradeAction!,canvas.dataset.stationUpgrades);
++    const reason=stationPurchaseReason(button.dataset.stationUpgradeAction!,button.dataset.stationOwner);
+     button.disabled=button.dataset.stationNativeDisabled==='oui'||!!reason;
+     button.textContent=button.dataset.stationLabel+(reason?' · '+reason:'');
+   }
++  for(const label of book.querySelectorAll<HTMLElement>('[data-station-visual]')){
++    const id=label.dataset.stationVisual!,b=s.buildings.find(b=>b.id===id);if(!b)continue;
++    const up=!!(b.braced||b.improved||b.kind==='etabli'&&s.atelier?.bench2),visual=scene.stationVisual(s,id);
++    label.textContent=stationVisualLabel(up,visual);label.dataset.visual=visual;
++    const retry=label.parentElement?.querySelector<HTMLButtonElement>('[data-station-retry]');
++    if(retry)retry.hidden=visual!=='aucun'&&!visual.startsWith('provisoire')&&canvas.dataset.stationUpgrades!=='indisponible'&&!(b.kind==='mur'&&canvas.dataset.constructionBois==='indisponible')&&!(b.kind==='etabli'&&canvas.dataset.ateliers==='indisponible');
++  }
+ }
+ let windowUpgradeId:string|null=null;
+ const windowPreviewImages=[new URL('../art/paroi-fenetre-ii/studio-ouvert-oblique.jpg',import.meta.url).href,new URL('../art/paroi-fenetre-ii/studio-ferme-oblique.jpg',import.meta.url).href];
+@@ -1652,6 +1667,12 @@
+     range.textContent=distance.toFixed(1).replace('.',',')+' m';
+     title.append(range);
+     card.append(title);
++    if(['mur','etabli','scierie','jardin'].includes(b.kind)){
++      const up=!!(b.braced||b.improved||b.kind==='etabli'&&s.atelier?.bench2),visual=scene.stationVisual(s,b.id);
++      const label=document.createElement('p');label.dataset.stationVisual=b.id;label.dataset.visual=visual;label.textContent=stationVisualLabel(up,visual);card.append(label);
++      const retry=document.createElement('button');retry.type='button';retry.dataset.stationRetry=b.id;retry.textContent='Recharger ce bâti 3D';retry.hidden=visual!=='aucun'&&!visual.startsWith('provisoire')&&canvas.dataset.stationUpgrades!=='indisponible'&&!(b.kind==='mur'&&canvas.dataset.constructionBois==='indisponible')&&!(b.kind==='etabli'&&canvas.dataset.ateliers==='indisponible');
++      retry.onclick=()=>{if(book.open&&!session.excursion&&s.buildings.includes(b)){scene.retryStationModels(s,b.id);refreshStationBook();}};card.append(retry);
++    }
+     if(b.support){const info=document.createElement('p');info.textContent='Sur caillebotis n° '+b.support.floors[0].slice(5);card.append(info);}
+     const dependents=b.floorBearing?supportDependents(b.id,s.buildings):[];
+     const occupiedFloor=!!b.floorBearing&&floorContains(b,s.player);
+@@ -1705,8 +1726,8 @@
+     function button(label:string,action:CampAction,disabled=false){
+       const btn=document.createElement('button');
+       const upgrade=action==='brace'||action==='improve';
+-      const upgradeReason=upgrade?stationUpgradeReason(action,canvas.dataset.stationUpgrades):'';
+-      if(upgrade){btn.dataset.stationUpgradeAction=action;btn.dataset.stationNativeDisabled=disabled?'oui':'non';btn.dataset.stationLabel=label;}
++      const upgradeReason=upgrade?stationPurchaseReason(action,b.id):'';
++      if(upgrade){btn.dataset.stationUpgradeAction=action;btn.dataset.stationOwner=b.id;btn.dataset.stationNativeDisabled=disabled?'oui':'non';btn.dataset.stationLabel=label;}
+       btn.textContent=label+(upgradeReason?' · '+upgradeReason:'');btn.disabled=disabled||!!upgradeReason;
+       if(samePost&&!btn.disabled&&(focus?.action===action||(focus?.action==='sciage'&&action==='sciage-casier'))){
+         nextFocus=btn;
+@@ -1720,7 +1741,7 @@
+           return;
+         }
+         const keep=action==='collect'&&e.detail===0&&document.activeElement===btn;
+-        const reason=upgrade?stationUpgradeReason(action,canvas.dataset.stationUpgrades):'';
++        const reason=upgrade?(!book.open||!s.buildings.includes(b)?'Ouvrage sélectionné périmé.':stationPurchaseReason(action,b.id)):'';
+         if(reason){$('book-note').textContent=reason;return;}
+         if(action==='brace'&&canvas.dataset.constructionBois!=='blender'){
+           $('book-note').textContent=constructionUnavailable();return;

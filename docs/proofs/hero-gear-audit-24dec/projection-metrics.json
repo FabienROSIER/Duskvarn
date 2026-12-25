@@ -1,0 +1,137 @@
+[
+  {
+    "title": "Base .131",
+    "label": "axe-base",
+    "angle": 225,
+    "visiblePixelArea2x": {
+      "Naufrage": 622.0,
+      "Hache_de_silex": 26.5
+    }
+  },
+  {
+    "title": "Base .131",
+    "label": "axe-base",
+    "angle": 270,
+    "visiblePixelArea2x": {
+      "Naufrage": 532.25,
+      "Hache_de_silex": 25.75
+    }
+  },
+  {
+    "title": "Base .131",
+    "label": "axe-base",
+    "angle": 315,
+    "visiblePixelArea2x": {
+      "Naufrage": 654.25,
+      "Hache_de_silex": 21.75
+    }
+  },
+  {
+    "title": "I .131",
+    "label": "axe-I",
+    "angle": 225,
+    "visiblePixelArea2x": {
+      "Naufrage": 620.5,
+      "Hache1": 33.0
+    }
+  },
+  {
+    "title": "I .131",
+    "label": "axe-I",
+    "angle": 270,
+    "visiblePixelArea2x": {
+      "Naufrage": 532.5,
+      "Hache1": 31.0
+    }
+  },
+  {
+    "title": "I .131",
+    "label": "axe-I",
+    "angle": 315,
+    "visiblePixelArea2x": {
+      "Naufrage": 652.0,
+      "Hache1": 26.5
+    }
+  },
+  {
+    "title": "I LAB",
+    "label": "axe-I",
+    "angle": 225,
+    "visiblePixelArea2x": {
+      "Naufrage": 620.5,
+      "Hache1": 35.0
+    }
+  },
+  {
+    "title": "I LAB",
+    "label": "axe-I",
+    "angle": 270,
+    "visiblePixelArea2x": {
+      "Naufrage": 532.25,
+      "Hache1": 35.25
+    }
+  },
+  {
+    "title": "I LAB",
+    "label": "axe-I",
+    "angle": 315,
+    "visiblePixelArea2x": {
+      "Naufrage": 647.25,
+      "Hache1": 31.5
+    }
+  },
+  {
+    "title": "II .131",
+    "label": "axe-II",
+    "angle": 225,
+    "visiblePixelArea2x": {
+      "Naufrage": 620.25,
+      "Hache2": 38.25
+    }
+  },
+  {
+    "title": "II .131",
+    "label": "axe-II",
+    "angle": 270,
+    "visiblePixelArea2x": {
+      "Naufrage": 532.5,
+      "Hache2": 39.75
+    }
+  },
+  {
+    "title": "II .131",
+    "label": "axe-II",
+    "angle": 315,
+    "visiblePixelArea2x": {
+      "Naufrage": 642.75,
+      "Hache2": 36.0
+    }
+  },
+  {
+    "title": "II LAB",
+    "label": "axe-II",
+    "angle": 225,
+    "visiblePixelArea2x": {
+      "Naufrage": 620.25,
+      "Hache2": 40.0
+    }
+  },
+  {
+    "title": "II LAB",
+    "label": "axe-II",
+    "angle": 270,
+    "visiblePixelArea2x": {
+      "Naufrage": 532.5,
+      "Hache2": 41.25
+    }
+  },
+  {
+    "title": "II LAB",
+    "label": "axe-II",
+    "angle": 315,
+    "visiblePixelArea2x": {
+      "Naufrage": 640.5,
+      "Hache2": 38.5
+    }
+  }
+]

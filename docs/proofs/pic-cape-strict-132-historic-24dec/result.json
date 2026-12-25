@@ -1,0 +1,154 @@
+{
+  "source": "f56b4bd8d833bdc53363720d0477dc9ccaa48def",
+  "proofParent": "a47cb90b71627faf5ef69d91321df493780d061a",
+  "stats": {
+    "startTime": "2026-12-24T16:54:53.847Z",
+    "duration": 149805.705,
+    "expected": 9,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "workers": 1,
+  "maxFailures": 1,
+  "retries": 0,
+  "tests": [
+    {
+      "title": "Cape doubl\u00e9e : charg\u00e9e",
+      "file": "cape-doublee.spec.ts",
+      "line": 6,
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 14960,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "Cape doubl\u00e9e : refus\u00e9e",
+      "file": "cape-doublee.spec.ts",
+      "line": 6,
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 13226,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "Cape doubl\u00e9e : tardive",
+      "file": "cape-doublee.spec.ts",
+      "line": 6,
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 19983,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "carnet natif : base, tranchant, puis mod\u00e8les complets II persistants",
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 7,
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 37467,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique",
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 22,
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 22437,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "hache am\u00e9lior\u00e9e poss\u00e9d\u00e9e : transport de base abort ne bloque ni reprise ni geste r\u00e9el",
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 37,
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 11397,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "hache am\u00e9lior\u00e9e poss\u00e9d\u00e9e : transport de base held ne bloque ni reprise ni geste r\u00e9el",
+      "file": "hero-upgrade-native.spec.ts",
+      "line": 37,
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 12022,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "pic : deux gestes visibles au vrai basalte, aucun outil port\u00e9 au repos",
+      "file": "pic-carrier.spec.ts",
+      "line": 36,
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 11746,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "GLB refus\u00e9 : le pic \u00e9quip\u00e9 reste utilisable avec le geste de secours",
+      "file": "pic-carrier.spec.ts",
+      "line": 91,
+      "expectedStatus": "passed",
+      "results": [
+        {
+          "status": "passed",
+          "duration": 4578,
+          "retry": 0
+        }
+      ]
+    }
+  ],
+  "rawJsonSHA256": "ef363d45bbabf9d8dbf2a9ceb330c89796369ed6c08e344c5dbc702f5453bbc0",
+  "rawLogSHA256": "e409b29d9cde0b7a0c688efdd76a19b15c3619808361e34fa566f0254f99e7cb",
+  "originalPngSha256": {
+    "cape-chargee-01-sans-cape.png": "9f80d9801932f80fe30a1b854408c33c73332596bc2108ebb001032ce280abbd",
+    "cape-chargee-02-cape-cueillette.png": "ca6d8c9171b376f98dbeb1aabbe55d882e415643537ef557a2d20ff419c20820",
+    "cape-chargee-02-cape-zoom.png": "4ba12eefc5719174423ab9fb67885b2b5919d97b73ad6d90663b7a79e5766af4",
+    "cape-chargee-02-cape.png": "2cdd7ec00d11b64d77edcc8c435cdcc9c5619b54258f8f86f446e41a59414220",
+    "cape-chargee-03-marche-cap-tourne.png": "0da2140066398a27dfc0b45e43026fe757452a9254275582061d6304976c7bc3",
+    "cape-refusee-01-sans-cape.png": "0c19e9b3be21018dc3e0b78cd0e3107254d90cdf4232d6d3d8fd52f24808e8d0",
+    "cape-tardive-01-sans-cape.png": "785822d1ca73aac9c8fd36d840a76888644395cb4f2c500e9d2cb95f7e15ecd6",
+    "cape-tardive-02-cape.png": "fe126555a9d0e2508a3957ecabaefcac76b1a2baaee86004b19dad3c95b27346",
+    "cape-tardive-03-marche-cap-tourne.png": "d8c805e4c6642a997674bff189d2ccdaea1e1cec935b196e958b92073fd01d55",
+    "pack-equipement-II-mobile.png": "bd102efb7268077f49b4a7ddaa21356ab02b1350298280fed508f5bba2b1f5f5",
+    "pack-equipement-base-mobile.png": "3169c98ed16408d6229a5f79e64672f6b6459070e040ed4298ef653c173e4642",
+    "pack-hache-amelioree-abort.png": "72cf6567cf8d15d80a2c8fe65f0416927428f22432f277f9e843e5969bc583f2",
+    "pack-hache-amelioree-held.png": "cf38d9ed0dc6117590a9cf0b5fb16c34e26dddab59d6aa2e99382df2f80a04aa",
+    "pack-tranchant-renforce-mobile.png": "bdb609506b631cab3c6a17c0013f958dbddb14ca9a630db8f61285872794254e",
+    "pic-pic-impact-jour.png": "5bf61b921b3cb1b37fb4b4be35dc85ed76c3e6f7ead189863198bdb34c24e30f",
+    "pic-pic-lever-jour.png": "8dc7bf30249ffa89ba9696dd337f086891a552ded2bc5cea92bb7e95e0fdcdb0"
+  }
+}

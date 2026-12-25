@@ -1,0 +1,17 @@
+Info: Saved "HerosLisibilite.blend"
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+09:20:59 | INFO: Starting glTF 2.0 export
+09:20:59 | INFO: Extracting primitive: manche.006
+09:20:59 | INFO: Primitives created: 1
+09:20:59 | INFO: Extracting primitive: manche.007
+09:20:59 | INFO: Primitives created: 1
+09:20:59 | INFO: Extracting primitive: manche.008
+09:20:59 | INFO: Primitives created: 1
+09:20:59 | INFO: Extracting primitive: Surpièce de pluie.002
+09:20:59 | INFO: Primitives created: 1
+09:20:59 | INFO: Finished glTF 2.0 export in 0.025682449340820312 s
+
+Blender 4.3.2
+Read blend: "/workspace/scratch/ef9dd331e0cf/duskvarn-art-renforts-isolated/art/renforts-revision/HerosAmeliorations.blend"
+
+Blender quit
