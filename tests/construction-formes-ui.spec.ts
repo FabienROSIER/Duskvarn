@@ -26,7 +26,7 @@ for(const [width,height,stocked] of [[320,480,true],[844,390,false]] as const)te
   await expect(deck.locator('svg')).toHaveAttribute('aria-hidden','true');await expect(deck).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#build-help-name')).toHaveText('Caillebotis 90°');
   const status=page.locator('#build-placement-status');
-  if(stocked)await expect(status).toContainText('Angle 90°');else await expect(status).toContainText('Il faut 3 bois, 1 pierre');
+  if(stocked)await expect(status).toContainText('Angle 90°');else {await expect(status).toHaveText('Il faut 3 bois · 1 pierre');await expect(status).toHaveAttribute('data-valid','false');}
   await visible44(page.locator('#snap'));await visible44(page.locator('#rotate'));await visible44(page.locator('#place'));await visible44(page.locator('#pause'));
   if(width===320){
    const bar=page.locator('#build-compact-bar');
