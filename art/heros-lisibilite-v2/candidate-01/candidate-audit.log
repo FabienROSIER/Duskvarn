@@ -1,0 +1,22 @@
+current angle 0 frames 360 bodyFrames 0 capeFrames 0 worsened 0 minVertexDist 0.0026844327803701162 idle mean 31.495 p<=2 4 faceMean 40.125 estMean 24.0 outwardMean 0
+worsenedCases []
+current angle 8 frames 96 bodyFrames 0 capeFrames 0 worsened 0 minVertexDist 0.11309563368558884 idle mean 32.661 p<=2 0 faceMean 37.75 estMean 28.875 outwardMean 0.076
+worsenedCases []
+current angle 10 frames 96 bodyFrames 0 capeFrames 0 worsened 0 minVertexDist 0.11807488650083542 idle mean 33.161 p<=2 0 faceMean 36.5 estMean 30.625 outwardMean 0.0943
+worsenedCases []
+current angle 12 frames 96 bodyFrames 0 capeFrames 0 worsened 0 minVertexDist 0.1231067106127739 idle mean 33.531 p<=2 0 faceMean 35.875 estMean 31.625 outwardMean 0.1122
+worsenedCases []
+candidate angle 0 frames 360 bodyFrames 0 capeFrames 0 worsened 0 minVertexDist 0.016920950263738632 idle mean 29.318 p<=2 4 faceMean 37.125 estMean 21.375 outwardMean 0
+worsenedCases []
+candidate angle 8 frames 96 bodyFrames 0 capeFrames 0 worsened 0 minVertexDist 0.12421318888664246 idle mean 30.302 p<=2 0 faceMean 34.5 estMean 25.5 outwardMean 0.076
+worsenedCases []
+candidate angle 10 frames 96 bodyFrames 0 capeFrames 0 worsened 0 minVertexDist 0.12902851402759552 idle mean 30.583 p<=2 0 faceMean 33.5 estMean 26.75 outwardMean 0.0943
+worsenedCases []
+candidate angle 12 frames 96 bodyFrames 0 capeFrames 0 worsened 0 minVertexDist 0.13390743732452393 idle mean 31.068 p<=2 0 faceMean 33.0 estMean 28.0 outwardMean 0.1122
+worsenedCases []
+Authentic skin/cape head overlap, geometric projection only; no runtime claim.
+Blender 4.3.2
+Read blend: "<source .132>/art/heros-lisibilite/HerosLisibilite.blend"
+Read blend: "<art>/HerosLisibiliteV2.blend"
+
+Blender quit
