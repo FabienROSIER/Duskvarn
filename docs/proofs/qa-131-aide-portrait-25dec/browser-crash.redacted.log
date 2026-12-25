@@ -1,0 +1,38 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:46) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:65) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"rect":{"x":94,"y":284,"width":218,"height":276},"atPlacementPoint":"scene"}
+  ✘  1 tests/construction-aide.spec.ts:32:1 › portrait : la fiche présente la fonction de l’établi, puis le pic se fabrique vraiment (45.8s)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) tests/construction-aide.spec.ts:32:1 › portrait : la fiche présente la fonction de l’établi, puis le pic se fabrique vraiment 
+
+    Error: locator.boundingBox: Target crashed 
+    Call log:
+      - waiting for getByRole('region', { name: 'Plans et aide de construction' }).getByRole('button').nth(7)
+
+
+      64 |     expect(body!.y+body!.height-visibleHelp!.y).toBeGreaterThan(21);
+      65 |     for(const button of await options.getByRole('button').all()){
+    > 66 |       const box=(await button.boundingBox())!;
+         |                               ^
+      67 |       expect(box.width).toBeGreaterThanOrEqual(44);
+      68 |       expect(box.height).toBeGreaterThanOrEqual(44);
+      69 |     }
+        at <CHECKOUT>/tests/construction-aide.spec.ts:66:31
+
+    Error Context: .aide-131-proof/results/construction-aide-portrait-ce9a1-le-pic-se-fabrique-vraiment/error-context.md
+
+  1 failed
+    tests/construction-aide.spec.ts:32:1 › portrait : la fiche présente la fonction de l’établi, puis le pic se fabrique vraiment 
+  2 did not run
+  1 error was not a part of any test, see above for details

@@ -1,0 +1,238 @@
+{
+  "config": {
+    "argv": [
+      "<RUNTIME>/node/bin/node",
+      "<CHECKOUT>/node_modules/.bin/playwright",
+      "test",
+      "tests/construction-aide.spec.ts",
+      "--workers=1",
+      "--retries=0",
+      "--max-failures=1",
+      "--trace=off",
+      "--reporter=list,json",
+      "--output=.aide-131-proof/results"
+    ],
+    "configFile": "<CHECKOUT>/playwright.config.ts",
+    "rootDir": "<CHECKOUT>/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "<CHECKOUT>/.aide-131-proof/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "<CHECKOUT>/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "<CHECKOUT>/.aide-131-proof/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "<CHECKOUT>/tests",
+        "snapshotDir": "<CHECKOUT>/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49231",
+          "trace": "off",
+          "launchOptions": {
+            "executablePath": "<CHROMIUM>",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49231 --strictPort",
+      "url": "http://127.0.0.1:49231",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "construction-aide.spec.ts",
+      "file": "construction-aide.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "portrait : la fiche présente la fonction de l’établi, puis le pic se fabrique vraiment",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 70000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 45762,
+                  "error": {
+                    "message": "Error: locator.boundingBox: Target crashed \nCall log:\n\u001b[2m  - waiting for getByRole('region', { name: 'Plans et aide de construction' }).getByRole('button').nth(7)\u001b[22m\n",
+                    "stack": "Error: locator.boundingBox: Target crashed \nCall log:\n\u001b[2m  - waiting for getByRole('region', { name: 'Plans et aide de construction' }).getByRole('button').nth(7)\u001b[22m\n\n    at <CHECKOUT>/tests/construction-aide.spec.ts:66:31",
+                    "location": {
+                      "file": "<CHECKOUT>/tests/construction-aide.spec.ts",
+                      "column": 31,
+                      "line": 66
+                    },
+                    "snippet": " \u001b[90m 64 |\u001b[39m     expect(body\u001b[33m!\u001b[39m\u001b[33m.\u001b[39my\u001b[33m+\u001b[39mbody\u001b[33m!\u001b[39m\u001b[33m.\u001b[39mheight\u001b[33m-\u001b[39mvisibleHelp\u001b[33m!\u001b[39m\u001b[33m.\u001b[39my)\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m21\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 65 |\u001b[39m     \u001b[36mfor\u001b[39m(\u001b[36mconst\u001b[39m button \u001b[36mof\u001b[39m \u001b[36mawait\u001b[39m options\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m)\u001b[33m.\u001b[39mall()){\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 66 |\u001b[39m       \u001b[36mconst\u001b[39m box\u001b[33m=\u001b[39m(\u001b[36mawait\u001b[39m button\u001b[33m.\u001b[39mboundingBox())\u001b[33m!\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                               \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 67 |\u001b[39m       expect(box\u001b[33m.\u001b[39mwidth)\u001b[33m.\u001b[39mtoBeGreaterThanOrEqual(\u001b[35m44\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 68 |\u001b[39m       expect(box\u001b[33m.\u001b[39mheight)\u001b[33m.\u001b[39mtoBeGreaterThanOrEqual(\u001b[35m44\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 69 |\u001b[39m     }"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "<CHECKOUT>/tests/construction-aide.spec.ts",
+                        "column": 31,
+                        "line": 66
+                      },
+                      "message": "Error: locator.boundingBox: Target crashed \nCall log:\n\u001b[2m  - waiting for getByRole('region', { name: 'Plans et aide de construction' }).getByRole('button').nth(7)\u001b[22m\n\n\n  64 |     expect(body!.y+body!.height-visibleHelp!.y).toBeGreaterThan(21);\n  65 |     for(const button of await options.getByRole('button').all()){\n> 66 |       const box=(await button.boundingBox())!;\n     |                               ^\n  67 |       expect(box.width).toBeGreaterThanOrEqual(44);\n  68 |       expect(box.height).toBeGreaterThanOrEqual(44);\n  69 |     }\n    at <CHECKOUT>/tests/construction-aide.spec.ts:66:31"
+                    }
+                  ],
+                  "stdout": [
+                    {
+                      "text": "{\"rect\":{\"x\":94,\"y\":284,\"width\":218,\"height\":276},\"atPlacementPoint\":\"scene\"}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T08:33:56.413Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "<CHECKOUT>/.aide-131-proof/results/construction-aide-portrait-ce9a1-le-pic-se-fabrique-vraiment/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "<CHECKOUT>/tests/construction-aide.spec.ts",
+                    "column": 31,
+                    "line": 66
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "c1a171db84369f9b74f6-e10687f6275748b7d96b",
+          "file": "construction-aide.spec.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "paysage : les aides de production désignent le bon onglet et la récupération",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 70000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "c1a171db84369f9b74f6-19df6e4e845327cdf684",
+          "file": "construction-aide.spec.ts",
+          "line": 110,
+          "column": 1
+        },
+        {
+          "title": "bureau : le foyer, le mur et le toit décrivent leur usage sans toucher au stock",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 70000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "c1a171db84369f9b74f6-dbc80c1c63337dd4feb3",
+          "file": "construction-aide.spec.ts",
+          "line": 131,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "\u001b[31mTesting stopped early after 1 maximum allowed failures.\u001b[39m"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-12-25T08:33:51.626Z",
+    "duration": 50808.238,
+    "expected": 0,
+    "skipped": 2,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}
