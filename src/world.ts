@@ -2781,10 +2781,15 @@ export function salvageText(s:State,b:Building){
 export function crateTotal(c?:Crate){
   return c?crateResources.reduce((sum,k)=>sum+c[k],0):0;
 }
+// Direct transfers only: preserve the historical grounded crate path unless
+// an actual J6 record on the Rivage requires the qualified approach guard.
+function directCrateAccess(s:State,b:Building){
+  return !(b.support||s.j6!==undefined&&s.region==='home'&&legacyBuildingShore(b)==='home')||crateAccess(s,b,true);
+}
 export function transferCrate(s:State,id:string,resource:CrateResource,direction:'deposit'|'withdraw'):Result{
   invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id&&o.kind==='casier');
-  if(!b||atSea(s)||dist(s.player,b)>3.5||b.support&&!crateAccess(s,b,true))return refused('Approche du casier par un accès libre à moins de 3,5 m.');
+  if(!b||atSea(s)||dist(s.player,b)>3.5||!directCrateAccess(s,b))return refused('Approche du casier par un accès libre à moins de 3,5 m.');
   if(!crateResources.includes(resource))return refused('Ce matériau ne se range pas ici.');
   const c=b.crate??{bois:0,pierre:0,fibre:0};
   if(direction==='deposit'){
@@ -2802,7 +2807,7 @@ export function transferCrate(s:State,id:string,resource:CrateResource,direction
 export function withdrawCrate(s:State,id:string):Result{
   invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id&&o.kind==='casier');
-  if(!b||atSea(s)||dist(s.player,b)>3.5||b.support&&!crateAccess(s,b,true))return refused('Approche du casier par un accès libre à moins de 3,5 m.');
+  if(!b||atSea(s)||dist(s.player,b)>3.5||!directCrateAccess(s,b))return refused('Approche du casier par un accès libre à moins de 3,5 m.');
   const c=b.crate;
   if(!c||!crateTotal(c))return refused('Le casier est vide.');
   if(crateResources.some(k=>s.bag[k]+c[k]>MATERIAL_LIMIT))return refused('Le sac ne peut pas prendre tout le contenu. Retire les matériaux séparément.');
