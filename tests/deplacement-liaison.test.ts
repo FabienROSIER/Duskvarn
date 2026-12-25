@@ -26,6 +26,9 @@ const harness=stripTypeScriptTypes(`(function(input){
 const {s,ports,buildingMoveEligibility,furnitureLiaison,toggleLiaison,createMovePreview,createConstructionCatalogue}=input;
 let mode=null,placement=null,angle=0,watching=null,explicitAlignment=false,useMetalFeet=false,surveying=false;
 const movePreview=createMovePreview(),session={excursion:false},buildCatalogue=createConstructionCatalogue();
+// The production build supplies these compile-time/dev-only ports; the extracted
+// function environment must mirror ordinary Vite production mode.
+const J6_LAB=false;let j6Lab;
 const compactPortrait={matches:true},compactJ2Query={matches:true}; // Actual guard still returns false while movingId exists.
 const elements=new Map(),element=()=>({hidden:false,dataset:{},focus(){},classList:{add(){}},textContent:'',disabled:false});
 const $=key=>{if(!elements.has(key))elements.set(key,element());return elements.get(key)};
