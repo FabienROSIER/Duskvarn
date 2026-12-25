@@ -1,5 +1,14 @@
 # Duskvarn | Feuille de route
 
+## Staging .132 — vrais volets de fenêtre II (LAB, NO GO publication)
+
+**État de préparation :** .128 reste la dernière publication publique vérifiée dans ce laboratoire ; .129 qualification de production toujours en cours, .130 qualification PR séparée, .131 non publiée. Aucun passage .132 public ni rattachement à une version non fusionnée. Attendre la véritable .131 publique et vérifiée avant décision de publication.
+
+- **Fait et vérifié en laboratoire :** fenêtre I conservée, amélioration II facultative en Camp 2 planches + 1 corde et Établi proche ; deux véritables volets Blender à course libre, ouverture réelle et fermeture opaque, même empreinte/ID. Geste d'ouverture/fermeture gratuit ; coupe-vent du Goulet selon position fermé seulement, aucune protection de combat ni promesse d'étanchéité. Préflight vrai II avant débit, aucun substitut I, montage avant sauvegarde ; copies et besoins I/II protégés indépendamment, retry et ancien lecteur préservés.
+- **Preuves :** [1121 natifs, 60 CI, build/type, 629 identités/200 fichiers, ancien lecteur .131 4/4 et 8 permutations](docs/QA-FENETRE-II-INDEPENDANCE-I-FULL-24DEC.md), [14 ciblés réels (II9 + I5)](docs/QA-FENETRE-II-CUMUL-BROWSER-24DEC.md), [art II original editable et preuve de rayons/course](art/paroi-fenetre-ii/README.md). Inventaire ≠ gate navigateur intégral.
+- **À améliorer :** qualité visuelle et confort sur appareils physiques, caméra/zoom et habitat progressif ; pas de revendication de test téléphone ni de coupe-vent absolu.
+- **Reste à faire :** .131 véritablement fusionnée, qualifiée et vérifiée publique ; reparent exact, revue et gate intégral 629 sans échec/skip/flaky ; autorisation explicite avant production, manifeste et smokes. Aucun J6, Massif, nouvel étage ni autre lot dans ce staging.
+
 ## Staging .131 — mur à fenêtre I authentique (LAB, NO GO publication)
 
 **État de préparation :** .128 demeure la dernière publication publique vérifiée (main `c3ea1890`, production 51582317330, 583/583). .129 est en qualification de production et .130 en qualification PR parallèle ; aucune publication .129/.130/.131 n'est revendiquée ici. Le staging .131 reste un lot de développement à rattacher à la véritable .130 fusionnée et qualifiée avant décision de publication. Les mentions précédentes de statut sont historiques.

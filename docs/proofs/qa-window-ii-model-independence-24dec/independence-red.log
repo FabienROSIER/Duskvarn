@@ -1,0 +1,53 @@
+✖ II : modèle I absent, II seul authentique avec clé exacte ou dormant, aucune substitution (33.677297ms)
+✖ II : lecteur intégré II seul indépendant, deux copies et lecteur historique conservés (53.858528ms)
+✔ II : vraie I dans une copie ou dans le monde, futur et malformé restent protégés (85.218554ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 746.334258
+
+✖ failing tests:
+
+test at tests/construction-window-ii-native.test.ts:381:1
+✖ II : modèle I absent, II seul authentique avec clé exacte ou dormant, aucune substitution (33.677297ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-window-ii-model-independence-24dec/tests/construction-window-ii-native.test.ts:385:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/construction-window-ii-native.test.ts:393:1
+✖ II : lecteur intégré II seul indépendant, deux copies et lecteur historique conservés (53.858528ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-window-ii-model-independence-24dec/tests/construction-window-ii-native.test.ts:400:57)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,6 +1,7 @@
 import {readClochesSession,nomsExcursion} from './cloches-session.ts';
 import {slotBytes} from './carnet-ecriture.ts';
-import {CONSTRUCTION_WINDOW_CAPABILITY,futureCarnet,restore,type State} from './world.ts';
+import {hasWindowI} from './fenetre-display.ts';
+import {CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,futureCarnet,restore,type State} from './world.ts';
 
 export const ids=['1','2','3'];
 export const saveKey=(id:string)=>'duskvarn-v1-'+id;
@@ -13,14 +14,31 @@ export function windowWallModelUnavailable(raw:string|null):boolean{
   try{const j=JSON.parse(raw);return Array.isArray(j?.requires)&&j.requires.includes(CONSTRUCTION_WINDOW_CAPABILITY);}
   catch{return false;}
 }
-export type WindowEntry={guardedEntry?:boolean;modelReady?:boolean};
+/** Only an integrated reader with a fully decoded copy may distinguish I
+ * geometry from the hereditary I codec token. Invalid/future copies still
+ * require the old guard; never infer geometry from unchecked JSON fields. */
+export function windowIModelRequired(raw:string|null,decoded?:State|null):boolean{
+  if(!windowWallModelUnavailable(raw))return false;
+  const state=decoded===undefined?(raw?readClochesSession(raw)?.world??null:null):decoded;
+  return !state||hasWindowI(state);
+}
+// II capability is independent of I readiness; both original copies must be preserved.
+export function windowShuttersModelUnavailable(raw:string|null):boolean{
+  if(raw===null)return false;
+  try {const j=JSON.parse(raw);return Array.isArray(j?.requires)&&j.requires.includes(CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY);}
+  catch{return false;}
+}
+export type WindowEntry={guardedEntry?:boolean;modelReady?:boolean;shuttersReady?:boolean};
 export function readCarnet(id:string,withCloches=false,windowEntry:WindowEntry={}){
   const bytes=slotBytes(localStorage,saveKey(id));
   const {raw,backup}=bytes;
   const qualified=(value:string|null)=>withCloches&&value?readClochesSession(value):null;
   const current=qualified(raw),secondary=qualified(backup);
-  const windowModelBlocked=!(windowEntry.guardedEntry&&windowEntry.modelReady)&&(windowWallModelUnavailable(raw)||windowWallModelUnavailable(backup));
-  const future=windowModelBlocked||(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
+  const windowModelBlocked=windowEntry.guardedEntry
+    ?!windowEntry.modelReady&&(windowIModelRequired(raw,current?.world??null)||windowIModelRequired(backup,secondary?.world??null))
+    :windowWallModelUnavailable(raw)||windowWallModelUnavailable(backup);
+  const shuttersModelBlocked=!(windowEntry.guardedEntry&&windowEntry.shuttersReady)&&(windowShuttersModelUnavailable(raw)||windowShuttersModelUnavailable(backup));
+  const future=shuttersModelBlocked||windowModelBlocked||(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
   const progressed=(s:ReturnType<typeof readClochesSession>)=>!!(s?.seen||s?.excursion);
   // The acquired capabilities are monotone in a single playthrough. If the two readable copies
   // each own a capability that the other lacks, they cannot be ordered as older/newer. Refusing
@@ -43,8 +61,8 @@ export function readCarnet(id:string,withCloches=false,windowEntry:WindowEntry={
   const state=blocked?null:withCloches?session?.world??null:(raw&&restore(raw))||(backup&&restore(backup))||null;
   const selectedRaw=blocked?null:withCloches?(session===current&&session?raw:session?backup:null):raw&&restore(raw)?raw:state?backup:null;
   // Do not rotate either branch of a conflict, or a readable obsolete primary over its only successor.
-  const canRotate=(value:string)=>!blocked&&!protectBackup&&(!windowWallModelUnavailable(value)||!!windowEntry.guardedEntry&&!!windowEntry.modelReady)&&!!readClochesSession(value);
-  return {bytes,state,future,divergent,candidates,session,selectedRaw,canRotate,windowModelBlocked};
+  const canRotate=(value:string)=>!blocked&&!protectBackup&&(!windowShuttersModelUnavailable(value)||!!windowEntry.guardedEntry&&!!windowEntry.shuttersReady)&&(!windowWallModelUnavailable(value)||!!windowEntry.guardedEntry&&(!!windowEntry.modelReady||!windowIModelRequired(value)))&&!!readClochesSession(value);
+  return {bytes,state,future,divergent,candidates,session,selectedRaw,canRotate,windowModelBlocked,shuttersModelBlocked};
 }
 export function gameTime(t:number){
   const local=(6*60+Math.floor((t%900)*1.6))%1440;
@@ -62,7 +80,7 @@ export function download(raw:string,name:string){
 export type CarnetImport={id:string}|{error:string};
 export function setupCarnets(
   resume:(id:string,s:State)=>void,removed:(id:string)=>void,
-  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,resumeReady:()=>boolean=()=>true,windowOptions:()=>WindowEntry=()=>({}),retryWindow:()=>void=()=>{}
+  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,resumeReady:()=>boolean=()=>true,windowOptions:()=>WindowEntry=()=>({}),retryWindow:(version?:'I'|'II')=>void=()=>{}
 ){
   const dialog=document.querySelector<HTMLDialogElement>('#carnets')!;
   const list=document.getElementById('carnet-list')!;
@@ -85,7 +103,7 @@ export function setupCarnets(
     message.textContent=full&&entries.some(e=>e.divergent)?'Aucun carnet libre. Exporte les versions à préserver ; aucun carnet divergent ne sera écrasé.':
       full&&entries.some(e=>e.future)?'Aucun carnet libre. Les carnets plus récents restent intacts.':text;
     fileButton.hidden=false;
-    for(const {id,state,session,selectedRaw,bytes:{raw,backup},future,divergent,candidates,windowModelBlocked} of entries){
+    for(const {id,state,session,selectedRaw,bytes:{raw,backup},future,divergent,candidates,windowModelBlocked,shuttersModelBlocked} of entries){
       const row=document.createElement('section');
       list.append(row);
       const title=document.createElement('strong');
@@ -94,9 +112,10 @@ export function setupCarnets(
       row.append(title);
       if(future){
         const detail=document.createElement('p');
-        detail.textContent=windowModelBlocked?'Mur à fenêtre I : attends le vrai modèle. Les deux copies restent intactes.':newerCarnetMessage;
+        detail.textContent=shuttersModelBlocked?'Mur à fenêtre II : attends le vrai modèle. Les deux copies restent intactes.':windowModelBlocked?'Mur à fenêtre I : attends le vrai modèle. Les deux copies restent intactes.':newerCarnetMessage;
         row.append(detail);
-        if(windowModelBlocked)row.append(button('Réessayer le Mur à fenêtre I',retryWindow));
+        if(shuttersModelBlocked)row.append(button('Réessayer le Mur à fenêtre II',()=>retryWindow('II')));
+        if(windowModelBlocked)row.append(button('Réessayer le Mur à fenêtre I',()=>retryWindow('I')));
         continue;
       }
       if(divergent){
