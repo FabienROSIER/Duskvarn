@@ -1,0 +1,17 @@
+# Union triple LAB .133 — futur lot .134 (version non modifiée)
+Source exacte **9887aa0a39f4c00e613bbde63bb97eedc4ae2b6e**, arbre **e90db242b079991383222aefd76d37a0a092d12f**, 2355 blobs. Tree local avant/après gates et remote complet concordent, zéro différence/troncature. Quatre parents conservés : carry .133 5b7618b003a296fc2659d1429b785517d2b66033, porteur e2f93a4018610903362ae67f56c82d7849789adb, UI formes 1a49dcc9e045295a1bde45e34b086270b8309e20, héros V2 35ddafcd0fea1e2677069c4203e22401bcebd87c. 142 deltas vs carry, 144 vs .133 staging d'origine ; aucune suppression. Art, sources éditables et preuves précédentes exacts.
+## Résolution
+Diff3 a montré uniquement deux conflits : `src/main.ts` carte Camp (carré à l'état porteur prioritaire, sinon angle exact, sinon autre ouvrage historique ; J3 conservé), `index.html` cinq symboles distincts conservés une fois. Les portions hors conflit des deux fichiers restent rigoureusement identiques à leur fusion automatique ; tous autres blobs à leur parent de provenance. Journaux des conflits/résolutions et SHA fournis. Renderer porteur est exact 7299298d25a985654ed093ca4d5dccbda9ef4474 ; World / carnets / Cloches / package et lock intacts. Test aide historique 7aab71823b331c480796fba9c0b9e24773bb4d86 conservé ; aucun lot aide non qualifié.
+## Preuves d'origine
+- [Vrai porteur 9/9](https://github.com/FabienROSIER/Duskvarn/blob/e2f93a4018610903362ae67f56c82d7849789adb/docs/preuves/caillebotis-porteur-133-chrome-25dec/README.md) et art.
+- [UI formes finale](https://github.com/FabienROSIER/Duskvarn/blob/1a49dcc9e045295a1bde45e34b086270b8309e20/docs/QA-CONSTRUCTION-FORMES-UI-FINAL-25DEC.md) et logs.
+- [V2 runtime](https://github.com/FabienROSIER/Duskvarn/blob/35ddafcd0fea1e2677069c4203e22401bcebd87c/docs/QA-HACHES-V2-RUNTIME-133-25DEC.md) ; [preuve Chrome A/B indépendante](https://github.com/FabienROSIER/Duskvarn/blob/ef5f579496984d08b815062b92fbd3a286a9abdf/docs/QA-HACHES-V2-AB-133-25DEC.md), référencée et non incluse : aucun harness A/B / archives volumineuses dans le corpus de production.
+## Gates CPU exacts, cloud CPU1
+- Native **1145/1145**, 0 échec/skip/cancel, 122,406 s ; 1138 titres du parent porteur tous conservés et 7 nouveaux.
+- CI Python **60/60**, typecheck/build exit 0. Version 0.1.133 inchangée.
+- Inventaire Playwright seulement **639/203** (636 cas porteur préservés et 3 formes supplémentaires). Pas de navigateur exécuté sur cette union. Raw inventory et delta.
+- Dist réel **86 fichiers, 49 GLB** ; 48 GLB parent porteur strictement identiques, V2 remplace seul ancien héros-lisibilité, SHA 0526f750c7752b845954d31b2c022f6fafcde0d1a2700a600c77fe249d8c9313 ; GLB porteur 43634d55c2d05f49181253b7c930d9b99e24e3c749ce650401d292a923223cc5. Total 86 (et non une hypothèse 87, les chunks JS sont recompilés), manifeste exact.
+- Ancien lecteur 63eb7ed réel contrôlé par hash, **4/4** et huit permutations copie/primaire ; huit fixtures fraîches octet-identiques au parent.
+## Recette encore nécessaire
+Probe externe Camp mixte préparé et listé (un scénario hors corpus), fixture native réelle : quatre angles, carré normal, vrai porteur actif sur sol valide, vraie terrasse J3; sauvegarde roundtrip exacte. La recette navigateur attend le créneau du coordinateur ; aucun claim de passage sur cumul. Tests existants porteur, UI, J5, héros V2 à exécuter sans modification.
+Aucune main, PR, publication, version, ni changement de save.
