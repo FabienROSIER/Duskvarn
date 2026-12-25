@@ -41,7 +41,7 @@ Les quatre parcours ont été rejoués ensemble sur la source exacte .131, code 
 - Aulnaie ponton sauvegarde amarrée `5eaf4da7c8faa7f6c3cea2c665649497647a4fdffede88af4fd1f3b5a4e55518`, après retour `e215f3507eedd52acf3015875d1113acb96cf3448103c72c6cf996b365e62663`.
 - Aulnaie claie `fb1e2fb83f60e0254952e9a305dcdc2b338da14bbda697db44b61701d7f79cfa`.
 - Cité terrasses sauvegarde post-pose `ff5155aceaf9ffa1321c65c09db7750ee096d6c728e8d3c2cde75ce65989dbf0`, sortie `5b443c3595dc9ccb7be30e15d58742424aecc260fb273283fffceeb172c6bd94`.
-- Cité ponton amarrage `1e4600bdb1de144dc2095d9c3aef3592999535008d009fde776a301f669fad5b`, départ `5ab92ec93cae5c…` : voir valeur complète dans le JSONL.
+- Cité ponton amarrage `1e4600bdb1de144dc2095d9c3aef3592999535008d009fde776a301f669fad5b`, départ `5ab92ec93cae5bccccb3b11b3945f7742493ae04e1b71e67e7c43118985a1e11`.
 
 **Trace intégrale** [cite-window-missions-25dec.jsonl](proofs/cite-window-missions-25dec.jsonl), 4 résultats P1 réels + checkpoint première arrivée +4 résultats fenêtre/missions. Source/tests de la .131 n'ont pas changé (uniquement documents et scripts de preuve non chargés). La qualification exhaustive du lot fenêtre I et ses anciens lecteurs est indépendante et reste requise : l'audit ne répète pas les 620 parcours et ne prétend pas baisser leur nombre. Les tests existants `construction-window-wall-carnet.test.ts`, `construction-window-wall-native.test.ts`, `construction-window-missions-extra.test.ts` couvrent déjà dernier accès casier, pas de passage à travers fenêtre, combat/thermique, logement, ancienne protection du chantier et quai. Les preuves guidées ci-dessus complètent les fixtures qui assignent une partie de l'état sans les remplacer.
 
