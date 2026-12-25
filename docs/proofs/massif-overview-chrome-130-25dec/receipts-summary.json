@@ -1,0 +1,834 @@
+{
+  "source": "058fca8a499220bbdb5b14e999eec615e6a5af83",
+  "tree": "1ed7c621ee0fd293adb144040f8c680dbcefd27d",
+  "runtimeSource": "970ef3cb360c14f38376c0125fd852e3c28d6f37",
+  "cpuProof": "59cbf8e369043d1583fd5bba5420460d2a79e07f",
+  "rawSha256": {
+    "overview-gear.json": "fffb854a03a5ee3dc0fdfec9fa3d5f44808f062d7b0c026b22236bb60bc7faba",
+    "overview-gear.log": "0909768dae73ba1b1ba226850d65b8d950dcf13e5432a5ad356b6e7cf9f8fee1"
+  },
+  "stats": {
+    "startTime": "2026-12-25T12:02:42.890Z",
+    "duration": 18260.766,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "screenshots": [
+    {
+      "name": "combe42-apres-garde-844.png",
+      "sha256": "85d7bbc0b4106bf1cbd4fba353cad929ff44214df64f1b0b99584c5cf6ac9143",
+      "width": 844,
+      "height": 390
+    },
+    {
+      "name": "combe42-proche-844.png",
+      "sha256": "85d7bbc0b4106bf1cbd4fba353cad929ff44214df64f1b0b99584c5cf6ac9143",
+      "width": 844,
+      "height": 390
+    },
+    {
+      "name": "combe-montagne-320.png",
+      "sha256": "19f8a7c8806bb2a544c1fe363a48138348166c4d3320acf9bcff1bb1bad0e571",
+      "width": 320,
+      "height": 650
+    },
+    {
+      "name": "combe-proche-320.png",
+      "sha256": "c2a7c5295e4673236a064fb37061013a3d9c3cdcb16ad7f2c5a774078cf2cabc",
+      "width": 320,
+      "height": 650
+    },
+    {
+      "name": "camp-proche.png",
+      "sha256": "19788cad7df6e8db3575ff53c5f36798fe92bf911db0726f3b39f9c4c6e53774",
+      "width": 1100,
+      "height": 760
+    },
+    {
+      "name": "camp-retour.png",
+      "sha256": "0220349353355c7acbb0f12f53a11755dc5b120aa3380947c860982b9032fc20",
+      "width": 1100,
+      "height": 760
+    },
+    {
+      "name": "camp-vue-montagne.png",
+      "sha256": "8b832d4f0ee690e0b05a2c5b9b3eef2b44e63012183f94453e39185d206fc7e9",
+      "width": 1100,
+      "height": 760
+    }
+  ],
+  "cases": [
+    {
+      "title": "camp historique : vrai relief dans la même caméra, garde silhouette puis retour exact",
+      "id": "6e2f4ad74dab265ac116-122632efe7310ce8b904",
+      "status": "passed",
+      "durationMs": 7107,
+      "retry": 0,
+      "returnedExactMatrices": true,
+      "samples": [
+        {
+          "key": "a",
+          "fixture": "camp317",
+          "mode": "close",
+          "width": 1100,
+          "height": 718,
+          "halfY": 8.693999999999999,
+          "bodyPx": 78.51151951442013,
+          "survey": {
+            "hits": 289,
+            "min": 11.624284810764728,
+            "max": 15.612330178838462
+          },
+          "inFrame": [
+            {
+              "name": "massif-camp-cloth",
+              "unit": "MassifRoofCloth"
+            },
+            {
+              "name": "massif-camp-frame",
+              "unit": "MassifRoofFrame"
+            },
+            {
+              "name": "massif-camp-post-0",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-camp-post-1",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-camp-post-2",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-camp-post-3",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-hearth",
+              "unit": "Hearth"
+            }
+          ],
+          "gearRegistry": {
+            "axe": "none",
+            "pic": "none",
+            "cape": "none"
+          },
+          "resources": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "walk": null,
+          "pick": null,
+          "pickError": null,
+          "stateSha": "aa44b8792fa2b459e35271e16a4af6b406c0aaa411dd04ef4fa6d654c598def6",
+          "unchanged": true,
+          "sameVisibleMeshes": true,
+          "sameCamera": true
+        },
+        {
+          "key": "b",
+          "fixture": "camp317",
+          "mode": "overview",
+          "width": 1100,
+          "height": 718,
+          "halfY": 24,
+          "bodyPx": 31.385194865802415,
+          "survey": {
+            "hits": 289,
+            "min": 4.812069137880684,
+            "max": 22.924027759036974
+          },
+          "inFrame": [
+            {
+              "name": "combe-bois-1",
+              "unit": "SoucheAlpine"
+            },
+            {
+              "name": "combe-bois-2",
+              "unit": "SoucheAlpine"
+            },
+            {
+              "name": "combe-pierre-4",
+              "unit": "GisementEpuise"
+            },
+            {
+              "name": "combe-pin-tordu",
+              "unit": "PinRampant"
+            },
+            {
+              "name": "massif-camp-cloth",
+              "unit": "MassifRoofCloth"
+            },
+            {
+              "name": "massif-camp-frame",
+              "unit": "MassifRoofFrame"
+            },
+            {
+              "name": "massif-camp-post-0",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-camp-post-1",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-camp-post-2",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-camp-post-3",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-hearth",
+              "unit": "Hearth"
+            }
+          ],
+          "gearRegistry": {
+            "axe": "base",
+            "pic": "none",
+            "cape": "none"
+          },
+          "resources": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "walk": null,
+          "pick": null,
+          "pickError": null,
+          "stateSha": "aa44b8792fa2b459e35271e16a4af6b406c0aaa411dd04ef4fa6d654c598def6",
+          "unchanged": true,
+          "sameVisibleMeshes": true,
+          "sameCamera": true
+        },
+        {
+          "key": "compact",
+          "fixture": "camp317",
+          "mode": "overview",
+          "width": 844,
+          "height": 348,
+          "halfY": 12.589047522773113,
+          "bodyPx": 29.000000000000004,
+          "survey": {
+            "hits": 289,
+            "min": 8.12970788711678,
+            "max": 18.951904683080713
+          },
+          "inFrame": [
+            {
+              "name": "combe-bois-1",
+              "unit": "SoucheAlpine"
+            },
+            {
+              "name": "combe-bois-2",
+              "unit": "SoucheAlpine"
+            },
+            {
+              "name": "combe-pierre-4",
+              "unit": "GisementEpuise"
+            },
+            {
+              "name": "combe-pin-tordu",
+              "unit": "PinRampant"
+            },
+            {
+              "name": "massif-camp-cloth",
+              "unit": "MassifRoofCloth"
+            },
+            {
+              "name": "massif-camp-frame",
+              "unit": "MassifRoofFrame"
+            },
+            {
+              "name": "massif-camp-post-0",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-camp-post-1",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-camp-post-2",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-camp-post-3",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-hearth",
+              "unit": "Hearth"
+            }
+          ],
+          "gearRegistry": {
+            "axe": "base",
+            "pic": "none",
+            "cape": "none"
+          },
+          "resources": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "walk": null,
+          "pick": null,
+          "pickError": null,
+          "stateSha": "aa44b8792fa2b459e35271e16a4af6b406c0aaa411dd04ef4fa6d654c598def6",
+          "unchanged": true,
+          "sameVisibleMeshes": true,
+          "sameCamera": true
+        },
+        {
+          "key": "c",
+          "fixture": "camp317",
+          "mode": "close",
+          "width": 1100,
+          "height": 718,
+          "halfY": 8.693999999999999,
+          "bodyPx": 78.51151951442013,
+          "survey": {
+            "hits": 289,
+            "min": 11.624284810764728,
+            "max": 15.612330178838462
+          },
+          "inFrame": [
+            {
+              "name": "massif-camp-cloth",
+              "unit": "MassifRoofCloth"
+            },
+            {
+              "name": "massif-camp-frame",
+              "unit": "MassifRoofFrame"
+            },
+            {
+              "name": "massif-camp-post-0",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-camp-post-1",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-camp-post-2",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-camp-post-3",
+              "unit": "MassifRoofPostUnit"
+            },
+            {
+              "name": "massif-hearth",
+              "unit": "Hearth"
+            }
+          ],
+          "gearRegistry": {
+            "axe": "base",
+            "pic": "none",
+            "cape": "none"
+          },
+          "resources": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "walk": null,
+          "pick": null,
+          "pickError": null,
+          "stateSha": "aa44b8792fa2b459e35271e16a4af6b406c0aaa411dd04ef4fa6d654c598def6",
+          "unchanged": true,
+          "sameVisibleMeshes": true,
+          "sameCamera": true
+        }
+      ]
+    },
+    {
+      "title": "317 avant récolte native : modèles vivants, vue portrait, tap retour sans geste puis vrai pick",
+      "id": "6e2f4ad74dab265ac116-70fea3c5936e7204dc96",
+      "status": "passed",
+      "durationMs": 3801,
+      "retry": 0,
+      "returnedExactMatrices": true,
+      "samples": [
+        {
+          "key": "a",
+          "fixture": "pre317",
+          "mode": "close",
+          "width": 320,
+          "height": 581,
+          "halfY": 11.434192771084337,
+          "bodyPx": 49.086422861430464,
+          "survey": {
+            "hits": 289,
+            "min": 13.54047362634919,
+            "max": 19.264755666524337
+          },
+          "inFrame": [
+            {
+              "name": "combe-bois-1",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-bois-2",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-pierre-4",
+              "unit": "GisementAlpin"
+            },
+            {
+              "name": "combe-fibre-5",
+              "unit": "FibreAlpine"
+            },
+            {
+              "name": "combe-pin-tordu",
+              "unit": "PinRampant"
+            }
+          ],
+          "gearRegistry": {
+            "axe": "none",
+            "pic": "none",
+            "cape": "none"
+          },
+          "resources": [
+            6,
+            5,
+            5,
+            3
+          ],
+          "walk": {
+            "steps": 1391,
+            "elapsed": 31.68333333330463
+          },
+          "pick": null,
+          "pickError": null,
+          "stateSha": "1dfd802c7a49a0be57e1c953c06593a8c52eb594125fb629aff8bfde2f24e509",
+          "unchanged": true,
+          "sameVisibleMeshes": true,
+          "sameCamera": true
+        },
+        {
+          "key": "b",
+          "fixture": "pre317",
+          "mode": "overview",
+          "width": 320,
+          "height": 581,
+          "halfY": 17,
+          "bodyPx": 35.20120735290291,
+          "survey": {
+            "hits": 289,
+            "min": 12.23397295913681,
+            "max": 21.126711731104436
+          },
+          "inFrame": [
+            {
+              "name": "combe-bois-1",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-bois-2",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-pierre-4",
+              "unit": "GisementAlpin"
+            },
+            {
+              "name": "combe-fibre-5",
+              "unit": "FibreAlpine"
+            },
+            {
+              "name": "combe-pin-tordu",
+              "unit": "PinRampant"
+            }
+          ],
+          "gearRegistry": {
+            "axe": "base",
+            "pic": "none",
+            "cape": "none"
+          },
+          "resources": [
+            6,
+            5,
+            5,
+            3
+          ],
+          "walk": {
+            "steps": 1391,
+            "elapsed": 31.68333333330463
+          },
+          "pick": null,
+          "pickError": null,
+          "stateSha": "1dfd802c7a49a0be57e1c953c06593a8c52eb594125fb629aff8bfde2f24e509",
+          "unchanged": true,
+          "sameVisibleMeshes": true,
+          "sameCamera": true
+        },
+        {
+          "key": "d",
+          "fixture": "pre317",
+          "mode": "overview",
+          "width": 320,
+          "height": 581,
+          "halfY": 17,
+          "bodyPx": 35.58354060239344,
+          "survey": {
+            "hits": 289,
+            "min": 12.05049401624344,
+            "max": 21.474276692868948
+          },
+          "inFrame": [
+            {
+              "name": "combe-bois-1",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-bois-2",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-pierre-4",
+              "unit": "GisementAlpin"
+            },
+            {
+              "name": "combe-fibre-5",
+              "unit": "FibreAlpine"
+            },
+            {
+              "name": "combe-pin-tordu",
+              "unit": "PinRampant"
+            }
+          ],
+          "gearRegistry": {
+            "axe": "base",
+            "pic": "none",
+            "cape": "none"
+          },
+          "resources": [
+            6,
+            5,
+            5,
+            3
+          ],
+          "walk": {
+            "steps": 1391,
+            "elapsed": 31.68333333330463
+          },
+          "pick": null,
+          "pickError": null,
+          "stateSha": "1dfd802c7a49a0be57e1c953c06593a8c52eb594125fb629aff8bfde2f24e509",
+          "unchanged": true,
+          "sameVisibleMeshes": true,
+          "sameCamera": true
+        },
+        {
+          "key": "c",
+          "fixture": "pre317",
+          "mode": "close",
+          "width": 320,
+          "height": 581,
+          "halfY": 11.434192771084337,
+          "bodyPx": 49.086422861430464,
+          "survey": {
+            "hits": 289,
+            "min": 13.54047362634919,
+            "max": 19.264755666524337
+          },
+          "inFrame": [
+            {
+              "name": "combe-bois-1",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-bois-2",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-pierre-4",
+              "unit": "GisementAlpin"
+            },
+            {
+              "name": "combe-fibre-5",
+              "unit": "FibreAlpine"
+            },
+            {
+              "name": "combe-pin-tordu",
+              "unit": "PinRampant"
+            }
+          ],
+          "gearRegistry": {
+            "axe": "base",
+            "pic": "none",
+            "cape": "none"
+          },
+          "resources": [
+            6,
+            5,
+            5,
+            3
+          ],
+          "walk": {
+            "steps": 1391,
+            "elapsed": 31.68333333330463
+          },
+          "pick": null,
+          "pickError": null,
+          "stateSha": "1dfd802c7a49a0be57e1c953c06593a8c52eb594125fb629aff8bfde2f24e509",
+          "unchanged": true,
+          "sameVisibleMeshes": true,
+          "sameCamera": true
+        },
+        {
+          "key": "picked",
+          "fixture": "pre317",
+          "mode": "close",
+          "width": 320,
+          "height": 581,
+          "halfY": 11.434192771084337,
+          "bodyPx": 49.086422861430464,
+          "survey": {
+            "hits": 289,
+            "min": 13.54047362634919,
+            "max": 19.264755666524337
+          },
+          "inFrame": [
+            {
+              "name": "combe-bois-1",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-bois-2",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-pierre-4",
+              "unit": "GisementAlpin"
+            },
+            {
+              "name": "combe-fibre-5",
+              "unit": "FibreAlpine"
+            },
+            {
+              "name": "combe-pin-tordu",
+              "unit": "PinRampant"
+            }
+          ],
+          "gearRegistry": {
+            "axe": "base",
+            "pic": "none",
+            "cape": "none"
+          },
+          "resources": [
+            6,
+            5,
+            5,
+            3
+          ],
+          "walk": {
+            "steps": 1391,
+            "elapsed": 31.68333333330463
+          },
+          "pick": {
+            "x": 124.00024382619287,
+            "y": 16.043337795346673,
+            "z": -234.2683775978907
+          },
+          "pickError": 0.00016636327260499684,
+          "stateSha": "1dfd802c7a49a0be57e1c953c06593a8c52eb594125fb629aff8bfde2f24e509",
+          "unchanged": true,
+          "sameVisibleMeshes": true,
+          "sameCamera": true
+        }
+      ]
+    },
+    {
+      "title": "42 avant récolte paysage 844×390 : silhouette validée ou refus explicite, exactement même vue au retour",
+      "id": "6e2f4ad74dab265ac116-e40013b8caa4ed8003dd",
+      "status": "passed",
+      "durationMs": 3900,
+      "retry": 0,
+      "returnedExactMatrices": true,
+      "samples": [
+        {
+          "key": "a",
+          "fixture": "pre42",
+          "mode": "close",
+          "width": 844,
+          "height": 348,
+          "halfY": 8.693999999999999,
+          "bodyPx": 38.48946753857791,
+          "survey": {
+            "hits": 289,
+            "min": 17.810187052625317,
+            "max": 23.742509641400375
+          },
+          "inFrame": [
+            {
+              "name": "combe-bois-1",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-bois-2",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-pierre-4",
+              "unit": "GisementAlpin"
+            },
+            {
+              "name": "combe-fibre-5",
+              "unit": "FibreAlpine"
+            },
+            {
+              "name": "combe-pin-tordu",
+              "unit": "PinRampant"
+            }
+          ],
+          "gearRegistry": {
+            "axe": "none",
+            "pic": "none",
+            "cape": "none"
+          },
+          "resources": [
+            6,
+            5,
+            5,
+            3
+          ],
+          "walk": {
+            "steps": 1487,
+            "elapsed": 33.283333333303176
+          },
+          "pick": null,
+          "pickError": null,
+          "stateSha": "fbdeaa97be47d14221416beb48b80b3bbf29c54ff4db8c2f0a47febf20f2e43e",
+          "unchanged": true,
+          "sameVisibleMeshes": true,
+          "sameCamera": true
+        },
+        {
+          "key": "b",
+          "fixture": "pre42",
+          "mode": "overview",
+          "width": 844,
+          "height": 348,
+          "halfY": 12.365925881676109,
+          "bodyPx": 29,
+          "survey": {
+            "hits": 289,
+            "min": 14.53841506092288,
+            "max": 28.012438938337866
+          },
+          "inFrame": [
+            {
+              "name": "combe-bois-1",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-bois-2",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-pierre-4",
+              "unit": "GisementAlpin"
+            },
+            {
+              "name": "combe-fibre-5",
+              "unit": "FibreAlpine"
+            },
+            {
+              "name": "combe-pin-tordu",
+              "unit": "PinRampant"
+            }
+          ],
+          "gearRegistry": {
+            "axe": "base",
+            "pic": "none",
+            "cape": "none"
+          },
+          "resources": [
+            6,
+            5,
+            5,
+            3
+          ],
+          "walk": {
+            "steps": 1487,
+            "elapsed": 33.283333333303176
+          },
+          "pick": null,
+          "pickError": null,
+          "stateSha": "fbdeaa97be47d14221416beb48b80b3bbf29c54ff4db8c2f0a47febf20f2e43e",
+          "unchanged": true,
+          "sameVisibleMeshes": true,
+          "sameCamera": true
+        },
+        {
+          "key": "c",
+          "fixture": "pre42",
+          "mode": "close",
+          "width": 844,
+          "height": 348,
+          "halfY": 8.693999999999999,
+          "bodyPx": 38.48946753857791,
+          "survey": {
+            "hits": 289,
+            "min": 17.810187052625317,
+            "max": 23.742509641400375
+          },
+          "inFrame": [
+            {
+              "name": "combe-bois-1",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-bois-2",
+              "unit": "PinAlpin"
+            },
+            {
+              "name": "combe-pierre-4",
+              "unit": "GisementAlpin"
+            },
+            {
+              "name": "combe-fibre-5",
+              "unit": "FibreAlpine"
+            },
+            {
+              "name": "combe-pin-tordu",
+              "unit": "PinRampant"
+            }
+          ],
+          "gearRegistry": {
+            "axe": "base",
+            "pic": "none",
+            "cape": "none"
+          },
+          "resources": [
+            6,
+            5,
+            5,
+            3
+          ],
+          "walk": {
+            "steps": 1487,
+            "elapsed": 33.283333333303176
+          },
+          "pick": null,
+          "pickError": null,
+          "stateSha": "fbdeaa97be47d14221416beb48b80b3bbf29c54ff4db8c2f0a47febf20f2e43e",
+          "unchanged": true,
+          "sameVisibleMeshes": true,
+          "sameCamera": true
+        }
+      ]
+    }
+  ]
+}

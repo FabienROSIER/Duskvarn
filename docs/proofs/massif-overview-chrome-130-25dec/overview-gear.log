@@ -1,0 +1,16 @@
+[WebServer] (node:20) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:59) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 experiments/alpine-overview-130/overview.spec.ts:21:1 › camp historique : vrai relief dans la même caméra, garde silhouette puis retour exact (7.1s)
+  ✓  2 experiments/alpine-overview-130/overview.spec.ts:29:2 › Vue montagne tactile › 317 avant récolte native : modèles vivants, vue portrait, tap retour sans geste puis vrai pick (3.8s)
+  ✓  3 experiments/alpine-overview-130/overview.spec.ts:36:2 › Vue montagne tactile › 42 avant récolte paysage 844×390 : silhouette validée ou refus explicite, exactement même vue au retour (3.9s)
+
+  3 passed (18.3s)
+EXIT=0
