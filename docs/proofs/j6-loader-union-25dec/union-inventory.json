@@ -1,0 +1,462 @@
+{
+  "baseCount": 2014,
+  "artCount": 52,
+  "loaderCount": 13,
+  "paths": [
+    {
+      "path": "art/j6-fondations-mezzanine/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3179c8e9289c6140bddf0d1d4e388384efa7056b",
+      "size": 5571
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/ConstructionJ6_BH.blend",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb6d224e1043305cac1cbe9854bc23afa26c0e68",
+      "size": 351851
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/FABRICATION.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "35cd044d1f66e04e73797a72bc3ccf2051e15a2b",
+      "size": 8654
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4352636c83da957ac04c07abf746721703c088fd",
+      "size": 5483
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/construire.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ae8262d8cce4bb4f881230ee3ec8d932af93c56",
+      "size": 1859
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/construire.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ffc386373d2d934f00d03c5a21c99fa0dd6aafe",
+      "size": 8016
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/cotes-tous.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9adef69edbcafbedfd2db712cade59803961293b",
+      "size": 5034
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/cotes-tous.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b47644d7a65be4b77ca5752179cc582adcaacfb2",
+      "size": 3101
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/cotes.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7eeb3f54a03391330cb43cc2f09514efa759d24a",
+      "size": 4865
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/cotes.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8266c5a6c572f374e66775202e4ed536b32da20a",
+      "size": 3074
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/planche-bh-01-etats.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "be8afed7e8a5a755b5683b0c62b62e63fd7c10e7",
+      "size": 473274
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/planche-bh-01-etats.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9635e0bf09e4300e0707804c116fa39d45efab0",
+      "size": 648572
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/planche-bh-02-cotes.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3be2e9a534b6a705e883b09935beaf3de3678e9c",
+      "size": 283087
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/planche-bh-02-cotes.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f419e7045d7a1501abac0969ca03f154cb4ae8d",
+      "size": 35905
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/planche.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c6c5b90e8c4413adda9d9d7cda7a4c6a7ed0ae9d",
+      "size": 12722
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/studio-b-pose.jpg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7963234b8867a64cc99d172558f2cd0ce556e1c0",
+      "size": 206265
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/studio-h-final.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ada8a7b19ae44e8c3995cefb9c917cf94c6a19e",
+      "size": 11176
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/studio-h-pose.jpg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0fcea4a7df8fbd05963ee7881f5205aab5c49a26",
+      "size": 209687
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/studio-p18.jpg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0c2ef9adf1f1dfd586c2ec0980bf61b0822dda9",
+      "size": 112149
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/studio-u-complet.jpg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b7bc668ad03d0a58112d44687560f36b2e040e9",
+      "size": 216308
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/studio.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b609a00c82c0fd31925c381672fbdf7a3cceb4f7",
+      "size": 34925
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/studio.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e5a61d721d1f7ff337b64b688f029d3bcb6c1c51",
+      "size": 3657
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/verification-uv.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9696d7a4ae94a74b4538ce3905c6b846c51a13b3",
+      "size": 1096
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/verification.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ebd81de7eebc26810cc00f486ea6ebca6f14461",
+      "size": 3445
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/verifier-uv.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8203390a3e09b118b5931fbae6f65864d10e66fe",
+      "size": 3422
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-bh/verifier.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "17f27c81775819b61f4154706677b2467c89591a",
+      "size": 13952
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/ConstructionJ6_DL.blend",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "01ba76790139052d2a464059e1eda65ca33d3cab",
+      "size": 287304
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/FABRICATION.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1b0bb20aecf4e28280d0f627b271ac63b93c37e6",
+      "size": 9950
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4fecf39f7f9e4a64abea3ca21634e737adf1a954",
+      "size": 11262
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/construire.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9ec09a0a1d100a175875d814439a48dab9ad0ae",
+      "size": 2261
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/construire.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d5a157afcb97e848eda4f74b38bf308c6bfafed0",
+      "size": 8259
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/planche-da-01-etats.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "83e19d1f6f883ba6b4ccb23670cbe6d6be57c5e1",
+      "size": 538719
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/planche-da-01-etats.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71b6e85692f4448de1d352b970dc5abe78dcaa23",
+      "size": 330416
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/planche-da-02-dimensions.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d5f54e9717b4f635066a66a57ffe5679b43b063",
+      "size": 435352
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/planche-da-02-dimensions.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0dd95e7c4c16d76dc2ae8867164dbf50538fe23c",
+      "size": 35071
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/studio-cadrage.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "57758034831b0d9f0d39b4de0f4893e12c527076",
+      "size": 14935
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/studio-d-ferme.jpg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f10c059fafc1a8745edb52efbfc0777df5531a34",
+      "size": 190561
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/studio-d-final.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64b72f148cc3f84b8b8906d35778e5d08c030b8d",
+      "size": 8116
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/studio-l-ferme.jpg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e81788649b152da4c38613d64552b4b58237956",
+      "size": 207839
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/studio-p28.jpg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "07d075b51a24fe4bb375662c37a34e0c80d117b8",
+      "size": 116280
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/studio.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5160a3548062573f3d3f7c51858557ecf042a04c",
+      "size": 20992
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/studio.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c956d925babbbc10bb36cc8c7d80d214e173da1d",
+      "size": 3243
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/verification-cotes.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "15f3193f07c7efda23e99f8dc0aa7d6d649ce7cc",
+      "size": 3987
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/verification-uv.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2c233d024434efc391292da3e086ea4221e7cd2",
+      "size": 1270
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/verification.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a3edeeeeb82c9e66641c82b3b49040f3af785d2",
+      "size": 2619
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/verifier-cotes.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c6cfdbaf7c83b32e24db92e1cfc17cfaec22b45",
+      "size": 3116
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/verifier-uv.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4b87ffc5a7e553051b1ffb4bfb559f361fbbd45d",
+      "size": 3422
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/da-dl/verifier.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7fb64c06789663411d5e5faefcb1d071a1dfa82f",
+      "size": 13352
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/planche-apercu.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "be7015cb70aa56614bedfb606e152d1d9ac7ed3e",
+      "size": 424805
+    },
+    {
+      "path": "art/j6-fondations-mezzanine/planche-prospective.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dfd789c85936cd70d3e50195ce6764fdbf80ad46",
+      "size": 36495
+    },
+    {
+      "path": "src/assets/construction-j6-bh.glb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "05de249826c91d666c85bb8fad7b0266d3696d15",
+      "size": 481244
+    },
+    {
+      "path": "src/assets/construction-j6-dl.glb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c26dabd5ad8cb29efbf5ad8eef184cd7807455ed",
+      "size": 312380
+    },
+    {
+      "path": "docs/QA-J6-BH-LOADER-24DEC.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1cda88efcf1b7571afecd70c22b7ff2a83275ee7",
+      "size": 5239
+    },
+    {
+      "path": "docs/QA-J6-DL-LOADER-24DEC.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b53fb63a5f7417e49013cce5e0c5911822452a39",
+      "size": 5049
+    },
+    {
+      "path": "docs/proofs/qa-j6-bh-loader-24dec/j6-bh-green-final.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "84b0723f8b42df361c8437f5a7c8cda957f61332",
+      "size": 1047
+    },
+    {
+      "path": "docs/proofs/qa-j6-bh-loader-24dec/j6-bh-red.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ff42a2bc433d82ce1aab6332fc58f0a3887370b4",
+      "size": 1540
+    },
+    {
+      "path": "docs/proofs/qa-j6-bh-loader-24dec/j6-bh-typecheck.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c4577f683e703de2eac2cd727137e3b35d59ad65",
+      "size": 196
+    },
+    {
+      "path": "docs/proofs/qa-j6-dl-loader-24dec/j6-dl-green-final.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c9b57d8b52a0219589ac47efee14c65bea81f732",
+      "size": 609
+    },
+    {
+      "path": "docs/proofs/qa-j6-dl-loader-24dec/j6-dl-red.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3023279613f9dff61f03d1aaa16c6ef17b13fdb1",
+      "size": 1538
+    },
+    {
+      "path": "docs/proofs/qa-j6-dl-loader-24dec/j6-dl-typecheck-first.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b4906ca0d1232657f0a9fbcf7ff355afcc1acdc6",
+      "size": 643
+    },
+    {
+      "path": "docs/proofs/qa-j6-dl-loader-24dec/j6-dl-typecheck.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c4577f683e703de2eac2cd727137e3b35d59ad65",
+      "size": 196
+    },
+    {
+      "path": "src/construction-j6-bh-loader.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e35b47fee35e8f4ab2260a2f2a14b70fdb60e4f4",
+      "size": 15197
+    },
+    {
+      "path": "src/construction-j6-dl-loader.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a269d52adb975a814d2d9cc8683582daeeffd683",
+      "size": 14256
+    },
+    {
+      "path": "tests/construction-j6-bh-loader.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8482c2acdf0293cc387c2bba0f56a986e1252902",
+      "size": 11380
+    },
+    {
+      "path": "tests/construction-j6-dl-loader.test.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e841ec323fe62c8a99be419b231dfda43152963",
+      "size": 10592
+    }
+  ]
+}
