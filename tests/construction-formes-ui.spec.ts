@@ -74,7 +74,9 @@ test.describe('formes possédées Camp 320×480',()=>{
   const card=page.locator('.camp-card').filter({hasText:'Palier n° 1'}),title=card.locator('strong').first();
   await expect(title).toContainText('Terrasse · Palier n° 1');await expect(title.locator('use')).toHaveAttribute('href','#plan-j3-terrasse');await expect(card).toContainText('+72 cm');await expect(card).toContainText('Huit pilotis');
   await page.screenshot({path:info.outputPath('terrasse-camp.png')});
-  await card.locator('summary').tap();const remove=card.locator('[data-remove-j3]');await visible44(remove);await remove.tap();await expect(remove).toContainText('Confirmer');await remove.tap();
+  await card.locator('summary').tap();const remove=card.locator('[data-remove-j3]');
+  const recipes=page.locator('#recipes');expect(await recipes.evaluate(e=>e.scrollHeight>e.clientHeight&&getComputedStyle(e).overflowY==='auto')).toBe(true);
+  await remove.scrollIntoViewIfNeeded();await visible44(remove);await page.screenshot({path:info.outputPath('terrasse-demontage-visible.png')});await remove.tap();await expect(remove).toContainText('Confirmer');await remove.tap();
   await expect(scene).toHaveAttribute('data-j2-rendus','4|1|1');await expect(title).toContainText('Palier n° 1 · +72 cm');await expect(title.locator('use')).toHaveAttribute('href','#plan-j2-kit');
   const after=await read(page);expect(after.j2!.kits[0].extension).toBeUndefined();expect(after.bag.bois).toBe(s.bag.bois+7);expect(after.bag.pierre).toBe(s.bag.pierre+3);expect(after.atelier!.planche).toBe(s.atelier!.planche+2);expect(after.atelier!.corde).toBe(s.atelier!.corde+1);
   expect(after.buildings).toEqual(s.buildings);await page.screenshot({path:info.outputPath('palier-camp.png')});
