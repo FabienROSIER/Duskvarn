@@ -1,0 +1,24 @@
+[WebServer] (node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:46) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:71) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/cape-doublee.spec.ts:6:61 › Cape doublée : chargée (26.9s)
+  ✓   2 tests/cape-doublee.spec.ts:6:61 › Cape doublée : refusée (19.3s)
+  ✓   3 tests/cape-doublee.spec.ts:6:61 › Cape doublée : tardive (25.7s)
+  ✓   4 tests/hero-base-gear-strict.spec.ts:15:45 › Pic/Cape I abort : statut Pause scoped, retry distinct et acquis intacts (26.2s)
+  ✓   5 tests/hero-base-gear-strict.spec.ts:15:45 › Pic/Cape I held : statut Pause scoped, retry distinct et acquis intacts (27.7s)
+  ✓   6 tests/hero-base-gear-strict.spec.ts:42:1 › Pic/Veste II réellement montés ne requièrent pas les deux GLB I et le statut Pause est exact (9.1s)
+  ✓   7 tests/hero-upgrade-native.spec.ts:7:1 › carnet natif : base, tranchant, puis modèles complets II persistants (29.1s)
+  ✓   8 tests/hero-upgrade-native.spec.ts:22:1 › panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique (16.3s)
+  ✓   9 tests/hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base abort ne bloque ni reprise ni geste réel (10.3s)
+  ✓  10 tests/hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base held ne bloque ni reprise ni geste réel (10.0s)
+  ✓  11 tests/pic-carrier.spec.ts:36:1 › pic : deux gestes visibles au vrai basalte, aucun outil porté au repos (10.3s)
+  ✓  12 tests/pic-carrier.spec.ts:91:35 › GLB refusé : le pic équipé reste utilisable avec le geste de secours (4.2s)
+
+  12 passed (3.6m)

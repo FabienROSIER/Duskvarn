@@ -1,0 +1,14 @@
+Listing tests:
+  cape-doublee.spec.ts:6:61 › Cape doublée : chargée
+  cape-doublee.spec.ts:6:61 › Cape doublée : refusée
+  cape-doublee.spec.ts:6:61 › Cape doublée : tardive
+  hero-base-gear-strict.spec.ts:15:45 › Pic/Cape I abort : statut Pause scoped, retry distinct et acquis intacts
+  hero-base-gear-strict.spec.ts:15:45 › Pic/Cape I held : statut Pause scoped, retry distinct et acquis intacts
+  hero-base-gear-strict.spec.ts:42:1 › Pic/Veste II réellement montés ne requièrent pas les deux GLB I et le statut Pause est exact
+  hero-upgrade-native.spec.ts:7:1 › carnet natif : base, tranchant, puis modèles complets II persistants
+  hero-upgrade-native.spec.ts:22:1 › panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique
+  hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base abort ne bloque ni reprise ni geste réel
+  hero-upgrade-native.spec.ts:37:50 › hache améliorée possédée : transport de base held ne bloque ni reprise ni geste réel
+  pic-carrier.spec.ts:36:1 › pic : deux gestes visibles au vrai basalte, aucun outil porté au repos
+  pic-carrier.spec.ts:91:35 › GLB refusé : le pic équipé reste utilisable avec le geste de secours
+Total: 12 tests in 4 files

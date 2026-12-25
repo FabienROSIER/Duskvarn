@@ -1,0 +1,283 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ab-v2-133-new/node_modules/.bin/playwright",
+      "test",
+      "tests/hero-ab-native-capture.spec.ts",
+      "--workers=1",
+      "--retries=0",
+      "--max-failures=1",
+      "--trace",
+      "off",
+      "--reporter=list,json",
+      "--output=/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/qa-v2-ab-new/test-results"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ab-v2-133-new/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ab-v2-133-new/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/qa-v2-ab-new/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ab-v2-133-new/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/qa-v2-ab-new/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ab-v2-133-new/tests",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/ab-v2-133-new/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49658",
+          "trace": "off",
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49658 --strictPort",
+      "url": "http://127.0.0.1:49658",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "hero-ab-native-capture.spec.ts",
+      "file": "hero-ab-native-capture.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "A/B natif base : vrai import, monté, face et est, caméra normale",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 27278,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "{\"pack\":\"heros-lisibilite-v2\",\"tier\":\"base\",\"pose\":\"est\",\"fixtureSha256\":\"705b72949a94c0609a2a5ef354bc115e53a4a653e2c70e1f1825fb7db79c3b8a\",\"actions\":[\"place:etabli\",\"assemble:axe\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:corde\",\"assemble:corde\",\"assemble:corde\",\"assemble:corde\",\"assemble:bench2\"],\"view\":{\"width\":844,\"height\":390},\"crop\":{\"x\":382,\"y\":130,\"width\":80,\"height\":100},\"version\":\"base\",\"before\":{\"x\":5.610516181681297,\"z\":18.669827257236467,\"a\":1.5707963267948966,\"t\":499.98333333333153},\"after\":{\"x\":5.610516181681297,\"z\":18.669827257236467,\"a\":1.5707963267948966,\"t\":502.6833333333291},\"bag\":{\"bois\":19,\"pierre\":31,\"fibre\":29,\"baies\":0},\"atelier\":{\"corde\":2,\"planche\":3,\"pic\":false,\"cape\":false,\"lame\":false,\"bench2\":true},\"minNode\":6.098655439829859,\"minBuilding\":6.699999999999992,\"requests\":[\"/assets/hache-B5iC1FYh.glb\",\"/assets/heros-lisibilite-v2-KttZYILX.glb\"],\"images\":[{\"file\":\"heros-lisibilite-v2-base-est-1.png\",\"sha256\":\"2976d17b9c6d4affb47015c37f9e7b22755777faa298cf36c51e76cfa0553230\",\"size\":335008},{\"file\":\"heros-lisibilite-v2-base-est-2.png\",\"sha256\":\"133f9d26fbf49e2883d0e1b09f8cf8bbb06b7220be314bbdad8ea9e5b7fe063f\",\"size\":335026}],\"errors\":[]}\n"
+                    },
+                    {
+                      "text": "{\"pack\":\"heros-lisibilite-v2\",\"tier\":\"base\",\"pose\":\"face\",\"fixtureSha256\":\"3ee9aecfe01c9f4720f9a39c85c356f020341cb27402efa7b60a452212b179a9\",\"actions\":[\"place:etabli\",\"assemble:axe\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:corde\",\"assemble:corde\",\"assemble:corde\",\"assemble:corde\",\"assemble:bench2\"],\"view\":{\"width\":844,\"height\":390},\"crop\":{\"x\":382,\"y\":130,\"width\":80,\"height\":100},\"version\":\"base\",\"before\":{\"x\":5.610516181681297,\"z\":19.139827257236465,\"a\":0,\"t\":500.1666666666647},\"after\":{\"x\":5.610516181681297,\"z\":19.139827257236465,\"a\":0,\"t\":502.86666666666224},\"bag\":{\"bois\":19,\"pierre\":31,\"fibre\":29,\"baies\":0},\"atelier\":{\"corde\":2,\"planche\":3,\"pic\":false,\"cape\":false,\"lame\":false,\"bench2\":true},\"minNode\":5.628780112606632,\"minBuilding\":6.7164648439487795,\"requests\":[\"/assets/hache-B5iC1FYh.glb\",\"/assets/heros-lisibilite-v2-KttZYILX.glb\"],\"images\":[{\"file\":\"heros-lisibilite-v2-base-face-1.png\",\"sha256\":\"a4e35066da9c6c571115cc0c4da3aaa735d3edfbb71b98f42fd4936f4a629e3b\",\"size\":333673},{\"file\":\"heros-lisibilite-v2-base-face-2.png\",\"sha256\":\"848f7bb8deb7bb4d2897a6fb6a7aac229a184fc269e32e6ceb78924b27b19cd6\",\"size\":333682}],\"errors\":[]}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T08:56:28.187Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "heros-lisibilite-v2-base-est-measure.json",
+                      "contentType": "application/json",
+                      "path": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/qa-v2-ab-new/test-results/hero-ab-native-capture-A-B-a4288--face-et-est-caméra-normale/attachments/heros-lisibilite-v2-base-est-measure-json-b9c75d5d291b66e1c4261e16bcd68fbb61c0d3e8.json"
+                    },
+                    {
+                      "name": "heros-lisibilite-v2-base-face-measure.json",
+                      "contentType": "application/json",
+                      "path": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/qa-v2-ab-new/test-results/hero-ab-native-capture-A-B-a4288--face-et-est-caméra-normale/attachments/heros-lisibilite-v2-base-face-measure-json-680dcf884accae95ca0714111c9cb151fcf9e253.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "78d38e9fb33344786128-366a02ad90173e0209ff",
+          "file": "hero-ab-native-capture.spec.ts",
+          "line": 15,
+          "column": 28
+        },
+        {
+          "title": "A/B natif I : vrai import, monté, face et est, caméra normale",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 27196,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "{\"pack\":\"heros-lisibilite-v2\",\"tier\":\"I\",\"pose\":\"est\",\"fixtureSha256\":\"4b318907a99113668ff6388a1305678ac2eb2c11bef20bcc93ea38ea3699bafc\",\"actions\":[\"place:etabli\",\"assemble:axe\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:corde\",\"assemble:corde\",\"assemble:corde\",\"assemble:corde\",\"assemble:bench2\",\"assemble:lame\"],\"view\":{\"width\":844,\"height\":390},\"crop\":{\"x\":382,\"y\":130,\"width\":80,\"height\":100},\"version\":\"Hache1\",\"before\":{\"x\":5.610516181681297,\"z\":18.669827257236467,\"a\":1.5707963267948966,\"t\":500.04999999999814},\"after\":{\"x\":5.610516181681297,\"z\":18.669827257236467,\"a\":1.5707963267948966,\"t\":502.7499999999957},\"bag\":{\"bois\":19,\"pierre\":27,\"fibre\":29,\"baies\":0},\"atelier\":{\"corde\":1,\"planche\":2,\"pic\":false,\"cape\":false,\"lame\":true,\"bench2\":true},\"minNode\":6.098655439829859,\"minBuilding\":6.699999999999992,\"requests\":[\"/assets/hache-B5iC1FYh.glb\",\"/assets/heros-lisibilite-v2-KttZYILX.glb\"],\"images\":[{\"file\":\"heros-lisibilite-v2-I-est-1.png\",\"sha256\":\"9138abb9906283c23b8c99940e71f0b4ca8362f25cf5050de8c46db46aae28f2\",\"size\":335041},{\"file\":\"heros-lisibilite-v2-I-est-2.png\",\"sha256\":\"6c7fcb46c39bc7c8aae2dbfe92b7a514623c0f8a9078838b246c6c503cce102f\",\"size\":335054}],\"errors\":[]}\n"
+                    },
+                    {
+                      "text": "{\"pack\":\"heros-lisibilite-v2\",\"tier\":\"I\",\"pose\":\"face\",\"fixtureSha256\":\"f5b1154f7a1fc4f9376566882cfcd4acefff160756e49254d696ca4bec3c7404\",\"actions\":[\"place:etabli\",\"assemble:axe\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:corde\",\"assemble:corde\",\"assemble:corde\",\"assemble:corde\",\"assemble:bench2\",\"assemble:lame\"],\"view\":{\"width\":844,\"height\":390},\"crop\":{\"x\":382,\"y\":130,\"width\":80,\"height\":100},\"version\":\"Hache1\",\"before\":{\"x\":5.610516181681297,\"z\":19.139827257236465,\"a\":0,\"t\":500.08333333333144},\"after\":{\"x\":5.610516181681297,\"z\":19.139827257236465,\"a\":0,\"t\":502.783333333329},\"bag\":{\"bois\":19,\"pierre\":27,\"fibre\":29,\"baies\":0},\"atelier\":{\"corde\":1,\"planche\":2,\"pic\":false,\"cape\":false,\"lame\":true,\"bench2\":true},\"minNode\":5.628780112606632,\"minBuilding\":6.7164648439487795,\"requests\":[\"/assets/hache-B5iC1FYh.glb\",\"/assets/heros-lisibilite-v2-KttZYILX.glb\"],\"images\":[{\"file\":\"heros-lisibilite-v2-I-face-1.png\",\"sha256\":\"096cf20766e76ec7cbee78eb66cc43997f53c881226105c29a33b1443b891c20\",\"size\":333752},{\"file\":\"heros-lisibilite-v2-I-face-2.png\",\"sha256\":\"cabf3bf15cf4bff80644799d7667567c20734cda443d2d20d3dc0a1fd2c8dc28\",\"size\":333763}],\"errors\":[]}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T08:56:55.577Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "heros-lisibilite-v2-I-est-measure.json",
+                      "contentType": "application/json",
+                      "path": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/qa-v2-ab-new/test-results/hero-ab-native-capture-A-B-a5666--face-et-est-caméra-normale/attachments/heros-lisibilite-v2-I-est-measure-json-ee826142bf77123fb7ad53361da206a1002fc9dc.json"
+                    },
+                    {
+                      "name": "heros-lisibilite-v2-I-face-measure.json",
+                      "contentType": "application/json",
+                      "path": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/qa-v2-ab-new/test-results/hero-ab-native-capture-A-B-a5666--face-et-est-caméra-normale/attachments/heros-lisibilite-v2-I-face-measure-json-52f2b01669c5db87a9db767912cb83fe37323c1b.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "78d38e9fb33344786128-22431c968528186f52ba",
+          "file": "hero-ab-native-capture.spec.ts",
+          "line": 15,
+          "column": 28
+        },
+        {
+          "title": "A/B natif II : vrai import, monté, face et est, caméra normale",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 27723,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "{\"pack\":\"heros-lisibilite-v2\",\"tier\":\"II\",\"pose\":\"est\",\"fixtureSha256\":\"6488e603eb466470762e3b670a2e745028892f474262dc1807affd3d1e32d729\",\"actions\":[\"place:etabli\",\"assemble:axe\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:corde\",\"assemble:corde\",\"assemble:corde\",\"assemble:corde\",\"assemble:bench2\",\"assemble:lame\",\"assemble:axe2\"],\"view\":{\"width\":844,\"height\":390},\"crop\":{\"x\":382,\"y\":130,\"width\":80,\"height\":100},\"version\":\"Hache2\",\"before\":{\"x\":5.610516181681297,\"z\":18.669827257236467,\"a\":1.5707963267948966,\"t\":499.98333333333153},\"after\":{\"x\":5.610516181681297,\"z\":18.669827257236467,\"a\":1.5707963267948966,\"t\":502.7499999999957},\"bag\":{\"bois\":19,\"pierre\":24,\"fibre\":29,\"baies\":0},\"atelier\":{\"corde\":0,\"planche\":0,\"pic\":false,\"cape\":false,\"lame\":true,\"bench2\":true,\"axe2\":true},\"minNode\":6.098655439829859,\"minBuilding\":6.699999999999992,\"requests\":[\"/assets/hache-B5iC1FYh.glb\",\"/assets/heros-lisibilite-v2-KttZYILX.glb\"],\"images\":[{\"file\":\"heros-lisibilite-v2-II-est-1.png\",\"sha256\":\"6402ebe6d301f1b60f949102ca4f85d5820d197144b91ed87cf98af82cf0d0b3\",\"size\":334972},{\"file\":\"heros-lisibilite-v2-II-est-2.png\",\"sha256\":\"fdd19b4add9fb6678242b3849793a71c91d926361885d516b469e2f8fcd14fde\",\"size\":334991}],\"errors\":[]}\n"
+                    },
+                    {
+                      "text": "{\"pack\":\"heros-lisibilite-v2\",\"tier\":\"II\",\"pose\":\"face\",\"fixtureSha256\":\"c67a137997767cdb117adba08faa24a7d5d8c16b06616dead19da21e5b3f4e93\",\"actions\":[\"place:etabli\",\"assemble:axe\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:planche\",\"assemble:corde\",\"assemble:corde\",\"assemble:corde\",\"assemble:corde\",\"assemble:bench2\",\"assemble:lame\",\"assemble:axe2\"],\"view\":{\"width\":844,\"height\":390},\"crop\":{\"x\":382,\"y\":130,\"width\":80,\"height\":100},\"version\":\"Hache2\",\"before\":{\"x\":5.610516181681297,\"z\":19.139827257236465,\"a\":0,\"t\":500.1666666666647},\"after\":{\"x\":5.610516181681297,\"z\":19.139827257236465,\"a\":0,\"t\":502.86666666666224},\"bag\":{\"bois\":19,\"pierre\":24,\"fibre\":29,\"baies\":0},\"atelier\":{\"corde\":0,\"planche\":0,\"pic\":false,\"cape\":false,\"lame\":true,\"bench2\":true,\"axe2\":true},\"minNode\":5.628780112606632,\"minBuilding\":6.7164648439487795,\"requests\":[\"/assets/hache-B5iC1FYh.glb\",\"/assets/heros-lisibilite-v2-KttZYILX.glb\"],\"images\":[{\"file\":\"heros-lisibilite-v2-II-face-1.png\",\"sha256\":\"297c3ab71e8a20b2ee75d3598bfb307f43394b8249385c793f19d8f837739470\",\"size\":333821},{\"file\":\"heros-lisibilite-v2-II-face-2.png\",\"sha256\":\"7e3e911c4ca7f4f0e8a9c806ac2c08443f99062bea3b974264a3a1e30b76d638\",\"size\":333829}],\"errors\":[]}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T08:57:22.779Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "heros-lisibilite-v2-II-est-measure.json",
+                      "contentType": "application/json",
+                      "path": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/qa-v2-ab-new/test-results/hero-ab-native-capture-A-B-d569c--face-et-est-caméra-normale/attachments/heros-lisibilite-v2-II-est-measure-json-c112257c43135e89ef96f7c9b2bbf36eef9f2980.json"
+                    },
+                    {
+                      "name": "heros-lisibilite-v2-II-face-measure.json",
+                      "contentType": "application/json",
+                      "path": "/workspace/scratch/ef9dd331e0cf/dusk-own-ab-25dec/qa-v2-ab-new/test-results/hero-ab-native-capture-A-B-d569c--face-et-est-caméra-normale/attachments/heros-lisibilite-v2-II-face-measure-json-32d5598d859a583e71ae693a04e6d3c5b05214c4.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "78d38e9fb33344786128-53d1225e5d27d40134b9",
+          "file": "hero-ab-native-capture.spec.ts",
+          "line": 15,
+          "column": 28
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-25T08:56:25.534Z",
+    "duration": 85045.949,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
