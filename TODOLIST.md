@@ -1,5 +1,20 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .130 — staging LAB uniquement
+
+**État de préparation :** .128 est la dernière publication vérifiée (main `c3ea1890`, production 51582317330, 583/583). La .129 corrigée (`ec2c4b1e`, PR125) reste en qualification intégrale : [CI 51600128833](https://github.com/FabienROSIER/Duskvarn/actions/runs/51600128833). Aucun résultat public .129/.130 revendiqué. Cette tranche .130 est un staging LAB distinct, à rattacher à la véritable .129 fusionnée seulement après décision et preuve appropriées.
+
+### Fait et vérifié en laboratoire
+- [x] Cumul appuis visuels J2/J3, avis passifs adaptatifs, décor Goulet auteurs uniquement sur base .129 corrigée ; [preuve native 994/60/type/build/615](docs/QA-130-CUMUL-NATIVE-24DEC.md).
+- [x] [9 parcours ciblés distincts](docs/QA-130-CUMUL-BROWSER-GREEN-24DEC.md) verts sur même runtime ; RED d'expiration harnais documenté, correction test-only, 615 recensés sans suppression.
+
+### À améliorer
+- [ ] Visibilité et mouvement selon les appareils/zoom/caméra, effets de terrain réels, avis sans emplacement sûr. Aucun FPS ni contact universel revendiqué.
+
+### Reste à faire
+- [ ] Attendre véritable .129 fusionnée et qualification/publication séparée ; reparent exact puis gate 615 intégral sans fail/skip/flaky ; aucune production sans autorisation.
+- [ ] Manifeste octets publics et smokes après éventuel déploiement. J6 mezzanine, ouverture/fenêtre, Massif et autres lots restent hors staging.
+
 ## État vérifié au 24 décembre · 14 h 39 CET
 
 [.128 publiée et vérifiée le 24/12 à 14 h 14 CET](https://fabienrosier.github.io/Duskvarn/?v=c3ea1890) : main `c3ea1890adba3c5bd9b5f960db8879bed58b22af`, [production 51582317330](https://github.com/FabienROSIER/Duskvarn/actions/runs/51582317330) 583/583 parcours, 863 natifs, 60 CI, 81/81 fichiers HTTP contrôlés, 5/5 smokes. [Preuve publique](https://github.com/FabienROSIER/Duskvarn/blob/95f6d134fbf25eb03913b86ba4852f6de6e78d45/docs/QA-PUBLIC-128-24DEC.md).

@@ -1,0 +1,22 @@
+{
+  "source": "4d18e5aedc9b0457d68686d681c725488a059b7f",
+  "typecheck": {
+    "exit": 0,
+    "logSha256": "1e565aeb7736968dd8a531891365975dd18aef7c4b5af9ce55cb59432d95e9a4"
+  },
+  "inventory": {
+    "exit": 0,
+    "count": 615,
+    "files": 198,
+    "identitiesUnchanged": true,
+    "normalizedSha256": "c596fc2e5d7d018e3c3205417f8c8d459a0e8cdab231778a1fa00ccb70bbcd4f",
+    "rawSha256": "9e53c384e14758dbe845006cf32aea899fdf3a5530cde33904ab446d79cda261"
+  },
+  "nativeAndCI": {
+    "source": "7bda70f98c1ce9b3ed1afe9b2578b0702a933bf2",
+    "native": 994,
+    "ci": 60,
+    "runtimeAndNativeTestsIdentical": true,
+    "rerunAfterSpecOnlyChange": false
+  }
+}

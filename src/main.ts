@@ -17,6 +17,7 @@ import {cableCommandBlocked,heavyCableCommandBlocked,cableBuildBlocked,cableTran
 import {atelierAssetBarrier} from './ateliers-display.ts';
 import {constructionAssetBarrier,productionAssetBarrier,roofAssetBarrier} from './construction-display.ts';
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
+import {createPassiveNoticePlacement} from './passive-notice-placement.ts';
 import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
@@ -160,6 +161,9 @@ cablePanel.addEventListener('click',event=>{
   outcome(r,kind==='collect'?'caisse':kind==='brake'?'cable-frein':kind==='dispatch'||kind==='resume'?'cable-depart':'outil');
 });
 const note=$('notice'), hint=$('hint'), combatCover=$('combat-cover'), introNote=$('intro-feedback'),pauseNote=$('pause-feedback');
+const noticePlacement=createPassiveNoticePlacement(note,hint);
+let noticePassive=false,noticeDirty=false,noticePoseStamp='';
+window.addEventListener('resize',()=>{noticeDirty=true;});
 // Keep the same live feedback element and reading timer. Only its local
 // portrait slot follows the real HUD, including wrapped inventory/safe areas.
 const halleNoticeMedia=matchMedia('(orientation:portrait) and (max-width:589px) and (min-height:451px) and (max-height:680px)');
@@ -347,7 +351,8 @@ function drawRecentFeedback(){
     row.dataset.tone=entry.ok?'ok':'warn';return row;
   }));
 }
-function feedback(why:string,ok=true){
+function feedback(why:string,ok=true,passive=false){
+  noticePlacement.clear();noticePassive=passive;noticeDirty=passive;
   note.textContent=why;note.hidden=false;note.dataset.tone=ok?'ok':'warn';noteTime=performance.now()+feedbackDuration(why);
   if(started&&intro.hidden){
     recentFeedback=rememberFeedback(recentFeedback,why,ok);
@@ -683,9 +688,9 @@ function modelStatus(){
   if($('models-status').textContent!==allModels+calcaireText+upgradeText+stationText+canopyText)$('models-status').textContent=allModels+calcaireText+upgradeText+stationText+canopyText;
   $('retry-models').hidden=canvas.dataset.j3Model!=='indisponible'&&canvas.dataset.j3MountState!=='indisponible'&&canvas.dataset.j2Model!=='indisponible'&&canopyStatus!=='indisponible'&&pack!=='indisponible'&&stationStatus!=='indisponible'&&upgradeStatus!=='indisponible'&&canvas.dataset.ferrureModele!=='indisponible'&&!carreletHeldBlocked()&&(!hasCarrelet||canvas.dataset.carreletStructure==='blender'&&canvas.dataset.contrepoidsModele==='blender')&&(!s.enemy||canvas.dataset.fendSel==='blender')&&!lisiereBlocked()&&!constructionBlocked()&&!cableTransitBarrier()&&constructionBois==='blender'&&rivage==='blender'&&hero==='blender'&&axeStatus()!=='indisponible'&&(!s.axe||axeStatus()==='blender')&&(!hasBench||(hasII?pack:bench)==='blender')&&(!hasDeck||pack==='blender')&&(!hasTriangles||triangles==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender'&&tetherCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuayVisual||quayReady())&&(!hasQuay||treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur')&&(!hasHalle||halleCite!=='erreur')&&(!hasAulnaie||aulnaieOuvrages!=='erreur')&&(!hasGestes||gouletGestes!=='erreur')&&calcaire!=='erreur'&&(!hasPoissons||poissonsVeillemer!=='erreur')&&(!hasOptique||optiqueAmers!=='erreur');
 }
-function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:SoundId='erreur'){
+function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:SoundId='erreur',passive=false){
   watching=null;
-  feedback(r.why,r.ok);sounds.play(r.ok?tone:refusedTone);if(r.ok)save();hud();
+  feedback(r.why,r.ok,passive);sounds.play(r.ok?tone:refusedTone);if(r.ok)save();hud();
 }
 let sailclothOpener:HTMLElement|null=null;
 function openSailcloth(opener=$('gather')){
@@ -959,13 +964,13 @@ function applyJ2(){
  if(j2Mode==='extension'){
    const id=j2Target??'',check=previewJ3Extension(s,id);
    if(!j3ConfirmationReady(s,id,check,canvas.dataset,catalogueBrowsing())){feedback(check.ok?'Attends l’aperçu exact des deux paliers.':check.why,false);return;}
-   const r=attachJ3Extension(s,id);if(r.ok){cancelBuild();scene.presentJ3(s);}outcome(r,'poser');renderGhost();hud();return;
+   const r=attachJ3Extension(s,id);if(r.ok){cancelBuild();scene.presentJ3(s);}outcome(r,'poser','erreur',true);renderGhost();hud();return;
  }
  const check=currentJ2Preview(),ramp=j2Mode==='ramp';
  if(canvas.dataset.j2Model!=='blender'||!check.platform||canvas.dataset.j2PreviewKey!==j2PreviewKey(check.platform,ramp,ramp)||canvas.dataset.j2Preview!=='valide'||canvas.dataset.j2PreviewFrame!=='visible'||j2ChooserOpen()){feedback(check.ok?'Attends l’aperçu exact du kit J2 060.':check.why,false);return;}
  const r=j2Mode==='kit'?placeJ2Kit(s,j2Pose()):attachJ2Ramp(s,j2Target??'');
  if(r.ok){cancelBuild();scene.presentJ2(s);}
- outcome(r,'poser');renderGhost();hud();
+ outcome(r,'poser','erreur',true);renderGhost();hud();
 }
 function renderGhost(){
   if(!scene)return;
@@ -1061,7 +1066,7 @@ function applyBuild(){
   const metal=mode==='mur'&&useMetalFeet,r=metal?placeFerrure(session,point,angle,allowCrate):place(s,mode,point,point.a,allowCrate,false,floorSurfaceMode());
   if(r.ok){allowCrate=false;useMetalFeet=false;}
   if(r.ok)scene.gesture(s,'build',point);
-  outcome(r,'poser');
+  outcome(r,'poser','erreur',true);
   if(r.ok&&mode==='mur'&&snapWalls&&!explicitAlignment&&!metal){
     const extension=(i:number)=>({x:point.x+i*2.6*Math.cos(angle),z:point.z+i*2.6*Math.sin(angle)});
     placement=canPlace(s,'mur',extension(1),angle).ok?extension(1):extension(-1);
@@ -1492,7 +1497,7 @@ $('start').addEventListener('click',()=>{
   slot=slots.value=free;
   if(begin(seed===postcard.seed?postcard:newWorld(seed)))feedback('Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.');
 });
-$('continue').addEventListener('click',()=>{sounds.unlock();const old=getEntry();if(old?.state){if(begin(old.state,old.bytes,old.session,old.canRotate))feedback('Partie reprise, au moment exact de la sauvegarde.');}else if(old?.future||old?.divergent){showSave();openCarnets();}});
+$('continue').addEventListener('click',()=>{sounds.unlock();const old=getEntry();if(old?.state){if(begin(old.state,old.bytes,old.session,old.canRotate))feedback('Partie reprise, au moment exact de la sauvegarde.',true,true);}else if(old?.future||old?.divergent){showSave();openCarnets();}});
 $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
 $('return-title').addEventListener('click',()=>{
@@ -2143,7 +2148,7 @@ function frame(now:number){
     shore:Math.max(0,1-Math.max(0,trip?trip.height(trip.player.x,trip.player.z):worldHeight(s.seed,s.player.x,s.player.z))/5),
     warmShelter:shelterAudio.covered&&shelterAudio.fire,danger:hostile||undefined},dt);
 
-  if(!document.hidden){tick++;hudTime+=dt;if(hudTime>.13){hudTime=0;hud();}renderGhost();
+  if(!document.hidden){tick++;hudTime+=dt;const hudDue=hudTime>.13;if(hudDue){hudTime=0;hud();}renderGhost();
     const pose=motionPose();
     const rendered=active&&!watching?sampleMotion(previousMotion,pose,lag/SIM_DT):pose;
     scene.setChalk(chalkVisible(session),trip?trip.height:(x,z)=>constructionGround(s,x,z),`${s.seed}:${trip?'cloches':s.region}:${s.cite?.ouvrage??''}`);
@@ -2157,6 +2162,18 @@ function frame(now:number){
     }
     if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});
     else scene.draw(s,dt,rendered);
+    // The passive sample runs only on the existing HUD cadence or a changed
+    // notice/pose/viewport. Survival, blocked/loading states and other
+    // islands keep their historical presentation and every command in place.
+    const passive=noticePassive&&!note.hidden&&!!note.textContent&&active&&!trip&&s.region==='home'&&!atSea(s)&&!hostile&&s.player.temp>35&&!surveying&&!document.body.classList.contains('halle-notice')&&!watching;
+    if(passive){
+      const poseStamp=[mode,j2Mode,j2Target,placement?.x,placement?.z,angle,selectedFloor,catalogueBrowsing(),s.j2?.on?.id,s.j2?.on?.part,hint.textContent].join('|');
+      if(hudDue||noticeDirty||poseStamp!==noticePoseStamp){
+        noticeDirty=false;noticePoseStamp=poseStamp;
+        const bounds=scene.passiveNoticeBounds(s);
+        noticePlacement.place(bounds,canvas,hint.textContent?.trim()==='Explore le littoral et les sous-bois.');
+      }
+    }else if(noticePlacement.active()){noticePlacement.clear();noticeDirty=true;noticePoseStamp='';}
     localSupplyUI.check(); // only checks an existing ticket, never prepares one on a frame
     // Movement and the compass read the angle actually shown, not the end of a button rotation.
     azimuth=scene.viewAngle();
@@ -2173,7 +2190,7 @@ function frame(now:number){
       marker.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(p.y-(cargoGuide?20:9))+'px,0)';
     }
   }
-  if(noteTime&&now>noteTime){note.hidden=true;if(introNote)introNote.hidden=true;if(pauseNote)pauseNote.hidden=true;noteTime=0;}
+  if(noteTime&&now>noteTime){noticePlacement.clear();noticePassive=false;note.hidden=true;if(introNote)introNote.hidden=true;if(pauseNote)pauseNote.hidden=true;noteTime=0;}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
