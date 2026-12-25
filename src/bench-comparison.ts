@@ -1,10 +1,13 @@
 import {stock,type State} from './world.ts';
+import {legacyBuildingShore} from './rive-ouvrages.ts';
 /** Recipe presentation only; upgrades remain the native global bench2 recipe. */
 export const benchComparisonCopy={
  alt:'Établi I : plateau simple ; Établi II : butée arrière et renfort en X sous le plateau.',
  caption:'Aperçus studio des vrais modèles Blender · pas un ouvrage posé ni une preuve de disponibilité.',
 };
-export function benchComparisonEligible(s:State,recipe:string){return recipe==='bench2'&&!stock(s).bench2;}
+/** Same historical shore ownership as the original bench plan shortcut. */
+export function benchOnCurrentShore(s:State){return s.buildings.some(b=>b.kind==='etabli'&&legacyBuildingShore(b)===s.region);}
+export function benchComparisonEligible(s:State,recipe:string){return recipe==='bench2'&&!stock(s).bench2&&benchOnCurrentShore(s);}
 const studioUrl=new URL('../art/renforts-revision/comparatif-etabli.jpg',import.meta.url).href;
 export function appendBenchComparison(card:HTMLElement,isCurrent:()=>boolean){
  const wrapper=document.createElement('div');wrapper.className='bench-compare';

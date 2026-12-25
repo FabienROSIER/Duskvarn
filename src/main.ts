@@ -1,4 +1,4 @@
-import {appendBenchComparison,benchComparisonEligible} from './bench-comparison.ts';
+import {appendBenchComparison,benchComparisonEligible,benchOnCurrentShore} from './bench-comparison.ts';
 import {appendProductionComparison,productionComparisonEligible} from './production-comparison.ts';
 import {appendMurComparison,murComparisonEligible} from './mur-comparison.ts';
 import {doorActionIcon,doorCampIdentity} from './door-ui.ts';
@@ -1660,7 +1660,7 @@ $('attack').addEventListener('click',strike);
 const tabs=[...book.querySelectorAll<HTMLButtonElement>('nav button')];
 const benchPlan=$('book-bench-plan');
 let category=0;
-const benchOnShore=()=>s.buildings.some(b=>b.kind==='etabli'&&legacyBuildingShore(b)===s.region);
+const benchOnShore=()=>benchOnCurrentShore(s);
 function benchBagShortfall(){
   const short={...costs.etabli};
   for(const key of crateResources)short[key]=Math.max(0,short[key]-s.bag[key]);
