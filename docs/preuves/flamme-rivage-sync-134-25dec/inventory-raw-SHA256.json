@@ -1,0 +1,6 @@
+{
+  "raw_sha256": "72e9575b348dd67663467360659e19c3326370878deff9d9a35568cf08c588ee",
+  "expurge_sha256": "c48e3ad1daddb5607bfa6020c93170ac90715bc10c58745d49dd43f681f51465",
+  "redactions": 8,
+  "method": "root workspace path only"
+}
