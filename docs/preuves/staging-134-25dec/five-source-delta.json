@@ -1,0 +1,32 @@
+{
+  "package.json": {
+    "before_blob": "2629adf63d80ccf947988f13a0b5aa982777911f",
+    "after_blob": "bde58871ce100113a931cf9154b0f4f813a778cd",
+    "before_sha256": "68f28008025dfc09c98354b1522888f0ee5a7bb33726f6be1c1fafa171d9c44b",
+    "after_sha256": "c835aa1866451f0f546aaa16474aae4db90c8205fc07a957900bbcc13b7d437a"
+  },
+  "package-lock.json": {
+    "before_blob": "543662c84bfe332a583d99c7f046a3163e8a5dd1",
+    "after_blob": "560962cf2604cc74330afaf2e68e66696ad53f4a",
+    "before_sha256": "3dc36c4ac6ea83e7d967ee67e4ebbc90095b7bbd5af740106fbd3a81513892dd",
+    "after_sha256": "d685e8552826ae09306a11b5ab1fd0a01fd6187e52a45c428720cd2db73acb47"
+  },
+  "CHANGELOG.md": {
+    "before_blob": "1e4cb85528cd58100cd1449ebfe912178eb59cf0",
+    "after_blob": "0529fee152b7c3274a1cd30b0fae3a045cbe11f7",
+    "before_sha256": "1fe6d5700f684388f4f6e40a88089a904a724fa5d7052bcf401ec164e4c37bbb",
+    "after_sha256": "3425ad2b70aca40f12f14f56fda6d3fc09085cb439c3bc5c91f085c89b4dd3f0"
+  },
+  "ROADMAP.md": {
+    "before_blob": "214d876db2ba18c8195a4a72adedfaa288db337e",
+    "after_blob": "5fa6caf79d709b77f15e9963cd41b1c5faaa8a60",
+    "before_sha256": "f77b73d1e632d911525104b6308a9b9838fdbc02e19ccfa848d7302b0592c93a",
+    "after_sha256": "0988e791fcb0a2b20acd161b2624166575f84e351b640c146d557b35b9a05dfa"
+  },
+  "TODOLIST.md": {
+    "before_blob": "6323a2a1817ce95dc3c24625d4ef2b7a073953e9",
+    "after_blob": "4cc1b8aede21b56ffafe11e019dca565dd1f3dfb",
+    "before_sha256": "7911b9a2fe80a3c2cefac7ceee6973e0ebb5470d53349c099a7de18b00bc280e",
+    "after_sha256": "25dc6e11b0add2823d64801f0b2ec1da439e0f12041ff69fbecb6b4c5c015e69"
+  }
+}
