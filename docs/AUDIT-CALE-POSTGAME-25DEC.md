@@ -59,3 +59,5 @@ node --experimental-strip-types docs/proofs/postgame-cite-camp-ponton-audit-25de
 node --experimental-strip-types docs/proofs/postgame-contrepoids-audit-25dec.mjs
 ```
 [Camp/ponton](proofs/postgame-cite-camp-ponton-audit-25dec.mjs) et [contrepoids](proofs/postgame-contrepoids-audit-25dec.mjs) : versions relogées dans docs/proofs des scripts exécutés depuis CWD racine (imports relatifs adaptés uniquement). Exit0, toutes assertions vraies, CPU2, aucun fichier de jeu modifié.
+
+**Rejeu des scripts relogés confirmé exit0**, mêmes résultats numériques. Journal [camp/ponton](proofs/postgame-cite-camp-ponton-audit-25dec.jsonl) SHA256 `0e5e97afd55db76ee67c88779948d3dc84c3ccf00f17f843c45005002156ea24` ; [contrepoids](proofs/postgame-contrepoids-audit-25dec.jsonl) SHA256 `12bbe65e72d624069378badc9ab0c2c2ba40326ce395ab019d3bb3363f666c3c`. Scripts SHA256 `1b2320ce34023e7f92fc10fa766562cfb12d23be3c5aa7b3b97362a1ef481631` et `433090624c0a6898cb1a4e218fc0046796cb8f35922b736950800dc628938f29`.
