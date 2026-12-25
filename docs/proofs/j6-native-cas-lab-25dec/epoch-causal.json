@@ -1,0 +1,8 @@
+{
+  "actualNativeCrateABAPureCandidateWithoutNativeEpoch": true,
+  "actualNativeCrateABAPureCandidateWithNativeEpoch": false,
+  "unhookedDirectCameraModeABAPureCandidate": true,
+  "allLiveStateBytesUnchanged": true,
+  "assetsSynthetic": true,
+  "paid": false
+}
