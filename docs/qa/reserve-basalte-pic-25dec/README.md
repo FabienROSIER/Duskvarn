@@ -1,0 +1,14 @@
+# LAB .132 — réserve haute : non-régression Pic (25 décembre)
+
+Source réserve `d62d4d3bf26a9c5a6a4a999bf1e58061fe4e8099`, preuve navigateur réserve `e8c469b291b29b0c2be5b0db194d820293a953f8` (arbre `77bfde889e1262de65ab84b3ce69f0fce23291d2`, documentation seule). Le checkout local de cet arbre servait exactement les mêmes 86 fichiers dist que le manifeste scellé (SHA256 `3e375bc40e7b9b0af4de9f8ed6df06961f6891caf56c903209b70d0ca6a77eec` validé avant et après). Pas de nouveau code, de nouveau modèle ni de fusion. [Trois parcours réserve déjà vérifiés](../reserve-basalte-sync-132-browser-25dec/README.md).
+
+Exécution réelle cloud du 25 décembre démarrée 08:38:49 CET, Chromium Sparticuz, CPU 5–8, Vite preview port dédié, Playwright 1.66.1, **4/4** en 35 003,729 ms, 1 worker, 0 retry, 0 échec/skip/flaky, aucun error reporter. [Journal brut](run.log), [statut](last-run.json), [rapport](result.redacted.json) : le JSON brut a uniquement deux préfixes exécutables/checkout remplacés pour ne pas exposer de chemins d'exécution privés, SHA256 original `cfe5c9140561fb0c5f16b6d864dfbcc901fe8874b7bedb0250032e438ed5d6b0`. Pas de trace ZIP de succès (retain-on-failure).
+
+| Identité historique | Durée | Contrôle |
+|---|---:|---|
+| `pic-carrier.spec.ts:36` : deux gestes visibles au vrai basalte | 14 227 ms | Mine deux fois, 3+1 pierres, pic visible pendant le geste et caché au repos, reprise réelle du carnet. |
+| `pic-carrier.spec.ts:66` : sombre, mouvement réduit | 6 621 ms | Pic porté pendant mine, 3 pierres, 1 restante ; portrait 320×480, les 4 centres camera/gather/cable/joystick restent effectivement touchables ; hint sans superposition avec ces 4 contrôles. |
+| `pic-carrier.spec.ts:91` : sans pic | 5 003 ms | Aucun transport pic, action ramasser, hache et vrai stock conservés. |
+| `pic-carrier.spec.ts:91` : GLB pic refusé | 5 122 ms | Requête abort; ancien geste de secours sans modèle de pic affiché, 3 pierres/1 restante, hache conservée. Ce scénario vérifie le contrat historique, pas le futur contrôle de transport strict du lot visuels. |
+
+Captures réelles relues : [lever de jour](pic-lever-jour.png), [impact de jour](pic-impact-jour.png), [profil nuit 320×480](pic-sombre-reduit-profil.png). Le contexte de jour laisse voir le personnage et les deux blocs de la réserve; la nuit rend l'outil peu lisible et le panneau câble empiète visuellement sur la vue 3D, mais les actions et zones tactiles contrôlées restent accessibles. Aucune revendication de lisibilité parfaite ni de changement d'apparence du pic sur ces captures. Ce sont 4 régressions ciblées, non un gate intégral de 629 parcours. Total preuves ciblées sur la réserve et le pic **7/7** distinctes ; prochaine étape envisagée par le coordinateur : cumul LAB séparé des lots visuels, après validation indépendante, sans mise en ligne.
