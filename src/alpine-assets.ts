@@ -57,12 +57,12 @@ function validateScene(scene:T.Object3D,key:AlpineAssetKey){
  }
  return units;
 }
-export function isAuthenticAlpineAsset(asset:AuthenticatedAlpineAsset|null|undefined,key:AlpineAssetKey):boolean{
+export function isAuthenticAlpineAsset(asset:AuthenticatedAlpineAsset|null|undefined,key:AlpineAssetKey,deep=true):boolean{
  if(!asset)return false;const record=accepted.get(asset);if(!record?.live||record.key!==key||asset.scene!==record.scene||record.scene.parent||record.scene.children.length!==record.units.size)return false;
  record.scene.updateWorldMatrix(true,true);if(!cleanIdentity(record.scene)||poseSignature(record.scene)!==record.pose)return false;
  for(const [name,r] of record.units){const m=r.mesh,g=r.geometry,mat=r.material;
   if(m.parent!==record.scene||m.name!==name||m.children.length||m.geometry!==g||m.material!==mat||!cleanIdentity(m)||poseSignature(m)!==r.pose||shapeSignature(g)!==r.shape||materialSignature(mat)!==r.surface||r.maps.some(x=>mat[x.name]!==x.texture||mat[x.name]?.image!==x.image||textureSignature(mat[x.name])!==x.signature))return false;
-  const actual=[g.getAttribute('position'),g.getAttribute('normal'),g.getAttribute('uv'),g.index];if(r.attributes.some((a,i)=>actual[i]!==a.attribute||version(a.attribute)!==a.version||a.attribute.array.length!==a.values.length||a.values.some((v,j)=>v!==a.attribute.array[j])))return false;
+  const actual=[g.getAttribute('position'),g.getAttribute('normal'),g.getAttribute('uv'),g.index];if(r.attributes.some((a,i)=>actual[i]!==a.attribute||version(a.attribute)!==a.version||a.attribute.array.length!==a.values.length||deep&&a.values.some((v,j)=>v!==a.attribute.array[j])))return false;
  }
  return true;
 }

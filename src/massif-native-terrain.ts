@@ -101,10 +101,10 @@ export function massifShoreBytes(site:AlpineSite){const data=new Uint8Array(shor
 /** Native plane local Y maps to world Z. Never create a second ocean, restore exact host scale. */
 export function extendMassifSea(ocean:T.Object3D){const before=ocean.scale.clone();let restored=false;ocean.scale.y*=2.4;return ()=>{if(!restored){restored=true;ocean.scale.copy(before);}};}
 function distanceToRect(p:Pt,x:number,z:number,size=MASSIF_TILE_SIZE){return Math.hypot(Math.max(0,x-p.x,p.x-x-size),Math.max(0,z-p.z,p.z-z-size));}
-type Tile={x:number;z:number;detail:Detail;mesh:T.Mesh};
+type Tile={x:number;z:number;detail:Detail;mesh:T.Mesh;geometry:T.BufferGeometry};
 export function makeAlpineTerrainLayer(site:AlpineSite,prefix:string){
  const group=new T.Group();group.name=prefix+'-terrain-layer';const tiles=new Map<string,Tile>(),mat=terrainMaterial();let disposed=false;
- const clear=()=>{for(const t of tiles.values()){t.mesh.removeFromParent();t.mesh.geometry.dispose();}tiles.clear();group.visible=false;};
+ const clear=()=>{for(const t of tiles.values()){t.mesh.removeFromParent();t.geometry.dispose();}tiles.clear();group.visible=false;};
  function sync(p:Pt,reach=32){
   if(disposed)return;if(!Number.isFinite(p.x)||!Number.isFinite(p.z)){clear();return;}reach=Number.isFinite(reach)?Math.max(0,Math.min(90,reach)):32;
   group.visible=true;const wanted=new Map<string,{x:number;z:number;detail:Detail}>();
@@ -117,9 +117,11 @@ export function makeAlpineTerrainLayer(site:AlpineSite,prefix:string){
     const detail:Detail=dist<=reach+3+(previous?.detail==='near'?hysteresis:0)?'near':'distant';
     wanted.set(key,{x,z,detail});
    }
-  for(const [k,t] of tiles)if(wanted.get(k)?.detail!==t.detail){t.mesh.removeFromParent();t.mesh.geometry.dispose();tiles.delete(k);}
+  for(const [k,t] of tiles)if(wanted.get(k)?.detail!==t.detail){t.mesh.removeFromParent();t.geometry.dispose();tiles.delete(k);}
   for(const [k,d] of wanted)if(!tiles.has(k)){
-   const mesh=makeAlpineReliefTile(site,d.x,d.z,d.detail,mat);mesh.name=prefix+'-'+mesh.name;group.add(mesh);tiles.set(k,{...d,mesh});
+   const mesh=makeAlpineReliefTile(site,d.x,d.z,d.detail,mat);mesh.name=prefix+'-'+mesh.name;const geometry=mesh.geometry,name=mesh.name,before=group.children.slice();tiles.set(k,{...d,mesh,geometry});
+   try{group.add(mesh);if(mesh.geometry!==geometry||mesh.material!==mat||mesh.name!==name||mesh.parent!==group||mesh.children.length||!group.visible||group.children.length!==before.length+1||before.some((o,i)=>group.children[i]!==o)||group.children.at(-1)!==mesh||mesh.position.lengthSq()!==0||mesh.quaternion.angleTo(new T.Quaternion())!==0||!mesh.scale.equals(new T.Vector3(1,1,1)))throw Error('Tuile alpine altérée pendant son montage');}
+   catch(e){mesh.removeFromParent();geometry.dispose();tiles.delete(k);throw e;}
   }
  }
  return {group,sync,clear,count:()=>tiles.size,dispose(){if(disposed)return;disposed=true;clear();mat.dispose();group.removeFromParent();group.clear();}};
