@@ -23,6 +23,7 @@ import {VESTIGES_BODIES,furnitureBody} from './solides-usage.ts';
 import {CREATURE_CLEARANCE,PLAYER_CLEARANCE,REFUGE,WALL,rectangle,footprint as polygon,frame,lineBlocked,occupied,sweep,type Hit} from './solides.ts';
 import {advancePatelle,createPatelleSite,hurtPatelle,initialPatelle,PATELLE_HP,PATELLE_TERRITORY,PATELLE_TRIGGER_RANGE,PATELLE_GUARD_HALF_ANGLE,type PatelleSite,type PatelleState} from './patelle.ts';
 import {courantCoupe} from './brise-vent.ts';
+import {MATERIAL_LIMIT,resourceNames as names,usesPick,regrowDelay,solidRadius,planSelectedResourceGather,applySelectedResourceGather} from './resource-gather.ts';
 export { heightAt,radiusAt };
 export type { CableAction,Helm,IslandId,Passage };
 export type P={x:number,z:number};
@@ -61,11 +62,11 @@ export type State={
   aulnaieDigue?:DiguePosition,veillemerPassage?:true,veillemerPonton?:true,aulnaieDocked?:true,aiguillesServiceOpen?:true,aiguillesCitySeen?:true,cite?:CiteAchevee,chantierCite?:ChantierCite,shoalReserveSeen?:true,cable?:CableState,patelle?:PatelleState,patelleImpact?:number,shoalWindKnown?:true,carrelet?:{state:CounterweightState;caught:boolean}
 };
 const VERSION=1, VOYAGE_VERSION=2, CABLE_VERSION=3, CARRELET_VERSION=4, OPEN_SEA_VERSION=5, DOOR_VERSION=6, GENERATOR=WORLD_GENERATOR_VERSION;
-const MATERIAL_LIMIT=1_000_000;
 // J5 transient, never part of State/save. Invalidate confirmed-intent epochs
 // on gameplay commands, including a stock or pose ABA with identical bytes.
 const localSupplyEpochs=new WeakMap<State,object>();
-function invalidateLocalSupply(s:State){localSupplyEpochs.delete(s);}
+/** Discard transient quotes on commands owned by another native shore. No saved state is changed. */
+export function invalidateLocalSupply(s:State){localSupplyEpochs.delete(s);}
 function localSupplyEpoch(s:State){let e=localSupplyEpochs.get(s);if(!e){e=Object.freeze({});localSupplyEpochs.set(s,e);}return e;}
 
 export const INITIAL_TIME=498;
@@ -75,7 +76,6 @@ export const WALL_CHARGE_CONFIRMED='La palissade arrête la charge.';
 export const costs:Record<Build,Bag>={auvent:{bois:6,pierre:0,fibre:4,baies:0},caillebotis:{bois:3,pierre:1,fibre:0,baies:0},casier:{bois:3,pierre:0,fibre:1,baies:0},jardin:{bois:3,pierre:1,fibre:2,baies:0},scierie:{bois:6,pierre:4,fibre:2,baies:0},etabli:{bois:5,pierre:2,fibre:2,baies:0},feu:{bois:3,pierre:3,fibre:0,baies:0},mur:{bois:3,pierre:0,fibre:1,baies:0},porte:{bois:4,pierre:0,fibre:1,baies:0},toit:{bois:4,pierre:0,fibre:3,baies:0}};
 export const toolsCost:Bag={bois:2,pierre:2,fibre:1,baies:0};
 const resources=['bois','pierre','fibre','baies'] as const;
-const names:Record<Resource,string>={bois:'bois',pierre:'pierre',fibre:'fibre',baies:'baie'};
 const empty=():Bag=>({bois:0,pierre:0,fibre:0,baies:0});
 const range=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 export const dist=(a:P,b:P)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -508,13 +508,6 @@ function pay(s:State,c:Bag):boolean{
   return true;
 }
 export {costText};
-function usesPick(s:State,n:Node):boolean{return n.kind==='pierre'&&s.atelier?.pic===true;}
-// A finite starting supply remains finite for branches and some large deposits.
-function regrowDelay(n:Node):number{
-  if(n.kind==='fibre'||n.kind==='baies')return 900;
-  if(n.max<5||n.id.includes('basalte')||Number(n.id.split('-').at(-1))%3===0)return 0;
-  return n.kind==='bois'?1800:2700;
-}
 function stepRegrowth(s:State){
   for(const shore of ['home','shoal'] as const)for(const n of nodesOn(s,shore)){
     if(n.left!==0||n.id===s.shoal.reserve.id)continue;
@@ -544,22 +537,11 @@ function gatherPlan(s:State){
   if(atSea(s))return refused('Il faut être à terre pour récolter.');
   const n=reach(s);
   if(!n)return refused('Approche une branche, un amas de pierre ou une touffe de fibres.');
-  const staminaCost=n.kind==='bois'&&s.axe?7:4;
-  if(s.player.stamina<staminaCost)return refused('Reprends ton souffle.');
-  const renewable=n.id!==s.shoal.reserve.id&&regrowDelay(n)>0;
-  const amount=Math.min(n.left,n.kind==='bois'&&s.axe?(renewable&&s.atelier?.axe2?4:3):usesPick(s,n)?(renewable&&s.atelier?.pick2?4:3):1);
-  if(s.bag[n.kind]+amount>MATERIAL_LIMIT)return refused('Le sac ne peut pas prendre cette récolte.');
-  return {ok:true as const,n,amount,staminaCost};
+  return planSelectedResourceGather(s,n);
 }
 export function gather(s:State):Result{
   invalidateLocalSupply(s);
-  const plan=gatherPlan(s);
-  if(!('n' in plan))return plan;
-  const {n,amount,staminaCost}=plan;
-  s.player.stamina-=staminaCost;
-  n.left-=amount;s.bag[n.kind]+=amount;
-  const delay=regrowDelay(n);if(!n.left&&delay&&n.id!==s.shoal.reserve.id)n.regrowAt=s.t+delay;
-  return accepted('+'+amount+' '+names[n.kind]);
+  return applySelectedResourceGather(s,gatherPlan(s));
 }
 export function craft(s:State):Result{
   invalidateLocalSupply(s);
@@ -1149,9 +1131,6 @@ function insideSolid(s:State,p:P,r:number):boolean{
   if(s.j2?.kits.some(k=>{const q=frame(k,-k.a).local(p);return occupied(j2Deck(k),q,r)||!!k.ramp&&occupied(J2_RAMP,q,r);}))return true;
   return (dist(s.shelter,p)<5&&REFUGE.some(h=>occupied(h,frame(s.shelter).local(p),r)))||
     (dist(s.ruins,p)<2.7&&VESTIGES_BODIES.some(h=>occupied(h,frame(s.ruins).local(p),r)));
-}
-function solidRadius(n:Node):number{
-  return n.left>0&&n.max>=5?(n.kind==='pierre'?1.15:n.kind==='bois'?.64:0):0;
 }
 export function firstStormCold(s:State):boolean{
   return s.region==='home'&&!s.dawn&&!atSea(s)&&isWet(s.t)&&s.player.temp<=35;

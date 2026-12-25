@@ -6,6 +6,9 @@ import * as g from '../src/world.ts';
 import {furnitureLiaison,toggleLiaison} from '../src/construction-liaison.ts';
 import {createMovePreview} from '../src/deplacement-interface.ts';
 import {createConstructionCatalogue} from '../src/construction-catalogue.ts';
+import {createCanonicalTransferLock} from '../src/canonical-transfer-lock.ts';
+import {clochesSession} from '../src/cloches-session.ts';
+import {emptySlot,slotWriter} from '../src/carnet-ecriture.ts';
 
 // Exercise the actual main.ts event bodies, not a reimplementation of its state
 // machine. Only renderer/HTML ports are minimal doubles; the preview and world
@@ -23,15 +26,16 @@ const pieces=[
  "$('snap').onclick=","canvas.addEventListener('pointermove'","canvas.addEventListener('pointerup'"
 ].map(find).join('\n');
 const harness=stripTypeScriptTypes(`(function(input){
-const {s,ports,buildingMoveEligibility,furnitureLiaison,toggleLiaison,createMovePreview,createConstructionCatalogue}=input;
+const {s,ports,buildingMoveEligibility,furnitureLiaison,toggleLiaison,createMovePreview,createConstructionCatalogue,createCanonicalTransferLock,clochesSession,slotWriter,emptySlot}=input;
 let mode=null,placement=null,angle=0,watching=null,explicitAlignment=false,useMetalFeet=false,surveying=false;
-const movePreview=createMovePreview(),session={excursion:false},buildCatalogue=createConstructionCatalogue();
+const movePreview=createMovePreview(),session=clochesSession(s),buildCatalogue=createConstructionCatalogue(),writer=slotWriter('test-carnet',emptySlot());
+const transferGate=createCanonicalTransferLock({subject:()=>({slotId:'1',session,writer}),mayFreeze:()=>true,pause:()=>{},checkpoint:()=>false,resume:()=>{}});
 const compactPortrait={matches:true},compactJ2Query={matches:true}; // Actual guard still returns false while movingId exists.
 const elements=new Map(),element=()=>({hidden:false,dataset:{},focus(){},classList:{add(){}},textContent:'',disabled:false});
 const $=key=>{if(!elements.has(key))elements.set(key,element());return elements.get(key)};
 const construction={contains:()=>false,querySelector:()=>element(),hidden:true,dataset:{}},document={activeElement:null};
 const events={},canvas={addEventListener:(name,fn)=>events[name]=fn};
-const scene={aim:()=>ports.target,setJ2Ghost:()=>{ports.clearedJ2=(ports.clearedJ2??0)+1;},setJ3Ghost:()=>{ports.clearedJ3=(ports.clearedJ3??0)+1;}} ,blocked=()=>false,buildModelStatus=()=>'blender',atSea=()=>false,isFloorMode=()=>false;
+const scene={aim:()=>ports.target,setJ2Ghost:()=>{ports.clearedJ2=(ports.clearedJ2??0)+1;},setJ3Ghost:()=>{ports.clearedJ3=(ports.clearedJ3??0)+1;}} ,blocked=()=>transferGate.locked(),buildModelStatus=()=>'blender',atSea=()=>false,isFloorMode=()=>false;
 const lockControls=()=>{},resetFloorMode=()=>{},reflectCatalogue=()=>{},updateAnchorStatus=()=>{},stopBuildTap=()=>{},stopOrbit=()=>{},resetCatalogueNavigation=()=>{},hud=()=>{};
 const highlightBuild=()=>{$('snap').textContent=liaisonActive()?'Lié':'Libre'};
 function renderGhost(){if(movingId)movePreview.show(s,movingId,placement,angle,!!liaisonActive());}
@@ -39,6 +43,7 @@ function getPlace(){return movePreview.current()?.pose??{...placement,a:angle};}
 function applyBuild(){ports.applied++;}
 ${pieces}
 return {prepareMove,prepareBuild,cancelBuild,aimBuild,pivoter,browsing:()=>catalogueBrowsing(),mode:()=>liaisonActive(),toggle:()=>$('snap').onclick(),status:()=>$('snap').textContent,
+ freeze:()=>transferGate.host.freeze(transferGate.host.current()),thaw:()=>transferGate.host.thaw(transferGate.host.current()),
  primeJ2:(kind='kit')=>{j2Mode=kind;j2Target='pose-test';j2CacheKey='old';j2Cached={old:true};},j2State:()=>({j2Mode,j2Target,j2CacheKey,j2Cached}),
  preview:()=>movePreview.current(),mouseMove:()=>events.pointermove({pointerType:'mouse',clientX:1,clientY:1}),
  mouseUp:()=>events.pointerup({pointerType:'mouse',button:0,clientX:1,clientY:1})};
@@ -47,7 +52,7 @@ function setup(){
  const s=g.newWorld(118);Object.assign(s.player,{x:-9,z:14.3});s.bag={bois:50,pierre:50,fibre:50,baies:0};s.atelier={...g.stock(s),bench2:true};
  assert.ok(g.place(s,'mur',{x:-9,z:17},Math.PI/4).ok);assert.ok(g.place(s,'etabli',{x:-7.5,z:15},0).ok);
  s.bag={bois:0,pierre:0,fibre:0,baies:0};const ports={target:{x:-8.6,z:16.55},applied:0};
- const ui=new Function('return '+harness)()({s,ports,buildingMoveEligibility:g.buildingMoveEligibility,furnitureLiaison,toggleLiaison,createMovePreview,createConstructionCatalogue});
+ const ui=new Function('return '+harness)()({s,ports,buildingMoveEligibility:g.buildingMoveEligibility,furnitureLiaison,toggleLiaison,createMovePreview,createConstructionCatalogue,createCanonicalTransferLock,clochesSession,slotWriter,emptySlot});
  return {s,ports,ui};
 }
 test('Le déplacement démarre Libre et une visée terrain native ne réactive jamais Lié sans le bouton',()=>{
@@ -77,4 +82,10 @@ test('Ouvrir le déplacement depuis un plan J2 efface réellement le choix, le c
  ui.prepareMove('pose-2');assert.deepEqual(ui.j2State(),{j2Mode:null,j2Target:null,j2CacheKey:'',j2Cached:undefined});
  assert.equal(ports.clearedJ3,clears+1);assert.equal(ui.browsing(),false);assert.equal(ui.status(),'Libre');
  ui.mouseMove();assert.deepEqual(ui.preview().pose,{...ports.target,a:0});assert.equal(g.serialize(s),raw);
+});
+test('Un callback annuler déplacé pendant le verrou réel ne modifie pas le State, puis le dégel rétablit le geste',()=>{
+ const {s,ui}=setup();ui.prepareMove('pose-2');ui.aimBuild(1,1);const before=g.serialize(s),preview=ui.preview();
+ // Adversarial harness-only timing: the real host would not freeze with this panel open.
+ assert.ok(ui.freeze());ui.cancelBuild();assert.equal(g.serialize(s),before);assert.equal(ui.preview(),preview);
+ ui.thaw();ui.cancelBuild();assert.equal(s.cameraMode,'joueur');assert.equal(ui.preview(),undefined); // createMovePreview.clear historical contract
 });

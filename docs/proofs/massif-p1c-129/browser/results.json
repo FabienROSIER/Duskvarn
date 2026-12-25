@@ -1,0 +1,202 @@
+{
+  "config": {
+    "argv": [
+      "<node>",
+      "<LAB-checkout>/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "experiments/ordinary-transfer-lock/playwright.config.ts",
+      "--workers=1",
+      "--retries=0",
+      "--reporter=list,json",
+      "--output=p1c-browser-results"
+    ],
+    "configFile": "<LAB-checkout>/experiments/ordinary-transfer-lock/playwright.config.ts",
+    "rootDir": "<LAB-checkout>/experiments/ordinary-transfer-lock",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "<LAB-checkout>/p1c-browser-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "<LAB-checkout>/experiments/ordinary-transfer-lock",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "<LAB-checkout>/p1c-browser-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "<LAB-checkout>/experiments/ordinary-transfer-lock",
+        "snapshotDir": "<LAB-checkout>/experiments/ordinary-transfer-lock",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 120000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49383",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite --config experiments/ordinary-transfer-lock/vite.config.ts --host 127.0.0.1 --port 49383 --strictPort",
+      "cwd": "<LAB-checkout>/",
+      "url": "http://127.0.0.1:49383",
+      "reuseExistingServer": false,
+      "timeout": 40000
+    }
+  },
+  "suites": [
+    {
+      "title": "host.spec.ts",
+      "file": "host.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "canonical dev entry: freeze real frame/writer/inputs, stale asynchronous import refused even after thaw",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12136,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "P1c ordinary freeze evidence {\"beforeGeneration\":2,\"checkpointGeneration\":3,\"resumedGeneration\":4,\"frozenTime\":1141.1999999999807,\"resumedTime\":1142.1333333333132,\"contexts\":1,\"frameCallbacks\":1,\"staleImportBlocked\":true,\"exactFrozenPair\":true,\"out\":{\"kind\":\"refused\",\"attempted\":true,\"checkpointed\":true,\"sourceFrozen\":false,\"rows\":0,\"status\":{\"locked\":false,\"quarantined\":false}}}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T08:11:54.778Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "69cb82147222d773bdbe-8aa764738d40493f2923",
+          "file": "host.spec.ts",
+          "line": 42,
+          "column": 1
+        },
+        {
+          "title": "canonical dev entry: real second-tab source ABA quarantines frozen owner, no target and no late save",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8400,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "P1c ordinary ABA evidence {\"frozenTime\":1140.799999999981,\"afterTime\":1140.799999999981,\"frozenGeneration\":2,\"afterGeneration\":2,\"contexts\":1,\"frameCallbacks\":1,\"exactPair\":true,\"retiredOwner\":true,\"out\":{\"kind\":\"refused\",\"attempted\":true,\"checkpointed\":true,\"sourceFrozen\":false,\"rows\":0,\"status\":{\"locked\":true,\"quarantined\":true}}}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T08:12:07.045Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "69cb82147222d773bdbe-4d09c11ef9b76dec70ca",
+          "file": "host.spec.ts",
+          "line": 60,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-25T08:11:50.725Z",
+    "duration": 24829.674,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

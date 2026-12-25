@@ -1,0 +1,150 @@
+/** Read-only snapshot admission for historical alpine Blender geometry. No scene renderer,
+ * player, boat, game owner installation, payment, storage, RAF, or route activation. */
+import * as T from 'three';
+import {dentIsland} from './dent-terrain.ts';
+import {massifIsland,type MassifSite} from './massif-terrain.ts';
+import {presentationNativeDent} from './expedition-dent.ts';
+import {presentationNativeMassif} from './expedition-massif.ts';
+import {nativeCampGeometry,combeGeometry,nativeChantierGeometry} from './expedition-massif-camp.ts';
+import {makeAlpineTerrainLayer} from './massif-native-terrain.ts';
+import {saveExpedition} from './expedition-save.ts';
+import type {ExpeditionSession} from './expedition-session.ts';
+import {createAlpineAssetSlot,isAuthenticAlpineAsset,type AlpineAssetKey,type AlpineUnit,type AuthenticatedAlpineAsset} from './alpine-assets.ts';
+import manifest from './alpine-assets.contract.json' with {type:'json'};
+import islands from './assets/foyer-islands.json' with {type:'json'};
+type Site=ReturnType<typeof dentIsland>;
+const RINGS=40,SEG=80;
+/** Native relief only. Rock pigment lies on the same height vertices:
+ * no raised procedural boulder or opaque proxy outside exact terrain.
+ */
+function relief(site:Site){
+ const xyz:number[]=[],rgb:number[]=[],idx:number[]=[];
+ const c=new T.Color(),snow=new T.Color(0xdde8e6),cliff=new T.Color(0x596e76),coast=new T.Color(0x84928a);
+ const vertex=(x:number,z:number)=>{
+  const y=site.height({x,z}),slope=Math.hypot(site.height({x:x+.18,z})-site.height({x:x-.18,z}),site.height({x,z:z+.18})-site.height({x,z:z-.18}))/.36;
+  const rock=site.rocks.some(r=>Math.hypot(x-site.center.x-r.x,z-site.center.z-r.z)<=r.r);
+  c.copy(coast).lerp(cliff,T.MathUtils.clamp(slope*.8+(rock?.48:0),0,.92)).lerp(snow,T.MathUtils.clamp((y-site.snowline+.2)*1.3,0,1)*(1-T.MathUtils.clamp(slope*.32+(rock?.45:0),0,.9)));
+  c.multiplyScalar(.94+.06*Math.cos(x*2.3+z*1.1));
+  xyz.push(x,y,z);rgb.push(c.r,c.g,c.b);
+ };
+ vertex(site.center.x,site.center.z);
+ for(let r=1;r<=RINGS;r++)for(let i=0;i<SEG;i++){const a=i/SEG*Math.PI*2,k=r/RINGS;vertex(site.center.x+site.rx*k*Math.cos(a),site.center.z+site.rz*k*Math.sin(a));}
+ for(let i=0;i<SEG;i++)idx.push(0,1+(i+1)%SEG,1+i);
+ for(let r=1;r<RINGS;r++)for(let i=0;i<SEG;i++){const a=1+(r-1)*SEG+i,b=1+(r-1)*SEG+(i+1)%SEG,c=a+SEG,d=b+SEG;idx.push(a,b,c,b,d,c);}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+ const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.98}));mesh.name='dent-relief-native';mesh.receiveShadow=true;return mesh;
+}
+function dentMarkerPoint(site:Site){
+ const p={x:site.dock.land.x-3,z:site.dock.land.z+1.64},points=[p,...[-.27,.27].flatMap(x=>[-.27,.27].map(z=>({x:p.x+x,z:p.z+z})))];
+ if(!points.every(site.standable))return null;
+ const y=points.map(site.height);if(Math.max(...y)-Math.min(...y)>.4)return null;
+ return {...p,y:Math.min(...y)};
+}
+function markerPoint(site:MassifSite){const dock=site.dock,toward=(dock.berth.z-dock.land.z)*.2;
+ for(const dx of [-3,3,-2.5,2.5,-4,4])for(const dz of [toward,.8,0,-.8]){const p={x:dock.land.x+dx,z:dock.land.z+dz},points=[p,...[-.27,.27].flatMap(x=>[-.27,.27].map(z=>({x:p.x+x,z:p.z+z})))];if(!points.every(site.standable))continue;const ys=points.map(site.height);if(Math.max(...ys)-Math.min(...ys)<=.4)return {...p,y:Math.min(...ys)};}return null;}
+type Subject={owner:object;epoch:object;session:ExpeditionSession};
+type Snapshot=Subject&{raw:string;zone:'dent'|'massif';seed:number;profile:string|null;keys:AlpineAssetKey[];pose:string;parentPath:T.Object3D[];parentMatrix:number[]};
+type Slot=ReturnType<typeof createAlpineAssetSlot>;
+type Rendered={group:T.Group;release():void};
+type Receipt=Readonly<{zone:'dent'|'massif';seed:number}>;
+const sameNumbers=(a:ArrayLike<number>,b:ArrayLike<number>)=>a.length===b.length&&Array.prototype.every.call(a,(v:number,i:number)=>v===b[i]);
+const sameObjects=<K>(a:K[],b:K[])=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const lineage=(p:T.Object3D)=>{const a:T.Object3D[]=[];for(let n:T.Object3D|null=p;n;n=n.parent)a.push(n);return a;};
+const from=(p:{x:number;y:number;z:number})=>new T.Vector3(p.x,p.y,p.z);
+function build(s:Snapshot,assets:Map<AlpineAssetKey,AuthenticatedAlpineAsset>):Rendered{
+ const group=new T.Group();group.name='alpine-static-stage';group.visible=false;
+ const cleanups:(()=>void)[]=[];
+ const own=(g:T.BufferGeometry)=>{cleanups.push(()=>g.dispose());return g;};
+ const root=(name:string,parent:T.Object3D=group)=>{const a=new T.Group();a.name=name;parent.add(a);return a;};
+ const unit=(k:AlpineAssetKey,n:string)=>{const u=assets.get(k)?.part(n);if(!u)throw Error('Unité alpin absente '+k+'/'+n);return u;};
+ const part=(k:AlpineAssetKey,n:string,name:string,parent:T.Object3D=group,geo?:T.BufferGeometry)=>{const u=unit(k,n),m=new T.Mesh(geo??u.geometry,u.material);m.name=name;m.userData.assetUnit=n;m.castShadow=m.receiveShadow=true;parent.add(m);return m;};
+ const release=()=>{group.visible=false;group.removeFromParent();group.clear();for(const dispose of cleanups.splice(0))dispose();};
+ const dent=dentIsland(s.seed),v=s.zone==='massif'?presentationNativeMassif(s.session):presentationNativeDent(s.session);
+ if(!v)throw Error('Aucun trajet natif');
+ const wall=(k:'dent'|'refuges',n:string,name:string,parent:T.Object3D,site:Site|MassifSite,w:{x:number;z:number;hx:number;hz:number},roofY:number)=>{
+  const u=unit(k,n),geo=own(u.geometry.clone()),p=geo.getAttribute('position'),b=u.geometry.boundingBox!,long=w.hx>=w.hz;
+  for(let i=0;i<p.count;i++){const l=(p.getX(i)-b.min.x)/(b.max.x-b.min.x)*2-1,t=(p.getZ(i)-b.min.z)/(b.max.z-b.min.z)*2-1,x=w.x+(long?l:t)*w.hx,z=w.z+(long?t:-l)*w.hz,y=site.height({x,z});p.setXYZ(i,x,y+(roofY-y)*p.getY(i),z);}p.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();part(k,n,name,parent,geo);
+ };
+ try{
+  if(s.zone==='dent'){const t=relief(dent);group.add(t);own(t.geometry);cleanups.push(()=>t.material.dispose());}else{
+   const terrain=makeAlpineTerrainLayer(dent,'dent');group.add(terrain.group);cleanups.push(()=>terrain.dispose());terrain.sync(v.player,35);
+  }
+  const landmarks=root('dent-landmarks-blender'),sh=dent.shelter;
+  sh.walls.forEach((w,i)=>wall('dent','DentWallUnit','dent-wall-'+i,landmarks,dent,w,sh.roofY));
+  const top=part('dent','DentRoofUnit','dent-roof',landmarks);top.position.set(sh.center.x,sh.roofY,sh.center.z);top.scale.set(sh.halfX*2,1,sh.halfZ*2);top.visible=v.atSea||!(Math.abs(v.player.x-sh.center.x)<=sh.halfX&&Math.abs(v.player.z-sh.center.z)<=sh.halfZ);
+  const marker=dentMarkerPoint(dent);if(!marker)throw Error('Amer Dent sans ancrage natif');const mark=part('dent','DentCoastMarker','dent-amer',landmarks);mark.position.set(marker.x,marker.y,marker.z);mark.rotation.y=dent.dock.departHeading;mark.visible=!!s.session.dent?.seen;
+  if(s.zone==='massif'){
+   const site=massifIsland(s.seed,s.session.massif!.profile),terrain=makeAlpineTerrainLayer(site,'massif');group.add(terrain.group);cleanups.push(()=>terrain.dispose());terrain.sync(v.player,35);
+   const land=root('massif-refuges-actual');
+   for(const [i,sh] of site.shelters.entries()){sh.walls.forEach((w,j)=>wall('refuges','RefugeAlpinWallUnit','massif-refuge-'+i+'-wall-'+j,land,site,w,sh.roofY));
+    const r=part('refuges','RefugeAlpinRoofUnit','massif-refuge-'+i+'-roof',land);r.position.set(sh.center.x,sh.roofY,sh.center.z);r.scale.set(sh.halfX*2,1,sh.halfZ*2);r.visible=v.atSea||Math.abs(v.player.x-sh.center.x)>sh.halfX||Math.abs(v.player.z-sh.center.z)>sh.halfZ;}
+   const point=markerPoint(site);if(!point)throw Error('Balise sans ancrage natif');const balise=part('balise','BaliseCotiere','massif-marker');balise.position.set(point.x,point.y,point.z);balise.rotation.y=site.dock.departHeading;
+   const resources=s.session.massifCamp?.nodes;
+   if(resources){const cr=root('massif-combe-actual'),desired=[...resources.map(n=>({id:n.id,x:n.x,z:n.z,name:n.kind==='bois'?(n.left>0?'PinAlpin':'SoucheAlpine'):n.kind==='pierre'?(n.left>0?'GisementAlpin':'GisementEpuise'):n.left>0?'FibreAlpine':null})),...combeGeometry(site).decorative.map(n=>({...n,name:'PinRampant'}))];
+    for(const n of desired){if(!n.name)continue;const m=part('combe',n.name,n.id,cr);m.position.set(n.x,site.height(n),n.z);m.rotation.y=n.id==='combe-bois-2'?.8:n.id==='combe-pin-tordu'?-.5:0;}
+    const camp=nativeCampGeometry(s.session);if(!camp)throw Error('Camp natif invalide');
+    if(camp.roof){const r=camp.roof,rr=root('massif-roof-root'),top=root('massif-camp-top',rr);part('toit','MassifRoofCloth','massif-camp-cloth',top);part('toit','MassifRoofFrame','massif-camp-frame',top);top.position.set(r.x,r.underside,r.z);top.rotation.y=r.a;
+     if(r.feet.length!==4)throw Error('Quatre appuis attendus');r.feet.forEach((p,i)=>{const m=part('toit','MassifRoofPostUnit','massif-camp-post-'+i,rr);m.position.set(p.x,p.y,p.z);m.rotation.y=r.a;m.scale.y=r.underside-p.y;});}
+    if(camp.fire){const f=camp.fire,fr=root('massif-fire-root'),u=unit('feu','Hearth'),src=u.geometry.getAttribute('position');if(src.count!==islands.vertexCount||islands.assetSha256!==manifest.feu.sha256)throw Error('Topologie du foyer incompatible');
+     const geo=own(u.geometry.clone()),hearth=part('feu','Hearth','massif-hearth',fr,geo),p=geo.getAttribute('position'),height=(x:number,z:number)=>site.height({x:f.x+x,z:f.z+z})-f.y;hearth.scale.setScalar(islands.scale);fr.position.set(f.x,f.y,f.z);
+     for(const island of islands.parts){let delta=height(island.centerXZ[0]!*islands.scale,island.centerXZ[1]!*islands.scale);if(island.kind==='stone')delta=Math.min(delta,...island.baseVertices.map(i=>height(src.getX(i)*islands.scale,src.getZ(i)*islands.scale)-src.getY(i)*islands.scale))-.005;
+      for(const i of island.vertices){const y=island.kind==='bed'?height(src.getX(i)*islands.scale,src.getZ(i)*islands.scale):delta;p.setXYZ(i,src.getX(i),src.getY(i)+y/islands.scale,src.getZ(i));}}
+     p.needsUpdate=true;geo.computeBoundingBox();geo.computeBoundingSphere();geo.computeVertexNormals();}
+   }
+   if(s.session.massifChantier){const g=nativeChantierGeometry(s.session);if(!g||!g.full.ramp)throw Error('Chantier natif invalide');const chr=root('massif-chantier'),a=g.full.assise,r=g.full.ramp;
+    [...g.full.feet,...r.feet].forEach((p,i)=>{const m=part('kit','PostUnit','chantier-post-'+i,chr);m.position.copy(from(p));m.scale.y=p.length;});
+    g.full.braces.forEach((b,i)=>{const m=part('kit','BraceUnit','chantier-brace-'+i,chr),start=from(b.from);m.position.copy(start);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),from(b.to).sub(start).normalize());m.scale.y=b.length;});
+    const geo=own(unit('kit','RampUnit').geometry.clone()),pos=geo.getAttribute('position'),nor=geo.getAttribute('normal'),shear=(r.endY-r.top)/1.2;
+    for(let i=0;i<pos.count;i++){pos.setY(i,pos.getY(i)+shear*pos.getZ(i));const n=new T.Vector3(nor.getX(i),nor.getY(i),nor.getZ(i)-shear*nor.getY(i)).normalize();nor.setXYZ(i,n.x,n.y,n.z);}pos.needsUpdate=nor.needsUpdate=true;geo.computeBoundingBox();geo.computeBoundingSphere();
+    const ramp=part('kit','RampUnit','chantier-ramp',chr,geo);ramp.position.set(r.inner.x,r.top,r.inner.z);ramp.rotation.y=Math.atan2(r.outer.x-r.inner.x,r.outer.z-r.inner.z);
+    g.retainedPlanks.forEach((p,i)=>{const m=part('panels','OldPanelUnit','chantier-old-panel-'+i,chr);m.position.set(p.x,a.top,p.z);});
+    if(s.session.massifChantier.phase==='restaure')g.missingPlanks.forEach((p,i)=>{const m=part('panels','RepairPanelUnit','chantier-repair-panel-'+i,chr);m.position.set(p.x,a.top,p.z);});
+    const anchor=root('chantier-bench',chr);anchor.position.set(g.bench.x,a.top,g.bench.z);anchor.rotation.y=g.bench.a;
+    const bench=part('bench','Workbench','chantier-bench-mesh',anchor),box=bench.geometry.boundingBox!,size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());bench.scale.set(2.03/size.x,1,.83/size.z);bench.position.set(-center.x*bench.scale.x,-box.min.y,-center.z*bench.scale.z);
+   }
+  }
+  return {group,release};
+ }catch(e){release();throw e;}
+}
+function capture(parent:T.Object3D,current:()=>Subject|null):Snapshot|null{try{
+ const o=current();if(!o||!o.owner||!o.epoch)return null;const s=o.session,m=presentationNativeMassif(s),d=m?null:presentationNativeDent(s),v=m??d;if(!v)return null;
+ const keys:AlpineAssetKey[]=m?['dent','refuges','balise']:['dent'];if(m&&s.massifCamp)keys.push('combe','toit','feu');if(m&&s.massifChantier)keys.push('panels','kit','bench');
+ parent.updateWorldMatrix(true,false);const parentMatrix=parent.matrixWorld.toArray(),pose=JSON.stringify([v.player,v.boat,v.atSea,v.height(v.player.x,v.player.z)]);if(!sameNumbers(parentMatrix,new T.Matrix4().elements))return null;
+ return {...o,raw:saveExpedition(s),zone:m?'massif':'dent',seed:s.cloches.world.seed,profile:s.massif?.profile??null,keys,pose,parentPath:lineage(parent),parentMatrix};
+ }catch{return null;}}
+const sameOwner=(a:Snapshot,b:Snapshot)=>a.owner===b.owner&&a.epoch===b.epoch&&a.session===b.session&&a.zone===b.zone&&a.seed===b.seed&&a.profile===b.profile&&sameObjects(a.keys,b.keys);
+const exact=(a:Snapshot,b:Snapshot)=>sameOwner(a,b)&&a.raw===b.raw&&a.pose===b.pose&&sameObjects(a.parentPath,b.parentPath)&&sameNumbers(a.parentMatrix,b.parentMatrix);
+const localPose=(o:T.Object3D)=>[...o.position.toArray(),...o.quaternion.toArray(),...o.scale.toArray(),...o.matrix.toArray()];
+function stageMaterialSignature(m:T.Material){return m instanceof T.MeshStandardMaterial?JSON.stringify([m.color.toArray(),m.emissive.toArray(),m.roughness,m.metalness,m.opacity,m.transparent,m.side,m.vertexColors,m.depthWrite,m.depthTest,m.visible]):JSON.stringify([m.opacity,m.transparent,m.side,m.visible]);}
+function shapeSignature(g:T.BufferGeometry){return JSON.stringify([Object.keys(g.attributes).sort(),g.groups,g.drawRange]);}
+function recordScene(root:T.Group){
+ const records:{o:T.Object3D;parent:T.Object3D|null;children:T.Object3D[];pose:number[];visible:boolean;name:string;unit:unknown;flags:boolean[];layers:number;geometry?:T.BufferGeometry;material?:T.Material|T.Material[];attrs?:[string,T.BufferAttribute|T.InterleavedBufferAttribute,number[]][]}[]=[];
+ root.traverse(o=>{o.updateMatrix();const r:typeof records[number]={o,parent:o.parent,children:o.children.slice(),pose:localPose(o),visible:o.visible,name:o.name,unit:o.userData.assetUnit,flags:[o.matrixAutoUpdate,o.matrixWorldAutoUpdate,o.castShadow,o.receiveShadow,o.frustumCulled],layers:o.layers.mask};if(o instanceof T.Mesh){r.geometry=o.geometry;r.material=o.material;}records.push(r);});
+ // Vertex data of the same shared geometry is captured only once.
+ const geometries=new Map<T.BufferGeometry,{attrs:[string,T.BufferAttribute|T.InterleavedBufferAttribute,number[]][];shape:string}>(),materials=new Map<T.Material,string>();
+ for(const r of records){for(const m of Array.isArray(r.material)?r.material:r.material?[r.material]:[])if(!materials.has(m))materials.set(m,stageMaterialSignature(m));const g=r.geometry;if(!g||geometries.has(g))continue;const attrs=Object.entries(g.attributes).map(([name,a])=>[name,a,Array.from(a.array)] as [string,T.BufferAttribute|T.InterleavedBufferAttribute,number[]]);if(g.index)attrs.push(['$index',g.index,Array.from(g.index.array)]);geometries.set(g,{attrs,shape:shapeSignature(g)});}
+ return (parent:T.Object3D,shown:boolean)=>{
+  if(root.parent!==(shown?parent:null)||root.visible!==shown)return false;
+  for(const r of records){const o=r.o;if(!sameObjects([o.matrixAutoUpdate,o.matrixWorldAutoUpdate,o.castShadow,o.receiveShadow,o.frustumCulled],r.flags)||o.layers.mask!==r.layers)return false;o.updateMatrix();if(o!==root&&(o.parent!==r.parent||o.visible!==r.visible)||o.name!==r.name||o.userData.assetUnit!==r.unit||!sameObjects(o.children,r.children)||!sameNumbers(localPose(o),r.pose))return false;
+   if(r.geometry&&(!(o instanceof T.Mesh)||o.geometry!==r.geometry||o.material!==r.material))return false;}
+  for(const [g,{attrs,shape}] of geometries)if(shapeSignature(g)!==shape||attrs.some(([name,a,values])=>(name==='$index'?g.index:g.getAttribute(name))!==a||!sameNumbers(a.array,values)))return false;
+  for(const [m,sig] of materials)if(stageMaterialSignature(m)!==sig)return false;
+  return true;
+ };
+}
+export function createExpeditionStaticStage(parent:T.Object3D,current:()=>Subject|null,{urls={},timeout=12000}:{urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number}={}){
+ let dead=false,identity:Snapshot|null=null,slots=new Map<AlpineAssetKey,Slot>(),view:Rendered|null=null,admission:{receipt:Receipt;snapshot:Snapshot;assets:Map<AlpineAssetKey,AuthenticatedAlpineAsset>;generations:Map<AlpineAssetKey,object>;check:ReturnType<typeof recordScene>}|null=null,shown=false,ticket=0;
+ function hide(){if(view){view.group.visible=false;view.group.removeFromParent();}shown=false;}
+ function clear(){hide();view?.release();view=null;admission=null;}
+ function retire(){clear();for(const x of slots.values())x.dispose();slots.clear();identity=null;}
+ function valid(receipt:Receipt){const a=admission,s=!dead&&capture(parent,current);if(!a)return false;if(!s||!sameOwner(a.snapshot,s)){retire();return false;}if(!exact(a.snapshot,s)){clear();return false;}if(a.receipt!==receipt){hide();return false;}const ok=!!(view&&a.snapshot.keys.every(k=>{const x=slots.get(k),asset=a.assets.get(k);return x?.generation()===a.generations.get(k)&&x?.value()===asset&&isAuthenticAlpineAsset(asset,k);})&&a.check(parent,shown));if(!ok)clear();return ok;}
+ async function prepare(retry=false):Promise<Receipt|null>{
+  const n=++ticket;clear();const s=!dead&&capture(parent,current);if(!s){retire();return null;}
+  if(!identity||!sameOwner(identity,s)){retire();identity=s;for(const k of s.keys)slots.set(k,createAlpineAssetSlot(k,{url:urls[k],timeout}));}
+  const assets=new Map<AlpineAssetKey,AuthenticatedAlpineAsset>();await Promise.all(s.keys.map(async k=>{const a=await slots.get(k)!.request(retry);if(a)assets.set(k,a);}));
+  if(dead||n!==ticket)return null;const now=capture(parent,current);if(!now||!exact(s,now)){retire();return null;}
+  if(s.keys.some(k=>!isAuthenticAlpineAsset(assets.get(k),k)))return null;
+  try{const actual=build(s,assets);view=actual;const receipt=Object.freeze({zone:s.zone,seed:s.seed});admission={receipt,snapshot:s,assets,generations:new Map(s.keys.map(k=>[k,slots.get(k)!.generation()])),check:recordScene(actual.group)};return valid(receipt)?receipt:(clear(),null);}catch{clear();return null;}
+ }
+ return {prepare,valid,show(receipt:Receipt){if(!valid(receipt)||!view)return false;if(!shown){parent.add(view.group);view.group.visible=true;shown=true;}return true;},hide,group:()=>view?.group??null,required:()=>identity?.keys.slice()??[],status:()=>Object.fromEntries([...slots].map(([k,x])=>[k,x.status()])),dispose(){if(dead)return;dead=true;++ticket;retire();}};
+}
