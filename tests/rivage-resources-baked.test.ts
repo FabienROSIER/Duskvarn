@@ -79,7 +79,12 @@ test('cumul Rivage/Canot : résiduel 18 maillages exacts, Mur I valide et aucun 
  assert.match(render,/const \{reef,lantern:lanternGeometry,fork,diamond,\.\.\.networkParts\}=parts/);
  const targets=render.match(/const models=\{([\s\S]*?)\};/)?.[1]??'';
  assert.match(targets,/\.\.\.networkParts/);assert.doesNotMatch(targets,/\bbasket\s*:/);
- assert.match(targets,/frame:covers\[0\],canvas:covers\[1\],wall:fencing,hearth:base,flame/);
+ assert.match(targets,/frame:covers\[0\],canvas:covers\[1\],wall:fencing,hearth:base/);
+ assert.doesNotMatch(targets,/\bflame\b/,'la flamme Blender synchrone ne doit jamais être remplacée');
+ const {makeRivageFlame}=await import('../src/rivage-flame-baked.ts');
+ const baked=makeRivageFlame(),source=res.getObjectByName('flame');assert.ok(source instanceof Mesh);
+ for(const name of ['position','normal','color']){const a=baked.getAttribute(name),b=source.geometry.getAttribute(name);assert.equal(a.itemSize,b.itemSize);assert.equal(a.normalized,b.normalized);assert.deepEqual(a.array,b.array);}
+ assert.deepEqual(baked.index!.array,source.geometry.index!.array);baked.dispose();
  assert.doesNotMatch(targets,/\.\.\.dock|\b(hull|port|starboard|ledge|stele|winch|sail|cargo):/);
  assert.match(render,/gouletOuvrages\.sync\(s,parts\.lantern,optiqueAsset\.model\(\)\)/);
  assert.match(render,/citeScene\.sync\(s,parts\.lantern,optiqueAsset\.model\(\)\)/);

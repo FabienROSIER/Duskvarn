@@ -1,0 +1,1010 @@
+[
+  {
+    "path": "index.html",
+    "sha": "8cdb0808fd3661041b77b372a97ea879d10f69ae",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "6c67f1da93f461077a460b0681ea6bfd0c835bba"
+  },
+  {
+    "path": "src/ateliers-blender.ts",
+    "sha": "81169ae42e8c938b39b533a7113b7aa86711e859",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "81169ae42e8c938b39b533a7113b7aa86711e859"
+  },
+  {
+    "path": "src/caillebotis-triangles.ts",
+    "sha": "375a3e79d82f40e86ff70a08e5263967b6cc5b72",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "375a3e79d82f40e86ff70a08e5263967b6cc5b72"
+  },
+  {
+    "path": "src/hero-upgrade-native.ts",
+    "sha": "9c77063e8af95097087fa0d0f8eae02f0fc995ee",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "9c77063e8af95097087fa0d0f8eae02f0fc995ee"
+  },
+  {
+    "path": "src/heros-blender.ts",
+    "sha": "1187fd120de66af56cf62e6c831beb8f3f0d9a5e",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "1187fd120de66af56cf62e6c831beb8f3f0d9a5e"
+  },
+  {
+    "path": "src/main.ts",
+    "sha": "8cd9cdb36e057eaf16ee57227d19876fcfc4aa87",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "956822742f19bb165597da2aff2e26c438a1a972"
+  },
+  {
+    "path": "src/render.ts",
+    "sha": "7299298d25a985654ed093ca4d5dccbda9ef4474",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "7299298d25a985654ed093ca4d5dccbda9ef4474"
+  },
+  {
+    "path": "tests/construction-aide.spec.ts",
+    "sha": "7aab71823b331c480796fba9c0b9e24773bb4d86",
+    "mode": "100644",
+    "src": "carry",
+    "actual": "7aab71823b331c480796fba9c0b9e24773bb4d86"
+  },
+  {
+    "path": "tests/hero-base-gear.test.ts",
+    "sha": "0dc2bc04b2224a234723885a7ff8df5d7024146c",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "0dc2bc04b2224a234723885a7ff8df5d7024146c"
+  },
+  {
+    "path": "tests/hero-foot-support.test.ts",
+    "sha": "18eed140c68c277bbe76a3ac23a325e817ffb700",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "18eed140c68c277bbe76a3ac23a325e817ffb700"
+  },
+  {
+    "path": "tests/hero-upgrade-native.spec.ts",
+    "sha": "bb98b86d85a4ae317172f4078a7464e38d16bd63",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "bb98b86d85a4ae317172f4078a7464e38d16bd63"
+  },
+  {
+    "path": "tests/hero-upgrade-native.test.ts",
+    "sha": "e1d17bbeba0036cd21d8c6ab45d716d11de27582",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "e1d17bbeba0036cd21d8c6ab45d716d11de27582"
+  },
+  {
+    "path": "docs/QA-133-AIDE-CARRY-25DEC.md",
+    "sha": "886f3d945c003e9dab9a66d6ed4808b26e162e4c",
+    "mode": "100644",
+    "src": "carry",
+    "actual": "886f3d945c003e9dab9a66d6ed4808b26e162e4c"
+  },
+  {
+    "path": "art/caillebotis-porteur/CaillebotisPorteur.blend",
+    "sha": "dd9ef37099178455d869590af86ba20b6c452547",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "dd9ef37099178455d869590af86ba20b6c452547"
+  },
+  {
+    "path": "art/caillebotis-porteur/FABRICATION.md",
+    "sha": "e007e1eafeec25b0094d5018246aff3ba57c3420",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "e007e1eafeec25b0094d5018246aff3ba57c3420"
+  },
+  {
+    "path": "art/caillebotis-porteur/README.md",
+    "sha": "0bdcaf7ca444f3283cd9ac655eba7400335d60cf",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "0bdcaf7ca444f3283cd9ac655eba7400335d60cf"
+  },
+  {
+    "path": "art/caillebotis-porteur/SHA256SUMS",
+    "sha": "4c49f140995a152339a0a34dcb915717a4e9d09f",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "4c49f140995a152339a0a34dcb915717a4e9d09f"
+  },
+  {
+    "path": "art/caillebotis-porteur/construire.py",
+    "sha": "3a7e11474dd00760aca0e5fba01f7d909b95600c",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "3a7e11474dd00760aca0e5fba01f7d909b95600c"
+  },
+  {
+    "path": "art/caillebotis-porteur/measure-contrast.py",
+    "sha": "63b4ad84cb4642509918acce7a6c02dcdd075053",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "63b4ad84cb4642509918acce7a6c02dcdd075053"
+  },
+  {
+    "path": "art/caillebotis-porteur/native-320x480-casiers-45.png",
+    "sha": "b50f6b050edc05b134646e23fc8044bc4eda8f3b",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "b50f6b050edc05b134646e23fc8044bc4eda8f3b"
+  },
+  {
+    "path": "art/caillebotis-porteur/native-320x480.png",
+    "sha": "d5c3453d984815665f3342ba5d9e96e17a15e943",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "d5c3453d984815665f3342ba5d9e96e17a15e943"
+  },
+  {
+    "path": "art/caillebotis-porteur/native-844x390.png",
+    "sha": "d9878240dea2acf4fbdba02108457e7ca21b65cc",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "d9878240dea2acf4fbdba02108457e7ca21b65cc"
+  },
+  {
+    "path": "art/caillebotis-porteur/planche-prospective.png",
+    "sha": "7ba13d13b319731c60fa345da3006717a8ff57ee",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "7ba13d13b319731c60fa345da3006717a8ff57ee"
+  },
+  {
+    "path": "art/caillebotis-porteur/planche-prospective.svg",
+    "sha": "cf18351638fdb1dcca3485ef2b5f0587af8efa1a",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "cf18351638fdb1dcca3485ef2b5f0587af8efa1a"
+  },
+  {
+    "path": "art/caillebotis-porteur/preuves.log.gz",
+    "sha": "5856dcff4cac43365960d54408b8efa54a6e5e2c",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "5856dcff4cac43365960d54408b8efa54a6e5e2c"
+  },
+  {
+    "path": "art/caillebotis-porteur/raw-log-SHA256.json",
+    "sha": "c52560fb5f045dff44ce29e1f4e9577ce91fc689",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "c52560fb5f045dff44ce29e1f4e9577ce91fc689"
+  },
+  {
+    "path": "art/caillebotis-porteur/studio-comparatif.png",
+    "sha": "67233113ca3ea744a502d7ae00aadd9762692da7",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "67233113ca3ea744a502d7ae00aadd9762692da7"
+  },
+  {
+    "path": "art/caillebotis-porteur/studio-contrast.json",
+    "sha": "93165b9f682264eb17f866a60ac1de347f988036",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "93165b9f682264eb17f866a60ac1de347f988036"
+  },
+  {
+    "path": "art/caillebotis-porteur/studio-dessus.png",
+    "sha": "1f2aba421c9db480d48e9d3c6f6641c4698311e7",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "1f2aba421c9db480d48e9d3c6f6641c4698311e7"
+  },
+  {
+    "path": "art/caillebotis-porteur/studio-projection.json",
+    "sha": "7ed5b2266f476f530277ba6158830961047cff53",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "7ed5b2266f476f530277ba6158830961047cff53"
+  },
+  {
+    "path": "art/caillebotis-porteur/studio.py",
+    "sha": "892f129707a394aa79759a50596dc00fd766781d",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "892f129707a394aa79759a50596dc00fd766781d"
+  },
+  {
+    "path": "art/caillebotis-porteur/verification.log",
+    "sha": "40724e09d729fd65474d886fee5ade15fd30111c",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "40724e09d729fd65474d886fee5ade15fd30111c"
+  },
+  {
+    "path": "art/caillebotis-porteur/verifier-blender.py",
+    "sha": "3e03db96c59fe88ab918dd0cd7e4b00ac0c101f1",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "3e03db96c59fe88ab918dd0cd7e4b00ac0c101f1"
+  },
+  {
+    "path": "art/caillebotis-porteur/verifier.py",
+    "sha": "7dfd27bc498893c4d23b6762b529dc3d1cf3e0ee",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "7dfd27bc498893c4d23b6762b529dc3d1cf3e0ee"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/README.md",
+    "sha": "8e0eb3c53c2044be0379dcd4172382f46ddd49e7",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "8e0eb3c53c2044be0379dcd4172382f46ddd49e7"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/SHA256SUMS",
+    "sha": "6df5cca9f39dcf563bdaaacf714956f9f8b420c6",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "6df5cca9f39dcf563bdaaacf714956f9f8b420c6"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/capture-manifest.json",
+    "sha": "ef66c38ddfab8bef8c33822bca3cfbb47a19e659",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "ef66c38ddfab8bef8c33822bca3cfbb47a19e659"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/dist-check.log",
+    "sha": "415e02054fa0f4e275fa2a5ed40dcfd10cac5c23",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "415e02054fa0f4e275fa2a5ed40dcfd10cac5c23"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/exitcode",
+    "sha": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/last-run.json",
+    "sha": "cbcc1fbac11a74b608b2b3edc3a2ffd6ab639cb2",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "cbcc1fbac11a74b608b2b3edc3a2ffd6ab639cb2"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/list.log",
+    "sha": "bc36d8cb8f71cfac5f2771f60b27bcc1e38734dd",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "bc36d8cb8f71cfac5f2771f60b27bcc1e38734dd"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/report.json",
+    "sha": "5ddc1927651a33956c3149e56f48a35f3bb031fc",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "5ddc1927651a33956c3149e56f48a35f3bb031fc"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/run.log",
+    "sha": "e02648e2d5af87bc7f99e6f44f459d50fa4f163a",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "e02648e2d5af87bc7f99e6f44f459d50fa4f163a"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/screens/appoint-plancher-apres-retry.png",
+    "sha": "ffc35d3c29fca77094adc3c1e5ecf909249c3471",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "ffc35d3c29fca77094adc3c1e5ecf909249c3471"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/screens/apres-pose-1280x720.png",
+    "sha": "86a6939f130845352825886f4d66f8d0fd9a0909",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "86a6939f130845352825886f4d66f8d0fd9a0909"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/screens/apres-pose-320x480.png",
+    "sha": "161752f07061e363adbcb84178d040ec4fef2a53",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "161752f07061e363adbcb84178d040ec4fef2a53"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/screens/apres-pose-844x390.png",
+    "sha": "46dbdc8030e2e8673e0cbe961d8904b7535d115f",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "46dbdc8030e2e8673e0cbe961d8904b7535d115f"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/screens/avant-pose-1280x720.png",
+    "sha": "e91097dc4bdaa019bd7938331d9093b3faa54aca",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "e91097dc4bdaa019bd7938331d9093b3faa54aca"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/screens/avant-pose-320x480.png",
+    "sha": "a01fb705125d6537833199f93954669c1d1c8894",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "a01fb705125d6537833199f93954669c1d1c8894"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/screens/avant-pose-844x390.png",
+    "sha": "7fd4782a92e7855a0680c2d2a93abe0a6a2fe453",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "7fd4782a92e7855a0680c2d2a93abe0a6a2fe453"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/screens/dernier-acces-refus-1280x720.png",
+    "sha": "28514fd17bf1633bf922505485fbc1502a338cf8",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "28514fd17bf1633bf922505485fbc1502a338cf8"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/screens/dernier-acces-refus-320x480.png",
+    "sha": "14b299c1ee71764b8d530d855405031cff46e58c",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "14b299c1ee71764b8d530d855405031cff46e58c"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/screens/porteur-authentique.png",
+    "sha": "938683d675bd7436ba7c7045956cd5734debdea6",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "938683d675bd7436ba7c7045956cd5734debdea6"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/screens/porteur-casier-j5-paysage.png",
+    "sha": "474fb0ba9fbd2af78103f742b738eecf0f6e7b8f",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "474fb0ba9fbd2af78103f742b738eecf0f6e7b8f"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/screens/porteur-provisoire.png",
+    "sha": "ac9c48759975ea8ed8ede623221c2dc7f9fb67da",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "ac9c48759975ea8ed8ede623221c2dc7f9fb67da"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-chrome-25dec/tree.log",
+    "sha": "41786b272daa2eb180e5061808bf724d66a1f36b",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "41786b272daa2eb180e5061808bf724d66a1f36b"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/PLAN.md",
+    "sha": "dad755859720c42bd2c8c00aca5fb3ff7e974615",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "dad755859720c42bd2c8c00aca5fb3ff7e974615"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/README.md",
+    "sha": "a7092aac0bb3dee70a88279838a9f5992a42af0b",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "a7092aac0bb3dee70a88279838a9f5992a42af0b"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/SHA256SUMS",
+    "sha": "654d42a02f502ec445d25b8639ba41492b04096a",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "654d42a02f502ec445d25b8639ba41492b04096a"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/art-delta.log",
+    "sha": "898ca15118aa304a1a9f4e63135d95853e17c79a",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "898ca15118aa304a1a9f4e63135d95853e17c79a"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/build.log",
+    "sha": "8adbb8937549f20bb3d0aa37ff2bd37742c2a900",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "8adbb8937549f20bb3d0aa37ff2bd37742c2a900"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/ci.log",
+    "sha": "1f07a4f0057fd5e87416b12ce647f0a3fc1aa2e6",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "1f07a4f0057fd5e87416b12ce647f0a3fc1aa2e6"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/dist-manifest.json",
+    "sha": "cad2fbf8cd4b9eeb792415d2bb33c15d86ab693f",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "cad2fbf8cd4b9eeb792415d2bb33c15d86ab693f"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/green-module.log",
+    "sha": "ed1fbb31d8d33f1c950ab94aaf0c882ea56e6c02",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "ed1fbb31d8d33f1c950ab94aaf0c882ea56e6c02"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/inventory-delta.json",
+    "sha": "9c6aea186ce16bcfa95888c2a09604a067ea28d4",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "9c6aea186ce16bcfa95888c2a09604a067ea28d4"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/inventory-raw.json.gz",
+    "sha": "a4460deae6f4ee9076d69cff094206872dca25bc",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "a4460deae6f4ee9076d69cff094206872dca25bc"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/inventory.stderr",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/native.log.gz",
+    "sha": "6b49f97e33c84f18e5f7617b26e5800e19646a74",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "6b49f97e33c84f18e5f7617b26e5800e19646a74"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/old-reader.log",
+    "sha": "29bf06a488ca554b90a1d8d11f47315c9dfab2c2",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "29bf06a488ca554b90a1d8d11f47315c9dfab2c2"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/reader-fixture-SHA256SUMS.txt",
+    "sha": "cbdc6ad923a54387232757fc5844b19514cd0ecf",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "cbdc6ad923a54387232757fc5844b19514cd0ecf"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/reader-fixture-fresh.log",
+    "sha": "ecbd4fdc9ba421899797d237f3008387cffe293b",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "ecbd4fdc9ba421899797d237f3008387cffe293b"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/red-native.log",
+    "sha": "d74b8edf95c813920414ad784eacc8c4f31ba517",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "d74b8edf95c813920414ad784eacc8c4f31ba517"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/source-files.json",
+    "sha": "e16e4415625014bbe2ea022de7bfe2c5cc0e7a17",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "e16e4415625014bbe2ea022de7bfe2c5cc0e7a17"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/tree.log",
+    "sha": "41786b272daa2eb180e5061808bf724d66a1f36b",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "41786b272daa2eb180e5061808bf724d66a1f36b"
+  },
+  {
+    "path": "docs/preuves/caillebotis-porteur-133-cpu-25dec/type.log",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+  },
+  {
+    "path": "docs/qa/upgrade-visual-completeness-25dec/README.md",
+    "sha": "dd7f540544aeffb82fe3b02fc5d7db1846340be7",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "dd7f540544aeffb82fe3b02fc5d7db1846340be7"
+  },
+  {
+    "path": "src/assets/caillebotis-porteur.glb",
+    "sha": "9dbdfd26e936385a16ffd52d7d7aaa6405c00060",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "9dbdfd26e936385a16ffd52d7d7aaa6405c00060"
+  },
+  {
+    "path": "src/floor-bearing-visual.ts",
+    "sha": "61a160632c6647cb8f218db0e460d917dee5df23",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "61a160632c6647cb8f218db0e460d917dee5df23"
+  },
+  {
+    "path": "tests/floor-bearing-visual.spec.ts",
+    "sha": "7391ed81c412943f3bb3ea36a92020df41e3b91e",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "7391ed81c412943f3bb3ea36a92020df41e3b91e"
+  },
+  {
+    "path": "tests/floor-bearing-visual.test.ts",
+    "sha": "72696a198c0cb00343d63f6861ea8df3c6787adf",
+    "mode": "100644",
+    "src": "floor",
+    "actual": "72696a198c0cb00343d63f6861ea8df3c6787adf"
+  },
+  {
+    "path": "art/ui-construction-formes-25dec/planche-prospective.svg",
+    "sha": "7cc071f4ff66990314628fa716a9e3401983edf7",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "7cc071f4ff66990314628fa716a9e3401983edf7"
+  },
+  {
+    "path": "docs/CONSTRUCTION-FORMES-UI-PROSPECTIVE-25DEC.md",
+    "sha": "225edfac59e1bc390767ada9e2efb3cd1a45df4b",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "225edfac59e1bc390767ada9e2efb3cd1a45df4b"
+  },
+  {
+    "path": "docs/QA-CONSTRUCTION-FORMES-UI-25DEC.md",
+    "sha": "7dd552ae4547fc1d66efa977a7a70c96d7c638eb",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "7dd552ae4547fc1d66efa977a7a70c96d7c638eb"
+  },
+  {
+    "path": "docs/QA-CONSTRUCTION-FORMES-UI-CAMP-25DEC.md",
+    "sha": "5bfe977a26e16928df01f627e9f161033bc98f16",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "5bfe977a26e16928df01f627e9f161033bc98f16"
+  },
+  {
+    "path": "docs/QA-CONSTRUCTION-FORMES-UI-CHROME-PARTIEL-25DEC.md",
+    "sha": "dfc729b7b3a94585d6ae52708cdc32a50c6bb577",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "dfc729b7b3a94585d6ae52708cdc32a50c6bb577"
+  },
+  {
+    "path": "docs/QA-CONSTRUCTION-FORMES-UI-FINAL-25DEC.md",
+    "sha": "0ced5d6e4ef48ff1ad99c74ed0e62323878459f0",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "0ced5d6e4ef48ff1ad99c74ed0e62323878459f0"
+  },
+  {
+    "path": "docs/QA-CONSTRUCTION-FORMES-UI-RED-25DEC.md",
+    "sha": "43d5367048459942a0260048cbc23993fe914f2f",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "43d5367048459942a0260048cbc23993fe914f2f"
+  },
+  {
+    "path": "docs/proofs/ui-formes-chrome-historique-25dec.log",
+    "sha": "25eb91f79f28abb4269581832e1868a648a0cb8d",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "25eb91f79f28abb4269581832e1868a648a0cb8d"
+  },
+  {
+    "path": "docs/proofs/ui-formes-native-25dec.log",
+    "sha": "1dd930525f0bf41a7adfc54dcec4caf8010e5273",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "1dd930525f0bf41a7adfc54dcec4caf8010e5273"
+  },
+  {
+    "path": "src/construction-formes-ui.ts",
+    "sha": "4fe210ea2fec3776a790bfeefa792d854dbd39d1",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "4fe210ea2fec3776a790bfeefa792d854dbd39d1"
+  },
+  {
+    "path": "tests/construction-formes-ui.spec.ts",
+    "sha": "4b738fec7727e5cc9dc165c69d329e7b62dea20b",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "4b738fec7727e5cc9dc165c69d329e7b62dea20b"
+  },
+  {
+    "path": "tests/construction-formes-ui.test.ts",
+    "sha": "d1f099cff8343932f79a0d51a153d3f81fe89d8d",
+    "mode": "100644",
+    "src": "ui",
+    "actual": "d1f099cff8343932f79a0d51a153d3f81fe89d8d"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/HerosLisibiliteV2.blend",
+    "sha": "d1eb8d176cb0e065af8ad76ee5b78cea8b715240",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "d1eb8d176cb0e065af8ad76ee5b78cea8b715240"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/PLAN.md",
+    "sha": "65ebe63be090e5273dea542f2090a3cba4c4ca89",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "65ebe63be090e5273dea542f2090a3cba4c4ca89"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/QA-FABRICATION-V2.md",
+    "sha": "4cc135af49f3b1ab550a411baa4654371ca9996d",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "4cc135af49f3b1ab550a411baa4654371ca9996d"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/README.md",
+    "sha": "7fd7f0f3cf0973fab0971c8c6987f773ffe14c17",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "7fd7f0f3cf0973fab0971c8c6987f773ffe14c17"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/audit-poses.py",
+    "sha": "6ad860dade2d9bf07b6044c43d1173a140edf1c8",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "6ad860dade2d9bf07b6044c43d1173a140edf1c8"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/baseline-audit.json.gz",
+    "sha": "d7ba31e73af7d3da47b1056f1340fe40b5ca9ed3",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "d7ba31e73af7d3da47b1056f1340fe40b5ca9ed3"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/baseline-audit.log",
+    "sha": "9892fd36950088a2e71c07fbae0d4433294650b1",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "9892fd36950088a2e71c07fbae0d4433294650b1"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/candidate-01/candidate-audit.log",
+    "sha": "f44c0b5c81e556a9788d7ee79bcba10dcebcfee3",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "f44c0b5c81e556a9788d7ee79bcba10dcebcfee3"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/candidate-01/fabriquer-v2.py",
+    "sha": "e69455688937bbf94eef85e448a11b57bb7a7741",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "e69455688937bbf94eef85e448a11b57bb7a7741"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/candidate-audit.json.gz",
+    "sha": "3548817dd31d256551ffc9d9cbdb64294ee1acc2",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "3548817dd31d256551ffc9d9cbdb64294ee1acc2"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/candidate-audit.log",
+    "sha": "ca7748875b8dc744e86618c164be2dcd78570449",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "ca7748875b8dc744e86618c164be2dcd78570449"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/candidate01-audit.json.gz",
+    "sha": "a158eb1a225a33f481ee0c1e33ec962d519708ae",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "a158eb1a225a33f481ee0c1e33ec962d519708ae"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/fabriquer-v2.py",
+    "sha": "24224994a0a3aa575a88fac28dc5e3f5992a2e60",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "24224994a0a3aa575a88fac28dc5e3f5992a2e60"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/fabriquer.log",
+    "sha": "2d4c6149f2ab7d33022f0a9e85803c247903a8e3",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "2d4c6149f2ab7d33022f0a9e85803c247903a8e3"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/generer-planche.py",
+    "sha": "aaa678a4ab450290fecbb4f43393d3911b8ab293",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "aaa678a4ab450290fecbb4f43393d3911b8ab293"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/heros-lisibilite-v2-pigments.png",
+    "sha": "30a29f2bef85f4425a3186115789ff8ef6b490dd",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "30a29f2bef85f4425a3186115789ff8ef6b490dd"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/heros-lisibilite-v2.glb",
+    "sha": "3ff26a1cb567d00555202a665bb1b886093e7404",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "3ff26a1cb567d00555202a665bb1b886093e7404"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/native-samples-red-contact-diagnostic.log",
+    "sha": "4ef69ef86eab125086c9876ebbde552fee33f966",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "4ef69ef86eab125086c9876ebbde552fee33f966"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/native-samples-red-jpeg.log",
+    "sha": "493284c527a289771bc725b7bbde1e07eabf0040",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "493284c527a289771bc725b7bbde1e07eabf0040"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/native-samples.log",
+    "sha": "3f5f9a0494c2618978372cc1d33321b0879cc505",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "3f5f9a0494c2618978372cc1d33321b0879cc505"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/peindre-v2.py",
+    "sha": "d6a80afb448347947de68129d6eb255e66b2737c",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "d6a80afb448347947de68129d6eb255e66b2737c"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/planche-haches-alternatives.svg",
+    "sha": "81e7ed43d614c85ab7eb2f6853bd6135fa0d646d",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "81e7ed43d614c85ab7eb2f6853bd6135fa0d646d"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/planche-haches-ui.svg",
+    "sha": "277a86905ebc2f9af22e71e2db8ad13a3ca9bb03",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "277a86905ebc2f9af22e71e2db8ad13a3ca9bb03"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/pose-samples.mjs",
+    "sha": "9232b6feaf629e744805d7d860b0ef3b48e1493d",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "9232b6feaf629e744805d7d860b0ef3b48e1493d"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/studio-crops-v2.png",
+    "sha": "b333e3413d6b3d932455c30777734159e97fe322",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "b333e3413d6b3d932455c30777734159e97fe322"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/studio-crops.py",
+    "sha": "c6b165316f1fb013ae106eb5f3bb2299ff2a1503",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "c6b165316f1fb013ae106eb5f3bb2299ff2a1503"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/studio-natif-v2.png",
+    "sha": "0d81abacc291cb69aa8717118550a74003216a40",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "0d81abacc291cb69aa8717118550a74003216a40"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/studio-pieces-v2.png",
+    "sha": "10f7e9a5e71857203802243107516f51efdaff9c",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "10f7e9a5e71857203802243107516f51efdaff9c"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/studio-v2.py",
+    "sha": "cfc22590322d457e24d81c4e0aa1bf8098f60393",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "cfc22590322d457e24d81c4e0aa1bf8098f60393"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/studio.log",
+    "sha": "ffe5a6396e7ba6f34230908b9557578266c94231",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "ffe5a6396e7ba6f34230908b9557578266c94231"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/verifier-pack-green.log",
+    "sha": "1b487184b8fd7ad2696aa6fb1bb4f4a86c8703d3",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "1b487184b8fd7ad2696aa6fb1bb4f4a86c8703d3"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/verifier-pack-red.log",
+    "sha": "8cf84850dacefda0b8bc33b6afa841c8359eb02f",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "8cf84850dacefda0b8bc33b6afa841c8359eb02f"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/verifier-pack-v2.py",
+    "sha": "beb74b58f5ae0308425cf3a822a21b78c28f0d23",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "beb74b58f5ae0308425cf3a822a21b78c28f0d23"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/verifier-sources-v2.py",
+    "sha": "5fe612323b421d6137928359f3e1b4a98704806d",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "5fe612323b421d6137928359f3e1b4a98704806d"
+  },
+  {
+    "path": "art/heros-lisibilite-v2/verifier-sources.log",
+    "sha": "4df27cea9dbb4bd896bb69eb17150a8a4bf60ef0",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "4df27cea9dbb4bd896bb69eb17150a8a4bf60ef0"
+  },
+  {
+    "path": "docs/QA-HACHES-V2-RUNTIME-133-25DEC.md",
+    "sha": "7b401f8042ae9300f557f52899fceab3509eff72",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "7b401f8042ae9300f557f52899fceab3509eff72"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/PLAN-runtime.md",
+    "sha": "16484fb51444d55ab5b2eb77289b5e29c222d89d",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "16484fb51444d55ab5b2eb77289b5e29c222d89d"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/audit-runtime-poses.py",
+    "sha": "f4dc4658a33c481b90a29066e28e90980e293ad9",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "f4dc4658a33c481b90a29066e28e90980e293ad9"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/build.log",
+    "sha": "86485d4e16072a90a51ef0218be39715a95da9bf",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "86485d4e16072a90a51ef0218be39715a95da9bf"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/ci.log",
+    "sha": "629b94f1f2dcf68f66e34a7c55e55b53e3cb2bd8",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "629b94f1f2dcf68f66e34a7c55e55b53e3cb2bd8"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/dist-manifest.json",
+    "sha": "91523932a6ff0dc439346d907fad9d24986a2195",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "91523932a6ff0dc439346d907fad9d24986a2195"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/hero-v2-green-first.log",
+    "sha": "86320cc7efa72b1f9cc4e96613c7cb727494911d",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "86320cc7efa72b1f9cc4e96613c7cb727494911d"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/hero-v2-red.log",
+    "sha": "975de04e1857fb47828040089aae1eaa66187ba1",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "975de04e1857fb47828040089aae1eaa66187ba1"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/hero-v2-targeted.log",
+    "sha": "72392f5653bd15bb63dc8a6dfb7da54fbf572dcb",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "72392f5653bd15bb63dc8a6dfb7da54fbf572dcb"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/inventory-cases.json",
+    "sha": "80bcbaa5889563f95efb47848c09c20fa1489a01",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "80bcbaa5889563f95efb47848c09c20fa1489a01"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/native.log",
+    "sha": "e0821bb881e46a8625737ae60193a964acde7085",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "e0821bb881e46a8625737ae60193a964acde7085"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/pose-runtime-native.mjs",
+    "sha": "d973433722c84b89edaae4386a72afa725a37d8c",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "d973433722c84b89edaae4386a72afa725a37d8c"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/runtime-audit.json",
+    "sha": "48114d311584aa84c4dbf27d5f1a40caf7bb7cff",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "48114d311584aa84c4dbf27d5f1a40caf7bb7cff"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/runtime-audit.log",
+    "sha": "10e444e95551ed12e3f5325fc9f477efb412c543",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "10e444e95551ed12e3f5325fc9f477efb412c543"
+  },
+  {
+    "path": "docs/proofs/haches-v2-runtime-133-25dec/runtime-poses.log",
+    "sha": "081ea1dbdb9f87f73ea5ba39a8768051a74eadc2",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "081ea1dbdb9f87f73ea5ba39a8768051a74eadc2"
+  },
+  {
+    "path": "src/assets/heros-lisibilite-v2.glb",
+    "sha": "3ff26a1cb567d00555202a665bb1b886093e7404",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "3ff26a1cb567d00555202a665bb1b886093e7404"
+  },
+  {
+    "path": "tests/hero-v2-native.test.ts",
+    "sha": "dc55ceb197e790e577a83cd44df74fd8ef94483f",
+    "mode": "100644",
+    "src": "v2",
+    "actual": "dc55ceb197e790e577a83cd44df74fd8ef94483f"
+  }
+]

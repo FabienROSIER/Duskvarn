@@ -1,0 +1,785 @@
+[
+  {
+    "path": "docs/preuves/staging-134-25dec/PLAN.md",
+    "sha": "e99a225a3753016442fd8f585b20651732bf0ce0",
+    "size": 1142,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/README.md",
+    "sha": "cea52596961b776769b8dfa320070e7b19beccbc",
+    "size": 2648,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/SHA256SUMS",
+    "sha": "e84222f21d34569eba3288ac37df501ab28e97ac",
+    "size": 1159,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/build.log",
+    "sha": "9be53b3fb354d7dff645dbbf7b646370de4170f2",
+    "size": 7957,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/dist-comparison.json",
+    "sha": "79206936e456210a25a8b685a450d0f03db5dbde",
+    "size": 424,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/dist-manifest.json",
+    "sha": "1048d27c54f17c9c787d74d96608228b3255a4fe",
+    "size": 13694,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/five-source-delta.json",
+    "sha": "e4db2b67f7ff2720bcb7aa83868eb607921a06be",
+    "size": 1635,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/inventory-comparison.json",
+    "sha": "1acde1d129a3992e30d525a7a8bb023166b2bfaa",
+    "size": 135,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/inventory-expurge.json.gz",
+    "sha": "e711d089b400c285ec701f2199b7cd7d3be37bea",
+    "size": 45054,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/inventory-raw-SHA256.json",
+    "sha": "341137ce452c551d4745cba5642f70229fd18329",
+    "size": 338,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/inventory.stderr",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/tree-after.log",
+    "sha": "8f1808a074e1b0370d8e432d1f82c471ecfa4d92",
+    "size": 58,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/tree-parent.log",
+    "sha": "ad4dc029a43dd129d1809dbd55060aba2a4402d0",
+    "size": 58,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/tree.log",
+    "sha": "8f1808a074e1b0370d8e432d1f82c471ecfa4d92",
+    "size": 58,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/staging-134-25dec/type.log",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "stage"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/PLAN.md",
+    "sha": "10090d0793a555fbf3515db84c57869320bfb4b1",
+    "size": 2018,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/README.md",
+    "sha": "f0dee90bee54f57fd97d711dac18f66c68d0d532",
+    "size": 3457,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/SHA256SUMS",
+    "sha": "4e25bd49301d40966baea9688a315ce107c1a518",
+    "size": 2171,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/audit-provenance-reparent.md",
+    "sha": "2fc719c670c51dc4502777e9570c75c46b5f9865",
+    "size": 6819,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/bake-before.sha",
+    "sha": "8265308214249bff29ff220d300fde55256ee127",
+    "size": 97,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/bake-repro.log",
+    "sha": "f894c03555c73f4f254ba354f99e1341e25ef00d",
+    "size": 35,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/build.log",
+    "sha": "44cf6fc481fcafc8f4078f614451f3cdb39beca0",
+    "size": 7957,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/ci.log",
+    "sha": "8d1e35f4f448bf51787b3f294a907c5c4ac21dbd",
+    "size": 237,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/corpus-delta.json",
+    "sha": "0a0cde9257e29654d492d143d6988f3c623491a9",
+    "size": 493,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/dist-delta.json",
+    "sha": "bb4388d23d382bb25216bf54a07e9d2f8a889c16",
+    "size": 2510,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/dist-manifest.json",
+    "sha": "a1589585459daae89cc27bb495a4ee3f278699c1",
+    "size": 13694,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/green-targeted.log",
+    "sha": "ab574a80f1defb5bd658946e15da5ebaed109378",
+    "size": 1452,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/inventory-expurge.json.gz",
+    "sha": "86d60f62616fc97f1359aa3331f4ff3dc80a2805",
+    "size": 45057,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/inventory-raw-SHA256.json",
+    "sha": "9fdc9eceb2e327b0f7cacf0832d26c5e7f713728",
+    "size": 234,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/inventory.stderr",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/legacy-assertion.diff",
+    "sha": "b69f980c427ffb6dc46e1b3025ea258df108695e",
+    "size": 1567,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/native.log.gz",
+    "sha": "1f87848a283af8783420f5a27324190345051fcc",
+    "size": 48478,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/old-reader.log",
+    "sha": "074a9687f25b3022fc96e1144f88f3a78e2b5f30",
+    "size": 444,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/reader-fixture-SHA256SUMS.txt",
+    "sha": "cbdc6ad923a54387232757fc5844b19514cd0ecf",
+    "size": 620,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/reader-fixture-fresh.log",
+    "sha": "6900cc5dd1af9de22ee001d796798ce806d28c43",
+    "size": 2309,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/red.log",
+    "sha": "cb4135d36c96bcf5713248adacdbef3a854548c7",
+    "size": 3281,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/render.diff",
+    "sha": "a383c3649d30592eb58022c81ba5214bc97f9077",
+    "size": 3438,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/reparent-no-renames.json.gz",
+    "sha": "804ae56ec9f5faa755643346761950e476d4d3ef",
+    "size": 11289,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/technical-path-redactions.json",
+    "sha": "e0544525c4c96527f95bbc62eb11866a7c6b7fa7",
+    "size": 675,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/tree-parent.log",
+    "sha": "8f1808a074e1b0370d8e432d1f82c471ecfa4d92",
+    "size": 58,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/tree.log",
+    "sha": "ca6150a1dd886bc02571ffcbb33d2fd44bba2f76",
+    "size": 58,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-25dec/type.log",
+    "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/README.md",
+    "sha": "6965527d5d69d73ec641270d82d456a706155ef0",
+    "size": 2946,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/SHA256SUMS",
+    "sha": "cac7a8bd144d7329bedc425d78218a6b4aae7642",
+    "size": 2583,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/capture-manifest.json",
+    "sha": "45691a656ff07e5e7ceee9dba6f52051b31053fe",
+    "size": 1596,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/dist-after.log",
+    "sha": "58180eaa1183bc983166b13948d38c0f3db45e96",
+    "size": 48,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/dist-check.log",
+    "sha": "5f6f53fe8441b941b9a9a3b661a1b1f8aea62008",
+    "size": 27,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/draw-proof.json",
+    "sha": "3679cd31d7c09140b1708a37573f9b6409168ba2",
+    "size": 827,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/history1-exitcode",
+    "sha": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+    "size": 2,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/history1-last-run.json",
+    "sha": "cbcc1fbac11a74b608b2b3edc3a2ffd6ab639cb2",
+    "size": 45,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/history1-report-expurge.json",
+    "sha": "e59439d3b89cb54540e62f9ae5672349e1fa9ece",
+    "size": 4348,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/history1-run.log",
+    "sha": "e35a1fba6e22a9d98b5c4ee9645907a01a96f140",
+    "size": 933,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/history2-exitcode",
+    "sha": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+    "size": 2,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/history2-last-run.json",
+    "sha": "cbcc1fbac11a74b608b2b3edc3a2ffd6ab639cb2",
+    "size": 45,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/history2-report-expurge.json",
+    "sha": "d0ed62553c300907883f18eb65abb3baef41d592",
+    "size": 4289,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/history2-run.log",
+    "sha": "154ccc473b40a8246eea85230e42cacd99512eb2",
+    "size": 882,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/list.log",
+    "sha": "f0419fb54cd11687b8e3666f25ca959e068af8ef",
+    "size": 323,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/probe-SHA256SUMS.txt",
+    "sha": "6423a633b2a03b0fecbe078523a5c60950dca0be",
+    "size": 246,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/probe-after.log",
+    "sha": "43049b2fb15c969b8aced1bff376d882e6dbaf10",
+    "size": 60,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/probe-exitcode",
+    "sha": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+    "size": 2,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/probe-last-run.json",
+    "sha": "cbcc1fbac11a74b608b2b3edc3a2ffd6ab639cb2",
+    "size": 45,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/probe-report-expurge.json",
+    "sha": "eb0dd91b9092efd7730b5e9a77a25a8f22186c13",
+    "size": 4301,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/probe-run.log",
+    "sha": "37d7340b191adfb265b721af1324a859f4d8c166",
+    "size": 877,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/probe-source.ts.txt",
+    "sha": "e86b276788b9f3e0946169c94b666214dad13b7b",
+    "size": 6985,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/reports-raw-SHA256.json",
+    "sha": "4b5c187dbf2afa5ac556bdffc713bb1cacf590e9",
+    "size": 1213,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/screens/01-foyer-pluie-eteint-pc.png",
+    "sha": "6fea2456310e1d6d2d7a19685054a41e42558ee9",
+    "size": 439202,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/screens/02-foyer-sous-toit-retry-pc.png",
+    "sha": "ff31a2577a9024c911fc9ba2cb2e0e84d9bc1130",
+    "size": 450760,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/screens/flamme-blender-panne.png",
+    "sha": "d9b0134f036d3aa4e8582422dc107427a8b94b54",
+    "size": 249502,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/screens/flamme-blender-retry.png",
+    "sha": "17ffa358c68e50b34ff010febc192d22bfeb086c",
+    "size": 252611,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/screens/flamme-eteinte.png",
+    "sha": "91a760db41f5f31addd7bd8af5dbb5a888f8b2f1",
+    "size": 229718,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/tree-after.log",
+    "sha": "ca6150a1dd886bc02571ffcbb33d2fd44bba2f76",
+    "size": 58,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "docs/preuves/flamme-rivage-sync-134-chrome-25dec/tree.log",
+    "sha": "ca6150a1dd886bc02571ffcbb33d2fd44bba2f76",
+    "size": 58,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "scripts/da/bake-rivage-flame.py",
+    "sha": "95d6fb11552ce6a0d6b1095ea73cca1e6310dd14",
+    "size": 2200,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "src/render.ts",
+    "sha": "8a202bd7878efc58bbe26d146544b2d874816660",
+    "size": 185865,
+    "mode": "100644",
+    "type": "blob",
+    "add": false,
+    "k": "flame"
+  },
+  {
+    "path": "src/rivage-flame-baked-data.ts",
+    "sha": "6a7e84ed81e04ef3e6ab9e6a7259730f4eb0bf7b",
+    "size": 41506,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "src/rivage-flame-baked.ts",
+    "sha": "6a655a8680d0b6ecb6774a9d79aac1eb4b79297d",
+    "size": 944,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "tests/rivage-flame-baked.test.ts",
+    "sha": "67423cb804678e3d889532dd2ca5ae6179cd2386",
+    "size": 7008,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "flame"
+  },
+  {
+    "path": "tests/rivage-resources-baked.test.ts",
+    "sha": "bb300e89f9aa716ed4505b79e9248f80d2e7b08d",
+    "size": 6720,
+    "mode": "100644",
+    "type": "blob",
+    "add": false,
+    "k": "flame"
+  },
+  {
+    "path": "docs/QA-JONCTIONS-PAROIS-CONTIGUES-25DEC.md",
+    "sha": "d3541e6c1d05917331fc62e67a84f49a68a65d60",
+    "size": 6224,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "junction"
+  },
+  {
+    "path": "docs/QA-JONCTIONS-PAROIS-CONTIGUES-CHROME-25DEC.md",
+    "sha": "a0d6d089c33b999aba223f0ceb7b86e329ca9d3e",
+    "size": 3455,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "junction"
+  },
+  {
+    "path": "docs/QA-JONCTIONS-PAROIS-CONTIGUES-CHROME-RED-25DEC.md",
+    "sha": "cc0e6f866bdfbecf777092230e1cc5b0937963bf",
+    "size": 2666,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "junction"
+  },
+  {
+    "path": "docs/QA-JONCTIONS-PAROIS-CONTIGUES-PLAN-25DEC.md",
+    "sha": "28222c8f2c2fba65f696ff3fd2e15fa72088638c",
+    "size": 4169,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "junction"
+  },
+  {
+    "path": "docs/proofs/jonctions-parois-contigues-chrome-844-25dec.log",
+    "sha": "2b52d7fcb9e596e8ada90467e17dafa9f53e766a",
+    "size": 920,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "junction"
+  },
+  {
+    "path": "docs/proofs/jonctions-parois-contigues-native-25dec.log",
+    "sha": "10bcb3902438e8b3509ed046518abab7461a5aec",
+    "size": 144224,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "junction"
+  },
+  {
+    "path": "src/jonctions.ts",
+    "sha": "bc7fd7a686acf19c85773bb11b733a8d7758b838",
+    "size": 7973,
+    "mode": "100644",
+    "type": "blob",
+    "add": false,
+    "k": "junction"
+  },
+  {
+    "path": "tests/jonctions-parois-contigues-browser.spec.ts",
+    "sha": "ef3044e8c17204d1536d5ced508320f9a8e50336",
+    "size": 10683,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "junction"
+  },
+  {
+    "path": "tests/jonctions-parois-contigues.test.ts",
+    "sha": "12ebc4d15270655507441d0ef0e39b9fd79dd14a",
+    "size": 11745,
+    "mode": "100644",
+    "type": "blob",
+    "add": true,
+    "k": "junction"
+  }
+]

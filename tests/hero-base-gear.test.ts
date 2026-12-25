@@ -12,7 +12,7 @@ const owned={...frame,equippedPic:true,equippedCape:true,action:actionPose({kind
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
 async function real(name:string){
  const b=await readFile(new URL(name,root));const loader=new GLTFLoader();
- loader.register(()=>({name:'CPU_GEOMETRY_ONLY',loadTexture(){return Promise.resolve(new Texture({width:256,height:128}));}}));
+ loader.register(()=>({name:'CPU_GEOMETRY_ONLY',loadTexture(){return Promise.resolve(new Texture({width:name==='heros-lisibilite-v2.glb'?512:256,height:name==='heros-lisibilite-v2.glb'?256:128}));}}));
  return (await loader.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),root.href)).scene;
 }
 type Hero=Awaited<ReturnType<typeof makeBlenderHero>>;

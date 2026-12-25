@@ -1,0 +1,8 @@
+# Validation Chromium — arrêt RED et correction d'oracle
+
+- Première invocation, wrapper /usr/bin/chromium, échec d'infrastructure avant assertion (binaire absent, exit127). Log local SHA256 266769d4b49bb27805b0d189c8a15855fd94736efd2f3a531b976f3eb5be0699. Aucune conclusion jeu.
+- Chromium ELF cloud réel, CPU5–8, worker1, retry0, maxfail1, trace off, délais intacts : 320×480 GREEN (31,9 s), 844×390 RED (22,5 s), troisième non exécuté. SHA256 log local 8ae2a73e03de1b3656a29d354b5f62a9f1b6801852dca93bd0f36d7e3d8ce800.
+- Le RED concernait exclusivement un oracle neuf (virgule à la place du point médian). Observation réelle : `<p data-valid="false">Il faut 3 bois · 1 pierre</p>`. Source historique inchangée : world.ts ligne 505 costText joint les coûts par « · » ; ligne 998 refus natif préexistant. L'ancien scénario caillebotis attend déjà ce séparateur. Les autres assertions d'identité 844 avaient passé ; le refus était correct.
+- Correction test-only approuvée, commit 2703de92e59205a90c266ee8f6eddc4347e51fe9 : exact `toHaveText('Il faut 3 bois · 1 pierre')` et garde supplémentaire `data-valid=false`, au lieu de substring mal orthographié. Aucun ancien test, aucun code du jeu et aucun seuil/délai/fixture modifié. Dist empreinte manifeste SHA256 99f87f46282b12952c3d403c075d8bf5120aa11c381879042960595c33080be2 ; revérification après exécution prévue.
+- Capture réelle 320 inspectée : SHA256 f35da895fa26ff4aa1d9d996c18552d6c95c15b8b8dbe9c16619e75c5aa0456f, pictogramme lisible et commandes sans chevauchement.
+- Relance unique autorisée en cours, stop au premier nouveau RED. Aucun merge/publication.

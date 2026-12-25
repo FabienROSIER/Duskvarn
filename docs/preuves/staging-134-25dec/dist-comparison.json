@@ -1,0 +1,18 @@
+{
+  "files": 86,
+  "same_paths": true,
+  "same_bytes_except_index": 85,
+  "glb_unchanged": 49,
+  "changed": [
+    "index.html"
+  ],
+  "old_index": {
+    "bytes": 48380,
+    "sha256": "8f97f977bff124e692b69e0ebccedb19ede1bbd3f415e229337d5b0365aa1c3c"
+  },
+  "new_index": {
+    "bytes": 48380,
+    "sha256": "7bc0ad543d83be14db411e7ef540c1215a2c49c7e536a96504472a31e3e1843b"
+  },
+  "only_change": "v0.1.133 \u2192 v0.1.134"
+}

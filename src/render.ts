@@ -5,6 +5,8 @@ import {planExtension,validateExtension} from './construction-extension.ts';
 import {makeJ2Pack,mountJ2,j2MountKey,clearJ2,j2PreviewKey,projectJ2Bounds,j2FrameCorrection,j2BoundsExposed} from './construction-j2-render.ts';
 import {planPlatform,type Platform} from './construction-elevation.ts';
 import {mountedSupplyPart} from './approvisionnement-visual.ts';
+import {legacyBuildingShore} from './rive-ouvrages.ts';
+import {makeFloorBearing,floorVariant,floorMountState,floorSupplyReady,type FloorVisual} from './floor-bearing-visual.ts';
 import {makeStationUpgrades,stationVariant,replaceStationMesh,stationUpgradeMounted,mountedStationPart,type StationUpgradeName,type StationVisual} from './station-upgrades.ts';
 import {floorContains,SQUARE_WALK_SURFACE} from './construction-support.ts';
 import {floorRayHit,floorPreview,selectedSquare} from './construction-floor-display.ts';
@@ -20,6 +22,7 @@ import {createCalcaireAssetSlot,calcaireRetryUrl} from './calcaire-asset-slot.ts
 import {mountAiguilles,detachCalcaire,aiguillesCalcaireName} from './calcaire-visual.ts';
 import {makeClochesQuayView,makeQuaiCloches} from './quai-cloches-blender.ts';
 import {rivageBakedGeometry} from './rivage-resources-baked.ts';
+import {makeRivageFlame} from './rivage-flame-baked.ts';
 import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
 import {makeFenetre} from './fenetre-blender.ts';
 import {makeFenetreII,createWindowIIMount,applyWindowIIState,mountedWindowIIRig,windowIIMountKey} from './fenetre-ii-blender.ts';
@@ -153,7 +156,6 @@ const glintMat = new T.MeshBasicMaterial({ color: 0xefd5a2, transparent: true, o
 const warnMat = new T.MeshBasicMaterial({ color: 0xfb9870, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide });
 
 // The drawing kit merges authored mesh instances and world effects into vertex-colour batches.
-const sharp = new T.IcosahedronGeometry(1, 0);
 const pivotY = v3(0, 1, 0);
 class Clay {
   private p: number[] = [];
@@ -408,14 +410,6 @@ function makeIntruder() {
   const warning=sculpt(marks,warnMat); group.add(warning);
   return {group,warning};
 }
-function flameMesh() {
-  return new Clay().shape(sharp,0xef7537,-.14,.56,.015,.27,.56,.235,.13,.15,.25)
-    .shape(sharp,0xe56b32,.16,.62,.006,.225,.61,.215,.05,.24,-.26)
-    .shape(sharp,0xffa64a,-.06,.58,-.02,.282,.55,.249,.23,.19,-.17)
-    .shape(sharp,0xffd791,.11,.50,.113,.141,.477,.155,-.10,.26,-.26)
-    .shape(sharp,0xffe6a3,-.091,.34,.144,.146,.271,.171,.16,.12,.26).geometry();
-}
-
 function landmarkModels(){
   return {stele:makeStele(),...makeWinchRivage()};
 }
@@ -959,7 +953,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   // Keep the GLB model contract separate from procedural harvest accents.
   const foliage={trunk:rivageBakedGeometry('trunk'),crown:rivageBakedGeometry('crown'),stump:rivageBakedGeometry('stump'),logs:rivageBakedGeometry('logs'),rocks:rivageBakedGeometry('rocks'),reeds:rivageBakedGeometry('reeds'),berry:rivageBakedGeometry('berry')};
   const farmEmpty=new T.BufferGeometry(),bed=farmEmpty,mill=farmEmpty,blade=farmEmpty,crops=farmEmpty,flax=farmEmpty,berries=farmEmpty,stack=farmEmpty;
-  const covers=[new T.BufferGeometry(),new T.BufferGeometry()] as const, fencing=new T.BufferGeometry(), base=new T.BufferGeometry(), flame=flameMesh();
+  const covers=[new T.BufferGeometry(),new T.BufferGeometry()] as const, fencing=new T.BufferGeometry(), base=new T.BufferGeometry(), flame=makeRivageFlame();
   const roofVeil=masonry.clone();roofVeil.transparent=true;roofVeil.opacity=.31;roofVeil.depthWrite=false;
   const dock=landmarkModels();
   canvas.dataset.stele="blender";
@@ -1023,6 +1017,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const ateliersAsset=createAtelierAssetSlot(async n=>(await import('./ateliers-blender.ts')).makeAteliers(
     constructionRetryUrl(new URL('../art/da-public-2212/ateliers/Ateliers.glb',import.meta.url).href,n)),v=>{
       canvas.dataset.ateliers=v;canvas.dispatchEvent(new Event('ateliers-model-status'));
+    });
+  canvas.dataset.floorBearingModel='attente';
+  const floorBearingAsset=createAtelierAssetSlot(n=>makeFloorBearing(
+    constructionRetryUrl(new URL('./assets/caillebotis-porteur.glb',import.meta.url).href,n)),status=>{
+      canvas.dataset.floorBearingModel=status;canvas.dispatchEvent(new Event('floor-bearing-status'));
     });
   const trianglesAsset=createAtelierAssetSlot(n=>makeTrianglePack(
     constructionRetryUrl(new URL('./assets/caillebotis-triangles.glb',import.meta.url).href,n)),v=>canvas.dataset.caillebotisTriangles=v);
@@ -1144,7 +1143,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     });
   const atelierGhosts:Partial<Record<AtelierKind,T.Mesh>>={};
   const ownedAtelierGeometries=new Set<T.BufferGeometry>();
-  function bindAtelier(kind:AtelierKind,up:boolean,root:T.Group,m:T.Mesh|undefined,ghost=false,angleSol?:number){
+  function bindAtelier(kind:AtelierKind,up:boolean,root:T.Group,m:T.Mesh|undefined,ghost=false,angleSol?:number,bearing=false){
     if(kind==='caillebotis'&&angleSol!==undefined){
       void trianglesAsset.request();
       const variant=triangleVariant(trianglesAsset.asset()?.model,angleSol);
@@ -1152,8 +1151,14 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       return {mesh:mountTriangle(root,m,variant,ghost?previewMat:undefined),part:variant?.part,label:variant?variant.part.name:'aucun',stationUpgrade:undefined};
     }
     if(m&&m.name.startsWith('Caillebotis')){root.remove(m);m=undefined;}
+    if(kind==='caillebotis'){
+      void ateliersAsset.request();
+      if(bearing&&!ghost)void floorBearingAsset.request();
+      const {part}=floorVariant(bearing&&!ghost,ateliersAsset.asset()?.model,floorBearingAsset.asset());
+      if(part){shared.add(part.geometry);ownedAtelierGeometries.add(part.geometry);}
+      return {mesh:mountAtelierPart(root,m,part,ghost?previewMat:undefined),part,label:part?'caillebotis':'aucun',stationUpgrade:undefined};
+    }
     if(kind==='casier')void casierAsset.request();
-    else if(kind==='caillebotis')void ateliersAsset.request();
     else{
       if(up)void ateliersAsset.request();
       if(!up||!ateliersAsset.asset())void benchAsset.request();
@@ -1495,8 +1500,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let loadedParts:typeof parts|undefined,refreshSites=false;
   // Le résiduel réseau garde ses 18 nœuds historiques. La stèle, le trio et la corniche
   // legacy sont délibérément absents des cibles : aucune reconnexion, aucun remplacement.
+  // La flamme est également l’octet Blender synchrone, partagé et jamais écrasé par le réseau.
   const models={...networkParts,
-    frame:covers[0],canvas:covers[1],wall:fencing,hearth:base,flame};
+    frame:covers[0],canvas:covers[1],wall:fencing,hearth:base};
   let loadingRivage=false;
   async function loadDecor(){
     if(loadingRivage||loadedParts||dead)return;
@@ -1559,7 +1565,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     hero?.retryUpgrades();
     hero?.retryPic();
     hero?.retryCape();
-    for(const slot of [casierAsset,benchAsset,ateliersAsset,trianglesAsset,j2Asset,j3Asset])if(slot.status()==='indisponible')void slot.request(true);
+    for(const slot of [casierAsset,benchAsset,ateliersAsset,trianglesAsset,j2Asset,j3Asset,floorBearingAsset])if(slot.status()==='indisponible')void slot.request(true);
     void stationUpgradeAsset.request(true);
     if(gardenWanted)preloadGarden(true);
     if(sawmillWanted)preloadSawmill(true);
@@ -1812,6 +1818,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(windows.length&&poses.length===windows.length)canvas.dataset.fenetreMounted=windowMountKey(s);else delete canvas.dataset.fenetreMounted;
   }
   let stationMountSnapshot='',stationSnapshotOwner:State|undefined;
+  let floorMountSnapshot='',floorSnapshotOwner:State|undefined;
   function syncBuildings(s:State, wind:number){
     syncFenetre(s);
     const active=new Set<string>();let bladeMoving=false,best=1e9, hot:State['buildings'][number]|undefined;
@@ -1858,7 +1865,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         }
       }
       if(b.kind==='casier'||b.kind==='etabli'||b.kind==='caillebotis'){
-        const mounted=bindAtelier(b.kind,!!s.atelier?.bench2,o.root,o.atelier,false,b.angleSol);
+        const mounted=bindAtelier(b.kind,!!s.atelier?.bench2,o.root,o.atelier,false,b.angleSol,!!b.floorBearing);
         o.atelier=mounted.mesh;
         if(mounted.part){
           if(b.kind==='etabli')atelierCounts[mounted.label==='II'?'benchII':mounted.label==='I provisoire'?'benchProvisoire':'benchI']++;
@@ -2263,6 +2270,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     alignToGround(s,e.x,e.z,enemyShadow);
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
+    clearFloorSnapshot();
     entity.model.visible=false;
     syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
     setChalk([],()=>0,"title");setFerrures([],[],false,"title");
@@ -2322,6 +2330,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
     if(dead)return;
+    clearFloorSnapshot();
     clearWindowIIUpgrade();delete canvas.dataset.fenetreMounted;delete canvas.dataset.fenetreIIMounted;
     if(titleFrame)titleFrame='';
     j2Root.visible=j2GhostRoot.visible=j3Root.visible=false;j3Ghost=null;clearOwnedJ3();clearGhostJ3();delete canvas.dataset.j2Actor;
@@ -2480,6 +2489,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(floorTargets.length)canvas.dataset.floorTargets=JSON.stringify(floorTargets);else delete canvas.dataset.floorTargets;
     if(crateRoots.length)canvas.dataset.floorCrates=JSON.stringify(crateRoots);else delete canvas.dataset.floorCrates;
     renderer.render(stage,lens);
+    const floorEntries=s.buildings.filter(b=>b.kind==='caillebotis'&&b.angleSol===undefined&&legacyBuildingShore(b)===s.region).map(b=>[b.id,floorVisual(s,b.id)]);
+    const floorKey=JSON.stringify(floorEntries);
+    if(canvas.dataset.floorBearingMounts!==floorKey)canvas.dataset.floorBearingMounts=floorKey;
+    if(floorSnapshotOwner!==s||floorKey!==floorMountSnapshot){floorSnapshotOwner=s;floorMountSnapshot=floorKey;queueMicrotask(()=>{if(!dead)canvas.dispatchEvent(new Event('floor-bearing-mounted-status'));});}
     const stationCounts={Mur:[0,0,0],Etabli:[0,0,0],Scierie:[0,0,0],Jardin:[0,0,0]};
     const entries=s.buildings.flatMap(b=>{
       const name:StationUpgradeName|undefined=b.kind==='mur'?'Mur':b.kind==='etabli'?'Etabli':b.kind==='scierie'?'Scierie':b.kind==='jardin'?'Jardin':undefined;
@@ -2648,6 +2661,23 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(b?.kind==='scierie')preloadSawmill(true);
     if(b?.kind==='jardin')preloadGarden(true);
   }
+  function clearFloorSnapshot(){
+    delete canvas.dataset.floorBearingMounts;floorSnapshotOwner=undefined;floorMountSnapshot='';
+  }
+  function floorReceipt(s:State,id:string){
+    if(dead||!hasFrame||groundState!==s||clochesFrameOwner===s||titleFrame)return;
+    return {stage,owner:groundState,state:s,id,mounted:structures.get(id),pack:ateliersAsset.asset()?.model,porter:floorBearingAsset.asset()};
+  }
+  function floorVisual(s:State,id:string):FloorVisual{
+    const receipt=floorReceipt(s,id);return receipt?floorMountState(receipt):'aucun';
+  }
+  function retryFloorModel(s:State,id:string){
+    if(!floorReceipt(s,id)||atSea(s))return;
+    const b=s.buildings.find(o=>o.id===id&&o.kind==='caillebotis'&&o.angleSol===undefined&&legacyBuildingShore(o)===s.region);
+    if(!b)return;
+    if(ateliersAsset.status()!=='blender')void ateliersAsset.request(true);
+    if(b.floorBearing)void floorBearingAsset.request(true);
+  }
   function localSupplyAssets(s:State,benchId:string,crateId:string){
     const unavailable={bench:false,crate:false,floor:false};
     if(dead||!hasFrame||groundState!==s||clochesFrameOwner===s)return unavailable;
@@ -2659,14 +2689,15 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const ids=crate.support?.floors;if(crate.support&&(!Array.isArray(ids)||ids.length!==1))return unavailable;
     const floor=ids?.length===1?s.buildings.find(b=>b.id===ids[0]&&b.kind==='caillebotis'&&b.floorBearing&&b.angleSol===undefined):undefined;
     const crateReady=casierAsset.status()==='blender'&&mountedSupplyPart(stage,structures.get(crateId),crate,buildingBaseHeight(s,crate),casierAsset.asset()?.model);
-    const floorReady=!crate.support||!!floor&&ateliersAsset.status()==='blender'&&mountedSupplyPart(stage,structures.get(floor.id),floor,buildingBaseHeight(s,floor),ateliersAsset.asset()?.model.Caillebotis);
+    const receipt=floor?floorReceipt(s,floor.id):undefined;
+    const floorReady=!crate.support||!!receipt&&floorSupplyReady(receipt);
     return {bench:benchReady,crate:crateReady,floor:floorReady};
   }
   function screenCargo(){
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,stationPurchaseReady,stationVisual,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
+    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,floorVisual,retryFloorModel,stationPurchaseReady,stationVisual,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
@@ -2756,7 +2787,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
         refugeModel.dispose();
       }
       for(const g of ownedAtelierGeometries)shared.delete(g);
-      casierAsset.dispose();benchAsset.dispose();ateliersAsset.dispose();trianglesAsset.dispose();j2Root.clear();j2GhostRoot.clear();j2Asset.dispose();j2GhostMat.dispose();j3Asset.dispose();j3GhostMat.dispose();
+      casierAsset.dispose();benchAsset.dispose();ateliersAsset.dispose();floorBearingAsset.dispose();trianglesAsset.dispose();j2Root.clear();j2GhostRoot.clear();j2Asset.dispose();j2GhostMat.dispose();j3Asset.dispose();j3GhostMat.dispose();
       for(const g of shared)g.dispose();
       groundShadows.dispose();shadowMat.dispose();roofVeil.dispose();previewMat.dispose();previewClothMat.dispose();signalMat.dispose();windGrass.material.dispose();windCrown.material.dispose();
       seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uShoalTide.value?.dispose();seaMat.uniforms.uReefFoam.value?.dispose();seaMat.dispose();

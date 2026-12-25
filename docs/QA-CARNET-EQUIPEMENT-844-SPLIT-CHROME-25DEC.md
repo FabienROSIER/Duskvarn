@@ -1,0 +1,18 @@
+# Carnet .134 — preuve finale 320 + deux tranches 844
+Runtime exact adb2e3a2f4fdf48d8d5a0b29358a736f7d33b40a, test split exact 80f75443f66c42bbccae78a208c043e5f3da8fdf (blob a1a1bcb8803ad88f5af84bf943eee833e2401952), préparé 23f921cf8074b11359c75b94d8e09988f3e37812. Chromium ELF cloud CPU5–8, worker1, retry0, maxfail1, trace off (espace limité), chaque test 80s inchangé, mêmes seuils. Les trois RED monolithiques e3e203ea… f31cacea… 89a53b0f… conservés (journaux hashes respectifs 739367fe…, b5b9e081…, 868820b8…). Aucune mutation moteur ou modèle dans cette exécution.
+ 
+| Parcours | Résultat réel |
+|---|---|
+| 320×480 II acquis, I vraiment provisoires après délai pack→retry, II réellement monté et ancien Acquis | GREEN 47.4 s antérieur, test 320 et ID byte-exact dans split, même runtime. |
+| 844×390 A : I acquis sans modèle, retry, montés I puis dernier Pause/carnet préservé | **GREEN 46.7 s** |
+| 844×390 B : mêmes octets d'entrée I, achats II réels, statuts Acquis/Équipé, dernier Pause/carnet exact | **GREEN 44.8 s** |
+
+A/B sont **indépendants**, pas un long scénario continu : mêmes 581 octets natifs fixture, SHA983384b834d4b96b9dcc090a629155a70c0b926dc5d41c762ea00690928fa5ec, round-trip et bytes localStorage avant vraie reprise vérifiés dans les deux. Pas une copie du carnet final A dont l'horloge réelle peut évoluer.
+ 
+**A** : deux vrais GLB I refusés/absents, exact labels Acquis · indisponible, II Fabriquer, vrai scroll + textes exacts + ratio1 + Range clipping + icônes + 44px des contrôles actionnables. Vrai tap Pause/retry, 4 URLs dont 2 retry=2, modèles I effectivement montés, égalité octet du carnet pendant vrai Pause avant/après retry. Labels I Équipé/II Fabriquer, nouveau dernier fermer/Pause et restore comparé au réel `fixture(false)` : bag (49 bois,38 pierre,25 fibre,0 baies), atelier (5 corde,7 planche, pic/cape vrais, bench2 vrai, lame faux; aucun II ajouté), bâtiments exacts (pose-1, établi). 
+ 
+**B** : vraie reprise même raw I, pack et modèles I montés, mêmes labels I Équipé/II Fabriquer, deux vrais achats II avec boutons et prix existants, versions Pic/Veste montées attestées, deux anciens Acquis/deux II Équipé, quatre labels/Range/icônes/ratio1 vérifiés, capture finale, vrai dernier fermer/Pause **achevé**, restore réel exact avec vrai `assemble` témoin : 49 bois/34 pierre/21 fibre/0 baies, corde2/planche4, pick2/jacket2 véritables et même établi. La vérification finale de sauvegarde qui manquait aux trois tentatives monolithiques a passé. 
+ 
+Captures inspectées réelles : I panne 495251ca2c56f8ea5ab045a518c89bba2a1eece3dbaf479a7487026ce0f8ac36 ; I réessayé e751b8649e56f3e0501cb4db801131e7f3a8018f79f9ad4edcc4f08987826528 ; II acheté/équipé 1be56ef41c5d73649c333982782f6e06d31f25c3fa65ee15cd65bbbeb9530453. Captures cadrées sur fin de liste : les labels I scrollés plus tôt sont prouvés par assertions DOM/Range et pas ces captures seules. Pas de conclusion A/B visuelle des silhouettes en jeu hors preuves existantes.
+ 
+**2/2 844 (1.6m), 3/3 ciblés cumulés**, pas 645/645. [Journal brut GREEN](proofs/carnet-equipement-844-split-25dec.log) SHA256 4ede9220702755075c79837058f5c95295e4be2a5d64aee107eb5368d48e6b5f. Inventaire 645/205, 642 historiques et 320 exacts, remplace uniquement le nouveau 844 monolithique non qualifié par deux tranches équivalentes indépendantes. Manifest dist d6713429c184cdf5931eb20bdca524bcb7e0bd6d349efc6a1333b61b1df6446f toujours identique, sources identiques (main.ts 9ab27391…, axe-ui.ts a21ae652…), natif1153/1153 CI60/60 TS/build déjà scellés. Espace final 235MiB > 100MiB. Chrome libéré. Aucun changement runtime, aucun main/candidat/publication.

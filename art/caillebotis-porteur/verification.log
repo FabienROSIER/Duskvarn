@@ -1,0 +1,39 @@
+===== verifier.log =====
+source historique 68adc7da43c2aac0cc16fb097237d7770719d3abbb81f28f8a12aa66c45e7738 456 tris ((-0.7490000128746033, -0.15000000596046448, -0.7335000038146973), (0.7490000128746033, 0.11239999532699585, 0.7335000038146973))
+porteur 43634d55c2d05f49181253b7c930d9b99e24e3c749ce650401d292a923223cc5 924 tris ((-0.7490000128746033, -0.15000000596046448, -0.7335000038146973), (0.7490000128746033, 0.11239999532699585, 0.7335000038146973)) bytes 126936
+atlas original exact 276890e11288ac6530dce6a9224b40f2ea34dcfdb012f45b03abbf0b45a6277b
+sous-face vraie géométrie différente 72 triangles remplacés 236 nouveaux
+surface piétinée 8 bandes sans pont 16 96 triangles 1.562114229 1.562114229 m²; vraies clés sombres 16 27.37%
+rayons verticaux dessous/dessus top comparés 15960 sans écart, tolérance frontière 2µm
+patins natifs, deux orientations de demi-latte 81 poses ×2 patins ×3 surfaces; erreur max 0.0000000000 m²
+GREEN : exact atlas et matériau, mêmes enveloppes/top/bandes/contact, maillage complet distinct, UV valides
+
+===== verifier-blender.log =====
+source historique .blend exact dans référence cachée d73619a25b1414a88ee23198c613665bec9a8bbad2fcf1776802af0e18a63864
+editable 17 composants [('Latte 01 • clavettes affleurantes', 40), ('Latte 02 • clavettes affleurantes', 40), ('Latte 03 • clavettes affleurantes', 40), ('Latte 04 • clavettes affleurantes', 40), ('Latte 05 • clavettes affleurantes', 40), ('Latte 06 • clavettes affleurantes', 40), ('Latte 07 • clavettes affleurantes', 40), ('Latte 08 • clavettes affleurantes', 40), ('Appui pierre 1 • source historique exacte', 24), ('Appui pierre 2 • source historique exacte', 24), ('Appui pierre 3 • source historique exacte', 24), ('Appui pierre 4 • source historique exacte', 24), ('Ceinture longitudinale 1 • bois sombre', 16), ('Ceinture longitudinale 2 • bois sombre', 16), ('Traverse porteuse 1 • bois sombre', 16), ('Traverse porteuse 2 • bois sombre', 16), ('Traverse porteuse 3 • bois sombre', 16)] atlas (768, 384) packed
+09:19:32 | INFO: Data are loaded, start creating Blender stuff
+09:19:32 | INFO: Blender create Mesh node Etabli — maillage du rivage
+09:19:32 | INFO: Blender create Mesh node Caillebotis
+09:19:32 | INFO: glTF import finished in 0.01s
+09:19:32 | INFO: Data are loaded, start creating Blender stuff
+09:19:32 | INFO: Blender create Mesh node CaillebotisPorteur_Art
+09:19:32 | INFO: glTF import finished in 0.00s
+bounds Blender source/GLB réimport exacts ((-0.7490000128746033, -0.7335000038146973, -0.15000000596046448), (0.7490000128746033, 0.7335000038146973, 0.11239999532699585)) ((-0.7490000128746033, -0.7335000038146973, -0.15000000596046448), (0.7490000128746033, 0.7335000038146973, 0.11239999532699585)) ((-0.7490000128746033, -0.7335000038146973, -0.15000000596046448), (0.7490000128746033, 0.7335000038146973, 0.11239999532699585)) ((-0.7490000128746033, -0.7335000038146973, -0.15000000596046448), (0.7490000128746033, 0.7335000038146973, 0.11239999532699585))
+Vrais rayons BVH quatre maillages source/réimport 15960 ×4 = 63840 max top delta 1.4901161193847656e-07
+GREEN Blender source/GLB réimport : 17 composants, vraie référence, contact égal
+Blender 4.3.2
+Read blend: "<art>/CaillebotisPorteur.blend"
+
+Blender quit
+
+===== measure-contrast.log =====
+{"file": "native-844x390.png", "projected_width_px": [33.599, 33.599], "key_median_base": 104.43, "key_median_porteur": 69.65, "key_median_difference": 32.17, "key_darker_over_8": 16, "sampled_key_points": 16, "center_median_base": 105.57, "center_median_porteur": 104.79, "key_differences": [55.59, 35.39, 28.02, 23.96, 54.38, 52.95, 26.88, 20.74, 44.81, 53.81, 25.88, 23.88, 50.52, 49.46, 28.95, 23.03], "with_crates": false, "yaw_deg": 0.0}
+{"file": "native-320x480.png", "projected_width_px": [32.465, 32.465], "key_median_base": 104.89, "key_median_porteur": 69.72, "key_median_difference": 32.74, "key_darker_over_8": 16, "sampled_key_points": 16, "center_median_base": 106.82, "center_median_porteur": 106.93, "key_differences": [47.31, 37.46, 28.24, 27.24, 50.6, 47.6, 30.24, 24.74, 47.74, 47.53, 27.17, 26.1, 52.45, 35.25, 29.1, 28.24], "with_crates": false, "yaw_deg": 0.0}
+{"file": "native-320x480-casiers-45.png", "projected_width_px": [45.438, 45.438], "key_median_base": 104.93, "key_median_porteur": 67.54, "key_median_difference": 24.56, "key_darker_over_8": 11, "sampled_key_points": 16, "center_median_base": 101.96, "center_median_porteur": 100.22, "key_differences": [52.46, -0.07, 28.81, -0.21, 55.66, 0.07, 21.17, 3.28, 48.94, -2.06, 23.31, 22.46, 49.53, 40.53, 31.67, 25.82], "with_crates": true, "yaw_deg": 45.0}
+GREEN studio projection native : 3 comparatifs, contraste mesuré sur géométrie réellement rendue
+
+===== hashes-models.log =====
+75e0b42bcb2f3cf518bb2e8beb21fe7e8625efd884e8d208f637e9c8d231e06d  CaillebotisPorteur.blend
+43634d55c2d05f49181253b7c930d9b99e24e3c749ce650401d292a923223cc5  caillebotis-porteur.glb
+dc805614ebd338257e9b7c047d9803544be3d75bbe6e14a36953d264921eb17e  <source>/art/da-public-2212/ateliers/Ateliers.blend
+68adc7da43c2aac0cc16fb097237d7770719d3abbb81f28f8a12aa66c45e7738  <source>/art/da-public-2212/ateliers/Ateliers.glb

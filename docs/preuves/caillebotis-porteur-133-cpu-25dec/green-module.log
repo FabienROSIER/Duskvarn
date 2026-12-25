@@ -1,0 +1,22 @@
+✔ Ateliers : vrai GLB source, UV et pivots, même géométrie pour pose et aperçu (49.332336ms)
+✔ II global, secours I réel et barrière de proximité sans mutation d’un carnet historique (89.88423ms)
+✔ transport : délai, URL de nouvelle tentative, late dispose et sortie sûre (9.196994ms)
+✔ Établi I repris : vraie sculpture des outils, planche préalable et atlas original réellement incorporé (2.664466ms)
+✔ Établi I repris : enveloppe, pivot, UV, triangles de table/planches et budget historique invariant (14.188442ms)
+✔ véritables modèles I et II : même pivot de pose/aperçu, II et caillebotis non remplacés (392.234146ms)
+✔ Ateliers historique : bytes exacts et receipt du carré, un GLB de même structure altéré est refusé (55.404524ms)
+✔ Porteur : hash GLB strict avant parser, 924 triangles et source/atlas, receipt révoqué après destruction (92.479974ms)
+✔ état et reçu J5 : 2 vrais modèles source, base provisoire active acceptée, pas de stale/clone/pose/angle (52.197933ms)
+✔ auto-casier et vrai J5 restent byte-identiques avec porteur monté ou ancien vrai provisoire (73.937682ms)
+✔ transport optionnel : timeout réel, retry URL distincte, réponse tardive libérée sans montage et reçu révoqué (33.778135ms)
+✔ Camp : présentation d’état acquis vs modèle monté, pictogramme carré spécifique, pas de charge fictive (1.431187ms)
+✔ preview shares exact anchor height, explicit selected square, linked/free (33.56843ms)
+✔ authentic pack gate applies to bearing floors only and never excursion (26.240248ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1758.305459

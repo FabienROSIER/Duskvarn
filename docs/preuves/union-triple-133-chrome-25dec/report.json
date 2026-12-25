@@ -1,0 +1,461 @@
+{
+  "config": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/ef9dd331e0cf/dusk133-triple-union-25dec/node_modules/@playwright/test/cli.js",
+      "test",
+      "tests/construction-formes-ui.spec.ts",
+      "tests/floor-bearing-visual.spec.ts",
+      "tests/approvisionnement-ui.spec.ts:69",
+      "tests/hero-upgrade-native.spec.ts:7",
+      "tests/hero-upgrade-native.spec.ts:22",
+      "--workers=1",
+      "--retries=0",
+      "--max-failures=1",
+      "--trace=off",
+      "--forbid-only",
+      "--output=/workspace/scratch/ef9dd331e0cf/dusk133-triple-union-proof-25dec/chrome-union/results",
+      "--reporter=list,json"
+    ],
+    "configFile": "/workspace/scratch/ef9dd331e0cf/dusk133-triple-union-25dec/playwright.config.ts",
+    "rootDir": "/workspace/scratch/ef9dd331e0cf/dusk133-triple-union-25dec/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/dusk133-triple-union-proof-25dec/chrome-union/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/dusk133-triple-union-25dec/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 50000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/workspace/scratch/ef9dd331e0cf/dusk133-triple-union-proof-25dec/chrome-union/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/workspace/scratch/ef9dd331e0cf/dusk133-triple-union-25dec/tests",
+        "snapshotDir": "/workspace/scratch/ef9dd331e0cf/dusk133-triple-union-25dec/tests",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 50000,
+        "use": {
+          "baseURL": "http://127.0.0.1:49273",
+          "trace": "off",
+          "launchOptions": {
+            "executablePath": "/tmp/chromium",
+            "args": [
+              "--enable-unsafe-swiftshader",
+              "--disable-dev-shm-usage"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm exec -- vite preview --host 127.0.0.1 --port 49273 --strictPort",
+      "url": "http://127.0.0.1:49273",
+      "reuseExistingServer": false,
+      "timeout": 20000
+    }
+  },
+  "suites": [
+    {
+      "title": "approvisionnement-ui.spec.ts",
+      "file": "approvisionnement-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "appoint réel gardé",
+          "file": "approvisionnement-ui.spec.ts",
+          "line": 56,
+          "column": 6,
+          "specs": [
+            {
+              "title": "vrai casier porté : transport du plancher arrêté, reprise réelle obligatoire, puis appoint",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 33039,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:21:05.107Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0421b3b6d7f45c617ee0-a8755d49f08863b09b66",
+              "file": "approvisionnement-ui.spec.ts",
+              "line": 69,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "construction-formes-ui.spec.ts",
+      "file": "construction-formes-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "formes actives 320×480",
+          "file": "construction-formes-ui.spec.ts",
+          "line": 16,
+          "column": 84,
+          "specs": [
+            {
+              "title": "angle réel choisi, pictogramme actif, retour Libre et cibles historiques intactes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 24419,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:21:38.299Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "31a91a4400c6a334cc7d-b10a12a0577843a3796c",
+              "file": "construction-formes-ui.spec.ts",
+              "line": 18,
+              "column": 2
+            }
+          ]
+        },
+        {
+          "title": "formes actives 844×390",
+          "file": "construction-formes-ui.spec.ts",
+          "line": 16,
+          "column": 84,
+          "specs": [
+            {
+              "title": "angle réel choisi, pictogramme actif, retour Libre et cibles historiques intactes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 24059,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:22:02.722Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "31a91a4400c6a334cc7d-6949e13deb1d4059bae6",
+              "file": "construction-formes-ui.spec.ts",
+              "line": 18,
+              "column": 2
+            }
+          ]
+        },
+        {
+          "title": "formes possédées Camp 320×480",
+          "file": "construction-formes-ui.spec.ts",
+          "line": 65,
+          "column": 6,
+          "specs": [
+            {
+              "title": "angles possédés exacts et terrasse composée puis palier après remboursement natif",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10666,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T09:22:26.787Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "31a91a4400c6a334cc7d-052aaffe35564b6254b1",
+              "file": "construction-formes-ui.spec.ts",
+              "line": 67,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "floor-bearing-visual.spec.ts",
+      "file": "floor-bearing-visual.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "porteur 320×480 : activation gratuite, auto-casier même en panne optionnelle, vrai reçu et retry local",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14321,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T09:22:37.471Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "dd31d1b622617ee0b17d-b158ab7c87aed25ed7da",
+          "file": "floor-bearing-visual.spec.ts",
+          "line": 19,
+          "column": 1
+        },
+        {
+          "title": "porteur 844×390 : ancien vrai carnet, J5 sur base provisoire et nouveau vrai porteur, paiement exact sans global freeze",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 32743,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T09:22:51.796Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "dd31d1b622617ee0b17d-76c9b76016fcfe51e89a",
+          "file": "floor-bearing-visual.spec.ts",
+          "line": 33,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "hero-upgrade-native.spec.ts",
+      "file": "hero-upgrade-native.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "carnet natif : base, tranchant, puis modèles complets II persistants",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 28352,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T09:23:24.562Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1952377c3b13fa7272d0-a7f2c825b15c3f5f1d6e",
+          "file": "hero-upgrade-native.spec.ts",
+          "line": 7,
+          "column": 1
+        },
+        {
+          "title": "panne du pack : carnet et gestes intacts, seuls achats visuels attendent, retry unique",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 80000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15666,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T09:23:52.918Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1952377c3b13fa7272d0-9938eb7b7f744f16b1c7",
+          "file": "hero-upgrade-native.spec.ts",
+          "line": 22,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-25T09:21:03.625Z",
+    "duration": 185048.758,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

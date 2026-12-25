@@ -1,0 +1,125 @@
+✖ Ateliers historique : bytes exacts et receipt du carré, un GLB de même structure altéré est refusé (106.062475ms)
+✖ Porteur : hash GLB strict avant parser, 924 triangles et source/atlas, receipt révoqué après destruction (4.777134ms)
+✖ état et reçu J5 : 2 vrais modèles source, base provisoire active acceptée, pas de stale/clone/pose/angle (0.897066ms)
+✖ auto-casier et vrai J5 restent byte-identiques avec porteur monté ou ancien vrai provisoire (0.752629ms)
+✖ transport optionnel : timeout réel, retry URL distincte, réponse tardive libérée sans montage et reçu révoqué (0.649955ms)
+✖ Camp : présentation d’état acquis vs modèle monté, pictogramme carré spécifique, pas de charge fictive (0.343315ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 808.782932
+
+✖ failing tests:
+
+test at tests/floor-bearing-visual.test.ts:26:1
+✖ Ateliers historique : bytes exacts et receipt du carré, un GLB de même structure altéré est refusé (106.062475ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/dusk133-floor-bearing-integration-25dec/tests/floor-bearing-visual.test.ts:28:2)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /empreinte/i,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/floor-bearing-visual.test.ts:33:1
+✖ Porteur : hash GLB strict avant parser, 924 triangles et source/atlas, receipt révoqué après destruction (4.777134ms)
+  AssertionError [ERR_ASSERTION]: le sélecteur/receipt du vrai plancher porteur manque
+      at mod (file:///workspace/scratch/ef9dd331e0cf/dusk133-floor-bearing-integration-25dec/tests/floor-bearing-visual.test.ts:24:94)
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/dusk133-floor-bearing-integration-25dec/tests/floor-bearing-visual.test.ts:34:35)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/floor-bearing-visual.test.ts:42:1
+✖ état et reçu J5 : 2 vrais modèles source, base provisoire active acceptée, pas de stale/clone/pose/angle (0.897066ms)
+  AssertionError [ERR_ASSERTION]: le sélecteur/receipt du vrai plancher porteur manque
+      at mod (file:///workspace/scratch/ef9dd331e0cf/dusk133-floor-bearing-integration-25dec/tests/floor-bearing-visual.test.ts:24:94)
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/dusk133-floor-bearing-integration-25dec/tests/floor-bearing-visual.test.ts:43:29)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/floor-bearing-visual.test.ts:62:1
+✖ auto-casier et vrai J5 restent byte-identiques avec porteur monté ou ancien vrai provisoire (0.752629ms)
+  AssertionError [ERR_ASSERTION]: le sélecteur/receipt du vrai plancher porteur manque
+      at mod (file:///workspace/scratch/ef9dd331e0cf/dusk133-floor-bearing-integration-25dec/tests/floor-bearing-visual.test.ts:24:94)
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/dusk133-floor-bearing-integration-25dec/tests/floor-bearing-visual.test.ts:63:29)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/floor-bearing-visual.test.ts:77:1
+✖ transport optionnel : timeout réel, retry URL distincte, réponse tardive libérée sans montage et reçu révoqué (0.649955ms)
+  AssertionError [ERR_ASSERTION]: le sélecteur/receipt du vrai plancher porteur manque
+      at mod (file:///workspace/scratch/ef9dd331e0cf/dusk133-floor-bearing-integration-25dec/tests/floor-bearing-visual.test.ts:24:94)
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/dusk133-floor-bearing-integration-25dec/tests/floor-bearing-visual.test.ts:78:29)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/floor-bearing-visual.test.ts:85:1
+✖ Camp : présentation d’état acquis vs modèle monté, pictogramme carré spécifique, pas de charge fictive (0.343315ms)
+  AssertionError [ERR_ASSERTION]: le sélecteur/receipt du vrai plancher porteur manque
+      at mod (file:///workspace/scratch/ef9dd331e0cf/dusk133-floor-bearing-integration-25dec/tests/floor-bearing-visual.test.ts:24:94)
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/dusk133-floor-bearing-integration-25dec/tests/floor-bearing-visual.test.ts:86:16)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

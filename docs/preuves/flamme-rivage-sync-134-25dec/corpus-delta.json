@@ -1,0 +1,12 @@
+{
+  "inventory_exact": 642,
+  "files": 204,
+  "native_parent": 1150,
+  "native_lab": 1153,
+  "added": [
+    "flamme FX : bytes du vrai noeud Blender des deux GLB, pivot/bounds/couleurs et absence UV/texture",
+    "renderer utilise un seul bake partagé, aucun fallback primitif de flamme ni remplacement réseau, garde de feu historique",
+    "vraie géométrie sync intacte durant panne Rivage et retry réussi, modèle dédié foyer et économie native indépendants"
+  ],
+  "missing": []
+}
