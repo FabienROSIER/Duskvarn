@@ -1,0 +1,84 @@
+✖ Vue montagne : plafond y adapté à dimensions CSS, garde gain réel et refus des dimensions invalides (2.913079ms)
+✖ Vue montagne : vrai skin Naufrage 4914 vertices, taille CSS mesurée puis cap ou refus, frustum même caméra et vrai picking terrain (0.805077ms)
+✖ Vue montagne pré-récolte 317 : vraie marche depuis quai, ressources et stock exacts, aucun téléport (1.661702ms)
+✖ Vue montagne pré-récolte 42 : vraie marche depuis quai, ressources et stock exacts, aucun téléport (0.294742ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1356.271014
+
+✖ failing tests:
+
+test at tests/massif-overview-camera.test.ts:6:1
+✖ Vue montagne : plafond y adapté à dimensions CSS, garde gain réel et refus des dimensions invalides (2.913079ms)
+  AssertionError [ERR_ASSERTION]: helper pur Vue montagne absent
+      at api (file://<workspace>/dusk-massif-overview-lab-25dec/tests/massif-overview-camera.test.ts:5:96)
+      at TestContext.<anonymous> (file://<workspace>/dusk-massif-overview-lab-25dec/tests/massif-overview-camera.test.ts:7:57)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/massif-overview-camera.test.ts:13:1
+✖ Vue montagne : vrai skin Naufrage 4914 vertices, taille CSS mesurée puis cap ou refus, frustum même caméra et vrai picking terrain (0.805077ms)
+  AssertionError [ERR_ASSERTION]: helper pur Vue montagne absent
+      at api (file://<workspace>/dusk-massif-overview-lab-25dec/tests/massif-overview-camera.test.ts:5:96)
+      at TestContext.<anonymous> (file://<workspace>/dusk-massif-overview-lab-25dec/tests/massif-overview-camera.test.ts:14:121)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/massif-overview-preharvest.test.ts:4:28
+✖ Vue montagne pré-récolte 317 : vraie marche depuis quai, ressources et stock exacts, aucun téléport (1.661702ms)
+  AssertionError [ERR_ASSERTION]: route diagnostic native pré-récolte absente
+      at TestContext.<anonymous> (file://<workspace>/dusk-massif-overview-lab-25dec/tests/massif-overview-preharvest.test.ts:5:96)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/massif-overview-preharvest.test.ts:4:28
+✖ Vue montagne pré-récolte 42 : vraie marche depuis quai, ressources et stock exacts, aucun téléport (0.294742ms)
+  AssertionError [ERR_ASSERTION]: route diagnostic native pré-récolte absente
+      at TestContext.<anonymous> (file://<workspace>/dusk-massif-overview-lab-25dec/tests/massif-overview-preharvest.test.ts:5:96)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

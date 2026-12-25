@@ -1,0 +1,95 @@
+[
+  {
+    "path": "experiments/alpine-overview-130/index.html",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "3a1d3fae4244dac03a5f8f369d9dba3816623cfe"
+    }
+  },
+  {
+    "path": "experiments/alpine-overview-130/overview.spec.ts",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "95cdf4106f88b705eb98c4cd81d24d383089053c"
+    }
+  },
+  {
+    "path": "experiments/alpine-overview-130/overview.ts",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "4a7947cd36d86c452d24a78e30d024eedbfe775f"
+    }
+  },
+  {
+    "path": "experiments/alpine-overview-130/playwright.config.ts",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "8f7786f241a45f16edca88f570cce6bcabde46aa"
+    }
+  },
+  {
+    "path": "experiments/alpine-overview-130/preharvest.ts",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "43e54477c8a21121cb0d082e9a85f378868cbe8c"
+    }
+  },
+  {
+    "path": "experiments/alpine-overview-130/vite.config.ts",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "68093a936eb57320901d0c6864bf13180188b943"
+    }
+  },
+  {
+    "path": "src/massif-camera-overview.ts",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "80ca6b25c7911e3966e24744a4e6b7968f2d1448"
+    }
+  },
+  {
+    "path": "src/render.ts",
+    "status": "modified",
+    "before": {
+      "mode": "100644",
+      "sha": "0f84d0ac02899bd172476037b21bbcca73aea334"
+    },
+    "after": {
+      "mode": "100644",
+      "sha": "e7e538c2ebb76b4e4a61c3993237d99dcbc64162"
+    }
+  },
+  {
+    "path": "tests/massif-overview-camera.test.ts",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "149589c19f28c7ac00ec6b366aa2b0d07bd50f69"
+    }
+  },
+  {
+    "path": "tests/massif-overview-preharvest.test.ts",
+    "status": "added",
+    "before": null,
+    "after": {
+      "mode": "100644",
+      "sha": "c80ed355f1f6782da64c91b86edad4652d8b783b"
+    }
+  }
+]

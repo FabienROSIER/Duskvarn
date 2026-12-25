@@ -1,0 +1,16 @@
+{
+  "nativeOld": 1102,
+  "nativeNew": 1106,
+  "nativeAllOldExactTitles": true,
+  "addedNative": [
+    "✔ Vue montagne : plafond y adapté à dimensions CSS, garde gain réel et refus des dimensions invalides",
+    "✔ Vue montagne : vrai skin Naufrage 4914 vertices, taille CSS mesurée puis cap ou refus, frustum même caméra et vrai picking terrain",
+    "✔ Vue montagne pré-récolte 317 : vraie marche depuis quai, ressources et stock exacts, aucun téléport",
+    "✔ Vue montagne pré-récolte 42 : vraie marche depuis quai, ressources et stock exacts, aucun téléport"
+  ],
+  "browser": 615,
+  "files": 198,
+  "inventoryAllSuitesExact": true,
+  "inventoryRawSha256": "8450b1478d5fd2e8416d5305cc5975cfaf35d386b7202eb4344c56107322da43",
+  "parentInventoryRawSha256": "f99737cbf8634c7628906c8dc5a119bbc0bf228a0136104117c3ae1bf0d02820"
+}

@@ -1,0 +1,12 @@
+✔ Vue montagne : plafond y adapté à dimensions CSS, garde gain réel et refus des dimensions invalides (3.416665ms)
+✔ Vue montagne : vrai skin Naufrage 4914 vertices, taille CSS mesurée puis cap ou refus, frustum même caméra et vrai picking terrain (533.857997ms)
+✔ Vue montagne pré-récolte 317 : vraie marche depuis quai, ressources et stock exacts, aucun téléport (196.510861ms)
+✔ Vue montagne pré-récolte 42 : vraie marche depuis quai, ressources et stock exacts, aucun téléport (134.471344ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2126.593555

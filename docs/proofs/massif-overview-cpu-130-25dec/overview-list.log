@@ -1,0 +1,5 @@
+Listing tests:
+  overview.spec.ts:7:1 › camp historique : vrai relief dans la même caméra, garde silhouette puis retour exact
+  overview.spec.ts:15:2 › Vue montagne tactile › 317 avant récolte native : modèles vivants, vue portrait, tap retour sans geste puis vrai pick
+  overview.spec.ts:22:2 › Vue montagne tactile › 42 avant récolte paysage 844×390 : silhouette validée ou refus explicite, exactement même vue au retour
+Total: 3 tests in 1 file
