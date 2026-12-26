@@ -1,0 +1,70 @@
+name: Audit exploratoire .143 — premier contact et mesures
+on:
+  push:
+    branches:
+      - dot/audit-143-probe-26dec
+permissions:
+  contents: read
+jobs:
+  public-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, portrait, paysage]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Observer la version publique avec un contexte vierge
+        env:
+          AUDIT_PROFILE: ${{ matrix.profile }}
+        run: |
+          mkdir -p audit-evidence
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import { writeFile } from 'node:fs/promises';
+          const p=process.env.AUDIT_PROFILE;
+          const mobile=p!=='desktop';
+          const viewport=p==='portrait'?{width:360,height:720}:p==='paysage'?{width:844,height:390}:{width:1366,height:768};
+          const b=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const ctx=await b.newContext({viewport,locale:'fr-FR',hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1});
+          const page=await ctx.newPage(), errors=[], requests=[], timings=[];
+          page.on('pageerror',e=>errors.push(String(e)));
+          page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')errors.push(m.type()+': '+m.text())});
+          page.on('requestfailed',q=>requests.push({url:q.url(),error:q.failure()}));
+          page.on('response',r=>{if(r.status()>=400)requests.push({url:r.url(),status:r.status()})});
+          const take=async(label)=>{
+            await page.screenshot({path:'audit-evidence/'+label+'.png',fullPage:true});
+            const data=await page.evaluate(()=>({url:location.href,time:performance.now(),text:document.body.innerText,buttons:[...document.querySelectorAll('button')].map(b=>({text:b.innerText,aria:b.getAttribute('aria-label'),disabled:b.disabled,visible:!!b.getClientRects().length,rect:b.getBoundingClientRect().toJSON()})).filter(b=>b.visible),resources:performance.getEntriesByType('resource').map(e=>({name:e.name,duration:e.duration,transfer:e.transferSize,decoded:e.decodedBodySize})),nav:performance.getEntriesByType('navigation').map(e=>e.toJSON()),canvas:[...document.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height,rect:c.getBoundingClientRect().toJSON()}))}));
+            timings.push({label,...data});
+            await writeFile('audit-evidence/'+label+'.json',JSON.stringify(data,null,2));
+          };
+          try {
+            const response=await page.goto('https://fabienrosier.github.io/Duskvarn/?v=ee6d281b',{waitUntil:'domcontentloaded',timeout:45000});
+            if(!response?.ok()) throw Error('HTTP '+response?.status());
+            await page.waitForTimeout(1000);
+            await take('00-titre');
+            const start=page.getByRole('button',{name:/nouvelle partie/i}).filter({visible:true});
+            const count=await start.count();
+            if(count===1 && await start.isEnabled()) { await start.click(); await page.waitForTimeout(1500); await take('01-apres-nouvelle-partie'); }
+            else timings.push({label:'start-non-actionne',count});
+            await page.waitForTimeout(10000);await take('02-apres-10s');
+            const perf=await page.evaluate(async()=>{let n=0;const start=performance.now();return await new Promise(resolve=>{function tick(t){n++;if(t-start>=5000)resolve({frames:n,elapsed:t-start});else requestAnimationFrame(tick);}requestAnimationFrame(tick);});});
+            await writeFile('audit-evidence/measurements.json',JSON.stringify({profile:p,viewport,renderer:'SwiftShader demandé, pas un appareil réel',errors,requests,perf,timings},null,2));
+            await ctx.storageState({path:'audit-evidence/synthetic-state.json',indexedDB:true});
+          } finally {await writeFile('audit-evidence/errors.json',JSON.stringify({errors,requests,timings},null,2));await b.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: audit-probe-${{ matrix.profile }}
+          path: audit-evidence/
+          retention-days: 7
