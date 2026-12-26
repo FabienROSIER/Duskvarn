@@ -42,14 +42,14 @@ jobs:
             await tap('Agir');await shot('A01-agir-a-distance');
             await drag(28,28,900);await shot('A02-joystick-SE');
             await drag(28,28,700);await shot('A03-joystick-SE');
-            const dist=async()=>Number((await page.locator('body').innerText()).match(/Cherche\s*:\s*fibres\s*·\s*(\d+)\s*m/)?.[1]??NaN);
-            let before=await dist();for(let i=0;i<6&&before>2;i++){await drag(28,28,700);await shot('A03-extra-'+i);const after=await dist();if(!Number.isFinite(after)||after>=before)break;before=after;}
+            const dist=async()=>Number((await page.locator('body').innerText()).match(/Cherche\s*:\s*fibres\s*·\s*(?:encore\s*)?(\d+)\s*m/)?.[1]??NaN);
+            let before=await dist();for(let i=0;i<8&&before>=1;i++){await drag(28,28,before<=3?220:600);await shot('A03-extra-'+i);const after=await dist();if(!Number.isFinite(after)||after>before)break;before=after;}
             await page.touchscreen.tap(714,267);await page.waitForTimeout(250);await shot('B01-cueillette');
             const ui=()=>page.locator('body').innerText();
             const guide=async()=>{const t=await ui();const m=t.match(/Cherche\s*:\s*([^·\n]+)\s*·\s*(?:encore\s*)?(\d+)\s*m/);return m?{name:m[1].trim(),d:+m[2]}:null};
             const action=()=>page.evaluate(()=>{const b=document.elementFromPoint(714,267)?.closest('button');return b?.innerText.trim()||b?.getAttribute('aria-label')||''});
             const dirs=[[40,0],[28,-28],[0,-40],[-28,-28],[-40,0],[-28,28],[0,40],[28,28]];
-            let last=0;
+            let last=7;
             for(let i=0;i<30;i++){
               const t=await ui();if(!/Fabrique une hache/.test(t)||!/manque/.test(t))break;
               const a=await action();
@@ -57,9 +57,9 @@ jobs:
               const g=await guide();if(!g){await shot('B-guide-inconnu-'+i);break;}
               let ok=false;
               for(const d of [...Array(8)].map((_,j)=>(last+j)%8)){
-                const [dx,dy]=dirs[d],ms=g.d<=3?350:600;
+                const [dx,dy]=dirs[d],ms=g.d<=3?220:600;
                 await drag(dx,dy,ms);const after=await guide(),aa=await action();
-                if(!after||after.name!==g.name||after.d<g.d||/^(Cueillir|Ramasser|Récolter|Prendre|Collecter|Relever)/i.test(aa)){last=d;ok=true;await shot('B-direction-'+i+'-'+d);break;}
+                if(!after||after.name!==g.name||after.d<g.d||((g.d<=2)&&after.d===g.d&&d===last)||/^(Cueillir|Ramasser|Récolter|Prendre|Collecter|Relever)/i.test(aa)){last=d;ok=true;await shot('B-direction-'+i+'-'+d);break;}
                 await drag(-dx,-dy,ms);
               }
               if(!ok){await shot('B-perdu-'+i);break;}
