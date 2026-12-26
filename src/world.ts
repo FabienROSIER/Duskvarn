@@ -1,4 +1,4 @@
-import {createAuthority,previewAuthority,authorityGeometry,type AuthorityReference,type AuthorityState,type AuthorityContext,type AuthorityGeometry,type AuthorityInit,type LegacySummary,type Funds,type Cost} from './construction-mezzanine-authority.ts';
+import {createAuthority,previewAuthority,commitAuthority,authorityGeometry,type AuthorityIntent,type AuthorityTicket,type AuthorityReceipt,type AuthorityReference,type AuthorityState,type AuthorityContext,type AuthorityGeometry,type AuthorityInit,type LegacySummary,type Funds,type Cost} from './construction-mezzanine-authority.ts';
 import {checkJ6Route} from './construction-mezzanine-crate-route-lab.ts';
 import {worldPoint as j6WorldPoint,localPoint as j6LocalPoint,sweepLevelVolumes as j6Sweep,type Pose as J6Pose,type Volume as J6Volume} from './construction-mezzanine.ts';
 import type {FoundationMode as J6Mode} from './construction-mezzanine-terrain.ts';
@@ -55,10 +55,12 @@ type WorldShoal=ShoalLandmarks&{nodes:Node[]};
 type J2Kit=P&{id:string,a:number,ramp?:true,extension?:{id:string}};
 type J2State={kits:J2Kit[],on?:{id:string,part:"ramp"|"deck"|"extension"}};
 export type J6NativeRecord={version:1;references:AuthorityReference[]};
-export type J6CodecOptions={j6LabCodec?:true};
+export type J6LiveRecord={version:2;references:AuthorityReference[]};
+type J6Record=J6NativeRecord|J6LiveRecord;
+export type J6CodecOptions={j6LabCodec?:true;j6LiveLabCodec?:true};
 export type State={
   j2?:J2State;
-  j6?:J6NativeRecord;
+  j6?:J6Record;
   seed:number,t:number,player:P&{a:number,hp:number,stamina:number,temp:number},nodes:Node[],
   buildings:Building[],enemy:Enemy|null,shelter:P,ruins:P,rack:P,spawn:P,
   choice:null|'toit'|'treuil',cargo:'absent'|'enRoute'|'livre'|'pris', cameraMode?:'joueur'|'construction', hit?:number,
@@ -197,6 +199,9 @@ export const CONSTRUCTION_CANOPY_CAPABILITY='construction-work-canopy.v1';
 export const CONSTRUCTION_WINDOW_CAPABILITY='construction-window-wall.v1';
 export const CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY='construction-window-shutters.v1';
 export const CONSTRUCTION_MEZZANINE_CAPABILITY='construction-mezzanine.v1';
+export const CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY='construction-mezzanine.v2';
+export const isJ6Capability=(t:unknown):t is typeof CONSTRUCTION_MEZZANINE_CAPABILITY|typeof CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY=>t===CONSTRUCTION_MEZZANINE_CAPABILITY||t===CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY;
+export const allowsJ6Capability=(t:unknown,o:J6CodecOptions)=>t===CONSTRUCTION_MEZZANINE_CAPABILITY&&o.j6LabCodec===true||t===CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY&&o.j6LiveLabCodec===true;
 export const CANOPY_SAWING_CAPABILITY='construction-canopy-sawing.v1';
 export const isCoastalCapability=(v:unknown)=>v===COASTAL_NAV_CAPABILITY||v===HOME_COASTAL_CAPABILITY;
 const offshoreExtension=(s:State)=>{
@@ -2390,7 +2395,7 @@ export function serialize(s:State):string{
   const coveredLot=s.buildings.some(b=>b.batch?.covered===true);
   const campaign=s.aiguillesServiceOpen||s.aiguillesCitySeen,extendedEnvelope=!!j6||coveredLot||coastal||door||windowWall||campaign||!!s.atelier?.bench2||!!s.aulnaieDigue||!!s.veillemerPassage||!!s.veillemerPonton||!!s.cite;
   // A square-only reader cannot safely open a triangular floor. Preserve old ordinary bytes.
-  const requires=[...(coastal?[coastal]:[]),...(s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined)?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(s.buildings.some(b=>b.floorBearing||b.support)?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(s.buildings.some(b=>b.kind==='auvent')?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(s.j2?.kits.length?[CONSTRUCTION_J2_CAPABILITY]:[]),...(s.j2?.kits.some(k=>k.extension)?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[]),...(windowShutters?[CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY]:[]),...(j6?[CONSTRUCTION_MEZZANINE_CAPABILITY]:[])];
+  const requires=[...(coastal?[coastal]:[]),...(s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined)?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(s.buildings.some(b=>b.floorBearing||b.support)?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(s.buildings.some(b=>b.kind==='auvent')?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(s.j2?.kits.length?[CONSTRUCTION_J2_CAPABILITY]:[]),...(s.j2?.kits.some(k=>k.extension)?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[]),...(windowShutters?[CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY]:[]),...(j6?[j6.version===2?CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY:CONSTRUCTION_MEZZANINE_CAPABILITY]:[])];
   const core={...(s.atelier?{atelier:s.atelier}:{}),version:extendedEnvelope?DOOR_VERSION:baseVersion,...(extendedEnvelope?{baseVersion}:{}),...(requires.length?{requires}:{}),
     ...(s.veillemerPonton?{veillemerPonton:true}:{}),...(s.aulnaieDocked?{aulnaieDocked:true}:{}),
     ...(s.veillemerPassage?{veillemerPassage:true}:{}),
@@ -2411,16 +2416,17 @@ export function serialize(s:State):string{
 const finite=(n:unknown,min:number,max:number):n is number=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
 const point=(p:unknown,extended=false,ponton=false):p is P=>!!p&&typeof p==='object'&&'x'in p&&'z'in p&&finite(p.x,-150,ponton?209:extended?200:150)&&finite(p.z,-150,150);
 const record=(o:unknown):o is Record<string,unknown>=>!!o&&typeof o==='object'&&!Array.isArray(o);
+export function futureJ6Envelope(j:unknown,o:J6CodecOptions){return record(j)&&(Object.hasOwn(j,'j6')&&o.j6LabCodec!==true&&o.j6LiveLabCodec!==true||Array.isArray(j.requires)&&j.requires.some(t=>isJ6Capability(t)&&!allowsJ6Capability(t,o)));}
 const readableV6Bases:readonly unknown[]=[VERSION,VOYAGE_VERSION,CABLE_VERSION,CARRELET_VERSION,OPEN_SEA_VERSION];
 // A token can only be added here alongside lossless reading and writing of its state.
-const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY,CONSTRUCTION_J2_CAPABILITY,CONSTRUCTION_J3_CAPABILITY,CANOPY_SAWING_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_MEZZANINE_CAPABILITY]);
-function capabilityStatus(requires:unknown,j6Lab=false):'readable'|'future'|'invalid'{
+const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY,CONSTRUCTION_J2_CAPABILITY,CONSTRUCTION_J3_CAPABILITY,CANOPY_SAWING_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_MEZZANINE_CAPABILITY,CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY]);
+function capabilityStatus(requires:unknown,options:J6CodecOptions={}):'readable'|'future'|'invalid'{
   if(requires===undefined)return 'readable';
   if(!Array.isArray(requires)||requires.length>32)return 'invalid';
   let unknown=false;
   for(const token of requires){
     if(typeof token!=='string'||token.length>64||!token.trim())return 'invalid';
-    if(!readableV6Capabilities.has(token)||token===CONSTRUCTION_MEZZANINE_CAPABILITY&&!j6Lab)unknown=true;
+    if(!readableV6Capabilities.has(token)||isJ6Capability(token)&&!allowsJ6Capability(token,options))unknown=true;
   }
   return unknown?'future':'readable';
 }
@@ -2429,10 +2435,10 @@ export function futureCarnet(raw:string|null,options:J6CodecOptions={}):boolean{
   if(raw===null)return false;
   try{
     const j:unknown=JSON.parse(raw);
-    if(record(j)&&options.j6LabCodec!==true&&(Object.hasOwn(j,'j6')||Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_MEZZANINE_CAPABILITY)))return true;
+    if(futureJ6Envelope(j,options))return true;
     return record(j)&&typeof j.version==='number'&&Number.isSafeInteger(j.version)&&
       (j.version>DOOR_VERSION||(j.version===DOOR_VERSION&&
-        (j.baseVersion===undefined||readableV6Bases.includes(j.baseVersion)&&capabilityStatus(j.requires,options.j6LabCodec===true)==='future')));
+        (j.baseVersion===undefined||readableV6Bases.includes(j.baseVersion)&&capabilityStatus(j.requires,options)==='future')));
   }catch{return false;}
 }
 function applyDelta(nodes:Node[],delta:unknown):boolean{
@@ -2498,9 +2504,9 @@ export function restore(raw:string,options:J6CodecOptions={}):State|null{
   try{
     const j=JSON.parse(raw);
     const doorVersion=j?.version===DOOR_VERSION;
-    const j6Cap=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_MEZZANINE_CAPABILITY);
-    if(j6Cap!==(j?.j6!==undefined)||(!doorVersion&&Array.isArray(j?.requires)&&j.requires.includes(CONSTRUCTION_MEZZANINE_CAPABILITY))||j6Cap&&options.j6LabCodec!==true)return null;
-    if(doorVersion&&(!readableV6Bases.includes(j.baseVersion)||capabilityStatus(j.requires,options.j6LabCodec===true)!=='readable'))return null;
+    const j6Tokens=Array.isArray(j?.requires)?j.requires.filter(isJ6Capability):[],j6Token=j6Tokens[0],j6Cap=doorVersion&&j6Tokens.length===1;
+    if(j6Tokens.length>1||!doorVersion&&j6Tokens.length||j6Cap!==(j?.j6!==undefined)||j6Cap&&(!allowsJ6Capability(j6Token,options)||j.j6?.version!==(j6Token===CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY?2:1)))return null;
+    if(doorVersion&&(!readableV6Bases.includes(j.baseVersion)||capabilityStatus(j.requires,options)!=='readable'))return null;
     const version=doorVersion?j.baseVersion:j?.version;
     const coastal=doorVersion&&Array.isArray(j.requires)?j.requires.find(isCoastalCapability):undefined;
     const constructionAngle=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_ANGLE_CAPABILITY);
@@ -2525,7 +2531,7 @@ export function restore(raw:string,options:J6CodecOptions={}):State|null{
     if(coveredLot!==Boolean(Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.batch&&b.batch.covered!==undefined)))return null;
     // Only the original, pre-capability angle save may omit its angle token.
     if((floorCap||canopy||j2Cap||coveredLot||windowWall||j6Cap)&&!constructionAngle&&Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined))return null;
-    if(floorCap||canopy||j2Cap||coveredLot||windowWall||j6Cap){const expected=[...(coastal?[coastal]:[]),...(constructionAngle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floorCap?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(canopy?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(j2Cap?[CONSTRUCTION_J2_CAPABILITY]:[]),...(j3Cap?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[]),...(windowShutters?[CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY]:[]),...(j6Cap?[CONSTRUCTION_MEZZANINE_CAPABILITY]:[])];if(j.requires.length!==expected.length||expected.some((v,i)=>v!==j.requires[i]))return null;}
+    if(floorCap||canopy||j2Cap||coveredLot||windowWall||j6Cap){const expected=[...(coastal?[coastal]:[]),...(constructionAngle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floorCap?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(canopy?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(j2Cap?[CONSTRUCTION_J2_CAPABILITY]:[]),...(j3Cap?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[]),...(windowShutters?[CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY]:[]),...(j6Cap?[j6Token!]:[])];if(j.requires.length!==expected.length||expected.some((v,i)=>v!==j.requires[i]))return null;}
     if(coastal&&(j.requires.length!==1+Number(constructionAngle)+Number(floorCap)+Number(canopy)+Number(j2Cap)+Number(j3Cap)+Number(coveredLot)+Number(windowWall)+Number(windowShutters)+Number(j6Cap)||j.voyage?.nav?.mode!=='sailing'))return null;
     if(constructionAngle&&(!Array.isArray(j.buildings)||!j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined)||j.requires.length!==1+Number(!!coastal)+Number(floorCap)+Number(canopy)+Number(j2Cap)+Number(j3Cap)+Number(coveredLot)+Number(windowWall)+Number(windowShutters)+Number(j6Cap)))return null;
     if((canopy||coveredLot)&&(!record(j.atelier)||j.atelier.bench2!==true))return null;
@@ -3085,7 +3091,7 @@ function j6LegacySummary(s:State):LegacySummary|undefined{
   return {count,ids,...(free?{freeSailLastId:last!.id}:{})};
 }
 function j6HullPoints(body:ReturnType<typeof rectangle>,origin:P,angle=0){const f=frame(origin,angle);return body.edges.map(e=>{const q=f.normal(e.a[0],e.a[1]);return {x:origin.x+q.x,z:origin.z+q.z};});}
-function j6NativeObstructions(s:State):J6LegacyObstruction[]|undefined{
+function j6NativeObstructions(s:State,reserveBothDoors=false):J6LegacyObstruction[]|undefined{
   const out:J6LegacyObstruction[]=[];
   const add=(owner:string,family:string,source:J6LegacyObstruction['source'],p:P[])=>{if(p.length<3||p.some(q=>!Number.isFinite(q.x+q.z)))return false;out.push({owner,family,source,policy:'native-projection-unqualified-height',polygon:p});return true;};
   for(const b of s.buildings){
@@ -3093,7 +3099,7 @@ function j6NativeObstructions(s:State):J6LegacyObstruction[]|undefined{
     if(!Object.hasOwn(costs,b.kind)||!Number.isFinite(b.x+b.z+b.a))return;
     if(legacyBuildingShore(b)!=='home')continue;
     for(const p of constructionEnvelope(b))if(!add(b.id,b.kind,'construction-envelope',p))return;
-    for(const body of buildingBodies(b))if(!add(b.id,b.kind,'movement-hull',j6HullPoints(body,b,paroi(b.kind)?b.a:-b.a)))return;
+    for(const body of reserveBothDoors&&b.kind==='porte'?[WALL,...OPEN_DOOR]:buildingBodies(b))if(!add(b.id,b.kind,'movement-hull',j6HullPoints(body,b,paroi(b.kind)?b.a:-b.a)))return;
   }
   for(const k of s.j2?.kits??[]){
     if(!Number.isFinite(k.x+k.z+k.a)||!j2ValidPlan(s,k).ok)return;
@@ -3107,8 +3113,9 @@ function j6NativeObstructions(s:State):J6LegacyObstruction[]|undefined{
 }
 /** Audit uses the actual native bag and atelier, no player inventory proxy or
  * free-sail boolean supplied by callers. Snapshot is newly copied data. */
-export function auditJ6NativeReadOnly(s:State):J6NativeAudit{
-  try{const legacy=j6LegacySummary(s),obstructions=j6NativeObstructions(s);if(!legacy||!obstructions)return refused('État ou géométrie historique non qualifiés.');
+export function auditJ6NativeReadOnly(s:State):J6NativeAudit{return j6NativeAudit(s);}
+function j6NativeAudit(s:State,reserveBothDoors=false):J6NativeAudit{
+  try{const legacy=j6LegacySummary(s),obstructions=j6NativeObstructions(s,reserveBothDoors);if(!legacy||!obstructions)return refused('État ou géométrie historique non qualifiés.');
     const a=stock(s),funds:Funds={bag:{bois:s.bag.bois,pierre:s.bag.pierre},atelier:{planche:a.planche,corde:a.corde}};
     if(![funds.bag.bois,funds.bag.pierre].every(n=>Number.isInteger(n)&&n>=0&&n<=MATERIAL_LIMIT)||![funds.atelier.planche,funds.atelier.corde].every(n=>Number.isInteger(n)&&n>=0&&n<=99))return refused('Stock historique invalide.');
     return {...accepted('Audit J6 LAB : projection historique uniquement.'),legacy,stock:funds,obstructions};
@@ -3177,18 +3184,18 @@ export function previewJ6NativeReadOnly(s:State,intent:{kind:'D'|'L';pose:J6Pose
 /** Codec-LAB opt-in only. A valid record is *not* a playable J6 state: default
  * restore/future readers, including title and import, block this capability.
  * Re-derive every real D/L support/price/route from immutable reference records. */
-function validateJ6NativeRecord(s:State,j:unknown,onGeometry?:(g:AuthorityGeometry)=>void):J6NativeRecord|undefined{
-  if(!record(j)||Object.keys(j).length!==2||j.version!==1||!Array.isArray(j.references)||!j.references.length||j.references.length>100||!s.atelier?.bench2||!Number.isSafeInteger(s.serial)||s.serial<0||s.serial>1e6)return;
-  let previous=0;
+function validateJ6NativeRecord(s:State,j:unknown,onGeometry?:(g:AuthorityGeometry)=>void):J6Record|undefined{
+  if(!record(j)||Object.keys(j).length!==2||(j.version!==1&&j.version!==2)||!Array.isArray(j.references)||!j.references.length||j.references.length>100||!s.atelier?.bench2||!Number.isSafeInteger(s.serial)||s.serial<0||s.serial>1e6)return;
+  const v2=j.version===2;let previous=0;
   for(const r of j.references){
-    if(!record(r)||Object.keys(r).some(k=>!['reference','owner','perimeter','members'].includes(k))||r.owner!=='player'||!record(r.reference)||typeof r.reference.id!=='string'||!/^j6-[1-9]\d{0,6}$/.test(r.reference.id)||!point(r.reference.pose)||!record(r.reference.pose)||!finite((r.reference.pose as P&{a?:unknown}).a,-100,100)||!finite(r.reference.datum,.36,150)||!Array.isArray(r.members)||!r.members.length||r.members.length>2)return;
+    if(!record(r)||Object.keys(r).some(k=>!['reference','owner','perimeter','members'].includes(k))||r.owner!=='player'||!record(r.reference)||typeof r.reference.id!=='string'||!/^j6-[1-9]\d{0,6}$/.test(r.reference.id)||!point(r.reference.pose)||!record(r.reference.pose)||!finite((r.reference.pose as P&{a?:unknown}).a,-100,100)||!finite(r.reference.datum,.36,150)||!Array.isArray(r.members)||!r.members.length||r.members.length>(v2?4:2))return;
     const id=Number(r.reference.id.slice(3));if(id<=previous||id>s.serial)return;previous=id;
-    if(r.members.some(m=>!record(m)||(m.kind!=='D'&&m.kind!=='L')))return;
+    if(r.members.some(m=>!record(m)||!(m.kind==='D'||m.kind==='L'||v2&&(m.kind==='B'||m.kind==='H'))))return;
   }
   // Home protections/old casier access must remain valid even when persistent
   // player is on another island or at sea. Read-only clone; not relocation.
   const home=s.region==='home'?s:{...s,region:'home' as const};
-  const audit=auditJ6NativeReadOnly(home);if(!audit.ok||!audit.legacy||!audit.stock||!audit.obstructions)return;
+  const audit=j6NativeAudit(home,v2);if(!audit.ok||!audit.legacy||!audit.stock||!audit.obstructions)return;
   const state:AuthorityState={serial:s.serial,epoch:0,stock:audit.stock,legacy:audit.legacy,player:{owner:'player',x:s.player.x,z:s.player.z,region:s.region,atSea:atSea(s),bench2:true,occupation:null},references:j.references as AuthorityReference[]};
   const context:AuthorityContext={revision:0,terrain:(x,z)=>{const y=constructionGround(s,x,z);return {y,dry:Number.isFinite(y)&&y>=.36};},options:()=>({obstacles:[],permitted:(x,z)=>!j2Protected(home,{x,z})}),guard:()=>false};
   const geometry=authorityGeometry(state,context);if(!geometry.ok||j6NativeGuard(home,{plans:geometry.plans,units:geometry.units},audit.obstructions))return;
@@ -3196,8 +3203,58 @@ function validateJ6NativeRecord(s:State,j:unknown,onGeometry?:(g:AuthorityGeomet
     const y=playerFootHeight(s);if(!Number.isFinite(y))return;
     for(const {plan} of geometry.plans){const q=j6LocalPoint(plan.pose,s.player.x,s.player.z);if(j6Sweep(q,q,y,y,plan.volumes))return;}
   }
-  const copy=structuredClone(j) as J6NativeRecord;
+  const copy=structuredClone(j) as J6Record;
   function freeze<T>(v:T):T{if(v&&typeof v==='object'){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;}
   onGeometry?.({plans:geometry.plans,units:geometry.units});
   return freeze(copy);
+}
+
+/** V2 LAB only: a real native-world payment, separate from read-only V1.
+ * Ground-only actor; no runtime/UI importer or production release. */
+export type J6LiveTicket=Readonly<Pick<AuthorityTicket,'intent'|'memberId'|'refId'|'cost'|'direction'|'preview'>>;
+type J6LivePreview={ok:true;why:string;ticket:J6LiveTicket}|{ok:false;why:string};
+type J6LiveWitness={owner:State;epoch:object;bytes:string;facts:string;bag:State['bag'];atelier:State['atelier'];player:State['player'];j2:State['j2'];j6:State['j6'];buildings:State['buildings'];members:Building[];native:AuthorityTicket};
+const j6LiveWitnesses=new WeakMap<J6LiveTicket,J6LiveWitness>(),j6LiveLatest=new WeakMap<State,J6LiveTicket>();
+const j6LiveRefuse=(why:string)=>({ok:false as const,why});
+function revokeJ6Live(s:State){const t=j6LiveLatest.get(s);if(t)j6LiveWitnesses.delete(t);j6LiveLatest.delete(s);}
+export function cancelJ6LiveLab(s:State,ticket:J6LiveTicket){if(j6LiveLatest.get(s)===ticket)revokeJ6Live(s);}
+function j6LiveInputs(s:State){
+ if(s.j6?.version===1||s.player.hp<=0||!j6ReadOnlyActor(s))return;
+ if(s.j6!==undefined&&!validateJ6NativeRecord(s,s.j6))return;
+ const a=j6NativeAudit(s,true);if(!a.ok||!a.legacy||!a.stock||!a.obstructions)return;
+ const snap=createAuthority({epoch:0,serial:s.serial,stock:a.stock,legacy:a.legacy,player:{owner:'player',x:s.player.x,z:s.player.z,region:s.region,atSea:atSea(s),bench2:!!s.atelier?.bench2,occupation:null}});if(!snap.ok)return;
+ const authority:AuthorityState={...snap.state,references:s.j6?.references??[]};
+ return {authority,context:j6ReadOnlyContext(s,a.obstructions,0)};
+}
+function j6Current(s:State,w:J6LiveWitness){
+ return s===w.owner&&localSupplyEpoch(s)===w.epoch&&s.bag===w.bag&&s.atelier===w.atelier&&s.player===w.player&&s.j2===w.j2&&s.j6===w.j6&&s.buildings===w.buildings&&s.buildings.length===w.members.length&&w.members.every((b,i)=>s.buildings[i]===b)&&JSON.stringify(s)===w.facts&&serialize(s)===w.bytes;
+}
+export function previewJ6LiveLab(s:State,intent:AuthorityIntent):J6LivePreview{
+ revokeJ6Live(s);try{
+  const epoch=localSupplyEpoch(s),input=j6LiveInputs(s);if(!input)return j6LiveRefuse('Assise J6 sur le sol du Rivage, Établi II acquis et joueur à terre requis.');
+  const q=previewAuthority(input.authority,intent,input.context);if(!q.ok)return q;
+  const native=q.ticket,ticket:J6LiveTicket=Object.freeze({intent:native.intent,memberId:native.memberId,refId:native.refId,cost:native.cost,direction:native.direction,preview:native.preview});
+  const w:J6LiveWitness={owner:s,epoch,bytes:serialize(s),facts:JSON.stringify(s),bag:s.bag,atelier:s.atelier,player:s.player,j2:s.j2,j6:s.j6,buildings:s.buildings,members:[...s.buildings],native};if(!j6Current(s,w))return j6LiveRefuse('Aperçu périmé.');
+  j6LiveWitnesses.set(ticket,w);j6LiveLatest.set(s,ticket);return {ok:true,why:'Devis J6 LAB natif.',ticket};
+ }catch{return j6LiveRefuse('Contexte J6 indisponible.');}
+}
+function j6CanWrite(s:State,record:J6Record|undefined){
+ const writable=(o:object,k:string)=>{const d=Object.getOwnPropertyDescriptor(o,k);return !!d&&'value'in d&&d.writable===true;};
+ const j=Object.getOwnPropertyDescriptor(s,'j6');
+ return writable(s,'serial')&&['bois','pierre'].every(k=>writable(s.bag,k))&&!!s.atelier&&['planche','corde'].every(k=>writable(s.atelier!,k))&&
+  (record?j?writable(s,'j6'):Object.isExtensible(s):!j||j.configurable===true);
+}
+export function commitJ6LiveLab(s:State,ticket:J6LiveTicket):Result&{receipt?:AuthorityReceipt}{
+ const w=j6LiveWitnesses.get(ticket);if(!w||w.owner!==s||j6LiveLatest.get(s)!==ticket)return refused('Aperçu périmé.');
+ revokeJ6Live(s); // consume before revalidation; no replay even if it fails
+ try{
+  if(!j6Current(s,w))return refused('Aperçu périmé.');const input=j6LiveInputs(s);if(!input)return refused('Contexte J6 indisponible.');
+  const r=commitAuthority(input.authority,w.native,input.context);if(!r.ok)return r;
+  const native=r.state,after:State={...s,bag:{...s.bag,...native.stock.bag},atelier:{...s.atelier!,...native.stock.atelier},serial:native.serial};
+  if(native.references.length){const record:J6LiveRecord={version:2,references:structuredClone(native.references)};after.j6=record;const checked=validateJ6NativeRecord(after,record);if(!checked||checked.version!==2)return refused('Carnet J6 incohérent.');after.j6=checked;}else delete after.j6;
+  serialize(after);if(!j6Current(s,w)||!j6CanWrite(s,after.j6))return refused('Aperçu périmé.');
+  invalidateLocalSupply(s);Object.assign(s.bag,native.stock.bag);Object.assign(s.atelier!,native.stock.atelier);s.serial=after.serial;
+  if(after.j6)s.j6=after.j6;else delete s.j6;
+  return {...accepted(r.receipt.direction==='debit'?'Ouvrage J6 LAB posé.':'Ouvrage J6 LAB démonté.'),receipt:r.receipt};
+ }catch{return refused('Contexte J6 indisponible.');}
 }
