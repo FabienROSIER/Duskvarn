@@ -1597,7 +1597,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   const sailRay=new T.Raycaster(undefined,undefined,0,6);
   const sailSight=v3(0,0,0),sailRayStart=v3(0,0,0),sailHits:T.Intersection[]=[];
   let sailVeil:{source:T.Material;material:T.Material}|undefined;
-  let ghost:{kind:Kind,p:Point,a:number,valid:boolean,floorId?:string;move?:{owner:State;id:string;plan?:BuildingMovePlan}}|null=null;
+  let ghost:{kind:Kind,p:Point,a:number,valid:boolean,floorId?:string;move?:{owner:State;id:string;plan?:BuildingMovePlan};manualDeck?:object}|null=null;
+  let manualDeckFrame:{owner:State;key:object;mesh:T.Mesh;geometry:T.BufferGeometry}|undefined;
+  function clearManualDeckFrame(){manualDeckFrame=undefined;delete canvas.dataset.manualDeckPreview;}
   const day=ink(0xa8bbaf), evening=ink(0xb7a7a5), blue=ink(0x384766), wet=ink(0x71899a);
   const lightDay=ink(0xffe9c6), lightEvening=ink(0xffb477), lightRain=ink(0xbdcddd), lightNight=ink(0xa6bce5);
   const skyDay=ink(0xe4e9dc), skyNight=ink(0xa0b2d8), skyWet=ink(0xc0c8ce);
@@ -2423,6 +2425,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     clochesFrameOwner=s;canvas.dataset.gouletExcursion=mountedGouletDetail();
   }
   function draw(s:State,dt:number,presentation?:MotionPose){
+    clearManualDeckFrame();
     sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;
     if(dead)return;
     cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;delete canvas.dataset.gouletExcursion;
@@ -2515,7 +2518,13 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const crateRoots=s.buildings.filter(b=>b.support&&canvas.dataset.casier==='blender').map(b=>{const obj=structures.get(b.id)?.root;return {id:b.id,y:obj?.position.y,a:obj?.rotation.y};});
     if(floorTargets.length)canvas.dataset.floorTargets=JSON.stringify(floorTargets);else delete canvas.dataset.floorTargets;
     if(crateRoots.length)canvas.dataset.floorCrates=JSON.stringify(crateRoots);else delete canvas.dataset.floorCrates;
-    renderer.render(stage,lens);
+    const mg=ghost,mesh=atelierGhosts.caillebotis,key=mg?.manualDeck;
+    let renderedManual=false;
+    const eligible=!!key&&mg?.kind==='caillebotis'&&mg.valid&&preview.visible&&ghosts.caillebotis.visible&&!!mesh?.visible&&canvas.dataset.caillebotisPreview==='blender';
+    const oldAfter=mesh?.onAfterRender;
+    if(eligible&&mesh)mesh.onAfterRender=function(...args){oldAfter?.apply(this,args);if(args[1]===stage&&args[2]===lens&&args[3]===mesh.geometry&&args[4]===mesh.material)renderedManual=true;};
+    try{renderer.render(stage,lens);}finally{if(eligible&&mesh&&oldAfter)mesh.onAfterRender=oldAfter;}
+    if(renderedManual&&mesh&&key&&mg===ghost){const center=screenOfPoint(v3(mg.p.x,preview.position.y+.06,mg.p.z));if(center&&document.elementFromPoint(center.x,center.y)===canvas){manualDeckFrame={owner:s,key,mesh,geometry:mesh.geometry};canvas.dataset.manualDeckPreview='blender';}}
     sawmillMoveWitness.seal();crateMoveWitness.seal();
     if(ghost?.move?.plan&&crateMoveReady(s,ghost.move.plan))canvas.dataset.casierMovePreview='blender';
     if(ghost?.move?.plan&&sawmillMoveReady(s,ghost.move.plan))canvas.dataset.scierieMovePreview=s.buildings.find(b=>b.id===ghost!.move!.id)?.improved?'II':'I';
@@ -2762,7 +2771,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     invalidateJ2(){j2Root.clear();j2Mounted='';delete canvas.dataset.j2Mounted;delete canvas.dataset.j2Rendus;delete canvas.dataset.j2Poses;j3Ghost=null;clearOwnedJ3();clearGhostJ3();},
     setJ2Ghost(platform:Platform|null,ramp:boolean,rampOnly:boolean,valid:boolean){if(platform){j3Ghost=null;clearGhostJ3();}j2Ghost=platform?{platform,ramp,rampOnly,valid}:null;if(!j2Ghost){clearJ2(j2GhostRoot);j2GhostMounted='';delete canvas.dataset.j2Preview;delete canvas.dataset.j2PreviewKey;delete canvas.dataset.j2PreviewPoses;delete canvas.dataset.j2PreviewBounds;delete canvas.dataset.j2PreviewFrame;}},
     requestFloorModels(){void ateliersAsset.request();void casierAsset.request();},
-    setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean,floorId?:string|null,move?:{owner:State;id:string;plan?:BuildingMovePlan}){sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid,...(floorId?{floorId}:{}),...(move?{move}:{})}:null;},
+    manualDeckReady(s:State,key:object){const f=manualDeckFrame;return !dead&&!document.hidden&&groundState===s&&!!f&&f.owner===s&&f.key===key&&ghost?.manualDeck===key&&ghost.valid&&f.mesh===atelierGhosts.caillebotis&&f.mesh.geometry===f.geometry&&f.mesh.visible&&preview.visible&&ghosts.caillebotis.visible;},
+    setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean,floorId?:string|null,move?:{owner:State;id:string;plan?:BuildingMovePlan},manualDeck?:object){clearManualDeckFrame();sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid,...(floorId?{floorId}:{}),...(move?{move}:{}),...(manualDeck?{manualDeck}:{})}:null;},
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
       if(dead)return;dead=true;

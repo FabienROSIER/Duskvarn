@@ -502,3 +502,6 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 /* Optional series control lives inside the existing scrollport, never the fixed placement row. */
 #build-series {min-height:44px;min-width:44px;max-width:100%;padding:4px 8px;margin:4px 0;white-space:normal}
 #build-series[aria-pressed=true] {border-color:var(--coin);color:var(--coin)}
+
+#build-manual-anchor,#build-anchor-next {min-height:44px;min-width:44px;max-width:100%;padding:4px 8px;white-space:normal}
+#build-manual-anchor[aria-pressed=true] {border-color:var(--coin);color:var(--coin)}

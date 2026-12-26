@@ -1,0 +1,35 @@
+name: Essais navigateur des ancrages A3 LAB
+on:
+  push:
+    branches:
+      - dot/lab-a3-closure-26dec
+permissions:
+  contents: read
+jobs:
+  a3-trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Vrais gestes et confirmation séparée (aucun déploiement)
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a3-results.json
+        run: npx playwright test tests/construction-manual-anchor.spec.ts tests/construction-series.spec.ts --forbid-only --workers=1 --retries=0 --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a3-lab-proof-${{ github.run_attempt }}
+          path: |
+            a3-results.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7
