@@ -1,0 +1,50 @@
+J6_B_VoleeBasse 2280 triangles
+J6_H_VoleeHaute 2508 triangles
+P18_Base_006 24 triangles
+P18_Coiffe_004 24 triangles
+P18_Segment_005 12 triangles
+P18_Segment_010 12 triangles
+P18_Segment_020 36 triangles
+P18_Segment_040 36 triangles
+P18_Segment_080 36 triangles
+P18_Segment_160 36 triangles
+GLB 481244 octets; 10 nodes/primitives identité, UV/NORMAL/POSITION, 1 matériau, PNG auteur J2 bit-identique.
+417 composants source éditables; recouvrement positif nul, AABB et volumes pleins de marche/module exacts.
+SOURCE BLENDER PASS {'triangles': 5004, 'underside': 5775, 'walk': 10353, 'plank_seams': 1848, 'clear': 924, 'rail_top': 2730, 'native_gap': 475, 'rail_post_seams': 456, 'sockets': 490, 'module_faces': 784, 'stack_top_bottom': 3200, 'stack_joints': 9216, 'stacks': 64, 'seat_faces': 1092, 'seat_walk': 290, 'L_H_portal_gap': 111, 'state_treads_slabs': 192, 'state_caps': 48, 'state_supports': 144, 'states': 8, 'bearing_planes': 136}
+17:24:48 | INFO: Data are loaded, start creating Blender stuff
+17:24:48 | INFO: Blender create Mesh node J6_B_VoleeBasse
+17:24:48 | INFO: Blender create Mesh node J6_H_VoleeHaute
+17:24:48 | INFO: Blender create Mesh node P18_Base_006
+17:24:48 | INFO: Blender create Mesh node P18_Coiffe_004
+17:24:48 | INFO: Blender create Mesh node P18_Segment_005
+17:24:48 | INFO: Blender create Mesh node P18_Segment_010
+17:24:48 | INFO: Blender create Mesh node P18_Segment_020
+17:24:48 | INFO: Blender create Mesh node P18_Segment_040
+17:24:48 | INFO: Blender create Mesh node P18_Segment_080
+17:24:48 | INFO: Blender create Mesh node P18_Segment_160
+17:24:48 | INFO: glTF import finished in 0.02s
+17:24:48 | INFO: Data are loaded, start creating Blender stuff
+17:24:48 | INFO: Blender create Mesh node J6_D_Dalle
+17:24:48 | INFO: Blender create Mesh node J6_L_Palier
+17:24:48 | INFO: Blender create Mesh node J6_D_CapAvant
+17:24:48 | INFO: Blender create Mesh node J6_L_CapBas
+17:24:48 | INFO: Blender create Mesh node J6_L_CapHaut
+17:24:48 | INFO: Blender create Mesh node P28_Base_006
+17:24:48 | INFO: Blender create Mesh node P28_Coiffe_004
+17:24:48 | INFO: Blender create Mesh node P28_Segment_005
+17:24:48 | INFO: Blender create Mesh node P28_Segment_010
+17:24:48 | INFO: Blender create Mesh node P28_Segment_020
+17:24:48 | INFO: Blender create Mesh node P28_Segment_040
+17:24:48 | INFO: Blender create Mesh node P28_Segment_080
+17:24:48 | INFO: Blender create Mesh node P28_Segment_160
+17:24:48 | INFO: glTF import finished in 0.02s
+REIMPORT GLB PASS {'triangles': 5004, 'underside': 5775, 'walk': 10353, 'plank_seams': 1848, 'clear': 924, 'rail_top': 2730, 'native_gap': 475, 'rail_post_seams': 456, 'sockets': 490, 'module_faces': 784, 'stack_top_bottom': 3200, 'stack_joints': 9216, 'stacks': 64, 'seat_faces': 1092, 'seat_walk': 290, 'L_H_portal_gap': 111, 'state_treads_slabs': 192, 'state_caps': 48, 'state_supports': 144, 'states': 8, 'bearing_planes': 136}
+ConstructionJ6_BH.blend 5135629ecf999dbb2159b6ec01fe667c8372fae42dfef46486fa64fd038fd475
+construction-j6-bh.glb 0d8f389af488ba0c31578959f3f50effd73b3197b41dc7c9968969d305b3629a
+ConstructionJ6_DL.blend 71497c5843b630d338b2d6f1db85fc6c23944cbc08800478be453a8909ad2f3a
+construction-j6-dl.glb e4f4502805839baab382da93b676301792ff527c6ed5ef14f2c4112e72d31d67
+PASS 64+64 P18 actual stacks, 8+8 full states incl unchanged D/L/P28, actual seat/portal; not movement/structure/game.
+Blender 4.3.2
+Read blend: "./ConstructionJ6_BH.blend"
+
+Blender quit

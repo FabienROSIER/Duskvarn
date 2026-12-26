@@ -1,0 +1,105 @@
+17:27:39 | INFO: Data are loaded, start creating Blender stuff
+17:27:39 | INFO: Blender create Mesh node J6_B_VoleeBasse
+17:27:39 | INFO: Blender create Mesh node J6_H_VoleeHaute
+17:27:39 | INFO: Blender create Mesh node P18_Base_006
+17:27:39 | INFO: Blender create Mesh node P18_Coiffe_004
+17:27:39 | INFO: Blender create Mesh node P18_Segment_005
+17:27:39 | INFO: Blender create Mesh node P18_Segment_010
+17:27:39 | INFO: Blender create Mesh node P18_Segment_020
+17:27:39 | INFO: Blender create Mesh node P18_Segment_040
+17:27:39 | INFO: Blender create Mesh node P18_Segment_080
+17:27:39 | INFO: Blender create Mesh node P18_Segment_160
+17:27:39 | INFO: glTF import finished in 0.02s
+17:27:39 | INFO: Data are loaded, start creating Blender stuff
+17:27:39 | INFO: Blender create Mesh node J6_D_Dalle
+17:27:39 | INFO: Blender create Mesh node J6_L_Palier
+17:27:39 | INFO: Blender create Mesh node J6_D_CapAvant
+17:27:39 | INFO: Blender create Mesh node J6_L_CapBas
+17:27:39 | INFO: Blender create Mesh node J6_L_CapHaut
+17:27:39 | INFO: Blender create Mesh node P28_Base_006
+17:27:39 | INFO: Blender create Mesh node P28_Coiffe_004
+17:27:39 | INFO: Blender create Mesh node P28_Segment_005
+17:27:39 | INFO: Blender create Mesh node P28_Segment_010
+17:27:39 | INFO: Blender create Mesh node P28_Segment_020
+17:27:39 | INFO: Blender create Mesh node P28_Segment_040
+17:27:39 | INFO: Blender create Mesh node P28_Segment_080
+17:27:39 | INFO: Blender create Mesh node P28_Segment_160
+17:27:39 | INFO: glTF import finished in 0.01s
+Blender 4.3.2
+Fra:1 Mem:16.36M (Peak 16.36M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P18_Segment_160.001
+Fra:1 Mem:18.36M (Peak 18.36M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P18_Coiffe_004.001
+Fra:1 Mem:18.37M (Peak 18.37M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P18_Segment_010.001
+Fra:1 Mem:18.37M (Peak 18.37M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P18_Segment_020.001
+Fra:1 Mem:18.38M (Peak 18.38M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P18_Segment_040.001
+Fra:1 Mem:18.39M (Peak 18.39M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P18_Segment_080.001
+Fra:1 Mem:18.39M (Peak 18.39M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P18_Base_006.001
+Fra:1 Mem:18.40M (Peak 18.40M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P28_Coiffe_004.001
+Fra:1 Mem:18.40M (Peak 18.40M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P28_Segment_005.001
+Fra:1 Mem:18.41M (Peak 18.41M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P28_Segment_010.001
+Fra:1 Mem:18.41M (Peak 18.41M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P28_Segment_040.001
+Fra:1 Mem:18.42M (Peak 18.42M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P28_Segment_080.001
+Fra:1 Mem:18.42M (Peak 18.42M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P28_Segment_160.001
+Fra:1 Mem:18.43M (Peak 18.43M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | P28_Base_006.001
+Fra:1 Mem:18.44M (Peak 18.44M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Plane
+Fra:1 Mem:18.44M (Peak 18.44M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | J6_L_CapBas
+Fra:1 Mem:18.46M (Peak 18.46M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | J6_L_Palier
+Fra:1 Mem:18.67M (Peak 18.67M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | J6_D_Dalle
+Fra:1 Mem:18.87M (Peak 18.87M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | J6_H_VoleeHaute
+Fra:1 Mem:19.38M (Peak 19.90M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:19.04M (Peak 19.90M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading j2-pigments.001
+Fra:1 Mem:19.43M (Peak 20.17M) | Time:00:00.02 | Mem:0.38M, Peak:0.38M | Scene, ViewLayer | Updating Images | Loading j2-pigments
+Fra:1 Mem:18.04M (Peak 20.56M) | Time:00:00.02 | Mem:0.75M, Peak:0.75M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:18.04M (Peak 20.56M) | Time:00:00.02 | Mem:0.75M, Peak:0.75M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:18.04M (Peak 20.56M) | Time:00:00.02 | Mem:0.75M, Peak:0.75M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:18.04M (Peak 20.56M) | Time:00:00.02 | Mem:0.75M, Peak:0.75M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:18.12M (Peak 20.56M) | Time:00:00.02 | Mem:0.75M, Peak:0.75M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:18.12M (Peak 20.56M) | Time:00:00.02 | Mem:0.75M, Peak:0.75M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:18.12M (Peak 20.56M) | Time:00:00.02 | Mem:0.75M, Peak:0.75M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:18.12M (Peak 20.56M) | Time:00:00.02 | Mem:0.75M, Peak:0.75M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:18.12M (Peak 20.56M) | Time:00:00.02 | Mem:0.75M, Peak:0.75M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:18.12M (Peak 20.56M) | Time:00:00.02 | Mem:0.75M, Peak:0.75M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:18.14M (Peak 20.56M) | Time:00:00.02 | Mem:0.77M, Peak:0.77M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:18.14M (Peak 20.56M) | Time:00:00.02 | Mem:0.77M, Peak:0.77M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:18.14M (Peak 20.56M) | Time:00:00.02 | Mem:0.77M, Peak:0.77M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:18.14M (Peak 20.56M) | Time:00:00.02 | Mem:0.77M, Peak:0.77M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:18.22M (Peak 20.56M) | Time:00:00.02 | Mem:0.77M, Peak:0.77M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:18.52M (Peak 20.56M) | Time:00:00.02 | Mem:0.77M, Peak:0.77M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.06M, Peak:1.06M | Scene, ViewLayer | Updating Geometry BVH P18_Segment_160 14/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.06M, Peak:1.06M | Scene, ViewLayer | Updating Geometry BVH P18_Segment_160 14/14 | Building BVH 0%
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.07M, Peak:1.07M | Scene, ViewLayer | Updating Geometry BVH P18_Coiffe_004 13/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.07M, Peak:1.07M | Scene, ViewLayer | Updating Geometry BVH P18_Segment_010 12/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.07M, Peak:1.07M | Scene, ViewLayer | Updating Geometry BVH P18_Segment_020 11/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.07M, Peak:1.08M | Scene, ViewLayer | Updating Geometry BVH P18_Segment_040 10/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.08M, Peak:1.08M | Scene, ViewLayer | Updating Geometry BVH P18_Segment_080 9/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.08M, Peak:1.08M | Scene, ViewLayer | Updating Geometry BVH P18_Base_006 8/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.08M, Peak:1.09M | Scene, ViewLayer | Updating Geometry BVH P28_Coiffe_004 7/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.09M, Peak:1.09M | Scene, ViewLayer | Updating Geometry BVH P28_Segment_005 6/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.09M, Peak:1.09M | Scene, ViewLayer | Updating Geometry BVH P28_Segment_010 5/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.09M, Peak:1.09M | Scene, ViewLayer | Updating Geometry BVH P28_Segment_040 4/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.09M, Peak:1.09M | Scene, ViewLayer | Updating Geometry BVH P28_Segment_080 3/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.10M, Peak:1.10M | Scene, ViewLayer | Updating Geometry BVH P28_Segment_160 2/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.10M, Peak:1.10M | Scene, ViewLayer | Updating Geometry BVH P28_Base_006 1/14 | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.10M, Peak:1.10M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.02 | Mem:1.10M, Peak:1.10M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.03 | Mem:1.43M, Peak:1.56M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:18.51M (Peak 20.56M) | Time:00:00.03 | Mem:1.43M, Peak:1.56M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:19.07M (Peak 20.56M) | Time:00:00.03 | Mem:1.43M, Peak:1.56M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:19.07M (Peak 20.56M) | Time:00:00.03 | Mem:1.99M, Peak:1.99M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:19.07M (Peak 20.56M) | Time:00:00.03 | Mem:1.99M, Peak:1.99M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:19.07M (Peak 20.56M) | Time:00:00.03 | Mem:1.99M, Peak:1.99M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:19.07M (Peak 20.56M) | Time:00:00.03 | Mem:1.99M, Peak:1.99M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:19.07M (Peak 20.56M) | Time:00:00.03 | Mem:1.99M, Peak:1.99M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:19.07M (Peak 20.56M) | Time:00:00.03 | Mem:2.07M, Peak:2.07M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:19.07M (Peak 20.56M) | Time:00:00.03 | Mem:2.07M, Peak:2.07M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:19.07M (Peak 20.56M) | Time:00:00.03 | Mem:2.07M, Peak:2.07M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:19.07M (Peak 20.56M) | Time:00:00.03 | Mem:2.07M, Peak:2.07M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:19.08M (Peak 20.56M) | Time:00:00.03 | Mem:1.99M, Peak:2.07M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:19.08M (Peak 20.56M) | Time:00:00.03 | Mem:2.08M, Peak:2.08M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:19.08M (Peak 20.56M) | Time:00:00.03 | Mem:2.08M, Peak:2.08M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:19.08M (Peak 20.56M) | Time:00:00.03 | Mem:2.08M, Peak:2.08M | Scene, ViewLayer | Sample 0/12
+Fra:1 Mem:41.05M (Peak 41.05M) | Time:00:01.81 | Remaining:00:19.61 | Mem:24.06M, Peak:24.06M | Scene, ViewLayer | Sample 1/12
+Fra:1 Mem:50.82M (Peak 70.35M) | Time:00:19.25 | Mem:24.06M, Peak:24.06M | Scene, ViewLayer | Sample 12/12
+Fra:1 Mem:50.82M (Peak 70.35M) | Time:00:19.25 | Mem:24.06M, Peak:24.06M | Scene, ViewLayer | Finished
+Saved: './studio-h-pose.jpg'
+Time: 00:19.47 (Saving: 00:00.21)
+

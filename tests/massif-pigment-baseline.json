@@ -1,0 +1,834 @@
+{
+  "legacy42": {
+    "snowline": 14,
+    "shore": "93020f995a30d9cd826e42148d76b247957d474bfff20cb5089ad7e0dfb84621",
+    "physical": [
+      [
+        -31,
+        65,
+        17.255175808628135,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        }
+      ],
+      [
+        -39,
+        -69,
+        59.15215565029121,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        }
+      ],
+      [
+        0,
+        125,
+        0.6001378012429677,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": false,
+          "coldZone": false
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": false,
+          "coldZone": false
+        }
+      ],
+      [
+        0,
+        0,
+        41.36051209221608,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        }
+      ]
+    ],
+    "tiles": [
+      {
+        "x": -48,
+        "z": 48,
+        "detail": "near",
+        "count": 625,
+        "indices": 3456,
+        "position": "532dd7285a25863550c002ef46f52686d1838ffc1ea57bfebf06819cf44f984c",
+        "normal": "eee352a02c3fee54b193129175644e070471a1ffe71efba2bdfd95d80cf3b8f3",
+        "index": "321d88b5c91efc6e5d00267075f1b2322b88b32029b5d094cea77c6e59066f6a",
+        "color": "a9d8b973538ea53ea7be690ac8dbfb0c4e95df55395983442b53d3d7e07447c6"
+      },
+      {
+        "x": -48,
+        "z": 48,
+        "detail": "distant",
+        "count": 173,
+        "indices": 744,
+        "position": "6526e0d13b6ee9f2403858ee11f62b8d40f22404a9c5ed577e6fa2f415d2c83c",
+        "normal": "08ed30a3e708c462a9dd9d8887ba1b1928d69a358bb7cde30df94d917e7178ec",
+        "index": "119d777cd1e52a20acb02f09472c6078877509ff014ca57aecc4ba9e40db585c",
+        "color": "066573dd4fd04096046dec34c3566da08b6a9208087d33fb1135d13d12d4430b"
+      },
+      {
+        "x": -24,
+        "z": -72,
+        "detail": "near",
+        "count": 625,
+        "indices": 3456,
+        "position": "9f4fb723da8f5009f1592fb9c8a86bbbb44d376c7044e900c779b080fb457e8f",
+        "normal": "e41da02337f3b1bc13ffc8652d0d2870874b539816db1fa96269969693392266",
+        "index": "321d88b5c91efc6e5d00267075f1b2322b88b32029b5d094cea77c6e59066f6a",
+        "color": "10941fb6f25fe4a4b589eb310e724ce12520a68b3b42075ab1f1cf1f8ce26879"
+      },
+      {
+        "x": -24,
+        "z": -72,
+        "detail": "distant",
+        "count": 173,
+        "indices": 744,
+        "position": "31eeda6907f18b69928ddabf4fa015cac8cac92432231c473f90e5d09f01702a",
+        "normal": "4865e631484dc9790bd1f866aa67e788299a852c1a534dac172c40f0225071e0",
+        "index": "119d777cd1e52a20acb02f09472c6078877509ff014ca57aecc4ba9e40db585c",
+        "color": "ab24ae0b153d82a982ee8122559e94f03b41a7418eb266b137eab492f32dde30"
+      },
+      {
+        "x": 0,
+        "z": 120,
+        "detail": "near",
+        "count": 407,
+        "indices": 2136,
+        "position": "a3108723984f2a4626578e5719fa6541de17375e1da85fec814c1da64b2e4729",
+        "normal": "04f4d2df181de1ada0c29e2226a5843bc88ef1c602f2cc7ec82c15203d0c94b6",
+        "index": "167599df03fb3d53430e603f7d16b0d7b16a2a21c99674745d45ad37e68a285b",
+        "color": "aefa58a8f4471286c0955233f8088045fd40b19a89c05528c89d510a4b319066"
+      },
+      {
+        "x": 0,
+        "z": 120,
+        "detail": "distant",
+        "count": 115,
+        "indices": 471,
+        "position": "f49aaf47ed4bb93373eed72fa6b1258d7e1a4e85dd767e2235acb952dd6fc639",
+        "normal": "78522fd31e51bfda52d1258429a987258de86cdaae59d2c406eb6ac00a3add99",
+        "index": "2e0487e9cee4f3424c6fd38e35f9946922f4b4e13d5b5db4243434f276fc5f24",
+        "color": "20a25806a2e6b651ed31bbe534a4d653d3304b78d3602013f6722a0272e710be"
+      }
+    ]
+  },
+  "legacy233": {
+    "snowline": 14,
+    "shore": "93020f995a30d9cd826e42148d76b247957d474bfff20cb5089ad7e0dfb84621",
+    "physical": [
+      [
+        -31,
+        65,
+        17.255175808628135,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        }
+      ],
+      [
+        -39,
+        -69,
+        59.15215565029121,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        }
+      ],
+      [
+        0,
+        125,
+        0.6001378012429677,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": false,
+          "coldZone": false
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": false,
+          "coldZone": false
+        }
+      ],
+      [
+        0,
+        0,
+        41.36051209221608,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        }
+      ]
+    ],
+    "tiles": [
+      {
+        "x": -48,
+        "z": 48,
+        "detail": "near",
+        "count": 625,
+        "indices": 3456,
+        "position": "716874b158c0088c6696c87ff15bd487dc1f3dfa8c67afa6646a483d9ae297e2",
+        "normal": "eee352a02c3fee54b193129175644e070471a1ffe71efba2bdfd95d80cf3b8f3",
+        "index": "321d88b5c91efc6e5d00267075f1b2322b88b32029b5d094cea77c6e59066f6a",
+        "color": "a9d8b973538ea53ea7be690ac8dbfb0c4e95df55395983442b53d3d7e07447c6"
+      },
+      {
+        "x": -48,
+        "z": 48,
+        "detail": "distant",
+        "count": 173,
+        "indices": 744,
+        "position": "d257f8ef2d192436afcd761d651cd9abe2afc6f47e7cf605f24bb74b73124148",
+        "normal": "08ed30a3e708c462a9dd9d8887ba1b1928d69a358bb7cde30df94d917e7178ec",
+        "index": "119d777cd1e52a20acb02f09472c6078877509ff014ca57aecc4ba9e40db585c",
+        "color": "066573dd4fd04096046dec34c3566da08b6a9208087d33fb1135d13d12d4430b"
+      },
+      {
+        "x": -24,
+        "z": -72,
+        "detail": "near",
+        "count": 625,
+        "indices": 3456,
+        "position": "43a82158f102fc835649a2266e6aad1069c786d792342926922eefafb802f658",
+        "normal": "e41da02337f3b1bc13ffc8652d0d2870874b539816db1fa96269969693392266",
+        "index": "321d88b5c91efc6e5d00267075f1b2322b88b32029b5d094cea77c6e59066f6a",
+        "color": "10941fb6f25fe4a4b589eb310e724ce12520a68b3b42075ab1f1cf1f8ce26879"
+      },
+      {
+        "x": -24,
+        "z": -72,
+        "detail": "distant",
+        "count": 173,
+        "indices": 744,
+        "position": "e1040ca033c9627977a7ec6379efb4d7dcc85321364dc862d82ecfb97d4dfbff",
+        "normal": "4865e631484dc9790bd1f866aa67e788299a852c1a534dac172c40f0225071e0",
+        "index": "119d777cd1e52a20acb02f09472c6078877509ff014ca57aecc4ba9e40db585c",
+        "color": "ab24ae0b153d82a982ee8122559e94f03b41a7418eb266b137eab492f32dde30"
+      },
+      {
+        "x": 0,
+        "z": 120,
+        "detail": "near",
+        "count": 407,
+        "indices": 2136,
+        "position": "e4dcd4be785d22541a8a221045bad55e755106bd2338558bfc8c9510c05a9196",
+        "normal": "04f4d2df181de1ada0c29e2226a5843bc88ef1c602f2cc7ec82c15203d0c94b6",
+        "index": "167599df03fb3d53430e603f7d16b0d7b16a2a21c99674745d45ad37e68a285b",
+        "color": "aefa58a8f4471286c0955233f8088045fd40b19a89c05528c89d510a4b319066"
+      },
+      {
+        "x": 0,
+        "z": 120,
+        "detail": "distant",
+        "count": 115,
+        "indices": 471,
+        "position": "7be4f290c367d65a50c742b823767caf625edebf242b45d49d314e04691db4cc",
+        "normal": "78522fd31e51bfda52d1258429a987258de86cdaae59d2c406eb6ac00a3add99",
+        "index": "2e0487e9cee4f3424c6fd38e35f9946922f4b4e13d5b5db4243434f276fc5f24",
+        "color": "20a25806a2e6b651ed31bbe534a4d653d3304b78d3602013f6722a0272e710be"
+      }
+    ]
+  },
+  "bif317": {
+    "snowline": 14,
+    "shore": "e89dbd4bd73fb9bfe304550335a4fd437937b74f17dfe52eb317b15457bff44f",
+    "physical": [
+      [
+        -31,
+        65,
+        13.377750098013648,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": false,
+          "coldZone": false
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": false,
+          "coldZone": false
+        }
+      ],
+      [
+        -39,
+        -69,
+        60.174582994041344,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        }
+      ],
+      [
+        0,
+        125,
+        0.6001378012429677,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": false,
+          "coldZone": false
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": false,
+          "coldZone": false
+        }
+      ],
+      [
+        0,
+        0,
+        27.052710881041172,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        }
+      ]
+    ],
+    "tiles": [
+      {
+        "x": -48,
+        "z": 48,
+        "detail": "near",
+        "count": 625,
+        "indices": 3456,
+        "position": "945a714ac5e6406fdd7b6861dbd461bdfecf66eb7267e2c2bb67b4e5b342d014",
+        "normal": "5de502235af04bd62e5508dae7b8f3003eef78711189c9170d80964500dcd8e0",
+        "index": "321d88b5c91efc6e5d00267075f1b2322b88b32029b5d094cea77c6e59066f6a",
+        "color": "967129b69ad683f30b9070ee8080add9b4bd605cc2a9133b3d9a0baffa3dad35"
+      },
+      {
+        "x": -48,
+        "z": 48,
+        "detail": "distant",
+        "count": 173,
+        "indices": 744,
+        "position": "c5631c449e9175f492af33b5dee01c66311fa5ff1a0154d73f1a47c9fc931656",
+        "normal": "71ac88f1d26a52062c3b4863e425cbb35e22b24615a49adb56e032d33bdc8227",
+        "index": "119d777cd1e52a20acb02f09472c6078877509ff014ca57aecc4ba9e40db585c",
+        "color": "ca90f10295e15ac76f18b6eb7de3fb52e87e2bee7e6951c95785abfd53d71b8d"
+      },
+      {
+        "x": -24,
+        "z": -72,
+        "detail": "near",
+        "count": 625,
+        "indices": 3456,
+        "position": "168696edcc528b6bd318c16b337620f8c43b5e14012cdaf05d95ddd402cd155b",
+        "normal": "44ccaaa9a19637b21907c987214e0eca0711af9722b08ddad105f16f6c6e667e",
+        "index": "321d88b5c91efc6e5d00267075f1b2322b88b32029b5d094cea77c6e59066f6a",
+        "color": "63f6110daba2c01f738e71ac7d68740a44dfa31d9a138588998ecc914143750d"
+      },
+      {
+        "x": -24,
+        "z": -72,
+        "detail": "distant",
+        "count": 173,
+        "indices": 744,
+        "position": "04ac35a10f9b66f907b06887e80f073bca7e5fa0e39efe0eb2a7cf7ac9602d9b",
+        "normal": "cdaca60dcc06588ef7dda4a0c352a45b178a03695563ea1f0f57234b0ceafdf8",
+        "index": "119d777cd1e52a20acb02f09472c6078877509ff014ca57aecc4ba9e40db585c",
+        "color": "da26076f1a85af0e5812bea194eb85a0ca9bbf10cdf62ade477c7bacc46f4ecf"
+      },
+      {
+        "x": 0,
+        "z": 120,
+        "detail": "near",
+        "count": 407,
+        "indices": 2136,
+        "position": "63157cc443b38f3eeecb69d7ac138fec9498880a0d00611be98b38f2592d6a79",
+        "normal": "6781dd09d5f15ec3c95d3a9ab26ab7bc22d11361d35f2736ad75850b41ad8d95",
+        "index": "167599df03fb3d53430e603f7d16b0d7b16a2a21c99674745d45ad37e68a285b",
+        "color": "854f8a0418dc8cda4bf50495e7833e75ce5c788dc6d7d0aa09c4cc9bcc41d16b"
+      },
+      {
+        "x": 0,
+        "z": 120,
+        "detail": "distant",
+        "count": 115,
+        "indices": 471,
+        "position": "ed11f47057920d14854b5e82e189582310c2468249112cece73a4602e1620ec6",
+        "normal": "d37aa582264f0149498abc4574cb34f01fc51117f905fae0ec86eae2127ac447",
+        "index": "2e0487e9cee4f3424c6fd38e35f9946922f4b4e13d5b5db4243434f276fc5f24",
+        "color": "20a25806a2e6b651ed31bbe534a4d653d3304b78d3602013f6722a0272e710be"
+      }
+    ]
+  },
+  "bif318": {
+    "snowline": 14,
+    "shore": "e89dbd4bd73fb9bfe304550335a4fd437937b74f17dfe52eb317b15457bff44f",
+    "physical": [
+      [
+        -31,
+        65,
+        13.377750098013648,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": false,
+          "coldZone": false
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": false,
+          "coldZone": false
+        }
+      ],
+      [
+        -39,
+        -69,
+        60.174582994041344,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        }
+      ],
+      [
+        0,
+        125,
+        0.6001378012429677,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": false,
+          "coldZone": false
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": false,
+          "coldZone": false
+        }
+      ],
+      [
+        0,
+        0,
+        27.052710881041172,
+        true,
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        },
+        {
+          "covered": false,
+          "leeward": false,
+          "snow": true,
+          "coldZone": true
+        }
+      ]
+    ],
+    "tiles": [
+      {
+        "x": -48,
+        "z": 48,
+        "detail": "near",
+        "count": 625,
+        "indices": 3456,
+        "position": "5fc72507edc9974ee229d0a70d4ea74bbf0f9b21910aff8ed57eaec6cc46d530",
+        "normal": "5de502235af04bd62e5508dae7b8f3003eef78711189c9170d80964500dcd8e0",
+        "index": "321d88b5c91efc6e5d00267075f1b2322b88b32029b5d094cea77c6e59066f6a",
+        "color": "967129b69ad683f30b9070ee8080add9b4bd605cc2a9133b3d9a0baffa3dad35"
+      },
+      {
+        "x": -48,
+        "z": 48,
+        "detail": "distant",
+        "count": 173,
+        "indices": 744,
+        "position": "1de8b15f734869b2813db19a74beeb3c2228ca70b190990fc8412f3d8a607e27",
+        "normal": "71ac88f1d26a52062c3b4863e425cbb35e22b24615a49adb56e032d33bdc8227",
+        "index": "119d777cd1e52a20acb02f09472c6078877509ff014ca57aecc4ba9e40db585c",
+        "color": "ca90f10295e15ac76f18b6eb7de3fb52e87e2bee7e6951c95785abfd53d71b8d"
+      },
+      {
+        "x": -24,
+        "z": -72,
+        "detail": "near",
+        "count": 625,
+        "indices": 3456,
+        "position": "2f21ad93c49e0eec9b20fc63f165a40fd409e8368b3bee6079813ddc3a55dfe1",
+        "normal": "44ccaaa9a19637b21907c987214e0eca0711af9722b08ddad105f16f6c6e667e",
+        "index": "321d88b5c91efc6e5d00267075f1b2322b88b32029b5d094cea77c6e59066f6a",
+        "color": "63f6110daba2c01f738e71ac7d68740a44dfa31d9a138588998ecc914143750d"
+      },
+      {
+        "x": -24,
+        "z": -72,
+        "detail": "distant",
+        "count": 173,
+        "indices": 744,
+        "position": "bf293eb7a6122f930865ebb2d8c0e8f61d45be12ec770945507e7dd673d926e5",
+        "normal": "cdaca60dcc06588ef7dda4a0c352a45b178a03695563ea1f0f57234b0ceafdf8",
+        "index": "119d777cd1e52a20acb02f09472c6078877509ff014ca57aecc4ba9e40db585c",
+        "color": "da26076f1a85af0e5812bea194eb85a0ca9bbf10cdf62ade477c7bacc46f4ecf"
+      },
+      {
+        "x": 0,
+        "z": 120,
+        "detail": "near",
+        "count": 407,
+        "indices": 2136,
+        "position": "f65a79b885f294aae688a3e3d67e8b9d95d16d42c81f453c4011b28551b2ba6d",
+        "normal": "6781dd09d5f15ec3c95d3a9ab26ab7bc22d11361d35f2736ad75850b41ad8d95",
+        "index": "167599df03fb3d53430e603f7d16b0d7b16a2a21c99674745d45ad37e68a285b",
+        "color": "854f8a0418dc8cda4bf50495e7833e75ce5c788dc6d7d0aa09c4cc9bcc41d16b"
+      },
+      {
+        "x": 0,
+        "z": 120,
+        "detail": "distant",
+        "count": 115,
+        "indices": 471,
+        "position": "4bfc6fe2197fc5ee16ad22c2d205c36e433f8007868f5bdf61a38356c8b5549e",
+        "normal": "d37aa582264f0149498abc4574cb34f01fc51117f905fae0ec86eae2127ac447",
+        "index": "2e0487e9cee4f3424c6fd38e35f9946922f4b4e13d5b5db4243434f276fc5f24",
+        "color": "20a25806a2e6b651ed31bbe534a4d653d3304b78d3602013f6722a0272e710be"
+      }
+    ]
+  },
+  "dent42": {
+    "snowline": 3.8,
+    "shore": "7e1373d145a66e8e08958b7dbaef73b0ef2e57a9f082ca8565861287d676280d",
+    "physical": [
+      [
+        -31,
+        65,
+        0,
+        false,
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": false,
+          "coldZone": false
+        },
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": false,
+          "coldZone": false
+        }
+      ],
+      [
+        -39,
+        -69,
+        0,
+        false,
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": false,
+          "coldZone": false
+        },
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": false,
+          "coldZone": false
+        }
+      ],
+      [
+        0,
+        125,
+        0,
+        false,
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": false,
+          "coldZone": false
+        },
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": false,
+          "coldZone": false
+        }
+      ],
+      [
+        0,
+        0,
+        9.847542542067096,
+        false,
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": true,
+          "coldZone": true
+        },
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": true,
+          "coldZone": true
+        }
+      ]
+    ],
+    "tiles": [
+      {
+        "x": -12,
+        "z": -12,
+        "detail": "near",
+        "count": 625,
+        "indices": 3456,
+        "position": "51228826f22f73a55b3736fdd77d59bc6537b34d52c6fa7b6e146b30693cb13f",
+        "normal": "a5f8ed037424b49b1277c114d2359908fd3c3f64d3811a8317eccde1e88239ba",
+        "index": "321d88b5c91efc6e5d00267075f1b2322b88b32029b5d094cea77c6e59066f6a",
+        "color": "aae096ae0de79a788bcd1f62922491c02052f6906e01ee553c8473666b0787cb"
+      },
+      {
+        "x": -12,
+        "z": -12,
+        "detail": "distant",
+        "count": 173,
+        "indices": 744,
+        "position": "578c3a7a5c5fbd7df5b050ff132d9ac8a0080d38683778492978b570303c90e2",
+        "normal": "66d43a700a43fcae7f124041fe8bf7cb10e48e337110d21e59f5a350580b4525",
+        "index": "119d777cd1e52a20acb02f09472c6078877509ff014ca57aecc4ba9e40db585c",
+        "color": "a3f5e3f0ba9aca62ca1a4eed49955711fb16a9e5ca5aebabfc1dc4d92591d606"
+      },
+      {
+        "x": 0,
+        "z": 0,
+        "detail": "near",
+        "count": 327,
+        "indices": 1692,
+        "position": "e366386218e19ac67f3afa783b2c1f3e7f7f067c7f4c8858534f18af5a7474e5",
+        "normal": "42ef4963722ccadc590487b1a58e59342387b6e62d6d560d7f96ba2aa732b511",
+        "index": "b6ad9f38b820ebdf5e0125b9da491f91a1551b8e8ca9e8a141f97ed72594c36f",
+        "color": "61052ca916f2cd272d2e479d337146e2885d153e40fce34ee2ed57e013facd87"
+      },
+      {
+        "x": 0,
+        "z": 0,
+        "detail": "distant",
+        "count": 93,
+        "indices": 378,
+        "position": "3811cb03415dadf684c3119329c261945a177feae794e38b885626d5d45abdac",
+        "normal": "010a5ba63f6c34d56aad8f428d88a8c0345bb9632b53915d2872a8e6d2fe011e",
+        "index": "cb0e042d20255cb678d3e820d5bd233b264808b645d9bf6fbfeac460c9b484b2",
+        "color": "52e801f7fcf25d3dbab59dbb9d425b5ff813dcc9988a7f19a031d87392a57fc8"
+      }
+    ]
+  },
+  "dent317": {
+    "snowline": 3.8,
+    "shore": "7e1373d145a66e8e08958b7dbaef73b0ef2e57a9f082ca8565861287d676280d",
+    "physical": [
+      [
+        -31,
+        65,
+        0,
+        false,
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": false,
+          "coldZone": false
+        },
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": false,
+          "coldZone": false
+        }
+      ],
+      [
+        -39,
+        -69,
+        0,
+        false,
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": false,
+          "coldZone": false
+        },
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": false,
+          "coldZone": false
+        }
+      ],
+      [
+        0,
+        125,
+        0,
+        false,
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": false,
+          "coldZone": false
+        },
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": false,
+          "coldZone": false
+        }
+      ],
+      [
+        0,
+        0,
+        9.847542542067096,
+        false,
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": true,
+          "coldZone": true
+        },
+        {
+          "leeward": false,
+          "covered": false,
+          "snow": true,
+          "coldZone": true
+        }
+      ]
+    ],
+    "tiles": [
+      {
+        "x": -12,
+        "z": -12,
+        "detail": "near",
+        "count": 625,
+        "indices": 3456,
+        "position": "453b858937c8d749c37e19f0626e48739c3f2168e4b6d3ee41d5635e25d35165",
+        "normal": "a5f8ed037424b49b1277c114d2359908fd3c3f64d3811a8317eccde1e88239ba",
+        "index": "321d88b5c91efc6e5d00267075f1b2322b88b32029b5d094cea77c6e59066f6a",
+        "color": "aae096ae0de79a788bcd1f62922491c02052f6906e01ee553c8473666b0787cb"
+      },
+      {
+        "x": -12,
+        "z": -12,
+        "detail": "distant",
+        "count": 173,
+        "indices": 744,
+        "position": "0495af35da7fae0493495744b2b4de5d4c9040d51cb99c8d800a8f84b47b71a0",
+        "normal": "66d43a700a43fcae7f124041fe8bf7cb10e48e337110d21e59f5a350580b4525",
+        "index": "119d777cd1e52a20acb02f09472c6078877509ff014ca57aecc4ba9e40db585c",
+        "color": "a3f5e3f0ba9aca62ca1a4eed49955711fb16a9e5ca5aebabfc1dc4d92591d606"
+      },
+      {
+        "x": 0,
+        "z": 0,
+        "detail": "near",
+        "count": 327,
+        "indices": 1692,
+        "position": "e633b9218de9c9db95334e4836960b46264a0d4ae30393d6390d1ff6af3adb1d",
+        "normal": "42ef4963722ccadc590487b1a58e59342387b6e62d6d560d7f96ba2aa732b511",
+        "index": "b6ad9f38b820ebdf5e0125b9da491f91a1551b8e8ca9e8a141f97ed72594c36f",
+        "color": "61052ca916f2cd272d2e479d337146e2885d153e40fce34ee2ed57e013facd87"
+      },
+      {
+        "x": 0,
+        "z": 0,
+        "detail": "distant",
+        "count": 93,
+        "indices": 378,
+        "position": "41318a9996f9233945cced2db687767c58a1d7936a0e37b3ed4878c53a9f82a9",
+        "normal": "010a5ba63f6c34d56aad8f428d88a8c0345bb9632b53915d2872a8e6d2fe011e",
+        "index": "cb0e042d20255cb678d3e820d5bd233b264808b645d9bf6fbfeac460c9b484b2",
+        "color": "52e801f7fcf25d3dbab59dbb9d425b5ff813dcc9988a7f19a031d87392a57fc8"
+      }
+    ]
+  }
+}

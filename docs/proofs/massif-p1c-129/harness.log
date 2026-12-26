@@ -1,0 +1,14 @@
+(node:14) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Le déplacement démarre Libre et une visée terrain native ne réactive jamais Lié sans le bouton (30.797455ms)
+✔ Le déplacement et son pivot n’altèrent jamais le dernier choix Lié/Libre du catalogue normal (11.110604ms)
+✔ Ouvrir le déplacement depuis un plan J2 efface réellement le choix, le cache et le fantôme J2 (11.818578ms)
+✔ Un callback annuler déplacé pendant le verrou réel ne modifie pas le State, puis le dégel rétablit le geste (13.532578ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 469.544844

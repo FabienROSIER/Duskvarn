@@ -1,0 +1,40 @@
+✔ écriture conditionnée aux deux copies lues : reprise du secours et alternance normale (1.526249ms)
+✔ un carnet supprimé ou rempli ailleurs ne peut pas être recréé par une sauvegarde tardive (1.485007ms)
+✔ ack explicite, copies exactes détachées et aucun accès en écriture du getter (0.234081ms)
+✔ ACK absent avant première écriture, puis refusé si paire changée ou lecture inaccessible (0.346099ms)
+✔ aucun nouvel ACK après écriture échouée, même si ancien snapshot est encore présent (0.791107ms)
+✔ secours protégé: le getter ne prétend pas avoir tourné ou validé les octets anciens (0.186209ms)
+✔ writer generation counts only actual acknowledged successful writes including noop, never partial or failed attempts (2.227792ms)
+✔ offer at real native gate is read-only; outside gate and cancelled or declined offer produce no checkpoint (262.559226ms)
+✔ explicit checkpoint owns exact slot 1 and returns a sealed candidate, never mounts a second owner (180.638398ms)
+✔ explicit checkpoint owns exact slot 2 and returns a sealed candidate, never mounts a second owner (147.890532ms)
+✔ explicit checkpoint owns exact slot 3 and returns a sealed candidate, never mounts a second owner (140.300388ms)
+✔ old ACK cannot masquerade as fresh noop; genuine noop increments exactly once; doubled checkpoint refused (225.663318ms)
+✔ protected, corrupt, future or stale source refused before any checkpoint or rotation (81.999216ms)
+✔ ordinary writer partial rotation cannot be rolled back or certified; no target; source stays frozen (46.261825ms)
+✔ cancel or model failure safely thaws only original exact owner; stale pair, live mutation or owner churn cannot thaw another (473.1039ms)
+✔ cancel after durable insert or while releasing returns created, never ready or deletion; release keeps frozen source (267.073878ms)
+✔ a live owner losing a previously acquired monotone capability cannot checkpoint over its qualified source (33.091482ms)
+✔ checkpoint failure without any write can thaw exact owner, unlike release refusal after durable creation (203.88233ms)
+✔ backward live clock, unrelated seed or invalid live codec are refused before checkpoint (127.08412ms)
+✔ a host mutating the live native world during its frozen checkpoint cannot derive or show ready (44.220863ms)
+✔ three real distinct origins fill the isolated copy repository; duplicate id/origin cannot overwrite (567.060359ms)
+✔ SQL insert failure rolls back only the attempted target, not the acknowledged ordinary checkpoint (127.823655ms)
+✔ every actual selected slot can consent to a Dent copy; no original bytes or backup rotation (359.633224ms)
+✔ refuse protected/future/invalid pairs, selected mismatch, unsaved or stale ACK (31.874319ms)
+✔ consent cancel, lock and failed asset request preserve exact original pair; fresh explicit retry (124.253581ms)
+✔ during model await, mutation of primary, backup, live session or selected identity refuses before target creation (135.244797ms)
+✔ readCarnet rejects protected v7 backup and divergent v8/v9 capability copies even at valid gate (85.312803ms)
+✔ duplicate handoff invocation is refused without cancelling the original in flight (76.829919ms)
+✔ native P0 copy from actual north passage with all six paid construction tokens in v6 (307.600769ms)
+✔ native P0 copy from actual north passage with all six paid construction tokens in v7 (219.222507ms)
+✔ native P0 copy from actual north passage with all six paid construction tokens in v8 (205.677682ms)
+✔ native P0 copy from actual north passage with all six paid construction tokens in v9 (190.513016ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5692.763317

@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {expect,test} from '@playwright/test';
 import {newWorld,stock,serialize,restore} from '../src/world.ts';
 const key='duskvarn-v1-1',asset=/\/assets\/heros-lisibilite-v2-[^?]+\.glb(?:\?.*)?$/;
-const expected='6b0dd086ce39fe93fe437af865871b1a6185f4514f1075c5a21723a5cccd0e55';
+const expected='9923d9181663e8878a758140b47a3e186313edaff26d0bdf24c6d0479d0179f0';
 for(const viewport of [{width:320,height:480},{width:844,height:390}])test('Haches Blender V3 : vrai pack chargé, trois niveaux et reprise '+viewport.width+'×'+viewport.height,async({browser},info)=>{
  test.setTimeout(120000);
  const c=await browser.newContext({viewport,hasTouch:true,isMobile:true,reducedMotion:'reduce',deviceScaleFactor:1});
@@ -15,7 +15,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}])test('Hach
   const pack=p.waitForResponse(r=>asset.test(r.url())&&r.ok());
   await p.goto('/');await p.locator('#continue').tap();const scene=p.locator('#scene');
   await expect(scene).toHaveAttribute('data-hero-upgrades','blender');
-  const bytes=await (await pack).body();expect(bytes.length).toBe(190528);
+  const bytes=await (await pack).body();expect(bytes.length).toBe(190864);
   expect(createHash('sha256').update(bytes).digest('hex')).toBe(expected);
   const shot=async(name:string)=>{await expect(scene).toHaveAttribute('data-gesture','none');await scene.screenshot({path:info.outputPath(name+'.png'),scale:'css'});};
   await expect(scene).toHaveAttribute('data-axe-version','base');await shot('hache-base');

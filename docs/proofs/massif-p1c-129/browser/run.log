@@ -1,0 +1,17 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:32) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:74) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+P1c ordinary freeze evidence {"beforeGeneration":2,"checkpointGeneration":3,"resumedGeneration":4,"frozenTime":1141.1999999999807,"resumedTime":1142.1333333333132,"contexts":1,"frameCallbacks":1,"staleImportBlocked":true,"exactFrozenPair":true,"out":{"kind":"refused","attempted":true,"checkpointed":true,"sourceFrozen":false,"rows":0,"status":{"locked":false,"quarantined":false}}}
+  ✓  1 experiments/ordinary-transfer-lock/host.spec.ts:42:1 › canonical dev entry: freeze real frame/writer/inputs, stale asynchronous import refused even after thaw (12.1s)
+P1c ordinary ABA evidence {"frozenTime":1140.799999999981,"afterTime":1140.799999999981,"frozenGeneration":2,"afterGeneration":2,"contexts":1,"frameCallbacks":1,"exactPair":true,"retiredOwner":true,"out":{"kind":"refused","attempted":true,"checkpointed":true,"sourceFrozen":false,"rows":0,"status":{"locked":true,"quarantined":true}}}
+  ✓  2 experiments/ordinary-transfer-lock/host.spec.ts:60:1 › canonical dev entry: real second-tab source ABA quarantines frozen owner, no target and no late save (8.4s)
+
+  2 passed (24.8s)

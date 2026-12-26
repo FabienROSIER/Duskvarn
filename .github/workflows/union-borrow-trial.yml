@@ -1,0 +1,36 @@
+name: Union candidate — reprise des parcours ordinaires
+on:
+  push:
+    branches:
+      - dot/lab-j6-massif-union-26dec
+permissions:
+  contents: read
+jobs:
+  union-borrow-trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx vite build --mode duskvarn-union-candidate --outDir dist-union-borrow
+      - run: npx playwright install --with-deps chromium
+      - name: Quatre vrais parcours, autorité scellée et aucun déploiement
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: union-borrow-results.json
+        run: npx playwright test --config playwright.union-borrow.config.ts --forbid-only --workers=1 --retries=0 --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: union-borrow-proof-${{ github.run_attempt }}
+          path: |
+            union-borrow-results.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7

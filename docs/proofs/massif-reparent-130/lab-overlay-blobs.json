@@ -1,0 +1,1273 @@
+{
+  "base130": "72de5a8a824fdcac04db37fafde3a6f0d0abb29a",
+  "lab": "87d69543cef53699a77d06169a2073967162086c",
+  "entries": [
+    {
+      "path": "art/abri-alpin-m3-prospectif/AbriAlpinM3.blend",
+      "sha": "14da384b5a72d9ed93538d68ffb4327611c63564",
+      "oldLabBlob": "14da384b5a72d9ed93538d68ffb4327611c63564",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/AbriAlpinM3.glb",
+      "sha": "637628bdf480618e935d9f3a56dd1f12eb09d5a0",
+      "oldLabBlob": "637628bdf480618e935d9f3a56dd1f12eb09d5a0",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/README.md",
+      "sha": "439614e8011dc1a7763747f0d0ad7e11a20a967a",
+      "oldLabBlob": "439614e8011dc1a7763747f0d0ad7e11a20a967a",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/alpin-albedo.jpg",
+      "sha": "bfbc2796b38006ba6416dbf1dde5180600674bb3",
+      "oldLabBlob": "bfbc2796b38006ba6416dbf1dde5180600674bb3",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/atlas.py",
+      "sha": "5fc96801dbfd55c455ea6c050bdc97169f3b3966",
+      "oldLabBlob": "5fc96801dbfd55c455ea6c050bdc97169f3b3966",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/comparatif.jpg",
+      "sha": "90cf93c724cf0d681bc7ac7dc4b4f676cf5b99e1",
+      "oldLabBlob": "90cf93c724cf0d681bc7ac7dc4b4f676cf5b99e1",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/planche.svg",
+      "sha": "4eaec5b3796658acf062284dc86b12a4721472b0",
+      "oldLabBlob": "4eaec5b3796658acf062284dc86b12a4721472b0",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/sculpter.py",
+      "sha": "3520856deaaa398c9ff401e7937916c20fca6c73",
+      "oldLabBlob": "3520856deaaa398c9ff401e7937916c20fca6c73",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/sites-recovered.json",
+      "sha": "37de1afb0cba55b36bdae9213e9c4fa0592aa570",
+      "oldLabBlob": "37de1afb0cba55b36bdae9213e9c4fa0592aa570",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/studio.py",
+      "sha": "3b256428235eceb24161539945dd3ad776fd1238",
+      "oldLabBlob": "3b256428235eceb24161539945dd3ad776fd1238",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/verifier.py",
+      "sha": "eb890142159931b55872bcc74e53c3596f349cd9",
+      "oldLabBlob": "eb890142159931b55872bcc74e53c3596f349cd9",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/AncienChantier.blend",
+      "sha": "aebb9969455674551fc577b388b7a8cc821fb3f5",
+      "oldLabBlob": "aebb9969455674551fc577b388b7a8cc821fb3f5",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/README.md",
+      "sha": "005213a16906e3e611cbaeeb3cb8d30f801a0d98",
+      "oldLabBlob": "005213a16906e3e611cbaeeb3cb8d30f801a0d98",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/contacts.py",
+      "sha": "90116fa8a06ffcb61d246699e33f95c0dd840bb3",
+      "oldLabBlob": "90116fa8a06ffcb61d246699e33f95c0dd840bb3",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/exporter.py",
+      "sha": "ce8d9d0ca049c2297b8c45c1bdafa844bd510ec3",
+      "oldLabBlob": "ce8d9d0ca049c2297b8c45c1bdafa844bd510ec3",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/peindre.py",
+      "sha": "77e598c4a18836d1c86afe5021911d16239e5cf2",
+      "oldLabBlob": "77e598c4a18836d1c86afe5021911d16239e5cf2",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/planche.py",
+      "sha": "a65f42277fff0ca12cdeeafbcd4b14c82f82d923",
+      "oldLabBlob": "a65f42277fff0ca12cdeeafbcd4b14c82f82d923",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/planche.svg",
+      "sha": "a5fbee6fc2fa810cf70e6ec7d194f342657f89f8",
+      "oldLabBlob": "a5fbee6fc2fa810cf70e6ec7d194f342657f89f8",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/reexport.py",
+      "sha": "c7b43eeb7f91a4d66aa15a389927856b7a59dd72",
+      "oldLabBlob": "c7b43eeb7f91a4d66aa15a389927856b7a59dd72",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/studio-320.jpg",
+      "sha": "2e999a46ce317980edbc508fd15af1721397b89e",
+      "oldLabBlob": "2e999a46ce317980edbc508fd15af1721397b89e",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/studio-42-repare-close.jpg",
+      "sha": "6267c9e5868d296203b357f78a8462b311f1146d",
+      "oldLabBlob": "6267c9e5868d296203b357f78a8462b311f1146d",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/studio-42-ruine-close.jpg",
+      "sha": "c31e522e4db0497bca836760e402704beb62ebc5",
+      "oldLabBlob": "c31e522e4db0497bca836760e402704beb62ebc5",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/studio-LOS.jpg",
+      "sha": "eb9276a0fe4d6c2564ecf476f967763cd3ac5b06",
+      "oldLabBlob": "eb9276a0fe4d6c2564ecf476f967763cd3ac5b06",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/studio-ground.ts",
+      "sha": "7cec11d0b44600fca63325167b07daa360dd33ca",
+      "oldLabBlob": "7cec11d0b44600fca63325167b07daa360dd33ca",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/studio.py",
+      "sha": "009dc241891871cdb28f6ea98d939e0433df80e5",
+      "oldLabBlob": "009dc241891871cdb28f6ea98d939e0433df80e5",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/textures/chantier-atlas.png",
+      "sha": "da7b07d6f5785bcf72be7e44260efb7bb04d30ae",
+      "oldLabBlob": "da7b07d6f5785bcf72be7e44260efb7bb04d30ae",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/ancien-chantier/verifier.py",
+      "sha": "2c772f7e1270c80848c16050256154d2c54d306c",
+      "oldLabBlob": "2c772f7e1270c80848c16050256154d2c54d306c",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/Assises.blend",
+      "sha": "8fc95833acfb59cfc0a4157391d686cdfa1ff872",
+      "oldLabBlob": "8fc95833acfb59cfc0a4157391d686cdfa1ff872",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/README.md",
+      "sha": "e09bff6bd89739fb65e9314fdc01075cde2ecadf",
+      "oldLabBlob": "e09bff6bd89739fb65e9314fdc01075cde2ecadf",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/exporter.py",
+      "sha": "3a3bb7272d27ffbc73fe560908dacfa8bc4b92d7",
+      "oldLabBlob": "3a3bb7272d27ffbc73fe560908dacfa8bc4b92d7",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/peindre.py",
+      "sha": "f0411d775f6977ae729614a33844d891ccc6a9f0",
+      "oldLabBlob": "f0411d775f6977ae729614a33844d891ccc6a9f0",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/planche.py",
+      "sha": "442b930c4ab80e7e70e3e4737fc68f2ce34a2f6f",
+      "oldLabBlob": "442b930c4ab80e7e70e3e4737fc68f2ce34a2f6f",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/planche.svg",
+      "sha": "0fbbd8f0c9124a22e297856ecc474ed5ef168a2a",
+      "oldLabBlob": "0fbbd8f0c9124a22e297856ecc474ed5ef168a2a",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/reexport.py",
+      "sha": "c7b43eeb7f91a4d66aa15a389927856b7a59dd72",
+      "oldLabBlob": "c7b43eeb7f91a4d66aa15a389927856b7a59dd72",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/studio-ground.json",
+      "sha": "f31b7e2ec5d6404345b695bc389900f51fb72beb",
+      "oldLabBlob": "f31b7e2ec5d6404345b695bc389900f51fb72beb",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/studio-ground.ts",
+      "sha": "6e065af125093f3d1a037ae32ff8abee1c4f6a3b",
+      "oldLabBlob": "6e065af125093f3d1a037ae32ff8abee1c4f6a3b",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/studio-native.jpg",
+      "sha": "656fe049f86e3607b744a4e1f272f25de406b7a4",
+      "oldLabBlob": "656fe049f86e3607b744a4e1f272f25de406b7a4",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/studio-pair.jpg",
+      "sha": "76a9bbcf37ed616a934f9ccd425a3d99ee63d231",
+      "oldLabBlob": "76a9bbcf37ed616a934f9ccd425a3d99ee63d231",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/studio-single.jpg",
+      "sha": "8c2e35731105ad24b17a0b27887b96383b4e9daa",
+      "oldLabBlob": "8c2e35731105ad24b17a0b27887b96383b4e9daa",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/studio.py",
+      "sha": "ae9aab70b571d41e8a1c1e52bb4834b325b165cb",
+      "oldLabBlob": "ae9aab70b571d41e8a1c1e52bb4834b325b165cb",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/textures/assises-atlas.png",
+      "sha": "ef253dc0f86dc372594a49320a3d75aa71f26657",
+      "oldLabBlob": "ef253dc0f86dc372594a49320a3d75aa71f26657",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/assises-massif/verifier.py",
+      "sha": "b390fe8ad9a31f8eb5f2ee9b16907f7f3f9f04e6",
+      "oldLabBlob": "b390fe8ad9a31f8eb5f2ee9b16907f7f3f9f04e6",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/DentBlanche.blend",
+      "sha": "bd3d2b2bf9cb7e89e3fc18138f83afc049780f8a",
+      "oldLabBlob": "bd3d2b2bf9cb7e89e3fc18138f83afc049780f8a",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/MESURES-GLB.json",
+      "sha": "f8d8728c7c2c2bd4e60e74987992753ef50a7a0b",
+      "oldLabBlob": "f8d8728c7c2c2bd4e60e74987992753ef50a7a0b",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/MESURES-NATIVES.jsonl",
+      "sha": "565b5dd6a31ceeea63d9c51dbbbf062dd253f7da",
+      "oldLabBlob": "565b5dd6a31ceeea63d9c51dbbbf062dd253f7da",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/README.md",
+      "sha": "df665d8dd6ce2e48cc4b8bf5ef30ebf3f8b9e96d",
+      "oldLabBlob": "df665d8dd6ce2e48cc4b8bf5ef30ebf3f8b9e96d",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/contacts.ts",
+      "sha": "4c0af37308d6343f05c0ecefa7e7ef2423501c10",
+      "oldLabBlob": "4c0af37308d6343f05c0ecefa7e7ef2423501c10",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/dent-blanche.glb",
+      "sha": "f786d0362bc228a6309dc026ebfd86ad11f02582",
+      "oldLabBlob": "f786d0362bc228a6309dc026ebfd86ad11f02582",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/modele.py",
+      "sha": "cf98938ad74ba056526957fa1e831e7676b0e486",
+      "oldLabBlob": "cf98938ad74ba056526957fa1e831e7676b0e486",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/native-studio.ts",
+      "sha": "aab24410de9bfde2d6887f3c9c9d862d0bd08580",
+      "oldLabBlob": "aab24410de9bfde2d6887f3c9c9d862d0bd08580",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/peindre.py",
+      "sha": "6e5393aae73595d41ad687e1f481640a72f10c7a",
+      "oldLabBlob": "6e5393aae73595d41ad687e1f481640a72f10c7a",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/planche.svg",
+      "sha": "7de39cd167c80d72da35833ed269800875eaa53e",
+      "oldLabBlob": "7de39cd167c80d72da35833ed269800875eaa53e",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/reexport.py",
+      "sha": "3636de4cc0132e982b2f81642bbb634ea28d6e9f",
+      "oldLabBlob": "3636de4cc0132e982b2f81642bbb634ea28d6e9f",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/studio-amer-317-close.jpg",
+      "sha": "1fbaf10ce3c534b758d67e294889aa860b308b7f",
+      "oldLabBlob": "1fbaf10ce3c534b758d67e294889aa860b308b7f",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/studio-amer-317-landscape.jpg",
+      "sha": "64ffb6b23d01343a83c0d5ca2bf23b1ce1bda8ae",
+      "oldLabBlob": "64ffb6b23d01343a83c0d5ca2bf23b1ce1bda8ae",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/studio-amer-317-mobile.jpg",
+      "sha": "685a0cdc26a48eaae8e7a8802d51e921ed3b0eaf",
+      "oldLabBlob": "685a0cdc26a48eaae8e7a8802d51e921ed3b0eaf",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/studio-refuge-42-close.jpg",
+      "sha": "29c335de5d28adf63585074551b4b361f6bf1c21",
+      "oldLabBlob": "29c335de5d28adf63585074551b4b361f6bf1c21",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/studio-refuge-42-mobile.jpg",
+      "sha": "6d3805011e2ef4d9c23c14591d3a152f11ac69a1",
+      "oldLabBlob": "6d3805011e2ef4d9c23c14591d3a152f11ac69a1",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/studio-refuge-42-portrait.jpg",
+      "sha": "9f83ac703b5daf2514a41f7c90d74a51a3f5230c",
+      "oldLabBlob": "9f83ac703b5daf2514a41f7c90d74a51a3f5230c",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/studio.py",
+      "sha": "c18487c21b284fd9296712c6d3e9bc667cb74d40",
+      "oldLabBlob": "c18487c21b284fd9296712c6d3e9bc667cb74d40",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/textures/dent-atlas.jpg",
+      "sha": "546696eb29f925ad49d2d3e38b19cf6fc7aa59fd",
+      "oldLabBlob": "546696eb29f925ad49d2d3e38b19cf6fc7aa59fd",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/textures/dent-atlas.png",
+      "sha": "7237449654546168025ba5803d256025da65aa66",
+      "oldLabBlob": "7237449654546168025ba5803d256025da65aa66",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/dent-blanche/verifier.py",
+      "sha": "b3ad003d853c30f540c71c9877d9a817ab1d90db",
+      "oldLabBlob": "b3ad003d853c30f540c71c9877d9a817ab1d90db",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/CombeAlpine.blend",
+      "sha": "eff67627fa8a21d40049c973c34cb45a29493ce4",
+      "oldLabBlob": "eff67627fa8a21d40049c973c34cb45a29493ce4",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/CombeAlpine.glb",
+      "sha": "070bf11f006c58e0089c3137cb44a244a1f5a7bf",
+      "oldLabBlob": "070bf11f006c58e0089c3137cb44a244a1f5a7bf",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/README.md",
+      "sha": "ac64413ca18d345da1cf987c609c95466401148e",
+      "oldLabBlob": "ac64413ca18d345da1cf987c609c95466401148e",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/combe-317-studio.jpg",
+      "sha": "962029a2312bd6a294cc7ba0af8e8faf6dee5ae0",
+      "oldLabBlob": "962029a2312bd6a294cc7ba0af8e8faf6dee5ae0",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/combe-42-studio.jpg",
+      "sha": "205bccec4a18cee177c09a76205ec2b648252e91",
+      "oldLabBlob": "205bccec4a18cee177c09a76205ec2b648252e91",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/combe-echelle320.jpg",
+      "sha": "e3fbd10b9c04ae6066ddbc44b009474bcf0329f4",
+      "oldLabBlob": "e3fbd10b9c04ae6066ddbc44b009474bcf0329f4",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/combe-studio.jpg",
+      "sha": "e4b735ea07bdaa9c03ff9f6d759a92d04fcfba01",
+      "oldLabBlob": "e4b735ea07bdaa9c03ff9f6d759a92d04fcfba01",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/construire.py",
+      "sha": "b7dcac5e6d646175459b468bcb4da2cc12fee602",
+      "oldLabBlob": "b7dcac5e6d646175459b468bcb4da2cc12fee602",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/peindre.py",
+      "sha": "0029f4eb1e23f0b7e775b7094bfe18a8e1e59f05",
+      "oldLabBlob": "0029f4eb1e23f0b7e775b7094bfe18a8e1e59f05",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/planche-combe.svg",
+      "sha": "25e58433459516b1f994e0552a34dd0f88d63379",
+      "oldLabBlob": "25e58433459516b1f994e0552a34dd0f88d63379",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/sites.json.gz",
+      "sha": "810fb60ae31192b78d9e8b00edb1c0dd820456f4",
+      "oldLabBlob": "810fb60ae31192b78d9e8b00edb1c0dd820456f4",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/sites.mjs",
+      "sha": "fd191ee24e45d657a79103d68dfdc51234eb5500",
+      "oldLabBlob": "fd191ee24e45d657a79103d68dfdc51234eb5500",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/studio.py",
+      "sha": "d036499660da4ca4ea4588c8053a3c0662fcf9d8",
+      "oldLabBlob": "d036499660da4ca4ea4588c8053a3c0662fcf9d8",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/textures/combe-pigments.png",
+      "sha": "1a6ebef0da7e1d4141e01753e26bd4e450a98de9",
+      "oldLabBlob": "1a6ebef0da7e1d4141e01753e26bd4e450a98de9",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/textures/combe-web.jpg",
+      "sha": "0ab72cc673c9e17a0a494f4a5ceb35b48f6cae1d",
+      "oldLabBlob": "0ab72cc673c9e17a0a494f4a5ceb35b48f6cae1d",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-combe/verifier.py",
+      "sha": "184a8445f1f509b0f2fc8f8532830fdf95d0cc14",
+      "oldLabBlob": "184a8445f1f509b0f2fc8f8532830fdf95d0cc14",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-da-2212/balise/BaliseCotiere.blend",
+      "sha": "60165652f985331d8ade6b499b666735d33b30d3",
+      "oldLabBlob": "60165652f985331d8ade6b499b666735d33b30d3",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-da-2212/balise/balise-pigments.png",
+      "sha": "52ddb851cd47c21b0789c8a3b7516db1bf32bb65",
+      "oldLabBlob": "52ddb851cd47c21b0789c8a3b7516db1bf32bb65",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-da-2212/balise/construire.py",
+      "sha": "e10b998c4f566ce16a9d2ec56005755bca339bef",
+      "oldLabBlob": "e10b998c4f566ce16a9d2ec56005755bca339bef",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-da-2212/planche-02-refuges.svg",
+      "sha": "ef078f05d80211933d00aa3335fae83be360f940",
+      "oldLabBlob": "ef078f05d80211933d00aa3335fae83be360f940",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-da-2212/planche-03-balise-cotiere.svg",
+      "sha": "659b6cbeff8d520288b7e7ee47483bd63f2988ea",
+      "oldLabBlob": "659b6cbeff8d520288b7e7ee47483bd63f2988ea",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-da-2212/refuge/RefugeAlpin.blend",
+      "sha": "7529cdeabbd312952d48be9536fd14132b499df2",
+      "oldLabBlob": "7529cdeabbd312952d48be9536fd14132b499df2",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-da-2212/refuge/construire.py",
+      "sha": "8977ec09f6437c487e84842cbbfe25f7769edc62",
+      "oldLabBlob": "8977ec09f6437c487e84842cbbfe25f7769edc62",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-da-2212/refuge/refuge-pigments.png",
+      "sha": "803aaacc40120d541701d6193b67c376f00bb6fd",
+      "oldLabBlob": "803aaacc40120d541701d6193b67c376f00bb6fd",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-da-2212/refuge/refuge-studio.jpg",
+      "sha": "e28608152d2aaa6d980e92ad9822f7b15af7af3c",
+      "oldLabBlob": "e28608152d2aaa6d980e92ad9822f7b15af7af3c",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "art/massif-da-2212/refuge/studio.py",
+      "sha": "8b2ff0531c3a87ba08225cfbcd4eb54e95a4328d",
+      "oldLabBlob": "8b2ff0531c3a87ba08225cfbcd4eb54e95a4328d",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/PLAN-MASSIF-P1C-STAGE-STATIQUE-25DEC.md",
+      "sha": "733af0b74c4f7b110156efce609410616e47fb08",
+      "oldLabBlob": "733af0b74c4f7b110156efce609410616e47fb08",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/PLAN-MASSIF-P1C-VERROU-CANONIQUE-25DEC.md",
+      "sha": "c348809514ed1505ea9acf7ecccb2d51b2a1d029",
+      "oldLabBlob": "c348809514ed1505ea9acf7ecccb2d51b2a1d029",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/QA-MASSIF-P0-P1A-129-25DEC.md",
+      "sha": "b4ab889ac297a4a8256ed5c3224378e3acc4e11d",
+      "oldLabBlob": "b4ab889ac297a4a8256ed5c3224378e3acc4e11d",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/QA-MASSIF-P1B-CHECKPOINT-129-25DEC.md",
+      "sha": "64cdd7f8a111085c04d061608b6ef51d45c0e62f",
+      "oldLabBlob": "64cdd7f8a111085c04d061608b6ef51d45c0e62f",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/QA-MASSIF-P1C-NAVIGATEUR-129-25DEC.md",
+      "sha": "fe30269f913ad79f616bf1f6e63e2df1ba9e2a14",
+      "oldLabBlob": "fe30269f913ad79f616bf1f6e63e2df1ba9e2a14",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/QA-MASSIF-P1C-STAGE-NAVIGATEUR-129-25DEC.md",
+      "sha": "a287365f87e716fdafe9bc948fd8f8218ed06e66",
+      "oldLabBlob": "a287365f87e716fdafe9bc948fd8f8218ed06e66",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/QA-MASSIF-P1C-STAGE-STATIQUE-129-25DEC.md",
+      "sha": "a0f7c692a29be12911c7bb3fdb8b66ee3e582376",
+      "oldLabBlob": "a0f7c692a29be12911c7bb3fdb8b66ee3e582376",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/QA-MASSIF-P1C-VERROU-CANONIQUE-129-25DEC.md",
+      "sha": "5725de16e18c1fa17fbaccff96ad561d20bdec41",
+      "oldLabBlob": "5725de16e18c1fa17fbaccff96ad561d20bdec41",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/alpine-stage-129/art-provenance.json",
+      "sha": "39dd0856f9f930f986026ccb4541c389adb4fc01",
+      "oldLabBlob": "39dd0856f9f930f986026ccb4541c389adb4fc01",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/alpine-stage-129/blender-reopen.log",
+      "sha": "23bd28d687e09f04afe233ea5b1e40c3a6424330",
+      "oldLabBlob": "23bd28d687e09f04afe233ea5b1e40c3a6424330",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/alpine-stage-129/stage-survey.jsonl",
+      "sha": "bb9404c09388dea88b06eb69da053da78450a594",
+      "oldLabBlob": "bb9404c09388dea88b06eb69da053da78450a594",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/alpine-stage-129/stage-survey.mjs",
+      "sha": "19d66a80e52188098c86c2d349cfc04a3be9b8c0",
+      "oldLabBlob": "19d66a80e52188098c86c2d349cfc04a3be9b8c0",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/alpine-stage-129/tdd-evidence.log",
+      "sha": "839e2137fafa8b237ea905565783a7e7d18fcf04",
+      "oldLabBlob": "839e2137fafa8b237ea905565783a7e7d18fcf04",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/alpine-stage-browser-129/browser-receipts.json",
+      "sha": "e1b54b4bd8946ae7f0e26bd40b819b7620a86e79",
+      "oldLabBlob": "e1b54b4bd8946ae7f0e26bd40b819b7620a86e79",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/alpine-stage-browser-129/dent-42.png",
+      "sha": "d4e967bee208c80f29933a6606439ce7b06cce7e",
+      "oldLabBlob": "d4e967bee208c80f29933a6606439ce7b06cce7e",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/alpine-stage-browser-129/massif-317-camp.png",
+      "sha": "031072eb2c7ccd3aeccead7334ff19e19135c244",
+      "oldLabBlob": "031072eb2c7ccd3aeccead7334ff19e19135c244",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-129-reprise/extended-oracle.mjs",
+      "sha": "c262221b4646dc2db5c3b97215549f9c347b73c6",
+      "oldLabBlob": "c262221b4646dc2db5c3b97215549f9c347b73c6",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-129-reprise/focused.log",
+      "sha": "fd49c37404fe04c1fd8c9aaf3326e333a0f0117d",
+      "oldLabBlob": "fd49c37404fe04c1fd8c9aaf3326e333a0f0117d",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-129-reprise/native-full.log",
+      "sha": "38481b3e85e9fb3f2f447963ad8522d47ffb0b8b",
+      "oldLabBlob": "38481b3e85e9fb3f2f447963ad8522d47ffb0b8b",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-129-reprise/old-reader.jsonl",
+      "sha": "d093850f88461d311942ffc2cb5d89eea37139f9",
+      "oldLabBlob": "d093850f88461d311942ffc2cb5d89eea37139f9",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-129-reprise/old-reader.mjs",
+      "sha": "3d7b93822590490a78579c96c92e6d86bbc167ca",
+      "oldLabBlob": "3d7b93822590490a78579c96c92e6d86bbc167ca",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-129-reprise/oracle.mjs",
+      "sha": "9e246b31dfbb88ada014ccab3fc75fc1c8283089",
+      "oldLabBlob": "9e246b31dfbb88ada014ccab3fc75fc1c8283089",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-chantier-m4b/recipe-oracle.mjs",
+      "sha": "2f148fd87e4953d4351960d1c08627251c942179",
+      "oldLabBlob": "2f148fd87e4953d4351960d1c08627251c942179",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-p1b-129/focused.log",
+      "sha": "20237da33336cfb7677066d3e40711ee72645952",
+      "oldLabBlob": "20237da33336cfb7677066d3e40711ee72645952",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-p1b-129/native-full.log",
+      "sha": "9b3f033199914905d86f9eded08d11204dadbd31",
+      "oldLabBlob": "9b3f033199914905d86f9eded08d11204dadbd31",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-p1c-129/browser-inventory.log",
+      "sha": "9a4f9faaefeb50410d3b10ca76216041a672a3f0",
+      "oldLabBlob": "9a4f9faaefeb50410d3b10ca76216041a672a3f0",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-p1c-129/browser/ordinary-frozen.png",
+      "sha": "bf76e86d71baaab2cb218e14515073553147ceb1",
+      "oldLabBlob": "bf76e86d71baaab2cb218e14515073553147ceb1",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-p1c-129/browser/ordinary-quarantine.png",
+      "sha": "32afdbfed041eb30cbc1c5e27ccb9977b60fb05d",
+      "oldLabBlob": "32afdbfed041eb30cbc1c5e27ccb9977b60fb05d",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-p1c-129/browser/ordinary-resumed.png",
+      "sha": "d548950adafb910d48932bbd709ee89f55cb0efe",
+      "oldLabBlob": "d548950adafb910d48932bbd709ee89f55cb0efe",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-p1c-129/browser/results.json",
+      "sha": "6bf2053857f5a66e22b44d65d8c37aec64f0e79b",
+      "oldLabBlob": "6bf2053857f5a66e22b44d65d8c37aec64f0e79b",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-p1c-129/browser/run.log",
+      "sha": "54a579920f53195b6d3d178f007ca975765bac1e",
+      "oldLabBlob": "54a579920f53195b6d3d178f007ca975765bac1e",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-p1c-129/harness.log",
+      "sha": "88d85960524029756f7437c47f53bb35df4ecd2d",
+      "oldLabBlob": "88d85960524029756f7437c47f53bb35df4ecd2d",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "docs/proofs/massif-p1c-129/native-full.log",
+      "sha": "38b82570a67a1b1fbd04eb5750848b016fd0d5fa",
+      "oldLabBlob": "38b82570a67a1b1fbd04eb5750848b016fd0d5fa",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "experiments/alpine-stage-129/index.html",
+      "sha": "3c7aa38b27979dab1a9ad34f0d1a4605e329bd9e",
+      "oldLabBlob": "3c7aa38b27979dab1a9ad34f0d1a4605e329bd9e",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "experiments/alpine-stage-129/playwright.config.ts",
+      "sha": "df7eca05c0027764273b958f2cee37afbd90884d",
+      "oldLabBlob": "df7eca05c0027764273b958f2cee37afbd90884d",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "experiments/alpine-stage-129/stage.spec.ts",
+      "sha": "8619719b904a388b70ae5cd77e398b6f698cb6b2",
+      "oldLabBlob": "8619719b904a388b70ae5cd77e398b6f698cb6b2",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "experiments/alpine-stage-129/stage.ts",
+      "sha": "d94d2377878ba62853aeb7fbf111fa09d857cb34",
+      "oldLabBlob": "d94d2377878ba62853aeb7fbf111fa09d857cb34",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "experiments/alpine-stage-129/vite.config.ts",
+      "sha": "4e835de4c59f6960b47da37621b02a33162ecd86",
+      "oldLabBlob": "4e835de4c59f6960b47da37621b02a33162ecd86",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "experiments/dent-render-lab/fixtures.json",
+      "sha": "d189e6813bd1b8920a576158a488d30c732b985c",
+      "oldLabBlob": "d189e6813bd1b8920a576158a488d30c732b985c",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "experiments/expedition-v11-store-e2/fixture.json",
+      "sha": "0a9ae72b7a64cae3f918a7377a7a34e149ceacf7",
+      "oldLabBlob": "0a9ae72b7a64cae3f918a7377a7a34e149ceacf7",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "experiments/massif-native-render/fixtures.json",
+      "sha": "f565e747bfef8a4b6843b48f8c8ed967295e28e2",
+      "oldLabBlob": "f565e747bfef8a4b6843b48f8c8ed967295e28e2",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "experiments/massif-route-v11-m1/rejected-lab105-317.json",
+      "sha": "8d06b5ded123ef511a6ef599669f578d605fd5f7",
+      "oldLabBlob": "8d06b5ded123ef511a6ef599669f578d605fd5f7",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "experiments/ordinary-transfer-lock/empty.html",
+      "sha": "ae7bfc908fe9401dd4c151c0c163b090aa632947",
+      "oldLabBlob": "ae7bfc908fe9401dd4c151c0c163b090aa632947",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "experiments/ordinary-transfer-lock/host.spec.ts",
+      "sha": "ec8e2be34ffc46f18b4501f8601d2283215eda7c",
+      "oldLabBlob": "ec8e2be34ffc46f18b4501f8601d2283215eda7c",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "experiments/ordinary-transfer-lock/playwright.config.ts",
+      "sha": "3cee210052f972a9d9d90eceb7e04113c19223bb",
+      "oldLabBlob": "3cee210052f972a9d9d90eceb7e04113c19223bb",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "experiments/ordinary-transfer-lock/vite.config.ts",
+      "sha": "92e6a1cd31647cb2c16de506bd3e9a5a244fb705",
+      "oldLabBlob": "92e6a1cd31647cb2c16de506bd3e9a5a244fb705",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/action-tactile.ts",
+      "sha": "27737d227cad5b74f0b752ad96d8ee33d869ea42",
+      "oldLabBlob": "27737d227cad5b74f0b752ad96d8ee33d869ea42",
+      "base130Blob": "ad86b2d26f8879703d3247455854ee475440b129",
+      "merged": false
+    },
+    {
+      "path": "src/alpine-assets.contract.json",
+      "sha": "42bb682a0d1577f1ca04cc8a7101fa9918d0a87b",
+      "oldLabBlob": "42bb682a0d1577f1ca04cc8a7101fa9918d0a87b",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/alpine-assets.ts",
+      "sha": "8cd112d8b71a7bb698946b9d880c39a86459e3d6",
+      "oldLabBlob": "8cd112d8b71a7bb698946b9d880c39a86459e3d6",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/alpine-static-stage.ts",
+      "sha": "28d26db7267df7fbcb8809364b3d3ab3a5adef83",
+      "oldLabBlob": "28d26db7267df7fbcb8809364b3d3ab3a5adef83",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/ancien-chantier-geometry.ts",
+      "sha": "c55f21850ee01f9ea067e8d2e9873849ccb687e2",
+      "oldLabBlob": "c55f21850ee01f9ea067e8d2e9873849ccb687e2",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/assets/ancien-chantier.glb",
+      "sha": "fb59b5a8d91115b673478ef53c24e9696bc207ee",
+      "oldLabBlob": "fb59b5a8d91115b673478ef53c24e9696bc207ee",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/assets/assises-massif.glb",
+      "sha": "aa0044a31c9bc2a50972039c01daf2b64b1d60e3",
+      "oldLabBlob": "aa0044a31c9bc2a50972039c01daf2b64b1d60e3",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/assets/balise-cotiere.glb",
+      "sha": "059ed04d7ea674eac4f51fa1c0985b3d70f97154",
+      "oldLabBlob": "059ed04d7ea674eac4f51fa1c0985b3d70f97154",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/assets/foyer-islands.json",
+      "sha": "741801579649c3ad0abea3778ecfbd39d0e3b93f",
+      "oldLabBlob": "741801579649c3ad0abea3778ecfbd39d0e3b93f",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/assets/refuge-alpin.glb",
+      "sha": "99638e7daba48a5669bd7ff26b4717a6ed226ebb",
+      "oldLabBlob": "99638e7daba48a5669bd7ff26b4717a6ed226ebb",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/canonical-transfer-lock.ts",
+      "sha": "9880bbbeed63992c45b217cf5d0a8e7d0bf6dc5a",
+      "oldLabBlob": "9880bbbeed63992c45b217cf5d0a8e7d0bf6dc5a",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/carnet-ecriture.ts",
+      "sha": "a3c637c7722dbe925af60c7a9c8586d4051d4adc",
+      "oldLabBlob": "a3c637c7722dbe925af60c7a9c8586d4051d4adc",
+      "base130Blob": "60a522d2f91bbf1d53e9daa533bac7c25baabf00",
+      "merged": false
+    },
+    {
+      "path": "src/carnets-accueil.ts",
+      "sha": "9ca903ab2411c559b0c7b6426017c92d0f34a1ba",
+      "oldLabBlob": "9ca903ab2411c559b0c7b6426017c92d0f34a1ba",
+      "base130Blob": "2ecfe4afbfecf6486050ef3b2a16e4b42999340a",
+      "merged": false
+    },
+    {
+      "path": "src/chantier-support-geometry.ts",
+      "sha": "a3217a40fd9a2d5a36fc4a486297e31841815eb8",
+      "oldLabBlob": "a3217a40fd9a2d5a36fc4a486297e31841815eb8",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/dent-app-selection.ts",
+      "sha": "76ba6f96f274df9a3fd8a8584c059b8185e2e740",
+      "oldLabBlob": "76ba6f96f274df9a3fd8a8584c059b8185e2e740",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/dent-terrain.ts",
+      "sha": "2f7d5826f062fe0ebe13fc87a6aa240e8fc53a96",
+      "oldLabBlob": "2f7d5826f062fe0ebe13fc87a6aa240e8fc53a96",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/expedition-app-mount.ts",
+      "sha": "e5fa3a395e7afd97cc4a5711bc134a374d967bbf",
+      "oldLabBlob": "e5fa3a395e7afd97cc4a5711bc134a374d967bbf",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/expedition-dent-handoff.ts",
+      "sha": "a3d13ab93962b6e10b29ca2a45d4521a811ae608",
+      "oldLabBlob": "a3d13ab93962b6e10b29ca2a45d4521a811ae608",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/expedition-dent-store.ts",
+      "sha": "c3b2061805596fd7ffdec2f5c789496857b9af54",
+      "oldLabBlob": "c3b2061805596fd7ffdec2f5c789496857b9af54",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/expedition-dent.ts",
+      "sha": "00480ce206d5cc12ac7524bb4485f69867a66004",
+      "oldLabBlob": "00480ce206d5cc12ac7524bb4485f69867a66004",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/expedition-massif-camp.ts",
+      "sha": "186c177bf5310adc1add7c92a62e288416411aee",
+      "oldLabBlob": "186c177bf5310adc1add7c92a62e288416411aee",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/expedition-massif-store.ts",
+      "sha": "f3ef177ff34a1736b48870701ecf37fc5baa1e9a",
+      "oldLabBlob": "f3ef177ff34a1736b48870701ecf37fc5baa1e9a",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/expedition-massif.ts",
+      "sha": "7e308302d700bd4c0a596e03d69108a3ae7ac4ea",
+      "oldLabBlob": "7e308302d700bd4c0a596e03d69108a3ae7ac4ea",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/expedition-ordinary-checkpoint.ts",
+      "sha": "b2d3ac3c280f3ba5829ae6e83184f134c1b65933",
+      "oldLabBlob": "b2d3ac3c280f3ba5829ae6e83184f134c1b65933",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/expedition-ordinary-dent-source.ts",
+      "sha": "2cee91bbf66dda30d21d32ee5f9fb614eda2ef44",
+      "oldLabBlob": "2cee91bbf66dda30d21d32ee5f9fb614eda2ef44",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/expedition-save.ts",
+      "sha": "c2d104fe3f010a106714e06934c6d0fa94e27885",
+      "oldLabBlob": "c2d104fe3f010a106714e06934c6d0fa94e27885",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/expedition-session.ts",
+      "sha": "538a9093ed54b5a87254ac75f799f7da4ce010ed",
+      "oldLabBlob": "538a9093ed54b5a87254ac75f799f7da4ce010ed",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/expedition-store.ts",
+      "sha": "5f239f40c287f6c14240e78cc2af80e37fd33a6a",
+      "oldLabBlob": "5f239f40c287f6c14240e78cc2af80e37fd33a6a",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/main.ts",
+      "sha": "d8f02365c4d849e0b2cdd5fceb36f3feebd8e424",
+      "oldLabBlob": "9f272809cbfdf3e6cdabdacd850e7b419c0fee35",
+      "base130Blob": "36bbcc19775d24a839c3db34f7b32606c90fe157",
+      "merged": true
+    },
+    {
+      "path": "src/massif-app-camp.ts",
+      "sha": "f38dfea3b80124313f71c27b826e72944ed3aa40",
+      "oldLabBlob": "f38dfea3b80124313f71c27b826e72944ed3aa40",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/massif-native-terrain.ts",
+      "sha": "f248c5419d1822e2d54f0279fae1cee51b1c7374",
+      "oldLabBlob": "f248c5419d1822e2d54f0279fae1cee51b1c7374",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/massif-terrain.ts",
+      "sha": "cf7b3f71599b3e07dc09006522d6f038b86391eb",
+      "oldLabBlob": "cf7b3f71599b3e07dc09006522d6f038b86391eb",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/moulin.ts",
+      "sha": "704bab2855ab5750c86ca5f63b68eacdbfa0031c",
+      "oldLabBlob": "704bab2855ab5750c86ca5f63b68eacdbfa0031c",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/resource-gather.ts",
+      "sha": "3742c2a749fffce8900a0a5b1b54d3ac67931602",
+      "oldLabBlob": "3742c2a749fffce8900a0a5b1b54d3ac67931602",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "src/world.ts",
+      "sha": "1fbcdda42d6977b63b991c3af92c9900536548b7",
+      "oldLabBlob": "155c1447bca8bcdaff4a93d236d810a56747937f",
+      "base130Blob": "99dcfabc52039dd1db7887e32bd38685e74e5e8f",
+      "merged": true
+    },
+    {
+      "path": "tests/alpine-assets.test.ts",
+      "sha": "90a4d1ea09b39c320f5dbc281520e6179f9e4318",
+      "oldLabBlob": "90a4d1ea09b39c320f5dbc281520e6179f9e4318",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "tests/alpine-image-shim.ts",
+      "sha": "ede55c795c1ac9117809ada9cc4887cb57de018e",
+      "oldLabBlob": "ede55c795c1ac9117809ada9cc4887cb57de018e",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "tests/alpine-static-stage.test.ts",
+      "sha": "b2802cf844bb21419e30717ff35dee927ed19de0",
+      "oldLabBlob": "b2802cf844bb21419e30717ff35dee927ed19de0",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "tests/canonical-transfer-lock.test.ts",
+      "sha": "f921894802992e85a0239e18876b41934d1274b5",
+      "oldLabBlob": "f921894802992e85a0239e18876b41934d1274b5",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "tests/carnet-ecriture.test.ts",
+      "sha": "715a0bdf4c5ebc51788e7a0d1984988452dbd5d5",
+      "oldLabBlob": "715a0bdf4c5ebc51788e7a0d1984988452dbd5d5",
+      "base130Blob": "a00dad7e39ffd408dfee594c3efd6b1052eff0ff",
+      "merged": false
+    },
+    {
+      "path": "tests/deplacement-liaison.test.ts",
+      "sha": "68a74bf8d56714e637258aae7c108a004f7d8bdd",
+      "oldLabBlob": "68a74bf8d56714e637258aae7c108a004f7d8bdd",
+      "base130Blob": "5cb47f3287a4ce2bc5b152e8ed7d90b4e3403a27",
+      "merged": false
+    },
+    {
+      "path": "tests/expedition-massif-camp.test.ts",
+      "sha": "07b0291578ce1182a78549a5ab72d116a079bbc0",
+      "oldLabBlob": "07b0291578ce1182a78549a5ab72d116a079bbc0",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "tests/expedition-massif-route.test.ts",
+      "sha": "589923b975dea6472225c6752e0cb39bf9e13ded",
+      "oldLabBlob": "589923b975dea6472225c6752e0cb39bf9e13ded",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "tests/expedition-ordinary-checkpoint.test.ts",
+      "sha": "bbb9f43ddbb2b10e41ab89398c863710361e3cbd",
+      "oldLabBlob": "bbb9f43ddbb2b10e41ab89398c863710361e3cbd",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "tests/expedition-ordinary-dent-source.test.ts",
+      "sha": "df78e898b39d402ba0731766361dc64073f6bea7",
+      "oldLabBlob": "df78e898b39d402ba0731766361dc64073f6bea7",
+      "base130Blob": null,
+      "merged": false
+    },
+    {
+      "path": "tests/touch-transfer-reset.test.ts",
+      "sha": "af074b9bea085fc23ee2a2ec9a5781e38b9fdd66",
+      "oldLabBlob": "af074b9bea085fc23ee2a2ec9a5781e38b9fdd66",
+      "base130Blob": null,
+      "merged": false
+    }
+  ]
+}
