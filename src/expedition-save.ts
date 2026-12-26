@@ -17,6 +17,11 @@ const token=(t:unknown):t is string=>typeof t==='string'&&/^[a-z][a-z0-9-]{0,62}
 // Preserve the only native serialization, not another world. Raw lexical framing is cached
 // solely to avoid rewriting dormant and historical bytes on an unchanged round trip.
 const originals=new WeakMap<ExpeditionSession,{raw:string;canonical:string}>();
+// A validated byte string is immutable, unlike the owner or its render proof.
+// Keep only the last exact J6 composite for that identity. Never cache live
+// admission: every save still checks the current provider before serialization
+// and again immediately before returning even the byte-identical result.
+const validatedJ6Composite=new WeakMap<ExpeditionSession,string>();
 function compact(raw:string){let quoted=false,escaped=false,out='';for(const c of raw){if(quoted){out+=c;if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"')quoted=false;}else if(c==='"'){quoted=true;out+=c;}else if(c!==' '&&c!=='\n'&&c!=='\r'&&c!=='\t')out+=c;}return out;}
 function legacy(raw:string,provider:ExpeditionCodecProvider=legacyExpeditionCodec){
  if(!bounded(raw,LEGACY_MAX))return null;
@@ -71,6 +76,7 @@ function inspect(raw:string,allowDent:boolean,allowMassif=false,allowCamp=false,
   }
   if(pack(j.prior,l.s)!==raw)return {kind:'invalid'};
   if(!expeditionCodecCurrent(provider,raw))return {kind:'future'};
+  if(l.s.cloches.world.j6?.version===2)validatedJ6Composite.set(l.s,raw);
   return {kind:'composite',session:l.s};
  }catch{return {kind:'invalid'};}
 }
@@ -90,8 +96,13 @@ export function saveExpedition(s:ExpeditionSession,provider:ExpeditionCodecProvi
  if(s.massif&&!s.dent?.seen)throw Error('Ancre Dent requise.');
  if(!s.activated&&!s.dent)return prior;
  if(s.moulin&&!validMoulinMachine(s.cloches.world,s.moulin))throw Error('Moulin incohérent.');
- const raw=pack(prior,s);
+ const raw=pack(prior,s),liveJ6=s.cloches.world.j6?.version===2;
+ if(liveJ6&&validatedJ6Composite.get(s)===raw){
+  if(!expeditionCodecCurrent(provider,raw))throw Error('Modèles Mezzanine non admis : carnet préservé.');
+  return raw;
+ }
  if((s.massifChantier?readNativeMassifChantierSave(raw,provider):s.massifCamp?readNativeMassifCampSave(raw,provider):s.massif?readNativeMassifSave(raw,provider):readNativeDentSave(raw,provider)).kind!=='composite')throw Error('Carnet composite incohérent.');
+ if(liveJ6)validatedJ6Composite.set(s,raw);else validatedJ6Composite.delete(s);
  return raw;
 }
 /** Prepare a separate copy; the given source string remains byte-for-byte unchanged.

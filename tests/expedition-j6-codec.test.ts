@@ -37,3 +37,14 @@ test('actual two Blender pack content seals authorize the expedition codec, asse
   tex.offset.x=original;tex.updateMatrix();assert.ok(lab.authenticated());assert.equal(saveExpedition(loaded.session),raw);
  }finally{lab.dispose();shim.restore();assert.equal(lab.authenticated(),false);assert.equal(stage.children.length,0);}
 });
+
+test('byte-identical paid composite rechecks live authority without reconstructing the already validated owner',()=>{
+ const s=expeditionSession(clochesSession(actualPaid()));s.activated=true;let calls=0,mode:'yes'|'no'|'first'='yes';
+ const provider=()=>{calls++;return mode==='yes'||mode==='first'&&calls===1?native:{};};
+ const raw=saveExpedition(s,provider),loaded=readExpeditionSave(raw,provider);assert.equal(loaded.kind,'composite');assert.ok('session'in loaded);
+ const owner=loaded.session;calls=0;assert.equal(saveExpedition(owner),raw);assert.equal(calls,2,'fresh admission before and after the synchronous unchanged bytes, without nested native reconstruction');
+ mode='first';calls=0;assert.throws(()=>saveExpedition(owner));assert.equal(calls,2);mode='yes';calls=0;
+ const oldBag=owner.cloches.world.bag.bois;owner.cloches.world.bag.bois=-1;assert.throws(()=>saveExpedition(owner));owner.cloches.world.bag.bois=oldBag;
+ owner.cloches.world.bag.bois++;calls=0;const changed=saveExpedition(owner);assert.notEqual(changed,raw);assert.ok(calls>2,'changed bytes must undergo full native decode');const reread=readExpeditionSave(changed,provider);assert.equal(reread.kind,'composite');assert.ok('session'in reread);assert.equal(reread.session.cloches.world.bag.bois,oldBag+1);
+ calls=0;assert.equal(saveExpedition(owner),changed);assert.equal(calls,2);mode='no';assert.throws(()=>saveExpedition(owner));assert.equal(readExpeditionSave(changed).kind,'future');
+});
