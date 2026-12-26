@@ -1002,7 +1002,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let land:T.Group|null=null, slots:Slot[]=[], landmarks:ReturnType<typeof sites> | undefined;
   let alpineActorGround:((x:number,z:number)=>number)|null=null;
-  let labHost:CanonicalAlpineHost|undefined,labHostPromise:Promise<CanonicalAlpineHost|null>|undefined,alpineSea:ReturnType<typeof createCanonicalAlpineSea>|undefined,alpineShown:T.Object3D|null=null;
+  let labSurface:typeof import('./massif-surface-material.ts')|undefined,labHost:CanonicalAlpineHost|undefined,labHostPromise:Promise<CanonicalAlpineHost|null>|undefined,alpineSea:ReturnType<typeof createCanonicalAlpineSea>|undefined,alpineShown:T.Object3D|null=null;
   const alpineHidden=new Map<T.Object3D,boolean>();let alpineShoreBefore=0,alpineSprayBefore=0;
   let mountainEligible=false,mountainWanted=false,mountainOffset=-.65,mountainMode:'close'|'overview'|'refused'='close';
   function resetMountain(){mountainEligible=false;mountainWanted=false;mountainMode='close';mountainOffset=-.65;}
@@ -2457,7 +2457,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     for(const [o,was] of alpineHidden)if(o.parent===stage)o.visible=was;
     alpineHidden.clear();if(alpineShown.parent===stage)alpineShown.visible=false;alpineShown=null;alpineActorGround=null;alpineSea?.clear();
     seaMat.uniforms.uShoalEnabled.value=alpineShoreBefore;seaMat.uniforms.uSprayRain.value=alpineSprayBefore;
-    delete canvas.dataset.alpinePose;delete canvas.dataset.alpineFrame;delete canvas.dataset.alpineGear;init=false;
+    delete canvas.dataset.alpinePose;delete canvas.dataset.alpineFrame;delete canvas.dataset.alpineGear;if(import.meta.env.DEV&&alpineLab)delete canvas.dataset.massifSurface;init=false;
   }
   function drawAlpine(session:ExpeditionSession,v:CanonicalAlpineProjection,dt:number,group:T.Object3D):HeroFrame|null{
     if(dead||renderer.getContext().isContextLost()||!labReader||!alpineSea||group.parent!==stage||!group.visible||alpineShown&&alpineShown!==group)return null;
@@ -2490,14 +2490,14 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     syncSky(elapsed,cycle>=694?.8:0,weather.storm,cycle>=560&&cycle<650?.5:0);syncRain(s,cycle>=610&&cycle<873?weather.storm:0,h,p);
     const applied=animateActors(s,p,h,dt,{atSea:v.atSea,alpineZone:zone});if(!applied)return null;
     if(import.meta.env.DEV&&alpineLab&&mountainEligible)applyAlpineMountain();
-    init=true;hasFrame=true;renderer.render(stage,lens);if(renderer.getContext().isContextLost()||renderer.info.render.calls<1)return null;
+    init=true;hasFrame=true;const endSurface=labSurface?.beginMassifSurfaceFrame(group,renderer,stage,lens);try{renderer.render(stage,lens);}finally{const count=endSurface?.()??0;if(count>0&&labSurface&&!renderer.getContext().isContextLost())canvas.dataset.massifSurface=labSurface.massifSurfaceSourceSHA+':'+count;else delete canvas.dataset.massifSurface;}if(renderer.getContext().isContextLost()||renderer.info.render.calls<1)return null;
     canvas.dataset.alpineFrame=zone;canvas.dataset.alpinePose=JSON.stringify({x:p.x,z:p.z,y:h,actorY:entity.model.position.y,atSea:v.atSea,boatX:skiff.group.position.x,boatZ:skiff.group.position.z});canvas.dataset.alpineGear=JSON.stringify(hero?.actualGear??{});
     return applied;
   }
   function labAlpineHost():Promise<CanonicalAlpineHost|null>{
     if(!labReader||dead)return Promise.resolve(null);
-    return labHostPromise??=Promise.all([import('./canonical-alpine-host.ts'),import('./canonical-alpine-sea.ts')]).then(([models,water])=>{
-      if(dead)return null;alpineSea=water.createCanonicalAlpineSea(sea,seaMat);
+    return labHostPromise??=Promise.all([import('./canonical-alpine-host.ts'),import('./canonical-alpine-sea.ts'),import('./massif-surface-material.ts')]).then(([models,water,surface])=>{
+      if(dead)return null;labSurface=surface;alpineSea=water.createCanonicalAlpineSea(sea,seaMat);
       return labHost=models.createCanonicalAlpineHost({reader:labReader,scene:stage,actorCarrier:entity.model,boatGroup:skiff.group,boatMeshes:canotMeshes,
        hero:()=>{const model=heroDisplay.model();return model?loadedHeroes.get(model):undefined;},boat:()=>canotModel,
        requestModels(retry){void heroDisplay.request(retry);preloadCanot(retry);},modelsFailed:()=>heroDisplay.status()==='indisponible'||!canotModel&&canotAttempted&&!canotLoading&&canvas.dataset.canot==='indisponible',draw:drawAlpine,disposeDisplay:clearAlpineDisplay});

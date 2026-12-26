@@ -7,6 +7,7 @@ import {presentationNativeDent} from './expedition-dent.ts';
 import {presentationNativeMassif} from './expedition-massif.ts';
 import {nativeCampGeometry,combeGeometry,nativeChantierGeometry} from './expedition-massif-camp.ts';
 import {makeAlpineTerrainLayer,type AlpineTerrainTileStats} from './massif-native-terrain.ts';
+import {massifMaterialCurrent,massifSurfaceMeshCurrent} from './massif-surface-material.ts';
 import {presentedStageCurrent,type CanonicalAlpineClaim} from './canonical-alpine-host.ts';
 import {saveExpedition} from './expedition-save.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
@@ -165,9 +166,9 @@ function recordScene(root:T.Group){
  return (parent:T.Object3D,shown:boolean,deep=true)=>{
   if(root.parent!==(shown?parent:null)||root.visible!==shown)return false;
   for(const r of records){const o=r.o;if(!sameObjects([o.matrixAutoUpdate,o.matrixWorldAutoUpdate,o.castShadow,o.receiveShadow,o.frustumCulled],r.flags)||o.layers.mask!==r.layers)return false;o.updateMatrix();if(o!==root&&(o.parent!==r.parent||o.visible!==r.visible)||o.name!==r.name||o.userData.assetUnit!==r.unit||!sameObjects(o.children,r.children)||!sameNumbers(localPose(o),r.pose))return false;
-   if(r.geometry&&(!(o instanceof T.Mesh)||o.geometry!==r.geometry||o.material!==r.material))return false;}
+   if(r.geometry&&(!(o instanceof T.Mesh)||o.geometry!==r.geometry||o.material!==r.material||!massifSurfaceMeshCurrent(o)))return false;}
   for(const [g,{attrs,shape}] of geometries)if(shapeSignature(g)!==shape||attrs.some(([name,a,values,ver])=>(name==='$index'?g.index:g.getAttribute(name))!==a||attrVersion(a)!==ver||a.array.length!==values.length||deep&&!sameNumbers(a.array,values)))return false;
-  for(const [m,sig] of materials)if(stageMaterialSignature(m)!==sig)return false;
+  for(const [m,sig] of materials)if(stageMaterialSignature(m)!==sig||!massifMaterialCurrent(m,deep))return false;
   return true;
  };
 }

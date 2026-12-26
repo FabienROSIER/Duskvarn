@@ -3,7 +3,8 @@ import * as T from 'three';
 import {seaHeight} from './skiff-waterline.ts';
 import type {MassifSite} from './massif-terrain.ts';
 import type {dentIsland} from './dent-terrain.ts';
-import {massifSurfacePigment} from './massif-surface-pigment.ts';
+import {massifSurfacePigment,massifSurfaceSample} from './massif-surface-pigment.ts';
+import {createMassifSurfaceMaterial,hasMassifSurface,attachMassifSurfaceWitness,MASSIF_SURFACE_PERIOD} from './massif-surface-material.ts';
 export type AlpineSite=MassifSite|ReturnType<typeof dentIsland>;
 type Pt={x:number;z:number};type Sample=Pt&{y:number};type Detail='near'|'distant';
 export const MASSIF_TILE_SIZE=24;
@@ -40,11 +41,13 @@ const terrainMaterial=()=>new T.MeshStandardMaterial({vertexColors:true,roughnes
 /** Every vertex samples the same native height. Clip water on the native sea plane.
  * Distant cells keep *every* metre sample at tile boundaries, matching near edges. */
 export function makeAlpineReliefTile(site:AlpineSite,x0:number,z0:number,detail:Detail,mat=terrainMaterial()){
- const step=detail==='near'?1:3,positions:number[]=[],color:number[]=[],indices:number[]=[],normals:number[]=[];
+ const step=detail==='near'?1:3,positions:number[]=[],color:number[]=[],indices:number[]=[],normals:number[]=[],uv:number[]=[],weights:number[]=[];
+ const textured='profile'in site&&hasMassifSurface(mat);
  const samples=new Map<string,Sample>(),vertexIndex=new Map<string,number>(),crossings=new Map<string,Sample>();
  function sample(x:number,z:number){const k=x+':'+z;let s=samples.get(k);if(!s){s={x,z,y:site.height({x,z})};samples.set(k,s);}return s;}
  function vertex(p:Sample){const key=p.x.toFixed(7)+':'+p.z.toFixed(7);let i=vertexIndex.get(key);if(i!==undefined)return i;
-  i=positions.length/3;positions.push(p.x,p.y,p.z);const {dx,dz}=slopeAt(site,p),n=1/Math.hypot(dx,1,dz),c=tone(site,p,Math.hypot(dx,dz));
+  i=positions.length/3;positions.push(p.x,p.y,p.z);const {dx,dz}=slopeAt(site,p),slope=Math.hypot(dx,dz),n=1/Math.hypot(dx,1,dz),c=tone(site,p,slope);
+  if(textured&&'profile'in site){const x=Math.fround(p.x),z=Math.fround(p.z),y=Math.fround(p.y),d=slopeAt(site,{x,z}),sample=massifSurfaceSample(site,{x,z,y},Math.hypot(d.dx,d.dz));uv.push((x-site.center.x)/MASSIF_SURFACE_PERIOD,(z-site.center.z)/MASSIF_SURFACE_PERIOD);weights.push(sample.cover,sample.shore);}
   normals.push(-dx*n,n,-dz*n);color.push(c.r,c.g,c.b);vertexIndex.set(key,i);return i;}
  const inside=(p:Sample)=>p.y>=seaHeight;
  function crossing(a:Sample,b:Sample){
@@ -68,7 +71,7 @@ export function makeAlpineReliefTile(site:AlpineSite,x0:number,z0:number,detail:
    for(let j=0;j<r.length;j++)triangle(middle,r[j]!,r[(j+1)%r.length]!);
   }else{triangle(a,b,d);triangle(b,c,d);}
  }
- const mesh=new T.Mesh(geometry(positions,indices,color,normals),mat);mesh.name='alpine-terrain-'+x0+':'+z0+'-'+detail;mesh.receiveShadow=true;return mesh;
+ const mesh=new T.Mesh(geometry(positions,indices,color,normals),mat);if(textured){mesh.geometry.setAttribute('massifUv',new T.Float32BufferAttribute(uv,2));mesh.geometry.setAttribute('massifWeights',new T.Float32BufferAttribute(weights,2));attachMassifSurfaceWitness(mesh,mat);}mesh.name='alpine-terrain-'+x0+':'+z0+'-'+detail;mesh.receiveShadow=true;return mesh;
 }
 /** Native elliptical radial shoreline, exactly dry/wet against seaHeight. */
 export function massifShoreSamples(site:AlpineSite){
@@ -86,7 +89,7 @@ function distanceToRect(p:Pt,x:number,z:number,size=MASSIF_TILE_SIZE){return Mat
 type Tile={x:number;z:number;detail:Detail;mesh:T.Mesh;geometry:T.BufferGeometry};
 export type AlpineTerrainTileStats=Readonly<{x:number;z:number;detail:Detail;vertices:number;triangles:number}>;
 export function makeAlpineTerrainLayer(site:AlpineSite,prefix:string){
- const group=new T.Group();group.name=prefix+'-terrain-layer';const tiles=new Map<string,Tile>(),mat=terrainMaterial();let disposed=false;
+ const group=new T.Group();group.name=prefix+'-terrain-layer';const tiles=new Map<string,Tile>(),mat='profile'in site?createMassifSurfaceMaterial():terrainMaterial();let disposed=false;
  const clear=()=>{for(const t of tiles.values()){t.mesh.removeFromParent();t.geometry.dispose();}tiles.clear();group.visible=false;};
  function sync(p:Pt,reach=32){
   if(disposed)return;if(!Number.isFinite(p.x)||!Number.isFinite(p.z)){clear();return;}reach=Number.isFinite(reach)?Math.max(0,Math.min(90,reach)):32;

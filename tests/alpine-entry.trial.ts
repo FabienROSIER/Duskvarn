@@ -1,5 +1,6 @@
 import {expect,test,type Page} from '@playwright/test';
 import {makeTrialMassifRow,makeTrialOrdinaryGate} from './alpine-trial-fixture.ts';
+import {MASSIF_SURFACE_SHA} from '../src/massif-surface-baked.ts';
 const dbName='duskvarn-lab-native-massif-chantier-v11',dentDb='duskvarn-lab-native-dent-v11';
 async function row(page:Page,name:string,id:string){
  return page.evaluate(async({name,id})=>new Promise<any>((resolve,reject)=>{
@@ -37,7 +38,17 @@ test('genuine sealed Massif repair-ready row resumes in portrait, real purchase 
   await expect(overlay.getByRole('status')).toContainText('Refuge réparé.');await expect(repair).toBeHidden();
   const paid=await row(page,dbName,initial.id);expect(paid.backup).toBe(initial.primary);expect(paid.origin).toBe(initial.origin);
   expect(JSON.parse(paid.primary).modules.massifChantier.data.phase).toBe('restaure');
-  await page.screenshot({path:info.outputPath('massif-refuge-repare-portrait.png')});
+  await expect(scene).toHaveAttribute('data-massif-surface',new RegExp('^'+MASSIF_SURFACE_SHA+':[1-9][0-9]*$'));
+  const picture=await page.screenshot({path:info.outputPath('massif-refuge-repare-portrait.png')});
+  const texture=await page.evaluate(async data=>{
+   const b=await createImageBitmap(new Blob([new Uint8Array(data)],{type:'image/png'}));const canvas=document.createElement('canvas');canvas.width=b.width;canvas.height=b.height;const g=canvas.getContext('2d')!;g.drawImage(b,0,0);b.close();
+   const w=120,h=205,p=g.getImageData(4,160,w,h).data,L=new Float32Array(w*h);for(let i=0;i<L.length;i++)L[i]=p[i*4]!*0.2126+p[i*4+1]!*0.7152+p[i*4+2]!*0.0722;
+   const grads:number[]=[];let ss=0,n=0,mean=0;
+   for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const i=y*w+x,v=L[i]!;let blur=0;for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)blur+=L[(y+dz)*w+x+dx]!;blur/=25;ss+=(v-blur)**2;mean+=v;n++;grads.push(Math.max(Math.abs(v-L[i+1]!),Math.abs(v-L[i+w]!)));}
+   grads.sort((a,b)=>a-b);return {mean:mean/n,hf:Math.sqrt(ss/n),gradient:grads[Math.floor(grads.length*.95)]!};
+  },Array.from(picture));
+  console.log('Massif actual terrain screenshot metrics',JSON.stringify(texture));
+  expect(texture.mean).toBeGreaterThan(188);expect(texture.mean).toBeLessThan(216);expect(texture.hf).toBeGreaterThanOrEqual(1.7);expect(texture.gradient).toBeGreaterThanOrEqual(1.5);
   await overlay.getByRole('button',{name:'Sauver et quitter'}).tap();await expect(page.locator('#alpine-resume')).toBeVisible();
   await page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}).tap();await expect(scene).toHaveAttribute('data-alpine-frame','massif');await expect(repair).toBeHidden();
   const resumed=await row(page,dbName,initial.id);expect(resumed.revision).toBeGreaterThanOrEqual(paid.revision);expect(JSON.parse(resumed.primary).modules.massifChantier.data.phase).toBe('restaure');

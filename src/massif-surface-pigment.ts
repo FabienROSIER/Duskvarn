@@ -11,13 +11,15 @@ function pigmentNoise(x:number,z:number){
  const ix=Math.floor(x),iz=Math.floor(z),u=T.MathUtils.smoothstep(x-ix,0,1),v=T.MathUtils.smoothstep(z-iz,0,1);
  return T.MathUtils.lerp(T.MathUtils.lerp(pigmentHash(ix,iz),pigmentHash(ix+1,iz),u),T.MathUtils.lerp(pigmentHash(ix,iz+1),pigmentHash(ix+1,iz+1),u),v);
 }
-export function massifSurfacePigment(site:MassifSite,p:Sample,slope:number){
+export function massifSurfaceSample(site:MassifSite,p:Sample,slope:number){
  const x=p.x-site.center.x,z=p.z-site.center.z;
  const coarse=pigmentNoise(x*.105+19,z*.105-31),fine=pigmentNoise(x*.27-53,z*.27+47),micro=pigmentNoise(x*.52+89,z*.52-19);
  const patch=.55*coarse+.3*fine+.15*micro,exposed=T.MathUtils.smoothstep(slope,.36,1.08);
  const cover=T.MathUtils.smoothstep(p.y-site.snowline+(patch-.5)*1.1,-.9,.9)*(1-exposed*.97);
  const rock=stone.clone().lerp(lichen,coarse*.20).lerp(exposedSlate,exposed*.66);
  const snow=snowColor.clone().lerp(packed,.12+T.MathUtils.smoothstep(patch,.2,.85)*.30+exposed*.1);
- const c=rock.lerp(snow,cover);if(p.y<.6)c.lerp(shore,.45);
- return c.multiplyScalar(.88+.16*micro+.08*fine);
+ const shoreMix=p.y<.6?.45:0,c=rock.lerp(snow,cover);if(shoreMix)c.lerp(shore,shoreMix);
+ return {color:c.multiplyScalar(.88+.16*micro+.08*fine),cover,shore:shoreMix};
 }
+
+export function massifSurfacePigment(site:MassifSite,p:Sample,slope:number){return massifSurfaceSample(site,p,slope).color;}
