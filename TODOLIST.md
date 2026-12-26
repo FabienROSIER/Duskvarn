@@ -1,5 +1,12 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .140 — consolidation en qualification
+
+- [x] Ancrage manuel : huit parcours réels LAB.
+- [x] Assises Blender : 43 pièces, 78 038 placements historiques conservés, trois parcours réels LAB.
+- [ ] Exécuter tous les tests de l’union sur le parent .139 exact ; gate de production et vérification publique.
+- [ ] Massif, J6, lisibilité Pic/Veste et Scierie II : lots séparés toujours en cours.
+
 ## .139 — candidat consolidé, non publié
 
 - [x] Assembler les quatre protections .138, casier chargé, HUD/souffle, pose en série et haches Blender ; préserver les anciens candidats.

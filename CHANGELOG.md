@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.140 · Ancrage manuel et assises d’établi (candidat)
+
+- Choix explicite entre ancrages compatibles : une nouvelle visée après invalidation, sans paiement automatique. La pose en série reste indépendante.
+- Assises rigides Blender sous les pieds d’établi lorsque le terrain présente un dévers ; aperçu et pose définitive utilisent le même plan de contact. Coût et sauvegardes inchangés.
+- Les lots LAB indépendants ont réussi huit et trois parcours navigateur ; la qualification cumulative et le déploiement restent à effectuer.
+
 ## 0.1.139 · Consolidation construction, survie et modèles (candidat LAB, non publié)
 
 Parent exact .137 fusionné 01cbeceb293416016d61bf9b74646b53cca2f7fd, arbre 359e7bee70753640dd247d0ef13fba79b81bf38f ; [qualification #256](https://github.com/FabienROSIER/Duskvarn/actions/runs/51933725631) 672/672 verte, [production #257](https://github.com/FabienROSIER/Duskvarn/actions/runs/51939476120) encore en cours à la rédaction. Le marqueur .138 n'a pas été publié : ses quatre correctifs sont regroupés avec la .139, sans changement des historiques ci-dessous.

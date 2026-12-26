@@ -31,7 +31,8 @@ const movePreview=createMovePreview(),session={excursion:false},buildCatalogue=c
 const compactPortrait={matches:true},compactJ2Query={matches:true}; // Actual guard still returns false while movingId exists.
 const elements=new Map(),element=()=>{const attrs=new Map();return {hidden:false,dataset:{},focus(){},classList:{add(){}},textContent:'',disabled:false,setAttribute(k,v){attrs.set(k,v)},getAttribute:k=>attrs.get(k)??null,hasAttribute:k=>attrs.has(k),removeAttribute:k=>attrs.delete(k)}};
 const $=key=>{if(!elements.has(key))elements.set(key,element());return elements.get(key)};
-const deckSeries=createDeckSeries(),seriesPressGuard=createSeriesPressGuard(),seriesButton=$('build-series');let seriesOwner;
+const manualActive=false,manualButton=$('build-manual-anchor'),manualTicket=()=>undefined,manualContextValid=()=>false,reflectManualControl=()=>{},stopManualDeck=()=>{};
+ const deckSeries=createDeckSeries(),seriesPressGuard=createSeriesPressGuard(),seriesButton=$('build-series');let seriesOwner;
 const construction={contains:()=>false,querySelector:()=>element(),hidden:true,dataset:{}},document={activeElement:null};
 const events={},canvas={addEventListener:(name,fn)=>events[name]=fn};
 const scene={aim:()=>ports.target,setJ2Ghost:()=>{ports.clearedJ2=(ports.clearedJ2??0)+1;},setJ3Ghost:()=>{ports.clearedJ3=(ports.clearedJ3??0)+1;}} ,blocked=()=>false,buildModelStatus=()=>'blender',atSea=()=>false,isFloorMode=()=>false;
