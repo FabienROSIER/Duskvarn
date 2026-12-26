@@ -65,11 +65,13 @@ jobs:
               if(!ok){await shot('B-perdu-'+i);break;}
             }
             await tap('Fabriquer');await shot('B-fabriquer');
-            const axe=page.getByRole('button',{name:/fabriquer.*hache|hache de silex/i}).filter({visible:true});
-            const n=await axe.count();
-            history.push({axeVisible:n});
-            if(n===1&&await axe.isEnabled()){await axe.tap({timeout:3000});await shot('B-hache-confirmee');}
-            else {history.push({buttons:await page.getByRole('button').filter({visible:true}).allTextContents()});}
+            const pre=await ui();
+            if(/les matériaux sont prêts/.test(pre)&&/Hache de silex/.test(pre)){
+              await page.touchscreen.tap(720,120);await page.waitForTimeout(300);await shot('C01-hache');
+              if((await ui()).includes('Fabrication')){await page.touchscreen.tap(196,46);await shot('C02-retour');}
+              const now=await ui();
+              if(/foyer|abri|réchauff|refuge|feu/i.test(now)){await tap('Construire');await shot('C03-preparer-nuit');}
+            }else history.push({message:'Pas de fabrication effectuée car matériaux non confirmés'});
           }catch(e){history.push({error:String(e)});await shot('failure');throw e;}finally{await writeFile('novice-evidence/history.json',JSON.stringify({history,errors},null,2));await browser.close();}
           JS
       - uses: actions/upload-artifact@v4
