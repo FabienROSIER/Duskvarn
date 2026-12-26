@@ -47,7 +47,7 @@ export function aiguillesCoast(seed:number,x:number,z:number){
 }
 export function aiguillesService(seed:number){
   const turn=(seed>>>0)%2===0?1:-1;
-  return {lever:{x:21,z:3*turn},terrace:{x:41,z:0},bridge:{x:28.5,z:3*turn,width:17,depth:2.8}};
+  return {lever:{x:21,z:3*turn},leverModel:{x:21,z:3*turn-1},terrace:{x:41,z:0},bridge:{x:28.5,z:3*turn,width:17,depth:2.8}};
 }
 export function aiguillesDeck(seed:number,x:number,z:number){
   const b=aiguillesService(seed).bridge;

@@ -1,5 +1,34 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .139 — candidat consolidé, non publié
+
+- [x] Assembler les quatre protections .138, casier chargé, HUD/souffle, pose en série et haches Blender ; préserver les anciens candidats.
+- [x] Rejouer les tests natifs d'interaction battant/casier/série et les lecteurs historiques ; [preuve cumulative](docs/QA-139-CONSOLIDATION-26DEC.md).
+- [x] 1 337 natifs, 65 CI, compilation et inventaire 702/224.
+- [ ] Gate navigateur complète sur exact candidat ; contrôles visuels des haches.
+- [ ] Après Pages .137 vérifiée, fusion autorisée puis gate production, fichiers HTTP et smokes publics.
+
+Les sections précédemment préparées .139/.138 ci-dessous sont historiques, non publiées.
+
+## .139 — préparation de trois lots, non publié
+
+- [x] Intégrer le déplacement gratuit du casier chargé au sol, le HUD équipement/souffle Cloches et la pose en série explicite des caillebotis ; conserver les gardes et les tests historiques.
+- [x] Qualifier les lots séparément et leur union native, y compris les interactions série/casier/HUD ; vérifier les anciens carnets et les modèles inchangés.
+- [x] Préparer localement les trois valeurs de version 0.1.139, sans changement de dépendance ni logique. [Qualification](docs/QA-139-CANDIDAT-26DEC.md) : 1 318 natifs + 65 CI, 698 scénarios recensés seulement.
+- [ ] Attendre vraie .137 (gate #256), puis .138 publique vérifiée ; rattacher au main définitif, revoir et exécuter l'intégralité des 698 scénarios navigateur (zéro fail/skip/flaky/retry), puis fusion autorisée et production vérifiée. Aucune annonce publique anticipée.
+
+## .138 — préparation de trois correctifs, non publié
+
+- [x] Reproduire et corriger les nouvelles poses/destinations recouvrant de grands rochers actifs ; prouver la tangence et l'ouverture des anciens carnets avec recouvrement hérité.
+- [x] Protéger levier et trajet du service des Aiguilles sans bloquer les ouvrages hors service ni changer la mission et le démontage des anciens carnets.
+- [x] Corriger le conseil thermique des Cloches et préserver les vrais gestes/états.
+- [x] Intégrer ces trois lots à l'arbre .137 scroll corrigé ; [qualification locale cumulative](docs/QA-138-CANDIDAT-26DEC.md) : 1250 natifs + 65 CI, build et lecteurs historiques, inventaire 679/218.
+- [x] Préparer localement les trois valeurs du marqueur 0.1.138, en préservant dépendances et lock.
+- [x] Conserver les deux optimisations de recette J3 et porte sur le nouveau parent de qualification PR134 `ac0b3dde79e25ed1d6e9900ab3712d1eab098192` (gate #255 en cours à la rédaction), sans modification du produit.
+- [x] Conserver les deux corrections de recette historiques scierie I portrait et porte paysage, et J3 intact, sur le parent PR134 `61c4431c2794615c135f7ab09acfad59621f8bc2` (arbre `359e7bee70753640dd247d0ef13fba79b81bf38f`, [gate #256](https://github.com/FabienROSIER/Duskvarn/actions/runs/25651933725631) en attente à la rédaction), sans modification produit ni assertion retirée.
+- [ ] Attendre vraie publication .137 et main final ; reparent exact, revue, recette intégrale 679 navigateur sans fail/skip/flaky sur le candidat définitif (inventaire seul insuffisant).
+- [ ] Fusion autorisée puis recette de production et fichiers HTTP attestés avant annonce publique ; travaux autres lots séparés.
+
 ## .137 — préparation du candidat cumulatif, non publié
 
 - [x] Aides Auvent, plancher/casier et identité du plan Établi I/II ; assertions natives et navigateur correspondantes.

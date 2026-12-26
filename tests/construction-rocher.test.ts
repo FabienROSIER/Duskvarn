@@ -1,0 +1,66 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../src/world.ts';
+import {hacheEtMateriaux,marcher} from './premiere-nuit-fixture.ts';
+
+// Real seed, harvested resources and native walking; no player/resource setter.
+function camp(){
+ const s=hacheEtMateriaux(true),n=s.nodes.find(n=>n.id==='wild-47')!;
+ marcher(s,n,2.1);
+ assert.equal(W.reach(s)?.id,n.id);assert.equal(n.left,6);assert.equal(n.max,6);
+ assert.deepEqual(s.bag,{bois:8,pierre:3,fibre:3,baies:0});
+ return {s,n};
+}
+const reject=(r:ReturnType<typeof W.canPlace>)=>{assert.equal(r.ok,false,r.why);assert.match(r.why,/rocher/i);};
+const at=(n:W.P,x:number,z:number)=>({x:n.x+x,z:n.z+z});
+
+test('rocher sauvage intact : le vrai établi ne débite rien au centre ni au bord recouvert',()=>{
+ const {s,n}=camp(),raw=W.serialize(s);
+ for(const [p,a] of [[n,0],[at(n,0,1.545),0],[at(n,1.545,0),Math.PI/2]] as const){
+  reject(W.canPlace(s,'etabli',p,a));reject(W.place(s,'etabli',p,a));
+  assert.equal(W.serialize(s),raw);
+ }
+ assert.equal(n.left,6);assert.equal(s.serial,0);
+});
+
+test('l’appui tangent au rayon natif 1,15 m reste constructible, payé une fois et rechargeable',()=>{
+ // Etabli native footprint depth .415 m. At .415+1.15 exact contact is allowed.
+ const {s,n}=camp(),p=at(n,0,1.565);assert.ok(W.canPlace(s,'etabli',p,0).ok);assert.ok(W.place(s,'etabli',p,0).ok);
+ assert.deepEqual(s.bag,{bois:3,pierre:1,fibre:1,baies:0});assert.equal(n.left,6);assert.equal(s.serial,1);
+ const raw=W.serialize(s);assert.equal(W.serialize(W.restore(raw)!),raw);
+});
+
+for(const kind of ['etabli','scierie'] as const)test('déplacement '+kind+' : destination rocheuse refusée, plan Libre tangent gratuit',()=>{
+ const {s,n}=camp();if(kind==='scierie')assert.ok(W.gather(s).ok); // 4 pierres requises, gisement toujours actif.
+ const depth=kind==='etabli'?.415:.435,source=at(n,0,1.15+depth);
+ assert.ok(W.place(s,kind,source,0).ok);const b=s.buildings[0],raw=W.serialize(s);
+ const denied=W.previewBuildingMove(s,b.id,n,0,false);reject(denied);assert.equal(denied.plan,undefined);assert.equal(W.serialize(s),raw);
+ const ok=W.previewBuildingMove(s,b.id,at(n,0,1.15+depth+.20),0,false);
+ assert.ok(ok.ok&&ok.plan,ok.why);const bag={...s.bag},serial=s.serial;assert.ok(W.commitBuildingMove(s,ok.plan).ok);
+ assert.equal(s.buildings[0],b);assert.deepEqual(s.bag,bag);assert.equal(s.serial,serial);
+});
+
+test('petit amas de départ non solide : aucun changement de pose ni de récolte',()=>{
+ const s=hacheEtMateriaux(true),n=s.nodes.find(n=>n.id==='start-4')!;marcher(s,n,2.1);
+ assert.equal(n.max,4);assert.equal(n.left,3);assert.ok(W.canPlace(s,'etabli',n,0).ok);assert.ok(W.place(s,'etabli',n,0).ok);
+ assert.equal(n.left,3);assert.deepEqual(s.bag,{bois:3,pierre:1,fibre:1,baies:0});
+});
+
+test('rocher vraiment épuisé : pose permise, délai natif et repousse protégée par l’ouvrage',()=>{
+ const {s,n}=camp();while(n.left>0){assert.equal(W.reach(s)?.id,n.id);assert.ok(W.gather(s).ok);}
+ assert.equal(n.left,0);assert.equal(n.regrowAt,s.t+2700);assert.ok(W.place(s,'etabli',n,0).ok);
+ marcher(s,at(n,-3,1),.2);assert.ok(W.dist(s.player,n)>2&&W.dist(s.player,n)<3.5);
+ const due=n.regrowAt!;s.t=Math.ceil(due)+.9;W.step(s,.25,{x:0,z:0}); // isolate the existing clock deadline, not the pose/harvest
+ assert.equal(n.left,0);assert.equal(n.regrowAt,due);assert.ok(W.manage(s,s.buildings[0].id,'remove').ok);
+ s.t=Math.floor(s.t)+.9;W.step(s,.25,{x:0,z:0});assert.equal(n.left,n.max);assert.equal(n.regrowAt,undefined);
+});
+
+test('ancien carnet avec chevauchement historique : lecture exacte et sortie possible',()=>{
+ const {s,n}=camp();
+ // Characterization of the paid .137 legacy record at the observed coordinates, not a new native purchase.
+ s.bag={bois:3,pierre:1,fibre:1,baies:0};s.serial=1;s.buildings.push({id:'pose-1',kind:'etabli',x:n.x,z:n.z,a:0});
+ const raw=W.serialize(s),r=W.restore(raw)!;assert.ok(r);assert.equal(W.serialize(r),raw);
+ const next=W.previewBuildingMove(r,'pose-1',at(n,0,1.565),0,false);assert.ok(next.ok&&next.plan,next.why);
+ const bag={...r.bag};assert.ok(W.commitBuildingMove(r,next.plan).ok);assert.deepEqual(r.bag,bag);assert.equal(r.serial,1);
+ const saved=W.serialize(r);assert.equal(W.serialize(W.restore(saved)!),saved);
+});

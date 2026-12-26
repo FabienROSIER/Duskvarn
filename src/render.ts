@@ -1,5 +1,6 @@
 import {gearVisualStatus} from './hero-base-gear.ts';
 import {createSawmillMoveWitness} from './scierie-move-preview.ts';
+import {createCrateMoveWitness} from './casier-move-preview.ts';
 import type {BuildingMovePlan} from './world.ts';
 import {previewJ3Extension} from './world.ts';
 import {makeJ3Pack,mountJ3,mountJ3Preview,clearJ3Preview,j3MountKey,j3PreviewKey} from './construction-j3-render.ts';
@@ -982,6 +983,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   bladeGhost.position.y=bladeHeight;
   ghosts.jardin.add(gardenGhost);ghosts.scierie.add(sawGhost,bladeGhost);
   const sawmillMoveWitness=createSawmillMoveWitness(stage,preview,ghosts.scierie,sawGhost,bladeGhost,previewMat);
+  const crateMoveWitness=createCrateMoveWitness(stage,preview,ghosts.casier,previewMat);
   let doorGhost:ReturnType<typeof doorVisual>|undefined,fenetreGhost:T.Mesh|undefined;
   let canopyGhost:ReturnType<typeof canopyVisual>|undefined,canopyVeil:T.MeshStandardMaterial|undefined;
   const canopySight=makeCanopySightTest(),canopyTarget=new T.Vector3();
@@ -1546,6 +1548,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let carreletScene:ReturnType<typeof createCarreletScene>|undefined;
   let clochesRender:{seed:number;wind:'east'|'west';relief:T.Mesh;visual:ReturnType<typeof makeClochesVisual>;dock:ReturnType<typeof makeClochesQuayView>;fours?:ReturnType<typeof makeFoursScene>}|undefined;
   function retryModels(){
+    crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;
     void ferrures.retry();
     void clochesRender?.fours?.retry();
     carreletScene?.retry();
@@ -2098,6 +2101,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
       const source=sawmillMoveSource(s,g.move.id),model=sawmillModel?.model;
       if(source&&model)sawmillMoveWitness.begin({owner:s,source:source.b,plan:g.move.plan,level:!!source.b.improved,part:source.part,bladePart:model.blade,y:Math.max(.06,constructionGround(s,x,z))+.028});
     }
+    if(g.kind==='casier'&&g.move?.owner===s&&g.move.plan&&g.valid&&!g.floorId){
+      const source=crateMoveSource(s,g.move.id),mesh=atelierGhosts.casier;
+      if(source&&mesh)crateMoveWitness.begin({owner:s,source:source.b,plan:g.move.plan,part:source.part,mesh,y:Math.max(.06,constructionGround(s,x,z))+.028});
+    }
   }
   let pending:Action|undefined,owner:State|undefined,action:ActionPose;
   function gesture(s:State,kind:Gesture,target?:Point,node?:string){
@@ -2287,6 +2294,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     alignToGround(s,e.x,e.z,enemyShadow);
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
+    crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;
     clearFloorSnapshot();
     entity.model.visible=false;
     syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
@@ -2346,6 +2354,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return presentLatePierFrame(current,mountedGouletDetail(),canvas.dataset.gouletExcursion,()=>renderer.render(stage,lens),detail=>{canvas.dataset.gouletExcursion=detail;});
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
+    crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;
     if(dead)return;
     clearFloorSnapshot();
     clearWindowIIUpgrade();delete canvas.dataset.fenetreMounted;delete canvas.dataset.fenetreIIMounted;
@@ -2414,7 +2423,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     clochesFrameOwner=s;canvas.dataset.gouletExcursion=mountedGouletDetail();
   }
   function draw(s:State,dt:number,presentation?:MotionPose){
-    sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;
+    sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;
     if(dead)return;
     cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;delete canvas.dataset.gouletExcursion;
     const metal=ferrures.counts();canvas.dataset.ferrurePieds=String(metal.placedCount);canvas.dataset.ferrurePreview=String(metal.previewCount);if(ferrures.wanted())canvas.dataset.ferrureModele=ferrures.status();else delete canvas.dataset.ferrureModele;
@@ -2507,7 +2516,8 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     if(floorTargets.length)canvas.dataset.floorTargets=JSON.stringify(floorTargets);else delete canvas.dataset.floorTargets;
     if(crateRoots.length)canvas.dataset.floorCrates=JSON.stringify(crateRoots);else delete canvas.dataset.floorCrates;
     renderer.render(stage,lens);
-    sawmillMoveWitness.seal();
+    sawmillMoveWitness.seal();crateMoveWitness.seal();
+    if(ghost?.move?.plan&&crateMoveReady(s,ghost.move.plan))canvas.dataset.casierMovePreview='blender';
     if(ghost?.move?.plan&&sawmillMoveReady(s,ghost.move.plan))canvas.dataset.scierieMovePreview=s.buildings.find(b=>b.id===ghost!.move!.id)?.improved?'II':'I';
     const floorEntries=s.buildings.filter(b=>b.kind==='caillebotis'&&b.angleSol===undefined&&legacyBuildingShore(b)===s.region).map(b=>[b.id,floorVisual(s,b.id)]);
     const floorKey=JSON.stringify(floorEntries);
@@ -2675,6 +2685,16 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const source=sawmillMoveSource(s,plan.id);
     return !!source&&ghost?.move?.owner===s&&ghost.move.plan===plan&&ghost.move.id===plan.id&&sawGhost.geometry===source.part.geometry&&bladeGhost.geometry===sawmillModel?.model.blade.geometry&&sawmillMoveWitness.ready(s,plan);
   }
+  function crateMoveSource(s:State,id:string){
+    const b=s.buildings.find(o=>o.id===id&&o.kind==='casier'),part=casierAsset.asset()?.model;
+    if(dead||!hasFrame||titleFrame||groundState!==s||clochesFrameOwner===s||!b||b.support||casierAsset.status()!=='blender'||!part||!mountedSupplyPart(stage,structures.get(id),b,buildingBaseHeight(s,b),part))return;
+    return {b,part};
+  }
+  function crateMoveSourceReady(s:State,id:string){return !!crateMoveSource(s,id);}
+  function crateMoveReady(s:State,plan:BuildingMovePlan){
+    const source=crateMoveSource(s,plan.id);
+    return !!source&&ghost?.kind==='casier'&&ghost.move?.owner===s&&ghost.move.plan===plan&&ghost.move.id===plan.id&&atelierGhosts.casier?.geometry===source.part.geometry&&crateMoveWitness.ready(s,plan);
+  }
   function stationPurchaseReady(s:State,action:'brace'|'improve'|'bench2',id?:string){
     const ids=id?[id]:action==='bench2'?s.buildings.filter(b=>b.kind==='etabli').map(b=>b.id):[];
     return ids.some(id=>{
@@ -2727,7 +2747,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,floorVisual,retryFloorModel,stationPurchaseReady,stationVisual,sawmillMoveSourceReady,sawmillMoveReady,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
+    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,floorVisual,retryFloorModel,stationPurchaseReady,stationVisual,sawmillMoveSourceReady,sawmillMoveReady,crateMoveSourceReady,crateMoveReady,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
@@ -2742,11 +2762,11 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     invalidateJ2(){j2Root.clear();j2Mounted='';delete canvas.dataset.j2Mounted;delete canvas.dataset.j2Rendus;delete canvas.dataset.j2Poses;j3Ghost=null;clearOwnedJ3();clearGhostJ3();},
     setJ2Ghost(platform:Platform|null,ramp:boolean,rampOnly:boolean,valid:boolean){if(platform){j3Ghost=null;clearGhostJ3();}j2Ghost=platform?{platform,ramp,rampOnly,valid}:null;if(!j2Ghost){clearJ2(j2GhostRoot);j2GhostMounted='';delete canvas.dataset.j2Preview;delete canvas.dataset.j2PreviewKey;delete canvas.dataset.j2PreviewPoses;delete canvas.dataset.j2PreviewBounds;delete canvas.dataset.j2PreviewFrame;}},
     requestFloorModels(){void ateliersAsset.request();void casierAsset.request();},
-    setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean,floorId?:string|null,move?:{owner:State;id:string;plan?:BuildingMovePlan}){sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid,...(floorId?{floorId}:{}),...(move?{move}:{})}:null;},
+    setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean,floorId?:string|null,move?:{owner:State;id:string;plan?:BuildingMovePlan}){sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid,...(floorId?{floorId}:{}),...(move?{move}:{})}:null;},
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
       if(dead)return;dead=true;
-      sawmillMoveWitness.dispose();
+      sawmillMoveWitness.dispose();crateMoveWitness.dispose();
       chalkBatch.dispose();ferrures.dispose();
       heroDisplay.dispose();
       fend?.dispose();

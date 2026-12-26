@@ -1,5 +1,27 @@
 # Duskvarn | Feuille de route
 
+## Candidat consolidé .139 — les chantiers validables réunis (non publié)
+
+- Sur .137 fusionnée 01cbeceb293416016d61bf9b74646b53cca2f7fd, réunir les quatre correctifs .138, casier chargé/déplacement, pose en série, HUD/souffle et haches Blender. Pas de publication intermédiaire .138 revendiquée.
+- [Qualification cumulative](docs/QA-139-CONSOLIDATION-26DEC.md) : 1 337 natifs, 65 contrôles et 702 parcours à valider sur navigateur. Gate intégrale, publication .137 réelle, puis recette de production indépendante avant nouvelle publication.
+- Les chantiers d'ancrage manuel, assises, J6 et Massif demeurent hors de ce candidat.
+
+Les sections plus anciennes .139 et .138 sont les états de préparation historiques, non publiés.
+
+## Candidat .139 — casier mobile, équipement/souffle et pose en série (non publié)
+
+- Casier indépendant du sol du Rivage : aperçu Blender, déplacement gratuit et stock conservé, validation native des accès et destinations.
+- HUD d'équipement : acquisition, niveau et état visuel distingués ; récupération de souffle à pied aux Cloches alignée sur le moteur ordinaire.
+- Pose en série opt-in des caillebotis avec établi II : un geste de visée et une confirmation par pièce ; coût et contraintes natifs.
+- [Preuves locales](docs/QA-139-CANDIDAT-26DEC.md) : 1 318 natifs, 65 CI, 698 scénarios inventoriés seulement. Le parent .138 est encore provisoire et dépend de la vraie .137 (qualification #256). Attendre .138 publique vérifiée, rattachement exact et recette navigateur intégrale avant toute fusion autorisée. Assises, Massif, collision du battant et autres LAB restent séparés.
+
+## Candidat .138 — protection des ouvrages, accès des Aiguilles et survie aux Cloches (non publié)
+
+- **Fait et vérifié en laboratoire :** garde des grands rochers actifs appliquée aux nouvelles poses solides et aux destinations de déplacement ; protection du vrai levier et du service des Aiguilles ; conseil thermique honnête aux Cloches. Modèles, coûts, horaires, missions existantes hors ces gardes et anciens carnets conservés.
+- **Preuves :** [qualification cumulative](docs/QA-138-CANDIDAT-26DEC.md) : 1250 natifs et 65 gardes CI réussis, build exact et inventaire 679/218, pas de recette navigateur exécutée sur ce cumul.
+- **À améliorer :** appuis réalistes sur pente, interactions des battants et modèles d'équipement à qualifier séparément ; aucune activation d'un lot en attente.
+- **Reste à faire :** le nouveau parent de qualification PR134 `ac0b3dde79e25ed1d6e9900ab3712d1eab098192` conserve les deux ajustements de recette J3 et porte, sans changement produit ; gate #255 en cours à la rédaction de cette étape. Le parent de qualification suivant PR134 `61c4431c2794615c135f7ab09acfad59621f8bc2` (arbre `359e7bee70753640dd247d0ef13fba79b81bf38f`, [gate #256](https://github.com/FabienROSIER/Duskvarn/actions/runs/25651933725631) en attente à la rédaction) conserve J3 et intègre exactement les deux corrections de recette scierie I portrait et porte paysage, sans changement produit. Attendre la .137 corrigée réellement publiée, reparent exact sur le main définitif, marqueur de version 0.1.138 déjà préparé localement puis requalification (recette navigateur complète), revue/fusion autorisée et production vérifiée. Aucune durée de vie chiffrée ni publication revendiquée.
+
 ## Candidat .137 — construction et déplacements d'atelier (non publié)
 
 - Aide de construction alignée sur les conséquences natives : porteur carré sans surcoût, auvent et durée du débit couverts, véritable identité I/II du plan Établi.

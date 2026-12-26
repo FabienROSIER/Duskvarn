@@ -1,5 +1,34 @@
 # Historique
 
+## 0.1.139 · Consolidation construction, survie et modèles (candidat LAB, non publié)
+
+Parent exact .137 fusionné 01cbeceb293416016d61bf9b74646b53cca2f7fd, arbre 359e7bee70753640dd247d0ef13fba79b81bf38f ; [qualification #256](https://github.com/FabienROSIER/Duskvarn/actions/runs/51933725631) 672/672 verte, [production #257](https://github.com/FabienROSIER/Duskvarn/actions/runs/51939476120) encore en cours à la rédaction. Le marqueur .138 n'a pas été publié : ses quatre correctifs sont regroupés avec la .139, sans changement des historiques ci-dessous.
+
+- Rochers, levier et passage des Aiguilles, conseil de survie aux Cloches et garde du battant de porte : protections natives ciblées, sans invalider les anciens carnets.
+- Déplacer un casier même chargé sans le vider, avec stock et ID d'origine ; poser en série des caillebotis avec une confirmation et un coût par pièce.
+- HUD d'équipement clair et récupération du souffle à pied aux Cloches ; modèles Blender des haches I/II visuellement distincts, niveau de base et autres équipements conservés.
+- [Qualification cumulative](docs/QA-139-CONSOLIDATION-26DEC.md) : 1 337 natifs et 65 gardes CI réussis, 702 parcours navigateur recensés. Aucune fusion avant gate intégrale et publication .137 vérifiée. Le choix manuel d'ancrage, les assises d'établi, J6 et le Massif restent des lots distincts non intégrés.
+
+Les deux sections .139/.138 suivantes décrivent les anciens candidats, conservés à titre historique et remplacés par ce cumul.
+
+## 0.1.139 · Casier mobile, équipement lisible et pose en série (candidat, non publié)
+
+**Préparation locale uniquement, le 26 décembre 2026 :** sur le candidat .138 encore provisoire, en attente de la .137 et de sa [qualification #256](https://github.com/FabienROSIER/Duskvarn/actions/runs/25651933725631). Aucun état public nouveau n'est revendiqué.
+
+- **Casier mobile :** déplacer ou pivoter au sol du Rivage même chargé, sans coût ni nouvel identifiant, avec confirmation de l'aperçu Blender exact et conservation du stock. Les gardes rocher, accès, cale et support restent actives.
+- **Équipement et souffle :** distinguer les équipements acquis de ceux réellement montés ou provisoires, avec niveaux lisibles ; rétablir la récupération du souffle à pied aux Cloches, selon la formule native, sans modifier la navigation ni la survie ordinaire.
+- **Pose en série :** option explicite pour les caillebotis avec établi II, une nouvelle visée et une confirmation par pièce ; paiement et géométrie natifs, pas de pose automatique, de duplication ni de lot facturé d'avance.
+- [Qualification et limites](docs/QA-139-CANDIDAT-26DEC.md) : 1 318 tests natifs et 65 contrôles CI réussis sur l'union locale ; 698 scénarios navigateur recensés, non exécutés. Attendre la .138 réellement publique, son main définitif et une recette intégrale avant toute publication.
+
+## 0.1.138 · Construction protégée et survie lisible (candidat, non publié)
+
+**État de préparation au 26 décembre 2026 :** trois correctifs intégrés sur la .137 avec sa correction de défilement (arbre `11e47df5905ab097500deea48888c9884659b542`). Les deux optimisations de recette J3 et porte, sans changement du jeu, sont préservées sur le nouveau parent PR134 `ac0b3dde79e25ed1d6e9900ab3712d1eab098192` (qualification #255 en cours à la rédaction). Le parent de qualification suivant PR134 `61c4431c2794615c135f7ab09acfad59621f8bc2` (arbre `359e7bee70753640dd247d0ef13fba79b81bf38f`, [gate #256](https://github.com/FabienROSIER/Duskvarn/actions/runs/25651933725631) en attente à la rédaction) ajoute les deux corrections de durée des scénarios historiques scierie I portrait et porte paysage, sans changement du jeu ni de leurs assertions ; J3 reste inchangé. Le code a été conservé en LAB ; le marqueur 0.1.138 est préparé localement, sans publication. Attendre la .137 réellement publique et son main définitif avant le rattachement et la recette intégrale de cette version. Les historiques ci-dessous restent inchangés.
+
+- Les nouveaux solides ordinaires et les destinations de déplacement ne chevauchent plus les gros rochers actifs ; la pose tangentielle, les petits amas, l'épuisement et la repousse restent inchangés. Les anciens recouvrements sont toujours lisibles et peuvent être quittés.
+- Le vrai levier des Aiguilles et sa traversée de service restent libres des nouveaux obstacles solides. Les caillebotis décoratifs non porteurs et les ouvrages hors du service restent disponibles ; aucun carnet historique invalidé.
+- Aux Cloches, le conseil à quai reflète froid, pluie, exposition, couvert et foyer, sans masquer le geste contextuel ni modifier les vitaux ou la navigation.
+- [Qualification et limites du candidat](docs/QA-138-CANDIDAT-26DEC.md) : 1250/1250 natifs, 65/65 contrôles CI, compilation et anciens carnets vérifiés ; 679 scénarios navigateur recensés mais gate intact à exécuter. Pas de nouvelle capacité ni activation de lots distincts.
+
 ## 0.1.137 · Construction plus claire et déplacement des scieries (candidat, non publié)
 
 **État de préparation au 26 décembre 2026 :** parent .136 fusionné, commit d90e6b912385ee26c57351cc506a02b9874d6132, arbre 5724909ea687a4528340495713943e7e5b1557a0, qualification indépendante #251 verte. Production .136 #252 en cours de vérification à la rédaction. Ce candidat n'est pas publié ; attendre le parent réellement public, la qualification complète de .137 et la recette de production distincte. Les sections historiques restent inchangées.
