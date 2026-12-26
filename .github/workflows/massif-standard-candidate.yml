@@ -1,14 +1,14 @@
-name: Qualification standard .143 Dent, Massif et J6
+name: Qualification ciblée libellés Annuler .143
 on:
   push:
     branches:
-      - dot/lab-massif-prod-143-26dec
+      - dot/lab-143-cancel-label-trial-26dec
 permissions:
   contents: read
 jobs:
-  standard-candidate:
+  label-candidate:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,42 +19,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - name: Moteur et autorités natifs complets
-        run: npm test
-      - name: Build de publication standard et mode non admis
-        run: |
-          npm run build
-          test "$(find dist/assets -name 'construction-j6-*.glb' | wc -l)" -eq 2
-          for model in dent-blanche refuge-alpin CombeAlpine ancien-chantier assises-massif; do
-            test "$(find dist/assets -name "$model-*.glb" | wc -l)" -eq 1
-          done
-          npm exec -- vite build --mode j6-disabled-check --outDir dist-disabled-check
-          test "$(find dist-disabled-check -name 'construction-j6-*.glb' | wc -l)" -eq 0
-      - name: Inventaire intégral standard (714 + 12), plan exact du gate historique
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: massif-standard-inventory.json
-        run: |
-          npx playwright test --list --forbid-only --reporter=json
-          python3 scripts/ci/planner.py massif-standard-inventory.json scripts/ci/history.json > massif-standard-plan.json
-          python3 -c 'import json; d=json.load(open("massif-standard-plan.json")); assert d["count"]==726, d["count"]'
+      - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Le mode non admis ferme les deux fonctions même avec un ancien lien LAB
+      - name: Carnets historiques et parcours alpins standard
         env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: massif-disabled-results.json
-        run: npx playwright test --config playwright.alpine-disabled.config.ts --forbid-only --workers=1 --retries=0 --reporter=list,json
-      - name: 12 preuves réelles du build standard, URL et carnets ordinaires
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: massif-standard-results.json
-        run: npx playwright test tests/alpine-standard-active.spec.ts tests/alpine-standard-borrow.spec.ts tests/alpine-standard-j6-cross.spec.ts --forbid-only --workers=1 --retries=0 --reporter=list,json
+          PLAYWRIGHT_JSON_OUTPUT_FILE: cancel-label-results.json
+        run: npx playwright test tests/carnets-accueil.spec.ts tests/alpine-standard-active.spec.ts --forbid-only --workers=1 --retries=0 --reporter=list,json
       - uses: actions/upload-artifact@v4
         if: always() && !cancelled()
         with:
-          name: massif-standard-proof-${{ github.run_attempt }}
+          name: cancel-label-proof-${{ github.run_attempt }}
           path: |
-            massif-standard-inventory.json
-            massif-standard-plan.json
-            massif-standard-results.json
-            massif-disabled-results.json
+            cancel-label-results.json
             test-results/
           if-no-files-found: warn
           retention-days: 7
