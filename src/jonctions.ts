@@ -77,7 +77,7 @@ export function conflit(a:Piece,b:Piece):boolean|undefined{
   }
   return !separe(A)&&!separe(B);
 }
-export function resolveJoint(s:State,kind:Build,p:P,a:number):JointResolution{
+function jointSolve(s:State,kind:Build,p:P,a:number,collected?:Array<{score:number;resolution:JointResolution}>):JointResolution{
   const taille=tailles[kind],libre={x:p.x,z:p.z,a};
   if(!taille)return {pose:libre};
   const murs=s.buildings.filter(b=>paroiFixe(b.kind)&&Math.hypot(p.x-b.x,p.z-b.z)<3);
@@ -85,9 +85,12 @@ export function resolveJoint(s:State,kind:Build,p:P,a:number):JointResolution{
   let best:Pose=libre,score=.94,anchor:JointAnchor|undefined;
   function propose(q:Pose,source:JointAnchor,priorite=0){
     const ecart=Math.hypot(p.x-q.x,p.z-q.z)-priorite;
-    if(ecart>=score)return;
+    if(ecart>=(collected ? .94 : score))return;
     const piece={...q,kind};
-    if(!s.buildings.some(b=>conflit(piece,b))){best=q;score=ecart;anchor=source;}
+    if(!s.buildings.some(b=>conflit(piece,b))){
+      collected?.push({score:ecart,resolution:{pose:q,anchor:source}});
+      if(ecart<score){best=q;score=ecart;anchor=source;}
+    }
   }
   for(const [i,m] of murs.entries()){
     const axe=frame(m,m.a),local=axe.local(p);
@@ -144,5 +147,17 @@ export function resolveJoint(s:State,kind:Build,p:P,a:number):JointResolution{
       propose({...point(b,-b.a,x,z),a:b.a},{kind:'caillebotis',ids:[b.id],point:point(b,-b.a,x/2,z/2)},.1);
   }
   return {pose:best,...(anchor?{anchor}:{})};
+}
+export function resolveJoint(s:State,kind:Build,p:P,a:number):JointResolution{return jointSolve(s,kind,p,a);}
+/** Same authentic solver and tolerance; stable ties retain historical enumeration order. */
+export function resolveCaillebotisJointCandidates(s:State,p:P,a:number):JointResolution[]{
+ const candidates:Array<{score:number;resolution:JointResolution}>=[];
+ if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||!Number.isFinite(a))return [];
+ jointSolve(s,'caillebotis',p,a,candidates);
+ const seen=new Set<string>();
+ return candidates.sort((u,v)=>u.score-v.score).flatMap(({resolution:r})=>{
+   const key=JSON.stringify([r.pose,r.anchor?.kind,r.anchor?.ids,r.anchor?.point]);
+   if(seen.has(key))return [];seen.add(key);return [r];
+ });
 }
 export function joindre(s:State,kind:Build,p:P,a:number):Pose{return resolveJoint(s,kind,p,a).pose;}
