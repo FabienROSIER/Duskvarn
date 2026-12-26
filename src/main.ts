@@ -2396,7 +2396,7 @@ try{scene=alpineLabEnabled?makeRenderer(canvas,{alpineLab:true}):makeRenderer(ca
   throw new Error('Duskvarn ne dispose pas de WebGL.');
 }
 if(alpineLabEnabled)void import('./alpine-app.ts').then(({createAlpineApp})=>{
-  alpineApp=createAlpineApp({gate:transferGate,host:()=>scene.labAlpineHost?.()??Promise.resolve(null),ordinary:()=>started?session:null,title:()=>!started&&!intro.hidden,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
+  alpineApp=createAlpineApp({mountain:()=>scene.labMountainView?.()??null,gate:transferGate,host:()=>scene.labAlpineHost?.()??Promise.resolve(null),ordinary:()=>started?session:null,title:()=>!started&&!intro.hidden,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
 });
 showSave();heroEntry();
 if(seedBox.value==='')seedBox.value=String(seedDefault);

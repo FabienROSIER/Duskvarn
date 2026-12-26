@@ -1021,6 +1021,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   function labMountainView(){
     const active=()=>!dead&&mountainEligible&&!!alpineShown&&alpineShown.visible;
     return Object.freeze({
+      mode(){return active()?mountainMode:null;},
       select(want:boolean,side:-1|1=-1){if(!active()||(side!==-1&&side!==1))return false;mountainWanted=want;mountainMode='close';mountainOffset=side*.65;return true;},
       snapshot(){if(!active())return null;const model=heroDisplay.model(),bounds=canvas.getBoundingClientRect();return {mode:mountainMode,cameraId:lens.uuid,projection:lens.projectionMatrix.toArray(),inverse:lens.matrixWorldInverse.toArray(),halfY:(lens.top-lens.bottom)/2,width:bounds.width,height:bounds.height,body:model?projectNaufrageBody(model,lens,bounds.width,bounds.height):null};},
       pick(clientX:number,clientY:number){if(!active())return null;const terrain=alpineShown?.getObjectByName('massif-terrain-layer');return terrain?pickMountainTerrain(terrain,lens,canvas.getBoundingClientRect(),clientX,clientY):null;}

@@ -49,6 +49,17 @@ test('genuine sealed Massif repair-ready row resumes in portrait, real purchase 
   },Array.from(picture));
   console.log('Massif actual terrain screenshot metrics',JSON.stringify(texture));
   expect(texture.mean).toBeGreaterThan(188);expect(texture.mean).toBeLessThan(216);expect(texture.hf).toBeGreaterThanOrEqual(1.7);expect(texture.gradient).toBeGreaterThanOrEqual(1.5);
+  // The actual single-lens panorama is deliberate, preserves player visibility,
+  // and returns to the same close projection without changing saved progression.
+  await page.setViewportSize({width:844,height:390});
+  await expect.poll(()=>scene.evaluate(e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)];})).toEqual([844,390]);
+  const mountain=overlay.getByRole('button',{name:'Vue montagne',exact:true});await expect(mountain).toBeEnabled();await mountain.tap();
+  await expect(overlay.getByRole('button',{name:'Vue rapprochée',exact:true})).toHaveAttribute('aria-pressed','true');
+  const wider=JSON.parse((await overlay.getAttribute('data-mountain-readout'))!);expect(wider.after.mode).toBe('overview');expect(wider.after.cameraId).toBe(wider.before.cameraId);expect(wider.after.halfY).toBeGreaterThanOrEqual(wider.before.halfY*1.15);expect(wider.after.body.inside).toBe(true);expect(wider.after.body.height).toBeGreaterThanOrEqual(28);
+  await page.screenshot({path:info.outputPath('massif-vue-montagne-paysage.png')});
+  await overlay.getByRole('button',{name:'Vue rapprochée',exact:true}).tap();await expect(mountain).toHaveAttribute('aria-pressed','false');
+  const close=JSON.parse((await overlay.getAttribute('data-mountain-readout'))!);expect(close.after.cameraId).toBe(wider.after.cameraId);expect(close.after.halfY).toBeCloseTo(wider.before.halfY,5);expect((await row(page,dbName,initial.id)).primary).toBe(paid.primary);
+  await page.setViewportSize({width:320,height:480});
   await overlay.getByRole('button',{name:'Sauver et quitter'}).tap();await expect(page.locator('#alpine-resume')).toBeVisible();
   await page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}).tap();await expect(scene).toHaveAttribute('data-alpine-frame','massif');await expect(repair).toBeHidden();
   const resumed=await row(page,dbName,initial.id);expect(resumed.revision).toBeGreaterThanOrEqual(paid.revision);expect(JSON.parse(resumed.primary).modules.massifChantier.data.phase).toBe('restaure');
