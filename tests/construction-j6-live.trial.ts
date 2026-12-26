@@ -49,7 +49,7 @@ test.describe('J6 whole real staircase circuit',()=>{test.use({viewport:{width:8
  test.setTimeout(240000);
  const {s}=fixture(['D','L','B','H']);stand(s,worldPoint(P42,-1.37,-2.05));
  await page.clock.install({time:new Date('2026-12-26T14:00:00Z')});await boot(page,s,true);
- await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+150));
+ await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+3000));
  const gain=async(axis:'x'|'z',target:number)=>{
   for(let i=0;i<80;i++){const a=await actor(page),q=localPoint(P42,a.x,a.z),d=target-q[axis];if(Math.abs(d)<.12)return;
    const keys=axis==='x'?(d>0?['a','s']:['d','w']):(d>0?['a','w']:['d','s']);
@@ -64,7 +64,7 @@ test.describe('J6 whole real staircase circuit',()=>{test.use({viewport:{width:8
  await gain('z',.1);const deck=await actor(page);expect(deck.surface).toBe('deck');expect(deck.y).toBeGreaterThan(W.walkingHeight(s,deck.x,deck.z)+2);expect(deck.actorY).toBeCloseTo(deck.y+.032,4);await page.screenshot({path:info.outputPath('j6-deck-haut.png')});
  await page.locator('#pause').tap();await page.clock.runFor(64);const saved=await read(page);expect(saved.j6?.version===2?saved.j6.on?.surfaceId:undefined).toBe('deck');identicalEconomy(saved,s);
  await page.clock.resume();await page.reload();await expect(page.locator('#scene')).toHaveAttribute('data-j6-lab-status','ready');await page.locator('#continue').tap();await waitRefugeReady(page);await expect.poll(async()=> (await actor(page)).surface).toBe('deck');
- const menu=page.locator('#pause-panel');if(await menu.isVisible()){await expect(page.locator('#resume')).toBeEnabled();await page.locator('#resume').tap();}await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+150));
+ const menu=page.locator('#pause-panel');if(await menu.isVisible()){await expect(page.locator('#resume')).toBeEnabled();await page.locator('#resume').tap();}await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+3000));
  await gain('z',-6.62);expect((await actor(page)).surface).toBe('landing:high');await gain('x',-1.37);expect((await actor(page)).surface).toBe('landing:low');await gain('z',-1.82);const ground=await actor(page);expect(ground.surface).toBe('ground');expect(ground.actorY).toBeCloseTo(W.walkingHeight(s,ground.x,ground.z)+.032,4);await page.screenshot({path:info.outputPath('j6-retour-sol.png')});
  await page.locator('#pause').tap();await page.clock.runFor(64);const done=await read(page);expect(done.j6?.version===2?done.j6.on:undefined).toBeUndefined();identicalEconomy(done,s);expect(await page.evaluate(k=>localStorage.getItem(k),legacyKey)).toBe(legacy);
 });});
