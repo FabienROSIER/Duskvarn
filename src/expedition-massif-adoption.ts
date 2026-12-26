@@ -1,3 +1,4 @@
+import {expeditionCodecFor,legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 /** LAB only: authentic sealed Massif admission and one native repair command.
  * No ordinary-world entry, movement, UI or production activation. */
 import {isMassifChantierLabRepository,readMassifChantierLabCopies,type MassifChantierLabRepository} from './expedition-massif-store.ts';
@@ -14,6 +15,7 @@ import {isCanonicalAlpineHost,presentedStageCurrent,type CanonicalAlpineHost,typ
 import {costs,act,choosePassage,place,type State} from './world.ts';
 import {applyOrdinaryFieldCommand,isOrdinaryFieldCommand,refuseOrdinaryField,type OrdinaryFieldCommand,type OrdinaryFieldReceipt} from './alpine-ordinary-actions.ts';
 import {presentationNativeAlpineOrdinary} from './alpine-ordinary-projection.ts';
+import {acquireOrdinaryCompositeLease,ordinaryBorrowHeld} from './expedition-ordinary-borrow.ts';
 import type {AlpineAssetKey} from './alpine-assets.ts';
 export type MassifTargetBinding=Readonly<{kind:'massif-target';subject:CanonicalCandidateSubject;raw:string}>;
 type BindingEvidence=Readonly<{live:()=>boolean;subject:CanonicalCandidateSubject;raw:string}>;
@@ -37,7 +39,7 @@ type CampQuoteRecord={owner:Owner;claim:CanonicalAlpineClaim;pick:CanonicalCampP
 type CampQuoteResult={ok:true;why:string;quote:MassifCampQuote}|{ok:false;why:string};
 const equipment=(w:State)=>JSON.stringify([!!w.axe,!!w.atelier?.lame,!!w.atelier?.axe2,!!w.atelier?.pic,!!w.atelier?.pick2,!!w.atelier?.cape,!!w.atelier?.jacket2]);
 type CommandResult=Readonly<{why?:string;status:'refused-no-write'|'uncertain-recovery'|'committed-unmounted'|'committed-owner-awaiting-frame';owner?:Owner;row?:ExpeditionRecord}>;
-export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host:CanonicalAlpineHost,options:{urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number}={}){
+export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host:CanonicalAlpineHost,options:{codec?:ExpeditionCodecProvider;urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number}={}){
  if(!isMassifChantierLabRepository(repo)||!isCanonicalAlpineHost(host))throw Error('Propriétaire Massif non émis.');
  let pending:Attempt|undefined,active:{attempt:Attempt;owner:Owner}|undefined,busy:Command|undefined,campQuote:CampQuoteRecord|undefined;
  function retire(a:Attempt){
@@ -61,7 +63,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
   async function readExact(){
    if(!installing())return null;const observed=await repo.get(expected.id);
    if(!installing()||!observed||!samePairRecord(expected,observed))return null;
-   const read=await readMassifChantierLabCopies(observed);
+   const read=await readMassifChantierLabCopies(observed,options.codec??legacyExpeditionCodec);
    if(!installing()||read.kind!=='stable'||!samePairRecord(read.sealed,expected)||saveExpedition(read.session)!==expected.primary)return null;
    const again=await repo.get(expected.id);return installing()&&again&&samePairRecord(expected,again)?read.session:null;
   }
@@ -90,7 +92,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
   finally{if(pending===a)pending=undefined;if(!installed){try{retire(a);}finally{release(a);}}}
  }
  async function open(selected:ExpeditionRecord,explicit:boolean):Promise<Owner|null>{
-  if(explicit!==true||pending||active||busy||reservations.has(repo)||!selected)return null;
+  if(explicit!==true||pending||active||busy||reservations.has(repo)||ordinaryBorrowHeld(repo)||!selected)return null;
   return admit(reserve(),selected);
  }
  const refused=():CommandResult=>Object.freeze({status:'refused-no-write'});
@@ -110,7 +112,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    // the shallow existing frame stamp or prospective mesh.
    const current=()=>identity()&&isCurrentMassifTargetBinding(binding)&&(kind!=='camp'||!!camp&&claim.campPickCurrent(camp.pick))&&lease.current(true)&&identity()&&lease.frameToken()===frame&&presentedStageCurrent(claim,root,frame,binding.subject)===nonce&&identity();
    const expected=owner.acknowledged();
-   const sourceRaw=saveExpedition(owner.session),read=readNativeMassifChantierSave(sourceRaw);if(read.kind!=='composite'||!current())return refused();
+   const sourceRaw=saveExpedition(owner.session),read=readNativeMassifChantierSave(sourceRaw,expeditionCodecFor(owner.session));if(read.kind!=='composite'||!current())return refused();
    const next=read.session;
    const ordinary=presentationNativeAlpineOrdinary(next);
    let result:{ok:boolean;why:string}|string;
@@ -143,7 +145,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    const isAck=async(row:ExpeditionRecord|null)=>{
     if(!row||row.id!==expected.id||row.origin!==expected.origin||row.revision!==expected.revision+1||row.primary!==raw||row.backup!==expected.primary||
      JSON.stringify(row.backupSeal)!==JSON.stringify(expected.primarySeal)||row.primarySeal?.parent!==expected.primarySeal?.digest)return false;
-    const sealed=await readMassifChantierLabCopies(row);return sealed.kind==='stable'&&samePairRecord(row,sealed.sealed)&&saveExpedition(sealed.session)===raw;
+    const sealed=await readMassifChantierLabCopies(row,options.codec??legacyExpeditionCodec);return sealed.kind==='stable'&&samePairRecord(row,sealed.sealed)&&saveExpedition(sealed.session)===raw;
    };
    writeAttempted=true;
    try{
@@ -155,7 +157,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
     if(observed&&samePairRecord(expected,observed))return refused();
     if(await isAck(observed)){durable=observed!;retireOld(a);return Object.freeze({status:'committed-unmounted',row:structuredClone(durable)});}
     retireOld(a);
-    const trusted=observed&&observed.id===expected.id&&observed.origin===expected.origin?await readMassifChantierLabCopies(observed):null;
+    const trusted=observed&&observed.id===expected.id&&observed.origin===expected.origin?await readMassifChantierLabCopies(observed,options.codec??legacyExpeditionCodec):null;
     return Object.freeze({status:'uncertain-recovery',...(trusted?.kind==='stable'?{row:structuredClone(trusted.sealed)}:{})});
    }
    if(!current()){retireOld(a);return Object.freeze({status:'committed-unmounted',row:structuredClone(durable)});}
@@ -192,6 +194,14 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    if(!accepted&&next!==before){a.invalid=true;return false;}a.stamp=next;
    if(!identity(a,owner)||!a.lease.sync()||!identity(a,owner)||!a.exact?.()){a.invalid=true;return false;}return accepted;
   }catch{a.invalid=true;return false;}finally{a.mutating=false;}
+ }
+ async function borrowOrdinary(owner:Owner,explicit:boolean){
+  if(explicit!==true||busy||pending||!active||active.owner!==owner||!active.attempt.dynamic||active.attempt.mutating||ordinaryBorrowHeld(repo)||!presentationNativeAlpineOrdinary(owner.session))return null;
+  const a=active.attempt,cmd:Command={old:a,cancelled:false};busy=cmd;
+  try{const {claim,lease,stage,binding}=a,expected=a.mounted;if(!claim||!lease||!stage||!binding||!expected||!identity(a,owner)||!a.exact?.()||!lease.current(true)||!claim.actionReady(true)||!identity(a,owner)||saveExpedition(owner.session)!==expected.primary)return null;
+   const root=stage.group(),frame=lease.frameToken();if(!root||!frame)return null;
+   return await acquireOrdinaryCompositeLease({repo,row:expected,subject:binding.subject,claim,root,frame,current:()=>!cmd.cancelled&&busy===cmd&&identity(a,owner)&&a.exact?.()===true&&a.mounted===expected&&lease.current(true),retire(){retireOld(a);release(a);}},true);
+  }finally{if(busy===cmd)busy=undefined;}
  }
  function ordinaryHearth(owner:Owner,quote:CanonicalOrdinaryHearthQuote):OrdinaryFieldReceipt{
   let outcome:OrdinaryFieldReceipt=refuseOrdinaryField('Aperçu périmé · vise de nouveau.');
@@ -249,7 +259,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    const nonce=presentedStageCurrent(claim,root,frame,binding.subject);if(!nonce)return false;
    const guard=()=>!cmd.cancelled&&busy===cmd&&identity(a,owner)&&a.exact?.()===true&&lease.current(true)&&identity(a,owner)&&lease.frameToken()===frame&&presentedStageCurrent(claim,root,frame,binding.subject)===nonce&&identity(a,owner);
    if(!guard())return false;expected=owner.acknowledged();raw=saveExpedition(owner.session);attempted=true;
-   const ack=await repo.save(expected,raw,guard),read=await readMassifChantierLabCopies(ack),observed=await repo.get(ack.id);
+   const ack=await repo.save(expected,raw,guard),read=await readMassifChantierLabCopies(ack,options.codec??legacyExpeditionCodec),observed=await repo.get(ack.id);
    if(read.kind!=='stable'||ack.id!==expected.id||ack.origin!==expected.origin||ack.primary!==raw||!observed||!samePairRecord(observed,read.sealed)||
     (raw===expected.primary?!samePairRecord(ack,expected):ack.revision!==expected.revision+1||ack.backup!==expected.primary||ack.backupSeal?.digest!==expected.primarySeal?.digest))throw Error('ACK Massif incertain');
    if(!identity(a,owner)||!a.exact?.()){retireOld(a);return false;}
@@ -260,5 +270,5 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    return false;
   }finally{if(busy===cmd)busy=undefined;if(active?.attempt!==a)release(a);}
  }
- return Object.freeze({open,current:()=>active?.owner??null,close,activate,step,interact,ordinaryHearth,ordinaryField,enableCombe,gather,save,quoteCamp,placeCamp,cancelCamp,repair:(owner:Owner,explicit:boolean)=>command(owner,explicit,'repair'),cape:(owner:Owner,explicit:boolean)=>command(owner,explicit,'cape'),ordinaryAct:(owner:Owner,explicit:boolean)=>command(owner,explicit,'ordinary-act'),ordinaryPassage:(owner:Owner,explicit:boolean,passage:'chenal'|'large')=>passage==='chenal'||passage==='large'?command(owner,explicit,passage==='chenal'?'ordinary-chenal':'ordinary-large'):Promise.resolve(refused()),travel:(owner:Owner,explicit:boolean)=>command(owner,explicit,'travel')});
+ return Object.freeze({open,current:()=>active?.owner??null,close,activate,step,interact,borrowOrdinary,ordinaryHearth,ordinaryField,enableCombe,gather,save,quoteCamp,placeCamp,cancelCamp,repair:(owner:Owner,explicit:boolean)=>command(owner,explicit,'repair'),cape:(owner:Owner,explicit:boolean)=>command(owner,explicit,'cape'),ordinaryAct:(owner:Owner,explicit:boolean)=>command(owner,explicit,'ordinary-act'),ordinaryPassage:(owner:Owner,explicit:boolean,passage:'chenal'|'large')=>passage==='chenal'||passage==='large'?command(owner,explicit,passage==='chenal'?'ordinary-chenal':'ordinary-large'):Promise.resolve(refused()),travel:(owner:Owner,explicit:boolean)=>command(owner,explicit,'travel')});
 }

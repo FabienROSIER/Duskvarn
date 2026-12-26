@@ -3,7 +3,7 @@ import {atSea,readJ6OccupiedSupport,type State,type J6LiveTicket} from './world.
 import type {AuthorityIntent} from './construction-mezzanine-authority.ts';
 import type {createJ6LiveRenderLab} from './construction-j6-live-render-lab.ts';
 type CloseReason='cancel'|'paid'|'invalid';
-type Ports={state():State;available():boolean;scope():object;controller():ReturnType<typeof createJ6LiveRenderLab>|undefined;aim(x:number,y:number):{x:number;z:number}|null;open():void;close(reason:CloseReason):void;reopen():void;save():boolean;canvas:HTMLCanvasElement;lab:boolean;launchParent:HTMLElement;retry():Promise<boolean>};
+type Ports={state():State;available():boolean;scope():object;controller():ReturnType<typeof createJ6LiveRenderLab>|undefined;aim(x:number,y:number):{x:number;z:number}|null;open():void;close(reason:CloseReason):void;reopen():void;save():boolean|Promise<boolean>;canvas:HTMLCanvasElement;lab:boolean;launchParent:HTMLElement;retry():Promise<boolean>};
 const css=`
 #j6-lab-panel{position:fixed;right:8px;bottom:8px;width:min(315px,68vw);max-height:62vh;overflow:hidden;display:flex;flex-direction:column;z-index:40;color:#f8ecd5;background:#1d3335f2;border:1px solid #aeb995;border-radius:10px;padding:8px;font-size:13px;touch-action:pan-y}
 #j6-lab-panel[hidden],#j6-lab-open[hidden]{display:none}
@@ -40,7 +40,7 @@ export function createJ6LiveApp(p:Ports){
  const confirm=button('Poser ici','j6-confirm'),cancel=button('Retour aux plans','j6-cancel'),retry=button('Réessayer les modèles','j6-retry');const bottom=make('div');bottom.className='j6-confirm';bottom.append(confirm,cancel);
  const scroll=make('div');scroll.className='j6-scroll';scroll.append(choices,row,row2);panel.append(title,scroll,status,retry,bottom);document.body.append(panel);
  let returnToPlans:{owner:State;scope:object}|undefined;
- let owner:State|undefined,scope:object|undefined,kind:'D'|'L'|'B'|'H'='D',angle=0,mode:'toe'|'fixed'='toe',perimeter:'left'|'right'='left',point:{x:number;z:number}|undefined,ticket:J6LiveTicket|undefined,selectedRef='',removeId='',notice='',pendingSave=false,press:{id:number;x:number;y:number}|undefined;
+ let owner:State|undefined,scope:object|undefined,kind:'D'|'L'|'B'|'H'='D',angle=0,mode:'toe'|'fixed'='toe',perimeter:'left'|'right'='left',point:{x:number;z:number}|undefined,ticket:J6LiveTicket|undefined,selectedRef='',removeId='',notice='',pendingSave=false,saveInFlight=false,press:{id:number;x:number;y:number}|undefined;
  const active=()=>!panel.hidden;
  function invalidate(){p.controller()?.clearSelection();ticket=undefined;notice='';confirm.disabled=true;}
  function close(reason:CloseReason='invalid'){
@@ -79,7 +79,7 @@ export function createJ6LiveApp(p:Ports){
  p.canvas.addEventListener('pointercancel',()=>{press=undefined;});window.addEventListener('blur',()=>{returnToPlans=undefined;if(active()&&!pendingSave)close();});document.addEventListener('visibilitychange',()=>{if(document.hidden){returnToPlans=undefined;if(active()&&!pendingSave)close();}});
  window.addEventListener('keydown',e=>{if(active()&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!pendingSave)close('cancel');}},true);
  return Object.freeze({active,close,frame(){
-  if(pendingSave&&p.controller()?.paidDrawn(p.state())){if(p.save()){pendingSave=false;close('paid');}else{pendingSave=false;notice='Carnet non enregistré · conserve cette partie et utilise Pause pour sauvegarder.';}}
+  if(pendingSave&&!saveInFlight&&p.controller()?.paidDrawn(p.state())){const paidOwner=owner,paidScope=scope;const finish=(ok:boolean)=>{saveInFlight=false;pendingSave=false;if(owner!==paidOwner||scope!==paidScope||p.state()!==paidOwner||p.scope()!==paidScope)return;if(ok)close('paid');else{notice='Carnet non enregistré · conserve cette partie et utilise Pause pour sauvegarder.';refresh();}};const result=p.save();if(typeof result==='boolean')finish(result);else{saveInFlight=true;void result.then(finish,()=>finish(false));}}
   // Revoking any quote also revokes the paid draw witness. Wait for the next
   // genuine paid frame, not a bypass of the existing construction guard.
   const back=returnToPlans;if(back){if(back.owner!==p.state()||back.scope!==p.scope()||document.hidden)returnToPlans=undefined;

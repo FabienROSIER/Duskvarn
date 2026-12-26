@@ -24,7 +24,8 @@ function harness(s:W.State){
  const document={hidden:false,createElement:()=>element()},buildCatalogue={reset(){}},buildingMoveEligibility=input.eligible,atSea=input.atSea;
  let sourceReady=true,requested,drawn,floorRequests=0;
  const scene={setJ2Ghost(){},setJ3Ghost(){},setGhost(kind,p,a,valid,floor,move){requested=move;drawn=undefined;},sawmillMoveSourceReady:()=>false,sawmillMoveReady:()=>false,crateMoveSourceReady:(w,id)=>sourceReady&&w===s,crateMoveReady:(w,plan)=>sourceReady&&drawn?.owner===w&&drawn?.plan===plan,requestFloorModels(){floorRequests++;},gesture(){}};
- const blocked=()=>transferGate.locked(),buildModelStatus=()=>'blender',buildModelMessage=()=> 'model unavailable',catalogueBrowsing=()=>false,liaisonActive=()=>moveLinked;
+ const borrowedOrdinary=null,alpineTitleLock=false;${source.match(/function ordinaryUiBlocked\(\)\{[^\n]*\}/)![0]}
+const blocked=()=>ordinaryUiBlocked(),buildModelStatus=()=>'blender',buildModelMessage=()=> 'model unavailable',catalogueBrowsing=()=>false,liaisonActive=()=>moveLinked;
  const reflectPlanFamilies=()=>{},reflectDeckPresentation=()=>{},lockControls=()=>{},resetFloorMode=()=>{floorMode=false;},resetJ2Mode=()=>{},highlightBuild=()=>{},hud=()=>{},updateAnchorStatus=()=>{},updatePlaceAppearance=()=>{},cableAssetsReady=()=>true,cableBuildBlocked=()=>false,cableModelMessage=()=>'',outcome=()=>{},isFloorMode=()=>floorMode&&mode==='casier',resolvePlace=()=>({pose:placement}),checkBuild=()=>({ok:true});
  function cancelBuild(){movePreview.clear();movingId=null;mode=null;construction.hidden=true;placement=null;scene.setGhost(null,null,0,false);}
  ${pieces}

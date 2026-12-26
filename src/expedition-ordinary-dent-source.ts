@@ -1,5 +1,6 @@
+import {bindExpeditionCodec,expeditionCodecOptions,legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 /** P0 candidate only: adapt one acknowledged ordinary slot, without mounting a host or writing it. */
-import {ids,readCarnet,saveKey} from './carnets-accueil.ts';
+import {ids,readCarnet,saveKey,type WindowEntry} from './carnets-accueil.ts';
 import {slotBytes,type SlotBytes} from './carnet-ecriture.ts';
 import type {ClochesSession} from './cloches-session.ts';
 import {expeditionSession} from './expedition-session.ts';
@@ -16,7 +17,7 @@ type Host={
 };
 type Repo=Parameters<typeof handoffDent>[1];
 const same=(a:SlotBytes,b:SlotBytes)=>a.raw===b.raw&&a.backup===b.backup;
-export function openOrdinaryDentSource(id:string,session:ClochesSession,acknowledged:SlotBytes,host:Host){
+export function openOrdinaryDentSource(id:string,session:ClochesSession,acknowledged:SlotBytes,host:Host,codec:ExpeditionCodecProvider=legacyExpeditionCodec,entryOptions:()=>WindowEntry=()=>({})){
  try{
   if(!ids.includes(id))return null;
   const {active,locked,leave}=host,storage=localStorage,key=saveKey(id),observed={...acknowledged};
@@ -26,12 +27,12 @@ export function openOrdinaryDentSource(id:string,session:ClochesSession,acknowle
   if(!identity()||!exact()||observed.raw===null)return null;
   // readCarnet is read-only: honor the ordinary selection and every preservation guard.
   // In particular a protected, divergent or future backup cannot be silently bypassed.
-  const entry=readCarnet(id,true);
+  const entry=readCarnet(id,true,{...entryOptions(),...expeditionCodecOptions(codec)});
   if(entry.future||entry.divergent||!entry.session||!same(entry.bytes,observed)||
     entry.selectedRaw!==observed.raw||!entry.canRotate(observed.raw)||
-    [observed.raw,observed.backup].some(raw=>raw!==null&&readExpeditionSave(raw).kind!=='legacy'))return null;
+    [observed.raw,observed.backup].some(raw=>raw!==null&&readExpeditionSave(raw,codec).kind!=='legacy'))return null;
   // This is the actual Cloches reference, never a second scheduler or a restored shadow world.
-  const mounted={session:expeditionSession(session)};
+  const mounted={session:bindExpeditionCodec(expeditionSession(session),codec)};
   if(saveExpedition(mounted.session)!==observed.raw)return null;
   const ticket=openDentSelection(mounted,()=>identity()?mounted:null,exact);
   if(!ticket)return null;

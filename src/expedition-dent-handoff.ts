@@ -1,3 +1,4 @@
+import {expeditionCodecFor} from './expedition-j6-codec.ts';
 /** LAB-only handoff protocol. No scheduler, UI, model implementation or app import. */
 import {type SlotBytes} from './carnet-ecriture.ts';
 import {saveKey} from './carnets-accueil.ts';
@@ -43,7 +44,7 @@ export async function handoffDent(source:Legacy|Moulin,repo:ReturnType<typeof ma
    await repo.deriveMoulin(options.id,mounted!,source.sourceGet,true,still);
   committed=true;
   if(!still())return failure();
-  const checked=await readDentLabCopies(row);
+  const checked=await readDentLabCopies(row,expeditionCodecFor(session));
   if(checked.kind!=='stable'||!still()||!equal(await repo.get(row.id),checked.sealed)||!still())return failure();
   // Only the existing owner may acknowledge leave. It must stay paused until final owner installation.
   const left=source.kind==='legacy'?await source.leave():await source.mount.leave();

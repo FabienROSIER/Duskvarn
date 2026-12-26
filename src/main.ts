@@ -1,6 +1,8 @@
 import {benchNeedsAssises} from './etabli-assises-v3.ts';
 import {j6LabEnabled,j6FeatureEnabled,j6Codec} from './j6-lab-mode.ts';
 import type {createJ6LiveApp} from './construction-j6-live-app.ts';
+import {isOrdinaryCompositeLease,type OrdinaryCompositeLease} from './expedition-ordinary-borrow.ts';
+import {stepExpeditionSession} from './expedition-session.ts';
 import {gearHud} from './hud-gear.ts';
 import {appendBenchComparison,benchComparisonEligible,benchOnCurrentShore} from './bench-comparison.ts';
 import {appendProductionComparison,productionComparisonEligible} from './production-comparison.ts';
@@ -366,9 +368,13 @@ const alpineLabEnabled=import.meta.env.DEV&&import.meta.env.MODE==='alpine-lab'&
 const alpineCandidateEnabled=import.meta.env.PROD&&(import.meta.env.MODE==='alpine-candidate'||import.meta.env.MODE==='duskvarn-union-candidate');
 const alpineEnabled=alpineLabEnabled||alpineCandidateEnabled;
 let alpineApp:ReturnType<typeof import('./alpine-app.ts').createAlpineApp>|undefined,alpineTitleLock=false;
+const alpineBorrowEnabled=import.meta.env.PROD&&import.meta.env.MODE==='duskvarn-union-candidate'||alpineLabEnabled&&new URLSearchParams(location.search).get('ordinary-borrow')==='1';
+let borrowedOrdinary:OrdinaryCompositeLease|null=null,borrowedClosing=false,borrowedAbandonArmed=false;
+let historicalOrdinarySource:{slotId:string;session:ClochesSession;writer:ReturnType<typeof slotWriter>}|null=null;
+function ordinaryUiBlocked(){return borrowedOrdinary?!borrowedOrdinary.active():transferGate.locked()||alpineTitleLock;}
 const localSupplyFooter=createLocalSupplyFooter(()=>$('book-note').textContent??'',text=>{$('book-note').textContent=text;});
 const localSupplyUI=makeLocalSupplyUI({status:localSupplyFooter,session:()=>session,assets:(benchId,crateId)=>scene?.localSupplyAssets(s,benchId,crateId)??{bench:false,crate:false,floor:false},
- guard:id=>transferGate.locked()||!started||!book.open||!menu.hidden||!choices.hidden||!map.hidden||finaleDialog.open||forgeDialog.open||session.world!==s||session.excursion||atSea(s)?'Reprends le carnet de fabrication sur cette rive.':
+ guard:id=>ordinaryUiBlocked()||!started||!book.open||!menu.hidden||!choices.hidden||!map.hidden||finaleDialog.open||forgeDialog.open||session.world!==s||session.excursion||atSea(s)?'Reprends le carnet de fabrication sur cette rive.':
    axeReason({kind:'recipe',id})||(constructionBlocked()||lisiereBlocked()||cableTransitBarrier()||canotBlocked()||carreletHeldBlocked()?'Modèles du camp en attente · réessaie en Pause.':''),
  completed:(r,id)=>{scene.gesture(s,'craft');outcome(r,'silex');drawBook();$('book-note').textContent=r.why;
    const next=book.querySelector<HTMLButtonElement>('[data-local-supply="'+id+'"]');(next??tabs[category]).focus({preventScroll:true});}
@@ -405,21 +411,24 @@ let writer=slotWriter(storageKey(),emptySlot());
 const transferInputs=['click','dblclick','pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','touchstart','touchmove','touchend','touchcancel','mousedown','mouseup','mousemove','contextmenu','wheel','keydown','keyup','beforeinput','input','change','submit','dragstart','dragover','drop','cancel'];
 const stopNativeTouchActions:(()=>void)[]=[];
 function stopTransferInput(event:Event){
+  if(borrowedOrdinary){if(borrowedOrdinary.active()||borrowedOrdinary.conflict()&&event.target instanceof Element&&event.target.closest('#pause,#resume,#return-title,#export'))return;event.preventDefault();event.stopImmediatePropagation();return;}
   if(!transferGate.locked()&&!alpineTitleLock)return;
   alpineApp?.input(event);
   if(event.target===slots)slots.value=slot;
   if(event.cancelable&&!alpineApp?.nativeCommandDefault(event))event.preventDefault();event.stopImmediatePropagation();
 }
 const transferGate=createCanonicalTransferLock({
-  subject:()=>started&&session.world===s?{slotId:slot,session,writer}:null,
+  subject:()=>historicalOrdinarySource??(started&&!borrowedOrdinary&&session.world===s?{slotId:slot,session,writer}:null),
   mayFreeze:()=>(import.meta.env.DEV||alpineCandidateEnabled)&&started&&intro.hidden&&!blocked()&&!buildActive()&&!surveying&&!$<HTMLDialogElement>('carnets').open&&heroReady()&&!boatResumeOwed&&!boatSavePending,
   pause:()=>{
+    historicalOrdinarySource={slotId:slot,session,writer};
     for(const name of transferInputs)window.addEventListener(name,stopTransferInput,{capture:true,passive:false});
     localSupplyUI.clear();watching=null;stopNativeTouchActions.forEach(stop=>stop());closingBookWithEnter=false;lockControls();saveTime=0;hudTime=0;
     sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},0);
   },
   checkpoint:permit=>save(false,permit),
   resume:()=>{
+    historicalOrdinarySource=null;
     stopNativeTouchActions.forEach(stop=>stop());closingBookWithEnter=false;lockControls();last=0;saveTime=0;hudTime=0;
     guardLisiere();hud();if(!menu.hidden)modelStatus();
     for(const name of transferInputs)window.removeEventListener(name,stopTransferInput,true);
@@ -429,7 +438,7 @@ const transferGate=createCanonicalTransferLock({
 export const ordinaryDentCheckpointHost=transferGate.host;
 /** Recovery needs to distinguish an actual quarantined barrier from a qualified owner proof. */
 export const ordinaryDentTransferStatus=()=>({locked:transferGate.locked(),quarantined:transferGate.quarantined()});
-function onOrdinaryAssetStatus(name:string,handler:()=>void){canvas.addEventListener(name,()=>{if(!transferGate.locked()&&!alpineTitleLock)handler();});}
+function onOrdinaryAssetStatus(name:string,handler:()=>void){canvas.addEventListener(name,()=>{if(!ordinaryUiBlocked())handler();});}
 function beginAlpineTitleLock(){
   if(!alpineEnabled||started||intro.hidden||transferGate.locked()||alpineTitleLock)return false;
   alpineTitleLock=true;for(const name of transferInputs)window.addEventListener(name,stopTransferInput,{capture:true,passive:false});lockControls();return true;
@@ -451,7 +460,7 @@ const validSnapshot=(raw:string)=>{
 };
 let rotateSnapshot=validSnapshot;
 function trackSlot(bytes:SlotBytes,canRotate=validSnapshot){
-  if(transferGate.locked())return false;
+  if(borrowedOrdinary||transferGate.locked())return false;
   transferGate.ownerChanged();writer=slotWriter(storageKey(),bytes);rotateSnapshot=canRotate;saveConflict.hidden=true;return true;
 }
 let recentFeedback:FeedbackEntry[]=[];
@@ -477,9 +486,8 @@ function feedback(why:string,ok=true,passive=false,source?:'fenetre-model'){
 }
 let cablePreserveEntry=false,j2PreserveEntry=false;
 let windowPreserveRaw:string|null=null;
-function save(visible=false,permit?:symbol){
-  if(alpineTitleLock)return false;
-  if(!transferGate.authorizeSave(permit))return false;
+function save(visible=false,permit?:symbol,borrowedAck?:(job:Promise<boolean>)=>void){
+  if(borrowedOrdinary){if(permit!==undefined||!borrowedOrdinary.active())return false;}else{if(alpineTitleLock)return false;if(!transferGate.authorizeSave(permit))return false;}
   if(!started)return false;
   if(j6Blocked()){if(visible)feedback('Montage J6 en attente. Carnet conservé.',false);return false;}
   if(fenetreBlocked()){if(visible)feedback(windowGuardName()+' : montage en attente, carnet original conservé.',false);return false;}
@@ -489,6 +497,11 @@ function save(visible=false,permit?:symbol){
   if(j3Blocked()){if(visible)feedback('Terrasse J3 en attente : carnet original conservé.',false);return false;}
   if(j2PreserveEntry&&j2Blocked()){if(visible)feedback('Palier J2 en attente : carnet original conservé.',false);return false;}
   cablePreserveEntry=false;j2PreserveEntry=false;
+  if(borrowedOrdinary){const lease=borrowedOrdinary;
+    if(visible)feedback('Sauvegarde du carnet alpin en cours.');
+    const ack=lease.save();borrowedAck?.(ack);void ack.then(ok=>{if(borrowedOrdinary!==lease)return;if(ok){if(visible)feedback('Carnet alpin sauvegardé.');}else if(visible||lease.conflict()){feedback(lease.conflict()?'Carnet alpin changé ailleurs · conflit, progression protégée.':'Sauvegarde non confirmée · réessaie.',false);if(lease.conflict()){$('save-conflict').hidden=false;lockControls();}}});
+    return false; // a queued write is not a synchronous durable acknowledgement
+  }
   try {
     if(!writer.write(localStorage,saveClochesSession(session),rotateSnapshot)){noteConflict();return false;}
     rotateSnapshot=validSnapshot;windowPreserveRaw=null;
@@ -498,7 +511,7 @@ function save(visible=false,permit?:symbol){
 }
 function canLeaveSlot(){
   if(j6Blocked())return false;
-  if(transferGate.locked())return false;
+  if(borrowedOrdinary||transferGate.locked())return false;
   if(canotBlocked()||boatResumeOwed)return true; // reprise gelée : aucun changement de simulation à enregistrer
   // Ce gel ne peut survenir qu’à la reprise d’une charge déjà portée : aucun geste ni pas du monde n'a eu lieu.
   if(carreletHeldBlocked()||fenetreBlocked())return true;
@@ -576,10 +589,38 @@ onOrdinaryAssetStatus('station-mounted-status',()=>{if(started){refreshAxeBook()
 const refreshFloorUI=()=>{if(started){refreshFloorBook();if(!menu.hidden)modelStatus();}};
 onOrdinaryAssetStatus('floor-bearing-status',refreshFloorUI);
 onOrdinaryAssetStatus('floor-bearing-mounted-status',refreshFloorUI);
-function finishBoatRestore(){if(!transferGate.locked()&&boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden&&!(cablePreserveEntry&&cableTransitBarrier())){boatSavePending=false;save();}}
+function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden&&!(cablePreserveEntry&&cableTransitBarrier())){boatSavePending=false;save();}}
+ function mountBorrowedOrdinary(lease:OrdinaryCompositeLease){
+  if(!isOrdinaryCompositeLease(lease)||!lease.active()||borrowedOrdinary||!alpineBorrowEnabled||!heroReady())return false;
+  borrowedOrdinary=lease;borrowedClosing=false;borrowedAbandonArmed=false;$('return-title').textContent='Retour au titre';localSupplyUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
+  watching=null;routeExpanded=false;followingColdHalt=false;windowPreserveRaw=null;
+  s=lease.session.cloches.world;session=lease.session.cloches;lastFerrureKey='';started=true;scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();
+  j2PreserveEntry=j2Blocked();cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
+  boatResumeOwed=false;boatSavePending=canotAssetBarrier(session,canotReady());
+  slots.disabled=true;slots.parentElement!.hidden=true;$<HTMLInputElement>('import').disabled=true;$('import').parentElement!.hidden=true;$('export').textContent='Exporter le carnet alpin';$('save-conflict').hidden=true;
+  document.body.classList.add('in-game');document.body.classList.remove('alpine-active');lockControls();last=0;saveTime=hudTime=0;guardLisiere();hud();feedback('Carnet alpin repris dans le jeu ordinaire.');return true;
+ }
+ function borrowedModelSaveReady(){return !j6Blocked()&&!fenetreBlocked()&&!canotBlocked()&&!boatResumeOwed&&!carreletHeldBlocked()&&!(cablePreserveEntry&&cableTransitBarrier())&&!j3Blocked()&&!(j2PreserveEntry&&j2Blocked());}
+ async function closeBorrowedToTitle(){
+  const lease=borrowedOrdinary;if(!lease||borrowedClosing||menu.hidden)return;
+  if(lease.conflict()){if(!borrowedAbandonArmed){borrowedAbandonArmed=true;$('return-title').textContent='Confirmer le retour sans progression non enregistrée';feedback('Carnet alpin en conflit · exporte la dernière copie enregistrée. Confirme seulement pour abandonner la progression non enregistrée.',false);return;}borrowedClosing=true;try{if(await lease.abandon(true))location.reload();else feedback('Carnet encore occupé · réessaie.',false);}finally{borrowedClosing=false;}return;}
+  if(!borrowedModelSaveReady()){feedback('Montage incomplet · carnet intact. Réessaie ou exporte la dernière copie enregistrée.',false);return;}
+  borrowedClosing=true;lockControls();feedback('Enregistrement du carnet alpin en cours…');
+  try{const acknowledged=await lease.close();if(!acknowledged){feedback('Sauvegarde non confirmée · le carnet reste ouvert.',false);return;}location.reload();}
+  finally{borrowedClosing=false;}
+ }
+ async function detachBorrowedForRoute(lease:OrdinaryCompositeLease){
+  if(borrowedOrdinary!==lease||borrowedClosing||!lease.active()||blocked()||buildActive()||!borrowedModelSaveReady())return null;
+  borrowedClosing=true;stopOrbit();stopBuildTap();stopMovement();watching=null;localSupplyUI.clear();
+  try{const acknowledged=await lease.close();if(!acknowledged)return null;
+   if(borrowedOrdinary!==lease)return null;
+   borrowedOrdinary=null;alpineTitleLock=true;lag=0;previousMotion=undefined;document.body.classList.add('alpine-active');return acknowledged;
+  }finally{borrowedClosing=false;}
+ }
+ async function exportBorrowed(){const lease=borrowedOrdinary;if(!lease||borrowedClosing)return;if(lease.active()&&(!borrowedModelSaveReady()||!await lease.save())){feedback('Sauvegarde non confirmée. Export de la dernière copie enregistrée.',false);}const raw=await lease.exportCopy();if(raw&&borrowedOrdinary===lease)download(raw,'duskvarn-carnet-alpin-'+lease.acknowledged().id);else feedback('Export de la paire indisponible.',false);}
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
   if(j6FeatureEnabled&&w.j6?.version===2&&(canvas.dataset.j6LabStatus!=='ready'||scene.j6Controller()?.authenticated()!==true)){feedback('Attends les deux vrais packs J6. Carnet intact.',false);return false;}
-  if(alpineTitleLock)return false;
+  if(alpineTitleLock||borrowedOrdinary)return false;
   if(transferGate.locked())return false;
   if(!heroReady()){feedback('Attends le vrai modèle du Naufragé avant de reprendre.',false);return false;}
   if(w.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined)&&!windowEntryOptions().shuttersReady){scene.requestFenetreII();feedback('Mur à fenêtre II : attends le vrai modèle. Carnet intact.',false);return false;}
@@ -678,7 +719,7 @@ function constructionUnavailable(){
   return canvas.dataset.constructionBois==='indisponible'?'Modèle 3D indisponible · réessaie depuis Pause.':'Modèle 3D en chargement · attends avant de construire.';
 }
 function guardLisiere(){
-  if(transferGate.locked())return true;
+  if(ordinaryUiBlocked())return true;
   const blocked=lisiereBlocked(),warning=$('lisiere-model-warning');
   const resume=$<HTMLButtonElement>('resume');
   const reason=creatureBlocked(),name=reason==='refuge'?'Refuge sous roche':reason==='ruines'?'Vestiges du Rivage':reason==='fend'?'Fend-Sel':reason==='patelle'?'Patelle':reason==='vestige'?'Pare-vent de la crête':'Bête de lisière';
@@ -732,7 +773,7 @@ onOrdinaryAssetStatus('fenetre-ii-model-status',()=>{
   $('carnets').dispatchEvent(new Event('fenetre-model-status'));
 });
 function pause(){
-  if(transferGate.locked())return;
+  if(ordinaryUiBlocked()&&!borrowedOrdinary?.conflict())return;
   localSupplyUI.clear();
   if(!started||!choices.hidden||!map.hidden)return;
   if(!menu.hidden&&guardLisiere())return;
@@ -758,7 +799,7 @@ function trapDialog(el:HTMLElement){
 }
 trapDialog(menu);trapDialog(choices);trapDialog(map);
 function cancelBuild(){
-  if(transferGate.locked())return;
+  if(ordinaryUiBlocked())return;
   stopDeckSeries();stopManualDeck();seriesButton.hidden=true;manualButton.hidden=true;
   $<HTMLButtonElement>('place').disabled=false;$('build-placement-status').dataset.canopySocket='';
   const restoreFocus=construction.contains(document.activeElement);
@@ -780,7 +821,7 @@ function showSave(){
   if(scene)heroEntry();
 }
 async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promise<CarnetImport|null>{
-  const operation=transferGate.captureOperation();if(!operation)return null;
+  if(borrowedOrdinary)return null;const operation=transferGate.captureOperation();if(!operation)return null;
   if(file.size>170_000)return {error:'Sauvegarde trop volumineuse.'};
   const source=await file.text().catch(()=>'');
   if(!transferGate.operationCurrent(operation)||!stillOpen())return null;
@@ -808,7 +849,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
   return {id:free};
 }
 const openCarnets=setupCarnets(id=>{
-  if(transferGate.locked())return;
+  if(borrowedOrdinary||transferGate.locked())return;
   const entry=getEntry(id);if(!entry?.state){showSave();return;}
   sounds.unlock();
   slot=slots.value=id;
@@ -817,8 +858,9 @@ const openCarnets=setupCarnets(id=>{
   showSave();
   feedback('Carnet '+id+' supprimé. Tu peux lancer une nouvelle partie.');
   $('start').focus();
-},importCarnet,true,heroReady,windowEntryOptions,version=>version==='II'?scene.requestFenetreII(true):scene.requestFenetre(true),()=>!started&&!transferGate.locked(),()=>void scene.loadJ6Lab());
+},importCarnet,true,heroReady,windowEntryOptions,version=>version==='II'?scene.requestFenetreII(true):scene.requestFenetre(true),()=>!started&&!borrowedOrdinary&&!transferGate.locked(),()=>void scene.loadJ6Lab());
 window.addEventListener('storage',e=>{
+  if(borrowedOrdinary)return;
   if(transferGate.locked()){
     if(e.key===null||e.key===storageKey()||e.key===storageKey()+'-backup'){
       // Another tab may restore the same bytes before the read; the event still retires this ticket.
@@ -1016,7 +1058,7 @@ function action(){
   const tip=firstCarry&&r.ok?counterweightCarryTip(s):undefined;
   outcome(tip?{...r,why:tip}:r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
-function blocked(){return alpineTitleLock||transferGate.locked()||!!(j6FeatureEnabled&&j6UI?.active())||canotBlocked()||carreletHeldBlocked()||lisiereBlocked()||constructionBlocked()||cableTransitBarrier()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function blocked(){return ordinaryUiBlocked()||!!(j6FeatureEnabled&&j6UI?.active())||canotBlocked()||carreletHeldBlocked()||lisiereBlocked()||constructionBlocked()||cableTransitBarrier()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function openMap(trigger?:HTMLButtonElement){
   if(session.excursion&&!session.seen)return;
   if(blocked())return;
@@ -1221,7 +1263,7 @@ function showSeriesWaiting(){
  updateAnchorStatus(undefined,false,false);updatePlaceAppearance(false);$<HTMLButtonElement>('place').disabled=true;
 }
 function renderGhost(inFrame=false){
-  if(transferGate.locked()||!scene)return;
+  if(ordinaryUiBlocked()||!scene)return;
   if(deckSeries.active()&&!seriesContextValid()||manualActive&&!manualContextValid()){cancelBuild();return;}
   reflectSeriesControl();
   if(!construction.hidden)reflectPlanFamilies();
@@ -1434,7 +1476,7 @@ const citeFailureMessage='Modèles de la Cité indisponibles. Pause : recharger 
 const aulnaieFailureMessage='Modèles de l’Aulnaie indisponibles. Pause : recharger les modèles 3D.';
 let citeFailureNotified=false,aulnaieFailureNotified=false;
 function hud(){
-  if(transferGate.locked())return;
+  if(ordinaryUiBlocked())return;
   if(deckSeries.active()&&!seriesContextValid())cancelBuild();
   reflectSeriesControl();
   if(!choices.hidden)updateChoiceRoof();
@@ -1863,7 +1905,7 @@ seedBox.addEventListener('input',()=>showIsland(true));
 seedBox.addEventListener('input',()=>{window.clearTimeout(previewTimer);previewTimer=window.setTimeout(redrawSeed,180);});
 seedBox.addEventListener('change',redrawSeed);
 $('start').addEventListener('click',()=>{
-  if(transferGate.locked())return;
+  if(borrowedOrdinary||transferGate.locked())return;
   sounds.unlock();
   const seed=chosenSeed();
   if(seed===null){feedback('Choisis un nombre entier de 0 à 4 294 967 295.',false);return;}
@@ -1872,10 +1914,11 @@ $('start').addEventListener('click',()=>{
   slot=slots.value=free;
   if(begin(seed===postcard.seed?postcard:newWorld(seed)))feedback('Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.');
 });
-$('continue').addEventListener('click',()=>{if(transferGate.locked())return;sounds.unlock();const old=getEntry();if(old?.state){if(begin(old.state,old.bytes,old.session,old.canRotate))feedback('Partie reprise, au moment exact de la sauvegarde.',true,true);}else if(old?.future||old?.divergent){showSave();openCarnets();}});
+$('continue').addEventListener('click',()=>{if(borrowedOrdinary||transferGate.locked())return;sounds.unlock();const old=getEntry();if(old?.state){if(begin(old.state,old.bytes,old.session,old.canRotate))feedback('Partie reprise, au moment exact de la sauvegarde.',true,true);}else if(old?.future||old?.divergent){showSave();openCarnets();}});
 $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
 $('return-title').addEventListener('click',()=>{
+  if(borrowedOrdinary){void closeBorrowedToTitle();return;}
   if(!started||menu.hidden||!canLeaveSlot())return;
   localSupplyUI.clear();started=false;transferGate.ownerChanged();boatResumeOwed=false;boatSavePending=false;$('canot-loading-notice').hidden=true;closeSurvey();cancelBuild();lockControls();
   menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game');
@@ -2520,7 +2563,7 @@ $('mute').addEventListener('click',e=>{
   (e.currentTarget as HTMLElement).textContent=soundMuted?'Son coupé':'Son activé';
 });
 slots.addEventListener('change',()=>{
-  if(transferGate.locked()){slots.value=slot;return;}
+  if(borrowedOrdinary||transferGate.locked()){slots.value=slot;return;}
   localSupplyUI.clear();const selected=slots.value;
   if((fenetreBlocked()||canotBlocked()||boatResumeOwed||carreletHeldBlocked()||cablePreserveEntry&&cableTransitBarrier()||j2PreserveEntry&&j2Blocked()||j3Blocked())&&!occupied(selected)){slots.value=slot;feedback(fenetreBlocked()?windowGuardName()+' en attente : réessaie le modèle ou exporte le carnet avant de copier.':j3Blocked()?'Terrasse J3 en attente : réessaie le modèle ou exporte le carnet avant de copier.':j2PreserveEntry&&j2Blocked()?'Palier J2 en attente : réessaie le modèle ou exporte le carnet avant de copier.':cablePreserveEntry&&cableTransitBarrier()?'Transit conservé : réessaie le modèle ou exporte le carnet avant de copier.':carreletHeldBlocked()?'Contrepoids en attente : réessaie son chargement ou exporte le carnet avant de copier.':'Canot indisponible : réessaie son chargement ou exporte le carnet avant de copier.',false);return;}
   if(selected===slot||!['1','2','3'].includes(selected))return;
@@ -2532,6 +2575,7 @@ slots.addEventListener('change',()=>{
   else {save();slot=selected;trackSlot(emptySlot());if(save(true))feedback('Copie enregistrée dans l’emplacement '+slot+'.');}
 });
 $('export').addEventListener('click',()=>{
+  if(borrowedOrdinary){void exportBorrowed();return;}
   if(started)download(windowPreserveRaw??saveClochesSession(session),'duskvarn-graine-'+s.seed);
 });
 $<HTMLInputElement>('import').addEventListener('change',async e=>{
@@ -2546,7 +2590,7 @@ $<HTMLInputElement>('import').addEventListener('change',async e=>{
 
 let closingBookWithEnter=false;
 window.addEventListener('keydown',e=>{
-  if(transferGate.locked())return;
+  if(ordinaryUiBlocked())return;
   const k=e.key.toLowerCase();
   if(k==='enter'){
     // La fermeture rend le focus au terrain : le même appui ne l'active pas en se répétant.
@@ -2588,9 +2632,9 @@ window.addEventListener('keyup',e=>{
   if(k==='enter')closingBookWithEnter=false;
   keys.delete(k);
 });
-window.addEventListener('blur',()=>{if(transferGate.locked()||alpineTitleLock){alpineApp?.suspend();return;}localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');if(movingId||deckSeries.active()||manualActive)cancelBuild();stopOrbit();stopBuildTap();stopMovement();});
-window.addEventListener('pagehide',()=>{if(transferGate.locked()||alpineTitleLock){alpineApp?.suspend();return;}if(deckSeries.active()||manualActive)cancelBuild();localSupplyUI.clear();save();});
-document.addEventListener('visibilitychange',()=>{if(transferGate.locked()||alpineTitleLock){if(alpineApp&&document.hidden)alpineApp.suspend();return;}if(document.hidden)localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');watching=null;if(document.hidden&&movingId)cancelBuild();lockControls();if(document.hidden)save();});
+window.addEventListener('blur',()=>{if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){alpineApp?.suspend();return;}localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');if(movingId||deckSeries.active()||manualActive)cancelBuild();stopOrbit();stopBuildTap();stopMovement();});
+window.addEventListener('pagehide',()=>{if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){alpineApp?.suspend();return;}if(deckSeries.active()||manualActive)cancelBuild();localSupplyUI.clear();save();});
+document.addEventListener('visibilitychange',()=>{if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){if(alpineApp&&document.hidden)alpineApp.suspend();return;}if(document.hidden)localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');watching=null;if(document.hidden&&movingId)cancelBuild();lockControls();if(document.hidden)save();});
 
 setOutline();
 try{scene=makeRenderer(canvas,{...(j6FeatureEnabled?{j6Lab:true as const}:{}),...(alpineEnabled?{alpineLab:true}:{})});}catch{
@@ -2603,14 +2647,14 @@ if(j6FeatureEnabled){
   // The isolated existing trials retain their eager boot. The compiled
   // ordinary candidate waits for a V2 carnet or a real plan opening.
   if(j6LabEnabled)void scene.loadJ6Lab();
-  void import('./construction-j6-live-app.ts').then(m=>{j6UI=m.createJ6LiveApp({state:()=>s,available:()=>started&&intro.hidden&&!blocked()&&buildActive()&&!construction.hidden&&!movingId&&(!compactPortrait.matches&&!j2Mode||buildCatalogue.expanded())&&!session.excursion&&s.region==='home'&&!atSea(s)&&!!s.atelier?.bench2&&!s.j2?.on&&!(s.j6?.version===2&&s.j6.on),scope:()=>session,controller:()=>scene.j6Controller(),aim:(x,y)=>scene.aim(x,y),open(){cancelBuild();lockControls();s.cameraMode='construction';},close(){s.cameraMode='joueur';lockControls();hud();},reopen(){if(!blocked()&&!buildActive())prepareBuild();},save:()=>save(true),canvas,lab:j6LabEnabled,launchParent:construction.querySelector<HTMLElement>('[data-build-family=structure] .build-family-grid')!,retry:()=>scene.loadJ6Lab()});});
+  void import('./construction-j6-live-app.ts').then(m=>{j6UI=m.createJ6LiveApp({state:()=>s,available:()=>started&&intro.hidden&&!blocked()&&buildActive()&&!construction.hidden&&!movingId&&(!compactPortrait.matches&&!j2Mode||buildCatalogue.expanded())&&!session.excursion&&s.region==='home'&&!atSea(s)&&!!s.atelier?.bench2&&!s.j2?.on&&!(s.j6?.version===2&&s.j6.on),scope:()=>session,controller:()=>scene.j6Controller(),aim:(x,y)=>scene.aim(x,y),open(){cancelBuild();lockControls();s.cameraMode='construction';},close(){s.cameraMode='joueur';lockControls();hud();},reopen(){if(!blocked()&&!buildActive())prepareBuild();},save:()=>{let ack:Promise<boolean>|undefined;const immediate=save(true,undefined,job=>{ack=job;});return ack??immediate;},canvas,lab:j6LabEnabled,launchParent:construction.querySelector<HTMLElement>('[data-build-family=structure] .build-family-grid')!,retry:()=>scene.loadJ6Lab()});});
   const retryOwnedJ6=()=>{if(j6LabEnabled||s.j6?.version===2||ids.some(id=>getEntry(id)?.j6ModelBlocked))void scene.loadJ6Lab();};
   $('hero-entry-retry').addEventListener('click',retryOwnedJ6);
   $('retry-models').addEventListener('click',retryOwnedJ6);
   $('retry-construction').addEventListener('click',retryOwnedJ6);
 }
 if(alpineEnabled)void import('./alpine-app.ts').then(({createAlpineApp})=>{
-  alpineApp=createAlpineApp({mountain:()=>scene.labMountainView?.()??null,gate:transferGate,host:()=>scene.labAlpineHost?.()??Promise.resolve(null),ordinary:()=>started?session:null,title:()=>!started&&!intro.hidden,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
+  alpineApp=createAlpineApp({borrowEnabled:alpineBorrowEnabled,codec:admittedJ6Codec,ordinaryEntryOptions:windowEntryOptions,j6Status:()=>j6FeatureEnabled?canvas.dataset.j6LabStatus:'disabled',requestJ6:()=>scene.loadJ6Lab(),mountOrdinary:mountBorrowedOrdinary,borrowed:()=>borrowedOrdinary,borrowedRouteAvailable:()=>!borrowedClosing&&!blocked()&&!buildActive(),detachBorrowedForRoute,mountain:()=>scene.labMountainView?.()??null,gate:transferGate,host:()=>scene.labAlpineHost?.()??Promise.resolve(null),ordinary:()=>started?session:null,title:()=>!started&&!intro.hidden,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
 });
 showSave();heroEntry();
 if(seedBox.value==='')seedBox.value=String(seedDefault);
@@ -2621,7 +2665,7 @@ onOrdinaryAssetStatus('cable-model-status',()=>{if(started){hintStamp.reset();gu
 let last=0;
 function frame(now:number){
   const dt=last?Math.min(.075,(now-last)/1000):0;last=now;
-  if(transferGate.locked()||alpineTitleLock){
+  if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){
     lag=0;previousMotion=undefined;sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},dt);
     alpineApp?.frame(dt);
     requestAnimationFrame(frame);return;
@@ -2652,7 +2696,8 @@ function frame(now:number){
       previousMotion=motionPose();
       const attacker=s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact,lisiereImpact=s.lisiereImpact;
       const move={x:x*cos+z*sin,z:z*cos-x*sin},helm={steer:-x,throttle:-z};
-      if(session.excursion||s.nav.mode==='sailing')stepClochesSession(session,SIM_DT,helm,move);
+      if(borrowedOrdinary)stepExpeditionSession(borrowedOrdinary.session,SIM_DT,helm,move,keys.has('shift'));
+      else if(session.excursion||s.nav.mode==='sailing')stepClochesSession(session,SIM_DT,helm,move);
       else step(s,SIM_DT,move,keys.has('shift'),helm);
       if((deckSeries.active()||manualActive)&&s.died!==deaths)cancelBuild();
       if(surveying&&s.died!==deaths){closeSurvey();hud();}

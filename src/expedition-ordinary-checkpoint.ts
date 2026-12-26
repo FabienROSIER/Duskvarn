@@ -1,7 +1,8 @@
+import {expeditionCodecOptions,expeditionCodecCurrent,legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 /** P1b LAB-only consent coordinator. No main, DOM, renderer, scheduler or activation.
  * The future canonical host must supply the actual freeze/checkpoint/release barrier.
  * `ready` is a sealed candidate, not an installed owner. */
-import {ids,readCarnet,saveKey} from './carnets-accueil.ts';
+import {ids,readCarnet,saveKey,type WindowEntry} from './carnets-accueil.ts';
 import {slotBytes,type SlotBytes,type slotWriter} from './carnet-ecriture.ts';
 import type {ClochesSession} from './cloches-session.ts';
 import {saveClochesSession} from './cloches-session.ts';
@@ -35,7 +36,7 @@ const sameOwner=(a:OrdinaryDentOwner|null,b:OrdinaryDentOwner)=>a?.epoch===b.epo
 const sameLineage=(prior:ClochesSession,live:ClochesSession)=>prior.world.seed===live.world.seed&&prior.world.t<=live.world.t&&
  (!(prior.seen||prior.excursion)||!!(live.seen||live.excursion))&&(!prior.arpentage||!!live.arpentage)&&(!prior.ferrage||!!live.ferrage);
 
-export function createOrdinaryDentCheckpoint(host:OrdinaryDentCheckpointHost,repo:ReturnType<typeof makeDentLabRepository>){
+export function createOrdinaryDentCheckpoint(host:OrdinaryDentCheckpointHost,repo:ReturnType<typeof makeDentLabRepository>,codec:ExpeditionCodecProvider=legacyExpeditionCodec,entryOptions:()=>WindowEntry=()=>({})){
  let pending:symbol|null=null;
  return {offer(){
   try{
@@ -54,7 +55,7 @@ export function createOrdinaryDentCheckpoint(host:OrdinaryDentCheckpointHost,rep
     if(!validPairId(targetId)){clear();return refused('invalid-target');}
     let verified:SlotBytes|null=null,verifiedLive:string|null=null,storage:Storage|undefined,checkpointAttempted=false,checkpointed=false,releaseAttempted=false,outcome:Handoff={kind:'refused'},reason:Status='source-not-qualified';
     const key=saveKey(owner.slotId);
-    const guard=()=>selected()&&freezeHeld()&&storage!==undefined&&localStorage===storage;
+    const guard=()=>selected()&&freezeHeld()&&storage!==undefined&&localStorage===storage&&expeditionCodecCurrent(codec,saveClochesSession(owner.session));
     const finish=():OrdinaryDentCheckpointOutcome=>{
      // A failed/partial writer or concurrently changed pair cannot be silently resumed.
      // Likewise, once release was invoked we leave the ownership barrier held for recovery.
@@ -66,12 +67,12 @@ export function createOrdinaryDentCheckpoint(host:OrdinaryDentCheckpointHost,rep
     try{
      storage=localStorage;
      if(!host.freeze(owner)||!guard()||!nativeDentPassage(expeditionSession(owner.session)))return finish();
-     const entry=readCarnet(owner.slotId,true),pair=slotBytes(storage,key);
+     const entry=readCarnet(owner.slotId,true,{...entryOptions(),...expeditionCodecOptions(codec)}),pair=slotBytes(storage,key);
      if(!samePair(pair,entry.bytes)||!entry.session||entry.future||entry.divergent||pair.raw===null||
-       entry.selectedRaw!==pair.raw||!entry.canRotate(pair.raw)||!sameLineage(entry.session,owner.session)||[pair.raw,pair.backup].some(raw=>raw!==null&&readExpeditionSave(raw).kind!=='legacy')||
+       entry.selectedRaw!==pair.raw||!entry.canRotate(pair.raw)||!sameLineage(entry.session,owner.session)||[pair.raw,pair.backup].some(raw=>raw!==null&&readExpeditionSave(raw,codec).kind!=='legacy')||
        owner.writer.changed(storage)||!guard())return finish();
      const intended=saveClochesSession(owner.session);
-     if(readExpeditionSave(intended).kind!=='legacy'||!samePair(slotBytes(storage,key),pair)||!guard())return finish();
+     if(readExpeditionSave(intended,codec).kind!=='legacy'||!samePair(slotBytes(storage,key),pair)||!guard())return finish();
      verified=pair;verifiedLive=intended;
      // No cached ACK can serve as confirmation: even a normal no-op must advance the receipt
      // by exactly one. This does not alter the historic non-atomic backup rotation policy.
@@ -86,7 +87,7 @@ export function createOrdinaryDentCheckpoint(host:OrdinaryDentCheckpointHost,rep
       active:()=>selected()?{id:owner.slotId,session:owner.session}:null,
       locked:guard,
       leave:async()=>{if(!guard())return false;releaseAttempted=true;return await host.release(owner)&&guard();}
-     });
+     },codec,entryOptions);
      reason='handoff-refused';
      if(!source||!source.confirm(true)||!guard())return finish();
      outcome=await source.handoff(repo,targetId,ensureModels);
