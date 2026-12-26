@@ -1,4 +1,4 @@
-import {expeditionCodecFor,legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
+import {expeditionCodecCurrent,expeditionCodecFor,legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 /** LAB only: authentic sealed Massif admission and one native repair command.
  * No ordinary-world entry, movement, UI or production activation. */
 import {isMassifChantierLabRepository,readMassifChantierLabCopies,type MassifChantierLabRepository} from './expedition-massif-store.ts';
@@ -73,19 +73,31 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    const subject:CanonicalCandidateSubject=Object.freeze({owner:Object.freeze({}),epoch:Object.freeze({}),session});
    const binding:MassifTargetBinding=Object.freeze({kind:'massif-target',subject,raw:expected.primary});a.binding=binding;
    a.mounted=expected;
-   const exact=()=>{if(!owns()||a.invalid)return false;try{if(a.dynamic?JSON.stringify(session)===a.stamp:saveExpedition(session)===expected.primary)return true;}catch{}a.invalid=true;return false;};
+   // The first complete native/cryptographic read above admits these exact
+   // bytes and this owner. During synchronous model preparation, an unchanged
+   // paid J6 owner can be identity-checked by its *entire* enumerable session
+   // (as the existing live owner does), plus fresh actual pack admission.
+   // This is not a cache across owners or mutations. Full native bytes are
+   // checked at both real installation boundaries below, and all three sealed
+   // pair readExact checks, stage captures and writer/CAS guards stay intact.
+   const j6Initial=session.cloches.world.j6?.version===2?JSON.stringify(session):undefined;
+   const exact=()=>{if(!owns()||a.invalid)return false;try{
+    const matches=a.dynamic?JSON.stringify(session)===a.stamp:j6Initial!==undefined?expeditionCodecCurrent(expeditionCodecFor(session),expected.primary,expected.backup)&&JSON.stringify(session)===j6Initial:saveExpedition(session)===expected.primary;
+    if(matches)return true;
+   }catch{}a.invalid=true;return false;};
+   const exactNative=()=>{if(!exact())return false;if(j6Initial===undefined)return true;try{if(saveExpedition(session)===expected.primary&&exact())return true;}catch{}a.invalid=true;return false;};
    a.exact=exact;
    bindings.set(binding,Object.freeze({live:exact,subject,raw:expected.primary}));
    const stage=createExpeditionStaticStage(host.scene,()=>exact()?subject:null,options);a.stage=stage;
    const [receipt,proof]=await Promise.all([stage.prepare(),host.prepare(binding)]);
-   if(!receipt||!proof||!exact()||!await readExact()||!exact()||!stage.valid(receipt)||!host.ready(proof,binding))return null;
+   if(!receipt||!proof||!exact()||!await readExact()||!exactNative()||!stage.valid(receipt)||!host.ready(proof,binding))return null;
    const claim=host.claim(proof,binding);if(!claim)return null;a.claim=claim;
    if(!stage.show(receipt)||!exact()||!claim.attachStage(stage.group)||!stage.valid(receipt)||!claim.modelCurrent(true))return null;
    if(!await readExact()||!exact()||!stage.valid(receipt)||!claim.modelCurrent(true))return null;
    const lease=stage.acquireLive(receipt,()=>a.mounted!.revision);if(!lease)return null;a.lease=lease;
    const runtime:Runtime=Object.freeze({session,sync:()=>exact()&&lease.current()&&claim.modelCurrent(false),frameToken:()=>exact()?lease.frameToken():null,
     actionReady:()=>!busy&&!a.mutating&&active?.attempt===a&&exact()&&lease.current(true)&&claim.actionReady(true)});
-   if(!exact()||!claim.bind(runtime,stage.group)||!exact()||!lease.current(true)||!claim.modelCurrent(true))return null;
+   if(!exact()||!claim.bind(runtime,stage.group)||!exact()||!lease.current(true)||!claim.modelCurrent(true)||j6Initial!==undefined&&!exactNative())return null;
    const owner:Owner=Object.freeze({session,runtime,acknowledged:()=>structuredClone(a.mounted!)});
    active={attempt:a,owner};installed=true;return owner;
   }catch{return null;}
