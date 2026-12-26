@@ -2500,6 +2500,8 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     return labHostPromise??=Promise.all([import('./canonical-alpine-host.ts'),import('./canonical-alpine-sea.ts'),import('./massif-surface-material.ts')]).then(([models,water,surface])=>{
       if(dead)return null;labSurface=surface;alpineSea=water.createCanonicalAlpineSea(sea,seaMat);
       return labHost=models.createCanonicalAlpineHost({reader:labReader,scene:stage,actorCarrier:entity.model,boatGroup:skiff.group,boatMeshes:canotMeshes,
+       campCamera:()=>{const v=labMountainView().snapshot();return v?.mode==='close'?{cameraId:v.cameraId,projection:v.projection,inverse:v.inverse,width:v.width,height:v.height}:null;},
+       campHit:(x,y)=>labMountainView().mode()==='close'?labMountainView().pick(x,y):null,
        hero:()=>{const model=heroDisplay.model();return model?loadedHeroes.get(model):undefined;},boat:()=>canotModel,
        requestModels(retry){void heroDisplay.request(retry);preloadCanot(retry);},modelsFailed:()=>heroDisplay.status()==='indisponible'||!canotModel&&canotAttempted&&!canotLoading&&canvas.dataset.canot==='indisponible',draw:drawAlpine,disposeDisplay:clearAlpineDisplay});
     });

@@ -3,14 +3,15 @@
 import {isMassifChantierLabRepository,readMassifChantierLabCopies,type MassifChantierLabRepository} from './expedition-massif-store.ts';
 import {samePairRecord,validPairId,type ExpeditionRecord} from './expedition-dent-store.ts';
 import {readNativeMassifChantierSave,saveExpedition} from './expedition-save.ts';
-import {repairNativeChantier,enableNativeCombe,gatherNativeCombe} from './expedition-massif-camp.ts';
+import {repairNativeChantier,enableNativeCombe,gatherNativeCombe,previewNativeMassifCamp,placeNativeMassifCamp,type CampKind} from './expedition-massif-camp.ts';
 import {stepExpeditionSession} from './expedition-session.ts';
 import {interactNativeMassif,nativeMassifDockTarget,nativeMassifPassage} from './expedition-massif.ts';
 import {interactNativeDent,nativeDentDockTarget} from './expedition-dent.ts';
 import type {Helm,NavPoint} from './navigation.ts';
 import {craftNativeChantierCape} from './expedition-massif-craft.ts';
 import {createExpeditionStaticStage,type AlpineLiveLease} from './alpine-static-stage.ts';
-import {isCanonicalAlpineHost,presentedStageCurrent,type CanonicalAlpineHost,type CanonicalAlpineClaim,type CanonicalCandidateSubject,type CanonicalRuntimeView} from './canonical-alpine-host.ts';
+import {isCanonicalAlpineHost,presentedStageCurrent,type CanonicalAlpineHost,type CanonicalAlpineClaim,type CanonicalCandidateSubject,type CanonicalRuntimeView,type CanonicalCampPick} from './canonical-alpine-host.ts';
+import {costs} from './world.ts';
 import type {AlpineAssetKey} from './alpine-assets.ts';
 export type MassifTargetBinding=Readonly<{kind:'massif-target';subject:CanonicalCandidateSubject;raw:string}>;
 type BindingEvidence=Readonly<{live:()=>boolean;subject:CanonicalCandidateSubject;raw:string}>;
@@ -29,17 +30,20 @@ type Owner=Readonly<{session:CanonicalCandidateSubject['session'];runtime:Runtim
 type Stage=ReturnType<typeof createExpeditionStaticStage>;
 type Attempt={token:object;cancelled:boolean;invalid:boolean;dynamic:boolean;mutating:boolean;stamp?:string;mounted?:ExpeditionRecord;exact?:()=>boolean;binding?:MassifTargetBinding;stage?:Stage;claim?:CanonicalAlpineClaim;lease?:AlpineLiveLease};
 type Command={old:Attempt;cancelled:boolean};
+export type MassifCampQuote=Readonly<{kind:CampKind;point:Readonly<NavPoint>;angle:number;cost:Readonly<{bois:number;pierre:number;fibre:number}>}>;
+type CampQuoteRecord={owner:Owner;claim:CanonicalAlpineClaim;pick:CanonicalCampPick;quote:MassifCampQuote};
+type CampQuoteResult={ok:true;why:string;quote:MassifCampQuote}|{ok:false;why:string};
 type CommandResult=Readonly<{status:'refused-no-write'|'uncertain-recovery'|'committed-unmounted'|'committed-owner-awaiting-frame';owner?:Owner;row?:ExpeditionRecord}>;
 export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host:CanonicalAlpineHost,options:{urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number}={}){
  if(!isMassifChantierLabRepository(repo)||!isCanonicalAlpineHost(host))throw Error('Propriétaire Massif non émis.');
- let pending:Attempt|undefined,active:{attempt:Attempt;owner:Owner}|undefined,busy:Command|undefined;
+ let pending:Attempt|undefined,active:{attempt:Attempt;owner:Owner}|undefined,busy:Command|undefined,campQuote:CampQuoteRecord|undefined;
  function retire(a:Attempt){
   a.cancelled=true;if(a.binding)bindings.delete(a.binding);
   try{a.lease?.dispose();}catch{}try{a.stage?.dispose();}catch{}try{a.claim?.retire();}catch{}try{if(a.binding)host.cancel(a.binding);}catch{}
  }
  function release(a:Attempt){if(reservations.get(repo)===a.token)reservations.delete(repo);}
  function close(){
-  if(busy)busy.cancelled=true;
+  campQuote=undefined;if(busy)busy.cancelled=true;
   if(pending){retire(pending);return;}
   if(active){const a=active.attempt;active=undefined;try{retire(a);}finally{if(!busy)release(a);}}
  }
@@ -88,25 +92,25 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
  }
  const refused=():CommandResult=>Object.freeze({status:'refused-no-write'});
  function retireOld(a:Attempt){if(active?.attempt===a)active=undefined;retire(a);}
- async function command(owner:Owner,explicit:boolean,kind:'repair'|'cape'|'travel'):Promise<CommandResult>{
-  if(explicit!==true||busy||pending||!active||active.owner!==owner||active.attempt.mutating)return refused();
+ async function command(owner:Owner,explicit:boolean,kind:'repair'|'cape'|'travel'|'camp',camp?:CampQuoteRecord):Promise<CommandResult>{
+  if(explicit!==true||kind==='camp'&&!camp||busy||pending||!active||active.owner!==owner||active.attempt.mutating)return refused();
   // Reserve before any renderer or scene getter can synchronously re-enter.
-  const a=active.attempt,cmd:Command={old:a,cancelled:false};busy=cmd;
+  const a=active.attempt,cmd:Command={old:a,cancelled:false};busy=cmd;campQuote=undefined;
   let detached:Stage|undefined,ticket:MassifCommandCandidate|undefined,writeAttempted=false,durable:ExpeditionRecord|undefined;
   const identity=()=>!cmd.cancelled&&busy===cmd&&active?.attempt===a&&active.owner===owner&&reservations.get(repo)===a.token&&!a.invalid;
   try{
    const {claim,lease,stage,binding}=a;
-   if(!claim||!lease||!stage||!binding||!identity()||!isCurrentMassifTargetBinding(binding)||!lease.current(true)||!identity()||!claim.actionReady(true)||!identity())return refused();
+   if(!claim||!lease||!stage||!binding||kind==='camp'&&(!camp||camp.owner!==owner||camp.claim!==claim||!claim.campPickCurrent(camp.pick))||!identity()||!isCurrentMassifTargetBinding(binding)||!lease.current(true)||!identity()||!claim.actionReady(true)||!identity())return refused();
    const frame=lease.frameToken(),root=stage.group();if(!frame||!root||!identity())return refused();
    const nonce=presentedStageCurrent(claim,root,frame,binding.subject);if(!nonce||!identity())return refused();
    // Full old geometry proof is required for the explicit debit, not just
    // the shallow existing frame stamp or prospective mesh.
-   const current=()=>identity()&&isCurrentMassifTargetBinding(binding)&&lease.current(true)&&identity()&&lease.frameToken()===frame&&presentedStageCurrent(claim,root,frame,binding.subject)===nonce&&identity();
+   const current=()=>identity()&&isCurrentMassifTargetBinding(binding)&&(kind!=='camp'||!!camp&&claim.campPickCurrent(camp.pick))&&lease.current(true)&&identity()&&lease.frameToken()===frame&&presentedStageCurrent(claim,root,frame,binding.subject)===nonce&&identity();
    const expected=owner.acknowledged();
    const sourceRaw=saveExpedition(owner.session),read=readNativeMassifChantierSave(sourceRaw);if(read.kind!=='composite'||!current())return refused();
    const next=read.session;
    if(kind==='travel'&&!(next.massif?.trip?nativeMassifDockTarget(next)==='dent':nativeMassifPassage(next)))return refused();
-   const result=kind==='repair'?repairNativeChantier(next,true):kind==='cape'?craftNativeChantierCape(next,true):interactNativeMassif(next);
+   const result=kind==='repair'?repairNativeChantier(next,true):kind==='cape'?craftNativeChantierCape(next,true):kind==='camp'&&camp?placeNativeMassifCamp(next,camp.quote.kind,camp.pick.point,camp.quote.angle):interactNativeMassif(next);
    if(!result.ok)return refused();
    const raw=saveExpedition(next);if(raw===expected.primary)return refused();
    const subject:CanonicalCandidateSubject=Object.freeze({owner:Object.freeze({}),epoch:Object.freeze({}),session:next});
@@ -186,6 +190,24 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    if(nativeDentDockTarget(s)==='goulet'||nativeMassifPassage(s))return false;return interactNativeDent(s).ok;
   });
  }
+ function quoteCamp(owner:Owner,kind:CampKind,x:number,y:number,angle=0):CampQuoteResult{
+  campQuote=undefined;const denied=(why:string)=>({ok:false as const,why});
+  if(busy||pending||!active||active.owner!==owner||!active.attempt.dynamic||active.attempt.mutating||!['toit','feu'].includes(kind)||!Number.isFinite(angle))return denied('Visa le chantier à pied.');
+  const a=active.attempt;a.mutating=true;
+  try{
+   const claim=a.claim;if(!claim||!identity(a,owner)||!a.exact?.()||!a.lease?.current(true)||!identity(a,owner)||!claim.actionReady(true))return denied('Rendu du chantier indisponible.');
+   const pick=claim.pickCamp(x,y);if(!pick||!claim.campPickCurrent(pick)||!identity(a,owner)||!a.exact?.())return denied('Vise le terrain en vue rapprochée.');
+   const result=previewNativeMassifCamp(owner.session,kind,pick.point,angle);if(!result.ok)return denied(result.why);
+   if(!claim.campPickCurrent(pick)||!a.exact?.()||!identity(a,owner))return denied('Visée périmée.');
+   const p=costs[kind],quote:MassifCampQuote=Object.freeze({kind,point:Object.freeze({x:pick.point.x,z:pick.point.z}),angle,cost:Object.freeze({bois:p.bois,pierre:p.pierre,fibre:p.fibre})});
+   campQuote={owner,claim,pick,quote};return {ok:true,why:result.why,quote};
+  }catch{return denied('Visée indisponible.');}finally{a.mutating=false;}
+ }
+ function cancelCamp(){campQuote=undefined;}
+ function placeCamp(owner:Owner,quote:MassifCampQuote,explicit:boolean){
+  if(explicit!==true||!campQuote||campQuote.quote!==quote||campQuote.owner!==owner)return Promise.resolve(refused());
+  const record=campQuote;campQuote=undefined;return command(owner,explicit,'camp',record);
+ }
  function enableCombe(owner:Owner,explicit:boolean){return explicit===true&&mutate(owner,true,()=>enableNativeCombe(owner.session,true).ok);}
  function gather(owner:Owner,id?:string){return mutate(owner,true,()=>gatherNativeCombe(owner.session,id).ok);}
  async function save(owner:Owner){
@@ -210,5 +232,5 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    return false;
   }finally{if(busy===cmd)busy=undefined;if(active?.attempt!==a)release(a);}
  }
- return Object.freeze({open,current:()=>active?.owner??null,close,activate,step,interact,enableCombe,gather,save,repair:(owner:Owner,explicit:boolean)=>command(owner,explicit,'repair'),cape:(owner:Owner,explicit:boolean)=>command(owner,explicit,'cape'),travel:(owner:Owner,explicit:boolean)=>command(owner,explicit,'travel')});
+ return Object.freeze({open,current:()=>active?.owner??null,close,activate,step,interact,enableCombe,gather,save,quoteCamp,placeCamp,cancelCamp,repair:(owner:Owner,explicit:boolean)=>command(owner,explicit,'repair'),cape:(owner:Owner,explicit:boolean)=>command(owner,explicit,'cape'),travel:(owner:Owner,explicit:boolean)=>command(owner,explicit,'travel')});
 }
