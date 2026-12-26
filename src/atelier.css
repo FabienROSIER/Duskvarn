@@ -188,6 +188,9 @@
 /* Production comparisons use the unchanged Mur figure/short landscape layout. */
 #recipes .camp-card [data-production-compare]{min-height:44px}
 #recipes .camp-card [data-production-compare]:enabled{background:none;color:var(--night);border:1px solid #786041;clip-path:none;outline-offset:-3px}
+@media (orientation: landscape) and (max-height: 420px) {
+  .production-compare-panel figure { scroll-margin-block: 4px; }
+}
 
 /* Only the bench2 recipe disclosure spans its existing grid, no change to the
    recipe price, button, or shared Mur/production responsive figure rules. */

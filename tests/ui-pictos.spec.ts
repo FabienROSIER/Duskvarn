@@ -17,11 +17,18 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
    for(const id of Object.keys(costs)){
     const button=page.locator(`[data-build="${id}"]`);
     await expect(button).toBeVisible();await expect(button.locator('svg')).toHaveAttribute('aria-hidden','true');
-    await expect(button.locator('use')).toHaveAttribute('href',`#plan-${id}`);
+    await expect(button.locator('use')).toHaveAttribute('href',`#plan-${id==='etabli'?'etabli2':id}`);
     expect(await button.locator('svg').evaluate(svg=>svg.getBoundingClientRect().width)).toBeGreaterThanOrEqual(20);
    }
    await expect(page.getByRole('button',{name:'Porte',exact:true})).toBeVisible();
    await page.screenshot({path:info.outputPath('plans.png')});
+   const target=page.locator('[data-build=etabli]');
+   await expect(target).toHaveAccessibleName('Établi II');
+   await target.scrollIntoViewIfNeeded();await target.tap();
+   await expect(target).toHaveAttribute('aria-pressed','true');
+   await expect(page.locator('#build-selected-name')).toHaveText('Établi II');await expect(page.locator('#build-selected-icon')).toHaveAttribute('href','#plan-etabli2');
+   await expect(page.locator('#build-help-name')).toHaveText('Établi II');
+   if(viewport.width===320){await expect(page.locator('#change-build-plan')).toBeFocused();await page.locator('#change-build-plan').tap();}
    const door=page.getByRole('button',{name:'Porte',exact:true});
    await door.focus();await door.press('Enter');
    await expect(page.locator('[data-build=porte]')).toHaveAttribute('aria-pressed','true');

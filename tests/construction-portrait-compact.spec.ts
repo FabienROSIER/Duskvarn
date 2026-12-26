@@ -44,7 +44,7 @@ test('portrait court : choix compact, trois commandes tactiles, ancrage et refus
  const saved=restore((await page.evaluate(k=>localStorage.getItem(k),key))!)!;expect(saved.buildings).toEqual(s.buildings);expect(saved.bag).toEqual(s.bag);
  await page.screenshot({path:info.outputPath('compact-refus-320.png')});
  await toggle.tap();await expect(catalogue).toBeVisible();await expect(toggle).toHaveAttribute('aria-expanded','true');
- await catalogue.locator('[data-build="etabli"]').tap();await expect(catalogue).toBeHidden();await expect(page.locator('#build-selected-name')).toHaveText('Établi');
+ await catalogue.locator('[data-build="etabli"]').tap();await expect(catalogue).toBeHidden();await expect(page.locator('#build-selected-name')).toHaveText('Établi II');await expect(page.locator('#build-selected-icon')).toHaveAttribute('href','#plan-etabli2');
  await page.locator('#cancel-build').tap();await page.locator('#build').tap();await expect(catalogue).toBeVisible();
 });
 test('paysage : catalogue et contrôles historiques restent visibles après sélection',async({page})=>{
