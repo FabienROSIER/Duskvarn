@@ -3,7 +3,7 @@ import {legacyBuildingShore} from './rive-ouvrages.ts';
 import { heightAt, radiusAt } from './terrain.ts';
 import {shoalHeight,shoalRadius} from './shoal.ts';
 import {rivageGouletLine} from './navigation.ts';
-import { atSea, boatPose, CAMP_REACH, crateResources, currentRivageGouletLeg, dist, FIRE_COVER_RADIUS, REFUGE_FIRE_RADIUS, islandRadius, islandToLocal, islandToWorld, navigationUnlocked, placedCounterweightMark, worldCableStatus, type IslandId, type Passage, type P, type State } from './world.ts';
+import { atSea, boatPose, CAMP_REACH, crateResources, currentRivageGouletLeg, dist, FIRE_COVER_RADIUS, REFUGE_FIRE_RADIUS, islandRadius, islandToLocal, islandToWorld, navigationUnlocked, placedCounterweightMark, production, worldCableStatus, type Building, type IslandId, type Passage, type P, type State } from './world.ts';
 
 export type CarnetRepere = 'refuge' | 'treuil' | 'stèle' | 'camp';
 type Mark = { id: string; x: number; y: number; label: string };
@@ -216,8 +216,30 @@ function knownBasalt(s:State):number|null{
   const reserve=s.shoal.nodes.find(n=>n.id===s.shoal.reserve.id);
   return reserve&&(s.shoalReserveSeen||reserve.left<reserve.max||(s.cable&&s.cable.phase!=='aReparer'))?reserve.left:null;
 }
-export function shoreRelays(s:State){
-  if(!s.shoalVisited||!navigationUnlocked(s)||atSea(s))return null;
+type RelayRecipe=NonNullable<ReturnType<typeof production>>['recipe'];
+export type RelayLot={job:RelayRecipe['job'];name:RelayRecipe['name'];output:RelayRecipe['output'];amount:number;count:number;minSeconds:number;maxSeconds:number};
+/** Observe already paid lots only. Maturity is not a promise of collection,
+ * access or capacity; all transfers still require the native local action. */
+export function relayLots(buildings:readonly Building[],time:number):RelayLot[]{
+  const groups=new Map<string,RelayLot>();
+  for(const b of buildings){
+    const lot=production(b,time);
+    if(!lot)continue;
+    const {recipe}=lot,seconds=Math.ceil(lot.remaining),key=recipe.job+':'+(seconds===0?'mature':'pending');
+    const group=groups.get(key);
+    if(group){group.count++;group.amount+=recipe.amount;group.minSeconds=Math.min(group.minSeconds,seconds);group.maxSeconds=Math.max(group.maxSeconds,seconds);}
+    else groups.set(key,{job:recipe.job,name:recipe.name,output:recipe.output,amount:recipe.amount,count:1,minSeconds:seconds,maxSeconds:seconds});
+  }
+  return [...groups.values()];
+}
+export function relayLotText(lot:RelayLot):string{
+  const mature=lot.maxSeconds===0,subject=lot.count===1?'Lot'+(mature?' mûr':' en cours'):lot.count+' lots'+(mature?' mûrs':' en cours');
+  const output=lot.amount+' '+(lot.output==='baies'?'baies':lot.output+(lot.amount>1?'s':''));
+  const range=lot.minSeconds===lot.maxSeconds?String(lot.maxSeconds):lot.minSeconds+'–'+lot.maxSeconds;
+  return subject+' · '+lot.name+' · '+output+' · '+(mature?'Retrait sur place, selon place disponible.':range+' s jeu');
+}
+export function shoreRelays(s:State,excursionActive=false){
+  if(excursionActive||!s.shoalVisited||!navigationUnlocked(s)||atSea(s))return null;
   const dockStones=worldCableStatus(s).auQuai;
   return (['home','shoal'] as const).map(id=>{
     const buildings=s.buildings.filter(b=>legacyBuildingShore(b)===id);
@@ -226,7 +248,9 @@ export function shoreRelays(s:State){
       buildings.some(b=>b.kind==='toit'&&dist(f,b)<FIRE_COVER_RADIUS));
     const box=buildings.find(b=>b.kind==='casier');
     const stock=box?Object.fromEntries(crateResources.map(k=>[k,box.crate?.[k]??0])) as Record<typeof crateResources[number],number>:null;
+    const lots=relayLots(buildings,s.t);
     return {id,shelter:covered?'covered':fires.length?'fire':'none',stock,basalt:id==='shoal'?knownBasalt(s):null,
+      ...(lots.length?{lots}:{}),
       ...(id==='shoal'&&dockStones>0?{dockStones}:{}),
       ...(id==='shoal'&&(knownBasalt(s)!==null||s.carrelet?.state.block.place==='mounted')?{defile:true as const}:{})};
   });

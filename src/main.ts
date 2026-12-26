@@ -1,3 +1,7 @@
+import {appendBenchComparison,benchComparisonEligible,benchOnCurrentShore} from './bench-comparison.ts';
+import {appendProductionComparison,productionComparisonEligible} from './production-comparison.ts';
+import {appendMurComparison,murComparisonEligible} from './mur-comparison.ts';
+import {doorActionIcon,doorCampIdentity} from './door-ui.ts';
 import {gearPauseStatus,type GearVisualStatus} from './hero-base-gear.ts';
 import {j3Candidates,j3ConfirmationReady} from './construction-j3-ui.ts';
 import {j3AssetBarrier,j3MountKey} from './construction-j3-render.ts';
@@ -44,7 +48,7 @@ import {bindBuildTap} from './construction-tap.ts';
 import {bearing,screenOctant,steleBehindRefuge,createHudFrameStamp} from './hud-directions.ts';
 import {DEFAULT_MIX,readMix,saveMix,type Mix} from './settings.ts';
 import {mapSheet} from './carnet.ts';
-import {setupChart} from './carte-ui.ts';
+import {setupChart,maritimePassageDirection} from './carte-ui.ts';
 import {makeRenderer} from './render.ts';
 import {lisiereAssetBarrier,patelleAssetBarrier,fendAssetBarrier,vestigesAssetBarrier,refugeAssetBarrier} from './lisiere-display.ts';
 import {createSoundscape,swingCue,worldCue,type SoundId} from './audio.ts';
@@ -59,7 +63,7 @@ import {quayRivageBlocked,nearReturnQuay as nearNativeReturnQuay} from './quai-r
 import {detailFixationCaisson,siteCite} from './cite.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {aideOuvrageGoulet,annulerFixation,fixerCaisson,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,scierieCrateWood,jobs,production,coveredSawing,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,scierieCrateWood,jobs,production,coveredSawing,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 import {chalkSite,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
 import {buildingMoveEligibility,constructionGround,resolveWallJoint} from './world.ts';
@@ -1256,6 +1260,7 @@ function hud(){
     const work=!trip.atSea&&!trip.action?forgeAction(session):null,learn=!work&&!trip.atSea&&!trip.action&&chalkAvailable(session);
     const label=trip.atSea?(trip.action?'Accoster':'À la barre'):(trip.action?'Rembarquer':work?.label??(learn?'Étudier le calcaire':'Agir'));
     const actionButton=$<HTMLButtonElement>('gather');
+    actionButton.querySelector('use')!.setAttribute('href',doorActionIcon(null));
     actionButton.querySelector('span')!.textContent=label;actionButton.setAttribute('aria-label',label);
     actionButton.removeAttribute('aria-describedby');actionButton.removeAttribute('data-resource-target');
     actionButton.disabled=trip.atSea&&!trip.action||forgeModelBlocked();
@@ -1329,7 +1334,7 @@ function hud(){
       const inShadow=reefShelter(s.chart,s.player)>.45;
       const route=voyage.pontonCite?'Passe de Duskvarn':voyage.passage==='large'?'Large':'Chenal';
       const seaNotice=route+' · '+(inShadow?'Abri du récif':voyage.exposure>.54?'Embruns forts':'Embruns faibles')+
-        ' · '+Math.abs(voyage.speed).toFixed(1)+' m/s';
+        ' · '+Math.abs(voyage.speed).toFixed(1)+' m/s · '+maritimePassageDirection(voyage);
       if(voyageInfo.textContent!==seaNotice)voyageInfo.textContent=seaNotice;
     }else{
       const preview=passagePreview(s);
@@ -1524,7 +1529,17 @@ function hud(){
   if(cableTransitBarrier()){description='Transit conservé · '+cableTransitMessage();direction=null;}
   const refugeWaiting=creatureBlocked()==='refuge'&&canvas.dataset.refugeRoche!=='indisponible';
   if(refugeWaiting){description='Refuge sous roche · modèle Blender en chargement';direction=null;objectivePoint=null;hint.hidden=false;}
-  if(hintStamp.take(tick))bearing(hint,refugeWaiting?description:passReady?'Une passe s’ouvre au large.':description,refugeWaiting||passReady?null:direction);
+  if(hintStamp.take(tick)){
+    const fieldText=passReady&&!refugeWaiting?'Une passe s’ouvre au large.':description;
+    // Supplement only the calm local action strip, after all mission, danger,
+    // weather, navigation and model arbiters. The Agir label remains native.
+    const node=foot?.kind==='gather'?reach(s):undefined;
+    const cycleAllowed=s.dawn&&!!foot&&!buildActive()&&!surveying&&!blocked()&&calm&&!passReady&&!refugeWaiting&&
+      !pontonBlocked()&&!cableTransitBarrier()&&!ouvrage&&!localCargo&&direction===null&&objectivePoint===null&&
+      (!note.textContent?.trim()||note.hidden)&&!fireDetersEnemy&&!(s.enemy&&dist(s.enemy,s.player)<7)&&$('watch').hidden&&
+      (!node||!axeReason({kind:'gather',resource:node.kind}));
+    bearing(hint,resourceCycleHud(s,fieldText,cycleAllowed),refugeWaiting||passReady?null:direction);
+  }
   const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
   const actionLabel=passReady?'Prendre la passe':voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?(voyage.pontonCite?'Accoster au ponton':'Accoster'):'À la barre'):foot?.label??'Agir';
   // L’indication distante aide à s’orienter ; le bouton reste le geste à portée.
@@ -1532,6 +1547,8 @@ function hud(){
   const visibleActionLabel=ouvrage?.label??(namedHarvest?foot.hint.replace(' ','\n'):actionLabel);
   gatherButton.toggleAttribute('data-resource-target',namedHarvest);
   if(gatherLabel.textContent!==visibleActionLabel)gatherLabel.textContent=visibleActionLabel;
+  const actionIcon=doorActionIcon(ouvrage||passReady||voyage.atSea||buildActive()||surveying||blocked()?null:foot);
+  const actionUse=gatherButton.querySelector('use')!;if(actionUse.getAttribute('href')!==actionIcon)actionUse.setAttribute('href',actionIcon);
   const axeNode=foot?.kind==='gather'?reach(s):undefined;
   const invisibleCable=!!mode&&cableBuildBlocked(s,cableAssetsReady(),mode,getPlace())||foot?.kind==='carrelet'&&heavyCableCommandBlocked(s,cableAssetsReady(),foot.action);
   gatherButton.disabled=!!j2Mode&&$<HTMLButtonElement>('place').disabled||!!invisibleCable||cableTransitBarrier()||!passReady&&pontonBlocked()||refugeWaiting||voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action)||!!axeNode&&!!axeReason({kind:'gather',resource:axeNode.kind})||foot?.kind==='carrelet'&&!!carreletReason(foot.action)||!!foot&&!!quayReason(foot.kind);
@@ -1643,7 +1660,7 @@ $('attack').addEventListener('click',strike);
 const tabs=[...book.querySelectorAll<HTMLButtonElement>('nav button')];
 const benchPlan=$('book-bench-plan');
 let category=0;
-const benchOnShore=()=>s.buildings.some(b=>b.kind==='etabli'&&legacyBuildingShore(b)===s.region);
+const benchOnShore=()=>benchOnCurrentShore(s);
 function benchBagShortfall(){
   const short={...costs.etabli};
   for(const key of crateResources)short[key]=Math.max(0,short[key]-s.bag[key]);
@@ -1723,11 +1740,12 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const deck=b.kind==='caillebotis'&&b.angleSol!==undefined?deckIdentity(b.angleSol):null;
     title.textContent=(square?floorCampTitle(!!b.floorBearing):deck?.name??(b.kind==='fenetre'&&b.windowShutters!==undefined?'Mur à fenêtre II':buildingNames[b.kind]+(b.improved||b.braced||b.kind==='etabli'&&stock(s).bench2?' II':'')))+' n° '+b.id.slice(5);
     title.prepend(planIcon(square?floorCampIcon(!!b.floorBearing):deck?.icon??(b.kind==='fenetre'&&b.windowShutters!==undefined?'fenetre2':b.kind==='mur'&&b.braced?'mur2':b.kind==='etabli'&&stock(s).bench2?'etabli2':
-      b.kind==='jardin'&&b.improved?'jardin2':b.kind==='scierie'&&b.improved?'scierie2':b.kind)));
+      b.kind==='jardin'&&b.improved?'jardin2':b.kind==='scierie'&&b.improved?'scierie2':b.kind==='porte'?doorCampIdentity(b).icon:b.kind)));
     const range=document.createElement('span');
     range.textContent=distance.toFixed(1).replace('.',',')+' m';
     title.append(range);
     card.append(title);
+    if(b.kind==='porte'){const state=document.createElement('p');state.dataset.doorState=b.id;state.textContent=doorCampIdentity(b).label;card.append(state);}
     if(['mur','etabli','scierie','jardin'].includes(b.kind)){
       const up=!!(b.braced||b.improved||b.kind==='etabli'&&s.atelier?.bench2),visual=scene.stationVisual(s,b.id);
       const label=document.createElement('p');label.dataset.stationVisual=b.id;label.dataset.visual=visual;label.textContent=stationVisualLabel(up,visual);card.append(label);
@@ -1895,6 +1913,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         info.textContent='Mur II : repousse les charges interceptées du Fend-Sel.'+(why?' '+why:'');
         card.append(info);
         button('Renforcer · 2 planches + 1 corde','brace',!!why);
+        if(murComparisonEligible(s,b))appendMurComparison(card,b,()=>book.open&&!session.excursion&&murComparisonEligible(s,b));
       }
       const options=jobs.filter(j=>j.kind===b.kind);
       for(const j of options){
@@ -1906,7 +1925,10 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         const batchLabel=j.cost+' '+(j.input==='baies'?'baie':j.input)+' → '+j.amount+' '+(j.output==='planche'?'planches':j.output)+' · '+timing;
         button(batchLabel+(fromCrate?' · dont '+fromCrate+' du casier':''),fromCrate?'sciage-casier':j.job,!fromCrate&&s.bag[j.input]<j.cost);
       }
-      if(options.length&&!b.improved)button('Vitesse ×2 · 2 planches + 1 corde','improve',stock(s).planche<2||stock(s).corde<1);
+      if(options.length&&!b.improved){
+        button('Vitesse ×2 · 2 planches + 1 corde','improve',stock(s).planche<2||stock(s).corde<1);
+        if(productionComparisonEligible(s,b))appendProductionComparison(card,b,()=>book.open&&!session.excursion&&productionComparisonEligible(s,b));
+      }
       if(b.kind==='etabli'){
         const eligibility=buildingMoveEligibility(s,b.id),move=document.createElement('button');
         move.type='button';move.dataset.moveBuilding=b.id;move.textContent='Déplacer / pivoter · 0 matériau';
@@ -2076,7 +2098,9 @@ function drawBook(campFocus?:CampFocus){
       link.onclick=()=>openRecipeCrate(box.id,first);
       actions.append(button,link);card.append(actions);
     }else card.append(button);
-    localSupplyUI.attach(card,r.id,s);list.append(card);
+    localSupplyUI.attach(card,r.id,s);
+    if(benchComparisonEligible(s,r.id)){const owner=s;appendBenchComparison(card,()=>book.open&&category===1&&!session.excursion&&s===owner&&benchComparisonEligible(s,r.id));}
+    list.append(card);
   }
 }
 function selectTab(i:number){

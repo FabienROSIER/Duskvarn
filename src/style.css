@@ -296,6 +296,7 @@ input[type=number], select { min-height: 44px; border: 1px solid var(--line); bo
 #map-relays summary{display:list-item;padding:10px 0;min-height:44px;color:#5d3b20;font-weight:700;cursor:pointer}
 #map-relays summary:focus-visible{outline:2px solid #5d3b20;outline-offset:2px}
 .chart-relay-row{border-bottom:1px solid #77523445;padding:3px 0 4px}
+#map-relays [data-relay-lot]{line-height:1.65}
 #map-relays p{margin:5px 0 0;font-size:.72rem;line-height:1.28;color:#5d4434}
 @media (max-width:380px){.chart-sheet:has(#map-relays[open]) svg{max-height:144px}}
 @media (min-width:625px) and (orientation:landscape){

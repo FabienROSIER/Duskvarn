@@ -1,5 +1,13 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .136 — lot cumulatif, non publié
+
+- [x] Repartir de la .134 fusionnée et préserver les historiques, les gardes de modèles, les missions et les carnets.
+- [x] Intégrer les lots qualifiés : aube Fend-Sel, repousse/rendement local, productions des relais, porte ouverte/fermée, comparatifs réels Mur/Potager/Scierie/Établi et navigation libre.
+- [x] [Preuves ciblées des lots et qualification du candidat](docs/QA-136-CANDIDAT-25DEC.md). .135 est une étape LAB non publiée ; aucun J6/Massif ne fait partie de ce lot.
+- [ ] Vérifier la publication .134 sur son commit et manifeste réels ; qualifier intégralement la .136, sans fail/retry/skip/flaky.
+- [ ] Revue de la PR et décision de publication, recette de production indépendante, manifeste HTTP et smokes publics. Ne pas annoncer de version publique avant ces vérifications.
+
 ## .134 — staging LAB uniquement
 
 ### Fait sur l’union parent .133

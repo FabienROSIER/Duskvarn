@@ -1,0 +1,35 @@
+import {expect,test} from '@playwright/test';
+import {createHash} from 'node:crypto';
+import {newWorld,stock,serialize,restore} from '../src/world.ts';
+import {waitRefugeReady} from './refuge-ready.ts';
+const key='duskvarn-v1-1',asset=/\/assets\/ateliers-ameliorations-[^?]+\.glb(?:\?.*)?$/,photo=/\/assets\/comparatif-mur-[^?]+\.jpg(?:\?.*)?$/;
+for(const [width,height] of [[320,480],[844,390]])test.describe(`${width}×${height}`,()=>{
+ test.use({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ test('Mur I / II : vrai studio lazy, panne modèle, comparaison sans débit et achat exact après retry',async({page},info)=>{
+  test.setTimeout(90000);
+  const s=newWorld(118);Object.assign(s.player,{x:-9,z:14.3});s.axe=true;s.atelier={...stock(s),planche:20,corde:20};s.bag={bois:12,pierre:20,fibre:20,baies:6};
+  s.buildings.push({id:'pose-1',kind:'mur',x:-9,z:17,a:0},{id:'pose-2',kind:'etabli',x:-11,z:15,a:0},{id:'pose-3',kind:'scierie',x:-7,z:15,a:0},{id:'pose-4',kind:'jardin',x:-9,z:12,a:0});s.serial=4;
+  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
+  let attempts=0,photos=0;await page.route(asset,r=>++attempts===1?r.abort():r.continue());page.on('request',r=>{if(photo.test(r.url()))photos++;});
+  await page.goto('/');await page.locator('#continue').tap();await waitRefugeReady(page);
+  const scene=page.locator('#scene');await expect(scene).toHaveAttribute('data-station-upgrades','indisponible');await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();
+  const read=async()=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!,before=await read();
+  const card=page.locator('[data-camp-owner="pose-1"]'),toggle=card.locator('[data-mur-compare]'),buy=card.locator('[data-station-upgrade-action="brace"]'),panel=card.locator('.mur-compare-panel');
+  await expect(toggle).toBeEnabled();await expect(buy).toBeDisabled();await expect(panel).toBeHidden();await expect(panel.locator('img')).toHaveCount(0);expect(photos).toBe(0);
+  await toggle.scrollIntoViewIfNeeded();const box=(await toggle.boundingBox())!;expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(await toggle.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);
+  const response=page.waitForResponse(r=>photo.test(r.url())&&r.ok());await toggle.tap();const imgResponse=await response;
+  expect(createHash('sha256').update(await imgResponse.body()).digest('hex')).toBe('51471d74c262f6d97cab8b7f4fe46fd6f562db38a59c043aa961550112c1237b');
+  await expect(toggle).toHaveAttribute('aria-expanded','true');await expect(panel).toBeVisible();const img=panel.locator('img');await expect.poll(()=>img.evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth===1040&&e.naturalHeight===540)).toBe(true);
+  await expect(img).toHaveAttribute('alt',/Mur I.*Mur II/);await expect(panel.locator('figcaption')).toContainText('pas un ouvrage posé');await expect(panel.locator('.mur-compare-names')).toHaveText('Mur IMur II');
+  await expect(buy).toBeDisabled();expect(attempts).toBe(1);expect(photos).toBe(1);expect(serialize(await read())).toBe(serialize(before));
+  await panel.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('comparatif.png')});
+  await toggle.scrollIntoViewIfNeeded();await toggle.focus();await toggle.press('Enter');await expect(toggle).toBeFocused();await expect(panel).toBeHidden();await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await toggle.press('Enter');await expect(panel).toBeVisible();expect(photos).toBe(1);expect(attempts).toBe(1);
+  const retry=card.locator('[data-station-retry="pose-1"]');await retry.scrollIntoViewIfNeeded();await retry.tap();await expect(scene).toHaveAttribute('data-station-upgrades','blender');await expect(buy).toBeEnabled();expect(serialize(await read())).toBe(serialize(before));
+  await buy.scrollIntoViewIfNeeded();await buy.tap();await expect(card.locator('[data-station-visual="pose-1"]')).toHaveText('Niveau acquis II · modèle II Blender monté');
+  await expect(card.locator('[data-mur-compare]')).toHaveCount(0);await expect(scene).toHaveAttribute('data-station-upgrade-mur','1|0|0');
+  const after=await read();expect(after.atelier).toMatchObject({planche:18,corde:19});expect(after.bag).toEqual(before.bag);expect(after.buildings[0].braced).toBe(true);expect(after.buildings.slice(1)).toEqual(before.buildings.slice(1));expect(after.serial).toBe(before.serial);
+  await page.screenshot({path:info.outputPath('mur-II-monte.png')});
+ });
+});
