@@ -38,6 +38,9 @@ for(const [width,height] of [[320,480],[844,390]])test.describe('Aide thermique 
   test.setTimeout(80000);const {raw,s}=loadFixture(true);expect(forgeWarmth(s)).toEqual({covered:true,fire:false});expect(forgeAction(s)).toMatchObject({kind:'light',ready:true});
   await start(page,raw);const hint=page.locator('#hint'),scene=page.locator('#scene'),act=page.locator('#gather');
   await expect.poll(async()=>{await waitInPlace(page,80);return scene.getAttribute('data-fours-modele');},{timeout:14000}).toBe('blender');
+  // Model status is published in draw, after the HUD sample. The test clock
+  // is paused: give the actual next 130 ms HUD cadence time to see the model.
+  await waitInPlace(page,160);
   await expect(hint).toContainText('Froid · à couvert');await expect(hint).toContainText('Allumer l’ancien foyer · 1 bois');await expect(hint).toBeInViewport({ratio:1});await expect(act).toHaveAccessibleName('Allumer');await expect(act).toBeEnabled();await expect(page.locator('#sheltered small')).toHaveText('À couvert');
   await page.screenshot({path:info.outputPath('abri-avant.png')});await act.tap();await waitInPlace(page,2500);
   await expect(page.locator('#sheltered small')).toHaveText('Foyer abrité');await expect(hint).toContainText('Foyer abrité · canot au quai');await expect(hint).not.toContainText('Froid');await expect(hint).toBeInViewport({ratio:1});
