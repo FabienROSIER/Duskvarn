@@ -28,3 +28,16 @@ test('dormant Dent owner genuinely enters southern Cloches, saves mid-excursion 
  const ctrl=createCanonicalDentResume(q.repo,host),owner=await ctrl.open(q.row,true);assert.ok(owner);assert.ok(owner.session.cloches.excursion);assert.equal(presentationNativeAlpineOrdinary(owner.session),null);assert.ok(presentationNativeAlpineBorrowable(owner.session));const rt=owner.activateRuntime();assert.ok(rt&&host.draw(rt,0));const lease=await rt.borrowOrdinary(true);assert.ok(lease);const before=lease.session.cloches.world.t;stepExpeditionSession(lease.session,.25,{steer:0,throttle:0});assert.equal(lease.session.cloches.world.t,before+.25);const ack=await lease.close();assert.ok(ack);assert.equal(ack.revision,q.row.revision+1);assert.equal(ack.backup,q.row.primary);const restored=await ctrl.open(ack,true);assert.ok(restored?.session.cloches.excursion);assert.equal(saveExpedition(restored.session),ack.primary);
  }finally{host.dispose();rig.dispose();q.close();shim.restore();}
 });
+
+import {prepareMassifOrdinaryBorrow} from '../src/alpine-borrow-preparation.ts';
+for(const scenario of ['stable','dirty','rival'] as const)test('Massif ordinary preparation '+scenario+': exact committed row skips save; dirty uses real CAS; rival refusal never falls back',async()=>{
+ const shim=installAlpineImageShim(),rig=await canonicalTestRig(),host=createCanonicalAlpineHost(rig,{timeout:1500}),q=await makeTrialMassifOrdinaryFieldRepo();
+ try{const ctrl=createMassifTargetAdoption(q.repo,host),owner=await ctrl.open(q.row,true);assert.ok(owner&&host.draw(owner.runtime,0)&&ctrl.activate(owner,true));let saves=0,draws=0;
+  if(scenario==='dirty'){assert.ok(ctrl.step(owner,.25,{steer:0,throttle:0}));assert.notEqual(saveExpedition(owner.session),q.row.primary);}
+  let rival=q.row;if(scenario==='rival'){const read=readNativeMassifChantierSave(q.row.primary);assert.ok('session'in read);stepExpeditionSession(read.session,.5,{steer:0,throttle:0});rival=await q.repo.save(q.row,saveExpedition(read.session));}
+  const result=await prepareMassifOrdinaryBorrow({session:owner.session,acknowledged:owner.acknowledged,draw:()=>{draws++;return host.draw(owner.runtime,0);},save:()=>{saves++;return ctrl.save(owner);},borrow:()=>ctrl.borrowOrdinary(owner,true)});
+  assert.equal(saves,scenario==='dirty'?1:0);assert.equal(draws,scenario==='dirty'?2:1);
+  if(scenario==='rival'){assert.equal(result.kind,'borrow-refused');assert.deepEqual(await q.repo.get(q.row.id),rival);return;}
+  assert.equal(result.kind,'ready');assert.ok('lease'in result&&result.lease.active());assert.equal(result.lease.session,owner.session);assert.equal(ctrl.current(),null);assert.equal(owner.runtime.actionReady(),false);const row=await q.repo.get(q.row.id);assert.ok(row);assert.equal(row.revision,q.row.revision+(scenario==='dirty'?1:0));assert.equal(row.primary,saveExpedition(owner.session));assert.ok(await result.lease.abandon(true));
+ }finally{host.dispose();rig.dispose();q.close();shim.restore();}
+});

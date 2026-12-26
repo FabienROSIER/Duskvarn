@@ -1,3 +1,4 @@
+import {prepareMassifOrdinaryBorrow} from './alpine-borrow-preparation.ts';
 import {download,type WindowEntry} from './carnets-accueil.ts';
 import {inspectAlpinePairFile,preserveAlpinePairFile,MAX_ALPINE_PAIR_FILE} from './alpine-pair-files.ts';
 import {legacyExpeditionCodec,expeditionCodecOptions,expeditionNeedsJ6,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
@@ -430,9 +431,15 @@ export function createAlpineApp(ports:Ports){
   const rt=runtime(),s=session();if(!ports.borrowEnabled||!ports.mountOrdinary||!rt||!s||busy||paused||!host||!presentationNativeAlpineBorrowable(s)||!rt.actionReady())return;
   busy=true;clearControls();
   try{
-   if(!host.draw(rt,0)){showNotice('Rendu du rivage à rétablir.');paused=true;return;}
-   const saved=dent?await dent.save():!!massif&&!!controller&&await controller.save(massif);if(!saved||!host.draw(rt,0)){showNotice('Carnet alpin non confirmé · Sauver puis reprendre.');paused=true;return;}
-   const lease=dent?await dent.borrowOrdinary(true):massif&&controller?await controller.borrowOrdinary(massif,true):null;
+   let lease:OrdinaryCompositeLease|null=null;
+   if(massif&&controller){const owner=massif,c=controller,renderHost=host;
+    const result=await prepareMassifOrdinaryBorrow({session:s,acknowledged:()=>owner.acknowledged(),draw:()=>renderHost.draw(rt,0),save:()=>c.save(owner),borrow:()=>c.borrowOrdinary(owner,true)});
+    if(result.kind!=='ready'){showNotice(result.kind==='render-refused'?'Rendu du rivage à rétablir.':result.kind==='save-refused'?'Carnet alpin non confirmé · Sauver puis reprendre.':'Reprise ordinaire indisponible · carnet conservé.');paused=true;return;}lease=result.lease;
+   }else if(dent){
+    if(!host.draw(rt,0)){showNotice('Rendu du rivage à rétablir.');paused=true;return;}
+    if(!await dent.save()||!host.draw(rt,0)){showNotice('Carnet alpin non confirmé · Sauver puis reprendre.');paused=true;return;}
+    lease=await dent.borrowOrdinary(true);
+   }
    if(!lease){showNotice('Reprise ordinaire indisponible · carnet conservé.');paused=true;return;}
    if(!ports.mountOrdinary(lease)){await lease.abandon(true);showRecovery('Carnet sauvegardé · reprends-le au titre.');return;}
    dent=null;massif=null;controller=null;overlay.hidden=true;entry.hidden=true;resume.hidden=true;document.body.classList.remove('alpine-active');clearControls();
