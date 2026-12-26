@@ -1,12 +1,12 @@
-import {j6LabEnabled} from './j6-lab-mode.ts';
+import {j6LabEnabled,j6FeatureEnabled} from './j6-lab-mode.ts';
 import {readClochesSession,nomsExcursion} from './cloches-session.ts';
-import {slotBytes} from './carnet-ecriture.ts';
+import {slotBytes,type SlotBytes} from './carnet-ecriture.ts';
 import {hasWindowI} from './fenetre-display.ts';
-import {CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,futureCarnet,restore,type State} from './world.ts';
+import {CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY,isJ6Capability,futureCarnet,restore,type State} from './world.ts';
 
 export const ids=['1','2','3'];
 export const saveKey=(id:string)=>(j6LabEnabled?'duskvarn-j6-lab-v2-':'duskvarn-v1-')+id;
-export type CarnetConflictCandidate={source:'primary'|'backup';raw:string;label:string;capabilities:('forge'|'craie')[]};
+export type CarnetConflictCandidate={source:'primary'|'backup';raw:string;label:string;capabilities:('forge'|'craie'|'mezzanine')[]};
 export const newerCarnetMessage='Rouvre ce carnet avec une version plus récente du jeu.';
 // Identify a window capability independently of the asset lifecycle.
 // Default readers preserve both copies until the integrated caller proves availability.
@@ -30,17 +30,33 @@ export function windowShuttersModelUnavailable(raw:string|null):boolean{
   catch{return false;}
 }
 export type WindowEntry={guardedEntry?:boolean;modelReady?:boolean;shuttersReady?:boolean;j6LiveLabCodec?:true};
+/** The marker is only a request for models / preservation, never a playable decode. */
+export function j6LiveModelRequired(raw:string|null):boolean{
+  if(raw===null)return false;
+  try{const j=JSON.parse(raw);return j?.j6?.version===2||Array.isArray(j?.requires)&&j.requires.includes(CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY);}catch{return false;}
+}
+function claimsJ6(raw:string|null):boolean{
+  if(raw===null)return false;
+  try{const j=JSON.parse(raw);return !!j&&typeof j==='object'&&(Object.hasOwn(j,'j6')||Array.isArray(j.requires)&&j.requires.some(isJ6Capability));}catch{return false;}
+}
 export function readCarnet(id:string,withCloches=false,windowEntry:WindowEntry={}){
-  const bytes=slotBytes(localStorage,saveKey(id));
+  return readCarnetBytes(slotBytes(localStorage,saveKey(id)),withCloches,windowEntry,j6FeatureEnabled);
+}
+/** Pure byte selection; default and ordinary storage remain independent of admission. */
+export function readCarnetBytes(bytes:SlotBytes,withCloches=false,windowEntry:WindowEntry={},j6Enabled=false){
   const {raw,backup}=bytes;
-  const codec=j6LabEnabled&&windowEntry.j6LiveLabCodec?{j6LiveLabCodec:true as const}:{};
+  const codec=j6Enabled&&windowEntry.j6LiveLabCodec?{j6LiveLabCodec:true as const}:{};
   const qualified=(value:string|null)=>withCloches&&value?readClochesSession(value,codec):null;
   const current=qualified(raw),secondary=qualified(backup);
   const windowModelBlocked=windowEntry.guardedEntry
     ?!windowEntry.modelReady&&(windowIModelRequired(raw,current?.world??null)||windowIModelRequired(backup,secondary?.world??null))
     :windowWallModelUnavailable(raw)||windowWallModelUnavailable(backup);
   const shuttersModelBlocked=!(windowEntry.guardedEntry&&windowEntry.shuttersReady)&&(windowShuttersModelUnavailable(raw)||windowShuttersModelUnavailable(backup));
-  const future=shuttersModelBlocked||windowModelBlocked||(futureCarnet(raw,codec)&&!current)||(backup!==raw&&futureCarnet(backup,codec)&&!secondary);
+  const j6ModelBlocked=j6Enabled&&!windowEntry.j6LiveLabCodec&&(j6LiveModelRequired(raw)||j6LiveModelRequired(backup));
+  // A malformed or unmarked J6 field is opaque even after the codec is admitted.
+  // Never silently fall back to an older copy and overwrite that claimed history.
+  const unqualifiedJ6=j6Enabled&&(claimsJ6(raw)&&!current||claimsJ6(backup)&&!secondary);
+  const future=shuttersModelBlocked||windowModelBlocked||j6ModelBlocked||unqualifiedJ6||(futureCarnet(raw,codec)&&!current)||(backup!==raw&&futureCarnet(backup,codec)&&!secondary);
   const progressed=(s:ReturnType<typeof readClochesSession>)=>!!(s?.seen||s?.excursion);
   // The acquired capabilities are monotone in a single playthrough. If the two readable copies
   // each own a capability that the other lacks, they cannot be ordered as older/newer. Refusing
@@ -50,21 +66,30 @@ export function readCarnet(id:string,withCloches=false,windowEntry:WindowEntry={
   const surveyBackup=!!secondary?.arpentage&&!current?.arpentage;
   const forgePrimary=!!current?.ferrage&&!secondary?.ferrage;
   const surveyPrimary=!!current?.arpentage&&!secondary?.arpentage;
-  const divergent=!!current&&!!secondary&&((forgePrimary&&surveyBackup)||(forgeBackup&&surveyPrimary));
-  const capabilitiesOf=(s:ReturnType<typeof readClochesSession>):('forge'|'craie')[]=>[
-    ...(s?.ferrage?['forge' as const]:[]),...(s?.arpentage?['craie' as const]:[])];
+  const j6Divergent=!!current&&!!secondary&&current.world.seed!==secondary.world.seed&&!!(current.world.j6||secondary.world.j6);
+  const divergent=!!current&&!!secondary&&((forgePrimary&&surveyBackup)||(forgeBackup&&surveyPrimary)||j6Divergent);
+  const capabilitiesOf=(s:ReturnType<typeof readClochesSession>):('forge'|'craie'|'mezzanine')[]=>[
+    ...(s?.ferrage?['forge' as const]:[]),...(s?.arpentage?['craie' as const]:[]),...(s?.world.j6?.version===2?['mezzanine' as const]:[])];
+  const description=(s:ReturnType<typeof readClochesSession>)=>j6Divergent?'graine '+s?.world.seed+(s?.world.j6?' · mezzanine':''):s?.ferrage?'ferrage':'craie';
   const candidates: CarnetConflictCandidate[]=divergent&&raw!==null&&backup!==null?[
-    {source:'primary',raw,label:current?.ferrage?'Version principale · ferrage':'Version principale · craie',capabilities:capabilitiesOf(current)},
-    {source:'backup',raw:backup,label:secondary?.ferrage?'Copie de secours · ferrage':'Copie de secours · craie',capabilities:capabilitiesOf(secondary)},
+    {source:'primary',raw,label:'Version principale · '+description(current),capabilities:capabilitiesOf(current)},
+    {source:'backup',raw:backup,label:'Copie de secours · '+description(secondary),capabilities:capabilitiesOf(secondary)},
   ]:[];
-  const protectBackup=forgeBackup||surveyBackup||progressed(secondary)&&!progressed(current);
+  // A paid J6 backup with a strictly higher native serial is a newer history.
+  // Equal serial may be the genuine result of reverse refunds; do NOT resurrect it.
+  const j6Backup=!!current&&!!secondary&&current.world.seed===secondary.world.seed&&secondary.world.j6?.version===2&&current.world.serial<secondary.world.serial;
+  const protectBackup=forgeBackup||surveyBackup||j6Backup||progressed(secondary)&&!progressed(current);
   const blocked=future||divergent;
   const session=blocked?null:protectBackup?secondary:current||secondary;
   const state=blocked?null:withCloches?session?.world??null:(raw&&restore(raw))||(backup&&restore(backup))||null;
   const selectedRaw=blocked?null:withCloches?(session===current&&session?raw:session?backup:null):raw&&restore(raw)?raw:state?backup:null;
   // Do not rotate either branch of a conflict, or a readable obsolete primary over its only successor.
-  const canRotate=(value:string)=>!blocked&&!protectBackup&&(!windowShuttersModelUnavailable(value)||!!windowEntry.guardedEntry&&!!windowEntry.shuttersReady)&&(!windowWallModelUnavailable(value)||!!windowEntry.guardedEntry&&(!!windowEntry.modelReady||!windowIModelRequired(value)))&&!!readClochesSession(value);
-  return {bytes,state,future,divergent,candidates,session,selectedRaw,canRotate,windowModelBlocked,shuttersModelBlocked};
+  const canRotate=(value:string)=>{
+    if(blocked||protectBackup)return false;
+    const decoded=readClochesSession(value,codec);
+    return !!decoded&&(!windowShuttersModelUnavailable(value)||!!windowEntry.guardedEntry&&!!windowEntry.shuttersReady)&&(!windowWallModelUnavailable(value)||!!windowEntry.guardedEntry&&(!!windowEntry.modelReady||!windowIModelRequired(value,decoded.world)));
+  };
+  return {bytes,state,future,divergent,candidates,session,selectedRaw,canRotate,windowModelBlocked,shuttersModelBlocked,j6ModelBlocked};
 }
 export function gameTime(t:number){
   const local=(6*60+Math.floor((t%900)*1.6))%1440;
@@ -82,7 +107,7 @@ export function download(raw:string,name:string){
 export type CarnetImport={id:string}|{error:string};
 export function setupCarnets(
   resume:(id:string,s:State)=>void,removed:(id:string)=>void,
-  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,resumeReady:()=>boolean=()=>true,windowOptions:()=>WindowEntry=()=>({}),retryWindow:(version?:'I'|'II')=>void=()=>{}
+  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,resumeReady:()=>boolean=()=>true,windowOptions:()=>WindowEntry=()=>({}),retryWindow:(version?:'I'|'II')=>void=()=>{},retryJ6:()=>void=()=>{}
 ){
   const dialog=document.querySelector<HTMLDialogElement>('#carnets')!;
   const list=document.getElementById('carnet-list')!;
@@ -103,19 +128,20 @@ export function setupCarnets(
     const entries=ids.map(id=>({id,...readCarnet(id,withCloches,windowOptions())}));
     const hasFree=entries.some(e=>e.bytes.raw===null&&e.bytes.backup===null);
     message.textContent=full&&entries.some(e=>e.divergent)?'Aucun carnet libre. Exporte les versions à préserver ; aucun carnet divergent ne sera écrasé.':
-      full&&entries.some(e=>e.future)?'Aucun carnet libre. Les carnets plus récents restent intacts.':text;
+      full&&entries.some(e=>e.j6ModelBlocked)?'Aucun carnet libre. Les carnets de mezzanine restent intacts.':full&&entries.some(e=>e.future)?'Aucun carnet libre. Les carnets plus récents restent intacts.':text;
     fileButton.hidden=false;
-    for(const {id,state,session,selectedRaw,bytes:{raw,backup},future,divergent,candidates,windowModelBlocked,shuttersModelBlocked} of entries){
+    for(const {id,state,session,selectedRaw,bytes:{raw,backup},future,divergent,candidates,windowModelBlocked,shuttersModelBlocked,j6ModelBlocked} of entries){
       const row=document.createElement('section');
       list.append(row);
       const title=document.createElement('strong');
       const name='Carnet '+id;
-      title.textContent=name+' · '+(future?'Version plus récente':divergent?'Deux versions à préserver':state?'Graine '+state.seed:raw!==null||backup!==null?'Illisible':'Libre');
+      title.textContent=name+' · '+(j6ModelBlocked?'Mezzanine · modèle en attente':future?'Version plus récente':divergent?'Deux versions à préserver':state?'Graine '+state.seed:raw!==null||backup!==null?'Illisible':'Libre');
       row.append(title);
       if(future){
         const detail=document.createElement('p');
-        detail.textContent=shuttersModelBlocked?'Mur à fenêtre II : attends le vrai modèle. Les deux copies restent intactes.':windowModelBlocked?'Mur à fenêtre I : attends le vrai modèle. Les deux copies restent intactes.':newerCarnetMessage;
+        detail.textContent=j6ModelBlocked?'Mezzanine : attends les deux vrais modèles. Les deux copies restent intactes.':shuttersModelBlocked?'Mur à fenêtre II : attends le vrai modèle. Les deux copies restent intactes.':windowModelBlocked?'Mur à fenêtre I : attends le vrai modèle. Les deux copies restent intactes.':newerCarnetMessage;
         row.append(detail);
+        if(j6ModelBlocked)row.append(button('Réessayer la mezzanine',retryJ6));
         if(shuttersModelBlocked)row.append(button('Réessayer le Mur à fenêtre II',()=>retryWindow('II')));
         if(windowModelBlocked)row.append(button('Réessayer le Mur à fenêtre I',()=>retryWindow('I')));
         continue;
@@ -216,7 +242,7 @@ export function setupCarnets(
     if('error' in result)message.textContent=result.error;
     else render('Partie importée dans le carnet '+result.id+'. Sélectionne Reprendre pour l’ouvrir.');
   });
-  dialog.addEventListener('fenetre-model-status',()=>{if(dialog.open&&!fileButton.hidden)render('État du modèle actualisé ; les carnets restent intacts.');});
+  for(const event of ['fenetre-model-status','j6-lab-status'])dialog.addEventListener(event,()=>{if(dialog.open&&!fileButton.hidden)render('État du modèle actualisé ; les carnets restent intacts.');});
   manage.onclick=()=>open();
   document.getElementById('close-carnets')!.onclick=()=>dialog.close();
   return open;
