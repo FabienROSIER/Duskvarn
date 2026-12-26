@@ -1,3 +1,5 @@
+import {j6LabEnabled,j6Codec} from './j6-lab-mode.ts';
+import type {createJ6LiveApp} from './construction-j6-live-app.ts';
 import {gearHud} from './hud-gear.ts';
 import {appendBenchComparison,benchComparisonEligible,benchOnCurrentShore} from './bench-comparison.ts';
 import {appendProductionComparison,productionComparisonEligible} from './production-comparison.ts';
@@ -343,6 +345,9 @@ const sounds=createSoundscape();
 const hintStamp=createHudFrameStamp();
 let slot='1',tick=0, hudTime=0, saveTime=0, noteTime=0, soundMuted=false;
 let scene:ReturnType<typeof makeRenderer>;
+let j6UI:ReturnType<typeof createJ6LiveApp>|undefined;
+const admittedJ6Codec=()=>j6LabEnabled&&scene?.j6Controller()?.status()==='ready'?j6Codec():{};
+const j6Blocked=()=>j6LabEnabled&&s.j6?.version===2&&s.region==='home'&&!session.excursion&&(!scene?.j6Controller()?.paidDrawn(s));
 const localSupplyFooter=createLocalSupplyFooter(()=>$('book-note').textContent??'',text=>{$('book-note').textContent=text;});
 const localSupplyUI=makeLocalSupplyUI({status:localSupplyFooter,session:()=>session,assets:(benchId,crateId)=>scene?.localSupplyAssets(s,benchId,crateId)??{bench:false,crate:false,floor:false},
  guard:id=>!started||!book.open||!menu.hidden||!choices.hidden||!map.hidden||finaleDialog.open||forgeDialog.open||session.world!==s||session.excursion||atSea(s)?'Reprends le carnet de fabrication sur cette rive.':
@@ -364,7 +369,7 @@ const motionPose=():MotionPose=>{
 };
 const storageKey=(n=slot)=>saveKey(n);
 
-const windowEntryOptions=()=>({guardedEntry:true,modelReady:canvas.dataset.fenetre==='blender',shuttersReady:canvas.dataset.fenetreII==='blender'});
+const windowEntryOptions=()=>({guardedEntry:true,modelReady:canvas.dataset.fenetre==='blender',shuttersReady:canvas.dataset.fenetreII==='blender',...admittedJ6Codec()});
 function getEntry(id=slot){
   try{const entry=readCarnet(id,true,windowEntryOptions());
     if(entry.windowModelBlocked&&canvas.dataset.fenetre==='attente')scene?.requestFenetre();
@@ -382,7 +387,7 @@ function noteConflict(){
   }
 }
 const validSnapshot=(raw:string)=>{
-  const decoded=readClochesSession(raw);
+  const decoded=readClochesSession(raw,admittedJ6Codec());
   return !!decoded&&(!windowShuttersModelUnavailable(raw)||windowEntryOptions().shuttersReady)&&(!windowIModelRequired(raw,decoded.world)||windowEntryOptions().modelReady);
 };
 let rotateSnapshot=validSnapshot;
@@ -414,6 +419,7 @@ let cablePreserveEntry=false,j2PreserveEntry=false;
 let windowPreserveRaw:string|null=null;
 function save(visible=false){
   if(!started)return false;
+  if(j6Blocked()){if(visible)feedback('Montage J6 en attente. Carnet conservé.',false);return false;}
   if(fenetreBlocked()){if(visible)feedback(windowGuardName()+' : montage en attente, carnet original conservé.',false);return false;}
   if(canotBlocked()||boatResumeOwed){if(visible)feedback('Canot indisponible : carnet original conservé.',false);return false;}
   if(carreletHeldBlocked()){if(visible)feedback('Contrepoids en attente : le carnet original reste intact.',false);return false;}
@@ -429,6 +435,7 @@ function save(visible=false){
   }catch{if(visible)feedback('Sauvegarde locale impossible. Exporte la partie pour la conserver.',false);return false;}
 }
 function canLeaveSlot(){
+  if(j6Blocked())return false;
   if(canotBlocked()||boatResumeOwed)return true; // reprise gelée : aucun changement de simulation à enregistrer
   // Ce gel ne peut survenir qu’à la reprise d’une charge déjà portée : aucun geste ni pas du monde n'a eu lieu.
   if(carreletHeldBlocked()||fenetreBlocked())return true;
@@ -507,6 +514,7 @@ canvas.addEventListener('floor-bearing-status',refreshFloorUI);
 canvas.addEventListener('floor-bearing-mounted-status',refreshFloorUI);
 function finishBoatRestore(){if(boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden&&!(cablePreserveEntry&&cableTransitBarrier())){boatSavePending=false;save();}}
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
+  if(j6LabEnabled&&w.j6?.version===2&&scene.j6Controller()?.status()!=='ready'){feedback('Attends les deux vrais packs J6. Carnet intact.',false);return false;}
   if(!heroReady()){feedback('Attends le vrai modèle du Naufragé avant de reprendre.',false);return false;}
   if(w.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined)&&!windowEntryOptions().shuttersReady){scene.requestFenetreII();feedback('Mur à fenêtre II : attends le vrai modèle. Carnet intact.',false);return false;}
   if(hasWindowI(w)&&!windowEntryOptions().modelReady){scene.requestFenetre();feedback('Mur à fenêtre I : attends le vrai modèle. Carnet intact.',false);return false;}
@@ -577,7 +585,7 @@ function windowGuardName(){
   return II&&(!I||canvas.dataset.fenetreII!=='blender'||canvas.dataset.fenetreIIMounted!==windowIIMountKey(s))?'Mur à fenêtre II':'Mur à fenêtre I';
 }
 function fenetreBlocked(){return started&&windowAssetBarrier(s,windowEntryOptions().modelReady,canvas.dataset.fenetreMounted,!!session.excursion,windowEntryOptions().shuttersReady);}
-function constructionBlocked(){return fenetreBlocked()||j3Blocked()||j2Blocked()||boisBlocked()||ateliersBlocked()||productionBlocked()||roofsBlocked()||canopyBlocked()||forgeModelBlocked()||metalBlocked();}
+function constructionBlocked(){return j6Blocked()||fenetreBlocked()||j3Blocked()||j2Blocked()||boisBlocked()||ateliersBlocked()||productionBlocked()||roofsBlocked()||canopyBlocked()||forgeModelBlocked()||metalBlocked();}
 function buildModelStatus(kind:Build,p?:Pose|P){
   const d=canvas.dataset;
   if(kind==='fenetre')return d.fenetre==='indisponible'?'indisponible':d.fenetre==='blender'&&d.fenetrePreview==='blender'?'blender':'chargement';
@@ -701,7 +709,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
   const source=await file.text().catch(()=>'');
   if(!stillOpen())return null;
   if(windowShuttersModelUnavailable(source)&&!windowEntryOptions().shuttersReady){if(canvas.dataset.fenetreII==='attente')scene.requestFenetreII();return {error:'Mur à fenêtre II : attends le vrai modèle (ou réessaie son chargement), puis importe de nouveau. Aucun carnet n’a été écrit.'};}
-  const next=readClochesSession(source);
+  const next=readClochesSession(source,admittedJ6Codec());
   if(windowIModelRequired(source,next?.world??null)&&!windowEntryOptions().modelReady){if(canvas.dataset.fenetre==='attente')scene.requestFenetre();return {error:'Mur à fenêtre I : attends le vrai modèle (ou réessaie son chargement), puis importe de nouveau. Aucun carnet n’a été écrit.'};}
   if(!next)return {error:futureCarnet(source)?newerCarnetMessage:'Sauvegarde invalide ou incompatible.'};
   const free=ids.find(id=>!occupied(id));
@@ -712,7 +720,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
     raw=windowWallModelUnavailable(source)?source:saveClochesSession(next);
     // Let the same writer confirm both copies are empty. Do not select or
     // resume this adventure before the imported snapshot really exists.
-    if(!slotWriter(storageKey(free),emptySlot()).write(localStorage,raw,value=>!!readClochesSession(value)))
+    if(!slotWriter(storageKey(free),emptySlot()).write(localStorage,raw,value=>!!readClochesSession(value,admittedJ6Codec())))
       return {error:'Ce carnet a changé. Aucun carnet n’a été écrasé.'};
   }catch{return {error:'Impossible d’enregistrer ce carnet. Vérifie le stockage du navigateur.'};}
   if(reprise){
@@ -922,7 +930,7 @@ function action(){
   const tip=firstCarry&&r.ok?counterweightCarryTip(s):undefined;
   outcome(tip?{...r,why:tip}:r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
 }
-function blocked(){return canotBlocked()||carreletHeldBlocked()||lisiereBlocked()||constructionBlocked()||cableTransitBarrier()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function blocked(){return !!(j6LabEnabled&&j6UI?.active())||canotBlocked()||carreletHeldBlocked()||lisiereBlocked()||constructionBlocked()||cableTransitBarrier()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function openMap(trigger?:HTMLButtonElement){
   if(session.excursion&&!session.seen)return;
   if(blocked())return;
@@ -2459,10 +2467,17 @@ window.addEventListener('pagehide',()=>{if(deckSeries.active())cancelBuild();loc
 document.addEventListener('visibilitychange',()=>{if(document.hidden)localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');watching=null;if(document.hidden&&movingId)cancelBuild();lockControls();if(document.hidden)save();});
 
 setOutline();
-try{scene=makeRenderer(canvas);}catch{
+try{scene=j6LabEnabled?makeRenderer(canvas,{j6Lab:true}):makeRenderer(canvas);}catch{
   showIsland(true);
   $('start').setAttribute('disabled','');feedback('Ce navigateur n’arrive pas à ouvrir le rendu 3D WebGL. Essaie un navigateur récent.',false);
   throw new Error('Duskvarn ne dispose pas de WebGL.');
+}
+if(j6LabEnabled){
+  canvas.addEventListener('j6-lab-status',()=>{showSave();heroEntry();if(started)hud();});
+  void scene.loadJ6Lab();
+  void import('./construction-j6-live-app.ts').then(m=>{j6UI=m.createJ6LiveApp({state:()=>s,available:()=>started&&intro.hidden&&!blocked()&&!buildActive()&&!session.excursion&&s.region==='home'&&!atSea(s)&&!!s.atelier?.bench2&&!(s.j6?.version===2&&s.j6.on),scope:()=>session,controller:()=>scene.j6Controller(),aim:(x,y)=>scene.aim(x,y),open(){cancelBuild();lockControls();s.cameraMode='construction';},close(){s.cameraMode='joueur';lockControls();hud();},save:()=>save(true),canvas,retry:()=>scene.loadJ6Lab()});});
+  $('hero-entry-retry').addEventListener('click',()=>void scene.loadJ6Lab());
+  $('retry-models').addEventListener('click',()=>void scene.loadJ6Lab());
 }
 showSave();heroEntry();
 if(seedBox.value==='')seedBox.value=String(seedDefault);
@@ -2473,6 +2488,7 @@ let last=0;
 function frame(now:number){
   const dt=last?Math.min(.075,(now-last)/1000):0;last=now;
   if(!intro.hidden){
+    if(j6LabEnabled)j6UI?.frame();
     if(!document.hidden&&(!openingView.dataset.presented||intro.classList.contains('survey'))&&scene.drawTitle(postcard,openingView.getBoundingClientRect())&&openingView.dataset.presented!==String(postcard.seed)){
       openingView.dataset.presented=String(postcard.seed);
     }
@@ -2548,6 +2564,7 @@ function frame(now:number){
     }
     if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});
     else scene.draw(s,dt,rendered);
+    if(j6LabEnabled)j6UI?.frame();
     syncSawmillMoveUI();syncCrateMoveUI();
     syncMountedAxeUi(); // actual mounted gear is published by the just-rendered frame
     syncGearHud(true);

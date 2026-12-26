@@ -876,8 +876,21 @@ export function playerFootHeight(s:State){return j6On(s)?readJ6OccupiedSupport(s
  * Outside that footprint the caller keeps its historical terrain callback.
  * Never a gameplay height, and never raises a player or any other entity. */
 export type VisualFootPlane=Readonly<{height:number;slopeX:number;slopeZ:number}>;
-export type VisualFootSupport=((x:number,z:number)=>number|undefined)&Readonly<{part:'ramp'|'deck'|'extension';planeAt:(x:number,z:number)=>VisualFootPlane|undefined}>;
+export type VisualFootSupport=((x:number,z:number)=>number|undefined)&Readonly<{part:'ramp'|'deck'|'extension'|'j6';planeAt:(x:number,z:number)=>VisualFootPlane|undefined}>;
 export function visualFootSupport(s:State):VisualFootSupport|undefined{
+  const j6=j6On(s);
+  if(j6){
+    const entry=getJ6Runtime(s)?.find(e=>e.refId===j6.refId);if(!entry||!readJ6OccupiedSupport(s))return;
+    const plan=entry.motion.plan,on=j6.surfaceId;
+    const adjacent=new Set(plan.portals.filter(p=>p.from===on||p.to===on).map(p=>p.from===on?p.to:p.from));adjacent.add(on);
+    const surfaces=plan.surfaces.filter(p=>adjacent.has(p.id)).sort((a,b)=>a.id===on?-1:b.id===on?1:0);
+    const planeAt=(x:number,z:number):VisualFootPlane|undefined=>{
+     if(!Number.isFinite(x+z)||j6On(s)!==j6||getJ6Runtime(s)?.find(e=>e.refId===j6.refId)!==entry)return;
+     const q=j6LocalPoint(plan.pose,x,z);
+     const surface=surfaces.find(v=>q.x>=v.bounds.xMin&&q.x<=v.bounds.xMax&&q.z>=v.bounds.zMin&&q.z<=v.bounds.zMax);return surface?{height:surface.y,slopeX:0,slopeZ:0}:undefined;
+    };
+    return Object.assign((x:number,z:number)=>planeAt(x,z)?.height,{part:'j6' as const,planeAt});
+  }
   const on=s.j2?.on;if(!on||s.region!=='home'||atSea(s))return;
   const k=s.j2!.kits.find(k=>k.id===on.id&&k.ramp);if(!k)return;
   const p=j2Plan(s,k),e=j3Plan(s,k);if(!p||k.extension&&!e)return;
@@ -3313,6 +3326,15 @@ function getJ6Runtime(s:State):J6Entry[]|undefined{
   const entries:J6Entry[]=[];for(const {refId} of d.geometry.plans){const entry=qualifyNativePlan(d.geometry,d.context,j.references,refId);if(!entry)return;entries.push(entry);}
   j6RuntimeCache.set(s,{refs:j.references,key,entries});return entries;
  }catch{j6RuntimeCache.delete(s);return;}
+}
+/** LAB renderer derives the same immutable certified paid assemblies, never
+ * coordinates or costs supplied by the UI. No placement or capability mint. */
+export function readJ6LiveVisualPlans(s:State){
+ if(s.region!=='home'||s.j6?.version===1)return;
+ const entries=s.j6?.version===2?getJ6Runtime(s):[];if(!entries)return;
+ return Object.freeze({plans:Object.freeze(entries.map(e=>Object.freeze({refId:e.refId,plan:e.motion.plan}))),
+  terrain:(x:number,z:number)=>{const y=constructionGround(s,x,z);return {y,dry:Number.isFinite(y)&&y>=.36};},
+  options:(p:J6Motion['plan'])=>({obstacles:[],permitted:(x:number,z:number)=>!j2Protected(s,{x,z}),...(p.perimeter?{perimeter:p.perimeter}:{})})});
 }
 function j6On(s:State){return s.j6?.version===2?s.j6.on:undefined;}
 function setJ6Occupation(s:State,on:J6LiveOccupation|undefined){const j=s.j6;if(j?.version!==2||(!j.on&&!on)||(j.on&&on&&j.on.refId===on.refId&&j.on.surfaceId===on.surfaceId))return;s.j6=Object.freeze({version:2,references:j.references,...(on?{on:Object.freeze({...on})}:{})});}

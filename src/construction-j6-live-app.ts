@@ -1,0 +1,68 @@
+import {j6CatalogueCards} from './construction-j6-ui.ts';
+import {atSea,readJ6OccupiedSupport,type State,type J6LiveTicket} from './world.ts';
+import type {AuthorityIntent} from './construction-mezzanine-authority.ts';
+import type {createJ6LiveRenderLab} from './construction-j6-live-render-lab.ts';
+type Ports={state():State;available():boolean;scope():object;controller():ReturnType<typeof createJ6LiveRenderLab>|undefined;aim(x:number,y:number):{x:number;z:number}|null;open():void;close():void;save():boolean;canvas:HTMLCanvasElement;retry():Promise<boolean>};
+const css=`
+#j6-lab-open{position:fixed;right:8px;top:155px;z-index:8;min-height:44px;background:#26383a;color:#fff4d9;border:1px solid #c8b881;border-radius:8px;padding:8px}
+#j6-lab-panel{position:fixed;right:8px;bottom:8px;width:min(315px,68vw);max-height:62vh;overflow:auto;z-index:40;color:#f8ecd5;background:#1d3335f2;border:1px solid #aeb995;border-radius:10px;padding:8px;font-size:13px;touch-action:pan-y}
+#j6-lab-panel[hidden],#j6-lab-open[hidden]{display:none}
+#j6-lab-panel button,#j6-lab-panel select{min-width:44px;min-height:44px;background:#304b4d;color:#fff4d9;border:1px solid #aeb995;border-radius:7px;padding:4px}
+#j6-lab-panel button:disabled{opacity:.45}
+#j6-lab-panel button[aria-pressed=true]{border-color:#ffe7a4;background:#536348}
+#j6-lab-panel .j6-row{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}
+#j6-lab-panel .j6-row button{flex:1}
+#j6-lab-panel .j6-card{display:flex;align-items:center;gap:2px;justify-content:center;flex:1}
+#j6-lab-panel .j6-card svg{width:24px;height:24px;flex-shrink:0}
+#j6-lab-panel .j6-confirm{position:sticky;bottom:0;background:#1d3335;display:flex;gap:4px}
+#j6-lab-panel .j6-confirm button{flex:1}
+`;
+const make=(tag:string)=>document.createElement(tag),button=(label:string,id:string)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.id=id;return b;};
+export function createJ6LiveApp(p:Ports){
+ const style=make('style');style.textContent=css;document.head.append(style);
+ const launch=button('Mezzanine LAB','j6-lab-open'),panel=make('section');panel.id='j6-lab-panel';panel.hidden=true;panel.setAttribute('aria-label','Construction mezzanine LAB');launch.hidden=true;
+ const title=make('strong');title.textContent='Mezzanine · mode LAB';const status=make('p');status.setAttribute('role','status');
+ const choices=make('div');choices.className='j6-row';const cards=new Map<string,HTMLButtonElement>();
+ for(const card of j6CatalogueCards()){const b=button(card.label,'j6-kind-'+card.kind.toLowerCase());b.className='j6-card';b.setAttribute('aria-pressed','false');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',card.icon.viewBox);svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');for(const [k,v] of Object.entries({d:card.icon.path,fill:'none',stroke:'currentColor','stroke-width':'1.55'}))path.setAttribute(k,v);svg.append(path);b.prepend(svg);choices.append(b);cards.set(card.kind,b);b.onclick=()=>{kind=card.kind;removeId='';invalidate();refresh();};}
+ const ref=document.createElement('select');ref.id='j6-reference';ref.setAttribute('aria-label','Ouvrage');
+ const modeButton=button('Pied','j6-datum-mode'),perimeterButton=button('Gauche','j6-perimeter'),rotate=button('Pivoter','j6-rotate'),quote=button('Préparer','j6-prepare'),remove=document.createElement('select');remove.id='j6-remove';remove.setAttribute('aria-label','Démonter un élément');
+ const row=make('div');row.className='j6-row';row.append(ref,modeButton,perimeterButton,rotate);const row2=make('div');row2.className='j6-row';row2.append(remove,quote);
+ const confirm=button('Poser ici','j6-confirm'),cancel=button('Fermer','j6-cancel'),retry=button('Réessayer les modèles','j6-retry');const bottom=make('div');bottom.className='j6-confirm';bottom.append(confirm,cancel);
+ panel.append(title,choices,row,row2,status,retry,bottom);document.body.append(launch,panel);
+ let owner:State|undefined,scope:object|undefined,kind:'D'|'L'|'B'|'H'='D',angle=0,mode:'toe'|'fixed'='toe',perimeter:'left'|'right'='left',point:{x:number;z:number}|undefined,ticket:J6LiveTicket|undefined,selectedRef='',removeId='',notice='',pendingSave=false,press:{id:number;x:number;y:number}|undefined;
+ const active=()=>!panel.hidden;
+ function invalidate(){p.controller()?.clearSelection();ticket=undefined;notice='';confirm.disabled=true;}
+ function close(){invalidate();panel.hidden=true;owner=undefined;scope=undefined;press=undefined;point=undefined;p.close();}
+ function valid(){return active()&&owner===p.state()&&scope===p.scope()&&!atSea(owner!)&&owner?.region==='home'&&!readJ6OccupiedSupport(owner!)&&!document.hidden;}
+ function setOptions(el:HTMLSelectElement,items:Array<{value:string;label:string}>,selected:string){const stamp=JSON.stringify(items);if(el.dataset.items!==stamp){el.dataset.items=stamp;el.replaceChildren(...items.map(q=>{const o=document.createElement('option');o.value=q.value;o.textContent=q.label;return o;}));}el.value=selected;}
+ function refresh(){
+  const controller=p.controller(),s=p.state();
+  launch.hidden=active()||!p.available();launch.disabled=controller?.status()==='loading';
+  if(!active())return;
+  if(!valid()){close();return;}
+  const refs=s.j6?.version===2?s.j6.references:[];
+  if(selectedRef&&!refs.some(v=>v.reference.id===selectedRef))selectedRef='';
+  for(const [k,b] of cards){b.setAttribute('aria-pressed',String(k===kind&&!removeId));b.disabled=!!removeId||(!selectedRef&&(k==='B'||k==='H'));}
+  setOptions(ref,[{value:'',label:'Nouvel ouvrage'},...refs.map(v=>({value:v.reference.id,label:v.reference.id+' · '+v.members.map(m=>m.kind).join('/')}))],selectedRef);
+  modeButton.hidden=perimeterButton.hidden=rotate.hidden=!!selectedRef||!!removeId;modeButton.textContent=mode==='toe'?'Pied':'Fixe';perimeterButton.textContent=perimeter==='left'?'Gauche':'Droite';rotate.textContent='Pivoter '+Math.round(angle*180/Math.PI)+'°';
+  if(selectedRef&&!removeId&&kind==='L')perimeterButton.hidden=false;
+  setOptions(remove,[{value:'',label:'Pas de démontage'},...refs.flatMap(v=>v.members.map(m=>({value:m.id,label:'Démonter '+m.kind+' · '+v.reference.id})))],removeId);
+  retry.hidden=controller?.status()==='ready';quote.disabled=pendingSave||(!removeId&&!selectedRef&&!point);
+  confirm.textContent=ticket?.direction==='refund'?'Démonter':'Poser ici';confirm.disabled=pendingSave||!ticket||!controller?.presented(s,ticket);
+  if(pendingSave)status.textContent='Montage puis enregistrement…';else if(ticket){const cost=ticket.cost;status.textContent=(ticket.direction==='refund'?'Remboursés : ':'Coût : ')+cost.bois+' bois · '+cost.pierre+' pierre · '+cost.planche+' planches · '+cost.corde+' corde(s) · '+(confirm.disabled?'rendu à attendre':'aperçu prêt');}
+  else status.textContent=notice||(!selectedRef&&!removeId?'Vise le terrain. Choisis l’orientation puis Préparer.':'Préparer le raccord ou le démontage, puis confirmer.');
+ }
+ function intent():AuthorityIntent|undefined{if(removeId)return {action:'remove',memberId:removeId};if(selectedRef)return {action:'add',refId:selectedRef,kind,...(kind==='L'?{perimeter}:{})};if(point&&(kind==='D'||kind==='L'))return {action:'new',kind,pose:{...point,a:angle},mode,...(kind==='L'?{perimeter}:{})};}
+ function prepare(){if(!valid()||pendingSave)return;invalidate();const i=intent(),controller=p.controller();if(!i||!controller)return;const q=controller.prepare(owner!,i);if(q.ok)ticket=q.ticket;else notice=q.why;refresh();}
+ launch.onclick=()=>{if(!p.available()||p.controller()?.status()==='loading')return;owner=p.state();scope=p.scope();point=undefined;ticket=undefined;selectedRef='';removeId='';kind='D';angle=0;p.open();panel.hidden=false;refresh();};
+ ref.onchange=()=>{selectedRef=ref.value;removeId='';point=undefined;if(!selectedRef&&(kind==='B'||kind==='H'))kind='D';invalidate();refresh();};
+ remove.onchange=()=>{removeId=remove.value;invalidate();refresh();};
+ modeButton.onclick=()=>{mode=mode==='toe'?'fixed':'toe';invalidate();refresh();};perimeterButton.onclick=()=>{perimeter=perimeter==='left'?'right':'left';invalidate();refresh();};rotate.onclick=()=>{angle=(angle+Math.PI/4)%(2*Math.PI);invalidate();refresh();};
+ quote.onclick=prepare;retry.onclick=()=>{invalidate();void p.retry().then(()=>refresh());};cancel.onclick=()=>{if(!pendingSave)close();};
+ confirm.onclick=()=>{if(!valid()||pendingSave||!ticket)return;const controller=p.controller();if(!controller?.ready(owner!,ticket))return;const r=controller.confirm(owner!,ticket);ticket=undefined;if(r.ok){pendingSave=true;notice=r.why;}else notice=r.why;refresh();};
+ p.canvas.addEventListener('pointerdown',e=>{if(valid()&&!selectedRef&&!removeId&&!pendingSave&&e.isPrimary&&e.button===0){press={id:e.pointerId,x:e.clientX,y:e.clientY};e.stopImmediatePropagation();e.preventDefault();}},true);
+ p.canvas.addEventListener('pointerup',e=>{if(!press||e.pointerId!==press.id)return;const a=press;press=undefined;e.stopImmediatePropagation();e.preventDefault();if(!valid()||Math.hypot(e.clientX-a.x,e.clientY-a.y)>8)return;const hit=p.aim(e.clientX,e.clientY);invalidate();if(hit)point={x:Math.round(hit.x*10)/10,z:Math.round(hit.z*10)/10};else point=undefined;refresh();},true);
+ p.canvas.addEventListener('pointercancel',()=>{press=undefined;});window.addEventListener('blur',()=>{if(active()&&!pendingSave)close();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&active()&&!pendingSave)close();});
+ window.addEventListener('keydown',e=>{if(active()&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!pendingSave)close();}},true);
+ return Object.freeze({active,close,frame(){if(pendingSave&&p.controller()?.paidDrawn(p.state())){if(p.save()){pendingSave=false;close();}else{pendingSave=false;notice='Carnet non enregistré · conserve cette partie et utilise Pause pour sauvegarder.';}}refresh();}});
+}

@@ -1,3 +1,4 @@
+import type {createJ6LiveRenderLab} from './construction-j6-live-render-lab.ts';
 import {gearVisualStatus} from './hero-base-gear.ts';
 import {createSawmillMoveWitness} from './scierie-move-preview.ts';
 import {createCrateMoveWitness} from './casier-move-preview.ts';
@@ -638,11 +639,18 @@ function sparkMesh(){
   return {n,v,obj};
 }
 
-export function makeRenderer(canvas:HTMLCanvasElement) {
+export function makeRenderer(canvas:HTMLCanvasElement,options:{j6Lab?:true}={}) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.NeutralToneMapping; renderer.toneMappingExposure=1.07;
   const stage=new T.Scene(), sky=color(0xa6b8ad), fog=new T.Fog(0x9caea6,65,136);
+  const j6Lab=import.meta.env.DEV&&import.meta.env.MODE==='j6-lab'&&options.j6Lab===true;
+  let j6Runtime:ReturnType<typeof createJ6LiveRenderLab>|undefined,j6Promise:Promise<boolean>|undefined;
+  async function loadJ6Lab(){
+    if(!j6Lab)return false;if(j6Promise)return j6Promise;
+    return j6Promise=(async()=>{try{if(!j6Runtime){const m=await import('./construction-j6-live-render-lab.ts');if(dead)return false;j6Runtime=m.createJ6LiveRenderLab(stage);}return await j6Runtime.load();}finally{j6Promise=undefined;canvas.dataset.j6LabStatus=j6Runtime?.status()??'error';canvas.dispatchEvent(new Event('j6-lab-status'));}})();
+  }
+
   stage.background=sky;stage.fog=fog;
   const chalkBatch=createChalkBatch(stage);
   const ferrures=makeFerrureBatch(stage);
@@ -2294,6 +2302,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     alignToGround(s,e.x,e.z,enemyShadow);
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
+    if(j6Lab)j6Runtime?.clear();
     crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;
     clearFloorSnapshot();
     entity.model.visible=false;
@@ -2354,6 +2363,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return presentLatePierFrame(current,mountedGouletDetail(),canvas.dataset.gouletExcursion,()=>renderer.render(stage,lens),detail=>{canvas.dataset.gouletExcursion=detail;});
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
+    if(j6Lab)j6Runtime?.clear();
     crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;
     if(dead)return;
     clearFloorSnapshot();
@@ -2443,8 +2453,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     syncQuay();
     syncVestiges(s);
     dt=Number.isFinite(dt)?clamp(dt,0,.08):0;elapsed+=dt;
-    const p=s.j2?.on?{...(presentation??s.player),x:s.player.x,z:s.player.z}:presentation??s.player,
-      h=s.j2?.on?playerFootHeight(s):walkingHeight(s,p.x,p.z),sailing=atSea(s);
+    const elevated=!!s.j2?.on||j6Lab&&s.j6?.version===2&&!!s.j6.on;
+    const p=elevated?{...(presentation??s.player),x:s.player.x,z:s.player.z}:presentation??s.player,
+      h=elevated?playerFootHeight(s):walkingHeight(s,p.x,p.z),sailing=atSea(s);
     if(s.j2?.on)canvas.dataset.j2Actor=JSON.stringify({id:s.j2.on.id,part:s.j2.on.part,y:h});else delete canvas.dataset.j2Actor;
     if(s!==owner||sailing)pending=undefined;
     action=pending&&actionPose(pending,s.t,reduced);
@@ -2515,8 +2526,10 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const crateRoots=s.buildings.filter(b=>b.support&&canvas.dataset.casier==='blender').map(b=>{const obj=structures.get(b.id)?.root;return {id:b.id,y:obj?.position.y,a:obj?.rotation.y};});
     if(floorTargets.length)canvas.dataset.floorTargets=JSON.stringify(floorTargets);else delete canvas.dataset.floorTargets;
     if(crateRoots.length)canvas.dataset.floorCrates=JSON.stringify(crateRoots);else delete canvas.dataset.floorCrates;
-    renderer.render(stage,lens);
+    const endJ6=j6Lab?j6Runtime?.beginFrame(s,renderer,lens):undefined;
+    let j6Drawn=false;try{renderer.render(stage,lens);j6Drawn=!renderer.getContext().isContextLost();}finally{endJ6?.(j6Drawn);}
     sawmillMoveWitness.seal();crateMoveWitness.seal();
+    if(j6Lab){const ready=j6Runtime?.paidDrawn(s);canvas.dataset.j6PaidFrame=String(!!ready);canvas.dataset.j6Actor=JSON.stringify({refId:s.j6?.version===2?s.j6.on?.refId??null:null,surface:s.j6?.version===2?s.j6.on?.surfaceId??'ground':'ground',y:h,actorY:entity.model.position.y,x:s.player.x,z:s.player.z});}
     if(ghost?.move?.plan&&crateMoveReady(s,ghost.move.plan))canvas.dataset.casierMovePreview='blender';
     if(ghost?.move?.plan&&sawmillMoveReady(s,ghost.move.plan))canvas.dataset.scierieMovePreview=s.buildings.find(b=>b.id===ghost!.move!.id)?.improved?'II':'I';
     const floorEntries=s.buildings.filter(b=>b.kind==='caillebotis'&&b.angleSol===undefined&&legacyBuildingShore(b)===s.region).map(b=>[b.id,floorVisual(s,b.id)]);
@@ -2747,7 +2760,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,floorVisual,retryFloorModel,stationPurchaseReady,stationVisual,sawmillMoveSourceReady,sawmillMoveReady,crateMoveSourceReady,crateMoveReady,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
+    loadJ6Lab,j6Controller:()=>j6Runtime,draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,floorVisual,retryFloorModel,stationPurchaseReady,stationVisual,sawmillMoveSourceReady,sawmillMoveReady,crateMoveSourceReady,crateMoveReady,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
@@ -2766,6 +2779,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
       if(dead)return;dead=true;
+      if(j6Lab)j6Runtime?.dispose();
       sawmillMoveWitness.dispose();crateMoveWitness.dispose();
       chalkBatch.dispose();ferrures.dispose();
       heroDisplay.dispose();

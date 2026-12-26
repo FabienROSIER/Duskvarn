@@ -1,0 +1,27 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../src/world.ts';
+import {campJ6,P42,stand} from './j6-codec-fixture.ts';
+import {worldPoint} from '../src/construction-mezzanine.ts';
+import type {AuthorityIntent} from '../src/construction-mezzanine-authority.ts';
+function paid(){const s=campJ6(42);for(let n=0;n<4;n++)assert.ok(W.assemble(s,'planche').ok);let ref='';const stands={D:[3.5,0],L:[-3.3,-6.42],B:[-3,-1.82],H:[1.6,0]} as const;for(const k of ['D','L','B','H'] as const){stand(s,worldPoint(P42,stands[k][0],stands[k][1]));const intent:AuthorityIntent=k==='D'?{action:'new',kind:k,pose:P42,mode:'toe'}:{action:'add',refId:ref,kind:k,...(k==='L'?{perimeter:'left' as const}:{})};const q=W.previewJ6LiveLab(s,intent);assert.ok(q.ok,q.why);ref=q.ticket.refId;assert.ok(W.commitJ6LiveLab(s,q.ticket).ok);}return {s,ref};}
+test('paid visual plans come from actual qualified native geometry and are immutable across ordinary idle steps',()=>{const {s,ref}=paid(),raw=W.serialize(s);const v=W.readJ6LiveVisualPlans(s);assert.ok(v);assert.equal(v.plans.length,1);const entry=v.plans[0];assert.equal(entry.refId,ref);assert.deepEqual(entry.plan.members,['D','L','B','H']);assert.ok(Object.isFrozen(entry.plan));assert.equal(W.serialize(s),raw);assert.equal(W.readJ6LiveVisualPlans(s)?.plans[0].plan,entry.plan);W.step(s,.01,{x:0,z:0});assert.equal(W.readJ6LiveVisualPlans(s)?.plans[0].plan,entry.plan);const restored=W.restore(W.serialize(s),{j6LiveLabCodec:true})!;assert.notEqual(W.readJ6LiveVisualPlans(restored)?.plans[0].plan,entry.plan);assert.deepEqual(W.readJ6LiveVisualPlans(restored)?.plans[0].plan,entry.plan);});
+test('native J6 first tread sole support exists only on exact occupied/adjacent authored surfaces',()=>{const {s}=paid();stand(s,worldPoint(P42,-3,-1.82));for(const target of [worldPoint(P42,-1.37,-1.82),worldPoint(P42,-1.37,-2.05),worldPoint(P42,-1.37,-2.4)]){for(let i=0;i<2400;i++){const dx=target.x-s.player.x,dz=target.z-s.player.z,L=Math.hypot(dx,dz);if(L<1e-7)break;W.step(s,Math.min(1/60,L/4.7),{x:dx/L,z:dz/L});}}const on=W.readJ6OccupiedSupport(s);assert.ok(on);const support=W.visualFootSupport(s);assert.ok(support);assert.equal(support.part,'j6');assert.equal(support(s.player.x,s.player.z),on.y);assert.equal(support.planeAt(s.player.x,s.player.z)?.slopeX,0);assert.equal(support(s.player.x+100,s.player.z),undefined);const raw=W.serialize(s),other=W.restore(raw,{j6LiveLabCodec:true})!;assert.ok(W.visualFootSupport(other));});
+
+import * as T from 'three';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createJ6LiveRenderLab} from '../src/construction-j6-live-render-lab.ts';
+class CPUImageBitmap{width:number;height:number;constructor(width:number,height:number){this.width=width;this.height=height;}close(){this.width=this.height=0;}}
+Object.defineProperty(globalThis,'self',{configurable:true,value:globalThis});
+Object.defineProperty(globalThis,'ImageBitmap',{configurable:true,value:CPUImageBitmap});
+Object.defineProperty(globalThis,'createImageBitmap',{configurable:true,value:async(blob:Blob)=>{const a=Buffer.from(await blob.arrayBuffer());assert.equal(createHash('sha256').update(a).digest('hex'),'8da1e7fc1e381a16f7974420dce377db40032f6957a214cdbbd0cf47b8003208');return new CPUImageBitmap(a.readUInt32BE(16),a.readUInt32BE(20));}});
+const urls={dl:'data:model/gltf-binary;base64,'+readFileSync(new URL('../src/assets/construction-j6-dl.glb',import.meta.url)).toString('base64'),bh:'data:model/gltf-binary;base64,'+readFileSync(new URL('../src/assets/construction-j6-bh.glb',import.meta.url)).toString('base64')};
+test('real two Blender source packs mount paid D/L/B/H, preserve identities, no CPU-only frame can authorize payment',async()=>{const {s}=paid(),stage=new T.Scene(),lab=createJ6LiveRenderLab(stage,urls);try{
+ assert.ok(await lab.load());assert.ok(lab.sync(s));assert.equal(stage.children.length,1);const root=stage.children[0],meshes:string[]=[];root.traverse(o=>{if(o instanceof T.Mesh)meshes.push(o.name);});for(const name of ['J6_D_Dalle','J6_L_Palier','J6_B_VoleeBasse','J6_H_VoleeHaute'])assert.ok(meshes.includes(name),name);
+ assert.ok(lab.sync(s));assert.equal(stage.children[0],root);const member=s.j6!.references[0].members.find(m=>m.kind==='H')!;stand(s,worldPoint(P42,1.6,0));
+ const raw=W.serialize(s),q=lab.prepare(s,{action:'remove',memberId:member.id});assert.ok(q.ok,q.why);assert.equal(root.visible,false);assert.equal(stage.children.length,2);
+ const end=lab.beginFrame(s,{} as T.WebGLRenderer,new T.OrthographicCamera());assert.equal(end(true),false,'no real draw callback');assert.equal(lab.ready(s,q.ticket),false);assert.equal(lab.confirm(s,q.ticket).ok,false);assert.equal(W.serialize(s),raw);assert.equal(stage.children.length,1);assert.ok(root.visible);
+ lab.clear();assert.equal(stage.children.length,0);assert.ok(lab.sync(s));assert.equal(stage.children.length,1);
+ }finally{lab.dispose();assert.equal(stage.children.length,0);}});
+test('J6 missing authentic B/H refuses new purchases without debit or procedural fallback',async()=>{const s=campJ6(42),stage=new T.Scene(),lab=createJ6LiveRenderLab(stage,{...urls,bh:'data:model/gltf-binary;base64,AAAA'});stand(s,worldPoint(P42,3.5,0));const before=W.serialize(s);try{assert.equal(await lab.load(),false);assert.equal(lab.prepare(s,{action:'new',kind:'D',pose:P42,mode:'toe'}).ok,false);assert.equal(W.serialize(s),before);assert.equal(stage.children.length,0);}finally{lab.dispose();}});

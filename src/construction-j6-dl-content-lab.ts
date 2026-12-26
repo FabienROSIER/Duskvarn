@@ -1,6 +1,7 @@
 /** Read-only CPU integrity seal for the accepted static D/L pack, never a
  * generator, renderer or GPU pixel check. Copies private bytes once at load. */
 import {BufferAttribute,MeshStandardMaterial,Texture} from 'three';
+import type {J6BHPack} from './construction-j6-bh-loader.ts';
 import type {J6DLPack} from './construction-j6-dl-loader.ts';
 const same=(a:readonly unknown[],b:readonly unknown[])=>a.length===b.length&&a.every((v,i)=>Object.is(v,b[i]));
 function values(o:object,keys:readonly string[]){const r=o as Record<string,unknown>;return keys.map(k=>r[k]);}
@@ -20,9 +21,9 @@ const MAPS='map lightMap aoMap emissiveMap bumpMap normalMap displacementMap rou
 function materialValues(m:MeshStandardMaterial){return [...values(m,MATERIAL),...values(m,MAPS),...m.color.toArray(),...m.emissive.toArray(),...m.blendColor.toArray(),...m.normalScale.toArray(),...m.envMapRotation.toArray(),m.clippingPlanes,...(m.clippingPlanes??[]).flatMap(p=>[p,...p.normal.toArray(),p.constant]),m.onBeforeCompile,m.customProgramCacheKey,JSON.stringify(Object.entries(m.defines??{}).sort(([a],[b])=>a.localeCompare(b)))];}
 const TEXTURE='mapping channel wrapS wrapT magFilter minFilter anisotropy format internalFormat type rotation matrixAutoUpdate generateMipmaps mipmapsAutoUpdate premultiplyAlpha flipY unpackAlignment colorSpace normalized'.split(' ');
 function textureValues(t:Texture){return [...values(t,TEXTURE),t.source,t.image,t.source.data,(t.image as ImageBitmap|undefined)?.width,(t.image as ImageBitmap|undefined)?.height,...t.offset.toArray(),...t.repeat.toArray(),...t.center.toArray(),...t.matrix.elements,t.mipmaps.length,...t.mipmaps];}
-export function createJ6DLContentSeal(pack:J6DLPack){
+function createJ6PackContentSeal(pack:J6DLPack|J6BHPack,count:number){
  try{
-  const meshes=Object.values(pack);if(meshes.length!==13)return null;
+  const meshes=Object.values(pack);if(meshes.length!==count)return null;
   const checks:(()=>boolean)[]=[],materials=new Set<MeshStandardMaterial>(),textures=new Set<Texture>();let bytes=0;
   for(const mesh of meshes){
    const geometry=mesh.geometry,material=mesh.material,index=geometry.index,keys=Object.keys(geometry.attributes).sort().join(','),morphKeys=Object.keys(geometry.morphAttributes).sort().join(','),morphRelative=geometry.morphTargetsRelative,morphInfluences=mesh.morphTargetInfluences;
@@ -51,3 +52,6 @@ export function createJ6DLContentSeal(pack:J6DLPack){
   return Object.freeze({bytes,verify(){try{return checks.every(q=>q());}catch{return false;}}});
  }catch{return null;}
 }
+
+export const createJ6DLContentSeal=(pack:J6DLPack)=>createJ6PackContentSeal(pack,13);
+export const createJ6BHContentSeal=(pack:J6BHPack)=>createJ6PackContentSeal(pack,10);

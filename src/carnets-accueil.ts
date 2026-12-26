@@ -1,10 +1,11 @@
+import {j6LabEnabled} from './j6-lab-mode.ts';
 import {readClochesSession,nomsExcursion} from './cloches-session.ts';
 import {slotBytes} from './carnet-ecriture.ts';
 import {hasWindowI} from './fenetre-display.ts';
 import {CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,futureCarnet,restore,type State} from './world.ts';
 
 export const ids=['1','2','3'];
-export const saveKey=(id:string)=>'duskvarn-v1-'+id;
+export const saveKey=(id:string)=>(j6LabEnabled?'duskvarn-j6-lab-v2-':'duskvarn-v1-')+id;
 export type CarnetConflictCandidate={source:'primary'|'backup';raw:string;label:string;capabilities:('forge'|'craie')[]};
 export const newerCarnetMessage='Rouvre ce carnet avec une version plus récente du jeu.';
 // Identify a window capability independently of the asset lifecycle.
@@ -28,17 +29,18 @@ export function windowShuttersModelUnavailable(raw:string|null):boolean{
   try {const j=JSON.parse(raw);return Array.isArray(j?.requires)&&j.requires.includes(CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY);}
   catch{return false;}
 }
-export type WindowEntry={guardedEntry?:boolean;modelReady?:boolean;shuttersReady?:boolean};
+export type WindowEntry={guardedEntry?:boolean;modelReady?:boolean;shuttersReady?:boolean;j6LiveLabCodec?:true};
 export function readCarnet(id:string,withCloches=false,windowEntry:WindowEntry={}){
   const bytes=slotBytes(localStorage,saveKey(id));
   const {raw,backup}=bytes;
-  const qualified=(value:string|null)=>withCloches&&value?readClochesSession(value):null;
+  const codec=j6LabEnabled&&windowEntry.j6LiveLabCodec?{j6LiveLabCodec:true as const}:{};
+  const qualified=(value:string|null)=>withCloches&&value?readClochesSession(value,codec):null;
   const current=qualified(raw),secondary=qualified(backup);
   const windowModelBlocked=windowEntry.guardedEntry
     ?!windowEntry.modelReady&&(windowIModelRequired(raw,current?.world??null)||windowIModelRequired(backup,secondary?.world??null))
     :windowWallModelUnavailable(raw)||windowWallModelUnavailable(backup);
   const shuttersModelBlocked=!(windowEntry.guardedEntry&&windowEntry.shuttersReady)&&(windowShuttersModelUnavailable(raw)||windowShuttersModelUnavailable(backup));
-  const future=shuttersModelBlocked||windowModelBlocked||(futureCarnet(raw)&&!current)||(backup!==raw&&futureCarnet(backup)&&!secondary);
+  const future=shuttersModelBlocked||windowModelBlocked||(futureCarnet(raw,codec)&&!current)||(backup!==raw&&futureCarnet(backup,codec)&&!secondary);
   const progressed=(s:ReturnType<typeof readClochesSession>)=>!!(s?.seen||s?.excursion);
   // The acquired capabilities are monotone in a single playthrough. If the two readable copies
   // each own a capability that the other lacks, they cannot be ordered as older/newer. Refusing
