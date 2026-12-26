@@ -1,5 +1,20 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .141 — clôture des modèles restant à qualifier
+
+- [x] Pic/Veste II : 144 poses natives et 0 nouveau contact ; haches C exactes.
+- [x] Scierie II : 24 angles de silhouette améliorés et 1339 natifs.
+- [x] A3 et casier : désactivation automatique sur visée/stock périmés, choix d’appoint explicite.
+- [ ] Attendre les recettes navigateur séparées, puis gate cumulatif .141 sur le vrai parent .140.
+- [ ] Clôturer Massif et J6, aucun nouveau chantier.
+
+## .140 — consolidation en qualification
+
+- [x] Ancrage manuel : huit parcours réels LAB.
+- [x] Assises Blender : 43 pièces, 78 038 placements historiques conservés, trois parcours réels LAB.
+- [ ] Exécuter tous les tests de l’union sur le parent .139 exact ; gate de production et vérification publique.
+- [ ] Massif, J6, lisibilité Pic/Veste et Scierie II : lots séparés toujours en cours.
+
 ## .139 — candidat consolidé, non publié
 
 - [x] Assembler les quatre protections .138, casier chargé, HUD/souffle, pose en série et haches Blender ; préserver les anciens candidats.

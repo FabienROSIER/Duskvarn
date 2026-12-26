@@ -19,6 +19,7 @@ function harness(s:W.State){
  let s=input.s,mode=null,movingId=null,moveLinked=false,placement=null,angle=0,watching=null,allowCrate=false,useMetalFeet=false,explicitAlignment=false,ferrurePreviewValid=false,selectedFloor=null,j2Mode=null,floorMode=false;
  const transferGate=input.transferGate,movePreview=input.createMovePreview(),session={excursion:false},construction={hidden:true},els=new Map();const book={open:true,close(){this.open=false;}};
  const element=()=>{const attrs=new Map();return {disabled:false,textContent:'',title:'',dataset:{},focus(){},setAttribute(k,v){attrs.set(k,v)},getAttribute:k=>attrs.get(k)??null,hasAttribute:k=>attrs.has(k),removeAttribute:k=>attrs.delete(k)}},$=k=>{if(!els.has(k))els.set(k,element());return els.get(k)};
+ const manualActive=false,manualButton=$('build-manual-anchor'),manualTicket=()=>undefined,manualContextValid=()=>false,reflectManualControl=()=>{},stopManualDeck=()=>{};
  const deckSeries=input.createDeckSeries(),seriesPressGuard=input.createSeriesPressGuard(),seriesButton=$('build-series');let seriesOwner;
  const document={hidden:false,createElement:()=>element()},buildCatalogue={reset(){}},buildingMoveEligibility=input.eligible,atSea=input.atSea;
  let sourceReady=true,requested,drawn,floorRequests=0;

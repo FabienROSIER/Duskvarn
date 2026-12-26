@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {expect,test} from '@playwright/test';
 import {newWorld,stock,serialize,restore} from '../src/world.ts';
 import {waitRefugeReady} from './refuge-ready.ts';
@@ -8,8 +9,8 @@ function camp(owned:boolean){const s=newWorld(118);Object.assign(s.player,{x:-9,
 test('bâtis complets II : quatre remplacements simultanés, reprise et productions',async({page},info)=>{
  test.setTimeout(90000);const s=camp(true);s.buildings[2].batch={job:'sciage',start:s.t};s.buildings[3].batch={job:'fruit',start:s.t};
  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
- await page.goto('/');await page.locator('#continue').tap();await waitRefugeReady(page);const scene=page.locator('#scene');
- await expect(scene).toHaveAttribute('data-station-upgrades','blender');
+ const pack=page.waitForResponse(r=>asset.test(r.url())&&r.ok());await page.goto('/');await page.locator('#continue').tap();await waitRefugeReady(page);const scene=page.locator('#scene');
+ await expect(scene).toHaveAttribute('data-station-upgrades','blender');const actual=await (await pack).body();expect(actual.length).toBe(818108);expect(createHash('sha256').update(actual).digest('hex')).toBe('129289e317cd225755a77ab30b89e7edc2be20ed747efffe268e37b0e148f2b2');
  for(const name of ['mur','etabli','scierie','jardin'])await expect(scene).toHaveAttribute('data-station-upgrade-'+name,'1|0|0');
  await expect(scene).toHaveAttribute('data-scierie-lame','active');await page.screenshot({path:info.outputPath('quatre-batis-II-production-mobile.png')});
  await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();await expect(page.locator('.camp-card progress')).toHaveCount(2);

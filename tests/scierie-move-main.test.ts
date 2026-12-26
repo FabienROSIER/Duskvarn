@@ -18,7 +18,8 @@ const code=stripTypeScriptTypes(`(function(input){
 let s=input.s,mode=null,movingId=null,moveLinked=false,placement=null,angle=0,watching=null,allowCrate=false,useMetalFeet=false,explicitAlignment=false,ferrurePreviewValid=false,selectedFloor=null,j2Mode=null;
 const transferGate=input.transferGate,movePreview=input.createMovePreview(),session={excursion:false},construction={hidden:true},els=new Map();
 const element=()=>{const attrs=new Map();return {disabled:false,textContent:'',dataset:{},focus(){},setAttribute(k,v){attrs.set(k,v)},getAttribute:k=>attrs.get(k)??null,hasAttribute:k=>attrs.has(k),removeAttribute:k=>attrs.delete(k)}},$=k=>{if(!els.has(k))els.set(k,element());return els.get(k)};
-const deckSeries=input.createDeckSeries(),seriesPressGuard=input.createSeriesPressGuard(),seriesButton=$('build-series');let seriesOwner;
+const manualActive=false,manualButton=$('build-manual-anchor'),manualTicket=()=>undefined,manualContextValid=()=>false,reflectManualControl=()=>{},stopManualDeck=()=>{};
+ const deckSeries=input.createDeckSeries(),seriesPressGuard=input.createSeriesPressGuard(),seriesButton=$('build-series');let seriesOwner;
 const document={hidden:false},buildCatalogue={reset(){}},buildingMoveEligibility=input.eligible,atSea=input.atSea;
 let sourceReady=true,requested,drawn;
 const scene={setJ2Ghost(){},setJ3Ghost(){},setGhost(kind,p,a,valid,floor,move){requested=move;drawn=undefined;},sawmillMoveSourceReady:(w,id)=>sourceReady&&w===s,sawmillMoveReady:(w,plan)=>sourceReady&&drawn?.owner===w&&drawn?.plan===plan,gesture(){}};

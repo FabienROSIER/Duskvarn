@@ -17,11 +17,13 @@ for(const [width,height] of [[320,480],[844,390]])test.describe(`${width}×${hei
   const scene=page.locator('#scene');await expect(scene).toHaveAttribute('data-station-upgrades','indisponible');await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();
   const read=async()=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!,before=await read();
   const card=(id:string)=>page.locator(`[data-camp-owner="${id}"]`),buy=(id:string)=>card(id).locator('[data-station-upgrade-action="improve"]');
-  // Do not pay browser round trips for an already fully exposed card. Keep
-  // the original Playwright scroll whenever a viewport, ancestor clip or
-  // overlay hides any of its representative points (including on portrait).
+  // CI trace 51962447340: every earlier scroll succeeded but detection +
+  // a second round trip cost ~3 s each. Determine exposure and perform the
+  // real native scroll in one browser call; retain the original Playwright
+  // stable scroll fallback whenever the actual clip/hit test still fails.
   const reveal=async(target:Locator)=>{
    const exposed=await target.evaluate(e=>{
+    const fullyExposed=()=>{
     const r=e.getBoundingClientRect(),style=getComputedStyle(e);
     if(![r.left,r.top,r.right,r.bottom,r.width,r.height].every(Number.isFinite)||r.width<=0||r.height<=0||
        style.visibility!=='visible'||style.display==='none'||r.left<0||r.top<0||r.right>window.innerWidth||r.bottom>window.innerHeight)return false;
@@ -33,11 +35,17 @@ for(const [width,height] of [[320,480],[844,390]])test.describe(`${width}×${hei
     const ix=Math.min(1,r.width/4),iy=Math.min(1,r.height/4);
     return [[r.left+r.width/2,r.top+r.height/2],[r.left+ix,r.top+iy],[r.right-ix,r.top+iy],
       [r.left+ix,r.bottom-iy],[r.right-ix,r.bottom-iy]].every(([x,y])=>e.contains(document.elementFromPoint(x,y)));
+    };
+    if(fullyExposed())return true;
+    e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});
+    // Instant DOM scrolling synchronously updates the real clip rectangles.
+    // A larger card or remaining overlay still uses the original fallback.
+    return fullyExposed();
    });
    if(!exposed)await target.scrollIntoViewIfNeeded();
   };
   expect(photos).toEqual({jardin:0,scierie:0,mur:0});await expect(card('pose-1').locator('[data-mur-compare]')).toBeVisible();await expect(card('pose-1').locator('.mur-compare-panel img')).toHaveCount(0);
-  for(const [kind,id,label,sha] of [['scierie','pose-3','Scierie','7dab4dac9a9e516e00f34a92085b671f04f13149ed82f771af8d6d51a9648718'],['jardin','pose-4','Potager','ff09a86462563ec40fb52fd1933ee184116bb6bdfa4419ac34dba105a9d5e4ff']] as const){
+  for(const [kind,id,label,sha] of [['scierie','pose-3','Scierie','1138f2171480a5c05eca11e4fdf3d054336417c17e1f700c22e0274d64a8063e'],['jardin','pose-4','Potager','ff09a86462563ec40fb52fd1933ee184116bb6bdfa4419ac34dba105a9d5e4ff']] as const){
    const toggle=card(id).locator('[data-production-compare]'),panel=card(id).locator('.production-compare-panel');
    await expect(toggle).toBeEnabled();await expect(buy(id)).toBeDisabled();await expect(panel).toBeHidden();await expect(panel.locator('img')).toHaveCount(0);expect(photos[kind]).toBe(0);
    await reveal(toggle);const box=(await toggle.boundingBox())!;expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);

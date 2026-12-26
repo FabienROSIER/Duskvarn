@@ -18,7 +18,7 @@ for(const [kind,job,label] of [['jardin','fruit','Potager'],['scierie','sciage',
  const removed=manage(s,b.id,'remove');assert.ok(removed.ok,removed.why);assert.equal(s.buildings.includes(b),false);assert.equal(productionComparisonEligible(s,b),false);
 });
 test('photos studio existantes exactes et bouton natif vitesse inchangé',()=>{
- for(const [kind,length,sha] of [['jardin',42739,'ff09a86462563ec40fb52fd1933ee184116bb6bdfa4419ac34dba105a9d5e4ff'],['scierie',70575,'7dab4dac9a9e516e00f34a92085b671f04f13149ed82f771af8d6d51a9648718']] as const){
+ for(const [kind,length,sha] of [['jardin',42739,'ff09a86462563ec40fb52fd1933ee184116bb6bdfa4419ac34dba105a9d5e4ff'],['scierie',69582,'1138f2171480a5c05eca11e4fdf3d054336417c17e1f700c22e0274d64a8063e']] as const){
  const b=readFileSync(new URL('../art/renforts-revision/comparatif-'+kind+'.jpg',import.meta.url));assert.equal(b.length,length);assert.equal(createHash('sha256').update(b).digest('hex'),sha);}
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8'),component=readFileSync(new URL('../src/production-comparison.ts',import.meta.url),'utf8');
  assert.match(main,/button\('Vitesse ×2 · 2 planches \+ 1 corde','improve',stock\(s\)\.planche<2\|\|stock\(s\)\.corde<1\)/);
