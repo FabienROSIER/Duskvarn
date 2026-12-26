@@ -13,6 +13,7 @@ export function createCanonicalAlpineSea(ocean:T.Object3D,mat:T.ShaderMaterial){
  const original=mat.fragmentShader;let key='',a:T.DataTexture|null=null,b:T.DataTexture|null=null,restoreScale:(()=>void)|null=null;
  function clear(){if(!key&&!a&&!b)return;key='';restoreScale?.();restoreScale=null;a?.dispose();b?.dispose();a=b=null;for(const n of names)delete mat.uniforms[n];mat.fragmentShader=original;mat.needsUpdate=true;}
  function sync(session:ExpeditionSession,v:CanonicalAlpineProjection){
+  if('ordinary'in v){clear();return true;}
   const massif='dent'in v,first=massif?v.dent:v.site,nextKey=[session.cloches.world.seed,massif?session.massif?.profile:'dent'].join('/');if(nextKey===key)return true;
   clear();if(!original.includes(anchor)||original.indexOf(anchor)!==original.lastIndexOf(anchor)||names.some(n=>Object.hasOwn(mat.uniforms,n)))return false;
   try{a=texture(first);if(massif)b=texture(v.site);mat.uniforms.uAlpineTideA={value:a};mat.uniforms.uAlpineTideB={value:b??a};mat.uniforms.uAlpineCenterA={value:new T.Vector2(first.center.x,first.center.z)};mat.uniforms.uAlpineCenterB={value:new T.Vector2(v.site.center.x,v.site.center.z)};mat.uniforms.uAlpineOnA={value:1};mat.uniforms.uAlpineOnB={value:massif?1:0};

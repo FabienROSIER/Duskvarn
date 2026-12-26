@@ -59,3 +59,21 @@ function actualGate(seed:number){if(gates.has(seed))return gates.get(seed)!;cons
 }
 
 export const makeTrialOrdinaryGate=()=>actualGate(42);
+
+/** One real synthetic starting voyage, including paid native camp, not an
+ * injected arrival position. The Chromium user still performs the final dock. */
+export async function makeTrialGouletArrivalRow(){
+ const q=await setup('camp');try{
+ const r=await readMassifChantierLabCopies(q.row);assert.ok(r.kind==='stable');const s=r.session,w=s.cloches.world,site=massifIsland(w.seed,s.massif!.profile),d=dentIsland(w.seed),dock=w.chart.docks.shoal;
+ const {placeNativeMassifCamp}=await import('../src/expedition-massif-camp.ts');
+ assert.ok(placeNativeMassifCamp(s,'toit',site.west[4],0).ok);assert.ok(placeNativeMassifCamp(s,'feu',site.west[4],0).ok);
+ const tick=(dt:number,h=idle,dir={x:0,z:0})=>{stepExpeditionSession(s,dt,h,dir);assert.equal(w.died,0);};
+ const walk=(q:{x:number;z:number})=>{for(let i=0;i<10000;i++){const p=presentationNativeMassif(s)!.player,L=Math.hypot(q.x-p.x,q.z-p.z);if(L<.065)return;const strength=Math.min(1,L/(4.7/60));tick(1/60,idle,{x:(q.x-p.x)/L*strength,z:(q.z-p.z)/L*strength});}assert.fail('native camp exit '+JSON.stringify(q));};
+ for(const target of [site.west[5],site.west[6],site.at(0,122),site.shelters[2].approach,site.shelters[2].center])walk(target);for(let i=0;w.player.temp<99.99&&i<1600;i++)tick(.25);assert.ok(w.player.temp>=96);walk(site.shelters[2].approach);walk(site.dock.land);assert.ok(interactNativeMassif(s).ok);
+ function sail(target:{x:number;z:number},mode:'dent'|'massif'){for(let i=0;i<22000;i++){const p=mode==='dent'?poseNativeDent(s):poseNativeMassif(s),L=Math.hypot(target.x-p.x,target.z-p.z);if(L<.87&&Math.abs(p.speed)<.35)return;const delta=Math.atan2(Math.sin(Math.atan2(target.x-p.x,target.z-p.z)-p.heading),Math.cos(Math.atan2(target.x-p.x,target.z-p.z)-p.heading));tick(1/60,{steer:Math.max(-1,Math.min(1,delta*3)),throttle:Math.abs(delta)<.3&&L>.74?Math.min(.75,L*.48):0});}assert.fail('native arrival '+JSON.stringify(target));}
+ for(const target of [{x:d.center.x+26,z:-126},{x:d.center.x+26,z:d.dock.berth.z},d.dock.berth])sail(target,'massif');assert.ok(interactNativeMassif(s).ok);assert.ok(interactNativeDent(s).ok);
+ for(const target of [{x:d.center.x,z:-30},{x:dock.berth.x-12,z:-30},{x:dock.berth.x-12,z:dock.berth.z},dock.berth])sail(target,'dent');
+ const {nativeDentDockTarget}=await import('../src/expedition-dent.ts');assert.equal(nativeDentDockTarget(s),'goulet');
+ return structuredClone(await q.repo.save(q.row,saveExpedition(s)));
+ }finally{q.close();}
+}

@@ -6,12 +6,13 @@ import {readNativeMassifChantierSave,saveExpedition} from './expedition-save.ts'
 import {repairNativeChantier,enableNativeCombe,gatherNativeCombe,previewNativeMassifCamp,placeNativeMassifCamp,type CampKind} from './expedition-massif-camp.ts';
 import {stepExpeditionSession} from './expedition-session.ts';
 import {interactNativeMassif,nativeMassifDockTarget,nativeMassifPassage} from './expedition-massif.ts';
-import {interactNativeDent,nativeDentDockTarget} from './expedition-dent.ts';
+import {interactNativeDent,nativeDentDockTarget,nativeDentPassage} from './expedition-dent.ts';
 import type {Helm,NavPoint} from './navigation.ts';
 import {craftNativeChantierCape} from './expedition-massif-craft.ts';
 import {createExpeditionStaticStage,type AlpineLiveLease} from './alpine-static-stage.ts';
 import {isCanonicalAlpineHost,presentedStageCurrent,type CanonicalAlpineHost,type CanonicalAlpineClaim,type CanonicalCandidateSubject,type CanonicalRuntimeView,type CanonicalCampPick} from './canonical-alpine-host.ts';
-import {costs} from './world.ts';
+import {costs,act,choosePassage,type State} from './world.ts';
+import {presentationNativeAlpineOrdinary} from './alpine-ordinary-projection.ts';
 import type {AlpineAssetKey} from './alpine-assets.ts';
 export type MassifTargetBinding=Readonly<{kind:'massif-target';subject:CanonicalCandidateSubject;raw:string}>;
 type BindingEvidence=Readonly<{live:()=>boolean;subject:CanonicalCandidateSubject;raw:string}>;
@@ -33,7 +34,8 @@ type Command={old:Attempt;cancelled:boolean};
 export type MassifCampQuote=Readonly<{kind:CampKind;point:Readonly<NavPoint>;angle:number;cost:Readonly<{bois:number;pierre:number;fibre:number}>}>;
 type CampQuoteRecord={owner:Owner;claim:CanonicalAlpineClaim;pick:CanonicalCampPick;quote:MassifCampQuote};
 type CampQuoteResult={ok:true;why:string;quote:MassifCampQuote}|{ok:false;why:string};
-type CommandResult=Readonly<{status:'refused-no-write'|'uncertain-recovery'|'committed-unmounted'|'committed-owner-awaiting-frame';owner?:Owner;row?:ExpeditionRecord}>;
+const equipment=(w:State)=>JSON.stringify([!!w.axe,!!w.atelier?.lame,!!w.atelier?.axe2,!!w.atelier?.pic,!!w.atelier?.pick2,!!w.atelier?.cape,!!w.atelier?.jacket2]);
+type CommandResult=Readonly<{why?:string;status:'refused-no-write'|'uncertain-recovery'|'committed-unmounted'|'committed-owner-awaiting-frame';owner?:Owner;row?:ExpeditionRecord}>;
 export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host:CanonicalAlpineHost,options:{urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number}={}){
  if(!isMassifChantierLabRepository(repo)||!isCanonicalAlpineHost(host))throw Error('Propriétaire Massif non émis.');
  let pending:Attempt|undefined,active:{attempt:Attempt;owner:Owner}|undefined,busy:Command|undefined,campQuote:CampQuoteRecord|undefined;
@@ -92,7 +94,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
  }
  const refused=():CommandResult=>Object.freeze({status:'refused-no-write'});
  function retireOld(a:Attempt){if(active?.attempt===a)active=undefined;retire(a);}
- async function command(owner:Owner,explicit:boolean,kind:'repair'|'cape'|'travel'|'camp',camp?:CampQuoteRecord):Promise<CommandResult>{
+ async function command(owner:Owner,explicit:boolean,kind:'repair'|'cape'|'travel'|'camp'|'ordinary-act'|'ordinary-chenal'|'ordinary-large',camp?:CampQuoteRecord):Promise<CommandResult>{
   if(explicit!==true||kind==='camp'&&!camp||busy||pending||!active||active.owner!==owner||active.attempt.mutating)return refused();
   // Reserve before any renderer or scene getter can synchronously re-enter.
   const a=active.attempt,cmd:Command={old:a,cancelled:false};busy=cmd;campQuote=undefined;
@@ -109,23 +111,33 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    const expected=owner.acknowledged();
    const sourceRaw=saveExpedition(owner.session),read=readNativeMassifChantierSave(sourceRaw);if(read.kind!=='composite'||!current())return refused();
    const next=read.session;
-   if(kind==='travel'&&!(next.massif?.trip?nativeMassifDockTarget(next)==='dent':nativeMassifPassage(next)))return refused();
-   const result=kind==='repair'?repairNativeChantier(next,true):kind==='cape'?craftNativeChantierCape(next,true):kind==='camp'&&camp?placeNativeMassifCamp(next,camp.quote.kind,camp.pick.point,camp.quote.angle):interactNativeMassif(next);
-   if(!result.ok)return refused();
+   const ordinary=presentationNativeAlpineOrdinary(next);
+   let result:{ok:boolean;why:string}|string;
+   if(kind==='travel'){
+    if(next.massif?.trip?nativeMassifDockTarget(next)==='dent':nativeMassifPassage(next))result=interactNativeMassif(next);
+    else if(nativeDentDockTarget(next)==='goulet'||ordinary&&nativeDentPassage(next))result=interactNativeDent(next);
+    else return refused();
+   }else if(kind==='ordinary-act'||kind==='ordinary-chenal'||kind==='ordinary-large'){
+    if(!ordinary)return refused();
+    result=kind==='ordinary-act'?act(next.cloches.world):choosePassage(next.cloches.world,kind==='ordinary-chenal'?'chenal':'large');
+    if(typeof result==='string'||!presentationNativeAlpineOrdinary(next))return refused();
+   }else result=kind==='repair'?repairNativeChantier(next,true):kind==='cape'?craftNativeChantierCape(next,true):kind==='camp'&&camp?placeNativeMassifCamp(next,camp.quote.kind,camp.pick.point,camp.quote.angle):{ok:false,why:'Action inconnue.'};
+   if(typeof result==='string'||!result.ok)return Object.freeze({status:'refused-no-write',why:typeof result==='string'?'Choix explicite requis.':result.why});
    const raw=saveExpedition(next);if(raw===expected.primary)return refused();
    const subject:CanonicalCandidateSubject=Object.freeze({owner:Object.freeze({}),epoch:Object.freeze({}),session:next});
    const candidateCurrent=()=>{try{return current()&&saveExpedition(next)===raw;}catch{return false;}};
    detached=createExpeditionStaticStage(host.scene,()=>candidateCurrent()?subject:null,options);
    const preview=await detached.prepare();if(!preview||!candidateCurrent()||!detached.valid(preview))return refused();
    let gear:object|null=null;
-   if(kind==='cape'){
+   const gearChanged=equipment(next.cloches.world)!==equipment(owner.session.cloches.world);
+   if(gearChanged){
     // Only the authentic active host may preflight actual prospective gear;
     // preparation does not display it or debit the old owner.
     ticket=Object.freeze({source:binding,subject,raw});candidates.set(ticket,candidateCurrent);
     gear=await claim.prepareProspectiveGear(ticket);
     if(!gear||!candidateCurrent()||!claim.prospectiveReady(gear,ticket))return refused();
    }
-   const guard=()=>candidateCurrent()&&detached!.valid(preview)&&(kind!=='cape'||!!ticket&&!!gear&&claim.prospectiveReady(gear,ticket))&&candidateCurrent();
+   const guard=()=>candidateCurrent()&&detached!.valid(preview)&&(!gearChanged||!!ticket&&!!gear&&claim.prospectiveReady(gear,ticket))&&candidateCurrent();
    if(!guard())return refused();
    const isAck=async(row:ExpeditionRecord|null)=>{
     if(!row||row.id!==expected.id||row.origin!==expected.origin||row.revision!==expected.revision+1||row.primary!==raw||row.backup!==expected.primary||
@@ -150,7 +162,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    // Keep the reservation continuous while old Three removal listeners fire.
    const nextAttempt=reserve();active=undefined;retire(a);
    const mounted=await admit(nextAttempt,durable);
-   return Object.freeze({status:mounted?'committed-owner-awaiting-frame':'committed-unmounted',...(mounted?{owner:mounted}:{}),row:structuredClone(durable)});
+   return Object.freeze({status:mounted?'committed-owner-awaiting-frame':'committed-unmounted',why:result.why,...(mounted?{owner:mounted}:{}),row:structuredClone(durable)});
   }catch{
    if(writeAttempted){retireOld(a);return Object.freeze({status:durable?'committed-unmounted':'uncertain-recovery',...(durable?{row:structuredClone(durable)}:{})});}
    return refused();
@@ -187,7 +199,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
  function interact(owner:Owner){
   return mutate(owner,true,()=>{const s=owner.session;
    if(s.massif?.trip){if(nativeMassifDockTarget(s)==='dent')return false;return interactNativeMassif(s).ok;}
-   if(nativeDentDockTarget(s)==='goulet'||nativeMassifPassage(s))return false;return interactNativeDent(s).ok;
+   if(presentationNativeAlpineOrdinary(s)||nativeDentDockTarget(s)==='goulet'||nativeMassifPassage(s))return false;return interactNativeDent(s).ok;
   });
  }
  function quoteCamp(owner:Owner,kind:CampKind,x:number,y:number,angle=0):CampQuoteResult{
@@ -232,5 +244,5 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    return false;
   }finally{if(busy===cmd)busy=undefined;if(active?.attempt!==a)release(a);}
  }
- return Object.freeze({open,current:()=>active?.owner??null,close,activate,step,interact,enableCombe,gather,save,quoteCamp,placeCamp,cancelCamp,repair:(owner:Owner,explicit:boolean)=>command(owner,explicit,'repair'),cape:(owner:Owner,explicit:boolean)=>command(owner,explicit,'cape'),travel:(owner:Owner,explicit:boolean)=>command(owner,explicit,'travel')});
+ return Object.freeze({open,current:()=>active?.owner??null,close,activate,step,interact,enableCombe,gather,save,quoteCamp,placeCamp,cancelCamp,repair:(owner:Owner,explicit:boolean)=>command(owner,explicit,'repair'),cape:(owner:Owner,explicit:boolean)=>command(owner,explicit,'cape'),ordinaryAct:(owner:Owner,explicit:boolean)=>command(owner,explicit,'ordinary-act'),ordinaryPassage:(owner:Owner,explicit:boolean,passage:'chenal'|'large')=>passage==='chenal'||passage==='large'?command(owner,explicit,passage==='chenal'?'ordinary-chenal':'ordinary-large'):Promise.resolve(refused()),travel:(owner:Owner,explicit:boolean)=>command(owner,explicit,'travel')});
 }

@@ -1,5 +1,5 @@
 import {expect,test,type Page} from '@playwright/test';
-import {makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate} from './alpine-trial-fixture.ts';
+import {makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow} from './alpine-trial-fixture.ts';
 import {MASSIF_SURFACE_SHA} from '../src/massif-surface-baked.ts';
 import * as T from 'three';
 import {readNativeMassifChantierSave} from '../src/expedition-save.ts';
@@ -116,5 +116,32 @@ for(const [width,height,touch] of [[320,480,true],[844,390,false]] as const)test
   expect(exitSave.session.massifCamp?.roof).toEqual(after.session.massifCamp?.roof);expect(exitSave.session.massifCamp?.fire).toEqual(after.session.massifCamp?.fire);expect(exitSave.session.cloches.world.bag).toEqual(after.session.cloches.world.bag);
   await gesture(resume);await expect(scene).toHaveAttribute('data-alpine-frame','massif');await expect(overlay.getByRole('status')).toContainText('Carnet alpin repris.');await expect(roof).toBeHidden();await expect(fire).toBeHidden();expect(await row(page,dbName,initial.id)).toEqual(exitRow);
   await page.screenshot({path:info.outputPath('camp-repris.png')});expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
+ }finally{await ctx.close();}
+});
+
+test('actual Dent arrival docks Goulet with same paid camp then resumes ordinary owner on mobile',async({browser},info)=>{
+ test.setTimeout(150000);
+ const initial=await makeTrialGouletArrivalRow(),ctx=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'}),page=await ctx.newPage(),errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));try{
+ await page.goto('/');await page.evaluate(async({name,initial})=>new Promise<void>((resolve,reject)=>{
+  const q=indexedDB.open(name,1);q.onupgradeneeded=()=>{const store=q.result.createObjectStore('carnets',{keyPath:'id'});store.createIndex('origine','origin',{unique:true});};
+  q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('carnets','readwrite');tx.objectStore('carnets').put(initial);tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};};
+ }),{name:dbName,initial});await page.goto('/?alpine-lab=1');
+ const resume=page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}),overlay=page.locator('#alpine-overlay'),scene=page.locator('#scene');await resume.tap();await expect(scene).toHaveAttribute('data-alpine-frame','dent');
+ const dock=overlay.getByRole('button',{name:'Accoster au Goulet',exact:true});await expect(dock).toBeEnabled();await dock.tap();
+ await expect(scene).toHaveAttribute('data-alpine-frame','goulet');await expect(overlay.getByRole('status')).toContainText('Goulet noir');
+ const landed=await row(page,dbName,initial.id);expect(landed.revision).toBe(initial.revision+1);expect(landed.backup).toBe(initial.primary);
+ const before=readNativeMassifChantierSave(initial.primary),after=readNativeMassifChantierSave(landed.primary);expect(before.kind).toBe('composite');expect(after.kind).toBe('composite');if(before.kind!=='composite'||after.kind!=='composite')throw Error('native route');
+ expect(after.session.dent?.trip).toBeUndefined();expect(after.session.massif?.trip).toBeUndefined();expect(after.session.cloches.world.region).toBe('shoal');expect(after.session.cloches.world.nav.mode).toBe('moored');
+ expect(after.session.massifCamp).toEqual(before.session.massifCamp);expect(after.session.massifChantier).toEqual(before.session.massifChantier);expect(after.session.cloches.world.bag).toEqual(before.session.cloches.world.bag);
+ await page.screenshot({path:info.outputPath('goulet-accoste.png')});await overlay.getByRole('button',{name:'Sauver et quitter',exact:true}).tap();await expect(resume).toBeEnabled();const exited=await row(page,dbName,initial.id);await page.setViewportSize({width:320,height:480});await resume.tap();
+ await expect(scene).toHaveAttribute('data-alpine-frame','goulet');await expect(overlay.getByRole('status')).toContainText('Carnet alpin repris.');expect(await row(page,dbName,initial.id)).toEqual(exited);
+ await page.screenshot({path:info.outputPath('goulet-repris.png')});
+ const currentPass=after.session.cloches.world.passage,choice=overlay.getByRole('button',{name:currentPass==='large'?'Choisir le chenal':'Choisir le large',exact:true});await expect(choice).toBeEnabled();await choice.tap();await expect.poll(async()=>(await row(page,dbName,initial.id)).revision).toBe(exited.revision+1);
+ const selected=await row(page,dbName,initial.id),nativeSelected=readNativeMassifChantierSave(selected.primary);expect(nativeSelected.kind).toBe('composite');if(nativeSelected.kind!=='composite')throw Error('passage');expect(nativeSelected.session.cloches.world.passage).not.toBe(currentPass);
+ const launch=overlay.getByRole('button',{name:'Rembarquer',exact:true});await expect(launch).toBeEnabled();await launch.tap();await expect.poll(async()=>(await row(page,dbName,initial.id)).revision).toBe(selected.revision+1);await expect(overlay.getByRole('status')).toContainText('Goulet noir · Mer');
+ const departed=await row(page,dbName,initial.id),nativeDeparted=readNativeMassifChantierSave(departed.primary);expect(nativeDeparted.kind).toBe('composite');if(nativeDeparted.kind!=='composite')throw Error('embarquement');expect(nativeDeparted.session.cloches.world.nav.mode).toBe('sailing');expect(nativeDeparted.session.massifCamp).toEqual(after.session.massifCamp);
+ await page.keyboard.down('w');await page.waitForTimeout(330);await page.keyboard.up('w');await overlay.getByRole('button',{name:'Sauver',exact:true}).tap();await expect.poll(async()=>(await row(page,dbName,initial.id)).revision).toBe(departed.revision+1);
+ expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
  }finally{await ctx.close();}
 });

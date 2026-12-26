@@ -1,6 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {DatabaseSync} from 'node:sqlite';import {createHash} from 'node:crypto';import * as T from 'three';
+import {boatPose} from '../src/world.ts';
 import {readNativeMassifCampSave,saveExpedition,readNativeMassifChantierSave,readNativeDentSave,readExpeditionSave,readNativeMassifSave} from '../src/expedition-save.ts';
-import {presentationNativeMassif,poseNativeMassif,interactNativeMassif,nativeMassifDockTarget,nativeMassifPassage} from '../src/expedition-massif.ts';import {stepExpeditionSession,type ExpeditionSession} from '../src/expedition-session.ts';import {nativeChantierGeometry,enableNativeCombe,combeGeometry,gatherNativeCombe,previewNativeMassifCamp} from '../src/expedition-massif-camp.ts';import {massifIsland} from '../src/massif-terrain.ts';import {dentIsland} from '../src/dent-terrain.ts';import {chantierMissingOverlaps,chantierMayUseBench,chantierFloorAt} from '../src/ancien-chantier-geometry.ts';import {interactNativeDent,poseNativeDent,presentationNativeDent} from '../src/expedition-dent.ts';
+import {presentationNativeMassif,poseNativeMassif,interactNativeMassif,nativeMassifDockTarget,nativeMassifPassage} from '../src/expedition-massif.ts';import {stepExpeditionSession,type ExpeditionSession} from '../src/expedition-session.ts';import {nativeChantierGeometry,enableNativeCombe,combeGeometry,gatherNativeCombe,previewNativeMassifCamp} from '../src/expedition-massif-camp.ts';import {massifIsland} from '../src/massif-terrain.ts';import {dentIsland} from '../src/dent-terrain.ts';import {chantierMissingOverlaps,chantierMayUseBench,chantierFloorAt} from '../src/ancien-chantier-geometry.ts';import {interactNativeDent,poseNativeDent,presentationNativeDent,nativeDentDockTarget,nativeDentPassage} from '../src/expedition-dent.ts';
 import {makeDentLabRepository,type ExpeditionAtomicView} from '../src/expedition-dent-store.ts';import {makeMassifChantierLabRepository,readMassifChantierLabCopies} from '../src/expedition-massif-store.ts';
 import {createExpeditionStaticStage} from '../src/alpine-static-stage.ts';import {installAlpineImageShim} from './alpine-image-shim.ts';import manifest from '../src/alpine-assets.contract.json' with {type:'json'};
 const fixtures=JSON.parse(readFileSync(new URL('../experiments/massif-native-render/fixtures.json',import.meta.url),'utf8')),idle={steer:0,throttle:0};
@@ -249,5 +250,36 @@ test('Massif actual Combe route + authentic terrain ray quote + separate paid ro
   const oldUrl=mutableUrls.toit;mutableUrls.toit=null;assert.equal((await c.placeCamp(owner,quote.quote,true)).status,'refused-no-write');assert.deepEqual(await f.repo.get(f.row.id),f.row);assert.deepEqual(owner.session.cloches.world.bag,bag);assert.equal(rig.scene.getObjectByName('massif-camp-cloth'),undefined);mutableUrls.toit=oldUrl!;
   xy=aim();quote=c.quoteCamp(owner,'toit',xy.x,xy.y,0);assert.ok(quote.ok);const old=owner,r=await c.placeCamp(owner,quote.quote,true);assert.equal(r.status,'committed-owner-awaiting-frame');assert.ok(r.owner&&r.row);assert.equal(r.row.backup,f.row.primary);assert.equal(r.row.revision,f.row.revision+1);assert.equal(r.owner.session.cloches.world.bag.bois,bag.bois-4);assert.equal(r.owner.session.cloches.world.bag.fibre,bag.fibre-3);assert.ok(rig.scene.getObjectByName('massif-camp-cloth'));assert.equal((await c.placeCamp(old,quote.quote,true)).status,'refused-no-write');owner=r.owner;assert.ok(host.draw(owner.runtime,0)&&c.activate(owner,true));
   xy=aim();quote=c.quoteCamp(owner,'feu',xy.x,xy.y,0);assert.ok(quote.ok);const fire=await c.placeCamp(owner,quote.quote,true);assert.equal(fire.status,'committed-owner-awaiting-frame');assert.ok(fire.owner&&fire.row);assert.equal(fire.row.revision,r.row.revision+1);assert.equal(fire.row.backup,r.row.primary);assert.deepEqual(fire.owner.session.cloches.world.bag,{...bag,bois:bag.bois-7,fibre:bag.fibre-3,pierre:bag.pierre-3});assert.ok(rig.scene.getObjectByName('massif-hearth'));assert.deepEqual(await f.sourceRepo.get(f.source.id),f.source);c.close();host.dispose();
+ }finally{rig.dispose();shim.restore();f.close();}
+});
+
+test('sealed Massif owner docks Goulet through real Dent, resumes dormant carnet and re-enters north passage',async()=>{
+ const f=await setup(),shim=installAlpineImageShim(),rig=await canonicalTestRig();
+ try{
+  const host=createCanonicalAlpineHost(rig,{timeout:1500}),c=createMassifTargetAdoption(f.repo,host,{urls});let owner=await c.open(f.row,true);assert.ok(owner);assert.ok(host.draw(owner.runtime,0));assert.ok(c.activate(owner,true));
+  const d=dentIsland(42),dock=owner.session.cloches.world.chart.docks.shoal;
+  function rowTo(q:{x:number;z:number},mode:'dent'|'massif'|'ordinary'){
+   for(let i=0;i<22000;i++){
+    const s=owner!.session,p=mode==='dent'?poseNativeDent(s):mode==='massif'?poseNativeMassif(s):boatPose(s.cloches.world),L=Math.hypot(q.x-p.x,q.z-p.z);
+    if(L<.87&&Math.abs(p.speed)<.35){assert.ok(host.draw(owner!.runtime,0));return;}
+    const delta=Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.z-p.z)-p.heading),Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-p.heading));
+    assert.ok(c.step(owner!,1/60,{steer:Math.max(-1,Math.min(1,delta*3)),throttle:Math.abs(delta)<.3&&L>.74?Math.min(.75,L*.48):0}));if(i%80===0)assert.ok(host.draw(owner!.runtime,0));assert.equal(s.cloches.world.died,0);
+   }assert.fail('native berth not reached');
+  }
+  async function travel(){const old=owner!,before=saveExpedition(old.session),expected=old.acknowledged(),r=await c.travel(old,true);assert.equal(r.status,'committed-owner-awaiting-frame');assert.ok(r.owner);owner=r.owner;assert.equal(r.row?.revision,expected.revision+1);assert.equal(r.row?.backup,expected.primary);assert.equal(saveExpedition(old.session),before);assert.equal(old.runtime.actionReady(),false);assert.ok(host.draw(owner.runtime,0));assert.ok(c.activate(owner,true));}
+  for(const q of [{x:d.center.x+26,z:-126},{x:d.center.x+26,z:d.dock.berth.z},d.dock.berth])rowTo(q,'massif');await travel();assert.ok(presentationNativeDent(owner.session));
+  assert.ok(c.interact(owner));assert.ok(host.draw(owner.runtime,0));
+  for(const q of [{x:d.center.x,z:-30},{x:dock.berth.x-12,z:-30},{x:dock.berth.x-12,z:dock.berth.z},dock.berth])rowTo(q,'dent');
+  assert.equal(nativeDentDockTarget(owner.session),'goulet');await travel();
+  assert.equal(owner.session.cloches.world.region,'shoal');assert.equal(owner.session.cloches.world.nav.mode,'moored');assert.equal(owner.session.dent?.trip,undefined);assert.equal(owner.session.massif?.trip,undefined);
+  const old=owner,ack=owner.acknowledged(),preserved=JSON.stringify([owner.session.massif,owner.session.massifCamp,owner.session.massifChantier]);c.close();owner=await c.open(ack,true);assert.ok(owner);assert.notEqual(owner,old);assert.equal(old.runtime.actionReady(),false);assert.ok(host.draw(owner.runtime,0));assert.ok(c.activate(owner,true));
+  assert.ok(c.step(owner,1/60,idle));assert.ok(host.draw(owner.runtime,0));assert.ok(await c.save(owner));assert.ok(host.draw(owner.runtime,0));assert.equal(JSON.stringify([owner.session.massif,owner.session.massifCamp,owner.session.massifChantier]),preserved);
+  const w=owner.session.cloches.world,pass=w.passage==='large'?'chenal':'large';const prior=owner.acknowledged();
+  const choice=await c.ordinaryPassage(owner,true,pass);assert.equal(choice.status,'committed-owner-awaiting-frame');assert.ok(choice.owner);assert.equal(choice.row?.backup,prior.primary);owner=choice.owner;assert.equal(owner.session.cloches.world.passage,pass);assert.ok(host.draw(owner.runtime,0));assert.ok(c.activate(owner,true));
+  const boarded=await c.ordinaryAct(owner,true);assert.equal(boarded.status,'committed-owner-awaiting-frame');assert.ok(boarded.owner);owner=boarded.owner;assert.equal(owner.session.cloches.world.nav.mode,'sailing');assert.ok(host.draw(owner.runtime,0));assert.ok(c.activate(owner,true));
+  for(const q of [{x:dock.berth.x-12,z:dock.berth.z},{x:dock.berth.x-12,z:-30},{x:d.center.x,z:-30}])rowTo(q,'ordinary');
+  assert.ok(nativeDentPassage(owner.session));await travel();assert.ok(presentationNativeDent(owner.session));
+  assert.equal(JSON.stringify([owner.session.massif,owner.session.massifCamp,owner.session.massifChantier]),preserved);
+  assert.deepEqual(await f.sourceRepo.get(f.source.id),f.source);c.close();host.dispose();
  }finally{rig.dispose();shim.restore();f.close();}
 });

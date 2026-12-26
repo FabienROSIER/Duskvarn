@@ -2460,8 +2460,17 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     seaMat.uniforms.uShoalEnabled.value=alpineShoreBefore;seaMat.uniforms.uSprayRain.value=alpineSprayBefore;
     delete canvas.dataset.alpinePose;delete canvas.dataset.alpineFrame;delete canvas.dataset.alpineGear;if(import.meta.env.DEV&&alpineLab)delete canvas.dataset.massifSurface;init=false;
   }
+  let ordinaryAlpineDrawing=false,ordinaryAlpineFrame:HeroFrame|null=null;
   function drawAlpine(session:ExpeditionSession,v:CanonicalAlpineProjection,dt:number,group:T.Object3D):HeroFrame|null{
     if(dead||renderer.getContext().isContextLost()||!labReader||!alpineSea||group.parent!==stage||!group.visible||alpineShown&&alpineShown!==group)return null;
+    if('ordinary'in v){
+      // Dormant expedition keeps its existing ordinary renderer, materials,
+      // actor and native boat. The neutral stage is an authority marker only.
+      clearAlpineDisplay();alpineSea.clear();ordinaryAlpineDrawing=true;ordinaryAlpineFrame=null;
+      try{draw(session.cloches.world,dt);const frame=ordinaryAlpineFrame as HeroFrame|null;if(!frame||renderer.getContext().isContextLost()||renderer.info.render.calls<1||group.parent!==stage||!group.visible)return null;
+       const p=v.player;canvas.dataset.alpineFrame=session.cloches.world.region==='shoal'?'goulet':'rivage';canvas.dataset.alpinePose=JSON.stringify({x:p.x,z:p.z,y:v.height(p.x,p.z),actorY:entity.model.position.y,atSea:v.atSea,boatX:skiff.group.position.x,boatZ:skiff.group.position.z});canvas.dataset.alpineGear=JSON.stringify(hero?.actualGear??{});return frame;
+      }finally{ordinaryAlpineDrawing=false;ordinaryAlpineFrame=null;}
+    }
     const s=session.cloches.world,p=v.player,zone=session.massif?.trip?'massif':'dent';
     if(import.meta.env.DEV&&alpineLab){mountainEligible=zone==='massif'&&!v.atSea;if(!mountainEligible)resetMountain();}
     if(stateSeed!==s.seed)loadLand(s);cleanCloches();if(titleFrame)titleFrame='';
@@ -2565,7 +2574,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const alpha=dt>0?1-Math.exp(-dt*(build?15:8.5)):1;
     focus.lerp(face.set(p.x,h+.39,p.z),alpha);
     const deltaA=Math.atan2(Math.sin(p.a-heading),Math.cos(p.a-heading));
-    heading+=deltaA*(dt>0?1-Math.exp(-dt*20):1);
+    if(import.meta.env.DEV&&alpineLab&&ordinaryAlpineDrawing){heading=p.a;action=undefined;pending=undefined;owner=undefined;}else heading+=deltaA*(dt>0?1-Math.exp(-dt*20):1);
     const damp=reduced||snap||dt<=0?1:1-Math.exp(-dt*17);
     azimuth=mix(azimuth,angleTarget,damp); zoomFactor=mix(zoomFactor,zoomTarget,damp);
     if(Math.abs(angleTarget)>TAU*3){azimuth-=Math.round(angleTarget/TAU)*TAU;angleTarget-=Math.round(angleTarget/TAU)*TAU;}
@@ -2591,7 +2600,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const clearedReeds=syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action,visibleLisiere);
     canvas.dataset.lisiereRoseaux=clearedReeds?'bas':'normaux';
     syncSites(s);syncBuildings(s,storm);
-    syncPatelle(s);animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
+    syncPatelle(s);const ordinaryApplied=animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     const floorTargets=s.buildings.filter(b=>b.kind==='caillebotis'&&b.angleSol===undefined&&canvas.dataset.ateliers==='blender'&&dist(b,s.player)<=9).flatMap(b=>{
       const root=structures.get(b.id)?.root, y=buildingBaseHeight(s,b)+SQUARE_WALK_SURFACE.y;
@@ -2602,6 +2611,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     if(crateRoots.length)canvas.dataset.floorCrates=JSON.stringify(crateRoots);else delete canvas.dataset.floorCrates;
     renderer.render(stage,lens);
     sawmillMoveWitness.seal();
+    if(import.meta.env.DEV&&alpineLab&&ordinaryAlpineDrawing&&!renderer.getContext().isContextLost())ordinaryAlpineFrame=ordinaryApplied;
     if(ghost?.move?.plan&&sawmillMoveReady(s,ghost.move.plan))canvas.dataset.scierieMovePreview=s.buildings.find(b=>b.id===ghost!.move!.id)?.improved?'II':'I';
     const floorEntries=s.buildings.filter(b=>b.kind==='caillebotis'&&b.angleSol===undefined&&legacyBuildingShore(b)===s.region).map(b=>[b.id,floorVisual(s,b.id)]);
     const floorKey=JSON.stringify(floorEntries);
