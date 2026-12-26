@@ -154,3 +154,14 @@ export async function makeTrialCapeRow(){
  assert.ok(m.previewNativeChantierCape(s).ok);assert.equal(stock(w()).corde,2);assert.equal(w().bag.fibre,2);assert.equal(stock(w()).cape,false);row=await repo.save(row,saveExpedition(s));assert.deepEqual(await sourceRepo.get(source.id),source);return structuredClone(row);
  }finally{sourceDb.close();targetDb.close();}
 }
+
+/** Actual Dent-only voyage returned to the native Goulet and walked across
+ * the existing service bridge to the Cité hall. No mission caisson action yet. */
+export async function makeTrialOrdinaryCiteRepo(){
+ const dB=db(),repo=makeDentLabRepository(dB.driver);try{
+  const start=await makeTrialDentReturnRow();let row=await repo.importCopy(JSON.stringify({format:'duskvarn-dent-pair.v1',record:start}),true);const read=readNativeDentSave(row.primary);assert.ok(read.kind==='composite');const s=read.session,w=s.cloches.world,{islandToWorld,footInteraction,act}=await import('../src/world.ts'),{siteCite}=await import('../src/cite.ts'),{aiguillesService}=await import('../src/aiguilles.ts');
+  assert.ok(interactNativeDent(s).ok);const site=siteCite(w.seed),service=aiguillesService(w.seed);const walk=(q:{x:number;z:number},gap=.28)=>{const target=islandToWorld(w.seed,'shoal',q);for(let i=0;i<10000;i++){const p=w.player,L=dist(target,p);if(L<gap)return;stepExpeditionSession(s,1/60,idle,{x:(target.x-p.x)/L,z:(target.z-p.z)/L});}assert.fail('native Cité walk '+JSON.stringify(q));};
+  for(const [x,z] of [[-19,2],[-10,2],[0,2],[10,0],[17,0],[19,0],[21,0]])walk({x,z},.38);walk(service.lever);assert.equal(footInteraction(w).kind,'service-aiguilles');const r=act(w);assert.ok(typeof r!=='string'&&r.ok);
+  for(const [x,z] of [[36.8,3*site.sign],[36.8,8.5*site.sign]])walk({x,z},.38);walk(site.halle);assert.equal(footInteraction(w).kind,'cite-caisson');assert.equal(w.died,0);assert.equal(w.cite,undefined);assert.equal(w.chantierCite,undefined);row=await repo.save(row,saveExpedition(s));return {repo,row,site,close:()=>dB.close()};
+ }catch(e){dB.close();throw e;}
+}

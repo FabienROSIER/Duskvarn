@@ -201,7 +201,7 @@ function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,
    // This is a private native mutation on the same live owner, not a zone
    // transaction. Native fight/hit timers are not serialized and must never
    // be reset by creating a new owner after each combat or craft gesture.
-   try{if(!actionReady())return refuseOrdinaryField();const before=JSON.stringify(session),result=applyOrdinaryFieldCommand(session,command),changed=before!==JSON.stringify(session);nativeMutated();
+   try{if(!actionReady())return refuseOrdinaryField();if((command.kind==='cite-caisson'||command.kind==='cite-confirm')&&!canonical.ordinaryCiteCurrent())return refuseOrdinaryField('Modèles de la Cité en attente.');const before=JSON.stringify(session),result=applyOrdinaryFieldCommand(session,command),changed=before!==JSON.stringify(session);nativeMutated();
     if(!sync())return refuseOrdinaryField('Rendu à rétablir avant de sauvegarder.');
     return Object.freeze({...result,applied:changed});
    }catch{fail();return refuseOrdinaryField('Carnet Dent à préserver.');}finally{fieldRunning=false;}

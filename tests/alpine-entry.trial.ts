@@ -1,11 +1,11 @@
 import {expect,test,type Page} from '@playwright/test';
-import {makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow,makeTrialDentReturnRow,makeTrialOrdinaryFieldRow,makeTrialMassifOrdinaryFieldRepo,makeTrialOrdinaryHearthRepo,makeTrialCapeRow} from './alpine-trial-fixture.ts';
+import {makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow,makeTrialDentReturnRow,makeTrialOrdinaryFieldRow,makeTrialMassifOrdinaryFieldRepo,makeTrialOrdinaryHearthRepo,makeTrialCapeRow,makeTrialOrdinaryCiteRepo} from './alpine-trial-fixture.ts';
 import {MASSIF_SURFACE_SHA} from '../src/massif-surface-baked.ts';
 import * as T from 'three';
 import {readNativeDentSave,readNativeMassifChantierSave} from '../src/expedition-save.ts';
 import {presentationNativeMassif} from '../src/expedition-massif.ts';
 import {massifIsland} from '../src/massif-terrain.ts';
-import {walkingHeight,constructionGround} from '../src/world.ts';
+import {walkingHeight,constructionGround,islandToWorld} from '../src/world.ts';
 import {ordinaryJournalSnapshot} from '../src/alpine-ordinary-actions.ts';
 const dbName='duskvarn-lab-native-massif-chantier-v11',dentDb='duskvarn-lab-native-dent-v11';
 async function row(page:Page,name:string,id:string){
@@ -225,5 +225,25 @@ test('real restored Massif Cape purchase refuses missing authored asset, then ex
   const paid=await row(page,dbName,initial.id);expect(paid.backup).toBe(initial.primary);const native=readNativeMassifChantierSave(paid.primary);if(native.kind!=='composite')throw Error('Cape');expect(native.session.cloches.world.bag.fibre).toBe(0);expect(native.session.cloches.world.atelier?.corde).toBe(0);expect(native.session.cloches.world.atelier?.cape).toBe(true);expect(native.session.massifChantier?.phase).toBe('restaure');await page.screenshot({path:info.outputPath('cape-authentique-payee.png')});
   await overlay.getByRole('button',{name:'Sauver et quitter',exact:true}).tap();await page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}).tap();await expect(scene).toHaveAttribute('data-alpine-frame','massif');await expect(cape).toBeHidden();expect(JSON.parse((await scene.getAttribute('data-alpine-gear'))!).cape).toBe('base');await page.screenshot({path:info.outputPath('cape-authentique-reprise.png')});
   expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
+ }finally{await ctx.close();}
+});
+
+test('returned native Dent completes actual Cité caisson via same owner trial, cancel, confirm and reload',async({browser},info)=>{
+ test.setTimeout(150000);const q=await makeTrialOrdinaryCiteRepo(),initial=structuredClone(q.row),site=q.site;q.close();const ctx=await browser.newContext({viewport:{width:844,height:390},hasTouch:false,isMobile:false,reducedMotion:'reduce'}),page=await ctx.newPage(),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.goto('/');await page.evaluate(async({name,initial})=>new Promise<void>((resolve,reject)=>{
+   const q=indexedDB.open(name,1);q.onupgradeneeded=()=>{const store=q.result.createObjectStore('carnets',{keyPath:'id'});store.createIndex('origine','origin',{unique:true});};
+   q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('carnets','readwrite');tx.objectStore('carnets').put(initial);tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};};
+  }),{name:dentDb,initial});await page.goto('/?alpine-lab=1');
+  const overlay=page.locator('#alpine-overlay'),scene=page.locator('#scene');await page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}).click();await expect(scene).toHaveAttribute('data-alpine-frame','goulet');await expect(scene).toHaveAttribute('data-cite-ouvrage','blender');await expect(scene).toHaveAttribute('data-halle-cite','blender');
+  const before=readNativeDentSave(initial.primary);if(before.kind!=='composite')throw Error('native');const bag=before.session.cloches.world.bag,buildings=before.session.cloches.world.buildings,goal=islandToWorld(before.session.cloches.world.seed,'shoal',site.appuis.terrasses);
+  const take=overlay.getByRole('button',{name:'Saisir',exact:true});await expect(take).toBeEnabled();await take.click();await expect(overlay.getByRole('status')).toContainText('Caisson délié.');
+  await page.keyboard.down('d');try{await expect.poll(async()=>JSON.parse((await scene.getAttribute('data-alpine-pose'))!).x,{timeout:35000,intervals:[50,100,150]}).toBeGreaterThan(goal.x-.8);}finally{await page.keyboard.up('d');}
+  const move=overlay.getByRole('button',{name:'Déplacer',exact:true});await expect(move).toBeEnabled();await move.click();await expect(scene).toHaveAttribute('data-cite-caisson','essai-terrasses');await expect(overlay.getByRole('status')).toContainText('Caisson en place, pas fixé.');
+  const fix=overlay.getByRole('button',{name:'Fixer',exact:true});await expect(fix).toBeEnabled();await fix.click();const confirmation=overlay.getByRole('region',{name:'Confirmation de la Cité'});await expect(confirmation).toBeVisible();await expect(confirmation).toContainText('Choix définitif, sans matériaux.');await page.screenshot({path:info.outputPath('cite-confirmer-essai.png')});
+  const provisional=readNativeDentSave((await row(page,dentDb,initial.id)).primary);if(provisional.kind!=='composite')throw Error('provisional');expect(provisional.session.cloches.world.cite).toBeUndefined();expect(provisional.session.cloches.world.bag).toEqual(bag);
+  await confirmation.getByRole('button',{name:'Revenir au chantier',exact:true}).click();await expect(confirmation).toBeHidden();await expect(scene).toHaveAttribute('data-cite-caisson','essai-terrasses');await fix.click();await expect(confirmation).toBeVisible();await confirmation.getByRole('button',{name:'Fixer le caisson',exact:true}).click();await expect(confirmation).toBeHidden();await expect(scene).toHaveAttribute('data-cite-caisson','terrasses');await expect(overlay.getByRole('status')).toContainText('Quête principale terminée');
+  const paid=readNativeDentSave((await row(page,dentDb,initial.id)).primary);if(paid.kind!=='composite')throw Error('paid');expect(paid.session.cloches.world.cite?.ouvrage).toBe('terrasses');expect(paid.session.cloches.world.bag).toEqual(bag);expect(paid.session.cloches.world.buildings).toEqual(buildings);await page.screenshot({path:info.outputPath('cite-terrasses-terminees.png')});
+  await overlay.getByRole('button',{name:'Sauver et quitter',exact:true}).click();await page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}).click();await expect(scene).toHaveAttribute('data-alpine-frame','goulet');await expect(scene).toHaveAttribute('data-cite-caisson','terrasses');const resumed=readNativeDentSave((await row(page,dentDb,initial.id)).primary);if(resumed.kind!=='composite')throw Error('resume');expect(resumed.session.cloches.world.cite?.ouvrage).toBe('terrasses');expect(resumed.session.cloches.world.bag).toEqual(bag);expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
  }finally{await ctx.close();}
 });

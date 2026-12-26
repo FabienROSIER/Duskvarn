@@ -202,7 +202,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
  function ordinaryField(owner:Owner,command:OrdinaryFieldCommand):OrdinaryFieldReceipt{
   if(!isOrdinaryFieldCommand(command)||!presentationNativeAlpineOrdinary(owner.session))return refuseOrdinaryField();
   let outcome:OrdinaryFieldReceipt=refuseOrdinaryField();
-  const witnessed=mutate(owner,true,()=>{const before=JSON.stringify(owner.session),result=applyOrdinaryFieldCommand(owner.session,command),changed=before!==JSON.stringify(owner.session);
+  const witnessed=mutate(owner,true,()=>{if((command.kind==='cite-caisson'||command.kind==='cite-confirm')&&!active?.attempt.claim?.ordinaryCiteCurrent()){outcome=refuseOrdinaryField('Modèles de la Cité en attente.');return false;}const before=JSON.stringify(owner.session),result=applyOrdinaryFieldCommand(owner.session,command),changed=before!==JSON.stringify(owner.session);
    outcome=Object.freeze({...result,applied:changed});return changed||result.ok;});
   // A whiff is a legitimate native state change even when Result.ok is false.
   // No caller-supplied mutation function crosses this boundary.

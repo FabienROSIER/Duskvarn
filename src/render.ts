@@ -3,7 +3,8 @@ import {gearVisualStatus} from './hero-base-gear.ts';
 import {createSawmillMoveWitness} from './scierie-move-preview.ts';
 import {createCrateMoveWitness} from './casier-move-preview.ts';
 import type {BuildingMovePlan} from './world.ts';
-import {previewJ3Extension} from './world.ts';
+import {previewJ3Extension,footInteraction,islandToLocal} from './world.ts';
+import {siteCite} from './cite.ts';
 import {makeJ3Pack,mountJ3,mountJ3Preview,clearJ3Preview,j3MountKey,j3PreviewKey} from './construction-j3-render.ts';
 import {planExtension,validateExtension} from './construction-extension.ts';
 import {makeJ2Pack,mountJ2,j2MountKey,clearJ2,j2PreviewKey,projectJ2Bounds,j2FrameCorrection,j2BoundsExposed} from './construction-j2-render.ts';
@@ -2470,6 +2471,15 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     delete canvas.dataset.alpinePose;delete canvas.dataset.alpineFrame;delete canvas.dataset.alpineGear;if(import.meta.env.DEV&&alpineLab)delete canvas.dataset.massifSurface;init=false;
   }
   let ordinaryAlpineDrawing=false,ordinaryAlpineFrame:HeroFrame|null=null;
+  let ordinaryCiteFrame:{world:State;anchor:T.Mesh}|null=null,ordinaryCiteSeen:T.Mesh|null=null;
+  function ordinaryCiteParts(w:State){
+    const model=citeAsset.model(),hall=halleAsset.model(),root=citeScene?.root;if(!model||!hall||!root||root.parent!==shoalScene||!root.visible||groundState!==w||footInteraction(w).kind!=='cite-caisson')return null;
+    const site=siteCite(w.seed),p=islandToLocal(w.seed,'shoal',w.player),anchorKey=!w.chantierCite?'CiteTreuilAppui':Math.hypot(p.x-site.appuis.ponton.x,p.z-site.appuis.ponton.z)<1.65?'CiteAnneauAppui':'CiteMuretAppui',anchorName=anchorKey==='CiteTreuilAppui'?'CiteTreuil':anchorKey==='CiteAnneauAppui'?'CiteAnneau':'CiteMuret';
+    const anchor=root.getObjectByName(anchorName),caisson=root.getObjectByName('CiteCaissonModele'),portique=root.getObjectByName('HallePortique');
+    if(!(anchor instanceof T.Mesh)||anchor.parent!==root||!anchor.visible||anchor.geometry!==model[anchorKey].geometry||anchor.material!==model[anchorKey].material||!(caisson instanceof T.Mesh)||caisson.parent?.parent!==root||caisson.geometry!==model.CiteCaisson.geometry||caisson.material!==model.CiteCaisson.material||!(portique instanceof T.Mesh)||portique.parent!==root||portique.geometry!==hall.HallePortique.geometry||portique.material!==hall.HallePortique.material)return null;
+    return {anchor,caisson,portique};
+  }
+  function ordinaryCiteCurrent(session:ExpeditionSession){const w=session.cloches.world,parts=ordinaryCiteParts(w);return !!parts&&ordinaryCiteFrame?.world===w&&ordinaryCiteFrame.anchor===parts.anchor&&!renderer.getContext().isContextLost();}
   type OrdinaryHearthRequest={session:ExpeditionSession;point:Readonly<Point>;angle:number};
   let ordinaryHearthRequested:OrdinaryHearthRequest|null=null,ordinaryHearthSeen:OrdinaryHearthRequest|null=null,ordinaryHearthFrame:OrdinaryHearthRequest|null=null;
   const ordinaryHearthVisual=(q:OrdinaryHearthRequest)=>!!hearthModel&&groundState===q.session.cloches.world&&ghost?.kind==='feu'&&ghost.valid&&ghost.p.x===q.point.x&&ghost.p.z===q.point.z&&ghost.a===q.angle&&preview.parent===stage&&preview.visible&&ghosts.feu.visible&&fireGhost.visible&&fireGhost.parent===ghosts.feu&&fireGhost.geometry===hearthModel.base.geometry&&preview.position.x===q.point.x&&preview.position.z===q.point.z&&Math.abs(preview.rotation.y-q.angle)<1e-8;
@@ -2530,7 +2540,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     return labHostPromise??=Promise.all([import('./canonical-alpine-host.ts'),import('./canonical-alpine-sea.ts'),import('./massif-surface-material.ts')]).then(([models,water,surface])=>{
       if(dead)return null;labSurface=surface;alpineSea=water.createCanonicalAlpineSea(sea,seaMat);
       return labHost=models.createCanonicalAlpineHost({reader:labReader,scene:stage,actorCarrier:entity.model,boatGroup:skiff.group,boatMeshes:canotMeshes,
-       ordinaryHearth:ordinaryHearthPort,
+       ordinaryHearth:ordinaryHearthPort,ordinaryCiteCurrent,
        campCamera:()=>{const v=labMountainView().snapshot();return v?.mode==='close'?{cameraId:v.cameraId,projection:v.projection,inverse:v.inverse,width:v.width,height:v.height}:null;},
        campHit:(x,y)=>labMountainView().mode()==='close'?labMountainView().pick(x,y):null,
        hero:()=>{const model=heroDisplay.model();return model?loadedHeroes.get(model):undefined;},boat:()=>canotModel,
@@ -2631,11 +2641,11 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const crateRoots=s.buildings.filter(b=>b.support&&canvas.dataset.casier==='blender').map(b=>{const obj=structures.get(b.id)?.root;return {id:b.id,y:obj?.position.y,a:obj?.rotation.y};});
     if(floorTargets.length)canvas.dataset.floorTargets=JSON.stringify(floorTargets);else delete canvas.dataset.floorTargets;
     if(crateRoots.length)canvas.dataset.floorCrates=JSON.stringify(crateRoots);else delete canvas.dataset.floorCrates;
-    if(import.meta.env.DEV&&alpineLab&&ordinaryAlpineDrawing)ordinaryHearthSeen=ordinaryHearthFrame=null;
+    if(import.meta.env.DEV&&alpineLab&&ordinaryAlpineDrawing){ordinaryHearthSeen=ordinaryHearthFrame=null;ordinaryCiteSeen=ordinaryCiteFrame=null;const part=ordinaryCiteParts(s)?.anchor;if(part)part.onAfterRender=(r,sc,c,g)=>{if(ordinaryAlpineDrawing&&r===renderer&&sc===stage&&c===lens&&g===part.geometry&&ordinaryCiteParts(s)?.anchor===part)ordinaryCiteSeen=part;};}
     renderer.render(stage,lens);
     sawmillMoveWitness.seal();crateMoveWitness.seal();
     if(ghost?.move?.plan&&crateMoveReady(s,ghost.move.plan))canvas.dataset.casierMovePreview='blender';
-    if(import.meta.env.DEV&&alpineLab&&ordinaryAlpineDrawing&&!renderer.getContext().isContextLost()){ordinaryAlpineFrame=ordinaryApplied;const q=ordinaryHearthRequested;if(q&&ordinaryHearthSeen===q&&ordinaryHearthVisual(q))ordinaryHearthFrame=q;}
+    if(import.meta.env.DEV&&alpineLab&&ordinaryAlpineDrawing&&!renderer.getContext().isContextLost()){ordinaryAlpineFrame=ordinaryApplied;const q=ordinaryHearthRequested;if(q&&ordinaryHearthSeen===q&&ordinaryHearthVisual(q))ordinaryHearthFrame=q;const parts=ordinaryCiteParts(s);if(parts&&ordinaryCiteSeen===parts.anchor)ordinaryCiteFrame={world:s,anchor:parts.anchor};}
     if(ghost?.move?.plan&&sawmillMoveReady(s,ghost.move.plan))canvas.dataset.scierieMovePreview=s.buildings.find(b=>b.id===ghost!.move!.id)?.improved?'II':'I';
     const floorEntries=s.buildings.filter(b=>b.kind==='caillebotis'&&b.angleSol===undefined&&legacyBuildingShore(b)===s.region).map(b=>[b.id,floorVisual(s,b.id)]);
     const floorKey=JSON.stringify(floorEntries);
