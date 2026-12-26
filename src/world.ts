@@ -1,6 +1,7 @@
 import {createAuthority,previewAuthority,commitAuthority,authorityGeometry,type AuthorityIntent,type AuthorityTicket,type AuthorityReceipt,type AuthorityReference,type AuthorityState,type AuthorityContext,type AuthorityGeometry,type AuthorityInit,type LegacySummary,type Funds,type Cost} from './construction-mezzanine-authority.ts';
 import {checkJ6Route} from './construction-mezzanine-crate-route-lab.ts';
-import {worldPoint as j6WorldPoint,localPoint as j6LocalPoint,sweepLevelVolumes as j6Sweep,type Pose as J6Pose,type Volume as J6Volume} from './construction-mezzanine.ts';
+import {qualifyAssemblyTraversal} from './construction-mezzanine-assembly.ts';
+import {J6,worldPoint as j6WorldPoint,localPoint as j6LocalPoint,sweepLevelVolumes as j6Sweep,sweepLevelVolumesForBody as j6SweepBody,type Pose as J6Pose,type Volume as J6Volume} from './construction-mezzanine.ts';
 import type {FoundationMode as J6Mode} from './construction-mezzanine-terrain.ts';
 import {J3,planExtension,advanceTerrace,terraceHeight,type ExtensionPlatform} from './construction-extension.ts';
 import {CANOPY_POSTS,CANOPY_POST_RADIUS,CANOPY_POST_CENTRES,canopyPoint,canopyAreas,canopyConflict,canopyGroundValid,canopySocketFits,polygonsOverlap,rectWorld,constructionEnvelope} from './construction-auvent.ts';
@@ -55,7 +56,8 @@ type WorldShoal=ShoalLandmarks&{nodes:Node[]};
 type J2Kit=P&{id:string,a:number,ramp?:true,extension?:{id:string}};
 type J2State={kits:J2Kit[],on?:{id:string,part:"ramp"|"deck"|"extension"}};
 export type J6NativeRecord={version:1;references:AuthorityReference[]};
-export type J6LiveRecord={version:2;references:AuthorityReference[]};
+export type J6LiveOccupation={refId:string;surfaceId:string};
+export type J6LiveRecord={version:2;references:AuthorityReference[];on?:J6LiveOccupation};
 type J6Record=J6NativeRecord|J6LiveRecord;
 export type J6CodecOptions={j6LabCodec?:true;j6LiveLabCodec?:true};
 export type State={
@@ -473,7 +475,7 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
 
 /** An explicit station action; never replaces ordinary harvest, boarding or landing. */
 export function useCable(s:State,action:CableAction):Result{
-  invalidateLocalSupply(s);
+  invalidateLocalSupply(s);if(j6On(s))return refused('Redescends au sol pour agir.');
   if(!action||!['rig','dispatch','collect','brake','resume'].includes(action.kind))return refused('Manœuvre inconnue.');
   if(heavyCable(s))return refused('Le contrepoids utilise le bac. Les pierres n’ont pas bougé.');
   const route=worldCableRoute(s),reserve=cableReserve(s,route);
@@ -558,6 +560,7 @@ function applyRegrowth(nodes:Node[],raw:unknown,t:number){
   return true;
 }
 function gatherPlan(s:State){
+  if(j6On(s))return refused('Redescends au sol pour récolter.');
   if(atSea(s))return refused('Il faut être à terre pour récolter.');
   const n=reach(s);
   if(!n)return refused('Approche une branche, un amas de pierre ou une touffe de fibres.');
@@ -757,7 +760,7 @@ function j2Payment(s:State,kind:J2Part,refund=false){
   b.bois+=d*c.bois;b.pierre+=d*c.pierre;a.planche+=d*c.planche;a.corde+=d*c.corde;return true;
 }
 export function previewJ2Kit(s:State,pose:P&{a:number}):J2Preview{
-  if(atSea(s)||s.region!=='home'||s.j2?.on||dist(s.player,pose)>9||!Number.isFinite(pose.x+pose.z+pose.a)||Math.abs(pose.a)>100)return refused('Assise J2 sur le Rivage requise.');
+  if(atSea(s)||s.region!=='home'||s.j2?.on||j6On(s)||dist(s.player,pose)>9||!Number.isFinite(pose.x+pose.z+pose.a)||Math.abs(pose.a)>100)return refused('Assise J2 sur le Rivage requise.');
   const k:J2Kit={id:'pose-'+(s.serial+1),x:pose.x,z:pose.z,a:pose.a};
   const physical=planPlatform(k,j2Ground(s));if(!physical.ok)return refused(physical.why);
   const platform=physical.platform,fail=(why:string)=>({...refused(why),platform});
@@ -780,7 +783,7 @@ export function placeJ2Kit(s:State,pose:P&{a:number}):Result{
 }
 export function previewJ2Ramp(s:State,id:string):J2Preview{
   const k=s.j2?.kits.find(k=>k.id===id);
-  if(!k||k.ramp||s.region!=='home'||atSea(s)||s.j2?.on||dist(s.player,k)>3.5||paidConstructionCount(s)>=100)return refused('Rampe indisponible.');
+  if(!k||k.ramp||s.region!=='home'||atSea(s)||s.j2?.on||j6On(s)||dist(s.player,k)>3.5||paidConstructionCount(s)>=100)return refused('Rampe indisponible.');
   const plan=j2ValidPlan(s,k);if(!plan.ok)return refused(plan.why);
   const platform=plan.platform,fail=(why:string)=>({...refused(why),platform});
   if(occupied(J2_RAMP,frame(k,-k.a).local(s.player),PLAYER_CLEARANCE))return fail('Quitte la rampe.');
@@ -799,7 +802,7 @@ export function attachJ2Ramp(s:State,id:string):Result{
 }
 export function canRemoveJ2(s:State,id:string,part:J2Part):Result{
   const k=s.j2?.kits.find(k=>k.id===id);
-  if(!k||k.extension||s.region!=='home'||atSea(s)||dist(s.player,k)>3.5||s.j2?.on?.id===id||
+  if(!k||k.extension||s.region!=='home'||atSea(s)||j6On(s)||dist(s.player,k)>3.5||s.j2?.on?.id===id||
     (part==='kit'?!!k.ramp:part!=='ramp'||!k.ramp))return refused('Ouvrage occupé ou dépendant.');
   return j2CanPay(s,part,true)?accepted('Démontage possible.'):refused('Stock plein.');
 }
@@ -815,7 +818,7 @@ export function removeJ2(s:State,id:string,part:J2Part):Result{
 /** Native isolated LAB only: no catalogue action or render binding yet. */
 export function previewJ3Extension(s:State,id:string):J2Preview{
   const k=s.j2?.kits.find(k=>k.id===id);
-  if(!k||!k.ramp||k.extension||s.region!=='home'||atSea(s)||s.j2?.on||
+  if(!k||!k.ramp||k.extension||s.region!=='home'||atSea(s)||s.j2?.on||j6On(s)||
     dist(s.player,k)>3.5||paidConstructionCount(s)>=100)return refused('Extension indisponible.');
   const parent=j2Plan(s,k);if(!parent)return refused('Palier parent invalide.');
   const physical=planExtension(parent,j2Ground(s));if(!physical.ok)return refused(physical.why);
@@ -841,7 +844,7 @@ export function attachJ3Extension(s:State,id:string):Result{
 }
 export function canRemoveJ3Extension(s:State,id:string):Result{
   const k=s.j2?.kits.find(k=>k.id===id);
-  if(!k?.extension||s.region!=='home'||atSea(s)||s.j2?.on||dist(s.player,k)>3.5||
+  if(!k?.extension||s.region!=='home'||atSea(s)||s.j2?.on||j6On(s)||dist(s.player,k)>3.5||
     dist(s.player,worldPoint(k,0,J3.offset))>3.5||
     occupied(j2Deck(k),frame(k,-k.a).local(s.player),PLAYER_CLEARANCE))return refused('Ouvrage occupé ou inaccessible.');
   return j2CanPay(s,'kit',true)?accepted('Démontage possible.'):refused('Stock plein.');
@@ -854,13 +857,20 @@ export function removeJ3Extension(s:State,id:string):Result{
   delete k.extension;j3Cache.delete(k);
   return accepted('Extension démontée.');
 }
-export function playerFootHeight(s:State){
+function legacyPlayerFootHeight(s:State){
   const on=s.j2?.on,k=s.j2?.kits.find(k=>k.id===on?.id);
   const p=k&&j2Plan(s,k);
   const e=k&&j3Plan(s,k);
   return (on&&p?(e?terraceHeight(p,e,{...s.player,surface:on.part},j2Ground(s)):
     on.part!=='extension'?footHeight(p,{...s.player,surface:on.part},j2Ground(s)):undefined):undefined)??walkingHeight(s,s.player.x,s.player.z);
 }
+export function readJ6OccupiedSupport(s:State){
+ const on=j6On(s);if(!on||s.region!=='home'||atSea(s)||s.j2?.on)return;
+ const e=getJ6Runtime(s)?.find(e=>e.refId===on.refId);if(!e)return;const w={x:s.player.x,z:s.player.z,surfaceId:on.surfaceId};
+ const y=e.motion.height(w);if(y===undefined||!Number.isFinite(y))return;
+ return Object.freeze({refId:on.refId,surfaceId:on.surfaceId,y});
+}
+export function playerFootHeight(s:State){return j6On(s)?readJ6OccupiedSupport(s)?.y??NaN:legacyPlayerFootHeight(s);}
 /** Read-only visual sole support for the exact occupied native J2/J3 kit.
  * Uses the authored top/ramp footprint, not the narrower actor-centre domain.
  * Outside that footprint the caller keeps its historical terrain callback.
@@ -914,6 +924,7 @@ function j2PlayerMove(s:State,target:P):boolean{
   return true;
 }
 function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,metalFeet=false,placementSurface:PlacementSurface={kind:'ground'}):Result{
+  if(j6On(s))return refused('Redescends au sol pour construire.');
   if(atSea(s))return refused('Accoste avant de construire.');
   if(!Number.isFinite(a)||!placementSurface||!['ground','floor'].includes(placementSurface.kind))return refused('Surface ou orientation invalide.');
   const support=placementSurface.kind==='floor'?supportFor(kind,{...p,a:range(a,-100,100)},s.buildings,(x,z)=>constructionGround(s,x,z),placementSurface.ids):null;
@@ -1099,6 +1110,7 @@ function sawmillUnderCanopy(s:State,p:MovePose){
     constructionEnvelope({...p,kind:'scierie'}).some(q=>canopyAreas(b).some(c=>polygonsOverlap(q,c))));
 }
 function movableWorkshop(s:State,id:string):{check:Result;building?:Building}{
+  if(j6On(s))return {check:refused('Redescends au sol avant de déplacer.')};
   if(atSea(s)||s.player.hp<=0)return {check:refused('Accoste ou reprends des forces avant de déplacer.')};
   const b=s.buildings.find(o=>o.id===id);
   if(!b||!/^pose-\d{1,7}$/.test(id)||Number(id.slice(5))<1||Number(id.slice(5))>s.serial||(b.kind!=='etabli'&&b.kind!=='scierie'&&b.kind!=='casier'))
@@ -1198,7 +1210,7 @@ export function sailRoofPreparation(s:State){
 }
 export function choose(s:State,c:'toit'|'treuil'):Result{
   invalidateLocalSupply(s);
-  if(atSea(s)||s.region!=='home'||(c!=='toit'&&c!=='treuil'))return refused('La voile reste au treuil du premier rivage.');
+  if(j6On(s)||atSea(s)||s.region!=='home'||(c!=='toit'&&c!=='treuil'))return refused('La voile reste au treuil du premier rivage.');
   if(dist(s.player,s.rack)>4.4)return refused('Approche le vieux treuil sur la grève.');
   if(s.choice)return refused('La voile est déjà en service.');
   if(s.j6!==undefined){
@@ -1215,7 +1227,7 @@ export function choose(s:State,c:'toit'|'treuil'):Result{
 }
 export function useCargo(s:State):Result{
   invalidateLocalSupply(s);
-  if(atSea(s)||s.region!=='home')return refused('La caisse est au quai du premier rivage.');
+  if(j6On(s)||atSea(s)||s.region!=='home')return refused('La caisse est au quai du premier rivage.');
   if(s.cargo!=='livre'||dist(s.player,s.rack)>4.4)return refused('Aucune caisse à ouvrir ici.');
   s.cargo='pris';
   for(const k of ['bois','pierre','fibre'] as const)s.bag[k]+=WINCH_HAUL[k];
@@ -1353,7 +1365,7 @@ function floorActivationBlocker(s:State,f:Building):string|null{
   return null;
 }
 function crateAccess(s:State,b:Building,fromPlayer:boolean,floor?:Building,reversibleDoors=false,extraRouteBlocked?:(from:P,to:P,height:(p:P)=>number)=>boolean):boolean{
-  if(legacyBuildingShore(b)!==s.region||fromPlayer&&(atSea(s)||dist(s.player,b)>3.5))return false;
+  if(legacyBuildingShore(b)!==s.region||fromPlayer&&(j6On(s)||atSea(s)||dist(s.player,b)>3.5))return false;
   const axis=frame(b,-b.a);
   const point=(x:number,z:number)=>{const d=axis.normal(x,z);return {x:b.x+d.x,z:b.z+d.z};};
   const h=(p:P)=>floor&&floorContains(floor,p)?constructionGround(s,floor.x,floor.z)+SQUARE_WALK_SURFACE.y:walkingHeight(s,p.x,p.z);
@@ -1398,9 +1410,9 @@ function lastCrateApproachLost(before:State,after:State,p:P,radius=5){
 export function setFloorBearing(s:State,id:string,active:boolean):Result{
   invalidateLocalSupply(s);
  const b=s.buildings.find(o=>o.id===id);
- if(!b||b.kind!=='caillebotis'||b.angleSol!==undefined||atSea(s)||legacyBuildingShore(b)!==s.region||dist(s.player,b)>3.5)return refused('Approche du caillebotis carré.');
- if(active){if(b.floorBearing)return accepted('Plancher déjà porteur.');const why=floorActivationBlocker(s,b);if(why)return refused(why);if(floorContains(b,s.player))return refused('Quitte le plancher.');b.floorBearing=true;}
- else{if(supportDependents(id,s.buildings).length)return refused('Un casier repose sur ce plancher.');if(floorContains(b,s.player))return refused('Quitte le plancher.');delete b.floorBearing;}
+ if(!b||b.kind!=='caillebotis'||b.angleSol!==undefined||j6On(s)||atSea(s)||legacyBuildingShore(b)!==s.region||dist(s.player,b)>3.5)return refused('Approche du caillebotis carré.');
+ if(active){if(b.floorBearing)return accepted('Plancher déjà porteur.');const why=floorActivationBlocker(s,b);if(why)return refused(why);if(floorContains(b,s.player))return refused('Quitte le plancher.');if(s.j6?.version===2&&!j6ProspectiveValid({...s,buildings:s.buildings.map(o=>o===b?{...o,floorBearing:true}:o)}))return refused('Laisse les accès J6 dégagés.');b.floorBearing=true;}
+ else{if(supportDependents(id,s.buildings).length)return refused('Un casier repose sur ce plancher.');if(floorContains(b,s.player))return refused('Quitte le plancher.');const next={...b};delete next.floorBearing;if(s.j6?.version===2&&!j6ProspectiveValid({...s,buildings:s.buildings.map(o=>o===b?next:o)}))return refused('Laisse les accès J6 dégagés.');delete b.floorBearing;}
  floorIndexes.delete(s);
  return accepted(active?'Plancher porteur activé.':'Plancher déclassé.');
 }
@@ -1550,7 +1562,7 @@ export function voyageStatus(s:State):VoyageStatus{
 
 function sailAction(s:State):Result{
   if(!navigationUnlocked(s))return refused('Le canot sera accessible à la première aube.');
-  if(s.j2?.on)return refused('Redescends du palier avant de rejoindre le canot.');
+  if(s.j2?.on||j6On(s))return refused('Redescends du palier avant de rejoindre le canot.');
   if(s.nav.mode==='sailing'){
     const {trip,kind}=dockingAt(s);
     if(!trip.ok)return refused(trip.reason==='too-fast'?'Ralentis pour accoster.':
@@ -1579,7 +1591,7 @@ function sailAction(s:State):Result{
 }
 
 function syncBoatPlayer(s:State){
-  if(s.j2)delete s.j2.on;
+  if(s.j2)delete s.j2.on;setJ6Occupation(s,undefined);
   const b=boatPose(s);
   Object.assign(s.player,{x:b.x,z:b.z,a:b.heading});
 }
@@ -1625,10 +1637,18 @@ function move(s:State,entity:P,x:number,z:number){
   x/=n;z/=n;
   const tryMove=(dx:number,dz:number)=>{
     const target={x:entity.x+dx,z:entity.z+dz};
-    const j2=entity===s.player&&s.region==='home'&&!!s.j2;
+    const nativeJ6=entity===s.player&&s.region==='home'&&s.j6?.version===2,entries=nativeJ6?getJ6Runtime(s):undefined;
+    if(nativeJ6&&!entries)return {pass:false,hit:undefined};
+    const j6Near=!!entries&&(!!j6On(s)||entries.some(e=>nearJ6(e,entity,target)));
+    if(j6Near&&s.j2?.on)return {pass:false,hit:undefined};
+    const j2=entity===s.player&&s.region==='home'&&!!s.j2&&!j6Near;
     const hit=solidHit(s,entity,target,r,!j2),t=hit?.fraction??1;
     const next=t===1?target:{x:entity.x+dx*t,z:entity.z+dz*t};
-    const pass=j2?j2PlayerMove(s,next):terrainWalkable(s,entity,next);
+    if(j6Near&&entries){
+      const candidate=planJ6Motion(s,next,entries);if(!candidate||!j6MotionWritable(s,candidate.on))return {pass:false,hit};
+      entity.x=candidate.point.x;entity.z=candidate.point.z;setJ6Occupation(s,candidate.on);return {pass:true,hit};
+    }
+    const pass=(entity!==s.player&&entity===s.enemy&&j6GroundBlocked(s,entity,next,CREATURE_CLEARANCE,J6_FEND_HEIGHT,true))?false:j2?j2PlayerMove(s,next):terrainWalkable(s,entity,next);
     if(pass){entity.x=next.x;entity.z=next.z;}
     return {pass,hit};
   };
@@ -1743,16 +1763,17 @@ export function attack(s:State):Result{
   if(s.fight>0||s.player.stamina<12)return refused('Reprends ton souffle avant de frapper.');
   s.fight=.60;s.player.stamina-=12;s.hit=.25;
   const e=s.enemy;
-  if(!e||dist(e,s.player)>2.7){
-    const site=activeLisiere(s),d=site?dist(s.player,site):Infinity;
+  if(!e||j6CombatDistance(s,e)>2.7){
+    const site=activeLisiere(s),d=site?j6CombatDistance(s,site):Infinity;
     if(!site||d>2.7||(s.lisiere?.rest??0)>10)return refused('Coup dans le vide.');
-    if(wallBetween(s,s.player,site)||stoneBetween(s,s.player,site)||furnitureBetween(s,s.player,site))
+    if(j6CombatBlocked(s,site)||wallBetween(s,s.player,site)||stoneBetween(s,s.player,site)||furnitureBetween(s,s.player,site))
       return refused('Un obstacle intercepte le coup.');
     if(d>.7&&Math.cos(Math.atan2(site.x-s.player.x,site.z-s.player.z)-s.player.a)<.12)
       return refused('Oriente-toi vers la Bête de lisière.');
     s.lisiere={warning:0,rest:60};
     return accepted('La Bête de lisière se cache sous les racines.');
   }
+  if(j6CombatBlocked(s,e))return refused('Le palier intercepte le coup.');
   if(wallBetween(s,s.player,e))return refused('Le mur intercepte le coup.');
   if(stoneBetween(s,s.player,e))return refused('La roche intercepte le coup.');
   if(furnitureBetween(s,s.player,e))return refused('Le meuble intercepte le coup.');
@@ -1767,7 +1788,7 @@ function initEnemy(s:State){
   const direction=((s.seed*19)%360)*Math.PI/180;
   for(let i=0;i<16;i++){
     const a=direction+i*.7,p={x:s.player.x+Math.sin(a)*11,z:s.player.z+Math.cos(a)*11};
-    if(heightAt(s.seed,p.x,p.z)>.65&&!insideSolid(s,p,CREATURE_CLEARANCE)){
+    if(heightAt(s.seed,p.x,p.z)>.65&&!insideSolid(s,p,CREATURE_CLEARANCE)&&!j6GroundBlocked(s,p,p,CREATURE_CLEARANCE,J6_FEND_HEIGHT,true)){
       s.enemy={...p,a:a+Math.PI,phase:'traque',hp:42,timer:0,spent:false};
       s.enemySeen=true;s.condition='Un grincement vient des buissons. Le Fend-Sel se montre.';return;
     }
@@ -1785,7 +1806,7 @@ function enemyStep(s:State,dt:number){
     e.a=a;
     const furniture=d<3.5&&!wall?furnitureBetween(s,e,s.player):undefined;
     const obstacle=wall??furniture;
-    if(d<3.5&&!fire&&!obstacle&&!stoneBetween(s,e,s.player)){e.phase='alerte';e.timer=1.05;e.spent=false;s.condition='Le Fend-Sel ouvre sa carapace. Écarte-toi !';}
+    if(j6CombatDistance(s,e)<3.5&&!j6CombatBlocked(s,e)&&!fire&&!obstacle&&!stoneBetween(s,e,s.player)){e.phase='alerte';e.timer=1.05;e.spent=false;s.condition='Le Fend-Sel ouvre sa carapace. Écarte-toi !';}
     else if(obstacle){
       const angle=wall?obstacle.a:-obstacle.a;
       const vx=Math.cos(angle),vz=Math.sin(angle),width=wall?1.95:1.62;
@@ -1798,7 +1819,7 @@ function enemyStep(s:State,dt:number){
     if(e.timer<=0){e.phase='charge';e.timer=.67;}
   } else if(e.phase==='charge'){
     move(s,e,Math.sin(e.a)*dt*7.9,Math.cos(e.a)*dt*7.9);
-    const chargeGap=dist(e,s.player);
+    const chargeGap=j6CombatDistance(s,e);
     if(!e.spent&&chargeGap<1.65){
       const shield=wallBetween(s,e,s.player);
       if(shield?.braced){
@@ -1808,7 +1829,7 @@ function enemyStep(s:State,dt:number){
       }
       if(chargeGap<1.23){
         if(shield)e.wallIntercepted=true;
-        else if(!stoneBetween(s,e,s.player)&&!furnitureBetween(s,e,s.player)){s.player.hp-=20;e.spent=true;delete e.wallIntercepted;s.condition='Le choc te coupe le souffle.';}
+        else if(!j6CombatBlocked(s,e)&&!stoneBetween(s,e,s.player)&&!furnitureBetween(s,e,s.player)){s.player.hp-=20;e.spent=true;delete e.wallIntercepted;s.condition='Le choc te coupe le souffle.';}
       }
     }
     if(e.timer<=0){
@@ -1868,7 +1889,7 @@ const RESPAWN_DIRECTIONS=[[0,1],[0,-1],[1,0],[-1,0],
   [DIAGONAL,DIAGONAL],[-DIAGONAL,DIAGONAL],[DIAGONAL,-DIAGONAL],[-DIAGONAL,-DIAGONAL]] as const;
 function canWakeAt(s:State,p:P):boolean{
   if(legacyBuildingShore(p)!==s.region||constructionGround(s,p.x,p.z)<.36||
-    insideSolid(s,p,PLAYER_CLEARANCE)||!terrainWalkable(s,p,p))return false;
+    insideSolid(s,p,PLAYER_CLEARANCE)||!terrainWalkable(s,p,p)||j6GroundBlocked(s,p,p,PLAYER_CLEARANCE,J6.bodyHeight))return false;
   if(s.region==='shoal'&&s.shoalVisited&&
     occupied(PATELLE_FOOT,frame(worldPatelleSite(s).origin).local(p),PLAYER_CLEARANCE))return false;
   // Une courte sortie en ligne droite, avec les contrôles de terrain et de collision de la marche.
@@ -1876,7 +1897,7 @@ function canWakeAt(s:State,p:P):boolean{
     let from=p;
     for(let i=1;i<=3;i++){
       const to={x:p.x+x*.28*i,z:p.z+z*.28*i};
-      if(solidHit(s,from,to,PLAYER_CLEARANCE)||!terrainWalkable(s,from,to))return false;
+      if(solidHit(s,from,to,PLAYER_CLEARANCE)||!terrainWalkable(s,from,to)||j6GroundBlocked(s,from,to,PLAYER_CLEARANCE,J6.bodyHeight))return false;
       from=to;
     }
     return true;
@@ -1903,7 +1924,7 @@ function wakePoint(s:State):P{
   if(nearby)return nearby;
   if(canWakeAt(s,s.player))return s.player;
   // Rare carnet où les deux replis sont cernés : encore 80 points, dans les 10,4 m de la cale/plage.
-  return wakeNear(s,anchor,16,7)??fallback;
+  return wakeNear(s,anchor,16,7)??(s.j6?.version===2&&!away?wakeNear(s,fallback,48,17):null)??fallback;
 }
 export function activeLisiere(s:State){
   return s.dawn&&s.region==='home'&&!atSea(s)&&!isNight(s.t)?lisiereSite(s):null;
@@ -1911,9 +1932,9 @@ export function activeLisiere(s:State){
 function lisiereStep(s:State,dt:number){
   const site=activeLisiere(s);
   if(!site&&!s.lisiere)return;
-  const d=site?dist(site,s.player):Infinity,old=s.lisiere;
+  const d=site?j6CombatDistance(s,site):Infinity,old=s.lisiere;
   if(d>4.5&&(!old||(!old.warning&&!old.rest)))return;
-  const blocked=!!site&&d<=4.5&&(warmth(s).covered||wallBetween(s,s.player,site)||stoneBetween(s,s.player,site)||furnitureBetween(s,s.player,site));
+  const blocked=!!site&&d<=4.5&&(j6CombatBlocked(s,site)||warmth(s).covered||wallBetween(s,s.player,site)||stoneBetween(s,s.player,site)||furnitureBetween(s,s.player,site));
   const result=stepLisiere(old,dt,d,!!site,!!blocked);
   s.lisiere=result.state;
   if(result.state.warning>0&&!old?.warning)s.condition='La Bête de lisière hérisse sa collerette. Ne t’approche pas.';
@@ -2009,7 +2030,7 @@ export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
     dropCarreletAtDeath(s);
     // Seule une fraction du stock de matériaux est perdue ; les ouvrages et choix persistent.
     const last=wakePoint(s);
-    s.player.x=last.x;s.player.z=last.z;if(s.j2)delete s.j2.on;
+    s.player.x=last.x;s.player.z=last.z;if(s.j2)delete s.j2.on;setJ6Occupation(s,undefined);
     recoverDeathVitals(s);
     s.enemy=null;
     if(s.patelle&&s.patelle.phase!=='vaincue')s.patelle={phase:'calme',hp:s.patelle.hp};
@@ -2043,6 +2064,7 @@ function readyStation(s:State):FootInteraction|undefined{
   return best;
 }
 export function footInteraction(s:State):FootInteraction{
+  if(j6On(s))return {kind:'none',label:'Agir',hint:'Redescends au sol pour agir.'};
   if(quayCargoReady(s))return {kind:'cargo',label:'Ouvrir',hint:'Ouvrir la caisse du quai'};
   if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='enRoute')
     return {kind:'wait',label:'Agir',hint:'Treuil · arrivée dans '+winchETA(s)+' s'};
@@ -2244,7 +2266,7 @@ export function fixerCaisson(s:State,appui:OuvrageCite):Result{
   return accepted('Quête principale terminée · '+CONSEQUENCES_CITE[appui]);
 }
 export function act(s:State):Result|'voile'|'fixer-caisson'{
-  invalidateLocalSupply(s);
+  invalidateLocalSupply(s);if(j6On(s))return refused('Redescends au sol pour agir.');
   if(atSea(s))return sailAction(s);
   const target=footInteraction(s);
   if(target.kind==='veillemer-ponton'){
@@ -2713,7 +2735,7 @@ export const recipes:Recipe[]=[
   {id:'jacket2',name:'Veste II · Surcape huilée',bench:true,cost:{planche:1,corde:2,fibre:4},effect:'Sous la pluie, réduit encore de 40 % le froid qui passe la cape. Ne réchauffe pas et n’arrête pas le froid.'}
 ];
 export function workshopNear(s:State){
-  return s.buildings.some(b=>b.kind==='etabli'&&dist(b,s.player)<=3.5);
+  return !j6On(s)&&s.buildings.some(b=>b.kind==='etabli'&&dist(b,s.player)<=3.5);
 }
 export function recipeState(s:State,r:Recipe){
   const a=stock(s),items={...s.bag,corde:a.corde,planche:a.planche};
@@ -2783,7 +2805,7 @@ function localSupplyRoute(s:State,from:P,to:P){
   if(!dryClear(from))return false;
   for(let i=1;i<=steps;i++){
     const p={x:from.x+(to.x-from.x)*i/steps,z:from.z+(to.z-from.z)*i/steps};
-    if(!dryClear(p)||Math.abs(walkingHeight(s,p.x,p.z)-walkingHeight(s,previous.x,previous.z))>TERRAIN_RISE||
+    if(!dryClear(p)||j6GroundBlocked(s,previous,p,PLAYER_CLEARANCE,J6.bodyHeight)||Math.abs(walkingHeight(s,p.x,p.z)-walkingHeight(s,previous.x,previous.z))>TERRAIN_RISE||
       !terrainWalkable(s,previous,p)||!terrainWalkable(s,p,previous))return false;
     previous=p;
   }
@@ -2794,7 +2816,7 @@ function localSupplyApproach(s:State,b:Building,points:readonly (readonly [numbe
 }
 function quoteLocalSupply(s:State,id:string,benchId:string,crateId:string):Result&{quote?:LocalSupplyQuote}{
   if(id!=='planche'&&id!=='corde')return refused('L’appoint local est réservé aux planches et cordes.');
-  if(s.j2?.on)return refused('Redescends au sol et approche le poste et le casier.');
+  if(s.j2?.on||j6On(s))return refused('Redescends au sol et approche le poste et le casier.');
   if(atSea(s)||s.player.hp<=0||!Number.isFinite(s.player.x+s.player.z)||legacyBuildingShore(s.player)!==s.region)return refused('Accoste et approche du poste de cette rive.');
   const find=(key:string,kind:Build)=>{
     if(typeof key!=='string'||!/^pose-\d{1,7}$/.test(key)||Number(key.slice(5))<1||Number(key.slice(5))>s.serial)return;
@@ -3003,7 +3025,7 @@ export function wallBraceBlocker(s:State,id:string):string|null{
 export function manage(s:State,id:string,action:Job|'collect'|'improve'|'brace'|'remove'|'sciage-casier'|'upgrade-window'|'open-window'|'close-window'):Result{
   invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id);
-  if(!b||atSea(s)||dist(s.player,b)>CAMP_REACH)return refused('Approche-toi à moins de 3,5 m.');
+  if(!b||j6On(s)||atSea(s)||dist(s.player,b)>CAMP_REACH)return refused('Approche-toi à moins de 3,5 m.');
   if(action==='upgrade-window'){
     const why=windowShuttersUpgradeBlocker(s,id);if(why)return refused(why);
     const a=stock(s);a.planche-=WINDOW_SHUTTERS_COST.planche;a.corde-=WINDOW_SHUTTERS_COST.corde;s.atelier=a;
@@ -3185,27 +3207,31 @@ export function previewJ6NativeReadOnly(s:State,intent:{kind:'D'|'L';pose:J6Pose
  * restore/future readers, including title and import, block this capability.
  * Re-derive every real D/L support/price/route from immutable reference records. */
 function validateJ6NativeRecord(s:State,j:unknown,onGeometry?:(g:AuthorityGeometry)=>void):J6Record|undefined{
-  if(!record(j)||Object.keys(j).length!==2||(j.version!==1&&j.version!==2)||!Array.isArray(j.references)||!j.references.length||j.references.length>100||!s.atelier?.bench2||!Number.isSafeInteger(s.serial)||s.serial<0||s.serial>1e6)return;
-  const v2=j.version===2;let previous=0;
+  if(!record(j)||(j.version!==1&&j.version!==2)||Object.keys(j).some(k=>!['version','references',...(j.version===2?['on']:[])].includes(k))||Object.keys(j).length!==(j.version===2&&Object.hasOwn(j,'on')?3:2)||!Array.isArray(j.references)||!j.references.length||j.references.length>100||!s.atelier?.bench2||!Number.isSafeInteger(s.serial)||s.serial<0||s.serial>1e6)return;
+  const v2=j.version===2;if(Object.hasOwn(j,'on')&&(!v2||!record(j.on)||Object.keys(j.on).length!==2||typeof j.on.refId!=='string'||typeof j.on.surfaceId!=='string'))return;let previous=0;
   for(const r of j.references){
     if(!record(r)||Object.keys(r).some(k=>!['reference','owner','perimeter','members'].includes(k))||r.owner!=='player'||!record(r.reference)||typeof r.reference.id!=='string'||!/^j6-[1-9]\d{0,6}$/.test(r.reference.id)||!point(r.reference.pose)||!record(r.reference.pose)||!finite((r.reference.pose as P&{a?:unknown}).a,-100,100)||!finite(r.reference.datum,.36,150)||!Array.isArray(r.members)||!r.members.length||r.members.length>(v2?4:2))return;
     const id=Number(r.reference.id.slice(3));if(id<=previous||id>s.serial)return;previous=id;
     if(r.members.some(m=>!record(m)||!(m.kind==='D'||m.kind==='L'||v2&&(m.kind==='B'||m.kind==='H'))))return;
   }
-  // Home protections/old casier access must remain valid even when persistent
-  // player is on another island or at sea. Read-only clone; not relocation.
-  const home=s.region==='home'?s:{...s,region:'home' as const};
-  const audit=j6NativeAudit(home,v2);if(!audit.ok||!audit.legacy||!audit.stock||!audit.obstructions)return;
-  const state:AuthorityState={serial:s.serial,epoch:0,stock:audit.stock,legacy:audit.legacy,player:{owner:'player',x:s.player.x,z:s.player.z,region:s.region,atSea:atSea(s),bench2:true,occupation:null},references:j.references as AuthorityReference[]};
-  const context:AuthorityContext={revision:0,terrain:(x,z)=>{const y=constructionGround(s,x,z);return {y,dry:Number.isFinite(y)&&y>=.36};},options:()=>({obstacles:[],permitted:(x,z)=>!j2Protected(home,{x,z})}),guard:()=>false};
-  const geometry=authorityGeometry(state,context);if(!geometry.ok||j6NativeGuard(home,{plans:geometry.plans,units:geometry.units},audit.obstructions))return;
-  if(s.region==='home'&&!atSea(s)){
-    const y=playerFootHeight(s);if(!Number.isFinite(y))return;
-    for(const {plan} of geometry.plans){const q=j6LocalPoint(plan.pose,s.player.x,s.player.z);if(j6Sweep(q,q,y,y,plan.volumes))return;}
+  const derived=deriveJ6NativeGeometry(s,j.references as AuthorityReference[],v2);if(!derived)return;
+  const {geometry,context}=derived,refs=j.references as AuthorityReference[];
+  const on=v2&&record(j.on)?j.on as unknown as J6LiveOccupation:undefined;
+  if(on){
+    if(s.region!=='home'||atSea(s)||s.j2?.on||heldCounterweight(s)||s.player.hp<=0||on.surfaceId==='ground')return;
+    const entry=qualifyNativePlan(geometry,context,refs,on.refId);if(!entry)return;
+    const w={x:s.player.x,z:s.player.z,surfaceId:on.surfaceId},y=entry.motion.height(w);if(y===undefined||!entry.motion.occupies(w))return;
+    for(const {refId,plan} of geometry.plans)if(refId!==on.refId){const q=j6LocalPoint(plan.pose,w.x,w.z);if(j6Sweep(q,q,y,y,plan.volumes))return;}
+  }else if(s.region==='home'&&!atSea(s)){
+    const y=legacyPlayerFootHeight(s);if(!Number.isFinite(y))return;
+    for(const {refId,plan} of geometry.plans){const q=j6LocalPoint(plan.pose,s.player.x,s.player.z);if(j6Sweep(q,q,y,y,plan.volumes)){
+      if(!v2||s.j2?.on||Math.abs(y-constructionGround(s,s.player.x,s.player.z))>1e-8)return;
+      const e=qualifyNativePlan(geometry,context,refs,refId);if(!e||e.motion.advance({x:s.player.x,z:s.player.z,surfaceId:'ground'},0,0).blocked)return;
+    }}
   }
   const copy=structuredClone(j) as J6Record;
   function freeze<T>(v:T):T{if(v&&typeof v==='object'){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;}
-  onGeometry?.({plans:geometry.plans,units:geometry.units});
+  onGeometry?.(geometry);
   return freeze(copy);
 }
 
@@ -3219,7 +3245,7 @@ const j6LiveRefuse=(why:string)=>({ok:false as const,why});
 function revokeJ6Live(s:State){const t=j6LiveLatest.get(s);if(t)j6LiveWitnesses.delete(t);j6LiveLatest.delete(s);}
 export function cancelJ6LiveLab(s:State,ticket:J6LiveTicket){if(j6LiveLatest.get(s)===ticket)revokeJ6Live(s);}
 function j6LiveInputs(s:State){
- if(s.j6?.version===1||s.player.hp<=0||!j6ReadOnlyActor(s))return;
+ if(s.j6?.version===1||j6On(s)||s.player.hp<=0||!j6ReadOnlyActor(s))return;
  if(s.j6!==undefined&&!validateJ6NativeRecord(s,s.j6))return;
  const a=j6NativeAudit(s,true);if(!a.ok||!a.legacy||!a.stock||!a.obstructions)return;
  const snap=createAuthority({epoch:0,serial:s.serial,stock:a.stock,legacy:a.legacy,player:{owner:'player',x:s.player.x,z:s.player.z,region:s.region,atSea:atSea(s),bench2:!!s.atelier?.bench2,occupation:null}});if(!snap.ok)return;
@@ -3257,4 +3283,83 @@ export function commitJ6LiveLab(s:State,ticket:J6LiveTicket):Result&{receipt?:Au
   if(after.j6)s.j6=after.j6;else delete s.j6;
   return {...accepted(r.receipt.direction==='debit'?'Ouvrage J6 LAB posé.':'Ouvrage J6 LAB démonté.'),receipt:r.receipt};
  }catch{return refused('Contexte J6 indisponible.');}
+}
+
+/** Actual native J6 geometry once per stable immutable record and geometry key. */
+type J6Motion=NonNullable<ReturnType<typeof qualifyAssemblyTraversal>>;
+type J6Entry={refId:string;motion:J6Motion};
+function deriveJ6NativeGeometry(s:State,refs:AuthorityReference[],v2:boolean):{geometry:AuthorityGeometry;context:AuthorityContext}|undefined{
+ const home=s.region==='home'?s:{...s,region:'home' as const};
+ const audit=j6NativeAudit(home,v2);if(!audit.ok||!audit.legacy||!audit.stock||!audit.obstructions)return;
+ const state:AuthorityState={serial:s.serial,epoch:0,stock:audit.stock,legacy:audit.legacy,player:{owner:'player',x:s.player.x,z:s.player.z,region:s.region,atSea:atSea(s),bench2:true,occupation:null},references:refs};
+ const context:AuthorityContext={revision:0,terrain:(x,z)=>{const y=constructionGround(s,x,z);return {y,dry:Number.isFinite(y)&&y>=.36};},options:()=>({obstacles:[],permitted:(x,z)=>!j2Protected(home,{x,z})}),guard:()=>false};
+ const d=authorityGeometry(state,context);if(!d.ok)return;const geometry={plans:d.plans,units:d.units};if(j6NativeGuard(home,geometry,audit.obstructions))return;
+ return {geometry,context};
+}
+function qualifyNativePlan(g:AuthorityGeometry,c:AuthorityContext,refs:AuthorityReference[],refId:string):J6Entry|undefined{
+ const p=g.plans.find(e=>e.refId===refId),ref=refs.find(r=>r.reference.id===refId);if(!p||!ref)return;
+ const motion=qualifyAssemblyTraversal(p.plan,c.terrain,{...c.options(ref.reference),...(ref.perimeter?{perimeter:ref.perimeter}:{})});return motion?{refId,motion}:undefined;
+}
+const j6RuntimeCache=new WeakMap<State,{refs:AuthorityReference[];key:string;entries:J6Entry[]}>();
+function j6RuntimeKey(s:State){
+ return JSON.stringify([s.seed,s.serial,s.choice,!!s.atelier?.bench2,s.shelter,s.ruins,s.rack,s.chart.docks.home.land,
+  s.buildings.filter(b=>legacyBuildingShore(b)==='home').map(b=>[b.id,b.kind,b.x,b.z,b.a,b.angleSol,b.floorBearing,b.support?.floors,b.doorOpen,b.roofPaid,b.improved,b.braced,b.windowShutters]),
+  s.j2?.kits.map(k=>[k.id,k.x,k.z,k.a,k.ramp,k.extension?.id]),s.nodes.filter(n=>n.max>=5&&(n.kind==='bois'||n.kind==='pierre')).map(n=>[n.id,n.kind,n.x,n.z,n.max])]);
+}
+function getJ6Runtime(s:State):J6Entry[]|undefined{
+ const j=s.j6;if(j?.version!==2||s.region!=='home'||!Object.isFrozen(j.references))return;
+ try{const key=j6RuntimeKey(s),old=j6RuntimeCache.get(s);if(old&&old.refs===j.references&&old.key===key)return old.entries;
+  j6RuntimeCache.delete(s);const d=deriveJ6NativeGeometry(s,j.references,true);if(!d)return;
+  const entries:J6Entry[]=[];for(const {refId} of d.geometry.plans){const entry=qualifyNativePlan(d.geometry,d.context,j.references,refId);if(!entry)return;entries.push(entry);}
+  j6RuntimeCache.set(s,{refs:j.references,key,entries});return entries;
+ }catch{j6RuntimeCache.delete(s);return;}
+}
+function j6On(s:State){return s.j6?.version===2?s.j6.on:undefined;}
+function setJ6Occupation(s:State,on:J6LiveOccupation|undefined){const j=s.j6;if(j?.version!==2||(!j.on&&!on)||(j.on&&on&&j.on.refId===on.refId&&j.on.surfaceId===on.surfaceId))return;s.j6=Object.freeze({version:2,references:j.references,...(on?{on:Object.freeze({...on})}:{})});}
+function j6MotionWritable(s:State,on:J6LiveOccupation|undefined){const writable=(o:object,k:string)=>{const d=Object.getOwnPropertyDescriptor(o,k);return !!d&&'value'in d&&d.writable===true;};const old=j6On(s),same=(!old&&!on)||!!old&&!!on&&old.refId===on.refId&&old.surfaceId===on.surfaceId;return writable(s.player,'x')&&writable(s.player,'z')&&(same||writable(s,'j6'));}
+function nearJ6(e:J6Entry,a:P,b:P,r:number=J6.radius){const p=e.motion.plan,q=j6LocalPoint(p.pose,a.x,a.z),t=j6LocalPoint(p.pose,b.x,b.z);return p.volumes.some(({bounds:v})=>Math.min(q.x,t.x)<=v.xMax+r&&Math.max(q.x,t.x)>=v.xMin-r&&Math.min(q.z,t.z)<=v.zMax+r&&Math.max(q.z,t.z)>=v.zMin-r);}
+function planJ6Motion(s:State,target:P,entries:readonly J6Entry[]):{point:P;on?:J6LiveOccupation}|undefined{
+ if(s.j2?.on)return;
+ const from=s.player,old=j6On(s),near=entries.filter(e=>e.refId===old?.refId||nearJ6(e,from,target));
+ const dx=target.x-from.x,dz=target.z-from.z;
+ let chosen:{entry:J6Entry;result:ReturnType<J6Motion['advance']>}|undefined,blocked=false;
+ const start={x:from.x,z:from.z,surfaceId:old?.surfaceId??'ground'};
+ for(const entry of near){if(old&&entry.refId!==old.refId)continue;const result=entry.motion.advance(start,dx,dz);if(result.blocked){if(old)return;blocked=true;continue;}if(old||result.walker.surfaceId!=='ground'){if(chosen)return;chosen={entry,result};}}
+ if(!chosen){if(old||blocked||!terrainWalkable(s,from,target))return;return {point:target};}
+ const {entry,result}=chosen,w=result.walker;if(heldCounterweight(s)&&w.surfaceId!=='ground')return;if(Math.hypot(w.x-target.x,w.z-target.z)>1e-7)return;
+ const h0=entry.motion.height(start),nativeY=old?h0:legacyPlayerFootHeight(s);if(h0===undefined||nativeY===undefined||!Number.isFinite(nativeY)||Math.abs(h0-nativeY)>1e-8)return;
+ const trace=[{...start,y:h0},...result.samples];
+ for(let i=1;i<trace.length;i++){
+  const a=trace[i-1],b=trace[i];if(a.surfaceId==='ground'&&b.surfaceId==='ground'&&!terrainWalkable(s,a,b))return;
+  if(a.surfaceId!=='ground'&&b.surfaceId==='ground'&&nodesOn(s,s.region).some(n=>solidRadius(n)>0&&dist(n,b)<solidRadius(n)))return;
+  for(const other of near){if(other===entry)continue;const p=other.motion.plan;if(j6Sweep(j6LocalPoint(p.pose,a.x,a.z),j6LocalPoint(p.pose,b.x,b.z),a.y,b.y,p.volumes))return;}
+ }
+ if(w.surfaceId!=='ground'&&!entry.motion.occupies(w))return;
+ const on=w.surfaceId==='ground'?undefined:{refId:entry.refId,surfaceId:w.surfaceId};return {point:{x:w.x,z:w.z},on};
+}
+
+/** Actual authored Fend-Sel actor sampled at 12,707,520 real skinned vertices
+ * across four phases, reduced/full motion and seeds42/233: max height1.92446m
+ * including renderer root offset; retain native .31 radius and 0.175m margin.
+ * This only changes collisions with actual paid v2 J6 volumes. */
+const J6_FEND_HEIGHT=2.1;
+function j6GroundBlocked(s:State,from:P,to:P,radius:number,height:number,creature=false){
+ if(s.region!=='home'||s.j6?.version!==2)return false;
+ const entries=getJ6Runtime(s);if(!entries)return true;
+ const ground=(p:P)=>creature?heightAt(s.seed,p.x,p.z):walkingHeight(s,p.x,p.z),a=ground(from),b=ground(to);if(!Number.isFinite(a+b))return true;
+ return entries.some(e=>{if(!nearJ6(e,from,to,radius))return false;const p=e.motion.plan;
+  return !!j6SweepBody(j6LocalPoint(p.pose,from.x,from.z),j6LocalPoint(p.pose,to.x,to.z),a,b,p.volumes,radius,height);});
+}
+function j6CombatDistance(s:State,target:P){
+ if(s.region!=='home'||s.j6?.version!==2)return dist(s.player,target);
+ const entries=getJ6Runtime(s);if(!entries)return Infinity;
+ if(!j6On(s)&&!entries.some(e=>nearJ6(e,s.player,target)))return dist(s.player,target);
+ return Math.hypot(s.player.x-target.x,s.player.z-target.z,playerFootHeight(s)-heightAt(s.seed,target.x,target.z));
+}
+function j6CombatBlocked(s:State,target:P){
+ if(s.region!=='home'||s.j6?.version!==2)return false;
+ const entries=getJ6Runtime(s);if(!entries)return true;
+ const a=playerFootHeight(s)+1,b=heightAt(s.seed,target.x,target.z)+1;if(!Number.isFinite(a+b))return true;
+ return entries.some(e=>{if(!nearJ6(e,s.player,target,.07))return false;const p=e.motion.plan;
+  return !!j6SweepBody(j6LocalPoint(p.pose,s.player.x,s.player.z),j6LocalPoint(p.pose,target.x,target.z),a,b,p.volumes,.07,.12);});
 }

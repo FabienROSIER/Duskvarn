@@ -176,3 +176,12 @@ export function transitionAssembly(current:AssemblyPlan,intent:{kind:Member;acti
  if(checkedWalk(candidate.plan,w,0,0,terrain,options).blocked||!occupiedExit(candidate.plan,w,terrain,options))return fail('occupation / dernière issue / fermeture');
  return {ok:true,plan:candidate.plan,walker:freeze({x:w.x,z:w.z,surfaceId:w.surfaceId})};
 }
+/** A plan is qualified once against the same authoritative terrain/options; the
+ * returned traversal keeps the exact frozen plan, not caller-mutated geometry. */
+export function qualifyAssemblyTraversal(p:AssemblyPlan,terrain:Terrain,options:AssemblyOptions={}){
+ const opts={...options,obstacles:freeze(structuredClone(options.obstacles??[]))};
+ const r=planAssembly(p.reference,p.members,terrain,opts);if(!r.ok||!same(r.plan,p))return;
+ const plan=r.plan;return Object.freeze({plan,advance:(w:Walker,dx:number,dz:number)=>checkedWalk(plan,w,dx,dz,terrain,opts),
+  height:(w:Walker)=>reachable(plan,w.surfaceId)?surfaceHeightTerrain(adapt(plan),w,terrain):undefined,
+  occupies:(w:Walker)=>!checkedWalk(plan,w,0,0,terrain,opts).blocked&&occupiedExit(plan,w,terrain,opts)});
+}

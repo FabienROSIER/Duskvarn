@@ -114,20 +114,20 @@ function circleInterval(a:Point,b:Point,x:number,z:number,r:number):Interval|und
  const t0=(-B-Math.sqrt(det))/(2*A),t1=(-B+Math.sqrt(det))/(2*A);
  return intersect([t0,t1],[0,1]);
 }
-function horizontalIntervals(a:Point,b:Point,r:Bounds):Interval[]{
- const rad=J6.radius;
+function horizontalIntervals(a:Point,b:Point,r:Bounds,rad:number=J6.radius):Interval[]{
  const hits=[rectInterval(a,b,bounds(r.xMin-rad,r.xMax+rad,r.zMin,r.zMax)),rectInterval(a,b,bounds(r.xMin,r.xMax,r.zMin-rad,r.zMax+rad))];
  for(const x of [r.xMin,r.xMax])for(const z of [r.zMin,r.zMax])hits.push(circleInterval(a,b,x,z,rad));
  return hits.filter((i):i is Interval=>i!==undefined);
 }
 /** First continuous contact: simultaneous local XZ cylinder and Y interval. Support/head touch is not penetration. */
-export function sweepLevelVolumes(a:Point,b:Point,y0:number,y1:number,volumes:readonly Volume[],exempt:ReadonlySet<string>=new Set()):{id:string;t:number}|undefined{
+export function sweepLevelVolumes(a:Point,b:Point,y0:number,y1:number,volumes:readonly Volume[],exempt:ReadonlySet<string>=new Set()):{id:string;t:number}|undefined{return sweepLevelVolumesForBody(a,b,y0,y1,volumes,J6.radius,J6.bodyHeight,exempt);}
+export function sweepLevelVolumesForBody(a:Point,b:Point,y0:number,y1:number,volumes:readonly Volume[],radius:number,height:number,exempt:ReadonlySet<string>=new Set()):{id:string;t:number}|undefined{
  let first:{id:string;t:number}|undefined;
  for(const v of volumes){
   if(exempt.has(v.id))continue;
-  const yi=intervalAxis(y0,y1-y0,v.yMin-J6.bodyHeight+eps,v.yMax-eps);
+  const yi=intervalAxis(y0,y1-y0,v.yMin-height+eps,v.yMax-eps);
   if(!yi)continue;
-  for(const xi of horizontalIntervals(a,b,v.bounds)){
+  for(const xi of horizontalIntervals(a,b,v.bounds,radius)){
    const hit=intersect(xi,yi);if(hit&&(!first||hit[0]<first.t))first={id:v.id,t:hit[0]};
   }
  }
