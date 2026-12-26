@@ -231,8 +231,12 @@ const manualDeck=createManualDeckAnchor(),manualButton=$<HTMLButtonElement>('bui
 let manualActive=false,manualOwner:{state:State;session:ClochesSession;died:number}|undefined;
 function manualContextValid(){return manualActive&&seriesAllowed()&&manualOwner?.state===s&&manualOwner.session===session&&manualOwner.died===s.died;}
 function manualTicket(){return manualContextValid()?manualDeck.current(s,session,allowCrate):undefined;}
-function stopManualDeck(){manualActive=false;manualOwner=undefined;manualDeck.clear();manualButton.setAttribute('aria-pressed','false');manualNext.hidden=true;}
-function manualWaiting(){const status=$('build-placement-status');const label='Ancrage manuel · Viser une jonction';if(status.textContent!==label)status.textContent=label;status.dataset.valid='false';status.dataset.canopySocket='';$<HTMLButtonElement>('place').disabled=true;manualNext.hidden=true;useCrateButton.hidden=true;surveyAlign.hidden=true;updateAnchorStatus(undefined,false,false);updatePlaceAppearance(false);}
+function stopManualDeck(){if(manualActive)allowCrate=false;manualActive=false;manualOwner=undefined;manualDeck.clear();manualButton.setAttribute('aria-pressed','false');manualNext.hidden=true;}
+function reflectManualCrate(){
+ if(!manualContextValid()||!manualDeck.hasAim(s,session,allowCrate)){allowCrate=false;useCrateButton.hidden=true;useCrateButton.setAttribute('aria-pressed','false');return false;}
+ const available=manualDeck.crateAvailable(s,session,allowCrate);useCrateButton.hidden=!available;useCrateButton.setAttribute('aria-pressed',String(allowCrate));return available;
+}
+function manualWaiting(){const status=$('build-placement-status');const offer=reflectManualCrate(),label=offer&&!allowCrate?'Ancrage manuel · Utiliser le casier ou viser une jonction':'Ancrage manuel · Viser une jonction';if(status.textContent!==label)status.textContent=label;status.dataset.valid='false';status.dataset.canopySocket='';$<HTMLButtonElement>('place').disabled=true;manualNext.hidden=true;surveyAlign.hidden=true;updateAnchorStatus(undefined,false,false);updatePlaceAppearance(false);}
 function reflectManualControl(){manualButton.hidden=!seriesAllowed();const pressed=String(manualActive);if(manualButton.getAttribute('aria-pressed')!==pressed)manualButton.setAttribute('aria-pressed',pressed);manualNext.hidden=!manualTicket()||manualDeck.count()<2;}
 let seriesOwner:{state:State;session:ClochesSession;died:number}|undefined;
 const compactPortrait=matchMedia('(orientation:portrait) and (max-width:380px) and (max-height:520px)');
@@ -995,7 +999,9 @@ function checkBuild(kind:Build,p:P,a:number,crate=allowCrate){
 ferrureButton.onclick=()=>{if(mode!=='mur'||blocked()||!ferrureStock(session))return;useMetalFeet=!useMetalFeet;highlightBuild();renderGhost();hud();};
 const useCrateButton=$('use-build-crate');
 useCrateButton.onclick=()=>{
-  if(!mode||blocked()||manualActive||deckSeries.active()&&!seriesResolution())return;
+  if(!mode||blocked())return;
+  if(manualActive){if(!manualContextValid())return;const next=manualDeck.toggleCrate(s,session,allowCrate);if(next===undefined){renderGhost();hud();return;}allowCrate=next;renderGhost();hud();return;}
+  if(deckSeries.active()&&!seriesResolution())return;
   const point=getPlace(),previous=checkBuild(mode,point,point.a,allowCrate);
   allowCrate=!allowCrate;
   if(!previous.ok&&note.dataset.tone==='warn'&&note.textContent===previous.why&&checkBuild(mode,point,point.a,allowCrate).ok){
@@ -1535,8 +1541,7 @@ function hud(){
   else if(mode&&site&&check){
     const fromCable=check.ok?constructionFromCable(s,mode,site):0;
     const fromCrate=constructionCrateText(s,mode,site);
-    useCrateButton.hidden=manualActive||!allowCrate&&!(fromCrate&&checkBuild(mode,site,site.a,true).ok);
-    useCrateButton.setAttribute('aria-pressed',String(allowCrate));
+    if(manualActive)reflectManualCrate();else{useCrateButton.hidden=!allowCrate&&!(fromCrate&&checkBuild(mode,site,site.a,true).ok);useCrateButton.setAttribute('aria-pressed',String(allowCrate));}
     const sources=[fromCable?'dont '+fromCable+' du bac':'',allowCrate&&fromCrate?'casier : '+fromCrate:''].filter(Boolean).join(' · ');
     const manque=mode==='etabli'&&!check.ok&&check.why==='Il faut '+costText(costs.etabli)?benchBagShortfall():'';
     const label=(manualActive?'Ancrage '+(manualDeck.index()+1)+'/'+manualDeck.count()+' · ':deckSeries.active()?'Série · ':'')+(check.ok?costText(costs[mode])+(mode==='mur'&&useMetalFeet?' + 1 paire':'')+' · '+(site.canopySocket?['Ancrage scierie–auvent aligné',sources].filter(Boolean).join(' · '):sources||(site.angleSol?'Angle '+site.angleSol+'°':'Pose possible')):
@@ -1734,6 +1739,7 @@ function aimBuild(x:number,y:number){
   const p=scene.aim(x,y,isFloorMode());
   if(manualActive){
     if(!manualContextValid()){cancelBuild();hud();return false;}
+    if(!manualDeck.hasAim(s,session,allowCrate))allowCrate=false;
     manualDeck.clear();placement=null;
     if(p){placement={x:p.x,z:p.z};manualDeck.aim(s,session,placement,angle,allowCrate);}
     renderGhost();hud();return !!manualTicket();

@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {releaseStaticModel} from './detruire-maillage.ts';
 import type {AtelierPart} from './ateliers-blender.ts';
 import type {AtelierStatus} from './ateliers-display.ts';
-const authored={Mur:{tri:2674,bounds:[-1.385,-.22,-.195,1.385,2.23,.265]},Etabli:{tri:2892,bounds:[-1.053066,-.117949,-.500286,1.142,1.595,.506778]},Scierie:{tri:2384,bounds:[-1.122389,-.048435,-.489126,1.122467,2.174170,.490174]},Jardin:{tri:1420,bounds:[-1.089936,-.052954,-.770473,1.090170,1.365,.770564]}} as const;
+const authored={Mur:{tri:2674,bounds:[-1.385,-.22,-.195,1.385,2.23,.265]},Etabli:{tri:2892,bounds:[-1.053066,-.117949,-.500286,1.142,1.595,.506778]},Scierie:{tri:1968,bounds:[-1.122389,-.048435,-.489126,1.122467,2.174170,.490174]},Jardin:{tri:1420,bounds:[-1.089936,-.052954,-.770473,1.090170,1.365,.770564]}} as const;
 export type StationUpgradeName=keyof typeof authored;
 type Parts=Record<StationUpgradeName,AtelierPart>;
 const confirmedPacks=new WeakMap<Parts,Map<StationUpgradeName,{mesh:AtelierPart;geometry:Mesh['geometry'];material:Mesh['material']}>>();

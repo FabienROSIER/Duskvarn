@@ -1,0 +1,3362 @@
+[
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 0,
+  "reduced": false,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 0,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 1,
+  "reduced": false,
+  "C": [
+   622,
+   0
+  ],
+  "V4": [
+   619,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 1,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 2,
+  "reduced": false,
+  "C": [
+   626,
+   0
+  ],
+  "V4": [
+   623,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 2,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 3,
+  "reduced": false,
+  "C": [
+   630,
+   0
+  ],
+  "V4": [
+   627,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 3,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 4,
+  "reduced": false,
+  "C": [
+   638,
+   0
+  ],
+  "V4": [
+   635,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 4,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 5,
+  "reduced": false,
+  "C": [
+   638,
+   0
+  ],
+  "V4": [
+   635,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 5,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 6,
+  "reduced": false,
+  "C": [
+   636,
+   0
+  ],
+  "V4": [
+   633,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 6,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 7,
+  "reduced": false,
+  "C": [
+   638,
+   0
+  ],
+  "V4": [
+   635,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 7,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 8,
+  "reduced": false,
+  "C": [
+   634,
+   0
+  ],
+  "V4": [
+   631,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 8,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 9,
+  "reduced": false,
+  "C": [
+   634,
+   0
+  ],
+  "V4": [
+   631,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 9,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 10,
+  "reduced": false,
+  "C": [
+   632,
+   0
+  ],
+  "V4": [
+   629,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 10,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 11,
+  "reduced": false,
+  "C": [
+   632,
+   0
+  ],
+  "V4": [
+   629,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 11,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 0,
+  "reduced": false,
+  "C": [
+   551,
+   0
+  ],
+  "V4": [
+   548,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 0,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 1,
+  "reduced": false,
+  "C": [
+   535,
+   0
+  ],
+  "V4": [
+   532,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 1,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 2,
+  "reduced": false,
+  "C": [
+   537,
+   0
+  ],
+  "V4": [
+   534,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 2,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 3,
+  "reduced": false,
+  "C": [
+   540,
+   0
+  ],
+  "V4": [
+   537,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 3,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 4,
+  "reduced": false,
+  "C": [
+   558,
+   0
+  ],
+  "V4": [
+   555,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 4,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 5,
+  "reduced": false,
+  "C": [
+   572,
+   0
+  ],
+  "V4": [
+   569,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 5,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 6,
+  "reduced": false,
+  "C": [
+   588,
+   0
+  ],
+  "V4": [
+   585,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 6,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 7,
+  "reduced": false,
+  "C": [
+   588,
+   0
+  ],
+  "V4": [
+   585,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 7,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 8,
+  "reduced": false,
+  "C": [
+   588,
+   0
+  ],
+  "V4": [
+   585,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 8,
+  "reduced": false,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 9,
+  "reduced": false,
+  "C": [
+   578,
+   0
+  ],
+  "V4": [
+   575,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 9,
+  "reduced": false,
+  "C": [
+   147,
+   0
+  ],
+  "V4": [
+   147,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 10,
+  "reduced": false,
+  "C": [
+   570,
+   0
+  ],
+  "V4": [
+   567,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 10,
+  "reduced": false,
+  "C": [
+   148,
+   0
+  ],
+  "V4": [
+   148,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 11,
+  "reduced": false,
+  "C": [
+   564,
+   0
+  ],
+  "V4": [
+   561,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 11,
+  "reduced": false,
+  "C": [
+   159,
+   0
+  ],
+  "V4": [
+   159,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 0,
+  "reduced": false,
+  "C": [
+   603,
+   0
+  ],
+  "V4": [
+   602,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 0,
+  "reduced": false,
+  "C": [
+   124,
+   0
+  ],
+  "V4": [
+   124,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 1,
+  "reduced": false,
+  "C": [
+   679,
+   0
+  ],
+  "V4": [
+   678,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 1,
+  "reduced": false,
+  "C": [
+   151,
+   0
+  ],
+  "V4": [
+   151,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 2,
+  "reduced": false,
+  "C": [
+   825,
+   0
+  ],
+  "V4": [
+   824,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 2,
+  "reduced": false,
+  "C": [
+   165,
+   0
+  ],
+  "V4": [
+   165,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 3,
+  "reduced": false,
+  "C": [
+   811,
+   0
+  ],
+  "V4": [
+   810,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 3,
+  "reduced": false,
+  "C": [
+   160,
+   0
+  ],
+  "V4": [
+   160,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 4,
+  "reduced": false,
+  "C": [
+   731,
+   0
+  ],
+  "V4": [
+   730,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 4,
+  "reduced": false,
+  "C": [
+   162,
+   0
+  ],
+  "V4": [
+   162,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 5,
+  "reduced": false,
+  "C": [
+   725,
+   0
+  ],
+  "V4": [
+   724,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 5,
+  "reduced": false,
+  "C": [
+   160,
+   0
+  ],
+  "V4": [
+   160,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 6,
+  "reduced": false,
+  "C": [
+   695,
+   0
+  ],
+  "V4": [
+   694,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 6,
+  "reduced": false,
+  "C": [
+   161,
+   0
+  ],
+  "V4": [
+   161,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 7,
+  "reduced": false,
+  "C": [
+   677,
+   0
+  ],
+  "V4": [
+   676,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 7,
+  "reduced": false,
+  "C": [
+   163,
+   0
+  ],
+  "V4": [
+   163,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 8,
+  "reduced": false,
+  "C": [
+   635,
+   0
+  ],
+  "V4": [
+   634,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 8,
+  "reduced": false,
+  "C": [
+   170,
+   0
+  ],
+  "V4": [
+   170,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 9,
+  "reduced": false,
+  "C": [
+   571,
+   0
+  ],
+  "V4": [
+   570,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 9,
+  "reduced": false,
+  "C": [
+   165,
+   0
+  ],
+  "V4": [
+   165,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 10,
+  "reduced": false,
+  "C": [
+   583,
+   0
+  ],
+  "V4": [
+   582,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 10,
+  "reduced": false,
+  "C": [
+   131,
+   0
+  ],
+  "V4": [
+   131,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 11,
+  "reduced": false,
+  "C": [
+   601,
+   0
+  ],
+  "V4": [
+   600,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 11,
+  "reduced": false,
+  "C": [
+   116,
+   0
+  ],
+  "V4": [
+   116,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 0,
+  "reduced": false,
+  "C": [
+   605,
+   0
+  ],
+  "V4": [
+   604,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 0,
+  "reduced": false,
+  "C": [
+   142,
+   0
+  ],
+  "V4": [
+   142,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 1,
+  "reduced": false,
+  "C": [
+   697,
+   0
+  ],
+  "V4": [
+   696,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 1,
+  "reduced": false,
+  "C": [
+   230,
+   0
+  ],
+  "V4": [
+   230,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 2,
+  "reduced": false,
+  "C": [
+   759,
+   0
+  ],
+  "V4": [
+   758,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 2,
+  "reduced": false,
+  "C": [
+   269,
+   0
+  ],
+  "V4": [
+   269,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 3,
+  "reduced": false,
+  "C": [
+   807,
+   0
+  ],
+  "V4": [
+   806,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 3,
+  "reduced": false,
+  "C": [
+   238,
+   0
+  ],
+  "V4": [
+   238,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 4,
+  "reduced": false,
+  "C": [
+   741,
+   0
+  ],
+  "V4": [
+   740,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 4,
+  "reduced": false,
+  "C": [
+   227,
+   0
+  ],
+  "V4": [
+   227,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 5,
+  "reduced": false,
+  "C": [
+   715,
+   0
+  ],
+  "V4": [
+   712,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 5,
+  "reduced": false,
+  "C": [
+   234,
+   0
+  ],
+  "V4": [
+   234,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 6,
+  "reduced": false,
+  "C": [
+   721,
+   0
+  ],
+  "V4": [
+   720,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 6,
+  "reduced": false,
+  "C": [
+   250,
+   0
+  ],
+  "V4": [
+   250,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 7,
+  "reduced": false,
+  "C": [
+   729,
+   0
+  ],
+  "V4": [
+   728,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 7,
+  "reduced": false,
+  "C": [
+   267,
+   0
+  ],
+  "V4": [
+   267,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 8,
+  "reduced": false,
+  "C": [
+   661,
+   0
+  ],
+  "V4": [
+   660,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 8,
+  "reduced": false,
+  "C": [
+   275,
+   0
+  ],
+  "V4": [
+   275,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 9,
+  "reduced": false,
+  "C": [
+   643,
+   0
+  ],
+  "V4": [
+   642,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 9,
+  "reduced": false,
+  "C": [
+   224,
+   0
+  ],
+  "V4": [
+   224,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 10,
+  "reduced": false,
+  "C": [
+   599,
+   0
+  ],
+  "V4": [
+   598,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 10,
+  "reduced": false,
+  "C": [
+   150,
+   0
+  ],
+  "V4": [
+   150,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 11,
+  "reduced": false,
+  "C": [
+   615,
+   0
+  ],
+  "V4": [
+   614,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 11,
+  "reduced": false,
+  "C": [
+   134,
+   0
+  ],
+  "V4": [
+   134,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 0,
+  "reduced": false,
+  "C": [
+   589,
+   0
+  ],
+  "V4": [
+   588,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 1,
+  "reduced": false,
+  "C": [
+   581,
+   0
+  ],
+  "V4": [
+   580,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 2,
+  "reduced": false,
+  "C": [
+   660,
+   0
+  ],
+  "V4": [
+   659,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 3,
+  "reduced": false,
+  "C": [
+   649,
+   0
+  ],
+  "V4": [
+   648,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 4,
+  "reduced": false,
+  "C": [
+   711,
+   0
+  ],
+  "V4": [
+   710,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 5,
+  "reduced": false,
+  "C": [
+   734,
+   0
+  ],
+  "V4": [
+   733,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 6,
+  "reduced": false,
+  "C": [
+   736,
+   0
+  ],
+  "V4": [
+   735,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 7,
+  "reduced": false,
+  "C": [
+   731,
+   0
+  ],
+  "V4": [
+   730,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 8,
+  "reduced": false,
+  "C": [
+   693,
+   0
+  ],
+  "V4": [
+   692,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 9,
+  "reduced": false,
+  "C": [
+   608,
+   0
+  ],
+  "V4": [
+   607,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 10,
+  "reduced": false,
+  "C": [
+   559,
+   0
+  ],
+  "V4": [
+   558,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 11,
+  "reduced": false,
+  "C": [
+   590,
+   0
+  ],
+  "V4": [
+   589,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 0,
+  "reduced": false,
+  "C": [
+   596,
+   0
+  ],
+  "V4": [
+   595,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 1,
+  "reduced": false,
+  "C": [
+   587,
+   0
+  ],
+  "V4": [
+   586,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 2,
+  "reduced": false,
+  "C": [
+   681,
+   0
+  ],
+  "V4": [
+   680,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 3,
+  "reduced": false,
+  "C": [
+   681,
+   0
+  ],
+  "V4": [
+   680,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 4,
+  "reduced": false,
+  "C": [
+   711,
+   0
+  ],
+  "V4": [
+   704,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 5,
+  "reduced": false,
+  "C": [
+   755,
+   0
+  ],
+  "V4": [
+   752,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 6,
+  "reduced": false,
+  "C": [
+   681,
+   0
+  ],
+  "V4": [
+   680,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 7,
+  "reduced": false,
+  "C": [
+   699,
+   0
+  ],
+  "V4": [
+   696,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 8,
+  "reduced": false,
+  "C": [
+   759,
+   0
+  ],
+  "V4": [
+   754,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 9,
+  "reduced": false,
+  "C": [
+   677,
+   0
+  ],
+  "V4": [
+   674,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 10,
+  "reduced": false,
+  "C": [
+   607,
+   0
+  ],
+  "V4": [
+   604,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 11,
+  "reduced": false,
+  "C": [
+   609,
+   0
+  ],
+  "V4": [
+   606,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 0,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 0,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 1,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 1,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 2,
+  "reduced": true,
+  "C": [
+   622,
+   0
+  ],
+  "V4": [
+   619,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 2,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 3,
+  "reduced": true,
+  "C": [
+   626,
+   0
+  ],
+  "V4": [
+   623,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 3,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 4,
+  "reduced": true,
+  "C": [
+   630,
+   0
+  ],
+  "V4": [
+   627,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 4,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 5,
+  "reduced": true,
+  "C": [
+   638,
+   0
+  ],
+  "V4": [
+   635,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 5,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 6,
+  "reduced": true,
+  "C": [
+   638,
+   0
+  ],
+  "V4": [
+   635,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 6,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 7,
+  "reduced": true,
+  "C": [
+   638,
+   0
+  ],
+  "V4": [
+   635,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 7,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 8,
+  "reduced": true,
+  "C": [
+   640,
+   0
+  ],
+  "V4": [
+   637,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 8,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 9,
+  "reduced": true,
+  "C": [
+   640,
+   0
+  ],
+  "V4": [
+   637,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 9,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 10,
+  "reduced": true,
+  "C": [
+   640,
+   0
+  ],
+  "V4": [
+   637,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 10,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "idle",
+  "frame": 11,
+  "reduced": true,
+  "C": [
+   640,
+   0
+  ],
+  "V4": [
+   637,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "idle",
+  "frame": 11,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 0,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 0,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 1,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 1,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 2,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 2,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 3,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 3,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 4,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 4,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 5,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 5,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 6,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 6,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 7,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 7,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 8,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 8,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 9,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 9,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 10,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 10,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "walk",
+  "frame": 11,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "walk",
+  "frame": 11,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 0,
+  "reduced": true,
+  "C": [
+   615,
+   0
+  ],
+  "V4": [
+   612,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 0,
+  "reduced": true,
+  "C": [
+   116,
+   0
+  ],
+  "V4": [
+   116,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 1,
+  "reduced": true,
+  "C": [
+   623,
+   0
+  ],
+  "V4": [
+   620,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 1,
+  "reduced": true,
+  "C": [
+   116,
+   0
+  ],
+  "V4": [
+   116,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 2,
+  "reduced": true,
+  "C": [
+   649,
+   0
+  ],
+  "V4": [
+   646,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 2,
+  "reduced": true,
+  "C": [
+   114,
+   0
+  ],
+  "V4": [
+   114,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 3,
+  "reduced": true,
+  "C": [
+   663,
+   0
+  ],
+  "V4": [
+   660,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 3,
+  "reduced": true,
+  "C": [
+   114,
+   0
+  ],
+  "V4": [
+   114,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 4,
+  "reduced": true,
+  "C": [
+   631,
+   0
+  ],
+  "V4": [
+   628,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 4,
+  "reduced": true,
+  "C": [
+   114,
+   0
+  ],
+  "V4": [
+   114,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 5,
+  "reduced": true,
+  "C": [
+   617,
+   0
+  ],
+  "V4": [
+   614,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 5,
+  "reduced": true,
+  "C": [
+   114,
+   0
+  ],
+  "V4": [
+   114,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 6,
+  "reduced": true,
+  "C": [
+   603,
+   0
+  ],
+  "V4": [
+   600,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 6,
+  "reduced": true,
+  "C": [
+   114,
+   0
+  ],
+  "V4": [
+   114,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 7,
+  "reduced": true,
+  "C": [
+   605,
+   0
+  ],
+  "V4": [
+   602,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 7,
+  "reduced": true,
+  "C": [
+   114,
+   0
+  ],
+  "V4": [
+   114,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 8,
+  "reduced": true,
+  "C": [
+   615,
+   0
+  ],
+  "V4": [
+   612,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 8,
+  "reduced": true,
+  "C": [
+   114,
+   0
+  ],
+  "V4": [
+   114,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 9,
+  "reduced": true,
+  "C": [
+   607,
+   0
+  ],
+  "V4": [
+   604,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 9,
+  "reduced": true,
+  "C": [
+   116,
+   0
+  ],
+  "V4": [
+   116,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 10,
+  "reduced": true,
+  "C": [
+   611,
+   0
+  ],
+  "V4": [
+   608,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 10,
+  "reduced": true,
+  "C": [
+   118,
+   0
+  ],
+  "V4": [
+   118,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "mine",
+  "frame": 11,
+  "reduced": true,
+  "C": [
+   615,
+   0
+  ],
+  "V4": [
+   612,
+   0
+  ]
+ },
+ {
+  "gear": "Pic",
+  "kind": "mine",
+  "frame": 11,
+  "reduced": true,
+  "C": [
+   116,
+   0
+  ],
+  "V4": [
+   116,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 0,
+  "reduced": true,
+  "C": [
+   615,
+   0
+  ],
+  "V4": [
+   612,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 0,
+  "reduced": true,
+  "C": [
+   136,
+   0
+  ],
+  "V4": [
+   136,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 1,
+  "reduced": true,
+  "C": [
+   627,
+   0
+  ],
+  "V4": [
+   624,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 1,
+  "reduced": true,
+  "C": [
+   146,
+   0
+  ],
+  "V4": [
+   146,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 2,
+  "reduced": true,
+  "C": [
+   639,
+   0
+  ],
+  "V4": [
+   636,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 2,
+  "reduced": true,
+  "C": [
+   154,
+   0
+  ],
+  "V4": [
+   154,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 3,
+  "reduced": true,
+  "C": [
+   643,
+   0
+  ],
+  "V4": [
+   640,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 3,
+  "reduced": true,
+  "C": [
+   160,
+   0
+  ],
+  "V4": [
+   160,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 4,
+  "reduced": true,
+  "C": [
+   631,
+   0
+  ],
+  "V4": [
+   628,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 4,
+  "reduced": true,
+  "C": [
+   166,
+   0
+  ],
+  "V4": [
+   166,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 5,
+  "reduced": true,
+  "C": [
+   623,
+   0
+  ],
+  "V4": [
+   620,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 5,
+  "reduced": true,
+  "C": [
+   162,
+   0
+  ],
+  "V4": [
+   162,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 6,
+  "reduced": true,
+  "C": [
+   617,
+   0
+  ],
+  "V4": [
+   614,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 6,
+  "reduced": true,
+  "C": [
+   154,
+   0
+  ],
+  "V4": [
+   154,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 7,
+  "reduced": true,
+  "C": [
+   617,
+   0
+  ],
+  "V4": [
+   614,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 7,
+  "reduced": true,
+  "C": [
+   154,
+   0
+  ],
+  "V4": [
+   154,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 8,
+  "reduced": true,
+  "C": [
+   613,
+   0
+  ],
+  "V4": [
+   610,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 8,
+  "reduced": true,
+  "C": [
+   150,
+   0
+  ],
+  "V4": [
+   150,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 9,
+  "reduced": true,
+  "C": [
+   617,
+   0
+  ],
+  "V4": [
+   614,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 9,
+  "reduced": true,
+  "C": [
+   146,
+   0
+  ],
+  "V4": [
+   146,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 10,
+  "reduced": true,
+  "C": [
+   619,
+   0
+  ],
+  "V4": [
+   616,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 10,
+  "reduced": true,
+  "C": [
+   140,
+   0
+  ],
+  "V4": [
+   140,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "slash",
+  "frame": 11,
+  "reduced": true,
+  "C": [
+   627,
+   0
+  ],
+  "V4": [
+   624,
+   0
+  ]
+ },
+ {
+  "gear": "Hache2",
+  "kind": "slash",
+  "frame": 11,
+  "reduced": true,
+  "C": [
+   138,
+   0
+  ],
+  "V4": [
+   138,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 0,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 1,
+  "reduced": true,
+  "C": [
+   601,
+   0
+  ],
+  "V4": [
+   598,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 2,
+  "reduced": true,
+  "C": [
+   575,
+   0
+  ],
+  "V4": [
+   572,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 3,
+  "reduced": true,
+  "C": [
+   563,
+   0
+  ],
+  "V4": [
+   560,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 4,
+  "reduced": true,
+  "C": [
+   563,
+   0
+  ],
+  "V4": [
+   560,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 5,
+  "reduced": true,
+  "C": [
+   563,
+   0
+  ],
+  "V4": [
+   560,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 6,
+  "reduced": true,
+  "C": [
+   563,
+   0
+  ],
+  "V4": [
+   560,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 7,
+  "reduced": true,
+  "C": [
+   563,
+   0
+  ],
+  "V4": [
+   560,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 8,
+  "reduced": true,
+  "C": [
+   563,
+   0
+  ],
+  "V4": [
+   560,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 9,
+  "reduced": true,
+  "C": [
+   567,
+   0
+  ],
+  "V4": [
+   564,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 10,
+  "reduced": true,
+  "C": [
+   595,
+   0
+  ],
+  "V4": [
+   592,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "pickup",
+  "frame": 11,
+  "reduced": true,
+  "C": [
+   614,
+   0
+  ],
+  "V4": [
+   611,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 0,
+  "reduced": true,
+  "C": [
+   613,
+   0
+  ],
+  "V4": [
+   610,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 1,
+  "reduced": true,
+  "C": [
+   601,
+   0
+  ],
+  "V4": [
+   598,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 2,
+  "reduced": true,
+  "C": [
+   591,
+   0
+  ],
+  "V4": [
+   588,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 3,
+  "reduced": true,
+  "C": [
+   601,
+   0
+  ],
+  "V4": [
+   598,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 4,
+  "reduced": true,
+  "C": [
+   601,
+   0
+  ],
+  "V4": [
+   598,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 5,
+  "reduced": true,
+  "C": [
+   601,
+   0
+  ],
+  "V4": [
+   598,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 6,
+  "reduced": true,
+  "C": [
+   601,
+   0
+  ],
+  "V4": [
+   598,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 7,
+  "reduced": true,
+  "C": [
+   601,
+   0
+  ],
+  "V4": [
+   598,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 8,
+  "reduced": true,
+  "C": [
+   597,
+   0
+  ],
+  "V4": [
+   594,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 9,
+  "reduced": true,
+  "C": [
+   595,
+   0
+  ],
+  "V4": [
+   592,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 10,
+  "reduced": true,
+  "C": [
+   603,
+   0
+  ],
+  "V4": [
+   600,
+   0
+  ]
+ },
+ {
+  "gear": "Veste",
+  "kind": "craft",
+  "frame": 11,
+  "reduced": true,
+  "C": [
+   613,
+   0
+  ],
+  "V4": [
+   610,
+   0
+  ]
+ }
+]

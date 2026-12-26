@@ -37,7 +37,7 @@ for(const [width,height] of [[320,480],[844,390]])test.describe(`${width}×${hei
    if(!exposed)await target.scrollIntoViewIfNeeded();
   };
   expect(photos).toEqual({jardin:0,scierie:0,mur:0});await expect(card('pose-1').locator('[data-mur-compare]')).toBeVisible();await expect(card('pose-1').locator('.mur-compare-panel img')).toHaveCount(0);
-  for(const [kind,id,label,sha] of [['scierie','pose-3','Scierie','7dab4dac9a9e516e00f34a92085b671f04f13149ed82f771af8d6d51a9648718'],['jardin','pose-4','Potager','ff09a86462563ec40fb52fd1933ee184116bb6bdfa4419ac34dba105a9d5e4ff']] as const){
+  for(const [kind,id,label,sha] of [['scierie','pose-3','Scierie','1138f2171480a5c05eca11e4fdf3d054336417c17e1f700c22e0274d64a8063e'],['jardin','pose-4','Potager','ff09a86462563ec40fb52fd1933ee184116bb6bdfa4419ac34dba105a9d5e4ff']] as const){
    const toggle=card(id).locator('[data-production-compare]'),panel=card(id).locator('.production-compare-panel');
    await expect(toggle).toBeEnabled();await expect(buy(id)).toBeDisabled();await expect(panel).toBeHidden();await expect(panel.locator('img')).toHaveCount(0);expect(photos[kind]).toBe(0);
    await reveal(toggle);const box=(await toggle.boundingBox())!;expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);
