@@ -80,7 +80,8 @@ export function download(raw:string,name:string){
 export type CarnetImport={id:string}|{error:string};
 export function setupCarnets(
   resume:(id:string,s:State)=>void,removed:(id:string)=>void,
-  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,resumeReady:()=>boolean=()=>true,windowOptions:()=>WindowEntry=()=>({}),retryWindow:(version?:'I'|'II')=>void=()=>{}
+  importFile:(file:File,stillOpen:()=>boolean)=>Promise<CarnetImport|null>,withCloches=false,resumeReady:()=>boolean=()=>true,windowOptions:()=>WindowEntry=()=>({}),retryWindow:(version?:'I'|'II')=>void=()=>{},
+  canManage:()=>boolean=()=>true
 ){
   const dialog=document.querySelector<HTMLDialogElement>('#carnets')!;
   const list=document.getElementById('carnet-list')!;
@@ -93,7 +94,7 @@ export function setupCarnets(
     const b=document.createElement('button');
     b.type='button';
     b.textContent=label;
-    b.onclick=action;
+    b.onclick=()=>{if(canManage())action();};
     return b;
   }
   function render(text:string,full=false){
@@ -134,7 +135,7 @@ export function setupCarnets(
           const copy=button('Copier '+which,async()=>{
             if(!unchanged()){render('Ce carnet a changé. Vérifie ses deux versions.');return;}
             const attempt=++importAttempt;
-            const stillOpen=()=>dialog.open&&!fileButton.hidden&&attempt===importAttempt&&unchanged();
+            const stillOpen=()=>canManage()&&dialog.open&&!fileButton.hidden&&attempt===importAttempt&&unchanged();
             // The import flow atomically claims an actually empty slot. It does not resume or
             // change this conflicted source; recheck source bytes after the async file read.
             const file=new File([candidate.raw],'duskvarn-carnet-'+id+'-'+which+'.json',{type:'application/json'});
@@ -199,6 +200,7 @@ export function setupCarnets(
     }
   }
   function open(full=false){
+    if(!canManage())return;
     importAttempt++;
     try{render(full?'Les trois carnets sont occupés. Supprime un carnet pour libérer une place.':'Importe un fichier dans un carnet libre ou reprends une partie enregistrée.',full);}
     catch{message.textContent='Stockage local inaccessible.';}
@@ -206,9 +208,9 @@ export function setupCarnets(
   }
   input.addEventListener('change',async()=>{
     const file=input.files?.[0];input.value='';
-    if(!file)return;
+    if(!file||!canManage())return;
     const attempt=++importAttempt;
-    const stillOpen=()=>dialog.open&&!fileButton.hidden&&attempt===importAttempt;
+    const stillOpen=()=>canManage()&&dialog.open&&!fileButton.hidden&&attempt===importAttempt;
     const result=await importFile(file,stillOpen);
     if(!result||!stillOpen())return;
     if('error' in result)message.textContent=result.error;
@@ -216,6 +218,6 @@ export function setupCarnets(
   });
   dialog.addEventListener('fenetre-model-status',()=>{if(dialog.open&&!fileButton.hidden)render('État du modèle actualisé ; les carnets restent intacts.');});
   manage.onclick=()=>open();
-  document.getElementById('close-carnets')!.onclick=()=>dialog.close();
+  document.getElementById('close-carnets')!.onclick=()=>{if(canManage())dialog.close();};
   return open;
 }

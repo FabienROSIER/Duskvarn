@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import * as W from '../src/world.ts';
+const main=()=>readFileSync(new URL('../src/main.ts',import.meta.url),'utf8');
+test('current .137 ordinary owner transfer explicitly stays DEV-only and preserves window and workshop paths',()=>{
+ const s=main(); assert.match(s,/mayFreeze:\(\)=>import\.meta\.env\.DEV&&started/,'normal build cannot freeze a source for transfer');
+ assert.match(s,/windowPreserveRaw:string\|null=null;\s*function save\(visible=false,permit\?:symbol\)/);
+ assert.match(s,/windowEntryOptions,version=>version==='II'\?scene\.requestFenetreII\(true\):scene\.requestFenetre\(true\),\(\)=>!started&&!transferGate\.locked\(\)/);
+ assert.match(s,/function renderGhost\(inFrame=false\)\{\s*if\(transferGate\.locked\(\)\|\|!scene\)return;/);
+ for(const name of ['hero-model-status','axe-model-status','hero-upgrades-status','station-upgrades-status','ateliers-model-status','station-mounted-status','floor-bearing-status','floor-bearing-mounted-status','fenetre-model-status','fenetre-ii-model-status','canot-model-status','auvent-model-status'])assert.match(s,new RegExp("onOrdinaryAssetStatus\\('"+name+"'"));
+ assert.doesNotMatch(s,/stepExpeditionSession|createExpeditionStaticStage|drawNativeMassif/);
+});
+test('resource regen from all shores remains global while LAB shared rules cannot authorize arbitrary gather',async()=>{
+ assert.equal(typeof W.invalidateLocalSupply,'function');assert.equal('gatherResource' in W,false);
+ const s=readFileSync(new URL('../src/world.ts',import.meta.url),'utf8');assert.match(s,/function stepRegrowth\(s:State\)\{\s*for\(const shore of \['home','shoal'\] as const\)for\(const n of nodesOn\(s,shore\)\)/);
+ assert.match(s,/playerBlocksRegrowth\(s,shore,n\)\|\|buildingBlocksRegrowth\(s,shore,n\)/);assert.match(s,/return planSelectedResourceGather\(s,n\)/);
+});

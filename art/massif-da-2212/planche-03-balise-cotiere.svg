@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" role="img" aria-labelledby="titre"><title id="titre">Duskvarn — balises naturelles d'accostage</title>
+<defs><style>text{font-family:Georgia,serif;fill:#27424a}.k{font:12px Arial,sans-serif;letter-spacing:2px;fill:#627a7b}.t{font:15px Arial,sans-serif;fill:#27424a}.w{stroke:#5f4b39;stroke-width:11;stroke-linecap:round;fill:none}</style></defs>
+<rect width="1000" height="660" fill="#e7e7dc"/><text x="35" y="46" font-size="17" letter-spacing="3">D U S K V A R N</text><text x="35" y="102" font-size="42">03 • Balise des rives naturelles</text><text class="k" x="35" y="132">CARNET D’INTENTION / 22.12.26 / REPÈRE, PAS PONTON</text>
+<rect x="34" y="159" width="480" height="376" fill="#d2e0df" rx="8"/><rect x="530" y="159" width="436" height="376" rx="8" fill="#dce5de"/>
+<path d="M34 432l480-121v224H34Z" fill="#b9c9c4"/><path d="M34 468l480-101v168H34Z" fill="#819ea4"/><path d="M34 480l480-96" stroke="#e1e9e3" stroke-width="4" fill="none"/>
+<!-- two silent vertical markers with bold ochre over sea -->
+<path class="w" d="M164 338l3-142 M397 306l-4-143"/>
+<path d="M145 203l42 3-3 72-40-1Z M375 169l40-1-2 72-38 2Z" fill="#c7763d" stroke="#654934" stroke-width="3"/><path d="M154 220l23 1-12 17Z M383 185l23-1-12 18Z" fill="#eee7d4"/>
+<path d="M146 282l38 1 M377 246l36-1" stroke="#b89961" stroke-width="7"/>
+<ellipse cx="273" cy="447" rx="52" ry="15" fill="#687f82"/><path d="M225 442q47-40 100 0-44 21-100 0" fill="#be9a68" stroke="#554533" stroke-width="4"/>
+<path d="M274 439v-26" stroke="#554533" stroke-width="4"/><text class="t" x="48" y="184">Depuis la mer : lecture par contraste, hors axe</text><text class="t" x="48" y="512">Pas de planches sur l’eau, aucune promesse de passerelle.</text>
+<text x="550" y="197" font-size="28">Variante retenue</text><path class="w" d="M672 437l0-215"/><rect x="650" y="230" width="44" height="100" rx="5" fill="#be6e38" stroke="#604734" stroke-width="3"/><path d="M659 250h27l-14 25Z" fill="#eee5cd"/><path d="M656 338h34" stroke="#b89961" stroke-width="9"/><path d="M653 437l19-11 20 9" fill="none" stroke="#687875" stroke-width="8"/>
+<path d="M727 224v211m-8 0h16m-16-211h16" stroke="#718884" fill="none"/><text class="t" x="742" y="335">2,60 m</text>
+<text class="t" x="550" y="473">Planche ocre et pointe ivoire, sans texte.</text><text class="t" x="550" y="496">Réduire le grain ; privilégier blocs de valeur.</text>
+<text class="t" x="35" y="576">Placement : hors couloir d’accès et à terre, latéralement à dock.land ; aucun collider ajouté, aucune balise en eau.</text><text class="t" x="35" y="601">Si l’appui sûr n’existe pas, ne rien afficher et conserver l’indication native de navigation.</text>
+<text class="k" x="35" y="635">DESSIN ORIGINAL AVANT MODÉLISATION / POINT D’ACCOSTAGE NATIF STRICTEMENT INCHANGÉ.</text></svg>

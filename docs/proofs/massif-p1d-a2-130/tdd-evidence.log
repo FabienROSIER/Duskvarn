@@ -1,0 +1,350 @@
+--- p1d-a2-red.log original sha256 b37f93edbf45f88aa9b1ba13fcea4238cf7f5807a31e4071b81523ba2b166b2a ---
+✖ real 42/317 paid camp native 120 idle steps retire freshness, locally sync same roots/mesh/generation with no extra GLTF, one receipt only (965.060449ms)
+✖ scene/owner epoch and direct source UV mutation invalidate scoped lease, old lease never retires new owner (176.760843ms)
+✖ actual Massif traversal, gather and paid camp transition uses the same scene root, real tile changes and authored variants/roof/foyer sync, no debit by stage (639.030193ms)
+✖ synthetic codec-valid restored chantier phase updates only three genuine repair panels and keeps native assise/rampe (778.917883ms)
+✔ released authority is actual gate scoped and single-use; no receipt before checkpoint/release or after quarantine (125.069499ms)
+✔ read-only offer/decline/cancel and outside true north gate do not checkpoint or load a real GLB (89.524779ms)
+✔ three genuinely reached origins install exactly one native session each from actual fresh writer ACK + GLTF + sealed row; same-byte saves coalesce and native progress saves target only (2924.068921ms)
+✔ actual missing asset or late real image parse cancelled after checkpoint refuses target and thaws only exact ordinary owner (294.946098ms)
+✔ actual committed row is preserved but transformed parent refuses release, no native mount, old ordinary remains frozen without rollback (268.430526ms)
+✔ actual target changed by another valid sealed writer after handoff but before final install is preserved, no stage/owner (362.956416ms)
+✔ actual competing sealed writer retires mounted save on conflict; export last acknowledged pair remains exact and no close overwrites newer row (542.238191ms)
+✔ actual final target read error after committed/left source reports created and preserves durable row, not refusal without checkpoint (402.28065ms)
+✔ scene attachment event that retires ordinary authority synchronously cannot install claimed candidate (553.223104ms)
+✔ fresh ACK captured before actual GLTF is retired by an unexpected same-byte writer generation change; no target (162.980274ms)
+✔ actual another sealed update during close final row check prevents close; export original ack retained (460.470929ms)
+✔ actual newer target after a successful writer ACK but before ack publication freezes mount instead of acknowledging stale row (549.984065ms)
+✔ structural clone of the actual transfer gate is not the canonical issued authority and cannot prepare any candidate (18.272859ms)
+✖ one live runtime activates native target only after static admission; old ordinary gate retirement cannot revoke target, fresh lease gates real step/save/action and explicit recovery (663.550291ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 13
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11699.559305
+
+✖ failing tests:
+
+test at tests/alpine-live-lease.test.ts:8:1
+✖ real 42/317 paid camp native 120 idle steps retire freshness, locally sync same roots/mesh/generation with no extra GLTF, one receipt only (965.060449ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (tests/alpine-live-lease.test.ts:8:451)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/alpine-live-lease.test.ts:11:1
+✖ scene/owner epoch and direct source UV mutation invalidate scoped lease, old lease never retires new owner (176.760843ms)
+  TypeError [Error]: stage.acquireLive is not a function
+      at TestContext.<anonymous> (tests/alpine-live-lease.test.ts:11:413)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+
+test at tests/alpine-live-lease.test.ts:15:1
+✖ actual Massif traversal, gather and paid camp transition uses the same scene root, real tile changes and authored variants/roof/foyer sync, no debit by stage (639.030193ms)
+  TypeError [Error]: stage.acquireLive is not a function
+      at TestContext.<anonymous> (tests/alpine-live-lease.test.ts:15:435)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+
+test at tests/alpine-live-lease.test.ts:36:1
+✖ synthetic codec-valid restored chantier phase updates only three genuine repair panels and keeps native assise/rampe (778.917883ms)
+  TypeError [Error]: stage.acquireLive is not a function
+      at TestContext.<anonymous> (tests/alpine-live-lease.test.ts:36:568)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+
+test at tests/expedition-dent-admission.test.ts:49:1
+✖ one live runtime activates native target only after static admission; old ordinary gate retirement cannot revoke target, fresh lease gates real step/save/action and explicit recovery (663.550291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:50:359)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+--- p1d-a2-stage-first.log original sha256 72d9e5a9e80ec4cc5fa2f264dd2e6c144a0c8f497c4f8d278e0a2ab3ef1223f1 ---
+✔ all nine actual historical GLBs parse, verify exact mesh/atlas contracts; CPU shim observes original embedded bytes only (296.012839ms)
+✔ wrong actual GLB hash is refused before image parse, fake/cloned or mutated model loses authentic receipt (33.929885ms)
+✔ real HTTP timeout on one required asset, no implicit retry, new scoped URL and no late mount (873.643592ms)
+✔ dispose while real GLTF parser awaits image retires the late actual bitmap and never reports ready (17.087841ms)
+✔ accepted asset disposal closes only captured original texture and bitmap identities even after foreign replacement (16.860961ms)
+native live lease idle {"seed":42,"steps":120,"ms":265.3582020000001,"tiles":56,"newImages":0,"groupStable":true}
+native live lease idle {"seed":317,"steps":120,"ms":276.84421999999995,"tiles":54,"newImages":0,"groupStable":true}
+✔ real 42/317 paid camp native 120 idle steps retire freshness, locally sync same roots/mesh/generation with no extra GLTF, one receipt only (2718.215248ms)
+✔ scene/owner epoch and direct source UV mutation invalidate scoped lease, old lease never retires new owner (506.672428ms)
+native live Massif route {"seed":42,"steps":2001,"syncs":168,"terrainTiles":58,"woodSpent":7,"stoneSpent":3,"fibreSpent":3,"realRegrowth":3}
+✔ actual Massif traversal, gather and paid camp transition uses the same scene root, real tile changes and authored variants/roof/foyer sync, no debit by stage (9853.228684ms)
+✔ synthetic codec-valid restored chantier phase updates only three genuine repair panels and keeps native assise/rampe (848.258285ms)
+✔ real Dent fixtures 42/317: offstage native relief, authored refuge and marker exact, no hero or boat, no write, opaque receipt (803.556446ms)
+✔ actual harvested and paid Massif 42/317: true terrain, refuge, resources and actual camp geometry (1997.563874ms)
+✔ route-only does not require optional camp/chantier; actual paid camp missing roof refuses; native ruin requires every genuine mandatory family (717.482144ms)
+✔ late real GLTF during owner change cannot attach; retry accepts only new owner and exact scene identity (198.635107ms)
+✔ scoped stage release on stale owner, while foreign scene resources remain intact and root transform mutation refuses admission (154.831533ms)
+✔ synthetic restored chantier codec witness mounts exactly three actual repair panels, not TopUnit or fake model; no payment asserted (815.874163ms)
+✔ concurrent owner generation cancels the real earlier parse and cannot retire newer ready stage (134.117303ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21713.929781
+
+--- p1d-a2-runtime-failed-acquisition-red.log original sha256 264fd13ae7bfbb7dc26c894b1d6a40a72862ff9242bfe69d51d037d98cee19f0 ---
+✖ failed one-shot runtime acquisition cannot fall back to bench writer; explicit abandon preserves exact sealed target and old source (791.293089ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1516.242392
+
+✖ failing tests:
+
+test at tests/expedition-dent-admission.test.ts:58:1
+✖ failed one-shot runtime acquisition cannot fall back to bench writer; explicit abandon preserves exact sealed target and old source (791.293089ms)
+  TypeError [Error]: mount.activateRuntime is not a function
+      at TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:59:358)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+--- p1d-a2-owner-first.log original sha256 340ed9b22012dc1ed77ad18f496a0a4d3c54ea5ab178257bff608a5103f513c0 ---
+✔ released authority is actual gate scoped and single-use; no receipt before checkpoint/release or after quarantine (125.451614ms)
+✔ read-only offer/decline/cancel and outside true north gate do not checkpoint or load a real GLB (74.196761ms)
+✔ three genuinely reached origins install exactly one native session each from actual fresh writer ACK + GLTF + sealed row; same-byte saves coalesce and native progress saves target only (2492.365603ms)
+✔ actual missing asset or late real image parse cancelled after checkpoint refuses target and thaws only exact ordinary owner (362.137847ms)
+✔ actual committed row is preserved but transformed parent refuses release, no native mount, old ordinary remains frozen without rollback (262.826787ms)
+✔ actual target changed by another valid sealed writer after handoff but before final install is preserved, no stage/owner (319.379169ms)
+✔ actual competing sealed writer retires mounted save on conflict; export last acknowledged pair remains exact and no close overwrites newer row (435.586959ms)
+✔ actual final target read error after committed/left source reports created and preserves durable row, not refusal without checkpoint (287.107934ms)
+✔ scene attachment event that retires ordinary authority synchronously cannot install claimed candidate (458.083018ms)
+✔ fresh ACK captured before actual GLTF is retired by an unexpected same-byte writer generation change; no target (112.339538ms)
+✔ actual another sealed update during close final row check prevents close; export original ack retained (413.153281ms)
+✔ actual newer target after a successful writer ACK but before ack publication freezes mount instead of acknowledging stale row (493.474023ms)
+✔ structural clone of the actual transfer gate is not the canonical issued authority and cannot prepare any candidate (12.633962ms)
+✔ one live runtime activates native target only after static admission; old ordinary gate retirement cannot revoke target, fresh lease gates real step/save/action and explicit recovery (793.458786ms)
+✔ failed one-shot runtime acquisition cannot fall back to bench writer; explicit abandon preserves exact sealed target and old source (362.365288ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7495.033993
+
+--- p1d-a2-hardening-red.log original sha256 d10d8daf5637fc4d2087456711f21a6ef3e3b2f3344bf7438b5b80c3d14f7258 ---
+✖ live terrain geometry and Dent material substitution retires only original owned resources, never foreign ones (666.107955ms)
+✖ scene attachment listener substituting new authentic repair geometry during controlled sync cannot mint a fresh receipt (889.295311ms)
+✖ scene attachment event retiring owner during controlled stage sync cannot report fresh (935.959817ms)
+✖ revision accessor that changes actual parent during acquisition cannot mint live lease (118.6394ms)
+✔ queued game save does not write after actual visual loss while previous real write was already authorized; export durable ACK only (1145.303741ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4820.278932
+
+✖ failing tests:
+
+test at tests/alpine-live-lease.test.ts:40:1
+✖ live terrain geometry and Dent material substitution retires only original owned resources, never foreign ones (666.107955ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (tests/alpine-live-lease.test.ts:42:73)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/alpine-live-lease.test.ts:44:1
+✖ scene attachment listener substituting new authentic repair geometry during controlled sync cannot mint a fresh receipt (889.295311ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (tests/alpine-live-lease.test.ts:45:123)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/alpine-live-lease.test.ts:47:1
+✖ scene attachment event retiring owner during controlled stage sync cannot report fresh (935.959817ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (tests/alpine-live-lease.test.ts:48:123)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/alpine-live-lease.test.ts:50:1
+✖ revision accessor that changes actual parent during acquisition cannot mint live lease (118.6394ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   current: [Function: fresh],
+  +   dispose: [Function: dispose],
+  +   sync: [Function: sync]
+  + }
+  - null
+  
+      at TestContext.<anonymous> (tests/alpine-live-lease.test.ts:50:356)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+--- p1d-a2-hardening-green.log original sha256 39bab2a0a1b853c5e8e47bf91b55ab44be9a7bb85112dfc7644c551967f77307 ---
+✔ live terrain geometry and Dent material substitution retires only original owned resources, never foreign ones (946.594023ms)
+✔ scene attachment listener substituting new authentic repair geometry during controlled sync cannot mint a fresh receipt (681.168796ms)
+✔ scene attachment event retiring owner during controlled stage sync cannot report fresh (955.501486ms)
+✔ revision accessor that changes actual parent during acquisition cannot mint live lease (122.617786ms)
+✔ queued game save does not write after actual visual loss while previous real write was already authorized; export durable ACK only (960.260358ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4856.010314
+
+--- p1d-a2-structural-invalid-red.log original sha256 ecb787bb8ffe899d4c2e2206e4f543a33cf0fa741f1468cb4053bc4fdb72a85f ---
+✖ invalid same-owner native Combe resource counts cannot be blessed by local lease sync even without a variant swap (1125.315167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1724.397199
+
+✖ failing tests:
+
+test at tests/alpine-live-lease.test.ts:51:1
+✖ invalid same-owner native Combe resource counts cannot be blessed by local lease sync even without a variant swap (1125.315167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (tests/alpine-live-lease.test.ts:51:514)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+--- p1d-a2-targeted-final.log original sha256 d3fcdfebb44454ef02ed6efc8e6d4bb0409ea63ec843329999706a4c41e29f0b ---
+✔ all nine actual historical GLBs parse, verify exact mesh/atlas contracts; CPU shim observes original embedded bytes only (193.411493ms)
+✔ wrong actual GLB hash is refused before image parse, fake/cloned or mutated model loses authentic receipt (24.346905ms)
+✔ real HTTP timeout on one required asset, no implicit retry, new scoped URL and no late mount (870.096118ms)
+✔ dispose while real GLTF parser awaits image retires the late actual bitmap and never reports ready (8.88596ms)
+✔ accepted asset disposal closes only captured original texture and bitmap identities even after foreign replacement (12.727914ms)
+native live lease idle {"seed":42,"steps":120,"ms":212.46608800000013,"tiles":56,"newImages":0,"groupStable":true}
+native live lease idle {"seed":317,"steps":120,"ms":123.09701900000027,"tiles":54,"newImages":0,"groupStable":true}
+✔ real 42/317 paid camp native 120 idle steps retire freshness, locally sync same roots/mesh/generation with no extra GLTF, one receipt only (1946.904914ms)
+✔ scene/owner epoch and direct source UV mutation invalidate scoped lease, old lease never retires new owner (389.498421ms)
+native live Massif route {"seed":42,"steps":2001,"syncs":168,"terrainTiles":58,"woodSpent":7,"stoneSpent":3,"fibreSpent":3,"realRegrowth":3}
+✔ actual Massif traversal, gather and paid camp transition uses the same scene root, real tile changes and authored variants/roof/foyer sync, no debit by stage 42 (7709.990744ms)
+native live Massif route {"seed":317,"steps":1958,"syncs":167,"terrainTiles":54,"woodSpent":7,"stoneSpent":3,"fibreSpent":3,"realRegrowth":3}
+✔ actual Massif traversal, gather and paid camp transition uses the same scene root, real tile changes and authored variants/roof/foyer sync, no debit by stage 317 (6994.43254ms)
+✔ synthetic codec-valid restored chantier phase updates only three genuine repair panels and keeps native assise/rampe (710.044457ms)
+✔ live terrain geometry and Dent material substitution retires only original owned resources, never foreign ones (454.482557ms)
+✔ scene attachment listener substituting new authentic repair geometry during controlled sync cannot mint a fresh receipt (564.226128ms)
+✔ scene attachment event retiring owner during controlled stage sync cannot report fresh (578.539569ms)
+✔ revision accessor that changes actual parent during acquisition cannot mint live lease (78.889699ms)
+✔ invalid same-owner native Combe resource counts cannot be blessed by local lease sync even without a variant swap (379.20703ms)
+✔ real Dent fixtures 42/317: offstage native relief, authored refuge and marker exact, no hero or boat, no write, opaque receipt (703.098041ms)
+✔ actual harvested and paid Massif 42/317: true terrain, refuge, resources and actual camp geometry (1566.935709ms)
+✔ route-only does not require optional camp/chantier; actual paid camp missing roof refuses; native ruin requires every genuine mandatory family (793.516919ms)
+✔ late real GLTF during owner change cannot attach; retry accepts only new owner and exact scene identity (163.211473ms)
+✔ scoped stage release on stale owner, while foreign scene resources remain intact and root transform mutation refuses admission (176.373017ms)
+✔ synthetic restored chantier codec witness mounts exactly three actual repair panels, not TopUnit or fake model; no payment asserted (667.786194ms)
+✔ concurrent owner generation cancels the real earlier parse and cannot retire newer ready stage (104.274167ms)
+✔ released authority is actual gate scoped and single-use; no receipt before checkpoint/release or after quarantine (196.941583ms)
+✔ read-only offer/decline/cancel and outside true north gate do not checkpoint or load a real GLB (243.171184ms)
+✔ three genuinely reached origins install exactly one native session each from actual fresh writer ACK + GLTF + sealed row; same-byte saves coalesce and native progress saves target only (2423.833928ms)
+✔ actual missing asset or late real image parse cancelled after checkpoint refuses target and thaws only exact ordinary owner (244.606798ms)
+✔ actual committed row is preserved but transformed parent refuses release, no native mount, old ordinary remains frozen without rollback (276.952537ms)
+✔ actual target changed by another valid sealed writer after handoff but before final install is preserved, no stage/owner (281.50391ms)
+✔ actual competing sealed writer retires mounted save on conflict; export last acknowledged pair remains exact and no close overwrites newer row (404.179572ms)
+✔ actual final target read error after committed/left source reports created and preserves durable row, not refusal without checkpoint (261.222995ms)
+✔ scene attachment event that retires ordinary authority synchronously cannot install claimed candidate (474.059428ms)
+✔ fresh ACK captured before actual GLTF is retired by an unexpected same-byte writer generation change; no target (121.673357ms)
+✔ actual another sealed update during close final row check prevents close; export original ack retained (434.196271ms)
+✔ actual newer target after a successful writer ACK but before ack publication freezes mount instead of acknowledging stale row (424.672003ms)
+✔ structural clone of the actual transfer gate is not the canonical issued authority and cannot prepare any candidate (13.084149ms)
+✔ one live runtime activates native target only after static admission; old ordinary gate retirement cannot revoke target, fresh lease gates real step/save/action and explicit recovery (663.329903ms)
+✔ failed one-shot runtime acquisition cannot fall back to bench writer; explicit abandon preserves exact sealed target and old source (484.476223ms)
+✔ queued game save does not write after actual visual loss while previous real write was already authorized; export durable ACK only (487.46061ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34203.501118
