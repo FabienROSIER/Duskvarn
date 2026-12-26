@@ -5,6 +5,7 @@ import {campJ6,P42,stand} from './j6-codec-fixture.ts';
 import {worldPoint,localPoint} from '../src/construction-mezzanine.ts';
 import type {AuthorityIntent} from '../src/construction-mezzanine-authority.ts';
 import {waitRefugeReady} from './refuge-ready.ts';
+import {holdNativeTouch} from './native-touch-hold.ts';
 const key='duskvarn-j6-lab-v2-1',legacyKey='duskvarn-v1-1',codec={j6LiveLabCodec:true} as const;
 const legacy=W.serialize(W.newWorld(233));
 function fixture(members:readonly ('D'|'L'|'B'|'H')[]=[]){
@@ -14,7 +15,10 @@ function fixture(members:readonly ('D'|'L'|'B'|'H')[]=[]){
  return {s,ref};
 }
 const read=async(p:Page)=>W.restore(await p.evaluate(k=>localStorage.getItem(k)!,key),codec)!;
-const actor=async(p:Page)=>JSON.parse((await p.locator('#scene').getAttribute('data-j6-actor'))!);
+type Actor={refId:string|null;surface:string;y:number;actorX:number;actorY:number;actorZ:number;x:number;z:number};
+const actor=async(p:Page):Promise<Actor>=>JSON.parse((await p.locator('#scene').getAttribute('data-j6-actor'))!);
+function sameVisibleFoot(a:Actor,y:number){expect(a.actorY).toBeCloseTo(y+.032,4);expect(a.y).toBeCloseTo(y,4);}
+function sameActorPosition(a:Actor){expect(a.actorX).toBeCloseTo(a.x,5);expect(a.actorZ).toBeCloseTo(a.z,5);}
 async function boot(p:Page,s:W.State,touch=false){await p.addInitScript(({key,raw,legacyKey,legacy})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);if(!localStorage.getItem(legacyKey))localStorage.setItem(legacyKey,legacy);},{key,raw:W.serialize(s),legacyKey,legacy});await p.goto('/?lab-j6=1');await expect(p.locator('#scene')).toHaveAttribute('data-j6-lab-status','ready',{timeout:60000});await act(p.locator('#continue'),touch);await waitRefugeReady(p);await expect(p.locator('#scene')).toHaveAttribute('data-j6-paid-frame','true');
  // Existing native loading guards can legitimately open Pause during the first
  // vestiges/atelier mount. Resume by an actual gesture only after all guards
@@ -45,26 +49,61 @@ test.describe('J6 844 actual native stair body',()=>{test.use({viewport:{width:8
  const paid=await read(page);await page.reload();await expect(page.locator('#scene')).toHaveAttribute('data-j6-lab-status','ready');await page.locator('#continue').tap();await waitRefugeReady(page);await expect.poll(async()=> (await actor(page)).surface).toBe(paid.j6?.version===2?paid.j6.on?.surfaceId:undefined);expect(await page.evaluate(k=>localStorage.getItem(k),legacyKey)).toBe(legacy);
 });});
 
-test.describe('J6 whole real staircase circuit',()=>{test.use({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'});test('native keys climb both flights, reload high deck, descend to the ground without new purchases',async({page},info)=>{
+// Each mobile confirmation goes through the real UI, on a paid native fixture.
+// A fresh native oracle receives that exact quote and refund, never the browser DOM.
+for(const kind of ['B','H'] as const)test.describe('J6 actual '+kind+' mobile purchase and refund',()=>{test.use({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});test('native price, rendered preview, paid member, reverse refund and isolated reload',async({page},info)=>{
+ test.setTimeout(180000);
+ const {s,ref}=fixture(kind==='B'?['D','L']:['D','L','B']);stand(s,kind==='B'?worldPoint(P42,-3,-1.82):worldPoint(P42,1.6,0));
+ const expected=W.restore(W.serialize(s),codec)!,q=W.previewJ6LiveLab(expected,{action:'add',refId:ref,kind});if(!q.ok)throw Error(q.why);expect(W.commitJ6LiveLab(expected,q.ticket).ok).toBe(true);
+ await boot(page,s,true);await page.locator('#j6-lab-open').tap();await page.locator('#j6-reference').selectOption(ref);await page.locator('#j6-kind-'+kind.toLowerCase()).tap();await page.locator('#j6-prepare').tap();
+ const confirm=page.locator('#j6-confirm'),status=page.locator('#j6-lab-panel [role=status]');const text=(c:typeof q.ticket.cost)=>c.bois+' bois · '+c.pierre+' pierre · '+c.planche+' planches · '+c.corde+' corde(s)';
+ await expect(confirm).toBeEnabled({timeout:30000});await expect(status).toContainText('Coût : '+text(q.ticket.cost));identicalEconomy(await read(page),s);
+ const bounds=await confirm.boundingBox();expect(bounds!.width).toBeGreaterThanOrEqual(44);expect(bounds!.height).toBeGreaterThanOrEqual(44);await page.screenshot({path:info.outputPath('j6-'+kind+'-coût.png')});
+ await confirm.tap();await expect(page.locator('#j6-lab-panel')).toBeHidden();identicalEconomy(await read(page),expected);
+ await page.reload();await expect(page.locator('#scene')).toHaveAttribute('data-j6-lab-status','ready');await page.locator('#continue').tap();await waitRefugeReady(page);await expect(page.locator('#scene')).toHaveAttribute('data-j6-paid-frame','true');
+ const menu=page.locator('#pause-panel');if(await menu.isVisible()){await expect(page.locator('#resume')).toBeEnabled();await page.locator('#resume').tap();}identicalEconomy(await read(page),expected);
+ const r=W.previewJ6LiveLab(expected,{action:'remove',memberId:q.ticket.memberId});if(!r.ok)throw Error(r.why);expect(r.ticket.direction).toBe('refund');expect(W.commitJ6LiveLab(expected,r.ticket).ok).toBe(true);
+ await page.locator('#j6-lab-open').tap();await page.locator('#j6-remove').selectOption(q.ticket.memberId);await page.locator('#j6-prepare').tap();await expect(confirm).toBeEnabled({timeout:30000});await expect(confirm).toHaveText('Démonter');await expect(status).toContainText('Remboursés : '+text(r.ticket.cost));await page.screenshot({path:info.outputPath('j6-'+kind+'-remboursement.png')});
+ await confirm.tap();await expect(page.locator('#j6-lab-panel')).toBeHidden();identicalEconomy(await read(page),expected);expect(expected.bag).toEqual(s.bag);expect(W.stock(expected)).toEqual(W.stock(s));expect(expected.serial).toBe(s.serial+1);expect(expected.j6?.references).toEqual(s.j6?.references);expect(await page.evaluate(k=>localStorage.getItem(k),legacyKey)).toBe(legacy);
+});});
+
+for(const control of ['keys','touch'] as const)test.describe('J6 whole real staircase circuit '+control,()=>{test.use({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'});test('native '+control+' climb both flights, reload high deck, descend to the ground without new purchases',async({page},info)=>{
  test.setTimeout(240000);
  const {s}=fixture(['D','L','B','H']);stand(s,worldPoint(P42,-1.37,-2.05));
  await page.clock.install({time:new Date('2026-12-26T14:00:00Z')});await boot(page,s,true);
  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+3000));
+ const input=control==='touch'?await page.context().newCDPSession(page):undefined;
  const gain=async(axis:'x'|'z',target:number)=>{
   for(let i=0;i<80;i++){const a=await actor(page),q=localPoint(P42,a.x,a.z),d=target-q[axis];if(Math.abs(d)<.12)return;
    const keys=axis==='x'?(d>0?['a','s']:['d','w']):(d>0?['a','w']:['d','s']);
-   for(const k of keys)await page.keyboard.down(k);
-   await page.clock.runFor(Math.max(32,Math.min(190,Math.abs(d)/4.7*720)));
-   for(const k of keys)await page.keyboard.up(k);
+   const ms=Math.max(32,Math.min(190,Math.abs(d)/4.7*720));
+   if(input){
+    // CDP drives Chromium's own real pointer capture and existing joystick.
+    // Fixed camera azimuth is zero; these same diagonal screen axes are unit length.
+    const box=(await page.locator('#joystick').boundingBox())!,org={x:box.x+box.width/2,y:box.y+box.height/2},r=Math.max(22,Math.min(box.width,box.height)*.34);
+    expect(await page.evaluate(({x,y})=>!!document.elementFromPoint(x,y)?.closest('#joystick'),org)).toBe(true);
+    const point={x:org.x+(keys.includes('d')?1:-1)*r/Math.SQRT2,y:org.y+(keys.includes('s')?1:-1)*r/Math.SQRT2,id:1};
+    await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...org,id:1}]});
+    try{await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point]});const offset=await page.locator('#knob').evaluate(el=>{const m=new DOMMatrix((el as HTMLElement).style.transform);return {x:m.e,z:m.f};});expect(offset.x*(keys.includes('d')?1:-1)).toBeGreaterThan(r/2);expect(offset.z*(keys.includes('s')?1:-1)).toBeGreaterThan(r/2);await holdNativeTouch(()=>page.clock.runFor(ms));}
+    finally{await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}expect(await page.locator('#knob').evaluate(el=>(el as HTMLElement).style.transform)).toBe('');
+   }else{
+    for(const k of keys)await page.keyboard.down(k);
+    try{await page.clock.runFor(ms);}finally{for(const k of keys)await page.keyboard.up(k);}
+   }
    const b=await actor(page),n=localPoint(P42,b.x,b.z);expect(Math.abs(target-n[axis])).toBeLessThan(Math.abs(d)+.085);
   }throw Error('native stair target not reached '+axis+' '+target+' '+JSON.stringify(await actor(page)));
  };
  await gain('z',-6.62);expect((await actor(page)).surface).toBe('landing:low');
  await gain('x',.65);expect((await actor(page)).surface).toBe('landing:high');
- await gain('z',.1);const deck=await actor(page);expect(deck.surface).toBe('deck');expect(deck.y).toBeGreaterThan(W.walkingHeight(s,deck.x,deck.z)+2);expect(deck.actorY).toBeCloseTo(deck.y+.032,4);await page.screenshot({path:info.outputPath('j6-deck-haut.png')});
+ await gain('z',.1);const deck=await actor(page);expect(deck.surface).toBe('deck');expect(deck.y).toBeGreaterThan(W.walkingHeight(s,deck.x,deck.z)+2);sameVisibleFoot(deck,deck.y);sameActorPosition(deck);await page.screenshot({path:info.outputPath('j6-deck-haut.png')});
  await page.locator('#pause').tap();await page.clock.runFor(64);const saved=await read(page);expect(saved.j6?.version===2?saved.j6.on?.surfaceId:undefined).toBe('deck');identicalEconomy(saved,s);
  await page.clock.resume();await page.reload();await expect(page.locator('#scene')).toHaveAttribute('data-j6-lab-status','ready');await page.locator('#continue').tap();await waitRefugeReady(page);await expect.poll(async()=> (await actor(page)).surface).toBe('deck');
  const menu=page.locator('#pause-panel');if(await menu.isVisible()){await expect(page.locator('#resume')).toBeEnabled();await page.locator('#resume').tap();}await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+3000));
- await gain('z',-6.62);expect((await actor(page)).surface).toBe('landing:high');await gain('x',-1.37);expect((await actor(page)).surface).toBe('landing:low');await gain('z',-1.82);const ground=await actor(page);expect(ground.surface).toBe('ground');expect(ground.actorY).toBeCloseTo(W.walkingHeight(s,ground.x,ground.z)+.032,4);await page.screenshot({path:info.outputPath('j6-retour-sol.png')});
- await page.locator('#pause').tap();await page.clock.runFor(64);const done=await read(page);expect(done.j6?.version===2?done.j6.on:undefined).toBeUndefined();identicalEconomy(done,s);expect(await page.evaluate(k=>localStorage.getItem(k),legacyKey)).toBe(legacy);
+ await gain('z',-6.62);expect((await actor(page)).surface).toBe('landing:high');await gain('x',-1.37);expect((await actor(page)).surface).toBe('landing:low');await gain('z',-1.82);
+ // The ground draw intentionally interpolates XZ, unlike an occupied J6
+ // level. Compare the visual foot to the actual visual terrain, not a
+ // different simulation sample. After a neutral fixed step both must agree.
+ const ground=await actor(page);expect(ground.surface).toBe('ground');sameVisibleFoot(ground,W.walkingHeight(s,ground.actorX,ground.actorZ));
+ await page.clock.runFor(64);const settled=await actor(page);expect(settled.surface).toBe('ground');sameActorPosition(settled);sameVisibleFoot(settled,W.walkingHeight(s,settled.x,settled.z));await page.screenshot({path:info.outputPath('j6-retour-sol.png')});
+ await page.locator('#pause').tap();await page.clock.runFor(64);const done=await read(page);expect(done.j6?.version===2?done.j6.on:undefined).toBeUndefined();expect(W.playerFootHeight(done)).toBe(W.walkingHeight(done,done.player.x,done.player.z));identicalEconomy(done,s);expect(await page.evaluate(k=>localStorage.getItem(k),legacyKey)).toBe(legacy);
 });});

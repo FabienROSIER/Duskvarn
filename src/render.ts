@@ -2529,7 +2529,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{j6Lab?:true}={}) 
     const endJ6=j6Lab?j6Runtime?.beginFrame(s,renderer,lens):undefined;
     let j6Drawn=false;try{renderer.render(stage,lens);j6Drawn=!renderer.getContext().isContextLost();}finally{endJ6?.(j6Drawn);}
     sawmillMoveWitness.seal();crateMoveWitness.seal();
-    if(j6Lab){const ready=j6Runtime?.paidDrawn(s);canvas.dataset.j6PaidFrame=String(!!ready);canvas.dataset.j6Actor=JSON.stringify({refId:s.j6?.version===2?s.j6.on?.refId??null:null,surface:s.j6?.version===2?s.j6.on?.surfaceId??'ground':'ground',y:h,actorY:entity.model.position.y,x:s.player.x,z:s.player.z});}
+    if(j6Lab){const ready=j6Runtime?.paidDrawn(s);canvas.dataset.j6PaidFrame=String(!!ready);canvas.dataset.j6Actor=JSON.stringify({refId:s.j6?.version===2?s.j6.on?.refId??null:null,surface:s.j6?.version===2?s.j6.on?.surfaceId??'ground':'ground',y:h,actorX:entity.model.position.x,actorY:entity.model.position.y,actorZ:entity.model.position.z,x:s.player.x,z:s.player.z});}
     if(ghost?.move?.plan&&crateMoveReady(s,ghost.move.plan))canvas.dataset.casierMovePreview='blender';
     if(ghost?.move?.plan&&sawmillMoveReady(s,ghost.move.plan))canvas.dataset.scierieMovePreview=s.buildings.find(b=>b.id===ghost!.move!.id)?.improved?'II':'I';
     const floorEntries=s.buildings.filter(b=>b.kind==='caillebotis'&&b.angleSol===undefined&&legacyBuildingShore(b)===s.region).map(b=>[b.id,floorVisual(s,b.id)]);
