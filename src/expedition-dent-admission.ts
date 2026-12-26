@@ -11,6 +11,7 @@ import {slotBytes,type SlotBytes} from './carnet-ecriture.ts';
 import {deriveDentCopy,deriveMassifChantierCopy,saveExpedition,readNativeDentSave} from './expedition-save.ts';
 import {stepExpeditionSession,type ExpeditionSession} from './expedition-session.ts';
 import {interactNativeDent,nativeDentDockTarget,presentationNativeDent,nativeDentPassage} from './expedition-dent.ts';
+import {applyOrdinaryFieldCommand,isOrdinaryFieldCommand,refuseOrdinaryField,type OrdinaryFieldCommand,type OrdinaryFieldReceipt} from './alpine-ordinary-actions.ts';
 import {presentationNativeAlpineOrdinary} from './alpine-ordinary-projection.ts';
 import {act,choosePassage} from './world.ts';
 import {nativeMassifPassage} from './expedition-massif.ts';
@@ -26,14 +27,14 @@ type ModelReceipt=NonNullable<Awaited<ReturnType<CanonicalAlpineHost['prepare']>
 type Prepared={subject:Subject;raw:string;storage:Storage;sourcePair:SlotBytes;generation:number;stage:Stage;receipt:Receipt|null;binding?:CanonicalAlpineBinding;modelReceipt?:ModelReceipt|null;canonicalClaim?:CanonicalAlpineClaim};
 export type MassifHandoff=Readonly<{status:'refused'|'ready'|'created-unmounted'|'uncertain-recovery';row?:ExpeditionRecord}>;
 export type DentOrdinaryTransition=Readonly<{status:'refused-no-write'|'uncertain-recovery'|'committed-unmounted';row?:ExpeditionRecord;why?:string}>;
-type NativeDentRuntime=Readonly<{ordinaryTransition(kind:'travel'|'act'|'chenal'|'large',explicit:boolean):Promise<DentOrdinaryTransition>;handoffMassif(repo:MassifChantierLabRepository,id:string,explicit:boolean,options?:AdmissionOptions):Promise<MassifHandoff>;session:ExpeditionSession;actionReady():boolean;sync():boolean;frameToken():object|null;step(dt:number,helm:Helm,dir?:NavPoint,sprint?:boolean):boolean;interact():{ok:boolean;why:string;visualReady:boolean};save():Promise<boolean>;close():Promise<boolean>;exportCopy():Promise<string|null>;abandon(explicit:boolean):Promise<boolean>}>;
+type NativeDentRuntime=Readonly<{ordinaryField(command:OrdinaryFieldCommand):OrdinaryFieldReceipt;ordinaryTransition(kind:'travel'|'act'|'chenal'|'large',explicit:boolean):Promise<DentOrdinaryTransition>;handoffMassif(repo:MassifChantierLabRepository,id:string,explicit:boolean,options?:AdmissionOptions):Promise<MassifHandoff>;session:ExpeditionSession;actionReady():boolean;sync():boolean;frameToken():object|null;step(dt:number,helm:Helm,dir?:NavPoint,sprint?:boolean):boolean;interact():{ok:boolean;why:string;visualReady:boolean};save():Promise<boolean>;close():Promise<boolean>;exportCopy():Promise<string|null>;abandon(explicit:boolean):Promise<boolean>}>;
 type NativeDentOwner={readonly session:ExpeditionSession;acknowledged():ExpeditionRecord;visualAdmission():boolean;activateRuntime():NativeDentRuntime|null;save():Promise<boolean>;close():Promise<boolean>;abandon(explicit:boolean):Promise<boolean>;conflict():boolean;exportCopy():Promise<string|null>};
 type Outcome={kind:'installed';owner:NativeDentOwner;checkpointAttempted:boolean;checkpointed:boolean;sourceFrozen:boolean;reason:'installed'}|{kind:'refused'|'created';checkpointAttempted:boolean;checkpointed:boolean;sourceFrozen:boolean;reason:string};
 const sameOwner=(a:OrdinaryDentOwner|null,b:OrdinaryDentOwner)=>!!a&&a.epoch===b.epoch&&a.slotId===b.slotId&&a.session===b.session&&a.writer===b.writer;
 const sameBytes=(a:SlotBytes,b:SlotBytes)=>a.raw===b.raw&&a.backup===b.backup;
 function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,receipt:Receipt,current:()=>boolean,retire:()=>void,canonical?:CanonicalAlpineClaim,strictResume=false,options:AdmissionOptions={}):NativeDentOwner{
  let mounted=structuredClone(row),blocked=false,closed=false,closing=false,tail=Promise.resolve(true),departing:Promise<boolean>|null=null;
- let pending:{raw:string;promise:Promise<boolean>}|null=null,runtimeRequired=false,lease:AlpineLiveLease|null=null;
+ let pending:{raw:string;promise:Promise<boolean>}|null=null,runtimeRequired=false,lease:AlpineLiveLease|null=null,fieldRunning=false;
  const session=subject.session;let strictStamp=strictResume?JSON.stringify(session):'';
  const live=()=>!closed&&current();
  const fail=()=>{blocked=true;stage.dispose();canonical?.retire();return false;};
@@ -43,7 +44,7 @@ function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,
  // runtime is requested, there is no fallback to it, even on failed acquisition.
  const gameReady=(deep=true)=>nativeCurrent()&&(runtimeRequired?lease?.current(deep)===true&&(!canonical||canonical.actionReady(deep)):!canonical);
  const actionReady=()=>live()&&!blocked&&!closing&&runtimeRequired&&gameReady();
- const stepReady=()=>live()&&!blocked&&!closing&&nativeCurrent()&&runtimeRequired&&lease?.current()===true&&(!canonical||canonical.stepReady());
+ const stepReady=()=>live()&&!blocked&&!closing&&!fieldRunning&&nativeCurrent()&&runtimeRequired&&lease?.current()===true&&(!canonical||canonical.stepReady());
  function snapshot(){try{return saveExpedition(session);}catch{fail();return null;}}
  function enqueue(raw:string):Promise<boolean>{
   if(!live()||blocked||!gameReady())return Promise.resolve(false);
@@ -64,9 +65,9 @@ function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,
   });tail=job;pending={raw,promise:job};
   void job.then(()=>{if(pending?.promise===job)pending=null;});return job;
  }
- function save(){if(closing||!live()||blocked||!gameReady())return Promise.resolve(false);const raw=snapshot();return raw===null?Promise.resolve(false):enqueue(raw);}
+ function save(){if(fieldRunning||closing||!live()||blocked||!gameReady())return Promise.resolve(false);const raw=snapshot();return raw===null?Promise.resolve(false):enqueue(raw);}
  function close(){
-  if(departing)return departing;if(!live()||blocked||closing||!gameReady())return Promise.resolve(false);
+  if(departing)return departing;if(fieldRunning||!live()||blocked||closing||!gameReady())return Promise.resolve(false);
   const raw=snapshot();if(raw===null)return Promise.resolve(false);closing=true;
   const job=enqueue(raw).then(async ok=>{
    if(!ok||blocked||!live()||runtimeRequired&&(!lease?.current(true)||canonical&&!canonical.modelCurrent(true)))return false;
@@ -84,7 +85,7 @@ function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,
  }
  async function exportCopy(){try{return await repo.exportCopy(structuredClone(mounted));}catch{return null;}}
  async function abandon(explicit:boolean){
-  if(explicit!==true||(!runtimeRequired&&!canonical)||!live()||closing)return false;
+  if(explicit!==true||fieldRunning||(!runtimeRequired&&!canonical)||!live()||closing)return false;
   closing=true;try{await tail;if(!live())return false;closed=true;stage.dispose();canonical?.retire();retire();return true;}catch{return false;}finally{closing=false;}
  }
  /** A real, saved Dent owner at the physical north passage may derive a
@@ -92,7 +93,7 @@ function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,
   * Target scene is prepared while the current Dent remains visible. */
  async function handoffMassif(targetRepo:MassifChantierLabRepository,id:string,explicit:boolean,options:AdmissionOptions={}):Promise<MassifHandoff>{
   const refused=():MassifHandoff=>Object.freeze({status:'refused'});
-  if(explicit!==true||closing||closed||blocked||!nativeCurrent()||!runtimeRequired||pending||!canonical||!lease||!isMassifChantierLabRepository(targetRepo)||!validPairId(id))return refused();
+  if(explicit!==true||fieldRunning||closing||closed||blocked||!nativeCurrent()||!runtimeRequired||pending||!canonical||!lease||!isMassifChantierLabRepository(targetRepo)||!validPairId(id))return refused();
   closing=true;let targetStage:Stage|undefined,attempted=false,createdRaw:string|undefined,expected:ExpeditionRecord|undefined;
   const retireSource=()=>{if(closed)return;closed=true;try{stage.dispose();}catch{}try{canonical.retire();}catch{}try{retire();}catch{}};
   const safeFail=()=>{try{fail();}catch{}};
@@ -151,7 +152,7 @@ function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,
   * The caller must mount the acknowledged destination through canonical resume. */
  async function ordinaryTransition(kind:'travel'|'act'|'chenal'|'large',explicit:boolean):Promise<DentOrdinaryTransition>{
   const refused=(why?:string):DentOrdinaryTransition=>Object.freeze({status:'refused-no-write',...(why?{why}:{})});
-  if(explicit!==true||closing||closed||blocked||pending||!canonical||!lease||!runtimeRequired||!isDentLabRepository(repo)||!['travel','act','chenal','large'].includes(kind)||!actionReady())return refused();
+  if(explicit!==true||fieldRunning||closing||closed||blocked||pending||!canonical||!lease||!runtimeRequired||!isDentLabRepository(repo)||!['travel','act','chenal','large'].includes(kind)||!actionReady())return refused();
   closing=true;let detached:Stage|undefined,attempted=false,raw='',expected:ExpeditionRecord|undefined;
   const dropOld=()=>{if(closed)return;closed=true;try{stage.dispose();}catch{}try{canonical.retire();}catch{}try{retire();}catch{}};
   const verified=async(row:ExpeditionRecord|null)=>{if(!row||!expected||row.id!==expected.id||row.origin!==expected.origin||row.revision!==expected.revision+1||row.primary!==raw||row.backup!==expected.primary||row.backupSeal?.digest!==expected.primarySeal?.digest||row.primarySeal?.parent!==expected.primarySeal?.digest)return null;const read=await readDentLabCopies(row);return read.kind==='stable'&&samePairRecord(row,read.sealed)&&saveExpedition(read.session)===raw?read.sealed:null;};
@@ -194,9 +195,20 @@ function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,
   if(runtimeRequired||!live()||blocked||closing||!nativeCurrent())return null;runtimeRequired=true;
   const actual=stage.acquireLive(receipt,()=>mounted.revision);if(!actual)return null;lease=actual;
   const sync=()=>live()&&!blocked&&!closing&&nativeCurrent()&&(!canonical||canonical.modelCurrent(false))&&actual.sync();
-  const runtime=Object.freeze({ordinaryTransition,handoffMassif,session,actionReady,sync,frameToken:()=>live()&&!blocked&&nativeCurrent()?actual.frameToken():null,step(dt:number,helm:Helm,dir:NavPoint={x:0,z:0},sprint=false){
+  function ordinaryField(command:OrdinaryFieldCommand):OrdinaryFieldReceipt{
+   if(!strictResume||pending||fieldRunning||!isOrdinaryFieldCommand(command)||!canonical||!presentationNativeAlpineOrdinary(session))return refuseOrdinaryField();
+   fieldRunning=true;
+   // This is a private native mutation on the same live owner, not a zone
+   // transaction. Native fight/hit timers are not serialized and must never
+   // be reset by creating a new owner after each combat or craft gesture.
+   try{if(!actionReady())return refuseOrdinaryField();const before=JSON.stringify(session),result=applyOrdinaryFieldCommand(session,command),changed=before!==JSON.stringify(session);nativeMutated();
+    if(!sync())return refuseOrdinaryField('Rendu à rétablir avant de sauvegarder.');
+    return Object.freeze({...result,applied:changed});
+   }catch{fail();return refuseOrdinaryField('Carnet Dent à préserver.');}finally{fieldRunning=false;}
+  }
+  const runtime=Object.freeze({ordinaryField,ordinaryTransition,handoffMassif,session,actionReady,sync,frameToken:()=>live()&&!blocked&&nativeCurrent()?actual.frameToken():null,step(dt:number,helm:Helm,dir:NavPoint={x:0,z:0},sprint=false){
    if(!stepReady()||!Number.isFinite(dt)||dt<=0)return false;stepExpeditionSession(session,dt,helm,dir,sprint);nativeMutated();return sync();
-  },interact(){if(!actionReady())return {ok:false,why:'Stage visuel indisponible.',visualReady:false};
+  },interact(){if(fieldRunning||!actionReady())return {ok:false,why:'Stage visuel indisponible.',visualReady:false};
    // A departure to another scene needs its own authentic preflight. Do not
    // mutate the real native dock anchor and then report an invisible success.
    if(nativeDentDockTarget(session)==='goulet'||presentationNativeAlpineOrdinary(session))return {ok:false,why:'Le rendu de destination doit être préparé.',visualReady:true};

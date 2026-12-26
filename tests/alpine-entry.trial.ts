@@ -1,5 +1,5 @@
 import {expect,test,type Page} from '@playwright/test';
-import {makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow,makeTrialDentReturnRow} from './alpine-trial-fixture.ts';
+import {makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow,makeTrialDentReturnRow,makeTrialOrdinaryFieldRow,makeTrialMassifOrdinaryFieldRepo} from './alpine-trial-fixture.ts';
 import {MASSIF_SURFACE_SHA} from '../src/massif-surface-baked.ts';
 import * as T from 'three';
 import {readNativeDentSave,readNativeMassifChantierSave} from '../src/expedition-save.ts';
@@ -164,5 +164,28 @@ test('Dent only actual return docks, resumes same row and normal launch without 
   const embark=overlay.getByRole('button',{name:'Rembarquer',exact:true});await expect(embark).toBeEnabled();await embark.tap();await expect(overlay.getByRole('status')).toContainText('Goulet noir · Mer');const sailed=await row(page,dentDb,initial.id);expect(sailed.revision).toBe(chosen.revision+1);expect(sailed.backup).toBe(chosen.primary);
   const nativeSailed=readNativeDentSave(sailed.primary);if(nativeSailed.kind!=='composite')throw Error('native sailed');expect(nativeSailed.session.cloches.world.nav.mode).toBe('sailing');expect(nativeSailed.session.massif).toBeUndefined();
   await page.screenshot({path:info.outputPath('dent-only-mer.png')});expect(await row(page,dbName,initial.id)).toBeNull();expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
+ }finally{await ctx.close();}
+});
+
+for(const [mode,width,height,touch] of [['dent',320,480,true],['massif',844,390,false]] as const)test('ordinary '+mode+' native gathering, rope and attack on the same returned owner',async({browser},info)=>{
+ test.setTimeout(150000);
+ let initial; if(mode==='dent')initial=await makeTrialOrdinaryFieldRow();else{const q=await makeTrialMassifOrdinaryFieldRepo();try{initial=structuredClone(q.row);}finally{q.close();}}
+ const name=mode==='dent'?dentDb:dbName,ctx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'}),page=await ctx.newPage(),errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));const gesture=(l:ReturnType<Page['locator']>)=>touch?l.tap():l.click();
+ const read=(raw:string)=>{const r=mode==='dent'?readNativeDentSave(raw):readNativeMassifChantierSave(raw);if(r.kind!=='composite')throw Error('native owner');return r.session;};
+ try{
+  await page.goto('/');await page.evaluate(async({name,initial})=>new Promise<void>((resolve,reject)=>{
+   const q=indexedDB.open(name,1);q.onupgradeneeded=()=>{const store=q.result.createObjectStore('carnets',{keyPath:'id'});store.createIndex('origine','origin',{unique:true});};
+   q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('carnets','readwrite');tx.objectStore('carnets').put(initial);tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};};
+  }),{name,initial});await page.goto('/?alpine-lab=1');
+  const overlay=page.locator('#alpine-overlay'),scene=page.locator('#scene');await gesture(page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}));await expect(scene).toHaveAttribute('data-alpine-frame','rivage');
+  const pre=read(initial.primary),bag=pre.cloches.world.bag,rope=pre.cloches.world.atelier?.corde??0,act=overlay.getByRole('button',{name:'Cueillir',exact:true});
+  for(let i=1;i<=2;i++){await expect(act).toBeEnabled();await gesture(act);await expect.poll(async()=>(await row(page,name,initial.id))?.revision).toBe(initial.revision+i);const gathered=read((await row(page,name,initial.id)).primary);expect(gathered.cloches.world.bag.fibre).toBe(bag.fibre+i);}
+  const gatherRow=await row(page,name,initial.id);await gesture(overlay.getByRole('button',{name:'Fabriquer',exact:true}));const panel=overlay.getByRole('region',{name:'Fabrication ordinaire'});await expect(panel).toBeVisible();const recipe=panel.getByRole('button',{name:'Fabriquer Corde tressée',exact:true});await expect(recipe).toBeEnabled();await expect(panel.locator('.alpine-recipe').filter({has:recipe})).toContainText('fibre '+(bag.fibre+2)+'/2');
+  const rect=await recipe.boundingBox();expect(rect!.width).toBeGreaterThanOrEqual(44);expect(rect!.height).toBeGreaterThanOrEqual(44);await page.screenshot({path:info.outputPath('fabrication-prix-'+mode+'.png')});await gesture(recipe);await expect.poll(async()=>(await row(page,name,initial.id))?.revision).toBe(initial.revision+3);
+  const paid=await row(page,name,initial.id),nativePaid=read(paid.primary);expect(paid.backup).toBe(gatherRow.primary);expect(paid.origin).toBe(initial.origin);expect(nativePaid.cloches.world.bag.fibre).toBe(bag.fibre);expect(nativePaid.cloches.world.atelier?.corde).toBe(rope+1);expect(nativePaid.massifCamp).toEqual(pre.massifCamp);if(bag.fibre<2)await expect(recipe).toBeDisabled();
+  await gesture(panel.getByRole('button',{name:'Fermer',exact:true}));await expect(panel).toBeHidden();const hit=overlay.getByRole('button',{name:'Frapper',exact:true});await expect(hit).toBeEnabled();await gesture(hit);await expect.poll(async()=>(await row(page,name,initial.id))?.revision).toBe(initial.revision+4);
+  const fought=await row(page,name,initial.id),fightNative=read(fought.primary);expect(fought.backup).toBe(paid.primary);expect(fightNative.cloches.world.player.stamina).toBeLessThan(95);expect(fightNative.massifCamp).toEqual(pre.massifCamp);expect(fightNative.cloches.world.atelier?.corde).toBe(rope+1);await page.screenshot({path:info.outputPath('combat-revenu-'+mode+'.png')});
+  expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
  }finally{await ctx.close();}
 });

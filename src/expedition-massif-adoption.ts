@@ -12,6 +12,7 @@ import {craftNativeChantierCape} from './expedition-massif-craft.ts';
 import {createExpeditionStaticStage,type AlpineLiveLease} from './alpine-static-stage.ts';
 import {isCanonicalAlpineHost,presentedStageCurrent,type CanonicalAlpineHost,type CanonicalAlpineClaim,type CanonicalCandidateSubject,type CanonicalRuntimeView,type CanonicalCampPick} from './canonical-alpine-host.ts';
 import {costs,act,choosePassage,type State} from './world.ts';
+import {applyOrdinaryFieldCommand,isOrdinaryFieldCommand,refuseOrdinaryField,type OrdinaryFieldCommand,type OrdinaryFieldReceipt} from './alpine-ordinary-actions.ts';
 import {presentationNativeAlpineOrdinary} from './alpine-ordinary-projection.ts';
 import type {AlpineAssetKey} from './alpine-assets.ts';
 export type MassifTargetBinding=Readonly<{kind:'massif-target';subject:CanonicalCandidateSubject;raw:string}>;
@@ -192,6 +193,15 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    if(!identity(a,owner)||!a.lease.sync()||!identity(a,owner)||!a.exact?.()){a.invalid=true;return false;}return accepted;
   }catch{a.invalid=true;return false;}finally{a.mutating=false;}
  }
+ function ordinaryField(owner:Owner,command:OrdinaryFieldCommand):OrdinaryFieldReceipt{
+  if(!isOrdinaryFieldCommand(command)||!presentationNativeAlpineOrdinary(owner.session))return refuseOrdinaryField();
+  let outcome:OrdinaryFieldReceipt=refuseOrdinaryField();
+  const witnessed=mutate(owner,true,()=>{const before=JSON.stringify(owner.session),result=applyOrdinaryFieldCommand(owner.session,command),changed=before!==JSON.stringify(owner.session);
+   outcome=Object.freeze({...result,applied:changed});return changed||result.ok;});
+  // A whiff is a legitimate native state change even when Result.ok is false.
+  // No caller-supplied mutation function crosses this boundary.
+  return witnessed||!outcome.applied&&!outcome.ok?outcome:refuseOrdinaryField('Rendu à rétablir avant de sauvegarder.');
+ }
  function step(owner:Owner,dt:number,helm:Helm,dir:NavPoint={x:0,z:0},sprint=false){
   if(!Number.isFinite(dt)||dt<=0||!helm||![helm.steer,helm.throttle,dir.x,dir.z].every(Number.isFinite))return false;
   return mutate(owner,false,()=>{stepExpeditionSession(owner.session,dt,helm,dir,sprint);return true;});
@@ -244,5 +254,5 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    return false;
   }finally{if(busy===cmd)busy=undefined;if(active?.attempt!==a)release(a);}
  }
- return Object.freeze({open,current:()=>active?.owner??null,close,activate,step,interact,enableCombe,gather,save,quoteCamp,placeCamp,cancelCamp,repair:(owner:Owner,explicit:boolean)=>command(owner,explicit,'repair'),cape:(owner:Owner,explicit:boolean)=>command(owner,explicit,'cape'),ordinaryAct:(owner:Owner,explicit:boolean)=>command(owner,explicit,'ordinary-act'),ordinaryPassage:(owner:Owner,explicit:boolean,passage:'chenal'|'large')=>passage==='chenal'||passage==='large'?command(owner,explicit,passage==='chenal'?'ordinary-chenal':'ordinary-large'):Promise.resolve(refused()),travel:(owner:Owner,explicit:boolean)=>command(owner,explicit,'travel')});
+ return Object.freeze({open,current:()=>active?.owner??null,close,activate,step,interact,ordinaryField,enableCombe,gather,save,quoteCamp,placeCamp,cancelCamp,repair:(owner:Owner,explicit:boolean)=>command(owner,explicit,'repair'),cape:(owner:Owner,explicit:boolean)=>command(owner,explicit,'cape'),ordinaryAct:(owner:Owner,explicit:boolean)=>command(owner,explicit,'ordinary-act'),ordinaryPassage:(owner:Owner,explicit:boolean,passage:'chenal'|'large')=>passage==='chenal'||passage==='large'?command(owner,explicit,passage==='chenal'?'ordinary-chenal':'ordinary-large'):Promise.resolve(refused()),travel:(owner:Owner,explicit:boolean)=>command(owner,explicit,'travel')});
 }

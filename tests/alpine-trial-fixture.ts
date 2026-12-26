@@ -90,3 +90,32 @@ export async function makeTrialDentReturnRow(){
   const {nativeDentDockTarget}=await import('../src/expedition-dent.ts');assert.equal(nativeDentDockTarget(s),'goulet');assert.equal(s.massif,undefined);return structuredClone(await repo.save(row,saveExpedition(s)));
  }finally{dB.close();}
 }
+
+/** Real Dent-only return followed by genuine ordinary sailing and walking.
+ * It leaves the player at the actual native fiber node, unpaid. */
+async function reachOrdinaryField(s:ExpeditionSession){
+ const w=s.cloches.world;
+ const {act,choosePassage,boatPose,nodesOn,footInteraction,reach}=await import('../src/world.ts');
+ assert.ok(interactNativeDent(s).ok);assert.ok(choosePassage(w,'chenal').ok);const embarked=act(w);assert.ok(typeof embarked!=='string'&&embarked.ok);
+ for(const q of [...w.chart.routes.chenal].reverse().concat(w.chart.docks.home.berth)){
+  let reached=false;for(let i=0;i<22000;i++){const p=boatPose(w),L=Math.hypot(q.x-p.x,q.z-p.z);if(L<.87&&Math.abs(p.speed)<.35){reached=true;break;}const delta=Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.z-p.z)-p.heading),Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-p.heading));stepExpeditionSession(s,1/60,{steer:Math.max(-1,Math.min(1,delta*3)),throttle:Math.abs(delta)<.3&&L>.74?Math.min(.75,L*.48):0});}assert.ok(reached,'ordinary return '+JSON.stringify(q));
+ }
+ const docked=act(w);assert.ok(typeof docked!=='string'&&docked.ok);assert.equal(w.region,'home');assert.equal(w.died,0);
+ const n=nodesOn(w,'home').find(n=>n.id==='wild-34')!;assert.equal(n.kind,'fibre');const q={x:n.x+1.7,z:n.z};
+ let reached=false;for(let i=0;i<10000;i++){const p=w.player,L=dist(q,p);if(L<.1){reached=true;break;}stepExpeditionSession(s,1/60,{steer:0,throttle:0},{x:(q.x-p.x)/L,z:(q.z-p.z)/L});}assert.ok(reached);assert.equal(w.died,0);assert.equal(footInteraction(w).kind,'gather');assert.equal(reach(w)?.id,n.id);
+}
+export async function makeTrialOrdinaryFieldRepo(){
+ const dB=db(),repo=makeDentLabRepository(dB.driver);try{
+  const start=await makeTrialDentReturnRow();let row=await repo.importCopy(JSON.stringify({format:'duskvarn-dent-pair.v1',record:start}),true);
+  const read=readNativeDentSave(row.primary);assert.ok(read.kind==='composite');assert.equal(read.session.cloches.world.bag.fibre,0);await reachOrdinaryField(read.session);
+  row=await repo.save(row,saveExpedition(read.session));return {repo,row,close:()=>dB.close()};
+ }catch(e){dB.close();throw e;}
+}
+export async function makeTrialOrdinaryFieldRow(){const q=await makeTrialOrdinaryFieldRepo();try{return structuredClone(q.row);}finally{q.close();}}
+export async function makeTrialMassifOrdinaryFieldRepo(){
+ const dB=db(),repo=makeMassifChantierLabRepository(dB.driver);try{
+  const start=await makeTrialGouletArrivalRow();let row=await repo.importCopy(await (async()=>JSON.stringify({format:'duskvarn-massif-chantier-pair.v1',record:start}))(),true);
+  const read=await readMassifChantierLabCopies(row);assert.ok(read.kind==='stable');const before=structuredClone(read.session.massifCamp);assert.ok(before?.roof&&before.fire);await reachOrdinaryField(read.session);
+  assert.deepEqual(read.session.massifCamp?.roof,before.roof);assert.deepEqual(read.session.massifCamp?.fire,before.fire);row=await repo.save(row,saveExpedition(read.session));return {repo,row,close:()=>dB.close()};
+ }catch(e){dB.close();throw e;}
+}
