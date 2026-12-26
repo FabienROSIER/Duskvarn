@@ -44,7 +44,12 @@ for(const up of [false,true])test(`Scierie ${up?'II 844 paysage':'I 320 portrait
     }
     throw Error('Aucune vraie visée guidée '+kind+' trouvée');
    }
-   for(let y=Math.round(viewport.height*.27);y<viewport.height*.75;y+=18)for(let x=Math.round(viewport.width*.15);x<viewport.width*.86;x+=18){
+   // Portrait: four actual CI attempts reached these same original grid points
+   // (34 blocked / 72 linked touches, without a missed hit-test). Try them
+   // first, then retain every other cell in the original order as fallback.
+   const priority:[number,number]=kind==='blocked'?[174,189]:[156,243],points:[number,number][]=[];
+   for(let y=Math.round(viewport.height*.27);y<viewport.height*.75;y+=18)for(let x=Math.round(viewport.width*.15);x<viewport.width*.86;x+=18)points.push([x,y]);
+   for(const [x,y] of [priority,...points.filter(([x,y])=>x!==priority[0]||y!==priority[1])]){
     if(!await p.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='scene',{x,y}))continue;
     await p.touchscreen.tap(x,y);await p.waitForTimeout(100);
     if(kind==='blocked'&&await button.isDisabled()&&/Emplacement occupé|Tu te tiens/.test(await status.textContent()??''))return {x,y};
