@@ -44,3 +44,27 @@ test.describe('J6 844 actual native stair body',()=>{test.use({viewport:{width:8
  await page.locator('#pause').tap();await expect.poll(async()=> {const state=await read(page);return state.j6?.version===2?state.j6.on?.surfaceId:undefined;}).toMatch(/^low:/);
  const paid=await read(page);await page.reload();await expect(page.locator('#scene')).toHaveAttribute('data-j6-lab-status','ready');await page.locator('#continue').tap();await waitRefugeReady(page);await expect.poll(async()=> (await actor(page)).surface).toBe(paid.j6?.version===2?paid.j6.on?.surfaceId:undefined);expect(await page.evaluate(k=>localStorage.getItem(k),legacyKey)).toBe(legacy);
 });});
+
+test.describe('J6 whole real staircase circuit',()=>{test.use({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'});test('native keys climb both flights, reload high deck, descend to the ground without new purchases',async({page},info)=>{
+ test.setTimeout(240000);
+ const {s}=fixture(['D','L','B','H']);stand(s,worldPoint(P42,-1.37,-2.05));
+ await page.clock.install({time:new Date('2026-12-26T14:00:00Z')});await boot(page,s,true);
+ await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+150));
+ const gain=async(axis:'x'|'z',target:number)=>{
+  for(let i=0;i<80;i++){const a=await actor(page),q=localPoint(P42,a.x,a.z),d=target-q[axis];if(Math.abs(d)<.12)return;
+   const keys=axis==='x'?(d>0?['a','s']:['d','w']):(d>0?['a','w']:['d','s']);
+   for(const k of keys)await page.keyboard.down(k);
+   await page.clock.runFor(Math.max(32,Math.min(190,Math.abs(d)/4.7*720)));
+   for(const k of keys)await page.keyboard.up(k);
+   const b=await actor(page),n=localPoint(P42,b.x,b.z);expect(Math.abs(target-n[axis])).toBeLessThan(Math.abs(d)+.085);
+  }throw Error('native stair target not reached '+axis+' '+target+' '+JSON.stringify(await actor(page)));
+ };
+ await gain('z',-6.62);expect((await actor(page)).surface).toBe('landing:low');
+ await gain('x',.65);expect((await actor(page)).surface).toBe('landing:high');
+ await gain('z',.1);const deck=await actor(page);expect(deck.surface).toBe('deck');expect(deck.y).toBeGreaterThan(W.walkingHeight(s,deck.x,deck.z)+2);expect(deck.actorY).toBeCloseTo(deck.y+.032,4);await page.screenshot({path:info.outputPath('j6-deck-haut.png')});
+ await page.locator('#pause').tap();await page.clock.runFor(64);const saved=await read(page);expect(saved.j6?.version===2?saved.j6.on?.surfaceId:undefined).toBe('deck');identicalEconomy(saved,s);
+ await page.clock.resume();await page.reload();await expect(page.locator('#scene')).toHaveAttribute('data-j6-lab-status','ready');await page.locator('#continue').tap();await waitRefugeReady(page);await expect.poll(async()=> (await actor(page)).surface).toBe('deck');
+ const menu=page.locator('#pause-panel');if(await menu.isVisible()){await expect(page.locator('#resume')).toBeEnabled();await page.locator('#resume').tap();}await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+150));
+ await gain('z',-6.62);expect((await actor(page)).surface).toBe('landing:high');await gain('x',-1.37);expect((await actor(page)).surface).toBe('landing:low');await gain('z',-1.82);const ground=await actor(page);expect(ground.surface).toBe('ground');expect(ground.actorY).toBeCloseTo(W.walkingHeight(s,ground.x,ground.z)+.032,4);await page.screenshot({path:info.outputPath('j6-retour-sol.png')});
+ await page.locator('#pause').tap();await page.clock.runFor(64);const done=await read(page);expect(done.j6?.version===2?done.j6.on:undefined).toBeUndefined();identicalEconomy(done,s);expect(await page.evaluate(k=>localStorage.getItem(k),legacyKey)).toBe(legacy);
+});});
