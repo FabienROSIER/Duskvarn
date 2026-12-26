@@ -213,7 +213,7 @@ test('ordinary live Blender hearth preview, real canvas aim and single paid pose
 
 test('real restored Massif Cape purchase refuses missing authored asset, then explicit retry equips and saves exactly once',async({browser},info)=>{
  test.setTimeout(150000);const initial=await makeTrialCapeRow(),ctx=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'}),page=await ctx.newPage(),errors:string[]=[];let requests=0,fail=true;
- page.on('pageerror',e=>errors.push(e.message));await page.route(u=>u.pathname.endsWith('/cape-doublee.glb'),async route=>{requests++;if(fail)await route.abort('failed');else await route.continue();});
+ page.on('pageerror',e=>errors.push(e.message));await page.route(u=>/(?:^|\/)cape-doublee(?:-[A-Za-z0-9_-]+)?\.glb$/.test(u.pathname),async route=>{requests++;if(fail)await route.abort('failed');else await route.continue();});
  try{
   await page.goto('/');await page.evaluate(async({name,initial})=>new Promise<void>((resolve,reject)=>{
    const q=indexedDB.open(name,1);q.onupgradeneeded=()=>{const store=q.result.createObjectStore('carnets',{keyPath:'id'});store.createIndex('origine','origin',{unique:true});};
