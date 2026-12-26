@@ -1,0 +1,52 @@
+name: Audit néophyte .143 — exploration sans carnet injecté
+on:
+  push:
+    branches:
+      - dot/audit-143-neophyte-26dec
+permissions:
+  contents: read
+jobs:
+  neophyte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Première exploration à partir des indices affichés
+        run: |
+          mkdir -p novice-evidence
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import {writeFile} from 'node:fs/promises';
+          const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const context=await browser.newContext({viewport:{width:844,height:390},locale:'fr-FR',hasTouch:true,isMobile:true,deviceScaleFactor:1});
+          const page=await context.newPage(), history=[], errors=[];
+          page.on('pageerror',e=>errors.push(String(e)));
+          const cdp=await context.newCDPSession(page);
+          const shot=async n=>{await page.screenshot({path:'novice-evidence/'+n+'.png'});const text=await page.locator('body').innerText();history.push({n,text,time:Date.now()});console.log(n,text);};
+          const tap=async name=>{const el=page.getByRole('button',{name,exact:true});try{await el.tap({timeout:3000});history.push({action:name,accepted:true});}catch(e){history.push({action:name,accepted:false,error:e.message.slice(0,250)});}};
+          const drag=async(dx,dy,ms)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:50,y:340,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:50+dx,y:340+dy,id:1}]});await page.waitForTimeout(ms);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});history.push({action:'joystick',dx,dy,ms});};
+          try{
+            await page.goto('https://fabienrosier.github.io/Duskvarn/?v=ee6d281b',{waitUntil:'domcontentloaded'});
+            await page.getByText('NOUVELLE PARTIE',{exact:true}).click();
+            await page.waitForTimeout(1000);await shot('A00');
+            await tap('Agir');await shot('A01-agir-a-distance');
+            await drag(28,28,900);await shot('A02-joystick-SE');
+            await drag(28,28,700);await shot('A03-joystick-SE');
+            await tap('Agir');await shot('A04-agir');
+            await tap('Fabriquer');await shot('A05-fabriquer');
+          }finally{await writeFile('novice-evidence/history.json',JSON.stringify({history,errors},null,2));await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: novice-ui-first
+          path: novice-evidence/
+          retention-days: 7
