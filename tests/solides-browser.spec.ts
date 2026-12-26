@@ -1,5 +1,6 @@
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,place,restore,serialize,warmth,type State} from '../src/world.ts';
+import {waitInPlace} from './stationary-clock.ts';
 const key='duskvarn-v1-1';
 async function resume(p:Page,s:State){
   await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
@@ -11,23 +12,30 @@ async function pressFor(p:Page,keys:string[]){
   await p.waitForTimeout(875);
   for(const key of keys)await p.keyboard.up(key);
 }
+// Real simultaneous keys in simulation time, independent of CI round-trip latency.
+async function diagonalFor(p:Page,keys:string[]){
+  for(const key of keys)await p.keyboard.down(key);
+  try{await p.clock.runFor(875);}
+  finally{for(const key of keys)await p.keyboard.up(key);}
+}
 test('PC : ne traverse pas le montant tourné à 45° et peut longer la palissade',async({page},info)=>{
   test.setTimeout(50000);
   const a=Math.PI/4,s=newWorld(42),wall={x:s.spawn.x,z:s.spawn.z+2.2};
   s.bag.bois=3;s.bag.fibre=1;expect(place(s,'mur',wall,a).ok).toBe(true);
   const c=Math.cos(a),q=Math.sin(a);
   Object.assign(s.player,{x:wall.x+1.36*c-1.6*q,z:wall.z+1.36*q+1.6*c});
+  const now=new Date('2026-12-26T08:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
   await resume(page,s);
   const canvas=page.locator('canvas');
-  await expect(canvas).toHaveAttribute('data-mur','blender',{timeout:14000});
-  await pressFor(page,['w','d']);
+  await expect.poll(async()=>{await waitInPlace(page,160);return canvas.getAttribute('data-mur');},{timeout:14000}).toBe('blender');
+  await diagonalFor(page,['w','d']);
   await page.screenshot({path:info.outputPath('mur-tourne-45-pc.png')});
   await page.locator('#pause').click();
   const got=(await read(page)).player,dx=got.x-wall.x,dz=got.z-wall.z;
   expect(-dx*q+dz*c).toBeGreaterThan(.46);
   expect(-dx*q+dz*c).toBeLessThan(.69);
   await page.locator('#resume').click();
-  await pressFor(page,['s','d']);
+  await diagonalFor(page,['s','d']);
   await page.locator('#pause').click();
   const slid=(await read(page)).player;
   expect((slid.x-wall.x)*c+(slid.z-wall.z)*q).toBeGreaterThan(2.4);
