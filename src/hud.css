@@ -34,7 +34,18 @@
 #gauge-temp {color:var(--coin)}
 .pack-strip {margin-top:5px;border-top:1px solid #e4c18845;padding-top:4px;flex-wrap:wrap;gap:4px 11px}
 .pack-strip span {gap:3px}
-#pack-axe,#sheltered {color:var(--coin)}
+/* Pictogrammes acquis, pas de commande ni de déclaration de prise en main fictive. */
+#gear-strip {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 6px;margin-top:3px;padding-top:3px;border-top:1px solid #e4c18845;pointer-events:none}
+#gear-strip small,#gear-strip b {font-size:11px;line-height:1.04;white-space:nowrap}
+#gear-strip > small {color:var(--linen);font-weight:600}
+#gear-strip .gear-item {display:grid;grid-template-columns:19px max-content;gap:1px 3px;align-items:center;min-width:0}
+#gear-strip .gear-item svg {grid-row:span 2;width:19px;height:19px;fill:none;stroke:#122835;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gear-strip b {color:var(--coin);font-weight:700}
+#gear-strip .gear-item small {grid-column:2;color:#deeee3}
+/* Navigation et bac prioritaires : repli purement visuel pendant leurs panneaux
+   natifs. Le résumé vocal du sac et Pause gardent toutes les acquisitions. */
+body:has(#voyage-bar:not([hidden]),#voyage-expand:not([hidden]),#cable-panel:not([hidden])) #gear-strip {display:none}
+#sheltered {color:var(--coin)}
 #sheltered {display:flex;align-items:center;justify-content:center;gap:4px;margin-top:3px}
 #sheltered svg {width:14px;height:14px;fill:currentColor}
 #sheltered small {color:var(--coin)}

@@ -8,7 +8,7 @@ import type {GouletGestesModel} from './goulet-gestes-blender.ts';
 export function makeGouletGestesVisual(seed:number){
  const group=new T.Group();group.name='Goulet · repères de gestes';
  const stand=(name:string,x:number,z:number)=>{const g=new T.Group();g.name=name;g.position.set(x,shoalWorldHeight(seed,x,z),z);group.add(g);return g;};
- const site=aiguillesService(seed),lever=stand('levier-aiguilles',site.lever.x,site.lever.z-1),manivelle=stand('manivelle-aulnaie',DIGUE_MANIVELLE.x,DIGUE_MANIVELLE.z),
+ const site=aiguillesService(seed),lever=stand('levier-aiguilles',site.leverModel.x,site.leverModel.z),manivelle=stand('manivelle-aulnaie',DIGUE_MANIVELLE.x,DIGUE_MANIVELLE.z),
   west=stand('borne-aulnaie-ouest',-15,33),east=stand('borne-aulnaie-est',15,35),cord=stand('cordage-veillemer',VEILLEMER_CORDAGE.x,VEILLEMER_CORDAGE.z);
  const hinge=new T.Group();hinge.name='charniere-levier-aiguilles';hinge.position.set(0,.72,.10);lever.add(hinge);
  let attached:GouletGestesModel|undefined;const borrowed:T.Mesh[]=[];

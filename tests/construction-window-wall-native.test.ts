@@ -22,9 +22,10 @@ function addFixture(s:g.State,kind:g.Build,p:g.P,a=0){
  const b={id:'pose-'+ ++s.serial,kind,x:p.x,z:p.z,a};
  s.buildings.push(b);return b;
 }
-function paid(s:g.State,p:g.P,a=0){
+function paid(s:g.State,p:g.P,a=0,doorWhy?:string){
  const control=g.canPlace(s,'porte',p,a);
- assert.ok(control.ok,'native door reference must permit this ground: '+control.why);
+ if(doorWhy===undefined)assert.ok(control.ok,'native door reference must permit this ground: '+control.why);
+ else assert.deepEqual(control,{ok:false,why:doorWhy},'Une fenêtre sans battant conserve son propre contrôle de pose.');
  const check=g.canPlace(s,WINDOW,p,a);
  assert.ok(check.ok,check.why);
  const result=g.place(s,WINDOW,p,a);
@@ -180,7 +181,7 @@ test('fenêtre I : sol véritable mais pas de pose sur caillebotis porteur',()=>
 test('fenêtre I : aucune couverture ou chaleur fictive, toit réel et roche conservent leurs effets',()=>{
  const s=g.newWorld(118),p={x:-9,z:17};
  s.bag={bois:60,pierre:30,fibre:20,baies:0};stand(s,{x:-9,z:14.5});
- addFixture(s,'etabli',{x:-11,z:15});const b=paid(s,p);
+ addFixture(s,'etabli',{x:-11,z:15});const b=paid(s,p,0,'Laisse libre le battant de la porte.');
  stand(s,axis(p,0,0,-1.2));
  assert.ok(g.dist(s.shelter,s.player)>g.REFUGE_FIRE_RADIUS,'dry-site control is not natural shelter');
  const fire=addFixture(s,'feu',s.player);
