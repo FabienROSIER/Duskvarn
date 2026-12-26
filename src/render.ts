@@ -2470,6 +2470,18 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     delete canvas.dataset.alpinePose;delete canvas.dataset.alpineFrame;delete canvas.dataset.alpineGear;if(import.meta.env.DEV&&alpineLab)delete canvas.dataset.massifSurface;init=false;
   }
   let ordinaryAlpineDrawing=false,ordinaryAlpineFrame:HeroFrame|null=null;
+  type OrdinaryHearthRequest={session:ExpeditionSession;point:Readonly<Point>;angle:number};
+  let ordinaryHearthRequested:OrdinaryHearthRequest|null=null,ordinaryHearthSeen:OrdinaryHearthRequest|null=null,ordinaryHearthFrame:OrdinaryHearthRequest|null=null;
+  const ordinaryHearthVisual=(q:OrdinaryHearthRequest)=>!!hearthModel&&groundState===q.session.cloches.world&&ghost?.kind==='feu'&&ghost.valid&&ghost.p.x===q.point.x&&ghost.p.z===q.point.z&&ghost.a===q.angle&&preview.parent===stage&&preview.visible&&ghosts.feu.visible&&fireGhost.visible&&fireGhost.parent===ghosts.feu&&fireGhost.geometry===hearthModel.base.geometry&&preview.position.x===q.point.x&&preview.position.z===q.point.z&&Math.abs(preview.rotation.y-q.angle)<1e-8;
+  if(import.meta.env.DEV&&alpineLab)fireGhost.onAfterRender=(r,sc,c,g)=>{const q=ordinaryHearthRequested;if(ordinaryAlpineDrawing&&q&&r===renderer&&sc===stage&&c===lens&&g===hearthModel?.base.geometry&&ordinaryHearthVisual(q))ordinaryHearthSeen=q;};
+  const ordinaryHearthPort={
+   camera(){if(!hasFrame||dead||renderer.getContext().isContextLost())return null;const b=canvas.getBoundingClientRect();return JSON.stringify([lens.uuid,lens.projectionMatrix.elements,lens.matrixWorldInverse.elements,b.x,b.y,b.width,b.height]);},
+   pick(session:ExpeditionSession,x:number,y:number){return groundState===session.cloches.world?aim(x,y):null;},
+   preview(session:ExpeditionSession,point:Point,angle:number,valid:boolean){if(dead||groundState!==session.cloches.world)return false;ordinaryHearthSeen=ordinaryHearthFrame=null;ordinaryHearthRequested={session,point:{x:point.x,z:point.z},angle};ghost={kind:'feu',p:{x:point.x,z:point.z},a:angle,valid};preloadHearth();return !!hearthModel;},
+   current(session:ExpeditionSession,point:Point,angle:number){const q=ordinaryHearthRequested;return !!q&&ordinaryHearthFrame===q&&q.session===session&&q.point.x===point.x&&q.point.z===point.z&&q.angle===angle&&!renderer.getContext().isContextLost()&&ordinaryHearthVisual(q);},
+   clear(){if(ordinaryHearthRequested&&ghost?.kind==='feu')ghost=null;ordinaryHearthRequested=ordinaryHearthSeen=ordinaryHearthFrame=null;}
+  };
+
   function drawAlpine(session:ExpeditionSession,v:CanonicalAlpineProjection,dt:number,group:T.Object3D):HeroFrame|null{
     if(dead||renderer.getContext().isContextLost()||!labReader||!alpineSea||group.parent!==stage||!group.visible||alpineShown&&alpineShown!==group)return null;
     if('ordinary'in v){
@@ -2518,6 +2530,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     return labHostPromise??=Promise.all([import('./canonical-alpine-host.ts'),import('./canonical-alpine-sea.ts'),import('./massif-surface-material.ts')]).then(([models,water,surface])=>{
       if(dead)return null;labSurface=surface;alpineSea=water.createCanonicalAlpineSea(sea,seaMat);
       return labHost=models.createCanonicalAlpineHost({reader:labReader,scene:stage,actorCarrier:entity.model,boatGroup:skiff.group,boatMeshes:canotMeshes,
+       ordinaryHearth:ordinaryHearthPort,
        campCamera:()=>{const v=labMountainView().snapshot();return v?.mode==='close'?{cameraId:v.cameraId,projection:v.projection,inverse:v.inverse,width:v.width,height:v.height}:null;},
        campHit:(x,y)=>labMountainView().mode()==='close'?labMountainView().pick(x,y):null,
        hero:()=>{const model=heroDisplay.model();return model?loadedHeroes.get(model):undefined;},boat:()=>canotModel,
@@ -2618,10 +2631,11 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const crateRoots=s.buildings.filter(b=>b.support&&canvas.dataset.casier==='blender').map(b=>{const obj=structures.get(b.id)?.root;return {id:b.id,y:obj?.position.y,a:obj?.rotation.y};});
     if(floorTargets.length)canvas.dataset.floorTargets=JSON.stringify(floorTargets);else delete canvas.dataset.floorTargets;
     if(crateRoots.length)canvas.dataset.floorCrates=JSON.stringify(crateRoots);else delete canvas.dataset.floorCrates;
+    if(import.meta.env.DEV&&alpineLab&&ordinaryAlpineDrawing)ordinaryHearthSeen=ordinaryHearthFrame=null;
     renderer.render(stage,lens);
     sawmillMoveWitness.seal();crateMoveWitness.seal();
     if(ghost?.move?.plan&&crateMoveReady(s,ghost.move.plan))canvas.dataset.casierMovePreview='blender';
-    if(import.meta.env.DEV&&alpineLab&&ordinaryAlpineDrawing&&!renderer.getContext().isContextLost())ordinaryAlpineFrame=ordinaryApplied;
+    if(import.meta.env.DEV&&alpineLab&&ordinaryAlpineDrawing&&!renderer.getContext().isContextLost()){ordinaryAlpineFrame=ordinaryApplied;const q=ordinaryHearthRequested;if(q&&ordinaryHearthSeen===q&&ordinaryHearthVisual(q))ordinaryHearthFrame=q;}
     if(ghost?.move?.plan&&sawmillMoveReady(s,ghost.move.plan))canvas.dataset.scierieMovePreview=s.buildings.find(b=>b.id===ghost!.move!.id)?.improved?'II':'I';
     const floorEntries=s.buildings.filter(b=>b.kind==='caillebotis'&&b.angleSol===undefined&&legacyBuildingShore(b)===s.region).map(b=>[b.id,floorVisual(s,b.id)]);
     const floorKey=JSON.stringify(floorEntries);

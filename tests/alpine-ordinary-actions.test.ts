@@ -37,3 +37,24 @@ for(const mode of ['dent','massif'] as const)test('Carnet '+mode+' : récolte, f
   const stamina=w.player.stamina,attack=apply({kind:'attack'});assert.equal(attack.applied,true);assert.equal(w.player.stamina,stamina-12);assert.equal(w.fight,.60);assert.ok(host.draw(rt,0));assert.ok(await save());assert.ok(host.draw(rt,0));const afterAttack=await q.repo.get(q.row.id);assert.ok(afterAttack);assert.equal(afterAttack.revision,paid.revision+1);assert.equal(afterAttack.backup,paid.primary);assert.equal(apply({kind:'attack'}).applied,false);assert.equal(w.player.stamina,stamina-12);assert.equal(w.fight,.60);assert.equal(s,owner.session);assert.equal(rt.session,s);assert.equal(d?d.current():m!.current(),owner);assert.deepEqual(s.massifCamp,camp);
  }finally{host.dispose();rig.dispose();q.close();shim.restore();}
 });
+
+import {makeTrialOrdinaryHearthRepo} from './alpine-trial-fixture.ts';
+test('Foyer ordinaire : pose native seulement avec devis hôte courant post-rendu, même propriétaire et paiement une fois',async()=>{
+ const shim=installAlpineImageShim(),rig=await canonicalTestRig(),q=await makeTrialOrdinaryHearthRepo();let camera='A',preview=false,visual=false;
+ // CPU witness is an explicitly synthetic preview port; the real browser
+ // test below must exercise the actual authored renderer and canvas gesture.
+ const host=createCanonicalAlpineHost({...rig,ordinaryHearth:{camera:()=>camera,pick:()=>q.target,preview(){preview=true;return true;},current:()=>preview&&visual,clear(){preview=false;visual=false;}},draw(...args:Parameters<typeof rig.draw>){const r=rig.draw(...args);visual=!!r&&preview;return r;}},{timeout:1500});
+ try{const control=createCanonicalDentResume(q.repo,host),owner=await control.open(q.row,true);assert.ok(owner);const rt=owner.activateRuntime()!;assert.ok(rt&&host.draw(rt,0));const s=rt.session,w=s.cloches.world,bag={...w.bag},fires=w.buildings.filter(b=>b.kind==='feu').length,serial=w.serial;
+  assert.equal(rt.ordinaryHearth({kind:'feu',point:q.target,angle:0} as any).applied,false);
+  const first=host.quoteOrdinaryHearth(rt,100,100,0);assert.ok(first.ok);assert.deepEqual(first.quote.cost,{bois:3,pierre:3});assert.deepEqual(w.bag,bag);camera='B';assert.equal(rt.ordinaryHearth(first.quote).applied,false);assert.deepEqual(w.bag,bag);
+  const second=host.quoteOrdinaryHearth(rt,100,100,0);assert.ok(second.ok);assert.ok(host.draw(rt,0));assert.equal(rt.ordinaryHearth(second.quote).applied,false);
+  const fresh=host.quoteOrdinaryHearth(rt,100,100,0);assert.ok(fresh.ok);assert.equal(rt.ordinaryHearth(fresh.quote).applied,true);assert.equal(rt.ordinaryHearth(fresh.quote).applied,false);assert.equal(w.bag.bois,0);assert.equal(w.bag.pierre,0);assert.equal(w.buildings.filter(b=>b.kind==='feu').length,fires+1);assert.equal(w.serial,serial+1);assert.deepEqual(w.buildings.find(b=>b.id==='pose-'+(serial+1))&&{x:w.buildings.find(b=>b.id==='pose-'+(serial+1))!.x,z:w.buildings.find(b=>b.id==='pose-'+(serial+1))!.z},q.target);assert.equal(control.current(),owner);assert.equal(owner.session,s);host.cancelOrdinaryHearth(rt);assert.ok(host.draw(rt,0));assert.ok(await rt.save());assert.ok(host.draw(rt,0));const saved=await q.repo.get(q.row.id);assert.ok(saved);assert.equal(saved.revision,q.row.revision+1);assert.equal(saved.backup,q.row.primary);assert.equal(saved.primary,saveExpedition(s));
+ }finally{host.dispose();rig.dispose();q.close();shim.restore();}
+});
+
+test('Carnet du propriétaire revenu : mêmes objectif, contexte et repères naturels connus, aucune écriture ni révélation',async()=>{
+ const row=await makeTrialOrdinaryFieldRow(),read=readNativeDentSave(row.primary);assert.ok(read.kind==='composite');const s=read.session,w=s.cloches.world,before=saveExpedition(s),{ordinaryJournalSnapshot}=await api(),{objective,context}=await import('../src/world.ts'),{mapSheet,archipelagoSheet}=await import('../src/carnet.ts');
+ const journal=ordinaryJournalSnapshot(s);assert.ok(journal);assert.equal(journal.objective,objective(w));assert.equal(journal.context,context(w));assert.deepEqual(journal.local,mapSheet(w,new Set(w.seen)));assert.deepEqual(journal.atlas,archipelagoSheet(w));assert.equal(saveExpedition(s),before);
+ const sailing=await makeTrialDentReturnRowForJournal();assert.equal(ordinaryJournalSnapshot(sailing),null);
+});
+async function makeTrialDentReturnRowForJournal(){const {makeTrialDentReturnRow}=await import('./alpine-trial-fixture.ts'),row=await makeTrialDentReturnRow(),read=readNativeDentSave(row.primary);assert.ok(read.kind==='composite');return read.session;}

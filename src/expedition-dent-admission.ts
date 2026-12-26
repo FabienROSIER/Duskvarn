@@ -13,10 +13,10 @@ import {stepExpeditionSession,type ExpeditionSession} from './expedition-session
 import {interactNativeDent,nativeDentDockTarget,presentationNativeDent,nativeDentPassage} from './expedition-dent.ts';
 import {applyOrdinaryFieldCommand,isOrdinaryFieldCommand,refuseOrdinaryField,type OrdinaryFieldCommand,type OrdinaryFieldReceipt} from './alpine-ordinary-actions.ts';
 import {presentationNativeAlpineOrdinary} from './alpine-ordinary-projection.ts';
-import {act,choosePassage} from './world.ts';
+import {act,choosePassage,place} from './world.ts';
 import {nativeMassifPassage} from './expedition-massif.ts';
 import {isMassifChantierLabRepository,readMassifChantierLabCopies,type MassifChantierLabRepository} from './expedition-massif-store.ts';
-import {presentedStageCurrent,isCanonicalAlpineHost,type CanonicalAlpineHost,type CanonicalAlpineBinding,type CanonicalAlpineClaim} from './canonical-alpine-host.ts';
+import {presentedStageCurrent,isCanonicalAlpineHost,type CanonicalAlpineHost,type CanonicalAlpineBinding,type CanonicalAlpineClaim,type CanonicalOrdinaryHearthQuote} from './canonical-alpine-host.ts';
 import type {Helm,NavPoint} from './navigation.ts';
 import {validPairId,readDentLabCopies,samePairRecord,isDentLabRepository,type makeDentLabRepository,type ExpeditionRecord} from './expedition-dent-store.ts';
 import {createExpeditionStaticStage,type AlpineLiveLease} from './alpine-static-stage.ts';
@@ -27,7 +27,7 @@ type ModelReceipt=NonNullable<Awaited<ReturnType<CanonicalAlpineHost['prepare']>
 type Prepared={subject:Subject;raw:string;storage:Storage;sourcePair:SlotBytes;generation:number;stage:Stage;receipt:Receipt|null;binding?:CanonicalAlpineBinding;modelReceipt?:ModelReceipt|null;canonicalClaim?:CanonicalAlpineClaim};
 export type MassifHandoff=Readonly<{status:'refused'|'ready'|'created-unmounted'|'uncertain-recovery';row?:ExpeditionRecord}>;
 export type DentOrdinaryTransition=Readonly<{status:'refused-no-write'|'uncertain-recovery'|'committed-unmounted';row?:ExpeditionRecord;why?:string}>;
-type NativeDentRuntime=Readonly<{ordinaryField(command:OrdinaryFieldCommand):OrdinaryFieldReceipt;ordinaryTransition(kind:'travel'|'act'|'chenal'|'large',explicit:boolean):Promise<DentOrdinaryTransition>;handoffMassif(repo:MassifChantierLabRepository,id:string,explicit:boolean,options?:AdmissionOptions):Promise<MassifHandoff>;session:ExpeditionSession;actionReady():boolean;sync():boolean;frameToken():object|null;step(dt:number,helm:Helm,dir?:NavPoint,sprint?:boolean):boolean;interact():{ok:boolean;why:string;visualReady:boolean};save():Promise<boolean>;close():Promise<boolean>;exportCopy():Promise<string|null>;abandon(explicit:boolean):Promise<boolean>}>;
+type NativeDentRuntime=Readonly<{ordinaryHearth(quote:CanonicalOrdinaryHearthQuote):OrdinaryFieldReceipt;ordinaryField(command:OrdinaryFieldCommand):OrdinaryFieldReceipt;ordinaryTransition(kind:'travel'|'act'|'chenal'|'large',explicit:boolean):Promise<DentOrdinaryTransition>;handoffMassif(repo:MassifChantierLabRepository,id:string,explicit:boolean,options?:AdmissionOptions):Promise<MassifHandoff>;session:ExpeditionSession;actionReady():boolean;sync():boolean;frameToken():object|null;step(dt:number,helm:Helm,dir?:NavPoint,sprint?:boolean):boolean;interact():{ok:boolean;why:string;visualReady:boolean};save():Promise<boolean>;close():Promise<boolean>;exportCopy():Promise<string|null>;abandon(explicit:boolean):Promise<boolean>}>;
 type NativeDentOwner={readonly session:ExpeditionSession;acknowledged():ExpeditionRecord;visualAdmission():boolean;activateRuntime():NativeDentRuntime|null;save():Promise<boolean>;close():Promise<boolean>;abandon(explicit:boolean):Promise<boolean>;conflict():boolean;exportCopy():Promise<string|null>};
 type Outcome={kind:'installed';owner:NativeDentOwner;checkpointAttempted:boolean;checkpointed:boolean;sourceFrozen:boolean;reason:'installed'}|{kind:'refused'|'created';checkpointAttempted:boolean;checkpointed:boolean;sourceFrozen:boolean;reason:string};
 const sameOwner=(a:OrdinaryDentOwner|null,b:OrdinaryDentOwner)=>!!a&&a.epoch===b.epoch&&a.slotId===b.slotId&&a.session===b.session&&a.writer===b.writer;
@@ -206,7 +206,13 @@ function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,
     return Object.freeze({...result,applied:changed});
    }catch{fail();return refuseOrdinaryField('Carnet Dent à préserver.');}finally{fieldRunning=false;}
   }
-  const runtime=Object.freeze({ordinaryField,ordinaryTransition,handoffMassif,session,actionReady,sync,frameToken:()=>live()&&!blocked&&nativeCurrent()?actual.frameToken():null,step(dt:number,helm:Helm,dir:NavPoint={x:0,z:0},sprint=false){
+  function ordinaryHearth(quote:CanonicalOrdinaryHearthQuote):OrdinaryFieldReceipt{
+   if(!strictResume||pending||fieldRunning||!canonical||!presentationNativeAlpineOrdinary(session))return refuseOrdinaryField();fieldRunning=true;
+   try{if(!actionReady())return refuseOrdinaryField();const plan=canonical.takeOrdinaryHearth(quote);if(!plan)return refuseOrdinaryField('Aperçu périmé · vise de nouveau.');
+    const result=place(session.cloches.world,'feu',plan.point,plan.angle);nativeMutated();if(!sync())return refuseOrdinaryField('Rendu à rétablir avant sauvegarde.');return Object.freeze({...result,applied:result.ok});
+   }catch{fail();return refuseOrdinaryField('Carnet Dent à préserver.');}finally{fieldRunning=false;}
+  }
+  const runtime=Object.freeze({ordinaryHearth,ordinaryField,ordinaryTransition,handoffMassif,session,actionReady,sync,frameToken:()=>live()&&!blocked&&nativeCurrent()?actual.frameToken():null,step(dt:number,helm:Helm,dir:NavPoint={x:0,z:0},sprint=false){
    if(!stepReady()||!Number.isFinite(dt)||dt<=0)return false;stepExpeditionSession(session,dt,helm,dir,sprint);nativeMutated();return sync();
   },interact(){if(fieldRunning||!actionReady())return {ok:false,why:'Stage visuel indisponible.',visualReady:false};
    // A departure to another scene needs its own authentic preflight. Do not

@@ -5,11 +5,11 @@ import {createDentLabIndexedDriver,makeDentLabRepository,readDentLabCopies,type 
 import {createMassifChantierLabIndexedDriver,makeMassifChantierLabRepository,readMassifChantierLabCopies} from './expedition-massif-store.ts';
 import {createMassifTargetAdoption,type MassifCampQuote} from './expedition-massif-adoption.ts';
 import type {createCanonicalTransferLock} from './canonical-transfer-lock.ts';
-import type {CanonicalAlpineHost} from './canonical-alpine-host.ts';
+import type {CanonicalAlpineHost,CanonicalOrdinaryHearthQuote} from './canonical-alpine-host.ts';
 import type {ClochesSession} from './cloches-session.ts';
-import {expeditionSession} from './expedition-session.ts';
+import {expeditionSession,type ExpeditionSession} from './expedition-session.ts';
 import {canonicalAlpineProjection} from './canonical-alpine-host.ts';
-import {ordinaryFieldRecipes,ordinaryFieldRecipeIds,type OrdinaryFieldCommand,type OrdinaryFieldRecipeId} from './alpine-ordinary-actions.ts';
+import {ordinaryJournalSnapshot,ordinaryFieldRecipes,ordinaryFieldRecipeIds,type OrdinaryFieldCommand,type OrdinaryFieldRecipeId} from './alpine-ordinary-actions.ts';
 import {presentationNativeAlpineOrdinary} from './alpine-ordinary-projection.ts';
 import {nativeDentPassage,presentationNativeDent,nativeDentDockTarget} from './expedition-dent.ts';
 import {nativeMassifPassage,nativeMassifDockTarget,presentationNativeMassif} from './expedition-massif.ts';
@@ -47,6 +47,9 @@ const css=`
 #alpine-overlay .alpine-craft header{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;background:#182429;padding:3px 0;z-index:1}
 #alpine-overlay .alpine-recipe{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;padding:6px 0;border-top:1px solid #667873}
 #alpine-overlay .alpine-recipe small{display:block;color:#e4c793;line-height:1.2}
+#alpine-overlay .alpine-chart{display:block;width:100%;max-height:230px;background:#d9c7a2;border-radius:6px;margin:6px 0;color:#233b3d}
+#alpine-overlay .alpine-chart text{font:7px Source Sans 3,sans-serif;fill:#22363a}
+#alpine-overlay .alpine-journal-copy{white-space:pre-line;padding:8px 0;}
 
 #alpine-resume .alpine-row{display:flex;gap:6px;align-items:center;margin-top:4px}
 body.alpine-active #intro,body.alpine-active #hud,body.alpine-active .cameras,body.alpine-active .voyage-bar,body.alpine-active .messages,body.alpine-active #tools,body.alpine-active #joystick,body.alpine-active #build-panel,body.alpine-active #survey-panel,body.alpine-active #pause-panel{display:none!important}
@@ -55,7 +58,7 @@ const make=(tag:string,id?:string)=>{const e=document.createElement(tag);if(id)e
 function button(label:string,action:string){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.alpineAction=action;return b;}
 // Only dedicated enabled overlay command buttons may retain the browser's
 // native tap/keyboard click synthesis. The capture gate still stops propagation.
-const nativeCommands=new Set(['act','massif','dent','pass-chenal','pass-large','combe','repair','cape','save','pause','quit','cam-left','cam-right','cam-in','cam-out','mountain-view','camp-roof','camp-fire','camp-place','camp-cancel','camp-rotate','field-craft','field-close','field-strike',...ordinaryFieldRecipeIds.map(id=>'field-recipe-'+id)]);
+const nativeCommands=new Set(['act','massif','dent','pass-chenal','pass-large','combe','repair','cape','save','pause','quit','cam-left','cam-right','cam-in','cam-out','mountain-view','camp-roof','camp-fire','camp-place','camp-cancel','camp-rotate','field-craft','field-close','field-strike','field-hearth','field-hearth-place','field-hearth-cancel','field-hearth-rotate','field-journal','field-journal-close',...ordinaryFieldRecipeIds.map(id=>'field-recipe-'+id)]);
 export function alpineNativeCommandDefault(event:{type:string;key?:string;repeat?:boolean},action:string|undefined){
  if(!action||!nativeCommands.has(action))return false;
  if(['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].includes(event.type))return true;
@@ -70,24 +73,42 @@ export function createAlpineApp(ports:Ports){
  for(const [text,action] of [['',''],['▲','up'],['',''],['◀','left'],['▼','down'],['▶','right']]){if(!action){move.append(make('span'));continue;}const b=button(text,action);b.setAttribute('aria-label',action==='up'?'Avancer':action==='down'?'Reculer':action==='left'?'Gauche':'Droite');move.append(b);}
  const cameras=make('div');cameras.className='alpine-cameras';for(const [text,action] of [['↶','cam-left'],['↷','cam-right'],['+','cam-in'],['−','cam-out']])cameras.append(button(text!,action!));
  const commands=make('div');commands.className='alpine-commands';const act=button('Agir','act'),goMassif=button('Vers le Massif','massif'),goDent=button('Passe vers Dent Blanche','dent'),passChenal=button('Choisir le chenal','pass-chenal'),passLarge=button('Choisir le large','pass-large'),combe=button('Activer la Combe','combe'),repair=button('Réparer · 3 bois','repair'),cape=button('Cape · 2 cordes + 2 fibres','cape'),save=button('Sauver','save'),pause=button('Pause','pause'),quit=button('Sauver et quitter','quit'),mountain=button('Vue montagne','mountain-view'),campRoof=button('Construire toit','camp-roof'),campFire=button('Construire foyer','camp-fire'),campPlace=button('Poser ici','camp-place'),campCancel=button('Annuler','camp-cancel'),campRotate=button('Pivoter','camp-rotate');
- const fieldCraft=button('Fabriquer','field-craft'),fieldStrike=button('Frapper','field-strike');
- commands.append(act,goMassif,goDent,passChenal,passLarge,combe,repair,cape,mountain,campRoof,campFire,campPlace,campRotate,campCancel,fieldStrike,fieldCraft,save,pause,quit);
+ const fieldJournal=button('Carnet','field-journal'),fieldCraft=button('Fabriquer','field-craft'),fieldStrike=button('Frapper','field-strike'),fieldHearth=button('Construire foyer','field-hearth'),hearthPlace=button('Poser ici','field-hearth-place'),hearthCancel=button('Annuler','field-hearth-cancel'),hearthRotate=button('Pivoter','field-hearth-rotate');
+ commands.append(act,goMassif,goDent,passChenal,passLarge,combe,repair,cape,mountain,campRoof,campFire,campPlace,campRotate,campCancel,fieldStrike,fieldCraft,fieldHearth,fieldJournal,hearthPlace,hearthCancel,hearthRotate,save,pause,quit);
  const craftPanel=make('section');craftPanel.className='alpine-craft';craftPanel.hidden=true;craftPanel.setAttribute('aria-label','Fabrication ordinaire');const craftHeader=make('header'),craftHeading=make('strong'),craftClose=button('Fermer','field-close');craftHeading.textContent='Fabrication · Sur le rivage';craftHeader.append(craftHeading,craftClose);craftPanel.append(craftHeader);
  const fieldRecipes=new Map<OrdinaryFieldRecipeId,{name:HTMLElement;details:HTMLElement;action:HTMLButtonElement}>();for(const id of ordinaryFieldRecipeIds){const card=make('div');card.className='alpine-recipe';const title=make('span'),name=make('strong'),details=make('small'),action=button('Fabriquer','field-recipe-'+id);title.append(name,details);card.append(title,action);craftPanel.append(card);fieldRecipes.set(id,{name,details,action});}
+ const journalPanel=make('section');journalPanel.className='alpine-craft';journalPanel.hidden=true;journalPanel.setAttribute('aria-label','Carnet ordinaire');const journalHeader=make('header'),journalHeading=make('strong'),journalClose=button('Fermer','field-journal-close'),journalCopy=make('div'),journalMaps=make('div');journalCopy.className='alpine-journal-copy';journalHeading.textContent='Carnet · Exploration';journalHeader.append(journalHeading,journalClose);journalPanel.append(journalHeader,journalCopy,journalMaps);
  const reticle=make('div');reticle.className='alpine-reticle';reticle.hidden=true;reticle.setAttribute('aria-hidden','true');
- overlay.append(readout,move,cameras,commands,reticle,craftPanel);document.body.append(entry,resume,overlay);
+ overlay.append(readout,move,cameras,commands,reticle,craftPanel,journalPanel);document.body.append(entry,resume,overlay);
  const resizeReadout=new ResizeObserver(()=>{overlay.style.setProperty('--alpine-readout-bottom',String(readout.offsetTop+readout.offsetHeight+8)+'px');});resizeReadout.observe(readout);
  const dentRepo=makeDentLabRepository(createDentLabIndexedDriver()),massifRepo=makeMassifChantierLabRepository(createMassifChantierLabIndexedDriver());
- let host:CanonicalAlpineHost|null=null,dent:DentRuntime|null=null,massif:MassifOwner|null=null,controller:MassifController|null=null,busy=false,paused=false,notice='',selectedRows:{kind:'dent'|'massif';row:ExpeditionRecord}[]=[],lastOrdinary=0,refreshing=false,crafting=false;
+ let host:CanonicalAlpineHost|null=null,dent:DentRuntime|null=null,massif:MassifOwner|null=null,controller:MassifController|null=null,busy=false,paused=false,notice='',selectedRows:{kind:'dent'|'massif';row:ExpeditionRecord}[]=[],lastOrdinary=0,refreshing=false,crafting=false,journalOpen=false;
  const keys=new Set<string>(),pointers=new Map<number,string>();
+ let hearthMode=false,hearthDraft:CanonicalOrdinaryHearthQuote|null=null,hearthAngle=0;
  let campMode:CampKind|null=null,campDraft:MassifCampQuote|null=null,campAngle=0,campPress:{id:number;x:number;y:number}|null=null;
  function clearControls(){keys.clear();pointers.clear();}
  function session(){return massif?.session??dent?.session;}
  function active(){return !!session();}
  function runtime(){return massif?.runtime??dent;}
- function displayActive(){crafting=false;clearCamp();delete overlay.dataset.mountainReadout;entry.hidden=resume.hidden=true;overlay.hidden=false;document.body.classList.add('alpine-active');clearControls();}
+ function displayActive(){crafting=false;journalOpen=false;clearHearth();clearCamp();delete overlay.dataset.mountainReadout;entry.hidden=resume.hidden=true;overlay.hidden=false;document.body.classList.add('alpine-active');clearControls();}
  function showNotice(text:string){notice=text;refreshHud();}
  function showRecovery(text:string){dent=null;massif=null;paused=true;displayActive();showNotice(text);quit.textContent='Retour au titre';}
+ function drawJournal(s:ExpeditionSession){
+  const data=ordinaryJournalSnapshot(s);if(!data)return;
+  journalCopy.textContent=data.objective+'\n'+data.context;
+  const ns='http://www.w3.org/2000/svg',svg=(name:string,attrs:Record<string,string>)=>{const e=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
+  function map(viewBox:string,label:string,coasts:string[],contours:string[],marks:readonly {id:string;x:number;y:number;label:string}[],routes:readonly {path:string;alt:boolean}[]=[]){
+   const e=svg('svg',{viewBox,role:'img','aria-label':label,class:'alpine-chart'});
+   for(const d of coasts)e.append(svg('path',{d,fill:'#b1ac7f',stroke:'#69745e','stroke-width':'.8'}));
+   for(const d of contours)e.append(svg('path',{d,fill:'none',stroke:'#8c9275','stroke-width':'.4'}));
+   for(const r of routes)e.append(svg('path',{d:r.path,fill:'none',stroke:r.alt?'#87918a':'#476a68','stroke-width':r.alt?'1':'1.4','stroke-dasharray':r.alt?'2 3':'none'}));
+   for(const m of marks){const x=String(m.x),y=String(m.y),marker=svg('circle',{cx:x,cy:y,r:m.id==='joueur'?'2.6':'1.6',fill:m.id==='joueur'?'#9c4a34':'#526455'}),text=svg('text',{x:String(m.x+3),y:String(m.y-2)});text.textContent=m.label;e.append(marker,text);}
+   return e;
+  }
+  const charts:Element[]=[];if(data.local)charts.push(map('0 0 200 '+(data.region==='shoal'?128:180),'Carte locale · repères connus',[data.local.coast],data.local.contours,data.local.marks));
+  if(data.atlas){const a=data.atlas;charts.push(map(`${a.left??0} 0 ${a.width} ${a.height}`,'Carte de l’archipel',[...a.coasts.map(c=>c.path),a.reef],[],a.marks,[{path:a.route.path,alt:false},{path:a.alternative.path,alt:true}]));}
+  journalMaps.replaceChildren(...charts);
+ }
  function refreshHud(){
   const s=session(),v=s&&canonicalAlpineProjection(s),ordinary=s&&presentationNativeAlpineOrdinary(s),w=s?.cloches.world,ready=!!runtime()?.actionReady()&&!busy&&!paused;
   const field=s&&massif?massifFieldControls(s,ready):null;
@@ -98,9 +119,10 @@ export function createAlpineApp(ports:Ports){
    if(readout.textContent!==summary)readout.textContent=summary;
   }else if(readout.textContent!==notice)readout.textContent=notice;
   const ordinaryFoot=!!ordinary&&!ordinary.atSea;
-  if(!ordinaryFoot)crafting=false;
-  fieldCraft.hidden=fieldStrike.hidden=!ordinaryFoot;fieldCraft.disabled=!ready;fieldStrike.disabled=!ready||!!w?.fight||(w?.player.stamina??0)<12;
-  overlay.classList.toggle('crafting',crafting);craftPanel.hidden=!crafting;craftClose.disabled=busy;
+  if(!ordinaryFoot)crafting=false;if(!ordinary)journalOpen=false;
+  fieldJournal.hidden=!ordinary;fieldJournal.disabled=!ready;journalPanel.hidden=!journalOpen;journalClose.disabled=busy;
+  fieldCraft.hidden=fieldStrike.hidden=fieldHearth.hidden=!ordinaryFoot;fieldCraft.disabled=fieldHearth.disabled=!ready;fieldStrike.disabled=!ready||!!w?.fight||(w?.player.stamina??0)<12;
+  overlay.classList.toggle('crafting',crafting||journalOpen);craftPanel.hidden=!crafting;craftClose.disabled=busy;
   if(crafting&&s){for(const recipe of ordinaryFieldRecipes(s)){const item=fieldRecipes.get(recipe.id)!;item.name.textContent=recipe.name;
    item.details.textContent=recipe.parts.map(p=>p.key+' '+p.have+'/'+p.need).join(' · ')+(recipe.why?' · '+recipe.why:'');item.action.disabled=!ready||!!recipe.why;
    item.action.textContent=recipe.id==='meal'?'Manger':recipe.id==='soup'?'Boire':recipe.id==='bandage'?'Soigner':'Fabriquer';item.action.setAttribute('aria-label',item.action.textContent+' '+recipe.name);
@@ -121,10 +143,12 @@ export function createAlpineApp(ports:Ports){
   const canCamp=!!massif&&!!s?.massif?.trip&&!v?.atSea&&!!s?.massifCamp?.nodes;
   campRoof.hidden=!canCamp||!!s?.massifCamp?.roof||!!campMode;campFire.hidden=!canCamp||!!s?.massifCamp?.fire||!!campMode;campRoof.disabled=campFire.disabled=!ready;
   campPlace.hidden=campCancel.hidden=!campMode;campRotate.hidden=campMode!=='toit';campPlace.disabled=!campDraft||!ready;campCancel.disabled=campRotate.disabled=busy;
-  overlay.classList.toggle('camp-aiming',!!campMode);
+  hearthPlace.hidden=hearthCancel.hidden=hearthRotate.hidden=!hearthMode;hearthPlace.disabled=!hearthDraft||!ready;hearthCancel.disabled=hearthRotate.disabled=busy;
+  overlay.classList.toggle('camp-aiming',!!campMode||hearthMode);
   save.hidden=pause.hidden=quit.hidden=!!campMode;
   if(campMode){for(const b of [act,goMassif,goDent,passChenal,passLarge,combe,repair,cape,mountain,save,pause,quit]){b.hidden=true;b.disabled=true;}}
-  for(const b of move.querySelectorAll<HTMLButtonElement>('button'))b.disabled=busy||paused||!active()||!!campMode;
+  if(hearthMode){for(const b of [act,goMassif,goDent,passChenal,passLarge,combe,repair,cape,mountain,fieldCraft,fieldStrike,fieldHearth,fieldJournal,campRoof,campFire,save,pause,quit]){b.hidden=true;b.disabled=true;}}
+  for(const b of move.querySelectorAll<HTMLButtonElement>('button'))b.disabled=busy||paused||!active()||!!campMode||hearthMode;
  }
  async function refreshRows(){
   if(refreshing)return;refreshing=true;try{
@@ -281,6 +305,17 @@ export function createAlpineApp(ports:Ports){
   else if(action==='cam-left'||action==='cam-right')ports.turn(action==='cam-left'?-Math.PI/4:Math.PI/4);else if(action==='cam-in'||action==='cam-out')ports.zoom(action==='cam-in'?-1:1);
   freshCampFrame();showNotice('Vise de nouveau, puis confirme.');
  }
+ function invalidateHearth(){const rt=runtime();if(rt)host?.cancelOrdinaryHearth(rt);hearthDraft=null;campPress=null;reticle.hidden=true;}
+ function clearHearth(){invalidateHearth();hearthMode=false;}
+ function beginHearth(){if(busy||paused||!active()||fieldHearth.hidden||fieldHearth.disabled)return;clearControls();hearthMode=true;hearthAngle=0;invalidateHearth();if(!freshCampFrame()){clearHearth();showNotice('Rendu du rivage indisponible.');return;}showNotice('Foyer · vise le sol, puis confirme.');}
+ function aimHearth(x:number,y:number){const rt=runtime();if(!hearthMode||busy||!rt||!host)return;invalidateHearth();const result=host.quoteOrdinaryHearth(rt,x,y,hearthAngle);reticle.style.left=x+'px';reticle.style.top=y+'px';reticle.hidden=false;reticle.dataset.valid=String(result.ok);
+  if(!result.ok){showNotice(result.why);return;}hearthDraft=result.quote;showNotice(result.why+' · '+result.quote.cost.bois+' bois · '+result.quote.cost.pierre+' pierre · confirme Poser ici.');}
+ async function applyHearth(){const rt=runtime(),q=hearthDraft;if(!hearthMode||busy||!rt||!q||!host)return;busy=true;clearControls();hearthDraft=null;
+  try{const result=dent?dent.ordinaryHearth(q):massif&&controller?controller.ordinaryHearth(massif,q):null;clearHearth();if(!result||!result.applied){freshCampFrame();showNotice(result?.why??'Pose refusée · carnet inchangé.');return;}
+   if(!host.draw(rt,0)){showNotice('Foyer posé localement · rendu à rétablir avant sauvegarde.');return;}const saved=dent?await dent.save():!!massif&&!!controller&&await controller.save(massif);if(!saved){showNotice('Foyer posé · sauvegarde à réessayer.');return;}host.draw(rt,0);showNotice('Foyer monté.');
+  }catch{clearHearth();showNotice('Carnet alpin à vérifier.');}finally{busy=false;refreshHud();}
+ }
+ function hearthCameraAction(action:string){invalidateHearth();if(action==='field-hearth-rotate')hearthAngle=(hearthAngle+Math.PI/4)%(2*Math.PI);else if(action==='cam-left'||action==='cam-right')ports.turn(action==='cam-left'?-Math.PI/4:Math.PI/4);else if(action==='cam-in'||action==='cam-out')ports.zoom(action==='cam-in'?-1:1);freshCampFrame();showNotice('Vise de nouveau, puis confirme.');}
  function pauseNow(){if(busy||!active())return;paused=!paused;clearControls();notice=paused?'Expédition en pause.':'';refreshHud();}
  function selectMountain(){
   const view=ports.mountain(),rt=runtime();if(!view||!rt||!host||mountain.hidden||mountain.disabled)return;
@@ -291,6 +326,10 @@ export function createAlpineApp(ports:Ports){
   if(after.mode==='refused')showNotice('Vue montagne indisponible : garde le personnage bien visible.');else refreshHud();
  }
  function dispatch(action:string){
+  if(journalOpen){if(action==='field-journal-close'&&!busy){journalOpen=false;clearControls();refreshHud();}return;}
+  if(action==='field-journal'){const s=session();if(!busy&&!paused&&s&&!fieldJournal.hidden&&!fieldJournal.disabled){journalOpen=true;clearControls();drawJournal(s);refreshHud();}return;}
+  if(hearthMode){if(busy)return;if(action==='field-hearth-cancel'){clearHearth();freshCampFrame();showNotice('Pose annulée.');return;}if(action==='field-hearth-place'){void applyHearth();return;}if(['field-hearth-rotate','cam-left','cam-right','cam-in','cam-out'].includes(action))hearthCameraAction(action);return;}
+  if(action==='field-hearth'){beginHearth();return;}
   if(crafting){if(busy)return;if(action==='field-close'){crafting=false;clearControls();refreshHud();return;}if(action.startsWith('field-recipe-')){const id=action.slice('field-recipe-'.length) as OrdinaryFieldRecipeId;if(ordinaryFieldRecipeIds.includes(id))void fieldNow({kind:'recipe',id});}return;}
   if(action==='field-craft'){if(!busy&&!paused&&!fieldCraft.hidden&&!fieldCraft.disabled){crafting=true;clearControls();refreshHud();}return;}
   if(action==='field-strike'){if(!fieldStrike.hidden&&!fieldStrike.disabled)void fieldNow({kind:'attack'});return;}
@@ -308,7 +347,7 @@ export function createAlpineApp(ports:Ports){
  entryButton.addEventListener('click',()=>dispatch('enter-dent'));
  resume.addEventListener('click',e=>{const b=(e.target as Element|null)?.closest<HTMLButtonElement>('button[data-alpine-action]');if(b&&!b.disabled)dispatch(b.dataset.alpineAction!);});
  function nativeCommandDefault(event:Event){
-  if(crafting&&event.target instanceof Node&&craftPanel.contains(event.target)&&['touchmove','pointermove','wheel','touchstart','touchend'].includes(event.type))return true;
+  if((crafting||journalOpen)&&event.target instanceof Node&&(crafting?craftPanel:journalPanel).contains(event.target)&&['touchmove','pointermove','wheel','touchstart','touchend'].includes(event.type))return true;
   const button=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;
   if(!button||button.disabled||overlay.hidden||!overlay.contains(button))return false;
   return alpineNativeCommandDefault({type:event.type,...(event instanceof KeyboardEvent?{key:event.key,repeat:event.repeat}:{})},button.dataset.alpineAction);
@@ -316,14 +355,15 @@ export function createAlpineApp(ports:Ports){
  function input(event:Event){
   const target=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;
   const action=target?.dataset.alpineAction;
+  if(journalOpen){if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape'){dispatch('field-journal-close');return;}if(event.type==='click'&&action&&!target?.disabled)dispatch(action);return;}
   if(crafting){if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape'){dispatch('field-close');return;}if(event.type==='click'&&action&&!target?.disabled)dispatch(action);return;}
-  if(campMode){
-   if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape'){dispatch('camp-cancel');return;}
+  if(campMode||hearthMode){
+   if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape'){dispatch(hearthMode?'field-hearth-cancel':'camp-cancel');return;}
    if(event instanceof PointerEvent){
     const canvas=event.target instanceof HTMLCanvasElement&&event.target.id==='scene';
     if(event.type==='pointerdown'){campPress=!busy&&canvas&&event.isPrimary&&event.button===0?{id:event.pointerId,x:event.clientX,y:event.clientY}:null;}
     else if(event.type==='pointermove'&&campPress&&(campPress.id!==event.pointerId||Math.hypot(event.clientX-campPress.x,event.clientY-campPress.y)>=8))campPress=null;
-    else if(event.type==='pointerup'){const press=campPress;campPress=null;if(!busy&&canvas&&press?.id===event.pointerId&&Math.hypot(event.clientX-press.x,event.clientY-press.y)<8)aimCamp(event.clientX,event.clientY);}
+    else if(event.type==='pointerup'){const press=campPress;campPress=null;if(!busy&&canvas&&press?.id===event.pointerId&&Math.hypot(event.clientX-press.x,event.clientY-press.y)<8){if(hearthMode)aimHearth(event.clientX,event.clientY);else aimCamp(event.clientX,event.clientY);}}
     else if(event.type==='pointercancel'||event.type==='lostpointercapture')campPress=null;
    }
    if(event.type==='click'&&action&&!target?.disabled)dispatch(action);return;
@@ -339,10 +379,10 @@ export function createAlpineApp(ports:Ports){
   }
   if(event.type==='click'&&action&&!target?.disabled&&!['up','down','left','right'].includes(action))dispatch(action);
  }
- function suspend(){if(active()){crafting=false;clearCamp();paused=true;clearControls();refreshHud();}}
- window.addEventListener('resize',()=>{if(campMode&&!busy){invalidateCamp();freshCampFrame();showNotice('Écran modifié · vise de nouveau.');}});
+ function suspend(){if(active()){crafting=false;journalOpen=false;clearHearth();clearCamp();paused=true;clearControls();refreshHud();}}
+ window.addEventListener('resize',()=>{if(hearthMode&&!busy){invalidateHearth();freshCampFrame();showNotice('Écran modifié · vise de nouveau.');}else if(campMode&&!busy){invalidateCamp();freshCampFrame();showNotice('Écran modifié · vise de nouveau.');}});
  function frame(dt:number){
-  if(busy||paused||campMode||crafting||document.hidden||!active()||!host)return;
+  if(busy||paused||campMode||hearthMode||crafting||journalOpen||document.hidden||!active()||!host)return;
   const direction=(names:string[],action:string)=>names.some(k=>keys.has(k))||[...pointers.values()].includes(action)?1:0;
   const x=direction(['d','arrowright'],'right')-direction(['a','q','arrowleft'],'left'),z=direction(['s','arrowdown'],'down')-direction(['w','z','arrowup'],'up');
   const a=ports.viewAngle(),sin=Math.sin(a),cos=Math.cos(a),dir={x:x*cos+z*sin,z:z*cos-x*sin},helm={steer:-x,throttle:-z};

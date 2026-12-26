@@ -4,7 +4,8 @@
  * construction previews remain excluded until their real assets have receipts. */
 import type {ExpeditionSession} from './expedition-session.ts';
 import {presentationNativeAlpineOrdinary} from './alpine-ordinary-projection.ts';
-import {act,attack,assemble,footInteraction,recipeState,recipes} from './world.ts';
+import {archipelagoSheet,mapSheet,shoalSheet} from './carnet.ts';
+import {act,attack,assemble,footInteraction,recipeState,recipes,objective,context,aideOuvrageGoulet} from './world.ts';
 export const ordinaryFieldRecipeIds=['corde','planche','bandage','soup','meal'] as const;
 export type OrdinaryFieldRecipeId=typeof ordinaryFieldRecipeIds[number];
 export type OrdinaryFieldCommand=Readonly<{kind:'gather'}|{kind:'attack'}|{kind:'recipe';id:OrdinaryFieldRecipeId}>;
@@ -29,4 +30,11 @@ export function applyOrdinaryFieldCommand(s:ExpeditionSession,command:OrdinaryFi
  if(command.kind==='attack')return attack(w);
  if(footInteraction(w).kind!=='gather')return refused('Approche une ressource à récolter.');
  const result=act(w);return typeof result==='string'?refused('Choix contextuel requis.'):result;
+}
+
+/** Read-only ordinary journal: existing native objective, context and map
+ * visibility rules. It never advances a mission or reveals hidden markers. */
+export function ordinaryJournalSnapshot(s:ExpeditionSession){
+ const v=presentationNativeAlpineOrdinary(s);if(!v)return null;const w=s.cloches.world;
+ return {objective:objective(w),context:aideOuvrageGoulet(w)?.hint??context(w),local:v.atSea?null:w.region==='shoal'?shoalSheet(w):mapSheet(w,new Set(w.seen)),atlas:archipelagoSheet(w),region:w.region,atSea:v.atSea};
 }
