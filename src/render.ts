@@ -1,5 +1,6 @@
 import {benchNeedsAssises,benchAssisePoseKey} from './etabli-assises-v3.ts';
 import {makeBenchAssises,createBenchAssiseDisplay} from './etabli-assises-render.ts';
+import type {createJ6LiveRenderLab} from './construction-j6-live-render-lab.ts';
 import {gearVisualStatus} from './hero-base-gear.ts';
 import {createSawmillMoveWitness} from './scierie-move-preview.ts';
 import {createCrateMoveWitness} from './casier-move-preview.ts';
@@ -640,7 +641,7 @@ function sparkMesh(){
   return {n,v,obj};
 }
 
-export function makeRenderer(canvas:HTMLCanvasElement) {
+export function makeRenderer(canvas:HTMLCanvasElement,options:{j6Lab?:true}={}) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.NeutralToneMapping; renderer.toneMappingExposure=1.07;
@@ -649,6 +650,19 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   let benchAssiseFrameOwner:State|undefined,benchAssiseFrameKey='',benchAssisePreviewKey='',benchAssisePreparedKey='';
   canvas.dataset.benchAssises='attente';
   const benchAssiseAsset=createAtelierAssetSlot(n=>makeBenchAssises(constructionRetryUrl(new URL('./assets/assises-etabli-v3.glb',import.meta.url).href,n)),status=>{canvas.dataset.benchAssises=status;canvas.dispatchEvent(new Event('bench-assises-status'));});
+  // Static build boundaries keep both authored packs out of normal dist.
+  const j6Lab=(import.meta.env.DEV&&import.meta.env.MODE==='j6-lab'||import.meta.env.PROD&&import.meta.env.MODE==='j6-release-candidate')&&options.j6Lab===true;
+  let j6Runtime:ReturnType<typeof createJ6LiveRenderLab>|undefined,j6Promise:Promise<boolean>|undefined;
+  if(j6Lab)canvas.dataset.j6LabStatus='waiting';
+  async function loadJ6Lab(){
+    if(!j6Lab)return false;if(j6Promise)return j6Promise;
+    canvas.dataset.j6LabStatus='loading';
+    return j6Promise=(async()=>{let loaded=false;try{
+      if(!j6Runtime){const m=await import('./construction-j6-live-render-lab.ts');if(dead)return false;j6Runtime=m.createJ6LiveRenderLab(stage);}
+      loaded=await j6Runtime.load();return loaded;
+    }catch{return false;}finally{j6Promise=undefined;canvas.dataset.j6LabStatus=loaded&&j6Runtime?.status()==='ready'?'ready':'error';canvas.dispatchEvent(new Event('j6-lab-status'));}})();
+  }
+
   stage.background=sky;stage.fog=fog;
   const chalkBatch=createChalkBatch(stage);
   const ferrures=makeFerrureBatch(stage);
@@ -2319,6 +2333,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
     benchAssiseDisplay.clear();benchAssiseFrameOwner=undefined;benchAssiseFrameKey=benchAssisePreviewKey='';
+    if(j6Lab)j6Runtime?.clear();
     crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;
     clearFloorSnapshot();
     entity.model.visible=false;
@@ -2380,6 +2395,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
     benchAssiseDisplay.clear();benchAssiseFrameOwner=undefined;benchAssiseFrameKey=benchAssisePreviewKey='';
+    if(j6Lab)j6Runtime?.clear();
     crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;
     if(dead)return;
     clearFloorSnapshot();
@@ -2470,8 +2486,9 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     syncQuay();
     syncVestiges(s);
     dt=Number.isFinite(dt)?clamp(dt,0,.08):0;elapsed+=dt;
-    const p=s.j2?.on?{...(presentation??s.player),x:s.player.x,z:s.player.z}:presentation??s.player,
-      h=s.j2?.on?playerFootHeight(s):walkingHeight(s,p.x,p.z),sailing=atSea(s);
+    const elevated=!!s.j2?.on||j6Lab&&s.j6?.version===2&&!!s.j6.on;
+    const p=elevated?{...(presentation??s.player),x:s.player.x,z:s.player.z}:presentation??s.player,
+      h=elevated?playerFootHeight(s):walkingHeight(s,p.x,p.z),sailing=atSea(s);
     if(s.j2?.on)canvas.dataset.j2Actor=JSON.stringify({id:s.j2.on.id,part:s.j2.on.part,y:h});else delete canvas.dataset.j2Actor;
     if(s!==owner||sailing)pending=undefined;
     action=pending&&actionPose(pending,s.t,reduced);
@@ -2542,17 +2559,19 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     const crateRoots=s.buildings.filter(b=>b.support&&canvas.dataset.casier==='blender').map(b=>{const obj=structures.get(b.id)?.root;return {id:b.id,y:obj?.position.y,a:obj?.rotation.y};});
     if(floorTargets.length)canvas.dataset.floorTargets=JSON.stringify(floorTargets);else delete canvas.dataset.floorTargets;
     if(crateRoots.length)canvas.dataset.floorCrates=JSON.stringify(crateRoots);else delete canvas.dataset.floorCrates;
+    const endJ6=j6Lab?j6Runtime?.beginFrame(s,renderer,lens):undefined;
     const mg=ghost,mesh=atelierGhosts.caillebotis,key=mg?.manualDeck;
     let renderedManual=false;
     const eligible=!!key&&mg?.kind==='caillebotis'&&mg.valid&&preview.visible&&ghosts.caillebotis.visible&&!!mesh?.visible&&canvas.dataset.caillebotisPreview==='blender';
     const oldAfter=mesh?.onAfterRender;
     if(eligible&&mesh)mesh.onAfterRender=function(...args){oldAfter?.apply(this,args);if(args[1]===stage&&args[2]===lens&&args[3]===mesh.geometry&&args[4]===mesh.material)renderedManual=true;};
-    try{renderer.render(stage,lens);}finally{if(eligible&&mesh&&oldAfter)mesh.onAfterRender=oldAfter;}
+    let j6Drawn=false;try{renderer.render(stage,lens);j6Drawn=!renderer.getContext().isContextLost();}finally{if(eligible&&mesh&&oldAfter)mesh.onAfterRender=oldAfter;endJ6?.(j6Drawn);}
     if(renderedManual&&mesh&&key&&mg===ghost){const center=screenOfPoint(v3(mg.p.x,preview.position.y+.06,mg.p.z));if(center&&document.elementFromPoint(center.x,center.y)===canvas){manualDeckFrame={owner:s,key,mesh,geometry:mesh.geometry};canvas.dataset.manualDeckPreview='blender';}}
     sawmillMoveWitness.seal();crateMoveWitness.seal();
     benchAssiseFrameOwner=renderer.getContext().isContextLost()?undefined:s;benchAssiseFrameKey=benchAssisePreparedKey;
     canvas.dataset.benchAssisesMounted=benchAssiseFrameKey;canvas.dataset.benchAssisesPreview=benchAssisePreviewKey;
 
+    if(j6Lab){const ready=j6Runtime?.paidDrawn(s);canvas.dataset.j6PaidFrame=String(!!ready);canvas.dataset.j6Actor=JSON.stringify({refId:s.j6?.version===2?s.j6.on?.refId??null:null,surface:s.j6?.version===2?s.j6.on?.surfaceId??'ground':'ground',y:h,actorX:entity.model.position.x,actorY:entity.model.position.y,actorZ:entity.model.position.z,x:s.player.x,z:s.player.z});}
     if(ghost?.move?.plan&&crateMoveReady(s,ghost.move.plan))canvas.dataset.casierMovePreview='blender';
     if(ghost?.move?.plan&&sawmillMoveReady(s,ghost.move.plan))canvas.dataset.scierieMovePreview=s.buildings.find(b=>b.id===ghost!.move!.id)?.improved?'II':'I';
     const floorEntries=s.buildings.filter(b=>b.kind==='caillebotis'&&b.angleSol===undefined&&legacyBuildingShore(b)===s.region).map(b=>[b.id,floorVisual(s,b.id)]);
@@ -2783,6 +2802,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
+    loadJ6Lab,j6Controller:()=>j6Runtime,
     requestBenchAssises(retry=false){void benchAssiseAsset.request(retry);},
     benchAssisesReady(s:State,key:string){return !dead&&groundState===s&&benchAssiseFrameOwner===s&&benchAssiseFrameKey===key;},
     benchAssisePreviewReady(s:State,p:{x:number;z:number;a:number}){return !dead&&groundState===s&&benchAssiseFrameOwner===s&&benchAssisePreviewKey===benchAssisePoseKey(p,constructionGround(s,p.x,p.z))&&ghost?.kind==='etabli'&&ghost.p.x===p.x&&ghost.p.z===p.z&&ghost.a===p.a;},
@@ -2807,6 +2827,7 @@ export function makeRenderer(canvas:HTMLCanvasElement) {
     dispose(){
       if(dead)return;dead=true;
       benchAssiseDisplay.clear();benchAssiseAsset.dispose();
+      if(j6Lab)j6Runtime?.dispose();
       sawmillMoveWitness.dispose();crateMoveWitness.dispose();
       chalkBatch.dispose();ferrures.dispose();
       heroDisplay.dispose();

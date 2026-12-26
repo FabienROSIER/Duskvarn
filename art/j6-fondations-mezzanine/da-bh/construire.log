@@ -1,0 +1,40 @@
+J6_B_VoleeBasse 190 composants éditables 2280 triangles
+J6_H_VoleeHaute 209 composants éditables 2508 triangles
+P18_Base_006 2 composants éditables 24 triangles
+P18_Coiffe_004 2 composants éditables 24 triangles
+Warning: No mesh data to join
+P18_Segment_005 1 composants éditables 12 triangles
+Warning: No mesh data to join
+P18_Segment_010 1 composants éditables 12 triangles
+P18_Segment_020 3 composants éditables 36 triangles
+P18_Segment_040 3 composants éditables 36 triangles
+P18_Segment_080 3 composants éditables 36 triangles
+P18_Segment_160 3 composants éditables 36 triangles
+Info: Saved "ConstructionJ6_BH.blend"
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+17:23:32 | INFO: Starting glTF 2.0 export
+17:23:32 | INFO: Extracting primitive: J6_B_VoleeBasse
+17:23:32 | INFO: Primitives created: 1
+17:23:32 | INFO: Extracting primitive: J6_H_VoleeHaute
+17:23:32 | INFO: Primitives created: 1
+17:23:32 | INFO: Extracting primitive: P18_Base_006
+17:23:32 | INFO: Primitives created: 1
+17:23:32 | INFO: Extracting primitive: P18_Coiffe_004
+17:23:32 | INFO: Primitives created: 1
+17:23:32 | INFO: Extracting primitive: P18_Segment_005
+17:23:32 | INFO: Primitives created: 1
+17:23:32 | INFO: Extracting primitive: P18_Segment_010
+17:23:32 | INFO: Primitives created: 1
+17:23:32 | INFO: Extracting primitive: P18_Segment_020
+17:23:32 | INFO: Primitives created: 1
+17:23:32 | INFO: Extracting primitive: P18_Segment_040
+17:23:32 | INFO: Primitives created: 1
+17:23:32 | INFO: Extracting primitive: P18_Segment_080
+17:23:32 | INFO: Primitives created: 1
+17:23:32 | INFO: Extracting primitive: P18_Segment_160
+17:23:32 | INFO: Primitives created: 1
+17:23:32 | INFO: Finished glTF 2.0 export in 0.029842138290405273 s
+
+Blender 4.3.2
+
+Blender quit

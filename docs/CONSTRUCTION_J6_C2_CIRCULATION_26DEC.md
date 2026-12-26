@@ -1,0 +1,7 @@
+# J6 C2 — Circulation native (LAB, 26 décembre)
+
+Périmètre : capability v2 isolée, pas de publication de production. Les plans D/L/B/H payés du C1 sont les supports validés. La hauteur du joueur est dérivée de la surface réellement qualifiée, et non d'une altitude enregistrée. Le déplacement, les collisions, les sorties et la restauration sont contrôlés par les surfaces / passages de l'assemblage. Les sauvegardes sans capability v2 restent inchangées.
+
+Preuves moteur : 2 terrains synthétiques (42 et 233), 24 franchissements en montée puis 24 en descente sur chacun (96 au total), restauration intermédiaire sur des marches et paliers, contact du garde-corps, retour réel au terrain, contrôle du combat et de la mort. L'essai supplémentaire D/L/H sans B refuse une occupation élevée inaccessible à partir d'une simple position XZ. Le volume de collision de Fend-Sel a été contrôlé contre 12 707 520 échantillons de sommets animés du modèle Blender existant : maximum 1,924458 m, enveloppe conservatrice 2,1 m.
+
+Validation locale cloud : suite complète 1 514/1 514, puis essai ciblé supplémentaire 1/1; 65/65 contrôles CI; compilation TypeScript et Vite; inventaire historique 702 parcours navigateur. Ces résultats ne sont pas une qualification du rendu ni des interactions navigateur J6. Le prochain lot C3 doit rendre les supports et les commandes réellement visibles et tester les actions explicites, notamment sur mobile, avant toute activation publique.
