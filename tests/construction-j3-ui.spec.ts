@@ -47,8 +47,11 @@ async function navigation(p:Page,c:BrowserContext,touch:boolean){
  // released position must not trigger another minimum keyboard tick.
  const arrivalTolerance=.22;
  const axis=async(k:'x'|'z',target:number)=>{
+  // The released keyboard position was just read from the real save.
+  // Within this axis only, avoid an identical second save before the next pulse.
+  let lastReleased:number|undefined;
   for(let n=0;n<40;n++){
-   const now=(await rel())[k],d=target-now;if(Math.abs(d)<arrivalTolerance)return;
+   const now=(!touch&&lastReleased!==undefined)?lastReleased:(await rel())[k],d=target-now;if(Math.abs(d)<arrivalTolerance)return;
    const sign=Math.sign(d),x=k==='x'?sign:0,z=k==='z'?sign:0;
    const wanted=Math.min(.50,Math.max(.075,Math.abs(d)*.70));
    let input:number;
@@ -69,6 +72,7 @@ async function navigation(p:Page,c:BrowserContext,touch:boolean){
     input=Math.round(clamp(wanted/keyGain,16,100));
     const key=x<0?'a':x>0?'d':z<0?'w':'s';await p.keyboard.press(key,{delay:input});
     const after=(await rel())[k],moved=sign*(after-now);
+    lastReleased=after;
     if(moved>.02)keyGain=clamp(.45*keyGain+.55*moved/input,.0007,.04);
     else if(moved>=0)keyGain=clamp(keyGain*.70,.0007,.04);
     console.log('J3 pulse clavier',k,{target,now,input,after});
