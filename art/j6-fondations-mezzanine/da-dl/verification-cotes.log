@@ -1,0 +1,49 @@
+D empreintes et volumes réels:
+{"id":"deck-slab","x0":-1.8,"x1":1.8,"z0":-1.5,"z1":1.5,"y0":2.97,"y1":3.15}
+{"id":"deck-left","x0":-1.8,"x1":-1.7,"z0":-1.5,"z1":1.5,"y0":3.15,"y1":4.11}
+{"id":"deck-right","x0":1.7,"x1":1.8,"z0":-1.5,"z1":1.5,"y0":3.15,"y1":4.11}
+{"id":"deck-front-left","x0":-1.7,"x1":-0.25,"z0":-1.5,"z1":-1.4,"y0":3.15,"y1":4.11}
+{"id":"deck-front-right","x0":1.55,"x1":1.7,"z0":-1.5,"z1":-1.4,"y0":3.15,"y1":4.11}
+{"id":"deck-back","x0":-1.7,"x1":1.7,"z0":1.4,"z1":1.5,"y0":3.15,"y1":4.11}
+{"id":"deck-front-cap","x0":-0.25,"x1":1.55,"z0":-1.5,"z1":-1.4,"y0":3.15,"y1":4.11}
+D stacks:
+{"id":"deck-foot:-1.5:-1.2","x":-1.5,"z":-1.2,"family":"P28","socket":2.97,"tip":-0.08,"length":3.05,"parts":["P28:base:6","P28:segment:160","P28:segment:80","P28:segment:40","P28:segment:10","P28:segment:5","P28:head:4"]}
+{"id":"deck-foot:-1.5:1.2","x":-1.5,"z":1.2,"family":"P28","socket":2.97,"tip":-0.08,"length":3.05,"parts":["P28:base:6","P28:segment:160","P28:segment:80","P28:segment:40","P28:segment:10","P28:segment:5","P28:head:4"]}
+{"id":"deck-foot:1.5:-1.2","x":1.5,"z":-1.2,"family":"P28","socket":2.97,"tip":-0.08,"length":3.05,"parts":["P28:base:6","P28:segment:160","P28:segment:80","P28:segment:40","P28:segment:10","P28:segment:5","P28:head:4"]}
+{"id":"deck-foot:1.5:1.2","x":1.5,"z":1.2,"family":"P28","socket":2.97,"tip":-0.08,"length":3.05,"parts":["P28:base:6","P28:segment:160","P28:segment:80","P28:segment:40","P28:segment:10","P28:segment:5","P28:head:4"]}
+L empreintes et volumes réels:
+{"id":"landing:low-slab","x0":-2.57,"x1":-0.36,"z0":-7.82,"z1":-5.42,"y0":1.32,"y1":1.5}
+{"id":"landing:high-slab","x0":-0.36,"x1":1.85,"z0":-7.82,"z1":-5.02,"y0":1.32,"y1":1.5}
+{"id":"landing-left","x0":-2.57,"x1":-2.47,"z0":-7.72,"z1":-5.42,"y0":1.5,"y1":2.46}
+{"id":"landing-right","x0":1.75,"x1":1.85,"z0":-7.72,"z1":-5.02,"y0":1.5,"y1":2.46}
+{"id":"landing-back","x0":-2.57,"x1":1.85,"z0":-7.82,"z1":-7.72,"y0":1.5,"y1":2.46}
+{"id":"landing-low-front","x0":-0.47,"x1":-0.36,"z0":-5.52,"z1":-5.42,"y0":1.5,"y1":2.46}
+{"id":"landing-low-outside-front","x0":-2.47,"x1":-2.27,"z0":-5.52,"z1":-5.42,"y0":1.5,"y1":2.46}
+{"id":"landing-high-front","x0":-0.36,"x1":-0.25,"z0":-5.12,"z1":-5.02,"y0":1.5,"y1":2.46}
+{"id":"landing-high-outside-front","x0":1.55,"x1":1.75,"z0":-5.12,"z1":-5.02,"y0":1.5,"y1":2.46}
+{"id":"landing-notch-rail","x0":-0.36,"x1":-0.26,"z0":-5.42,"z1":-5.12,"y0":1.5,"y1":2.46}
+{"id":"landing-low-cap","x0":-2.27,"x1":-0.47,"z0":-5.52,"z1":-5.42,"y0":1.5,"y1":2.46}
+{"id":"landing-high-cap","x0":-0.25,"x1":1.55,"z0":-5.12,"z1":-5.02,"y0":1.5,"y1":2.46}
+L stacks:
+{"id":"landing:low-foot:-7.58","x":-2.33,"z":-7.58,"family":"P28","socket":1.32,"tip":-0.08,"length":1.4,"parts":["P28:base:6","P28:segment:80","P28:segment:40","P28:segment:10","P28:head:4"]}
+{"id":"landing:low-foot:-5.66","x":-2.33,"z":-5.66,"family":"P28","socket":1.32,"tip":-0.08,"length":1.4,"parts":["P28:base:6","P28:segment:80","P28:segment:40","P28:segment:10","P28:head:4"]}
+{"id":"landing:high-foot:-7.58","x":1.61,"z":-7.58,"family":"P28","socket":1.32,"tip":-0.08,"length":1.4,"parts":["P28:base:6","P28:segment:80","P28:segment:40","P28:segment:10","P28:head:4"]}
+{"id":"landing:high-foot:-5.26","x":1.61,"z":-5.26,"family":"P28","socket":1.32,"tip":-0.08,"length":1.4,"parts":["P28:base:6","P28:segment:80","P28:segment:40","P28:segment:10","P28:head:4"]}
+Catalogue: {"base":0.06,"head":0.04,"step":0.05,"segments":[0.05,0.1,0.2,0.4,0.8,1.6],"maxSegments":6,"maxLength":3.25,"embedMin":0.02,"embedMax":0.09,"sample":0.1}; rayon corps=0.29; hauteur=2.732
+∅ : aucun cap
+D : deck-front-cap
+L : landing-low-cap,landing-high-cap
+DL : deck-front-cap,landing-low-cap,landing-high-cap
+B : refus
+DB : refus
+LB : landing-high-cap
+DLB : deck-front-cap,landing-high-cap
+H : refus
+DH : refus
+LH : refus
+DLH : landing-low-cap
+BH : refus
+DBH : refus
+LBH : refus
+DLBH : aucun cap
+PASS : dimensions D/L, 8 états légaux, stacks P28 et caps P0c exacts, terrain plat synthétique.

@@ -3,7 +3,7 @@ export {manageClochesSession} from './fours.ts';
 import {chalkAvailable,learnChalk,readArpentage,type Arpentage} from './arpenteur.ts';
 import {clochesApproaches} from './cloches-approaches-trial.ts';
 import {decodeNavigation,launch,navigationPose,tryDock,landBlocksDirectRoute,reefBlocksDirectRoute,type Helm,type NavigationState,type NavPoint} from './navigation.ts';
-import {CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY,CONSTRUCTION_J2_CAPABILITY,CONSTRUCTION_J3_CAPABILITY,CANOPY_SAWING_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,isCoastalCapability,act,atSea,boatPose,futureCarnet,isWet,restore,serialize,setFloorBearing,step,stepOffshoreClock,stepSeaThermalVitals,applyLandEndurance,applyLandThermalVitals,recoverDeathVitals,voyageStatus,worldHeight,gather,place,type Build,type State,type PlacementSurface} from './world.ts';
+import {CONSTRUCTION_MEZZANINE_CAPABILITY,type J6CodecOptions,CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY,CONSTRUCTION_J2_CAPABILITY,CONSTRUCTION_J3_CAPABILITY,CANOPY_SAWING_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,isCoastalCapability,act,atSea,boatPose,futureCarnet,isWet,restore,serialize,setFloorBearing,step,stepOffshoreClock,stepSeaThermalVitals,applyLandEndurance,applyLandThermalVitals,recoverDeathVitals,voyageStatus,worldHeight,gather,place,type Build,type State,type PlacementSurface} from './world.ts';
 
 type ClochesWind='east'|'west';
 type Excursion={nav:NavigationState;foot?:NavPoint;facing?:number;wind?:ClochesWind;rockPress?:number};
@@ -205,25 +205,26 @@ export function saveClochesSession(s:ClochesSession):string{
     requires:[capability,...(s.arpentage?[surveyCapability]:[]),...(s.ferrage?[METAL_CAPABILITY]:[]),...(old.requires??[])],
     cloches:{prior:old.version, ...(s.seen?{seen:true}:{}),...(excursion?{excursion}:{}),...(s.arpentage?{arpentage:s.arpentage}:{}),...(s.ferrage?{ferrage:s.ferrage}:{})}});
 }
-export function futureClochesSession(raw:string):boolean{
+export function futureClochesSession(raw:string,options:J6CodecOptions={}):boolean{
   try {
     const j=JSON.parse(raw);
-    if(j?.version===FERRAGE_SAVE_VERSION)return Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&token!==METAL_CAPABILITY&&token!==CONSTRUCTION_ANGLE_CAPABILITY&&token!==CONSTRUCTION_FLOOR_CAPABILITY&&token!==CONSTRUCTION_CANOPY_CAPABILITY&&token!==CONSTRUCTION_J2_CAPABILITY&&token!==CONSTRUCTION_J3_CAPABILITY&&token!==CANOPY_SAWING_CAPABILITY&&token!==CONSTRUCTION_WINDOW_CAPABILITY&&token!==CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY&&!isCoastalCapability(token));
+    if(j&&options.j6LabCodec!==true&&(Object.hasOwn(j,'j6')||Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_MEZZANINE_CAPABILITY)))return true;
+    if(j?.version===FERRAGE_SAVE_VERSION)return Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&token!==METAL_CAPABILITY&&token!==CONSTRUCTION_ANGLE_CAPABILITY&&token!==CONSTRUCTION_FLOOR_CAPABILITY&&token!==CONSTRUCTION_CANOPY_CAPABILITY&&token!==CONSTRUCTION_J2_CAPABILITY&&token!==CONSTRUCTION_J3_CAPABILITY&&token!==CANOPY_SAWING_CAPABILITY&&token!==CONSTRUCTION_WINDOW_CAPABILITY&&token!==CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY&&!(options.j6LabCodec===true&&token===CONSTRUCTION_MEZZANINE_CAPABILITY)&&!isCoastalCapability(token));
     return j?.version===CLOCHES_SAVE_VERSION
-      ?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==CONSTRUCTION_ANGLE_CAPABILITY&&token!==CONSTRUCTION_FLOOR_CAPABILITY&&token!==CONSTRUCTION_CANOPY_CAPABILITY&&token!==CONSTRUCTION_J2_CAPABILITY&&token!==CONSTRUCTION_J3_CAPABILITY&&token!==CANOPY_SAWING_CAPABILITY&&token!==CONSTRUCTION_WINDOW_CAPABILITY&&token!==CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY&&!isCoastalCapability(token))
-      :j?.version===SURVEY_SAVE_VERSION?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&token!==CONSTRUCTION_ANGLE_CAPABILITY&&token!==CONSTRUCTION_FLOOR_CAPABILITY&&token!==CONSTRUCTION_CANOPY_CAPABILITY&&token!==CONSTRUCTION_J2_CAPABILITY&&token!==CONSTRUCTION_J3_CAPABILITY&&token!==CANOPY_SAWING_CAPABILITY&&token!==CONSTRUCTION_WINDOW_CAPABILITY&&token!==CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY&&!isCoastalCapability(token)):futureCarnet(raw);
+      ?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==CONSTRUCTION_ANGLE_CAPABILITY&&token!==CONSTRUCTION_FLOOR_CAPABILITY&&token!==CONSTRUCTION_CANOPY_CAPABILITY&&token!==CONSTRUCTION_J2_CAPABILITY&&token!==CONSTRUCTION_J3_CAPABILITY&&token!==CANOPY_SAWING_CAPABILITY&&token!==CONSTRUCTION_WINDOW_CAPABILITY&&token!==CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY&&!(options.j6LabCodec===true&&token===CONSTRUCTION_MEZZANINE_CAPABILITY)&&!isCoastalCapability(token))
+      :j?.version===SURVEY_SAVE_VERSION?Array.isArray(j.requires)&&j.requires.some((token:unknown)=>token!==capability&&token!==surveyCapability&&token!==CONSTRUCTION_ANGLE_CAPABILITY&&token!==CONSTRUCTION_FLOOR_CAPABILITY&&token!==CONSTRUCTION_CANOPY_CAPABILITY&&token!==CONSTRUCTION_J2_CAPABILITY&&token!==CONSTRUCTION_J3_CAPABILITY&&token!==CANOPY_SAWING_CAPABILITY&&token!==CONSTRUCTION_WINDOW_CAPABILITY&&token!==CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY&&!(options.j6LabCodec===true&&token===CONSTRUCTION_MEZZANINE_CAPABILITY)&&!isCoastalCapability(token)):futureCarnet(raw,options);
   }catch{return false;}
 }
 const p=(v:unknown):v is NavPoint=>!!v&&typeof v==='object'&&'x'in v&&'z'in v&&Number.isFinite(v.x)&&Number.isFinite(v.z);
-export function readClochesSession(raw:string):ClochesSession|null{
+export function readClochesSession(raw:string,options:J6CodecOptions={}):ClochesSession|null{
   try{
-    if(raw.length>170_000||futureClochesSession(raw))return null;
+    if(raw.length>170_000||futureClochesSession(raw,options))return null;
     const {requires,cloches,...base}=JSON.parse(raw);
     const forge=base.version===FERRAGE_SAVE_VERSION;
     const survey=base.version===SURVEY_SAVE_VERSION||(forge&&cloches?.arpentage!==undefined);
     if(base.version!==CLOCHES_SAVE_VERSION&&!survey&&!forge){
       if(cloches!==undefined)return null; // No incompatible private v6 prototype was released.
-      const world=restore(raw);return world?{world}:null;
+      const world=restore(raw,options);return world?{world}:null;
     }
     const coastal=Array.isArray(requires)?requires.find(isCoastalCapability):undefined;
     const angle=Array.isArray(requires)&&requires.includes(CONSTRUCTION_ANGLE_CAPABILITY);
@@ -234,14 +235,15 @@ export function readClochesSession(raw:string):ClochesSession|null{
     const coveredLot=Array.isArray(requires)&&requires.includes(CANOPY_SAWING_CAPABILITY);
     const windowWall=Array.isArray(requires)&&requires.includes(CONSTRUCTION_WINDOW_CAPABILITY);
     const windowShutters=Array.isArray(requires)&&requires.includes(CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY);
-    const worldRequires=[...(coastal?[coastal]:[]),...(angle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floor?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(canopy?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(j2?[CONSTRUCTION_J2_CAPABILITY]:[]),...(j3?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[]),...(windowShutters?[CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY]:[])];
+    const j6=options.j6LabCodec===true&&Array.isArray(requires)&&requires.includes(CONSTRUCTION_MEZZANINE_CAPABILITY);
+    const worldRequires=[...(coastal?[coastal]:[]),...(angle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floor?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(canopy?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(j2?[CONSTRUCTION_J2_CAPABILITY]:[]),...(j3?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[]),...(windowShutters?[CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY]:[]),...(j6?[CONSTRUCTION_MEZZANINE_CAPABILITY]:[])];
     const expected=[capability,...(survey?[surveyCapability]:[]),...(forge?[METAL_CAPABILITY]:[]),...worldRequires];
     if(!Array.isArray(requires)||requires.length!==expected.length||expected.some((value,i)=>requires[i]!==value)||
       !cloches||typeof cloches!=='object'||![2,3,4,5,6].includes(cloches.prior)||
       (cloches.seen!==undefined&&cloches.seen!==true)||(!cloches.seen&&!cloches.excursion))return null;
     if(cloches.prior!==6&&(base.baseVersion!==undefined||worldRequires.length))return null;
     base.version=cloches.prior;
-    const world=restore(JSON.stringify({...base,...(worldRequires.length?{requires:worldRequires}:{})}));
+    const world=restore(JSON.stringify({...base,...(worldRequires.length?{requires:worldRequires}:{})}),options);
     if(!world||!world.shoalVisited)return null;
     const s:ClochesSession={world,...(cloches.seen?{seen:true}:{})};
     if(survey){

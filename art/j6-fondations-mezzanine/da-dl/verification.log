@@ -1,0 +1,39 @@
+J6_D_Dalle 996 <= 1100 triangles
+J6_L_Palier 1068 <= 1400 triangles
+J6_D_CapAvant 96 <= 100 triangles
+J6_L_CapBas 96 <= 100 triangles
+J6_L_CapHaut 96 <= 100 triangles
+P28_Base_006 24 <= 96 triangles
+P28_Coiffe_004 24 <= 96 triangles
+P28_Segment_005 12 <= 64 triangles
+P28_Segment_010 12 <= 64 triangles
+P28_Segment_020 36 <= 64 triangles
+P28_Segment_040 36 <= 64 triangles
+P28_Segment_080 36 <= 64 triangles
+P28_Segment_160 36 <= 64 triangles
+GLB: 312380 octets; source/atlas/noms exacts, 13 nodes/13 primitives identité, UV/NORMAL/POSITION, 1 matériau et PNG auteur J2 bit-identique.
+214 composants source éditables, UV, faces portantes pleines, zéro chevauchement positif, AABB par volume P0c exactes.
+SOURCE BLENDER PASS {'triangles': 2568, 'underside': 4095, 'walk': 6615, 'plank_seams': 561, 'rails': 2740, 'L_seam': 497, 'L_clear': 284, 'sockets': 392, 'module_faces': 784, 'stack_top_bottom': 3200, 'stack_joints': 9216, 'stacks': 64, 'state_slabs': 16, 'state_caps': 48, 'state_supports': 64, 'states': 8, 'bearing_planes': 88}
+17:05:47 | INFO: Data are loaded, start creating Blender stuff
+17:05:47 | INFO: Blender create Mesh node J6_D_Dalle
+17:05:47 | INFO: Blender create Mesh node J6_L_Palier
+17:05:47 | INFO: Blender create Mesh node J6_D_CapAvant
+17:05:47 | INFO: Blender create Mesh node J6_L_CapBas
+17:05:47 | INFO: Blender create Mesh node J6_L_CapHaut
+17:05:47 | INFO: Blender create Mesh node P28_Base_006
+17:05:47 | INFO: Blender create Mesh node P28_Coiffe_004
+17:05:47 | INFO: Blender create Mesh node P28_Segment_005
+17:05:47 | INFO: Blender create Mesh node P28_Segment_010
+17:05:47 | INFO: Blender create Mesh node P28_Segment_020
+17:05:47 | INFO: Blender create Mesh node P28_Segment_040
+17:05:47 | INFO: Blender create Mesh node P28_Segment_080
+17:05:47 | INFO: Blender create Mesh node P28_Segment_160
+17:05:47 | INFO: glTF import finished in 0.02s
+REIMPORT GLB PASS {'triangles': 2568, 'underside': 4095, 'walk': 6615, 'plank_seams': 561, 'rails': 2740, 'L_seam': 497, 'L_clear': 284, 'sockets': 392, 'module_faces': 784, 'stack_top_bottom': 3200, 'stack_joints': 9216, 'stacks': 64, 'state_slabs': 16, 'state_caps': 48, 'state_supports': 64, 'states': 8, 'bearing_planes': 88}
+ConstructionJ6_DL.blend 71497c5843b630d338b2d6f1db85fc6c23944cbc08800478be453a8909ad2f3a
+construction-j6-dl.glb e4f4502805839baab382da93b676301792ff527c6ed5ef14f2c4112e72d31d67
+PASS complet art D/L P28, deux vrais jeux de maillages, 64+64 piles et 8+8 projections d’états ; aucun test de jeu/terrain/placement/runtime.
+Blender 4.3.2
+Read blend: "[atelier J6 cloud]/ConstructionJ6_DL.blend"
+
+Blender quit
