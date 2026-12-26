@@ -364,7 +364,7 @@ const alpineCandidateEnabled=import.meta.env.PROD&&import.meta.env.MODE==='alpin
 const alpineEnabled=alpineLabEnabled||alpineCandidateEnabled;
 let alpineApp:ReturnType<typeof import('./alpine-app.ts').createAlpineApp>|undefined,alpineTitleLock=false;
 const alpineBorrowEnabled=alpineEnabled&&new URLSearchParams(location.search).get('ordinary-borrow')==='1';
-let borrowedOrdinary:OrdinaryCompositeLease|null=null,borrowedClosing=false;
+let borrowedOrdinary:OrdinaryCompositeLease|null=null,borrowedClosing=false,borrowedAbandonArmed=false;
 let historicalOrdinarySource:{slotId:string;session:ClochesSession;writer:ReturnType<typeof slotWriter>}|null=null;
 function ordinaryUiBlocked(){return borrowedOrdinary?!borrowedOrdinary.active():transferGate.locked()||alpineTitleLock;}
 const localSupplyFooter=createLocalSupplyFooter(()=>$('book-note').textContent??'',text=>{$('book-note').textContent=text;});
@@ -581,7 +581,7 @@ onOrdinaryAssetStatus('floor-bearing-mounted-status',refreshFloorUI);
 function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden&&!(cablePreserveEntry&&cableTransitBarrier())){boatSavePending=false;save();}}
  function mountBorrowedOrdinary(lease:OrdinaryCompositeLease){
   if(!isOrdinaryCompositeLease(lease)||!lease.active()||borrowedOrdinary||!alpineBorrowEnabled||!heroReady())return false;
-  borrowedOrdinary=lease;borrowedClosing=false;localSupplyUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
+  borrowedOrdinary=lease;borrowedClosing=false;borrowedAbandonArmed=false;$('return-title').textContent='Retour au titre';localSupplyUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
   watching=null;routeExpanded=false;followingColdHalt=false;windowPreserveRaw=null;
   s=lease.session.cloches.world;session=lease.session.cloches;lastFerrureKey='';started=true;scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();
   j2PreserveEntry=j2Blocked();cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
@@ -591,10 +591,18 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
  }
  async function closeBorrowedToTitle(){
   const lease=borrowedOrdinary;if(!lease||borrowedClosing||menu.hidden)return;
-  if(lease.conflict()){feedback('Carnet alpin en conflit · exporte la dernière copie enregistrée avant rechargement. Aucun ancien emplacement n’a été écrasé.',false);return;}
+  if(lease.conflict()){if(!borrowedAbandonArmed){borrowedAbandonArmed=true;$('return-title').textContent='Confirmer le retour sans progression non enregistrée';feedback('Carnet alpin en conflit · exporte la dernière copie enregistrée. Confirme seulement pour abandonner la progression non enregistrée.',false);return;}borrowedClosing=true;try{if(await lease.abandon(true))location.reload();else feedback('Carnet encore occupé · réessaie.',false);}finally{borrowedClosing=false;}return;}
   borrowedClosing=true;lockControls();feedback('Enregistrement du carnet alpin en cours…');
   try{const acknowledged=await lease.close();if(!acknowledged){feedback('Sauvegarde non confirmée · le carnet reste ouvert.',false);return;}location.reload();}
   finally{borrowedClosing=false;}
+ }
+ async function detachBorrowedForRoute(lease:OrdinaryCompositeLease){
+  if(borrowedOrdinary!==lease||borrowedClosing||!lease.active()||blocked()||buildActive())return null;
+  borrowedClosing=true;stopOrbit();stopBuildTap();stopMovement();watching=null;localSupplyUI.clear();
+  try{const acknowledged=await lease.close();if(!acknowledged)return null;
+   if(borrowedOrdinary!==lease)return null;
+   borrowedOrdinary=null;alpineTitleLock=true;lag=0;previousMotion=undefined;document.body.classList.add('alpine-active');return acknowledged;
+  }finally{borrowedClosing=false;}
  }
  async function exportBorrowed(){const lease=borrowedOrdinary;if(!lease||borrowedClosing)return;if(lease.active()&&!await lease.save()){feedback('Sauvegarde non confirmée. Export de la dernière copie enregistrée.',false);}const raw=await lease.exportCopy();if(raw&&borrowedOrdinary===lease)download(raw,'duskvarn-carnet-alpin-'+lease.acknowledged().id);else feedback('Export de la paire indisponible.',false);}
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
@@ -2619,7 +2627,7 @@ try{scene=alpineEnabled?makeRenderer(canvas,{alpineLab:true}):makeRenderer(canva
   throw new Error('Duskvarn ne dispose pas de WebGL.');
 }
 if(alpineEnabled)void import('./alpine-app.ts').then(({createAlpineApp})=>{
-  alpineApp=createAlpineApp({borrowEnabled:alpineBorrowEnabled,mountOrdinary:mountBorrowedOrdinary,borrowed:()=>borrowedOrdinary,mountain:()=>scene.labMountainView?.()??null,gate:transferGate,host:()=>scene.labAlpineHost?.()??Promise.resolve(null),ordinary:()=>started?session:null,title:()=>!started&&!intro.hidden,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
+  alpineApp=createAlpineApp({borrowEnabled:alpineBorrowEnabled,mountOrdinary:mountBorrowedOrdinary,borrowed:()=>borrowedOrdinary,borrowedRouteAvailable:()=>!borrowedClosing&&!blocked()&&!buildActive(),detachBorrowedForRoute,mountain:()=>scene.labMountainView?.()??null,gate:transferGate,host:()=>scene.labAlpineHost?.()??Promise.resolve(null),ordinary:()=>started?session:null,title:()=>!started&&!intro.hidden,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
 });
 showSave();heroEntry();
 if(seedBox.value==='')seedBox.value=String(seedDefault);

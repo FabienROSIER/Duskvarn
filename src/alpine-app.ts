@@ -26,7 +26,7 @@ type DentRuntime=NonNullable<ReturnType<DentalOwner['activateRuntime']>>;
 type MassifController=ReturnType<typeof createMassifTargetAdoption>;
 type MassifOwner=NonNullable<ReturnType<MassifController['current']>>;
 type MountainView={mode():string|null;select(want:boolean,side?:-1|1):boolean;snapshot():{mode:string;cameraId:string;halfY:number;width:number;height:number;body:{inside:boolean;height:number}|null}|null};
-type Ports={borrowEnabled?:boolean;mountOrdinary?(lease:OrdinaryCompositeLease):boolean;borrowed?():OrdinaryCompositeLease|null;mountain():MountainView|null;gate:Gate;host():Promise<CanonicalAlpineHost|null>;ordinary():ClochesSession|null;title():boolean;beginTitleLock():boolean;endTitleLock():void;viewAngle():number;turn(delta:number):void;zoom(delta:number):void};
+type Ports={borrowEnabled?:boolean;mountOrdinary?(lease:OrdinaryCompositeLease):boolean;borrowed?():OrdinaryCompositeLease|null;borrowedRouteAvailable?():boolean;detachBorrowedForRoute?(lease:OrdinaryCompositeLease):Promise<ExpeditionRecord|null>;mountain():MountainView|null;gate:Gate;host():Promise<CanonicalAlpineHost|null>;ordinary():ClochesSession|null;title():boolean;beginTitleLock():boolean;endTitleLock():void;viewAngle():number;turn(delta:number):void;zoom(delta:number):void};
 const css=`
 #alpine-entry,#alpine-resume{position:fixed;z-index:110;left:8px;top:8px;max-width:min(360px,calc(100vw - 16px));background:#182429ee;color:#f5ead6;border:1px solid #e2b875;border-radius:10px;padding:8px}
 #alpine-entry{top:auto;bottom:104px}
@@ -166,10 +166,25 @@ export function createAlpineApp(ports:Ports){
   }catch{rows.textContent='Carnets alpins indisponibles.';}finally{refreshing=false;}
  }
  function ordinaryFrame(){
-  if(ports.borrowed?.()){entry.hidden=resume.hidden=true;return;}
+  const lease=ports.borrowed?.();if(lease){resume.hidden=true;entry.hidden=busy||!lease.active()||!ports.borrowedRouteAvailable?.()||!nativeDentPassage(lease.session);entryButton.textContent='Reprendre la passe Dent Blanche';return;}
   if(active()||busy||ports.gate.locked())return;
   const now=performance.now();if(now-lastOrdinary<200)return;lastOrdinary=now;
   const ordinary=ports.ordinary();entry.hidden=!ordinary||!nativeDentPassage(expeditionSession(ordinary));resume.hidden=!ports.title();
+ }
+ async function reenterBorrowed(lease:OrdinaryCompositeLease){
+  if(busy||active()||!ports.detachBorrowedForRoute||!ports.borrowedRouteAvailable?.()||!nativeDentPassage(lease.session))return;
+  busy=true;entryButton.disabled=true;let released=false;let owner:ReturnType<ReturnType<typeof createCanonicalDentResume>['current']>=null;
+  try{
+   const row=await ports.detachBorrowedForRoute(lease);if(!row){entryButton.textContent='Sauvegarde non confirmée · Réessayer';return;}released=true;
+   host=await ports.host();if(!host)throw Error('Rendu indisponible');
+   if(lease.kind==='dent'){
+    if((await massifRepo.list()).some(r=>r.origin==='dent-'+row.id))throw Error('Suite Massif');
+    const direct=createCanonicalDentResume(dentRepo,host);owner=await direct.open(row,true);const rt=owner?.activateRuntime();
+    if(!rt||!host.draw(rt,0)||(await massifRepo.list()).some(r=>r.origin==='dent-'+row.id))throw Error('Dent à préserver');
+    dent=rt;massif=null;paused=false;displayActive();busy=false;await dentCommand('travel');
+   }else{if(!await adopt(row))throw Error('Massif à préserver');busy=false;await command('travel');}
+  }catch{if(owner)await owner.abandon(true);controller?.close();controller=null;if(released)showRecovery('Carnet sauvé · Reprends-le au titre.');}
+  finally{busy=false;entryButton.disabled=false;if(released)refreshHud();}
  }
  async function enterDent(){
   if(busy||active()||!ports.ordinary()||!nativeDentPassage(expeditionSession(ports.ordinary()!)))return;
@@ -342,7 +357,7 @@ export function createAlpineApp(ports:Ports){
   if(action==='field-strike'){if(!fieldStrike.hidden&&!fieldStrike.disabled)void fieldNow({kind:'attack'});return;}
   if(campMode){if(busy)return;if(action==='camp-cancel'){clearCamp();notice='Pose annulée.';refreshHud();return;}if(action==='camp-place'){void applyCamp();return;}if(['camp-rotate','cam-left','cam-right','cam-in','cam-out'].includes(action))campCameraAction(action);return;}
   if(action==='camp-roof'||action==='camp-fire'){beginCamp(action==='camp-roof'?'toit':'feu');return;}
-  if(action==='enter-dent'){void enterDent();return;}if(action==='refresh'){void refreshRows();return;}if(action.startsWith('resume-')){void resumeRow(Number(action.slice(7)));return;}
+  if(action==='enter-dent'){const lease=ports.borrowed?.();if(lease)void reenterBorrowed(lease);else void enterDent();return;}if(action==='refresh'){void refreshRows();return;}if(action.startsWith('resume-')){void resumeRow(Number(action.slice(7)));return;}
   if(action==='pause'){pauseNow();return;}if(action==='quit'){void saveNow(true);return;}if(action==='save'){void saveNow();return;}
   if(busy||paused)return;
   if(action==='act')actNow();else if(action==='massif'){if(dent)void enterMassif();else void command('travel');}else if(action==='dent'){if(dent)void dentCommand('travel');else void command('travel');}else if(action==='pass-chenal'||action==='pass-large'){const pass=action==='pass-chenal'?'chenal':'large';if(dent)void dentCommand(pass);else void command('ordinaryPassage',pass);}else if(action==='repair'||action==='cape')void command(action);

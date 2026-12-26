@@ -178,3 +178,14 @@ export async function makeTrialBorrowFullUiRepo(){
   const row=await q.repo.save(q.row,saveExpedition(s));return {repo:q.repo,row,target,close:q.close};
  }catch(e){q.close();throw e;}
 }
+
+/** A previously visited Dent, actually docked back to Goulet and resailed to
+ * the native north gate. The browser alone commits the second expedition. */
+export async function makeTrialBorrowReentryRow(){
+ const dB=db(),repo=makeDentLabRepository(dB.driver);try{
+  const start=await makeTrialDentReturnRow();let row=await repo.importCopy(JSON.stringify({format:'duskvarn-dent-pair.v1',record:start}),true);const read=readNativeDentSave(row.primary);assert.ok(read.kind==='composite');const s=read.session,w=s.cloches.world,d=dentIsland(w.seed),dock=w.chart.docks.shoal;
+  assert.ok(interactNativeDent(s).ok);assert.equal(s.dent?.trip,undefined);assert.equal(s.dent?.seen,true);assert.ok(interactClochesSession(s.cloches).ok);
+  for(const q of [{x:dock.berth.x-12,z:dock.berth.z},{x:dock.berth.x-12,z:-30},{x:d.center.x,z:-30}]){let reached=false;for(let i=0;i<22000;i++){const p=poseClochesSession(s.cloches),dx=q.x-p.x,dz=q.z-p.z,L=Math.hypot(dx,dz);if(L<.87&&Math.abs(p.speed)<.35){reached=true;break;}const a=Math.atan2(dx,dz)-p.heading,delta=Math.atan2(Math.sin(a),Math.cos(a));stepExpeditionSession(s,1/60,{steer:Math.max(-1,Math.min(1,delta*3)),throttle:Math.abs(delta)<.3&&L>.74?Math.min(.75,L*.48):0});}assert.ok(reached);}
+  assert.ok(nativeDentPassage(s));assert.equal(w.died,0);assert.equal(s.dent?.trip,undefined);row=await repo.save(row,saveExpedition(s));return structuredClone(row);
+ }finally{dB.close();}
+}
