@@ -963,6 +963,18 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
   const blocks=(q:P,r=PLAYER_CLEARANCE)=>!!footprint&&bodies.some(body=>occupied(body,footprint.local(q),r));
   if(blocks(s.player))
     return refused('Tu te tiens sur l’emplacement');
+  if(footprint&&s.region==='shoal'&&s.shoalVisited){
+    // Reserve the actual command and one native walking line on the future
+    // or lowered service deck, including its short approaches. Not the whole
+    // terrace: decorative floors and free plots outside this line remain legal.
+    const site=aiguillesService(s.seed),bridge=site.bridge,toWorld=(q:P)=>islandToWorld(s.seed,'shoal',q);
+    const from=toWorld({x:bridge.x-bridge.width/2-1,z:bridge.z});
+    const to=toWorld({x:bridge.x+bridge.width/2+.5,z:bridge.z});
+    // Clearance .29 m also encloses the authored lever base (±.20 m in X/Z).
+    if(blocks(toWorld(site.leverModel))||blocks(from)||blocks(to)||
+      bodies.some(body=>sweep(body,footprint.local(from),footprint.local(to),PLAYER_CLEARANCE)))
+      return refused('Laisse libres le levier et le passage de service des Aiguilles.');
+  }
   if(paroi(kind)&&(s.region==='shoal'||navigationUnlocked(s))&&dist(p,s.chart.docks[s.region].land)<3.35)
     return refused('Garde la cale dégagée.');
   if(s.region==='shoal'&&s.shoalVisited){
@@ -988,6 +1000,11 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
     if(landingFoot(s,ponton)&&!landingFoot(s,ponton,q=>dist(p,q)<(kind==='auvent'?CANOPY_POST_RADIUS:2)&&blocks(q)))return refused('Laisse un passage libre au ponton de l’Aulnaie.');
   }
   if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&(dist(n,p)<1.17||kind==='auvent'&&(()=>{const q=frame(p,-a).local(n);return Math.abs(q.x)<2.10+.64&&q.z>-1.90-.64&&q.z<2.10+.64;})())))return refused('Tronc sur l’emplacement');
+  // Ordinary solid buildings must not occupy a still-active physical rock.
+  // Reuse the walking footprint and radius; the destination-only check keeps
+  // old overlapping saves readable and allows leaving that historic overlap.
+  if(kind!=='auvent'&&footprint&&nodesOn(s,s.region).some(n=>n.kind==='pierre'&&solidRadius(n)>0&&occupied(bodies[0],footprint.local(n),solidRadius(n))))
+    return refused('Rocher sur l’emplacement.');
   return accepted('Emplacement valide');
 }
 export function canPlace(s:State,kind:Build,p:P&{angleSol?:number},a=0,allowCrate=false,metalFeet=false,placementSurface:PlacementSurface={kind:'ground'}):Result{

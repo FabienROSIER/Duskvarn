@@ -24,7 +24,7 @@ import {atelierAssetBarrier} from './ateliers-display.ts';
 import {constructionAssetBarrier,productionAssetBarrier,roofAssetBarrier} from './construction-display.ts';
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
 import {createPassiveNoticePlacement} from './passive-notice-placement.ts';
-import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
+import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,clochesFootHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
 import {emptySlot,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
@@ -1288,9 +1288,9 @@ function hud(){
     actionButton.disabled=trip.atSea&&!trip.action||forgeModelBlocked();
     actionButton.classList.toggle('primary',(trip.action||learn||!!work?.ready)&&!blocked()&&!canotEmbarkBarrier(session,canotReady()));
     const localBar=clochesBarHint(session,matchMedia('(pointer:coarse)').matches,trip);
-    const fieldText=localBar?.text??(work?work.hint:learn?'Calcaire friable · étudie sa trace':'Au sec à terre · le canot reste au quai');
+    const fieldText=localBar?.text??clochesFootHint(session,work?work.hint:learn?'Calcaire friable · étudie sa trace':undefined)??'Canot au mouillage';
     const quaiText=s.player.temp>35&&!work&&!learn?clochesQuayStatusHint(trip,canvas.dataset.quaiCloches):null;
-    bearing(hint,quaiText?(trip.atSea?fieldText:'Canot au mouillage')+' · '+quaiText:fieldText,
+    bearing(hint,quaiText?fieldText+' · '+quaiText:fieldText,
       (localBar&&!localBar.bearing)||learn||work?null:screenOctant(trip.target.x-trip.player.x,trip.target.z-trip.player.z,azimuth));
     if(surveying&&s.player.temp>35)hint.hidden=true;
     surveyHud();return;

@@ -3,7 +3,7 @@ export {manageClochesSession} from './fours.ts';
 import {chalkAvailable,learnChalk,readArpentage,type Arpentage} from './arpenteur.ts';
 import {clochesApproaches} from './cloches-approaches-trial.ts';
 import {decodeNavigation,launch,navigationPose,tryDock,landBlocksDirectRoute,reefBlocksDirectRoute,type Helm,type NavigationState,type NavPoint} from './navigation.ts';
-import {CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY,CONSTRUCTION_J2_CAPABILITY,CONSTRUCTION_J3_CAPABILITY,CANOPY_SAWING_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,isCoastalCapability,act,atSea,boatPose,futureCarnet,restore,serialize,setFloorBearing,step,stepOffshoreClock,stepSeaThermalVitals,applyLandThermalVitals,recoverDeathVitals,voyageStatus,worldHeight,gather,place,type Build,type State,type PlacementSurface} from './world.ts';
+import {CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY,CONSTRUCTION_J2_CAPABILITY,CONSTRUCTION_J3_CAPABILITY,CANOPY_SAWING_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,isCoastalCapability,act,atSea,boatPose,futureCarnet,isWet,restore,serialize,setFloorBearing,step,stepOffshoreClock,stepSeaThermalVitals,applyLandThermalVitals,recoverDeathVitals,voyageStatus,worldHeight,gather,place,type Build,type State,type PlacementSurface} from './world.ts';
 
 type ClochesWind='east'|'west';
 type Excursion={nav:NavigationState;foot?:NavPoint;facing?:number;wind?:ClochesWind;rockPress?:number};
@@ -79,6 +79,17 @@ export function clochesBarHint(s:ClochesSession,touch:boolean,trip=presentationC
   if(local&&Math.abs(p.speed)<=.9&&misaligned)
     return {text:(obstructed?'Barre':'Cap '+name)+' · '+(touch?'pivote gauche/droite':'pivote Q/D ou ←/→'),bearing:!obstructed};
   return {text:name?'Barre · mouillage '+(name==='Goulet'?'du Goulet':'des Cloches'):'Barre · mouillage',bearing:!obstructed};
+}
+/** Information au sol, issue du même abri et de la même météo que les vitaux.
+ * N'annonce pas un refuge inaccessible et laisse intact le geste du poste local. */
+export function clochesFootHint(s:ClochesSession,actionHint?:string):string|null{
+  if(s.excursion?.nav.mode!=='moored')return null;
+  const {covered,fire}=forgeWarmth(s),cold=s.world.player.temp<=35,wet=isWet(s.world.t);
+  const exposure=fire?'foyer abrité':covered?'à couvert':wet?'pluie · à découvert':'à découvert';
+  if(cold)return 'Froid · '+exposure+' · '+(actionHint??'canot au quai');
+  if(wet&&!covered)return 'Pluie · à découvert · '+(actionHint??'canot au quai');
+  if(actionHint!==undefined)return actionHint;
+  return (fire?'Foyer abrité':covered?'À couvert':'À terre')+' · canot au quai';
 }
 /** Region-local nodes are intentionally empty in this vertical slice. Never infer them from x. */
 export const clochesAllowsConstruction=(s:ClochesSession)=>!s.excursion;
