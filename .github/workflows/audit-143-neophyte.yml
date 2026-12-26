@@ -44,8 +44,32 @@ jobs:
             await drag(28,28,700);await shot('A03-joystick-SE');
             const dist=async()=>Number((await page.locator('body').innerText()).match(/Cherche\s*:\s*fibres\s*·\s*(\d+)\s*m/)?.[1]??NaN);
             let before=await dist();for(let i=0;i<6&&before>2;i++){await drag(28,28,700);await shot('A03-extra-'+i);const after=await dist();if(!Number.isFinite(after)||after>=before)break;before=after;}
-            await tap('Agir');await shot('A04-agir');
-            await tap('Fabriquer');await shot('A05-fabriquer');
+            await page.touchscreen.tap(714,267);await page.waitForTimeout(250);await shot('B01-cueillette');
+            const ui=()=>page.locator('body').innerText();
+            const guide=async()=>{const t=await ui();const m=t.match(/Cherche\s*:\s*([^·\n]+)\s*·\s*(?:encore\s*)?(\d+)\s*m/);return m?{name:m[1].trim(),d:+m[2]}:null};
+            const action=()=>page.evaluate(()=>{const b=document.elementFromPoint(714,267)?.closest('button');return b?.innerText.trim()||b?.getAttribute('aria-label')||''});
+            const dirs=[[40,0],[28,-28],[0,-40],[-28,-28],[-40,0],[-28,28],[0,40],[28,28]];
+            let last=0;
+            for(let i=0;i<30;i++){
+              const t=await ui();if(!/Fabrique une hache/.test(t)||!/manque/.test(t))break;
+              const a=await action();
+              if(/^(Cueillir|Ramasser|Récolter|Prendre|Collecter|Relever)/i.test(a)){await page.touchscreen.tap(714,267);await page.waitForTimeout(250);await shot('B-recolte-'+i);continue;}
+              const g=await guide();if(!g){await shot('B-guide-inconnu-'+i);break;}
+              let ok=false;
+              for(const d of [...Array(8)].map((_,j)=>(last+j)%8)){
+                const [dx,dy]=dirs[d],ms=g.d<=3?350:600;
+                await drag(dx,dy,ms);const after=await guide(),aa=await action();
+                if(!after||after.name!==g.name||after.d<g.d||/^(Cueillir|Ramasser|Récolter|Prendre|Collecter|Relever)/i.test(aa)){last=d;ok=true;await shot('B-direction-'+i+'-'+d);break;}
+                await drag(-dx,-dy,ms);
+              }
+              if(!ok){await shot('B-perdu-'+i);break;}
+            }
+            await tap('Fabriquer');await shot('B-fabriquer');
+            const axe=page.getByRole('button',{name:/fabriquer.*hache|hache de silex/i}).filter({visible:true});
+            const n=await axe.count();
+            history.push({axeVisible:n});
+            if(n===1&&await axe.isEnabled()){await axe.tap({timeout:3000});await shot('B-hache-confirmee');}
+            else {history.push({buttons:await page.getByRole('button').filter({visible:true}).allTextContents()});}
           }catch(e){history.push({error:String(e)});await shot('failure');throw e;}finally{await writeFile('novice-evidence/history.json',JSON.stringify({history,errors},null,2));await browser.close();}
           JS
       - uses: actions/upload-artifact@v4
