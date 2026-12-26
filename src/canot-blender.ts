@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {releaseStaticModel} from './detruire-maillage.ts';
+import {isCanonicalLabReader,type CanonicalLabReader} from './canonical-lab-assets.ts';
 
 const contract={
   hull:[1193,[-.806874,-.227410,-1.751114],[.806874,1.16,1.975621]],
@@ -11,8 +12,12 @@ type PartName=keyof typeof contract;
 type Part=T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>;
 type Parts=Record<PartName,Part>;
 
-export async function makeCanot(url:string){
-  const {scene}=await new GLTFLoader().loadAsync(url);
+const canonicalBoats=new WeakMap<object,CanonicalLabReader>();
+export const isCanonicalLabBoat=(boat:unknown,reader:CanonicalLabReader)=>!!boat&&typeof boat==='object'&&canonicalBoats.get(boat)===reader;
+export async function makeCanot(url:string,reader?:CanonicalLabReader){
+  if(reader&&!isCanonicalLabReader(reader))throw Error('Lecteur canonique non émis.');
+  const scene=reader?await reader.load('boat',url):(await new GLTFLoader().loadAsync(url)).scene;
+  const release=()=>reader?reader.dispose(scene):releaseStaticModel(scene);
   const parts:Partial<Parts>={};
   let valid=true;
   const near=(a:number,b:number)=>Number.isFinite(a)&&Math.abs(a-b)<1e-5;
@@ -36,9 +41,9 @@ export async function makeCanot(url:string){
   });
   const a=parts.hull;
   if(!valid||!a||parts.port?.material!==a.material||parts.starboard?.material!==a.material){
-    releaseStaticModel(scene);throw Error('Canot : géométrie, pivots ou atlas hors contrat');
+    release();throw Error('Canot : géométrie, pivots ou atlas hors contrat');
   }
   // Conserver la lecture facettée des maillages du Rivage.
   a.material.flatShading=true;
-  return {parts:parts as Parts,dispose:()=>releaseStaticModel(scene)};
+  const model={parts:parts as Parts,source:scene,dispose:release};if(reader)canonicalBoats.set(model,reader);return model;
 }

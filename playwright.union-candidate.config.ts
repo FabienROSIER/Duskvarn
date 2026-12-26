@@ -1,0 +1,3 @@
+import {defineConfig} from '@playwright/test';
+const port=process.env.DUSK_UNION_TEST_PORT??'49171',origin='http://127.0.0.1:'+port;
+export default defineConfig({testDir:'experiments/j6-massif-union-candidate',testMatch:'*.spec.ts',workers:1,retries:0,timeout:420000,expect:{timeout:12000},use:{viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce',baseURL:origin,trace:'retain-on-failure',launchOptions:{args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']}},webServer:{command:'npm exec -- vite preview --outDir dist-union-candidate --host 127.0.0.1 --port '+port+' --strictPort',url:origin,reuseExistingServer:false,timeout:20000}});

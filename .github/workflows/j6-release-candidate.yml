@@ -1,0 +1,45 @@
+name: Essais navigateur J6 candidat ordinaire
+on:
+  push:
+    branches:
+      - dot/lab-j6-release-candidate-26dec
+      - dot/lab-j6-rebase-141-26dec
+permissions:
+  contents: read
+jobs:
+  j6-ordinary-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build standard .142 actif, mode hors admission inactif, candidat compilé séparément
+        run: |
+          npm exec -- vite build --outDir dist-default-check
+          test "$(find dist-default-check -name 'construction-j6-*.glb' | wc -l)" -eq 2
+          npm exec -- vite build --mode j6-disabled-check --outDir dist-disabled-check
+          test "$(find dist-disabled-check -name 'construction-j6-*.glb' | wc -l)" -eq 0
+          npm exec -- vite build --mode j6-release-candidate --outDir dist-j6-release
+          test "$(find dist-j6-release -name 'construction-j6-*.glb' | wc -l)" -eq 2
+      - run: npx playwright install --with-deps chromium
+      - name: Vrais gestes et reprise à URL et stockage ordinaires sur build compilé
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: j6-release-results.json
+        run: npx playwright test --config playwright.j6-release.config.ts --forbid-only --workers=1 --retries=0 --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: j6-ordinary-candidate-proof-${{ github.run_attempt }}
+          path: |
+            j6-release-results.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7

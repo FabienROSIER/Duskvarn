@@ -1,0 +1,487 @@
+{
+  "source": "3caaec6887c75fecd41ebaffd78d778d267dc813",
+  "sourceTree": "cc3fc32612d0872b0f210d5bccf20d0abf99d979",
+  "copyPolicy": "add-only, byte-exact Git blobs",
+  "files": [
+    {
+      "path": "art/abri-alpin-m3-prospectif/AbriAlpinM3.blend",
+      "sha": "14da384b5a72d9ed93538d68ffb4327611c63564",
+      "size": 193668
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/AbriAlpinM3.glb",
+      "sha": "637628bdf480618e935d9f3a56dd1f12eb09d5a0",
+      "size": 147340
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/alpin-albedo.jpg",
+      "sha": "bfbc2796b38006ba6416dbf1dde5180600674bb3",
+      "size": 72360
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/atlas.py",
+      "sha": "5fc96801dbfd55c455ea6c050bdc97169f3b3966",
+      "size": 1024
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/comparatif.jpg",
+      "sha": "90cf93c724cf0d681bc7ac7dc4b4f676cf5b99e1",
+      "size": 57680
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/planche.svg",
+      "sha": "4eaec5b3796658acf062284dc86b12a4721472b0",
+      "size": 3516
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/README.md",
+      "sha": "439614e8011dc1a7763747f0d0ad7e11a20a967a",
+      "size": 2303
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/sculpter.py",
+      "sha": "3520856deaaa398c9ff401e7937916c20fca6c73",
+      "size": 3176
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/sites-recovered.json",
+      "sha": "37de1afb0cba55b36bdae9213e9c4fa0592aa570",
+      "size": 103232
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/studio.py",
+      "sha": "3b256428235eceb24161539945dd3ad776fd1238",
+      "size": 3488
+    },
+    {
+      "path": "art/abri-alpin-m3-prospectif/verifier.py",
+      "sha": "eb890142159931b55872bcc74e53c3596f349cd9",
+      "size": 3142
+    },
+    {
+      "path": "art/ancien-chantier/AncienChantier.blend",
+      "sha": "aebb9969455674551fc577b388b7a8cc821fb3f5",
+      "size": 162201
+    },
+    {
+      "path": "art/ancien-chantier/contacts.py",
+      "sha": "90116fa8a06ffcb61d246699e33f95c0dd840bb3",
+      "size": 2026
+    },
+    {
+      "path": "art/ancien-chantier/exporter.py",
+      "sha": "ce8d9d0ca049c2297b8c45c1bdafa844bd510ec3",
+      "size": 2253
+    },
+    {
+      "path": "art/ancien-chantier/peindre.py",
+      "sha": "77e598c4a18836d1c86afe5021911d16239e5cf2",
+      "size": 1416
+    },
+    {
+      "path": "art/ancien-chantier/planche.py",
+      "sha": "a65f42277fff0ca12cdeeafbcd4b14c82f82d923",
+      "size": 5413
+    },
+    {
+      "path": "art/ancien-chantier/planche.svg",
+      "sha": "a5fbee6fc2fa810cf70e6ec7d194f342657f89f8",
+      "size": 26038
+    },
+    {
+      "path": "art/ancien-chantier/README.md",
+      "sha": "005213a16906e3e611cbaeeb3cb8d30f801a0d98",
+      "size": 6133
+    },
+    {
+      "path": "art/ancien-chantier/reexport.py",
+      "sha": "c7b43eeb7f91a4d66aa15a389927856b7a59dd72",
+      "size": 168
+    },
+    {
+      "path": "art/ancien-chantier/studio-320.jpg",
+      "sha": "2e999a46ce317980edbc508fd15af1721397b89e",
+      "size": 57152
+    },
+    {
+      "path": "art/ancien-chantier/studio-42-repare-close.jpg",
+      "sha": "6267c9e5868d296203b357f78a8462b311f1146d",
+      "size": 54121
+    },
+    {
+      "path": "art/ancien-chantier/studio-42-ruine-close.jpg",
+      "sha": "c31e522e4db0497bca836760e402704beb62ebc5",
+      "size": 54590
+    },
+    {
+      "path": "art/ancien-chantier/studio-ground.ts",
+      "sha": "7cec11d0b44600fca63325167b07daa360dd33ca",
+      "size": 879
+    },
+    {
+      "path": "art/ancien-chantier/studio-LOS.jpg",
+      "sha": "eb9276a0fe4d6c2564ecf476f967763cd3ac5b06",
+      "size": 178883
+    },
+    {
+      "path": "art/ancien-chantier/studio.py",
+      "sha": "009dc241891871cdb28f6ea98d939e0433df80e5",
+      "size": 4739
+    },
+    {
+      "path": "art/ancien-chantier/textures/chantier-atlas.png",
+      "sha": "da7b07d6f5785bcf72be7e44260efb7bb04d30ae",
+      "size": 72057
+    },
+    {
+      "path": "art/ancien-chantier/verifier.py",
+      "sha": "2c772f7e1270c80848c16050256154d2c54d306c",
+      "size": 2417
+    },
+    {
+      "path": "art/assises-massif/Assises.blend",
+      "sha": "8fc95833acfb59cfc0a4157391d686cdfa1ff872",
+      "size": 240587
+    },
+    {
+      "path": "art/assises-massif/exporter.py",
+      "sha": "3a3bb7272d27ffbc73fe560908dacfa8bc4b92d7",
+      "size": 3740
+    },
+    {
+      "path": "art/assises-massif/peindre.py",
+      "sha": "f0411d775f6977ae729614a33844d891ccc6a9f0",
+      "size": 1765
+    },
+    {
+      "path": "art/assises-massif/planche.py",
+      "sha": "442b930c4ab80e7e70e3e4737fc68f2ce34a2f6f",
+      "size": 5870
+    },
+    {
+      "path": "art/assises-massif/planche.svg",
+      "sha": "0fbbd8f0c9124a22e297856ecc474ed5ef168a2a",
+      "size": 34035
+    },
+    {
+      "path": "art/assises-massif/README.md",
+      "sha": "e09bff6bd89739fb65e9314fdc01075cde2ecadf",
+      "size": 4526
+    },
+    {
+      "path": "art/assises-massif/reexport.py",
+      "sha": "c7b43eeb7f91a4d66aa15a389927856b7a59dd72",
+      "size": 168
+    },
+    {
+      "path": "art/assises-massif/studio-ground.json",
+      "sha": "f31b7e2ec5d6404345b695bc389900f51fb72beb",
+      "size": 159831
+    },
+    {
+      "path": "art/assises-massif/studio-ground.ts",
+      "sha": "6e065af125093f3d1a037ae32ff8abee1c4f6a3b",
+      "size": 786
+    },
+    {
+      "path": "art/assises-massif/studio-native.jpg",
+      "sha": "656fe049f86e3607b744a4e1f272f25de406b7a4",
+      "size": 7553
+    },
+    {
+      "path": "art/assises-massif/studio-pair.jpg",
+      "sha": "76a9bbcf37ed616a934f9ccd425a3d99ee63d231",
+      "size": 53260
+    },
+    {
+      "path": "art/assises-massif/studio-single.jpg",
+      "sha": "8c2e35731105ad24b17a0b27887b96383b4e9daa",
+      "size": 51318
+    },
+    {
+      "path": "art/assises-massif/studio.py",
+      "sha": "ae9aab70b571d41e8a1c1e52bb4834b325b165cb",
+      "size": 3728
+    },
+    {
+      "path": "art/assises-massif/textures/assises-atlas.png",
+      "sha": "ef253dc0f86dc372594a49320a3d75aa71f26657",
+      "size": 146065
+    },
+    {
+      "path": "art/assises-massif/verifier.py",
+      "sha": "b390fe8ad9a31f8eb5f2ee9b16907f7f3f9f04e6",
+      "size": 1639
+    },
+    {
+      "path": "art/dent-blanche/contacts.ts",
+      "sha": "4c0af37308d6343f05c0ecefa7e7ef2423501c10",
+      "size": 2848
+    },
+    {
+      "path": "art/dent-blanche/dent-blanche.glb",
+      "sha": "f786d0362bc228a6309dc026ebfd86ad11f02582",
+      "size": 161832
+    },
+    {
+      "path": "art/dent-blanche/DentBlanche.blend",
+      "sha": "bd3d2b2bf9cb7e89e3fc18138f83afc049780f8a",
+      "size": 147233
+    },
+    {
+      "path": "art/dent-blanche/MESURES-GLB.json",
+      "sha": "f8d8728c7c2c2bd4e60e74987992753ef50a7a0b",
+      "size": 955
+    },
+    {
+      "path": "art/dent-blanche/MESURES-NATIVES.jsonl",
+      "sha": "565b5dd6a31ceeea63d9c51dbbbf062dd253f7da",
+      "size": 677
+    },
+    {
+      "path": "art/dent-blanche/modele.py",
+      "sha": "cf98938ad74ba056526957fa1e831e7676b0e486",
+      "size": 6073
+    },
+    {
+      "path": "art/dent-blanche/native-studio.ts",
+      "sha": "aab24410de9bfde2d6887f3c9c9d862d0bd08580",
+      "size": 1710
+    },
+    {
+      "path": "art/dent-blanche/peindre.py",
+      "sha": "6e5393aae73595d41ad687e1f481640a72f10c7a",
+      "size": 1701
+    },
+    {
+      "path": "art/dent-blanche/planche.svg",
+      "sha": "7de39cd167c80d72da35833ed269800875eaa53e",
+      "size": 7797
+    },
+    {
+      "path": "art/dent-blanche/README.md",
+      "sha": "df665d8dd6ce2e48cc4b8bf5ef30ebf3f8b9e96d",
+      "size": 5240
+    },
+    {
+      "path": "art/dent-blanche/reexport.py",
+      "sha": "3636de4cc0132e982b2f81642bbb634ea28d6e9f",
+      "size": 448
+    },
+    {
+      "path": "art/dent-blanche/studio-amer-317-close.jpg",
+      "sha": "1fbaf10ce3c534b758d67e294889aa860b308b7f",
+      "size": 24356
+    },
+    {
+      "path": "art/dent-blanche/studio-amer-317-landscape.jpg",
+      "sha": "64ffb6b23d01343a83c0d5ca2bf23b1ce1bda8ae",
+      "size": 20506
+    },
+    {
+      "path": "art/dent-blanche/studio-amer-317-mobile.jpg",
+      "sha": "685a0cdc26a48eaae8e7a8802d51e921ed3b0eaf",
+      "size": 9070
+    },
+    {
+      "path": "art/dent-blanche/studio-refuge-42-close.jpg",
+      "sha": "29c335de5d28adf63585074551b4b361f6bf1c21",
+      "size": 53822
+    },
+    {
+      "path": "art/dent-blanche/studio-refuge-42-mobile.jpg",
+      "sha": "6d3805011e2ef4d9c23c14591d3a152f11ac69a1",
+      "size": 9895
+    },
+    {
+      "path": "art/dent-blanche/studio-refuge-42-portrait.jpg",
+      "sha": "9f83ac703b5daf2514a41f7c90d74a51a3f5230c",
+      "size": 14654
+    },
+    {
+      "path": "art/dent-blanche/studio.py",
+      "sha": "c18487c21b284fd9296712c6d3e9bc667cb74d40",
+      "size": 5107
+    },
+    {
+      "path": "art/dent-blanche/textures/dent-atlas.jpg",
+      "sha": "546696eb29f925ad49d2d3e38b19cf6fc7aa59fd",
+      "size": 41352
+    },
+    {
+      "path": "art/dent-blanche/textures/dent-atlas.png",
+      "sha": "7237449654546168025ba5803d256025da65aa66",
+      "size": 211368
+    },
+    {
+      "path": "art/dent-blanche/verifier.py",
+      "sha": "b3ad003d853c30f540c71c9877d9a817ab1d90db",
+      "size": 2543
+    },
+    {
+      "path": "art/massif-combe/combe-317-studio.jpg",
+      "sha": "962029a2312bd6a294cc7ba0af8e8faf6dee5ae0",
+      "size": 81655
+    },
+    {
+      "path": "art/massif-combe/combe-42-studio.jpg",
+      "sha": "205bccec4a18cee177c09a76205ec2b648252e91",
+      "size": 80110
+    },
+    {
+      "path": "art/massif-combe/combe-echelle320.jpg",
+      "sha": "e3fbd10b9c04ae6066ddbc44b009474bcf0329f4",
+      "size": 8824
+    },
+    {
+      "path": "art/massif-combe/combe-studio.jpg",
+      "sha": "e4b735ea07bdaa9c03ff9f6d759a92d04fcfba01",
+      "size": 102233
+    },
+    {
+      "path": "art/massif-combe/CombeAlpine.blend",
+      "sha": "eff67627fa8a21d40049c973c34cb45a29493ce4",
+      "size": 150602
+    },
+    {
+      "path": "art/massif-combe/CombeAlpine.glb",
+      "sha": "070bf11f006c58e0089c3137cb44a244a1f5a7bf",
+      "size": 166624
+    },
+    {
+      "path": "art/massif-combe/construire.py",
+      "sha": "b7dcac5e6d646175459b468bcb4da2cc12fee602",
+      "size": 9106
+    },
+    {
+      "path": "art/massif-combe/peindre.py",
+      "sha": "0029f4eb1e23f0b7e775b7094bfe18a8e1e59f05",
+      "size": 2311
+    },
+    {
+      "path": "art/massif-combe/planche-combe.svg",
+      "sha": "25e58433459516b1f994e0552a34dd0f88d63379",
+      "size": 7273
+    },
+    {
+      "path": "art/massif-combe/README.md",
+      "sha": "ac64413ca18d345da1cf987c609c95466401148e",
+      "size": 5458
+    },
+    {
+      "path": "art/massif-combe/sites.json.gz",
+      "sha": "810fb60ae31192b78d9e8b00edb1c0dd820456f4",
+      "size": 160788
+    },
+    {
+      "path": "art/massif-combe/sites.mjs",
+      "sha": "fd191ee24e45d657a79103d68dfdc51234eb5500",
+      "size": 1157
+    },
+    {
+      "path": "art/massif-combe/studio.py",
+      "sha": "d036499660da4ca4ea4588c8053a3c0662fcf9d8",
+      "size": 2811
+    },
+    {
+      "path": "art/massif-combe/textures/combe-pigments.png",
+      "sha": "1a6ebef0da7e1d4141e01753e26bd4e450a98de9",
+      "size": 80295
+    },
+    {
+      "path": "art/massif-combe/textures/combe-web.jpg",
+      "sha": "0ab72cc673c9e17a0a494f4a5ceb35b48f6cae1d",
+      "size": 34082
+    },
+    {
+      "path": "art/massif-combe/verifier.py",
+      "sha": "184a8445f1f509b0f2fc8f8532830fdf95d0cc14",
+      "size": 3136
+    },
+    {
+      "path": "art/massif-da-2212/balise/balise-pigments.png",
+      "sha": "52ddb851cd47c21b0789c8a3b7516db1bf32bb65",
+      "size": 12557
+    },
+    {
+      "path": "art/massif-da-2212/balise/BaliseCotiere.blend",
+      "sha": "60165652f985331d8ade6b499b666735d33b30d3",
+      "size": 111170
+    },
+    {
+      "path": "art/massif-da-2212/balise/construire.py",
+      "sha": "e10b998c4f566ce16a9d2ec56005755bca339bef",
+      "size": 3171
+    },
+    {
+      "path": "art/massif-da-2212/planche-02-refuges.svg",
+      "sha": "ef078f05d80211933d00aa3335fae83be360f940",
+      "size": 3685
+    },
+    {
+      "path": "art/massif-da-2212/planche-03-balise-cotiere.svg",
+      "sha": "659b6cbeff8d520288b7e7ee47483bd63f2988ea",
+      "size": 2904
+    },
+    {
+      "path": "art/massif-da-2212/refuge/construire.py",
+      "sha": "8977ec09f6437c487e84842cbbfe25f7769edc62",
+      "size": 4818
+    },
+    {
+      "path": "art/massif-da-2212/refuge/refuge-pigments.png",
+      "sha": "803aaacc40120d541701d6193b67c376f00bb6fd",
+      "size": 49217
+    },
+    {
+      "path": "art/massif-da-2212/refuge/refuge-studio.jpg",
+      "sha": "e28608152d2aaa6d980e92ad9822f7b15af7af3c",
+      "size": 105230
+    },
+    {
+      "path": "art/massif-da-2212/refuge/RefugeAlpin.blend",
+      "sha": "7529cdeabbd312952d48be9536fd14132b499df2",
+      "size": 181708
+    },
+    {
+      "path": "art/massif-da-2212/refuge/studio.py",
+      "sha": "8b2ff0531c3a87ba08225cfbcd4eb54e95a4328d",
+      "size": 1807
+    },
+    {
+      "path": "experiments/massif-native-render/fixtures.json",
+      "sha": "f565e747bfef8a4b6843b48f8c8ed967295e28e2",
+      "size": 17729
+    },
+    {
+      "path": "src/assets/ancien-chantier.glb",
+      "sha": "fb59b5a8d91115b673478ef53c24e9696bc207ee",
+      "size": 77368
+    },
+    {
+      "path": "src/assets/assises-massif.glb",
+      "sha": "aa0044a31c9bc2a50972039c01daf2b64b1d60e3",
+      "size": 186064
+    },
+    {
+      "path": "src/assets/balise-cotiere.glb",
+      "sha": "059ed04d7ea674eac4f51fa1c0985b3d70f97154",
+      "size": 24352
+    },
+    {
+      "path": "src/assets/foyer-islands.json",
+      "sha": "741801579649c3ad0abea3778ecfbd39d0e3b93f",
+      "size": 9228
+    },
+    {
+      "path": "src/assets/refuge-alpin.glb",
+      "sha": "99638e7daba48a5669bd7ff26b4717a6ed226ebb",
+      "size": 204012
+    },
+    {
+      "path": "src/massif-native-terrain.ts",
+      "sha": "f248c5419d1822e2d54f0279fae1cee51b1c7374",
+      "size": 9811
+    }
+  ]
+}

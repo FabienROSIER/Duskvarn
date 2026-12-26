@@ -1,0 +1,341 @@
+--- alpine-assets-red.log original sha256 76ee480bffa21c9b7e66d9c40a22bb7b9e9434d477b944a691c640e60459ac59 ---
+✖ all nine actual historical GLBs parse, verify exact mesh/atlas contracts; CPU shim observes original embedded bytes only (2.388833ms)
+✖ wrong actual GLB hash is refused before image parse, fake/cloned or mutated model loses authentic receipt (0.575814ms)
+✖ real HTTP timeout on one required asset, no implicit retry, new scoped URL and no late mount (0.494271ms)
+✖ dispose while real GLTF parser awaits image retires the late actual bitmap and never reports ready (0.484667ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 539.930775
+
+✖ failing tests:
+
+test at tests/alpine-assets.test.ts:9:1
+✖ all nine actual historical GLBs parse, verify exact mesh/atlas contracts; CPU shim observes original embedded bytes only (2.388833ms)
+  AssertionError [ERR_ASSERTION]: authenticated alpine loader required
+      at api (tests/alpine-assets.test.ts:4:192)
+      at async TestContext.<anonymous> (tests/alpine-assets.test.ts:10:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/alpine-assets.test.ts:18:1
+✖ wrong actual GLB hash is refused before image parse, fake/cloned or mutated model loses authentic receipt (0.575814ms)
+  AssertionError [ERR_ASSERTION]: authenticated alpine loader required
+      at api (tests/alpine-assets.test.ts:4:192)
+      at async TestContext.<anonymous> (tests/alpine-assets.test.ts:19:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/alpine-assets.test.ts:27:1
+✖ real HTTP timeout on one required asset, no implicit retry, new scoped URL and no late mount (0.494271ms)
+  AssertionError [ERR_ASSERTION]: authenticated alpine loader required
+      at api (tests/alpine-assets.test.ts:4:192)
+      at async TestContext.<anonymous> (tests/alpine-assets.test.ts:28:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/alpine-assets.test.ts:35:1
+✖ dispose while real GLTF parser awaits image retires the late actual bitmap and never reports ready (0.484667ms)
+  AssertionError [ERR_ASSERTION]: authenticated alpine loader required
+      at api (tests/alpine-assets.test.ts:4:192)
+      at async TestContext.<anonymous> (tests/alpine-assets.test.ts:36:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+--- alpine-assets-tamper-red.log original sha256 3819d079c91be29f29ea18c59f16cd639e3f2090ed7fc3fceac1d7f939595792 ---
+✔ all nine actual historical GLBs parse, verify exact mesh/atlas contracts; CPU shim observes original embedded bytes only (257.046004ms)
+✖ wrong actual GLB hash is refused before image parse, fake/cloned or mutated model loses authentic receipt (37.915995ms)
+✔ real HTTP timeout on one required asset, no implicit retry, new scoped URL and no late mount (874.147415ms)
+✔ dispose while real GLTF parser awaits image retires the late actual bitmap and never reports ready (8.530757ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1641.485161
+
+✖ failing tests:
+
+test at tests/alpine-assets.test.ts:18:1
+✖ wrong actual GLB hash is refused before image parse, fake/cloned or mutated model loses authentic receipt (37.915995ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (tests/alpine-assets.test.ts:24:89)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+--- alpine-stage-red.log original sha256 8e3bf794c351fdd3cf67865b1343d3f9d53f56901985b2f892333e974a62dc74 ---
+✖ real Dent fixtures 42/317: offstage native relief, authored refuge and marker exact, no hero or boat, no write, opaque receipt (2.511197ms)
+✖ actual harvested and paid Massif 42/317: true terrain, refuge, resources and actual camp geometry (0.676294ms)
+✖ route-only does not require optional camp/chantier; actual paid camp missing roof refuses; native ruin requires every genuine mandatory family (0.787121ms)
+✖ late real GLTF during owner change cannot attach; retry accepts only new owner and exact scene identity (0.42024ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 764.781044
+
+✖ failing tests:
+
+test at tests/alpine-static-stage.test.ts:10:1
+✖ real Dent fixtures 42/317: offstage native relief, authored refuge and marker exact, no hero or boat, no write, opaque receipt (2.511197ms)
+  AssertionError [ERR_ASSERTION]: native read-only alpine static stage required
+      at api (tests/alpine-static-stage.test.ts:4:204)
+      at async TestContext.<anonymous> (tests/alpine-static-stage.test.ts:10:153)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/alpine-static-stage.test.ts:19:1
+✖ actual harvested and paid Massif 42/317: true terrain, refuge, resources and actual camp geometry (0.676294ms)
+  AssertionError [ERR_ASSERTION]: native read-only alpine static stage required
+      at api (tests/alpine-static-stage.test.ts:4:204)
+      at async TestContext.<anonymous> (tests/alpine-static-stage.test.ts:19:124)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/alpine-static-stage.test.ts:27:1
+✖ route-only does not require optional camp/chantier; actual paid camp missing roof refuses; native ruin requires every genuine mandatory family (0.787121ms)
+  AssertionError [ERR_ASSERTION]: native read-only alpine static stage required
+      at api (tests/alpine-static-stage.test.ts:4:204)
+      at async TestContext.<anonymous> (tests/alpine-static-stage.test.ts:27:169)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/alpine-static-stage.test.ts:34:1
+✖ late real GLTF during owner change cannot attach; retry accepts only new owner and exact scene identity (0.42024ms)
+  AssertionError [ERR_ASSERTION]: native read-only alpine static stage required
+      at api (tests/alpine-static-stage.test.ts:4:204)
+      at async TestContext.<anonymous> (tests/alpine-static-stage.test.ts:34:130)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+--- alpine-stage-tamper-red.log original sha256 0cd96d08fd7fa9a3007cdb4249461dee87903b7e068d97b90e5292f42e7708f0 ---
+✔ all nine actual historical GLBs parse, verify exact mesh/atlas contracts; CPU shim observes original embedded bytes only (256.84959ms)
+✖ wrong actual GLB hash is refused before image parse, fake/cloned or mutated model loses authentic receipt (25.444666ms)
+✔ real HTTP timeout on one required asset, no implicit retry, new scoped URL and no late mount (870.473549ms)
+✔ dispose while real GLTF parser awaits image retires the late actual bitmap and never reports ready (14.477776ms)
+✖ real Dent fixtures 42/317: offstage native relief, authored refuge and marker exact, no hero or boat, no write, opaque receipt (338.316695ms)
+✔ actual harvested and paid Massif 42/317: true terrain, refuge, resources and actual camp geometry (2112.212471ms)
+✔ route-only does not require optional camp/chantier; actual paid camp missing roof refuses; native ruin requires every genuine mandatory family (731.78891ms)
+✔ late real GLTF during owner change cannot attach; retry accepts only new owner and exact scene identity (196.724245ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 6
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10855.784814
+
+✖ failing tests:
+
+test at tests/alpine-assets.test.ts:18:1
+✖ wrong actual GLB hash is refused before image parse, fake/cloned or mutated model loses authentic receipt (25.444666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (tests/alpine-assets.test.ts:22:31)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/alpine-static-stage.test.ts:10:1
+✖ real Dent fixtures 42/317: offstage native relief, authored refuge and marker exact, no hero or boat, no write, opaque receipt (338.316695ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (tests/alpine-static-stage.test.ts:16:90)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+--- alpine-stage-parent-red.log original sha256 d152fabdc5c7d891d7e6edaf5002239a1e516de5d3f6f3d889ebdd4ca8a8337a ---
+✔ real Dent fixtures 42/317: offstage native relief, authored refuge and marker exact, no hero or boat, no write, opaque receipt (584.572849ms)
+✔ actual harvested and paid Massif 42/317: true terrain, refuge, resources and actual camp geometry (2208.69908ms)
+✔ route-only does not require optional camp/chantier; actual paid camp missing roof refuses; native ruin requires every genuine mandatory family (1061.868814ms)
+✖ late real GLTF during owner change cannot attach; retry accepts only new owner and exact scene identity (331.936197ms)
+✔ scoped stage release on stale owner, while foreign scene resources remain intact and root transform mutation refuses admission (424.083709ms)
+✔ synthetic restored chantier codec witness mounts exactly three actual repair panels, not TopUnit or fake model; no payment asserted (823.992276ms)
+✔ concurrent owner generation cancels the real earlier parse and cannot retire newer ready stage (112.168942ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6388.087038
+
+✖ failing tests:
+
+test at tests/alpine-static-stage.test.ts:34:1
+✖ late real GLTF during owner change cannot attach; retry accepts only new owner and exact scene identity (331.936197ms)
+  AssertionError [ERR_ASSERTION]: noncanonical transformed parent cannot admit native world coordinates
+  + actual - expected
+  
+  + {
+  +   seed: 317,
+  +   zone: 'dent'
+  + }
+  - null
+  
+      at TestContext.<anonymous> (tests/alpine-static-stage.test.ts:35:568)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { zone: 'dent', seed: 317 },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+--- alpine-assets-disposal-red.log original sha256 f5c921865673cba6b78b61e1de01486538d7136121758234c7b20660a06e649c ---
+✔ all nine actual historical GLBs parse, verify exact mesh/atlas contracts; CPU shim observes original embedded bytes only (249.569688ms)
+✔ wrong actual GLB hash is refused before image parse, fake/cloned or mutated model loses authentic receipt (23.634029ms)
+✔ real HTTP timeout on one required asset, no implicit retry, new scoped URL and no late mount (872.55274ms)
+✔ dispose while real GLTF parser awaits image retires the late actual bitmap and never reports ready (10.935643ms)
+✖ accepted asset disposal closes only captured original texture and bitmap identities even after foreign replacement (16.351857ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1470.366019
+
+✖ failing tests:
+
+test at tests/alpine-assets.test.ts:46:1
+✖ accepted asset disposal closes only captured original texture and bitmap identities even after foreign replacement (16.351857ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (tests/alpine-assets.test.ts:46:617)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+--- alpine-stage-targeted-final.log original sha256 83a9e608b5f60432bf25a37465323f1f746a1b12e1d0011060c9f1aefb9cdd1d ---
+✔ all nine actual historical GLBs parse, verify exact mesh/atlas contracts; CPU shim observes original embedded bytes only (422.614527ms)
+✔ wrong actual GLB hash is refused before image parse, fake/cloned or mutated model loses authentic receipt (35.323795ms)
+✔ real HTTP timeout on one required asset, no implicit retry, new scoped URL and no late mount (878.751572ms)
+✔ dispose while real GLTF parser awaits image retires the late actual bitmap and never reports ready (14.867111ms)
+✔ accepted asset disposal closes only captured original texture and bitmap identities even after foreign replacement (36.249583ms)
+✔ real Dent fixtures 42/317: offstage native relief, authored refuge and marker exact, no hero or boat, no write, opaque receipt (596.91602ms)
+✔ actual harvested and paid Massif 42/317: true terrain, refuge, resources and actual camp geometry (1991.641322ms)
+✔ route-only does not require optional camp/chantier; actual paid camp missing roof refuses; native ruin requires every genuine mandatory family (856.782745ms)
+✔ late real GLTF during owner change cannot attach; retry accepts only new owner and exact scene identity (234.317177ms)
+✔ scoped stage release on stale owner, while foreign scene resources remain intact and root transform mutation refuses admission (162.889651ms)
+✔ synthetic restored chantier codec witness mounts exactly three actual repair panels, not TopUnit or fake model; no payment asserted (743.191661ms)
+✔ concurrent owner generation cancels the real earlier parse and cannot retire newer ready stage (139.665532ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7014.243633
+
+--- p1cii-survey.log original sha256 77599771970f571093766347ef4322c5f4a535d275eb25a8d1d1030b30e6b8bf ---
+{"seed":42,"zone":"dent","terrainVertices":3201,"terrainTris":6320,"snowVertices":1956,"maxHeightError":0.00001693071884067976,"maxWallBottomError":0.000002159281454083839,"wallBottomContact":144,"meshCount":6,"authoredMeshes":5,"paidCamp":false,"carnetExact":true,"diagnosticScene":true}
+{"seed":42,"zone":"massif","terrainVertices":14817,"terrainTris":24653,"snowVertices":11227,"maxHeightError":0.0000019063483662762337,"maxWallBottomError":0.000006481190965246242,"wallBottomContact":252,"meshCount":85,"authoredMeshes":29,"paidCamp":true,"carnetExact":true,"diagnosticScene":true}
+{"seed":317,"zone":"dent","terrainVertices":3201,"terrainTris":6320,"snowVertices":1956,"maxHeightError":0.00001693071884067976,"maxWallBottomError":0.000002159281454083839,"wallBottomContact":144,"meshCount":6,"authoredMeshes":5,"paidCamp":false,"carnetExact":true,"diagnosticScene":true}
+{"seed":317,"zone":"massif","terrainVertices":14718,"terrainTris":24628,"snowVertices":7932,"maxHeightError":0.000001907082577190522,"maxWallBottomError":0.000006766251814838142,"wallBottomContact":252,"meshCount":83,"authoredMeshes":29,"paidCamp":true,"carnetExact":true,"diagnosticScene":true}

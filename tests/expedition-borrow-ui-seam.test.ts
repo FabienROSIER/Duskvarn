@@ -1,0 +1,11 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const main=()=>readFileSync(new URL('../src/main.ts',import.meta.url),'utf8'),app=()=>readFileSync(new URL('../src/alpine-app.ts',import.meta.url),'utf8');
+test('borrowed ordinary uses normal native UI/RAF, same session and queued sealed writer, never reports a synchronous ACK',()=>{
+ const s=main(),a=app();assert.match(s,/function mountBorrowedOrdinary\(lease:OrdinaryCompositeLease\)/);assert.match(s,/s=lease\.session\.cloches\.world;session=lease\.session\.cloches/);assert.match(s,/function ordinaryUiBlocked\(\)\{return borrowedOrdinary\?!borrowedOrdinary\.active\(\):transferGate\.locked\(\)\|\|alpineTitleLock;/);
+ assert.match(s,/if\(borrowedOrdinary\)\{[\s\S]*?const ack=lease\.save\(\);borrowedAck\?\.\(ack\);void ack\.then[\s\S]*?return false;\s*\}/);assert.match(s,/if\(borrowedOrdinary\)stepExpeditionSession\(borrowedOrdinary\.session,SIM_DT,helm,move,keys\.has\('shift'\)\)/);assert.match(s,/if\(borrowedOrdinary\)\{void closeBorrowedToTitle\(\);return;\}/);assert.match(s,/const acknowledged=await lease\.close\(\)/);assert.match(s,/if\(borrowedOrdinary\)\{void exportBorrowed\(\);return;\}/);
+ assert.match(a,/await (?:dent\.borrowOrdinary|controller\.borrowOrdinary)/);assert.match(a,/ports\.mountOrdinary\(lease\)/);assert.match(a,/document\.body\.classList\.remove\('alpine-active'\)/);assert.equal((s.match(/function frame\(now:number\)/g)??[]).length,1);
+});
+test('borrowed route hands off only after exact close acknowledgment, reopening same sealed owner without a historical save',()=>{
+ const s=main(),a=app();assert.match(s,/async function detachBorrowedForRoute\(lease:OrdinaryCompositeLease\)/);const detach=s.match(/async function detachBorrowedForRoute[\s\S]*?\n \}/)?.[0]??'';assert.match(detach,/await lease\.close\(\)/);assert.match(detach,/if\(!acknowledged\)return null;[\s\S]*?borrowedOrdinary=null/);assert.doesNotMatch(detach,/writer\.|localStorage|begin\(/);
+ assert.match(a,/nativeDentPassage\(lease\.session\)/);assert.match(a,/const row=await ports\.detachBorrowedForRoute\(lease\)/);assert.match(a,/direct\.open\(row,true\)/);assert.match(a,/await dentCommand\('travel'\)/);assert.match(a,/await command\('travel'\)/);
+});

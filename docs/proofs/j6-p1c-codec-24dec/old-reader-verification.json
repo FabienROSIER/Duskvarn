@@ -1,0 +1,58 @@
+{
+  "oldSource": "63eb7edec0d8e29abb77ce9571fc19f0d6626073",
+  "verifiedBlobs": {
+    "src/world.ts": "5859a0121bd94f5b4ac48671f0a3c95a322c4dbe",
+    "src/cloches-session.ts": "c8a9441243a8d51dcbe904f1b5045f255e8da818",
+    "src/carnets-accueil.ts": "62873c7f80d5341a1325b01fef6722c926c53448",
+    "src/carnet-ecriture.ts": "60a522d2f91bbf1d53e9daa533bac7c25baabf00"
+  },
+  "reports": [
+    {
+      "version": 6,
+      "sha256": "238845718ae191e5c54d366637a3faa64f52544552fb1bfe699578c3bf5e1b0b",
+      "bytes": 1161,
+      "marked": true,
+      "oldWorldRefused": true,
+      "oldWrapperRefused": true,
+      "oldOrdinaryRoundtrip": true,
+      "slotCases": 4,
+      "writes": 0
+    },
+    {
+      "version": 7,
+      "sha256": "4ae1a375e8c0f523302529bc71ec176c99d3ea75c142fa2dfa3fac719859d4ad",
+      "bytes": 1767,
+      "marked": true,
+      "oldWorldRefused": true,
+      "oldWrapperRefused": true,
+      "oldOrdinaryRoundtrip": true,
+      "slotCases": 4,
+      "writes": 0
+    },
+    {
+      "version": 8,
+      "sha256": "50ca58b27105afe00b361ca5d8e05a804359f7a67c654361499e281ee1ad1d22",
+      "bytes": 1947,
+      "marked": true,
+      "oldWorldRefused": true,
+      "oldWrapperRefused": true,
+      "oldOrdinaryRoundtrip": true,
+      "slotCases": 4,
+      "writes": 0
+    },
+    {
+      "version": 9,
+      "sha256": "6a4d2237513c7300be67d9824f679115cb97adbf42a56323ee0c907172de3488",
+      "bytes": 2038,
+      "marked": true,
+      "oldWorldRefused": true,
+      "oldWrapperRefused": true,
+      "oldOrdinaryRoundtrip": true,
+      "slotCases": 4,
+      "writes": 0
+    }
+  ],
+  "slotCases": 16,
+  "writes": 0,
+  "synthetic": true
+}

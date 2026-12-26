@@ -28,3 +28,28 @@ for(const [width,height,touch] of [[320,480,true],[844,390,true],[1280,720,false
   await page.reload();await activate(page.locator('#continue'),touch);await waitRefugeReady(page);expect((await read(page)).buildings).toEqual(actual.buildings);
  });
 });
+for(const [width,height,touch] of [[320,480,true],[1280,720,false]] as const)test.describe('ancrage manuel avec appoint '+width,()=>{
+ test.use({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
+ test('visée insuffisante, accord révocable, aperçu Blender et exactement un paiement natif',async({page},info)=>{
+  test.setTimeout(120000);const s=fixture();s.bag.fibre=4;expect(W.place(s,'casier',{x:-10.5,z:16},0).ok).toBe(true);const crate=s.buildings.at(-1)!;
+  for(const k of ['bois','pierre'] as const)for(let i=0;i<4;i++)expect(W.transferCrate(s,crate.id,k,'deposit').ok).toBe(true);s.bag.bois=1;s.bag.pierre=0;
+  const expected=W.restore(W.serialize(s))!,choices=resolveCaillebotisJointCandidates(expected,raw,0).filter(c=>W.canPlace(expected,'caillebotis',c.pose,c.pose.a,true).ok);expect(choices.length).toBeGreaterThanOrEqual(2);
+  expect(resolveCaillebotisJointCandidates(expected,raw,0).every(c=>!W.canPlace(expected,'caillebotis',c.pose,c.pose.a,false).ok)).toBe(true);
+  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:W.serialize(s)});await page.goto('/');await activate(page.locator('#continue'),touch);await waitRefugeReady(page);
+  await activate(page.locator('#build'),touch);await activate(page.locator('#build-deck'),touch);const manual=page.locator('#build-manual-anchor'),next=page.locator('#build-anchor-next'),place=page.locator('#place'),status=page.locator('#build-placement-status'),use=page.locator('#use-build-crate');
+  await manual.scrollIntoViewIfNeeded();await activate(manual,touch);await expect(use).toBeHidden();await expect(place).toBeDisabled();
+  const aim=async()=>{const at=await projected(page,s,raw);expect(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id,at)).toBe('scene');if(touch)await page.touchscreen.tap(at.x,at.y);else await page.mouse.click(at.x,at.y);};
+  const unpaid=async()=>{const current=await read(page);expect(current.serial).toBe(3);expect(current.bag).toEqual(s.bag);expect(current.buildings).toEqual(s.buildings);};
+  await aim();await expect(use).toBeVisible();await expect(use).toHaveAttribute('aria-pressed','false');await expect(place).toBeDisabled();await expect(status).toContainText('Utiliser le casier');await unpaid();
+  await use.scrollIntoViewIfNeeded();const size=await use.boundingBox();expect(size!.width).toBeGreaterThanOrEqual(44);expect(size!.height).toBeGreaterThanOrEqual(44);
+  await activate(use,touch);await expect(use).toHaveAttribute('aria-pressed','true');await expect(place).toBeEnabled();await expect(status).toContainText('casier : 2 bois · 1 pierre');await unpaid();
+  await activate(use,touch);await expect(place).toBeDisabled();await expect(use).toHaveAttribute('aria-pressed','false');await unpaid();
+  await activate(use,touch);await expect(place).toBeEnabled();await activate(page.locator('#snap'),touch);await expect(use).toBeHidden();await expect(place).toBeDisabled();await unpaid();
+  await aim();await expect(place).toBeDisabled();await expect(use).toHaveAttribute('aria-pressed','false');await activate(use,touch);await expect(place).toBeEnabled();await activate(next,touch);await expect(status).toContainText('Ancrage 2/');
+  await expect(page.locator('#scene')).toHaveAttribute('data-manual-deck-preview','blender');await expect(place).toBeEnabled();await unpaid();await page.screenshot({path:info.outputPath('appoint-ancrage.png')});
+  expect(W.place(expected,'caillebotis',choices[1].pose,choices[1].pose.a,true).ok).toBe(true);
+  await activate(place,touch);await expect(page.locator('#build-panel')).toBeHidden();await expect.poll(async()=> (await read(page)).serial).toBe(4);
+  const actual=await read(page);expect(actual.bag).toEqual(expected.bag);expect(actual.buildings[2].crate).toEqual({bois:2,pierre:3,fibre:0});expect(actual.buildings[3].x).toBeCloseTo(expected.buildings[3].x,6);expect(actual.buildings[3].z).toBeCloseTo(expected.buildings[3].z,6);expect(actual.buildings[3].a).toBeCloseTo(expected.buildings[3].a,6);
+  await page.reload();await activate(page.locator('#continue'),touch);await waitRefugeReady(page);expect((await read(page)).buildings).toEqual(actual.buildings);
+ });
+});

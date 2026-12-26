@@ -1,0 +1,273 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1270" viewBox="0 0 1800 1270" role="img" aria-labelledby="title desc"><title id="title">Duskvarn — J6 planche prospective mezzanine et fondations modulaires</title><desc id="desc">Plan coté U large, sections et pièces indépendantes, deux choix de datum et parcours natifs. Pas un modèle ni un plan de construction réel.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="context-stroke"/></marker><pattern id="grain" patternUnits="userSpaceOnUse" width="28" height="14"><path d="M0 3 C9 0 16 7 28 3 M0 10 C10 7 18 13 28 9" fill="none" stroke="#9b7547" stroke-width=".6" opacity=".35"/></pattern></defs>
+<rect x="0.000" y="0.000" width="1800.000" height="1270.000" rx="0" fill="#f7f3e8" stroke="none" stroke-width="1"/>
+<rect x="0.000" y="0.000" width="1800.000" height="125.000" rx="0" fill="#213c3d" stroke="none" stroke-width="1"/>
+<text x="45" y="44" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#d4b681" font-weight="700" text-anchor="start">DUSKVARN  /  ATELIER DE CONCEPTION</text>
+<text x="45" y="84" font-family="DejaVu Sans, sans-serif" font-size="37" fill="#fff6e7" font-weight="700" text-anchor="start">J6  ·  MEZZANINE MODULAIRE</text>
+<text x="1760" y="46" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#d4b681" font-weight="700" text-anchor="end">PLANCHE PROSPECTIVE  •  LAB 06</text>
+<text x="1760" y="77" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#f0e7d6" font-weight="400" text-anchor="end">COTES EN MÈTRES  |  PAS DE MODÈLE NI RUNTIME</text>
+<rect x="34.000" y="145.000" width="650.000" height="790.000" rx="10" fill="#fffdf7" stroke="#c5c5b4" stroke-width="1"/>
+<text x="52" y="178" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#a66e38" font-weight="700" text-anchor="start">01</text>
+<text x="87" y="178" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#213c3d" font-weight="700" text-anchor="start">Plan XZ — U large</text>
+<text x="87" y="202" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#52716c" font-weight="400" text-anchor="start">Cotes exactes du contrat analytique; appuis distincts.</text>
+<rect x="257.000" y="645.000" width="216.000" height="180.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<rect x="210.800" y="265.800" width="132.600" height="144.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<rect x="343.400" y="265.800" width="132.600" height="168.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<rect x="222.800" y="582.600" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="222.800" y="563.400" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="222.800" y="544.200" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="222.800" y="525.000" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="222.800" y="505.800" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="222.800" y="486.600" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="222.800" y="467.400" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="222.800" y="448.200" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="222.800" y="429.000" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="222.800" y="409.800" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="344.000" y="433.800" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="344.000" y="453.000" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="344.000" y="472.200" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="344.000" y="491.400" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="344.000" y="510.600" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="344.000" y="529.800" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="344.000" y="549.000" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="344.000" y="568.200" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="344.000" y="587.400" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="344.000" y="606.600" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="344.000" y="625.800" width="120.000" height="19.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="257.000" y="645.000" width="6.000" height="180.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="467.000" y="645.000" width="6.000" height="180.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="263.000" y="645.000" width="87.000" height="6.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="458.000" y="645.000" width="9.000" height="6.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="263.000" y="819.000" width="204.000" height="6.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="210.800" y="271.800" width="6.000" height="138.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="470.000" y="271.800" width="6.000" height="162.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="210.800" y="265.800" width="265.200" height="6.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="336.800" y="403.800" width="6.600" height="6.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="216.800" y="403.800" width="12.000" height="6.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="343.400" y="427.800" width="6.600" height="6.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="458.000" y="427.800" width="12.000" height="6.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="343.400" y="409.800" width="6.000" height="18.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="222.800" y="409.800" width="6.000" height="192.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="336.800" y="409.800" width="6.000" height="192.000" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="344.000" y="433.800" width="6.000" height="211.200" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="458.000" y="433.800" width="6.000" height="211.200" rx="0" fill="#65482e" stroke="#65482e" stroke-width="0.7"/>
+<rect x="266.600" y="654.600" width="16.800" height="16.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="266.600" y="798.600" width="16.800" height="16.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="446.600" y="654.600" width="16.800" height="16.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="446.600" y="798.600" width="16.800" height="16.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="216.800" y="271.800" width="16.800" height="16.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="216.800" y="387.000" width="16.800" height="16.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="453.200" y="271.800" width="16.800" height="16.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="453.200" y="411.000" width="16.800" height="16.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="226.400" y="586.800" width="10.800" height="10.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="328.400" y="586.800" width="10.800" height="10.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="226.400" y="510.000" width="10.800" height="10.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="328.400" y="510.000" width="10.800" height="10.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="347.600" y="438.000" width="10.800" height="10.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="449.600" y="438.000" width="10.800" height="10.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="347.600" y="514.800" width="10.800" height="10.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="449.600" y="514.800" width="10.800" height="10.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="347.600" y="591.600" width="10.800" height="10.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<rect x="449.600" y="591.600" width="10.800" height="10.800" rx="0" fill="#f5f5ea" stroke="#477960" stroke-width="1.6"/>
+<line x1="215.000" y1="735.000" x2="515.000" y2="735.000" stroke="#237d91" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<line x1="185.000" y1="633.000" x2="365.000" y2="633.000" stroke="#237d91" stroke-width="3" stroke-dasharray="7 5"/>
+<line x1="365.000" y1="633.000" x2="365.000" y2="867.000" stroke="#237d91" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<line x1="185.000" y1="625.800" x2="282.800" y2="625.800" stroke="#237d91" stroke-width="3" stroke-dasharray="4 5" marker-end="url(#arrow)"/>
+<path d="M 282.80 625.80 L 282.80 337.80 L 404.00 337.80 L 404.00 714.00" fill="none" stroke="#af5d35" stroke-width="3.4" marker-end="url(#arrow)" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="365" cy="735" r="5" fill="#237d91" stroke="#304b4a"/>
+<circle cx="282.8" cy="601.8" r="5" fill="#af5d35" stroke="#304b4a"/>
+<line x1="210.800" y1="252.000" x2="476.000" y2="252.000" stroke="#213c3d" stroke-width="1"/>
+<line x1="210.800" y1="246.000" x2="210.800" y2="259.800" stroke="#213c3d" stroke-width="1"/>
+<line x1="476.000" y1="246.000" x2="476.000" y2="259.800" stroke="#213c3d" stroke-width="1"/>
+<text x="343" y="244" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="700" text-anchor="middle">4.42</text>
+<line x1="500.000" y1="265.800" x2="500.000" y2="825.000" stroke="#213c3d" stroke-width="1"/>
+<line x1="494.000" y1="265.800" x2="506.000" y2="265.800" stroke="#213c3d" stroke-width="1"/>
+<line x1="494.000" y1="825.000" x2="506.000" y2="825.000" stroke="#213c3d" stroke-width="1"/>
+<text x="512" y="510" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#213c3d" font-weight="700" text-anchor="start">9.32</text>
+<text x="58" y="286" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="700" text-anchor="start">PALIER EN L</text>
+<text x="58" y="307" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="700" text-anchor="start">H = 1.50</text>
+<text x="58" y="410" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="700" text-anchor="start">BASSE 10 × .15</text>
+<text x="58" y="431" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="700" text-anchor="start">centre X −1.37</text>
+<text x="58" y="588" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="700" text-anchor="start">SOL : AXES X/Z</text>
+<text x="58" y="609" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="700" text-anchor="start">et approche basse</text>
+<text x="58" y="740" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="700" text-anchor="start">DALLE 3.60 × 3.00</text>
+<text x="58" y="761" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="700" text-anchor="start">H = 3.15</text>
+<line x1="177.000" y1="291.000" x2="212.000" y2="309.000" stroke="#213c3d" stroke-width="1"/>
+<line x1="177.000" y1="416.000" x2="223.400" y2="438.000" stroke="#213c3d" stroke-width="1"/>
+<line x1="187.000" y1="744.000" x2="260.000" y2="735.000" stroke="#213c3d" stroke-width="1"/>
+<text x="519" y="340" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="700" text-anchor="start">HAUTE</text>
+<text x="519" y="360" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="400" text-anchor="start">11 × .15</text>
+<text x="519" y="380" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="400" text-anchor="start">X +.65</text>
+<line x1="516.000" y1="369.000" x2="464.000" y2="457.800" stroke="#213c3d" stroke-width="1"/>
+<text x="515" y="590" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="700" text-anchor="start">1.80 clair</text>
+<text x="515" y="610" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="400" text-anchor="start">2.00 solide</text>
+<text x="515" y="630" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="400" text-anchor="start">rails .10</text>
+<text x="60" y="864" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="700" text-anchor="start">+X →   +Z ↓   origine au centre dalle</text>
+<text x="60" y="888" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="400" text-anchor="start">□ 18 appuis : 8 P28 + 10 P18  •  orange = étage; bleu = rez</text>
+<text x="60" y="910" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="400" text-anchor="start">Emprise 4.42 × 9.32 = 41.1944 m²; surfaces solides 35.732 m²</text>
+<rect x="705.000" y="145.000" width="1060.000" height="444.000" rx="10" fill="#fffdf7" stroke="#c5c5b4" stroke-width="1"/>
+<text x="724" y="178" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#a66e38" font-weight="700" text-anchor="start">02</text>
+<text x="759" y="178" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#213c3d" font-weight="700" text-anchor="start">Coupe dépliée des 21 marches</text>
+<text x="759" y="202" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#52716c" font-weight="400" text-anchor="start">Longueur développée pour lecture; le demi-tour réel reste transversal en plan.</text>
+<rect x="760.000" y="527.700" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="784.640" y="515.400" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="809.280" y="503.100" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="833.920" y="490.800" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="858.560" y="478.500" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="883.200" y="466.200" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="907.840" y="453.900" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="932.480" y="441.600" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="957.120" y="429.300" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="981.760" y="417.000" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="1006.400" y="417.000" width="169.400" height="14.760" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<rect x="1175.800" y="404.700" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="1200.440" y="392.400" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="1225.080" y="380.100" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="1249.720" y="367.800" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="1274.360" y="355.500" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="1299.000" y="343.200" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="1323.640" y="330.900" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="1348.280" y="318.600" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="1372.920" y="306.300" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="1397.560" y="294.000" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="1422.200" y="281.700" width="24.640" height="8.200" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="1446.840" y="281.700" width="231.000" height="14.760" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<line x1="760.000" y1="448.980" x2="784.640" y2="448.980" stroke="#65482e" stroke-width="2"/>
+<line x1="784.640" y1="436.680" x2="809.280" y2="436.680" stroke="#65482e" stroke-width="2"/>
+<line x1="809.280" y1="424.380" x2="833.920" y2="424.380" stroke="#65482e" stroke-width="2"/>
+<line x1="833.920" y1="412.080" x2="858.560" y2="412.080" stroke="#65482e" stroke-width="2"/>
+<line x1="858.560" y1="399.780" x2="883.200" y2="399.780" stroke="#65482e" stroke-width="2"/>
+<line x1="883.200" y1="387.480" x2="907.840" y2="387.480" stroke="#65482e" stroke-width="2"/>
+<line x1="907.840" y1="375.180" x2="932.480" y2="375.180" stroke="#65482e" stroke-width="2"/>
+<line x1="932.480" y1="362.880" x2="957.120" y2="362.880" stroke="#65482e" stroke-width="2"/>
+<line x1="957.120" y1="350.580" x2="981.760" y2="350.580" stroke="#65482e" stroke-width="2"/>
+<line x1="981.760" y1="338.280" x2="1006.400" y2="338.280" stroke="#65482e" stroke-width="2"/>
+<line x1="1175.800" y1="325.980" x2="1200.440" y2="325.980" stroke="#65482e" stroke-width="2"/>
+<line x1="1200.440" y1="313.680" x2="1225.080" y2="313.680" stroke="#65482e" stroke-width="2"/>
+<line x1="1225.080" y1="301.380" x2="1249.720" y2="301.380" stroke="#65482e" stroke-width="2"/>
+<line x1="1249.720" y1="289.080" x2="1274.360" y2="289.080" stroke="#65482e" stroke-width="2"/>
+<line x1="1274.360" y1="276.780" x2="1299.000" y2="276.780" stroke="#65482e" stroke-width="2"/>
+<line x1="1299.000" y1="264.480" x2="1323.640" y2="264.480" stroke="#65482e" stroke-width="2"/>
+<line x1="1323.640" y1="252.180" x2="1348.280" y2="252.180" stroke="#65482e" stroke-width="2"/>
+<line x1="1348.280" y1="239.880" x2="1372.920" y2="239.880" stroke="#65482e" stroke-width="2"/>
+<line x1="1372.920" y1="227.580" x2="1397.560" y2="227.580" stroke="#65482e" stroke-width="2"/>
+<line x1="1397.560" y1="215.280" x2="1422.200" y2="215.280" stroke="#65482e" stroke-width="2"/>
+<line x1="1422.200" y1="202.980" x2="1446.840" y2="202.980" stroke="#65482e" stroke-width="2"/>
+<line x1="1006.400" y1="338.280" x2="1175.800" y2="338.280" stroke="#65482e" stroke-width="2"/>
+<line x1="1446.840" y1="202.980" x2="1677.840" y2="202.980" stroke="#65482e" stroke-width="2"/>
+<line x1="760.000" y1="540.000" x2="1677.840" y2="540.000" stroke="#477960" stroke-width="2"/>
+<rect x="765.390" y="535.900" width="13.860" height="9.020" rx="0" fill="#b78b54" stroke="#65482e" stroke-width="1"/>
+<rect x="863.950" y="486.700" width="13.860" height="58.220" rx="0" fill="#b78b54" stroke="#65482e" stroke-width="1"/>
+<rect x="1014.100" y="431.760" width="21.560" height="113.160" rx="0" fill="#b78b54" stroke="#65482e" stroke-width="1"/>
+<rect x="1146.540" y="431.760" width="21.560" height="113.160" rx="0" fill="#b78b54" stroke="#65482e" stroke-width="1"/>
+<rect x="1181.190" y="412.900" width="13.860" height="132.020" rx="0" fill="#b78b54" stroke="#65482e" stroke-width="1"/>
+<rect x="1279.750" y="363.700" width="13.860" height="181.220" rx="0" fill="#b78b54" stroke="#65482e" stroke-width="1"/>
+<rect x="1378.310" y="314.500" width="13.860" height="230.420" rx="0" fill="#b78b54" stroke="#65482e" stroke-width="1"/>
+<rect x="1459.160" y="296.460" width="21.560" height="248.460" rx="0" fill="#b78b54" stroke="#65482e" stroke-width="1"/>
+<rect x="1643.960" y="296.460" width="21.560" height="248.460" rx="0" fill="#b78b54" stroke="#65482e" stroke-width="1"/>
+<line x1="745.000" y1="540.000" x2="1740.000" y2="540.000" stroke="#a5b1a7" stroke-width="1" stroke-dasharray="3 5"/>
+<text x="742" y="545" font-family="DejaVu Sans, sans-serif" font-size="12" fill="#213c3d" font-weight="700" text-anchor="end">G</text>
+<line x1="745.000" y1="417.000" x2="1740.000" y2="417.000" stroke="#a5b1a7" stroke-width="1" stroke-dasharray="3 5"/>
+<text x="742" y="422.0" font-family="DejaVu Sans, sans-serif" font-size="12" fill="#213c3d" font-weight="700" text-anchor="end">G+1.50</text>
+<line x1="745.000" y1="281.700" x2="1740.000" y2="281.700" stroke="#a5b1a7" stroke-width="1" stroke-dasharray="3 5"/>
+<text x="742" y="286.7" font-family="DejaVu Sans, sans-serif" font-size="12" fill="#213c3d" font-weight="700" text-anchor="end">G+3.15</text>
+<text x="790" y="505" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="700" text-anchor="start">10 marches · 3.20 m</text>
+<text x="1015" y="385" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="700" text-anchor="start">Palier 2.20 clair</text>
+<text x="1175" y="330" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="700" text-anchor="start">11 marches · 3.52 m</text>
+<text x="1510" y="255" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="700" text-anchor="start">Dalle .18</text>
+<line x1="1560.800" y1="540.000" x2="1560.800" y2="296.460" stroke="#237d91" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="1568" y="421" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#237d91" font-weight="700" text-anchor="start">2.782 min certifié</text>
+<text x="1568" y="442" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#237d91" font-weight="400" text-anchor="start">corps 2.732 + .05</text>
+<text x="725" y="570" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="400" text-anchor="start">Marches : .32 giron / .15 montée / .10 solide. Contremarche pleine NON validée (vide nominal .05).</text>
+<rect x="705.000" y="605.000" width="1060.000" height="330.000" rx="10" fill="#fffdf7" stroke="#c5c5b4" stroke-width="1"/>
+<text x="724" y="639" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#a66e38" font-weight="700" text-anchor="start">03</text>
+<text x="759" y="639" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#213c3d" font-weight="700" text-anchor="start">Bibliothèque de pièces indépendantes</text>
+<text x="759" y="663" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#52716c" font-weight="400" text-anchor="start">Bois de rive patiné, grain sobre et ferrures mates; volumes contractuels, détails auteurs à définir.</text>
+<rect x="740.000" y="686.000" width="148.000" height="96.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1.5"/>
+<rect x="740.000" y="686.000" width="148.000" height="96.000" rx="0" fill="url(#grain)" stroke="none" stroke-width="1"/>
+<line x1="740.000" y1="702.000" x2="888.000" y2="702.000" stroke="#65482e" stroke-width="1"/>
+<line x1="740.000" y1="734.000" x2="888.000" y2="734.000" stroke="#65482e" stroke-width="1"/>
+<line x1="740.000" y1="766.000" x2="888.000" y2="766.000" stroke="#65482e" stroke-width="1"/>
+<text x="740" y="801" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="700" text-anchor="start">Dalle .18</text>
+<text x="740" y="821" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="400" text-anchor="start">3.60 × 3.00</text>
+<rect x="920.000" y="686.000" width="100.000" height="83.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<rect x="1020.000" y="686.000" width="100.000" height="97.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<line x1="1020.000" y1="686.000" x2="1020.000" y2="769.000" stroke="#af5d35" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="920" y="801" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="700" text-anchor="start">Palier : 2 modules</text>
+<text x="920" y="821" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="400" text-anchor="start">2.21 × 2.40 / 2.80</text>
+<rect x="1147.000" y="686.000" width="118.000" height="24.000" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="1147.000" y="686.000" width="118.000" height="24.000" rx="0" fill="url(#grain)" stroke="none" stroke-width="1"/>
+<line x1="1147.000" y1="729.000" x2="1265.000" y2="729.000" stroke="#213c3d" stroke-width="1"/>
+<text x="1206" y="746" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="700" text-anchor="middle">2.00</text>
+<text x="1147" y="801" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="700" text-anchor="start">Marche .10</text>
+<text x="1147" y="821" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="400" text-anchor="start">2.00 × .32</text>
+<rect x="1293.000" y="686.000" width="100.000" height="82.000" rx="0" fill="none" stroke="#65482e" stroke-width="1"/>
+<line x1="1293.000" y1="694.000" x2="1393.000" y2="694.000" stroke="#65482e" stroke-width="6"/>
+<line x1="1299.000" y1="695.000" x2="1299.000" y2="766.000" stroke="#65482e" stroke-width="5"/>
+<line x1="1387.000" y1="695.000" x2="1387.000" y2="766.000" stroke="#65482e" stroke-width="5"/>
+<line x1="1299.000" y1="742.000" x2="1387.000" y2="742.000" stroke="#65482e" stroke-width="3"/>
+<text x="1293" y="801" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="700" text-anchor="start">Rail autonome</text>
+<text x="1293" y="821" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="400" text-anchor="start">.10 ép. / .96 haut</text>
+<rect x="1435.000" y="771.500" width="14.000" height="2.500" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<text x="1442" y="795" font-family="DejaVu Sans, sans-serif" font-size="11" fill="#213c3d" font-weight="400" text-anchor="middle">0.05</text>
+<rect x="1480.000" y="769.000" width="14.000" height="5.000" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<text x="1487" y="795" font-family="DejaVu Sans, sans-serif" font-size="11" fill="#213c3d" font-weight="400" text-anchor="middle">0.10</text>
+<rect x="1525.000" y="764.000" width="14.000" height="10.000" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<text x="1532" y="795" font-family="DejaVu Sans, sans-serif" font-size="11" fill="#213c3d" font-weight="400" text-anchor="middle">0.20</text>
+<rect x="1570.000" y="754.000" width="14.000" height="20.000" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<text x="1577" y="795" font-family="DejaVu Sans, sans-serif" font-size="11" fill="#213c3d" font-weight="400" text-anchor="middle">0.40</text>
+<rect x="1615.000" y="734.000" width="14.000" height="40.000" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<text x="1622" y="795" font-family="DejaVu Sans, sans-serif" font-size="11" fill="#213c3d" font-weight="400" text-anchor="middle">0.80</text>
+<rect x="1660.000" y="694.000" width="14.000" height="80.000" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<text x="1667" y="795" font-family="DejaVu Sans, sans-serif" font-size="11" fill="#213c3d" font-weight="400" text-anchor="middle">1.60</text>
+<rect x="1435.000" y="806.000" width="25.000" height="8.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<rect x="1475.000" y="806.000" width="25.000" height="5.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<text x="1515" y="814" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="700" text-anchor="start">base .06 / coiffe .04</text>
+<text x="1428" y="842" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#213c3d" font-weight="700" text-anchor="start">P18 .18² / P28 .28²</text>
+<text x="1428" y="861" font-family="DejaVu Sans, sans-serif" font-size="12" fill="#213c3d" font-weight="400" text-anchor="start">64 L : .10–3.25; 6 segments max.</text>
+<text x="740" y="876" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="700" text-anchor="start">Deux assises terminales : contact de face X 2.00 × Y .10, Z exact ; pas d’interpénétration.</text>
+<text x="740" y="900" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="400" text-anchor="start">18 sockets indépendants : 4 dalle + 4 palier P28 ; 4 basse + 6 haute P18. Aucune chaîne étage.</text>
+<text x="740" y="922" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="400" text-anchor="start">Art futur : variante rigide par section et longueur; faces horizontales concordantes, sans scale.</text>
+<rect x="34.000" y="952.000" width="1085.000" height="282.000" rx="10" fill="#fffdf7" stroke="#c5c5b4" stroke-width="1"/>
+<text x="52" y="983" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#a66e38" font-weight="700" text-anchor="start">04</text>
+<text x="87" y="983" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#213c3d" font-weight="700" text-anchor="start">Datum explicite — même pose, deux assemblages</text>
+<text x="87" y="1007" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#52716c" font-weight="400" text-anchor="start">Exemple natif seed42, (X=0, Z=16, rotation 180°), tous deux acceptés; profils schématiques, pas relevé terrain.</text>
+<text x="75" y="1041" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#237d91" font-weight="700" text-anchor="start">CENTRE DALLE</text>
+<text x="75" y="1065" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="400" text-anchor="start">G = 3.058225 m   |   92 pièces d’appui</text>
+<rect x="87.000" y="1093.000" width="70.000" height="13.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<rect x="110.000" y="1106.000" width="24.000" height="4.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<rect x="110.000" y="1110.000" width="24.000" height="48.000" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="110.000" y="1158.000" width="24.000" height="18.000" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="110.000" y="1176.000" width="24.000" height="6.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<path d="M 75 1180 L 101 1178 L 145 1178 L 177 1174" fill="none" stroke="#477960" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="190" y="1110" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="400" text-anchor="start">coiffe → bearing P18/P28</text>
+<text x="190" y="1132" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="400" text-anchor="start">joint → joint même section</text>
+<text x="190" y="1154" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="400" text-anchor="start">base → terrain-anchor</text>
+<text x="190" y="1175" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="400" text-anchor="start">ancrage .02–.09, sol intact</text>
+<text x="75" y="1210" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#237d91" font-weight="700" text-anchor="start">Clair min mesuré : 2.877125 m</text>
+<text x="570" y="1041" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#af5d35" font-weight="700" text-anchor="start">SEUIL BAS</text>
+<text x="570" y="1065" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#213c3d" font-weight="400" text-anchor="start">G = 3.085003 m   |   93 pièces d’appui</text>
+<rect x="582.000" y="1093.000" width="70.000" height="13.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<rect x="605.000" y="1106.000" width="24.000" height="4.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<rect x="605.000" y="1110.000" width="24.000" height="48.000" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="605.000" y="1158.000" width="24.000" height="18.000" rx="0" fill="#d1a66b" stroke="#65482e" stroke-width="1"/>
+<rect x="605.000" y="1176.000" width="24.000" height="6.000" rx="0" fill="#e4c493" stroke="#65482e" stroke-width="1"/>
+<path d="M 570 1180 L 596 1178 L 640 1178 L 672 1174" fill="none" stroke="#477960" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="685" y="1110" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="400" text-anchor="start">coiffe → bearing P18/P28</text>
+<text x="685" y="1132" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="400" text-anchor="start">joint → joint même section</text>
+<text x="685" y="1154" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="400" text-anchor="start">base → terrain-anchor</text>
+<text x="685" y="1175" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#213c3d" font-weight="400" text-anchor="start">ancrage .02–.09, sol intact</text>
+<text x="570" y="1210" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#af5d35" font-weight="700" text-anchor="start">Clair min mesuré : 2.903903 m</text>
+<rect x="1137.000" y="952.000" width="628.000" height="282.000" rx="10" fill="#213c3d" stroke="none" stroke-width="1"/>
+<text x="1158" y="984" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#d4b681" font-weight="700" text-anchor="start">05   PREUVE NATIVE  /  LIMITES</text>
+<text x="1158" y="1018" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#fff6e7" font-weight="700" text-anchor="start">83 232 évaluations • 652 reçus</text>
+<text x="1158" y="1045" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#fff6e7" font-weight="400" text-anchor="start">C fixe 4 035  |  C seuil 12 707  |  union 12 793</text>
+<text x="1158" y="1072" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#e2d6bd" font-weight="400" text-anchor="start">Union clair ≥ 2.782 / 2.792 / 2.802 m :</text>
+<text x="1158" y="1094" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#e2d6bd" font-weight="700" text-anchor="start">12 793 / 12 752 / 12 694 (mesures, pas nouveau seuil)</text>
+<text x="1158" y="1121" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#f3bf8d" font-weight="700" text-anchor="start">Clair minimal 2.7820226 m : marge fragile.</text>
+<text x="1158" y="1148" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#fff6e7" font-weight="400" text-anchor="start">Rails : outil demi-largeur .81805 m; offset .03195 m</text>
+<text x="1158" y="1168" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#fff6e7" font-weight="400" text-anchor="start">pour marge .05. Animation hors axe / IK non résolues.</text>
+<text x="1158" y="1192" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#fff6e7" font-weight="700" text-anchor="start">Pas de centrage forcé, pas d’optimisation cachée.</text>
+<text x="1158" y="1212" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#f3bf8d" font-weight="400" text-anchor="start">Aucun calcul de résistance, prix ni GO Blender.</text>
+<text x="38" y="1254" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#52716c" font-weight="400" text-anchor="start">SOURCE : 361bcee693604847b5da7237023ac3fe9e14d75d  •  Uwide + FND-C  •  Planche de conception originale, non jouable.</text>
+<text x="1763" y="1254" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#52716c" font-weight="700" text-anchor="end">J6  /  01</text>
+</svg>

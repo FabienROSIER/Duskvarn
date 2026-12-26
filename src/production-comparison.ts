@@ -4,7 +4,7 @@ type Kind='jardin'|'scierie';
 /** Existing Blender studio references, not authority, price or placed meshes. */
 export const productionComparisonCopy={
  jardin:{label:'Potager',alt:'Potager I : bac simple ; Potager II : treillis haut à croisillons.',url:new URL('../art/renforts-revision/comparatif-jardin.jpg',import.meta.url).href},
- scierie:{label:'Scierie',alt:'Scierie I : traverse haute simple ; Scierie II : double poutre et renforts obliques, même lame.',url:new URL('../art/renforts-revision/comparatif-scierie.jpg',import.meta.url).href},
+ scierie:{label:'Scierie',alt:'Scierie I : traverse haute simple ; Scierie II : joues charpentées et couronne renforcée, même lame.',url:new URL('../art/renforts-revision/comparatif-scierie.jpg',import.meta.url).href},
 };
 export function productionComparisonEligible(s:State,b:Building){
  return (b.kind==='jardin'||b.kind==='scierie')&&!b.improved&&s.buildings.includes(b);

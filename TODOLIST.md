@@ -1,5 +1,29 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .143 — clôture Dent / Massif et compatibilité J6
+
+- [x] Lot union candidat : 1730 natifs, 4 reprises ordinaires réelles et croisement J6/Massif réel, anciens carnets et factures conservés.
+- [x] Carnet alpin : propriétaire ordinaire unique, passe retour, reprise Cloches et import/export scellés sans écrasement.
+- [ ] Gate normal .143 : 714 scénarios historiques + 12 scénarios réels supplémentaires (Massif actif, reprise ordinaire, J6 croisé, Cité et embarquement).
+- [ ] Attendre la publication publique contrôlée de .142 ; qualification cumulative .143, décision de fusion et contrôle public distincts.
+- [ ] Audit de performance après clôture : reprise J6/Massif observée 21/26 s sous SwiftShader, aucune extrapolation au matériel réel.
+
+## .142 — mezzanines J6 uniquement
+
+- [x] D/L/B/H Blender authentiques et autorité native : devis explicite, pose/démontage, circulation et sauvegarde de l’occupation, ancien lecteur protégé.
+- [x] Intégration au catalogue Structure dans le build compilé standard ; admission LAB isolée, les deux packs chargés à la demande.
+- [x] Quatre vrais parcours du candidat compilé ajoutés au gate normal (pose/annulation/reprise, fallback, ancienne sauvegarde sans téléchargement, montée/descente tactile).
+- [ ] Qualification cumulative sur le parent .141 exact, revue, production indépendante et contrôle public.
+- [ ] Massif : lot distinct, non activé dans cette version.
+
+## .141 — clôture des modèles restant à qualifier
+
+- [x] Pic/Veste II : 144 poses natives et 0 nouveau contact ; haches C exactes.
+- [x] Scierie II : 24 angles de silhouette améliorés et 1339 natifs.
+- [x] A3 et casier : désactivation automatique sur visée/stock périmés, choix d’appoint explicite.
+- [ ] Attendre les recettes navigateur séparées, puis gate cumulatif .141 sur le vrai parent .140.
+- [ ] Clôturer Massif et J6, aucun nouveau chantier.
+
 ## .140 — consolidation en qualification
 
 - [x] Ancrage manuel : huit parcours réels LAB.

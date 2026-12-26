@@ -1,0 +1,7 @@
+# J6 C1 : transaction native LAB, sans activation ordinaire
+
+Le record v2 est distinct du codec v1, qui conserve son opt-in historique en lecture seule. La partie ordinaire et les lecteurs par défaut refusent un carnet v2 comme futur et ne le réparent pas à partir d'une copie antérieure. Les devis natifs sont uniques, attachés à l'objet State, son epoch, son inventaire et ses octets. Le candidat réel est revalidé avant la modification simultanée des ressources, du serial et du record. Les deux états du battant de porte sont réservés dans la projection historique. Aucun frais, support ou prix fourni par l'UI n'est accepté.
+
+Deux terrains réels (42, 233) : achats D/L/B/H, vérification séparée du coût des appuis, remboursements inverses exacts, identité bag/atelier conservée, aucun double paiement. Les positions de pied de ces fixtures sont déclarées synthétiques pour tester l'achat ; ne constituent pas une preuve de mouvement. Tests du titre/lecteurs v1/v2, enveloppes historiques v7–9, fenêtre II réellement payée, cap100 et voile gratuite101, ancien devis, double appel et propriété non inscriptible sans débit partiel.
+
+Qualification cloud : 9/9 nouveaux tests natifs après correction strict TypeScript de l'appel de fixture, 1511/1511 cumul moteur, 65/65 gardes CI, TypeScript/Vite, inventaire navigateur historique 702/224. C2 déplacement et C3 interface / vrais rendus restent à qualifier. Aucun déploiement.

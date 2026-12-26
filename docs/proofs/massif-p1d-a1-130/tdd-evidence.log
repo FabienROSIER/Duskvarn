@@ -1,0 +1,373 @@
+--- p1d-a1-red.log original sha256 abb192b106595fd5224269bc7a31b3bc3b0af4aac9896b566c9f4a5a06696408 ---
+✖ released authority is actual gate scoped and single-use; no receipt before checkpoint/release or after quarantine (99.736213ms)
+✖ read-only offer/decline/cancel and outside true north gate do not checkpoint or load a real GLB (0.895263ms)
+✖ three genuinely reached origins install exactly one native session each from actual fresh writer ACK + GLTF + sealed row; same-byte saves coalesce and native progress saves target only (0.88009ms)
+✖ actual missing asset or late real image parse cancelled after checkpoint refuses target and thaws only exact ordinary owner (1.080411ms)
+✖ actual committed row is preserved but transformed parent refuses release, no native mount, old ordinary remains frozen without rollback (0.603846ms)
+✖ actual target changed by another valid sealed writer after handoff but before final install is preserved, no stage/owner (0.470055ms)
+✖ actual competing sealed writer retires mounted save on conflict; export last acknowledged pair remains exact and no close overwrites newer row (0.541873ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 917.832727
+
+✖ failing tests:
+
+test at tests/expedition-dent-admission.test.ts:24:1
+✖ released authority is actual gate scoped and single-use; no receipt before checkpoint/release or after quarantine (99.736213ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:24:187)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-admission.test.ts:25:1
+✖ read-only offer/decline/cancel and outside true north gate do not checkpoint or load a real GLB (0.895263ms)
+  AssertionError [ERR_ASSERTION]: native Dent admission module required
+      at api (tests/expedition-dent-admission.test.ts:4:216)
+      at async TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:25:122)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-admission.test.ts:26:1
+✖ three genuinely reached origins install exactly one native session each from actual fresh writer ACK + GLTF + sealed row; same-byte saves coalesce and native progress saves target only (0.88009ms)
+  AssertionError [ERR_ASSERTION]: native Dent admission module required
+      at api (tests/expedition-dent-admission.test.ts:4:216)
+      at async TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:26:211)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-admission.test.ts:35:1
+✖ actual missing asset or late real image parse cancelled after checkpoint refuses target and thaws only exact ordinary owner (1.080411ms)
+  AssertionError [ERR_ASSERTION]: native Dent admission module required
+      at api (tests/expedition-dent-admission.test.ts:4:216)
+      at async TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:35:150)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-admission.test.ts:37:1
+✖ actual committed row is preserved but transformed parent refuses release, no native mount, old ordinary remains frozen without rollback (0.603846ms)
+  AssertionError [ERR_ASSERTION]: native Dent admission module required
+      at api (tests/expedition-dent-admission.test.ts:4:216)
+      at async TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:37:162)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-admission.test.ts:38:1
+✖ actual target changed by another valid sealed writer after handoff but before final install is preserved, no stage/owner (0.470055ms)
+  AssertionError [ERR_ASSERTION]: native Dent admission module required
+      at api (tests/expedition-dent-admission.test.ts:4:216)
+      at async TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:38:147)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-admission.test.ts:41:1
+✖ actual competing sealed writer retires mounted save on conflict; export last acknowledged pair remains exact and no close overwrites newer row (0.541873ms)
+  AssertionError [ERR_ASSERTION]: native Dent admission module required
+      at api (tests/expedition-dent-admission.test.ts:4:216)
+      at async TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:41:169)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+--- p1d-a1-first-fixture-red.log original sha256 6881c4fa8d9296c5601120e2328ddd9088cfbd81e626de8cf970c6e5bd20ec51 ---
+✖ released authority is actual gate scoped and single-use; no receipt before checkpoint/release or after quarantine (115.395201ms)
+✔ read-only offer/decline/cancel and outside true north gate do not checkpoint or load a real GLB (79.123306ms)
+✖ three genuinely reached origins install exactly one native session each from actual fresh writer ACK + GLTF + sealed row; same-byte saves coalesce and native progress saves target only (706.758887ms)
+✔ actual missing asset or late real image parse cancelled after checkpoint refuses target and thaws only exact ordinary owner (238.557386ms)
+✔ actual committed row is preserved but transformed parent refuses release, no native mount, old ordinary remains frozen without rollback (341.288318ms)
+✔ actual target changed by another valid sealed writer after handoff but before final install is preserved, no stage/owner (301.860097ms)
+✔ actual competing sealed writer retires mounted save on conflict; export last acknowledged pair remains exact and no close overwrites newer row (402.436379ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2823.857686
+
+✖ failing tests:
+
+test at tests/expedition-dent-admission.test.ts:24:1
+✖ released authority is actual gate scoped and single-use; no receipt before checkpoint/release or after quarantine (115.395201ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      checkpoints: 1,
+      resumes: 0,
+  +   sourceWrites: 1,
+  -   sourceWrites: 2,
+      stops: 1
+    }
+  
+      at TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:24:811)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { sourceWrites: 1, stops: 1, resumes: 0, checkpoints: 1 },
+    expected: { sourceWrites: 2, stops: 1, resumes: 0, checkpoints: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-admission.test.ts:26:1
+✖ three genuinely reached origins install exactly one native session each from actual fresh writer ACK + GLTF + sealed row; same-byte saves coalesce and native progress saves target only (706.758887ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      checkpoints: 1,
+      resumes: 0,
+  +   sourceWrites: 1,
+  -   sourceWrites: 2,
+      stops: 1
+    }
+  
+      at TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:31:310)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { sourceWrites: 1, stops: 1, resumes: 0, checkpoints: 1 },
+    expected: { sourceWrites: 2, stops: 1, resumes: 0, checkpoints: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+--- p1d-a1-hardening-red.log original sha256 a91f8b414f821503e396aef375467b2fe153156022cbc9447d9ee734393fbb09 ---
+✔ released authority is actual gate scoped and single-use; no receipt before checkpoint/release or after quarantine (171.626922ms)
+✔ read-only offer/decline/cancel and outside true north gate do not checkpoint or load a real GLB (104.231382ms)
+✔ three genuinely reached origins install exactly one native session each from actual fresh writer ACK + GLTF + sealed row; same-byte saves coalesce and native progress saves target only (2816.495988ms)
+✔ actual missing asset or late real image parse cancelled after checkpoint refuses target and thaws only exact ordinary owner (391.5962ms)
+✔ actual committed row is preserved but transformed parent refuses release, no native mount, old ordinary remains frozen without rollback (397.118163ms)
+✔ actual target changed by another valid sealed writer after handoff but before final install is preserved, no stage/owner (372.703537ms)
+✔ actual competing sealed writer retires mounted save on conflict; export last acknowledged pair remains exact and no close overwrites newer row (451.166288ms)
+✖ actual final target read error after committed/left source reports created and preserves durable row, not refusal without checkpoint (351.232852ms)
+✖ scene attachment event that retires ordinary authority synchronously cannot install claimed candidate (483.035925ms)
+✖ fresh ACK captured before actual GLTF is retired by an unexpected same-byte writer generation change; no target (425.869558ms)
+✖ actual another sealed update during close final row check prevents close; export original ack retained (519.45333ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 7
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7351.695282
+
+✖ failing tests:
+
+test at tests/expedition-dent-admission.test.ts:43:1
+✖ actual final target read error after committed/left source reports created and preserves durable row, not refusal without checkpoint (351.232852ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'refused'
+  - 'created'
+  
+      at TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:43:535)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'refused',
+    expected: 'created',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-admission.test.ts:44:1
+✖ scene attachment event that retires ordinary authority synchronously cannot install claimed candidate (483.035925ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'installed'
+  - 'created'
+  
+      at TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:44:399)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'installed',
+    expected: 'created',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-admission.test.ts:45:1
+✖ fresh ACK captured before actual GLTF is retired by an unexpected same-byte writer generation change; no target (425.869558ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'installed'
+  - 'refused'
+  
+      at TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:45:643)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'installed',
+    expected: 'refused',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/expedition-dent-admission.test.ts:46:1
+✖ actual another sealed update during close final row check prevents close; export original ack retained (519.45333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:46:817)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+--- p1d-a1-stale-ack-red.log original sha256 1ad3c25679feb7a3f9647b4aab1454e0b2f4828d4b42bbe70e584ce93a5106b6 ---
+✖ actual newer target after a successful writer ACK but before ack publication freezes mount instead of acknowledging stale row (1030.931487ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1791.72071
+
+✖ failing tests:
+
+test at tests/expedition-dent-admission.test.ts:47:1
+✖ actual newer target after a successful writer ACK but before ack publication freezes mount instead of acknowledging stale row (1030.931487ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:47:906)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+--- p1d-a1-fake-gate-red.log original sha256 9857dff0a9729440fc56b4baecb2c899ad93cc6f8722c4daa08b9e8edb72ff28 ---
+✖ structural clone of the actual transfer gate is not the canonical issued authority and cannot prepare any candidate (246.81618ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1218.764711
+
+✖ failing tests:
+
+test at tests/expedition-dent-admission.test.ts:48:1
+✖ structural clone of the actual transfer gate is not the canonical issued authority and cannot prepare any candidate (246.81618ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (tests/expedition-dent-admission.test.ts:48:243)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /canoni/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+--- p1d-a1-targeted-final.log original sha256 72b53d9de936c5b9a75893a33144f123baeca3a602d490dbbfd3247a1d37d66f ---
+✔ released authority is actual gate scoped and single-use; no receipt before checkpoint/release or after quarantine (128.924258ms)
+✔ read-only offer/decline/cancel and outside true north gate do not checkpoint or load a real GLB (76.857841ms)
+✔ three genuinely reached origins install exactly one native session each from actual fresh writer ACK + GLTF + sealed row; same-byte saves coalesce and native progress saves target only (2261.857152ms)
+✔ actual missing asset or late real image parse cancelled after checkpoint refuses target and thaws only exact ordinary owner (320.062287ms)
+✔ actual committed row is preserved but transformed parent refuses release, no native mount, old ordinary remains frozen without rollback (274.142643ms)
+✔ actual target changed by another valid sealed writer after handoff but before final install is preserved, no stage/owner (300.806317ms)
+✔ actual competing sealed writer retires mounted save on conflict; export last acknowledged pair remains exact and no close overwrites newer row (433.277336ms)
+✔ actual final target read error after committed/left source reports created and preserves durable row, not refusal without checkpoint (302.735861ms)
+✔ scene attachment event that retires ordinary authority synchronously cannot install claimed candidate (669.933888ms)
+✔ fresh ACK captured before actual GLTF is retired by an unexpected same-byte writer generation change; no target (120.265948ms)
+✔ actual another sealed update during close final row check prevents close; export original ack retained (415.407916ms)
+✔ actual newer target after a successful writer ACK but before ack publication freezes mount instead of acknowledging stale row (489.723934ms)
+✔ structural clone of the actual transfer gate is not the canonical issued authority and cannot prepare any candidate (12.792633ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6270.592391

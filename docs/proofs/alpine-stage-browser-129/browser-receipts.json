@@ -1,0 +1,182 @@
+{
+  "sourceCommit": "392da5dbeff3e4aab7ac8c5adc2b5aaa241c6556",
+  "sourceTree": "4ee4eba7bf1cb41d1c5fede2589951eb6dc2524b",
+  "stats": {
+    "startTime": "2026-12-25T08:50:54.556Z",
+    "duration": 5936.003000000001,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "title": "Dent 42 vraie neige/refuge et textures Blender, diagnostic portrait, aucun acteur ni mutation",
+      "status": "passed",
+      "durationMs": 1173,
+      "retry": 0,
+      "receipts": {
+        "dent-42-receipt": {
+          "seed": 42,
+          "mode": "dent",
+          "phase": "approach",
+          "ready": true,
+          "unchanged": true,
+          "status": {
+            "dent": "blender"
+          },
+          "required": [
+            "dent"
+          ],
+          "meshes": 6,
+          "terrain": 1,
+          "terrainVertices": 3201,
+          "terrainTris": 6320,
+          "sceneTriangles": 9280,
+          "units": 5,
+          "names": [
+            "dent-wall-0",
+            "dent-wall-1",
+            "dent-wall-2",
+            "dent-roof",
+            "dent-amer"
+          ],
+          "textures": 1,
+          "realImages": 1,
+          "drawCalls": 5,
+          "triangles": 8884,
+          "canvas": 1,
+          "webgl": true
+        }
+      }
+    },
+    {
+      "title": "Massif 317 camp réellement payé historique: panne HTTP du vrai toit refuse tout stage puis retry distinct et vrai GLTF",
+      "status": "passed",
+      "durationMs": 1684,
+      "retry": 0,
+      "receipts": {
+        "massif-317-receipt": {
+          "fail": {
+            "seed": 317,
+            "mode": "massif",
+            "phase": "camp",
+            "ready": false,
+            "unchanged": true,
+            "status": {
+              "dent": "blender",
+              "refuges": "blender",
+              "balise": "blender",
+              "combe": "blender",
+              "toit": "indisponible",
+              "feu": "blender"
+            },
+            "required": [
+              "dent",
+              "refuges",
+              "balise",
+              "combe",
+              "toit",
+              "feu"
+            ],
+            "meshes": 0,
+            "terrain": 0,
+            "terrainVertices": 0,
+            "terrainTris": 0,
+            "sceneTriangles": 0,
+            "units": 0,
+            "names": [],
+            "textures": 0,
+            "realImages": 0,
+            "drawCalls": 0,
+            "triangles": 0,
+            "canvas": 1,
+            "webgl": true
+          },
+          "r": {
+            "seed": 317,
+            "mode": "massif",
+            "phase": "camp",
+            "ready": true,
+            "unchanged": true,
+            "status": {
+              "dent": "blender",
+              "refuges": "blender",
+              "balise": "blender",
+              "combe": "blender",
+              "toit": "blender",
+              "feu": "blender"
+            },
+            "required": [
+              "dent",
+              "refuges",
+              "balise",
+              "combe",
+              "toit",
+              "feu"
+            ],
+            "meshes": 83,
+            "terrain": 54,
+            "terrainVertices": 14718,
+            "terrainTris": 24628,
+            "sceneTriangles": 43998,
+            "units": 29,
+            "names": [
+              "dent-wall-0",
+              "dent-wall-1",
+              "dent-wall-2",
+              "dent-roof",
+              "dent-amer",
+              "massif-refuge-0-wall-0",
+              "massif-refuge-0-wall-1",
+              "massif-refuge-0-wall-2",
+              "massif-refuge-0-roof",
+              "massif-refuge-1-wall-0",
+              "massif-refuge-1-wall-1",
+              "massif-refuge-1-wall-2",
+              "massif-refuge-1-roof",
+              "massif-refuge-2-wall-0",
+              "massif-refuge-2-wall-1",
+              "massif-refuge-2-wall-2",
+              "massif-refuge-2-roof",
+              "massif-marker",
+              "combe-bois-1",
+              "combe-bois-2",
+              "combe-pierre-4",
+              "combe-pin-tordu",
+              "massif-camp-cloth",
+              "massif-camp-frame",
+              "massif-camp-post-0",
+              "massif-camp-post-1",
+              "massif-camp-post-2",
+              "massif-camp-post-3",
+              "massif-hearth"
+            ],
+            "textures": 7,
+            "realImages": 7,
+            "drawCalls": 23,
+            "triangles": 16749,
+            "canvas": 1,
+            "webgl": true
+          },
+          "hits": [
+            "/art/abri-alpin-m3-prospectif/AbriAlpinM3.glb",
+            "/art/abri-alpin-m3-prospectif/AbriAlpinM3.glb?alpineAttempt=2"
+          ]
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "dent-42.png",
+      "sha256": "8eef1de8176f2bf5328fddf10bc8adf98f437f8eeaf050325910fd59eca82b62",
+      "bytes": 113384
+    },
+    {
+      "path": "massif-317-camp.png",
+      "sha256": "bac5241e0c7566ee2ecb3da8df086d712908f8c9e77a536109c875dc0a74416a",
+      "bytes": 189281
+    }
+  ]
+}

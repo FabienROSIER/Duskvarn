@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="860" viewBox="0 0 1440 860" role="img" aria-labelledby="titre"><title id="titre">Duskvarn, étude prospective des refuges fixes alpins</title>
+<defs><style>text{font-family:Georgia,serif;fill:#263d43}.k{font:12px Arial,sans-serif;letter-spacing:2px;fill:#647e7a}.t{font:16px Arial,sans-serif;fill:#344e52}.line{fill:none;stroke:#718785;stroke-width:2}.wall{stroke:#526469;stroke-width:3;stroke-linejoin:round}</style><pattern id="walls" width="46" height="24" patternUnits="userSpaceOnUse"><path d="M0 1H46 M0 12H46 M10 1V12 M32 12V24" stroke="#465b5f" opacity=".4" stroke-width="2"/></pattern></defs>
+<rect width="1440" height="860" fill="#e7e7dc"/><text x="50" y="49" font-size="18" letter-spacing="4">D U S K V A R N</text><text x="50" y="107" font-size="49">02 • Refuges de la crête</text><text class="k" x="50" y="142">PROPOSITION POUR REMPLACER LES VOLUMES RUNTIME / 22.12.26</text>
+<rect x="44" y="177" width="885" height="515" rx="8" fill="#d7e3e3"/><path d="M44 344l269-155 208 164 178-126 230 117v347H44Z" fill="#bcced0"/><path d="M44 441l298-87 211 64 376-103v376H44Z" fill="#e6ece8"/><ellipse cx="428" cy="641" rx="325" ry="30" fill="#aabab9"/>
+<!-- fixed windbreak with entrance front, shorter side walls -->
+<path class="wall" d="M222 356L530 283 530 511 222 575Z" fill="#849394"/><path d="M222 356L530 283 530 511 222 575Z" fill="url(#walls)"/>
+<path class="wall" d="M530 283L688 356 688 551 530 511Z" fill="#687b81"/><path d="M530 283L688 356 688 551 530 511Z" fill="url(#walls)"/>
+<path class="wall" d="M222 356L313 390 313 611 222 575Z" fill="#91a4a4"/><path d="M222 356L313 390 313 611 222 575Z" fill="url(#walls)"/>
+<!-- roof cap silhouette -->
+<path d="M189 350L534 266 722 348 375 438Z" fill="#96a9a9" stroke="#46595d" stroke-width="3"/><path d="M189 350L375 438 722 348V367L375 459 189 370Z" fill="#6b7b7f" stroke="#46595d" stroke-width="3"/><path d="M205 350L370 429 708 347" fill="none" stroke="#c7a86f" stroke-width="9"/>
+<path d="M207 343L524 272 681 345 360 425 313 394 285 402Z" fill="#dbe5e1" opacity=".8"/>
+<path d="M324 610L688 551" fill="none" stroke="#846747" stroke-dasharray="5 8" stroke-width="3"/>
+<path class="line" d="M515 406L565 459H848 M313 611L285 649H70 M356 427L420 470 426 525"/>
+<text class="t" x="708" y="454">toit lisible</text><text class="t" x="60" y="672">appuis sur terrain</text><text class="t" x="365" y="545">entrée ouverte +Z</text>
+<rect x="948" y="177" width="447" height="515" rx="8" fill="#f0eee3"/>
+<text x="970" y="221" font-size="27">Gabarit du moteur</text><text class="k" x="970" y="245">VUE DE DESSUS / NON À L’ÉCHELLE</text><rect x="1015" y="299" width="315" height="315" fill="#c7d6d3" opacity=".55" stroke="#a38857" stroke-dasharray="8 5" stroke-width="2"/>
+<path d="M999 299H1346 M999 299V503 M1346 299V503" fill="none" stroke="#596b70" stroke-width="14" stroke-linecap="square"/>
+<path d="M1173 628v-83m-13 15l13-17 13 17" stroke="#6b976f" stroke-width="4" fill="none"/><text class="t" x="1119" y="655">ENTRÉE LIBRE</text><text class="t" x="1032" y="286">3,10 m mur arrière</text><text class="t" x="1031" y="342">3,00 × 3,00 m couvert</text>
+<text x="50" y="732" font-size="26">Directives :</text><text class="t" x="50" y="765">Trois murs Blender modulaires, ancrés à la base par le relief ; toit indépendant au dessous natif.</text><text class="t" x="50" y="791">Aucune décoration dans l’ouverture ; pas d’extension de protection ni de collision implicite. Neige du terrain conservée.</text><text class="k" x="50" y="832">CROQUIS ORIGINAL NON TEXTURE — ENTRÉE +Z À VÉRIFIER PAR SITE, ADAPTATION DENT DISTINCTE.</text>
+</svg>

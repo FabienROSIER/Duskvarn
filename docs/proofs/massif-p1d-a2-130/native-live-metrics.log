@@ -1,0 +1,4 @@
+native live lease idle {"seed":42,"steps":120,"ms":212.46608800000013,"tiles":56,"newImages":0,"groupStable":true}
+native live lease idle {"seed":317,"steps":120,"ms":123.09701900000027,"tiles":54,"newImages":0,"groupStable":true}
+native live Massif route {"seed":42,"steps":2001,"syncs":168,"terrainTiles":58,"woodSpent":7,"stoneSpent":3,"fibreSpent":3,"realRegrowth":3}
+native live Massif route {"seed":317,"steps":1958,"syncs":167,"terrainTiles":54,"woodSpent":7,"stoneSpent":3,"fibreSpent":3,"realRegrowth":3}
