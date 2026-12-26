@@ -18,7 +18,7 @@ export function createMassifSurfaceMaterial(){
   if(!vertex.includes(vmark)||!fragment.includes(fmark))throw Error('Massif surface shader seam unavailable');
   shader.uniforms.uMassifSurface={value:texture};
   shader.vertexShader='attribute vec2 massifUv; attribute vec2 massifWeights; varying vec2 vMassifUv; varying vec2 vMassifWeights;\n'+vertex.replace(vmark,vmark+'\nvMassifUv=massifUv; vMassifWeights=massifWeights;');
-  shader.fragmentShader='uniform sampler2D uMassifSurface; varying vec2 vMassifUv; varying vec2 vMassifWeights;\n'+fragment.replace(fmark,fmark+'\nvec2 masqueAlpin=texture2D(uMassifSurface,vMassifUv).rg; float nuanceAlpine=mix(1.0+0.48*(masqueAlpin.g-0.5),1.0+0.30*(masqueAlpin.r-0.5),clamp(vMassifWeights.x,0.0,1.0)); diffuseColor.rgb*=mix(nuanceAlpine,1.0,clamp(vMassifWeights.y,0.0,1.0));');
+  shader.fragmentShader='uniform sampler2D uMassifSurface; varying vec2 vMassifUv; varying vec2 vMassifWeights;\n'+fragment.replace(fmark,fmark+'\nvec2 masqueAlpin=texture2D(uMassifSurface,vMassifUv).rg; float nuanceAlpine=mix(1.0+0.48*(masqueAlpin.g-0.5),1.0+0.38*(masqueAlpin.r-0.5),clamp(vMassifWeights.x,0.0,1.0)); diffuseColor.rgb*=mix(nuanceAlpine,1.0,clamp(vMassifWeights.y,0.0,1.0));');
   record.compiled=true;
  };
  m.onBeforeCompile=compile;m.customProgramCacheKey=()=>MASSIF_SURFACE_SHA;record.compile=compile;record.key=m.customProgramCacheKey;
