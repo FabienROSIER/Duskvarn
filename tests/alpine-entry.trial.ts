@@ -100,12 +100,21 @@ for(const [width,height,touch] of [[320,480,true],[844,390,false]] as const)test
   const pos=overlay.getByRole('button',{name:'Poser ici',exact:true});await expect(pos).toBeDisabled();
   const aim=async()=>{if(touch)await page.touchscreen.tap(x,yCss);else await page.mouse.click(x,yCss);};
   await aim();await expect(pos).toBeEnabled();await expect(overlay.getByRole('status')).toContainText('4 bois');await expect(overlay.getByRole('status')).toContainText('3 fibres');expect(await row(page,dbName,initial.id)).toEqual(initial);
+  const readout=overlay.getByRole('status'),cameraPanel=overlay.locator('.alpine-cameras');
+  await expect.poll(async()=>{const a=await readout.boundingBox(),b=await cameraPanel.boundingBox();return !!a&&!!b&&a.y+a.height<=b.y;}).toBe(true);
+  for(const name of ['Poser ici','Pivoter','Annuler']){const b=overlay.getByRole('button',{name,exact:true}),r=await b.boundingBox();expect(r!.width).toBeGreaterThanOrEqual(44);expect(r!.height).toBeGreaterThanOrEqual(44);expect(await b.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);}
+  await expect(overlay.getByRole('button',{name:'Sauver',exact:true})).toBeHidden();
   await page.screenshot({path:info.outputPath('camp-viser-toit.png')});await gesture(pos);await expect.poll(async()=>(await row(page,dbName,initial.id))?.revision).toBe(initial.revision+1);
   await expect(overlay.getByRole('status')).toContainText('Toit monté.');const paid=await row(page,dbName,initial.id);expect(paid.backup).toBe(initial.primary);expect(JSON.parse(paid.primary).modules.massifCamp.data.roof).toBeTruthy();await expect(roof).toBeHidden();
   const fire=overlay.getByRole('button',{name:'Construire foyer',exact:true});await expect(fire).toBeEnabled();await gesture(fire);await aim();await expect(pos).toBeEnabled();await expect(overlay.getByRole('status')).toContainText('3 pierre');expect(await row(page,dbName,initial.id)).toEqual(paid);
   await gesture(pos);await expect.poll(async()=>(await row(page,dbName,initial.id))?.revision).toBe(initial.revision+2);await expect(overlay.getByRole('status')).toContainText('Foyer monté.');await expect(fire).toBeHidden();
   const final=await row(page,dbName,initial.id);expect(final.backup).toBe(paid.primary);const after=readNativeMassifChantierSave(final.primary);expect(after.kind).toBe('composite');if(after.kind!=='composite')throw Error('save');
   const bag=read.session.cloches.world.bag;expect(after.session.cloches.world.bag).toEqual({...bag,bois:bag.bois-7,pierre:bag.pierre-3,fibre:bag.fibre-3});expect(after.session.massifCamp?.roof).toBeTruthy();expect(after.session.massifCamp?.fire).toBeTruthy();
-  await page.screenshot({path:info.outputPath('camp-toit-foyer-montes.png')});expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
+  await page.screenshot({path:info.outputPath('camp-toit-foyer-montes.png')});
+  await gesture(overlay.getByRole('button',{name:'Sauver et quitter',exact:true}));const resume=page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true});await expect(resume).toBeEnabled();
+  const exitRow=await row(page,dbName,initial.id),exitSave=readNativeMassifChantierSave(exitRow.primary);expect(exitSave.kind).toBe('composite');if(exitSave.kind!=='composite')throw Error('reprise camp');
+  expect(exitSave.session.massifCamp?.roof).toEqual(after.session.massifCamp?.roof);expect(exitSave.session.massifCamp?.fire).toEqual(after.session.massifCamp?.fire);expect(exitSave.session.cloches.world.bag).toEqual(after.session.cloches.world.bag);
+  await gesture(resume);await expect(scene).toHaveAttribute('data-alpine-frame','massif');await expect(overlay.getByRole('status')).toContainText('Carnet alpin repris.');await expect(roof).toBeHidden();await expect(fire).toBeHidden();expect(await row(page,dbName,initial.id)).toEqual(exitRow);
+  await page.screenshot({path:info.outputPath('camp-repris.png')});expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
  }finally{await ctx.close();}
 });
