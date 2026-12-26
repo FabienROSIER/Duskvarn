@@ -644,11 +644,17 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{j6Lab?:true}={}) 
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.NeutralToneMapping; renderer.toneMappingExposure=1.07;
   const stage=new T.Scene(), sky=color(0xa6b8ad), fog=new T.Fog(0x9caea6,65,136);
-  const j6Lab=import.meta.env.DEV&&import.meta.env.MODE==='j6-lab'&&options.j6Lab===true;
+  // Static build boundaries keep both authored packs out of normal dist.
+  const j6Lab=(import.meta.env.DEV&&import.meta.env.MODE==='j6-lab'||import.meta.env.PROD&&import.meta.env.MODE==='j6-release-candidate')&&options.j6Lab===true;
   let j6Runtime:ReturnType<typeof createJ6LiveRenderLab>|undefined,j6Promise:Promise<boolean>|undefined;
+  if(j6Lab)canvas.dataset.j6LabStatus='waiting';
   async function loadJ6Lab(){
     if(!j6Lab)return false;if(j6Promise)return j6Promise;
-    return j6Promise=(async()=>{try{if(!j6Runtime){const m=await import('./construction-j6-live-render-lab.ts');if(dead)return false;j6Runtime=m.createJ6LiveRenderLab(stage);}return await j6Runtime.load();}finally{j6Promise=undefined;canvas.dataset.j6LabStatus=j6Runtime?.status()??'error';canvas.dispatchEvent(new Event('j6-lab-status'));}})();
+    canvas.dataset.j6LabStatus='loading';
+    return j6Promise=(async()=>{let loaded=false;try{
+      if(!j6Runtime){const m=await import('./construction-j6-live-render-lab.ts');if(dead)return false;j6Runtime=m.createJ6LiveRenderLab(stage);}
+      loaded=await j6Runtime.load();return loaded;
+    }catch{return false;}finally{j6Promise=undefined;canvas.dataset.j6LabStatus=loaded&&j6Runtime?.status()==='ready'?'ready':'error';canvas.dispatchEvent(new Event('j6-lab-status'));}})();
   }
 
   stage.background=sky;stage.fog=fog;

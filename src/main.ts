@@ -1,4 +1,4 @@
-import {j6FeatureEnabled,j6Codec} from './j6-lab-mode.ts';
+import {j6LabEnabled,j6FeatureEnabled,j6Codec} from './j6-lab-mode.ts';
 import type {createJ6LiveApp} from './construction-j6-live-app.ts';
 import {gearHud} from './hud-gear.ts';
 import {appendBenchComparison,benchComparisonEligible,benchOnCurrentShore} from './bench-comparison.ts';
@@ -346,7 +346,7 @@ const hintStamp=createHudFrameStamp();
 let slot='1',tick=0, hudTime=0, saveTime=0, noteTime=0, soundMuted=false;
 let scene:ReturnType<typeof makeRenderer>;
 let j6UI:ReturnType<typeof createJ6LiveApp>|undefined;
-const admittedJ6Codec=()=>j6FeatureEnabled&&scene?.j6Controller()?.status()==='ready'?j6Codec():{};
+const admittedJ6Codec=()=>j6FeatureEnabled&&canvas.dataset.j6LabStatus==='ready'&&scene?.j6Controller()?.status()==='ready'?j6Codec():{};
 const j6Blocked=()=>j6FeatureEnabled&&s.j6?.version===2&&s.region==='home'&&!session.excursion&&(!scene?.j6Controller()?.paidDrawn(s));
 const localSupplyFooter=createLocalSupplyFooter(()=>$('book-note').textContent??'',text=>{$('book-note').textContent=text;});
 const localSupplyUI=makeLocalSupplyUI({status:localSupplyFooter,session:()=>session,assets:(benchId,crateId)=>scene?.localSupplyAssets(s,benchId,crateId)??{bench:false,crate:false,floor:false},
@@ -374,6 +374,9 @@ function getEntry(id=slot){
   try{const entry=readCarnet(id,true,windowEntryOptions());
     if(entry.windowModelBlocked&&canvas.dataset.fenetre==='attente')scene?.requestFenetre();
     if(entry.shuttersModelBlocked&&canvas.dataset.fenetreII==='attente')scene?.requestFenetreII();
+    // Cold start only requests J6 for a claimed V2 primary or backup. No
+    // automatic retry after failure; the protected title/card offers it.
+    if(j6FeatureEnabled&&entry.j6ModelBlocked&&canvas.dataset.j6LabStatus==='waiting')void scene?.loadJ6Lab();
     return entry;
   }catch{return null;}
 }
@@ -515,7 +518,7 @@ canvas.addEventListener('floor-bearing-status',refreshFloorUI);
 canvas.addEventListener('floor-bearing-mounted-status',refreshFloorUI);
 function finishBoatRestore(){if(boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden&&!(cablePreserveEntry&&cableTransitBarrier())){boatSavePending=false;save();}}
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
-  if(j6FeatureEnabled&&w.j6?.version===2&&scene.j6Controller()?.status()!=='ready'){feedback('Attends les deux vrais packs J6. Carnet intact.',false);return false;}
+  if(j6FeatureEnabled&&w.j6?.version===2&&(canvas.dataset.j6LabStatus!=='ready'||scene.j6Controller()?.status()!=='ready')){feedback('Attends les deux vrais packs J6. Carnet intact.',false);return false;}
   if(!heroReady()){feedback('Attends le vrai modèle du Naufragé avant de reprendre.',false);return false;}
   if(w.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined)&&!windowEntryOptions().shuttersReady){scene.requestFenetreII();feedback('Mur à fenêtre II : attends le vrai modèle. Carnet intact.',false);return false;}
   if(hasWindowI(w)&&!windowEntryOptions().modelReady){scene.requestFenetre();feedback('Mur à fenêtre I : attends le vrai modèle. Carnet intact.',false);return false;}
@@ -711,7 +714,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
   const source=await file.text().catch(()=>'');
   if(!stillOpen())return null;
   if(windowShuttersModelUnavailable(source)&&!windowEntryOptions().shuttersReady){if(canvas.dataset.fenetreII==='attente')scene.requestFenetreII();return {error:'Mur à fenêtre II : attends le vrai modèle (ou réessaie son chargement), puis importe de nouveau. Aucun carnet n’a été écrit.'};}
-  if(j6FeatureEnabled&&j6LiveModelRequired(source)&&scene.j6Controller()?.status()!=='ready'){void scene.loadJ6Lab();return {error:'Mezzanine : attends les deux modèles Blender puis importe de nouveau. Aucun carnet n’a été écrit.'};}
+  if(j6FeatureEnabled&&j6LiveModelRequired(source)&&(canvas.dataset.j6LabStatus!=='ready'||scene.j6Controller()?.status()!=='ready')){void scene.loadJ6Lab();return {error:'Mezzanine : attends les deux modèles Blender puis importe de nouveau. Aucun carnet n’a été écrit.'};}
   const next=readClochesSession(source,admittedJ6Codec());
   if(windowIModelRequired(source,next?.world??null)&&!windowEntryOptions().modelReady){if(canvas.dataset.fenetre==='attente')scene.requestFenetre();return {error:'Mur à fenêtre I : attends le vrai modèle (ou réessaie son chargement), puis importe de nouveau. Aucun carnet n’a été écrit.'};}
   if(!next)return {error:futureCarnet(source)?newerCarnetMessage:'Sauvegarde invalide ou incompatible.'};
@@ -2477,11 +2480,14 @@ try{scene=j6FeatureEnabled?makeRenderer(canvas,{j6Lab:true}):makeRenderer(canvas
 }
 if(j6FeatureEnabled){
   canvas.addEventListener('j6-lab-status',()=>{showSave();heroEntry();$('carnets').dispatchEvent(new Event('j6-lab-status'));if(started){hud();if(!menu.hidden)modelStatus();}});
-  void scene.loadJ6Lab();
-  void import('./construction-j6-live-app.ts').then(m=>{j6UI=m.createJ6LiveApp({state:()=>s,available:()=>started&&intro.hidden&&!blocked()&&buildActive()&&!construction.hidden&&!movingId&&(!compactPortrait.matches&&!j2Mode||buildCatalogue.expanded())&&!session.excursion&&s.region==='home'&&!atSea(s)&&!!s.atelier?.bench2&&!s.j2?.on&&!(s.j6?.version===2&&s.j6.on),scope:()=>session,controller:()=>scene.j6Controller(),aim:(x,y)=>scene.aim(x,y),open(){cancelBuild();lockControls();s.cameraMode='construction';},close(){s.cameraMode='joueur';lockControls();hud();},reopen(){if(!blocked()&&!buildActive())prepareBuild();},save:()=>save(true),canvas,launchParent:construction.querySelector<HTMLElement>('[data-build-family=structure] .build-family-grid')!,retry:()=>scene.loadJ6Lab()});});
-  $('hero-entry-retry').addEventListener('click',()=>void scene.loadJ6Lab());
-  $('retry-models').addEventListener('click',()=>void scene.loadJ6Lab());
-  $('retry-construction').addEventListener('click',()=>void scene.loadJ6Lab());
+  // The isolated existing trials retain their eager boot. The compiled
+  // ordinary candidate waits for a V2 carnet or a real plan opening.
+  if(j6LabEnabled)void scene.loadJ6Lab();
+  void import('./construction-j6-live-app.ts').then(m=>{j6UI=m.createJ6LiveApp({state:()=>s,available:()=>started&&intro.hidden&&!blocked()&&buildActive()&&!construction.hidden&&!movingId&&(!compactPortrait.matches&&!j2Mode||buildCatalogue.expanded())&&!session.excursion&&s.region==='home'&&!atSea(s)&&!!s.atelier?.bench2&&!s.j2?.on&&!(s.j6?.version===2&&s.j6.on),scope:()=>session,controller:()=>scene.j6Controller(),aim:(x,y)=>scene.aim(x,y),open(){cancelBuild();lockControls();s.cameraMode='construction';},close(){s.cameraMode='joueur';lockControls();hud();},reopen(){if(!blocked()&&!buildActive())prepareBuild();},save:()=>save(true),canvas,lab:j6LabEnabled,launchParent:construction.querySelector<HTMLElement>('[data-build-family=structure] .build-family-grid')!,retry:()=>scene.loadJ6Lab()});});
+  const retryOwnedJ6=()=>{if(j6LabEnabled||s.j6?.version===2||ids.some(id=>getEntry(id)?.j6ModelBlocked))void scene.loadJ6Lab();};
+  $('hero-entry-retry').addEventListener('click',retryOwnedJ6);
+  $('retry-models').addEventListener('click',retryOwnedJ6);
+  $('retry-construction').addEventListener('click',retryOwnedJ6);
 }
 showSave();heroEntry();
 if(seedBox.value==='')seedBox.value=String(seedDefault);

@@ -3,7 +3,7 @@ import {atSea,readJ6OccupiedSupport,type State,type J6LiveTicket} from './world.
 import type {AuthorityIntent} from './construction-mezzanine-authority.ts';
 import type {createJ6LiveRenderLab} from './construction-j6-live-render-lab.ts';
 type CloseReason='cancel'|'paid'|'invalid';
-type Ports={state():State;available():boolean;scope():object;controller():ReturnType<typeof createJ6LiveRenderLab>|undefined;aim(x:number,y:number):{x:number;z:number}|null;open():void;close(reason:CloseReason):void;reopen():void;save():boolean;canvas:HTMLCanvasElement;launchParent:HTMLElement;retry():Promise<boolean>};
+type Ports={state():State;available():boolean;scope():object;controller():ReturnType<typeof createJ6LiveRenderLab>|undefined;aim(x:number,y:number):{x:number;z:number}|null;open():void;close(reason:CloseReason):void;reopen():void;save():boolean;canvas:HTMLCanvasElement;lab:boolean;launchParent:HTMLElement;retry():Promise<boolean>};
 const css=`
 #j6-lab-panel{position:fixed;right:8px;bottom:8px;width:min(315px,68vw);max-height:62vh;overflow:hidden;display:flex;flex-direction:column;z-index:40;color:#f8ecd5;background:#1d3335f2;border:1px solid #aeb995;border-radius:10px;padding:8px;font-size:13px;touch-action:pan-y}
 #j6-lab-panel[hidden],#j6-lab-open[hidden]{display:none}
@@ -24,14 +24,14 @@ body:has(#j6-lab-panel:not([hidden])) :is(#tools,#joystick,.cameras,.messages){v
 const make=(tag:string)=>document.createElement(tag),button=(label:string,id:string)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.id=id;return b;};
 export function createJ6LiveApp(p:Ports){
  const style=make('style');style.textContent=css;document.head.append(style);
- const launch=button('Mezzanine','j6-lab-open'),panel=make('section');panel.id='j6-lab-panel';panel.hidden=true;panel.setAttribute('aria-label','Construction mezzanine LAB');launch.hidden=true;
+ const launch=button('Mezzanine','j6-lab-open'),panel=make('section');panel.id='j6-lab-panel';panel.hidden=true;panel.setAttribute('aria-label',p.lab?'Construction mezzanine LAB':'Construction mezzanine');launch.hidden=true;
  // A real catalogue entry in Structure and floors. No synthetic Build kind or
  // fixed price is introduced; the selected native J6 element gives its quote.
  const launchCard=make('div');launchCard.className='build-card';launchCard.dataset.j6MenuCard='';launchCard.hidden=true;
  const launchIcon=document.createElementNS('http://www.w3.org/2000/svg','svg'),launchPath=document.createElementNS(launchIcon.namespaceURI,'path'),icon=j6CatalogueCards()[0]!.icon;
  launchIcon.setAttribute('class','icon');launchIcon.setAttribute('viewBox',icon.viewBox);launchIcon.setAttribute('aria-hidden','true');for(const [k,v] of Object.entries({d:icon.path,fill:'none',stroke:'currentColor','stroke-width':'1.55'}))launchPath.setAttribute(k,v);launchIcon.append(launchPath);
  const launchMeta=make('span');launchMeta.className='build-card-meta';launchMeta.textContent='Coût selon le terrain';launch.prepend(launchIcon,launchMeta);launchCard.append(launch);p.launchParent.append(launchCard);
- const title=make('strong');title.textContent='Mezzanine · mode LAB';title.tabIndex=-1;const status=make('p');status.setAttribute('role','status');
+ const title=make('strong');title.textContent=p.lab?'Mezzanine · mode LAB':'Mezzanine · structure en bois';title.tabIndex=-1;const status=make('p');status.setAttribute('role','status');
  const choices=make('div');choices.className='j6-row j6-cards';const cards=new Map<string,HTMLButtonElement>();
  for(const card of j6CatalogueCards()){const b=button(card.label,'j6-kind-'+card.kind.toLowerCase());b.className='j6-card';b.setAttribute('aria-pressed','false');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',card.icon.viewBox);svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');for(const [k,v] of Object.entries({d:card.icon.path,fill:'none',stroke:'currentColor','stroke-width':'1.55'}))path.setAttribute(k,v);svg.append(path);b.prepend(svg);choices.append(b);cards.set(card.kind,b);b.onclick=()=>{kind=card.kind;removeId='';invalidate();refresh();};}
  const ref=document.createElement('select');ref.id='j6-reference';ref.setAttribute('aria-label','Ouvrage');
@@ -50,8 +50,8 @@ export function createJ6LiveApp(p:Ports){
  function valid(){return active()&&owner===p.state()&&scope===p.scope()&&!atSea(owner!)&&owner?.region==='home'&&!readJ6OccupiedSupport(owner!)&&!document.hidden;}
  function setOptions(el:HTMLSelectElement,items:Array<{value:string;label:string}>,selected:string){const stamp=JSON.stringify(items);if(el.dataset.items!==stamp){el.dataset.items=stamp;el.replaceChildren(...items.map(q=>{const o=document.createElement('option');o.value=q.value;o.textContent=q.label;return o;}));}el.value=selected;}
  function refresh(){
-  const controller=p.controller(),s=p.state();
-  launchCard.hidden=launch.hidden=active()||!p.available();launch.disabled=controller?.status()==='loading';
+  const controller=p.controller(),s=p.state(),modelStatus=p.canvas.dataset.j6LabStatus,modelsReady=modelStatus==='ready'&&controller?.status()==='ready';
+  launchCard.hidden=launch.hidden=active()||!p.available();launch.disabled=modelStatus==='loading';
   if(!active())return;
   if(!valid()){close();return;}
   const refs=s.j6?.version===2?s.j6.references:[];
@@ -61,14 +61,14 @@ export function createJ6LiveApp(p:Ports){
   modeButton.hidden=perimeterButton.hidden=rotate.hidden=!!selectedRef||!!removeId;modeButton.textContent=mode==='toe'?'Pied':'Fixe';perimeterButton.textContent=perimeter==='left'?'Gauche':'Droite';rotate.textContent='Pivoter '+Math.round(angle*180/Math.PI)+'°';
   if(selectedRef&&!removeId&&kind==='L')perimeterButton.hidden=false;
   setOptions(remove,[{value:'',label:'Pas de démontage'},...refs.flatMap(v=>v.members.map(m=>({value:m.id,label:'Démonter '+m.kind+' · '+v.reference.id})))],removeId);
-  retry.hidden=controller?.status()==='ready';quote.disabled=pendingSave||(!removeId&&!selectedRef&&!point);
+  retry.hidden=modelsReady||modelStatus==='loading';quote.disabled=pendingSave||!modelsReady||(!removeId&&!selectedRef&&!point);
   confirm.textContent=ticket?.direction==='refund'?'Démonter':'Poser ici';confirm.disabled=pendingSave||!ticket||!controller?.presented(s,ticket);
   if(pendingSave)status.textContent='Montage puis enregistrement…';else if(ticket){const cost=ticket.cost;status.textContent=(ticket.direction==='refund'?'Remboursés : ':'Coût : ')+cost.bois+' bois · '+cost.pierre+' pierre · '+cost.planche+' planches · '+cost.corde+' corde(s) · '+(confirm.disabled?'rendu à attendre':'aperçu prêt');}
-  else status.textContent=notice||(!selectedRef&&!removeId?'Vise le terrain. Choisis l’orientation puis Préparer.':'Préparer le raccord ou le démontage, puis confirmer.');
+  else status.textContent=!modelsReady?(modelStatus==='error'?'Modèles Blender indisponibles · réessaie sans débit.':'Chargement des deux modèles Blender…'):notice||(!selectedRef&&!removeId?'Vise le terrain. Choisis l’orientation puis Préparer.':'Préparer le raccord ou le démontage, puis confirmer.');
  }
  function intent():AuthorityIntent|undefined{if(removeId)return {action:'remove',memberId:removeId};if(selectedRef)return {action:'add',refId:selectedRef,kind,...(kind==='L'?{perimeter}:{})};if(point&&(kind==='D'||kind==='L'))return {action:'new',kind,pose:{...point,a:angle},mode,...(kind==='L'?{perimeter}:{})};}
- function prepare(){if(!valid()||pendingSave)return;invalidate();const i=intent(),controller=p.controller();if(!i||!controller)return;const q=controller.prepare(owner!,i);if(q.ok)ticket=q.ticket;else notice=q.why;refresh();}
- launch.onclick=()=>{if(!p.available()||p.controller()?.status()==='loading')return;owner=p.state();scope=p.scope();point=undefined;ticket=undefined;selectedRef='';removeId='';kind='D';angle=0;p.open();panel.hidden=false;refresh();title.focus({preventScroll:true});};
+ function prepare(){if(!valid()||pendingSave||p.canvas.dataset.j6LabStatus!=='ready')return;invalidate();const i=intent(),controller=p.controller();if(!i||!controller)return;const q=controller.prepare(owner!,i);if(q.ok)ticket=q.ticket;else notice=q.why;refresh();}
+ launch.onclick=()=>{if(!p.available()||p.canvas.dataset.j6LabStatus==='loading')return;owner=p.state();scope=p.scope();point=undefined;ticket=undefined;selectedRef='';removeId='';kind='D';angle=0;p.open();panel.hidden=false;if(p.canvas.dataset.j6LabStatus==='waiting')void p.retry().then(()=>refresh());refresh();title.focus({preventScroll:true});};
  ref.onchange=()=>{selectedRef=ref.value;removeId='';point=undefined;if(!selectedRef&&(kind==='B'||kind==='H'))kind='D';invalidate();refresh();};
  remove.onchange=()=>{removeId=remove.value;invalidate();refresh();};
  modeButton.onclick=()=>{mode=mode==='toe'?'fixed':'toe';invalidate();refresh();};perimeterButton.onclick=()=>{perimeter=perimeter==='left'?'right':'left';invalidate();refresh();};rotate.onclick=()=>{angle=(angle+Math.PI/4)%(2*Math.PI);invalidate();refresh();};
