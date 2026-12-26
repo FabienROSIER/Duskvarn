@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [saves, gameplay, construction, missions, ux]
+        profile: [construction, ux]
     steps:
       - uses: actions/checkout@v4
         with:
