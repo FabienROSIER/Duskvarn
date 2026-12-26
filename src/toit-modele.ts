@@ -6,8 +6,9 @@ export function firstChoiceShelterId(s:Pick<State,'choice'|'shelter'|'buildings'
   if(s.choice!=='toit')return undefined;
   let order=-1,found:string|undefined;
   for(const b of s.buildings){
-    if(b.kind!=='toit'||b.x!==s.shelter.x||b.z!==s.shelter.z||b.a!==0)continue;
-    // Le choix ajoute un ID monotone à l'emplacement exact ; une pose ultérieure là est refusée.
+    if(b.kind!=='toit'||b.roofPaid===true||b.x!==s.shelter.x||b.z!==s.shelter.z||b.a!==0)continue;
+    // La voile du choix est gratuite. Une reconstruction payée peut reprendre
+    // exactement cette position après démontage, sans hériter de son modèle.
     const n=Number(b.id.slice(5));
     if(n>order){order=n;found=b.id;}
   }

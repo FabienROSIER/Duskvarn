@@ -39,8 +39,10 @@ test('une déclaration v6 mal formée est invalide, pas une capacité future val
     assert.equal(restore(raw),null);
   }
   const withSameVersionButOlderEnvelope=JSON.stringify({...JSON.parse(serialize(newWorld(42))),requires:['opaque-metadata']});
-  assert.equal(futureCarnet(withSameVersionButOlderEnvelope),false);
-  assert.ok(restore(withSameVersionButOlderEnvelope));
+  // QA04 : ignorer un token legacy déclaratif perdrait silencieusement
+  // une histoire incompatible. Protéger ses octets comme une version future.
+  assert.equal(futureCarnet(withSameVersionButOlderEnvelope),true);
+  assert.equal(restore(withSameVersionButOlderEnvelope),null);
 });
 
 test('un faux numéro de version ou de base ne devient pas un carnet futur',()=>{

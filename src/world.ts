@@ -1222,10 +1222,15 @@ export function choose(s:State,c:'toit'|'treuil'):Result{
     ?'Toile tendue au refuge. Ton foyer est à l’abri de la pluie.'
     :'Toile tendue au refuge. Installe ton foyer dessous pour le garder au sec.');
 }
+function cargoCapacityReason(s:State):string|null{
+  return (['bois','pierre','fibre'] as const).some(k=>s.bag[k]+WINCH_HAUL[k]>MATERIAL_LIMIT)
+    ?'Libère de la place dans le sac. La caisse reste au quai.':null;
+}
 export function useCargo(s:State):Result{
   invalidateLocalSupply(s);
   if(j6On(s)||atSea(s)||s.region!=='home')return refused('La caisse est au quai du premier rivage.');
   if(s.cargo!=='livre'||dist(s.player,s.rack)>4.4)return refused('Aucune caisse à ouvrir ici.');
+  const why=cargoCapacityReason(s);if(why)return refused(why);
   s.cargo='pris';
   for(const k of ['bois','pierre','fibre'] as const)s.bag[k]+=WINCH_HAUL[k];
   return accepted(`Caisse ouverte : +${WINCH_HAUL.bois} bois, +${WINCH_HAUL.pierre} pierre, +${WINCH_HAUL.fibre} fibres.`);
@@ -1773,7 +1778,14 @@ export function attack(s:State):Result{
   if(furnitureBetween(s,s.player,e))return refused('Le meuble intercepte le coup.');
   if(dist(e,s.player)>.7){const a=Math.atan2(e.x-s.player.x,e.z-s.player.z); if(Math.cos(a-s.player.a)<.12)return refused('Oriente-toi vers le Fend-Sel.');}
   e.hp-=s.atelier?.lame?34:s.axe?23:9;
-  if(e.hp<=0){s.enemy=null;s.bag.fibre+=2;return accepted('Le Fend-Sel se brise : +2 fibres.');}
+  if(e.hp<=0){
+    s.enemy=null;
+    const loot=Math.max(0,Math.min(2,MATERIAL_LIMIT-s.bag.fibre));
+    s.bag.fibre+=loot;
+    return accepted(loot===2?'Le Fend-Sel se brise : +2 fibres.':
+      loot===1?'Le Fend-Sel se brise : +1 fibre. Sac plein, une fibre perdue.':
+      'Le Fend-Sel se brise. Sac plein, aucune fibre récupérée.');
+  }
   e.phase='fuite';e.timer=.65;e.spent=true;delete e.wallIntercepted;
   return accepted('Fend-Sel repoussé.');
 }
@@ -2059,7 +2071,7 @@ function readyStation(s:State):FootInteraction|undefined{
 }
 export function footInteraction(s:State):FootInteraction{
   if(j6On(s))return {kind:'none',label:'Agir',hint:'Redescends au sol pour agir.'};
-  if(quayCargoReady(s))return {kind:'cargo',label:'Ouvrir',hint:'Ouvrir la caisse du quai'};
+  if(quayCargoReady(s))return {kind:'cargo',label:'Ouvrir',hint:cargoCapacityReason(s)??'Ouvrir la caisse du quai'};
   if(s.region==='home'&&dist(s.player,s.rack)<4.4&&s.cargo==='enRoute')
     return {kind:'wait',label:'Agir',hint:'Treuil · arrivée dans '+winchETA(s)+' s'};
   if(heldCounterweight(s)){
@@ -2173,6 +2185,7 @@ function doorCanMove(s:State,b:Building){
 export function footActionReady(s:State,target:FootInteraction):boolean{
   switch(target.kind){
     case 'none':case 'wait':return false;
+    case 'cargo':return cargoCapacityReason(s)===null;
     case 'gather':return 'n' in gatherPlan(s);
     case 'porte':return doorCanMove(s,target.building);
     case 'production':return target.canCollect;
@@ -2446,6 +2459,13 @@ function capabilityStatus(requires:unknown,options:J6CodecOptions={}):'readable'
   }
   return unknown?'future':'readable';
 }
+// Versions 1–5 never encoded capabilities. An empty declaration is harmless,
+// but a nonempty well-formed requirement cannot be read losslessly in them.
+function legacyCapabilityStatus(requires:unknown):'readable'|'future'|'invalid'{
+  if(requires===undefined)return 'readable';
+  if(capabilityStatus(requires)==='invalid')return 'invalid';
+  return Array.isArray(requires)&&requires.length>0?'future':'readable';
+}
 // A known newer envelope isn't corruption: it must not be repaired with an older backup.
 export function futureCarnet(raw:string|null,options:J6CodecOptions={}):boolean{
   if(raw===null)return false;
@@ -2453,7 +2473,7 @@ export function futureCarnet(raw:string|null,options:J6CodecOptions={}):boolean{
     const j:unknown=JSON.parse(raw);
     if(futureJ6Envelope(j,options))return true;
     return record(j)&&typeof j.version==='number'&&Number.isSafeInteger(j.version)&&
-      (j.version>DOOR_VERSION||(j.version===DOOR_VERSION&&
+      (j.version>DOOR_VERSION||(readableV6Bases.includes(j.version)&&legacyCapabilityStatus(j.requires)==='future')||(j.version===DOOR_VERSION&&
         (j.baseVersion===undefined||readableV6Bases.includes(j.baseVersion)&&capabilityStatus(j.requires,options)==='future')));
   }catch{return false;}
 }
@@ -2523,6 +2543,7 @@ export function restore(raw:string,options:J6CodecOptions={}):State|null{
     const j6Tokens=Array.isArray(j?.requires)?j.requires.filter(isJ6Capability):[],j6Token=j6Tokens[0],j6Cap=doorVersion&&j6Tokens.length===1;
     if(j6Tokens.length>1||!doorVersion&&j6Tokens.length||j6Cap!==(j?.j6!==undefined)||j6Cap&&(!allowsJ6Capability(j6Token,options)||j.j6?.version!==(j6Token===CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY?2:1)))return null;
     if(doorVersion&&(!readableV6Bases.includes(j.baseVersion)||capabilityStatus(j.requires,options)!=='readable'))return null;
+    if(!doorVersion&&legacyCapabilityStatus(j?.requires)!=='readable')return null;
     const version=doorVersion?j.baseVersion:j?.version;
     const coastal=doorVersion&&Array.isArray(j.requires)?j.requires.find(isCoastalCapability):undefined;
     const constructionAngle=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CONSTRUCTION_ANGLE_CAPABILITY);

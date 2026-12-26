@@ -34,7 +34,7 @@ import {createPassiveNoticePlacement} from './passive-notice-placement.ts';
 import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,clochesFootHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
-import {emptySlot,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
+import {emptySlot,slotWriter,InvalidSnapshotError,type SlotBytes} from './carnet-ecriture.ts';
 import {createCanonicalTransferLock} from './canonical-transfer-lock.ts';
 import {reefBlocksDirectRoute,reefShelter} from './navigation.ts';
 import {download,gameTime,ids,newerCarnetMessage,readCarnet,saveKey,setupCarnets,j6LiveModelRequired,windowWallModelUnavailable,windowIModelRequired,windowShuttersModelUnavailable,type CarnetImport} from './carnets-accueil.ts';
@@ -504,11 +504,12 @@ function save(visible=false,permit?:symbol,borrowedAck?:(job:Promise<boolean>)=>
     return false; // a queued write is not a synchronous durable acknowledgement
   }
   try {
-    if(!writer.write(localStorage,saveClochesSession(session),rotateSnapshot)){noteConflict();return false;}
+    const next=saveClochesSession(session);
+    if(!writer.write(localStorage,next,rotateSnapshot,validSnapshot)){noteConflict();return false;}
     rotateSnapshot=validSnapshot;windowPreserveRaw=null;
     if(visible)feedback('Partie enregistrée dans l’emplacement '+slot+'.');
     return true;
-  }catch{if(visible)feedback('Sauvegarde locale impossible. Exporte la partie pour la conserver.',false);return false;}
+  }catch(err){if(visible)feedback(err instanceof InvalidSnapshotError?err.message:'Sauvegarde locale impossible. Exporte la partie pour la conserver.',false);return false;}
 }
 function canLeaveSlot(){
   if(j6Blocked())return false;
@@ -840,7 +841,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
     raw=windowWallModelUnavailable(source)?source:saveClochesSession(next);
     // Let the same writer confirm both copies are empty. Do not select or
     // resume this adventure before the imported snapshot really exists.
-    if(!slotWriter(storageKey(free),emptySlot()).write(localStorage,raw,value=>!!readClochesSession(value,admittedJ6Codec())))
+    if(!slotWriter(storageKey(free),emptySlot()).write(localStorage,raw,validSnapshot,validSnapshot))
       return {error:'Ce carnet a changé. Aucun carnet n’a été écrasé.'};
   }catch{return {error:'Impossible d’enregistrer ce carnet. Vérifie le stockage du navigateur.'};}
   if(reprise){
@@ -1706,7 +1707,7 @@ function hud(){
   }
   if(fireDetersEnemy)description='Le feu tient le Fend-Sel à distance.';
   const cableGuide=buildActive()?null:worldCableGuidance(s);
-  if(localCargo)description=openCargoLabel;
+  if(localCargo)description=foot?.hint??openCargoLabel;
   else if(foot?.kind==='carrelet'&&foot.action==='raise-net'&&carrelet){
     const bank=carrelet.net.school;
     localSchool=bank==='sur-filet';
