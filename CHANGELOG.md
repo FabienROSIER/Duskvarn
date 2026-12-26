@@ -1,5 +1,12 @@
 # Historique
 
+## 0.1.141 · Lisibilité des équipements et de la scierie (candidat)
+
+- Pic II et Veste II sculptés dans les fichiers Blender éditables, haches C et atlas inchangés.
+- Scierie II plus reconnaissable par ses joues et traverses ; stock, lame, coût et emprise conservés.
+- Ancrage manuel caillebotis II : choix explicite de l’appoint du casier, nouvelle visée et paiement natif unique, série inchangée.
+- Lots indépendants qualifiés nativement, essais navigateur et gate cumulatif à terminer avant publication.
+
 ## 0.1.140 · Ancrage manuel et assises d’établi (candidat)
 
 - Choix explicite entre ancrages compatibles : une nouvelle visée après invalidation, sans paiement automatique. La pose en série reste indépendante.
