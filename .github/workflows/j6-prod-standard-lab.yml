@@ -1,0 +1,36 @@
+name: Essais navigateur J6 production standard LAB
+on:
+  push:
+    branches:
+      - dot/lab-142-j6-prod-trial-26dec
+permissions:
+  contents: read
+jobs:
+  j6-ordinary-production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: test "$(find dist -name 'construction-j6-*.glb' | wc -l)" -eq 2
+      - run: npx playwright install --with-deps chromium
+      - name: Quatre parcours réels sur le build standard
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: j6-prod-standard-results.json
+        run: npx playwright test tests/construction-j6-release.spec.ts --forbid-only --workers=1 --retries=0 --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: j6-prod-standard-proof-${{ github.run_attempt }}
+          path: |
+            j6-prod-standard-results.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7
