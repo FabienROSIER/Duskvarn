@@ -1,0 +1,7 @@
+# J6 LAB — casier direct au sol, preuve RED (25 décembre)
+
+Parent exact 3d40e7ca2698d9cc67f46abab3071f14b5c0b62b, arbre 9ea0e37322141aca173c7b44ccba293576302c6c. Nouveau test 26fa0b9c68d9969a98593d0065480aeee7165ef2 seulement, aucun moteur modifié. Fixture: vrai camp seed42, casier payé au sol (-21,6.5), sans `support`, dépôt natif bois1/fibre1; L fixe enregistré par fixture pure (pas achat natif), carnet LAB lu exactement et lecteur défaut refuse. Joueur (-23,9.1) valide, quatre balayages réels sur landing:high-slab (segments 9,18,10,13). Détour (-23.4,4.9) 4/4 libre.
+
+Test RED : **2/5**. Les trois appels directs réels encore acceptés malgré slab : retrait simple « Retiré : 1 bois. », retrait multiple « Dans le sac : 1 bois · 1 fibre. », dépôt « Déposé : 1 pierre. ». Chaque cas attendu false, actuel true. Les deux contrôles positifs réussissent : détour, mouvements de stocks exacts et refus du doublon, ancien casier sans J6 conserve comportement et lecture de carnet. SHA256 brut log `06e2a1e22b93664e8955af573d27bfa105e3adae71ec37a7ca37f5555e57d214`. Durée3750.714 ms.
+
+Cause : la correction antérieure `crateAccess` couvre les vrais trajets lorsqu'appelée, mais `transferCrate` et `withdrawCrate` l'appellent seulement si `b.support`. Lot suivant proposé : garde commune uniquement appels directs en présence de J6 sur Rivage, ancien chemin support conservé, aucun changement constructionPayment, scierieCratePayment, localSupply, manage/remove, paiement/codec/activation. Cette preuve RED n'est pas à publier en production.

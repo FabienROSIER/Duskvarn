@@ -1,0 +1,19 @@
+17:26:03 | INFO: Data are loaded, start creating Blender stuff
+17:26:03 | INFO: Blender create Mesh node J6_B_VoleeBasse
+17:26:03 | INFO: Blender create Mesh node J6_H_VoleeHaute
+17:26:03 | INFO: Blender create Mesh node P18_Base_006
+17:26:03 | INFO: Blender create Mesh node P18_Coiffe_004
+17:26:03 | INFO: Blender create Mesh node P18_Segment_005
+17:26:03 | INFO: Blender create Mesh node P18_Segment_010
+17:26:03 | INFO: Blender create Mesh node P18_Segment_020
+17:26:03 | INFO: Blender create Mesh node P18_Segment_040
+17:26:03 | INFO: Blender create Mesh node P18_Segment_080
+17:26:03 | INFO: Blender create Mesh node P18_Segment_160
+17:26:03 | INFO: glTF import finished in 0.02s
+PASS 5004 triangles: UV dans atlas [0,1], aucun UV dégénéré, aire UV min 0.05232499691117559 normales unitaires.
+SOURCE/REIMPORT: triangles POSITION+UV égaux à 1e-5 ; atlas PNG source packé SHA256 exact.
+Rail : intervalles entre montants max 0.1700000762939453 m < diamètre analytique .58m (mesure auteur ; pas une preuve mouvement).
+Blender 4.3.2
+Read blend: "./ConstructionJ6_BH.blend"
+
+Blender quit

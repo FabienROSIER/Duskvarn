@@ -1,5 +1,13 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .142 — mezzanines J6 uniquement
+
+- [x] D/L/B/H Blender authentiques et autorité native : devis explicite, pose/démontage, circulation et sauvegarde de l’occupation, ancien lecteur protégé.
+- [x] Intégration au catalogue Structure dans le build compilé standard ; admission LAB isolée, les deux packs chargés à la demande.
+- [x] Quatre vrais parcours du candidat compilé ajoutés au gate normal (pose/annulation/reprise, fallback, ancienne sauvegarde sans téléchargement, montée/descente tactile).
+- [ ] Qualification cumulative sur le parent .141 exact, revue, production indépendante et contrôle public.
+- [ ] Massif : lot distinct, non activé dans cette version.
+
 ## .141 — clôture des modèles restant à qualifier
 
 - [x] Pic/Veste II : 144 poses natives et 0 nouveau contact ; haches C exactes.

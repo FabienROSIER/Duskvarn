@@ -1,0 +1,35 @@
+name: Essais navigateur J6 LAB
+on:
+  push:
+    branches:
+      - dot/lab-j6-closure-26dec
+permissions:
+  contents: read
+jobs:
+  j6-lab-trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - name: Vrais gestes, modèle Blender, sauvegardes LAB isolées
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: j6-results.json
+        run: npx playwright test --config playwright.j6-lab.config.ts --forbid-only --workers=1 --retries=0 --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: j6-live-lab-proof-${{ github.run_attempt }}
+          path: |
+            j6-results.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7

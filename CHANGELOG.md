@@ -1,5 +1,12 @@
 # Historique
 
+## 0.1.142 · Mezzanines et escaliers modulaires J6 (candidat)
+
+- Avec Établi II au Rivage, ouvre Mezzanine depuis Structure : dalle, palier, volée basse et volée haute, prix réel selon terrain et raccords. Visée, devis et confirmation séparés ; démontage natif et remboursement exacts.
+- Deux vrais packs Blender chargés à la demande et contrôlés avant devis, pose et reprise. Circulation physique clavier/tactile sur les paliers et l’escalier, avec sauvegarde de la hauteur et retour au sol.
+- Carnet ordinaire protégé : en cas de modèle indisponible, aucune copie n’est écrasée ; réessai explicite. Le LAB reste isolé et les anciens lecteurs refusent les capacités qu’ils ne connaissent pas.
+- Candidat sans Massif, à publier après recette cumulative et publication vérifiée de .141. Les quatre scénarios de qualification du candidat compilé sont intégrés au gate ordinaire.
+
 ## 0.1.141 · Lisibilité des équipements et de la scierie (candidat)
 
 - Pic II et Veste II sculptés dans les fichiers Blender éditables, haches C et atlas inchangés.
