@@ -345,6 +345,8 @@ const hintStamp=createHudFrameStamp();
 let slot='1',tick=0, hudTime=0, saveTime=0, noteTime=0, soundMuted=false;
 let scene:ReturnType<typeof makeRenderer>;
 const alpineLabEnabled=import.meta.env.DEV&&import.meta.env.MODE==='alpine-lab'&&new URLSearchParams(location.search).get('alpine-lab')==='1';
+const alpineCandidateEnabled=import.meta.env.PROD&&import.meta.env.MODE==='alpine-candidate';
+const alpineEnabled=alpineLabEnabled||alpineCandidateEnabled;
 let alpineApp:ReturnType<typeof import('./alpine-app.ts').createAlpineApp>|undefined,alpineTitleLock=false;
 const localSupplyFooter=createLocalSupplyFooter(()=>$('book-note').textContent??'',text=>{$('book-note').textContent=text;});
 const localSupplyUI=makeLocalSupplyUI({status:localSupplyFooter,session:()=>session,assets:(benchId,crateId)=>scene?.localSupplyAssets(s,benchId,crateId)??{bench:false,crate:false,floor:false},
@@ -389,7 +391,7 @@ function stopTransferInput(event:Event){
 }
 const transferGate=createCanonicalTransferLock({
   subject:()=>started&&session.world===s?{slotId:slot,session,writer}:null,
-  mayFreeze:()=>import.meta.env.DEV&&started&&intro.hidden&&!blocked()&&!buildActive()&&!surveying&&!$<HTMLDialogElement>('carnets').open&&heroReady()&&!boatResumeOwed&&!boatSavePending,
+  mayFreeze:()=>(import.meta.env.DEV||alpineCandidateEnabled)&&started&&intro.hidden&&!blocked()&&!buildActive()&&!surveying&&!$<HTMLDialogElement>('carnets').open&&heroReady()&&!boatResumeOwed&&!boatSavePending,
   pause:()=>{
     for(const name of transferInputs)window.addEventListener(name,stopTransferInput,{capture:true,passive:false});
     localSupplyUI.clear();watching=null;stopNativeTouchActions.forEach(stop=>stop());closingBookWithEnter=false;lockControls();saveTime=0;hudTime=0;
@@ -408,7 +410,7 @@ export const ordinaryDentCheckpointHost=transferGate.host;
 export const ordinaryDentTransferStatus=()=>({locked:transferGate.locked(),quarantined:transferGate.quarantined()});
 function onOrdinaryAssetStatus(name:string,handler:()=>void){canvas.addEventListener(name,()=>{if(!transferGate.locked()&&!alpineTitleLock)handler();});}
 function beginAlpineTitleLock(){
-  if(!alpineLabEnabled||started||intro.hidden||transferGate.locked()||alpineTitleLock)return false;
+  if(!alpineEnabled||started||intro.hidden||transferGate.locked()||alpineTitleLock)return false;
   alpineTitleLock=true;for(const name of transferInputs)window.addEventListener(name,stopTransferInput,{capture:true,passive:false});lockControls();return true;
 }
 function endAlpineTitleLock(){
@@ -2524,12 +2526,12 @@ window.addEventListener('pagehide',()=>{if(transferGate.locked()||alpineTitleLoc
 document.addEventListener('visibilitychange',()=>{if(transferGate.locked()||alpineTitleLock){if(alpineApp&&document.hidden)alpineApp.suspend();return;}if(document.hidden)localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');watching=null;if(document.hidden&&movingId)cancelBuild();lockControls();if(document.hidden)save();});
 
 setOutline();
-try{scene=alpineLabEnabled?makeRenderer(canvas,{alpineLab:true}):makeRenderer(canvas);}catch{
+try{scene=alpineEnabled?makeRenderer(canvas,{alpineLab:true}):makeRenderer(canvas);}catch{
   showIsland(true);
   $('start').setAttribute('disabled','');feedback('Ce navigateur n’arrive pas à ouvrir le rendu 3D WebGL. Essaie un navigateur récent.',false);
   throw new Error('Duskvarn ne dispose pas de WebGL.');
 }
-if(alpineLabEnabled)void import('./alpine-app.ts').then(({createAlpineApp})=>{
+if(alpineEnabled)void import('./alpine-app.ts').then(({createAlpineApp})=>{
   alpineApp=createAlpineApp({mountain:()=>scene.labMountainView?.()??null,gate:transferGate,host:()=>scene.labAlpineHost?.()??Promise.resolve(null),ordinary:()=>started?session:null,title:()=>!started&&!intro.hidden,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
 });
 showSave();heroEntry();

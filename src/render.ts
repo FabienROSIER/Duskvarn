@@ -646,7 +646,7 @@ function sparkMesh(){
 }
 
 export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolean}={}) {
-  const alpineLab=import.meta.env.DEV && import.meta.env.MODE==='alpine-lab' && options.alpineLab===true;
+  const alpineLab=import.meta.env.DEV && import.meta.env.MODE==='alpine-lab' && options.alpineLab===true || import.meta.env.PROD && import.meta.env.MODE==='alpine-candidate' && options.alpineLab===true;
   const labReader=alpineLab?createCanonicalLabReader():undefined;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.outputColorSpace=T.SRGBColorSpace;
@@ -2463,12 +2463,12 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   /** Scoped alpine display on the existing renderer/actor/skiff. The scene
    * owns the stage through the admitted runtime, never through this draw. */
   function clearAlpineDisplay(){
-    if(import.meta.env.DEV&&alpineLab)resetMountain();
+    if(alpineLab)resetMountain();
     if(!alpineShown)return;
     for(const [o,was] of alpineHidden)if(o.parent===stage)o.visible=was;
     alpineHidden.clear();if(alpineShown.parent===stage)alpineShown.visible=false;alpineShown=null;alpineActorGround=null;alpineSea?.clear();
     seaMat.uniforms.uShoalEnabled.value=alpineShoreBefore;seaMat.uniforms.uSprayRain.value=alpineSprayBefore;
-    delete canvas.dataset.alpinePose;delete canvas.dataset.alpineFrame;delete canvas.dataset.alpineGear;if(import.meta.env.DEV&&alpineLab)delete canvas.dataset.massifSurface;init=false;
+    delete canvas.dataset.alpinePose;delete canvas.dataset.alpineFrame;delete canvas.dataset.alpineGear;if(alpineLab)delete canvas.dataset.massifSurface;init=false;
   }
   let ordinaryAlpineDrawing=false,ordinaryAlpineFrame:HeroFrame|null=null;
   let ordinaryCiteFrame:{world:State;anchor:T.Mesh}|null=null,ordinaryCiteSeen:T.Mesh|null=null;
@@ -2483,7 +2483,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   type OrdinaryHearthRequest={session:ExpeditionSession;point:Readonly<Point>;angle:number};
   let ordinaryHearthRequested:OrdinaryHearthRequest|null=null,ordinaryHearthSeen:OrdinaryHearthRequest|null=null,ordinaryHearthFrame:OrdinaryHearthRequest|null=null;
   const ordinaryHearthVisual=(q:OrdinaryHearthRequest)=>!!hearthModel&&groundState===q.session.cloches.world&&ghost?.kind==='feu'&&ghost.valid&&ghost.p.x===q.point.x&&ghost.p.z===q.point.z&&ghost.a===q.angle&&preview.parent===stage&&preview.visible&&ghosts.feu.visible&&fireGhost.visible&&fireGhost.parent===ghosts.feu&&fireGhost.geometry===hearthModel.base.geometry&&preview.position.x===q.point.x&&preview.position.z===q.point.z&&Math.abs(preview.rotation.y-q.angle)<1e-8;
-  if(import.meta.env.DEV&&alpineLab)fireGhost.onAfterRender=(r,sc,c,g)=>{const q=ordinaryHearthRequested;if(ordinaryAlpineDrawing&&q&&r===renderer&&sc===stage&&c===lens&&g===hearthModel?.base.geometry&&ordinaryHearthVisual(q))ordinaryHearthSeen=q;};
+  if(alpineLab)fireGhost.onAfterRender=(r,sc,c,g)=>{const q=ordinaryHearthRequested;if(ordinaryAlpineDrawing&&q&&r===renderer&&sc===stage&&c===lens&&g===hearthModel?.base.geometry&&ordinaryHearthVisual(q))ordinaryHearthSeen=q;};
   const ordinaryHearthPort={
    camera(){if(!hasFrame||dead||renderer.getContext().isContextLost())return null;const b=canvas.getBoundingClientRect();return JSON.stringify([lens.uuid,lens.projectionMatrix.elements,lens.matrixWorldInverse.elements,b.x,b.y,b.width,b.height]);},
    pick(session:ExpeditionSession,x:number,y:number){return groundState===session.cloches.world?aim(x,y):null;},
@@ -2503,7 +2503,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
       }finally{ordinaryAlpineDrawing=false;ordinaryAlpineFrame=null;}
     }
     const s=session.cloches.world,p=v.player,zone=session.massif?.trip?'massif':'dent';
-    if(import.meta.env.DEV&&alpineLab){mountainEligible=zone==='massif'&&!v.atSea;if(!mountainEligible)resetMountain();}
+    if(alpineLab){mountainEligible=zone==='massif'&&!v.atSea;if(!mountainEligible)resetMountain();}
     if(stateSeed!==s.seed)loadLand(s);cleanCloches();if(titleFrame)titleFrame='';
     const entering=!alpineShown;if(entering){alpineShown=group;alpineShoreBefore=seaMat.uniforms.uShoalEnabled.value;alpineSprayBefore=seaMat.uniforms.uSprayRain.value;
       // A receipt issued in the ordinary Camp cannot survive entry into the LAB scope.
@@ -2530,7 +2530,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const cycle=((s.t%900)+900)%900,weather=seaWeather(s.t);seaMat.uniforms.uSprayRain.value=0;
     syncSky(elapsed,cycle>=694?.8:0,weather.storm,cycle>=560&&cycle<650?.5:0);syncRain(s,cycle>=610&&cycle<873?weather.storm:0,h,p);
     const applied=animateActors(s,p,h,dt,{atSea:v.atSea,alpineZone:zone});if(!applied)return null;
-    if(import.meta.env.DEV&&alpineLab&&mountainEligible)applyAlpineMountain();
+    if(alpineLab&&mountainEligible)applyAlpineMountain();
     init=true;hasFrame=true;const endSurface=labSurface?.beginMassifSurfaceFrame(group,renderer,stage,lens);try{renderer.render(stage,lens);}finally{const count=endSurface?.()??0;if(count>0&&labSurface&&!renderer.getContext().isContextLost())canvas.dataset.massifSurface=labSurface.massifSurfaceSourceSHA+':'+count;else delete canvas.dataset.massifSurface;}if(renderer.getContext().isContextLost()||renderer.info.render.calls<1)return null;
     canvas.dataset.alpineFrame=zone;canvas.dataset.alpinePose=JSON.stringify({x:p.x,z:p.z,y:h,actorY:entity.model.position.y,atSea:v.atSea,boatX:skiff.group.position.x,boatZ:skiff.group.position.z});canvas.dataset.alpineGear=JSON.stringify(hero?.actualGear??{});
     return applied;
@@ -2606,7 +2606,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const alpha=dt>0?1-Math.exp(-dt*(build?15:8.5)):1;
     focus.lerp(face.set(p.x,h+.39,p.z),alpha);
     const deltaA=Math.atan2(Math.sin(p.a-heading),Math.cos(p.a-heading));
-    if(import.meta.env.DEV&&alpineLab&&ordinaryAlpineDrawing){heading=p.a;action=undefined;pending=undefined;owner=undefined;}else heading+=deltaA*(dt>0?1-Math.exp(-dt*20):1);
+    if(alpineLab&&ordinaryAlpineDrawing){heading=p.a;action=undefined;pending=undefined;owner=undefined;}else heading+=deltaA*(dt>0?1-Math.exp(-dt*20):1);
     const damp=reduced||snap||dt<=0?1:1-Math.exp(-dt*17);
     azimuth=mix(azimuth,angleTarget,damp); zoomFactor=mix(zoomFactor,zoomTarget,damp);
     if(Math.abs(angleTarget)>TAU*3){azimuth-=Math.round(angleTarget/TAU)*TAU;angleTarget-=Math.round(angleTarget/TAU)*TAU;}
@@ -2641,11 +2641,11 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const crateRoots=s.buildings.filter(b=>b.support&&canvas.dataset.casier==='blender').map(b=>{const obj=structures.get(b.id)?.root;return {id:b.id,y:obj?.position.y,a:obj?.rotation.y};});
     if(floorTargets.length)canvas.dataset.floorTargets=JSON.stringify(floorTargets);else delete canvas.dataset.floorTargets;
     if(crateRoots.length)canvas.dataset.floorCrates=JSON.stringify(crateRoots);else delete canvas.dataset.floorCrates;
-    if(import.meta.env.DEV&&alpineLab&&ordinaryAlpineDrawing){ordinaryHearthSeen=ordinaryHearthFrame=null;ordinaryCiteSeen=ordinaryCiteFrame=null;const part=ordinaryCiteParts(s)?.anchor;if(part)part.onAfterRender=(r,sc,c,g)=>{if(ordinaryAlpineDrawing&&r===renderer&&sc===stage&&c===lens&&g===part.geometry&&ordinaryCiteParts(s)?.anchor===part)ordinaryCiteSeen=part;};}
+    if(alpineLab&&ordinaryAlpineDrawing){ordinaryHearthSeen=ordinaryHearthFrame=null;ordinaryCiteSeen=ordinaryCiteFrame=null;const part=ordinaryCiteParts(s)?.anchor;if(part)part.onAfterRender=(r,sc,c,g)=>{if(ordinaryAlpineDrawing&&r===renderer&&sc===stage&&c===lens&&g===part.geometry&&ordinaryCiteParts(s)?.anchor===part)ordinaryCiteSeen=part;};}
     renderer.render(stage,lens);
     sawmillMoveWitness.seal();crateMoveWitness.seal();
     if(ghost?.move?.plan&&crateMoveReady(s,ghost.move.plan))canvas.dataset.casierMovePreview='blender';
-    if(import.meta.env.DEV&&alpineLab&&ordinaryAlpineDrawing&&!renderer.getContext().isContextLost()){ordinaryAlpineFrame=ordinaryApplied;const q=ordinaryHearthRequested;if(q&&ordinaryHearthSeen===q&&ordinaryHearthVisual(q))ordinaryHearthFrame=q;const parts=ordinaryCiteParts(s);if(parts&&ordinaryCiteSeen===parts.anchor)ordinaryCiteFrame={world:s,anchor:parts.anchor};}
+    if(alpineLab&&ordinaryAlpineDrawing&&!renderer.getContext().isContextLost()){ordinaryAlpineFrame=ordinaryApplied;const q=ordinaryHearthRequested;if(q&&ordinaryHearthSeen===q&&ordinaryHearthVisual(q))ordinaryHearthFrame=q;const parts=ordinaryCiteParts(s);if(parts&&ordinaryCiteSeen===parts.anchor)ordinaryCiteFrame={world:s,anchor:parts.anchor};}
     if(ghost?.move?.plan&&sawmillMoveReady(s,ghost.move.plan))canvas.dataset.scierieMovePreview=s.buildings.find(b=>b.id===ghost!.move!.id)?.improved?'II':'I';
     const floorEntries=s.buildings.filter(b=>b.kind==='caillebotis'&&b.angleSol===undefined&&legacyBuildingShore(b)===s.region).map(b=>[b.id,floorVisual(s,b.id)]);
     const floorKey=JSON.stringify(floorEntries);
@@ -2875,7 +2875,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
   return {
-    ...(labReader?{labAlpineHost}:{}),...(import.meta.env.DEV&&labReader?{labMountainView}:{}),
+    ...(labReader?{labAlpineHost}:{}),...(alpineLab&&labReader?{labMountainView}:{}),
     draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,floorVisual,retryFloorModel,stationPurchaseReady,stationVisual,sawmillMoveSourceReady,sawmillMoveReady,crateMoveSourceReady,crateMoveReady,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
