@@ -57,7 +57,7 @@ test('version 9 stricte et secours/slots : ancien primaire ne masque pas un vrai
  assert.equal(readClochesSession(JSON.stringify({...j,version:8})),null);
  assert.equal(readClochesSession(JSON.stringify({...j,requires:j.requires.filter((x:string)=>x!=='metal-feet.v1')})),null);
  const key='duskvarn-v1-1',bytes=new Map([[key,v8],[key+'-backup',raw],['duskvarn-v1-2',v8]]),store={getItem:(k:string)=>bytes.get(k)??null,setItem:(k:string,v:string)=>{bytes.set(k,v);}};
- Object.defineProperty(globalThis,'localStorage',{configurable:true,value:store});try{const found=readCarnet('1',true);assert.equal(found.selectedRaw,raw);assert.equal(found.canRotate(v8),false);assert.equal(readCarnet('1').future,true);const writer=slotWriter(key,{raw:v8,backup:raw});assert.ok(writer.write(store,raw,found.canRotate));assert.equal(bytes.get(key+'-backup'),raw);assert.equal(bytes.get('duskvarn-v1-2'),v8);}finally{Reflect.deleteProperty(globalThis,'localStorage');}
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:store});try{const found=readCarnet('1',true);assert.equal(found.selectedRaw,raw);assert.equal(found.canRotate(v8),false);assert.equal(readCarnet('1').future,true);const writer=slotWriter(key,{raw:v8,backup:raw});assert.ok(writer.write(store,raw,found.canRotate,r=>!!readClochesSession(r)));assert.equal(bytes.get(key+'-backup'),raw);assert.equal(bytes.get('duskvarn-v1-2'),v8);}finally{Reflect.deleteProperty(globalThis,'localStorage');}
 });
 
 for(const seed of [42,233])test('repère de craie et ferrure partagent le vrai même point sans consommation par aperçu '+seed,()=>{
@@ -107,7 +107,7 @@ test('forge seule et craie seule sont un conflit, non un carnet reprenable, dans
     assert.equal(found.state,null);assert.equal(found.session,null);assert.equal(found.selectedRaw,null);assert.equal(found.canRotate(raw),false);assert.equal(found.canRotate(backup),false);
     assert.deepEqual(found.candidates.map(c=>({source:c.source,raw:c.raw,capabilities:c.capabilities})),[
       {source:'primary',raw,capabilities:[raw===forge?'forge':'craie']},{source:'backup',raw:backup,capabilities:[backup===forge?'forge':'craie']}]);
-    assert.ok(found.candidates.every(c=>c.label.length>0));assert.equal(stale.write(store,raw,found.canRotate),false);
+    assert.ok(found.candidates.every(c=>c.label.length>0));assert.equal(stale.write(store,raw,found.canRotate,r=>!!readClochesSession(r)),false);
     assert.equal(bytes.get(key),raw);assert.equal(bytes.get(key+'-backup'),backup);assert.equal(bytes.get('duskvarn-v1-2'),chalk);
    }
    // A historical reader cannot consider the v9 a corrupt file to be repaired from the v8.

@@ -79,7 +79,7 @@ for(const seed of [42,233])test('Cloches : de l’ancien quai au nouveau et reto
  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:store});
  try{
    assert.equal(readCarnet('1').future,true);assert.equal(readCarnet('1').state,null);
-   assert.equal(stale.write(store,old,r=>!!restore(r)),false);
+   assert.equal(stale.write(store,old,r=>!!restore(r),r=>!!restore(r)),false);
    assert.equal(store.getItem(key),raw);assert.equal(store.getItem(key+'-backup'),five);
  }finally{Reflect.deleteProperty(globalThis,'localStorage');}
  session=readClochesSession(raw)!;assert.ok(session);assert.equal(saveClochesSession(session),raw);
@@ -180,11 +180,11 @@ test('le seul secours Cloches prévaut et survit à un échec d’écriture du p
     assert.equal(before.selectedRaw,fresh);
     const writer=slotWriter(key,before.bytes);
     const after=saveClochesSession(before.session!);
-    assert.throws(()=>writer.write(store,after,before.canRotate),/stockage saturé/);
+    assert.throws(()=>writer.write(store,after,before.canRotate,r=>!!readClochesSession(r)),/stockage saturé/);
     assert.equal(values.get(key),old);
     assert.equal(values.get(key+'-backup'),fresh);
     outOfSpace=false;
-    assert.equal(writer.write(store,after,before.canRotate),true);
+    assert.equal(writer.write(store,after,before.canRotate,r=>!!readClochesSession(r)),true);
     assert.equal(values.get(key),fresh);
     assert.equal(values.get(key+'-backup'),fresh);
   }finally{Reflect.deleteProperty(globalThis,'localStorage');}

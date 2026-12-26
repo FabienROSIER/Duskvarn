@@ -195,7 +195,18 @@ export function setupCarnets(
         dialog.close();
         resume(id,latest);
       });resumeButton.dataset.heroResume='true';resumeButton.disabled=!resumeReady();actions.append(resumeButton);}
-      actions.append(button('Exporter',()=>download(selectedRaw??backup??raw!,'duskvarn-carnet-'+id)));
+      actions.append(button('Exporter',()=>{
+        // Re-read both copies with the active reader. Never silently export an
+        // earlier render or the newly replaced history under the old label.
+        try{
+          const latest=readCarnet(id,withCloches,windowOptions());
+          if(latest.bytes.raw!==raw||latest.bytes.backup!==backup||latest.selectedRaw!==selectedRaw||latest.future||latest.divergent){
+            render('Ce carnet a changé. Vérifie son contenu avant de l’exporter.');
+            return;
+          }
+          download(latest.selectedRaw??latest.bytes.backup??latest.bytes.raw!,'duskvarn-carnet-'+id);
+        }catch{message.textContent='Export impossible. Vérifie les autorisations de stockage.';}
+      }));
       const erase=button('Supprimer',()=>{
         importAttempt++;
         fileButton.hidden=true;
