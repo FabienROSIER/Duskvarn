@@ -3,8 +3,8 @@ import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import * as W from '../src/world.ts';
 const main=()=>readFileSync(new URL('../src/main.ts',import.meta.url),'utf8');
-test('current .137 ordinary owner transfer explicitly stays DEV-only and preserves window and workshop paths',()=>{
- const s=main(); assert.match(s,/mayFreeze:\(\)=>import\.meta\.env\.DEV&&started/,'normal build cannot freeze a source for transfer');
+test('current .141 ordinary owner transfer stays confined to LAB or compiled candidate and preserves window and workshop paths',()=>{
+ const s=main(); assert.match(s,/const alpineCandidateEnabled=import\.meta\.env\.PROD&&import\.meta\.env\.MODE==='alpine-candidate';/);assert.match(s,/mayFreeze:\(\)=>\(import\.meta\.env\.DEV\|\|alpineCandidateEnabled\)&&started/,'normal build cannot freeze a source for transfer');
  assert.match(s,/windowPreserveRaw:string\|null=null;\s*function save\(visible=false,permit\?:symbol\)/);
  assert.match(s,/windowEntryOptions,version=>version==='II'\?scene\.requestFenetreII\(true\):scene\.requestFenetre\(true\),\(\)=>!started&&!transferGate\.locked\(\)/);
  assert.match(s,/function renderGhost\(inFrame=false\)\{\s*if\(transferGate\.locked\(\)\|\|!scene\)return;/);
