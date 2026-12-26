@@ -47,6 +47,10 @@ function createJ6PackContentSeal(pack:J6DLPack|J6BHPack,count:number){
    // or arbitrary image objects. No CPU/GPU decoded pixel equivalence claim.
    const image=t.image;
    if(typeof ImageBitmap==='undefined'||!(image instanceof ImageBitmap)||t.source.data!==image||image.width!==512||image.height!==192||t.mipmaps.length!==0)return null;
+   // Three.js refreshes automatic UV matrices before the first real draw;
+   // compute that same deterministic matrix before recording its signed zeros.
+   // Explicit authored matrices (matrixAutoUpdate=false) stay untouched.
+   if(t.matrixAutoUpdate)t.updateMatrix();
    const initial=textureValues(t);checks.push(()=>t.image===image&&same(initial,textureValues(t)));
   }
   return Object.freeze({bytes,verify(){try{return checks.every(q=>q());}catch{return false;}}});
