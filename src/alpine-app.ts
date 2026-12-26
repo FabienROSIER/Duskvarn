@@ -38,6 +38,14 @@ body.alpine-active #intro,body.alpine-active #hud,body.alpine-active .cameras,bo
 `;
 const make=(tag:string,id?:string)=>{const e=document.createElement(tag);if(id)e.id=id;return e;};
 function button(label:string,action:string){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.alpineAction=action;return b;}
+// Only dedicated enabled overlay command buttons may retain the browser's
+// native tap/keyboard click synthesis. The capture gate still stops propagation.
+const nativeCommands=new Set(['act','massif','combe','repair','cape','save','pause','quit','cam-left','cam-right','cam-in','cam-out']);
+export function alpineNativeCommandDefault(event:{type:string;key?:string;repeat?:boolean},action:string|undefined){
+ if(!action||!nativeCommands.has(action))return false;
+ if(['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].includes(event.type))return true;
+ return ['keydown','keyup'].includes(event.type)&&!event.repeat&&(event.key==='Enter'||event.key===' ');
+}
 export function createAlpineApp(ports:Ports){
  const style=make('style');style.textContent=css;document.head.append(style);
  const entry=make('section','alpine-entry'),entryButton=button('Vers la Dent Blanche · expédition LAB','enter-dent');entry.append(entryButton);entry.hidden=true;
@@ -176,6 +184,11 @@ export function createAlpineApp(ports:Ports){
  }
  entryButton.addEventListener('click',()=>dispatch('enter-dent'));
  resume.addEventListener('click',e=>{const b=(e.target as Element|null)?.closest<HTMLButtonElement>('button[data-alpine-action]');if(b&&!b.disabled)dispatch(b.dataset.alpineAction!);});
+ function nativeCommandDefault(event:Event){
+  const button=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;
+  if(!button||button.disabled||overlay.hidden||!overlay.contains(button))return false;
+  return alpineNativeCommandDefault({type:event.type,...(event instanceof KeyboardEvent?{key:event.key,repeat:event.repeat}:{})},button.dataset.alpineAction);
+ }
  function input(event:Event){
   const target=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;
   const action=target?.dataset.alpineAction;
@@ -201,5 +214,5 @@ export function createAlpineApp(ports:Ports){
   if(!host.draw(rt,dt)){notice='Rendu alpin à rétablir.';}
   refreshHud();
  }
- void refreshRows();return Object.freeze({ordinaryFrame,frame,input,suspend});
+ void refreshRows();return Object.freeze({ordinaryFrame,frame,input,suspend,nativeCommandDefault});
 }

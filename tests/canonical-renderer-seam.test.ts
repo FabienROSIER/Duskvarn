@@ -32,3 +32,17 @@ test('current .137 ordinary floor/window/station/scierie receipts remain bound t
  assert.match(s,/if\(labReader\)labReader.dispose\(model\);else releaseStaticModel\(model\)/);assert.match(s,/labHost\?\.dispose\(\);clearAlpineDisplay\(\);\s*sawmillMoveWitness\.dispose\(\)/);
  assert.match(main,/scene=alpineLabEnabled\?makeRenderer\(canvas,\{alpineLab:true\}\):makeRenderer\(canvas\)/);assert.match(main,/if\(alpineLabEnabled\)void import\('\.\/alpine-app\.ts'\)/);assert.doesNotMatch(main,/drawAlpine|createCanonicalNativeDentAdmission/);
 });
+
+test('locked alpine overlay permits the browser native command gesture only, never ordinary input or movement',async()=>{
+ const api=await import('../src/alpine-app.ts');const allow=api.alpineNativeCommandDefault;
+ assert.equal(typeof allow,'function');
+ for(const type of ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'])assert.equal(allow({type},'repair'),true);
+ for(const type of ['click','pointermove','touchmove','wheel','input','change'])assert.equal(allow({type},'repair'),false);
+ for(const type of ['pointerdown','touchstart','touchend'])for(const action of [undefined,'up','down','left','right','enter-dent','resume-0'])assert.equal(allow({type},action),false);
+ assert.equal(allow({type:'keydown',key:'Enter'},'repair'),true);
+ assert.equal(allow({type:'keyup',key:' '},'repair'),true);
+ assert.equal(allow({type:'keydown',key:'Enter',repeat:true},'repair'),false);
+ assert.equal(allow({type:'keydown',key:'e'},'repair'),false);
+ const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8');
+ assert.match(main,/if\(event\.cancelable&&!alpineApp\?\.nativeCommandDefault\(event\)\)event\.preventDefault\(\);event\.stopImmediatePropagation\(\);/);
+});

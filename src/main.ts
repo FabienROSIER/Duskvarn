@@ -381,7 +381,7 @@ function stopTransferInput(event:Event){
   if(!transferGate.locked()&&!alpineTitleLock)return;
   alpineApp?.input(event);
   if(event.target===slots)slots.value=slot;
-  if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();
+  if(event.cancelable&&!alpineApp?.nativeCommandDefault(event))event.preventDefault();event.stopImmediatePropagation();
 }
 const transferGate=createCanonicalTransferLock({
   subject:()=>started&&session.world===s?{slotId:slot,session,writer}:null,
