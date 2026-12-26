@@ -1,0 +1,50 @@
+name: Audit exploratoire .143 — cas adversariaux par profil
+on:
+  push:
+    branches:
+      - dot/audit-143-scenarios-26dec
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [saves, gameplay, construction, missions, ux]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Exécuter uniquement les nouveaux scénarios synthétiques
+        env:
+          AUDIT_PROFILE: ${{ matrix.profile }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: audit-results.json
+        run: |
+          case "$AUDIT_PROFILE" in
+            saves) file=tests/audit-143-saves.spec.ts ;;
+            gameplay) file=tests/audit-gameplay143.spec.ts ;;
+            construction) file=tests/audit-construction143.spec.ts ;;
+            missions) file=tests/audit-missions.spec.ts ;;
+            ux) node audit-143-ux.mjs | tee audit-ux.jsonl; exit "${PIPESTATUS[0]}" ;;
+          esac
+          CI=1 npx playwright test "$file" --forbid-only --workers=1 --retries=0 --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: audit-cases-${{ matrix.profile }}
+          path: |
+            audit-results.json
+            test-results/
+            audit-ux-evidence/
+            audit-ux.jsonl
+          if-no-files-found: warn
+          retention-days: 7
