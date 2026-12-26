@@ -1,3 +1,4 @@
+import {preserveAlpinePairFile} from './alpine-pair-files.ts';
 import {expeditionCodecFor} from './expedition-j6-codec.ts';
 /** Exclusive ordinary-time lease of a sealed expedition, issued only from
  * a current native alpine owner and its actual presented stage. The ordinary
@@ -57,7 +58,7 @@ export async function acquireOrdinaryCompositeLease(input:Request,explicit:boole
   closeJob=enqueue(raw).then(async ok=>{if(!ok||!live())return null;try{const expected=mounted,observed=await repo.get(expected.id);if(!live()||!observed||!samePairRecord(expected,observed)||snapshot()!==raw||expected.primary!==raw||!await exactAck(observed,expected,raw)||!live()||snapshot()!==raw){fail();return null;}const again=await repo.get(expected.id);if(!live()||!again||!samePairRecord(again,expected)||snapshot()!==raw){fail();return null;}const result=structuredClone(expected);cleanup();return result;}catch{fail();return null;}}).finally(()=>{closing=false;closeJob=null;});return closeJob;
  }
  async function abandon(consent:boolean){if(consent!==true||!open||closing||!owns())return false;closing=true;try{await tail;if(!owns()||!open)return false;cleanup();return true;}finally{closing=false;}}
- async function exportCopy(){try{return await repo.exportCopy(structuredClone(mounted));}catch{return null;}}
+ async function exportCopy(){const observed=structuredClone(mounted);try{return await repo.exportCopy(observed);}catch{return preserveAlpinePairFile(kind!,observed);}}
  try{
   const expectedRaw=saveExpedition(session),nonce=presentedStageCurrent(claim,root,frame,subject);
   const current=()=>{try{return owns()&&!!nonce&&input.current()&&saveExpedition(session)===expectedRaw&&presentedStageCurrent(claim,root,frame,subject)===nonce;}catch{return false;}};

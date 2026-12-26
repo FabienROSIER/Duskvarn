@@ -1,4 +1,4 @@
-name: Union candidate — reprise des trois parcours ordinaires
+name: Union candidate — reprise des parcours ordinaires
 on:
   push:
     branches:
@@ -21,7 +21,7 @@ jobs:
       - run: npm run typecheck
       - run: npx vite build --mode duskvarn-union-candidate --outDir dist-union-borrow
       - run: npx playwright install --with-deps chromium
-      - name: Trois vrais parcours, six assertions d’autorité et aucun déploiement
+      - name: Quatre vrais parcours, autorité scellée et aucun déploiement
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: union-borrow-results.json
         run: npx playwright test --config playwright.union-borrow.config.ts --forbid-only --workers=1 --retries=0 --reporter=list,json
