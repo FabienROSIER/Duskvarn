@@ -1,3 +1,4 @@
+import {planBenchAssises} from './etabli-assises-v3.ts';
 import {J3,planExtension,advanceTerrace,terraceHeight,type ExtensionPlatform} from './construction-extension.ts';
 import {CANOPY_POSTS,CANOPY_POST_RADIUS,CANOPY_POST_CENTRES,canopyPoint,canopyAreas,canopyConflict,canopyGroundValid,canopySocketFits,polygonsOverlap,rectWorld,constructionEnvelope} from './construction-auvent.ts';
 import {J2,planPlatform,advancePlatform,footHeight,worldPoint,type Platform} from './construction-elevation.ts';
@@ -940,6 +941,7 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
   const corners=kind==='caillebotis'?contour(piece).map(q=>constructionGround(s,q.x,q.z)):[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>constructionGround(s,p.x+x,p.z+z));
   if(Math.min(h,...corners)<.36)return refused('Sol trop près de l’eau');
   if(Math.max(h,...corners)-Math.min(h,...corners)>.67)return refused('Terrain trop incliné');
+  if(kind==='etabli'&&!support?.ok){const seat=planBenchAssises({x:p.x,z:p.z,a},h,(x,z)=>constructionGround(s,x,z));if(!seat.ok)return refused(seat.why);}
   if(kind==='caillebotis'){
     if(!s.atelier?.bench2)return refused('Apprends ce plan à l’Établi II.');
     const checks=corners;
