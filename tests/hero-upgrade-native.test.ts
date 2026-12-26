@@ -44,22 +44,67 @@ function trianglesAvecUV(mesh:Mesh,remap=false){
  for(const list of facts.values())list.sort((a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];return 0;});
  return facts;
 }
+// Empreinte de chaque vrai triangle glTF, indépendamment de l'ordre des sommets
+// d'export Blender. Conserve les bits Float32 (y compris les UV et normales).
+function trianglePayload(mesh:Mesh,fields:readonly ('position'|'normal'|'uv')[]){
+ const g=mesh.geometry,ix=g.index!;assert.ok(ix&&ix.count%3===0);
+ const attrs=fields.map(name=>{const a=g.getAttribute(name);assert.ok(a.array instanceof Float32Array);return {bytes:Buffer.from(a.array.buffer,a.array.byteOffset,a.array.byteLength),stride:a.itemSize*4};});
+ const counts=new Map<string,number>();
+ for(let i=0;i<ix.count;i+=3){
+  const vertices=[0,1,2].map(j=>{const k=ix.getX(i+j);return attrs.map(a=>a.bytes.subarray(k*a.stride,(k+1)*a.stride).toString('hex')).join(':');}).sort();
+  const key=vertices.join('|');counts.set(key,(counts.get(key)??0)+1);
+ }
+ return counts;
+}
+function sharedTriangles(a:Map<string,number>,b:Map<string,number>){
+ let n=0;for(const [key,count] of a)n+=Math.min(count,b.get(key)??0);return n;
+}
+function embeddedPng(b:Buffer){
+ assert.equal(b.toString('ascii',0,4),'glTF');assert.equal(b.readUInt32LE(16),0x4e4f534a);
+ const len=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+len).toString('utf8')),bin=28+len;
+ assert.equal(b.readUInt32LE(bin-4),0x004e4942);assert.equal(j.images.length,1);assert.equal(j.images[0].mimeType,'image/png');
+ const view=j.bufferViews[j.images[0].bufferView];assert.equal(view.buffer,0);
+ const start=bin+(view.byteOffset??0);assert.ok(start+view.byteLength<=b.length);
+ return b.subarray(start,start+view.byteLength);
+}
 test('export Blender réel : quatre modèles complets distincts et budget atlas validé par le chargeur Three',async()=>{
  const {readFileSync}=await import('node:fs');const {createHash}=await import('node:crypto');const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
- const root=new URL('../src/assets/',import.meta.url),bytes=readFileSync(new URL('heros-lisibilite-v2.glb',root)),previous=readFileSync(new URL('heros-lisibilite.glb',root)),old=readFileSync(new URL('heros-ameliorations.glb',root));
- assert.equal(createHash('sha256').update(bytes).digest('hex'),'0526f750c7752b845954d31b2c022f6fafcde0d1a2700a600c77fe249d8c9313');assert.equal(bytes.length,190452);assert.ok(bytes.length<old.length);
+ const root=new URL('../src/assets/',import.meta.url),bytes=readFileSync(new URL('heros-lisibilite-v2.glb',root)),archivedV2=readFileSync(new URL('../art/heros-lisibilite-v2/heros-lisibilite-v2.glb',import.meta.url)),previous=readFileSync(new URL('heros-lisibilite.glb',root)),old=readFileSync(new URL('heros-ameliorations.glb',root));
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),'6b0dd086ce39fe93fe437af865871b1a6185f4514f1075c5a21723a5cccd0e55');assert.equal(bytes.length,190528);assert.ok(bytes.length<old.length);
+ assert.equal(createHash('sha256').update(archivedV2).digest('hex'),'0526f750c7752b845954d31b2c022f6fafcde0d1a2700a600c77fe249d8c9313');assert.equal(archivedV2.length,190452);
+ assert.equal(createHash('sha256').update(readFileSync(new URL('../art/heros-haches-v3/HerosSilhouettes-C.blend',import.meta.url))).digest('hex'),'b50086028e7249f835cc0ba79c2e67ad0332e4240fa91fbf1297feca2a68ce80');
+ const atlas=embeddedPng(bytes);assert.deepEqual(atlas,embeddedPng(archivedV2));assert.equal(createHash('sha256').update(atlas).digest('hex'),'53563001f00d28d86fecf62565ac273d95ed87cd532337fbe9de077d0d31dfa4');
  assert.equal(createHash('sha256').update(previous).digest('hex'),'4290d103d8a65c65ec45aa2715087a2899487dac7b84e2ef320f1c4c47de9e07');assert.equal(previous.length,191344);
  assert.equal(createHash('sha256').update(old).digest('hex'),'0443b41d0e9592dfb153cbada1c74e71ad6b07b1b4bfa8d1e6684a755ff1b914');
  // Node vérifie le vrai GLB; seul le décodage bitmap (API navigateur) est remplacé.
  const env=globalThis as any;env.self=globalThis;env.createImageBitmap=async()=>({width:512,height:256,close(){}});
  try{
-  const load=(b:Buffer)=>new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
-  const {scene,animations}=await load(bytes),prior=(await load(old)).scene,priorV1=(await load(previous)).scene;
+  const load=(b:Buffer)=>new GLTFLoader().parseAsync(Uint8Array.from(b).buffer,'');
+  const {scene,animations}=await load(bytes),prior=(await load(old)).scene,priorV1=(await load(previous)).scene,archive=(await load(archivedV2)).scene;
   assert.equal(animations.length,0);assert.equal(inspectHeroUpgradePack(scene),true);assert.equal(scene.children.length,4);assert.equal(inspectHeroUpgradePack(prior),false);assert.equal(inspectHeroUpgradePack(priorV1),false);
+  // L'ancien vrai V2 reste structurellement compatible; le chemin réutilisé
+  // est livré sous le hash Vite du contenu, pas sous une nouvelle autorité runtime.
+  assert.equal(inspectHeroUpgradePack(archive),true);
+  for(const [name,common,total] of [['Hache1',230,278],['Hache2',242,324]] as const){
+   const old=archive.getObjectByName(name) as Mesh,now=scene.getObjectByName(name) as Mesh;
+   assert.ok(old instanceof Mesh&&now instanceof Mesh);assert.deepEqual(old.matrixWorld.elements,now.matrixWorld.elements);
+   assert.equal(old.geometry.index!.count/3,total);assert.equal(now.geometry.index!.count/3,total);
+   assert.equal(old.geometry.getAttribute('position').count,now.geometry.getAttribute('position').count);
+   old.geometry.computeBoundingBox();now.geometry.computeBoundingBox();
+   assert.deepEqual(old.geometry.boundingBox!.min.toArray(),now.geometry.boundingBox!.min.toArray());
+   assert.deepEqual(old.geometry.boundingBox!.max.toArray(),now.geometry.boundingBox!.max.toArray());
+   assert.deepEqual(trianglePayload(old,['uv']),trianglePayload(now,['uv']),name+' tous les triangles UV conservés');
+   assert.equal(sharedTriangles(trianglePayload(old,['position','normal','uv']),trianglePayload(now,['position','normal','uv'])),common,name+' vrai delta partiel sculpté');
+   assert.equal(sharedTriangles(trianglePayload(old,['position']),trianglePayload(now,['position'])),common,name+' vraie géométrie différente');
+  }
   assert.equal(scene.getObjectByName('Hache1') instanceof Mesh,true);assert.equal((scene.getObjectByName('Hache1') as Mesh).geometry.index!.count/3,278);
   assert.equal((scene.getObjectByName('Hache2') as Mesh).geometry.index!.count/3,324);
   for(const name of ['Pic','Veste']){
    const v1=(priorV1.getObjectByName(name) as Mesh).geometry,v2=(scene.getObjectByName(name) as Mesh).geometry;
+   const before=archive.getObjectByName(name) as Mesh,after=scene.getObjectByName(name) as Mesh;
+   assert.ok(before instanceof Mesh&&after instanceof Mesh);assert.deepEqual(after.matrixWorld.elements,before.matrixWorld.elements);assert.deepEqual(after.userData,before.userData);
+   for(const a of ['position','normal','uv'])assert.deepEqual(v2.getAttribute(a).array,before.geometry.getAttribute(a).array,name+' archive V2 exact '+a);
+   assert.deepEqual(v2.index!.array,before.geometry.index!.array,name+' archive V2 exact indices');
    for(const a of ['position','normal','uv'])assert.deepEqual(v2.getAttribute(a).array,v1.getAttribute(a).array,name+' '+a+' unchanged V1');
    assert.deepEqual(v2.index!.array,v1.index!.array,name+' indices unchanged V1');
    const original=trianglesAvecUV(prior.getObjectByName(name) as Mesh),actual=trianglesAvecUV(scene.getObjectByName(name) as Mesh,true);

@@ -17,18 +17,18 @@ test('native shoreline encoded texture scope extends exactly the same sea for Ma
  }finally{sea.clear();mat.dispose();ocean.geometry.dispose();}
 });
 
-test('current .137 ordinary floor/window/station/scierie receipts remain bound to the same actual draw and alpine admission is triple DEV gated',()=>{
+test('current .139 ordinary floor/window/station/scierie/casier receipts remain bound to the same actual draw and alpine admission is triple DEV gated',()=>{
  const s=readFileSync(new URL('../src/render.ts',import.meta.url),'utf8'),main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8');
  assert.match(s,/const alpineLab=import\.meta\.env\.DEV\s*&&\s*import\.meta\.env\.MODE==='alpine-lab'\s*&&\s*options\.alpineLab===true/);
  assert.match(s,/const labReader=alpineLab\?createCanonicalLabReader\(\):undefined/);
  assert.match(s,/\.\.\.\(labReader\?\{labAlpineHost\}:\{\}\)/);
  const ordinary=s.slice(s.indexOf('function draw(s:State'),s.indexOf('function aim('));
- assert.ok(ordinary.includes('groundState=s;'));assert.ok(ordinary.includes('sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;'));assert.match(ordinary,/renderer\.render\(stage,lens\);\s*sawmillMoveWitness\.seal\(\);/);assert.match(ordinary,/floorSnapshotOwner!==s\|\|floorKey!==floorMountSnapshot/);
+ assert.ok(ordinary.includes('groundState=s;'));assert.ok(ordinary.includes('sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;'));assert.match(ordinary,/renderer\.render\(stage,lens\);\s*sawmillMoveWitness\.seal\(\);crateMoveWitness\.seal\(\);/);assert.match(ordinary,/floorSnapshotOwner!==s\|\|floorKey!==floorMountSnapshot/);
  assert.match(s,/setGhost\(kind:Kind\|null,p:Point\|null,a:number,valid:boolean,floorId\?:string\|null,move\?:\{owner:State;id:string;plan\?:BuildingMovePlan\}\)\{sawmillMoveWitness.clear\(\)/);
  const actors=s.slice(s.indexOf('function animateActors('),s.indexOf('function drawTitle('));assert.match(actors,/gearVisualStatus\(!!s\.atelier\?\.pic/);assert.match(actors,/gearVisualStatus\(!!s\.atelier\?\.cape/);assert.match(actors,/supportHeight:cloches\|\|sailing\?undefined:visualFootSupport\(s\)/);
- const title=s.slice(s.indexOf('function drawTitle('),s.indexOf('function cleanCloches('));assert.match(title,/if\(alpineShown\)clearAlpineDisplay\(\);\s*clearFloorSnapshot\(\);/);
+ const title=s.slice(s.indexOf('function drawTitle('),s.indexOf('function cleanCloches('));assert.match(title,/if\(alpineShown\)clearAlpineDisplay\(\);\s*crateMoveWitness\.clear\(\);delete canvas\.dataset\.casierMovePreview;\s*clearFloorSnapshot\(\);/);
  const cloches=s.slice(s.indexOf('function drawCloches('),s.indexOf('function clearAlpineDisplay('));assert.match(cloches,/if\(alpineShown\)clearAlpineDisplay\(\);\s*clearFloorSnapshot\(\);\s*clearWindowIIUpgrade\(\)/);
- const alpin=s.slice(s.indexOf('function drawAlpine('),s.indexOf('function labAlpineHost('));assert.match(alpin,/if\(entering\)\{[\s\S]*groundState=undefined;ghost=null;/);assert.match(alpin,/if\(entering\)\{[\s\S]*clearFloorSnapshot\(\);clearWindowIIUpgrade\(\);sawmillMoveWitness.clear\(\)/);
+ const alpin=s.slice(s.indexOf('function drawAlpine('),s.indexOf('function labAlpineHost('));assert.match(alpin,/if\(entering\)\{[\s\S]*groundState=undefined;ghost=null;/);assert.match(alpin,/if\(entering\)\{[\s\S]*clearFloorSnapshot\(\);clearWindowIIUpgrade\(\);sawmillMoveWitness\.clear\(\);delete canvas\.dataset\.scierieMovePreview;crateMoveWitness\.clear\(\);delete canvas\.dataset\.casierMovePreview;/);
  assert.match(s,/if\(labReader\)labReader.dispose\(model\);else releaseStaticModel\(model\)/);assert.match(s,/labHost\?\.dispose\(\);clearAlpineDisplay\(\);\s*sawmillMoveWitness\.dispose\(\)/);
  assert.match(main,/scene=alpineLabEnabled\?makeRenderer\(canvas,\{alpineLab:true\}\):makeRenderer\(canvas\)/);assert.match(main,/if\(alpineLabEnabled\)void import\('\.\/alpine-app\.ts'\)/);assert.doesNotMatch(main,/drawAlpine|createCanonicalNativeDentAdmission/);
 });

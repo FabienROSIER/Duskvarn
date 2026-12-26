@@ -14,7 +14,7 @@ async function real(name:string,loader=new GLTFLoader()){
  return loader.parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),root.href);
 }
 test('V2 : vrai nouveau pack accepté exactement, ancien pack refusé et atlas/longueurs contrôlés',async()=>{
- const b=await readFile(new URL(v2,root));assert.equal(createHash('sha256').update(b).digest('hex'),'0526f750c7752b845954d31b2c022f6fafcde0d1a2700a600c77fe249d8c9313');assert.equal(b.length,190452);
+ const b=await readFile(new URL(v2,root));assert.equal(createHash('sha256').update(b).digest('hex'),'6b0dd086ce39fe93fe437af865871b1a6185f4514f1075c5a21723a5cccd0e55');assert.equal(b.length,190528);
  const a=(await real(v2)).scene;assert.equal(inspectHeroUpgradePack(a),true,'vrai V2 authentique, pas ancien secours');
  assert.equal(inspectHeroUpgradePack((await real(prior)).scene),false,'vrai pack v1 sous URL v2 doit refuser');assert.equal(inspectHeroUpgradePack((await real(antique)).scene),false);
  const mesh=a.getObjectByName('Hache1') as Mesh;assert.ok(mesh instanceof Mesh);const g=mesh.geometry;assert.equal(g.getAttribute('position').count,598);assert.equal(g.index!.count,834);const mat=mesh.material as MeshStandardMaterial,im=mat.map!.image;mat.map!.image={width:512,height:128};assert.equal(inspectHeroUpgradePack(a),false,'atlas incorrect');mat.map!.image=im;

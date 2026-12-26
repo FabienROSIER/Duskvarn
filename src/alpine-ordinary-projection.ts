@@ -4,7 +4,7 @@
 import {boatPose,atSea,walkingHeight,playerFootHeight,voyageStatus,footInteraction} from './world.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
 export function presentationNativeAlpineOrdinary(s:ExpeditionSession){
- if(!s.dent||!s.massif||s.dent.trip||s.massif.trip||s.cloches.excursion)return null;
+ if(!s.dent||s.dent.trip||s.massif?.trip||s.cloches.excursion)return null;
  const w=s.cloches.world,v=voyageStatus(w),boat=boatPose(w),sea=atSea(w);
  const player={x:w.player.x,z:w.player.z,a:w.player.a},foot=sea?null:footInteraction(w);
  const y=(x:number,z:number)=>!sea&&x===player.x&&z===player.z?playerFootHeight(w):walkingHeight(w,x,z);

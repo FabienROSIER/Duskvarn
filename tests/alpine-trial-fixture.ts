@@ -77,3 +77,16 @@ export async function makeTrialGouletArrivalRow(){
  return structuredClone(await q.repo.save(q.row,saveExpedition(s)));
  }finally{q.close();}
 }
+
+/** A genuine Dent-only voyage fixture. The browser performs the actual final
+ * native docking, not a test setter, and no Massif row exists. */
+export async function makeTrialDentReturnRow(){
+ const dB=db(),repo=makeDentLabRepository(dB.driver);try{
+  const raw=makeTrialOrdinaryGate(),key='duskvarn-v1-1';let row=await repo.deriveLegacy('dent-return-42','1',{getItem:k=>k===key||k===key+'-backup'?raw:null},{raw,backup:raw},'primary',true,()=>true);
+  const read=readNativeDentSave(row.primary);assert.ok(read.kind==='composite');const s=read.session,w=s.cloches.world,d=dentIsland(w.seed),dock=w.chart.docks.shoal;
+  const sail=(q:{x:number;z:number})=>{for(let i=0;i<22000;i++){const p=poseNativeDent(s),L=Math.hypot(q.x-p.x,q.z-p.z);if(L<.87&&Math.abs(p.speed)<.35)return;const delta=Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.z-p.z)-p.heading),Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-p.heading));stepExpeditionSession(s,1/60,{steer:Math.max(-1,Math.min(1,delta*3)),throttle:Math.abs(delta)<.3&&L>.74?Math.min(.75,L*.48):0});}assert.fail('native Dent voyage '+JSON.stringify(q));};
+  sail(d.dock.berth);assert.ok(interactNativeDent(s).ok);assert.equal(s.dent?.seen,true);assert.ok(interactNativeDent(s).ok);
+  for(const q of [{x:d.center.x,z:-30},{x:dock.berth.x-12,z:-30},{x:dock.berth.x-12,z:dock.berth.z},dock.berth])sail(q);
+  const {nativeDentDockTarget}=await import('../src/expedition-dent.ts');assert.equal(nativeDentDockTarget(s),'goulet');assert.equal(s.massif,undefined);return structuredClone(await repo.save(row,saveExpedition(s)));
+ }finally{dB.close();}
+}

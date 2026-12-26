@@ -1,8 +1,8 @@
 import {expect,test,type Page} from '@playwright/test';
-import {makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow} from './alpine-trial-fixture.ts';
+import {makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow,makeTrialDentReturnRow} from './alpine-trial-fixture.ts';
 import {MASSIF_SURFACE_SHA} from '../src/massif-surface-baked.ts';
 import * as T from 'three';
-import {readNativeMassifChantierSave} from '../src/expedition-save.ts';
+import {readNativeDentSave,readNativeMassifChantierSave} from '../src/expedition-save.ts';
 import {presentationNativeMassif} from '../src/expedition-massif.ts';
 import {massifIsland} from '../src/massif-terrain.ts';
 const dbName='duskvarn-lab-native-massif-chantier-v11',dentDb='duskvarn-lab-native-dent-v11';
@@ -143,5 +143,26 @@ test('actual Dent arrival docks Goulet with same paid camp then resumes ordinary
  const departed=await row(page,dbName,initial.id),nativeDeparted=readNativeMassifChantierSave(departed.primary);expect(nativeDeparted.kind).toBe('composite');if(nativeDeparted.kind!=='composite')throw Error('embarquement');expect(nativeDeparted.session.cloches.world.nav.mode).toBe('sailing');expect(nativeDeparted.session.massifCamp).toEqual(after.session.massifCamp);
  await page.keyboard.down('w');await page.waitForTimeout(330);await page.keyboard.up('w');await overlay.getByRole('button',{name:'Sauver',exact:true}).tap();await expect.poll(async()=>(await row(page,dbName,initial.id)).revision).toBe(departed.revision+1);
  expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
+ }finally{await ctx.close();}
+});
+
+test('Dent only actual return docks, resumes same row and normal launch without Massif',async({browser},info)=>{
+ test.setTimeout(150000);const initial=await makeTrialDentReturnRow(),ctx=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'}),page=await ctx.newPage(),errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));try{
+  await page.goto('/');await page.evaluate(async({name,initial})=>new Promise<void>((resolve,reject)=>{
+   const q=indexedDB.open(name,1);q.onupgradeneeded=()=>{const store=q.result.createObjectStore('carnets',{keyPath:'id'});store.createIndex('origine','origin',{unique:true});};
+   q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('carnets','readwrite');tx.objectStore('carnets').put(initial);tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};};
+  }),{name:dentDb,initial});await page.goto('/?alpine-lab=1');
+  const resume=page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}),overlay=page.locator('#alpine-overlay'),scene=page.locator('#scene');await resume.tap();await expect(scene).toHaveAttribute('data-alpine-frame','dent');
+  const dock=overlay.getByRole('button',{name:'Accoster au Goulet',exact:true});await expect(dock).toBeEnabled();await dock.tap();await expect(scene).toHaveAttribute('data-alpine-frame','goulet');await expect(overlay.getByRole('status')).toContainText('Goulet noir · À pied');
+  const landed=await row(page,dentDb,initial.id);expect(landed.revision).toBe(initial.revision+1);expect(landed.backup).toBe(initial.primary);expect(landed.origin).toBe(initial.origin);
+  const after=readNativeDentSave(landed.primary),before=readNativeDentSave(initial.primary);expect(after.kind).toBe('composite');expect(before.kind).toBe('composite');if(after.kind!=='composite'||before.kind!=='composite')throw Error('native Dent');
+  expect(after.session.dent?.trip).toBeUndefined();expect(after.session.dent?.seen).toBe(true);expect(after.session.massif).toBeUndefined();expect(after.session.cloches.world.bag).toEqual(before.session.cloches.world.bag);expect(after.session.cloches.world.nav.mode).toBe('moored');
+  await page.screenshot({path:info.outputPath('dent-only-goulet.png')});await overlay.getByRole('button',{name:'Sauver et quitter',exact:true}).tap();await expect(resume).toBeEnabled();const exited=await row(page,dentDb,initial.id);await resume.tap();await expect(scene).toHaveAttribute('data-alpine-frame','goulet');await expect(overlay.getByRole('status')).toContainText('Carnet alpin repris.');expect(await row(page,dentDb,initial.id)).toEqual(exited);
+  const old=after.session.cloches.world.passage,choice=old==='large'?'chenal':'large',select=overlay.getByRole('button',{name:choice==='large'?'Choisir le large':'Choisir le chenal',exact:true});await expect(select).toBeEnabled();await select.tap();await expect.poll(async()=>(await row(page,dentDb,initial.id))?.revision).toBe(exited.revision+1);
+  const chosen=await row(page,dentDb,initial.id),nativeChoice=readNativeDentSave(chosen.primary);if(nativeChoice.kind!=='composite')throw Error('native pass');expect(nativeChoice.session.cloches.world.passage).toBe(choice);
+  const embark=overlay.getByRole('button',{name:'Rembarquer',exact:true});await expect(embark).toBeEnabled();await embark.tap();await expect(overlay.getByRole('status')).toContainText('Goulet noir · Mer');const sailed=await row(page,dentDb,initial.id);expect(sailed.revision).toBe(chosen.revision+1);expect(sailed.backup).toBe(chosen.primary);
+  const nativeSailed=readNativeDentSave(sailed.primary);if(nativeSailed.kind!=='composite')throw Error('native sailed');expect(nativeSailed.session.cloches.world.nav.mode).toBe('sailing');expect(nativeSailed.session.massif).toBeUndefined();
+  await page.screenshot({path:info.outputPath('dent-only-mer.png')});expect(await row(page,dbName,initial.id)).toBeNull();expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
  }finally{await ctx.close();}
 });

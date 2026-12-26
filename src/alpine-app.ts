@@ -171,6 +171,20 @@ export function createAlpineApp(ports:Ports){
   }catch{showRecovery('Copie alpine à préserver. Reprends depuis le titre.');}
   finally{busy=false;refreshHud();}
  }
+ async function dentCommand(kind:'travel'|'act'|'chenal'|'large'){
+  const rt=dent;if(busy||!rt||!host)return;
+  busy=true;clearControls();
+  try{
+   const result=await rt.ordinaryTransition(kind,true);
+   if(result.status==='refused-no-write'){showNotice(result.why??'Action refusée · carnet inchangé.');return;}
+   if(result.status!=='committed-unmounted'||!result.row){showRecovery('Carnet Dent à vérifier depuis le titre.');return;}
+   dent=null;if((await massifRepo.list()).some(r=>r.origin==='dent-'+result.row!.id)){showRecovery('Suite Massif disponible · reprends-la au titre.');return;}
+   const direct=createCanonicalDentResume(dentRepo,host),owner=await direct.open(result.row,true),next=owner?.activateRuntime();
+   if(!next||!host.draw(next,0)||(await massifRepo.list()).some(r=>r.origin==='dent-'+result.row!.id)){if(owner)await owner.abandon(true);showRecovery('Carnet Dent sauvegardé. Reprends-le au titre.');return;}
+   dent=next;massif=null;paused=false;displayActive();notice=result.why??'Passage enregistré.';
+  }catch{showRecovery('Carnet Dent à vérifier depuis le titre.');}
+  finally{busy=false;refreshHud();}
+ }
  async function command(kind:'repair'|'cape'|'travel'|'ordinaryAct'|'ordinaryPassage',passage?:'chenal'|'large'){
   const owner=massif,c=controller;if(busy||!owner||!c||!host)return;
   busy=true;clearControls();
@@ -185,7 +199,7 @@ export function createAlpineApp(ports:Ports){
  }
  function actNow(){
   if(busy||paused)return;
-  if(dent&&dent.actionReady()){const r=dent.interact();showNotice(r.why);if(r.ok)host?.draw(dent,0);return;}
+  if(dent&&dent.actionReady()){const s=dent.session;if(nativeDentDockTarget(s)==='goulet'){void dentCommand('travel');return;}if(presentationNativeAlpineOrdinary(s)){void dentCommand('act');return;}const r=dent.interact();showNotice(r.why);if(r.ok)host?.draw(dent,0);return;}
   if(!massif||!controller||!massif.runtime.actionReady())return;
   const s=massif.session,field=massifFieldControls(s,true);
   if(s.massif?.trip&&nativeMassifDockTarget(s)==='dent'||!s.massif?.trip&&nativeMassifPassage(s)||nativeDentDockTarget(s)==='goulet'){void command('travel');return;}
@@ -247,7 +261,7 @@ export function createAlpineApp(ports:Ports){
   if(action==='enter-dent'){void enterDent();return;}if(action==='refresh'){void refreshRows();return;}if(action.startsWith('resume-')){void resumeRow(Number(action.slice(7)));return;}
   if(action==='pause'){pauseNow();return;}if(action==='quit'){void saveNow(true);return;}if(action==='save'){void saveNow();return;}
   if(busy||paused)return;
-  if(action==='act')actNow();else if(action==='massif'){if(dent)void enterMassif();else void command('travel');}else if(action==='dent')void command('travel');else if(action==='pass-chenal'||action==='pass-large')void command('ordinaryPassage',action==='pass-chenal'?'chenal':'large');else if(action==='repair'||action==='cape')void command(action);
+  if(action==='act')actNow();else if(action==='massif'){if(dent)void enterMassif();else void command('travel');}else if(action==='dent'){if(dent)void dentCommand('travel');else void command('travel');}else if(action==='pass-chenal'||action==='pass-large'){const pass=action==='pass-chenal'?'chenal':'large';if(dent)void dentCommand(pass);else void command('ordinaryPassage',pass);}else if(action==='repair'||action==='cape')void command(action);
   else if(action==='combe'&&massif&&controller){if(controller.enableCombe(massif,true)){host?.draw(massif.runtime,0);showNotice('Combe accessible.');}}
   else if(action==='mountain-view')selectMountain();
   else if(action==='cam-left'||action==='cam-right')ports.turn(action==='cam-left'?-Math.PI/4:Math.PI/4);
