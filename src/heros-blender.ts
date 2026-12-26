@@ -1,5 +1,5 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {Bone, Matrix4, Object3D, Quaternion, SkinnedMesh, Vector3} from 'three';
+import {Bone, Matrix4, Mesh, Object3D, Quaternion, SkinnedMesh, Vector3} from 'three';
 import type {ActionPose} from "./hero-action.ts";
 import type {VisualFootSupport} from './world.ts';
 import {createHeroGait,solveTwoSegments, type GaitRoot, type LegRig} from './hero-gait.ts';
@@ -10,7 +10,8 @@ import {releaseStaticModel} from './detruire-maillage.ts';
 import {createStrictHeroSlot,heroRetryUrl,type HeroStatus} from './hero-strict-slot.ts';
 import {inspectAxeModel} from './axe-model.ts';
 import {inspectBaseGearModel,type BaseGear} from './hero-base-gear.ts';
-import {createHeroUpgradePack,heroGearSelection,inspectHeroUpgradePack,effectiveAxeStatus,desiredAxeUpgrade,heroAxeCarryOpening} from './hero-upgrade-native.ts';
+import {createHeroUpgradePack,heroGearSelection,inspectHeroUpgradePack,effectiveAxeStatus,desiredAxeUpgrade,heroAxeCarryOpening,type HeroGearFrame} from './hero-upgrade-native.ts';
+import {isCanonicalLabReader,type CanonicalLabReader,type CanonicalLabAssetKey} from './canonical-lab-assets.ts';
 
 export type HeroFrame=GaitRoot&{
   dt:number;speed:number;reduced:boolean;armed:boolean;elapsed:number;
@@ -22,10 +23,14 @@ const w=(ob:Object3D)=>ob.getWorldPosition(new Vector3());
 const spinX=new Vector3(1,0,0),spinY=new Vector3(0,1,0),spinZ=new Vector3(0,0,1);
 type Height=(x:number,z:number)=>number;
 
-export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(status:HeroStatus)=>void=()=>{},onUpgradeStatus:(status:HeroStatus)=>void=()=>{}){
-  const scene=(await new GLTFLoader().loadAsync(url)).scene;
+const canonicalHeroes=new WeakMap<object,CanonicalLabReader>();
+export const isCanonicalLabHero=(hero:unknown,reader:CanonicalLabReader)=>!!hero&&typeof hero==='object'&&canonicalHeroes.get(hero)===reader;
+export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(status:HeroStatus)=>void=()=>{},onUpgradeStatus:(status:HeroStatus)=>void=()=>{},reader?:CanonicalLabReader){
+  if(reader&&!isCanonicalLabReader(reader))throw Error('Lecteur canonique non émis.');
+  const release=(model:Object3D)=>reader?reader.dispose(model):releaseStaticModel(model);
+  const scene=reader?await reader.load('hero',url):(await new GLTFLoader().loadAsync(url)).scene;
   const rig=inspectHeroRig(scene);
-  if(!rig.ok){releaseStaticModel(scene);throw Error(rig.reason);}
+  if(!rig.ok){release(scene);throw Error(rig.reason);}
   const {bones,markers}=rig;
   const axis=(bone:Bone,v:Vector3)=>v.clone().applyQuaternion(bone.getWorldQuaternion(new Quaternion()).invert());
   const head=scene.getObjectByName('Head');
@@ -86,12 +91,12 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
   let equipped=false,disposed=false,desiredAxe:ReturnType<typeof desiredAxeUpgrade>=null;
   const axeAsset=createStrictHeroSlot(axe,async attempt=>{
     const source=heroRetryUrl(new URL('./assets/hache.glb',import.meta.url).href,attempt);
-    const model=(await new GLTFLoader().loadAsync(source)).scene;
+    const model=reader?await reader.load('axe',source):(await new GLTFLoader().loadAsync(source)).scene;
     if(!inspectAxeModel(model)){
-      releaseStaticModel(model);throw Error('Modèle de hache invalide');
+      release(model);throw Error('Modèle de hache invalide');
     }
     return model;
-  },releaseStaticModel,12000,onAxeStatus);
+  },release,12000,onAxeStatus);
   const cape=new Object3D();
   // Le GLB a les coordonnées neutres du Naufragé, pas celles de l’os.
   // Une transformation figée à la pose de référence place la surpièce sur le torse.
@@ -104,10 +109,16 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
   function baseSlot(carrier:Object3D,kind:BaseGear,asset:string){
     return createStrictHeroSlot(carrier,async attempt=>{
       const url=heroRetryUrl(asset,attempt);
+      if(reader){
+        // The issued reader rejects nonzero actual GLTF animations before proof.
+        const model=await reader.load(kind,url);
+        if(!inspectBaseGearModel(model,kind)){release(model);throw Error('Équipement de base invalide');}
+        return model;
+      }
       const {scene:model,animations}=await new GLTFLoader().loadAsync(url);
-      if(animations.length||!inspectBaseGearModel(model,kind)){releaseStaticModel(model);throw Error('Équipement de base invalide');}
+      if(animations.length||!inspectBaseGearModel(model,kind)){release(model);throw Error('Équipement de base invalide');}
       return model;
-    },releaseStaticModel,12000);
+    },release,12000);
   }
   const capeAsset=baseSlot(cape,'cape',new URL('./assets/cape-doublee.glb',import.meta.url).href);
   const picAsset=baseSlot(pic,'pic',new URL('./assets/pic-carrier.glb',import.meta.url).href);
@@ -119,10 +130,10 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
   markers.Grip_R.add(axe,pic);
   const upgrades=createHeroUpgradePack({axe,pic,cape},async attempt=>{
     const url=heroRetryUrl(new URL('./assets/heros-lisibilite-v2.glb',import.meta.url).href,attempt);
-    const model=(await new GLTFLoader().loadAsync(url)).scene;
-    if(!inspectHeroUpgradePack(model)){releaseStaticModel(model);throw Error('Équipement amélioré invalide');}
+    const model=reader?await reader.load('upgrades',url):(await new GLTFLoader().loadAsync(url)).scene;
+    if(!inspectHeroUpgradePack(model)){release(model);throw Error('Équipement amélioré invalide');}
     return model;
-  },releaseStaticModel,12000,onUpgradeStatus);
+  },release,12000,onUpgradeStatus);
   let actualGear:ReturnType<typeof upgrades.apply>={axe:'none',pic:'none',cape:'none'};
   let axeCarryReady=0;
   const target=new Vector3(),seatFoot=new Vector3(),seatKnee=new Vector3(),supportNormal=new Vector3();
@@ -259,7 +270,44 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
       footWorld(i,goalQ.copy(sceneQ).multiply(q.setFromAxisAngle(spinX,roll)).multiply(footPose[i]));
     }
   }
-  return {scene,update,disposeTools,requestUpgrades(){void upgrades.request();},retryUpgrades(){void upgrades.request(true);},get upgradeStatus(){return upgrades.status();},get actualGear(){return actualGear;},retryAxe(){void axeAsset.request(true);},requestAxe(){void axeAsset.request();},get axeStatus(){return axeAsset.status();},
+  /** LAB-only issued asset evidence. This requests owned real parts without
+   * moving the player's skeleton or forcing a tool into seated hands. */
+  type Gear='axe'|'pic'|'cape';
+  const gearNames=['axe','pic','cape'] as const,carriers={axe,pic,cape};
+  const wants=(f:HeroGearFrame)=>{const a=heroGearSelection(f);return {axe:f.armed?a.axe??'base':null,pic:f.equippedPic?a.pic??'base':null,cape:f.equippedCape?a.cape??'base':null};};
+  type Want=ReturnType<typeof wants>;type EvidencePart={gear:Gear;kind:CanonicalLabAssetKey;root:Object3D;part:Object3D;name:string};
+  type Evidence={want:Want;parts:EvidencePart[]};
+  type GearProof=Readonly<{axe:string|null;pic:string|null;cape:string|null}>;
+  const proofs=new WeakMap<GearProof,Evidence>();
+  const originals=()=>({axe:axeAsset.model(),pic:picAsset.model(),cape:capeAsset.model()});
+  const baseNames={axe:'Hache_de_silex',pic:'PicCarrier',cape:'CapeDoublee'} as const;
+  function evidence(f:HeroGearFrame,deep=true):Evidence|null{
+    if(!reader||disposed||!reader.valid(scene,'hero',deep))return null;const want=wants(f),base=originals(),parts:EvidencePart[]=[];
+    for(const gear of gearNames){const name=want[gear];if(!name)continue;const kind=name==='base'?gear:'upgrades',root=name==='base'?base[gear]:upgrades.source();if(!root||!reader.valid(root,kind,deep))return null;
+      const part=root.getObjectByName(name==='base'?baseNames[gear]:name);if(!(part instanceof Mesh)||name==='base'&&root.parent!==carriers[gear])return null;parts.push({gear,kind,root,part,name});}
+    return {want,parts};
+  }
+  function validGearProof(proof:GearProof,f:HeroGearFrame,deep=true){const saved=proofs.get(proof),now=evidence(f,deep);return !!saved&&!!now&&JSON.stringify(saved.want)===JSON.stringify(now.want)&&saved.parts.length===now.parts.length&&saved.parts.every((p,i)=>{const n=now.parts[i]!;return p.gear===n.gear&&p.kind===n.kind&&p.root===n.root&&p.part===n.part&&p.name===n.name;});}
+  async function prepareOwnedGear(f:HeroGearFrame,retry=false):Promise<GearProof|null>{
+    if(!reader||disposed)return null;const want=wants(f),jobs:(Promise<void>|undefined)[]=[];
+    if(want.axe==='base')jobs.push(axeAsset.request(retry));
+    if(want.pic==='base')jobs.push(picAsset.request(retry));
+    if(want.cape==='base')jobs.push(capeAsset.request(retry));
+    if(gearNames.some(k=>want[k]&&want[k]!=='base'))jobs.push(upgrades.request(retry));
+    await Promise.all(jobs);const actual=evidence(f,true);if(!actual)return null;const proof=Object.freeze({...actual.want});proofs.set(proof,actual);return proof;
+  }
+  function presentedGear(proof:GearProof,f:HeroFrame,deep=true){
+    if(!reader||!validGearProof(proof,f,deep))return false;
+    const saved=proofs.get(proof)!,selection=heroGearSelection({...f,seated:!!f.seat}),show={axe:selection.showAxe,pic:selection.showPic,cape:selection.showCape},allowed=new Set<Mesh>(reader.sourceMeshes(scene)),base=originals();
+    for(const gear of gearNames){const wanted=saved.want[gear],record=saved.parts.find(x=>x.gear===gear),carrier=carriers[gear];
+      if(carrier.visible!==!!(wanted&&show[gear]))return false;
+      if(!wanted)continue;if(!record||actualGear[gear]!==wanted)return false;
+      if(wanted==='base'){if(base[gear]!==record.root||!record.root.visible||upgrades.mounted(gear))return false;for(const m of reader.sourceMeshes(record.root))allowed.add(m);}
+      else{const clone=upgrades.mounted(gear);if(!(clone instanceof Mesh)||clone.parent!==carrier||!clone.visible||clone.geometry!==(record.part as Mesh).geometry||clone.material!==(record.part as Mesh).material||base[gear]?.visible)return false;allowed.add(clone);}
+    }
+    let valid=true;scene.traverseVisible(o=>{if(o instanceof Mesh&&!allowed.has(o))valid=false;});return valid;
+  }
+  const model={scene,update,disposeTools,prepareOwnedGear,validGearProof,presentedGear,requestUpgrades(){void upgrades.request();},retryUpgrades(){void upgrades.request(true);},get upgradeStatus(){return upgrades.status();},get actualGear(){return actualGear;},retryAxe(){void axeAsset.request(true);},requestAxe(){void axeAsset.request();},get axeStatus(){return axeAsset.status();},
     retryCape(){if(needCape)void capeAsset.request(true);},get capeStatus(){return capeAsset.status();},get capeVisible(){return cape.visible;},
     retryPic(){if(needPic)void picAsset.request(true);},get picStatus(){return picAsset.status();},get hasPic(){return actualGear.pic!=='none';},get picVisible(){return pic.visible;},get axeMode(){
     if(!equipped)return 'none';
@@ -268,4 +316,5 @@ export async function makeBlenderHero(url:string,ground:Height,onAxeStatus:(stat
     // La donnée de rendu reste stricte : aucun modèle annoncé avant son montage réel.
     return effective==='blender'?'indisponible':effective;
   },triangles:rig.triangles};
+  if(reader)canonicalHeroes.set(model,reader);return model;
 }

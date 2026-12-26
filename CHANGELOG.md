@@ -1,5 +1,13 @@
 # Historique
 
+## 0.1.143 · Dent Blanche et Massif enneigé (candidat)
+
+- La passe du nord ouvre Dent Blanche puis le Massif : relief enneigé, surfaces et refuges Blender, vue montagne, Combe, réparation du chantier, camp et Cape.
+- Après le retour au Goulet ou au Rivage, le carnet alpin garde le même propriétaire natif et la vraie interface ordinaire (récolte, fabrication, construction, combat, carte, missions et voyages, y compris Cloches). Une seule simulation et une seule chaîne de sauvegarde scellée ; le retour vers Dent est une nouvelle passe explicite.
+- Import et export exacts des deux copies du carnet alpin ; une paire occupée ou plus ancienne ne remplace jamais l’historique. Aucun emplacement ordinaire n’est écrasé par le carnet alpin.
+- Les mezzanines J6 payées de .142 restent intactes pendant l’expédition et réellement rendues à la reprise ordinaire. Si l’un des deux packs manque, le carnet reste à préserver jusqu’au réessai explicite.
+- Le candidat union a réussi 1730 tests natifs, quatre parcours ordinaires et le croisement réel J6/Massif ; le gate standard .143 et la publication indépendante restent à confirmer après .142. Les reprises J6 ont pris environ 21 et 26 s sous SwiftShader dans le candidat : performance à auditer, pas un temps garanti sur le matériel des joueurs.
+
 ## 0.1.142 · Mezzanines et escaliers modulaires J6 (candidat)
 
 - Avec Établi II au Rivage, ouvre Mezzanine depuis Structure : dalle, palier, volée basse et volée haute, prix réel selon terrain et raccords. Visée, devis et confirmation séparés ; démontage natif et remboursement exacts.

@@ -1,0 +1,5 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+Listing tests:
+  host.spec.ts:42:1 › canonical dev entry: freeze real frame/writer/inputs, stale asynchronous import refused even after thaw
+  host.spec.ts:60:1 › canonical dev entry: real second-tab source ABA quarantines frozen owner, no target and no late save
+Total: 2 tests in 1 file

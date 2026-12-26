@@ -1,0 +1,10 @@
+import {expect,test} from '@playwright/test';
+import {makeTrialOrdinaryGate} from './alpine-trial-fixture.ts';
+import {campJ6,P42,stand} from './j6-codec-fixture.ts';import {worldPoint} from '../src/construction-mezzanine.ts';import {previewJ6LiveLab,commitJ6LiveLab,serialize} from '../src/world.ts';
+
+test('Unadmitted build ignores all feature queries and loads no Alpine/J6 asset at the actual north gate',async({browser})=>{
+ test.setTimeout(120000);const ordinary=makeTrialOrdinaryGate(),paid=campJ6(42);stand(paid,worldPoint(P42,3.5,0));const quote=previewJ6LiveLab(paid,{action:'new',kind:'D',pose:P42,mode:'toe'});if(!quote.ok)throw Error(quote.why);expect(commitJ6LiveLab(paid,quote.ticket).ok).toBe(true);const paidRaw=serialize(paid);
+ const ctx=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'}),page=await ctx.newPage(),requested:string[]=[];page.on('request',req=>{if(/\/(?:construction-j6-|dent-blanche-|refuge-alpin-|CombeAlpine-|ancien-chantier-|assises-massif-)[^/]*\.glb(?:\?|$)/i.test(req.url()))requested.push(req.url());});
+ try{await page.addInitScript(({ordinary,paidRaw})=>{if(!localStorage.getItem('duskvarn-v1-1'))localStorage.setItem('duskvarn-v1-1',ordinary);if(!localStorage.getItem('duskvarn-v1-2')){localStorage.setItem('duskvarn-v1-2',paidRaw);localStorage.setItem('duskvarn-v1-2-backup',paidRaw);}},{ordinary,paidRaw});await page.goto('/?alpine-lab=1&ordinary-borrow=1&lab-j6=1');await expect(page.locator('#continue')).toBeEnabled();await page.locator('#continue').tap();await expect(page.locator('#hud')).toBeVisible();await expect(page.locator('#alpine-resume,#alpine-entry,#alpine-overlay')).toHaveCount(0);await expect(page.locator('#scene')).not.toHaveAttribute('data-j6-lab-status',/./);expect(await page.evaluate(()=>[localStorage.getItem('duskvarn-v1-2'),localStorage.getItem('duskvarn-v1-2-backup')])).toEqual([paidRaw,paidRaw]);expect(await page.evaluate(async()=> (await indexedDB.databases()).filter(db=>db.name?.includes('lab-native')).length)).toBe(0);expect(requested).toEqual([]);
+ }finally{await ctx.close();}
+});

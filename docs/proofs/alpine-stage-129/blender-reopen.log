@@ -1,0 +1,7 @@
+SOURCE {"file": "DentBlanche.blend", "meshObjects": [["DentCoastMarker", 216, 1], ["DentRoofUnit", 246, 1], ["DentWallUnit", 384, 1]], "packedImages": [["dent-atlas.jpg", [512, 512], true]]}
+SOURCE {"file": "RefugeAlpin.blend", "meshObjects": [["RefugeAlpinRoofUnit", 448, 1], ["RefugeAlpinWallUnit", 656, 1]], "packedImages": [["RefugeAlpin pigments", [256, 128], true]]}
+SOURCE {"file": "BaliseCotiere.blend", "meshObjects": [["BaliseCotiere", 102, 1]], "packedImages": [["Balise pigments", [128, 64], true]]}
+SOURCE {"file": "CombeAlpine.blend", "meshObjects": [["FibreAlpine", 234, 1], ["GisementAlpin", 96, 1], ["GisementEpuise", 72, 1], ["PinAlpin", 362, 1], ["PinRampant", 230, 1], ["SoucheAlpine", 57, 1]], "packedImages": [["combe-web.jpg", [512, 512], true]]}
+SOURCE {"file": "AbriAlpinM3.blend", "meshObjects": [["MassifRoofCloth", 150, 1], ["MassifRoofFrame", 588, 1], ["MassifRoofPostUnit", 32, 1]], "packedImages": [["abri-orm.png", [256, 256], true], ["alpin-albedo.jpg", [512, 512], true]]}
+SOURCE {"file": "AncienChantier.blend", "meshObjects": [["OldPanelUnit", 16, 1], ["RepairPanelUnit", 16, 1]], "packedImages": [["chantier-atlas.png", [512, 128], true]]}
+SOURCE {"file": "Assises.blend", "meshObjects": [["BraceUnit", 16, 1], ["PostUnit", 16, 1], ["RampUnit", 112, 1], ["StonePostUnit", 64, 1], ["TopUnit", 128, 1]], "packedImages": [["assises-atlas.png", [512, 256], true]]}

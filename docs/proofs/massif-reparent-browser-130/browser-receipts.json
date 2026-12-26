@@ -1,0 +1,275 @@
+{
+  "sourceCommit": "cda782636ca48cdacd875a90c3d015696507760b",
+  "sourceTree": "bcfe73e2d66bb90cce9fcc74dbf70633919a8839",
+  "suites": {
+    "host": {
+      "stats": {
+        "startTime": "2026-12-25T09:20:54.366Z",
+        "duration": 26544.44,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "title": "canonical dev entry: freeze real frame/writer/inputs, stale asynchronous import refused even after thaw",
+          "status": "passed",
+          "durationMs": 12375,
+          "retry": 0,
+          "receipts": {}
+        },
+        {
+          "title": "canonical dev entry: real second-tab source ABA quarantines frozen owner, no target and no late save",
+          "status": "passed",
+          "durationMs": 9649,
+          "retry": 0,
+          "receipts": {}
+        }
+      ],
+      "P1c ordinary freeze evidence": {
+        "beforeGeneration": 2,
+        "checkpointGeneration": 3,
+        "resumedGeneration": 4,
+        "frozenTime": 1141.233333333314,
+        "resumedTime": 1142.1999999999798,
+        "contexts": 1,
+        "frameCallbacks": 1,
+        "staleImportBlocked": true,
+        "exactFrozenPair": true,
+        "out": {
+          "kind": "refused",
+          "attempted": true,
+          "checkpointed": true,
+          "sourceFrozen": false,
+          "rows": 0,
+          "status": {
+            "locked": false,
+            "quarantined": false
+          }
+        }
+      },
+      "P1c ordinary ABA evidence": {
+        "frozenTime": 1140.1999999999816,
+        "afterTime": 1140.1999999999816,
+        "frozenGeneration": 2,
+        "afterGeneration": 2,
+        "contexts": 1,
+        "frameCallbacks": 1,
+        "exactPair": true,
+        "retiredOwner": true,
+        "out": {
+          "kind": "refused",
+          "attempted": true,
+          "checkpointed": true,
+          "sourceFrozen": false,
+          "rows": 0,
+          "status": {
+            "locked": true,
+            "quarantined": true
+          }
+        }
+      }
+    },
+    "stage": {
+      "stats": {
+        "startTime": "2026-12-25T09:21:22.172Z",
+        "duration": 4903.254,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "title": "Dent 42 vraie neige/refuge et textures Blender, diagnostic portrait, aucun acteur ni mutation",
+          "status": "passed",
+          "durationMs": 1087,
+          "retry": 0,
+          "receipts": {
+            "dent-42-receipt": {
+              "seed": 42,
+              "mode": "dent",
+              "phase": "approach",
+              "ready": true,
+              "unchanged": true,
+              "status": {
+                "dent": "blender"
+              },
+              "required": [
+                "dent"
+              ],
+              "meshes": 6,
+              "terrain": 1,
+              "terrainVertices": 3201,
+              "terrainTris": 6320,
+              "sceneTriangles": 9280,
+              "units": 5,
+              "names": [
+                "dent-wall-0",
+                "dent-wall-1",
+                "dent-wall-2",
+                "dent-roof",
+                "dent-amer"
+              ],
+              "textures": 1,
+              "realImages": 1,
+              "drawCalls": 5,
+              "triangles": 8884,
+              "canvas": 1,
+              "webgl": true
+            }
+          }
+        },
+        {
+          "title": "Massif 317 camp réellement payé historique: panne HTTP du vrai toit refuse tout stage puis retry distinct et vrai GLTF",
+          "status": "passed",
+          "durationMs": 1834,
+          "retry": 0,
+          "receipts": {
+            "massif-317-receipt": {
+              "fail": {
+                "seed": 317,
+                "mode": "massif",
+                "phase": "camp",
+                "ready": false,
+                "unchanged": true,
+                "status": {
+                  "dent": "blender",
+                  "refuges": "blender",
+                  "balise": "blender",
+                  "combe": "blender",
+                  "toit": "indisponible",
+                  "feu": "blender"
+                },
+                "required": [
+                  "dent",
+                  "refuges",
+                  "balise",
+                  "combe",
+                  "toit",
+                  "feu"
+                ],
+                "meshes": 0,
+                "terrain": 0,
+                "terrainVertices": 0,
+                "terrainTris": 0,
+                "sceneTriangles": 0,
+                "units": 0,
+                "names": [],
+                "textures": 0,
+                "realImages": 0,
+                "drawCalls": 0,
+                "triangles": 0,
+                "canvas": 1,
+                "webgl": true
+              },
+              "r": {
+                "seed": 317,
+                "mode": "massif",
+                "phase": "camp",
+                "ready": true,
+                "unchanged": true,
+                "status": {
+                  "dent": "blender",
+                  "refuges": "blender",
+                  "balise": "blender",
+                  "combe": "blender",
+                  "toit": "blender",
+                  "feu": "blender"
+                },
+                "required": [
+                  "dent",
+                  "refuges",
+                  "balise",
+                  "combe",
+                  "toit",
+                  "feu"
+                ],
+                "meshes": 83,
+                "terrain": 54,
+                "terrainVertices": 14718,
+                "terrainTris": 24628,
+                "sceneTriangles": 43998,
+                "units": 29,
+                "names": [
+                  "dent-wall-0",
+                  "dent-wall-1",
+                  "dent-wall-2",
+                  "dent-roof",
+                  "dent-amer",
+                  "massif-refuge-0-wall-0",
+                  "massif-refuge-0-wall-1",
+                  "massif-refuge-0-wall-2",
+                  "massif-refuge-0-roof",
+                  "massif-refuge-1-wall-0",
+                  "massif-refuge-1-wall-1",
+                  "massif-refuge-1-wall-2",
+                  "massif-refuge-1-roof",
+                  "massif-refuge-2-wall-0",
+                  "massif-refuge-2-wall-1",
+                  "massif-refuge-2-wall-2",
+                  "massif-refuge-2-roof",
+                  "massif-marker",
+                  "combe-bois-1",
+                  "combe-bois-2",
+                  "combe-pierre-4",
+                  "combe-pin-tordu",
+                  "massif-camp-cloth",
+                  "massif-camp-frame",
+                  "massif-camp-post-0",
+                  "massif-camp-post-1",
+                  "massif-camp-post-2",
+                  "massif-camp-post-3",
+                  "massif-hearth"
+                ],
+                "textures": 7,
+                "realImages": 7,
+                "drawCalls": 23,
+                "triangles": 16749,
+                "canvas": 1,
+                "webgl": true
+              },
+              "hits": [
+                "/art/abri-alpin-m3-prospectif/AbriAlpinM3.glb",
+                "/art/abri-alpin-m3-prospectif/AbriAlpinM3.glb?alpineAttempt=2"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "path": "dent-42.png",
+      "sha256": "8eef1de8176f2bf5328fddf10bc8adf98f437f8eeaf050325910fd59eca82b62",
+      "gitBlob": "d4e967bee208c80f29933a6606439ce7b06cce7e",
+      "bytes": 113384
+    },
+    {
+      "path": "massif-317-camp.png",
+      "sha256": "bac5241e0c7566ee2ecb3da8df086d712908f8c9e77a536109c875dc0a74416a",
+      "gitBlob": "031072eb2c7ccd3aeccead7334ff19e19135c244",
+      "bytes": 189281
+    },
+    {
+      "path": "ordinary-frozen.png",
+      "sha256": "124f497b786f94c446330f03109543cc17b14be7b4eea2026f935a7407ebfc26",
+      "gitBlob": "e0e50edde048db75740782d60b891de4ccc743a1",
+      "bytes": 116449
+    },
+    {
+      "path": "ordinary-quarantine.png",
+      "sha256": "6248765e43c885a4ea7c6f9460e2d22e8f388b198df5aca663d653ac752088a2",
+      "gitBlob": "1c5b5fab1301bb14a7acbd53cb563acd81f29267",
+      "bytes": 337256
+    },
+    {
+      "path": "ordinary-resumed.png",
+      "sha256": "981163f8d3c62d0365631a5b83ec67d8bbaba05854494c12450090a291c85248",
+      "gitBlob": "d548950adafb910d48932bbd709ee89f55cb0efe",
+      "bytes": 63861
+    }
+  ]
+}

@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import * as W from '../src/world.ts';
+import {createCanonicalTransferLock} from '../src/canonical-transfer-lock.ts';
+import {clochesSession} from '../src/cloches-session.ts';
+import {slotWriter,emptySlot} from '../src/carnet-ecriture.ts';
 import {createMovePreview} from '../src/deplacement-interface.ts';
 import {createDeckSeries} from '../src/construction-series.ts';
 import {createSeriesPressGuard} from '../src/construction-tap.ts';
@@ -14,20 +17,22 @@ function harness(s:W.State){
  const pieces=['prepareMove','seriesAllowed','seriesContextValid','reflectSeriesControl','renderGhost','syncCrateMoveUI','applyBuild','switchFloorMode','appendCrateMoveButton'].map(fn).join('\n');
  const code=stripTypeScriptTypes(`(function(input){
  let s=input.s,mode=null,movingId=null,moveLinked=false,placement=null,angle=0,watching=null,allowCrate=false,useMetalFeet=false,explicitAlignment=false,ferrurePreviewValid=false,selectedFloor=null,j2Mode=null,floorMode=false;
- const movePreview=input.createMovePreview(),session={excursion:false},construction={hidden:true},els=new Map();const book={open:true,close(){this.open=false;}};
+ const transferGate=input.transferGate,movePreview=input.createMovePreview(),session={excursion:false},construction={hidden:true},els=new Map();const book={open:true,close(){this.open=false;}};
  const element=()=>{const attrs=new Map();return {disabled:false,textContent:'',title:'',dataset:{},focus(){},setAttribute(k,v){attrs.set(k,v)},getAttribute:k=>attrs.get(k)??null,hasAttribute:k=>attrs.has(k),removeAttribute:k=>attrs.delete(k)}},$=k=>{if(!els.has(k))els.set(k,element());return els.get(k)};
  const manualActive=false,manualButton=$('build-manual-anchor'),manualTicket=()=>undefined,manualContextValid=()=>false,reflectManualControl=()=>{},stopManualDeck=()=>{};
  const deckSeries=input.createDeckSeries(),seriesPressGuard=input.createSeriesPressGuard(),seriesButton=$('build-series');let seriesOwner;
  const document={hidden:false,createElement:()=>element()},buildCatalogue={reset(){}},buildingMoveEligibility=input.eligible,atSea=input.atSea;
  let sourceReady=true,requested,drawn,floorRequests=0;
  const scene={setJ2Ghost(){},setJ3Ghost(){},setGhost(kind,p,a,valid,floor,move){requested=move;drawn=undefined;},sawmillMoveSourceReady:()=>false,sawmillMoveReady:()=>false,crateMoveSourceReady:(w,id)=>sourceReady&&w===s,crateMoveReady:(w,plan)=>sourceReady&&drawn?.owner===w&&drawn?.plan===plan,requestFloorModels(){floorRequests++;},gesture(){}};
- const blocked=()=>false,buildModelStatus=()=>'blender',buildModelMessage=()=> 'model unavailable',catalogueBrowsing=()=>false,liaisonActive=()=>moveLinked;
+ const borrowedOrdinary=null,alpineTitleLock=false;${source.match(/function ordinaryUiBlocked\(\)\{[^\n]*\}/)![0]}
+const blocked=()=>ordinaryUiBlocked(),buildModelStatus=()=>'blender',buildModelMessage=()=> 'model unavailable',catalogueBrowsing=()=>false,liaisonActive=()=>moveLinked;
  const reflectPlanFamilies=()=>{},reflectDeckPresentation=()=>{},lockControls=()=>{},resetFloorMode=()=>{floorMode=false;},resetJ2Mode=()=>{},highlightBuild=()=>{},hud=()=>{},updateAnchorStatus=()=>{},updatePlaceAppearance=()=>{},cableAssetsReady=()=>true,cableBuildBlocked=()=>false,cableModelMessage=()=>'',outcome=()=>{},isFloorMode=()=>floorMode&&mode==='casier',resolvePlace=()=>({pose:placement}),checkBuild=()=>({ok:true});
  function cancelBuild(){movePreview.clear();movingId=null;mode=null;construction.hidden=true;placement=null;scene.setGhost(null,null,0,false);}
  ${pieces}
  return {prepareMove,renderGhost,applyBuild,draw(){drawn=requested;syncCrateMoveUI();},source(v){sourceReady=v;},aim(p,a){placement=p;angle=a;renderGhost();},switch: switchFloorMode, floor:()=>[floorMode,floorRequests],cancel:cancelBuild,mode:()=>mode,shown:()=>movePreview.current(),disabled:()=>$('place').disabled,requested:()=>requested,hidden(v){document.hidden=v;},card(b){let c=[];appendCrateMoveButton({append(x){c.push(x);}},b);return c;}};
  })`);
- return new Function('return '+code)()({s,createMovePreview,createDeckSeries,createSeriesPressGuard,eligible:W.buildingMoveEligibility,atSea:W.atSea});
+ const writer=slotWriter('test-casier',emptySlot()),session=clochesSession(s);const transferGate=createCanonicalTransferLock({subject:()=>({slotId:'1',session,writer}),mayFreeze:()=>true,pause:()=>{},checkpoint:()=>false,resume:()=>{}});
+ return new Function('return '+code)()({s,transferGate,createMovePreview,createDeckSeries,createSeriesPressGuard,eligible:W.buildingMoveEligibility,atSea:W.atSea});
 }
 function setup(loaded:boolean){const s=W.newWorld(118);Object.assign(s.player,{x:-9,z:14.2});s.bag={bois:60,pierre:20,fibre:20,baies:0};assert.ok(W.place(s,'mur',{x:-9,z:17},Math.PI/4).ok);assert.ok(W.place(s,'casier',{x:-7.5,z:15},0).ok);const b=s.buildings[1];if(loaded)for(let i=0;i<12;i++)assert.ok(W.transferCrate(s,b.id,'bois','deposit').ok);return {s,b,ui:harness(s)};}
 for(const loaded of [false,true])test('actual main casier '+loaded+' : source indépendamment établi, garde sol, ancien/faux reçu et confirmation exacte',()=>{

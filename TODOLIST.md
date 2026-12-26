@@ -1,5 +1,13 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .143 — clôture Dent / Massif et compatibilité J6
+
+- [x] Lot union candidat : 1730 natifs, 4 reprises ordinaires réelles et croisement J6/Massif réel, anciens carnets et factures conservés.
+- [x] Carnet alpin : propriétaire ordinaire unique, passe retour, reprise Cloches et import/export scellés sans écrasement.
+- [ ] Gate normal .143 : 714 scénarios historiques + 12 scénarios réels supplémentaires (Massif actif, reprise ordinaire, J6 croisé, Cité et embarquement).
+- [ ] Attendre la publication publique contrôlée de .142 ; qualification cumulative .143, décision de fusion et contrôle public distincts.
+- [ ] Audit de performance après clôture : reprise J6/Massif observée 21/26 s sous SwiftShader, aucune extrapolation au matériel réel.
+
 ## .142 — mezzanines J6 uniquement
 
 - [x] D/L/B/H Blender authentiques et autorité native : devis explicite, pose/démontage, circulation et sauvegarde de l’occupation, ancien lecteur protégé.

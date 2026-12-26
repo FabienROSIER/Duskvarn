@@ -1,0 +1,240 @@
+{
+  "publicCommit": "72de5a8a824fdcac04db37fafde3a6f0d0abb29a",
+  "publicTree": "198ad6c9f05dbc20462a5e855ee6c83f9deb54b3",
+  "base129Tree": "95dcfa9bcf91431ca6890a7f18bab598cb69e305",
+  "verified": 58,
+  "files": [
+    {
+      "path": "art/rivage/README.md",
+      "sha": "264dc670107e1833175e7ae80f8c70be73dd8406"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha": "b70f24a549c62081fbeef5f3c5de0e42f614d276"
+    },
+    {
+      "path": "docs/LAB-GOULET-AUTHORED-ONLY-REPARENT-130-24DEC.md",
+      "sha": "3c256cc2cd1fff97b5fe3d0e89342c480890d451"
+    },
+    {
+      "path": "docs/LAB-HEROS-APPUIS-J2-J3-130-24DEC.md",
+      "sha": "bc4733fd7be1b819e906fa0b0234636ba2a73535"
+    },
+    {
+      "path": "docs/LAB-HEROS-RAMPE-APPUIS-130-24DEC.md",
+      "sha": "985dff9ef447908ae9f3e4123f6be4fefb209d37"
+    },
+    {
+      "path": "docs/LAB-PASSIVE-NOTICE-PLACEMENT-130-24DEC.md",
+      "sha": "d8d81d47dcdc9cd3e663739479a9c08ce427db47"
+    },
+    {
+      "path": "docs/LAB-PASSIVE-NOTICE-PORTRAIT-WRAP-130-24DEC.md",
+      "sha": "a0613d65d78f80d9b8ec5243dc5805b5d396b47c"
+    },
+    {
+      "path": "docs/preuves/cumul-130-browser-green-24dec/cable-reserve-partielle-paysage.png",
+      "sha": "8ef86532135025b90a25e1d6bc8f709121dec2a9"
+    },
+    {
+      "path": "docs/preuves/cumul-130-browser-green-24dec/final-identity.json",
+      "sha": "157d8adf82dc09a054f06662d901fd9a84fe9f18"
+    },
+    {
+      "path": "docs/preuves/cumul-130-browser-green-24dec/notice-ghost-live-1280.png",
+      "sha": "189f43870180076d6044e66dedc749795a07ccf9"
+    },
+    {
+      "path": "docs/preuves/cumul-130-browser-green-24dec/notice-ghost-live-844.png",
+      "sha": "e08970b29267327af2e6ed61d0c5d47b741c18f1"
+    },
+    {
+      "path": "docs/preuves/cumul-130-browser-green-24dec/notice-j3-reprise-live-320.png",
+      "sha": "cdb4d322cddce2d8d450f7e880b097d06e5760cd"
+    },
+    {
+      "path": "docs/preuves/cumul-130-browser-red-24dec/notice-initial-320.png",
+      "sha": "cf1f4ff17ec0ba56c4b324a172b63875b66bb0a2"
+    },
+    {
+      "path": "docs/preuves/goulet-authored-only-130-browser-24dec/01-ponton.png",
+      "sha": "9b25f1e3a41079499f487d90b0a9579b46adf360"
+    },
+    {
+      "path": "docs/preuves/goulet-authored-only-130-browser-24dec/03-plateau-sans-ordre.png",
+      "sha": "213cb28d15ccf641fe93ba46611ae1dcdebe6000"
+    },
+    {
+      "path": "docs/preuves/goulet-authored-only-130-browser-24dec/cable-reserve-partielle-paysage.png",
+      "sha": "fda98f49dc7b81e910c0e6d16cc8c010e7a6f840"
+    },
+    {
+      "path": "docs/preuves/goulet-authored-only-130-browser-24dec/goulet-lanternes-mer.png",
+      "sha": "17288a4e3abad7b608f6f5daa3a34f36f36a2dd9"
+    },
+    {
+      "path": "docs/preuves/goulet-authored-only-130-browser-24dec/goulet-quai-large.png",
+      "sha": "d27625811ab927ba281ef755e278324a2a540ee9"
+    },
+    {
+      "path": "docs/preuves/goulet-authored-only-130-browser-24dec/reserve-pleine-portrait.png",
+      "sha": "280e334a81875b545ae59b22c3e0a6147a13da40"
+    },
+    {
+      "path": "docs/preuves/goulet-authored-only-130-browser-24dec/verification.json",
+      "sha": "21b83c85adef1a3a60932feb06031051021b6ff5"
+    },
+    {
+      "path": "docs/preuves/passive-notice-130-independent-red-24dec/candidate-no-safe-320.png",
+      "sha": "ceb76e4cf4cfb3746a67c297f3396a26bf95858b"
+    },
+    {
+      "path": "docs/preuves/passive-notice-130-independent-red-24dec/tests-first-320.png",
+      "sha": "e7b210be5ff257846009416ec52b7992637e87d1"
+    },
+    {
+      "path": "docs/preuves/passive-notice-130-independent-red-24dec/verification.json",
+      "sha": "9582361980909a8f5bd2cff54f8687f126e5c88a"
+    },
+    {
+      "path": "docs/preuves/passive-notice-wrap-130-green-24dec/notice-ghost-initial-1280.png",
+      "sha": "17368dc8d7fecddd012d773ae950f6059ab623be"
+    },
+    {
+      "path": "docs/preuves/passive-notice-wrap-130-green-24dec/notice-ghost-live-844.png",
+      "sha": "4dd028f058503f098120eb3eea04a407ac1de2f6"
+    },
+    {
+      "path": "docs/preuves/passive-notice-wrap-130-green-24dec/notice-j3-reprise-live-320.png",
+      "sha": "5aa16eb6793d34d3956fdbd3c50c9096e0d20149"
+    },
+    {
+      "path": "docs/preuves/passive-notice-wrap-130-green-24dec/verification.json",
+      "sha": "95d5f3378149480ae6107ce2b548e9008148743c"
+    },
+    {
+      "path": "docs/proofs/candidat-130-lab-24dec/dist-manifest.json",
+      "sha": "0f33e64caec0c6c42cb04c6cd67e11e67db44f74"
+    },
+    {
+      "path": "docs/proofs/hero-foot-support-130-24dec/verification.json",
+      "sha": "63d755657d9e35d2da95e74dd59416c3694ade7d"
+    },
+    {
+      "path": "docs/proofs/hero-ramp-130-24dec/measure-cost.mjs",
+      "sha": "7d3775177bb9ba07b306dbd4329106f755698506"
+    },
+    {
+      "path": "docs/proofs/hero-ramp-130-24dec/verification.json",
+      "sha": "0e34772b38d7d8d322a0497cf6956b550f49b6c0"
+    },
+    {
+      "path": "docs/proofs/hero-ramp-130-browser-green-24dec/j2-haut-1280.png",
+      "sha": "2fa19ed5d1d2f42f32198272d9c29404222551a9"
+    },
+    {
+      "path": "docs/proofs/hero-ramp-130-browser-green-24dec/j2-haut-844.png",
+      "sha": "c90ba6dec5baf1ae4a8d5c9d81535ff02cebec25"
+    },
+    {
+      "path": "docs/proofs/hero-ramp-130-browser-green-24dec/j2-sol-1280.png",
+      "sha": "c5cb83f38d3de128bfe67e9aecb800a3260e28ff"
+    },
+    {
+      "path": "docs/proofs/hero-ramp-130-browser-green-24dec/j2-sol-844.png",
+      "sha": "eadf1f53dcfe452dad19e3508983600d0782fefa"
+    },
+    {
+      "path": "docs/proofs/hero-ramp-130-browser-green-24dec/j3-haut-320.png",
+      "sha": "37ab17a03e80df043dfcb6c4cefded0a3396d360"
+    },
+    {
+      "path": "docs/proofs/hero-ramp-130-browser-green-24dec/j3-remboursement-320.png",
+      "sha": "d74c578f849cdad9e06afeeeb9b0aaa8599611b5"
+    },
+    {
+      "path": "docs/proofs/hero-ramp-130-browser-green-24dec/verification.json",
+      "sha": "7fce40667f81670925f46c29fd578729846aeec3"
+    },
+    {
+      "path": "docs/QA-130-CUMUL-BROWSER-GREEN-24DEC.md",
+      "sha": "322507e59926805d4ac57dbc3db1b1a38c2edabc"
+    },
+    {
+      "path": "docs/QA-130-CUMUL-BROWSER-RED-24DEC.md",
+      "sha": "c0f6f921e56e76036557ffa2584b26fa2d828f77"
+    },
+    {
+      "path": "docs/QA-130-CUMUL-NATIVE-24DEC.md",
+      "sha": "b0da7de2dd0c0404b8702f123a3e910aca9e609e"
+    },
+    {
+      "path": "docs/QA-130-STAGING-LAB-24DEC.md",
+      "sha": "9239c8e1a42a8d4789c0eb367ebb9e88184660d4"
+    },
+    {
+      "path": "package-lock.json",
+      "sha": "c7c40a8bd7c48b893d74c1504274640ace88d7b7"
+    },
+    {
+      "path": "package.json",
+      "sha": "3c9bc6bb69678ef5cd754ab812a74093d52864de"
+    },
+    {
+      "path": "ROADMAP.md",
+      "sha": "17a8dc1454caa254f24e660d54c3878ef154f87e"
+    },
+    {
+      "path": "src/hero-gait.ts",
+      "sha": "54cb2a19ffcc266379b7d75327b616b716808db4"
+    },
+    {
+      "path": "src/heros-blender.ts",
+      "sha": "7e97e7b8e54acd1127b912f5c8e5aef977d5c5eb"
+    },
+    {
+      "path": "src/main.ts",
+      "sha": "36bbcc19775d24a839c3db34f7b32606c90fe157"
+    },
+    {
+      "path": "src/passive-notice-placement.ts",
+      "sha": "5329dfab3e08a7c409c13caf79da68558c2f4a5a"
+    },
+    {
+      "path": "src/passive-notice-slot.ts",
+      "sha": "5c96093ec831e74bb3eecc4f1ddc7511222bbcc3"
+    },
+    {
+      "path": "src/render.ts",
+      "sha": "4481172e0d84512ecfb1fb5ac629b5423fc1c650"
+    },
+    {
+      "path": "src/shoal-visual.ts",
+      "sha": "3147a638426f83a4a85f69373701373b351323c3"
+    },
+    {
+      "path": "src/world.ts",
+      "sha": "99dcfabc52039dd1db7887e32bd38685e74e5e8f"
+    },
+    {
+      "path": "tests/hero-foot-support.test.ts",
+      "sha": "ea820b3d2a18b2e4b1c39913f465a9132eeebc75"
+    },
+    {
+      "path": "tests/passive-notice-placement.spec.ts",
+      "sha": "bee18425dbd0c4bfa6556c040af4bbb3d1b06ea9"
+    },
+    {
+      "path": "tests/passive-notice-slot.test.ts",
+      "sha": "64fef3c1ea62f01ad9545cb6074eaecb57145850"
+    },
+    {
+      "path": "tests/shoal-authored-only.test.ts",
+      "sha": "30ab14651e419947dec92eee5a89cf3e717dec48"
+    },
+    {
+      "path": "TODOLIST.md",
+      "sha": "f7ad2404ed2dc1fe4bdf84c2c85d69c19218a258"
+    }
+  ]
+}

@@ -78,5 +78,5 @@ export function createJ6LiveRenderLab(stage:T.Scene,urls={dl:new URL('./assets/c
   const r=selection!;selection=undefined;if(!r.borrowed)r.root.root.removeFromParent();for(const p of mounts.values())p.root.visible=true;
   const result=commitJ6LiveLab(s,ticket);framePaid=undefined;if(result.ok)sync(s);return result;
  }
- return Object.freeze({load,sync,prepare,ready,presented:(s:State,ticket:J6LiveTicket)=>!!selection?.presented&&current(s,ticket,false),confirm,beginFrame,paidDrawn:(s:State)=>framePaid===s,clearSelection,clear,status:()=>state,dispose(){if(dead)return;dead=true;generation++;clear();dl?.dispose();bh?.dispose();dl=bh=undefined;}});
+ return Object.freeze({load,sync,prepare,ready,presented:(s:State,ticket:J6LiveTicket)=>!!selection?.presented&&current(s,ticket,false),confirm,beginFrame,paidDrawn:(s:State)=>framePaid===s,clearSelection,clear,status:()=>state,authenticated:()=>state==='ready'&&seals(),dispose(){if(dead)return;dead=true;generation++;clear();dl?.dispose();bh?.dispose();dl=bh=undefined;}});
 }

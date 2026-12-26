@@ -1,0 +1,38 @@
+name: Essais navigateur union J6 et Massif candidat
+on:
+  push:
+    branches:
+      - dot/lab-j6-massif-union-26dec
+permissions:
+  contents: read
+jobs:
+  union-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Vrai trajet natif croisé et gardes
+        run: node --experimental-strip-types --test tests/expedition-j6-massif-cross.test.ts tests/expedition-j6-codec.test.ts tests/expedition-borrow-j6-ui-ack.test.ts tests/canonical-renderer-seam.test.ts
+      - run: npm exec -- vite build --mode duskvarn-union-candidate --outDir dist-union-candidate
+      - run: npx playwright install --with-deps chromium
+      - name: Véritable reprise ordinary et passage J6/Massif
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: union-results.json
+        run: npx playwright test --config playwright.union-candidate.config.ts --forbid-only --workers=1 --retries=0 --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: union-j6-massif-proof-${{ github.run_attempt }}
+          path: |
+            union-results.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7
