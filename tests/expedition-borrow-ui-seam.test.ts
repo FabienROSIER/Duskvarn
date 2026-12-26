@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const main=()=>readFileSync(new URL('../src/main.ts',import.meta.url),'utf8'),app=()=>readFileSync(new URL('../src/alpine-app.ts',import.meta.url),'utf8');
+test('borrowed ordinary uses normal native UI/RAF, same session and queued sealed writer, never reports a synchronous ACK',()=>{
+ const s=main(),a=app();assert.match(s,/function mountBorrowedOrdinary\(lease:OrdinaryCompositeLease\)/);assert.match(s,/s=lease\.session\.cloches\.world;session=lease\.session\.cloches/);assert.match(s,/function ordinaryUiBlocked\(\)\{return borrowedOrdinary\?!borrowedOrdinary\.active\(\):transferGate\.locked\(\)\|\|alpineTitleLock;/);
+ assert.match(s,/if\(borrowedOrdinary\)\{[\s\S]*?void lease\.save\(\)\.then[\s\S]*?return false;\s*\}/);assert.match(s,/if\(borrowedOrdinary\)stepExpeditionSession\(borrowedOrdinary\.session,SIM_DT,helm,move,keys\.has\('shift'\)\)/);assert.match(s,/if\(borrowedOrdinary\)\{void closeBorrowedToTitle\(\);return;\}/);assert.match(s,/const acknowledged=await lease\.close\(\)/);assert.match(s,/if\(borrowedOrdinary\)\{void exportBorrowed\(\);return;\}/);
+ assert.match(a,/await (?:dent\.borrowOrdinary|controller\.borrowOrdinary)/);assert.match(a,/ports\.mountOrdinary\(lease\)/);assert.match(a,/document\.body\.classList\.remove\('alpine-active'\)/);assert.equal((s.match(/function frame\(now:number\)/g)??[]).length,1);
+});

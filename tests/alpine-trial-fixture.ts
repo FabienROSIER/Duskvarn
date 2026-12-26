@@ -165,3 +165,16 @@ export async function makeTrialOrdinaryCiteRepo(){
   for(const [x,z] of [[36.8,3*site.sign],[36.8,8.5*site.sign]])walk({x,z},.38);walk(site.halle);assert.equal(footInteraction(w).kind,'cite-caisson');assert.equal(w.died,0);assert.equal(w.cite,undefined);assert.equal(w.chantierCite,undefined);row=await repo.save(row,saveExpedition(s));return {repo,row,site,close:()=>dB.close()};
  }catch(e){dB.close();throw e;}
 }
+
+/** A genuine ordinary return, resource route and tool-ready unpaid backpack.
+ * Browser will use the normal UI, not native test mutations for tool or wall. */
+export async function makeTrialBorrowFullUiRepo(){
+ const q=await makeTrialOrdinaryFieldRepo();try{
+  const read=readNativeDentSave(q.row.primary);assert.ok(read.kind==='composite');const s=read.session,w=s.cloches.world,{nodesOn,reach,act,canPlace,assemble,gather}=await import('../src/world.ts');
+  for(let i=0;i<3;i++){const result=act(w);assert.ok(typeof result!=='string'&&result.ok);}assert.equal(w.bag.fibre,3);
+  for(const id of ['wild-37','wild-42']){const n=nodesOn(w,'home').find(n=>n.id===id)!;const target={x:n.x+1.9,z:n.z};let reached=false;for(let i=0;i<10000;i++){const p=w.player,L=dist(target,p);if(L<.1){reached=true;break;}stepExpeditionSession(s,1/60,idle,{x:(target.x-p.x)/L,z:(target.z-p.z)/L});}assert.ok(reached);assert.equal(reach(w)?.id,id);for(let i=0;i<3;i++){const result=act(w);assert.ok(typeof result!=='string'&&result.ok);}}
+  assert.equal(w.died,0);assert.equal(w.axe,false);assert.equal(w.bag.bois,3);assert.equal(w.bag.pierre,3);assert.equal(w.bag.fibre,3);
+  const expected=readNativeDentSave(saveExpedition(s));assert.ok(expected.kind==='composite');const testWorld=expected.session.cloches.world;assert.ok(assemble(testWorld,'axe').ok);assert.ok(gather(testWorld).ok);const candidates=Array.from({length:8},(_,i)=>({x:w.player.x+Math.cos(i*Math.PI/4)*3,z:w.player.z+Math.sin(i*Math.PI/4)*3}));const target=candidates.find(p=>canPlace(testWorld,'mur',p,0).ok);assert.ok(target);
+  const row=await q.repo.save(q.row,saveExpedition(s));return {repo:q.repo,row,target,close:q.close};
+ }catch(e){q.close();throw e;}
+}

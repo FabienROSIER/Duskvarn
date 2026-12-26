@@ -23,7 +23,8 @@ const manualActive=false,manualButton=$('build-manual-anchor'),manualTicket=()=>
 const document={hidden:false},buildCatalogue={reset(){}},buildingMoveEligibility=input.eligible,atSea=input.atSea;
 let sourceReady=true,requested,drawn;
 const scene={setJ2Ghost(){},setJ3Ghost(){},setGhost(kind,p,a,valid,floor,move){requested=move;drawn=undefined;},sawmillMoveSourceReady:(w,id)=>sourceReady&&w===s,sawmillMoveReady:(w,plan)=>sourceReady&&drawn?.owner===w&&drawn?.plan===plan,gesture(){}};
-const blocked=()=>transferGate.locked(),buildModelStatus=()=>'blender',buildModelMessage=()=> 'model unavailable',catalogueBrowsing=()=>false,liaisonActive=()=>moveLinked;
+const borrowedOrdinary=null,alpineTitleLock=false;${source.match(/function ordinaryUiBlocked\(\)\{[^\n]*\}/)![0]}
+const blocked=()=>ordinaryUiBlocked(),buildModelStatus=()=>'blender',buildModelMessage=()=> 'model unavailable',catalogueBrowsing=()=>false,liaisonActive=()=>moveLinked;
 const reflectPlanFamilies=()=>{},reflectDeckPresentation=()=>{},lockControls=()=>{},resetFloorMode=()=>{},resetJ2Mode=()=>{},highlightBuild=()=>{},hud=()=>{},updateAnchorStatus=()=>{},updatePlaceAppearance=()=>{},cableAssetsReady=()=>true,cableBuildBlocked=()=>false,cableModelMessage=()=>'',outcome=()=>{},isFloorMode=()=>false,resolvePlace=()=>({pose:placement}),checkBuild=()=>({ok:true});
 function cancelBuild(){movePreview.clear();movingId=null;mode=null;construction.hidden=true;placement=null;scene.setGhost(null,null,0,false);}
 ${pieces}

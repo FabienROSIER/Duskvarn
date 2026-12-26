@@ -6,6 +6,7 @@ import {createMassifChantierLabIndexedDriver,makeMassifChantierLabRepository,rea
 import {createMassifTargetAdoption,type MassifCampQuote} from './expedition-massif-adoption.ts';
 import type {createCanonicalTransferLock} from './canonical-transfer-lock.ts';
 import type {CanonicalAlpineHost,CanonicalOrdinaryHearthQuote} from './canonical-alpine-host.ts';
+import type {OrdinaryCompositeLease} from './expedition-ordinary-borrow.ts';
 import type {ClochesSession} from './cloches-session.ts';
 import {expeditionSession,type ExpeditionSession} from './expedition-session.ts';
 import {canonicalAlpineProjection} from './canonical-alpine-host.ts';
@@ -25,7 +26,7 @@ type DentRuntime=NonNullable<ReturnType<DentalOwner['activateRuntime']>>;
 type MassifController=ReturnType<typeof createMassifTargetAdoption>;
 type MassifOwner=NonNullable<ReturnType<MassifController['current']>>;
 type MountainView={mode():string|null;select(want:boolean,side?:-1|1):boolean;snapshot():{mode:string;cameraId:string;halfY:number;width:number;height:number;body:{inside:boolean;height:number}|null}|null};
-type Ports={mountain():MountainView|null;gate:Gate;host():Promise<CanonicalAlpineHost|null>;ordinary():ClochesSession|null;title():boolean;beginTitleLock():boolean;endTitleLock():void;viewAngle():number;turn(delta:number):void;zoom(delta:number):void};
+type Ports={borrowEnabled?:boolean;mountOrdinary?(lease:OrdinaryCompositeLease):boolean;borrowed?():OrdinaryCompositeLease|null;mountain():MountainView|null;gate:Gate;host():Promise<CanonicalAlpineHost|null>;ordinary():ClochesSession|null;title():boolean;beginTitleLock():boolean;endTitleLock():void;viewAngle():number;turn(delta:number):void;zoom(delta:number):void};
 const css=`
 #alpine-entry,#alpine-resume{position:fixed;z-index:110;left:8px;top:8px;max-width:min(360px,calc(100vw - 16px));background:#182429ee;color:#f5ead6;border:1px solid #e2b875;border-radius:10px;padding:8px}
 #alpine-entry{top:auto;bottom:104px}
@@ -165,6 +166,7 @@ export function createAlpineApp(ports:Ports){
   }catch{rows.textContent='Carnets alpins indisponibles.';}finally{refreshing=false;}
  }
  function ordinaryFrame(){
+  if(ports.borrowed?.()){entry.hidden=resume.hidden=true;return;}
   if(active()||busy||ports.gate.locked())return;
   const now=performance.now();if(now-lastOrdinary<200)return;lastOrdinary=now;
   const ordinary=ports.ordinary();entry.hidden=!ordinary||!nativeDentPassage(expeditionSession(ordinary));resume.hidden=!ports.title();
@@ -387,8 +389,22 @@ export function createAlpineApp(ports:Ports){
  }
  function suspend(){if(active()){crafting=false;journalOpen=false;citeConfirm=null;clearHearth();clearCamp();paused=true;clearControls();refreshHud();}}
  window.addEventListener('resize',()=>{if(hearthMode&&!busy){invalidateHearth();freshCampFrame();showNotice('Écran modifié · vise de nouveau.');}else if(campMode&&!busy){invalidateCamp();freshCampFrame();showNotice('Écran modifié · vise de nouveau.');}});
+ async function borrowOrdinaryNow(){
+  const rt=runtime(),s=session();if(!ports.borrowEnabled||!ports.mountOrdinary||!rt||!s||busy||paused||!host||!presentationNativeAlpineOrdinary(s)||!rt.actionReady())return;
+  busy=true;clearControls();
+  try{
+   if(!host.draw(rt,0)){showNotice('Rendu du rivage à rétablir.');paused=true;return;}
+   const saved=dent?await dent.save():!!massif&&!!controller&&await controller.save(massif);if(!saved||!host.draw(rt,0)){showNotice('Carnet alpin non confirmé · Sauver puis reprendre.');paused=true;return;}
+   const lease=dent?await dent.borrowOrdinary(true):massif&&controller?await controller.borrowOrdinary(massif,true):null;
+   if(!lease){showNotice('Reprise ordinaire indisponible · carnet conservé.');paused=true;return;}
+   if(!ports.mountOrdinary(lease)){await lease.abandon(true);showRecovery('Carnet sauvegardé · reprends-le au titre.');return;}
+   dent=null;massif=null;controller=null;overlay.hidden=true;entry.hidden=true;resume.hidden=true;document.body.classList.remove('alpine-active');clearControls();
+  }catch{showRecovery('Carnet alpin à vérifier depuis le titre.');}
+  finally{busy=false;if(active())refreshHud();}
+ }
  function frame(dt:number){
   if(busy||paused||campMode||hearthMode||crafting||journalOpen||citeConfirm||document.hidden||!active()||!host)return;
+  if(ports.borrowEnabled&&session()&&presentationNativeAlpineOrdinary(session()!)){void borrowOrdinaryNow();return;}
   const direction=(names:string[],action:string)=>names.some(k=>keys.has(k))||[...pointers.values()].includes(action)?1:0;
   const x=direction(['d','arrowright'],'right')-direction(['a','q','arrowleft'],'left'),z=direction(['s','arrowdown'],'down')-direction(['w','z','arrowup'],'up');
   const a=ports.viewAngle(),sin=Math.sin(a),cos=Math.cos(a),dir={x:x*cos+z*sin,z:z*cos-x*sin},helm={steer:-x,throttle:-z};
