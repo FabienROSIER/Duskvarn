@@ -6,7 +6,7 @@ import {expeditionCodecFor} from './expedition-j6-codec.ts';
 import type {Object3D} from 'three';
 import type {ExpeditionSession} from './expedition-session.ts';
 import {saveExpedition} from './expedition-save.ts';
-import {presentationNativeAlpineOrdinary} from './alpine-ordinary-projection.ts';
+import {presentationNativeAlpineBorrowable} from './alpine-ordinary-projection.ts';
 import {presentedStageCurrent,type CanonicalAlpineClaim,type CanonicalCandidateSubject} from './canonical-alpine-host.ts';
 import {isDentLabRepository,readDentLabCopies,samePairRecord,type DentLabRepository,type ExpeditionRecord} from './expedition-dent-store.ts';
 import {isMassifChantierLabRepository,readMassifChantierLabCopies,type MassifChantierLabRepository} from './expedition-massif-store.ts';
@@ -23,7 +23,7 @@ export const isOrdinaryCompositeLease=(v:unknown):v is OrdinaryCompositeLease=>!
 export async function acquireOrdinaryCompositeLease(input:Request,explicit:boolean):Promise<OrdinaryCompositeLease|null>{
  const {repo,subject,claim,root,frame}=input,session=subject.session;
  const kind=isDentLabRepository(repo)?'dent':isMassifChantierLabRepository(repo)?'massif':null;
- if(explicit!==true||!kind||ordinaryBorrowHeld(repo)||!presentationNativeAlpineOrdinary(session))return null;
+ if(explicit!==true||!kind||ordinaryBorrowHeld(repo)||!presentationNativeAlpineBorrowable(session))return null;
  const token=Object.freeze({});borrowed.set(repo,token);let installed=false,open=false,closing=false,failed=false;
  let mounted=structuredClone(input.row),tail=Promise.resolve(true),pending:{raw:string;job:Promise<boolean>}|null=null,closeJob:Promise<ExpeditionRecord|null>|null=null;
  const owns=()=>borrowed.get(repo)===token;

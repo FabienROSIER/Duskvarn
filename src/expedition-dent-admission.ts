@@ -13,7 +13,7 @@ import {deriveDentCopy,deriveMassifChantierCopy,saveExpedition,readNativeDentSav
 import {stepExpeditionSession,type ExpeditionSession} from './expedition-session.ts';
 import {interactNativeDent,nativeDentDockTarget,presentationNativeDent,nativeDentPassage} from './expedition-dent.ts';
 import {applyOrdinaryFieldCommand,isOrdinaryFieldCommand,refuseOrdinaryField,type OrdinaryFieldCommand,type OrdinaryFieldReceipt} from './alpine-ordinary-actions.ts';
-import {presentationNativeAlpineOrdinary} from './alpine-ordinary-projection.ts';
+import {presentationNativeAlpineOrdinary,presentationNativeAlpineBorrowable} from './alpine-ordinary-projection.ts';
 import {acquireOrdinaryCompositeLease,ordinaryBorrowHeld,type OrdinaryCompositeLease} from './expedition-ordinary-borrow.ts';
 import {act,choosePassage,place} from './world.ts';
 import {nativeMassifPassage} from './expedition-massif.ts';
@@ -215,7 +215,7 @@ function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,
    }catch{fail();return refuseOrdinaryField('Carnet Dent à préserver.');}finally{fieldRunning=false;}
   }
   async function borrowOrdinary(explicit:boolean){
-   if(explicit!==true||closing||fieldRunning||pending||!strictResume||!canonical||!lease||!actionReady()||!presentationNativeAlpineOrdinary(session)||ordinaryBorrowHeld(repo))return null;
+   if(explicit!==true||closing||fieldRunning||pending||!strictResume||!canonical||!lease||!actionReady()||!presentationNativeAlpineBorrowable(session)||ordinaryBorrowHeld(repo))return null;
    const root=stage.group(),frame=lease.frameToken(),expected=mounted;if(!root||!frame||snapshot()!==expected.primary)return null;closing=true;
    try{return await acquireOrdinaryCompositeLease({repo,row:expected,subject,claim:canonical,root,frame,current:()=>live()&&!blocked&&closing&&mounted===expected&&nativeCurrent()&&lease?.current(true)===true,retire(){closed=true;stage.dispose();canonical.retire();retire();}},true);}
    finally{closing=false;}
@@ -329,7 +329,7 @@ export function createCanonicalDentResume(repo:Repo,host:CanonicalAlpineHost,opt
    if(!installing())return null;const observed=await repo.get(expected.id);
    if(!installing()||!observed||!samePairRecord(observed,expected))return null;
    const verified=await readDentLabCopies(observed,options.codec??legacyExpeditionCodec);
-   if(!installing()||verified.kind!=='stable'||!samePairRecord(verified.sealed,expected)||saveExpedition(verified.session)!==expected.primary||(!presentationNativeDent(verified.session)&&!presentationNativeAlpineOrdinary(verified.session)))return null;
+   if(!installing()||verified.kind!=='stable'||!samePairRecord(verified.sealed,expected)||saveExpedition(verified.session)!==expected.primary||(!presentationNativeDent(verified.session)&&!presentationNativeAlpineBorrowable(verified.session)))return null;
    const again=await repo.get(expected.id);return installing()&&again&&samePairRecord(again,expected)?verified.session:null;
   }
   try{

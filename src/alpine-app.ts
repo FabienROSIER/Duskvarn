@@ -13,7 +13,7 @@ import type {ClochesSession} from './cloches-session.ts';
 import {expeditionSession,type ExpeditionSession} from './expedition-session.ts';
 import {canonicalAlpineProjection} from './canonical-alpine-host.ts';
 import {ordinaryJournalSnapshot,ordinaryFieldRecipes,ordinaryFieldRecipeIds,type OrdinaryFieldCommand,type OrdinaryFieldRecipeId} from './alpine-ordinary-actions.ts';
-import {presentationNativeAlpineOrdinary} from './alpine-ordinary-projection.ts';
+import {presentationNativeAlpineOrdinary,presentationNativeAlpineBorrowable} from './alpine-ordinary-projection.ts';
 import {nativeDentPassage,presentationNativeDent,nativeDentDockTarget} from './expedition-dent.ts';
 import {nativeMassifPassage,nativeMassifDockTarget,presentationNativeMassif} from './expedition-massif.ts';
 import {massifFieldControls} from './massif-app-camp.ts';
@@ -163,7 +163,7 @@ export function createAlpineApp(ports:Ports){
    for(const [kind,records] of [['dent',dentRows],['massif',massifRows]] as const)for(const row of records){
     const check=kind==='dent'?await readDentLabCopies(row,codec):await readMassifChantierLabCopies(row,codec),linked=kind==='dent'&&massifRows.some(r=>r.origin==='dent-'+row.id);
     const line=make('div');line.className='alpine-row';const label=make('span');label.textContent=(kind==='dent'?'Dent Blanche':'Massif')+' · '+row.id+' · '+(linked?'suite au Massif':check.kind==='stable'?'rév. '+row.revision:'à préserver');
-    const b=button('Reprendre','resume-'+selectedRows.length);b.disabled=linked||check.kind!=='stable'||!canonicalAlpineProjection(check.session);selectedRows.push({kind,row});line.append(label,b);children.push(line);
+    const b=button('Reprendre','resume-'+selectedRows.length);b.disabled=linked||check.kind!=='stable'||!canonicalAlpineProjection(check.session)||!!check.session.cloches.excursion&&!ports.borrowEnabled;selectedRows.push({kind,row});line.append(label,b);children.push(line);
    }
    if(!children.length){const p=make('p');p.textContent='Aucun carnet alpin enregistré.';children.push(p);}rows.replaceChildren(...children);
   }catch{rows.textContent='Carnets alpins indisponibles.';}finally{refreshing=false;}
@@ -408,7 +408,7 @@ export function createAlpineApp(ports:Ports){
  function suspend(){if(active()){crafting=false;journalOpen=false;citeConfirm=null;clearHearth();clearCamp();paused=true;clearControls();refreshHud();}}
  window.addEventListener('resize',()=>{if(hearthMode&&!busy){invalidateHearth();freshCampFrame();showNotice('Écran modifié · vise de nouveau.');}else if(campMode&&!busy){invalidateCamp();freshCampFrame();showNotice('Écran modifié · vise de nouveau.');}});
  async function borrowOrdinaryNow(){
-  const rt=runtime(),s=session();if(!ports.borrowEnabled||!ports.mountOrdinary||!rt||!s||busy||paused||!host||!presentationNativeAlpineOrdinary(s)||!rt.actionReady())return;
+  const rt=runtime(),s=session();if(!ports.borrowEnabled||!ports.mountOrdinary||!rt||!s||busy||paused||!host||!presentationNativeAlpineBorrowable(s)||!rt.actionReady())return;
   busy=true;clearControls();
   try{
    if(!host.draw(rt,0)){showNotice('Rendu du rivage à rétablir.');paused=true;return;}
@@ -422,7 +422,7 @@ export function createAlpineApp(ports:Ports){
  }
  function frame(dt:number){
   if(busy||paused||campMode||hearthMode||crafting||journalOpen||citeConfirm||document.hidden||!active()||!host)return;
-  if(ports.borrowEnabled&&session()&&presentationNativeAlpineOrdinary(session()!)){void borrowOrdinaryNow();return;}
+  if(ports.borrowEnabled&&session()&&presentationNativeAlpineBorrowable(session()!)){void borrowOrdinaryNow();return;}
   const direction=(names:string[],action:string)=>names.some(k=>keys.has(k))||[...pointers.values()].includes(action)?1:0;
   const x=direction(['d','arrowright'],'right')-direction(['a','q','arrowleft'],'left'),z=direction(['s','arrowdown'],'down')-direction(['w','z','arrowup'],'up');
   const a=ports.viewAngle(),sin=Math.sin(a),cos=Math.cos(a),dir={x:x*cos+z*sin,z:z*cos-x*sin},helm={steer:-x,throttle:-z};

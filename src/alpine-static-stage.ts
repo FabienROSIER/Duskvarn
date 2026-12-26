@@ -4,7 +4,7 @@ import * as T from 'three';
 import {dentIsland} from './dent-terrain.ts';
 import {massifIsland,type MassifSite} from './massif-terrain.ts';
 import {presentationNativeDent} from './expedition-dent.ts';
-import {presentationNativeAlpineOrdinary} from './alpine-ordinary-projection.ts';
+import {presentationNativeAlpineOrdinary,presentationNativeAlpineBorrowable} from './alpine-ordinary-projection.ts';
 import {presentationNativeMassif} from './expedition-massif.ts';
 import {nativeCampGeometry,combeGeometry,nativeChantierGeometry} from './expedition-massif-camp.ts';
 import {makeAlpineTerrainLayer,type AlpineTerrainTileStats} from './massif-native-terrain.ts';
@@ -48,7 +48,7 @@ function markerPoint(site:MassifSite){const dock=site.dock,toward=(dock.berth.z-
 type Subject={owner:object;epoch:object;session:ExpeditionSession};
 type Context=Subject&{zone:'dent'|'massif'|'goulet';seed:number;profile:string|null;keys:AlpineAssetKey[];pose:string;parentPath:T.Object3D[];parentMatrix:number[]};
 type Snapshot=Context&{raw:string};
-type Projection=NonNullable<ReturnType<typeof presentationNativeMassif>|ReturnType<typeof presentationNativeDent>|ReturnType<typeof presentationNativeAlpineOrdinary>>;
+type Projection=NonNullable<ReturnType<typeof presentationNativeMassif>|ReturnType<typeof presentationNativeDent>|ReturnType<typeof presentationNativeAlpineBorrowable>>;
 type Slot=ReturnType<typeof createAlpineAssetSlot>;
 type Rendered={group:T.Group;release():void;sync(session:ExpeditionSession,v:Projection):boolean;massifTerrainStats():readonly AlpineTerrainTileStats[]|null};
 type TerrainReceipt=Readonly<object>;
@@ -70,7 +70,7 @@ function build(s:Snapshot,assets:Map<AlpineAssetKey,AuthenticatedAlpineAsset>):R
  const release=()=>{group.visible=false;group.removeFromParent();group.clear();for(const dispose of cleanups.splice(0))dispose();};
  // This neutral stage represents ordinary-world ownership only. The actual
  // native ordinary renderer draws its existing world and assets.
- if(s.zone==='goulet'){if(!presentationNativeAlpineOrdinary(s.session))throw Error('Trajet dormant invalide');group.name='alpine-ordinary-owner';return {group,release,massifTerrainStats:()=>null,sync:()=>false};}
+ if(s.zone==='goulet'){if(!presentationNativeAlpineBorrowable(s.session))throw Error('Trajet dormant invalide');group.name='alpine-ordinary-owner';return {group,release,massifTerrainStats:()=>null,sync:()=>false};}
  let massifTerrain:ReturnType<typeof makeAlpineTerrainLayer>|undefined;
  const dent=dentIsland(s.seed),v=s.zone==='massif'?presentationNativeMassif(s.session):presentationNativeDent(s.session);
  if(!v)throw Error('Aucun trajet natif');
@@ -139,7 +139,7 @@ function build(s:Snapshot,assets:Map<AlpineAssetKey,AuthenticatedAlpineAsset>):R
  }catch(e){release();throw e;}
 }
 function context(parent:T.Object3D,current:()=>Subject|null):{identity:Context;projection:Projection}|null{try{
- const o=current();if(!o||!o.owner||!o.epoch)return null;const s=o.session,m=presentationNativeMassif(s),d=m?null:presentationNativeDent(s),ordinary=!m&&!d?presentationNativeAlpineOrdinary(s):null,v=m??d??ordinary;if(!v)return null;
+ const o=current();if(!o||!o.owner||!o.epoch)return null;const s=o.session,m=presentationNativeMassif(s),d=m?null:presentationNativeDent(s),ordinary=!m&&!d?presentationNativeAlpineBorrowable(s):null,v=m??d??ordinary;if(!v)return null;
  const keys:AlpineAssetKey[]=ordinary?[]:m?['dent','refuges','balise']:['dent'];if(m&&s.massifCamp)keys.push('combe','toit','feu');if(m&&s.massifChantier)keys.push('panels','kit','bench');
  parent.updateWorldMatrix(true,false);const parentMatrix=parent.matrixWorld.toArray(),height=v.height(v.player.x,v.player.z);
  if(![v.player.x,v.player.z,v.player.a,v.boat.x,v.boat.z,v.boat.heading,v.boat.speed,height,s.cloches.world.t].every(Number.isFinite)||!('ordinary'in v)&&!v.atSea&&!v.site.standable(v.player)||!sameNumbers(parentMatrix,new T.Matrix4().elements))return null;

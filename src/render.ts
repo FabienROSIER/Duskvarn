@@ -38,9 +38,10 @@ import {mountedFenetrePart,windowMountKey} from './fenetre-display.ts';
 import {createChalkBatch,type ChalkVisualMark,type ChalkGround} from './chalk-visual.ts';
 import {makeFoursScene,type FoursView} from './fours-visual.ts';
 import {makeFerrureBatch,type FerrureVisualFoot} from './ferrures-visual.ts';
-import type {forgeSites} from './fours.ts';
+import {forgeSites,forgeView} from './fours.ts';
+import {chalkSite} from './arpenteur.ts';
 import {makeClochesRelief,makeClochesVisual} from './cloches-visual.ts';
-import type {presentationCloches} from './cloches-session.ts';
+import {presentationCloches} from './cloches-session.ts';
 import {VEILLEMER_PASSAGE} from './aulnaie.ts';
 import {makeGouletGestesVisual} from './goulet-gestes-visual.ts';
 import {createGouletGestesAssetSlot,gouletGestesRetryUrl} from './goulet-gestes-asset-slot.ts';
@@ -2465,7 +2466,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const snap=!init||Math.hypot(focus.x-pose.x,focus.z-pose.z)>11;
     focus.lerp(face.set(pose.x,h+.39,pose.z),snap||reduced?1:1-Math.exp(-dt*9));
     const turn=Math.atan2(Math.sin(pose.a-heading),Math.cos(pose.a-heading));
-    heading+=turn*(snap||reduced?1:1-Math.exp(-dt*20));
+    heading+=turn*(ordinaryAlpineDrawing||snap||reduced?1:1-Math.exp(-dt*20));
     azimuth=mix(azimuth,angleTarget,reduced?1:1-Math.exp(-dt*17));
     zoomFactor=mix(zoomFactor,zoomTarget,reduced?1:1-Math.exp(-dt*17));
     if(!fit(zoomFactor*(v.atSea?1.39:1)))return;
@@ -2495,12 +2496,13 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const weather=seaWeather(s.t),cycle=s.t%900;
     syncSky(elapsed,cycle>=694?.8:0,weather.storm,cycle>=560&&cycle<650?.5:0);
     syncRain(s,cycle>=610&&cycle<873?weather.storm:0,h,pose);
-    animateActors(s,pose,h,dt,v);
+    const applied=animateActors(s,pose,h,dt,v);
     init=true;hasFrame=true;
     canvas.dataset.gesteCloches=v.atSea?'ramer':'marcher';
     const quayScreen=dock.model()?screenOfPoint(v3(v.site.dock.berth.x,.56,v.site.dock.berth.z+2.1)):null;if(quayScreen)canvas.dataset.quaiClochesScreen=JSON.stringify(quayScreen);else delete canvas.dataset.quaiClochesScreen;
     renderer.render(stage,lens);
     clochesFrameOwner=s;canvas.dataset.gouletExcursion=mountedGouletDetail();
+    return !renderer.getContext().isContextLost()?applied:null;
   }
   /** Scoped alpine display on the existing renderer/actor/skiff. The scene
    * owns the stage through the admitted runtime, never through this draw. */
@@ -2540,8 +2542,8 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
       // Dormant expedition keeps its existing ordinary renderer, materials,
       // actor and native boat. The neutral stage is an authority marker only.
       clearAlpineDisplay();alpineSea.clear();ordinaryAlpineDrawing=true;ordinaryAlpineFrame=null;
-      try{draw(session.cloches.world,dt);const frame=ordinaryAlpineFrame as HeroFrame|null;if(!frame||renderer.getContext().isContextLost()||renderer.info.render.calls<1||group.parent!==stage||!group.visible)return null;
-       const p=v.player;canvas.dataset.alpineFrame=session.cloches.world.region==='shoal'?'goulet':'rivage';canvas.dataset.alpinePose=JSON.stringify({x:p.x,z:p.z,y:v.height(p.x,p.z),actorY:entity.model.position.y,atSea:v.atSea,boatX:skiff.group.position.x,boatZ:skiff.group.position.z});canvas.dataset.alpineGear=JSON.stringify(hero?.actualGear??{});return frame;
+      try{const trip=presentationCloches(session.cloches),world=session.cloches.world;if(trip){ordinaryAlpineFrame=drawCloches(world,trip,dt,{...trip.player,zone:trip.atSea?'cloches-sea':'cloches'},chalkSite(world.seed),{sites:forgeSites(world.seed),view:forgeView(session.cloches)})??null;}else draw(world,dt);const frame=ordinaryAlpineFrame as HeroFrame|null;if(!frame||renderer.getContext().isContextLost()||renderer.info.render.calls<1||group.parent!==stage||!group.visible)return null;
+       const p=v.player;canvas.dataset.alpineFrame=trip?'cloches':session.cloches.world.region==='shoal'?'goulet':'rivage';canvas.dataset.alpinePose=JSON.stringify({x:p.x,z:p.z,y:v.height(p.x,p.z),actorY:entity.model.position.y,atSea:v.atSea,boatX:skiff.group.position.x,boatZ:skiff.group.position.z});canvas.dataset.alpineGear=JSON.stringify(hero?.actualGear??{});return frame;
       }finally{ordinaryAlpineDrawing=false;ordinaryAlpineFrame=null;}
     }
     const s=session.cloches.world,p=v.player,zone=session.massif?.trip?'massif':'dent';
