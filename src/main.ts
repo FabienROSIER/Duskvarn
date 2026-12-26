@@ -1238,8 +1238,8 @@ function highlightBuild(){
   ferrureButton.hidden=mode!=='mur'||!forgeLearned(session);ferrureButton.disabled=!ferrureStock(session);
   ferrureButton.querySelector('span')!.textContent='Sabots · '+ferrureStock(session);ferrureButton.setAttribute('aria-pressed',String(useMetalFeet));
   $('snap').hidden=mode!=='mur'&&mode!=='porte'&&mode!=='fenetre'&&(!mode||!furnitureLiaison(mode));
-  $('snap').textContent=liaisonActive()?'Lié':'Libre';
-  $('snap').setAttribute('aria-pressed',String(liaisonActive()));
+  $('snap').textContent=manualActive?'Viser à nouveau':liaisonActive()?'Lié':'Libre';
+  if(manualActive)$('snap').removeAttribute('aria-pressed');else $('snap').setAttribute('aria-pressed',String(liaisonActive()));
   document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.build===(j2Mode?'j2-'+j2Mode:mode))));
 }
 function applySeriesBuild(){

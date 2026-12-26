@@ -19,6 +19,7 @@ for(const [width,height,touch] of [[320,480,true],[844,390,true],[1280,720,false
   const at=await projected(page,s,raw);expect(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id,at)).toBe('scene');
   if(touch)await page.touchscreen.tap(at.x,at.y);else await page.mouse.click(at.x,at.y);
   await expect(next).toBeVisible();await expect(status).toContainText('Ancrage 1/');await expect(place).toBeEnabled();expect((await read(page)).serial).toBe(2);
+  const reaim=page.locator('#snap');await expect(reaim).toHaveText('Viser à nouveau');await activate(reaim,touch);await expect(place).toBeDisabled();expect((await read(page)).serial).toBe(2);if(touch)await page.touchscreen.tap(at.x,at.y);else await page.mouse.click(at.x,at.y);await expect(place).toBeEnabled();
   await activate(next,touch);await expect(status).toContainText('Ancrage 2/');await expect(page.locator('#scene')).toHaveAttribute('data-manual-deck-preview','blender');await expect(place).toBeEnabled();
   expect((await read(page)).bag).toEqual(expected.bag);await page.screenshot({path:info.outputPath('choix-ancrage.png')});
   expect(W.place(expected,'caillebotis',choices[1].pose,choices[1].pose.a).ok).toBe(true);
