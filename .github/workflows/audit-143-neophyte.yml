@@ -34,15 +34,19 @@ jobs:
           const tap=async name=>{const el=page.getByRole('button',{name,exact:true});try{await el.tap({timeout:3000});history.push({action:name,accepted:true});}catch(e){history.push({action:name,accepted:false,error:e.message.slice(0,250)});}};
           const drag=async(dx,dy,ms)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:50,y:340,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:50+dx,y:340+dy,id:1}]});await page.waitForTimeout(ms);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});history.push({action:'joystick',dx,dy,ms});};
           try{
-            await page.goto('https://fabienrosier.github.io/Duskvarn/?v=ee6d281b',{waitUntil:'domcontentloaded'});
-            await page.getByText('NOUVELLE PARTIE',{exact:true}).click();
+            const response=await page.goto('https://fabienrosier.github.io/Duskvarn/?v=ee6d281b',{waitUntil:'domcontentloaded',timeout:45000});
+            if(!response?.ok()) throw Error('HTTP '+response?.status());
+            await page.waitForTimeout(1000);await shot('titre');
+            await page.getByRole('button',{name:/nouvelle partie/i}).filter({visible:true}).click({timeout:60000});
             await page.waitForTimeout(1000);await shot('A00');
             await tap('Agir');await shot('A01-agir-a-distance');
             await drag(28,28,900);await shot('A02-joystick-SE');
             await drag(28,28,700);await shot('A03-joystick-SE');
+            const dist=async()=>Number((await page.locator('body').innerText()).match(/Cherche\s*:\s*fibres\s*·\s*(\d+)\s*m/)?.[1]??NaN);
+            let before=await dist();for(let i=0;i<6&&before>2;i++){await drag(28,28,700);await shot('A03-extra-'+i);const after=await dist();if(!Number.isFinite(after)||after>=before)break;before=after;}
             await tap('Agir');await shot('A04-agir');
             await tap('Fabriquer');await shot('A05-fabriquer');
-          }finally{await writeFile('novice-evidence/history.json',JSON.stringify({history,errors},null,2));await browser.close();}
+          }catch(e){history.push({error:String(e)});await shot('failure');throw e;}finally{await writeFile('novice-evidence/history.json',JSON.stringify({history,errors},null,2));await browser.close();}
           JS
       - uses: actions/upload-artifact@v4
         if: always() && !cancelled()
