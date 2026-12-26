@@ -1,5 +1,13 @@
 # Historique
 
+## 0.1.137 · Construction plus claire et déplacement des scieries (candidat, non publié)
+
+**État de préparation au 26 décembre 2026 :** parent .136 fusionné, commit d90e6b912385ee26c57351cc506a02b9874d6132, arbre 5724909ea687a4528340495713943e7e5b1557a0, qualification indépendante #251 verte. Production .136 #252 en cours de vérification à la rédaction. Ce candidat n'est pas publié ; attendre le parent réellement public, la qualification complète de .137 et la recette de production distincte. Les sections historiques restent inchangées.
+
+- Aide de construction fidèle : Auvent sans bonus thermique, débit de scierie alignée −10 % pour le nouveau lot et durée verrouillée au lancement ; plancher carré sec/plat et appui valide, activation de porteur sans surcoût au Camp ou lors de la pose du casier. Le triangle ne porte pas de casier. Établi II acquis : nom et vrai pictogramme de la cible ; Établi I, coûts et gardes inchangés.
+- Déplacer/pivoter une scierie I/II déjà payée au sol du Rivage, à portée, sans matériaux supplémentaires et hors auvent, sans lot en cours ou mûr à récupérer. L'original reste en place jusqu'à confirmation sûre du vrai aperçu Blender à la pose exacte. Préserver ID, niveau, stock, recettes, mission et carnet. Refus conservateur si terrain, support, collision, accès ou modèle invalide. Les autres rives et scieries sous auvent restent hors de cette première tranche.
+- [Clarté construction](docs/QA-137-CLARTE-CONSTRUCTION-26DEC.md) et [déplacement de scierie](docs/QA-137-DEPLACEMENT-SCIERIE-26DEC.md) : preuves natives restaurées, aucun navigateur local actuel disponible ; seul gate intégral GitHub pourra fournir le nouveau verdict navigateur. Ni J6 ni Massif ni autre LAB non qualifié ne sont activés.
+
 ## 0.1.136 · Retour aux rives, équipements lisibles et repères libres (candidat cumulatif, non publié)
 
 **État de préparation au 25 décembre 2026 :** parent .134 fusionné, commit 3e45c5b70834ea0d7ba2faf5f76fbfd69c655389, arbre 40ae1ab796c65aa7859f4f0d39fa5a6a06cd7fcc. La qualification .134 est verte, sa production #249 est en cours de vérification ; aucune .134 publique nouvelle n'est revendiquée dans cette note. .135 a été une étape de laboratoire, jamais une publication intermédiaire. Les registres historiques ci-dessous restent inchangés.

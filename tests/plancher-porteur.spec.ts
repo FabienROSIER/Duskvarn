@@ -48,7 +48,7 @@ for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true
    await p.goto('/');await click(p.locator('#continue'));
    const canvas=p.locator('#scene');await expect(canvas).toHaveAttribute('data-ateliers','blender');
    async function mode(){
-    await click(p.locator('#build'));await click(p.locator('[data-build=casier]'));
+    await click(p.locator('#build'));await click(p.locator('[data-build=casier]'));await expect(p.locator('#build-help-text')).toContainText('Sur plancher : vise un carré sec et plat sur appui valide. Si non porteur, quitte-le : la pose l’active sans surcoût.');
     await expect(p.locator('#build-ground')).toHaveAttribute('aria-pressed','true');
     await click(p.locator('#build-floor'));await expect(p.locator('#place')).toBeDisabled();
     await expect(canvas).toHaveAttribute('data-casier','blender');

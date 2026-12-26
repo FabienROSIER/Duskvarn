@@ -1,5 +1,11 @@
 # Duskvarn | Feuille de route
 
+## Candidat .137 — construction et déplacements d'atelier (non publié)
+
+- Aide de construction alignée sur les conséquences natives : porteur carré sans surcoût, auvent et durée du débit couverts, véritable identité I/II du plan Établi.
+- Première tranche de déplacement gratuit de scierie payée I/II, uniquement au sol du Rivage, hors auvent et sans lot à récupérer. Modèle source/aperçu exact et confirmation native, aucune capacité ajoutée hors de ce périmètre.
+- Parent .136 fusionné d90e6b9, production #252 en cours de vérification à la rédaction. [Clarté](docs/QA-137-CLARTE-CONSTRUCTION-26DEC.md) et [Scierie](docs/QA-137-DEPLACEMENT-SCIERIE-26DEC.md). Tests E2E locaux non rejoués faute de navigateur ; gate complet GitHub, revue et parent public vérifié nécessaires. J6/Massif séparés.
+
 ## Candidat .136 — survie, relais, comparatifs et navigation (non publié)
 
 - **Lot cumulatif :** les améliorations de l'étape LAB .135 (Fend-Sel à l'aube et information native des ressources) et les lots qualifiés suivants (relais de productions, portes, comparatifs des quatre ouvrages, navigation libre) sont proposés ensemble. Aucun abandon de l'historique .134 ni activation de J6/Massif.

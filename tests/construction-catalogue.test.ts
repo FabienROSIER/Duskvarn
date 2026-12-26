@@ -55,3 +55,12 @@ test('markup conserve chaque bouton/icône/nom et un coût descriptif ; seuls pl
  assert.equal(catalogueFamilies(false,true).flatMap(f=>f.plans).length,9);
  assert.equal((html.match(/id="change-build-plan"/g)??[]).length,1);
 });
+
+test('Établi acquis II : nom et pictogramme de la cible, sans changer coût ni plan natif',()=>{
+ for(const [up,name,icon] of [[false,'Établi','etabli'],[true,'Établi II','etabli2']] as const){
+  const p=planCard('etabli',up);
+  assert.equal((p as {name?:string}).name,name);
+  assert.equal((p as {icon?:string}).icon,icon);
+  assert.equal(p.kind,'etabli');assert.equal(p.cost,costText(costs.etabli));assert.equal(p.unlocked,true);
+ }
+});

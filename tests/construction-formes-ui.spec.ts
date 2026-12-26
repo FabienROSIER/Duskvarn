@@ -83,7 +83,7 @@ test.describe('formes possédées Camp 320×480',()=>{
  });
 });
 
-const genericHelp='Plan Établi II. En mode Lié, vise le coin de deux murs pour tailler les lattes. 25 % de froid humide en moins. N’abrite pas le feu ; peut porter un casier sur appuis valides.';
+const genericHelp='Plan Établi II. Lié : vise le coin de deux murs. 25 % de froid humide en moins. N’abrite pas le feu. Carré sec et plat, appui valide : quitte-le puis active au Camp ou pose un casier (porteur sans surcoût).';
 const triangleHelp='Ne porte pas de casier : carré seulement. Plan Établi II. En mode Lié, vise le coin de deux murs. 25 % de froid humide en moins. N’abrite pas le feu.';
 
 // Read the actual glyph rectangles, not merely CSS visibility of an offscreen

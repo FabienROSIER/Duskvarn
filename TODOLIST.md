@@ -1,5 +1,13 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .137 — préparation du candidat cumulatif, non publié
+
+- [x] Aides Auvent, plancher/casier et identité du plan Établi I/II ; assertions natives et navigateur correspondantes.
+- [x] Déplacement scierie payée I/II au sol du Rivage, aperçu et confirmation native sûrs, récupération du lot sur place et anciens carnets préservés.
+- [x] Reconstituer les sources exactes après reprise cloud et vérifier les [preuves clarté](docs/QA-137-CLARTE-CONSTRUCTION-26DEC.md) / [scierie](docs/QA-137-DEPLACEMENT-SCIERIE-26DEC.md). Aucun autre LAB.
+- [ ] Rejouer le gate navigateur intégral sur la .137 exacte ; ne pas confondre inventaire et exécution. Attendre .136 réellement publique.
+- [ ] Revue, fusion autorisée puis production indépendante, manifeste HTTP et smokes publics.
+
 ## .136 — lot cumulatif, non publié
 
 - [x] Repartir de la .134 fusionnée et préserver les historiques, les gardes de modèles, les missions et les carnets.

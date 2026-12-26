@@ -5,7 +5,7 @@ import {stripTypeScriptTypes} from 'node:module';
 import * as aide from '../src/construction-aide.ts';
 import {activeDeckIdentity} from '../src/construction-formes-ui.ts';
 
-const generic='Plan Établi II. En mode Lié, vise le coin de deux murs pour tailler les lattes. 25 % de froid humide en moins. N’abrite pas le feu ; peut porter un casier sur appuis valides.';
+const generic='Plan Établi II. Lié : vise le coin de deux murs. 25 % de froid humide en moins. N’abrite pas le feu. Carré sec et plat, appui valide : quitte-le puis active au Camp ou pose un casier (porteur sans surcoût).';
 const triangle='Ne porte pas de casier : carré seulement. Plan Établi II. En mode Lié, vise le coin de deux murs. 25 % de froid humide en moins. N’abrite pas le feu.';
 const helper=(aide as unknown as {deckHelpText?:(angle?:unknown)=>string}).deckHelpText;
 test('l’aide distingue toutes les formes triangulaires résolues sans promettre un casier',()=>{
@@ -51,4 +51,18 @@ test('DOM reflet réel : angle Lié, catalogue, retour Libre et autre plan ne la
  u.apply('caillebotis',73);assert.equal(u.help.textContent,triangle);assert.equal(u.name.textContent,'Caillebotis 73°');
  u.apply('caillebotis');assert.equal(u.help.textContent,generic);assert.equal(u.icon.getAttribute('href'),'#plan-caillebotis');
  u.help.textContent='Aide de l’établi';u.apply('etabli',90);assert.equal(u.help.textContent,'Aide de l’établi');
+});
+
+test('Auvent : aucun bonus thermique, durée du débit aligné réduite et verrouillée au lancement',()=>{
+ assert.equal(aide.buildHelp.auvent[1], 'En mode Lié, vise la scierie ou son emplacement sous l’auvent. Garde le passage avant libre. Pas de bonus thermique. Scierie bien alignée : durée du nouveau débit −10 %, fixée au lancement du lot.');
+});
+
+test('Casier : quitter seulement un carré non porteur ; activation automatique, aucun surcoût',()=>{
+ const suffix=(aide as unknown as {buildHelpSuffix?:(kind:string,bench2:boolean)=>string}).buildHelpSuffix;
+ assert.equal(typeof suffix,'function','aide contextuelle absente');
+ assert.equal(suffix!('casier',true),' Sur plancher : vise un carré sec et plat sur appui valide. Si non porteur, quitte-le : la pose l’active sans surcoût.');
+ assert.equal(suffix!('casier',false),'');
+ assert.equal(suffix!('scierie',true),' En mode Lié, vise un auvent existant : bien aligné, il réduit de 10 % la durée du nouveau débit, fixée au lancement.');
+ assert.equal(suffix!('scierie',false),'');
+ assert.equal(suffix!('etabli',true),'');
 });
