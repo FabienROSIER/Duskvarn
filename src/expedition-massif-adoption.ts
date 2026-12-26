@@ -14,6 +14,7 @@ import {isCanonicalAlpineHost,presentedStageCurrent,type CanonicalAlpineHost,typ
 import {costs,act,choosePassage,place,type State} from './world.ts';
 import {applyOrdinaryFieldCommand,isOrdinaryFieldCommand,refuseOrdinaryField,type OrdinaryFieldCommand,type OrdinaryFieldReceipt} from './alpine-ordinary-actions.ts';
 import {presentationNativeAlpineOrdinary} from './alpine-ordinary-projection.ts';
+import {acquireOrdinaryCompositeLease,ordinaryBorrowHeld} from './expedition-ordinary-borrow.ts';
 import type {AlpineAssetKey} from './alpine-assets.ts';
 export type MassifTargetBinding=Readonly<{kind:'massif-target';subject:CanonicalCandidateSubject;raw:string}>;
 type BindingEvidence=Readonly<{live:()=>boolean;subject:CanonicalCandidateSubject;raw:string}>;
@@ -90,7 +91,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
   finally{if(pending===a)pending=undefined;if(!installed){try{retire(a);}finally{release(a);}}}
  }
  async function open(selected:ExpeditionRecord,explicit:boolean):Promise<Owner|null>{
-  if(explicit!==true||pending||active||busy||reservations.has(repo)||!selected)return null;
+  if(explicit!==true||pending||active||busy||reservations.has(repo)||ordinaryBorrowHeld(repo)||!selected)return null;
   return admit(reserve(),selected);
  }
  const refused=():CommandResult=>Object.freeze({status:'refused-no-write'});
@@ -193,6 +194,14 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    if(!identity(a,owner)||!a.lease.sync()||!identity(a,owner)||!a.exact?.()){a.invalid=true;return false;}return accepted;
   }catch{a.invalid=true;return false;}finally{a.mutating=false;}
  }
+ async function borrowOrdinary(owner:Owner,explicit:boolean){
+  if(explicit!==true||busy||pending||!active||active.owner!==owner||!active.attempt.dynamic||active.attempt.mutating||ordinaryBorrowHeld(repo)||!presentationNativeAlpineOrdinary(owner.session))return null;
+  const a=active.attempt,cmd:Command={old:a,cancelled:false};busy=cmd;
+  try{const {claim,lease,stage,binding}=a,expected=a.mounted;if(!claim||!lease||!stage||!binding||!expected||!identity(a,owner)||!a.exact?.()||!lease.current(true)||!claim.actionReady(true)||!identity(a,owner)||saveExpedition(owner.session)!==expected.primary)return null;
+   const root=stage.group(),frame=lease.frameToken();if(!root||!frame)return null;
+   return await acquireOrdinaryCompositeLease({repo,row:expected,subject:binding.subject,claim,root,frame,current:()=>!cmd.cancelled&&busy===cmd&&identity(a,owner)&&a.exact?.()===true&&a.mounted===expected&&lease.current(true),retire(){retireOld(a);release(a);}},true);
+  }finally{if(busy===cmd)busy=undefined;}
+ }
  function ordinaryHearth(owner:Owner,quote:CanonicalOrdinaryHearthQuote):OrdinaryFieldReceipt{
   let outcome:OrdinaryFieldReceipt=refuseOrdinaryField('Aperçu périmé · vise de nouveau.');
   if(!presentationNativeAlpineOrdinary(owner.session))return outcome;
@@ -260,5 +269,5 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    return false;
   }finally{if(busy===cmd)busy=undefined;if(active?.attempt!==a)release(a);}
  }
- return Object.freeze({open,current:()=>active?.owner??null,close,activate,step,interact,ordinaryHearth,ordinaryField,enableCombe,gather,save,quoteCamp,placeCamp,cancelCamp,repair:(owner:Owner,explicit:boolean)=>command(owner,explicit,'repair'),cape:(owner:Owner,explicit:boolean)=>command(owner,explicit,'cape'),ordinaryAct:(owner:Owner,explicit:boolean)=>command(owner,explicit,'ordinary-act'),ordinaryPassage:(owner:Owner,explicit:boolean,passage:'chenal'|'large')=>passage==='chenal'||passage==='large'?command(owner,explicit,passage==='chenal'?'ordinary-chenal':'ordinary-large'):Promise.resolve(refused()),travel:(owner:Owner,explicit:boolean)=>command(owner,explicit,'travel')});
+ return Object.freeze({open,current:()=>active?.owner??null,close,activate,step,interact,borrowOrdinary,ordinaryHearth,ordinaryField,enableCombe,gather,save,quoteCamp,placeCamp,cancelCamp,repair:(owner:Owner,explicit:boolean)=>command(owner,explicit,'repair'),cape:(owner:Owner,explicit:boolean)=>command(owner,explicit,'cape'),ordinaryAct:(owner:Owner,explicit:boolean)=>command(owner,explicit,'ordinary-act'),ordinaryPassage:(owner:Owner,explicit:boolean,passage:'chenal'|'large')=>passage==='chenal'||passage==='large'?command(owner,explicit,passage==='chenal'?'ordinary-chenal':'ordinary-large'):Promise.resolve(refused()),travel:(owner:Owner,explicit:boolean)=>command(owner,explicit,'travel')});
 }
