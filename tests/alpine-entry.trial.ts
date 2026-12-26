@@ -17,7 +17,17 @@ test('actual ordinary north passage enters a canonical rendered Dent owner on mo
   await expect(page.locator('#alpine-overlay')).toBeVisible();await expect(page.locator('#scene')).toHaveAttribute('data-alpine-frame','dent');
   await expect(page.locator('#alpine-overlay [role=status]')).toContainText('Dent Blanche');
   await expect.poll(async()=>!!await row(page,dentDb,'dent-1')).toBe(true);
-  await page.screenshot({path:info.outputPath('dent-entree-mobile.png')});expect(errors).toEqual([]);
+  await page.screenshot({path:info.outputPath('dent-entree-mobile.png')});
+  const ordinary=await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'));
+  await page.locator('#alpine-overlay').getByRole('button',{name:'Sauver et quitter'}).tap();await expect(page.locator('#alpine-resume')).toBeVisible();
+  const saved=await row(page,dentDb,'dent-1');expect(saved).toBeTruthy();await page.setViewportSize({width:320,height:480});
+  const resumeDent=page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true});await expect(resumeDent).toBeEnabled();await resumeDent.tap();
+  await expect(page.locator('#scene')).toHaveAttribute('data-alpine-frame','dent');await expect(page.locator('#alpine-overlay [role=status]')).toContainText('Carnet alpin repris.');
+  expect(await row(page,dentDb,'dent-1')).toEqual(saved);expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBe(ordinary);
+  await page.keyboard.down('w');await page.waitForTimeout(330);await page.keyboard.up('w');await page.locator('#alpine-overlay').getByRole('button',{name:'Sauver',exact:true}).tap();
+  await expect.poll(async()=>(await row(page,dentDb,'dent-1'))?.revision).toBe(saved.revision+1);
+  const next=await row(page,dentDb,'dent-1');expect(next.backup).toBe(saved.primary);expect(next.primary).not.toBe(saved.primary);expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBe(ordinary);
+  await page.screenshot({path:info.outputPath('dent-reprise-portrait.png')});expect(errors).toEqual([]);
  }finally{await ctx.close();}
 });
 test('genuine sealed Massif repair-ready row resumes in portrait, real purchase and reload',async({browser},info)=>{

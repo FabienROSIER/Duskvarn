@@ -121,7 +121,7 @@ test('canonical preactivation guard: same-byte save and close refuse before repo
 });
 
 test('canonical preactivation guard: retired host, synthetic target stock mutation, explicit recovery without writes',async()=>{
- const m=await api(),hostApi=await import('../src/canonical-alpine-host.ts'),rigApi=await import('./canonical-alpine-test-rig.ts'),shim=installAlpineImageShim(),db=database();let other:ExpeditionRecord|undefined,calls=0;
+ const m=await api(),hostApi=await import('../src/canonical-alpine-host.ts'),rigApi=await import('./canonical-alpine-test-rig.ts'),shim=installAlpineImageShim(),db=database();let other:ExpeditionRecord|null|undefined,calls=0;
  try{
  const legacy=ordinary(42,'1');try{const c=m.createNativeDentAdmission(legacy.gate,db.repo,new T.Scene(),{urls}),r=await c.offer()!.confirm(true,'dent-1');assert.equal(r.kind,'installed');assert.ok('owner'in r);assert.ok(await r.owner.close());other=await db.repo.get('dent-1');assert.ok(other);}finally{legacy.restore();}
  const rig=await rigApi.canonicalTestRig(),f=ordinary(317,'2'),repo={...db.repo,async save(row:ExpeditionRecord,raw:string){calls++;return db.repo.save(row,raw);}};
@@ -165,4 +165,29 @@ for(const race of [false,true])test('actual ordinary→Dent→north gate then se
   assert.ok(f.gate.locked());assert.equal(f.normalSave(),false);assert.equal(f.counts().sourceWrites,2);f.otherExact();
   const controller=adoption.createMassifTargetAdoption(targetRepo,host,{urls:allUrls}),owner=await controller.open(ready.row,true);assert.ok(owner);assert.ok(host.draw(owner.runtime,0));assert.ok(controller.activate(owner,true));assert.ok(massifApi.presentationNativeMassif(owner.session));assert.deepEqual(await targetRepo.get(ready.row.id),ready.row);controller.close();host.dispose();
  }finally{target.close();db.close();f.restore();rig.dispose();shim.restore();}
+});
+
+test('actual sealed Dent title resume: no source write, single genuine owner, new native progression and exact backup',async()=>{
+ const m=await api(),hostApi=await import('../src/canonical-alpine-host.ts'),rigApi=await import('./canonical-alpine-test-rig.ts'),shim=installAlpineImageShim(),rig=await rigApi.canonicalTestRig(),f=ordinary(42,'1'),db=database();
+ try{
+  const host=hostApi.createCanonicalAlpineHost(rig,{timeout:1500}),first=m.createCanonicalNativeDentAdmission(f.gate,db.repo,host,{urls}),result=await first.offer()!.confirm(true,'dent-1');assert.equal(result.kind,'installed');assert.ok('owner'in result);const rt=result.owner.activateRuntime()!;assert.ok(rt&&host.draw(rt,0));assert.ok(rt.step(.2,{steer:0,throttle:0}));assert.ok(host.draw(rt,0)&&await rt.save());assert.ok(host.draw(rt,0));const row=result.owner.acknowledged();assert.equal(row.revision,2);assert.ok(await rt.abandon(true));assert.equal(first.current(),null);
+  const oldSource=[...f.data];assert.throws(()=>m.createCanonicalDentResume({...db.repo},host,{urls}));
+  const resume=m.createCanonicalDentResume(db.repo,host,{urls});assert.equal(await resume.open(row,false),null);assert.equal(await resume.open({...row,revision:row.revision+1},true),null);
+  const owner=await resume.open(row,true);assert.ok(owner);assert.equal(resume.current(),owner);assert.deepEqual(owner.acknowledged(),row);assert.equal(saveExpedition(owner.session),row.primary);assert.equal(await resume.open(row,true),null);assert.equal(await owner.save(),false);
+  const current=owner.activateRuntime()!;assert.ok(current);assert.equal(owner.activateRuntime(),null);assert.equal(current.actionReady(),false);assert.equal(current.step(.2,{steer:0,throttle:0}),false);assert.equal(await current.save(),false);
+  assert.ok(host.draw(current,0));assert.equal(current.actionReady(),true);assert.ok(current.step(.25,{steer:0,throttle:0}));assert.ok(host.draw(current,0));assert.ok(await current.save());const next=owner.acknowledged();assert.equal(next.revision,3);assert.equal(next.backup,row.primary);assert.notEqual(next.primary,row.primary);assert.deepEqual(await db.repo.get('dent-1'),next);assert.deepEqual([...f.data],oldSource);assert.equal(f.counts().sourceWrites,2);assert.equal(rt.actionReady(),false);
+  assert.ok(host.draw(current,0));owner.session.cloches.world.t+=.125;assert.equal(current.actionReady(),false);owner.session.cloches.world.t-=.125;assert.equal(current.actionReady(),false);assert.equal(await current.save(),false);assert.deepEqual(await db.repo.get('dent-1'),next);assert.ok(await current.abandon(true));assert.equal(resume.current(),null);assert.deepEqual([...f.data],oldSource);host.dispose();
+ }finally{db.close();f.restore();rig.dispose();shim.restore();}
+});
+
+test('Dent resume concurrent valid sealed revision during real model preflight never installs stale owner',async()=>{
+ const m=await api(),hostApi=await import('../src/canonical-alpine-host.ts'),rigApi=await import('./canonical-alpine-test-rig.ts'),shim=installAlpineImageShim(),rig=await rigApi.canonicalTestRig(),f=ordinary(42,'1'),db=database();
+ let competing:Promise<ExpeditionRecord>|undefined,armed=false;let host:ReturnType<typeof hostApi.createCanonicalAlpineHost>|undefined;
+ try{
+  const ports={...rig,requestModels(_retry:boolean){rig.requestModels();if(armed){armed=false;competing=(async()=>{const row=(await db.repo.get('dent-1'))!,read=await readDentLabCopies(row);assert.equal(read.kind,'stable');assert.ok('session'in read);stepExpeditionSession(read.session,.3,{steer:0,throttle:0});return db.repo.save(row,saveExpedition(read.session));})();}}};
+  host=hostApi.createCanonicalAlpineHost(ports,{timeout:1500});
+  const first=m.createCanonicalNativeDentAdmission(f.gate,db.repo,host,{urls}),result=await first.offer()!.confirm(true,'dent-1');assert.equal(result.kind,'installed');assert.ok('owner'in result);const rt=result.owner.activateRuntime()!;assert.ok(rt&&host.draw(rt,0));const row=result.owner.acknowledged();assert.ok(await rt.abandon(true));const oldSource=[...f.data];
+  const resume=m.createCanonicalDentResume(db.repo,host,{urls});armed=true;assert.equal(await resume.open(row,true),null);assert.ok(competing);const changed=await competing;assert.equal(changed.revision,row.revision+1);assert.deepEqual(await db.repo.get(row.id),changed);assert.equal(resume.current(),null);assert.equal(rig.scene.children.some(o=>o.name==='alpine-static-stage'),false);assert.deepEqual([...f.data],oldSource);
+  const reopened=await resume.open(changed,true);assert.ok(reopened);assert.equal(saveExpedition(reopened.session),changed.primary);assert.ok(await reopened.abandon(true));
+ }finally{host?.dispose();db.close();f.restore();rig.dispose();shim.restore();}
 });

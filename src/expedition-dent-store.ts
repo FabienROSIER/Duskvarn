@@ -154,10 +154,13 @@ export function makeLabPairRepository(driver:ExpeditionAtomicDriver,policy:PairP
   }
  };
 }
+const issuedDentRepos=new WeakSet<object>();
+export type DentLabRepository=ReturnType<typeof makeDentLabRepository>;
+export const isDentLabRepository=(v:unknown):v is DentLabRepository=>!!v&&typeof v==='object'&&issuedDentRepos.has(v);
 export function makeDentLabRepository(driver:ExpeditionAtomicDriver){
  const pairs=makeLabPairRepository(driver,dentPolicy);
  const {create:_,...repository}=pairs;
- return {...repository,
+ const repo=Object.freeze({...repository,
   async deriveLegacy(id:string,origin:string,source:Pick<Storage,'getItem'>,observed:SlotBytes,selected:'primary'|'backup',explicit:boolean,current:()=>boolean){
    if(explicit!==true||!current()||!validPairId(id)||!['1','2','3'].includes(origin)||!['primary','backup'].includes(selected))throw Error('Copie Dent explicite requise.');
    const expected={...observed},key=saveKey(origin),unchanged=()=>current()&&source.getItem(key)===expected.raw&&source.getItem(key+'-backup')===expected.backup;
@@ -180,7 +183,7 @@ export function makeDentLabRepository(driver:ExpeditionAtomicDriver){
     const now=await sourceGet(expected.id);return !!now&&samePairRecord(now,expected)&&current();
    });
   },
- };
+ });issuedDentRepos.add(repo);return repo;
 }
 const result=<T>(q:IDBRequest<T>)=>new Promise<T>((resolve,reject)=>{
  q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error??Error('Opération de stockage refusée.'));

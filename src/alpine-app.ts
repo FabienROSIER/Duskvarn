@@ -1,7 +1,7 @@
 /** Explicit Alpine LAB interface on the existing native owner and renderer.
  * This module owns no RAF, no simulated position and no ordinary save writer. */
-import {createCanonicalNativeDentAdmission} from './expedition-dent-admission.ts';
-import {createDentLabIndexedDriver,makeDentLabRepository,type ExpeditionRecord} from './expedition-dent-store.ts';
+import {createCanonicalNativeDentAdmission,createCanonicalDentResume} from './expedition-dent-admission.ts';
+import {createDentLabIndexedDriver,makeDentLabRepository,readDentLabCopies,type ExpeditionRecord} from './expedition-dent-store.ts';
 import {createMassifChantierLabIndexedDriver,makeMassifChantierLabRepository,readMassifChantierLabCopies} from './expedition-massif-store.ts';
 import {createMassifTargetAdoption} from './expedition-massif-adoption.ts';
 import type {createCanonicalTransferLock} from './canonical-transfer-lock.ts';
@@ -59,7 +59,7 @@ export function createAlpineApp(ports:Ports){
  commands.append(act,goMassif,combe,repair,cape,mountain,save,pause,quit);
  overlay.append(readout,move,cameras,commands);document.body.append(entry,resume,overlay);
  const dentRepo=makeDentLabRepository(createDentLabIndexedDriver()),massifRepo=makeMassifChantierLabRepository(createMassifChantierLabIndexedDriver());
- let host:CanonicalAlpineHost|null=null,dent:DentRuntime|null=null,massif:MassifOwner|null=null,controller:MassifController|null=null,busy=false,paused=false,notice='',selectedRows:ExpeditionRecord[]=[],lastOrdinary=0,refreshing=false;
+ let host:CanonicalAlpineHost|null=null,dent:DentRuntime|null=null,massif:MassifOwner|null=null,controller:MassifController|null=null,busy=false,paused=false,notice='',selectedRows:{kind:'dent'|'massif';row:ExpeditionRecord}[]=[],lastOrdinary=0,refreshing=false;
  const keys=new Set<string>(),pointers=new Map<number,string>();
  function clearControls(){keys.clear();pointers.clear();}
  function session(){return massif?.session??dent?.session;}
@@ -90,13 +90,13 @@ export function createAlpineApp(ports:Ports){
  }
  async function refreshRows(){
   if(refreshing)return;refreshing=true;try{
-   selectedRows=[];const children:HTMLElement[]=[];
-   for(const row of await massifRepo.list()){
-    const check=await readMassifChantierLabCopies(row);
-    const line=make('div');line.className='alpine-row';const label=make('span');label.textContent=row.id+' · '+(check.kind==='stable'?'rév. '+row.revision:'à préserver');
-    const b=button('Reprendre','resume-'+selectedRows.length);b.disabled=check.kind!=='stable'||!(presentationNativeMassif(check.session)||presentationNativeDent(check.session));selectedRows.push(row);line.append(label,b);children.push(line);
+   selectedRows=[];const children:HTMLElement[]=[],[dentRows,massifRows]=await Promise.all([dentRepo.list(),massifRepo.list()]);
+   for(const [kind,records] of [['dent',dentRows],['massif',massifRows]] as const)for(const row of records){
+    const check=kind==='dent'?await readDentLabCopies(row):await readMassifChantierLabCopies(row),linked=kind==='dent'&&massifRows.some(r=>r.origin==='dent-'+row.id);
+    const line=make('div');line.className='alpine-row';const label=make('span');label.textContent=(kind==='dent'?'Dent Blanche':'Massif')+' · '+row.id+' · '+(linked?'suite au Massif':check.kind==='stable'?'rév. '+row.revision:'à préserver');
+    const b=button('Reprendre','resume-'+selectedRows.length);b.disabled=linked||check.kind!=='stable'||!(presentationNativeMassif(check.session)||presentationNativeDent(check.session));selectedRows.push({kind,row});line.append(label,b);children.push(line);
    }
-   if(!children.length){const p=make('p');p.textContent='Aucun carnet Massif enregistré.';children.push(p);}rows.replaceChildren(...children);
+   if(!children.length){const p=make('p');p.textContent='Aucun carnet alpin enregistré.';children.push(p);}rows.replaceChildren(...children);
   }catch{rows.textContent='Carnets alpins indisponibles.';}finally{refreshing=false;}
  }
  function ordinaryFrame(){
@@ -109,6 +109,7 @@ export function createAlpineApp(ports:Ports){
   busy=true;entryButton.disabled=true;notice='Préparation de la Dent Blanche…';
   try{
    const current=ports.gate.host.current();host=await ports.host();const observed=ports.gate.host.current();if(!current||!host||!observed||observed.epoch!==current.epoch||observed.session!==current.session||observed.slotId!==current.slotId)return;
+   if((await dentRepo.list()).some(r=>r.origin==='legacy-'+current.slotId)){entryButton.textContent='Dent déjà sauvegardée · reprends au titre';return;}
    const admission=createCanonicalNativeDentAdmission(ports.gate,dentRepo,host),offer=admission.offer();if(!offer){showNotice('Passe nord indisponible.');return;}
    const result=await offer.confirm(true,'dent-'+current.slotId);
    if(result.kind!=='installed'){if(ports.gate.locked())showRecovery('Copie Dent à préserver. Reviens au titre pour la retrouver.');else entryButton.textContent='Passe indisponible · Réessayer';return;}
@@ -123,9 +124,18 @@ export function createAlpineApp(ports:Ports){
   massif=owner;dent=null;paused=false;displayActive();return true;
  }
  async function resumeRow(index:number){
-  const row=selectedRows[index];if(busy||active()||!row||!ports.title()||!ports.beginTitleLock())return;
-  busy=true;try{host=await ports.host();if(!host||!await adopt(row)){controller?.close();controller=null;ports.endTitleLock();await refreshRows();return;}notice='Carnet alpin repris.';}
-  catch{controller?.close();controller=null;ports.endTitleLock();}
+  const selected=selectedRows[index];if(busy||active()||!selected||!ports.title()||!ports.beginTitleLock())return;
+  busy=true;let dentOwner:ReturnType<ReturnType<typeof createCanonicalDentResume>['current']>=null;
+  try{
+   host=await ports.host();if(!host)throw Error('Rendu indisponible');
+   if(selected.kind==='dent'){
+    if((await massifRepo.list()).some(r=>r.origin==='dent-'+selected.row.id))throw Error('Suite au Massif');
+    const direct=createCanonicalDentResume(dentRepo,host);dentOwner=await direct.open(selected.row,true);if(!dentOwner)throw Error('Carnet Dent à préserver');
+    const rt=dentOwner.activateRuntime();if(!rt||!host.draw(rt,0)||(await massifRepo.list()).some(r=>r.origin==='dent-'+selected.row.id))throw Error('Carnet Dent à préserver');
+    dent=rt;massif=null;paused=false;displayActive();
+   }else if(!await adopt(selected.row))throw Error('Carnet Massif à préserver');
+   notice='Carnet alpin repris.';
+  }catch{if(dentOwner)await dentOwner.abandon(true);controller?.close();controller=null;ports.endTitleLock();await refreshRows();}
   finally{busy=false;refreshHud();}
  }
  async function enterMassif(){
@@ -169,8 +179,8 @@ export function createAlpineApp(ports:Ports){
    const rt=runtime();if(!rt||!host||!host.draw(rt,0)){showNotice('Rendu à rétablir avant la sauvegarde.');return;}
    const ok=dent?await dent.save():!!massif&&!!controller&&await controller.save(massif);
    if(!ok){showNotice('Sauvegarde refusée. Carnet à préserver.');return;}
-   if(exit&&massif){controller?.close();location.reload();return;}
-   notice=exit?'Dent sauvegardée ; rejoins le Massif pour une reprise au titre.':'Carnet alpin sauvegardé.';
+   if(exit){if(massif)controller?.close();else if(dent&&!await dent.abandon(true)){showNotice('Carnet préservé · retour indisponible.');return;}location.reload();return;}
+   notice='Carnet alpin sauvegardé.';
    host.draw(rt,0);
   }finally{busy=false;refreshHud();}
  }

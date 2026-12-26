@@ -9,13 +9,14 @@ import {saveClochesSession} from './cloches-session.ts';
 import {saveExpedition} from './expedition-save.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
 import type {OrdinaryDentOwner} from './expedition-ordinary-checkpoint.ts';
+import {isCurrentDentResumeBinding,type DentResumeBinding} from './expedition-dent-admission.ts';
 import {isCurrentMassifTargetBinding,isCurrentMassifCommandCandidate,type MassifTargetBinding,type MassifCommandCandidate} from './expedition-massif-adoption.ts';
 import {presentationNativeDent} from './expedition-dent.ts';import {presentationNativeMassif} from './expedition-massif.ts';
 type Hero=Awaited<ReturnType<typeof makeBlenderHero>>;type Boat=Awaited<ReturnType<typeof makeCanot>>;type GearProof=NonNullable<Awaited<ReturnType<Hero['prepareOwnedGear']>>>;
 export type CanonicalAlpineProjection=NonNullable<ReturnType<typeof presentationNativeDent>|ReturnType<typeof presentationNativeMassif>>;
 export type CanonicalCandidateSubject={owner:object;epoch:object;session:ExpeditionSession};
 export type OrdinaryAlpineBinding={kind?:never;source:OrdinaryDentOwner;sourceRaw:string;subject:CanonicalCandidateSubject;raw:string;current:()=>boolean};
-export type CanonicalAlpineBinding=OrdinaryAlpineBinding|MassifTargetBinding;
+export type CanonicalAlpineBinding=OrdinaryAlpineBinding|MassifTargetBinding|DentResumeBinding;
 export type CanonicalRuntimeView={session:ExpeditionSession;sync():boolean;frameToken():object|null};
 type Ports={reader:CanonicalLabReader;scene:T.Scene;actorCarrier:T.Object3D;boatGroup:T.Object3D;boatMeshes:Record<'hull'|'port'|'starboard',T.Mesh>;hero():Hero|undefined;boat():Boat|undefined;requestModels(retry:boolean):void;modelsFailed?():boolean;draw(session:ExpeditionSession,v:CanonicalAlpineProjection,dt:number,group:T.Object3D):HeroFrame|null;disposeDisplay():void};
 type Receipt=Readonly<object>;
@@ -40,7 +41,7 @@ export function createCanonicalAlpineHost(ports:Ports,{timeout=12000}:{timeout?:
  if(!isCanonicalLabReader(ports.reader)||!(ports.scene instanceof T.Scene))throw Error('Hôte de modèles canonique non émis.');
  const scene=ports.scene,records=new WeakMap<Receipt,ModelProof>();let generation=0,dead=false,pending:CanonicalAlpineBinding|null=null,active:Active|null=null,offered:ModelProof|null=null;
  const actualScene=()=>{scene.updateWorldMatrix(true,false);return scene.parent===null&&scene.matrixWorld.elements.every((x,i)=>x===identityMatrix[i]);};
- function sourceCurrent(b:CanonicalAlpineBinding){try{if(b.kind==='massif-target')return !dead&&isCurrentMassifTargetBinding(b)&&actualScene();return !dead&&b.current()&&saveClochesSession(b.source.session)===b.sourceRaw&&saveExpedition(b.subject.session)===b.raw&&gearKey(b.source.session.world)===gearKey(b.subject.session.cloches.world)&&actualScene();}catch{return false;}}
+ function sourceCurrent(b:CanonicalAlpineBinding){try{if(b.kind==='massif-target')return !dead&&isCurrentMassifTargetBinding(b)&&actualScene();if(b.kind==='dent-resume')return !dead&&isCurrentDentResumeBinding(b)&&actualScene();return !dead&&b.current()&&saveClochesSession(b.source.session)===b.sourceRaw&&saveExpedition(b.subject.session)===b.raw&&gearKey(b.source.session.world)===gearKey(b.subject.session.cloches.world)&&actualScene();}catch{return false;}}
  function actualBase(hero:Hero,boat:Boat,deep:boolean){
   if(!actualScene()||ports.hero()!==hero||ports.boat()!==boat||!isCanonicalLabHero(hero,ports.reader)||!isCanonicalLabBoat(boat,ports.reader)||!ports.reader.valid(hero.scene,'hero',deep)||!ports.reader.valid(boat.source,'boat',deep))return false;
   if(ports.actorCarrier.parent!==scene||hero.scene.parent!==ports.actorCarrier||ports.actorCarrier.children.length!==1||ports.actorCarrier.children[0]!==hero.scene||ports.boatGroup.parent!==scene)return false;

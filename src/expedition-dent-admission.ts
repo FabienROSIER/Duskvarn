@@ -10,12 +10,12 @@ import {saveKey} from './carnets-accueil.ts';
 import {slotBytes,type SlotBytes} from './carnet-ecriture.ts';
 import {deriveDentCopy,deriveMassifChantierCopy,saveExpedition} from './expedition-save.ts';
 import {stepExpeditionSession,type ExpeditionSession} from './expedition-session.ts';
-import {interactNativeDent,nativeDentDockTarget} from './expedition-dent.ts';
+import {interactNativeDent,nativeDentDockTarget,presentationNativeDent} from './expedition-dent.ts';
 import {nativeMassifPassage} from './expedition-massif.ts';
 import {isMassifChantierLabRepository,readMassifChantierLabCopies,type MassifChantierLabRepository} from './expedition-massif-store.ts';
 import {presentedStageCurrent,isCanonicalAlpineHost,type CanonicalAlpineHost,type CanonicalAlpineBinding,type CanonicalAlpineClaim} from './canonical-alpine-host.ts';
 import type {Helm,NavPoint} from './navigation.ts';
-import {validPairId,readDentLabCopies,samePairRecord,type makeDentLabRepository,type ExpeditionRecord} from './expedition-dent-store.ts';
+import {validPairId,readDentLabCopies,samePairRecord,isDentLabRepository,type makeDentLabRepository,type ExpeditionRecord} from './expedition-dent-store.ts';
 import {createExpeditionStaticStage,type AlpineLiveLease} from './alpine-static-stage.ts';
 import type {AlpineAssetKey} from './alpine-assets.ts';
 type Gate=ReturnType<typeof createCanonicalTransferLock>;type Repo=ReturnType<typeof makeDentLabRepository>;type Stage=ReturnType<typeof createExpeditionStaticStage>;type Receipt=NonNullable<Awaited<ReturnType<Stage['prepare']>>>;
@@ -28,17 +28,19 @@ type NativeDentOwner={readonly session:ExpeditionSession;acknowledged():Expediti
 type Outcome={kind:'installed';owner:NativeDentOwner;checkpointAttempted:boolean;checkpointed:boolean;sourceFrozen:boolean;reason:'installed'}|{kind:'refused'|'created';checkpointAttempted:boolean;checkpointed:boolean;sourceFrozen:boolean;reason:string};
 const sameOwner=(a:OrdinaryDentOwner|null,b:OrdinaryDentOwner)=>!!a&&a.epoch===b.epoch&&a.slotId===b.slotId&&a.session===b.session&&a.writer===b.writer;
 const sameBytes=(a:SlotBytes,b:SlotBytes)=>a.raw===b.raw&&a.backup===b.backup;
-function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,receipt:Receipt,current:()=>boolean,retire:()=>void,canonical?:CanonicalAlpineClaim):NativeDentOwner{
+function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,receipt:Receipt,current:()=>boolean,retire:()=>void,canonical?:CanonicalAlpineClaim,strictResume=false):NativeDentOwner{
  let mounted=structuredClone(row),blocked=false,closed=false,closing=false,tail=Promise.resolve(true),departing:Promise<boolean>|null=null;
  let pending:{raw:string;promise:Promise<boolean>}|null=null,runtimeRequired=false,lease:AlpineLiveLease|null=null;
- const session=subject.session;
+ const session=subject.session;let strictStamp=strictResume?JSON.stringify(session):'';
  const live=()=>!closed&&current();
  const fail=()=>{blocked=true;stage.dispose();canonical?.retire();return false;};
+ const nativeCurrent=()=>{if(!strictResume)return true;if(blocked)return false;try{if(JSON.stringify(session)===strictStamp)return true;}catch{}return fail();};
+ const nativeMutated=()=>{if(strictResume)strictStamp=JSON.stringify(session);};
  // A1's isolated bench writer remains as previously qualified. Once a game
  // runtime is requested, there is no fallback to it, even on failed acquisition.
- const gameReady=(deep=true)=>runtimeRequired?lease?.current(deep)===true&&(!canonical||canonical.actionReady(deep)):!canonical;
+ const gameReady=(deep=true)=>nativeCurrent()&&(runtimeRequired?lease?.current(deep)===true&&(!canonical||canonical.actionReady(deep)):!canonical);
  const actionReady=()=>live()&&!blocked&&!closing&&runtimeRequired&&gameReady();
- const stepReady=()=>live()&&!blocked&&!closing&&runtimeRequired&&lease?.current()===true&&(!canonical||canonical.stepReady());
+ const stepReady=()=>live()&&!blocked&&!closing&&nativeCurrent()&&runtimeRequired&&lease?.current()===true&&(!canonical||canonical.stepReady());
  function snapshot(){try{return saveExpedition(session);}catch{fail();return null;}}
  function enqueue(raw:string):Promise<boolean>{
   if(!live()||blocked||!gameReady())return Promise.resolve(false);
@@ -87,7 +89,7 @@ function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,
   * Target scene is prepared while the current Dent remains visible. */
  async function handoffMassif(targetRepo:MassifChantierLabRepository,id:string,explicit:boolean,options:AdmissionOptions={}):Promise<MassifHandoff>{
   const refused=():MassifHandoff=>Object.freeze({status:'refused'});
-  if(explicit!==true||closing||closed||blocked||!runtimeRequired||pending||!canonical||!lease||!isMassifChantierLabRepository(targetRepo)||!validPairId(id))return refused();
+  if(explicit!==true||closing||closed||blocked||!nativeCurrent()||!runtimeRequired||pending||!canonical||!lease||!isMassifChantierLabRepository(targetRepo)||!validPairId(id))return refused();
   closing=true;let targetStage:Stage|undefined,attempted=false,createdRaw:string|undefined,expected:ExpeditionRecord|undefined;
   const retireSource=()=>{if(closed)return;closed=true;try{stage.dispose();}catch{}try{canonical.retire();}catch{}try{retire();}catch{}};
   const safeFail=()=>{try{fail();}catch{}};
@@ -142,16 +144,16 @@ function nativeMount(subject:Subject,row:ExpeditionRecord,repo:Repo,stage:Stage,
   }finally{try{targetStage?.dispose();}catch{}closing=false;}
  }
  function activateRuntime():NativeDentRuntime|null{
-  if(runtimeRequired||!live()||blocked||closing)return null;runtimeRequired=true;
+  if(runtimeRequired||!live()||blocked||closing||!nativeCurrent())return null;runtimeRequired=true;
   const actual=stage.acquireLive(receipt,()=>mounted.revision);if(!actual)return null;lease=actual;
-  const sync=()=>live()&&!blocked&&!closing&&(!canonical||canonical.modelCurrent(false))&&actual.sync();
-  const runtime=Object.freeze({handoffMassif,session,actionReady,sync,frameToken:()=>live()&&!blocked?actual.frameToken():null,step(dt:number,helm:Helm,dir:NavPoint={x:0,z:0},sprint=false){
-   if(!stepReady()||!Number.isFinite(dt)||dt<=0)return false;stepExpeditionSession(session,dt,helm,dir,sprint);return sync();
+  const sync=()=>live()&&!blocked&&!closing&&nativeCurrent()&&(!canonical||canonical.modelCurrent(false))&&actual.sync();
+  const runtime=Object.freeze({handoffMassif,session,actionReady,sync,frameToken:()=>live()&&!blocked&&nativeCurrent()?actual.frameToken():null,step(dt:number,helm:Helm,dir:NavPoint={x:0,z:0},sprint=false){
+   if(!stepReady()||!Number.isFinite(dt)||dt<=0)return false;stepExpeditionSession(session,dt,helm,dir,sprint);nativeMutated();return sync();
   },interact(){if(!actionReady())return {ok:false,why:'Stage visuel indisponible.',visualReady:false};
    // A departure to another scene needs its own authentic preflight. Do not
    // mutate the real native dock anchor and then report an invisible success.
    if(nativeDentDockTarget(session)==='goulet')return {ok:false,why:'Le rendu de destination doit être préparé.',visualReady:true};
-   const result=interactNativeDent(session);return {...result,visualReady:sync()};},save,close,exportCopy,abandon});
+   const result=interactNativeDent(session);if(result.ok)nativeMutated();return {...result,visualReady:sync()};},save,close,exportCopy,abandon});
   if(canonical&&!canonical.bind(runtime,()=>stage.group())){actual.dispose();canonical.retire();return null;}return runtime;
  }
  return Object.freeze({session,acknowledged:()=>structuredClone(mounted),visualAdmission:()=>live()&&!blocked&&(runtimeRequired?gameReady():stage.valid(receipt)),activateRuntime,save,close,abandon,conflict:()=>blocked,exportCopy});
@@ -228,4 +230,49 @@ function createAdmission(gate:Gate,repo:Repo,parent:Object3D,options:AdmissionOp
    }};
   }catch{return null;}
  }};
+}
+
+/** Actual sealed Dent title resume, no ordinary slot or caller-issued authority. */
+export type DentResumeBinding=Readonly<{kind:'dent-resume';subject:Subject;raw:string}>;
+const dentResumeBindings=new WeakMap<DentResumeBinding,()=>boolean>(),dentResumeReservations=new WeakMap<Repo,object>();
+export function isCurrentDentResumeBinding(binding:DentResumeBinding){try{return dentResumeBindings.get(binding)?.()===true;}catch{return false;}}
+type ResumeAttempt={token:object;cancelled:boolean;binding?:DentResumeBinding;stage?:Stage;claim?:CanonicalAlpineClaim};
+export function createCanonicalDentResume(repo:Repo,host:CanonicalAlpineHost,options:AdmissionOptions={}){
+ if(!isDentLabRepository(repo)||!isCanonicalAlpineHost(host))throw Error('Propriétaire Dent non émis.');
+ let pending:ResumeAttempt|undefined,active:{attempt:ResumeAttempt;owner:NativeDentOwner}|undefined;
+ function retire(a:ResumeAttempt){
+  a.cancelled=true;if(a.binding)dentResumeBindings.delete(a.binding);
+  try{a.stage?.dispose();}catch{}try{a.claim?.retire();}catch{}try{if(a.binding)host.cancel(a.binding);}catch{}
+ }
+ function release(a:ResumeAttempt){if(dentResumeReservations.get(repo)===a.token)dentResumeReservations.delete(repo);}
+ function cancel(){if(pending)retire(pending);}
+ async function open(selected:ExpeditionRecord,explicit:boolean):Promise<NativeDentOwner|null>{
+  if(explicit!==true||pending||active||dentResumeReservations.has(repo))return null;
+  const a:ResumeAttempt={token:Object.freeze({}),cancelled:false};pending=a;dentResumeReservations.set(repo,a.token);
+  let expected:ExpeditionRecord,subject:Subject|undefined,installed=false,invalid=false;
+  const installing=()=>!a.cancelled&&!invalid&&pending===a&&dentResumeReservations.get(repo)===a.token;
+  const exact=()=>{if(!installing()||!subject)return false;try{if(saveExpedition(subject.session)===expected.primary)return true;}catch{}invalid=true;return false;};
+  async function readExact(){
+   if(!installing())return null;const observed=await repo.get(expected.id);
+   if(!installing()||!observed||!samePairRecord(observed,expected))return null;
+   const verified=await readDentLabCopies(observed);
+   if(!installing()||verified.kind!=='stable'||!samePairRecord(verified.sealed,expected)||saveExpedition(verified.session)!==expected.primary||!presentationNativeDent(verified.session))return null;
+   const again=await repo.get(expected.id);return installing()&&again&&samePairRecord(again,expected)?verified.session:null;
+  }
+  try{
+   expected=structuredClone(selected);if(!installing()||!validPairId(expected.id))return null;
+   const session=await readExact();if(!session)return null;
+   subject=Object.freeze({owner:Object.freeze({}),epoch:Object.freeze({}),session});
+   const binding:DentResumeBinding=Object.freeze({kind:'dent-resume',subject,raw:expected.primary});a.binding=binding;dentResumeBindings.set(binding,exact);
+   const stage=createExpeditionStaticStage(host.scene,()=>active?.attempt===a?subject!:exact()?subject!:null,options);a.stage=stage;
+   const [receipt,proof]=await Promise.all([stage.prepare(),host.prepare(binding)]);
+   if(!receipt||!proof||!exact()||!await readExact()||!exact()||!stage.valid(receipt)||!host.ready(proof,binding))return null;
+   const claim=host.claim(proof,binding);if(!claim)return null;a.claim=claim;
+   if(!stage.show(receipt)||!exact()||!claim.attachStage(()=>stage.group())||!stage.valid(receipt)||!claim.modelCurrent(true))return null;
+   if(!await readExact()||!exact()||!stage.valid(receipt)||!claim.modelCurrent(true)||!exact())return null;
+   const owner=nativeMount(subject,expected,repo,stage,receipt,()=>active?.attempt===a,()=>{if(active?.attempt===a)active=undefined;dentResumeBindings.delete(binding);release(a);},claim,true);
+   active={attempt:a,owner};installed=true;return owner;
+  }catch{return null;}finally{if(!installed){retire(a);release(a);}if(pending===a)pending=undefined;}
+ }
+ return Object.freeze({current:()=>active?.owner??null,open,cancel});
 }
