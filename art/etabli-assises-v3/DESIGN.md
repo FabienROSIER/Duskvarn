@@ -1,3 +1,13 @@
 # Assises d'établi, reconstruction V3
 Source publique .139 : I art/da-public-2212/etabli-reprise/Etabli-Reprise.blend ; II art/renforts-revision/AteliersAmeliorations.blend. Les quatre pieds bas sont communs aux deux, ~−0,117 m. Réutiliser les silhouettes exactes, pas l'ancien lot local perdu.
 La planche prospective décrit 41 modules rigides discrets (0–0,80 m ; pas de 20 mm), empreinte mesurée sur la face réelle de chaque pied, et un patin orientable distinct. Commencer par vérifier la plage sur des poses natives réelles. Toute géométrie visible finale doit être exportée depuis Blender, sans échelle verticale procédurale du bois. Distinguer les tolérances de montage et de contact ; la pente ne change ni l'achat ni la sauvegarde ancienne. Tester les contacts réels des 4 pieds, la non-intersection hors contact et la stabilité, rendu aperçu/construit identique, restauration, terrain plat et incliné, I et II. Refuser un choix inconnu hors gamme au lieu d'inventer une preuve.
+
+Relevé natif réel sur 8 graines : 78 038 poses de l’Établi admissibles, 29 871 pieds avec un jour central positif ; jour maxi mesuré 292,3 mm, écart local maxi 91,1 mm, pente locale maxi 0,4595. Le patin 56 mm est insuffisant pour certains appuis ; ajout d’un patin rigide Blender de 108 mm, sélectionné seulement si le premier ne permet pas le contact.
+
+## Fabrication et contrôle
+- 41 prolongateurs, deux patins (56 et 108 mm), 43 maillages rigides de 60 triangles chacun. Source et export Blender 4.3.2/I/O 4.3.47, texture JPEG authentique du pied d'origine, tous pivots identité.
+- Empreintes du GLB runtime : SHA256 865419dcd78866cc00435a64ef9694f958b8d7d26a1c3bc584fc7f2ec1743e4d (246 068 octets).
+- Source .blend SHA256 f211fb2d96e521153f68ab45a8a55d74d0bc15d45c8f067d1e6ed20f46e566a6 ; l'établi I de référence est conservé dans le fichier, masqué au rendu, non exporté dans le pack.
+- Plan natif : 78 038 poses admissibles d'origine conservées ; 29 871 pieds calés (22 755 patins 56 mm, 7 116 patins 108 mm). Jour résiduel échantillonné maxi 0,711 mm. Mesure CPU sur terrain natif (pas de promesse sur pixel).
+- Le studio studio-pente.png représente la pente réellement échantillonnée seed 233, pose (−28,−10), angle 225°. C'est une image Blender, distincte d'un essai navigateur.
+- Reproduction : depuis la racine, lancer Blender headless depuis la source publique avec art/etabli-assises-v3/fabriquer.py, puis node --experimental-strip-types art/etabli-assises-v3/studio-terrain.ts > /tmp/assises-v3-studio.json et blender -b art/etabli-assises-v3/Assises-Etabli-V3.blend --python art/etabli-assises-v3/studio.py -- /tmp/assises-v3-studio.json studio-pente.png.
