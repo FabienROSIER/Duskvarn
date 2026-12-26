@@ -24,4 +24,5 @@ export function bindTouchAction(button:HTMLButtonElement,activate:()=>void){
     activate();
   },{passive:false});
   button.addEventListener('click',activate);
+  return ()=>{press=undefined;}; // Retire a press crossing an exclusive owner freeze.
 }

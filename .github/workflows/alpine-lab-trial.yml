@@ -1,0 +1,35 @@
+name: Essais navigateur du Massif LAB
+on:
+  push:
+    branches:
+      - dot/lab-massif-closure-26dec
+permissions:
+  contents: read
+jobs:
+  alpine-trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - name: Vrais gestes et véritable rendu Alpine (aucun déploiement)
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: alpine-results.json
+        run: npx playwright test --config playwright.alpine-lab.config.ts --forbid-only --workers=1 --retries=0 --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: massif-lab-proof-${{ github.run_attempt }}
+          path: |
+            alpine-results.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7

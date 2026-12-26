@@ -1,0 +1,55 @@
+--- reparent130-red.log original sha256 b91d5d04d7c49465f2b41a6b1d2d42905bf726d685dd24b09dfc18f958825837 ---
+✖ the actual Continue listener combines .130 passive resume notice with LAB lock; passive frame placement remains after the only ordinary frame gate (3.94718ms)
+✖ native J2 occupied sole plane from .130 still works with shared LAB gather rules, no saved visual state or arbitrary-node gather command (98.986421ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 834.093322
+
+✖ failing tests:
+
+test at tests/massif-reparent-130.test.ts:5:1
+✖ the actual Continue listener combines .130 passive resume notice with LAB lock; passive frame placement remains after the only ordinary frame gate (3.94718ms)
+  AssertionError [ERR_ASSERTION]: the real Continue entry must refuse frozen owner before unlock, read or begin
+      at TestContext.<anonymous> (tests/massif-reparent-130.test.ts:8:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "$('continue').addEventListener('click',()=>{sounds.unlock();const old=getEntry();if(old?.state){if(begin(old.state,old.bytes,old.session,old.canRotate))feedback('Partie reprise, au moment exact de la sauvegarde.',true,true);}else if(old?.future||old?.divergent){showSave();openCarnets();}});",
+    expected: /\(\)=>\{if\(transferGate\.locked\(\)\)return;sounds\.unlock\(\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/massif-reparent-130.test.ts:14:1
+✖ native J2 occupied sole plane from .130 still works with shared LAB gather rules, no saved visual state or arbitrary-node gather command (98.986421ms)
+  AssertionError [ERR_ASSERTION]: shared LAB gather policy required
+      at TestContext.<anonymous> (tests/massif-reparent-130.test.ts:19:181)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+--- reparent130-first-green.log original sha256 8e22b9ac2798fb836011931be93e9a909dbf2643576cfc0356e4f71ba2839652 ---
+✔ the actual Continue listener combines .130 passive resume notice with LAB lock; passive frame placement remains after the only ordinary frame gate (3.37389ms)
+✔ native J2 occupied sole plane from .130 still works with shared LAB gather rules, no saved visual state or arbitrary-node gather command (74.185131ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 643.895095
