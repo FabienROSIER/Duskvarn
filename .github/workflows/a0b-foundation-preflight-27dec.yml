@@ -1,0 +1,54 @@
+name: A0b foundation preflight (diagnostic only)
+on:
+  push:
+    branches: [dot/a0b-foundation-preflight-27dec]
+permissions:
+  contents: read
+jobs:
+  chromium-foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies and actual Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Exact foundation identity
+        run: |
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+          sha256sum src/adventure-identity.ts src/adventure-ownership.ts src/adventure-storage.ts
+          npx playwright --version
+      - name: Run real isolated Chromium diagnostics
+        run: npx playwright test --config=playwright.a0b-foundation.config.ts --forbid-only --retries=0
+      - name: Verify exact diagnostic inventory and outcomes
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const report=JSON.parse(fs.readFileSync('a0b-preflight-report.json','utf8'));
+          const specs=[];
+          function walk(suite){specs.push(...(suite.specs??[]));for(const s of suite.suites??[])walk(s);}
+          for(const s of report.suites)walk(s);
+          const expected=6;
+          if(specs.length!==expected || specs.some(s=>s.tests.length!==1 || s.tests[0].status!=='expected' || s.tests[0].results.length!==1 || s.tests[0].results[0].status!=='passed') || report.errors?.length || report.stats.expected!==expected || report.stats.unexpected!==0 || report.stats.flaky!==0 || report.stats.skipped!==0){
+            console.error(JSON.stringify({stats:report.stats,specs:specs.map(s=>({title:s.title,tests:s.tests.map(t=>({status:t.status,results:t.results.map(r=>r.status)}))})),errors:report.errors}));
+            process.exit(1);
+          }
+          console.log('Exactly 6 diagnostic scenarios, each passed once.');
+          JS
+      - name: Retain diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a0b-foundation-preflight-${{ github.sha }}
+          path: |
+            a0b-preflight-report.json
+            test-results/a0b-foundation
+          if-no-files-found: warn
