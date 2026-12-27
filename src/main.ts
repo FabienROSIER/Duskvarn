@@ -27,7 +27,7 @@ import {canopyAssetBarrier,snapCanopySocket} from './auvent-display.ts';
 import {clochesQuayStatusHint} from './quai-cloches-blender.ts';
 import {canotAssetBarrier,canotEmbarkBarrier,canotRestorePolicy} from './canot-display.ts';
 import {cableCommandBlocked,heavyCableCommandBlocked,cableBuildBlocked,cableTransitBlocked} from './cable-model-guard.ts';
-import {atelierAssetBarrier} from './ateliers-display.ts';
+import {atelierAssetBarrier,benchPreviewII} from './ateliers-display.ts';
 import {constructionAssetBarrier,productionAssetBarrier,roofAssetBarrier} from './construction-display.ts';
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
 import {createPassiveNoticePlacement} from './passive-notice-placement.ts';
@@ -288,7 +288,7 @@ function reflectCatalogue(){
  $('build-title').textContent=movingSaw?'Déplacer la scierie '+(movingSaw.improved?'II':'I'):movingId?(mode==='casier'?'Déplacer le casier':'Déplacer l’établi'):catalogueBrowsing()?'Choisir un plan':j2Mode==='kit'?'Bâtir sur pilotis':j2Mode==='ramp'?'Relier une rampe':j2Mode==='extension'?'Prolonger le palier':'Bâtir au sol';
  $('build-options').setAttribute('aria-label',catalogueBrowsing()?'Plans de construction · défile pour parcourir les familles':'Plans et aide de construction');
  if(j2Mode){$('build-selected-name').textContent=j2Mode==='kit'?'Palier + pilotis':j2Mode==='ramp'?'Rampe liée':'Extension +1,50 m';$('build-selected-icon').setAttribute('href','#plan-j2-'+j2Mode);}
- else if(mode){const target=movingSaw?{name:'Scierie '+(movingSaw.improved?'II':'I'),icon:movingSaw.improved?'scierie2':'scierie'}:buildPlanIdentity(mode,!!s.atelier?.bench2);$('build-selected-name').textContent=target.name;$('build-selected-icon').setAttribute('href','#plan-'+target.icon);}
+ else if(mode){const target=movingSaw?{name:'Scierie '+(movingSaw.improved?'II':'I'),icon:movingSaw.improved?'scierie2':'scierie'}:movingId&&mode==='etabli'&&benchPreviewII(s,movingId)?{name:'Établi II',icon:'etabli2'}:buildPlanIdentity(mode,!!s.atelier?.bench2);$('build-selected-name').textContent=target.name;$('build-selected-icon').setAttribute('href','#plan-'+target.icon);}
 }
 /** Mirror only the native resolved shape in the existing plan. The catalogue
  * label resets when its preview is hidden; leave the direct button text node
@@ -694,7 +694,7 @@ function windowGuardName(){
 }
 function fenetreBlocked(){return started&&windowAssetBarrier(s,windowEntryOptions().modelReady,canvas.dataset.fenetreMounted,!!session.excursion,windowEntryOptions().shuttersReady);}
 function constructionBlocked(){return j6Blocked()||fenetreBlocked()||j3Blocked()||j2Blocked()||boisBlocked()||ateliersBlocked()||productionBlocked()||roofsBlocked()||canopyBlocked()||forgeModelBlocked()||metalBlocked();}
-function buildModelStatus(kind:Build,p?:Pose|P){
+function buildModelStatus(kind:Build,p?:Pose|P,sourceId=movingId){
   const d=canvas.dataset;
   if(kind==='fenetre')return d.fenetre==='indisponible'?'indisponible':d.fenetre==='blender'&&d.fenetrePreview==='blender'?'blender':'chargement';
   if(kind==='porte')return d.constructionBois;
@@ -707,14 +707,14 @@ function buildModelStatus(kind:Build,p?:Pose|P){
   if(kind==='casier')return isFloorMode()&&(d.ateliers!=='blender'||d.casier!=='blender')?
     (d.ateliers==='indisponible'||d.casier==='indisponible'?'indisponible':'chargement'):d.casier;
   if(kind==='etabli'){
-   const base=d.bench;
+   const base=benchPreviewII(s,sourceId)?d.ateliers:d.bench;
    if(base==='blender'&&p&&benchNeedsAssises({...p,a:'a'in p?p.a:angle},constructionGround(s,p.x,p.z),(x,z)=>constructionGround(s,x,z)))return d.benchAssises==='blender'?'blender':d.benchAssises==='indisponible'?'indisponible':'chargement';
    return base;
   }
   if(kind==='caillebotis')return p&&'angleSol' in p&&p.angleSol!==undefined?d.caillebotisTriangles:d.ateliers;
   return 'blender';
 }
-const buildModelMessage=(kind:Build,p?:Pose|P)=>kind==='fenetre'?windowModelNotice(buildModelStatus(kind,p)==='indisponible'):buildModelStatus(kind,p)==='indisponible'?
+const buildModelMessage=(kind:Build,p?:Pose|P,sourceId=movingId)=>kind==='fenetre'?windowModelNotice(buildModelStatus(kind,p,sourceId)==='indisponible'):buildModelStatus(kind,p,sourceId)==='indisponible'?
   'Modèle 3D indisponible · réessaie depuis Pause.':'Modèle 3D en chargement · attends avant de construire.';
 function constructionUnavailable(){
   return canvas.dataset.constructionBois==='indisponible'?'Modèle 3D indisponible · réessaie depuis Pause.':'Modèle 3D en chargement · attends avant de construire.';
@@ -1292,17 +1292,18 @@ function renderGhost(inFrame=false){
     const p=shown.pose??{...raw,a:angle};
     if(!unavailable&&cableBuildBlocked(s,cableAssetsReady(),kind,p))
       shown=movePreview.show(s,movingId,raw,angle,!!liaisonActive(),cableModelMessage());
-    ferrurePreviewValid=false;scene.setGhost?.(kind,p,p.a,shown.ok,undefined,saw||crate?{owner:s,id:b.id,plan:shown.plan}:undefined);
+    ferrurePreviewValid=false;scene.setGhost?.(kind,p,p.a,shown.ok,undefined,{owner:s,id:b.id,plan:shown.plan});
     const status=$('build-placement-status'),label=shown.ok?'0 matériaux · Déplacement possible':shown.why;
     if(status.textContent!==label)status.textContent=label;status.dataset.valid=String(shown.ok);
     updateAnchorStatus(shown.anchor,shown.ok);updatePlaceAppearance(shown.ok);
     // A native valid plan is not itself a drawn saw preview. In the synchronous
     // RAF defer the positive update until render returns; outside RAF disable
     // immediately. Never re-enable here for saw.
-    if(crate)$<HTMLButtonElement>('place').disabled=true;
+    if(crate||kind==='etabli')$<HTMLButtonElement>('place').disabled=true;
     else if(!saw||!inFrame||!shown.plan)$<HTMLButtonElement>('place').disabled=saw||!shown.plan;
     if(saw&&!inFrame)syncSawmillMoveUI();
     if(crate&&!inFrame)syncCrateMoveUI();
+    if(kind==='etabli'&&!inFrame)syncBenchMoveUI();
     return;
   }
   const resolved=mode?resolvePlace():null,p=resolved?.pose??null;
@@ -1314,6 +1315,14 @@ function renderGhost(inFrame=false){
 function syncSawmillMoveUI(){
   if(!movingId||mode!=='scierie')return;
   const shown=movePreview.current(),plan=shown?.plan,ready=!!plan&&!blocked()&&!document.hidden&&scene.sawmillMoveReady(s,plan);
+  $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);
+  const status=$('build-placement-status');status.dataset.valid=String(ready);
+  const label=ready?'0 matériaux · Déplacement possible':shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
+  if(status.textContent!==label)status.textContent=label;
+}
+function syncBenchMoveUI(){
+  if(!movingId||mode!=='etabli')return;
+  const shown=movePreview.current(),plan=shown?.plan,ready=!!plan&&!blocked()&&!document.hidden&&scene.benchMoveReady(s,plan);
   $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);
   const status=$('build-placement-status');status.dataset.valid=String(ready);
   const label=ready?'0 matériaux · Déplacement possible':shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
@@ -1337,7 +1346,7 @@ function prepareBuild(selected?:Build){
 }
 function prepareMove(id:string){
   if(session.excursion||blocked()||!buildingMoveEligibility(s,id).ok)return;
-  const b=s.buildings.find(x=>x.id===id);if(!b||(b.kind!=='etabli'&&b.kind!=='scierie'&&b.kind!=='casier')||buildModelStatus(b.kind)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,id)||b.kind==='casier'&&!scene.crateMoveSourceReady(s,id))return;
+  const b=s.buildings.find(x=>x.id===id);if(!b||(b.kind!=='etabli'&&b.kind!=='scierie'&&b.kind!=='casier')||buildModelStatus(b.kind,undefined,b.id)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,id)||b.kind==='casier'&&!scene.crateMoveSourceReady(s,id))return;
   lockControls();watching=null;movePreview.clear();resetFloorMode();resetJ2Mode();buildCatalogue.reset();
   movingId=id;moveLinked=false;mode=b.kind;placement={x:b.x,z:b.z};angle=b.a;allowCrate=false;useMetalFeet=false;explicitAlignment=false;
   construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
@@ -1409,9 +1418,9 @@ function applyBuild(){
   if(movingId){
     const shown=movePreview.current(),point=shown?.plan?.pose;
     const source=s.buildings.find(b=>b.id===movingId),kind=source?.kind;
-    if(!point||(kind!=='etabli'&&kind!=='scierie'&&kind!=='casier')||mode!==kind||buildModelStatus(kind)!=='blender'||cableBuildBlocked(s,cableAssetsReady(),kind,point)||kind==='scierie'&&(document.hidden||!shown?.plan||!scene.sawmillMoveReady(s,shown.plan))||kind==='casier'&&(document.hidden||!shown?.plan||!scene.crateMoveReady(s,shown.plan))){movePreview.clear();renderGhost();hud();return;}
+    if(!point||(kind!=='etabli'&&kind!=='scierie'&&kind!=='casier')||mode!==kind||buildModelStatus(kind)!=='blender'||cableBuildBlocked(s,cableAssetsReady(),kind,point)||kind==='scierie'&&(document.hidden||!shown?.plan||!scene.sawmillMoveReady(s,shown.plan))||kind==='casier'&&(document.hidden||!shown?.plan||!scene.crateMoveReady(s,shown.plan))||kind==='etabli'&&(document.hidden||!shown?.plan||!scene.benchMoveReady(s,shown.plan))){movePreview.clear();renderGhost();hud();return;}
     if(kind==='etabli'&&benchNeedsAssises(point,constructionGround(s,point.x,point.z),(x,z)=>constructionGround(s,x,z))&&!scene.benchAssisePreviewReady(s,point)){feedback('Attends les assises Blender de l’établi.',false);renderGhost();hud();return;}
-    const result=movePreview.confirm(s,movingId,kind==='scierie'?plan=>!document.hidden&&!blocked()&&scene.sawmillMoveReady(s,plan):kind==='casier'?plan=>!document.hidden&&!blocked()&&scene.crateMoveReady(s,plan):undefined);
+    const result=movePreview.confirm(s,movingId,kind==='scierie'?plan=>!document.hidden&&!blocked()&&scene.sawmillMoveReady(s,plan):kind==='casier'?plan=>!document.hidden&&!blocked()&&scene.crateMoveReady(s,plan):plan=>!document.hidden&&!blocked()&&scene.benchMoveReady(s,plan));
     if(result.ok){scene.gesture(s,'build',point);cancelBuild();}
     outcome(result,'poser');renderGhost();hud();return;
   }
@@ -2260,9 +2269,9 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       if(b.kind==='etabli'||b.kind==='scierie'){
         const eligibility=buildingMoveEligibility(s,b.id),move=document.createElement('button');
         move.type='button';move.dataset.moveBuilding=b.id;move.textContent='Déplacer / pivoter · 0 matériau';
-        move.disabled=!eligibility.ok||buildModelStatus(b.kind)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,b.id);
-        if(move.disabled)move.title=eligibility.ok?(b.kind==='scierie'?'Attends le vrai bâti Blender de la scierie.':buildModelMessage('etabli')):eligibility.why;
-        move.onclick=()=>{if(!book.open||session.excursion||!buildingMoveEligibility(s,b.id).ok||buildModelStatus(b.kind)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,b.id))return;book.close();prepareMove(b.id);};
+        move.disabled=!eligibility.ok||buildModelStatus(b.kind,undefined,b.id)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,b.id);
+        if(move.disabled)move.title=eligibility.ok?(b.kind==='scierie'?'Attends le vrai bâti Blender de la scierie.':buildModelMessage('etabli',undefined,b.id)):eligibility.why;
+        move.onclick=()=>{if(!book.open||session.excursion||!buildingMoveEligibility(s,b.id).ok||buildModelStatus(b.kind,undefined,b.id)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,b.id))return;book.close();prepareMove(b.id);};
         card.append(move);
       }
       const recycle=document.createElement('details'),label=document.createElement('summary');
@@ -2762,7 +2771,7 @@ function frame(now:number){
     if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});
     else scene.draw(s,dt,rendered);
     if(j6FeatureEnabled)j6UI?.frame();
-    syncSawmillMoveUI();syncCrateMoveUI();
+    syncSawmillMoveUI();syncCrateMoveUI();syncBenchMoveUI();
     if(manualActive){const t=manualTicket();if(t){const p=t.resolution.pose;const ready=checkBuild('caillebotis',p,p.a,allowCrate).ok&&!cableBuildBlocked(s,cableAssetsReady(),'caillebotis',p)&&scene.manualDeckReady(s,t);$<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);}else manualWaiting();}
     syncMountedAxeUi(); // actual mounted gear is published by the just-rendered frame
     syncGearHud(true);

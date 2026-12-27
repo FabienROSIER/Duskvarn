@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newWorld,constructionGround,serialize} from '../src/world.ts';
 import {J2,planPlatform,worldPoint,type Platform,type Ground} from '../src/construction-elevation.ts';
-import {frame} from '../src/solides.ts';
+import {frame,PLAYER_CLEARANCE} from '../src/solides.ts';
 import {J3,planExtension,validateExtension,terraceHeight,advanceTerrace,type TerraceWalker} from '../src/construction-extension.ts';
 const flat=()=>2;
 const near=(a:number,b:number)=>Math.abs(a-b)<1e-8;
@@ -72,4 +72,14 @@ test('J3 no side or rear entry from ground, no underpass, rails, no diagonal cor
  assert.ok(move(p,e,walker(p,.35,J2.frontClear,'deck'),-.15,-.1).blocked,'exact corner starting on the threshold cannot cut the wing');
  assert.ok(move(p,e,walker(p,.20,J2.frontClear-.1,'deck'),.15,.1).blocked,'reverse exact corner cannot cut the wing');
  const bad=move(p,{...e,feet:e.feet.slice(0,3)},walker(p,0,0,'deck'),0,1);assert.ok(bad.blocked);
+});
+
+test('J3 trace portrait #275 : une tolérance de navigation ne garantit pas le dégagement latéral',()=>{
+ const s=newWorld(42),before=serialize(s),g=(x:number,z:number)=>constructionGround(s,x,z),r=planPlatform({x:-18.5,z:7.5,a:0},g);assert.ok(r.ok,r.why);
+ const e=planExtension(r.platform,g);assert.ok(e.ok,e.why);
+ const x=.6221067854021953,blockedZ=-2.535448466170327,retryZ=-2.687183446;
+ assert.ok(Math.abs(blockedZ+2.75)<.22);assert.ok(blockedZ>J2.toe-PLAYER_CLEARANCE);
+ const from=walker(r.platform,x,blockedZ),blocked=move(r.platform,e.platform,from,-J2.probe,0,g);assert.ok(blocked.blocked);assert.deepEqual(blocked.walker,from);
+ for(const z of [retryZ,-2.75,J2.toe-PLAYER_CLEARANCE]){assert.ok(z<=J2.toe-PLAYER_CLEARANCE);let w=walker(r.platform,x,z);for(let i=0;i<8;i++){const m=move(r.platform,e.platform,w,-J2.probe,0,g);assert.ok(!m.blocked);w=m.walker;}assert.ok(Math.abs(w.x-r.platform.pose.x)<.22);assert.equal(w.z,r.platform.pose.z+z);}
+ assert.equal(serialize(s),before);
 });

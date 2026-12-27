@@ -26,7 +26,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390},{width:1280
   for(const family of expected){
    const section=rendered.find(f=>f.id===family.id)!;expect(section.label).toBe(family.label);expect(section.cards.map(c=>c.kind)).toEqual(family.plans.map(p=>p.kind));
    for(const plan of family.plans){
-    const card=section.cards.find(c=>c.kind===plan.kind)!;expect(card.buttonKind).toBe(plan.kind);expect(card.visible).toBe(true);expect(card.description).toBe('build-card-meta-'+plan.kind);expect(card.icon).toBe('#plan-'+(plan.kind==='etabli'?'etabli2':plan.kind));expect(card.cost).toBe(plan.cost);if(plan.kind!=='j2-kit'&&plan.kind!=='j2-ramp'&&plan.kind!=='j2-extension')expect(plan.cost).toBe(costText(costs[plan.kind]));expect(card.width).toBeGreaterThanOrEqual(44);expect(card.height).toBeGreaterThanOrEqual(44);expect(section.headingBottom).toBeLessThan(card.y);
+    const card=section.cards.find(c=>c.kind===plan.kind)!;expect(card.buttonKind).toBe(plan.kind);expect(card.visible).toBe(true);expect(card.description).toBe('build-card-meta-'+plan.kind);expect(card.icon).toBe('#plan-'+plan.kind);if(plan.kind==='etabli'){expect(card.icon).toBe('#plan-etabli');expect(card.detail).toBe('Plans II appris');}expect(card.cost).toBe(plan.cost);if(plan.kind!=='j2-kit'&&plan.kind!=='j2-ramp'&&plan.kind!=='j2-extension')expect(plan.cost).toBe(costText(costs[plan.kind]));expect(card.width).toBeGreaterThanOrEqual(44);expect(card.height).toBeGreaterThanOrEqual(44);expect(section.headingBottom).toBeLessThan(card.y);
     if(plan.detail)expect(card.detail).toBe(plan.kind==='j2-ramp'?'Approche un palier sans rampe (≤3,5 m)':plan.detail);else expect(card.detailHidden).toBe(true);
    }
   }
