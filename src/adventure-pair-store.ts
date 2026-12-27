@@ -3,7 +3,7 @@
 import {catalogueDatabase,type AlpineKind,type StorageProfile,type StorageUnknown} from './adventure-storage.ts';
 import {stageIdFor,parseIdentityEnvelope,type Identity,OUTER_COMPOSITE_MAX,PAIR_12_MAX} from './adventure-identity.ts';
 import {readIdentifiedDentSave,identityOf,sameIdentity} from './adventure-codec.ts';
-import {expeditionCodecCurrent,expeditionJ6Forward,legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
+import {expeditionCodecCurrent,expeditionCodecOptions,expeditionNeedsJ6,expeditionJ6Forward,legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
 
 export type PairSeal=Readonly<{revision:number;parent:string|null;digest:string}>;
@@ -77,6 +77,57 @@ export async function readIdentifiedDentPair(observed:unknown,profile:StoragePro
   if(!expeditionCodecCurrent(provider,primary,backup))return preserve(row,'codec');
   return Object.freeze({kind:'stable',row,identity:pi.identity,session:newer.session});
  }catch{return preserve(row??opaqueSnapshot(observed),'codec');}
+}
+
+/** A pure preparation cannot reactivate a renderer revoked during native decode
+ * or hashing. The caller still owes current-owner and exact-row CAS checks. */
+function candidateAdmission(provider:ExpeditionCodecProvider,...raws:string[]){
+ const requires=raws.some(expeditionNeedsJ6);let revoked=false;
+ const codec:ExpeditionCodecProvider=()=>{
+  const options=expeditionCodecOptions(provider);
+  if(requires&&options.j6LiveLabCodec!==true)revoked=true;
+  return revoked?{}:options;
+ };
+ return {codec,current:()=>!requires||codec().j6LiveLabCodec===true&&!revoked};
+}
+/** Prepare an immutable native Dent genesis pair. Neither this candidate nor a
+ * null result is a storage observation, ACK, permit, or permission to write. */
+export async function prepareIdentifiedDentGenesis(raw:string,profile:StorageProfile,provider:ExpeditionCodecProvider=legacyExpeditionCodec):Promise<SealedPair|null>{
+ try{
+  const parsed=parseIdentityEnvelope(raw,'dent');if(parsed.kind!=='identified')return null;
+  const admission=candidateAdmission(provider,raw),native=readIdentifiedDentSave(raw,admission.codec);
+  if(native.kind!=='composite'||!sameIdentity(identityOf(native.session),parsed.identity)||!admission.current())return null;
+  const id=parsed.identity.stageId,origin='avent-'+parsed.identity.adventureId;
+  const seal=await computeIdentifiedPairSeal(profile,'dent',id,origin,1,null,raw);
+  if(!admission.current())return null;
+  const candidate:SealedPair=Object.freeze({schema:1,id,origin,revision:1,primary:raw,backup:raw,primarySeal:seal,backupSeal:seal});
+  const checked=await readIdentifiedDentPair(candidate,profile,admission.codec);
+  return checked.kind==='stable'&&sameIdentifiedPair(candidate,checked.row)&&admission.current()?candidate:null;
+ }catch{return null;}
+}
+export type PreparedDentRevision=Readonly<{row:SealedPair;unchanged:boolean}>;
+/** The expected historical row is detached synchronously. A later caller/data
+ * mutation cannot swap its bytes under SHA; the actual writer must compare the
+ * original exact observation in its transaction. Null is not a storage outcome. */
+export async function prepareIdentifiedDentRevision(observed:unknown,nextRaw:string,profile:StorageProfile,provider:ExpeditionCodecProvider=legacyExpeditionCodec):Promise<PreparedDentRevision|null>{
+ try{
+  const expected=snapshot(observed);if(!expected)return null;
+  const next=parseIdentityEnvelope(nextRaw,'dent');if(next.kind!=='identified')return null;
+  const admission=candidateAdmission(provider,expected.primary,expected.backup,nextRaw);
+  const old=await readIdentifiedDentPair(expected,profile,admission.codec);
+  if(old.kind!=='stable'||!sameIdentifiedPair(expected,old.row)||!sameIdentity(old.identity,next.identity)||!admission.current())return null;
+  // Match historical write refusal at exhausted revision; read/export remain available.
+  if(expected.revision>=Number.MAX_SAFE_INTEGER)return null;
+  // Byte-identical no-op is requalified, never re-sealed or incremented.
+  if(nextRaw===expected.primary)return Object.freeze({row:expected,unchanged:true});
+  const native=readIdentifiedDentSave(nextRaw,admission.codec);
+  if(native.kind!=='composite'||!sameIdentity(identityOf(native.session),old.identity)||!forward(old.session,native.session)||!admission.current())return null;
+  const r=expected.revision+1,seal=await computeIdentifiedPairSeal(profile,'dent',expected.id,expected.origin,r,expected.primarySeal.digest,nextRaw);
+  if(!admission.current())return null;
+  const candidate:SealedPair=Object.freeze({schema:1,id:expected.id,origin:expected.origin,revision:r,primary:nextRaw,backup:expected.primary,primarySeal:seal,backupSeal:expected.primarySeal});
+  const checked=await readIdentifiedDentPair(candidate,profile,admission.codec);
+  return checked.kind==='stable'&&sameIdentifiedPair(candidate,checked.row)&&admission.current()?Object.freeze({row:candidate,unchanged:false}):null;
+ }catch{return null;}
 }
 
 const STORE='carnets',INDEX='origine',DEFAULT_TIMEOUT=5000;

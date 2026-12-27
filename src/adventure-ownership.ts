@@ -36,9 +36,12 @@ export type OwnerLease=Readonly<{
  drain():Promise<boolean>;
  releaseAfterRetire():Promise<boolean>;
 }>;
-const owners=new WeakSet<object>(),stages=new WeakSet<object>();
+const owners=new WeakSet<object>(),stages=new WeakSet<object>(),stageOwners=new WeakMap<object,OwnerLease>();
 export const isOwnerLease=(value:unknown):value is OwnerLease=>reference(value)&&owners.has(value);
 export const isStageClaim=(value:unknown):value is StageClaim=>reference(value)&&stages.has(value);
+/** Immutable issuer relation only; callers still require both live guards and
+ * exact stage/session/writer matches. Separate genuine leases are not composable. */
+export const claimBelongsToLease=(claim:unknown,lease:unknown):boolean=>isStageClaim(claim)&&isOwnerLease(lease)&&stageOwners.get(claim)===lease;
 
 /** Keep the Web Locks request unsettled until release. A delayed or invalid
  * callback can never resurrect a stopped attempt. Completion/rejection without
@@ -118,7 +121,7 @@ export function createAdventureOwnership(manager:OwnershipLockManager|null=defau
     await Promise.all(pending);drained=true;return true;
    }
    api=Object.freeze({current:live,matches:(s:string,w:object,r:object)=>live()&&stageId===s&&session===w&&writer===r,run,retire,drain}) as StageClaim;
-   stages.add(api);stage={api,ordinary,drained:()=>drained};return api;
+   stages.add(api);stageOwners.set(api,lease);stage={api,ordinary,drained:()=>drained};return api;
   }
   function releaseSlotAfterRetire():Promise<boolean>{
    if(slotDetach)return slotDetach;

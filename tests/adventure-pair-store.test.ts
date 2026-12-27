@@ -50,3 +50,38 @@ test('four same-seed identified adventurers have independent IDs and exact produ
  const p=repo(f);for(const [i,u]of uuids.entries()){const result=await p.lookup(u);assert.equal(result.kind,'stable');assert.equal(result.identity.adventureId,u);assert.equal(result.session.cloches.world.seed,42);assert.equal(result.row.primary,(f.rows[i] as any).primary);}assert.equal((await p.list()).observations.length,4);
  const lab=new DB(),a=raw();lab.rows=[row(a,a,'duskvarn-j6-lab-dent-identity-pair-v1')];const lp=P.makeIdentifiedDentRepository(P.createIdentifiedPairDriver(lab.factory(),'j6-lab','dent'));const read=await lp.lookup(uuid);assert.equal(read.kind,'stable');assert.equal(lab.openedName,catalogueDatabase('identified','dent','j6-lab'));assert.equal((await P.readIdentifiedDentPair(read.row,profile)).kind,'preserve');assert.equal(JSON.parse((await lp.exportExact(read.row))!).format,'duskvarn-j6-lab-dent-identity-pair.v1');});
 test('opaque structured metadata in catalogue remains detached, no playable export from an opaque row',async()=>{const f=new DB(),r={...row(raw()),extra:{n:2n,data:Uint8Array.of(0,255)}};f.rows=[r];const p=repo(f);const result=await p.list();assert.equal(result.kind,'present');assert.deepEqual(result.observations,[r]);assert.notEqual(result.observations[0],r);assert.equal((await p.lookup(uuid)).kind,'preserve');assert.equal(await p.exportExact(r as any),null);});
+
+test('prepared Dent genesis is a frozen exact native pair candidate with deterministic keys, profile seal and no writes',async()=>{
+ const rawBytes=raw(),genesis=await P.prepareIdentifiedDentGenesis(rawBytes,profile);
+ assert.ok(genesis);assert.deepEqual(genesis,row(rawBytes));assert.ok(Object.isFrozen(genesis));assert.ok(Object.isFrozen(genesis.primarySeal));assert.equal(genesis.primary,genesis.backup);assert.equal(genesis.primarySeal,genesis.backupSeal);
+ assert.equal((await P.readIdentifiedDentPair(genesis,profile)).kind,'stable');
+ const lab=await P.prepareIdentifiedDentGenesis(rawBytes,'j6-lab');assert.ok(lab);assert.deepEqual(lab,row(rawBytes,rawBytes,'duskvarn-j6-lab-dent-identity-pair-v1'));assert.notEqual(lab.primarySeal.digest,genesis.primarySeal.digest);
+ const bad=JSON.parse(payload());bad.modules.dent.data.seen='yes';const invalid=encodeIdentityEnvelope(identity,JSON.stringify(bad));
+ assert.equal(await P.prepareIdentifiedDentGenesis(invalid,profile),null);assert.equal(await P.prepareIdentifiedDentGenesis(payload(),profile),null);assert.equal(await P.prepareIdentifiedDentGenesis(rawBytes,'wrong' as any),null);
+});
+test('prepared revision preserves old primary and exact old seal as backup; no-op does not increment or reseal',async()=>{
+ const {stepExpeditionSession}=await import('../src/expedition-session.ts');const a=raw(),old=row(a),original=structuredClone(old),noOp=await P.prepareIdentifiedDentRevision(old,a,profile);assert.ok(noOp);assert.equal(noOp.unchanged,true);assert.deepEqual(noOp.row,old);assert.notEqual(noOp.row,old);assert.ok(Object.isFrozen(noOp.row.primarySeal));
+ const s=readIdentifiedDentSave(a);assert.ok('session'in s);stepExpeditionSession(s.session,1/30,{steer:0,throttle:0});const b=saveIdentifiedExpedition(s.session),r2=await P.prepareIdentifiedDentRevision(old,b,profile);assert.ok(r2);assert.equal(r2.unchanged,false);assert.equal(r2.row.revision,2);assert.equal(r2.row.backup,a);assert.deepEqual(r2.row.backupSeal,old.primarySeal);assert.deepEqual(r2.row.primarySeal,seal(2,old.primarySeal.digest,b));assert.deepEqual(old,original);
+ stepExpeditionSession(s.session,1/30,{steer:0,throttle:0});const c=saveIdentifiedExpedition(s.session),r3=await P.prepareIdentifiedDentRevision(r2.row,c,profile);assert.ok(r3);assert.equal(r3.row.revision,3);assert.equal(r3.row.backup,b);assert.deepEqual(r3.row.backupSeal,r2.row.primarySeal);assert.deepEqual(r3.row.primarySeal,seal(3,r2.row.primarySeal.digest,c));assert.equal((await P.readIdentifiedDentPair(r3.row,profile)).kind,'stable');
+});
+test('pure revision refuses forged old seal, mixed full identity, native time rollback, cross-profile and overflow',async()=>{
+ const a=raw(),old=row(a),otherRaw=encodeIdentityEnvelope({...identity,adventureId:other,stageId:stageIdFor(other,'dent'),parent:{...identity.parent!,adventureId:other,stageId:stageIdFor(other,'ordinary')}},payload());
+ const otherParent=encodeIdentityEnvelope({...identity,parent:{...identity.parent!,evidence:{...identity.parent!.evidence,digest:'b'.repeat(64)}}},payload());
+ assert.equal(await P.prepareIdentifiedDentRevision(old,otherRaw,profile),null);assert.equal(await P.prepareIdentifiedDentRevision(old,otherParent,profile),null);assert.equal(await P.prepareIdentifiedDentRevision(old,a,'j6-lab'),null);assert.equal(await P.prepareIdentifiedDentRevision({...old,primarySeal:{...old.primarySeal,digest:'0'.repeat(64)}},a,profile),null);
+ const {stepExpeditionSession}=await import('../src/expedition-session.ts');const s=readIdentifiedDentSave(a);assert.ok('session'in s);stepExpeditionSession(s.session,1/30,{steer:0,throttle:0});const b=saveIdentifiedExpedition(s.session),r2=await P.prepareIdentifiedDentRevision(old,b,profile);assert.ok(r2);assert.equal(await P.prepareIdentifiedDentRevision(r2.row,a,profile),null);
+ const max=Number.MAX_SAFE_INTEGER,prior=seal(max-1,'a'.repeat(64),a),maxRow={...old,revision:max,primarySeal:seal(max,prior.digest,a),backupSeal:prior};assert.equal((await P.readIdentifiedDentPair(maxRow,profile)).kind,'stable');assert.equal(await P.prepareIdentifiedDentRevision(maxRow,b,profile),null);assert.equal(await P.prepareIdentifiedDentRevision(maxRow,a,profile),null);
+});
+test('pure candidate uses detached initial row when caller mutates during SHA, not later mutable input',async()=>{
+ const a=raw(),old=row(a),pending=P.prepareIdentifiedDentRevision(old,a,profile);old.primary='opaque after call';old.primarySeal.digest='0'.repeat(64);const candidate=await pending;assert.ok(candidate);assert.equal(candidate.row.primary,a);assert.equal(candidate.row.primarySeal.digest,seal(1,null,a).digest);assert.equal(candidate.unchanged,true);
+});
+test('genuine paid Dent J6 provider revoked while candidate SHA runs refuses genesis, revision and byte-identical no-op',async()=>{
+ const {makeJ6MassifCrossFixture}=await import('./j6-massif-cross-fixture.ts');const f=await makeJ6MassifCrossFixture(),a=encodeIdentityEnvelope(identity,f.dentRow.primary),live={j6LiveLabCodec:true} as const;
+ const stable=await P.prepareIdentifiedDentGenesis(a,profile,()=>live);assert.ok(stable);const accepted=await P.prepareIdentifiedDentRevision(stable,a,profile,()=>live);assert.ok(accepted?.unchanged);
+ assert.equal(await P.prepareIdentifiedDentGenesis(a,profile),null);assert.equal(await P.prepareIdentifiedDentRevision(stable,a,profile),null);
+ let current=true;const provider=()=>current?live:{};const pending=P.prepareIdentifiedDentGenesis(a,profile,provider);current=false;assert.equal(await pending,null);
+ current=true;const noOp=P.prepareIdentifiedDentRevision(stable,a,profile,provider);current=false;assert.equal(await noOp,null);
+ let calls=0;assert.equal(await P.prepareIdentifiedDentGenesis(a,profile,()=>++calls===2?{}:live),null);assert.ok(calls>=2);
+ calls=0;assert.equal(await P.prepareIdentifiedDentRevision(stable,a,profile,()=>++calls===2?{}:live),null);assert.ok(calls>=2);
+ const native=readIdentifiedDentSave(a,()=>live);assert.ok('session'in native);native.session.cloches.world.bag.bois++;const b=saveIdentifiedExpedition(native.session,()=>live);
+ current=true;const candidate=P.prepareIdentifiedDentRevision(stable,b,profile,provider);current=false;assert.equal(await candidate,null);
+});
