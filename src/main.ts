@@ -30,7 +30,7 @@ import {cableCommandBlocked,heavyCableCommandBlocked,cableBuildBlocked,cableTran
 import {atelierAssetBarrier,benchPreviewII} from './ateliers-display.ts';
 import {constructionAssetBarrier,productionAssetBarrier,roofAssetBarrier} from './construction-display.ts';
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
-import {createPassiveNoticePlacement} from './passive-notice-placement.ts';
+import {createPassiveNoticePlacement,passiveNoticeHintPolicy} from './passive-notice-placement.ts';
 import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,clochesFootHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
@@ -2784,7 +2784,8 @@ function frame(now:number){
       if(hudDue||noticeDirty||poseStamp!==noticePoseStamp){
         noticeDirty=false;noticePoseStamp=poseStamp;
         const bounds=scene.passiveNoticeBounds(s);
-        noticePlacement.place(bounds,canvas,hint.textContent?.trim()==='Explore le littoral et les sous-bois.');
+        const noticeHint=passiveNoticeHintPolicy(hint.textContent??'',!buildActive()&&firstNightPreparation(s)==='voile'&&dist(s.rack,s.player)>4.4);
+        noticePlacement.place(bounds,canvas,noticeHint.moveHint,noticeHint.wrapNotice);
       }
     }else if(noticePlacement.active()){noticePlacement.clear();noticeDirty=true;noticePoseStamp='';}
     localSupplyUI.check(); // only checks an existing ticket, never prepares one on a frame

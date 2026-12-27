@@ -1,5 +1,6 @@
 import {expect,test} from '@playwright/test';
 import {assemble,canPlace,newWorld,place,serialize} from '../src/world.ts';
+import {createHash} from 'node:crypto';
 const key='duskvarn-v1-1';
 
 function fixture(){
@@ -21,22 +22,32 @@ test('l’aperçu et le vrai établi partagent la silhouette, puis le pic survit
   try{
     const p=await c.newPage(),error:string[]=[];
     const {s}=fixture();p.on('pageerror',e=>error.push(e.message));
+    const pack=/\/assets\/ateliers-ameliorations-[^?]+\.glb(?:\?.*)?$/;let packRequests=0;
+    p.on('request',request=>{if(pack.test(request.url()))packRequests++;});
+    expect(s.buildings).toHaveLength(0);
     await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
-    await p.goto('/');await p.locator('#continue').tap();
+    await p.goto('/');await expect(p.locator('#opening-view')).toHaveAttribute('data-presented',/\d+/);
+    await expect(p.locator('#continue')).toBeEnabled();
+    expect(packRequests).toBe(0);await expect(p.locator('#scene')).toHaveAttribute('data-station-upgrades','attente');
+    await p.locator('#continue').tap();
     await p.locator('#build').tap();await p.locator('[data-build=etabli]').tap();
     const canvas=p.locator('canvas');
     await expect(canvas).toHaveAttribute('data-bench-preview','blender',{timeout:14000});
     await p.screenshot({path:info.outputPath('etabli-avant-pose.png')});
-    await p.locator('#rotate').tap();await p.locator('#place').tap();
+    expect(packRequests).toBe(0);await expect(canvas).toHaveAttribute('data-station-upgrades','attente');
+    await p.locator('#rotate').tap();const packResponse=p.waitForResponse(r=>pack.test(r.url())&&r.ok());await p.locator('#place').tap();
+    const bytes=await (await packResponse).body();expect(bytes.length).toBe(818108);expect(createHash('sha256').update(bytes).digest('hex')).toBe('129289e317cd225755a77ab30b89e7edc2be20ed747efffe268e37b0e148f2b2');
+    await expect(canvas).toHaveAttribute('data-station-upgrades','blender');expect(packRequests).toBe(1);
     await expect(canvas).toHaveAttribute('data-bench','blender');
     await expect(p.locator('#build-panel')).toBeHidden();
     await p.screenshot({path:info.outputPath('etabli-pose.png')});
     await p.locator('#craft').tap();
     await expect(p.locator('#station')).toContainText('Établi accessible');
     await p.getByRole('button',{name:'Établi',exact:true}).tap();
-    await p.locator('[data-recipe=pic]').tap();
+    await p.locator('[data-recipe=pic]').tap();expect(packRequests).toBe(1);
     await p.reload();await p.locator('#continue').tap();
     await expect(canvas).toHaveAttribute('data-bench','blender',{timeout:14000});
+    await expect(canvas).toHaveAttribute('data-station-upgrades','blender');expect(packRequests).toBe(2);
     const save=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)!),key);
     expect(save.atelier.pic).toBe(true);
     expect(save.buildings.filter((x:{kind:string})=>x.kind==='etabli')).toHaveLength(1);

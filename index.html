@@ -48,6 +48,8 @@
     <symbol id="i-right" viewBox="0 0 24 24"><path d="m16 4 5 5-5 5m5-5H11c-4.8 0-7 3.7-7 8v2"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 6v8M6 10h8"/></symbol>
+    <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8"/></symbol>
   </svg>
 
   <canvas id="scene" aria-label="Île de Duskvarn : terrain de jeu en trois dimensions" tabindex="0"></canvas>
@@ -114,8 +116,8 @@
   <nav class="cameras glass" aria-label="Caméra">
     <button id="camera-left" class="icon-button" aria-label="Tourner la caméra à gauche" title="Tourner la caméra à gauche"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
     <button id="camera-right" class="icon-button" aria-label="Tourner la caméra à droite" title="Tourner la caméra à droite"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
-    <button id="camera-in" class="icon-button" aria-label="Rapprocher la caméra" title="Rapprocher la caméra"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
-    <button id="camera-out" class="icon-button" aria-label="Éloigner la caméra" title="Éloigner la caméra"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+    <button id="camera-in" class="icon-button" aria-label="Rapprocher la caméra" title="Rapprocher la caméra"><svg class="icon" aria-hidden="true"><use href="#i-zoom-in"/></svg></button>
+    <button id="camera-out" class="icon-button" aria-label="Éloigner la caméra" title="Éloigner la caméra"><svg class="icon" aria-hidden="true"><use href="#i-zoom-out"/></svg></button>
     <button id="map-open" class="icon-button" aria-label="Ouvrir la carte du rivage" title="Carte du rivage (M)"><svg class="icon" aria-hidden="true"><use href="#act-map"/></svg></button>
   </nav>
 
