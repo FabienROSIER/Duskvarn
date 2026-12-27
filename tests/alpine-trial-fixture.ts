@@ -60,7 +60,7 @@ function actualGate(seed:number){if(gates.has(seed))return gates.get(seed)!;cons
  assert.ok(nativeDentPassage(s));const raw=saveClochesSession(c);gates.set(seed,raw);return raw;
 }
 
-export const makeTrialOrdinaryGate=()=>actualGate(42);
+export const makeTrialOrdinaryGate=(seed=42)=>actualGate(seed);
 
 /** One real synthetic starting voyage, including paid native camp, not an
  * injected arrival position. The Chromium user still performs the final dock. */
@@ -198,4 +198,27 @@ export async function makeTrialBorrowClochesRepo(){
  for(const q of [{x:dock.berth.x-12,z:dock.berth.z},{x:dock.berth.x-12,z:40},{x:110,z:40},{x:110,z:46}]){let reached=false;for(let i=0;i<22000;i++){const p=poseClochesSession(s.cloches),dx=q.x-p.x,dz=q.z-p.z,L=Math.hypot(dx,dz);if(L<.87&&Math.abs(p.speed)<.35){reached=true;break;}const a=Math.atan2(dx,dz)-p.heading,delta=Math.atan2(Math.sin(a),Math.cos(a));stepExpeditionSession(s,1/60,{steer:Math.max(-1,Math.min(1,delta*3)),throttle:Math.abs(delta)<.3&&L>.74?Math.min(.75,L*.48):0});}assert.ok(reached);}
  assert.ok(clochesPassageDisponible(s.cloches));assert.ok(interactClochesSession(s.cloches).ok);assert.ok(presentationCloches(s.cloches)?.atSea);assert.equal(w.died,0);row=await repo.save(row,saveExpedition(s));return {repo,row,close:()=>dB.close()};
  }catch(e){dB.close();throw e;}
+}
+
+/** Actual north route through Dent (never injected pose/progress); persisted
+ * by the native repository and exported as a pair for the real title importer. */
+export async function makeTrialMassifGateDentBundle(seed:number,slot:string,independent=false){
+ const dB=db(),repo=makeDentLabRepository(dB.driver);try{
+ const c=readClochesSession(actualGate(seed))!;
+ if(independent)stepExpeditionSession(expeditionSession(c),.17,idle);
+ assert.ok(nativeDentPassage(expeditionSession(c)));
+ const raw=saveClochesSession(c),key='duskvarn-v1-'+slot;
+ let row=await repo.deriveLegacy('dent-'+slot,slot,{getItem:k=>k===key||k===key+'-backup'?raw:null},{raw,backup:raw},'primary',true,()=>true);
+ const read=readNativeDentSave(row.primary);assert.ok(read.kind==='composite');const s=read.session,w=s.cloches.world,d=dentIsland(seed);
+ const tick=(dt:number,h=idle,dir={x:0,z:0})=>{stepExpeditionSession(s,dt,h,dir);assert.equal(w.died,0);};
+ const walk=(q:{x:number;z:number})=>{for(let i=0;i<10000;i++){const p=presentationNativeDent(s)!.player,L=dist(q,p);if(L<.11)return;tick(1/60,idle,{x:(q.x-p.x)/L,z:(q.z-p.z)/L});}assert.fail('native Dent walk');};
+ const sail=(q:{x:number;z:number})=>{for(let i=0;i<22000;i++){const p=poseNativeDent(s),L=dist(p,q);if(L<.87&&Math.abs(p.speed)<.35)return;const delta=Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.z-p.z)-p.heading),Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-p.heading));tick(1/60,{steer:Math.max(-1,Math.min(1,delta*3)),throttle:Math.abs(delta)<.3&&L>.74?Math.min(.75,L*.48):0});}assert.fail('native Dent passage');};
+ sail(d.dock.berth);assert.ok(interactNativeDent(s).ok);
+ for(const q of d.west.slice(1))walk(q);
+ for(let i=0;w.player.temp<99.99&&i<1600;i++)tick(.25);assert.ok(w.player.temp>=96);
+ for(const q of d.east)walk(q);assert.ok(interactNativeDent(s).ok);
+ for(const q of [{x:d.center.x+26,z:d.dock.berth.z},{x:d.center.x+26,z:-126}])sail(q);
+ assert.ok(nativeMassifPassage(s));row=await repo.save(row,saveExpedition(s));assert.notEqual(row.primary,row.backup);
+ return {row,bundle:await repo.exportCopy(row)};
+ }finally{dB.close();}
 }
