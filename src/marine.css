@@ -24,9 +24,12 @@
 #intro .entry-actions{display:grid;gap:8px}
 #intro .entry-actions button{position:relative;isolation:isolate;border:0;box-shadow:none;background:var(--ivory);color:var(--ivory);clip-path:var(--notch);min-height:50px;font:750 1.07rem var(--display);letter-spacing:.07em;text-transform:uppercase}
 #intro .entry-actions button::before{content:'';position:absolute;inset:2px;clip-path:var(--notch);background:#123047;z-index:-1}
-#intro .entry-actions :is(#continue,#continue[hidden]+#start)::before{background:#a34521}
+#intro .entry-actions :is(#continue,#continue[hidden]+#start):not(:disabled)::before{background:#a34521}
 #intro .entry-actions button::after{content:'';position:absolute;inset:calc(50% - 5px) 19px;border-inline:8px double currentColor;transform:skew(-16deg)}
-#intro .entry-actions button:is(:hover,:focus-visible)::before{background:#075e69}
+#intro .entry-actions button:not(:disabled):is(:hover,:focus-visible)::before{background:#075e69}
+#intro .entry-actions button:disabled{color:#e7eadb;cursor:not-allowed;opacity:1}
+#intro .entry-actions button:disabled::before{background:#324044}
+#intro .entry-actions button:disabled:active{transform:none}
 #intro .entry-actions button:active{transform:translateY(2px)}
 #intro #manage-saves,#preview-island{background:transparent;border:none;color:#fce5b3;font-size:1.08rem;text-decoration:underline;text-underline-offset:4px;margin:0}
 #intro .seed-row{display:flex;justify-content:center;gap:10px;margin:9px auto 0;padding:0;border-color:#deb86b65;font-size:1.02rem;color:#ffe9c3}
@@ -50,14 +53,15 @@
  #intro .seed-row{margin-top:3px}
 }
 @media (max-height:680px){
- #intro .intro-copy,#release-version{display:none}
+ #intro .intro-copy{font-size:.9rem;line-height:1.2;margin:0 0 5px}
+ #release-version{margin-top:3px;font-size:.82rem}
  #intro .entry-actions button{min-height:44px;font-size:.91rem}
  #intro .intro-entry{margin-top:10px}
  #intro .seed-row{margin:0}
 }
 @media (orientation:landscape) and (max-height:600px){
  #intro .title-sheet{width:46%;min-height:0}
- #intro .intro-ident{width:min(100%,65dvh)}
+ #intro .intro-ident{width:min(100%,48dvh)}
  #intro .intro-ident p{display:none}
  #intro .entry-actions{gap:4px}
  #intro .entry-actions button{min-height:44px}

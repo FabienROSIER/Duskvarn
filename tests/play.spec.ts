@@ -1,3 +1,4 @@
+import {installAtRefuge} from './sail-browser-fixture.ts';
 import {waitFendReady} from './fend-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,serialize,canPlace,restore,type State} from '../src/world.ts';
@@ -84,7 +85,8 @@ test('bifurcation réelle : le toit existe, la nuit passe sous abri',async({brow
   s.player={...s.player,...s.rack};s.t=698;
   await fixture(page,s);await resume(page);
   await page.locator('#gather').tap();await page.locator('[data-choice="toit"]').tap();
-  const w1=await read(page);expect(w1.buildings.find((b:{kind:string})=>b.kind==='toit')).toBeTruthy();expect(w1.cargo).toBe('absent');
+  const pending=restore(JSON.stringify(await read(page)))!;expect(pending.sailCarried).toBe(true);expect(pending.buildings).toEqual([]);
+  const w1=await installAtRefuge(page,pending,true);expect(w1.buildings.find((b:{kind:string})=>b.kind==='toit')).toBeTruthy();expect(w1.cargo).toBe('absent');
   await page.screenshot({path:info.outputPath('paysage-nuit.png')});
   await page.close();page=await ctx.newPage();
   await page.addInitScript(k=>{const w=JSON.parse(localStorage.getItem(k)!);w.t=899.6;Object.assign(w.player,{x:w.buildings[0].x,z:w.buildings[0].z,temp:60});localStorage.setItem(k,JSON.stringify(w));},key);

@@ -323,3 +323,19 @@ body:has(#voyage-bar:not([hidden]),#voyage-expand:not([hidden]),#cable-panel:not
     left:var(--edge-x);right:var(--edge-right);align-items:center;text-align:center;
   }
 }
+
+/* Le prix est un attribut du plan actif, même si sa carte est hors du feuillet. */
+@media (min-width:381px), (min-height:521px){
+ #build-placement-status[data-plan-name]::before{content:attr(data-plan-name) " · ";font-weight:700}
+}
+#build-panel .build-placement-status{font-size:max(12px,.86rem);line-height:1.2}
+#build-panel .build-placement-status[data-valid=false]{color:#ffe3c7}
+@media (max-width:600px) and (orientation:portrait) and (min-height:521px){
+ body:has(#build-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) + var(--builder-measured-height,50dvh) + 6px);left:var(--edge-x);right:var(--edge-right)}
+}
+@media (prefers-contrast:more){
+ .builder button:not([aria-pressed=true]),.builder select{border-color:#f6e5bb;color:#fff5d9}
+}
+
+#build-panel .build-card button:disabled{background:#344448;color:#e2d7bd;border-style:dashed;cursor:not-allowed}
+#build-panel .build-card button:disabled :is(.build-card-meta,.build-card-meta small){color:#e2d7bd}

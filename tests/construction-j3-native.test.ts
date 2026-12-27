@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -73,7 +74,7 @@ test('J3 paid cap 100 + historical gratis sail 101, forged paid or 102 rejected'
  }
  assert.equal(s.buildings.length,97);Object.assign(s.player,s.rack);g.discover(s);
  const raw100=g.serialize(s);assert.equal(g.serialize(g.restore(raw100)!),raw100);assert.equal(g.place(s,'feu',s.player,0).ok,false);assert.equal(g.serialize(s),raw100);
- const stock={...s.bag};assert.ok(g.choose(s,'toit').ok);assert.deepEqual(s.bag,stock);
+ const stock={...s.bag};assert.ok(chooseAndInstallSailFixture(s).ok);assert.deepEqual(s.bag,stock);
  const raw101=g.serialize(s);assert.equal(g.serialize(g.restore(raw101)!),raw101);
  const bad=(fn:(j:any)=>void)=>{const j=JSON.parse(raw101);fn(j);assert.equal(g.restore(JSON.stringify(j)),null);};
  bad(j=>j.buildings.at(-1).roofPaid=true);bad(j=>{j.serial++;j.buildings.push({id:'pose-'+j.serial,kind:'feu',x:0,z:0,a:0});});

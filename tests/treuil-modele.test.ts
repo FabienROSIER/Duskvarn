@@ -1,3 +1,4 @@
+import {installSail} from "../src/world.ts";
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -52,7 +53,7 @@ test('un atlas original sur les trois vrais maillages du treuil, exactement les 
 });
 test('les deux vrais choix sont exclusifs ; douze secondes et un seul prélèvement par carnet',()=>{
   const create=()=>{const s=newWorld(42);Object.assign(s.player,s.rack);s.axe=true;s.t=220;return s;};
-  const shelter=create();assert.ok(choose(shelter,'toit').ok);
+  const shelter=create();assert.ok(choose(shelter,'toit').ok);assert.equal(shelter.sailCarried,true);assert.equal(shelter.buildings.length,0);Object.assign(shelter.player,shelter.shelter);assert.ok(installSail(shelter).ok);
   assert.equal(shelter.cargo,'absent');assert.equal(shelter.buildings[0].kind,'toit');
   assert.ok(!choose(shelter,'treuil').ok);assert.ok(!useCargo(shelter).ok);
   const loaded=create();assert.ok(choose(loaded,'treuil').ok);assert.equal(WINCH_SECONDS,12);

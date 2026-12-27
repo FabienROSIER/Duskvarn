@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as g from '../src/world.ts';
@@ -32,7 +33,7 @@ for(const choiceFirst of [false,true])test('voile de quête et plancher porteur 
  const s=g.newWorld(1);s.atelier={...g.stock(s),bench2:true};s.bag={bois:20,pierre:20,fibre:20,baies:0};
  const f={id:'pose-1',kind:'caillebotis',x:s.shelter.x,z:s.shelter.z+.75,a:0};
  Object.assign(s.player,{x:f.x,z:f.z+2});assert.equal(g.place(s,'caillebotis',f,0).ok,true);
- const selectRoof=()=>{Object.assign(s.player,s.rack);const bag={...s.bag};assert.equal(g.choose(s,'toit').ok,true);assert.deepEqual(s.bag,bag);Object.assign(s.player,{x:f.x,z:f.z+2});};
+ const selectRoof=()=>{Object.assign(s.player,s.rack);const bag={...s.bag};assert.equal(chooseAndInstallSailFixture(s).ok,true);assert.deepEqual(s.bag,bag);Object.assign(s.player,{x:f.x,z:f.z+2});};
  if(choiceFirst){selectRoof();const old=g.serialize(s);assert.equal(g.serialize(g.restore(old)!),old);}
  assert.equal(g.setFloorBearing(s,f.id,true).ok,true);
  assert.equal(g.place(s,'casier',f,0,false,false,{kind:'floor',ids:[f.id]}).ok,true);

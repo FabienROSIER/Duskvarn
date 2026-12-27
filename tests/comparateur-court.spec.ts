@@ -1,5 +1,5 @@
 import {expect,test,type Page,type Browser} from '@playwright/test';
-import {footInteraction,isWet,navigationUnlocked,newWorld,restore,serialize,useCable,worldCableRoute,voyageStatus,type State} from '../src/world.ts';
+import {boatPose,footInteraction,isWet,navigationUnlocked,newWorld,restore,serialize,useCable,worldCableRoute,voyageStatus,type State} from '../src/world.ts';
 import {campSansHache,matinSansHache} from './cap-camp-fixture.ts';
 import {bouche,jusqua,marcher} from './premiere-nuit-fixture.ts';
 import {waitInPlace} from './stationary-clock.ts';
@@ -105,6 +105,9 @@ test('au même quai le comparateur attend la première aube réelle et la voile 
   const {c,p,tap,read}=await boot(browser,s,{width:320,height:480});
   try{
     await expect(p.locator('#voyage-bar')).toBeHidden();await expect(p.locator('#voyage-expand')).toBeHidden();
+    const canvas=p.locator('#scene');await expect(canvas).toHaveAttribute('data-canot','blender',{timeout:14000});
+    await expect.poll(async()=>{await p.clock.runFor(32);return canvas.getAttribute('data-canot-amarrage');},{timeout:14000}).not.toBeNull();
+    const amarre=await canvas.getAttribute('data-canot-amarrage');const b=boatPose(s);expect(JSON.parse(amarre!)).toEqual({x:b.x,z:b.z,a:b.heading});
     await expect(p.locator('#gather')).toHaveAccessibleName('Choisir quoi faire de la voile');await expect(p.locator('#gather')).toBeEnabled();
     const choice=p.getByRole('dialog',{name:'Le toit ou le treuil'});
     await tap('#gather');await expect(choice).toBeVisible();
@@ -117,6 +120,7 @@ test('au même quai le comparateur attend la première aube réelle et la voile 
     await waitInPlace(p,Math.ceil((900-s.t)*1000)+360);
     await expect(p.locator('#voyage-bar')).toBeVisible();
     await expect(p.locator('#voyage-info')).toContainText('Sans pluie');
+    await expect(canvas).toHaveAttribute('data-canot-amarrage',amarre!);
     await expect(p.locator('#gather')).toHaveAccessibleName('Embarquer vers l’autre rive');
     await p.screenshot({path:info.outputPath('02-apres-aube.png')});
     await tap('#sail-lee');await tap('#gather');

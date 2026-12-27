@@ -43,7 +43,7 @@ for(const seed of [42,233])test('vrai rendement et stock fini/renouvelable, sans
   const amount=item.renewable?4:3,label=(item.renewable?'repousse':'stock fini')+' · +'+amount+'/geste';
   assert.equal(item.amount,amount);
   assert.deepEqual(item.info,{id:item.id,resource:item.resource,remaining:item.remaining,renewable:item.renewable,amount,regrowth:null,seconds:null,blockedBy:null,label});
-  assert.ok(item.ui.endsWith(' · '+label));
+  assert.ok(item.ui.endsWith(' · '+item.remaining+' rest. · '+label));
  }
 });
 
@@ -94,12 +94,14 @@ for(const seed of [42,233])test('basalte non renouvelable et priorité native po
  assert.ok((w.act(boat) as {ok:boolean}).ok);assert.ok(w.atSea(boat));assert.equal(observe(boat),null);
 });
 
-test('HUD pure : seul contexte local calme après aube, jamais remplacement de tutoriel ou de guide prioritaire',()=>{
+test('HUD pure : seul contexte local calme dès le départ, jamais remplacement de tutoriel ou de guide prioritaire',()=>{
  const s=paid(42);stand(s,'wild-7');const f=w.footInteraction(s),raw=w.serialize(s);
- assert.equal(hint(s,f.hint),f.hint+' · repousse · +4/geste');
+ assert.equal(hint(s,f.hint),f.hint+' · 7 rest. · repousse · +4/geste');
  for(const h of ['Stèle derrière le refuge','Fend-Sel en attaque','Froid : refuge sous roche','Cherche : pierre','Ouvrir la caisse du quai'])assert.equal(hint(s,h),h);
  assert.equal(hint(s,f.hint,false),f.hint);assert.equal(w.serialize(s),raw);
- s.dawn=false;assert.equal(hint(s,f.hint),f.hint);
+ s.dawn=false;assert.equal(hint(s,f.hint),f.hint+' · 7 rest. · repousse · +4/geste');
+ for(const h of ['Fend-Sel en attaque','Cherche : pierre'])assert.equal(hint(s,h),h);
+ assert.equal(hint(s,f.hint,false),f.hint);
 });
 
 for(const seed of [42,233])test('vraie récolte potager prête prioritaire malgré pin vidé voisin '+seed,()=>{
@@ -126,4 +128,13 @@ test('basalte épuisé définitivement, accord grammatical et lieu du Goulet con
  const raw=w.serialize(s);assert.equal(observe(s)?.label,'Pierre épuisée définitivement');
  assert.equal(hint(s,'À pied sur le Goulet'),'À pied sur le Goulet · Pierre épuisée définitivement');
  assert.equal(hint(s,'Halle · par la corniche ou le pont de service'),'Halle · par la corniche ou le pont de service');assert.equal(w.serialize(s),raw);
+});
+
+for(const seed of [42,233])test('premier contact frais : stock local avant aube, aucun détour ni mutation de consultation '+seed,()=>{
+ const s=w.newWorld(seed),n=stand(s,'start-0');assert.equal(s.dawn,false);assert.equal(n.left,4);
+ const f=w.footInteraction(s),raw=w.serialize(s);
+ assert.equal(hint(s,f.hint),f.hint+' · 4 rest. · stock fini · +1/geste');assert.equal(w.serialize(s),raw);
+ assert.equal(hint(s,'Cherche : pierre'),'Cherche : pierre');assert.equal(hint(s,f.hint,false),f.hint);
+ assert.ok(w.gather(s).ok);assert.equal(s.bag.bois,1);assert.equal(n.left,3);
+ assert.equal(hint(s,f.hint),f.hint+' · 3 rest. · stock fini · +1/geste');
 });

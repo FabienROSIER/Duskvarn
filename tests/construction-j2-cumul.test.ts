@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 // Prospective integration tests; intentionally NOT *.test.ts until cumul+J2 exist.
 // Run individual test by --test-name-pattern. Do not suppress the RED on f69.
 import {test} from 'node:test';
@@ -143,7 +144,7 @@ test('Cumul auvent + P1 + J2 : 100 parts réellement payées, seule voile missio
  }
  assert.equal(s.buildings.length,98);stand(s,s.rack);const exact=g.serialize(s);assert.equal(g.serialize(g.restore(exact)!),exact);
  assert.equal(g.place(s,'feu',s.player,0).ok,false);assert.equal(g.serialize(s),exact);
- const bag={...s.bag};assert.ok(g.choose(s,'toit').ok);assert.deepEqual(s.bag,bag);
+ const bag={...s.bag};assert.ok(chooseAndInstallSailFixture(s).ok);assert.deepEqual(s.bag,bag);
  const raw=g.serialize(s),v=g.restore(raw)!;assert.ok(v);assert.equal(g.serialize(v),raw);assert.deepEqual(JSON.parse(raw).requires,expected);
  assert.equal(g.place(v,'feu',v.player,0).ok,false);
  const bad=JSON.parse(raw);bad.buildings.at(-1).roofPaid=true;assert.equal(g.restore(JSON.stringify(bad)),null);

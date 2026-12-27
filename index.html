@@ -297,7 +297,7 @@
     <div id="build-options" class="builder-options" role="region" aria-label="Plans et aide de construction" tabindex="0">
       <div id="build-compact-bar"><span class="build-selected"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use id="build-selected-icon" href="#plan-feu"/></svg><strong id="build-selected-name">Foyer</strong></span><button id="change-build-plan" type="button" aria-expanded="true" aria-controls="build-catalogue">Réduire</button></div>
       <div id="build-catalogue" class="blueprints" role="group" aria-label="Élément à construire">
-        <label class="build-family-nav" for="build-family-jump"><span>Familles</span><select id="build-family-jump" aria-label="Aller à une famille de plans"></select></label>
+        <label class="build-family-nav" for="build-family-jump"><span>Parcourir</span><select id="build-family-jump" aria-label="Aller à une famille de plans"></select></label>
         <section class="build-family" data-build-family="structure" aria-labelledby="build-family-structure" hidden>
           <h3 id="build-family-structure">Structure et planchers</h3>
           <div class="build-family-grid">
@@ -345,7 +345,7 @@
       <button id="build-manual-anchor" type="button" aria-pressed="false" aria-describedby="build-placement-status" hidden>Choisir un ancrage</button>
     </div>
     <div class="build-status-row"><button id="build-anchor-next" type="button" aria-describedby="build-placement-status" hidden>Ancrage suivant</button><p id="build-placement-status" class="build-placement-status"></p><button id="survey-align" type="button" aria-label="Aligner au trait" hidden>Aligner</button><button id="ferrure-toggle" type="button" aria-pressed="false" hidden><svg class="ferrure-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#plan-sabots"/></svg><span>Sabots</span></button><span id="build-anchor-status" role="status" aria-live="polite" data-anchor="libre" hidden></span></div>
-    <div class="placement"><button id="snap" aria-describedby="build-anchor-status" hidden>Joindre</button><button id="rotate" type="button">Pivoter <kbd aria-hidden="true">R</kbd></button><button id="use-build-crate" type="button" aria-pressed="false" aria-describedby="build-placement-status" hidden>Utiliser le casier</button><button id="place" class="primary" type="button" aria-describedby="build-placement-status">Poser ici</button></div>
+    <div class="placement"><button id="snap" aria-describedby="build-anchor-status" hidden>Joindre</button><button id="rotate" type="button">Pivoter <kbd aria-hidden="true">R</kbd></button><button id="use-build-crate" type="button" aria-pressed="false" aria-describedby="build-placement-status" hidden>Utiliser le casier</button><button id="place" class="primary" type="button" aria-describedby="build-help-name build-placement-status">Poser ici</button></div>
   </section>
 
   <section id="survey-panel" class="builder glass survey-tools" aria-labelledby="survey-title" hidden>
@@ -406,9 +406,9 @@
   </dialog>
   <section id="choice-panel" class="veil" role="dialog" aria-modal="true" aria-labelledby="choice-title" hidden>
     <div class="paper choice-sheet"><p class="overline">Une voile · Deux usages</p><h2 id="choice-title">Le toit ou le treuil</h2>
-      <p>Une seule toile. Une fois tendue, tu ne peux plus changer de choix.</p>
+      <p>Une seule toile. Dès que tu choisis un usage, tu ne peux plus en changer.</p>
       <div class="choice-actions">
-        <button data-choice="toit" class="choice" type="button"><strong>Au refuge sous roche</strong><small>Garde le foyer au sec. Pas de caisse.<br><span id="choice-roof-fire"></span></small></button>
+        <button data-choice="toit" class="choice" type="button"><strong>Emporter la toile au refuge</strong><small>À tendre sur place. Garde le foyer au sec. Pas de caisse.<br><span id="choice-roof-fire"></span></small></button>
         <button data-choice="treuil" class="choice" type="button"><strong>Au treuil du quai</strong><small><span id="choice-haul"></span>. Pas de toit ajouté.</small></button>
       </div>
       <p class="choice-fallback">La roche seule coupe déjà la pluie. Tu peux te replier dessous sans la toile.</p>
@@ -462,7 +462,8 @@
         <p>Les troncs aux deux bandes claires peuvent être coupés. Les arbres sans bandes font partie du décor.</p>
         <p><b>Clavier</b> · ZQSD ou WASD pour marcher, E pour agir, Espace pour frapper, F pour fabriquer, B pour bâtir, R pour pivoter et Échap pour fermer ou mettre en pause.</p>
         <p><b>Souris ·</b> maintiens le bouton droit et glisse sur le décor pour pivoter. La molette règle le zoom.</p>
-        <p><b>Tactile ·</b> le manche dirige le personnage . Glisse horizontalement sur le décor pour tourner autour de lui. En construction, garde les flèches de caméra pour pouvoir viser au doigt.</p>
+        <p><b>Tactile ·</b> le manche dirige le personnage . Glisse horizontalement sur le décor pour tourner autour de lui. En construction, utilise les flèches de caméra si elles sont affichées. En portrait, vise directement au doigt ou déplace-toi; la rotation du plan ne tourne pas la caméra.</p>
+        <p><b>Accessibilité ·</b> les préférences de réduction des animations et de contraste renforcé de ton appareil sont prises en compte.</p>
       </details>
     </div>
   </section>

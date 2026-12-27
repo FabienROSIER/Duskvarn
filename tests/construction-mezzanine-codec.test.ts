@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -34,7 +35,7 @@ test('J6 forged payload, orphan, duplicates/unknown/order/stock/id/serial/suppor
 test('J6 with actual historical J2/J3 and paid cap100 plus authentic native free-sail101; forged last witness fails',()=>{
  const s=campJ6(),p={x:-18.5,z:7.5,a:0};stand(s,j2Point(p,0,-2.65));assert.ok(g.placeJ2Kit(s,p).ok);const id=s.j2!.kits[0].id;assert.ok(g.attachJ2Ramp(s,id).ok);stand(s,j2Point(p,1.35,.75));assert.ok(g.attachJ3Extension(s,id).ok);
  s.bag={bois:1000,pierre:1000,fibre:100,baies:0};outer:for(let x=-40;x<=40;x+=2.5)for(let z=-40;z<=40;z+=2.5){if(s.buildings.length===96)break outer;const q={x,z};if(g.constructionGround(s,x,z)<.5||g.dist(q,p)<7||g.dist(q,P42)<8||g.dist(q,s.rack)<5||g.dist(q,s.shelter)<5)continue;stand(s,q);g.place(s,'feu',q,0);}assert.equal(s.buildings.length,96);addFixtureJ6(s,'D');let raw=g.serialize(s);assert.deepEqual(JSON.parse(raw).requires,[g.CONSTRUCTION_J2_CAPABILITY,g.CONSTRUCTION_J3_CAPABILITY,CAP]);assert.equal(g.serialize(g.restore(raw,LAB)!),raw);
- stand(s,s.rack);const b={...s.bag};assert.ok(g.choose(s,'toit').ok);assert.deepEqual(s.bag,b);raw=g.serialize(s);assert.equal(g.serialize(g.restore(raw,LAB)!),raw);for(const fn of [(j:any)=>j.buildings.at(-1).roofPaid=true,(j:any)=>j.buildings.at(-1).x+=.001,(j:any)=>j.serial++,(j:any)=>j.choice='treuil',(j:any)=>j.j6.references[0].members[0].id=j.j2.kits[0].extension.id])invalid(raw,fn);
+ stand(s,s.rack);const b={...s.bag};assert.ok(chooseAndInstallSailFixture(s).ok);assert.deepEqual(s.bag,b);raw=g.serialize(s);assert.equal(g.serialize(g.restore(raw,LAB)!),raw);for(const fn of [(j:any)=>j.buildings.at(-1).roofPaid=true,(j:any)=>j.buildings.at(-1).x+=.001,(j:any)=>j.serial++,(j:any)=>j.choice='treuil',(j:any)=>j.j6.references[0].members[0].id=j.j2.kits[0].extension.id])invalid(raw,fn);
 });
 test('default title reader refuses J6 in either slot and never rotates valid old copy (v6 and wrapped)',()=>{
  const s=fresh(),raw=g.serialize(s),old=g.serialize(campJ6()),key=saveKey('1');for(const [one,two] of [[raw,old],[old,raw]]){const bytes=new Map([[key,one],[key+'-backup',two]]);let writes=0;Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:(k:string)=>bytes.get(k)??null,setItem:()=>{writes++;}}});try{for(const withCloches of [false,true]){const r=readCarnet('1',withCloches);assert.equal(r.future,true);assert.equal(r.state,null);assert.equal(r.canRotate(old),false);assert.equal(r.bytes.raw,one);assert.equal(r.bytes.backup,two);}assert.equal(writes,0);}finally{Reflect.deleteProperty(globalThis,'localStorage');}}

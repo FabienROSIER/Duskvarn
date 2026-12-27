@@ -1,7 +1,9 @@
-import {siteCite} from './cite.ts';
+import {aiguillesCoast,aiguillesService} from './aiguilles.ts';
+import {aulnaieInland,aulnaieDigue,DIGUE_Z,VEILLEMER_PASSAGE,PONTON_AULNAIE,DIGUE_MANIVELLE} from './aulnaie.ts';
+import {heightOuvrageCite,coteCite,siteCite,ASSISE_PONTON,ASSISE_TERRASSES} from './cite.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import { heightAt, radiusAt } from './terrain.ts';
-import {shoalHeight,shoalRadius} from './shoal.ts';
+import {shoalHeight,shoalRadius,shoalWorldHeight} from './shoal.ts';
 import {rivageGouletLine} from './navigation.ts';
 import { atSea, boatPose, CAMP_REACH, crateResources, currentRivageGouletLeg, dist, FIRE_COVER_RADIUS, REFUGE_FIRE_RADIUS, islandRadius, islandToLocal, islandToWorld, navigationUnlocked, placedCounterweightMark, production, worldCableStatus, type Building, type IslandId, type Passage, type P, type State } from './world.ts';
 
@@ -184,7 +186,51 @@ export function archipelagoSheet(s: State): ArchipelagoSheet | null {
 const shoalGeometry = new Map<number, Geometry>();
 const roundCoord=(n:number)=>Math.round(n*100)/100;
 function shoalPoint(p:P){return {x:roundCoord(100+p.x*3),y:roundCoord(64+p.z*3)};}
-export function shoalSheet(s:State):ReturnType<typeof mapSheet>|null{
+type ChartFrame={left:number;top:number;width:number;height:number};
+type ShoalSheet=ReturnType<typeof mapSheet>&{frame:ChartFrame;extendedCoast?:string;extendedContours:string[];crossings:string[]};
+const initialFrame:ChartFrame={left:0,top:0,width:200,height:128};
+const fmtShoal=(p:P)=>{const a=shoalPoint(p);return a.x+' '+a.y;};
+type DetailShape={coast:string;contours:string[];points:{x:number;y:number}[]};
+const extendedShapes=new Map<string,DetailShape>();
+/** Trace the zero level of the revealed native shore, on a common triangular
+ * metre grid. Shared segment endpoints are stitched into closed shorelines. */
+function revealedShape(seed:number,east:boolean,city:boolean,south:boolean,ouvrage:NonNullable<State['cite']>['ouvrage']|undefined):DetailShape {
+ const key=[seed,east,city,south,ouvrage].join('/');
+ const old=extendedShapes.get(key);if(old)return old;
+ const signed=(x:number,z:number)=>Math.max(shoalRadius(seed,Math.atan2(z,x))-Math.hypot(x,z),
+   east?aiguillesCoast(seed,x,z):-Infinity,city?coteCite(seed,x,z):-Infinity,south?aulnaieInland(seed,x,z):-Infinity);
+ const step=.5,minX=-33.13,minZ=-26.13,maxX=east||city?46:34,maxZ=south?40:26;
+ const nx=Math.ceil((maxX-minX)/step)+1,nz=Math.ceil((maxZ-minZ)/step)+1;
+ const grid=Array.from({length:nx*nz},(_,i)=>{const x=minX+(i%nx)*step,z=minZ+Math.floor(i/nx)*step;return {x,z,h:signed(x,z)};});
+ const segments:string[]=[];
+ for(let row=0;row<nz-1;row++)for(let col=0;col<nx-1;col++){
+  const i=row*nx+col,a=grid[i],b=grid[i+1],c=grid[i+nx],d=grid[i+nx+1];
+  traceTriangle([a,b,d],0,segments,fmtShoal);traceTriangle([a,d,c],0,segments,fmtShoal);
+ }
+ const edges=segments.map(path=>path.slice(1).split('L') as [string,string]);
+ const adj=new Map<string,number[]>();edges.forEach(([a,b],i)=>{for(const p of [a,b]){let l=adj.get(p);if(!l)adj.set(p,l=[]);l.push(i);}});
+ const used=new Set<number>(),loops:string[]=[];
+ for(let i=0;i<edges.length;i++){
+  if(used.has(i))continue;
+  const [a,b]=edges[i],path=[a,b];used.add(i);let tail=b;
+  while(tail!==a){const next=adj.get(tail)?.find(j=>!used.has(j));if(next===undefined)break;used.add(next);
+   const [p,q]=edges[next];tail=p===tail?q:p;path.push(tail);
+  }
+  if(tail===a)loops.push('M'+path.slice(0,-1).join('L')+'Z');
+ }
+ const points=[...adj.keys()].map(p=>{const [x,y]=p.split(' ').map(Number);return{x,y};});
+ // Heights only in revealed areas, no other islands in the Goulet feuillet.
+ const read=(seed:number,x:number,z:number)=>signed(x,z)>0?Math.max(shoalWorldHeight(seed,x,z),heightOuvrageCite(seed,x,z,ouvrage)):0;
+ const contours=relief(seed,48,.8,read,fmtShoal,[.5,1,2,4,7]);
+ const result={coast:loops.join(''),points,contours};
+ extendedShapes.set(key,result);if(extendedShapes.size>12)extendedShapes.delete(extendedShapes.keys().next().value!);
+ return result;
+}
+function frameFor(points:readonly {x:number;y:number}[]):ChartFrame{
+ const left=Math.min(0,...points.map(p=>Math.floor(p.x-10))),top=Math.min(0,...points.map(p=>Math.floor(p.y-10)));
+ return {left,top,width:Math.max(200,...points.map(p=>Math.ceil(p.x+10)))-left,height:Math.max(128,...points.map(p=>Math.ceil(p.y+10)))-top};
+}
+export function shoalSheet(s:State):ShoalSheet|null{
   if(!s.shoalVisited||!navigationUnlocked(s))return null;
   let shape=shoalGeometry.get(s.seed);
   if(!shape){
@@ -210,7 +256,30 @@ export function shoalSheet(s:State):ReturnType<typeof mapSheet>|null{
   else if(fires.length)add('camp','Camp',fires[0]);
   const block=placedCounterweightMark(s);
   if(block)add('contrepoids','Contrepoids posé',block);
-  return {...shape,contours:[...shape.contours],marks};
+  const local=s.region==='shoal'&&!atSea(s)?islandToLocal(s.seed,'shoal',s.player):null;
+  const city=!!(s.aiguillesCitySeen||s.cite)||!!local&&coteCite(s.seed,local.x,local.z)>0;
+  const east=city||!!s.aiguillesServiceOpen||!!local&&aiguillesCoast(s.seed,local.x,local.z)>0;
+  const south=!!(s.aulnaieDigue||s.veillemerPassage||s.veillemerPonton||s.aulnaieDocked)||!!local&&local.z>20&&aulnaieInland(s.seed,local.x,local.z)>0;
+  const addLocal=(id:string,label:string,p:P)=>marks.push({id,label,...shoalPoint(p)});
+  const crossings:string[]=[];
+  const crossing=(from:P,to:P)=>crossings.push('M'+fmtShoal(from)+'L'+fmtShoal(to));
+  if(s.aiguillesServiceOpen){const b=aiguillesService(s.seed).bridge;crossing({x:b.x-b.width/2,z:b.z},{x:b.x+b.width/2,z:b.z});addLocal('aiguilles','Passage des Aiguilles',aiguillesService(s.seed).lever);}
+  if(s.aiguillesCitySeen||s.cite)addLocal('cite','Duskvarn',siteCite(s.seed).halle);
+  if(s.cite){
+    const site=siteCite(s.seed),[x0,x1,z0,z1]=s.cite.ouvrage==='ponton'?ASSISE_PONTON:ASSISE_TERRASSES;
+    crossings.push('M'+fmtShoal({x:x0,z:z0*site.sign})+'L'+fmtShoal({x:x1,z:z0*site.sign})+'L'+fmtShoal({x:x1,z:z1*site.sign})+'L'+fmtShoal({x:x0,z:z1*site.sign})+'Z');
+    if(s.cite.ouvrage==='ponton')addLocal('ponton-cite','Ponton de Duskvarn',site.jetee);
+    else addLocal('terrasses-cite','Terrasses de Duskvarn',site.caisson.terrasses);
+  }
+  if(s.aulnaieDigue){const d=aulnaieDigue(s.aulnaieDigue);crossing({x:d.from,z:DIGUE_Z},{x:d.to,z:DIGUE_Z});addLocal('digue','Digue de l’Aulnaie',DIGUE_MANIVELLE);}
+  if(s.aulnaieDigue==='mare')addLocal('mare','Mare',{x:15,z:34});
+  if(s.aulnaieDigue==='oseraie'||s.veillemerPassage||s.veillemerPonton)addLocal('oseraie','Oseraie',{x:-15,z:34});
+  if(s.veillemerPassage){const b=VEILLEMER_PASSAGE;crossing({x:b.x-b.width/2,z:b.z},{x:b.x+b.width/2,z:b.z});}
+  if(s.veillemerPonton)addLocal('ponton-aulnaie','Ponton de l’Aulnaie',PONTON_AULNAIE.land);
+  const expanded=east||city||south?revealedShape(s.seed,east,city,south,s.cite?.ouvrage):undefined;
+  const frame=frameFor([...marks,...(expanded?.points??[])]);
+  return {...shape,contours:[...shape.contours],marks,frame,
+    ...(expanded?{extendedCoast:expanded.coast}:{}),extendedContours:expanded?.contours??[],crossings};
 }
 function knownBasalt(s:State):number|null{
   const reserve=s.shoal.nodes.find(n=>n.id===s.shoal.reserve.id);

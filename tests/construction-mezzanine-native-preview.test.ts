@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as g from '../src/world.ts';
@@ -32,7 +33,7 @@ test('door swing / window and actual J2/J3 extents audited from real paid object
  const unknown=camp(42);unknown.buildings[0].kind='unknown' as g.Build;assert.equal(g.auditJ6NativeReadOnly(unknown).ok,false);
 });
 test('actual native free sail witness with exact shape, full legacy count from native actions, no 101 paid',()=>{
- const s=camp(42);stand(s,s.rack);assert.ok(g.choose(s,'toit').ok);const roof=s.buildings.at(-1)!;let a=g.auditJ6NativeReadOnly(s);assert.ok(a.ok);assert.equal(a.legacy?.freeSailLastId,roof.id);roof.roofPaid=true;a=g.auditJ6NativeReadOnly(s);assert.ok(a.ok);assert.equal(a.legacy?.freeSailLastId,undefined);delete roof.roofPaid;roof.x+=.001;assert.equal(g.auditJ6NativeReadOnly(s).legacy?.freeSailLastId,undefined);
+ const s=camp(42);stand(s,s.rack);assert.ok(chooseAndInstallSailFixture(s).ok);const roof=s.buildings.at(-1)!;let a=g.auditJ6NativeReadOnly(s);assert.ok(a.ok);assert.equal(a.legacy?.freeSailLastId,roof.id);roof.roofPaid=true;a=g.auditJ6NativeReadOnly(s);assert.ok(a.ok);assert.equal(a.legacy?.freeSailLastId,undefined);delete roof.roofPaid;roof.x+=.001;assert.equal(g.auditJ6NativeReadOnly(s).legacy?.freeSailLastId,undefined);
 });
 
 test('native actual last access of supported crate blocked by L at two real sites; reopening another wall restores exact quote',()=>{
@@ -42,7 +43,7 @@ test('actual paid historical 100 pieces plus native free quest sail101 only, no 
  const s=camp(42);s.bag={bois:1000,pierre:1000,fibre:100,baies:0};const p={x:-20,z:9,a:3*Math.PI/2};stand(s,j2WorldPoint(p,0,-2.65));assert.ok(g.placeJ2Kit(s,p).ok);assert.ok(g.attachJ2Ramp(s,s.j2!.kits[0].id).ok);
  outer:for(let x=-40;x<=40;x+=2.5)for(let z=-40;z<=40;z+=2.5){if(s.buildings.length===98)break outer;const q={x,z};if(g.constructionGround(s,x,z)<.5||g.dist(q,p)<7||g.dist(q,s.rack)<5||g.dist(q,s.shelter)<5)continue;stand(s,q);g.place(s,'feu',q,0);}
  assert.equal(s.buildings.length,98);let a=g.auditJ6NativeReadOnly(s);assert.ok(a.ok,a.why);assert.equal(a.legacy?.count,100);stand(s,worldPoint(P42,3.5,0));assert.equal(unchanged(s,()=>ask(s)).ok,false);
- stand(s,s.rack);const bag={...s.bag},atelier={...g.stock(s)};assert.ok(g.choose(s,'toit').ok);assert.deepEqual(s.bag,bag);assert.deepEqual(g.stock(s),atelier);a=g.auditJ6NativeReadOnly(s);assert.ok(a.ok,a.why);assert.equal(a.legacy?.count,101);assert.equal(a.legacy?.freeSailLastId,'pose-'+s.serial);const raw=g.serialize(s);assert.equal(g.serialize(g.restore(raw)!),raw);stand(s,worldPoint(P42,3.5,0));assert.equal(unchanged(s,()=>ask(s)).ok,false);const roof=s.buildings.at(-1)!;roof.roofPaid=true;assert.equal(g.auditJ6NativeReadOnly(s).ok,false);delete roof.roofPaid;roof.x+=.001;assert.equal(g.auditJ6NativeReadOnly(s).ok,false);roof.x-=.001;assert.equal(g.auditJ6NativeReadOnly(s).ok,true);
+ stand(s,s.rack);const bag={...s.bag},atelier={...g.stock(s)};assert.ok(chooseAndInstallSailFixture(s).ok);assert.deepEqual(s.bag,bag);assert.deepEqual(g.stock(s),atelier);a=g.auditJ6NativeReadOnly(s);assert.ok(a.ok,a.why);assert.equal(a.legacy?.count,101);assert.equal(a.legacy?.freeSailLastId,'pose-'+s.serial);const raw=g.serialize(s);assert.equal(g.serialize(g.restore(raw)!),raw);stand(s,worldPoint(P42,3.5,0));assert.equal(unchanged(s,()=>ask(s)).ok,false);const roof=s.buildings.at(-1)!;roof.roofPaid=true;assert.equal(g.auditJ6NativeReadOnly(s).ok,false);delete roof.roofPaid;roof.x+=.001;assert.equal(g.auditJ6NativeReadOnly(s).ok,false);roof.x-=.001;assert.equal(g.auditJ6NativeReadOnly(s).ok,true);
 });
 test('actual J2 occupied deck reached by native steps refuses J6 preview; source State and save unchanged',()=>{
  const s=camp(42),p={x:-20,z:9,a:3*Math.PI/2};stand(s,j2WorldPoint(p,0,-2.65));assert.ok(g.placeJ2Kit(s,p).ok);assert.ok(g.attachJ2Ramp(s,s.j2!.kits[0].id).ok);const d=j2WorldPoint({...p,x:0,z:0},0,1);for(let i=0;i<32;i++)g.step(s,1/60,d);assert.equal(s.j2!.on?.part,'deck');assert.equal(unchanged(s,()=>ask(s)).ok,false);

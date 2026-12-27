@@ -35,7 +35,7 @@ const css=`
 #alpine-entry,#alpine-resume{position:fixed;z-index:110;left:8px;top:8px;max-width:min(360px,calc(100vw - 16px));background:#182429ee;color:#f5ead6;border:1px solid #e2b875;border-radius:10px;padding:8px}
 #alpine-entry{top:auto;bottom:104px}
 #alpine-resume button,#alpine-entry button,#alpine-overlay button{min-height:44px;min-width:44px;color:#f5ead6;background:#26383a;border:1px solid #9fa58d;border-radius:8px;padding:5px 9px;font:inherit;pointer-events:auto}
-#alpine-overlay button:disabled,#alpine-resume button:disabled{opacity:.42}
+#alpine-overlay button:disabled,#alpine-resume button:disabled{opacity:1;background:#344448;color:#e2d7bd;border-style:dashed;cursor:not-allowed}
 #alpine-overlay{position:fixed;inset:0;z-index:120;pointer-events:none;color:#f8ecd5;font:14px/1.35 'Source Sans 3',sans-serif}
 #alpine-overlay[hidden],#alpine-entry[hidden],#alpine-resume[hidden]{display:none}
 #alpine-overlay .alpine-reticle{position:fixed;width:22px;height:22px;border:2px solid #90e7a5;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #172326a0;pointer-events:none}
@@ -46,6 +46,11 @@ const css=`
 #alpine-overlay .alpine-move{position:absolute;left:8px;bottom:8px;display:grid;grid-template-columns:repeat(3,44px);gap:3px;pointer-events:auto;touch-action:none}
 #alpine-overlay .alpine-move button{touch-action:none;user-select:none;padding:0}
 #alpine-overlay .alpine-cameras{position:absolute;right:8px;top:max(calc(110px + env(safe-area-inset-top)),var(--alpine-readout-bottom,110px));display:flex;gap:4px}
+@media (orientation:landscape) and (max-height:600px){
+ #alpine-overlay .alpine-cameras{right:8px;display:grid;grid-template-columns:repeat(2,44px)}
+ #alpine-overlay .alpine-cameras button{padding:4px}
+ #alpine-overlay .alpine-commands{right:108px;max-width:min(236px,40vw)}
+}
 #alpine-overlay.camp-aiming .alpine-move{display:none}
 #alpine-overlay.crafting .alpine-move,#alpine-overlay.crafting .alpine-commands,#alpine-overlay.crafting .alpine-cameras{display:none}
 #alpine-overlay .alpine-craft{position:absolute;z-index:2;inset:max(108px,var(--alpine-readout-bottom,110px)) 8px 8px;max-width:440px;margin:auto;background:#182429f5;border:1px solid #e2b875;border-radius:10px;padding:8px;overflow:auto;pointer-events:auto;overscroll-behavior:contain;touch-action:pan-y}

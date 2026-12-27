@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -65,7 +66,7 @@ test('QA01 : aucun ACK, génération ni rotation si le prochain snapshot est inv
 });
 test('QA03 : après retrait de la vraie voile, une construction payée au même emplacement ne devient jamais la voile',()=>{
  const s=newWorld(42);s.bag={bois:20,pierre:20,fibre:20,baies:0};Object.assign(s.player,s.rack);
- assert.ok(choose(s,'toit').ok);const old=s.buildings[0];assert.equal(firstChoiceShelterId(s),old.id);
+ assert.ok(chooseAndInstallSailFixture(s).ok);const old=s.buildings[0];assert.equal(firstChoiceShelterId(s),old.id);
  Object.assign(s.player,s.shelter);assert.ok(manage(s,old.id,'remove').ok);
  const initial={...s.bag};assert.ok(place(s,'toit',s.shelter,0).ok);
  assert.equal(s.buildings[0].roofPaid,true);

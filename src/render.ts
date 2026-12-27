@@ -59,7 +59,7 @@ import {makeLisiereBlender,lisiereDeadline,lisiereRetryUrl} from './lisiere-blen
 import {createLisierePose,lisiereReedHeight} from './lisiere-display.ts';
 import {makePatelleBlender} from './patelle-blender.ts';
 import type {MotionPose} from './presentation.ts';
-import { activeLisiere,hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,walkingHeight,playerFootHeight,visualFootSupport,constructionGround,buildingBaseHeight,seaWeather,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
+import { activeLisiere,hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,canotDisplayExpected,quayCargoReady,worldHeight,walkingHeight,playerFootHeight,visualFootSupport,constructionGround,buildingBaseHeight,seaWeather,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
 import {turnStride} from './turn-stride.ts';
 import {seaHeight,skiffWaterCount,skiffWaterMin,skiffWaterMax,skiffSlices,skiffWaterSpans} from './skiff-waterline.ts';
@@ -2372,6 +2372,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     alignToGround(s,e.x,e.z,enemyShadow);return modern&&hero?applied:null;
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
+    delete canvas.dataset.canotAmarrage;
     if(alpineShown)clearAlpineDisplay();
     benchAssiseDisplay.clear();benchAssiseFrameOwner=undefined;benchAssiseFrameKey=benchAssisePreviewKey='';
     if(j6Lab)j6Runtime?.clear();
@@ -2435,10 +2436,12 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     return presentLatePierFrame(current,mountedGouletDetail(),canvas.dataset.gouletExcursion,()=>renderer.render(stage,lens),detail=>{canvas.dataset.gouletExcursion=detail;});
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
+    delete canvas.dataset.canotAmarrage;
     benchAssiseDisplay.clear();benchAssiseFrameOwner=undefined;benchAssiseFrameKey=benchAssisePreviewKey='';
     if(j6Lab)j6Runtime?.clear();
     crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;
     if(dead)return;
+    delete canvas.dataset.canotAmarrage;
     if(alpineShown)clearAlpineDisplay();
     clearFloorSnapshot();
     clearWindowIIUpgrade();delete canvas.dataset.fenetreMounted;delete canvas.dataset.fenetreIIMounted;
@@ -2540,6 +2543,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   };
 
   function drawAlpine(session:ExpeditionSession,v:CanonicalAlpineProjection,dt:number,group:T.Object3D):HeroFrame|null{
+    delete canvas.dataset.canotAmarrage;
     if(dead||renderer.getContext().isContextLost()||!labReader||!alpineSea||group.parent!==stage||!group.visible||alpineShown&&alpineShown!==group)return null;
     if('ordinary'in v){
       // Dormant expedition keeps its existing ordinary renderer, materials,
@@ -2627,12 +2631,13 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     woodChips(s);
     const gestureName=sailing&&boatPose(s).speed!==0?'row':action?.kind??'none';
     if(canvas.dataset.gesture!==gestureName)canvas.dataset.gesture=gestureName;
-    const unlocked=navigationUnlocked(s);
-    skiff.group.visible=unlocked&&!!canotModel;
-    seaMat.uniforms.uSkiffOn.value=unlocked&&canotModel?1:0;
-    if(unlocked){
+    if(action?.target)canvas.dataset.gestureTarget=JSON.stringify(action.target);else delete canvas.dataset.gestureTarget;
+    const unlocked=navigationUnlocked(s),boatExpected=canotDisplayExpected(s);
+    skiff.group.visible=boatExpected&&!!canotModel;
+    seaMat.uniforms.uSkiffOn.value=skiff.group.visible?1:0;
+    if(boatExpected){
       if(!canotAttempted)preloadCanot();
-      showShoal(s,elapsed);const v=boatPose(s);
+      const v=boatPose(s);
       skiff.group.position.x=sailing?p.x:v.x;skiff.group.position.z=sailing?p.z:v.z;skiff.group.rotation.y=sailing?p.a:v.heading;
       animateSkiff(skiff,elapsed,v.speed,0,reduced);
       if(waterHull!==skiff.rooflessHull.geometry){
@@ -2642,12 +2647,13 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
       seaMat.uniforms.uSkiffCenter.value.set(skiff.group.position.x,skiff.group.position.z);
       seaMat.uniforms.uSkiffLocal.value.copy(skiff.group.matrixWorld).invert();
       skiffWaterSpans(waterSlices,skiff.group.matrixWorld,seaMat.uniforms.uSkiffSpans.value);
-
-    }else{
+    }
+    if(unlocked)showShoal(s,elapsed);else{
       if(shoalScene)cleanShoal();
       if(seaScenery)cleanSeaScenery();
       seaMat.uniforms.uShoalEnabled.value=0;
     }
+    if(s.sailCarried&&s.region==='home'&&dist(s.player,s.shelter)<38&&!recoveredAttempted)preloadRecovered();
     preloadResources();applyResourceLooks();
     const build=s.cameraMode==='construction';
     const snap=!init||Math.hypot(focus.x-p.x,focus.z-p.z)>11;
@@ -2697,7 +2703,12 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const eligible=!!key&&mg?.kind==='caillebotis'&&mg.valid&&preview.visible&&ghosts.caillebotis.visible&&!!mesh?.visible&&canvas.dataset.caillebotisPreview==='blender';
     const oldAfter=mesh?.onAfterRender;
     if(eligible&&mesh)mesh.onAfterRender=function(...args){oldAfter?.apply(this,args);if(args[1]===stage&&args[2]===lens&&args[3]===mesh.geometry&&args[4]===mesh.material)renderedManual=true;};
-    let j6Drawn=false;try{renderer.render(stage,lens);j6Drawn=!renderer.getContext().isContextLost();}finally{if(eligible&&mesh&&oldAfter)mesh.onAfterRender=oldAfter;endJ6?.(j6Drawn);}
+    const mooredMesh=canotMeshes.hull,mooredAfter=mooredMesh.onAfterRender;
+    const mooredEligible=!!canotModel&&skiff.group.visible&&!sailing&&mooredMesh.geometry===canotModel.parts.hull.geometry;
+    let mooredDrawn=false;
+    if(mooredEligible)mooredMesh.onAfterRender=function(...args){mooredAfter.apply(this,args);if(args[1]===stage&&args[2]===lens&&args[3]===canotModel?.parts.hull.geometry&&args[4]===canotModel?.parts.hull.material)mooredDrawn=true;};
+    let j6Drawn=false;try{try{renderer.render(stage,lens);j6Drawn=!renderer.getContext().isContextLost();}finally{if(eligible&&mesh&&oldAfter)mesh.onAfterRender=oldAfter;endJ6?.(j6Drawn);}}finally{if(mooredEligible)mooredMesh.onAfterRender=mooredAfter;}
+    if(mooredDrawn&&j6Drawn)canvas.dataset.canotAmarrage=JSON.stringify({x:skiff.group.position.x,z:skiff.group.position.z,a:skiff.group.rotation.y});else delete canvas.dataset.canotAmarrage;
     if(renderedManual&&mesh&&key&&mg===ghost){const center=screenOfPoint(v3(mg.p.x,preview.position.y+.06,mg.p.z));if(center&&document.elementFromPoint(center.x,center.y)===canvas){manualDeckFrame={owner:s,key,mesh,geometry:mesh.geometry};canvas.dataset.manualDeckPreview='blender';}}
     sawmillMoveWitness.seal();crateMoveWitness.seal();
     benchAssiseFrameOwner=renderer.getContext().isContextLost()?undefined:s;benchAssiseFrameKey=benchAssisePreparedKey;

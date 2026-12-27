@@ -97,7 +97,13 @@ test('ingredients are the six exact native recipeState quantities, with decorati
  assert.match(body,/label\.dataset\.material=part\.key/);
  assert.match(body,/label\.textContent=part\.key\+' '\+part\.have\+'\/'\+part\.need/);
  assert.match(body,/label\.title=part\.key\+' · '\+part\.have\+' en réserve, '\+part\.need\+' requis'/);
- assert.match(body,/if\(part\.have<part\.need\)label\.className='short'/);
+ assert.match(body,/if\(nativeWhy!=='Équipé'&&part\.have<part\.need\)label\.className='short'/);
+ // The historical price stays exact after a real acquisition, but a spent
+ // ingredient is not a shortfall on an already owned tool.
+ const fresh=newWorld(42),axe=recipes.find(r=>r.id==='axe')!;
+ for(const {key,need} of recipeState(fresh,axe).parts)if(key==='bois'||key==='pierre'||key==='fibre'||key==='baies')fresh.bag[key]=need;
+ assert.equal(assemble(fresh,'axe').ok,true);const acquired=recipeState(fresh,axe);
+ assert.equal(acquired.why,'Équipé');assert.ok(acquired.parts.every(p=>p.have===0&&p.need>0));
  assert.match(body,/label\.prepend\(engraving\(part\.key\)\)/);
  const css=readFileSync(new URL('../src/atelier.css',import.meta.url),'utf8');
  assert.match(css,/#recipes \.recipe-price\s*\{[^}]*display:flex;[^}]*flex-wrap:wrap/);

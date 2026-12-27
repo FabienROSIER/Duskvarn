@@ -30,7 +30,10 @@ for(const viewport of [{width:320,height:480},{width:844,height:390},{width:1280
     if(plan.detail)expect(card.detail).toBe(plan.kind==='j2-ramp'?'Approche un palier sans rampe (≤3,5 m)':plan.detail);else expect(card.detailHidden).toBe(true);
    }
   }
-  await expect(catalogue.locator('[data-build]')).toHaveCount(14);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(13);await expect(page.locator('#build-j2-extension')).toBeHidden();await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp')).toHaveCount(2);await expect(page.locator('#build-j2-ramp')).toBeDisabled();await expect(catalogue.locator('#j2-next')).toHaveCount(0);await size(jump);
+  await expect(catalogue.locator('[data-build]')).toHaveCount(14);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(13);await expect(page.locator('#build-j2-extension')).toBeHidden();await expect(catalogue.locator('#build-j2-kit,#build-j2-ramp')).toHaveCount(2);await expect(page.locator('#build-j2-ramp')).toBeDisabled();
+  const palette=await page.locator('#build-j2-ramp').evaluate(n=>{const lum=(rgb:string)=>{const a=rgb.match(/[\d.]+/g)!.slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2];};const cssBg=getComputedStyle(n).backgroundColor,bg=lum(cssBg),opaque=(cssBg.match(/[\d.]+/g)?.length===3||Number(cssBg.match(/[\d.]+/g)?.[3])===1);return [n,...n.querySelectorAll('[data-build-cost],[data-build-detail]:not([hidden])')].map(e=>{const s=getComputedStyle(e),l=lum(s.color);return {opaque,ratio:(Math.max(l,bg)+.05)/(Math.min(l,bg)+.05),size:parseFloat(s.fontSize)};});});
+  for(const m of palette){expect(m.opaque).toBe(true);expect(m.ratio).toBeGreaterThanOrEqual(4.5);expect(m.size).toBeGreaterThanOrEqual(12);}
+await expect(catalogue.locator('#j2-next')).toHaveCount(0);await size(jump);
   const old=await panel.boundingBox();const scrollable=await options.evaluate(el=>el.scrollHeight>el.clientHeight);
   if(touch)await jump.selectOption('camp');else{await jump.focus();await jump.press('End');}
   await expect(jump).toHaveValue('camp');if(scrollable)await expect.poll(()=>options.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);

@@ -11,7 +11,7 @@ export function gearHud({axe,pic,cape,inactive}:GearHudInput):GearHudItem[]{
  const view=axeUiPresentation({...axe,inactive});
  if(view.owned!=='none'){
   const level=view.owned==='Hache2'?'II':view.owned==='Hache1'?'I':'base';
-  const state=inactive?'hors usage':view.mounted===view.owned?'3D prête':view.mounted==='base'?'base provis.':view.mounted==='Hache1'?'I provis.':pending(effectiveAxeStatus(axe.baseStatus,axe.packStatus,desiredAxeUpgrade(axe.armed,axe.lame,axe.axe2)));
+  const state=inactive?'hors usage':view.mounted===view.owned?'Équipée':view.mounted==='base'?'base provis.':view.mounted==='Hache1'?'I provis.':pending(effectiveAxeStatus(axe.baseStatus,axe.packStatus,desiredAxeUpgrade(axe.armed,axe.lame,axe.axe2)));
   items.push({kind:'axe',icon:level==='II'?'woodcut-axe2':'woodcut-axe',level,state,description:`Hache ${level==='base'?'de base':level} acquise · ${state}`});
  }
  for(const [kind,g] of [['pic',pic],['cape',cape]] as const){

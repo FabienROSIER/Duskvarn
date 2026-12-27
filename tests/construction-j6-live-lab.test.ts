@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -70,5 +71,5 @@ test('native J6 v2 is paid part 100, historical free sail 101 stays authentic',(
  s.bag={bois:1000,pierre:1000,fibre:100,baies:0};outer:for(let x=-40;x<=40;x+=2.5)for(let z=-40;z<=40;z+=2.5){if(s.buildings.length===96)break outer;const q={x,z};if(W.constructionGround(s,x,z)<.5||W.dist(q,p)<7||W.dist(q,P42)<8||W.dist(q,s.rack)<5||W.dist(q,s.shelter)<5)continue;stand(s,q);W.place(s,'feu',q,0);}assert.equal(s.buildings.length,96);
  stand(s,worldPoint(P42,...stances.D));const t=quote(s,{action:'new',kind:'D',pose:P42,mode:'toe'});assert.ok(W.commitJ6LiveLab(s,t).ok);checkRaw(s);
  assert.equal(W.previewJ6LiveLab(s,{action:'add',refId:t.refId,kind:'L',perimeter:'left'}).ok,false);
- stand(s,s.rack);const b={...s.bag};assert.ok(W.choose(s,'toit').ok);assert.deepEqual(s.bag,b);const raw=checkRaw(s),j=JSON.parse(raw);j.buildings.at(-1).roofPaid=true;assert.equal(W.restore(JSON.stringify(j),LIVE),null);
+ stand(s,s.rack);const b={...s.bag};assert.ok(chooseAndInstallSailFixture(s).ok);assert.deepEqual(s.bag,b);const raw=checkRaw(s),j=JSON.parse(raw);j.buildings.at(-1).roofPaid=true;assert.equal(W.restore(JSON.stringify(j),LIVE),null);
 });

@@ -86,7 +86,7 @@ test('en mer le tactile mouvement réduit protège le carnet puis reprend avec l
   }finally{await c.close();}
 });
 
-test('le nouveau GLB ne démarre pas tant que la navigation est verrouillée',async({page})=>{
+test('le nouveau GLB ne démarre pas loin du quai avant l’aube',async({page})=>{
   const requests:string[]=[];page.on('request',r=>{if(/\/canot-.*\.glb/.test(r.url()))requests.push(r.url());});
   await resume(page,newWorld(42));
   await expect(page.locator('canvas')).toHaveAttribute('data-hero','blender');
@@ -157,4 +157,13 @@ for(const deliberate of [false,true])test(`chargement sain en mer : reprise ${de
  if(deliberate){await expect(page.locator('#pause-panel')).toBeVisible();await expect(page.locator('#resume')).toBeEnabled();expect(await bytes()).toEqual([raw,backup]);await page.locator('#resume').click();}
  await expect(page.locator('#pause-panel')).toBeHidden();await expect(page.locator('#canot-loading-notice')).toBeHidden();
  await page.keyboard.down('w');try{await expect(page.locator('canvas')).toHaveAttribute('data-gesture','row');}finally{await page.keyboard.up('w');}
+});
+
+
+test('L03 : panne du vrai canot pré-aube ne bloque ni la terre ni le choix, reprise au même mouillage',async({page},info)=>{
+ const s=newWorld(42);Object.assign(s.player,s.chart.docks.home.land);const initial=serialize(s);await page.route(asset,r=>r.abort());await resume(page,s);
+ const canvas=page.locator('#scene');await expect(canvas).toHaveAttribute('data-canot','indisponible',{timeout:15000});await expect(page.locator('#canot-model-warning')).toBeHidden();await expect(page.locator('#voyage-bar')).toBeHidden();
+ await expect(page.locator('#gather')).toHaveAccessibleName('Choisir quoi faire de la voile');await page.locator('#gather').click();await expect(page.locator('#choice-panel')).toBeVisible();await page.locator('#cancel-choice').click();
+ await page.locator('#pause').click();const paused=await read(page);expect(paused.nav).toEqual(s.nav);expect(paused.bag).toEqual(s.bag);expect(paused.choice).toBeNull();expect(paused.dawn).toBe(false);expect(paused.t).toBeGreaterThanOrEqual(s.t);expect(initial).toBe(serialize(s));
+ await page.unroute(asset);await page.locator('#retry-models').click();await expect(canvas).toHaveAttribute('data-canot','blender',{timeout:14000});await page.locator('#resume').click();await expect(canvas).toHaveAttribute('data-canot-amarrage',JSON.stringify({x:boatPose(s).x,z:boatPose(s).z,a:boatPose(s).heading}));await page.screenshot({path:info.outputPath('canot-amarré-avant-aube.png')});await expect(page.locator('#voyage-bar')).toBeHidden();
 });

@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -50,7 +51,7 @@ test('la voile du premier choix reste le dernier toit exactement au refuge, y co
   assert.ok(place(s,'toit',s.shelter,0).ok);
   const own=s.buildings[0].id;
   assert.equal(firstChoiceShelterId(s),undefined);
-  Object.assign(s.player,s.rack);assert.ok(choose(s,'toit').ok);
+  Object.assign(s.player,s.rack);assert.ok(chooseAndInstallSailFixture(s).ok);
   const saved=restore(serialize(s))!;
   assert.equal(saved.buildings.length,2);
   assert.equal(firstChoiceShelterId(saved),saved.buildings[1].id);
@@ -88,7 +89,7 @@ test('absence de toit garde le foyer protégé même à distance du toit, en dis
   assert.equal(mod.roofAssetBarrier(s,{...r,toit:true},false),false);
   assert.equal(mod.roofAssetBarrier(s,r,true),false);assert.equal(serialize(s),before);
   s.player.z=16.5;assert.equal(mod.roofAssetBarrier(s,r,false),false);
-  Object.assign(s.player,s.rack);assert.ok(choose(s,'toit').ok);Object.assign(s.player,s.shelter);
+  Object.assign(s.player,s.rack);assert.ok(chooseAndInstallSailFixture(s).ok);Object.assign(s.player,s.shelter);
   assert.equal(mod.roofAssetBarrier(s,{toit:true,voile:false},false),true);
   assert.equal(mod.roofAssetBarrier(s,{toit:true,voile:true},false),false);
   s.region='shoal';assert.equal(mod.roofAssetBarrier(s,{toit:true,voile:false},false),false);

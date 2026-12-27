@@ -250,6 +250,7 @@ test('II : refuge et vraie voile toit/treuil restent indépendants de la fermetu
    assert.deepEqual(g.sailRoofPreparation(trial),g.sailRoofPreparation(reference));
    assert.equal(g.firstNightPreparation(trial),g.firstNightPreparation(reference));
    assert.equal(trial.cargo,reference.cargo);
+   if(kind==='toit'){assert.equal(trial.sailCarried,true);const saved={...trial.player};Object.assign(trial.player,trial.shelter);assert.ok(g.installSail(trial).ok);Object.assign(trial.player,saved);}
   }
  }
 });

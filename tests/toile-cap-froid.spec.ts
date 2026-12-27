@@ -90,7 +90,7 @@ test('dans le sec au même point, le cap du treuil guide toujours la voile',asyn
     await photo('01-meme-point-au-sec');
   }finally{await c.close();}
 });
-test('après la vraie pose de toile, le toit garde son cap même à froid',async({browser},info)=>{
+test('après le choix de la toile, le transport garde son cap même à froid',async({browser},info)=>{
   const c=await browser.newContext(screen);
   try{
     const s=anchor(true);Object.assign(s.player,s.rack,{temp:30});
@@ -101,8 +101,8 @@ test('après la vraie pose de toile, le toit garde son cap même à froid',async
     await p.clock.runFor(150);
     await expect(p.locator('#gather')).toBeEnabled();await tap('#gather');
     await expect(p.locator('[data-choice="toit"]')).toBeEnabled();await tap('[data-choice="toit"]');const chosen=await snap();
-    expect(chosen.choice).toBe('toit');expect(chosen.buildings.map(b=>b.kind)).toEqual(['toit']);
-    await expect(p.locator('#hint')).toContainText('Ton toit est prêt');
+    expect(chosen.choice).toBe('toit');expect(chosen.sailCarried).toBe(true);expect(chosen.buildings.map(b=>b.kind)).toEqual([]);
+    await expect(p.locator('#hint')).toContainText('Toile à tendre au refuge');
     await expect(p.locator('#hint .direction-mark')).toBeVisible();
     await photo('01-cap-du-vrai-toit');
   }finally{await c.close();}

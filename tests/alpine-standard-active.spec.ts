@@ -72,6 +72,11 @@ test('genuine sealed Massif repair-ready row resumes in portrait, real purchase 
   // and returns to the same close projection without changing saved progression.
   await page.setViewportSize({width:844,height:390});
   await expect.poll(()=>scene.evaluate(e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)];})).toEqual([844,390]);
+  const actionLayout=await overlay.evaluate(root=>{
+    const buttons=[...root.querySelectorAll<HTMLButtonElement>('.alpine-cameras button,.alpine-commands button,.alpine-move button')].filter(b=>b.getClientRects().length);
+    return buttons.map(b=>{const r=b.getBoundingClientRect();return {label:b.textContent,w:r.width,h:r.height,inside:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,hit:b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),overlap:buttons.some(q=>{if(q===b)return false;const a=q.getBoundingClientRect();return Math.min(r.right,a.right)>Math.max(r.left,a.left)+.5&&Math.min(r.bottom,a.bottom)>Math.max(r.top,a.top)+.5;})};});
+  });
+  for(const b of actionLayout){expect(b.w,b.label??'').toBeGreaterThanOrEqual(44);expect(b.h,b.label??'').toBeGreaterThanOrEqual(44);expect(b.inside,b.label??'').toBe(true);expect(b.hit,b.label??'').toBe(true);expect(b.overlap,b.label??'').toBe(false);}
   const mountain=overlay.getByRole('button',{name:'Vue montagne',exact:true});await expect(mountain).toBeEnabled();await mountain.tap();
   await expect(overlay.getByRole('button',{name:'Vue rapprochée',exact:true})).toHaveAttribute('aria-pressed','true');
   const wider=JSON.parse((await overlay.getAttribute('data-mountain-readout'))!);expect(wider.after.mode).toBe('overview');expect(wider.after.cameraId).toBe(wider.before.cameraId);expect(wider.after.halfY).toBeGreaterThanOrEqual(wider.before.halfY*1.15);expect(wider.after.body.inside).toBe(true);expect(wider.after.body.height).toBeGreaterThanOrEqual(28);

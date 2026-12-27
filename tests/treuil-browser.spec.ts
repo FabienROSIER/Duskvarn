@@ -78,7 +78,7 @@ test('portrait : le choix toit enlève vraiment la voile, la hune reste sans cof
     await p.locator('[data-choice="toit"]').tap();
     const roof=await read(p);
     expect(roof.choice).toBe('toit');expect(roof.cargo).toBe('absent');
-    expect(roof.buildings).toMatchObject([{kind:'toit'}]);
+    expect(roof.sailCarried).toBe(true);expect(roof.buildings).toEqual([]);
     await expect(view).toHaveAttribute('data-treuil-voile','masquee');
     await expect(view).not.toHaveAttribute('data-treuil-lecture','voilee');
     await expect(view).toHaveAttribute('data-treuil-caisse','masquee');

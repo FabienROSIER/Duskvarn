@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as g from '../src/world.ts';
@@ -17,7 +18,7 @@ test('combined cap counts actual J6 member with J2 kit/ramp/extension; paid 101 
  const s=campJ6(),p={x:-18.5,z:7.5,a:0};stand(s,j2Point(p,0,-2.65));assert.ok(g.placeJ2Kit(s,p).ok);const id=s.j2!.kits[0].id;assert.ok(g.attachJ2Ramp(s,id).ok);stand(s,j2Point(p,1.35,.75));assert.ok(g.attachJ3Extension(s,id).ok);
  s.bag={bois:1000,pierre:1000,fibre:100,baies:0};let extra:g.P|undefined;
  outer:for(let x=-40;x<=40;x+=2.5)for(let z=-40;z<=40;z+=2.5){const q={x,z};if(g.constructionGround(s,x,z)<.5||g.dist(q,p)<7||g.dist(q,P42)<8||g.dist(q,s.rack)<5||g.dist(q,s.shelter)<5)continue;stand(s,q);if(s.buildings.length===96){if(g.canPlace(s,'feu',q).ok){extra=q;break outer;}}else g.place(s,'feu',q,0);}
- assert.equal(s.buildings.length,96);assert.ok(extra);addFixtureJ6(s);const r=g.restore(g.serialize(s),LAB)!;stand(r,extra);const before=bytes(r);assert.equal(g.place(r,'feu',extra,0).ok,false);assert.equal(bytes(r),before);stand(r,r.rack);const bag={...r.bag};assert.ok(g.choose(r,'toit').ok);assert.deepEqual(r.bag,bag);assert.ok(g.restore(g.serialize(r),LAB));assert.equal(r.buildings.length,97);
+ assert.equal(s.buildings.length,96);assert.ok(extra);addFixtureJ6(s);const r=g.restore(g.serialize(s),LAB)!;stand(r,extra);const before=bytes(r);assert.equal(g.place(r,'feu',extra,0).ok,false);assert.equal(bytes(r),before);stand(r,r.rack);const bag={...r.bag};assert.ok(chooseAndInstallSailFixture(r).ok);assert.deepEqual(r.bag,bag);assert.ok(g.restore(g.serialize(r),LAB));assert.equal(r.buildings.length,97);
 });
 test('distant real J2 kit, ramp and J3 extension remain purchasable in both orders with J6 D',()=>{
  const s=loaded(),p={x:-18.5,z:7.5,a:0};stand(s,j2Point(p,0,-2.65));assert.ok(g.placeJ2Kit(s,p).ok);const id=s.j2!.kits[0].id;assert.ok(g.attachJ2Ramp(s,id).ok);stand(s,j2Point(p,1.35,.75));assert.ok(g.attachJ3Extension(s,id).ok);

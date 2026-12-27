@@ -17,8 +17,8 @@ type View='rivage'|'archipelago'|'shoal';
 type Pin={x:number;y:number};
 const svgNS='http://www.w3.org/2000/svg';
 const reliefInk=new Map<string,string>();
-function reliefImage(seed:number,id:IslandId,w:number,h:number,scale:number){
-  const key=seed+'/'+id;
+function reliefImage(seed:number,id:IslandId,w:number,h:number,scale:number,left=0,top=0){
+  const key=[seed,id,w,h,left,top].join('/');
   if(reliefInk.has(key))return reliefInk.get(key)!;
   // A small elevation field, sampled once per sheet and seed. Never queried during simulation.
   const canvas=document.createElement('canvas'),nx=112,ny=Math.round(nx*h/w);
@@ -26,7 +26,8 @@ function reliefImage(seed:number,id:IslandId,w:number,h:number,scale:number){
   const g=canvas.getContext('2d');if(!g)return '';
   const stride=nx+2,delta=w/nx/scale,deltaZ=h/ny/scale,field=new Float32Array(stride*(ny+2));
   for(let j=0;j<ny+2;j++)for(let i=0;i<stride;i++)
-    field[j*stride+i]=islandHeight(seed,id,(i-.5-nx/2)*delta,(j-.5-ny/2)*deltaZ);
+    field[j*stride+i]=islandHeight(seed,id,id==='shoal'?(left+(i-.5)*w/nx-100)/scale:(i-.5-nx/2)*delta,
+      id==='shoal'?(top+(j-.5)*h/ny-64)/scale:(j-.5-ny/2)*deltaZ);
   const pixels=g.createImageData(nx,ny);
   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
     const k=(y+1)*stride+x+1;
@@ -56,7 +57,8 @@ export function setupChart(panel:HTMLElement){
     const goulet=view==='shoal'?shoalSheet(s):null;
     if(!atlas&&!goulet)view='rivage';
     const detail=atlas?null:goulet??mapSheet(s,new Set(s.seen));
-    const w=atlas?.width??200,h=atlas?.height??(goulet?128:180),scale=atlas?1:goulet?3:homeMapScale;
+    const w=atlas?.width??goulet?.frame.width??200,h=atlas?.height??goulet?.frame.height??180,scale=atlas?1:goulet?3:homeMapScale;
+    const left=atlas?.left??goulet?.frame.left??0,top=goulet?.frame.top??0;
     const position=positionAtlasCloches(active,view),sea=position?.atSea??atSea(s);
     const marks=atlas?.marks??detail!.marks,me=position?marks.find(m=>m.id==='joueur'):undefined;
     nav.hidden=!navigationUnlocked(s);
@@ -68,7 +70,7 @@ export function setupChart(panel:HTMLElement){
 
     paper.classList.toggle('chart-archipelago',!!atlas);
     el('#map-title').textContent=atlas?'Carte de l’archipel':goulet?'Le Goulet noir':'Carte du rivage';
-    svg.setAttribute('viewBox',`${atlas?.left??0} 0 ${w} ${h}`);svg.dataset.view=view;
+    svg.setAttribute('viewBox',`${left} ${top} ${w} ${h}`);svg.dataset.view=view;
     const maritimeCopy=maritimeChartCopy(active,sea);
     svg.setAttribute('aria-label',atlas?maritimeCopy.aria:"Relief et repères découverts. La légende donne leurs noms.");
     svg.replaceChildren();legend.replaceChildren();
@@ -111,24 +113,24 @@ export function setupChart(panel:HTMLElement){
     function draw<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string|number>,value?:string){
       const n=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(value)n.textContent=value;svg.append(n);return n;
     }
-    const coasts=atlas?.coasts??[{id:goulet?'shoal':'home',path:detail!.coast}];
+    const coasts=atlas?.coasts??[{id:goulet?'shoal':'home',path:goulet?.extendedCoast??detail!.coast}];
     for(const c of coasts){
       draw('path',{d:c.path,class:'chart-soundings'});
       draw('path',{d:c.path,class:'chart-shelf'});
-      draw('path',{d:c.path,class:'coast','data-island':c.id});
+      draw('path',{d:c.path,class:'coast','data-island':c.id,...(goulet?.extendedCoast?{'fill-rule':'evenodd'}:{})});
     }
     for(const c of coasts){
       if(c.id==='cloches')continue;
       const id:IslandId=c.id==='shoal'?'shoal':'home';
       // Before first landfall the chartmaker only knows the outline across the water.
       if(id==='shoal'&&!s.shoalVisited)continue;
-      const ih=id==='shoal'?128:180,sc=id==='shoal'?3:homeMapScale;
-      const uri=reliefImage(s.seed,id,200,ih,sc);
+      const ih=goulet?h:id==='shoal'?128:180,sc=id==='shoal'?3:homeMapScale,iwDetail=goulet?w:200;
+      const uri=reliefImage(s.seed,id,iwDetail,ih,sc,goulet?left:0,goulet?top:0);
       if(!uri)continue;
       const clipId='chart-relief-'+id,defs=draw('defs',{}),clip=document.createElementNS(svgNS,'clipPath'),path=document.createElementNS(svgNS,'path');
-      clip.id=clipId;path.setAttribute('d',c.path);clip.append(path);defs.append(clip);
-      const center=s.chart.centers[id],iw=atlas?200/sc:200,imageHeight=atlas?ih/sc:ih;
-      draw('image',{x:atlas?82+center.x-iw/2:0,y:atlas?88+center.z-imageHeight/2:0,width:iw,height:imageHeight,
+      clip.id=clipId;path.setAttribute('d',c.path);if(goulet?.extendedCoast)path.setAttribute('clip-rule','evenodd');clip.append(path);defs.append(clip);
+      const center=s.chart.centers[id],iw=atlas?200/sc:iwDetail,imageHeight=atlas?ih/sc:ih;
+      draw('image',{x:atlas?82+center.x-iw/2:goulet?left:0,y:atlas?88+center.z-imageHeight/2:goulet?top:0,width:iw,height:imageHeight,
         href:uri,'data-relief':id,'clip-path':'url(#'+clipId+')',preserveAspectRatio:'none','aria-hidden':'true'});
     }
     if(atlas){
@@ -139,19 +141,22 @@ export function setupChart(panel:HTMLElement){
         if(m.id==='cite'||m.id==='cloches-quai')draw('circle',{cx:m.x,cy:m.y,r:2.6,class:'chart-buoy',...(m.id==='cloches-quai'?{'data-mouillage':'cloches'}:{})});
         draw('text',{x:m.x,y:m.id==='cloches'?clochesLabelY(m.y):m.y-7,'text-anchor':m.id==='cite'?'end':'middle',class:'chart-shore-label','data-repere':m.id},m.label);
       }
-    }else for(const d of detail!.contours)draw('path',{d,class:'contour'});
-    const nx=w-13;draw('text',{x:nx,y:11,'text-anchor':'middle',class:'chart-inscription'},'N');
-    draw('path',{d:`M${nx} 14l3.3 8-3.3-2-3.3 2Z`,class:'chart-compass'});
+    }else {
+      for(const d of goulet?.extendedCoast?goulet.extendedContours:detail!.contours)draw('path',{d,class:'contour'});
+      for(const d of goulet?.crossings??[])draw('path',{d,fill:'none',stroke:'#e8c68a','stroke-width':2.8,'data-crossing':'goulet'});
+    }
+    const nx=(goulet?left:0)+w-13;draw('text',{x:nx,y:top+11,'text-anchor':'middle',class:'chart-inscription'},'N');
+    draw('path',{d:`M${nx} ${top+14}l3.3 8-3.3-2-3.3 2Z`,class:'chart-compass'});
     const length=goulet?10:20,bar=length*scale;
-    draw('path',{d:`M10 ${h-10}v3h${bar}v-3`,class:'chart-scale'});
-    draw('text',{x:10,y:h-11,class:'chart-inscription'},length+' m');
+    draw('path',{d:`M${(goulet?left:0)+10} ${top+h-10}v3h${bar}v-3`,class:'chart-scale'});
+    draw('text',{x:(goulet?left:0)+10,y:top+h-11,class:'chart-inscription'},length+' m');
     const occupied:Pin[]=me?[me]:[];
     const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
     if(!atlas){
       for(const [i,m] of marks.filter(m=>m.id!=='joueur').entries()){
         // Put the numbered badge outside the footprint of "you" or an earlier badge.
         const offsets=[[0,0],[12,-12],[-12,-12],[12,12],[-12,12],[0,-19],[0,19],[22,0],[-22,0]];
-        const pos=offsets.map(([x,y])=>({x:clamp(m.x+x,7,w-7),y:clamp(m.y+y,9,h-9)})).find(p=>occupied.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>13))??m;
+        const pos=offsets.map(([x,y])=>({x:clamp(m.x+x,left+7,left+w-7),y:clamp(m.y+y,top+9,top+h-9)})).find(p=>occupied.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>13))??m;
         if(pos.x!==m.x||pos.y!==m.y)draw('path',{d:`M${m.x} ${m.y}L${pos.x} ${pos.y}`,class:'chart-leader'});
         occupied.push(pos);draw('circle',{cx:pos.x,cy:pos.y,r:5.7,class:'chart-index-pin','data-repere':m.id});
         draw('text',{x:pos.x,y:pos.y+2.7,'text-anchor':'middle',class:'chart-index'},String(i+1));

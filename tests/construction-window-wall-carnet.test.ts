@@ -344,7 +344,7 @@ test('fenêtre I proche du refuge : les deux choix historiques de voile restent 
   assert.equal(g.firstNightPreparation(window),g.firstNightPreparation(without));
   assert.deepEqual(g.sailRoofPreparation(window),g.sailRoofPreparation(without));
   assert.equal(g.objective(window),g.objective(without));
-  if(kind==='toit'){const roof=window.buildings.at(-1)!;assert.deepEqual(roof,{id:'pose-'+window.serial,kind:'toit',x:h.x,z:h.z,a:0});}
+  if(kind==='toit'){assert.equal(window.sailCarried,true);const stance={...window.player};Object.assign(window.player,window.shelter);assert.ok(g.installSail(window).ok);Object.assign(window.player,stance);const roof=window.buildings.at(-1)!;assert.deepEqual(roof,{id:'pose-'+window.serial,kind:'toit',x:h.x,z:h.z,a:0});}
   else {assert.equal(window.cargo,'enRoute');assert.equal(window.buildings.some(b=>b.kind==='toit'),false);}
   const raw=g.serialize(window);assert.equal(g.serialize(g.restore(raw)!),raw);
   stand(window,{x:h.x,z:h.z+2.4});for(let n=0;n<18;n++)g.step(window,1/60,{x:0,z:-1});
