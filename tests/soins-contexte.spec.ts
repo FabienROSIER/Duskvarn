@@ -115,7 +115,7 @@ test('844×390 : le vrai foyer montre le choix d’attendre ou de braiser',async
     await expect(note).toHaveText(parentWarm,{timeout:2600});
     await geometry();
     await fish.tap();
-    await expect(note).toHaveText('Poisson braisé · +22 vie.');
+    await expect(note).toHaveText('Poisson braisé · +22 vie · souffle et récupération renforcés.');
     const after=await carnet();
     expect(after.player.hp-before.player.hp).toBeCloseTo(22,6);
     expect(after.player.temp).toBe(before.player.temp);
@@ -135,7 +135,7 @@ test('320×480 : à vie pleine, le foyer ne promet pas un soin en cours',async({
   const {c,book,note,shot,errors}=await ouvrir(browser,info,320,480,serialize(full));
   try{
     await expect(note).toHaveText(generic);
-    await expect(book.locator('#carrelet-braise')).toHaveText('Vie pleine');
+    await expect(book.locator('#carrelet-braise')).toHaveText('Braiser et manger');await expect(book.locator('#carrelet-braise')).toBeEnabled();
     await expect(book.locator('[data-recipe="bandage"]')).toHaveText('Vie pleine');
     await shot('01-vie-pleine-au-feu');
     expect(errors).toEqual([]);

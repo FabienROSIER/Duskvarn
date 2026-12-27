@@ -60,7 +60,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
     for(let i=0;i<parts.length;i++){
      const p=parts[i],row=observed.rows[i];
      expect(row).toMatchObject({tag:'SPAN',material:p.key,text:p.key+' '+p.have+'/'+p.need,
-      title:p.key+' · '+p.have+' en réserve, '+p.need+' requis',short:p.have<p.need,
+      title:p.key+' · '+p.have+' en réserve, '+p.need+' requis',short:recipeState(state,r).why!=='Équipé'&&p.have<p.need,
       iconCount:1,aria:'true',focus:'false',href:'#woodcut-'+p.key,w:18,h:18});
      expect(row.area).toBeGreaterThan(0);
     }

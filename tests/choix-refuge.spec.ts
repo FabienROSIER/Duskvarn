@@ -25,13 +25,13 @@ for(const [width,height,seed] of [[320,568,42],[844,390,29039]]){
       expect((await read()).choice).toBeNull();
       await p.locator('#gather').tap();await roof.tap();
       const hint=p.locator('#hint');
-      await expect(hint).toContainText('Ton toit est prêt');
+      await expect(hint).toContainText('Toile à tendre au refuge');
       await expect(hint.locator('.direction-mark')).toBeVisible();
       const state=await read();
-      expect(state.cargo).toBe('absent');expect(state.buildings).toMatchObject([{kind:'toit',x:s.shelter.x,z:s.shelter.z}]);
+      expect(state.cargo).toBe('absent');expect(state.sailCarried).toBe(true);expect(state.buildings).toEqual([]);
       await p.screenshot({path:info.outputPath('toile-cap-refuge.png')});
       await p.reload();await p.locator('#continue').tap();
-      await expect(hint).toContainText('Ton toit est prêt');
+      await expect(hint).toContainText('Toile à tendre au refuge');
       expect(errors).toEqual([]);
     }finally{await context.close();}
   });

@@ -13,7 +13,7 @@ for(const seed of [42,233])test('Cloches : de l’ancien quai au nouveau et reto
  s.t=1040;s.dawn=s.shoalVisited=true;s.region='shoal';s.nav={version:1,mode:'moored',dock:'shoal'};
  const dock=s.chart.docks.shoal;Object.assign(s.player,dock.land);
  s.bag.bois=8;s.bag.pierre=6;
- assert.deepEqual(atlasCloches(clochesSession(s)),archipelagoSheet(s));
+ const firstAtlas=atlasCloches(clochesSession(s))!;assert.match(firstAtlas.explorationHint??'',/sud du Goulet.*passe.*nord/);const {explorationHint,...unchangedAtlas}=firstAtlas;assert.deepEqual(unchangedAtlas,archipelagoSheet(s));assert.equal(s.cite,undefined);
  const five=serialize(s);assert.equal(JSON.parse(five).version,5);assert.equal(saveClochesSession(readClochesSession(five)!),five);
  if(seed===233)s.buildings.push({id:'pose-1',kind:'porte',x:s.spawn.x,z:s.spawn.z,a:0,doorOpen:true});
  const old=serialize(s);assert.equal(JSON.parse(old).version,seed===233?6:5);
@@ -79,7 +79,7 @@ for(const seed of [42,233])test('Cloches : de l’ancien quai au nouveau et reto
  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:store});
  try{
    assert.equal(readCarnet('1').future,true);assert.equal(readCarnet('1').state,null);
-   assert.equal(stale.write(store,old,r=>!!restore(r)),false);
+   assert.equal(stale.write(store,old,r=>!!restore(r),r=>!!restore(r)),false);
    assert.equal(store.getItem(key),raw);assert.equal(store.getItem(key+'-backup'),five);
  }finally{Reflect.deleteProperty(globalThis,'localStorage');}
  session=readClochesSession(raw)!;assert.ok(session);assert.equal(saveClochesSession(session),raw);
@@ -180,11 +180,11 @@ test('le seul secours Cloches prévaut et survit à un échec d’écriture du p
     assert.equal(before.selectedRaw,fresh);
     const writer=slotWriter(key,before.bytes);
     const after=saveClochesSession(before.session!);
-    assert.throws(()=>writer.write(store,after,before.canRotate),/stockage saturé/);
+    assert.throws(()=>writer.write(store,after,before.canRotate,r=>!!readClochesSession(r)),/stockage saturé/);
     assert.equal(values.get(key),old);
     assert.equal(values.get(key+'-backup'),fresh);
     outOfSpace=false;
-    assert.equal(writer.write(store,after,before.canRotate),true);
+    assert.equal(writer.write(store,after,before.canRotate,r=>!!readClochesSession(r)),true);
     assert.equal(values.get(key),fresh);
     assert.equal(values.get(key+'-backup'),fresh);
   }finally{Reflect.deleteProperty(globalThis,'localStorage');}

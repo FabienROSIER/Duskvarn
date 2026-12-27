@@ -1,3 +1,4 @@
+import {installSail} from '../src/world.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {act,choose,footInteraction,homeColdRefuge,newWorld,objective,place,warmth} from '../src/world.ts';
@@ -7,7 +8,7 @@ test('la première hache reste le cap initial, la voile est ensuite une option s
   assert.match(objective(newWorld(42)),/^Fabrique une hache/);
   const s=hacheEtMateriaux();
   assert.equal(s.choice,null);
-  assert.equal(objective(s),'Option : voile de l’épave à l’est');
+  assert.equal(objective(s),'Nuit froide · option : toile de l’épave à l’est pour abriter un foyer');
 });
 
 test('un vrai foyer sous roche retire le détour, même au-delà de son rayon de chauffe',()=>{
@@ -25,9 +26,9 @@ test('un feu exposé n’est pas un camp abrité ; le toit est une autre vraie s
   const s=hacheEtMateriaux(true),site=bouche(s,3.8);
   marcher(s,site,.43);assert.ok(place(s,'feu',site,0).ok);
   assert.deepEqual(warmth(s),{covered:false,fire:true});
-  assert.equal(objective(s),'Option : voile de l’épave à l’est');
+  assert.equal(objective(s),'Nuit froide · option : toile de l’épave à l’est pour abriter un foyer');
   jusqua(s,610.025);assert.deepEqual(warmth(s),{covered:false,fire:false});
-  assert.equal(objective(s),'Option : voile de l’épave à l’est');
+  assert.equal(objective(s),'Nuit froide · option : toile de l’épave à l’est pour abriter un foyer');
   assert.ok(place(s,'toit',site,0).ok);
   assert.deepEqual(warmth(s),{covered:true,fire:true});
   assert.equal(objective(s),'Camp abrité · feu prêt pour la nuit');
@@ -47,7 +48,8 @@ test('on peut encore choisir la voile au vrai treuil après avoir allumé un feu
   const roof=structuredClone(s);
   // Use a clean apprentice without fire for the roof's remaining action.
   const novice=hacheEtMateriaux();marcher(novice,novice.rack,2.2);
-  assert.ok(choose(novice,'toit').ok);assert.equal(objective(novice),'Bâtis un foyer · 3 bois, 3 pierre');
+  assert.ok(choose(novice,'toit').ok);assert.match(objective(novice),/Toile emportée/);assert.equal(novice.buildings.length,0);
+  Object.assign(novice.player,novice.shelter);assert.ok(installSail(novice).ok);assert.equal(objective(novice),'Bâtis un foyer · 3 bois, 3 pierre');
   assert.ok(choose(roof,'treuil').ok);assert.equal(objective(roof),'Caisse en route · 12 s');
   avancer(roof,12.05);assert.equal(objective(roof),'Récupère la caisse au quai');
   assert.equal(footInteraction(roof).kind,'cargo');assert.ok(roof.condition.includes('a touché le quai'));

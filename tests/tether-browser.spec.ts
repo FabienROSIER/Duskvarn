@@ -1,3 +1,4 @@
+import {chargeBeforeReceiver} from './cable-source-fixture.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {assemble,newWorld,restore,serialize,step,useCable,useCarrelet,worldCarreletStatus,worldCableRoute,worldCableStatus,type State} from '../src/world.ts';
 const key='duskvarn-v1-1';
@@ -9,7 +10,7 @@ test('la ligne physique absente refuse la vraie manœuvre puis les 18 segments B
  test.setTimeout(65000);const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
  try{const p=await c.newPage(),errors:string[]=[],requests:string[]=[];p.on('pageerror',e=>errors.push(String(e)));
   await p.route(route,r=>{requests.push(r.request().url());return requests.length===1?r.abort():r.continue();});
-  const initial=ready();await fixture(p,initial);const scene=p.locator('#scene'),one=p.locator('#cable-one');
+  const initial=ready();Object.assign(initial.player,worldCableRoute(initial).source);await fixture(p,initial);const scene=p.locator('#scene'),one=p.locator('#cable-one');
   await expect(scene).toHaveAttribute('data-tether-cable','indisponible');await expect(scene).toHaveAttribute('data-tether-visible','non');
   await expect(scene).toHaveAttribute('data-stations-cable','blender',{timeout:14000});await expect(scene).toHaveAttribute('data-bac-cable','blender',{timeout:14000});
   await expect(scene).toHaveAttribute('data-bac-visible','non');await expect(one).toBeDisabled();
@@ -18,12 +19,17 @@ test('la ligne physique absente refuse la vraie manœuvre puis les 18 segments B
   await p.locator('#pause').tap();await expect(p.locator('#models-status')).toContainText('Câble physique · indisponible');await p.locator('#retry-models').tap();
   await expect(scene).toHaveAttribute('data-tether-cable','blender',{timeout:14000});await expect(scene).toHaveAttribute('data-tether-visible','oui');await expect(scene).toHaveAttribute('data-bac-visible','oui');
   expect(requests).toHaveLength(2);expect(requests[0]).not.toBe(requests[1]);await p.locator('#resume').tap();await one.tap();
-  await expect(scene).toHaveAttribute('data-bac-pierres','1');await p.locator('#cable-brake').tap();await expect(scene).toHaveAttribute('data-stations-motion','frein');
-  expect((await read(p)).cable).toMatchObject({phase:'descente',load:1,braked:true});await p.screenshot({path:info.outputPath('02-cable-blender-freine.png')});expect(errors).toEqual([]);
+  await expect(scene).toHaveAttribute('data-bac-pierres','1');await expect(p.locator('#cable-brake')).toBeHidden();
+  const sent=await read(p);expect(sent.cable).toMatchObject({phase:'descente',load:1});
+  // Isolated receiver fixture: the actual upper UI loaded this exact basket; a fresh context avoids an old pagehide re-saving the upper stance.
+  Object.assign(sent.player,worldCableRoute(sent).receiver);const low=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+  try{const receiver=await low.newPage();receiver.on('pageerror',e=>errors.push(String(e)));await fixture(receiver,sent);await expect(receiver.locator('#scene')).toHaveAttribute('data-tether-cable','blender',{timeout:14000});await receiver.locator('#cable-brake').tap();await expect(receiver.locator('#scene')).toHaveAttribute('data-stations-motion','frein');
+    expect((await read(receiver)).cable).toMatchObject({phase:'descente',load:1,braked:true});await receiver.screenshot({path:info.outputPath('02-cable-blender-freine.png')});
+  }finally{await low.close();}expect(errors).toEqual([]);
  }finally{await c.close();}
 });
 test('ancien transit local non freiné : panne du segment préserve les deux carnets puis reprend le vrai trajet',async({page})=>{
- test.setTimeout(65000);const s=ready(),backup=serialize(s);expect(useCable(s,{kind:'dispatch',amount:2}).ok).toBe(true);step(s,.1,{x:0,z:0});const raw=serialize(s);
+ test.setTimeout(65000);const s=ready(),backup=serialize(s);chargeBeforeReceiver(s,2);step(s,.1,{x:0,z:0});const raw=serialize(s);
  let requests=0;await page.route(route,r=>++requests===1?r.abort():r.continue());await fixture(page,s,backup);
  const scene=page.locator('#scene');await expect(page.locator('#cable-model-warning')).toBeVisible();await expect(page.locator('#resume')).toBeDisabled();
  const bytes=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);

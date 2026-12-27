@@ -5,7 +5,7 @@ import {act,fixerCaisson,serialize,restore} from '../src/world.ts';
 test.use({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
 test('paysage court : balayer réellement le folio Archipel et ses relais après la Cité',async({page,context},info)=>{
  const {s,to,site}=auxOuvrages(233,'halle');
- assertOk(agir(s).ok);to(site.appuis.terrasses);assertOk(agir(s).ok);
+ assertOk(agir(s).ok);to(site.appuis.terrasses);
  expect(act(s)).toBe('fixer-caisson');assertOk(fixerCaisson(s,'terrasses').ok);
  const raw=serialize(s),key='duskvarn-v1-1';
  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});

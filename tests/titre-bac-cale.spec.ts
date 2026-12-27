@@ -162,9 +162,21 @@ test('un foyer peut prendre les trois dernières pierres sans retrait et le bac 
   const c=await browser.newContext(portrait);
   try{
     const s=ready();
-    // Un authentique petit chantier a déjà pris la première pierre, hors de la dalle de feu.
-    expect(place(s,'jardin',{x:132,z:7},0).ok).toBe(true);
+    // L'ancienne orientation traverse désormais la limite sèche du potager :
+    // le contrôle porte sur son empreinte réelle, et le refus ne doit rien payer.
+    const garden={x:132,z:7},before=serialize(s);
+    const refusal={ok:false,why:'Sol trop près de l’eau'};
+    expect(canPlace(s,'jardin',garden,0)).toEqual(refusal);
+    expect(place(s,'jardin',garden,0)).toEqual(refusal);
+    expect(serialize(s)).toBe(before);
+    expect(worldCableStatus(s)).toMatchObject({phase:'reception',auQuai:4,dansSac:0});
+    // Même centre et même chantier payé, mais tourné sur le sol sec.
+    expect(constructionFromCable(s,'jardin',garden)).toBe(1);
+    expect(place(s,'jardin',garden,Math.PI/2).ok).toBe(true);
+    expect(s.bag).toEqual({bois:4,pierre:0,fibre:1,baies:0});
     expect(worldCableStatus(s)).toMatchObject({phase:'reception',auQuai:3,dansSac:0});
+    expect(canPlace(s,'feu',site).ok).toBe(true);
+    expect(constructionFromCable(s,'feu',site)).toBe(3);
     const {p,tap,take,touchDalle,errors}=await open(c,s);
     await expect(p.locator('#objective')).toHaveText(available);
     await expect(p.locator('#cable-collect')).toBeVisible();

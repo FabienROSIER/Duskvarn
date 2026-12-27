@@ -1,5 +1,16 @@
 # Historique
 
+## 0.1.144 · Rectification des six lots d’audit (candidat)
+
+- Sauvegardes : export fidèle des copies, refus des écritures périmées, protection des anciennes versions et des capacités inconnues ; stocks et paiements atomiques.
+- Construction : emprises orientées des ateliers et potagers, battants de portes et gros rochers contrôlés ; anciens ouvrages conservés. Établi I/II local, plans acquis globalement, déplacement avec aperçu Blender fidèle.
+- Interface et premiers gestes : catalogue, contrastes et commandes tactiles, carte fidèle au relief, gestes contextuels, voile transportée physiquement, canot visible avant l’aube.
+- Massif enneigé et missions : accès à la Combe par l’accostage réel, reprise sûre et indices utiles ; la Cité constitue un chapitre local, non une fausse fin de la quête principale.
+- Progression et logistique : outils améliorés utiles à la récolte, dépôts/retraits groupés, relance et abandon explicites des lots, poisson utile même à pleine santé, repères simples précoces, câble chargé réellement en haut.
+- Visuel et chargement : pack d’améliorations chargé au besoin réel, variété régionale du décor Blender, notification lisible sans couvrir le héros, loupes de zoom explicites. Le transfert initial mesuré en environnement de test baisse de 15,7 % ; aucun gain de FPS sur téléphone revendiqué. Aucun changement de rendu du Massif faute de gain robuste.
+- [Qualification cumulative des six lots](https://github.com/FabienROSIER/Duskvarn/actions/runs/52114138382) : 1 823 tests natifs, 762/762 parcours navigateur, zéro échec, instabilité ou test ignoré sur l’arbre avant marqueur de version. Requalification exacte de la .144 et contrôle public à effectuer.
+- Le véritable dénouement de la Dernière Halte et le lot facultatif survie/rejouabilité restent distincts ; aucune nouvelle fin artificielle.
+
 ## 0.1.143 · Dent Blanche et Massif enneigé (candidat)
 
 - La passe du nord ouvre Dent Blanche puis le Massif : relief enneigé, surfaces et refuges Blender, vue montagne, Combe, réparation du chantier, camp et Cape.

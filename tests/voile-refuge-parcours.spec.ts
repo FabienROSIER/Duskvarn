@@ -1,3 +1,5 @@
+import {installAtRefuge} from './sail-browser-fixture.ts';
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test} from '@playwright/test';
 import {newWorld,restore,serialize,choose,place,warmth,dist,type P,type State} from '../src/world.ts';
@@ -45,9 +47,14 @@ for(const [seed,t] of [[42,558],[77,647]] as const) test('du quai à la voile du
   const chosen=await read();
   expect(chosen.choice).toBe('toit');
   expect(chosen.bag).toEqual(s.bag);
-  expect(chosen.buildings[0]).toMatchObject({kind:'toit',x:s.shelter.x,z:s.shelter.z,a:0});
+  expect(chosen.sailCarried).toBe(true);expect(chosen.buildings).toEqual([]);expect(chosen.serial).toBe(s.serial);
   expect(calls).toBe(0);
-  let w=await walk(chosen,{x:s.shelter.x+2.55,z:s.shelter.z+2.7},.48);
+  // Resume the genuine intermediate choice, then walk without any seeded reposition.
+  await page.reload();await expect(page.locator('#continue')).toBeEnabled();await press('#continue');await run(250);
+  let w=await walk(chosen,{x:s.shelter.x,z:s.shelter.z+3.3},.38);
+  expect(w.sailCarried).toBe(true);expect(w.buildings).toEqual([]);
+  await expect(page.locator('#gather')).toHaveAccessibleName('Tendre la toile au refuge');await press('#gather');await run(120);
+  w=await read();expect(w.sailCarried).toBeUndefined();expect(w.buildings).toMatchObject([{kind:'toit',x:s.shelter.x,z:s.shelter.z,a:0}]);expect(w.bag).toEqual(chosen.bag);expect(w.serial).toBe(chosen.serial+1);
   for(let i=0;i<14&&(await scene.getAttribute('data-voile-refuge')!=='blender'||await scene.getAttribute('data-refuge-roche')!=='blender');i++){
     await page.waitForTimeout(100);await run(60);
   }
@@ -93,7 +100,7 @@ for(const [seed,t] of [[42,558],[77,647]] as const) test('du quai à la voile du
 
 test('la voile refuse son GLB sans perdre le foyer ni confondre l’abri construit',async({page},info)=>{
   const s=newWorld(42);s.t=650;s.axe=true;s.bag={bois:20,pierre:5,fibre:10,baies:0};
-  Object.assign(s.player,s.rack);expect(choose(s,'toit').ok).toBe(true);
+  Object.assign(s.player,s.rack);expect(chooseAndInstallSailFixture(s).ok).toBe(true);
   Object.assign(s.player,{x:s.shelter.x,z:s.shelter.z+2.25,a:0,temp:80});
   expect(place(s,'toit',{x:s.shelter.x+3,z:s.shelter.z},0).ok).toBe(true);
   expect(place(s,'feu',{x:s.shelter.x,z:s.shelter.z+2.1},0).ok).toBe(true);
@@ -128,5 +135,6 @@ test('choix gratuit sans voile visible : garde du choix, retry et pose gratuite 
   await page.locator('#cancel-choice').tap();await page.locator('#pause').tap();await page.unroute(asset);
   await page.locator('#retry-models').tap();await expect(canvas).toHaveAttribute('data-voile-refuge','blender');
   await page.locator('#resume').tap();await page.locator('#gather').tap();await roof.tap();
-  const chosen=await read();expect(chosen.choice).toBe('toit');expect(chosen.bag).toEqual(s.bag);expect(chosen.buildings).toMatchObject([{kind:'toit',x:s.shelter.x,z:s.shelter.z,a:0}]);
+  const chosen=await read();expect(chosen.choice).toBe('toit');expect(chosen.bag).toEqual(s.bag);expect(chosen.sailCarried).toBe(true);expect(chosen.buildings).toEqual([]);const installed=await installAtRefuge(page,chosen,true,'dedicated');expect(installed.buildings).toMatchObject([{kind:'toit',x:s.shelter.x,z:s.shelter.z,a:0}]);
+  await expect(canvas).toHaveAttribute('data-rivage','secours');await expect(canvas).toHaveAttribute('data-voile-refuge','blender');await expect(canvas).toHaveAttribute('data-toit-rendus','0|1');
 });

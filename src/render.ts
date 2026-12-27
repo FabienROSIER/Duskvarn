@@ -7,8 +7,7 @@ import {gearVisualStatus} from './hero-base-gear.ts';
 import {createSawmillMoveWitness} from './scierie-move-preview.ts';
 import {createCrateMoveWitness} from './casier-move-preview.ts';
 import type {BuildingMovePlan} from './world.ts';
-import {previewJ3Extension,footInteraction,islandToLocal} from './world.ts';
-import {siteCite} from './cite.ts';
+import {previewJ3Extension,footInteraction,lectureChantierCite,benchPhysicalII,trainingBench} from './world.ts';
 import {makeJ3Pack,mountJ3,mountJ3Preview,clearJ3Preview,j3MountKey,j3PreviewKey} from './construction-j3-render.ts';
 import {planExtension,validateExtension} from './construction-extension.ts';
 import {makeJ2Pack,mountJ2,j2MountKey,clearJ2,j2PreviewKey,projectJ2Bounds,j2FrameCorrection,j2BoundsExposed} from './construction-j2-render.ts';
@@ -31,6 +30,7 @@ import {createCalcaireAssetSlot,calcaireRetryUrl} from './calcaire-asset-slot.ts
 import {mountAiguilles,detachCalcaire,aiguillesCalcaireName} from './calcaire-visual.ts';
 import {makeClochesQuayView,makeQuaiCloches} from './quai-cloches-blender.ts';
 import {rivageBakedGeometry} from './rivage-resources-baked.ts';
+import {grassVisualStyle} from './rivage-grass-style.ts';
 import {makeRivageFlame} from './rivage-flame-baked.ts';
 import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
 import {makeFenetre} from './fenetre-blender.ts';
@@ -59,7 +59,7 @@ import {makeLisiereBlender,lisiereDeadline,lisiereRetryUrl} from './lisiere-blen
 import {createLisierePose,lisiereReedHeight} from './lisiere-display.ts';
 import {makePatelleBlender} from './patelle-blender.ts';
 import type {MotionPose} from './presentation.ts';
-import { activeLisiere,hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,quayCargoReady,worldHeight,walkingHeight,playerFootHeight,visualFootSupport,constructionGround,buildingBaseHeight,seaWeather,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
+import { activeLisiere,hearthBurns,production,worldCablePose,worldCableRoute,WINCH_SECONDS,atSea,boatPose,navigationUnlocked,canotDisplayExpected,quayCargoReady,worldHeight,walkingHeight,playerFootHeight,visualFootSupport,constructionGround,buildingBaseHeight,seaWeather,worldCarreletStatus,worldPatelleSite,islandRadius,islandHeight,type IslandId,heightAt,radiusAt } from './world';
 import {makeSkiff,animateSkiff} from './skiff-visual.ts';
 import {turnStride} from './turn-stride.ts';
 import {seaHeight,skiffWaterCount,skiffWaterMin,skiffWaterMax,skiffSlices,skiffWaterSpans} from './skiff-waterline.ts';
@@ -78,7 +78,7 @@ import {createHeroDisplay} from './heros-display.ts';
 import {createStrictHeroSlot,heroRetryUrl} from './hero-strict-slot.ts';
 import {releaseStaticModel} from './detruire-maillage.ts';
 import {makeTrianglePack,mountTriangle,triangleVariant} from './caillebotis-triangles.ts';
-import {mountAtelierPart,atelierVariant,createAtelierAssetSlot,type AtelierKind} from './ateliers-display.ts';
+import {mountAtelierPart,atelierVariant,benchPreviewII,createAtelierAssetSlot,type AtelierKind} from './ateliers-display.ts';
 import type {makeGarden} from './potager-blender.ts';
 import {gardenSoil} from './potager-modele.ts';
 import type {makeSawmill} from './scierie-blender.ts';
@@ -495,8 +495,9 @@ function decorate(s: State,paths:[Point,Point][], turf:T.Material, ground:{grass
     if(h<.28||dist({x,z}, s.shelter)<2.05||dist({x,z}, s.ruins)<2.13)continue;
     if(h>.77&&countGrass<1350&&d>.7+(Math.sin(x*.77)+Math.sin(z*.39))*.6){
       const ind=countGrass++;
-      grasses.setMatrixAt(ind,placeMatrix(x,h,z,a,.62+hash(i,914,seed)*.88));
-      grasses.setColorAt(ind,ink(accents[i%accents.length]));
+      const style=grassVisualStyle(seed,i,x,z,hash);
+      grasses.setMatrixAt(ind,placeMatrix(x,h,z,a,style.scale));
+      grasses.setColorAt(ind,ink(accents[style.tint]));
     }
     if(countShell<210&&(h<1.38 || i%11===0&&d>2.4)){
       const ind=countShell++;
@@ -1632,7 +1633,8 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     hero?.retryPic();
     hero?.retryCape();
     for(const slot of [casierAsset,benchAsset,ateliersAsset,trianglesAsset,j2Asset,j3Asset,floorBearingAsset])if(slot.status()==='indisponible')void slot.request(true);
-    void stationUpgradeAsset.request(true);
+    // Retry only a pack already requested by a real ordinary station.
+    if(stationUpgradeAsset.status()==='indisponible')void stationUpgradeAsset.request(true);
     if(gardenWanted)preloadGarden(true);
     if(sawmillWanted)preloadSawmill(true);
     if(canvas.dataset.vestiges==='indisponible'||canvas.dataset.creteVestige==='indisponible')preloadVestiges(true);
@@ -1658,6 +1660,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   const sailSight=v3(0,0,0),sailRayStart=v3(0,0,0),sailHits:T.Intersection[]=[];
   let sailVeil:{source:T.Material;material:T.Material}|undefined;
   let ghost:{kind:Kind,p:Point,a:number,valid:boolean,floorId?:string;move?:{owner:State;id:string;plan?:BuildingMovePlan};manualDeck?:object}|null=null;
+  let benchMoveFrame:{owner:State;plan:BuildingMovePlan;mesh:T.Mesh;geometry:T.BufferGeometry}|undefined;
   let manualDeckFrame:{owner:State;key:object;mesh:T.Mesh;geometry:T.BufferGeometry}|undefined;
   function clearManualDeckFrame(){manualDeckFrame=undefined;delete canvas.dataset.manualDeckPreview;}
   const day=ink(0xa8bbaf), evening=ink(0xb7a7a5), blue=ink(0x384766), wet=ink(0x71899a);
@@ -1889,6 +1892,9 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   let stationMountSnapshot='',stationSnapshotOwner:State|undefined;
   let floorMountSnapshot='',floorSnapshotOwner:State|undefined;
   function syncBuildings(s:State, wind:number){
+    // No station variants on the postcard or an empty camp. Warm the pack
+    // as soon as an actual paid station exists, before any visual purchase.
+    if(stationUpgradeAsset.status()==='attente'&&s.buildings.some(b=>['mur','etabli','scierie','jardin'].includes(b.kind)))void stationUpgradeAsset.request();
     syncFenetre(s);
     const supportIds=new Set<string>(),supportKeys:string[]=[],supportGeometry:Array<{id:string;count:number}>=[];let supportsComplete=true;
     const active=new Set<string>();let bladeMoving=false,best=1e9, hot:State['buildings'][number]|undefined;
@@ -1935,7 +1941,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
         }
       }
       if(b.kind==='casier'||b.kind==='etabli'||b.kind==='caillebotis'){
-        const mounted=bindAtelier(b.kind,!!s.atelier?.bench2,o.root,o.atelier,false,b.angleSol,!!b.floorBearing);
+        const mounted=bindAtelier(b.kind,b.kind==='etabli'?benchPhysicalII(s,b):!!s.atelier?.bench2,o.root,o.atelier,false,b.angleSol,!!b.floorBearing);
         o.atelier=mounted.mesh;
         if(mounted.part){
           if(b.kind==='etabli')atelierCounts[mounted.label==='II'?'benchII':mounted.label==='I provisoire'?'benchProvisoire':'benchI']++;
@@ -2133,10 +2139,19 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     if(canvas.dataset.foyerPreview!==firePreview)canvas.dataset.foyerPreview=firePreview;
     for(const [kind,key] of [['casier','casierPreview'],['etabli','benchPreview'],['caillebotis','caillebotisPreview']] as const){
       if(g?.kind!==kind){canvas.dataset[key]='aucun';continue;}
-      const up=!!s.atelier?.bench2,mounted=bindAtelier(kind,up,ghosts[kind],atelierGhosts[kind],true,g.p.angleSol);
+      const up=kind==='etabli'?benchPreviewII(s,g.move?.owner===s?g.move.id:undefined):!!s.atelier?.bench2,mounted=bindAtelier(kind,up,ghosts[kind],atelierGhosts[kind],true,g.p.angleSol);
       atelierGhosts[kind]=mounted.mesh;
       canvas.dataset[key]=mounted.part?'blender':statusOfAtelier(kind,up,g.p.angleSol);
       canvas.dataset.atelierPreviewVariant=mounted.label;
+      if(kind==='etabli'&&mounted.mesh){
+        const m=mounted.mesh,move=g.move,plan=move?.plan;
+        m.onAfterRender=(_renderer,scene,camera,geometry,material)=>{
+          if(scene!==stage||camera!==lens||!g.valid||ghost!==g||move?.owner!==s||!plan||material!==previewMat||geometry!==m.geometry)return;
+          const source=stationParts(s,move.id);if(source?.b.kind!=='etabli'||!source.actual.part||source.actual.part.geometry!==geometry)return;
+          if(![up?'nouveau':'base',...(up?['provisoire-II']:[])].includes(stationVisual(s,move.id)))return;
+          benchMoveFrame={owner:s,plan,mesh:m,geometry:m.geometry};
+        };
+      }
     }
     if(g?.kind!=='casier'&&g?.kind!=='etabli'&&g?.kind!=='caillebotis')canvas.dataset.atelierPreviewVariant='aucun';
     if(g?.kind==='jardin')preloadGarden();
@@ -2372,6 +2387,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     alignToGround(s,e.x,e.z,enemyShadow);return modern&&hero?applied:null;
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
+    delete canvas.dataset.canotAmarrage;
     if(alpineShown)clearAlpineDisplay();
     benchAssiseDisplay.clear();benchAssiseFrameOwner=undefined;benchAssiseFrameKey=benchAssisePreviewKey='';
     if(j6Lab)j6Runtime?.clear();
@@ -2435,10 +2451,12 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     return presentLatePierFrame(current,mountedGouletDetail(),canvas.dataset.gouletExcursion,()=>renderer.render(stage,lens),detail=>{canvas.dataset.gouletExcursion=detail;});
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
+    delete canvas.dataset.canotAmarrage;
     benchAssiseDisplay.clear();benchAssiseFrameOwner=undefined;benchAssiseFrameKey=benchAssisePreviewKey='';
     if(j6Lab)j6Runtime?.clear();
     crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;
     if(dead)return;
+    delete canvas.dataset.canotAmarrage;
     if(alpineShown)clearAlpineDisplay();
     clearFloorSnapshot();
     clearWindowIIUpgrade();delete canvas.dataset.fenetreMounted;delete canvas.dataset.fenetreIIMounted;
@@ -2521,7 +2539,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   let ordinaryCiteFrame:{world:State;anchor:T.Mesh}|null=null,ordinaryCiteSeen:T.Mesh|null=null;
   function ordinaryCiteParts(w:State){
     const model=citeAsset.model(),hall=halleAsset.model(),root=citeScene?.root;if(!model||!hall||!root||root.parent!==shoalScene||!root.visible||groundState!==w||footInteraction(w).kind!=='cite-caisson')return null;
-    const site=siteCite(w.seed),p=islandToLocal(w.seed,'shoal',w.player),anchorKey=!w.chantierCite?'CiteTreuilAppui':Math.hypot(p.x-site.appuis.ponton.x,p.z-site.appuis.ponton.z)<1.65?'CiteAnneauAppui':'CiteMuretAppui',anchorName=anchorKey==='CiteTreuilAppui'?'CiteTreuil':anchorKey==='CiteAnneauAppui'?'CiteAnneau':'CiteMuret';
+    const appui=lectureChantierCite(w);if(!appui)return null;const anchorKey=appui==='ponton'?'CiteAnneauAppui':appui==='terrasses'?'CiteMuretAppui':'CiteTreuilAppui',anchorName=anchorKey==='CiteTreuilAppui'?'CiteTreuil':anchorKey==='CiteAnneauAppui'?'CiteAnneau':'CiteMuret';
     const anchor=root.getObjectByName(anchorName),caisson=root.getObjectByName('CiteCaissonModele'),portique=root.getObjectByName('HallePortique');
     if(!(anchor instanceof T.Mesh)||anchor.parent!==root||!anchor.visible||anchor.geometry!==model[anchorKey].geometry||anchor.material!==model[anchorKey].material||!(caisson instanceof T.Mesh)||caisson.parent?.parent!==root||caisson.geometry!==model.CiteCaisson.geometry||caisson.material!==model.CiteCaisson.material||!(portique instanceof T.Mesh)||portique.parent!==root||portique.geometry!==hall.HallePortique.geometry||portique.material!==hall.HallePortique.material)return null;
     return {anchor,caisson,portique};
@@ -2540,6 +2558,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   };
 
   function drawAlpine(session:ExpeditionSession,v:CanonicalAlpineProjection,dt:number,group:T.Object3D):HeroFrame|null{
+    delete canvas.dataset.canotAmarrage;
     if(dead||renderer.getContext().isContextLost()||!labReader||!alpineSea||group.parent!==stage||!group.visible||alpineShown&&alpineShown!==group)return null;
     if('ordinary'in v){
       // Dormant expedition keeps its existing ordinary renderer, materials,
@@ -2554,7 +2573,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     if(stateSeed!==s.seed)loadLand(s);cleanCloches();if(titleFrame)titleFrame='';
     const entering=!alpineShown;if(entering){alpineShown=group;alpineShoreBefore=seaMat.uniforms.uShoalEnabled.value;alpineSprayBefore=seaMat.uniforms.uSprayRain.value;
       // A receipt issued in the ordinary Camp cannot survive entry into the LAB scope.
-      groundState=undefined;ghost=null;clearFloorSnapshot();clearWindowIIUpgrade();sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;clearManualDeckFrame();benchAssiseDisplay.clear();benchAssiseFrameOwner=undefined;benchAssiseFrameKey=benchAssisePreviewKey='';delete canvas.dataset.benchAssisesMounted;delete canvas.dataset.benchAssisesPreview;
+      groundState=undefined;ghost=null;clearFloorSnapshot();clearWindowIIUpgrade();sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;clearManualDeckFrame();benchAssiseDisplay.clear();benchAssiseFrameOwner=undefined;benchMoveFrame=undefined;benchAssiseFrameKey=benchAssisePreviewKey='';delete canvas.dataset.benchAssisesMounted;delete canvas.dataset.benchAssisesPreview;
       delete canvas.dataset.fenetreMounted;delete canvas.dataset.fenetreIIMounted;delete canvas.dataset.floorTargets;delete canvas.dataset.floorPreview;delete canvas.dataset.floorCrates;
     }
     if(!alpineSea.sync(session,v))return null;alpineActorGround=v.height;
@@ -2596,7 +2615,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   }
   function draw(s:State,dt:number,presentation?:MotionPose){
     clearManualDeckFrame();
-    sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;
+    sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;benchMoveFrame=undefined;
     if(dead)return;
     if(alpineShown)clearAlpineDisplay();
     cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.foursModele;delete canvas.dataset.gouletExcursion;
@@ -2627,12 +2646,13 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     woodChips(s);
     const gestureName=sailing&&boatPose(s).speed!==0?'row':action?.kind??'none';
     if(canvas.dataset.gesture!==gestureName)canvas.dataset.gesture=gestureName;
-    const unlocked=navigationUnlocked(s);
-    skiff.group.visible=unlocked&&!!canotModel;
-    seaMat.uniforms.uSkiffOn.value=unlocked&&canotModel?1:0;
-    if(unlocked){
+    if(action?.target)canvas.dataset.gestureTarget=JSON.stringify(action.target);else delete canvas.dataset.gestureTarget;
+    const unlocked=navigationUnlocked(s),boatExpected=canotDisplayExpected(s);
+    skiff.group.visible=boatExpected&&!!canotModel;
+    seaMat.uniforms.uSkiffOn.value=skiff.group.visible?1:0;
+    if(boatExpected){
       if(!canotAttempted)preloadCanot();
-      showShoal(s,elapsed);const v=boatPose(s);
+      const v=boatPose(s);
       skiff.group.position.x=sailing?p.x:v.x;skiff.group.position.z=sailing?p.z:v.z;skiff.group.rotation.y=sailing?p.a:v.heading;
       animateSkiff(skiff,elapsed,v.speed,0,reduced);
       if(waterHull!==skiff.rooflessHull.geometry){
@@ -2642,12 +2662,13 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
       seaMat.uniforms.uSkiffCenter.value.set(skiff.group.position.x,skiff.group.position.z);
       seaMat.uniforms.uSkiffLocal.value.copy(skiff.group.matrixWorld).invert();
       skiffWaterSpans(waterSlices,skiff.group.matrixWorld,seaMat.uniforms.uSkiffSpans.value);
-
-    }else{
+    }
+    if(unlocked)showShoal(s,elapsed);else{
       if(shoalScene)cleanShoal();
       if(seaScenery)cleanSeaScenery();
       seaMat.uniforms.uShoalEnabled.value=0;
     }
+    if(s.sailCarried&&s.region==='home'&&dist(s.player,s.shelter)<38&&!recoveredAttempted)preloadRecovered();
     preloadResources();applyResourceLooks();
     const build=s.cameraMode==='construction';
     const snap=!init||Math.hypot(focus.x-p.x,focus.z-p.z)>11;
@@ -2697,7 +2718,12 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const eligible=!!key&&mg?.kind==='caillebotis'&&mg.valid&&preview.visible&&ghosts.caillebotis.visible&&!!mesh?.visible&&canvas.dataset.caillebotisPreview==='blender';
     const oldAfter=mesh?.onAfterRender;
     if(eligible&&mesh)mesh.onAfterRender=function(...args){oldAfter?.apply(this,args);if(args[1]===stage&&args[2]===lens&&args[3]===mesh.geometry&&args[4]===mesh.material)renderedManual=true;};
-    let j6Drawn=false;try{renderer.render(stage,lens);j6Drawn=!renderer.getContext().isContextLost();}finally{if(eligible&&mesh&&oldAfter)mesh.onAfterRender=oldAfter;endJ6?.(j6Drawn);}
+    const mooredMesh=canotMeshes.hull,mooredAfter=mooredMesh.onAfterRender;
+    const mooredEligible=!!canotModel&&skiff.group.visible&&!sailing&&mooredMesh.geometry===canotModel.parts.hull.geometry;
+    let mooredDrawn=false;
+    if(mooredEligible)mooredMesh.onAfterRender=function(...args){mooredAfter.apply(this,args);if(args[1]===stage&&args[2]===lens&&args[3]===canotModel?.parts.hull.geometry&&args[4]===canotModel?.parts.hull.material)mooredDrawn=true;};
+    let j6Drawn=false;try{try{renderer.render(stage,lens);j6Drawn=!renderer.getContext().isContextLost();}finally{if(eligible&&mesh&&oldAfter)mesh.onAfterRender=oldAfter;endJ6?.(j6Drawn);}}finally{if(mooredEligible)mooredMesh.onAfterRender=mooredAfter;}
+    if(mooredDrawn&&j6Drawn)canvas.dataset.canotAmarrage=JSON.stringify({x:skiff.group.position.x,z:skiff.group.position.z,a:skiff.group.rotation.y});else delete canvas.dataset.canotAmarrage;
     if(renderedManual&&mesh&&key&&mg===ghost){const center=screenOfPoint(v3(mg.p.x,preview.position.y+.06,mg.p.z));if(center&&document.elementFromPoint(center.x,center.y)===canvas){manualDeckFrame={owner:s,key,mesh,geometry:mesh.geometry};canvas.dataset.manualDeckPreview='blender';}}
     sawmillMoveWitness.seal();crateMoveWitness.seal();
     benchAssiseFrameOwner=renderer.getContext().isContextLost()?undefined:s;benchAssiseFrameKey=benchAssisePreparedKey;
@@ -2715,7 +2741,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const entries=s.buildings.flatMap(b=>{
       const name:StationUpgradeName|undefined=b.kind==='mur'?'Mur':b.kind==='etabli'?'Etabli':b.kind==='scierie'?'Scierie':b.kind==='jardin'?'Jardin':undefined;
       if(!name)return [];
-      const visual=stationVisual(s,b.id),up=!!(b.braced||b.improved||b.kind==='etabli'&&s.atelier?.bench2);
+      const visual=stationVisual(s,b.id),up=!!(b.braced||b.improved||benchPhysicalII(s,b));
       if(up)stationCounts[name][visual==='nouveau'?0:visual.startsWith('provisoire')?1:2]++;
       return [[b.id,visual,stationPurchaseReady(s,b.kind==='mur'?'brace':b.kind==='etabli'?'bench2':'improve',b.id)]];
     });
@@ -2843,7 +2869,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   function stationParts(s:State,id:string){
     const b=s.buildings.find(o=>o.id===id),o=structures.get(id);
     if(dead||!hasFrame||groundState!==s||clochesFrameOwner===s||!b||!o)return;
-    const pack=stationUpgradeAsset.asset()?.parts,up=!!(b.braced||b.improved||b.kind==='etabli'&&s.atelier?.bench2);
+    const pack=stationUpgradeAsset.asset()?.parts,up=!!(b.braced||b.improved||benchPhysicalII(s,b));
     const name:StationUpgradeName|undefined=b.kind==='mur'?'Mur':b.kind==='etabli'?'Etabli':b.kind==='scierie'?'Scierie':b.kind==='jardin'?'Jardin':undefined;
     if(!name)return;
     const bench=b.kind==='etabli'?atelierVariant('etabli',up,{bench:benchAsset.asset()?.model,pack:ateliersAsset.asset()?.model}):undefined;
@@ -2884,7 +2910,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     return !!source&&ghost?.kind==='casier'&&ghost.move?.owner===s&&ghost.move.plan===plan&&ghost.move.id===plan.id&&atelierGhosts.casier?.geometry===source.part.geometry&&crateMoveWitness.ready(s,plan);
   }
   function stationPurchaseReady(s:State,action:'brace'|'improve'|'bench2',id?:string){
-    const ids=id?[id]:action==='bench2'?s.buildings.filter(b=>b.kind==='etabli').map(b=>b.id):[];
+    const ids=id?[id]:action==='bench2'?(trainingBench(s)?[trainingBench(s)!.id]:[]):[];
     return ids.some(id=>{
       const p=stationParts(s,id);if(!p||stationUpgradeAsset.status()!=='blender')return false;
       const historic=action==='bench2'?ateliersAsset.status()==='blender'&&!!ateliersAsset.asset()?.model.WorkbenchII:action==='brace'?!!constructionModel:true;
@@ -2921,7 +2947,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     if(dead||!hasFrame||groundState!==s||clochesFrameOwner===s)return unavailable;
     const bench=s.buildings.find(b=>b.id===benchId&&b.kind==='etabli'),crate=s.buildings.find(b=>b.id===crateId&&b.kind==='casier');
     if(!bench||!crate)return unavailable;
-    const up=!!s.atelier?.bench2,base=atelierVariant('etabli',up,{bench:benchAsset.asset()?.model,pack:ateliersAsset.asset()?.model}),
+    const up=benchPhysicalII(s,bench),base=atelierVariant('etabli',up,{bench:benchAsset.asset()?.model,pack:ateliersAsset.asset()?.model}),
       expected=stationVariant('Etabli',up,base.part,stationUpgradeAsset.asset()?.parts,base.label==='II').part;
     const benchReady=statusOfAtelier('etabli',up)==='blender'&&mountedSupplyPart(stage,structures.get(benchId),bench,buildingBaseHeight(s,bench),expected);
     const ids=crate.support?.floors;if(crate.support&&(!Array.isArray(ids)||ids.length!==1))return unavailable;
@@ -2940,6 +2966,12 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     requestBenchAssises(retry=false){void benchAssiseAsset.request(retry);},
     benchAssisesReady(s:State,key:string){return !dead&&groundState===s&&benchAssiseFrameOwner===s&&benchAssiseFrameKey===key;},
     benchAssisePreviewReady(s:State,p:{x:number;z:number;a:number}){return !dead&&groundState===s&&benchAssiseFrameOwner===s&&benchAssisePreviewKey===benchAssisePoseKey(p,constructionGround(s,p.x,p.z))&&ghost?.kind==='etabli'&&ghost.p.x===p.x&&ghost.p.z===p.z&&ghost.a===p.a;},
+    benchMoveReady(s:State,plan:BuildingMovePlan){
+      const f=benchMoveFrame;if(dead||titleFrame||document.hidden||renderer.getContext().isContextLost()||groundState!==s||clochesFrameOwner===s||!f||f.owner!==s||f.plan!==plan||ghost?.kind!=='etabli'||!ghost.valid||ghost.move?.owner!==s||ghost.move.plan!==plan||ghost.move.id!==plan.id)return false;
+      const source=stationParts(s,plan.id),visual=stationVisual(s,plan.id);if(source?.b.kind!=='etabli'||source.actual.part?.geometry!==f.geometry||!(source.up?visual==='nouveau'||visual==='provisoire-II':visual==='base'))return false;
+      const p=plan.pose,ground=constructionGround(s,p.x,p.z),y=benchNeedsAssises(p,ground,(x,z)=>constructionGround(s,x,z))?ground:Math.max(.06,ground)+.028;
+      return ghost.p.x===p.x&&ghost.p.z===p.z&&ghost.a===p.a&&preview.position.x===p.x&&preview.position.y===y&&preview.position.z===p.z&&preview.rotation.y===p.a&&preview.parent===stage&&f.mesh===atelierGhosts.etabli&&f.mesh.parent===ghosts.etabli&&f.mesh.geometry===f.geometry&&f.mesh.material===previewMat&&f.mesh.visible&&preview.visible&&ghosts.etabli.visible;
+    },
     draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,floorVisual,retryFloorModel,stationPurchaseReady,stationVisual,sawmillMoveSourceReady,sawmillMoveReady,crateMoveSourceReady,crateMoveReady,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
     dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
@@ -2956,7 +2988,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     setJ2Ghost(platform:Platform|null,ramp:boolean,rampOnly:boolean,valid:boolean){if(platform){j3Ghost=null;clearGhostJ3();}j2Ghost=platform?{platform,ramp,rampOnly,valid}:null;if(!j2Ghost){clearJ2(j2GhostRoot);j2GhostMounted='';delete canvas.dataset.j2Preview;delete canvas.dataset.j2PreviewKey;delete canvas.dataset.j2PreviewPoses;delete canvas.dataset.j2PreviewBounds;delete canvas.dataset.j2PreviewFrame;}},
     requestFloorModels(){void ateliersAsset.request();void casierAsset.request();},
     manualDeckReady(s:State,key:object){const f=manualDeckFrame;return !dead&&!document.hidden&&groundState===s&&!!f&&f.owner===s&&f.key===key&&ghost?.manualDeck===key&&ghost.valid&&f.mesh===atelierGhosts.caillebotis&&f.mesh.geometry===f.geometry&&f.mesh.visible&&preview.visible&&ghosts.caillebotis.visible;},
-    setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean,floorId?:string|null,move?:{owner:State;id:string;plan?:BuildingMovePlan},manualDeck?:object){clearManualDeckFrame();sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid,...(floorId?{floorId}:{}),...(move?{move}:{}),...(manualDeck?{manualDeck}:{})}:null;},
+    setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean,floorId?:string|null,move?:{owner:State;id:string;plan?:BuildingMovePlan},manualDeck?:object){clearManualDeckFrame();sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;benchMoveFrame=undefined;ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid,...(floorId?{floorId}:{}),...(move?{move}:{}),...(manualDeck?{manualDeck}:{})}:null;},
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
       if(dead)return;dead=true;labHost?.dispose();clearAlpineDisplay();

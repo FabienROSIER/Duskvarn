@@ -1,3 +1,4 @@
+import {chargeBeforeReceiver} from './cable-source-fixture.ts';
 import {expect,test,type BrowserContext} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {assemble,gather,newWorld,restore,serialize,stock,useCable,worldCableRoute,worldCableStatus,worldCarreletStatus} from '../src/world.ts';
@@ -98,10 +99,9 @@ test('la réserve peut être à zéro et le bac chargé reste manœuvrable à la
   try{
     const s=shore();Object.assign(s.player,worldCableRoute(s).source);
     expect(useCable(s,{kind:'rig'}).ok).toBe(true);
-    Object.assign(s.player,s.chart.docks.shoal.land);
+    Object.assign(s.player,s.chart.docks.shoal.land);chargeBeforeReceiver(s,4);
     const {p,tap,raw}=await boot(c,serialize(s));
-    await expect(p.locator('#cable-all')).toBeVisible();
-    await tap('#cable-all');await p.clock.runFor(190);
+    await expect(p.locator('#cable-all')).toBeHidden();await p.clock.runFor(190);
     const sent=restore(await raw())!;
     expect(sent.shoal.nodes[0].left).toBe(0);
     expect(sent.cable).toMatchObject({phase:'descente',load:4});
@@ -127,11 +127,10 @@ for(const viewport of [{width:320,height:480},{width:640,height:360}]){
     try{
       const s=shore(),route=worldCableRoute(s);
       Object.assign(s.player,route.source);expect(useCable(s,{kind:'rig'}).ok).toBe(true);
-      Object.assign(s.player,s.chart.docks.shoal.land);
+      Object.assign(s.player,s.chart.docks.shoal.land);chargeBeforeReceiver(s,4);
       const {p,tap,raw,capture}=await boot(c,serialize(s));
       const panel=p.locator('#cable-panel'),camera=p.getByRole('navigation',{name:'Caméra'}),controls=p.locator('#gather');
-      await expect(p.locator('#cable-all')).toBeVisible();
-      await tap('#cable-all');await p.clock.runFor(190);
+      await expect(p.locator('#cable-all')).toBeHidden();await p.clock.runFor(190);
       expect(restore(await raw())!.cable).toMatchObject({phase:'descente',load:4});
       await expect(p.locator('#cable-brake')).toBeVisible();
       await tap('#cable-brake');await p.clock.runFor(190);

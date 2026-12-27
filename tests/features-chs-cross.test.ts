@@ -16,6 +16,7 @@ import {ferrureStock,forgeLearned,canPlaceFerrure} from '../src/fours.ts';
 import {createCanonicalTransferLock} from '../src/canonical-transfer-lock.ts';
 import {slotWriter,emptySlot} from '../src/carnet-ecriture.ts';
 import {clochesSession} from '../src/cloches-session.ts';
+import {basicSurveyAvailable} from '../src/arpenteur.ts';
 import {gearHud} from '../src/hud-gear.ts';
 const rawAim={x:-9.377746032555837,z:16.622253967444163};
 // Starting cash and bench2 access are declared test fixtures; every wall, crate,
@@ -31,14 +32,14 @@ test('native series paid from crate invalidates exact old move, no second paymen
 const source=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8');
 function fn(name:string){const start=source.indexOf('\nfunction '+name+'(');assert.ok(start>=0,name);const first=source.indexOf('\n',start+1);const one=source.slice(start+1,first);return one.endsWith('}')?one:source.slice(start+1,source.indexOf('\n}',start)+2);}
 function line(prefix:string){const start=source.indexOf('\n'+prefix);assert.ok(start>=0,prefix);return source.slice(start+1,source.indexOf('\n',start+1));}
-const el=()=>{const attrs=new Map<string,string>(),children=new Map<string,any>(),classes=new Set<string>();return {hidden:false,disabled:false,textContent:'',title:'',dataset:{} as Record<string,string>,scrollTop:0,tabIndex:0,focus(){},contains(){return false;},classList:{add(c:string){classes.add(c);},toggle(c:string,v:boolean){if(v)classes.add(c);else classes.delete(c);}},setAttribute(k:string,v:string){attrs.set(k,v);},getAttribute(k:string){return attrs.get(k)??null;},removeAttribute(k:string){attrs.delete(k);},hasAttribute(k:string){return attrs.has(k);},querySelector(k:string):any{if(!children.has(k))children.set(k,el());return children.get(k);}};};
+const el=()=>{const attrs=new Map<string,string>(),children=new Map<string,any>(),classes=new Set<string>();return {hidden:false,disabled:false,textContent:'',lastChild:{textContent:''},title:'',dataset:{} as Record<string,string>,scrollTop:0,tabIndex:0,focus(){},contains(){return false;},classList:{add(c:string){classes.add(c);},toggle(c:string,v:boolean){if(v)classes.add(c);else classes.delete(c);}},setAttribute(k:string,v:string){attrs.set(k,v);},getAttribute(k:string){return attrs.get(k)??null;},removeAttribute(k:string){attrs.delete(k);},hasAttribute(k:string){return attrs.has(k);},querySelector(k:string):any{if(!children.has(k))children.set(k,el());return children.get(k);}};};
 function harness(s:W.State){
  // Actual controller event/function bodies. Only DOM/presentation and renderer
  // ports are doubles, with rendered-frame identity explicitly synthetic here.
  const pieces=['lockControls','cancelBuild','getFront','resetFloorMode','resetJ2Mode','liaisonActive','checkBuild','resolvePlace','getPlace','updateAnchorStatus','updatePlaceAppearance','seriesAllowed','seriesContextValid','reflectSeriesControl','stopDeckSeries','invalidateDeckAim','seriesResolution','showSeriesWaiting','renderGhost','syncSawmillMoveUI','syncCrateMoveUI','prepareMove','highlightBuild','applySeriesBuild','applyBuild','aimBuild','pivoter','syncGearHud','syncHudInventory'].map(fn).join('\n');
  const events=source.slice(source.indexOf('const stopBuildTap=bindBuildTap('),source.indexOf("canvas.addEventListener('wheel'"));assert.match(events,/seriesPressGuard\.blocksRelease/);
  const code=stripTypeScriptTypes(`(function(input){
- const {s,session,transferGate,createDeckSeries,createSeriesPressGuard,bindBuildTap,createMovePreview,createConstructionCatalogue,buildPlanIdentity,furnitureLiaison,ajustable,resolveJoint,snapCanopySocket,cableBuildBlocked,anchorFeedback,ferrureStock,forgeLearned,canPlaceFerrure,gearHud,W,el}=input;
+ const {s,session,transferGate,createDeckSeries,createSeriesPressGuard,bindBuildTap,createMovePreview,createConstructionCatalogue,buildPlanIdentity,furnitureLiaison,ajustable,resolveJoint,snapCanopySocket,cableBuildBlocked,anchorFeedback,ferrureStock,forgeLearned,canPlaceFerrure,basicSurveyAvailable,gearHud,W,el}=input;
  const {atSea,buildingMoveEligibility,canPlace,place,dist}=W;
  let mode='caillebotis',placement=null,angle=0,movingId=null,moveLinked=false,allowCrate=false,snapWalls=true,snapFurniture=true,explicitAlignment=false,useMetalFeet=false,ferrurePreviewValid=false,selectedFloor=null,j2Mode=null,j2Target=null,j2CacheKey='',j2Cached,watching=null,floorMode=false,tick=1,lag=1,previousMotion={},seriesOwner,gearRenderedWorld,lastGearHud='';
  const elements=new Map(),$=k=>{if(!elements.has(k))elements.set(k,el());return elements.get(k);};const construction=el(),document={hidden:false,activeElement:null,querySelectorAll:()=>[]};
@@ -58,7 +59,7 @@ const blocked=()=>ordinaryUiBlocked(),compactPortrait={matches:false},compactJ2M
  return {start(raw){seriesOwner={state:s,session,died:s.died};deckSeries.start(s,session);placement=raw;const r=resolvePlace();if(!deckSeries.aim(s,session,raw,r))throw Error('real series aim failed');return deckSeries.current();},dispatch(k,id,p){aimed=p;for(const f of events.get(k)??[])f({pointerType:'mouse',button:0,pointerId:id,clientX:10,clientY:20});},prepareMove,applyBuild,pivoter,draw(){drawn=requested;syncCrateMoveUI();},view:()=>({mode,movingId,series:deckSeries.active(),ticket:deckSeries.current(),plan:movePreview.current()?.plan,disabled:$('place').disabled,seriesHidden:seriesButton.hidden,seriesPressed:seriesButton.getAttribute('aria-pressed'),floorHidden:$('floor-placement').hidden,aimCalls,drawCalls}),hudInventory:()=>{syncHudInventory();return $('inventory').textContent;}};
  })`);
  const session=clochesSession(s),writer=slotWriter('test-chs',emptySlot());const transferGate=createCanonicalTransferLock({subject:()=>({slotId:'1',session,writer}),mayFreeze:()=>true,pause:()=>{},checkpoint:()=>false,resume:()=>{}});
- return new Function('return '+code)()({s,session,transferGate,createDeckSeries,createSeriesPressGuard,bindBuildTap,createMovePreview,createConstructionCatalogue,buildPlanIdentity,furnitureLiaison,ajustable,resolveJoint,snapCanopySocket,cableBuildBlocked,anchorFeedback,ferrureStock,forgeLearned,canPlaceFerrure,gearHud,W,el});
+ return new Function('return '+code)()({s,session,transferGate,createDeckSeries,createSeriesPressGuard,bindBuildTap,createMovePreview,createConstructionCatalogue,buildPlanIdentity,furnitureLiaison,ajustable,resolveJoint,snapCanopySocket,cableBuildBlocked,anchorFeedback,ferrureStock,forgeLearned,canPlaceFerrure,basicSurveyAvailable,gearHud,W,el});
 }
 
 test('actual series press cancellation before crate move: retired mouseup cannot reaim or pay, exact fresh draw confirms free',()=>{

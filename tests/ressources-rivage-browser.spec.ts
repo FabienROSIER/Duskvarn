@@ -13,7 +13,7 @@ function shoal(low=false){
  const s=newWorld(42);s.t=1108;s.axe=true;s.dawn=true;s.visits.ruins=true;s.region='shoal';s.shoalVisited=true;
  s.nav={version:1,dock:'shoal',mode:'moored'};
  const route=worldCableRoute(s);Object.assign(s.player,s.shoal.reserve);
- if(low){Object.assign(s.player,route.source);if(!useCable(s,{kind:'rig'}).ok)throw Error('câble indisponible');Object.assign(s.player,route.receiver);}
+ if(low){Object.assign(s.player,route.source);if(!useCable(s,{kind:'rig'}).ok)throw Error('câble indisponible');}
  return s;
 }
 async function resume(p:Page,s:State){

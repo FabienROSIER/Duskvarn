@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 // Prospective integration tests; intentionally NOT *.test.ts until cumul+J2 exist.
 // Run individual test by --test-name-pattern. Do not suppress the RED on f69.
 import {test} from 'node:test';
@@ -106,7 +107,9 @@ function lastEastAccess(door=false){
  assert.ok(g.transferCrate(s,'pose-2','bois','deposit').ok);
  for(const w of [{x,z:z-1.3,a:0},{x,z:z+1.3,a:0}])assert.ok(g.place(s,'mur',w,w.a).ok);
  const west={x:x-1.3,z,a:Math.PI/2};
- if(door){stand(s,{x:x-2.4,z:z+1.6});assert.ok(g.place(s,'etabli',{x:x-4,z:z+2.4},0).ok);assert.ok(g.place(s,'porte',west,west.a).ok);}
+ if(door){stand(s,{x:x-2.4,z:z+1.6});assert.ok(g.place(s,'etabli',{x:x-4,z:z+2.4},0).ok);const before=g.serialize(s);assert.match(g.place(s,'porte',west,west.a).why,/battant/);assert.equal(g.serialize(s),before);
+  // Keep the reversible western approach but turn the leaf away from its return.
+  const clear={...west,z:west.z-.12,a:3*Math.PI/2};assert.ok(g.place(s,'porte',clear,clear.a).ok);}
  else assert.ok(g.place(s,'mur',west,west.a).ok);
  return s;
 }
@@ -141,7 +144,7 @@ test('Cumul auvent + P1 + J2 : 100 parts réellement payées, seule voile missio
  }
  assert.equal(s.buildings.length,98);stand(s,s.rack);const exact=g.serialize(s);assert.equal(g.serialize(g.restore(exact)!),exact);
  assert.equal(g.place(s,'feu',s.player,0).ok,false);assert.equal(g.serialize(s),exact);
- const bag={...s.bag};assert.ok(g.choose(s,'toit').ok);assert.deepEqual(s.bag,bag);
+ const bag={...s.bag};assert.ok(chooseAndInstallSailFixture(s).ok);assert.deepEqual(s.bag,bag);
  const raw=g.serialize(s),v=g.restore(raw)!;assert.ok(v);assert.equal(g.serialize(v),raw);assert.deepEqual(JSON.parse(raw).requires,expected);
  assert.equal(g.place(v,'feu',v.player,0).ok,false);
  const bad=JSON.parse(raw);bad.buildings.at(-1).roofPaid=true;assert.equal(g.restore(JSON.stringify(bad)),null);

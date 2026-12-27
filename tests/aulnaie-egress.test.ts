@@ -48,7 +48,7 @@ test('Aulnaie : refuser le choix définitif tant que les constructions antérieu
  // The existing digue remains usable. Dismantle only our sawmill, then commit the same choice.
  west();const mill=s.buildings.find(b=>b.kind==='scierie')!;
  assert.equal(manage(s,mill.id,'remove').ok,true);cordage();
- assert.equal(footActionReady(s,footInteraction(s)),true);assert.match(footInteraction(s).hint,/amarrant/);
+ assert.equal(footActionReady(s,footInteraction(s)),true);assert.match(footInteraction(s).hint,/Amarrer/);
  assert.equal((act(s) as {ok:boolean}).ok,true);assert.equal(s.veillemerPonton,true);
  realDock(f);
 });

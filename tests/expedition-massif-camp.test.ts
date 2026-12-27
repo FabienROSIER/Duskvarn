@@ -72,7 +72,10 @@ for(const [seed,paid] of [[42,true],[317,false]] as const)test('real Massif heat
  const f=massifIsland(seed,initialMassifProfile(seed)),g=combeGeometry(f),pose=()=>presentationNativeMassif(s())!.player;
  const beforeSea=saveExpedition(s());assert.equal(massifFieldControls(s(),true).build,'none');assert.equal(massifFieldControls(s(),false).action,'none');assert.equal(enableNativeCombe(s(),true).ok,false);assert.equal(saveExpedition(s()),beforeSea);
  r.row(f.dock.berth,()=>poseNativeMassif(s()));assert.ok(interactNativeMassif(s()).ok);
- assert.deepEqual(massifFieldControls(s(),true),{action:'embark',build:'discover'});assert.equal(enableNativeCombe(s(),false).ok,false);assert.ok(enableNativeCombe(s(),true).ok);assert.deepEqual(massifFieldControls(s(),true),{action:'embark',build:'camp'});
+ assert.deepEqual(s().massifCamp!.nodes!.map(n=>n.left),[6,5,5,3]);assert.deepEqual(massifFieldControls(s(),true),{action:'embark',build:'camp'});assert.equal(enableNativeCombe(s(),false).ok,false);assert.equal(enableNativeCombe(s(),true).ok,false);
+ const legacy=readNativeMassifCampSave(saveExpedition(s()));assert.equal(legacy.kind,'composite');delete legacy.session.massifCamp!.nodes;
+ const legacyRaw=saveExpedition(legacy.session),legacyRead=readNativeMassifCampSave(legacyRaw);assert.equal(legacyRead.kind,'composite');assert.equal(saveExpedition(legacyRead.session),legacyRaw);
+ assert.ok(enableNativeCombe(legacyRead.session,true).ok);assert.deepEqual(legacyRead.session.massifCamp!.nodes!.map(n=>n.left),[6,5,5,3]);assert.deepEqual(legacyRead.session.massif?.trip,s().massif?.trip);
  const quay=saveExpedition(s());assert.equal(enableNativeCombe(s(),true).ok,false);assert.equal(gatherNativeCombe(s()).ok,false);assert.equal(previewNativeMassifCamp(s(),'feu',f.dock.land).ok,false);assert.equal(saveExpedition(s()),quay);
  const proofs:unknown[]=[];
  const reload=async()=>{const raw=saveExpedition(s()),previous=committed;committed=await repo.save(committed,raw);
@@ -119,6 +122,11 @@ for(const [seed,paid] of [[42,true],[317,false]] as const)test('real Massif heat
  r.warm();assert.equal(w().died,0);
  r.walk(stand,pose);r.walk({x:target.x+3.5,z:target.z+5},pose);r.walk(f.west[5],pose);r.walk(f.west[6],pose);r.walk(f.dock.land,pose);assert.ok(interactNativeMassif(s()).ok);
  for(const q of [{x:d.center.x+26,z:-126},{x:d.center.x+26,z:d.dock.berth.z},d.dock.berth])r.row(q,()=>poseNativeMassif(s()));assert.ok(interactNativeMassif(s()).ok);assert.equal(s().massif?.trip,undefined);await reload();
+ // Independent real redock on a clone from the freshly sealed Dent return.
+ const againRead=readNativeMassifCampSave(saveExpedition(s()));assert.equal(againRead.kind,'composite');const again=runner(againRead.session,paid),rs=again.get;
+ assert.ok(interactNativeDent(rs()).ok);for(const q of [{x:d.center.x+26,z:d.dock.berth.z},{x:d.center.x+26,z:-126}])again.row(q,()=>poseNativeDent(rs()));
+ assert.ok(interactNativeMassif(rs()).ok);again.row(f.dock.berth,()=>poseNativeMassif(rs()));const stockBeforeDock=structuredClone(rs().massifCamp),bagBeforeDock={...rs().cloches.world.bag};
+ assert.ok(interactNativeMassif(rs()).ok);assert.deepEqual(rs().massifCamp,stockBeforeDock);assert.deepEqual(rs().cloches.world.bag,bagBeforeDock);assert.equal(enableNativeCombe(rs(),true).ok,false);assert.equal(rs().cloches.world.died,0);
  assert.ok(interactNativeDent(s()).ok);for(const q of [{x:d.center.x,z:-30},{x:dock.berth.x-12,z:-30},{x:dock.berth.x-12,z:dock.berth.z},dock.berth])r.row(q,()=>poseNativeDent(s()));assert.ok(interactNativeDent(s()).ok);assert.equal(w().nav.mode,'moored');assert.equal(s().dent?.trip,undefined);assert.equal(w().died,0);
  if(paid){const saw=w().buildings.find(b=>b.id===s().moulin!.sawId)!;r.walk(saw,()=>w().player,2);for(let i=0;moulinView(s())!.rack<12&&i<2400;i++)r.tick(.25);assert.equal(moulinView(s())!.rack,12);assert.ok(takeMoulinPlanks(s(),12).ok);assert.equal(moulinView(s())!.issued,12);}
  const final=await reload();const dropped=readNativeMassifCampSave(final);assert.ok(dropped.kind==='composite');delete dropped.session.massifCamp!.roof;
@@ -219,4 +227,17 @@ test('depleted forest cannot regrow through paid camp, even at the real elapsed 
  r.walk(stand,pose);assert.ok(dist(pose(),pin)>2);
  r.tick(.25);assert.equal(pin.left,0);assert.equal(pin.regrowAt,due);
  console.log('Combe blocked native regrowth',JSON.stringify({seed:317,time:w.t,due,left:pin.left}));
+});
+test('journal alpin : repères natifs, carte au bon endroit, préparation libre et lecture pure',async()=>{
+ const {alpineJournal,alpinePreparation}=await import('../src/alpine-journal.ts');
+ for(const seed of [42,317]){
+  const r=reachMassifGate(seed,false),s=r.get(),source=saveExpedition(s);
+  const dent=alpineJournal(s)!;assert.match(dent.copy,/refuge/i);assert.ok(dent.marks.some(m=>m.id==='passe-alpine'));assert.equal(saveExpedition(s),source);
+  const copy=deriveMassifCampCopy(source,true);assert.ok(copy.ok);r.replace(copy.session);const pre=saveExpedition(r.get()),unseen=alpineJournal(r.get())!;
+  assert.equal(unseen.coasts.length,0);assert.deepEqual(unseen.marks.map(m=>m.id),['joueur']);assert.equal(saveExpedition(r.get()),pre);
+  const f=massifIsland(seed,initialMassifProfile(seed));r.row(f.dock.berth,()=>poseNativeMassif(r.get()));assert.ok(interactNativeMassif(r.get()).ok);
+  const landed=saveExpedition(r.get()),journal=alpineJournal(r.get())!;assert.ok(journal.marks.some(m=>m.id==='combe'));assert.ok(journal.marks.some(m=>m.id==='quai'));
+  const [x,y,w,h]=journal.viewBox.split(' ').map(Number);for(const m of journal.marks)assert.ok(m.x>=x&&m.x<=x+w&&m.y>=y&&m.y<=y+h);
+  assert.equal(saveExpedition(r.get()),landed);if(stock(r.get().cloches.world).corde<2&&!stock(r.get().cloches.world).cape)assert.match(alpinePreparation(r.get()),/Si possible.*2 cordes/);
+ }
 });

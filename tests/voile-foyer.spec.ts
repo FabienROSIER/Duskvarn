@@ -1,3 +1,4 @@
+import {installAtRefuge} from './sail-browser-fixture.ts';
 import {expect,test} from '@playwright/test';
 import {newWorld,restore,serialize,warmth} from '../src/world.ts';
 
@@ -17,7 +18,10 @@ for(const [label,distance] of [['foyer déjà sous la toile',2.25],['aucun foyer
     await expect(card).toContainText(distance===2.25?'Foyer déjà au refuge.':'Foyer à poser : manque 1 bois, 1 pierre');
     await card.tap();
     await expect(card).toBeHidden();
-    const played=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+    const carried=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
+    expect(carried.sailCarried).toBe(true);expect(carried.buildings.filter(b=>b.kind==='toit')).toEqual([]);
+    if(fire)expect(warmth({...carried,player:{...carried.player,...fire}}).fire).toBe(false);
+    const played=await installAtRefuge(page,carried,true);
     expect(played.bag).toEqual(s.bag);
     expect(played.choice).toBe('toit');expect(played.cargo).toBe('absent');
     expect(played.buildings.filter(b=>b.kind==='feu')).toEqual(fire?[fire]:[]);

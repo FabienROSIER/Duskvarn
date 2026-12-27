@@ -32,8 +32,8 @@ function shipped(amount=1):State {
   // Isolated fixture for ledger/security tests; the walking loop below uses step.
   Object.assign(s.player,route.source);
   assert.ok(useCable(s,{kind:'rig'}).ok);
-  Object.assign(s.player,route.receiver);
   assert.ok(useCable(s,{kind:'dispatch',amount}).ok);
+  Object.assign(s.player,route.receiver);
   return s;
 }
 
@@ -69,16 +69,17 @@ test('seuls la réserve haute et la réception autorisent l’action précise ; 
   Object.assign(s.player,r.source);
   assert.ok(useCable(s,{kind:'rig'}).ok);
   Object.assign(s.player,r.receiver);
-  assert.deepEqual(worldCableStatus(s).actions,['dispatch']);
-  const ready=serialize(s);
+  assert.deepEqual(worldCableStatus(s).actions,[]);
+  const ready=serialize(s);assert.equal(useCable(s,{kind:'dispatch',amount:1}).ok,false);
   for(const amount of [0,5,2.1,NaN])assert.equal(useCable(s,{kind:'dispatch',amount}).ok,false);
   assert.equal(serialize(s),ready);
   s.player.x+=2.46;
   assert.equal(worldCableStatus(s).station,null);
   assert.deepEqual(worldCableStatus(s).actions,[]);
   assert.equal(useCable(s,{kind:'dispatch',amount:2}).ok,false);
-  Object.assign(s.player,r.receiver);
+  Object.assign(s.player,r.source);
   assert.ok(useCable(s,{kind:'dispatch',amount:2}).ok);
+  Object.assign(s.player,r.receiver); // fixture de commande de frein, distincte du trajet réel
   assert.deepEqual(worldCableStatus(s).actions,['brake']);
   assert.ok(useCable(s,{kind:'brake'}).ok);
   assert.deepEqual(worldCableStatus(s).actions,['resume']);
@@ -94,7 +95,6 @@ test('le câble se sert du nœud de récolte vivant, même si les métadonnées 
   assert.equal(s.shoal.reserve.left,4);
   Object.assign(s.player,r.source);
   assert.ok(useCable(s,{kind:'rig'}).ok);
-  Object.assign(s.player,r.receiver);
   assert.equal(worldCableStatus(s).maxDispatch,2);
   assert.ok(useCable(s,{kind:'dispatch',amount:1}).ok);
   assert.equal(live.left,1);
@@ -108,8 +108,9 @@ test('boucle marchée : frein, reprise sans avance et récolte manuelle sans rec
   let s=onShoal(),r=worldCableRoute(s);
   walk(s,s.shoal.plateau);walk(s,r.source);
   assert.ok(useCable(s,{kind:'rig'}).ok);
-  walk(s,s.shoal.plateau);walk(s,r.receiver);
   assert.ok(useCable(s,{kind:'dispatch',amount:2}).ok);
+  // Un témoin séparé de frein en cours, position basse d'un ancien carnet.
+  Object.assign(s.player,r.receiver);
   for(let i=0;i<50;i++)step(s,dt,still);
   assert.ok(useCable(s,{kind:'brake'}).ok);
   const brakedPose=worldCablePose(s);
@@ -210,4 +211,11 @@ test('un bac épuisé par la pose repart à vide et ne peut pas être retiré de
   const loaded=restore(serialize(s))!;
   assert.equal(worldCableStatus(loaded).auQuai,0);
   assert.equal(useCable(loaded,{kind:'collect'}).ok,false);
+});
+
+for(const seed of [42,233])test('source haute et retour vraiment marchés, livraison hors du sac sans télécommande '+seed,()=>{
+ const s=onShoal(seed),r=worldCableRoute(s);const untouched=serialize(s);assert.equal(useCable(s,{kind:'dispatch',amount:4}).ok,false);assert.equal(serialize(s),untouched);
+ walk(s,s.shoal.plateau);walk(s,r.source);assert.ok(useCable(s,{kind:'rig'}).ok);assert.ok(useCable(s,{kind:'dispatch',amount:4}).ok);assert.equal(s.shoal.reserve.left,0);
+ walk(s,s.shoal.plateau);walk(s,r.receiver);for(let i=0;i<200&&s.cable?.phase==='descente';i++)step(s,.1,still);
+ assert.equal(s.bag.pierre,0);assert.equal(worldCableStatus(s).auQuai,4);assert.ok(useCable(s,{kind:'collect'}).ok);assert.equal(s.bag.pierre,4);assert.equal(s.shoal.reserve.left,0);assert.equal(useCable(s,{kind:'collect'}).ok,false);assert.equal(serialize(restore(serialize(s))!),serialize(s));
 });

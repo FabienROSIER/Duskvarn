@@ -1,3 +1,4 @@
+import {chargeBeforeReceiver} from './cable-source-fixture.ts';
 import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type Browser} from '@playwright/test';
 import {act,atSea,boatPose,dist,restore,serialize,step,useCable,voyageStatus,worldCableRoute,worldCableStatus,type State} from '../src/world.ts';
@@ -106,9 +107,9 @@ test('la source et le bac actif restent manœuvrables même hors de la zone de r
   for(let i=0;i<48;i++)step(s,1/60,{x:.045,z:-1});
   expect(worldCableStatus(s)).toMatchObject({station:'receiver',installed:true});
   expect(voyageStatus(s).action).toBe('none');
-  const b=await jouer(browser,s);
+  chargeBeforeReceiver(s,1);const b=await jouer(browser,s);
   try{
-    await expect(b.p.locator('#cable-one')).toBeVisible();await b.tap('#cable-one');
+    await expect(b.p.locator('#cable-one')).toBeHidden();
     await expect(b.p.locator('#cable-brake')).toBeVisible();await b.tap('#cable-brake');
     expect((await b.read()).cable).toMatchObject({phase:'descente',load:1,braked:true});
     await expect(b.p.locator('#cable-resume')).toBeVisible();await b.tap('#cable-resume');

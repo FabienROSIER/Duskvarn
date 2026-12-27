@@ -63,9 +63,9 @@ export function readCarnetBytes(bytes:SlotBytes,withCloches=false,windowEntry:Wi
   // just the first backup rotation is insufficient: a subsequent autosave would still erase one
   // trajectory. Do not select either state; the UI may offer both intact files as explicit copies.
   const forgeBackup=!!secondary?.ferrage&&!current?.ferrage;
-  const surveyBackup=!!secondary?.arpentage&&!current?.arpentage;
+  const surveyBackup=!!secondary?.arpentage&&(!current?.arpentage||current.arpentage.basic===true&&!secondary.arpentage.basic);
   const forgePrimary=!!current?.ferrage&&!secondary?.ferrage;
-  const surveyPrimary=!!current?.arpentage&&!secondary?.arpentage;
+  const surveyPrimary=!!current?.arpentage&&(!secondary?.arpentage||secondary.arpentage.basic===true&&!current.arpentage.basic);
   const j6Divergent=!!current&&!!secondary&&current.world.seed!==secondary.world.seed&&!!(current.world.j6||secondary.world.j6);
   const divergent=!!current&&!!secondary&&((forgePrimary&&surveyBackup)||(forgeBackup&&surveyPrimary)||j6Divergent);
   const capabilitiesOf=(s:ReturnType<typeof readClochesSession>):('forge'|'craie'|'mezzanine')[]=>[
@@ -195,7 +195,18 @@ export function setupCarnets(
         dialog.close();
         resume(id,latest);
       });resumeButton.dataset.heroResume='true';resumeButton.disabled=!resumeReady();actions.append(resumeButton);}
-      actions.append(button('Exporter',()=>download(selectedRaw??backup??raw!,'duskvarn-carnet-'+id)));
+      actions.append(button('Exporter',()=>{
+        // Re-read both copies with the active reader. Never silently export an
+        // earlier render or the newly replaced history under the old label.
+        try{
+          const latest=readCarnet(id,withCloches,windowOptions());
+          if(latest.bytes.raw!==raw||latest.bytes.backup!==backup||latest.selectedRaw!==selectedRaw||latest.future||latest.divergent){
+            render('Ce carnet a changé. Vérifie son contenu avant de l’exporter.');
+            return;
+          }
+          download(latest.selectedRaw??latest.bytes.backup??latest.bytes.raw!,'duskvarn-carnet-'+id);
+        }catch{message.textContent='Export impossible. Vérifie les autorisations de stockage.';}
+      }));
       const erase=button('Supprimer',()=>{
         importAttempt++;
         fileButton.hidden=true;

@@ -1,6 +1,7 @@
 import {expect,test,type Page,type Locator,type BrowserContext} from '@playwright/test';
 import {newWorld,stock,discover,placeJ2Kit,attachJ2Ramp,serialize,restore,constructionGround,previewJ3Extension,type State} from '../src/world.ts';
 import {worldPoint,J2} from '../src/construction-elevation.ts';
+import {PLAYER_CLEARANCE} from '../src/solides.ts';
 import {j3PreviewKey,j3MountKey} from '../src/construction-j3-render.ts';
 import {holdNativeTouch} from './native-touch-hold.ts';
 import {waitRefugeReady} from './refuge-ready.ts';
@@ -47,11 +48,14 @@ async function navigation(p:Page,c:BrowserContext,touch:boolean){
  // released position must not trigger another minimum keyboard tick.
  const arrivalTolerance=.22;
  const axis=async(k:'x'|'z',target:number)=>{
+  // Before lateral alignment, keep the full player radius south of the ramp toe.
+  const toeApproach=k==='z'&&target===-2.75;
+  const arrived=(v:number)=>Math.abs(v-target)<arrivalTolerance&&(!toeApproach||v<=J2.toe-PLAYER_CLEARANCE);
   // The released keyboard position was just read from the real save.
   // Within this axis only, avoid an identical second save before the next pulse.
   let lastReleased:number|undefined;
   for(let n=0;n<40;n++){
-   const now=(!touch&&lastReleased!==undefined)?lastReleased:(await rel())[k],d=target-now;if(Math.abs(d)<arrivalTolerance)return;
+   const now=(!touch&&lastReleased!==undefined)?lastReleased:(await rel())[k],d=target-now;if(arrived(now))return;
    const sign=Math.sign(d),x=k==='x'?sign:0,z=k==='z'?sign:0;
    const wanted=Math.min(.50,Math.max(.075,Math.abs(d)*.70));
    let input:number;
@@ -65,7 +69,7 @@ async function navigation(p:Page,c:BrowserContext,touch:boolean){
     if(moved>.02)touchGain=clamp(.45*touchGain+.55*moved/amplitude,.18,3);
     else if(moved>=0)touchGain=clamp(touchGain*.70,.18,3);
     console.log('J3 pulse tactile',k,{target,now,input,after});
-    if(Math.abs(after-target)<arrivalTolerance)return;
+    if(arrived(after))return;
    }else{
     // A single native press RPC supplies both keydown and keyup. No DOM
     // or save read occurs while the key is held, and the pulse is bounded.
@@ -76,10 +80,12 @@ async function navigation(p:Page,c:BrowserContext,touch:boolean){
     if(moved>.02)keyGain=clamp(.45*keyGain+.55*moved/input,.0007,.04);
     else if(moved>=0)keyGain=clamp(keyGain*.70,.0007,.04);
     console.log('J3 pulse clavier',k,{target,now,input,after});
-    if(Math.abs(after-target)<arrivalTolerance)return;
+    if(arrived(after))return;
    }
   }
-  expect(Math.abs((await rel())[k]-target),'distance après libération des vrais inputs').toBeLessThan(arrivalTolerance);
+  const released=(await rel())[k];
+  expect(Math.abs(released-target),'distance après libération des vrais inputs').toBeLessThan(arrivalTolerance);
+  if(toeApproach)expect(released,'accès latéral hors collision du nez de rampe').toBeLessThanOrEqual(J2.toe-PLAYER_CLEARANCE);
  };
  return {drive,axis,rel};
 }

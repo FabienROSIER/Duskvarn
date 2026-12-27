@@ -157,3 +157,13 @@ test('un contrepoids activé interdit au Goulet la confirmation d’un déplacem
  assert.equal(W.commitBuildingMove(s,p.plan).ok,false);
  assert.equal(W.serialize(s),bytes);
 });
+
+test('aperçu de déplacement : source II réelle, source I avec savoir II, nouvelle pose I',async()=>{
+ const {benchPreviewII}=await import('../src/ateliers-display.ts');
+ for(const upgraded of [true,false]){
+  const s=W.newWorld(118);Object.assign(s.player,{x:-9,z:14.3,a:0});s.bag={bois:50,pierre:55,fibre:50,baies:0};s.atelier={...W.stock(s),...(upgraded?{}:{bench2:true as const}),planche:7,corde:4};
+  assert.ok(W.place(s,'etabli',{x:-7.5,z:15},0).ok);if(upgraded)assert.ok(W.assemble(s,'bench2').ok);
+  const b=s.buildings.at(-1)!,raw=W.serialize(s);assert.equal(benchPreviewII(s),false,'nouveau plan = I, sans coût de rénovation');assert.equal(benchPreviewII(s,b.id),upgraded);assert.equal(benchPreviewII(s,'absent'),false);assert.equal(W.serialize(s),raw);
+  const preview=W.previewBuildingMove(s,b.id,b,Math.PI/4,false);assert.ok(preview.ok&&preview.plan);assert.ok(W.commitBuildingMove(s,preview.plan).ok);assert.equal(benchPreviewII(s,b.id),upgraded);const restored=W.restore(W.serialize(s))!;assert.equal(benchPreviewII(restored,b.id),upgraded);
+ }
+});

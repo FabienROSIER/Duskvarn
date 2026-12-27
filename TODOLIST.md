@@ -1,5 +1,14 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .144 — rectification des six lots
+
+- [x] Lots 1 à 6 : moteur/sauvegardes, construction, interface et intuitivité, Massif/Cité, logistique/progression, performance et lisibilité.
+- [x] Audit complémentaire L01–16 : corrections intégrées ; fausse fin de la Cité retirée.
+- [x] Qualification cumulative avant marqueur : 1 823 tests natifs, 762/762 parcours, 65 gardes CI ; zéro échec, instabilité ou test ignoré.
+- [ ] Qualifier l’arbre exact .144 et effectuer la fusion approuvée, puis contrôler la production et les fichiers publics.
+- [ ] Chantier distinct : concevoir et éprouver une véritable fin de la Dernière Halte.
+- [ ] Lot 7 facultatif : arbitrer survie et rejouabilité, sans faim obligatoire.
+
 ## .143 — clôture Dent / Massif et compatibilité J6
 
 - [x] Lot union candidat : 1730 natifs, 4 reprises ordinaires réelles et croisement J6/Massif réel, anciens carnets et factures conservés.

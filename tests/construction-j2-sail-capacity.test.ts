@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -22,7 +23,7 @@ function fullCamp(legacy:g.State['buildings']=[],ramp=true){
 }
 function sail(s:g.State){
  const before={...s.bag},a={...g.stock(s)};
- assert.equal(g.choose(s,'toit').ok,true);
+ assert.equal(chooseAndInstallSailFixture(s).ok,true);
  assert.deepEqual(s.bag,before);assert.deepEqual(g.stock(s),a);
  const roof=s.buildings.at(-1)!;assert.deepEqual(roof,{id:'pose-'+s.serial,kind:'toit',x:s.shelter.x,z:s.shelter.z,a:0});
  return roof;

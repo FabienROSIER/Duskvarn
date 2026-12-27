@@ -14,10 +14,11 @@ test('le rendu connaît les postes et états visibles sans modifier le carnet ni
   assert.equal(get('WorkCold').position.y,11+1.23);assert.equal(get('WorkHot').position.y,15+.82);
   assert.equal(get('HearthOld').position.y,19);assert.equal(get('Pair'),undefined);assert.equal(get('FootStem'),undefined);
   assert.equal(get('Iron1').visible,true);assert.equal(get('Iron2').visible,true);assert.equal(get('Iron3').visible,true);
+  assert.equal(get('SlatSpare').visible,true);assert.equal(get('Slat').visible,true);assert.notDeepEqual(get('SlatSpare').position.toArray(),get('Slat').position.toArray());
   assert.equal(get('ShelterBroken').visible,true);assert.equal(get('ShelterFixed').visible,false);assert.equal(get('ForgeFlame').visible,false);
   const bytes=JSON.stringify(initial);scene.sync(initial);assert.equal(JSON.stringify(initial),bytes);
   scene.sync({...initial,latteTaken:true,rawLeft:2,work:'cold'});
-  assert.equal(get('Slat').visible,false);assert.equal(get('Iron3').visible,false);
+  assert.equal(get('Slat').visible,false);assert.equal(get('SlatSpare').visible,false);assert.equal(get('Iron3').visible,false);
   assert.equal(get('WorkCold').visible,true);assert.equal(get('WorkHot').visible,false);
   scene.sync({...initial,latteTaken:true,rawLeft:2,work:'prepared'});
   assert.equal(get('WorkCold').visible,false);assert.equal(get('WorkHot').visible,true);

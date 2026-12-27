@@ -20,8 +20,8 @@ test('le cap du Goulet n’intervient que pour le bac effectivement chargé',()=
   assert.equal(useCable(s,{kind:'rig'}).ok,true);
   assert.deepEqual(worldCableGuidance(s)?.target,route.source);
   assert.equal(objective(s),'Bac prêt · basalte disponible');
-  Object.assign(s.player,route.receiver);
   assert.equal(useCable(s,{kind:'dispatch',amount:1}).ok,true);
+  Object.assign(s.player,route.receiver);
   assert.equal(worldCableStatus(s).enTrajet,1);
   assert.equal(s.bag.pierre,0);
   assert.match(objective(s),/bac descend/i);
@@ -92,8 +92,8 @@ test('un bac vide arrêté au retour indique le frein à la cale si la réserve 
   const s=onShoal(),route=worldCableRoute(s);
   Object.assign(s.player,route.source);
   assert.equal(useCable(s,{kind:'rig'}).ok,true);
-  Object.assign(s.player,route.receiver);
   assert.equal(useCable(s,{kind:'dispatch',amount:1}).ok,true);
+  Object.assign(s.player,route.receiver);
   for(let i=0;i<Math.ceil((route.downSeconds+.1)/.05);i++)step(s,.05,{x:0,z:0});
   assert.equal(useCable(s,{kind:'collect'}).ok,true);
   assert.equal(worldCableGuidance(s),null);
@@ -116,8 +116,8 @@ test('après la dernière charge, le frein du bac vide ne crée pas une fausse t
   const s=onShoal(),route=worldCableRoute(s);
   Object.assign(s.player,route.source);
   assert.equal(useCable(s,{kind:'rig'}).ok,true);
-  Object.assign(s.player,route.receiver);
   assert.equal(useCable(s,{kind:'dispatch',amount:route.reserveMax}).ok,true);
+  Object.assign(s.player,route.receiver);
   for(let i=0;i<Math.ceil((route.downSeconds+.1)/.05);i++)step(s,.05,{x:0,z:0});
   assert.equal(useCable(s,{kind:'collect'}).ok,true);
   assert.equal(useCable(s,{kind:'brake'}).ok,true);

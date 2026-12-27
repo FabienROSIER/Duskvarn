@@ -20,7 +20,7 @@ export function previewNativeChantierCape(s:ExpeditionSession){
  const quote=recipeState(w,r),a=stock(w);
  if(quote.why!=='Accoste d’abord'||quote.parts.length!==2||quote.parts[0].key!=='corde'||quote.parts[0].need!==2||quote.parts[0].have!==a.corde||quote.parts[1].key!=='fibre'||quote.parts[1].need!==2||quote.parts[1].have!==w.bag.fibre)return no('recipe','Recette de cape à vérifier.');
  if(a.cape)return no('equipped','Équipé');
- if(quote.parts.some(p=>!Number.isSafeInteger(p.have)||p.have<p.need))return no('materials','Matériaux manquants');
+ if(quote.parts.some(p=>!Number.isSafeInteger(p.have)||p.have<p.need))return no('materials','Matériaux manquants · '+quote.parts.map(p=>p.have+'/'+p.need+' '+(p.key==='corde'?'cordes':'fibres')).join(' · '));
  return {ok:true as const,code:'ready',why:r.name+' · '+r.effect,parts:quote.parts};
 }
 export function craftNativeChantierCape(s:ExpeditionSession,explicit:boolean){

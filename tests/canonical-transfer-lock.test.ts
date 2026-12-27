@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {newWorld} from '../src/world.ts';import {clochesSession,saveClochesSession} from '../src/cloches-session.ts';
+import {newWorld} from '../src/world.ts';import {clochesSession,saveClochesSession,readClochesSession} from '../src/cloches-session.ts';
 import {slotWriter,slotBytes} from '../src/carnet-ecriture.ts';
 const api=async()=>{const m=await import('../src/canonical-transfer-lock.ts').catch(e=>{if(e.code==='ERR_MODULE_NOT_FOUND'&&String(e.message).includes('canonical-transfer-lock.ts'))return null;throw e;});assert.ok(m,'real canonical transfer lock required');return m;};
 async function fixture(mode:'normal'|'lie'|'fail'|'throw'|'freeze-throw'='normal'){
@@ -10,9 +10,9 @@ async function fixture(mode:'normal'|'lie'|'fail'|'throw'|'freeze-throw'='normal
   checkpoints++;seenPermit=permit;assert.equal(gate.authorizeSave(),false,'ordinary save never gets through frozen checkpoint');
   if(mode==='lie')return true;if(mode==='throw')throw Error('quota');if(mode==='fail')return false;
   assert.equal(gate.authorizeSave(permit),true);assert.equal(gate.authorizeSave(permit),false,'private permit consumed once');assert.equal(gate.authorizeSave(Symbol()),false);
-  return writer.write(store,saveClochesSession(session),()=>true);
+  return writer.write(store,saveClochesSession(session),()=>true,r=>!!readClochesSession(r));
  }});
- return {gate,store,map,raw,session,writer,key,counts:()=>({writes,stops,resumes,checkpoints}),normalSave:()=>gate.authorizeSave()&&writer.write(store,saveClochesSession(session),()=>true),seenPermit:()=>seenPermit,allow:(v:boolean)=>mayFreeze=v,replace:(s:typeof subject)=>subject=s};
+ return {gate,store,map,raw,session,writer,key,counts:()=>({writes,stops,resumes,checkpoints}),normalSave:()=>gate.authorizeSave()&&writer.write(store,saveClochesSession(session),()=>true,r=>!!readClochesSession(r)),seenPermit:()=>seenPermit,allow:(v:boolean)=>mayFreeze=v,replace:(s:typeof subject)=>subject=s};
 }
 
 test('ordinary gate inert without transfer, save and import ticket usable, no freeze on unauthorized subject',async()=>{

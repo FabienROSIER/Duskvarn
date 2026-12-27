@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {expect,test} from '@playwright/test';
 import {readClochesSession,saveClochesSession,presentationCloches} from '../src/cloches-session.ts';
 import {forgeView,ferrureStock,forgeWarmth,forgeAction} from '../src/fours.ts';
@@ -43,17 +44,17 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Les
     await expect(scene).toHaveAttribute('data-fours-modele','blender',{timeout:14000});await page.clock.runFor(160);
     await expect(act).toHaveAccessibleName('Ramasser');await expect(act).toHaveClass(/primary/);await expect(page.locator('#pack-bois')).toHaveText('0');
     await page.screenshot({path:info.outputPath('01-latte.png')});
-    await tap('#gather');await expect(page.locator('#pack-bois')).toHaveText('1');await expect(page.locator('#inventory')).toContainText('Bois 1');let s=await checked();expect(s.world.bag.bois).toBe(1);expect(s.ferrage?.latteTaken).toBe(true);
+    await tap('#gather');await expect(page.locator('#pack-bois')).toHaveText('2');await expect(page.locator('#inventory')).toContainText('Bois 2');let s=await checked();expect(s.world.bag.bois).toBe(2);expect(s.ferrage?.latteTaken).toBe(true);
     await walk(route.sites.tas);expect(forgeAction(await checked())?.ready).toBe(true);await page.clock.runFor(200);await expect(act).toHaveAccessibleName('Préparer');await expect(act).toHaveClass(/primary/);await tap('#gather');
-    s=await checked();expect(s.ferrage?.rawLeft).toBe(2);expect(s.ferrage?.work).toBe('cold');expect(s.world.bag.bois).toBe(1);
+    s=await checked();expect(s.ferrage?.rawLeft).toBe(2);expect(s.ferrage?.work).toBe('cold');expect(s.world.bag.bois).toBe(2);
     await walk({x:route.sites.four.x-1.22,z:route.sites.four.z},.15);await expect(act).toHaveAccessibleName('Chauffer');await expect(page.locator('#hint')).toContainText('1 bois');await tap('#gather');
-    await expect(page.locator('#pack-bois')).toHaveText('0');await expect(page.locator('#inventory')).toContainText('Bois 0');s=await checked();expect(s.ferrage?.work).toBe('prepared');expect(s.world.bag.bois).toBe(0);
+    await expect(page.locator('#pack-bois')).toHaveText('1');await expect(page.locator('#inventory')).toContainText('Bois 1');s=await checked();expect(s.ferrage?.work).toBe('prepared');expect(s.world.bag.bois).toBe(1);
     await page.screenshot({path:info.outputPath('02-four.png')});
     await walk({x:route.sites.enclume.x,z:route.sites.enclume.z-1.08},.15);await expect(act).toHaveAccessibleName('Former');await tap('#gather');s=await checked();expect(ferrureStock(s)).toBe(1);expect(s.ferrage?.work).toBeNull();
     await page.screenshot({path:info.outputPath('03-enclume.png')});
     await walk({x:route.sites.four.x-1.4,z:route.sites.enclume.z-1.1},.15);await walk({x:route.sites.four.x-1.4,z:route.sites.abri.z-1.6},.15);await walk(route.sites.abri);await expect(act).toHaveAccessibleName('Restaurer');await expect(page.locator('#hint')).toContainText('1 paire');await tap('#gather');
     const dialog=page.locator('#forge-dialog');await expect(dialog).toBeVisible();await tap('#forge-cancel');await expect(dialog).toBeHidden();s=await checked();expect(ferrureStock(s)).toBe(1);expect(s.ferrage?.shelterInstalled).toBe(false);await expect(page.locator('#sheltered')).toBeHidden();await expect(page.locator('#vitals')).not.toContainText(/À couvert|Foyer abrité/);
-    if(seed===233){await tap('#gather');await expect(dialog).toBeVisible();await tap('#forge-confirm');await expect(dialog).toBeHidden();s=await checked();expect(ferrureStock(s)).toBe(0);expect(s.ferrage?.shelterInstalled).toBe(true);expect(forgeWarmth(s)).toEqual({covered:true,fire:false});await expect(page.locator('#sheltered')).toBeVisible();await expect(page.locator('#sheltered small')).toHaveText('À couvert');await expect(page.locator('#vitals')).toContainText('À couvert');await expect(act).toHaveAccessibleName('Allumer');await expect(act).not.toHaveClass(/primary/);await page.screenshot({path:info.outputPath('04-abri-restaure.png')});}
+    if(seed===233){await tap('#gather');await expect(dialog).toBeVisible();await tap('#forge-confirm');await expect(dialog).toBeHidden();s=await checked();expect(ferrureStock(s)).toBe(0);expect(s.ferrage?.shelterInstalled).toBe(true);expect(forgeWarmth(s)).toEqual({covered:true,fire:false});await expect(page.locator('#sheltered')).toBeVisible();await expect(page.locator('#sheltered small')).toHaveText('À couvert');await expect(page.locator('#vitals')).toContainText('À couvert');await expect(act).toHaveAccessibleName('Allumer');await expect(act).toHaveClass(/primary/);await tap('#gather');expect((await checked()).world.bag.bois).toBe(0);expect(forgeWarmth(await checked())).toEqual({covered:true,fire:true});await page.screenshot({path:info.outputPath('04-abri-restaure.png')});}
     else{await page.screenshot({path:info.outputPath('04-paire-gardee.png')});}
     await tap('#pause');await expect(page.locator('#resume')).toBeVisible();const bytes=await page.evaluate(k=>localStorage.getItem(k)!,key),before=readClochesSession(bytes)!;expect(JSON.parse(bytes).version).toBe(9);
     await page.reload();await expect(page.locator('#continue')).toBeVisible();expect(await page.evaluate(k=>localStorage.getItem(k)!,key)).toBe(bytes);await page.clock.resume();await page.locator('#continue').tap();await expect(scene).toHaveAttribute('data-fours-modele','blender',{timeout:14000});
@@ -128,7 +129,10 @@ for(const mirror of [false,true])test('deux compétences divergentes protégées
 });
 
 test('ancien carnet au four : transport suspendu, garde avant chauffe, retry distinct et consommation unique',async({page})=>{
-  test.setTimeout(50000);const q=fixtureEtapesFours(42),raw=q.four;
+  // Exact pre-lot5 v9 fixture from 5fb04dce3b650b773f8f1c62d328b27702e72ab7:
+  // its native fixtureEtapesFours(42).four walked and gathered the historical single slat.
+  test.setTimeout(50000);const raw=readFileSync(new URL('./fixtures/fours-cold-42-pre-lot5.v9.json',import.meta.url),'utf8');
+  const old=readClochesSession(raw)!;expect(saveClochesSession(old)).toBe(raw);expect(old.world.bag.bois).toBe(1);expect(old.ferrage?.latteTaken).toBe(true);
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
   const now=new Date('2026-12-22T08:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
   let release!:()=>void;const hold=new Promise<void>(r=>release=r);let suspended=false;
@@ -139,13 +143,14 @@ test('ancien carnet au four : transport suspendu, garde avant chauffe, retry dis
   await expect(scene).toHaveAttribute('data-fours-modele','indisponible');await expect(page.locator('#resume')).toBeDisabled();
   await expect(page.locator('#construction-model-warning')).toContainText('Fours : modèle indisponible');
   const pair=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
-  const before=await pair(),cold=readClochesSession(before[0]!)!;expect(cold.ferrage?.work).toBe('cold');expect(cold.world.bag.bois).toBe(1);
+  const before=await pair(),cold=readClochesSession(before[0]!)!;expect(cold.ferrage?.work).toBe('cold');expect(cold.ferrage?.latteTaken).toBe(true);expect(cold.world.bag.bois).toBe(1);
   await page.keyboard.press('e');await page.clock.runFor(300);expect(await pair()).toEqual(before);
   const retry=page.waitForRequest(r=>/fours-cloches-.*\.glb\?retry=/.test(r.url()));
   await page.locator('#retry-construction').tap();await retry;await expect.poll(async()=>{await page.clock.runFor(60);return scene.getAttribute('data-fours-modele');},{timeout:14000}).toBe('blender');
   await page.clock.runFor(180);release();await expect(page.locator('#resume')).toBeEnabled();expect(await pair()).toEqual(before);
   await page.locator('#resume').tap();await page.clock.runFor(180);await expect(page.locator('#gather')).toHaveAccessibleName('Chauffer');await page.locator('#gather').tap();
-  const after=readClochesSession((await pair())[0]!)!;expect(after.ferrage?.work).toBe('prepared');expect(after.world.bag.bois).toBe(0);
+  const after=readClochesSession((await pair())[0]!)!;expect(after.ferrage).toEqual({...cold.ferrage,work:'prepared'});expect(after.world.bag).toEqual({...cold.world.bag,bois:0});
+  await page.keyboard.press('e');await page.clock.runFor(300);const repeated=readClochesSession((await pair())[0]!)!;expect(repeated.ferrage).toEqual(after.ferrage);expect(repeated.world.bag).toEqual(after.world.bag);
 });
 
 test('ferrures refusées : aucun pied fantôme, aucun débit de la paire, retry puis pose réelle',async({page})=>{

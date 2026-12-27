@@ -18,7 +18,7 @@ function db(){const sql=new DatabaseSync(':memory:');sql.exec('CREATE TABLE pair
 import {canonicalTestRig} from './canonical-alpine-test-rig.ts';
 import {createCanonicalAlpineHost} from '../src/canonical-alpine-host.ts';
 import {createMassifTargetAdoption} from '../src/expedition-massif-adoption.ts';
-async function setup(paid:boolean|'ready'|'camp'=false,hold?:{reached:()=>void;wait:Promise<void>;armed:boolean},ackFault?:{armed:boolean;lost:number}){
+async function setup(paid:boolean|'ready'|'camp'|'legacy'=false,hold?:{reached:()=>void;wait:Promise<void>;armed:boolean},ackFault?:{armed:boolean;lost:number}){
  const sourceDb=db(),targetDb=db(),sourceRepo=makeDentLabRepository(sourceDb.driver);
  const repo=makeMassifChantierLabRepository({run:async(write,fn)=>{if(hold?.armed&&!write){hold.armed=false;hold.reached();await hold.wait;}const result=await targetDb.driver.run(write,fn);if(write&&ackFault?.armed){ackFault.armed=false;ackFault.lost++;throw Error('test: durable commit acknowledgement lost');}return result;}});
  const source=await importSource(sourceRepo,'dent-42','legacy-1',gate(42));let row=await repo.deriveDent('chantier-42',source,sourceRepo.get,true,()=>true);
@@ -29,7 +29,7 @@ async function setup(paid:boolean|'ready'|'camp'=false,hold?:{reached:()=>void;w
   const walk=(q:{x:number;z:number},gap=.045)=>{for(let i=0;i<10000;i++){const p=pose(),L=Math.hypot(q.x-p.x,q.z-p.z);if(L<gap)return;const strength=Math.min(1,L/(4.7/60));tick(1/60,idle,{x:(q.x-p.x)/L*strength,z:(q.z-p.z)/L*strength});}assert.fail('walk blocked');};
   const warm=(sh:typeof site.shelters[number])=>{walk(sh.approach);walk(sh.center);for(let i=0;w.player.temp<99.99&&i<1600;i++)tick(.25);assert.ok(w.player.temp>=96);walk(sh.approach);};
   const q=site.dock.berth;for(let i=0;i<22000;i++){const p=poseNativeMassif(s),L=Math.hypot(q.x-p.x,q.z-p.z);if(L<.87&&Math.abs(p.speed)<.35)break;const delta=Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.z-p.z)-p.heading),Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-p.heading));tick(1/60,{steer:Math.max(-1,Math.min(1,delta*3)),throttle:Math.abs(delta)<.3&&L>.74?Math.min(.75,L*.48):0});}
-  assert.ok(interactNativeMassif(s).ok);assert.ok(enableNativeCombe(s,true).ok);warm(site.shelters[2]);const c=combeGeometry(site);for(const q of [site.at(0,122),...site.west.slice(4).reverse(),c.approaches[0],c.center])walk(q);if(paid==='camp'){
+  assert.ok(interactNativeMassif(s).ok);assert.deepEqual(s.massifCamp!.nodes!.map(n=>n.left),[6,5,5,3]);assert.equal(enableNativeCombe(s,true).ok,false);if(paid==='legacy'){delete s.massifCamp!.nodes;row=await repo.save(row,saveExpedition(s));return {source,sourceRepo,row,repo,close(){sourceDb.close();targetDb.close();}};}warm(site.shelters[2]);const c=combeGeometry(site);for(const q of [site.at(0,122),...site.west.slice(4).reverse(),c.approaches[0],c.center])walk(q);if(paid==='camp'){
    const bag={...w.bag};for(let i=0;i<4;i++){const n=s.massifCamp!.nodes![i];walk(c.center);const q=i<2?{x:n.x+(i===0?1.6:-1.6),z:n.z}:{x:n.x,z:n.z-1.6};walk(q,.04);
     for(let k=0;n.left>0&&k<150;k++)if(!gatherNativeCombe(s,n.id).ok)tick(.25);assert.equal(n.left,0);}
    assert.equal(w.bag.bois,bag.bois+11);assert.equal(w.bag.pierre,bag.pierre+5);assert.equal(w.bag.fibre,bag.fibre+3);
@@ -281,5 +281,35 @@ test('sealed Massif owner docks Goulet through real Dent, resumes dormant carnet
   assert.ok(nativeDentPassage(owner.session));await travel();assert.ok(presentationNativeDent(owner.session));
   assert.equal(JSON.stringify([owner.session.massif,owner.session.massifCamp,owner.session.massifChantier]),preserved);
   assert.deepEqual(await f.sourceRepo.get(f.source.id),f.source);c.close();host.dispose();
+ }finally{rig.dispose();shim.restore();f.close();}
+});
+for(const lost of [false,true])test('actual Massif arrival seals Combe exactly once and old owner cannot act · lost ACK '+lost,async()=>{
+ const fault={armed:false,lost:0},f=await setup(false,undefined,fault),shim=installAlpineImageShim(),rig=await canonicalTestRig();try{
+ const host=createCanonicalAlpineHost(rig,{timeout:1500}),overrides={...urls} as Record<string,string|null>,c=createMassifTargetAdoption(f.repo,host,{urls:overrides});
+ const owner=await c.open(f.row,true);assert.ok(owner);assert.ok(host.draw(owner.runtime,0));assert.ok(c.activate(owner,true));
+ const site=massifIsland(42,owner.session.massif!.profile),q=site.dock.berth;
+ for(let i=0;i<22000;i++){const p=poseNativeMassif(owner.session),L=Math.hypot(q.x-p.x,q.z-p.z);if(L<.87&&Math.abs(p.speed)<.35)break;const delta=Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.z-p.z)-p.heading),Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-p.heading));assert.ok(c.step(owner,1/60,{steer:Math.max(-1,Math.min(1,delta*3)),throttle:Math.abs(delta)<.3&&L>.74?Math.min(.75,L*.48):0}));if(i%80===0)assert.ok(host.draw(owner.runtime,0));}
+ assert.equal(nativeMassifDockTarget(owner.session),'massif');assert.ok(host.draw(owner.runtime,0));
+ const before=saveExpedition(owner.session),bag={...owner.session.cloches.world.bag};
+ assert.equal(c.interact(owner),false);assert.equal(saveExpedition(owner.session),before);
+ assert.equal((await c.travel(owner,false)).status,'refused-no-write');assert.deepEqual(await f.repo.get(f.row.id),f.row);
+ overrides.combe=null;assert.equal((await c.travel(owner,true)).status,'refused-no-write');assert.equal(saveExpedition(owner.session),before);assert.deepEqual(await f.repo.get(f.row.id),f.row);overrides.combe=urls.combe;
+ fault.armed=lost;const landed=await c.travel(owner,true);assert.equal(landed.status,lost?'committed-unmounted':'committed-owner-awaiting-frame');assert.equal(fault.lost,lost?1:0);if(lost)assert.equal(c.current(),null);const next=lost?await c.open(landed.row!,true):landed.owner!;assert.ok(next);
+ assert.deepEqual(next.session.massifCamp!.nodes!.map(n=>n.left),[6,5,5,3]);assert.deepEqual(next.session.cloches.world.bag,bag);
+ assert.equal(saveExpedition(owner.session),before);assert.equal(owner.runtime.actionReady(),false);assert.equal(c.interact(owner),false);
+ const ack=await f.repo.get(f.row.id);assert.equal(ack?.revision,f.row.revision+1);assert.equal(ack?.backup,f.row.primary);
+ assert.ok(host.draw(next.runtime,0));assert.ok(c.activate(next,true));assert.equal((await c.enableCombe(next,true)).status,'refused-no-write');assert.deepEqual(await f.repo.get(f.row.id),ack);
+
+ c.close();host.dispose();
+ }finally{rig.dispose();shim.restore();f.close();}
+});
+
+test('old uninitialized moored Massif row is migrated by one qualified transaction',async()=>{
+ const f=await setup('legacy'),shim=installAlpineImageShim(),rig=await canonicalTestRig();try{
+ const host=createCanonicalAlpineHost(rig,{timeout:1500}),c=createMassifTargetAdoption(f.repo,host,{urls});
+ const resumed=await c.open(f.row,true);assert.ok(resumed);assert.equal(saveExpedition(resumed.session),f.row.primary);assert.ok(host.draw(resumed.runtime,0));assert.ok(c.activate(resumed,true));assert.deepEqual(await f.repo.get(f.row.id),f.row);
+ const trip=structuredClone(resumed.session.massif!.trip),migrated=await c.enableCombe(resumed,true);assert.equal(migrated.status,'committed-owner-awaiting-frame');assert.ok(migrated.owner);
+ assert.deepEqual(migrated.owner.session.massifCamp!.nodes!.map(n=>n.left),[6,5,5,3]);assert.deepEqual(migrated.owner.session.massif!.trip,trip);
+ const durable=await f.repo.get(f.row.id);assert.equal(durable?.revision,f.row.revision+1);assert.equal(durable?.backup,f.row.primary);assert.equal(saveExpedition(resumed.session),f.row.primary);assert.ok(host.draw(migrated.owner.runtime,0));assert.ok(c.activate(migrated.owner,true));assert.equal((await c.enableCombe(migrated.owner,true)).status,'refused-no-write');c.close();host.dispose();
  }finally{rig.dispose();shim.restore();f.close();}
 });

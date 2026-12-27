@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test} from '@playwright/test';
 import {choose,newWorld,place,canPlace,restore,serialize} from '../src/world.ts';
@@ -10,7 +11,7 @@ test('le carnet tactile distingue la voile gratuite et les matériaux réellemen
     p.on('pageerror',e=>errors.push(e.message));
     const s=newWorld(42);
     Object.assign(s.player,s.rack);
-    expect(choose(s,'toit').ok).toBe(true);
+    expect(chooseAndInstallSailFixture(s).ok).toBe(true);
     Object.assign(s.player,s.shelter);
     Object.assign(s.bag,{bois:12,pierre:12,fibre:4});
     const before={...s.bag},points=[];

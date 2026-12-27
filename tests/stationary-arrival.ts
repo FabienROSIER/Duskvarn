@@ -91,7 +91,12 @@ export async function stationCableArrival(p:Page,phase:'descente'|'retour',resum
   }else{
     expect(delivered.cable).toEqual({phase:'pret'});
     expect(next).toEqual(prior);
-    await expect(p.locator('#cable-one')).toBeVisible();
+    // Le joueur est resté au quai : après le retour du bac, seul le poste haut peut le recharger.
+    const controls=worldCableStatus(delivered);
+    expect(controls.station).toBe('receiver');
+    expect(controls.actions).not.toContain('dispatch');
+    expect(controls.maxDispatch).toBe(0);
+    await expect(p.locator('#cable-one')).toBeHidden();
   }
   expect(next.reduce((a,b)=>a+b,0)).toBe(prior.reduce((a,b)=>a+b,0));
   return {before,delivered,duration};

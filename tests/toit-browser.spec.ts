@@ -1,3 +1,5 @@
+import {installAtRefuge,resumeSailStance} from './sail-browser-fixture.ts';
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,restore,serialize,place,choose,warmth,type State} from '../src/world.ts';
@@ -110,11 +112,14 @@ test('le premier choix au treuil conserve la voile gratuite historique, distinct
   await expect(v).toHaveAttribute('data-treuil-rivage','blender',{timeout:14000});
   await page.locator('#gather').click();await page.locator('[data-choice="toit"]').click();
   await expect(v).toHaveAttribute('data-treuil-voile','masquee');
-  await expect(v).toHaveAttribute('data-toit-premier','rivage');
+  await expect(v).toHaveAttribute('data-toit-premier','aucun');
   expect(downloads).toBe(0);
-  const chosen=await read(page);
+  const carried=await read(page);expect(carried.sailCarried).toBe(true);expect(carried.buildings).toEqual([]);
+  const chosen=await installAtRefuge(page,carried);
+  await expect(v).toHaveAttribute('data-toit-premier','rivage');
   expect(chosen.buildings).toMatchObject([{kind:'toit',x:s.shelter.x,z:s.shelter.z,a:0}]);
   expect(chosen.bag).toEqual(s.bag);
+  await resumeSailStance(page,chosen,carried.player);
   await page.locator('#build').click();await page.locator('[data-build="toit"]').click();
   await expect(v).toHaveAttribute('data-toit-preview','blender',{timeout:14000});
   await page.locator('#place').click();
@@ -129,7 +134,7 @@ test('le premier choix au treuil conserve la voile gratuite historique, distinct
 test('un ancien carnet au refuge conserve la voile gratuite même à côté d’un toit construit',async({page},info)=>{
   test.setTimeout(80000);
   const old=prepared(665);
-  Object.assign(old.player,old.rack);expect(choose(old,'toit').ok).toBe(true);
+  Object.assign(old.player,old.rack);expect(chooseAndInstallSailFixture(old).ok).toBe(true);
   Object.assign(old.player,{x:old.shelter.x,z:old.shelter.z-2.65,a:0});
   expect(place(old,'toit',{x:old.shelter.x+2.6,z:old.shelter.z},0).ok).toBe(true);
   expect(place(old,'feu',{x:old.shelter.x+.22,z:old.shelter.z+.54},0).ok).toBe(true);

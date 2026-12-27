@@ -27,14 +27,14 @@ import {canopyAssetBarrier,snapCanopySocket} from './auvent-display.ts';
 import {clochesQuayStatusHint} from './quai-cloches-blender.ts';
 import {canotAssetBarrier,canotEmbarkBarrier,canotRestorePolicy} from './canot-display.ts';
 import {cableCommandBlocked,heavyCableCommandBlocked,cableBuildBlocked,cableTransitBlocked} from './cable-model-guard.ts';
-import {atelierAssetBarrier} from './ateliers-display.ts';
+import {atelierAssetBarrier,benchPreviewII} from './ateliers-display.ts';
 import {constructionAssetBarrier,productionAssetBarrier,roofAssetBarrier} from './construction-display.ts';
 import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-window.ts';
-import {createPassiveNoticePlacement} from './passive-notice-placement.ts';
+import {createPassiveNoticePlacement,passiveNoticeHintPolicy} from './passive-notice-placement.ts';
 import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,clochesFootHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import {bindTouchAction} from './action-tactile.ts';
-import {emptySlot,slotWriter,type SlotBytes} from './carnet-ecriture.ts';
+import {emptySlot,slotWriter,InvalidSnapshotError,type SlotBytes} from './carnet-ecriture.ts';
 import {createCanonicalTransferLock} from './canonical-transfer-lock.ts';
 import {reefBlocksDirectRoute,reefShelter} from './navigation.ts';
 import {download,gameTime,ids,newerCarnetMessage,readCarnet,saveKey,setupCarnets,j6LiveModelRequired,windowWallModelUnavailable,windowIModelRequired,windowShuttersModelUnavailable,type CarnetImport} from './carnets-accueil.ts';
@@ -69,12 +69,13 @@ import {stationUpgradeReason,stationVisualLabel} from './station-upgrades.ts';
 import type {HeroStatus} from './hero-strict-slot.ts';
 import {carreletAssetBlocked,carreletHeldBarrier,type CarreletAction} from './carrelet-display.ts';
 import {quayRivageBlocked,nearReturnQuay as nearNativeReturnQuay} from './quai-rivage-display.ts';
-import {detailFixationCaisson,siteCite} from './cite.ts';
+import {detailFixationCaisson} from './cite.ts';
+import {footActionGesture} from './foot-action-gesture.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {aideOuvrageGoulet,annulerFixation,fixerCaisson,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,scierieCrateWood,jobs,production,coveredSawing,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,scierieCrateWood,jobs,production,coveredSawing,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
-import {chalkSite,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
+import {chalkSite,basicSurveyAvailable,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
 import {buildingMoveEligibility,constructionGround,resolveWallJoint} from './world.ts';
 import {ferrureAssetBarrier,foursAssetBarrier,forgeSites,forgeView,forgeAction,useForge,forgeWarmth,ferrureStock,ferrureWallIds,forgeLearned,ferrureSupports,canPlaceFerrure,placeFerrure,manageClochesSession} from './fours.ts';
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.getElementById(s) as T;
@@ -152,11 +153,9 @@ function drawCablePanel(carrelet:CarreletStatus,atEmbarkation:boolean){
     carrelet?.phase==='descending'?(carrelet.braked?'Contrepoids au frein.':'Le contrepoids descend.'):
     carrelet?.returning?'Le bac remonte à vide.':controls.message;
   if(cableStatusLabel.textContent!==message)cableStatusLabel.textContent=message;
-  const fromSource=controls.station==='source';
-  const allText=fromSource?'Descendre '+controls.maxDispatch+' pierres':'Envoyer tout ('+controls.maxDispatch+')';
+  const allText='Descendre '+controls.maxDispatch+' pierres';
   if(cableAll.textContent!==allText)cableAll.textContent=allText;
-  const oneText=fromSource?'Descendre 1 pierre':controls.maxDispatch>1?
-    'Envoyer 1 · laisser '+(controls.maxDispatch-1)+' en haut':'Envoyer 1 pierre';
+  const oneText='Descendre 1 pierre';
   const one=$('cable-one');
   if(one.textContent!==oneText)one.textContent=oneText;
   for(const button of cableButtons){
@@ -289,7 +288,7 @@ function reflectCatalogue(){
  $('build-title').textContent=movingSaw?'Déplacer la scierie '+(movingSaw.improved?'II':'I'):movingId?(mode==='casier'?'Déplacer le casier':'Déplacer l’établi'):catalogueBrowsing()?'Choisir un plan':j2Mode==='kit'?'Bâtir sur pilotis':j2Mode==='ramp'?'Relier une rampe':j2Mode==='extension'?'Prolonger le palier':'Bâtir au sol';
  $('build-options').setAttribute('aria-label',catalogueBrowsing()?'Plans de construction · défile pour parcourir les familles':'Plans et aide de construction');
  if(j2Mode){$('build-selected-name').textContent=j2Mode==='kit'?'Palier + pilotis':j2Mode==='ramp'?'Rampe liée':'Extension +1,50 m';$('build-selected-icon').setAttribute('href','#plan-j2-'+j2Mode);}
- else if(mode){const target=movingSaw?{name:'Scierie '+(movingSaw.improved?'II':'I'),icon:movingSaw.improved?'scierie2':'scierie'}:buildPlanIdentity(mode,!!s.atelier?.bench2);$('build-selected-name').textContent=target.name;$('build-selected-icon').setAttribute('href','#plan-'+target.icon);}
+ else if(mode){const target=movingSaw?{name:'Scierie '+(movingSaw.improved?'II':'I'),icon:movingSaw.improved?'scierie2':'scierie'}:movingId&&mode==='etabli'&&benchPreviewII(s,movingId)?{name:'Établi II',icon:'etabli2'}:buildPlanIdentity(mode,!!s.atelier?.bench2);$('build-selected-name').textContent=target.name;$('build-selected-icon').setAttribute('href','#plan-'+target.icon);}
 }
 /** Mirror only the native resolved shape in the existing plan. The catalogue
  * label resets when its preview is hidden; leave the direct button text node
@@ -504,11 +503,12 @@ function save(visible=false,permit?:symbol,borrowedAck?:(job:Promise<boolean>)=>
     return false; // a queued write is not a synchronous durable acknowledgement
   }
   try {
-    if(!writer.write(localStorage,saveClochesSession(session),rotateSnapshot)){noteConflict();return false;}
+    const next=saveClochesSession(session);
+    if(!writer.write(localStorage,next,rotateSnapshot,validSnapshot)){noteConflict();return false;}
     rotateSnapshot=validSnapshot;windowPreserveRaw=null;
     if(visible)feedback('Partie enregistrée dans l’emplacement '+slot+'.');
     return true;
-  }catch{if(visible)feedback('Sauvegarde locale impossible. Exporte la partie pour la conserver.',false);return false;}
+  }catch(err){if(visible)feedback(err instanceof InvalidSnapshotError?err.message:'Sauvegarde locale impossible. Exporte la partie pour la conserver.',false);return false;}
 }
 function canLeaveSlot(){
   if(j6Blocked())return false;
@@ -694,7 +694,7 @@ function windowGuardName(){
 }
 function fenetreBlocked(){return started&&windowAssetBarrier(s,windowEntryOptions().modelReady,canvas.dataset.fenetreMounted,!!session.excursion,windowEntryOptions().shuttersReady);}
 function constructionBlocked(){return j6Blocked()||fenetreBlocked()||j3Blocked()||j2Blocked()||boisBlocked()||ateliersBlocked()||productionBlocked()||roofsBlocked()||canopyBlocked()||forgeModelBlocked()||metalBlocked();}
-function buildModelStatus(kind:Build,p?:Pose|P){
+function buildModelStatus(kind:Build,p?:Pose|P,sourceId=movingId){
   const d=canvas.dataset;
   if(kind==='fenetre')return d.fenetre==='indisponible'?'indisponible':d.fenetre==='blender'&&d.fenetrePreview==='blender'?'blender':'chargement';
   if(kind==='porte')return d.constructionBois;
@@ -707,14 +707,14 @@ function buildModelStatus(kind:Build,p?:Pose|P){
   if(kind==='casier')return isFloorMode()&&(d.ateliers!=='blender'||d.casier!=='blender')?
     (d.ateliers==='indisponible'||d.casier==='indisponible'?'indisponible':'chargement'):d.casier;
   if(kind==='etabli'){
-   const base=s.atelier?.bench2?d.ateliers:d.bench;
+   const base=benchPreviewII(s,sourceId)?d.ateliers:d.bench;
    if(base==='blender'&&p&&benchNeedsAssises({...p,a:'a'in p?p.a:angle},constructionGround(s,p.x,p.z),(x,z)=>constructionGround(s,x,z)))return d.benchAssises==='blender'?'blender':d.benchAssises==='indisponible'?'indisponible':'chargement';
    return base;
   }
   if(kind==='caillebotis')return p&&'angleSol' in p&&p.angleSol!==undefined?d.caillebotisTriangles:d.ateliers;
   return 'blender';
 }
-const buildModelMessage=(kind:Build,p?:Pose|P)=>kind==='fenetre'?windowModelNotice(buildModelStatus(kind,p)==='indisponible'):buildModelStatus(kind,p)==='indisponible'?
+const buildModelMessage=(kind:Build,p?:Pose|P,sourceId=movingId)=>kind==='fenetre'?windowModelNotice(buildModelStatus(kind,p,sourceId)==='indisponible'):buildModelStatus(kind,p,sourceId)==='indisponible'?
   'Modèle 3D indisponible · réessaie depuis Pause.':'Modèle 3D en chargement · attends avant de construire.';
 function constructionUnavailable(){
   return canvas.dataset.constructionBois==='indisponible'?'Modèle 3D indisponible · réessaie depuis Pause.':'Modèle 3D en chargement · attends avant de construire.';
@@ -840,7 +840,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
     raw=windowWallModelUnavailable(source)?source:saveClochesSession(next);
     // Let the same writer confirm both copies are empty. Do not select or
     // resume this adventure before the imported snapshot really exists.
-    if(!slotWriter(storageKey(free),emptySlot()).write(localStorage,raw,value=>!!readClochesSession(value,admittedJ6Codec())))
+    if(!slotWriter(storageKey(free),emptySlot()).write(localStorage,raw,validSnapshot,validSnapshot))
       return {error:'Ce carnet a changé. Aucun carnet n’a été écrasé.'};
   }catch{return {error:'Impossible d’enregistrer ce carnet. Vérifie le stockage du navigateur.'};}
   if(reprise){
@@ -885,7 +885,7 @@ function modelStatus(){
   const picGear=gearPauseStatus('pic',!!s.atelier?.pic,!!s.atelier?.pick2,canvas.dataset.picVersion,canvas.dataset.picModelStatus as GearVisualStatus|undefined);
   const capeGear=gearPauseStatus('cape',!!s.atelier?.cape,!!s.atelier?.jacket2,canvas.dataset.capeVersion,canvas.dataset.capeModelStatus as GearVisualStatus|undefined);
   const axeGear=currentAxeUi(),baseGearText=picGear.text+capeGear.text,baseGearRetry=picGear.retry||capeGear.retry;
-  const stationStatus=canvas.dataset.stationUpgrades,stationOwned=s.buildings.some(b=>b.braced||b.improved||b.kind==='etabli'&&s.atelier?.bench2);
+  const stationStatus=canvas.dataset.stationUpgrades,stationOwned=s.buildings.some(b=>b.braced||b.improved||benchPhysicalII(s,b));
   const provisional=['Mur','Etabli','Scierie','Jardin'].reduce((n,k)=>n+Number(canvas.dataset['stationUpgrade'+k]?.split('|')[1]??0),0);
   const absent=['Mur','Etabli','Scierie','Jardin'].reduce((n,k)=>n+Number(canvas.dataset['stationUpgrade'+k]?.split('|')[2]??0),0);
   const stationText=stationOwned||stationStatus==='indisponible'?' — Bâtis améliorés · '+(stationStatus==='blender'?'pack Blender chargé':(stationStatus==='indisponible'?'indisponibles (à recharger)':'chargement'))+(provisional?' · anciens modèles Blender provisoires : '+provisional:stationOwned&&stationStatus!=='blender'?' · anciens modèles Blender provisoires si disponibles':'')+(absent?' · modèles absents : '+absent:''):'';
@@ -900,7 +900,7 @@ function modelStatus(){
   const hasDeck=mode==='caillebotis'&&getPlace().angleSol===undefined||s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol===undefined);
   const triangles=canvas.dataset.caillebotisTriangles;
   const hasTriangles=triangles==='indisponible'||mode==='caillebotis'&&getPlace().angleSol!==undefined||s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined);
-  const hasII=!!s.atelier?.bench2&&hasBench;
+  const hasII=s.buildings.some(b=>benchPhysicalII(s,b));
   const pack=canvas.dataset.ateliers;
   const atelierLabel=(v?:string)=>v==='blender'?'Blender':v==='indisponible'?'indisponible (à recharger)':'chargement';
   const benchLabel=hasII?'Établi II · '+atelierLabel(pack)+(pack!=='blender'&&bench==='blender'?' · Établi I Blender provisoire':''):'Établi · '+atelierLabel(bench);
@@ -909,7 +909,7 @@ function modelStatus(){
   const hasFenetre=mode==='fenetre'||hasWindowI(s),hasFenetreII=!!windowUpgradeId||s.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined);
   const hasWall=murPreview!=='aucun'||s.buildings.some(b=>b.kind==='mur');
   const chosen=firstChoiceShelterId(s);
-  const hasRecovered=voileRefuge==='indisponible'||!!chosen&&s.region==='home'&&dist(s.player,s.shelter)<38;
+  const hasRecovered=voileRefuge==='indisponible'||(!!chosen||!!s.sailCarried)&&s.region==='home'&&dist(s.player,s.shelter)<38;
   const hasRoof=toit==='indisponible'||toitPreview!=='aucun'||s.buildings.some(b=>b.kind==='toit'&&b.id!==chosen);
   const hasGarden=mode==='jardin'||potager==='indisponible'||s.buildings.some(b=>b.kind==='jardin');
   const hasSawmill=mode==='scierie'||scierie==='indisponible'||s.buildings.some(b=>b.kind==='scierie');
@@ -924,7 +924,7 @@ function modelStatus(){
   const hasVestiges=vestiges==='blender'||vestiges==='chargement'||vestiges==='indisponible';
   const hasRefuge=s.region==='home'&&dist(s.player,s.shelter)<38;
   const hasQuay=s.region==='home'&&dist(s.player,s.rack)<38;const hasQuayVisual=hasQuay||nearReturnQuay();
-  const hasCanot=navigationUnlocked(s);
+  const hasCanot=canotDisplayExpected(s);
   const label=(v?:string)=>v==='blender'?'Blender':'secours';
   const text='Décor 3D · '+label(rivage)+' — Naufragé · '+label(hero)+axeGear.pauseText+(hasBench?' — '+benchLabel:'')+(!hasII&&!hasDeck&&pack==='indisponible'?' — Établi II et caillebotis · '+atelierLabel(pack):'')+(hasDeck?' — Caillebotis · '+atelierLabel(pack):'')+(hasTriangles?' — Caillebotis triangulaires · '+atelierLabel(triangles):'')+(hasGarden?' — Potager · '+atelierLabel(potager):'')+(hasSawmill?' — Scierie · '+atelierLabel(scierie):'')+(hasCrate?' — Casier · '+atelierLabel(casier):'')+(hasPier?' — Ponton du Goulet · '+atelierLabel(ponton)+' — Stations du câble · '+atelierLabel(stationsCable)+' — Câble physique · '+atelierLabel(tetherCable):'')+(hasVestiges?' — Vestiges · '+atelierLabel(vestiges):'')+(hasCite?' — Cité · '+(citeOuvrage==='blender'?'Blender':citeOuvrage==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasHalle?' — Halle · '+(halleCite==='blender'?'Blender':halleCite==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasAulnaie?' — Aulnaie · '+(aulnaieOuvrages==='blender'?'Blender':aulnaieOuvrages==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasGestes?' — Repères Goulet · '+(gouletGestes==='blender'?'Blender':gouletGestes==='erreur'?'Indisponible (à recharger)':'Chargement'):'');
   const models=text+(hasFenetre?' — Mur à fenêtre I · '+atelierLabel(canvas.dataset.fenetre):'')+(hasFenetreII?' — Mur à fenêtre II · '+atelierLabel(canvas.dataset.fenetreII):'')+(s.enemy&&s.region==='home'?' — Fend-Sel · '+atelierLabel(canvas.dataset.fendSel):'')+(s.region==='shoal'&&s.shoalVisited?' — Patelle · '+atelierLabel(canvas.dataset.patelleModele)+' — Pare-vent · '+atelierLabel(canvas.dataset.creteVestige):'')+(canvas.dataset.ferrureModele?' — Ferrures · '+atelierLabel(canvas.dataset.ferrureModele):'')+(hasPoissons?' — Poissons de Veillemer · '+(poissonsVeillemer==='blender'?'Blender':poissonsVeillemer==='erreur'?'Indisponibles (à recharger)':'Chargement'):'')+(hasOptique?' — Optique des amers · '+(optiqueAmers==='blender'?'Blender':optiqueAmers==='erreur'?'Indisponible (à recharger)':'Chargement'):'')+(hasConstruction?' — Mur II et porte · '+(constructionBois==='blender'?'Blender':constructionBois==='indisponible'?'indisponible (à recharger)':'chargement')+(Number(murIITemporaire)>0?' · Mur II affiché provisoirement en Mur I':''):'')+(hasRefuge?' — Refuge sous roche · '+atelierLabel(refugeRoche):'')+(hasQuayVisual?' — Quai de départ · '+atelierLabel(quayReady()?'blender':quaiRivage==='indisponible'?'indisponible':'chargement'):'')+(hasQuay?' — Treuil · '+(treuilRivage==='rivage'?'Blender Rivage provisoire'+(canvas.dataset.treuilTransport==='indisponible'?' (dédié indisponible, à recharger)':''):label(treuilRivage)):'')+' — Ressources · '+(ressources==='rivage'?'Blender Rivage provisoire':label(ressources))+(hasCanot?' — Canot · '+atelierLabel(canot):'')+(hasBasket?' — Bac du câble · '+atelierLabel(bacCable):'')+(hasHearth?' — Foyer · '+(foyer==='rivage'?'Blender Rivage provisoire':atelierLabel(foyer)):'')+(hasWall?' — Mur · '+(mur==='rivage'?'Blender Rivage provisoire':atelierLabel(mur)):'')+(hasRoof?' — Abri construit · '+(toit==='rivage'?'Blender Rivage provisoire':atelierLabel(toit)):'')+(hasRecovered?' — Voile récupérée · '+(voileRefuge==='rivage'?'Blender Rivage provisoire':atelierLabel(voileRefuge)):'')+(creatureBlocked()==='lisiere'||lisiereVisible==='true'?' — Bête de lisière · '+(lisiere==='blender'?'Blender':lisiere==='indisponible'?'indisponible':'chargement'):'');
@@ -947,11 +947,12 @@ function openSailcloth(opener=$('gather')){
   sailclothOpener=opener;scene.requestRecovered();updateChoiceRoof();
   choices.hidden=false;lockControls();choices.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
 }
+function sailVisualReady(){return canvas.dataset.rivage==='blender'||canvas.dataset.voileRefuge==='blender';}
 function updateChoiceRoof(){
   const {fireAtRefuge,missing}=sailRoofPreparation(s);
   const needs=[missing.bois?missing.bois+' bois':'',missing.pierre?missing.pierre+' pierre'+(missing.pierre>1?'s':''):''].filter(Boolean).join(', ');
   $('choice-roof-fire').textContent=fireAtRefuge?'Foyer déjà au refuge.':needs?'Foyer à poser : manque '+needs+' dans ton sac.':'Foyer à poser : matériel dans ton sac.';
-  const ready=canvas.dataset.rivage==='blender'||canvas.dataset.voileRefuge==='blender';
+  const ready=sailVisualReady();
   const choice=choices.querySelector<HTMLButtonElement>('[data-choice=toit]')!;choice.disabled=!ready;
   if(!ready)$('choice-roof-fire').textContent+=(canvas.dataset.voileRefuge==='indisponible'?' Modèle indisponible : ferme puis réessaie depuis Pause.':' Modèle en chargement…');
 }
@@ -987,16 +988,16 @@ finaleFix.addEventListener('click',()=>{
   if(!appui)return;
   const result=fixerCaisson(s,appui);
   if(!result.ok){closeCiteDialog();outcome(result);return;}
-  $('finale-title').textContent='Ouvrage de la Cité achevé';
-  $('finale-detail').textContent='L’histoire de la Cité s’achève ici. '+(appui==='ponton'?'Le ponton est prêt. Récupère ton canot là où tu l’as laissé pour y accoster.':
+  $('finale-title').textContent='Chapitre de la Cité accompli';
+  $('finale-detail').textContent='Le caisson a retrouvé un usage. '+(appui==='ponton'?'Le ponton est prêt. Récupère ton canot là où tu l’as laissé pour y accoster.':
     'Les terrasses sont asséchées. Tu peux y bâtir.')+' Ta partie continue : tes camps et tes autres explorations restent accessibles.';
   finaleBack.textContent='Continuer l’exploration';finaleBack.classList.add('primary');finaleFix.hidden=true;
-  finaleBack.focus({preventScroll:true});outcome({...result,why:'Ouvrage de la Cité achevé · '+(appui==='ponton'?'Ponton ouvert.':'Terrasses asséchées.')});
+  finaleBack.focus({preventScroll:true});outcome({...result,why:'Chapitre de la Cité accompli · '+(appui==='ponton'?'Ponton ouvert.':'Terrasses asséchées.')});
 });
 function surveyPose(){const p=presentationCloches(session)?.player??s.player;return {p:{x:p.x,z:p.z},a:((Math.PI/2-p.a)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)};}
 function closeSurvey(){const hadSurvey=surveying;surveying=false;surveyPanel.hidden=true;if(hadSurvey)buildTool.focus({preventScroll:true});}
 function showSurvey(){
-  if(blocked()||!session.arpentage||(presentationCloches(session)?.atSea??atSea(s)))return;
+  if(blocked()||((!session.arpentage||!!session.arpentage.basic)&&!basicSurveyAvailable(session))||(presentationCloches(session)?.atSea??atSea(s)))return;
   if(surveying){closeSurvey();hud();return;}
   watching=null;cancelBuild();stopOrbit();surveying=true;surveyPanel.hidden=false;hud();chalkDraw.focus({preventScroll:true});
 }
@@ -1004,7 +1005,8 @@ function surveyHud(){
   if(!surveying)return;
   const {p,a}=surveyPose(),draw=canDrawChalk(session,p,a),erase=canEraseChalk(session,p);
   chalkDraw.disabled=!draw.ok;chalkErase.disabled=!erase.ok;chalkDraw.classList.toggle('primary',draw.ok);
-  const label=draw.ok?'Trait sec · orientation du regard':draw.why;
+  const basic=!session.arpentage||!!session.arpentage.basic; $('survey-title').textContent=basic?'Repères':'Arpenter';surveyPanel.querySelector('.survey-help')!.textContent=basic?'Marque un repère simple du Rivage. La craie fine permet ensuite un alignement précis.':'Trace selon ton regard. Sur une rive bâtissable : Construire → Aligner.';
+  const label=draw.ok?(basic?'Repère sec · direction générale':'Trait sec · orientation du regard'):draw.why;
   const status=$('chalk-status');if(status.textContent!==label)status.textContent=label;status.dataset.valid=String(draw.ok);
 }
 function surveyAct(kind:'draw'|'erase'){
@@ -1029,6 +1031,7 @@ function action(){
   if(pontonBlocked()){feedback(pontonMessage(),false);return;}
   const sailed=atSea(s),target=sailed?null:footInteraction(s);
   if(target&&!allowQuay(target.kind))return;
+  if(target?.kind==='install-sail'&&!sailVisualReady()){scene.requestRecovered();feedback('Modèle de toile en attente · réessaie depuis Pause.',false);return;}
   // Après le treuil, dans la lisière du premier quai, expliquer seulement le geste hors de portée.
   if(target?.kind==='none'&&s.region==='home'&&s.cargo==='pris'&&!s.shoalVisited&&s.t>=900&&navigationUnlocked(s)&&
     s.nav.mode==='moored'&&s.nav.dock==='home'&&dist(s.player,s.rack)<4.4&&s.player.temp>35&&!nearbyCharge(s)){
@@ -1047,14 +1050,11 @@ function action(){
   if(r.ok&&!sailed&&!atSea(s)){
     if(node&&node.left!==stock)scene.gesture(s,harvestGesture(node,s.axe,s.atelier?.pic),node,node.id);
     else if(cargo!==s.cargo)scene.gesture(s,'pickup',s.rack);
-    else if(target?.kind==='production')scene.gesture(s,'pickup',target.building);
-    else if(target?.kind==='porte')scene.gesture(s,'use',target.building);
-    else if(target?.kind==='carrelet')scene.gesture(s,target.action==='lift'?'pickup':'use');
-    else if(target?.kind==='cite-caisson'){
-      const site=siteCite(s.seed),appui=s.chantierCite?.appui;
-      scene.gesture(s,'use',islandToWorld(s.seed,'shoal',appui?site.caisson[appui]:site.halle));
+    else if(target?.kind==='install-sail')scene.gesture(s,'use',s.shelter);
+    else {
+      const gesture=footActionGesture(s,target);
+      if(gesture)scene.gesture(s,gesture.kind,gesture.target);
     }
-    else scene.gesture(s,'use',s.ruins);
   }
   const tip=firstCarry&&r.ok?counterweightCarryTip(s):undefined;
   outcome(tip?{...r,why:tip}:r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
@@ -1292,17 +1292,18 @@ function renderGhost(inFrame=false){
     const p=shown.pose??{...raw,a:angle};
     if(!unavailable&&cableBuildBlocked(s,cableAssetsReady(),kind,p))
       shown=movePreview.show(s,movingId,raw,angle,!!liaisonActive(),cableModelMessage());
-    ferrurePreviewValid=false;scene.setGhost?.(kind,p,p.a,shown.ok,undefined,saw||crate?{owner:s,id:b.id,plan:shown.plan}:undefined);
+    ferrurePreviewValid=false;scene.setGhost?.(kind,p,p.a,shown.ok,undefined,{owner:s,id:b.id,plan:shown.plan});
     const status=$('build-placement-status'),label=shown.ok?'0 matériaux · Déplacement possible':shown.why;
     if(status.textContent!==label)status.textContent=label;status.dataset.valid=String(shown.ok);
     updateAnchorStatus(shown.anchor,shown.ok);updatePlaceAppearance(shown.ok);
     // A native valid plan is not itself a drawn saw preview. In the synchronous
     // RAF defer the positive update until render returns; outside RAF disable
     // immediately. Never re-enable here for saw.
-    if(crate)$<HTMLButtonElement>('place').disabled=true;
+    if(crate||kind==='etabli')$<HTMLButtonElement>('place').disabled=true;
     else if(!saw||!inFrame||!shown.plan)$<HTMLButtonElement>('place').disabled=saw||!shown.plan;
     if(saw&&!inFrame)syncSawmillMoveUI();
     if(crate&&!inFrame)syncCrateMoveUI();
+    if(kind==='etabli'&&!inFrame)syncBenchMoveUI();
     return;
   }
   const resolved=mode?resolvePlace():null,p=resolved?.pose??null;
@@ -1314,6 +1315,14 @@ function renderGhost(inFrame=false){
 function syncSawmillMoveUI(){
   if(!movingId||mode!=='scierie')return;
   const shown=movePreview.current(),plan=shown?.plan,ready=!!plan&&!blocked()&&!document.hidden&&scene.sawmillMoveReady(s,plan);
+  $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);
+  const status=$('build-placement-status');status.dataset.valid=String(ready);
+  const label=ready?'0 matériaux · Déplacement possible':shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
+  if(status.textContent!==label)status.textContent=label;
+}
+function syncBenchMoveUI(){
+  if(!movingId||mode!=='etabli')return;
+  const shown=movePreview.current(),plan=shown?.plan,ready=!!plan&&!blocked()&&!document.hidden&&scene.benchMoveReady(s,plan);
   $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);
   const status=$('build-placement-status');status.dataset.valid=String(ready);
   const label=ready?'0 matériaux · Déplacement possible':shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
@@ -1337,18 +1346,19 @@ function prepareBuild(selected?:Build){
 }
 function prepareMove(id:string){
   if(session.excursion||blocked()||!buildingMoveEligibility(s,id).ok)return;
-  const b=s.buildings.find(x=>x.id===id);if(!b||(b.kind!=='etabli'&&b.kind!=='scierie'&&b.kind!=='casier')||buildModelStatus(b.kind)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,id)||b.kind==='casier'&&!scene.crateMoveSourceReady(s,id))return;
+  const b=s.buildings.find(x=>x.id===id);if(!b||(b.kind!=='etabli'&&b.kind!=='scierie'&&b.kind!=='casier')||buildModelStatus(b.kind,undefined,b.id)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,id)||b.kind==='casier'&&!scene.crateMoveSourceReady(s,id))return;
   lockControls();watching=null;movePreview.clear();resetFloorMode();resetJ2Mode();buildCatalogue.reset();
   movingId=id;moveLinked=false;mode=b.kind;placement={x:b.x,z:b.z};angle=b.a;allowCrate=false;useMetalFeet=false;explicitAlignment=false;
   construction.hidden=false;s.cameraMode='construction';highlightBuild();renderGhost();hud();
   $('build-title').tabIndex=-1;$('build-title').focus({preventScroll:true});
 }
 function highlightBuild(){
+  delete $('build-placement-status').dataset.planName;
   reflectPlanFamilies();reflectCatalogue();reflectSeriesControl();
   $('floor-placement').hidden=mode!=='casier'||!!movingId;$('floor-next').hidden=!isFloorMode();$('build-ground').setAttribute('aria-pressed',String(!floorMode));$('build-floor').setAttribute('aria-pressed',String(floorMode));
   construction.querySelector<HTMLElement>('.blueprints')!.hidden=!!movingId;
   $('place').textContent=movingId?'Déplacer ici':'Poser ici';
-  $('build-deck').hidden=$('build-auvent').hidden=!s.atelier?.bench2;surveyOpen.hidden=!!movingId||!!j2Mode||!session.arpentage;
+  $('build-deck').hidden=$('build-auvent').hidden=!s.atelier?.bench2;surveyOpen.hidden=!!movingId||!!j2Mode||((!session.arpentage||!!session.arpentage.basic)&&!basicSurveyAvailable(session));const simple=!session.arpentage||!!session.arpentage.basic;surveyOpen.setAttribute('aria-label',simple?'Repères':'Arpenter');surveyOpen.lastChild!.textContent=simple?'Repères':'Arpenter';
   /* J2 visibility is governed by the same family catalogue. */
   $('build-j2-kit').setAttribute('aria-pressed',String(j2Mode==='kit'));$('build-j2-ramp').setAttribute('aria-pressed',String(j2Mode==='ramp'));
   $('build-j2-extension').setAttribute('aria-pressed',String(j2Mode==='extension'));
@@ -1408,9 +1418,9 @@ function applyBuild(){
   if(movingId){
     const shown=movePreview.current(),point=shown?.plan?.pose;
     const source=s.buildings.find(b=>b.id===movingId),kind=source?.kind;
-    if(!point||(kind!=='etabli'&&kind!=='scierie'&&kind!=='casier')||mode!==kind||buildModelStatus(kind)!=='blender'||cableBuildBlocked(s,cableAssetsReady(),kind,point)||kind==='scierie'&&(document.hidden||!shown?.plan||!scene.sawmillMoveReady(s,shown.plan))||kind==='casier'&&(document.hidden||!shown?.plan||!scene.crateMoveReady(s,shown.plan))){movePreview.clear();renderGhost();hud();return;}
+    if(!point||(kind!=='etabli'&&kind!=='scierie'&&kind!=='casier')||mode!==kind||buildModelStatus(kind)!=='blender'||cableBuildBlocked(s,cableAssetsReady(),kind,point)||kind==='scierie'&&(document.hidden||!shown?.plan||!scene.sawmillMoveReady(s,shown.plan))||kind==='casier'&&(document.hidden||!shown?.plan||!scene.crateMoveReady(s,shown.plan))||kind==='etabli'&&(document.hidden||!shown?.plan||!scene.benchMoveReady(s,shown.plan))){movePreview.clear();renderGhost();hud();return;}
     if(kind==='etabli'&&benchNeedsAssises(point,constructionGround(s,point.x,point.z),(x,z)=>constructionGround(s,x,z))&&!scene.benchAssisePreviewReady(s,point)){feedback('Attends les assises Blender de l’établi.',false);renderGhost();hud();return;}
-    const result=movePreview.confirm(s,movingId,kind==='scierie'?plan=>!document.hidden&&!blocked()&&scene.sawmillMoveReady(s,plan):kind==='casier'?plan=>!document.hidden&&!blocked()&&scene.crateMoveReady(s,plan):undefined);
+    const result=movePreview.confirm(s,movingId,kind==='scierie'?plan=>!document.hidden&&!blocked()&&scene.sawmillMoveReady(s,plan):kind==='casier'?plan=>!document.hidden&&!blocked()&&scene.crateMoveReady(s,plan):plan=>!document.hidden&&!blocked()&&scene.benchMoveReady(s,plan));
     if(result.ok){scene.gesture(s,'build',point);cancelBuild();}
     outcome(result,'poser');renderGhost();hud();return;
   }
@@ -1527,8 +1537,8 @@ function hud(){
     const coverMark=$('sheltered');coverMark.hidden=!local.covered;
     if(shelterLabel){coverMark.title=shelterLabel;coverMark.querySelector('small')!.textContent=shelterLabel;coverMark.querySelector('use')!.setAttribute('href','#act-tent');}
     for(const id of ['craft','attack'])$<HTMLButtonElement>(id).disabled=true;
-    buildTool.disabled=trip.atSea||!session.arpentage;buildTool.querySelector('span')!.textContent=session.arpentage?'Arpenter':'Construire';
-    buildTool.querySelector('use')!.setAttribute('href',session.arpentage?'#act-chalk':'#act-tent');
+    const precise=!!session.arpentage&&!session.arpentage.basic;buildTool.disabled=trip.atSea||!precise;buildTool.querySelector('span')!.textContent=precise?'Arpenter':'Construire';
+    buildTool.querySelector('use')!.setAttribute('href',precise?'#act-chalk':'#act-tent');
     mapButton.disabled=!session.seen||canotBlocked();
     document.body.classList.toggle('aboard',trip.atSea);
     quayLift.hidden=true;quaySail.hidden=true;cablePanel.hidden=true;
@@ -1647,7 +1657,7 @@ function hud(){
   const aligned=!!match&&explicitAlignment&&match.angle===angle&&match.point.x===site?.x&&match.point.z===site?.z;surveyAlign.textContent=aligned?'Aligné':'Aligner';surveyAlign.setAttribute('aria-pressed',String(aligned));
   const campContext=!buildActive()&&settledCampContext(s);
   const localHarvest=s.region==='home'&&s.dawn&&foot?.kind==='production'&&foot.canCollect;
-  let description=buildActive()?'':foot?.hint??context(s);
+  let description=buildActive()?'':foot?.kind==='none'?context(s):foot?.hint??context(s);
   if(s.region==='shoal'&&foot?.kind==='none'&&description==='Explore le littoral et les sous-bois.')
     description=surLeChantierCite(s)?(s.cite?'Retour à pied par le quai haut':'Le treuil de la halle est au bout du quai'):
       bifurcationHalle(s)?'Halle · par la corniche ou le pont de service':underLee(s)?'Plateau sous le vent':'À pied sur le Goulet';
@@ -1671,6 +1681,7 @@ function hud(){
     const onFloor=isFloorMode()&&selectedFloor?floorPreview(s,selectedFloor,site):null;
     const cableUnavailable=cableBuildBlocked(s,cableAssetsReady(),mode,site),visibleLabel=cableUnavailable?label+' · '+cableModelMessage():label;
     const floorLabel=onFloor?'Caillebotis n° '+onFloor.id.slice(5)+' · +11,24 cm · ':'';
+    status.dataset.planName=mode==='caillebotis'?activeDeckIdentity(mode,site.angleSol,false).name:buildPlanIdentity(mode,!!s.atelier?.bench2).name;
     if(status.textContent!==floorLabel+visibleLabel)status.textContent=floorLabel+visibleLabel;
     status.dataset.valid=String(check.ok&&!cableUnavailable);
     // La vraie prévision choisie est valide : seul son ancien refus de modèle devient caduc.
@@ -1706,7 +1717,7 @@ function hud(){
   }
   if(fireDetersEnemy)description='Le feu tient le Fend-Sel à distance.';
   const cableGuide=buildActive()?null:worldCableGuidance(s);
-  if(localCargo)description=openCargoLabel;
+  if(localCargo)description=foot?.hint??openCargoLabel;
   else if(foot?.kind==='carrelet'&&foot.action==='raise-net'&&carrelet){
     const bank=carrelet.net.school;
     localSchool=bank==='sur-filet';
@@ -1754,7 +1765,8 @@ function hud(){
   // Le treuil reste accessible en s’en approchant, sans détour imposé à un camp déjà prêt.
   else if(!buildActive()&&firstNightPreparation(s)==='voile'&&dist(s.rack,s.player)>4.4)
     direct(s.rack,description+' · Treuil : ',4.4);
-  else if(!buildActive()&&!s.dawn&&s.region==='home'&&s.choice==='toit'&&dist(s.shelter,s.player)>2.45&&
+  else if(!buildActive()&&s.region==='home'&&s.sailCarried&&foot?.kind==='none'&&dist(s.shelter,s.player)>4)direct(s.shelter,'Toile à tendre au refuge · ',4);
+  else if(!buildActive()&&!s.dawn&&s.region==='home'&&s.choice==='toit'&&!s.sailCarried&&!!firstChoiceShelterId(s)&&dist(s.shelter,s.player)>2.45&&
     !s.buildings.some(b=>b.kind==='feu'))direct(s.shelter,'Ton toit est prêt · ',2.45);
   const halt=buildActive()?null:shoalColdHalt(s,followingColdHalt);
   followingColdHalt=!!halt;
@@ -1806,11 +1818,11 @@ function hud(){
   const refugeWaiting=creatureBlocked()==='refuge'&&canvas.dataset.refugeRoche!=='indisponible';
   if(refugeWaiting){description='Refuge sous roche · modèle Blender en chargement';direction=null;objectivePoint=null;hint.hidden=false;}
   if(hintStamp.take(tick)){
-    const fieldText=passReady&&!refugeWaiting?'Une passe s’ouvre au large.':description;
+    const fieldText=passReady&&!refugeWaiting?'Une passe s’ouvre au large.'+(s.bag.bois<2?' · Un peu de bois sera utile.':''):description;
     // Supplement only the calm local action strip, after all mission, danger,
     // weather, navigation and model arbiters. The Agir label remains native.
     const node=foot?.kind==='gather'?reach(s):undefined;
-    const cycleAllowed=s.dawn&&!!foot&&!buildActive()&&!surveying&&!blocked()&&calm&&!passReady&&!refugeWaiting&&
+    const cycleAllowed=!!foot&&!buildActive()&&!surveying&&!blocked()&&calm&&!passReady&&!refugeWaiting&&
       !pontonBlocked()&&!cableTransitBarrier()&&!ouvrage&&!localCargo&&direction===null&&objectivePoint===null&&
       (!note.textContent?.trim()||note.hidden)&&!fireDetersEnemy&&!(s.enemy&&dist(s.enemy,s.player)<7)&&$('watch').hidden&&
       (!node||!axeReason({kind:'gather',resource:node.kind}));
@@ -1827,7 +1839,7 @@ function hud(){
   const actionUse=gatherButton.querySelector('use')!;if(actionUse.getAttribute('href')!==actionIcon)actionUse.setAttribute('href',actionIcon);
   const axeNode=foot?.kind==='gather'?reach(s):undefined;
   const invisibleCable=!!mode&&cableBuildBlocked(s,cableAssetsReady(),mode,getPlace())||foot?.kind==='carrelet'&&heavyCableCommandBlocked(s,cableAssetsReady(),foot.action);
-  gatherButton.disabled=!!j2Mode&&$<HTMLButtonElement>('place').disabled||!!invisibleCable||cableTransitBarrier()||!passReady&&pontonBlocked()||refugeWaiting||voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action)||!!axeNode&&!!axeReason({kind:'gather',resource:axeNode.kind})||foot?.kind==='carrelet'&&!!carreletReason(foot.action)||!!foot&&!!quayReason(foot.kind);
+  gatherButton.disabled=!!j2Mode&&$<HTMLButtonElement>('place').disabled||!!invisibleCable||cableTransitBarrier()||!passReady&&pontonBlocked()||refugeWaiting||foot?.kind==='install-sail'&&!sailVisualReady()||voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action)||!!axeNode&&!!axeReason({kind:'gather',resource:axeNode.kind})||foot?.kind==='carrelet'&&!!carreletReason(foot.action)||!!foot&&!!quayReason(foot.kind);
   gatherButton.classList.toggle('primary',!gatherButton.disabled&&!blocked()&&(voyage.atSea?!gatherButton.disabled:foot!==null&&footActionReady(s,foot))&&!canotEmbarkBarrier(session,canotReady()));
   const actionName=buildActive()?'Action : placer la pièce':ouvrage?.actionName??(foot&&foot.label!=='Agir'?foot.hint:actionLabel);
   if(gatherButton.getAttribute('aria-label')!==actionName)gatherButton.setAttribute('aria-label',actionName);
@@ -2010,7 +2022,7 @@ function refreshStationBook(){
   }
   for(const label of book.querySelectorAll<HTMLElement>('[data-station-visual]')){
     const id=label.dataset.stationVisual!,b=s.buildings.find(b=>b.id===id);if(!b)continue;
-    const up=!!(b.braced||b.improved||b.kind==='etabli'&&s.atelier?.bench2),visual=scene.stationVisual(s,id);
+    const up=!!(b.braced||b.improved||benchPhysicalII(s,b)),visual=scene.stationVisual(s,id);
     label.textContent=stationVisualLabel(up,visual);label.dataset.visual=visual;
     const retry=label.parentElement?.querySelector<HTMLButtonElement>('[data-station-retry]');
     if(retry)retry.hidden=visual!=='aucun'&&!visual.startsWith('provisoire')&&canvas.dataset.stationUpgrades!=='indisponible'&&!(b.kind==='mur'&&canvas.dataset.constructionBois==='indisponible')&&!(b.kind==='etabli'&&canvas.dataset.ateliers==='indisponible');
@@ -2054,8 +2066,8 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const distance=dist(b,s.player),close=distance<=3.5;
     const square=b.kind==='caillebotis'&&b.angleSol===undefined;
     const deck=b.kind==='caillebotis'&&b.angleSol!==undefined?deckIdentity(b.angleSol):null;
-    title.textContent=(square?floorCampTitle(!!b.floorBearing):deck?.name??(b.kind==='fenetre'&&b.windowShutters!==undefined?'Mur à fenêtre II':buildingNames[b.kind]+(b.improved||b.braced||b.kind==='etabli'&&stock(s).bench2?' II':'')))+' n° '+b.id.slice(5);
-    title.prepend(planIcon(square?floorCampIcon(!!b.floorBearing):deck?.icon??(b.kind==='fenetre'&&b.windowShutters!==undefined?'fenetre2':b.kind==='mur'&&b.braced?'mur2':b.kind==='etabli'&&stock(s).bench2?'etabli2':
+    title.textContent=(square?floorCampTitle(!!b.floorBearing):deck?.name??(b.kind==='fenetre'&&b.windowShutters!==undefined?'Mur à fenêtre II':buildingNames[b.kind]+(b.improved||b.braced||benchPhysicalII(s,b)?' II':'')))+' n° '+b.id.slice(5);
+    title.prepend(planIcon(square?floorCampIcon(!!b.floorBearing):deck?.icon??(b.kind==='fenetre'&&b.windowShutters!==undefined?'fenetre2':b.kind==='mur'&&b.braced?'mur2':benchPhysicalII(s,b)?'etabli2':
       b.kind==='jardin'&&b.improved?'jardin2':b.kind==='scierie'&&b.improved?'scierie2':b.kind==='porte'?doorCampIdentity(b).icon:b.kind)));
     const range=document.createElement('span');
     range.textContent=distance.toFixed(1).replace('.',',')+' m';
@@ -2063,7 +2075,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     card.append(title);
     if(b.kind==='porte'){const state=document.createElement('p');state.dataset.doorState=b.id;state.textContent=doorCampIdentity(b).label;card.append(state);}
     if(['mur','etabli','scierie','jardin'].includes(b.kind)){
-      const up=!!(b.braced||b.improved||b.kind==='etabli'&&s.atelier?.bench2),visual=scene.stationVisual(s,b.id);
+      const up=!!(b.braced||b.improved||benchPhysicalII(s,b)),visual=scene.stationVisual(s,b.id);
       const label=document.createElement('p');label.dataset.stationVisual=b.id;label.dataset.visual=visual;label.textContent=stationVisualLabel(up,visual);card.append(label);
       const retry=document.createElement('button');retry.type='button';retry.dataset.stationRetry=b.id;retry.textContent='Recharger ce bâti 3D';retry.hidden=visual!=='aucun'&&!visual.startsWith('provisoire')&&canvas.dataset.stationUpgrades!=='indisponible'&&!(b.kind==='mur'&&canvas.dataset.constructionBois==='indisponible')&&!(b.kind==='etabli'&&canvas.dataset.ateliers==='indisponible');
       retry.onclick=()=>{if(book.open&&!session.excursion&&s.buildings.includes(b)){scene.retryStationModels(s,b.id);refreshStationBook();}};card.append(retry);
@@ -2133,7 +2145,10 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         nextFocus=btn;
         btn.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.repeat)e.preventDefault();});
       }
+      const originalBatch=b.batch;
       btn.onclick=e=>{
+        if(action==='collect-restart'||action==='cancel-production'){if(!book.open||!s.buildings.includes(b)||b.batch!==originalBatch)return;}
+        if(action==='cancel-production'&&!btn.dataset.confirm){btn.dataset.confirm='yes';btn.textContent='Confirmer abandon · '+current?.recipe.amount+' '+(current?.recipe.output==='planche'?'planches':current?.recipe.output)+' perdues · aucun remboursement';return;}
         if(action==='remove'&&!btn.dataset.confirm){
           btn.dataset.confirm='yes';
           const materials=salvageText(s,b),metal=ferrureWallIds(session).includes(b.id);
@@ -2149,8 +2164,8 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         if(b.kind==='fenetre'&&b.windowShutters!==undefined&&(!book.open||session.excursion||fenetreBlocked()||!scene.windowIIOwnedReady(s,b.id))){
           $('book-note').textContent='Mur à fenêtre II : attends le montage réel.';return;
         }
-        const result=manageClochesSession(session,b.id,action,canvas.dataset.auvent==='blender');
-        if(result.ok)scene.gesture(s,action==='collect'?'pickup':'build',b);
+        const result=manageClochesSession(session,b.id,action,canvas.dataset.auvent==='blender',action==='cancel-production'||action==='collect-restart'?originalBatch:undefined);
+        if(result.ok)scene.gesture(s,action==='collect'||action==='collect-restart'?'pickup':'build',b);
         outcome(result,'outil');
         if(result.ok&&b.kind==='fenetre'&&b.windowShutters!==undefined&&fenetreBlocked()){book.close();guardLisiere();return;}
         const following=result.ok?current?.recipe.job:action;
@@ -2206,6 +2221,9 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
           }
         }
         card.append(actions);
+        const grouped=document.createElement('div');grouped.className='crate-bulk';
+        for(const k of crateResources)for(const direction of ['deposit','withdraw'] as const){const n=direction==='deposit'?Math.min(CRATE_LIMIT-total,s.bag[k]):Math.min(b.crate?.[k]??0,1_000_000-s.bag[k]);if(n<2)continue;const btn=document.createElement('button');btn.type='button';btn.textContent=(direction==='deposit'?'Déposer ':'Retirer ')+n+' '+k;btn.dataset.crateBulk=k+'-'+direction;btn.onclick=()=>{if(!book.open||!s.buildings.includes(b))return;const result=transferCrate(s,b.id,k,direction,n);if(result.ok)scene.gesture(s,'pickup',b);outcome(result,'outil');drawBook();$('book-note').textContent=result.why;(document.getElementById(b.id+'-'+k+'-'+direction)??$('close-book')).focus({preventScroll:true});};grouped.append(btn);}
+        card.append(grouped);
         appendCrateMoveButton(card,b);
         if(total){
           const note=document.createElement('p');note.textContent='Vide le casier avant de le démonter.';card.append(note);
@@ -2220,6 +2238,8 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       const meter=document.createElement('progress');
       meter.value=progress;meter.max=1;card.append(meter);
       button(recipe.name+' · '+(remaining?Math.ceil(remaining)+' s':close?'Récupérer ×'+recipe.amount:'Prêt à récupérer'), 'collect',!close||remaining>0);
+      if(close){if(!remaining){const room=recipe.output==='planche'?99-stock(s).planche:1_000_000-s.bag[recipe.output];button('Retirer puis relancer · '+recipe.cost+' '+recipe.input,'collect-restart',room<recipe.amount||s.bag[recipe.input]+(recipe.input===recipe.output?recipe.amount:0)<recipe.cost);}
+        button('Abandonner le lot · '+recipe.amount+' '+(recipe.output==='planche'?'planches':recipe.output)+' perdues','cancel-production');}
     }else if(close){
       if(b.kind==='fenetre'&&b.windowShutters!==undefined){
         button(b.windowShutters==='open'?'Fermer les volets':'Ouvrir les volets',b.windowShutters==='open'?'close-window':'open-window',!scene.windowIIOwnedReady(s,b.id));
@@ -2249,9 +2269,9 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       if(b.kind==='etabli'||b.kind==='scierie'){
         const eligibility=buildingMoveEligibility(s,b.id),move=document.createElement('button');
         move.type='button';move.dataset.moveBuilding=b.id;move.textContent='Déplacer / pivoter · 0 matériau';
-        move.disabled=!eligibility.ok||buildModelStatus(b.kind)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,b.id);
-        if(move.disabled)move.title=eligibility.ok?(b.kind==='scierie'?'Attends le vrai bâti Blender de la scierie.':buildModelMessage('etabli')):eligibility.why;
-        move.onclick=()=>{if(!book.open||session.excursion||!buildingMoveEligibility(s,b.id).ok||buildModelStatus(b.kind)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,b.id))return;book.close();prepareMove(b.id);};
+        move.disabled=!eligibility.ok||buildModelStatus(b.kind,undefined,b.id)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,b.id);
+        if(move.disabled)move.title=eligibility.ok?(b.kind==='scierie'?'Attends le vrai bâti Blender de la scierie.':buildModelMessage('etabli',undefined,b.id)):eligibility.why;
+        move.onclick=()=>{if(!book.open||session.excursion||!buildingMoveEligibility(s,b.id).ok||buildModelStatus(b.kind,undefined,b.id)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,b.id))return;book.close();prepareMove(b.id);};
         card.append(move);
       }
       const recycle=document.createElement('details'),label=document.createElement('summary');
@@ -2303,7 +2323,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
 function drawBook(campFocus?:CampFocus){
   localSupplyUI.clear();const a=stock(s);
   if(category===1&&!a.bench2&&!atSea(s)&&workshopNear(s))scene.requestBenchUpgrade();
-  $('station').textContent=workshopNear(s)?(a.bench2?'Établi II accessible':'Établi accessible'):'Travail à la main';
+  $('station').textContent=workshopNear(s)?(a.bench2?(s.buildings.some(b=>benchPhysicalII(s,b)&&dist(s.player,b)<=3.5)?'Établi II accessible':'Établi accessible · Plans II appris'):'Établi accessible'):'Travail à la main';
   const supplies=$('supplies');
   supplies.replaceChildren();
   const materials={bois:s.bag.bois,pierre:s.bag.pierre,fibre:s.bag.fibre,baies:s.bag.baies,corde:a.corde,planche:a.planche};
@@ -2328,7 +2348,7 @@ function drawBook(campFocus?:CampFocus){
     const card=document.createElement('article'),text=document.createElement('div'),title=document.createElement('strong'),
       effect=document.createElement('p'),button=document.createElement('button');
     title.textContent='Poisson du carrelet · 1';
-    effect.textContent='Au foyer, rend jusqu’à '+CARRELET_FISH_HEAL+' points de vie sans consommer d’autre ressource.';
+    effect.textContent='Au foyer, rend jusqu’à '+CARRELET_FISH_HEAL+' points de vie, jusqu’à 22 de souffle et accélère sa récupération pendant 55 s.';
     const why=carreletFishBlocker(s);
     button.type='button';button.id='carrelet-braise';button.textContent=why||'Braiser et manger';button.disabled=!!why;
     button.onclick=()=>{
@@ -2369,7 +2389,7 @@ function drawBook(campFocus?:CampFocus){
       label.dataset.material=part.key;
       label.textContent=part.key+' '+part.have+'/'+part.need;
       label.title=part.key+' · '+part.have+' en réserve, '+part.need+' requis';
-      if(part.have<part.need)label.className='short';
+      if(nativeWhy!=='Équipé'&&part.have<part.need)label.className='short';
       label.prepend(engraving(part.key));
       price.append(label);
     }
@@ -2521,7 +2541,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>b.addEv
   if(kind!=='toit'&&kind!=='treuil')return;
   if(!allowQuay('choose'))return;
   if(kind==='toit'&&canvas.dataset.rivage!=='blender'&&canvas.dataset.voileRefuge!=='blender'){scene.requestRecovered();updateChoiceRoof();return;}
-  const r=choose(s,kind);if(r.ok)scene.gesture(s,'use',s.rack);closeSailcloth(r);
+  const r=choose(s,kind);if(r.ok)scene.gesture(s,kind==='toit'?'pickup':'use',s.rack);closeSailcloth(r);
 }));
 $('change-build-plan').addEventListener('click',()=>{if(!buildActive()||movingId||blocked())return;stopBuildTap();stopDeckSeries();buildCatalogue.toggle();reflectCatalogue();resetCatalogueNavigation();renderGhost();hud();measureBuilder();});
 $('build-family-jump').addEventListener('change',()=>{
@@ -2751,7 +2771,7 @@ function frame(now:number){
     if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});
     else scene.draw(s,dt,rendered);
     if(j6FeatureEnabled)j6UI?.frame();
-    syncSawmillMoveUI();syncCrateMoveUI();
+    syncSawmillMoveUI();syncCrateMoveUI();syncBenchMoveUI();
     if(manualActive){const t=manualTicket();if(t){const p=t.resolution.pose;const ready=checkBuild('caillebotis',p,p.a,allowCrate).ok&&!cableBuildBlocked(s,cableAssetsReady(),'caillebotis',p)&&scene.manualDeckReady(s,t);$<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);}else manualWaiting();}
     syncMountedAxeUi(); // actual mounted gear is published by the just-rendered frame
     syncGearHud(true);
@@ -2764,7 +2784,8 @@ function frame(now:number){
       if(hudDue||noticeDirty||poseStamp!==noticePoseStamp){
         noticeDirty=false;noticePoseStamp=poseStamp;
         const bounds=scene.passiveNoticeBounds(s);
-        noticePlacement.place(bounds,canvas,hint.textContent?.trim()==='Explore le littoral et les sous-bois.');
+        const noticeHint=passiveNoticeHintPolicy(hint.textContent??'',!buildActive()&&firstNightPreparation(s)==='voile'&&dist(s.rack,s.player)>4.4);
+        noticePlacement.place(bounds,canvas,noticeHint.moveHint,noticeHint.wrapNotice);
       }
     }else if(noticePlacement.active()){noticePlacement.clear();noticeDirty=true;noticePoseStamp='';}
     localSupplyUI.check(); // only checks an existing ticket, never prepares one on a frame

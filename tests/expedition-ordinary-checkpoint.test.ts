@@ -29,10 +29,10 @@ function memory({primary=fixture.backup,backup=fixture.raw,live=actualGate(),id=
  const same=(a:Owner|null,b:Owner)=>a?.epoch===b.epoch&&a.slotId===b.slotId&&a.session===b.session&&a.writer===b.writer;
  const host={current:()=>active,freeze:(o:Owner)=>{freezeCount++;if(!same(active,o)||locked)return false;locked=o;return true;},frozen:(o:Owner)=>same(locked,o),checkpoint:(o:Owner)=>{
   checkpointCount++;assert.ok(same(active,o)&&same(locked,o),'checkpoint only while same owner frozen');if(mode==='lie')return true;if(mode==='fail-before')return false;if(mode==='throw')throw Error('checkpoint unavailable');
-  const entry=readCarnet(o.slotId,true);try{if(mode==='mutate')stepExpeditionSession(expeditionSession(o.session),.1,{steer:0,throttle:0});const write=()=>o.writer.write(store,saveClochesSession(o.session),entry.canRotate);const ok=write();if(mode==='double')write();return ok;}catch{return false;}
+  const entry=readCarnet(o.slotId,true);try{if(mode==='mutate')stepExpeditionSession(expeditionSession(o.session),.1,{steer:0,throttle:0});const write=()=>o.writer.write(store,saveClochesSession(o.session),entry.canRotate,r=>!!readClochesSession(r));const ok=write();if(mode==='double')write();return ok;}catch{return false;}
  },release:async(o:Owner)=>{releaseCount++;assert.ok(same(active,o)&&same(locked,o),'release only current frozen owner');const ok=releaseHook?await releaseHook():true;if(ok)released=true;return ok;},thaw:(o:Owner)=>{assert.ok(!released&&same(active,o)&&same(locked,o),'never thaw stale or released owner');thawCount++;locked=null;}};
  return {key,data,store,writes,attempts,owner,host,counts:()=>({checkpointCount,freezeCount,thawCount,releaseCount}),releaseHook:(fn:()=>Promise<boolean>)=>releaseHook=fn,
-  churn:()=>{active={...owner,epoch:{}};locked=active;},locked:()=>locked!==null,simulatedAutosave:()=>{if(locked||released)return false;return owner.writer.write(store,saveClochesSession(owner.session),()=>true);},
+  churn:()=>{active={...owner,epoch:{}};locked=active;},locked:()=>locked!==null,simulatedAutosave:()=>{if(locked||released)return false;return owner.writer.write(store,saveClochesSession(owner.session),()=>true,r=>!!readClochesSession(r));},
   simulatedFrame:()=>{if(locked||released)return false;stepExpeditionSession(expeditionSession(owner.session),.1,{steer:0,throttle:0});return true;},
   restore:()=>{if(old)Object.defineProperty(globalThis,'localStorage',old);else Reflect.deleteProperty(globalThis,'localStorage');}};
 }
@@ -42,10 +42,10 @@ function deferred(){let release!:()=>void;return {wait:new Promise<void>(r=>rele
 test('writer generation counts only actual acknowledged successful writes including noop, never partial or failed attempts',()=>{
  const key='1',data=new Map([[key,'A'],[key+'-backup','older']]),store={getItem:(k:string)=>data.get(k)??null,setItem:(k:string,v:string)=>{data.set(k,v);}},w=slotWriter(key,slotBytes(store,key));
  assert.equal(typeof w.ackGeneration,'function','fresh checkpoint receipt generation required');assert.equal(w.ackGeneration(),0);assert.equal(w.acknowledged(store),null);
- assert.ok(w.write(store,'A',()=>true));assert.equal(w.ackGeneration(),1);assert.ok(w.write(store,'A',()=>true));assert.equal(w.ackGeneration(),2);
- assert.throws(()=>w.write({...store,setItem(k,v){if(k===key)throw Error('primary quota');store.setItem(k,v);}},'B',()=>true),/primary quota/);
+ assert.ok(w.write(store,'A',()=>true,r=>r==='A'));assert.equal(w.ackGeneration(),1);assert.ok(w.write(store,'A',()=>true,r=>r==='A'));assert.equal(w.ackGeneration(),2);
+ assert.throws(()=>w.write({...store,setItem(k,v){if(k===key)throw Error('primary quota');store.setItem(k,v);}},'B',()=>true,r=>r==='B'),/primary quota/);
  assert.equal(w.ackGeneration(),2);assert.equal(w.acknowledged(store),null);assert.deepEqual(slotBytes(store,key),{raw:'A',backup:'A'});
- assert.ok(w.write(store,'A',()=>true));assert.equal(w.ackGeneration(),3);data.set(key+'-backup','elsewhere');assert.equal(w.write(store,'C',()=>true),false);assert.equal(w.ackGeneration(),3);assert.equal(w.acknowledged(store),null);
+ assert.ok(w.write(store,'A',()=>true,r=>r==='A'));assert.equal(w.ackGeneration(),3);data.set(key+'-backup','elsewhere');assert.equal(w.write(store,'C',()=>true,r=>r==='C'),false);assert.equal(w.ackGeneration(),3);assert.equal(w.acknowledged(store),null);
 });
 test('offer at real native gate is read-only; outside gate and cancelled or declined offer produce no checkpoint',async()=>{
  const m=await api();for(const atGate of [false,true]){const f=memory({live:atGate?actualGate():fixture.backup}),db=dbRepo();try{const before=[...f.data],controller=m.createOrdinaryDentCheckpoint(f.host,db.repo),t=controller.offer();
@@ -63,7 +63,7 @@ for(const id of ['1','2','3'])test('explicit checkpoint owns exact slot '+id+' a
  }finally{d.done();db.close();f.restore();}
 });
 test('old ACK cannot masquerade as fresh noop; genuine noop increments exactly once; doubled checkpoint refused',async()=>{
- const m=await api();for(const mode of ['normal','lie','double'] as const){const f=memory({mode,primary:actualGate(),backup:fixture.backup}),db=dbRepo();try{assert.ok(f.owner.writer.write(f.store,actualGate(),()=>true));assert.equal(f.owner.writer.ackGeneration(),1);const before=[...f.data],t=m.createOrdinaryDentCheckpoint(f.host,db.repo).offer()!;assert.ok(t);const r=await t.confirm(true,'dent-2',async()=>true);
+ const m=await api();for(const mode of ['normal','lie','double'] as const){const f=memory({mode,primary:actualGate(),backup:fixture.backup}),db=dbRepo();try{assert.ok(f.owner.writer.write(f.store,actualGate(),()=>true,r=>!!readClochesSession(r)));assert.equal(f.owner.writer.ackGeneration(),1);const before=[...f.data],t=m.createOrdinaryDentCheckpoint(f.host,db.repo).offer()!;assert.ok(t);const r=await t.confirm(true,'dent-2',async()=>true);
  assert.equal(r.kind,mode==='normal'?'ready':'refused',mode);assert.equal(f.owner.writer.ackGeneration(),mode==='normal'?2:mode==='lie'?1:3);assert.equal(f.counts().checkpointCount,1);assert.equal(f.writes.length,0);assert.deepEqual([...f.data],before);assert.equal((await db.repo.list()).length,mode==='normal'?1:0);
  }finally{db.close();f.restore();}}
 });

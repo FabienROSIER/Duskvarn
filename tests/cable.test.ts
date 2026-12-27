@@ -55,7 +55,7 @@ test('32 graines : la ligne reste locale, part de la vraie réserve et réceptio
   }
 });
 
-test('mise en service à pied en haut, départ aux deux stations, choix entre garder trois pierres et tout expédier', () => {
+test('mise en service à pied en haut, chargement au poste haut seulement, choix entre garder trois pierres et tout expédier', () => {
   const route = createCableRoute(42), initial = newLedger();
   const top = local(route, 'source'), bottom = local(route, 'receiver');
   assert.equal(operateCable(route, initial, bottom, { kind: 'dispatch', amount: 1 }).ok, false);
@@ -63,9 +63,10 @@ test('mise en service à pied en haut, départ aux deux stations, choix entre ga
   assert.equal(operateCable(route, initial, { ...top, onShoal: false }, { kind: 'rig' }).ok, false);
   const ready = commissioned(route);
   assert.equal(operateCable(route, ready, top, { kind: 'dispatch', amount: 1 }).ok, true);
-  for (const amount of [0, -1, 1.5, 5, NaN]) assert.equal(operateCable(route, ready, bottom, { kind: 'dispatch', amount }).ok, false);
-  const single = operateCable(route, ready, bottom, { kind: 'dispatch', amount: 1 });
-  const whole = operateCable(route, ready, bottom, { kind: 'dispatch', amount: 4 });
+  const denied=operateCable(route, ready, bottom, {kind:'dispatch',amount:1});assert.equal(denied.ok,false);assert.equal(denied.next,ready);
+  for (const amount of [0, -1, 1.5, 5, NaN]) assert.equal(operateCable(route, ready, top, { kind: 'dispatch', amount }).ok, false);
+  const single = operateCable(route, ready, top, { kind: 'dispatch', amount: 1 });
+  const whole = operateCable(route, ready, top, { kind: 'dispatch', amount: 4 });
   assert.ok(single.ok && whole.ok);
   assert.deepEqual([single.next.reserveLeft, single.next.stone], [3, 0]);
   assert.deepEqual([whole.next.reserveLeft, whole.next.stone], [0, 0]);
@@ -77,7 +78,7 @@ test('mise en service à pied en haut, départ aux deux stations, choix entre ga
 
 test('le frein, une pause et les gros pas ne font ni avancer ni créditer le bac', () => {
   const route = createCableRoute(42), bottom = local(route, 'receiver');
-  const sent = operateCable(route, commissioned(route), bottom, { kind: 'dispatch', amount: 1 }).next;
+  const sent = operateCable(route, commissioned(route), local(route,'source'), { kind: 'dispatch', amount: 1 }).next;
   const moving = { ...sent, cable: stepCable(route, sent.cable, dt, true) };
   const x = cablePose(route, moving.cable).x;
   assert.ok(x < route.source.x && x > route.receiver.x);
@@ -103,7 +104,7 @@ test('récolte manuelle et reprise JSON ne dupliquent pas une pierre chargée ni
   s.nav = { version: 1, mode: 'moored', dock: 'shoal' };
   s.visits.ruins = true;
   const ready = commissioned(route);
-  const sent = operateCable(route, ready, bottom, { kind: 'dispatch', amount: 1 }).next;
+  const sent = operateCable(route, ready, local(route,'source'), { kind: 'dispatch', amount: 1 }).next;
   s.shoal.reserve.left = sent.reserveLeft; // The same reserve node that gather() reads.
   Object.assign(s.player, { x: s.shoal.reserve.x, z: s.shoal.reserve.z });
   assert.ok(gather(s).ok);
@@ -159,7 +160,7 @@ function walk(s: State, goal: P, range: number) {
   assert.fail('Le trajet manuel témoin n’est pas praticable.');
 }
 
-test('partir de la cale et y obtenir les quatre pierres évite un véritable aller-retour à pied, après mise en service', () => {
+test('la réserve haute alimente réellement le chantier au quai sans transporter les quatre pierres dans le sac', () => {
   const seed = 42, route = createCableRoute(seed), bottom = local(route, 'receiver');
   const manual = newWorld(seed);
   const receiver = islandToWorld(seed, 'shoal', route.receiver);
@@ -172,9 +173,9 @@ test('partir de la cale et y obtenir les quatre pierres évite un véritable all
   const inbound = walk(manual, receiver, 0.1);
   assert.ok(outbound > 30 && inbound > 30);
 
-  const dispatch = operateCable(route, commissioned(route), bottom, { kind: 'dispatch', amount: 4 });
+  const dispatch = operateCable(route, commissioned(route), local(route,'source'), { kind: 'dispatch', amount: 4 });
   assert.ok(dispatch.ok);
-  assert.ok(route.downSeconds < manual.t - before);
+  assert.ok(route.downSeconds>0);assert.ok(manual.t>before);
   const received = runToEnd(route, dispatch.next);
   const collected = operateCable(route, received, bottom, { kind: 'collect' });
   assert.ok(collected.ok);

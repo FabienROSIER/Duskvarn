@@ -16,14 +16,14 @@ for(const seed of [42,233])test('Halle '+seed+' : l’approche identifie des obj
  assert.match(entre,/anneau.*muret/i);assert.doesNotMatch(entre,/qu[êe]te|sud|nord|traversée/i);
  assert.equal(jeu.serialize(s),prior);
  const t=p(37,13.4*site.sign),niveau=jeu.constructionGround(s,t.x,t.z);
- to(site.appuis.ponton);assert.equal(aide(s).label,'Essayer');assert.match(aide(s).hint,/anneau.*accoster/i);
- assert.equal(agir(s).ok,true);assert.match(aide(s).hint,/essai.*rien n’est fixé/i);assert.equal(aide(s).label,'Fixer');
+ to(site.appuis.ponton);assert.equal(aide(s).label,'Aperçu');assert.match(aide(s).hint,/anneau.*accoster/i);
+ assert.equal(jeu.act(s),'fixer-caisson');assert.match(aide(s).hint,/essai.*rien n’est fixé/i);assert.equal(aide(s).label,'Aperçu');
  assert.equal(s.cite,undefined);assert.equal(jeu.constructionGround(s,t.x,t.z),niveau);
- assert.equal(jeu.act(s),'fixer-caisson');jeu.annulerFixation(s);assert.equal(s.cite,undefined);
- to(site.appuis.terrasses);assert.match(aide(s).hint,/muret.*bâtir/i);assert.equal(aide(s).label,'Essayer');
- assert.equal(agir(s).ok,true);assert.match(aide(s).hint,/essai.*rien n’est fixé/i);assert.equal(aide(s).label,'Fixer');
+ jeu.annulerFixation(s);assert.equal(s.cite,undefined);
+ to(site.appuis.terrasses);assert.match(aide(s).hint,/muret.*bâtir/i);assert.equal(aide(s).label,'Aperçu');
+ assert.equal(jeu.act(s),'fixer-caisson');assert.match(aide(s).hint,/essai.*rien n’est fixé/i);assert.equal(aide(s).label,'Aperçu');
  assert.equal(s.cite,undefined);assert.equal(jeu.constructionGround(s,t.x,t.z),niveau);
- assert.equal(jeu.act(s),'fixer-caisson');assert.equal(jeu.fixerCaisson(s,'terrasses').ok,true);
+ assert.equal(jeu.fixerCaisson(s,'terrasses').ok,true);
  assert.equal(s.cite?.ouvrage,'terrasses');assert.ok(jeu.constructionGround(s,t.x,t.z)>niveau);
  assert.deepEqual(s.bag,bag);const raw=jeu.serialize(s);assert.equal(jeu.serialize(jeu.restore(raw)!),raw);
  to(site.hauts);assert.doesNotMatch(aide(s).hint,/anneau|muret|essai/i);
@@ -66,7 +66,7 @@ test('retour à la mare avec la claie : le message ne contredit jamais le vrai p
 for(const seed of [42,233])test('Halle '+seed+' : après essai de l’anneau, le muret est au bout du même quai, pas sur la rive opposée',()=>{
  const {s,p,to,site}=auxOuvrages(seed,'halle');
  assert.ok(agir(s).ok);
- to(site.appuis.ponton);assert.ok(agir(s).ok);
+ to(site.appuis.ponton);assert.equal(jeu.act(s),'fixer-caisson');jeu.annulerFixation(s);
  // The actual approach used on this quay, with a genuine reversible trial.
  to({x:39.6,z:8.5*site.sign});
  assert.equal(jeu.footInteraction(s).kind,'none');
@@ -77,9 +77,9 @@ for(const seed of [42,233])test('Halle '+seed+' : après essai de l’anneau, le
  // A real short walk reaches the true second appui, no crossing the water.
  const before=s.t;to(site.appuis.terrasses);
  assert.equal(jeu.footInteraction(s).kind,'cite-caisson');
- assert.equal(aide(s).actionName,'Essayer les terrasses');
+ assert.equal(aide(s).actionName,'Aperçu des terrasses');
  assert.ok(s.t-before<5);assert.equal(s.cite,undefined);
- assert.ok(agir(s).ok);assert.equal(s.chantierCite?.appui,'terrasses');
+ assert.equal(jeu.act(s),'fixer-caisson');assert.equal(s.chantierCite?.appui,'terrasses');
  assert.equal(s.cite,undefined);
  // The long decorative wall across the channel looks like another appui.
  // Reach it by the real dry left return, never by relocating the player.
@@ -87,5 +87,5 @@ for(const seed of [42,233])test('Halle '+seed+' : après essai de l’anneau, le
  assert.ok(jeu.dist(s.player,p(site.appuis.terrasses.x,site.appuis.terrasses.z))>8.5);
  assert.equal(jeu.footInteraction(s).kind,'none');
  assert.match(aide(s).hint,/muret bas.*même quai/i);
- assert.equal(s.chantierCite?.appui,'terrasses');
+ assert.equal(jeu.fixerCaisson(s,'terrasses').ok,false);jeu.annulerFixation(s);assert.equal(s.chantierCite,undefined);
 });

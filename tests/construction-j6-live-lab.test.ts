@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -60,9 +61,9 @@ for(const [version,file] of [[7,'fours-ancien-dans-four.v7.json'],[8,'cloches-re
 test('native J6 v2 paid D coexists with paid window II and exact capability order',()=>{
  const s=prepare(42),p={x:s.spawn.x,z:s.spawn.z+2.2};stand(s,s.spawn);let bench=false;
  for(const dx of [-2.8,-2.4,2.4,2.8]){if(bench)break;for(const dz of [-1,-.5,.5,1]){const q={x:p.x+dx,z:p.z+dz};if(W.dist(q,p)>3.5||W.dist(q,s.player)>3.5)continue;if(W.canPlace(s,'etabli',q,0).ok){assert.ok(W.place(s,'etabli',q,0).ok);bench=true;break;}}}
- assert.ok(bench);assert.ok(W.place(s,'fenetre',p,0).ok);const w=s.buildings.at(-1)!;assert.ok(W.manage(s,w.id,'upgrade-window').ok);assert.ok(W.manage(s,w.id,'close-window').ok);assert.equal(w.windowShutters,'closed');
+ assert.ok(bench);const localBench=s.buildings.at(-1)!;assert.equal(localBench.kind,'etabli');assert.equal(localBench.benchBasic,true);assert.equal(W.benchPhysicalII(s,localBench),false);assert.ok(W.place(s,'fenetre',p,0).ok);const w=s.buildings.at(-1)!;assert.ok(W.manage(s,w.id,'upgrade-window').ok);assert.ok(W.manage(s,w.id,'close-window').ok);assert.equal(w.windowShutters,'closed');
  stand(s,worldPoint(P42,...stances.D));const t=quote(s,{action:'new',kind:'D',pose:P42,mode:'toe'});assert.ok(W.commitJ6LiveLab(s,t).ok);
- const raw=checkRaw(s),j=JSON.parse(raw);assert.equal(j.requires.at(-1),CAP);assert.ok(j.requires.includes(W.CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY));assert.equal(W.restore(raw,LIVE)?.buildings.find(b=>b.id===w.id)?.windowShutters,'closed');
+ const raw=checkRaw(s),j=JSON.parse(raw);assert.deepEqual(j.requires,[W.CONSTRUCTION_WINDOW_CAPABILITY,W.CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CAP,W.WORKBENCH_LOCAL_CAPABILITY]);const restored=W.restore(raw,LIVE)!;assert.equal(restored.buildings.find(b=>b.id===w.id)?.windowShutters,'closed');const loadedBench=restored.buildings.find(b=>b.id===localBench.id)!;assert.equal(loadedBench.benchBasic,true);assert.equal(W.benchPhysicalII(restored,loadedBench),false);assert.deepEqual(restored.j6,s.j6);
  const mutated=structuredClone(j);mutated.requires.reverse();assert.equal(W.restore(JSON.stringify(mutated),LIVE),null);
 });
 test('native J6 v2 is paid part 100, historical free sail 101 stays authentic',()=>{
@@ -70,5 +71,5 @@ test('native J6 v2 is paid part 100, historical free sail 101 stays authentic',(
  s.bag={bois:1000,pierre:1000,fibre:100,baies:0};outer:for(let x=-40;x<=40;x+=2.5)for(let z=-40;z<=40;z+=2.5){if(s.buildings.length===96)break outer;const q={x,z};if(W.constructionGround(s,x,z)<.5||W.dist(q,p)<7||W.dist(q,P42)<8||W.dist(q,s.rack)<5||W.dist(q,s.shelter)<5)continue;stand(s,q);W.place(s,'feu',q,0);}assert.equal(s.buildings.length,96);
  stand(s,worldPoint(P42,...stances.D));const t=quote(s,{action:'new',kind:'D',pose:P42,mode:'toe'});assert.ok(W.commitJ6LiveLab(s,t).ok);checkRaw(s);
  assert.equal(W.previewJ6LiveLab(s,{action:'add',refId:t.refId,kind:'L',perimeter:'left'}).ok,false);
- stand(s,s.rack);const b={...s.bag};assert.ok(W.choose(s,'toit').ok);assert.deepEqual(s.bag,b);const raw=checkRaw(s),j=JSON.parse(raw);j.buildings.at(-1).roofPaid=true;assert.equal(W.restore(JSON.stringify(j),LIVE),null);
+ stand(s,s.rack);const b={...s.bag};assert.ok(chooseAndInstallSailFixture(s).ok);assert.deepEqual(s.bag,b);const raw=checkRaw(s),j=JSON.parse(raw);j.buildings.at(-1).roofPaid=true;assert.equal(W.restore(JSON.stringify(j),LIVE),null);
 });

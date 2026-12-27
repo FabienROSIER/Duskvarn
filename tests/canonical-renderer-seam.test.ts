@@ -46,3 +46,11 @@ test('locked alpine overlay permits the browser native command gesture only, nev
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8');
  assert.match(main,/if\(event\.cancelable&&!alpineApp\?\.nativeCommandDefault\(event\)\)event\.preventDefault\(\);event\.stopImmediatePropagation\(\);/);
 });
+
+test('Cité : si le propriétaire refuse l’annulation en pause, une commande de reprise reste accessible sans confirmer',async()=>{
+ const {alpineCiteControls}=await import('../src/alpine-app.ts');
+ assert.deepEqual(alpineCiteControls(true,false),{cancelLabel:'Reprendre',cancelDisabled:false,confirmDisabled:true,cancelAction:'resume'});
+ assert.deepEqual(alpineCiteControls(true,true),{cancelLabel:'Reprendre',cancelDisabled:true,confirmDisabled:true,cancelAction:'resume'});
+ assert.deepEqual(alpineCiteControls(false,false),{cancelLabel:'Revenir au chantier',cancelDisabled:false,confirmDisabled:false,cancelAction:'cancel'});
+ assert.deepEqual(alpineCiteControls(false,true),{cancelLabel:'Revenir au chantier',cancelDisabled:true,confirmDisabled:true,cancelAction:'cancel'});
+});

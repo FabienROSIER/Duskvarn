@@ -33,7 +33,7 @@ for(const seed of [42,233])test('Deux pontons indépendants v6, deux accostages 
  Object.assign(s.player,w(41,0));
  for(const p of [w(41,8.5),w(34,8.5)])marche(s,p);
  assert.ok((jeu.act(s) as {ok:boolean}).ok);
- marche(s,w(37,8.5));assert.ok((jeu.act(s) as {ok:boolean}).ok);
+ marche(s,w(37,8.5));
  assert.equal(jeu.act(s),'fixer-caisson'); assert.ok(jeu.fixerCaisson(s,'ponton').ok);
  const reprise=(au:'aulnaie'|'cite'|'ancien'|'mer')=>{
   const raw=jeu.serialize(s);const saved=jeu.restore(raw);assert.ok(saved);assert.equal(jeu.serialize(saved),raw);

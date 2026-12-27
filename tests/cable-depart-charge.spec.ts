@@ -1,3 +1,4 @@
+import {chargeBeforeReceiver} from './cable-source-fixture.ts';
 import {expect,test,type BrowserContext,type Page} from '@playwright/test';
 import {newWorld,place,restore,serialize,useCable,worldCableRoute,worldCableStatus} from '../src/world.ts';
 import {waitInPlace} from './stationary-clock.ts';
@@ -91,8 +92,8 @@ test('320×480, froid et frein : le départ signale les quatre pierres laissées
   test.setTimeout(75_000);
   const c=await browser.newContext({viewport:portrait,hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   try{
-    let b=await play(c,serialize(shore(true)));
-    await b.tap('#cable-all');await b.p.clock.runFor(650);await b.tap('#cable-brake');
+    let b=await play(c,serialize(chargeBeforeReceiver(shore(true),4)));
+    await expect(b.p.locator('#cable-all')).toBeHidden();await b.p.clock.runFor(650);await b.tap('#cable-brake');
     const braked=(await b.read()).cable;
     expect(braked).toMatchObject({phase:'descente',load:4,braked:true});
     await b.tap('#pause',0);
@@ -148,8 +149,8 @@ test('844×390 : une pierre en trajet ou arrivée est signalée hors de portée,
   test.setTimeout(75_000);
   const c=await browser.newContext({viewport:landscape,hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   try{
-    const b=await play(c,serialize(shore(false)));
-    await b.tap('#cable-one');await b.walk(-8.5,29.5,620);
+    const b=await play(c,serialize(chargeBeforeReceiver(shore(false),1)));
+    await expect(b.p.locator('#cable-one')).toBeHidden();await b.walk(-8.5,29.5,620);
     await expect(b.p.locator('#gather span')).toHaveText('Rembarquer');
     await expect(b.p.locator('#cable-panel')).toBeHidden();
     const moving=await b.read();

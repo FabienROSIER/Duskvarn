@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {act,atSea,boatPose,choosePassage,dist,step,voyageStatus,worldCarreletStatus,type State} from '../src/world.ts';
 import {matinSansHache} from './cap-camp-fixture.ts';
 import {bouche,marcher} from './premiere-nuit-fixture.ts';
-export function premierAccostage(seed:number):State{
-  const s=matinSansHache(seed);
+export function premierAccostage(seed:number,onHome?:(s:State)=>void):State{
+  const s=matinSansHache(seed);onHome?.(s);
   marcher(s,bouche(s),.52);marcher(s,{x:s.shelter.x+10,z:s.shelter.z+12},1);
   marcher(s,{x:22,z:-9},1);marcher(s,s.chart.docks.home.land,1.3);
   assert.ok(choosePassage(s,'chenal').ok);assert.notEqual(act(s),'voile');assert.ok(atSea(s));

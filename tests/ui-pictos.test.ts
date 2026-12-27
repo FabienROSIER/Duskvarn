@@ -23,7 +23,7 @@ test('camp cards and crate rows render decorative icons alongside their text',()
  assert.match(main,/title\.prepend\(planIcon\(/);
  assert.match(main,/label\.prepend\(engraving\(k\)\)/);
  assert.match(main,/b\.kind==='mur'&&b\.braced\?'mur2'/);
- assert.match(main,/b\.kind==='etabli'&&stock\(s\)\.bench2\?'etabli2'/);
+ assert.match(main,/benchPhysicalII\(s,b\)\?'etabli2'/);
 });
 test('the sole structure plan uses the full family row instead of breaking Caillebotis',()=>{
  const css=readFileSync(new URL('../src/style.css',import.meta.url),'utf8');
@@ -75,7 +75,8 @@ test('stock de sabots connu et murs réellement ferrés ont des marques sans rec
 test('la craie change le pictogramme de l’action Arpenter dans les deux contextes',()=>{
  assert.match(html,/<symbol id="act-chalk"[^>]*>.+?<\/symbol>/);
  for(const id of ['survey-open','chalk-draw'])assert.match(html,new RegExp('<button id="'+id+'"[^>]*>.*?href="#act-chalk"'));
- assert.match(main,/buildTool\.querySelector\('use'\)!\.setAttribute\('href',session\.arpentage\?'#act-chalk':'#act-tent'\)/);
+ assert.match(main,/const precise=!!session\.arpentage&&!session\.arpentage\.basic/);
+ assert.match(main,/buildTool\.querySelector\('use'\)!\.setAttribute\('href',precise\?'#act-chalk':'#act-tent'\)/);
  assert.match(main,/buildTool\.querySelector\('use'\)!\.setAttribute\('href','#act-tent'\)/);
 });
 
@@ -97,9 +98,23 @@ test('ingredients are the six exact native recipeState quantities, with decorati
  assert.match(body,/label\.dataset\.material=part\.key/);
  assert.match(body,/label\.textContent=part\.key\+' '\+part\.have\+'\/'\+part\.need/);
  assert.match(body,/label\.title=part\.key\+' · '\+part\.have\+' en réserve, '\+part\.need\+' requis'/);
- assert.match(body,/if\(part\.have<part\.need\)label\.className='short'/);
+ assert.match(body,/if\(nativeWhy!=='Équipé'&&part\.have<part\.need\)label\.className='short'/);
+ // The historical price stays exact after a real acquisition, but a spent
+ // ingredient is not a shortfall on an already owned tool.
+ const fresh=newWorld(42),axe=recipes.find(r=>r.id==='axe')!;
+ for(const {key,need} of recipeState(fresh,axe).parts)if(key==='bois'||key==='pierre'||key==='fibre'||key==='baies')fresh.bag[key]=need;
+ assert.equal(assemble(fresh,'axe').ok,true);const acquired=recipeState(fresh,axe);
+ assert.equal(acquired.why,'Équipé');assert.ok(acquired.parts.every(p=>p.have===0&&p.need>0));
  assert.match(body,/label\.prepend\(engraving\(part\.key\)\)/);
  const css=readFileSync(new URL('../src/atelier.css',import.meta.url),'utf8');
  assert.match(css,/#recipes \.recipe-price\s*\{[^}]*display:flex;[^}]*flex-wrap:wrap/);
  assert.match(css,/#recipes \.recipe-price>span>svg\s*\{[^}]*width:18px;[^}]*height:18px/);
+});
+
+test('camera zoom buttons have distinct magnifying-glass pictograms and retain their labels',()=>{
+ for(const [id,label,ref] of [['camera-in','Rapprocher la caméra','i-zoom-in'],['camera-out','Éloigner la caméra','i-zoom-out']]){
+  const button=html.match(new RegExp(`<button id="${id}"[^>]*>.*?</button>`))?.[0];assert.ok(button);assert.ok(button.includes(`aria-label="${label}"`));assert.ok(button.includes(`title="${label}"`));assert.ok(button.includes(`href="#${ref}"`));assert.ok(button.includes('aria-hidden="true"'));
+  assert.match(html,new RegExp(`<symbol id="${ref}"[^>]*><circle[^>]*?r="7"/>.*?</symbol>`));
+ }
+ assert.notEqual(html.match(/<symbol id="i-zoom-in"[^>]*>(.*?)<\/symbol>/)?.[1],html.match(/<symbol id="i-zoom-out"[^>]*>(.*?)<\/symbol>/)?.[1]);
 });

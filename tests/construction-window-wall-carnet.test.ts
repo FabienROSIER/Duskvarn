@@ -301,7 +301,12 @@ test('fenêtre I : dernier débarcadère du Goulet à 3,75 m, vraie sortie et au
  const s=shoalFixture(233),dock=s.chart.docks.shoal.land,q=(x:number,z:number)=>({x:dock.x+x,z:dock.z+z});
  const actor=q(5.5,0);stand(s,actor);
  assert.ok(g.place(s,'etabli',q(5.5,2.5),0).ok);
- for(const [kind,x,z,a] of [['scierie',-.25,-1.25,3*Math.PI/4],['scierie',-.5,0,3*Math.PI/4],['etabli',1.25,-1.25,Math.PI/2],['scierie',.75,1,Math.PI/4],['etabli',2.25,-1.25,Math.PI/2]] as const)
+ // The old two sawmills now cross the waterline at their oriented edges;
+ // refuse both without debit, then keep the same actual dock-foot obstruction
+ // using nearby legal stations (same kinds, count, removal and departure).
+ for(const [x,z] of [[-.25,-1.25],[-.5,0]]){const before=g.serialize(s);
+  assert.deepEqual(g.place(s,'scierie',q(x,z),3*Math.PI/4),{ok:false,why:'Sol trop près de l’eau'});assert.equal(g.serialize(s),before);}
+ for(const [kind,x,z,a] of [['scierie',-.5,-1,Math.PI/2],['scierie',-.75,1.25,Math.PI/2],['etabli',1.25,-1.25,Math.PI/2],['scierie',.75,1,Math.PI/4],['etabli',2.25,-1.25,Math.PI/2]] as const)
   assert.ok(g.place(s,kind,q(x,z),a).ok);
  const p=q(0,-3.75),a=Math.PI/2;
  assert.equal(g.dist(p,dock),3.75); // beyond simple 3.35m exclusion, inside the actual last-foot radius
@@ -339,7 +344,7 @@ test('fenêtre I proche du refuge : les deux choix historiques de voile restent 
   assert.equal(g.firstNightPreparation(window),g.firstNightPreparation(without));
   assert.deepEqual(g.sailRoofPreparation(window),g.sailRoofPreparation(without));
   assert.equal(g.objective(window),g.objective(without));
-  if(kind==='toit'){const roof=window.buildings.at(-1)!;assert.deepEqual(roof,{id:'pose-'+window.serial,kind:'toit',x:h.x,z:h.z,a:0});}
+  if(kind==='toit'){assert.equal(window.sailCarried,true);const stance={...window.player};Object.assign(window.player,window.shelter);assert.ok(g.installSail(window).ok);Object.assign(window.player,stance);const roof=window.buildings.at(-1)!;assert.deepEqual(roof,{id:'pose-'+window.serial,kind:'toit',x:h.x,z:h.z,a:0});}
   else {assert.equal(window.cargo,'enRoute');assert.equal(window.buildings.some(b=>b.kind==='toit'),false);}
   const raw=g.serialize(window);assert.equal(g.serialize(g.restore(raw)!),raw);
   stand(window,{x:h.x,z:h.z+2.4});for(let n=0;n<18;n++)g.step(window,1/60,{x:0,z:-1});

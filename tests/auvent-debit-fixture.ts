@@ -26,7 +26,7 @@ export function mixedCoveredCamp(api:typeof g,full=false){
   assert.equal(s.buildings.length,97);
   Object.assign(s.player,s.rack);api.discover(s);const atCap=api.serialize(s);
   assert.equal(api.place(s,'feu',s.player,0).ok,false);assert.equal(api.serialize(s),atCap);
-  const bag={...s.bag},stock={...api.stock(s)};assert.ok(api.choose(s,'toit').ok);assert.deepEqual(s.bag,bag);assert.deepEqual(api.stock(s),stock);
+  const bag={...s.bag},stock={...api.stock(s)};assert.ok(api.choose(s,'toit').ok);if(typeof api.installSail==='function'){const at={...s.player};Object.assign(s.player,s.shelter);assert.ok(api.installSail(s).ok);Object.assign(s.player,at);}assert.deepEqual(s.bag,bag);assert.deepEqual(api.stock(s),stock);
  }
  return {s,saw};
 }

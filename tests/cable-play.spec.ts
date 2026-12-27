@@ -1,3 +1,4 @@
+import {chargeBeforeReceiver} from './cable-source-fixture.ts';
 import {expect,test} from '@playwright/test';
 import {installArrivalClock,pauseArrivalClock,stationCableArrival} from './stationary-arrival.ts';
 import {newWorld,restore,serialize,useCable,worldCableRoute,worldCableStatus} from '../src/world.ts';
@@ -14,7 +15,7 @@ test('le bac suit le stock réel : frein, reprise et un seul retrait au quai',as
   const route=worldCableRoute(initial);
   Object.assign(initial.player,route.source);
   expect(useCable(initial,{kind:'rig'}).ok).toBe(true);
-  Object.assign(initial.player,route.receiver);
+  Object.assign(initial.player,route.receiver);chargeBeforeReceiver(initial,1);
   await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(initial)});
   const read=async()=>worldCableStatus(restore(await p.evaluate(key=>localStorage.getItem(key)!,key))!);
   await installArrivalClock(p);await p.goto('/');await p.locator('#continue').tap();
@@ -27,7 +28,7 @@ test('le bac suit le stock réel : frein, reprise et un seul retrait au quai',as
   await p.locator('#sail-lee').tap();
   await expect(p.locator('#sail-lee')).toHaveAttribute('aria-pressed','true');
   await expect(p.locator('#voyage-bar')).toBeHidden();
-  await p.locator('#cable-one').tap();await expect(p.locator('#cable-brake')).toBeVisible();
+  await expect(p.locator('#cable-one')).toBeHidden();await expect(p.locator('#cable-brake')).toBeVisible();
   await expect.poll(async()=>{const x=await read();return [x.reserve,x.enTrajet,x.auQuai,x.dansSac];}).toEqual([3,1,0,0]);
   await p.locator('#cable-brake').tap();await expect(status).toContainText('au frein');
   await p.locator('#pause').tap();
@@ -68,8 +69,8 @@ test('le bac suit le stock réel : frein, reprise et un seul retrait au quai',as
   const returned=await stationCableArrival(p,'retour',returning);
   await info.attach('temps-retour',{body:JSON.stringify({duration:returned.duration,before:returned.before.cable,finished:returned.delivered.t}),contentType:'application/json'});
   await p.clock.resume();
-  await expect(p.locator('#cable-one')).toBeVisible();
-  await expect(status).toContainText('3 pierres dans la réserve');
+  await expect(p.locator('#cable-one')).toBeHidden();
+  await expect(status).toContainText('charge-le à la réserve haute');
   await expect(p.locator('#cable-collect')).toBeHidden();
   await p.locator('#pause').tap();
   expect(await read()).toMatchObject({phase:'pret',reserve:3,enTrajet:0,auQuai:0,dansSac:1});

@@ -17,7 +17,7 @@ function db(){const sql=new DatabaseSync(':memory:');sql.exec('CREATE TABLE pair
 import {canonicalTestRig} from './canonical-alpine-test-rig.ts';
 import {createCanonicalAlpineHost} from '../src/canonical-alpine-host.ts';
 import {createMassifTargetAdoption} from '../src/expedition-massif-adoption.ts';
-async function setup(paid:boolean|'ready'|'camp'=false,hold?:{reached:()=>void;wait:Promise<void>;armed:boolean},ackFault?:{armed:boolean;lost:number}){
+async function setup(paid:boolean|'ready'|'camp'|'arrival'=false,hold?:{reached:()=>void;wait:Promise<void>;armed:boolean},ackFault?:{armed:boolean;lost:number}){
  const sourceDb=db(),targetDb=db(),sourceRepo=makeDentLabRepository(sourceDb.driver);
  const repo=makeMassifChantierLabRepository({run:async(write,fn)=>{if(hold?.armed&&!write){hold.armed=false;hold.reached();await hold.wait;}const result=await targetDb.driver.run(write,fn);if(write&&ackFault?.armed){ackFault.armed=false;ackFault.lost++;throw Error('test: durable commit acknowledgement lost');}return result;}});
  const source=await importSource(sourceRepo,'dent-42','legacy-1',gate(42));let row=await repo.deriveDent('chantier-42',source,sourceRepo.get,true,()=>true);
@@ -28,7 +28,8 @@ async function setup(paid:boolean|'ready'|'camp'=false,hold?:{reached:()=>void;w
   const walk=(q:{x:number;z:number},gap=.045)=>{for(let i=0;i<10000;i++){const p=pose(),L=Math.hypot(q.x-p.x,q.z-p.z);if(L<gap)return;const strength=Math.min(1,L/(4.7/60));tick(1/60,idle,{x:(q.x-p.x)/L*strength,z:(q.z-p.z)/L*strength});}assert.fail('walk blocked');};
   const warm=(sh:typeof site.shelters[number])=>{walk(sh.approach);walk(sh.center);for(let i=0;w.player.temp<99.99&&i<1600;i++)tick(.25);assert.ok(w.player.temp>=96);walk(sh.approach);};
   const q=site.dock.berth;for(let i=0;i<22000;i++){const p=poseNativeMassif(s),L=Math.hypot(q.x-p.x,q.z-p.z);if(L<.87&&Math.abs(p.speed)<.35)break;const delta=Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.z-p.z)-p.heading),Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-p.heading));tick(1/60,{steer:Math.max(-1,Math.min(1,delta*3)),throttle:Math.abs(delta)<.3&&L>.74?Math.min(.75,L*.48):0});}
-  assert.ok(interactNativeMassif(s).ok);assert.ok(enableNativeCombe(s,true).ok);warm(site.shelters[2]);const c=combeGeometry(site);for(const q of [site.at(0,122),...site.west.slice(4).reverse(),c.approaches[0],c.center])walk(q);if(paid==='camp'){
+  if(paid==='arrival'){assert.equal(nativeMassifDockTarget(s),'massif');row=await repo.save(row,saveExpedition(s));return {source,sourceRepo,row,repo,close(){sourceDb.close();targetDb.close();}};}
+  assert.ok(interactNativeMassif(s).ok);assert.deepEqual(s.massifCamp!.nodes!.map(n=>n.left),[6,5,5,3]);assert.equal(enableNativeCombe(s,true).ok,false);warm(site.shelters[2]);const c=combeGeometry(site);for(const q of [site.at(0,122),...site.west.slice(4).reverse(),c.approaches[0],c.center])walk(q);if(paid==='camp'){
    const bag={...w.bag};for(let i=0;i<4;i++){const n=s.massifCamp!.nodes![i];walk(c.center);const q=i<2?{x:n.x+(i===0?1.6:-1.6),z:n.z}:{x:n.x,z:n.z-1.6};walk(q,.04);
     for(let k=0;n.left>0&&k<150;k++)if(!gatherNativeCombe(s,n.id).ok)tick(.25);assert.equal(n.left,0);}
    assert.equal(w.bag.bois,bag.bois+11);assert.equal(w.bag.pierre,bag.pierre+5);assert.equal(w.bag.fibre,bag.fibre+3);
@@ -43,6 +44,7 @@ async function setup(paid:boolean|'ready'|'camp'=false,hold?:{reached:()=>void;w
  return {source,sourceRepo,row,repo,close(){sourceDb.close();targetDb.close();}};
 }
 
+export async function makeTrialArrivalRow(){const q=await setup('arrival');try{return structuredClone(q.row);}finally{q.close();}}
 export async function makeTrialCampRow(){const q=await setup('camp');try{return structuredClone(q.row);}finally{q.close();}}
 export async function makeTrialMassifRow(){const q=await setup('ready');try{return structuredClone(q.row);}finally{q.close();}}
 
@@ -146,7 +148,7 @@ export async function makeTrialCapeRow(){
  const dent=dentIsland(seed),dock=w().chart.docks.shoal;walk(dock.land,()=>w().player,1.3);assert.ok(interactClochesSession(s.cloches).ok);for(const q of [{x:dock.berth.x-12,z:dock.berth.z},{x:dock.berth.x-12,z:-30},{x:dent.center.x,z:-30}])rowTo(q,()=>poseClochesSession(s.cloches));assert.ok(nativeDentPassage(s));const dd=deriveDentCopy(saveExpedition(s),true);assert.ok(dd.ok);s=dd.session;rowTo(dent.dock.berth,()=>poseNativeDent(s));assert.ok(interactNativeDent(s).ok);for(const q of dent.west.slice(1))walk(q,()=>presentationNativeDent(s)!.player);warm(()=>presentationNativeDent(s)!.player);for(const q of dent.east)walk(q,()=>presentationNativeDent(s)!.player);assert.ok(interactNativeDent(s).ok);for(const q of [{x:dent.center.x+26,z:dent.dock.berth.z},{x:dent.center.x+26,z:-126}])rowTo(q,()=>poseNativeDent(s));assert.ok(nativeMassifPassage(s));assert.equal(stock(w()).corde,2);assert.equal(stock(w()).cape,false);
  const sourceDb=db(),targetDb=db(),sourceRepo=makeDentLabRepository(sourceDb.driver),repo=makeMassifChantierLabRepository(targetDb.driver);
  try{const source=await importSource(sourceRepo,'dent-'+seed,'legacy-1',saveExpedition(s));let row=await repo.deriveDent('cape-'+seed,source,sourceRepo.get,true,()=>true);const first=await readMassifChantierLabCopies(row);assert.ok(first.kind==='stable');s=first.session;
- const site=massifIsland(seed,s.massif!.profile),g=nativeChantierGeometry(s)!,r=g.full.ramp!,pose=()=>presentationNativeMassif(s)!.player;rowTo(site.dock.berth,()=>poseNativeMassif(s));assert.ok(interactNativeMassif(s).ok&&enableNativeCombe(s,true).ok);warm(pose,site.shelters[2]);const c=combeGeometry(site);for(const q of [site.at(0,122),...site.west.slice(4).reverse(),c.approaches[0],c.center])walk(q,pose);
+ const site=massifIsland(seed,s.massif!.profile),g=nativeChantierGeometry(s)!,r=g.full.ramp!,pose=()=>presentationNativeMassif(s)!.player;rowTo(site.dock.berth,()=>poseNativeMassif(s));assert.ok(interactNativeMassif(s).ok);assert.deepEqual(s.massifCamp!.nodes!.map(n=>n.left),[6,5,5,3]);assert.equal(enableNativeCombe(s,true).ok,false);warm(pose,site.shelters[2]);const c=combeGeometry(site);for(const q of [site.at(0,122),...site.west.slice(4).reverse(),c.approaches[0],c.center])walk(q,pose);
   let n=s.massifCamp!.nodes![0];walk({x:n.x+1.6,z:n.z},pose,.04);for(let i=0;w().bag.bois<3&&i<1000;i++)if(!gatherNativeCombe(s,n.id).ok)tick(.25);walk(c.center,pose);n=s.massifCamp!.nodes![3];walk({x:n.x,z:n.z-1.6},pose,.04);for(let i=0;w().bag.fibre<2&&i<1000;i++)if(!gatherNativeCombe(s,n.id).ok)tick(.25);
  assert.deepEqual(w().bag,{bois:3,pierre:0,fibre:2,baies:0});assert.deepEqual(s.massifCamp!.nodes!.map(n=>n.left),[3,5,5,1]);walk(c.center,pose);walk(c.approaches[0],pose);walk(site.west[4],pose);for(const q of [site.west[5],site.west[6],site.at(0,122)])walk(q,pose);warm(pose,site.shelters[2]);const branch=seed===42?site.west:site.east;for(const q of [site.at(0,122),...branch.slice(4).reverse()])walk(q,pose);
  const detour=[{x:r.approach.x+3,z:r.approach.z+5},{x:r.approach.x+3,z:r.approach.z},r.approach,{x:r.inner.x,z:r.inner.z-.45}];for(const q of detour)walk(q,pose,.035);

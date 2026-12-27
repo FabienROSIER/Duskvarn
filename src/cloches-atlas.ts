@@ -27,7 +27,7 @@ export function atlasCloches(s:ClochesSession):AtlasCloches|null{
   // Orientation facultative : aucune destination révélée avant le premier vrai accostage.
   const explorationHint=s.seen?!forgeLearned(s)?'Piste libre · Un ancien atelier à l’ouest du quai des Cloches.'+
     (s.excursion?'':' En canot, au sud du Goulet, cherche « Prendre la passe ».'):undefined:
-    s.world.cite&&!s.excursion?'Piste libre · Au sud du Goulet, une passe vers d’autres terres. En canot, cherche « Prendre la passe ».':undefined;
+    s.world.shoalVisited&&!s.excursion?'Piste libre · Au sud du Goulet, une passe vers d’autres terres. En canot, cherche « Prendre la passe ». Une autre passe se devine au nord.':undefined;
   const base=explorationHint?{...sheet,explorationHint}:sheet;
   if(!s.seen&&!s.excursion)return base;
   const marks=base.marks.filter(m=>m.id!=='joueur'),position=positionAtlasCloches(s,'archipelago');

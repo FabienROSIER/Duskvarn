@@ -22,10 +22,10 @@ test('the exact native ownership tiers distinguish axe base/I/II, Pic I/II and c
  assert.deepEqual(gearHud(native()).map(o=>o.icon),['woodcut-axe2','woodcut-pick2','woodcut-jacket2']);
 });
 test('owned exact mounted model: axe readiness is not hand visibility; pic must explicitly be visible and cape actually worn',async()=>{
- const {gearHud}=await load();assert.deepEqual(labels(gearHud(all)),[['axe','II','3D prête'],['pic','II','rangé'],['cape','II','portée']]);
+ const {gearHud}=await load();assert.deepEqual(labels(gearHud(all)),[['axe','II','Équipée'],['pic','II','rangé'],['cape','II','portée']]);
  const visible=gearHud({...all,pic:{...all.pic,visible:true},cape:{...all.cape,visible:false}});
- assert.deepEqual(labels(visible),[['axe','II','3D prête'],['pic','II','en main'],['cape','II','non visible']]);
- assert.match(visible[0].description,/Hache II acquise.*3D prête/);assert.doesNotMatch(visible[0].description,/en main|rangée/);
+ assert.deepEqual(labels(visible),[['axe','II','Équipée'],['pic','II','en main'],['cape','II','non visible']]);
+ assert.match(visible[0].description,/Hache II acquise.*Équipée/);assert.doesNotMatch(visible[0].description,/en main|rangée/);
  assert.ok(visible[1].description.includes('Pic II acquis'));
  assert.equal(gearHud({...all,pic:{...all.pic,visible:undefined}})[1].state,'non visible');
 });

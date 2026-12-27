@@ -44,7 +44,7 @@ test('les vestiges restent absents au départ ; au nord, la stèle originale pas
   await p.reload();await p.locator('#continue').click();
   await waitVestigesReady(p);
   expect((await read(p)).visits.ruins).toBe(true);
-  await expect(p.locator('#hint')).not.toContainText('Lire la stèle brisée');
+  await expect(p.locator('#hint')).toContainText('Relire la stèle brisée');await p.locator('#gather').click();await expect(p.locator('#notice')).toContainText('Quand la ligne de sel pâlit');expect((await read(p)).visits.ruins).toBe(true);
   expect(errors).toEqual([]);
  }finally{await at.close();}
 });

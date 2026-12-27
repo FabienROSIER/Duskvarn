@@ -109,7 +109,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
  }
  const refused=():CommandResult=>Object.freeze({status:'refused-no-write'});
  function retireOld(a:Attempt){if(active?.attempt===a)active=undefined;retire(a);}
- async function command(owner:Owner,explicit:boolean,kind:'repair'|'cape'|'travel'|'camp'|'ordinary-act'|'ordinary-chenal'|'ordinary-large',camp?:CampQuoteRecord):Promise<CommandResult>{
+ async function command(owner:Owner,explicit:boolean,kind:'repair'|'cape'|'travel'|'arrival'|'camp'|'ordinary-act'|'ordinary-chenal'|'ordinary-large',camp?:CampQuoteRecord):Promise<CommandResult>{
   if(explicit!==true||kind==='camp'&&!camp||busy||pending||!active||active.owner!==owner||active.attempt.mutating)return refused();
   // Reserve before any renderer or scene getter can synchronously re-enter.
   const a=active.attempt,cmd:Command={old:a,cancelled:false};busy=cmd;campQuote=undefined;
@@ -129,14 +129,14 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
    const ordinary=presentationNativeAlpineOrdinary(next);
    let result:{ok:boolean;why:string}|string;
    if(kind==='travel'){
-    if(next.massif?.trip?nativeMassifDockTarget(next)==='dent':nativeMassifPassage(next))result=interactNativeMassif(next);
+    if(next.massif?.trip?nativeMassifDockTarget(next)!==null:nativeMassifPassage(next))result=interactNativeMassif(next);
     else if(nativeDentDockTarget(next)==='goulet'||ordinary&&nativeDentPassage(next))result=interactNativeDent(next);
     else return refused();
    }else if(kind==='ordinary-act'||kind==='ordinary-chenal'||kind==='ordinary-large'){
     if(!ordinary)return refused();
     result=kind==='ordinary-act'?act(next.cloches.world):choosePassage(next.cloches.world,kind==='ordinary-chenal'?'chenal':'large');
     if(typeof result==='string'||!presentationNativeAlpineOrdinary(next))return refused();
-   }else result=kind==='repair'?repairNativeChantier(next,true):kind==='cape'?craftNativeChantierCape(next,true):kind==='camp'&&camp?placeNativeMassifCamp(next,camp.quote.kind,camp.pick.point,camp.quote.angle):{ok:false,why:'Action inconnue.'};
+   }else result=kind==='arrival'?enableNativeCombe(next,true):kind==='repair'?repairNativeChantier(next,true):kind==='cape'?craftNativeChantierCape(next,true):kind==='camp'&&camp?placeNativeMassifCamp(next,camp.quote.kind,camp.pick.point,camp.quote.angle):{ok:false,why:'Action inconnue.'};
    if(typeof result==='string'||!result.ok)return Object.freeze({status:'refused-no-write',why:typeof result==='string'?'Choix explicite requis.':result.why});
    const raw=saveExpedition(next);if(raw===expected.primary)return refused();
    const subject:CanonicalCandidateSubject=Object.freeze({owner:Object.freeze({}),epoch:Object.freeze({}),session:next});
@@ -236,7 +236,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
  }
  function interact(owner:Owner){
   return mutate(owner,true,()=>{const s=owner.session;
-   if(s.massif?.trip){if(nativeMassifDockTarget(s)==='dent')return false;return interactNativeMassif(s).ok;}
+   if(s.massif?.trip){if(nativeMassifDockTarget(s)!==null)return false;return interactNativeMassif(s).ok;}
    if(presentationNativeAlpineOrdinary(s)||nativeDentDockTarget(s)==='goulet'||nativeMassifPassage(s))return false;return interactNativeDent(s).ok;
   });
  }
@@ -258,7 +258,7 @@ export function createMassifTargetAdoption(repo:MassifChantierLabRepository,host
   if(explicit!==true||!campQuote||campQuote.quote!==quote||campQuote.owner!==owner)return Promise.resolve(refused());
   const record=campQuote;campQuote=undefined;return command(owner,explicit,'camp',record);
  }
- function enableCombe(owner:Owner,explicit:boolean){return explicit===true&&mutate(owner,true,()=>enableNativeCombe(owner.session,true).ok);}
+ function enableCombe(owner:Owner,explicit:boolean){return command(owner,explicit,'arrival');}
  function gather(owner:Owner,id?:string){return mutate(owner,true,()=>gatherNativeCombe(owner.session,id).ok);}
  async function save(owner:Owner){
   if(busy||pending||!active||active.owner!==owner||!active.attempt.dynamic||active.attempt.mutating)return false;

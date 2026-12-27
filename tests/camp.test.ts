@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newWorld,manage,restore,serialize,production,stock,step,choose,place,costs,canPlace,type State} from '../src/world.ts';
@@ -66,7 +67,7 @@ test('le démontage rend exactement le coût et résiste aux reconstructions et 
 test('la voile ne crée pas de matériaux, même sans origine dans une ancienne sauvegarde',()=>{
   const s=newWorld(42);
   s.player.x=s.rack.x;s.player.z=s.rack.z;
-  assert.ok(choose(s,'toit').ok);
+  assert.ok(chooseAndInstallSailFixture(s).ok);
   s.player.x=s.shelter.x;s.player.z=s.shelter.z;
   const legacy=JSON.parse(serialize(s));
   delete legacy.buildings[0].roofPaid;

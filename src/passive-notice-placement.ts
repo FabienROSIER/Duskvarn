@@ -11,6 +11,14 @@ const hasContent=(el:HTMLElement)=>visible(el)&&(el.tagName!=='P'||!!el.textCont
 const obstaclesSelector='#hud .quest-panel,#hud .readouts,#pause,.cameras,#joystick,#build-panel,#survey-panel,.field-tools button,#voyage-bar,#voyage-expand,#combat-impact,#aulnaie-model-repere,.messages > *';
 const WRAP_GAP=6, MIN_COLUMN=44;
 
+/** A nearby neutral exploration hint may move, but the optional first-night
+ * winch bearing stays anchored: only the independent passive toast can wrap.
+ * All other bearings, urgent advice and action hints retain the old behavior. */
+export function passiveNoticeHintPolicy(text:string,optionalWinch:boolean){
+ const value=text.trim(),calm=value==='Explore le littoral et les sous-bois.';
+ return {moveHint:calm,wrapNotice:calm||optionalWinch&&/^Explore le littoral et les sous-bois\. · Treuil : (?:encore )?\d+ m$/.test(value)};
+}
+
 /** Translate the original text elements. Only in the quiet small portrait
  * with no other visible message children, try up to two geometrically
  * bounded narrower widths for the notice, using its real wrapped DOM height. */
@@ -92,7 +100,7 @@ export function createPassiveNoticePlacement(notice:HTMLElement,hint:HTMLElement
   }
   restore(el);el.dataset.passiveNoticePlacement='no-safe-'+reason;return natural(el);
  }
- function place(projections:readonly Projection[]|null,scene:HTMLCanvasElement,calmHint:boolean){
+ function place(projections:readonly Projection[]|null,scene:HTMLCanvasElement,calmHint:boolean,wrapNotice=calmHint){
   canvas=scene;
   if(projections)scene.dataset.passiveNoticeBounds=JSON.stringify(projections);
   else delete scene.dataset.passiveNoticeBounds;
@@ -110,7 +118,7 @@ export function createPassiveNoticePlacement(notice:HTMLElement,hint:HTMLElement
   // hint or alter any visible command's flex layout.
   const lonePair=!!children&&children[0]===notice&&children[1]===hint&&
    ![...children].some(el=>el!==notice&&el!==hint&&el instanceof HTMLElement&&hasContent(el));
-  const wrap=calmHint&&hasHint&&lonePair&&width<=380&&height<=520&&height>width&&!!protectedRects?.length;
+  const wrap=wrapNotice&&hasHint&&lonePair&&width<=380&&height<=520&&height>width&&!!protectedRects?.length;
   if(!wrap){restoreWidth(notice);lastFailedWrap='';}
   // Reserve the historical hint first, so even a later no-safe hint can be
   // returned to its original position without covering the notice.

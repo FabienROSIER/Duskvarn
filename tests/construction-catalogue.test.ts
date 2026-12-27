@@ -24,7 +24,7 @@ test('familles de vrais plans : exhaustivité, prix natifs et aucune section vid
  assert.deepEqual([...ids(late)].sort(),Object.keys(costs).sort());assert.equal(new Set(ids(late)).size,11);
  assert(initial.every(g=>g.plans.length>0));assert(late.every(g=>g.plans.length>0));
  for(const family of late)for(const card of family.plans)assert.equal(card.cost,costText(costs[card.kind]));
- assert.equal(planCard('etabli',false).detail,'I · II au carnet');assert.equal(planCard('etabli',true).detail,'II');
+ assert.equal(planCard('etabli',false).detail,'I · II au carnet');assert.equal(planCard('etabli',true).detail,'Plans II appris');
  assert.equal(planCard('porte',true).detail,'Établi à proximité');assert.equal(planCard('caillebotis',true).detail,'Plan Établi II');
  assert.equal(planCard('auvent',false).unlocked,false);assert.equal(planCard('auvent',true).unlocked,true);
  assert.equal(planCard('casier',true).detail,'Sol / plancher');assert.equal(planCard('casier',false).detail,'Sol');
@@ -56,8 +56,8 @@ test('markup conserve chaque bouton/icône/nom et un coût descriptif ; seuls pl
  assert.equal((html.match(/id="change-build-plan"/g)??[]).length,1);
 });
 
-test('Établi acquis II : nom et pictogramme de la cible, sans changer coût ni plan natif',()=>{
- for(const [up,name,icon] of [[false,'Établi','etabli'],[true,'Établi II','etabli2']] as const){
+test('Plans II appris : la nouvelle cible reste I, sans changer coût ni plan natif',()=>{
+ for(const [up,name,icon] of [[false,'Établi','etabli'],[true,'Établi','etabli']] as const){
   const p=planCard('etabli',up);
   assert.equal((p as {name?:string}).name,name);
   assert.equal((p as {icon?:string}).icon,icon);

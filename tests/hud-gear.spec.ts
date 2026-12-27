@@ -49,7 +49,7 @@ async function mounted(page:Page,tier:'I'|'II',folded=false){
  await expect(scene(page)).toHaveAttribute('data-pic-visible','non');await expect(scene(page)).toHaveAttribute('data-cape','blender');
  for(const k of ['axe','pic','cape'])if(folded)await expect(item(page,k)).toBeHidden();else await expect(item(page,k)).toBeVisible();
  await expect(level(page,'axe')).toHaveText(improved?'II':'base');await expect(level(page,'pic')).toHaveText(tier);await expect(level(page,'cape')).toHaveText(tier);
- await expect(state(page,'axe')).toHaveText('3D prête');await expect(state(page,'pic')).toHaveText('rangé');await expect(state(page,'cape')).toHaveText('portée');
+ await expect(state(page,'axe')).toHaveText('Équipée');await expect(state(page,'pic')).toHaveText('rangé');await expect(state(page,'cape')).toHaveText('portée');
  await expect(item(page,'pic').locator('use')).toHaveAttribute('href',improved?'#woodcut-pick2':'#woodcut-pic');await expect(item(page,'cape').locator('use')).toHaveAttribute('href',improved?'#woodcut-jacket2':'#woodcut-cape');
 }
 for(const viewport of [{width:320,height:480},{width:844,height:390}])test.describe(`${viewport.width}×${viewport.height}`,()=>{
@@ -60,7 +60,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}])test.descr
   // Hold real game clock at a known frame during actual mining, not injected renderer flags.
   const now=await page.evaluate(()=>Date.now());await page.clock.pauseAt(new Date(now+1000));
   await expect(page.locator('#gather span')).toHaveText('Miner');await page.locator('#gather').tap();await page.clock.runFor(120);
-  await expect(scene(page)).toHaveAttribute('data-gesture','mine');await expect(scene(page)).toHaveAttribute('data-pic-visible','oui');await expect(state(page,'pic')).toHaveText('en main');await expect(state(page,'axe')).toHaveText('3D prête');await page.screenshot({path:info.outputPath('pic-I-tenu.png')});
+  await expect(scene(page)).toHaveAttribute('data-gesture','mine');await expect(scene(page)).toHaveAttribute('data-pic-visible','oui');await expect(state(page,'pic')).toHaveText('en main');await expect(state(page,'axe')).toHaveText('Équipée');await page.screenshot({path:info.outputPath('pic-I-tenu.png')});
   await page.clock.runFor(950);await expect(scene(page)).toHaveAttribute('data-pic-visible','non');await expect(state(page,'pic')).toHaveText('rangé');await page.clock.resume();
   await page.locator('#craft').tap();await page.locator('#workshop').getByRole('button',{name:'Établi',exact:true}).tap();
   for(const id of ['lame','axe2','pick2','jacket2']){const recipe=page.locator(`[data-recipe="${id}"]`);await expect(recipe).toBeEnabled();await recipe.tap();await expect(recipe).toHaveText('Équipé');if(id==='lame')await expect(level(page,'axe')).toHaveText('I');}

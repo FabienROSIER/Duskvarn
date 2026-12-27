@@ -34,7 +34,7 @@ const sameOwner=(a:OrdinaryDentOwner|null,b:OrdinaryDentOwner)=>a?.epoch===b.epo
 // Match the existing monotone ordinary progression rules, never infer progression
 // from mutable buildings or construction capability tokens (they can be dismantled).
 const sameLineage=(prior:ClochesSession,live:ClochesSession)=>prior.world.seed===live.world.seed&&prior.world.t<=live.world.t&&
- (!(prior.seen||prior.excursion)||!!(live.seen||live.excursion))&&(!prior.arpentage||!!live.arpentage)&&(!prior.ferrage||!!live.ferrage);
+ (!(prior.seen||prior.excursion)||!!(live.seen||live.excursion))&&(!prior.arpentage||!!live.arpentage&&(!!prior.arpentage.basic||!live.arpentage.basic))&&(!prior.ferrage||!!live.ferrage);
 
 export function createOrdinaryDentCheckpoint(host:OrdinaryDentCheckpointHost,repo:ReturnType<typeof makeDentLabRepository>,codec:ExpeditionCodecProvider=legacyExpeditionCodec,entryOptions:()=>WindowEntry=()=>({})){
  let pending:symbol|null=null;

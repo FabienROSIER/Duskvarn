@@ -34,7 +34,6 @@ async function inspect(page:Page,w:number,h:number,portrait:boolean,check=true){
   expect(i.y+i.height).toBeCloseTo(h-161,0);
  }else{
   expect(n.y).toBeGreaterThan(h*.7);
-  expect(await note.evaluate(el=>getComputedStyle(el).position)).toBe('static');
  }
  expect(overlaps(n,i),'notice masque indice').toBe(false);
  for(const target of ['#pause','#hud .quest-panel','#hud .readouts','.cameras','#gather','#joystick']){
@@ -51,25 +50,19 @@ for(const {seed,width,height} of [{seed:42,width:320,height:480},{seed:42,width:
   const time=new Date('2026-12-22T06:00:00Z');await page.clock.install({time});await page.clock.pauseAt(new Date(time.getTime()+1000));
   await page.goto('/');await page.locator('#continue').tap();await waitInPlace(page,220);
   const a=page.locator('#gather'),note=page.locator('#notice');
-  await expect(a).toHaveAccessibleName('Délier le caisson');await a.tap();await waitInPlace(page,150);
-  await expect(note).toContainText('Caisson délié');
+  await expect(a).toHaveAccessibleName('Examiner le treuil');await a.tap();await waitInPlace(page,150);
+  await expect(note).toContainText('Deux appuis');
   await page.screenshot({path:info.outputPath('delie.png')});
   const details=await inspect(page,width,height,width<height,false);test.info().annotations.push({type:'disposition delie',description:JSON.stringify(details)});
   await foot(page,context,p(site.appuis.terrasses.x,site.appuis.terrasses.z));
-  await expect(a).toHaveAccessibleName('Essayer les terrasses');await a.tap();await waitInPlace(page,150);
-  await expect(note).toContainText('Caisson en place, pas fixé');
-  await expect(page.locator('#scene')).toHaveAttribute('data-cite-caisson','essai-terrasses');
-  const first=(await note.boundingBox())!;
-  await page.clock.fastForward(5500);await waitInPlace(page,90);
-  await expect(note).toContainText('Les terrasses asséchées seront constructibles à pied.');
-  await page.screenshot({path:info.outputPath('essai-5s5.png')});
-  const real=await inspect(page,width,height,width<height,false);expect(real.n).toEqual(first);
-  test.info().annotations.push({type:'disposition essai 5.5s',description:JSON.stringify(real)});
-  await inspect(page,width,height,width<height);
-  if(width<height){expect(overlaps(details.n,details.acteur),'délier masque avatar').toBe(false);expect(overlaps(details.n,details.appuis),'délier masque repères').toBe(false);}
+  await expect(a).toHaveAccessibleName('Aperçu des terrasses');await a.tap();await waitInPlace(page,150);
+  const dialog=page.locator('#finale-dialog');await expect(dialog).toBeVisible();await expect(page.locator('#scene')).toHaveAttribute('data-cite-caisson','essai-terrasses');
+  const first=(await dialog.boundingBox())!;expect(first.x).toBeGreaterThanOrEqual(0);expect(first.y).toBeGreaterThanOrEqual(0);expect(first.x+first.width).toBeLessThanOrEqual(width);expect(first.y+first.height).toBeLessThanOrEqual(height);
+  await page.clock.fastForward(5500);await waitInPlace(page,90);await expect(dialog).toContainText('Les terrasses asséchées seront constructibles à pied.');await expect(page.locator('#finale-fix')).toBeInViewport();await expect(page.locator('#finale-back')).toBeInViewport();expect(await dialog.boundingBox()).toEqual(first);
+  await page.screenshot({path:info.outputPath('essai-5s5.png')});await page.locator('#finale-back').tap();await waitInPlace(page,100);await expect(page.locator('#scene')).toHaveAttribute('data-cite-caisson','flottant');
+  if(width<height){expect(overlaps(details.n,details.acteur),'lecture masque avatar').toBe(false);expect(overlaps(details.n,details.appuis),'lecture masque repères').toBe(false);}
   await foot(page,context,p(41,4.8*site.sign));
-  await expect(note).toBeVisible();await page.screenshot({path:info.outputPath('hors-chantier.png')});
-  expect(await note.evaluate(el=>getComputedStyle(el).position)).toBe('static');
+  await expect(dialog).toBeHidden();await page.screenshot({path:info.outputPath('hors-chantier.png')});
   expect((await read(page)).cite).toBeUndefined();
  });
 });

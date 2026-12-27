@@ -1,3 +1,4 @@
+import {chooseAndInstallSailFixture} from './sail-install-fixture.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as g from '../src/world.ts';
@@ -20,7 +21,7 @@ test('Ancien auvent avant choix voile : carnet lisible, choix gratuit et démont
  // Exact paid outcome accepted by a4cf1ba6 before the prospective mission guard.
  s.seen=['refuge'];s.bag.bois-=g.costs.auvent.bois;s.bag.fibre-=g.costs.auvent.fibre;s.buildings.push({id:'pose-'+ ++s.serial,kind:'auvent',...p,a:0});
  const raw=g.serialize(s),r=g.restore(raw)!;assert.ok(r);assert.equal(g.serialize(r),raw);
- Object.assign(r.player,r.rack);const bag={...r.bag};assert.equal(g.choose(r,'toit').ok,true);assert.deepEqual(r.bag,bag);
+ Object.assign(r.player,r.rack);const bag={...r.bag};assert.equal(chooseAndInstallSailFixture(r).ok,true);assert.deepEqual(r.bag,bag);
  const withRoof=g.serialize(r);assert.equal(g.serialize(g.restore(withRoof)!),withRoof);
  Object.assign(r.player,r.shelter);assert.equal(g.manage(r,r.buildings[1].id,'remove').ok,true);assert.deepEqual(r.bag,bag);
  assert.equal(g.serialize(g.restore(g.serialize(r))!),g.serialize(r));
@@ -46,7 +47,7 @@ test('Caillebotis porteur, casier et auvent : coût, sauvegarde et collision con
  const before=g.serialize(s);assert.equal(g.place(s,'caillebotis',{x:-9,z:18},0).ok,false);assert.equal(g.serialize(s),before);
 });
 test('Voile d’abord : le même ouvrage incompatible reste refusé avant dépense',()=>{
- const s=camp(1);Object.assign(s.player,s.rack);assert.ok(g.choose(s,'toit').ok);
+ const s=camp(1);Object.assign(s.player,s.rack);assert.ok(chooseAndInstallSailFixture(s).ok);
  const p=questPose(s);Object.assign(s.player,{x:p.x,z:p.z+2.7});const raw=g.serialize(s);
  assert.equal(g.place(s,'auvent',p,0).ok,false);assert.equal(g.serialize(s),raw);
 });

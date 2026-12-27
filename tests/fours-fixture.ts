@@ -39,10 +39,10 @@ export function fixtureEtapesFours(seed:number,withSurvey=false){
   return saveClochesSession(session);
  };
  const act=()=>{assert.ok(interactClochesSession(session).ok);session=resumeFours(session);};
- const latte=rawAt(sites.latte,'latte');act();assert.equal(session.world.bag.bois,1);
+ const latte=rawAt(sites.latte,'latte');act();assert.equal(session.world.bag.bois,2);
  const tas=rawAt(sites.tas,'prepare');act();
- const four=rawAt(sites.four,'heat');assert.equal(session.ferrage?.work,'cold');assert.equal(session.world.bag.bois,1);act();
- const enclume=rawAt(sites.enclume,'form');assert.equal(session.ferrage?.work,'prepared');assert.equal(session.world.bag.bois,0);act();
+ const four=rawAt(sites.four,'heat');assert.equal(session.ferrage?.work,'cold');assert.equal(session.world.bag.bois,2);act();
+ const enclume=rawAt(sites.enclume,'form');assert.equal(session.ferrage?.work,'prepared');assert.equal(session.world.bag.bois,1);act();
  const abri=rawAt(sites.abri,'shelter');assert.equal(ferrureStock(session),1);
  return {...route,session,sites,latte,tas,four,enclume,abri};
 }

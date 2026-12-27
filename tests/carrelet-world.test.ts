@@ -211,8 +211,11 @@ test('un poisson relevé au bon moment permet de repartir du foyer sans attendre
 
   const healthy=restored(injured);
   healthy.player.hp=100;
-  assert.equal(w.eatCarreletFish(healthy).ok,false);
-  assert.equal(healthy.carrelet?.caught,true);
+  healthy.player.stamina=80;healthy.meal=0;
+  assert.equal(w.eatCarreletFish(healthy).ok,true);
+  assert.equal(healthy.carrelet?.caught,false);assert.equal(healthy.player.hp,100);assert.equal(healthy.player.stamina,100);assert.equal(healthy.meal,55);
+  assert.equal(restored(healthy).meal,55);sample(healthy,1);assert.ok(healthy.meal<55);
+  const full=restored(injured);full.player.hp=full.player.stamina=100;full.meal=55;const raw=w.serialize(full);assert.equal(w.eatCarreletFish(full).ok,false);assert.equal(w.serialize(full),raw);
   assert.ok(w.dist(camp,site.lever)>2);
 });
 

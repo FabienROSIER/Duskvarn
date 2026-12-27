@@ -18,8 +18,8 @@ export function walkCloches(s:ClochesSession,p:{x:number;z:number},gap=.4){
  for(let i=0;i<1500;i++){const f=presentationCloches(s)!.player,L=dist(f,p);if(L<gap)return;stepClochesSession(s,1/60,idle,{x:(p.x-f.x)/L,z:(p.z-f.z)/L});}
  assert.fail('marche aux Cloches bloquée');
 }
-export function journey(seed:number){
- let s=clochesSession(premierAccostage(seed));
+export function journey(seed:number,basic=false){
+ let early:ClochesSession|undefined;const w=premierAccostage(seed,basic?world=>{early=clochesSession(world);assert.ok(drawChalk(early,world.player,0).ok);}:undefined);const s=early??clochesSession(w);
  assert.equal(learnChalk(s).ok,false);const dock=s.world.chart.docks.shoal,x=110+(seed%2===0?0:4),bypass={x:dock.berth.x-12,z:dock.berth.z},south={x:bypass.x,z:40},side=seed===42?-1:1,cap={x:x+side*3.1,z:54.9},berth={x,z:57.3};
  assert.ok(interactClochesSession(s).ok);[bypass,south,{x,z:40},{x,z:46}].forEach(p=>row(s,p));
  assert.equal(interactClochesSession(s).why,'Tu prends la passe.');[{x:x+side*4.1,z:48.2},cap,berth].forEach(p=>row(s,p));

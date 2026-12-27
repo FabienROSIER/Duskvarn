@@ -4,24 +4,24 @@ import {newWorld,restore,serialize} from '../src/world.ts';
 
 test.use({viewport:{width:360,height:720},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
 const key='duskvarn-v1-1';
-test('un ancien onglet ne révoque pas le choix du toit ni sa construction',async({context,baseURL},info)=>{
+test('un ancien onglet ne révoque pas le choix ni le transport de la toile',async({context,baseURL},info)=>{
   const first=await context.newPage(),s=newWorld(42);s.axe=true;Object.assign(s.player,s.rack);
   await first.addInitScript(({key,raw})=>{if(location.protocol.startsWith('http')&&!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
   await first.goto(baseURL!);await first.locator('#continue').tap();await first.locator('#pause').tap();
   const next=await context.newPage();await next.goto(baseURL!);await next.locator('#continue').tap();
   await next.locator('#gather').tap();await next.locator('[data-choice="toit"]').tap();await next.locator('#pause').tap();
   const read=async()=>restore(await next.evaluate(key=>localStorage.getItem(key)!,key))!;
-  expect((await read()).buildings.some(b=>b.kind==='toit')).toBe(true);
+  expect((await read()).sailCarried).toBe(true);expect((await read()).buildings).toEqual([]);
   const copy=await next.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
   await first.bringToFront();await first.locator('#save').tap();
-  expect((await read()).buildings.some(b=>b.kind==='toit')).toBe(true);
+  expect((await read()).sailCarried).toBe(true);expect((await read()).buildings).toEqual([]);
   await expect(first.locator('#save-conflict')).toContainText('exporte-la');
   const downloading=first.waitForEvent('download');await first.locator('#export').tap();
   const file=await (await downloading).path();expect(restore(await readFile(file!,'utf8'))!.choice).toBe(null);
   await first.screenshot({path:info.outputPath('partie-non-ecrasee.png')});
   await first.goto('about:blank');
   expect(await next.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key)).toEqual(copy);
-  expect((await read()).buildings.some(b=>b.kind==='toit')).toBe(true);
+  expect((await read()).sailCarried).toBe(true);expect((await read()).buildings).toEqual([]);
 });
 
 test('après suppression dans un autre onglet, la partie ouverte peut être copiée sans recréer le carnet supprimé',async({context,baseURL})=>{
