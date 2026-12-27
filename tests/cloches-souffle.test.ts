@@ -24,7 +24,7 @@ for(const seed of [42,233]){
   walkCloches(s,site,.5);assert.equal(forgeAction(s)?.kind,'latte');assert.ok(w.dist(c.presentationCloches(s)!.player,p)>1);
   close(s.world.player.stamina,cap(before+9*(s.world.t-t)));
   const after=s.world.player.stamina,wood=s.world.bag.bois,action=c.interactClochesSession(s);assert.ok(action.ok);
-  assert.equal(s.world.player.stamina,after);assert.equal(s.world.bag.bois,wood+1);tick(s);close(s.world.player.stamina,cap(after+45));read(c.saveClochesSession(s));
+  assert.equal(s.world.player.stamina,after);assert.equal(s.world.bag.bois,wood+2);tick(s);close(s.world.player.stamina,cap(after+45));read(c.saveClochesSession(s));
  });
  test(`Cloches souffle : vraie baie cueillie, repas G accélère à 16/s sans deuxième débit ${seed}`,()=>{
   const s=read(fixture(seed).raw),before=s.world.player.stamina,t=s.world.t,oldBag={...s.world.bag};

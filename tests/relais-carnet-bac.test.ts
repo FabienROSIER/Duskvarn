@@ -34,8 +34,8 @@ test('la réserve haute épuisée ne fait pas disparaître les pierres qui atten
 test('la charge disponible évolue sans être additionnée à la réserve ni au sac',()=>{
   const s=canonical(JSON.stringify(saves.arrivee)),route=worldCableRoute(s);
   marcher(s,s.shoal.lee,.7);marcher(s,route.source,1.75);good(useCable(s,{kind:'rig'}));
-  marcher(s,s.shoal.lee,.7);marcher(s,route.receiver,1.55);
   good(useCable(s,{kind:'dispatch',amount:1}));
+  Object.assign(s.player,route.receiver); // témoin de lecture du bac au quai en cours de trajet
   assert.deepEqual({reserve:relay(s)[1].basalt,cale:relay(s)[1].dockStones},{reserve:3,cale:undefined});
   good(useCable(s,{kind:'brake'}));avancer(s,route.downSeconds+.25);
   assert.equal(worldCableStatus(s).braked,true);assert.equal(relay(s)[1].dockStones,undefined);

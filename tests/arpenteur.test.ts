@@ -4,8 +4,8 @@ import {newWorld,serialize,restore,futureCarnet,step,atSea,boatPose,dist,voyageS
 import {clochesSession,saveClochesSession,readClochesSession,futureClochesSession,interactClochesSession,stepClochesSession,poseClochesSession,presentationCloches,type ClochesSession} from '../src/cloches-session.ts';
 import {chalkSite,chalkAvailable,learnChalk,drawChalk,eraseChalk,canDrawChalk,canEraseChalk,chalkAt,chalkVisible,alignChalk} from '../src/arpenteur.ts';
 import {marcher,avancer} from './premiere-nuit-fixture.ts';
-import {readCarnet} from '../src/carnets-accueil.ts';
-import {journey,row,walkCloches,candidateFoyer} from './arpenteur-fixture.ts';
+import {readCarnet,readCarnetBytes} from '../src/carnets-accueil.ts';
+import {journey,row,walkCloches,candidateFoyer,returnRivage} from './arpenteur-fixture.ts';
 function resume(s:ClochesSession){const raw=saveClochesSession(s),q=readClochesSession(raw);assert.ok(q);assert.equal(saveClochesSession(q),raw);return q;}
 for(const seed of [42,233])test('arpenteur après vraie aube et canot : apprendre, tracer, retour, aligner sans gratuité '+seed,()=>{
  let {session:s,dock,cap,side,x,bypass,south}=journey(seed);const stock=structuredClone(s.world.bag),builds=structuredClone(s.world.buildings);
@@ -67,4 +67,21 @@ test('effacer explicitement le trait le plus proche à portée tactile sans dép
  const before=saveClochesSession(s);assert.ok(canEraseChalk(s,p).ok);assert.equal(saveClochesSession(s),before);
  assert.ok(eraseChalk(s,p).ok);assert.equal(chalkVisible(s).length,1);assert.equal(chalkVisible(s)[0].x,Math.round(B.x*100)/100);
  assert.equal(eraseChalk(s,B).ok,false);assert.equal(chalkVisible(s).length,1);
+});
+
+test('repère simple du Rivage avant le canot, sans alignement ni connaissance avancée',()=>{
+ const s=clochesSession(newWorld(42));const p={...s.world.player};
+ assert.ok(canDrawChalk(s,p,.2).ok);assert.equal(s.arpentage,undefined);assert.ok(drawChalk(s,p,.2).ok);
+ assert.equal(s.arpentage?.basic,true);assert.equal(chalkVisible(s).length,1);assert.equal(chalkVisible(s)[0].a,0);assert.equal(alignChalk(s,'feu',p),null);
+ const raw=saveClochesSession(s);assert.equal(JSON.parse(raw).version,8);assert.ok(JSON.parse(raw).requires.includes('basic-survey.v1'));assert.equal(saveClochesSession(readClochesSession(raw)!),raw);
+ const noToken=JSON.parse(raw);noToken.requires=noToken.requires.filter((t:string)=>t!=='basic-survey.v1');assert.equal(readClochesSession(JSON.stringify(noToken)),null);
+ const back=readClochesSession(raw)!;assert.ok(eraseChalk(back,p).ok);assert.equal(chalkVisible(back).length,0);const erased=saveClochesSession(back);assert.ok(readClochesSession(erased));assert.equal(readClochesSession(erased)?.arpentage?.basic,true);const selected=readCarnetBytes({raw:erased,backup:raw},true);assert.equal(selected.selectedRaw,erased);assert.equal(selected.session?.arpentage?.traits.length,0);assert.equal(selected.canRotate(erased),true);assert.equal(saveClochesSession(readClochesSession(erased)!),erased);
+});
+
+for(const seed of [42,233])test('repère simple avant embarquement, véritable voyage et passage à la précision sans perte '+seed,()=>{
+ const j=journey(seed,true),s=j.session;assert.ok(s.arpentage?.basic);const mark=structuredClone(s.arpentage!.traits[0]);assert.equal(mark.region,'home');assert.equal(chalkVisible(s).length,0);
+ walkCloches(s,chalkSite(seed),.6);const basicRaw=saveClochesSession(s);assert.equal(saveClochesSession(readClochesSession(basicRaw)!),basicRaw);assert.ok(chalkAvailable(s));assert.ok(interactClochesSession(s).ok);
+ assert.equal(s.arpentage?.basic,undefined);assert.deepEqual(s.arpentage?.traits[0],mark);const advanced=saveClochesSession(s);assert.equal(JSON.parse(advanced).requires.includes('basic-survey.v1'),false);assert.equal(saveClochesSession(readClochesSession(advanced)!),advanced);
+ const found=readCarnetBytes({raw:basicRaw,backup:advanced},true);assert.equal(found.selectedRaw,advanced);assert.equal(found.canRotate(basicRaw),false);
+ const back=returnRivage(j);assert.deepEqual(chalkVisible(back),[mark]);assert.equal(back.world.died,0);
 });

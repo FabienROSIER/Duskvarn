@@ -18,16 +18,16 @@ test('en bonne santé, un premier poisson va en réserve sans promettre de cuiss
   const direct=useCarrelet(s,'lower-net');assert(!direct.ok);
   const repas=eatCarreletFish(s);assert(!repas.ok);
   assert.deepEqual({prise:prise.why,presDuLevier:footInteraction(s).hint,relance:relance.why,direct:direct.why,repas:repas.why},
-    {prise:'Un poisson dans le filet, gardé en réserve.',presDuLevier:'Poisson en réserve · vie pleine. Fabrication → Survie.',
-      relance:'Poisson en réserve · vie pleine. Fabrication → Survie.',direct:'Poisson en réserve · vie pleine. Fabrication → Survie.',repas:'Vie pleine'});
+    {prise:'Un poisson dans le filet, gardé en réserve. Braise-le au foyer pour récupérer vie et souffle.',presDuLevier:'Poisson en réserve · braise-le au foyer. Fabrication → Survie.',
+      relance:'Poisson en réserve · braise-le au foyer. Fabrication → Survie.',direct:'Poisson en réserve · braise-le au foyer. Fabrication → Survie.',repas:'Foyer allumé requis'});
   assert.equal(serialize(s),dur);assert.equal(ouvrir('sainFoyer').player.hp,100);
 });
 
-test('la consommation garde les deux bornes : blessure et vrai foyer allumé',()=>{
+test('la consommation donne un repas même à vie pleine, mais exige le vrai foyer allumé',()=>{
   const sain=ouvrir('sainFoyer'),blesseSansFoyer=ouvrir('blesseSansFoyer'),blesseFoyer=ouvrir('blesseFoyer');
   assert(warmth(sain).fire&&sain.player.hp===100);
-  assert.equal(carreletFishBlocker(sain),'Vie pleine');
-  assert(!eatCarreletFish(sain).ok);assert.equal(serialize(sain),raw.sainFoyer);
+  assert.equal(carreletFishBlocker(sain),'');
+  assert.ok(eatCarreletFish(sain).ok);assert.equal(sain.player.hp,100);assert.equal(sain.meal,55);assert.equal(sain.carrelet?.caught,false);assert.equal(eatCarreletFish(sain).ok,false);
   assert(blesseSansFoyer.player.hp<100&&!warmth(blesseSansFoyer).fire);
   assert.equal(carreletFishBlocker(blesseSansFoyer),'Foyer allumé requis');
   assert(!eatCarreletFish(blesseSansFoyer).ok);assert.equal(serialize(blesseSansFoyer),raw.blesseSansFoyer);

@@ -5,7 +5,7 @@ import {waitRefugeReady} from './refuge-ready.ts';
 
 const key='duskvarn-v1-1';
 const tails={
- auvent:'Pas de bonus thermique. Scierie bien alignée : durée du nouveau débit −10 %, fixée au lancement du lot.',
+ auvent:'Coupe la pluie sous la toile, sans réchauffer. Scierie bien alignée : durée du nouveau débit −10 %, fixée au lancement du lot.',
  scierie:'bien aligné, il réduit de 10 % la durée du nouveau débit, fixée au lancement.',
  casier:'Si non porteur, quitte-le : la pose l’active sans surcoût.'
 } as const;

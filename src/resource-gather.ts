@@ -18,7 +18,7 @@ type Result={ok:boolean;why:string};
 type GatherPlan=Result|{ok:true;n:Node;amount:number;staminaCost:number};
 /** Planning is read-only. The caller must pass its current, reachable native node. */
 export function planSelectedResourceGather(s:State,n:Node):GatherPlan{
-  const staminaCost=n.kind==='bois'&&s.axe?7:4;
+  const staminaCost=n.kind==='bois'&&s.axe?(s.atelier?.axe2?5:s.atelier?.lame?6:7):n.kind==='pierre'&&s.atelier?.pic&&s.atelier.pick2&&n.id!==s.shoal.reserve.id&&regrowDelay(n)>0?3:4;
   if(s.player.stamina<staminaCost)return {ok:false,why:'Reprends ton souffle.'};
   const renewable=n.id!==s.shoal.reserve.id&&regrowDelay(n)>0;
   const amount=Math.min(n.left,n.kind==='bois'&&s.axe?(renewable&&s.atelier?.axe2?4:3):usesPick(s,n)?(renewable&&s.atelier?.pick2?4:3):1);

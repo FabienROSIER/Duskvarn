@@ -1,3 +1,4 @@
+import {chargeBeforeReceiver} from './cable-source-fixture.ts';
 import {expect,test} from '@playwright/test';
 import {canPlace,dist,newWorld,restore,serialize,step,useCable,worldCableRoute,worldCableStatus} from '../src/world.ts';
 
@@ -13,7 +14,7 @@ test('le vrai aperçu tactile débite le bac uniquement après une pose confirm�
     s.bag.bois=3;s.bag.pierre=1;
     const r=worldCableRoute(s);
     Object.assign(s.player,r.source);expect(useCable(s,{kind:'rig'}).ok).toBe(true);
-    Object.assign(s.player,r.receiver);expect(useCable(s,{kind:'dispatch',amount:4}).ok).toBe(true);
+    Object.assign(s.player,r.receiver);chargeBeforeReceiver(s,4);
     for(let i=0;i<Math.ceil((r.downSeconds+.1)*60);i++)step(s,1/60,{x:0,z:0});
     const angle=Array.from({length:16},(_,i)=>(i-8)*Math.PI/8).find(a=>{
       const pos={x:Math.round(s.player.x+Math.sin(a)*2.8),z:Math.round(s.player.z+Math.cos(a)*2.8)};
@@ -55,7 +56,7 @@ test('le vrai aperçu tactile débite le bac uniquement après une pose confirm�
 
 test('sans bac visible une construction alimentée par sa charge est refusée avant le débit puis réussit au retry',async({page})=>{
   test.setTimeout(55000);const s=newWorld(42),key='duskvarn-v1-1';s.t=1030;s.dawn=s.axe=s.visits.ruins=s.shoalVisited=true;s.region='shoal';s.nav={mode:'moored',version:1,dock:'shoal'};s.bag.bois=3;s.bag.pierre=1;
-  const r=worldCableRoute(s);Object.assign(s.player,r.source);expect(useCable(s,{kind:'rig'}).ok).toBe(true);Object.assign(s.player,r.receiver);expect(useCable(s,{kind:'dispatch',amount:4}).ok).toBe(true);
+  const r=worldCableRoute(s);Object.assign(s.player,r.source);expect(useCable(s,{kind:'rig'}).ok).toBe(true);Object.assign(s.player,r.receiver);chargeBeforeReceiver(s,4);
   for(let i=0;i<Math.ceil((r.downSeconds+.1)*60);i++)step(s,1/60,{x:0,z:0});
   const angle=Array.from({length:16},(_,i)=>(i-8)*Math.PI/8).find(a=>{const p={x:Math.round(s.player.x+Math.sin(a)*2.8),z:Math.round(s.player.z+Math.cos(a)*2.8)};return dist(p,r.receiver)<=3.5&&canPlace(s,'feu',p).ok;});expect(angle).toBeDefined();s.player.a=angle!;
   let requests=0;await page.route(/bac-cable-.*\.glb/,r=>++requests===1?r.abort():r.continue());

@@ -7,7 +7,7 @@ import {gearVisualStatus} from './hero-base-gear.ts';
 import {createSawmillMoveWitness} from './scierie-move-preview.ts';
 import {createCrateMoveWitness} from './casier-move-preview.ts';
 import type {BuildingMovePlan} from './world.ts';
-import {previewJ3Extension,footInteraction,lectureChantierCite} from './world.ts';
+import {previewJ3Extension,footInteraction,lectureChantierCite,benchPhysicalII,trainingBench} from './world.ts';
 import {makeJ3Pack,mountJ3,mountJ3Preview,clearJ3Preview,j3MountKey,j3PreviewKey} from './construction-j3-render.ts';
 import {planExtension,validateExtension} from './construction-extension.ts';
 import {makeJ2Pack,mountJ2,j2MountKey,clearJ2,j2PreviewKey,projectJ2Bounds,j2FrameCorrection,j2BoundsExposed} from './construction-j2-render.ts';
@@ -1934,7 +1934,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
         }
       }
       if(b.kind==='casier'||b.kind==='etabli'||b.kind==='caillebotis'){
-        const mounted=bindAtelier(b.kind,!!s.atelier?.bench2,o.root,o.atelier,false,b.angleSol,!!b.floorBearing);
+        const mounted=bindAtelier(b.kind,b.kind==='etabli'?benchPhysicalII(s,b):!!s.atelier?.bench2,o.root,o.atelier,false,b.angleSol,!!b.floorBearing);
         o.atelier=mounted.mesh;
         if(mounted.part){
           if(b.kind==='etabli')atelierCounts[mounted.label==='II'?'benchII':mounted.label==='I provisoire'?'benchProvisoire':'benchI']++;
@@ -2132,7 +2132,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     if(canvas.dataset.foyerPreview!==firePreview)canvas.dataset.foyerPreview=firePreview;
     for(const [kind,key] of [['casier','casierPreview'],['etabli','benchPreview'],['caillebotis','caillebotisPreview']] as const){
       if(g?.kind!==kind){canvas.dataset[key]='aucun';continue;}
-      const up=!!s.atelier?.bench2,mounted=bindAtelier(kind,up,ghosts[kind],atelierGhosts[kind],true,g.p.angleSol);
+      const up=kind==='etabli'?false:!!s.atelier?.bench2,mounted=bindAtelier(kind,up,ghosts[kind],atelierGhosts[kind],true,g.p.angleSol);
       atelierGhosts[kind]=mounted.mesh;
       canvas.dataset[key]=mounted.part?'blender':statusOfAtelier(kind,up,g.p.angleSol);
       canvas.dataset.atelierPreviewVariant=mounted.label;
@@ -2725,7 +2725,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const entries=s.buildings.flatMap(b=>{
       const name:StationUpgradeName|undefined=b.kind==='mur'?'Mur':b.kind==='etabli'?'Etabli':b.kind==='scierie'?'Scierie':b.kind==='jardin'?'Jardin':undefined;
       if(!name)return [];
-      const visual=stationVisual(s,b.id),up=!!(b.braced||b.improved||b.kind==='etabli'&&s.atelier?.bench2);
+      const visual=stationVisual(s,b.id),up=!!(b.braced||b.improved||benchPhysicalII(s,b));
       if(up)stationCounts[name][visual==='nouveau'?0:visual.startsWith('provisoire')?1:2]++;
       return [[b.id,visual,stationPurchaseReady(s,b.kind==='mur'?'brace':b.kind==='etabli'?'bench2':'improve',b.id)]];
     });
@@ -2853,7 +2853,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   function stationParts(s:State,id:string){
     const b=s.buildings.find(o=>o.id===id),o=structures.get(id);
     if(dead||!hasFrame||groundState!==s||clochesFrameOwner===s||!b||!o)return;
-    const pack=stationUpgradeAsset.asset()?.parts,up=!!(b.braced||b.improved||b.kind==='etabli'&&s.atelier?.bench2);
+    const pack=stationUpgradeAsset.asset()?.parts,up=!!(b.braced||b.improved||benchPhysicalII(s,b));
     const name:StationUpgradeName|undefined=b.kind==='mur'?'Mur':b.kind==='etabli'?'Etabli':b.kind==='scierie'?'Scierie':b.kind==='jardin'?'Jardin':undefined;
     if(!name)return;
     const bench=b.kind==='etabli'?atelierVariant('etabli',up,{bench:benchAsset.asset()?.model,pack:ateliersAsset.asset()?.model}):undefined;
@@ -2894,7 +2894,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     return !!source&&ghost?.kind==='casier'&&ghost.move?.owner===s&&ghost.move.plan===plan&&ghost.move.id===plan.id&&atelierGhosts.casier?.geometry===source.part.geometry&&crateMoveWitness.ready(s,plan);
   }
   function stationPurchaseReady(s:State,action:'brace'|'improve'|'bench2',id?:string){
-    const ids=id?[id]:action==='bench2'?s.buildings.filter(b=>b.kind==='etabli').map(b=>b.id):[];
+    const ids=id?[id]:action==='bench2'?(trainingBench(s)?[trainingBench(s)!.id]:[]):[];
     return ids.some(id=>{
       const p=stationParts(s,id);if(!p||stationUpgradeAsset.status()!=='blender')return false;
       const historic=action==='bench2'?ateliersAsset.status()==='blender'&&!!ateliersAsset.asset()?.model.WorkbenchII:action==='brace'?!!constructionModel:true;
@@ -2931,7 +2931,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     if(dead||!hasFrame||groundState!==s||clochesFrameOwner===s)return unavailable;
     const bench=s.buildings.find(b=>b.id===benchId&&b.kind==='etabli'),crate=s.buildings.find(b=>b.id===crateId&&b.kind==='casier');
     if(!bench||!crate)return unavailable;
-    const up=!!s.atelier?.bench2,base=atelierVariant('etabli',up,{bench:benchAsset.asset()?.model,pack:ateliersAsset.asset()?.model}),
+    const up=benchPhysicalII(s,bench),base=atelierVariant('etabli',up,{bench:benchAsset.asset()?.model,pack:ateliersAsset.asset()?.model}),
       expected=stationVariant('Etabli',up,base.part,stationUpgradeAsset.asset()?.parts,base.label==='II').part;
     const benchReady=statusOfAtelier('etabli',up)==='blender'&&mountedSupplyPart(stage,structures.get(benchId),bench,buildingBaseHeight(s,bench),expected);
     const ids=crate.support?.floors;if(crate.support&&(!Array.isArray(ids)||ids.length!==1))return unavailable;

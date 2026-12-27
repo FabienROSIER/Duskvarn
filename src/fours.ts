@@ -1,3 +1,4 @@
+import {MATERIAL_LIMIT} from './resource-gather.ts';
 import {clochesIsland} from './cloches-island-trial.ts';
 import {atSea,canPlace,coveredSawing,dist,ferrureSupports,manage,place,type P,type State} from './world.ts';
 import type {ClochesSession} from './cloches-session.ts';
@@ -48,7 +49,7 @@ export function forgeAction(s:ClochesSession):ForgeAction|null{
   const near=keys.filter(k=>dist(p,sites[k])<=REACH).sort((a,b)=>dist(p,sites[a])-dist(p,sites[b]))[0];
   const action=(kind:ForgeAction['kind'],label:string,ready:boolean,hint:string,why:string):ForgeAction=>({kind,label,ready,hint:ready?hint:why});
   switch(near){
-    case 'latte':return f.latteTaken?null:action('latte','Ramasser',s.world.bag.bois<1_000_000,'Ramasser la dernière latte de bois.','Le sac ne peut pas recevoir de bois.');
+    case 'latte':return f.latteTaken?null:action('latte','Ramasser',s.world.bag.bois<=MATERIAL_LIMIT-2,'Ramasser les deux dernières chutes de bois.','Le sac ne peut pas recevoir de bois.');
     case 'tas':return action('prepare','Préparer',f.rawLeft>0&&f.work===null,'Préparer un fer tordu.',f.work?'Une pièce est déjà en travail.':'Plus de fer tordu aux Fours.');
     case 'four':return action('heat','Chauffer',f.work==='cold'&&s.world.bag.bois>=1,'Chauffer le fer · 1 bois.',f.work==='prepared'?'La pièce est prête pour l’enclume.':f.work==='cold'?'Il faut 1 bois pour chauffer.':'Four · prépare le fer tordu au sol.');
     case 'enclume':return action('form','Former',f.work==='prepared','Former une paire de sabots.',f.work==='cold'?'Chauffe d’abord le fer.':'Aucune pièce préparée à façonner.');
@@ -64,7 +65,7 @@ export function useForge(s:ClochesSession,expected?:ForgeAction['kind']):Result{
   if(!a.ready)return refuse(a.hint);
   const f=s.ferrage??initial();
   switch(a.kind){
-    case 'latte':f.latteTaken=true;s.world.bag.bois++;break;
+    case 'latte':f.latteTaken=true;s.world.bag.bois+=2;break;
     case 'prepare':f.rawLeft--;f.work='cold';break;
     case 'heat':s.world.bag.bois--;f.work='prepared';break;
     case 'form':f.work=null;f.kits++;break;
@@ -72,7 +73,7 @@ export function useForge(s:ClochesSession,expected?:ForgeAction['kind']):Result{
     case 'light':s.world.bag.bois--;f.hearthLit=true;break;
   }
   s.ferrage=f;
-  const messages:Record<ForgeAction['kind'],string>={latte:'Dernière latte récupérée · +1 bois.',prepare:'Fer tordu préparé.',heat:'Fer chauffé · façonne-le à l’enclume.',form:'Une paire de sabots formée. Tu sais ferrer les assises.',shelter:'Appuis restaurés · halte couverte, sans foyer allumé.',light:'L’ancien foyer des Fours est allumé.'};
+  const messages:Record<ForgeAction['kind'],string>={latte:'Deux chutes récupérées · +2 bois.',prepare:'Fer tordu préparé.',heat:'Fer chauffé · façonne-le à l’enclume.',form:'Une paire de sabots formée. Tu sais ferrer les assises.',shelter:'Appuis restaurés · halte couverte, sans foyer allumé.',light:'L’ancien foyer des Fours est allumé.'};
   return ok(messages[a.kind]);
 }
 export function forgeWarmth(s:ClochesSession):{covered:boolean;fire:boolean}{
@@ -96,14 +97,14 @@ export function placeFerrure(s:ClochesSession,p:P,a=0,allowCrate=false):Result{
   s.ferrage.kits--;s.ferrage.walls.push(s.world.buildings.at(-1)!.id);
   return ok(placed.why+' Paire de sabots fixée aux assises.');
 }
-export function manageClochesSession(s:ClochesSession,id:string,action:Parameters<typeof manage>[2],canopyReady=true):Result{
+export function manageClochesSession(s:ClochesSession,id:string,action:Parameters<typeof manage>[2],canopyReady=true,expectedBatch?:Parameters<typeof manage>[3]):Result{
   if(s.excursion)return refuse('Aucun ouvrage de ce camp ici.');
-  if(!canopyReady&&(action==='sciage'||action==='sciage-casier')){
+  if(!canopyReady&&(action==='sciage'||action==='sciage-casier'||action==='collect-restart')){
     const b=s.world.buildings.find(o=>o.id===id);
-    if(b&&!b.batch&&!atSea(s.world)&&legacyBuildingShore(b)===s.world.region&&dist(s.world.player,b)<=3.5&&coveredSawing(s.world,b))return refuse('Auvent de travail : attends le vrai modèle avant de débiter sous l’auvent.');
+    if(b&&(!b.batch||action==='collect-restart')&&!atSea(s.world)&&legacyBuildingShore(b)===s.world.region&&dist(s.world.player,b)<=3.5&&coveredSawing(s.world,b))return refuse('Auvent de travail : attends le vrai modèle avant de débiter sous l’auvent.');
   }
   const attached=action==='remove'&&s.ferrage?.walls.includes(id);
-  const r=manage(s.world,id,action);if(!r.ok||!attached||!s.ferrage)return r;
+  const r=manage(s.world,id,action,expectedBatch);if(!r.ok||!attached||!s.ferrage)return r;
   s.ferrage.walls.splice(s.ferrage.walls.indexOf(id),1);s.ferrage.kits++;
   return ok(r.why+' Paire de sabots récupérée.');
 }

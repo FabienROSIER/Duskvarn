@@ -29,7 +29,7 @@ test('cumul LAB: casier porté accessible, établi déplacé, dalle angulaire et
  }
  assert.ok(placed);
  const raw=W.serialize(s),j=JSON.parse(raw);
- assert.deepEqual(j.requires,['construction-angle.v1','construction-floor-support.v1']);
+ assert.deepEqual(j.requires,['construction-angle.v1','construction-floor-support.v1',W.WORKBENCH_LOCAL_CAPABILITY]);assert.equal(bench.benchBasic,true);
  assert.equal(W.serialize(W.restore(raw)!),raw);
  assert.equal(s.buildings[2].id,'pose-3');
  assert.equal(s.buildings[2].a,Math.PI/4);

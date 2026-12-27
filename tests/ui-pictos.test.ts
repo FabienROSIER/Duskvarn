@@ -23,7 +23,7 @@ test('camp cards and crate rows render decorative icons alongside their text',()
  assert.match(main,/title\.prepend\(planIcon\(/);
  assert.match(main,/label\.prepend\(engraving\(k\)\)/);
  assert.match(main,/b\.kind==='mur'&&b\.braced\?'mur2'/);
- assert.match(main,/b\.kind==='etabli'&&stock\(s\)\.bench2\?'etabli2'/);
+ assert.match(main,/benchPhysicalII\(s,b\)\?'etabli2'/);
 });
 test('the sole structure plan uses the full family row instead of breaking Caillebotis',()=>{
  const css=readFileSync(new URL('../src/style.css',import.meta.url),'utf8');
@@ -75,7 +75,8 @@ test('stock de sabots connu et murs réellement ferrés ont des marques sans rec
 test('la craie change le pictogramme de l’action Arpenter dans les deux contextes',()=>{
  assert.match(html,/<symbol id="act-chalk"[^>]*>.+?<\/symbol>/);
  for(const id of ['survey-open','chalk-draw'])assert.match(html,new RegExp('<button id="'+id+'"[^>]*>.*?href="#act-chalk"'));
- assert.match(main,/buildTool\.querySelector\('use'\)!\.setAttribute\('href',session\.arpentage\?'#act-chalk':'#act-tent'\)/);
+ assert.match(main,/const precise=!!session\.arpentage&&!session\.arpentage\.basic/);
+ assert.match(main,/buildTool\.querySelector\('use'\)!\.setAttribute\('href',precise\?'#act-chalk':'#act-tent'\)/);
  assert.match(main,/buildTool\.querySelector\('use'\)!\.setAttribute\('href','#act-tent'\)/);
 });
 

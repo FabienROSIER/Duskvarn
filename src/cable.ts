@@ -100,8 +100,8 @@ export function operateCable(route: CableRoute, current: CableLedger, operator: 
   const sourceGap = distance(operator.at, route.source), receiverGap = distance(operator.at, route.receiver);
   const closeTo = (gap: number) => Number.isFinite(gap) && gap <= touchRadius;
   if (action.kind === 'rig' && !closeTo(sourceGap)) return refuse('Approche la réserve haute.');
-  if (action.kind === 'dispatch' && !closeTo(sourceGap) && !closeTo(receiverGap))
-    return refuse('Approche de la réserve ou de la manivelle au ponton.');
+  if (action.kind === 'dispatch' && !closeTo(sourceGap))
+    return refuse('Charge le bac à la réserve haute.');
   if (action.kind !== 'rig' && action.kind !== 'dispatch' && !closeTo(receiverGap))
     return refuse('Approche la réception à la cale.');
 

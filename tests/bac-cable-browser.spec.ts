@@ -1,3 +1,4 @@
+import {chargeBeforeReceiver} from './cable-source-fixture.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {act,atSea,boatPose,dist,newWorld,restore,serialize,step,useCable,worldCableRoute,type State} from '../src/world.ts';
 const key='duskvarn-v1-1',asset='**/bac-cable-*.glb';
@@ -20,11 +21,9 @@ test('le bac garde quatre pierres après frein et rechargement puis ne les livre
   try{
     const p=await c.newPage(),error:string[]=[];
     const canvas=p.locator('canvas');p.on('pageerror',e=>error.push(e.message));
-    await resume(p,shore());
+    await resume(p,chargeBeforeReceiver(shore(),4));
     await expect(canvas).toHaveAttribute('data-bac-cable','blender',{timeout:14000});
-    await expect(canvas).toHaveAttribute('data-bac-pierres','0');
-    await expect(p.locator('#cable-all')).toBeVisible();
-    await p.locator('#cable-all').tap();await expect(canvas).toHaveAttribute('data-bac-pierres','4');
+    await expect(p.locator('#cable-all')).toBeHidden();await expect(canvas).toHaveAttribute('data-bac-pierres','4');
     await p.locator('#cable-brake').tap();await expect(canvas).toHaveAttribute('data-stations-motion','frein');
     const before=(await read(p));
     expect(before.cable).toMatchObject({phase:'descente',load:4,braked:true});
@@ -57,7 +56,7 @@ test('en PC la charge reçue reste intacte sans bac Blender puis est livrée une
   const canvas=page.locator('canvas'),error:string[]=[],requests:string[]=[];
   page.on('pageerror',e=>error.push(e.message));
   await page.route(/bac-cable-.*\.glb/,r=>{requests.push(r.request().url());return requests.length===1?r.abort():r.continue();});
-  const initial=shore();expect(useCable(initial,{kind:'dispatch',amount:1}).ok).toBe(true);
+  const initial=chargeBeforeReceiver(shore(),1);
   for(let i=0;i<Math.ceil((worldCableRoute(initial).downSeconds+.1)*60);i++)step(initial,1/60,{x:0,z:0});
   expect(initial.cable).toEqual({phase:'reception',load:1});
   await resume(page,initial);await expect(canvas).toHaveAttribute('data-bac-cable','indisponible');
@@ -74,7 +73,7 @@ test('en PC la charge reçue reste intacte sans bac Blender puis est livrée une
 });
 test('ancien transit local non freiné : carnet et charge conservés durant panne avant reprise réelle',async({page})=>{
   test.setTimeout(65000);
-  const s=shore();expect(useCable(s,{kind:'dispatch',amount:2}).ok).toBe(true);step(s,.1,{x:0,z:0});
+  const s=chargeBeforeReceiver(shore(),2);step(s,.1,{x:0,z:0});
   const original=serialize(s),backup=serialize(shore());
   await page.addInitScript(({key,original,backup})=>{if(!localStorage.getItem(key)){localStorage.setItem(key,original);localStorage.setItem(key+'-backup',backup);}},{key,original,backup});
   let requests=0;await page.route(/bac-cable-.*\.glb/,r=>++requests===1?r.abort():r.continue());

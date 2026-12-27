@@ -1,3 +1,4 @@
+import {chargeBeforeReceiver} from './cable-source-fixture.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {newWorld,restore,serialize,useCable,worldCableRoute,worldCableStatus} from '../src/world.ts';
 import {installArrivalClock,pauseArrivalClock,stationCableArrival} from './stationary-arrival.ts';
@@ -20,12 +21,12 @@ test('la manivelle et la poulie suivent un envoi réellement freiné, repris, re
   try{
     const p=await c.newPage(),error:string[]=[];
     const canvas=p.locator('canvas');p.on('pageerror',e=>error.push(e.message));
-    await installArrivalClock(p);await resume(p,serialize(seed('lower')));
-    await expect(p.locator('#cable-one')).toBeVisible();
+    await installArrivalClock(p);await resume(p,serialize(chargeBeforeReceiver(seed('lower'),1)));
+    await expect(p.locator('#cable-one')).toBeHidden();
     await expect(canvas).toHaveAttribute('data-stations-cable','blender',{timeout:14000});
     await p.locator('#camera-right').tap();
     await p.screenshot({path:info.outputPath('01-station-basse-repos-portrait.png')});
-    await p.locator('#cable-one').tap();await expect(canvas).toHaveAttribute('data-stations-motion','descente');
+    await expect(canvas).toHaveAttribute('data-stations-motion','descente');
     await p.locator('#cable-brake').tap();await expect(canvas).toHaveAttribute('data-stations-motion','frein');
     const before=(await read(p)).cable;
     await p.screenshot({path:info.outputPath('02-station-basse-frein-portrait.png')});
@@ -76,9 +77,9 @@ test('le montage attend les stations Blender ; le retry rend la commande et le m
   const low=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   try{
     const p=await low.newPage();
-    await resume(p,serialize(seed('lower')));
+    await resume(p,serialize(chargeBeforeReceiver(seed('lower'),1)));
     await expect(p.locator('canvas')).toHaveAttribute('data-stations-cable','blender',{timeout:14000});
-    await p.locator('#cable-one').tap();
+    await expect(p.locator('#cable-one')).toBeHidden();
     expect((await read(p)).cable?.phase).toBe('descente');
     await expect(p.locator('canvas')).toHaveAttribute('data-tether-cable','blender');
     await expect(p.locator('canvas')).toHaveAttribute('data-tether-visible','oui');

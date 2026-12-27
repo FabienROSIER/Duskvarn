@@ -5,7 +5,7 @@ import {qualifyAssemblyTraversal} from './construction-mezzanine-assembly.ts';
 import {J6,worldPoint as j6WorldPoint,localPoint as j6LocalPoint,sweepLevelVolumes as j6Sweep,sweepLevelVolumesForBody as j6SweepBody,type Pose as J6Pose,type Volume as J6Volume} from './construction-mezzanine.ts';
 import type {FoundationMode as J6Mode} from './construction-mezzanine-terrain.ts';
 import {J3,planExtension,advanceTerrace,terraceHeight,type ExtensionPlatform} from './construction-extension.ts';
-import {CANOPY_POSTS,CANOPY_POST_RADIUS,CANOPY_POST_CENTRES,canopyPoint,canopyAreas,canopyConflict,canopyGroundValid,canopySocketFits,polygonsOverlap,rectWorld,constructionEnvelope} from './construction-auvent.ts';
+import {CANOPY_COVER,CANOPY_POSTS,CANOPY_POST_RADIUS,CANOPY_POST_CENTRES,canopyPoint,canopyAreas,canopyConflict,canopyGroundValid,canopySocketFits,polygonsOverlap,rectWorld,constructionEnvelope} from './construction-auvent.ts';
 import {J2,planPlatform,advancePlatform,footHeight,worldPoint,type Platform} from './construction-elevation.ts';
 import {floorContains,floorSurface,supportFor,supportDependents,validateSupportGraph,SQUARE_WALK_SURFACE} from './construction-support.ts';
 import {angleAigu,conflit,contour,resolveJoint,triangle,paroi,paroiFixe,type JointAnchor,type JointResolution} from './jonctions.ts';
@@ -42,7 +42,7 @@ export const crateResources=['bois','pierre','fibre'] as const;
 export const CRATE_LIMIT=12;
 type CrateResource=typeof crateResources[number];
 type Crate=Record<CrateResource,number>;
-export type Building=P&{floorBearing?:true;support?:{floors:string[]};angleSol?:number;id:string,kind:Build,a:number;crate?:Crate;roofPaid?:true;doorOpen?:true;windowShutters?:'open'|'closed';improved?:true;braced?:true;batch?:{job:Job;start:number;covered?:true}};
+export type Building=P&{benchBasic?:true;floorBearing?:true;support?:{floors:string[]};angleSol?:number;id:string,kind:Build,a:number;crate?:Crate;roofPaid?:true;doorOpen?:true;windowShutters?:'open'|'closed';improved?:true;braced?:true;batch?:{job:Job;start:number;covered?:true}};
 type Enemy=P&{a:number,phase:'traque'|'alerte'|'charge'|'fuite',hp:number,timer:number,spent:boolean,wallIntercepted?:true};
 type Result={ok:boolean,why:string};
 type Bag=Record<Resource,number>;
@@ -195,6 +195,7 @@ const sailingChart=(s:State)=>s.cite?.ouvrage==='ponton'?chartsCite(s).eastern:c
 export const COASTAL_NAV_CAPABILITY='coastal-nav.v1';
 export const HOME_COASTAL_CAPABILITY='coastal-home.v1';
 export const REFUGE_SAIL_CARRY_CAPABILITY='refuge-sail-carry.v1';
+export const WORKBENCH_LOCAL_CAPABILITY='workbench-local-tier.v1';
 export const CONSTRUCTION_J2_CAPABILITY='construction-j2-060.v1';
 export const CONSTRUCTION_J3_CAPABILITY='construction-j3-extension-060.v1';
 export const CONSTRUCTION_FLOOR_CAPABILITY='construction-floor-support.v1';
@@ -324,8 +325,7 @@ export function counterweightCarryTip(s:State):string|undefined{
   }
 }
 function heldFishHint(s:State):string{
-  return s.player.hp>=100?'Poisson en réserve · vie pleine. Fabrication → Survie.':
-    'Poisson dans le sac · braise-le au foyer dans Fabrication → Survie.';
+  return 'Poisson en réserve · braise-le au foyer. Fabrication → Survie.';
 }
 export function useCarrelet(s:State,action:CounterweightAction):Result{
   invalidateLocalSupply(s);
@@ -341,14 +341,13 @@ export function useCarrelet(s:State,action:CounterweightAction):Result{
   const caught=result.event==='filet-sur-banc';
   s.carrelet={state:result.next.state,caught:caught||s.carrelet?.caught===true};
   if(!caught)return accepted(result.why);
-  return accepted(s.player.hp>=100?'Un poisson dans le filet, gardé en réserve.':
-    'Un poisson dans le filet. Braise-le au feu pour te soigner.');
+  return accepted('Un poisson dans le filet, gardé en réserve. Braise-le au foyer pour récupérer vie et souffle.');
 }
 export const CARRELET_FISH_HEAL=22;
 export function carreletFishBlocker(s:State):string{
   if(!s.carrelet?.caught)return 'Pas de poisson';
-  if(s.player.hp>=100)return 'Vie pleine';
   if(atSea(s)||!warmth(s).fire)return 'Foyer allumé requis';
+  if(s.player.hp>=100&&s.player.stamina>=100&&s.meal>=55)return 'Déjà rassasié et en forme';
   return '';
 }
 export function releaseCarreletFish(s:State):Result{
@@ -366,8 +365,9 @@ export function eatCarreletFish(s:State):Result{
   if(blocked||!c)return refused(blocked||'Pas de poisson');
   const before=s.player.hp;
   s.player.hp=Math.min(100,before+CARRELET_FISH_HEAL);
+  s.player.stamina=Math.min(100,s.player.stamina+22);s.meal=55;
   s.carrelet={...c,caught:false};
-  return accepted('Poisson braisé · +'+Math.round(s.player.hp-before)+' vie.');
+  return accepted('Poisson braisé · +'+Math.round(s.player.hp-before)+' vie · souffle et récupération renforcés.');
 }
 function advanceCarrelet(s:State,dt:number){
   const current=s.carrelet;
@@ -426,11 +426,12 @@ export function worldCableStatus(s:State):WorldCableStatus{
     message=heldCounterweight(s)?'Remets le câble en service pour descendre le contrepoids au ponton.':
       'Le bac transporte le basalte de la réserve au ponton.';
   }
-  if(ledger&&station&&cable.phase==='pret'&&ledger.reserveLeft>0){
+  if(ledger&&station==='source'&&cable.phase==='pret'&&ledger.reserveLeft>0){
     actions.push('dispatch');maxDispatch=ledger.reserveLeft;
-    if(station==='source')message='Le basalte envoyé t’attend au ponton, hors du sac.';
+    message='Charge le bac ici : le basalte t’attend au ponton, hors du sac et disponible au chantier.';
   }
   if(ledger&&station==='receiver'){
+    if(cable.phase==='pret'&&ledger.reserveLeft>0)message='Bac vide en haut · charge-le à la réserve haute.';
     if(cable.phase==='descente'||cable.phase==='retour')actions.push(braked?'resume':'brake');
     else if(cable.phase==='reception'){
       if(ledger.stone+cable.load<=MATERIAL_LIMIT)actions.push('collect');
@@ -1081,7 +1082,7 @@ export function place(s:State,kind:Build,p:P&{angleSol?:number},a:number,allowCr
   }
   const support=placementSurface.kind==='floor'?{floors:[...placementSurface.ids]}:undefined;
   if(support){s.buildings.find(b=>b.id===support.floors[0])!.floorBearing=true;floorIndexes.delete(s);}
-  s.buildings.push({id:'pose-'+ ++s.serial,kind,...(support?{support}:{}),...(p.angleSol?{angleSol:p.angleSol}:{}),x:p.x,z:p.z,a:range(a,-100,100),...(kind==='toit'?{roofPaid:true as const}:{})});discover(s);
+  s.buildings.push({id:'pose-'+ ++s.serial,kind,...(support?{support}:{}),...(p.angleSol?{angleSol:p.angleSol}:{}),x:p.x,z:p.z,a:range(a,-100,100),...(kind==='toit'?{roofPaid:true as const}:{}),...(kind==='etabli'&&s.atelier?.bench2?{benchBasic:true as const}:{})});discover(s);
 
   const installed={...p,a},ground=(x:number,z:number)=>constructionGround(s,x,z);
   const linked=kind==='auvent'||kind==='scierie'?s.buildings.some(b=>kind==='auvent'?b.kind==='scierie'&&canopySocketFits(installed,b,ground):b.kind==='auvent'&&canopySocketFits(b,installed,ground)):false;
@@ -1284,9 +1285,10 @@ export function hearthBurns(s:State,fire:P):boolean{
 function naturallyCoveredAtRefuge(s:State):boolean{
   return s.region==='home'&&dist(s.shelter,s.player)<REFUGE_COVER_RADIUS;
 }
+function canopyShelters(b:Building,p:P){const q=frame(b,-b.a).local(p),[x0,x1,z0,z1]=CANOPY_COVER;return q.x>x0&&q.x<x1&&q.z>z0&&q.z<z1;}
 export function warmth(s:State){
   if(atSea(s))return {covered:false,fire:false};
-  const covered=s.buildings.some(b=>b.kind==='toit'&&dist(b,s.player)<2.45)||naturallyCoveredAtRefuge(s);
+  const covered=s.buildings.some(b=>b.kind==='toit'&&dist(b,s.player)<2.45||b.kind==='auvent'&&!j6On(s)&&!s.j2?.on&&legacyBuildingShore(b)===s.region&&canopyShelters(b,s.player))||naturallyCoveredAtRefuge(s);
   const fire=s.buildings.some(b=>b.kind==='feu'&&dist(b,s.player)<5.4&&hearthBurns(s,b));
   return {covered,fire};
 }
@@ -2465,9 +2467,10 @@ export function serialize(s:State):string{
   const windowShutters=s.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined);
   const coastal=offshoreExtension(s);
   const coveredLot=s.buildings.some(b=>b.batch?.covered===true);
-  const campaign=s.aiguillesServiceOpen||s.aiguillesCitySeen,extendedEnvelope=!!s.sailCarried||!!j6||coveredLot||coastal||door||windowWall||campaign||!!s.atelier?.bench2||!!s.aulnaieDigue||!!s.veillemerPassage||!!s.veillemerPonton||!!s.cite;
+  const benchLocal=s.buildings.some(b=>b.benchBasic===true);
+  const campaign=s.aiguillesServiceOpen||s.aiguillesCitySeen,extendedEnvelope=benchLocal||!!s.sailCarried||!!j6||coveredLot||coastal||door||windowWall||campaign||!!s.atelier?.bench2||!!s.aulnaieDigue||!!s.veillemerPassage||!!s.veillemerPonton||!!s.cite;
   // A square-only reader cannot safely open a triangular floor. Preserve old ordinary bytes.
-  const requires=[...(coastal?[coastal]:[]),...(s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined)?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(s.buildings.some(b=>b.floorBearing||b.support)?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(s.buildings.some(b=>b.kind==='auvent')?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(s.j2?.kits.length?[CONSTRUCTION_J2_CAPABILITY]:[]),...(s.j2?.kits.some(k=>k.extension)?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[]),...(windowShutters?[CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY]:[]),...(j6?[j6.version===2?CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY:CONSTRUCTION_MEZZANINE_CAPABILITY]:[]),...(s.sailCarried?[REFUGE_SAIL_CARRY_CAPABILITY]:[])];
+  const requires=[...(coastal?[coastal]:[]),...(s.buildings.some(b=>b.kind==='caillebotis'&&b.angleSol!==undefined)?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(s.buildings.some(b=>b.floorBearing||b.support)?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(s.buildings.some(b=>b.kind==='auvent')?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(s.j2?.kits.length?[CONSTRUCTION_J2_CAPABILITY]:[]),...(s.j2?.kits.some(k=>k.extension)?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[]),...(windowShutters?[CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY]:[]),...(j6?[j6.version===2?CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY:CONSTRUCTION_MEZZANINE_CAPABILITY]:[]),...(s.sailCarried?[REFUGE_SAIL_CARRY_CAPABILITY]:[]),...(benchLocal?[WORKBENCH_LOCAL_CAPABILITY]:[])];
   const core={...(s.atelier?{atelier:s.atelier}:{}),version:extendedEnvelope?DOOR_VERSION:baseVersion,...(extendedEnvelope?{baseVersion}:{}),...(requires.length?{requires}:{}),
     ...(s.veillemerPonton?{veillemerPonton:true}:{}),...(s.aulnaieDocked?{aulnaieDocked:true}:{}),
     ...(s.veillemerPassage?{veillemerPassage:true}:{}),
@@ -2491,7 +2494,7 @@ const record=(o:unknown):o is Record<string,unknown>=>!!o&&typeof o==='object'&&
 export function futureJ6Envelope(j:unknown,o:J6CodecOptions){return record(j)&&(Object.hasOwn(j,'j6')&&o.j6LabCodec!==true&&o.j6LiveLabCodec!==true||Array.isArray(j.requires)&&j.requires.some(t=>isJ6Capability(t)&&!allowsJ6Capability(t,o)));}
 const readableV6Bases:readonly unknown[]=[VERSION,VOYAGE_VERSION,CABLE_VERSION,CARRELET_VERSION,OPEN_SEA_VERSION];
 // A token can only be added here alongside lossless reading and writing of its state.
-const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY,CONSTRUCTION_J2_CAPABILITY,CONSTRUCTION_J3_CAPABILITY,CANOPY_SAWING_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_MEZZANINE_CAPABILITY,CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY,REFUGE_SAIL_CARRY_CAPABILITY]);
+const readableV6Capabilities:ReadonlySet<string>=new Set([COASTAL_NAV_CAPABILITY,HOME_COASTAL_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY,CONSTRUCTION_J2_CAPABILITY,CONSTRUCTION_J3_CAPABILITY,CANOPY_SAWING_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_MEZZANINE_CAPABILITY,CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY,REFUGE_SAIL_CARRY_CAPABILITY,WORKBENCH_LOCAL_CAPABILITY]);
 function capabilityStatus(requires:unknown,options:J6CodecOptions={}):'readable'|'future'|'invalid'{
   if(requires===undefined)return 'readable';
   if(!Array.isArray(requires)||requires.length>32)return 'invalid';
@@ -2585,6 +2588,9 @@ export function restore(raw:string,options:J6CodecOptions={}):State|null{
     const doorVersion=j?.version===DOOR_VERSION;
     const sailTokens=Array.isArray(j?.requires)?j.requires.filter((v:unknown)=>v===REFUGE_SAIL_CARRY_CAPABILITY):[],sailCap=doorVersion&&sailTokens.length===1;
     if(sailTokens.length>1||!doorVersion&&sailTokens.length||sailCap!==(j?.sailCarried!==undefined)||sailCap&&(j.sailCarried!==true||j.choice!=='toit'||j.cargo!=='absent'))return null;
+    const benchCap=doorVersion&&Array.isArray(j.requires)&&j.requires.includes(WORKBENCH_LOCAL_CAPABILITY);
+    if(benchCap!==Boolean(Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.benchBasic!==undefined)))return null;
+    if(benchCap&&j.atelier?.bench2!==true)return null;
     const j6Tokens=Array.isArray(j?.requires)?j.requires.filter(isJ6Capability):[],j6Token=j6Tokens[0],j6Cap=doorVersion&&j6Tokens.length===1;
     if(j6Tokens.length>1||!doorVersion&&j6Tokens.length||j6Cap!==(j?.j6!==undefined)||j6Cap&&(!allowsJ6Capability(j6Token,options)||j.j6?.version!==(j6Token===CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY?2:1)))return null;
     if(doorVersion&&(!readableV6Bases.includes(j.baseVersion)||capabilityStatus(j.requires,options)!=='readable'))return null;
@@ -2612,10 +2618,10 @@ export function restore(raw:string,options:J6CodecOptions={}):State|null{
     if(!doorVersion&&Array.isArray(j.requires)&&j.requires.includes(CANOPY_SAWING_CAPABILITY))return null;
     if(coveredLot!==Boolean(Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.batch&&b.batch.covered!==undefined)))return null;
     // Only the original, pre-capability angle save may omit its angle token.
-    if((floorCap||canopy||j2Cap||coveredLot||windowWall||j6Cap||sailCap)&&!constructionAngle&&Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined))return null;
-    if(floorCap||canopy||j2Cap||coveredLot||windowWall||j6Cap||sailCap){const expected=[...(coastal?[coastal]:[]),...(constructionAngle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floorCap?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(canopy?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(j2Cap?[CONSTRUCTION_J2_CAPABILITY]:[]),...(j3Cap?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[]),...(windowShutters?[CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY]:[]),...(j6Cap?[j6Token!]:[]),...(sailCap?[REFUGE_SAIL_CARRY_CAPABILITY]:[])];if(j.requires.length!==expected.length||expected.some((v,i)=>v!==j.requires[i]))return null;}
-    if(coastal&&(j.requires.length!==1+Number(constructionAngle)+Number(floorCap)+Number(canopy)+Number(j2Cap)+Number(j3Cap)+Number(coveredLot)+Number(windowWall)+Number(windowShutters)+Number(j6Cap)+Number(sailCap)||j.voyage?.nav?.mode!=='sailing'))return null;
-    if(constructionAngle&&(!Array.isArray(j.buildings)||!j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined)||j.requires.length!==1+Number(!!coastal)+Number(floorCap)+Number(canopy)+Number(j2Cap)+Number(j3Cap)+Number(coveredLot)+Number(windowWall)+Number(windowShutters)+Number(j6Cap)+Number(sailCap)))return null;
+    if((floorCap||canopy||j2Cap||coveredLot||windowWall||j6Cap||sailCap||benchCap)&&!constructionAngle&&Array.isArray(j.buildings)&&j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined))return null;
+    if(floorCap||canopy||j2Cap||coveredLot||windowWall||j6Cap||sailCap||benchCap){const expected=[...(coastal?[coastal]:[]),...(constructionAngle?[CONSTRUCTION_ANGLE_CAPABILITY]:[]),...(floorCap?[CONSTRUCTION_FLOOR_CAPABILITY]:[]),...(canopy?[CONSTRUCTION_CANOPY_CAPABILITY]:[]),...(j2Cap?[CONSTRUCTION_J2_CAPABILITY]:[]),...(j3Cap?[CONSTRUCTION_J3_CAPABILITY]:[]),...(coveredLot?[CANOPY_SAWING_CAPABILITY]:[]),...(windowWall?[CONSTRUCTION_WINDOW_CAPABILITY]:[]),...(windowShutters?[CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY]:[]),...(j6Cap?[j6Token!]:[]),...(sailCap?[REFUGE_SAIL_CARRY_CAPABILITY]:[]),...(benchCap?[WORKBENCH_LOCAL_CAPABILITY]:[])];if(j.requires.length!==expected.length||expected.some((v,i)=>v!==j.requires[i]))return null;}
+    if(coastal&&(j.requires.length!==1+Number(constructionAngle)+Number(floorCap)+Number(canopy)+Number(j2Cap)+Number(j3Cap)+Number(coveredLot)+Number(windowWall)+Number(windowShutters)+Number(j6Cap)+Number(sailCap)+Number(benchCap)||j.voyage?.nav?.mode!=='sailing'))return null;
+    if(constructionAngle&&(!Array.isArray(j.buildings)||!j.buildings.some((b:Building)=>b?.kind==='caillebotis'&&b.angleSol!==undefined)||j.requires.length!==1+Number(!!coastal)+Number(floorCap)+Number(canopy)+Number(j2Cap)+Number(j3Cap)+Number(coveredLot)+Number(windowWall)+Number(windowShutters)+Number(j6Cap)+Number(sailCap)+Number(benchCap)))return null;
     if((canopy||coveredLot)&&(!record(j.atelier)||j.atelier.bench2!==true))return null;
     const data=j?.aiguilles;
     const digue=j?.aulnaieDigue;
@@ -2652,6 +2658,7 @@ export function restore(raw:string,options:J6CodecOptions={}):State|null{
       if(!b||typeof id!=='string'||!/^pose-\d{1,7}$/.test(id)||ids.has(id)||!(['mur','feu','toit','etabli','scierie','jardin','casier'].includes(b.kind)||(doorVersion&&(b.kind==='porte'||(b.kind==='fenetre'&&windowWall)||(b.kind==='auvent'&&canopy)||(b.kind==='caillebotis'&&record(j.atelier)&&j.atelier.bench2===true))))||!finite(b.a,-100,100)||!point(b,extended))return null;
       if(extended&&groundWithCite(j.seed,b.x,b.z,ouvrage)<.36)return null;
       const site=b as Building;
+      if(site.benchBasic!==undefined&&(site.kind!=='etabli'||site.benchBasic!==true||!benchCap))return null;
       // Windows have no door, production, bracing, support or metal-foot state.
       if(site.windowShutters!==undefined&&(site.kind!=='fenetre'||(site.windowShutters!=='open'&&site.windowShutters!=='closed')||!windowShutters))return null;
       if(site.kind==='fenetre'&&(!Number.isSafeInteger(j.serial)||Number(id.slice(5))<=0||Number(id.slice(5))>j.serial||Object.keys(site).some(k=>!['id','kind','x','z','a','windowShutters'].includes(k))))return null;
@@ -2786,15 +2793,17 @@ export const recipes:Recipe[]=[
   {id:'planche',name:'Planche taillée',cost:{bois:2},effect:'Débite du bois avec la hache.'},
   {id:'pic',name:'Pic de carrier',bench:true,cost:{planche:1,corde:1,pierre:3},effect:'Récolte jusqu’à 3 pierres par geste.'},
   {id:'cape',name:'Cape doublée',bench:true,cost:{corde:2,fibre:2},effect:'Réduit de moitié le froid à terre.'},
-  {id:'lame',name:'Tranchant renforcé',bench:true,cost:{planche:1,corde:1,pierre:4},effect:'La hache inflige 34 dégâts au lieu de 23.'},
+  {id:'lame',name:'Tranchant renforcé',bench:true,cost:{planche:1,corde:1,pierre:4},effect:'La hache inflige 34 dégâts au lieu de 23 et économise 1 souffle par coupe.'},
   {id:'bandage',name:'Pansement',cost:{fibre:2,baies:1},effect:'Soigne immédiatement 25 points de vie.'},
   {id:'soup',name:'Infusion chaude',cost:{baies:2,bois:1},effect:'Rend 40 de chaleur et 35 de souffle au feu.'},
   {id:'meal',name:'Manger une baie',cost:{baies:1},effect:'Rend 22 de souffle et accélère sa récupération.'},
-  {id:'bench2',name:'Établi II',bench:true,cost:{planche:4,corde:2,pierre:5},effect:'Ouvre le plan du caillebotis et trois spécialisations : hache, pic et veste. Les anciennes recettes restent disponibles.'},
-  {id:'axe2',name:'Hache II · Coin de fendage',bench:true,cost:{planche:2,corde:1,pierre:3},effect:'Jusqu’à 4 bois par geste sur les pins qui repoussent ; le tranchant en combat est inchangé.'},
-  {id:'pick2',name:'Pic II · Pointe ajustée',bench:true,cost:{planche:2,corde:1,pierre:4},effect:'Jusqu’à 4 pierres dans les gisements ordinaires renouvelables ; ne change pas la réserve de basalte.'},
+  {id:'bench2',name:'Établi II',bench:true,cost:{planche:4,corde:2,pierre:5},effect:'Rénove l’établi le plus proche et apprend les plans II, utilisables à chaque établi. Les anciennes recettes restent disponibles.'},
+  {id:'axe2',name:'Hache II · Coin de fendage',bench:true,cost:{planche:2,corde:1,pierre:3},effect:'Jusqu’à 4 bois par geste sur les pins qui repoussent, 5 souffle par coupe ; combat inchangé.'},
+  {id:'pick2',name:'Pic II · Pointe ajustée',bench:true,cost:{planche:2,corde:1,pierre:4},effect:'Jusqu’à 4 pierres et 3 souffle dans les gisements ordinaires renouvelables ; réserve de basalte inchangée.'},
   {id:'jacket2',name:'Veste II · Surcape huilée',bench:true,cost:{planche:1,corde:2,fibre:4},effect:'Sous la pluie, réduit encore de 40 % le froid qui passe la cape. Ne réchauffe pas et n’arrête pas le froid.'}
 ];
+export function benchPhysicalII(s:State,b:Building){return b.kind==='etabli'&&!!s.atelier?.bench2&&!b.benchBasic;}
+export function trainingBench(s:State){return s.buildings.filter(b=>b.kind==='etabli'&&legacyBuildingShore(b)===s.region&&dist(b,s.player)<=3.5).sort((a,b)=>dist(a,s.player)-dist(b,s.player)||a.id.localeCompare(b.id))[0];}
 export function workshopNear(s:State){
   return !j6On(s)&&s.buildings.some(b=>b.kind==='etabli'&&dist(b,s.player)<=3.5);
 }
@@ -2807,7 +2816,7 @@ export function recipeState(s:State,r:Recipe){
     (id==='axe'?s.axe:id==='pic'||id==='cape'||id==='lame'?a[id]:upgrade?a[upgrade]:false)?'Équipé':
     (id==='corde'||id==='planche')&&a[id]>=99?'Stock plein':
     (id==='planche'||id==='lame')&&!s.axe?'Hache requise':
-    r.bench&&!workshopNear(s)?'Établi à proximité requis':
+    r.bench&&!workshopNear(s)||id==='bench2'&&!trainingBench(s)?'Établi à proximité requis':
     upgrade&&upgrade!=='bench2'&&!a.bench2?'Établi II requis':
     id==='axe2'&&(!s.axe||!a.lame)?'Hache et tranchant renforcé requis':
     id==='pick2'&&!a.pic?'Pic de carrier requis':
@@ -2839,6 +2848,7 @@ export function assemble(s:State,id:string):Result{
     if(id==='corde'||id==='planche')a[id]++;
     if(id==='lame'||id==='cape'||id==='pic')a[id]=true;
     const upgrade=workshopUpgrades.find(key=>key===id);if(upgrade)a[upgrade]=true;
+    if(id==='bench2'){const chosen=trainingBench(s);for(const b of s.buildings)if(b.kind==='etabli'&&b!==chosen)b.benchBasic=true;}
     s.atelier=a;
   }
   return accepted(r.name+' · '+r.effect);
@@ -3008,24 +3018,25 @@ export function crateTotal(c?:Crate){
 function directCrateAccess(s:State,b:Building){
   return !(b.support||s.j6!==undefined&&s.region==='home'&&legacyBuildingShore(b)==='home')||crateAccess(s,b,true);
 }
-export function transferCrate(s:State,id:string,resource:CrateResource,direction:'deposit'|'withdraw'):Result{
+export function transferCrate(s:State,id:string,resource:CrateResource,direction:'deposit'|'withdraw',amount=1):Result{
   invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id&&o.kind==='casier');
   if(!b||atSea(s)||dist(s.player,b)>3.5||!directCrateAccess(s,b))return refused('Approche du casier par un accès libre à moins de 3,5 m.');
-  if(!crateResources.includes(resource))return refused('Ce matériau ne se range pas ici.');
+  if(amount>1&&legacyBuildingShore(b)!==s.region)return refused('Approche du casier de cette rive.');
+  if(!crateResources.includes(resource)||!Number.isSafeInteger(amount)||amount<1||amount>CRATE_LIMIT)return refused('Ce matériau ou cette quantité ne se range pas ici.');
   const c=b.crate??{bois:0,pierre:0,fibre:0};
   if(direction==='deposit'){
-    if(crateTotal(c)>=CRATE_LIMIT)return refused('Casier plein.');
-    if(s.bag[resource]<1)return refused('Ce matériau manque dans le sac.');
-    s.bag[resource]--;c[resource]++;
+    if(crateTotal(c)+amount>CRATE_LIMIT)return refused('Casier plein.');
+    if(s.bag[resource]<amount)return refused('Ce matériau manque dans le sac.');
+    s.bag[resource]-=amount;c[resource]+=amount;
   }else if(direction==='withdraw'){
-    if(c[resource]<1)return refused('Ce matériau manque dans le casier.');
-    if(s.bag[resource]>=MATERIAL_LIMIT)return refused('Le sac ne peut pas prendre ce matériau.');
-    s.bag[resource]++;c[resource]--;
+    if(c[resource]<amount)return refused('Ce matériau manque dans le casier.');
+    if(s.bag[resource]+amount>MATERIAL_LIMIT)return refused('Le sac ne peut pas prendre ce matériau.');
+    s.bag[resource]+=amount;c[resource]-=amount;
   }else return refused('Opération indisponible.');
   if(crateTotal(c)>0)b.crate=c;else delete b.crate;
   moveEpochs.delete(b);
-  return accepted(direction==='deposit'?'Déposé : 1 '+names[resource]+'.':'Retiré : 1 '+names[resource]+'.');
+  return accepted(direction==='deposit'?'Déposé : '+amount+' '+names[resource]+'.':'Retiré : '+amount+' '+names[resource]+'.');
 }
 export function withdrawCrate(s:State,id:string):Result{
   invalidateLocalSupply(s);
@@ -3083,7 +3094,7 @@ export function wallBraceBlocker(s:State,id:string):string|null{
   const a=stock(s);
   return a.planche<BRACE_COST.planche||a.corde<BRACE_COST.corde?'Il faut 2 planches et 1 corde.':null;
 }
-export function manage(s:State,id:string,action:Job|'collect'|'improve'|'brace'|'remove'|'sciage-casier'|'upgrade-window'|'open-window'|'close-window'):Result{
+export function manage(s:State,id:string,action:Job|'collect'|'collect-restart'|'cancel-production'|'improve'|'brace'|'remove'|'sciage-casier'|'upgrade-window'|'open-window'|'close-window',expectedBatch?:Building['batch']):Result{
   invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id);
   if(!b||j6On(s)||atSea(s)||dist(s.player,b)>CAMP_REACH)return refused('Approche-toi à moins de 3,5 m.');
@@ -3107,16 +3118,22 @@ export function manage(s:State,id:string,action:Job|'collect'|'improve'|'brace'|
   }
   const current=production(b,s.t);
   if(current){
-    if(action!=='collect'||current.remaining>0)return refused('Termine et récupère la production.');
-    const {amount,output}=current.recipe,blocked=productionCollectionRejection(s,output,amount);
+    if(action==='cancel-production'){if(!expectedBatch||expectedBatch!==b.batch)return refused('Lot sélectionné périmé.');if(legacyBuildingShore(b)!==s.region)return refused('Approche de la station.');delete b.batch;if(b.kind==='scierie')moveEpochs.delete(b);return accepted('Lot abandonné · aucun matériau rendu.');}
+    if((action!=='collect'&&action!=='collect-restart')||current.remaining>0)return refused('Termine et récupère la production.');
+    const {amount,output,input,cost,job}=current.recipe,blocked=productionCollectionRejection(s,output,amount);
     if(blocked)return refused(blocked);
+    const restart=action==='collect-restart';
+    if(restart&&(!expectedBatch||expectedBatch!==b.batch))return refused('Lot sélectionné périmé.');
+    if(restart&&(legacyBuildingShore(b)!==s.region||s.bag[input]+(output===input?amount:0)<cost))return refused('Intrant manquant pour relancer le lot.');
+    const next=restart?newBatch(s,b,job):undefined;
     if(output==='planche'){
       const a=stock(s);
       a.planche+=amount;s.atelier=a;
     }else s.bag[output]+=amount;
     delete b.batch;
+    if(next){s.bag[input]-=cost;b.batch=next;}
     if(b.kind==='scierie')moveEpochs.delete(b);
-    return accepted('Récolte · +'+amount+' '+(output==='planche'?'planches':output));
+    return accepted('Récolte · +'+amount+' '+(output==='planche'?'planches':output)+(restart?' · Nouveau lot lancé.':''));
   }
   if(action==='remove'){
     if(b.floorBearing){const dependents=supportDependents(b.id,s.buildings);if(dependents.length)return refused('Casier '+dependents.join(', ')+' repose ici · démonte-le d’abord.');if(floorContains(b,s.player))return refused('Quitte le plancher avant de le démonter.');}

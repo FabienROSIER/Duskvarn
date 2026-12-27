@@ -11,7 +11,7 @@ const policy=(provider:ExpeditionCodecProvider):PairPolicy=>({codec:provider,
   const a=old.cloches,b=next.cloches;
   return !!old.dent&&!!next.dent&&!!old.massif&&!!next.massif&&old.massif.profile===next.massif.profile&&
    (!old.dent.seen||next.dent.seen)&&(!old.massif.seen||next.massif.seen)&&(!old.activated||next.activated===true)&&
-   a.world.seed===b.world.seed&&a.world.t<=b.world.t&&(!a.seen||!!b.seen)&&(!a.ferrage||!!b.ferrage)&&(!a.arpentage||!!b.arpentage);
+   a.world.seed===b.world.seed&&a.world.t<=b.world.t&&(!a.seen||!!b.seen)&&(!a.ferrage||!!b.ferrage)&&(!a.arpentage||!!b.arpentage&&(!!a.arpentage.basic||!b.arpentage.basic));
  }
 });
 const campPolicy=(provider:ExpeditionCodecProvider):PairPolicy=>({

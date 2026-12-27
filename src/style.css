@@ -510,3 +510,5 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 
 #build-manual-anchor,#build-anchor-next {min-height:44px;min-width:44px;max-width:100%;padding:4px 8px;white-space:normal}
 #build-manual-anchor[aria-pressed=true] {border-color:var(--coin);color:var(--coin)}
+
+.crate-bulk{display:flex;flex-wrap:wrap;gap:4px}.crate-bulk button{min-height:44px;min-width:44px;flex:1 1 auto}

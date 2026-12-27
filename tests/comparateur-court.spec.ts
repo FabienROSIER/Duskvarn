@@ -1,3 +1,4 @@
+import {chargeBeforeReceiver} from './cable-source-fixture.ts';
 import {expect,test,type Page,type Browser} from '@playwright/test';
 import {boatPose,footInteraction,isWet,navigationUnlocked,newWorld,restore,serialize,useCable,worldCableRoute,voyageStatus,type State} from '../src/world.ts';
 import {campSansHache,matinSansHache} from './cap-camp-fixture.ts';
@@ -182,7 +183,7 @@ test('Goulet : passe de retour et câble restent de vraies commandes, puis accos
   s.region='shoal';s.shoalVisited=true;s.nav={version:1,dock:'shoal',mode:'moored'};
   Object.assign(s.player,worldCableRoute(s).source);
   expect(useCable(s,{kind:'rig'}).ok).toBe(true);
-  Object.assign(s.player,s.chart.docks.shoal.land);
+  Object.assign(s.player,s.chart.docks.shoal.land);chargeBeforeReceiver(s,4);
   const {c,p,tap,read}=await boot(browser,s);
   try{
     await expect(p.locator('#cable-panel')).toBeVisible();
@@ -190,7 +191,7 @@ test('Goulet : passe de retour et câble restent de vraies commandes, puis accos
     const d=await check(p,{flow:true,max:248,capture:info.outputPath('goulet-cable.png')});
     expect(d.bar.left).toBeGreaterThan(d.camera.right);
     await tap('#sail-lee');
-    await tap('#cable-all');expect((await read()).cable).toMatchObject({phase:'descente',load:4});
+    await expect(p.locator('#cable-all')).toBeHidden();expect((await read()).cable).toMatchObject({phase:'descente',load:4});
     await tap('#gather');expect((await read()).nav).toMatchObject({mode:'sailing',lastDock:'shoal'});
     await expect(p.locator('#route-picks')).toBeHidden();
   }finally{await c.close();}

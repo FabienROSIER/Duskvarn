@@ -27,7 +27,7 @@ async function boot(browser:Browser,stade:string,viewport={width:320,height:480}
   return {c,p,tap,survie};
 }
 
-test('le premier poisson ne renvoie pas vers un foyer à vie pleine',async({browser})=>{
+test('le premier poisson suggère un repas même à vie pleine sans prétendre à un feu immédiat',async({browser})=>{
   const {c,p,tap,survie}=await boot(browser,'banc');
   try{
     const avant=await etat(p);expect(avant.carrelet?.caught).toBe(false);expect(avant.player.hp).toBe(100);
@@ -45,26 +45,26 @@ test('le premier poisson ne renvoie pas vers un foyer à vie pleine',async({brow
     const fish=await survie();await expect(fish).toBeDisabled();
     await expect(p.locator('#recipes')).toContainText('Poisson du carrelet · 1');
     const livre=await fish.textContent();
-    expect({annonce,local,relance,livre}).toEqual({annonce:'Un poisson dans le filet, gardé en réserve.',
-      local:'Poisson en réserve · vie pleine. Fabrication → Survie.',relance:'Poisson en réserve · vie pleine. Fabrication → Survie.',livre:'Vie pleine'});
+    expect({annonce,local,relance,livre}).toEqual({annonce:'Un poisson dans le filet, gardé en réserve. Braise-le au foyer pour récupérer vie et souffle.',
+      local:'Poisson en réserve · braise-le au foyer. Fabrication → Survie.',relance:'Poisson en réserve · braise-le au foyer. Fabrication → Survie.',livre:'Foyer allumé requis'});
   }finally{await c.close();}
 });
 
-for(const [stade,feu,soigne] of [['sainFoyer',true,false],['blesseSansFoyer',false,false],['blesseFoyer',true,true]] as const){
+for(const [stade,feu,soigne] of [['sainFoyer',true,true],['blesseSansFoyer',false,false],['blesseFoyer',true,true]] as const){
   test(`même pêche, stockage et soin natifs : ${stade}`,async({browser})=>{
     const {c,p,survie}=await boot(browser,stade,{width:844,height:390});
     try{
       const fish=await survie(),before=await etat(p);
       expect(before.carrelet?.caught).toBe(true);expect(warmth(before).fire).toBe(feu);
       if(!soigne){
-        await expect(fish).toBeDisabled();await expect(fish).toHaveText(feu?'Vie pleine':'Foyer allumé requis');
+        await expect(fish).toBeDisabled();await expect(fish).toHaveText('Foyer allumé requis');
         expect((await etat(p)).carrelet).toEqual(before.carrelet);return;
       }
       await expect(fish).toBeEnabled();await expect(fish).toHaveText('Braiser et manger');await fish.tap();
       await expect(p.locator('#book-note')).toContainText('Poisson braisé');
       const after=await etat(p);
       expect(after.player.hp).toBeCloseTo(Math.min(100,before.player.hp+22),7);
-      expect(after.carrelet?.caught).toBe(false);expect(after.nav).toEqual(before.nav);expect(after.bag).toEqual(before.bag);
+      expect(after.carrelet?.caught).toBe(false);expect(after.meal).toBe(55);expect(after.nav).toEqual(before.nav);expect(after.bag).toEqual(before.bag);
       await expect(fish).toHaveCount(0);
     }finally{await c.close();}
   });

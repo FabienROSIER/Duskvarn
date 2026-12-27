@@ -1,3 +1,4 @@
+import {chargeBeforeReceiver} from './cable-source-fixture.ts';
 import {expect,test} from '@playwright/test';
 import {newWorld,serialize,useCable,worldCableRoute} from '../src/world.ts';
 
@@ -41,14 +42,11 @@ test('en portrait, le cap suit l’envoi puis le retrait réel du bac',async({br
     s.region='shoal';s.shoalVisited=true;s.nav={version:1,dock:'shoal',mode:'moored'};
     const route=worldCableRoute(s);
     Object.assign(s.player,route.source);expect(useCable(s,{kind:'rig'}).ok).toBe(true);
-    Object.assign(s.player,route.receiver);
+    Object.assign(s.player,route.receiver);chargeBeforeReceiver(s,1);
     await p.addInitScript(raw=>{if(!localStorage.getItem('duskvarn-v1-1'))localStorage.setItem('duskvarn-v1-1',raw);},serialize(s));
     await p.goto('/');await p.locator('#continue').tap();
     const objective=p.locator('#objective'), hint=p.locator('#hint');
-    await expect(objective).toHaveText('Goulet noir · exploration libre');
-    await expect(hint.locator('svg')).toHaveCount(0);
-    await expect(p.locator('#cable-one')).toHaveText('Envoyer 1 · laisser 3 en haut');
-    await p.locator('#cable-one').tap();
+    await expect(p.locator('#cable-one')).toBeHidden();
     await expect(objective).toContainText('le bac descend');
     await expect(hint).toContainText('Réception du bac · à portée');
 

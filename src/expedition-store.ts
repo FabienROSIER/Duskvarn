@@ -29,7 +29,7 @@ function stable(raw:string,provider:ExpeditionCodecProvider=legacyExpeditionCode
 function forward(old:ReturnType<typeof stable>,next:ReturnType<typeof stable>){
  const a=old.cloches,b=next.cloches;
  return a.world.seed===b.world.seed&&a.world.t<=b.world.t&&
-  (!a.seen||!!b.seen)&&(!a.ferrage||!!b.ferrage)&&(!a.arpentage||!!b.arpentage);
+  (!a.seen||!!b.seen)&&(!a.ferrage||!!b.ferrage)&&(!a.arpentage||!!b.arpentage&&(!!a.arpentage.basic||!b.arpentage.basic));
 }
 const encoder=new TextEncoder();
 // Unkeyed integrity / binding to this ID and parent, not a signature against hostile storage writers.

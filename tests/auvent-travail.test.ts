@@ -53,13 +53,13 @@ test('Auvent : plan Établi II, sol sec et pieds libres exigés avant paiement',
  const s=fixture();delete s.atelier!.bench2;const raw=serialize(s);assert.equal(place(s,'auvent',canopy,0).ok,false);assert.equal(serialize(s),raw);
  s.atelier!.bench2=true;Object.assign(s.player,local(0,1.85,1.6));assert.equal(canPlace(s,'auvent',canopy,0).ok,false);
 });
-test('Auvent : les quatre pieds sont solides, le couloir est traversable, aucune prime thermique anticipée',()=>{
+test('Auvent : les quatre pieds sont solides, le couloir est traversable, protection sous la toile sans chaleur',()=>{
  const s=fixture();assert.equal(place(s,'auvent',canopy,0).ok,true);
- walk(s,local(0,0,.4));assert.deepEqual(warmth(s),{covered:false,fire:false});walk(s,local(0,1.85,0));
+ walk(s,local(0,0,.4));assert.deepEqual(warmth(s),{covered:true,fire:false});walk(s,local(0,1.85,0));
  for(let i=0;i<80;i++)step(s,1/60,{x:0,z:1});
  assert.ok(s.player.z<canopy.z+1.6-.15-.29+.02);
  // Walk around the posts to the same open central corridor.
- walk(s,local(0,0,0));walk(s,local(0,0,2.4));
+ walk(s,local(0,0,0));walk(s,local(0,0,2.4));assert.deepEqual(warmth(s),{covered:false,fire:false});
 });
 test('Auvent : aucun support sur un tablier mobile, aucune dépense et aucun déplacement',()=>{
  const s=fixture();s.dawn=s.shoalVisited=true;s.t=1200;s.region='shoal';s.nav={mode:'moored',version:1,dock:'shoal'};s.aiguillesServiceOpen=true;

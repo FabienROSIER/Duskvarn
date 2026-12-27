@@ -2,7 +2,7 @@ import * as T from 'three';
 import type {AtelierPack,AtelierPart} from './ateliers-blender.ts';
 import {constructionDeadline} from './construction-blender.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
-import {atSea,dist,type State} from './world.ts';
+import {atSea,dist,benchPhysicalII,type State} from './world.ts';
 
 export type AtelierKind='etabli'|'casier'|'caillebotis';
 export type AtelierStatus='attente'|'chargement'|'indisponible'|'blender';
@@ -17,7 +17,7 @@ export function atelierVariant(kind:AtelierKind,up:boolean,models:Models):{part:
 export function atelierAssetBarrier(s:State,ready:{bench:boolean;pack:boolean;casier:boolean;triangles?:boolean},excursion:boolean){
   if(excursion||atSea(s))return false;
   return s.buildings.some(b=>legacyBuildingShore(b)===s.region&&dist(b,s.player)<=6&&
-    (b.kind==='casier'?!ready.casier:b.kind==='caillebotis'&&b.angleSol!==undefined?!ready.triangles:b.floorBearing?!ready.pack:b.kind==='etabli'&&!(ready.bench||s.atelier?.bench2&&ready.pack)));
+    (b.kind==='casier'?!ready.casier:b.kind==='caillebotis'&&b.angleSol!==undefined?!ready.triangles:b.floorBearing?!ready.pack:b.kind==='etabli'&&!(ready.bench||benchPhysicalII(s,b)&&ready.pack)));
 }
 
 /** Retry is manual; a late completion has no renderer owner. */

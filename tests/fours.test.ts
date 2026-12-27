@@ -22,10 +22,10 @@ function sailToGoulet(s:ClochesSession){const w=s.world;assert.equal(w.region,'h
 function sailBackCloches(s:ClochesSession,route:ChalkJourney){const {dock,bypass,south,side,x,cap}=route;assert.equal(s.world.region,'shoal');assert.ok(interactClochesSession(s).ok);[bypass,south,{x,z:40},{x,z:46}].forEach(p=>row(s,p));assert.equal(interactClochesSession(s).why,'Tu prends la passe.');[{x:x+side*4.1,z:48.2},cap,{x,z:57.3}].forEach(p=>row(s,p));assert.ok(interactClochesSession(s).ok);return s;}
 function firstPair(seed:number){let route=journey(seed),s=route.session,sites=forgeSites(seed);assert.equal(ferrureStock(s),0);assert.equal(forgeAction(s),null);assert.equal(s.ferrage,undefined);assert.equal(JSON.parse(saveClochesSession(s)).version,7);refused(s);
  walkCloches(s,{x:sites.four.x,z:sites.latte.z-2},.8); // west side, no pose injection
- s=actAt(s,sites.latte,'latte');assert.equal(s.world.bag.bois,1);assert.equal(JSON.parse(saveClochesSession(s)).version,9);assert.equal(futureCarnet(saveClochesSession(s)),true);assert.equal(futureClochesSession(saveClochesSession(s)),false);refused(s);count(s);
+ s=actAt(s,sites.latte,'latte');assert.equal(s.world.bag.bois,2);assert.equal(JSON.parse(saveClochesSession(s)).version,9);assert.equal(futureCarnet(saveClochesSession(s)),true);assert.equal(futureClochesSession(saveClochesSession(s)),false);refused(s);count(s);
  s=actAt(s,sites.tas,'prepare');assert.equal(s.ferrage?.work,'cold');count(s);refused(s);
  approachFoursPost(s,'form');assert.equal(forgeAction(s)?.ready,false);refused(s);
- s=actAt(s,sites.four,'heat');assert.equal(s.world.bag.bois,0);assert.equal(s.ferrage?.work,'prepared');count(s);refused(s);
+ s=actAt(s,sites.four,'heat');assert.equal(s.world.bag.bois,1);assert.equal(s.ferrage?.work,'prepared');count(s);refused(s);
  s=actAt(s,sites.enclume,'form');assert.equal(s.ferrage?.work,null);assert.equal(ferrureStock(s),1);count(s);refused(s);return {...route,session:s,sites};}
 for(const seed of [42,233])test('première paire payée par la vraie latte, retour et mur sur vrais appuis puis restitution '+seed,()=>{
  let route=firstPair(seed),s=route.session;const before=saveClochesSession(s);assert.equal(placeFerrure(s,{x:0,z:0},0).ok,false);assert.equal(saveClochesSession(s),before);
@@ -45,9 +45,9 @@ test('choix abri local sans feu gratuit, reprise et second voyage avec bois rée
  let wet=resume(s);wet.world.t=1550;wet.world.player.temp=60;const witness=resume(wet);assert.ok(interactClochesSession(wet).ok);assert.equal(wet.ferrage?.shelterInstalled,true);assert.equal(wet.ferrage?.hearthLit,false);assert.equal(ferrureStock(wet),0);count(wet);assert.deepEqual(forgeWarmth(wet),{covered:true,fire:false});
  for(let i=0;i<60;i++){stepClochesSession(wet,1/60,idle);stepClochesSession(witness,1/60,idle);}assert.ok(wet.world.player.temp>witness.world.player.temp);assert.equal(wet.world.player.hp,100);
  // The progression path keeps the real unmodified time of the journey, not the wet laboratory fixture.
- assert.ok(interactClochesSession(s).ok);assert.equal(s.ferrage?.hearthLit,false);refused(s);count(s);s=resume(s);approachFoursPost(s,'heat');assert.deepEqual(forgeWarmth(s),{covered:false,fire:false});
- s=retourFoursRivage({...route,session:s});gatherAtHome(s.world,'bois',2);sailToGoulet(s);sailBackCloches(s,route);
- assert.equal(s.ferrage?.shelterInstalled,true);s=actAt(s,route.sites.abri,'light');assert.equal(s.world.bag.bois,1);assert.deepEqual(forgeWarmth(s),{covered:true,fire:true});
+ assert.ok(interactClochesSession(s).ok);assert.equal(s.ferrage?.hearthLit,false);count(s);s=actAt(s,p,'light');assert.equal(s.world.bag.bois,0);assert.equal(s.ferrage?.hearthLit,true);refused(s);s=resume(s);approachFoursPost(s,'heat');assert.deepEqual(forgeWarmth(s),{covered:false,fire:false});
+ s=retourFoursRivage({...route,session:s});gatherAtHome(s.world,'bois',1);sailToGoulet(s);sailBackCloches(s,route);
+ assert.equal(s.ferrage?.shelterInstalled,true);approachFoursPost(s,'light');assert.equal(s.world.bag.bois,1);assert.deepEqual(forgeWarmth(s),{covered:true,fire:true});
  s=actAt(s,route.sites.tas,'prepare');s=actAt(s,route.sites.four,'heat');s=actAt(s,route.sites.enclume,'form');assert.equal(ferrureStock(s),1);assert.equal(s.world.bag.bois,0);assert.equal(s.ferrage?.rawLeft,1);count(s);resume(s);
 });
 test('version 9 stricte et secours/slots : ancien primaire ne masque pas un vrai carnet de forge',()=>{
@@ -162,4 +162,9 @@ test('reprise exacte du carnet de la sortie comparative : deux traces, abri rest
  assert.deepEqual(forgeWarmth(s),{covered:true,fire:false});
  assert.equal(forgeAction(s)?.kind,'light');assert.equal(forgeAction(s)?.ready,false);
  refused(s);
+});
+
+test('chutes groupées : capacité atomique et ancien stock déjà pris ne réapparaît jamais',()=>{
+ const s=readClochesSession(fixtureEtapesFours(42).latte)!;s.world.bag.bois=1_000_000-1;const before=saveClochesSession(s);assert.equal(useForge(s,'latte').ok,false);assert.equal(saveClochesSession(s),before);
+ const old=readClochesSession(readFileSync(new URL('./fixtures/fours-abri-neutre.v9.json',import.meta.url),'utf8'))!;const bytes=saveClochesSession(old);approachFoursPost(old,'latte');assert.equal(forgeAction(old),null);const beforeTake=saveClochesSession(old);assert.equal(useForge(old,'latte').ok,false);assert.equal(saveClochesSession(old),beforeTake);assert.equal(old.world.bag.bois,0);assert.equal(JSON.parse(bytes).cloches.ferrage.latteTaken,true);
 });
