@@ -26,6 +26,8 @@ const chantierPolicy=(provider:ExpeditionCodecProvider):PairPolicy=>({
  stable(raw){const r=readNativeMassifChantierSave(raw,provider);if(r.kind!=='composite'||!r.session.massifChantier)throw Error('Carnet Chantier v11 requis.');return r.session;},
  forward(old,next){return !!old.massifChantier&&!!next.massifChantier&&(old.massifChantier.phase!=='restaure'||next.massifChantier.phase==='restaure')&&campPolicy(provider).forward(old,next);}
 });
+/** Pure historical chantier forward relation for already-qualified native copies. */
+export const nativeMassifChantierForward:PairPolicy['forward']=(older,newer)=>chantierPolicy(legacyExpeditionCodec).forward(older,newer);
 export const MASSIF_CHANTIER_LAB_DB='duskvarn-lab-native-massif-chantier-v11';
 export const readMassifChantierLabCopies=(row:ExpeditionRecord,provider:ExpeditionCodecProvider=legacyExpeditionCodec)=>readLabPair(row,chantierPolicy(provider));
 export const createMassifChantierLabIndexedDriver=(factory?:IDBFactory)=>createLabIndexedDriver(MASSIF_CHANTIER_LAB_DB,factory);

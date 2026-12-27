@@ -211,12 +211,20 @@ export function saveIdentifiedExpedition(s:ExpeditionSession,provider:Expedition
   check();return raw;
  }
  const massif=bound.identity.stage==='massif';
- // The complete native graph is scoped to this one chantier save. It guards
- // same-byte ref replacements and nonserialized native facts during callbacks.
- // Legitimate native docking/camp/chantier actions may replace modules BEFORE
- // the save; there is no lifetime freeze of the admitted session.
- const facts=massif?captureFrozenNativeFacts(s):null;
- if(massif&&!facts)throw Error('État natif Massif non qualifié.');
+ // Only the actual paid native module (or its already qualified original
+ // bytes) selects the stricter witness for Dent. Reading descriptor values
+ // avoids evaluating a module accessor; the original hint grants no codec
+ // capability and may only demand the stronger proof.
+ const j6Field=bound.identity.stage==='dent'?Object.getOwnPropertyDescriptor(bound.world,'j6'):undefined;
+ if(j6Field&&!Object.hasOwn(j6Field,'value'))throw Error('État natif identifié non qualifié.');
+ const j6=j6Field?.value,versionField=j6&&typeof j6==='object'?Object.getOwnPropertyDescriptor(j6,'version'):undefined;
+ if(versionField&&!Object.hasOwn(versionField,'value'))throw Error('État natif identifié non qualifié.');
+ const paidDent=bound.identity.stage==='dent'&&(versionField?.value===2||expeditionNeedsJ6(bound.raw));
+ const fullFacts=massif||paidDent;
+ // A complete graph is scoped to this one qualified save, never a cache or
+ // lifetime freeze. Legitimate native actions may replace modules BEFORE it.
+ const facts=fullFacts?captureFrozenNativeFacts(s):null;
+ if(fullFacts&&!facts)throw Error('État natif identifié non qualifié.');
  const shape=()=>identifiedExpeditions.get(s)===bound&&bound.core===s.cloches&&bound.world===s.cloches.world&&bound.seed===s.cloches.world.seed&&
   (massif?!!s.dent?.seen&&!!s.massif&&!!s.massifCamp&&!!s.massifChantier:bound.identity.stage==='dent'&&!!s.dent&&!s.massif&&!s.massifCamp&&!s.massifChantier)&&!clochesIdentityOf(s.cloches)&&
   (s.activated===true)===bound.activated&&!!s.moulin===bound.hasMoulin;
@@ -230,7 +238,7 @@ export function saveIdentifiedExpedition(s:ExpeditionSession,provider:Expedition
  };
  const frozen=snapshot(),dent=s.dent,machine=s.moulin;let stale=false;
  const check=()=>{
-  try{if(!stale&&(!massif||facts!())&&shape()&&s.dent===dent&&s.moulin===machine&&(massif||snapshot()===frozen))return;}
+  try{if(!stale&&(!fullFacts||facts!())&&shape()&&s.dent===dent&&s.moulin===machine&&(fullFacts||snapshot()===frozen))return;}
   catch{/* A malformed transient state cannot become a durable snapshot. */}
   stale=true;throw Error('Carnet identifié modifié pendant la sauvegarde.');
  };
@@ -241,9 +249,9 @@ export function saveIdentifiedExpedition(s:ExpeditionSession,provider:Expedition
  if(payload!==frozen)throw Error('Carnet identifié modifié pendant la sauvegarde.');
  const raw=payload===bound.payload?bound.raw:encodeIdentityEnvelope(bound.identity,payload);
  if(!expeditionCodecCurrent(guarded,raw))throw Error('Modèles Mezzanine non admis : carnet préservé.');
- // No provider callback after the final exact native observation. The
- // chantier uses the complete graph instead of reserializing at each nested
- // callback, but still requires the exact native payload at the final boundary.
- check();if(massif&&snapshot()!==frozen)throw Error('Carnet identifié modifié pendant la sauvegarde.');
- if(massif)check();return raw;
+ // No provider callback after the final exact native observation. Paid
+ // Dent and chantier use the complete graph rather than reserializing at
+ // every nested callback, but still require the exact native payload here.
+ check();if(fullFacts&&snapshot()!==frozen)throw Error('Carnet identifié modifié pendant la sauvegarde.');
+ if(fullFacts)check();return raw;
 }

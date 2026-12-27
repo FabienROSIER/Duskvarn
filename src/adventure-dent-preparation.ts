@@ -488,7 +488,8 @@ export function createIdentifiedDentResume(dentRepo:IdentifiedDentRepository,mas
   }
  }
  function cancel(){const a=pending;if(!a)return;a.cancelled=true;a.handoff?.claim?.retire();disposeCandidate(a);}
- return Object.freeze({open,cancel,current:()=>active&&retainedTarget(active.attempt)?inspectMountedIdentifiedDent(active.owner):null});
+ function invalidatePage(){cancel();ownership.invalidatePage();if(active)void active.owner.abandon().catch(()=>{});}
+ return Object.freeze({open,cancel,invalidatePage,current:()=>active&&retainedTarget(active.attempt)?inspectMountedIdentifiedDent(active.owner):null});
 }
 function refused(a:Attempt,reason:string):Outcome{return Object.freeze({kind:'refused',reason,checkpointAttempted:a.checkpointAttempted,checkpointed:a.checkpointed,sourceFrozen:a.gate.locked()});}
 
