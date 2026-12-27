@@ -1,0 +1,17 @@
+# A6 — addendum du propriétaire : aides à la construction facultatives
+
+Décision du 27/12/2026, 20h43–44 CET : Fabien a demandé si les aides à la construction différées seraient intéressantes, puis a répondu « Ok. » à la proposition. Intégration au cahier des charges A6 confirmée à l'utilisateur. Les neuf documents de consolidation originaux restent immuables. Cet addendum ne change pas l'ordre A0–A9 et n'autorise aucun travail prématuré sur A6.
+
+## Intention et choix
+La construction est un pilier, le plaisir doit venir de la conception du camp, non de lutter avec les commandes. Assisté et libre : le jeu propose, le joueur décide. Comparer à l'aide descriptive seule (moins d'effort technique mais ne corrige pas un placement difficile) et à l'auto-placement forcé (moins de gestes mais perte de liberté et erreurs non voulues). Retenir une aide facultative fondée sur les mécanismes réels et une validation volontaire. Cette décision étend AR07/DV18 sans changer les règles de support.
+
+## Cahier des charges à préciser sur code exact après A5
+- Aimantation des pièces compatibles et alignement précis contre les murs, à partir de véritables ancrages/contacts, choix de l'utilisateur et désactivation du mode assisté. Ne jamais repositionner une construction existante ni consommer de ressources sans validation.
+- Proposition d'orientation ou d'élément de jonction compatible (caillebotis triangulaire, angle, atelier contre une paroi), visible dans l'aperçu. Si plusieurs solutions, sélection explicite, pas de solution imposée. L'élément réellement posé et son prix doivent être clairs. Ne pas promettre un modèle absent : Blender requis pour tout nouveau modèle final, planche visuelle puis asset natif.
+- En cas de refus, raison en langage courant (appui, collision, passage, pied de rampe, hauteur, angle), montrer seulement une correction réellement valide quand il en existe une. Revalidation native détaillée à l'instant de pose et coût exact, aucune exception géométrique ou affaiblissement de stabilité.
+- Mode libre entièrement conservé, boutons PC/mobile cohérents, 44 px cible tactile, pas de popups masquant l'ouvrage. L'aperçu peut être annulé ou changé sans mutation. Ne pas multiplier les confirmations pour chaque pose déjà explicite.
+
+## Réception
+Tests PC et smartphone : caillebotis square/triangle dans angle aigu/droit/obtus, scierie contre mur et rotation inverse, porte/charnière non traversante, éléments de jonction sur supports et hauteurs, rampes/issue de mezzanine, accès casier et ancien carnet, ancrages invalides, manque ressource, changement de modèle, annulation et refus sans débit. L'aide proposée doit être posable réellement au moment du devis ; un blocage ne génère pas une suggestion fictive. Conserver anciennes poses/règles et performance. Tester compréhension spontanée et temps/gestes sur mêmes ouvrages assisté vs libre, liberté ressentie par humains; pas d'allégation plaisir démontré par code. Si aucune amélioration de l'assistance ne résiste aux tests, garder le mode libre + raison descriptive.
+
+Avant implémentation A6, auditer les fonctions et assets réellement présents, réutiliser snapping/rotation/carreaux d'angle existants, spécifier les nouvelles interactions et les critères exacts, présenter la solution si un choix du joueur reste structurant. Pas de solveur général imposé, pas nouvelle règle de simulation. Programmer uniquement après A0–A5 qualifiés, review indépendante et gate cumulative.
