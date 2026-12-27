@@ -426,11 +426,13 @@ export function makeIdentifiedDentRepository(driver:IdentifiedPairDriver,provide
    if(!claimBelongsToLease(claim,lease)||!claim.matches(identity.stageId,session,writerRef)||lease.slot()!==null||!sameIdentity(identityOf(session),identity))return failure('authority');
    const done=await claim.run(async live=>{
     let receipt=initial,revoked=false;const requiresJ6=[expected.primary,expected.backup,raw].some(expeditionNeedsJ6);
-    const owner=()=>{try{if(revoked||!live()||!claim.matches(identity.stageId,session,writerRef)||!lease.current()||lease.slot()!==null||!receipt.current()||!live()||!claim.matches(identity.stageId,session,writerRef)||!lease.current()){revoked=true;return false;}return true;}catch{revoked=true;return false;}};
-    const codec:ExpeditionCodecProvider=()=>{if(!owner())return {};const options=expeditionCodecOptions(provider);if(!owner()||(requiresJ6&&options.j6LiveLabCodec!==true)){revoked=true;return {};}return options;};
-    // codec itself checks the exact owner before AND after its only external
-    // provider call; do not repeat those two identical guards synchronously.
-    const current=()=>{codec();return !revoked;};
+    const owner=(deep:boolean)=>{try{if(revoked||!live()||!claim.matches(identity.stageId,session,writerRef)||!lease.current()||lease.slot()!==null||!(deep?receipt.current():receipt.codecCurrent())||!live()||!claim.matches(identity.stageId,session,writerRef)||!lease.current()){revoked=true;return false;}return true;}catch{revoked=true;return false;}};
+    const admission=(deep:boolean)=>{if(!owner(deep))return {};const options=expeditionCodecOptions(provider);if(!owner(deep)||(requiresJ6&&options.j6LiveLabCodec!==true)){revoked=true;return {};}return options;};
+    // The shallow callback guard is only for pure immutable-byte codec work.
+    // The actual async/physical authority edges all use deep current(), and
+    // pure preparation/readback qualification is bracketed by those edges.
+    const codec:ExpeditionCodecProvider=()=>admission(false);
+    const current=()=>{admission(true);return !revoked;};
     confirmCurrent=current;
     if(!current())return failure('authority');
     const candidate=await prepareIdentifiedDentRevision(expected,raw,info.profile,codec);
