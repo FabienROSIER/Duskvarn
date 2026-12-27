@@ -6,7 +6,7 @@ import {stageIdFor,parseIdentityEnvelope,type Identity,OUTER_COMPOSITE_MAX,PAIR_
 import {readIdentifiedDentSave,identityOf,sameIdentity} from './adventure-codec.ts';
 import {expeditionCodecCurrent,expeditionCodecOptions,expeditionNeedsJ6,expeditionJ6Forward,legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
-import {inspectPreparedDentTransition,beginPreparedDentCommit} from './adventure-dent-preparation.ts';
+import {inspectPreparedDentTransition,beginPreparedDentCommit,inspectMountedDentSave,beginMountedDentSave} from './adventure-dent-preparation.ts';
 import {claimBelongsToLease} from './adventure-ownership.ts';
 
 export type PairSeal=Readonly<{revision:number;parent:string|null;digest:string}>;
@@ -242,8 +242,37 @@ function insertGenesis(db:IDBDatabase,info:DriverInfo,row:SealedPair,current:()=
  });
 }
 
+/** Exact old id + unique origin CAS, including both copies and seals. No-op
+ * still needs an actual transaction completion; only changed native rows put. */
+function reviseExisting(db:IDBDatabase,info:DriverInfo,expected:SealedPair,candidate:PreparedDentRevision,current:()=>boolean):Promise<StorageUnknown|{kind:'revised'}>{
+ return new Promise(resolve=>{
+  let terminal=false,tx:IDBTransaction|undefined,matched=false;
+  const finish=(v:StorageUnknown|{kind:'revised'})=>{if(!terminal){terminal=true;clearTimeout(timer);close(db);resolve(v);}};
+  const abort=(reason:StorageUnknown['reason'])=>{finish(unknown(reason));try{tx?.abort()}catch{/* completed or uncertain */}};
+  const fail=()=>abort('error'),timer=setTimeout(()=>abort('timeout'),info.ms);db.onversionchange=()=>abort('shape');
+  try{
+   if(!current()){fail();return;}tx=db.transaction(STORE,'readwrite');tx.onabort=fail;tx.onerror=fail;
+   tx.oncomplete=()=>finish(matched&&current()?{kind:'revised'}:unknown('error'));
+   const store=tx.objectStore(STORE);if(store.keyPath!=='id'||store.autoIncrement||store.indexNames.length!==1||!store.indexNames.contains(INDEX)){abort('shape');return;}
+   const index=store.index(INDEX);if(index.keyPath!=='origin'||!index.unique||index.multiEntry){abort('shape');return;}
+   let byId:unknown,byOrigin:unknown,first=false,second=false;
+   const both=()=>{if(terminal||!first||!second)return;try{
+    if(!sameIdentifiedPair(byId,expected)||!sameIdentifiedPair(byOrigin,expected)){abort('collision');return;}
+    if(!current()||terminal){fail();return;}
+    if(candidate.unchanged){matched=true;return;}
+    const request=store.put(candidate.row);request.onerror=fail;
+    request.onsuccess=()=>{if(terminal)return;if(request.result!==expected.id||!current()){fail();return;}matched=true;};
+   }catch{fail();}};
+   if(!current()){fail();return;}
+   const q=store.get(expected.id),i=index.get(expected.origin);q.onerror=fail;i.onerror=fail;
+   q.onsuccess=()=>{if(terminal)return;byId=q.result;first=true;both();};i.onsuccess=()=>{if(terminal)return;byOrigin=i.result;second=true;both();};
+  }catch{fail();}
+ });
+}
+export type DentRevisionResult=Readonly<{kind:'committed';row:SealedPair;unchanged:boolean}>|Readonly<{kind:'refused'|'recovery';reason:'authority'|'codec'|'occupied'|StorageUnknown['reason']}>;
+
 export type DentGenesisResult=Readonly<{kind:'committed';row:SealedPair}>|Readonly<{kind:'refused'|'recovery';reason:'authority'|'codec'|'occupied'|StorageUnknown['reason']}>;
-export type IdentifiedDentRepository=Readonly<{stage:'dent';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>;exportExact:(row:SealedPair)=>Promise<string|null>;deriveOrdinary:(ticket:unknown,prepared:unknown)=>Promise<DentGenesisResult>}>;
+export type IdentifiedDentRepository=Readonly<{stage:'dent';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>;exportExact:(row:SealedPair)=>Promise<string|null>;deriveOrdinary:(ticket:unknown,prepared:unknown)=>Promise<DentGenesisResult>;reviseMounted:(ticket:unknown)=>Promise<DentRevisionResult>}>;
 export type IdentifiedMassifRepository=Readonly<{stage:'massif';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>}>;
 /** Exact first-commit provenance, not a row lookup or a general save permit.
  * These references are issued only by the actual outer committed ACK. */
@@ -265,6 +294,14 @@ export function inspectCommittedDentGenesis(result:unknown,ticket:unknown,prepar
 /** Caller must independently re-read both routes before cut, inside the actual
  * source claim. Consumption does not release a slot or mount the target. */
 export function consumeCommittedDentGenesis(result:unknown,ticket:unknown,prepared:unknown,repo:unknown):CommittedDentGenesisInspection|null{return accessCommittedDentGenesis(result,ticket,prepared,repo,true);}
+export type CommittedDentRevisionInspection=Readonly<{repo:IdentifiedDentRepository;ticket:unknown;identity:Identity;previous:SealedPair;row:SealedPair;unchanged:boolean}>;
+const committedRevisions=new WeakMap<object,{view:CommittedDentRevisionInspection;current:()=>boolean;checking:boolean}>();
+function accessCommittedDentRevision(result:unknown,ticket:unknown,repo:unknown,consume:boolean):CommittedDentRevisionInspection|null{
+ if(typeof result!=='object'||result===null)return null;const state=committedRevisions.get(result);if(!state||state.checking||state.view.ticket!==ticket||state.view.repo!==repo)return null;
+ state.checking=true;try{if(!state.current()){committedRevisions.delete(result);return null;}if(consume)committedRevisions.delete(result);return state.view;}catch{committedRevisions.delete(result);return null;}finally{state.checking=false;}
+}
+export function inspectCommittedDentRevision(result:unknown,ticket:unknown,repo:unknown):CommittedDentRevisionInspection|null{return accessCommittedDentRevision(result,ticket,repo,false);}
+export function consumeCommittedDentRevision(result:unknown,ticket:unknown,repo:unknown):CommittedDentRevisionInspection|null{return accessCommittedDentRevision(result,ticket,repo,true);}
 const dentRepos=new WeakMap<object,DriverInfo>(),massifRepos=new WeakMap<object,DriverInfo>();
 export function isIdentifiedDentRepository(value:unknown):value is IdentifiedDentRepository{return typeof value==='object'&&value!==null&&dentRepos.has(value);}
 export function isIdentifiedMassifRepository(value:unknown):value is IdentifiedMassifRepository{return typeof value==='object'&&value!==null&&massifRepos.has(value);}
@@ -375,6 +412,49 @@ export function makeIdentifiedDentRepository(driver:IdentifiedPairDriver,provide
     if(!confirmCurrent())return failure('authority');
     const view=Object.freeze({repo,ticket,prepared,identity,row:done.row});
     committedGenesis.set(done,{view,current:confirmCurrent,checking:false});
+   }
+   return done??failure('authority');
+  }catch{return failure('error');}
+ },async reviseMounted(ticket:unknown):Promise<DentRevisionResult>{
+  let attempted=false,confirmCurrent=()=>false;
+  const failure=(reason:Extract<DentRevisionResult,{kind:'refused'|'recovery'}>['reason']):DentRevisionResult=>Object.freeze({kind:attempted?'recovery':'refused',reason});
+  try{
+   const initial=inspectMountedDentSave(ticket);if(!initial||initial.repo!==repo||!identifiedReposShareCatalogue(repo,initial.massifRepo)||!initial.current())return failure('authority');
+   // Detached exact old row before first await: never infer it from new backup.
+   const expected=snapshot(initial.row);if(!expected)return failure('codec');
+   const {claim,lease,identity,session,writerRef,raw,massifRepo}=initial;
+   if(!claimBelongsToLease(claim,lease)||!claim.matches(identity.stageId,session,writerRef)||lease.slot()!==null||!sameIdentity(identityOf(session),identity))return failure('authority');
+   const done=await claim.run(async live=>{
+    let receipt=initial,revoked=false;const requiresJ6=[expected.primary,expected.backup,raw].some(expeditionNeedsJ6);
+    const owner=()=>{try{if(revoked||!live()||!claim.matches(identity.stageId,session,writerRef)||!lease.current()||lease.slot()!==null||!receipt.current()||!live()||!claim.matches(identity.stageId,session,writerRef)||!lease.current()){revoked=true;return false;}return true;}catch{revoked=true;return false;}};
+    const codec:ExpeditionCodecProvider=()=>{if(!owner())return {};const options=expeditionCodecOptions(provider);if(!owner()||(requiresJ6&&options.j6LiveLabCodec!==true)){revoked=true;return {};}return options;};
+    // codec itself checks the exact owner before AND after its only external
+    // provider call; do not repeat those two identical guards synchronously.
+    const current=()=>{codec();return !revoked;};
+    confirmCurrent=current;
+    if(!current())return failure('authority');
+    const candidate=await prepareIdentifiedDentRevision(expected,raw,info.profile,codec);
+    if(!candidate||!current())return failure('codec');
+    const prior=await reads.observe(identity.adventureId);
+    if(!current())return failure('authority');
+    if(prior.kind!=='observed'||!sameIdentifiedPair(expected,prior.row))return failure(prior.kind==='unknown'?prior.reason:'collision');
+    const sister=await massifRepo.lookup(identity.adventureId);
+    if(!current())return failure('authority');if(sister.kind!=='absent')return failure(sister.kind==='unknown'?sister.reason:'occupied');
+    const begun=beginMountedDentSave(ticket,repo);if(!begun)return failure('authority');attempted=true;receipt=begun;
+    if(receipt!==initial||!current())return failure('authority');
+    const opened=await openRead(info);if(opened.kind!=='open')return failure(opened.kind==='unknown'?opened.reason:'collision');
+    if(!current()){close(opened.db);return failure('authority');}
+    const wrote=await reviseExisting(opened.db,info,expected,candidate,current);if(wrote.kind!=='revised')return failure(wrote.reason);
+    if(!current())return failure('authority');const reread=await reads.observe(identity.adventureId);
+    if(!current()||reread.kind!=='observed'||!sameIdentifiedPair(candidate.row,reread.row))return failure(reread.kind==='unknown'?reread.reason:'collision');
+    const qualified=await readIdentifiedDentPair(reread.row,info.profile,codec);
+    if(!current()||qualified.kind!=='stable'||!sameIdentifiedPair(qualified.row,candidate.row))return failure('codec');
+    const m=await massifRepo.lookup(identity.adventureId);if(!current()||m.kind!=='absent')return failure(m.kind==='unknown'?m.reason:'occupied');
+    const final=await reads.observe(identity.adventureId);if(!current()||final.kind!=='observed'||!sameIdentifiedPair(final.row,candidate.row))return failure(final.kind==='unknown'?final.reason:'collision');
+    return Object.freeze({kind:'committed' as const,row:final.row,unchanged:candidate.unchanged});
+   });
+   if(done?.kind==='committed'){
+    if(!confirmCurrent())return failure('authority');const view=Object.freeze({repo,ticket,identity,previous:expected,row:done.row,unchanged:done.unchanged});committedRevisions.set(done,{view,current:confirmCurrent,checking:false});
    }
    return done??failure('authority');
   }catch{return failure('error');}

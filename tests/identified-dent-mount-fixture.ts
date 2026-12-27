@@ -31,7 +31,7 @@ export class PairBoundary {
      r.result=structuredClone(body());if(isAdd&&this.writeFault==='request-error'){r.onerror?.({});abort();}else {if(isAdd)this.beforeAddResult?.(name);r.onsuccess?.({});if(isAdd)this.afterAdd?.(name);}
     }catch{r.onerror?.({});abort();}finally{pending--;finish();}},0);return r;};
    tx.abort=abort;tx.objectStore=()=>({keyPath:state.keyPath,autoIncrement:false,indexNames:this.list(['origine']),index:()=>({keyPath:state.indexPath,unique:state.unique,multiEntry:false,get:(origin:string)=>request(()=>work.find(x=>x.origin===origin))}),
-    get:(id:string)=>request(()=>work.find(x=>x.id===id)),getAll:()=>request(()=>work),add:(record:any)=>{assert.equal(write,true);this.beforeAdd?.(name);return request(()=>{if(work.some(x=>x.id===record.id||x.origin===record.origin))throw Error('duplicate');work.push(structuredClone(record));inserted=true;return record.id;},true);}});
+    get:(id:string)=>request(()=>work.find(x=>x.id===id)),getAll:()=>request(()=>work),add:(record:any)=>{assert.equal(write,true);this.beforeAdd?.(name);return request(()=>{if(work.some(x=>x.id===record.id||x.origin===record.origin))throw Error('duplicate');work.push(structuredClone(record));inserted=true;return record.id;},true);},put:(record:any)=>{assert.equal(write,true);this.beforeAdd?.(name);return request(()=>{const i=work.findIndex(x=>x.id===record.id);if(i<0||work.some((x,j)=>j!==i&&x.origin===record.origin))throw Error('unexpected put');work[i]=structuredClone(record);inserted=true;return record.id;},true);}});
    return tx;
   };
   q.result=db;
