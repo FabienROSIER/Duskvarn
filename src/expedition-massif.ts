@@ -1,7 +1,7 @@
 /** Route-only native Massif LAB. No private LAB reader, inventory, secondary clock, UI or model. */
 import type {ExpeditionSession} from './expedition-session.ts';
 import {massifIsland,initialMassifProfile,type MassifProfile} from './massif-terrain.ts';
-import {nativeCampSite,nativeCampExposure} from './expedition-massif-camp.ts';
+import {nativeCampSite,nativeCampExposure,enableNativeCombe} from './expedition-massif-camp.ts';
 import {dentLeg,interactNativeDent} from './expedition-dent.ts';
 import {worldHeight,stepOffshoreClock,stepSeaThermalVitals,seaWeather,recoverDeathVitals,isWet,isNight,type State} from './world.ts';
 import {decodeNavigation,launch,tryDock,stepNavigation,navigationPose,type NavigationMap,type NavigationPorts,type NavigationState,type Dock,type Helm,type NavPoint} from './navigation.ts';
@@ -47,7 +47,7 @@ export function interactNativeMassif(s:ExpeditionSession){
  }
  const docked=tryDock(f.chart,f.ports,e.nav);
  if(!docked.ok)return no('Approche le mouillage à petite vitesse.');
- if(docked.dock.island==='shoal'){m.seen=true;m.trip={nav:docked.state,foot:docked.dock.land,wind:e.wind};return ok('Tu accostes au Massif.');}
+ if(docked.dock.island==='shoal'){const seen=m.seen,camp=s.massifCamp;m.seen=true;m.trip={nav:docked.state,foot:docked.dock.land,wind:e.wind};if(camp&&!camp.nodes){const arrival=enableNativeCombe(s,true);if(!arrival.ok){m.seen=seen;m.trip=e;s.massifCamp=camp;return arrival;}}return ok('Tu accostes au Massif.');}
  // Real shared Dent berth: the Massif dock AND the native Dent dock must accept this actual hull pose.
  const previous=s.dent!,oldTrip=previous.trip!,d=dentLeg(w),nav={...e.nav,lastDock:'shoal'} as const;
  const check=tryDock(d.chart,d.ports,nav);

@@ -44,10 +44,10 @@ for(const seed of [42,233])test('Cité '+seed+' : chantier réversible, des terr
   assert.equal((jeu.act(s) as {ok:boolean}).ok,true);
   assert.equal(JSON.parse(serialize(s)).cite,undefined);
   marche(s,appui);
-  assert.equal((jeu.act(s) as {ok:boolean}).ok,true); // Mettre le caisson sur ses appuis, sans encore changer le terrain.
-  assert.equal(jeu.canPlace(s,'feu',terrain).ok,false);
   assert.equal(jeu.fixerCaisson(s,'terrasses').ok,false);
-  assert.equal(jeu.act(s),'fixer-caisson');
+  const pre=jeu.serialize(s);assert.equal(jeu.act(s),'fixer-caisson');assert.equal(jeu.serialize(s),pre);
+  assert.equal(jeu.canPlace(s,'feu',terrain).ok,false);
+  assert.equal(jeu.fixerCaisson(jeu.restore(pre)!,'terrasses').ok,false);
   assert.equal(jeu.fixerCaisson(s,'ponton').ok,false);
   jeu.annulerFixation(s);
   assert.equal(jeu.fixerCaisson(s,'terrasses').ok,false);
@@ -81,7 +81,7 @@ function viseEnMer(s:State,vers:P){
 for(const seed of [42,233])test('Cité '+seed+' : le canot navigue vraiment jusqu’au ponton, y est amarré à la reprise puis en repart',()=>{
   const {s,w}=partie(seed);
   marche(s,w(41,8.5));marche(s,w(34,8.5));jeu.act(s);
-  marche(s,w(37,8.5));assert.equal((jeu.act(s) as {ok:boolean}).ok,true);
+  marche(s,w(37,8.5));
   assert.equal(jeu.act(s),'fixer-caisson');assert.equal(jeu.fixerCaisson(s,'ponton').ok,true);
   assert.equal(jeu.canPlace(s,'feu',w(37,13.4)).ok,false);
   marche(s,w(41,8.5));marche(s,w(41,0));
@@ -142,7 +142,7 @@ for(const seed of [42,233])test('P1a : jardin définitif seulement, plancher por
  const garden=w(37,13.7),quai=w(41,8.5);
  marche(s,quai);assert.equal(jeu.canPlace(s,'caillebotis',garden,0).ok,false);
  marche(s,w(34,8.5));assert.equal((jeu.act(s) as {ok:boolean}).ok,true);
- marche(s,w(42,8.5));assert.equal((jeu.act(s) as {ok:boolean}).ok,true);assert.equal(jeu.act(s),'fixer-caisson');
+ marche(s,w(42,8.5));assert.equal(jeu.act(s),'fixer-caisson');
  assert.equal(jeu.fixerCaisson(s,'terrasses').ok,true);marche(s,w(39,8.5));marche(s,w(39,13.7));
  // Old cosmetic board still legal by its historic center test, but cannot
  // turn into a walk-support crossing the garden's protected boundary.

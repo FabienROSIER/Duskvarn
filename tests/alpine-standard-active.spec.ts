@@ -52,6 +52,10 @@ test('genuine sealed Massif repair-ready row resumes in portrait, real purchase 
   await page.goto(entryUrl);
   const resume=page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true});await expect(resume).toBeEnabled();await resume.tap();
   const overlay=page.locator('#alpine-overlay'),scene=page.locator('#scene');await expect(overlay).toBeVisible();await expect(scene).toHaveAttribute('data-alpine-frame','massif');
+  await expect(overlay.getByRole('button',{name:'Activer la Combe'})).toHaveCount(0);
+  const journal=overlay.getByRole('button',{name:'Carnet',exact:true});await journal.tap();
+  const panel=overlay.getByRole('region',{name:'Carnet ordinaire'});await expect(panel.getByRole('img',{name:'Carte alpine · repères connus'})).toBeVisible();await expect(panel).toContainText('Combe');await expect(panel).toContainText('Mouillage');
+  expect(await row(page,dbName,initial.id)).toEqual(initial);await panel.getByRole('button',{name:'Fermer',exact:true}).tap();
   const repair=overlay.getByRole('button',{name:'Réparer · 3 bois'});await expect(repair).toBeEnabled();await repair.tap();
   await expect.poll(async()=>(await row(page,dbName,initial.id))?.revision).toBe(initial.revision+1);
   await expect(overlay.getByRole('status')).toContainText('Refuge réparé.');await expect(repair).toBeHidden();

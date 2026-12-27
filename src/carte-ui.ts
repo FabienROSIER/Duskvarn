@@ -1,3 +1,4 @@
+import {steleInscription} from './world.ts';
 import {atlasCloches,clochesLabelY,positionAtlasCloches} from './cloches-atlas.ts';
 import {nomsExcursion,presentationCloches,chooseClochesCap,type ClochesCap,type ClochesSession} from './cloches-session.ts';
 import {homeMapScale,inkRelief,mapAzimuth,mapHeading,mapRange,mapSheet,relayLotText,shoreRelays,shoalSheet} from './carnet.ts';
@@ -205,6 +206,7 @@ export function setupChart(panel:HTMLElement){
     }else{
       if(!legend.childElementCount)legend.textContent='Pas encore de repère. Approche-toi d’un lieu remarquable pour le noter.';
       note.textContent=me?'Distances à vol d’oiseau. Nord en haut.':'Ici, seuls les lieux déjà repérés sont indiqués.';
+      if(!goulet&&s.visits.ruins){const inscription=document.createElement('p');inscription.textContent=steleInscription(s);legend.append(inscription);}
     }
   }
   return (session:ClochesSession)=>{const s:State=session.world;active=session;relays.open=false;

@@ -1,6 +1,5 @@
 import {aiguillesService} from './aiguilles.ts';
 import {DIGUE_MANIVELLE,VEILLEMER_CLAIE,VEILLEMER_CORDAGE} from './aulnaie.ts';
-import {siteCite} from './cite.ts';
 import {islandToWorld,type footInteraction,type P,type State} from './world.ts';
 
 type FootGesture={kind:'use'|'pickup';target?:P};
@@ -17,11 +16,7 @@ export function footActionGesture(s:State,action:ReturnType<typeof footInteracti
   case 'digue-aulnaie':return local(DIGUE_MANIVELLE);
   case 'veillemer':return local(VEILLEMER_CLAIE);
   case 'veillemer-ponton':return local(VEILLEMER_CORDAGE);
-  case 'cite-caisson':{
-   const site=siteCite(s.seed),appui=s.chantierCite?.appui;
-   // Match the actual treuil / anneau / muret mesh anchors in cite-scene.
-   return local({x:appui?site.appuis[appui].x:site.halle.x,z:(appui?9.52:9.31)*site.sign});
-  }
+  case 'cite-caisson':return null;
   case 'cargo':case 'wait':case 'boat':case 'sailcloth':case 'stele':case 'vestige':case 'ville-aiguilles':case 'gather':case 'none':
    return null;
  }

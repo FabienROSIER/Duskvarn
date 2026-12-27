@@ -13,7 +13,7 @@ for(const seed of [42,233])test('Cloches : de l’ancien quai au nouveau et reto
  s.t=1040;s.dawn=s.shoalVisited=true;s.region='shoal';s.nav={version:1,mode:'moored',dock:'shoal'};
  const dock=s.chart.docks.shoal;Object.assign(s.player,dock.land);
  s.bag.bois=8;s.bag.pierre=6;
- assert.deepEqual(atlasCloches(clochesSession(s)),archipelagoSheet(s));
+ const firstAtlas=atlasCloches(clochesSession(s))!;assert.match(firstAtlas.explorationHint??'',/sud du Goulet.*passe.*nord/);const {explorationHint,...unchangedAtlas}=firstAtlas;assert.deepEqual(unchangedAtlas,archipelagoSheet(s));assert.equal(s.cite,undefined);
  const five=serialize(s);assert.equal(JSON.parse(five).version,5);assert.equal(saveClochesSession(readClochesSession(five)!),five);
  if(seed===233)s.buildings.push({id:'pose-1',kind:'porte',x:s.spawn.x,z:s.spawn.z,a:0,doorOpen:true});
  const old=serialize(s);assert.equal(JSON.parse(old).version,seed===233?6:5);

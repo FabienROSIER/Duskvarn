@@ -7,8 +7,7 @@ import {gearVisualStatus} from './hero-base-gear.ts';
 import {createSawmillMoveWitness} from './scierie-move-preview.ts';
 import {createCrateMoveWitness} from './casier-move-preview.ts';
 import type {BuildingMovePlan} from './world.ts';
-import {previewJ3Extension,footInteraction,islandToLocal} from './world.ts';
-import {siteCite} from './cite.ts';
+import {previewJ3Extension,footInteraction,lectureChantierCite} from './world.ts';
 import {makeJ3Pack,mountJ3,mountJ3Preview,clearJ3Preview,j3MountKey,j3PreviewKey} from './construction-j3-render.ts';
 import {planExtension,validateExtension} from './construction-extension.ts';
 import {makeJ2Pack,mountJ2,j2MountKey,clearJ2,j2PreviewKey,projectJ2Bounds,j2FrameCorrection,j2BoundsExposed} from './construction-j2-render.ts';
@@ -2524,7 +2523,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   let ordinaryCiteFrame:{world:State;anchor:T.Mesh}|null=null,ordinaryCiteSeen:T.Mesh|null=null;
   function ordinaryCiteParts(w:State){
     const model=citeAsset.model(),hall=halleAsset.model(),root=citeScene?.root;if(!model||!hall||!root||root.parent!==shoalScene||!root.visible||groundState!==w||footInteraction(w).kind!=='cite-caisson')return null;
-    const site=siteCite(w.seed),p=islandToLocal(w.seed,'shoal',w.player),anchorKey=!w.chantierCite?'CiteTreuilAppui':Math.hypot(p.x-site.appuis.ponton.x,p.z-site.appuis.ponton.z)<1.65?'CiteAnneauAppui':'CiteMuretAppui',anchorName=anchorKey==='CiteTreuilAppui'?'CiteTreuil':anchorKey==='CiteAnneauAppui'?'CiteAnneau':'CiteMuret';
+    const appui=lectureChantierCite(w);if(!appui)return null;const anchorKey=appui==='ponton'?'CiteAnneauAppui':appui==='terrasses'?'CiteMuretAppui':'CiteTreuilAppui',anchorName=anchorKey==='CiteTreuilAppui'?'CiteTreuil':anchorKey==='CiteAnneauAppui'?'CiteAnneau':'CiteMuret';
     const anchor=root.getObjectByName(anchorName),caisson=root.getObjectByName('CiteCaissonModele'),portique=root.getObjectByName('HallePortique');
     if(!(anchor instanceof T.Mesh)||anchor.parent!==root||!anchor.visible||anchor.geometry!==model[anchorKey].geometry||anchor.material!==model[anchorKey].material||!(caisson instanceof T.Mesh)||caisson.parent?.parent!==root||caisson.geometry!==model.CiteCaisson.geometry||caisson.material!==model.CiteCaisson.material||!(portique instanceof T.Mesh)||portique.parent!==root||portique.geometry!==hall.HallePortique.geometry||portique.material!==hall.HallePortique.material)return null;
     return {anchor,caisson,portique};

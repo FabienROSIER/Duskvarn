@@ -11,7 +11,7 @@ import {floorContains,floorSurface,supportFor,supportDependents,validateSupportG
 import {angleAigu,conflit,contour,resolveJoint,triangle,paroi,paroiFixe,type JointAnchor,type JointResolution} from './jonctions.ts';
 import {aulnaieDeck,veillemerDeck,VEILLEMER_CLAIE,VEILLEMER_CORDAGE,PONTON_AULNAIE,DIGUE_MANIVELLE,type DiguePosition} from './aulnaie.ts';
 import {aiguillesDeck,aiguillesService} from './aiguilles.ts';
-import {CONSEQUENCES_CITE,CHANTIER,dansChantierCite,dansJardinsCite,heightOuvrageCite,siteCite,
+import {CHANTIER,dansChantierCite,dansJardinsCite,heightOuvrageCite,siteCite,
   type ChantierCite,type CiteAchevee,type OuvrageCite} from './cite.ts';
 import {lisiereSite,stepLisiere,type Lisiere} from './bete-lisiere.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
@@ -2144,14 +2144,13 @@ export function footInteraction(s:State):FootInteraction{
   if(s.region==='shoal'&&s.shoalVisited&&!atSea(s)){
     const actionCite=lectureChantierCite(s);
     if(actionCite){
-      if(actionCite==='saisir')return {kind:'cite-caisson',label:'Saisir',hint:'Saisir le treuil du caisson'};
-      if(s.chantierCite?.appui===actionCite)return {kind:'cite-caisson',label:'Fixer',hint:actionCite==='ponton'?'Fixer le ponton · accostage en canot':'Fixer les terrasses · terrain à bâtir'};
-      return {kind:'cite-caisson',label:'Déplacer',hint:actionCite==='ponton'?'Ponton · accoster en canot':'Terrasses · bâtir à pied'};
+      if(actionCite==='saisir')return {kind:'cite-caisson',label:'Examiner',hint:'Examiner le treuil du caisson'};
+      return {kind:'cite-caisson',label:'Aperçu',hint:actionCite==='ponton'?'Ponton · accoster en canot':'Terrasses · bâtir à pied'};
     }
     if(!s.veillemerPassage&&!s.veillemerPonton&&dist(s.player,islandToWorld(s.seed,'shoal',VEILLEMER_CORDAGE))<.8)
-      return {kind:'veillemer-ponton',label:'Amarrer',hint:pontonChoiceBlocker(s)??'Libérer les Veillemer en amarrant la claie au ponton'};
+      return {kind:'veillemer-ponton',label:'Amarrer',hint:pontonChoiceBlocker(s)??'Amarrer la claie au ponton sud'};
     if(!s.veillemerPassage&&!s.veillemerPonton&&dist(s.player,islandToWorld(s.seed,'shoal',VEILLEMER_CLAIE))<1.1)
-      return {kind:'veillemer',label:'Libérer',hint:'Libérer le banc de Veillemer en abaissant la claie'};
+      return {kind:'veillemer',label:'Abaisser',hint:'Abaisser la claie en passerelle'};
     if(dist(s.player,islandToWorld(s.seed,'shoal',DIGUE_MANIVELLE))<1.6)
       return {kind:'digue-aulnaie',label:'Orienter',hint:s.aulnaieDigue==='oseraie'?'Orienter la digue vers la mare':'Orienter la digue vers l’oseraie'};
     const site=aiguillesService(s.seed);
@@ -2187,7 +2186,7 @@ export function footInteraction(s:State):FootInteraction{
   if(door){const label=door.doorOpen?'Fermer':'Ouvrir';return {kind:'porte',building:door,label,hint:label+' la porte'};}
   if(!n&&patelleOnLand(s)&&!s.shoalWindKnown&&dist(s.player,worldPatelleSite(s).relic)<1.65)
     return {kind:'vestige',label:'Étudier',hint:'Étudier le pare-vent de la crête'};
-  if(!n)return readyStation(s)??{kind:'none',label:'Agir',hint:'Explore le littoral et les sous-bois.'};
+  if(!n)return readyStation(s)??(s.region==='home'&&s.visits.ruins&&dist(s.player,s.ruins)<3.3?{kind:'stele',label:'Relire',hint:'Relire la stèle brisée'}:{kind:'none',label:'Agir',hint:'Explore le littoral et les sous-bois.'});
   const [label,hint]=({
     bois:s.axe?['Couper','Couper le bois']:['Ramasser','Ramasser du bois'],
     pierre:usesPick(s,n)?['Miner','Miner la pierre']:['Ramasser','Ramasser des pierres'],fibre:['Cueillir','Cueillir des fibres'],baies:['Cueillir','Cueillir des baies'],
@@ -2267,21 +2266,12 @@ export function context(s:State):string{
   if(v.action==='slow')return 'Ralentis pour accoster';
   return v.passage==='large'?'Suis les bouées du large':'Longe le récif côté abrité';
 }
-function lectureChantierCite(s:State):'saisir'|OuvrageCite|null{
-  if(s.cite||!s.shoalVisited||s.region!=='shoal'||atSea(s))return null;
+export function lectureChantierCite(s:State):'saisir'|OuvrageCite|null{
+  if(s.cite||!s.shoalVisited||s.region!=='shoal'||atSea(s)||s.j2?.on||j6On(s))return null;
   const site=siteCite(s.seed),p=islandToLocal(s.seed,'shoal',s.player);
-  if(!s.chantierCite)return dist(p,site.halle)<1.9?'saisir':null;
   if(dist(p,site.appuis.ponton)<1.65)return 'ponton';
   if(dist(p,site.appuis.terrasses)<1.65)return 'terrasses';
-  return null;
-}
-/** A visible appui is inactive until its own caisson is released at the treuil. */
-function caissonLieHint(s:State,foot:FootInteraction):string|null{
-  if(s.cite||s.chantierCite||!s.shoalVisited||s.region!=='shoal'||atSea(s)||
-    foot.kind!=='none'||foot.hint!=='Explore le littoral et les sous-bois.')return null;
-  const {appuis}=siteCite(s.seed),p=islandToLocal(s.seed,'shoal',s.player);
-  return dist(p,appuis.ponton)<1.65||dist(p,appuis.terrasses)<1.65?
-    'Caisson encore lié · délie-le au treuil.':null;
+  return dist(p,site.halle)<1.9?'saisir':null;
 }
 type AideOuvrage={hint:string}&({label:string;actionName:string}|{label?:never;actionName?:never});
 /** Local reading of already reachable mechanisms. No change to action, position or discoveries. */
@@ -2290,12 +2280,12 @@ export function aideOuvrageGoulet(s:State,foot=footInteraction(s)):AideOuvrage|n
   switch(foot.kind){
     case 'cite-caisson': {
       const position=lectureChantierCite(s);
-      if(position==='saisir')return {label:'Délier',actionName:'Délier le caisson',hint:'Le treuil délie le caisson, sans matériaux.'};
+      if(position==='saisir')return {label:'Examiner',actionName:'Examiner le treuil',hint:'Le treuil du caisson relie deux appuis, sans matériaux.'};
       if(!position)return null;
-      const name=position==='ponton'?'le ponton':'les terrasses';
-      if(s.chantierCite?.appui===position)return {label:'Fixer',actionName:'Fixer '+name,
+      const name=position==='ponton'?'du ponton':'des terrasses';
+      if(s.chantierCite?.appui===position)return {label:'Aperçu',actionName:'Aperçu '+name,
         hint:position==='ponton'?'Essai : ponton pour le canot. Rien n’est fixé.':'Essai : terrain à bâtir. Rien n’est fixé.'};
-      return {label:'Essayer',actionName:'Essayer '+name,hint:position==='ponton'?
+      return {label:'Aperçu',actionName:'Aperçu '+name,hint:position==='ponton'?
         'Anneau : ici, un ponton pour accoster en canot.':'Muret : ici, le caisson couperait l’eau pour bâtir.'};
     }
     case 'digue-aulnaie': {
@@ -2313,8 +2303,7 @@ export function aideOuvrageGoulet(s:State,foot=footInteraction(s)):AideOuvrage|n
     case 'none':
       // Do not steal a warning from the carrelet or name props from outside their immediate sites.
       if(foot.hint!=='Explore le littoral et les sous-bois.')return null;
-      const lie=caissonLieHint(s,foot);if(lie)return {hint:lie};
-      if(s.chantierCite&&!s.cite&&surLeChantierCite(s))return {hint:'Anneau près du treuil, muret bas au bout du même quai.'};
+      if(!s.cite&&surLeChantierCite(s))return {hint:'Anneau près du treuil, muret bas au bout du même quai.'};
       if(s.veillemerPassage&&dist(s.player,islandToWorld(s.seed,'shoal',VEILLEMER_CLAIE))<1.1)
         return {hint:'La claie relie les saules à pied. La digue pivote séparément.'};
       if(s.veillemerPonton&&dist(s.player,islandToWorld(s.seed,'shoal',VEILLEMER_CORDAGE))<.8)
@@ -2322,13 +2311,13 @@ export function aideOuvrageGoulet(s:State,foot=footInteraction(s)):AideOuvrage|n
   }
   return null;
 }
-export function annulerFixation(s:State){invalidateLocalSupply(s);if(s.chantierCite)delete s.chantierCite.confirmation;}
+export function annulerFixation(s:State){invalidateLocalSupply(s);delete s.chantierCite;}
 export function fixerCaisson(s:State,appui:OuvrageCite):Result{
   invalidateLocalSupply(s);
-  if(!s.chantierCite||s.chantierCite.appui!==appui||s.chantierCite.confirmation!==appui||lectureChantierCite(s)!==appui||heldCounterweight(s))
+  if(!s.chantierCite||s.chantierCite.appui!==appui||s.chantierCite.confirmation!==appui||lectureChantierCite(s)!==appui||heldCounterweight(s)||j6On(s)||s.j2?.on)
     return refused('Reviens à l’appui du caisson et confirme la fixation.');
   s.cite={ouvrage:appui};delete s.chantierCite;
-  return accepted('Quête principale terminée · '+CONSEQUENCES_CITE[appui]);
+  return accepted('Chapitre de la Cité accompli · '+(appui==='ponton'?'La passe est ouverte. Le canot peut accoster au ponton.':'Les terrasses sont asséchées et constructibles à pied.'));
 }
 export function act(s:State):Result|'voile'|'fixer-caisson'{
   invalidateLocalSupply(s);if(j6On(s))return refused('Redescends au sol pour agir.');
@@ -2337,11 +2326,11 @@ export function act(s:State):Result|'voile'|'fixer-caisson'{
   if(target.kind==='veillemer-ponton'){
     const blocked=pontonChoiceBlocker(s);if(blocked)return refused(blocked);
     s.veillemerPonton=true;
-    return accepted('Les Veillemer gagnent le large. La claie est amarrée au ponton sud de l’oseraie : tu peux y accoster en canot.');
+    return accepted('La claie est amarrée au ponton sud de l’oseraie : tu peux y accoster en canot. Les poissons s’écartent.');
   }
   if(target.kind==='veillemer'){
     s.veillemerPassage=true;
-    return accepted('Les Veillemer filent vers le large. La claie couchée forme un passage sec vers l’oseraie.');
+    return accepted('La claie couchée forme un passage sec vers l’oseraie. Les poissons s’écartent.');
   }
   if(target.kind==='digue-aulnaie'){
     s.aulnaieDigue=s.aulnaieDigue==='oseraie'?'mare':'oseraie';
@@ -2352,19 +2341,12 @@ export function act(s:State):Result|'voile'|'fixer-caisson'{
   if(target.kind==='cite-caisson'){
     const action=lectureChantierCite(s);
     if(!action)return refused('Approche du chantier.');
-    if(action==='saisir'){
-      s.chantierCite={};
-      return accepted('Caisson délié. Approche l’anneau en cuivre ou le muret pour essayer.');
-    }
-    if(s.chantierCite?.appui===action){
-      s.chantierCite.confirmation=action;
-      return 'fixer-caisson';
-    }
-    s.chantierCite={appui:action};
-    return accepted('Caisson en place, pas fixé. '+CONSEQUENCES_CITE[action]);
+    if(action==='saisir')return accepted('Deux appuis : anneau en cuivre pour le ponton, muret pour les terrasses. Rien n’est déplacé.');
+    s.chantierCite={appui:action,confirmation:action};
+    return 'fixer-caisson';
   }
   if(target.kind==='service-aiguilles'){s.aiguillesServiceOpen=true;return accepted('Le tablier relie les deux rives. Le retour reste ouvert.');}
-  if(target.kind==='ville-aiguilles'){s.aiguillesCitySeen=true;return accepted('Des toits sous la mer. Duskvarn : la cloche vient de la ville noyée.');}
+  if(target.kind==='ville-aiguilles'){s.aiguillesCitySeen=true;return accepted('Des toits sous la mer. Duskvarn : la cloche vient de la ville noyée.'+(s.visits.ruins?' La stèle évoquait les gardiens des îles.':''));}
   if(target.kind==='porte'){
     const b=target.building;
     if(!doorCanMove(s,b))return refused('Dégage le passage de la porte.');
@@ -2381,15 +2363,15 @@ export function act(s:State):Result|'voile'|'fixer-caisson'{
   if(target.kind==='install-sail')return installSail(s);
   if(target.kind==='stele'){
     s.visits.ruins=true;
-    return accepted('Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »');
+    return accepted(steleInscription(s));
   }
   if(target.kind==='vestige'){
     s.shoalWindKnown=true;
     return accepted('Pare-vent : au Goulet, une palissade au nord de toi, en travers du vent, ralentit le froid. Elle ne remplace ni un toit ni un feu.');
   }
-  const lie=caissonLieHint(s,target);if(lie)return refused(lie);
   return gather(s);
 }
+export function steleInscription(s:State){return 'Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »'+(s.aiguillesCitySeen?' La cloche vient de la ville noyée. Les gardiens dont parle la stèle seraient-ils liés à Duskvarn ?':'');}
 function axeObjective(s:State){
   const missing=resources.filter(k=>s.bag[k]<toolsCost[k]);
   return 'Fabrique une hache · '+(missing.length?'manque '+missing.map(k=>(toolsCost[k]-s.bag[k])+' '+names[k]).join(', '):'les matériaux sont prêts');

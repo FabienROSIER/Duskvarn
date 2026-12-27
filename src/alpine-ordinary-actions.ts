@@ -1,3 +1,4 @@
+import {atlasCloches} from './cloches-atlas.ts';
 /** Native field actions available while the sealed composite visits the
  * ordinary world. No second State, recipe table, payment or simulation.
  * Commands are data, not caller-issued callbacks. Equipment acquisition and
@@ -40,5 +41,5 @@ export function applyOrdinaryFieldCommand(s:ExpeditionSession,command:OrdinaryFi
  * visibility rules. It never advances a mission or reveals hidden markers. */
 export function ordinaryJournalSnapshot(s:ExpeditionSession){
  const v=presentationNativeAlpineOrdinary(s);if(!v)return null;const w=s.cloches.world;
- return {objective:objective(w),context:aideOuvrageGoulet(w)?.hint??context(w),local:v.atSea?null:w.region==='shoal'?shoalSheet(w):mapSheet(w,new Set(w.seen)),atlas:archipelagoSheet(w),region:w.region,atSea:v.atSea};
+ return {objective:objective(w),context:aideOuvrageGoulet(w)?.hint??context(w),local:v.atSea?null:w.region==='shoal'?shoalSheet(w):mapSheet(w,new Set(w.seen)),atlas:atlasCloches(s.cloches),region:w.region,atSea:v.atSea};
 }

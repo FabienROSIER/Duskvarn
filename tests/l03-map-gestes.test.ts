@@ -47,11 +47,11 @@ for(const seed of [42,233,317])test('L02 véritables gestes locaux et observatio
  const city=siteCite(seed);s.aiguillesServiceOpen=true;s.aiguillesCitySeen=true;
  Object.assign(s.player,islandToWorld(seed,'shoal',city.halle));
  const treuil=footInteraction(s);assert.equal(treuil.kind,'cite-caisson');assert.equal(typeof act(s),'object');
- assert.deepEqual(footActionGesture(s,treuil),{kind:'use',target:islandToWorld(seed,'shoal',{x:34,z:9.31*city.sign})});
+ assert.equal(footActionGesture(s,treuil),null);
  for(const appui of ['ponton','terrasses'] as const){
   Object.assign(s.player,islandToWorld(seed,'shoal',city.appuis[appui]));
-  const t=footInteraction(s);assert.equal(t.kind,'cite-caisson');assert.equal(typeof act(s),'object');
-  assert.deepEqual(footActionGesture(s,t),{kind:'use',target:islandToWorld(seed,'shoal',{x:city.appuis[appui].x,z:9.52*city.sign})});
+  const t=footInteraction(s);assert.equal(t.kind,'cite-caisson');assert.equal(act(s),'fixer-caisson');
+  assert.equal(footActionGesture(s,t),null);
  }
  assert.equal(footActionGesture(s,{kind:'stele',label:'Lire',hint:''}),null);
  assert.equal(footActionGesture(s,{kind:'vestige',label:'Étudier',hint:''}),null);

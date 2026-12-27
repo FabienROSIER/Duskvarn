@@ -103,13 +103,16 @@ export function nativeCampExposure(s:ExpeditionSession,f:MassifSite,p:NavPoint,w
  const e=f.exposure(p,wind),g=s.massifCamp?.nodes?derive(s,base(s))?.geo:undefined;
  return {...e,covered:e.covered||covered(f,g?.roof,p),fire:!!g?.fire&&nativeCampFireBurns(s)&&dist(p,g.fire)<5.4};
 }
-export function enableNativeCombe(s:ExpeditionSession,explicit:boolean){
- const m=s.massifCamp,p=foot(s);if(explicit!==true||!m||m.nodes||!p)return no('activation','Combe explicite au vrai quai requise.');
- const f=base(s);if(dist(p,f.dock.land)>3||!f.standable(p))return no('quai','Reste au vrai quai sûr.');
+export function previewNativeCombe(s:ExpeditionSession){
+ const m=s.massifCamp,p=foot(s);if(!m||m.nodes||!p)return no('activation','Combe déjà connue ou arrivée à pied requise.');
+ const f=base(s);if(!nativeCampSite(s).standable(p))return no('quai','Reste sur un sol sûr.');
  const g=combeGeometry(f);if([...g.resources,...g.decorative].some(n=>!f.standable(n)))return no('terrain','Ressources hors sol.');
- const next={...m,nodes:g.resources.map(n=>({...n}))},old=s.massifCamp;s.massifCamp=next;
- if(!nativeCampSite(s).standable(p)){s.massifCamp=old;return no('collision','Combe occupée.');}
- return {ok:true as const,why:'Combe accessible.'};
+ const next={...m,nodes:g.resources.map(n=>({...n}))};
+ if(!nativeCampSite({...s,massifCamp:next}).standable(p))return no('collision','Écarte-toi des ressources.');
+ return {ok:true as const,why:'Combe accessible.',next};
+}
+export function enableNativeCombe(s:ExpeditionSession,explicit:boolean){
+ if(explicit!==true)return no('activation','Arrivée non confirmée.');const plan=previewNativeCombe(s);if(!plan.ok)return plan;s.massifCamp=plan.next;return {ok:true as const,why:plan.why};
 }
 function reachable(s:ExpeditionSession,p:NavPoint,n:Node){
  if(n.left<=0||dist(n,p)>2.65)return false;
@@ -124,7 +127,7 @@ export function gatherNativeCombe(s:ExpeditionSession,id?:string){
  return applySelectedResourceGather(w,planSelectedResourceGather(w,n));
 }
 export function previewNativeMassifCamp(s:ExpeditionSession,kind:CampKind,p:NavPoint,a=0){
- const walker=foot(s),m=s.massifCamp;if(!walker||!m?.nodes)return no('foot','Accoste et active la Combe.');
+ const walker=foot(s),m=s.massifCamp;if(!walker||!m?.nodes)return no('foot','Accoste au Massif et retrouve la Combe.');
  if(!finite(p)||!Number.isFinite(a)||!['toit','feu'].includes(kind))return no('invalid','Pose invalide.');
  if(dist(p,walker)>6)return no('reach','Approche le chantier.');
  if(nativeChantierConflict(s,p,kind==='toit'?a:0,kind==='toit'?1.85:.48,kind==='toit'?1.34:.48))return no('obstacle','Préserve les appuis du chantier ancien.');
