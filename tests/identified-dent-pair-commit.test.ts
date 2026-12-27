@@ -153,14 +153,14 @@ test('late initialization after target timeout aborts upgrade, never manufacture
 
 
 test('genuine paid J6 ordinary route qualifies Dent commit; dynamic revoke at real target transaction prevents any add',async()=>{
- const {makeJ6MassifCrossFixture}=await import('./j6-massif-cross-fixture.ts'),paid=await makeJ6MassifCrossFixture();
+ const {makeJ6OrdinaryDentGateFixture}=await import('./j6-massif-cross-fixture.ts'),paid=makeJ6OrdinaryDentGateFixture();console.log('actual paid outward Dent gate',paid.steps);
  const {encodeIdentityEnvelope}=await import('../src/adventure-identity.ts');const {identifiedDentFixture,dentFixtureIdentity}=await import('./identified-dent-preparation-fixture.ts');
  const db=new PairBoundary();
  for(const [i,uuid] of U.slice(0,2).entries()){
   let admitted=true;const provider=()=>admitted?{j6LiveLabCodec:true as const}:{};const pair=repos(db,10000,provider),identity=dentFixtureIdentity(uuid);
-  const f=await identifiedDentFixture({...pair,uuid,raw:encodeIdentityEnvelope(identity,paid.ordinaryPrior),backupRaw:encodeIdentityEnvelope(identity,paid.ordinaryBackup),codec:provider,j6Enabled:true,advance:false});
-  try{const p=await f.prepare();assert.equal(p.kind,'prepared');const original=f.writer.acknowledged(f.storage);assert.ok(original);let adds=0;db.beforeAdd=()=>{adds++;};if(i===1)db.beforeWriteTransaction=()=>{admitted=false;};
-   const result=await pair.dentRepo.deriveOrdinary(p.ticket,p.prepared);assert.equal(result.kind,i===0?'committed':'recovery');assert.equal(adds,i===0?1:0);assert.equal(db.names.get(dentName)?.rows.length,1);assert.deepEqual([f.storage.getItem(f.address.primary),f.storage.getItem(f.address.backup)],[original.raw,original.backup]);
+  const f=await identifiedDentFixture({...pair,uuid,raw:encodeIdentityEnvelope(identity,paid.ordinaryPrior),backupRaw:encodeIdentityEnvelope(identity,paid.ordinaryBackup),codec:provider,j6Enabled:true,advance:false,modelTimeout:12000});
+  try{const before=performance.now(),p=await f.prepare();console.log('paid preparation',i,p.kind,p.kind==='refused'?p.reason:null,Math.round(performance.now()-before));assert.equal(p.kind,'prepared',JSON.stringify({iteration:i,outcome:p,counts:f.counts()}));const original=f.writer.acknowledged(f.storage);assert.ok(original);let adds=0;db.beforeAdd=()=>{adds++;};if(i===1)db.beforeWriteTransaction=()=>{admitted=false;};
+   const start=performance.now(),result=await pair.dentRepo.deriveOrdinary(p.ticket,p.prepared);console.log('paid target result',i,result.kind,'reason'in result?result.reason:null,Math.round(performance.now()-start));assert.equal(result.kind,i===0?'committed':'recovery',JSON.stringify({iteration:i,kind:result.kind,reason:'reason'in result?result.reason:null}));assert.equal(adds,i===0?1:0);assert.equal(db.names.get(dentName)?.rows.length,1);assert.deepEqual([f.storage.getItem(f.address.primary),f.storage.getItem(f.address.backup)],[original.raw,original.backup]);
    if(i===0){assert.equal((await pair.dentRepo.lookup(uuid)).kind,'stable');assert.equal(result.row.revision,1);}else{assert.equal((await pair.dentRepo.lookup(uuid)).kind,'absent');assert.equal((await pair.dentRepo.deriveOrdinary(p.ticket,p.prepared)).kind,'refused');}
   }finally{db.beforeWriteTransaction=undefined;await f.close();}
  }

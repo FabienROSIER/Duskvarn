@@ -1,5 +1,6 @@
 /** Identified ordinary owner/persistence only. No UI, catalogue mutation, new
  * save genesis, alpine admission, or authority to promote a historical copy. */
+import {captureFrozenNativeFacts} from './identified-native-facts.ts';
 import {slotAddress,type SlotAddress,type StorageProfile} from './adventure-storage.ts';
 import {type SlotBytes} from './carnet-ecriture.ts';
 import {parseIdentityEnvelope,type Identity} from './adventure-identity.ts';
@@ -17,6 +18,7 @@ function optionsOf(readOptions:()=>WindowEntry):WindowEntry{
  const o=readOptions();return {guardedEntry:o.guardedEntry===true,modelReady:o.modelReady===true,shuttersReady:o.shuttersReady===true,...(o.j6LiveLabCodec===true?{j6LiveLabCodec:true as const}:{})};
 }
 const codec=(entry:WindowEntry,j6:boolean)=>j6&&entry.j6LiveLabCodec?{j6LiveLabCodec:true as const}:{};
+const entryTuple=(e:WindowEntry)=>JSON.stringify([e.guardedEntry===true,e.modelReady===true,e.shuttersReady===true,e.j6LiveLabCodec===true]);
 function qualified(p:SlotBytes,id:Identity,entry:WindowEntry,j6:boolean,next?:string){
  if(p.raw===null)return false;
  const q=readIdentifiedCarnetBytes(p,entry,j6);
@@ -55,7 +57,7 @@ export type IdentifiedOrdinarySubject=Readonly<{mode:'identified';slotId:SlotAdd
 export type IdentifiedOrdinaryOwner=IdentifiedOrdinarySubject&Readonly<{epoch:object}>;
 type Hooks={subject:()=>IdentifiedOrdinarySubject|null;profile:StorageProfile;j6Enabled:boolean;entryOptions:()=>WindowEntry;mayFreeze:()=>boolean;pause:()=>void;checkpoint:(permit:symbol)=>boolean;resume:()=>void};
 type Checkpoint=Readonly<{generation:number;pair:Readonly<SlotBytes>}>;
-type SourceSnapshot=Checkpoint&Readonly<{raw:string}>;
+type SourceSnapshot=Checkpoint&Readonly<{raw:string;facts?:(()=>boolean);qualifiedTuple?:string}>;
 type Held={owner:IdentifiedOrdinaryOwner;baseline:SourceSnapshot;invalid:boolean;attempted:boolean;consumed:boolean;checkpointed:boolean;released:boolean;persistenceAttempted?:boolean;permit?:symbol;proof?:Checkpoint};
 const gates=new WeakSet<object>();
 export const isIdentifiedOrdinaryGate=(o:unknown):o is ReturnType<typeof createIdentifiedOrdinaryGate>=>!!o&&typeof o==='object'&&gates.has(o);
@@ -118,15 +120,30 @@ export function createIdentifiedOrdinaryGate(hooks:Hooks){
   try{
    const s=writers.get(owner.writer),phase=held;
    if(!s||!sameOwner(current(),owner)||!structuralCurrent(s,owner))return null;
-   const pair=Object.freeze({...s.remembered}),generation=s.generation,stamp=saveClochesPayload(s.session);
-   if(expected&&(expected.generation!==generation||!pairEqual(expected.pair,pair)))return null;
-   const stateCurrent=()=>held===phase&&structuralCurrent(s,owner)&&s.generation===generation&&pairEqual(s.remembered,pair)&&saveClochesPayload(s.session)===stamp;
+   const pair=Object.freeze({...s.remembered}),generation=s.generation,inherited=expected?.facts??phase?.baseline.facts;
+   if(expected&&(expected.generation!==generation||!pairEqual(expected.pair,pair))||inherited&&!inherited())return null;
+   const paid=s.session.world.j6?.version===2,facts=inherited??(paid?captureFrozenNativeFacts(s.session):null);
+   // The identified paid transfer must certify nonserialized native geometry.
+   // An unsupported graph cannot certify a freeze even with valid save bytes.
+   // Observe before a serializer can touch an unsupported data accessor.
+   if(barrierBusy==='freeze'&&paid&&!facts)return null;
+   const stamp=inherited?null:saveClochesPayload(s.session);
+   const stateCurrent=()=>held===phase&&structuralCurrent(s,owner)&&s.generation===generation&&pairEqual(s.remembered,pair)&&(facts?facts():saveClochesPayload(s.session)===stamp);
    const stat=()=>stateCurrent()&&exact(s.storage,s.address,pair)&&stateCurrent();
    function fresh(){if(!sameOwner(current(),owner)||!stat())throw Error('source changed');const o=optionsOf(hooks.entryOptions);if(!sameOwner(current(),owner)||!stat())throw Error('source changed');return o;}
    if(!stat())return null;
+   // Only the genuine Held baseline of a fully qualified paid native freeze
+   // can reuse its deterministic byte/pair qualification. The graph and actual
+   // bytes, owner, claim and dynamic provider are observed anew on both sides.
+   // A changed tuple gets full native qualification (a lost paid model refuses).
+   // Writer/ACK/post-ACK/precommit proof below never uses this memo.
+   if(phase&&expected===phase.baseline&&expected.facts&&expected.qualifiedTuple!==undefined){
+    const first=fresh(),last=fresh();if(!codec(first,j6).j6LiveLabCodec||!codec(last,j6).j6LiveLabCodec)return null;
+    if(entryTuple(first)===expected.qualifiedTuple&&entryTuple(last)===expected.qualifiedTuple&&stat())return expected;
+   }
    const raw=saveIdentifiedClochesSession(s.session,()=>codec(fresh(),j6)),entry=fresh();
    if(expected&&raw!==expected.raw||!qualified(pair,s.identity,entry,j6,raw)||saveIdentifiedClochesSession(s.session,()=>codec(entry,j6))!==raw||!stat())return null;
-   return Object.freeze({generation,pair,raw});
+   return Object.freeze({generation,pair,raw,...(facts?{facts,qualifiedTuple:entryTuple(entry)}:{})});
   }catch{return null;}
  }
  function freeze(owner:IdentifiedOrdinaryOwner){
@@ -144,13 +161,13 @@ export function createIdentifiedOrdinaryGate(hooks:Hooks){
   writing=true;let s:WriterState|undefined,authorized=false;
   try{
    if(!sameOwner(current(),owner))return false;
-   if(held){if(permit===undefined||held.permit!==permit||held.consumed||held.released||!frozen(owner))return false;held.consumed=true;delete held.permit;}
+   if(held){if(permit===undefined||held.permit!==permit||held.consumed||held.released||!frozen(owner))return false;if(held.baseline.facts&&!held.baseline.facts()){invalidate();return false;}held.consumed=true;delete held.permit;}
    else if(permit!==undefined)return false;
    s=writers.get(owner.writer);if(!s||!structuralCurrent(s,owner))return false;
    authorized=true;s.ack=false;
-   const w=s,original={...w.remembered},stamp=saveClochesPayload(w.session),phase=held;
+   const w=s,original={...w.remembered},stamp=saveClochesPayload(w.session),phase=held,facts=phase?.baseline.facts??(phase&&w.session.world.j6?.version===2?captureFrozenNativeFacts(w.session):null);
    let expected=original;
-   const stat=()=>structuralCurrent(w,owner)&&held===phase&&(!phase||!phase.invalid&&!phase.released)&&saveClochesPayload(w.session)===stamp;
+   const stat=()=>structuralCurrent(w,owner)&&held===phase&&(!phase||!phase.invalid&&!phase.released)&&(facts?facts():saveClochesPayload(w.session)===stamp);
    function boundary(){if(!sameOwner(current(),owner)||!stat()||!exact(w.storage,w.address,expected)||!stat())throw Error('source changed');}
    function freshOptions(){boundary();const entry=optionsOf(hooks.entryOptions);boundary();return entry;}
    boundary();
@@ -185,10 +202,10 @@ export function createIdentifiedOrdinaryGate(hooks:Hooks){
  function checkpointProof(owner:IdentifiedOrdinaryOwner,generation:number,expected?:Readonly<SlotBytes>):Checkpoint|null{
   try{
   const h=held,s=writers.get(owner.writer);
-  if(!h||!s||!h.consumed||h.released||!frozen(owner)||s.generation!==generation)return null;
+  if(!h||!s||!h.consumed||h.released||!frozen(owner)||s.generation!==generation||h.baseline.facts&&!h.baseline.facts())return null;
   const ack=owner.writer.acknowledged(s.storage);if(!ack||ack.raw===null||expected&&!pairEqual(expected,ack))return null;
-  const pair=Object.freeze({...ack}),stamp=saveClochesPayload(s.session);
-  const stateCurrent=()=>held===h&&!h.invalid&&!h.released&&structuralCurrent(s,owner)&&s.generation===generation&&s.ack&&pairEqual(s.remembered,pair)&&saveClochesPayload(s.session)===stamp;
+  const pair=Object.freeze({...ack}),stamp=saveClochesPayload(s.session),facts=h.baseline.facts??(s.session.world.j6?.version===2?captureFrozenNativeFacts(s.session):null);
+  const stateCurrent=()=>held===h&&!h.invalid&&!h.released&&structuralCurrent(s,owner)&&s.generation===generation&&s.ack&&pairEqual(s.remembered,pair)&&(facts?facts():saveClochesPayload(s.session)===stamp);
   const stat=()=>stateCurrent()&&exact(s.storage,s.address,pair)&&stateCurrent();
   function fresh(){if(!frozen(owner)||!stat())throw Error('checkpoint changed');const o=optionsOf(hooks.entryOptions);if(!frozen(owner)||!stat())throw Error('checkpoint changed');return o;}
    const current=saveIdentifiedClochesSession(s.session,()=>codec(fresh(),j6)),entry=fresh();
@@ -233,7 +250,7 @@ export function createIdentifiedOrdinaryGate(hooks:Hooks){
    // A clean failed pre-permit attempt may keep an unsaved native snapshot.
    // A consumed/failed checkpoint is not a thaw receipt; a successful one
    // requires its exact fresh ACK, with the original frozen native bytes.
-   const expected:SourceSnapshot|null=old.checkpointed&&old.proof?{...old.proof,raw:old.baseline.raw}:!old.consumed?old.baseline:null;
+   const expected:SourceSnapshot|null=old.checkpointed&&old.proof?{...old.proof,raw:old.baseline.raw,...(old.baseline.facts?{facts:old.baseline.facts}:{})}:!old.consumed?old.baseline:null;
    if(!expected||!sourceSnapshot(owner,expected)){invalidate();return;}
    held=null;hooks.resume();
    if(!sourceSnapshot(owner,expected)){held=old;invalidate();}

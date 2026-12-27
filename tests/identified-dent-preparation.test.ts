@@ -54,3 +54,44 @@ test('prepared authority rechecks actual bytes after the final live subject call
 test('last live subject callback cannot mutate exact prepared native candidate and still authorize current',async()=>{const r=repos(),f=await identifiedDentFixture({...r,advance:false});try{const p=await f.prepare();assert.ok(p.kind==='prepared');const q=inspectPreparedDentTransition(p.ticket,p.prepared)!;let count=0;f.setSubjectRead(()=>{count++;});assert.ok(q.current());const boundary=count;assert.ok(boundary>0);count=0;const wood=q.session.cloches.world.bag.bois;f.setSubjectRead(()=>{if(++count===boundary)q.session.cloches.world.bag.bois++;});const still=q.current();assert.ok(count>=boundary);assert.equal(q.session.cloches.world.bag.bois,wood+1);assert.equal(still,false);assert.equal(beginPreparedDentCommit(p.ticket,p.prepared,r.dentRepo),null);}finally{await f.close();}});
 
 test('last live subject callback cannot detach actual canonical actor carrier and still authorize prepared model',async()=>{const r=repos(),f=await identifiedDentFixture({...r,advance:false});try{const p=await f.prepare();assert.ok(p.kind==='prepared');const q=inspectPreparedDentTransition(p.ticket,p.prepared)!;let count=0;f.setSubjectRead(()=>{count++;});assert.ok(q.current());const boundary=count;assert.ok(boundary>0);assert.equal(f.rig.actorCarrier.parent,f.rig.scene);count=0;f.setSubjectRead(()=>{if(++count===boundary)f.rig.actorCarrier.removeFromParent();});const still=q.current();assert.ok(count>=boundary);assert.equal(f.rig.actorCarrier.parent,null);assert.equal(still,false);assert.equal(beginPreparedDentCommit(p.ticket,p.prepared,r.dentRepo),null);}finally{await f.close();}});
+
+test('genuine paid outward J6 source with native full data witness prepares and refuses nonserialized geometry mutation',async()=>{
+ const {makeJ6OrdinaryDentGateFixture}=await import('./j6-massif-cross-fixture.ts'),{captureFrozenNativeFacts}=await import('../src/identified-native-facts.ts');
+ const paid=makeJ6OrdinaryDentGateFixture(),provider=()=>({j6LiveLabCodec:true as const});console.log('actual paid outward',paid.steps);
+ for(const [attack,uuid] of [['candidate',A],['source',B],['actor',A]] as const){
+  const r=repos(),id=dentFixtureIdentity(uuid),f=await identifiedDentFixture({...r,uuid,raw:encodeIdentityEnvelope(id,paid.ordinaryPrior),backupRaw:encodeIdentityEnvelope(id,paid.ordinaryBackup),codec:provider,j6Enabled:true,advance:false,modelTimeout:12000});
+  try{assert.ok(captureFrozenNativeFacts(f.source),'actual native source graph supported');const begin=performance.now(),p=await f.prepare();console.log('paid prepare',attack,p.kind,'reason'in p?p.reason:null,Math.round(performance.now()-begin));assert.equal(p.kind,'prepared');const q=inspectPreparedDentTransition(p.ticket,p.prepared)!;assert.ok(q&&captureFrozenNativeFacts(q.session),'actual target graph supported');const control=performance.now();assert.ok(q.current());console.log('paid current',attack,Math.round(performance.now()-control));
+   assert.equal(f.writer.ackGeneration(),1);assert.deepEqual(f.writes,[]);const unchanged=f.data.get(f.address.primary);
+   // Shelter is native geometric obstruction for J6 but derives from the
+   // seed, not serialized coordinates. Same-ref changed geometry must refuse.
+   if(attack==='source'){const x=f.source.world.shelter.x;f.source.world.shelter.x+=.125;assert.equal(f.source.world.shelter.x,x+.125);assert.equal(q.current(),false);}
+   else{let reads=0;f.setSubjectRead(()=>{reads++;});assert.ok(q.current());const last=reads;assert.ok(last>0);reads=0;const x=q.session.cloches.world.shelter.x;
+    f.setSubjectRead(()=>{if(++reads===last){if(attack==='candidate')q.session.cloches.world.shelter.x+=.125;else f.rig.actorCarrier.removeFromParent();}});assert.equal(q.current(),false);assert.ok(reads>=last);if(attack==='candidate')assert.equal(q.session.cloches.world.shelter.x,x+.125);else assert.equal(f.rig.actorCarrier.parent,null);
+   }
+   assert.equal(beginPreparedDentCommit(p.ticket,p.prepared,r.dentRepo),null);assert.equal(f.data.get(f.address.primary),unchanged);assert.deepEqual(f.writes,[]);
+  }finally{await f.close();}
+ }
+});
+
+
+test('fabricated offstage binding cannot serve already-qualified native raw to another actual static stage',async()=>{const {createIdentifiedDentStaticStage}=await import('../src/alpine-static-stage.ts'),{dentFixtureUrls}=await import('./identified-dent-preparation-fixture.ts');const r=repos(),f=await identifiedDentFixture({...r,advance:false});try{const p=await f.prepare();assert.ok(p.kind==='prepared');const q=inspectPreparedDentTransition(p.ticket,p.prepared)!;const subject=Object.freeze({owner:{},epoch:{},session:q.session}),fake={kind:'identified-dent-transfer' as const,source:q.owner,sourceRaw:f.sourceRaw,subject,raw:q.raw},stage=createIdentifiedDentStaticStage(f.host.scene,()=>subject,()=>({}),{urls:dentFixtureUrls,timeout:12000},fake);try{assert.equal(await stage.prepare(),null);assert.equal(stage.group(),null);assert.ok(q.current(),'genuine original private stage still current');}finally{stage.dispose();}}finally{await f.close();}});
+
+test('genuine paid frozen baseline graph and live provider bind actual checkpoint hook, writer and post-ACK',async()=>{
+ const {makeJ6OrdinaryDentGateFixture}=await import('./j6-massif-cross-fixture.ts'),paid=makeJ6OrdinaryDentGateFixture();console.log('actual paid freeze adversary gate',paid.steps);
+ for(const [attack,uuid] of [['before-write',A],['after-write',B],['provider',A]] as const){
+  let admitted=true;const provider=()=>admitted?{j6LiveLabCodec:true as const}:{};const r=repos(),id=dentFixtureIdentity(uuid),f=await identifiedDentFixture({...r,uuid,raw:encodeIdentityEnvelope(id,paid.ordinaryPrior),backupRaw:encodeIdentityEnvelope(id,paid.ordinaryBackup),codec:provider,j6Enabled:true,advance:false,modelTimeout:12000});
+  try{const before=f.liveRaw(),x=f.source.world.shelter.x;let caught=false,sameRaw=false,writerOK=false;const mutate=()=>{f.source.world.shelter.x+=.00001;caught=true;sameRaw=f.liveRaw()===before;return sameRaw;};
+   f.setCheckpoint(permit=>{if(attack==='before-write'&&!mutate())return false;writerOK=f.gate.write(f.gate.host.current()!,permit);if(attack==='after-write'&&writerOK&&!mutate())return false;return writerOK;});
+   const start=performance.now();assert.ok(f.gate.host.freeze(f.owner));const freezeMs=Math.round(performance.now()-start);if(attack==='provider')admitted=false;const t=performance.now(),success=f.gate.host.checkpoint(f.owner);console.log('actual paid freeze attack',attack,'freezeMs',freezeMs,'checkpointMs',Math.round(performance.now()-t),'success',success,'writer',writerOK,'ACK',f.writer.ackGeneration());
+   if(attack==='provider'){assert.equal(f.counts().checkpoints,0);assert.equal(caught,false);}else{assert.ok(caught&&sameRaw,'actual native serialization still equal despite changed native geometric obstruction');assert.notEqual(f.source.world.shelter.x,x);}
+   assert.equal(success,false);assert.equal(writerOK,attack==='after-write');assert.equal(f.writer.ackGeneration(),attack==='after-write'?1:0);assert.equal(f.writer.acknowledged(f.storage),null);assert.deepEqual(f.writes,[]);assert.equal(f.data.get(f.address.primary),before);assert.equal(f.gate.quarantined(),true);
+  }finally{await f.close();}
+ }
+});
+
+test('genuine paid transfer freeze refuses an unsupported native graph without invoking its accessor or saving',async()=>{
+ const {makeJ6OrdinaryDentGateFixture}=await import('./j6-massif-cross-fixture.ts'),paid=makeJ6OrdinaryDentGateFixture(),provider=()=>({j6LiveLabCodec:true as const});const r=repos(),id=dentFixtureIdentity(),f=await identifiedDentFixture({...r,raw:encodeIdentityEnvelope(id,paid.ordinaryPrior),backupRaw:encodeIdentityEnvelope(id,paid.ordinaryBackup),codec:provider,j6Enabled:true,advance:false,modelTimeout:12000});
+ try{const sourceBefore=f.liveRaw();let getterReads=0;Object.defineProperty(f.source.world,'nonNativeObservation',{enumerable:true,configurable:true,get(){getterReads++;return 'not part of native plain data';}});
+  const frozen=f.gate.host.freeze(f.owner);console.log('actual paid unsupported graph',frozen,'getter reads',getterReads);assert.equal(getterReads,0);assert.equal(frozen,false);assert.equal(f.counts().stops,0);assert.equal(f.counts().resumes,0);assert.equal(f.counts().checkpoints,0);assert.deepEqual(f.writes,[]);assert.equal(f.writer.ackGeneration(),0);assert.equal(f.data.get(f.address.primary),sourceBefore);assert.equal(f.gate.quarantined(),true);
+ }finally{await f.close();}
+});

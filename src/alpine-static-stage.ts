@@ -11,6 +11,7 @@ import {makeAlpineTerrainLayer,type AlpineTerrainTileStats} from './massif-nativ
 import {massifMaterialCurrent,massifSurfaceMeshCurrent} from './massif-surface-material.ts';
 import {presentedStageCurrent,type CanonicalAlpineClaim} from './canonical-alpine-host.ts';
 import {saveExpedition} from './expedition-save.ts';
+import {readIssuedIdentifiedDentOffstageRaw,type IdentifiedDentTransferBinding} from './adventure-dent-preparation.ts';
 import {identityOf,saveIdentifiedExpedition} from './adventure-codec.ts';
 import type {ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
@@ -189,11 +190,15 @@ export function identifiedDentStaticReceiptCurrent(stage:unknown,receipt:unknown
 export function createExpeditionStaticStage(parent:T.Object3D,current:()=>Subject|null,options:StageOptions={}){return createStaticStage(parent,current,saveExpedition,options);}
 /** Explicit identified Dent serializer; no fallback to historical codecs. A
  * static stage/receipt is still not a persistence or actual game owner. */
-export function createIdentifiedDentStaticStage(parent:T.Object3D,current:()=>Subject|null,codec:ExpeditionCodecProvider,options:StageOptions={}){
- return createStaticStage(parent,current,s=>{if(identityOf(s)?.stage!=='dent')throw Error('Étape Dent identifiée requise.');return saveIdentifiedExpedition(s,codec);},options,true);
+export function createIdentifiedDentStaticStage(parent:T.Object3D,current:()=>Subject|null,codec:ExpeditionCodecProvider,options:StageOptions={},binding?:IdentifiedDentTransferBinding){
+ return createStaticStage(parent,current,s=>{if(identityOf(s)?.stage!=='dent')throw Error('Étape Dent identifiée requise.');return saveIdentifiedExpedition(s,codec);},options,true,binding);
 }
-function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serialize:(s:ExpeditionSession)=>string,{urls={},timeout=12000}:StageOptions,identified=false){
- let dead=false,identity:Snapshot|null=null,slots=new Map<AlpineAssetKey,Slot>(),view:Rendered|null=null,admission:Admission|null=null,live:Live|null=null,shown=false,ticket=0;
+function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serializeNative:(s:ExpeditionSession)=>string,{urls={},timeout=12000}:StageOptions,identified=false,binding?:IdentifiedDentTransferBinding){
+ let dead=false,identity:Snapshot|null=null,slots=new Map<AlpineAssetKey,Slot>(),view:Rendered|null=null,admission:Admission|null=null,live:Live|null=null,shown=false,everMounted=false,ticket=0;
+ function serialize(s:ExpeditionSession){
+  if(!dead&&!live&&!everMounted&&binding){const raw=readIssuedIdentifiedDentOffstageRaw(binding,stage,parent,s);if(raw===null)throw Error('Préparation Dent identifiée périmée.');return raw;}
+  return serializeNative(s);
+ }
  function hide(){if(view){view.group.visible=false;view.group.removeFromParent();}shown=false;}
  function clear(){hide();view?.release();view=null;admission=null;live=null;}
  function retire(){clear();for(const x of slots.values())x.dispose();slots.clear();identity=null;}
@@ -207,7 +212,7 @@ function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serialize:
   if(s.keys.some(k=>!isAuthenticAlpineAsset(assets.get(k),k)))return null;
   try{const actual=build(s,assets);view=actual;const receipt=Object.freeze({zone:s.zone,seed:s.seed});admission={receipt,snapshot:s,assets,generations:new Map(s.keys.map(k=>[k,slots.get(k)!.generation()])),check:recordScene(actual.group)};return valid(receipt)?receipt:(clear(),null);}catch{clear();return null;}
  }
- function show(receipt:Receipt){if(!valid(receipt)||!view)return false;if(!shown){parent.add(view.group);view.group.visible=true;shown=true;}return true;}
+ function show(receipt:Receipt){if(!valid(receipt)||!view)return false;if(!shown){everMounted=true;parent.add(view.group);view.group.visible=true;shown=true;}return true;}
  function inspect(l:Live,deep=false,retireInvalid=true){if(dead||live!==l||!view)return null;try{const rev=l.revision(),c=context(parent,current);if(live!==l||!view)return null;if(!c||!sameOwner(l.admission.snapshot,c.identity)||!sameParent(l.admission.snapshot,c.identity)||!Number.isSafeInteger(rev)||rev<l.lastRevision||c.identity.session.cloches.world.t<l.lastTime||!shown||!assetCurrent(l.admission,deep)||!l.check(parent,true,deep)){if(retireInvalid)retire();return null;}return {c,rev,stamp:stamp(c.identity,rev),visualKey:visualKey(c.identity,c.projection),structure:structuralKey(c.identity)};}catch{if(retireInvalid&&live===l)retire();return null;}}
  function acquireLive(receipt:Receipt,revision:()=>number):AlpineLiveLease|null{
   // Reject a wrong old token without consuming or hiding the valid admission.
