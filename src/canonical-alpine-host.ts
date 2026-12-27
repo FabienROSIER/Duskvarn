@@ -7,7 +7,7 @@ import {isCanonicalLabHero,type HeroFrame,type makeBlenderHero} from './heros-bl
 import {isCanonicalLabBoat,type makeCanot} from './canot-blender.ts';
 import {saveClochesSession} from './cloches-session.ts';
 import {saveExpedition} from './expedition-save.ts';
-import {isCurrentIdentifiedDentTransferBinding,type IdentifiedDentTransferBinding} from './adventure-dent-preparation.ts';
+import {isCurrentIdentifiedDentTransferBinding,isCurrentIdentifiedDentResumeBinding,type IdentifiedDentModelBinding,type IdentifiedDentResumeBinding,type IdentifiedDentTransferBinding} from './adventure-dent-preparation.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
 import type {OrdinaryDentOwner} from './expedition-ordinary-checkpoint.ts';
 import {isCurrentDentResumeBinding,type DentResumeBinding} from './expedition-dent-admission.ts';
@@ -19,7 +19,7 @@ type Hero=Awaited<ReturnType<typeof makeBlenderHero>>;type Boat=Awaited<ReturnTy
 export type CanonicalAlpineProjection=NonNullable<ReturnType<typeof presentationNativeDent>|ReturnType<typeof presentationNativeMassif>|ReturnType<typeof presentationNativeAlpineBorrowable>>;
 export type CanonicalCandidateSubject={owner:object;epoch:object;session:ExpeditionSession};
 export type OrdinaryAlpineBinding={kind?:never;source:OrdinaryDentOwner;sourceRaw:string;subject:CanonicalCandidateSubject;raw:string;current:()=>boolean};
-export type CanonicalAlpineBinding=OrdinaryAlpineBinding|MassifTargetBinding|DentResumeBinding|IdentifiedDentTransferBinding;
+export type CanonicalAlpineBinding=OrdinaryAlpineBinding|MassifTargetBinding|DentResumeBinding|IdentifiedDentModelBinding;
 export type CanonicalRuntimeView={session:ExpeditionSession;sync():boolean;frameToken():object|null};
 type CampCamera={cameraId:string;projection:number[];inverse:number[];width:number;height:number};
 export type CanonicalCampPick=Readonly<{point:Readonly<{x:number;y:number;z:number}>}>;
@@ -30,20 +30,24 @@ type Ports={ordinaryCiteCurrent?(session:ExpeditionSession):boolean;ordinaryHear
 type Receipt=Readonly<object>;
 export type CanonicalAlpineClaim={ordinaryCiteCurrent():boolean;takeOrdinaryHearth(quote:CanonicalOrdinaryHearthQuote):CanonicalOrdinaryHearthQuote|null;pickCamp(clientX:number,clientY:number):CanonicalCampPick|null;campPickCurrent(pick:CanonicalCampPick):boolean;modelCurrent(deep?:boolean):boolean;attachStage(group:()=>T.Object3D|null):boolean;bind(runtime:CanonicalRuntimeView,group:()=>T.Object3D|null):boolean;stepReady():boolean;actionReady(deep?:boolean):boolean;prepareProspectiveGear(ticket:MassifCommandCandidate):Promise<object|null>;prospectiveReady(receipt:object,ticket:MassifCommandCandidate):boolean;retire():void};
 export type CanonicalAlpineHost={readonly scene:T.Scene;quoteOrdinaryHearth(runtime:CanonicalRuntimeView,x:number,y:number,angle?:number):OrdinaryHearthQuoteResult;cancelOrdinaryHearth(runtime:CanonicalRuntimeView):void;prepare(binding:CanonicalAlpineBinding,retry?:boolean):Promise<Receipt|null>;ready(receipt:Receipt,binding:CanonicalAlpineBinding):boolean;claim(receipt:Receipt,binding:CanonicalAlpineBinding):CanonicalAlpineClaim|null;cancel(binding:CanonicalAlpineBinding):void;draw(runtime:CanonicalRuntimeView,dt:number):boolean;dispose():void};
-const identifiedPreparedModels=new WeakMap<object,(receipt:Receipt,binding:IdentifiedDentTransferBinding)=>boolean>();
+const identifiedPreparedModels=new WeakMap<object,(receipt:Receipt,binding:IdentifiedDentModelBinding)=>boolean>();
 /** Internal actual offstage model evidence only, without invoking the source
  * or renderer provider callbacks again. It cannot grant an admission. */
-export function identifiedDentPreparedModelCurrent(host:CanonicalAlpineHost,receipt:Receipt,binding:IdentifiedDentTransferBinding){try{return identifiedPreparedModels.get(host)?.(receipt,binding)===true;}catch{return false;}}
-const identifiedClaimedModels=new WeakMap<object,(binding:IdentifiedDentTransferBinding,deep:boolean)=>boolean>();
+export function identifiedDentPreparedModelCurrent(host:CanonicalAlpineHost,receipt:Receipt,binding:IdentifiedDentModelBinding){try{return identifiedPreparedModels.get(host)?.(receipt,binding)===true;}catch{return false;}}
+const identifiedClaimedModels=new WeakMap<object,(binding:IdentifiedDentModelBinding,deep:boolean)=>boolean>();
 /** Issued, actually claimed model evidence. The offered proof is consumed by
  * claim(); this observes only its own active model and never a source callback. */
-export function identifiedDentClaimedModelCurrent(claim:CanonicalAlpineClaim,binding:IdentifiedDentTransferBinding,deep=true){try{return identifiedClaimedModels.get(claim)?.(binding,deep)===true;}catch{return false;}}
+export function identifiedDentClaimedModelCurrent(claim:CanonicalAlpineClaim,binding:IdentifiedDentModelBinding,deep=true){try{return identifiedClaimedModels.get(claim)?.(binding,deep)===true;}catch{return false;}}
 const issued=new WeakSet<object>();export const isCanonicalAlpineHost=(o:unknown):o is CanonicalAlpineHost=>!!o&&typeof o==='object'&&issued.has(o);
 // M1a: a claim may attest only its own already-presented stage and opaque frame.
 const presentationClaims=new WeakMap<CanonicalAlpineClaim,(root:T.Object3D,frame:object,subject:CanonicalCandidateSubject)=>object|null>();
 export function presentedStageCurrent(claim:CanonicalAlpineClaim,root:T.Object3D,frame:object,subject:CanonicalCandidateSubject){
  try{return presentationClaims.get(claim)?.(root,frame,subject)??null;}catch{return null;}
 }
+// Movement-only native evidence, scoped to the exact actual identified claim
+// and binding. Shallow pose/model is not action/save or admission authority.
+const identifiedMovementPresentations=new WeakMap<object,(binding:IdentifiedDentModelBinding,root:T.Object3D,frame:object,subject:CanonicalCandidateSubject)=>object|null>();
+export function identifiedDentPresentedMovementCurrent(claim:CanonicalAlpineClaim,binding:IdentifiedDentModelBinding,root:T.Object3D,frame:object,subject:CanonicalCandidateSubject){try{return identifiedMovementPresentations.get(claim)?.(binding,root,frame,subject)??null;}catch{return null;}}
 const gear=(s:ExpeditionSession['cloches']['world'])=>({armed:!!s.axe,lame:!!s.atelier?.lame,axe2:!!s.atelier?.axe2,equippedPic:!!s.atelier?.pic,pick2:!!s.atelier?.pick2,equippedCape:!!s.atelier?.cape,jacket2:!!s.atelier?.jacket2});
 const gearKey=(s:ExpeditionSession['cloches']['world'])=>JSON.stringify(gear(s));
 const near=(a:number,b:number)=>Number.isFinite(a)&&Math.abs(a-b)<.00001;
@@ -59,7 +63,7 @@ export function createCanonicalAlpineHost(ports:Ports,{timeout=12000}:{timeout?:
  const scene=ports.scene,records=new WeakMap<Receipt,ModelProof>();let generation=0,dead=false,pending:CanonicalAlpineBinding|null=null,active:Active|null=null,offered:ModelProof|null=null;
  let hearthQuote:{a:Active;quote:CanonicalOrdinaryHearthQuote;nonce:object;frame:object;camera:string}|null=null;
  const actualScene=()=>{scene.updateWorldMatrix(true,false);return scene.parent===null&&scene.matrixWorld.elements.every((x,i)=>x===identityMatrix[i]);};
- function sourceCurrent(b:CanonicalAlpineBinding){try{if(b.kind==='identified-dent-transfer')return !dead&&isCurrentIdentifiedDentTransferBinding(b,host)&&gearKey(b.source.session.world)===gearKey(b.subject.session.cloches.world)&&actualScene();if(b.kind==='massif-target')return !dead&&isCurrentMassifTargetBinding(b)&&actualScene();if(b.kind==='dent-resume')return !dead&&isCurrentDentResumeBinding(b)&&actualScene();return !dead&&b.current()&&saveClochesSession(b.source.session)===b.sourceRaw&&saveExpedition(b.subject.session)===b.raw&&gearKey(b.source.session.world)===gearKey(b.subject.session.cloches.world)&&actualScene();}catch{return false;}}
+ function sourceCurrent(b:CanonicalAlpineBinding){try{if(b.kind==='identified-dent-transfer')return !dead&&isCurrentIdentifiedDentTransferBinding(b,host)&&gearKey(b.source.session.world)===gearKey(b.subject.session.cloches.world)&&actualScene();if(b.kind==='identified-dent-resume')return !dead&&isCurrentIdentifiedDentResumeBinding(b,host)&&actualScene();if(b.kind==='massif-target')return !dead&&isCurrentMassifTargetBinding(b)&&actualScene();if(b.kind==='dent-resume')return !dead&&isCurrentDentResumeBinding(b)&&actualScene();return !dead&&b.current()&&saveClochesSession(b.source.session)===b.sourceRaw&&saveExpedition(b.subject.session)===b.raw&&gearKey(b.source.session.world)===gearKey(b.subject.session.cloches.world)&&actualScene();}catch{return false;}}
  function actualBaseContent(hero:Hero,boat:Boat,deep:boolean){
   if(!isCanonicalLabHero(hero,ports.reader)||!isCanonicalLabBoat(boat,ports.reader)||!ports.reader.valid(hero.scene,'hero',deep)||!ports.reader.valid(boat.source,'boat',deep))return false;
   if(ports.actorCarrier.parent!==scene||hero.scene.parent!==ports.actorCarrier||ports.actorCarrier.children.length!==1||ports.actorCarrier.children[0]!==hero.scene||ports.boatGroup.parent!==scene)return false;
@@ -81,8 +85,8 @@ export function createCanonicalAlpineHost(ports:Ports,{timeout=12000}:{timeout?:
   }catch{return null;}finally{if(pending===binding&&generation===ticket)pending=null;}
  }
  function ready(receipt:Receipt,binding:CanonicalAlpineBinding){const p=records.get(receipt);return !!p&&p===offered&&!p.claimed&&p.binding===binding&&modelCurrent(p,true)&&sourceCurrent(binding);}
- function identifiedPreparedCurrent(receipt:Receipt,binding:IdentifiedDentTransferBinding){
-  try{const p=records.get(receipt),valid=p&&p===offered&&!p.claimed&&p.binding===binding&&binding.kind==='identified-dent-transfer'&&!dead&&p.live&&p.generation===generation;
+ function identifiedPreparedCurrent(receipt:Receipt,binding:IdentifiedDentModelBinding){
+  try{const p=records.get(receipt),valid=p&&p===offered&&!p.claimed&&p.binding===binding&&(binding.kind==='identified-dent-transfer'||binding.kind==='identified-dent-resume')&&!dead&&p.live&&p.generation===generation;
    return !!p&&!!valid&&gearKey(binding.subject.session.cloches.world)===p.gearKey&&actualScene()&&actualBaseContent(p.hero,p.boat,true)&&p.hero.validGearProof===p.gearCheck&&p.gearCheck(p.gear,gear(binding.subject.session.cloches.world),true);
   }catch{return false;}
  }
@@ -121,11 +125,12 @@ export function createCanonicalAlpineHost(ports:Ports,{timeout=12000}:{timeout?:
    }catch{return null;}
   }
   const issuedClaim=Object.freeze({ordinaryCiteCurrent(){try{const rt=a.runtime,v=rt&&presentationNativeAlpineOrdinary(rt.session),nonce=a.presentationNonce;return !!rt&&!!v&&!v.atSea&&!!nonce&&presentedCurrent(a,true)&&!!ports.ordinaryCiteCurrent?.(rt.session)&&a.presentationNonce===nonce&&presentedCurrent(a,true);}catch{return false;}},takeOrdinaryHearth(quote:CanonicalOrdinaryHearthQuote){const entry=hearthQuote;hearthQuote=null;return entry?.a===a&&entry.quote===quote&&ordinaryHearthCurrent(entry)?quote:null;},pickCamp,campPickCurrent,prepareProspectiveGear,prospectiveReady,modelCurrent:(deep=false)=>activeModels(a,deep),attachStage(group:()=>T.Object3D|null){if(active!==a||a.root||!modelCurrent(p,true))return false;const root=group();if(!root||root.parent!==scene||!root.visible)return false;a.root=root;a.group=group;return true;},bind(runtime:CanonicalRuntimeView,group:()=>T.Object3D|null){if(active!==a||a.runtime||runtime.session!==p.binding.subject.session||!modelCurrent(p,true))return false;const root=group();if(!root||root!==a.root||!visibleStage(a)||!runtime.frameToken())return false;a.runtime=runtime;return true;},stepReady:()=>active===a&&a.everPresented&&!a.fault&&visibleStage(a)&&activeModels(a,false),actionReady:(deep=true)=>presentedCurrent(a,deep),retire:()=>retire(a)});
-  if(binding.kind==='identified-dent-transfer')identifiedClaimedModels.set(issuedClaim,(candidate,deep)=>{
+  if(binding.kind==='identified-dent-transfer'||binding.kind==='identified-dent-resume')identifiedClaimedModels.set(issuedClaim,(candidate,deep)=>{
    try{return active===a&&p.claimed&&p.binding===candidate&&candidate===binding&&!dead&&p.live&&p.generation===generation&&gearKey(binding.subject.session.cloches.world)===p.gearKey&&actualScene()&&actualBaseContent(p.hero,p.boat,deep)&&p.hero.validGearProof===p.gearCheck&&p.gearCheck(p.gear,gear(binding.subject.session.cloches.world),deep);}catch{return false;}
   });
   const {owner,epoch,session}=binding.subject;
   presentationClaims.set(issuedClaim,(root,frame,subject)=>active===a&&a.root===root&&a.presented===frame&&subject.owner===owner&&subject.epoch===epoch&&subject.session===session&&a.presentationNonce&&presentedCurrent(a,true)?a.presentationNonce:null);
+  if(binding.kind==='identified-dent-transfer'||binding.kind==='identified-dent-resume')identifiedMovementPresentations.set(issuedClaim,(candidate,root,frame,subject)=>candidate===binding&&subject===binding.subject&&active===a&&a.root===root&&a.presented===frame&&a.presentationNonce&&presentedCurrent(a,false)?a.presentationNonce:null);
   return issuedClaim;
  }
  function draw(runtime:CanonicalRuntimeView,dt:number){const a=active;if(!a||a.runtime!==runtime)return false;

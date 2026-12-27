@@ -181,16 +181,19 @@ function recordScene(root:T.Group){
  };
 }
 type Admission={receipt:Receipt;snapshot:Snapshot;assets:Map<AlpineAssetKey,AuthenticatedAlpineAsset>;generations:Map<AlpineAssetKey,object>;check:ReturnType<typeof recordScene>};
-type Live={admission:Admission;revision:()=>number;lastRevision:number;lastTime:number;stamp:string;visualKey:string;structure:string;frame:object;check:ReturnType<typeof recordScene>};
+type Live={admission:Admission;revision:()=>number;lastRevision:number;lastTime:number;stamp:string;visualKey:string;structure:string;frame:object;deepFrame:boolean;check:ReturnType<typeof recordScene>};
 type StageOptions={urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number};
 const identifiedStaticChecks=new WeakMap<object,(receipt:unknown)=>boolean>();
 /** Internal offstage geometry/receipt evidence, no source callback/codec and no
  * admission authority. Only the exact identified stage and receipt qualify. */
 export function identifiedDentStaticReceiptCurrent(stage:unknown,receipt:unknown){try{return !!stage&&typeof stage==='object'&&identifiedStaticChecks.get(stage)?.(receipt)===true;}catch{return false;}}
-const identifiedLiveChecks=new WeakMap<object,(stage:unknown,frame:object)=>boolean>();
+const identifiedLiveChecks=new WeakMap<object,(stage:unknown,frame:object,deep:boolean)=>'movement'|'deep'|null>();
 /** Exact issued native live geometry/frame evidence, without source or codec
  * callbacks. Never grants authority to a target by itself. */
-export function identifiedDentLiveFrameCurrent(stage:unknown,lease:AlpineLiveLease,frame:object){try{return identifiedLiveChecks.get(lease)?.(stage,frame)===true;}catch{return false;}}
+export function identifiedDentLiveFrameCurrent(stage:unknown,lease:AlpineLiveLease,frame:object){try{return !!identifiedLiveChecks.get(lease)?.(stage,frame,true);}catch{return false;}}
+/** Actual shallow movement frame only; deep marks a real native stage visual/
+ * structural transition. The mounted owner must use deep before publishing it. */
+export function identifiedDentLiveMovementFrameCurrent(stage:unknown,lease:AlpineLiveLease,frame:object){try{return identifiedLiveChecks.get(lease)?.(stage,frame,false)??null;}catch{return null;}}
 export function createExpeditionStaticStage(parent:T.Object3D,current:()=>Subject|null,options:StageOptions={}){return createStaticStage(parent,current,saveExpedition,options);}
 /** Explicit identified Dent serializer; no fallback to historical codecs. A
  * static stage/receipt is still not a persistence or actual game owner. */
@@ -223,14 +226,14 @@ function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serializeN
   if(live||!admission||admission.receipt!==receipt||!shown||!valid(receipt)||!view)return null;
   const a=admission,initialView=view;
   try{const rev=revision(),c=context(parent,current);if(admission!==a||view!==initialView||live)return null;if(!c||!Number.isSafeInteger(rev)||rev<1||!a||!valid(receipt)){if(admission===a)retire();return null;}
-   const l:Live={admission:a,revision,lastRevision:rev,lastTime:c.identity.session.cloches.world.t,stamp:stamp(c.identity,rev),visualKey:visualKey(c.identity,c.projection),structure:structuralKey(c.identity),frame:Object.freeze({}),check:a.check};live=l;admission=null;
+   const l:Live={admission:a,revision,lastRevision:rev,lastTime:c.identity.session.cloches.world.t,stamp:stamp(c.identity,rev),visualKey:visualKey(c.identity,c.projection),structure:structuralKey(c.identity),frame:Object.freeze({}),deepFrame:true,check:a.check};live=l;admission=null;
    function fresh(deep=false){const now=inspect(l,deep);if(!now||now.stamp!==l.stamp)return false;if(deep)try{serialize(now.c.identity.session);}catch{retire();return false;}return true;}
    function sync(){const now=inspect(l);if(!now||!view)return false;if(now.stamp===l.stamp)return true;try{
     // An authorized graph update must not bless a previously tampered buffer.
     // Deep validation is reserved for actual geometry/visibility transitions.
-    const visualChanged=now.visualKey!==l.visualKey;
-    if(now.structure!==l.structure)serialize(now.c.identity.session); // actual codec only on native structural transitions, never movement/idle frames
-    if(visualChanged&&(!assetCurrent(l.admission,true)||!l.check(parent,true,true))){retire();return false;}
+    const visualChanged=now.visualKey!==l.visualKey,structuralChanged=now.structure!==l.structure;
+    if(structuralChanged)serialize(now.c.identity.session); // actual codec only on native structural transitions, never movement/idle frames
+    if((visualChanged||identified&&structuralChanged)&&(!assetCurrent(l.admission,true)||!l.check(parent,true,true))){retire();return false;}
     const actualView=view,changed=actualView.sync(now.c.identity.session,now.c.projection);
     if(live!==l||view!==actualView)return false;
     if(changed&&!visualChanged){retire();return false;}
@@ -238,7 +241,7 @@ function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serializeN
     // Geometry attachment is synchronous but may dispatch scene listeners;
     // revalidate actual owner/parent/revision after every visual transition.
     if(visualChanged){const after=inspect(l);if(!after||after.rev!==now.rev||after.stamp!==now.stamp||after.visualKey!==now.visualKey){if(live===l)retire();return false;}}
-    l.frame=Object.freeze({});l.stamp=now.stamp;l.visualKey=now.visualKey;l.structure=now.structure;l.lastRevision=now.rev;l.lastTime=now.c.identity.session.cloches.world.t;return true;
+    l.frame=Object.freeze({});l.deepFrame=visualChanged||structuralChanged;l.stamp=now.stamp;l.visualKey=now.visualKey;l.structure=now.structure;l.lastRevision=now.rev;l.lastTime=now.c.identity.session.cloches.world.t;return true;
    }catch{if(live===l)retire();return false;}}
    const terrainReceipts=new WeakMap<TerrainReceipt,{claim:CanonicalAlpineClaim;frame:object;nonce:object}>();
    function readTerrain(claim:CanonicalAlpineClaim,frame:object,expectedNonce?:object):{stats:TerrainStats;nonce:object}|null{try{
@@ -252,10 +255,10 @@ function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serializeN
    function terrainReceipt(claim:CanonicalAlpineClaim){const frame=l.frame,read=readTerrain(claim,frame);if(!read)return null;const receipt=Object.freeze({});terrainReceipts.set(receipt,{claim,frame,nonce:read.nonce});return receipt;}
    function terrainStats(receipt:TerrainReceipt){const evidence=terrainReceipts.get(receipt);return evidence?readTerrain(evidence.claim,evidence.frame,evidence.nonce)?.stats??null:null;}
    const actualLease=Object.freeze({current:fresh,sync,frameToken:()=>fresh()?l.frame:null,terrainReceipt,terrainStats,dispose(){if(live===l)retire();}});
-   if(identified)identifiedLiveChecks.set(actualLease,(expected,frame)=>{try{
-    if(expected!==stage||dead||live!==l||!view||!shown||frame!==l.frame)return false;
-    parent.updateWorldMatrix(true,false);return sameObjects(a.snapshot.parentPath,lineage(parent))&&sameNumbers(a.snapshot.parentMatrix,parent.matrixWorld.elements)&&assetCurrent(a,true)&&l.check(parent,true,true);
-   }catch{return false;}});
+   if(identified)identifiedLiveChecks.set(actualLease,(expected,frame,deep)=>{try{
+    if(expected!==stage||dead||live!==l||!view||!shown||frame!==l.frame)return null;
+    parent.updateWorldMatrix(true,false);return sameObjects(a.snapshot.parentPath,lineage(parent))&&sameNumbers(a.snapshot.parentMatrix,parent.matrixWorld.elements)&&assetCurrent(a,deep)&&l.check(parent,true,deep)?(l.deepFrame?'deep':'movement'):null;
+   }catch{return null;}});
    return actualLease;
   }catch{if(admission===a||live?.admission===a)retire();return null;}
  }

@@ -1,0 +1,63 @@
+name: A0c2c union native runtime + close/resume (diagnostic only)
+on:
+  push:
+    branches: [dot/a0c2c-union-runtime-preflight-27dec]
+permissions:
+  contents: read
+jobs:
+  chromium-dent-union:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies and actual Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Exact foundation identity
+        run: |
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+          sha256sum src/adventure-dent-preparation.ts src/adventure-pair-store.ts src/identified-ordinary-writer.ts src/alpine-static-stage.ts src/canonical-alpine-host.ts src/render.ts src/adventure-ownership.ts
+          npx playwright --version
+      - name: Run both real isolated Chromium suites, once each
+        run: |
+          set +e
+          npx playwright test --config=playwright.a0c2c2-dent-save.config.ts --forbid-only --retries=0
+          save_status=$?
+          npx playwright test --config=playwright.a0c2c3-dent-close-resume.config.ts --forbid-only --retries=0
+          close_status=$?
+          echo "save_status=$save_status close_status=$close_status"
+          test "$save_status" -eq 0 && test "$close_status" -eq 0
+      - name: Verify both exact inventories and all 10 actual outcomes
+        if: always()
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          for(const [name,file] of [['native step/save','a0c2c2-preflight-report.json'],['normal close/fresh resume','a0c2c3-preflight-report.json']]){
+            const report=JSON.parse(fs.readFileSync(file,'utf8')),specs=[];
+            function walk(suite){specs.push(...(suite.specs??[]));for(const s of suite.suites??[])walk(s);}
+            for(const s of report.suites)walk(s);
+            const expected=5;
+            if(specs.length!==expected || specs.some(s=>s.tests.length!==1 || s.tests[0].status!=='expected' || s.tests[0].results.length!==1 || s.tests[0].results[0].status!=='passed') || report.errors?.length || report.stats.expected!==expected || report.stats.unexpected!==0 || report.stats.flaky!==0 || report.stats.skipped!==0){
+              console.error(JSON.stringify({name,stats:report.stats,specs:specs.map(s=>({title:s.title,tests:s.tests.map(t=>({status:t.status,results:t.results.map(r=>r.status)}))})),errors:report.errors}));process.exit(1);
+            }
+            console.log(JSON.stringify({name,diagnostics:expected,stats:report.stats}));
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a0c2c-union-runtime-preflight
+          path: |
+            a0c2c2-preflight-report.json
+            a0c2c3-preflight-report.json
+            test-results/a0c2c2-dent-save
+            test-results/a0c2c3-dent-close-resume
+          if-no-files-found: warn
