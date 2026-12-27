@@ -8,6 +8,7 @@ import {expeditionCodecCurrent,expeditionCodecOptions,expeditionNeedsJ6,expediti
 import type {ExpeditionSession} from './expedition-session.ts';
 import {inspectPreparedDentTransition,beginPreparedDentCommit,inspectMountedDentSave,beginMountedDentSave} from './adventure-dent-preparation.ts';
 import {claimBelongsToLease} from './adventure-ownership.ts';
+import {captureFrozenNativeFacts} from './identified-native-facts.ts';
 
 export type PairSeal=Readonly<{revision:number;parent:string|null;digest:string}>;
 export type SealedPair=Readonly<{schema:1;id:string;origin:string;revision:number;primary:string;backup:string;primarySeal:PairSeal;backupSeal:PairSeal}>;
@@ -62,7 +63,9 @@ function forward(older:ExpeditionSession,newer:ExpeditionSession):boolean{
 function opaqueSnapshot(value:unknown):unknown{try{return structuredClone(value)}catch{return Object.freeze({unclonable:true});}}
 /** Row and seals detached before the first callback or asynchronous SHA. Native
  * results are independently decoded and only returned after current admission. */
-export async function readIdentifiedDentPair(observed:unknown,profile:StorageProfile,provider:ExpeditionCodecProvider=legacyExpeditionCodec):Promise<Stable|Preserve>{
+type NativeDentRead=ReturnType<typeof readIdentifiedDentSave>;
+type NativeDentDecoder=(raw:string,provider:ExpeditionCodecProvider)=>NativeDentRead;
+async function qualifyIdentifiedDentPair(observed:unknown,profile:StorageProfile,provider:ExpeditionCodecProvider,decode:NativeDentDecoder):Promise<Stable|Preserve>{
  let row:SealedPair|null=null;
  try{
   row=snapshot(observed);if(!row)return preserve(opaqueSnapshot(observed),'shape');
@@ -74,13 +77,15 @@ export async function readIdentifiedDentPair(observed:unknown,profile:StoragePro
   const [expectedP,expectedB]=await Promise.all([computeIdentifiedPairSeal(profile,'dent',id,origin,r,p.parent,primary),computeIdentifiedPairSeal(profile,'dent',id,origin,b.revision,b.parent,backup)]);
   if(!sameSeal(p,expectedP)||!sameSeal(b,expectedB))return preserve(row,'seal');
   if(!expeditionCodecCurrent(provider,primary,backup))return preserve(row,'codec');
-  const newer=readIdentifiedDentSave(primary,provider),older=readIdentifiedDentSave(backup,provider);
+  const newer=decode(primary,provider),older=decode(backup,provider);
   if(newer.kind!=='composite'||older.kind!=='composite'||!sameIdentity(identityOf(newer.session),pi.identity)||!sameIdentity(identityOf(older.session),bi.identity))return preserve(row,'codec');
   if(!forward(older.session,newer.session))return preserve(row,'forward');
   if(!expeditionCodecCurrent(provider,primary,backup))return preserve(row,'codec');
   return Object.freeze({kind:'stable',row,identity:pi.identity,session:newer.session});
  }catch{return preserve(row??opaqueSnapshot(observed),'codec');}
 }
+
+export function readIdentifiedDentPair(observed:unknown,profile:StorageProfile,provider:ExpeditionCodecProvider=legacyExpeditionCodec):Promise<Stable|Preserve>{return qualifyIdentifiedDentPair(observed,profile,provider,readIdentifiedDentSave);}
 
 /** A pure preparation cannot reactivate a renderer revoked during native decode
  * or hashing. The caller still owes current-owner and exact-row CAS checks. */
@@ -112,26 +117,28 @@ export type PreparedDentRevision=Readonly<{row:SealedPair;unchanged:boolean}>;
 /** The expected historical row is detached synchronously. A later caller/data
  * mutation cannot swap its bytes under SHA; the actual writer must compare the
  * original exact observation in its transaction. Null is not a storage outcome. */
-export async function prepareIdentifiedDentRevision(observed:unknown,nextRaw:string,profile:StorageProfile,provider:ExpeditionCodecProvider=legacyExpeditionCodec):Promise<PreparedDentRevision|null>{
+async function prepareDentRevision(observed:unknown,nextRaw:string,profile:StorageProfile,provider:ExpeditionCodecProvider,decode:NativeDentDecoder):Promise<PreparedDentRevision|null>{
  try{
   const expected=snapshot(observed);if(!expected)return null;
   const next=parseIdentityEnvelope(nextRaw,'dent');if(next.kind!=='identified')return null;
   const admission=candidateAdmission(provider,expected.primary,expected.backup,nextRaw);
-  const old=await readIdentifiedDentPair(expected,profile,admission.codec);
+  const old=await qualifyIdentifiedDentPair(expected,profile,admission.codec,decode);
   if(old.kind!=='stable'||!sameIdentifiedPair(expected,old.row)||!sameIdentity(old.identity,next.identity)||!admission.current())return null;
   // Match historical write refusal at exhausted revision; read/export remain available.
   if(expected.revision>=Number.MAX_SAFE_INTEGER)return null;
   // Byte-identical no-op is requalified, never re-sealed or incremented.
   if(nextRaw===expected.primary)return Object.freeze({row:expected,unchanged:true});
-  const native=readIdentifiedDentSave(nextRaw,admission.codec);
+  const native=decode(nextRaw,admission.codec);
   if(native.kind!=='composite'||!sameIdentity(identityOf(native.session),old.identity)||!forward(old.session,native.session)||!admission.current())return null;
   const r=expected.revision+1,seal=await computeIdentifiedPairSeal(profile,'dent',expected.id,expected.origin,r,expected.primarySeal.digest,nextRaw);
   if(!admission.current())return null;
   const candidate:SealedPair=Object.freeze({schema:1,id:expected.id,origin:expected.origin,revision:r,primary:nextRaw,backup:expected.primary,primarySeal:seal,backupSeal:expected.primarySeal});
-  const checked=await readIdentifiedDentPair(candidate,profile,admission.codec);
+  const checked=await qualifyIdentifiedDentPair(candidate,profile,admission.codec,decode);
   return checked.kind==='stable'&&sameIdentifiedPair(candidate,checked.row)&&admission.current()?Object.freeze({row:candidate,unchanged:false}):null;
  }catch{return null;}
 }
+
+export function prepareIdentifiedDentRevision(observed:unknown,nextRaw:string,profile:StorageProfile,provider:ExpeditionCodecProvider=legacyExpeditionCodec):Promise<PreparedDentRevision|null>{return prepareDentRevision(observed,nextRaw,profile,provider,readIdentifiedDentSave);}
 
 const STORE='carnets',INDEX='origine',DEFAULT_TIMEOUT=5000;
 type DriverInfo=Readonly<{factory:IDBFactory|undefined;profile:StorageProfile;stage:AlpineKind;name:string;ms:number}>;
@@ -433,9 +440,46 @@ export function makeIdentifiedDentRepository(driver:IdentifiedPairDriver,provide
     // pure preparation/readback qualification is bracketed by those edges.
     const codec:ExpeditionCodecProvider=()=>admission(false);
     const current=()=>{admission(true);return !revoked;};
+    // Per ONE genuine tracked save: immutable native bytes may be decoded
+    // repeatedly for old/new pairs and physical readback. Only deterministic
+    // qualification is reused, never a storage observation, ACK or readiness.
+    // These sessions never leave the private preparation/readback. A complete
+    // exact native witness is required for every cache hit, including facts
+    // omitted from canonical bytes. All provider invocations still pass the
+    // actual guarded adapter supplied by the internal pure qualification.
+    const decoded=new Map<string,Readonly<{j6:boolean;read:Extract<NativeDentRead,{kind:'composite'|'legacy'}>;identity:Identity|null;facts:()=>boolean}>>();
+    const invalid=():NativeDentRead=>({kind:'invalid'});
+    const decode:NativeDentDecoder=(bytes,guardedProvider)=>{
+     try{
+      if(revoked)return invalid();
+      const before=expeditionCodecOptions(guardedProvider).j6LiveLabCodec===true;
+      if(revoked||expeditionNeedsJ6(bytes)&&!before){revoked=true;return invalid();}
+      const hit=decoded.get(bytes);
+      if(hit&&hit.j6===before){
+       if(!hit.facts()||identityOf(hit.read.session)!==hit.identity){revoked=true;return invalid();}
+       const after=expeditionCodecOptions(guardedProvider).j6LiveLabCodec===true;
+       if(revoked||before!==after||!hit.facts()||identityOf(hit.read.session)!==hit.identity){revoked=true;return invalid();}
+       return hit.read;
+      }
+      const read=readIdentifiedDentSave(bytes,guardedProvider);
+      if(read.kind!=='composite'){
+       const after=expeditionCodecOptions(guardedProvider).j6LiveLabCodec===true;
+       if(revoked||before!==after){revoked=true;return invalid();}return read;
+      }
+      const identity=identityOf(read.session),facts=captureFrozenNativeFacts(read.session);
+      const after=expeditionCodecOptions(guardedProvider).j6LiveLabCodec===true;
+      if(revoked||before!==after||!identity||identityOf(read.session)!==identity||facts&&!facts()){revoked=true;return invalid();}
+      // Unsupported native graphs retain the full original decoding route;
+      // they never receive a private memo witness or hit.
+      if(!facts)return read;
+      const qualified=Object.freeze({kind:read.kind,session:read.session});decoded.set(bytes,Object.freeze({j6:before,read:qualified,identity,facts}));
+      return qualified;
+     }catch{revoked=true;return invalid();}
+    };
+    try{
     confirmCurrent=current;
     if(!current())return failure('authority');
-    const candidate=await prepareIdentifiedDentRevision(expected,raw,info.profile,codec);
+    const candidate=await prepareDentRevision(expected,raw,info.profile,codec,decode);
     if(!candidate||!current())return failure('codec');
     const prior=await reads.observe(identity.adventureId);
     if(!current())return failure('authority');
@@ -449,11 +493,12 @@ export function makeIdentifiedDentRepository(driver:IdentifiedPairDriver,provide
     const wrote=await reviseExisting(opened.db,info,expected,candidate,current);if(wrote.kind!=='revised')return failure(wrote.reason);
     if(!current())return failure('authority');const reread=await reads.observe(identity.adventureId);
     if(!current()||reread.kind!=='observed'||!sameIdentifiedPair(candidate.row,reread.row))return failure(reread.kind==='unknown'?reread.reason:'collision');
-    const qualified=await readIdentifiedDentPair(reread.row,info.profile,codec);
+    const qualified=await qualifyIdentifiedDentPair(reread.row,info.profile,codec,decode);
     if(!current()||qualified.kind!=='stable'||!sameIdentifiedPair(qualified.row,candidate.row))return failure('codec');
     const m=await massifRepo.lookup(identity.adventureId);if(!current()||m.kind!=='absent')return failure(m.kind==='unknown'?m.reason:'occupied');
     const final=await reads.observe(identity.adventureId);if(!current()||final.kind!=='observed'||!sameIdentifiedPair(final.row,candidate.row))return failure(final.kind==='unknown'?final.reason:'collision');
     return Object.freeze({kind:'committed' as const,row:final.row,unchanged:candidate.unchanged});
+    }finally{decoded.clear();}
    });
    if(done?.kind==='committed'){
     if(!confirmCurrent())return failure('authority');const view=Object.freeze({repo,ticket,identity,previous:expected,row:done.row,unchanged:done.unchanged});committedRevisions.set(done,{view,current:confirmCurrent,checking:false});
