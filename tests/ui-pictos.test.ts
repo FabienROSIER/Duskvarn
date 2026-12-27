@@ -110,3 +110,11 @@ test('ingredients are the six exact native recipeState quantities, with decorati
  assert.match(css,/#recipes \.recipe-price\s*\{[^}]*display:flex;[^}]*flex-wrap:wrap/);
  assert.match(css,/#recipes \.recipe-price>span>svg\s*\{[^}]*width:18px;[^}]*height:18px/);
 });
+
+test('camera zoom buttons have distinct magnifying-glass pictograms and retain their labels',()=>{
+ for(const [id,label,ref] of [['camera-in','Rapprocher la caméra','i-zoom-in'],['camera-out','Éloigner la caméra','i-zoom-out']]){
+  const button=html.match(new RegExp(`<button id="${id}"[^>]*>.*?</button>`))?.[0];assert.ok(button);assert.ok(button.includes(`aria-label="${label}"`));assert.ok(button.includes(`title="${label}"`));assert.ok(button.includes(`href="#${ref}"`));assert.ok(button.includes('aria-hidden="true"'));
+  assert.match(html,new RegExp(`<symbol id="${ref}"[^>]*><circle[^>]*?r="7"/>.*?</symbol>`));
+ }
+ assert.notEqual(html.match(/<symbol id="i-zoom-in"[^>]*>(.*?)<\/symbol>/)?.[1],html.match(/<symbol id="i-zoom-out"[^>]*>(.*?)<\/symbol>/)?.[1]);
+});
