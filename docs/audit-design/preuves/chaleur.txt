@@ -1,0 +1,11 @@
+dehors { covered: false, fire: false } 46.90 -9 17.4
+{
+  ok: true,
+  why: 'Auvent de travail posé · emplacement de scierie disponible.'
+}
+auvent { covered: true, fire: false } 52.80 -9 17.4
+{ ok: true, why: 'L’abri coupe la pluie.' }
+toit { covered: true, fire: false } 52.80 -9 17.4
+{ ok: true, why: 'L’abri coupe la pluie.' }
+{ ok: true, why: 'Le foyer est allumé.' }
+feu { covered: true, fire: true } 64.00 -9 17.4

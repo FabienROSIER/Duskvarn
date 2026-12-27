@@ -1,0 +1,49 @@
+42 entrée proposée 42
+42 Dent Blanche · Mer
+Vie 100 · Chaleur 72 · Souffle 100
+Bois 0 · Pierre 0 · Fibres 0 · Cordes 0
+Mouillage : 39 m
+▲
+◀
+▼
+▶
+↶
+↷
++
+−
+Accoster
+Carnet
+Sauver
+Pause
+Sauver et quitter
+slot après suppression null
+317 entrée proposée 317
+317 07:36 · JOUR · N 
+
+En mer · chenal sous le vent
+
+Vie 100 · Souffle 100 · Chaleur 70
+Bois 0 · Pierre 0 · Fibre 0 · Baies 0
+Vie
+100
+Souffle
+100
+Chaleur
+70
+Bois
+0
+Pierre
+0
+Fibre
+0
+Baies
+0
+
+Chenal · Embruns faibles · 0.0 m/s · Repères vers le Rivage
+
+Partie reprise, au moment exact de la sauvegarde.
+
+Bouées bleues · 57 m 
+
+À la barre
+Dent déjà sauvegardée · reprends au titre

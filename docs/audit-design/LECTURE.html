@@ -1,0 +1,1355 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Duskvarn · Audit 0.1.144</title><style>*{box-sizing:border-box}html{scroll-padding-top:1rem}body{overflow-wrap:anywhere;margin:0;color:#203638;background:#faf7ee;font:17px/1.57 system-ui,sans-serif}main{max-width:1220px;margin:auto;padding:0 40px 90px 266px}nav{background:#102e32;color:#fff4d7;position:fixed;left:0;top:0;width:228px;height:100vh;overflow:auto;padding:34px 20px}nav strong{font: bold 1.65rem Georgia}nav a{display:block;color:#fffbef;padding:8px 0;border-bottom:1px solid #33585a;text-decoration:none}nav a:hover,nav a:focus{color:#ffcb77}nav b,small{font:600 .79rem monospace;letter-spacing:.08em;color:#975010}nav b,nav small{color:#ffcb77}nav p{margin:0 0 25px}h1,h2,h3{line-height:1.16;color:#103638}h1,h2{font-family:Georgia,serif}h1{font-size:clamp(2rem,4vw,3.2rem);margin:.35em 0 .72em}h2{font-size:1.7rem;margin:1.65em 0 .7em}h3{font-size:1.2rem;margin:2.1em 0 .55em;padding:12px 0;border-top:2px solid #cea568}section{padding:42px 0;border-bottom:1px solid #a49172}p,li{max-width:79ch}li{margin:.5em 0}a{color:#006469;text-underline-offset:.18em}code{font: .9em monospace;color:#743d22;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;font-size:.925rem;line-height:1.5}th,td{text-align:left;vertical-align:top;padding:12px;min-width:120px;border-bottom:1px solid #d5ccba}th{background:#174448;color:white}td{background:#fffdf6}tr:nth-child(even) td{background:#f1ede0}.scroll{overflow:auto;margin:22px 0}img{width:100%;height:auto;max-width:100%;display:block}details{margin:16px 0;border:1px solid #d6b985;padding:.8em}summary{cursor:pointer;font-weight:bold}details a{display:block;padding:.3em 0}.pair{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}figure{margin:0}figcaption{font-size:.875rem;padding:.5em 0} @media(max-width:850px){nav{position:static;width:auto;height:auto;padding:14px 20px}nav p{margin:0}nav a{display:inline-block;font-size:14px;margin-right:10px}main{padding:0 16px 45px}section{padding:26px 0}.pair{display:block}td{min-width:160px}ul{padding-left:1.2em}}@media print{nav,details{display:none}main{padding:0}section{break-before:page;border:0}section:first-child{break-before:auto}tr,img{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}td,th{min-width:0}body,table{font-size:10pt}}</style><body><nav aria-label="Sommaire"><strong>Duskvarn</strong><p><small>AUDIT · 0.1.144</small></p><a href="#README"><b>01</b> Synthèse</a><a href="#AUDIT_FINDINGS"><b>02</b> Registre</a><a href="#AUDIT_CORRECTION_PLAN"><b>03</b> Plan de correction</a><a href="#CONCEPTION"><b>04</b> Conception</a><a href="#MISSIONS"><b>05</b> Missions</a><a href="#SYSTEMES"><b>06</b> Systèmes</a><a href="#ESPACES_UX"><b>07</b> Espaces et UX</a><a href="#AUDIT_DECISIONS"><b>08</b> Arbitrages</a><a href="#PREUVES"><b>09</b> Preuves</a><a href="#AUDIT_PROGRESS"><b>10</b> Suivi</a></nav><main><section id="README"><small>01 / 10 · SYNTHÈSE</small><h1 id="README-duskvarn--audit-critique-du-jeu">Duskvarn · Audit critique du jeu</h1>
+<p><a href="#AUDIT_CORRECTION_PLAN">Plan par priorité</a></p>
+<p><strong>Version publique 0.1.144 · <a href="https://github.com/FabienROSIER/Duskvarn/tree/cd4a17d61e99df5f0142d5013cbc7f3f53e385a3">cd4a17d</a> · Décision proposée avant toute correction</strong></p>
+<p><strong>Le meilleur moment de Duskvarn est celui où le joueur revient par un chemin qu’il a transformé.</strong> La claie est devenue un ponton, le feu reste allumé sous une voile rapportée à pied, la palissade coupe une rafale. Dans ces moments, choisir un emplacement, transporter une ressource et comprendre le terrain forment une seule décision.</p>
+<p>Le jeu perd ce fil quand il demande au joueur d’interpréter son fonctionnement interne. Sur le même écran, il peut afficher le niveau d’un modèle Blender et omettre l’avantage réel de l’outil. Le carnet oublie la piste du nord quand on explore le sud. Plus grave, une expédition déjà sauvegardée peut bloquer le départ d’une autre aventure.</p>
+<p><strong>Recommandation.</strong> Traiter d’abord la reprise et la cohérence des conséquences. Conserver les routes libres. Suspendre les ajouts de régions, de grades et de tâches tant que les joueurs n’ont pas montré pourquoi ils voudraient refaire le voyage.</p>
+<h2 id="README-décisions-à-prendre">Décisions à prendre</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Priorité</th>
+<th>Diagnostic</th>
+<th>Décision proposée</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0 · 1 cas</td>
+<td>Après avoir supprimé le carnet ordinaire 42 et importé 317 dans la case libérée, l’entrée dans la Dent renvoie à l’ancienne expédition. La même partie 317 entre seule.</td>
+<td>Séparer l’identité de l’aventure de son emplacement. Préserver les deux histoires.</td>
+</tr>
+<tr class="even">
+<td>P1 · compréhension</td>
+<td>L’ouverture demande de se réchauffer puis prescrit une hache. Au premier contrepoids, l’option que le joueur ne peut pas payer occupe le plus de place.</td>
+<td>Montrer le geste utile maintenant, puis son effet. Garder les autres choix accessibles.</td>
+</tr>
+<tr class="odd">
+<td>P1 · causalité</td>
+<td>L’aube félicite après six chutes. Des toits asséchés sont encore à observer sous l’eau. La mention du nord disparaît après les Cloches.</td>
+<td>Rendre le récit fidèle à l’ordre des actions. Tester les ordres inversés au même titre que les parcours attendus.</td>
+</tr>
+<tr class="even">
+<td>P2 · profondeur</td>
+<td>La scierie plus rapide n’augmente pas la récolte après une longue absence. Les premières ressources changent peu de position relative.</td>
+<td>Mesurer si les équipements et les ouvrages changent le trajet suivant. Ne créer une automatisation supplémentaire que sur preuve d’usage.</td>
+</tr>
+<tr class="odd">
+<td>P3 · finition</td>
+<td>Révisions, statuts techniques, mots concurrents et accords maladroits rompent une direction artistique par ailleurs identifiable.</td>
+<td>Unifier les verbes et retirer les diagnostics du parcours courant.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="README-quatre-scènes-qui-résument-lexpérience">Quatre scènes qui résument l’expérience</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Début en portrait</th>
+<th>Transport d’un contrepoids</th>
+<th>Retour à la scierie</th>
+<th>Navigation alpine</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="preuves/11-depart-mobile.png"><img src="preuves/11-depart-mobile.png" alt="Le froid annoncé cède la place à la hache" /></a></td>
+<td><a href="preuves/09-filet-court.png"><img src="preuves/09-filet-court.png" alt="L’option indisponible occupe le centre" /></a></td>
+<td><a href="preuves/abandon-explicite.png"><img src="preuves/abandon-explicite.png" alt="Le statut Blender est affiché avant le gain" /></a></td>
+<td><a href="preuves/combe-carnet-portrait.png"><img src="preuves/combe-carnet-portrait.png" alt="Des repères se recouvrent au sud" /></a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Ces scènes ont été capturées pendant cette enquête. Une image expose une disposition à un instant donné. Elle ne mesure pas à elle seule une gêne durable.</p>
+<div class="pair"><figure><a href="preuves/menu-dent-317.png"><img src="preuves/menu-dent-317.png" alt="Case 1 réutilisée · voyage refusé"></a><figcaption>Case 1 réutilisée · voyage refusé</figcaption></figure><figure><a href="preuves/temoin-317.png"><img src="preuves/temoin-317.png" alt="Même partie seule · voyage accepté"></a><figcaption>Même partie seule · voyage accepté</figcaption></figure></div><h3 id="README-un-blocage-qui-survit-à-la-suppression-de-la-sauvegarde-ordinaire">Un blocage qui survit à la suppression de la sauvegarde ordinaire</h3>
+<p><a href="preuves/menu-importe-317.png">Import de 317 dans la case libre</a> · <a href="preuves/menu-dent-317.png">Refus avec l’expédition 42 conservée</a> · <a href="preuves/temoin-317.png">Entrée réussie avec le même 317 seul</a></p>
+<p>Ce cas a été reproduit en passant par les menus dans un navigateur isolé. L’ancienne expédition doit rester récupérable. Supprimer son historique ou écraser ses données rendrait la correction plus dangereuse que le défaut. Il n’y a pas de preuve de corruption ni de blocage de toutes les parties.</p>
+<h3 id="README-la-première-nuit-mesure-surtout-la-préparation-du-lieu">La première nuit mesure surtout la préparation du lieu</h3>
+<p>Sur 22 graines, poser un feu au refuge après six récoltes à la main permet d’attendre l’aube sans perdre de vie. Rester au départ entraîne six morts sur chaque graine, mais ouvre quand même la navigation. Sur la graine 42, la roche seule donne quatre morts. Sous couvert, le personnage regagne de la chaleur. La menace animale subsiste.</p>
+<p>Cette comparaison n’implique pas que la première nuit soit trop facile pour un novice. Le trajet moteur connaît déjà les bons gisements et l’endroit exact où poser le feu. Elle montre surtout que <strong>le choix d’emplacement est plus décisif que l’outil imposé par le texte</strong>. Le jeu gagnerait à laisser le joueur comprendre cette relation. L’accès au canot après une mauvaise nuit évite un blocage et mérite d’être conservé. La phrase qui décrit l’aube, elle, doit changer.</p>
+<h2 id="README-diagnostic-par-métier">Diagnostic par métier</h2>
+<p><strong>Game design.</strong> La boucle courte « lire l’exposition, récolter, se protéger » fonctionne. La boucle intermédiaire « repérer un passage, comparer deux usages, transformer l’accès » est plus originale. La boucle longue « revenir parce qu’un camp rend un service ailleurs » est incomplète. Les productions s’arrêtent sur leur lot prêt et le sac rend souvent le transport spécialisé facultatif. C’est une liberté à respecter. L’enjeu est de donner un intérêt au prochain départ volontaire, pas de punir le joueur qui reste chez lui.</p>
+<p><strong>Level design.</strong> Le monde offre de vraies bifurcations. Corniche et service desservent la halle, le chenal amortit le froid en échange de distance, la digue redessine un trajet. Les choix sont moins parlants quand le joueur doit deviner une fenêtre de coordonnées en mer ou une distance d’appui sur une rampe. Un relief qui permet de prédire une règle est plus précieux qu’un second panneau qui la répète.</p>
+<p><strong>Narration.</strong> Le monde suggère des habitants absents par ses treuils, ses ouvrages et ses traces. Les gardiens et la ville noyée ouvrent une bonne question. Le joueur peut cependant résoudre la halle sans l’avoir rencontrée, et le jeu peut ensuite affirmer une observation devenue fausse. Préserver cette liberté. Donner aux objets une fonction intelligible et distinguer un souvenir de ce que l’on voit aujourd’hui. La 0.1.144 annonce correctement la fin du chapitre de la Cité. Aucun dénouement général jouable de la Dernière Halte n’a été identifié.</p>
+<p><strong>UX.</strong> Le carnet illustré, les coûts possédé/requis, les commandes clavier et la possibilité d’annuler sont de bons acquis. Sur petit écran, la concurrence entre cap, notification, action locale et menu crée des priorités contradictoires. Le même souci apparaît entre deux systèmes de reprise. Réutiliser la hiérarchie du carnet ordinaire sur la route alpine avant tout nouveau style.</p>
+<p><strong>Novice et habitué.</strong> Pour un débutant, le problème le plus probable est de confondre une occasion et une obligation. Pour un habitué, il est de connaître la solution avant que le terrain ait une chance de modifier son projet. Ces deux hypothèses demandent des essais humains distincts. Aucune durée de vie chiffrée, aucun taux d’abandon ni aucun avis de joueur n’est déduit des tests logiciels.</p>
+<h2 id="README-où-laccumulation-se-voit">Où l’accumulation se voit</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Signature observable</th>
+<th>Exemple</th>
+<th>Arbitrage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Une nouvelle couche d’interface par sous-système</td>
+<td>Le passage au nord change de commandes, de carte et de lieu de reprise.</td>
+<td>Réutiliser les gestes et l’identité de l’aventure. Conserver la séparation technique si nécessaire.</td>
+</tr>
+<tr class="even">
+<td>L’état du programme tient lieu de phrase de jeu</td>
+<td>« Modèle I Blender monté », « rév. 2 », identifiants d’ancrages.</td>
+<td>Afficher ce que la machine produit et ce que le support accepte.</td>
+</tr>
+<tr class="odd">
+<td>Une condition locale réécrit le sens de tout un trajet</td>
+<td>Le premier accostage du sud fait disparaître l’indice du nord.</td>
+<td>Mémoriser les pistes indépendamment, sans ajouter de liste de quêtes.</td>
+</tr>
+<tr class="even">
+<td>Une progression de chiffres sans changement de décision</td>
+<td>23 ou 34 dégâts sur 42 PV exigent deux coups. Le même gain devient utile sur la Patelle.</td>
+<td>Montrer la situation où l’amélioration compte. Ne pas gonfler les ennemis.</td>
+</tr>
+<tr class="odd">
+<td>Un geste intéressant devient une répétition</td>
+<td>Le montage du filet mobilise géographie et logistique, sa réutilisation impose une fenêtre cyclique.</td>
+<td>Observer la seconde prise volontaire avant toute nouvelle récompense.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ces signatures ne permettent pas d’attribuer une phrase ou un défaut à un auteur humain ou artificiel. Elles permettent de choisir quoi supprimer, déplacer ou reconstruire.</p>
+<h2 id="README-ce-qui-mérite-de-devenir-lidentité-du-jeu">Ce qui mérite de devenir l’identité du jeu</h2>
+<ul>
+<li><strong>Générique mais utile</strong> — bois, pierre, outils, jauges, potager et abris. En conserver la lisibilité. L’élevage n’a pas été identifié comme système jouable. L’ajouter ne résoudrait aucun défaut établi.</li>
+<li><strong>Distinctif</strong> — une voile à sacrifier, le vent arrêté par une vraie paroi, un bloc à transporter ou à sangler, un passage réversible qui cohabite avec une transformation définitive. Les mêmes objets portent le récit et la règle.</li>
+<li><strong>Originalité fragile</strong> — la technicité des carnets, les seuils invisibles et les numéros de supports ne créent pas de mystère. Conserver la précision dans le moteur, en montrer la conséquence à l’écran.</li>
+<li><strong>Potentiel</strong> — faire servir un camp à un projet sur une autre rive. L’idée doit battre la solution simple « tout prendre dans le canot » à conditions égales. À défaut, mieux vaut une conclusion brève autour d’un ouvrage réellement utilisé.</li>
+</ul>
+<h2 id="README-lire-le-dossier">Lire le dossier</h2>
+<ol type="1">
+<li><a href="#AUDIT_FINDINGS">Registre des 21 anomalies et risques</a>, avec preuves, responsabilités techniques et critères de réception.</li>
+<li><a href="#AUDIT_CORRECTION_PLAN">Plan de correction</a>, dépendances, risques, critères d’arrêt et protocole de tests humains.</li>
+<li><a href="#CONCEPTION">Propositions de conception</a>, trois améliorations ou refontes et une innovation à falsifier.</li>
+<li><a href="#MISSIONS">Missions et récit</a>, lecture indépendante étape par étape et pistes narratives, dont certaines écartées ensuite.</li>
+<li><a href="#SYSTEMES">Systèmes et économie</a>, simulations de survie, ressources, combat, production et pêche.</li>
+<li><a href="#ESPACES_UX">Espaces, ergonomie et vocabulaire</a>, observations PC et mobile, comparaison des graines et réécritures.</li>
+<li><a href="#PREUVES">Protocole et preuves</a>, 30 captures, mesures et traces. <a href="#AUDIT_DECISIONS">Arbitrages contradictoires</a> et <a href="#AUDIT_PROGRESS">suivi</a>.</li>
+</ol>
+<p><strong>Périmètre réel.</strong> Lecture des grandes boucles et des étapes jouables identifiées sur la version publique, dix scénarios Chromium ciblés réussis, sessions exploratoires supplémentaires, 184 contrôles moteur réussis, 66 parcours de nuit et 68 relevés géographiques. Il ne s’agit pas d’une campagne continue exhaustive, d’un audit de toutes les branches de laboratoire ni d’une étude de rétention avec des joueurs. Le code, les assets et le déploiement restent inchangés. La validation du plan est la prochaine décision.</p>
+<a href="#README">Retour au rapport</a></section><section id="AUDIT_FINDINGS"><small>02 / 10 · REGISTRE</small><h1 id="AUDIT_FINDINGS-registre-des-anomalies-et-risques-de-conception">Registre des anomalies et risques de conception</h1>
+<p><a href="#README">Rapport</a> · <a href="#PREUVES">Détail des preuves</a> · <a href="#AUDIT_CORRECTION_PLAN">Lots et réception</a></p>
+<p>Les références B sont des observations navigateur, M des essais moteur, S des lectures de la 0.1.144. Les effets sur un humain sont <strong>des risques à tester</strong>, sauf action explicitement reproduite. P0 bloque un trajet ou compromet l’identification de la bonne partie, P1 crée une contradiction ou une incompréhension importante, P2 affaiblit l’intérêt des choix, P3 relève de la finition. La gravité ne mesure pas la fréquence. Un P0 de niche reste localisé. Les chemins abrégés partent de <code>src/</code>. Coût indicatif par anomalie, hors tests humains — XS jusqu’à un jour, S de un à trois, M de quatre à huit, L au-delà. Les travaux se recoupent, ne pas sommer ces valeurs.</p>
+<details><summary>Aller à une fiche</summary><a href="#AUDIT_FINDINGS-dv01--p0--continuité-de-progression--entrée-de-la-dent-blanche">DV01 · P0 · Continuité de progression · Entrée de la Dent Blanche</a><a href="#AUDIT_FINDINGS-dv02--p1--reprise--écran-titre-après-migration-alpine">DV02 · P1 · Reprise · Écran titre après migration alpine</a><a href="#AUDIT_FINDINGS-dv03--p1--tutoriel--premiers-pas">DV03 · P1 · Tutoriel · Premiers pas</a><a href="#AUDIT_FINDINGS-dv04--p1--construction--retrouver-le-premier-feu">DV04 · P1 · Construction · Retrouver le premier feu</a><a href="#AUDIT_FINDINGS-dv05--p1--attention--camp-et-contrepoids">DV05 · P1 · Attention · Camp et contrepoids</a><a href="#AUDIT_FINDINGS-dv06--p1--crédibilité--statut-des-équipements-et-production">DV06 · P1 · Crédibilité · Statut des équipements et production</a><a href="#AUDIT_FINDINGS-dv07--p1--ergonomie--de-la-mer-au-massif">DV07 · P1 · Ergonomie · De la mer au Massif</a><a href="#AUDIT_FINDINGS-dv08--p1--survie--succès-annoncé-après-évanouissement">DV08 · P1 · Survie · Succès annoncé après évanouissement</a><a href="#AUDIT_FINDINGS-dv09--p1--monde--observer-des-toits-déjà-disparus">DV09 · P1 · Monde · Observer des toits déjà disparus</a><a href="#AUDIT_FINDINGS-dv10--p1--récit--le-caisson-résout-un-mécanisme-avant-de-résoudre-un-problème">DV10 · P1 · Récit · Le caisson résout un mécanisme avant de résoudre un problème</a><a href="#AUDIT_FINDINGS-dv11--p1--exploration--lindice-du-nord-dépend-de-la-découverte-du-sud">DV11 · P1 · Exploration · L’indice du nord dépend de la découverte du sud</a><a href="#AUDIT_FINDINGS-dv12--p1--monde--lauvent-et-la-chaleur">DV12 · P1 · Monde · L’auvent et la chaleur</a><a href="#AUDIT_FINDINGS-dv13--p1--choix-irréversible--veillemer">DV13 · P1 · Choix irréversible · Veillemer</a><a href="#AUDIT_FINDINGS-dv14--p2--progression--deuxième-outil-et-seuils-réels">DV14 · P2 · Progression · Deuxième outil et seuils réels</a><a href="#AUDIT_FINDINGS-dv15--p2--production--la-vitesse-se-perd-pendant-labsence">DV15 · P2 · Production · La vitesse se perd pendant l’absence</a><a href="#AUDIT_FINDINGS-dv16--p1--logistique--relance-et-casier">DV16 · P1 · Logistique · Relance et casier</a><a href="#AUDIT_FINDINGS-dv17--p2--pêche-et-câble--intérêt-après-le-premier-montage">DV17 · P2 · Pêche et câble · Intérêt après le premier montage</a><a href="#AUDIT_FINDINGS-dv18--p2--construction--coût-mental-de-la-verticalité">DV18 · P2 · Construction · Coût mental de la verticalité</a><a href="#AUDIT_FINDINGS-dv19--p2--rejouabilité--les-premiers-itinéraires-se-répètent">DV19 · P2 · Rejouabilité · Les premiers itinéraires se répètent</a><a href="#AUDIT_FINDINGS-dv20--p2--long-terme--les-rives-rendent-peu-de-services-lune-à-lautre">DV20 · P2 · Long terme · Les rives rendent peu de services l’une à l’autre</a><a href="#AUDIT_FINDINGS-dv21--p3--présentation--titre-et-lexique">DV21 · P3 · Présentation · Titre et lexique</a></details><h2 id="AUDIT_FINDINGS-accès-découverte-et-interface">Accès, découverte et interface</h2>
+<h3 id="AUDIT_FINDINGS-dv01--p0--continuité-de-progression--entrée-de-la-dent-blanche">DV01 · P0 · Continuité de progression · Entrée de la Dent Blanche</h3>
+<ul>
+<li><strong>Fait B11 + S.</strong> Graine 42 en case 1, passage et sauvegarde alpine. Après suppression confirmée du carnet ordinaire et import de 317 dans la même case, l’entrée est proposée puis refusée. Le même 317 seul entre. <a href="preuves/menu-dent-317.png">Comparaison</a> et <a href="preuves/temoin-317.png">témoin</a>.</li>
+<li><strong>Risque.</strong> À des heures de distance du choix de la case, la destination d’un monde dépend d’un autre monde. La réponse invite à reprendre une ancienne aventure. Aucune perte de données démontrée.</li>
+<li><strong>Correction.</strong> Identifier chaque aventure séparément de sa case, conserver un lien explicite vers ses suites. En transition, proposer une bifurcation sûre avec aperçu des deux origines. Ne jamais effacer la première expédition pour débloquer la seconde.</li>
+<li><strong>Travail L.</strong> <code>main.ts</code> (subject, import, slots), <code>carnets-accueil.ts</code>, <code>alpine-app.ts</code> (enterDent), <code>expedition-dent-admission.ts</code>, <code>expedition-dent-store.ts</code>, <code>expedition-massif-store.ts</code>. Dépend de la compatibilité des anciens carnets, des exports et de la gestion de concurrence.</li>
+<li><strong>Réception.</strong> Rejouer B11 puis revenir dans les deux voyages. Refaire avec deux parties de même graine et avec les trois cases réutilisées. Chaque suite doit rouvrir le bon camp, sans écriture sur les autres.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv02--p1--reprise--écran-titre-après-migration-alpine">DV02 · P1 · Reprise · Écran titre après migration alpine</h3>
+<ul>
+<li><strong>Fait B11 + S.</strong> Un grand « Reprendre » coexiste avec le petit « Reprendre » de « Dent Blanche · dent-1 · rév. 2 ». <code>refreshRows</code> désactive la Dent liée si une suite Massif existe. La lisibilité de cette suite n’entre pas dans le calcul de <code>linked</code>.</li>
+<li><strong>Risque.</strong> Le joueur peut interpréter un retour au monde d’origine comme une perte de progression. Une suite illisible risque de masquer un état sain. Ce cas dégradé est à reproduire.</li>
+<li><strong>Correction.</strong> Une carte par aventure, dernier lieu confirmé, miniature ou nom du camp, accès explicite aux autres états. En cas de doute, choix manuel entre copies et export. Alternative transitoire, renommer les deux actions par destination.</li>
+<li><strong>Travail M.</strong> <code>alpine-app.ts</code>, <code>main.ts</code> (showSave), <code>carnets-accueil.ts</code>, <code>index.html</code>. Dépend de DV01 pour la fusion visuelle, pas pour les libellés.</li>
+<li><strong>Réception.</strong> Après Dent, Massif puis retour au Goulet, une personne doit prédire la rive de reprise. Interruption et copie illisible ne doivent jamais promouvoir silencieusement un état antérieur.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv03--p1--tutoriel--premiers-pas">DV03 · P1 · Tutoriel · Premiers pas</h3>
+<ul>
+<li><strong>Fait B01–02 + M1.</strong> L’accueil propose de se réchauffer. L’annonce et le cap demandent une hache. La première flèche mène aux fibres sur 42. Un feu abrité peut être installé avec six récoltes à la main.</li>
+<li><strong>Risque.</strong> Trois objectifs imbriqués donnent à une optimisation facultative le statut de condition de survie. L’habitué apprend vite à ignorer le bandeau entier.</li>
+<li><strong>Correction.</strong> Présenter l’enjeu thermique et l’occasion locale. Si l’on ouvre la hache ou si on la choisit, garder le coût de cet outil. Alternative minimale, remplacer l’impératif initial par une suggestion et nommer le bois ramassable.</li>
+<li><strong>Travail S.</strong> <code>world.ts</code> (objective, axeObjective, firstNightPreparation), <code>main.ts</code> (départ, hud), <code>index.html</code>. Dépend du vocabulaire DV04 et des signaux DV05.</li>
+<li><strong>Réception.</strong> Au moins deux voies découvrables sans guide, foyer direct ou hache d’abord. Rejet si le nouveau texte fait croire que la roche seule garantit l’invulnérabilité.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv04--p1--construction--retrouver-le-premier-feu">DV04 · P1 · Construction · Retrouver le premier feu</h3>
+<ul>
+<li><strong>Fait B02, B09 + S.</strong> En 320 × 480, « Foyer » est sélectionné, le sélecteur indique « Parois et ouvertures » et la carte « Feu » est rangée sous « Réserves et confort », hors du premier écran. Le conseil de froid emploie « Construire → Feu ».</li>
+<li><strong>Risque.</strong> Le plan important paraît absent alors qu’il est déjà actif. Le bouton Réduire devient une étape de compréhension.</li>
+<li><strong>Correction.</strong> Même nom partout, plan actif et coût visibles, retour directement à sa famille si le catalogue est ouvert. Alternative, donner accès à la pose du plan actif depuis son en-tête.</li>
+<li><strong>Travail S.</strong> <code>construction-catalogue.ts</code>, <code>construction-aide.ts</code>, <code>main.ts</code>, <code>style.css</code>, <code>index.html</code>. Dépend des plans disponibles et de l’espace du joystick.</li>
+<li><strong>Réception.</strong> 320 × 480, 390 × 844 et paysage, avec et sans matériaux. Décrire le manque ou prévisualiser le feu sans parcourir les familles. Aucun plan avancé ne doit devenir introuvable.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv05--p1--attention--camp-et-contrepoids">DV05 · P1 · Attention · Camp et contrepoids</h3>
+<ul>
+<li><strong>Fait B01, B02, B04.</strong> Au premier geste, gain, action courante et cible suivante coexistent. Après la prise du bloc, deux explications mentionnent la corde absente. À 320 × 480 le panneau, l’indice et l’annonce couvrent la zone du porteur. Les boutons restent séparés.</li>
+<li><strong>Risque.</strong> L’option inaccessible occupe la plus grande surface. Le joueur peut attendre de quoi sangler alors qu’il suffit de marcher.</li>
+<li><strong>Correction.</strong> Priorité danger → verbe à portée → destination choisie. En charge, présenter « Tu portes le bloc » et la direction du filet. Conserver « Poser ». Alternative au masquage du câble, petit indicateur de coût dépliable. Suspendre les confirmations de faible importance en cas de danger.</li>
+<li><strong>Travail M.</strong> <code>main.ts</code>, <code>passive-notice-placement.ts</code>, <code>world.ts</code> (counterweightCarryTip, footInteraction), <code>hud.css</code>. Dépend des états câble, portage et conflit avec l’alerte.</li>
+<li><strong>Réception.</strong> Premier trajet sans corde, avec corde et avec bac occupé. Le personnage, le point de pose et le cap restent visibles. Ne pas supprimer l’accès tactile au geste payant.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv06--p1--crédibilité--statut-des-équipements-et-production">DV06 · P1 · Crédibilité · Statut des équipements et production</h3>
+<ul>
+<li><strong>Fait B07 + S.</strong> « Niveau acquis I · modèle I Blender monté » est affiché en plein travail. « Intrant manquant », « modèle II historique provisoire » ou une révision décrivent respectivement le traitement interne, la ressource graphique et le stockage.</li>
+<li><strong>Risque.</strong> Le joueur peut confondre possession, efficacité, emploi et disponibilité graphique. Il n’a pas à savoir quel logiciel a produit la scierie.</li>
+<li><strong>Correction.</strong> Montrer l’effet et la prochaine action. Réserver les statuts techniques aux diagnostics. Si la pose est réellement suspendue, dire « Chargement du mur · aucun matériau dépensé » uniquement après vérification de l’absence de débit.</li>
+<li><strong>Travail S.</strong> <code>station-upgrades.ts</code>, <code>floor-bearing-visual.ts</code>, <code>axe-ui.ts</code>, <code>world.ts</code> (manage), <code>main.ts</code>. Dépend des garde-fous de chargement.</li>
+<li><strong>Réception.</strong> Sous chargement réussi, lent et refusé, aucun jargon dans le parcours normal. L’état réel, la possibilité de réessayer et la protection des stocks restent exacts.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv07--p1--ergonomie--de-la-mer-au-massif">DV07 · P1 · Ergonomie · De la mer au Massif</h3>
+<ul>
+<li><strong>Fait B08, B11.</strong> À dimensions identiques le manche devient quatre touches, la carte change de style, la pause et la sauvegarde se mêlent aux commandes de terrain. En 320 × 568, trois « Abri du Massif » et les mentions du sud se superposent localement au mouillage et au joueur.</li>
+<li><strong>Risque.</strong> Une frontière technique ressemble à un autre jeu. Le retour au bateau est précisément la direction la plus difficile à lire.</li>
+<li><strong>Correction.</strong> Même disposition de pilotage et de carte. Distinguer mouillage, joueur et abris par silhouette et position. Garder les touches directionnelles comme option. À défaut, corriger d’abord l’empilement par légende déportée.</li>
+<li><strong>Travail M à L.</strong> <code>alpine-app.ts</code>, <code>alpine-journal.ts</code>, <code>touch-stick.ts</code>, <code>carte-ui.ts</code>. Dépend du propriétaire de simulation actif et de DV02.</li>
+<li><strong>Réception.</strong> À la première rotation du téléphone, indiquer son abri, le suivant et le bateau sans fermer le carnet. Vérifier maintien de la direction, relâchement à la pause et absence de double commande.</li>
+</ul>
+<h2 id="AUDIT_FINDINGS-causalité-récit-et-exploration">Causalité, récit et exploration</h2>
+<h3 id="AUDIT_FINDINGS-dv08--p1--survie--succès-annoncé-après-évanouissement">DV08 · P1 · Survie · Succès annoncé après évanouissement</h3>
+<ul>
+<li><strong>Fait M1 + S.</strong> Sur 22 départs immobiles, six morts et le même texte « Tu as tenu jusqu’à l’aube » que pour les 22 camps intacts. Sur 42, au réveil, 85 PV sans geste et 45,4 après repli seul. Il s’agit du champ moteur <code>condition</code>, sans garantie que l’annonce soit lue.</li>
+<li><strong>Risque.</strong> Le seuil horaire est traité comme une performance. Les PV finaux seuls donnent même un classement trompeur.</li>
+<li><strong>Correction.</strong> Garder l’ouverture à l’aube. Distinguer une première nuit sans chute, une reprise et le cas d’un camp délaissé. Rappeler une conséquence réelle de la dernière chute. Alternative minimale, « Le jour se lève. Le canot peut partir. »</li>
+<li><strong>Travail S.</strong> <code>world.ts</code> (advanceWorldClock, recoverDeathVitals, navigationUnlocked), <code>main.ts</code>. Dépend du compteur existant. Ne pas employer le total à vie pour juger les nuits suivantes.</li>
+<li><strong>Réception.</strong> Même liberté après chaque parcours M1. Aucun message de maîtrise après une chute. Contrôler après reprise à t = 899.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv09--p1--monde--observer-des-toits-déjà-disparus">DV09 · P1 · Monde · Observer des toits déjà disparus</h3>
+<ul>
+<li><strong>Fait M3.</strong> Aux Aiguilles, terrasses d’abord, les quatre éléments de toiture sont masqués. « Observer les toits sous la mer » donne quand même la conclusion sur la cloche. Reproduit sur 42 et 233, avec témoin ponton.</li>
+<li><strong>Risque.</strong> La narration contredit ce que le joueur vient de transformer et récompense une observation impossible.</li>
+<li><strong>Correction.</strong> Dériver cible, verbe et texte de l’état du chantier. Après drainage, observer la limite de l’eau ou les jardins présents. Si rien ne l’atteste, différer la conclusion sur la cloche. Alternative, retirer uniquement l’invite devenue sans objet.</li>
+<li><strong>Travail S.</strong> <code>world.ts</code> (footInteraction, act, steleInscription), <code>cite-scene.ts</code> (sync), <code>carnet.ts</code>. Dépend des états mémorisés et de DV10.</li>
+<li><strong>Réception.</strong> Avant et après observation, croiser ponton, terrasses, essais annulés et rechargement. Conserver les souvenirs vrais, n’inventer aucune observation. Aucune obligation de lire la stèle.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv10--p1--récit--le-caisson-résout-un-mécanisme-avant-de-résoudre-un-problème">DV10 · P1 · Récit · Le caisson résout un mécanisme avant de résoudre un problème</h3>
+<ul>
+<li><strong>Fait B05 + S.</strong> L’aperçu et le choix ont des effets matériels. La confirmation parle du caisson qui « a retrouvé un usage ». On peut y arriver sans stèle, belvédère, pont ni examen préalable. L’existence d’une fin de chapitre est correctement annoncée.</li>
+<li><strong>Risque H.</strong> Une décision définitive peut être prise avant de savoir à qui sert la passe ou pourquoi ces terrasses comptent. Le seul geste de confirmation tient alors lieu de quête.</li>
+<li><strong>Correction.</strong> Faire essayer la conséquence depuis l’appui, montrer le point où l’on reviendra et l’usage perdu avant fixation. Après le choix, signaler le véritable trajet de retour ou le sol disponible. Alternative sobre, deux vues alternées de la carte actuelle et projetée.</li>
+<li><strong>Travail M.</strong> <code>cite.ts</code>, <code>world.ts</code> (lectureChantierCite, fixerCaisson), <code>cite-scene.ts</code>, <code>main.ts</code>, <code>carte-ui.ts</code>. Dépend de DV09 et de la position réelle du bateau.</li>
+<li><strong>Réception.</strong> Sans lecture préalable, anticiper correctement le changement de chaque branche, annuler puis concrétiser l’usage choisi. Refuser toute étape ajoutée uniquement pour exiger une visite.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv11--p1--exploration--lindice-du-nord-dépend-de-la-découverte-du-sud">DV11 · P1 · Exploration · L’indice du nord dépend de la découverte du sud</h3>
+<ul>
+<li><strong>Fait M4 + S.</strong> Après les Cloches, l’indice nord disparaît au profit de l’atelier, puis le champ devient vide après apprentissage de la forge. Le bouton d’entrée nord exige une fenêtre spatiale étroite et la bonne provenance du canot.</li>
+<li><strong>Risque.</strong> Explorer le sud le premier fait oublier au carnet une piste encore ouverte. Ce n’est pas une preuve d’inaccessibilité géographique.</li>
+<li><strong>Correction.</strong> Dissocier les deux souvenirs. Au retour, garder l’indice si la Dent n’a pas été trouvée. Donner à la fenêtre un alignement naturel perceptible depuis l’eau. Alternative, laisser un dessin de côte partiel consultable.</li>
+<li><strong>Travail M.</strong> <code>cloches-atlas.ts</code>, <code>carte-ui.ts</code>, <code>expedition-dent.ts</code> (projected), <code>alpine-app.ts</code>. Dépend de DV01 pour savoir quelle aventure a vu le nord.</li>
+<li><strong>Réception.</strong> Sud avec et sans forge, nord d’abord, dérive et retour. Pas de marqueur exact avant découverte, pas de fausse invitation impossible à actionner.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv12--p1--monde--lauvent-et-la-chaleur">DV12 · P1 · Monde · L’auvent et la chaleur</h3>
+<ul>
+<li><strong>Fait M5 + S.</strong> L’aide annonce « sans réchauffer ». Sous la pluie, une seconde de jeu à 50 donne 52,8 sous l’auvent comme sous le toit. 46,9 dehors, 64 sous toit avec feu.</li>
+<li><strong>Risque.</strong> « Pas de feu » et « pas de gain de chaleur » sont confondus. Le joueur ne peut pas extrapoler à partir d’un état fiable.</li>
+<li><strong>Correction.</strong> Conserver d’abord le réchauffement passif. « Au sec, tu reprends lentement de la chaleur. » Montrer la tendance sur la jauge. Alternative plus coûteuse, séparer effet de séchage et chaleur seulement si une nouvelle décision apparaît.</li>
+<li><strong>Travail XS à S.</strong> <code>construction-aide.ts</code>, <code>world.ts</code> (warmth, applyLandThermalVitals), <code>veille.ts</code>. Dépend de l’état d’exposition, pas d’une refonte de la météo.</li>
+<li><strong>Réception.</strong> Les quatre variantes M5 concordent avec la jauge et le texte. Ne jamais annoncer un feu ou un soin inexistant.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv13--p1--choix-irréversible--veillemer">DV13 · P1 · Choix irréversible · Veillemer</h3>
+<ul>
+<li><strong>Fait S + M.</strong> La même claie devient passerelle ou ponton. Le texte prévient de la permanence mais l’action proche exécute le choix immédiatement. La digue voisine reste réorientable. Les essais moteur valident des trajets distincts.</li>
+<li><strong>Risque.</strong> Deux commandes apparentées ont des coûts d’erreur opposés. Une pression exploratoire peut décider définitivement du littoral.</li>
+<li><strong>Correction.</strong> Montrer le trajet obtenu et perdu pendant un essai à sec. Confirmer seulement la fixation, avec un verbe nommé. Alternative, geste maintenu et option clavier équivalente, à écarter si moins accessible.</li>
+<li><strong>Travail M.</strong> <code>aulnaie.ts</code>, <code>world.ts</code> (aideOuvrageGoulet, pontonChoiceBlocker, act), <code>main.ts</code>. Dépend des aperçus de DV10 et du maintien d’un retour valide.</li>
+<li><strong>Réception.</strong> Effleurement, double tap, changement de cible et Échap sans mutation. Après confirmation, un seul ouvrage permanent, digue encore libre et trajet de retour réellement praticable.</li>
+</ul>
+<h2 id="AUDIT_FINDINGS-profondeur-économie-et-finitions">Profondeur, économie et finitions</h2>
+<h3 id="AUDIT_FINDINGS-dv14--p2--progression--deuxième-outil-et-seuils-réels">DV14 · P2 · Progression · Deuxième outil et seuils réels</h3>
+<ul>
+<li><strong>Fait M + S, SYSTEMES §3–4.</strong> Sur 29039, 41 gestes de hache deviennent 39, 40 de pic deviennent 37. Le gain de souffle est plus marqué. Contre le Fend-Sel, 23 et 34 dégâts imposent toujours deux touches. La Patelle change de seuil.</li>
+<li><strong>Risque.</strong> Un rang promet implicitement un impact que les premiers adversaires et de nombreux arbres ne montrent pas.</li>
+<li><strong>Correction.</strong> Présenter économie de souffle et situations où une frappe disparaît. Comparer les retours avec charge. Alternative, fusionner un rang si les essais ne trouvent pas de projet où le gain change une décision. Ne pas augmenter les PV ennemis pour justifier l’outil.</li>
+<li><strong>Travail S, fusion L.</strong> <code>resource-gather.ts</code>, <code>axe-ui.ts</code>, <code>world.ts</code> (recipes, attack), <code>patelle.ts</code>. Dépend du modèle de sauvegarde si un rang disparaît.</li>
+<li><strong>Réception.</strong> Sur pins de six et sept, puis les deux adversaires, prédire le bénéfice avant paiement. Comparer trajet complet à endurance naturelle, pas seulement total de coups.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv15--p2--production--la-vitesse-se-perd-pendant-labsence">DV15 · P2 · Production · La vitesse se perd pendant l’absence</h3>
+<ul>
+<li><strong>Fait M + S, SYSTEMES §5.</strong> Un lot prêt attend le joueur. Scierie de base 45 s, améliorée 22,5 s, améliorée sous auvent 20,25 s. Après 90 s d’absence, les trois donnent trois planches pour un lot lancé.</li>
+<li><strong>Risque.</strong> L’optimisation pousse à rester devant la machine. Un explorateur peut ne jamais percevoir le bénéfice d’un ouvrage coûteux.</li>
+<li><strong>Correction.</strong> Afficher la prochaine quantité disponible au retour. Comparer à un deuxième lot expressément prépayé. Alternative, conserver le lot unique et recentrer l’auvent sur le confort au travail.</li>
+<li><strong>Travail M à L.</strong> <code>world.ts</code> (batchDuration, production, manage), <code>carnet.ts</code>, <code>main.ts</code>, lecture des anciennes sauvegardes. Dépend de DV16.</li>
+<li><strong>Réception.</strong> À 15, 30, 45 et 90 s, mêmes entrées et rendement final prévisible. Annulation, démontage, arrêt du jeu et reprise n’ajoutent ni ne retirent de bois sans décision.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv16--p1--logistique--relance-et-casier">DV16 · P1 · Logistique · Relance et casier</h3>
+<ul>
+<li><strong>Fait B07 + S.</strong> La relance et le dépôt groupé marchent dans le scénario préparé. <code>scierieCratePayment</code> autorise le complément local pour démarrer. Dans <code>manage</code>, la relance contrôle le sac, sans réutiliser ce devis. Le casier ne contient que des matières brutes.</li>
+<li><strong>Risque.</strong> Deux boutons semblables raisonnent sur deux stocks différents. Un casier plein n’explique pas pourquoi la machine refuse. Le défaut d’explication est à évaluer avec sac vide.</li>
+<li><strong>Correction.</strong> Même calcul pour les deux commandes, sources et quantités affichées. Ne pas prolonger un consentement antérieur à utiliser le casier. Alternative immédiate, nommer « Relancer depuis le sac ».</li>
+<li><strong>Travail M.</strong> <code>world.ts</code> (scierieCratePayment, manage), <code>main.ts</code>, <code>solides-usage.ts</code>. Dépend de la portée, du passage et de la concurrence d’écriture.</li>
+<li><strong>Réception.</strong> Sac vide, trois bois au casier puis porte fermée. Montrer le vrai prix et l’obstacle. En cas d’échec de la relance, conserver la possibilité de prendre le lot seul, sans double débit.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv17--p2--pêche-et-câble--intérêt-après-le-premier-montage">DV17 · P2 · Pêche et câble · Intérêt après le premier montage</h3>
+<ul>
+<li><strong>Fait B04 + S.</strong> Le contrepoids utilise un bac partagé ou les bras. La réserve haute est finie. Un seul poisson se garde, à consommer près d’un feu. Le filet repose ensuite sur une fenêtre périodique d’attente au levier.</li>
+<li><strong>Risque H.</strong> La réparation fait jouer plusieurs systèmes. La répétition du filet risque de se réduire à attendre le bon instant pour un repas remplaçable.</li>
+<li><strong>Correction.</strong> Montrer d’abord le prochain gain réel et le foyer accessible. Observer l’usage d’une seconde prise. Alternative, simplifier la répétition si le joueur ne revient que par obligation. Aucun nouveau consommable à ce stade.</li>
+<li><strong>Travail S.</strong> <code>contrepoids.ts</code>, <code>cable.ts</code>, <code>world.ts</code> (useCarrelet, eatCarreletFish). Dépend de DV05 et des effets de repas.</li>
+<li><strong>Réception.</strong> À pleine vie mais souffle bas, puis sans foyer, prédire l’effet. Observer si une seconde sortie conduit à revenir pêcher volontairement.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv18--p2--construction--coût-mental-de-la-verticalité">DV18 · P2 · Construction · Coût mental de la verticalité</h3>
+<ul>
+<li><strong>Fait B09 + S + M.</strong> Le sol d’angle épouse les murs et réduit le froid humide. Seul un carré répondant aux appuis peut porter un casier. Un palier et une rampe obéissent à d’autres conditions. Le catalogue cite des centimètres, des distances et plusieurs numéros de supports.</li>
+<li><strong>Risque.</strong> Le joueur lit un devis de structure pour savoir où mettre un coffre. La précision géométrique est utile à la création, son exposition permanente l’est moins.</li>
+<li><strong>Correction.</strong> Au survol du casier, marquer les appuis utiles et montrer la plus proche orientation valide sans l’imposer. Pour une mezzanine, rendre visibles le haut, le pied de rampe et l’issue. Alternative, fiche technique repliée.</li>
+<li><strong>Travail M.</strong> <code>jonctions.ts</code>, <code>construction-catalogue.ts</code>, <code>construction-j6-live-app.ts</code>, <code>floor-bearing-visual.ts</code>, <code>world.ts</code>. Dépend de la même validation pour achat et aperçu.</li>
+<li><strong>Réception.</strong> Triangle adjacent à un carré, meuble tourné, rampe débouchant sur un obstacle. Expliquer le refus par le bon support avant paiement. Pas de téléportation ni de débit sur échec.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv19--p2--rejouabilité--les-premiers-itinéraires-se-répètent">DV19 · P2 · Rejouabilité · Les premiers itinéraires se répètent</h3>
+<ul>
+<li><strong>Fait M2 + S.</strong> Sur 68 graines, mêmes quadrants des trois ressources et du refuge. Les horaires de la pluie et de la nuit suivent le même cycle de 900 s. Cela ne démontre pas des mondes identiques. À l’inverse, la repousse peut différer pour deux gisements de même capacité selon le numéro interne modulo trois. Sur 42, en appelant <code>regrowDelay</code> sur les pierres à six unités de <code>newWorld(42).nodes</code>, wild-5 donne 2 700 s et wild-9 donne zéro, stock fini. Le jeu l’indique à portée dans <code>world.ts</code>. La différence de terrain qui le justifierait reste à lire.</li>
+<li><strong>Risque H.</strong> Une fois la solution connue, la graine change la promenade davantage que la stratégie de départ.</li>
+<li><strong>Correction.</strong> Préserver les ressources garanties. Donner un indice de terrain aux poches renouvelables, par exemple une veine qui se prolonge dans la falaise, en respectant les données déjà enregistrées. Faire comparer deux implantations logistiques avec le relief actuel avant d’envisager une variation de ressources secondaires. Alternative, laisser le départ stable et mieux exposer les opportunités éloignées.</li>
+<li><strong>Travail S pour essai, L pour génération.</strong> <code>terrain.ts</code> (STARTERS), <code>shoal.ts</code>, <code>navigation.ts</code>, <code>world.ts</code> (generate, regrowth et persistance). Ajouter <code>resource-gather.ts</code> (regrowDelay). Dépend du suivi des graines historiques et du test DV20 à stocks constants.</li>
+<li><strong>Réception.</strong> Deux retours sur graines contrastées conduisent à des implantations différentes pour une raison exprimable. Refuser si seul le temps de marche augmente ou si un ancien camp est déplacé.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv20--p2--long-terme--les-rives-rendent-peu-de-services-lune-à-lautre">DV20 · P2 · Long terme · Les rives rendent peu de services l’une à l’autre</h3>
+<ul>
+<li><strong>Fait S + M.</strong> Le câble permet une livraison locale et le carnet indique les relais. Le sac accepte des quantités très supérieures au casier de douze unités. Le jeu n’exige pas l’entretien des camps à distance. Le chapitre ne résout pas la question de la Dernière Halte.</li>
+<li><strong>Risque H.</strong> Retourner dans un camp déjà autosuffisant peut n’apporter qu’un nouveau cycle de collecte. Le récit promet plus de conséquences entre les lieux qu’il n’en montre.</li>
+<li><strong>Correction.</strong> Tester d’abord une livraison qui termine réellement un projet ailleurs, comparée au meilleur transport manuel. Alternative, clore le récit sur un retour à un ouvrage déjà transformé si aucun service ne résiste à cette comparaison.</li>
+<li><strong>Travail S pour maquette papier, L pour simulation persistante.</strong> <code>carnet.ts</code>, <code>cable.ts</code>, <code>navigation.ts</code>, <code>world.ts</code>, sessions composites. Dépend de DV01 et DV16. Aucune réduction du sac pour fabriquer le besoin.</li>
+<li><strong>Réception.</strong> Deux usages différents, deuxième service demandé spontanément, stock traçable et conséquence durable. Sinon abandonner la livraison.</li>
+</ul>
+<h3 id="AUDIT_FINDINGS-dv21--p3--présentation--titre-et-lexique">DV21 · P3 · Présentation · Titre et lexique</h3>
+<ul>
+<li><strong>Fait B02, B11.</strong> Les carnets alpins encore vides se superposent au haut du titre sur petit écran. « Mes sauvegardes » et « Carnets alpins » se disputent l’attention. « 2 pierre » et « 3 fibre » sont des concaténations de noms invariants.</li>
+<li><strong>Risque.</strong> La première impression évoque deux applications raccordées. Les fautes et fragments techniques affaiblissent la voix du monde.</li>
+<li><strong>Correction.</strong> Intégrer le lien alpin au gestionnaire sans enfouir les vrais voyages. Formes fléchies dans les phrases, unités ou icônes dans les tableaux. Alternative, raccourci uniquement si un voyage existe et import toujours accessible.</li>
+<li><strong>Travail S.</strong> <code>index.html</code>, <code>alpine-app.ts</code>, <code>world.ts</code> (costText), <code>main.ts</code>, styles d’accueil. Dépend de DV02.</li>
+<li><strong>Réception.</strong> Première visite, trois carnets, import alpin seul, grands caractères, 320 × 480 et clavier. Titre intact, un appel principal, aucune destination cachée.</li>
+</ul>
+<a href="#README">Retour au rapport</a></section><section id="AUDIT_CORRECTION_PLAN"><small>03 / 10 · PLAN DE CORRECTION</small><h1 id="AUDIT_CORRECTION_PLAN-plan-opérationnel-soumis-à-validation">Plan opérationnel soumis à validation</h1>
+<p><strong>Aucun travail de correction engagé.</strong> Les identifiants renvoient au <a href="#AUDIT_FINDINGS">registre</a>, les protocoles à <a href="#PREUVES">PREUVES</a> et les expériences à <a href="#CONCEPTION">CONCEPTION</a>. Les estimations sont des fourchettes de préparation, pour une personne connaissant le projet, revue et tests ciblés compris, sans production artistique lourde, recrutement ni validation multi-appareils exhaustive. Ce ne sont pas des engagements de délai.</p>
+<h2 id="AUDIT_CORRECTION_PLAN-ordre-et-périmètre-de-décision">Ordre et périmètre de décision</h2>
+<ol type="1">
+<li><strong>Autorisation proposée maintenant</strong> — décider de la règle de continuité du lot 0, puis corriger ce blocage et les contradictions vérifiées des lots 1A–1C. Auparavant reproduire sur la branche de travail actualisée. Ne pas reporter un changement déjà intégré sur une autre branche.</li>
+<li><strong>Après contrats stables</strong> — 1D et 1E, puis retours humains. L’ordre évite de refaire une carte ou un panneau sur des états de sauvegarde encore ambigus. La correction textuelle DV12 et l’essai sur papier des choix ne dépendent pas de la migration.</li>
+<li><strong>Après observation</strong> — mettre à l’essai séparément 2A, 2B et 2C. Les trois n’ont pas à être développés. 3A termine le vocabulaire commun après stabilisation des interactions.</li>
+<li><strong>Pas de promesse de fin de campagne dans une livraison de corrections.</strong> Le rapport distingue le chapitre de la Cité, déjà jouable, et le pari de la Dernière Halte.</li>
+</ol>
+<h2 id="AUDIT_CORRECTION_PLAN-p0--lot-0--une-aventure-ne-confisque-pas-la-passe-dune-autre">P0 · Lot 0 — Une aventure ne confisque pas la passe d’une autre</h2>
+<p><strong>DV01, volet sûreté de DV02 · responsable pressenti persistance et parcours de reprise · L, prévoir une étude de compatibilité de 2 à 3 jours avant chiffrage définitif.</strong></p>
+<ul>
+<li>Capturer la séquence B11 dans un test d’intégration sur profils éphémères. Ajouter deux mondes de même graine avec camps différents et le cas d’une simple copie d’export. Tracer les identités avant et après chaque transition, sans consigner les parties privées des joueurs.</li>
+<li>Définir le contrat fonctionnel avant de choisir le stockage. Nouvelle partie = nouvelle aventure. Reprise = même aventure. Pour un export réimporté dont une suite existe, proposer de reprendre cette suite vérifiée ou de garder une copie indépendante. Ne jamais associer par numéro de case, graine ou date seule.</li>
+<li>Identifier séparément la case, l’aventure et la dernière suite lisible. Pour les anciennes paires dont la parenté est douteuse, les conserver comme voyages distincts exportables, avec comparaison explicite. Afficher l’effet de Supprimer sur la case et sur l’expédition. Aucun nettoyage automatique.</li>
+<li>Préserver les protections existantes contre écriture périmée et double propriétaire. En cas d’interruption entre enregistrement et ouverture, reprendre une seule version confirmée ou laisser un choix de récupération. Ne pas neutraliser la garde de <code>enterDent</code> sans solution de remplacement.</li>
+<li><strong>Régression critique</strong> — lignée scindée, expédition orpheline, progression dupliquée ou écrasée, mauvais profil après retour au Goulet. Réexécuter <code>alpine-standard-active</code>, <code>carnets-accueil</code>, <code>carnets-import-accueil</code>, paires Dent et Massif, migration et retour de mezzanine. Cas stockage saturé, second onglet, ancienne sauvegarde et future inconnue.</li>
+<li><strong>Sortie</strong> — 42 puis 317 puis retour 42, dans chacun des trois emplacements et par import. Chaque camp doit être reconnaissable. Le voyage actif ne dépend pas d’une carte supprimée. Le contrôle 317 seul fonctionne encore. Après écriture refusée, les octets de la dernière copie saine demeurent disponibles. En cas d’échec, bloquer ce lot et conserver le mode de lecture précédent, sans migration destructive.</li>
+</ul>
+<h2 id="AUDIT_CORRECTION_PLAN-p1--lots-qui-rétablissent-la-confiance">P1 · Lots qui rétablissent la confiance</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Lot, métier et charge</th>
+<th>Tâches à livrer dans cet ordre</th>
+<th>Dépendances et régressions</th>
+<th>Réception obligatoire</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>1A · Retour lisible</strong> DV02, DV07. UX et sauvegardes. 4–8 j pour reprise et carte, pilotage commun à estimer séparément</td>
+<td>Nommer les reprises par lieu et aventure. Regrouper les copies saines. Prévoir aperçu du dernier acte. Déporter les noms alpins qui se chevauchent. Conserver un geste de barre familier et une alternative directionnelle.</td>
+<td>Contrat 0. Risques de sélection erronée, verrou de carte pendant chargement, perte du contrôle après pause.</td>
+<td>B08 et B11, nom de destination juste avant tout clic, dernière copie accessible. Aucun libellé superposé au bateau. Reprendre après rotation, pause et refus de chargement sans dérive.</td>
+</tr>
+<tr class="even">
+<td><strong>1B · Première décision</strong> DV03–05, DV08, DV12. Design de jeu et interface. 4–8 j</td>
+<td>Unifier Feu. Ouvrir la bonne famille. Montrer la conséquence thermique, garder la flèche et le gain local. Prioriser le portage gratuit. Distinguer aube et performance. Aligner l’aide auvent sur M5.</td>
+<td>Peut commencer sur le périmètre ordinaire en parallèle de 0. Risques de masquer une alternative, perdre la direction lors d’une rotation ou rendre la hache invisible.</td>
+<td>B01–04 et B09, M1 et M5. Deux ouvertures possibles sans consigne. Chute puis aube sans félicitation trompeuse. Menu utilisable en 320 × 480 avec clavier et sans son.</td>
+</tr>
+<tr class="odd">
+<td><strong>1C · Traces fiables</strong> DV09, DV11. Narration et exploration. 3–6 j</td>
+<td>Établir la table observation × état des travaux. Corriger le belvédère et la relecture. Séparer pistes nord et sud. Revoir la zone d’approche avant tout ajout d’amer.</td>
+<td>DV01 pour la connaissance exacte d’un voyage. Risques de révélation anticipée et de souvenir effacé.</td>
+<td>M3 et M4 dans les deux ordres, sans puis avec stèle, et après chargement. Aucune découverte imposée, aucun récit d’objet absent. Nord retrouvable après la forge.</td>
+</tr>
+<tr class="even">
+<td><strong>1D · Choix de rive</strong> DV10, DV13. Niveau, narration, interaction. 5–10 j hors nouveaux modèles</td>
+<td>Réutiliser la distinction essai/fixation de la halle. Montrer le trajet obtenu et perdu à Veillemer. Après décision, vue courte sur l’ouvrage et lieu réel du canot.</td>
+<td>Après 1C. Une nouvelle confirmation à chaque passage serait une régression. Restreindre aux décisions définitives. Vérifier annulation et dernier accès terrestre.</td>
+<td>Tester les deux issues sur 42 et 233, digue dans chaque orientation. Double entrée et interruption sans paiement ni fixation non souhaitée. Rentrer à pied ou à la rame selon l’ouvrage.</td>
+</tr>
+<tr class="odd">
+<td><strong>1E · Stock et travail</strong> DV06, DV16. Économie et interface. 3–6 j</td>
+<td>Sortir le diagnostic du parcours. Nommer la source et le résultat. Aligner devis et débit sur les commandes de démarrage et de relance. Distinguer collecte seule et collecte avec nouvelle dépense.</td>
+<td>Conserver les protections de 0 et les besoins réels de chargement. Risques de doublon, accès à travers mur et prélèvement non consenti.</td>
+<td>B07, ancienne partie, casier hors portée, porte fermée, stock limite, interruption et récupération. L’animation confirme exactement ce qui est ajouté au sac ou retiré.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Arrêt avant P2.</strong> Si un joueur ne sait toujours pas quelle aventure il reprend, si une piste disparaît ou si l’on ne sait pas anticiper une dépense, corriger la cause et rejouer le cas. Un test de présence de bouton ne suffit pas.</p>
+<h2 id="AUDIT_CORRECTION_PLAN-p2--expériences-de-profondeur-chacune-annulable">P2 · Expériences de profondeur, chacune annulable</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Lot et charge de découverte</th>
+<th>Hypothèse et essai le moins coûteux</th>
+<th>Risque de régression</th>
+<th>Décision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>2A · Gestes et supports</strong> DV14, DV18. 2–4 j</td>
+<td>Comparer d’abord sans changer les dégâts ni les coûts. Mettre la différence d’endurance et l’appui du casier dans l’aperçu. Vérifier angle, carré, accès face à la scierie, palier et deux sens de rampe.</td>
+<td>Brouiller le premier plan par des chiffres, supprimer la liberté de rotation, promettre une pose refusée. Après 1B et 1E.</td>
+<td>Retenir les indications qui améliorent la prédiction du geste suivant, abandonner les autres. Ne fusionner aucun rang avant vérification des anciens joueurs équipés.</td>
+</tr>
+<tr class="even">
+<td><strong>2B · Revenir au bon moment</strong> DV15, DV17. 2–4 j sur papier et parcours guidés</td>
+<td>Comparer un, deux lots réservés et deux ateliers, puis observer une seconde partie de pêche. Mesurer voyages, gestes, stock final et temps au pupitre. Tester séparément la valeur du poisson.</td>
+<td>Les files augmentent le rendement sans décision. Un bonus repas obligatoire monopolise les trajets. Après 1E.</td>
+<td>Ne développer une réservation que si elle change une sortie et reste facultative. Une simple indication de fin de lot suffit si le choix ne change pas.</td>
+</tr>
+<tr class="odd">
+<td><strong>2C · Une raison de refaire la traversée</strong> DV19, DV20. 3–5 j de conception et essai, réalisation non chiffrée</td>
+<td>À génération inchangée, comparer d’abord camp compact, canot chargé et service entre deux rives. Ensuite seulement, sur papier, déplacer un gisement secondaire.</td>
+<td>Fausse pénurie, rupture d’anciens mondes, promesse narrative sans système viable. Après 0, 1D, 1E et lecture de 2B.</td>
+<td>Écarter le service si aucun second usage volontaire n’apparaît ou si le coût n’est jamais amorti. Ne changer le générateur que si les implantations divergent réellement sans allonger les trajets à vide.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="AUDIT_CORRECTION_PLAN-p3--lot-3a--voix-et-finitions">P3 · Lot 3A — Voix et finitions</h2>
+<p><strong>DV21, relecture transversale DV06 et DV07 · texte et accessibilité · 1–3 j.</strong> Stabiliser noms et pluriels après 1A, 1B et 1E. Revoir le titre avec et sans carnet alpin. Tester les infobulles, le focus de retour, les prix à deux chiffres, le défilement, le mode mouvement réduit et le repli sans son. À vérifier aussi sur appareils physiques et en affichage agrandi. Rejeter une simplification qui empêcherait l’import d’un voyage isolé ou la distinction d’une panne.</p>
+<h2 id="AUDIT_CORRECTION_PLAN-comment-décider-avec-de-vrais-joueurs">Comment décider avec de vrais joueurs</h2>
+<p>Le but est d’identifier les causes de friction, pas d’annoncer un taux de réussite statistique. Prévoir de courtes vagues de nouveaux joueurs et de personnes qui optimisent déjà des jeux de survie. Répartir souris/clavier et tactile, petit et grand écran. Conserver la version actuelle comme témoin. Une même personne ne peut découvrir le départ qu’une fois. Pour les situations avancées, alterner l’ordre des variantes sur deux graines et séparer les essais d’apprentissage de ceux de préférence.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Consigne sans solution</th>
+<th>À relever avant toute aide</th>
+<th>Motif de rejet</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>« Prépare-toi à passer la nuit comme tu veux. »</td>
+<td>Premier geste, but reformulé, heure du premier repli, actions hors cible, première explication de la chaleur. Après une chute, raison attribuée à la survie.</td>
+<td>Il faut révéler le menu Feu, la hache paraît requise ou la roche est comprise comme une protection totale.</td>
+</tr>
+<tr class="even">
+<td>« Mets ce filet en service avec ce que tu as. »</td>
+<td>Essai de marche sans corde, trajet choisi, temps immobile devant le panneau, retour après un repas.</td>
+<td>La corde paraît obligatoire, l’action gratuite ou le coût devient invisible.</td>
+</tr>
+<tr class="odd">
+<td>« Tu veux revenir ici avec des matériaux. Prépare les lieux. »</td>
+<td>Avant confirmation, faire dessiner la route de retour et identifier ce qui disparaît. Comparer à l’état après reprise.</td>
+<td>Le choix est irréversible sans compréhension de l’alternative, ou nécessite une explication externe.</td>
+</tr>
+<tr class="even">
+<td>« Retrouve ta partie de montagne. Puis reprends ton autre camp. »</td>
+<td>Premier bouton visé, rive prédite, hésitations, retour à la bonne graine.</td>
+<td>Une seule confusion conduisant à écraser une partie est éliminatoire.</td>
+</tr>
+<tr class="odd">
+<td>« Que veux-tu faire demain ? »</td>
+<td>Projet choisi librement après la Cité, deuxième trajet non demandé, raison d’abandon. Revoir à une séance ultérieure sans rappel.</td>
+<td>Le seul motif de relance est d’épuiser une liste de tâches ou de vérifier une nouvelle consigne.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Noter l’état initial, les paroles exactes, la conséquence observée et le premier moment d’aide. Revoir un cas isolé avant généralisation, sauf risque sur une sauvegarde. Comparer les erreurs et la compréhension à la version témoin. Si le joueur va plus vite mais ne sait plus pourquoi, la variante ne passe pas.</p>
+<a href="#README">Retour au rapport</a></section><section id="CONCEPTION"><small>04 / 10 · CONCEPTION</small><h1 id="CONCEPTION-orientations-de-conception-à-mettre-à-lépreuve">Orientations de conception à mettre à l’épreuve</h1>
+<p><strong>Promesse de travail</strong> — « Quand tu reviens par mauvais temps, reconnais le chemin que tu as rendu praticable. » Le joueur choisit ce qui vaut la peine d’être relié. La survie donne un prix au détour, la construction change le trajet et le paysage raconte qui s’en est servi. Ne jamais rendre la carte volontairement pénible pour vendre une amélioration.</p>
+<p>Les pistes ci-dessous ne sont pas développées ni validées auprès de joueurs. Les verdicts distinguent une correction à instruire, un prototype conditionnel et une idée à écarter. Les coûts portent sur les systèmes cités, avec les ordres de grandeur du registre.</p>
+<h2 id="CONCEPTION-1--amélioration--dabord-un-coin-sec-ensuite-une-décision">1 · Amélioration — D’abord un coin sec, ensuite une décision</h2>
+<p><strong>Problème.</strong> Les captures B01 et B02 vendent le froid, prescrivent la hache et orientent vers une fibre. Le foyer réussit pourtant sans cette dépense. Une instruction « Bâtis un feu » obligatoire reproduirait la même erreur.</p>
+<p><strong>Décision à faire sentir.</strong> Suivre le bord rocheux pour installer un feu maintenant, investir dans l’outil pour en transporter davantage ensuite, ou tenter le quai avant la pluie. Les trois parcours partent du même endroit. Celui qui prend la mauvaise direction doit quand même apprendre quelque chose.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Réponse du monde et de l’interface</th>
+<th>Ce qu’on vérifie</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Premier bois sans hache</td>
+<td>La branche se ramasse. La jauge de matériaux du feu est consultable sur sa carte. Une seule direction dans le monde.</td>
+<td>La personne peut dire si elle peut couper, ramasser ou bâtir, et changer d’idée.</td>
+</tr>
+<tr class="even">
+<td>Pluie, feu sous la roche ou à son bord</td>
+<td>Montrer le bord protégé pendant la pose, puis le ruissellement et la différence de flamme. Ne promettre que l’état calculé par le moteur.</td>
+<td>Le joueur peut déplacer son intention avant paiement. Il distingue sec, chaud et protégé d’une charge.</td>
+</tr>
+<tr class="odd">
+<td>Au quai, foyer à 1,5 m puis à 2,2 m du refuge</td>
+<td>Pour le premier, « Ton feu est déjà au sec ». Pour l’autre, « La voile couvrira aussi ton feu ». En face, contenu réel de la caisse.</td>
+<td>Les choix changent avec la position du feu. La toile reste un objet à rapporter. Le treuil ne devient pas une simple bonne réponse.</td>
+</tr>
+<tr class="even">
+<td>Nuit sans incident, fuite réussie, puis nuit avec chutes</td>
+<td>L’aube reste un événement du monde. L’état du camp et le réveil décrivent ce qui est arrivé.</td>
+<td>Aucun accès perdu, pas de fausse victoire. Demander ce qui serait tenté autrement.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Faisabilité.</strong> Utiliser les prédicats de protection actuels, le devis de pose, le choix de voile et les phases existantes. La première itération se limite au texte et au cadrage, S. Liseré de pluie aligné sur la couverture, M. Pas de nouveau compteur. Ce qui distingue Duskvarn ici est l’usage concurrent d’une seule voile, pas le premier feu, commun au genre.</p>
+<p><strong>Contre-épreuve.</strong> Si les deux groupes prennent la même décision au quai parce que l’un des deux usages ne sert presque jamais, ne pas augmenter pour autant la tempête. Tester d’abord une toile tendue à un endroit choisi autour de la roche, avec contrôle du réveil et de la sauvegarde. Abandonner cette extension si elle crée un toit gratuit dominant ou rend l’ancien choix incompréhensible. Conserver la liberté de ne rien choisir.</p>
+<h2 id="CONCEPTION-2--refonte--faire-du-passage-la-quête">2 · Refonte — Faire du passage la quête</h2>
+<p><strong>Diagnostic.</strong> La stèle et la cloche posent une question, le chantier répond à une autre. Le belvédère affirme la solution même quand les toits ont disparu. Une chaîne « lire, observer, activer » résoudrait le problème en supprimant la liberté.</p>
+<p><strong>Séquence proposée.</strong> À l’approche des Aiguilles, le même bruit de câble se fait entendre depuis deux chemins. En mode muet une ligne tendue et sa vibration relient physiquement treuil et caisson. Au premier appui, montrer le secteur qui sera accessible, le lieu où attend le bateau et la voie qui va disparaître. Au second, montrer le sol sec projeté et la place effectivement constructible. On peut tout annuler. À la fixation, le son change, la géométrie change et le carnet conserve l’avant s’il a été vu. Le prochain objectif appartient au joueur.</p>
+<ul>
+<li><strong>Navigateur.</strong> Fixer le ponton sans avoir lu la stèle. Revenir au canot à son vrai mouillage, rejoindre le nouvel appui et constater le raccourci. Si le coût du premier retour dépasse le gain, le dire avant de confirmer.</li>
+<li><strong>Bâtisseur.</strong> Fixer les terrasses avant le belvédère, poser un ouvrage légal, puis observer la ligne laissée sur la pierre si elle existe. Le carnet doit distinguer souvenir des eaux et observation actuelle. Aucun récit ne doit prétendre qu’il a vu les anciens toits.</li>
+<li><strong>Explorateur.</strong> Trouver le nord avant le sud, ou l’inverse. Laisser au carnet un croquis de la passe non visitée. Depuis la Dent, aider à retrouver la silhouette du Massif. Un simple coup d’œil doit rester possible sans débloquer de compétence.</li>
+</ul>
+<p><strong>Ce qu’il faut retirer.</strong> Supprimer la déduction automatique « la cloche vient de la ville » si rien ne relie le son à l’ouvrage. Supprimer l’injonction technique de chercher le nom exact d’un bouton. La stèle conserve son mystère et la question des gardiens. Aucune page de lore obligatoire.</p>
+<p><strong>Coût et effet de bord.</strong> M pour séparer souvenir, état et aperçu. L si reprise des sons spatialisés et des silhouettes. Le vent, les commandes tactiles et les indices en mode mouvement réduit doivent rester lisibles. Un dessin trompeur de quai ou une projection qui contourne les collisions serait pire qu’une phrase exacte. Si les participants ne peuvent décrire le trajet gagné et perdu, conserver le choix actuel et reprendre l’aperçu. S’ils comprennent avec deux vues fixes, renoncer à la mise en scène coûteuse.</p>
+<h2 id="CONCEPTION-3--amélioration-conditionnelle--construire-pour-une-absence">3 · Amélioration conditionnelle — Construire pour une absence</h2>
+<p><strong>Situation.</strong> Je pars avec une scierie active. Sa vitesse fait une différence si je reste à côté. Après une vraie sortie de 90 secondes je récupère le même lot quelle que soit la version. Le bonus de rendement sur la fabrication manuelle reste utile. Le problème porte sur le bénéfice marginal des améliorations.</p>
+<p><strong>Essai comparatif.</strong> Afficher d’abord le rendement, l’heure de fin et la source du bois. Ne simuler ensuite qu’une option de seconde coupe réservée. Aucun transfert automatique sans accord. Pas de nouvelle ressource, arbre de recherches, chaîne sans limite ni progression lorsque l’onglet est fermé.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Retour</th>
+<th>Machine actuelle, 3 bois engagés</th>
+<th>Simulation de deux lots II, 6 bois engagés</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>15 s</td>
+<td>Aucun résultat</td>
+<td>Aucun résultat</td>
+<td>La préparation du second lot vaut-elle l’immobilisation du bois ?</td>
+</tr>
+<tr class="even">
+<td>30 s</td>
+<td>Base en cours, II prête</td>
+<td>Trois planches et seconde coupe en cours</td>
+<td>Le joueur veut-il retirer le premier lot ou repartir ?</td>
+</tr>
+<tr class="odd">
+<td>45 s</td>
+<td>Trois planches pour chaque machine</td>
+<td>Six planches sur II, plus tôt sous l’auvent</td>
+<td>Le trajet choisi permet-il d’exploiter ce délai ?</td>
+</tr>
+<tr class="even">
+<td>90 s</td>
+<td>Trois planches</td>
+<td>Six planches</td>
+<td>Deux scieries simples ou une relance manuelle étaient-elles préférables à investissement égal ?</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Règles pour l’essai sur papier.</strong> La réservation engage le prix montré. Les articles finis restent dus même si l’on abandonne la coupe suivante. Le lot en cours suit les règles d’abandon actuelles, le lot non commencé libère sa réservation. En cas de stock plein, aucun remboursement au sol ni perte silencieuse. Changer de rive, mourir ou fermer le jeu ne doit pas créer un lot gratuit. Avant toute réalisation, trancher la compatibilité des anciens lecteurs, les limites de stock et le litige entre deux onglets. Coût S pour devis, L pour file persistante.</p>
+<p><strong>Rejet.</strong> Écarter la file si elle devient un clic systématique, si elle élimine l’utilité d’un second atelier ou si les trajets ne changent pas. Une option moins chère consiste à signaler le lot prêt depuis la carte des relais. Ne pas multiplier ensuite les files du potager et des Fours par symétrie.</p>
+<h2 id="CONCEPTION-4--innovation-à-démontrer--le-premier-service-entre-deux-rives">4 · Innovation à démontrer — Le premier service entre deux rives</h2>
+<p><strong>Hypothèse.</strong> La Dernière Halte, évoquée dans <code>docs/LIGNE-ROUGE-DERNIERE-HALTE.md</code>, pourrait conclure le récit par une conséquence que le joueur a préparée. La 0.1.144 n’offre pas cette fin. Le risque majeur est qu’un sac très généreux et le canot fassent déjà mieux.</p>
+<p><strong>Expérience minimale, hors du jeu.</strong> À partir de deux cartes de partie réelles, poser les jetons d’un unique lot de matériaux bruts dans un casier. Un joueur choisit un quai connu, une destination validée et un besoin. Le service utilise une route matériellement ouverte et une réserve existante. Il ne valide aucun lieu par magie et ne dépense aucune matière déjà réservée. Le départ est volontaire, l’arrivée ne demande pas une seconde pression. Le résultat doit être identifiable au quai avant la notification.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Projet à comparer</th>
+<th>Usage de la livraison</th>
+<th>Meilleure solution concurrente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Un abri au retour</td>
+<td>Du bois et de la pierre attendent au Goulet pour abriter un foyer ou prolonger une palissade. Le joueur a pu reconnaître la corniche pendant le trajet.</td>
+<td>Garder le stock dans le sac ou bâtir au débarquement.</td>
+</tr>
+<tr class="even">
+<td>Un chantier sur une autre rive</td>
+<td>Une réserve brute alimente une coupe consentie à proximité du casier. À l’arrivée du joueur, les planches permettent d’achever son ouvrage.</td>
+<td>Débiter avant de partir, transporter les planches ou installer une scierie sur place.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Falsification.</strong> Deux graines, mêmes stocks, mêmes outils, mêmes ouvertures et météo, inverser l’ordre des essais. Comptabiliser l’aller de préparation, le retour, le nombre de manipulations et le temps disponible pour un autre projet. Refaire une seconde fois sans consigne. Rejeter si l’intérêt vient seulement d’un inventaire artificiellement réduit, si tout joueur préfère porter le lot, ou si le premier trajet sert de cinématique sans deuxième emploi. Valider séparément deux effets durables avant de proposer une fin. Une alternative sans transport est une clôture courte au retour à un ouvrage déjà utilisé, sans nouvel artéfact.</p>
+<p><strong>Coût.</strong> S en simulation papier, L à très élevé en production. Une vraie route demanderait validation des mouillages, comptabilité de la charge, échec sans duplication si quai obstrué, reprise après interruption, données des deux rives cohérentes. Définir lequel des appareils transporte et pourquoi il peut le faire sans pilote. Aucun bateau autonome ne se justifie par la seule présence du câble actuel, qui reste local. Si aucune liaison physique crédible ne tient, abandonner le dispositif.</p>
+<h2 id="CONCEPTION-ne-pas-financer-à-ce-stade">Ne pas financer à ce stade</h2>
+<ul>
+<li>Élevage, barre de faim ou carburant périodique pour obliger à revisiter le camp. Aucune boucle d’élevage jouable identifiée. Son absence n’a pas provoqué le problème observé.</li>
+<li>Nouveau boss, points de réputation, journal de quêtes à cases ou collection de clés. Le monde dispose déjà de décisions irréversibles à prouver.</li>
+<li>Variation intégrale du départ. Les ressources garanties ont un rôle d’apprentissage et de compatibilité. Tester la deuxième implantation avant de toucher au générateur.</li>
+<li>Refonte plastique globale. Les illustrations du carnet et le contraste des prix sont de bons acquis. Le travail prioritaire porte sur le moment où l’information apparaît.</li>
+</ul>
+<a href="#README">Retour au rapport</a></section><section id="MISSIONS"><small>05 / 10 · MISSIONS</small><h1 id="MISSIONS-missions-récit-et-liberté-de-parcours">Missions, récit et liberté de parcours</h1>
+<p><strong>Verdict.</strong> Le meilleur récit tient dans une voile qu’on ne peut employer qu’une fois. On comprend la perte, on choisit ce qui manque et on retrouve son choix dans le paysage. La halle reprend cette idée à l’échelle d’une ville, mais le jeu donne plus de raisons de sauver un feu que de changer le destin de Duskvarn. <strong>Je garderais la liberté des trajets et réécrirais en priorité les raisons de partir, de fixer le caisson et de revenir.</strong></p>
+<p>Analyse statique indépendante de la version publique 0.1.144, depuis l’entrée de production, sans guide de jeu. Les références courtes renvoient à <code>src/</code>, avec <code>W</code> pour <code>world.ts</code>. Les effets décrits suivent le code. Les jugements de lisibilité sont des hypothèses à éprouver en première partie. La dernière colonne propose des changements. Les hypothèses non retenues sont détaillées dans <a href="#AUDIT_DECISIONS">les arbitrages</a>.</p>
+<h2 id="MISSIONS-carte-réelle-des-dépendances">Carte réelle des dépendances</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Pour atteindre…</th>
+<th>Le jeu exige…</th>
+<th>On peut laisser de côté…</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Le canot d’une nouvelle partie</td>
+<td>Atteindre la première aube et rejoindre la cale. Une caisse en cours de livraison ou livrée peut prendre la priorité sur l’action locale</td>
+<td>Hache, voile, feu, lecture de la stèle, victoire et même survie sans perte de connaissance</td>
+</tr>
+<tr class="even">
+<td>Le Goulet noir</td>
+<td>Embarquer, ramer et réussir l’accostage</td>
+<td>Suivre les bouées à la lettre, construire une halte</td>
+</tr>
+<tr class="odd">
+<td>La Cité, à l’est du Goulet</td>
+<td>Gagner à pied un appui de la halle, prévisualiser et confirmer sur place, les mains libres</td>
+<td>Étudier le vestige, vaincre la Patelle, lire la stèle, abaisser le tablier, observer la ville et même examiner le treuil</td>
+</tr>
+<tr class="even">
+<td>Les Cloches creuses</td>
+<td>Depuis les eaux du Goulet, trouver la passe sud, la prendre, accoster</td>
+<td>Cité, Aulnaie, câble, expédition alpine</td>
+</tr>
+<tr class="odd">
+<td>Le Massif</td>
+<td>Depuis le Goulet, prendre la passe nord, accoster à la Dent Blanche, réembarquer et trouver la passe alpine au nord-est</td>
+<td>Cité, Cloches, cape, réparation, sommet</td>
+</tr>
+<tr class="even">
+<td>La suite</td>
+<td>Continuer à explorer, aménager et naviguer. Le retour alpin repasse par la Dent, puis le Goulet</td>
+<td>Toute fin globale. Le seul accomplissement annoncé ici clôt le chapitre de la Cité</td>
+</tr>
+</tbody>
+</table></div>
+<p>Preuves dans <code>W.navigationUnlocked</code>, <code>footInteraction</code>, <code>lectureChantierCite</code>, <code>fixerCaisson</code>, <code>cloches-session.ts</code> et les fonctions <code>projected</code> des deux fichiers <code>expedition-dent.ts</code> et <code>expedition-massif.ts</code>. L’expédition alpine existe en production via <code>main.ts</code>, <code>alpineReleaseEnabled</code>.</p>
+<p><strong>Ne pas compter les aides comme des missions.</strong> Le bandeau <code>W.objective</code> arbitre entre danger, situation, fabrication et occasion locale. La flèche de recherche, le cap du canot, la veille accélérée, la carte, les stocks des relais et la vue montagne aident à agir. Ils ne constituent ni une série à valider ni une mémoire des intentions du joueur. Les tables ci-dessous séparent les engagements proposés, les rencontres et les projets que le joueur peut se donner.</p>
+<h2 id="MISSIONS-rivage-et-première-traversée">Rivage et première traversée</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Étape et preuve</th>
+<th>Ce que je peux comprendre et obtenir seul</th>
+<th>Verdict et remplacement proposé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Naufrage et premier geste · <code>index.html</code> intro, <code>main.ts</code> ligne 1928, <code>W.newWorld</code></td>
+<td>L’écran demande de se réchauffer. Dans les bois, la première phrase demande une hache. Le guidage cherche les matériaux manquants. À partir de 498, il reste 112 secondes simulées avant la pluie, 196 avant la nuit.</td>
+<td><strong>Relier.</strong> Une bonne urgence se perd entre deux consignes. « La pluie arrive. Sous la roche, tu seras au sec. Avec une hache, tu auras vite du bois pour le feu. » Conserver le repérage de proximité.</td>
+</tr>
+<tr class="even">
+<td>Ramassage et hache · <code>W.toolsCost</code>, <code>craft</code>, <code>resource-gather.ts</code></td>
+<td>Ramasser à la main puis dépenser 2 bois, 2 pierres et 1 fibre. Les coupes passent de 1 à 3 bois au maximum. Le foyer coûte 3 bois et 3 pierres, accessibles aussi à la main.</td>
+<td><strong>Garder comme pari.</strong> L’outil retarde le premier feu avant de rentabiliser la collecte. Dès que le foyer est payable, offrir de le préparer directement. Signaler le gain sur la première coupe.</td>
+</tr>
+<tr class="odd">
+<td>Épave et voile · <code>W.firstNightPreparation</code>, <code>choose</code>, <code>index.html</code> panneau de choix</td>
+<td>Indice à l’est après la hache dans certains états. Au treuil, la toile est unique, la décision différable puis irréversible. L’alternative de la roche est écrite.</td>
+<td><strong>Garder.</strong> La décision vient d’un objet crédible. L’annoncer par un pan de toile battant dans le vent avant que la pluie chasse le joueur du quai.</td>
+</tr>
+<tr class="even">
+<td>Toile au refuge · <code>W.installSail</code>, <code>hearthSheltered</code>, <code>warmth</code></td>
+<td>Porter puis tendre sur place. La roche seule protège déjà le joueur à moins de 1,58 m et un feu à moins de 1,85 m du centre. Le toit étend ces rayons à 2,45 et 2,65 m. Aucun foyer fourni.</td>
+<td><strong>Corriger la promesse.</strong> « Tends la toile pour abriter aussi le bord du foyer. » Montrer la zone gagnée et signaler un feu déjà protégé avant de sacrifier la caisse.</td>
+</tr>
+<tr class="odd">
+<td>Voile au treuil · <code>W.WINCH_HAUL</code>, <code>useCargo</code></td>
+<td>Le vent halant la caisse explique les 12 secondes d’attente. Ouvrir donne 5 bois, 3 pierres et 2 fibres. De quoi monter le feu, sans toit neuf.</td>
+<td><strong>Garder.</strong> À l’ouverture, proposer de rejoindre la roche avec ces matériaux. Le joueur peut faire le rapprochement avec l’autre usage sans rouvrir le menu.</td>
+</tr>
+<tr class="even">
+<td>Feu, pluie et veille · <code>W.hearthBurns</code>, <code>applyLandThermalVitals</code>, <code>veille.ts</code></td>
+<td>Un toit seul réchauffe. Un foyer exposé cesse de brûler sous la pluie. Un feu actif soigne et permet de veiller à couvert à vitesse quadruple dès le crépuscule, avec interruptions.</td>
+<td><strong>Garder.</strong> L’épreuve porte sur l’emplacement. Faire de la première pluie le constat du résultat, avec « La pluie passe sur les braises » ou « Les braises tiennent sous la roche ».</td>
+</tr>
+<tr class="odd">
+<td>Fend-Sel · <code>W.step</code>, <code>enemyStep</code>, <code>attack</code></td>
+<td>Grincement, carapace, charge. Éviter, interposer un mur, maintenir le feu pendant la traque ou frapper. La défaite du monstre livre jusqu’à 2 fibres. D’autres nuits peuvent le ramener.</td>
+<td><strong>Garder la fuite viable.</strong> Sa présence donnerait corps à la stèle si une trace de sel pâlissait avant la charge et demeurait à l’aube, quelle que soit l’issue.</td>
+</tr>
+<tr class="even">
+<td>Évanouissement et aube · <code>W.wakePoint</code>, <code>recoverDeathVitals</code>, <code>advanceWorldClock</code></td>
+<td>Perte de la partie entière de 33 % de chaque ressource brute. Outils et ouvrages persistent, l’heure avance. À 900, « Tu as tenu jusqu’à l’aube » peut suivre plusieurs évanouissements. Le canot devient utilisable.</td>
+<td><strong>Réécrire.</strong> La sanction légère convient à l’exploration. Distinguer « Tu as tenu » et « Le jour revient. Ton camp est encore là. » Montrer le reflux découvrant la cale pour expliquer pourquoi partir devient possible.</td>
+</tr>
+<tr class="odd">
+<td>Stèle brisée · <code>W.morningSteleNearby</code>, <code>steleInscription</code>, <code>carte-ui.ts</code></td>
+<td>Accessible avant l’aube, suggérée ensuite près du refuge ou des ruines. L’inscription sur les gardiens reste lisible sur la carte du Rivage et s’enrichit après la ville.</td>
+<td><strong>Garder la lecture facultative.</strong> Ajouter une gravure reconnaissable au Goulet. Le joueur qui ignore la stèle doit encore pouvoir identifier ce qu’il voit à la halle.</td>
+</tr>
+<tr class="even">
+<td>Bête de lisière · <code>W.activeLisiere</code>, <code>lisiereStep</code>, <code>attack</code></td>
+<td>De jour après l’aube, elle menace, pince et se replie. Un coup la fait se cacher. Aucun objet de quête.</td>
+<td><strong>Conserver comme faune.</strong> Elle est déjà liée à une touffe de fibres dans <code>bete-lisiere.ts</code>. Renforcer le lien visible avec cette touffe pour expliquer le risque du détour.</td>
+</tr>
+<tr class="odd">
+<td>Traversée · <code>W.passagePreview</code>, <code>stepSeaThermalVitals</code>, <code>carte-ui.ts</code></td>
+<td>Comparer Large et Chenal selon distance et froid, contourner le récif, ralentir et accoster. La perte de chaleur en mer s’arrête à 18 si on part plus chaud. Le danger se reporte sur l’arrivée.</td>
+<td><strong>Garder le pilotage.</strong> « L’autre rive » motive faiblement le départ. Faire apercevoir depuis la cale un feu éteint ou une toiture au-delà des bouées. Prévenir que les mains froides compliqueront la marche à terre.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="MISSIONS-goulet-rencontres-et-chantiers-facultatifs">Goulet, rencontres et chantiers facultatifs</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Étape et preuve</th>
+<th>Lecture, geste et effet</th>
+<th>Verdict et remplacement proposé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Débarquement et halte · <code>W.shoalInWorld</code>, <code>quayShelterAdvice</code>, <code>shoalWindShelter</code></td>
+<td>Le relief du plateau ralentit le froid. Le seul gisement ordinaire local est la réserve de pierre. Construire un toit et un feu sans autre production suppose notamment d’apporter 7 bois et 3 fibres.</td>
+<td><strong>Prévenir avant le départ.</strong> Les indices de halte au quai gagnent à nommer la pénurie. Faire voir les deux falaises nues et permettre de préparer un chargement depuis le casier.</td>
+</tr>
+<tr class="even">
+<td>Patelle de veille · <code>W.patelleStep</code>, <code>attackPatelle</code></td>
+<td>Elle se redresse et souffle. Sortir de l’axe, se protéger ou frapper. La vaincre neutralise la menace sans butin explicite.</td>
+<td><strong>Garder le contournement.</strong> Faire apparaître la même marque de sel sur sa carapace et le pare-vent. Le risque aurait alors une raison autre que vider une zone.</td>
+</tr>
+<tr class="odd">
+<td>Vestige de la crête · <code>W.footInteraction</code>, <code>act</code>, <code>shoalWindShelter</code></td>
+<td>Étudier apprend à placer une palissade au nord, en travers du vent. La protection fonctionne déjà sans lecture et sans tuer la Patelle.</td>
+<td><strong>Très bon principe.</strong> Faire comparer les rafales des deux côtés du vestige. L’information devient vérifiable même sans bois.</td>
+</tr>
+<tr class="even">
+<td>Réserve haute et câble · <code>shoal.ts</code>, <code>cable.ts</code>, <code>W.constructionFromCable</code></td>
+<td>Prendre directement les 4 pierres non renouvelables ou monter le câble gratuitement, envoyer, freiner et collecter à la cale. Un chantier voisin peut puiser dans le bac.</td>
+<td><strong>Recentrer.</strong> Quatre pierres tiennent facilement dans le sac. Montrer dès le départ le foyer incomplet de la cale et le bloc lourd à transporter. Le bac mérite d’abord son existence par ce bloc.</td>
+</tr>
+<tr class="odd">
+<td>Carrelet cassé · <code>W.counterweightCarryTip</code>, <code>contrepoids.ts</code></td>
+<td>Au levier, l’indice remonte à la réserve. Porter le bloc à 56 % de la vitesse ou le sangler au bac libre avec 1 corde, le reprendre et l’installer. Le bloc posé est cartographié.</td>
+<td><strong>Garder.</strong> Excellent petit problème de logistique. Répéter la forme de son logement sur le bloc pour permettre la découverte en sens inverse.</td>
+</tr>
+<tr class="even">
+<td>Filet et repas · <code>W.useCarrelet</code>, <code>eatCarreletFish</code>, <code>releaseCarreletFish</code></td>
+<td>Abaisser puis relever au passage du banc. Une prise en réserve, à relâcher au levier ou braiser près d’un feu pour récupérer jusqu’à 22 vie et 22 souffle, avec récupération accélérée.</td>
+<td><strong>Garder.</strong> Le premier filet vide devrait distinguer « Le banc approche encore » de « Tu l’as laissé passer ». Le repas donne enfin une raison de rallumer la halte.</td>
+</tr>
+<tr class="odd">
+<td>Digue de l’Aulnaie · <code>aulnaie.ts</code>, <code>W.act</code>, <code>carnet.ts</code></td>
+<td>Au sud à pied, tourner gratuitement la digue vers l’oseraie ou la mare. Le passage change et la carte suit. Les saules ne figurent pas dans les ressources locales récoltables.</td>
+<td><strong>Donner un usage aux deux rives.</strong> Proposer une fibre aux saules et un poste d’observation du banc à la mare. L’essai réversible apprendrait à juger l’étape suivante.</td>
+</tr>
+<tr class="even">
+<td>Claie de Veillemer · <code>W.aideOuvrageGoulet</code>, <code>pontonChoiceBlocker</code>, <code>act</code></td>
+<td>Baisser la claie crée une deuxième liaison à pied vers les saules. Amarrer le cordage crée un accostage sud. Les poissons s’écartent. Avertissement de permanence, exécution immédiate.</td>
+<td><strong>Réviser.</strong> La passerelle vaut surtout si la digue dessert la mare. Montrer ce montage et le futur poste du canot sur le même aperçu avant confirmation. Réserver le choix irrévocable à la Cité si ces deux usages restent faibles.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="MISSIONS-aiguilles-et-dénouement-de-la-cité">Aiguilles et dénouement de la Cité</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Étape et preuve</th>
+<th>Lecture, geste et effet</th>
+<th>Verdict et remplacement proposé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Défilé bas · <code>main.ts</code> lignes 1661–1663 et 1731–1738, <code>carte-ui.ts</code></td>
+<td>À l’est, une indication locale, le carrelet et les relais de l’atlas peuvent suggérer le passage. Ailleurs le bandeau annonce l’exploration libre.</td>
+<td><strong>Renforcer la piste.</strong> Une même sonnerie derrière la falaise et au coude du défilé justifierait de quitter le plateau. L’accompagner d’un frémissement visible de l’eau.</td>
+</tr>
+<tr class="even">
+<td>Corniche ou service · <code>aiguilles.ts</code>, <code>W.bifurcationHalle</code>, <code>act</code></td>
+<td>Marcher par la corniche ou abaisser le tablier. Le pont persiste et se dessine sur la carte. Pas de coût.</td>
+<td><strong>Garder les deux chemins.</strong> Donner à la corniche la meilleure vue sur les toits. Le pont servirait au retour rapide.</td>
+</tr>
+<tr class="odd">
+<td>Observer les toits · <code>W.footInteraction</code>, <code>act</code>, <code>carnet.ts</code></td>
+<td>Une observation nomme la ville noyée, attribue la cloche à Duskvarn et rappelle éventuellement les gardiens. La carte inscrit la Cité.</td>
+<td><strong>Réécrire la déduction.</strong> Des tuiles prouvent une submersion. Pour attribuer une cloche, donner à voir le battant ou la corde tendue vers la halle.</td>
+</tr>
+<tr class="even">
+<td>Halle et treuil · <code>W.lectureChantierCite</code>, <code>act</code>, <code>cite.ts</code></td>
+<td>Examiner décrit anneau et muret. Tout appui ouvre directement son aperçu. Revenir au chantier annule. Le texte expose permanence, usage et absence de matériaux.</td>
+<td><strong>Garder l’essai.</strong> Expliquer pourquoi il reste un seul caisson. Montrer deux anciens ancrages cassés et le dernier flotteur. Permettre de comparer les deux effets avant de fixer.</td>
+</tr>
+<tr class="odd">
+<td>Fixer au ponton · <code>W.fixerCaisson</code>, <code>cite-scene.ts</code>, <code>main.ts</code> lignes 991–995</td>
+<td>La passe reste ouverte. Caisson, lanterne, repère et accostage changent. Il faut récupérer le canot à son ancien mouillage.</td>
+<td><strong>Garder.</strong> Faire de la première arrivée au ponton la preuve facultative du sauvetage de la route. La lanterne pourrait répondre au feu du Goulet.</td>
+</tr>
+<tr class="even">
+<td>Fixer aux terrasses · <code>cite.ts</code>, <code>W.canPlaceGeometry</code>, <code>cite-scene.ts</code></td>
+<td>Le caisson barre la passe. Les jardins apparaissent. La zone constructible du chantier se limite aux jardins, sous les contraintes ordinaires. Le quai haut reste accessible.</td>
+<td><strong>Préciser.</strong> Dessiner le terrain utilisable et une empreinte de construction avant le choix. Offrir une première pousse sur le sol découvert, utile sur cette rive pauvre.</td>
+</tr>
+<tr class="odd">
+<td>Chapitre accompli · <code>main.ts</code> gestion de <code>finaleFix</code></td>
+<td>Le dialogue s’achève sur « Le caisson a retrouvé un usage ». Camps et explorations continuent. Aucun lien explicite avec le naufrage, le rôle des gardiens ou la ligne de sel.</td>
+<td><strong>Refaire la conclusion.</strong> Conserver la confirmation immédiate, puis une courte conséquence propre à la branche, visible depuis l’eau ou le jardin. Ne demander aucune collecte pour valider la fin.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Incohérence vérifiable en changeant l’ordre.</strong> Rejoindre la halle avant d’observer, fixer les terrasses puis gagner le belvédère. Dans <code>cite-scene.ts</code>, <code>sync</code> masque les quatre <code>CiteToitNoye</code> lors de l’assèchement, y compris le toit distant. Dans <code>W.footInteraction</code>, seul <code>aiguillesCitySeen</code> conditionne encore l’observation sur place. L’invite et son résultat parlent de toits sous la mer. Conserver le toit distant hors du bassin ou remplacer cette observation par la lecture d’une marque de crue sur les jardins. La relecture de la stèle devra refléter le témoignage réellement obtenu.</p>
+<h2 id="MISSIONS-cloches-creuses-passe-du-sud">Cloches creuses, passe du sud</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Étape et preuve</th>
+<th>Lecture, geste et effet</th>
+<th>Verdict et remplacement proposé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Trouver la passe · <code>cloches-atlas.ts</code>, <code>cloches-session.ts</code></td>
+<td>L’atlas évoque le sud après le Goulet. Depuis le canot, « Prendre la passe » apparaît dans une bande d’eau précise. Le nom de la destination reste caché jusqu’au premier accostage, puis le cap entre les deux quais devient sélectionnable en mer.</td>
+<td><strong>Préserver la découverte.</strong> Faire dériver de la poussière crayeuse depuis l’entrée de la passe. Ce premier indice se retrouverait sur l’île.</td>
+</tr>
+<tr class="even">
+<td>Accoster et repartir · <code>interactClochesSession</code>, <code>clochesFootHint</code></td>
+<td>Le quai devient identifiable. Le froid persiste à terre, la construction ordinaire est indisponible. Retour manuel au Goulet. L’atlas indique l’ancien atelier à l’ouest tant qu’aucune paire n’est formée.</td>
+<td><strong>Clarifier la contrainte.</strong> Des montants couchés près du quai donneraient une raison de chercher une réparation locale avant de vouloir ouvrir le menu du camp.</td>
+</tr>
+<tr class="odd">
+<td>Veine calcaire · <code>arpenteur.ts</code>, <code>learnChalk</code>, <code>alignChalk</code></td>
+<td>Étudier la roche permet le tracé précis au-delà des repères simples du Rivage, puis l’alignement d’un aperçu de construction sur une rive constructible.</td>
+<td><strong>Faire essayer.</strong> Un plan d’assises à demi effacé à compléter au sol expliquerait la technique apprise. Montrer le premier alignement au retour.</td>
+</tr>
+<tr class="even">
+<td>Fours · <code>fours.ts</code>, <code>forgeAction</code>, <code>useForge</code></td>
+<td>Deux chutes de bois à récupérer, trois fers tordus disponibles. Préparer au tas, chauffer avec 1 bois puis former sur l’enclume donne une paire de sabots.</td>
+<td><strong>Garder les trois postes.</strong> L’ordre se déduit des objets. Faire correspondre l’empreinte du sabot aux pieds du toit écroulé. Le nom des Cloches laisse espérer un rapport à la ville que la forge actuelle n’établit pas.</td>
+</tr>
+<tr class="odd">
+<td>Redresser l’abri · <code>index.html</code> dialogue de forge, <code>forgeWarmth</code></td>
+<td>Confirmer immobilise une paire pour couvrir la halte. Il faut encore 1 bois pour allumer le foyer. Les deux chutes suffisent exactement pour chauffer un fer et allumer.</td>
+<td><strong>Conserver ce calcul.</strong> Au deuxième chauffage, prévenir si la dernière chute aurait suffi au foyer. L’arbitrage immédiat entre confort et exportation est excellent.</td>
+</tr>
+<tr class="even">
+<td>Emporter les ferrures · <code>fours.ts</code>, <code>placeFerrure</code>, <code>manageClochesSession</code>, <code>W.ferrureSupports</code></td>
+<td>Poser ailleurs un mur dont les pieds compensent certains écarts du sol. Le démontage récupère la paire. Pas de bonus de combat. Plusieurs paires permettent de cumuler les usages.</td>
+<td><strong>Rendre le gain prévisible.</strong> À un emplacement refusé pour défaut de contact, montrer quel pied une ferrure pourrait rattraper. Ce besoin peut donner envie de repartir aux Fours.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Une exploration réussie efface une autre piste.</strong> Dans <code>atlasCloches</code>, « Une autre passe se devine au nord » appartient seulement à la branche précédant le premier accostage au sud. Après, l’atelier remplace l’indice, puis le texte disparaît. La Dent peut rester inconnue. Conserver deux indices indépendants et une marque de la passe utilisée au retour. La carte ne doit pas obliger à choisir le nord en premier pour se souvenir qu’il existe.</p>
+<h2 id="MISSIONS-dent-blanche-et-massif">Dent Blanche et Massif</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Étape et preuve</th>
+<th>Lecture, geste et effet</th>
+<th>Verdict et remplacement proposé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Passe nord · <code>expedition-dent.ts</code>, <code>alpine-app.ts</code></td>
+<td>Depuis le Goulet, une fenêtre de 8 unités en profondeur, de −34 à −26 sur l’axe z, conditionne le bouton « Vers la Dent Blanche ». Entrer ouvre une suite alpine sauvegardée.</td>
+<td><strong>Revoir l’entrée.</strong> La précision demandée excède l’indice « au nord ». Deux amers alignés vus depuis le quai permettraient de chercher avec les yeux. Avant le départ, indiquer où reprendre ce voyage au titre.</td>
+</tr>
+<tr class="even">
+<td>Dent Blanche · <code>stepNativeDent</code>, <code>alpine-journal.ts</code></td>
+<td>Accoster révèle la côte, le refuge et la passe alpine sur la carte. Marcher et s’abriter restent facultatifs. On peut immédiatement réembarquer.</td>
+<td><strong>Donner une raison de monter.</strong> Depuis le refuge, rendre visibles le col du Massif et l’alignement des amers. Le joueur pressé garde son raccourci maritime.</td>
+</tr>
+<tr class="odd">
+<td>Passer au Massif · <code>expedition-massif.ts</code>, <code>alpinePreparation</code></td>
+<td>Repartir de la Dent vers le point indiqué au nord-est. Le carnet conseille 2 cordes pour une cape. Le bouton apparaît localement et le nouveau carnet porte la suite de l’expédition.</td>
+<td><strong>Avancer le conseil.</strong> Afficher la liste de provisions au Goulet, lorsque le joueur peut encore tresser et s’équiper. L’avertissement près de la passe arrive après le dernier atelier ordinaire.</td>
+</tr>
+<tr class="even">
+<td>Combe et camp · <code>expedition-massif-camp.ts</code>, <code>deriveGeometry</code>, <code>previewNativeMassifCamp</code></td>
+<td>À l’arrivée, quatre gisements offrent initialement 11 bois, 5 pierres et 3 fibres. Un toit et un feu coûtent ensemble 7 bois, 3 pierres et les 3 fibres. Le carnet situe aussi les abris existants.</td>
+<td><strong>Exposer le compromis.</strong> Il reste de quoi réparer le chantier, mais les 2 fibres de la cape manqueront jusqu’à une repousse possible ou un apport. Indiquer ce manque avant de poser le toit et montrer l’abri naturel proche.</td>
+</tr>
+<tr class="odd">
+<td>Ancien chantier · <code>previewNativeChantierRepair</code>, <code>repairNativeChantier</code></td>
+<td>Depuis la rampe, à 0,60 m au plus de son repère intérieur, dépenser 3 bois rétablit trois planches et l’accès à l’établi.</td>
+<td><strong>Garder l’acte de réparation.</strong> Donner au bois brut un usage de traverse ou montrer les planches déjà sur place. L’existence d’une ressource « planche » rend la formulation actuelle ambiguë. Éclairer l’appui utilisable.</td>
+</tr>
+<tr class="even">
+<td>Cape doublée · <code>expedition-massif-craft.ts</code>, <code>W.recipes</code></td>
+<td>L’établi restauré permet la cape ordinaire pour 2 cordes et 2 fibres. Elle réduit de moitié le refroidissement terrestre. Un explorateur déjà équipé a beaucoup moins à gagner de la réparation.</td>
+<td><strong>Récompenser aussi la préparation.</strong> Laisser sur l’établi une carte des abris annotée par les anciens ouvriers avec un repère de passage sûr entre deux versants.</td>
+</tr>
+<tr class="odd">
+<td>Neige, hauteurs et retour · <code>massif-terrain.ts</code>, <code>massifThermalRate</code>, <code>interactNativeMassif</code></td>
+<td>Le froid de la neige, le relief et trois abris permettent un trajet à étapes. Le sommet ne valide aucun objectif identifié. Le carnet conseille de revenir au mouillage. Retour par la Dent, puis le Goulet.</td>
+<td><strong>Ajouter un but de randonnée facultatif.</strong> Depuis la crête, relever au carnet la position de la ville à travers une ancienne mire. Au retour, retrouver depuis la halle le reflet de la mire. La vue montagne resterait une aide.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="MISSIONS-retour-au-camp-et-projets-libres">Retour au camp et projets libres</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Projet et preuve</th>
+<th>Intérêt réel</th>
+<th>Décision proposée</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scierie · <code>W.objective</code>, <code>jobs</code>, <code>coveredSawing</code></td>
+<td>Au retour, suggestion si les matériaux sont disponibles. Trois bois donnent trois planches en 45 secondes de base. L’auvent réduit le délai.</td>
+<td><strong>Conserver en option.</strong> Lier l’invitation au prochain plan demandé et montrer le lot prêt au retour de mer.</td>
+</tr>
+<tr class="even">
+<td>Potager et casier · <code>W.jobs</code>, <code>transferCrate</code>, <code>carnet.ts</code></td>
+<td>Multiplier une baie ou une fibre, déposer le stock brut et lire les relais depuis la carte. Une vraie fonction pour les trajets répétés.</td>
+<td><strong>Valoriser le premier retour.</strong> Rappeler ce que le joueur avait laissé pousser ou stocké sur cette rive.</td>
+</tr>
+<tr class="odd">
+<td>Établi, outils et plans II · <code>W.recipes</code>, <code>recipeState</code></td>
+<td>Pic, tranchant et vêtements modifient collecte, combat ou froid. Les plans II prolongent ces usages et la construction. Aucun ne résout la Cité.</td>
+<td><strong>Garder en projets choisis.</strong> Relier chaque conseil à une difficulté éprouvée. Le pic II n’accélère pas la réserve de basalte. Éviter d’en faire une promesse pour le Goulet.</td>
+</tr>
+<tr class="even">
+<td>Aménagement du camp · <code>W.canPlaceGeometry</code>, <code>warmth</code>, <code>shoalWindShelter</code></td>
+<td>Murs, portes, volets, sols et volumes répondent à des besoins différents. La couverture, le vent et les charges ennemies suivent des règles distinctes.</td>
+<td><strong>Éviter une liste obligatoire de constructions.</strong> Montrer après l’orage quelle paroi a coupé le vent et quel feu est resté sec. Le résultat habité donne envie de poursuivre.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="MISSIONS-voix-légende-et-conclusion-proposée">Voix, légende et conclusion proposée</h2>
+<p>Le tutoiement concret fonctionne quand le texte dit ce que le naufragé ressent ou observe. « Un grincement vient des buissons » annonce un danger. « Le caisson a retrouvé un usage » tient de l’inventaire. La stèle offre une autre voix, ancienne et elliptique. Conserver son unique phrase. Distinguer ensuite la parole gravée, l’hypothèse du naufragé et les conséquences certaines du choix. Dans les chemins examinés, ces voix passent par l’écrit. Pour l’observation des toits, <code>main.ts</code> ligne 1060 choisit le son générique <code>bois</code>. <code>audio.ts</code> ne définit aucun signal de cloche propre à cette révélation.</p>
+<p><strong>Proposition de réécriture, extérieure au récit livré.</strong> Relier les trois scènes sans faire de la stèle une clé obligatoire.</p>
+<ol type="1">
+<li>Au premier reflux, découvrir une marque blanche à hauteur des amarres. Une note grave porte depuis l’est. Le naufragé consigne « Cette marque était sous l’eau hier. »</li>
+<li>À la halle, une corde descend de la cloche vers le caisson qui monte et descend avec l’eau. Les mêmes entailles blanchies que sur le quai longent la pierre. « À chaque montée de l’eau, le flotteur tire la corde. Quelqu’un prévenait les gens du port. »</li>
+<li>Au ponton, laisser battre la cloche de marée. « Du large, on retrouvera la passe, même dans la brume. » Aux terrasses, laisser la corde retomber et découvrir les sillons. « Le jardin est à sec. Pour la première fois depuis la tempête, la cloche se tait. » Le changement doit aussi se lire sans le son.</li>
+<li>Si la stèle est connue, ajouter au carnet « Les gardiens veillaient-ils sur les îles ou sur ceux qui tentaient d’y revenir ? » L’origine des bêtes reste ouverte. Le joueur connaît désormais la fonction du signal et sait ce qu’il a choisi de préserver.</li>
+</ol>
+<p><strong>Trois parcours à éprouver sans aide extérieure.</strong> Demander après chaque séance ce qui a changé, pourquoi et où repartir. En premier, partir sans stèle, fixer les terrasses avant le belvédère puis revenir aux ruines. En deuxième, faire les Fours avant toute recherche du nord et retrouver la Dent depuis le seul carnet. En troisième, arriver au Massif avec puis sans cape et expliquer l’intérêt de restaurer le plancher dans les deux cas. Un échec de compréhension sur ces trajets justifierait de corriger les indices avant d’ajouter une mission.</p>
+<a href="#README">Retour au rapport</a></section><section id="SYSTEMES"><small>06 / 10 · SYSTÈMES</small><h1 id="SYSTEMES-ce-que-coûte-une-nuit-à-duskvarn">Ce que coûte une nuit à Duskvarn</h1>
+<p>Note indépendante. Les essais proposés dans cette note sont des options. Voir les <a href="#AUDIT_DECISIONS">arbitrages</a>, notamment sur le butin de la bête.</p>
+<p>La décision qui m’intéresse le plus est de quitter un feu sûr pour gagner quelque chose avant l’aube. Aujourd’hui, je sais très vite comment sauver ma peau. Je sais beaucoup moins bien ce que je gagnerai à la risquer. Le carrelet et les ouvrages qui changent les trajets donnent une bonne piste pour la suite.</p>
+<p>Cet examen porte sur le Rivage et le Goulet noir de la source publique 0.1.144. Les mesures proviennent du moteur TypeScript exécuté en mémoire avec Node 24, sans navigateur. Les temps sont ceux du monde. Les parcours guidés par coordonnées ignorent la recherche visuelle, les menus et le doigté humain. Les mentions « Lecture » décrivent le code. Les propositions restent à éprouver en jeu.</p>
+<h2 id="SYSTEMES-1-six-récoltes-suffisent-pour-la-nuit">1. Six récoltes suffisent pour la nuit</h2>
+<p><strong>Mesure</strong> — 66 parties neuves, trois parcours sur chacune des graines 1 à 20, 42 et 29039. Le champ de départ de <code>index.html</code> affiche 42 et <code>chosenSeed</code> dans <code>src/main.ts</code> utilise 29039 si le champ est vide. Pas de course, de repas, de hache, de voile, de combat volontaire ni de veille accélérée.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Parcours puis immobilité jusqu’à l’aube</th>
+<th>Parties sans mort</th>
+<th>Vie à l’aube</th>
+<th>Navigation débloquée</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Trois bois, trois pierres, feu au centre du refuge</td>
+<td>22 sur 22</td>
+<td>100 dans chaque partie</td>
+<td>22 sur 22</td>
+</tr>
+<tr class="even">
+<td>Marche directe sous la roche</td>
+<td>7 sur 22</td>
+<td>100 sur ces sept graines, 42 à 46 après quatre morts sur les autres</td>
+<td>22 sur 22</td>
+</tr>
+<tr class="odd">
+<td>Aucun geste depuis le départ</td>
+<td>0 sur 22</td>
+<td>85 après six morts dans chaque partie</td>
+<td>22 sur 22</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le Fend-Sel est apparu dans les 66 parties. Le trajet avec foyer prend de <strong>6,47 à 7,42 secondes simulées</strong>. La vie ne descend jamais sous 100. Sur 42, le camp est prêt en 7,28 s. Le simple repli sous roche y coûte quatre morts et laisse 45 PV à l’aube, tandis que sur 29039 il suffit pour rester indemne. Ce résultat dépend du trajet et du point d’arrêt. La dernière colonne vérifie directement <code>navigationUnlocked</code>. L’embarquement lui-même sort de ce test.</p>
+<p>Pour reproduire, depuis la racine publique, lancer <code>node --experimental-strip-types --input-type=module</code> et importer <code>* as w</code> depuis <code>./src/world.ts</code>. À chaque pas de <code>w.step</code>, utiliser 1/60 s et le vecteur cible moins joueur, ou le vecteur nul à l’arrêt. Partir de <code>w.newWorld(seed)</code>. Viser successivement <code>s.nodes[0]</code> et <code>s.nodes[3]</code> à 1,90 m ou moins. À chaque site vérifier <code>w.reach</code>, appeler trois fois <code>w.act</code> avec 30 pas immobiles après chaque action. Viser <code>s.shelter</code> à 1,40 m ou moins et appeler <code>w.place(s,'feu',s.shelter,0)</code>. Pour le deuxième parcours, ne garder que la marche au refuge. Pour le dernier, rester au départ. Avancer jusqu’à <code>s.t &gt;= 900.01</code>. Relever <code>s.died</code>, <code>s.player.hp</code>, <code>s.enemySeen</code> et <code>w.navigationUnlocked(s)</code>. Aucun déplacement instantané ni stock ajouté dans cette expérience.</p>
+<p><strong>Lecture</strong> — Le départ à 498 laisse 112 s avant la pluie et 402 s avant l’aube. La veille à vitesse quadruple commence au plus tôt à 595 et s’interrompt à l’apparition du prédateur. Le feu correctement placé reste allumé sans recharge, réchauffe de 14 par seconde, soigne jusqu’à 0,6 par seconde et empêche le départ d’une nouvelle alerte. Il n’annule pas une charge déjà lancée. À l’inverse, la pluie au Rivage fait perdre 3,1 de chaleur par seconde dehors. À partir de 100, il faut environ 28 s pour atteindre le seuil de dommages, puis 36 s pour perdre 100 points de vie. Une cape double la première durée. Le choix de la tenue compte réellement au retour d’une expédition.</p>
+<p>La mort conserve les outils et prélève la partie entière de 33 % de chaque ressource brute. Trois unités de chaque type sont donc intégralement protégées. Les planches et cordes échappent au prélèvement. Le temps continue. Le message « Tu as tenu jusqu’à l’aube » peut ainsi saluer six morts consécutives.</p>
+<p><strong>Priorité haute</strong> — Garder le repli sûr et l’accès au bateau. Distinguer une première nuit sans chute d’une reprise à l’aube dans le texte de réveil. Au premier foyer protégé, proposer une sortie facultative avec un bénéfice précis, par exemple rapporter les matériaux d’un potager avant le crépuscule pour rentrer récolter sous la pluie. Comparer en essai libre le nombre de sorties depuis le foyer, les retours réussis et le temps passé immobile. Éviter de transformer le refuge en corvée de combustible.</p>
+<p>Repères — <code>src/world.ts</code> dans <code>hearthBurns</code>, <code>warmth</code>, <code>enemyStep</code>, <code>applyLandThermalVitals</code>, <code>advanceWorldClock</code>, <code>recoverDeathVitals</code> et <code>navigationUnlocked</code>. Voir aussi <code>src/veille.ts</code> dans <code>watchAvailability</code> et <code>watchStop</code>.</p>
+<h2 id="SYSTEMES-2-la-toile-offre-une-assurance-mal-expliquée">2. La toile offre une assurance mal expliquée</h2>
+<p><strong>Lecture</strong> — Au quai, le choix irréversible est annoncé et le texte précise déjà que la roche coupe la pluie. Le feu est naturellement protégé à moins de 1,85 m du centre. Avec la toile, le rayon passe à 2,65 m. Pour le personnage, les rayons sont de 1,58 et 2,45 m. Surtout, un toit est candidat au réveil après la mort, selon l’ordre des toits et l’espace libre. La roche seule ne bénéficie pas de cette priorité.</p>
+<p>Avec un feu bien centré, je choisis le treuil. En 12 s, il livre cinq bois, trois pierres et deux fibres, soit exactement un établi et une pierre restante. Sans camp, la caisse couvre aussi tout le coût du feu. La toile reprend l’avantage si mon foyer déborde de la roche ou si je veux favoriser un réveil à l’abri. C’est une différence de stratégie que le seul libellé « Garde le foyer au sec » exprime mal.</p>
+<p><strong>Priorité haute</strong> — Dans le choix du quai, distinguer « Ton foyer est déjà au sec » de « La toile couvrira ton foyer ». Ajouter « Repli possible au réveil » et, pour la caisse, « De quoi poser un établi ». Tester avec un foyer à 1,5 m puis à 2,2 m et avec un autre toit plus ancien. Ne promettre aucun réveil garanti.</p>
+<p>Repères — <code>index.html</code> dans <code>choice-title</code>, <code>src/main.ts</code> dans <code>updateChoiceRoof</code>, <code>src/world.ts</code> dans <code>sailRoofPreparation</code>, <code>choose</code>, <code>wakePoint</code> et <code>costs</code>.</p>
+<h2 id="SYSTEMES-3-la-première-hache-change-la-collecte-la-seconde-surtout-le-souffle">3. La première hache change la collecte, la seconde surtout le souffle</h2>
+<p><strong>Mesure isolée</strong> — Graine 29039, tous les gisements initiaux du Rivage vidés une fois, sans repousse. À chaque geste, remettre le souffle à 100 et appliquer <code>planSelectedResourceGather</code> puis <code>applySelectedResourceGather</code> de <code>src/resource-gather.ts</code> jusqu’à épuisement du nœud. Répéter avec l’équipement indiqué préattribué. Cette mesure isole le rendement, sans trajets ni fabrication.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Équipement</th>
+<th>Gestes pour 106 bois</th>
+<th>Souffle cumulé</th>
+<th>Gestes pour 102 pierres</th>
+<th>Souffle cumulé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mains nues</td>
+<td>106</td>
+<td>424</td>
+<td>102</td>
+<td>408</td>
+</tr>
+<tr class="even">
+<td>Hache et pic</td>
+<td>41</td>
+<td>287</td>
+<td>40</td>
+<td>160</td>
+</tr>
+<tr class="odd">
+<td>Avec tranchant renforcé</td>
+<td>41</td>
+<td>246</td>
+<td>40</td>
+<td>160</td>
+</tr>
+<tr class="even">
+<td>Hache II et pic II</td>
+<td>39</td>
+<td>195</td>
+<td>37</td>
+<td>128</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Lecture</strong> — Sur un pin renouvelable de six bois, trois ou quatre unités par coupe demandent toujours deux gestes. Sur sept, le gain apparaît. Les outils II coûtent ensemble quatre planches, deux cordes et sept pierres, une fois les prérequis acquis. Leur bénéfice en endurance est sensible sur une coupe intensive. Marcher rend déjà neuf points par seconde et une baie porte ce chiffre à seize pendant 55 s. Une promenade entre deux petits dépôts peut absorber tout le gain de souffle.</p>
+<p>Les fibres et baies repoussent après 900 s, certains bois après 1 800 s et certaines pierres après 2 700 s. Il faut vider le gisement. Une construction à moins de 4 m ou le joueur à moins de 2 m retarde le retour. Le jeu sait déjà signaler ces obstacles via <code>resourceCycleInfo</code>.</p>
+<p><strong>Essai peu coûteux</strong> — Montrer le nombre de gestes restants sur le dépôt visé. Dans l’aperçu d’une construction, prévenir quand elle bloquera une repousse. Pour juger l’intérêt du niveau II, relever les gestes réellement économisés entre deux retours au camp avant de changer les coûts.</p>
+<h2 id="SYSTEMES-4-le-meilleur-combat-dépend-de-ce-que-je-protège">4. Le meilleur combat dépend de ce que je protège</h2>
+<p><strong>Mesure isolée</strong> — Graine 29039, départ immobile, horloge réglée à 706,99. À chaque pas de 1/60 s, dès que l’ennemi est à 2,7 m ou moins et <code>fight</code> nul, orienter le joueur exactement vers lui et appeler <code>attack</code>. Les coups portés à mains nues tuent en cinq touches, la hache et le tranchant renforcé en deux chacun. Les trois essais finissent à 100 PV et rapportent deux fibres. L’orientation automatique et la réaction immédiate donnent une borne favorable. Ce protocole ne mesure aucune difficulté tactile.</p>
+<p><strong>Lecture</strong> — Le Fend-Sel a 42 PV. Les dégâts passent de 9 à 23 puis 34. Chaque touche non létale provoque la fuite, y compris pendant une charge. Une palissade peut intercepter le choc, la version renforcée repousse la bête. La Patelle a 54 PV, ce qui donne au tranchant un vrai passage de trois coups à deux. Son souffle engagé sur un cap fixe après 1,15 s récompense le déplacement latéral. La vaincre sécurise la zone. La Bête de lisière garde une touffe éloignée des grands chemins. Sa morsure exige une distance de 1,55 m ou moins, la récolte reste possible à 2,65 m. Observer et cueillir à distance constitue déjà une réponse valable.</p>
+<p><strong>Proposition</strong> — Faire découvrir le bénéfice du tranchant au Goulet. Conserver les trois réponses distinctes, interrompre, contourner ou rester à distance. Pour tester une raison de quitter le feu, comparer le butin actuel du Fend-Sel à une corde directement utilisable pour le contrepoids. La valeur brute reste de deux fibres. Mesurer si la destination de cette récompense devient plus claire.</p>
+<p>Repères — <code>src/world.ts</code> dans <code>attack</code>, <code>enemyStep</code>, <code>attackPatelle</code> et <code>lisiereStep</code>, <code>src/patelle.ts</code> dans <code>advancePatelle</code>, <code>src/bete-lisiere.ts</code> dans <code>stepLisiere</code>.</p>
+<h2 id="SYSTEMES-5-un-camp-productif-se-joue-au-retour">5. Un camp productif se joue au retour</h2>
+<p><strong>Mesure isolée</strong> — Graine 29039, sac initial fixé à 12 bois, 5 pierres, 5 fibres et 1 baie. Depuis le départ, poser un jardin à l’écart (−2, +1) et une scierie à (+2, +1), angle nul. Lancer <code>lin</code> et <code>sciage</code> avec <code>manage</code>, puis avancer 5 400 pas de 1/60 s. Les deux lots attendent. À distance égale, <code>footInteraction</code> propose le jardin posé en premier. <code>collect-restart</code> avec le lot courant laisse quatre fibres en poche et replante. La même action sur la scierie échoue faute de bois. <code>act</code> permet encore de prendre les trois planches. Après abandon du nouveau semis puis démontage des deux ateliers, le sac contient 9 bois, 5 pierres, 8 fibres, 1 baie et le stock 3 planches. Seule la mise du semis abandonné est perdue lors du démontage précédé de l’annulation.</p>
+<p><strong>Lecture</strong> — Le lin dégage quatre fibres nettes en 75 s, les fruits trois baies en 90 s. Les fruits alimentent le souffle, le pansement et l’infusion. Aucune faim périodique n’oblige à cultiver. La scierie change trois bois en trois planches en 45 s. À la main, il faut une hache et six bois. Deux lots économisent l’équivalent des six bois immobilisés dans la machine, que le démontage restitue par ailleurs. Améliorer divise la durée par deux. L’auvent bien aligné retranche ensuite 2,25 s par lot amélioré. Si je rentre après 90 s, toutes ces vitesses donnent trois planches sur une seule machine.</p>
+<p>Le casier contient douze matériaux bruts par rive, le sac jusqu’à un million par type. Le casier se défend comme réserve contre la mort et appoint local. Le débit peut puiser dans un casier au lancement, la relance vérifie le sac. La récolte proche est pratique mais une porte à portée ou une ressource peut passer avant un lot prêt.</p>
+<p><strong>Priorité haute</strong> — Rendre le retour au camp plus utile. Présenter le prochain rendement net et l’origine du bois de relance. Signaler un second lot disponible quand une autre action capte le geste. Tester ensuite deux lots prépayés à la scierie améliorée. Après 90 s loin du camp, vérifier six planches pour six bois et aucune production gratuite. Définir au préalable le sort du second lot lors d’une annulation et d’une sauvegarde.</p>
+<p>Repères — <code>src/world.ts</code> dans <code>jobs</code>, <code>assemble</code>, <code>batchDuration</code>, <code>readyStation</code>, <code>footInteraction</code>, <code>scierieCratePayment</code>, <code>manage</code> et <code>salvage</code>.</p>
+<h2 id="SYSTEMES-6-le-carrelet-donne-un-sens-au-câble">6. Le carrelet donne un sens au câble</h2>
+<p><strong>Lecture</strong> — Le câble peut envoyer toute une réserve de pierre en une manœuvre. Sur 29039, le Goulet n’en contient que quatre dans la réserve haute. Deux gestes au pic suffisent. Le câble économise du souffle et permet de bâtir directement depuis le bac à réception. Sa vraie réussite est le contrepoids. Le porter ramène la vitesse à 56 % et empêche la course. Dépenser une corde épargne ce portage sur le trajet du bac, qui doit alors être libre. C’est un choix logistique tangible.</p>
+<p>Le banc passe sur le filet de 3,5 à moins de 6,5 s dans un cycle de 11 s. Quitter la portée du levier annule la tentative. Un seul poisson peut être gardé. Au feu, il rend jusqu’à 22 PV, 22 de souffle et le même effet de repas qu’une baie. Le pansement soigne 25 PV sans feu pour deux fibres et une baie. Le poisson est renouvelable sans nouvel intrant et cumule deux usages, mais impose de revenir précisément là où la vie remonte déjà.</p>
+<p><strong>Essai</strong> — À la première prise, indiquer le gain réellement disponible et le foyer accessible. Observer si le joueur revient pêcher après le premier repas. Si l’usage reste unique, tester un effet de repas prolongé pour le prochain trajet à pied. Éviter d’augmenter seulement les soins au camp.</p>
+<p>Repères — <code>src/cable.ts</code> dans <code>operateCable</code>, <code>src/contrepoids.ts</code> dans <code>operateCounterweight</code> et <code>stepCounterweight</code>, <code>src/world.ts</code> dans <code>step</code>, <code>constructionFromCable</code>, <code>useCarrelet</code> et <code>eatCarreletFish</code>.</p>
+<h2 id="SYSTEMES-7-ce-qui-me-ferait-recommencer">7. Ce qui me ferait recommencer</h2>
+<p><strong>Lecture et hypothèse</strong> — Les emplacements de départ encadrés par <code>STARTERS</code> et <code>generate</code> dans <code>src/terrain.ts</code> rendent le premier trajet fiable. Les ressources sauvages varient davantage. La pluie et la nuit reviennent aux mêmes phases d’un cycle de 900 s. Après la première nuit, le Fend-Sel peut réapparaître les nuits d’indice pair à partir de 2, entre 735 et 840 s du cycle, si le joueur est exposé au Rivage. Mon camp sûr reste une bonne solution.</p>
+<p>Les décisions que j’aurais envie d’inverser dans une seconde partie changent les chemins. La claie permet une traversée à pied ou un accostage. À la halle, le ponton et les terrasses opposent accès en canot et terrain constructible. Les terrasses donnent d’autant plus envie de bâtir qu’une installation sur place modifie une tournée de production. Voir <code>act</code>, <code>fixerCaisson</code> et <code>canPlaceGeometry</code> dans <code>src/world.ts</code>, ainsi que <code>src/cite.ts</code>.</p>
+<p><strong>Test de rejouabilité</strong> — Reprendre une même sauvegarde avant le choix de la halle, essayer les deux ouvrages et demander de rentrer avec une récolte ou de préparer une halte chaude. Comparer les détours, les constructions effectivement utilisées et le motif donné pour préférer une branche. Si les deux trajets deviennent identiques dès la seconde tournée, déplacer une occasion de récolte ou de halte existante avant d’ajouter une nouvelle catégorie d’ouvrage.</p>
+<a href="#README">Retour au rapport</a></section><section id="ESPACES_UX"><small>07 / 10 · ESPACES ET UX</small><h1 id="ESPACES_UX-lire-le-monde-avant-de-lire-linterface">Lire le monde avant de lire l’interface</h1>
+<p>Les références B et M renvoient au <a href="#PREUVES">protocole</a>. Les itinéraires et les captures viennent du jeu. Les réactions proposées sont des hypothèses à éprouver, y compris celles prêtées à un novice.</p>
+<h2 id="ESPACES_UX-deux-premières-minutes-deux-lectures">Deux premières minutes, deux lectures</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Moment</th>
+<th>Ce qui se passe</th>
+<th>Lecture probable et choix de conception</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Titre</td>
+<td>Sur PC, une gravure, une tempête, une urgence. En 320 × 480, « Carnets alpins » recouvre une partie du lettrage au-dessus du seul bouton de départ. Après une expédition, deux boutons Reprendre cohabitent. B01, B02, B11.</td>
+<td>Un novice ignore encore ce qu’est un carnet alpin. Un habitué veut sa dernière aventure. Regrouper les reprises par aventure avec lieu, graine et dernière action. Mettre import et historique dans Mes sauvegardes.</td>
+</tr>
+<tr class="even">
+<td>Arrivée</td>
+<td>La roche est visible en haut à gauche sur PC. Le personnage est au centre du chemin. Le texte du bas donne la hache, le haut ses coûts, la flèche une fibre au sud-est. En portrait court l’annonce masque momentanément une partie du personnage. B01, B02.</td>
+<td>Un joueur méthodique risque de suivre le compteur en sens inverse du refuge. Montrer la roche et la première ressource utile dans le même mouvement de caméra, sans prendre les commandes. Conserver la flèche comme aide.</td>
+</tr>
+<tr class="odd">
+<td>Approche</td>
+<td>E trop tôt donne une liste de trois ressources. Après approche, « +1 fibre », « Cueillir », et déjà une flèche vers la pierre. B01.</td>
+<td>Les trois informations sont individuellement exactes. Donner la priorité au verbe actuel, conserver le gain contre le tas. Passer au prochain indice dès que le joueur tourne le dos ou épuise sa cible.</td>
+</tr>
+<tr class="even">
+<td>Fabrication</td>
+<td>La hache illustrée, les ressources possédées et les besoins se lisent ensemble. Le troisième objet est coupé en bas du petit écran. L’aide explique réserve/coût. B02.</td>
+<td>Préserver le papier, les silhouettes et les manques chiffrés. Laisser entrevoir la suite, tester défilement et retour au même objet. Ne pas remplacer un manque précis par un cadenas.</td>
+</tr>
+<tr class="odd">
+<td>Construction</td>
+<td>Le plan actif est « Foyer » alors que la liste s’ouvre sur « Parois et ouvertures ». Le choix « Feu » est plus bas dans « Réserves et confort ». L’angle de 90° fonctionne, mais il est répété et suivi de numéros d’ancrage. B02, B09.</td>
+<td>Le débutant cherche le plan pourtant actif. Le constructeur veut savoir ce qui porte réellement. Au premier accès, montrer au centre le plan actif, son coût et sa silhouette. En mode avancé, isoler la section des appuis et entourer le bon support en 3D.</td>
+</tr>
+<tr class="even">
+<td>Tempête</td>
+<td>« Au sec · pas de foyer allumé » est juste et la commande donne le prochain geste. La notification de reprise occupe encore le centre. La roche peut restaurer la chaleur sans couper toute menace. B09, M1, M5.</td>
+<td>Reprise réussie discrète, avertissement persistant uniquement en cas de perte potentielle. Donner deux signaux distincts pour pluie bloquée et ennemi en approche.</td>
+</tr>
+<tr class="odd">
+<td>Conflit de gestes</td>
+<td>Sans corde le bloc est déjà porté. Sur l’écran court, l’action la plus large est « Sangler · 1 corde ». Le héros se trouve derrière les panneaux. Deux textes expliquent l’absence de corde. B04.</td>
+<td>La solution gratuite est de marcher. Garder « Poser » sous le pouce, la distance et un indicateur sur la charge. N’ouvrir le détail du câble que sur demande ou à portée avec de quoi l’utiliser.</td>
+</tr>
+<tr class="even">
+<td>Combat</td>
+<td>Un coup porté perdure dans la sauvegarde. Signal visuel bref, action tactile et signal audio programmés. En capture nocturne, la silhouette sombre se détache peu du terrain et la fuite peut être manquée. B06.</td>
+<td>Tester sans son et sans couleur. Départ de charge par abaissement du corps et axe de carapace, fuite par rupture nette de la pose. Distinguer choc sur bois et blessure. Ne pas doubler les textes pour compenser une animation trop discrète.</td>
+</tr>
+<tr class="odd">
+<td>Reprise</td>
+<td>La pause et le profil alpin recourent à des notions internes comme la révision. Au passage nord, une croix directionnelle et des boutons rectangulaires remplacent le manche et les verbes habituels. B11.</td>
+<td>Le joueur doit réapprendre comment piloter pendant une traversée. Conserver la disposition et les gestes déjà appris, annoncer la destination de la reprise avant le passage. Tester aussi le retour ordinaire après expédition.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ESPACES_UX-géographie-mesurée">Géographie mesurée</h2>
+<p>Dans <code>world.newWorld</code>, graines 0 à 63 puis 118, 233, 317 et 29039. Pour chaque famille, prendre le nœud le plus proche à vol d’oiseau parmi les nœuds du Rivage, axes avant rotation de caméra. Mesurer aussi les distances euclidiennes vers les sites. Comparer les valeurs de <code>passagePreview</code> à quai, après l’aube, à t = 1050 et 1520. Dans le <a href="preuves/geographie.csv">CSV</a>, les colonnes « sec » et « pluie » sont des <strong>points de chaleur estimés</strong>, les colonnes de distance sont en mètres du jeu. Statistiques sur les valeurs arrondies. Ni collision, ni fatigue, ni erreur de cap dans ces mesures.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Repère</th>
+<th style="text-align: right;">Minimum</th>
+<th style="text-align: right;">Médiane</th>
+<th style="text-align: right;">Maximum</th>
+<th>Conséquence probable</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Refuge depuis le départ</td>
+<td style="text-align: right;">9,32</td>
+<td style="text-align: right;">11,31</td>
+<td style="text-align: right;">13,60</td>
+<td>Toujours au nord-ouest. <code>discover</code> utilise moins de 11 m pour l’inscrire. Sur 42, on le voit à 11,66 m mais la carte peut encore être vide.</td>
+</tr>
+<tr class="even">
+<td>Stèle</td>
+<td style="text-align: right;">35,02</td>
+<td style="text-align: right;">37,10</td>
+<td style="text-align: right;">39,17</td>
+<td>Une excursion raisonnable, mais le détour mérite un indice recoupable plus loin.</td>
+</tr>
+<tr class="odd">
+<td>Quai</td>
+<td style="text-align: right;">53,33</td>
+<td style="text-align: right;">57,77</td>
+<td style="text-align: right;">63,66</td>
+<td>Le retour avec la toile a une vraie échelle. Montrer sa destination depuis le chemin évite un aller-retour pour comprendre ce qu’on a acheté.</td>
+</tr>
+<tr class="even">
+<td>Débarquement du Goulet → repli</td>
+<td style="text-align: right;">11,56</td>
+<td style="text-align: right;">13,56</td>
+<td style="text-align: right;">15,18</td>
+<td>Assez proche pour apprendre la protection au vent par contraste. Un repère de végétation couchée peut guider sans itinéraire imposé.</td>
+</tr>
+<tr class="odd">
+<td>Repli → basalte</td>
+<td style="text-align: right;">22,17</td>
+<td style="text-align: right;">22,93</td>
+<td style="text-align: right;">23,92</td>
+<td>Séparation suffisante pour envisager le câble. La valeur de quatre pierres seules justifie mal l’installation si on a déjà un pic.</td>
+</tr>
+<tr class="even">
+<td>Large / chenal</td>
+<td style="text-align: right;">54,17 / 74,46</td>
+<td style="text-align: right;">60,29 / 79,36</td>
+<td style="text-align: right;">66,02 / 84,06</td>
+<td>Le chenal est plus long mais protège du froid. Graine 42, il économise 1,04 point par temps sec et 7,53 sous la pluie.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les 68 premiers bois sont au sud-ouest, les 68 pierres au nord-ouest et les 68 fibres au sud-est. La roche ne change jamais de quadrant. Ce résultat porte sur les voisins immédiats, pas sur tout l’archipel. Conserver cette grammaire du premier abri. Après l’aube, faire d’abord varier les <strong>projets</strong> à partir de la topographie existante. Redistribuer les ressources seulement si les habitudes dominent encore. Les anciennes graines doivent garder leurs ancrages.</p>
+<h2 id="ESPACES_UX-lecture-par-lieu">Lecture par lieu</h2>
+<ul>
+<li><strong>Rivage.</strong> Le joueur voit des bûches, des roseaux et des roches cohérents avec les gestes. Il voit également de l’herbe décorative. Le losange des touffes agit comme une vérification d’intention. Laisser les silhouettes lisibles quand les boutons de caméra changent de côté.</li>
+<li><strong>Goulet.</strong> Le candidat le plus solide à un lieu mémorable. Le relief abrite, les murs peuvent prolonger cet effet, le bac et le filet partagent le même contrepoids transportable. Un seul plan large devrait permettre de suivre mentalement la ligne du câble jusqu’à la réception. Demander au joueur de montrer le trajet avant de lire le panneau.</li>
+<li><strong>Aiguilles et Cité.</strong> L’accès libre et le pont de service sont une bonne application de <code>docs/CAMPAGNE-LIBRE.md</code>. Tester séparément l’avantage au retour. Si les deux chemins donnent le même effort, la manivelle devient une étape de plus. Le caisson a une vraie conséquence topologique. Un son de treuil et une variation de ligne d’eau localisée valent mieux qu’un paragraphe de victoire. Ne pas prétendre que le canot a été déplacé.</li>
+<li><strong>Aulnaie et Veillemer.</strong> La digue déplace le chemin praticable, la claie fait choisir entre arrivée à pied et accostage. Deux gestes proches par leur thème. Distinguer la digue réorientable par les deux sorties visibles depuis la poignée et la transformation permanente par la voie piétonne à laquelle on renonce dans l’aperçu. Vérifier la lisibilité de l’aller et du retour avec charge et par mauvais temps.</li>
+<li><strong>Cloches.</strong> Le vent et les vestiges industriels donnent une raison locale au fer, au calcaire et aux Fours. Le rapprochement visuel du sabot manquant et d’un pied de mur mal assis doit mener au retour vers un projet réel. L’air et les grains du relief n’ont de portée ludique que si l’on peut s’en servir pour choisir un trajet. Ne pas ajouter de couche de collecte minérale indépendante.</li>
+<li><strong>Dent et Massif.</strong> <code>projected</code> dans <code>expedition-dent.ts</code> exige entre autres la dernière cale du Goulet et une bande nord profonde de huit unités. Dans le carnet du Massif les trois abris portent le même nom. Celui du bas, le joueur et le mouillage se confondent sur B08. C’est précisément là qu’il faut distinguer le départ du retour. Donner une forme différente à la rive et au toit, déporter le nom du lieu sélectionné hors de la carte. Garder la brume sur l’inconnu.</li>
+<li><strong>Vie du monde.</strong> Le vent, les récoltes qui repoussent, l’activité animale et les lots en cours pendant une sortie donnent déjà des signes de continuité. Leur simulation ne justifie pas une obligation de connexion. Une hauteur d’eau ancienne, une trace de corde usée et le bruit d’un appareil qui termine sa course peuvent raconter la fonction d’un site. Un nouveau collectible à chaque station serait une distraction.</li>
+</ul>
+<h2 id="ESPACES_UX-voix-et-lexique-proposés">Voix et lexique proposés</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Lu ou rencontré</th>
+<th>Formulation à essayer</th>
+<th>Situation et garde-fou</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>« Fabrique une hache · manque 2 bois, 2 pierre, 1 fibre »</td>
+<td>« Avant la pluie, mets un feu à l’abri »</td>
+<td>Seulement si le foyer est encore un but possible. Si le joueur choisit la hache, rétablir son coût en pictogrammes.</td>
+</tr>
+<tr class="even">
+<td>« Cherche » puis une liste d’objets hors de portée</td>
+<td>« Roseaux à droite · 6 m »</td>
+<td>Direction relative seulement si la caméra et la flèche sont synchronisées. Sinon garder la flèche seule.</td>
+</tr>
+<tr class="odd">
+<td>Foyer, Feu</td>
+<td>« Feu » pour le plan, « Allumé », « Éteint par la pluie » pour l’état</td>
+<td>Le lieu peut rester « près du foyer » dans le récit.</td>
+</tr>
+<tr class="even">
+<td>Toit, voile, toile</td>
+<td>« Toit de bois », « Voile de l’épave », « Voile tendue »</td>
+<td>Distinguer le plan reproductible de l’objet unique et de son état posé.</td>
+</tr>
+<tr class="odd">
+<td>Caillebotis, plancher, palier</td>
+<td>« Caillebotis », « Caillebotis porteur », « Palier »</td>
+<td>Montrer le support que prendra le casier. Un triangle reste praticable sans porter le casier.</td>
+</tr>
+<tr class="even">
+<td>« Ancrage confirmé · angle n° 1 + n° 2 »</td>
+<td>« Ajusté au coin »</td>
+<td>Garder les identifiants en diagnostic, l’angle exact en vue détaillée.</td>
+</tr>
+<tr class="odd">
+<td>« Intrant manquant pour relancer le lot »</td>
+<td>« Il manque du bois dans ton sac »</td>
+<td>Si le débit utilise le sac. Pour le potager nommer la baie ou la fibre.</td>
+</tr>
+<tr class="even">
+<td>« Niveau acquis I · modèle I Blender monté »</td>
+<td>« Scierie · 3 planches en 45 s »</td>
+<td>Lire la durée effective du lot, auvent et amélioration compris. Le diagnostic reste accessible en pause.</td>
+</tr>
+<tr class="odd">
+<td>« Piste libre » et « chapitre accompli »</td>
+<td>« Au nord, deux rochers se font face » ou « Le quai est praticable »</td>
+<td>La première phrase suppose de vrais amers à cet endroit. La seconde suppose un accostage réellement possible.</td>
+</tr>
+<tr class="even">
+<td>« Dent Blanche · dent-1 · rév. 2 »</td>
+<td>« Dent Blanche · en mer · monde 42 »</td>
+<td>Reprendre le dernier lieu validé, conserver le numéro technique dans les détails.</td>
+</tr>
+</tbody>
+</table></div>
+<p>La langue a le plus de caractère quand elle nomme une matière, un geste ou un bruit. Garder Fend-Sel, Goulet noir, Aiguilles et carrelet. À la première rencontre, montrer le filet qui monte, puis laisser le mot savant s’installer. La stèle peut garder une voix obscure si l’action immédiate reste compréhensible. Aucun arbre de dialogue avec interlocuteurs n’a été identifié dans les parcours livrés. Les chaînes de statuts, inscriptions et monologues portent donc l’essentiel du récit.</p>
+<a href="#README">Retour au rapport</a></section><section id="AUDIT_DECISIONS"><small>08 / 10 · ARBITRAGES</small><h1 id="AUDIT_DECISIONS-journal-des-arbitrages">Journal des arbitrages</h1>
+<p>Quota et renouvellement non exposés. Enquêtes indépendantes ciblées, puis contradiction. Séparer observation navigateur, simulation moteur, lecture statique et hypothèse. Aucun changement de jeu.</p>
+<p>Périmètre principal fixé au déploiement 8885071264, et non à la copie de travail. Ne pas traiter les 834 références distantes, dont beaucoup historiques, comme des fonctions jouables. Aucun audit précédent utilisé comme preuve. Les tests de parcours préchargés ne mesurent pas la découverte spontanée. Les traces des machines ne disent pas si un humain s’amuse.</p>
+<h2 id="AUDIT_DECISIONS-revue-contradictoire-et-choix-du-responsable">Revue contradictoire et choix du responsable</h2>
+<p>Deux lectures initiales indépendantes ont couvert le récit et l’économie. L’enquête principale a porté sur les gestes, l’espace, l’interface et la persistance. Une troisième lecture a attaqué les pistes structurantes après les premières mesures. Il s’agit de regards simulés, sans panel humain.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Proposition initiale</th>
+<th>Meilleure objection</th>
+<th>Décision et motif de rejet</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Guider vers le refuge</td>
+<td>Sur 42, sous la roche sans feu, quatre morts laissent moins de vie que six au départ. Le seul mot « abri » tromperait davantage.</td>
+<td>Séparer sec et chaud. Ne pas verrouiller le canot. Rejeter si des débutants attendent au froid pensant avoir réussi.</td>
+</tr>
+<tr class="even">
+<td>Élaguer les messages</td>
+<td>Le losange et la flèche sont les seules informations de localisation précises. Masquer le portage ferait croire qu’il faut une corde.</td>
+<td>Supprimer les doublons, conserver direction, cible et alternative gratuite. Rejeter si le transport manuel ou la cible est moins souvent trouvé.</td>
+</tr>
+<tr class="odd">
+<td>Toujours flécher le nord</td>
+<td>Un cap prématuré révèle la découverte. Réécrire un souvenir après travaux falsifie une observation vraie.</td>
+<td>Conserver une trace consultable non résolue, jamais un itinéraire forcé. Séparer souvenir et vue actuelle.</td>
+</tr>
+<tr class="even">
+<td>Varier les ressources et finir par une livraison</td>
+<td>Déplacer des gisements pourrait créer artificiellement la pénurie qui justifierait le bateau. Un unique trajet réussi ne prouve rien.</td>
+<td>Geler la distribution pendant l’essai du transfert. Inclure la préparation et le meilleur camp fixe. Exiger une seconde utilisation volontaire et deux usages persistants distincts avant d’en faire une fin.</td>
+</tr>
+<tr class="odd">
+<td>Une seule reprise alpine</td>
+<td>Un successeur illisible peut bloquer le dernier état sain. Le lien Massif suffit aujourd’hui à désactiver la reprise Dent dans refreshRows.</td>
+<td>Une suite conseillée, historique visible, récupération explicite en copie. Refuser toute promotion silencieuse ou perte du dernier état vérifié.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Autres arbitrages.</strong> La suggestion de donner une corde à la bête est écartée. Une corde manufacturée dans une carapace manque de cause, et ferait concurrence au tressage. Le projet de cloche à marée dans MISSIONS.md reste un scénario de recherche. Les changements d’heure et de pluie ne prouvent pas une marée simulée. Essayer d’abord une seule frappe quand le caisson change effectivement d’appui, doublée par la corde tendue. Même réserve pour un repas prolongé. Vérifier d’abord si les joueurs utilisent le poisson actuel en partant en mer.</p>
+<p><strong>Règle d’arbitrage.</strong> Un état reproductible prime sur une intention déclarée pour décrire le jeu. Un trajet optimal mesure une possibilité. Il ne prouve ni facilité ni ennui. Une capture ne prouve pas une occultation continue. La décision sur le plaisir reste suspendue à des essais humains comparatifs.</p>
+<p>La priorité P0 de DV01 est limitée au parcours concerné. Le refus a été observé deux fois avec des mises en place différentes et comparé à un témoin. Il ne justifie ni de supprimer une expédition à la suppression du carnet d’origine ni de retirer la protection de doublon.</p>
+<p><strong>Lecture finale des expertises.</strong> Les propositions des deux notes ne sont pas toutes retenues. La Bête de lisière a déjà un site lié à une touffe de fibres dans <code>bete-lisiere.ts</code>. Renforcer cette relation visuelle avant d’envisager des baies. À la Dent, différer le projet de mire depuis la crête et la nouvelle carte d’ouvriers. Une carte lisible et le bénéfice réel du trajet doivent précéder ces ajouts. La suggestion du registre et les décisions du plan priment sur les pistes exploratoires des notes.</p>
+<a href="#README">Retour au rapport</a></section><section id="PREUVES"><small>09 / 10 · PREUVES</small><h1 id="PREUVES-comment-vérifier-laudit">Comment vérifier l’audit</h1>
+<p><strong>Objet gelé.</strong> Duskvarn <a href="https://github.com/FabienROSIER/Duskvarn/tree/cd4a17d61e99df5f0142d5013cbc7f3f53e385a3">cd4a17d61e99df5f0142d5013cbc7f3f53e385a3</a>, version 0.1.144. Vérifié par la référence distante et <a href="https://api.github.com/repos/FabienROSIER/Duskvarn/deployments/8885071264/statuses">le déploiement Pages 8885071264</a> déclaré réussi, malgré le mot « candidat » dans le journal. Tests locaux sur une extraction Git vierge, compilation Vite et Chromium Linux avec WebGL logiciel. Aucune connexion au stockage réel d’un joueur. Les liens source du dossier sont des chemins relatifs à <strong>ce commit</strong>. La copie de travail e3e2a82 de la 0.1.126 est plus ancienne. Les jonctions et le Massif sont bien intégrés dans la version examinée. Les maquettes isolées, archives, variantes non intégrées et promesses de la Dernière Halte ne sont pas assimilées à du contenu livré.</p>
+<p><strong>Légende.</strong> B désigne le navigateur, M le moteur ou la scène exécutée, S la source lue, H une hypothèse sur le joueur. Les jugements qui suivent une observation restent des interprétations. Coûts et seuils d’arrêt sont proposés. Les essais isolés d’entrée alpine utilisent des profils temporaires. Aucun vrai joueur recruté, aucun sondage de rétention, aucune oreille humaine pour qualifier le mixage, aucune mesure de fréquence d’images ou de confort sur téléphone physique.</p>
+<h2 id="PREUVES-b--parcours-et-captures-de-cette-session">B — Parcours et captures de cette session</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Preuve</th>
+<th>État, entrée et résultat effectivement observé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B01</td>
+<td>1280 × 720, nouvelle partie au clavier et à la souris. <a href="preuves/01-accueil-pc.png">Titre</a>, <a href="preuves/02-depart-pc.png">premier cap</a>, <a href="preuves/03-action-pc.png">E trop tôt</a>, <a href="preuves/04-fabriquer-pc.png">F</a>. Échap, flèches bas-droite, E à portée. <a href="preuves/05-cueillette-pc.png">Une fibre</a>, relance vers la pierre. M ouvre la <a href="preuves/06-carte-pc.png">carte sans repère</a>. Aucun stock injecté.</td>
+</tr>
+<tr class="even">
+<td>B02</td>
+<td>320 × 480 tactile émulé, graine préremplie 42, <a href="preuves/10-titre-mobile.png">accueil</a>, <a href="preuves/11-depart-mobile.png">départ</a>, <a href="preuves/12-construction-mobile.png">catalogue</a>, fermeture et <a href="preuves/13-fabrication-mobile.png">fabrication</a>. La référence 29039 est le repli si le champ est vidé.</td>
+</tr>
+<tr class="odd">
+<td>B03</td>
+<td>Graine 42 préparée à l’aube aux ruines. Lire sans hache, <a href="preuves/07-stele.png">bandeau et inscription</a>, fabriquer ensuite puis reprendre. Le cap reste libre.</td>
+</tr>
+<tr class="even">
+<td>B04</td>
+<td><a href="preuves/08-filet.png">Portage sans corde</a> en 390 × 844 et <a href="preuves/09-filet-court.png">après changement de taille</a> en 320 × 480. Même situation. Test du premier transport, pas d’une campagne de pêche.</td>
+</tr>
+<tr class="odd">
+<td>B05</td>
+<td><a href="preuves/chapitre-ponton.png">Caisson au clavier</a> après annulation puis confirmation, <a href="preuves/ponton-au-carnet.png">carte après fixation</a>. Joueur initialisé à proximité.</td>
+</tr>
+<tr class="even">
+<td>B06</td>
+<td>Fend-Sel placé en alerte, hache de base, <a href="preuves/14-coup.png">capture après le coup</a>. Le scénario enregistre le signal éphémère, la baisse 42 → 19 et les demandes de mouvement et vibration. La capture seule n’en montre pas toutes les phases. Un autre scénario vérifie la programmation du signal audio.</td>
+</tr>
+<tr class="odd">
+<td>B07</td>
+<td><a href="preuves/abandon-explicite.png">Scierie et casier</a>. Casier plein, lot récolté puis relancé, confirmation de perte explicite.</td>
+</tr>
+<tr class="even">
+<td>B08</td>
+<td><a href="preuves/combe-carnet-portrait.png">Carnet de la Combe</a>. Arrivée alpine préchargée, premier chargement du modèle bloqué volontairement. Refus sans écriture puis accostage réel, sauvegarde et ouverture en portrait. Le défaut réseau est provoqué.</td>
+</tr>
+<tr class="odd">
+<td>B09</td>
+<td><a href="preuves/angle.png">Angle lié</a>, bascule libre, pose et reprise. Puis <a href="preuves/01-froid-devant-la-roche.png">froid sous la pluie</a> et <a href="preuves/02-au-sec-froid-sans-flèche.png">entrée au sec</a>. Deux scénarios distincts.</td>
+</tr>
+<tr class="even">
+<td>B10</td>
+<td>Voile au clavier, E puis Échap puis E et Entrée. Le choix persiste, la toile est portée avant pose. Le test repositionne ensuite le joueur pour la tendre. Il ne valide pas toute la marche.</td>
+</tr>
+<tr class="odd">
+<td>B11</td>
+<td>Comparaison contrôlée de deux aventures dans le même emplacement, décrite ci-dessous.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les <a href="preuves/controles-navigateur.txt">10 scénarios Playwright</a> sont B03 à B10, avec deux scénarios pour B06 et B09. Les lancer sur la compilation du commit avec le Playwright du projet, un seul processus de test et le navigateur système. Sélection par fichier et ligne dans le relevé. Les autres séances B01, B02 et B11 sont des explorations distinctes. Les états préparés permettent de vérifier une conséquence et son interface. Ils ne mesurent pas la probabilité de trouver cette étape seul.</p>
+<h2 id="PREUVES-b11--deux-aventures-une-case">B11 — Deux aventures, une case</h2>
+<ol type="1">
+<li>Dans un profil vierge, préparer deux fichiers de partie ordinaires par la fonction de test <code>actualGate</code> de <code>tests/alpine-trial-fixture.ts</code>, lignes 51–61, graines 42 et 317. Elle conduit le canot jusqu’à la passe. Les deux personnages y arrivent à des moments différents. Aucun enregistrement alpin n’est inclus.</li>
+<li>En 844 × 390, passer par Mes sauvegardes et <a href="preuves/menu-importe-42.png">importer 42</a>. Reprendre, choisir Vers la Dent Blanche. <a href="preuves/menu-dent-42.png">Entrée effective</a>. Sauver et quitter. <a href="preuves/menu-titre.png">Le titre présente deux reprises</a>.</li>
+<li>Réduire les carnets alpins, rouvrir Mes sauvegardes, supprimer la première partie ordinaire et confirmer. La clé ordinaire vaut bien null. <a href="preuves/menu-importe-317.png">Importer 317</a> par le même menu. Reprendre et appuyer sur la même destination. <a href="preuves/menu-dent-317.png">Refus</a>, <a href="preuves/parcours-menus.txt">trace</a>.</li>
+<li><strong>Témoin</strong> — <a href="preuves/temoin-317.png">Le même état 317</a> placé seul en case 1 dans un profil vierge entre normalement, <a href="preuves/temoin-nord.txt">trace</a>. Une première expérience remplaçant seulement le stockage ordinaire avait <a href="preuves/deux-parties.txt">déjà montré le conflit</a>.</li>
+<li>La garde de <code>alpine-app.ts</code>, <code>enterDent</code>, compare l’origine à <code>legacy-</code> suivie du numéro de case. Le refus protège l’ancienne expédition. La nouvelle n’a pas sa propre identité pour franchir la passe depuis cette case. Aucune perte de données démontrée. Cas des trois cases déjà liées non testé.</li>
+</ol>
+<h2 id="PREUVES-m--contrôles-et-comparaisons">M — Contrôles et comparaisons</h2>
+<ul>
+<li><a href="preuves/controles-moteur.txt">184 contrôles ciblés</a> en deux séries sans échec, lancés avec Node et <code>--experimental-strip-types --test --test-concurrency=1</code>. Noms et résultats conservés. Les tests de migration et de géométrie font partie du chiffre. Un succès prouve une règle, jamais sa qualité ludique.</li>
+<li>Série 1, fichiers <code>tests/*.test.ts</code> nommés world-voyage, navigation, brise-vent, premiere-nuit-libre, choix-toile-preparation, carrelet-world, stele-refuge, aiguilles, aulnaie-egress, aulnaie, cite-finale, rectification-cite-lot4, cloches, cloches-thermique, cloches-souffle, expedition-massif-route, expedition-massif-camp, expedition-massif-chantier-repair, alpine-ordinary-actions et expedition-ordinary-borrow. En particulier, 32 allers-retours avec pilote automatique depuis le quai et deux routes alpines avec reprises. La qualification des points de départ remplace une partie des démarches.</li>
+<li>Série 2, audio, combat-audio, jonctions-contact, jonctions-sol-sol, construction-mezzanine-native, construction-mezzanine-u-movement, jonctions-parois-contigues, auvent-travail et rectification-logistique-lot5.</li>
+<li>M1 — <a href="preuves/nuit.csv">Nuit, 66 essais</a>, protocole dans <a href="#SYSTEMES">SYSTEMES</a>. Vie minimale relevée en fin de pas, navigation testée par prédicat. M2 — <a href="preuves/geographie.csv">Carte et traversées, 68 graines</a>, protocole et limites dans <a href="#ESPACES_UX">ESPACES_UX</a>.</li>
+<li>M3 — <a href="preuves/ordre-cite.txt">Cité</a>. Graines 42 et 233, t = 1040, Goulet visité, quai amarré, point local (41, 0), observation non acquise. Construire indépendamment les trois états de l’ouvrage, sérialiser, restaurer, synchroniser <code>makeCiteScene</code> avec les modèles Halle et Cité comme dans <code>halle-blender.test.ts</code> (décodage image simulé). Lire <code>toitsVisibles</code>, <code>footInteraction</code> et <code>act</code>. Chaque bit correspond à un maillage visible dans la scène. Ce test n’est pas une capture de caméra ni une marche continue.</li>
+<li>M4 — <a href="preuves/atlas.txt">Atlas</a>. Graines 42 et 317, au quai du Goulet à t = 1040. Comparer <code>atlasCloches(...).explorationHint</code> avant visite, avec <code>seen</code>, puis avec <code>seen</code> et une paire de sabots, aucun mur ferré et abri non installé. Lecture de trois états synthétiques. Le dernier ne fournit plus cette piste, quelle que soit la découverte effective de la Dent.</li>
+</ul>
+<p><strong>Limites restantes.</strong> Pas de partie humaine complète d’une traite, d’essai long de retour après plusieurs jours, de test exhaustif des variantes de sauvegarde ou de toutes les permutations de construction. Les horaires du jeu sont simulés. Les durées Playwright incluent le coût du rendu logiciel. Ne déduire d’aucune de ces durées un nombre d’heures de jeu.</p>
+<p><strong>M5 — <a href="preuves/chaleur.txt">Pluie et abri</a>.</strong> Comparaison moteur, quatre mondes neufs 118 à t = 650. Stock de construction et plan II préchargés, appel à <code>place</code> depuis (−9, 19,7) vers (−9, 17) avec rotation nulle pour les variantes couvertes. Personnage ensuite placé au même point (−9, 17,4) à chaleur 50, 60 pas immobiles de 1/60 s. Dehors 46,90, auvent 52,80, toit 52,80, toit et feu 64. <code>auvent-travail.test.ts</code> vérifie bien l’absence de feu dans <code>warmth</code>. Cela ne permet pas de déduire une chaleur constante, comme pourrait le laisser entendre la formulation « sans réchauffer ». Le test ne tranche pas si le réchauffement passif est souhaitable.</p>
+<a href="#README">Retour au rapport</a></section><section id="AUDIT_PROGRESS"><small>10 / 10 · SUIVI</small><h1 id="AUDIT_PROGRESS-suivi-de-laudit">Suivi de l’audit</h1>
+<ol type="1">
+<li>Inventaire initial effectué. Branche locale e3e2a82. Main distant cd4a17d à examiner.</li>
+</ol>
+<p>À faire — comparer les périmètres, parcours WebGL et moteur, analyse par mission, confrontation, registre et lots. Prochaine action — vérifier le déploiement.</p>
+<ol start="2" type="1">
+<li><p>Périmètre corrigé. GitHub Pages cd4a17d, 0.1.144, déploiement 8885071264 réussi. Analyse dans /tmp/dv144 (archive Git, dépendances locales, compilation Vite). Première session PC, sondage 68 graines et comparaison Cité enregistrés dans preuves/. Tests en cours, journaux temporaires /tmp/pw144.log et /tmp/engine144.log. Prochaine action — terminer les parcours mobiles et confronter les décisions.</p></li>
+<li><p>Livrés — MISSIONS.md et SYSTEMES.md, lectures indépendantes. Les deux séries moteur donnent 117 et 67 réussites. Les six premiers scénarios Chromium passent. Le contrôle 42 puis 317 contre 317 seule met en évidence un conflit entre l’aventure et la case de sauvegarde. Arbitrage contradictoire reçu. Prochaine action — finaliser le registre, les fiches de conception et les lots, intégrer les derniers résultats tactiles.</p></li>
+<li><p>B11 confirmé par suppression et import dans les menus, témoin positif séparé. Les 10 scénarios Playwright ont abouti. Résultats, captures et méthodes dans PREUVES.md. Prochaine action — répercuter la gravité P0 et vérifier le registre.</p></li>
+<li><p>Registre DV01–DV21 et étude ESPACES_UX terminés. M5 établit que l’auvent laisse remonter la température. Scénarios de rejet définis par anomalie. Prochaine action — finaliser les décisions de conception, l’ordre des lots et la synthèse, contrôler les liens et le périmètre Git.</p></li>
+<li><p>Arbitrage et plan rédigés. Les expériences de livraison autonome, de deuxième lot et de modification des ressources restent conditionnelles. Dernière étape — compiler le rapport, contrôler les chiffres et les liens, constater la propreté du reste du dépôt.</p></li>
+</ol>
+<h2 id="AUDIT_PROGRESS-état-de-livraison">État de livraison</h2>
+<ul>
+<li>Terminé — rapport README, registre de 21 fiches, cartographie et analyse par étape, économie, UX, essais contradictoires, orientations et plan P0 à P3. Les sources sont les fichiers Markdown. LECTURE.html regroupe la lecture et renvoie aux preuves locales. Conserver le répertoire preuves à côté du document.</li>
+<li>Vérification — 10 scénarios WebGL ciblés, 184 contrôles moteur, 30 captures, 68 graines géographiques, 66 nuits simulées. Les méthodes, limites et états préparés sont consignés dans PREUVES.md. Les fichiers temporaires de travail ne sont pas nécessaires à la lecture.</li>
+<li>Non réalisés — panel de joueurs, tests matériels, partie humaine complète et validation du plaisir sur la durée. Le dispositif proposé figure à la fin du plan. Aucune correction engagée.</li>
+<li>Reprise — attendre la validation du propriétaire. À l’autorisation, comparer le nouveau main à cd4a17d avant de reproduire B11. Ne pas prendre e3e2a82 comme version actuelle du jeu. Si B11 a déjà été corrigé, valider la régression et passer à 1A. Ne rien fusionner ou publier dans le cadre de cet audit.</li>
+</ul>
+<a href="#README">Retour au rapport</a></section></main></body></html>

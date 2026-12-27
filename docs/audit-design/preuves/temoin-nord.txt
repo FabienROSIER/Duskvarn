@@ -1,0 +1,18 @@
+317 entrée proposée 317
+317 Dent Blanche · Mer
+Vie 100 · Chaleur 70 · Souffle 100
+Bois 0 · Pierre 0 · Fibres 0 · Cordes 0
+Mouillage : 39 m
+▲
+◀
+▼
+▶
+↶
+↷
++
+−
+Accoster
+Carnet
+Sauver
+Pause
+Sauver et quitter

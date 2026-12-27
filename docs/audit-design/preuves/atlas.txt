@@ -1,0 +1,6 @@
+42 avant false Piste libre · Au sud du Goulet, une passe vers d’autres terres. En canot, cherche « Prendre la passe ». Une autre passe se devine au nord.
+42 visité false Piste libre · Un ancien atelier à l’ouest du quai des Cloches. En canot, au sud du Goulet, cherche « Prendre la passe ».
+42 ferré true aucun indice
+317 avant false Piste libre · Au sud du Goulet, une passe vers d’autres terres. En canot, cherche « Prendre la passe ». Une autre passe se devine au nord.
+317 visité false Piste libre · Un ancien atelier à l’ouest du quai des Cloches. En canot, au sud du Goulet, cherche « Prendre la passe ».
+317 ferré true aucun indice
