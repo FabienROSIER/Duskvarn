@@ -7,6 +7,7 @@ import {DENT_NATIVE_TOKEN,interactNativeDent,attachNativeDentTrip,encodeNativeDe
 import {MASSIF_NATIVE_TOKEN,interactNativeMassif,attachNativeMassifTrip,encodeNativeMassifTrip} from './expedition-massif.ts';
 import {MASSIF_CAMP_TOKEN,encodeNativeMassifCamp,attachNativeMassifCamp,validateNativeChantier} from './expedition-massif-camp.ts';
 import {initialMassifProfile} from './massif-terrain.ts';
+import {captureFrozenNativeFacts} from './identified-native-facts.ts';
 import {type ExpeditionCodecProvider,legacyExpeditionCodec,expeditionCodecFor,bindExpeditionCodec,expeditionCodecOptions,expeditionNeedsJ6,expeditionCodecCurrent} from './expedition-j6-codec.ts';
 export const MASSIF_CHANTIER_TOKEN='massif-chantier.v1';
 const TOKEN='moulin-relais.v1',MAX=400_000,LEGACY_MAX=170_000;
@@ -184,6 +185,19 @@ export function readIdentifiedDentSave(raw:string,provider:ExpeditionCodecProvid
  identifiedExpeditions.set(result.session,{identity:p.identity,raw,payload:p.payload,core:result.session.cloches,world:result.session.cloches.world,seed:result.session.cloches.world.seed,activated:result.session.activated===true,hasMoulin:!!result.session.moulin});
  return result;
 }
+/** Opt-in identified chantier only: a valid route or camp is not the
+ * chantier capability. No transition or ownership is implied by decoding. */
+export function readIdentifiedMassifChantierSave(raw:string,provider:ExpeditionCodecProvider=legacyExpeditionCodec):ExpeditionRead{
+ const p=parseIdentityEnvelope(raw,'massif');if(p.kind!=='identified')return {kind:p.kind==='future'?'future':'invalid'};
+ const result=readNativeMassifChantierSave(p.payload,provider);
+ if(result.kind!=='composite')return {kind:result.kind==='future'?'future':'invalid'};
+ const s=result.session;
+ if(!s.dent?.seen||!s.massif||!s.massifCamp||!s.massifChantier||clochesIdentityOf(s.cloches))return {kind:'invalid'};
+ const facts=captureFrozenNativeFacts(s);
+ if(!facts||!expeditionCodecCurrent(provider,raw)||!facts())return {kind:'invalid'};
+ identifiedExpeditions.set(s,{identity:p.identity,raw,payload:p.payload,core:s.cloches,world:s.cloches.world,seed:s.cloches.world.seed,activated:s.activated===true,hasMoulin:!!s.moulin});
+ return result;
+}
 /** Native core serialization never includes an identity inside v11 prior.
  * An ordinary adapter may only use the exact ordinary core, not add modules. */
 export function saveIdentifiedExpedition(s:ExpeditionSession,provider:ExpeditionCodecProvider=expeditionCodecFor(s)):string{
@@ -196,7 +210,15 @@ export function saveIdentifiedExpedition(s:ExpeditionSession,provider:Expedition
   check();const raw=saveIdentifiedClochesSession(core,()=>{check();const options=expeditionCodecOptions(provider);check();return options;});
   check();return raw;
  }
- const shape=()=>identifiedExpeditions.get(s)===bound&&bound.core===s.cloches&&bound.world===s.cloches.world&&bound.seed===s.cloches.world.seed&&bound.identity.stage==='dent'&&!!s.dent&&!s.massif&&!s.massifCamp&&!s.massifChantier&&!clochesIdentityOf(s.cloches)&&
+ const massif=bound.identity.stage==='massif';
+ // The complete native graph is scoped to this one chantier save. It guards
+ // same-byte ref replacements and nonserialized native facts during callbacks.
+ // Legitimate native docking/camp/chantier actions may replace modules BEFORE
+ // the save; there is no lifetime freeze of the admitted session.
+ const facts=massif?captureFrozenNativeFacts(s):null;
+ if(massif&&!facts)throw Error('État natif Massif non qualifié.');
+ const shape=()=>identifiedExpeditions.get(s)===bound&&bound.core===s.cloches&&bound.world===s.cloches.world&&bound.seed===s.cloches.world.seed&&
+  (massif?!!s.dent?.seen&&!!s.massif&&!!s.massifCamp&&!!s.massifChantier:bound.identity.stage==='dent'&&!!s.dent&&!s.massif&&!s.massifCamp&&!s.massifChantier)&&!clochesIdentityOf(s.cloches)&&
   (s.activated===true)===bound.activated&&!!s.moulin===bound.hasMoulin;
  if(!shape())throw Error('Étape identifiée incohérente.');
  // Snapshot exactly the same lexical prior and native pack as the serializer,
@@ -208,7 +230,7 @@ export function saveIdentifiedExpedition(s:ExpeditionSession,provider:Expedition
  };
  const frozen=snapshot(),dent=s.dent,machine=s.moulin;let stale=false;
  const check=()=>{
-  try{if(!stale&&shape()&&s.dent===dent&&s.moulin===machine&&snapshot()===frozen)return;}
+  try{if(!stale&&(!massif||facts!())&&shape()&&s.dent===dent&&s.moulin===machine&&(massif||snapshot()===frozen))return;}
   catch{/* A malformed transient state cannot become a durable snapshot. */}
   stale=true;throw Error('Carnet identifié modifié pendant la sauvegarde.');
  };
@@ -219,6 +241,9 @@ export function saveIdentifiedExpedition(s:ExpeditionSession,provider:Expedition
  if(payload!==frozen)throw Error('Carnet identifié modifié pendant la sauvegarde.');
  const raw=payload===bound.payload?bound.raw:encodeIdentityEnvelope(bound.identity,payload);
  if(!expeditionCodecCurrent(guarded,raw))throw Error('Modèles Mezzanine non admis : carnet préservé.');
- // No provider callback after the final exact native observation.
- check();return raw;
+ // No provider callback after the final exact native observation. The
+ // chantier uses the complete graph instead of reserializing at each nested
+ // callback, but still requires the exact native payload at the final boundary.
+ check();if(massif&&snapshot()!==frozen)throw Error('Carnet identifié modifié pendant la sauvegarde.');
+ if(massif)check();return raw;
 }
