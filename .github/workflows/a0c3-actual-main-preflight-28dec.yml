@@ -1,7 +1,7 @@
-name: A0c3 actual main/title preflight (diagnostic only)
+name: A0c3 D2 source and actual main preflight (diagnostic only)
 on:
   push:
-    branches: [dot/a0c3-actual-main-preflight-28dec]
+    branches: [dot/a0c3-d2-main-preflight-28dec]
 permissions:
   contents: read
 jobs:
@@ -21,7 +21,7 @@ jobs:
         run: |
           git rev-parse HEAD
           git rev-parse HEAD^{tree}
-          sha256sum src/main.ts src/adventure-ordinary-admission.ts src/identified-carnets-accueil.ts src/identified-alpine-controller.ts src/adventure-pair-store.ts src/expedition-save.ts
+          sha256sum src/main.ts src/adventure-ordinary-admission.ts src/identified-carnets-accueil.ts src/identified-alpine-controller.ts src/adventure-pair-store.ts src/expedition-save.ts src/adventure-massif-preparation.ts src/adventure-dent-preparation.ts src/alpine-static-stage.ts
           npm run build
       - name: Actual default legacy carnets (no LAB flag)
         run: PLAYWRIGHT_JSON_OUTPUT_FILE=legacy-main-report.json npx playwright test tests/carnets-accueil.spec.ts --reporter=json --forbid-only --retries=0
