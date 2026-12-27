@@ -1,10 +1,13 @@
-/** Identified catalogue, A0c2a: read-only observation and unkeyed pair integrity.
- * No write/admission/owner API. A stable observation is never a gameplay claim. */
+/** Identified catalogue: read-only observations, unkeyed pair integrity and
+ * one-shot first Dent genesis from an actual prepared source. A stable pair is
+ * never a gameplay claim; no generic write or update API. */
 import {catalogueDatabase,type AlpineKind,type StorageProfile,type StorageUnknown} from './adventure-storage.ts';
 import {stageIdFor,parseIdentityEnvelope,type Identity,OUTER_COMPOSITE_MAX,PAIR_12_MAX} from './adventure-identity.ts';
 import {readIdentifiedDentSave,identityOf,sameIdentity} from './adventure-codec.ts';
 import {expeditionCodecCurrent,expeditionCodecOptions,expeditionNeedsJ6,expeditionJ6Forward,legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
+import {inspectPreparedDentTransition,beginPreparedDentCommit} from './adventure-dent-preparation.ts';
+import {claimBelongsToLease} from './adventure-ownership.ts';
 
 export type PairSeal=Readonly<{revision:number;parent:string|null;digest:string}>;
 export type SealedPair=Readonly<{schema:1;id:string;origin:string;revision:number;primary:string;backup:string;primarySeal:PairSeal;backupSeal:PairSeal}>;
@@ -173,10 +176,85 @@ function readTransaction<T>(db:IDBDatabase,ms:number,body:(store:IDBObjectStore,
  });
 }
 
-export type IdentifiedDentRepository=Readonly<{stage:'dent';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>;exportExact:(row:SealedPair)=>Promise<string|null>}>;
+/** Only called after actual prepared persistence was irreversibly begun.
+ * Plain observations never call this function. Do not request a higher version:
+ * a foreign schema is preserved, rather than automatically upgraded. */
+function openGenesis(info:DriverInfo,current:()=>boolean):Promise<OpenResult>{
+ if(!info.factory)return Promise.resolve(unknown('unavailable'));
+ return new Promise(resolve=>{
+  let terminal=false,request:IDBOpenDBRequest;
+  const finish=(v:OpenResult)=>{if(!terminal){terminal=true;clearTimeout(timer);resolve(v);}};
+  const timer=setTimeout(()=>finish(unknown('timeout')),info.ms);
+  try{
+   if(!current()){finish(unknown('error'));return;}
+   request=info.factory!.open(info.name);
+   request.onblocked=()=>finish(unknown('blocked'));
+   request.onupgradeneeded=e=>{
+    const abort=()=>{try{request.transaction?.abort()}catch{/* already inactive */}finish(unknown('error'));};
+    try{
+     const db=request.result;
+     if(terminal||!request.transaction||e.oldVersion!==0||db.name!==info.name||db.version!==1||db.objectStoreNames.length!==0||!current()){abort();return;}
+     const store=db.createObjectStore(STORE,{keyPath:'id'});
+     if(!current()){abort();return;}
+     store.createIndex(INDEX,'origin',{unique:true});
+     if(!current())abort();
+    }catch{abort();}
+   };
+   request.onerror=()=>finish(unknown('error'));
+   request.onsuccess=()=>{const db=request.result;try{
+    if(terminal){close(db);return;}
+    if(db.name!==info.name||db.version!==1||db.objectStoreNames.length!==1||!db.objectStoreNames.contains(STORE)){close(db);finish(unknown('shape'));return;}
+    if(!current()){close(db);finish(unknown('error'));return;}
+    finish({kind:'open',db});
+   }catch{close(db);finish(unknown('error'));}};
+  }catch{finish(unknown('error'));}
+ });
+}
+/** The two absent keys are checked in the SAME readwrite transaction as add.
+ * Request success is not commit. A lost oncomplete is uncertain even if the
+ * row is durably present: never retry or overwrite. No SHA awaits in the txn. */
+function insertGenesis(db:IDBDatabase,info:DriverInfo,row:SealedPair,current:()=>boolean):Promise<StorageUnknown|{kind:'inserted'}>{
+ return new Promise(resolve=>{
+  let terminal=false,tx:IDBTransaction|undefined,added=false;
+  const finish=(v:StorageUnknown|{kind:'inserted'})=>{if(!terminal){terminal=true;clearTimeout(timer);close(db);resolve(v);}};
+  const abort=(reason:StorageUnknown['reason'])=>{finish(unknown(reason));try{tx?.abort()}catch{/* uncertain: no ACK */}};
+  const fail=()=>abort('error'),timer=setTimeout(()=>abort('timeout'),info.ms);
+  db.onversionchange=()=>abort('shape');
+  try{
+   if(!current()){fail();return;}
+   tx=db.transaction(STORE,'readwrite');
+   tx.onabort=fail;tx.onerror=fail;
+   tx.oncomplete=()=>finish(added&&current()?{kind:'inserted'}:unknown('error'));
+   const store=tx.objectStore(STORE);
+   if(store.keyPath!=='id'||store.autoIncrement||store.indexNames.length!==1||!store.indexNames.contains(INDEX)){abort('shape');return;}
+   const index=store.index(INDEX);if(index.keyPath!=='origin'||!index.unique||index.multiEntry){abort('shape');return;}
+   let byId:unknown,byOrigin:unknown,first=false,second=false;
+   const both=()=>{if(terminal||!first||!second)return;try{
+    if(byId!==undefined||byOrigin!==undefined){abort('collision');return;}
+    if(!current()||terminal){fail();return;}
+    const put=store.add(row);put.onerror=fail;
+    put.onsuccess=()=>{if(terminal)return;if(put.result!==row.id||!current()){fail();return;}added=true;};
+   }catch{fail();}};
+   if(!current()){fail();return;}
+   const q=store.get(row.id),i=index.get(row.origin);q.onerror=fail;i.onerror=fail;
+   q.onsuccess=()=>{if(terminal)return;byId=q.result;first=true;both();};i.onsuccess=()=>{if(terminal)return;byOrigin=i.result;second=true;both();};
+  }catch{fail();}
+ });
+}
+
+export type DentGenesisResult=Readonly<{kind:'committed';row:SealedPair}>|Readonly<{kind:'refused'|'recovery';reason:'authority'|'codec'|'occupied'|StorageUnknown['reason']}>;
+export type IdentifiedDentRepository=Readonly<{stage:'dent';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>;exportExact:(row:SealedPair)=>Promise<string|null>;deriveOrdinary:(ticket:unknown,prepared:unknown)=>Promise<DentGenesisResult>}>;
 export type IdentifiedMassifRepository=Readonly<{stage:'massif';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>}>;
-const dentRepos=new WeakSet<object>();
+const dentRepos=new WeakMap<object,DriverInfo>(),massifRepos=new WeakMap<object,DriverInfo>();
 export function isIdentifiedDentRepository(value:unknown):value is IdentifiedDentRepository{return typeof value==='object'&&value!==null&&dentRepos.has(value);}
+export function isIdentifiedMassifRepository(value:unknown):value is IdentifiedMassifRepository{return typeof value==='object'&&value!==null&&massifRepos.has(value);}
+/** Both route observations must use the same actual factory and profile, not
+ * merely separately issued repositories with matching public labels. */
+export function identifiedReposShareCatalogue(dent:unknown,massif:unknown):boolean{
+ if(!isIdentifiedDentRepository(dent)||!isIdentifiedMassifRepository(massif))return false;
+ const a=dentRepos.get(dent)!,b=massifRepos.get(massif)!;
+ return a.factory!==undefined&&a.factory===b.factory&&a.profile===b.profile;
+}
 function observationRepo(info:DriverInfo,provider:ExpeditionCodecProvider){
  async function observe(adventureId:string):Promise<StorageUnknown|Absent|Preserve|{kind:'observed';row:SealedPair}>{
   let id:string;try{id=stageIdFor(adventureId,info.stage);}catch{return unknown('shape');}
@@ -213,15 +291,77 @@ function driverInfo(driver:IdentifiedPairDriver,stage:AlpineKind):DriverInfo{
 }
 export function makeIdentifiedDentRepository(driver:IdentifiedPairDriver,provider:ExpeditionCodecProvider=legacyExpeditionCodec):IdentifiedDentRepository{
  const info=driverInfo(driver,'dent'),reads=observationRepo(info,provider);
- const repo=Object.freeze({stage:'dent' as const,profile:info.profile,lookup:reads.lookup,list:reads.list,async exportExact(observed:SealedPair):Promise<string|null>{
+ const repo:IdentifiedDentRepository=Object.freeze({stage:'dent' as const,profile:info.profile,lookup:reads.lookup,list:reads.list,
+ async deriveOrdinary(ticket:unknown,prepared:unknown):Promise<DentGenesisResult>{
+  let attempted=false,confirmCurrent=()=>false;
+  const failure=(reason:Extract<DentGenesisResult,{kind:'refused'|'recovery'}>['reason']):DentGenesisResult=>Object.freeze({kind:attempted?'recovery':'refused',reason});
+  try{
+   const inspection=inspectPreparedDentTransition(ticket,prepared);
+   if(!inspection||inspection.dentRepo!==repo||inspection.profile!==info.profile||!identifiedReposShareCatalogue(repo,inspection.massifRepo)||!inspection.current())return failure('authority');
+   const {owner,identity,raw,session,massifRepo}=inspection,claim=owner.claim;
+   if(!claimBelongsToLease(claim,owner.lease)||!claim.current()||!owner.lease.current()||identity.stage!=='dent'||!sameIdentity(identityOf(session),identity))return failure('authority');
+   const done=await claim.run(async live=>{
+    let receipt=inspection,revoked=false;const requiresJ6=expeditionNeedsJ6(raw);
+    // Stickily lose authority if any awaited phase, model callback, or live
+    // claim no longer proves this exact prepared session and source.
+    const source=()=>{try{if(revoked||!live()||!claim.current()||!owner.lease.current()||!receipt.current()||!live()||!claim.current()||!owner.lease.current()){revoked=true;return false;}return true;}catch{revoked=true;return false;}};
+    const codec:ExpeditionCodecProvider=()=>{
+     if(!source())return {};
+     const options=expeditionCodecOptions(provider);
+     if(!source()||(requiresJ6&&options.j6LiveLabCodec!==true)){revoked=true;return {};}
+     return options;
+    };
+    const current=()=>source()&&(!requiresJ6||codec().j6LiveLabCodec===true);
+    confirmCurrent=current;
+    if(!current())return failure('authority');
+    const candidate=await prepareIdentifiedDentGenesis(raw,info.profile,codec);
+    if(!candidate||!current())return failure('codec');
+    // Both genuine routes must be absent; old or opaque rows block new travel.
+    const d=await reads.observe(identity.adventureId);
+    if(!current())return failure('authority');
+    if(d.kind!=='absent')return failure(d.kind==='unknown'?d.reason:'occupied');
+    const m=await massifRepo.lookup(identity.adventureId);
+    if(!current())return failure('authority');
+    if(m.kind!=='absent')return failure(m.kind==='unknown'?m.reason:'occupied');
+    // Begin is the irreversible source gate boundary, BEFORE even an IDB
+    // initialization attempt; it cannot be replayed and does not permit thaw.
+    const begun=beginPreparedDentCommit(ticket,prepared,repo);
+    if(!begun)return failure('authority');
+    attempted=true;receipt=begun;
+    if(receipt.owner!==owner||receipt.session!==session||receipt.raw!==raw||receipt.dentRepo!==repo||receipt.massifRepo!==massifRepo||receipt.profile!==info.profile||!sameIdentity(receipt.identity,identity)||!current())return failure('authority');
+    const opened=await openGenesis(info,current);
+    if(opened.kind!=='open')return failure(opened.kind==='unknown'?opened.reason:'error');
+    if(!current()){close(opened.db);return failure('authority');}
+    const wrote=await insertGenesis(opened.db,info,candidate,current);
+    if(wrote.kind!=='inserted')return failure(wrote.reason);
+    if(!current())return failure('authority');
+    // Re-read committed exact row, independently qualify native bytes and both
+    // seals, and compare the unmodified physical row once more after SHA.
+    const reread=await reads.observe(identity.adventureId);
+    if(!current())return failure('authority');
+    if(reread.kind!=='observed'||!sameIdentifiedPair(candidate,reread.row))return failure(reread.kind==='unknown'?reread.reason:'collision');
+    const checked=await readIdentifiedDentPair(reread.row,info.profile,codec);
+    if(!current()||checked.kind!=='stable'||!sameIdentifiedPair(checked.row,candidate))return failure('codec');
+    const sister=await massifRepo.lookup(identity.adventureId);
+    if(!current())return failure('authority');
+    if(sister.kind!=='absent')return failure(sister.kind==='unknown'?sister.reason:'occupied');
+    const final=await reads.observe(identity.adventureId);
+    if(!current()||final.kind!=='observed'||!sameIdentifiedPair(final.row,candidate))return failure(final.kind==='unknown'?final.reason:'collision');
+    return Object.freeze({kind:'committed' as const,row:final.row});
+   });
+   // The tracked job itself is another await: a still-live claim alone
+   // cannot attest that the source/model/provider remained unchanged.
+   return done?.kind==='committed'&&!confirmCurrent()?failure('authority'):done??failure('authority');
+  }catch{return failure('error');}
+ },async exportExact(observed:SealedPair):Promise<string|null>{
   try{const row=snapshot(observed);if(!row)return null;const p=parseIdentityEnvelope(row.primary,'dent');if(p.kind!=='identified')return null;
    const result=await reads.lookup(p.identity.adventureId);if(result.kind!=='stable'||!sameIdentifiedPair(row,result.row)||!expeditionCodecCurrent(provider,row.primary,row.backup))return null;
    const reread=await reads.observe(p.identity.adventureId);
    if(reread.kind!=='observed'||!sameIdentifiedPair(result.row,reread.row)||!expeditionCodecCurrent(provider,row.primary,row.backup))return null;
    return JSON.stringify({format:pairFormat(info.profile,'dent'),record:reread.row});
   }catch{return null;}
- }});dentRepos.add(repo);return repo;
+ }});dentRepos.set(repo,info);return repo;
 }
 export function makeIdentifiedMassifRepository(driver:IdentifiedPairDriver):IdentifiedMassifRepository{
- const info=driverInfo(driver,'massif'),reads=observationRepo(info,legacyExpeditionCodec);return Object.freeze({stage:'massif',profile:info.profile,lookup:reads.lookup,list:reads.list});
+ const info=driverInfo(driver,'massif'),reads=observationRepo(info,legacyExpeditionCodec);const repo=Object.freeze({stage:'massif' as const,profile:info.profile,lookup:reads.lookup,list:reads.list});massifRepos.set(repo,info);return repo;
 }

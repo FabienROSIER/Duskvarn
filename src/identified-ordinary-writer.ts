@@ -56,7 +56,7 @@ export type IdentifiedOrdinaryOwner=IdentifiedOrdinarySubject&Readonly<{epoch:ob
 type Hooks={subject:()=>IdentifiedOrdinarySubject|null;profile:StorageProfile;j6Enabled:boolean;entryOptions:()=>WindowEntry;mayFreeze:()=>boolean;pause:()=>void;checkpoint:(permit:symbol)=>boolean;resume:()=>void};
 type Checkpoint=Readonly<{generation:number;pair:Readonly<SlotBytes>}>;
 type SourceSnapshot=Checkpoint&Readonly<{raw:string}>;
-type Held={owner:IdentifiedOrdinaryOwner;baseline:SourceSnapshot;invalid:boolean;attempted:boolean;consumed:boolean;checkpointed:boolean;released:boolean;permit?:symbol;proof?:Checkpoint};
+type Held={owner:IdentifiedOrdinaryOwner;baseline:SourceSnapshot;invalid:boolean;attempted:boolean;consumed:boolean;checkpointed:boolean;released:boolean;persistenceAttempted?:boolean;permit?:symbol;proof?:Checkpoint};
 const gates=new WeakSet<object>();
 export const isIdentifiedOrdinaryGate=(o:unknown):o is ReturnType<typeof createIdentifiedOrdinaryGate>=>!!o&&typeof o==='object'&&gates.has(o);
 const sameSubject=(a:IdentifiedOrdinarySubject|null,b:IdentifiedOrdinarySubject|null)=>a===null&&b===null||!!a&&!!b&&a.mode==='identified'&&b.mode==='identified'&&a.slotId===b.slotId&&a.session===b.session&&a.writer===b.writer&&a.lease===b.lease&&a.claim===b.claim&&a.identity===b.identity&&addressEqual(a.address,b.address);
@@ -75,7 +75,7 @@ function actualOwner(a:IdentifiedOrdinarySubject,profile:StorageProfile){
 export function createIdentifiedOrdinaryGate(hooks:Hooks){
  const gateId=Object.freeze({}),profile=hooks.profile,j6=hooks.j6Enabled;
  let observed:IdentifiedOrdinarySubject|null=null,epoch:object={},held:Held|null=null,blocked=false,observing=false,writing=false,invalidation=0;
- let barrierBusy:'freeze'|'checkpoint'|'release'|'thaw'|null=null;
+ let barrierBusy:'freeze'|'checkpoint'|'release'|'thaw'|'persistence'|null=null;
  function invalidate(){invalidation++;blocked=true;if(observed){const s=writers.get(observed.writer);if(s)fail(s);}if(held){held.invalid=true;delete held.permit;}}
  function quarantine(){invalidate();}
  function ownerChanged(){invalidate();observed=null;epoch={};blocked=false;}
@@ -216,10 +216,20 @@ export function createIdentifiedOrdinaryGate(hooks:Hooks){
    h.released=true;return true;
   }catch{invalidate();return false;}finally{barrierBusy=null;}
  }
+ /** Irreversible conservative boundary before target persistence. This is
+  * not a write ticket and cannot authorize a target add or a mount. */
+ function sealForPersistence(owner:IdentifiedOrdinaryOwner){
+  if(barrierBusy||writing)return false;barrierBusy='persistence';
+  try{
+   if(!frozen(owner)||!held?.checkpointed||held.released||held.persistenceAttempted||!held.proof)return false;
+   const h=held,previous=held.proof,proof=checkpointProof(owner,previous.generation,previous.pair);if(!proof){invalidate();return false;}
+   h.persistenceAttempted=true;return true;
+  }catch{invalidate();return false;}finally{barrierBusy=null;}
+ }
  function thaw(owner:IdentifiedOrdinaryOwner){
   if(barrierBusy||writing)return;barrierBusy='thaw';let old:Held|null=null;
   try{
-   if(!frozen(owner)||!held||held.released)return;old=held;
+   if(!frozen(owner)||!held||held.released||held.persistenceAttempted)return;old=held;
    // A clean failed pre-permit attempt may keep an unsaved native snapshot.
    // A consumed/failed checkpoint is not a thaw receipt; a successful one
    // requires its exact fresh ACK, with the original frozen native bytes.
@@ -230,5 +240,5 @@ export function createIdentifiedOrdinaryGate(hooks:Hooks){
   }catch{if(old)held=old;invalidate();}finally{barrierBusy=null;}
  }
  const host=Object.freeze({current,freeze,frozen,checkpoint,release,thaw});
- const gate=Object.freeze({host,write,structurallyHeld,locked:()=>held!==null,quarantined:()=>blocked||!!held?.invalid,ownerChanged,quarantine});gates.add(gate);return gate;
+ const gate=Object.freeze({host,write,sealForPersistence,structurallyHeld,locked:()=>held!==null,quarantined:()=>blocked||!!held?.invalid,ownerChanged,quarantine});gates.add(gate);return gate;
 }

@@ -85,5 +85,5 @@ export async function makeJ6MassifCrossFixture(prepareLowEntry=false){
   for(const p of [[4,0],[4,-1.82],[3,-1.82],[0,-1.82],[-1.37,-1.82]] as const)walk(worldPoint(P42,...p),()=>w().player,.06);
   walk(worldPoint(P42,-1.37,-2.05),()=>w().player,.04);invariant();assert.deepEqual(w().bag,afterCamp.bag);assert.deepEqual(W.stock(w()),afterCamp.atelier);mr=await massifRepo.save(mr,saveExpedition(s));
  }
- return {row:mr,dentRow:dentSealed,refs,serial,bag:{...w().bag},atelier:{...W.stock(w())},historical:W.serialize(W.newWorld(233)),steps};
+ return {row:mr,dentRow:dentSealed,ordinaryPrior:prior,ordinaryBackup:backup,refs,serial,bag:{...w().bag},atelier:{...W.stock(w())},historical:W.serialize(W.newWorld(233)),steps};
 }

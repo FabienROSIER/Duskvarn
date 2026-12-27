@@ -1,0 +1,206 @@
+/** Identified ordinary → Dent PREPARATION only. Actual source checkpoint,
+ * identity proof and native offstage model admission. No target write, release,
+ * stage mounting, runtime input, ordinary copy, UI, or legacy route changes. */
+import {isIdentifiedOrdinaryGate,type createIdentifiedOrdinaryGate,type IdentifiedOrdinaryOwner} from './identified-ordinary-writer.ts';
+import {isIdentifiedDentRepository,isIdentifiedMassifRepository,identifiedReposShareCatalogue,type IdentifiedDentRepository,type IdentifiedMassifRepository} from './adventure-pair-store.ts';
+import {claimBelongsToLease} from './adventure-ownership.ts';
+import {readSlotAddress,type StorageProfile} from './adventure-storage.ts';
+import type {SlotBytes} from './carnet-ecriture.ts';
+import {readIdentifiedCarnetBytes,type WindowEntry} from './carnets-accueil.ts';
+import {parseIdentityEnvelope,encodeIdentityEnvelope,proofOfOrdinary,stageIdFor,validateIdentity,type Identity} from './adventure-identity.ts';
+import {identityOf,sameIdentity,saveIdentifiedClochesSession,saveClochesPayload,saveExpeditionPayload,readIdentifiedDentSave,saveIdentifiedExpedition} from './adventure-codec.ts';
+import {deriveDentCopy} from './expedition-save.ts';
+import {expeditionSession,type ExpeditionSession} from './expedition-session.ts';
+import {nativeDentPassage} from './expedition-dent.ts';
+import {legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
+import {isCanonicalAlpineHost,identifiedDentPreparedModelCurrent,type CanonicalAlpineHost,type CanonicalCandidateSubject} from './canonical-alpine-host.ts';
+import {createIdentifiedDentStaticStage,identifiedDentStaticReceiptCurrent} from './alpine-static-stage.ts';
+import type {AlpineAssetKey} from './alpine-assets.ts';
+
+type Gate=ReturnType<typeof createIdentifiedOrdinaryGate>;
+type Stage=ReturnType<typeof createIdentifiedDentStaticStage>;
+type StageReceipt=NonNullable<Awaited<ReturnType<Stage['prepare']>>>;
+type ModelReceipt=NonNullable<Awaited<ReturnType<CanonicalAlpineHost['prepare']>>>;
+type Options={codec?:ExpeditionCodecProvider;ordinaryEntryOptions?:()=>WindowEntry;j6Enabled?:boolean;urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number};
+declare const ticketBrand:unique symbol,prepareBrand:unique symbol;
+export type DentTransitionTicket=Readonly<{[ticketBrand]:true}>;
+export type PreparedDentReceipt=Readonly<{[prepareBrand]:true}>;
+export type IdentifiedDentTransferBinding=Readonly<{kind:'identified-dent-transfer';source:IdentifiedOrdinaryOwner;sourceRaw:string;subject:CanonicalCandidateSubject;raw:string}>;
+export type DentTransitionInspection=Readonly<{identity:Identity;sourceIdentity:Identity;sourceRaw:string;sourcePair:Readonly<SlotBytes>;generation:number;profile:StorageProfile;owner:IdentifiedOrdinaryOwner;current():boolean}>;
+export type PreparedDentInspection=Readonly<{profile:StorageProfile;identity:Identity;raw:string;session:ExpeditionSession;owner:IdentifiedOrdinaryOwner;dentRepo:IdentifiedDentRepository;massifRepo:IdentifiedMassifRepository;current():boolean}>;
+type Outcome=Readonly<{kind:'refused';reason:string;checkpointAttempted:boolean;checkpointed:boolean;sourceFrozen:boolean}>|Readonly<{kind:'prepared';ticket:DentTransitionTicket;prepared:PreparedDentReceipt;checkpointAttempted:true;checkpointed:true;sourceFrozen:true}>;
+type Source={storage:Storage;pair:Readonly<SlotBytes>;generation:number;stamp:string;world:IdentifiedOrdinaryOwner['session']['world'];qualifiedTuple?:string};
+type CandidateWitness=Readonly<{identity:Identity|null;core:ExpeditionSession['cloches'];world:ExpeditionSession['cloches']['world'];dent:ExpeditionSession['dent'];trip:NonNullable<ExpeditionSession['dent']>['trip'];nav:NonNullable<NonNullable<ExpeditionSession['dent']>['trip']>['nav']|undefined;foot:NonNullable<NonNullable<ExpeditionSession['dent']>['trip']>['foot']|undefined;stamp:string}>;
+type Candidate={subject:CanonicalCandidateSubject;raw:string;identity:Identity;witness:CandidateWitness;stage?:Stage;stageReceipt?:StageReceipt;binding?:IdentifiedDentTransferBinding;modelReceipt?:ModelReceipt;invalid:boolean};
+type Attempt={gate:Gate;owner:IdentifiedOrdinaryOwner;dentRepo:IdentifiedDentRepository;massifRepo:IdentifiedMassifRepository;host:CanonicalAlpineHost;codec:ExpeditionCodecProvider;options:()=>WindowEntry;j6:boolean;active:boolean;cancelled:boolean;attempted:boolean;beginning:boolean;source?:Source;candidate?:Candidate;ticket?:DentTransitionTicket;prepared?:PreparedDentReceipt;ticketView?:DentTransitionInspection;preparedView?:PreparedDentInspection;sourceInvalid:boolean;started:boolean;checkpointAttempted:boolean;checkpointed:boolean;frozen:boolean;job?:Promise<Outcome>;cleanup?:Promise<void>};
+const tickets=new WeakMap<object,Attempt>(),preparedReceipts=new WeakMap<object,Attempt>(),bindings=new WeakMap<object,Attempt>(),reservations=new WeakMap<object,Attempt>();
+const reference=(o:unknown):o is object=>!!o&&typeof o==='object';
+const samePair=(a:SlotBytes,b:SlotBytes)=>a.raw===b.raw&&a.backup===b.backup;
+const sameOwner=(a:IdentifiedOrdinaryOwner|null,b:IdentifiedOrdinaryOwner)=>!!a&&a.epoch===b.epoch&&a.slotId===b.slotId&&a.session===b.session&&a.writer===b.writer&&a.lease===b.lease&&a.claim===b.claim&&a.identity===b.identity&&a.address.namespace===b.address.namespace&&a.address.profile===b.address.profile&&a.address.primary===b.address.primary&&a.address.backup===b.address.backup;
+const retained=(a:Attempt)=>a.active&&reservations.get(a.gate)===a;
+function ownerCurrent(a:Attempt){try{const o=a.owner;return retained(a)&&claimBelongsToLease(o.claim,o.lease)&&o.lease.current()&&o.lease.slot()===o.slotId&&o.claim.matches(o.identity.stageId,o.session,o.writer)&&identityOf(o.session)===o.identity&&sameOwner(a.gate.host.current(),o)&&nativeDentPassage(expeditionSession(o.session));}catch{return false;}}
+function selected(a:Attempt){return !a.cancelled&&!a.sourceInvalid&&ownerCurrent(a);}
+function actualPair(storage:Storage,owner:IdentifiedOrdinaryOwner):SlotBytes|null{try{if(localStorage!==storage)return null;const p=readSlotAddress(storage,owner.address);return p.kind==='observed'&&localStorage===storage?{raw:p.primary,backup:p.backup}:null;}catch{return null;}}
+function sourceRefsCurrent(a:Attempt){
+ try{const s=a.source,o=a.owner;return !!s&&retained(a)&&!a.cancelled&&!a.sourceInvalid&&a.gate.structurallyHeld(o)&&claimBelongsToLease(o.claim,o.lease)&&o.lease.current()&&o.lease.slot()===o.slotId&&o.claim.matches(o.identity.stageId,o.session,o.writer)&&identityOf(o.session)===o.identity&&nativeDentPassage(expeditionSession(o.session))&&localStorage===s.storage&&o.writer.ackGeneration()===s.generation&&o.session.world===s.world&&saveClochesPayload(o.session)===s.stamp;}catch{return false;}
+}
+function sourcePairCurrent(a:Attempt){
+ try{const s=a.source,o=a.owner;if(!s||!sourceRefsCurrent(a))return false;const ack=o.writer.acknowledged(s.storage),pair=actualPair(s.storage,o);return !!ack&&!!pair&&samePair(ack,s.pair)&&samePair(pair,s.pair)&&sourceRefsCurrent(a);}catch{return false;}
+}
+function sourceStatic(a:Attempt){
+ // All external subject observations precede the final physical pair read.
+ try{return sourceRefsCurrent(a)&&ownerCurrent(a)&&a.gate.host.frozen(a.owner)&&sourcePairCurrent(a);}catch{return false;}
+}
+function entry(a:Attempt):WindowEntry{
+ const o=a.options(),c=a.codec();return {guardedEntry:o.guardedEntry===true,modelReady:o.modelReady===true,shuttersReady:o.shuttersReady===true,...(a.j6&&c.j6LiveLabCodec===true?{j6LiveLabCodec:true as const}:{})};
+}
+function qualified(pair:Readonly<SlotBytes>,owner:IdentifiedOrdinaryOwner,e:WindowEntry,j6:boolean,next?:string){
+ const q=readIdentifiedCarnetBytes(pair,e,j6);return !q.preserve&&!q.future&&!q.divergent&&pair.raw!==null&&q.selectedRaw===pair.raw&&sameIdentity(q.identity,owner.identity)&&!!q.session&&q.canRotate(pair.raw)&&(next===undefined||next===pair.raw||q.canRotate(next));
+}
+/** Source validation is stronger than an outcome's boolean success. Every
+ * callback can invalidate the actual lease, source, codec or writer snapshot. */
+function sourceCurrent(a:Attempt){
+ if(a.cancelled||a.sourceInvalid||!retained(a))return false;
+ try{
+  if(!sourceStatic(a))throw Error('source changed');const s=a.source!;
+  const fresh=()=>{if(!sourceStatic(a))throw Error('source changed');const e=entry(a);if(!sourceStatic(a))throw Error('source changed');return e;};
+  // Only deterministic qualification of the immutable two copies is reused.
+  // Every guard refreshes the actual renderer provider and compares exact bits;
+  // sourceStatic always rechecks actual bytes, native snapshot and live refs.
+  // A changed tuple gets a fresh native qualification, never cached readiness.
+  const tuple=(e:WindowEntry)=>JSON.stringify([e.guardedEntry,e.modelReady,e.shuttersReady,e.j6LiveLabCodec===true]);
+  const observed=fresh();if(s.qualifiedTuple===tuple(observed)&&sourceStatic(a))return true;
+  const raw=saveIdentifiedClochesSession(a.owner.session,()=>fresh()),e=fresh();
+  if(raw===s.pair.raw&&qualified(s.pair,a.owner,e,a.j6)&&saveIdentifiedClochesSession(a.owner.session,()=>e)===raw&&sourceStatic(a)){s.qualifiedTuple=tuple(e);return true;}
+ }catch{/* stale sources never reissue a preparation */}
+ a.sourceInvalid=true;if(!a.cancelled)a.gate.quarantine();return false;
+}
+function candidateCodec(a:Attempt){
+ try{if(!a.candidate||a.candidate.invalid||!sourceStatic(a))throw Error('source changed');const e=entry(a);if(!sourceStatic(a))throw Error('source changed');return e;}
+ catch(e){if(a.candidate)a.candidate.invalid=true;throw e;}
+}
+// The native codec qualified the precise outer raw before issuing this witness.
+// Compare pure canonical core and module data/references after callbacks; a
+// second provider-backed serializer would itself introduce another callback.
+const candidateStamp=(s:ExpeditionSession)=>JSON.stringify([saveClochesPayload(s.cloches),s.dent,s.activated,s.moulin,s.massif,s.massifCamp,s.massifChantier]);
+function candidateWitness(s:ExpeditionSession):CandidateWitness{return Object.freeze({identity:identityOf(s),core:s.cloches,world:s.cloches.world,dent:s.dent,trip:s.dent?.trip,nav:s.dent?.trip?.nav,foot:s.dent?.trip?.foot,stamp:candidateStamp(s)});}
+function candidateNativeCurrent(c:Candidate){try{const s=c.subject.session,w=c.witness;return !c.invalid&&identityOf(s)===w.identity&&sameIdentity(w.identity,c.identity)&&s.cloches===w.core&&s.cloches.world===w.world&&s.dent===w.dent&&s.dent?.trip===w.trip&&s.dent?.trip?.nav===w.nav&&s.dent?.trip?.foot===w.foot&&candidateStamp(s)===w.stamp;}catch{return false;}}
+function candidateCurrent(a:Attempt){
+ const c=a.candidate;if(!c||c.invalid||!sourceCurrent(a))return false;
+ try{const source=a.source!,s=c.subject.session;
+  if(candidateNativeCurrent(c)&&saveClochesPayload(s.cloches)===source.stamp&&saveIdentifiedExpedition(s,()=>candidateCodec(a))===c.raw&&!c.invalid&&sourceStatic(a)&&candidateNativeCurrent(c))return true;
+ }catch{/* candidate not current */}
+ c.invalid=true;return false;
+}
+/** Private model binding: a shape, spread or another renderer cannot claim it.
+ * Used only in that renderer's existing prepare/ready/claim path. */
+export function isCurrentIdentifiedDentTransferBinding(binding:IdentifiedDentTransferBinding,host:CanonicalAlpineHost){try{const a=bindings.get(binding);return !!a&&a.host===host&&a.candidate?.binding===binding&&candidateCurrent(a);}catch{return false;}}
+/** Last combined check after all external source/provider/model getters:
+ * actual pair first, then callback-free issued model/geometry proof and exact
+ * candidate native witness. These checks are never standalone authority. */
+function preparedPrivateCurrent(a:Attempt){
+ const c=a.candidate;if(!c||c.invalid||!c.stage||!c.stageReceipt||!c.binding||!c.modelReceipt)return false;
+ try{return sourcePairCurrent(a)&&identifiedDentPreparedModelCurrent(a.host,c.modelReceipt,c.binding)&&identifiedDentStaticReceiptCurrent(c.stage,c.stageReceipt)&&candidateNativeCurrent(c)&&sourceRefsCurrent(a);}catch{return false;}
+}
+function preparedCurrent(a:Attempt){
+ const c=a.candidate;if(!c||c.invalid||!c.stage||!c.stageReceipt||!c.binding||!c.modelReceipt||!candidateCurrent(a))return false;
+ try{const group=c.stage.group();if(group&&group.parent===null&&!group.visible&&c.stage.valid(c.stageReceipt)&&a.host.ready(c.modelReceipt,c.binding)&&candidateCurrent(a)&&c.stage.group()===group&&group.parent===null&&!group.visible&&preparedPrivateCurrent(a))return true;}catch{/* model changed */}
+ c.invalid=true;return false;
+}
+export function inspectDentTransitionTicket(ticket:unknown):DentTransitionInspection|null{
+ try{const a=reference(ticket)&&tickets.get(ticket);return a&&a.ticket===ticket&&a.ticketView&&sourceCurrent(a)?a.ticketView:null;}catch{return null;}
+}
+export function inspectPreparedDentTransition(ticket:unknown,prepared:unknown):PreparedDentInspection|null{
+ try{const a=reference(ticket)&&tickets.get(ticket);return a&&reference(prepared)&&preparedReceipts.get(prepared)===a&&a.ticket===ticket&&a.prepared===prepared&&a.preparedView&&preparedCurrent(a)?a.preparedView:null;}catch{return null;}
+}
+/** The pair writer calls this only immediately before its first persistent
+ * target attempt, after its own double lookup and candidate seal. A successful
+ * mark cannot thaw even if authority is revoked immediately afterwards. */
+export function beginPreparedDentCommit(ticket:unknown,prepared:unknown,repo:unknown):PreparedDentInspection|null{
+ const a=reference(ticket)&&tickets.get(ticket);if(!a||a.beginning||a.attempted||a.dentRepo!==repo)return null;
+ a.beginning=true;
+ try{const view=inspectPreparedDentTransition(ticket,prepared);if(!view||!a.gate.sealForPersistence(a.owner))return null;a.attempted=true;if(!preparedPrivateCurrent(a)&&a.candidate)a.candidate.invalid=true;return view;}
+ finally{a.beginning=false;}
+}
+async function absent(a:Attempt,guard:()=>boolean){try{if(!guard())return false;const id=a.owner.identity.adventureId,d=await a.dentRepo.lookup(id);if(d.kind!=='absent'||!guard())return false;const m=await a.massifRepo.lookup(id);return m.kind==='absent'&&guard();}catch{return false;}}
+function disposeCandidate(a:Attempt){const c=a.candidate;if(!c)return;c.invalid=true;try{c.stage?.dispose();}catch{}if(c.binding){bindings.delete(c.binding);try{a.host.cancel(c.binding);}catch{}}}
+function clear(a:Attempt){a.active=false;if(reservations.get(a.gate)===a)reservations.delete(a.gate);if(a.ticket)tickets.delete(a.ticket);if(a.prepared)preparedReceipts.delete(a.prepared);}
+function cleanup(a:Attempt):Promise<void>{
+ if(a.cleanup)return a.cleanup;
+ disposeCandidate(a);
+ const job=Promise.resolve().then(async()=>{
+  if(a.frozen&&!a.attempted){
+   // Cancellation itself is not source corruption. Only a genuinely still
+   // frozen source with both current known absences may ask the real gate to thaw.
+   const guard=()=>ownerCurrent(a)&&a.gate.host.frozen(a.owner)&&!a.attempted;
+   if(await absent(a,guard))a.gate.host.thaw(a.owner);else a.gate.quarantine();
+  }
+  clear(a);
+ });a.cleanup=job;return job;
+}
+function refused(a:Attempt,reason:string):Outcome{return Object.freeze({kind:'refused',reason,checkpointAttempted:a.checkpointAttempted,checkpointed:a.checkpointed,sourceFrozen:a.gate.locked()});}
+
+export function createIdentifiedDentPreparation(gate:Gate,dentRepo:IdentifiedDentRepository,massifRepo:IdentifiedMassifRepository,host:CanonicalAlpineHost,options:Options={}){
+ if(!isIdentifiedOrdinaryGate(gate)||!isIdentifiedDentRepository(dentRepo)||!isIdentifiedMassifRepository(massifRepo)||!identifiedReposShareCatalogue(dentRepo,massifRepo)||!isCanonicalAlpineHost(host))throw Error('Préparation Dent identifiée non émise.');
+ const codec=options.codec??legacyExpeditionCodec,ordinaryOptions=options.ordinaryEntryOptions??(()=>({})),j6=options.j6Enabled===true,stageOptions={urls:options.urls,timeout:options.timeout};
+ return Object.freeze({offer(){
+  try{
+   if(gate.locked()||reservations.has(gate))return null;const selectedOwner=gate.host.current();if(!selectedOwner||selectedOwner.address.profile!==dentRepo.profile||!nativeDentPassage(expeditionSession(selectedOwner.session)))return null;
+   const owner:IdentifiedOrdinaryOwner=selectedOwner;
+   const a:Attempt={gate,owner,dentRepo,massifRepo,host,codec,options:ordinaryOptions,j6,active:true,cancelled:false,attempted:false,beginning:false,sourceInvalid:false,started:false,checkpointAttempted:false,checkpointed:false,frozen:false};reservations.set(gate,a);
+   function cancel():Promise<void>{
+    a.cancelled=true;disposeCandidate(a);
+    if(a.job&&!a.prepared)return a.job.then(()=>undefined,()=>undefined);
+    if(!a.started){clear(a);return Promise.resolve();}
+    if(a.attempted){clear(a);return Promise.resolve();}
+    return owner.claim.run(()=>cleanup(a)).then(result=>{if(result===null){if(a.frozen)gate.quarantine();clear(a);}});
+   }
+   async function prepare(live:()=>boolean):Promise<Outcome>{
+    let reason='source-not-current';let success=false;
+    try{
+     if(!live()||!selected(a))return refused(a,reason);
+     reason='successor-not-absent';if(!await absent(a,()=>live()&&selected(a)))return refused(a,reason);
+     // Native canonical requirement checked before changing the source. It is
+     // legitimate to refuse a lexical import that needs an explicit new copy.
+     reason='copie-canonique-requise';
+     const before=saveIdentifiedClochesSession(owner.session,()=>entry(a)),parsed=parseIdentityEnvelope(before,'ordinary');
+     if(parsed.kind!=='identified'||!sameIdentity(parsed.identity,owner.identity)||!deriveDentCopy(parsed.payload,true,codec).ok||!selected(a)||saveIdentifiedClochesSession(owner.session,()=>entry(a))!==before)return refused(a,reason);
+     reason='freeze-failed';if(!gate.host.freeze(owner))return refused(a,reason);a.frozen=true;
+     reason='source-not-qualified';const storage=localStorage,pair=actualPair(storage,owner),e=entry(a);
+     if(!pair||!qualified(pair,owner,e,j6,before)||owner.writer.changed(storage)||!selected(a)||!gate.host.frozen(owner)||saveIdentifiedClochesSession(owner.session,()=>entry(a))!==before)return refused(a,reason);
+     const generation=owner.writer.ackGeneration();a.checkpointAttempted=true;reason='checkpoint-refused';
+     if(!gate.host.checkpoint(owner))return refused(a,reason);
+     const ack=owner.writer.acknowledged(storage);if(!ack||ack.raw!==before||owner.writer.ackGeneration()!==generation+1)return refused(a,'checkpoint-not-acknowledged');
+     a.source={storage,pair:Object.freeze({...ack}),generation:generation+1,stamp:saveClochesPayload(owner.session),world:owner.session.world};
+     if(!sourceCurrent(a))return refused(a,'checkpoint-not-acknowledged');a.checkpointed=true;
+     reason='checkpoint-proof';const proof=await proofOfOrdinary(a.source.pair,'primary');if(!live()||!sourceCurrent(a))return refused(a,reason);
+     const target:Identity=Object.freeze({adventureId:owner.identity.adventureId,stage:'dent',stageId:stageIdFor(owner.identity.adventureId,'dent'),parent:Object.freeze({relation:'dent',adventureId:owner.identity.adventureId,stageId:owner.identity.stageId,evidence:proof})});
+     if(!validateIdentity(target))return refused(a,reason);
+     const ticket=Object.freeze({}) as DentTransitionTicket;a.ticket=ticket;tickets.set(ticket,a);
+     a.ticketView=Object.freeze({identity:target,sourceIdentity:owner.identity,sourceRaw:before,sourcePair:a.source.pair,generation:a.source.generation,profile:owner.address.profile,owner,current:()=>sourceCurrent(a)});
+     reason='native-candidate';const prior=parseIdentityEnvelope(before,'ordinary');if(prior.kind!=='identified'||!sourceCurrent(a))return refused(a,reason);
+     const derived=deriveDentCopy(prior.payload,true,codec);if(!derived.ok||!sourceCurrent(a)||saveClochesPayload(derived.session.cloches)!==a.source.stamp)return refused(a,reason);
+     const raw=encodeIdentityEnvelope(target,saveExpeditionPayload(derived.session,codec));const native=readIdentifiedDentSave(raw,codec);
+     if(native.kind!=='composite'||!sameIdentity(identityOf(native.session),target)||!sourceCurrent(a)||saveIdentifiedExpedition(native.session,codec)!==raw||!sourceCurrent(a))return refused(a,reason);
+     const subject=Object.freeze({owner:Object.freeze({}),epoch:Object.freeze({}),session:native.session}),candidate:Candidate={subject,raw,identity:target,witness:candidateWitness(native.session),invalid:false};a.candidate=candidate;
+     reason='model-preparation';const binding:IdentifiedDentTransferBinding=Object.freeze({kind:'identified-dent-transfer',source:owner,sourceRaw:before,subject,raw});candidate.binding=binding;bindings.set(binding,a);
+     const stage=createIdentifiedDentStaticStage(host.scene,()=>candidateCurrent(a)?subject:null,()=>candidateCodec(a),stageOptions);candidate.stage=stage;
+     const [stageReceipt,modelReceipt]=await Promise.all([stage.prepare(),host.prepare(binding)]);
+     if(!stageReceipt||!modelReceipt||!live())return refused(a,reason);
+     candidate.stageReceipt=stageReceipt;candidate.modelReceipt=modelReceipt;if(!preparedCurrent(a))return refused(a,reason);
+     reason='successor-not-absent';if(!await absent(a,()=>live()&&preparedCurrent(a)))return refused(a,reason);
+     const prepared=Object.freeze({}) as PreparedDentReceipt;a.prepared=prepared;preparedReceipts.set(prepared,a);
+     a.preparedView=Object.freeze({profile:owner.address.profile,identity:target,raw,session:subject.session,owner,dentRepo,massifRepo,current:()=>preparedCurrent(a)});
+     success=true;return Object.freeze({kind:'prepared',ticket,prepared,checkpointAttempted:true,checkpointed:true,sourceFrozen:true});
+    }catch{return refused(a,reason);}finally{if(!success)await cleanup(a);}
+   }
+   function confirm(explicit:boolean):Promise<Outcome>{
+    if(a.started)return Promise.resolve(refused(a,'not-current'));
+    if(a.cancelled||!selected(a)){clear(a);return Promise.resolve(refused(a,'not-current'));}
+    a.started=true;if(explicit!==true){clear(a);return Promise.resolve(refused(a,'declined'));}
+    a.job=owner.claim.run(prepare).then(async result=>{if(!result){await cleanup(a);return refused(a,'source-retired');}return result.kind==='refused'?refused(a,result.reason):result;});return a.job;
+   }
+   return Object.freeze({cancel,confirm});
+  }catch{return null;}
+ }});
+}
