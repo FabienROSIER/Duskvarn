@@ -964,7 +964,15 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
   }
   if(p.angleSol!==undefined&&(kind!=='caillebotis'||!Number.isInteger(p.angleSol)||p.angleSol<40||p.angleSol>140))return refused('Angle de sol invalide.');
   const piece={...p,kind,a:range(a,-100,100)};
-  const corners=kind==='caillebotis'?contour(piece).map(q=>constructionGround(s,q.x,q.z)):[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>constructionGround(s,p.x+x,p.z+z));
+  // Unlike the legacy square probe, stations follow their actual oriented
+  // envelope. Sample the perimeter (including the side midpoints); the centre
+  // is already included in the unchanged terrain relief and dry checks.
+  const station=kind==='jardin'||kind==='scierie';
+  const outline=station||kind==='caillebotis'?contour(piece):null;
+  const samples=outline?station?outline.flatMap((q,i)=>{
+    const next=outline[(i+1)%outline.length];return [q,{x:(q.x+next.x)/2,z:(q.z+next.z)/2}];
+  }):outline:[[-.75,-.75],[-.75,.75],[.75,-.75],[.75,.75]].map(([x,z])=>({x:p.x+x,z:p.z+z}));
+  const corners=samples.map(q=>constructionGround(s,q.x,q.z));
   if(Math.min(h,...corners)<.36)return refused('Sol trop près de l’eau');
   if(Math.max(h,...corners)-Math.min(h,...corners)>.67)return refused('Terrain trop incliné');
   if(kind==='etabli'&&!support?.ok){const seat=planBenchAssises({x:p.x,z:p.z,a},h,(x,z)=>constructionGround(s,x,z));if(!seat.ok)return refused(seat.why);}
@@ -973,6 +981,7 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
     const checks=corners;
     if(Math.min(...checks)<.36||Math.max(...checks.map(y=>Math.abs(y-h)))>.15)return refused('Le caillebotis demande un sol presque plat.');
     if(s.buildings.some(b=>b.kind==='caillebotis'&&conflit(piece,b)))return refused('Laisse chaque caillebotis dégagé.');
+    if(deckRockConflict(s,piece))return refused('Rocher sur l’emplacement.');
   }
   if((kind==='porte'||kind==='fenetre')&&!workshopNear(s))return refused('Établi à proximité requis.');
   if(paroi(kind)){
@@ -983,7 +992,7 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
   if(s.j2?.kits.some(k=>j2BuildingConflict(k,piece)))return refused('Laisse le palier et son accès dégagés.');
   if(s.buildings.some(b=>!(support?.ok&&(support.ids.includes(b.id)||isQuestSailRoof(s,b)))&&(canopyConflict(piece,b,ground)??conflit(piece,b)??(dist(p,b)<(b.kind===kind?1.7:1.04)&&
     !((b.kind==='feu'&&kind==='toit')||(b.kind==='toit'&&kind==='feu'))))))return refused('Emplacement occupé');
-  if(s.buildings.some(b=>doorFurnitureConflict(piece,b)))return refused('Laisse libre le battant de la porte.');
+  if(s.buildings.some(b=>doorLeafConflict(piece,b)))return refused('Laisse libre le battant de la porte.');
   if(s.veillemerPonton&&s.region==='shoal'&&dist(p,pontoonChart(s).docks.shoal.land)<3.35)
     return refused('Laisse la sortie du ponton de l’Aulnaie dégagée.');
   if(paroi(kind)&&dist(p,s.player)<.9)return refused('Tu te tiens sur l’emplacement');
@@ -1256,22 +1265,42 @@ export function warmth(s:State){
   return {covered,fire};
 }
 const OPEN_DOOR=[rectangle(-1.385,-1.11,-.195,.265),rectangle(1.11,1.385,-.195,.265),rectangle(-1.22,-1.03,-2.14,.12)];
+// Exact difference of the open leaf and its own left hinge post: both
+// rectangles share their edge; no clearance margin or new tolerance.
+const OPEN_DOOR_FREE_LEAF=[rectangle(-1.22,-1.03,-2.14,-.195),rectangle(-1.11,-1.03,-.195,.12)];
 function buildingFootprint(kind:Build){return paroi(kind)?WALL:furnitureBody(kind);}
 function buildingBodies(b:Building){const body=buildingFootprint(b.kind);return b.kind==='auvent'?CANOPY_POSTS:b.kind==='porte'&&b.doorOpen?OPEN_DOOR:body?[body]:[];}
 function buildingFrame(p:P,kind:Build,a:number){return frame(p,paroi(kind)?a:-a);}
-/** Réserve la position ouverte du battant dans les DEUX ordres de construction.
- * Seuls les meubles à corps natif sont concernés : les joints de parois et
- * les anciennes portes restent compatibles, même si leur géométrie se touche. */
-function doorFurnitureConflict(a:Pick<Building,'kind'|'x'|'z'|'a'>,b:Pick<Building,'kind'|'x'|'z'|'a'>){
-  const door=a.kind==='porte'?a:b.kind==='porte'?b:null;
-  if(!door)return false;
-  const furniture=door===a?b:a,body=furnitureBody(furniture.kind);
-  if(!body)return false;
+/** Reserve the exact open leaf against either order of new construction.
+ * Both leaves are checked when two doors meet. Actual posts are contained
+ * in WALL, so checking both the closed hull and open leaf covers both states
+ * without inventing a larger swing area. Historical records stay readable. */
+function doorLeafConflict(a:Pick<Building,'kind'|'x'|'z'|'a'>,b:Pick<Building,'kind'|'x'|'z'|'a'>){
   const points=(p:typeof a,h:typeof WALL)=>{
     const axis=buildingFrame(p,p.kind,p.a);
     return h.edges.map(({a:[x,z]})=>{const q=axis.normal(x,z);return {x:p.x+q.x,z:p.z+q.z};});
   };
-  return polygonsOverlap(points(door,OPEN_DOOR[2]),points(furniture,body));
+  const conflicts=(door:typeof a,other:typeof a)=>{
+    if(door.kind!=='porte')return false;
+    const body=buildingFootprint(other.kind);
+    if(!body)return false;
+    // The 5 mm overlap at a collinear shared endpoint belongs to the
+    // permanent hinge post, not an obstruction of the moving leaf. For
+    // parois only, test the precise leaf area outside its own post
+    // (the two rectangles partition leaf minus post). Keep the original
+    // full reservation for furniture.
+    const leaf=points(door,OPEN_DOOR[2]);
+    const leaves=paroi(other.kind)?OPEN_DOOR_FREE_LEAF.map(h=>points(door,h)):[leaf];
+    return leaves.some(l=>polygonsOverlap(l,points(other,body)))||
+      other.kind==='porte'&&leaves.some(l=>OPEN_DOOR_FREE_LEAF.some(h=>polygonsOverlap(l,points(other,h))));
+  };
+  return conflicts(a,b)||conflicts(b,a);
+}
+/** Same convex outline as the rendered deck, and same native physical radius
+ * as walking. occupied uses strict positive penetration, not tangency. */
+function deckRockConflict(s:State,p:Pick<Building,'kind'|'x'|'z'|'a'|'angleSol'>){
+  const body=polygon(contour(p).map(q=>[q.x,q.z] as const));
+  return nodesOn(s,s.region).some(n=>n.kind==='pierre'&&solidRadius(n)>0&&occupied(body,n,solidRadius(n)));
 }
 function insideSolid(s:State,p:P,r:number):boolean{
   for(const b of s.buildings){
@@ -1357,6 +1386,7 @@ function floorActivationBlocker(s:State,f:Building):string|null{
   if(!floorCiteAllowed(s,f))return 'Laisse libres le chantier et le quai haut.';
   const axis=frame(f,-f.a);
   if(nodesOn(s,s.region).some(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&dist(f,n)<1.17))return 'Tronc sur le plancher.';
+  if(deckRockConflict(s,f))return 'Rocher sur le plancher.';
   if(s.region==='shoal'&&s.shoalVisited){const site=worldPatelleSite(s);if(dist(f,site.origin)<2.1||dist(f,site.relic)<1.9)return 'Laisse la crête et son vestige dégagés.';}
   if(s.buildings.some(b=>bearingPairConflicts(s,f,b)))return 'Le plancher doit rester dégagé.';
   // Occupied scenery and approaches use the existing native collision hulls.

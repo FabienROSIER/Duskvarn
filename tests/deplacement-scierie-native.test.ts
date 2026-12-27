@@ -84,6 +84,8 @@ test('casier porté : la dernière approche native reste ouverte même si la sci
  assert.match(unchanged(s,b,{x,z:z+2},0).why,/accès praticable/);const raw=g.serialize(s);assert.equal(g.serialize(g.restore(raw)!),raw);
 });
 test('Goulet : départ réel et scierie payée locale restent hors de cette première tranche',()=>{
- const s=premierAccostage(42),dock={...s.player};s.bag={bois:50,pierre:50,fibre:50,baies:0};assert.ok(g.place(s,'scierie',{x:dock.x-1,z:dock.z+3},0).ok);const b=s.buildings.at(-1)!;
+ const s=premierAccostage(42),dock={...s.player};s.bag={bois:50,pierre:50,fibre:50,baies:0};const before=g.serialize(s);assert.match(g.place(s,'scierie',{x:dock.x-1,z:dock.z+3},0).why,/Sol trop près de l’eau/);assert.equal(g.serialize(s),before);
+ // Same paid coastal station, but a genuinely level oriented envelope.
+ assert.ok(g.place(s,'scierie',{x:dock.x-.5,z:dock.z+2},0).ok);const b=s.buildings.at(-1)!;
  assert.equal(g.buildingMoveEligibility(s,b.id).ok,false);unchanged(s,b,b,Math.PI/2);assert.ok(g.act(s)!=='voile'&&g.atSea(s));unchanged(s,b,b,Math.PI/2);
 });

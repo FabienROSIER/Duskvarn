@@ -49,7 +49,10 @@ test('une porte fermée ne devient pas une interdiction de bâtir : vrai passage
  const x=-21,z=6.5,{s,b,walls}=fixture(42,x,z);
  const work={x:x+4,z:z+2.4};assert.equal(g.place(s,'etabli',work,0).ok,true);
  for(const w of walls.slice(0,3))assert.equal(g.place(s,'mur',w,w.a).ok,true);
- const last=walls[3];assert.equal(g.canPlace(s,'porte',last,last.a).ok,true);
+ const former=walls[3],before=g.serialize(s);
+ assert.match(g.place(s,'porte',former,former.a).why,/battant/);assert.equal(g.serialize(s),before);
+ // The same reversible approach, with 12 cm clearance for the open leaf.
+ const last={...former,x:former.x+.12};assert.equal(g.canPlace(s,'porte',last,last.a).ok,true);
  assert.equal(g.place(s,'porte',last,last.a).ok,true);
  const door=s.buildings.at(-1)!;assert.equal(door.doorOpen,undefined);
  Object.assign(s.player,{x,z:z+2.2});

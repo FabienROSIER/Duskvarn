@@ -114,7 +114,9 @@ function guardedCrate(door=false){
  assert.ok(g.transferCrate(s,'pose-2','bois','deposit').ok);
  for(const w of [{x:c.x,z:c.z-1.3,a:0},{x:c.x,z:c.z+1.3,a:0}])assert.ok(g.place(s,'mur',w,w.a).ok);
  const west={x:c.x-1.3,z:c.z,a:Math.PI/2};
- if(door){Object.assign(s.player,{x:c.x-2.4,z:c.z+1.6});assert.ok(g.place(s,'etabli',{x:c.x-4,z:c.z+2.4},0).ok);assert.ok(g.place(s,'porte',west,west.a).ok);}
+ if(door){Object.assign(s.player,{x:c.x-2.4,z:c.z+1.6});assert.ok(g.place(s,'etabli',{x:c.x-4,z:c.z+2.4},0).ok);const before=g.serialize(s);assert.match(g.place(s,'porte',west,west.a).why,/battant/);assert.equal(g.serialize(s),before);
+  // Keep the reversible western approach but turn the leaf away from its return.
+  const clear={...west,z:west.z-.12,a:3*Math.PI/2};assert.ok(g.place(s,'porte',clear,clear.a).ok);}
  else assert.ok(g.place(s,'mur',west,west.a).ok);
  const wall=s.buildings.at(-1)!;
  const p={x:-18.5,z:7.5,a:Math.PI};Object.assign(s.player,worldPoint(p,0,-2.65));assert.ok(g.placeJ2Kit(s,p).ok);

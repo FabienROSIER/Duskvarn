@@ -106,7 +106,9 @@ function lastEastAccess(door=false){
  assert.ok(g.transferCrate(s,'pose-2','bois','deposit').ok);
  for(const w of [{x,z:z-1.3,a:0},{x,z:z+1.3,a:0}])assert.ok(g.place(s,'mur',w,w.a).ok);
  const west={x:x-1.3,z,a:Math.PI/2};
- if(door){stand(s,{x:x-2.4,z:z+1.6});assert.ok(g.place(s,'etabli',{x:x-4,z:z+2.4},0).ok);assert.ok(g.place(s,'porte',west,west.a).ok);}
+ if(door){stand(s,{x:x-2.4,z:z+1.6});assert.ok(g.place(s,'etabli',{x:x-4,z:z+2.4},0).ok);const before=g.serialize(s);assert.match(g.place(s,'porte',west,west.a).why,/battant/);assert.equal(g.serialize(s),before);
+  // Keep the reversible western approach but turn the leaf away from its return.
+  const clear={...west,z:west.z-.12,a:3*Math.PI/2};assert.ok(g.place(s,'porte',clear,clear.a).ok);}
  else assert.ok(g.place(s,'mur',west,west.a).ok);
  return s;
 }
