@@ -135,5 +135,6 @@ test('choix gratuit sans voile visible : garde du choix, retry et pose gratuite 
   await page.locator('#cancel-choice').tap();await page.locator('#pause').tap();await page.unroute(asset);
   await page.locator('#retry-models').tap();await expect(canvas).toHaveAttribute('data-voile-refuge','blender');
   await page.locator('#resume').tap();await page.locator('#gather').tap();await roof.tap();
-  const chosen=await read();expect(chosen.choice).toBe('toit');expect(chosen.bag).toEqual(s.bag);expect(chosen.sailCarried).toBe(true);expect(chosen.buildings).toEqual([]);const installed=await installAtRefuge(page,chosen,true);expect(installed.buildings).toMatchObject([{kind:'toit',x:s.shelter.x,z:s.shelter.z,a:0}]);
+  const chosen=await read();expect(chosen.choice).toBe('toit');expect(chosen.bag).toEqual(s.bag);expect(chosen.sailCarried).toBe(true);expect(chosen.buildings).toEqual([]);const installed=await installAtRefuge(page,chosen,true,'dedicated');expect(installed.buildings).toMatchObject([{kind:'toit',x:s.shelter.x,z:s.shelter.z,a:0}]);
+  await expect(canvas).toHaveAttribute('data-rivage','secours');await expect(canvas).toHaveAttribute('data-voile-refuge','blender');await expect(canvas).toHaveAttribute('data-toit-rendus','0|1');
 });

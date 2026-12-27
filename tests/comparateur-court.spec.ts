@@ -106,8 +106,13 @@ test('au même quai le comparateur attend la première aube réelle et la voile 
   try{
     await expect(p.locator('#voyage-bar')).toBeHidden();await expect(p.locator('#voyage-expand')).toBeHidden();
     const canvas=p.locator('#scene');await expect(canvas).toHaveAttribute('data-canot','blender',{timeout:14000});
+    // The berth is >10 m east of the actor, outside this narrow default camera.
+    // Look towards it through the real touch controls, without walking or changing time gates.
+    await tap('#camera-right');await tap('#camera-right');
+    await expect(p.locator('#voyage-bar')).toBeHidden();
     await expect.poll(async()=>{await p.clock.runFor(32);return canvas.getAttribute('data-canot-amarrage');},{timeout:14000}).not.toBeNull();
     const amarre=await canvas.getAttribute('data-canot-amarrage');const b=boatPose(s);expect(JSON.parse(amarre!)).toEqual({x:b.x,z:b.z,a:b.heading});
+    await expect(p.locator('#voyage-bar')).toBeHidden();
     await expect(p.locator('#gather')).toHaveAccessibleName('Choisir quoi faire de la voile');await expect(p.locator('#gather')).toBeEnabled();
     const choice=p.getByRole('dialog',{name:'Le toit ou le treuil'});
     await tap('#gather');await expect(choice).toBeVisible();
