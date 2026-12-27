@@ -17,11 +17,11 @@ function db(){const sql=new DatabaseSync(':memory:');sql.exec('CREATE TABLE pair
 import {canonicalTestRig} from './canonical-alpine-test-rig.ts';
 import {createCanonicalAlpineHost} from '../src/canonical-alpine-host.ts';
 import {createMassifTargetAdoption} from '../src/expedition-massif-adoption.ts';
-async function setup(paid:boolean|'ready'|'camp'|'arrival'=false,hold?:{reached:()=>void;wait:Promise<void>;armed:boolean},ackFault?:{armed:boolean;lost:number}){
+async function setup(paid:boolean|'ready'|'camp'|'arrival'=false,hold?:{reached:()=>void;wait:Promise<void>;armed:boolean},ackFault?:{armed:boolean;lost:number},seed=42){
  const sourceDb=db(),targetDb=db(),sourceRepo=makeDentLabRepository(sourceDb.driver);
  const repo=makeMassifChantierLabRepository({run:async(write,fn)=>{if(hold?.armed&&!write){hold.armed=false;hold.reached();await hold.wait;}const result=await targetDb.driver.run(write,fn);if(write&&ackFault?.armed){ackFault.armed=false;ackFault.lost++;throw Error('test: durable commit acknowledgement lost');}return result;}});
- const source=await importSource(sourceRepo,'dent-42','legacy-1',gate(42));let row=await repo.deriveDent('chantier-42',source,sourceRepo.get,true,()=>true);
- const read=await readMassifChantierLabCopies(row);assert.equal(read.kind,'stable');assert.ok('session'in read);const s=read.session,w=s.cloches.world,site=massifIsland(42,s.massif!.profile);
+ const source=await importSource(sourceRepo,'dent-'+seed,'legacy-1',gate(seed));let row=await repo.deriveDent('chantier-'+seed,source,sourceRepo.get,true,()=>true);
+ const read=await readMassifChantierLabCopies(row);assert.equal(read.kind,'stable');assert.ok('session'in read);const s=read.session,w=s.cloches.world,site=massifIsland(seed,s.massif!.profile);
  if(paid){
   const g=nativeChantierGeometry(s)!,r=g.full.ramp!,pose=()=>presentationNativeMassif(s)!.player;
   const tick=(dt:number,h=idle,dir={x:0,z:0})=>{stepExpeditionSession(s,dt,h,dir);assert.equal(w.died,0);};
@@ -45,7 +45,7 @@ async function setup(paid:boolean|'ready'|'camp'|'arrival'=false,hold?:{reached:
 }
 
 export async function makeTrialArrivalRow(){const q=await setup('arrival');try{return structuredClone(q.row);}finally{q.close();}}
-export async function makeTrialCampRow(){const q=await setup('camp');try{return structuredClone(q.row);}finally{q.close();}}
+export async function makeTrialCampRow(seed=42){const q=await setup('camp',undefined,undefined,seed);try{return structuredClone(q.row);}finally{q.close();}}
 export async function makeTrialMassifRow(){const q=await setup('ready');try{return structuredClone(q.row);}finally{q.close();}}
 
 import dentFixtures from '../experiments/dent-render-lab/fixtures.json' with {type:'json'};

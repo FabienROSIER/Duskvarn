@@ -30,6 +30,7 @@ import {createCalcaireAssetSlot,calcaireRetryUrl} from './calcaire-asset-slot.ts
 import {mountAiguilles,detachCalcaire,aiguillesCalcaireName} from './calcaire-visual.ts';
 import {makeClochesQuayView,makeQuaiCloches} from './quai-cloches-blender.ts';
 import {rivageBakedGeometry} from './rivage-resources-baked.ts';
+import {grassVisualStyle} from './rivage-grass-style.ts';
 import {makeRivageFlame} from './rivage-flame-baked.ts';
 import {makeConstructionBlender,doorVisual,constructionVariant,constructionDeadline,constructionRetryUrl} from './construction-blender.ts';
 import {makeFenetre} from './fenetre-blender.ts';
@@ -494,8 +495,9 @@ function decorate(s: State,paths:[Point,Point][], turf:T.Material, ground:{grass
     if(h<.28||dist({x,z}, s.shelter)<2.05||dist({x,z}, s.ruins)<2.13)continue;
     if(h>.77&&countGrass<1350&&d>.7+(Math.sin(x*.77)+Math.sin(z*.39))*.6){
       const ind=countGrass++;
-      grasses.setMatrixAt(ind,placeMatrix(x,h,z,a,.62+hash(i,914,seed)*.88));
-      grasses.setColorAt(ind,ink(accents[i%accents.length]));
+      const style=grassVisualStyle(seed,i,x,z,hash);
+      grasses.setMatrixAt(ind,placeMatrix(x,h,z,a,style.scale));
+      grasses.setColorAt(ind,ink(accents[style.tint]));
     }
     if(countShell<210&&(h<1.38 || i%11===0&&d>2.4)){
       const ind=countShell++;
@@ -1631,7 +1633,8 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     hero?.retryPic();
     hero?.retryCape();
     for(const slot of [casierAsset,benchAsset,ateliersAsset,trianglesAsset,j2Asset,j3Asset,floorBearingAsset])if(slot.status()==='indisponible')void slot.request(true);
-    void stationUpgradeAsset.request(true);
+    // Retry only a pack already requested by a real ordinary station.
+    if(stationUpgradeAsset.status()==='indisponible')void stationUpgradeAsset.request(true);
     if(gardenWanted)preloadGarden(true);
     if(sawmillWanted)preloadSawmill(true);
     if(canvas.dataset.vestiges==='indisponible'||canvas.dataset.creteVestige==='indisponible')preloadVestiges(true);
@@ -1889,6 +1892,9 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   let stationMountSnapshot='',stationSnapshotOwner:State|undefined;
   let floorMountSnapshot='',floorSnapshotOwner:State|undefined;
   function syncBuildings(s:State, wind:number){
+    // No station variants on the postcard or an empty camp. Warm the pack
+    // as soon as an actual paid station exists, before any visual purchase.
+    if(stationUpgradeAsset.status()==='attente'&&s.buildings.some(b=>['mur','etabli','scierie','jardin'].includes(b.kind)))void stationUpgradeAsset.request();
     syncFenetre(s);
     const supportIds=new Set<string>(),supportKeys:string[]=[],supportGeometry:Array<{id:string;count:number}>=[];let supportsComplete=true;
     const active=new Set<string>();let bladeMoving=false,best=1e9, hot:State['buildings'][number]|undefined;

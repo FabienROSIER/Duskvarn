@@ -1,0 +1,94 @@
+name: Profil Duskvarn LAB A-B
+on:
+  push:
+    branches: ['dot/benchmark-perf-27dec']
+permissions:
+  contents: read
+jobs:
+  profile:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - seed: 42
+            spec: audit-perf146.spec.ts
+          - seed: 317
+            spec: audit-perf146-seed317.spec.ts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build candidate and exact baseline
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+          git worktree add --detach "$RUNNER_TEMP/dusk-baseline" b6e91e59ea6d409d726654c4b4e3f492d21d9e60
+          cmp package-lock.json "$RUNNER_TEMP/dusk-baseline/package-lock.json"
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/dusk-baseline/node_modules"
+          cp tests/audit-perf146*.spec.ts tests/alpine-trial-fixture.ts "$RUNNER_TEMP/dusk-baseline/tests/"
+          (cd "$RUNNER_TEMP/dusk-baseline" && npm run build)
+      - name: Profile 3 alternating cold contexts on same runner
+        env:
+          PERF_SPEC: ${{ matrix.spec }}
+        run: |
+          set -euo pipefail
+          candidate="$PWD"
+          baseline="$RUNNER_TEMP/dusk-baseline"
+          mkdir -p "$RUNNER_TEMP/dusk-perf"
+          for n in 1 2 3; do
+            if [ "$n" = 2 ]; then order="candidate baseline"; else order="baseline candidate"; fi
+            for variant in $order; do
+              dir="$baseline"; [ "$variant" != candidate ] || dir="$candidate"
+              ( cd "$dir" && DUSK_PERF_VARIANT="$variant" DUSK_PERF_REPEAT="$n" npx playwright test "tests/$PERF_SPEC" --workers=1 --retries=0 --reporter=list,json --output="$RUNNER_TEMP/dusk-perf/$variant-$n" ) | tee "$RUNNER_TEMP/dusk-perf/$variant-$n.log"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dusk-perf-paired-evidence-${{ matrix.seed }}
+          retention-days: 7
+          path: ${{ runner.temp }}/dusk-perf
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build candidate and exact baseline
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+          git worktree add --detach "$RUNNER_TEMP/dusk-da-baseline" b6e91e59ea6d409d726654c4b4e3f492d21d9e60
+          cmp package-lock.json "$RUNNER_TEMP/dusk-da-baseline/package-lock.json"
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/dusk-da-baseline/node_modules"
+          cp tests/audit-da146.spec.ts "$RUNNER_TEMP/dusk-da-baseline/tests/"
+          (cd "$RUNNER_TEMP/dusk-da-baseline" && npm run build)
+      - name: Real paired equipment views and regional decor
+        run: |
+          set -euo pipefail
+          candidate="$PWD"
+          baseline="$RUNNER_TEMP/dusk-da-baseline"
+          mkdir -p "$RUNNER_TEMP/dusk-da"
+          for variant in baseline candidate; do
+            dir="$baseline"; [ "$variant" != candidate ] || dir="$candidate"
+            ( cd "$dir" && DUSK_PERF_VARIANT="$variant" npx playwright test tests/audit-da146.spec.ts --workers=1 --retries=0 --reporter=list,json --output="$RUNNER_TEMP/dusk-da/$variant" ) | tee "$RUNNER_TEMP/dusk-da/$variant.log"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dusk-da-paired-evidence
+          retention-days: 7
+          path: ${{ runner.temp }}/dusk-da
