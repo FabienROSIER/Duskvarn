@@ -93,7 +93,7 @@ test('foreign same-profile repository cannot use a genuine preparation; no targe
  }finally{await f.close();}
 });
 test('durable commit with lost oncomplete returns recovery; exact row survives and replay cannot write',async()=>{
- const db=new PairBoundary(),f=await prepared(db,U[0],1500);try{db.writeFault='lost';const result=await f.dentRepo.deriveOrdinary(f.ticket,f.prepared);assert.equal(result.kind,'recovery');assert.equal(db.names.get(dentName)?.rows.length,1);assert.deepEqual(db.writes,[dentName]);db.writeFault='';assert.equal((await f.dentRepo.lookup(U[0])).kind,'stable');assert.equal((await f.dentRepo.deriveOrdinary(f.ticket,f.prepared)).kind,'refused');assert.deepEqual(db.writes,[dentName]);assert.equal(db.handles,0);}finally{await f.close();}
+ const db=new PairBoundary(),f=await prepared(db,U[0],1500);try{db.writeFault='lost';const result=await f.dentRepo.deriveOrdinary(f.ticket,f.prepared);assert.equal(result.kind,'recovery');assert.equal(P.inspectCommittedDentGenesis(result,f.ticket,f.prepared,f.dentRepo),null);assert.equal(P.consumeCommittedDentGenesis(result,f.ticket,f.prepared,f.dentRepo),null);assert.equal(db.names.get(dentName)?.rows.length,1);assert.deepEqual(db.writes,[dentName]);db.writeFault='';assert.equal((await f.dentRepo.lookup(U[0])).kind,'stable');assert.equal((await f.dentRepo.deriveOrdinary(f.ticket,f.prepared)).kind,'refused');assert.deepEqual(db.writes,[dentName]);assert.equal(db.handles,0);}finally{await f.close();}
 });
 test('request success followed by revoked real source claim cannot acknowledge or retain aborted write',async()=>{
  const db=new PairBoundary(),f=await prepared(db);try{db.beforeAddResult=()=>f.owner.claim.retire();const result=await f.dentRepo.deriveOrdinary(f.ticket,f.prepared);assert.equal(result.kind,'recovery');assert.deepEqual(db.writes,[]);assert.deepEqual(db.names.get(dentName)?.rows,[]);assert.equal((await f.dentRepo.lookup(U[0])).kind,'absent');assert.equal(db.handles,0);}finally{await f.close();}
@@ -175,6 +175,33 @@ test('actual source physical pair changes after last target-read proof but befor
   // final guard but precedes claim.run's asynchronous result publication.
   queueMicrotask(()=>queueMicrotask(()=>{f.data.set(f.address.primary,'opaque-after-final-proof');changed=true;}));
  }};
- const result=await f.dentRepo.deriveOrdinary(f.ticket,f.prepared);assert.ok(changed&&readbacks===2);assert.equal(result.kind,'recovery');assert.equal(db.names.get(dentName)?.rows.length,1);assert.deepEqual(db.writes,[dentName]);assert.equal(f.data.get(f.address.primary),'opaque-after-final-proof');assert.equal((await f.dentRepo.deriveOrdinary(f.ticket,f.prepared)).kind,'refused');
+ const result=await f.dentRepo.deriveOrdinary(f.ticket,f.prepared);assert.ok(changed&&readbacks===2);assert.equal(result.kind,'recovery');assert.equal(P.inspectCommittedDentGenesis(result,f.ticket,f.prepared,f.dentRepo),null);assert.equal(P.consumeCommittedDentGenesis(result,f.ticket,f.prepared,f.dentRepo),null);assert.equal(db.names.get(dentName)?.rows.length,1);assert.deepEqual(db.writes,[dentName]);assert.equal(f.data.get(f.address.primary),'opaque-after-final-proof');assert.equal((await f.dentRepo.deriveOrdinary(f.ticket,f.prepared)).kind,'refused');
+ }finally{await f.close();}
+});
+
+test('only actual final genesis ACK issues exact one-shot handoff, never row shape or stable lookup',async()=>{
+ const db=new PairBoundary(),f=await prepared(db);try{
+  const result=await f.dentRepo.deriveOrdinary(f.ticket,f.prepared);assert.equal(result.kind,'committed');
+  const stable=await f.dentRepo.lookup(U[0]);assert.equal(stable.kind,'stable');
+  const another=repos(db).dentRepo;
+  for(const fake of [{...result},stable,result.row,Object.freeze({kind:'committed',row:result.row})]){
+   assert.equal(P.inspectCommittedDentGenesis(fake,f.ticket,f.prepared,f.dentRepo),null);
+   assert.equal(P.consumeCommittedDentGenesis(fake,f.ticket,f.prepared,f.dentRepo),null);
+  }
+  assert.equal(P.inspectCommittedDentGenesis(result,f.ticket,f.prepared,another),null);
+  assert.equal(P.consumeCommittedDentGenesis(result,{...f.ticket},f.prepared,f.dentRepo),null);
+  assert.equal(P.consumeCommittedDentGenesis(result,f.ticket,{...f.prepared},f.dentRepo),null);
+  const observed=P.inspectCommittedDentGenesis(result,f.ticket,f.prepared,f.dentRepo);assert.ok(observed);
+  assert.equal(observed.repo,f.dentRepo);assert.equal(observed.ticket,f.ticket);assert.equal(observed.prepared,f.prepared);assert.equal(observed.identity.adventureId,U[0]);assert.equal(observed.row,result.row);assert.ok(Object.isFrozen(observed.row)&&Object.isFrozen(observed.row.primarySeal)&&Object.isFrozen(observed.row.backupSeal));
+  let reentrant=0;f.setSubjectRead(()=>{reentrant++;assert.equal(P.consumeCommittedDentGenesis(result,f.ticket,f.prepared,f.dentRepo),null);});
+  assert.equal(P.consumeCommittedDentGenesis(result,f.ticket,f.prepared,f.dentRepo),observed);assert.ok(reentrant>0);f.setSubjectRead(()=>{});
+  assert.equal(P.inspectCommittedDentGenesis(result,f.ticket,f.prepared,f.dentRepo),null);assert.equal(P.consumeCommittedDentGenesis(result,f.ticket,f.prepared,f.dentRepo),null);
+  assert.deepEqual(db.writes,[dentName]);
+ }finally{await f.close();}
+});
+test('real durable genesis result cannot confer handoff after source claim revocation',async()=>{
+ const db=new PairBoundary(),f=await prepared(db);try{
+  const result=await f.dentRepo.deriveOrdinary(f.ticket,f.prepared);assert.equal(result.kind,'committed');f.owner.claim.retire();
+  assert.equal(P.inspectCommittedDentGenesis(result,f.ticket,f.prepared,f.dentRepo),null);assert.equal(P.consumeCommittedDentGenesis(result,f.ticket,f.prepared,f.dentRepo),null);assert.deepEqual(db.writes,[dentName]);
  }finally{await f.close();}
 });

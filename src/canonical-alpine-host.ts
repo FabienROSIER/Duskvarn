@@ -34,6 +34,10 @@ const identifiedPreparedModels=new WeakMap<object,(receipt:Receipt,binding:Ident
 /** Internal actual offstage model evidence only, without invoking the source
  * or renderer provider callbacks again. It cannot grant an admission. */
 export function identifiedDentPreparedModelCurrent(host:CanonicalAlpineHost,receipt:Receipt,binding:IdentifiedDentTransferBinding){try{return identifiedPreparedModels.get(host)?.(receipt,binding)===true;}catch{return false;}}
+const identifiedClaimedModels=new WeakMap<object,(binding:IdentifiedDentTransferBinding,deep:boolean)=>boolean>();
+/** Issued, actually claimed model evidence. The offered proof is consumed by
+ * claim(); this observes only its own active model and never a source callback. */
+export function identifiedDentClaimedModelCurrent(claim:CanonicalAlpineClaim,binding:IdentifiedDentTransferBinding,deep=true){try{return identifiedClaimedModels.get(claim)?.(binding,deep)===true;}catch{return false;}}
 const issued=new WeakSet<object>();export const isCanonicalAlpineHost=(o:unknown):o is CanonicalAlpineHost=>!!o&&typeof o==='object'&&issued.has(o);
 // M1a: a claim may attest only its own already-presented stage and opaque frame.
 const presentationClaims=new WeakMap<CanonicalAlpineClaim,(root:T.Object3D,frame:object,subject:CanonicalCandidateSubject)=>object|null>();
@@ -117,6 +121,9 @@ export function createCanonicalAlpineHost(ports:Ports,{timeout=12000}:{timeout?:
    }catch{return null;}
   }
   const issuedClaim=Object.freeze({ordinaryCiteCurrent(){try{const rt=a.runtime,v=rt&&presentationNativeAlpineOrdinary(rt.session),nonce=a.presentationNonce;return !!rt&&!!v&&!v.atSea&&!!nonce&&presentedCurrent(a,true)&&!!ports.ordinaryCiteCurrent?.(rt.session)&&a.presentationNonce===nonce&&presentedCurrent(a,true);}catch{return false;}},takeOrdinaryHearth(quote:CanonicalOrdinaryHearthQuote){const entry=hearthQuote;hearthQuote=null;return entry?.a===a&&entry.quote===quote&&ordinaryHearthCurrent(entry)?quote:null;},pickCamp,campPickCurrent,prepareProspectiveGear,prospectiveReady,modelCurrent:(deep=false)=>activeModels(a,deep),attachStage(group:()=>T.Object3D|null){if(active!==a||a.root||!modelCurrent(p,true))return false;const root=group();if(!root||root.parent!==scene||!root.visible)return false;a.root=root;a.group=group;return true;},bind(runtime:CanonicalRuntimeView,group:()=>T.Object3D|null){if(active!==a||a.runtime||runtime.session!==p.binding.subject.session||!modelCurrent(p,true))return false;const root=group();if(!root||root!==a.root||!visibleStage(a)||!runtime.frameToken())return false;a.runtime=runtime;return true;},stepReady:()=>active===a&&a.everPresented&&!a.fault&&visibleStage(a)&&activeModels(a,false),actionReady:(deep=true)=>presentedCurrent(a,deep),retire:()=>retire(a)});
+  if(binding.kind==='identified-dent-transfer')identifiedClaimedModels.set(issuedClaim,(candidate,deep)=>{
+   try{return active===a&&p.claimed&&p.binding===candidate&&candidate===binding&&!dead&&p.live&&p.generation===generation&&gearKey(binding.subject.session.cloches.world)===p.gearKey&&actualScene()&&actualBaseContent(p.hero,p.boat,deep)&&p.hero.validGearProof===p.gearCheck&&p.gearCheck(p.gear,gear(binding.subject.session.cloches.world),deep);}catch{return false;}
+  });
   const {owner,epoch,session}=binding.subject;
   presentationClaims.set(issuedClaim,(root,frame,subject)=>active===a&&a.root===root&&a.presented===frame&&subject.owner===owner&&subject.epoch===epoch&&subject.session===session&&a.presentationNonce&&presentedCurrent(a,true)?a.presentationNonce:null);
   return issuedClaim;

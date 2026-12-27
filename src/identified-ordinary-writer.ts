@@ -78,6 +78,7 @@ export function createIdentifiedOrdinaryGate(hooks:Hooks){
  const gateId=Object.freeze({}),profile=hooks.profile,j6=hooks.j6Enabled;
  let observed:IdentifiedOrdinarySubject|null=null,epoch:object={},held:Held|null=null,blocked=false,observing=false,writing=false,invalidation=0;
  let barrierBusy:'freeze'|'checkpoint'|'release'|'thaw'|'persistence'|null=null;
+ const releaseReceipts=new WeakMap<object,Held>();
  function invalidate(){invalidation++;blocked=true;if(observed){const s=writers.get(observed.writer);if(s)fail(s);}if(held){held.invalid=true;delete held.permit;}}
  function quarantine(){invalidate();}
  function ownerChanged(){invalidate();observed=null;epoch={};blocked=false;}
@@ -233,6 +234,21 @@ export function createIdentifiedOrdinaryGate(hooks:Hooks){
    h.released=true;return true;
   }catch{invalidate();return false;}finally{barrierBusy=null;}
  }
+ /** Structural terminal proof, issued only after the actual source ACK and
+  * irreversible persistence attempt. This does not itself authorize a target
+  * or claim; the genuine confirmed destination is separately consumed. */
+ function releaseForHandoff(owner:IdentifiedOrdinaryOwner):object|null{
+  if(barrierBusy||writing)return null;barrierBusy='release';
+  try{const h=held;if(!h?.persistenceAttempted||!h.checkpointed||h.released||!h.proof||!frozen(owner))return null;
+   const proof=checkpointProof(owner,h.proof.generation,h.proof.pair);if(!proof){invalidate();return null;}
+   h.released=true;const receipt=Object.freeze({});releaseReceipts.set(receipt,h);return receipt;
+  }catch{invalidate();return null;}finally{barrierBusy=null;}
+ }
+ /** After source claim retirement this is structural evidence only: never
+  * invoke the old slot, writer, current subject hook or physical storage. */
+ function terminalReleaseCurrent(receipt:unknown,owner:IdentifiedOrdinaryOwner){
+  try{const h=held;return !!h&&typeof receipt==='object'&&receipt!==null&&releaseReceipts.get(receipt)===h&&h.released&&h.persistenceAttempted===true&&h.checkpointed&&h.consumed&&!blocked&&structurallyHeld(owner);}catch{return false;}
+ }
  /** Irreversible conservative boundary before target persistence. This is
   * not a write ticket and cannot authorize a target add or a mount. */
  function sealForPersistence(owner:IdentifiedOrdinaryOwner){
@@ -257,5 +273,5 @@ export function createIdentifiedOrdinaryGate(hooks:Hooks){
   }catch{if(old)held=old;invalidate();}finally{barrierBusy=null;}
  }
  const host=Object.freeze({current,freeze,frozen,checkpoint,release,thaw});
- const gate=Object.freeze({host,write,sealForPersistence,structurallyHeld,locked:()=>held!==null,quarantined:()=>blocked||!!held?.invalid,ownerChanged,quarantine});gates.add(gate);return gate;
+ const gate=Object.freeze({host,write,sealForPersistence,releaseForHandoff,terminalReleaseCurrent,structurallyHeld,locked:()=>held!==null,quarantined:()=>blocked||!!held?.invalid,ownerChanged,quarantine});gates.add(gate);return gate;
 }
