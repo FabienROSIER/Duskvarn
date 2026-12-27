@@ -87,3 +87,19 @@ export async function makeJ6MassifCrossFixture(prepareLowEntry=false){
  }
  return {row:mr,dentRow:dentSealed,refs,serial,bag:{...w().bag},atelier:{...W.stock(w())},historical:W.serialize(W.newWorld(233)),steps};
 }
+
+
+/** Test-only paid source witness: same real D/L/B/H payment and native outward
+ * Rivage→Goulet→Dent-gate trajectory as the full cross fixture, but stop at
+ * the ordinary gate instead of repeating Massif camp & entire return. The
+ * original full fixture and its assertions are unchanged. */
+export function makeJ6OrdinaryDentGateFixture(){
+ const provider:ExpeditionCodecProvider=()=>live,start=paidAndGoulet();guidedVoyage(start.w,'shoal');assert.equal(start.w.died,0);assert.deepEqual(start.w.bag,start.funds.bag);assert.deepEqual(W.stock(start.w),start.funds.atelier);
+ const s=expeditionSession(clochesSession(start.w)),w=s.cloches.world,d=dentIsland(42),dock=w.chart.docks.shoal;let steps=0;
+ const tick=(dt:number,h=idle,dir={x:0,z:0})=>{const before=w.t;stepExpeditionSession(s,dt,h,dir);assert.ok(Math.abs(w.t-before-dt)<1e-8);steps++;assert.equal(w.died,0);};
+ let stagnant=0,reached=false;for(let i=0;i<10000;i++){const p=w.player,L=Math.hypot(dock.land.x-p.x,dock.land.z-p.z);if(L<1.3){reached=true;break;}const old={x:p.x,z:p.z},a=Math.min(1,L/(4.7/60));tick(1/60,idle,{x:(dock.land.x-p.x)/L*a,z:(dock.land.z-p.z)/L*a});if(Math.hypot(w.player.x-old.x,w.player.z-old.z)<.000001)assert.ok(++stagnant<=60,'paid source walk blocked');else stagnant=0;}assert.ok(reached,'paid source walked to dock');
+ const ordinaryBackup=saveExpedition(s,provider);assert.ok(interactClochesSession(s.cloches).ok);
+ for(const q of [{x:dock.berth.x-12,z:dock.berth.z},{x:dock.berth.x-12,z:-30},{x:d.center.x,z:-30}]){let reached=false;for(let i=0;i<22000;i++){const p=poseClochesSession(s.cloches),L=Math.hypot(q.x-p.x,q.z-p.z);if(L<.87&&Math.abs(p.speed)<.35){reached=true;break;}const delta=Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.z-p.z)-p.heading),Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-p.heading));tick(1/60,{steer:Math.max(-1,Math.min(1,delta*3)),throttle:Math.abs(delta)<.3&&L>.74?Math.min(.75,L*.48):0});}assert.ok(reached,'paid source sailed to native waypoint');}
+ assert.ok(nativeDentPassage(s));assert.equal(w.j6?.version,2);assert.equal(w.j6?.on,undefined);assert.equal(JSON.stringify(w.j6!.references),start.refs);assert.ok(w.serial>=start.serial);assert.deepEqual(w.bag,start.funds.bag);assert.deepEqual(W.stock(w),start.funds.atelier);
+ const ordinaryPrior=saveExpedition(s,provider);assert.equal(readExpeditionSave(ordinaryPrior).kind,'future');assert.equal(readExpeditionSave(ordinaryPrior,provider).kind,'legacy');assert.ok(expeditionNeedsJ6(ordinaryPrior));return {ordinaryPrior,ordinaryBackup,steps};
+}
