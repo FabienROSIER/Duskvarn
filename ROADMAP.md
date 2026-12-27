@@ -1,5 +1,11 @@
 # Duskvarn | Feuille de route
 
+## Candidat .144 — six lots de rectification
+
+- Six lots qualifiés sur la branche LAB : sauvegardes, construction physique, interface et gestes, Massif/Cité, progression/logistique, chargement et lisibilité.
+- [Preuve cumulative avant marqueur .144](https://github.com/FabienROSIER/Duskvarn/actions/runs/52114138382) : 1 823 natifs, 762/762 parcours sans échec, instabilité ou test ignoré. Requalification de l’arbre final et contrôle de production distincts.
+- Priorités ultérieures : véritable dénouement qui sert concrètement le monde, et arbitrage du lot facultatif survie/rejouabilité. Aucun de ces chantiers n’est présenté comme livré.
+
 ## Candidat consolidé .139 — les chantiers validables réunis (non publié)
 
 - Sur .137 fusionnée 01cbeceb293416016d61bf9b74646b53cca2f7fd, réunir les quatre correctifs .138, casier chargé/déplacement, pose en série, HUD/souffle et haches Blender. Pas de publication intermédiaire .138 revendiquée.
