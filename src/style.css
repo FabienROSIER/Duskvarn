@@ -295,10 +295,12 @@ input[type=number], select { min-height: 44px; border: 1px solid var(--line); bo
 #map-relays{border-top:1px solid #77523470;margin-top:8px;color:#193336;font-size:.82rem}
 #map-relays summary{display:list-item;padding:10px 0;min-height:44px;color:#5d3b20;font-weight:700;cursor:pointer}
 #map-relays summary:focus-visible{outline:2px solid #5d3b20;outline-offset:2px}
-.chart-relay-row{border-bottom:1px solid #77523445;padding:3px 0 4px}
+/* Leave the full relay row visible even when the scroll position rounds to a pixel. */
+.chart-sheet:has(#map-relays[open]){scroll-padding-block:4px}
+.chart-relay-row{border-bottom:1px solid #77523445;padding:3px 0 4px;scroll-margin-block:4px}
 #map-relays [data-relay-lot]{line-height:1.65}
 #map-relays p{margin:5px 0 0;font-size:.72rem;line-height:1.28;color:#5d4434}
-@media (max-width:380px){.chart-sheet:has(#map-relays[open]) svg{max-height:144px}}
+@media (max-width:380px){.chart-sheet:has(#map-relays[open]) svg{max-height:144px}#map-relays[open]{margin-top:4px}}
 @media (min-width:625px) and (orientation:landscape){
  .chart-sheet{width:min(100%,840px);display:grid;grid-template-columns:minmax(0,1.55fr) minmax(195px,1fr);grid-template-rows:auto auto 1fr;column-gap:18px;padding:14px}
  .chart-sheet svg{grid-column:1;grid-row:1/4;align-self:center;max-height:calc(100dvh - 68px)}
