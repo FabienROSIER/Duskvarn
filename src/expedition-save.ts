@@ -1,5 +1,6 @@
+import {parseIdentityEnvelope,encodeIdentityEnvelope,type Identity} from './adventure-identity.ts';
 /** LAB native v11 envelope for the first stable-shaped module. No app, slot writer or migration side effect. */
-import {readClochesSession,saveClochesSession,futureClochesSession} from './cloches-session.ts';
+import {readClochesSession,saveClochesPayload,futureClochesSession,clochesIdentityOf,readIdentifiedClochesSession,saveIdentifiedClochesSession,type ClochesSession} from './cloches-session.ts';
 import {expeditionSession,type ExpeditionSession} from './expedition-session.ts';
 import {installMoulin,validMoulinMachine} from './moulin.ts';
 import {DENT_NATIVE_TOKEN,interactNativeDent,attachNativeDentTrip,encodeNativeDentTrip} from './expedition-dent.ts';
@@ -28,7 +29,7 @@ function legacy(raw:string,provider:ExpeditionCodecProvider=legacyExpeditionCode
  const j=JSON.parse(raw);
  if(!record(j)||typeof j.version!=='number'||!Number.isInteger(j.version)||j.version<1||j.version>9)return null;
  const core=readClochesSession(raw,expeditionCodecOptions(provider));if(!core||!expeditionCodecCurrent(provider,raw))return null;
- const s=bindExpeditionCodec(expeditionSession(core),provider);originals.set(s,{raw,canonical:saveClochesSession(core)});return {s,version:j.version};
+ const s=bindExpeditionCodec(expeditionSession(core),provider);originals.set(s,{raw,canonical:saveClochesPayload(core)});return {s,version:j.version};
 }
 function pack(prior:string,s:ExpeditionSession){
  const dent=s.dent?{schema:1,data:{seen:s.dent.seen,trip:encodeNativeDentTrip(s)??null}}:undefined,massif=s.massif?{schema:1,data:{profile:s.massif.profile,seen:s.massif.seen,trip:encodeNativeMassifTrip(s)??null}}:undefined,massifCamp=s.massifCamp?{schema:1,data:encodeNativeMassifCamp(s.massifCamp)}:undefined,massifChantier=s.massifChantier?{schema:1,data:s.massifChantier}:undefined,moulin=s.activated?{schema:1,data:s.moulin??null}:undefined;
@@ -51,7 +52,7 @@ function inspect(raw:string,allowDent:boolean,allowMassif=false,allowCamp=false,
   if(!exact(j.modules,names)||!bounded(j.prior,LEGACY_MAX))return {kind:'invalid'};
   const l=legacy(j.prior,provider);
   if(!l)return {kind:futureClochesSession(j.prior,expeditionCodecOptions(provider))||expeditionNeedsJ6(j.prior)?'future':'invalid'};
-  if(l.version<2||compact(j.prior)!==saveClochesSession(l.s.cloches))return {kind:'invalid'};
+  if(l.version<2||compact(j.prior)!==saveClochesPayload(l.s.cloches))return {kind:'invalid'};
   if(hasDent){
    if(!l.s.cloches.world.shoalVisited)return {kind:'invalid'};
    const d=j.modules.dent;
@@ -87,9 +88,9 @@ export const readNativeDentSave=(raw:string,provider:ExpeditionCodecProvider=leg
 export const readNativeMassifSave=(raw:string,provider:ExpeditionCodecProvider=legacyExpeditionCodec)=>inspect(raw,true,true,false,false,provider);
 export const readNativeMassifCampSave=(raw:string,provider:ExpeditionCodecProvider=legacyExpeditionCodec)=>inspect(raw,true,true,true,false,provider);
 export const readNativeMassifChantierSave=(raw:string,provider:ExpeditionCodecProvider=legacyExpeditionCodec)=>inspect(raw,true,true,true,true,provider);
-export function saveExpedition(s:ExpeditionSession,provider:ExpeditionCodecProvider=expeditionCodecFor(s)):string{
+export function saveExpeditionPayload(s:ExpeditionSession,provider:ExpeditionCodecProvider=expeditionCodecFor(s)):string{
  if(s.cloches.world.j6&&(s.cloches.world.j6.version!==2||!expeditionCodecOptions(provider).j6LiveLabCodec))throw Error('Modèles Mezzanine non admis : carnet préservé.');
- const canonical=saveClochesSession(s.cloches),o=originals.get(s),prior=o?.canonical===canonical?o.raw:canonical;
+ const canonical=saveClochesPayload(s.cloches),o=originals.get(s),prior=o?.canonical===canonical?o.raw:canonical;
  if(s.moulin&&!s.activated)throw Error('Moulin non activé.');
  if(s.massifChantier&&!s.massifCamp)throw Error('Ancre Combe requise.');
  if(s.massifCamp&&!s.massif)throw Error('Ancre Massif requise.');
@@ -110,7 +111,7 @@ export function saveExpedition(s:ExpeditionSession,provider:ExpeditionCodecProvi
 export function deriveMoulinCopy(raw:string,saw:string,box:string,explicit:boolean,provider:ExpeditionCodecProvider=legacyExpeditionCodec):{ok:false}|{ok:true;session:ExpeditionSession}{
  if(explicit!==true)return {ok:false};
  try{
-  const l=legacy(raw,provider);if(!l||l.version<2||compact(raw)!==saveClochesSession(l.s.cloches))return {ok:false};
+  const l=legacy(raw,provider);if(!l||l.version<2||compact(raw)!==saveClochesPayload(l.s.cloches))return {ok:false};
   if(!installMoulin(l.s,saw,box).ok)return {ok:false};
   const verified=readExpeditionSave(saveExpedition(l.s,provider),provider);
   return verified.kind==='composite'?{ok:true,session:verified.session}:{ok:false};
@@ -121,7 +122,7 @@ export function deriveDentCopy(raw:string,explicit:boolean,provider:ExpeditionCo
  try{
   const source=readExpeditionSave(raw,provider);
   if(source.kind!=='legacy'&&source.kind!=='composite')return {ok:false};
-  if(source.kind==='legacy'&&(!legacy(raw,provider)||compact(raw)!==saveClochesSession(source.session.cloches)))return {ok:false};
+  if(source.kind==='legacy'&&(!legacy(raw,provider)||compact(raw)!==saveClochesPayload(source.session.cloches)))return {ok:false};
   source.session.dent={seen:false};
   if(!interactNativeDent(source.session).ok)return {ok:false};
   const copy=readNativeDentSave(saveExpedition(source.session,provider),provider);return copy.kind==='composite'?{ok:true,session:copy.session}:{ok:false};
@@ -151,4 +152,73 @@ export function deriveMassifChantierCopy(raw:string,explicit:boolean,provider:Ex
  if(explicit!==true)return {ok:false};
  const camp=deriveMassifCampCopy(raw,true,provider);if(!camp.ok)return {ok:false};
  try{camp.session.massifChantier={phase:'ruine'};const r=readNativeMassifChantierSave(saveExpedition(camp.session,provider),provider);return r.kind==='composite'&&r.session.massifChantier?{ok:true,session:r.session}:{ok:false};}catch{return {ok:false};}
+}
+
+const identifiedExpeditions=new WeakMap<ExpeditionSession,{identity:Identity;raw:string;payload:string;core:ClochesSession;world:ClochesSession['world'];seed:number;activated:boolean;hasMoulin:boolean}>();
+export function identityOf(s:ClochesSession|ExpeditionSession):Identity|null{
+ return 'cloches'in s?identifiedExpeditions.get(s)?.identity??clochesIdentityOf(s.cloches):clochesIdentityOf(s);
+}
+export function sameIdentity(a:Identity|null,b:Identity|null):boolean{
+ if(a===null||b===null)return a===b;
+ const p=a.parent,q=b.parent;
+ return a.adventureId===b.adventureId&&a.stage===b.stage&&a.stageId===b.stageId&&
+  (p===null||q===null?p===q:p.relation===q.relation&&p.adventureId===q.adventureId&&p.stageId===q.stageId&&
+   p.evidence.kind===q.evidence.kind&&p.evidence.digest===q.evidence.digest&&p.evidence.selected===q.evidence.selected&&p.evidence.revision===q.evidence.revision);
+}
+export function saveExpedition(s:ExpeditionSession,provider:ExpeditionCodecProvider=expeditionCodecFor(s)):string{
+ if(identityOf(s))throw Error('Carnet identifié : codec de sauvegarde requis.');
+ return saveExpeditionPayload(s,provider);
+}
+export function readIdentifiedExpeditionSave(raw:string,provider:ExpeditionCodecProvider=legacyExpeditionCodec):ExpeditionRead{
+ const p=parseIdentityEnvelope(raw,'ordinary');if(p.kind!=='identified')return {kind:p.kind==='future'?'future':'invalid'};
+ const core=readIdentifiedClochesSession(raw,expeditionCodecOptions(provider));
+ if(!core)return {kind:futureClochesSession(p.payload,expeditionCodecOptions(provider))||expeditionNeedsJ6(p.payload)?'future':'invalid'};
+ if(!expeditionCodecCurrent(provider,raw))return {kind:'future'};
+ return {kind:'legacy',session:bindExpeditionCodec(expeditionSession(core),provider)};
+}
+export function readIdentifiedDentSave(raw:string,provider:ExpeditionCodecProvider=legacyExpeditionCodec):ExpeditionRead{
+ const p=parseIdentityEnvelope(raw,'dent');if(p.kind!=='identified')return {kind:p.kind==='future'?'future':'invalid'};
+ const result=readNativeDentSave(p.payload,provider);
+ if(result.kind!=='composite')return {kind:result.kind==='future'?'future':'invalid'};
+ if(!result.session.dent||result.session.massif||!expeditionCodecCurrent(provider,raw))return {kind:'invalid'};
+ identifiedExpeditions.set(result.session,{identity:p.identity,raw,payload:p.payload,core:result.session.cloches,world:result.session.cloches.world,seed:result.session.cloches.world.seed,activated:result.session.activated===true,hasMoulin:!!result.session.moulin});
+ return result;
+}
+/** Native core serialization never includes an identity inside v11 prior.
+ * An ordinary adapter may only use the exact ordinary core, not add modules. */
+export function saveIdentifiedExpedition(s:ExpeditionSession,provider:ExpeditionCodecProvider=expeditionCodecFor(s)):string{
+ const bound=identifiedExpeditions.get(s);
+ if(!bound){
+  const core=s.cloches,identity=clochesIdentityOf(core);
+  const check=()=>{
+   if(identity?.stage!=='ordinary'||s.cloches!==core||clochesIdentityOf(core)!==identity||s.activated||s.moulin||s.dent||s.massif||s.massifCamp||s.massifChantier)throw Error('Carnet identifié incohérent.');
+  };
+  check();const raw=saveIdentifiedClochesSession(core,()=>{check();const options=expeditionCodecOptions(provider);check();return options;});
+  check();return raw;
+ }
+ const shape=()=>identifiedExpeditions.get(s)===bound&&bound.core===s.cloches&&bound.world===s.cloches.world&&bound.seed===s.cloches.world.seed&&bound.identity.stage==='dent'&&!!s.dent&&!s.massif&&!s.massifCamp&&!s.massifChantier&&!clochesIdentityOf(s.cloches)&&
+  (s.activated===true)===bound.activated&&!!s.moulin===bound.hasMoulin;
+ if(!shape())throw Error('Étape identifiée incohérente.');
+ // Snapshot exactly the same lexical prior and native pack as the serializer,
+ // before the first live provider invocation. Machine changes within existing
+ // historical capability are native; adding/removing the capability is not.
+ const snapshot=()=>{
+  const canonical=saveClochesPayload(s.cloches),o=originals.get(s);
+  return pack(o?.canonical===canonical?o.raw:canonical,s);
+ };
+ const frozen=snapshot(),dent=s.dent,machine=s.moulin;let stale=false;
+ const check=()=>{
+  try{if(!stale&&shape()&&s.dent===dent&&s.moulin===machine&&snapshot()===frozen)return;}
+  catch{/* A malformed transient state cannot become a durable snapshot. */}
+  stale=true;throw Error('Carnet identifié modifié pendant la sauvegarde.');
+ };
+ // Native codec intentionally catches provider failures. Keep a sticky guard:
+ // a rejected callback can never be laundered into an otherwise valid no-J6 read.
+ const guarded=()=>{check();try{return expeditionCodecOptions(provider);}finally{check();}};
+ const payload=saveExpeditionPayload(s,guarded);check();
+ if(payload!==frozen)throw Error('Carnet identifié modifié pendant la sauvegarde.');
+ const raw=payload===bound.payload?bound.raw:encodeIdentityEnvelope(bound.identity,payload);
+ if(!expeditionCodecCurrent(guarded,raw))throw Error('Modèles Mezzanine non admis : carnet préservé.');
+ // No provider callback after the final exact native observation.
+ check();return raw;
 }

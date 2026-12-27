@@ -1,5 +1,5 @@
 /** Future UI entry points. Native world storage cannot know a Cloches excursion or asset status. */
-import {type ClochesSession,saveClochesSession} from './cloches-session.ts';
+import {type ClochesSession,saveClochesPayload} from './cloches-session.ts';
 import {previewLocalSupply,commitLocalSupply,cancelLocalSupply,type State,type LocalSupplyPlan,type LocalSupplyPreview} from './world.ts';
 export type LocalSupplyAssets=Readonly<{bench:boolean;crate:boolean;floor:boolean}>;
 type Owner={session:ClochesSession;world:State;raw:string};
@@ -21,7 +21,7 @@ export function previewLocalSupplySession(s:ClochesSession,id:string,benchId:str
  clearLocalSupplySession(s);
  const why=blocker(s,crateId,ready);if(why)return refused(why);
  const q=previewLocalSupply(s.world,id,benchId,crateId);
- if(q.plan){try{owners.set(q.plan,{session:s,world:s.world,raw:saveClochesSession(s)});active.set(s,q.plan);}catch{cancelLocalSupply(s.world,q.plan);return refused('Carnet incohérent. Reprends l’aperçu.');}}
+ if(q.plan){try{owners.set(q.plan,{session:s,world:s.world,raw:saveClochesPayload(s)});active.set(s,q.plan);}catch{cancelLocalSupply(s.world,q.plan);return refused('Carnet incohérent. Reprends l’aperçu.');}}
  return q;
 }
 export function cancelLocalSupplySession(s:ClochesSession,plan:LocalSupplyPlan){const owner=owners.get(plan);if(owner?.session===s)drop(plan,owner);}
@@ -29,6 +29,6 @@ export function commitLocalSupplySession(s:ClochesSession,plan:LocalSupplyPlan,r
  const owner=owners.get(plan);if(!owner)return refused('Aucun appoint préparé dans ce camp.');
  if(owner.session!==s||owner.world!==s.world||active.get(s)!==plan){drop(plan,owner);return refused('Le carnet a changé. Reprends l’aperçu.');}
  const why=blocker(s,plan.crateId,ready);if(why){drop(plan,owner);return refused(why);}
- try{if(saveClochesSession(s)!==owner.raw){drop(plan,owner);return refused('Le carnet a changé. Reprends l’aperçu.');}}catch{drop(plan,owner);return refused('Carnet incohérent. Reprends l’aperçu.');}
+ try{if(saveClochesPayload(s)!==owner.raw){drop(plan,owner);return refused('Le carnet a changé. Reprends l’aperçu.');}}catch{drop(plan,owner);return refused('Carnet incohérent. Reprends l’aperçu.');}
  owners.delete(plan);active.delete(s);return commitLocalSupply(s.world,plan);
 }

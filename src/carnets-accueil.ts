@@ -1,3 +1,5 @@
+import {parseIdentityEnvelope,OUTER_ORDINARY_MAX} from './adventure-identity.ts';
+import {readIdentifiedClochesSession,identityOf,sameIdentity} from './adventure-codec.ts';
 import {j6LabEnabled,j6FeatureEnabled} from './j6-lab-mode.ts';
 import {readClochesSession,nomsExcursion} from './cloches-session.ts';
 import {slotBytes,type SlotBytes} from './carnet-ecriture.ts';
@@ -8,10 +10,18 @@ export const ids=['1','2','3'];
 export const saveKey=(id:string)=>(j6LabEnabled?'duskvarn-j6-lab-v2-':'duskvarn-v1-')+id;
 export type CarnetConflictCandidate={source:'primary'|'backup';raw:string;label:string;capabilities:('forge'|'craie'|'mezzanine')[]};
 export const newerCarnetMessage='Rouvre ce carnet avec une version plus récente du jeu.';
+function ordinaryHint(raw:string|null):string|null{
+ // Legacy hints retain their original malformed/oversize preservation policy.
+ // A canonical v12 starts with this exact header; only it takes the new path.
+ if(raw===null||!raw.startsWith('{"version":12,'))return raw;
+ if(raw.length>OUTER_ORDINARY_MAX||new TextEncoder().encode(raw).length>OUTER_ORDINARY_MAX)return null;
+ const parsed=parseIdentityEnvelope(raw,'ordinary');
+ return parsed.kind==='identified'?parsed.payload:null;
+}
 // Identify a window capability independently of the asset lifecycle.
 // Default readers preserve both copies until the integrated caller proves availability.
 export function windowWallModelUnavailable(raw:string|null):boolean{
-  if(raw===null)return false;
+  raw=ordinaryHint(raw);if(raw===null)return false;
   try{const j=JSON.parse(raw);return Array.isArray(j?.requires)&&j.requires.includes(CONSTRUCTION_WINDOW_CAPABILITY);}
   catch{return false;}
 }
@@ -20,23 +30,23 @@ export function windowWallModelUnavailable(raw:string|null):boolean{
  * require the old guard; never infer geometry from unchecked JSON fields. */
 export function windowIModelRequired(raw:string|null,decoded?:State|null):boolean{
   if(!windowWallModelUnavailable(raw))return false;
-  const state=decoded===undefined?(raw?readClochesSession(raw)?.world??null:null):decoded;
+  const state=decoded===undefined?(raw?readClochesSession(ordinaryHint(raw)??'')?.world??null:null):decoded;
   return !state||hasWindowI(state);
 }
 // II capability is independent of I readiness; both original copies must be preserved.
 export function windowShuttersModelUnavailable(raw:string|null):boolean{
-  if(raw===null)return false;
+  raw=ordinaryHint(raw);if(raw===null)return false;
   try {const j=JSON.parse(raw);return Array.isArray(j?.requires)&&j.requires.includes(CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY);}
   catch{return false;}
 }
 export type WindowEntry={guardedEntry?:boolean;modelReady?:boolean;shuttersReady?:boolean;j6LiveLabCodec?:true};
 /** The marker is only a request for models / preservation, never a playable decode. */
 export function j6LiveModelRequired(raw:string|null):boolean{
-  if(raw===null)return false;
+  raw=ordinaryHint(raw);if(raw===null)return false;
   try{const j=JSON.parse(raw);return j?.j6?.version===2||Array.isArray(j?.requires)&&j.requires.includes(CONSTRUCTION_MEZZANINE_LIVE_CAPABILITY);}catch{return false;}
 }
 function claimsJ6(raw:string|null):boolean{
-  if(raw===null)return false;
+  raw=ordinaryHint(raw);if(raw===null)return false;
   try{const j=JSON.parse(raw);return !!j&&typeof j==='object'&&(Object.hasOwn(j,'j6')||Array.isArray(j.requires)&&j.requires.some(isJ6Capability));}catch{return false;}
 }
 export function readCarnet(id:string,withCloches=false,windowEntry:WindowEntry={}){
@@ -260,3 +270,34 @@ export function setupCarnets(
   document.getElementById('close-carnets')!.onclick=()=>{if(canManage())dialog.close();};
   return open;
 }
+/** Opt-in identified pair qualification. No storage, lock, owner or mutation.
+ * Any non-null opaque value is preservation/recovery, never a free slot. */
+export function readIdentifiedCarnetBytes(bytes:SlotBytes,entry:WindowEntry={},j6=false){
+ const observed={raw:bytes.raw,backup:bytes.backup};
+ const codec=j6&&entry.j6LiveLabCodec?{j6LiveLabCodec:true as const}:{};
+ const parse=(raw:string|null)=>raw===null?null:parseIdentityEnvelope(raw,'ordinary');
+ const first=parse(observed.raw),second=parse(observed.backup);
+ const primary=first?.kind==='identified'?readIdentifiedClochesSession(observed.raw!,codec):null;
+ const backup=second?.kind==='identified'?readIdentifiedClochesSession(observed.backup!,codec):null;
+ const id=primary?identityOf(primary):null;
+ const secondaryId=backup?identityOf(backup):null;
+ const bare={raw:first?.kind==='identified'?first.payload:null,backup:second?.kind==='identified'?second.payload:null};
+ const qualified=readCarnetBytes(bare,true,entry,j6);
+ const empty=observed.raw===null&&observed.backup===null;
+ const invalid=!empty&&(!primary||!id||observed.backup!==null&&(!backup||!sameIdentity(id,secondaryId))||
+  !!backup&&(primary.world.seed!==backup.world.seed||primary.world.t<backup.world.t));
+ const preserve=invalid||qualified.future||qualified.divergent;
+ const session=preserve?null:qualified.selectedRaw===bare.raw&&qualified.selectedRaw!==null?primary:qualified.selectedRaw!==null?backup:null;
+ const selectedRaw=session===null?null:session===primary?observed.raw:observed.backup;
+ const canRotate=(value:string)=>{
+  if(preserve||!id||!primary||!qualified.canRotate(bare.raw!))return false;
+  const parsed=parseIdentityEnvelope(value,'ordinary');if(parsed.kind!=='identified'||!sameIdentity(id,parsed.identity))return false;
+  const decoded=readIdentifiedClochesSession(value,codec);
+  if(!decoded||decoded.world.seed!==primary.world.seed||decoded.world.t<primary.world.t)return false;
+  const next=readCarnetBytes({raw:parsed.payload,backup:bare.raw},true,entry,j6);
+  return next.selectedRaw===parsed.payload&&next.canRotate(parsed.payload);
+ };
+ return {...qualified,bytes:observed,identity:session?identityOf(session):null,preserve,state:session?.world??null,session,selectedRaw,canRotate,
+  candidates:qualified.candidates.map(c=>({...c,raw:(c.source==='primary'?observed.raw:observed.backup)!}))};
+}
+
