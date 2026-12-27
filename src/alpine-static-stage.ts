@@ -187,6 +187,10 @@ const identifiedStaticChecks=new WeakMap<object,(receipt:unknown)=>boolean>();
 /** Internal offstage geometry/receipt evidence, no source callback/codec and no
  * admission authority. Only the exact identified stage and receipt qualify. */
 export function identifiedDentStaticReceiptCurrent(stage:unknown,receipt:unknown){try{return !!stage&&typeof stage==='object'&&identifiedStaticChecks.get(stage)?.(receipt)===true;}catch{return false;}}
+const identifiedLiveChecks=new WeakMap<object,(stage:unknown,frame:object)=>boolean>();
+/** Exact issued native live geometry/frame evidence, without source or codec
+ * callbacks. Never grants authority to a target by itself. */
+export function identifiedDentLiveFrameCurrent(stage:unknown,lease:AlpineLiveLease,frame:object){try{return identifiedLiveChecks.get(lease)?.(stage,frame)===true;}catch{return false;}}
 export function createExpeditionStaticStage(parent:T.Object3D,current:()=>Subject|null,options:StageOptions={}){return createStaticStage(parent,current,saveExpedition,options);}
 /** Explicit identified Dent serializer; no fallback to historical codecs. A
  * static stage/receipt is still not a persistence or actual game owner. */
@@ -247,10 +251,15 @@ function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serializeN
    }catch{return null;}}
    function terrainReceipt(claim:CanonicalAlpineClaim){const frame=l.frame,read=readTerrain(claim,frame);if(!read)return null;const receipt=Object.freeze({});terrainReceipts.set(receipt,{claim,frame,nonce:read.nonce});return receipt;}
    function terrainStats(receipt:TerrainReceipt){const evidence=terrainReceipts.get(receipt);return evidence?readTerrain(evidence.claim,evidence.frame,evidence.nonce)?.stats??null:null;}
-   return Object.freeze({current:fresh,sync,frameToken:()=>fresh()?l.frame:null,terrainReceipt,terrainStats,dispose(){if(live===l)retire();}});
+   const actualLease=Object.freeze({current:fresh,sync,frameToken:()=>fresh()?l.frame:null,terrainReceipt,terrainStats,dispose(){if(live===l)retire();}});
+   if(identified)identifiedLiveChecks.set(actualLease,(expected,frame)=>{try{
+    if(expected!==stage||dead||live!==l||!view||!shown||frame!==l.frame)return false;
+    parent.updateWorldMatrix(true,false);return sameObjects(a.snapshot.parentPath,lineage(parent))&&sameNumbers(a.snapshot.parentMatrix,parent.matrixWorld.elements)&&assetCurrent(a,true)&&l.check(parent,true,true);
+   }catch{return false;}});
+   return actualLease;
   }catch{if(admission===a||live?.admission===a)retire();return null;}
  }
  const stage={prepare,valid,show,acquireLive,hide,group:()=>view?.group??null,required:()=>identity?.keys.slice()??[],status:()=>Object.fromEntries([...slots].map(([k,x])=>[k,x.status()])),dispose(){if(dead)return;dead=true;++ticket;retire();}};
- if(identified)identifiedStaticChecks.set(stage,receipt=>{try{const a=admission;if(dead||live||shown||!a||a.receipt!==receipt||!view||view.group.parent!==null||view.group.visible)return false;parent.updateWorldMatrix(true,false);return sameObjects(a.snapshot.parentPath,lineage(parent))&&sameNumbers(a.snapshot.parentMatrix,parent.matrixWorld.elements)&&assetCurrent(a,true)&&a.check(parent,false);}catch{return false;}});
+ if(identified)identifiedStaticChecks.set(stage,receipt=>{try{const a=admission;if(dead||live||shown||everMounted||!a||a.receipt!==receipt||!view||view.group.parent!==null||view.group.visible)return false;parent.updateWorldMatrix(true,false);return sameObjects(a.snapshot.parentPath,lineage(parent))&&sameNumbers(a.snapshot.parentMatrix,parent.matrixWorld.elements)&&assetCurrent(a,true)&&a.check(parent,false);}catch{return false;}});
  return stage;
 }

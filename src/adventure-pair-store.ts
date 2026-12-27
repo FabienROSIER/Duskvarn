@@ -245,6 +245,26 @@ function insertGenesis(db:IDBDatabase,info:DriverInfo,row:SealedPair,current:()=
 export type DentGenesisResult=Readonly<{kind:'committed';row:SealedPair}>|Readonly<{kind:'refused'|'recovery';reason:'authority'|'codec'|'occupied'|StorageUnknown['reason']}>;
 export type IdentifiedDentRepository=Readonly<{stage:'dent';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>;exportExact:(row:SealedPair)=>Promise<string|null>;deriveOrdinary:(ticket:unknown,prepared:unknown)=>Promise<DentGenesisResult>}>;
 export type IdentifiedMassifRepository=Readonly<{stage:'massif';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>}>;
+/** Exact first-commit provenance, not a row lookup or a general save permit.
+ * These references are issued only by the actual outer committed ACK. */
+export type CommittedDentGenesisInspection=Readonly<{repo:IdentifiedDentRepository;ticket:unknown;prepared:unknown;identity:Identity;row:SealedPair}>;
+type CommittedGenesisState={view:CommittedDentGenesisInspection;current:()=>boolean;checking:boolean};
+const committedGenesis=new WeakMap<object,CommittedGenesisState>();
+function accessCommittedDentGenesis(result:unknown,ticket:unknown,prepared:unknown,repo:unknown,consume:boolean):CommittedDentGenesisInspection|null{
+ if(typeof result!=='object'||result===null)return null;
+ const state=committedGenesis.get(result);if(!state||state.checking)return null;
+ const v=state.view;if(v.ticket!==ticket||v.prepared!==prepared||v.repo!==repo)return null;
+ state.checking=true;
+ try{
+  if(!state.current()){committedGenesis.delete(result);return null;}
+  if(consume)committedGenesis.delete(result);
+  return v;
+ }catch{committedGenesis.delete(result);return null;}finally{state.checking=false;}
+}
+export function inspectCommittedDentGenesis(result:unknown,ticket:unknown,prepared:unknown,repo:unknown):CommittedDentGenesisInspection|null{return accessCommittedDentGenesis(result,ticket,prepared,repo,false);}
+/** Caller must independently re-read both routes before cut, inside the actual
+ * source claim. Consumption does not release a slot or mount the target. */
+export function consumeCommittedDentGenesis(result:unknown,ticket:unknown,prepared:unknown,repo:unknown):CommittedDentGenesisInspection|null{return accessCommittedDentGenesis(result,ticket,prepared,repo,true);}
 const dentRepos=new WeakMap<object,DriverInfo>(),massifRepos=new WeakMap<object,DriverInfo>();
 export function isIdentifiedDentRepository(value:unknown):value is IdentifiedDentRepository{return typeof value==='object'&&value!==null&&dentRepos.has(value);}
 export function isIdentifiedMassifRepository(value:unknown):value is IdentifiedMassifRepository{return typeof value==='object'&&value!==null&&massifRepos.has(value);}
@@ -351,7 +371,12 @@ export function makeIdentifiedDentRepository(driver:IdentifiedPairDriver,provide
    });
    // The tracked job itself is another await: a still-live claim alone
    // cannot attest that the source/model/provider remained unchanged.
-   return done?.kind==='committed'&&!confirmCurrent()?failure('authority'):done??failure('authority');
+   if(done?.kind==='committed'){
+    if(!confirmCurrent())return failure('authority');
+    const view=Object.freeze({repo,ticket,prepared,identity,row:done.row});
+    committedGenesis.set(done,{view,current:confirmCurrent,checking:false});
+   }
+   return done??failure('authority');
   }catch{return failure('error');}
  },async exportExact(observed:SealedPair):Promise<string|null>{
   try{const row=snapshot(observed);if(!row)return null;const p=parseIdentityEnvelope(row.primary,'dent');if(p.kind!=='identified')return null;

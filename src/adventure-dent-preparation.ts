@@ -1,10 +1,10 @@
-/** Identified ordinary → Dent PREPARATION only. Actual source checkpoint,
- * identity proof and native offstage model admission. No target write, release,
- * stage mounting, runtime input, ordinary copy, UI, or legacy route changes. */
+/** Identified ordinary → Dent preparation and one-shot provisional mount.
+ * Actual source checkpoint, native model admission, committed-row handoff and
+ * first canonical presentation. No runtime input, save, UI or legacy changes. */
 import {captureFrozenNativeFacts} from './identified-native-facts.ts';
 import {isIdentifiedOrdinaryGate,type createIdentifiedOrdinaryGate,type IdentifiedOrdinaryOwner} from './identified-ordinary-writer.ts';
-import {isIdentifiedDentRepository,isIdentifiedMassifRepository,identifiedReposShareCatalogue,type IdentifiedDentRepository,type IdentifiedMassifRepository} from './adventure-pair-store.ts';
-import {claimBelongsToLease} from './adventure-ownership.ts';
+import {isIdentifiedDentRepository,isIdentifiedMassifRepository,identifiedReposShareCatalogue,type IdentifiedDentRepository,type IdentifiedMassifRepository,inspectCommittedDentGenesis,consumeCommittedDentGenesis,sameIdentifiedPair,type SealedPair} from './adventure-pair-store.ts';
+import {claimBelongsToLease,type OwnerLease,type StageClaim} from './adventure-ownership.ts';
 import {readSlotAddress,type StorageProfile} from './adventure-storage.ts';
 import type {SlotBytes} from './carnet-ecriture.ts';
 import {readIdentifiedCarnetBytes,type WindowEntry} from './carnets-accueil.ts';
@@ -14,8 +14,8 @@ import {deriveDentCopy} from './expedition-save.ts';
 import {expeditionSession,type ExpeditionSession} from './expedition-session.ts';
 import {nativeDentPassage} from './expedition-dent.ts';
 import {legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
-import {isCanonicalAlpineHost,identifiedDentPreparedModelCurrent,type CanonicalAlpineHost,type CanonicalCandidateSubject} from './canonical-alpine-host.ts';
-import {createIdentifiedDentStaticStage,identifiedDentStaticReceiptCurrent} from './alpine-static-stage.ts';
+import {isCanonicalAlpineHost,identifiedDentPreparedModelCurrent,type CanonicalAlpineHost,type CanonicalCandidateSubject,type CanonicalAlpineClaim,type CanonicalRuntimeView,identifiedDentClaimedModelCurrent,presentedStageCurrent} from './canonical-alpine-host.ts';
+import {createIdentifiedDentStaticStage,identifiedDentStaticReceiptCurrent,identifiedDentLiveFrameCurrent,type AlpineLiveLease} from './alpine-static-stage.ts';
 import type {AlpineAssetKey} from './alpine-assets.ts';
 
 type Gate=ReturnType<typeof createIdentifiedOrdinaryGate>;
@@ -33,7 +33,11 @@ type Outcome=Readonly<{kind:'refused';reason:string;checkpointAttempted:boolean;
 type Source={storage:Storage;pair:Readonly<SlotBytes>;generation:number;stamp:string;world:IdentifiedOrdinaryOwner['session']['world'];qualifiedTuple?:string;facts:(()=>boolean)|null};
 type CandidateWitness=Readonly<{identity:Identity|null;core:ExpeditionSession['cloches'];world:ExpeditionSession['cloches']['world'];dent:ExpeditionSession['dent'];trip:NonNullable<ExpeditionSession['dent']>['trip'];nav:NonNullable<NonNullable<ExpeditionSession['dent']>['trip']>['nav']|undefined;foot:NonNullable<NonNullable<ExpeditionSession['dent']>['trip']>['foot']|undefined;stamp:string;facts:(()=>boolean)|null}>;
 type Candidate={subject:CanonicalCandidateSubject;raw:string;identity:Identity;witness:CandidateWitness;stage?:Stage;stageReceipt?:StageReceipt;binding?:IdentifiedDentTransferBinding;modelReceipt?:ModelReceipt;invalid:boolean};
-type Attempt={gate:Gate;owner:IdentifiedOrdinaryOwner;dentRepo:IdentifiedDentRepository;massifRepo:IdentifiedMassifRepository;host:CanonicalAlpineHost;codec:ExpeditionCodecProvider;options:()=>WindowEntry;j6:boolean;active:boolean;cancelled:boolean;attempted:boolean;beginning:boolean;source?:Source;candidate?:Candidate;ticket?:DentTransitionTicket;prepared?:PreparedDentReceipt;ticketView?:DentTransitionInspection;preparedView?:PreparedDentInspection;sourceInvalid:boolean;started:boolean;checkpointAttempted:boolean;checkpointed:boolean;frozen:boolean;job?:Promise<Outcome>;cleanup?:Promise<void>};
+type Attempt={gate:Gate;owner:IdentifiedOrdinaryOwner;dentRepo:IdentifiedDentRepository;massifRepo:IdentifiedMassifRepository;host:CanonicalAlpineHost;codec:ExpeditionCodecProvider;options:()=>WindowEntry;j6:boolean;active:boolean;cancelled:boolean;attempted:boolean;beginning:boolean;source?:Source;candidate?:Candidate;ticket?:DentTransitionTicket;prepared?:PreparedDentReceipt;ticketView?:DentTransitionInspection;preparedView?:PreparedDentInspection;sourceInvalid:boolean;started:boolean;checkpointAttempted:boolean;checkpointed:boolean;frozen:boolean;job?:Promise<Outcome>;cleanup?:Promise<void>;handoff?:Handoff;mountJob?:Promise<DentMountOutcome>};
+type Handoff={phase:'preparing'|'claimed'|'cut'|'installing'|'active'|'recovery';identity:Identity;row:SealedPair;lease:OwnerLease;writerRef:object;consumed:boolean;cut?:boolean;invalid?:boolean;release?:object;model?:CanonicalAlpineClaim;claim?:StageClaim;live?:AlpineLiveLease;runtime?:CanonicalRuntimeView;frame?:object;nonce?:object};
+export type MountedIdentifiedDentOwner=Readonly<{identity:Identity;row:SealedPair;session:ExpeditionSession;lease:OwnerLease;claim:StageClaim;writerRef:object;repo:IdentifiedDentRepository;massifRepo:IdentifiedMassifRepository;runtime:CanonicalRuntimeView;current():boolean;abandon():Promise<boolean>}>;
+export type DentMountOutcome=Readonly<{kind:'mounted';owner:MountedIdentifiedDentOwner}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
+const mountedOwners=new WeakMap<object,Attempt>();
 const tickets=new WeakMap<object,Attempt>(),preparedReceipts=new WeakMap<object,Attempt>(),bindings=new WeakMap<object,Attempt>(),reservations=new WeakMap<object,Attempt>();
 const reference=(o:unknown):o is object=>!!o&&typeof o==='object';
 const samePair=(a:SlotBytes,b:SlotBytes)=>a.raw===b.raw&&a.backup===b.backup;
@@ -101,7 +105,7 @@ function candidateCurrent(a:Attempt,full=false){
 }
 /** Private model binding: a shape, spread or another renderer cannot claim it.
  * Used only in that renderer's existing prepare/ready/claim path. */
-export function isCurrentIdentifiedDentTransferBinding(binding:IdentifiedDentTransferBinding,host:CanonicalAlpineHost){try{const a=bindings.get(binding);return !!a&&a.host===host&&a.candidate?.binding===binding&&candidateCurrent(a);}catch{return false;}}
+export function isCurrentIdentifiedDentTransferBinding(binding:IdentifiedDentTransferBinding,host:CanonicalAlpineHost){try{const a=bindings.get(binding);return !!a&&a.host===host&&a.candidate?.binding===binding&&!a.handoff?.cut&&candidateCurrent(a);}catch{return false;}}
 /** Last combined check after all external source/provider/model getters:
  * actual pair first, then callback-free issued model/geometry proof and exact
  * candidate native witness. These checks are never standalone authority. */
@@ -116,7 +120,11 @@ function preparedPrivateCurrent(a:Attempt){
  * be current. Never accepts an arbitrary raw callback or grants a write. */
 export function readIssuedIdentifiedDentOffstageRaw(binding:unknown,stage:unknown,parent:unknown,session:ExpeditionSession):string|null{
  try{
-  const a=reference(binding)&&bindings.get(binding),c=a&&a.candidate;if(!a||!c||c.binding!==binding||!c.stage||c.stage!==stage||c.subject.session!==session||!c.witness.facts||a.host.scene!==parent||!candidateCurrent(a))return null;
+  const a=reference(binding)&&bindings.get(binding),c=a&&a.candidate;if(!a||!c||c.binding!==binding||!c.stage||c.stage!==stage||c.subject.session!==session||!c.witness.facts||a.host.scene!==parent)return null;
+  if(a.handoff?.phase==='claimed'||a.handoff?.phase==='installing'){
+   const group=c.stage.group();const guard=a.handoff.phase==='claimed'?()=>claimedSourceCurrent(a):()=>mountCurrent(a);return guard()&&!!group&&group.parent===null&&!group.visible&&!!c.stageReceipt&&identifiedDentStaticReceiptCurrent(c.stage,c.stageReceipt)&&guard()?c.raw:null;
+  }
+  if(a.handoff?.cut||!candidateCurrent(a))return null;
   // Finish all physical/source observations before the final private native
   // and scene evidence, just as the prepared receipt guard does.
   if(c.stageReceipt||c.modelReceipt){if(!preparedPrivateCurrent(a))return null;}else if(!sourcePairCurrent(a))return null;
@@ -131,10 +139,10 @@ function preparedCurrent(a:Attempt){
  c.invalid=true;return false;
 }
 export function inspectDentTransitionTicket(ticket:unknown):DentTransitionInspection|null{
- try{const a=reference(ticket)&&tickets.get(ticket);return a&&a.ticket===ticket&&a.ticketView&&sourceCurrent(a)?a.ticketView:null;}catch{return null;}
+ try{const a=reference(ticket)&&tickets.get(ticket);return a&&a.ticket===ticket&&a.ticketView&&!a.handoff?.consumed&&sourceCurrent(a)?a.ticketView:null;}catch{return null;}
 }
 export function inspectPreparedDentTransition(ticket:unknown,prepared:unknown):PreparedDentInspection|null{
- try{const a=reference(ticket)&&tickets.get(ticket);return a&&reference(prepared)&&preparedReceipts.get(prepared)===a&&a.ticket===ticket&&a.prepared===prepared&&a.preparedView&&preparedCurrent(a)?a.preparedView:null;}catch{return null;}
+ try{const a=reference(ticket)&&tickets.get(ticket);return a&&reference(prepared)&&preparedReceipts.get(prepared)===a&&a.ticket===ticket&&a.prepared===prepared&&a.preparedView&&!a.handoff?.consumed&&preparedCurrent(a)?a.preparedView:null;}catch{return null;}
 }
 /** The pair writer calls this only immediately before its first persistent
  * target attempt, after its own double lookup and candidate seal. A successful
@@ -161,6 +169,92 @@ function cleanup(a:Attempt):Promise<void>{
   clear(a);
  });a.cleanup=job;return job;
 }
+// The cut switches both the real stage subject and its full codec. A sealed
+// source is never used again once the ordinary claim starts retirement.
+function mountPrivateCurrent(a:Attempt){
+ const h=a.handoff,c=a.candidate;
+ try{return !!h&&!!c&&!h.invalid&&retained(a)&&!a.cancelled&&!!h.release&&!!h.model&&!!c.binding&&!!h.claim&&(h.phase==='installing'||h.phase==='active')&&h.lease.current()&&h.lease.slot()===null&&claimBelongsToLease(h.claim,h.lease)&&h.claim.matches(h.identity.stageId,c.subject.session,h.writerRef)&&a.gate.terminalReleaseCurrent(h.release,a.owner)&&candidateNativeCurrent(c)&&identifiedDentClaimedModelCurrent(h.model,c.binding,true);}catch{return false;}
+}
+function targetCodec(a:Attempt){
+ if(!mountPrivateCurrent(a))throw Error('Dent owner changed');
+ const e=a.codec();
+ if(!mountPrivateCurrent(a)||a.candidate?.witness.facts&&e.j6LiveLabCodec!==true)throw Error('Dent codec changed');
+ return e;
+}
+function mountCurrent(a:Attempt){
+ try{if(mountPrivateCurrent(a)&&a.handoff!.model!.modelCurrent(true)&&!!targetCodec(a)&&mountPrivateCurrent(a))return true;}catch{}
+ if(a.handoff&&(a.handoff.phase==='installing'||a.handoff.phase==='active'))a.handoff.invalid=true;return false;
+}
+// Once host.claim consumes the offered model, only its actual claimed model
+// can accompany the still-frozen source proof until the cut.
+function claimedSourceCurrent(a:Attempt){
+ const h=a.handoff,c=a.candidate;
+ try{return !!h&&h.phase==='claimed'&&!!h.model&&!!c&&!!c.binding&&!!c.stage&&!!c.stageReceipt&&candidateCurrent(a)&&h.model.modelCurrent(true)&&sourcePairCurrent(a)&&identifiedDentClaimedModelCurrent(h.model,c.binding)&&identifiedDentStaticReceiptCurrent(c.stage,c.stageReceipt)&&candidateNativeCurrent(c)&&sourceRefsCurrent(a);}catch{return false;}
+}
+function stageCandidateCurrent(a:Attempt){const h=a.handoff;return !h||h.phase==='preparing'?candidateCurrent(a):h.phase==='claimed'?claimedSourceCurrent(a):mountCurrent(a);}
+function stageCandidateCodec(a:Attempt){const h=a.handoff;if(!h||h.phase==='preparing')return candidateCodec(a);if(h.phase==='claimed'){const e=candidateCodec(a);if(!claimedSourceCurrent(a))throw Error('Claimed Dent model changed');return e;}return targetCodec(a);}
+async function exactRoutes(a:Attempt,h:Handoff,guard:()=>boolean){
+ try{if(!guard())return false;const d=await a.dentRepo.lookup(h.identity.adventureId);if(d.kind!=='stable'||!sameIdentity(d.identity,h.identity)||!sameIdentifiedPair(d.row,h.row)||!guard())return false;const m=await a.massifRepo.lookup(h.identity.adventureId);if(m.kind!=='absent'||!guard())return false;const final=await a.dentRepo.lookup(h.identity.adventureId);return final.kind==='stable'&&sameIdentity(final.identity,h.identity)&&sameIdentifiedPair(final.row,h.row)&&guard();}catch{return false;}
+}
+function presentedMountCurrent(a:Attempt){
+ const h=a.handoff,c=a.candidate;
+ try{const root=c?.stage?.group();return !!h&&!!c&&!!root&&!!h.live&&!!h.model&&!!h.frame&&!!h.nonce&&mountCurrent(a)&&presentedStageCurrent(h.model,root,h.frame,c.subject)===h.nonce&&identifiedDentLiveFrameCurrent(c.stage,h.live,h.frame)&&mountPrivateCurrent(a);}catch{return false;}
+}
+async function retireMount(a:Attempt,h:Handoff){
+ h.phase='recovery';try{h.model?.retire();}catch{}disposeCandidate(a);
+ // Never drain from inside either tracked stage operation.
+ h.claim?.retire();if(!h.cut){a.owner.claim.retire();await a.owner.claim.drain();}
+ if(h.claim)await h.claim.drain();h.lease.retire();const done=await h.lease.releaseAfterRetire();clear(a);return done;
+}
+export function inspectMountedIdentifiedDent(owner:unknown):MountedIdentifiedDentOwner|null{
+ const a=reference(owner)&&mountedOwners.get(owner);return a&&a.handoff?.phase==='active'&&presentedMountCurrent(a)?owner as MountedIdentifiedDentOwner:null;
+}
+/** Commit receipt is private and one-shot. No target owner is issued before
+ * the real canonical host has presented the exact mounted frame. */
+export async function mountPreparedIdentifiedDent(result:unknown,ticket:unknown,prepared:unknown):Promise<DentMountOutcome>{
+ const refused=(reason:string):DentMountOutcome=>Object.freeze({kind:'refused',reason});
+ const a=reference(ticket)?tickets.get(ticket):undefined;
+ if(!a||a.handoff||!a.attempted||!a.candidate||a.prepared!==prepared)return refused('not-current');
+ const committed=inspectCommittedDentGenesis(result,ticket,prepared,a.dentRepo);
+ if(!committed||a.handoff||!sameIdentity(committed.identity,a.candidate.identity)||committed.row.primary!==a.candidate.raw)return refused('commit-not-current');
+ const c=a.candidate,h:Handoff={phase:'preparing',identity:committed.identity,row:committed.row,lease:a.owner.lease,writerRef:Object.freeze({}),consumed:false};a.handoff=h;
+ async function proceed():Promise<DentMountOutcome>{
+  let reason='source-release';
+  try{
+   const beforeCut=await a!.owner.claim.run(async live=>{
+    const guard=()=>live()&&!a!.cancelled&&preparedCurrent(a!);
+    if(!await exactRoutes(a!,h,guard))return false;
+    const consumed=consumeCommittedDentGenesis(result,ticket,prepared,a!.dentRepo);
+    if(consumed!==committed)return false;h.consumed=true;
+    const release=a!.gate.releaseForHandoff(a!.owner);if(!release)return false;h.release=release;
+    if(!c.stage||!c.stageReceipt||!c.binding||!c.modelReceipt||!live()||!preparedPrivateCurrent(a!))return false;
+    const model=a!.host.claim(c.modelReceipt,c.binding);if(!model)return false;h.model=model;h.phase='claimed';
+    return live()&&claimedSourceCurrent(a!)&&live();
+   });
+   if(beforeCut!==true||!h.model||!c.stage||!c.stageReceipt||!c.binding||!h.release||!claimedSourceCurrent(a!)||!a!.gate.terminalReleaseCurrent(h.release,a!.owner))throw Error(reason);
+   h.phase='cut';h.cut=true;a!.owner.claim.retire();
+   if(!await a!.owner.claim.drain()||!await h.lease.releaseSlotAfterRetire()||!h.lease.current()||h.lease.slot()!==null||!a!.gate.terminalReleaseCurrent(h.release,a!.owner)||a!.cancelled)throw Error(reason);
+   reason='target-claim';const claim=h.lease.claim(h.identity.stageId,c.subject.session,h.writerRef);if(!claim)throw Error(reason);h.claim=claim;h.phase='installing';
+   const mounted=await claim.run(async live=>{
+    const guard=()=>live()&&mountCurrent(a!);
+    reason='target-routes';if(!await exactRoutes(a!,h,guard))return false;
+    reason='target-stage';const stage=c.stage!,receipt=c.stageReceipt!,model=h.model!;
+    if(!stage.show(receipt)||!guard()||!model.attachStage(()=>stage.group())||!guard())return false;
+    const lease=stage.acquireLive(receipt,()=>h.row.revision);if(!lease||!guard())return false;h.live=lease;
+    const runtime:CanonicalRuntimeView=Object.freeze({session:c.subject.session,sync:()=>mountCurrent(a!)&&lease.sync(),frameToken:()=>mountCurrent(a!)?lease.frameToken():null});h.runtime=runtime;
+    if(!model.bind(runtime,()=>stage.group())||!guard())return false;
+    reason='first-draw';if(!a!.host.draw(runtime,0)||!guard())return false;
+    const frame=runtime.frameToken(),root=stage.group();if(!frame||!root)return false;const nonce=presentedStageCurrent(model,root,frame,c.subject);if(!nonce)return false;h.frame=frame;h.nonce=nonce;
+    reason='post-draw-routes';return await exactRoutes(a!,h,()=>live()&&presentedMountCurrent(a!));
+   });
+   if(mounted!==true||!h.runtime||!presentedMountCurrent(a!))throw Error(reason);
+   h.phase='active';let abandonment:Promise<boolean>|undefined;
+   const owner:MountedIdentifiedDentOwner=Object.freeze({identity:h.identity,row:h.row,session:c.subject.session,lease:h.lease,claim,writerRef:h.writerRef,repo:a!.dentRepo,massifRepo:a!.massifRepo,runtime:h.runtime,current:()=>h.phase==='active'&&presentedMountCurrent(a!),abandon:()=>abandonment??=(retireMount(a!,h))});
+   mountedOwners.set(owner,a!);return Object.freeze({kind:'mounted',owner});
+  }catch{await retireMount(a!,h);return Object.freeze({kind:'recovery',reason});}
+ }
+ a.mountJob=proceed();return a.mountJob;
+}
 function refused(a:Attempt,reason:string):Outcome{return Object.freeze({kind:'refused',reason,checkpointAttempted:a.checkpointAttempted,checkpointed:a.checkpointed,sourceFrozen:a.gate.locked()});}
 
 export function createIdentifiedDentPreparation(gate:Gate,dentRepo:IdentifiedDentRepository,massifRepo:IdentifiedMassifRepository,host:CanonicalAlpineHost,options:Options={}){
@@ -172,6 +266,8 @@ export function createIdentifiedDentPreparation(gate:Gate,dentRepo:IdentifiedDen
    const owner:IdentifiedOrdinaryOwner=selectedOwner;
    const a:Attempt={gate,owner,dentRepo,massifRepo,host,codec,options:ordinaryOptions,j6,active:true,cancelled:false,attempted:false,beginning:false,sourceInvalid:false,started:false,checkpointAttempted:false,checkpointed:false,frozen:false};reservations.set(gate,a);
    function cancel():Promise<void>{
+    if(a.handoff?.phase==='active')return Promise.resolve();
+    if(a.mountJob){a.cancelled=true;return a.mountJob.then(()=>undefined,()=>undefined);}
     a.cancelled=true;disposeCandidate(a);
     if(a.job&&!a.prepared)return a.job.then(()=>undefined,()=>undefined);
     if(!a.started){clear(a);return Promise.resolve();}
@@ -200,21 +296,21 @@ export function createIdentifiedDentPreparation(gate:Gate,dentRepo:IdentifiedDen
      const target:Identity=Object.freeze({adventureId:owner.identity.adventureId,stage:'dent',stageId:stageIdFor(owner.identity.adventureId,'dent'),parent:Object.freeze({relation:'dent',adventureId:owner.identity.adventureId,stageId:owner.identity.stageId,evidence:proof})});
      if(!validateIdentity(target))return refused(a,reason);
      const ticket=Object.freeze({}) as DentTransitionTicket;a.ticket=ticket;tickets.set(ticket,a);
-     a.ticketView=Object.freeze({identity:target,sourceIdentity:owner.identity,sourceRaw:before,sourcePair:a.source.pair,generation:a.source.generation,profile:owner.address.profile,owner,current:()=>sourceCurrent(a)});
+     a.ticketView=Object.freeze({identity:target,sourceIdentity:owner.identity,sourceRaw:before,sourcePair:a.source.pair,generation:a.source.generation,profile:owner.address.profile,owner,current:()=>!a.handoff?.consumed&&sourceCurrent(a)});
      reason='native-candidate';const prior=parseIdentityEnvelope(before,'ordinary');if(prior.kind!=='identified'||!sourceCurrent(a))return refused(a,reason);
      const derived=deriveDentCopy(prior.payload,true,codec);if(!derived.ok||!sourceCurrent(a)||saveClochesPayload(derived.session.cloches)!==a.source.stamp)return refused(a,reason);
      const raw=encodeIdentityEnvelope(target,saveExpeditionPayload(derived.session,codec));const native=readIdentifiedDentSave(raw,codec);
      if(native.kind!=='composite'||!sameIdentity(identityOf(native.session),target)||!sourceCurrent(a)||saveIdentifiedExpedition(native.session,codec)!==raw||!sourceCurrent(a))return refused(a,reason);
      const subject=Object.freeze({owner:Object.freeze({}),epoch:Object.freeze({}),session:native.session}),candidate:Candidate={subject,raw,identity:target,witness:candidateWitness(native.session),invalid:false};a.candidate=candidate;
      reason='model-preparation';const binding:IdentifiedDentTransferBinding=Object.freeze({kind:'identified-dent-transfer',source:owner,sourceRaw:before,subject,raw});candidate.binding=binding;bindings.set(binding,a);
-     const stage=createIdentifiedDentStaticStage(host.scene,()=>candidateCurrent(a)?subject:null,()=>candidateCodec(a),stageOptions,candidate.witness.facts?binding:undefined);candidate.stage=stage;
+     const stage=createIdentifiedDentStaticStage(host.scene,()=>stageCandidateCurrent(a)?subject:null,()=>stageCandidateCodec(a),stageOptions,candidate.witness.facts?binding:undefined);candidate.stage=stage;
      const [stageReceipt,modelReceipt]=await Promise.all([stage.prepare(),host.prepare(binding)]);
      if(!stageReceipt||!modelReceipt||!live())return refused(a,reason);
      candidate.stageReceipt=stageReceipt;candidate.modelReceipt=modelReceipt;if(!preparedCurrent(a))return refused(a,reason);
      reason='successor-not-absent';if(!await absent(a,()=>live()&&preparedCurrent(a)))return refused(a,reason);
      reason='model-preparation';if(candidate.witness.facts&&(!candidateCurrent(a,true)||!preparedPrivateCurrent(a)))return refused(a,reason);
      const prepared=Object.freeze({}) as PreparedDentReceipt;a.prepared=prepared;preparedReceipts.set(prepared,a);
-     a.preparedView=Object.freeze({profile:owner.address.profile,identity:target,raw,session:subject.session,owner,dentRepo,massifRepo,current:()=>preparedCurrent(a)});
+     a.preparedView=Object.freeze({profile:owner.address.profile,identity:target,raw,session:subject.session,owner,dentRepo,massifRepo,current:()=>!a.handoff?.consumed&&preparedCurrent(a)});
      success=true;return Object.freeze({kind:'prepared',ticket,prepared,checkpointAttempted:true,checkpointed:true,sourceFrozen:true});
     }catch{return refused(a,reason);}finally{if(!success)await cleanup(a);}
    }
