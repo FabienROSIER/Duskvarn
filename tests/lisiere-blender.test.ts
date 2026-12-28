@@ -85,7 +85,7 @@ test('garde ciblée ne bloque que le voisinage menaçant, sans mutation du monde
 });
 test('barrière UI avant chaque pas, reprise volontaire, statut persistant et retry au menu existant',()=>{
   const main=source('src/main.ts'),html=source('index.html');
-  assert.match(main,/while\(lag>=SIM_DT\)\{\s*if\(guardLisiere\(\)\)break;/);
+  assert.match(main,/function identifiedBorrowBusy\(\)\{return !!identifiedBorrow&&\(!!identifiedBorrowSave\|\|identifiedBorrow\.busy\(\)\);\}/);assert.match(main,/while\(lag>=SIM_DT\)\{\s*if\(identifiedBorrowBusy\(\)\|\|guardLisiere\(\)\)break;\s*const pre=/);assert.match(main,/if\(identifiedBorrow\)stepExpeditionSession\(identifiedBorrow\.session,SIM_DT,helm,move,keys\.has\('shift'\)\);\s*else if\(borrowedOrdinary\)stepExpeditionSession\(borrowedOrdinary\.session,SIM_DT,helm,move,keys\.has\('shift'\)\);\s*else if\(session\.excursion\|\|s\.nav\.mode==='sailing'\)stepClochesSession\(session,SIM_DT,helm,move\);\s*else step\(s,SIM_DT,move,keys\.has\('shift'\),helm\);/);
   assert.match(main,/function pause\(\)\{\s*if\(identifiedAdventureLab&&identifiedRecovery\)\{menu\.hidden=false;return;\}\s*if\(ordinaryUiBlocked\(\)&&!borrowedOrdinary\?\.conflict\(\)\)return;[^}]*if\(!menu.hidden&&guardLisiere\(\)\)return;/);
   assert.match(main,/function blocked\(ignoreAlpineReservation=false\)\{return ordinaryUiBlocked\(ignoreAlpineReservation\)[^}]*lisiereBlocked\(\)/);
   assert.match(html,/id="lisiere-model-warning"[^>]*role="status"/);

@@ -9,6 +9,7 @@ import {saveClochesSession} from './cloches-session.ts';
 import {saveExpedition} from './expedition-save.ts';
 import {isCurrentIdentifiedDentTransferBinding,isCurrentIdentifiedDentResumeBinding,type IdentifiedDentModelBinding,type IdentifiedDentResumeBinding,type IdentifiedDentTransferBinding} from './adventure-dent-preparation.ts';
 import {isCurrentIdentifiedMassifBinding,type IdentifiedMassifModelBinding} from './adventure-massif-runtime.ts';
+import {isCurrentIdentifiedMassifCapeCandidate,type IdentifiedMassifCapeCandidate} from './adventure-massif-cape-preparation.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
 import type {OrdinaryDentOwner} from './expedition-ordinary-checkpoint.ts';
 import {isCurrentDentResumeBinding,type DentResumeBinding} from './expedition-dent-admission.ts';
@@ -30,7 +31,7 @@ type OrdinaryHearthPort={camera():string|null;pick(session:ExpeditionSession,x:n
 type OrdinaryHearthQuoteResult={ok:true;why:string;quote:CanonicalOrdinaryHearthQuote}|{ok:false;why:string};
 type Ports={ordinaryCiteCurrent?(session:ExpeditionSession):boolean;ordinaryHearth?:OrdinaryHearthPort;campCamera?():CampCamera|null;campHit?(clientX:number,clientY:number):{x:number;y:number;z:number}|null;reader:CanonicalLabReader;scene:T.Scene;actorCarrier:T.Object3D;boatGroup:T.Object3D;boatMeshes:Record<'hull'|'port'|'starboard',T.Mesh>;hero():Hero|undefined;boat():Boat|undefined;requestModels(retry:boolean):void;modelsFailed?():boolean;draw(session:ExpeditionSession,v:CanonicalAlpineProjection,dt:number,group:T.Object3D):HeroFrame|null;disposeDisplay():void};
 type Receipt=Readonly<object>;
-export type CanonicalAlpineClaim={ordinaryCiteCurrent():boolean;takeOrdinaryHearth(quote:CanonicalOrdinaryHearthQuote):CanonicalOrdinaryHearthQuote|null;pickCamp(clientX:number,clientY:number):CanonicalCampPick|null;campPickCurrent(pick:CanonicalCampPick):boolean;modelCurrent(deep?:boolean):boolean;attachStage(group:()=>T.Object3D|null):boolean;bind(runtime:CanonicalRuntimeView,group:()=>T.Object3D|null):boolean;stepReady():boolean;actionReady(deep?:boolean):boolean;prepareProspectiveGear(ticket:MassifCommandCandidate):Promise<object|null>;prospectiveReady(receipt:object,ticket:MassifCommandCandidate):boolean;retire():void};
+export type CanonicalAlpineClaim={ordinaryCiteCurrent():boolean;takeOrdinaryHearth(quote:CanonicalOrdinaryHearthQuote):CanonicalOrdinaryHearthQuote|null;pickCamp(clientX:number,clientY:number):CanonicalCampPick|null;campPickCurrent(pick:CanonicalCampPick):boolean;modelCurrent(deep?:boolean):boolean;attachStage(group:()=>T.Object3D|null):boolean;bind(runtime:CanonicalRuntimeView,group:()=>T.Object3D|null):boolean;stepReady():boolean;actionReady(deep?:boolean):boolean;prepareProspectiveGear(ticket:MassifCommandCandidate):Promise<object|null>;prospectiveReady(receipt:object,ticket:MassifCommandCandidate):boolean;prepareIdentifiedCape(ticket:IdentifiedMassifCapeCandidate):Promise<object|null>;identifiedCapeReady(receipt:object,ticket:IdentifiedMassifCapeCandidate,deep?:boolean):boolean;retire():void};
 export type CanonicalAlpineHost={readonly scene:T.Scene;quoteOrdinaryHearth(runtime:CanonicalRuntimeView,x:number,y:number,angle?:number):OrdinaryHearthQuoteResult;cancelOrdinaryHearth(runtime:CanonicalRuntimeView):void;prepare(binding:CanonicalAlpineBinding,retry?:boolean):Promise<Receipt|null>;ready(receipt:Receipt,binding:CanonicalAlpineBinding):boolean;claim(receipt:Receipt,binding:CanonicalAlpineBinding):CanonicalAlpineClaim|null;cancel(binding:CanonicalAlpineBinding):void;draw(runtime:CanonicalRuntimeView,dt:number):boolean;dispose():void};
 const identifiedPreparedModels=new WeakMap<object,(receipt:Receipt,binding:IdentifiedAlpineModelBinding)=>boolean>();
 /** Internal actual offstage model evidence only, without invoking the source
@@ -116,9 +117,31 @@ export function createCanonicalAlpineHost(ports:Ports,{timeout=12000}:{timeout?:
    }catch{return null;}
   }
   function prospectiveReady(receipt:object,ticket:MassifCommandCandidate){try{const r=prospective.get(receipt);return !!r&&r.ticket===ticket&&candidateCurrent(ticket,r.nonce)&&model.hero.validGearProof(r.proof,gear(ticket.subject.session.cloches.world),true)&&candidateCurrent(ticket,r.nonce);}catch{return false;}}
+  /** Separate identified Cape-only admission. No caller gear descriptions
+   * or legacy candidate can reach it. Source remains visibly un-equipped. */
+  const identifiedCapeProofs=new WeakMap<object,{ticket:IdentifiedMassifCapeCandidate;proof:GearProof;nonce:object;frame:object}>();
+  function capeCurrent(ticket:IdentifiedMassifCapeCandidate,nonce:object,frame:object,deep=true){
+   return model.binding.kind==='identified-massif-mounted'&&active===a&&a.presentationNonce===nonce&&a.presented===frame&&model.hero.actualGear.cape==='none'&&!model.hero.capeVisible&&
+    isCurrentIdentifiedMassifCapeCandidate(ticket,model.binding,deep)&&presentedCurrent(a,deep)&&active===a&&a.presentationNonce===nonce&&a.presented===frame&&model.hero.actualGear.cape==='none'&&!model.hero.capeVisible;
+  }
+  function capeAssetCurrent(ticket:IdentifiedMassifCapeCandidate,proof:GearProof,nonce:object,frame:object,deep:boolean){
+   // Use the actually captured canonical proof checker. This is intentionally
+   // the last host check after source/provider callbacks, so a hidden part
+   // changed by the final source callback cannot pass stale prospective proof.
+   const exact=()=>active===a&&a.presentationNonce===nonce&&a.presented===frame&&model.hero.actualGear.cape==='none'&&!model.hero.capeVisible&&model.hero.validGearProof===model.gearCheck;
+   return exact()&&proof.cape==='base'&&model.gearCheck(proof,gear(ticket.subject.session.cloches.world),deep)&&exact();
+  }
+  async function prepareIdentifiedCape(ticket:IdentifiedMassifCapeCandidate){
+   const nonce=a.presentationNonce,frame=a.presented;if(!nonce||!frame||!capeCurrent(ticket,nonce,frame))return null;
+   try{const proof=await model.hero.prepareOwnedGear(gear(ticket.subject.session.cloches.world),true);
+    if(!proof||!capeCurrent(ticket,nonce,frame)||!capeAssetCurrent(ticket,proof,nonce,frame,true)||!capeCurrent(ticket,nonce,frame)||!capeAssetCurrent(ticket,proof,nonce,frame,true))return null;
+    const receipt=Object.freeze({});identifiedCapeProofs.set(receipt,{ticket,proof,nonce,frame});return receipt;
+   }catch{return null;}
+  }
+  function identifiedCapeReady(receipt:object,ticket:IdentifiedMassifCapeCandidate,deep=true){try{const r=identifiedCapeProofs.get(receipt);return !!r&&r.ticket===ticket&&capeCurrent(ticket,r.nonce,r.frame,deep)&&capeAssetCurrent(ticket,r.proof,r.nonce,r.frame,deep)&&capeCurrent(ticket,r.nonce,r.frame,deep)&&capeAssetCurrent(ticket,r.proof,r.nonce,r.frame,deep);}catch{return false;}}
   const campPicks=new WeakMap<CanonicalCampPick,{nonce:object;frame:object;camera:string}>();
   function campCameraStamp(){const c=ports.campCamera?.();return c&&typeof c.cameraId==='string'&&c.width>0&&c.height>0&&Number.isFinite(c.width+c.height)&&c.projection.length===16&&c.inverse.length===16&&[...c.projection,...c.inverse].every(Number.isFinite)?JSON.stringify(c):null;}
-  function campFoot(){const v=a.runtime&&presentationNativeMassif(a.runtime.session);return model.binding.kind==='massif-target'&&!!v&&!v.atSea;}
+  function campFoot(){const v=a.runtime&&presentationNativeMassif(a.runtime.session);return (model.binding.kind==='massif-target'||model.binding.kind==='identified-massif-mounted')&&!!v&&!v.atSea;}
   function campPickCurrent(pick:CanonicalCampPick){try{const p=campPicks.get(pick);return !!p&&active===a&&campFoot()&&a.presentationNonce===p.nonce&&a.presented===p.frame&&presentedCurrent(a,true)&&campCameraStamp()===p.camera&&active===a&&a.presentationNonce===p.nonce&&a.presented===p.frame;}catch{return false;}}
   function pickCamp(x:number,y:number):CanonicalCampPick|null{
    try{const nonce=a.presentationNonce,frame=a.presented;if(!nonce||!frame||!Number.isFinite(x+y)||!campFoot()||!presentedCurrent(a,true))return null;
@@ -126,7 +149,7 @@ export function createCanonicalAlpineHost(ports:Ports,{timeout=12000}:{timeout?:
     const pick=Object.freeze({point:Object.freeze({x:p.x,y:p.y,z:p.z})});campPicks.set(pick,{nonce,frame,camera});return campPickCurrent(pick)?pick:null;
    }catch{return null;}
   }
-  const issuedClaim=Object.freeze({ordinaryCiteCurrent(){try{const rt=a.runtime,v=rt&&presentationNativeAlpineOrdinary(rt.session),nonce=a.presentationNonce;return !!rt&&!!v&&!v.atSea&&!!nonce&&presentedCurrent(a,true)&&!!ports.ordinaryCiteCurrent?.(rt.session)&&a.presentationNonce===nonce&&presentedCurrent(a,true);}catch{return false;}},takeOrdinaryHearth(quote:CanonicalOrdinaryHearthQuote){const entry=hearthQuote;hearthQuote=null;return entry?.a===a&&entry.quote===quote&&ordinaryHearthCurrent(entry)?quote:null;},pickCamp,campPickCurrent,prepareProspectiveGear,prospectiveReady,modelCurrent:(deep=false)=>activeModels(a,deep),attachStage(group:()=>T.Object3D|null){if(active!==a||a.root||!modelCurrent(p,true))return false;const root=group();if(!root||root.parent!==scene||!root.visible)return false;a.root=root;a.group=group;return true;},bind(runtime:CanonicalRuntimeView,group:()=>T.Object3D|null){if(active!==a||a.runtime||runtime.session!==p.binding.subject.session||!modelCurrent(p,true))return false;const root=group();if(!root||root!==a.root||!visibleStage(a)||!runtime.frameToken())return false;a.runtime=runtime;return true;},stepReady:()=>active===a&&a.everPresented&&!a.fault&&visibleStage(a)&&activeModels(a,false),actionReady:(deep=true)=>presentedCurrent(a,deep),retire:()=>retire(a)});
+  const issuedClaim=Object.freeze({ordinaryCiteCurrent(){try{const rt=a.runtime,v=rt&&presentationNativeAlpineOrdinary(rt.session),nonce=a.presentationNonce;return !!rt&&!!v&&!v.atSea&&!!nonce&&presentedCurrent(a,true)&&!!ports.ordinaryCiteCurrent?.(rt.session)&&a.presentationNonce===nonce&&presentedCurrent(a,true);}catch{return false;}},takeOrdinaryHearth(quote:CanonicalOrdinaryHearthQuote){const entry=hearthQuote;hearthQuote=null;return entry?.a===a&&entry.quote===quote&&ordinaryHearthCurrent(entry)?quote:null;},pickCamp,campPickCurrent,prepareProspectiveGear,prospectiveReady,prepareIdentifiedCape,identifiedCapeReady,modelCurrent:(deep=false)=>activeModels(a,deep),attachStage(group:()=>T.Object3D|null){if(active!==a||a.root||!modelCurrent(p,true))return false;const root=group();if(!root||root.parent!==scene||!root.visible)return false;a.root=root;a.group=group;return true;},bind(runtime:CanonicalRuntimeView,group:()=>T.Object3D|null){if(active!==a||a.runtime||runtime.session!==p.binding.subject.session||!modelCurrent(p,true))return false;const root=group();if(!root||root!==a.root||!visibleStage(a)||!runtime.frameToken())return false;a.runtime=runtime;return true;},stepReady:()=>active===a&&a.everPresented&&!a.fault&&visibleStage(a)&&activeModels(a,false),actionReady:(deep=true)=>presentedCurrent(a,deep),retire:()=>retire(a)});
   if(binding.kind==='identified-dent-transfer'||binding.kind==='identified-dent-resume'||binding.kind==='identified-massif-mounted')identifiedClaimedModels.set(issuedClaim,(candidate,deep)=>{
    try{return active===a&&p.claimed&&p.binding===candidate&&candidate===binding&&!dead&&p.live&&p.generation===generation&&gearKey(binding.subject.session.cloches.world)===p.gearKey&&actualScene()&&actualBaseContent(p.hero,p.boat,deep)&&p.hero.validGearProof===p.gearCheck&&p.gearCheck(p.gear,gear(binding.subject.session.cloches.world),deep);}catch{return false;}
   });
