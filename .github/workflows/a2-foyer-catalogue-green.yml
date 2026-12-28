@@ -1,0 +1,51 @@
+name: A2 exact fire-first catalogue and GLB refusal
+on:
+  push:
+    branches: [dot/a2-foyer-catalogue-green-28dec]
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Exact unchanged A2 product, two verified test files
+        run: |
+          git rev-parse HEAD HEAD^{tree} HEAD:src HEAD:tests HEAD:index.html
+          test "$(git rev-parse HEAD^)" = 1eaf4cba11c58202447ddaa93138f1b468cb030a
+          test "$(git rev-parse HEAD^^)" = 8b98277e44ea74a5cf2f6ac581651884205566e8
+          test "$(git rev-parse HEAD:src)" = c320003776d7b8c63ee36dc8a0b046ded46b17a5
+          test "$(git rev-parse HEAD:tests)" = "$(git rev-parse HEAD^:tests)"
+          test "$(git rev-parse HEAD:tests/construction-hud-pocket.spec.ts)" = e46bd56a34d5b87105e8cf00032c8668373103f8
+          test "$(git rev-parse HEAD:tests/foyer-browser.spec.ts)" = a0b67307b9d109f6aeefa6bd57163f15ed22b7b9
+          git diff --exit-code 8b98277e44ea74a5cf2f6ac581651884205566e8 -- src index.html public package.json package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium && npm run build
+      - name: All real foyer and HUD pocket cases
+        run: PLAYWRIGHT_JSON_OUTPUT_FILE=report.json npx playwright test tests/construction-hud-pocket.spec.ts tests/foyer-browser.spec.ts --reporter=json,list --forbid-only --retries=0
+      - name: Exact strict seven unique real browser cases
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const r=JSON.parse(fs.readFileSync('report.json','utf8')),n=7,a=[];
+          function walk(s){for(const p of s.specs??[])for(const t of p.tests??[])a.push({t,key:[p.file??s.file,p.title,t.projectName??t.projectId].join('|')});for(const c of s.suites??[])walk(c);}
+          for(const s of r.suites)walk(s);
+          if(a.length!==n||new Set(a.map(x=>x.key)).size!==n||a.some(({t})=>t.status!=='expected'||t.results.length!==1||t.results[0].status!=='passed')||r.stats.expected!==n||r.stats.unexpected!==0||r.stats.flaky!==0||r.stats.skipped!==0||r.errors?.length)throw Error(JSON.stringify({stats:r.stats,count:a.length,keys:a.map(x=>x.key)}));
+          console.log(JSON.stringify({diagnostics:n,stats:r.stats,keys:a.map(x=>x.key)}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-foyer-catalogue-proof
+          path: |
+            report.json
+            test-results
+          if-no-files-found: warn
+          retention-days: 7
