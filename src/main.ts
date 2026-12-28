@@ -1449,7 +1449,7 @@ const ordinaryPrimaryClick=createConstructionPrimaryClick();
 type OrdinaryPrimaryPress={id:number;x:number;y:number;state:State;scope:ClochesSession;kind:Build;context:string;camera:string};
 let ordinaryPrimaryPress:OrdinaryPrimaryPress|undefined;
 const primaryDiag=(stage:string,x:unknown)=>console.log('SERIES-GATE '+JSON.stringify({stage,...(x as object)}));
-function clearOrdinaryPrimaryClick(){if(ordinaryPrimaryPress)primaryDiag('press-clear',{id:ordinaryPrimaryPress.id});ordinaryPrimaryClick.clear();ordinaryPrimaryPress=undefined;}
+function clearOrdinaryPrimaryClick(event?:Event){if(ordinaryPrimaryPress)primaryDiag('press-clear',{id:ordinaryPrimaryPress.id,event:event?.type,target:event?.target===window?'window':(event?.target as HTMLElement|null)?.id,related:(event as FocusEvent|undefined)?.relatedTarget instanceof HTMLElement?((event as FocusEvent).relatedTarget as HTMLElement).id:null,stack:event?undefined:new Error().stack?.split('\n').slice(1,5)});ordinaryPrimaryClick.clear();ordinaryPrimaryPress=undefined;}
 type A6Survey=ReturnType<typeof a6Aid.aim>;type A6Choice=A6Survey['primary'];
 type A6State={owner:State;scope:ClochesSession;intent:ConstructionAssistanceIntent;intentKey:string;stamp:string;survey:A6Survey;choice:A6Choice;ticket?:A6Choice;index:number;stale:boolean};
 let a6Shown:A6State|undefined;
