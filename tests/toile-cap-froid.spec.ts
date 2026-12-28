@@ -1,9 +1,10 @@
 import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test,type BrowserContext,type TestInfo} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
-import {dist,newWorld,restore,serialize,warmth,type State} from '../src/world.ts';
+import {costs,dist,firstNightPreparation,footInteraction,newWorld,restore,serialize,warmth,type State} from '../src/world.ts';
 
 import {waitInPlace} from './stationary-clock.ts';
+import {octantLabel,screenOctant} from '../src/hud-directions.ts';
 
 const key='duskvarn-v1-1',screen={viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:'reduce'} as const;
 
@@ -42,6 +43,21 @@ function anchor(wet:boolean){
   Object.assign(s.player,{x:5.35,z:13.45,a:-1.4565,temp:wet?33:81});
   return s;
 }
+/** The new free first choice guides the actual missing fire material at the
+ * current warm/clear location, not the distant former compulsory sail. */
+async function expectTrueResourceGuide(p:import('@playwright/test').Page,s:State,kind:'bois'|'pierre'){
+  expect(firstNightPreparation(s)).toBe('voile');expect(footInteraction(s).kind).toBe('none');
+  const target=s.nodes.filter(n=>n.left>0&&s.bag[n.kind]<costs.feu[n.kind]&&dist(n,s.player)<=12).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
+  expect(target?.kind).toBe(kind);expect(s.bag[kind]).toBeLessThan(costs.feu[kind]);
+  const d=dist(target,s.player);expect(d).toBeGreaterThan(2.65);
+  const distance=d<4.65?'encore '+Math.max(1,Math.ceil(d-2.65))+' m':Math.round(d)+' m';
+  const direction=screenOctant(target.x-s.player.x,target.z-s.player.z,0),hint=p.locator('#hint'),arrow=hint.locator('.direction-mark');
+  await expect(hint).toContainText('Cherche : '+kind+' · '+distance);
+  await expect(hint).not.toContainText('Treuil :');
+  await expect(arrow).toHaveAttribute('aria-label',octantLabel(direction));
+  await expect(arrow.locator('path')).toHaveAttribute('transform','rotate('+direction*45+' 8 8)');
+  await expect(p.locator('#gather')).toHaveAccessibleName('Agir');
+}
 test('premier orage : le repli sans toile ne pointe pas vers le treuil en sens inverse',async({browser},info)=>{
   test.setTimeout(75_000);
   const c=await browser.newContext(screen);
@@ -73,20 +89,19 @@ test('premier orage : le repli sans toile ne pointe pas vers le treuil en sens i
     const out=await toward(warmed.player,spot,2);
     expect(warmth(out).covered).toBe(false);expect(out.player.temp).toBeGreaterThan(35);
     await expect(hint).not.toContainText('Froid :');
-    await expect(hint).toContainText('Treuil :');
-    await expect(hint.locator('.direction-mark')).toBeVisible();
+    expect(out.bag).toEqual(starting.bag);expect(out.axe).toBe(starting.axe);expect(out.choice).toBeNull();
+    await expectTrueResourceGuide(p,out,'pierre');
     await photo('03-retour-cap-apres-chaleur');
   }finally{await c.close();}
 });
-test('dans le sec au même point, le cap du treuil guide toujours la voile',async({browser},info)=>{
+test('dans le sec au même point, la ressource utile locale prime sans voile imposée',async({browser},info)=>{
   const c=await browser.newContext(screen);
   try{
     const s=anchor(false),{p,toward,photo}=await play(c,s,info);
     const at=await toward(s.player,{x:s.shelter.x,z:s.shelter.z+2.25},1.43);
     expect(at.seen).not.toContain('refuge');expect(at.choice).toBeNull();
-    const hint=p.locator('#hint');
-    await expect(hint).toContainText('Treuil : 59 m');
-    await expect(hint.locator('.direction-mark')).toBeVisible();
+    expect(at.bag).toEqual(s.bag);expect(at.axe).toBe(s.axe);
+    await expectTrueResourceGuide(p,at,'bois');
     await photo('01-meme-point-au-sec');
   }finally{await c.close();}
 });
