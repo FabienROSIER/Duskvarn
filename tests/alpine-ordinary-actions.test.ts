@@ -54,7 +54,12 @@ test('Foyer ordinaire : pose native seulement avec devis hôte courant post-rend
 
 test('Carnet du propriétaire revenu : mêmes objectif, contexte et repères naturels connus, aucune écriture ni révélation',async()=>{
  const row=await makeTrialOrdinaryFieldRow(),read=readNativeDentSave(row.primary);assert.ok(read.kind==='composite');const s=read.session,w=s.cloches.world,before=saveExpedition(s),{ordinaryJournalSnapshot}=await api(),{objective,context}=await import('../src/world.ts'),{mapSheet,archipelagoSheet}=await import('../src/carnet.ts');
- const journal=ordinaryJournalSnapshot(s);assert.ok(journal);assert.equal(journal.objective,objective(w));assert.equal(journal.context,context(w));assert.deepEqual(journal.local,mapSheet(w,new Set(w.seen)));assert.deepEqual(journal.atlas,(await import('../src/cloches-atlas.ts')).atlasCloches(s.cloches));assert.equal(saveExpedition(s),before);
+ assert.equal(s.dent?.seen,true);assert.equal(s.cloches.seen,undefined);
+ const journal=ordinaryJournalSnapshot(s);assert.ok(journal);assert.equal(journal.objective,objective(w));assert.equal(journal.context,context(w));assert.deepEqual(journal.local,mapSheet(w,new Set(w.seen)));
+ const {atlasCloches}=await import('../src/cloches-atlas.ts'),knownNorth=atlasCloches(s.cloches,true),unknownNorth=atlasCloches(s.cloches);assert.ok(journal.atlas&&knownNorth&&unknownNorth);assert.deepEqual(journal.atlas,knownNorth);
+ assert.equal(journal.atlas.explorationHint,'Piste libre · Au sud du Goulet, une passe vers d’autres terres. En canot, cherche « Prendre la passe ». Dent Blanche · Retour par la passe au nord du Goulet.');
+ // A known northern destination changes the local clue only; the southern land stays uncharted.
+ assert.deepEqual(journal.atlas,{...unknownNorth,explorationHint:journal.atlas.explorationHint});assert.equal(journal.atlas.coasts.some(c=>c.id==='cloches'),false);assert.equal(journal.atlas.marks.some(m=>m.id==='cloches'||m.id==='cloches-quai'),false);assert.equal(saveExpedition(s),before);
  const sailing=await makeTrialDentReturnRowForJournal();assert.equal(ordinaryJournalSnapshot(sailing),null);
 });
 async function makeTrialDentReturnRowForJournal(){const {makeTrialDentReturnRow}=await import('./alpine-trial-fixture.ts'),row=await makeTrialDentReturnRow(),read=readNativeDentSave(row.primary);assert.ok(read.kind==='composite');return read.session;}
