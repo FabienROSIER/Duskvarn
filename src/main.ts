@@ -1542,9 +1542,9 @@ useCrateButton.onclick=()=>{
 function resolvePlace():JointResolution{
   if(manualActive){const t=manualTicket();if(t)return t.resolution;}
   const p=placement??getFront();
-  const assisted=a6State();if(assisted)return assisted.choice.resolution;
   if(movingId){const preview=movePreview.current();return {pose:preview?.pose??{...p,a:angle},anchor:preview?.anchor};}
   if(isFloorMode())return {pose:selectFloorPose(s,selectedFloor,{...p,a:angle},!!liaisonActive())??{...p,a:angle}};
+  if(mode&&!manualActive&&!deckSeries.active()&&!j2Mode){const assisted=a6State();if(assisted)return assisted.choice.resolution;}
   if(mode&&liaisonActive()){
     const socket=snapCanopySocket(s,mode,p,angle);if(socket)return {pose:socket,anchor:{kind:'auvent',ids:[socket.canopySocket],point:socket}};
     if(ajustable(mode))return resolveJoint(s,mode,p,angle);
@@ -1678,7 +1678,7 @@ function showSeriesWaiting(){
  updateAnchorStatus(undefined,false,false);updatePlaceAppearance(false);$<HTMLButtonElement>('place').disabled=true;
 }
 function renderGhost(inFrame=false){
-  if(ordinaryUiBlocked()||!scene){scene?.setConstructionClues(s,[]);return;}
+  if(ordinaryUiBlocked()||!scene)return;
   if(deckSeries.active()&&!seriesContextValid()||manualActive&&!manualContextValid()){cancelBuild();return;}
   reflectSeriesControl();
   if(!construction.hidden)reflectPlanFamilies();
@@ -1720,7 +1720,7 @@ function renderGhost(inFrame=false){
     if(kind==='etabli'&&!inFrame)syncBenchMoveUI();
     return;
   }
-  const resolved=mode?resolvePlace():null,p=resolved?.pose??null,a6=a6State();
+  const resolved=mode?resolvePlace():null,p=resolved?.pose??null,a6=mode&&!manualActive&&!deckSeries.active()&&!isFloorMode()?a6State():undefined;
   reflectDeckPresentation(construction.hidden?undefined:p?.angleSol);
   ferrurePreviewValid=!!mode&&!!p&&!a6?.stale&&checkBuild(mode,p,p.a,allowCrate).ok&&!cableBuildBlocked(s,cableAssetsReady(),mode,p);
   updateAnchorStatus(resolved?.anchor,ferrurePreviewValid);if(mode)updatePlaceAppearance(ferrurePreviewValid);
