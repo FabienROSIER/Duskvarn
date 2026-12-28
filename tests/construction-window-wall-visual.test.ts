@@ -1,3 +1,4 @@
+import {createConstructionPrimaryClick} from '../src/construction-primary-click.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
@@ -98,13 +99,13 @@ test('A6 et voie libre : seul le vrai refus du modèle fenêtre reçoit la prove
  const {inspectConstruction}=await import('../src/world.ts'),inspection=inspectConstruction(s,'fenetre',p,p.a,false);assert(inspection.result.ok,inspection.result.why);const raw=serialize(s);
  // Only renderer/UI ports are synthetic: the invoked function is actual main.ts,
  // the selected pose and native inspection are real, payment must never execute.
- const invoke=new Function('ports',`const {s,mode,selected,model,point,feedback,windowModelNotice}=ports;
+ const invoke=new Function('ports',`const {s,mode,selected,model,point,feedback,windowModelNotice,clearOrdinaryPrimaryClick}=ports;
  const manualActive=false,deckSeries={active:()=>false},blocked=()=>false,catalogueBrowsing=()=>false,j2Mode=null,movingId=null,a6State=()=>selected,scene={constructionAssistReady:()=>false},buildModelStatus=()=>model,buildModelMessage=()=>mode==='fenetre'?windowModelNotice(model==='indisponible'):'Modèle 3D indisponible · réessaie depuis Pause.',getPlace=()=>point,isFloorMode=()=>false;
  const place=()=>{throw Error('refus ne doit jamais atteindre place');};
  ${stripTypeScriptTypes(applySource)}
  return applyBuild;`);
  function refusal(mode:string,model:string,selected:any){
-  const seen:any[][]=[];invoke({s,mode,selected,model,point:p,windowModelNotice,feedback:(...args:any[])=>seen.push(args)})();assert.equal(seen.length,1);assert.equal(serialize(s),raw);return seen[0];
+  const seen:any[][]=[];invoke({s,mode,selected,model,point:p,windowModelNotice,clearOrdinaryPrimaryClick:createConstructionPrimaryClick().clear,feedback:(...args:any[])=>seen.push(args)})();assert.equal(seen.length,1);assert.equal(serialize(s),raw);return seen[0];
  }
  const selected={stale:false,ticket:{resolution:{pose:p}},choice:{resolution:{pose:p},inspection}};
  for(const status of ['indisponible','chargement']){
