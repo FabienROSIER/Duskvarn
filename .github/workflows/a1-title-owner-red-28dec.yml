@@ -31,8 +31,8 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('a1-title-owner-red-report.json','utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);
-          if(s.length!==7||s.some(x=>x.tests.length!==1||x.tests[0].status!=='expected'||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed')||r.errors?.length||r.stats.expected!==7||r.stats.unexpected!==0||r.stats.flaky!==0||r.stats.skipped!==0)throw Error(JSON.stringify(r.stats));
-          console.log(JSON.stringify({diagnostics:7,stats:r.stats}));
+          if(s.length!==12||s.some(x=>x.tests.length!==1||x.tests[0].status!=='expected'||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed')||r.errors?.length||r.stats.expected!==12||r.stats.unexpected!==0||r.stats.flaky!==0||r.stats.skipped!==0)throw Error(JSON.stringify(r.stats));
+          console.log(JSON.stringify({diagnostics:12,stats:r.stats}));
           JS
       - uses: actions/upload-artifact@v4
         if: always()
@@ -41,5 +41,31 @@ jobs:
           path: |
             a1-title-owner-red-report.json
             test-results
+          if-no-files-found: warn
+          retention-days: 7
+  native-default:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Native cumulative test suite
+        run: |
+          git rev-parse HEAD HEAD^{tree}
+          npm test >native-a1ab.log 2>&1 || { tail -100 native-a1ab.log; grep -E '^not ok' native-a1ab.log; exit 1; }
+          tail -10 native-a1ab.log
+      - name: Standard default build (no identified candidate flag)
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a1ab-native-default
+          path: native-a1ab.log
           if-no-files-found: warn
           retention-days: 7
