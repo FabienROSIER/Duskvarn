@@ -1,0 +1,54 @@
+name: A2bc exact post-scroll catalogue J2 and native route requalification
+on:
+  push:
+    branches: [dot/a2bc-sticky-final-check-28dec]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: catalogue
+            test: 'tests/construction-catalogue-lecture.spec.ts tests/construction-catalogue-familles.spec.ts tests/construction-aide.spec.ts'
+            count: 8
+          - group: j2-hit
+            test: 'tests/construction-j2-browser.spec.ts'
+            count: 6
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Exact source and standard build
+        run: |
+          test "$(git rev-parse HEAD:src)" = 85198189c8042161f83d4b841303e83ab7d731e3
+          test "$(git rev-parse HEAD:tests)" = 367e75d92ad3c3287be80a786d12ed143463e9e6
+          test "$(git rev-parse HEAD:index.html)" = 893b641731ba62bef39bcc7a51152056048ebb48
+          npm run build
+      - name: Existing standard tests
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: report.json
+          TESTS: ${{ matrix.test }}
+        run: npx playwright test $TESTS --reporter=list,json --forbid-only --retries=0
+      - name: Strict inventory
+        env:
+          EXPECTED: ${{ matrix.count }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('report.json','utf8')),tests=[];function walk(s){for(const p of s.specs??[])tests.push(...p.tests);for(const q of s.suites??[])walk(q);}for(const s of r.suites)walk(s);const n=Number(process.env.EXPECTED);if(tests.length!==n||tests.some(t=>t.status!=='expected'||t.results.length!==1||t.results[0].status!=='passed')||r.stats.expected!==n||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors.length)throw Error(JSON.stringify(r.stats));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2bc-existing-${{ matrix.group }}
+          path: |
+            report.json
+            test-results
