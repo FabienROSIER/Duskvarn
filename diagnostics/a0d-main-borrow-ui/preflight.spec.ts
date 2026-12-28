@@ -26,14 +26,23 @@ for(const mobile of [false,true])test('actual compiled normal HUD borrow, gather
  console.log('real builder placement',await status.textContent());await expect(status).toHaveAttribute('data-valid','true',{timeout:15000});await expect(page.locator('#place')).toBeEnabled();await click('#place');
  await expect.poll(async()=>decode((await physical(page,MASSIF))[0]).buildings.some(b=>b.kind==='feu'),{timeout:30000}).toBe(true);await expect(page.locator('#build-panel')).toBeHidden();
  const before=decode((await physical(page,MASSIF))[0]);
- if(mobile){const box=(await page.locator('#joystick').boundingBox())!,cx=box.x+box.width/2,cy=box.y+box.height/2,cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+25,y:cy}]});await page.waitForTimeout(500);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}else{await page.keyboard.down('d');await page.waitForTimeout(500);await page.keyboard.up('d');}
- await click('#pause');await expect(page.locator('#pause-panel')).toBeVisible();await expect(page.locator('#save')).toBeEnabled({timeout:30000});await click('#save');await expect(page.locator('#pause-feedback')).toHaveText('Carnet Massif sauvegardé.',{timeout:30000});
- await expect.poll(async()=>{const after=decode((await physical(page,MASSIF))[0]);return after.t>before.t&&Math.hypot(after.player.x-before.player.x,after.player.z-before.player.z)>.1;},{timeout:30000}).toBe(true);
+ let moved=false;
+ for(const direction of [0,1,2,3]){
+  // Physical commit may precede the owner ACK. Wait the real normal control
+  // unlock before dispatching movement, and walk around obstacles if needed.
+  await expect(page.locator('#save')).toBeEnabled({timeout:30000});await expect(page.locator('#pause')).toBeEnabled({timeout:30000});
+  if(mobile){const box=(await page.locator('#joystick').boundingBox())!,cx=box.x+box.width/2,cy=box.y+box.height/2,cdp=await context.newCDPSession(page),dx=[25,0,-25,0][direction],dy=[0,25,0,-25][direction];await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+dx,y:cy+dy}]});await page.waitForTimeout(800);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}else{const key=['d','s','a','w'][direction];await page.keyboard.down(key);await page.waitForTimeout(1100);await page.keyboard.up(key);}
+  await click('#pause');await expect(page.locator('#pause-panel')).toBeVisible();await expect(page.locator('#save')).toBeEnabled({timeout:30000});await click('#save');await expect(page.locator('#pause-feedback')).toHaveText('Carnet Massif sauvegardé.',{timeout:30000});
+  const after=decode((await physical(page,MASSIF))[0]);moved=after.t>before.t&&Math.hypot(after.player.x-before.player.x,after.player.z-before.player.z)>.1;
+  console.log('actual normal movement',mobile?'touch':'keyboard',direction,{t:after.t-before.t,distance:Math.hypot(after.player.x-before.player.x,after.player.z-before.player.z)});
+  if(moved)break;await click('#resume');await expect(page.locator('#pause-panel')).toBeHidden();
+ }
+ expect(moved).toBe(true);
  await expect(page.locator('#export')).toBeEnabled({timeout:30000});const dl=page.waitForEvent('download');await click('#export');expect((await dl).suggestedFilename()).toContain('massif');
  expect(await page.evaluate(()=>(window as any).__slotCalls)).toEqual([]);
  await click('#return-title');await expect(page.locator('#intro')).toBeVisible({timeout:45000});expect((await page.evaluate(async()=>(await navigator.locks.query()).held.filter(x=>x.name.startsWith('duskvarn-identity:')))).length).toBe(0);
  const saved=(await physical(page,MASSIF))[0],w=decode(saved);expect(saved.id).toBe(rows.massif.id);expect(w.axe).toBe(true);expect(w.buildings.some(b=>b.kind==='feu')).toBe(true);expect(w.bag).toMatchObject({bois:0,pierre:0,fibre:0});expect(sameIdentifiedPair((await physical(page,DENT))[0],rows.dent)).toBe(true);
- await borrowed(page);await click('#pause');await expect(page.locator('#return-title')).toBeEnabled({timeout:30000});await click('#return-title');await expect(page.locator('#intro')).toBeVisible({timeout:45000});expect(sameIdentifiedPair((await physical(page,DENT))[0],rows.dent)).toBe(true);expect(decode((await physical(page,MASSIF))[0]).axe).toBe(true);
+ await page.reload();await expect(page.locator('#intro')).toBeVisible();await borrowed(page);await click('#pause');await expect(page.locator('#return-title')).toBeEnabled({timeout:30000});await click('#return-title');await expect(page.locator('#intro')).toBeVisible({timeout:45000});expect(sameIdentifiedPair((await physical(page,DENT))[0],rows.dent)).toBe(true);expect(decode((await physical(page,MASSIF))[0]).axe).toBe(true);
  }finally{await context.close();}
 });
 

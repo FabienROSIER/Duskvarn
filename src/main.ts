@@ -673,6 +673,7 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
  function queueIdentifiedBorrowSave(visible:boolean):Promise<boolean>{
   const owner=identifiedBorrow;if(!owner||identifiedPageInvalid||identifiedRecovery||identifiedClosing||!identifiedBorrowLive(owner))return Promise.resolve(false);
   if(identifiedBorrowSave)return identifiedBorrowSave;
+  const watchBefore=watching;
   // Reserve synchronously; the snapshot starts at the end of the current native
   // action/RAF, after its remaining synchronous consequences. Every subsequent
   // input and frame is blocked until the genuine asynchronous ACK.
@@ -680,7 +681,7 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
    if(identifiedBorrow!==owner||identifiedPageInvalid||identifiedRecovery||!identifiedBorrowLive(owner))return false;
    if(visible)feedback('Sauvegarde du carnet Massif en cours.');
    const r=await owner.save();return (r.kind==='saved'||r.kind==='unchanged')&&owner.current()&&identifiedBorrow===owner&&!identifiedPageInvalid;
-  }).catch(()=>false).then(ok=>{if(identifiedBorrow===owner&&identifiedBorrowSave===job){identifiedBorrowSave=null;last=0;lag=0;previousMotion=undefined;if(!identifiedPageInvalid){syncIdentifiedBorrowButtons();if(!ok){enterIdentifiedRecovery();feedback('Sauvegarde non confirmée · carnet Massif conservé.',false);}else{if(visible)feedback('Carnet Massif sauvegardé.');hud();if(!menu.hidden)modelStatus();}}}return ok;});
+  }).catch(()=>false).then(ok=>{if(identifiedBorrow===owner&&identifiedBorrowSave===job){identifiedBorrowSave=null;last=0;lag=0;previousMotion=undefined;if(!identifiedPageInvalid){syncIdentifiedBorrowButtons();if(!ok){enterIdentifiedRecovery();feedback('Sauvegarde non confirmée · carnet Massif conservé.',false);}else{if(watchBefore&&!document.hidden&&!identifiedClosing&&menu.hidden&&!blocked()){const can=watchAvailability(s);if(can.ok&&can.mode===watchBefore)watching=watchBefore;}if(visible)feedback('Carnet Massif sauvegardé.');hud();if(!menu.hidden)modelStatus();}}}return ok;});
   // Explicit native actions have just saved; don't schedule an unrelated periodic save in the next frame.
   identifiedBorrowSave=job;saveTime=0;freezeIdentifiedBorrow();syncIdentifiedBorrowButtons();return job;
  }
