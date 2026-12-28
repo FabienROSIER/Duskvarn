@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {actualRepairRamp} from './identified-massif-repair-fixture.ts';
+import {actualMassifDockGate} from './identified-massif-travel-fixture.ts';
+import {saveIdentifiedExpedition} from '../src/adventure-codec.ts';
+import {presentationNativeMassif} from '../src/expedition-massif.ts';
+import {atlasPoint,mapAzimuth,mapHeading} from '../src/carnet.ts';
+import {alpineJournal} from '../src/alpine-journal.ts';
+function inspect(f:Awaited<ReturnType<typeof actualMassifDockGate>>){const s=f.m.session,v=presentationNativeMassif(s)!,raw=saveIdentifiedExpedition(s),writes=f.db.writes.length,data=alpineJournal(s)!;assert.equal(saveIdentifiedExpedition(s),raw);assert.equal(f.db.writes.length,writes);return {s,v,data};}
+test('real unknown coastline: one canot/player marker, true native cap, no disclosed dock or shelter',async()=>{const f=await actualMassifDockGate();try{const {s,v,data}=inspect(f);assert.equal(s.massif!.seen,false);assert.equal(v.atSea,true);assert.deepEqual(data.marks.map(m=>m.id),['joueur']);assert.deepEqual(data.coasts,[]);assert.equal(data.heading,mapAzimuth(v.player.a));assert.equal(data.headingLabel,mapHeading(v.player.a));assert.deepEqual({x:data.marks[0].x,y:data.marks[0].y},atlasPoint(v.player));}finally{await f.close()}});
+test('true Combe route: boat berth is separate from land dock, three distinct native shelters and heading; no mutation',async()=>{const f=await actualRepairRamp();try{const {s,v,data}=inspect(f);assert.equal(s.massif!.seen,true);assert.equal(v.atSea,false);assert.equal(data.heading,mapAzimuth(v.player.a));const find=(id:string)=>{const m=data.marks.find(m=>m.id===id);assert.ok(m,id);return {x:m.x,y:m.y}};assert.deepEqual(find('joueur'),atlasPoint(v.player));assert.deepEqual(find('quai'),atlasPoint(v.site.dock.land));assert.deepEqual(find('canot'),atlasPoint(v.boat));assert.notDeepEqual(find('canot'),find('quai'));const shelters=data.marks.filter(m=>m.id.startsWith('refuge-'));assert.equal(shelters.length,3);assert.equal(new Set(shelters.map(m=>m.label)).size,3);for(const [i,h] of v.site.shelters.entries())assert.deepEqual(find('refuge-'+i),atlasPoint(h.center));assert.ok(find('combe'));assert.ok(find('chantier'));}finally{await f.close()}});
