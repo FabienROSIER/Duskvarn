@@ -1,0 +1,34 @@
+name: A2 baseline witnesses only (no implementation)
+on:
+  push:
+    branches: [dot/a2-baseline-28dec]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Exact untouched product, native baseline and actual build
+        run: |
+          test "$(git rev-parse HEAD:src)" = 417be161a7ddf7b0803ab95277002bb1c524e851
+          test "$(git rev-parse HEAD:tests)" = 73e906a21398fbe49b265d388ec75d91cc652cf3
+          node --experimental-strip-types --test diagnostics/a2-baseline/native.test.ts
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - run: npx playwright test --config=playwright.a2-baseline.config.ts --forbid-only --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-baseline-evidence-only
+          path: |
+            a2-baseline-report.json
+            test-results
