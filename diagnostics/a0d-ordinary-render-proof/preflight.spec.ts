@@ -30,7 +30,13 @@ test('actual ordinary renderer issues only frozen native proof after real return
    const model=await port.prepare(binding);if(!model||!port.current(binding,model))throw Error('model precondition');
    // Real scene mesh manipulation is a negative causal test, not a native grant.
    const body:any[]=[];f.host.scene.traverse((o:any)=>{if(o.isSkinnedMesh&&o.visible)body.push(o);});if(!body.length)throw Error('actual visible hero mesh missing');const mesh=body[0],old=mesh.visible;mesh.visible=false;if(port.current(binding,model))throw Error('altered actual hero kept proof');mesh.visible=old;if(port.current(binding,model))throw Error('invalid proof revived');
-   const final=await port.prepare(binding);if(!final||!port.current(binding,final))throw Error('retire precondition');claim.retire();if(port.current(binding,final)||await port.prepare(binding))throw Error('retired claim issued proof');lease.retire();if(!await lease.releaseAfterRetire())throw Error('real lock release');
+   const contextProof=await port.prepare(binding);if(!contextProof||!port.current(binding,contextProof))throw Error('context lifecycle precondition');
+   const context=f.canvas.getContext('webgl2'),extension=context?.getExtension('WEBGL_lose_context');if(!context||!extension)throw Error('actual WebGL context lifecycle extension unavailable');
+   const lost=new Promise<void>(resolve=>f.canvas.addEventListener('webglcontextlost',()=>resolve(),{once:true}));extension.loseContext();await lost;if(!context.isContextLost())throw Error('actual context did not become lost');
+   const restored=new Promise<void>(resolve=>f.canvas.addEventListener('webglcontextrestored',()=>resolve(),{once:true}));extension.restoreContext();await restored;if(context.isContextLost())throw Error('actual context did not restore');
+   // Deliberately no draw or current() call while context was lost.
+   if(port.current(binding,contextProof))throw Error('actual WebGL loss/restore resurrected old receipt without drawing');
+   const final=await port.prepare(binding);if(!final||!port.current(binding,final))throw Error('real fresh context proof');claim.retire();if(port.current(binding,final)||await port.prepare(binding))throw Error('retired claim issued proof');lease.retire();if(!await lease.releaseAfterRetire())throw Error('real lock release');
    return {firstDraws,drawCalls,ordinary:!!F.presentationNativeAlpineOrdinary(session),same:saveIdentifiedExpedition(session)!==row.primary,source:F.sameIdentifiedPair((await F.physical(F.DENT))[0],f.source),target:F.sameIdentifiedPair((await F.physical(F.MASSIF))[0],row),lock:(await navigator.locks.query()).held.length};
   }finally{if(lease?.current()){lease.retire();await lease.releaseAfterRetire();}gl.restore();await f.close();}
  },{path,A});
