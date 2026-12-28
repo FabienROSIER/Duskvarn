@@ -1,0 +1,119 @@
+name: A2 exact measured portrait and landscape fire catalogue final
+on:
+  push:
+    branches: [dot/a2-foyer-catalogue-pocket-v3-proof-28dec]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          test "$(git rev-parse HEAD^)" = 0ce763c2ba66c1d263204eb0a2f4db878863d5c8
+          test "$(git rev-parse HEAD:src)" = "$(git rev-parse HEAD^:src)"
+          test "$(git rev-parse HEAD:tests)" = "$(git rev-parse HEAD^:tests)"
+      - run: npm ci && npm run build
+      - run: |
+          set -o pipefail
+          node --experimental-strip-types --test tests/deplacement-liaison.test.ts tests/construction-catalogue.test.ts tests/construction-aide-formes.test.ts tests/a2bc-fire-portage.test.ts tests/hud-gear.test.ts tests/ui-pictos.test.ts tests/foyer-avant-hache.test.ts tests/foyer-modele.test.ts | tee native.log
+          grep -Eq '^ℹ tests 43$' native.log
+          grep -Eq '^ℹ pass 43$' native.log
+          grep -Eq '^ℹ fail 0$' native.log
+          grep -Eq '^ℹ skipped 0$' native.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-foyer-pocket-native
+          path: native.log
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: foyer-pocket
+            paths: tests/construction-hud-pocket.spec.ts tests/foyer-browser.spec.ts
+            grep: ''
+            count: 7
+          - suite: align-crate-gear
+            paths: tests/arpenteur-ui.spec.ts tests/casier-pose-browser.spec.ts tests/hud-gear.spec.ts
+            grep: 'aligner un vrai projet prévu|le casier finance|844×390.*matériel acquis'
+            count: 4
+          - suite: catalogue
+            paths: tests/construction-catalogue-lecture.spec.ts tests/construction-catalogue-familles.spec.ts tests/construction-aide.spec.ts
+            grep: ''
+            count: 8
+          - suite: j2
+            paths: tests/construction-j2-browser.spec.ts
+            grep: ''
+            count: 6
+          - suite: window
+            paths: tests/construction-window-wall-browser.spec.ts
+            grep: ''
+            count: 5
+          - suite: notice
+            paths: tests/passive-notice-placement.spec.ts
+            grep: 'avis lisible sans masquer'
+            count: 2
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Exact candidate product, source and test trees
+        run: |
+          git rev-parse HEAD HEAD^{tree} HEAD:src HEAD:tests HEAD:index.html
+          test "$(git rev-parse HEAD^)" = 0ce763c2ba66c1d263204eb0a2f4db878863d5c8
+          test "$(git rev-parse HEAD^^)" = 8b98277e44ea74a5cf2f6ac581651884205566e8
+          test "$(git rev-parse HEAD:src)" = "$(git rev-parse HEAD^:src)"
+          test "$(git rev-parse HEAD:tests)" = "$(git rev-parse HEAD^:tests)"
+          test "$(git rev-parse HEAD:src/main.ts)" = 9acc54ea009abad9f0d3b284a681b3d2cb43340d
+          test "$(git rev-parse HEAD:src/hud.css)" = 7180707dd74b8c975b02b27cc3c2dd10be44fa0e
+          git diff --exit-code HEAD^ -- src tests index.html public package.json package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium && npm run build
+      - name: Actual real browser, no retries
+        env:
+          PATHS: ${{ matrix.paths }}
+          GREP: ${{ matrix.grep }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: report.json
+        run: |
+          if [ -n "$GREP" ]; then
+            npx playwright test $PATHS --grep "$GREP" --reporter=json,list --forbid-only --retries=0
+          else
+            npx playwright test $PATHS --reporter=json,list --forbid-only --retries=0
+          fi
+      - name: Strict exact unique inventory
+        env:
+          EXPECTED: ${{ matrix.count }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const r=JSON.parse(fs.readFileSync('report.json','utf8')),n=Number(process.env.EXPECTED),a=[];
+          function walk(s,parents=[]){const path=[...parents,s.title??''];for(const p of s.specs??[])for(const t of p.tests??[])a.push({t,key:JSON.stringify([p.file??s.file,...path,p.title,t.projectName??t.projectId??'']),id:p.id});for(const c of s.suites??[])walk(c,path);}
+          for(const s of r.suites)walk(s);
+          if(a.length!==n||new Set(a.map(x=>x.key)).size!==n||a.some(({t})=>t.status!=='expected'||t.results.length!==1||t.results[0].status!=='passed')||r.stats.expected!==n||r.stats.unexpected!==0||r.stats.flaky!==0||r.stats.skipped!==0||r.errors?.length)throw Error(JSON.stringify({stats:r.stats,count:a.length,keys:a.map(x=>x.key)}));
+          console.log(JSON.stringify({diagnostics:n,stats:r.stats,keys:a.map(x=>x.key)}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-foyer-pocket-${{ matrix.suite }}
+          path: |
+            report.json
+            test-results
+          if-no-files-found: warn
+          retention-days: 7
