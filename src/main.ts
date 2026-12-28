@@ -287,21 +287,45 @@ function reflectPlanFamilies(){
  if(detail&&!ramp.hidden){const message=ramp.disabled?'Approche un palier sans rampe (≤3,5 m)':'Palier sans rampe à ≤3,5 m';if(detail.textContent!==message)detail.textContent=message;}
 }
 
-/** A sticky selector occupies real space within the scrolling catalogue. */
+/** Jump to the family and keep its first card wholly within the real scrollport
+ * when the heading and card cannot both fit at a short viewport. */
 function scrollCatalogueFamily(section:HTMLElement){
- const options=$('build-options'),nav=construction.querySelector<HTMLElement>('.build-family-nav');
+ const options=$('build-options'),bounds=options.getBoundingClientRect(),nav=construction.querySelector<HTMLElement>('.build-family-nav');
  const inset=nav&&getComputedStyle(nav).position==='sticky'?nav.getBoundingClientRect().height+4:0;
- options.scrollTop+=section.getBoundingClientRect().top-options.getBoundingClientRect().top-inset;
+ let shift=section.getBoundingClientRect().top-bounds.top-inset;
+ const first=section.querySelector<HTMLElement>('[data-build]:not([hidden])')?.getBoundingClientRect();
+ if(first&&first.height>0&&first.height<=bounds.height-inset-4){
+   const below=first.bottom-shift-(bounds.bottom-2),above=first.top-shift-(bounds.top+inset+2);
+   if(below>0)shift+=Math.min(below,Math.max(0,above));
+ }
+ options.scrollTop+=shift;
 }
 /** Le sélecteur indique le point de départ du défilement, jamais le plan actif. */
 function resetCatalogueNavigation(){
+ if(mode==='feu')measureBuilder();
  const options=$('build-options'),jump=$<HTMLSelectElement>('build-family-jump');options.scrollTop=0;
  if(mode==='feu'&&buildCatalogue.expanded()){jump.value='camp';const section=construction.querySelector<HTMLElement>('[data-build-family=camp]');if(section&&!section.hidden)scrollCatalogueFamily(section);}
  else jump.selectedIndex=0;
 }
 function reflectCatalogue(){
  const expanded=buildCatalogue.expanded();construction.dataset.catalogue=expanded?'ouvert':'compact';construction.dataset.moving=String(!!movingId);construction.dataset.j2Active=String(!!j2Mode);
- const toggle=$('change-build-plan');construction.dataset.fireActive=String(mode==='feu'&&!movingId);toggle.textContent=mode==='feu'?expanded?(catalogueBrowsing()?'Prévisualiser le feu':'Réduire'):'Autres plans':expanded?'Réduire':'Changer de plan';toggle.setAttribute('aria-expanded',String(expanded));
+ const activeFire=mode==='feu'&&!movingId,options=$('build-options'),catalogue=$('build-catalogue');
+ construction.dataset.fireActive=String(activeFire);
+ const familyNav=construction.querySelector<HTMLElement>('.build-family-nav')!,familyJump=$('build-family-jump');
+ // Keep the same select and focus; its fixed fire-only row must not cover an
+ // actual card when the player (or browser) scrolls to it. Other plans retain
+ // the original in-catalogue navigation.
+ const hadJumpFocus=document.activeElement===familyJump;
+ if(activeFire){
+   // Compact portrait groups the same selector under the visible title, beside
+   // Fermer, instead of spending a separate full-height control row.
+   const navParent=compactPortrait.matches&&expanded?construction.querySelector<HTMLElement>('.builder-title')!:construction;
+   if(familyNav.parentElement!==navParent)navParent.insertBefore(familyNav,navParent===construction?options:$('cancel-build'));
+   familyNav.hidden=!expanded;
+ }
+ else{if(familyNav.parentElement!==catalogue)catalogue.prepend(familyNav);familyNav.hidden=false;}
+ if(hadJumpFocus&&document.activeElement!==familyJump&&familyJump.getClientRects().length)familyJump.focus({preventScroll:true});
+ const toggle=$('change-build-plan');toggle.textContent=mode==='feu'?expanded?(catalogueBrowsing()?'Prévisualiser le feu':'Réduire'):'Autres plans':expanded?'Réduire':'Changer de plan';toggle.setAttribute('aria-expanded',String(expanded));
  const movingSaw=movingId&&mode==='scierie'?s.buildings.find(b=>b.id===movingId&&b.kind==='scierie'):undefined;
  $('build-title').textContent=movingSaw?'Déplacer la scierie '+(movingSaw.improved?'II':'I'):movingId?(mode==='casier'?'Déplacer le casier':'Déplacer l’établi'):catalogueBrowsing()?'Choisir un plan':j2Mode==='kit'?'Bâtir sur pilotis':j2Mode==='ramp'?'Relier une rampe':j2Mode==='extension'?'Prolonger le palier':'Bâtir au sol';
  $('build-options').setAttribute('aria-label',catalogueBrowsing()?'Plans de construction · défile pour parcourir les familles':'Plans et aide de construction');
@@ -357,7 +381,8 @@ function measureBuilder(){
 }
 if(typeof ResizeObserver!=='undefined'){
  const observer=new ResizeObserver(measureBuilder);
- for(const el of [construction,...builderPocketSources])observer.observe(el);
+ // Fixed chrome can change while the outer panel stays capped at the same size.
+ for(const el of [construction,$('build-options'),...builderPocketSources])observer.observe(el);
 }
 window.addEventListener('resize',measureBuilder);
 builderPocketMedia.addEventListener('change',measureBuilder);
@@ -1605,7 +1630,12 @@ function prepareBuild(selected?:Build){
   if(surveying){closeSurvey();hud();return;}
   watching=null;stopOrbit();
   if(buildActive()){cancelBuild();hud();return;}
-  resetFloorMode();resetJ2Mode();buildCatalogue.reset();if(selected)buildCatalogue.select();mode=selected??'feu';placement=null;angle=0;useMetalFeet=false;explicitAlignment=false;construction.hidden=false;s.cameraMode='construction';highlightBuild();resetCatalogueNavigation();renderGhost();hud();
+  resetFloorMode();resetJ2Mode();buildCatalogue.reset();if(selected)buildCatalogue.select();mode=selected??'feu';placement=null;angle=0;useMetalFeet=false;explicitAlignment=false;construction.hidden=false;s.cameraMode='construction';highlightBuild();
+  if(mode!=='feu')resetCatalogueNavigation();
+  renderGhost();hud();
+  // The actual shortfall/status and measured HUD pocket change the scrollport
+  // height. Jump only after both are established, before the player scrolls.
+  if(mode==='feu')resetCatalogueNavigation();
 }
 function prepareMove(id:string){
   if(session.excursion||blocked()||!buildingMoveEligibility(s,id).ok)return;
@@ -2845,7 +2875,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>b.addEv
   if(kind==='toit'&&canvas.dataset.rivage!=='blender'&&canvas.dataset.voileRefuge!=='blender'){scene.requestRecovered();updateChoiceRoof();return;}
   const r=choose(s,kind);if(r.ok)scene.gesture(s,kind==='toit'?'pickup':'use',s.rack);closeSailcloth(r);
 }));
-$('change-build-plan').addEventListener('click',()=>{if(!buildActive()||movingId||blocked())return;stopBuildTap();stopDeckSeries();buildCatalogue.toggle();reflectCatalogue();resetCatalogueNavigation();renderGhost();hud();measureBuilder();});
+$('change-build-plan').addEventListener('click',()=>{if(!buildActive()||movingId||blocked())return;stopBuildTap();stopDeckSeries();buildCatalogue.toggle();reflectCatalogue();if(mode!=='feu')resetCatalogueNavigation();renderGhost();hud();if(mode==='feu')resetCatalogueNavigation();else measureBuilder();});
 $('build-family-jump').addEventListener('change',()=>{
  if(!buildActive()||movingId||blocked())return;
  const target=[...construction.querySelectorAll<HTMLElement>('[data-build-family]')].find(section=>!section.hidden&&section.dataset.buildFamily===$<HTMLSelectElement>('build-family-jump').value);
