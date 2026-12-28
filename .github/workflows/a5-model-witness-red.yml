@@ -1,0 +1,20 @@
+name: A5 causal model witness
+on:
+  push:
+    branches: ['dot/a5-model-witness-red-28dec']
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test -c playwright.a5-model-witness.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a5-model-witness
+          path: test-results/
