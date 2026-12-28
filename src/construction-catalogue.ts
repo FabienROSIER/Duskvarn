@@ -32,8 +32,12 @@ export function planCard(kind:CatalogueKind,bench2:boolean,j2Available=false,j3A
  if(kind==='j2-extension')return {kind,family:family.id as FamilyId,cost:j2CostText('kit'),detail:'Prolongement +1,50 m · 4 pilotis 60 cm',unlocked:bench2&&j2Available&&j3Available};
  if(kind==='j2-kit'||kind==='j2-ramp')return {kind,family:family.id as FamilyId,cost:j2CostText(kind==='j2-kit'?'kit':'ramp'),
    detail:kind==='j2-kit'?'Palier +72 cm · 4 pilotis 60 cm':'Palier sans rampe à ≤3,5 m',unlocked:bench2&&j2Available};
- return {kind,...buildPlanIdentity(kind,bench2),family:family.id as FamilyId,cost:costText(costs[kind]),detail:kind==='etabli'&&bench2?'Plans II appris':kind==='casier'&&!bench2?'Sol':detail[kind],unlocked:bench2||kind!=='caillebotis'&&kind!=='auvent'};
+ return {kind,...buildPlanIdentity(kind,bench2),family:family.id as FamilyId,cost:kind==='feu'?firePrice():costText(costs[kind]),detail:kind==='etabli'&&bench2?'Plans II appris':kind==='casier'&&!bench2?'Sol':detail[kind],unlocked:bench2||kind!=='caillebotis'&&kind!=='auvent'};
 }
 export function catalogueFamilies(bench2:boolean,j2Available=false,j3Available=false){
  return families.map(g=>({id:g.id,label:g.label,plans:g.kinds.map(kind=>planCard(kind,bench2,j2Available,j3Available)).filter(plan=>plan.unlocked)})).filter(g=>g.plans.length);
 }
+
+/** The active fire price uses the actual native recipe, not duplicated amounts. */
+export function firePrice(){const c=costs.feu;return c.bois+' bois · '+c.pierre+' '+(c.pierre===1?'pierre':'pierres');}
+export function fireShortfall(missing:{bois:number;pierre:number}){return [missing.bois?missing.bois+' bois':'',missing.pierre?missing.pierre+' '+(missing.pierre===1?'pierre':'pierres'):''].filter(Boolean).join(' · ');}

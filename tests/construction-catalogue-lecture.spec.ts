@@ -12,7 +12,7 @@ test('portrait court : une vraie carte entière avant tout défilement, sur le c
  await page.goto('/');await page.locator('#continue').tap();await waitRefugeReady(page);
  await expect(page.locator('#pause-panel')).toBeHidden();await page.locator('#build').tap();
  const panel=page.locator('#build-panel'),options=page.locator('#build-options'),catalogue=page.locator('#build-catalogue'),select=page.locator('#build-family-jump');
- await expect(catalogue).toBeVisible();await expect(select).toHaveValue('parois');await expect(catalogue.locator('[data-build]')).toHaveCount(14);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(9);await expect(catalogue.locator('#build-j2-kit')).toBeHidden();await expect(catalogue.locator('#build-j2-ramp')).toBeHidden();await expect(catalogue.locator('#build-j2-extension')).toBeHidden();
+ await expect(catalogue).toBeVisible();await expect(select).toHaveValue('camp');await expect(catalogue.locator('[data-build]')).toHaveCount(14);await expect(catalogue.locator('[data-build]:not([hidden])')).toHaveCount(9);await expect(catalogue.locator('#build-j2-kit')).toBeHidden();await expect(catalogue.locator('#build-j2-ramp')).toBeHidden();await expect(catalogue.locator('#build-j2-extension')).toBeHidden();
  const measure=()=>page.evaluate(()=>{
   const bbox=(el:Element)=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
   const clip=document.querySelector('#build-options')!,c=bbox(clip),panel=bbox(document.querySelector('#build-panel')!),joystick=bbox(document.querySelector('#joystick')!),jump=bbox(document.querySelector('#build-family-jump')!);
@@ -20,16 +20,16 @@ test('portrait court : une vraie carte entière avant tout défilement, sur le c
   return {clip:c,panel,joystick,jump,scrollTop:clip.scrollTop,scrollHeight:clip.scrollHeight,clientHeight:clip.clientHeight,scene:document.elementFromPoint(160,200)?.id,cards};
  });
  const opened=await measure();console.log(JSON.stringify({opened}));await page.screenshot({path:info.outputPath('catalogue-320-initial.png')});
- expect(opened.scrollTop).toBe(0);expect(opened.cards.some(card=>card.visible&&card.b.h>=44&&card.b.w>=44)).toBe(true);
+ expect(opened.scrollTop).toBeGreaterThan(0);await expect(page.locator('#build-fire-summary')).toContainText('3 bois · 3 pierres');expect(opened.cards.some(card=>card.visible&&card.b.h>=44&&card.b.w>=44)).toBe(true);
  expect(opened.jump.h).toBeGreaterThanOrEqual(44);expect(opened.jump.y).toBeGreaterThanOrEqual(opened.clip.y-1);expect(opened.jump.bottom).toBeLessThanOrEqual(opened.clip.bottom+1);
  expect(opened.scene).toBe('scene');expect(opened.panel.x).toBeGreaterThanOrEqual(opened.joystick.right);
  await expect(page.locator('#build-title')).toHaveText('Choisir un plan');await expect(page.locator('#place')).toBeHidden();await expect(page.locator('#rotate')).toBeHidden();await expect(page.locator('#build-placement-status')).toBeHidden();
  expect(opened.scrollHeight).toBeGreaterThan(opened.clientHeight);await expect(page.locator('#scene')).toHaveAttribute('data-foyer-preview','aucun');
  await page.touchscreen.tap(160,200);await page.mouse.click(160,200);await page.keyboard.press('r');await expect(page.locator('#scene')).toHaveAttribute('data-foyer-preview','aucun');
  await select.selectOption('camp');await expect.poll(async()=>{const m=await measure();return m.cards.some(c=>c.kind==='feu'&&c.visible);}).toBe(true);
- await page.locator('#change-build-plan').tap();await expect(catalogue).toBeHidden();await expect(page.locator('#build-selected-name')).toHaveText('Foyer');await expect(page.locator('#place')).toBeVisible();
- await page.locator('#change-build-plan').tap();await expect(catalogue).toBeVisible();await expect(select).toHaveValue('parois');
- const mur=catalogue.locator('[data-build=mur]');await expect(mur.locator('[data-build-cost]')).toHaveText(costText(costs.mur));await mur.tap();
+ await page.locator('#change-build-plan').tap();await expect(catalogue).toBeHidden();await expect(page.locator('#build-selected-name')).toHaveText('Feu');await expect(page.locator('#place')).toBeVisible();
+ await page.locator('#change-build-plan').tap();await expect(catalogue).toBeVisible();await expect(select).toHaveValue('camp');
+ await select.selectOption('parois');const mur=catalogue.locator('[data-build=mur]');await expect(mur.locator('[data-build-cost]')).toHaveText(costText(costs.mur));await mur.tap();
  await expect(catalogue).toBeHidden();await expect(page.locator('#build-selected-name')).toHaveText('Mur');await expect(page.locator('#build-title')).toHaveText('Bâtir au sol');const compact=await panel.boundingBox();expect(compact!.height).toBeLessThan(opened.panel.h);
  for(const id of ['snap','rotate','place','cancel-build','change-build-plan']){const el=page.locator('#'+id);await expect(el).toBeInViewport({ratio:1});const r=await el.boundingBox();expect(r!.width).toBeGreaterThanOrEqual(44);expect(r!.height).toBeGreaterThanOrEqual(44);}
  await page.screenshot({path:info.outputPath('catalogue-320-selected.png')});

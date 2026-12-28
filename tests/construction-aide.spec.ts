@@ -130,7 +130,7 @@ test('paysage : les aides de production désignent le bon onglet et la récupér
 
 test('bureau : le foyer, le mur et le toit décrivent leur usage sans toucher au stock',async({page},info)=>{
   await boot(page);await page.keyboard.press('b');
-  await pClickAndCheck('feu','Foyer',/réchauffe.*sous un toit/i);
+  await pClickAndCheck('feu','Feu',/réchauffe.*sous un toit/i);
   await pClickAndCheck('mur','Mur',/charge.*derrière/i);
   await pClickAndCheck('toit','Toit',/pluie.*au-dessus/i);
   await page.screenshot({path:info.outputPath('toit-pc.png')});

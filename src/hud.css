@@ -347,3 +347,11 @@ body:has(#voyage-bar:not([hidden]),#voyage-expand:not([hidden]),#cable-panel:not
 @media(pointer:coarse),(max-width:900px),(max-height:450px){#ordinary-touch-group[data-touch-mode=buttons] button:not([hidden]){display:block}}
 body.touch #ordinary-touch-group[data-touch-mode=buttons] button:not([hidden]){display:block}
 body:has(.veil:not([hidden])) #ordinary-touch-group{visibility:hidden}
+
+#build-panel[data-fire-active=true] #build-compact-bar {display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:3px}
+#build-panel[data-fire-active=true] .build-selected {display:grid;grid-template-columns:20px minmax(0,1fr);min-width:0;gap:2px 4px;align-items:center}
+#build-panel[data-fire-active=true] .build-selected .icon {width:20px;height:20px}
+#build-fire-summary:not([hidden]) {grid-column:1/-1;line-height:1.2;font-size:.76rem;overflow-wrap:anywhere;color:var(--foam)}
+#build-panel[data-fire-active=true] #change-build-plan {min-height:44px;min-width:44px;max-width:112px;white-space:normal}
+#build-panel[data-fire-active=true][data-catalogue=compact] #build-catalogue {display:none}
+#build-panel[data-fire-active=true][data-catalogue=ouvert] .build-family-nav {position:sticky;top:0;z-index:1;background:#203638;margin-top:0}

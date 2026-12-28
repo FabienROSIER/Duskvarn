@@ -390,6 +390,18 @@ function carriedCarreletCap(s:State,site:CounterweightSite){
   return {target:lever,reach:CARRELET_REACH,label:'Support du carrelet',objective:'Contrepoids · monte-le au carrelet'};
 }
 
+/** Presentation of a held block. The route and optional station action are native. */
+export function carriedCounterweightPresentation(s:State){
+ if(!canHandleCable(s)||!heldCounterweight(s))return null;
+ const rel=s.carrelet!.state,guide=worldCableGuidance(s),controls=worldCableStatus(s),haul=worldCarreletStatus(s)?.haul;
+ let cableReason='';
+ if(controls.station==='source'){
+   const option=carreletCableOption(s,rel);
+   cableReason=option==='unrigged'?'Câble facultatif · bac non monté':option==='occupied'?'Bac occupé : transporte le bloc à bras':haul?.disabled?'Il manque 1 corde':haul?.action==='dispatch'?'Câble facultatif':'';
+ }
+ return {label:'Tu portes le bloc · à bras',guide,cableReason};
+}
+
 /** Global anchors and physical basket endpoints, cached with the immutable island chart. */
 export function worldCableRoute(s:State):CableRoute{
   const cached=cableGeometry.get(s.chart);
@@ -603,6 +615,11 @@ function constructionPayment(s:State,kind:Build,p:P,allowCrate:boolean){
     fromBag[k]-=fromCrate[k];
   }
   return {fromCable,fromBag,fromCrate,site};
+}
+/** Read only: same source selection as canPlace/place, never reserves or pays. */
+export function constructionShortfall(s:State,kind:Build,p:P,allowCrate:boolean){
+ const {fromBag}=constructionPayment(s,kind,p,allowCrate);
+ return Object.fromEntries(resources.map(k=>[k,Math.max(0,fromBag[k]-s.bag[k])])) as Bag;
 }
 export function constructionCrateText(s:State,kind:Build,p:P){
   return costText(constructionPayment(s,kind,p,true).fromCrate);
