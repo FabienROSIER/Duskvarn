@@ -5,6 +5,7 @@ import {selectedNativeMassifTravel,type NativeMassifTravel} from './adventure-ma
 import {consumeCommittedMassifTravelPreparation,inspectMountedMassifCommandRevision,beginMountedMassifCommandRevision,type MountedMassifCommandRevisionInspection} from './adventure-massif-commands.ts';
 import {consumeCommittedMassifRepairPreparation,inspectMountedMassifRepairRevision,beginMountedMassifRepairRevision,type MountedMassifRepairRevisionInspection} from './adventure-massif-repair-preparation.ts';
 import {consumeCommittedMassifCampPreparation,inspectMountedMassifCampRevision,beginMountedMassifCampRevision,type MountedMassifCampRevisionInspection} from './adventure-massif-camp-preparation.ts';
+import {consumeCommittedMassifCapePreparation,inspectMountedMassifCapeRevision,beginMountedMassifCapeRevision,type MountedMassifCapeRevisionInspection} from './adventure-massif-cape-preparation.ts';
 import {consumeCommittedMassifRevision,sameIdentifiedPair,isIdentifiedDentRepository,isIdentifiedMassifRepository,identifiedReposShareCatalogue,type SealedPair,type IdentifiedDentRepository,type IdentifiedMassifRepository} from './adventure-pair-store.ts';
 import {identityOf,sameIdentity,saveIdentifiedExpedition} from './adventure-codec.ts';
 import {captureFrozenNativeFacts} from './identified-native-facts.ts';
@@ -21,6 +22,9 @@ import type {Helm} from './navigation.ts';
 import {costs,type P} from './world.ts';
 import {parseIdentityEnvelope,proofOfSealed,type Identity} from './adventure-identity.ts';
 import {legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
+import {readNativeMassifChantierSave,saveExpedition} from './expedition-save.ts';
+import {previewNativeChantierCape} from './expedition-massif-craft.ts';
+import type {IdentifiedMassifCapeCandidate} from './adventure-massif-cape-preparation.ts';
 import type {AlpineAssetKey} from './alpine-assets.ts';
 export type IdentifiedMassifModelBinding=Readonly<{kind:'identified-massif-mounted';subject:CanonicalCandidateSubject;raw:string}>;
 export type MountedIdentifiedMassifOwner=Readonly<{identity:Identity;row:SealedPair;session:ExpeditionSession;lease:OwnerLease;claim:StageClaim;writerRef:object;repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;runtime:CanonicalRuntimeView;current():boolean;step(dt:number,helm:Helm,dir?:P,sprint?:boolean):boolean;interact():NativeResult;gather(id?:string):NativeResult;save():Promise<MassifMountedSaveOutcome>;close():Promise<MassifMountedCloseOutcome>;abandon():Promise<boolean>}>;
@@ -28,7 +32,7 @@ type NativeResult=Readonly<{ok:boolean;why:string}>;
 export type MassifMountedSaveOutcome=Readonly<{kind:'saved'|'unchanged';row:SealedPair}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
 type MountedMassifSaveInspection=Readonly<{kind:'save';repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;dentSourceRow:SealedPair;identity:Identity;row:SealedPair;raw:string;sourceRaw:string;session:ExpeditionSession;sourceSession:ExpeditionSession;owner:MountedIdentifiedMassifOwner;claim:StageClaim;lease:OwnerLease;writerRef:object;current():boolean;codecCurrent():boolean}>;
 export type MassifMountedCloseOutcome=Readonly<{kind:'closed';row:SealedPair}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
-export type MountedMassifRevisionInspection=MountedMassifSaveInspection|MountedMassifCommandRevisionInspection|MountedMassifRepairRevisionInspection|MountedMassifCampRevisionInspection;
+export type MountedMassifRevisionInspection=MountedMassifSaveInspection|MountedMassifCommandRevisionInspection|MountedMassifRepairRevisionInspection|MountedMassifCampRevisionInspection|MountedMassifCapeRevisionInspection;
 type Outcome=Readonly<{kind:'mounted';owner:MountedIdentifiedMassifOwner}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
 type Options={urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number};
 type Stage=ReturnType<typeof createIdentifiedMassifStaticStage>;
@@ -45,8 +49,8 @@ function accessRevision(ticket:unknown,repo:unknown,begin:boolean):MountedMassif
  try{if(!state.view.current())return null;if(begin)state.begun=true;return state.view;}catch{return null;}finally{state.checking=false;}
 }
 /** Disjoint actual issuer brands. Never fall back from a failed save ticket. */
-export function inspectMountedMassifRevision(ticket:unknown):MountedMassifRevisionInspection|null{return reference(ticket)&&revisions.has(ticket)?accessRevision(ticket,null,false):inspectMountedMassifCommandRevision(ticket)??inspectMountedMassifRepairRevision(ticket)??inspectMountedMassifCampRevision(ticket);}
-export function beginMountedMassifRevision(ticket:unknown,repo:unknown):MountedMassifRevisionInspection|null{return reference(ticket)&&revisions.has(ticket)?accessRevision(ticket,repo,true):beginMountedMassifCommandRevision(ticket,repo)??beginMountedMassifRepairRevision(ticket,repo)??beginMountedMassifCampRevision(ticket,repo);}
+export function inspectMountedMassifRevision(ticket:unknown):MountedMassifRevisionInspection|null{return reference(ticket)&&revisions.has(ticket)?accessRevision(ticket,null,false):inspectMountedMassifCommandRevision(ticket)??inspectMountedMassifRepairRevision(ticket)??inspectMountedMassifCampRevision(ticket)??inspectMountedMassifCapeRevision(ticket);}
+export function beginMountedMassifRevision(ticket:unknown,repo:unknown):MountedMassifRevisionInspection|null{return reference(ticket)&&revisions.has(ticket)?accessRevision(ticket,repo,true):beginMountedMassifCommandRevision(ticket,repo)??beginMountedMassifRepairRevision(ticket,repo)??beginMountedMassifCampRevision(ticket,repo)??beginMountedMassifCapeRevision(ticket,repo);}
 function refsOnly(a:Candidate){return !a.invalid&&a.phase!=='retired'&&a.pendingCurrent()&&bindings.get(a.binding)===a&&a.lease.current()&&a.lease.slot()===null&&claimBelongsToLease(a.claim,a.lease)&&a.claim.matches(a.identity.stageId,a.subject.session,a.writerRef)&&sameIdentity(identityOf(a.subject.session),a.identity);}
 function refs(a:Candidate){return refsOnly(a)&&a.facts();}
 function codec(a:Candidate){if(!refs(a))throw Error('Massif changé');const e=a.codec();if(!refs(a)||a.subject.session.cloches.world.j6?.version===2&&e.j6LiveLabCodec!==true)throw Error('Massif codec');return e;}
@@ -266,6 +270,50 @@ export function reserveMountedMassifCampSource(owner:unknown,quote:unknown,expli
   sealForPersistence:()=>{if(attempted||sourceRaw===undefined||routeUnsafe||!held()||!campPlanReady(a,record)||!held())return false;attempted=true;return true;},cancel});
  return Object.freeze({kind:'held',source});
 }
+/** The legacy Cape quote reads v11 only, so an actual identified owner
+ * obtains its bench/price quote on a strictly decoded, unbound native clone.
+ * Nothing is paid or shown by a quote. */
+function quoteNativeCapeRaw(raw:string,provider:ExpeditionCodecProvider){
+ const parsed=parseIdentityEnvelope(raw,'massif');if(parsed.kind!=='identified')return null;
+ const n=readNativeMassifChantierSave(parsed.payload,provider);
+ if(n.kind!=='composite'||identityOf(n.session)!==null||saveExpedition(n.session,provider)!==parsed.payload)return null;
+ return previewNativeChantierCape(n.session);
+}
+export function quoteMountedMassifCape(owner:unknown){
+ const denied=(why:string)=>Object.freeze({ok:false as const,why});
+ if(!reference(owner))return denied('Approche l’établi restauré.');const a=owners.get(owner);
+ if(!a||!playable(a)||a.owner!==owner||latestByLease.get(a.lease)!==a.owner)return denied('Rendu du chantier indisponible.');
+ const token=Object.freeze({});a.busy=token;try{
+  if(!presented(a))return denied('Rendu du chantier indisponible.');
+  const raw=saveIdentifiedExpedition(a.subject.session,()=>codec(a)),quote=quoteNativeCapeRaw(raw,()=>codec(a));
+  if(!quote||!presented(a))return denied('Carnet Chantier natif requis.');
+  if(!quote.ok)return denied(quote.why);
+  return Object.freeze({ok:true as const,why:quote.why,parts:Object.freeze(quote.parts.map(p=>Object.freeze({...p})))});
+ }catch{return denied('Cape indisponible.');}finally{if(a.busy===token)a.busy=undefined;}
+}
+export type HeldMassifCapeSource=Readonly<{owner:MountedIdentifiedMassifOwner;host:CanonicalAlpineHost;row:SealedPair;dentSourceRow:SealedPair;current(deep?:boolean):boolean;codec:ExpeditionCodecProvider;checkpointLive():string|null;verifyRoutes():Promise<boolean>;matchesBinding(binding:IdentifiedMassifModelBinding):boolean;prepareGear(ticket:IdentifiedMassifCapeCandidate):Promise<object|null>;gearReady(receipt:object,ticket:IdentifiedMassifCapeCandidate):boolean;sealForPersistence():boolean;cancel(preserveRecovery?:boolean):Promise<boolean>}>;
+type CapeReservation=Readonly<{kind:'held';source:HeldMassifCapeSource}>|Readonly<{kind:'refused'|'recovery'}>;
+export function reserveMountedMassifCapeSource(owner:unknown,explicit:boolean):CapeReservation{
+ const refused=Object.freeze({kind:'refused' as const}),recovery=Object.freeze({kind:'recovery' as const});
+ if(explicit!==true||!reference(owner)||!quoteMountedMassifCape(owner).ok)return refused;
+ const actual=owners.get(owner);if(!actual||!playable(actual)||actual.owner!==owner||latestByLease.get(actual.lease)!==actual.owner||!actual.model)return refused;const a=actual,model=actual.model;
+ const o=owner as MountedIdentifiedMassifOwner,claim=a.claim,row=a.row,historical=a.dentSourceRow,frame=a.frame,nonce=a.nonce,token=Object.freeze({});a.busy=token;
+ let revoked=false,checking=false,attempted=false,routeUnsafe=false,sourceRaw:string|undefined,cleanup:Promise<boolean>|undefined;
+ const exact=()=>!revoked&&a.phase==='active'&&!a.invalid&&a.busy===token&&!a.closing&&a.owner===o&&owners.get(o)===a&&latestByLease.get(a.lease)===o&&a.claim===claim&&a.model===model&&a.row===row&&a.dentSourceRow===historical&&a.frame===frame&&a.nonce===nonce&&refs(a);
+ const held=(deep=true)=>{if(checking)return false;checking=true;try{if(exact()&&presented(a,deep)&&exact())return true;}catch{}finally{checking=false;}revoked=true;return false;};
+ const liveCodec:ExpeditionCodecProvider=()=>{if(!held(false))throw Error('Cape Massif périmée');const e=codec(a);if(!held(false))throw Error('Cape Massif périmée');return e;};
+ const quoteReady=(raw:string)=>{const q=quoteNativeCapeRaw(raw,liveCodec);return !!q?.ok&&q.parts.length===2&&q.parts[0].key==='corde'&&q.parts[0].need===2&&q.parts[1].key==='fibre'&&q.parts[1].need===2;};
+ function recover(){revoked=true;a.invalid=true;if(a.busy===token)a.busy=undefined;return false;}
+ function checkpointLive(){try{if(!held())return null;if(sourceRaw!==undefined)return sourceRaw;const raw=saveIdentifiedExpedition(a.subject.session,liveCodec);if(!held()||!quoteReady(raw)||!held())return null;sourceRaw=raw;return raw;}catch{revoked=true;return null;}}
+ async function verifyRoutes(){try{const result=await readExactMassif(a.identity,row,historical,a.dentRepo,a.repo,held);if(result&&held())return true;}catch{}routeUnsafe=true;return false;}
+ function cancel(preserveRecovery=false){if(cleanup)return cleanup;cleanup=(async()=>{try{if(preserveRecovery||attempted||routeUnsafe||!held())return recover();const ok=await claim.run(async live=>live()&&await verifyRoutes()&&live()&&held());if(ok!==true||!held())return recover();a.busy=undefined;revoked=true;return true;}catch{return recover();}})();return cleanup;}
+ if(!held()){recover();return recovery;}
+ const source:HeldMassifCapeSource=Object.freeze({owner:o,host:a.host,row,dentSourceRow:historical,current:held,codec:liveCodec,checkpointLive,verifyRoutes,matchesBinding:binding=>binding===a.binding&&held(),
+  async prepareGear(ticket){if(!held())return null;const receipt=await model.prepareIdentifiedCape(ticket);return receipt&&held()&&model.identifiedCapeReady(receipt,ticket)&&held()?receipt:null;},
+  gearReady(receipt,ticket){return held()&&model.identifiedCapeReady(receipt,ticket)&&held();},
+  sealForPersistence:()=>{if(attempted||sourceRaw===undefined||routeUnsafe||!held()||!quoteReady(sourceRaw)||!held())return false;attempted=true;return true;},cancel});
+ return Object.freeze({kind:'held',source});
+}
 function closeMounted(a:Candidate):Promise<MassifMountedCloseOutcome>{
  if(a.closeJob)return a.closeJob;
  const refused=(reason:string):MassifMountedCloseOutcome=>Object.freeze({kind:'refused',reason});
@@ -337,6 +385,32 @@ export async function mountCommittedMassifTravel(result:unknown,ticket:unknown,p
  * function (no additional async wrapper can publish before caller ACK). */
 export async function mountCommittedMassifRepair(result:unknown,ticket:unknown,prepared:unknown,options:Options={}):Promise<Outcome>{
  const cut=await consumeCommittedMassifRepairPreparation(result,ticket,prepared);if(cut.kind!=='cut')return Object.freeze({kind:cut.kind,reason:cut.reason});
+ const c=cut.context,old=owners.get(c.owner);
+ const refusedAfterConsume=async(reason:string):Promise<Outcome>=>{await c.abortBeforeRetire();return Object.freeze({kind:'recovery',reason});};
+ if(!old||old.owner!==c.owner||old.phase!=='active'||old.row!==c.previous||old.lease!==c.lease||old.claim!==c.claim||old.writerRef!==c.writerRef||old.repo!==c.repo||old.dentRepo!==c.dentRepo||!sameIdentity(old.identity,c.identity)||!sameIdentifiedPair(old.dentSourceRow,c.historical)||!c.beforeRetire())return refusedAfterConsume('source-cut');
+ // Capture the actual underlying provider and page lifetime while the old
+ // owner is still held; never use its source-bound codec after terminal cut.
+ const {host,lease,codec:provider,pendingCurrent:pageCurrent}=old,current=()=>c.current()&&pageCurrent();
+ if(!current()||!c.markRetiring())return refusedAfterConsume('source-cut');
+ // The actual old owner/claim become terminal synchronously before teardown
+ // callbacks; retain the SAME adventure lease only on successful real drain.
+ const retired=await retireCandidate(old,'retain'),disposed=c.disposePreview();
+ const failed=async(reason:string):Promise<Outcome>=>{c.finish();try{lease.retire();await lease.releaseAfterRetire();}catch{}return Object.freeze({kind:'recovery',reason});};
+ if(!retired||!disposed||!current()||!lease.current()||lease.slot()!==null)return failed('source-retirement');
+ const mounted=await installFreshMassif({host,lease,provider,identity:c.identity,row:c.row,sourceRow:c.historical,dentRepo:c.dentRepo,massifRepo:c.repo,current,finish:c.finish},options);
+ if(mounted.kind==='mounted'){
+  // Same true asynchronous publication boundary as D3 and D5; pending old
+  // offer cancellation is live until the actual new frame/claim is published.
+  if(!current()||!mounted.owner.current()||!current()||!mounted.owner.claim.current()||!mounted.owner.lease.current()){
+   c.finish();const a=owners.get(mounted.owner);if(a)await retireCandidate(a);return Object.freeze({kind:'recovery',reason:'post-install-authority'});
+  }
+  c.finish();latestByLease.set(mounted.owner.lease,mounted.owner);
+ }
+ return mounted;
+}
+/** Narrow Cape-only equipped cut, real fresh installer draws the actual gear. */
+export async function mountCommittedMassifCape(result:unknown,ticket:unknown,prepared:unknown,options:Options={}):Promise<Outcome>{
+ const cut=await consumeCommittedMassifCapePreparation(result,ticket,prepared);if(cut.kind!=='cut')return Object.freeze({kind:cut.kind,reason:cut.reason});
  const c=cut.context,old=owners.get(c.owner);
  const refusedAfterConsume=async(reason:string):Promise<Outcome>=>{await c.abortBeforeRetire();return Object.freeze({kind:'recovery',reason});};
  if(!old||old.owner!==c.owner||old.phase!=='active'||old.row!==c.previous||old.lease!==c.lease||old.claim!==c.claim||old.writerRef!==c.writerRef||old.repo!==c.repo||old.dentRepo!==c.dentRepo||!sameIdentity(old.identity,c.identity)||!sameIdentifiedPair(old.dentSourceRow,c.historical)||!c.beforeRetire())return refusedAfterConsume('source-cut');
