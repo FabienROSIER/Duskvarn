@@ -14,11 +14,10 @@ for(const mobile of [false,true])test('actual compiled normal HUD borrow, gather
  const page=await context.newPage();const rows=await returnedPair(A);console.log('real native recorded return steps',rows.steps);
  try{await seed(page,rows);await borrowed(page);expect(sameIdentifiedPair((await physical(page,DENT))[0],rows.dent)).toBe(true);
  await page.evaluate(()=>{const s=Storage.prototype,g=s.getItem,set=s.setItem,remove=s.removeItem;const slots=(k:string)=>/^duskvarn-(?:identity-)?(?:j6-lab-)?v[12]-[123](?:-backup)?$/.test(k);(window as any).__slotCalls=[];s.getItem=function(k){if(slots(k))(window as any).__slotCalls.push('read:'+k);return g.call(this,k);};s.setItem=function(k,v){if(slots(k))(window as any).__slotCalls.push('write:'+k);return set.call(this,k,v);};s.removeItem=function(k){if(slots(k))(window as any).__slotCalls.push('remove:'+k);return remove.call(this,k);};});
- const click=async(sel:string)=>{const b=page.locator(sel);if(mobile)await b.tap();else await b.click();};
+ const click=async(sel:string)=>{await expect(page.locator('#save')).toBeEnabled({timeout:30000});const b=page.locator(sel);if(mobile)await b.tap();else await b.click();};
  await click('#gather');await expect(page.locator('#inventory')).toContainText('Pierre 4');await expect.poll(async()=>decode((await physical(page,MASSIF))[0]).bag.pierre,{timeout:30000}).toBe(4);
  await click('#gather');await expect(page.locator('#inventory')).toContainText('Pierre 5');await expect.poll(async()=>decode((await physical(page,MASSIF))[0]).bag.pierre,{timeout:30000}).toBe(5);
- await click('#craft');await expect(page.locator('[data-recipe="axe"]')).toBeEnabled();await click('[data-recipe="axe"]');await expect(page.locator('[data-recipe="axe"]')).toContainText('Équipé',{timeout:30000});await click('#close-book');
- await expect.poll(async()=>decode((await physical(page,MASSIF))[0]).axe,{timeout:30000}).toBe(true);
+ await click('#craft');await expect(page.locator('[data-recipe="axe"]')).toBeEnabled();await click('[data-recipe="axe"]');await expect(page.locator('[data-recipe="axe"]')).toContainText('Équipé',{timeout:30000});await expect.poll(async()=>decode((await physical(page,MASSIF))[0]).axe,{timeout:30000}).toBe(true);await click('#close-book');
  await click('#build');await expect(page.locator('#build-panel')).toBeVisible();await click('#rotate');await expect(page.locator('#place')).toBeEnabled();await click('#place');await expect(page.locator('#build-panel')).toBeHidden();
  await expect.poll(async()=>decode((await physical(page,MASSIF))[0]).buildings.some(b=>b.kind==='feu'),{timeout:30000}).toBe(true);
  const before=decode((await physical(page,MASSIF))[0]);

@@ -40,7 +40,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
  }
  function label(b:HTMLButtonElement,text:string){if(b.textContent!==text)b.textContent=text;}
  function render(){
-  const state=app.snapshot(),idle=state.phase==='idle',active=state.phase==='active',recovery=state.phase==='recovery',show=!idle&&state.phase!=='disposed',s=state.session;
+  const state=app.snapshot(),idle=state.phase==='idle',active=state.phase==='active',recovery=state.phase==='recovery',show=!idle&&state.phase!=='borrowed'&&state.phase!=='disposed',s=state.session;
   entry.hidden=!idle||!app.entryAvailable();entryButton.disabled=!idle;entryButton.textContent=idle&&state.notice&&!ports.title()?state.notice:'Vers la Dent Blanche';
   resume.hidden=!idle||!ports.title();
   if(!resume.hidden){rowList(state.entries);if(!touched&&state.entries.length)expanded=true;shell.reflectPanel(expanded,!!ports.requestJ6&&app.needsJ6());filePanel.hidden=!expanded;confirmCopy.hidden=cancelCopy.hidden=!expanded||!pendingCopy;confirmCopy.disabled=cancelCopy.disabled=launching||refreshing||!pendingCopy;fileInput.disabled=archiveStage.disabled=launching||refreshing;fileConfirm.disabled=launching||refreshing||!pendingFile||archiveStage.value!=='dent'&&archiveStage.value!=='massif';fileStatus.hidden=!expanded;fileStatus.textContent=uiNotice||state.notice;refresh.disabled=launching||refreshing;for(const b of rows.querySelectorAll<HTMLButtonElement>('button')){const a=rowActions.get(b);b.disabled=launching||refreshing||!a;}retryJ6.disabled=launching||refreshing;}
@@ -146,5 +146,5 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
  function pagehide(){pendingCopy=null;pendingFile=null;fileInput.value='';clearControls();journalOpen=false;app.pagehide();render();}
  function dispose(){pagehide();shell.dispose();}
  render();
- return Object.freeze({ordinaryFrame,frame,input,suspend,nativeCommandDefault,pagehide,dispose,blocksOrdinary:app.blocksOrdinary,ownsFrame:app.ownsFrame});
+ return Object.freeze({ordinaryFrame,frame,input,suspend,nativeCommandDefault,pagehide,dispose,finishBorrowed:app.finishBorrowed,blocksOrdinary:app.blocksOrdinary,ownsFrame:app.ownsFrame});
 }
