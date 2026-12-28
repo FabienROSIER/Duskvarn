@@ -1,0 +1,64 @@
+name: A2 exact voyage HUD correction strict actual browser
+on:
+  push:
+    branches: [dot/a2-voyage-green-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - file: passe-reprise-visible
+            expected: 3
+          - file: passe-retour-inventaire
+            expected: 2
+          - file: repli-cale-passes
+            expected: 4
+          - file: comparateur-court
+            expected: 8
+          - file: a2-thermal-trend
+            expected: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = 1e494747193076cfe8bb809f7ca751f5020fe209
+          test "$(git rev-parse HEAD:src)" = 1b7e8250909178d6daec64ffd0d5d6e171834aed
+          test "$(git rev-parse HEAD:tests)" = 3c72aa9f4c12edac4f8f6fd873a11ae03674a1c5
+          git diff --exit-code HEAD^ -- src tests index.html public package.json package-lock.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          FILE: ${{ matrix.file }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: voyage-report.json
+        run: npx playwright test "tests/$FILE.spec.ts" --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure
+      - env:
+          EXPECTED: ${{ matrix.expected }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'; import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('voyage-report.json','utf8')), expected=Number(process.env.EXPECTED);
+          assert.equal(r.stats.expected,expected); assert.equal(r.stats.unexpected,0); assert.equal(r.stats.flaky,0); assert.equal(r.stats.skipped,0);
+          const found=[];const walk=s=>{for(const t of s.specs??[])for(const v of t.tests??[]){assert.equal(v.status,'expected');assert.equal(v.expectedStatus,'passed');assert.equal(v.results.length,1);assert.equal(v.results[0].status,'passed');assert.equal(v.results[0].retry,0);found.push(t.file+':'+t.line+':'+t.title+':'+v.projectName);}for(const n of s.suites??[])walk(n);};for(const s of r.suites)walk(s);
+          assert.equal(found.length,expected);assert.equal(new Set(found).size,expected);
+          console.log(JSON.stringify({expected,actual:r.stats,uniqueCases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-voyage-green-${{ matrix.file }}
+          path: |
+            voyage-report.json
+            test-results/
+          if-no-files-found: warn
