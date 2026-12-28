@@ -52,6 +52,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts&{managedTi
  function cancelField(){clearField();clearControls();render();}
 
  const rowActions=new WeakMap<HTMLButtonElement,{kind:'resume'|'export'|'preserve'|'archive'|'copy';token:AlpineSelection;selected?:'primary'|'backup';sourceLabel?:string}>();
+ let managerReading=false;
  let pendingCopy:{token:AlpineSelection;selected:'primary'|'backup';sourceLabel:string}|null=null,copyReservation:TitleUiReservation|null=null,readJob:Promise<readonly IdentifiedAlpineEntry[]|null>|null=null,titleReadEpoch=0;
  const managedButtons=new Set<HTMLButtonElement>();
  const endCopyReservation=()=>{if(copyReservation)managed?.gate.release(copyReservation);copyReservation=null;};
@@ -83,7 +84,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts&{managedTi
   entry.hidden=!idle||!app.entryAvailable();entryButton.disabled=!idle;entryButton.textContent=idle&&state.notice&&!ports.title()?state.notice:'Vers la Dent Blanche';
   resume.hidden=!idle||!ports.title()||!!managed&&!managed.dialog.open;
   if(managed){
-   const foreign=!managed.gate.permits('alpine'),busy=launching||refreshing||foreign;for(const b of managedButtons){if(!b.isConnected){managedButtons.delete(b);continue;}b.disabled=busy||!!pendingCopy||!rowActions.has(b);}
+   const foreign=!managed.gate.permits('alpine'),busy=launching||refreshing||managerReading||foreign;for(const b of managedButtons){if(!b.isConnected){managedButtons.delete(b);continue;}b.disabled=busy||!!pendingCopy||!rowActions.has(b);}
    if(!resume.hidden){shell.reflectPanel(true,!!ports.requestJ6&&app.needsJ6());fold.hidden=true;rows.hidden=true;filePanel.hidden=false;fileStatus.hidden=false;fileStatus.textContent=uiNotice||state.notice;fileInput.disabled=archiveStage.disabled=busy||!!pendingCopy;fileConfirm.disabled=busy||!!pendingCopy||!pendingFile||archiveStage.value!=='dent'&&archiveStage.value!=='massif';refresh.disabled=retryJ6.disabled=busy||!!pendingCopy;confirmCopy.hidden=cancelCopy.hidden=!pendingCopy;confirmCopy.disabled=cancelCopy.disabled=busy||!pendingCopy;}
   }else if(!resume.hidden){rowList(state.entries);if(!touched&&state.entries.length)expanded=true;shell.reflectPanel(expanded,!!ports.requestJ6&&app.needsJ6());filePanel.hidden=!expanded;confirmCopy.hidden=cancelCopy.hidden=!expanded||!pendingCopy;confirmCopy.disabled=cancelCopy.disabled=launching||refreshing||!pendingCopy;fileInput.disabled=archiveStage.disabled=launching||refreshing;fileConfirm.disabled=launching||refreshing||!pendingFile||archiveStage.value!=='dent'&&archiveStage.value!=='massif';fileStatus.hidden=!expanded;fileStatus.textContent=uiNotice||state.notice;refresh.disabled=launching||refreshing;for(const b of rows.querySelectorAll<HTMLButtonElement>('button')){const a=rowActions.get(b);b.disabled=launching||refreshing||!a;}retryJ6.disabled=launching||refreshing;}
   overlay.hidden=!show;document.body.classList.toggle('alpine-active',show);
@@ -133,7 +134,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts&{managedTi
  }
  function launchTitle(work:()=>Promise<unknown>,scope:TitleUiScope='manager',existing?:TitleUiReservation|null,settled?:(current:boolean)=>boolean){
   if(!managed){launch(work);return true;}
-  if(launching||refreshing||!ports.title()||scope==='manager'&&!managed.dialog.open)return false;
+  if(launching||refreshing||managerReading||!ports.title()||scope==='manager'&&!managed.dialog.open)return false;
   const token=existing??managed.gate.reserve('alpine',scope);if(!token||!managed.gate.current(token))return false;
   if(copyReservation===token)copyReservation=null;
   let current=false;
@@ -149,7 +150,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts&{managedTi
   refreshing=true;const e=++titleReadEpoch;render();const job=app.refreshRows().then(value=>{if(e===titleReadEpoch&&!app.blocksOrdinary()&&ports.title()){listed=value;return value;}return null;}).catch(()=>null).finally(()=>{if(readJob===job){readJob=null;refreshing=false;render();}});readJob=job;return job;
  }
  function resetTitleView(){pendingCopy=null;endCopyReservation();pendingFile=null;fileInput.value='';uiNotice='';managedButtons.clear();titleReadEpoch++;readJob=null;refreshing=false;app.invalidateTitleCatalogue();render();}
- const titleCatalogue:AlpineTitleAdapter=Object.freeze({read:readTitle,row:entryRow,reset:resetTitleView,resume:resumeTitleToken});
+ const titleCatalogue:AlpineTitleAdapter=Object.freeze({read:readTitle,row:entryRow,reset:resetTitleView,resume:resumeTitleToken,setManagerReading(reading:boolean){managerReading=reading;render();}});
  function dispatch(action:string){
   const state=app.snapshot();if(action==='field-journal-close'&&journalOpen){journalOpen=false;clearControls();render();fieldJournal.focus({preventScroll:true});return;}
   if(journalOpen)return;
@@ -178,7 +179,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts&{managedTi
  }
  entryButton.addEventListener('click',()=>{if(!entryButton.disabled)launch(()=>app.enterDent());});
  (managed?.dialog??resume).addEventListener('click',e=>{
-  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;if(!b||b.disabled||launching||refreshing||app.snapshot().phase!=='idle'||managed&&(!managed.dialog.open||!managed.gate.permits('alpine')))return;
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;if(!b||b.disabled||launching||refreshing||managerReading||app.snapshot().phase!=='idle'||managed&&(!managed.dialog.open||!managed.gate.permits('alpine')))return;
   const selected=rowActions.get(b);if(managed&&!selected&&!resume.contains(b))return;
   if(selected?.kind==='copy'&&selected.selected&&selected.sourceLabel){if(managed){copyReservation=managed.gate.reserve('alpine','manager');if(!copyReservation)return;}pendingCopy={token:selected.token,selected:selected.selected,sourceLabel:selected.sourceLabel};uiNotice='Créer une aventure indépendante depuis '+(selected.selected==='primary'?'la version principale':'la copie de secours')+' de « '+selected.sourceLabel+' » ? L’original et ses suites resteront intacts. Reprise distincte depuis le titre.';render();confirmCopy.focus({preventScroll:false});return;}
   if(b===cancelCopy){pendingCopy=null;endCopyReservation();uiNotice='Copie annulée.';render();return;}
@@ -191,7 +192,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts&{managedTi
   const action=b.dataset.alpineAction;
   if(action==='toggle-resume'){touched=true;expanded=!expanded;render();}else if(action==='refresh')refreshRows();else if(action==='retry-j6')launchTitle(async()=>{const ok=await app.retryJ6();listed=app.snapshot().entries;uiNotice=ok?'Modèles Mezzanine disponibles.':'Modèles Mezzanine indisponibles · carnets conservés.';});
  });
- fileInput.addEventListener('change',()=>{pendingFile=fileInput.files?.[0]??null;uiNotice='';render();});archiveStage.addEventListener('change',render);
+ fileInput.addEventListener('change',()=>{if(managerReading){fileInput.value='';return;}pendingFile=fileInput.files?.[0]??null;uiNotice='';render();});archiveStage.addEventListener('change',render);
  function namedButton(event:Event){return event.target instanceof Element?event.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;}
  function nativeCommandDefault(event:Event){
   if(journalOpen&&event.target instanceof Node&&journalPanel.contains(event.target)&&['touchmove','pointermove','wheel','touchstart','touchend'].includes(event.type))return true;
