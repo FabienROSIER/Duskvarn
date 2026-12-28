@@ -1,0 +1,31 @@
+import {test,expect,type Locator} from '@playwright/test';
+import {premierFoyerSansHache} from '../../tests/foyer-avant-hache-fixture.ts';
+import {jusqua} from '../../tests/premiere-nuit-fixture.ts';
+import {serialize,restore,navigationUnlocked} from '../../src/world.ts';
+import {parseIdentityEnvelope} from '../../src/adventure-identity.ts';
+import {readIdentifiedClochesSession} from '../../src/adventure-codec.ts';
+test('actual new game choice no compulsory axe; natural starting goal and actual harvest native label',async({page},info)=>{
+ const enter=(b:Locator)=>info.project.name==='mobile'?b.tap():b.click();
+ await page.goto('/');await expect(page.locator('#start')).toBeEnabled({timeout:45000});await enter(page.locator('#start'));await expect(page.locator('#intro')).toBeHidden({timeout:45000});
+ await expect(page.locator('#objective')).toHaveText('La nuit sera froide. Un feu à l’abri aide à tenir.');
+ await expect(page.locator('#notice')).toContainText('Une hache peut faciliter la récolte.');
+ await expect(page.locator('#build')).toBeEnabled();await expect(page.locator('#craft')).toBeEnabled();
+ await page.screenshot({path:info.outputPath('first-choice.png')});
+});
+test('actual title accepts a genuine no-axe first-night fire checkpoint and displays neutral dawn',async({page},info)=>{
+ const enter=(b:Locator)=>info.project.name==='mobile'?b.tap():b.click(),s=premierFoyerSansHache(42);jusqua(s,899.75);const raw=serialize(s);
+ expect(s.axe).toBe(false);expect(navigationUnlocked(s)).toBe(false);
+ await page.addInitScript(raw=>{if(localStorage.getItem('duskvarn-v1-1')===null)localStorage.setItem('duskvarn-v1-1',raw);},raw);
+ await page.goto('/');await expect(page.locator('#intro')).toBeVisible();await enter(page.locator('#manage-saves'));
+ await enter(page.locator('#carnet-list section[data-namespace="legacy"][data-slot="1"]').getByRole('button',{name:'Copier la version principale'}));
+ await enter(page.getByRole('button',{name:'Créer la copie dans le carnet 1'}));
+ await expect(page.locator('#carnet-message')).toContainText('Copie indépendante enregistrée');
+ const resume=page.locator('#carnet-list section[data-namespace="identified"][data-slot="1"]').getByRole('button',{name:'Reprendre au Rivage',exact:true});await expect(resume).toBeEnabled();await enter(resume);
+ await expect(page.locator('#intro')).toBeHidden({timeout:45000});
+ await expect(page.locator('#notice')).toContainText('Le jour se lève. Le canot peut partir.');
+ await expect(page.locator('#objective')).toContainText('Première aube');
+ await page.screenshot({path:info.outputPath('neutral-dawn.png')});
+ await enter(page.locator('#pause'));await enter(page.locator('#save'));await expect(page.locator('#pause-feedback')).toContainText('enregistrée');
+ const after=await page.evaluate(()=>({raw:localStorage.getItem('duskvarn-identity-v1-1'),legacy:localStorage.getItem('duskvarn-v1-1')}));
+ expect(after.legacy).toBe(raw);const restored=readIdentifiedClochesSession(after.raw!);expect(restored).not.toBeNull();expect(restored!.world.axe).toBe(false);expect(navigationUnlocked(restored!.world)).toBe(true);
+});
