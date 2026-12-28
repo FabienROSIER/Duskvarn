@@ -28,7 +28,7 @@ export type IdentifiedMassifModelBinding=Readonly<{kind:'identified-massif-mount
 export type MountedIdentifiedMassifOwner=Readonly<{identity:Identity;row:SealedPair;session:ExpeditionSession;lease:OwnerLease;claim:StageClaim;writerRef:object;repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;runtime:CanonicalRuntimeView;current():boolean;step(dt:number,helm:Helm,dir?:P,sprint?:boolean):boolean;interact():NativeResult;gather(id?:string):NativeResult;save():Promise<MassifMountedSaveOutcome>;close():Promise<MassifMountedCloseOutcome>;abandon():Promise<boolean>}>;
 type NativeResult=Readonly<{ok:boolean;why:string}>;
 export type MassifMountedSaveOutcome=Readonly<{kind:'saved'|'unchanged';row:SealedPair}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
-type MountedMassifSaveInspection=Readonly<{kind:'save';repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;dentSourceRow:SealedPair;identity:Identity;row:SealedPair;raw:string;sourceRaw:string;session:ExpeditionSession;sourceSession:ExpeditionSession;owner:MountedIdentifiedMassifOwner;claim:StageClaim;lease:OwnerLease;writerRef:object;current():boolean;codecCurrent():boolean}>;
+type MountedMassifSaveInspection=Readonly<{kind:'save';repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;dentSourceRow:SealedPair;identity:Identity;row:SealedPair;raw:string;sourceRaw:string;session:ExpeditionSession;sourceSession:ExpeditionSession;owner:MountedIdentifiedMassifOwner|BorrowedIdentifiedMassifOwner;claim:StageClaim;lease:OwnerLease;writerRef:object;current():boolean;codecCurrent():boolean}>;
 export type MassifMountedCloseOutcome=Readonly<{kind:'closed';row:SealedPair}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
 export type MountedMassifRevisionInspection=MountedMassifSaveInspection|MountedMassifCommandRevisionInspection|MountedMassifRepairRevisionInspection|MountedMassifCampRevisionInspection;
 type Outcome=Readonly<{kind:'mounted';owner:MountedIdentifiedMassifOwner}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
@@ -297,11 +297,11 @@ export function reserveMountedMassifCampSource(owner:unknown,quote:unknown,expli
 /** Actual exclusive ordinary input authority, not a save ticket or frozen frame.
  * The future main port may mutate this same native session through normal
  * world actions, and must separately freeze and qualify every durable CAS. */
-export type BorrowedIdentifiedMassifOwner=Readonly<{identity:Identity;row:SealedPair;session:ExpeditionSession;lease:OwnerLease;claim:StageClaim;writerRef:object;repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;current():boolean;abandon():Promise<boolean>;invalidatePage():Promise<boolean>}>;
-type BorrowedMassifState={owner:BorrowedIdentifiedMassifOwner;session:ExpeditionSession;core:ExpeditionSession['cloches'];world:ExpeditionSession['cloches']['world'];identity:Identity;lease:OwnerLease;claim:StageClaim;writerRef:object;row:SealedPair;dentSourceRow:SealedPair;repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;host:CanonicalAlpineHost;renderer:IdentifiedOrdinaryRenderCheckpoint;binding:IdentifiedOrdinaryRenderBinding;rendererCurrent:()=>boolean;pageCurrent:()=>boolean;provider:ExpeditionCodecProvider;retired:boolean;retirement?:Promise<boolean>};
+export type BorrowedIdentifiedMassifOwner=Readonly<{identity:Identity;row:SealedPair;session:ExpeditionSession;lease:OwnerLease;claim:StageClaim;writerRef:object;repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;current():boolean;busy():boolean;save():Promise<MassifMountedSaveOutcome>;close():Promise<MassifMountedCloseOutcome>;abandon():Promise<boolean>;invalidatePage():Promise<boolean>}>;
+type BorrowedMassifState={owner:BorrowedIdentifiedMassifOwner;session:ExpeditionSession;core:ExpeditionSession['cloches'];world:ExpeditionSession['cloches']['world'];identity:Identity;lease:OwnerLease;claim:StageClaim;writerRef:object;row:SealedPair;dentSourceRow:SealedPair;repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;host:CanonicalAlpineHost;renderer:IdentifiedOrdinaryRenderCheckpoint;binding:IdentifiedOrdinaryRenderBinding;rendererCurrent:()=>boolean;pageCurrent:()=>boolean;provider:ExpeditionCodecProvider;retired:boolean;invalid:boolean;busy?:object;closing?:object;saveJob?:Promise<MassifMountedSaveOutcome>;closingPrior?:Promise<MassifMountedSaveOutcome>;closeJob?:Promise<MassifMountedCloseOutcome>;retirement?:Promise<boolean>};
 const borrowedOwners=new WeakMap<object,BorrowedMassifState>(),latestBorrowedByLease=new WeakMap<OwnerLease,BorrowedIdentifiedMassifOwner>();
 function borrowedCurrent(a:BorrowedMassifState){try{
- const exact=()=>!a.retired&&borrowedOwners.get(a.owner)===a&&latestBorrowedByLease.get(a.lease)===a.owner&&a.owner.session===a.session&&a.session.cloches===a.core&&a.core.world===a.world&&sameIdentity(identityOf(a.session),a.identity)&&a.lease.current()&&a.lease.slot()===null&&claimBelongsToLease(a.claim,a.lease)&&a.claim.matches(a.identity.stageId,a.session,a.writerRef)&&!!presentationNativeAlpineBorrowable(a.session);
+ const exact=()=>!a.retired&&!a.invalid&&borrowedOwners.get(a.owner)===a&&latestBorrowedByLease.get(a.lease)===a.owner&&a.owner.session===a.session&&a.session.cloches===a.core&&a.core.world===a.world&&sameIdentity(identityOf(a.session),a.identity)&&a.lease.current()&&a.lease.slot()===null&&claimBelongsToLease(a.claim,a.lease)&&a.claim.matches(a.identity.stageId,a.session,a.writerRef)&&!!presentationNativeAlpineBorrowable(a.session);
  return exact()&&a.pageCurrent()&&a.rendererCurrent()&&exact();
  }catch{return false;}}
 export function inspectBorrowedIdentifiedMassif(owner:unknown):BorrowedIdentifiedMassifOwner|null{const a=reference(owner)?borrowedOwners.get(owner):undefined;return a&&borrowedCurrent(a)?a.owner:null;}
@@ -310,6 +310,60 @@ function retireBorrowedMassif(a:BorrowedMassifState):Promise<boolean>{
  a.retired=true;latestBorrowedByLease.delete(a.lease);borrowedOwners.delete(a.owner);a.claim.retire();a.lease.retire();
  let display=true;try{a.renderer.retire(a.binding);}catch{display=false;}
  a.retirement=(async()=>{try{return await a.lease.releaseAfterRetire()&&display;}catch{return false;}})();return a.retirement;
+}
+/** Same private save-ticket issuer as the canonical Massif. The ordinary
+ * main must hold input/RAF while busy; any real native mutation across this
+ * frozen operation invalidates the ticket rather than refreshing the facts. */
+function saveBorrowedMassif(a:BorrowedMassifState,closeToken?:object):Promise<MassifMountedSaveOutcome>{
+ const refused=(reason:string):MassifMountedSaveOutcome=>Object.freeze({kind:'refused',reason});
+ if(a.retired||a.invalid||a.busy||a.closing!==closeToken||borrowedOwners.get(a.owner)!==a||latestBorrowedByLease.get(a.lease)!==a.owner)return Promise.resolve(refused('not-current'));
+ const token=Object.freeze({}),owner=a.owner,row=a.row,session=a.session;let ticket:object|undefined,proof:IdentifiedOrdinaryRenderReceipt|null=null;
+ // Reserve and capture the complete native graph before invoking any callback.
+ a.busy=token;const facts=captureFrozenNativeFacts(session);
+ let settle!:(out:MassifMountedSaveOutcome)=>void;const job=new Promise<MassifMountedSaveOutcome>(resolve=>{settle=resolve;});a.saveJob=job;
+ let revoked=false,checking=false;
+ const owned=()=>!revoked&&a.busy===token&&a.saveJob===job&&a.owner===owner&&a.row===row&&a.session===session&&
+  (a.closing===closeToken||closeToken===undefined&&a.closing!==undefined&&a.closingPrior===job)&&!!facts?.()&&borrowedCurrent(a)&&!!facts?.();
+ const admission=(frame:boolean)=>{if(checking)return null;checking=true;try{
+  const exact=()=>owned()&&(!frame||!!proof&&a.renderer.current(a.binding,proof))&&owned();
+  if(exact()){const e=a.provider(),ready=a.world.j6?.version!==2||e.j6LiveLabCodec===true;if(ready&&exact())return e;}
+ }catch{}finally{checking=false;}revoked=true;return null;};
+ const current=()=>!!admission(true),codec:ExpeditionCodecProvider=()=>{const e=admission(true);if(!e)throw Error('Carnet ordinaire périmé');return e;};
+ const recovery=(reason:string):MassifMountedSaveOutcome=>Object.freeze({kind:'recovery',reason});
+ const execute=async():Promise<MassifMountedSaveOutcome>=>{try{
+  if(!facts||!admission(false))return recovery('authority');
+  proof=await a.renderer.prepare(a.binding);if(!proof||!current())return recovery('presentation');
+  const raw=saveIdentifiedExpedition(session,codec);if(!current())return recovery('authority');
+  ticket=Object.freeze({});const view:MountedMassifSaveInspection=Object.freeze({kind:'save',repo:a.repo,dentRepo:a.dentRepo,dentSourceRow:a.dentSourceRow,identity:a.identity,row,raw,sourceRaw:raw,session,sourceSession:session,owner,claim:a.claim,lease:a.lease,writerRef:a.writerRef,current,codecCurrent:current});
+  revisions.set(ticket,{view,begun:false,checking:false});const result=await a.repo.reviseMounted(ticket);if(result.kind!=='committed')return recovery(result.reason);
+  if(!current())return recovery('authority');const ack=consumeCommittedMassifRevision(result,ticket,a.repo);
+  if(!ack||ack.kind!=='save'||ack.owner!==owner||ack.session!==session||ack.sourceSession!==session||!sameIdentifiedPair(ack.dentSourceRow,a.dentSourceRow)||!sameIdentifiedPair(ack.previous,row)||!sameIdentity(ack.identity,a.identity)||!sameIdentifiedPair(ack.row,result.row)||ack.row.primary!==raw||!current())return recovery('ack');
+  // Even an actual ACK must survive the outer async publication boundary.
+  return Object.freeze({kind:ack.unchanged?'unchanged':'saved',row:ack.row});
+ }catch{return recovery('error');}};
+ const finish=(out:MassifMountedSaveOutcome)=>{
+  try{if(out.kind==='saved'||out.kind==='unchanged'){if(!current())out=recovery('authority');else a.row=out.row;}}
+  catch{out=recovery('authority');}
+  finally{if(ticket)revisions.delete(ticket);if(out.kind==='recovery'){a.invalid=true;if(!a.retired&&latestBorrowedByLease.get(a.lease)===owner)try{a.renderer.invalidate();}catch{}}if(a.busy===token)a.busy=undefined;if(a.saveJob===job)a.saveJob=undefined;}
+  settle(out);
+ };
+ void execute().then(finish,()=>finish(recovery('error')));return job;
+}
+function closeBorrowedMassif(a:BorrowedMassifState):Promise<MassifMountedCloseOutcome>{
+ if(a.closeJob)return a.closeJob;
+ if(a.invalid)return Promise.resolve(Object.freeze({kind:'recovery',reason:'authority'}));
+ if(a.retired||a.closing||a.busy&&!a.saveJob||borrowedOwners.get(a.owner)!==a||latestBorrowedByLease.get(a.lease)!==a.owner)return Promise.resolve(Object.freeze({kind:'refused',reason:'not-current'}));
+ const token=Object.freeze({}),pending=a.saveJob;a.closing=token;a.closingPrior=pending;
+ const recovery=(reason:string):MassifMountedCloseOutcome=>{a.invalid=true;return Object.freeze({kind:'recovery',reason});};
+ const current=()=>a.closing===token&&borrowedCurrent(a);
+ const execute=async():Promise<MassifMountedCloseOutcome>=>{try{
+  if(pending){const saved=await pending;if('reason'in saved)return recovery(saved.reason);}
+  if(!current())return recovery('authority');const final=await saveBorrowedMassif(a,token);
+  if('reason'in final)return recovery(final.reason);
+  if(!current()||a.row!==final.row)return recovery('ack');
+  const row=final.row;if(!await retireBorrowedMassif(a))return recovery('release');return Object.freeze({kind:'closed',row});
+ }catch{return recovery('error');}finally{if(a.closing===token){a.closing=undefined;a.closingPrior=undefined;}}};
+ const job=Promise.resolve().then(execute);a.closeJob=job;return job;
 }
 type OrdinaryBorrowOutcome=Readonly<{kind:'borrowed';owner:BorrowedIdentifiedMassifOwner}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
 /** One-shot actual source hold. No legacy slot, no second world, no write. */
@@ -362,8 +416,8 @@ export function createIdentifiedMassifOrdinaryBorrow(owner:unknown,renderer:unkn
    });
    if(mounted!==true||!proof||!target()||!port.current(exactBinding,proof)||!target())return recover(reason);
    // This is the outer publication; no receipt/row alone can mint this handle.
-   let state!:BorrowedMassifState;const borrowed:BorrowedIdentifiedMassifOwner=Object.freeze({identity,get row(){return state.row;},session,lease,claim:targetClaim,writerRef,repo,dentRepo,current:()=>borrowedCurrent(state),abandon:()=>retireBorrowedMassif(state),invalidatePage:()=>retireBorrowedMassif(state)});
-   const actualRenderer=port;state={owner:borrowed,session,core,world,identity,lease,claim:targetClaim,writerRef,row,dentSourceRow,repo,dentRepo,host,renderer:actualRenderer,binding:exactBinding,rendererCurrent:()=>isIdentifiedOrdinaryCheckpointForHost(actualRenderer,host),pageCurrent,provider,retired:false};
+   let state!:BorrowedMassifState;const borrowed:BorrowedIdentifiedMassifOwner=Object.freeze({identity,get row(){return state.row;},session,lease,claim:targetClaim,writerRef,repo,dentRepo,current:()=>borrowedCurrent(state),busy:()=>!!state.busy||!!state.closing,save:()=>saveBorrowedMassif(state),close:()=>closeBorrowedMassif(state),abandon:()=>retireBorrowedMassif(state),invalidatePage:()=>retireBorrowedMassif(state)});
+   const actualRenderer=port;state={owner:borrowed,session,core,world,identity,lease,claim:targetClaim,writerRef,row,dentSourceRow,repo,dentRepo,host,renderer:actualRenderer,binding:exactBinding,rendererCurrent:()=>isIdentifiedOrdinaryCheckpointForHost(actualRenderer,host),pageCurrent,provider,retired:false,invalid:false};
    borrowedOwners.set(borrowed,state);latestBorrowedByLease.set(lease,borrowed);
    if(!borrowedCurrent(state)||!port.current(exactBinding,proof)||!target()){await retireBorrowedMassif(state);phase='ended';return Object.freeze({kind:'recovery',reason:'post-install-authority'});}
    phase='published';return Object.freeze({kind:'borrowed',owner:borrowed});
