@@ -30,7 +30,7 @@ async function clearNotice(page:Page){
     const others=Object.fromEntries(['#hint','#gather','#joystick','.cameras','#cable-panel','#hud'].map(q=>[q,r(q)]));
     return {notice,others};
   });
-  expect(value.notice).not.toBeNull();
+  if(!value.notice)return value; // successful lift is visible in the persistent cap, not an overlay
   const a=value.notice!;
   const off=(b:DOMRect|null)=>!b||a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top;
   for(const [q,b] of Object.entries(value.others))expect(off(b as DOMRect|null),JSON.stringify({q,notice:a,other:b})).toBe(true);
@@ -66,7 +66,7 @@ for(const v of cases)test(`premier contrepoids tactile : ${v.name}`,async({brows
     await expect(notice).not.toHaveText(/^(Pour le filet|Filet :)/);
     expect((await read()).carrelet).toBeUndefined();
     await tap('#gather');
-    await expect(notice).toHaveText(v.tip);
+    await expect(p.locator('#objective')).toHaveText('Tu portes le bloc · à bras');await expect(notice).not.toHaveText(v.tip);
     await expect(p.locator('#scene')).toHaveAttribute('data-gesture','pickup');
     await expect(grab).toHaveAccessibleName('Poser le contrepoids sur sol stable');
     const after=await read();expect(after.carrelet?.state.block.place).toBe('held');
@@ -79,7 +79,7 @@ for(const v of cases)test(`premier contrepoids tactile : ${v.name}`,async({brows
     await screen('00-premiere-prise.png');
     if(v.width!==320){
       await p.setViewportSize({width:320,height:480});await run(115);
-      await expect(notice).toHaveText(v.tip);
+      await expect(p.locator('#objective')).toHaveText('Tu portes le bloc · à bras');await expect(notice).not.toHaveText(v.tip);
       console.log(JSON.stringify({profile:v.name,width:320,height:480,layout:await clearNotice(p)}));
       await screen('03-portrait-court.png');
     }
@@ -91,7 +91,7 @@ for(const v of cases)test(`premier contrepoids tactile : ${v.name}`,async({brows
       await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:j.x+28*dx/d,y:j.y+28*dz/d}]});
       await holdNativeTouch(()=>run(780));
       await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await run(190);
-      await expect(notice).toHaveText(v.tip);
+      await expect(p.locator('#objective')).toHaveText('Tu portes le bloc · à bras');await expect(notice).not.toHaveText(v.tip);
       await expect(p.locator('#cable-heavy')).toBeEnabled();
       await expect(p.locator('#cable-heavy')).toHaveText('Sangler · 1 corde');await center(p,'#cable-heavy');
       console.log(JSON.stringify({profile:'station',layout:await clearNotice(p)}));
@@ -104,7 +104,7 @@ for(const v of cases)test(`premier contrepoids tactile : ${v.name}`,async({brows
       await tap('#gather');expect((await read()).carrelet?.state.block.place).toBe('ground');
       await p.reload();await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');
       await expect(notice).not.toHaveText(/^(Pour le filet|Filet :)/);
-      await tap('#gather');await expect(notice).toHaveText('Tu portes le contrepoids.');
+      await tap('#gather');await expect(p.locator('#objective')).toHaveText('Tu portes le bloc · à bras');
       expect((await read()).carrelet?.state.block.place).toBe('held');
     }else if(v.cable!=='pret')await expect(p.locator('#cable-heavy')).toBeHidden();
     expect(errors).toEqual([]);

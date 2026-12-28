@@ -39,7 +39,7 @@ for(const scenario of ['foyer-d’abord','toit-d’abord','sec','roche'] as cons
         const b=(await card.boundingBox())!,point={x:b.x+b.width/2,y:b.y+b.height/2};
         expect(await card.evaluate((el,{x,y})=>el.contains(document.elementFromPoint(x,y)),point),'vrai plan visible au point de toucher').toBe(true);
         await tap(selector);await expect(card).toHaveAttribute('aria-pressed','true');
-        await expect(p.locator('#build-selected-name')).toHaveText(kind==='feu'?'Foyer':'Toit');
+        await expect(p.locator('#build-selected-name')).toHaveText(kind==='feu'?'Feu':'Toit');
         await expect(p.locator('#build-placement-status')).toHaveAttribute('data-valid','true');
         await tap('#place');await expect(p.locator('#build-panel')).toBeHidden();
       };
