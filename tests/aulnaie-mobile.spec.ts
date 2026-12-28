@@ -1,3 +1,4 @@
+import {waitInPlace} from './stationary-clock.ts';
 import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test} from '@playwright/test';
 import {islandToWorld,newWorld,restore,serialize} from '../src/world.ts';
@@ -28,7 +29,7 @@ test('libérer Veillemer puis reprendre sur la claie couchée',async({page,conte
  const tap=async(sel:string)=>{const a=(await page.locator(sel).boundingBox())!;expect(a).not.toBeNull();await page.touchscreen.tap(a.x+a.width/2,a.y+a.height/2);};
  await expect(page.locator('#continue')).toBeEnabled();await tap('#continue');await page.clock.runFor(250);
  await expect(page.locator('#gather')).toHaveAccessibleName('Baisser la claie en passerelle');
- await tap('#gather');await expect(page.locator('#notice')).toContainText('passage sec');
+ await tap('#gather');await expect(page.locator('#finale-dialog')).toBeVisible();expect(restore(await page.evaluate(k=>localStorage.getItem(k)!,key))?.veillemerPassage).toBeUndefined();await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#finale-fix').isEnabled();},{timeout:15000}).toBe(true);await tap('#finale-fix');await expect(page.locator('#notice')).toContainText('passage sec');
  const input=await context.newCDPSession(page);
  const joy=(await page.locator('#joystick').boundingBox())!,cx=joy.x+joy.width/2,cz=joy.y+joy.height/2,r=Math.min(joy.width,joy.height)*.34;
  await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz}]});

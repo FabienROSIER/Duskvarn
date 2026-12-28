@@ -7,7 +7,7 @@ import {gearVisualStatus} from './hero-base-gear.ts';
 import {createSawmillMoveWitness} from './scierie-move-preview.ts';
 import {createCrateMoveWitness} from './casier-move-preview.ts';
 import type {BuildingMovePlan} from './world.ts';
-import {previewJ3Extension,footInteraction,lectureChantierCite,benchPhysicalII,trainingBench} from './world.ts';
+import {previewJ3Extension,apercuClaie,footInteraction,lectureChantierCite,benchPhysicalII,trainingBench} from './world.ts';
 import {makeJ3Pack,mountJ3,mountJ3Preview,clearJ3Preview,j3MountKey,j3PreviewKey} from './construction-j3-render.ts';
 import {planExtension,validateExtension} from './construction-extension.ts';
 import {makeJ2Pack,mountJ2,j2MountKey,clearJ2,j2PreviewKey,projectJ2Bounds,j2FrameCorrection,j2BoundsExposed} from './construction-j2-render.ts';
@@ -2563,6 +2563,31 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     if(!(anchor instanceof T.Mesh)||anchor.parent!==root||!anchor.visible||anchor.geometry!==model[anchorKey].geometry||anchor.material!==model[anchorKey].material||!(caisson instanceof T.Mesh)||caisson.parent?.parent!==root||caisson.geometry!==model.CiteCaisson.geometry||caisson.material!==model.CiteCaisson.material||!(portique instanceof T.Mesh)||portique.parent!==root||portique.geometry!==hall.HallePortique.geometry||portique.material!==hall.HallePortique.material)return null;
     return {anchor,caisson,portique};
   }
+  // Main's ordinary comparison is not the legacy alpine host's render proof.
+  // Retain a separate witness only for a current native permanent-choice intent.
+  function visibleOuvragePart(part:T.Object3D){
+    for(let o:T.Object3D|null=part;o;o=o.parent){if(!o.visible)return false;if(o===shoalScene)return true;}return false;
+  }
+  function localOuvrageParts(w:State){
+    if(dead||groundState!==w||!shoalScene||!shoalScene.visible||renderer.getContext().isContextLost())return null;
+    if(w.chantierCite?.confirmation){const parts=ordinaryCiteParts(w);if(!parts)return null;const meshes=[parts.anchor,parts.caisson,parts.portique];return meshes.every(visibleOuvragePart)?{kind:'cite-'+w.chantierCite.confirmation,parts:meshes,witness:parts.anchor}:null;}
+    const choice=apercuClaie(w);if(!choice)return null;
+    const target=footInteraction(w).kind;if(target!==(choice==='ponton'?'veillemer-ponton':'veillemer'))return null;
+    const model=aulnaieAsset.model(),root=gouletOuvrages?.group,raised=root?.getObjectByName('claie-relevee'),rail=raised?.getObjectByName('ClaieLisseHauteUnit');
+    if(!model||!root||root.parent!==shoalScene||!root.visible||!raised?.visible||!(rail instanceof T.InstancedMesh)||rail.parent!==raised||rail.geometry!==model.ClaieLisseHauteUnit.geometry||rail.material!==model.ClaieLisseHauteUnit.material)return null;
+    const parts:T.Mesh[]=[rail];
+    if(choice==='ponton'){
+      const gm=gestesAsset.model(),gr=gouletGestes?.group,cord=gr?.getObjectByName('cordage-veillemer'),mesh=cord?.getObjectByName('VeillemerCordage');
+      if(!gm||!gr||gr.parent!==shoalScene||!gr.visible||!cord?.visible||!(mesh instanceof T.Mesh)||mesh.parent!==cord||mesh.geometry!==gm.VeillemerCordage.geometry||mesh.material!==gm.VeillemerCordage.material)return null;
+      parts.push(mesh);
+    }
+    return parts.every(visibleOuvragePart)?{kind:'claie-'+choice,parts,witness:parts[parts.length-1]}:null;
+  }
+  let localOuvrageFrame:{world:State;kind:string;parts:T.Mesh[];witness:T.Mesh}|null=null;
+  function ouvrageConfirmationReady(w:State,kind:string){
+    const now=localOuvrageParts(w),last=localOuvrageFrame;
+    return !!last&&!!now&&last.world===w&&last.kind===kind&&now.kind===kind&&last.witness===now.witness&&last.parts.length===now.parts.length&&last.parts.every((part,i)=>part===now.parts[i]);
+  }
   function ordinaryCiteCurrent(session:ExpeditionSession){const w=session.cloches.world,parts=ordinaryCiteParts(w);return !!parts&&ordinaryCiteFrame?.world===w&&ordinaryCiteFrame.anchor===parts.anchor&&!renderer.getContext().isContextLost();}
   type OrdinaryHearthRequest={session:ExpeditionSession;point:Readonly<Point>;angle:number};
   let ordinaryHearthRequested:OrdinaryHearthRequest|null=null,ordinaryHearthSeen:OrdinaryHearthRequest|null=null,ordinaryHearthFrame:OrdinaryHearthRequest|null=null;
@@ -2634,7 +2659,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     });
   }
   function draw(s:State,dt:number,presentation?:MotionPose){
-    invalidateOrdinaryRenderProof();
+    localOuvrageFrame=null;invalidateOrdinaryRenderProof();
     clearManualDeckFrame();
     sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;benchMoveFrame=undefined;
     if(dead)return;
@@ -2743,7 +2768,11 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const mooredEligible=!!canotModel&&skiff.group.visible&&!sailing&&mooredMesh.geometry===canotModel.parts.hull.geometry;
     let mooredDrawn=false;
     if(mooredEligible)mooredMesh.onAfterRender=function(...args){mooredAfter.apply(this,args);if(args[1]===stage&&args[2]===lens&&args[3]===canotModel?.parts.hull.geometry&&args[4]===canotModel?.parts.hull.material)mooredDrawn=true;};
-    let j6Drawn=false;try{try{renderer.render(stage,lens);j6Drawn=!renderer.getContext().isContextLost();}finally{if(eligible&&mesh&&oldAfter)mesh.onAfterRender=oldAfter;endJ6?.(j6Drawn);}}finally{if(mooredEligible)mooredMesh.onAfterRender=mooredAfter;}
+    const localParts=localOuvrageParts(s),localWitness=localParts?.witness,localAfter=localWitness?.onAfterRender;
+    let localDrawn=false;
+    if(localWitness&&localAfter)localWitness.onAfterRender=function(...args){localAfter.apply(this,args);if(args[0]===renderer&&args[1]===stage&&args[2]===lens&&args[3]===localWitness.geometry&&args[4]===localWitness.material&&visibleOuvragePart(localWitness))localDrawn=true;};
+    let j6Drawn=false;try{try{renderer.render(stage,lens);j6Drawn=!renderer.getContext().isContextLost();}finally{if(eligible&&mesh&&oldAfter)mesh.onAfterRender=oldAfter;endJ6?.(j6Drawn);}}finally{if(mooredEligible)mooredMesh.onAfterRender=mooredAfter;if(localWitness&&localAfter)localWitness.onAfterRender=localAfter;}
+    if(j6Drawn&&localDrawn&&localParts){const parts=localOuvrageParts(s);if(parts&&parts.witness===localWitness&&parts.kind===localParts.kind&&parts.parts.every((part,i)=>part===localParts.parts[i]))localOuvrageFrame={world:s,...parts};}
     if(mooredDrawn&&j6Drawn)canvas.dataset.canotAmarrage=JSON.stringify({x:skiff.group.position.x,z:skiff.group.position.z,a:skiff.group.rotation.y});else delete canvas.dataset.canotAmarrage;
     if(renderedManual&&mesh&&key&&mg===ghost){const center=screenOfPoint(v3(mg.p.x,preview.position.y+.06,mg.p.z));if(center&&document.elementFromPoint(center.x,center.y)===canvas){manualDeckFrame={owner:s,key,mesh,geometry:mesh.geometry};canvas.dataset.manualDeckPreview='blender';}}
     sawmillMoveWitness.seal();crateMoveWitness.seal();
@@ -3096,7 +3125,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
       const p=plan.pose,ground=constructionGround(s,p.x,p.z),y=benchNeedsAssises(p,ground,(x,z)=>constructionGround(s,x,z))?ground:Math.max(.06,ground)+.028;
       return ghost.p.x===p.x&&ghost.p.z===p.z&&ghost.a===p.a&&preview.position.x===p.x&&preview.position.y===y&&preview.position.z===p.z&&preview.rotation.y===p.a&&preview.parent===stage&&f.mesh===atelierGhosts.etabli&&f.mesh.parent===ghosts.etabli&&f.mesh.geometry===f.geometry&&f.mesh.material===previewMat&&f.mesh.visible&&preview.visible&&ghosts.etabli.visible;
     },
-    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,sawmillPaymentAssets,floorVisual,retryFloorModel,stationPurchaseReady,stationVisual,sawmillMoveSourceReady,sawmillMoveReady,crateMoveSourceReady,crateMoveReady,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
+    draw,drawCloches,drawTitle,gesture,ouvrageConfirmationReady,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,sawmillPaymentAssets,floorVisual,retryFloorModel,stationPurchaseReady,stationVisual,sawmillMoveSourceReady,sawmillMoveReady,crateMoveSourceReady,crateMoveReady,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta)){invalidateOrdinaryRenderProof();angleTarget+=delta;}},
     dragTurn(delta:number){if(Number.isFinite(delta)){invalidateOrdinaryRenderProof();azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
