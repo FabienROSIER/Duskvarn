@@ -1,12 +1,12 @@
 /** Actual post-durable Massif installation and same-subject native operations.
  * No structural command or public menu authority is introduced here. */
 import {cutCommittedMassif} from './adventure-massif-preparation.ts';
-import {consumeCommittedMassifRevision,sameIdentifiedPair,type SealedPair,type IdentifiedDentRepository,type IdentifiedMassifRepository} from './adventure-pair-store.ts';
+import {consumeCommittedMassifRevision,sameIdentifiedPair,isIdentifiedDentRepository,isIdentifiedMassifRepository,identifiedReposShareCatalogue,type SealedPair,type IdentifiedDentRepository,type IdentifiedMassifRepository} from './adventure-pair-store.ts';
 import {identityOf,sameIdentity,saveIdentifiedExpedition} from './adventure-codec.ts';
 import {captureFrozenNativeFacts} from './identified-native-facts.ts';
-import {claimBelongsToLease,type StageClaim,type OwnerLease} from './adventure-ownership.ts';
+import {claimBelongsToLease,createAdventureOwnership,type StageClaim,type OwnerLease} from './adventure-ownership.ts';
 import {createIdentifiedMassifStaticStage,identifiedMassifStaticReceiptCurrent,identifiedDentLiveFrameCurrent,identifiedDentLiveMovementFrameCurrent,type AlpineLiveLease} from './alpine-static-stage.ts';
-import {identifiedDentPreparedModelCurrent,identifiedDentClaimedModelCurrent,presentedStageCurrent,identifiedDentPresentedMovementCurrent,type CanonicalAlpineHost,type CanonicalAlpineClaim,type CanonicalCandidateSubject,type CanonicalRuntimeView} from './canonical-alpine-host.ts';
+import {identifiedDentPreparedModelCurrent,identifiedDentClaimedModelCurrent,presentedStageCurrent,identifiedDentPresentedMovementCurrent,isCanonicalAlpineHost,type CanonicalAlpineHost,type CanonicalAlpineClaim,type CanonicalCandidateSubject,type CanonicalRuntimeView} from './canonical-alpine-host.ts';
 import {stepExpeditionSession,type ExpeditionSession} from './expedition-session.ts';
 import {interactNativeMassif,nativeMassifDockTarget,nativeMassifPassage} from './expedition-massif.ts';
 import {interactNativeDent,nativeDentDockTarget} from './expedition-dent.ts';
@@ -14,18 +14,20 @@ import {gatherNativeCombe} from './expedition-massif-camp.ts';
 import {presentationNativeAlpineOrdinary} from './alpine-ordinary-projection.ts';
 import type {Helm} from './navigation.ts';
 import type {P} from './world.ts';
-import type {Identity} from './adventure-identity.ts';
-import type {ExpeditionCodecProvider} from './expedition-j6-codec.ts';
+import {parseIdentityEnvelope,proofOfSealed,type Identity} from './adventure-identity.ts';
+import {legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 import type {AlpineAssetKey} from './alpine-assets.ts';
 export type IdentifiedMassifModelBinding=Readonly<{kind:'identified-massif-mounted';subject:CanonicalCandidateSubject;raw:string}>;
-export type MountedIdentifiedMassifOwner=Readonly<{identity:Identity;row:SealedPair;session:ExpeditionSession;lease:OwnerLease;claim:StageClaim;writerRef:object;repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;runtime:CanonicalRuntimeView;current():boolean;step(dt:number,helm:Helm,dir?:P,sprint?:boolean):boolean;interact():NativeResult;gather(id?:string):NativeResult;save():Promise<MassifMountedSaveOutcome>;abandon():Promise<boolean>}>;
+export type MountedIdentifiedMassifOwner=Readonly<{identity:Identity;row:SealedPair;session:ExpeditionSession;lease:OwnerLease;claim:StageClaim;writerRef:object;repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;runtime:CanonicalRuntimeView;current():boolean;step(dt:number,helm:Helm,dir?:P,sprint?:boolean):boolean;interact():NativeResult;gather(id?:string):NativeResult;save():Promise<MassifMountedSaveOutcome>;close():Promise<MassifMountedCloseOutcome>;abandon():Promise<boolean>}>;
 type NativeResult=Readonly<{ok:boolean;why:string}>;
 export type MassifMountedSaveOutcome=Readonly<{kind:'saved'|'unchanged';row:SealedPair}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
 export type MountedMassifRevisionInspection=Readonly<{kind:'save';repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;dentSourceRow:SealedPair;identity:Identity;row:SealedPair;raw:string;sourceRaw:string;session:ExpeditionSession;sourceSession:ExpeditionSession;owner:MountedIdentifiedMassifOwner;claim:StageClaim;lease:OwnerLease;writerRef:object;current():boolean;codecCurrent():boolean}>;
+export type MassifMountedCloseOutcome=Readonly<{kind:'closed';row:SealedPair}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
 type Outcome=Readonly<{kind:'mounted';owner:MountedIdentifiedMassifOwner}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
 type Options={urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number};
 type Stage=ReturnType<typeof createIdentifiedMassifStaticStage>;
-type Candidate={host:CanonicalAlpineHost;lease:OwnerLease;claim:StageClaim;writerRef:object;identity:Identity;subject:CanonicalCandidateSubject;binding:IdentifiedMassifModelBinding;facts:()=>boolean;codec:ExpeditionCodecProvider;row:SealedPair;dentSourceRow:SealedPair;repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;model?:CanonicalAlpineClaim;stage?:Stage;live?:AlpineLiveLease;runtime?:CanonicalRuntimeView;frame?:object;nonce?:object;phase:'preparing'|'installing'|'active'|'retired';pendingCurrent:()=>boolean;invalid:boolean;owner?:MountedIdentifiedMassifOwner;busy?:object;closing?:object;checking?:boolean;renderScope?:object;saveJob?:Promise<MassifMountedSaveOutcome>};
+type Candidate={host:CanonicalAlpineHost;lease:OwnerLease;claim:StageClaim;writerRef:object;identity:Identity;subject:CanonicalCandidateSubject;binding:IdentifiedMassifModelBinding;facts:()=>boolean;codec:ExpeditionCodecProvider;row:SealedPair;dentSourceRow:SealedPair;repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;model?:CanonicalAlpineClaim;stage?:Stage;live?:AlpineLiveLease;runtime?:CanonicalRuntimeView;frame?:object;nonce?:object;phase:'preparing'|'installing'|'active'|'retired';pendingCurrent:()=>boolean;invalid:boolean;owner?:MountedIdentifiedMassifOwner;busy?:object;closing?:object;checking?:boolean;renderScope?:object;saveJob?:Promise<MassifMountedSaveOutcome>;closingPrior?:Promise<MassifMountedSaveOutcome>;closeJob?:Promise<MassifMountedCloseOutcome>;retirement?:Promise<boolean>;retirementMode?:'release'|'retain';closed?:boolean};
+type FreshMassifContext={host:CanonicalAlpineHost;lease:OwnerLease;provider:ExpeditionCodecProvider;identity:Identity;row:SealedPair;sourceRow:SealedPair;dentRepo:IdentifiedDentRepository;massifRepo:IdentifiedMassifRepository;current:()=>boolean;finish:()=>void};
 const bindings=new WeakMap<object,Candidate>(),owners=new WeakMap<object,Candidate>();
 const revisions=new WeakMap<object,{view:MountedMassifRevisionInspection;begun:boolean;checking:boolean}>();
 function reference(o:unknown):o is object{return !!o&&typeof o==='object';}
@@ -98,7 +100,7 @@ function saveMounted(a:Candidate,closeToken?:object):Promise<MassifMountedSaveOu
  const recovery=(reason:string):MassifMountedSaveOutcome=>{a.invalid=true;return Object.freeze({kind:'recovery',reason});};
  let settle!:(v:MassifMountedSaveOutcome)=>void;const job=new Promise<MassifMountedSaveOutcome>(resolve=>{settle=resolve;});a.saveJob=job;
  const execute=async():Promise<MassifMountedSaveOutcome>=>{try{
-  let revoked=false;const guard=(deep:boolean)=>{try{const exact=()=>!revoked&&a.phase==='active'&&a.closing===closeToken&&a.busy===token&&a.owner===owner&&owners.get(owner)===a&&a.row===row&&a.frame===frame&&a.nonce===nonce;if(!exact()||!presented(a,deep)||!exact()){revoked=true;return false;}return true;}catch{revoked=true;return false;}};
+  let revoked=false;const guard=(deep:boolean)=>{try{const exact=()=>!revoked&&a.phase==='active'&&(a.closing===closeToken||closeToken===undefined&&a.closing!==undefined&&a.closingPrior===job)&&a.busy===token&&a.owner===owner&&owners.get(owner)===a&&a.row===row&&a.frame===frame&&a.nonce===nonce;if(!exact()||!presented(a,deep)||!exact()){revoked=true;return false;}return true;}catch{revoked=true;return false;}};
   const current=()=>guard(true),codecCurrent=()=>guard(false);if(!current())return recovery('authority');const session=a.subject.session;
   const raw=saveIdentifiedExpedition(session,()=>{if(!codecCurrent())throw Error('Massif save stale');const opts=codec(a);if(!codecCurrent())throw Error('Massif save stale');return opts;});
   if(!current())return recovery('authority');ticket=Object.freeze({});const view:MountedMassifRevisionInspection=Object.freeze({kind:'save',repo:a.repo,dentRepo:a.dentRepo,dentSourceRow:a.dentSourceRow,identity:a.identity,row,raw,sourceRaw:raw,session,sourceSession:session,owner,claim:a.claim,lease:a.lease,writerRef:a.writerRef,current,codecCurrent});revisions.set(ticket,{view,begun:false,checking:false});
@@ -110,36 +112,80 @@ function saveMounted(a:Candidate,closeToken?:object):Promise<MassifMountedSaveOu
  const finish=(out:MassifMountedSaveOutcome)=>{try{if((out.kind==='saved'||out.kind==='unchanged')&&(a.busy!==token||a.row!==out.row||!presented(a)))out=recovery('authority');}catch{out=recovery('authority');}finally{if(ticket)revisions.delete(ticket);if(a.busy===token)a.busy=undefined;if(a.saveJob===job)a.saveJob=undefined;}settle(out);};
  void execute().then(finish,()=>finish(recovery('error')));return job;
 }
+/** All actual model/claim retirement is terminal before invoking callbacks.
+ * Retained mode is private for a future consumed structural revision only. */
+function retireCandidate(a:Candidate,mode:'release'|'retain'='release'):Promise<boolean>{
+ if(a.retirement)return a.retirementMode===mode?a.retirement:Promise.resolve(false);
+ a.retirementMode=mode;a.phase='retired';bindings.delete(a.binding);a.claim.retire();
+ a.retirement=Promise.resolve().then(async()=>{
+  let done=true,released=false;
+  try{a.model?.retire();}catch{done=false;}
+  try{if(a.model?.modelCurrent())done=false;}catch{done=false;}
+  try{a.stage?.dispose();if(a.stage?.group())done=false;}catch{done=false;}
+  try{a.host.cancel(a.binding);}catch{done=false;}
+  try{if(!await a.claim.drain())done=false;}catch{done=false;}
+  if(mode==='retain'&&done&&a.lease.current()&&a.lease.slot()===null)return true;
+  try{a.lease.retire();released=await a.lease.releaseAfterRetire();}catch{done=false;}
+  return mode==='release'&&done&&released;
+ });return a.retirement;
+}
+function abandonCandidate(a:Candidate){return a.closed||a.retirementMode==='retain'||a.busy||a.closing||a.checking||a.renderScope?Promise.resolve(false):retireCandidate(a);}
+async function readExactMassif(identity:Identity,row:SealedPair,sourceRow:SealedPair,dentRepo:IdentifiedDentRepository,massifRepo:IdentifiedMassifRepository,guard:()=>boolean){
+ if(!guard())return null;const m=await massifRepo.lookup(identity.adventureId);if(m.kind!=='stable'||!sameIdentifiedPair(m.row,row)||!sameIdentity(m.identity,identity)||!guard())return null;
+ const d=await dentRepo.lookup(identity.adventureId);if(d.kind!=='stable'||!sameIdentifiedPair(d.row,sourceRow)||!guard())return null;
+ const final=await massifRepo.lookup(identity.adventureId);return final.kind==='stable'&&sameIdentifiedPair(final.row,row)&&sameIdentity(final.identity,identity)&&guard()?m:null;
+}
+function closeMounted(a:Candidate):Promise<MassifMountedCloseOutcome>{
+ if(a.closeJob)return a.closeJob;
+ const refused=(reason:string):MassifMountedCloseOutcome=>Object.freeze({kind:'refused',reason});
+ if(a.phase!=='active'||a.invalid||a.checking||a.renderScope||a.closing||a.busy&&!a.saveJob||!a.owner||owners.get(a.owner)!==a)return Promise.resolve(refused('not-current'));
+ const token=Object.freeze({}),pending=a.saveJob;a.closing=token;a.closingPrior=pending;
+ const recovery=(reason:string):MassifMountedCloseOutcome=>{a.invalid=true;return Object.freeze({kind:'recovery',reason});};
+ const owns=()=>a.phase==='active'&&a.closing===token&&!a.invalid;
+ const execute=async():Promise<MassifMountedCloseOutcome>=>{try{
+  if(pending){const prior=await pending;if(prior.kind!=='saved'&&prior.kind!=='unchanged')return recovery('pending-save');}
+  a.closingPrior=undefined;
+  if(!owns()||a.busy||!presented(a))return recovery('authority');
+  const saved=await saveMounted(a,token);if(saved.kind!=='saved'&&saved.kind!=='unchanged')return recovery('final-save');
+  const row=saved.row,guard=()=>owns()&&!a.busy&&a.row===row&&presented(a);
+  const verified=await a.claim.run(live=>readExactMassif(a.identity,row,a.dentSourceRow,a.dentRepo,a.repo,()=>live()&&guard()));
+  if(!verified||!guard())return recovery('final-read');
+  if(!await retireCandidate(a)||a.invalid)return recovery('release');
+  a.closed=true;return Object.freeze({kind:'closed',row});
+ }catch{return recovery('error');}finally{if(a.closing===token){a.closing=undefined;a.closingPrior=undefined;}}};
+ const job=Promise.resolve().then(execute);a.closeJob=job;return job;
+}
 export async function mountPreparedIdentifiedMassif(result:unknown,ticket:unknown,prepared:unknown,options:Options={}):Promise<Outcome>{
  const cut=await cutCommittedMassif(result,ticket,prepared);
  if(cut.kind!=='cut')return {kind:cut.kind,reason:'source-cut'};
- const {host,lease,codec:provider}=cut.context,{identity,row,sourceRow,dentRepo,massifRepo}=cut;let a:Candidate|undefined,reason='target-routes',retirement:Promise<boolean>|undefined;
- const release=():Promise<boolean>=>{
-  if(retirement)return retirement;
-  cut.context.finish();if(a){a.phase='retired';bindings.delete(a.binding);}
-  // Reserve the same promise before invoking real renderer teardown callbacks.
-  // A visual cleanup failure is not a successful abandon; always release the
-  // actual adventure independently, after the tracked claim has drained.
-  retirement=Promise.resolve().then(async()=>{
-   let done=true,released=false;
-   if(a){
-    try{a.model?.retire();}catch{done=false;}
-    try{if(a.model?.modelCurrent())done=false;}catch{done=false;}
-    try{a.stage?.dispose();if(a.stage?.group())done=false;}catch{done=false;}
-    try{host.cancel(a.binding);}catch{done=false;}
-    try{a.claim.retire();if(!await a.claim.drain())done=false;}catch{done=false;}
-   }
-   try{lease.retire();released=await lease.releaseAfterRetire();}catch{done=false;}
-   return done&&released;
-  });return retirement;
- };
- const leaseCurrent=()=>cut.context.current()&&lease.current()&&lease.slot()===null;
- async function readExact(guard:()=>boolean){if(!guard())return null;const m=await massifRepo.lookup(identity.adventureId);if(m.kind!=='stable'||!sameIdentifiedPair(m.row,row)||!sameIdentity(m.identity,identity)||!guard())return null;const d=await dentRepo.lookup(identity.adventureId);if(d.kind!=='stable'||!sameIdentifiedPair(d.row,sourceRow)||!guard())return null;const final=await massifRepo.lookup(identity.adventureId);return final.kind==='stable'&&sameIdentifiedPair(final.row,row)&&guard()?m:null;}
+ const {host,lease,codec:provider,current,finish}=cut.context,{identity,row,sourceRow,dentRepo,massifRepo}=cut;
+ const mounted=await installFreshMassif({host,lease,provider,identity,row,sourceRow,dentRepo,massifRepo,current,finish},options);
+ // The private installer introduces an asynchronous publication boundary.
+ // A real final model/provider callback may have queued retirement before
+ // this continuation. Do not hand a stale mounted owner to the caller.
+ if(mounted.kind==='mounted'){
+  // The original D3 offer remains cancellable until this true outer
+  // publication. Finishing inside the installer would ignore a queued cancel.
+  if(!current()||!mounted.owner.current()||!current()||!mounted.owner.claim.current()||!mounted.owner.lease.current()){
+   finish();const a=owners.get(mounted.owner);if(a)await retireCandidate(a);
+   return Object.freeze({kind:'recovery',reason:'post-install-authority'});
+  }
+  finish();
+ }
+ return mounted;
+}
+/** Never exported: only a consumed real D3 cut or strict fresh local resume
+ * creates this context, and future command replacement must prove its own ACK. */
+async function installFreshMassif(input:FreshMassifContext,options:Options={}):Promise<Outcome>{
+ const {host,lease,provider,identity,row,sourceRow,dentRepo,massifRepo}=input;let a:Candidate|undefined,reason='target-routes';
+ const release=async()=>{input.finish();if(a)return retireCandidate(a);try{lease.retire();return await lease.releaseAfterRetire();}catch{return false;}};
+ const leaseCurrent=()=>input.current()&&lease.current()&&lease.slot()===null;
+ const readExact=(guard:()=>boolean)=>readExactMassif(identity,row,sourceRow,dentRepo,massifRepo,guard);
  try{
   const exact=await readExact(leaseCurrent);if(!exact)throw Error(reason);const session=exact.session,facts=captureFrozenNativeFacts(session);if(!facts)throw Error('native facts');
   const subject=Object.freeze({owner:Object.freeze({}),epoch:Object.freeze({}),session}),binding:IdentifiedMassifModelBinding=Object.freeze({kind:'identified-massif-mounted',subject,raw:row.primary}),writerRef=Object.freeze({});
   const claim=lease.claim(identity.stageId,session,writerRef);if(!claim)throw Error('claim');
-  const candidate:Candidate={host,lease,claim,writerRef,identity,subject,binding,facts,codec:provider,row,dentSourceRow:sourceRow,repo:massifRepo,dentRepo,phase:'preparing',pendingCurrent:cut.context.current,invalid:false};a=candidate;bindings.set(binding,a);
+  const candidate:Candidate={host,lease,claim,writerRef,identity,subject,binding,facts,codec:provider,row,dentSourceRow:sourceRow,repo:massifRepo,dentRepo,phase:'preparing',pendingCurrent:input.current,invalid:false};a=candidate;bindings.set(binding,a);
   const mounted=await claim.run(async live=>{
    const guard=()=>live()&&current(candidate);
    if(!guard()||saveIdentifiedExpedition(session,()=>codec(candidate))!==row.primary) return false;
@@ -156,6 +202,48 @@ export async function mountPreparedIdentifiedMassif(result:unknown,ticket:unknow
   });
   if(mounted!==true||!candidate.runtime||!presented(candidate))throw Error(reason);
   candidate.phase='active';if(!presented(candidate))throw Error('final authority');
-  const owner:MountedIdentifiedMassifOwner=Object.freeze({identity,get row(){return candidate.row;},session,lease,claim,writerRef,repo:massifRepo,dentRepo,runtime:candidate.runtime,current:()=>playable(candidate)&&presented(candidate),step:(dt,helm,dir,sprint)=>stepMounted(candidate,dt,helm,dir,sprint),interact:()=>localAction(candidate,'interact'),gather:id=>localAction(candidate,'gather',id),save:()=>saveMounted(candidate),abandon:()=>candidate.busy||candidate.closing||candidate.checking||candidate.renderScope?Promise.resolve(false):release()});candidate.owner=owner;owners.set(owner,candidate);cut.context.finish();return Object.freeze({kind:'mounted',owner});
+  const owner:MountedIdentifiedMassifOwner=Object.freeze({identity,get row(){return candidate.row;},session,lease,claim,writerRef,repo:massifRepo,dentRepo,runtime:candidate.runtime,current:()=>playable(candidate)&&presented(candidate),step:(dt,helm,dir,sprint)=>stepMounted(candidate,dt,helm,dir,sprint),interact:()=>localAction(candidate,'interact'),gather:id=>localAction(candidate,'gather',id),save:()=>saveMounted(candidate),close:()=>closeMounted(candidate),abandon:()=>abandonCandidate(candidate)});candidate.owner=owner;owners.set(owner,candidate);return Object.freeze({kind:'mounted',owner});
  }catch{await release();return Object.freeze({kind:'recovery',reason});}
+}
+
+type ResumeAttempt={cancelled:boolean;lease?:OwnerLease};
+const resumeReservations=new WeakMap<CanonicalAlpineHost,ResumeAttempt>();
+/** Local lineage only. A standalone explicit import requires its own future
+ * branded provenance, never inferred from absence of the historical Dent. */
+export function createIdentifiedMassifResume(dentRepo:IdentifiedDentRepository,massifRepo:IdentifiedMassifRepository,host:CanonicalAlpineHost,options:Options&{codec?:ExpeditionCodecProvider}={}){
+ if(!isIdentifiedDentRepository(dentRepo)||!isIdentifiedMassifRepository(massifRepo)||!identifiedReposShareCatalogue(dentRepo,massifRepo)||!isCanonicalAlpineHost(host))throw Error('Reprise Massif identifiée non émise.');
+ const ownership=createAdventureOwnership(),provider=options.codec??legacyExpeditionCodec,stageOptions={urls:options.urls,timeout:options.timeout};let pending:ResumeAttempt|undefined,active:MountedIdentifiedMassifOwner|undefined,disposed=false;
+ const refused=(reason:string):Outcome=>Object.freeze({kind:'refused',reason});
+ async function open(expected:SealedPair,explicit:boolean):Promise<Outcome>{
+  if(explicit!==true||disposed||pending||resumeReservations.has(host)||active?.lease.current())return refused('not-current');
+  // Reserve before even reading external selected data.
+  const attempt:ResumeAttempt={cancelled:false};pending=attempt;resumeReservations.set(host,attempt);
+  let installed=false,started=false,owner:MountedIdentifiedMassifOwner|undefined,reason='selection';
+  const current=()=>!disposed&&!attempt.cancelled;
+  try{
+   if(!sameIdentifiedPair(expected,expected)||!current())return refused(reason);
+   const row=Object.freeze({...expected,primarySeal:Object.freeze({...expected.primarySeal}),backupSeal:Object.freeze({...expected.backupSeal})});
+   if(!sameIdentifiedPair(row,expected)||!current())return refused(reason);
+   const parsed=parseIdentityEnvelope(row.primary,'massif');if(parsed.kind!=='identified'||parsed.identity.parent?.relation!=='massif')return refused('local-lineage');
+   const identity=parsed.identity,parent=identity.parent!;reason='lease';
+   const lease=await ownership.acquire(identity.adventureId);if(!lease)return refused(reason);attempt.lease=lease;started=true;
+   const live=()=>current()&&lease.current()&&lease.slot()===null;
+   reason='target-routes';if(!live())throw Error(reason);
+   const target=await massifRepo.lookup(identity.adventureId);if(target.kind!=='stable'||!sameIdentifiedPair(target.row,row)||!sameIdentity(target.identity,identity)||!live())throw Error(reason);
+   reason='local-lineage';const source=await dentRepo.lookup(identity.adventureId);
+   if(source.kind!=='stable'||source.identity.stage!=='dent'||source.identity.adventureId!==identity.adventureId||source.identity.stageId!==parent.stageId||!live())throw Error(reason);
+   const proof=await proofOfSealed(source.row,'primary');if(!live()||!sameIdentity(identity,{...identity,parent:{relation:'massif',adventureId:source.identity.adventureId,stageId:source.identity.stageId,evidence:proof}}))throw Error(reason);
+   const result=await installFreshMassif({host,lease,provider,identity,row:target.row,sourceRow:source.row,dentRepo,massifRepo,current,finish:()=>{}},stageOptions);
+   if(result.kind!=='mounted'){reason=result.reason;throw Error(reason);}owner=result.owner;reason='post-install-authority';
+   if(!current()||!owner.current()||!current()||!owner.claim.current()||!owner.lease.current())throw Error(reason);
+   active=owner;installed=true;return result;
+  }catch{return Object.freeze({kind:started?'recovery':'refused',reason});}
+  finally{
+   if(!installed){const a=owner&&owners.get(owner);if(a)await retireCandidate(a);else if(attempt.lease){attempt.lease.retire();await attempt.lease.releaseAfterRetire();}}
+   if(pending===attempt)pending=undefined;if(resumeReservations.get(host)===attempt)resumeReservations.delete(host);
+  }
+ }
+ function cancel(){if(pending){pending.cancelled=true;pending.lease?.retire();}}
+ function invalidatePage(){if(disposed)return;disposed=true;cancel();ownership.invalidatePage();const a=active&&owners.get(active);if(a&&!a.retirement){a.invalid=true;void retireCandidate(a).catch(()=>{});}}
+ return Object.freeze({open,cancel,invalidatePage,current:()=>active&&!disposed?inspectMountedIdentifiedMassif(active):null});
 }
