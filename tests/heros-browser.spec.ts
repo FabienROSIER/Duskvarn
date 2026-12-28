@@ -42,7 +42,7 @@ test('sans modèle du Naufragé, aucune partie ne démarre et le retry authentiq
     await p.locator('#hero-entry-retry').tap();await response;
     await expect(p.locator('#scene')).toHaveAttribute('data-hero','blender');
     await p.locator('#start').tap();
-    expect(count).toBe(1);await expect(p.locator('#objective')).toContainText('hache');expect(error).toEqual([]);
+    expect(count).toBe(1);await expect(p.locator('#objective')).toContainText('La nuit sera froide. Un feu à l’abri aide à tenir.');expect(error).toEqual([]);
   }finally{await c.close();}
 });
 
