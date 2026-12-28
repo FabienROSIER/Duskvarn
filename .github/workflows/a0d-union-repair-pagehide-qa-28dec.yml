@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -20,10 +20,10 @@ jobs:
       - run: npm ci
       - name: Verify unchanged union and only new independent QA
         run: |
-          test "$(git rev-parse HEAD^)" = 869c0f47112359d3e304d76c521543eee70c0e26
-          test "$(git rev-parse HEAD^:src)" = "$(git rev-parse HEAD:src)"
-          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 2
-          git diff --name-status HEAD^ HEAD
+          test "$(git rev-parse HEAD^^)" = 869c0f47112359d3e304d76c521543eee70c0e26
+          test "$(git rev-parse HEAD^^:src)" = "$(git rev-parse HEAD:src)"
+          test "$(git diff --name-only HEAD^^ HEAD | wc -l)" = 2
+          git diff --name-status HEAD^^ HEAD
           npm run typecheck
       - name: Actual repair pagehide and wrong-brand cut, strict
         run: |
@@ -34,7 +34,7 @@ jobs:
           s=open('repair-pagehide.log').read()
           rows={k:int(v) for k,v in re.findall(r'^[ℹ#]\s+(tests|pass|fail|cancelled|skipped|todo)\s+(\d+)\s*$',s,re.M)}
           print(rows)
-          assert rows==dict(tests=4,pass=4,fail=0,cancelled=0,skipped=0,todo=0)
+          assert rows=={'tests':4,'pass':4,'fail':0,'cancelled':0,'skipped':0,'todo':0}
           PY
       - uses: actions/upload-artifact@v4
         if: always()
