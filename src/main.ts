@@ -108,6 +108,20 @@ const drawMap=setupChart(map);
 const voyageBar=$('voyage-bar'), voyageInfo=$('voyage-info'), voyageExpand=$('voyage-expand');
 const routePicks=$('route-picks'),voyageEstimate=$('voyage-estimate'),voyageCargo=$('voyage-cargo');
 let routeExpanded=false;
+// The return selector follows the actual readout, including the thermal
+// line and wrapped quantities. Observe layout, not the simulation frames.
+const voyageReadouts=document.querySelector<HTMLElement>('#hud .readouts')!;
+const voyageDesktop=matchMedia('(min-width:851px) and (min-height:451px) and (pointer:fine)');
+function measureVoyageReadouts(){
+ const style=document.body.style;
+ if(!voyageDesktop.matches){style.removeProperty('--voyage-readouts-bottom');return;}
+ const next=Math.ceil(voyageReadouts.getBoundingClientRect().bottom+4)+'px';
+ if(style.getPropertyValue('--voyage-readouts-bottom')!==next)style.setProperty('--voyage-readouts-bottom',next);
+}
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(measureVoyageReadouts).observe(voyageReadouts);
+voyageDesktop.addEventListener('change',measureVoyageReadouts);
+window.addEventListener('resize',measureVoyageReadouts);
+measureVoyageReadouts();
 voyageExpand.addEventListener('click',()=>{if(!blocked()&&!buildActive()&&!voyageExpand.hidden){routeExpanded=true;hud();$('sail-wide').focus({preventScroll:true});}});
 const cablePanel=$('cable-panel'),cableStatusLabel=$('cable-status');
 const cableButtons=[...cablePanel.querySelectorAll<HTMLButtonElement>('[data-cable]')];

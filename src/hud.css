@@ -98,9 +98,10 @@ body:has(#voyage-bar:not([hidden]),#voyage-expand:not([hidden]),#cable-panel:not
 #cable-panel:not([hidden]) {width:min(330px,100%)}
 #cable-map {display:none}
 #voyage-bar {top:calc(var(--edge-top) + 78px)}
-/* La passe compacte suit le panneau de retour, sous le sac du HUD de bureau. */
+/* Le sélecteur et le comparateur suivent le bas réel des vitaux/sac, qui
+   peut grandir avec la tendance thermique et les stocks. */
 @media(min-width:851px) and (min-height:451px) and (pointer:fine){
-  #voyage-expand {top:calc(var(--edge-top) + 78px)}
+  #voyage-expand,#voyage-bar {top:max(calc(var(--edge-top) + 78px),var(--voyage-readouts-bottom,0px))}
 }
 @media (pointer:coarse),(max-width:900px),(max-height:450px){
   #tools .action {width:79px;min-height:68px;gap:0;min-width:0}
@@ -249,8 +250,14 @@ body:has(#voyage-bar:not([hidden]),#voyage-expand:not([hidden]),#cable-panel:not
     position:relative;
     inset:auto;
     grid-area:1 / 1;
-    margin:var(--edge-top) var(--edge-right) 5px var(--edge-x);
+    margin:var(--edge-top) var(--edge-right) 4px var(--edge-x);
+    gap:4px;
   }
+  /* Garder le cap nord sur la ligne de météo quand elle tient, sans
+     réduire la police, masquer la météo ou interdire un vrai retour à la ligne. */
+  body:not(.aboard):has(#voyage-bar:not([hidden])) #hud .quest-panel {padding-right:13px}
+  body:not(.aboard):has(#voyage-bar:not([hidden])) #hud .time-line {letter-spacing:.02em;gap:3px}
+  body:not(.aboard):has(#voyage-bar:not([hidden])) #hud .readouts {padding-block:5px}
   body:not(.aboard):has(#voyage-bar:not([hidden])) #combat-impact:not([data-placement=nearby]) {
     position:relative;
     inset:auto;
