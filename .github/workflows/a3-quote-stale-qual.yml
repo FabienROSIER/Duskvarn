@@ -1,0 +1,81 @@
+name: A3 exact stale quote PC/mobile qualification
+on:
+  push:
+    branches: ['dot/a3-quote-stale-qual-28dec']
+jobs:
+  standard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: |
+          set +e
+          npx playwright test tests/a3-quote-stale.spec.ts tests/a3-sawmill-payment.spec.ts --workers=1 --retries=0 --reporter=json > a3-quote-report.json
+          rc=$?
+          python - <<'PY'
+          import json
+          r=json.load(open('a3-quote-report.json'));print(r.get('stats'),r.get('errors'))
+          def visit(s):
+            for spec in s.get('specs',[]):
+              for t in spec.get('tests',[]):
+                print(spec.get('title'),t.get('status'))
+                for x in t.get('results',[]):
+                  for e in x.get('errors',[]):print(e.get('message','')[:2000])
+                  for o in x.get('stdout',[]):print(o.get('text',''))
+            for q in s.get('suites',[]):visit(q)
+          for f in r.get('suites',[]):visit(f)
+          s=r['stats'];assert s['expected']==4 and s['unexpected']==s['flaky']==s['skipped']==0 and not r['errors']
+          PY
+          py=$?
+          test "$rc" = 0 && test "$py" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a3-quote-standard
+          path: |
+            a3-quote-report.json
+            test-results/
+          if-no-files-found: error
+  identified:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck && VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - run: |
+          set +e
+          A3_IDENTIFIED=1 npx playwright test tests/a3-quote-stale.spec.ts tests/a3-sawmill-payment.spec.ts --workers=1 --retries=0 --reporter=json > a3-quote-report.json
+          rc=$?
+          python - <<'PY'
+          import json
+          r=json.load(open('a3-quote-report.json'));print(r.get('stats'),r.get('errors'))
+          def visit(s):
+            for spec in s.get('specs',[]):
+              for t in spec.get('tests',[]):
+                print(spec.get('title'),t.get('status'))
+                for x in t.get('results',[]):
+                  for e in x.get('errors',[]):print(e.get('message','')[:2000])
+                  for o in x.get('stdout',[]):print(o.get('text',''))
+            for q in s.get('suites',[]):visit(q)
+          for f in r.get('suites',[]):visit(f)
+          s=r['stats'];assert s['expected']==4 and s['unexpected']==s['flaky']==s['skipped']==0 and not r['errors']
+          PY
+          py=$?
+          test "$rc" = 0 && test "$py" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a3-quote-identified
+          path: |
+            a3-quote-report.json
+            test-results/
+          if-no-files-found: error
