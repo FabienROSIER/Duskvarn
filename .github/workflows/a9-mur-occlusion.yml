@@ -1,0 +1,69 @@
+name: A9 mur exact source occlusion RED (diagnostic-only)
+on:
+  push:
+    branches: [dot/a9-mur-occlusion-proof-28dec]
+permissions:
+  contents: read
+jobs:
+  causal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Assert exact product then add observation-only diagnostic test
+        run: |
+          test "$(git rev-parse HEAD:src)" = d1306b01e4ac18a8431774d7b4e288f8aa873b25
+          test "$(git rev-parse HEAD:tests)" = 4311e98da75bcbfec0e5045cb027c7eb7ed08693
+          cp diagnostics/a9-mur-occlusion/probe.spec.ts tests/mur-occlusion-probe.spec.ts
+          mkdir evidence
+          npm run build
+      - name: Exact source native browser RED
+        id: baseline
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npx playwright test tests/mur-occlusion-probe.spec.ts --workers=1 --retries=0 --forbid-only --output=evidence/baseline-traces --reporter=list 2>&1 | tee evidence/baseline.log
+      - name: Build observation-only instrumentation separately
+        if: always() && steps.baseline.outcome != 'skipped'
+        run: |
+          python3 diagnostics/a9-mur-occlusion/observe.py
+          npm run build
+      - name: Real mesh draw/ray and native hit evidence RED
+        id: observed
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npx playwright test tests/mur-occlusion-probe.spec.ts --workers=1 --retries=0 --forbid-only --output=evidence/observed-traces --reporter=list 2>&1 | tee evidence/observed.log
+      - name: Require actual causal RED and observations
+        if: always()
+        run: |
+          test "${{ steps.baseline.outcome }}" = failure
+          test "${{ steps.observed.outcome }}" = failure
+          python3 - <<'PY'
+          import json
+          for name in ['baseline','observed']:
+            raw=open('evidence/'+name+'.log').read()
+            assert '1 failed' in raw and 'toBeEnabled() failed' in raw
+            evidence=json.loads(next(l.split('MURPROBE ',1)[1] for l in raw.splitlines() if 'MURPROBE ' in l))
+            assert evidence['button'] and evidence['parts'] is None if 'parts' in evidence else evidence['button']
+            print(name,json.dumps(evidence,ensure_ascii=False))
+            if name=='observed':
+              d=evidence['probe'];w=evidence['witness']
+              assert d['hit']=='build-panel' and not d['visible'] and len(d['hits'])>0
+              assert w['drawn'] and w['exact'] and w['seen']==w['parts']==d['parts']==1 and not w['unobscured']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a9-mur-occlusion-red
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 2
