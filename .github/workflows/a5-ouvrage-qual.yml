@@ -1,0 +1,82 @@
+name: A5 real Chromium qualification
+on:
+  push:
+    branches: ['dot/a5-ouvrage-qual-28dec']
+jobs:
+  new:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: |
+          set +e
+          npx playwright test tests/a5-ouvrage-preview.spec.ts --workers=1 --retries=0 --reporter=json > a5-new.json
+          rc=$?
+          python - <<'PY'
+          import json
+          r=json.load(open('a5-new.json'))
+          print(r.get('stats'),r.get('errors'))
+          for f in r.get('suites',[]):
+            def visit(s):
+              for spec in s.get('specs',[]):
+                for t in spec.get('tests',[]):
+                  print(spec.get('title'),t.get('status'))
+                  for x in t.get('results',[]):
+                    for e in x.get('errors',[]): print(e.get('message','')[:2000])
+              for q in s.get('suites',[]):visit(q)
+            visit(f)
+          s=r['stats'];assert s['expected']==7 and s['unexpected']==s['flaky']==s['skipped']==0 and not r['errors']
+          PY
+          py=$?
+          test "$rc" = 0 && test "$py" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a5-new-proof
+          path: |
+            a5-new.json
+            test-results/
+          if-no-files-found: error
+  history:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: |
+          set +e
+          npx playwright test tests/aulnaie-mobile.spec.ts tests/cite-finale.spec.ts tests/goulet-gestes-browser.spec.ts tests/goulet-ouvrages-captures.spec.ts tests/goulet-ouvrages-mobile.spec.ts tests/halle-notice-local.spec.ts tests/optique-amers-browser.spec.ts --workers=1 --retries=0 --reporter=json > a5-history.json
+          rc=$?
+          python - <<'PY'
+          import json
+          r=json.load(open('a5-history.json'))
+          print(r.get('stats'),r.get('errors'))
+          def visit(s):
+            for spec in s.get('specs',[]):
+              for t in spec.get('tests',[]):
+                print(spec.get('title'),t.get('status'))
+                for x in t.get('results',[]):
+                  for e in x.get('errors',[]): print(e.get('message','')[:1500])
+            for q in s.get('suites',[]):visit(q)
+          for f in r.get('suites',[]):visit(f)
+          s=r['stats'];assert s['expected']>0 and s['unexpected']==s['flaky']==s['skipped']==0 and not r['errors']
+          PY
+          py=$?
+          test "$rc" = 0 && test "$py" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a5-history-proof
+          path: |
+            a5-history.json
+            test-results/
+          if-no-files-found: error
