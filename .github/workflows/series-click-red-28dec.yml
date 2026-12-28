@@ -1,0 +1,29 @@
+name: Construction series legacy click actual RED diagnostic
+on:
+  push:
+    branches: [dot/series-click-red-28dec]
+permissions:
+  contents: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npx playwright test --config playwright.series-click-red.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: series-click-red
+          path: |
+            series-click-red-report.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 3

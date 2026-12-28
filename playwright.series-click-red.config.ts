@@ -1,0 +1,3 @@
+import {defineConfig} from '@playwright/test';
+const port='49234',origin='http://127.0.0.1:'+port;
+export default defineConfig({testDir:'tests',testMatch:'construction-series.spec.ts',grep:/click-to-aim séparé de paiement/,workers:1,retries:0,timeout:150000,expect:{timeout:8000},reporter:[['list'],['json',{outputFile:'series-click-red-report.json'}]],use:{baseURL:origin,trace:'retain-on-failure',launchOptions:{executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']}},webServer:{command:'npm exec -- vite preview --host 127.0.0.1 --port '+port+' --strictPort',url:origin,reuseExistingServer:false,timeout:25000}});

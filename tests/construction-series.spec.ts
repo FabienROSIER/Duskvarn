@@ -173,6 +173,14 @@ test.describe('1280×720, vrai clic souris et clavier',()=>{
  test.use({viewport:{width:1280,height:720},reducedMotion:'reduce'});
  test('série : click-to-aim séparé de paiement, relâchement hérité et défaut historique',async({page},info)=>{
   test.setTimeout(120000);const s=fixture(),expected=W.restore(W.serialize(s))!,c=count();
+  // Diagnostic observation only: capture the real pointer/key routing and DOM/native-save witnesses.
+  await page.addInitScript(()=>{
+   const w=window as Window&{seriesClickTrace?:unknown[];seriesClickState?:()=>unknown};const trace:unknown[]=[];
+   const state=()=>{const el=(id:string)=>document.getElementById(id),canvas=el('scene'),status=el('build-placement-status'),button=el('place') as HTMLButtonElement|null;let save:unknown=null;try{const x=JSON.parse(localStorage.getItem('duskvarn-v1-1')??'null');save=x&&{serial:x.serial,bag:x.bag,buildings:x.buildings?.length};}catch{}return {t:performance.now(),panel:el('build-panel')?.hidden,series:el('build-series')?.getAttribute('aria-pressed'),status:status?.textContent,valid:status?.getAttribute('data-valid'),intent:status?.getAttribute('data-assist-intent'),preview:canvas?.getAttribute('data-construction-assist-preview'),variant:canvas?.getAttribute('data-atelier-preview-variant'),placeDisabled:button?.disabled,notice:el('notice')?.textContent,noticeHidden:el('notice')?.hidden,save};};
+   const log=(e:Event,phase:string)=>{const p=e as PointerEvent,k=e as KeyboardEvent;trace.push({phase,event:e.type,target:(e.target as HTMLElement|null)?.id,trusted:e.isTrusted,x:p.clientX,y:p.clientY,button:p.button,pointerId:p.pointerId,key:k.key,hit:Number.isFinite(p.clientX)?document.elementFromPoint(p.clientX,p.clientY)?.id:null,...state()});if(trace.length>80)trace.shift();};
+   for(const event of ['pointerdown','pointermove','pointerup','pointercancel','click','keydown','keyup']){window.addEventListener(event,e=>log(e,'capture'),true);window.addEventListener(event,e=>log(e,'bubble'));}
+   w.seriesClickTrace=trace;w.seriesClickState=state;
+  });
   await boot(page,s,false);await open(page,false,c);await switchOn(page,false,c);
   const q=rawPoints[0],r=resolveJoint(expected,'caillebotis',q,0),at=await projected(page,s,q);
   expect(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id,at)).toBe('scene');
@@ -189,7 +197,9 @@ test.describe('1280×720, vrai clic souris et clavier',()=>{
   await page.keyboard.press('b');await page.locator('#build-deck').focus();await page.keyboard.press('Enter');await expect(series(page)).toHaveAttribute('aria-pressed','false');
   await page.mouse.up();expectExact(await read(page),expected);
   // Genuine new normal click still has the historical one-click placement.
-  expect(W.place(expected,'caillebotis',r3.pose,r3.pose.a).ok).toBe(true);await page.mouse.click(at3.x,at3.y);await expect(panel(page)).toBeHidden();expectExact(await read(page),expected);
+  expect(W.place(expected,'caillebotis',r3.pose,r3.pose.a).ok).toBe(true);await page.mouse.click(at3.x,at3.y);
+  try{await expect(panel(page)).toBeHidden();expectExact(await read(page),expected);}catch(e){console.log('SERIES-CLICK-TRACE '+JSON.stringify({at3,r3,expected:{serial:expected.serial,bag:expected.bag,buildings:expected.buildings},actual:await page.evaluate(()=>{const w=window as Window&{seriesClickTrace?:unknown[];seriesClickState?:()=>unknown};return {state:w.seriesClickState?.(),events:w.seriesClickTrace};})}));throw e;}
+
   await page.screenshot({path:info.outputPath('serie-pc-retour-ponctuel.png')});
  });
 });
