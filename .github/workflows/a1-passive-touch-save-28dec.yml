@@ -1,0 +1,46 @@
+name: A1 passive touch save held action RED/GREEN (diagnostic)
+on:
+  push:
+    branches: [dot/a1-passive-touch-save-28dec]
+permissions:
+  contents: read
+jobs:
+  real-mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Compiled actual main
+        run: |
+          git rev-parse HEAD HEAD^{tree}
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - run: npx playwright test --config=playwright.a1-passive-touch-save.config.ts --forbid-only --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a1-passive-touch-save
+          path: |
+            a1-passive-touch-save-report.json
+            test-results
+          if-no-files-found: warn
+          retention-days: 7
+  native-bound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node --experimental-strip-types --test tests/passive-touch-save.test.ts
