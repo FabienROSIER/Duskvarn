@@ -13,11 +13,12 @@ import {createSeriesPressGuard} from '../src/construction-tap.ts';
 // substituted; native plan, confirmation, stock and geometry remain real.
 const source=readFileSync(process.env.SCIERIE_UI_SOURCE??new URL('../src/main.ts',import.meta.url),'utf8');
 const fn=(name:string)=>{const start=source.indexOf('\nfunction '+name+'(');assert.ok(start>=0,name);return source.slice(start+1,source.indexOf('\n}',start)+2);};
-const pieces=['prepareMove','seriesAllowed','seriesContextValid','reflectSeriesControl','renderGhost','syncSawmillMoveUI','applyBuild'].map(fn).join('\n');
+const pieces=['prepareMove','seriesAllowed','seriesContextValid','reflectSeriesControl','renderGhost','reflectStructureDetails','syncSawmillMoveUI','applyBuild'].map(fn).join('\n');
 const code=stripTypeScriptTypes(`(function(input){
 let s=input.s,mode=null,movingId=null,moveLinked=false,placement=null,angle=0,watching=null,allowCrate=false,useMetalFeet=false,explicitAlignment=false,ferrurePreviewValid=false,selectedFloor=null,j2Mode=null;
 const transferGate=input.transferGate,movePreview=input.createMovePreview(),session={excursion:false},construction={hidden:true},els=new Map();
 const element=()=>{const attrs=new Map();return {disabled:false,textContent:'',dataset:{},focus(){},setAttribute(k,v){attrs.set(k,v)},getAttribute:k=>attrs.get(k)??null,hasAttribute:k=>attrs.has(k),removeAttribute:k=>attrs.delete(k)}},$=k=>{if(!els.has(k))els.set(k,element());return els.get(k)};
+const structureDetails=$('build-structure-details'),structureText=$('build-structure-text');let structureOwner,structureScope,structurePlan='';
 const manualActive=false,manualButton=$('build-manual-anchor'),manualTicket=()=>undefined,manualContextValid=()=>false,reflectManualControl=()=>{},stopManualDeck=()=>{};
  const deckSeries=input.createDeckSeries(),seriesPressGuard=input.createSeriesPressGuard(),seriesButton=$('build-series');let seriesOwner;
 const document={hidden:false},buildCatalogue={reset(){}},buildingMoveEligibility=input.eligible,atSea=input.atSea;

@@ -18,7 +18,7 @@ for(const [width,height] of [[320,480],[844,390]])test.describe(`${width}×${hei
   const status=historical?'data-ateliers':'data-station-upgrades';
   await expect(scene).toHaveAttribute(status,'indisponible');const buy=page.locator('[data-recipe="bench2"]'),recipe=page.locator('#recipes article').filter({has:buy}),toggle=recipe.locator('[data-bench-compare]'),panel=recipe.locator('.bench-compare-panel');
   await expect(buy).toBeDisabled();await expect(buy).toContainText(historical?'Établi II 3D indisponible':'Bâti amélioré 3D indisponible');
-  for(const [k,amount] of [['planche','20/4'],['corde','20/2'],['pierre','20/5']])await expect(recipe.locator('[data-material="'+k+'"]')).toHaveText(k+' '+amount);
+  for(const [k,shown] of [['planche','planches 20/4'],['corde','cordes 20/2'],['pierre','pierres 20/5']])await expect(recipe.locator('[data-material="'+k+'"]')).toHaveText(shown);
   const read=async()=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!,before=await read();
   await expect(toggle).toBeEnabled();await expect(panel).toBeHidden();await expect(panel.locator('img')).toHaveCount(0);expect(photos).toBe(0);
   await toggle.scrollIntoViewIfNeeded();const box=(await toggle.boundingBox())!;expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);

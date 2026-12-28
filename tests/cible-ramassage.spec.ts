@@ -119,7 +119,7 @@ test.describe('Cible du ramassage et priorité du feu libre',()=>{
       if(client.touch)await p.locator('#craft').tap();else await p.keyboard.press('f');
       await p.getByRole('button',{name:'Camp',exact:true}).click();
       await p.getByRole('button',{name:'Lin · Récupérer ×5',exact:true}).click();
-      await expect(p.locator('#book-note')).toContainText('+5 fibre');
+      await expect(p.locator('#book-note')).toContainText('+5 fibres');
       const done=await read();
       expect(done.bag).toEqual({bois:0,pierre:3,fibre:6,baies:0});
       expect(done.buildings[0].batch).toBeUndefined();

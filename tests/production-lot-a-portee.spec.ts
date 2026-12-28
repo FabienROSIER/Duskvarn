@@ -50,7 +50,7 @@ for(const tactile of [true,false])test('lot retirable à portée avant lot bloqu
     if(first.bag.fibre===5){
       await expect(gather).toHaveAccessibleName('Retirer 3 planches de la scierie');
       // Let the actual harvest feedback expire before observing the calm field hint.
-      await waitInPlace(p,feedbackDuration('Récolte · +5 fibre')+350);
+      await waitInPlace(p,feedbackDuration('Récolte · +5 fibres')+350);
       await expect(notice).toBeHidden();await expect(p.locator('#hint')).toHaveText('3 planches prêtes · place insuffisante dans le stock');
       const hint=p.locator('#hint'),watch=p.locator('#watch');await expect(hint).toBeInViewport({ratio:1});
       await expect(watch).toBeVisible();await expect(watch).toBeEnabled();await expect(watch).toHaveAttribute('aria-pressed','false');
@@ -73,7 +73,7 @@ for(const tactile of [true,false])test('lot retirable à portée avant lot bloqu
     if(first.bag.fibre===0){
       // Contournement natif (rouge) : prouve que le lot que le geste a masqué n'était pas bloqué.
       await press(potager.getByRole('button',{name:'Lin · Récupérer ×5',exact:true}));
-      await expect(p.locator('#book-note')).toHaveText('Récolte · +5 fibre');
+      await expect(p.locator('#book-note')).toHaveText('Récolte · +5 fibres');
     }
     expect((await read()).bag.fibre).toBe(5);
     await press(book.getByRole('button',{name:'Déposer 1 bois',exact:true}));
